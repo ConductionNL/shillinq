@@ -200,7 +200,7 @@ final class ManagementLetterReportGenerator extends AbstractDocumentReportGenera
 			['label' => 'Aanbevolen (recommended)', 'amount' => $this->auditInt(audit: $severity, key: 'recommended')],
 		];
 		$total = ['label' => 'Totaal bevindingen', 'amount' => array_sum(array_column($lines, 'amount'))];
-		$this->addAmountTable($section, 'Ernst', 'Aantal', $lines, $total, '');
+		$this->addAmountTable(section: $section, heads: ['Ernst', 'Aantal'], lines: $lines, footer: ['total' => $total, 'currency' => '']);
 	}//end writeSeverityBreakdown()
 
 	/**
@@ -219,7 +219,12 @@ final class ManagementLetterReportGenerator extends AbstractDocumentReportGenera
 
 		$section->addTextBreak(1);
 		$this->addHeading($section, 'Bevindingen per object-type');
-		$this->addAmountTable($section, 'Object-type', 'Bevindingen', $this->typeLines(types: $types), null, '');
+		$this->addAmountTable(
+			section: $section,
+			heads: ['Object-type', 'Bevindingen'],
+			lines: $this->typeLines(types: $types),
+			footer: ['currency' => '']
+		);
 	}//end writeTypeBreakdown()
 
 	/**
@@ -265,7 +270,7 @@ final class ManagementLetterReportGenerator extends AbstractDocumentReportGenera
 			$topLines[] = ['label' => (string)($entry['ruleId'] ?? ''), 'amount' => $this->auditInt(audit: $entry, key: 'count')];
 		}
 
-		$this->addAmountTable($section, 'Regel', 'Aantal', $topLines, null, '');
+		$this->addAmountTable(section: $section, heads: ['Regel', 'Aantal'], lines: $topLines, footer: ['currency' => '']);
 	}//end writeTopViolatedRules()
 
 	/**
