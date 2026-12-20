@@ -161,8 +161,7 @@ class DepositReconciliationService implements DepositReconciliationServiceInterf
 			deposit: $deposit,
 			outcome: $outcome,
 			gateway: $gateway,
-			errorCode: $errorCode,
-			errorMessage: $errorMessage
+			error: ['code' => $errorCode, 'message' => $errorMessage]
 		);
 
 		$this->saveDeposit(registerSlug: $registerSlug, deposit: $deposit);
@@ -288,12 +287,14 @@ class DepositReconciliationService implements DepositReconciliationServiceInterf
 	 * @param array<string, mixed> $deposit      The deposit.
 	 * @param string               $outcome      The reported outcome.
 	 * @param string               $gateway      The gateway slug.
-	 * @param string|null          $errorCode    Machine error code on failure.
-	 * @param string|null          $errorMessage Human-readable error on failure.
+	 * @param array{code: string|null, message: string|null} $error The machine error code and the human-readable
+	 *                                                              error on failure.
 	 *
 	 * @return array<string, mixed> The stamped deposit.
 	 */
-	private function applyOutcome(array $deposit, string $outcome, string $gateway, ?string $errorCode, ?string $errorMessage): array {
+	private function applyOutcome(array $deposit, string $outcome, string $gateway, array $error): array {
+		$errorCode    = $error['code'];
+		$errorMessage = $error['message'];
 		$deposit['state'] = self::TARGET_STATE[$outcome];
 		$deposit['paymentGateway'] = $gateway;
 		$deposit['lastWebhookAttempt'] = gmdate('Y-m-d\TH:i:s\Z');
