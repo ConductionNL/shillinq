@@ -245,8 +245,7 @@ class BudgetGridCalculator implements BudgetGridCalculatorInterface {
 			ledgerGroupKey: $run->ledgerGroupKey,
 			bvaContext: $run->bvaContext,
 			accountTypeByNumber: $run->accountTypeByNumber,
-			budget: $totals['budget'],
-			actual: $totals['actual']
+			amounts: ['budget' => $totals['budget'], 'actual' => $totals['actual']]
 		);
 		return ['deviation' => $sign['deviation'], 'favorable' => $sign['favorable']];
 
@@ -440,8 +439,7 @@ class BudgetGridCalculator implements BudgetGridCalculatorInterface {
 	 * @param string $ledgerGroupKey The row's id or slug.
 	 * @param array<string,mixed> $bvaContext The BudgetVsActualsReader context bundle.
 	 * @param array<string,string> $accountTypeByNumber Account number => accountType.
-	 * @param integer $budget The already-summed raw budget amount.
-	 * @param integer $actual The already-summed raw actual amount.
+	 * @param array{budget: int, actual: int} $amounts The already-summed raw budget and actual amounts.
 	 *
 	 * @return array{deviation:int,favorable:?bool}
 	 */
@@ -449,9 +447,10 @@ class BudgetGridCalculator implements BudgetGridCalculatorInterface {
 		string $ledgerGroupKey,
 		array $bvaContext,
 		array $accountTypeByNumber,
-		int $budget,
-		int $actual
+		array $amounts
 	): array {
+		$budget = $amounts['budget'];
+		$actual = $amounts['actual'];
 		$accountType = $this->resolveSubtreeAccountType(
 			ledgerGroupKey: $ledgerGroupKey,
 			bvaContext: $bvaContext,
