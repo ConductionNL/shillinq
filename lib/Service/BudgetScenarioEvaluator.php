@@ -221,18 +221,9 @@ class BudgetScenarioEvaluator implements BudgetScenarioEvaluatorInterface {
 	 * @return array<string,mixed>
 	 */
 	private function scenarioCell(array $cellAt, array $sums): array {
-		$base = $this->resolveNodeAmount(
-			groupIndex: $cellAt['groupIndex'],
-			month: $cellAt['month'],
-			ownSums: $sums['base'],
-			index: $sums['index']
-		);
-		$scenario = $this->resolveNodeAmount(
-			groupIndex: $cellAt['groupIndex'],
-			month: $cellAt['month'],
-			ownSums: $sums['scenario'],
-			index: $sums['index']
-		);
+		$node     = ['groupIndex' => $cellAt['groupIndex'], 'month' => $cellAt['month']];
+		$base     = $this->resolveNodeAmount(node: $node, tree: ['ownSums' => $sums['base'], 'index' => $sums['index']]);
+		$scenario = $this->resolveNodeAmount(node: $node, tree: ['ownSums' => $sums['scenario'], 'index' => $sums['index']]);
 
 		return [
 			'month' => $cellAt['fiscalYear'] . '-' . substr($cellAt['month'], 5, 2),
@@ -286,23 +277,23 @@ class BudgetScenarioEvaluator implements BudgetScenarioEvaluatorInterface {
 	 * children's own resolved values (budget-core-schema design.md §3d,
 	 * reused identically for both base and scenario — design.md §6b).
 	 *
-	 * @param int $groupIndex The LedgerGroup's index in `$index['entries']`.
-	 * @param string $month The `monthNNAmount` field name.
-	 * @param array{0:array<int,array<string,int>>,1:array<int,bool>} $ownSums Own sums keyed by groupIndex then month
-	 *                                                                field, and which groupIndexes carry an own contribution.
-	 * @param array{entries:list<array<string,mixed>>,keyToIndex:array<string,int>,childrenByIndex:array<int,list<int>>} $index The LedgerGroup index.
+	 * @param array<string, mixed> $node The node. Keys: groupIndex (the LedgerGroup's index in the index's entries),
+	 *                                   month (the `monthNNAmount` field name).
+	 * @param array<string, mixed> $tree The tree. Keys: ownSums ([own sums keyed by groupIndex then month field,
+	 *                                   which groupIndexes carry an own contribution]), index (the LedgerGroup index).
 	 *
 	 * @return int The resolved amount, in EUR cents.
 	 */
-	private function resolveNodeAmount(int $groupIndex, string $month, array $ownSums, array $index): int {
-		[$own, $hasOwn] = $ownSums;
+	private function resolveNodeAmount(array $node, array $tree): int {
+		$groupIndex     = $node['groupIndex'];
+		[$own, $hasOwn] = $tree['ownSums'];
 		if (($hasOwn[$groupIndex] ?? false) === true) {
-			return (int)($own[$groupIndex][$month] ?? 0);
+			return (int)($own[$groupIndex][$node['month']] ?? 0);
 		}
 
 		$sum = 0;
-		foreach (($index['childrenByIndex'][$groupIndex] ?? []) as $childIndex) {
-			$sum += $this->resolveNodeAmount(groupIndex: $childIndex, month: $month, ownSums: $ownSums, index: $index);
+		foreach (($tree['index']['childrenByIndex'][$groupIndex] ?? []) as $childIndex) {
+			$sum += $this->resolveNodeAmount(node: ['groupIndex' => $childIndex, 'month' => $node['month']], tree: $tree);
 		}
 
 		return $sum;
@@ -329,7 +320,7 @@ class BudgetScenarioEvaluator implements BudgetScenarioEvaluatorInterface {
 			}
 
 			if ($type === 'LEDGER_AMOUNT_DELTA') {
-				$this->applyLedgerAmountDelta(modifier: $modifier, index: $run->index, fiscalYear: $run->fiscalYear, deltas: $deltas);
+				$deltas = self::addDeltas(deltas: $deltas, more: $this->ledgerAmountDelta(modifier: $modifier, run: $run));
 			}
 		}
 
@@ -468,46 +459,43 @@ class BudgetScenarioEvaluator implements BudgetScenarioEvaluatorInterface {
 	}//end expandRecurringModifier()
 
 	/**
-	 * Apply one `LEDGER_AMOUNT_DELTA` modifier into `$deltas` (passed by
-	 * reference) — a signed one-off adjustment to `effectiveDate`'s own
-	 * calendar month only (design.md §4b).
+	 * The deltas of one `LEDGER_AMOUNT_DELTA` modifier — a signed one-off
+	 * adjustment to `effectiveDate`'s own calendar month only (design.md §4b).
 	 *
 	 * @param array<string,mixed> $modifier The modifier row.
-	 * @param array{entries:list<array<string,mixed>>,keyToIndex:array<string,int>,childrenByIndex:array<int,list<int>>} $index The LedgerGroup index.
-	 * @param int $fiscalYear The fiscal year being evaluated.
-	 * @param array<int,array<string,int>> $deltas The accumulating delta map (mutated in place).
+	 * @param BudgetScenarioRun   $run      The run: the LedgerGroup index and the fiscal year being evaluated.
 	 *
-	 * @return void
+	 * @return array<int,array<string,int>> The modifier's delta, or none.
 	 */
-	private function applyLedgerAmountDelta(array $modifier, array $index, int $fiscalYear, array &$deltas): void {
+	private function ledgerAmountDelta(array $modifier, BudgetScenarioRun $run): array {
 		$effectiveDate = (string)($modifier['effectiveDate'] ?? '');
 		if (strlen($effectiveDate) < 7) {
-			return;
+			return [];
 		}
 
 		$effectiveYear = (int)substr($effectiveDate, 0, 4);
-		if ($effectiveYear !== $fiscalYear) {
+		if ($effectiveYear !== $run->fiscalYear) {
 			// Outside the fiscal year being evaluated — no contribution.
-			return;
+			return [];
 		}
 
 		$targetLedgerGroupId = (string)($modifier['targetLedgerGroupId'] ?? '');
-		$groupIndex = ($index['keyToIndex'][$targetLedgerGroupId] ?? null);
+		$groupIndex = ($run->index['keyToIndex'][$targetLedgerGroupId] ?? null);
 		if ($groupIndex === null) {
 			$this->logger->info(
 				'BudgetScenarioEvaluator: LEDGER_AMOUNT_DELTA targets an unknown LedgerGroup — skipping',
 				['targetLedgerGroupId' => $targetLedgerGroupId]
 			);
-			return;
+			return [];
 		}
 
 		$monthNumber = (int)substr($effectiveDate, 5, 2);
 		$monthField = $this->monthField(monthNumber: $monthNumber);
 		$amountDeltaCents = (int)($modifier['amountDeltaCents'] ?? 0);
 
-		$deltas[$groupIndex][$monthField] = (($deltas[$groupIndex][$monthField] ?? 0) + $amountDeltaCents);
+		return [$groupIndex => [$monthField => $amountDeltaCents]];
 
-	}//end applyLedgerAmountDelta()
+	}//end ledgerAmountDelta()
 
 	/**
 	 * Resolve which LedgerGroup index one account number belongs to, via
