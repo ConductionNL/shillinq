@@ -144,7 +144,7 @@ class AccrualBooking {
 					continue;
 				}
 
-				$this->reverse(rule: $rule, posting: $posting, periodId: $periodId, asOf: $asOf);
+				$this->reverse(rule: $rule, posting: $posting, periodId: $periodId);
 				$reversed++;
 			}
 		}
@@ -158,13 +158,10 @@ class AccrualBooking {
 	 * @param array<string,mixed> $rule     The rule.
 	 * @param array<string,mixed> $posting  The posting to reverse.
 	 * @param string              $periodId The run's period.
-	 * @param DateTimeImmutable   $asOf     The run time.
 	 *
 	 * @return void
-	 *
-	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) Kept parallel to book(); a reversal is dated on the period's first day, not on the run time.
 	 */
-	private function reverse(array $rule, array $posting, string $periodId, DateTimeImmutable $asOf): void {
+	private function reverse(array $rule, array $posting, string $periodId): void {
 		$number = (string)$posting['journalEntryId'] . '-rev';
 		$this->postJournal(
 			journal: self::journal(
