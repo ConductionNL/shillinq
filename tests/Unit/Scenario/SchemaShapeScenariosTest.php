@@ -28,6 +28,7 @@
  * @spec openspec/specs/declarative-calc-layer/spec.md
  * @spec openspec/specs/declarative-calc-refs/spec.md
  * @spec openspec/specs/semantic-schema-markers/spec.md
+ * @spec openspec/specs/bookkeeping-trial-balance/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -513,5 +514,64 @@ class SchemaShapeScenariosTest extends TestCase
         $marker = $fragment['components']['schemas']['Payment']['x-schema-org'];
         $this->assertMatchesRegularExpression(pattern: '/^schema:[A-Z][A-Za-z]+$/', string: $marker);
         $this->assertSame(expected: $marker, actual: $this->rawSchema(slug: 'Payment')['x-schema-org'], message: 'the merge keeps it');
+    }
+
+    /**
+     * Scenario: Aggregation query is declarative in the register file.
+     *
+     * @return void
+     */
+    public function testTheTrialBalanceIsADeclaredGlLineAggregation(): void
+    {
+        $base = json_decode(
+            (string)file_get_contents(dirname(__DIR__, 3) . '/lib/Settings/shillinq_register.json'),
+            true,
+            flags: JSON_THROW_ON_ERROR
+        );
+        $trialBalance = $base['components']['schemas']['GLLine']['x-openregister-aggregations']['consolidatedTrialBalance'];
+
+        $this->assertSame(expected: ['accountNumber'], actual: $trialBalance['groupBy']);
+        $metrics = array_column($trialBalance['metrics'], null, 'as');
+        foreach (['totalDebit' => 'debit', 'totalCredit' => 'credit'] as $as => $side) {
+            $metric = $metrics[$as];
+            $this->assertSame(expected: ['sum', 'amount', ['side' => $side]], actual: [$metric['metric'], $metric['field'], $metric['condition']]);
+        }
+    }
+
+    /**
+     * Scenario: A billable-vs-available ratio is converted to aggregate refs.
+     *
+     * @return void
+     */
+    public function testUtilizationReadsTwoPersonScopedHourSums(): void
+    {
+        $hours = $this->rawSchema(slug: 'UrenRegistratie');
+        $refs = $hours['x-openregister-aggregate-refs'];
+
+        $this->assertCount(expectedCount: 2, haystack: $refs);
+        foreach ($refs as $name => $ref) {
+            $this->assertSame(expected: ['sum', 'hours'], actual: [$ref['metric'], $ref['field']], message: "$name sums hours");
+            $this->assertSame(expected: '@self.personId', actual: $ref['filters']['personId'], message: "$name is per person");
+        }
+
+        $calc = $hours['x-openregister-calculations']['utilizationPercent'];
+        $this->assertTrue(condition: $calc['materialise']);
+        $this->assertIsArray(actual: $calc['expression'], message: 'the expression is a JSON-AST, not a string');
+    }
+
+    /**
+     * Scenario: An audit hash is converted to aggregate + sha256.
+     *
+     * @return void
+     */
+    public function testTheEmuHashFoldsTheContributingGlLinesThroughAnAggregateRef(): void
+    {
+        $account = $this->rawSchema(slug: 'Account');
+
+        $this->assertSame(expected: 'GLLine', actual: $account['x-openregister-aggregate-refs']['emuContributors']['schema']);
+
+        $calc = $account['x-openregister-calculations']['emuAggregationHash'];
+        $this->assertTrue(condition: $calc['materialise']);
+        $this->assertSame(expected: ['sha256'], actual: array_keys($calc['expression']));
     }
 }
