@@ -251,8 +251,7 @@ class FxRateImportJob extends TimedJob {
 		if ($this->upsertRate(
 			objectService: $objectService,
 			register: $register,
-			transactionCurrency: $tx,
-			baseCurrency: $base,
+			pair: $pair,
 			asOf: $asOf,
 			result: $result,
 		) === true
@@ -321,21 +320,15 @@ class FxRateImportJob extends TimedJob {
 	 *
 	 * @param object $objectService OR ObjectService.
 	 * @param string $register Register slug.
-	 * @param string $transactionCurrency Quote currency code.
-	 * @param string $baseCurrency Base currency code.
+	 * @param array<string,string> $pair The pair: 'transaction' (quote) and 'base' currency code.
 	 * @param string $asOf ISO date.
 	 * @param TreasuryRateResult $result Adapter result carrying the decimal rate.
 	 *
 	 * @return bool TRUE when a new rate was written; FALSE on duplicate / invalid.
 	 */
-	private function upsertRate(
-		object $objectService,
-		string $register,
-		string $transactionCurrency,
-		string $baseCurrency,
-		string $asOf,
-		TreasuryRateResult $result,
-	): bool {
+	private function upsertRate(object $objectService, string $register, array $pair, string $asOf, TreasuryRateResult $result): bool {
+		$transactionCurrency = $pair['transaction'];
+		$baseCurrency = $pair['base'];
 		$rate = (float)$result->value;
 		if ($rate <= 0) {
 			$this->logger->warning(
@@ -345,13 +338,7 @@ class FxRateImportJob extends TimedJob {
 			return false;
 		}
 
-		$existing = $this->findExisting(
-			objectService: $objectService,
-			register: $register,
-			transactionCurrency: $transactionCurrency,
-			baseCurrency: $baseCurrency,
-			asOf: $asOf,
-		);
+		$existing = $this->findExisting(objectService: $objectService, register: $register, pair: $pair, asOf: $asOf);
 		if ($existing !== null) {
 			$this->logger->debug(
 				'Shillinq FxRateImportJob: FxRate already present, idempotent skip',
@@ -390,19 +377,12 @@ class FxRateImportJob extends TimedJob {
 	 *
 	 * @param object $objectService OR ObjectService.
 	 * @param string $register Register slug.
-	 * @param string $transactionCurrency Quote currency code.
-	 * @param string $baseCurrency Base currency code.
+	 * @param array<string,string> $pair The pair: 'transaction' (quote) and 'base' currency code.
 	 * @param string $asOf ISO date.
 	 *
 	 * @return ?array<string,mixed> The existing record array, or NULL when none.
 	 */
-	private function findExisting(
-		object $objectService,
-		string $register,
-		string $transactionCurrency,
-		string $baseCurrency,
-		string $asOf,
-	): ?array {
+	private function findExisting(object $objectService, string $register, array $pair, string $asOf): ?array {
 		try {
 			$matches = $objectService
 				->setRegister($register)
@@ -410,8 +390,8 @@ class FxRateImportJob extends TimedJob {
 				->findAll(
 					[
 						'filters' => [
-							'transactionCurrency' => $transactionCurrency,
-							'baseCurrency' => $baseCurrency,
+							'transactionCurrency' => $pair['transaction'],
+							'baseCurrency' => $pair['base'],
 							'date' => $asOf,
 							'source' => self::SOURCE_ECB,
 						],
