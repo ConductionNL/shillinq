@@ -310,4 +310,52 @@ final class AccountingSourceReaderTest extends TestCase {
 		$this->assertSame([], $this->sent);
 
 	}//end testAFileBatchDoesNotPull()
+
+	/**
+	 * Without integriq's command, the balances read is empty with the absent finding.
+	 *
+	 * @return void
+	 */
+	public function testAbsentSourceBalancesAreEmpty(): void {
+		$absent = new AccountingSourceReader(
+			eventDispatcher: $this->createMock(IEventDispatcher::class),
+			logger: $this->createMock(LoggerInterface::class),
+			commandEvent: 'OCA\Integriq\Event\NoSuchCommand'
+		);
+
+		$read = $absent->readBalances(self::batch());
+		$this->assertSame([], $read['balances']);
+		$this->assertSame(['accounting-source-absent'], array_column($read['findings'], 'code'));
+
+	}//end testAbsentSourceBalancesAreEmpty()
+
+	/**
+	 * A pull that cannot be sent is a refusal, not an exception.
+	 *
+	 * @return void
+	 */
+	public function testAPullThatCannotBeSentIsRefused(): void {
+		$dispatcher = $this->createMock(IEventDispatcher::class);
+		$dispatcher->method('dispatchTyped')->willThrowException(new \RuntimeException('bus down'));
+
+		$read = $this->reader($dispatcher)->readBalances(self::batch());
+
+		$this->assertSame([], $read['balances']);
+		$this->assertSame(['accounting-source-refused'], array_column($read['findings'], 'code'));
+		$this->assertStringContainsString('bus down', $read['findings'][0]['message']);
+
+	}//end testAPullThatCannotBeSentIsRefused()
+
+	/**
+	 * A pull nobody answers is a refusal.
+	 *
+	 * @return void
+	 */
+	public function testAnUnansweredPullIsRefused(): void {
+		$read = $this->reader($this->createMock(IEventDispatcher::class))->readBalances(self::batch());
+
+		$this->assertSame(['accounting-source-refused'], array_column($read['findings'], 'code'));
+		$this->assertStringContainsString('did not answer', $read['findings'][0]['message']);
+
+	}//end testAnUnansweredPullIsRefused()
 }//end class

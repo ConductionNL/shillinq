@@ -131,11 +131,12 @@ final class AccountingSourceReconciliationControllerTest extends TestCase {
 	 *
 	 * @param array<string,mixed>       $query   The query parameters.
 	 * @param array<string,mixed>|null  $answer  Integriq's answer.
-	 * @param array<string,string>|null $refusal A refusal instead.
+	 * @param array<string,string>|null $refusal     A refusal instead.
+	 * @param bool                      $ledgerFails Whether the trial balance throws.
 	 *
 	 * @return AccountingSourceReconciliationController
 	 */
-	private function controller(array $query, ?array $answer, ?array $refusal=null): AccountingSourceReconciliationController {
+	private function controller(array $query, ?array $answer, ?array $refusal=null, bool $ledgerFails=false): AccountingSourceReconciliationController {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(static fn (string $key, mixed $default=null): mixed => ($query[$key] ?? $default));
 
@@ -150,14 +151,20 @@ final class AccountingSourceReconciliationControllerTest extends TestCase {
 		);
 
 		$trialBalance = $this->createMock(TrialBalanceServiceInterface::class);
-		$trialBalance->method('compute')->willReturn(
-			[
-				'data' => [
-					['accountNumber' => '1300', 'debitMovement' => 100.0, 'creditMovement' => 0.0],
-					['accountNumber' => '8000', 'debitMovement' => 0.0, 'creditMovement' => 100.0],
-				],
-				'total' => 2,
-			]
+		$trialBalance->method('compute')->willReturnCallback(
+			static function () use ($ledgerFails): array {
+				if ($ledgerFails === true) {
+					throw new \RuntimeException('ledger down');
+				}
+
+				return [
+					'data'  => [
+						['accountNumber' => '1300', 'debitMovement' => 100.0, 'creditMovement' => 0.0],
+						['accountNumber' => '8000', 'debitMovement' => 0.0, 'creditMovement' => 100.0],
+					],
+					'total' => 2,
+				];
+			}
 		);
 
 		$context = $this->createMock(AdministrationContextServiceInterface::class);
@@ -264,4 +271,32 @@ final class AccountingSourceReconciliationControllerTest extends TestCase {
 		self::assertSame('accounting-source-refused', $response->getData()['findings'][0]['code']);
 
 	}//end testARefusedSourceIsABadGateway()
+
+	/**
+	 * A source with no balances and only a warning is still compared.
+	 *
+	 * @return void
+	 */
+	public function testEmptyBalancesWithAWarningAreCompared(): void {
+		$answer   = ['balances' => [], 'findings' => [['severity' => 'warning', 'code' => 'source-empty-period', 'message' => 'No mutations.']]];
+		$response = $this->controller(query: self::november(), answer: $answer)->show(administrationId: 'adm-1');
+
+		self::assertSame(Http::STATUS_OK, $response->getStatus());
+		self::assertSame('source-empty-period', $response->getData()['findings'][0]['code']);
+
+	}//end testEmptyBalancesWithAWarningAreCompared()
+
+	/**
+	 * A comparison that throws is a 500 without the exception's text.
+	 *
+	 * @return void
+	 */
+	public function testAFailingComparisonIsAServerError(): void {
+		$answer   = ['balances' => ['1300' => 100.0]];
+		$response = $this->controller(query: self::november(), answer: $answer, ledgerFails: true)->show(administrationId: 'adm-1');
+
+		self::assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $response->getStatus());
+		self::assertSame(['error' => 'reconcile-failed'], $response->getData());
+
+	}//end testAFailingComparisonIsAServerError()
 }//end class

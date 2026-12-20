@@ -535,6 +535,32 @@ final class ImportPostingTest extends TestCase {
 	}//end testAnEditedSourceRecordIsReportedNotOverwritten()
 
 	/**
+	 * Several records already booked beside a changed one are counted in the finding.
+	 *
+	 * @return void
+	 */
+	public function testSeveralAlreadyBookedRecordsAreCounted(): void {
+		$relations = [
+			['type' => 'C', 'name' => 'Mail BV', 'email' => 'info@example.org', 'code' => 'C-1', 'sourceRef' => 'eboekhouden:adm:relation:1042'],
+			['type' => 'C', 'name' => 'Post BV', 'email' => 'post@example.org', 'code' => 'C-2', 'sourceRef' => 'eboekhouden:adm:relation:1043'],
+		];
+		[$batch, $report] = $this->pulledBatch();
+		$batch['stagingPayload']['relations'] = $relations;
+		$this->assertFalse($this->posting()->post($batch, $report)['failed']);
+
+		[$batch, $report] = $this->pulledBatch(amount: 750.0);
+		$batch['stagingPayload']['relations'] = $relations;
+		$batch['id'] = 'batch-2';
+		$result      = $this->posting()->post($batch, $report);
+
+		$this->assertFalse($result['failed']);
+		$this->assertCount(2, $result['postingRefs']['alreadyBooked']);
+		$this->assertSame(['changed-at-source', 'already-booked'], self::codes($result['findings']));
+		$this->assertSame('2 records were already booked from this source and were not written again.', $result['findings'][1]['message']);
+
+	}//end testSeveralAlreadyBookedRecordsAreCounted()
+
+	/**
 	 * A file import is never stamped, so a second post of it behaves as before.
 	 *
 	 * @return void

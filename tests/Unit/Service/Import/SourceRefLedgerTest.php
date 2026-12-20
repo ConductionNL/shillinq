@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Tests\Unit\Service\Import;
 
+use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Service\Import\SourceRefLedger;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
 use PHPUnit\Framework\TestCase;
@@ -99,4 +100,19 @@ final class SourceRefLedgerTest extends TestCase {
 		$this->assertSame(['status' => 'new', 'id' => null], $ledger->classify($scoped, ['administrationId' => 'adm-1']), 'no reference');
 
 	}//end testAReferenceIsNewBookedOrChanged()
+
+	/**
+	 * A row the register answers that is not a record is skipped; the next one classifies.
+	 *
+	 * @return void
+	 */
+	public function testARowThatIsNotARecordIsSkipped(): void {
+		$ledger = new SourceRefLedger();
+		$record = $ledger->stamp(['administrationId' => 'adm-1'], ['reference' => 'x:relation:3', 'content' => ['name' => 'C']]);
+		$scoped = $this->createMock(ObjectServiceInterface::class);
+		$scoped->method('findAll')->willReturn([[], ['id' => 'cm-3', 'sourceRef' => 'x:relation:3', 'sourceHash' => $record['sourceHash']]]);
+
+		$this->assertSame(['status' => 'booked', 'id' => 'cm-3'], $ledger->classify($scoped, $record));
+
+	}//end testARowThatIsNotARecordIsSkipped()
 }//end class
