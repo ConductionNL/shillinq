@@ -666,7 +666,7 @@ class PortalContributionProvider {
 	 * @spec openspec/changes/portal-client-invoices/specs/portal-contribution/spec.md
 	 */
 	private function clientScoped(array $collection): array {
-		return $this->customerJoined(collection: $collection, claim: self::CLIENT_SCOPE_CLAIM, customerField: 'externalReference');
+		return $this->customerJoined(collection: $collection, claim: self::CLIENT_SCOPE_CLAIM);
 	}//end clientScoped()
 
 	/**
@@ -691,24 +691,23 @@ class PortalContributionProvider {
 
 	/**
 	 * A collection scoped through its owning customer: the row's owner
-	 * (COMPANY_OWNER_FIELDS) must be a CustomerMaster whose `customerField`
-	 * equals the claim (one-hop join).
+	 * (COMPANY_OWNER_FIELDS) must be a CustomerMaster whose field for that
+	 * claim (CUSTOMER_JOIN_FIELDS) equals the claim (one-hop join).
 	 *
-	 * @param array<string, mixed> $collection    The customer's collection.
-	 * @param string               $claim         The scope claim.
-	 * @param string               $customerField The CustomerMaster field matched against the claim.
+	 * @param array<string, mixed> $collection The customer's collection.
+	 * @param string               $claim      The scope claim, a key of CUSTOMER_JOIN_FIELDS.
 	 *
 	 * @return array<string, mixed>
 	 *
 	 * @spec openspec/changes/portal-client-invoices/specs/portal-contribution/spec.md
 	 */
-	private function customerJoined(array $collection, string $claim, string $customerField): array {
+	private function customerJoined(array $collection, string $claim): array {
 		$collection['scopeField'] = self::COMPANY_OWNER_FIELDS[$collection['id']];
 		$collection['scopeClaim'] = $claim;
 		$collection['via'] = [
 			'register' => 'shillinq',
 			'schema' => 'CustomerMaster',
-			'scopeField' => $customerField,
+			'scopeField' => self::CUSTOMER_JOIN_FIELDS[$claim],
 			'targetField' => 'id',
 			'match' => 'scopeField',
 		];
@@ -729,7 +728,7 @@ class PortalContributionProvider {
 	 * @spec openspec/changes/archive/2026-11-29-portal-employer-invoices/tasks.md#task-3-the-employers-invoices-follow-the-session-company
 	 */
 	private function companyScoped(array $collection): array {
-		return $this->customerJoined(collection: $collection, claim: self::COMPANY_SCOPE_CLAIM, customerField: 'kvkNumber');
+		return $this->customerJoined(collection: $collection, claim: self::COMPANY_SCOPE_CLAIM);
 	}//end companyScoped()
 
 	/**
