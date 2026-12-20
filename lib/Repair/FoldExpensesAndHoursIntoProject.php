@@ -135,9 +135,8 @@ class FoldExpensesAndHoursIntoProject implements IRepairStep {
 				$touched = ($this->foldCostFamily(
 					registerSlug: $registerSlug,
 					family: $family,
-					byKey: $byKey,
+					index: ['byKey' => $byKey, 'claims' => $claimIndex],
 					projectArrays: $projectArrays,
-					claimIndex: $claimIndex,
 					output: $output
 				) + $touched);
 			}
@@ -370,9 +369,10 @@ class FoldExpensesAndHoursIntoProject implements IRepairStep {
 	 *                                                               discriminator value and the name of
 	 *                                                               this class's source-row → costLine
 	 *                                                               mapper method.
-	 * @param array<string,string> $byKey Identifier → projectKey index.
+	 * @param array{byKey:array<string,string>,claims:array<string,string>} $index The identifier → projectKey
+	 *                                                                          index and the claim id/number
+	 *                                                                          → projectId index.
 	 * @param array<string,array<string,mixed>> $projectArrays ProjectKey → mutable record (by ref).
-	 * @param array<string,string> $claimIndex Claim id/number → projectId.
 	 * @param IOutput $output Repair output.
 	 *
 	 * @return array<string,bool> The newly-touched project keys.
@@ -380,11 +380,12 @@ class FoldExpensesAndHoursIntoProject implements IRepairStep {
 	private function foldCostFamily(
 		string $registerSlug,
 		array $family,
-		array $byKey,
+		array $index,
 		array &$projectArrays,
-		array $claimIndex,
 		IOutput $output,
 	): array {
+		$byKey      = $index['byKey'];
+		$claimIndex = $index['claims'];
 		$schema = $family['schema'];
 		$mapper = [$this, $family['mapper']];
 		$newlyTouched = [];
