@@ -376,7 +376,10 @@ class LeaseDisclosureService implements LeaseDisclosureServiceInterface {
 			return $acc;
 		}
 
-		return $this->accumulateCapitalised(acc: $acc, lease: $lease, class: $class, rows: $rows);
+		return $this->accumulateCapitalised(
+			acc: $acc,
+			capitalised: ['lease' => $lease, 'class' => $class, 'rows' => $rows]
+		);
 	}//end accumulateLease()
 
 	/**
@@ -421,15 +424,16 @@ class LeaseDisclosureService implements LeaseDisclosureServiceInterface {
 	 * Fold a capitalised lease's amortization schedule into the aggregate.
 	 *
 	 * @param array<string,mixed> $acc The running aggregate.
-	 * @param array<string,mixed> $lease One LeaseContract array.
-	 * @param string $class The resolved asset class.
-	 * @param array<int,array<string,float|int>> $rows The amortization schedule.
+	 * @param array{lease: array, class: string, rows: array} $capitalised The LeaseContract, its asset class and its amortization schedule.
 	 *
 	 * @return array<string,mixed> The updated aggregate.
 	 *
 	 * @spec openspec/specs/bookkeeping-lease-disclosures/spec.md
 	 */
-	private function accumulateCapitalised(array $acc, array $lease, string $class, array $rows): array {
+	private function accumulateCapitalised(array $acc, array $capitalised): array {
+		$lease = $capitalised['lease'];
+		$class = $capitalised['class'];
+		$rows  = $capitalised['rows'];
 		$opening = $rows[0];
 		// Closing RoU = closing of the final row (period-end snapshot).
 		$closingRou = (float)$rows[(count($rows) - 1)]['closingRouAsset'];
