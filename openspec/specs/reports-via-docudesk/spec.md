@@ -92,6 +92,7 @@ docudesk's `format: 'odf'` option value; `pdf` maps to `pdf` directly.
 to `['odt', 'pdf']`.
 
 #### Scenario: odt request maps to docudesk's odf format key
+@e2e exclude covered by tests/Unit/Reporting/AbstractDocumentReportGeneratorTest.php::testOdtMapsToDocudeskOdfFormat (phpunit)
 
 - **GIVEN** a fake `DocumentService::generateDocument()` that records the
   `$options['format']` it received

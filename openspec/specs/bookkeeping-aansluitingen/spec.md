@@ -73,6 +73,7 @@ Additional aansluitingen (year-end balance pack, ICP<->rubriek-3b,
 XAF/auditfile completeness) are out of scope and named as follow-up work.
 
 #### Scenario: Unsupported aansluitingType fails loudly
+@e2e exclude covered by tests/Unit/Service/AansluitingServiceTest.php::testComputeRejectsAnUnsupportedType (phpunit)
 
 - **GIVEN** an `Aansluiting` definition with `aansluitingType: "year-end-pack"`
   (not yet implemented)
