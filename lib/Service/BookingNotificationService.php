@@ -112,7 +112,7 @@ class BookingNotificationService implements BookingNotificationServiceInterface 
 			);
 
 			foreach ($recipients as $recipient) {
-				$this->notifyRecipient(eventType: $eventType, booking: $booking, trigger: $trigger, recipient: $recipient);
+				$this->notifyRecipient(event: ['eventType' => $eventType, 'booking' => $booking], rule: ['trigger' => $trigger, 'recipient' => $recipient]);
 			}
 		}//end foreach
 	}//end evaluateEventTrigger()
@@ -120,16 +120,18 @@ class BookingNotificationService implements BookingNotificationServiceInterface 
 	/**
 	 * Notify one recipient of a trigger unless opted out, rate-limited or a duplicate.
 	 *
-	 * @param string $eventType Booking event type.
-	 * @param array<mixed> $booking Booking payload.
-	 * @param array<mixed> $trigger The trigger.
-	 * @param array<mixed> $recipient The recipient rule match (role, channels).
+	 * @param array<string, mixed> $event Keys: eventType (booking event type), booking (booking payload).
+	 * @param array<string, mixed> $rule  Keys: trigger (the trigger), recipient (the recipient rule match: role, channels).
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-2
 	 */
-	private function notifyRecipient(string $eventType, array $booking, array $trigger, array $recipient): void {
+	private function notifyRecipient(array $event, array $rule): void {
+		$eventType = (string)$event['eventType'];
+		$booking   = (array)$event['booking'];
+		$trigger   = (array)$rule['trigger'];
+		$recipient = (array)$rule['recipient'];
 		$address = $this->resolveRecipientAddress(role: $recipient['role'], booking: $booking);
 		if ($address === '') {
 			return;
@@ -153,7 +155,7 @@ class BookingNotificationService implements BookingNotificationServiceInterface 
 			return;
 		}
 
-		if ($this->isThrottled(eventType: $eventType, booking: $booking, trigger: $trigger, address: $address) === true) {
+		if ($this->isThrottled(event: $event, send: ['trigger' => $trigger, 'address' => $address]) === true) {
 			return;
 		}
 
@@ -170,16 +172,18 @@ class BookingNotificationService implements BookingNotificationServiceInterface 
 	/**
 	 * Whether a notification is rate-limited or a duplicate within the trigger's window; each is logged.
 	 *
-	 * @param string $eventType Booking event type.
-	 * @param array<mixed> $booking Booking payload.
-	 * @param array<mixed> $trigger The trigger.
-	 * @param string $address The resolved recipient address.
+	 * @param array<string, mixed> $event Keys: eventType (booking event type), booking (booking payload).
+	 * @param array<string, mixed> $send  Keys: trigger (the trigger), address (the resolved recipient address).
 	 *
 	 * @return bool True when the notification must not be sent.
 	 *
 	 * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-2
 	 */
-	private function isThrottled(string $eventType, array $booking, array $trigger, string $address): bool {
+	private function isThrottled(array $event, array $send): bool {
+		$eventType = (string)$event['eventType'];
+		$booking   = (array)$event['booking'];
+		$trigger   = (array)$send['trigger'];
+		$address   = (string)$send['address'];
 		$bookingId = (string)($booking['id'] ?? '');
 		$organizerId = (string)($booking['organizerUserId'] ?? $booking['organizer'] ?? '');
 
