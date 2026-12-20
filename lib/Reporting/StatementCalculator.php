@@ -170,7 +170,7 @@ class StatementCalculator {
 				$amount = -$signed;
 			}
 
-			$sections[$section][] = $this->row(administrationId: $administrationId, account: $account, amount: $amount, from: $from, to: $to);
+			$sections[$section][] = $this->row(administrationId: $administrationId, account: $account, amount: $amount, range: ['from' => $from, 'to' => $to]);
 		}
 
 		$revenue = $this->total(rows: $sections['revenue']);
@@ -223,7 +223,7 @@ class StatementCalculator {
 				$amount = -$signed;
 			}
 
-			$sections[$section][] = $this->row(administrationId: $administrationId, account: $account, amount: $amount, from: $yearStart, to: $asOf);
+			$sections[$section][] = $this->row(administrationId: $administrationId, account: $account, amount: $amount, range: ['from' => $yearStart, 'to' => $asOf]);
 		}
 
 		$yearClosed = $this->yearClosed(administrationId: $administrationId, asOf: $asOf);
@@ -792,12 +792,13 @@ class StatementCalculator {
 	 * @param string $administrationId The administration.
 	 * @param string $account          The account number.
 	 * @param float  $amount           The amount as shown.
-	 * @param string $from             Start of the range behind the figure.
-	 * @param string $to               End of the range behind the figure.
+	 * @param array{from: string, to: string} $range Start and end of the range behind the figure.
 	 *
 	 * @return array<string, mixed> accountNumber, label, amount, from, to.
 	 */
-	private function row(string $administrationId, string $account, float $amount, string $from, string $to): array {
+	private function row(string $administrationId, string $account, float $amount, array $range): array {
+		$from = $range['from'];
+		$to   = $range['to'];
 		$name = trim((string)($this->accountRows(administrationId: $administrationId)[$account]['name'] ?? ''));
 
 		return [
