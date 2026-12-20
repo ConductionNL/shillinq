@@ -411,12 +411,9 @@ final class PaymentRequestLeafProvider implements RefIntegrationProvider, Paymen
 		}
 
 		return $this->append(
-			register: $register,
-			schema: $schema,
-			objectId: $objectId,
+			host: ['register' => $register, 'schema' => $schema, 'objectId' => $objectId],
 			payload: $payload,
-			requestedBy: $this->authorizer->callerId(),
-			asSystem: false,
+			caller: ['requestedBy' => $this->authorizer->callerId(), 'asSystem' => false],
 		);
 	}//end create()
 
@@ -453,37 +450,32 @@ final class PaymentRequestLeafProvider implements RefIntegrationProvider, Paymen
 		}
 
 		return $this->append(
-			register: $register,
-			schema: $schema,
-			objectId: $objectId,
+			host: ['register' => $register, 'schema' => $schema, 'objectId' => $objectId],
 			payload: $payload,
-			requestedBy: 'app:'.$appId,
-			asSystem: true,
+			caller: ['requestedBy' => 'app:'.$appId, 'asSystem' => true],
 		);
 	}//end createAsApp()
 
 	/**
 	 * Build, validate and save one request on the host object, once the caller is cleared.
 	 *
-	 * @param string $register The host object's register.
-	 * @param string $schema The host object's schema.
-	 * @param string $objectId The host object's id.
+	 * @param array{register: string, schema: string, objectId: string} $host The host object's register, schema and id.
 	 * @param array<string, mixed> $payload The request fields.
-	 * @param string $requestedBy Who asked: a user id, or `app:<appId>`.
-	 * @param bool $asSystem Read and write without the session's rights (an app caller, maybe no user).
+	 * @param array{requestedBy: string, asSystem: bool} $caller Who asked (a user id, or `app:<appId>`), and
+	 *                                                         whether to read and write without the session's
+	 *                                                         rights (an app caller, maybe no user).
 	 *
 	 * @return array<string, mixed> The created request.
 	 *
 	 * @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-003)
 	 */
-	private function append(
-		string $register,
-		string $schema,
-		string $objectId,
-		array $payload,
-		string $requestedBy,
-		bool $asSystem,
-	): array {
+	private function append(array $host, array $payload, array $caller): array {
+		$register    = $host['register'];
+		$schema      = $host['schema'];
+		$objectId    = $host['objectId'];
+		$requestedBy = $caller['requestedBy'];
+		$asSystem    = $caller['asSystem'];
+
 		$payload = $this->withScheduledLeges(register: $register, schema: $schema, objectId: $objectId, payload: $payload);
 		$subject = $this->subjectOf(register: $register, schema: $schema, objectId: $objectId, payload: $payload);
 		$request = $this->newRequest(subject: $subject, payload: $payload, requestedBy: $requestedBy);
