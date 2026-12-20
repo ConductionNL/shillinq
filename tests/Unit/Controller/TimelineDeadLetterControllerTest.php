@@ -407,7 +407,7 @@ final class TimelineDeadLetterControllerTest extends TestCase {
 			}
 		}));
 
-		self::assertSame('dl-9', $call('saveDead', $objectService, 'shillinq', ['id' => ''], 'dl-9'));
+		self::assertSame('dl-9', $call('saveDead', ['objectService' => $objectService, 'registerSlug' => 'shillinq'], ['dead' => ['id' => ''], 'id' => 'dl-9']));
 		self::assertSame(['schema' => 'TimelineDeadLetter', 'object' => ['id' => '']], $saves[0]);
 	}//end testHelpersFallBackWhenAValueCarriesNoIdOrPayload()
 
