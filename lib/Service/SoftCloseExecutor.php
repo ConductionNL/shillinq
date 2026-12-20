@@ -507,9 +507,11 @@ class SoftCloseExecutor implements SoftCloseExecutorInterface {
 			return $this->accrualBooking->book(
 				rule: $rule,
 				periodId: $run->periodId,
-				amountCents: $amountCents,
-				asOf: $run->asOf,
-				journalNumber: $this->journalEntryId(rule: $rule, periodId: $run->periodId, asOf: $run->asOf)
+				posting: [
+					'amountCents' => $amountCents,
+					'asOf' => $run->asOf,
+					'journalNumber' => $this->journalEntryId(rule: $rule, periodId: $run->periodId, asOf: $run->asOf),
+				]
 			);
 		}
 

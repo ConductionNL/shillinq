@@ -76,15 +76,17 @@ class AccrualBooking {
 	 *
 	 * @param array<string,mixed> $rule          The AutoAccrualRule.
 	 * @param string              $periodId      The yyyy-mm period.
-	 * @param int                 $amountCents   The computed amount (> 0).
-	 * @param DateTimeImmutable   $asOf          The run time.
-	 * @param string              $journalNumber The journal entry id the posting records.
+	 * @param array<string,mixed> $posting Keys: amountCents (the computed amount, > 0), asOf (the run time,
+	 *        DateTimeImmutable) and journalNumber (the journal entry id the posting records).
 	 *
 	 * @return bool True when an entry was posted; false when this rule, period and version were booked before.
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-ledger-period-end/specs/bookkeeping-continuous-close/spec.md#requirement-a-computed-accrual-is-booked-and-reversed-req-lpe-006
 	 */
-	public function book(array $rule, string $periodId, int $amountCents, DateTimeImmutable $asOf, string $journalNumber): bool {
+	public function book(array $rule, string $periodId, array $posting): bool {
+		$amountCents   = (int)$posting['amountCents'];
+		$asOf          = $posting['asOf'];
+		$journalNumber = (string)$posting['journalNumber'];
 		$ruleId  = self::ruleId(rule: $rule);
 		$version = (int)($rule['ruleVersion'] ?? 1);
 		if ($amountCents <= 0 || $this->booked(ruleId: $ruleId, periodId: $periodId, version: $version) === true) {
