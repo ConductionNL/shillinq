@@ -87,3 +87,4 @@ messages SHALL be available in English and Dutch (`l10n/en.json`, `l10n/nl.json`
 - **WHEN** a self-approval is denied
 - **THEN** the message tells the user a different authorised user must approve the batch, and an
   English and Dutch translation of that message exists
+@e2e exclude covered by tests/Unit/Lifecycle/FourEyesPaymentRunGuardTest.php::testSelfApprovalMessageIsActionableAndTranslated (phpunit)
