@@ -25,6 +25,9 @@
  * @spec openspec/specs/bookkeeping-detachering-payroll-administratie/spec.md
  * @spec openspec/specs/bookings-availability-rules/spec.md
  * @spec openspec/specs/inventory-barcode-sku/spec.md
+ * @spec openspec/specs/declarative-calc-layer/spec.md
+ * @spec openspec/specs/declarative-calc-refs/spec.md
+ * @spec openspec/specs/semantic-schema-markers/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -457,5 +460,58 @@ class SchemaShapeScenariosTest extends TestCase
             $errors = RegisterSchema::errors(slug: 'SBRDocumentType', object: $without);
             $this->assertNotSame(expected: [], actual: $errors, message: "$field is required");
         }
+    }
+
+    /**
+     * Scenario: KOR year-to-date revenue becomes an aggregation.
+     *
+     * @return void
+     */
+    public function testKorYearToDateRevenueIsAnInvoiceSumAggregation(): void
+    {
+        $kor = $this->rawSchema(slug: 'KorRegime');
+        $ytd = $kor['x-openregister-aggregations']['ytdRevenue'];
+
+        $this->assertSame(expected: 'Invoice', actual: $ytd['source']);
+        $this->assertSame(expected: 'sum', actual: $ytd['operation']);
+        $this->assertSame(expected: 'totalAmountExclVat', actual: $ytd['field']);
+        $this->assertSame(expected: '@self.currentCalendarYear', actual: $ytd['filter']['invoiceYear']);
+        $this->assertArrayNotHasKey(key: 'ytdRevenue', array: ($kor['x-openregister-calculations'] ?? []));
+    }
+
+    /**
+     * Scenario: An effective-dated rate lookup is converted to ref mode lookup.
+     *
+     * @return void
+     */
+    public function testPerDiemReadsItsDailyRateThroughALookupReference(): void
+    {
+        $perDiem = $this->rawSchema(slug: 'PerDiem');
+        $rate = $perDiem['x-openregister-references']['rate'];
+
+        $this->assertSame(expected: 'PerDiemRate', actual: $rate['schema']);
+        $this->assertSame(expected: 'lookup', actual: $rate['mode']);
+        $this->assertSame(expected: ['year' => '@self.travelStartDate'], actual: $rate['filters']['calendarYear']);
+        $this->assertSame(expected: '@self.country', actual: $rate['filters']['country']);
+        $this->assertSame(expected: 'calendarYear', actual: $rate['effectiveDate']['field']);
+        $this->assertTrue(condition: $perDiem['x-openregister-calculations']['dailyRate']['materialise']);
+    }
+
+    /**
+     * Scenario: The generic Payment schema carries a marker.
+     *
+     * @return void
+     */
+    public function testTheBasePaymentSchemaCarriesASchemaOrgMarker(): void
+    {
+        $fragment = json_decode(
+            (string)file_get_contents(dirname(__DIR__, 3) . '/lib/Settings/register.d/zz-order-base.json'),
+            true,
+            flags: JSON_THROW_ON_ERROR
+        );
+
+        $marker = $fragment['components']['schemas']['Payment']['x-schema-org'];
+        $this->assertMatchesRegularExpression(pattern: '/^schema:[A-Z][A-Za-z]+$/', string: $marker);
+        $this->assertSame(expected: $marker, actual: $this->rawSchema(slug: 'Payment')['x-schema-org'], message: 'the merge keeps it');
     }
 }

@@ -14,6 +14,7 @@ imperative-string `lookup(...)` / `relatedObject(...)` `formula` value SHALL NOT
 because the evaluator does not parse it and the field silently never computes.
 
 #### Scenario: An effective-dated rate lookup is converted to @ref mode lookup
+@e2e exclude covered by tests/Unit/Scenario/SchemaShapeScenariosTest.php::testPerDiemReadsItsDailyRateThroughALookupReference (phpunit)
 
 - **GIVEN** a calc `PerDiem.dailyRate` declared as the string
   `"lookup('PerDiemRate', {calendarYear: year(@self.travelStartDate), country: @self.country})"`

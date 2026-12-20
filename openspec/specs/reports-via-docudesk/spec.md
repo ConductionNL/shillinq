@@ -72,6 +72,7 @@ class, no composer/info.xml dependency on docudesk.
   carries no raw `Account` refs)
 
 #### Scenario: The rendered file's bytes come from docudesk's response
+@e2e exclude covered by tests/Unit/Reporting/AbstractDocumentReportGeneratorTest.php::testBuiltSectionReachesAdHocDataAndBytesAreVerbatim (phpunit)
 
 - **GIVEN** a fake `DocumentService::generateDocument()` returning
   `['content' => 'FAKE-PDF-BYTES']`
