@@ -161,7 +161,7 @@ class SoftCloseExecutor implements SoftCloseExecutorInterface {
 			try {
 				$report = $runStep($report);
 			} catch (\Throwable $e) {
-				return $this->fail(report: $report, step: $step, exception: $e, asOf: $asOf);
+				return $this->fail(report: $report, failure: ['step' => $step, 'exception' => $e, 'asOf' => $asOf]);
 			}
 		}
 
@@ -516,12 +516,7 @@ class SoftCloseExecutor implements SoftCloseExecutorInterface {
 		}
 
 		// Persist an AutoAccrualPosting record per execution (REQ-CLS-010).
-		$this->persistAccrualPosting(
-			rule: $rule,
-			periodId: $run->periodId,
-			amountCents: $amountCents,
-			asOf: $run->asOf
-		);
+		$this->persistAccrualPosting(run: $run, accrual: ['rule' => $rule, 'amountCents' => $amountCents]);
 		return true;
 	}//end postAccrual()
 
@@ -565,14 +560,16 @@ class SoftCloseExecutor implements SoftCloseExecutorInterface {
 	/**
 	 * Persist one AutoAccrualPosting record + emit the JournalEntry id (REQ-CLS-010).
 	 *
-	 * @param array<string,mixed> $rule The AutoAccrualRule record.
-	 * @param string $periodId The yyyy-mm period.
-	 * @param int $amountCents Posted amount in cents.
-	 * @param DateTimeImmutable $asOf Posting timestamp.
+	 * @param SoftCloseRun        $run     The run: its period and posting timestamp.
+	 * @param array<string,mixed> $accrual Keys: rule (the AutoAccrualRule record), amountCents (posted amount in cents).
 	 *
 	 * @return void
 	 */
-	private function persistAccrualPosting(array $rule, string $periodId, int $amountCents, DateTimeImmutable $asOf): void {
+	private function persistAccrualPosting(SoftCloseRun $run, array $accrual): void {
+		$rule        = $accrual['rule'];
+		$amountCents = (int)$accrual['amountCents'];
+		$periodId    = $run->periodId;
+		$asOf        = $run->asOf;
 		$posting = [
 			'ruleId' => (string)($rule['id'] ?? ($rule['ruleName'] ?? '')),
 			'ruleVersion' => (int)($rule['ruleVersion'] ?? 1),
@@ -858,14 +855,15 @@ class SoftCloseExecutor implements SoftCloseExecutorInterface {
 	/**
 	 * Persist a ContinuousCloseAlert and mark the run as failed at the given step.
 	 *
-	 * @param array<string,mixed> $report The run report under construction.
-	 * @param string $step The failing step name.
-	 * @param \Throwable $exception The caught throwable.
-	 * @param DateTimeImmutable $asOf Run timestamp.
+	 * @param array<string,mixed> $report  The run report under construction.
+	 * @param array<string,mixed> $failure Keys: step (the failing step name), exception (the caught throwable), asOf (run timestamp).
 	 *
 	 * @return array<string,mixed> The finalized report.
 	 */
-	private function fail(array $report, string $step, \Throwable $exception, DateTimeImmutable $asOf): array {
+	private function fail(array $report, array $failure): array {
+		$step      = (string)$failure['step'];
+		$exception = $failure['exception'];
+		$asOf      = $failure['asOf'];
 		$message = sprintf('Soft-close failed at step "%s": %s', $step, $exception->getMessage());
 		$alert = [
 			'administrationId' => $report['administrationId'],
