@@ -144,8 +144,9 @@ class FoldDunningWriteoffIntoArInvoice implements IRepairStep {
 		}
 
 		$counts = ['folded' => 0, 'skipped' => 0, 'missing' => 0];
+		$run    = ['output' => $output, 'registerSlug' => $registerSlug, 'actingUser' => $actingUser];
 		foreach ($writeOffs as $writeOff) {
-			$counts[$this->foldOne(output: $output, writeOff: $writeOff, registerSlug: $registerSlug, actingUser: $actingUser)]++;
+			$counts[$this->foldOne(writeOff: $writeOff, run: $run)]++;
 		}
 
 		$this->reportFolded(output: $output, counts: $counts);
@@ -171,31 +172,30 @@ class FoldDunningWriteoffIntoArInvoice implements IRepairStep {
 	/**
 	 * Fold one write-off row onto its linked ARInvoice.
 	 *
-	 * @param IOutput    $output       The repair-step output.
-	 * @param mixed      $writeOff     One OninbaarAfschrijving row.
-	 * @param string     $registerSlug The register slug.
-	 * @param IUser|null $actingUser   The acting admin user, or null.
+	 * @param mixed                $writeOff One OninbaarAfschrijving row.
+	 * @param array<string, mixed> $run      The repair-step output ('output'), the register slug ('registerSlug')
+	 *                                       and the acting admin user, or null ('actingUser').
 	 *
 	 * @return string The outcome: folded, skipped or missing.
 	 *
 	 * @spec openspec/specs/bookkeeping-credit-control-dunning/spec.md#req-ccd-010
 	 */
-	private function foldOne(IOutput $output, mixed $writeOff, string $registerSlug, IUser|null $actingUser): string {
+	private function foldOne(mixed $writeOff, array $run): string {
 		$row       = $this->rowPayload(row: $writeOff);
 		$invoiceId = (string)($row['invoiceId'] ?? '');
 		if ($invoiceId === '') {
 			return 'skipped';
 		}
 
-		$invoice = $this->findInvoice(registerSlug: $registerSlug, invoiceId: $invoiceId);
+		$invoice = $this->findInvoice(registerSlug: (string)$run['registerSlug'], invoiceId: $invoiceId);
 		if ($invoice === null) {
-			$output->warning(
+			$run['output']->warning(
 				'Shillinq: ARInvoice ' . $invoiceId . ' for OninbaarAfschrijving not found — fold skipped for this row.'
 			);
 			return 'missing';
 		}
 
-		return $this->foldIntoInvoice(invoiceArr: $invoice->jsonSerialize(), row: $row, registerSlug: $registerSlug, actingUser: $actingUser);
+		return $this->foldIntoInvoice(invoiceArr: $invoice->jsonSerialize(), fold: ['row' => $row] + $run);
 
 	}//end foldOne()
 
@@ -226,16 +226,16 @@ class FoldDunningWriteoffIntoArInvoice implements IRepairStep {
 	/**
 	 * Write the writeOff and dunning groups onto the invoice and save it, unless already folded.
 	 *
-	 * @param array<string, mixed> $invoiceArr   The serialised ARInvoice.
-	 * @param array<string, mixed> $row          The OninbaarAfschrijving payload.
-	 * @param string               $registerSlug The register slug.
-	 * @param IUser|null           $actingUser   The acting admin user, or null.
+	 * @param array<string, mixed> $invoiceArr The serialised ARInvoice.
+	 * @param array<string, mixed> $fold       The OninbaarAfschrijving payload ('row'), the register slug
+	 *                                         ('registerSlug') and the acting admin user, or null ('actingUser').
 	 *
 	 * @return string The outcome: folded or skipped.
 	 *
 	 * @spec openspec/specs/bookkeeping-credit-control-dunning/spec.md#req-ccd-010
 	 */
-	private function foldIntoInvoice(array $invoiceArr, array $row, string $registerSlug, IUser|null $actingUser): string {
+	private function foldIntoInvoice(array $invoiceArr, array $fold): string {
+		$row     = (array)$fold['row'];
 		$entryId = (string)($row['entryId'] ?? '');
 		if ($this->isAlreadyFolded(invoiceArr: $invoiceArr, entryId: $entryId) === true) {
 			return 'skipped';
@@ -243,7 +243,7 @@ class FoldDunningWriteoffIntoArInvoice implements IRepairStep {
 
 		$invoiceArr['writeOff'] = $this->writeOffGroup(row: $row, entryId: $entryId);
 
-		$this->saveFolded(invoiceArr: $invoiceArr, invoiceId: (string)($row['invoiceId'] ?? ''), registerSlug: $registerSlug, actingUser: $actingUser);
+		$this->saveFolded(invoiceArr: $invoiceArr, fold: $fold);
 		return 'folded';
 
 	}//end foldIntoInvoice()
@@ -251,14 +251,16 @@ class FoldDunningWriteoffIntoArInvoice implements IRepairStep {
 	/**
 	 * Attach the dunning summary when one exists and save the folded ARInvoice.
 	 *
-	 * @param array<string, mixed> $invoiceArr   The serialised ARInvoice with its writeOff group.
-	 * @param string               $invoiceId    The ARInvoice UUID.
-	 * @param string               $registerSlug The register slug.
-	 * @param IUser|null           $actingUser   The acting admin user, or null.
+	 * @param array<string, mixed> $invoiceArr The serialised ARInvoice with its writeOff group.
+	 * @param array<string, mixed> $fold       The OninbaarAfschrijving payload, whose invoiceId is the ARInvoice UUID
+	 *                                         ('row'), the register slug ('registerSlug') and the acting admin user,
+	 *                                         or null ('actingUser').
 	 *
 	 * @return void
 	 */
-	private function saveFolded(array $invoiceArr, string $invoiceId, string $registerSlug, IUser|null $actingUser): void {
+	private function saveFolded(array $invoiceArr, array $fold): void {
+		$registerSlug = (string)$fold['registerSlug'];
+		$invoiceId    = (string)($fold['row']['invoiceId'] ?? '');
 		// Mirror the lifecycle onto the discriminator-adjacent flag
 		// only when the invoice has no explicit invoiceType yet:
 		// a written-off invoice is still a 'standard' document, so
@@ -274,7 +276,7 @@ class FoldDunningWriteoffIntoArInvoice implements IRepairStep {
 			object: $invoiceArr,
 			options: new ObjectSaveOptions(
 				target: new ObjectFindTarget(register: $registerSlug, schema: 'ARInvoice'),
-				actor: new SaveActor(currentUser: $actingUser)
+				actor: new SaveActor(currentUser: $fold['actingUser'])
 			),
 			_rbac: false,
 			_multitenancy: false
@@ -431,7 +433,7 @@ class FoldDunningWriteoffIntoArInvoice implements IRepairStep {
 			$stage  = (int)($runArr['stageNr'] ?? 0);
 			$exec   = (string)($runArr['executedOn'] ?? '');
 
-			if ($this->isNewerRun(stage: $stage, exec: $exec, latestStage: $latestStage, latestExec: $latestExec) === true) {
+			if ($this->isNewerRun(run: ['stage' => $stage, 'exec' => $exec], latest: ['stage' => $latestStage, 'exec' => $latestExec]) === true) {
 				$latest      = $runArr;
 				$latestStage = $stage;
 				$latestExec  = $exec;
@@ -445,18 +447,16 @@ class FoldDunningWriteoffIntoArInvoice implements IRepairStep {
 	/**
 	 * Whether a run outranks the current latest: a higher stage, or the same stage executed later.
 	 *
-	 * @param int    $stage       The run's stage number.
-	 * @param string $exec        The run's execution date.
-	 * @param int    $latestStage The current latest stage number.
-	 * @param string $latestExec  The current latest execution date.
+	 * @param array{stage:int,exec:string} $run    The run's stage number and execution date.
+	 * @param array{stage:int,exec:string} $latest The current latest stage number and execution date.
 	 *
 	 * @return bool
 	 */
-	private function isNewerRun(int $stage, string $exec, int $latestStage, string $latestExec): bool {
+	private function isNewerRun(array $run, array $latest): bool {
 		$isNewer = false;
-		if ($stage > $latestStage) {
+		if ($run['stage'] > $latest['stage']) {
 			$isNewer = true;
-		} elseif ($stage === $latestStage && $exec > $latestExec) {
+		} elseif ($run['stage'] === $latest['stage'] && $run['exec'] > $latest['exec']) {
 			$isNewer = true;
 		}
 
