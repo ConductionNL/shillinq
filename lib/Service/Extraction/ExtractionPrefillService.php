@@ -164,8 +164,7 @@ class ExtractionPrefillService implements ExtractionPrefillServiceInterface {
 				fields: $fields,
 				documentUri: $documentUri,
 				draft: $draft,
-				isCreate: $isCreate,
-				administrationId: $administrationId
+				create: ['isCreate' => $isCreate, 'administrationId' => $administrationId]
 			);
 		}
 
@@ -225,12 +224,14 @@ class ExtractionPrefillService implements ExtractionPrefillServiceInterface {
 	 * @param array<string,mixed> $fields Extracted fields.
 	 * @param string $documentUri The docudesk document URI (also stored as photoUri).
 	 * @param array<string,mixed> $draft The draft accumulated so far.
-	 * @param bool $isCreate Whether this is a brand-new draft.
-	 * @param string $administrationId Administration scope (create only).
+	 * @param array{isCreate: bool, administrationId: string} $create Whether this is a brand-new draft, and the
+	 *                                                              administration scope (create only).
 	 *
 	 * @return array<string,mixed>
 	 */
-	private function mapReceiptFields(array $fields, string $documentUri, array $draft, bool $isCreate, string $administrationId): array {
+	private function mapReceiptFields(array $fields, string $documentUri, array $draft, array $create): array {
+		$isCreate         = $create['isCreate'];
+		$administrationId = $create['administrationId'];
 		$currency = (string)($fields['currency'] ?? ($draft['currency'] ?? 'EUR'));
 		$rawAmount = $fields['totalIncl'] ?? ($draft['amount'] ?? null);
 		if ($rawAmount !== null) {
