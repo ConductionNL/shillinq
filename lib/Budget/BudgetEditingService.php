@@ -407,7 +407,10 @@ class BudgetEditingService implements BudgetEditingServiceInterface {
 		$created = ObjectIdentifier::recordWithId(candidate: $saved);
 		$newId = ObjectIdentifier::resolve(saved: $saved);
 
-		$this->copyManualLines(administrationId: $administrationId, source: $source, newId: $newId, percentage: $percentage);
+		$this->copyManualLines(
+			source: $source,
+			target: ['administrationId' => $administrationId, 'newId' => $newId, 'percentage' => $percentage]
+		);
 
 		return ($created ?? ['id' => $newId, 'fiscalYear' => $nextYear]);
 
@@ -457,15 +460,16 @@ class BudgetEditingService implements BudgetEditingServiceInterface {
 	/**
 	 * Copy the source budget's manual lines onto the new budget, raised by a percentage.
 	 *
-	 * @param string              $administrationId The administration.
-	 * @param array<string,mixed> $source           The budget started from.
-	 * @param string              $newId            The new budget's id.
-	 * @param float               $percentage       The change in percent.
+	 * @param array<string, mixed> $source The budget started from.
+	 * @param array<string, mixed> $target The new budget. Keys: administrationId, newId (its id), percentage (the change).
 	 *
 	 * @return void
 	 */
-	private function copyManualLines(string $administrationId, array $source, string $newId, float $percentage): void {
-		$factor = (1 + ($percentage / 100));
+	private function copyManualLines(array $source, array $target): void {
+		$administrationId = $target['administrationId'];
+		$newId            = $target['newId'];
+		$percentage       = (float)$target['percentage'];
+		$factor           = (1 + ($percentage / 100));
 
 		foreach ($this->linesByGroup(annualBudgetId: (string)$source['id']) as $groupId => $lines) {
 			$manual = $this->manualLine(lines: $lines);
@@ -641,9 +645,7 @@ class BudgetEditingService implements BudgetEditingServiceInterface {
 
 		[$roots, $children] = $this->groupTree(groups: $groups, byKey: $byKey);
 
-		$flat = [];
-		$this->flatten(groups: $roots, children: $children, depth: 0, flat: $flat);
-		return $flat;
+		return $this->flatten(level: ['groups' => $roots, 'depth' => 0], children: $children);
 
 	}//end groups()
 
@@ -702,20 +704,23 @@ class BudgetEditingService implements BudgetEditingServiceInterface {
 	/**
 	 * Depth-first flattening of the group tree.
 	 *
-	 * @param list<array{id:string,code:string,name:string,order:int,parent:string}>               $groups   The groups on this level.
+	 * @param array<string, mixed>                                                                 $level    This level. Keys: groups, depth.
 	 * @param array<string,list<array{id:string,code:string,name:string,order:int,parent:string}>> $children Children by parent id.
-	 * @param int                                       $depth    This level's depth.
-	 * @param list<array{id:string,code:string,name:string,depth:int}> $flat The result, appended to.
 	 *
-	 * @return void
+	 * @return list<array{id:string,code:string,name:string,depth:int}>
 	 */
-	private function flatten(array $groups, array $children, int $depth, array &$flat): void {
-		foreach ($groups as $group) {
+	private function flatten(array $level, array $children): array {
+		$depth = (int)$level['depth'];
+		$flat  = [];
+		foreach ($level['groups'] as $group) {
 			$flat[] = ['id' => $group['id'], 'code' => $group['code'], 'name' => $group['name'], 'depth' => $depth];
 			if ($depth < 10) {
-				$this->flatten(groups: ($children[$group['id']] ?? []), children: $children, depth: $depth + 1, flat: $flat);
+				$below = ['groups' => ($children[$group['id']] ?? []), 'depth' => ($depth + 1)];
+				array_push($flat, ...$this->flatten(level: $below, children: $children));
 			}
 		}
+
+		return $flat;
 
 	}//end flatten()
 
