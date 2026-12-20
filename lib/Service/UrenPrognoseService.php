@@ -121,9 +121,7 @@ final class UrenPrognoseService {
 
 		$perMonth = $this->perMonthPrognose(
 			window: ['asOf' => $asOf, 'calendarYear' => $calendarYear],
-			weekGemiddelde: $weekGemiddelde,
-			vakanties: $vakanties,
-			plannedAssignments: $assignments
+			plan: ['weekGemiddelde' => $weekGemiddelde, 'vakanties' => $vakanties, 'plannedAssignments' => $assignments]
 		);
 
 		$resterend = array_sum($perMonth);
@@ -245,18 +243,14 @@ final class UrenPrognoseService {
 	 * geplande-opdracht overrides applied.
 	 *
 	 * @param array{asOf: string, calendarYear: int} $window The as-of date (Y-m-d) and the target year.
-	 * @param float $weekGemiddelde Weekly mean hours.
-	 * @param array<int, string> $vakanties ISO date ranges.
-	 * @param array<int, array{maand: string, hours: float}|array<string, mixed>> $plannedAssignments Per-maand overrides.
+	 * @param array{weekGemiddelde: float, vakanties: array, plannedAssignments: array} $plan Weekly mean hours, holiday ranges, per-month overrides.
 	 *
 	 * @return array<string, float> Forecast hours keyed by YYYY-MM.
 	 */
-	private function perMonthPrognose(
-		array $window,
-		float $weekGemiddelde,
-		array $vakanties,
-		array $plannedAssignments,
-	): array {
+	private function perMonthPrognose(array $window, array $plan): array {
+		$weekGemiddelde     = (float)$plan['weekGemiddelde'];
+		$vakanties          = $plan['vakanties'];
+		$plannedAssignments = $plan['plannedAssignments'];
 		$asOf         = $window['asOf'];
 		$calendarYear = $window['calendarYear'];
 		$startTs = strtotime($asOf);
