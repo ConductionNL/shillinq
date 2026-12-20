@@ -803,10 +803,12 @@ class MultiPoConsolidationService implements MultiPoConsolidationServiceInterfac
 				administrationId: $lineMatch->administrationId,
 				invoiceId: $lineMatch->invoiceId,
 				invoiceLineNumber: $lineMatch->invoiceLineNumber,
-				linkedPoLineId: $this->stringOrNull(value: ($candidate['poLineId'] ?? null)),
-				linkedPoId: $this->stringOrNull(value: ($candidate['poId'] ?? null)),
-				linkedGrnLineId: $this->stringOrNull(value: ($candidate['grnLineId'] ?? null)),
-				linkedMatchId: $this->idOrNull(id: $matchId)
+				links: [
+					'linkedPoLineId' => $this->stringOrNull(value: ($candidate['poLineId'] ?? null)),
+					'linkedPoId' => $this->stringOrNull(value: ($candidate['poId'] ?? null)),
+					'linkedGrnLineId' => $this->stringOrNull(value: ($candidate['grnLineId'] ?? null)),
+					'linkedMatchId' => $this->idOrNull(id: $matchId),
+				]
 			);
 		} catch (\Throwable $e) {
 			$this->logger->warning(

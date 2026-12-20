@@ -213,10 +213,12 @@ final class MultiPoConsolidationFlowTest extends TestCase {
 			administrationId: 'adm-1',
 			invoiceId: 'inv-1',
 			invoiceLineNumber: 5,
-			linkedPoLineId: 'pl-2',
-			linkedPoId: 'po-1',
-			linkedGrnLineId: null,
-			linkedMatchId: 'tw-1'
+			links: [
+				'linkedPoLineId' => 'pl-2',
+				'linkedPoId' => 'po-1',
+				'linkedGrnLineId' => null,
+				'linkedMatchId' => 'tw-1',
+			]
 		)->willReturn([]);
 
 		$match = $this->service->disambiguateAmbiguousMatches('adm-1', 'inv-1', 5, 'pl-2', '');
