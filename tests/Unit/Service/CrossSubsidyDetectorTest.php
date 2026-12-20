@@ -71,11 +71,11 @@ final class CrossSubsidyDetectorTest extends TestCase {
 	 * Scenario 2: omzet > 125% prior year without IKP recalculation in current year.
 	 */
 	public function testDetectOmzetSpikeNoIkpUpdate(): void {
-		self::assertTrue($this->svc->detectOmzetSpikeNoIkpUpdate(130_000.0, 100_000.0, '2025-12', '2026-04-01'));
+		self::assertTrue($this->svc->detectOmzetSpikeNoIkpUpdate(['current' => 130_000.0, 'prior' => 100_000.0], '2025-12', '2026-04-01'));
 		// IKP updated in current year — false.
-		self::assertFalse($this->svc->detectOmzetSpikeNoIkpUpdate(130_000.0, 100_000.0, '2026-03', '2026-04-01'));
+		self::assertFalse($this->svc->detectOmzetSpikeNoIkpUpdate(['current' => 130_000.0, 'prior' => 100_000.0], '2026-03', '2026-04-01'));
 		// No spike — false.
-		self::assertFalse($this->svc->detectOmzetSpikeNoIkpUpdate(110_000.0, 100_000.0, '2025-12', '2026-04-01'));
+		self::assertFalse($this->svc->detectOmzetSpikeNoIkpUpdate(['current' => 110_000.0, 'prior' => 100_000.0], '2025-12', '2026-04-01'));
 
 	}//end testDetectOmzetSpikeNoIkpUpdate()
 
@@ -128,11 +128,11 @@ final class CrossSubsidyDetectorTest extends TestCase {
 	 */
 	public function testDetectOverheadOnderschatting(): void {
 		// Direct +30%, overhead +5% → flag.
-		self::assertTrue($this->svc->detectOverheadOnderschatting(130_000.0, 100_000.0, 21_000.0, 20_000.0));
+		self::assertTrue($this->svc->detectOverheadOnderschatting(['current' => 130_000.0, 'prior' => 100_000.0], ['current' => 21_000.0, 'prior' => 20_000.0]));
 		// Direct +30%, overhead +25% → ok.
-		self::assertFalse($this->svc->detectOverheadOnderschatting(130_000.0, 100_000.0, 25_000.0, 20_000.0));
+		self::assertFalse($this->svc->detectOverheadOnderschatting(['current' => 130_000.0, 'prior' => 100_000.0], ['current' => 25_000.0, 'prior' => 20_000.0]));
 		// Direct +10% → not a spike.
-		self::assertFalse($this->svc->detectOverheadOnderschatting(110_000.0, 100_000.0, 21_000.0, 20_000.0));
+		self::assertFalse($this->svc->detectOverheadOnderschatting(['current' => 110_000.0, 'prior' => 100_000.0], ['current' => 21_000.0, 'prior' => 20_000.0]));
 
 	}//end testDetectOverheadOnderschatting()
 
@@ -238,10 +238,10 @@ final class CrossSubsidyDetectorTest extends TestCase {
 	 * @return void
 	 */
 	public function testOmzetSpikeEdgeCases(): void {
-		self::assertFalse($this->svc->detectOmzetSpikeNoIkpUpdate(200.0, 0.0, null, '2026-06-01'));
-		self::assertFalse($this->svc->detectOmzetSpikeNoIkpUpdate(200.0, 100.0, null, 'not-a-date'));
-		self::assertTrue($this->svc->detectOmzetSpikeNoIkpUpdate(200.0, 100.0, null, '2026-06-01'));
-		self::assertTrue($this->svc->detectOmzetSpikeNoIkpUpdate(200.0, 100.0, '', '2026-06-01'));
+		self::assertFalse($this->svc->detectOmzetSpikeNoIkpUpdate(['current' => 200.0, 'prior' => 0.0], null, '2026-06-01'));
+		self::assertFalse($this->svc->detectOmzetSpikeNoIkpUpdate(['current' => 200.0, 'prior' => 100.0], null, 'not-a-date'));
+		self::assertTrue($this->svc->detectOmzetSpikeNoIkpUpdate(['current' => 200.0, 'prior' => 100.0], null, '2026-06-01'));
+		self::assertTrue($this->svc->detectOmzetSpikeNoIkpUpdate(['current' => 200.0, 'prior' => 100.0], '', '2026-06-01'));
 
 	}//end testOmzetSpikeEdgeCases()
 
@@ -275,9 +275,9 @@ final class CrossSubsidyDetectorTest extends TestCase {
 	 * @return void
 	 */
 	public function testOverheadOnderschattingEdgeCases(): void {
-		self::assertFalse($this->svc->detectOverheadOnderschatting(150.0, 0.0, 10.0, 10.0));
-		self::assertTrue($this->svc->detectOverheadOnderschatting(150.0, 100.0, 0.0, 0.0));
-		self::assertFalse($this->svc->detectOverheadOnderschatting(150.0, 100.0, 5.0, 0.0));
+		self::assertFalse($this->svc->detectOverheadOnderschatting(['current' => 150.0, 'prior' => 0.0], ['current' => 10.0, 'prior' => 10.0]));
+		self::assertTrue($this->svc->detectOverheadOnderschatting(['current' => 150.0, 'prior' => 100.0], ['current' => 0.0, 'prior' => 0.0]));
+		self::assertFalse($this->svc->detectOverheadOnderschatting(['current' => 150.0, 'prior' => 100.0], ['current' => 5.0, 'prior' => 0.0]));
 
 	}//end testOverheadOnderschattingEdgeCases()
 
