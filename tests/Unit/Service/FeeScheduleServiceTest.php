@@ -415,6 +415,25 @@ final class FeeScheduleServiceTest extends TestCase {
 	}//end testResolveForObjectReadsTheTypeFromTheObject()
 
 	/**
+	 * The context's channel picks the channel amount and its date picks the window:
+	 * a day outside validFrom..validTo resolves nothing.
+	 *
+	 * @return void
+	 */
+	public function testResolveForObjectUsesTheContextChannelAndDate(): void {
+		$amounts = [
+			['intakeChannel' => '', 'amount' => 245.0, 'currency' => 'EUR'],
+			['intakeChannel' => 'portal', 'amount' => 199.0, 'currency' => 'EUR'],
+		];
+		$service = $this->service(['FeeSchedule' => [$this->schedule(['amounts' => $amounts])]]);
+		$object  = ['caseType' => 'bouwvergunning'];
+
+		$portal = $service->resolveForObject('dossiq', 'Zaak', $object, ['intakeChannel' => 'portal', 'onDate' => '2026-06-01']);
+		self::assertSame([199.0, 'portal'], [$portal['amount'] ?? null, $portal['amountChannel'] ?? null]);
+		self::assertNull($service->resolveForObject('dossiq', 'Zaak', $object, ['onDate' => '2025-06-01']));
+	}//end testResolveForObjectUsesTheContextChannelAndDate()
+
+	/**
 	 * An object whose type carries no schedule resolves to null through the same
 	 * path, rather than falling back to any schedule for the register.
 	 *
