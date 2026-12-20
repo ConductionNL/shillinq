@@ -1111,6 +1111,9 @@ final class DunningRunServiceTest extends TestCase {
 		self::assertSame(-882.0, (float)$line['vatAmount']);
 		self::assertSame($persisted['id'], $line['sourceOninbaarRef']);
 		self::assertSame('inv-1', $line['sourceInvoiceRef']);
+		// The correction links the materialised write-off posting.
+		self::assertNotNull($persisted['entryId']);
+		self::assertSame($persisted['entryId'], $line['glTransactionId']);
 
 	}//end testWriteOffQueuesArt29ObCorrectionVatLine()
 

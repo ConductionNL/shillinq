@@ -675,9 +675,11 @@ class DunningRunService implements DunningRunServiceInterface {
 				administrationId: $administrationId,
 				invoiceId: $invoiceId,
 				vatAmount: (float)$vatAmount,
-				period: $period,
-				entryId: $entryId,
-				oninbaarId: (string)($saved['id'] ?? ($saved['@self']['id'] ?? ''))
+				links: [
+					'period' => $period,
+					'entryId' => $entryId,
+					'oninbaarId' => (string)($saved['id'] ?? ($saved['@self']['id'] ?? '')),
+				]
 			);
 		}
 
@@ -778,9 +780,9 @@ class DunningRunService implements DunningRunServiceInterface {
 	 * @param string $administrationId Administration scope.
 	 * @param string $invoiceId Invoice FK.
 	 * @param float $vatAmount VAT amount to refund (EUR).
-	 * @param string $period Target aangifte period.
-	 * @param string $entryId Linked GLTransaction id (optional).
-	 * @param string $oninbaarId Linked OninbaarAfschrijving id.
+	 * @param array{period: string, entryId: string, oninbaarId: string} $links Target aangifte period, linked
+	 *                                                                    GLTransaction id (or '') and linked
+	 *                                                                    OninbaarAfschrijving id (or '').
 	 *
 	 * @return void
 	 *
@@ -790,10 +792,12 @@ class DunningRunService implements DunningRunServiceInterface {
 		string $administrationId,
 		string $invoiceId,
 		float $vatAmount,
-		string $period,
-		string $entryId,
-		string $oninbaarId,
+		array $links,
 	): void {
+		$period     = $links['period'];
+		$entryId    = $links['entryId'];
+		$oninbaarId = $links['oninbaarId'];
+
 		$glTxRef = null;
 		if ($entryId !== '') {
 			$glTxRef = $entryId;
