@@ -151,7 +151,7 @@ class VATReturnService implements VATReturnServiceInterface {
 			throw new VatFiscalUnityMemberException(unityName: VatFiscalUnityResolver::nameOf(unity: $unity['unity']));
 		}
 
-		$returnNumber = $this->buildReturnNumber(periodYear: $periodYear, periodNumber: $periodNumber, period: $period, regime: $regime);
+		$returnNumber = $this->buildReturnNumber(span: ['year' => $periodYear, 'number' => $periodNumber, 'period' => $period], regime: $regime);
 		$vatReturn = [
 			'returnNumber' => $returnNumber,
 			'period' => $period,
@@ -782,14 +782,15 @@ class VATReturnService implements VATReturnServiceInterface {
 	/**
 	 * Build a returnNumber identifier.
 	 *
-	 * @param int $periodYear Fiscal year.
-	 * @param int $periodNumber Period within year.
-	 * @param string $period quarter | month | year.
-	 * @param string $regime standard | kor | reverse-charge.
+	 * @param array<string, mixed> $span   Keys: year (fiscal year), number (period within year), period (quarter | month | year).
+	 * @param string               $regime standard | kor | reverse-charge.
 	 *
 	 * @return string A NL-style identifier (e.g. NL-2026-Q1, NL-2026-M03-KOR).
 	 */
-	private function buildReturnNumber(int $periodYear, int $periodNumber, string $period, string $regime): string {
+	private function buildReturnNumber(array $span, string $regime): string {
+		$periodYear   = (int)$span['year'];
+		$periodNumber = (int)$span['number'];
+		$period       = (string)$span['period'];
 		$tag = match ($period) {
 			'month' => sprintf('M%02d', $periodNumber),
 			'year' => 'Y',
