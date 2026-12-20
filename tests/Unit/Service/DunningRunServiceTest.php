@@ -1107,6 +1107,7 @@ final class DunningRunServiceTest extends TestCase {
 		// boekingId on the OninbaarAfschrijving points at the GL transaction.
 		self::assertSame($journal['id'], $persisted['entryId']);
 		self::assertSame('inv-1', $journal['sourceReference']);
+		self::assertSame('adm-1', $journal['administrationId']);
 		self::assertSame('posted', $journal['state']);
 		self::assertTrue((bool)$journal['isBalanced']);
 
@@ -1151,6 +1152,7 @@ final class DunningRunServiceTest extends TestCase {
 		self::assertSame(-882.0, (float)$line['vatAmount']);
 		self::assertSame($persisted['id'], $line['sourceOninbaarRef']);
 		self::assertSame('inv-1', $line['sourceInvoiceRef']);
+		self::assertSame('adm-1', $line['administrationId']);
 		// The correction links the materialised write-off posting.
 		self::assertNotNull($persisted['entryId']);
 		self::assertSame($persisted['entryId'], $line['glTransactionId']);

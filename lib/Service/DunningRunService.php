@@ -635,10 +635,8 @@ class DunningRunService implements DunningRunServiceInterface {
 			}
 
 			$entryId = $this->materialiseWriteOffGl(
-				administrationId: $administrationId,
-				invoiceId: $invoiceId,
-				amounts: ['principal' => $principal, 'vatAmount' => $vatCast],
-				period: $period
+				invoice: ['administrationId' => $administrationId, 'invoiceId' => $invoiceId, 'period' => $period],
+				amounts: ['principal' => $principal, 'vatAmount' => $vatCast]
 			);
 		}
 
@@ -664,9 +662,7 @@ class DunningRunService implements DunningRunServiceInterface {
 		// Queue the BTW art. 29 OB correction for the next aangifte.
 		if ($vatAmount !== null && (float)$vatAmount > 0.0) {
 			$this->queueVatRefund(
-				administrationId: $administrationId,
-				invoiceId: $invoiceId,
-				vatAmount: (float)$vatAmount,
+				invoice: ['administrationId' => $administrationId, 'invoiceId' => $invoiceId, 'vatAmount' => (float)$vatAmount],
 				links: [
 					'period' => $period,
 					'entryId' => $entryId,
@@ -687,23 +683,20 @@ class DunningRunService implements DunningRunServiceInterface {
 	 * by `InvoiceGenerationService` so write-off + invoice posting net to zero
 	 * on the AR control account when reconciled.
 	 *
-	 * @param string $administrationId Administration scope.
-	 * @param string $invoiceId Invoice FK (carried as sourceReference).
+	 * @param array<string, string> $invoice Keys: administrationId (administration scope), invoiceId (invoice FK,
+	 *                                       carried as sourceReference), period (target VAT period, e.g. `2026-Q2`).
 	 * @param array{principal: float, vatAmount: float|null} $amounts Principal written off (EUR) and the output VAT
 	 *                                                                recoverable per art. 29 OB.
-	 * @param string $period Target VAT period (e.g. `2026-Q2`).
 	 *
 	 * @return string The created GLTransaction id, or `''` when persistence failed.
 	 *
 	 * @spec openspec/changes/bookkeeping-credit-control-dunning/tasks.md#task-22
 	 * @spec openspec/changes/bookkeeping-credit-control-dunning/tasks.md#task-26
 	 */
-	private function materialiseWriteOffGl(
-		string $administrationId,
-		string $invoiceId,
-		array $amounts,
-		string $period,
-	): string {
+	private function materialiseWriteOffGl(array $invoice, array $amounts): string {
+		$administrationId = (string)$invoice['administrationId'];
+		$invoiceId        = (string)$invoice['invoiceId'];
+		$period           = (string)$invoice['period'];
 		$principal = $amounts['principal'];
 		$vatAmount = $amounts['vatAmount'];
 		$principalCents = Cents::of(amount: $principal);
@@ -770,9 +763,8 @@ class DunningRunService implements DunningRunServiceInterface {
 	 * a typed correction line keyed to the target period so the return-prep
 	 * engine surfaces it on the next cycle.
 	 *
-	 * @param string $administrationId Administration scope.
-	 * @param string $invoiceId Invoice FK.
-	 * @param float $vatAmount VAT amount to refund (EUR).
+	 * @param array<string, mixed> $invoice Keys: administrationId (administration scope), invoiceId (invoice FK),
+	 *                                     vatAmount (VAT amount to refund, EUR).
 	 * @param array{period: string, entryId: string, oninbaarId: string} $links Target aangifte period, linked
 	 *                                                                    GLTransaction id (or '') and linked
 	 *                                                                    OninbaarAfschrijving id (or '').
@@ -781,12 +773,10 @@ class DunningRunService implements DunningRunServiceInterface {
 	 *
 	 * @spec openspec/changes/bookkeeping-credit-control-dunning/tasks.md#task-27
 	 */
-	private function queueVatRefund(
-		string $administrationId,
-		string $invoiceId,
-		float $vatAmount,
-		array $links,
-	): void {
+	private function queueVatRefund(array $invoice, array $links): void {
+		$administrationId = (string)$invoice['administrationId'];
+		$invoiceId        = (string)$invoice['invoiceId'];
+		$vatAmount        = (float)$invoice['vatAmount'];
 		$period     = $links['period'];
 		$entryId    = $links['entryId'];
 		$oninbaarId = $links['oninbaarId'];
