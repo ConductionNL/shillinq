@@ -268,10 +268,8 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 
 		if ((string)($objectData['glTransactionId'] ?? '') !== '') {
 			return $this->withBackReference(
-				schema: $sourceSchema,
 				source: $objectData,
-				parameters: $parameters,
-				transactionId: (string)$objectData['glTransactionId']
+				reference: ['schema' => $sourceSchema, 'parameters' => $parameters, 'transactionId' => (string)$objectData['glTransactionId']]
 			);
 		}
 
@@ -284,7 +282,10 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 		$existing = $this->findExistingTransaction(sourceReference: $sourceReference);
 		if ($existing !== '') {
 			$objectData['glTransactionId'] = $existing;
-			return $this->withBackReference(schema: $sourceSchema, source: $objectData, parameters: $parameters, transactionId: $existing);
+			return $this->withBackReference(
+				source: $objectData,
+				reference: ['schema' => $sourceSchema, 'parameters' => $parameters, 'transactionId' => $existing]
+			);
 		}
 
 		$posting = match ($sourceSchema) {
@@ -319,7 +320,10 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 		$header = (new PostingStamps())->applyNow(transaction: $header, user: $this->actor());
 
 		$objectData['glTransactionId'] = $this->write(header: $header, lines: $lines, sourceId: $sourceId);
-		return $this->withBackReference(schema: $sourceSchema, source: $objectData, parameters: $parameters, transactionId: $objectData['glTransactionId']);
+		return $this->withBackReference(
+			source: $objectData,
+			reference: ['schema' => $sourceSchema, 'parameters' => $parameters, 'transactionId' => $objectData['glTransactionId']]
+		);
 	}//end execute()
 
 	/**
@@ -357,23 +361,22 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 	 * The source with the declared `backReferenceField` set as well. Only an
 	 * expense claim honours it: the other sources keep their existing shape.
 	 *
-	 * @param string              $schema        The source schema.
-	 * @param array<string,mixed> $source        The source.
-	 * @param array<string,mixed> $parameters    The declared actionParameters.
-	 * @param string              $transactionId The GLTransaction id.
+	 * @param array<string,mixed> $source    The source.
+	 * @param array<string,mixed> $reference The source schema ('schema'), the declared actionParameters
+	 *                                       ('parameters') and the GLTransaction id ('transactionId').
 	 *
 	 * @return array<string,mixed>
 	 *
 	 * @spec openspec/changes/expenses-category-mapping/tasks.md#task-3.2
 	 */
-	private function withBackReference(string $schema, array $source, array $parameters, string $transactionId): array {
-		if ($schema !== 'ExpenseClaimEntry') {
+	private function withBackReference(array $source, array $reference): array {
+		if ($reference['schema'] !== 'ExpenseClaimEntry') {
 			return $source;
 		}
 
-		$field = (string)($parameters['backReferenceField'] ?? '');
+		$field = (string)($reference['parameters']['backReferenceField'] ?? '');
 		if ($field !== '' && $field !== 'glTransactionId') {
-			$source[$field] = $transactionId;
+			$source[$field] = (string)$reference['transactionId'];
 		}
 
 		return $source;
@@ -550,9 +553,11 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 				) + $vat->stamp(code: $code, kind: 'base', purchase: false);
 				$groups  = $this->addToVatGroup(
 					groups: $groups,
-					code: $code,
-					baseCents: $this->cents(amount: ($line['netAmount'] ?? 0)),
-					vatCents: $vat->vatCents(baseCents: $this->cents(amount: ($line['netAmount'] ?? 0)), rate: ($line['vatRate'] ?? null))
+					line: [
+						'code' => $code,
+						'base' => $this->cents(amount: ($line['netAmount'] ?? 0)),
+						'vat' => $vat->vatCents(baseCents: $this->cents(amount: ($line['netAmount'] ?? 0)), rate: ($line['vatRate'] ?? null)),
+					]
 				);
 			}
 		}//end foreach
@@ -641,7 +646,7 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 			}
 
 			if ($isReverse === false) {
-				$groups = $this->addToVatGroup(groups: $groups, code: $code, baseCents: $split['base'], vatCents: $split['vat']);
+				$groups = $this->addToVatGroup(groups: $groups, line: ['code' => $code, 'base' => $split['base'], 'vat' => $split['vat']]);
 			}
 		}//end foreach
 
@@ -1024,20 +1029,22 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 	/**
 	 * Add a line's base and VAT to its tariff's group.
 	 *
-	 * @param array<string, array{base: int, vat: float|null}> $groups    The groups so far, in document order.
-	 * @param string                                           $code      The tariff code; empty for a line without one.
-	 * @param int                                              $baseCents The line's base.
-	 * @param float|null                                       $vatCents  The line's VAT, null when its rate is unknown.
+	 * @param array<string, array{base: int, vat: float|null}> $groups The groups so far, in document order.
+	 * @param array{code: string, base: int, vat: float|null}  $line   The tariff code, empty for a line without one
+	 *                                                                 ('code'), the line's base ('base') and its VAT,
+	 *                                                                 null when its rate is unknown ('vat').
 	 *
 	 * @return array<string, array{base: int, vat: float|null}>
 	 *
 	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-1.2
 	 */
-	private function addToVatGroup(array $groups, string $code, int $baseCents, ?float $vatCents): array {
-		$group = ($groups[$code] ?? ['base' => 0, 'vat' => null]);
-		$group['base'] += $baseCents;
+	private function addToVatGroup(array $groups, array $line): array {
+		$code     = (string)$line['code'];
+		$vatCents = $line['vat'];
+		$group    = ($groups[$code] ?? ['base' => 0, 'vat' => null]);
+		$group['base'] += (int)$line['base'];
 		if ($vatCents !== null) {
-			$group['vat'] = (($group['vat'] ?? 0.0) + $vatCents);
+			$group['vat'] = (($group['vat'] ?? 0.0) + (float)$vatCents);
 		}
 
 		$groups[$code] = $group;
