@@ -231,11 +231,13 @@ final class RecurringInvoiceGeneratorTest extends TestCase {
 		$payload = static fn (array $profile): array => RecurringInvoiceGenerator::buildArInvoicePayload(
 			profile: $profile,
 			profileId: 'prof-1',
-			billingPeriod: '2026-10',
-			periodStart: '2026-10-01',
-			issueDate: '2026-10-01',
-			dueDate: '2026-10-31',
-			language: 'nl'
+			dates: [
+				'billingPeriod' => '2026-10',
+				'periodStart' => '2026-10-01',
+				'issueDate' => '2026-10-01',
+				'dueDate' => '2026-10-31',
+				'language' => 'nl',
+			]
 		);
 
 		$this->assertSame('cm-42', $payload($this->profile(['customerMasterId' => ' cm-42 ']))['customerId']);
@@ -263,14 +265,17 @@ final class RecurringInvoiceGeneratorTest extends TestCase {
 				]
 			),
 			profileId: 'prof-1',
-			billingPeriod: '2026-10',
-			periodStart: '2026-10-01',
-			issueDate: '2026-10-01',
-			dueDate: '2026-10-31',
-			language: 'nl'
+			dates: [
+				'billingPeriod' => '2026-10',
+				'periodStart' => '2026-10-01',
+				'issueDate' => '2026-10-01',
+				'dueDate' => '2026-10-31',
+				'language' => 'nl',
+			]
 		);
 
 		$this->assertArrayNotHasKey('lines', $payload);
+		$this->assertSame('2026-10-31', $payload['dueDate']);
 		$this->assertSame(
 			[
 				'lineId' => '1',

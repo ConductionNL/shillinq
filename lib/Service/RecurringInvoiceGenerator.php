@@ -392,12 +392,9 @@ class RecurringInvoiceGenerator implements RecurringInvoiceGeneratorInterface {
 	 *
 	 * @param array<string,mixed> $profile The profile.
 	 * @param string $profileId The profile id.
-	 * @param string $billingPeriod The billing-period key.
-	 * @param string $periodStart Period start date (Y-m-d).
-	 * @param string $issueDate Invoice issue date (Y-m-d).
-	 * @param string $dueDate Invoice due date (Y-m-d).
-	 * @param string $language Document language for tokens.
-	 * @param int $sequence The invoice's number inside its profile and period, from 1.
+	 * @param array<string,string|int> $dates The billingPeriod key, the periodStart, issueDate and dueDate (Y-m-d),
+	 *                                        the document language for tokens and the invoice's sequence inside
+	 *                                        its profile and period (from 1, default 1).
 	 *
 	 * @return array<string,mixed> The ARInvoice payload.
 	 *
@@ -408,20 +405,15 @@ class RecurringInvoiceGenerator implements RecurringInvoiceGeneratorInterface {
 	public static function buildArInvoicePayload(
 		array $profile,
 		string $profileId,
-		string $billingPeriod,
-		string $periodStart,
-		string $issueDate,
-		string $dueDate,
-		string $language,
-		int $sequence = 1,
+		array $dates,
 	): array {
 		$period = new RecurringInvoicePeriod(profile: $profile, profileId: $profileId);
-		$period->billingPeriod = $billingPeriod;
-		$period->periodStart = $periodStart;
-		$period->issueDate = $issueDate;
-		$period->dueDate = $dueDate;
-		$period->language = $language;
-		$period->sequence = $sequence;
+		$period->billingPeriod = $dates['billingPeriod'];
+		$period->periodStart = $dates['periodStart'];
+		$period->issueDate = $dates['issueDate'];
+		$period->dueDate = $dates['dueDate'];
+		$period->language = $dates['language'];
+		$period->sequence = ($dates['sequence'] ?? 1);
 		return self::arInvoicePayload(period: $period);
 
 	}//end buildArInvoicePayload()
