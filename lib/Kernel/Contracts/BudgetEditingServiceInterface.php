@@ -69,12 +69,10 @@ interface BudgetEditingServiceInterface {
 	/**
 	 * Save one month of a ledger group's manual line.
 	 *
-	 * @param string $administrationId The administration.
-	 * @param string $annualBudgetId   The annual budget.
-	 * @param string $ledgerGroupId    The ledger group.
-	 * @param int    $month            1 to 12.
-	 * @param int    $amount           The new amount in cents.
-	 * @param int    $expected         The amount in cents the person started from.
+	 * @param array{administrationId: string, annualBudgetId: string, ledgerGroupId: string} $row
+	 *        The administration, the annual budget and the ledger group the line belongs to.
+	 * @param array{month: int, amount: int, expected: int} $cell
+	 *        month: 1 to 12; amount: the new amount in cents; expected: the amount in cents the person started from.
 	 *
 	 * @return array<string,mixed> The row as stored.
 	 *
@@ -82,16 +80,15 @@ interface BudgetEditingServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-09-29-planning-budget-editing/tasks.md#task-1.1
 	 */
-	public function saveCell(string $administrationId, string $annualBudgetId, string $ledgerGroupId, int $month, int $amount, int $expected): array;
+	public function saveCell(array $row, array $cell): array;
 
 	/**
 	 * Spread a yearly amount over twelve months, the last taking the remainder.
 	 *
-	 * @param string          $administrationId The administration.
-	 * @param string          $annualBudgetId   The annual budget.
-	 * @param string          $ledgerGroupId    The ledger group.
-	 * @param int             $yearly           The yearly amount in cents.
-	 * @param array<int,int>  $expected         The twelve amounts the person started from.
+	 * @param array{administrationId: string, annualBudgetId: string, ledgerGroupId: string} $row
+	 *        The administration, the annual budget and the ledger group the line belongs to.
+	 * @param int            $yearly   The yearly amount in cents.
+	 * @param array<int,int> $expected The twelve amounts the person started from.
 	 *
 	 * @return array<string,mixed> The row as stored.
 	 *
@@ -99,7 +96,7 @@ interface BudgetEditingServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-09-29-planning-budget-editing/tasks.md#task-1.2
 	 */
-	public function spread(string $administrationId, string $annualBudgetId, string $ledgerGroupId, int $yearly, array $expected): array;
+	public function spread(array $row, int $yearly, array $expected): array;
 
 	/**
 	 * Start next year's budget from a chosen one, its manual lines raised by a percentage.
