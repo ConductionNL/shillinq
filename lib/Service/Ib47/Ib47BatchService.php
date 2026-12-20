@@ -139,10 +139,8 @@ final class Ib47BatchService implements Ib47BatchServiceInterface {
 			}
 
 			$prepared[] = $this->write(
-				payee: $payee,
-				record: $record,
-				year: ['administrationId' => $administrationId, 'taxYear' => $taxYear],
-				cents: $cents
+				source: ['payee' => $payee, 'record' => $record],
+				paid: ['administrationId' => $administrationId, 'taxYear' => $taxYear, 'cents' => $cents],
 			);
 		}//end foreach
 
@@ -340,16 +338,17 @@ final class Ib47BatchService implements Ib47BatchServiceInterface {
 	/**
 	 * Write one payee's record: the existing one updated, or a new one.
 	 *
-	 * @param array<string, mixed>      $payee            The payee.
-	 * @param array<string, mixed>|null $record           The year's existing record of this payee.
-	 * @param array{administrationId: string, taxYear: int} $year The administration and the tax year.
-	 * @param int                       $cents            What was paid, in cents.
+	 * @param array{payee: array, record: array|null} $source The payee and the year's existing record of this payee.
+	 * @param array{administrationId: string, taxYear: int, cents: int} $paid The administration, the tax year and what was paid, in cents.
 	 *
 	 * @return array{payeeId: string, recipientName: string, paymentsTotal: float, recordId: string, created: bool}
 	 */
-	private function write(array $payee, ?array $record, array $year, int $cents): array {
-		$administrationId = $year['administrationId'];
-		$taxYear          = $year['taxYear'];
+	private function write(array $source, array $paid): array {
+		$payee            = $source['payee'];
+		$record           = $source['record'];
+		$administrationId = $paid['administrationId'];
+		$taxYear          = $paid['taxYear'];
+		$cents            = $paid['cents'];
 		$payeeId          = (string)$payee['id'];
 		$total   = round(($cents / 100.0), 2);
 		$object  = array_merge(

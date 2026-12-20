@@ -137,11 +137,12 @@ class LeaseRecognitionService {
 	 */
 	private static function commencementLines(mixed $rouAsset, float $rouFromLiability, string $rouSubtype): array {
 		return [
-			self::journalLine(side: 'debit', amount: $rouAsset, subtype: $rouSubtype, narrative: 'IFRS 16 RoU asset recognition at commencement'),
 			self::journalLine(
-				side: 'credit',
-				amount: $rouFromLiability,
-				subtype: 'lease-liability-noncurrent',
+				entry: ['side' => 'debit', 'amount' => $rouAsset, 'subtype' => $rouSubtype],
+				narrative: 'IFRS 16 RoU asset recognition at commencement'
+			),
+			self::journalLine(
+				entry: ['side' => 'credit', 'amount' => $rouFromLiability, 'subtype' => 'lease-liability-noncurrent'],
 				narrative: 'IFRS 16 lease liability recognition at commencement'
 			),
 		];
@@ -159,9 +160,7 @@ class LeaseRecognitionService {
 	private function withRestorationLine(array $journalLines, mixed $restorationPv): array {
 		if ($this->calculator->toCents(amount: $restorationPv) > 0) {
 			$journalLines[] = self::journalLine(
-				side: 'credit',
-				amount: $restorationPv,
-				subtype: 'lease-restoration-obligation',
+				entry: ['side' => 'credit', 'amount' => $restorationPv, 'subtype' => 'lease-restoration-obligation'],
 				narrative: 'IFRS 16 restoration obligation recognition'
 			);
 		}
@@ -173,18 +172,16 @@ class LeaseRecognitionService {
 	/**
 	 * One recognition journal line.
 	 *
-	 * @param string $side      debit or credit.
-	 * @param mixed  $amount    The amount.
-	 * @param string $subtype   The lease account subtype.
+	 * @param array{side: string, amount: mixed, subtype: string} $entry Debit or credit, the amount and the lease account subtype.
 	 * @param string $narrative The line narrative.
 	 *
 	 * @return array<string, mixed>
 	 */
-	private static function journalLine(string $side, mixed $amount, string $subtype, string $narrative): array {
+	private static function journalLine(array $entry, string $narrative): array {
 		return [
-			'side' => $side,
-			'amount' => $amount,
-			'leaseAccountSubtype' => $subtype,
+			'side' => $entry['side'],
+			'amount' => $entry['amount'],
+			'leaseAccountSubtype' => $entry['subtype'],
 			'narrative' => $narrative,
 		];
 
