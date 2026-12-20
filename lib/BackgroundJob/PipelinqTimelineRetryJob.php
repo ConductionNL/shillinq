@@ -254,7 +254,12 @@ class PipelinqTimelineRetryJob extends QueuedJob {
 			return;
 		}
 
-		$this->handleFailure(objectService: $objectService, registerSlug: $registerSlug, entry: $entry, entryId: $entryId, now: $nowDt);
+		$this->handleFailure(
+			objectService: $objectService,
+			registerSlug: $registerSlug,
+			entry: $entry,
+			tick: ['entryId' => $entryId, 'now' => $nowDt]
+		);
 
 	}//end attempt()
 
@@ -325,8 +330,7 @@ class PipelinqTimelineRetryJob extends QueuedJob {
 	 * @param mixed $objectService OR ObjectService.
 	 * @param string $registerSlug Register slug.
 	 * @param array<string, mixed> $entry Loaded retry entry.
-	 * @param string $entryId Entry id (also the @self).
-	 * @param DateTimeImmutable $now Current UTC time.
+	 * @param array{entryId: string, now: DateTimeImmutable} $tick The entry id (also the @self) and the current UTC time.
 	 *
 	 * @return void
 	 */
@@ -334,9 +338,11 @@ class PipelinqTimelineRetryJob extends QueuedJob {
 		mixed $objectService,
 		string $registerSlug,
 		array $entry,
-		string $entryId,
-		DateTimeImmutable $now,
+		array $tick,
 	): void {
+		$entryId = $tick['entryId'];
+		$now     = $tick['now'];
+
 		$retryCount = (int)($entry['retryCount'] ?? 0);
 		$maxRetries = (int)($entry['maxRetries'] ?? self::DEFAULT_MAX_RETRIES);
 		$nextCount = ($retryCount + 1);
