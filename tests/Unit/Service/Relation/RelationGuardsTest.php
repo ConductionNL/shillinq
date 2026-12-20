@@ -120,7 +120,7 @@ final class RelationGuardsTest extends TestCase {
 	 */
 	public function testAnUnlinkedCustomerReceivedNothing(): void {
 		$relation = (new RelationBothSidesService(RelationFixture::records($this)))
-			->forCustomer(RelationFixture::ADM, 'c-oost', '2026-01-01', '2026-12-31', ['sent' => true, 'received' => true]);
+			->forCustomer(RelationFixture::ADM, 'c-oost', ['from' => '2026-01-01', 'to' => '2026-12-31', 'sides' => ['sent' => true, 'received' => true]]);
 
 		$this->assertSame(['id' => '', 'name' => ''], $relation['payee']);
 		$this->assertSame(

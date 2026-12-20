@@ -38,7 +38,7 @@ class RelationBothSidesServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheBookkeeperSeesWhoOwesWhom(): void {
-		$relation = (new RelationBothSidesService(RelationFixture::records($this)))->forCustomer(RelationFixture::ADM, 'c-zuid', '2026-01-01', '2026-12-31', self::BOTH);
+		$relation = (new RelationBothSidesService(RelationFixture::records($this)))->forCustomer(RelationFixture::ADM, 'c-zuid', ['from' => '2026-01-01', 'to' => '2026-12-31', 'sides' => self::BOTH]);
 
 		$this->assertSame(['2026-0355', '2026-0310'], array_column($relation['sent']['rows'], 'number'));
 		$this->assertSame(['INK-2026-118'], array_column($relation['received']['rows'], 'number'), 'a voided transaction and a supplier invoice already handed to payables are not listed');
@@ -56,7 +56,7 @@ class RelationBothSidesServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testASideTheCallerMayNotReadIsRestricted(): void {
-		$relation = (new RelationBothSidesService(RelationFixture::records($this)))->forCustomer(RelationFixture::ADM, 'c-zuid', '2026-01-01', '2026-12-31', ['sent' => true, 'received' => false]);
+		$relation = (new RelationBothSidesService(RelationFixture::records($this)))->forCustomer(RelationFixture::ADM, 'c-zuid', ['from' => '2026-01-01', 'to' => '2026-12-31', 'sides' => ['sent' => true, 'received' => false]]);
 
 		$this->assertTrue($relation['received']['restricted']);
 		$this->assertSame([], $relation['received']['rows']);
@@ -73,7 +73,7 @@ class RelationBothSidesServiceTest extends TestCase {
 		$data['ARInvoice'][] = ['id' => 'ar-cn', 'administrationId' => RelationFixture::ADM, 'customerId' => 'c-zuid', 'invoiceNumber' => '2026-0400', 'invoiceDate' => '2026-05-01', 'lifecycleState' => 'issued', 'grossAmount' => 242.0, 'amountDue' => 242.0, 'invoiceType' => 'credit-note'];
 		$data['SupplierInvoice'][] = ['id' => 'si-new', 'administrationId' => RelationFixture::ADM, 'supplierId' => 'p-zuid', 'invoiceNumber' => 'INK-2026-130', 'invoiceDate' => '2026-06-01', 'statusCode' => 'received', 'totalInclVat' => 100.0];
 
-		$totals = (new RelationBothSidesService(RelationFixture::records($this, $data)))->forCustomer(RelationFixture::ADM, 'c-zuid', '2026-01-01', '2026-12-31', self::BOTH)['totals'];
+		$totals = (new RelationBothSidesService(RelationFixture::records($this, $data)))->forCustomer(RelationFixture::ADM, 'c-zuid', ['from' => '2026-01-01', 'to' => '2026-12-31', 'sides' => self::BOTH])['totals'];
 
 		$this->assertSame(['sales' => 5203.0, 'purchases' => 2762.0, 'openReceivable' => 968.0, 'openPayable' => 2762.0, 'net' => -1794.0], $totals);
 	}
@@ -89,7 +89,7 @@ class RelationBothSidesServiceTest extends TestCase {
 		$data['CustomerMaster'][2]['payeeId'] = 'p-west';
 		$service = new RelationBothSidesService(RelationFixture::records($this, $data));
 
-		$report = $service->forAdministration(RelationFixture::ADM, '2026-01-01', '2026-12-31', self::BOTH);
+		$report = $service->forAdministration(RelationFixture::ADM, ['from' => '2026-01-01', 'to' => '2026-12-31', 'sides' => self::BOTH]);
 
 		$this->assertSame(['Drukwerk Oost B.V.', 'Reclamebureau Zuid B.V.', 'Transport Noord B.V.'], array_column($report['relations'], 'name'));
 		$this->assertSame(

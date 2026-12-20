@@ -99,9 +99,8 @@ class RelationBothSidesService implements RelationBothSidesServiceInterface {
 	 *
 	 * @param string                                   $administrationId The administration.
 	 * @param string                                   $customerId       The customer.
-	 * @param string                                   $from             First invoice date, YYYY-MM-DD.
-	 * @param string                                   $to               Last invoice date, YYYY-MM-DD.
-	 * @param array{sent: bool, received: bool}        $sides            The sides the caller may read.
+	 * @param array{from: string, to: string, sides: array{sent: bool, received: bool}} $window First and last
+	 *        invoice date (YYYY-MM-DD) and the sides the caller may read.
 	 *
 	 * @return array<string, mixed> customer, payee, link, sent, received, totals.
 	 *
@@ -109,15 +108,15 @@ class RelationBothSidesService implements RelationBothSidesServiceInterface {
 	 *
  * @spec openspec/specs/bookkeeping-reconciliation-reports/spec.md
 	 */
-	public function forCustomer(string $administrationId, string $customerId, string $from, string $to, array $sides): array {
+	public function forCustomer(string $administrationId, string $customerId, array $window): array {
 		$customer = $this->records->one(schema: 'CustomerMaster', administrationId: $administrationId, id: $customerId);
 		if ($customer === null) {
 			throw new DomainException('Not found');
 		}
 
-		$query       = new RelationReportQuery(administrationId: $administrationId, sides: $sides);
-		$query->from = $from;
-		$query->to   = $to;
+		$query       = new RelationReportQuery(administrationId: $administrationId, sides: $window['sides']);
+		$query->from = (string)$window['from'];
+		$query->to   = (string)$window['to'];
 
 		return $this->relation(customer: $customer, query: $query);
 
@@ -148,18 +147,18 @@ class RelationBothSidesService implements RelationBothSidesServiceInterface {
 	 * Every linked relation of an administration with its totals.
 	 *
 	 * @param string                            $administrationId The administration.
-	 * @param string                            $from             First invoice date.
-	 * @param string                            $to               Last invoice date.
-	 * @param array{sent: bool, received: bool} $sides            The sides the caller may read.
+	 * @param array{from: string, to: string, sides: array{sent: bool, received: bool}} $window First and last
+	 *        invoice date (YYYY-MM-DD) and the sides the caller may read.
 	 *
 	 * @return array<string, mixed> relations (one row each), restricted sides.
 	 *
  * @spec openspec/specs/bookkeeping-reconciliation-reports/spec.md
 	 */
-	public function forAdministration(string $administrationId, string $from, string $to, array $sides): array {
+	public function forAdministration(string $administrationId, array $window): array {
+		$sides           = $window['sides'];
 		$query           = new RelationReportQuery(administrationId: $administrationId, sides: $sides);
-		$query->from     = $from;
-		$query->to       = $to;
+		$query->from     = (string)$window['from'];
+		$query->to       = (string)$window['to'];
 		$query->withRows = false;
 
 		$relations = [];

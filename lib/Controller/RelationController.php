@@ -104,9 +104,7 @@ class RelationController extends Controller {
 				$this->bothSides->forCustomer(
 					administrationId: $scope['administrationId'],
 					customerId: $customerId,
-					from: $scope['from'],
-					to: $scope['to'],
-					sides: $scope['sides']
+					window: ['from' => $scope['from'], 'to' => $scope['to'], 'sides' => $scope['sides']]
 				)
 			);
 		} catch (DomainException $e) {
@@ -156,9 +154,7 @@ class RelationController extends Controller {
 
 		$report = $this->bothSides->forAdministration(
 			administrationId: $scope['administrationId'],
-			from: $scope['from'],
-			to: $scope['to'],
-			sides: $scope['sides']
+			window: ['from' => $scope['from'], 'to' => $scope['to'], 'sides' => $scope['sides']]
 		);
 		if ($this->request->getParam('format', '') === 'csv') {
 			return new DataDownloadResponse(
