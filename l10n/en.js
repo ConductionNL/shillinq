@@ -237,7 +237,8 @@ OC.L10N.register(
         "_{count} invoice is being sent. You get a notification when the batch is done._::_{count} invoices are being sent. You get a notification when the batch is done._": ["{count} invoice is being sent. You get a notification when the batch is done.","{count} invoices are being sent. You get a notification when the batch is done."],
         "_Draft statement {period}: {count} line, total EUR {total}._::_Draft statement {period}: {count} lines, total EUR {total}._": ["Draft statement {period}: {count} line, total EUR {total}.","Draft statement {period}: {count} lines, total EUR {total}."],
         "_{date} {person}: {hours} hour_::_{date} {person}: {hours} hours_": ["{date} {person}: {hours} hour","{date} {person}: {hours} hours"],
-        "_{date} {person}: {hours} hour at EUR {rate}, EUR {amount}_::_{date} {person}: {hours} hours at EUR {rate}, EUR {amount}_": ["{date} {person}: {hours} hour at EUR {rate}, EUR {amount}","{date} {person}: {hours} hours at EUR {rate}, EUR {amount}"]
+        "_{date} {person}: {hours} hour at EUR {rate}, EUR {amount}_::_{date} {person}: {hours} hours at EUR {rate}, EUR {amount}_": ["{date} {person}: {hours} hour at EUR {rate}, EUR {amount}","{date} {person}: {hours} hours at EUR {rate}, EUR {amount}"],
+        "_{count} account differs. While there is a difference, the period does not reconcile._::_{count} accounts differ. While there is a difference, the period does not reconcile._": ["{count} account differs. While there is a difference, the period does not reconcile.","{count} accounts differ. While there is a difference, the period does not reconcile."]
     },
     "nplurals=2; plural=(n != 1);"
 )

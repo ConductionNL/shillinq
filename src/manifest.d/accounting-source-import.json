@@ -1,0 +1,32 @@
+{
+	"_meta": {
+		"spdx-license": "EUPL-1.2",
+		"spdx-copyright": "2026 Conduction B.V.",
+		"change": "accounting-source-import",
+		"adr": "ADR-037 modular manifest fragment — never edit src/manifest.json",
+		"description": "The reconciliation of an accounting source (integriq's e-Boekhouden connection) against shillinq's trial balance, per fiscal period, for the parallel run (task 3.2, board shillinq/ShReconciliation). Placed next to the import wizard in the settings foldout by src/menu-layout.json."
+	},
+	"menu": [
+		{
+			"id": "AccountingSourceReconciliation",
+			"label": "Reconciliation with the accounting source",
+			"icon": "ScaleBalance",
+			"route": "AccountingSourceReconciliation",
+			"order": 45
+		}
+	],
+	"pages": [
+		{
+			"id": "AccountingSourceReconciliation",
+			"route": "/import/accounting-source-reconciliation",
+			"type": "custom",
+			"title": "Reconciliation with the accounting source",
+			"component": "AccountingSourceReconciliation",
+			"_note": "Reads GET /api/administrations/{administrationId}/accounting-source-reconciliation, a computed comparison of the source's balances (pulled live through integriq) with the trial balance. It is not a stored object, so neither `type: index` nor `type: detail` can render it.",
+			"config": {
+				"register": "shillinq",
+				"icon": "ScaleBalance"
+			}
+		}
+	]
+}
