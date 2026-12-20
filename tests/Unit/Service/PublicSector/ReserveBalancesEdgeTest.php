@@ -88,18 +88,18 @@ final class ReserveBalancesEdgeTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheChainNamesEachYearAndCarriesTheBalance(): void {
-		$records = $this->createMock(PublicSectorRecords::class);
+		$records = $this->createMock(originalClassName: PublicSectorRecords::class);
 		$reserve = ['id' => 'r-1', 'name' => 'Buffer', 'openingBalanceYear' => 2025, 'openingBalance' => 500.0];
 		$mutations = [['year' => 2025, 'kind' => 'addition', 'amount' => 100.0, 'status' => 'realised']];
 
-		$rows = (new ReserveBalances($records))->chain($reserve, $mutations, 2025);
+		$rows = (new ReserveBalances(records: $records))->chain(reserve: $reserve, mutations: $mutations, fromYear: 2025);
 
-		$this->assertCount(ReserveBalances::OVERVIEW_YEARS, $rows);
-		$this->assertSame(2025, $rows[0]['year']);
-		$this->assertEquals(500.0, $rows[0]['opening']);
-		$this->assertEquals(600.0, $rows[0]['closing']);
-		$this->assertSame(2026, $rows[1]['year']);
-		$this->assertEquals(600.0, $rows[1]['opening']);
+		$this->assertCount(expectedCount: ReserveBalances::OVERVIEW_YEARS, haystack: $rows);
+		$this->assertSame(expected: 2025, actual: $rows[0]['year']);
+		$this->assertEquals(expected: 500.0, actual: $rows[0]['opening']);
+		$this->assertEquals(expected: 600.0, actual: $rows[0]['closing']);
+		$this->assertSame(expected: 2026, actual: $rows[1]['year']);
+		$this->assertEquals(expected: 600.0, actual: $rows[1]['opening']);
 	}//end testTheChainNamesEachYearAndCarriesTheBalance()
 
 	/**
