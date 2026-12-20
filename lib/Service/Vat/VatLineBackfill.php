@@ -115,9 +115,7 @@ class VatLineBackfill implements VatLineBackfillInterface {
 			foreach ($transactions as $transaction) {
 				$counts = $this->stampTransaction(
 					transaction: $this->rowPayload(row: $transaction),
-					transactionId: ObjectIdentifier::resolve(saved: $transaction),
-					stamper: $stamper,
-					register: $register
+					scope: ['transactionId' => ObjectIdentifier::resolve(saved: $transaction), 'stamper' => $stamper, 'register' => $register]
 				);
 				$result['stamped']    += $counts['stamped'];
 				$result['unresolved'] += $counts['unresolved'];
@@ -130,15 +128,14 @@ class VatLineBackfill implements VatLineBackfillInterface {
 	/**
 	 * Stamp the lines of one transaction.
 	 *
-	 * @param array<string,mixed> $transaction   The GLTransaction.
-	 * @param string              $transactionId Its id.
-	 * @param VatLineStamper      $stamper       Tariff lookups.
-	 * @param string              $register      The register slug.
+	 * @param array<string,mixed> $transaction The GLTransaction.
+	 * @param array<string,mixed> $scope       Keys: transactionId (its id), stamper (the VatLineStamper for tariff lookups), register (the register slug).
 	 *
 	 * @return array{stamped:int,unresolved:int}
 	 */
-	private function stampTransaction(array $transaction, string $transactionId, VatLineStamper $stamper, string $register): array {
-		$counts = ['stamped' => 0, 'unresolved' => 0];
+	private function stampTransaction(array $transaction, array $scope): array {
+		$transactionId = (string)$scope['transactionId'];
+		$counts        = ['stamped' => 0, 'unresolved' => 0];
 		if ($transactionId === '') {
 			return $counts;
 		}
@@ -146,23 +143,25 @@ class VatLineBackfill implements VatLineBackfillInterface {
 		$administrationId = (string)($transaction['administrationId'] ?? '');
 		$purchaseSource   = $this->purchaseSource(sourceReference: (string)($transaction['sourceReference'] ?? ''));
 
-		$plans = $this->linePlans(transactionId: $transactionId, register: $register, administrationId: $administrationId, purchaseSource: $purchaseSource);
+		$plans = $this->linePlans(scope: $scope, source: ['administrationId' => $administrationId, 'purchaseSource' => $purchaseSource]);
 
-		return $this->stampPlans(plans: $plans, transactionId: $transactionId, stamper: $stamper, register: $register);
+		return $this->stampPlans(plans: $plans, scope: $scope);
 	}//end stampTransaction()
 
 	/**
 	 * The stamp plan of every VAT relevant line of a transaction.
 	 *
-	 * @param string    $transactionId    The transaction id.
-	 * @param string    $register         The register slug.
-	 * @param string    $administrationId Its administration.
-	 * @param bool|null $purchaseSource   Whether the transaction is a purchase, null when its source does not say.
+	 * @param array<string,mixed> $scope  Keys: transactionId (the transaction id), register (the register slug).
+	 * @param array<string,mixed> $source Keys: administrationId (its administration), purchaseSource (whether the transaction is a purchase, null when its source does not say).
 	 *
 	 * @return list<array<string,mixed>> Plans with the line id and line.
 	 */
-	private function linePlans(string $transactionId, string $register, string $administrationId, bool|null $purchaseSource): array {
-		$plans = [];
+	private function linePlans(array $scope, array $source): array {
+		$transactionId    = (string)$scope['transactionId'];
+		$register         = (string)$scope['register'];
+		$administrationId = (string)$source['administrationId'];
+		$purchaseSource   = $source['purchaseSource'];
+		$plans            = [];
 		$lines = $this->readAllRows(
 			objectService: $this->objectService,
 			registerSlug: $register,
@@ -183,15 +182,16 @@ class VatLineBackfill implements VatLineBackfillInterface {
 	/**
 	 * Stamp every planned line, counting the stamped and the unresolved ones.
 	 *
-	 * @param list<array<string,mixed>> $plans         The line plans.
-	 * @param string                    $transactionId The transaction id.
-	 * @param VatLineStamper            $stamper       Tariff lookups.
-	 * @param string                    $register      The register slug.
+	 * @param list<array<string,mixed>> $plans The line plans.
+	 * @param array<string,mixed>       $scope Keys: transactionId (the transaction id), stamper (the VatLineStamper for tariff lookups), register (the register slug).
 	 *
 	 * @return array{stamped:int,unresolved:int}
 	 */
-	private function stampPlans(array $plans, string $transactionId, VatLineStamper $stamper, string $register): array {
-		$counts = ['stamped' => 0, 'unresolved' => 0];
+	private function stampPlans(array $plans, array $scope): array {
+		$transactionId = (string)$scope['transactionId'];
+		$stamper       = $scope['stamper'];
+		$register      = (string)$scope['register'];
+		$counts        = ['stamped' => 0, 'unresolved' => 0];
 		$baseCodes = $this->baseCodes(plans: $plans);
 
 		foreach ($plans as $plan) {
@@ -206,7 +206,7 @@ class VatLineBackfill implements VatLineBackfillInterface {
 			}
 
 			$stamp = $stamper->stamp(code: $code, kind: $plan['kind'], purchase: $plan['purchase']);
-			if ($this->write(line: $plan['line'], lineId: $plan['id'], stamp: $stamp, register: $register) === true) {
+			if ($this->write(target: ['line' => $plan['line'], 'lineId' => $plan['id'], 'register' => $register], stamp: $stamp) === true) {
 				$counts['stamped']++;
 			}
 		}//end foreach
@@ -275,7 +275,7 @@ class VatLineBackfill implements VatLineBackfillInterface {
 		$code          = (string)($line['vatTariffCode'] ?? '');
 
 		if ($code !== '') {
-			return $this->taggedPlan(line: $line, code: $code, vatAccount: $vatAccount, purchaseSource: $purchaseSource);
+			return $this->taggedPlan(line: $line, tag: ['code' => $code, 'vatAccount' => $vatAccount, 'purchaseSource' => $purchaseSource]);
 		}
 
 		if ($vatAccount !== null) {
@@ -288,15 +288,16 @@ class VatLineBackfill implements VatLineBackfillInterface {
 	/**
 	 * The plan of a line that already carries a tariff code.
 	 *
-	 * @param array<string,mixed> $line           The GLLine.
-	 * @param string              $code           Its tariff code.
-	 * @param string|null         $vatAccount     The VAT account kind of its account, null when not a VAT account.
-	 * @param bool|null           $purchaseSource Whether the transaction is a purchase, null when its source does not say.
+	 * @param array<string,mixed> $line The GLLine.
+	 * @param array<string,mixed> $tag  Keys: code (its tariff code), vatAccount (the VAT account kind of its account, null when not a VAT account), purchaseSource (whether the transaction is a purchase, null when its source does not say).
 	 *
 	 * @return array{code:string,kind:string,purchase:bool}
 	 */
-	private function taggedPlan(array $line, string $code, string|null $vatAccount, bool|null $purchaseSource): array {
-		$kind = (string)($line['vatAmountKind'] ?? '');
+	private function taggedPlan(array $line, array $tag): array {
+		$code           = (string)$tag['code'];
+		$vatAccount     = $tag['vatAccount'];
+		$purchaseSource = $tag['purchaseSource'];
+		$kind           = (string)($line['vatAmountKind'] ?? '');
 		if ($kind === '') {
 			$kind = 'base';
 			if ($vatAccount !== null) {
@@ -367,15 +368,16 @@ class VatLineBackfill implements VatLineBackfillInterface {
 	/**
 	 * Patch a line when its stamps differ from what they should be.
 	 *
-	 * @param array<string,mixed>  $line     The GLLine as stored.
-	 * @param string               $lineId   Its id.
-	 * @param array<string,string> $stamp    The stamps it should carry.
-	 * @param string               $register The register slug.
+	 * @param array<string,mixed>  $target Keys: line (the GLLine as stored), lineId (its id), register (the register slug).
+	 * @param array<string,string> $stamp  The stamps it should carry.
 	 *
 	 * @return bool True when the line was written.
 	 */
-	private function write(array $line, string $lineId, array $stamp, string $register): bool {
-		$changes = [];
+	private function write(array $target, array $stamp): bool {
+		$line     = $target['line'];
+		$lineId   = (string)$target['lineId'];
+		$register = (string)$target['register'];
+		$changes  = [];
 		foreach (self::FIELDS as $field) {
 			$should = ($stamp[$field] ?? null);
 			$has    = ($line[$field] ?? null);
