@@ -282,7 +282,6 @@ class PortalPaymentSessionService implements PortalPaymentSessionServiceInterfac
 		$this->persistPaymentIntentId(
 			objectService: $objectService,
 			paymentRequest: $paymentRequest,
-			paymentIntentId: $session->paymentIntentId,
 			session: $session,
 		);
 		if ($session->dormant === true) {
@@ -420,7 +419,6 @@ class PortalPaymentSessionService implements PortalPaymentSessionServiceInterfac
 		$this->persistPaymentIntentId(
 			objectService: $lookup->objectService,
 			paymentRequest: $prepared['request'],
-			paymentIntentId: $session->paymentIntentId,
 			session: $session,
 		);
 		return $session;
@@ -1043,8 +1041,7 @@ class PortalPaymentSessionService implements PortalPaymentSessionServiceInterfac
 	 *
 	 * @param object $objectService OpenRegister's ObjectService.
 	 * @param array<string, mixed> $paymentRequest The minted/reused PaymentRequest row.
-	 * @param string $paymentIntentId The provider-assigned intent id.
-	 * @param PaymentSessionResult|null $session The provider session, when its link is to be stored.
+	 * @param PaymentSessionResult $session The provider session: its intent id, and its link when live.
 	 *
 	 * @return void
 	 *
@@ -1054,8 +1051,7 @@ class PortalPaymentSessionService implements PortalPaymentSessionServiceInterfac
 	private function persistPaymentIntentId(
 		object $objectService,
 		array $paymentRequest,
-		string $paymentIntentId,
-		?PaymentSessionResult $session=null
+		PaymentSessionResult $session
 	): void {
 		$uuid = (string)($paymentRequest['id'] ?? '');
 
@@ -1068,10 +1064,8 @@ class PortalPaymentSessionService implements PortalPaymentSessionServiceInterfac
 			$data[$key] = $value;
 		}
 
-		$data['paymentIntentId'] = $paymentIntentId;
-		if ($session !== null) {
-			$data = array_merge($data, PaymentLinkCreator::fieldsOf(session: $session));
-		}
+		$data['paymentIntentId'] = $session->paymentIntentId;
+		$data = array_merge($data, PaymentLinkCreator::fieldsOf(session: $session));
 
 		$saveUuid = null;
 		if ($uuid !== '') {
