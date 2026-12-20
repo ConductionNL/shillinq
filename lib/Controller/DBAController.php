@@ -271,9 +271,11 @@ class DBAController extends Controller {
 			$this->vbarMonitor->emitFlag(
 				assignmentId: $assignmentId,
 				administrationId: $administrationId,
-				invoiceId: $invoiceId,
-				hourlyRateCents: (int)($result['uurtariefCents'] ?? 0),
-				vbarGrensCents: (int)($result['vbarGrensCents'] ?? 0),
+				check: [
+					'invoiceId' => $invoiceId,
+					'hourlyRateCents' => (int)($result['uurtariefCents'] ?? 0),
+					'vbarGrensCents' => (int)($result['vbarGrensCents'] ?? 0),
+				],
 			);
 		}
 

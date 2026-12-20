@@ -166,8 +166,8 @@ final class DbaInvoiceMonitorListenerTest extends TestCase {
 			}
 		);
 		$monitor->method('emitFlag')->willReturnCallback(
-			function (string $assignmentId, string $administrationId, string $invoiceId, int $hourlyRateCents, int $vbarGrensCents) use (&$calls): bool {
-				$calls[] = ['emitFlag', $assignmentId, $administrationId, $invoiceId, $hourlyRateCents, $vbarGrensCents];
+			function (string $assignmentId, string $administrationId, array $check) use (&$calls): bool {
+				$calls[] = ['emitFlag', $assignmentId, $administrationId, $check['invoiceId'], $check['hourlyRateCents'], $check['vbarGrensCents']];
 				return true;
 			}
 		);

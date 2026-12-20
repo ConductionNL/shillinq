@@ -122,9 +122,11 @@ class DbaInvoiceMonitorListener implements IEventListener {
 			$this->vbarMonitor->emitFlag(
 				assignmentId: $facts->assignmentId,
 				administrationId: $facts->administrationId,
-				invoiceId: $facts->invoiceId,
-				hourlyRateCents: (int)($result['uurtariefCents'] ?? 0),
-				vbarGrensCents: (int)($result['vbarGrensCents'] ?? 0),
+				check: [
+					'invoiceId' => $facts->invoiceId,
+					'hourlyRateCents' => (int)($result['uurtariefCents'] ?? 0),
+					'vbarGrensCents' => (int)($result['vbarGrensCents'] ?? 0),
+				],
 			);
 		}
 
