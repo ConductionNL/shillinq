@@ -91,12 +91,7 @@ class JointArrangementAllocation implements JointArrangementAllocationInterface 
 			throw new DomainException('There is no active participant with a share to split the costs over.');
 		}
 
-		$totalCents = $this->clusterCents(
-			administrationId: (string)$run['administrationId'],
-			accounts: self::clusterAccounts(key: $key),
-			periodFrom: (string)$run['periodFrom'],
-			periodTo: (string)$run['periodTo']
-		);
+		$totalCents = $this->clusterCents(run: $run, accounts: self::clusterAccounts(key: $key));
 
 		$keyName = trim((string)($key['keyName'] ?? ''));
 		$run['keyName'] = $keyName;
@@ -335,14 +330,15 @@ class JointArrangementAllocation implements JointArrangementAllocationInterface 
 	 * The signed cents posted in the period on the cluster's accounts, debit
 	 * positive; lines flagged as eliminated are left out.
 	 *
-	 * @param string       $administrationId The joint arrangement's administration.
-	 * @param list<string> $accounts         The cost-cluster account numbers.
-	 * @param string       $periodFrom       The first day, inclusive.
-	 * @param string       $periodTo         The last day, inclusive.
+	 * @param array<string,mixed> $run      The run: its administrationId and periodFrom / periodTo (inclusive days).
+	 * @param list<string>        $accounts The cost-cluster account numbers.
 	 *
 	 * @return int
 	 */
-	private function clusterCents(string $administrationId, array $accounts, string $periodFrom, string $periodTo): int {
+	private function clusterCents(array $run, array $accounts): int {
+		$administrationId = (string)$run['administrationId'];
+		$periodFrom       = (string)$run['periodFrom'];
+		$periodTo         = (string)$run['periodTo'];
 		if ($accounts === []) {
 			return 0;
 		}
