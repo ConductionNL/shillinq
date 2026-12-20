@@ -208,7 +208,10 @@ class ReportGenerationService implements ReportGenerationServiceInterface {
 		try {
 			$rendered = $generator->generate($context, $useFormat);
 		} catch (DocudeskUnavailableException $e) {
-			return $this->recordDocudeskUnavailable(exception: $e, prepared: $prepared, context: $context, userId: $userId);
+			return $this->recordDocudeskUnavailable(
+				exception: $e,
+				run: ['context' => $context, 'userId' => $userId, 'catalogue' => $prepared['catalogue'], 'format' => $useFormat]
+			);
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				'ReportGenerationService: generator failed',
@@ -217,7 +220,10 @@ class ReportGenerationService implements ReportGenerationServiceInterface {
 			return ['error' => 'generation-failed', 'reportType' => $reportType, 'message' => $e->getMessage()];
 		}
 
-		return $this->storeAndRecord(rendered: $rendered, catalogue: $prepared['catalogue'], context: $context, userId: $userId);
+		return $this->storeAndRecord(
+			rendered: $rendered,
+			run: ['context' => $context, 'userId' => $userId, 'catalogue' => $prepared['catalogue']]
+		);
 	}//end produce()
 
 	/**
@@ -278,14 +284,15 @@ class ReportGenerationService implements ReportGenerationServiceInterface {
 	 * Record an 'unavailable' GeneratedReport when docudesk is absent and return the error envelope.
 	 *
 	 * @param DocudeskUnavailableException $exception The generator's unavailability error.
-	 * @param array<string, mixed>         $prepared  The `{ catalogue, generator, format }` of this run.
-	 * @param array<string, string>        $context   The reportType, period and administrationId.
-	 * @param string                       $userId    The user the report is produced for.
+	 * @param array<string, mixed>         $run       The reportType, period and administrationId ('context'), the
+	 *                                                user the report is produced for ('userId'), the report's
+	 *                                                catalogue entry ('catalogue') and the format ('format').
 	 *
 	 * @return array<string, mixed> The `docudesk-unavailable` envelope with the recorded attempt.
 	 */
-	private function recordDocudeskUnavailable(DocudeskUnavailableException $exception, array $prepared, array $context, string $userId): array {
-		$catalogue = $prepared['catalogue'];
+	private function recordDocudeskUnavailable(DocudeskUnavailableException $exception, array $run): array {
+		$catalogue = (array)$run['catalogue'];
+		$context = (array)$run['context'];
 		$reportType = $context['reportType'];
 
 		// ADR-081 rule 7: a source app MUST degrade gracefully when the
@@ -305,10 +312,10 @@ class ReportGenerationService implements ReportGenerationServiceInterface {
 				'category' => (string)($catalogue['category'] ?? ''),
 				'period' => $context['period'],
 				'administrationId' => $context['administrationId'],
-				'format' => $prepared['format'],
+				'format' => $run['format'],
 				'status' => 'unavailable',
 				'generatedAt' => gmdate('Y-m-d\TH:i:s\Z'),
-				'generatedBy' => $userId,
+				'generatedBy' => (string)$run['userId'],
 			]
 		);
 
@@ -323,14 +330,16 @@ class ReportGenerationService implements ReportGenerationServiceInterface {
 	/**
 	 * Store and tag the rendered file, then record the ready GeneratedReport.
 	 *
-	 * @param GeneratedFile         $rendered  The rendered report.
-	 * @param array<string, mixed>  $catalogue The report's catalogue entry.
-	 * @param array<string, string> $context   The reportType, period and administrationId.
-	 * @param string                $userId    The user the report is produced for.
+	 * @param GeneratedFile        $rendered The rendered report.
+	 * @param array<string, mixed> $run      The reportType, period and administrationId ('context'), the user the
+	 *                                       report is produced for ('userId') and its catalogue entry ('catalogue').
 	 *
 	 * @return array<string, mixed> The recorded GeneratedReport incl. downloadPath.
 	 */
-	private function storeAndRecord(GeneratedFile $rendered, array $catalogue, array $context, string $userId): array {
+	private function storeAndRecord(GeneratedFile $rendered, array $run): array {
+		$catalogue = (array)$run['catalogue'];
+		$context = (array)$run['context'];
+		$userId = (string)$run['userId'];
 		$reportType = $context['reportType'];
 		$period = $context['period'];
 		$administrationId = $context['administrationId'];
