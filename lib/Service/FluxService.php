@@ -277,8 +277,6 @@ class FluxService implements FluxServiceInterface {
 	public function run(array $inputs): array {
 		$administrationId = (string)($inputs['administrationId'] ?? '');
 		$periodId = (string)($inputs['periodId'] ?? '');
-		$scope = (string)($inputs['scope'] ?? 'administration');
-		$comparisonBasis = (string)($inputs['comparisonBasis'] ?? 'budget');
 		$accounts = (array)($inputs['accounts'] ?? []);
 		$policy = (array)($inputs['materialityPolicy'] ?? []);
 		$runTimestamp = $this->resolveRunTimestamp(inputs: $inputs);
@@ -298,15 +296,8 @@ class FluxService implements FluxServiceInterface {
 		$summary = $this->summariseFluxItems(items: $items);
 
 		$this->persistRun(
-			fluxRunId: $fluxRunId,
-			administrationId: $administrationId,
-			periodId: $periodId,
-			scope: $scope,
-			comparisonBasis: $comparisonBasis,
-			policy: $policy,
-			runTimestamp: $runTimestamp,
-			items: $items,
-			summary: $summary
+			run: $this->runRecord(inputs: $inputs, fluxRunId: $fluxRunId, runTimestamp: $runTimestamp, summary: $summary),
+			items: $items
 		);
 
 		return ['fluxRunId' => $fluxRunId, 'itemCount' => count($items)] + $summary + ['items' => $items];
@@ -668,68 +659,53 @@ class FluxService implements FluxServiceInterface {
 	}//end ownerForAccount()
 
 	/**
+	 * Compose the FluxRun record of a run.
+	 *
+	 * The run carries its own id, so its FluxItem rows (which hold fluxRunId)
+	 * can be listed from it (ledger-group-close, REQ-CLS-011).
+	 *
+	 * @param array<string,mixed> $inputs Run inputs (administrationId, periodId, scope, comparisonBasis, materialityPolicy).
+	 * @param string $fluxRunId Run id.
+	 * @param DateTimeImmutable $runTimestamp Run timestamp.
+	 * @param array<string,int> $summary Aggregated summary.
+	 *
+	 * @return array<string,mixed> The FluxRun record.
+	 */
+	private function runRecord(array $inputs, string $fluxRunId, DateTimeImmutable $runTimestamp, array $summary): array {
+		$policy = (array)($inputs['materialityPolicy'] ?? []);
+
+		return [
+			'fluxRunId' => $fluxRunId,
+			'administrationId' => (string)($inputs['administrationId'] ?? ''),
+			'periodId' => (string)($inputs['periodId'] ?? ''),
+			'scope' => (string)($inputs['scope'] ?? 'administration'),
+			'comparisonBasis' => (string)($inputs['comparisonBasis'] ?? 'budget'),
+			'materialityAbsoluteCents' => (int)($policy['absoluteThresholdCents'] ?? 0),
+			'materialityPercentage' => (float)($policy['percentageThreshold'] ?? 0.0),
+			'runTimestamp' => $runTimestamp->format(DateTimeInterface::ATOM),
+			'status' => 'completed',
+			'resultSummary' => $summary,
+		];
+	}//end runRecord()
+
+	/**
 	 * Persist FluxRun + FluxItem + FluxAttribution rows.
 	 *
-	 * @param string $fluxRunId Run id.
-	 * @param string $administrationId Administration scope.
-	 * @param string $periodId Period.
-	 * @param string $scope Run scope.
-	 * @param string $comparisonBasis Comparison basis.
-	 * @param array<string,mixed> $policy Materiality policy.
-	 * @param DateTimeImmutable $runTimestamp Run timestamp.
+	 * @param array<string,mixed> $run The FluxRun record (carries fluxRunId).
 	 * @param array<int,array<string,mixed>> $items Flux items.
-	 * @param array<string,int> $summary Aggregated summary.
 	 *
 	 * @return void
 	 */
-	private function persistRun(
-		string $fluxRunId,
-		string $administrationId,
-		string $periodId,
-		string $scope,
-		string $comparisonBasis,
-		array $policy,
-		DateTimeImmutable $runTimestamp,
-		array $items,
-		array $summary,
-	): void {
+	private function persistRun(array $run, array $items): void {
+		$fluxRunId = (string)$run['fluxRunId'];
 		try {
-			// The run carries its own id, so its FluxItem rows (which hold
-			// fluxRunId) can be listed from it (ledger-group-close, REQ-CLS-011).
-			$run = [
-				'fluxRunId' => $fluxRunId,
-				'administrationId' => $administrationId,
-				'periodId' => $periodId,
-				'scope' => $scope,
-				'comparisonBasis' => $comparisonBasis,
-				'materialityAbsoluteCents' => (int)($policy['absoluteThresholdCents'] ?? 0),
-				'materialityPercentage' => (float)($policy['percentageThreshold'] ?? 0.0),
-				'runTimestamp' => $runTimestamp->format(DateTimeInterface::ATOM),
-				'status' => 'completed',
-				'resultSummary' => $summary,
-			];
-
 			$this->objectService->saveObject(
 				object: $run,
 				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->register(), schema: 'FluxRun'))
 			);
 
 			foreach ($items as $item) {
-				$attributions = (array)($item['attributions'] ?? []);
-				unset($item['attributions']);
-
-				$this->objectService->saveObject(
-					object: $item,
-					options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->register(), schema: 'FluxItem'))
-				);
-
-				foreach ($attributions as $attribution) {
-					$attribution['fluxItemId'] = $item['glAccountNumber'] . '@' . $fluxRunId;
-					$this->objectService->saveObject(
-						object: $attribution,
-						options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->register(), schema: 'FluxAttribution'))
-					);
-				}
+				$this->persistItem(item: $item, fluxRunId: $fluxRunId);
 			}
 		} catch (\Throwable $e) {
 			$this->logger->error(
@@ -739,6 +715,32 @@ class FluxService implements FluxServiceInterface {
 		}//end try
 
 	}//end persistRun()
+
+	/**
+	 * Persist one FluxItem and its FluxAttribution rows.
+	 *
+	 * @param array<string,mixed> $item The flux item (with its attributions).
+	 * @param string $fluxRunId Run id.
+	 *
+	 * @return void
+	 */
+	private function persistItem(array $item, string $fluxRunId): void {
+		$attributions = (array)($item['attributions'] ?? []);
+		unset($item['attributions']);
+
+		$this->objectService->saveObject(
+			object: $item,
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->register(), schema: 'FluxItem'))
+		);
+
+		foreach ($attributions as $attribution) {
+			$attribution['fluxItemId'] = $item['glAccountNumber'] . '@' . $fluxRunId;
+			$this->objectService->saveObject(
+				object: $attribution,
+				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->register(), schema: 'FluxAttribution'))
+			);
+		}
+	}//end persistItem()
 
 	/**
 	 * Resolve the configured OpenRegister register slug, defaulting to 'shillinq'.
