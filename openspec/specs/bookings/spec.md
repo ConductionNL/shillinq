@@ -116,6 +116,7 @@ Shillinq SHALL implement automated conflict detection that prevents double-booki
 | Resource lock | During the conflict check | Database transaction acquires a lock on the resource row to prevent race conditions |
 
 #### Scenario: Detect overlap on same resource
+@e2e exclude covered by tests/Unit/Service/ConflictDetectionServiceTest.php::testDetectsOverlapOnSameResource (phpunit)
 
 - GIVEN two bookings on calendar "cal-001" (resource "Jan Peeters"):
   - Booking A: 10:00-10:30
@@ -294,6 +295,7 @@ Shillinq SHALL provide a form component that allows users to create and edit boo
 - THEN the booking is created with status `pending`; form closes; calendar updates
 
 #### Scenario: Attempt to create a booking with a conflict
+@e2e exclude covered by tests/Unit/Controller/CalendarControllerTest.php::testCreateBookingReturns409OnConflict (phpunit)
 
 - GIVEN the booking form is open for calendar "cal-001"
 - AND an existing booking from 11:00-11:45 is present

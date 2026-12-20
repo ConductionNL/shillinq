@@ -174,6 +174,7 @@ not a shillinq `*Job` PHP class).
   dunning schedule MUST start.
 
 #### Scenario: Write-off materialises a compensating GL posting
+@e2e exclude covered by tests/Unit/Service/DunningRunServiceTest.php::testWriteOffMaterialisesBalancedGlPosting (phpunit)
 
 - **GIVEN** an `overdue` invoice for €1 000 declared uncollectible/abated
 - **WHEN** an actor in role `controller` transitions to `written-off`

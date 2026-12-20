@@ -602,6 +602,7 @@ unmatched for a person to resolve.
 @e2e exclude covered by tests/Unit/Service/Bank/BankfeedIntakeServiceTest.php::testExactPaymentSettlesItsInvoice (phpunit)
 
 #### Scenario: An ambiguous payment waits for a person
+@e2e exclude covered by tests/Unit/Service/Bank/BankfeedIntakeServiceTest.php::testAmbiguousPaymentWaits (phpunit)
 
 - GIVEN two open invoices of EUR 99.95 and a feed line of EUR 99.95 with remittance abonnement
 - WHEN the line arrives

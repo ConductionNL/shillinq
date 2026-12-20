@@ -79,6 +79,7 @@ security headline of this change: an accountant granted only client A's
 administration MUST NOT be able to discover or reach client B's data.
 
 #### Scenario: A non-granted administration is masked as 404 on the handover pack
+@e2e exclude covered by tests/Unit/Controller/AccountantPortalControllerTest.php::testHandoverPackMaskedForNonMember (phpunit)
 
 - **GIVEN** an accountant with a valid membership for `WERK-001` only
 - **WHEN** they request the handover pack for `BEHEER-001` (an
