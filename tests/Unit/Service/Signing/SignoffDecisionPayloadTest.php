@@ -232,7 +232,7 @@ final class SignoffDecisionPayloadTest extends TestCase {
 	public function testApprovedCallbackFiresConsequenceThenEmits(): void {
 		$order = [];
 		$this->emitter->expects(self::once())->method('emitDecisionMade')
-			->with('AnnualReport', 'ar-2', '', 'approved', 'AnnualReport ar-2')
+			->with('AnnualReport', 'ar-2', '', ['status' => 'approved', 'summaryHint' => 'AnnualReport ar-2'])
 			->willReturnCallback(function () use (&$order): void {
 				$order[] = 'emit';
 			});
@@ -259,7 +259,7 @@ final class SignoffDecisionPayloadTest extends TestCase {
 	 * Rejected also emits decision_made, with the rejected status, and fires no consequence.
 	 */
 	public function testRejectedCallbackEmitsWithoutConsequence(): void {
-		$this->emitter->expects(self::once())->method('emitDecisionMade')->with('ACMReport', 'r-1', '', 'rejected', 'ACMReport r-1');
+		$this->emitter->expects(self::once())->method('emitDecisionMade')->with('ACMReport', 'r-1', '', ['status' => 'rejected', 'summaryHint' => 'ACMReport r-1']);
 		$fired = false;
 
 		$this->svc->onDecisionCallback(['id' => 'r-1'], 'rejected', 'dec-5', function () use (&$fired): void {

@@ -355,8 +355,10 @@ class SignoffDecisionService implements SignoffDecisionServiceInterface {
 				objectType:  $conclusion->subjectSchema,
 				objectId:    (string)($financeObject['id'] ?? ''),
 				actorUid:    '',
-				newStatus:   $conclusion->outcome,
-				summaryHint: sprintf('%s %s', $conclusion->subjectSchema, (string)($financeObject['id'] ?? ''))
+				decision:    [
+					'status'      => $conclusion->outcome,
+					'summaryHint' => sprintf('%s %s', $conclusion->subjectSchema, (string)($financeObject['id'] ?? '')),
+				]
 			);
 		}
 
