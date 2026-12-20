@@ -158,9 +158,12 @@ class DepositReconciliationService implements DepositReconciliationServiceInterf
 
 		$deposit = $this->applyOutcome(
 			deposit: $deposit,
-			outcome: $outcome,
-			gateway: $gateway,
-			error: ['code' => ($error['code'] ?? null), 'message' => ($error['message'] ?? null)]
+			report: [
+				'outcome' => $outcome,
+				'gateway' => $gateway,
+				'code' => ($error['code'] ?? null),
+				'message' => ($error['message'] ?? null),
+			]
 		);
 
 		$this->saveDeposit(registerSlug: $registerSlug, deposit: $deposit);
@@ -283,17 +286,16 @@ class DepositReconciliationService implements DepositReconciliationServiceInterf
 	 * the webhook time, and per outcome the authorized or voided time, or the
 	 * failure code and message (REQ-DP-011: never raw card data).
 	 *
-	 * @param array<string, mixed> $deposit      The deposit.
-	 * @param string               $outcome      The reported outcome.
-	 * @param string               $gateway      The gateway slug.
-	 * @param array{code: string|null, message: string|null} $error The machine error code and the human-readable
-	 *                                                              error on failure.
+	 * @param array<string, mixed> $deposit The deposit.
+	 * @param array{outcome: string, gateway: string, code: string|null, message: string|null} $report Outcome, gateway, error code and message.
 	 *
 	 * @return array<string, mixed> The stamped deposit.
 	 */
-	private function applyOutcome(array $deposit, string $outcome, string $gateway, array $error): array {
-		$errorCode    = $error['code'];
-		$errorMessage = $error['message'];
+	private function applyOutcome(array $deposit, array $report): array {
+		$outcome      = $report['outcome'];
+		$gateway      = $report['gateway'];
+		$errorCode    = $report['code'];
+		$errorMessage = $report['message'];
 		$deposit['state'] = self::TARGET_STATE[$outcome];
 		$deposit['paymentGateway'] = $gateway;
 		$deposit['lastWebhookAttempt'] = gmdate('Y-m-d\TH:i:s\Z');
