@@ -34,8 +34,8 @@
  * sales-invoice-document REQ-SID-002 makes {@see generatePdf()} a docudesk
  * consumer: it returns the PDF docudesk renders from the `sales-invoice`
  * template, or refuses when docudesk is absent. The HTML of
- * {@see renderHtml()} stays for {@see generateHtml()} and the hybrid path,
- * which keeps its own byte writer until docudesk can embed the XML.
+ * {@see renderHtml()} stays for {@see generateHtml()}; the hybrid path keeps
+ * its own byte writer (which prints no HTML) until docudesk can embed the XML.
  *
  * @category Service
  * @package  OCA\Shillinq\Service
@@ -215,8 +215,6 @@ class InvoicePdfGenerator implements InvoicePdfGeneratorInterface {
 	 *                                              the caller.
 	 * @param string $ublXml The NLCIUS UBL 2.1 XML document to embed
 	 *                       (see {@see \OCA\Shillinq\Service\EInvoice\ArInvoiceUblMapper::toNlciusXml()}).
-	 * @param array<string,mixed> $creditor Creditor (issuing party) details.
-	 * @param array<string,mixed> $recipient Recipient details.
 	 *
 	 * @return array{filename:string,pdf:string,mimeType:string,embeddedXmlFilename:string}
 	 *                                                                                      The `pdf` key carries the raw PDF binary (not base64).
@@ -228,12 +226,9 @@ class InvoicePdfGenerator implements InvoicePdfGeneratorInterface {
 		array $invoice,
 		array $lines,
 		string $ublXml,
-		array $creditor = [],
-		array $recipient = [],
 	): array {
 		$invoiceNumber = (string)($invoice['invoiceNumber'] ?? 'INVOICE');
-		$html = $this->renderHtml(invoice: $invoice, lines: $lines, creditor: $creditor, recipient: $recipient);
-		$pdfBytes = $this->buildHybridPdfBytes(invoice: $invoice, html: $html, lines: $lines, xmlContent: $ublXml);
+		$pdfBytes = $this->buildHybridPdfBytes(invoice: $invoice, lines: $lines, xmlContent: $ublXml);
 		$filename = sprintf('invoice-%s-hybrid.pdf', $invoiceNumber);
 
 		return [
@@ -259,15 +254,12 @@ class InvoicePdfGenerator implements InvoicePdfGeneratorInterface {
 	 * (facturx-cii-conformance / REQ-EINV-002).
 	 *
 	 * @param array<string,mixed> $invoice Invoice record (invoiceNumber / grossAmount / currency).
-	 * @param string $html Rendered HTML (the markup itself is not embedded).
 	 * @param array<int,array<string,mixed>> $lines The invoice lines, printed under the summary.
 	 * @param string $xmlContent The UBL XML document to embed.
 	 *
 	 * @return string Raw PDF bytes.
 	 */
-	private function buildHybridPdfBytes(array $invoice, string $html, array $lines, string $xmlContent): string {
-		unset($html);
-
+	private function buildHybridPdfBytes(array $invoice, array $lines, string $xmlContent): string {
 		$invoiceNumber = (string)($invoice['invoiceNumber'] ?? '');
 		$currency = (string)($invoice['currency'] ?? 'EUR');
 		$gross = (float)($invoice['grossAmount'] ?? 0);
