@@ -413,7 +413,7 @@ class RelationBothSidesService implements RelationBothSidesServiceInterface {
 			}
 		}
 
-		return $this->row(schema: 'ARInvoice', record: $invoice, state: $state, amounts: [$amount, $open]);
+		return $this->row(schema: 'ARInvoice', record: $invoice, figures: ['state' => $state, 'amount' => $amount, 'open' => $open]);
 
 	}//end sentRow()
 
@@ -476,7 +476,7 @@ class RelationBothSidesService implements RelationBothSidesServiceInterface {
 			$open = $amount;
 		}
 
-		return $this->row(schema: 'APTransaction', record: $transaction, state: $state, amounts: [$amount, $open]);
+		return $this->row(schema: 'APTransaction', record: $transaction, figures: ['state' => $state, 'amount' => $amount, 'open' => $open]);
 
 	}//end payableRow()
 
@@ -495,7 +495,7 @@ class RelationBothSidesService implements RelationBothSidesServiceInterface {
 			$state = (string)($invoice['statusCode'] ?? '');
 			if ($this->isOpenIntake(invoice: $invoice, state: $state) === true && $query->inRange(date: $invoice['invoiceDate'] ?? null) === true) {
 				$amount = (float)($invoice['totalInclVat'] ?? 0);
-				$rows[] = $this->row(schema: 'SupplierInvoice', record: $invoice, state: $state, amounts: [$amount, $amount]);
+				$rows[] = $this->row(schema: 'SupplierInvoice', record: $invoice, figures: ['state' => $state, 'amount' => $amount, 'open' => $amount]);
 			}
 		}
 
@@ -522,22 +522,21 @@ class RelationBothSidesService implements RelationBothSidesServiceInterface {
 	/**
 	 * One listed invoice.
 	 *
-	 * @param string                    $schema  The schema it comes from.
-	 * @param array<string, mixed>      $record  The record.
-	 * @param string                    $state   Its state.
-	 * @param array{0: float, 1: float} $amounts The signed amount and the open amount.
+	 * @param string                                       $schema  The schema it comes from.
+	 * @param array<string, mixed>                         $record  The record.
+	 * @param array{state: string, amount: float, open: float} $figures Its state, the signed amount and the open amount.
 	 *
 	 * @return array<string, mixed> id, schema, number, date, state, amount, open.
 	 */
-	private function row(string $schema, array $record, string $state, array $amounts): array {
+	private function row(string $schema, array $record, array $figures): array {
 		return [
 			'id'     => (string)($record['id'] ?? ''),
 			'schema' => $schema,
 			'number' => (string)($record['invoiceNumber'] ?? ''),
 			'date'   => (string)($record['invoiceDate'] ?? ''),
-			'state'  => $state,
-			'amount' => $amounts[0],
-			'open'   => $amounts[1],
+			'state'  => $figures['state'],
+			'amount' => $figures['amount'],
+			'open'   => $figures['open'],
 		];
 
 	}//end row()
