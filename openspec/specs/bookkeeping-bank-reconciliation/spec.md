@@ -531,6 +531,7 @@ remainder.
 
 
 #### Scenario: A part payment is recorded as partial
+@e2e exclude covered by tests/Unit/Service/Bank/ManualMatchServiceTest.php::testPartPaymentIsPartial (phpunit)
 
 - GIVEN an unmatched credit line of EUR 1,000.00 and open sales invoice VF-2026-0901 of EUR 1,500.00
 - WHEN the bookkeeper selects VF-2026-0901 and confirms
@@ -598,8 +599,10 @@ unmatched for a person to resolve.
 - THEN the invoice shows state paid
 - AND its reconciliation match names system:bankfeed and the exact amount and reference as the reason
 
+@e2e exclude covered by tests/Unit/Service/Bank/BankfeedIntakeServiceTest.php::testExactPaymentSettlesItsInvoice (phpunit)
 
 #### Scenario: An ambiguous payment waits for a person
+@e2e exclude covered by tests/Unit/Service/Bank/BankfeedIntakeServiceTest.php::testAmbiguousPaymentWaits (phpunit)
 
 - GIVEN two open invoices of EUR 99.95 and a feed line of EUR 99.95 with remittance abonnement
 - WHEN the line arrives
@@ -624,6 +627,7 @@ payouts on the tab.
 
 
 #### Scenario: A payout without its provider is refused
+@e2e exclude covered by tests/Unit/Service/ProviderPayoutSchemaTest.php::testAPayoutWithoutProviderOrAmountIsRefused (phpunit)
 
 - GIVEN a bookkeeper records a payout
 - WHEN the payout names no provider or no amount paid out

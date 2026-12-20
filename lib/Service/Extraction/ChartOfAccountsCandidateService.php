@@ -31,10 +31,10 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Service\Extraction;
 
+use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\ChartOfAccountsCandidateServiceInterface;
 use OCA\Shillinq\Support\RegisterSlug;
 use OCP\IAppConfig;
-use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -70,12 +70,12 @@ class ChartOfAccountsCandidateService implements ChartOfAccountsCandidateService
 	/**
 	 * Constructor.
 	 *
-	 * @param ContainerInterface $container DI container — OR ObjectService pulled lazily.
+	 * @param ObjectServiceInterface $objectService OpenRegister's object service, injected per ADR-083.
 	 * @param IAppConfig $appConfig App config for the register slug (C3 convention).
 	 * @param LoggerInterface $logger Logger for fail-soft diagnostics.
 	 */
 	public function __construct(
-		private readonly ContainerInterface $container,
+		private readonly ObjectServiceInterface $objectService,
 		private readonly IAppConfig $appConfig,
 		private readonly LoggerInterface $logger,
 	) {
@@ -123,7 +123,7 @@ class ChartOfAccountsCandidateService implements ChartOfAccountsCandidateService
 			'limit' => self::MAX_CANDIDATES,
 		];
 
-		return $this->container->get('OCA\OpenRegister\Service\ObjectService')
+		return $this->objectService
 			->setRegister($this->registerSlug())
 			->setSchema(self::SCHEMA_ACCOUNT)
 			->findAll($query);
@@ -174,6 +174,6 @@ class ChartOfAccountsCandidateService implements ChartOfAccountsCandidateService
 	 * @return string
 	 */
 	private function registerSlug(): string {
-		return RegisterSlug::of(config: $this->appConfig);
+		return RegisterSlug::fromConfig(config: $this->appConfig);
 	}//end registerSlug()
 }//end class

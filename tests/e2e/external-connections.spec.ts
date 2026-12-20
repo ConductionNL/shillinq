@@ -177,7 +177,9 @@ test.describe('Shillinq: External Connections', () => {
 		}
 
 		const treasury = page.getByRole('row', { name: /Treasury rates/i })
-		await expect(treasury.locator('a[href$="multi-currency/fx-rates"]')).toHaveCount(1)
+		await expect(
+			treasury.locator('a[href$="multi-currency/fx-rates"]'),
+		).toHaveCount(1)
 	})
 
 	/**

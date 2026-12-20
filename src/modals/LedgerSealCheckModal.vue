@@ -98,7 +98,11 @@ export default {
 		reasonText() {
 			const reasons = {
 				content: t('shillinq', 'Its content changed after it was posted.'),
-				link: t('shillinq', 'Its link to the entry before it no longer matches.'),
+				link: t(
+					'shillinq',
+					'Its link to the entry before it no longer matches.',
+				),
+
 				sequence: t('shillinq', 'An entry is missing before it.'),
 			}
 			return (this.result && reasons[this.result.reason]) || ''

@@ -546,6 +546,7 @@ Peppol participant, the order SHALL be offered for email instead.
 - AND after integriq reports the delivery as sent the order shows state sent with the time
 
 #### Scenario: A failed Peppol delivery is shown, not hidden
+@e2e exclude covered by tests/Unit/Service/PurchaseOrderPeppolTransmissionTest.php::testAFailedPeppolDeliveryIsShownNotHidden (phpunit)
 
 - GIVEN a pending Peppol dispatch
 - WHEN integriq reports the delivery as failed with reason receiver unreachable

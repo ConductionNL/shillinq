@@ -90,7 +90,7 @@ class ENSIAValidationGuard {
 	 * @return string The register slug, defaulting to 'shillinq'.
 	 */
 	private function getRegisterSlug(): string {
-		return RegisterSlug::of(config: $this->appConfig);
+		return RegisterSlug::fromConfig(config: $this->appConfig);
 	}//end getRegisterSlug()
 
 	/**

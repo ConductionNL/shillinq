@@ -56,13 +56,13 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Service\Migration;
 
-use OCA\Shillinq\Kernel\Contracts\GlLineFiscalYearBackfillMigratorInterface;
+use OCA\Shillinq\Kernel\Contracts\GlLineFiscalYearBackfillInterface;
 use RuntimeException;
 
 /**
  * Resolves and stamps `GLLine.fiscalYearId` from the parent `GLTransaction`.
  */
-class GlLineFiscalYearBackfillMigrator implements GlLineFiscalYearBackfillMigratorInterface {
+class GlLineFiscalYearBackfillMigrator implements GlLineFiscalYearBackfillInterface {
 
 	/**
 	 * The property being backfilled, on both schemas.

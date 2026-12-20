@@ -95,7 +95,8 @@ final class AdministrationBackupStore {
 			}
 
 			$result = array_merge($result, $batch);
-		} while (count($batch) >= self::PAGE_SIZE);
+			$fetched = count($batch);
+		} while ($fetched >= self::PAGE_SIZE);
 
 		return $result;
 	}//end fetchAdministrations()

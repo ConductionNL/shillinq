@@ -970,8 +970,9 @@ class PurchaseOrderService implements PurchaseOrderServiceInterface {
 		// created" trigger the event table names.
 		// Emitted ONCE per purchase order (not once per role) so the Activity
 		// feed carries a single entry per approval round, matching the
-		// already-live `approval_approved` / `approval_rejected` rows in
-		// OpenRegister's approval chain. The emitter
+		// `approval_approved` / `approval_rejected` rows that
+		// ApprovalDecisionActivityListener publishes when OpenRegister closes the
+		// chain. The emitter
 		// is nullable for the same reason it is there: unit tests need not
 		// wire IActivityManager, and publishing is best-effort (the OR audit
 		// trail remains the authoritative record).
@@ -1474,7 +1475,7 @@ class PurchaseOrderService implements PurchaseOrderServiceInterface {
 	 * @return string
 	 */
 	private function register(): string {
-		return RegisterSlug::of(config: $this->appConfig);
+		return RegisterSlug::fromConfig(config: $this->appConfig);
 	}//end register()
 
 	/**
@@ -1485,7 +1486,7 @@ class PurchaseOrderService implements PurchaseOrderServiceInterface {
 	 * @return int Cents.
 	 */
 	private function toCents(float $amount): int {
-		return Cents::of(amount: $amount);
+		return Cents::fromEuros(amount: $amount);
 	}//end toCents()
 
 	/**

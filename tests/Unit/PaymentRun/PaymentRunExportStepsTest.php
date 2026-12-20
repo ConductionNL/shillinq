@@ -58,6 +58,13 @@ final class PaymentRunExportStepsTest extends TestCase {
 	private array $tagged = [];
 
 	/**
+	 * Folder names created on the way to each stored file, in order.
+	 *
+	 * @var list<string>
+	 */
+	private array $createdFolders = [];
+
+	/**
 	 * The saved run.
 	 *
 	 * @var array<string, mixed>
@@ -127,7 +134,13 @@ final class PaymentRunExportStepsTest extends TestCase {
 
 		$folder = $this->createMock(Folder::class);
 		$folder->method('nodeExists')->willReturn(false);
-		$folder->method('newFolder')->willReturnSelf();
+		$this->createdFolders = [];
+		$folder->method('newFolder')->willReturnCallback(
+			function (string $name) use (&$folder) {
+				$this->createdFolders[] = $name;
+				return $folder;
+			}
+		);
 		$folder->method('newFile')->willReturnCallback(
 			function (string $name) use ($xmlStorable) {
 				if ($xmlStorable === false && str_ends_with($name, '.xml') === true) {
@@ -266,6 +279,23 @@ final class PaymentRunExportStepsTest extends TestCase {
 		self::assertSame($expected, $this->tagged);
 
 	}//end testTagsPerFile()
+
+	/**
+	 * Both artefacts are stored under /Shillinq/PaymentRuns/<administration>/
+	 * of the run, each walking that exact folder path.
+	 *
+	 * @return void
+	 */
+	public function testArtefactsAreStoredUnderTheRunsAdministrationFolder(): void {
+		$result = $this->service()->export(self::approvedRun());
+
+		self::assertEqualsCanonicalizing(['sepa-pain001', 'csv'], array_column($result['files'], 'format'));
+		self::assertSame(
+			['Shillinq', 'PaymentRuns', 'adm-1', 'Shillinq', 'PaymentRuns', 'adm-1'],
+			$this->createdFolders
+		);
+
+	}//end testArtefactsAreStoredUnderTheRunsAdministrationFolder()
 
 	/**
 	 * Failure envelopes: storage failed, no session, no generator.

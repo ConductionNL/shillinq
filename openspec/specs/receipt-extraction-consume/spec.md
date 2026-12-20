@@ -73,12 +73,16 @@ pending-review draft (not be dropped) and be surfaced to `requestedBy`.
   per-field confidence map persisted, `sourceDocumentUri` set to the event's
   `documentUri`, and the draft left uncommitted
 
+@e2e exclude covered by tests/Unit/Listener/ExtractionCompletedListenerTest.php::testSupplierInvoiceExtractionCreatesDraft (phpunit)
+
 #### Scenario: Unmatched documentUri is not dropped
 
 - GIVEN an extraction event whose `documentUri` matches no pending draft
 - WHEN the listener processes it
 - THEN a pending-review draft MUST be created and surfaced to `requestedBy`, not
   silently discarded
+
+@e2e exclude covered by tests/Unit/Listener/ExtractionCompletedListenerTest.php::testUnmatchedDocumentUriCreatesDraftAndNotifies (phpunit)
 
 ### Requirement: REQ-RXC-002 — BillImportModal SHALL prefill from extraction and display per-field confidence
 

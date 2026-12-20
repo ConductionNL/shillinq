@@ -24,6 +24,7 @@ namespace OCA\Shillinq\Tests\Unit\Lifecycle;
 
 use OCA\Shillinq\Lifecycle\BudgetBlocker;
 use OCA\Shillinq\Lifecycle\MandateEnforcer;
+use OCA\Shillinq\Tests\Support\BacksObjectService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -40,6 +41,8 @@ use RuntimeException;
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
 final class CommitmentGuardLookupTest extends TestCase {
+	use BacksObjectService;
+
 
 	/**
 	 * Reads made.
@@ -122,10 +125,10 @@ final class CommitmentGuardLookupTest extends TestCase {
 		);
 
 		if ($class === BudgetBlocker::class) {
-			return new BudgetBlocker($container, $appConfig, $logger, new MandateEnforcer($container, $appConfig, $logger));
+			return new BudgetBlocker($this->objectServiceBackedBy($container), $appConfig, $logger, new MandateEnforcer($this->objectServiceBackedBy($container), $appConfig, $logger));
 		}
 
-		return new MandateEnforcer($container, $appConfig, $logger);
+		return new MandateEnforcer($this->objectServiceBackedBy($container), $appConfig, $logger);
 
 	}//end guard()
 

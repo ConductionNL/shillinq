@@ -19,6 +19,8 @@ use PHPUnit\Framework\TestCase;
  * records, and the BBV budget, paragraph, asset and task-field contents.
  *
  * @covers \OCA\Shillinq\Standards\Checks\VatBbvLedgerTailChecks
+ * @uses \OCA\Shillinq\Standards\Checks\TailCheckValues
+ * @uses \OCA\Shillinq\Standards\Support\VatIdShape
  *
  * @spec openspec/specs/bookkeeping-rule-engine/spec.md
  */

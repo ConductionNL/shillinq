@@ -183,7 +183,7 @@ class DBAVbarMonitorService implements DBAVbarMonitorServiceInterface {
 	 * @return string The register slug.
 	 */
 	private function registerSlug(): string {
-		return RegisterSlug::of(config: $this->appConfig);
+		return RegisterSlug::fromConfig(config: $this->appConfig);
 	}//end registerSlug()
 
 	/**

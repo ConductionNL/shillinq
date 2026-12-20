@@ -25,31 +25,12 @@
             }
         ]
     },
-    "nonArrayEntries": {
-        "result": true,
-        "logs": [],
-        "calls": [
-            "register:wbso-reg",
-            "schema:UrenRegistratie",
-            {
-                "findAll": {
-                    "filters": {
-                        "administrationId": "adm-1",
-                        "date": {
-                            "gte": "2026-01-01",
-                            "lte": "2026-03-31"
-                        }
-                    }
-                }
-            }
-        ]
-    },
     "untagged": {
         "result": false,
         "logs": [
             [
                 "info",
-                "WBSOExportValidationGuard: entry missing wbsoTagId\/activityCodeId — denying validate",
+                "WBSOExportValidationGuard: entry missing wbsoTagId/activityCodeId — denying validate",
                 {
                     "entryId": "u3"
                 }
@@ -76,7 +57,7 @@
         "logs": [
             [
                 "info",
-                "WBSOExportValidationGuard: entry missing wbsoTagId\/activityCodeId — denying validate",
+                "WBSOExportValidationGuard: entry missing wbsoTagId/activityCodeId — denying validate",
                 {
                     "entryId": null
                 }

@@ -33,7 +33,10 @@
 				}}
 			</p>
 
-			<ul v-else class="rkc__summary" data-testid="regenerate-known-costs-summary">
+			<ul
+				v-else
+				class="rkc__summary"
+				data-testid="regenerate-known-costs-summary">
 				<li v-for="line in lines" :key="line">
 					{{ line }}
 				</li>

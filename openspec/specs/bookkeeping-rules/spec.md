@@ -17,6 +17,8 @@ turning rules into validations and specs.
 - **WHEN** business logic calls `RuleCatalogue::version()` and `RuleCatalogue::count()`
 - **THEN** it returns a version stamp and the merged rule total across all domain files
 
+@e2e exclude covered by tests/Unit/Standards/RuleCatalogueTest.php::testTheCountIsTheMergedTotalOfEveryDomainFile, ::testVersionedAndSubstantive (phpunit)
+
 ### Requirement: REQ-BKR-002 — Rule contract and uniqueness
 
 Every rule SHALL carry `id`, `domain`, `jurisdiction`, `framework`, `source`,
@@ -30,6 +32,8 @@ by the loader rather than break it.
 - **WHEN** the full corpus is loaded
 - **THEN** every rule has the required fields, a valid severity, and no id appears twice
 
+@e2e exclude covered by tests/Unit/Standards/RuleCatalogueTest.php::testEveryRuleWellFormedAndIdsUnique (phpunit)
+
 ### Requirement: REQ-BKR-003 — Domain and jurisdiction coverage
 
 The corpus SHALL cover the operative bookkeeping domains — invoicing, vat,
@@ -41,11 +45,13 @@ helpers `byDomain()`, `byFramework()`, `byJurisdiction()` and `machineCheckable(
 SHALL NOT leak EU-wide rules into a non-EU (US) query.
 
 #### Scenario: jurisdiction resolution
+@e2e exclude covered by tests/Unit/Standards/RuleCatalogueTest.php::testJurisdictionResolution (phpunit)
 
 - **WHEN** `RuleCatalogue::byJurisdiction("NL")` is called
 - **THEN** it returns NL + EU-wide + global rules, while `byJurisdiction("US")` excludes EU-wide rules
 
 #### Scenario: machine-checkable subset
+@e2e exclude covered by tests/Unit/Standards/RuleCatalogueTest.php::testMachineCheckableSubset (phpunit)
 
 - **WHEN** `RuleCatalogue::machineCheckable()` is called
 - **THEN** it returns only rules flagged `machineCheckable: true`, a subset of the corpus

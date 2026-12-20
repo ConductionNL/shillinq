@@ -127,9 +127,10 @@ export async function loadGuidanceRows(schema, objectId) {
 	const { data: object } = await axios.get(
 		generateUrl(`/apps/openregister/api/objects/${REGISTER}/${schema}/${id}`),
 	)
-	const lines = schema === 'GLTransaction'
-		? await transactionLines(objectId)
-		: ownLines(object)
+	const lines =
+		schema === 'GLTransaction'
+			? await transactionLines(objectId)
+			: ownLines(object)
 	const accounts = await lineAccounts(lines, object?.administrationId)
 	return guidanceRows(lines, accounts)
 }

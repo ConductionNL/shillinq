@@ -1,0 +1,1096 @@
+{
+  "info": {
+    "name": "shillinq-api-success-paths-43",
+    "description": "Resend of an appointment confirmation (POST /api/v1/appointments/{id}/resend-confirmation): a fresh hashed token, the earlier one revoked, nothing mailed without a customer address, another administration's 403, 404, non-admin and anonymous 401.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "admin_user",
+      "value": "admin"
+    },
+    {
+      "key": "admin_password",
+      "value": "admin"
+    },
+    {
+      "key": "adm",
+      "value": ""
+    },
+    {
+      "key": "adm_other",
+      "value": ""
+    },
+    {
+      "key": "a_pend",
+      "value": ""
+    },
+    {
+      "key": "a_foreign",
+      "value": ""
+    },
+    {
+      "key": "a_ghost",
+      "value": ""
+    },
+    {
+      "key": "m1",
+      "value": ""
+    },
+    {
+      "key": "del_id",
+      "value": ""
+    },
+    {
+      "key": "tok1",
+      "value": ""
+    },
+    {
+      "key": "tok2",
+      "value": ""
+    },
+    {
+      "key": "tok_ids",
+      "value": ""
+    },
+    {
+      "key": "tok_del",
+      "value": ""
+    },
+    {
+      "key": "outsider_user",
+      "value": ""
+    },
+    {
+      "key": "member_password",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "seed: outsider user",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/ocs/v2.php/cloud/users?format=json",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"userid\":\"x\",\"password\":\"x\"}"
+        },
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "var s = Date.now().toString(36);",
+              "pm.collectionVariables.set('adm','rsadm'+s);",
+              "pm.collectionVariables.set('adm_other','rsadmo'+s);",
+              "pm.collectionVariables.set('a_pend','rspend'+s);",
+              "pm.collectionVariables.set('a_foreign','rsfor'+s);",
+              "pm.collectionVariables.set('a_ghost','rsghost'+s);",
+              "pm.collectionVariables.set('outsider_user','rso'+s);",
+              "pm.collectionVariables.set('member_password','Rso-'+s+'-Pass!9x');",
+              "pm.request.body.raw = JSON.stringify({userid: pm.collectionVariables.get('outsider_user'), password: pm.collectionVariables.get('member_password')});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('the non-admin user is created', function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "seed: membership of the admin",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/AdministrationMembership",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"userId\":\"{{admin_user}}\",\"administrationId\":\"{{adm}}\",\"role\":\"eigenaar\",\"mayPostJournalEntries\":true}"
+        },
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('seeded', function () { pm.expect(pm.response.code).to.be.oneOf([200,201]); });",
+              "pm.collectionVariables.set('m1', pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "seed: pending appointment",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/Appointment",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"appointmentId\":\"{{a_pend}}\",\"administrationId\":\"{{adm}}\",\"startTime\":\"2027-09-02T10:00:00Z\",\"endTime\":\"2027-09-02T10:30:00Z\",\"serviceId\":\"svc\",\"resourceId\":\"res\",\"customerId\":\"cus\",\"status\":\"pending_confirmation\"}"
+        },
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('seeded', function () { pm.expect(pm.response.code).to.be.oneOf([200,201]); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "seed: pending appointment of another administration",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/Appointment",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"appointmentId\":\"{{a_foreign}}\",\"administrationId\":\"{{adm_other}}\",\"startTime\":\"2027-09-02T10:00:00Z\",\"endTime\":\"2027-09-02T10:30:00Z\",\"serviceId\":\"svc\",\"resourceId\":\"res\",\"customerId\":\"cus\",\"status\":\"pending_confirmation\"}"
+        },
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('seeded', function () { pm.expect(pm.response.code).to.be.oneOf([200,201]); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "resend issues a token and reports it was not mailed without a customer email",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/v1/appointments/{{a_pend}}/resend-confirmation",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 200', function () { pm.response.to.have.status(200); });",
+              "var j = pm.response.json();",
+              "pm.test('ok with a token id', function () { pm.expect(j.ok).to.equal(true); pm.expect(j.tokenId).to.match(/^tok-/); pm.expect(j.message).to.equal('Confirmation email resent'); });",
+              "pm.test('nothing is mailed: the customer has no address', function () { pm.expect(j.sent).to.equal(false); });",
+              "pm.collectionVariables.set('tok1', j.tokenId);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "the issued token is stored active and hashed",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/ConfirmationToken?appointmentId={{a_pend}}&_limit=20",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "var rows = pm.response.json().results;",
+              "var t = rows.filter(function (r) { return r.tokenId === pm.collectionVariables.get('tok1'); })[0];",
+              "pm.test('the token is stored for the appointment', function () { pm.expect(t).to.be.an('object'); pm.expect(t.status).to.equal('active'); pm.expect(t.createdBy).to.equal(pm.variables.get('admin_user')); });",
+              "pm.test('only a hash is stored, never a readable token', function () { pm.expect(t.tokenString).to.match(/^\\$2y\\$/); });",
+              "pm.test('it expires in the future', function () { pm.expect(new Date(t.expiresAt).getTime()).to.be.above(Date.now()); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "a second resend answers 200 with a new token id",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/v1/appointments/{{a_pend}}/resend-confirmation",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 200', function () { pm.response.to.have.status(200); });",
+              "var j = pm.response.json();",
+              "pm.test('the token id differs from the first', function () { pm.expect(j.tokenId).to.match(/^tok-/); pm.expect(j.tokenId).to.not.equal(pm.collectionVariables.get('tok1')); });",
+              "pm.collectionVariables.set('tok2', j.tokenId);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "the first token is revoked and exactly one stays active",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/ConfirmationToken?appointmentId={{a_pend}}&_limit=20",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "var rows = pm.response.json().results;",
+              "var first = rows.filter(function (r) { return r.tokenId === pm.collectionVariables.get('tok1'); })[0];",
+              "var second = rows.filter(function (r) { return r.tokenId === pm.collectionVariables.get('tok2'); })[0];",
+              "pm.test('the first token is revoked', function () { pm.expect(first.status).to.equal('revoked'); });",
+              "pm.test('the second token is active', function () { pm.expect(second.status).to.equal('active'); });",
+              "pm.test('only one token is active', function () { pm.expect(rows.filter(function (r) { return r.status === 'active'; })).to.have.lengthOf(1); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "an appointment of another administration is refused",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/v1/appointments/{{a_foreign}}/resend-confirmation",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 403', function () { pm.response.to.have.status(403); });",
+              "pm.test('says forbidden', function () { pm.expect(pm.response.json().error).to.equal('Forbidden'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "an unknown appointment is a 404",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/v1/appointments/{{a_ghost}}/resend-confirmation",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 404', function () { pm.response.to.have.status(404); });",
+              "pm.test('says appointment not found', function () { pm.expect(pm.response.json().error).to.equal('Appointment not found'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "non-admin outside the administration gets no access",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/v1/appointments/{{a_pend}}/resend-confirmation",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{outsider_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{member_password}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 403 or 404 (OpenRegister hides the row from a non-member)', function () { pm.expect(pm.response.code).to.be.oneOf([403,404]); });",
+              "pm.test('no token is reported', function () { pm.expect(pm.response.json()).to.not.have.property('tokenId'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "anonymous is refused",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/v1/appointments/{{a_pend}}/resend-confirmation",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('anonymous gets 401', function () { pm.response.to.have.status(401); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "cleanup: find appointment a_pend",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/Appointment?appointmentId={{a_pend}}",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "var r = pm.response.json().results[0]; pm.collectionVariables.set('del_id', r.id); pm.test('found', function () { pm.expect(r).to.be.an('object'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "cleanup: delete appointment a_pend",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/Appointment/{{del_id}}",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('removed', function () { pm.expect(pm.response.code).to.be.oneOf([200,204]); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "cleanup: find appointment a_foreign",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/Appointment?appointmentId={{a_foreign}}",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "var r = pm.response.json().results[0]; pm.collectionVariables.set('del_id', r.id); pm.test('found', function () { pm.expect(r).to.be.an('object'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "cleanup: delete appointment a_foreign",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/Appointment/{{del_id}}",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('removed', function () { pm.expect(pm.response.code).to.be.oneOf([200,204]); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "cleanup: find the tokens",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/ConfirmationToken?appointmentId={{a_pend}}&_limit=20",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set('tok_ids', pm.response.json().results.map(function (r) { return r.id; }).join(','));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "cleanup: delete the tokens",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/ConfirmationToken/{{tok_del}}",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "var ids = (pm.collectionVariables.get('tok_ids') || '').split(',').filter(Boolean); var id = ids.shift(); pm.collectionVariables.set('tok_ids', ids.join(',')); pm.collectionVariables.set('tok_del', id);"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('removed', function () { pm.expect(pm.response.code).to.be.oneOf([200,204]); });"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.collectionVariables.get('tok_ids')) { pm.execution.setNextRequest(pm.info.requestName); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "cleanup: delete the membership",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/AdministrationMembership/{{m1}}",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('removed', function () { pm.expect(pm.response.code).to.be.oneOf([200,204]); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "cleanup: delete the outsider user",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/ocs/v2.php/cloud/users/{{outsider_user}}?format=json",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('the user is removed', function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

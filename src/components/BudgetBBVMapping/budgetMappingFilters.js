@@ -34,10 +34,12 @@ export function mappingCriteria(vm) {
  * @return {boolean}
  */
 export function mappingMatches(row, criteria) {
-	return matchesSearchTerm(row, criteria.term)
+	return (
+		matchesSearchTerm(row, criteria.term)
 		&& overlapsFiscalYear(row, criteria.yearFilter)
 		&& withinAllocation(row, criteria.allocation)
 		&& withinEffectiveWindow(row, criteria)
+	)
 }
 
 /**

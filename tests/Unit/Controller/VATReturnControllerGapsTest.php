@@ -36,6 +36,7 @@ use OCA\Shillinq\Service\Jurisdiction\JurisdictionRefusedException;
 use OCA\Shillinq\Service\Vat\VatFiscalUnityMemberException;
 use OCA\Shillinq\Service\Vat\VatReturnCheckService;
 use OCA\Shillinq\Service\VATReturnService;
+use OCA\Shillinq\Tests\Support\BacksObjectService;
 use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
@@ -59,6 +60,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 #[UsesClass(VatReturnChecksGuard::class)]
 #[UsesClass(JurisdictionRefusedException::class)]
 final class VATReturnControllerGapsTest extends TestCase {
+	use BacksObjectService;
+
 
 	/**
 	 * Mock service.
@@ -144,7 +147,7 @@ final class VATReturnControllerGapsTest extends TestCase {
 		return new VATReturnController(
 			request: $request,
 			service: $this->service,
-			container: $this->container,
+			objectService: $this->objectServiceBackedBy($this->container),
 			session: $session,
 			context: $this->context,
 			logger: $this->logger,
@@ -540,8 +543,8 @@ final class VATReturnControllerGapsTest extends TestCase {
 	 */
 	public function testDestroyFailureIsALogged500(): void {
 		$this->service->method('findReturn')->willReturn(['id' => 'r1', 'administrationId' => 'adm-1', 'statusCode' => 'draft']);
-		$or = $this->objectService(failing: 'deleteObject');
-		$this->container->method('get')->willReturn($or);
+		$this->service->expects($this->once())->method('deleteReturn')->with('r1')
+			->willThrowException(new \RuntimeException('or down'));
 		$this->logger->expects($this->once())->method('error')
 			->with('VATReturnController: failed to delete VAT return', ['returnId' => 'r1', 'exception' => 'or down']);
 
@@ -549,7 +552,6 @@ final class VATReturnControllerGapsTest extends TestCase {
 
 		self::assertSame(500, $response->getStatus());
 		self::assertSame(['error' => 'Failed to delete VAT return'], $response->getData());
-		self::assertContains(['deleteObject', 'r1'], $or->calls);
 	}//end testDestroyFailureIsALogged500()
 
 	/**

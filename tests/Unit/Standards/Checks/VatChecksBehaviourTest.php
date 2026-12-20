@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Tests\Unit\Standards\Checks;
 
+use OCA\Shillinq\Standards\Checks\VatChargeAndRateChecks;
 use OCA\Shillinq\Standards\Checks\VatChecks;
 use PHPUnit\Framework\TestCase;
 
@@ -19,6 +20,10 @@ use PHPUnit\Framework\TestCase;
  * Member State tests, untaxed exempt categories and the VAT rounding.
  *
  * @covers \OCA\Shillinq\Standards\Checks\VatChecks
+ * @covers \OCA\Shillinq\Standards\Checks\VatChargeAndRateChecks
+ * @uses \OCA\Shillinq\Standards\Checks\TailCheckValues
+ * @uses \OCA\Shillinq\Standards\Checks\VatBreakdown
+ * @uses \OCA\Shillinq\Standards\Support\VatIdShape
  *
  * @spec openspec/specs/bookkeeping-rule-engine/spec.md
  */
@@ -33,7 +38,7 @@ final class VatChecksBehaviourTest extends TestCase {
 	 * @return bool
 	 */
 	private static function passes(string $rule, array $object): bool {
-		return (VatChecks::checks()['ARInvoice'][$rule])($object, ['jurisdiction' => 'NL']);
+		return ((VatChargeAndRateChecks::checks()['ARInvoice'] + VatChecks::checks()['ARInvoice'])[$rule])($object, ['jurisdiction' => 'NL']);
 
 	}//end passes()
 

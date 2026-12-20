@@ -112,12 +112,19 @@ export default {
 			}
 			this.submitting = true
 			try {
-				const template = await saveAdministrationAsTemplate(this.administrationId, name)
+				const template = await saveAdministrationAsTemplate(
+					this.administrationId,
+					name,
+				)
 				showSuccess(t('shillinq', 'Template saved.'))
 				this.$emit('close', template)
 			} catch (error) {
 				const data = error?.response?.data
-				this.error = String(data?.error || data?.message || t('shillinq', 'The template could not be saved.'))
+				this.error = String(
+					data?.error
+						|| data?.message
+						|| t('shillinq', 'The template could not be saved.'),
+				)
 			} finally {
 				this.submitting = false
 			}

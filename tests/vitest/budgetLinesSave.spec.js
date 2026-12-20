@@ -10,7 +10,11 @@
 
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import BudgetLinesEditor from '../../src/components/BudgetLinesEditor.vue'
-import { loadBudgetLines, saveBudgetCell, spreadBudgetRow } from '../../src/utils/budgetEditingApi.js'
+import {
+	loadBudgetLines,
+	saveBudgetCell,
+	spreadBudgetRow,
+} from '../../src/utils/budgetEditingApi.js'
 
 vi.mock('@nextcloud/l10n', () => ({ translate: (app, text) => text }))
 vi.mock('@nextcloud/vue', () => ({ NcButton: {} }))
@@ -94,15 +98,30 @@ describe('BudgetLinesEditor save and spread', () => {
 			amount: 400,
 			expected: 300,
 		})
-		expect(Object.keys(saveBudgetCell.mock.calls[0][0])).toEqual(['administrationId', 'annualBudgetId', 'ledgerGroupId', 'month', 'amount', 'expected'])
-		expect(vm.rows[0]).toEqual({ ledgerGroupId: 'g-1', months: [100, 200, 400], total: 700 })
+		expect(Object.keys(saveBudgetCell.mock.calls[0][0])).toEqual([
+			'administrationId',
+			'annualBudgetId',
+			'ledgerGroupId',
+			'month',
+			'amount',
+			'expected',
+		])
+		expect(vm.rows[0]).toEqual({
+			ledgerGroupId: 'g-1',
+			months: [100, 200, 400],
+			total: 700,
+		})
 		expect(vm.message).toBe('')
 	})
 
 	it('shows the refusal and reloads when a save fails', async () => {
 		const vm = editor({ drafts: { '1-0': '1' } })
-		saveBudgetCell.mockRejectedValueOnce({ response: { data: { message: 'Changed meanwhile' } } })
-		loadBudgetLines.mockResolvedValueOnce({ rows: [{ ledgerGroupId: 'g-9', months: [0] }] })
+		saveBudgetCell.mockRejectedValueOnce({
+			response: { data: { message: 'Changed meanwhile' } },
+		})
+		loadBudgetLines.mockResolvedValueOnce({
+			rows: [{ ledgerGroupId: 'g-9', months: [0] }],
+		})
 		await vm.save(1, 0)
 		expect(vm.message).toBe('Changed meanwhile')
 		expect(loadBudgetLines).toHaveBeenCalledWith('adm-1', 'ab-1')
@@ -110,7 +129,9 @@ describe('BudgetLinesEditor save and spread', () => {
 
 		vm.drafts = { '0-0': '7' }
 		saveBudgetCell.mockRejectedValueOnce(new Error('x'))
-		loadBudgetLines.mockResolvedValueOnce({ rows: [{ ledgerGroupId: 'g-1', months: [1] }] })
+		loadBudgetLines.mockResolvedValueOnce({
+			rows: [{ ledgerGroupId: 'g-1', months: [1] }],
+		})
 		await vm.save(0, 0)
 		expect(vm.message).toBe('The amount could not be saved.')
 	})
@@ -125,7 +146,10 @@ describe('BudgetLinesEditor save and spread', () => {
 
 	it('spreads a yearly amount with the months it started from and closes the form', async () => {
 		const vm = editor({ spreadRow: 1, yearly: '1.200', message: 'old' })
-		spreadBudgetRow.mockResolvedValueOnce({ months: [400, 400, 400], total: 1200 })
+		spreadBudgetRow.mockResolvedValueOnce({
+			months: [400, 400, 400],
+			total: 1200,
+		})
 		await vm.spread()
 		expect(spreadBudgetRow).toHaveBeenCalledWith({
 			administrationId: 'adm-1',
@@ -134,15 +158,27 @@ describe('BudgetLinesEditor save and spread', () => {
 			yearly: 120000,
 			expected: [0, 0, 0],
 		})
-		expect(Object.keys(spreadBudgetRow.mock.calls[0][0])).toEqual(['administrationId', 'annualBudgetId', 'ledgerGroupId', 'yearly', 'expected'])
-		expect(vm.rows[1]).toEqual({ ledgerGroupId: 'g-2', months: [400, 400, 400], total: 1200 })
+		expect(Object.keys(spreadBudgetRow.mock.calls[0][0])).toEqual([
+			'administrationId',
+			'annualBudgetId',
+			'ledgerGroupId',
+			'yearly',
+			'expected',
+		])
+		expect(vm.rows[1]).toEqual({
+			ledgerGroupId: 'g-2',
+			months: [400, 400, 400],
+			total: 1200,
+		})
 		expect(vm.spreadRow).toBeNull()
 		expect(vm.message).toBe('')
 	})
 
 	it('shows the refusal, keeps the form open and reloads when a spread fails', async () => {
 		const vm = editor({ spreadRow: 0, yearly: '10' })
-		spreadBudgetRow.mockRejectedValueOnce({ response: { data: { message: 'Locked' } } })
+		spreadBudgetRow.mockRejectedValueOnce({
+			response: { data: { message: 'Locked' } },
+		})
 		loadBudgetLines.mockResolvedValueOnce({ rows: [] })
 		await vm.spread()
 		expect(vm.message).toBe('Locked')

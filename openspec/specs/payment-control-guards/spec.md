@@ -36,12 +36,16 @@ batch, a line without an `apTransactionRef`, or any thrown lookup all DENY the e
   another `draft`/`approved`/`exported` `PaymentRun`
 - **THEN** the export is DENIED server-side and no bank file is written
 
+@e2e exclude covered by tests/Unit/Lifecycle/PaymentRunDuplicateGuardTest.php::testAlreadyBatchedInvoiceIsRejected (guard on the export transition) and tests/Unit/PaymentRun/PaymentRunExportServiceTest.php::testARefusedSaveIsReportedAndTheBankFileRemoved (phpunit)
+
 #### Scenario: An already-paid invoice is blocked at export
+@e2e exclude covered by tests/Unit/Lifecycle/PaymentRunDuplicateGuardTest.php::testAlreadyPaidInvoiceIsRejected (phpunit)
 
 - **WHEN** a `PaymentRun` is exported whose line settles an `APTransaction` already in state `paid`
 - **THEN** the export is DENIED — paying it again would be a duplicate payment
 
 #### Scenario: A clean batch exports
+@e2e exclude covered by tests/Unit/Lifecycle/PaymentRunDuplicateGuardTest.php::testCleanBatchIsAllowed (phpunit)
 
 - **WHEN** every line settles an unpaid invoice that is in no other open/executed batch
 - **THEN** the export is ALLOWED
@@ -67,6 +71,8 @@ period-close assistant so the ageing is visible before a close is attempted.
 - **THEN** each `unmatched`/`routed-to-suspense` line belonging to that administration's statements
   is returned with its days-outstanding, sorted oldest-first, with a count, oldest age and total
 
+@e2e exclude covered by tests/Unit/Service/SuspenseAgeingServiceTest.php::testAgesScopesAndSorts (phpunit)
+
 ### Requirement: REQ-PCG-003 — A period SHALL NOT close while the suspense worklist is non-empty
 
 The period `close` transition (`closing → closed`) SHALL be blocked while the administration's
@@ -82,8 +88,10 @@ treated as empty.
   administration
 - **THEN** the close is REJECTED with a validation error naming the count and oldest age, and the
   period is not persisted as closed
+@e2e exclude a server refusal with no screen of its own; proven by tests/Unit/Service/PeriodCloseServiceTest.php (testClosePeriodBlockedWhenSuspenseNonEmpty: validation error naming 3 items and the oldest 47 days, the period is not saved) (phpunit)
 
 #### Scenario: An empty suspense worklist allows the close
+@e2e exclude covered by tests/Unit/Lifecycle/PeriodCloseGuardSuspenseTest.php::testEmptySuspenseAllowsClose (phpunit)
 
 - **WHEN** every bank item is matched or resolved and the mandatory checklist is complete
 - **THEN** the close proceeds

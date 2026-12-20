@@ -32,6 +32,9 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Shillinq\Standards\Checks\ComplianceTailChecks
  * @uses   \OCA\Shillinq\Standards\Checks\InvoiceParts
  * @uses   \OCA\Shillinq\Support\Cents
+ * @uses \OCA\Shillinq\Standards\Checks\CheckFields
+ * @uses \OCA\Shillinq\Standards\Checks\SaftFileGroups
+ * @uses \OCA\Shillinq\Standards\Checks\TailCheckValues
  *
  * @spec openspec/specs/bookkeeping-rule-engine/spec.md
  */

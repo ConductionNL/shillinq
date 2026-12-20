@@ -43,6 +43,8 @@ shillinq adds no per-app lot-CRUD endpoint.
   table declarations naming `inventory_lots` or `lots`
 - **THEN** no such classes or declarations SHALL exist.
 
+@e2e exclude covered by tests/Unit/Scenario/NoParallelStorageScenariosTest.php::testTheAppOwnsNoDatabaseLayerForAnyDomain (phpunit)
+
 ### Requirement: REQ-LOT-002: The `InventoryLot` schema SHALL declare a fixed minimum field set
 
 The `InventoryLot` schema MUST declare the following fields:
@@ -80,11 +82,15 @@ per `adr-000-data-model.md`'s top-of-file note.
 - **WHEN** an object with `lotStatus: "damaged"` is validated
 - **THEN** validation MUST fail with an enum-violation error.
 
+@e2e exclude covered by tests/Unit/Scenario/InventorySchemaScenariosTest.php::testInventoryLotRefusesANegativeQuantityAndAnUnknownStatus (phpunit)
+
 #### Scenario: Schema validator rejects a negative quantity
 
 - **GIVEN** the schema
 - **WHEN** an object with `quantity: -5` is validated
 - **THEN** validation MUST fail with a minimum-value error.
+
+@e2e exclude covered by tests/Unit/Scenario/InventorySchemaScenariosTest.php::testInventoryLotRefusesANegativeQuantityAndAnUnknownStatus (phpunit)
 
 ### Requirement: REQ-LOT-003: The `InventoryLot` schema SHALL declare cross-schema relations via `x-openregister-relations`
 

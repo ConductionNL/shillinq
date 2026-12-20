@@ -17,13 +17,21 @@
 		<h1>{{ t('shillinq', 'Draft an invoice') }}</h1>
 
 		<p v-if="customers.length === 0" class="mobile-form__hint" role="note">
-			{{ t('shillinq', 'No customers are known on this phone yet. Open this screen once with a connection.') }}
+			{{
+				t(
+					'shillinq',
+					'No customers are known on this phone yet. Open this screen once with a connection.',
+				)
+			}}
 		</p>
 
 		<form class="mobile-form__fields" @submit.prevent="save">
 			<label class="mobile-form__field">
 				<span>{{ t('shillinq', 'Customer') }}</span>
-				<select v-model="form.customerId" required data-testid="mobile-invoice-customer">
+				<select
+					v-model="form.customerId"
+					required
+					data-testid="mobile-invoice-customer">
 					<option
 						v-for="customer in customers"
 						:key="customer.value"
@@ -35,30 +43,49 @@
 
 			<label class="mobile-form__field">
 				<span>{{ t('shillinq', 'Invoice date') }}</span>
-				<input v-model="form.invoiceDate" type="date" required data-testid="mobile-invoice-date">
+				<input
+					v-model="form.invoiceDate"
+					type="date"
+					required
+					data-testid="mobile-invoice-date" />
 			</label>
 
 			<label class="mobile-form__field">
 				<span>{{ t('shillinq', 'Reference (optional)') }}</span>
-				<input v-model="form.reference" type="text" data-testid="mobile-invoice-reference">
+				<input
+					v-model="form.reference"
+					type="text"
+					data-testid="mobile-invoice-reference" />
 			</label>
 
 			<fieldset
 				v-for="(line, index) in form.lines"
 				:key="index"
 				class="mobile-form__line">
-				<legend>{{ t('shillinq', 'Line {number}', { number: index + 1 }) }}</legend>
+				<legend>
+					{{ t('shillinq', 'Line {number}', { number: index + 1 }) }}
+				</legend>
 				<label class="mobile-form__field">
 					<span>{{ t('shillinq', 'Description') }}</span>
-					<input v-model="line.description" type="text">
+					<input v-model="line.description" type="text" />
 				</label>
 				<label class="mobile-form__field">
 					<span>{{ t('shillinq', 'Quantity') }}</span>
-					<input v-model.number="line.quantity" type="number" inputmode="decimal" min="0" step="any">
+					<input
+						v-model.number="line.quantity"
+						type="number"
+						inputmode="decimal"
+						min="0"
+						step="any" />
 				</label>
 				<label class="mobile-form__field">
 					<span>{{ t('shillinq', 'Price excluding VAT (EUR)') }}</span>
-					<input v-model.number="line.unitPrice" type="number" inputmode="decimal" min="0" step="0.01">
+					<input
+						v-model.number="line.unitPrice"
+						type="number"
+						inputmode="decimal"
+						min="0"
+						step="0.01" />
 				</label>
 				<label class="mobile-form__field">
 					<span>{{ t('shillinq', 'VAT rate') }}</span>
@@ -99,7 +126,12 @@
 <script>
 import { translate as t } from '@nextcloud/l10n'
 import { NcButton } from '@nextcloud/vue'
-import { enqueue, isOnline, QUEUE_KINDS, syncQueue } from '../../composables/useOfflineQueue.js'
+import {
+	enqueue,
+	isOnline,
+	QUEUE_KINDS,
+	syncQueue,
+} from '../../composables/useOfflineQueue.js'
 import { defaultDraftLine } from '../../modals/invoiceQuickDraft.js'
 import {
 	buildInvoicePayload,
@@ -117,7 +149,13 @@ export default {
 
 	data() {
 		return {
-			form: { customerId: '', invoiceDate: today(), reference: '', lines: [defaultDraftLine()] },
+			form: {
+				customerId: '',
+				invoiceDate: today(),
+				reference: '',
+				lines: [defaultDraftLine()],
+			},
+
 			customers: [],
 			vatRates: VAT_RATES,
 			saving: false,
@@ -165,7 +203,10 @@ export default {
 			this.saving = true
 			try {
 				const queue = await mobileQueue()
-				await enqueue(queue.store, { kind: QUEUE_KINDS.INVOICE_DRAFT, payload: buildInvoicePayload(this.form) })
+				await enqueue(queue.store, {
+					kind: QUEUE_KINDS.INVOICE_DRAFT,
+					payload: buildInvoicePayload(this.form),
+				})
 				if (isOnline()) {
 					await syncQueue(queue.store, queue.transport)
 				}

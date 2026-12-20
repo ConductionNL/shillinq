@@ -45,7 +45,9 @@
 		<!-- Send by email (sales-invoice-sending REQ-SIS-001, REQ-SIS-002); the server routes by the customer's delivery method. -->
 		<NcButton
 			:disabled="!canMail || mailing"
-			:title="canMail ? '' : t('shillinq', 'Only an issued invoice can be sent.')"
+			:title="
+				canMail ? '' : t('shillinq', 'Only an issued invoice can be sent.')
+			"
 			data-testid="ar-invoice-send"
 			@click="onMail('')">
 			{{ mailing ? t('shillinq', 'Sending…') : t('shillinq', 'Send invoice') }}
@@ -219,7 +221,9 @@ export default {
 					showSuccess(this.t('shillinq', 'The invoice is sent.'))
 				}
 			} catch (e) {
-				this.mailError = e?.response?.data?.error || this.t('shillinq', 'The invoice could not be sent.')
+				this.mailError =
+					e?.response?.data?.error
+					|| this.t('shillinq', 'The invoice could not be sent.')
 			} finally {
 				this.mailing = false
 			}

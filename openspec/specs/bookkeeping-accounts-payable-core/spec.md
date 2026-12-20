@@ -85,6 +85,8 @@ Schema.org annotation: `schema:Organization`.
 - **WHEN** `{vendorNumber:"V-001", name:"Leverancier BV", paymentTermDays:30, administrationId:"adm-1", lifecycleState:"active"}` is saved
 - **THEN** validation MUST pass.
 
+@e2e exclude covered by tests/Unit/Scenario/BookkeepingSchemaScenariosTest.php::testMinimalVendorIsAccepted (phpunit)
+
 #### Scenario: Vendor IBAN is validated for Dutch format
 
 - **GIVEN** a vendor with `bankAccount: "NL91ABNA0417164300"`
@@ -128,6 +130,8 @@ Schema.org annotation: `schema:Invoice`.
   in the same administration
 - **THEN** the save MUST fail with a "duplicate invoice number" uniqueness error.
 
+@e2e exclude covered by tests/Unit/Lifecycle/APGuardTest.php::testReceiveDeniedOnDuplicateInvoiceNumber (phpunit)
+
 ### REQ-AP-004: `APTransaction` SHALL declare a declarative draft → issued → paid lifecycle with dunning-driven overdue branch
 
 `APTransaction` MUST declare an `x-openregister-lifecycle` block with:
@@ -170,6 +174,7 @@ not a shillinq `*Job` PHP class).
   dunning schedule MUST start.
 
 #### Scenario: Write-off materialises a compensating GL posting
+@e2e exclude covered by tests/Unit/Service/DunningRunServiceTest.php::testWriteOffMaterialisesBalancedGlPosting (phpunit)
 
 - **GIVEN** an `overdue` invoice for €1 000 declared uncollectible/abated
 - **WHEN** an actor in role `controller` transitions to `written-off`
@@ -399,12 +404,16 @@ intermediary/correspondent banks) are out of scope — a future capability; the
 - **WHEN** `{vendorNumber:"V-010", name:"Jan de Vries", payeeType:"freelancer", paymentTermDays:14, administrationId:"adm-1", lifecycleState:"active"}` is saved
 - **THEN** validation MUST pass.
 
+@e2e exclude covered by tests/Unit/Scenario/SchemaAcceptanceScenariosTest.php::testAFreelancerPayeeValidates (phpunit)
+
 #### Scenario: bankAccount object and folded financial fields validate
 
 - **GIVEN** a `Payee` with `bankAccount:{iban:"NL00BANK0123456789", bic:"<BANKNL2A>", accountHolderName:"Jan de Vries"}`, top-level `creditLimit:5000` and `apBalance:1250`
 - **WHEN** the record is saved
 - **THEN** validation MUST pass and the `bankAccount` object plus both top-level financial fields persist
 - **AND** no separate top-level `iban`, `bic`, or `swift` field is required or present.
+
+@e2e exclude covered by tests/Unit/Scenario/SchemaAcceptanceScenariosTest.php::testAPayeeBankAccountObjectAndFoldedFinancialFieldsValidate (phpunit)
 
 ### Requirement: REQ-AP-013: A `PaymentRun` schema SHALL declare a batch of approved Payee payments with a declarative lifecycle
 

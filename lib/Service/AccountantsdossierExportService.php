@@ -492,28 +492,28 @@ class AccountantsdossierExportService implements AccountantsdossierExportService
 		$attachments = [];
 		$attachments[] = 'attachments/controleprotocol/controleprotocol.json';
 
-		foreach ($bundle['toleranceMatrix'] as $index => $row) {
-			$attachments[] = sprintf('attachments/tolerance-matrix/row-%04d.json', ($index + 1));
+		foreach (array_keys($bundle['toleranceMatrix']) as $index) {
+			$attachments[] = sprintf('attachments/tolerance-matrix/row-%04d.json', ((int) $index + 1));
 		}
 
-		foreach ($bundle['materialiteit'] as $index => $row) {
-			$attachments[] = sprintf('attachments/materialiteit/row-%04d.json', ($index + 1));
+		foreach (array_keys($bundle['materialiteit']) as $index) {
+			$attachments[] = sprintf('attachments/materialiteit/row-%04d.json', ((int) $index + 1));
 		}
 
-		foreach ($bundle['auditSamples'] as $index => $row) {
-			$attachments[] = sprintf('attachments/audit-samples/sample-%04d.json', ($index + 1));
+		foreach (array_keys($bundle['auditSamples']) as $index) {
+			$attachments[] = sprintf('attachments/audit-samples/sample-%04d.json', ((int) $index + 1));
 		}
 
-		foreach ($bundle['auditFindings'] as $index => $row) {
-			$attachments[] = sprintf('attachments/audit-findings/finding-%04d.json', ($index + 1));
+		foreach (array_keys($bundle['auditFindings']) as $index) {
+			$attachments[] = sprintf('attachments/audit-findings/finding-%04d.json', ((int) $index + 1));
 		}
 
 		if ($bundle['verklaringDraft'] !== null) {
 			$attachments[] = 'attachments/verklaring-draft/verklaring-draft.json';
 		}
 
-		foreach ($bundle['sisaAssurance'] as $index => $row) {
-			$attachments[] = sprintf('attachments/sisa-assurance/row-%04d.json', ($index + 1));
+		foreach (array_keys($bundle['sisaAssurance']) as $index) {
+			$attachments[] = sprintf('attachments/sisa-assurance/row-%04d.json', ((int) $index + 1));
 		}
 
 		return $attachments;
@@ -611,7 +611,7 @@ class AccountantsdossierExportService implements AccountantsdossierExportService
 	private function writeRecordSet(ZipArchive $zip, string $root, string $folder, string $prefix, array $records): void {
 		foreach ($records as $index => $record) {
 			$zip->addFromString(
-				sprintf('%sattachments/%s/%s-%04d.json', $root, $folder, $prefix, ($index + 1)),
+				sprintf('%sattachments/%s/%s-%04d.json', $root, $folder, $prefix, ((int) $index + 1)),
 				$this->canonicalJson(payload: $record)
 			);
 		}
@@ -850,6 +850,6 @@ class AccountantsdossierExportService implements AccountantsdossierExportService
 	 * @return string
 	 */
 	private function register(): string {
-		return RegisterSlug::of(config: $this->appConfig);
+		return RegisterSlug::fromConfig(config: $this->appConfig);
 	}//end register()
 }//end class

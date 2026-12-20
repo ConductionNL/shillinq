@@ -25,13 +25,15 @@ namespace OCA\Shillinq\Tests\Unit\Lifecycle;
 use OCA\Shillinq\Lifecycle\FiscalYearGuard;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
-use Psr\Container\ContainerInterface;
+use OCA\Shillinq\Tests\Support\DelegatesObjectService;
 use Psr\Log\LoggerInterface;
 
 /**
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
 final class FiscalYearGuardTest extends TestCase {
+	use DelegatesObjectService;
+
 	/**
 	 * Build a guard over a set of FiscalPeriod rows the stub ObjectService returns.
 	 *
@@ -85,14 +87,13 @@ final class FiscalYearGuardTest extends TestCase {
 			}//end findAll()
 		};
 
-		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->willReturn($stub);
+		$objectService = $this->objectServiceOver($stub);
 
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn('shillinq');
 
 		return new FiscalYearGuard(
-			container: $container,
+			objectService: $objectService,
 			appConfig: $appConfig,
 			logger: $this->createMock(LoggerInterface::class),
 		);

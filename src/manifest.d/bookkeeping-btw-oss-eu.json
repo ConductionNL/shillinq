@@ -39,7 +39,7 @@
 					{"key": "effectiveDate", "label": "Effective date", "sortable": true},
 					{"key": "administrationId", "label": "Administration", "sortable": true}
 				],
-				"defaultSort": "effectiveDate",
+				"defaultSort": [{"field": "effectiveDate", "order": "asc"}],
 				"detailRoute": "OssRegistrationDetail"
 			}
 		},
@@ -188,7 +188,7 @@
 					{"key": "taxAuthorityReference", "label": "Kenmerk", "sortable": true},
 					{"key": "administrationId", "label": "Administration", "sortable": true}
 				],
-				"defaultSort": "periodYear",
+				"defaultSort": [{"field": "periodYear", "order": "asc"}],
 				"detailRoute": "OssReturnDetail"
 			}
 		},

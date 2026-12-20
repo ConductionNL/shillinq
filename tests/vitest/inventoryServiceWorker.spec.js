@@ -40,7 +40,13 @@ describe('registerInventoryServiceWorker', () => {
 
 	it('is null and warns when registration fails', async () => {
 		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
-		vi.stubGlobal('navigator', { serviceWorker: { register: async () => { throw new Error('denied') } } })
+		vi.stubGlobal('navigator', {
+			serviceWorker: {
+				register: async () => {
+					throw new Error('denied')
+				},
+			},
+		})
 
 		expect(await registerInventoryServiceWorker()).toBeNull()
 		expect(warn).toHaveBeenCalledOnce()
@@ -54,9 +60,17 @@ describe('unregisterInventoryServiceWorker', () => {
 	})
 
 	it('unregisters only the inventory scope', async () => {
-		const inventory = { scope: 'https://cloud.example/apps/shillinq/inventory/', unregister: vi.fn(async () => true) }
-		const other = { scope: 'https://cloud.example/apps/other/', unregister: vi.fn(async () => true) }
-		vi.stubGlobal('navigator', { serviceWorker: { getRegistrations: async () => [other, inventory] } })
+		const inventory = {
+			scope: 'https://cloud.example/apps/shillinq/inventory/',
+			unregister: vi.fn(async () => true),
+		}
+		const other = {
+			scope: 'https://cloud.example/apps/other/',
+			unregister: vi.fn(async () => true),
+		}
+		vi.stubGlobal('navigator', {
+			serviceWorker: { getRegistrations: async () => [other, inventory] },
+		})
 
 		expect(await unregisterInventoryServiceWorker()).toBe(true)
 		expect(inventory.unregister).toHaveBeenCalledOnce()
@@ -64,8 +78,13 @@ describe('unregisterInventoryServiceWorker', () => {
 	})
 
 	it('is false when nothing matching was unregistered', async () => {
-		const inventory = { scope: '/apps/shillinq/inventory/', unregister: async () => false }
-		vi.stubGlobal('navigator', { serviceWorker: { getRegistrations: async () => [inventory, {}] } })
+		const inventory = {
+			scope: '/apps/shillinq/inventory/',
+			unregister: async () => false,
+		}
+		vi.stubGlobal('navigator', {
+			serviceWorker: { getRegistrations: async () => [inventory, {}] },
+		})
 
 		expect(await unregisterInventoryServiceWorker()).toBe(false)
 	})

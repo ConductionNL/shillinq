@@ -1,0 +1,33 @@
+{
+  "_meta": {
+    "spdx-license": "EUPL-1.2",
+    "spdx-copyright": "2026 Conduction B.V.",
+    "change": "inventory-reorder-automation",
+    "adr": "ADR-037 modular register fragment: deep-merges into InventoryReorderRule, never edit shillinq_register.json for it",
+    "description": "REQ-IRA-002: a reorder rule whose reorderPoint is below its minimumLevel is refused on save, as the spec scenario 'Reorder point must be >= minimum level' requires."
+  },
+  "components": {
+    "schemas": {
+      "InventoryReorderRule": {
+        "slug": "InventoryReorderRule",
+        "x-openregister-validations": {
+          "reorderPointNotBelowMinimum": {
+            "condition": {
+              "and": [
+                { "!=": [{ "var": "reorderPoint" }, null] },
+                { "!=": [{ "var": "minimumLevel" }, null] },
+                { "<": [{ "var": "reorderPoint" }, { "var": "minimumLevel" }] }
+              ]
+            },
+            "severity": "refuse",
+            "message": {
+              "en": "reorderPoint must be greater than or equal to minimumLevel.",
+              "nl": "Het bestelpunt moet groter dan of gelijk aan het minimumniveau zijn."
+            },
+            "properties": ["reorderPoint", "minimumLevel"]
+          }
+        }
+      }
+    }
+  }
+}

@@ -135,7 +135,10 @@ export function icpErrorText(error) {
 		return t('shillinq', 'Choose a quarter or a month and a year.')
 	}
 	if (status === 403 || status === 404) {
-		return t('shillinq', 'You cannot work on the ICP statement of this administration.')
+		return t(
+			'shillinq',
+			'You cannot work on the ICP statement of this administration.',
+		)
 	}
 	return t(
 		'shillinq',
@@ -169,12 +172,15 @@ export async function prepareIcpStatement(form) {
  * @spec openspec/changes/archive/2026-11-24-tax-icp-and-reverse-charge/tasks.md#task-2.3
  */
 export async function reconcileIcpPeriod(statement) {
-	const response = await axios.get(generateUrl('/apps/shillinq/api/icp/reconcile'), {
-		params: {
-			period_id: String(statement.period || ''),
-			administration_id: String(statement.administrationId || ''),
+	const response = await axios.get(
+		generateUrl('/apps/shillinq/api/icp/reconcile'),
+		{
+			params: {
+				period_id: String(statement.period || ''),
+				administration_id: String(statement.administrationId || ''),
+			},
 		},
-	})
+	)
 	return response.data || {}
 }
 
@@ -241,19 +247,29 @@ export function filingMessage(result) {
 	if (result?.status === 'submitted') {
 		return {
 			kind: 'success',
-			text: t('shillinq', 'The statement was submitted to Digipoort (reference {reference}).', {
-				reference: String(result.reference || ''),
-			}),
+			text: t(
+				'shillinq',
+				'The statement was submitted to Digipoort (reference {reference}).',
+				{
+					reference: String(result.reference || ''),
+				},
+			),
 		}
 	}
 	if (result?.status === 'rejected') {
 		return {
 			kind: 'error',
-			text: t('shillinq', 'Digipoort rejected the statement. Check it and file it again.'),
+			text: t(
+				'shillinq',
+				'Digipoort rejected the statement. Check it and file it again.',
+			),
 		}
 	}
 	return {
 		kind: 'warning',
-		text: t('shillinq', 'Digipoort has not taken the statement yet. Try again later.'),
+		text: t(
+			'shillinq',
+			'Digipoort has not taken the statement yet. Try again later.',
+		),
 	}
 }

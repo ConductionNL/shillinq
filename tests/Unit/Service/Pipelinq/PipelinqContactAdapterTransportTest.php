@@ -48,6 +48,8 @@ use RuntimeException;
  * @uses \OCA\Shillinq\Service\Pipelinq\PipelinqRequestRun
  * @uses \OCA\Shillinq\Kernel\Exception\PipelinqTransportException
  * @uses \OCA\Shillinq\Service\Pipelinq\CustomerBridgeMetricsService
+ * @uses \OCA\Shillinq\Service\Pipelinq\PipelinqContactCache
+ * @uses \OCA\Shillinq\Service\Pipelinq\PipelinqPublishOutcomes
  */
 final class PipelinqContactAdapterTransportTest extends TestCase {
 

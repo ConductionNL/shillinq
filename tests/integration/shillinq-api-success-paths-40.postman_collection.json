@@ -1,0 +1,1241 @@
+{
+	"info": {
+		"name": "shillinq-api-success-paths-40",
+		"description": "Widget API-key admin (create, rotate, revoke, origins): key lifecycle with its refusals, a non-admin 403 and anonymous 401 per route.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:8080"
+		},
+		{
+			"key": "admin_user",
+			"value": "admin"
+		},
+		{
+			"key": "admin_password",
+			"value": "admin"
+		},
+		{
+			"key": "biz",
+			"value": ""
+		},
+		{
+			"key": "adm",
+			"value": ""
+		},
+		{
+			"key": "key1",
+			"value": ""
+		},
+		{
+			"key": "outsider_user",
+			"value": ""
+		},
+		{
+			"key": "member_password",
+			"value": ""
+		}
+	],
+	"item": [
+		{
+			"name": "seed: outsider user",
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			},
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/ocs/v2.php/cloud/users?format=json",
+				"body": {
+					"mode": "raw",
+					"raw": "{\"userid\": \"{{outsider_user}}\", \"password\": \"{{member_password}}\"}"
+				},
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{admin_user}}"
+						},
+						{
+							"key": "password",
+							"value": "{{admin_password}}"
+						}
+					]
+				}
+			},
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('the non-admin user is created', function () { pm.response.to.have.status(200); });"
+						]
+					}
+				},
+				{
+					"listen": "prerequest",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"var s = Date.now().toString(36);",
+							"pm.collectionVariables.set('biz','wk'+s);",
+							"pm.collectionVariables.set('adm','wadm'+s);",
+							"pm.collectionVariables.set('outsider_user','wso'+s);",
+							"pm.collectionVariables.set('member_password','Wso-'+s+'-Pass!9x');",
+							"pm.request.body.raw = JSON.stringify({userid: pm.collectionVariables.get('outsider_user'), password: pm.collectionVariables.get('member_password')});"
+						]
+					}
+				}
+			]
+		},
+		{
+			"name": "create: first key for a business is minted",
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			},
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/apps/shillinq/api/widget/admin/keys/create",
+				"body": {
+					"mode": "raw",
+					"raw": "{\"businessId\": \"{{biz}}\", \"administrationId\": \"{{adm}}\"}"
+				},
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{admin_user}}"
+						},
+						{
+							"key": "password",
+							"value": "{{admin_password}}"
+						}
+					]
+				}
+			},
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('create answers 200', function () { pm.response.to.have.status(200); });",
+							"var j = pm.response.json();",
+							"pm.test('the clear-text key is returned once with the live prefix', function () { pm.expect(j.success).to.eql(true); pm.expect(j.businessId).to.eql(pm.collectionVariables.get('biz')); pm.expect(j.apiKey).to.match(/^bk_live_/); });",
+							"pm.test('the stored record holds a hash, never the key', function () { pm.expect(j.record.apiKeyHash).to.not.eql(j.apiKey); pm.expect(j.record.administrationId).to.eql(pm.collectionVariables.get('adm')); });",
+							"pm.collectionVariables.set('key1', j.apiKey);"
+						]
+					}
+				}
+			]
+		},
+		{
+			"name": "create: a second key for the same business is refused",
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			},
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/apps/shillinq/api/widget/admin/keys/create",
+				"body": {
+					"mode": "raw",
+					"raw": "{\"businessId\": \"{{biz}}\", \"administrationId\": \"{{adm}}\"}"
+				},
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{admin_user}}"
+						},
+						{
+							"key": "password",
+							"value": "{{admin_password}}"
+						}
+					]
+				}
+			},
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('duplicate create answers 400', function () { pm.response.to.have.status(400); });",
+							"var j = pm.response.json();",
+							"pm.test('says an active key exists', function () { pm.expect(j.success).to.eql(false); pm.expect(j.message).to.contain('already exists'); });"
+						]
+					}
+				}
+			]
+		},
+		{
+			"name": "create: missing administrationId is 400",
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			},
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/apps/shillinq/api/widget/admin/keys/create",
+				"body": {
+					"mode": "raw",
+					"raw": "{\"businessId\": \"{{biz}}\"}"
+				},
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{admin_user}}"
+						},
+						{
+							"key": "password",
+							"value": "{{admin_password}}"
+						}
+					]
+				}
+			},
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('answers 400', function () { pm.response.to.have.status(400); });",
+							"var j = pm.response.json();",
+							"pm.test('names both required fields', function () { pm.expect(j.message).to.eql('businessId and administrationId are required.'); });"
+						]
+					}
+				}
+			]
+		},
+		{
+			"name": "create: blank businessId is 400",
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			},
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/apps/shillinq/api/widget/admin/keys/create",
+				"body": {
+					"mode": "raw",
+					"raw": "{\"businessId\": \"   \", \"administrationId\": \"{{adm}}\"}"
+				},
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{admin_user}}"
+						},
+						{
+							"key": "password",
+							"value": "{{admin_password}}"
+						}
+					]
+				}
+			},
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('whitespace-only businessId answers 400', function () { pm.response.to.have.status(400); });",
+							"var j = pm.response.json();",
+							"pm.test('success is false', function () { pm.expect(j.success).to.eql(false); });"
+						]
+					}
+				}
+			]
+		},
+		{
+			"name": "rotate: replaces the key",
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			},
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/apps/shillinq/api/widget/admin/keys/rotate",
+				"body": {
+					"mode": "raw",
+					"raw": "{\"businessId\": \"{{biz}}\"}"
+				},
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{admin_user}}"
+						},
+						{
+							"key": "password",
+							"value": "{{admin_password}}"
+						}
+					]
+				}
+			},
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('rotate answers 200', function () { pm.response.to.have.status(200); });",
+							"var j = pm.response.json();",
+							"pm.test('a new key differing from the old one', function () { pm.expect(j.success).to.eql(true); pm.expect(j.apiKey).to.match(/^bk_live_/); pm.expect(j.apiKey).to.not.eql(pm.collectionVariables.get('key1')); });"
+						]
+					}
+				}
+			]
+		},
+		{
+			"name": "rotate: unknown business has no active key",
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			},
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/apps/shillinq/api/widget/admin/keys/rotate",
+				"body": {
+					"mode": "raw",
+					"raw": "{\"businessId\": \"nobody-{{biz}}\"}"
+				},
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{admin_user}}"
+						},
+						{
+							"key": "password",
+							"value": "{{admin_password}}"
+						}
+					]
+				}
+			},
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('answers 400', function () { pm.response.to.have.status(400); });",
+							"var j = pm.response.json();",
+							"pm.test('says no active key', function () { pm.expect(j.message).to.eql('No active key found for businessId.'); });"
+						]
+					}
+				}
+			]
+		},
+		{
+			"name": "rotate: missing businessId is 400",
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			},
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/apps/shillinq/api/widget/admin/keys/rotate",
+				"body": {
+					"mode": "raw",
+					"raw": "{}"
+				},
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{admin_user}}"
+						},
+						{
+							"key": "password",
+							"value": "{{admin_password}}"
+						}
+					]
+				}
+			},
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('answers 400', function () { pm.response.to.have.status(400); });",
+							"var j = pm.response.json();",
+							"pm.test('says businessId is required', function () { pm.expect(j.message).to.eql('businessId is required.'); });"
+						]
+					}
+				}
+			]
+		},
+		{
+			"name": "origins: list is stored and echoed",
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			},
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/apps/shillinq/api/widget/admin/keys/origins",
+				"body": {
+					"mode": "raw",
+					"raw": "{\"businessId\": \"{{biz}}\", \"allowedOrigins\": [\"https://a.example\", \"https://b.example\"]}"
+				},
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{admin_user}}"
+						},
+						{
+							"key": "password",
+							"value": "{{admin_password}}"
+						}
+					]
+				}
+			},
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('answers 200', function () { pm.response.to.have.status(200); });",
+							"var j = pm.response.json();",
+							"pm.test('echoes the origins in order', function () { pm.expect(j.success).to.eql(true); pm.expect(j.allowedOrigins).to.eql(['https://a.example','https://b.example']); });"
+						]
+					}
+				}
+			]
+		},
+		{
+			"name": "origins: a non-list is 400",
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			},
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/apps/shillinq/api/widget/admin/keys/origins",
+				"body": {
+					"mode": "raw",
+					"raw": "{\"businessId\": \"{{biz}}\", \"allowedOrigins\": \"https://a.example\"}"
+				},
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{admin_user}}"
+						},
+						{
+							"key": "password",
+							"value": "{{admin_password}}"
+						}
+					]
+				}
+			},
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('answers 400', function () { pm.response.to.have.status(400); });",
+							"var j = pm.response.json();",
+							"pm.test('asks for a list', function () { pm.expect(j.message).to.eql('businessId and a list of allowedOrigins are required.'); });"
+						]
+					}
+				}
+			]
+		},
+		{
+			"name": "origins: missing businessId is 400",
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			},
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/apps/shillinq/api/widget/admin/keys/origins",
+				"body": {
+					"mode": "raw",
+					"raw": "{\"allowedOrigins\": [\"https://a.example\"]}"
+				},
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{admin_user}}"
+						},
+						{
+							"key": "password",
+							"value": "{{admin_password}}"
+						}
+					]
+				}
+			},
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('answers 400', function () { pm.response.to.have.status(400); });"
+						]
+					}
+				}
+			]
+		},
+		{
+			"name": "revoke: missing businessId is 400",
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			},
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/apps/shillinq/api/widget/admin/keys/revoke",
+				"body": {
+					"mode": "raw",
+					"raw": "{}"
+				},
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{admin_user}}"
+						},
+						{
+							"key": "password",
+							"value": "{{admin_password}}"
+						}
+					]
+				}
+			},
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('answers 400', function () { pm.response.to.have.status(400); });",
+							"var j = pm.response.json();",
+							"pm.test('says businessId is required', function () { pm.expect(j.message).to.eql('businessId is required.'); });"
+						]
+					}
+				}
+			]
+		},
+		{
+			"name": "revoke: ends the key",
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			},
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/apps/shillinq/api/widget/admin/keys/revoke",
+				"body": {
+					"mode": "raw",
+					"raw": "{\"businessId\": \"{{biz}}\"}"
+				},
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{admin_user}}"
+						},
+						{
+							"key": "password",
+							"value": "{{admin_password}}"
+						}
+					]
+				}
+			},
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('revoke answers 200', function () { pm.response.to.have.status(200); });",
+							"var j = pm.response.json();",
+							"pm.test('success', function () { pm.expect(j.success).to.eql(true); });"
+						]
+					}
+				}
+			]
+		},
+		{
+			"name": "rotate after revoke: no active key remains",
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			},
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/apps/shillinq/api/widget/admin/keys/rotate",
+				"body": {
+					"mode": "raw",
+					"raw": "{\"businessId\": \"{{biz}}\"}"
+				},
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{admin_user}}"
+						},
+						{
+							"key": "password",
+							"value": "{{admin_password}}"
+						}
+					]
+				}
+			},
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('answers 400', function () { pm.response.to.have.status(400); });",
+							"var j = pm.response.json();",
+							"pm.test('says no active key', function () { pm.expect(j.message).to.eql('No active key found for businessId.'); });"
+						]
+					}
+				}
+			]
+		},
+		{
+			"name": "create after revoke: a new key can be minted",
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			},
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/apps/shillinq/api/widget/admin/keys/create",
+				"body": {
+					"mode": "raw",
+					"raw": "{\"businessId\": \"{{biz}}\", \"administrationId\": \"{{adm}}\"}"
+				},
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{admin_user}}"
+						},
+						{
+							"key": "password",
+							"value": "{{admin_password}}"
+						}
+					]
+				}
+			},
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('answers 200', function () { pm.response.to.have.status(200); });",
+							"var j = pm.response.json();",
+							"pm.test('a key again', function () { pm.expect(j.apiKey).to.match(/^bk_live_/); });"
+						]
+					}
+				}
+			]
+		},
+		{
+			"name": "non-admin: create is refused",
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			},
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/apps/shillinq/api/widget/admin/keys/create",
+				"body": {
+					"mode": "raw",
+					"raw": "{\"businessId\": \"{{biz}}\", \"administrationId\": \"{{adm}}\", \"allowedOrigins\": []}"
+				},
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{outsider_user}}"
+						},
+						{
+							"key": "password",
+							"value": "{{member_password}}"
+						}
+					]
+				}
+			},
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('a non-admin gets 403', function () { pm.response.to.have.status(403); });"
+						]
+					}
+				}
+			]
+		},
+		{
+			"name": "anonymous: create is refused",
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			},
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/apps/shillinq/api/widget/admin/keys/create",
+				"body": {
+					"mode": "raw",
+					"raw": "{\"businessId\": \"{{biz}}\", \"administrationId\": \"{{adm}}\", \"allowedOrigins\": []}"
+				},
+				"auth": {
+					"type": "noauth"
+				}
+			},
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('anonymous gets 401', function () { pm.response.to.have.status(401); });"
+						]
+					}
+				}
+			]
+		},
+		{
+			"name": "non-admin: rotate is refused",
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			},
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/apps/shillinq/api/widget/admin/keys/rotate",
+				"body": {
+					"mode": "raw",
+					"raw": "{\"businessId\": \"{{biz}}\", \"administrationId\": \"{{adm}}\", \"allowedOrigins\": []}"
+				},
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{outsider_user}}"
+						},
+						{
+							"key": "password",
+							"value": "{{member_password}}"
+						}
+					]
+				}
+			},
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('a non-admin gets 403', function () { pm.response.to.have.status(403); });"
+						]
+					}
+				}
+			]
+		},
+		{
+			"name": "anonymous: rotate is refused",
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			},
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/apps/shillinq/api/widget/admin/keys/rotate",
+				"body": {
+					"mode": "raw",
+					"raw": "{\"businessId\": \"{{biz}}\", \"administrationId\": \"{{adm}}\", \"allowedOrigins\": []}"
+				},
+				"auth": {
+					"type": "noauth"
+				}
+			},
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('anonymous gets 401', function () { pm.response.to.have.status(401); });"
+						]
+					}
+				}
+			]
+		},
+		{
+			"name": "non-admin: revoke is refused",
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			},
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/apps/shillinq/api/widget/admin/keys/revoke",
+				"body": {
+					"mode": "raw",
+					"raw": "{\"businessId\": \"{{biz}}\", \"administrationId\": \"{{adm}}\", \"allowedOrigins\": []}"
+				},
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{outsider_user}}"
+						},
+						{
+							"key": "password",
+							"value": "{{member_password}}"
+						}
+					]
+				}
+			},
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('a non-admin gets 403', function () { pm.response.to.have.status(403); });"
+						]
+					}
+				}
+			]
+		},
+		{
+			"name": "anonymous: revoke is refused",
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			},
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/apps/shillinq/api/widget/admin/keys/revoke",
+				"body": {
+					"mode": "raw",
+					"raw": "{\"businessId\": \"{{biz}}\", \"administrationId\": \"{{adm}}\", \"allowedOrigins\": []}"
+				},
+				"auth": {
+					"type": "noauth"
+				}
+			},
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('anonymous gets 401', function () { pm.response.to.have.status(401); });"
+						]
+					}
+				}
+			]
+		},
+		{
+			"name": "non-admin: origins is refused",
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			},
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/apps/shillinq/api/widget/admin/keys/origins",
+				"body": {
+					"mode": "raw",
+					"raw": "{\"businessId\": \"{{biz}}\", \"administrationId\": \"{{adm}}\", \"allowedOrigins\": []}"
+				},
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{outsider_user}}"
+						},
+						{
+							"key": "password",
+							"value": "{{member_password}}"
+						}
+					]
+				}
+			},
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('a non-admin gets 403', function () { pm.response.to.have.status(403); });"
+						]
+					}
+				}
+			]
+		},
+		{
+			"name": "anonymous: origins is refused",
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			},
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/apps/shillinq/api/widget/admin/keys/origins",
+				"body": {
+					"mode": "raw",
+					"raw": "{\"businessId\": \"{{biz}}\", \"administrationId\": \"{{adm}}\", \"allowedOrigins\": []}"
+				},
+				"auth": {
+					"type": "noauth"
+				}
+			},
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('anonymous gets 401', function () { pm.response.to.have.status(401); });"
+						]
+					}
+				}
+			]
+		}
+	]
+}

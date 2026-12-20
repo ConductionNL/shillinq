@@ -36,6 +36,7 @@ use OCA\Shillinq\PaymentPlan\PaymentPlanMailer;
 use OCA\Shillinq\PaymentPlan\PaymentPlanSchedule;
 use OCA\Shillinq\PaymentPlan\PaymentPlanService;
 use OCA\Shillinq\Service\Bank\ManualMatchService;
+use OCA\Shillinq\Service\Dunning\DunningRecords;
 use OCA\Shillinq\Service\DunningRunService;
 use OCA\Shillinq\Service\Lifecycle\ObjectTransitionRunner;
 use OCA\Shillinq\Service\RegisterLocation;
@@ -180,7 +181,7 @@ trait PaymentPlanFixture {
 			$this->createMock(ContainerInterface::class),
 			$config,
 			$this->createMock(LoggerInterface::class),
-			$this->store
+			new DunningRecords($this->store, $config, $this->createMock(LoggerInterface::class))
 		);
 
 	}//end dunning()

@@ -38,6 +38,7 @@ use OCA\Shillinq\Service\Dunning\DunningStageDefaultTexts;
 use OCA\Shillinq\Service\Dunning\DunningStageRenderer;
 use OCA\Shillinq\Service\Dunning\DunningTemplateRegistry;
 use OCA\Shillinq\Service\Dunning\DunningTickRunner;
+use OCA\Shillinq\Service\Dunning\DunningRecords;
 use OCA\Shillinq\Service\DunningRunService;
 use OCA\Shillinq\Service\Lifecycle\ObjectTransitionRunner;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
@@ -187,7 +188,7 @@ final class DunningPreviewControllerTest extends TestCase {
 		$store     = $this->store;
 		$container = $this->createStub(ContainerInterface::class);
 		$container->method('get')->willReturn($store);
-		$dunning = new DunningRunService(container: $container, appConfig: $appConfig, logger: new NullLogger(), objectService: $store);
+		$dunning = new DunningRunService(container: $container, appConfig: $appConfig, logger: new NullLogger(), records: new DunningRecords($store, $appConfig, new NullLogger()));
 		$runner  = new DunningTickRunner(
 			objectService: $store,
 			dunning: $dunning,

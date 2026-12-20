@@ -66,6 +66,8 @@ OpenRegister's built-in fields (`id`, `uuid`, `version`, `owner`, `auditTrail`, 
 - **WHEN** an object with `status: "booked"` (invalid enum) is validated
 - **THEN** validation MUST fail with an enum-violation error
 
+@e2e exclude covered by tests/Unit/Scenario/SchemaAcceptanceScenariosTest.php::testAnAppointmentWithAnUnknownStatusIsRefused (phpunit)
+
 ### REQ-BCA-003: Appointment duration MUST match the related Service duration
 
 At create time, the appointment duration (endTime - startTime, in minutes) MUST exactly match the duration defined in the related Service record (with a ±5-minute tolerance for scheduling flexibility).

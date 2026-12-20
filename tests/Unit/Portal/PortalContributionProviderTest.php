@@ -159,7 +159,7 @@ class PortalContributionProviderTest extends TestCase {
 	 */
 	public function testGetAudiencesReturnsCustomerSupplierAccountantParent(): void {
 		$this->assertSame(
-			['customer', 'supplier', 'accountant', 'parent', 'employer', 'citizen', 'business'],
+			['customer', 'supplier', 'accountant', 'parent', 'employer', 'citizen', 'business', 'client'],
 			$this->provider->getAudiences()
 		);
 
@@ -226,9 +226,10 @@ class PortalContributionProviderTest extends TestCase {
 	 * @return void
 	 */
 	public function testGetContributionReturnsNullForNonMatchingSubjects(): void {
-		$clientSubject = self::CUSTOMER_SUBJECT;
-		$clientSubject['audience'] = 'client';
-		$this->assertNull($this->provider->getContribution($clientSubject));
+		// `client` is served since portal-client-invoices; `resident` never is.
+		$residentSubject = self::CUSTOMER_SUBJECT;
+		$residentSubject['audience'] = 'resident';
+		$this->assertNull($this->provider->getContribution($residentSubject));
 
 		$emptyAudience = self::CUSTOMER_SUBJECT;
 		$emptyAudience['audience'] = '';
@@ -259,6 +260,7 @@ class PortalContributionProviderTest extends TestCase {
 			'customer' => 'Bestellingen en facturen',
 			'parent' => 'Schoolbijdragen',
 			'employer' => 'Facturen',
+			'client' => 'Facturen',
 			'supplier' => 'Opdrachten en facturen',
 			'accountant' => 'Administratie',
 		];
@@ -279,7 +281,7 @@ class PortalContributionProviderTest extends TestCase {
 				$this->assertSame($group, $page['group'], $page['id']);
 				// A collection with papers lists them under its detail.
 				$papers = [];
-				if ($page['id'] === 'salesInvoices' && in_array($audience, ['customer', 'parent', 'employer'], true) === true) {
+				if ($page['id'] === 'salesInvoices' && in_array($audience, ['customer', 'parent', 'employer', 'client'], true) === true) {
 					// And the papers of the paid invoices in one card (board zuidwaard/PtInvoices).
 					$papers = [
 						['type' => 'documents', 'collection' => $page['id'], 'label' => 'Documenten'],
@@ -340,7 +342,7 @@ class PortalContributionProviderTest extends TestCase {
 		$labels = $byId['salesInvoices']['fieldConfigs']['lifecycleState']['valueLabels'];
 		$this->assertSame(['Open', 'Betaald', 'Te laat'], [$labels['issued'], $labels['paid'], $labels['overdue']]);
 
-		foreach (['supplier', 'accountant', 'parent', 'employer'] as $audience) {
+		foreach (['supplier', 'accountant', 'parent', 'employer', 'client'] as $audience) {
 			$pages = $this->provider->getContribution(['audience' => $audience])['pages'];
 			$this->assertSame([], array_filter($pages, static fn (array $page): bool => ($page['homeSection'] ?? false) === true), $audience);
 		}
@@ -479,7 +481,7 @@ class PortalContributionProviderTest extends TestCase {
 		$this->assertSame('state', $page['blocks'][0]['statusField']);
 		$this->assertSame(['on' => 'on', 'off' => 'off'], $page['blocks'][0]['switchValues'], 'a switch, not a button');
 
-		foreach (['supplier', 'accountant', 'parent', 'employer'] as $audience) {
+		foreach (['supplier', 'accountant', 'parent', 'employer', 'client'] as $audience) {
 			$other = $this->provider->getContribution(['audience' => $audience]);
 			$this->assertNotContains('myConsents', array_column($other['collections'], 'id'), $audience);
 		}
@@ -1142,6 +1144,33 @@ class PortalContributionProviderTest extends TestCase {
 	}//end testTheEmployerManifestListsTheInvoicesAndThePayAction()
 
 	/**
+	 * A client-portal account sees the invoices billed to the client
+	 * organisation it is linked to and the requests on them, found through
+	 * the customer whose externalReference is its pipelinq.clientId claim,
+	 * read only: no quotes, orders or contracts and no action.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/portal-client-invoices/specs/portal-contribution/spec.md
+	 */
+	public function testTheClientManifestListsTheLinkedClientsInvoicesReadOnly(): void {
+		$manifest = $this->provider->getContribution(subject: ['audience' => 'client']);
+
+		self::assertIsArray(actual: $manifest);
+		self::assertSame(expected: 'Facturen', actual: $manifest['label']);
+		self::assertSame(expected: ['salesInvoices', 'paymentRequests'], actual: array_column($manifest['collections'], 'id'));
+		$join = ['register' => 'shillinq', 'schema' => 'CustomerMaster', 'scopeField' => 'externalReference', 'targetField' => 'id', 'match' => 'scopeField'];
+		foreach ($manifest['collections'] as $collection) {
+			self::assertSame(expected: 'pipelinq.clientId', actual: $collection['scopeClaim']);
+			self::assertSame(expected: $join, actual: $collection['via']);
+		}
+
+		self::assertSame(expected: ['customerId', 'debtor.customerMasterId'], actual: array_column($manifest['collections'], 'scopeField'));
+		self::assertSame(expected: [], actual: $manifest['actions']);
+		self::assertSame(expected: ['salesInvoices', 'paymentRequests'], actual: array_column($manifest['pages'], 'id'));
+	}//end testTheClientManifestListsTheLinkedClientsInvoicesReadOnly()
+
+	/**
 	 * A parent can answer the voluntary reminder with "I will not pay": the
 	 * parent manifest declares the decline action next to pay, forwarding only
 	 * the invoice id to an instance-local path; a customer never sees it
@@ -1229,8 +1258,9 @@ class PortalContributionProviderTest extends TestCase {
 	 * @spec openspec/changes/portal-pay-row-action-keys/specs/portal-payment-initiation/spec.md (REQ-SPPI-009)
 	 */
 	public function testThePayActionNamesItsRowKeyAndItsPayableRows(): void {
-		$payable = (new \ReflectionClassConstant(\OCA\Shillinq\Service\Payment\PortalPaymentSessionService::class, 'PAYABLE_STATES'))->getValue();
+		$payable = (new \ReflectionClassConstant(\OCA\Shillinq\Service\Payment\PaymentRecords::class, 'PAYABLE_STATES'))->getValue();
 		$invoiceProperties = $this->effectiveRegister()['components']['schemas']['ARInvoice']['properties'];
+		self::assertSame(['issued', 'partially-paid', 'overdue'], $payable, 'the payable states are the ones the spec names');
 
 		foreach ([self::CUSTOMER_SUBJECT, ['audience' => 'parent']] as $subject) {
 			$manifest = $this->provider->getContribution($subject);

@@ -26,10 +26,10 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Lifecycle;
 
+use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Support\RegisterSlug;
 use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
-use Psr\Container\ContainerInterface;
 
 /**
  * The register lookups the commitment guards share. A failure propagates;
@@ -42,18 +42,17 @@ final class RegisterRecordFinder {
 	/**
 	 * Hold the container and the app config.
 	 *
-	 * @param ContainerInterface $container DI container for lazy ObjectService resolution.
+	 * @param ObjectServiceInterface $objectService OpenRegister's object service, injected per ADR-083.
 	 * @param IAppConfig         $appConfig App config for register slug resolution.
 	 */
 	public function __construct(
-		private readonly ContainerInterface $container,
+		private readonly ObjectServiceInterface $objectService,
 		private readonly IAppConfig $appConfig,
 	) {
 	}//end __construct()
 
 	/**
-	 * The records matching the query, re-indexed; an answer that is not an
-	 * array counts as none.
+	 * The records matching the query, as plain arrays.
 	 *
 	 * @param string      $schema Schema name.
 	 * @param RecordQuery $query  Filters and limit.
@@ -63,17 +62,12 @@ final class RegisterRecordFinder {
 	 * @spec openspec/changes/bookkeeping-verplichtingenadministratie/tasks.md#task-1.4
 	 */
 	public function records(string $schema, RecordQuery $query): array {
-		$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
 		$config = $query->toConfig();
 
-		$result = $objectService
+		$result = $this->objectService
 			->setRegister(register: $this->registerSlug())
 			->setSchema(schema: $schema)
 			->findAll($config);
-
-		if (is_array($result) === false) {
-			return [];
-		}
 
 		// OpenRegister returns ObjectEntity rows; every caller reads plain arrays.
 		return ObjectRows::all(rows: $result);
@@ -102,6 +96,6 @@ final class RegisterRecordFinder {
 	 * @return string
 	 */
 	private function registerSlug(): string {
-		return RegisterSlug::of(config: $this->appConfig);
+		return RegisterSlug::fromConfig(config: $this->appConfig);
 	}//end registerSlug()
 }//end class

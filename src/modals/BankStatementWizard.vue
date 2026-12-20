@@ -108,17 +108,29 @@
 			<div v-else class="bsw__step" data-testid="bsw-step-3">
 				<p v-if="importing" class="bsw__heading" data-testid="bsw-importing">
 					{{
-						n('shillinq', 'Importing {count} transaction', 'Importing {count} transactions', result ? result.transactionCount : 0, {
-							count: result ? result.transactionCount : '…',
-						})
+						n(
+							'shillinq',
+							'Importing {count} transaction',
+							'Importing {count} transactions',
+							result ? result.transactionCount : 0,
+							{
+								count: result ? result.transactionCount : '…',
+							},
+						)
 					}}
 				</p>
 				<template v-else-if="result">
 					<p class="bsw__heading" data-testid="bsw-summary">
 						{{
-							n('shillinq', 'Importing {count} transaction', 'Importing {count} transactions', result.transactionCount, {
-								count: result.transactionCount,
-							})
+							n(
+								'shillinq',
+								'Importing {count} transaction',
+								'Importing {count} transactions',
+								result.transactionCount,
+								{
+									count: result.transactionCount,
+								},
+							)
 						}}
 					</p>
 					<ul class="bsw__counts">

@@ -86,7 +86,7 @@
           },
           "quantityAvailable": {
             "type": "number",
-            "description": "COMPUTED. quantityOnHand - quantityReserved. Calculated at every retrieval; MUST NOT be stored. The expression in x-openregister-calculations drives the value on every list and detail render.",
+            "description": "COMPUTED. quantityOnHand - quantityReserved, materialised on every save by the expression in x-openregister-calculations; never written by a client.",
             "example": 12.0,
             "title": "Quantity Available"
           },
@@ -129,7 +129,8 @@
             "expression": {"-": [{"prop": "quantityOnHand"}, {"prop": "quantityReserved"}]},
             "type": "number",
             "readOnly": true,
-            "description": "quantityAvailable = quantityOnHand - quantityReserved. Computed at every retrieval (list, detail and aggregation paths): never stored. The expression is the declarative DSL form; the runtime evaluator falls back to PHP-level computation in InventoryStockService:computeAvailableQuantity when an aggregation or filter targets the field."
+            "materialise": true,
+            "description": "quantityAvailable = quantityOnHand - quantityReserved. Materialised by OpenRegister on every save, so list, detail and aggregation paths read it; on-hand and reserved only change through a save, so the stored value cannot go stale. OpenRegister evaluates only materialised calculations: without materialise the field stayed empty on every page."
           }
         },
         "x-openregister-lifecycle": {

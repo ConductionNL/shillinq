@@ -25,7 +25,8 @@ namespace OCA\Shillinq\Tests\Unit\Guard;
 use OCA\Shillinq\Guard\AppointmentGuard;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
-use Psr\Container\ContainerInterface;
+use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\Shillinq\Tests\Support\DelegatesObjectService;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -34,6 +35,8 @@ use Psr\Log\LoggerInterface;
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
 class AppointmentGuardGoldenTest extends TestCase {
+	use DelegatesObjectService;
+
 
 	/**
 	 * Recorded calls in order.
@@ -128,13 +131,7 @@ class AppointmentGuardGoldenTest extends TestCase {
 				return $rows;
 			}//end findAll()
 		};
-		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->willReturnCallback(
-			function (string $id) use ($store): object {
-				$this->calls[] = ['get', $id];
-				return $store;
-			}
-		);
+		$objectService = $this->objectServiceOver($store);
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn('');
 		$logger = $this->createMock(LoggerInterface::class);
@@ -146,7 +143,7 @@ class AppointmentGuardGoldenTest extends TestCase {
 			);
 		}
 
-		return (new AppointmentGuard($container, $appConfig, $logger))->validateOnSave($appointment);
+		return (new AppointmentGuard($objectService, $appConfig, $logger))->validateOnSave($appointment);
 	}//end validate()
 
 	/**
@@ -188,8 +185,7 @@ class AppointmentGuardGoldenTest extends TestCase {
 			],
 			actual: $this->only(kinds: ['findAll', 'info', 'warning', 'debug', 'error'])
 		);
-		self::assertSame(expected: ['get', 'OCA\OpenRegister\Service\ObjectService'], actual: $this->calls[0]);
-		self::assertSame(expected: ['setRegister', 'shillinq'], actual: $this->calls[1]);
+		self::assertSame(expected: ['setRegister', 'shillinq'], actual: $this->calls[0]);
 	}//end testHappyPathLookupOrder()
 
 	/**

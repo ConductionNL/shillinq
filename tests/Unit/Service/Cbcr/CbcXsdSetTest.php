@@ -90,7 +90,11 @@ final class CbcXsdSetTest extends TestCase {
         <xs:element name="MessageSpec">
           <xs:complexType>
             <xs:sequence>
-              <xs:any namespace="##targetNamespace" processContents="skip" minOccurs="0" maxOccurs="5"/>
+              <xs:element name="SendingEntityIN" type="xs:string" minOccurs="0"/>
+              <xs:element name="TransmittingCountry" type="xs:string" minOccurs="0"/>
+              <xs:element name="ReceivingCountry" type="xs:string" minOccurs="0"/>
+              <xs:element name="MessageType" type="xs:string" minOccurs="0"/>
+              <xs:element name="Language" type="xs:string" minOccurs="0"/>
               <xs:element name="MessageRefId" type="xs:string"/>
               <xs:any namespace="##targetNamespace" processContents="skip" minOccurs="0" maxOccurs="unbounded"/>
             </xs:sequence>
@@ -276,7 +280,7 @@ XSD;
 	 */
 	public function testABreachIsListedByLineAndElement(): void {
 		$outcome = (new CbcXsdSet($this->folder))->validate(
-			"<cbc:CBC_OECD xmlns:cbc=\"urn:oecd:ties:cbc:v2\">\n<cbc:MessageSpec><cbc:Other/></cbc:MessageSpec></cbc:CBC_OECD>"
+			"<cbc:CBC_OECD xmlns:cbc=\"urn:oecd:ties:cbc:v2\">\n<cbc:MessageSpec></cbc:MessageSpec></cbc:CBC_OECD>"
 		);
 
 		self::assertFalse($outcome['valid']);

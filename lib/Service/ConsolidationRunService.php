@@ -226,8 +226,8 @@ class ConsolidationRunService {
 					continue;
 				}
 
-				$debit = Cents::of(amount: (float)($line['debit'] ?? ($line['debitAmount'] ?? 0)));
-				$credit = Cents::of(amount: (float)($line['credit'] ?? ($line['creditAmount'] ?? 0)));
+				$debit = Cents::fromEuros(amount: (float)($line['debit'] ?? ($line['debitAmount'] ?? 0)));
+				$credit = Cents::fromEuros(amount: (float)($line['credit'] ?? ($line['creditAmount'] ?? 0)));
 				$cents[$account] = (($cents[$account] ?? 0) + $debit - $credit);
 				$debitTotal += $debit;
 				if ($source !== '' && in_array($source, ($sources[$account] ?? []), true) === false) {

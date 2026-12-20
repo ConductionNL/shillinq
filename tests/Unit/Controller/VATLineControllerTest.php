@@ -31,6 +31,7 @@ namespace OCA\Shillinq\Tests\Unit\Controller;
 
 use OCA\Shillinq\Controller\VATLineController;
 use OCA\Shillinq\Service\AdministrationContextService;
+use OCA\Shillinq\Tests\Support\BacksObjectService;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
@@ -46,6 +47,8 @@ use Psr\Log\LoggerInterface;
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
 final class VATLineControllerTest extends TestCase {
+	use BacksObjectService;
+
 
 	/**
 	 * Mock request.
@@ -122,7 +125,7 @@ final class VATLineControllerTest extends TestCase {
 
 		$this->controller = new VATLineController(
 			request: $this->request,
-			container: $this->container,
+			objectService: $this->objectServiceBackedBy($this->container),
 			session: $this->session,
 			context: $this->context,
 			logger: $this->logger,
@@ -331,7 +334,7 @@ final class VATLineControllerTest extends TestCase {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn(null);
 		$this->container->expects($this->never())->method('get');
-		$controller = new VATLineController(request: $this->request, container: $this->container, session: $session, context: $this->context, logger: $this->logger);
+		$controller = new VATLineController(request: $this->request, objectService: $this->objectServiceBackedBy($this->container), session: $session, context: $this->context, logger: $this->logger);
 
 		$byDeclaration = $controller->listByDeclaration(declarationId: 'decl-1');
 		$byReturn = $controller->listByReturn(returnId: 'ret-1');

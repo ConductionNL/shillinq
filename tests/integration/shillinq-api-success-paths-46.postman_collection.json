@@ -1,0 +1,2143 @@
+{
+  "info": {
+    "name": "shillinq-api-success-paths-46",
+    "description": "Three-way-match exception resolution (POST /api/three-way-match/exceptions/accept, dispute and reject): the resolution stamped on the match, the invoice moved to approved or rejected, the credit-note dispatch of a dispute, the approver-group and four-eyes refusals, 400/404 shapes and anonymous refusals.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "admin_user",
+      "value": "admin"
+    },
+    {
+      "key": "admin_password",
+      "value": "admin"
+    },
+    {
+      "key": "adm",
+      "value": ""
+    },
+    {
+      "key": "u2_user",
+      "value": ""
+    },
+    {
+      "key": "u3_user",
+      "value": ""
+    },
+    {
+      "key": "member_password",
+      "value": ""
+    },
+    {
+      "key": "m_acc",
+      "value": ""
+    },
+    {
+      "key": "m_acc2",
+      "value": ""
+    },
+    {
+      "key": "m_rej",
+      "value": ""
+    },
+    {
+      "key": "m_dis",
+      "value": ""
+    },
+    {
+      "key": "m_ok",
+      "value": ""
+    },
+    {
+      "key": "inv_acc",
+      "value": ""
+    },
+    {
+      "key": "inv_acc2",
+      "value": ""
+    },
+    {
+      "key": "inv_rej",
+      "value": ""
+    },
+    {
+      "key": "inv_dis",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "seed: two users",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/ocs/v2.php/cloud/users?format=json",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"userid\":\"x\",\"password\":\"x\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "var s = Date.now().toString(36);",
+              "['adm','m_acc','m_acc2','m_rej','m_dis','m_ok','inv_acc','inv_acc2','inv_rej','inv_dis'].forEach(function (k) { pm.collectionVariables.set(k, ''); });",
+              "pm.collectionVariables.set('adm','twm'+s);",
+              "pm.collectionVariables.set('u2_user','twa'+s);",
+              "pm.collectionVariables.set('u3_user','twn'+s);",
+              "pm.collectionVariables.set('member_password','Twm-'+s+'-Pass!9x');",
+              "pm.request.body.raw = JSON.stringify({userid: pm.collectionVariables.get('u2_user'), password: pm.collectionVariables.get('member_password')});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('created', function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "seed: second user",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/ocs/v2.php/cloud/users?format=json",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"userid\":\"x\",\"password\":\"x\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.request.body.raw = JSON.stringify({userid: pm.collectionVariables.get('u3_user'), password: pm.collectionVariables.get('member_password')});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('created', function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "seed: approver group exists",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/ocs/v2.php/cloud/groups?format=json",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"groupid\":\"shillinq_approver\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('created or already there', function () { pm.expect(pm.response.code).to.be.oneOf([200, 400, 409]); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "seed: first user is an approver",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/ocs/v2.php/cloud/users/{{u2_user}}/groups?format=json",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"groupid\":\"shillinq_approver\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('added', function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "seed: membership admin_user as eigenaar",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/AdministrationMembership",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"userId\": \"{{admin_user}}\", \"administrationId\": \"{{adm}}\", \"role\": \"eigenaar\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('seeded', function () { pm.expect(pm.response.code).to.be.oneOf([200,201]); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "seed: membership admin_user as crediteurenadmin",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/AdministrationMembership",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"userId\": \"{{admin_user}}\", \"administrationId\": \"{{adm}}\", \"role\": \"crediteurenadmin\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('seeded', function () { pm.expect(pm.response.code).to.be.oneOf([200,201]); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "seed: membership u2_user as crediteurenadmin",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/AdministrationMembership",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"userId\": \"{{u2_user}}\", \"administrationId\": \"{{adm}}\", \"role\": \"crediteurenadmin\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('seeded', function () { pm.expect(pm.response.code).to.be.oneOf([200,201]); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "seed: invoice for acc",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/SupplierInvoice",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"invoiceNumber\": \"TWM-acc-{{adm}}\", \"invoiceDate\": \"2027-01-05\", \"currency\": \"EUR\", \"statusCode\": \"exception\", \"administrationId\": \"{{adm}}\", \"supplierId\": \"11111111-1111-4111-8111-111111111111\", \"totalExclVat\": 1000, \"totalVat\": 210, \"totalInclVat\": 1210}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('seeded', function () { pm.expect(pm.response.code).to.be.oneOf([200,201]); }); pm.collectionVariables.set('inv_acc', pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "seed: exception_price match for acc",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/ThreeWayMatch",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"invoiceId\": \"{{inv_acc}}\", \"matchStatus\": \"exception_price\", \"createdAt\": \"2027-01-05T10:00:00Z\", \"administrationId\": \"{{adm}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('seeded', function () { pm.expect(pm.response.code).to.be.oneOf([200,201]); }); pm.collectionVariables.set('m_acc', pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "seed: invoice for acc2",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/SupplierInvoice",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"invoiceNumber\": \"TWM-acc2-{{adm}}\", \"invoiceDate\": \"2027-01-05\", \"currency\": \"EUR\", \"statusCode\": \"exception\", \"administrationId\": \"{{adm}}\", \"supplierId\": \"11111111-1111-4111-8111-111111111111\", \"totalExclVat\": 1000, \"totalVat\": 210, \"totalInclVat\": 1210}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('seeded', function () { pm.expect(pm.response.code).to.be.oneOf([200,201]); }); pm.collectionVariables.set('inv_acc2', pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "seed: exception_price match for acc2",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/ThreeWayMatch",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"invoiceId\": \"{{inv_acc2}}\", \"matchStatus\": \"exception_price\", \"createdAt\": \"2027-01-05T10:00:00Z\", \"administrationId\": \"{{adm}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('seeded', function () { pm.expect(pm.response.code).to.be.oneOf([200,201]); }); pm.collectionVariables.set('m_acc2', pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "seed: invoice for rej",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/SupplierInvoice",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"invoiceNumber\": \"TWM-rej-{{adm}}\", \"invoiceDate\": \"2027-01-05\", \"currency\": \"EUR\", \"statusCode\": \"exception\", \"administrationId\": \"{{adm}}\", \"supplierId\": \"11111111-1111-4111-8111-111111111111\", \"totalExclVat\": 1000, \"totalVat\": 210, \"totalInclVat\": 1210}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('seeded', function () { pm.expect(pm.response.code).to.be.oneOf([200,201]); }); pm.collectionVariables.set('inv_rej', pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "seed: exception_quantity match for rej",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/ThreeWayMatch",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"invoiceId\": \"{{inv_rej}}\", \"matchStatus\": \"exception_quantity\", \"createdAt\": \"2027-01-05T10:00:00Z\", \"administrationId\": \"{{adm}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('seeded', function () { pm.expect(pm.response.code).to.be.oneOf([200,201]); }); pm.collectionVariables.set('m_rej', pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "seed: invoice for dis",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/SupplierInvoice",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"invoiceNumber\": \"TWM-dis-{{adm}}\", \"invoiceDate\": \"2027-01-05\", \"currency\": \"EUR\", \"statusCode\": \"exception\", \"administrationId\": \"{{adm}}\", \"supplierId\": \"11111111-1111-4111-8111-111111111111\", \"totalExclVat\": 1000, \"totalVat\": 210, \"totalInclVat\": 1210}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('seeded', function () { pm.expect(pm.response.code).to.be.oneOf([200,201]); }); pm.collectionVariables.set('inv_dis', pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "seed: exception_date match for dis",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/ThreeWayMatch",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"invoiceId\": \"{{inv_dis}}\", \"matchStatus\": \"exception_date\", \"createdAt\": \"2027-01-05T10:00:00Z\", \"administrationId\": \"{{adm}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('seeded', function () { pm.expect(pm.response.code).to.be.oneOf([200,201]); }); pm.collectionVariables.set('m_dis', pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "seed: an auto approved match",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/ThreeWayMatch",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"invoiceId\": \"{{inv_acc}}\", \"matchStatus\": \"auto_approved\", \"createdAt\": \"2027-01-05T10:00:00Z\", \"administrationId\": \"{{adm}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('seeded', function () { pm.expect(pm.response.code).to.be.oneOf([200,201]); }); pm.collectionVariables.set('m_ok', pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "reject: an exception is rejected and the payment blocked",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/three-way-match/exceptions/reject",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"administrationId\": \"{{adm}}\", \"matchId\": \"{{m_rej}}\", \"rejectionReason\": \"Not ordered\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 200', function () { pm.response.to.have.status(200); });",
+              "var j = pm.response.json();",
+              "pm.test(\"the resolution is stamped on the match\", function () { pm.expect(j.resolutionAction).to.eql('rejected'); pm.expect(j.resolutionNotes).to.eql('Not ordered'); pm.expect(j.resolvedBy).to.eql(pm.collectionVariables.get('admin_user')); pm.expect(j.resolvedAt).to.be.a('string').that.is.not.empty; pm.expect(j.matchStatus).to.eql('exception_quantity'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "reject: the match is stored resolved",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/ThreeWayMatch/{{m_rej}}",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 200', function () { pm.response.to.have.status(200); });",
+              "pm.test(\"action and notes kept\", function () { var j = pm.response.json(); pm.expect(j.resolutionAction).to.eql('rejected'); pm.expect(j.resolutionNotes).to.eql('Not ordered'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "reject: the invoice is rejected",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/SupplierInvoice/{{inv_rej}}",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 200', function () { pm.response.to.have.status(200); });",
+              "pm.test(\"status rejected\", function () { pm.expect(pm.response.json().statusCode).to.eql('rejected'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "reject: a match that is not an exception is 400",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/three-way-match/exceptions/reject",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"administrationId\": \"{{adm}}\", \"matchId\": \"{{m_ok}}\", \"rejectionReason\": \"x\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 400', function () { pm.response.to.have.status(400); });",
+              "pm.test(\"says why\", function () { pm.expect(pm.response.json().error).to.eql('Match is not in an exception state'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "reject: a missing reason is 400",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/three-way-match/exceptions/reject",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"administrationId\": \"{{adm}}\", \"matchId\": \"{{m_acc2}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 400', function () { pm.response.to.have.status(400); });",
+              "pm.test(\"names the field\", function () { pm.expect(pm.response.json().error).to.eql('rejectionReason is required'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "reject: an unknown match is 404",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/three-way-match/exceptions/reject",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"administrationId\": \"{{adm}}\", \"matchId\": \"00000000-0000-4000-8000-000000000000\", \"rejectionReason\": \"x\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 404', function () { pm.response.to.have.status(404); });",
+              "pm.test(\"says not found\", function () { pm.expect(pm.response.json().error).to.contain('not found'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "reject: a missing administrationId is 400",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/three-way-match/exceptions/reject",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"matchId\": \"{{m_acc2}}\", \"rejectionReason\": \"x\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 400', function () { pm.response.to.have.status(400); });",
+              "pm.test(\"says what is required\", function () { pm.expect(pm.response.json().error).to.eql('administrationId is required'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "reject: an administration the caller is not in is 404",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/three-way-match/exceptions/reject",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"administrationId\": \"nobody-{{adm}}\", \"matchId\": \"{{m_acc2}}\", \"rejectionReason\": \"x\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 404', function () { pm.response.to.have.status(404); });",
+              "pm.test(\"says not found\", function () { pm.expect(pm.response.json().error).to.eql('Administration not found'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "reject: an anonymous call is refused",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/three-way-match/exceptions/reject",
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"administrationId\": \"{{adm}}\", \"matchId\": \"{{m_acc2}}\", \"rejectionReason\": \"x\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('refused', function () { pm.expect(pm.response.code).to.be.oneOf([401, 403]); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "dispute: a credit note is requested and the match stamped",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/three-way-match/exceptions/dispute",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"administrationId\": \"{{adm}}\", \"matchId\": \"{{m_dis}}\", \"disputeReason\": \"Price differs\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 200', function () { pm.response.to.have.status(200); });",
+              "var j = pm.response.json();",
+              "pm.test(\"the match carries the credit-note request\", function () { pm.expect(j.match.resolutionAction).to.eql('credit_note_requested'); pm.expect(j.match.resolutionNotes).to.contain('Price differs'); pm.expect(j.match.resolvedBy).to.eql(pm.collectionVariables.get('admin_user')); });",
+              "pm.test(\"a dispatch is returned and its id is in the notes\", function () { pm.expect(j.dispatch).to.be.an('object'); if (j.dispatch.dispatchId) { pm.expect(j.match.resolutionNotes).to.contain('creditNoteDispatchId=' + j.dispatch.dispatchId); } });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "dispute: the match is stored with the credit-note request",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/ThreeWayMatch/{{m_dis}}",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 200', function () { pm.response.to.have.status(200); });",
+              "pm.test(\"action kept\", function () { pm.expect(pm.response.json().resolutionAction).to.eql('credit_note_requested'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "dispute: a missing reason is 400",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/three-way-match/exceptions/dispute",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"administrationId\": \"{{adm}}\", \"matchId\": \"{{m_acc2}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 400', function () { pm.response.to.have.status(400); });",
+              "pm.test(\"names the field\", function () { pm.expect(pm.response.json().error).to.eql('disputeReason is required'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "dispute: a matchId with illegal characters is 400",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/three-way-match/exceptions/dispute",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"administrationId\": \"{{adm}}\", \"matchId\": \"../etc/passwd\", \"disputeReason\": \"x\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 400', function () { pm.response.to.have.status(400); });",
+              "pm.test(\"treated as missing\", function () { pm.expect(pm.response.json().error).to.eql('matchId is required'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "dispute: a match that is not an exception is 400",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/three-way-match/exceptions/dispute",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"administrationId\": \"{{adm}}\", \"matchId\": \"{{m_ok}}\", \"disputeReason\": \"x\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 400', function () { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "dispute: an anonymous call is refused",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/three-way-match/exceptions/dispute",
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"administrationId\": \"{{adm}}\", \"matchId\": \"{{m_acc2}}\", \"disputeReason\": \"x\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('refused', function () { pm.expect(pm.response.code).to.be.oneOf([401, 403]); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "accept: a user outside the approver groups is 403",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/three-way-match/exceptions/accept",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{u3_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{member_password}}"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"administrationId\": \"{{adm}}\", \"matchId\": \"{{m_acc}}\", \"resolutionNotes\": \"fine\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 403', function () { pm.response.to.have.status(403); });",
+              "pm.test(\"says only an approver\", function () { pm.expect(pm.response.json().error).to.eql('Only an exception approver can accept a three-way-match exception'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "accept: the person who entered the invoice cannot accept it",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/three-way-match/exceptions/accept",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"administrationId\": \"{{adm}}\", \"matchId\": \"{{m_acc}}\", \"resolutionNotes\": \"fine\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 403', function () { pm.response.to.have.status(403); });",
+              "pm.test(\"says so\", function () { pm.expect(pm.response.json().error).to.eql('The person who entered the invoice cannot accept its exception.'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "accept: a missing motivation is 400",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/three-way-match/exceptions/accept",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{u2_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{member_password}}"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"administrationId\": \"{{adm}}\", \"matchId\": \"{{m_acc}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 400', function () { pm.response.to.have.status(400); });",
+              "pm.test(\"names the field\", function () { pm.expect(pm.response.json().error).to.eql('resolutionNotes is required'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "accept: the approver accepts with a motivation",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/three-way-match/exceptions/accept",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{u2_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{member_password}}"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"administrationId\": \"{{adm}}\", \"matchId\": \"{{m_acc}}\", \"resolutionNotes\": \"Price within the agreed margin\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 200', function () { pm.response.to.have.status(200); });",
+              "var j = pm.response.json();",
+              "pm.test(\"the acceptance is stamped\", function () { pm.expect(j.resolutionAction).to.eql('accepted'); pm.expect(j.resolutionNotes).to.eql('Price within the agreed margin'); pm.expect(j.resolvedBy).to.eql(pm.collectionVariables.get('u2_user')); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "accept: the invoice is approved",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/SupplierInvoice/{{inv_acc}}",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 200', function () { pm.response.to.have.status(200); });",
+              "pm.test(\"status approved\", function () { pm.expect(pm.response.json().statusCode).to.eql('approved'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "accept: an anonymous call is refused",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/three-way-match/exceptions/accept",
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"administrationId\": \"{{adm}}\", \"matchId\": \"{{m_acc2}}\", \"resolutionNotes\": \"x\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('refused', function () { pm.expect(pm.response.code).to.be.oneOf([401, 403]); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "accept: the refused attempts left the other match unresolved",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/ThreeWayMatch/{{m_acc2}}",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 200', function () { pm.response.to.have.status(200); });",
+              "pm.test(\"no resolution\", function () { var j = pm.response.json(); pm.expect(j.resolutionAction == null || j.resolutionAction === '').to.eql(true); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "cleanup: delete user u2_user",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/ocs/v2.php/cloud/users/{{u2_user}}?format=json",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('removed', function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "cleanup: delete user u3_user",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/ocs/v2.php/cloud/users/{{u3_user}}?format=json",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('removed', function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -78,7 +78,7 @@
 						"sortable": true
 					}
 				],
-				"defaultSort": "taxYear",
+				"defaultSort": [{"field": "taxYear", "order": "asc"}],
 				"detailRoute": "IbAangifteZzpDetail"
 			}
 		},
@@ -271,7 +271,7 @@
 						"sortable": true
 					}
 				],
-				"defaultSort": "taxReturnId",
+				"defaultSort": [{"field": "taxReturnId", "order": "asc"}],
 				"detailRoute": "IbOndernemersaftrekDetail"
 			}
 		},
@@ -359,7 +359,7 @@
 						"sortable": true
 					}
 				],
-				"defaultSort": "taxReturnId",
+				"defaultSort": [{"field": "taxReturnId", "order": "asc"}],
 				"detailRoute": "IbLijfrenteBeheerDetail"
 			}
 		},
@@ -452,7 +452,7 @@
 						"sortable": true
 					}
 				],
-				"defaultSort": "referenceDate",
+				"defaultSort": [{"field": "referenceDate", "order": "asc"}],
 				"detailRoute": "IbBox3VermogenDetail"
 			}
 		},

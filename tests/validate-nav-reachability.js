@@ -139,7 +139,12 @@ function linkListTargets(cfg) {
 	}
 	for (const action of Array.isArray(cfg.headerActions) ? cfg.headerActions : []) {
 		// The action dispatcher (nextcloud-vue manifestActionDispatch) opens `target`.
-		if (action && action.type === 'open-page' && typeof action.target === 'string') targets.push(action.target)
+		if (
+			action
+			&& action.type === 'open-page'
+			&& typeof action.target === 'string'
+		)
+			targets.push(action.target)
 	}
 	return targets
 }
@@ -175,7 +180,10 @@ function computeReachable(manifest) {
 		for (const page of pages) {
 			if (!reachable.has(page.id)) continue
 			const cfg = page.config || {}
-			for (const target of [...LINK_FIELDS.map((field) => cfg[field]), ...linkListTargets(cfg)]) {
+			for (const target of [
+				...LINK_FIELDS.map((field) => cfg[field]),
+				...linkListTargets(cfg),
+			]) {
 				if (target && pageIds.has(target) && !reachable.has(target)) {
 					reachable.add(target)
 					changed = true

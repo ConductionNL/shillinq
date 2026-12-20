@@ -41,6 +41,7 @@ discovery; both shapes satisfy this requirement.
   comes from OR's aggregation engine.
 
 #### Scenario: Aggregation query is declarative in the register file
+@e2e exclude covered by tests/Unit/Scenario/SchemaShapeScenariosTest.php::testTheTrialBalanceIsADeclaredGlLineAggregation (phpunit)
 
 - **GIVEN** `lib/Settings/shillinq_register.json`
 - **WHEN** scanned for the trial-balance aggregation declaration

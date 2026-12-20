@@ -31,7 +31,11 @@ export async function fetchAdministrationContext() {
  * @return {string}
  */
 export function administrationLabel(administration) {
-	return administration.name || administration.administrationCode || administration.administrationId
+	return (
+		administration.name
+		|| administration.administrationCode
+		|| administration.administrationId
+	)
 }
 
 /**

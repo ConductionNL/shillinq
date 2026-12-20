@@ -374,7 +374,7 @@ final class VatReturnChecks implements CheckProvider {
 	 * @return int
 	 */
 	private static function cents(mixed $amount): int {
-		return Cents::of(amount: $amount);
+		return Cents::fromEuros(amount: $amount);
 	}//end cents()
 
 	/**

@@ -25,7 +25,7 @@
 				"filters": [
 					{"key": "status", "label": "Status", "type": "select", "options": ["draft", "finalized", "submitted", "accepted", "rejected", "corrected"]}
 				],
-				"defaultSort": "period",
+				"defaultSort": [{"field": "period", "order": "asc"}],
 				"detailRoute": "IcpOpgaafDetail",
 				"headerActions": [
 					{"id": "prepare-icp-statement", "label": "Prepare statement", "icon": "EarthArrowRight", "handler": "openPrepareIcpStatement", "description": "Add up the posted intra-EU supplies of a period per buyer VAT number and supply type, save them as a draft statement and compare it with box 3b."}

@@ -32,6 +32,7 @@ use OCA\Shillinq\Service\Usage\BilledReadings;
 use OCA\Shillinq\Service\UsageRatingCalculator;
 use OCA\Shillinq\Service\VATCalculationService;
 use OCA\Shillinq\Service\RegisterLocation;
+use OCA\Shillinq\Tests\Support\BacksObjectService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
@@ -54,6 +55,8 @@ use RuntimeException;
  */
 // phpcs:disable CustomSniffs.Functions.NamedParameters
 final class InvoiceGenerationServiceHelpersTest extends TestCase {
+	use BacksObjectService;
+
 
 	/**
 	 * Build the service over a store whose every call throws.
@@ -72,8 +75,8 @@ final class InvoiceGenerationServiceHelpersTest extends TestCase {
 		return new InvoiceGenerationService(
 			$appConfig,
 			$logger,
-			new RateCardResolver($container, $appConfig, $logger),
-			new RetainerResolver($container, $appConfig, $logger),
+			new RateCardResolver($this->objectServiceBackedBy($container), $appConfig, $logger),
+			new RetainerResolver($this->objectServiceBackedBy($container), $appConfig, $logger),
 			new BillingModelEngine(),
 			$this->createMock(InvoiceDeduplicationService::class),
 			$this->createMock(VATCalculationService::class),
@@ -109,7 +112,7 @@ final class InvoiceGenerationServiceHelpersTest extends TestCase {
 	 */
 	public function testLookupsReadAsAbsentWhenTheStoreThrows(): void {
 		self::assertNull($this->call('find', ['schema' => 'Administration', 'id' => 'adm-1']));
-		self::assertNull($this->call('findScoped', ['schema' => 'CustomerMaster', 'id' => 'c-1', 'administrationId' => 'adm-1']));
+		self::assertNull($this->call('findScoped', ['schema' => 'CustomerMaster', 'key' => ['id' => 'c-1', 'administrationId' => 'adm-1']]));
 		self::assertSame([], $this->call('fetchInvoice', ['invoiceId' => 'inv-1']));
 	}//end testLookupsReadAsAbsentWhenTheStoreThrows()
 
@@ -128,7 +131,7 @@ final class InvoiceGenerationServiceHelpersTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoMeterReadingIdsYieldNoLines(): void {
-		self::assertSame([], $this->call('loadMeterReadings', ['ids' => [], 'defaultRatePlanId' => 'plan-1', 'administrationId' => 'adm-1']));
+		self::assertSame([], $this->call('loadMeterReadings', ['ids' => [], 'context' => ['defaultRatePlanId' => 'plan-1', 'administrationId' => 'adm-1']]));
 	}//end testNoMeterReadingIdsYieldNoLines()
 
 	/**

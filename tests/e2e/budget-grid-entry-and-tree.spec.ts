@@ -84,14 +84,31 @@ const groupIds: Record<string, string> = {}
 const appBudgets: string[] = []
 
 test.beforeAll(async ({ baseURL }) => {
-	api = await pwRequest.newContext({ baseURL, storageState: 'tests/e2e/.auth/admin.json' })
+	api = await pwRequest.newContext({
+		baseURL,
+		storageState: 'tests/e2e/.auth/admin.json',
+	})
 	fx = new OrFixtures(api)
-	const context = await api.get(`/index.php${APP}/api/administrations/context`, { headers: OCS })
-	expect(context.ok(), `administration context: HTTP ${context.status()}`).toBeTruthy()
+	const context = await api.get(`/index.php${APP}/api/administrations/context`, {
+		headers: OCS,
+	})
+	expect(
+		context.ok(),
+		`administration context: HTTP ${context.status()}`,
+	).toBeTruthy()
 	administrationId = String((await context.json())?.activeAdministrationId ?? '')
-	expect(administrationId, 'an active administration exists (ci-seed.sh creates one)').not.toEqual('')
+	expect(
+		administrationId,
+		'an active administration exists (ci-seed.sh creates one)',
+	).not.toEqual('')
 
-	groupIds[PERSONEEL.code] = (await fx.create('LedgerGroup', { administrationId, ...PERSONEEL, order: 9001 })).id
+	groupIds[PERSONEEL.code] = (
+		await fx.create('LedgerGroup', {
+			administrationId,
+			...PERSONEEL,
+			order: 9001,
+		})
+	).id
 	for (const [index, child] of CHILDREN.entries()) {
 		await fx.create('LedgerGroup', {
 			administrationId,
@@ -100,14 +117,24 @@ test.beforeAll(async ({ baseURL }) => {
 			parentLedgerGroupId: PERSONEEL.code,
 		})
 	}
-	groupIds[PROJECTED.code] = (await fx.create('LedgerGroup', { administrationId, ...PROJECTED, order: 9005 })).id
-	groupIds[LEAF.code] = (await fx.create('LedgerGroup', {
-		administrationId,
-		...LEAF,
-		order: 9006,
-		accountRanges: [{ from: String(RANGE_BASE), to: String(RANGE_BASE + 9) }],
-		excludedAccountNumbers: [EXCLUDED],
-	})).id
+	groupIds[PROJECTED.code] = (
+		await fx.create('LedgerGroup', {
+			administrationId,
+			...PROJECTED,
+			order: 9005,
+		})
+	).id
+	groupIds[LEAF.code] = (
+		await fx.create('LedgerGroup', {
+			administrationId,
+			...LEAF,
+			order: 9006,
+			accountRanges: [
+				{ from: String(RANGE_BASE), to: String(RANGE_BASE + 9) },
+			],
+			excludedAccountNumbers: [EXCLUDED],
+		})
+	).id
 	for (const account of ACCOUNTS) {
 		const { id } = await fx.create('Account', {
 			administrationId,
@@ -144,7 +171,8 @@ test.beforeAll(async ({ baseURL }) => {
 	})
 	const twoHundredThousand: Record<string, number> = {}
 	for (let month = 1; month <= 12; month++) {
-		twoHundredThousand[`month${String(month).padStart(2, '0')}Amount`] = 200_000_00
+		twoHundredThousand[`month${String(month).padStart(2, '0')}Amount`] =
+			200_000_00
 	}
 	await fx.create('BudgetLine', {
 		administrationId,
@@ -184,11 +212,16 @@ test.afterAll(async () => {
 			for (const item of await objects(schema)) {
 				const self = (item['@self'] ?? item) as Record<string, unknown>
 				const name = String(item.name ?? '')
-				const mine = schema === 'AnnualBudget'
-					? name.startsWith(P)
-					: Object.values(groupIds).includes(String(item.ledgerGroupId ?? ''))
+				const mine =
+					schema === 'AnnualBudget'
+						? name.startsWith(P)
+						: Object.values(groupIds).includes(
+								String(item.ledgerGroupId ?? ''),
+							)
 				if (mine) {
-					await fx.remove(schema, String(self.id ?? item.id)).catch(() => {})
+					await fx
+						.remove(schema, String(self.id ?? item.id))
+						.catch(() => {})
 				}
 			}
 		}
@@ -226,7 +259,9 @@ async function openGrid(page: Page): Promise<void> {
 	if (await wizard.isVisible().catch(() => false)) {
 		await page.keyboard.press('Escape').catch(() => {})
 	}
-	await expect(page.getByRole('heading', { name: 'Budget grid' })).toBeVisible({ timeout: 30_000 })
+	await expect(page.getByRole('heading', { name: 'Budget grid' })).toBeVisible({
+		timeout: 30_000,
+	})
 }
 
 function gridRow(page: Page, name: string): Locator {
@@ -239,7 +274,10 @@ function entryRow(page: Page, name: string): Locator {
 
 async function chooseEntryBudget(page: Page): Promise<void> {
 	const select = page.getByTestId('budget-entry-budget')
-	await expect(select.locator('option', { hasText: ENTRY_BUDGET })).toHaveCount(1, { timeout: 20_000 })
+	await expect(select.locator('option', { hasText: ENTRY_BUDGET })).toHaveCount(
+		1,
+		{ timeout: 20_000 },
+	)
 	await select.selectOption({ label: `${ENTRY_YEAR}: ${ENTRY_BUDGET}` })
 	await expect(entryRow(page, PERSONEEL.name)).toBeVisible({ timeout: 20_000 })
 }
@@ -247,30 +285,42 @@ async function chooseEntryBudget(page: Page): Promise<void> {
 test.describe('budget-grid-view — seeded grid, budget entry and multi-year', () => {
 	test.describe.configure({ mode: 'serial' })
 
-	test('a-controller-budgets-personnel-for-january: a typed January amount is saved and survives a reload', async ({ page }) => {
+	test('a-controller-budgets-personnel-for-january: a typed January amount is saved and survives a reload', async ({
+		page,
+	}) => {
 		// @e2e budget-grid-view::a-controller-budgets-personnel-for-january
 		await openGrid(page)
 		await chooseEntryBudget(page)
 
-		const january = entryRow(page, PERSONEEL.name).getByTestId('budget-entry-cell').first()
+		const january = entryRow(page, PERSONEEL.name)
+			.getByTestId('budget-entry-cell')
+			.first()
 		await january.fill('206000')
 		await january.press('Enter')
-		await expect(entryRow(page, PERSONEEL.name).locator('.budget-entry__total')).toHaveText('206000')
+		await expect(
+			entryRow(page, PERSONEEL.name).locator('.budget-entry__total'),
+		).toHaveText('206000')
 
 		await page.reload({ waitUntil: 'domcontentloaded' })
-		await expect(page.getByRole('heading', { name: 'Budget grid' })).toBeVisible({ timeout: 30_000 })
+		await expect(page.getByRole('heading', { name: 'Budget grid' })).toBeVisible(
+			{ timeout: 30_000 },
+		)
 		await chooseEntryBudget(page)
 		await expect(
 			entryRow(page, PERSONEEL.name).getByTestId('budget-entry-cell').first(),
 		).toHaveValue('206000')
 
 		const lines = (await objects('BudgetLine')).filter(
-			(line) => line.ledgerGroupId === groupIds[PERSONEEL.code] && line.annualBudgetId === entryBudgetId,
+			(line) =>
+				line.ledgerGroupId === groupIds[PERSONEEL.code]
+				&& line.annualBudgetId === entryBudgetId,
 		)
 		expect(lines.map((line) => Number(line.month01Amount))).toEqual([206_000_00])
 	})
 
-	test('a-projected-line-cannot-be-typed-over: a projected row has no input and names its source', async ({ page }) => {
+	test('a-projected-line-cannot-be-typed-over: a projected row has no input and names its source', async ({
+		page,
+	}) => {
 		// @e2e budget-grid-view::a-projected-line-cannot-be-typed-over
 		await openGrid(page)
 		await chooseEntryBudget(page)
@@ -283,10 +333,15 @@ test.describe('budget-grid-view — seeded grid, budget entry and multi-year', (
 		const january = row.locator('.budget-entry__readonly').first()
 		await january.focus()
 		await expect(january).toBeFocused()
-		await expect(january).toHaveAttribute('aria-label', '5000, projected, read-only')
+		await expect(january).toHaveAttribute(
+			'aria-label',
+			'5000, projected, read-only',
+		)
 	})
 
-	test('spreading-a-year: Spread over months writes twelve equal month amounts', async ({ page }) => {
+	test('spreading-a-year: Spread over months writes twelve equal month amounts', async ({
+		page,
+	}) => {
 		// @e2e budget-grid-view::spreading-a-year
 		await openGrid(page)
 		await chooseEntryBudget(page)
@@ -305,39 +360,57 @@ test.describe('budget-grid-view — seeded grid, budget entry and multi-year', (
 		await expect(row.locator('.budget-entry__total')).toHaveText('2472000')
 	})
 
-	test('starting-2027-at-three-percent-more: Start next year creates the next draft budget at +3 percent', async ({ page }) => {
+	test('starting-2027-at-three-percent-more: Start next year creates the next draft budget at +3 percent', async ({
+		page,
+	}) => {
 		// @e2e budget-grid-view::starting-2027-at-three-percent-more
 		const before = (await objects('AnnualBudget')).map(budgetId)
 		expect(
-			(await objects('AnnualBudget')).filter((budget) => Number(budget.fiscalYear) === NEXT_YEAR),
+			(await objects('AnnualBudget')).filter(
+				(budget) => Number(budget.fiscalYear) === NEXT_YEAR,
+			),
 			`no ${NEXT_YEAR} budget exists yet (Start next year refuses a year that has one)`,
 		).toEqual([])
 		await openGrid(page)
 
 		const multiYear = page.getByTestId('multi-year')
 		const source = multiYear.getByTestId('multi-year-source')
-		await expect(source.locator('option', { hasText: SOURCE_BUDGET })).toHaveCount(1, { timeout: 20_000 })
+		await expect(
+			source.locator('option', { hasText: SOURCE_BUDGET }),
+		).toHaveCount(1, { timeout: 20_000 })
 		await source.selectOption({ label: `${SOURCE_YEAR}: ${SOURCE_BUDGET}` })
 		await multiYear.getByTestId('multi-year-percentage').fill('3')
 		await multiYear.getByRole('button', { name: 'Start next year' }).click()
 
 		const table = multiYear.getByTestId('multi-year-table')
-		await expect(table.locator('thead th', { hasText: String(NEXT_YEAR) })).toBeVisible({ timeout: 20_000 })
+		await expect(
+			table.locator('thead th', { hasText: String(NEXT_YEAR) }),
+		).toBeVisible({ timeout: 20_000 })
 		// Register the new budget for afterAll before asserting on it, so a red
 		// run does not leave a year behind that the next run's Start refuses.
 		const created = (await objects('AnnualBudget')).filter(
-			(budget) => Number(budget.fiscalYear) === NEXT_YEAR && !before.includes(budgetId(budget)),
+			(budget) =>
+				Number(budget.fiscalYear) === NEXT_YEAR
+				&& !before.includes(budgetId(budget)),
 		)
 		appBudgets.push(...created.map(budgetId))
 		expect(created.map((budget) => budget.state)).toEqual(['draft'])
 
 		const headers = await table.locator('thead th').allInnerTexts()
-		const nextColumn = headers.findIndex((text) => text.includes(String(NEXT_YEAR)))
-		const row = multiYear.getByTestId('multi-year-row').filter({ hasText: PERSONEEL.name })
-		await expect(row.locator('th, td').nth(nextColumn)).toHaveText(/2[.,\u202f\u00a0]?472[.,\u202f\u00a0]?000/)
+		const nextColumn = headers.findIndex((text) =>
+			text.includes(String(NEXT_YEAR)),
+		)
+		const row = multiYear
+			.getByTestId('multi-year-row')
+			.filter({ hasText: PERSONEEL.name })
+		await expect(row.locator('th, td').nth(nextColumn)).toHaveText(
+			/2[.,\u202f\u00a0]?472[.,\u202f\u00a0]?000/,
+		)
 	})
 
-	test('expanding-a-verzamelpost-with-child-groups-reveals-them-not-accounts', async ({ page }) => {
+	test('expanding-a-verzamelpost-with-child-groups-reveals-them-not-accounts', async ({
+		page,
+	}) => {
 		// @e2e budget-grid-view::expanding-a-verzamelpost-with-child-groups-reveals-them-not-accounts
 		await openGrid(page)
 		const parent = gridRow(page, PERSONEEL.name)
@@ -347,17 +420,28 @@ test.describe('budget-grid-view — seeded grid, budget entry and multi-year', (
 		await parent.getByTestId('budget-grid-expand-toggle').click()
 
 		for (const child of CHILDREN) {
-			await expect(gridRow(page, child.name)).toHaveAttribute('data-row-kind', 'ledgerGroup')
+			await expect(gridRow(page, child.name)).toHaveAttribute(
+				'data-row-kind',
+				'ledgerGroup',
+			)
 		}
 		// The row right under Personeel is a child group, not an account.
 		const rows = page.getByTestId('budget-grid-row')
 		const names = await rows.locator('th').allInnerTexts()
 		const at = names.findIndex((text) => text.includes(PERSONEEL.name))
-		await expect(rows.nth(at + 1)).toHaveAttribute('data-row-kind', 'ledgerGroup')
-		await expect(rows.nth(at + 2)).toHaveAttribute('data-row-kind', 'ledgerGroup')
+		await expect(rows.nth(at + 1)).toHaveAttribute(
+			'data-row-kind',
+			'ledgerGroup',
+		)
+		await expect(rows.nth(at + 2)).toHaveAttribute(
+			'data-row-kind',
+			'ledgerGroup',
+		)
 	})
 
-	test('expanding-a-leaf-verzamelpost-reveals-its-resolved-grootboek-accounts', async ({ page }) => {
+	test('expanding-a-leaf-verzamelpost-reveals-its-resolved-grootboek-accounts', async ({
+		page,
+	}) => {
 		// @e2e budget-grid-view::expanding-a-leaf-verzamelpost-reveals-its-resolved-grootboek-accounts
 		await openGrid(page)
 		const leaf = gridRow(page, LEAF.name)
@@ -374,11 +458,17 @@ test.describe('budget-grid-view — seeded grid, budget entry and multi-year', (
 		}
 	})
 
-	test('a-row-expands-via-enter-or-space-without-a-pointer-click', async ({ page }) => {
+	test('a-row-expands-via-enter-or-space-without-a-pointer-click', async ({
+		page,
+	}) => {
 		// @e2e budget-grid-view::a-row-expands-via-enter-or-space-without-a-pointer-click
 		await openGrid(page)
-		const toggle = gridRow(page, PERSONEEL.name).getByTestId('budget-grid-expand-toggle')
-		await expect(toggle).toHaveAttribute('aria-expanded', 'false', { timeout: 30_000 })
+		const toggle = gridRow(page, PERSONEEL.name).getByTestId(
+			'budget-grid-expand-toggle',
+		)
+		await expect(toggle).toHaveAttribute('aria-expanded', 'false', {
+			timeout: 30_000,
+		})
 		await toggle.focus()
 
 		await page.keyboard.press('Enter')
@@ -390,18 +480,30 @@ test.describe('budget-grid-view — seeded grid, budget entry and multi-year', (
 		await expect(gridRow(page, CHILDREN[0].name)).toHaveCount(0)
 	})
 
-	test('clicking-a-grootboek-row-opens-its-chart-of-accounts-detail-page', async ({ page }) => {
+	test('clicking-a-grootboek-row-opens-its-chart-of-accounts-detail-page', async ({
+		page,
+	}) => {
 		// @e2e budget-grid-view::clicking-a-grootboek-row-opens-its-chart-of-accounts-detail-page
 		await openGrid(page)
-		await gridRow(page, LEAF.name).getByTestId('budget-grid-expand-toggle').click()
+		await gridRow(page, LEAF.name)
+			.getByTestId('budget-grid-expand-toggle')
+			.click()
 		const account = ACCOUNTS[0]
-		await gridRow(page, `(${account.accountNumber})`).getByTestId('budget-grid-account-link').click()
+		await gridRow(page, `(${account.accountNumber})`)
+			.getByTestId('budget-grid-account-link')
+			.click()
 
-		await expect(page).toHaveURL(new RegExp(`/chart-of-accounts/${accountIds[account.accountNumber]}`))
-		await expect(page.getByText(account.name).first()).toBeVisible({ timeout: 20_000 })
+		await expect(page).toHaveURL(
+			new RegExp(`/chart-of-accounts/${accountIds[account.accountNumber]}`),
+		)
+		await expect(page.getByText(account.name).first()).toBeVisible({
+			timeout: 20_000,
+		})
 	})
 
-	test('quarter-granularity-aggregates-three-monthly-budgetline-amounts-per-column', async ({ page }) => {
+	test('quarter-granularity-aggregates-three-monthly-budgetline-amounts-per-column', async ({
+		page,
+	}) => {
 		// @e2e budget-grid-view::quarter-granularity-aggregates-three-monthly-budgetline-amounts-per-column
 		// @e2e budget-grid-view::an-open-or-closing-period-still-shows-budget-only
 		await openGrid(page)
@@ -427,12 +529,20 @@ test.describe('budget-grid-view — seeded grid, budget entry and multi-year', (
 
 		const firstQuarter = gridRow(page, LEAF.name).locator('td').first()
 		// 1,000 + 2,000 + 3,000 = 6,000 (April's 40,000 belongs to Q2).
-		await expect(firstQuarter.locator('.budget-grid-cell__budget')).toHaveText(/6[.,\u202f\u00a0]?000[.,]00/)
+		await expect(firstQuarter.locator('.budget-grid-cell__budget')).toHaveText(
+			/6[.,\u202f\u00a0]?000[.,]00/,
+		)
 		const secondQuarter = gridRow(page, LEAF.name).locator('td').nth(1)
-		await expect(secondQuarter.locator('.budget-grid-cell__budget')).toHaveText(/40[.,\u202f\u00a0]?000[.,]00/)
+		await expect(secondQuarter.locator('.budget-grid-cell__budget')).toHaveText(
+			/40[.,\u202f\u00a0]?000[.,]00/,
+		)
 
 		// A future, open period: budget only, no actual and no deviation.
-		await expect(firstQuarter.locator('.budget-grid-cell__actual')).toHaveCount(0)
-		await expect(firstQuarter.locator('.budget-grid-cell__deviation')).toHaveCount(0)
+		await expect(firstQuarter.locator('.budget-grid-cell__actual')).toHaveCount(
+			0,
+		)
+		await expect(
+			firstQuarter.locator('.budget-grid-cell__deviation'),
+		).toHaveCount(0)
 	})
 })

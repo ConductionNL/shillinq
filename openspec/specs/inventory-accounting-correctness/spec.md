@@ -38,6 +38,8 @@ items SHALL replay the running weighted average. The costing method SHALL be rea
 - **WHEN** the driving snapshot's method is `average` for the same ledger
 - **THEN** after the 35-unit issue `valuationAsOf` returns 15 units at average 10,80 = totalValue 162,00
 
+@e2e exclude covered by tests/Unit/Service/InventoryValuationReportServiceTest.php::testValuationAsOfMovingAverage (phpunit)
+
 ### Requirement: FIFO residual lots SHALL be aged into buckets
 
 The service SHALL provide `ageing(administrationId, asOfDate, sku, warehouse)` that buckets the FIFO
@@ -48,6 +50,8 @@ valued at `lotQty × lotCost`.
 
 - **WHEN** the residual 15@12,00 lot was received 46 days before the cut-off
 - **THEN** its 180,00 value falls in the 31-60 bucket and the 0-30 bucket is 0,00
+
+@e2e exclude covered by tests/Unit/Service/InventoryValuationReportServiceTest.php::testAgeingBucketsResidualLot (phpunit)
 
 ### Requirement: Landed costs SHALL be capitalised into unit cost with a balanced posting
 
@@ -64,7 +68,10 @@ quantity`. The service SHALL post ONE BALANCED `GLTransaction` — debit the inv
 - **WHEN** lines of 300,00 and 240,00 receive a 54,00 landed cost on the value basis
 - **THEN** shares are 30,00 / 24,00, landed unit costs are 11,00 / 13,20, and a single balanced GLTransaction posts debit 1300 / credit 1305 of 54,00 (debitCents === creditCents)
 
+@e2e exclude covered by tests/Unit/Service/LandedCostAllocationServiceTest.php::testValueBasisAllocationAndBalancedPosting (phpunit)
+
 #### Scenario: largest-remainder keeps allocation exact
+@e2e exclude covered by tests/Unit/Service/LandedCostAllocationServiceTest.php::testLargestRemainderKeepsAllocationExact (phpunit)
 
 - **WHEN** 100 cents are allocated across three equal-value lines
 - **THEN** the shares are 34 / 33 / 33 summing to exactly 100 and the posting stays balanced
@@ -84,6 +91,8 @@ an operator NRV-per-SKU map. LIFO SHALL NOT be implemented (IAS 2.25).
 
 - **WHEN** 100 units carried at 10,00 have an NRV of 7,00
 - **THEN** a balanced GLTransaction posts debit 7050 / credit 1300 of 300,00 and the snapshot is re-marked to unit cost 7,00 / totalValue 700,00 / status adjusted
+
+@e2e exclude covered by tests/Unit/Service/NrvWriteDownServiceTest.php::testWriteDownPostsWhenNrvBelowCost (phpunit)
 
 #### Scenario: NRV at or above cost is a no-op
 

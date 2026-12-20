@@ -39,6 +39,7 @@ use OCA\Shillinq\Service\EInvoice\ArInvoiceUblMapper;
 use OCA\Shillinq\Service\Dunning\DunningStageDefaultTexts;
 use OCA\Shillinq\Service\Dunning\DunningStageDispatcher;
 use OCA\Shillinq\Service\Dunning\MailDunningChannelAdapter;
+use OCA\Shillinq\Service\Dunning\DunningRecords;
 use OCA\Shillinq\Service\DunningRunService;
 use OCA\Shillinq\Service\InvoicePdfGenerator;
 use OCA\Shillinq\Tests\Unit\Service\Support\DuckObjectServiceAdapter;
@@ -264,7 +265,7 @@ final class DunningStageSendingTest extends TestCase {
 			container: $container,
 			appConfig: $appConfig,
 			logger: new NullLogger(),
-			objectService: new DuckObjectServiceAdapter($this->os),
+			records: new DunningRecords(new DuckObjectServiceAdapter($this->os), $appConfig, new NullLogger()),
 		);
 	}//end service()
 

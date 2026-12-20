@@ -31,7 +31,11 @@ export function recorder(name, seen) {
 		setup(_props, { slots, attrs }) {
 			return () => {
 				;(seen[name] = seen[name] || []).push({ ...attrs })
-				return h('stand-in', { 'data-name': name }, Object.values(slots).map((slot) => slot()))
+				return h(
+					'stand-in',
+					{ 'data-name': name },
+					Object.values(slots).map((slot) => slot()),
+				)
 			}
 		},
 	}
@@ -48,7 +52,10 @@ export function recorder(name, seen) {
  * @param {object} [options.components] Other stand-ins, by name.
  * @return {Promise<{html: string, vm: object, seen: object}>} The markup, the instance and the record.
  */
-export async function renderWithStandIns(component, { props = {}, data = {}, record = [], components = {} } = {}) {
+export async function renderWithStandIns(
+	component,
+	{ props = {}, data = {}, record = [], components = {} } = {},
+) {
 	const seen = {}
 	const children = { ...components }
 	for (const name of record) {
@@ -64,7 +71,8 @@ export async function renderWithStandIns(component, { props = {}, data = {}, rec
 		},
 	}
 	const app = createSSRApp(subject, props)
-	app.config.globalProperties.t = (_app, text, vars = {}) => text.replace(/{(\w+)}/g, (m, key) => (key in vars ? String(vars[key]) : m))
+	app.config.globalProperties.t = (_app, text, vars = {}) =>
+		text.replace(/{(\w+)}/g, (m, key) => (key in vars ? String(vars[key]) : m))
 	app.mixin({
 		created() {
 			if (this.$options.name === component.name) {

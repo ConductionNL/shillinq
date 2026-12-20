@@ -25,6 +25,7 @@ namespace OCA\Shillinq\Tests\Unit\Controller;
 use OCA\Shillinq\Controller\MultiPoConsolidationController;
 use OCA\Shillinq\Service\AdministrationContextService;
 use OCA\Shillinq\Service\MultiPoConsolidationService;
+use OCA\Shillinq\Tests\Support\BacksObjectService;
 use OCP\AppFramework\Http;
 use OCP\IAppConfig;
 use OCP\IRequest;
@@ -41,6 +42,8 @@ use RuntimeException;
  * multi-PO consolidation endpoints before they are split into named steps.
  */
 final class MultiPoConsolidationGoldenTest extends TestCase {
+	use BacksObjectService;
+
 	/**
 	 * Whether a user is logged in.
 	 *
@@ -166,7 +169,7 @@ final class MultiPoConsolidationGoldenTest extends TestCase {
 			}
 		);
 
-		return new MultiPoConsolidationController($request, $this->consolidation, $container, $context, $session, $logger);
+		return new MultiPoConsolidationController($request, $this->consolidation, $container, $this->objectServiceBackedBy($container), $context, $session, $logger);
 	}//end controller()
 
 	/**

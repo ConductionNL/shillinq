@@ -22,8 +22,8 @@ final class NamedAggregationOptions {
 	 * Constructor.
 	 *
 	 * @param bool                 $bypassRbac  Whether to skip the caller's RBAC.
-	 * @param array<string, mixed> $parentRow   The parent row for relative filters.
-	 * @param array<string, mixed> $extraFilter The narrowing filter.
+	 * @param array<array-key, mixed> $parentRow   The parent row for relative filters.
+	 * @param array<array-key, mixed> $extraFilter The narrowing filter.
 	 */
 	public function __construct(
 		public readonly bool $bypassRbac,

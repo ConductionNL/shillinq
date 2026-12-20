@@ -152,7 +152,13 @@
 							<td>
 								<NcButton
 									variant="tertiary"
-									:aria-label="t('shillinq', 'Spread line {line} over periods', { line: line.lineNumber })"
+									:aria-label="
+										t(
+											'shillinq',
+											'Spread line {line} over periods',
+											{ line: line.lineNumber },
+										)
+									"
 									:data-testid="`si-detail-spread-${line.lineNumber}`"
 									@click="openSpread(line)">
 									{{ t('shillinq', 'Spread over periods') }}

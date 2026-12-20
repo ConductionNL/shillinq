@@ -26,7 +26,7 @@ use DateTimeImmutable;
 use OCA\Shillinq\Service\ConsolidationMappingService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
-use Psr\Container\ContainerInterface;
+use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -51,13 +51,13 @@ final class ConsolidationMappingServiceTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$container = $this->createMock(ContainerInterface::class);
+		$objectService = $this->createMock(ObjectServiceInterface::class);
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn('shillinq');
 		$logger = $this->createMock(LoggerInterface::class);
 
 		$this->service = new ConsolidationMappingService(
-			container: $container,
+			objectService: $objectService,
 			appConfig: $appConfig,
 			logger: $logger,
 		);
@@ -365,32 +365,29 @@ final class ConsolidationMappingServiceTest extends TestCase {
 	 */
 	public function testFindActiveMappingQueriesAndLogsExactly(): void {
 		$events = [];
-		$store = new class($events) {
-			public bool $fail = false;
-
-			public function __construct(private array &$events) {
+		$failure = false;
+		$store = $this->createMock(ObjectServiceInterface::class);
+		$store->method('setRegister')->willReturnCallback(
+			function (string $register) use (&$events, $store) {
+				$events[] = ['register', $register];
+				return $store;
 			}
-
-			public function setRegister(string $register): self {
-				$this->events[] = ['register', $register];
-				return $this;
+		);
+		$store->method('setSchema')->willReturnCallback(
+			function (string $schema) use (&$events, $store) {
+				$events[] = ['schema', $schema];
+				return $store;
 			}
-
-			public function setSchema(string $schema): self {
-				$this->events[] = ['schema', $schema];
-				return $this;
-			}
-
-			public function findAll(array $config): array {
-				$this->events[] = ['find', $config];
-				if ($this->fail === true) {
+		);
+		$store->method('findAll')->willReturnCallback(
+			function (array $config) use (&$events, &$failure): array {
+				$events[] = ['find', $config];
+				if ($failure === true) {
 					throw new \RuntimeException('down');
 				}
 				return [['n' => 'old', 'validFrom' => '2020-01-01'], ['n' => 'new', 'validFrom' => '2025-01-01']];
 			}
-		};
-		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->with('OCA\OpenRegister\Service\ObjectService')->willReturn($store);
+		);
 		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturn('');
 		$logger = $this->createMock(LoggerInterface::class);
@@ -399,14 +396,14 @@ final class ConsolidationMappingServiceTest extends TestCase {
 				$events[] = ['error', $message, $context];
 			}
 		);
-		$service = new ConsolidationMappingService($container, $config, $logger);
+		$service = new ConsolidationMappingService($store, $config, $logger);
 
 		self::assertNull($service->findActiveMapping('', 'm'));
 		self::assertNull($service->findActiveMapping('d', ''));
 		self::assertSame([], $events);
 		self::assertSame('new', $service->findActiveMapping('d', 'm', new \DateTimeImmutable('2026-01-01'))['n']);
 		self::assertSame('old', $service->findActiveMapping('d', 'm', new \DateTimeImmutable('2024-01-01'))['n']);
-		$store->fail = true;
+		$failure = true;
 		self::assertNull($service->findActiveMapping('d', 'm'));
 		$query = ['filters' => ['sourceAdministrationId' => 'd', 'destinationAdministrationId' => 'm']];
 		self::assertSame(

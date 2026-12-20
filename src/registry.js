@@ -141,6 +141,10 @@ const AccountantPortalDashboard = lazyComponent(
 	() => import('./views/AccountantPortalDashboard.vue'),
 	'AccountantPortalDashboard',
 )
+const AccountingSourceReconciliation = lazyComponent(
+	() => import('./views/import/AccountingSourceReconciliation.vue'),
+	'AccountingSourceReconciliation',
+)
 const AdminInvoiceDetail = lazyComponent(
 	() => import('./views/invoice/AdminInvoiceDetail.vue'),
 	'AdminInvoiceDetail',
@@ -874,4 +878,8 @@ export default {
 
 	// platform-administration-import: the six-step import wizard (REQ-AIW-002).
 	ImportWizard: { kind: 'page', component: ImportWizard },
+	AccountingSourceReconciliation: {
+		kind: 'page',
+		component: AccountingSourceReconciliation,
+	},
 }

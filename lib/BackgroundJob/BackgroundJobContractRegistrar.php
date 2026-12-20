@@ -50,6 +50,7 @@ final class BackgroundJobContractRegistrar {
 	 * @return void
 	 *
 	 * @spec exclude Structural contract wiring, no functional requirement.
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter)
 	 */
 	public function register(IRegistrationContext $context): void {
 

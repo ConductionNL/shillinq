@@ -1,0 +1,1897 @@
+{
+	"info": {
+		"name": "shillinq-api-success-paths-27",
+		"description": "Success path with depth for POST /api/ar-invoices/batch: one invoice per selected customer from one set of lines (numbering, totals, due date from the customer term), a replay of the same batch reference, a reference that belongs to another batch, issue-and-send guard, and the refusals (no customers, no charge, bad date, due date before invoice date, bad line, VAT out of range, bad batch reference, missing administration, non-member administration, anonymous). Seeds a membership and customers and removes what it creates.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Setup",
+			"item": [
+				{
+					"name": "app password for {{admin_user}}",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/ocs/v2.php/core/getapppassword?format=json",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('an app password is issued', function () { pm.response.to.have.status(200); });",
+									"pm.collectionVariables.set('admin_token', pm.response.json().ocs.data.apppassword);"
+								]
+							}
+						},
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.request.auth.update([{key:'username',value:pm.collectionVariables.get('admin_user')},{key:'password',value:pm.collectionVariables.get('admin_password')}], 'basic');",
+									"const t=Date.now();pm.collectionVariables.set('administration_id','newman-success27-'+t);pm.collectionVariables.set('batch_ref','NM27-'+t);pm.collectionVariables.set('batch2_ref','NM27I-'+t);"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "membership of {{admin_user}} in the administration",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/AdministrationMembership",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"userId\": \"{{admin_user}}\", \"administrationId\": \"{{administration_id}}\", \"role\": \"eigenaar\", \"mayPostJournalEntries\": true}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('the membership is created', function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+									"const b = pm.response.json();",
+									"pm.collectionVariables.set('membership_id', b.id || (b['@self'] && b['@self'].id) || '');",
+									"pm.test('the membership has an id', function () { pm.expect(pm.collectionVariables.get('membership_id')).to.be.a('string').and.not.empty; });"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Invoice batch",
+			"item": [
+				{
+					"name": "customer A: 14-day term",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/CustomerMaster",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administrationId\": \"{{administration_id}}\", \"customerId\": \"K-NM27-A\", \"legalName\": \"Newman A BV\", \"email\": \"a@example.nl\", \"paymentTermDays\": 14}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('the customer is created', function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+									"const b = pm.response.json();",
+									"pm.collectionVariables.set('customer_a', b.id || (b['@self'] && b['@self'].id) || '');"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "customer B: no term set",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/CustomerMaster",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administrationId\": \"{{administration_id}}\", \"customerId\": \"K-NM27-B\", \"legalName\": \"Newman B BV\", \"email\": \"b@example.nl\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('the customer is created', function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+									"const b = pm.response.json();",
+									"pm.collectionVariables.set('customer_b', b.id || (b['@self'] && b['@self'].id) || '');"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "customer X: in another administration",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/CustomerMaster",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administrationId\": \"newman-success27-other\", \"customerId\": \"K-NM27-X\", \"legalName\": \"Newman X BV\", \"email\": \"x@example.nl\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('the customer is created', function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+									"const b = pm.response.json();",
+									"pm.collectionVariables.set('customer_x', b.id || (b['@self'] && b['@self'].id) || '');"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "batch: one draft invoice per customer, totals and due dates by the server",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/ar-invoices/batch",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administrationId\": \"{{administration_id}}\", \"batchId\": \"{{batch_ref}}\", \"customerIds\": [\"{{customer_a}}\", \"{{customer_b}}\", \"{{customer_x}}\", \"no-such-customer\"], \"charge\": {\"invoiceDate\": \"2026-12-01\", \"lines\": [{\"description\": \"Advies\", \"quantity\": 2, \"unitPrice\": 100, \"vatRate\": 21}, {\"description\": \"Boek\", \"quantity\": 1, \"unitPrice\": 50, \"vatRate\": 9}]}}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('the batch is created', function () { pm.response.to.have.status(201); });",
+									"const b = pm.response.json();",
+									"pm.collectionVariables.set('batch_obj', b.id || '');",
+									"pm.test('the batch is done and keeps its reference and administration', function () { pm.expect(b.state).to.eql('done'); pm.expect(b.batchId).to.eql(pm.collectionVariables.get('batch_ref')); pm.expect(b.administrationId).to.eql(pm.collectionVariables.get('administration_id')); pm.expect(b.kind).to.eql('create'); });",
+									"pm.test('two customers are created, the foreign and the unknown customer are skipped with a reason', function () { const o = b.outcomes.map(x => x.status); pm.expect(o).to.eql(['created','created','skipped','skipped']); pm.expect(b.outcomes[2].reason).to.be.a('string').and.not.empty; pm.expect(b.outcomes[2].invoiceId).to.eql(''); });",
+									"pm.test('invoiceIds lists exactly the created invoices', function () { pm.expect(b.invoiceIds.length).to.eql(2); pm.expect(b.invoiceIds[0]).to.eql(b.outcomes[0].invoiceId); pm.collectionVariables.set('inv_a', b.invoiceIds[0]); pm.collectionVariables.set('inv_b', b.invoiceIds[1]); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "invoice A: draft with the totals and the 14-day due date",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/ARInvoice/{{inv_a}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('the invoice is readable', function () { pm.response.to.have.status(200); });",
+									"const b = pm.response.json();",
+									"pm.test('a draft in the batch administration with server totals', function () { pm.expect(b.lifecycleState).to.eql('draft'); pm.expect(b.administrationId).to.eql(pm.collectionVariables.get('administration_id')); pm.expect(b.periodId).to.eql('2026-12'); pm.expect(b.netAmount).to.eql(250); pm.expect(b.vatAmount).to.eql(46.5); pm.expect(b.grossAmount).to.eql(296.5); pm.expect(b.currency).to.eql('EUR'); });",
+									"pm.test('the invoice number starts with the batch reference', function () { pm.expect(b.invoiceNumber).to.match(new RegExp('^' + pm.collectionVariables.get('batch_ref') + '-[0-9A-F]{8}$')); });",
+									"pm.test('customer term of 14 days sets the due date', function () { pm.expect(b.dueDate).to.eql('2026-12-15'); pm.expect(b.customerId).to.eql(pm.collectionVariables.get('customer_a')); });",
+									"pm.test('both lines are stored with a VAT category', function () { pm.expect(b.invoiceLines.map(l => [l.itemName, l.netAmount, l.vatCategory])).to.eql([['Advies',200,'S'],['Boek',50,'S']]); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "invoice B: no customer term falls back to 30 days",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/ARInvoice/{{inv_b}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('the invoice is readable', function () { pm.response.to.have.status(200); });",
+									"const b = pm.response.json();",
+									"pm.test('the default term of 30 days sets the due date', function () { pm.expect(b.dueDate).to.eql('2026-12-31'); pm.expect(b.customerId).to.eql(pm.collectionVariables.get('customer_b')); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "batch: a replay of the same batch reference returns the existing invoices",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/ar-invoices/batch",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administrationId\": \"{{administration_id}}\", \"batchId\": \"{{batch_ref}}\", \"customerIds\": [\"{{customer_a}}\", \"{{customer_b}}\"], \"charge\": {\"invoiceDate\": \"2026-12-01\", \"lines\": [{\"description\": \"Advies\", \"quantity\": 2, \"unitPrice\": 100, \"vatRate\": 21}, {\"description\": \"Boek\", \"quantity\": 1, \"unitPrice\": 50, \"vatRate\": 9}]}}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('the replay is accepted', function () { pm.response.to.have.status(201); });",
+									"const b = pm.response.json();",
+									"pm.test('nothing new is written: both outcomes are existing with the same ids', function () { pm.expect(b.outcomes.map(x => x.status)).to.eql(['existing','existing']); pm.expect(b.invoiceIds).to.eql([pm.collectionVariables.get('inv_a'), pm.collectionVariables.get('inv_b')]); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "batch: the same reference with another charge is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/ar-invoices/batch",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administrationId\": \"{{administration_id}}\", \"batchId\": \"{{batch_ref}}\", \"customerIds\": [\"{{customer_a}}\", \"{{customer_b}}\"], \"charge\": {\"invoiceDate\": \"2026-12-02\", \"lines\": [{\"description\": \"Advies\", \"quantity\": 2, \"unitPrice\": 100, \"vatRate\": 21}, {\"description\": \"Boek\", \"quantity\": 1, \"unitPrice\": 50, \"vatRate\": 9}]}}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('a reference of another batch answers 400', function () { pm.response.to.have.status(400); });",
+									"pm.test('the error names the reference', function () { pm.expect(pm.response.json().error).to.include('belongs to another batch'); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "batch: issue true writes issued invoices",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/ar-invoices/batch",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administrationId\": \"{{administration_id}}\", \"batchId\": \"{{batch2_ref}}\", \"customerIds\": [\"{{customer_a}}\"], \"charge\": {\"invoiceDate\": \"2026-12-01\", \"lines\": [{\"description\": \"Advies\", \"quantity\": 2, \"unitPrice\": 100, \"vatRate\": 21}, {\"description\": \"Boek\", \"quantity\": 1, \"unitPrice\": 50, \"vatRate\": 9}]}, \"issue\": true}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('the issued batch is created', function () { pm.response.to.have.status(201); });",
+									"const b = pm.response.json();",
+									"pm.test('the batch records the issue flag and one outcome', function () { pm.expect(b.issue).to.eql(true); pm.expect(b.send).to.eql(false); pm.expect(b.outcomes.length).to.eql(1); });",
+									"pm.collectionVariables.set('inv_issued', b.invoiceIds[0] || '');"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "issued invoice: lifecycleState issued",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/ARInvoice/{{inv_issued}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('readable', function () { pm.response.to.have.status(200); });",
+									"pm.test('state issued', function () { pm.expect(pm.response.json().lifecycleState).to.eql('issued'); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "batch: sending without issuing is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/ar-invoices/batch",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administrationId\": \"{{administration_id}}\", \"batchId\": \"NM27-S\", \"customerIds\": [\"{{customer_a}}\", \"{{customer_b}}\"], \"charge\": {\"invoiceDate\": \"2026-12-01\", \"lines\": [{\"description\": \"Advies\", \"quantity\": 2, \"unitPrice\": 100, \"vatRate\": 21}, {\"description\": \"Boek\", \"quantity\": 1, \"unitPrice\": 50, \"vatRate\": 9}]}, \"send\": true}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('batch: sending without issuing is refused', function () { pm.response.to.have.status(400); });",
+									"pm.test('the error says why', function () { pm.expect(pm.response.json().error).to.include(\"Only issued invoices can be sent\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "batch: no customers is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/ar-invoices/batch",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administrationId\": \"{{administration_id}}\", \"batchId\": \"{{batch_ref}}\", \"customerIds\": [], \"charge\": {\"invoiceDate\": \"2026-12-01\", \"lines\": [{\"description\": \"Advies\", \"quantity\": 2, \"unitPrice\": 100, \"vatRate\": 21}, {\"description\": \"Boek\", \"quantity\": 1, \"unitPrice\": 50, \"vatRate\": 9}]}}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('batch: no customers is refused', function () { pm.response.to.have.status(400); });",
+									"pm.test('the error says why', function () { pm.expect(pm.response.json().error).to.include(\"Select at least one customer\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "batch: no charge is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/ar-invoices/batch",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administrationId\": \"{{administration_id}}\", \"customerIds\": [\"{{customer_a}}\"]}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('a batch without a charge answers 400', function () { pm.response.to.have.status(400); });",
+									"pm.test('the error asks for an invoice date', function () { pm.expect(pm.response.json().error).to.include('valid invoice date'); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "batch: an invalid invoice date is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/ar-invoices/batch",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administrationId\": \"{{administration_id}}\", \"batchId\": \"{{batch_ref}}\", \"customerIds\": [\"{{customer_a}}\", \"{{customer_b}}\"], \"charge\": {\"invoiceDate\": \"2026-13-45\", \"lines\": [{\"description\": \"Advies\", \"quantity\": 2, \"unitPrice\": 100, \"vatRate\": 21}, {\"description\": \"Boek\", \"quantity\": 1, \"unitPrice\": 50, \"vatRate\": 9}]}}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('batch: an invalid invoice date is refused', function () { pm.response.to.have.status(400); });",
+									"pm.test('the error says why', function () { pm.expect(pm.response.json().error).to.include(\"valid invoice date\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "batch: a due date before the invoice date is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/ar-invoices/batch",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administrationId\": \"{{administration_id}}\", \"batchId\": \"{{batch_ref}}\", \"customerIds\": [\"{{customer_a}}\", \"{{customer_b}}\"], \"charge\": {\"invoiceDate\": \"2026-12-10\", \"dueDate\": \"2026-12-01\", \"lines\": [{\"description\": \"Advies\", \"quantity\": 2, \"unitPrice\": 100, \"vatRate\": 21}, {\"description\": \"Boek\", \"quantity\": 1, \"unitPrice\": 50, \"vatRate\": 9}]}}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('batch: a due date before the invoice date is refused', function () { pm.response.to.have.status(400); });",
+									"pm.test('the error says why', function () { pm.expect(pm.response.json().error).to.include(\"on or after the invoice date\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "batch: a charge without lines is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/ar-invoices/batch",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administrationId\": \"{{administration_id}}\", \"batchId\": \"{{batch_ref}}\", \"customerIds\": [\"{{customer_a}}\", \"{{customer_b}}\"], \"charge\": {\"invoiceDate\": \"2026-12-01\", \"lines\": []}}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('batch: a charge without lines is refused', function () { pm.response.to.have.status(400); });",
+									"pm.test('the error says why', function () { pm.expect(pm.response.json().error).to.include(\"at least one line\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "batch: a line without a description is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/ar-invoices/batch",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administrationId\": \"{{administration_id}}\", \"batchId\": \"{{batch_ref}}\", \"customerIds\": [\"{{customer_a}}\", \"{{customer_b}}\"], \"charge\": {\"invoiceDate\": \"2026-12-01\", \"lines\": [{\"description\": \"\", \"quantity\": 1, \"unitPrice\": 10, \"vatRate\": 21}]}}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('batch: a line without a description is refused', function () { pm.response.to.have.status(400); });",
+									"pm.test('the error says why', function () { pm.expect(pm.response.json().error).to.include(\"description and a price\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "batch: a zero price is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/ar-invoices/batch",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administrationId\": \"{{administration_id}}\", \"batchId\": \"{{batch_ref}}\", \"customerIds\": [\"{{customer_a}}\", \"{{customer_b}}\"], \"charge\": {\"invoiceDate\": \"2026-12-01\", \"lines\": [{\"description\": \"Gratis\", \"quantity\": 1, \"unitPrice\": 0, \"vatRate\": 21}]}}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('batch: a zero price is refused', function () { pm.response.to.have.status(400); });",
+									"pm.test('the error says why', function () { pm.expect(pm.response.json().error).to.include(\"description and a price\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "batch: a VAT rate over 100 is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/ar-invoices/batch",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administrationId\": \"{{administration_id}}\", \"batchId\": \"{{batch_ref}}\", \"customerIds\": [\"{{customer_a}}\", \"{{customer_b}}\"], \"charge\": {\"invoiceDate\": \"2026-12-01\", \"lines\": [{\"description\": \"Advies\", \"quantity\": 1, \"unitPrice\": 10, \"vatRate\": 101}]}}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('batch: a VAT rate over 100 is refused', function () { pm.response.to.have.status(400); });",
+									"pm.test('the error says why', function () { pm.expect(pm.response.json().error).to.include(\"between 0 and 100\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "batch: a non-numeric quantity is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/ar-invoices/batch",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administrationId\": \"{{administration_id}}\", \"batchId\": \"{{batch_ref}}\", \"customerIds\": [\"{{customer_a}}\", \"{{customer_b}}\"], \"charge\": {\"invoiceDate\": \"2026-12-01\", \"lines\": [{\"description\": \"Advies\", \"quantity\": \"veel\", \"unitPrice\": 10, \"vatRate\": 21}]}}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('batch: a non-numeric quantity is refused', function () { pm.response.to.have.status(400); });",
+									"pm.test('the error says why', function () { pm.expect(pm.response.json().error).to.include(\"number for quantity\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "batch: a batch reference with a space is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/ar-invoices/batch",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administrationId\": \"{{administration_id}}\", \"batchId\": \"bad ref\", \"customerIds\": [\"{{customer_a}}\", \"{{customer_b}}\"], \"charge\": {\"invoiceDate\": \"2026-12-01\", \"lines\": [{\"description\": \"Advies\", \"quantity\": 2, \"unitPrice\": 100, \"vatRate\": 21}, {\"description\": \"Boek\", \"quantity\": 1, \"unitPrice\": 50, \"vatRate\": 9}]}}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('batch: a batch reference with a space is refused', function () { pm.response.to.have.status(400); });",
+									"pm.test('the error says why', function () { pm.expect(pm.response.json().error).to.include(\"letters, digits\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "batch: more than 200 customers is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/ar-invoices/batch",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administrationId\": \"{{administration_id}}\", \"batchId\": \"{{batch_ref}}\", \"customerIds\": [\"c0\", \"c1\", \"c2\", \"c3\", \"c4\", \"c5\", \"c6\", \"c7\", \"c8\", \"c9\", \"c10\", \"c11\", \"c12\", \"c13\", \"c14\", \"c15\", \"c16\", \"c17\", \"c18\", \"c19\", \"c20\", \"c21\", \"c22\", \"c23\", \"c24\", \"c25\", \"c26\", \"c27\", \"c28\", \"c29\", \"c30\", \"c31\", \"c32\", \"c33\", \"c34\", \"c35\", \"c36\", \"c37\", \"c38\", \"c39\", \"c40\", \"c41\", \"c42\", \"c43\", \"c44\", \"c45\", \"c46\", \"c47\", \"c48\", \"c49\", \"c50\", \"c51\", \"c52\", \"c53\", \"c54\", \"c55\", \"c56\", \"c57\", \"c58\", \"c59\", \"c60\", \"c61\", \"c62\", \"c63\", \"c64\", \"c65\", \"c66\", \"c67\", \"c68\", \"c69\", \"c70\", \"c71\", \"c72\", \"c73\", \"c74\", \"c75\", \"c76\", \"c77\", \"c78\", \"c79\", \"c80\", \"c81\", \"c82\", \"c83\", \"c84\", \"c85\", \"c86\", \"c87\", \"c88\", \"c89\", \"c90\", \"c91\", \"c92\", \"c93\", \"c94\", \"c95\", \"c96\", \"c97\", \"c98\", \"c99\", \"c100\", \"c101\", \"c102\", \"c103\", \"c104\", \"c105\", \"c106\", \"c107\", \"c108\", \"c109\", \"c110\", \"c111\", \"c112\", \"c113\", \"c114\", \"c115\", \"c116\", \"c117\", \"c118\", \"c119\", \"c120\", \"c121\", \"c122\", \"c123\", \"c124\", \"c125\", \"c126\", \"c127\", \"c128\", \"c129\", \"c130\", \"c131\", \"c132\", \"c133\", \"c134\", \"c135\", \"c136\", \"c137\", \"c138\", \"c139\", \"c140\", \"c141\", \"c142\", \"c143\", \"c144\", \"c145\", \"c146\", \"c147\", \"c148\", \"c149\", \"c150\", \"c151\", \"c152\", \"c153\", \"c154\", \"c155\", \"c156\", \"c157\", \"c158\", \"c159\", \"c160\", \"c161\", \"c162\", \"c163\", \"c164\", \"c165\", \"c166\", \"c167\", \"c168\", \"c169\", \"c170\", \"c171\", \"c172\", \"c173\", \"c174\", \"c175\", \"c176\", \"c177\", \"c178\", \"c179\", \"c180\", \"c181\", \"c182\", \"c183\", \"c184\", \"c185\", \"c186\", \"c187\", \"c188\", \"c189\", \"c190\", \"c191\", \"c192\", \"c193\", \"c194\", \"c195\", \"c196\", \"c197\", \"c198\", \"c199\", \"c200\"], \"charge\": {\"invoiceDate\": \"2026-12-01\", \"lines\": [{\"description\": \"Advies\", \"quantity\": 2, \"unitPrice\": 100, \"vatRate\": 21}, {\"description\": \"Boek\", \"quantity\": 1, \"unitPrice\": 50, \"vatRate\": 9}]}}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('batch: more than 200 customers is refused', function () { pm.response.to.have.status(400); });",
+									"pm.test('the error says why', function () { pm.expect(pm.response.json().error).to.include(\"at most 200\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "batch: a missing administration is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/ar-invoices/batch",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administrationId\": \"\", \"batchId\": \"{{batch_ref}}\", \"customerIds\": [\"{{customer_a}}\", \"{{customer_b}}\"], \"charge\": {\"invoiceDate\": \"2026-12-01\", \"lines\": [{\"description\": \"Advies\", \"quantity\": 2, \"unitPrice\": 100, \"vatRate\": 21}, {\"description\": \"Boek\", \"quantity\": 1, \"unitPrice\": 50, \"vatRate\": 9}]}}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('batch: a missing administration is refused', function () { pm.response.to.have.status(400); });",
+									"pm.test('the error says why', function () { pm.expect(pm.response.json().error).to.include(\"administrationId is required\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "batch: an administration outside the caller is not found",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/ar-invoices/batch",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administrationId\": \"newman-success27-nobody\", \"batchId\": \"{{batch_ref}}\", \"customerIds\": [\"{{customer_a}}\", \"{{customer_b}}\"], \"charge\": {\"invoiceDate\": \"2026-12-01\", \"lines\": [{\"description\": \"Advies\", \"quantity\": 2, \"unitPrice\": 100, \"vatRate\": 21}, {\"description\": \"Boek\", \"quantity\": 1, \"unitPrice\": 50, \"vatRate\": 9}]}}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('batch: an administration outside the caller is not found', function () { pm.response.to.have.status(404); });",
+									"pm.test('the error says why', function () { pm.expect(pm.response.json().error).to.include(\"Administration not found\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "batch: anonymous is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/ar-invoices/batch",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administrationId\": \"{{administration_id}}\", \"batchId\": \"{{batch_ref}}\", \"customerIds\": [\"{{customer_a}}\", \"{{customer_b}}\"], \"charge\": {\"invoiceDate\": \"2026-12-01\", \"lines\": [{\"description\": \"Advies\", \"quantity\": 2, \"unitPrice\": 100, \"vatRate\": 21}, {\"description\": \"Boek\", \"quantity\": 1, \"unitPrice\": 50, \"vatRate\": 9}]}}"
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('an anonymous batch answers 401', function () { pm.response.to.have.status(401); });"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Teardown",
+			"item": [
+				{
+					"name": "delete invoice A",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/ARInvoice/{{inv_a}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('deleted or already gone', function () { pm.expect(pm.response.code).to.be.oneOf([200,204,404]); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "delete invoice B",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/ARInvoice/{{inv_b}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('deleted or already gone', function () { pm.expect(pm.response.code).to.be.oneOf([200,204,404]); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "delete issued invoice",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/ARInvoice/{{inv_issued}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('deleted or already gone', function () { pm.expect(pm.response.code).to.be.oneOf([200,204,404]); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "delete batch",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/InvoiceBatch/{{batch_obj}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('deleted or already gone', function () { pm.expect(pm.response.code).to.be.oneOf([200,204,404]); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "delete customer A",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/CustomerMaster/{{customer_a}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('deleted or already gone', function () { pm.expect(pm.response.code).to.be.oneOf([200,204,404]); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "delete customer B",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/CustomerMaster/{{customer_b}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('deleted or already gone', function () { pm.expect(pm.response.code).to.be.oneOf([200,204,404]); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "delete customer X",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/CustomerMaster/{{customer_x}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('deleted or already gone', function () { pm.expect(pm.response.code).to.be.oneOf([200,204,404]); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "delete membership",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/AdministrationMembership/{{membership_id}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('deleted or already gone', function () { pm.expect(pm.response.code).to.be.oneOf([200,204,404]); });"
+								]
+							}
+						}
+					]
+				}
+			]
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:8080"
+		},
+		{
+			"key": "admin_user",
+			"value": "admin"
+		},
+		{
+			"key": "admin_password",
+			"value": "admin"
+		},
+		{
+			"key": "admin_token",
+			"value": ""
+		},
+		{
+			"key": "administration_id",
+			"value": ""
+		},
+		{
+			"key": "membership_id",
+			"value": ""
+		},
+		{
+			"key": "customer_a",
+			"value": ""
+		},
+		{
+			"key": "customer_b",
+			"value": ""
+		},
+		{
+			"key": "customer_x",
+			"value": ""
+		},
+		{
+			"key": "batch_ref",
+			"value": ""
+		},
+		{
+			"key": "batch_obj",
+			"value": ""
+		},
+		{
+			"key": "inv_a",
+			"value": ""
+		},
+		{
+			"key": "inv_b",
+			"value": ""
+		},
+		{
+			"key": "batch2_ref",
+			"value": ""
+		},
+		{
+			"key": "inv_issued",
+			"value": ""
+		}
+	]
+}

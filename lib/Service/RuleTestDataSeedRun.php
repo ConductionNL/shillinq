@@ -357,7 +357,7 @@ final class RuleTestDataSeedRun {
 	private static function tax(array $invoice): array {
 		$net = (float) ($invoice['netAmount'] ?? 0);
 		$vat = (float) ($invoice['vatAmount'] ?? 0);
-		if (Cents::of(amount: $vat) === 0) {
+		if (Cents::fromEuros(amount: $vat) === 0) {
 			return ['net' => $net, 'vat' => $vat, 'category' => 'Z', 'rate' => 0.0];
 		}
 

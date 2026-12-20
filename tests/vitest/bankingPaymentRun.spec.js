@@ -141,7 +141,9 @@ describe('Block payment and Release payment', () => {
 					url: `/apps/shillinq/api/v1/payment-blocks/${schema}/@objectId`,
 				})
 			}
-			expect(block.props.config.confirm.request.body).toEqual({ blocked: true })
+			expect(block.props.config.confirm.request.body).toEqual({
+				blocked: true,
+			})
 			expect(release.props.config.confirm.request.body).toEqual({
 				blocked: false,
 			})
@@ -156,7 +158,9 @@ describe('Block payment and Release payment', () => {
 				value: true,
 			})
 			expect(registryJs).not.toContain('PaymentBlockModal')
-			expect(config.widgets.find((w) => w.type === 'data').content.include).toEqual(
+			expect(
+				config.widgets.find((w) => w.type === 'data').content.include,
+			).toEqual(
 				expect.arrayContaining(['paymentBlocked', 'paymentBlockReason']),
 			)
 		},

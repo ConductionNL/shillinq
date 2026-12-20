@@ -79,6 +79,7 @@ commitment logic.
   `vrije_ruimte` decrease by EUR 75.000 (via the existing `BudgetBlocker`)
 
 #### Scenario: Materialisation is idempotent on transition replay
+@e2e exclude covered by tests/Unit/Service/Commitment/CommitmentMaterialisationServiceTest.php::testMaterialisationIsIdempotent (phpunit)
 
 - GIVEN a `PurchaseOrder` that already materialised a `Verplichting`
 - WHEN the `approved` transition is re-emitted for the same PO id
@@ -326,11 +327,15 @@ MUST NOT carry a line twice.
 - THEN V-2026-0120 has a 2027 line of EUR 18,000 and its 2026 line is closed
 - AND the preview listed V-2026-0120 as a shortfall of EUR 8,000 on the 2027 budget
 
+@e2e exclude covered by tests/Unit/Commitment/CommitmentYearEndTest.php::testOpenCommitmentsCarryOverOnce (phpunit)
+
 #### Scenario: A second run changes nothing
 
 - GIVEN the 2026 carry-over has run
 - WHEN the controller runs it again for 2026
 - THEN the preview shows no open lines and nothing is written
+
+@e2e exclude covered by tests/Unit/Commitment/CommitmentYearEndTest.php::testOpenCommitmentsCarryOverOnce (phpunit)
 
 ### Requirement: The spending mandate is namespaced (REQ-VPA-035)
 

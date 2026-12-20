@@ -31,7 +31,7 @@ final class DeferredListenerContext {
 	 *
 	 * @param string|null                      $userId  Acting user.
 	 * @param string|null                      $orgUuid Acting organisation.
-	 * @param array<int, array<string, mixed>> $entries Buffered entries.
+	 * @param array<int, array<array-key, mixed>> $entries Buffered entries.
 	 */
 	public function __construct(
 		private readonly ?string $userId,
@@ -64,7 +64,7 @@ final class DeferredListenerContext {
 	/**
 	 * Return the buffered entries.
 	 *
-	 * @return array<int, array<string, mixed>>
+	 * @return array<int, array<array-key, mixed>>
 	 */
 	public function getEntries(): array {
 		return $this->entries;
@@ -74,7 +74,7 @@ final class DeferredListenerContext {
 	/**
 	 * Serialise back to job arguments.
 	 *
-	 * @return array<string, mixed>
+	 * @return array<array-key, mixed>
 	 */
 	public function toJobArguments(): array {
 		return [

@@ -41,7 +41,10 @@ import {
 	openIntegriqStore,
 } from './utils/integriqConnections.js'
 import { openRecalculateInvestmentDeductions } from './utils/investmentDeductionActions.js'
-import { openInvoiceBatchCreate, sendSelectedInvoices } from './utils/invoiceBatchActions.js'
+import {
+	openInvoiceBatchCreate,
+	sendSelectedInvoices,
+} from './utils/invoiceBatchActions.js'
 import { openInvoiceGenerateWizard } from './utils/invoiceGenerateWizard.js'
 import { openRegenerateKnownCosts } from './utils/knownCostActions.js'
 import { openLedgerSealCheck } from './utils/ledgerSealApi.js'
@@ -58,7 +61,10 @@ import {
 	openPayeeRelation,
 	openRelationsExport,
 } from './utils/relationActions.js'
-import { createSalesOrderFromQuote, invoiceSalesOrder } from './utils/salesOrderActions.js'
+import {
+	createSalesOrderFromQuote,
+	invoiceSalesOrder,
+} from './utils/salesOrderActions.js'
 import {
 	openMeterReadingImport,
 	rateMeterReadings,

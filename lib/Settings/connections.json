@@ -128,6 +128,14 @@
             "reportedOnly": true,
             "unconfiguredMessage": "Not checked yet. Shillinq reports which adapter answers here once a day.",
             "sourceTemplate": "mollie-payments"
+        },
+        {
+            "key": "eboekhouden",
+            "title": "e-Boekhouden.nl",
+            "description": "Read-only accounting source for a parallel run: ledger accounts, relations and mutations pulled from e-Boekhouden.nl into an import batch.",
+            "order": 160,
+            "unconfiguredMessage": "Not set up yet. Link the e-Boekhouden.nl source in Integriq to pull the books into an import batch.",
+            "sourceTemplate": "eboekhouden"
         }
     ]
 }

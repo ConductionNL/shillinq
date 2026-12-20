@@ -247,7 +247,7 @@ class BillablePeriodInvoiceService implements BillablePeriodInvoiceServiceInterf
 		return [
 			'description'    => $description,
 			'quantity'       => $quantity,
-			'unitPriceCents' => Cents::of(amount: $unitPrice),
+			'unitPriceCents' => Cents::fromEuros(amount: $unitPrice),
 		];
 	}//end normaliseLine()
 

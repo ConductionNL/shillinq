@@ -25,7 +25,8 @@ namespace OCA\Shillinq\Tests\Unit\Guard;
 use OCA\Shillinq\Guard\JournalVoidGuard;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
-use Psr\Container\ContainerInterface;
+use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\Shillinq\Tests\Support\DelegatesObjectService;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -34,6 +35,8 @@ use Psr\Log\LoggerInterface;
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
 class JournalVoidGuardGoldenTest extends TestCase {
+	use DelegatesObjectService;
+
 
 	/**
 	 * Recorded calls in order.
@@ -101,13 +104,7 @@ class JournalVoidGuardGoldenTest extends TestCase {
 				return $this->reversals;
 			}//end findAll()
 		};
-		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->willReturnCallback(
-			function (string $id) use ($store): object {
-				$this->calls[] = ['get', $id];
-				return $store;
-			}
-		);
+		$objectService = $this->objectServiceOver($store);
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn('');
 		$logger = $this->createMock(LoggerInterface::class);
@@ -119,7 +116,7 @@ class JournalVoidGuardGoldenTest extends TestCase {
 			);
 		}
 
-		return (new JournalVoidGuard($container, $appConfig, $logger))->requireReversedGLTransaction($journal);
+		return (new JournalVoidGuard($objectService, $appConfig, $logger))->requireReversedGLTransaction($journal);
 	}//end check()
 
 	/**
@@ -144,7 +141,6 @@ class JournalVoidGuardGoldenTest extends TestCase {
 		self::assertTrue(condition: $this->check(journal: ['glTransactionId' => 12, 'journalNumber' => 'J1'], reversals: [['id' => 'r']]));
 		self::assertSame(
 			expected: [
-				['get', 'OCA\OpenRegister\Service\ObjectService'],
 				['setRegister', 'shillinq'],
 				['setSchema', 'GLTransaction'],
 				['findAll', ['filters' => ['reversesTransactionId' => '12'], 'limit' => 1]],
@@ -154,15 +150,13 @@ class JournalVoidGuardGoldenTest extends TestCase {
 	}//end testReversedPermits()
 
 	/**
-	 * No reversal, or a non-array answer, refuses with the info line; a failure refuses with the error line.
+	 * No reversal refuses with the info line; a failure refuses with the error line.
 	 *
 	 * @return void
 	 */
 	public function testNotReversedAndFailure(): void {
 		self::assertFalse(condition: $this->check(journal: ['glTransactionId' => 'g1', 'journalNumber' => 'J2'], reversals: []));
 		$line = ['info', 'JournalVoidGuard: void denied — storneer eerst de grootboektransactie', ['journalNumber' => 'J2', 'glTransactionId' => 'g1']];
-		self::assertSame(expected: $line, actual: end($this->calls));
-		self::assertFalse(condition: $this->check(journal: ['glTransactionId' => 'g1', 'journalNumber' => 'J2'], reversals: 'x'));
 		self::assertSame(expected: $line, actual: end($this->calls));
 		self::assertFalse(condition: $this->check(journal: ['glTransactionId' => 'g1'], reversals: new \RuntimeException('db')));
 		$actual = end($this->calls);

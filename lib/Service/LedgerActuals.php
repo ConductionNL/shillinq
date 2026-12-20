@@ -117,7 +117,7 @@ final class LedgerActuals {
 	 * @return int The signed cents.
 	 */
 	private function signedCents(array $line): int {
-		$cents = Cents::of(amount: ($line['amount'] ?? 0));
+		$cents = Cents::fromEuros(amount: ($line['amount'] ?? 0));
 		if ((string)($line['side'] ?? 'debit') === 'credit') {
 			return -$cents;
 		}

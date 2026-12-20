@@ -19,7 +19,10 @@ import BankLineMatchModal from '../../src/modals/BankLineMatchModal.vue'
 vi.mock('@nextcloud/axios', () => ({ default: { post: vi.fn() } }))
 vi.mock('@nextcloud/dialogs', () => ({ showSuccess: vi.fn() }))
 vi.mock('@nextcloud/event-bus', () => ({ emit: vi.fn() }))
-vi.mock('@nextcloud/l10n', () => ({ translate: (app, text, vars = {}) => `${app}:` + text.replace(/\{(\w+)\}/g, (m, key) => String(vars[key])) }))
+vi.mock('@nextcloud/l10n', () => ({
+	translate: (app, text, vars = {}) =>
+		`${app}:` + text.replace(/\{(\w+)\}/g, (m, key) => String(vars[key])),
+}))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (url) => '/index.php' + url }))
 
 /**
@@ -28,7 +31,11 @@ vi.mock('@nextcloud/router', () => ({ generateUrl: (url) => '/index.php' + url }
  * @return {object}
  */
 function modal() {
-	const self = { ...BankLineMatchModal.data.call({}), line: { id: 'bl/1' }, closed: [] }
+	const self = {
+		...BankLineMatchModal.data.call({}),
+		line: { id: 'bl/1' },
+		closed: [],
+	}
 	for (const [name, method] of Object.entries(BankLineMatchModal.methods)) {
 		self[name] = method.bind(self)
 	}
@@ -54,10 +61,16 @@ describe('BankLineMatchModal confirm', () => {
 
 		await vm.confirm()
 
-		expect(axios.post).toHaveBeenCalledWith(URL, { targets: [{ id: 'inv-1', amount: 10 }] })
+		expect(axios.post).toHaveBeenCalledWith(URL, {
+			targets: [{ id: 'inv-1', amount: 10 }],
+		})
 		expect(showSuccess).toHaveBeenCalledWith('shillinq:Bank line matched.')
 		expect(emit).toHaveBeenCalledWith('cn:page:refresh', {})
-		expect([vm.closed, vm.submitting, vm.error]).toEqual([[['close', { remainder: 0 }]], false, ''])
+		expect([vm.closed, vm.submitting, vm.error]).toEqual([
+			[['close', { remainder: 0 }]],
+			false,
+			'',
+		])
 	})
 
 	it('books against a ledger account and words a part payment', async () => {
@@ -71,13 +84,25 @@ describe('BankLineMatchModal confirm', () => {
 
 		await vm.confirm()
 
-		expect(axios.post).toHaveBeenCalledWith(URL, { ledgerAccount: { accountNumber: '4000', vatRate: 0, vatAccountNumber: '', description: 'Bankkosten' } })
-		expect(showSuccess).toHaveBeenCalledWith('shillinq:Part payment recorded, EUR 12.5 remains open.')
+		expect(axios.post).toHaveBeenCalledWith(URL, {
+			ledgerAccount: {
+				accountNumber: '4000',
+				vatRate: 0,
+				vatAccountNumber: '',
+				description: 'Bankkosten',
+			},
+		})
+		expect(showSuccess).toHaveBeenCalledWith(
+			'shillinq:Part payment recorded, EUR 12.5 remains open.',
+		)
 	})
 
 	it('shows the server message, or the generic one, and does not close', async () => {
 		const errors = []
-		for (const failure of [{ response: { data: { message: 'Already matched' } } }, new Error('x')]) {
+		for (const failure of [
+			{ response: { data: { message: 'Already matched' } } },
+			new Error('x'),
+		]) {
 			axios.post.mockRejectedValueOnce(failure)
 			const vm = modal()
 			vm.tab = 'invoices'
@@ -85,7 +110,10 @@ describe('BankLineMatchModal confirm', () => {
 			errors.push([vm.error, vm.closed.length, vm.submitting])
 		}
 
-		expect(errors).toEqual([['Already matched', 0, false], ['shillinq:The bank line could not be matched.', 0, false]])
+		expect(errors).toEqual([
+			['Already matched', 0, false],
+			['shillinq:The bank line could not be matched.', 0, false],
+		])
 		expect(emit).not.toHaveBeenCalled()
 	})
 

@@ -142,7 +142,7 @@ class VATReturnService implements VATReturnServiceInterface {
 		// The BTW return is a Dutch filing: refuse an administration kept under other rules (REQ-LFL-004).
 		$this->jurisdiction()->assertIs(administrationId: $administrationId, output: 'Dutch VAT return');
 
-		[$startDate, $endDate] = $this->resolvePeriodBounds(period: $period, periodYear: $periodYear, periodNumber: $periodNumber);
+		[$startDate, $endDate] = $this->resolvePeriodBounds(spec: ['period' => $period, 'year' => $periodYear, 'number' => $periodNumber]);
 
 		// REQ-TVRB-003: a member of a VAT fiscal unity files no return of its own in a period the unity covers.
 		$unity = $this->unityResolver()->covering(administrationId: $administrationId, startDate: $startDate, endDate: $endDate);
@@ -150,7 +150,7 @@ class VATReturnService implements VATReturnServiceInterface {
 			throw new VatFiscalUnityMemberException(unityName: VatFiscalUnityResolver::nameOf(unity: $unity['unity']));
 		}
 
-		$returnNumber = $this->buildReturnNumber(periodYear: $periodYear, periodNumber: $periodNumber, period: $period, regime: $regime);
+		$returnNumber = $this->buildReturnNumber(spec: ['period' => $period, 'year' => $periodYear, 'number' => $periodNumber], regime: $regime);
 		$vatReturn = [
 			'returnNumber' => $returnNumber,
 			'period' => $period,
@@ -226,7 +226,7 @@ class VATReturnService implements VATReturnServiceInterface {
 			return $this->writeKorTotals(returnId: $returnId);
 		}
 
-		$scan = $this->scanRubrieken(administrationId: $administrationId, startDate: $startDate, endDate: $endDate);
+		$scan = $this->scanRubrieken(window: ['administrationId' => $administrationId, 'startDate' => $startDate, 'endDate' => $endDate]);
 		$scope = new VatReturnScope(returnId: $returnId, administrationId: $administrationId);
 
 		return $this->persistScan(scope: $scope, scan: $scan);
@@ -286,7 +286,7 @@ class VATReturnService implements VATReturnServiceInterface {
 	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-2.1
 	 */
 	public function computeCurrentDeclarations(string $administrationId, string $startDate, string $endDate): array {
-		$scan = $this->scanRubrieken(administrationId: $administrationId, startDate: $startDate, endDate: $endDate);
+		$scan = $this->scanRubrieken(window: ['administrationId' => $administrationId, 'startDate' => $startDate, 'endDate' => $endDate]);
 		$result = [];
 		foreach ($scan['declarationsByKey'] as $group) {
 			$result[] = [
@@ -321,7 +321,7 @@ class VATReturnService implements VATReturnServiceInterface {
 	 * @spec openspec/changes/archive/2026-11-24-tax-vat-position-and-suppletie/tasks.md#task-1.1
 	 */
 	public function positionByBox(string $administrationId, string $startDate, string $endDate): array {
-		$scan = $this->scanRubrieken(administrationId: $administrationId, startDate: $startDate, endDate: $endDate);
+		$scan = $this->scanRubrieken(window: ['administrationId' => $administrationId, 'startDate' => $startDate, 'endDate' => $endDate]);
 
 		$boxes = [];
 		foreach ($scan['declarationsByKey'] as $group) {
@@ -430,13 +430,13 @@ class VATReturnService implements VATReturnServiceInterface {
 	 * `computeCurrentDeclarations()` (read-only), so the derivation exists
 	 * exactly once.
 	 *
-	 * @param string $administrationId Administration scope.
-	 * @param string $startDate Period start (inclusive, ISO-8601).
-	 * @param string $endDate Period end (inclusive, ISO-8601).
+	 * @param array{administrationId: string, startDate: string, endDate: string} $window Administration scope, period start and end (inclusive,
+	 *                                                                                    ISO-8601).
 	 *
 	 * @return array{declarationsByKey:array<string,array<string,mixed>>,totalVATCollectedCt:int,totalVATPaidCt:int,totalTaxableCt:int,lineNumber:int}
 	 */
-	private function scanRubrieken(string $administrationId, string $startDate, string $endDate): array {
+	private function scanRubrieken(array $window): array {
+		['administrationId' => $administrationId, 'startDate' => $startDate, 'endDate' => $endDate] = $window;
 		// REQ-TVRB-003: the representative of a VAT fiscal unity reads the lines of every member too.
 		$unity = $this->unityResolver()->covering(administrationId: $administrationId, startDate: $startDate, endDate: $endDate);
 		$administrationIds = [$administrationId];
@@ -447,11 +447,7 @@ class VATReturnService implements VATReturnServiceInterface {
 		$transactions = [];
 		$stampedLines = [];
 		foreach ($administrationIds as $scanned) {
-			$transactions += $this->fetchBookedTransactions(
-				administrationId: $scanned,
-				startDate: $startDate,
-				endDate: $endDate
-			);
+			$transactions += $this->fetchBookedTransactions(span: ['administrationId' => $scanned] + $window);
 			foreach ($this->fetchStampedLines(administrationId: $scanned) as $line) {
 				$stampedLines[] = ['administrationId' => $scanned] + $line;
 			}
@@ -742,20 +738,18 @@ class VATReturnService implements VATReturnServiceInterface {
 	/**
 	 * Resolve [startDate, endDate] for a period + year + number.
 	 *
-	 * @param string $period quarter | month | year.
-	 * @param int $periodYear Fiscal year.
-	 * @param int $periodNumber Period within year.
+	 * @param array{period: string, year: int, number: int} $spec The period (quarter | month | year), the fiscal year and the period within the year.
 	 *
 	 * @return array{0:string,1:string} [startDate, endDate] in ISO-8601.
 	 */
-	private function resolvePeriodBounds(string $period, int $periodYear, int $periodNumber): array {
-		if ($period === 'year') {
-			return [sprintf('%04d-01-01', $periodYear), sprintf('%04d-12-31', $periodYear)];
+	private function resolvePeriodBounds(array $spec): array {
+		if ($spec['period'] === 'year') {
+			return [sprintf('%04d-01-01', $spec['year']), sprintf('%04d-12-31', $spec['year'])];
 		}
 
-		if ($period === 'month') {
-			$monthNumber = max(1, min(12, $periodNumber));
-			$startDate = sprintf('%04d-%02d-01', $periodYear, $monthNumber);
+		if ($spec['period'] === 'month') {
+			$monthNumber = max(1, min(12, $spec['number']));
+			$startDate = sprintf('%04d-%02d-01', $spec['year'], $monthNumber);
 			$endTs = strtotime(datetime: sprintf('last day of %s', $startDate));
 			if ($endTs === false) {
 				throw new RuntimeException(sprintf('Cannot resolve month-end for %s', $startDate));
@@ -765,11 +759,11 @@ class VATReturnService implements VATReturnServiceInterface {
 		}
 
 		// Default = quarter.
-		$quarter = max(1, min(4, $periodNumber));
+		$quarter = max(1, min(4, $spec['number']));
 		$startM = (1 + (($quarter - 1) * 3));
 		$endM = ($startM + 2);
-		$startDate = sprintf('%04d-%02d-01', $periodYear, $startM);
-		$endTs = strtotime(datetime: sprintf('last day of %04d-%02d-01', $periodYear, $endM));
+		$startDate = sprintf('%04d-%02d-01', $spec['year'], $startM);
+		$endTs = strtotime(datetime: sprintf('last day of %04d-%02d-01', $spec['year'], $endM));
 		if ($endTs === false) {
 			throw new RuntimeException(sprintf('Cannot resolve quarter-end for %s', $startDate));
 		}
@@ -780,14 +774,13 @@ class VATReturnService implements VATReturnServiceInterface {
 	/**
 	 * Build a returnNumber identifier.
 	 *
-	 * @param int $periodYear Fiscal year.
-	 * @param int $periodNumber Period within year.
-	 * @param string $period quarter | month | year.
+	 * @param array{period: string, year: int, number: int} $spec The period (quarter | month | year), the fiscal year and the period within the year.
 	 * @param string $regime standard | kor | reverse-charge.
 	 *
 	 * @return string A NL-style identifier (e.g. NL-2026-Q1, NL-2026-M03-KOR).
 	 */
-	private function buildReturnNumber(int $periodYear, int $periodNumber, string $period, string $regime): string {
+	private function buildReturnNumber(array $spec, string $regime): string {
+		['period' => $period, 'year' => $periodYear, 'number' => $periodNumber] = $spec;
 		$tag = match ($period) {
 			'month' => sprintf('M%02d', $periodNumber),
 			'year' => 'Y',
@@ -963,6 +956,23 @@ class VATReturnService implements VATReturnServiceInterface {
 	}//end purgeChildren()
 
 	/**
+	 * Delete a VAT return. The caller checks first that it is a draft the
+	 * caller may reach.
+	 *
+	 * @param string $returnId The VATReturn id.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-vat-btw-filing/spec.md
+	 */
+	public function deleteReturn(string $returnId): void {
+		$this->objectService
+			->setRegister($this->register())
+			->setSchema('BtwAangifte')
+			->deleteObject(new ObjectDeletion(uuid: $returnId));
+	}//end deleteReturn()
+
+	/**
 	 * Look a VATReturn up by id, returning null when it genuinely does not exist.
 	 *
 	 * This is the ONLY correct way to resolve a BtwAangifte by id. OpenRegister's
@@ -1017,17 +1027,15 @@ class VATReturnService implements VATReturnServiceInterface {
 	 * is a posted transaction of its own that cancels it. A draft is not
 	 * booked.
 	 *
-	 * @param string $administrationId Administration scope.
-	 * @param string $startDate Period start (ISO-8601).
-	 * @param string $endDate Period end (ISO-8601).
+	 * @param array{administrationId: string, startDate: string, endDate: string} $span   Administration scope, period start and end (ISO-8601).
 	 *
 	 * @return array<string,array<string,mixed>> GLTransaction by id.
 	 */
-	private function fetchBookedTransactions(string $administrationId, string $startDate, string $endDate): array {
+	private function fetchBookedTransactions(array $span): array {
 		$rows = $this->objectService
 			->setRegister($this->register())
 			->setSchema('GLTransaction')
-			->findAll(['filters' => ['administrationId' => $administrationId]]);
+			->findAll(['filters' => ['administrationId' => $span['administrationId']]]);
 
 		$booked = [];
 		foreach ($rows as $row) {
@@ -1035,7 +1043,7 @@ class VATReturnService implements VATReturnServiceInterface {
 			$id = (string)($row['id'] ?? ($row['@self']['id'] ?? ''));
 			$date = substr((string)($row['postingDate'] ?? ''), 0, 10);
 			$state = (string)($row['state'] ?? '');
-			if ($id === '' || $date < $startDate || $date > $endDate || in_array($state, ['posted', 'reversed'], true) === false) {
+			if ($id === '' || $date < $span['startDate'] || $date > $span['endDate'] || in_array($state, ['posted', 'reversed'], true) === false) {
 				continue;
 			}
 
@@ -1180,6 +1188,6 @@ class VATReturnService implements VATReturnServiceInterface {
 	 * @return string The register slug.
 	 */
 	private function register(): string {
-		return RegisterSlug::of(config: $this->appConfig);
+		return RegisterSlug::fromConfig(config: $this->appConfig);
 	}//end register()
 }//end class

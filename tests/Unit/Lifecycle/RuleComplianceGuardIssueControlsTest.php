@@ -77,10 +77,15 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Shillinq\Standards\Checks\SustainabilityChecks
  * @uses \OCA\Shillinq\Standards\Checks\VatBbvLedgerTailChecks
  * @uses \OCA\Shillinq\Standards\Checks\VatChecks
+ * @uses \OCA\Shillinq\Standards\Checks\VatChargeAndRateChecks
  * @uses \OCA\Shillinq\Standards\Checks\VatReturnChecks
  * @uses \OCA\Shillinq\Standards\RuleCatalogue
  * @uses \OCA\Shillinq\Standards\Violation
  * @uses   \OCA\Shillinq\Support\Cents
+ * @uses \OCA\Shillinq\Standards\Checks\RemainingVatReturnFilingChecks
+ * @uses \OCA\Shillinq\Standards\Checks\TailCheckValues
+ * @uses \OCA\Shillinq\Standards\Checks\VatBreakdown
+ * @uses \OCA\Shillinq\Standards\Support\VatIdShape
  */
 class RuleComplianceGuardIssueControlsTest extends TestCase {
 	/**

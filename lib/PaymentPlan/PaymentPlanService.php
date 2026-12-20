@@ -572,8 +572,8 @@ class PaymentPlanService implements PaymentPlanServiceInterface {
 		$monthCents = 0;
 		$monthOpen = 0;
 		foreach ($this->allocator->instalments(planId: $planId) as $instalment) {
-			$amount = Cents::of(amount: ($instalment['amount'] ?? 0));
-			$paidCents = Cents::of(amount: ($instalment['paidAmount'] ?? 0));
+			$amount = Cents::fromEuros(amount: ($instalment['amount'] ?? 0));
+			$paidCents = Cents::fromEuros(amount: ($instalment['paidAmount'] ?? 0));
 			$paid += $paidCents;
 			if (str_starts_with((string)($instalment['dueDate'] ?? ''), $month) === true) {
 				$monthCents += $amount;

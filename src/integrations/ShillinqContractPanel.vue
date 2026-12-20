@@ -79,10 +79,7 @@
 <script>
 import { translate as t } from '@nextcloud/l10n'
 import { NcLoadingIcon } from '@nextcloud/vue'
-import {
-	CONTRACTS_DATA_LEAF,
-	formatAmount,
-} from './leafApi.js'
+import { CONTRACTS_DATA_LEAF, formatAmount } from './leafApi.js'
 import { leafHostPanelMixin } from './leafHostPanel.js'
 import { leafReportMixin } from './leafReport.js'
 
@@ -155,7 +152,9 @@ export default {
 		async load() {
 			await this.readHostLeaf(CONTRACTS_DATA_LEAF, {
 				apply: (envelope) => {
-					this.contracts = Array.isArray(envelope.items) ? envelope.items : []
+					this.contracts = Array.isArray(envelope.items)
+						? envelope.items
+						: []
 				},
 				failedText: () => t('shillinq', 'The contract could not be read.'),
 			})

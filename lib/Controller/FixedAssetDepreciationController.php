@@ -178,7 +178,7 @@ class FixedAssetDepreciationController extends Controller {
 		$total = 0;
 		$out = [];
 		foreach ($rows as $row) {
-			$total += Cents::of(amount: $row['amount']);
+			$total += Cents::fromEuros(amount: $row['amount']);
 			$out[] = ['period' => $row['period'], 'amount' => $row['amount']];
 		}
 

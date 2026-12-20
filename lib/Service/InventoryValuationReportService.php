@@ -342,7 +342,7 @@ class InventoryValuationReportService implements InventoryValuationReportService
 		foreach ($this->rawReceipts(location: $window->location) as $move) {
 			$postedAt = $this->moveReplay()->postedAtOf(move: $move);
 			if ($postedAt !== '' && strcmp($postedAt, $window->fromCut) > 0 && strcmp($postedAt, $window->toCut) <= 0) {
-				$cents += Cents::of(amount: ((float)($move['quantity'] ?? 0)) * ((float)($move['unitCost'] ?? 0)));
+				$cents += Cents::fromEuros(amount: ((float)($move['quantity'] ?? 0)) * ((float)($move['unitCost'] ?? 0)));
 			}
 		}
 
@@ -678,6 +678,6 @@ class InventoryValuationReportService implements InventoryValuationReportService
 	 * @return string
 	 */
 	private function register(): string {
-		return RegisterSlug::of(config: $this->appConfig);
+		return RegisterSlug::fromConfig(config: $this->appConfig);
 	}//end register()
 }//end class

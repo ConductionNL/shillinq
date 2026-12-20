@@ -25,7 +25,8 @@ namespace OCA\Shillinq\Tests\Unit\Guard;
 use OCA\Shillinq\Guard\InventoryScanGuard;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
-use Psr\Container\ContainerInterface;
+use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\Shillinq\Tests\Support\DelegatesObjectService;
 use Psr\Log\LoggerInterface;
 use stdClass;
 
@@ -33,17 +34,19 @@ use stdClass;
  * @covers \OCA\Shillinq\Guard\InventoryScanGuard
  */
 final class InventoryScanGuardFailClosedTest extends TestCase {
+	use DelegatesObjectService;
+
 
 	public function testAnUnexpectedErrorDeniesTheSaveAndIsLoggedWithTheTransactionId(): void {
-		$container = $this->createMock(ContainerInterface::class);
-		$container->expects(self::never())->method('get');
+		$objectService = $this->createMock(ObjectServiceInterface::class);
+		$this->forbidObjectServiceCalls($objectService);
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects(self::once())->method('error')->with(
 			'InventoryScanGuard: validateOperation failed — denying save (fail-closed)',
 			self::callback(fn (array $context): bool => $context['transactionId'] === 'tx-7' && $context['exception'] !== '')
 		);
 
-		$guard = new InventoryScanGuard(container: $container, appConfig: $this->createMock(IAppConfig::class), logger: $logger);
+		$guard = new InventoryScanGuard(objectService: $objectService, appConfig: $this->createMock(IAppConfig::class), logger: $logger);
 
 		self::assertFalse($guard->validateOperation(['transactionId' => 'tx-7', 'state' => new stdClass()]));
 	}
@@ -56,7 +59,7 @@ final class InventoryScanGuardFailClosedTest extends TestCase {
 		);
 
 		$guard = new InventoryScanGuard(
-			container: $this->createMock(ContainerInterface::class),
+			objectService: $this->createMock(ObjectServiceInterface::class),
 			appConfig: $this->createMock(IAppConfig::class),
 			logger: $logger
 		);

@@ -50,6 +50,8 @@ classification with a mandatory rationale field.
 - **WHEN** the asset is classified
 - **THEN** the system SHALL display "EIA: eligible (code 251701 matches, amount ≥ EUR 2.5k)"
 
+@e2e exclude covered by tests/Unit/Guard/InvesteringsaftrekEligibilityGoldenTest.php::testClassification (phpunit)
+
 #### Scenario: KIA tier classification shows marginal effect
 
 - **GIVEN** assets with total `kiaJaartotaal: EUR 65.000` and a new asset
@@ -123,6 +125,8 @@ system SHALL compute both and recommend the higher net-present-value option
 - **WHEN** the boekhouder tries to claim both EIA and MIA
 - **THEN** the system SHALL refuse; warning MUST display "Art. 3.42 lid 7:
   EIA and MIA cannot be combined on the same asset. Choose one."
+
+@e2e exclude covered by tests/Unit/Guard/InvesteringsaftrekEligibilityGoldenTest.php::testCumulation (phpunit)
 
 ### REQ-INV-005: KIA tier calculation at boekjaar level
 

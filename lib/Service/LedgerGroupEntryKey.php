@@ -41,7 +41,7 @@ final class LedgerGroupEntryKey {
 	 *
 	 * @spec openspec/changes/budget-core-schema/specs/budget-core-schema/spec.md#req-bcs-008
 	 */
-	public static function of(mixed $entry): ?string {
+	public static function fromEntry(mixed $entry): ?string {
 		if ($entry === null) {
 			return null;
 		}
@@ -58,5 +58,5 @@ final class LedgerGroupEntryKey {
 
 		return null;
 
-	}//end of()
+	}//end fromEntry()
 }//end class

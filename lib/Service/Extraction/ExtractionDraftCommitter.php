@@ -28,8 +28,8 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Service\Extraction;
 
+use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\GlAccountSuggestionClientInterface;
-use Psr\Container\ContainerInterface;
 
 /**
  * Saves a corrected extraction draft and feeds its booking back.
@@ -46,11 +46,11 @@ class ExtractionDraftCommitter {
 	/**
 	 * Constructor.
 	 *
-	 * @param ContainerInterface                 $container        DI container (OR ObjectService).
+	 * @param ObjectServiceInterface             $objectService    OpenRegister's object service, injected per ADR-083.
 	 * @param GlAccountSuggestionClientInterface $suggestionClient Feeds a committed booking back to docudesk.
 	 */
 	public function __construct(
-		private readonly ContainerInterface $container,
+		private readonly ObjectServiceInterface $objectService,
 		private readonly GlAccountSuggestionClientInterface $suggestionClient,
 	) {
 	}//end __construct()
@@ -87,10 +87,11 @@ class ExtractionDraftCommitter {
 	 * @spec openspec/specs/receipt-extraction-consume/spec.md
 	 */
 	public function save(string $schema, array $draft): array {
-		$saved = $this->container->get('OCA\OpenRegister\Service\ObjectService')
+		$saved = $this->objectService
 			->setRegister(self::REGISTER_SLUG)
 			->setSchema($schema)
-			->saveObject($draft);
+			->saveObject($draft)
+			->jsonSerialize();
 
 		if (is_array($saved) === true) {
 			return $saved;

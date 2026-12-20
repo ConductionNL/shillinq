@@ -62,7 +62,10 @@ vi.mock(
 )
 vi.mock(
 	'../../node_modules/@conduction/nextcloud-vue/dist/esm/utils/preloadWidgetRenderers.js',
-	() => ({ pageWidgetDefs: () => [], preloadWidgetRenderers: () => Promise.resolve() }),
+	() => ({
+		pageWidgetDefs: () => [],
+		preloadWidgetRenderers: () => Promise.resolve(),
+	}),
 )
 vi.mock(
 	'../../node_modules/@conduction/nextcloud-vue/dist/esm/components/CnDependencyMissing/CnDependencyMissing.vue.js',

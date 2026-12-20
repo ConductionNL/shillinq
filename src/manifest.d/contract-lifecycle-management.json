@@ -74,7 +74,7 @@
 						}
 					}
 				],
-				"defaultSort": "renewalDecisionDate",
+				"defaultSort": [{"field": "renewalDecisionDate", "order": "asc"}],
 				"detailRoute": "ContractDetail"
 			}
 		},
@@ -255,7 +255,7 @@
 					{"key": "status", "label": "Status"},
 					{"key": "obligationType", "label": "Type"}
 				],
-				"defaultSort": "dueDate",
+				"defaultSort": [{"field": "dueDate", "order": "asc"}],
 				"detailRoute": "ContractObligationDetail"
 			}
 		},

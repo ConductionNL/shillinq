@@ -43,9 +43,9 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Lifecycle;
 
+use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Support\RegisterSlug;
 use OCP\IAppConfig;
-use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -66,12 +66,12 @@ class WBSOExportValidationGuard {
 	/**
 	 * Construct the guard with DI dependencies.
 	 *
-	 * @param ContainerInterface $container DI container for lazy ObjectService resolution.
+	 * @param ObjectServiceInterface $objectService OpenRegister's object service, injected per ADR-083.
 	 * @param IAppConfig $appConfig App config for register slug resolution.
 	 * @param LoggerInterface $logger Logger for fail-closed diagnostics.
 	 */
 	public function __construct(
-		private readonly ContainerInterface $container,
+		private readonly ObjectServiceInterface $objectService,
 		private readonly IAppConfig $appConfig,
 		private readonly LoggerInterface $logger,
 	) {
@@ -149,15 +149,12 @@ class WBSOExportValidationGuard {
 	 * @return array<int|string, mixed> The entries.
 	 */
 	private function entriesFor(array $filters): array {
-		$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
+		$objectService = $this->objectService;
 		$entries = $objectService
 			->setRegister($this->register())
 			->setSchema('UrenRegistratie')
 			->findAll(['filters' => $filters]);
 
-		if (is_array($entries) === false) {
-			return [];
-		}
 
 		return $entries;
 
@@ -198,11 +195,7 @@ class WBSOExportValidationGuard {
 	 * @return void
 	 */
 	private function checkActivityCodeEligibility(array $entries): void {
-		try {
-			$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
-		} catch (\Throwable) {
-			return;
-		}
+		$objectService = $this->objectService;
 
 		foreach ($entries as $entry) {
 			$activityCodeId = ($entry['activityCodeId'] ?? null);
@@ -250,6 +243,6 @@ class WBSOExportValidationGuard {
 	 * @return string The register slug.
 	 */
 	private function register(): string {
-		return RegisterSlug::of(config: $this->appConfig);
+		return RegisterSlug::fromConfig(config: $this->appConfig);
 	}//end register()
 }//end class

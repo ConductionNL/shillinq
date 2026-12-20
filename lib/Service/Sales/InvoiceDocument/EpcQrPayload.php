@@ -73,7 +73,7 @@ class EpcQrPayload {
 		$iban = strtoupper(str_replace(' ', '', (string)($creditor['iban'] ?? '')));
 		$bic = (string)($creditor['bic'] ?? '');
 		$name = self::clip(value: (string)($creditor['legalName'] ?? ''), length: self::MAX_NAME);
-		$cents = Cents::of(amount: $amount);
+		$cents = Cents::fromEuros(amount: $amount);
 		$qualifies = (strtoupper(trim($currency)) === 'EUR' && preg_match('/^[A-Z]{2}[0-9]{2}[A-Z0-9]{11,30}$/', $iban) === 1
 			&& $name !== '' && $cents > 0 && $amount <= self::MAX_AMOUNT);
 		if ($qualifies === false) {
