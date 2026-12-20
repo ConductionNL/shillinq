@@ -277,8 +277,7 @@ class ImportPipelineService {
 				account: $account,
 				chart: $chart,
 				profileMap: $profileMap,
-				administrationId: (string)($batch['administrationId'] ?? ''),
-				batchId: $batchId
+				owner: ['administrationId' => (string)($batch['administrationId'] ?? ''), 'batchId' => $batchId]
 			);
 		}
 
@@ -299,16 +298,15 @@ class ImportPipelineService {
 	 *                                          RGS code → account number, and every account number.
 	 * @param array<string,string> $profileMap Source code → target code from a saved
 	 *                                         profile.
-	 * @param string $administrationId Owning administration.
-	 * @param string $batchId Owning batch.
+	 * @param array{administrationId: string, batchId: string} $owner The owning administration and batch.
 	 *
 	 * @return array<string,mixed> The ImportMapping field map.
 	 *
 	 * @spec openspec/changes/administration-import-migration/tasks.md#task-9
 	 */
-	private function resolveOne(array $account, array $chart, array $profileMap, string $administrationId, string $batchId): array {
+	private function resolveOne(array $account, array $chart, array $profileMap, array $owner): array {
 		return array_merge(
-			$this->mappingBase(account: $account, administrationId: $administrationId, batchId: $batchId),
+			$this->mappingBase(account: $account, administrationId: $owner['administrationId'], batchId: $owner['batchId']),
 			$this->mappingTarget(account: $account, chart: $chart, profileMap: $profileMap)
 		);
 	}//end resolveOne()
