@@ -454,7 +454,7 @@ class PaymentRequestActionController extends Controller {
 			register: $register,
 			schema: $schema,
 			object: $object,
-			intakeChannel: $intakeChannel,
+			context: ['intakeChannel' => $intakeChannel],
 		);
 
 		if ($fee === null) {
