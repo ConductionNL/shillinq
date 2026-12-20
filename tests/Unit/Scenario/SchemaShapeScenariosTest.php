@@ -431,4 +431,31 @@ class SchemaShapeScenariosTest extends TestCase
         $this->assertSame(expected: $owner, actual: $inverse['items']['$ref']);
         $this->assertSame(expected: $property, actual: $this->rawSchema(slug: $owner)['properties'][$reference]['inversedBy']);
     }
+
+    /**
+     * Scenario: Annual report type is properly defined.
+     *
+     * @return void
+     */
+    public function testTheAnnualReportDocumentTypePassesAndNeedsItsFilingFields(): void
+    {
+        $type = [
+            'name'                  => 'Jaarverslag',
+            'code'                  => 'JAARVERSLAG',
+            'applicableEntityTypes' => ['BV', 'NV'],
+            'filingDeadline'        => '2026-05-31',
+            'submissionEndpoint'    => 'https://belastingdienst.nl/xbrl-filing/submit',
+            'authMethod'            => 'oauth2',
+            'status'                => 'active',
+            'administrationId'      => 'adm-1',
+        ];
+        $this->assertSame(expected: [], actual: RegisterSchema::errors(slug: 'SBRDocumentType', object: $type));
+
+        foreach (['code', 'filingDeadline', 'submissionEndpoint', 'authMethod'] as $field) {
+            $without = $type;
+            unset($without[$field]);
+            $errors = RegisterSchema::errors(slug: 'SBRDocumentType', object: $without);
+            $this->assertNotSame(expected: [], actual: $errors, message: "$field is required");
+        }
+    }
 }

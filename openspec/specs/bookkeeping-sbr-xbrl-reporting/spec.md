@@ -115,6 +115,7 @@ The system SHALL satisfy this requirement: The `SBRDocumentType` schema SHALL de
 Schema.org annotation: `schema:Thing`.
 
 #### Scenario: Annual report type is properly defined
+@e2e exclude covered by tests/Unit/Scenario/SchemaShapeScenariosTest.php::testTheAnnualReportDocumentTypePassesAndNeedsItsFilingFields (phpunit)
 
 - **GIVEN** the schema
 - **WHEN** `{name: "Jaarverslag", code: "JAARVERSLAG", applicableEntityTypes: ["BV", "NV"], filingDeadline: "2026-05-31", submissionEndpoint: "https://belastingdienst.nl/xbrl-filing/submit", authMethod: "oauth2", status: "active", administrationId: "adm-1"}` is saved
