@@ -370,12 +370,7 @@ class IntercompanyMatchingService {
 	 */
 	private function followUpMatch(IntercompanyMatchRun $run, array $match): void {
 		if (in_array($run->status, ['perfect-match', 'within-tolerance'], true) === true) {
-			$this->generateElimination(
-				match: $match,
-				relation: $run->relation,
-				totalACents: $run->totalACents,
-				totalBCents: $run->totalBCents
-			);
+			$this->generateElimination(match: $match, run: $run);
 			return;
 		}
 
@@ -438,15 +433,16 @@ class IntercompanyMatchingService {
 	 * Generate and persist a balanced EliminationJournal for a match (REQ-ICE-006).
 	 *
 	 * @param array<string,mixed> $match The persisted match payload.
-	 * @param array<string,mixed> $relation The IntercompanyRelation.
-	 * @param int $totalACents Side A net total in cents.
-	 * @param int $totalBCents Side B net total in cents.
+	 * @param IntercompanyMatchRun $run The run: its IntercompanyRelation and both sides' net totals in cents.
 	 *
 	 * @return array<string,mixed> The persisted elimination payload.
 	 *
 	 * @spec openspec/changes/bookkeeping-intercompany-elimination/tasks.md#task-16
 	 */
-	private function generateElimination(array $match, array $relation, int $totalACents, int $totalBCents): array {
+	private function generateElimination(array $match, IntercompanyMatchRun $run): array {
+		$relation    = $run->relation;
+		$totalACents = $run->totalACents;
+		$totalBCents = $run->totalBCents;
 		$built = $this->calculator->buildEliminationLines(
 			totalACents: $totalACents,
 			totalBCents: $totalBCents,

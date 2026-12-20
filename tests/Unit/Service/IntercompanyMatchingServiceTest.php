@@ -207,6 +207,10 @@ final class IntercompanyMatchingServiceTest extends TestCase {
 		self::assertContains('IntercompanyMatch', $stub->savedSchemas);
 		self::assertContains('EliminationJournal', $stub->savedSchemas);
 		self::assertNotContains('IntercompanyMismatch', $stub->savedSchemas);
+		// The elimination books on the relation's own default accounts.
+		$accounts = array_column($stub->savedObjects['EliminationJournal']['lines'], 'glAccount');
+		sort($accounts);
+		self::assertSame(['4400', '8200'], $accounts);
 
 	}//end testMatchRelationPeriodPerfectGeneratesElimination()
 
@@ -395,6 +399,13 @@ final class IntercompanyMatchingServiceTest extends TestCase {
 			public array $savedSchemas = [];
 
 			/**
+			 * Objects that received a saveObject call, by schema (last one wins).
+			 *
+			 * @var array<string,array<string,mixed>>
+			 */
+			public array $savedObjects = [];
+
+			/**
 			 * The schema last selected via setSchema().
 			 *
 			 * @var string
@@ -480,6 +491,7 @@ final class IntercompanyMatchingServiceTest extends TestCase {
 				$register = $options->target->register;
 				$schema = $options->target->schema;
 				$this->savedSchemas[] = ($schema ?? $this->schema);
+				$this->savedObjects[($schema ?? $this->schema)] = $object;
 				return $object;
 			}//end saveObject()
 		};
