@@ -97,8 +97,9 @@ final class SepaPain008Generator implements SepaPain008GeneratorInterface {
 		$messageId = $this->identifier(value: (string)($batch['messageId'] ?? ''), fallback: 'DD-BATCH');
 		$writer->startElementNs(null, 'Document', self::PAIN_NS);
 		$writer->startElement('CstmrDrctDbtInitn');
-		$this->writeGroupHeader(writer: $writer, batch: $batch, collections: $collections, creditor: $creditor);
-		$this->writePaymentBlock(writer: $writer, batch: $batch, collections: $collections, creditor: $creditor);
+		$content = ['batch' => $batch, 'collections' => $collections, 'creditor' => $creditor];
+		$this->writeGroupHeader(writer: $writer, content: $content);
+		$this->writePaymentBlock(writer: $writer, content: $content);
 		$writer->endElement();
 		// End CstmrDrctDbtInitn.
 		$writer->endElement();
@@ -136,14 +137,15 @@ final class SepaPain008Generator implements SepaPain008GeneratorInterface {
 	/**
 	 * Write the GrpHdr.
 	 *
-	 * @param XMLWriter                  $writer      The open writer.
-	 * @param array<string, mixed>       $batch       The batch.
-	 * @param list<array<string, mixed>> $collections The collections.
-	 * @param array<string, string>      $creditor    The creditor.
+	 * @param XMLWriter             $writer  The open writer.
+	 * @param array<string, mixed>  $content Keys: batch, collections, creditor.
 	 *
 	 * @return void
 	 */
-	private function writeGroupHeader(XMLWriter $writer, array $batch, array $collections, array $creditor): void {
+	private function writeGroupHeader(XMLWriter $writer, array $content): void {
+		$batch       = $content['batch'];
+		$collections = $content['collections'];
+		$creditor    = $content['creditor'];
 		$writer->startElement('GrpHdr');
 		$writer->writeElement('MsgId', $this->identifier(value: (string)($batch['messageId'] ?? ''), fallback: 'DD-BATCH'));
 		$writer->writeElement('CreDtTm', $this->creationTime(batch: $batch));
@@ -160,14 +162,15 @@ final class SepaPain008Generator implements SepaPain008GeneratorInterface {
 	/**
 	 * Write the one PmtInf block of the batch.
 	 *
-	 * @param XMLWriter                  $writer      The open writer.
-	 * @param array<string, mixed>       $batch       The batch.
-	 * @param list<array<string, mixed>> $collections The collections.
-	 * @param array<string, string>      $creditor    The creditor.
+	 * @param XMLWriter             $writer  The open writer.
+	 * @param array<string, mixed>  $content Keys: batch, collections, creditor.
 	 *
 	 * @return void
 	 */
-	private function writePaymentBlock(XMLWriter $writer, array $batch, array $collections, array $creditor): void {
+	private function writePaymentBlock(XMLWriter $writer, array $content): void {
+		$batch       = $content['batch'];
+		$collections = $content['collections'];
+		$creditor    = $content['creditor'];
 		$writer->startElement('PmtInf');
 		$writer->writeElement('PmtInfId', $this->identifier(value: (string)($batch['messageId'] ?? ''), fallback: 'DD-BATCH'));
 		$writer->writeElement('PmtMtd', 'DD');
