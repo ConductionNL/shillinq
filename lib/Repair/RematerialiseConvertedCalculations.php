@@ -194,8 +194,7 @@ class RematerialiseConvertedCalculations implements IRepairStep {
 					objectService: $this->objectService,
 					registerSlug: $registerSlug,
 					schema: $schema,
-					output: $output,
-					admin: $admin
+					run: ['output' => $output, 'admin' => $admin]
 				);
 			}
 
@@ -256,8 +255,8 @@ class RematerialiseConvertedCalculations implements IRepairStep {
 	 * @param object $objectService The OR ObjectService.
 	 * @param string $registerSlug The register slug.
 	 * @param string $schema The schema slug being backfilled.
-	 * @param IOutput $output The repair-step output.
-	 * @param IUser|null $admin The acting admin user (folder access), or null.
+	 * @param array{output: IOutput, admin: IUser|null} $run The repair-step output and the acting admin user
+	 *                                                      (folder access), or null.
 	 *
 	 * @return int The number of objects re-saved for this schema.
 	 */
@@ -265,9 +264,10 @@ class RematerialiseConvertedCalculations implements IRepairStep {
 		object $objectService,
 		string $registerSlug,
 		string $schema,
-		IOutput $output,
-		?IUser $admin,
+		array $run,
 	): int {
+		$output = $run['output'];
+		$admin  = $run['admin'];
 		try {
 			$objects = $this->readAllRows(objectService: $objectService, registerSlug: $registerSlug, schema: $schema);
 		} catch (\Throwable $e) {
