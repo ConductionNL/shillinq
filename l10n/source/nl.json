@@ -9195,7 +9195,23 @@
             "{count} rekeningen wijken af. Zolang er een verschil is, sluit de periode niet aan."
         ],
         "{count} account differs. While there is a difference, the period does not reconcile.": "{count} rekening wijkt af. Zolang er een verschil is, sluit de periode niet aan.",
-        "{count} accounts differ. While there is a difference, the period does not reconcile.": "{count} rekeningen wijken af. Zolang er een verschil is, sluit de periode niet aan."
+        "{count} accounts differ. While there is a difference, the period does not reconcile.": "{count} rekeningen wijken af. Zolang er een verschil is, sluit de periode niet aan.",
+        "Pool Kind": "Soort pool",
+        "'periodic' is a retainer allocated per period with rollover and true-up. 'prepaid' is prepaid credit (a strippenkaart): hours are bought up front, drawn down by time entries and kept until used; it has no period-end true-up and periodEnd is optional.": "'periodic' is een retainer die per periode wordt toegekend, met overdracht en eindafrekening. 'prepaid' is vooraf betaald tegoed (een strippenkaart): uren worden vooraf gekocht, door urenregistraties afgeboekt en blijven staan tot ze op zijn; er is geen eindafrekening aan het eind van de periode en periodEnd is optioneel.",
+        "Bundles": "Bundels",
+        "The purchases a prepaid pool was topped up with, oldest first. Each bundle adds its hours to purchasedHours; a correction bundle has negative hours.": "De aankopen waarmee een prepaid pool is aangevuld, oudste eerst. Elke bundel telt zijn uren op bij purchasedHours; een correctiebundel heeft negatieve uren.",
+        "Date the bundle was bought.": "Datum waarop de bundel is gekocht.",
+        "Hours bought with this bundle. A negative value is a correction: hours taken back from the pool.": "Uren die met deze bundel zijn gekocht. Een negatieve waarde is een correctie: uren die uit de pool worden teruggenomen.",
+        "Identifier of the pool in the system it was imported from, for example a Tempo account.": "Kenmerk van de pool in het systeem waaruit hij is geïmporteerd, bijvoorbeeld een Tempo-account.",
+        "Last day the bundle's hours may be used; empty when they do not expire.": "Laatste dag waarop de uren van de bundel gebruikt mogen worden; leeg als ze niet verlopen.",
+        "Low Balance Threshold Hours": "Drempel laag saldo (uren)",
+        "When the remaining hours of a prepaid pool fall to or below this value, the pool shows a low-balance signal so the client can be offered a new bundle.": "Als de resterende uren van een prepaid pool tot deze waarde of lager dalen, toont de pool een signaal voor laag saldo, zodat de klant een nieuwe bundel kan worden aangeboden.",
+        "Opening Balance Hours": "Beginsaldo (uren)",
+        "Remaining hours carried into this pool at a migration or cutover, measured as purchased minus drawn in the source system. Informational: the live balance is computed from purchasedHours and the drawdowns.": "Resterende uren die bij een migratie of overstap in deze pool zijn meegenomen, gemeten als gekocht min afgeboekt in het bronsysteem. Ter informatie: het actuele saldo wordt berekend uit purchasedHours en de afboekingen.",
+        "Order, invoice or source-system reference of the purchase.": "Order-, factuur- of bronsysteemkenmerk van de aankoop.",
+        "Price paid for the bundle in the pool currency; empty when unknown.": "Prijs die voor de bundel is betaald in de valuta van de pool; leeg als onbekend.",
+        "Purchased Hours": "Gekochte uren",
+        "Total hours bought for a prepaid pool: the sum of its bundles. The remaining balance is purchasedHours plus openingBalanceHours adjustments minus drawn hours.": "Totaal aantal uren dat voor een prepaid pool is gekocht: de som van zijn bundels. Het resterende saldo is purchasedHours plus correcties uit openingBalanceHours min afgeboekte uren."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"
