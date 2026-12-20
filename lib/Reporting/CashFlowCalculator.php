@@ -422,7 +422,12 @@ class CashFlowCalculator {
 				$lines = array_values(array_filter($found['lines'], static fn (array $line): bool => $line['amount'] > 0.0));
 			}
 		} else {
-			$found = $this->statements->linesBetween(administrationId: $administrationId, accounts: [$scope], class: 'balance', period: ['from' => $from, 'to' => $to]);
+			$found = $this->statements->linesBetween(
+				administrationId: $administrationId,
+				accounts: [$scope],
+				class: 'balance',
+				period: ['from' => $from, 'to' => $to]
+			);
 			$lines = $found['lines'];
 			if (isset($depreciationAccounts[$scope]) === true) {
 				$lines = array_values(array_filter($lines, static fn (array $line): bool => $line['amount'] < 0.0));

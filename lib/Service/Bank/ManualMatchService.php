@@ -621,8 +621,8 @@ class ManualMatchService implements ManualMatchServiceInterface {
 	 * The confirmed match payload before it is written.
 	 *
 	 * @param array<string,mixed> $line          The bank line.
-	 * @param array{type: string, ids: array<int,string>} $target The target type (`ar-invoice`, `ap-invoice` or
-	 *                                                             `gl-transaction`) and the target uuids.
+	 * @param array<string,mixed> $target        The target `type` (`ar-invoice`, `ap-invoice` or
+	 *                                           `gl-transaction`) and the target uuids (`ids`).
 	 * @param float               $matchedAmount The amount matched.
 	 * @param array<string,mixed> $extra         Type-specific fields.
 	 *

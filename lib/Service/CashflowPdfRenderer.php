@@ -180,9 +180,9 @@ class CashflowPdfRenderer {
 	 *
 	 * @param array<string,mixed> $horizon CashflowForecastHorizon as array.
 	 * @param list<array<string,mixed>> $weeks 13 CashflowWeek records ordered by weeknummer.
-	 * @param array{scenario?: array<string,mixed>|null, topCustomers?: list<array<string,mixed>>, recurringBreakdown?: list<array<string,mixed>>} $overlays
-	 *        Optional CashflowScenario to overlay, the top-5 customers by AR balance with betalingsgedrag offsets, and the
-	 *        CashflowRecurring rows expanded for the horizon.
+	 * @param array<string,mixed> $overlays Optional `scenario` (CashflowScenario to overlay), `topCustomers` (top-5 by
+	 *                                    AR balance with betalingsgedrag offsets) and `recurringBreakdown` (CashflowRecurring
+	 *                                    rows expanded for the horizon).
 	 *
 	 * @return array{filename:string,mimeType:string,payload:string}
 	 *
@@ -383,9 +383,9 @@ class CashflowPdfRenderer {
 	 *
 	 * @param array<string,mixed> $horizon CashflowForecastHorizon as array.
 	 * @param list<array<string,mixed>> $weeks 13 CashflowWeek records ordered by weeknummer.
-	 * @param array{scenario?: array<string,mixed>|null, topCustomers?: list<array<string,mixed>>, recurringBreakdown?: list<array<string,mixed>>} $overlays
-	 *        Optional CashflowScenario to overlay, the top-5 customers by AR balance with betalingsgedrag offsets, and the
-	 *        CashflowRecurring rows expanded for the horizon.
+	 * @param array<string,mixed> $overlays Optional `scenario` (CashflowScenario to overlay), `topCustomers` (top-5 by
+	 *                                    AR balance with betalingsgedrag offsets) and `recurringBreakdown` (CashflowRecurring
+	 *                                    rows expanded for the horizon).
 	 *
 	 * @return array{filename:string,mimeType:string,payload:string} Filename, `application/pdf`, and the raw PDF bytes.
 	 *
