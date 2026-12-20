@@ -100,6 +100,13 @@ class FoldExpensesAndHoursIntoProjectTest extends TestCase {
 	private string $schema = '';
 
 	/**
+	 * Every register the step listed rows from.
+	 *
+	 * @var list<string>
+	 */
+	private array $registersRead = [];
+
+	/**
 	 * Every saveObject call.
 	 *
 	 * @var list<array<string, mixed>>
@@ -135,7 +142,10 @@ class FoldExpensesAndHoursIntoProjectTest extends TestCase {
 	 */
 	private function runFold(): void {
 		$service = $this->createMock(ObjectServiceInterface::class);
-		$service->method('setRegister')->willReturnSelf();
+		$service->method('setRegister')->willReturnCallback(function (string|int $register) use ($service) {
+			$this->registersRead[] = (string)$register;
+			return $service;
+		});
 		$service->method('setSchema')->willReturnCallback(function (string|int $schema) use ($service) {
 			$this->schema = (string)$schema;
 			return $service;
@@ -192,6 +202,19 @@ class FoldExpensesAndHoursIntoProjectTest extends TestCase {
 
 		self::fail('Project ' . $id . ' was not saved');
 	}//end savedProject()
+
+	/**
+	 * Every expense family is listed from the shillinq register, never from its schema name.
+	 *
+	 * @return void
+	 */
+	public function testEveryFamilyIsListedFromTheRegisterSlug(): void {
+		$this->rows['engagement'] = [['id' => 'p1', 'projectNumber' => 'PRJ-1', 'costLines' => [], 'hoursLines' => []]];
+		$this->runFold();
+
+		self::assertNotEmpty($this->registersRead);
+		self::assertSame(['shillinq'], array_values(array_unique($this->registersRead)));
+	}//end testEveryFamilyIsListedFromTheRegisterSlug()
 
 	/**
 	 * Get name names the sources and the target.

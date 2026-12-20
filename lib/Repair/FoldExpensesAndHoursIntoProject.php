@@ -133,8 +133,7 @@ class FoldExpensesAndHoursIntoProject implements IRepairStep {
 			// Fold expense families → costLines.
 			foreach (self::COST_FAMILIES as $family) {
 				$touched = ($this->foldCostFamily(
-					registerSlug: $registerSlug,
-					family: $family,
+					family: ($family + ['register' => $registerSlug]),
 					index: ['byKey' => $byKey, 'claims' => $claimIndex],
 					projectArrays: $projectArrays,
 					output: $output
@@ -364,11 +363,9 @@ class FoldExpensesAndHoursIntoProject implements IRepairStep {
 	 * Fold one expense family (Receipt / MileageEntry / PerDiem) into the
 	 * owning projects' costLines.
 	 *
-	 * @param string $registerSlug The register slug.
-	 * @param array{schema:string,type:string,mapper:string} $family The source schema, the costLine
-	 *                                                               discriminator value and the name of
-	 *                                                               this class's source-row → costLine
-	 *                                                               mapper method.
+	 * @param array{schema:string,type:string,mapper:string,register:string} $family The source schema,
+	 *     the costLine discriminator value, the name of this class's source-row → costLine mapper
+	 *     method and the register slug.
 	 * @param array{byKey:array<string,string>,claims:array<string,string>} $index The identifier → projectKey
 	 *                                                                          index and the claim id/number
 	 *                                                                          → projectId index.
@@ -378,7 +375,6 @@ class FoldExpensesAndHoursIntoProject implements IRepairStep {
 	 * @return array<string,bool> The newly-touched project keys.
 	 */
 	private function foldCostFamily(
-		string $registerSlug,
 		array $family,
 		array $index,
 		array &$projectArrays,
@@ -386,6 +382,7 @@ class FoldExpensesAndHoursIntoProject implements IRepairStep {
 	): array {
 		$byKey      = $index['byKey'];
 		$claimIndex = $index['claims'];
+		$registerSlug = $family['register'];
 		$schema = $family['schema'];
 		$mapper = [$this, $family['mapper']];
 		$newlyTouched = [];
