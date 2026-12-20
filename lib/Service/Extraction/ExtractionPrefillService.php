@@ -157,13 +157,14 @@ class ExtractionPrefillService implements ExtractionPrefillServiceInterface {
 		$draft = ($existingDraft ?? []);
 
 		if ($docType === 'supplier-invoice') {
-			$draft = $this->mapSupplierInvoiceFields(fields: $fields, draft: $draft, isCreate: $isCreate, administrationId: $administrationId);
+			$draft = $this->mapSupplierInvoiceFields(
+				draft: $draft,
+				source: ['fields' => $fields, 'isCreate' => $isCreate, 'administrationId' => $administrationId]
+			);
 		} elseif ($docType === 'receipt') {
 			$draft = $this->mapReceiptFields(
-				fields: $fields,
-				documentUri: $documentUri,
 				draft: $draft,
-				create: ['isCreate' => $isCreate, 'administrationId' => $administrationId]
+				source: ['fields' => $fields, 'documentUri' => $documentUri, 'isCreate' => $isCreate, 'administrationId' => $administrationId]
 			);
 		}
 
@@ -186,14 +187,16 @@ class ExtractionPrefillService implements ExtractionPrefillServiceInterface {
 	/**
 	 * Map the docudesk REQ-FIN-03 field set onto SupplierInvoice fields.
 	 *
-	 * @param array<string,mixed> $fields Extracted fields.
-	 * @param array<string,mixed> $draft The draft accumulated so far.
-	 * @param bool $isCreate Whether this is a brand-new draft.
-	 * @param string $administrationId Administration scope (create only).
+	 * @param array<string,mixed> $draft  The draft accumulated so far.
+	 * @param array<string,mixed> $source The extracted fields ('fields'), whether this is a brand-new draft
+	 *                                    ('isCreate') and the administration scope, create only ('administrationId').
 	 *
 	 * @return array<string,mixed>
 	 */
-	private function mapSupplierInvoiceFields(array $fields, array $draft, bool $isCreate, string $administrationId): array {
+	private function mapSupplierInvoiceFields(array $draft, array $source): array {
+		$fields           = (array)$source['fields'];
+		$isCreate         = (bool)$source['isCreate'];
+		$administrationId = (string)$source['administrationId'];
 		$draft['invoiceNumber'] = (string)($fields['invoiceNumber'] ?? ($draft['invoiceNumber'] ?? ''));
 		$draft['supplierId'] = (string)($fields['supplierName'] ?? ($draft['supplierId'] ?? ''));
 		$draft['invoiceDate'] = (string)($fields['issueDate'] ?? ($draft['invoiceDate'] ?? ''));
@@ -220,17 +223,18 @@ class ExtractionPrefillService implements ExtractionPrefillServiceInterface {
 	/**
 	 * Map the docudesk REQ-FIN-03 field set onto Receipt fields (REQ-RXC-003).
 	 *
-	 * @param array<string,mixed> $fields Extracted fields.
-	 * @param string $documentUri The docudesk document URI (also stored as photoUri).
-	 * @param array<string,mixed> $draft The draft accumulated so far.
-	 * @param array{isCreate: bool, administrationId: string} $create Whether this is a brand-new draft, and the
-	 *                                                              administration scope (create only).
+	 * @param array<string,mixed> $draft  The draft accumulated so far.
+	 * @param array<string,mixed> $source The extracted fields ('fields'), the docudesk document URI, also stored as
+	 *                                    photoUri ('documentUri'), whether this is a brand-new draft ('isCreate') and
+	 *                                    the administration scope, create only ('administrationId').
 	 *
 	 * @return array<string,mixed>
 	 */
-	private function mapReceiptFields(array $fields, string $documentUri, array $draft, array $create): array {
-		$isCreate         = $create['isCreate'];
-		$administrationId = $create['administrationId'];
+	private function mapReceiptFields(array $draft, array $source): array {
+		$fields           = (array)$source['fields'];
+		$documentUri      = (string)$source['documentUri'];
+		$isCreate         = (bool)$source['isCreate'];
+		$administrationId = (string)$source['administrationId'];
 		$currency = (string)($fields['currency'] ?? ($draft['currency'] ?? 'EUR'));
 		$rawAmount = $fields['totalIncl'] ?? ($draft['amount'] ?? null);
 		if ($rawAmount !== null) {
