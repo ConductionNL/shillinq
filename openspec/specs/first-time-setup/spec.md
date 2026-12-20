@@ -40,6 +40,8 @@ shillinq SHALL run chart-of-accounts and region-specific seeding via `POST /apps
 - **WHEN** any caller POSTs `setup/action/seed`
 - **THEN** the server SHALL respond 422 and seed nothing
 
+@e2e exclude covered by tests/Unit/Controller/SetupControllerTest.php::testRunActionSeedRejectedWhenAdministrationMissing (phpunit)
+
 ### Requirement: REQ-SETUP-SHI-003 — Setup Status Reports Required And Optional Steps
 
 shillinq SHALL expose `GET /apps/shillinq/api/setup/status` returning `{ version, completed, steps }` where each required step's `done` reflects its config key being set and `seed.done` reflects a chart of accounts existing for the active administration; `completed` SHALL be true only when every required step is done.
@@ -63,20 +65,22 @@ The `demo-data` setup step MUST be a cards choice step with `loadAction: load-de
 - AND the server loads that dataset
 - AND the server records the dataset as the pick only after the load succeeds
 
+@e2e exclude covered by tests/Unit/Controller/SetupControllerTest.php::testTheCardPostsItsDatasetAndTheLoadRecordsTheChoice (phpunit)
+
 #### Scenario: An unknown dataset is refused
 
 - GIVEN a dataset id that no card offers
 - WHEN it is posted to `/api/setup/action/load-demo-data`
 - THEN the server answers 400 with `success: false`
 - AND nothing is loaded or stored
-- @e2e tests/e2e/spec-coverage/demo-data-setup-step.spec.ts
+- @e2e exclude covered by tests/Unit/Controller/SetupControllerTest.php::testAnUnknownPostedDatasetIsRefusedAndNothingLoads (phpunit)
 
 #### Scenario: A call without a body keeps working
 
 - GIVEN a dataset was stored through `/api/setup/config`
 - WHEN `/api/setup/action/load-demo-data` is called without a body
 - THEN the stored dataset is loaded
-- @e2e tests/e2e/spec-coverage/demo-data-setup-step.spec.ts
+- @e2e exclude covered by tests/Unit/Controller/SetupControllerTest.php::testPickingTheShippedSetAndThenRunningImportsIt (phpunit)
 
 #### Scenario: A failed load leaves the step open
 
@@ -84,6 +88,8 @@ The `demo-data` setup step MUST be a cards choice step with `loadAction: load-de
 - WHEN the server answers
 - THEN the answer carries `success: false`
 - AND no pick or decision is stored
+
+@e2e exclude covered by tests/Unit/Controller/SetupControllerTest.php::testAFailedCardLoadStoresNothing (phpunit)
 
 ### Requirement: Setup status reports every manifest step
 
@@ -95,4 +101,4 @@ The `demo-data` setup step MUST be a cards choice step with `loadAction: load-de
 - WHEN an administrator reads `/api/setup/status`
 - THEN `steps` holds an entry for every manifest step id
 - AND the retired load step is not reported
-- @e2e tests/e2e/spec-coverage/demo-data-setup-step.spec.ts
+- @e2e exclude covered by tests/Unit/Controller/SetupControllerTest.php::testStatusReportsEveryManifestStepId (phpunit)

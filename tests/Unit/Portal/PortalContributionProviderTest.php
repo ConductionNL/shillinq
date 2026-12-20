@@ -1260,6 +1260,7 @@ class PortalContributionProviderTest extends TestCase {
 	public function testThePayActionNamesItsRowKeyAndItsPayableRows(): void {
 		$payable = (new \ReflectionClassConstant(\OCA\Shillinq\Service\Payment\PaymentRecords::class, 'PAYABLE_STATES'))->getValue();
 		$invoiceProperties = $this->effectiveRegister()['components']['schemas']['ARInvoice']['properties'];
+		self::assertSame(['issued', 'partially-paid', 'overdue'], $payable, 'the payable states are the ones the spec names');
 
 		foreach ([self::CUSTOMER_SUBJECT, ['audience' => 'parent']] as $subject) {
 			$manifest = $this->provider->getContribution($subject);

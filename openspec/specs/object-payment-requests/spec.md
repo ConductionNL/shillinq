@@ -77,6 +77,8 @@ decision 2).
 - WHEN that user calls `create`
 - THEN the provider answers 403 and no request exists
 
+@e2e exclude covered by tests/Unit/Integration/PaymentRequestLeafProviderTest.php::testCallerWithoutTheActionIsRefusedAndNothingIsWritten (phpunit)
+
 ### Requirement: A panel shows and acts on the requests (REQ-SOPR-004)
 
 Shillinq SHALL register a leaf `shillinq-payment-requests-panel` of kind
@@ -160,6 +162,8 @@ as REQ-SOPR-003 has it: no payload key SHALL make it act for an app.
 - GIVEN larpinq carries the grant
 - WHEN an anonymous caller posts to the leaf's create route with `callerApp: larpinq` in the body
 - THEN the leaf answers 403 and no request exists
+
+@e2e exclude covered by tests/Unit/Integration/PaymentRequestLeafProviderTest.php::testAPayloadCannotClaimAnApp (phpunit)
 
 ### Requirement: A fee rule has a name and a calculation
 
@@ -261,6 +265,8 @@ The payment leaf SHALL offer `listAsApp(appId, register, schema, objectId)` for 
 - **WHEN** dossiq calls `listAsApp('dossiq', 'dossiq', 'Zaak', 'zaak-7')` with no user
 - **THEN** the answer lists that request with its state, and no request of another case
 
+@e2e exclude covered by tests/Unit/Integration/PaymentRequestLeafProviderTest.php::testAGrantedAppListsTheRequestsOnItsObjectAsTheSystem (phpunit)
+
 #### Scenario: An app without the grant reads nothing
 
 - **GIVEN** larpinq is not granted `payment.request`
@@ -304,6 +310,7 @@ the same `Account.taskField` when a ledger line carries none.
 - GIVEN account 8300 without a task field
 - WHEN a fee schedule with revenue account 8300 is saved
 - THEN the schedule's task field is empty
+@e2e exclude a save listener with no screen of its own; proven by tests/Unit/Listener/FeeScheduleValidationListenerTest.php (testAnAccountWithoutATaskFieldLeavesTheColumnEmpty: revenue account 8300 has no task field, so the schedule's revenueTaskField is null) (phpunit)
 
 ### Requirement: The journey raises the request and renders the checkout (REQ-SOPR-007)
 

@@ -35,6 +35,7 @@ past expiry date) given. A line whose product has no `InventoryLot` rows is
 not lot-controlled and dispatches unchanged.
 
 #### Scenario: A quarantined lot is not dispatched
+@e2e exclude covered by tests/Unit/Service/SalesDispatchStockIssueServiceTest.php::testIssueForDeliveryBlocksQuarantinedLot (phpunit)
 - **GIVEN** the only `InventoryLot` for a line's product has `lotStatus: quarantined`
 - **WHEN** the confirmed Delivery is processed by `issueForDelivery()`
 - **THEN** no `issue` `StockMove` is created for that line

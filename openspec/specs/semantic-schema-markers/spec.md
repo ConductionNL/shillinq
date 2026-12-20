@@ -33,6 +33,7 @@ generic base `Payment` schema, which currently has none.
 - **AND** it is consistent with the CLM `Contract` marker
 
 #### Scenario: The generic Payment schema carries a marker
+@e2e exclude covered by tests/Unit/Scenario/SchemaShapeScenariosTest.php::testTheBasePaymentSchemaCarriesASchemaOrgMarker (phpunit)
 
 - **WHEN** the base `Payment` schema in `zz-order-base.json` is inspected
 - **THEN** it declares an `x-schema-org` marker that is a valid `schema:` CURIE (e.g. `schema:PayAction` or `schema:MoneyTransfer`)

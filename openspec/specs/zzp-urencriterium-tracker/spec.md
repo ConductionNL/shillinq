@@ -49,6 +49,7 @@ bewijslast-vereisten bepalen (art. 3.6 Wet IB 2001).
 - **WHEN** initialisatie loopt
 - **THEN** moet doel-norm 800 worden gezet
 - **AND** moet normGrondslag "art. 3.6 lid 5 Wet IB 2001" tonen
+@e2e exclude a norm rule with no screen of its own; proven by tests/Unit/Scenario/ZzpUrencriteriumTrackerScenariosTest.php (testInitialisatieMetAoSets800OnLid5: purposeNorm 800, normBasis 'art. 3.6 lid 5 Wet IB 2001') (phpunit)
 
 ### Requirement: REQ-URC-001 Dagelijkse rolling tally
 
@@ -70,6 +71,7 @@ automatisch updaten op basis van time-tracking, agenda, en handmatige registrati
 - **WHEN** tally draait
 - **THEN** moet maximaal 4 uur reistijd geteld worden (cap per dag)
 - **AND** moet een notitie "Reistijd-cap toegepast: 2 uur niet meegeteld" worden gelogd
+@e2e exclude a tally rule with no screen of its own; proven by tests/Unit/Guard/UrenDagregistratieGuardTest.php (testReistijdCapAppliedWithNote: 6 hours count as 4 with the note 'Reistijd-cap toegepast: 2 uur niet meegeteld') (phpunit)
 
 ### Requirement: REQ-URC-002 Prognose engine met seizoenscorrectie
 
@@ -92,6 +94,7 @@ december-dip), bekende vakantieperioden, en ingeplande opdrachten.
 - **WHEN** augustus-prognose wordt berekend
 - **THEN** moet augustus 25 procent onder rolling-gemiddelde liggen
 - **AND** moet het model versienummer "v3.2-12wk-seasonal" tonen
+@e2e exclude a forecast rule with no screen of its own; proven by tests/Unit/Scenario/ZzpUrencriteriumTrackerScenariosTest.php (testAugustPrognoseIs25PercentUnderAverage: August is 0.75 of the neutral month, modelVersion v3.2-12wk-seasonal) (phpunit)
 
 ### Requirement: REQ-URC-003 Drempel-alerts op kritieke momenten
 
@@ -163,6 +166,7 @@ verlaagde criterium van 800 uren ondersteunen (art. 3.6 lid 5 Wet IB).
 - **WHEN** UrencriteriumYear wordt aangemaakt voor 2026
 - **THEN** moet doelNorm 800 zijn
 - **AND** moet normGrondslag "art. 3.6 lid 5 Wet IB 2001" tonen
+@e2e exclude a norm rule with no screen of its own; proven by tests/Unit/Scenario/ZzpUrencriteriumTrackerScenariosTest.php (testWiaYearIsCreatedWith800Norm: the 2026 year has purposeNorm 800 and normBasis 'art. 3.6 lid 5 Wet IB 2001', and the year guard accepts it) (phpunit)
 
 ### Requirement: REQ-URC-007 Grotendeels-criterium voor combinatie loondienst+ZZP
 
@@ -179,6 +183,7 @@ besteed (art. 3.6 lid 2 Wet IB).
 - **WHEN** grotendeelscriterium wordt getoetst
 - **THEN** moet "NIET_GROTENDEELS_ONDERNEMING" worden gemarkeerd
 - **AND** moet zelfstandigenaftrek geblokkeerd worden ondanks 1225+ ondernemingsuren
+@e2e exclude a criterion check with no screen of its own; proven by tests/Unit/Scenario/ZzpUrencriteriumTrackerScenariosTest.php (testLoondienstMajorityBlocksAftrekDespite1225Hours: 1670 employment against 1240 enterprise hours marks NON_LARGELY_ENTERPRISE, the stored value of NIET_GROTENDEELS_ONDERNEMING, and blocks the zelfstandigenaftrek) (phpunit)
 
 ### Requirement: REQ-URC-008 Zwangerschap fictie 16 weken
 

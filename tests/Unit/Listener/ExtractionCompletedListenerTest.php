@@ -186,6 +186,7 @@ final class ExtractionCompletedListenerTest extends TestCase {
 
 		self::assertCount(1, $saved);
 		self::assertSame('Receipt', $saved[0]['schema']);
+		self::assertSame('pending-review', $saved[0]['object']['extractionStatus']);
 		self::assertCount(1, $notifications);
 		self::assertSame('bob', $notifications[0]['user']);
 

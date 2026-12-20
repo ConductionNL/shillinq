@@ -168,6 +168,8 @@ final class ImportPipelineServiceTest extends TestCase {
 		self::assertFalse($result['valid']);
 		$codes = array_column($result['findings'], 'code');
 		self::assertContains('account-unmapped', $codes);
+		$unmapped = array_values(array_filter($result['findings'], static fn (array $f): bool => $f['code'] === 'account-unmapped'));
+		self::assertSame('9999', $unmapped[0]['context']['sourceCode']);
 	}//end testUnmappedAccountBlocksValidation()
 
 	/**

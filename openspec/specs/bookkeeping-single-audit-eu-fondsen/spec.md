@@ -147,12 +147,16 @@ beneficiary type or a fund without thresholds the flag alone decides.
 - WHEN it is submitted
 - THEN the submit is refused until an `aanbestedingsdossier` document is linked
 
+@e2e exclude covered by tests/Unit/Lifecycle/EuExpenditureGuardTest.php::testSubmitBlockedWithoutProcurementDossier and ::testSubmitSucceedsWithProcurementDossier (phpunit)
+
 #### Scenario: An amount above the threshold needs the dossier without the flag
 
 - GIVEN an active ERDF eligibility rule with a decentral procurement threshold of 221,000.00
 - AND a declared expenditure of 285,000.00 on a project of a `decentrale_overheid`, with all evidence for its cost category and `procurementRequired` unset
 - WHEN it is submitted
 - THEN the submit is refused until an `aanbestedingsdossier` document is linked
+
+@e2e exclude covered by tests/Unit/Lifecycle/EuExpenditureGuardTest.php::testThresholdMakesExpenditureProcurementBound (phpunit)
 
 ### Requirement: Auditors read EU records through a read-only audit portal (REQ-EUF-006)
 

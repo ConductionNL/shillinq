@@ -103,6 +103,8 @@ The `ResourceBreak` register MUST be declared in `lib/Settings/register.d/bookin
 - **WHEN** the create request is submitted
 - **THEN** OpenRegister rejects the request with a `400 Bad Request` citing the `HH:MM 24-hour` pattern
 
+@e2e exclude covered by tests/Unit/Scenario/SchemaAcceptanceScenariosTest.php::testABreakWithAnInvalidTimeOrDayIsRefused (phpunit)
+
 #### Scenario: Reject break with unknown day of week
 
 - **GIVEN** an attempt to create a `ResourceBreak` with `dayOfWeek = "funday"`
@@ -110,6 +112,8 @@ The `ResourceBreak` register MUST be declared in `lib/Settings/register.d/bookin
 - **THEN** OpenRegister rejects the request with a `400 Bad Request` citing the `dayOfWeek` enum
 
 ---
+
+@e2e exclude covered by tests/Unit/Scenario/SchemaAcceptanceScenariosTest.php::testABreakWithAnInvalidTimeOrDayIsRefused (phpunit)
 
 ### Requirement: REQ-BAR-003 BookingConstraint Register Definition
 
@@ -149,6 +153,8 @@ The `BookingConstraint` register MUST be declared in `lib/Settings/register.d/bo
 - **WHEN** the create request is submitted
 - **THEN** OpenRegister rejects the request with a `400 Bad Request` citing the `>= 0` validation
 
+@e2e exclude covered by tests/Unit/Scenario/SchemaAcceptanceScenariosTest.php::testAConstraintWithANegativeBufferIsRefused (phpunit)
+
 #### Scenario: Reject constraint with max less than min advance notice
 
 - **GIVEN** an attempt to create a `BookingConstraint` with `minAdvanceNoticeDays = 5` and `maxAdvanceNoticeDays = 1`
@@ -178,6 +184,7 @@ The `AvailabilityRule.status` field MUST declare an `x-openregister-lifecycle` w
 The `ResourceBreak.status` and `BookingConstraint.status` fields MUST each declare an `x-openregister-lifecycle` with `initialState: active` and a single `archive` transition (`active → archived`). No PHP business logic ships at Tier 1; lifecycle enforcement is fully declarative per ADR-031.
 
 #### Scenario: Lifecycle declarations enforce illegal direct transition
+@e2e exclude covered by tests/Unit/Scenario/SchemaShapeScenariosTest.php::testAnArchivedAvailabilityRuleGoesBackThroughDraft (phpunit)
 
 - **GIVEN** an `AvailabilityRule` with `status = archived`
 - **WHEN** the operator attempts to transition directly to `active`

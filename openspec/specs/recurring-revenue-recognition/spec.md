@@ -90,6 +90,8 @@ RBAC consistent with the other shillinq bookkeeping registers.
   `currency` = `EUR`, and `contractId` omitted
 - **THEN** validation MUST pass and the order is treated as an open-ended (indefinite) booking
 
+@e2e exclude covered by tests/Unit/Scenario/SchemaAcceptanceScenariosTest.php::testAnActiveOrderWithoutTermEndOrContractPasses (phpunit)
+
 #### Scenario: contractId is a reference, not a relation requiring a Contract object
 
 - **WHEN** a `SalesOrder` is saved with `contractId` = `"CONTRACT-2026-0001"` where no
@@ -157,6 +159,7 @@ the runtime-period overlap arithmetic the recognized-revenue metric requires.
   line with `amount` = 5000
 - **THEN** the recurring line's `maandWaarde` MUST be 1500 and the one-off line's `maandWaarde`
   MUST be 0
+@e2e exclude a register calculation with no screen; proven by tests/Unit/Register/SalesOrderLineMonthValueTest.php (testARecurringLineIsNormalisedToAMonth monthly row: a monthly line's month value is its own amount; testAOneOffLineIsZero: a one-off line is 0) (phpunit)
 
 #### Scenario: An annual recurring line normalizes to one-twelfth
 

@@ -328,6 +328,8 @@ legal hold). Seeding is covered by REQ-RET-014.
 - **WHEN** it is read
 - **THEN** it SHALL list the three policies with 5, 7 and 3 retention years.
 
+@e2e exclude covered by tests/Unit/Scenario/SeedFileScenariosTest.php::testRetentionSeedListsThreePoliciesOfFiveSevenAndThreeYears (phpunit)
+
 ### Requirement: A list shows the records whose retention period has ended (REQ-RET-015)
 
 The system SHALL list every retention-bound record whose retention end date

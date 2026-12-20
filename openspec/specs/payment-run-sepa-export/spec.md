@@ -22,12 +22,16 @@ pattern. Schema.org annotation: `schema:PaymentService`.
 - **THEN** the system SHALL reject the request without generating a file
 - **AND** the `PaymentRun` lifecycle state SHALL remain `draft`.
 
+@e2e exclude covered by tests/Unit/PaymentRun/PaymentRunExportServiceTest.php::testDraftRunIsRejected (phpunit)
+
 #### Scenario: One credit-transfer transaction per payment line
 
 - **GIVEN** an approved `PaymentRun` with two `paymentLines[]`
 - **WHEN** the SEPA pain.001 export runs
 - **THEN** the generated XML contains exactly two `CdtTrfTxInf` elements
 - **AND** each carries an `EndToEndId`, an `InstdAmt` with `Ccy="EUR"`, a `Cdtr`, and a `CdtrAcct/Id/IBAN`.
+
+@e2e exclude covered by tests/Unit/PaymentRun/SepaPain001GeneratorTest.php::testCanonicalStructureAndTotals (phpunit)
 
 ### Requirement: REQ-SEPA-002: The pain.001 document SHALL declare the canonical ISO 20022 structure
 
@@ -50,11 +54,15 @@ IBAN `NL00BANK0123456789`, BIC `<BANKNL2A>`, `MsgId` `MSGID-PLACEHOLDER`).
 - **THEN** `GrpHdr/NbOfTxs` = 2 and `GrpHdr/CtrlSum` = 1497.50
 - **AND** `PmtInf/PmtMtd` = `TRF` and `PmtInf/ReqdExctnDt` = the run `executionDate`.
 
+@e2e exclude covered by tests/Unit/PaymentRun/SepaPain001GeneratorTest.php::testCanonicalStructureAndTotals (phpunit)
+
 #### Scenario: Remittance info carries the AP reference
 
 - **GIVEN** a payment line with `remittanceInfo` "ENECO-2026-04-0001"
 - **WHEN** the file is generated
 - **THEN** the corresponding `CdtTrfTxInf/RmtInf/Ustrd` carries "ENECO-2026-04-0001".
+
+@e2e exclude covered by tests/Unit/PaymentRun/SepaPain001GeneratorTest.php::testCanonicalStructureAndTotals (phpunit)
 
 ### Requirement: REQ-SEPA-003: A CSV fallback SHALL be generated alongside the XML
 
@@ -69,6 +77,8 @@ via `fputcsv` (no new dependency).
 - **WHEN** the export runs
 - **THEN** a CSV file with a header row plus two data rows is produced
 - **AND** each row's `amount` and `creditorIban` match the corresponding payment line.
+
+@e2e exclude covered by tests/Unit/PaymentRun/PaymentRunCsvGeneratorTest.php::testHeaderAndOneRowPerLine (phpunit)
 
 ### Requirement: REQ-SEPA-004: Generated files SHALL be stored + tagged in Nextcloud Files via OR
 
@@ -87,6 +97,8 @@ the request).
 - **THEN** the XML and CSV files exist under `/Shillinq/PaymentRuns/adm-consultancy/`
 - **AND** each file carries system tags identifying the payment-run number and administration.
 
+@e2e exclude covered by tests/Unit/PaymentRun/PaymentRunExportStepsTest.php::testArtefactsAreStoredUnderTheRunsAdministrationFolder, ::testTagsPerFile (phpunit)
+
 ### Requirement: REQ-SEPA-005: Export SHALL write back the file reference and drive the lifecycle
 
 On a successful export, the system SHALL set `PaymentRun.exportedFileRef` to
@@ -102,6 +114,8 @@ OpenRegister's lifecycle engine, not a bespoke PHP state machine.
 - **THEN** `exportedFileRef` points at the stored XML file
 - **AND** `exportedAt` is set
 - **AND** the `PaymentRun` lifecycle state becomes `exported`.
+
+@e2e exclude covered by tests/Unit/PaymentRun/PaymentRunExportServiceTest.php::testApprovedRunExportsAndTransitions (phpunit)
 
 #### Scenario: A refused save is not reported as exported
 
@@ -166,11 +180,15 @@ annotation: `schema:PaymentService`.
 - **AND** `reconciledAt` is set
 - **AND** the `PaymentRun` lifecycle state becomes `reconciled`.
 
+@e2e exclude covered by tests/Unit/PaymentRun/PaymentRunReconciliationServiceTest.php::testFullMatchTransitionsToReconciled (phpunit)
+
 #### Scenario: Fallback matches on amount + creditor IBAN
 
 - **GIVEN** an exported `PaymentRun` line for 605.00 EUR to creditor IBAN `NL00TEST0222222222`
 - **WHEN** the CAMT.053 entry omits the `EndToEndId` but carries amount 605.00 and that creditor IBAN
 - **THEN** the entry matches that payment line via the amount + creditor IBAN fallback.
+
+@e2e exclude covered by tests/Unit/PaymentRun/PaymentRunReconciliationServiceTest.php::testAmountIbanFallbackMatches (phpunit)
 
 #### Scenario: Partial match leaves the run exported
 @e2e exclude covered by tests/Unit/PaymentRun/PaymentRunReconciliationServiceTest.php::testPartialMatchStaysExported (phpunit)
@@ -185,6 +203,7 @@ annotation: `schema:PaymentService`.
 
 - **WHEN** a user not authorised for the run's administration calls the reconcile endpoint
 - **THEN** the request is rejected before the statement is processed.
+@e2e exclude a server refusal with no screen of its own; proven by tests/Unit/Controller/PaymentRunControllerTest.php (testUnauthorisedReconcileRejected: a run of another administration answers 404 and reconcile() is never called) (phpunit)
 
 ### Requirement: A payment run is proposed from the invoices due (REQ-BPR-002)
 

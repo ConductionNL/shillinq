@@ -75,6 +75,8 @@ Schema.org annotation: `schema:Thing`.
 - **WHEN** `{templateId:"RCT-2026-001", name:"Consulting Rates", tierStructure:["user","role","project","client","blended"], currency:"EUR", administrationId:"adm-1", lifecycleState:"active", createdAt:"2026-01-01T00:00:00Z"}` is saved
 - **THEN** validation MUST pass.
 
+@e2e exclude covered by tests/Unit/Scenario/MinimalSchemaPayloadScenariosTest.php::testTheScenarioPayloadPassesAndEachRequiredFieldIsNeeded (phpunit)
+
 ### Requirement: REQ-RATE-003: The `RateCardVersion` schema SHALL declare a minimum field set with effective-date window
 
 The system SHALL satisfy this requirement: The `RateCardVersion` schema SHALL declare a minimum field set with effective-date window.
@@ -131,6 +133,8 @@ Schema.org annotation: `schema:Thing`.
 - **GIVEN** the schema
 - **WHEN** `{scheduleId:"RS-001", versionId:"RCV-001", tier:"user", entityId:"user-alice", rate:130, unit:"hourly", effectiveDate:"2026-02-01", administrationId:"adm-1", status:"active"}` is saved
 - **THEN** validation MUST pass.
+
+@e2e exclude covered by tests/Unit/Scenario/MinimalSchemaPayloadScenariosTest.php::testTheScenarioPayloadPassesAndEachRequiredFieldIsNeeded (phpunit)
 
 #### Scenario: Blended-default rate has null entityId
 @e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
@@ -407,6 +411,7 @@ and the date, and no invoice SHALL be written.
 - WHEN the project manager chooses Save as draft
 - THEN the request is refused with HTTP 422 and the message names Dana and 14 October 2026
 - AND no BillableInvoice is created
+@e2e exclude the save path's refusal; proven by tests/Unit/Controller/InvoiceApiControllerOutcomesTest.php (testAnUnratedHourIsRefusedWith422: 422 'No rate for Dana on 14 October 2026.', the draft service threw so nothing is created) (phpunit)
 
 ### Requirement: The project page shows rated hours and the unbilled value (REQ-BRPH-003)
 
@@ -446,6 +451,8 @@ never from `recognisedRate`.
 - GIVEN Chris's assignment has no billing role and shows EUR 95
 - WHEN the project manager sets billing role senior on it
 - THEN the assignment shows EUR 120 in the Hours per assignment list
+
+@e2e exclude covered by tests/Unit/Listener/AssignmentRateListenerTest.php::testSettingARoleUpdatesTheShownRate (phpunit)
 
 ### Requirement: The Generate invoice page prices each hour by its own rate (REQ-BRPH-005)
 

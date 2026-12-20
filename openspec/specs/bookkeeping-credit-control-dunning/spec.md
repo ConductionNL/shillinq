@@ -38,6 +38,8 @@ verzuim-marker for B2B). Per-klant `KlantLadderOverride` allows Aangepaste escal
 - **WHEN** scanned for `lib/Db/` Mapper classes naming `dunning_ladder*`, `dunning_policy*`
 - **THEN** no such classes SHALL exist (dunning config is in openregister registers).
 
+@e2e exclude covered by tests/Unit/Scenario/NoParallelStorageScenariosTest.php::testTheAppOwnsNoDatabaseLayerForAnyDomain (phpunit)
+
 #### Scenario: Overheid klant gets extended-term ladder via override
 
 - **GIVEN** klant Gemeente Amsterdam with `partyType: GOVERNMENT`
@@ -522,6 +524,7 @@ template, `DunningRunService::executeStage()` SHALL record the template id
 - THEN the run records `tpl-stage2-herinnering-nl`
 
 #### Scenario: A named template wins
+@e2e exclude covered by tests/Unit/Service/DunningRunServiceTest.php::testANamedTemplateWinsOverTheRegistry (phpunit)
 
 - GIVEN a run whose caller names template `tpl-custom`
 - WHEN the stage is executed
@@ -609,6 +612,7 @@ server accepted the message, and as failed with the reason otherwise; a failed
 stage SHALL be tried again on the next daily run.
 
 #### Scenario: The third stage announces collection costs
+@e2e exclude covered by tests/Unit/Service/Dunning/DunningStageRendererTest.php::testTheThirdStageAnnouncesCollectionCosts (phpunit)
 
 - GIVEN invoice 2026-0412 at stage 3 of ladder Standaard
 - WHEN the job sends it

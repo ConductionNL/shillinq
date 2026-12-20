@@ -44,6 +44,28 @@ class RuleCatalogueTest extends TestCase {
 	}//end testVersionedAndSubstantive()
 
 	/**
+	 * The count is the merged total of the rules in every domain file, so a
+	 * file that stops loading shows in the number (bookkeeping-rules).
+	 *
+	 * @return void
+	 */
+	public function testTheCountIsTheMergedTotalOfEveryDomainFile(): void {
+		$files = glob(dirname(__DIR__, 3) . '/lib/Standards/rules/*.json');
+		$this->assertGreaterThan(1, count($files));
+
+		$total = 0;
+		foreach ($files as $file) {
+			$decoded = json_decode((string)file_get_contents($file), true);
+			$this->assertNotEmpty($decoded['rules'], basename($file) . ' carries rules');
+			$total += count($decoded['rules']);
+		}
+
+		$this->assertSame($total, RuleCatalogue::count());
+		$this->assertMatchesRegularExpression('/\d/', RuleCatalogue::version());
+
+	}//end testTheCountIsTheMergedTotalOfEveryDomainFile()
+
+	/**
 	 * Every loaded rule is well-formed (required keys, known severity) and ids
 	 * are globally unique across all domain files.
 	 *
@@ -100,6 +122,9 @@ class RuleCatalogueTest extends TestCase {
 		$nlJuris = array_unique(array_column($nl, 'jurisdiction'));
 		$this->assertContains('EU', $nlJuris);
 		$this->assertContains('global', $nlJuris);
+		$this->assertContains('NL', $nlJuris);
+		$this->assertSame([], array_values(array_diff($nlJuris, ['NL', 'EU', 'global'])), 'an NL query returns NL, EU-wide and global rules only');
+		$this->assertSame(count($nl), count(array_unique(array_column($nl, 'id'))), 'ids are unique');
 
 		$us = RuleCatalogue::byJurisdiction('US');
 		$usJuris = array_unique(array_column($us, 'jurisdiction'));

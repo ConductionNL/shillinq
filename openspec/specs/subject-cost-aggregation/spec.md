@@ -143,6 +143,7 @@ as one that is not there.
 - **GIVEN** an hour set for one subject in which one row has no administration
 - **WHEN** the subject is aggregated
 - **THEN** that row is absent from the total and `unscopedRowsExcluded` is 1
+@e2e exclude an aggregation with no screen of its own; proven by tests/Unit/Service/SubjectCostServiceTest.php (testUnattributableRowsAreExcludedAndCounted: rows without an administration are left out of the hours and counted in unscopedRowsExcluded) (phpunit)
 
 #### Scenario: An administration the caller cannot reach is masked
 - **GIVEN** an authenticated caller and an administration they do not belong to
