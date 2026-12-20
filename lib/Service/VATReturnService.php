@@ -185,8 +185,7 @@ class VATReturnService implements VATReturnServiceInterface {
 		$this->deriveVATLines(
 			returnId: $returnId,
 			administrationId: $administrationId,
-			startDate: $startDate,
-			endDate: $endDate,
+			period: ['startDate' => $startDate, 'endDate' => $endDate],
 			regime: $regime
 		);
 
@@ -206,8 +205,7 @@ class VATReturnService implements VATReturnServiceInterface {
 	 *
 	 * @param string $returnId The VATReturn id.
 	 * @param string $administrationId Administration scope.
-	 * @param string $startDate Period start (inclusive, ISO-8601).
-	 * @param string $endDate Period end (inclusive, ISO-8601).
+	 * @param array{startDate: string, endDate: string} $period Period start and end (both inclusive, ISO-8601).
 	 * @param string $regime Regime variant.
 	 *
 	 * @return array{lineCount:int,totalVATCollected:float,totalVATPaid:float,vatBalance:float,totalTaxableAmount:float}
@@ -218,10 +216,11 @@ class VATReturnService implements VATReturnServiceInterface {
 	public function deriveVATLines(
 		string $returnId,
 		string $administrationId,
-		string $startDate,
-		string $endDate,
+		array $period,
 		string $regime = 'standard',
 	): array {
+		$startDate = (string)$period['startDate'];
+		$endDate   = (string)$period['endDate'];
 		if ($regime === 'kor') {
 			return $this->writeKorTotals(returnId: $returnId);
 		}
@@ -723,8 +722,10 @@ class VATReturnService implements VATReturnServiceInterface {
 		$this->deriveVATLines(
 			returnId: $returnId,
 			administrationId: (string)($vatReturn['administrationId'] ?? ''),
-			startDate: (string)($vatReturn['startDate'] ?? ''),
-			endDate: (string)($vatReturn['endDate'] ?? ''),
+			period: [
+				'startDate' => (string)($vatReturn['startDate'] ?? ''),
+				'endDate'   => (string)($vatReturn['endDate'] ?? ''),
+			],
 			regime: (string)($vatReturn['regime'] ?? 'standard')
 		);
 

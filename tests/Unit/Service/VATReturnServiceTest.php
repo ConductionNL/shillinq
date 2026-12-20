@@ -516,8 +516,7 @@ final class VATReturnServiceTest extends TestCase {
 		$totals = $this->buildService($stub)->deriveVATLines(
 			returnId: 'ret-kor',
 			administrationId: 'adm-1',
-			startDate: '2026-01-01',
-			endDate: '2026-03-31',
+			period: ['startDate' => '2026-01-01', 'endDate' => '2026-03-31'],
 			regime: 'kor'
 		);
 
@@ -566,8 +565,7 @@ final class VATReturnServiceTest extends TestCase {
 		$totals = $this->buildService($stub)->deriveVATLines(
 			returnId: 'ret-q3',
 			administrationId: 'adm-1',
-			startDate: '2026-07-01',
-			endDate: '2026-09-30',
+			period: ['startDate' => '2026-07-01', 'endDate' => '2026-09-30'],
 			regime: 'standard'
 		);
 
@@ -613,8 +611,7 @@ final class VATReturnServiceTest extends TestCase {
 		$totals = $this->buildService($stub)->deriveVATLines(
 			returnId: 'ret-rc',
 			administrationId: 'adm-1',
-			startDate: '2026-07-01',
-			endDate: '2026-09-30',
+			period: ['startDate' => '2026-07-01', 'endDate' => '2026-09-30'],
 			regime: 'standard'
 		);
 
@@ -685,8 +682,7 @@ final class VATReturnServiceTest extends TestCase {
 		$totals = $service->deriveVATLines(
 			returnId: 'ret-kor',
 			administrationId: 'adm-1',
-			startDate: '2026-01-01',
-			endDate: '2026-03-31',
+			period: ['startDate' => '2026-01-01', 'endDate' => '2026-03-31'],
 			regime: 'kor'
 		);
 
@@ -710,8 +706,7 @@ final class VATReturnServiceTest extends TestCase {
 		$totals = $service->deriveVATLines(
 			returnId: 'ret-empty',
 			administrationId: 'adm-1',
-			startDate: '2026-01-01',
-			endDate: '2026-03-31',
+			period: ['startDate' => '2026-01-01', 'endDate' => '2026-03-31'],
 			regime: 'standard'
 		);
 
