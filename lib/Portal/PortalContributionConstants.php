@@ -66,6 +66,15 @@ trait PortalContributionConstants {
 	private const COMPANY_SCOPE_CLAIM = 'session.kvk';
 
 	/**
+	 * The scope a client reads under: the pipelinq client organisation its
+	 * portal account is linked to (portaliq's clientLink writes the claim
+	 * `clientId` in pipelinq's namespace, as stackiq scopes on).
+	 *
+	 * @var string
+	 */
+	private const CLIENT_SCOPE_CLAIM = 'pipelinq.clientId';
+
+	/**
 	 * Where an employer collection's row names its customer: an invoice in
 	 * `customerId`, a raised payment request in `debtor.customerMasterId`.
 	 *

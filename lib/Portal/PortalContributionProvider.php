@@ -158,6 +158,7 @@ class PortalContributionProvider {
 			'employer',
 			'citizen',
 			'business',
+			'client',
 		];
 
 	}//end getAudiences()
@@ -203,6 +204,7 @@ class PortalContributionProvider {
 			'accountant' => $this->accountantManifest(),
 			'parent' => $this->parentManifest(),
 			'employer' => $this->employerManifest(),
+			'client' => $this->clientManifest(),
 			'citizen', 'business' => self::APPLICANT_MANIFEST,
 			default => null,
 		};
@@ -619,6 +621,65 @@ class PortalContributionProvider {
 
 		return $manifest;
 	}//end employerManifest()
+
+	/**
+	 * The client manifest: the invoices billed to the client organisation a
+	 * client-portal account is linked to (portaliq's clientLink, claim
+	 * `pipelinq.clientId`) and the payment requests on them, read only.
+	 *
+	 * A client of a services company (Mijn Conduction) follows what it owes
+	 * on the portal's overview and its invoices page; it pays by bank
+	 * transfer, so no action is offered. Its rows are found through the
+	 * customer that carries the client's pipelinq id in `externalReference`
+	 * (one-hop join on CustomerMaster), so an account without a linked
+	 * client, or a client without such a customer, reads nothing.
+	 *
+	 * @return array<string, mixed> The client manifest.
+	 *
+	 * @spec openspec/changes/portal-client-invoices/specs/portal-contribution/spec.md
+	 */
+	private function clientManifest(): array {
+		$manifest = self::CUSTOMER_MANIFEST;
+
+		$manifest['label'] = 'Invoices';
+		$manifest['collections'] = array_map(
+			[$this, 'clientScoped'],
+			array_values(
+				array_filter(
+					$manifest['collections'],
+					static fn (array $collection): bool => in_array($collection['id'], self::EMPLOYER_COLLECTIONS, true)
+				)
+			)
+		);
+		$manifest['actions'] = [];
+
+		return $manifest;
+	}//end clientManifest()
+
+	/**
+	 * A client collection scoped by the linked client organisation: its rows'
+	 * owner (COMPANY_OWNER_FIELDS) must be a customer whose
+	 * `externalReference` is the account's `pipelinq.clientId` claim.
+	 *
+	 * @param array<string, mixed> $collection The customer's collection.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/portal-client-invoices/specs/portal-contribution/spec.md
+	 */
+	private function clientScoped(array $collection): array {
+		$collection['scopeField'] = self::COMPANY_OWNER_FIELDS[$collection['id']];
+		$collection['scopeClaim'] = self::CLIENT_SCOPE_CLAIM;
+		$collection['via'] = [
+			'register' => 'shillinq',
+			'schema' => 'CustomerMaster',
+			'scopeField' => 'externalReference',
+			'targetField' => 'id',
+			'match' => 'scopeField',
+		];
+
+		return $collection;
+	}//end clientScoped()
 
 	/**
 	 * An employer collection scoped by the session's company: its rows'
