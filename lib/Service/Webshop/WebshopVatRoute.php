@@ -108,7 +108,7 @@ class WebshopVatRoute {
 				route: 'icp',
 				country: $country,
 				rates: array_fill_keys(array_keys($shopRates), 0.0),
-				mention: self::REVERSE_CHARGE_MENTION
+				extra: ['mention' => self::REVERSE_CHARGE_MENTION]
 			);
 		}
 
@@ -194,7 +194,7 @@ class WebshopVatRoute {
 			'ossReportingPeriod' => sprintf('%s-Q%d', substr($invoiceDate, 0, 4), (int)ceil(max(1, $month) / 3)),
 		];
 
-		return self::result(route: 'oss', country: $country, rates: $rates, ossContext: $ossContext);
+		return self::result(route: 'oss', country: $country, rates: $rates, extra: ['ossContext' => $ossContext]);
 	}//end ossRoute()
 
 	/**
@@ -220,13 +220,20 @@ class WebshopVatRoute {
 	 * @param string                   $route      domestic, oss or icp.
 	 * @param string                   $country    The destination country.
 	 * @param array<string,float>      $rates      The invoiced rate per shop rate key.
-	 * @param array<string,mixed>|null $ossContext The OSS context of an OSS sale.
-	 * @param string|null              $mention    The reverse-charge mention.
+	 * @param array<string,mixed>      $extra      The OSS context of an OSS sale (ossContext) and the
+	 *                                             reverse-charge mention (mention); each null when absent.
 	 *
 	 * @return array<string,mixed> The route: route, country, rates, ossContext, mention and refusal (null unless refused).
 	 */
-	private static function result(string $route, string $country, array $rates, ?array $ossContext = null, ?string $mention = null): array {
-		return ['route' => $route, 'country' => $country, 'rates' => $rates, 'ossContext' => $ossContext, 'mention' => $mention, 'refusal' => null];
+	private static function result(string $route, string $country, array $rates, array $extra = []): array {
+		return [
+			'route' => $route,
+			'country' => $country,
+			'rates' => $rates,
+			'ossContext' => ($extra['ossContext'] ?? null),
+			'mention' => ($extra['mention'] ?? null),
+			'refusal' => null,
+		];
 	}//end result()
 
 	/**
