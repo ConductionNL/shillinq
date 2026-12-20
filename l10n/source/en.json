@@ -7026,7 +7026,23 @@
             "{count} accounts differ. While there is a difference, the period does not reconcile."
         ],
         "{count} account differs. While there is a difference, the period does not reconcile.": "{count} account differs. While there is a difference, the period does not reconcile.",
-        "{count} accounts differ. While there is a difference, the period does not reconcile.": "{count} accounts differ. While there is a difference, the period does not reconcile."
+        "{count} accounts differ. While there is a difference, the period does not reconcile.": "{count} accounts differ. While there is a difference, the period does not reconcile.",
+        "Pool Kind": "Pool Kind",
+        "'periodic' is a retainer allocated per period with rollover and true-up. 'prepaid' is prepaid credit (a strippenkaart): hours are bought up front, drawn down by time entries and kept until used; it has no period-end true-up and periodEnd is optional.": "'periodic' is a retainer allocated per period with rollover and true-up. 'prepaid' is prepaid credit (a strippenkaart): hours are bought up front, drawn down by time entries and kept until used; it has no period-end true-up and periodEnd is optional.",
+        "Bundles": "Bundles",
+        "The purchases a prepaid pool was topped up with, oldest first. Each bundle adds its hours to purchasedHours; a correction bundle has negative hours.": "The purchases a prepaid pool was topped up with, oldest first. Each bundle adds its hours to purchasedHours; a correction bundle has negative hours.",
+        "Date the bundle was bought.": "Date the bundle was bought.",
+        "Hours bought with this bundle. A negative value is a correction: hours taken back from the pool.": "Hours bought with this bundle. A negative value is a correction: hours taken back from the pool.",
+        "Identifier of the pool in the system it was imported from, for example a Tempo account.": "Identifier of the pool in the system it was imported from, for example a Tempo account.",
+        "Last day the bundle's hours may be used; empty when they do not expire.": "Last day the bundle's hours may be used; empty when they do not expire.",
+        "Low Balance Threshold Hours": "Low Balance Threshold Hours",
+        "When the remaining hours of a prepaid pool fall to or below this value, the pool shows a low-balance signal so the client can be offered a new bundle.": "When the remaining hours of a prepaid pool fall to or below this value, the pool shows a low-balance signal so the client can be offered a new bundle.",
+        "Opening Balance Hours": "Opening Balance Hours",
+        "Remaining hours carried into this pool at a migration or cutover, measured as purchased minus drawn in the source system. Informational: the live balance is computed from purchasedHours and the drawdowns.": "Remaining hours carried into this pool at a migration or cutover, measured as purchased minus drawn in the source system. Informational: the live balance is computed from purchasedHours and the drawdowns.",
+        "Order, invoice or source-system reference of the purchase.": "Order, invoice or source-system reference of the purchase.",
+        "Price paid for the bundle in the pool currency; empty when unknown.": "Price paid for the bundle in the pool currency; empty when unknown.",
+        "Purchased Hours": "Purchased Hours",
+        "Total hours bought for a prepaid pool: the sum of its bundles. The remaining balance is purchasedHours plus openingBalanceHours adjustments minus drawn hours.": "Total hours bought for a prepaid pool: the sum of its bundles. The remaining balance is purchasedHours plus openingBalanceHours adjustments minus drawn hours."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"
