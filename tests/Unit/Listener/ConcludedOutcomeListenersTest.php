@@ -293,7 +293,7 @@ final class ConcludedOutcomeListenersTest extends TestCase {
 				$this->serviceArgs = $args;
 				$object = $args[0];
 				if ($args[1] === 'approved') {
-					$object = ($args[3])($object);
+					$object = ($args[3]['consequence'])($object);
 				}
 
 				return $object + ['decisionRef' => 'from-service'];
@@ -460,7 +460,7 @@ final class ConcludedOutcomeListenersTest extends TestCase {
 			['register books', 'schema ActuarialValuation', 'find ext-5', 'register books', 'schema ActuarialValuation'],
 			$this->calls
 		);
-		self::assertSame(['dec-5', 'ActuarialValuation'], [$this->serviceArgs[2], $this->serviceArgs[4]]);
+		self::assertSame(['dec-5', 'ActuarialValuation'], [$this->serviceArgs[2], $this->serviceArgs[3]['subjectSchema']]);
 		$this->writes[0]['signoffApprovedAt'] = 'at';
 		self::assertSame(
 			[['id' => 'ext-5', 'decisionRef' => 'from-service', 'decisionOutcome' => 'approved', 'signoffApprovedAt' => 'at', 'signoffGateOpen' => true]],
