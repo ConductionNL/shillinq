@@ -478,11 +478,32 @@ final class DunningRunServiceTest extends TestCase {
 		);
 
 		self::assertSame('active', $pause['lifecycleState']);
+		self::assertSame(['DISPUTED', 'Klant betwist', 'user-1'], [$pause['reason'], $pause['details'], $pause['pausedBy']]);
 		$start = new \DateTimeImmutable((string)$pause['pauseStart']);
 		$deadline = new \DateTimeImmutable((string)$pause['hardDeadlineEindigt']);
 		self::assertSame(60, (int)$start->diff($deadline)->days);
 
 	}//end testPauseSetsSixtyDayHardDeadline()
+
+	/**
+	 * A payment plan hands its own hard deadline; it replaces the configured 60 days.
+	 *
+	 * @return void
+	 */
+	public function testPauseKeepsAGivenHardDeadline(): void {
+		$os = new OpenRegisterFaithfulObjectService();
+		$service = $this->makeService(os: $os);
+
+		$pause = $service->pause(
+			administrationId: 'adm-1',
+			invoiceId: 'inv-1',
+			dispute: ['reason' => 'PAYMENT_PLAN', 'pausedBy' => 'user-1', 'hardDeadline' => new \DateTimeImmutable('2027-04-15T00:00:00+00:00')],
+		);
+
+		self::assertSame('2027-04-15', substr((string)$pause['hardDeadlineEindigt'], 0, 10));
+		self::assertSame('', $pause['details']);
+
+	}//end testPauseKeepsAGivenHardDeadline()
 
 	/**
 	 * REQ-CCD-004: resumePause flips lifecycleState (resolve / expire).
