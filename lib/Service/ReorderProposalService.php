@@ -231,21 +231,7 @@ class ReorderProposalService {
 			$proposedSupplier = $supplierId;
 			$purchaseOrderId  = $this->save(
 				schema: 'PurchaseOrder',
-				object: $this->draftPurchaseOrder(
-					administrationId: $administrationId,
-					supplierId: $supplierId,
-					productId: $productId,
-					quantity: $reorderQuantity,
-					unitPrice: (float)($stock['unitCost'] ?? 0),
-					createdAt: $now->format(DATE_ATOM),
-					notes: sprintf(
-						'Proposed by reorder rule %s: %s on hand at %s, reorder point %s.',
-						(string)$rule['id'],
-						$this->number(value: $onHand),
-						$locationCode,
-						$this->number(value: $reorderPoint)
-					)
-				)
+				object: $this->draftPurchaseOrder(rule: $rule, stock: $stock, now: $now)
 			);
 		}
 
@@ -278,32 +264,23 @@ class ReorderProposalService {
 	 * completed it. The number comes from the same sequence as every other
 	 * order of the administration.
 	 *
-	 * @param string $administrationId The rule's administration.
-	 * @param string $supplierId       The preferred supplier.
-	 * @param string $productId        The product to reorder.
-	 * @param float  $quantity         The reorder quantity.
-	 * @param float  $unitPrice        The stock's unit cost, in euro.
-	 * @param string $createdAt        The moment of the run.
-	 * @param string $notes            Why the order was proposed.
+	 * @param array<string,mixed> $rule  The rule (administration, preferred supplier, reorder quantity).
+	 * @param array<string,mixed> $stock Its stock record (product, location, on hand, unit cost in euro).
+	 * @param DateTimeImmutable   $now   The moment of the run.
 	 *
 	 * @return array<string,mixed> The PurchaseOrder record.
 	 */
-	private function draftPurchaseOrder(
-		string $administrationId,
-		string $supplierId,
-		string $productId,
-		float $quantity,
-		float $unitPrice,
-		string $createdAt,
-		string $notes,
-	): array {
-		$unitCents  = Cents::of(amount: $unitPrice);
+	private function draftPurchaseOrder(array $rule, array $stock, DateTimeImmutable $now): array {
+		$administrationId = (string)$rule['administrationId'];
+		$productId        = (string)($stock['productId'] ?? '');
+		$quantity         = (float)$rule['reorderQuantity'];
+		$unitCents        = Cents::of(amount: (float)($stock['unitCost'] ?? 0));
 		$totalCents = (int)round(($unitCents * $quantity), 0, PHP_ROUND_HALF_UP);
 
 		return [
 			'poNumber' => $this->purchaseOrders->generatePoNumber(administrationId: $administrationId),
 			'administrationId' => $administrationId,
-			'supplierId' => $supplierId,
+			'supplierId' => trim((string)($rule['supplierId'] ?? '')),
 			'requesterId' => '',
 			'costCenter' => '',
 			'projectCode' => '',
@@ -325,8 +302,14 @@ class ReorderProposalService {
 			'currency' => 'EUR',
 			'approvalChain' => [],
 			'statusCode' => 'draft',
-			'createdAt' => $createdAt,
-			'notes' => $notes,
+			'createdAt' => $now->format(DATE_ATOM),
+			'notes' => sprintf(
+				'Proposed by reorder rule %s: %s on hand at %s, reorder point %s.',
+				(string)$rule['id'],
+				$this->number(value: (float)($stock['quantityOnHand'] ?? 0)),
+				(string)($stock['locationCode'] ?? ''),
+				$this->number(value: (float)($rule['reorderPoint'] ?? 0))
+			),
 		];
 	}//end draftPurchaseOrder()
 
