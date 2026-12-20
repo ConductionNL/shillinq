@@ -31,7 +31,7 @@
 					"bundles": {
 						"type": "array",
 						"title": "Bundles",
-						"description": "The purchases a prepaid pool was topped up with, oldest first. Each bundle adds its hours to purchasedHours.",
+						"description": "The purchases a prepaid pool was topped up with, oldest first. Each bundle adds its hours to purchasedHours; a correction bundle has negative hours.",
 						"items": {
 							"type": "object",
 							"required": [
@@ -46,9 +46,8 @@
 								},
 								"hours": {
 									"type": "number",
-									"minimum": 0,
 									"title": "Hours",
-									"description": "Hours bought with this bundle.",
+									"description": "Hours bought with this bundle. A negative value is a correction: hours taken back from the pool.",
 									"example": 40
 								},
 								"price": {

@@ -18,4 +18,5 @@
 
 ## 4. Data
 
-- [ ] 4.1 Load the Jira strippenkaarten with `jira-migration` `importer/pipelines/strippenkaart.py` and read the counts back.
+- [x] 4.1 Load the Jira strippenkaarten with the migration importer's `strippenkaart` pipeline and read the counts back.
+  - 20 Dec 2026, sandbox stack (Nextcloud 35, OpenRegister main, this branch): 18 prepaid pools and 1,046 drawdowns written through the historic import and read back in full. It found that bundles need negative hours for a correction, so `bundles[].hours` has no minimum.
