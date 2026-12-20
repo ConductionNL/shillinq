@@ -421,9 +421,8 @@ class MultiPoConsolidationService implements MultiPoConsolidationServiceInterfac
 	 * @param string $administrationId Tenant scope.
 	 * @param string $invoiceId SupplierInvoice id.
 	 * @param int $invoiceLineNumber 1-based invoice-line position.
-	 * @param string $chosenPoLineId The PO line the operator picked.
-	 * @param string $chosenGrnLineId The GRN line the operator picked
-	 *                                (may be empty when no GRN component).
+	 * @param array{poLineId: string, grnLineId: string} $chosen The tuple the operator picked: the PO line and
+	 *                                the GRN line (grnLineId may be empty when no GRN component).
 	 *
 	 * @return array<string,mixed> The persisted ThreeWayMatch record.
 	 *
@@ -438,15 +437,14 @@ class MultiPoConsolidationService implements MultiPoConsolidationServiceInterfac
 		string $administrationId,
 		string $invoiceId,
 		int $invoiceLineNumber,
-		string $chosenPoLineId,
-		string $chosenGrnLineId,
+		array $chosen,
 	): array {
 		$this->assertAccess(administrationId: $administrationId);
 
 		$run = new DisambiguationRun(administrationId: $administrationId, invoiceId: $invoiceId);
 		$run->invoiceLineNumber = $invoiceLineNumber;
-		$run->chosenPoLineId = $chosenPoLineId;
-		$run->chosenGrnLineId = $chosenGrnLineId;
+		$run->chosenPoLineId = $chosen['poLineId'];
+		$run->chosenGrnLineId = $chosen['grnLineId'];
 		return $this->recordChoice(run: $run);
 
 	}//end disambiguateAmbiguousMatches()
