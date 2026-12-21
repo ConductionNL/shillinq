@@ -298,14 +298,7 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 			$this->assertBalanced(lines: $lines, label: $posting['header']['description']);
 		}
 
-		$header = $posting['header'];
-		$header['sourceReference'] = $sourceReference;
-		$header['state'] = 'posted';
-		$header['currency'] = (string)($objectData['currency'] ?? 'EUR');
-		$header['administrationId'] = (string)($objectData['administrationId'] ?? '');
-		if ($header['administrationId'] === '') {
-			throw new RuntimeException(sprintf('Cannot post %s: it has no administrationId.', $sourceReference));
-		}
+		$header = $this->postedHeader(header: $posting['header'], object: $objectData, sourceReference: $sourceReference);
 
 		$booked = $this->bookAtRate(
 			booking: ['lines' => $lines, 'header' => $header, 'keepBalanced' => $keepBalanced],
@@ -323,6 +316,29 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 			reference: ['schema' => $sourceSchema, 'parameters' => $parameters, 'transactionId' => $objectData['glTransactionId']]
 		);
 	}//end execute()
+
+	/**
+	 * The posting header stamped as posted for the source.
+	 *
+	 * @param array<string,mixed> $header          The mapper's header.
+	 * @param array<string,mixed> $object          The source object.
+	 * @param string              $sourceReference The `<schema>:<id>` reference.
+	 *
+	 * @return array<string,mixed>
+	 *
+	 * @throws RuntimeException When the source has no administrationId.
+	 */
+	private function postedHeader(array $header, array $object, string $sourceReference): array {
+		$header['sourceReference'] = $sourceReference;
+		$header['state'] = 'posted';
+		$header['currency'] = (string)($object['currency'] ?? 'EUR');
+		$header['administrationId'] = (string)($object['administrationId'] ?? '');
+		if ($header['administrationId'] === '') {
+			throw new RuntimeException(sprintf('Cannot post %s: it has no administrationId.', $sourceReference));
+		}
+
+		return $header;
+	}//end postedHeader()
 
 	/**
 	 * Whether this declaration posts the claim. A claim's settlement mode
@@ -534,52 +550,15 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 
 		// Each line carries its tariff and box; the VAT is booked per tariff (REQ-VBTW-004).
 		$vat    = $this->vatStamper();
-		$groups = [];
-		foreach ($invoiceLines as $line) {
-			if (is_array($line) === true) {
-				// A deduction line takes a down payment off: its negative net releases the advance (REQ-SDP-003).
-				$lineAccount = $revenue;
-				if ((string)($line['downPaymentInvoiceId'] ?? '') !== '') {
-					$lineAccount = $advances;
-				}
-
-				$code    = $vat->saleTariff(line: $line);
-				$lines[] = $this->revenueLine(
-					account: $lineAccount,
-					amount: ($line['netAmount'] ?? 0),
-					description: (string)($line['itemName'] ?? $label)
-				) + $vat->stamp(code: $code, kind: 'base', purchase: false);
-				$groups  = $this->addToVatGroup(
-					groups: $groups,
-					line: [
-						'code' => $code,
-						'base' => $this->cents(amount: ($line['netAmount'] ?? 0)),
-						'vat' => $vat->vatCents(baseCents: $this->cents(amount: ($line['netAmount'] ?? 0)), rate: ($line['vatRate'] ?? null)),
-					]
-				);
-			}
-		}//end foreach
+		$booked = $this->arInvoiceLineRows(invoiceLines: $invoiceLines, accounts: ['revenue' => $revenue, 'advances' => $advances], label: $label);
+		array_push($lines, ...$booked['lines']);
+		$groups = $booked['groups'];
 
 		if ($invoiceLines !== []) {
-			// Document-level charges add to revenue, allowances reduce it (EN 16931 BT-99 / BT-107).
-			// With one tariff on the invoice they are at that tariff; with several no box is guessed.
-			$only = '';
-			if (count($groups) === 1) {
-				$only = (string)array_key_first($groups);
-			}
-
-			$documentLevel = [
-				$label . ' charges' => $this->cents(amount: ($invoice['chargesTotal'] ?? 0)),
-				$label . ' allowances' => -$this->cents(amount: ($invoice['allowancesTotal'] ?? 0)),
-			];
-			foreach ($documentLevel as $description => $cents) {
-				$lines[] = $this->revenueLine(account: $revenue, amount: ($cents / 100), description: $description)
-					+ $vat->stamp(code: $only, kind: 'base', purchase: false);
-				if ($only !== '') {
-					$groups[$only]['base'] += $cents;
-				}
-			}
-		}//end if
+			$documentLevel = $this->arDocumentLevelRows(invoice: $invoice, revenue: $revenue, label: $label, groups: $groups);
+			array_push($lines, ...$documentLevel['lines']);
+			$groups = $documentLevel['groups'];
+		}
 
 		$groups = $this->applyVatBreakdown(groups: $groups, breakdown: (array)($invoice['vatBreakdown'] ?? []));
 		foreach ($vat->splitVat(groups: $groups, totalCents: $this->cents(amount: ($invoice['vatAmount'] ?? 0))) as $code => $cents) {
@@ -601,6 +580,82 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 			'lines' => $lines,
 		];
 	}//end mapArInvoice()
+
+	/**
+	 * The revenue rows of an ARInvoice's lines and the VAT groups they build.
+	 *
+	 * @param array<int,mixed>      $invoiceLines The invoice lines.
+	 * @param array<string,string>  $accounts     The `revenue` and `advances` account numbers.
+	 * @param string                $label        The posting label.
+	 *
+	 * @return array{lines: list<array<string,mixed>>, groups: array<string,mixed>}
+	 */
+	private function arInvoiceLineRows(array $invoiceLines, array $accounts, string $label): array {
+		$vat    = $this->vatStamper();
+		$lines  = [];
+		$groups = [];
+		foreach ($invoiceLines as $line) {
+			if (is_array($line) === false) {
+				continue;
+			}
+
+			// A deduction line takes a down payment off: its negative net releases the advance (REQ-SDP-003).
+			$lineAccount = $accounts['revenue'];
+			if ((string)($line['downPaymentInvoiceId'] ?? '') !== '') {
+				$lineAccount = $accounts['advances'];
+			}
+
+			$code    = $vat->saleTariff(line: $line);
+			$lines[] = $this->revenueLine(
+				account: $lineAccount,
+				amount: ($line['netAmount'] ?? 0),
+				description: (string)($line['itemName'] ?? $label)
+			) + $vat->stamp(code: $code, kind: 'base', purchase: false);
+			$base    = $this->cents(amount: ($line['netAmount'] ?? 0));
+			$groups  = $this->addToVatGroup(
+				groups: $groups,
+				line: ['code' => $code, 'base' => $base, 'vat' => $vat->vatCents(baseCents: $base, rate: ($line['vatRate'] ?? null))]
+			);
+		}
+
+		return ['lines' => $lines, 'groups' => $groups];
+	}//end arInvoiceLineRows()
+
+	/**
+	 * The document-level charge and allowance rows of an ARInvoice.
+	 *
+	 * Charges add to revenue, allowances reduce it (EN 16931 BT-99 / BT-107).
+	 * With one tariff on the invoice they sit at that tariff; with several no box is guessed.
+	 *
+	 * @param array<string,mixed> $invoice The ARInvoice.
+	 * @param string              $revenue The revenue account number.
+	 * @param string              $label   The posting label.
+	 * @param array<string,mixed> $groups  The VAT groups built so far.
+	 *
+	 * @return array{lines: list<array<string,mixed>>, groups: array<string,mixed>}
+	 */
+	private function arDocumentLevelRows(array $invoice, string $revenue, string $label, array $groups): array {
+		$vat  = $this->vatStamper();
+		$only = '';
+		if (count($groups) === 1) {
+			$only = (string)array_key_first($groups);
+		}
+
+		$documentLevel = [
+			$label . ' charges' => $this->cents(amount: ($invoice['chargesTotal'] ?? 0)),
+			$label . ' allowances' => -$this->cents(amount: ($invoice['allowancesTotal'] ?? 0)),
+		];
+		$lines = [];
+		foreach ($documentLevel as $description => $cents) {
+			$lines[] = $this->revenueLine(account: $revenue, amount: ($cents / 100), description: $description)
+				+ $vat->stamp(code: $only, kind: 'base', purchase: false);
+			if ($only !== '') {
+				$groups[$only]['base'] += $cents;
+			}
+		}
+
+		return ['lines' => $lines, 'groups' => $groups];
+	}//end arDocumentLevelRows()
 
 	/**
 	 * APInvoice: expense per line and input VAT against payables.
