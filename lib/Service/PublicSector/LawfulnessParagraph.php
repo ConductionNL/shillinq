@@ -162,45 +162,139 @@ class LawfulnessParagraph implements LawfulnessParagraphInterface {
 	 * @return int The expenses in cents.
 	 */
 	private function expenseCents(string $administrationId, int $financialYear): int {
-		$posted = [];
-		$transactions = $this->records->records(schema: 'GLTransaction', filters: ['administrationId' => $administrationId, 'state' => 'posted']);
-		foreach ($transactions as $transaction) {
-			$year = substr((string)($transaction['postingDate'] ?? ''), 0, 4);
-			if ((string)($transaction['administrationId'] ?? '') === $administrationId
-				&& ($transaction['state'] ?? '') === 'posted'
-				&& $year === (string)$financialYear
-			) {
-				$posted[] = $transaction;
-			}
-		}
-
-		$refs = (new LedgerActuals())->postingMonths(transactions: $posted);
+		$posted = $this->postedTransactions(administrationId: $administrationId, financialYear: $financialYear);
+		$refs   = (new LedgerActuals())->postingMonths(transactions: $posted);
 		if ($refs === []) {
 			return 0;
 		}
 
 		$expenseAccounts = $this->expenseAccounts(administrationId: $administrationId);
-		$reserveAccounts = array_diff_key($this->reserveResultAccounts(administrationId: $administrationId), $expenseAccounts);
-		$cents = 0;
+		$accounts        = [
+			'expense' => $expenseAccounts,
+			'reserve' => array_diff_key($this->reserveResultAccounts(administrationId: $administrationId), $expenseAccounts),
+		];
+		$cents           = 0;
 		foreach ($this->records->records(schema: 'GLLine', filters: []) as $line) {
-			$account = (string)($line['accountNumber'] ?? '');
-			if (isset($refs[(string)($line['transactionId'] ?? '')]) === false || $account === '') {
-				continue;
-			}
-
-			$debit = ((string)($line['side'] ?? 'debit') !== 'credit');
-			$amount = self::cents(amount: $line['amount'] ?? 0);
-			if (isset($expenseAccounts[$account]) === true && $debit === true) {
-				$cents += $amount;
-			} else if (isset($expenseAccounts[$account]) === true) {
-				$cents -= $amount;
-			} else if (isset($reserveAccounts[$account]) === true && $debit === true) {
-				$cents += $amount;
+			if ($this->isOnPostedAccount(line: $line, refs: $refs) === true) {
+				$cents += $this->lineCents(line: $line, accounts: $accounts);
 			}
 		}
 
 		return $cents;
 	}//end expenseCents()
+
+	/**
+	 * The administration's posted transactions of a financial year.
+	 *
+	 * @param string $administrationId The administration.
+	 * @param int    $financialYear    The financial year.
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private function postedTransactions(string $administrationId, int $financialYear): array {
+		$scope        = ['administrationId' => $administrationId, 'year' => (string)$financialYear];
+		$transactions = $this->records->records(schema: 'GLTransaction', filters: ['administrationId' => $administrationId, 'state' => 'posted']);
+		$posted       = [];
+		foreach ($transactions as $transaction) {
+			if ($this->isPostedIn(transaction: $transaction, scope: $scope) === true) {
+				$posted[] = $transaction;
+			}
+		}
+
+		return $posted;
+	}//end postedTransactions()
+
+	/**
+	 * Whether a transaction is posted, the administration's, and dated in the year.
+	 *
+	 * @param array<string, mixed>  $transaction The transaction.
+	 * @param array<string, string> $scope       The administration id and the year.
+	 *
+	 * @return bool
+	 */
+	private function isPostedIn(array $transaction, array $scope): bool {
+		return (string)($transaction['administrationId'] ?? '') === $scope['administrationId']
+			&& ($transaction['state'] ?? '') === 'posted'
+			&& substr((string)($transaction['postingDate'] ?? ''), 0, 4) === $scope['year'];
+	}//end isPostedIn()
+
+	/**
+	 * Whether a ledger line sits on an account number and belongs to a posted transaction.
+	 *
+	 * @param array<string, mixed> $line The GL line.
+	 * @param array<string, mixed> $refs The posted transactions by id.
+	 *
+	 * @return bool
+	 */
+	private function isOnPostedAccount(array $line, array $refs): bool {
+		return isset($refs[(string)($line['transactionId'] ?? '')]) === true && (string)($line['accountNumber'] ?? '') !== '';
+	}//end isOnPostedAccount()
+
+	/**
+	 * What a line adds to the expenses, in cents: an expense account counts
+	 * its debits plus and its credits minus, a reserve result account its debits only.
+	 *
+	 * @param array<string, mixed>                  $line     The GL line.
+	 * @param array<string, array<string, true>> $accounts The expense and reserve accounts by number.
+	 *
+	 * @return int
+	 */
+	private function lineCents(array $line, array $accounts): int {
+		$account = (string)($line['accountNumber'] ?? '');
+		$signed  = $this->signedCents(line: $line);
+		if (isset($accounts['expense'][$account]) === true) {
+			return $signed;
+		}
+
+		if (isset($accounts['reserve'][$account]) === true) {
+			return $this->debitOnly(line: $line, cents: $signed);
+		}
+
+		return 0;
+	}//end lineCents()
+
+	/**
+	 * A line's amount in cents: plus on a debit, minus on a credit.
+	 *
+	 * @param array<string, mixed> $line The GL line.
+	 *
+	 * @return int
+	 */
+	private function signedCents(array $line): int {
+		$amount = self::cents(amount: ($line['amount'] ?? 0));
+		if ($this->isDebit(line: $line) === true) {
+			return $amount;
+		}
+
+		return -$amount;
+	}//end signedCents()
+
+	/**
+	 * Whether a line is a debit; a line without a side is one.
+	 *
+	 * @param array<string, mixed> $line The GL line.
+	 *
+	 * @return bool
+	 */
+	private function isDebit(array $line): bool {
+		return (string)($line['side'] ?? 'debit') !== 'credit';
+	}//end isDebit()
+
+	/**
+	 * The cents of a debit line, zero for a credit line.
+	 *
+	 * @param array<string, mixed> $line  The GL line.
+	 * @param int                  $cents The line's signed cents.
+	 *
+	 * @return int
+	 */
+	private function debitOnly(array $line, int $cents): int {
+		if ($this->isDebit(line: $line) === true) {
+			return $cents;
+		}
+
+		return 0;
+	}//end debitOnly()
 
 	/**
 	 * The administration's expense accounts, by account number.
