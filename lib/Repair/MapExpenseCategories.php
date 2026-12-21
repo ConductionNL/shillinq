@@ -191,22 +191,39 @@ final class MapExpenseCategories implements IRepairStep {
 		$unmatched = [];
 		foreach ($this->rows(schema: 'Receipt') as $receipt) {
 			$scope = ['categories' => ($byAdministration[(string)($receipt['administrationId'] ?? '')] ?? []), 'aliases' => $aliases];
-			$code = $this->codeForReceipt(receipt: $receipt, scope: $scope);
-			if ($code === '') {
-				continue;
+			$result = $this->mapReceipt(receipt: $receipt, scope: $scope);
+			$mapped += (int)$result['mapped'];
+			if ($result['unmatched'] !== '') {
+				$unmatched[] = $result['unmatched'];
 			}
-
-			if ($code === null) {
-				$code = ExpenseAccountResolver::UNCATEGORISED;
-				$unmatched[] = self::unmatchedLabel(receipt: $receipt);
-			}
-
-			$this->save(object: array_merge($receipt, ['category' => $code]), schema: 'Receipt');
-			$mapped++;
 		}
 
 		return ['mapped' => $mapped, 'unmatched' => $unmatched];
 	}//end mapReceipts()
+
+	/**
+	 * Map one receipt's free-text category and save it.
+	 *
+	 * @param array<string, mixed> $receipt The receipt.
+	 * @param array<string, mixed> $scope   Keys categories (the administration's) and aliases.
+	 *
+	 * @return array{mapped: bool, unmatched: string} Whether the receipt was saved, and its label when it matched no category.
+	 */
+	private function mapReceipt(array $receipt, array $scope): array {
+		$code = $this->codeForReceipt(receipt: $receipt, scope: $scope);
+		if ($code === '') {
+			return ['mapped' => false, 'unmatched' => ''];
+		}
+
+		$label = '';
+		if ($code === null) {
+			$code = ExpenseAccountResolver::UNCATEGORISED;
+			$label = self::unmatchedLabel(receipt: $receipt);
+		}
+
+		$this->save(object: array_merge($receipt, ['category' => $code]), schema: 'Receipt');
+		return ['mapped' => true, 'unmatched' => $label];
+	}//end mapReceipt()
 
 	/**
 	 * How a receipt that matched no expense category is named in the report.
