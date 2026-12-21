@@ -247,6 +247,7 @@ or per-shillinq approval service. Per ADR-022 anti-pattern list.
   `approvalState: approved` and the GL transaction MUST materialise.
 
 #### Scenario: Reviewer confirms no parallel approval table
+@e2e exclude covered by tests/Unit/Scenario/CodebaseScanScenariosTest.php::testNoParallelJournalApprovalTableOrMapperExists (phpunit)
 
 - **GIVEN** the shillinq codebase
 - **WHEN** scanned for `lib/Db/` Mapper classes or

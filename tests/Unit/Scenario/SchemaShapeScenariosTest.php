@@ -517,6 +517,25 @@ class SchemaShapeScenariosTest extends TestCase
     }
 
     /**
+     * Scenario: The IFRS 15 Contract is marked schema:Contract.
+     *
+     * @return void
+     */
+    public function testTheIfrs15ContractIsMarkedSchemaContractLikeTheClmContract(): void
+    {
+        $fragment = json_decode(
+            (string)file_get_contents(dirname(__DIR__, 3) . '/lib/Settings/register.d/bookkeeping-ifrs15-revenue.json'),
+            true,
+            flags: JSON_THROW_ON_ERROR
+        );
+
+        $marker = $fragment['components']['schemas']['RevenueContract']['x-schema-org'];
+        $this->assertSame(expected: 'schema:Contract', actual: $marker, message: 'not schema:CreativeWork');
+        $this->assertSame(expected: $marker, actual: $this->rawSchema(slug: 'RevenueContract')['x-schema-org'], message: 'the merge keeps it');
+        $this->assertSame(expected: $this->rawSchema(slug: 'Contract')['x-schema-org'], actual: $marker, message: 'consistent with the CLM Contract marker');
+    }
+
+    /**
      * Scenario: Aggregation query is declarative in the register file.
      *
      * @return void

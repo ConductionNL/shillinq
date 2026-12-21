@@ -81,6 +81,7 @@ Schema.org annotation: `schema:Service`.
 - **THEN** validation MUST fail with a "duration must be ≥ 0" error.
 
 #### Scenario: Service code is unique per administration
+@e2e exclude covered by tests/Unit/Scenario/ServiceCatalogueScenariosTest.php::testTheServiceCodeIsUniquePerAdministrationOnly (phpunit)
 
 - **GIVEN** a service with `code: "haircut"` exists in administration `adm-1`
 - **WHEN** another service is created with the same code in the same administration
@@ -173,6 +174,7 @@ Transitions:
 - **THEN** the service MUST NOT be included in the bookable catalog.
 
 #### Scenario: Service can transition from active to archived and back
+@e2e exclude covered by tests/Unit/Scenario/ServiceCatalogueScenariosTest.php::testAServiceMovesFromActiveToArchivedAndBack (phpunit)
 
 - **GIVEN** a service with `status: active`
 - **WHEN** transitioned to `archived`
@@ -230,6 +232,7 @@ it MUST NOT change, as dependent specs may reference it for mapping, reporting, 
 external integrations.
 
 #### Scenario: Service code uniqueness per administration
+@e2e exclude covered by tests/Unit/Scenario/ServiceCatalogueScenariosTest.php::testTheServiceCodeIsUniquePerAdministrationOnly (phpunit)
 
 - **GIVEN** administration `adm-1` with service `{code:"haircut", ...}`
 - **WHEN** another service is created in the same administration with `code: "haircut"`
@@ -237,6 +240,7 @@ external integrations.
   chosen (e.g., "haircut-v2").
 
 #### Scenario: Same code can exist in different administrations
+@e2e exclude covered by tests/Unit/Scenario/ServiceCatalogueScenariosTest.php::testTheServiceCodeIsUniquePerAdministrationOnly (phpunit)
 
 - **GIVEN** administration `adm-1` with service `{code:"haircut", ...}`
 - **WHEN** administration `adm-2` creates a service with `{code:"haircut", ...}`

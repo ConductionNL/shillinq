@@ -134,6 +134,7 @@ the existing apply/order settings screen (`StandardsPolicyEditor`, a per-tenant
 and is out of scope unless a report is explicitly required.
 
 #### Scenario: no navigation is added for reference data
+@e2e exclude covered by tests/Unit/Scenario/StandardsPolicySchemaScenariosTest.php::testNoNavigationIsAddedForReferenceData (phpunit)
 
 - **WHEN** the rule corpus or compliance catalogue is added or extended
 - **THEN** no new menu item or page is introduced — only static data + accessors consumed by behaviour

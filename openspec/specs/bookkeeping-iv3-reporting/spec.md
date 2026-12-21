@@ -172,6 +172,7 @@ October), operator-configurable. shillinq MUST NOT author a
   administration that has the prior quarter closed.
 
 #### Scenario: Reviewer scans for forbidden HTTP
+@e2e exclude covered by tests/Unit/Scenario/CodebaseScanScenariosTest.php::testNoPhpCodeCallsCbsDirectly (phpunit)
 
 - **GIVEN** the shillinq codebase post-implementation
 - **WHEN** scanned for direct `cbs.nl` / `informatievoorderden.cbs.nl`

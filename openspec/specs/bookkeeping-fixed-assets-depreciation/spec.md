@@ -111,6 +111,7 @@ Schema.org annotation: `schema:Thing` (tangible asset).
 - **THEN** the schedule MUST treat residual value as 0 (fully depreciate the acquisition cost).
 
 #### Scenario: Depreciation method enum is validated
+@e2e exclude covered by tests/Unit/Scenario/RequiredFieldRefusalScenariosTest.php::testAnUnknownDepreciationMethodIsRefused (phpunit)
 
 - **GIVEN** the asset schema
 - **WHEN** an invalid depreciation method (e.g. `"accelerated"`) is submitted

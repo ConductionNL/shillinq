@@ -386,6 +386,7 @@ point, its period or identifier is missing, its totals do not add up, or no
 taxonomy record is effective for its period.
 
 #### Scenario: A missing required fact blocks validation
+@e2e exclude covered by tests/Unit/Service/Sbr/XbrlInstanceCheckTest.php::testAMissingEquityConceptIsNamed and tests/Unit/Guard/XbrlInstanceValidationGuardTest.php::testEveryFailingItemIsNamedInTheRefusal (phpunit)
 
 - GIVEN a draft annual accounts instance without the concept for equity
 - WHEN the controller presses Validate
