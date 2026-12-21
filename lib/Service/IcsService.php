@@ -361,24 +361,12 @@ final class IcsService {
 			$tz = new DateTimeZone($tzId);
 			$transitions = $this->yearTransitions(tz: $tz, start: $start);
 
-			// The list from getTransitions() opens with the state at the window start, which
-			// is not a transition: it only supplies the offset in force before
-			// the first real one.
-			$emitted = 0;
-			$offsetBefore = (int)($transitions[0]['offset'] ?? 0);
-			foreach (array_slice($transitions, 1) as $transition) {
-				if ($emitted >= 2) {
-					break;
-				}
-
-				array_push($lines, ...$this->transitionLines(transition: $transition, offsetBefore: $offsetBefore));
-				$offsetBefore = (int)$transition['offset'];
-				$emitted++;
+			$blocks = $this->transitionBlocks(transitions: $transitions);
+			if ($blocks === []) {
+				$blocks = $this->fixedOffsetLines(tz: $tz, tzId: $tzId);
 			}
 
-			if ($emitted === 0) {
-				array_push($lines, ...$this->fixedOffsetLines(tz: $tz, tzId: $tzId));
-			}
+			array_push($lines, ...$blocks);
 		} catch (Throwable $e) {
 			$this->logger->warning('IcsService: VTIMEZONE build failed for ' . $tzId . ': ' . $e->getMessage());
 			$lines[] = 'BEGIN:STANDARD';
@@ -398,6 +386,28 @@ final class IcsService {
 
 		return implode(self::CRLF, $lines);
 	}//end buildVTimezone()
+
+	/**
+	 * The STANDARD/DAYLIGHT blocks of the first two real transitions.
+	 *
+	 * The list from getTransitions() opens with the state at the window start,
+	 * which is not a transition: it only supplies the offset in force before
+	 * the first real one.
+	 *
+	 * @param array<int,array<string,mixed>> $transitions The getTransitions() entries.
+	 *
+	 * @return list<string> The block lines; empty when the zone has no transition.
+	 */
+	private function transitionBlocks(array $transitions): array {
+		$lines = [];
+		$offsetBefore = (int)($transitions[0]['offset'] ?? 0);
+		foreach (array_slice($transitions, 1, 2) as $transition) {
+			array_push($lines, ...$this->transitionLines(transition: $transition, offsetBefore: $offsetBefore));
+			$offsetBefore = (int)$transition['offset'];
+		}
+
+		return $lines;
+	}//end transitionBlocks()
 
 	/**
 	 * The timezone's transitions within the appointment's year.
