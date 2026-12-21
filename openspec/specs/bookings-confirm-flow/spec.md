@@ -283,6 +283,8 @@ Timezone identifiers MUST use IANA timezone names (e.g., "Europe/Amsterdam", "Am
   - Contain DAYLIGHT and STANDARD rules with correct offsets and transition dates
   - Use `DTSTART;TZID=Europe/Amsterdam:20260522T143000` (not UTC)
 
+@e2e exclude covered by tests/Unit/Service/IcsServiceTest.php::testTheAmsterdamVtimezoneCarriesBothRulesWithOffsetsAndTransitions (phpunit)
+
 #### Scenario: Email displays appointment in customer timezone
 
 - **GIVEN** appointment startTime: "2026-05-22T14:30:00Z" (UTC), customer timezone: "America/New_York" (UTC-4)
