@@ -71,11 +71,7 @@ class ReserveBalances implements ReserveBalancesInterface {
 	 * @spec openspec/specs/bookkeeping-programmabegroting/spec.md
 	 */
 	public function overview(string $administrationId, int $fromYear): array {
-		$mutations = [];
-		foreach ($this->records->records(schema: 'ReserveMutation', filters: ['administrationId' => $administrationId]) as $mutation) {
-			$mutations[(string)($mutation['reserveId'] ?? '')][] = $mutation;
-		}
-
+		$mutations = $this->mutationsByReserve(administrationId: $administrationId);
 		$rows = [];
 		foreach ($this->records->records(schema: 'Reserve', filters: ['administrationId' => $administrationId]) as $reserve) {
 			$own = [];
@@ -91,6 +87,22 @@ class ReserveBalances implements ReserveBalancesInterface {
 		return ['fromYear' => $fromYear, 'rows' => $rows];
 
 	}//end overview()
+
+	/**
+	 * The administration's reserve mutations, grouped by reserve key.
+	 *
+	 * @param string $administrationId The administration.
+	 *
+	 * @return array<string,list<array<string,mixed>>>
+	 */
+	private function mutationsByReserve(string $administrationId): array {
+		$mutations = [];
+		foreach ($this->records->records(schema: 'ReserveMutation', filters: ['administrationId' => $administrationId]) as $mutation) {
+			$mutations[(string)($mutation['reserveId'] ?? '')][] = $mutation;
+		}
+
+		return $mutations;
+	}//end mutationsByReserve()
 
 	/**
 	 * One reserve's years from the first year shown, opening to closing.
@@ -414,20 +426,12 @@ class ReserveBalances implements ReserveBalancesInterface {
 	private static function sums(array $mutations, int $year, bool $realisedOnly): array {
 		$sums = ['additions' => 0, 'withdrawals' => 0, 'planned' => false];
 		foreach ($mutations as $mutation) {
-			if ((int)($mutation['year'] ?? 0) !== $year) {
-				continue;
-			}
-
 			$realised = (($mutation['status'] ?? 'planned') === 'realised');
-			if ($realisedOnly === true && $realised === false) {
+			if ((int)($mutation['year'] ?? 0) !== $year || ($realisedOnly === true && $realised === false)) {
 				continue;
 			}
 
-			$key = 'additions';
-			if (($mutation['kind'] ?? '') === 'withdrawal') {
-				$key = 'withdrawals';
-			}
-
+			$key = self::sumKey(mutation: $mutation);
 			$sums[$key] += self::cents(amount: (float)($mutation['amount'] ?? 0));
 			$sums['planned'] = ($sums['planned'] || $realised === false);
 		}
@@ -435,6 +439,21 @@ class ReserveBalances implements ReserveBalancesInterface {
 		return $sums;
 
 	}//end sums()
+
+	/**
+	 * The sums bucket a mutation counts into.
+	 *
+	 * @param array<string,mixed> $mutation The mutation.
+	 *
+	 * @return string
+	 */
+	private static function sumKey(array $mutation): string {
+		if (($mutation['kind'] ?? '') === 'withdrawal') {
+			return 'withdrawals';
+		}
+
+		return 'additions';
+	}//end sumKey()
 
 	/**
 	 * Euros to whole cents.
