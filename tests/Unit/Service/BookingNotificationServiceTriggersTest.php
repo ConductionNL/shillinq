@@ -478,6 +478,9 @@ final class BookingNotificationServiceTriggersTest extends TestCase {
 
 		self::assertSame([], $this->posts);
 		self::assertSame([], $this->findIds);
+		$dedup = array_values(array_filter($this->queriesFor(schema: 'NotificationDelivery'), static fn (array $q): bool => isset($q['filters']['recipient'])));
+		$since = new \DateTimeImmutable((string)$dedup[0]['filters']['sentAt[gte]']);
+		self::assertEqualsWithDelta(time() - 300, $since->getTimestamp(), 5, 'the default window is five minutes');
 
 	}//end testDuplicateSuppressesSend()
 
