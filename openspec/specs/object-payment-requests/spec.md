@@ -125,6 +125,7 @@ so the value the leaf API writes (REQ-SOPR-003) is stored. Every key the leaf
 writes SHALL be a declared PaymentRequest property.
 
 #### Scenario: The leaf payload writes only declared fields
+@e2e exclude covered by tests/Unit/Integration/PaymentRequestLeafProviderTest.php::testEveryWrittenKeyIsADeclaredPaymentRequestProperty (phpunit)
 
 - GIVEN a mapped caller raising a request on a host object
 - WHEN the leaf builds the request
@@ -152,6 +153,7 @@ as REQ-SOPR-003 has it: no payload key SHALL make it act for an app.
 - @e2e exclude a background caller has no browser; covered by PHPUnit on `PaymentRequestLeafProvider::createAsApp()`
 
 #### Scenario: An app without the grant is refused
+@e2e exclude covered by tests/Unit/Integration/PaymentRequestLeafProviderTest.php::testAnAppThatIsNotGrantedIsRefusedAndNothingIsWritten (phpunit)
 
 - GIVEN `paymentActionApps` names only dossiq for `payment.request`
 - WHEN larpinq calls `createAsApp('larpinq', ...)`
@@ -268,6 +270,7 @@ The payment leaf SHALL offer `listAsApp(appId, register, schema, objectId)` for 
 @e2e exclude covered by tests/Unit/Integration/PaymentRequestLeafProviderTest.php::testAGrantedAppListsTheRequestsOnItsObjectAsTheSystem (phpunit)
 
 #### Scenario: An app without the grant reads nothing
+@e2e exclude covered by tests/Unit/Integration/PaymentRequestLeafProviderTest.php::testAnAppThatIsNotGrantedIsRefusedAReadAndNothingIsRead (phpunit)
 
 - **GIVEN** larpinq is not granted `payment.request`
 - **WHEN** larpinq calls `listAsApp`
