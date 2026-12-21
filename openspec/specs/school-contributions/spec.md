@@ -251,11 +251,15 @@ contribution reference onto it so the settled signal still names the owning app.
 - WHEN the parent activates pay in the portal
 - THEN a checkout URL is returned for exactly the invoice amount through the raised pending request
 
+@e2e exclude covered by tests/Unit/Service/Payment/PortalPaymentSessionServiceTest.php::testAParentPaysAnIssuedContributionInvoice (phpunit)
+
 #### Scenario: A retry after a failed payment keeps the reference
 
 - GIVEN a contribution invoice whose only request failed
 - WHEN the parent activates pay again
 - THEN the new request carries `subjectKind = object`, the chargeable as `subject`, the beneficiary and `requestType = contribution`
+
+@e2e exclude covered by tests/Unit/Service/Payment/PortalPaymentSessionServiceTest.php::testAFreshRequestForAContributionKeepsItsReference (phpunit)
 
 ### Requirement: The voluntary reminder has its own template in English and Dutch (REQ-SCON-011)
 
@@ -307,6 +311,8 @@ SHALL keep the stage template as before.
 - WHEN `executeStage()` is called with `templateId = tpl-dunning-stage1-nl` and a rendered body that names an IBAN
 - THEN the saved run carries the voluntary template id and its own body
 
+@e2e exclude covered by tests/Unit/Service/DunningRunServiceTest.php::testExecuteStageAlwaysUsesTheVoluntaryTemplate (phpunit)
+
 ### Requirement: A guardian can say they will not pay a voluntary contribution (REQ-SCON-013)
 
 The parent portal manifest SHALL declare an endpoint-forward action `decline`
@@ -343,6 +349,8 @@ The customer manifest SHALL NOT carry the action.
 - GIVEN no assertion, and separately a supplier assertion
 - WHEN the decline endpoint is called
 - THEN the first answer is 401 and the second 403, before any read
+
+@e2e exclude covered by tests/Unit/Controller/PortalContributionDeclineControllerTest.php::testTheReceiverGatesTheAssertionAndTheAudience (phpunit)
 
 ### Requirement: A declined contribution is closed (REQ-SCON-014)
 

@@ -808,6 +808,7 @@ final class PortalPaymentSessionServiceTest extends TestCase {
 		$result = $this->makeService()->initiate(claims: $this->claims(['audience' => 'parent']), target: self::INVOICE_ID);
 
 		self::assertSame('ok', $result->status);
+		self::assertSame('https://mollie.example/checkout/tr_p', $result->checkoutUrl);
 		self::assertSame(35.0, $captured->amount);
 		self::assertSame('pr-raised-1', $captured->metadata['correlationId']);
 		$last = end($this->objectService->saved);
