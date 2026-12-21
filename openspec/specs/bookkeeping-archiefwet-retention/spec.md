@@ -210,6 +210,7 @@ materialised calculation `startDate` plus `retentionYears` years, and `reviewDue
 materialised calculation 30 days before that end date.
 
 #### Scenario: The schedule dates follow from the start date
+@e2e exclude covered by tests/Unit/Scenario/ArchiefwetRetentionScenariosTest.php::testTheScheduleDatesFollowFromTheStartDate (phpunit)
 
 - **GIVEN** a `RetentionSchedule` with `startDate` 2026-03-15 and `retentionYears` 7
 - **WHEN** it is saved
@@ -223,6 +224,7 @@ A `DocumentRetention` SHALL require `documentId`, `policyId` and `status`, and S
 (retained to scheduled-for-deletion) and `executeDisposal` (scheduled-for-deletion to deleted).
 
 #### Scenario: A new retention record starts active
+@e2e exclude covered by tests/Unit/Scenario/ArchiefwetRetentionScenariosTest.php::testANewRetentionRecordStartsActive (phpunit)
 
 - **GIVEN** a document under the 5-year financial policy
 - **WHEN** its `DocumentRetention` is created
@@ -235,6 +237,7 @@ record's `reviewDueDate` is today or earlier and no legal hold is set. A record 
 `reviewDueDate` SHALL fail closed.
 
 #### Scenario: A review cannot start before its due date
+@e2e exclude covered by tests/Unit/Scenario/ArchiefwetRetentionScenariosTest.php::testAReviewCannotStartBeforeItsDueDate (phpunit)
 
 - **GIVEN** an active `DocumentRetention` with `reviewDueDate` next month
 - **WHEN** a records officer runs `initiateReview`
@@ -248,6 +251,7 @@ appended to its `exceptions` array; a policy states with `legalHoldAllowed` whet
 may be held.
 
 #### Scenario: A held document past its end date is not disposed
+@e2e exclude covered by tests/Unit/Scenario/ArchiefwetRetentionScenariosTest.php::testAHeldDocumentPastItsEndDateIsNotDisposed (phpunit)
 
 - **GIVEN** a retained `DocumentRetention` whose `retentionEndDate` has passed and `legalHold: true`
 - **WHEN** `scheduleDisposal` is run
@@ -260,6 +264,7 @@ aggregations `activeLegalHoldCount`, `pendingDisposalCount` (status scheduled-fo
 `countByStatus`, as the counting basis of retention reporting.
 
 #### Scenario: Pending disposals are counted
+@e2e exclude covered by tests/Unit/Scenario/ArchiefwetRetentionScenariosTest.php::testPendingDisposalsAreCounted (phpunit)
 
 - **GIVEN** three `DocumentRetention` records in `scheduled-for-deletion` and two `active`
 - **WHEN** the `pendingDisposalCount` aggregation is read
@@ -286,6 +291,7 @@ reached only through `confirmRetention` from `under-review`. `scheduleDisposal` 
 `retentionEndDate` SHALL fail closed.
 
 #### Scenario: An active document cannot be scheduled for disposal
+@e2e exclude covered by tests/Unit/Scenario/ArchiefwetRetentionScenariosTest.php::testAnActiveDocumentCannotBeScheduledForDisposal (phpunit)
 
 - **GIVEN** an active `DocumentRetention` whose `retentionEndDate` has passed
 - **WHEN** a disposal is attempted
