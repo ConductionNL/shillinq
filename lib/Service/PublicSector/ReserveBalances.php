@@ -445,7 +445,7 @@ class ReserveBalances implements ReserveBalancesInterface {
 	 *
 	 * @param array<string,mixed> $mutation The mutation.
 	 *
-	 * @return string
+	 * @return 'additions'|'withdrawals'
 	 */
 	private static function sumKey(array $mutation): string {
 		if (($mutation['kind'] ?? '') === 'withdrawal') {
