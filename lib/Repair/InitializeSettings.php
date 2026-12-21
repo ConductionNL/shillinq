@@ -441,13 +441,8 @@ class InitializeSettings implements IRepairStep {
 	 * @return list<array<string, mixed>>|null
 	 */
 	private function contractSourceRows(array $context): ?array {
-		try {
-			$sourceObjects = $context['objectService']
-				->setRegister($context['registerSlug'])
-				->setSchema($context['rename']['from'])
-				->findAll(['limit' => 1000]);
-		} catch (\Throwable $e) {
-			$context['output']->info('Shillinq: Contract register not yet present, skipping RevenueContract migration');
+		$sourceObjects = $this->readContractObjects(context: $context);
+		if ($sourceObjects === null) {
 			return null;
 		}
 
@@ -456,18 +451,32 @@ class InitializeSettings implements IRepairStep {
 			return null;
 		}
 
-		$sourceRows = [];
-		foreach ($sourceObjects as $sourceObject) {
-			$sourceRows[] = $this->asArray(row: $sourceObject);
-		}
-
-		return $sourceRows;
+		return array_map(fn (mixed $sourceObject): array => $this->asArray(row: $sourceObject), array_values((array)$sourceObjects));
 	}//end contractSourceRows()
+
+	/**
+	 * The stored Contract objects; null when the Contract schema is not present yet.
+	 *
+	 * @param array<string, mixed> $context The context from contractMigrationContext().
+	 *
+	 * @return iterable<mixed>|null
+	 */
+	private function readContractObjects(array $context): ?iterable {
+		try {
+			return $context['objectService']
+				->setRegister($context['registerSlug'])
+				->setSchema($context['rename']['from'])
+				->findAll(['limit' => 1000]);
+		} catch (\Throwable $e) {
+			$context['output']->info('Shillinq: Contract register not yet present, skipping RevenueContract migration');
+			return null;
+		}
+	}//end readContractObjects()
 
 	/**
 	 * The rows as the migrator moves them; null when its count guard aborts the run.
 	 *
-	 * @param array<string, mixed>            $context    The context from contractMigrationContext().
+	 * @param array<string, mixed>       $context    The context from contractMigrationContext().
 	 * @param list<array<string, mixed>> $sourceRows The stored Contract rows.
 	 *
 	 * @return array<int, array<string, mixed>>|null
@@ -483,10 +492,7 @@ class InitializeSettings implements IRepairStep {
 			// AssertCountsMatch() throws on a count mismatch (no-row-loss guard);
 			// the source Contract objects are left untouched — abort quietly.
 			$context['output']->warning('Shillinq: RevenueContract migration aborted: ' . $e->getMessage());
-			$this->logger->warning(
-				'Shillinq: RevenueContract migration aborted',
-				['exception' => $e->getMessage()]
-			);
+			$this->logger->warning('Shillinq: RevenueContract migration aborted', ['exception' => $e->getMessage()]);
 			return null;
 		}
 	}//end migratedContractRows()
@@ -534,15 +540,27 @@ class InitializeSettings implements IRepairStep {
 		}
 
 		unset($row['@self']);
+		return $this->saveContractMove(context: $context, move: ['row' => $row, 'objectId' => $objectId]);
+	}//end moveContractRow()
+
+	/**
+	 * Save and delete one Contract row: 'migrated' when both worked, else 'failed' with a warning.
+	 *
+	 * @param array<string, mixed> $context The context from contractMigrationContext().
+	 * @param array<string, mixed> $move    Keys row (without @self) and objectId.
+	 *
+	 * @return string
+	 */
+	private function saveContractMove(array $context, array $move): string {
 		try {
-			$this->saveAndDeleteContract(context: $context, move: ['row' => $row, 'objectId' => $objectId]);
+			$this->saveAndDeleteContract(context: $context, move: $move);
 		} catch (\Throwable $e) {
-			$context['output']->warning('Shillinq: RevenueContract migration failed for object ' . $objectId . ': ' . $e->getMessage());
+			$context['output']->warning('Shillinq: RevenueContract migration failed for object ' . $move['objectId'] . ': ' . $e->getMessage());
 			return 'failed';
 		}
 
 		return 'migrated';
-	}//end moveContractRow()
+	}//end saveContractMove()
 
 	/**
 	 * Save the row under RevenueContract and delete the Contract it came from.
