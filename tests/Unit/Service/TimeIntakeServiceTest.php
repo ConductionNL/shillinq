@@ -331,6 +331,12 @@ final class TimeIntakeServiceTest extends TestCase {
 			self::assertMatchesRegularExpression('/^Conflict:/', $e->getMessage());
 		}
 
+		// The stored invoice for B1 is unchanged: still one batch on inv-1 with its two entries.
+		$batches = ($this->fake->stored['TimeIntakeBatch'] ?? []);
+		self::assertCount(1, $batches);
+		self::assertSame('inv-1', $batches[0]['invoiceId']);
+		self::assertSame(2, $batches[0]['entryCount']);
+		self::assertCount(2, ($this->fake->stored['UrenRegistratie'] ?? []));
 		self::assertSame($invoicesBefore, $this->fake->stored['BillableInvoice'] ?? []);
 		self::assertSame($hoursBefore, $this->fake->stored['UrenRegistratie'] ?? []);
 
@@ -424,6 +430,7 @@ final class TimeIntakeServiceTest extends TestCase {
 		}
 
 		self::assertArrayNotHasKey('UrenRegistratie', $this->fake->stored);
+		self::assertArrayNotHasKey('TimeIntakeBatch', $this->fake->stored);
 
 	}//end testNonTAndMBillingModelIs422()
 

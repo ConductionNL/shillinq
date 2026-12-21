@@ -336,6 +336,8 @@ request.
 - WHEN a `melding` journey reaches the payment step
 - THEN the step completes with `noFee` and no request exists
 
+@e2e exclude covered by tests/Unit/Service/LegesIntakeStepServiceTest.php::testATypeWithoutAFeeCompletesWithNoFee (phpunit)
+
 ### Requirement: The desk sees the fee and raises it in one click (REQ-SOPR-008)
 
 `shillinq-payment-requests`'s `list` on a type object SHALL include the

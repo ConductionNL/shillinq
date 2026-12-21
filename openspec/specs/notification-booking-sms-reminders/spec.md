@@ -307,6 +307,8 @@ The system SHALL satisfy this requirement: SMS cost logging for billing integrat
 message length (single SMS or multi-part), cost (if available from
 provider). Log available for future billing integration (T3).
 
+@e2e exclude covered by tests/Unit/Service/Sms/LogSmsProviderAdapterTest.php::testSendLogsMaskedAndReturnsPending (phpunit)
+
 ### Requirement: REQ-SMS-020: Permissions and access control
 
 The system SHALL satisfy this requirement: Permissions and access control.

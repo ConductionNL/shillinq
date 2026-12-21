@@ -203,4 +203,169 @@ final class ZzpUrencriteriumTrackerScenariosTest extends TestCase {
 		self::assertTrue($patch['blokkeertZelfstandigenaftrek']);
 
 	}//end testLoondienstMajorityBlocksAftrekDespite1225Hours()
+
+	/**
+	 * The UrenCategorie seed objects the register ships, keyed by code.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 */
+	private static function seededCategories(): array {
+		$file = dirname(__DIR__, 3) . '/lib/Settings/register.d/20-zzp-urencriterium-tracker.json';
+		$register = json_decode((string)file_get_contents($file), true);
+		$categories = [];
+		foreach ($register['objects'] as $object) {
+			if (($object['@self']['schema'] ?? '') === 'UrenCategorie') {
+				$categories[$object['code']] = $object;
+			}
+		}
+
+		return $categories;
+	}//end seededCategories()
+
+	/**
+	 * The keys of an array, sorted.
+	 *
+	 * @param array<string, mixed> $map The map.
+	 *
+	 * @return array<int, string>
+	 */
+	private static function sortedKeys(array $map): array {
+		$keys = array_keys($map);
+		sort($keys);
+		return $keys;
+	}//end sortedKeys()
+
+	/**
+	 * The day-registration guard with a silent logger.
+	 *
+	 * @return UrenDagregistratieGuard
+	 */
+	private function dagGuard(): UrenDagregistratieGuard {
+		return new UrenDagregistratieGuard(logger: $this->createMock(LoggerInterface::class));
+	}//end dagGuard()
+
+	/**
+	 * Initialisatie reguliere IB-ondernemer: the 1.225 norm, grotendeels not
+	 * applicable, and the standard category set ships with the register.
+	 *
+	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md#initialisatie-reguliere-ib-ondernemer
+	 *
+	 * @return void
+	 */
+	public function testInitialisatieReguliereOndernemerSets1225AndStandardCategories(): void {
+		$seed = $this->normService()->bouwSeedRecord(
+			profiel: [
+				'administrationId' => 'adm-1',
+				'enterpriseId' => 'ond-eenmanszaak',
+				'calendarYear' => 2026,
+			]
+		);
+
+		self::assertSame(1225, $seed['purposeNorm']);
+		self::assertSame('NON_APPLICABLE', $seed['largelyCriterium']);
+		self::assertSame(
+			['ACQUISITION', 'ADMINISTRATION', 'BILLABLE_CLIENT_WORK', 'FICTION_ZEZ', 'R_AND_D_WBSO', 'TRAINING', 'TRAVEL_TIME_BUSINESS'],
+			self::sortedKeys(self::seededCategories())
+		);
+
+	}//end testInitialisatieReguliereOndernemerSets1225AndStandardCategories()
+
+	/**
+	 * Acquisitietijd zonder cap: 3 hours of acquisition all count, and the
+	 * category carries the HR 1996 grondslag.
+	 *
+	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md#acquisitietijd-zonder-cap
+	 *
+	 * @return void
+	 */
+	public function testAcquisitietijdCountsFullyWithGrondslag(): void {
+		$logger = $this->createMock(LoggerInterface::class);
+		$service = new UrenTallyService(guard: new UrenDagregistratieGuard(logger: $logger), logger: $logger);
+
+		$result = $service->tallyDag(entries: [['category' => 'ACQUISITION', 'hours' => 3]]);
+
+		self::assertSame(3.0, $result['totalHours']);
+		self::assertSame([], $result['overages']);
+		self::assertSame('HR 22 mei 1996, BNB 1996/302', self::seededCategories()['ACQUISITION']['fiscalSource']);
+
+	}//end testAcquisitietijdCountsFullyWithGrondslag()
+
+	/**
+	 * Scholing met bewijsvereiste: 8 hours of training are refused until
+	 * evidence is attached, and the category is marked evidence-required.
+	 *
+	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md#scholing-met-bewijsvereiste
+	 *
+	 * @return void
+	 */
+	public function testScholingIsOnlyFinalWithEvidence(): void {
+		$entry = [
+			'enterpriseId' => 'ond-1',
+			'date' => '2026-05-21',
+			'category' => 'TRAINING',
+			'hours' => 8,
+			'registrationMoment' => '2026-05-21T18:00:00Z',
+		];
+
+		self::assertTrue(self::seededCategories()['TRAINING']['evidenceRequired']);
+		self::assertFalse($this->dagGuard()->validateOnSave(entry: $entry));
+		self::assertTrue($this->dagGuard()->validateOnSave(entry: $entry + ['backfillEvidence' => 'file-diploma-1']));
+
+	}//end testScholingIsOnlyFinalWithEvidence()
+
+	/**
+	 * Backfill 5 dagen geleden: accepted without reason or evidence, labelled
+	 * "Backfill T+5 dagen".
+	 *
+	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md#backfill-5-dagen-geleden
+	 *
+	 * @return void
+	 */
+	public function testBackfillFiveDaysIsAcceptedAndLabelled(): void {
+		$entry = [
+			'enterpriseId' => 'ond-1',
+			'date' => '2026-05-16',
+			'category' => 'ADMINISTRATION',
+			'hours' => 1,
+			'registrationMoment' => '2026-05-21T10:00:00Z',
+		];
+
+		self::assertTrue($this->dagGuard()->validateOnSave(entry: $entry));
+		self::assertSame(
+			'Backfill T+5 dagen',
+			$this->dagGuard()->bepaalBackfillLabel(date: $entry['date'], registrationMoment: $entry['registrationMoment'])
+		);
+
+	}//end testBackfillFiveDaysIsAcceptedAndLabelled()
+
+	/**
+	 * Backfill 6 weken geleden: a reason and evidence are both required, and
+	 * the entry carries its own backfill label.
+	 *
+	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md#backfill-6-weken-geleden
+	 *
+	 * @return void
+	 */
+	public function testBackfillSixWeeksNeedsReasonAndEvidence(): void {
+		$entry = [
+			'enterpriseId' => 'ond-1',
+			'date' => '2026-04-05',
+			'category' => 'BILLABLE_CLIENT_WORK',
+			'hours' => 6,
+			'registrationMoment' => '2026-05-21T10:00:00Z',
+		];
+		$guard = $this->dagGuard();
+
+		self::assertFalse($guard->validateOnSave(entry: $entry));
+		self::assertFalse($guard->validateOnSave(entry: $entry + ['backfillReason' => 'Factuur van 20 mei']));
+		self::assertFalse($guard->validateOnSave(entry: $entry + ['backfillEvidence' => 'mail-12']));
+		self::assertTrue(
+			$guard->validateOnSave(entry: $entry + ['backfillReason' => 'Factuur van 20 mei', 'backfillEvidence' => 'mail-12'])
+		);
+		self::assertSame(
+			'Backfill T+46 dagen',
+			$guard->bepaalBackfillLabel(date: $entry['date'], registrationMoment: $entry['registrationMoment'])
+		);
+
+	}//end testBackfillSixWeeksNeedsReasonAndEvidence()
 }//end class
