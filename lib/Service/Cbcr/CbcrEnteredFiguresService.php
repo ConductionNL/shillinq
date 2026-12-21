@@ -220,17 +220,9 @@ class CbcrEnteredFiguresService {
 	 * @throws InvalidArgumentException When the figure is required and missing, or not a number.
 	 */
 	private function figureOf(array $input, string $field): ?float {
-		$value = $input[$field] ?? null;
-		if (is_string($value) === true) {
-			$value = trim($value);
-		}
-
-		if ($value === null || $value === '') {
-			if (in_array($field, self::REQUIRED_FIGURES, true) === true) {
-				throw new InvalidArgumentException($this->l10n->t('Give the figure %s.', [$field]));
-			}
-
-			return null;
+		$value = $this->entered(input: $input, field: $field);
+		if ($value === null) {
+			return $this->emptyFigure(field: $field);
 		}
 
 		if (is_numeric($value) === false || is_finite((float)$value) === false) {
@@ -239,6 +231,44 @@ class CbcrEnteredFiguresService {
 
 		return (float)$value;
 	}//end figureOf()
+
+	/**
+	 * The trimmed entered value of a figure, or null when it was left empty.
+	 *
+	 * @param array<string,mixed> $input The input.
+	 * @param string              $field The figure name.
+	 *
+	 * @return mixed
+	 */
+	private function entered(array $input, string $field): mixed {
+		$value = $input[$field] ?? null;
+		if (is_string($value) === true) {
+			$value = trim($value);
+		}
+
+		if ($value === '') {
+			return null;
+		}
+
+		return $value;
+	}//end entered()
+
+	/**
+	 * The outcome for a figure left empty: null when optional, an error when required.
+	 *
+	 * @param string $field The figure name.
+	 *
+	 * @return null
+	 *
+	 * @throws InvalidArgumentException When the figure is required.
+	 */
+	private function emptyFigure(string $field): ?float {
+		if (in_array($field, self::REQUIRED_FIGURES, true) === true) {
+			throw new InvalidArgumentException($this->l10n->t('Give the figure %s.', [$field]));
+		}
+
+		return null;
+	}//end emptyFigure()
 
 	/**
 	 * The currency of the figures: three letters, EUR when none is given.

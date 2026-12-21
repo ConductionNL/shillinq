@@ -161,14 +161,24 @@ final class OssIossChecks implements CheckProvider, SeedsObjects {
 		}
 
 		foreach ($lines as $line) {
-			if (is_array($line) === true
-				&& trim((string)($line['countryCode'] ?? '')) !== ''
-				&& is_numeric(($line['vatAmount'] ?? null)) === true
-			) {
+			if (self::lineHasVat(line: $line) === true) {
 				return true;
 			}
 		}
 
 		return false;
 	}//end linesHaveVat()
+
+	/**
+	 * Whether one line item carries a country code and a numeric VAT amount.
+	 *
+	 * @param mixed $line A line item.
+	 *
+	 * @return bool
+	 */
+	private static function lineHasVat(mixed $line): bool {
+		return is_array($line) === true
+			&& trim((string)($line['countryCode'] ?? '')) !== ''
+			&& is_numeric(($line['vatAmount'] ?? null)) === true;
+	}//end lineHasVat()
 }//end class

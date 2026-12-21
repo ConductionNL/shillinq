@@ -216,8 +216,20 @@ class PointOfSalePaymentService {
 			return null;
 		}
 
+		return $this->deviceInScope(devices: $this->devicesOf(userId: $userId), administrationId: $administrationId);
+	}//end deviceOf()
+
+	/**
+	 * The device scoped to the administration, else the first device for every administration.
+	 *
+	 * @param list<array<string, mixed>> $devices          The user's devices.
+	 * @param string                     $administrationId The administration.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function deviceInScope(array $devices, string $administrationId): ?array {
 		$general = null;
-		foreach ($this->devicesOf(userId: $userId) as $device) {
+		foreach ($devices as $device) {
 			$scope = trim((string)($device['administrationId'] ?? ''));
 			if ($scope === $administrationId) {
 				return $device;
@@ -229,7 +241,7 @@ class PointOfSalePaymentService {
 		}
 
 		return $general;
-	}//end deviceOf()
+	}//end deviceInScope()
 
 	/**
 	 * The user's payment devices that carry an id.
