@@ -196,6 +196,7 @@ A `RetentionPolicy` SHALL require `name`, `documentType` and `retentionYears` (w
 an operator `description` of its legal basis.
 
 #### Scenario: A policy without a document type is refused
+@e2e exclude covered by tests/Unit/Scenario/ArchiefwetRetentionScenariosTest.php::testAPolicyWithoutADocumentTypeIsRefused (phpunit)
 
 - **GIVEN** a records officer
 - **WHEN** they save a `RetentionPolicy` with a name and 7 retention years but no `documentType`
@@ -277,6 +278,7 @@ trail, so every create, update, lifecycle transition and delete is recorded with
 There is no app-local retention log.
 
 #### Scenario: A disposal is in the audit trail
+@e2e exclude covered by tests/Unit/Scenario/ArchiefwetRetentionScenariosTest.php::testADisposalIsInTheAuditTrail (phpunit)
 
 - **GIVEN** a `DocumentRetention` moved to `deleted` by `executeDisposal`
 - **WHEN** its audit trail is read
@@ -304,6 +306,7 @@ A `RetentionPolicy` without `administrationId` SHALL apply organisation-wide; on
 `administrationId` that owns the document.
 
 #### Scenario: An administration keeps its own longer policy
+@e2e exclude covered by tests/Unit/Scenario/ArchiefwetRetentionScenariosTest.php::testAnAdministrationKeepsItsOwnLongerPolicy (phpunit)
 
 - **GIVEN** the organisation-wide `default-financial-5yr` policy
 - **WHEN** a records officer saves a financial-record policy of 10 years with `administrationId` A
@@ -316,6 +319,7 @@ with the retention envelope `archiefwet:1995`, default period `P5Y`; the effecti
 governing policy's `retentionYears`. Shillinq ships no retention sweep or destruction job of its own.
 
 #### Scenario: The lifecycle names the OpenRegister workflow
+@e2e exclude covered by tests/Unit/Scenario/ArchiefwetRetentionScenariosTest.php::testTheLifecycleNamesTheOpenRegisterWorkflow (phpunit)
 
 - **GIVEN** the shipped register
 - **WHEN** the `DocumentRetention` lifecycle is read

@@ -183,4 +183,54 @@ final class ArchiefwetRetentionScenariosTest extends TestCase {
 		);
 		$this->assertCount(3, $matching);
 	}//end testPendingDisposalsAreCounted()
+
+	/**
+	 * Scenario: A policy without a document type is refused.
+	 *
+	 * @return void
+	 */
+	public function testAPolicyWithoutADocumentTypeIsRefused(): void {
+		$policy = ['name' => 'Financial records', 'documentType' => 'financial-record', 'retentionYears' => 7];
+		$this->assertSame(expected: [], actual: RegisterSchema::errors(slug: 'RetentionPolicy', object: $policy));
+
+		unset($policy['documentType']);
+		$this->assertNotSame(expected: [], actual: RegisterSchema::errors(slug: 'RetentionPolicy', object: $policy));
+	}//end testAPolicyWithoutADocumentTypeIsRefused()
+
+	/**
+	 * Scenario: An administration keeps its own longer policy.
+	 *
+	 * @return void
+	 */
+	public function testAnAdministrationKeepsItsOwnLongerPolicy(): void {
+		$schema = RegisterSchema::schema(slug: 'RetentionPolicy');
+		$this->assertNotContains(needle: 'administrationId', haystack: $schema['required']);
+
+		$organisationWide = ['name' => 'Financial 5 years', 'documentType' => 'financial-record', 'retentionYears' => 5];
+		$scoped           = ['name' => 'Financial 10 years', 'documentType' => 'financial-record', 'retentionYears' => 10, 'administrationId' => 'admin-a'];
+		$this->assertSame(expected: [], actual: RegisterSchema::errors(slug: 'RetentionPolicy', object: $organisationWide));
+		$this->assertSame(expected: [], actual: RegisterSchema::errors(slug: 'RetentionPolicy', object: $scoped));
+	}//end testAnAdministrationKeepsItsOwnLongerPolicy()
+
+	/**
+	 * Scenario: The lifecycle names the OpenRegister workflow.
+	 *
+	 * @return void
+	 */
+	public function testTheLifecycleNamesTheOpenRegisterWorkflow(): void {
+		$this->assertSame(expected: 'openregister:archival-destruction', actual: self::lifecycle()['consumes']);
+	}//end testTheLifecycleNamesTheOpenRegisterWorkflow()
+
+	/**
+	 * Scenario: A disposal is in the audit trail.
+	 *
+	 * @return void
+	 */
+	public function testADisposalIsInTheAuditTrail(): void {
+		$schema     = RegisterSchema::schema(slug: 'DocumentRetention');
+		$transition = self::lifecycle()['transitions']['executeDisposal'];
+
+		$this->assertSame(expected: 'deleted', actual: $transition['to']);
+		$this->assertTrue($schema['x-openregister-audit-trail']['enabled']);
+	}//end testADisposalIsInTheAuditTrail()
 }//end class
