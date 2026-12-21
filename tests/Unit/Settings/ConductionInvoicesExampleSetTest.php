@@ -116,4 +116,29 @@ class ConductionInvoicesExampleSetTest extends TestCase {
 		$this->assertSame(expected: 1, actual: $states['overdue']);
 		$this->assertSame(expected: 'overdue', actual: $objects['cd-invoice-hoekschewaard-m-2']['data']['lifecycleState']);
 	}//end testPaymentsSettleThePastAndOneInvoiceIsOverdue()
+
+	/**
+	 * Every invoice carries its contract's lines (board commonground/PtInvoices
+	 * reads the Omschrijving column from the line names), and the lines add up
+	 * to the invoice's net amount.
+	 *
+	 * @return void
+	 */
+	public function testEveryInvoiceCarriesLinesThatAddUpToItsNetAmount(): void {
+		foreach (self::ofSchema(schema: 'ARInvoice') as $key => $invoice) {
+			$data = $invoice['data'];
+			$this->assertNotEmpty(actual: $data['invoiceLines'] ?? [], message: $key);
+			$sum = 0.0;
+			foreach ($data['invoiceLines'] as $line) {
+				$this->assertNotSame(expected: '', actual: $line['itemName'], message: $key);
+				$this->assertEqualsWithDelta(expected: $line['quantity'] * $line['netPrice'], actual: $line['netAmount'], delta: 0.001, message: $key);
+				$sum += $line['netAmount'];
+			}
+
+			$this->assertEqualsWithDelta(expected: $data['netAmount'], actual: $sum, delta: 0.001, message: $key);
+		}
+
+		$noorderwaard = self::objects()['cd-invoice-noorderwaard-m-8']['data']['invoiceLines'];
+		$this->assertSame(expected: ['Licenties pakket Gemeente', '2 TB extra opslag'], actual: array_column($noorderwaard, 'itemName'));
+	}//end testEveryInvoiceCarriesLinesThatAddUpToItsNetAmount()
 }//end class
