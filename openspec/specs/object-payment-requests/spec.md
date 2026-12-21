@@ -286,6 +286,7 @@ SHALL be read from the pipelinq product (ADR-107). At most one schedule
 SHALL be valid per tuple on a given day.
 
 #### Scenario: Two overlapping schedules for one type are refused
+@e2e exclude covered by tests/Unit/Service/FeeScheduleResolutionTest.php::testOverlapMessages (phpunit)
 
 - GIVEN a schedule for `dossiq/case` `caseType = bouwvergunning` valid all of 2026
 - WHEN a second one for the same tuple valid from 2026-06-01 is saved
