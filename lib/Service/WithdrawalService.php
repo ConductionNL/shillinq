@@ -423,56 +423,140 @@ class WithdrawalService {
 	 * @spec openspec/changes/archive/2026-11-24-sales-cancellation/tasks.md#task-3.1
 	 */
 	public function isWithdrawable(array $appointment, ?array $service, DateTimeImmutable $now): array {
-		$bookedAt = self::bookedAt(appointment: $appointment);
-		$periodEndsOn = null;
-		if ($bookedAt !== null) {
-			$periodEndsOn = self::periodEnd(bookedAt: $bookedAt)->modify('-1 day')->format('Y-m-d');
-		}
-
-		if ((string)($appointment['source'] ?? '') !== 'widget' || $bookedAt === null) {
-			return $this->refusal(
-				code: self::NOT_ONLINE,
-				reason: $this->l10n->t('This booking was not made online, so there is no right of withdrawal.'),
-				periodEndsOn: $periodEndsOn
-			);
-		}
-
-		if (in_array((string)($appointment['status'] ?? ''), self::BOOKED_STATES, true) === false) {
-			return $this->refusal(
-				code: self::NOT_BOOKED,
-				reason: $this->l10n->t('This booking is no longer open, so it cannot be withdrawn.'),
-				periodEndsOn: $periodEndsOn
-			);
-		}
-
-		$exemption = self::exemptionOf(service: $service);
-		if ($exemption !== null) {
-			return $this->refusal(
-				code: self::EXEMPT,
-				reason: $this->l10n->t('This booking cannot be withdrawn: %s. You can still cancel it under the cancellation policy.', [$exemption]),
-				periodEndsOn: $periodEndsOn
-			);
-		}
-
-		if ($now >= self::periodEnd(bookedAt: $bookedAt)) {
-			return $this->refusal(
-				code: self::PERIOD_ENDED,
-				reason: $this->l10n->t('The withdrawal period ended on %s. You can still cancel under the cancellation policy.', [$periodEndsOn]),
-				periodEndsOn: $periodEndsOn
-			);
-		}
-
-		$start = self::instant(value: ($appointment['startTime'] ?? null));
-		if ($start !== null && $now >= $start) {
-			return $this->refusal(
-				code: self::STARTED,
-				reason: $this->l10n->t('This appointment has started, so it can no longer be withdrawn.'),
-				periodEndsOn: $periodEndsOn
-			);
+		$periodEnd    = $this->periodEndFor(appointment: $appointment);
+		$periodEndsOn = $this->lastDay(periodEnd: $periodEnd);
+		$context      = ['service' => $service, 'now' => $now, 'periodEnd' => $periodEnd, 'periodEndsOn' => $periodEndsOn];
+		$blocked      = $this->bookingBlock(appointment: $appointment, context: $context);
+		$blocked    ??= $this->timeBlock(appointment: $appointment, context: $context);
+		if ($blocked !== null) {
+			return $this->refusal(code: $blocked['code'], reason: $blocked['reason'], periodEndsOn: $periodEndsOn);
 		}
 
 		return ['withdrawable' => true, 'code' => self::WITHDRAWABLE, 'reason' => null, 'periodEndsOn' => $periodEndsOn];
 	}//end isWithdrawable()
+
+	/**
+	 * The last day a withdrawal is accepted, null when the booking moment is unknown.
+	 *
+	 * @param DateTimeImmutable|null $periodEnd The first moment a withdrawal is no longer accepted.
+	 *
+	 * @return string|null Y-m-d.
+	 */
+	private function lastDay(?DateTimeImmutable $periodEnd): ?string {
+		if ($periodEnd === null) {
+			return null;
+		}
+
+		return $periodEnd->modify('-1 day')->format('Y-m-d');
+	}//end lastDay()
+
+	/**
+	 * Why the booking itself cannot be withdrawn: not made online, no longer open, or exempt.
+	 *
+	 * @param array<string, mixed> $appointment The appointment.
+	 * @param array<string, mixed> $context     The `service`, `now`, `periodEnd` and `periodEndsOn`.
+	 *
+	 * @return array{code: string, reason: string}|null
+	 */
+	private function bookingBlock(array $appointment, array $context): ?array {
+		return ($this->notOnline(appointment: $appointment, context: $context)
+			?? $this->notBooked(appointment: $appointment)
+			?? $this->exempt(context: $context));
+	}//end bookingBlock()
+
+	/**
+	 * Why the moment rules out a withdrawal: the period ended, or the appointment started.
+	 *
+	 * @param array<string, mixed> $appointment The appointment.
+	 * @param array<string, mixed> $context     The `now` and the `periodEnd`.
+	 *
+	 * @return array{code: string, reason: string}|null
+	 */
+	private function timeBlock(array $appointment, array $context): ?array {
+		return ($this->periodEnded(context: $context) ?? $this->started(appointment: $appointment, context: $context));
+	}//end timeBlock()
+
+	/**
+	 * A booking not made online has no right of withdrawal.
+	 *
+	 * @param array<string, mixed> $appointment The appointment.
+	 * @param array<string, mixed> $context     The `periodEnd`, null when the booking moment is unknown.
+	 *
+	 * @return array{code: string, reason: string}|null
+	 */
+	private function notOnline(array $appointment, array $context): ?array {
+		if ((string)($appointment['source'] ?? '') !== 'widget' || $context['periodEnd'] === null) {
+			return ['code' => self::NOT_ONLINE, 'reason' => $this->l10n->t('This booking was not made online, so there is no right of withdrawal.')];
+		}
+
+		return null;
+	}//end notOnline()
+
+	/**
+	 * A booking that is no longer open cannot be withdrawn.
+	 *
+	 * @param array<string, mixed> $appointment The appointment.
+	 *
+	 * @return array{code: string, reason: string}|null
+	 */
+	private function notBooked(array $appointment): ?array {
+		if (in_array((string)($appointment['status'] ?? ''), self::BOOKED_STATES, true) === false) {
+			return ['code' => self::NOT_BOOKED, 'reason' => $this->l10n->t('This booking is no longer open, so it cannot be withdrawn.')];
+		}
+
+		return null;
+	}//end notBooked()
+
+	/**
+	 * A service exempt from withdrawal cannot be withdrawn.
+	 *
+	 * @param array<string, mixed> $context The `service`.
+	 *
+	 * @return array{code: string, reason: string}|null
+	 */
+	private function exempt(array $context): ?array {
+		$exemption = self::exemptionOf(service: $context['service']);
+		if ($exemption === null) {
+			return null;
+		}
+
+		$reason = $this->l10n->t('This booking cannot be withdrawn: %s. You can still cancel it under the cancellation policy.', [$exemption]);
+		return ['code' => self::EXEMPT, 'reason' => $reason];
+	}//end exempt()
+
+	/**
+	 * A withdrawal after the period has ended is refused.
+	 *
+	 * @param array<string, mixed> $context The `now`, the `periodEnd` and the `periodEndsOn` day.
+	 *
+	 * @return array{code: string, reason: string}|null
+	 */
+	private function periodEnded(array $context): ?array {
+		if ($context['periodEnd'] === null || $context['now'] < $context['periodEnd']) {
+			return null;
+		}
+
+		$template = 'The withdrawal period ended on %s. You can still cancel under the cancellation policy.';
+		$reason   = $this->l10n->t($template, [$context['periodEndsOn']]);
+		return ['code' => self::PERIOD_ENDED, 'reason' => $reason];
+	}//end periodEnded()
+
+	/**
+	 * A withdrawal once the appointment has started is refused.
+	 *
+	 * @param array<string, mixed> $appointment The appointment.
+	 * @param array<string, mixed> $context     The `now`.
+	 *
+	 * @return array{code: string, reason: string}|null
+	 */
+	private function started(array $appointment, array $context): ?array {
+		$start = self::instant(value: ($appointment['startTime'] ?? null));
+		if ($start !== null && $context['now'] >= $start) {
+			return ['code' => self::STARTED, 'reason' => $this->l10n->t('This appointment has started, so it can no longer be withdrawn.')];
+		}
+
+		return null;
+	}//end started()
 
 	/**
 	 * The moment an appointment's withdrawal period ends, null when its booking moment is unknown.
