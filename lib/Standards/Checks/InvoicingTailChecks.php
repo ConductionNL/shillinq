@@ -261,8 +261,8 @@ final class InvoicingTailChecks implements CheckProvider {
 				// ===== Per-VAT-category line / allowance / charge / breakdown rules. =====
 				// Standard rated ('S').
 				'en16931-br-s-02' => static fn (array $o): bool => self::sellerVatWhenCategory($o, 'S'),
-				'en16931-br-s-03' => static fn (array $o): bool => self::sellerVatWhenCollectionCategory($o, 'allowances', 'S'),
-				'en16931-br-s-04' => static fn (array $o): bool => self::sellerVatWhenCollectionCategory($o, 'charges', 'S'),
+				'en16931-br-s-03' => static fn (array $o): bool => self::sellerVatWhenUsed($o, self::anyCollectionCategory(self::items($o, 'allowances'), 'S')),
+				'en16931-br-s-04' => static fn (array $o): bool => self::sellerVatWhenUsed($o, self::anyCollectionCategory(self::items($o, 'charges'), 'S')),
 				'en16931-br-s-05' => static fn (array $o): bool => self::lineRatePositiveForCategory($o, 'S'),
 				'en16931-br-s-06' => static fn (array $o): bool => self::collectionRatePositiveForCategory(self::items($o, 'allowances'), 'S'),
 				'en16931-br-s-07' => static fn (array $o): bool => self::collectionRatePositiveForCategory(self::items($o, 'charges'), 'S'),
@@ -272,8 +272,8 @@ final class InvoicingTailChecks implements CheckProvider {
 
 				// Zero rated ('Z').
 				'en16931-br-z-02' => static fn (array $o): bool => self::sellerVatWhenCategory($o, 'Z'),
-				'en16931-br-z-03' => static fn (array $o): bool => self::sellerVatWhenCollectionCategory($o, 'allowances', 'Z'),
-				'en16931-br-z-04' => static fn (array $o): bool => self::sellerVatWhenCollectionCategory($o, 'charges', 'Z'),
+				'en16931-br-z-03' => static fn (array $o): bool => self::sellerVatWhenUsed($o, self::anyCollectionCategory(self::items($o, 'allowances'), 'Z')),
+				'en16931-br-z-04' => static fn (array $o): bool => self::sellerVatWhenUsed($o, self::anyCollectionCategory(self::items($o, 'charges'), 'Z')),
 				'en16931-br-z-05' => static fn (array $o): bool => self::lineRateZeroForCategory($o, 'Z'),
 				'en16931-br-z-06' => static fn (array $o): bool => self::collectionRateZeroForCategory(self::items($o, 'allowances'), 'Z'),
 				'en16931-br-z-07' => static fn (array $o): bool => self::collectionRateZeroForCategory(self::items($o, 'charges'), 'Z'),
@@ -283,8 +283,8 @@ final class InvoicingTailChecks implements CheckProvider {
 
 				// Exempt from VAT ('E').
 				'en16931-br-e-02' => static fn (array $o): bool => self::sellerVatWhenCategory($o, 'E'),
-				'en16931-br-e-03' => static fn (array $o): bool => self::sellerVatWhenCollectionCategory($o, 'allowances', 'E'),
-				'en16931-br-e-04' => static fn (array $o): bool => self::sellerVatWhenCollectionCategory($o, 'charges', 'E'),
+				'en16931-br-e-03' => static fn (array $o): bool => self::sellerVatWhenUsed($o, self::anyCollectionCategory(self::items($o, 'allowances'), 'E')),
+				'en16931-br-e-04' => static fn (array $o): bool => self::sellerVatWhenUsed($o, self::anyCollectionCategory(self::items($o, 'charges'), 'E')),
 				'en16931-br-e-05' => static fn (array $o): bool => self::lineRateZeroForCategory($o, 'E'),
 				'en16931-br-e-06' => static fn (array $o): bool => self::collectionRateZeroForCategory(self::items($o, 'allowances'), 'E'),
 				'en16931-br-e-07' => static fn (array $o): bool => self::collectionRateZeroForCategory(self::items($o, 'charges'), 'E'),
@@ -294,8 +294,8 @@ final class InvoicingTailChecks implements CheckProvider {
 
 				// Reverse charge ('AE').
 				'en16931-br-ae-02' => static fn (array $o): bool => self::reverseChargePartiesIdentified($o),
-				'en16931-br-ae-03' => static fn (array $o): bool => self::sellerVatWhenCollectionCategory($o, 'allowances', 'AE'),
-				'en16931-br-ae-04' => static fn (array $o): bool => self::sellerVatWhenCollectionCategory($o, 'charges', 'AE'),
+				'en16931-br-ae-03' => static fn (array $o): bool => self::sellerVatWhenUsed($o, self::anyCollectionCategory(self::items($o, 'allowances'), 'AE')),
+				'en16931-br-ae-04' => static fn (array $o): bool => self::sellerVatWhenUsed($o, self::anyCollectionCategory(self::items($o, 'charges'), 'AE')),
 				'en16931-br-ae-05' => static fn (array $o): bool => self::lineRateZeroForCategory($o, 'AE'),
 				'en16931-br-ae-06' => static fn (array $o): bool => self::collectionRateZeroForCategory(self::items($o, 'allowances'), 'AE'),
 				'en16931-br-ae-07' => static fn (array $o): bool => self::collectionRateZeroForCategory(self::items($o, 'charges'), 'AE'),
@@ -305,8 +305,8 @@ final class InvoicingTailChecks implements CheckProvider {
 
 				// Intra-community supply ('K').
 				'en16931-br-ic-02' => static fn (array $o): bool => self::intraCommunityPartiesIdentified($o),
-				'en16931-br-ic-03' => static fn (array $o): bool => self::sellerVatWhenCollectionCategory($o, 'allowances', 'K'),
-				'en16931-br-ic-04' => static fn (array $o): bool => self::sellerVatWhenCollectionCategory($o, 'charges', 'K'),
+				'en16931-br-ic-03' => static fn (array $o): bool => self::sellerVatWhenUsed($o, self::anyCollectionCategory(self::items($o, 'allowances'), 'K')),
+				'en16931-br-ic-04' => static fn (array $o): bool => self::sellerVatWhenUsed($o, self::anyCollectionCategory(self::items($o, 'charges'), 'K')),
 				'en16931-br-ic-05' => static fn (array $o): bool => self::lineRateZeroForCategory($o, 'K'),
 				'en16931-br-ic-06' => static fn (array $o): bool => self::collectionRateZeroForCategory(self::items($o, 'allowances'), 'K'),
 				'en16931-br-ic-07' => static fn (array $o): bool => self::collectionRateZeroForCategory(self::items($o, 'charges'), 'K'),
@@ -316,8 +316,8 @@ final class InvoicingTailChecks implements CheckProvider {
 
 				// Export outside the EU ('G').
 				'en16931-br-g-02' => static fn (array $o): bool => self::sellerVatWhenCategory($o, 'G'),
-				'en16931-br-g-03' => static fn (array $o): bool => self::sellerVatWhenCollectionCategory($o, 'allowances', 'G'),
-				'en16931-br-g-04' => static fn (array $o): bool => self::sellerVatWhenCollectionCategory($o, 'charges', 'G'),
+				'en16931-br-g-03' => static fn (array $o): bool => self::sellerVatWhenUsed($o, self::anyCollectionCategory(self::items($o, 'allowances'), 'G')),
+				'en16931-br-g-04' => static fn (array $o): bool => self::sellerVatWhenUsed($o, self::anyCollectionCategory(self::items($o, 'charges'), 'G')),
 				'en16931-br-g-05' => static fn (array $o): bool => self::lineRateZeroForCategory($o, 'G'),
 				'en16931-br-g-06' => static fn (array $o): bool => self::collectionRateZeroForCategory(self::items($o, 'allowances'), 'G'),
 				'en16931-br-g-07' => static fn (array $o): bool => self::collectionRateZeroForCategory(self::items($o, 'charges'), 'G'),
@@ -327,8 +327,8 @@ final class InvoicingTailChecks implements CheckProvider {
 
 				// Not subject to VAT ('O').
 				'en16931-br-o-02' => static fn (array $o): bool => self::sellerVatAbsentWhenCategory($o, 'O'),
-				'en16931-br-o-03' => static fn (array $o): bool => self::sellerVatAbsentWhenCollectionCategory($o, 'allowances', 'O'),
-				'en16931-br-o-04' => static fn (array $o): bool => self::sellerVatAbsentWhenCollectionCategory($o, 'charges', 'O'),
+				'en16931-br-o-03' => static fn (array $o): bool => self::sellerVatAbsentWhenUsed($o, self::anyCollectionCategory(self::items($o, 'allowances'), 'O')),
+				'en16931-br-o-04' => static fn (array $o): bool => self::sellerVatAbsentWhenUsed($o, self::anyCollectionCategory(self::items($o, 'charges'), 'O')),
 				'en16931-br-o-05' => static fn (array $o): bool => self::lineRateAbsentForCategory($o, 'O'),
 				'en16931-br-o-06' => static fn (array $o): bool => self::collectionRateAbsentForCategory(self::items($o, 'allowances'), 'O'),
 				'en16931-br-o-07' => static fn (array $o): bool => self::collectionRateAbsentForCategory(self::items($o, 'charges'), 'O'),
@@ -983,23 +983,22 @@ final class InvoicingTailChecks implements CheckProvider {
 	}//end reverseChargePartiesIdentified()
 
 	/**
-	 * When a document allowance / charge of category $cat exists, the seller (or tax
-	 * representative) VAT id is present (EN 16931 BR-{S,Z,E,AE,IC,G}-03/04). Vacuously
-	 * true otherwise.
+	 * When the document allowance / charge collection uses the category ($used), the
+	 * invoice carries a seller VAT id or a tax-rep VAT id (EN 16931 BR-*-03/04).
+	 * Vacuously true when the category is not used.
 	 *
 	 * @param array<string, mixed> $o The ARInvoice.
-	 * @param string $key The collection property.
-	 * @param string $cat The UNTDID 5305 category code.
+	 * @param bool $used Whether the collection carries the category.
 	 *
 	 * @return bool
 	 */
-	private static function sellerVatWhenCollectionCategory(array $o, string $key, string $cat): bool {
-		if (self::anyCollectionCategory(self::items($o, $key), $cat) === false) {
+	private static function sellerVatWhenUsed(array $o, bool $used): bool {
+		if ($used === false) {
 			return true;
 		}
 
 		return self::present($o, 'sellerVatId') || self::present($o, 'sellerTaxRepVatId');
-	}//end sellerVatWhenCollectionCategory()
+	}//end sellerVatWhenUsed()
 
 	/**
 	 * When a line of category $cat ('Not subject to VAT') exists, the invoice carries
@@ -1019,23 +1018,22 @@ final class InvoicingTailChecks implements CheckProvider {
 	}//end sellerVatAbsentWhenCategory()
 
 	/**
-	 * When a document allowance / charge of category $cat ('Not subject to VAT')
-	 * exists, the invoice carries NO seller / tax-rep VAT id (EN 16931 BR-O-03/04).
-	 * Vacuously true otherwise.
+	 * When the document allowance / charge collection uses the category ($used), the
+	 * invoice carries NO seller / tax-rep VAT id (EN 16931 BR-O-03/04). Vacuously true
+	 * when the category is not used.
 	 *
 	 * @param array<string, mixed> $o The ARInvoice.
-	 * @param string $key The collection property.
-	 * @param string $cat The UNTDID 5305 category code.
+	 * @param bool $used Whether the collection carries the category.
 	 *
 	 * @return bool
 	 */
-	private static function sellerVatAbsentWhenCollectionCategory(array $o, string $key, string $cat): bool {
-		if (self::anyCollectionCategory(self::items($o, $key), $cat) === false) {
+	private static function sellerVatAbsentWhenUsed(array $o, bool $used): bool {
+		if ($used === false) {
 			return true;
 		}
 
 		return self::present($o, 'sellerVatId') === false && self::present($o, 'sellerTaxRepVatId') === false;
-	}//end sellerVatAbsentWhenCollectionCategory()
+	}//end sellerVatAbsentWhenUsed()
 
 	/**
 	 * Every line of category $cat carries a VAT rate strictly greater than zero
