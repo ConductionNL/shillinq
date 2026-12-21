@@ -166,7 +166,7 @@ class RenameCommitmentSchemas implements IRepairStep {
 
 			$renamed = 0;
 			foreach (self::SLUG_MAP as $old => $new) {
-				if ($this->renameOne(old: $old, new: $new, schemaIds: $schemaIds, output: $output) === true) {
+				if ($this->renameOne(slugs: ['old' => $old, 'new' => $new], schemaIds: $schemaIds, output: $output) === true) {
 					$renamed++;
 				}
 			}
@@ -185,14 +185,14 @@ class RenameCommitmentSchemas implements IRepairStep {
 	/**
 	 * Rename one schema slug, when it is safe to do so.
 	 *
-	 * @param string             $old       The Dutch slug as stored.
-	 * @param string             $new       The English slug to move to.
+	 * @param array{old: string, new: string} $slugs     The Dutch slug as stored and the English slug to move to.
 	 * @param array<int, string> $schemaIds Schema ids owned by shillinq's register(s).
 	 * @param IOutput            $output    Repair output channel.
 	 *
 	 * @return bool True when a row was renamed.
 	 */
-	private function renameOne(string $old, string $new, array $schemaIds, IOutput $output): bool {
+	private function renameOne(array $slugs, array $schemaIds, IOutput $output): bool {
+		['old' => $old, 'new' => $new] = $slugs;
 		$oldId = $this->schemaIdBySlug(slug: $old, schemaIds: $schemaIds);
 		if ($oldId === null) {
 			// Already renamed, or this instance never had the schema.
