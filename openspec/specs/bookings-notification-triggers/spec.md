@@ -95,6 +95,8 @@ Variables not present in the booking MUST be rendered as empty string, not error
 - **WHEN** the template is rendered for a booking (organizer: "Tandarts Jansen", startTime: "2026-06-15T10:30:00Z")
 - **THEN** the subject MUST render as "Boeking Tandarts Jansen - 15 Jun 2026"
 
+@e2e exclude covered by tests/Unit/Service/BookingNotificationServiceTest.php::testRenderTemplateSubstitutesBookingVariables (phpunit)
+
 #### Scenario: Missing variables render as empty, not error
 
 - **GIVEN** a template with subject "Locatie: {{booking.location}}"
@@ -138,6 +140,8 @@ evaluated against the booking object. If condition is false, the rule is skipped
 - **WHEN** a booking is created with status `confirmed` and guestEmail `alice@example.com`
 - **THEN** a notification MUST be sent to alice@example.com
 
+@e2e exclude covered by tests/Unit/Service/BookingNotificationServiceTriggersTest.php::testAnAcceptedEmailIsSentOnceToTheGuestWithoutSmsFallback (phpunit)
+
 #### Scenario: Conditional recipient rule skipped if condition false
 
 - **GIVEN** a trigger with rule (role: admin_group, condition: "booking.price > 100")
@@ -178,11 +182,15 @@ POST /openconnector/api/notifications/send
 - **WHEN** openconnector's email adapter is available
 - **THEN** the notification MUST be sent via email (not fallback to SMS)
 
+@e2e exclude covered by tests/Unit/Service/BookingNotificationServiceTriggersTest.php::testAnAcceptedEmailIsSentOnceToTheGuestWithoutSmsFallback (phpunit)
+
 #### Scenario: Fallback to SMS if email adapter fails
 
 - **GIVEN** a notification for alice@example.com, channels [email, sms]
 - **WHEN** the email adapter returns error (e.g., SMTP unavailable)
 - **THEN** the system MUST automatically retry via SMS adapter
+
+@e2e exclude covered by tests/Unit/Service/BookingNotificationServiceTest.php::testADispatchFallsBackPerChannelAndAuditsTheOutcome (phpunit)
 
 ### REQ-BNT-005: Every notification dispatch SHALL be recorded in audit trail
 
@@ -240,6 +248,8 @@ queued for manual review.
 - **GIVEN** a `booking.created` trigger sends email to alice@example.com at 10:00
 - **WHEN** the same trigger fires again at 10:02 (duplicate event)
 - **THEN** the second notification MUST be skipped (deduplicated within 5 min window)
+
+@e2e exclude covered by tests/Unit/Service/BookingNotificationServiceTriggersTest.php::testDuplicateSuppressesSend (phpunit)
 
 ### REQ-BNT-007: Notification configuration SHALL be accessible via modals on booking detail pages
 
@@ -312,6 +322,8 @@ is reserved for tier-3.
 - **GIVEN** alice@example.com has opted out of booking reminders
 - **WHEN** a `booking.reminder` trigger fires
 - **THEN** the notification MUST NOT be sent and audit trail MUST log "skipped (opt-out)"
+
+@e2e exclude covered by tests/Unit/Service/BookingNotificationServiceTriggersTest.php::testAReminderTheRecipientOptedOutOfIsSkippedAndAuditedAsOptOut (phpunit)
 
 ### Requirement: A single `BookingNotificationService` implementation SHALL exist per ADR-012 deduplication
 
