@@ -115,6 +115,7 @@ runs the auto-resolution first, then the equality check is the gate
 that lets the transition succeed.
 
 #### Scenario: Negative amounts are rejected
+@e2e exclude covered by tests/Unit/Scenario/RequiredFieldRefusalScenariosTest.php::testAGeneralLedgerLineWithANegativeAmountIsRefused (phpunit)
 
 - **GIVEN** the schema
 - **WHEN** a `GLLine` with `amount: -100` is saved

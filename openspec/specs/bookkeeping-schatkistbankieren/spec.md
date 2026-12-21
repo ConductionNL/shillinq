@@ -395,6 +395,7 @@ default `false`). Read access SHALL be limited to the treasury officer, bookkeep
 groups.
 
 #### Scenario: A position without a business date is refused
+@e2e exclude covered by tests/Unit/Scenario/RequiredFieldRefusalScenariosTest.php::testATreasuryPositionWithoutABusinessDateIsRefused (phpunit)
 
 - **GIVEN** a treasury officer
 - **WHEN** they save a `SchatkistPosition` without `businessDate`
