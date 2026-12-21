@@ -94,6 +94,7 @@ occurrence cannot double-book the same window.
 The booking form SHALL offer a repeat option with a frequency and an end, and saving it SHALL create the appointment series.
 
 #### Scenario: A weekly series is booked in one go
+@e2e exclude covered by tests/Unit/Service/RecurringSeriesServiceTest.php::testWeeklyTuesdaySeriesOfSixIsPlannedAsOneSeries (phpunit)
 
 - **GIVEN** a user books a session on Tuesday 10:00 and sets repeat weekly, 6 times
 - **WHEN** the user saves
