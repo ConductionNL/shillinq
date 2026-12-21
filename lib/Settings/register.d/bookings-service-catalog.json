@@ -37,6 +37,12 @@
             "example": "haircut",
             "title": "Code"
           },
+          "duration": {
+            "type": "integer",
+            "description": "Service duration in minutes; 0 for a non-scheduled service such as a subscription. Never negative (REQ-SC-002).",
+            "minimum": 0,
+            "title": "Duration"
+          },
           "prepareTime": {
             "type": "integer",
             "description": "Setup/preparation time in minutes applied BEFORE the service window. Total calendar block = prepareTime + duration + bufferAfter.",

@@ -80,6 +80,8 @@ Schema.org annotation: `schema:Service`.
 - **WHEN** the service is saved
 - **THEN** validation MUST fail with a "duration must be ≥ 0" error.
 
+@e2e exclude covered by tests/Unit/Scenario/ServiceDurationScenariosTest.php::testAServiceWithANegativeDurationIsRefused (phpunit)
+
 #### Scenario: Service code is unique per administration
 
 - **GIVEN** a service with `code: "haircut"` exists in administration `adm-1`
