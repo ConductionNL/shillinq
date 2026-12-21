@@ -111,7 +111,7 @@ class CommercialActivityCostScan implements CommercialActivityCostScanInterface 
 	 */
 	private function signals(array $activity, string $activityKey, string $today): array {
 		$prices = $this->costPrices(activityKey: $activityKey);
-		$latest = ($prices[0] ?? null);
+		$latest = ($prices[0] ?? []);
 		$found  = [
 			'loss-financing'                     => $this->lossFinancing(prices: $prices),
 			'overhead-under-allocation'          => $this->overheadUnderAllocation(latest: $latest),
@@ -142,12 +142,12 @@ class CommercialActivityCostScan implements CommercialActivityCostScanInterface 
 	/**
 	 * The overhead-under-allocation signal of the latest cost price, or null.
 	 *
-	 * @param array<string,mixed>|null $latest The latest cost price, or null.
+	 * @param array<string,mixed> $latest The latest cost price, empty when there is none.
 	 *
 	 * @return array{severity: string, context: array<string,mixed>}|null
 	 */
-	private function overheadUnderAllocation(?array $latest): ?array {
-		if ($latest !== null && $this->detector->detectOverheadUnderAllocation(ikp: $latest) === true) {
+	private function overheadUnderAllocation(array $latest): ?array {
+		if ($latest !== [] && $this->detector->detectOverheadUnderAllocation(ikp: $latest) === true) {
 			return [
 				'severity' => 'MEDIUM',
 				'context'  => ['period' => (string)($latest['period'] ?? ''), 'totalCost' => (float)($latest['totalCost'] ?? 0)],
@@ -240,13 +240,13 @@ class CommercialActivityCostScan implements CommercialActivityCostScanInterface 
 	/**
 	 * The signal that the applied rate favours the activity over the benchmarks, or null.
 	 *
-	 * @param array<string,mixed>|null $latest The latest cost price, or null.
-	 * @param array<string,string>     $scope  The `activityKey` and `today`.
+	 * @param array<string,mixed>  $latest The latest cost price, empty when there is none.
+	 * @param array<string,string> $scope  The `activityKey` and `today`.
 	 *
 	 * @return array{severity: string, context: array<string,mixed>}|null
 	 */
-	private function bevoordelingRisk(?array $latest, array $scope): ?array {
-		if ($latest === null || $this->hasRates(price: $latest) === false) {
+	private function bevoordelingRisk(array $latest, array $scope): ?array {
+		if ($this->hasRates(price: $latest) === false) {
 			return null;
 		}
 
