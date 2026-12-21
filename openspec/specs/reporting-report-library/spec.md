@@ -39,6 +39,8 @@ Document-kind reports (annual accounts, balance sheet, profit and loss, BBV jaar
 - **WHEN** `GET /api/reporting/types` is called without a user session
 - **THEN** the response SHALL be 401 with `error: not-logged-in`
 
+@e2e exclude covered by tests/Unit/Controller/ReportingControllerTest.php::testTypesRejectsAnonymousCaller (phpunit)
+
 ### Requirement: Generating a report SHALL run the report type's generator for one administration, period and format
 
 `POST /api/reporting/generate` MUST take `reportType`, `period`, `administrationId` and `format`. It MUST answer 400 when `reportType` is empty, and 404 when a named administration is not one the user may access (`AdministrationContextService::canAccess`). `ReportGenerationService::generate()` MUST answer `unknown-report-type` for an id the catalogue does not hold, and `no-generator` when no class in `lib/Reporting/Generator/` reports that type; the controller MUST turn both into 422. When the generator does not support the requested format, the service MUST use the generator's first supported format instead of failing. The `GenerateReportDialog` modal, opened from a card's generate button, MUST collect the administration, the period (year, quarter or month) and the format before it posts.
@@ -59,6 +61,8 @@ Document-kind reports (annual accounts, balance sheet, profit and loss, BBV jaar
 #### Scenario: Another tenant's administration is refused
 - **WHEN** a user posts an `administrationId` they have no access to
 - **THEN** the response SHALL be 404 with `error: not-found` and no generator SHALL run
+
+@e2e exclude covered by tests/Unit/Controller/ReportingControllerTest.php::testGenerateForForeignAdministrationIsForbidden (phpunit)
 
 ### Requirement: A generated report SHALL be stored as a file with tags and a GeneratedReport record
 
@@ -87,6 +91,8 @@ After a generator returns, the service MUST write the file to the user's folder 
 - **WHEN** a user requests `/api/reporting/download/{id}` for a record of an administration they cannot access
 - **THEN** the response SHALL be 404 with `error: not-found`
 
+@e2e exclude covered by tests/Unit/Controller/ReportingControllerTest.php::testDownloadForeignRecordReturns404WithoutResolvingFile (phpunit)
+
 ### Requirement: The general ledger report SHALL give one card per account with a running balance
 
 `GeneralLedgerReportGenerator` (report type `general-ledger`, format `csv`) MUST load the `GLLine` objects filtered by `administrationId` and by `periodId` when a period is given, group them by `accountNumber` (lines without one under `(unassigned)`), sort the accounts by number and the lines within an account by line number and then transaction id. Each row MUST carry the account number and name, line number, transaction id, date (posting date, else value date), description, debit, credit and a running balance that starts at zero per account, adds debits and subtracts credits. The only filters are administration and period; the running balance does not include an opening balance from earlier periods.
@@ -95,9 +101,13 @@ After a generator returns, the service MUST write the file to the user's folder 
 - **WHEN** account 1100 has a debit of 100.00 and then a credit of 30.00 in the chosen period
 - **THEN** the card for 1100 SHALL show running balances 100.00 and 70.00
 
+@e2e exclude covered by tests/Unit/Scenario/GeneralLedgerScenariosTest.php::testRunningBalancePerAccount (phpunit)
+
 #### Scenario: Period filter narrows the lines
 - **WHEN** a user generates `general-ledger` for period `P2026-03`
 - **THEN** only `GLLine` objects with that `periodId` SHALL appear
+
+@e2e exclude covered by tests/Unit/Scenario/GeneralLedgerScenariosTest.php::testPeriodFilterNarrowsTheLines (phpunit)
 
 ### Requirement: Report output SHALL be offered as CSV, XML, or PDF through docudesk
 

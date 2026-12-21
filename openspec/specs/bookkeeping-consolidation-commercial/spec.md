@@ -95,6 +95,8 @@ The system MUST detect intercompany trade transactions per `IntercompanyRelation
 **THEN:**
 - The system generates an elimination: debit 8200 €100,000, credit 7200 €100,000. Consolidated revenue and purchases each drop by €100,000.
 
+@e2e exclude covered by tests/Unit/Service/IntercompanyMatchingServiceTest.php::testMatchedIntercompanySalesEliminateCleanly (phpunit)
+
 #### Scenario: Out-of-tolerance mismatch queues for review
 
 **GIVEN:**
