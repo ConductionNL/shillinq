@@ -162,6 +162,7 @@ the runtime-period overlap arithmetic the recognized-revenue metric requires.
 @e2e exclude a register calculation with no screen; proven by tests/Unit/Register/SalesOrderLineMonthValueTest.php (testARecurringLineIsNormalisedToAMonth monthly row: a monthly line's month value is its own amount; testAOneOffLineIsZero: a one-off line is 0) (phpunit)
 
 #### Scenario: An annual recurring line normalizes to one-twelfth
+@e2e exclude covered by tests/Unit/Register/SalesOrderLineMonthValueTest.php::testARecurringLineIsNormalisedToAMonth (phpunit)
 
 - **GIVEN** a `RECURRING JAARLIJKS` line with `amount` = 12000
 - **THEN** its `maandWaarde` MUST be 1000 (12000 × 1/12)
@@ -406,6 +407,7 @@ so an authenticated user cannot read another administration's orders (ADR-005 Ru
   any `SalesOrder` data
 
 #### Scenario: A user cannot read another administration's recognition (no IDOR)
+@e2e exclude covered by tests/Unit/Controller/RecognitionControllerTest.php::testForeignAdministrationReturns404AndNeverReachesTheService (phpunit)
 
 - **WHEN** an authenticated user passes an `administrationId` they are not scoped to
 - **THEN** the ObjectService-scoped read MUST NOT return that administration's orders, so the
