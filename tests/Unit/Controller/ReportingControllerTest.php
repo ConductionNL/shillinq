@@ -541,4 +541,28 @@ final class ReportingControllerTest extends TestCase {
 
 	}//end testGenerateSurfacesServiceErrors()
 
+	/**
+	 * A catalogue entry no generator reports fails visibly: the service's
+	 * `no-generator` answer reaches the caller as 422 with that error, never
+	 * as a 201 without a file.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/reporting-report-library/spec.md#scenario-a-catalogue-entry-without-a-generator-fails-visibly
+	 */
+	public function testANoGeneratorEntryFailsVisiblyWith422(): void {
+		$this->withParams(['reportType' => 'icp-opgaaf', 'period' => '2026-Q2', 'administrationId' => 'adm-1', 'format' => 'xml']);
+		$this->context->method('canAccess')->willReturn(true);
+		$this->service->expects($this->once())
+			->method('generate')
+			->with('icp-opgaaf', '2026-Q2', 'adm-1', 'xml')
+			->willReturn(['error' => 'no-generator', 'reportType' => 'icp-opgaaf']);
+
+		$response = $this->controller->generate();
+
+		self::assertSame(Http::STATUS_UNPROCESSABLE_ENTITY, $response->getStatus());
+		self::assertSame(['error' => 'no-generator', 'reportType' => 'icp-opgaaf'], $response->getData());
+
+	}//end testANoGeneratorEntryFailsVisiblyWith422()
+
 }//end class

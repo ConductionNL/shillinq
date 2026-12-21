@@ -360,6 +360,8 @@ for the implementing cycle's first end-to-end test.
   URLs in `lib/`
 - **THEN** no matches SHALL exist (the workflow is the only path).
 
+@e2e exclude covered by tests/Unit/Scenario/SourceInvariantScenariosTest.php::testLibHasNoDirectHttpToTheTaxAuthorities (phpunit)
+
 ### Requirement: REQ-VBTW-011 — BTW filing SHALL be reachable through the shillinq manifest navigation
 
 `src/manifest.json` MUST declare a navigation entry `Belastingen >
@@ -815,11 +817,15 @@ high, low, zero and reverse-charge tariffs.
 - WHEN the bookkeeper generates the invoice
 - THEN the invoice shows VAT EUR 210.00 on the hours and EUR 4.50 on the book
 
+@e2e exclude covered by tests/Unit/Service/BillableInvoiceVatTariffTest.php::testAMixedRateInvoiceIsTaxedPerTariff (phpunit)
+
 #### Scenario: A retired rate is refused
 
 - GIVEN a line with a tariff whose effective period ended on 2018-12-31
 - WHEN an invoice dated 2026-10-05 is generated with it
 - THEN generation is refused with a message naming the tariff and the date
+
+@e2e exclude covered by tests/Unit/Service/BillableInvoiceVatTariffTest.php::testARetiredTariffIsRefused (phpunit)
 
 ### Requirement: A VAT return is filed through its XBRL instance (REQ-TDF-001)
 

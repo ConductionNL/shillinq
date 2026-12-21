@@ -180,6 +180,8 @@ declares the manifest that feeds it.
 - THEN the manifest contains `paymentRequests` (schema `PaymentRequest`, scopeField `invoiceReference`, scopeClaim `customerMasterId`) whose `via` is exactly `{register: shillinq, schema: ARInvoice, scopeField: customerId, targetField: id, match: scopeField}`
 - AND its `fields` include `paymentLink`
 
+@e2e exclude covered by tests/Unit/Portal/PortalContributionProviderTest.php::testCustomerManifestArInvoiceAndPaymentRequestWiring (phpunit)
+
 #### Scenario: No customer collection is scoped by administration or a client id
 
 - WHEN the customer manifest is inspected

@@ -129,6 +129,7 @@ The system MUST detect:
 - **AND** flag status MUST be MIDDEN, with note: "Maandfacturatie met vast bedrag oogt als loon"
 
 #### Scenario: No flag with variatie
+@e2e exclude covered by tests/Unit/BackgroundJob/DBAJobsCharacterisationTest.php::testNoFlagWithVariatie (phpunit)
 - **GIVEN** facturen between €2.100 and €6.800 per month, dates vary 15–35 days apart
 - **WHEN** monitoring runs
 - **THEN** no `FACTUURFREQUENTIE_LIJKT_OP_LOON` flag MUST be generated
@@ -292,6 +293,7 @@ For every outgoing factuur, Shillinq SHALL compute effective hourly rate and war
 indexed annually).
 
 #### Scenario: Onder VBAR-grens
+@e2e exclude covered by tests/Unit/Service/DBAVbarMonitorServiceAssessTest.php::testOnderVbarGrensWarnsAndBlocksInHardMode (phpunit)
 - **GIVEN** factuur 40 uur × EUR 28/uur
 - **WHEN** factuur is drafted
 - **THEN** warning MUST appear: "Effectief uurtarief EUR 28 onder VBAR-rechtsvermoeden-grens EUR 33"
@@ -299,6 +301,7 @@ indexed annually).
 - **AND** in hard-mode, factuur MUST be blocked until override
 
 #### Scenario: Boven grens with all-in vergoeding
+@e2e exclude covered by tests/Unit/Service/DBAVbarMonitorServiceAssessTest.php::testBovenGrensWithAllInVergoedingRaisesNoFlag (phpunit)
 - **GIVEN** fixed-price factuur EUR 12.000 for 280 hours (effective EUR 42,86/hour)
 - **WHEN** factuur is drafted
 - **THEN** no VBAR-flag MUST be generated

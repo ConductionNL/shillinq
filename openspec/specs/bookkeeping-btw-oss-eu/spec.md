@@ -40,6 +40,7 @@ When an invoice is being created for a counterparty whose `country` is an EU mem
 @e2e exclude covered by tests/Unit/Scenario/BookkeepingBtwOssEuScenariosTest.php::testIrishReducedRateResolvedInsteadOfDutchRate (phpunit)
 
 #### Scenario: Save blocked when no rate covers the date
+@e2e exclude covered by tests/Unit/Controller/OssControllerGoldenTest.php::testResolveRate (phpunit)
 
 - **GIVEN** the `EuVatRate` table has no entry covering the invoice date for the destination country
 - **WHEN** the bookkeeper tries to save the invoice
@@ -56,6 +57,7 @@ The system MUST maintain a per-tenant running counter of calendar-year B2C-to-EU
 - **THEN** the system MUST show a non-blocking warning that the EUR 10,000 threshold will be crossed within EUR 100 and prompt to start OSS enrolment.
 
 #### Scenario: Save blocked when threshold is crossed
+@e2e exclude covered by tests/Unit/Guard/OssThresholdGuardTest.php::testEvaluateWarnsAndBlocks (phpunit)
 
 - **GIVEN** the tenant has no OssRegistration and the running counter is EUR 9,800
 - **WHEN** an invoice of EUR 500 to a Spanish consumer is saved

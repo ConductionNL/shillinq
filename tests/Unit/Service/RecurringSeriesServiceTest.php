@@ -207,6 +207,37 @@ final class RecurringSeriesServiceTest extends TestCase {
 	}//end testPlanSeriesGeneratesAllWhenNoConflict()
 
 	/**
+	 * A Tuesday 10:00 session repeated weekly six times plans six appointments of one series.
+	 *
+	 * @return void
+	 */
+	public function testWeeklyTuesdaySeriesOfSixIsPlannedAsOneSeries(): void {
+		$plan = $this->service->planSeries(
+			seriesDef: [
+				'seriesId' => 'series-6',
+				'administrationId' => 'admin-1',
+				'serviceId' => 'svc-yoga',
+				'resourceId' => 'res-a',
+				'customerId' => 'cust-1',
+				'startTime' => '2030-01-08T10:00:00Z',
+				'durationMinutes' => 60,
+				'recurrenceRule' => 'FREQ=WEEKLY;COUNT=6',
+				'openingTime' => '09:00',
+				'closingTime' => '17:00',
+				'existingAppointments' => [],
+			]
+		);
+
+		self::assertCount(6, $plan['generated']);
+		self::assertCount(0, $plan['skipped']);
+		self::assertSame(['series-6'], array_values(array_unique(array_column($plan['generated'], 'seriesId'))));
+		self::assertSame([0, 1, 2, 3, 4, 5], array_column($plan['generated'], 'recurrenceIndex'));
+		self::assertSame('2030-01-08T10:00:00Z', $plan['generated'][0]['startTime']);
+		self::assertSame('2030-02-12T10:00:00Z', $plan['generated'][5]['startTime']);
+
+	}//end testWeeklyTuesdaySeriesOfSixIsPlannedAsOneSeries()
+
+	/**
 	 * An occurrence overlapping an existing appointment is SKIPPED (conflict
 	 * rule) while the remaining occurrences are generated.
 	 *

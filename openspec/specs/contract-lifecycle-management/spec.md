@@ -46,6 +46,7 @@ generic object surface (ADR-022).
 - **THEN** the response MUST list contract records paginated per OR's standard list contract, with no shillinq-local CRUD endpoint involved
 
 #### Scenario: Counterparty is a Nextcloud contact, not an invented schema
+@e2e exclude covered by tests/Unit/Scenario/ContractCounterpartyScenariosTest.php::testCounterpartyIsANextcloudContactNotAnInventedSchema (phpunit)
 
 - **GIVEN** a contract for supplier "Acme B.V."
 - **WHEN** the contract is saved

@@ -86,6 +86,8 @@ invoice currency (cents ÷ 100), inverse to the parser's `toCents`.
 - THEN the system MUST refuse with a validation error naming the required
   `issued` state, and no XML is produced
 
+@e2e exclude covered by tests/Unit/Service/EInvoice/ArInvoiceUblMapperTest.php::testDraftInvoiceRefusesToRender (phpunit)
+
 ### Requirement: REQ-EINV-002 — The system SHALL embed the UBL XML into a PDF as an Associated File, honestly labelled
 
 `InvoicePdfGenerator` MUST gain a hybrid path that attaches the generated NLCIUS
@@ -138,6 +140,8 @@ resolvable via the openconnector lookup contract
 - WHEN the operator triggers Send e-invoice
 - THEN validation MUST fail with a message naming the BTW-nummer format, and no
   outbound event is emitted
+
+@e2e exclude covered by tests/Unit/Service/EInvoice/EInvoiceServiceTest.php::testValidationFailureBlocksSendWithNoEvent (phpunit)
 
 #### Scenario: Unknown Peppol participant falls back to PDF + email
 @e2e exclude covered by tests/Unit/Service/EInvoice/EInvoiceServiceTest.php::testUnknownParticipantFallsBackWithoutEmitting (phpunit)
@@ -203,6 +207,8 @@ use the openconnector cloud-events dialect; cross-app coupling is event-only
   carrying `objectType: 'ar-invoice'` and `documentType: 'ubl-invoice-2.1'`
 - AND `ARInvoice.deliveryStatus` MUST advance to `queued`
 
+@e2e exclude covered by tests/Unit/Service/EInvoice/EInvoiceServiceTest.php::testTheQueuedEnvelopeAndTheHandOff (phpunit)
+
 #### Scenario: Delivery-status event advances the sub-lifecycle
 
 - GIVEN an `ARInvoice` with `deliveryStatus: sent` and a known `transmissionId`
@@ -211,12 +217,16 @@ use the openconnector cloud-events dialect; cross-app coupling is event-only
 - THEN `ARInvoice.deliveryStatus` MUST become `delivered` and the event `detail`
   MUST be recorded on the invoice
 
+@e2e exclude covered by tests/Unit/Listener/PeppolDeliveryStatusListenerTest.php::testSentToDeliveredAdvancesAndPersistsDetail (phpunit)
+
 #### Scenario: Rejected delivery is surfaced, not silent
 
 - GIVEN an in-flight e-invoice
 - WHEN a delivery-status event arrives with `status: rejected`
 - THEN `deliveryStatus` MUST become `rejected`, the `detail` MUST be persisted,
   and the finance operator MUST be notified (ADR-031 notification dialect)
+
+@e2e exclude covered by tests/Unit/Listener/PeppolDeliveryStatusListenerTest.php::testInFlightRejectedNotifiesFinanceOperators (phpunit)
 
 ### Requirement: REQ-EINV-006 — B2G invoices SHALL be sendable and the send path SHALL record provenance
 

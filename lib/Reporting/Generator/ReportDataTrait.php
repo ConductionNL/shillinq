@@ -229,7 +229,7 @@ trait ReportDataTrait {
 	private function csvContent(array $rows): string {
 		$handle = fopen('php://temp', 'r+');
 		foreach ($rows as $row) {
-			fputcsv($handle, $row);
+			fputcsv($handle, $row, ',', '"', '\\');
 		}
 
 		rewind($handle);

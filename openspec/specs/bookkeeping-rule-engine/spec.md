@@ -51,6 +51,7 @@ The guard SHALL deny the transition when the object cannot be loaded or any erro
 occurs during evaluation, never allowing a transition it could not verify.
 
 #### Scenario: evaluation error denies the transition
+@e2e exclude covered by tests/Unit/Lifecycle/RuleComplianceGuardFailClosedTest.php::testInvoiceLoadFailureDeniesIssue and tests/Unit/Lifecycle/RuleComplianceGuardFailClosedTest.php::testTransactionLoadFailureDeniesPost (phpunit)
 
 - **WHEN** the object cannot be loaded or an exception is thrown during evaluation
 - **THEN** the guard returns false (the transition is denied) and the error is logged

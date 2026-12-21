@@ -328,6 +328,8 @@ by a sub-ledger SHALL NOT be refused by this check.
 
 #### Scenario: A posted sales invoice still books receivables
 
+@e2e exclude covered by tests/Unit/Lifecycle/Action/MaterialiseGlTransactionActionTest.php::testAnIssuedSalesInvoiceBooksReceivablesRevenueAndVat (phpunit)
+
 - GIVEN an issued sales invoice whose posting materialises a debit on 1100 Debiteuren
 - WHEN the invoice is posted
 - THEN the ledger transaction is written with the line on 1100
