@@ -117,6 +117,8 @@ class RuleComplianceGuard {
 				return false;
 			}
 
+			$this->assertBuyerVatNumber(invoice: $invoice);
+
 			$violations = RuleEngine::evaluate('ARInvoice', $this->asNumbered(invoice: $invoice), $this->context($invoice));
 			$this->logViolations('ARInvoice', $id, $violations);
 			return RuleEngine::hasMandatory($violations) === false;
@@ -134,14 +136,12 @@ class RuleComplianceGuard {
 	}//end validateInvoice()
 
 	/**
-	 * Whether the delegated issue checks (approval, VAT rates, reverse-charge VAT number) let the invoice through.
+	 * Whether the delegated issue checks (approval and VAT rates) let the invoice through.
 	 *
 	 * @param array<string, mixed> $invoice The invoice.
 	 * @param string               $id      The invoice id.
 	 *
 	 * @return bool
-	 *
-	 * @throws PostingRefusedException When a reverse-charged invoice lacks the buyer's VAT number.
 	 */
 	private function delegatesAllow(array $invoice, string $id): bool {
 		// Above the administration's threshold a draft is approved first
@@ -160,6 +160,19 @@ class RuleComplianceGuard {
 			return false;
 		}
 
+		return true;
+	}//end delegatesAllow()
+
+	/**
+	 * Refuse a reverse-charged invoice that lacks the buyer's VAT number.
+	 *
+	 * @param array<string, mixed> $invoice The invoice.
+	 *
+	 * @return void
+	 *
+	 * @throws PostingRefusedException When the buyer's VAT number is missing.
+	 */
+	private function assertBuyerVatNumber(array $invoice): void {
 		// A reverse-charged invoice without the buyer's VAT number is refused by
 		// name (tax-icp-and-reverse-charge REQ-ICR-001): issue's one `requires`
 		// runs before ReverseChargeIssueGuard, and the rules below would refuse
@@ -167,9 +180,7 @@ class RuleComplianceGuard {
 		if ((new ReverseChargeNotice())->lacksBuyerVatNumber(invoice: $invoice) === true) {
 			throw new PostingRefusedException(ReverseChargeNotice::MISSING_VAT_NUMBER);
 		}
-
-		return true;
-	}//end delegatesAllow()
+	}//end assertBuyerVatNumber()
 
 	/**
 	 * Allow GLTransaction.post only when balanced and no mandatory ledger rule is

@@ -307,7 +307,7 @@ final class CbcXmlGenerator implements ReportGeneratorInterface {
 	/**
 	 * The record keys whose fingerprint changed, and whether a record is new.
 	 *
-	 * @param array{previous:array<string,string>,before:array<string,string>} $known        The corrected file's doc refs and fingerprints, by record key.
+	 * @param array{previous:array<string,string>,before:array<string,string>} $known        The corrected file's doc refs and fingerprints.
 	 * @param array<string,string>                                             $fingerprints The fingerprints of this return's records.
 	 *
 	 * @return array{changed:list<string>,added:bool}
