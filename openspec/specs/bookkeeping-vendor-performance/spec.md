@@ -26,6 +26,7 @@ score_trend (improving, stable, declining) relative to the prior period.
 - **THEN** it computes overall_score=98.5, sets automated_review_eligible=TRUE, optionally relaxes the supplier's ToleranceProfile, and notifies the controller; subsequent invoices auto-approve unless an exception is fraud_alert or other critical condition
 
 #### Scenario: Below-threshold supplier stays ineligible
+@e2e exclude covered by tests/Unit/Service/VendorPerformanceScorecardTest.php::testScorecardAndCallOrder (phpunit)
 
 - **GIVEN** a supplier with overall_score=86.0
 - **WHEN** the monthly aggregation runs
