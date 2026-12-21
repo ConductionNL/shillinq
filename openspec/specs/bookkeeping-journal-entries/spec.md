@@ -329,6 +329,8 @@ MUST refuse the transition when debit does not equal credit.
 
 #### Scenario: Posting the same entry twice writes one transaction
 
+@e2e exclude covered by tests/Unit/Lifecycle/Action/MaterialiseGlTransactionActionTest.php::testARepeatedRunDoesNotPostTwice (phpunit)
+
 - GIVEN a journal entry whose materialised transaction already exists
 - WHEN the materialise handler runs again for that entry
 - THEN no second transaction is written
