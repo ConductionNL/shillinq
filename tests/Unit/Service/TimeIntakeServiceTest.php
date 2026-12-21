@@ -321,9 +321,19 @@ final class TimeIntakeServiceTest extends TestCase {
 		$different = $this->validBody();
 		$different['entries'][0]['minutes'] = 999;
 
-		$this->expectException(RuntimeException::class);
-		$this->expectExceptionMessageMatches('/^Conflict:/');
-		$svc->ingest('adm-1', 'alice', $different);
+		try {
+			$svc->ingest('adm-1', 'alice', $different);
+			self::fail('Expected a Conflict RuntimeException.');
+		} catch (RuntimeException $e) {
+			self::assertMatchesRegularExpression('/^Conflict:/', $e->getMessage());
+		}
+
+		// The stored invoice for B1 is unchanged: still one batch on inv-1 with its two entries.
+		$batches = ($this->fake->stored['TimeIntakeBatch'] ?? []);
+		self::assertCount(1, $batches);
+		self::assertSame('inv-1', $batches[0]['invoiceId']);
+		self::assertSame(2, $batches[0]['entryCount']);
+		self::assertCount(2, ($this->fake->stored['UrenRegistratie'] ?? []));
 
 	}//end testReusedBatchIdWithDifferentPayloadIsConflict()
 
@@ -415,6 +425,7 @@ final class TimeIntakeServiceTest extends TestCase {
 		}
 
 		self::assertArrayNotHasKey('UrenRegistratie', $this->fake->stored);
+		self::assertArrayNotHasKey('TimeIntakeBatch', $this->fake->stored);
 
 	}//end testNonTAndMBillingModelIs422()
 

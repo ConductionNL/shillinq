@@ -73,6 +73,8 @@ construction (line aggregation, totals, rate snapshot) to the existing
 - THEN the endpoint MUST respond `422`
 - AND no invoice, batch, or `UrenRegistratie` row is created
 
+@e2e exclude covered by tests/Unit/Service/TimeIntakeServiceTest.php::testNonTAndMBillingModelIs422, tests/Unit/Controller/BillingIntakeControllerTest.php::testOtherRuntimeExceptionMapsTo422 (phpunit)
+
 #### Scenario: Empty or malformed batch is rejected
 - GIVEN a batch with an empty `entries` array or a missing `batchId`
 - WHEN the batch is ingested
@@ -100,6 +102,8 @@ duplicate invoice and no duplicate `UrenRegistratie` rows. Reusing a
 - WHEN a request with `batchId` `B1` but a different set of entries is POSTed
 - THEN the endpoint MUST respond `409`
 - AND the stored invoice for `B1` is unchanged
+
+@e2e exclude covered by tests/Unit/Service/TimeIntakeServiceTest.php::testReusedBatchIdWithDifferentPayloadIsConflict, tests/Unit/Controller/BillingIntakeControllerTest.php::testConflictRuntimeExceptionMapsTo409 (phpunit)
 
 ### Requirement: Cross-batch duplicate-time protection
 
