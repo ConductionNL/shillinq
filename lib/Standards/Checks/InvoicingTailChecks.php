@@ -194,12 +194,12 @@ final class InvoicingTailChecks implements CheckProvider {
 				// BR-CO-11: sum of document-level allowances = Σ allowance amounts.
 				'en16931-br-co-11' => static fn (array $o): bool => self::centsEqual(
 					self::numericVal($o, 'allowancesTotal'),
-					self::sumItems($o, 'allowances', 'amount')
+					self::sumItems(self::items($o, 'allowances'), 'amount')
 				),
 				// BR-CO-12: sum of document-level charges = Σ charge amounts.
 				'en16931-br-co-12' => static fn (array $o): bool => self::centsEqual(
 					self::numericVal($o, 'chargesTotal'),
-					self::sumItems($o, 'charges', 'amount')
+					self::sumItems(self::items($o, 'charges'), 'amount')
 				),
 				// BR-CO-13: total without VAT = Σ lines - allowances + charges.
 				'en16931-br-co-13' => static fn (array $o): bool => self::centsEqual(
@@ -232,10 +232,10 @@ final class InvoicingTailChecks implements CheckProvider {
 				'en16931-br-dec-12' => static fn (array $o): bool => self::maxDecimals($o['netAmount'] ?? null, 2),
 				'en16931-br-dec-13' => static fn (array $o): bool => self::maxDecimals($o['vatAmount'] ?? null, 2),
 				'en16931-br-dec-14' => static fn (array $o): bool => self::maxDecimals($o['grossAmount'] ?? null, 2),
-				'en16931-br-dec-01' => static fn (array $o): bool => self::itemsMaxDecimals($o, 'allowances', 'amount'),
-				'en16931-br-dec-02' => static fn (array $o): bool => self::itemsMaxDecimals($o, 'allowances', 'baseAmount'),
-				'en16931-br-dec-05' => static fn (array $o): bool => self::itemsMaxDecimals($o, 'charges', 'amount'),
-				'en16931-br-dec-06' => static fn (array $o): bool => self::itemsMaxDecimals($o, 'charges', 'baseAmount'),
+				'en16931-br-dec-01' => static fn (array $o): bool => self::itemsMaxDecimals(self::items($o, 'allowances'), 'amount'),
+				'en16931-br-dec-02' => static fn (array $o): bool => self::itemsMaxDecimals(self::items($o, 'allowances'), 'baseAmount'),
+				'en16931-br-dec-05' => static fn (array $o): bool => self::itemsMaxDecimals(self::items($o, 'charges'), 'amount'),
+				'en16931-br-dec-06' => static fn (array $o): bool => self::itemsMaxDecimals(self::items($o, 'charges'), 'baseAmount'),
 				'en16931-br-dec-19' => static fn (array $o): bool => self::breakdownMaxDecimals($o, 'taxableAmount'),
 				'en16931-br-dec-20' => static fn (array $o): bool => self::breakdownMaxDecimals($o, 'taxAmount'),
 				'en16931-br-dec-23' => static fn (array $o): bool => self::linesMaxDecimals($o, 'netAmount'),
@@ -248,9 +248,9 @@ final class InvoicingTailChecks implements CheckProvider {
 				// BR-51: never include a full card primary account number (BT-87).
 				'en16931-br-51' => static fn (array $o): bool => self::present($o, 'cardPan') === false,
 				// BR-64: item standard identifier (BT-157) carries a scheme on every line.
-				'en16931-br-64' => static fn (array $o): bool => self::lineIdentifierSchemed($o, 'itemStandardId', 'itemStandardIdScheme'),
+				'en16931-br-64' => static fn (array $o): bool => self::lineIdentifierSchemed($o, 'itemStandardId'),
 				// BR-65: item classification identifier (BT-158) carries a scheme on every line.
-				'en16931-br-65' => static fn (array $o): bool => self::lineIdentifierSchemed($o, 'itemClassificationId', 'itemClassificationIdScheme'),
+				'en16931-br-65' => static fn (array $o): bool => self::lineIdentifierSchemed($o, 'itemClassificationId'),
 				// BR-CL-03: invoice currency code (BT-5) drawn from ISO 4217 alpha-3, written as listed.
 				'en16931-br-cl-03' => static fn (array $o): bool => in_array(
 					(string)($o['currency'] ?? ''),
@@ -264,8 +264,8 @@ final class InvoicingTailChecks implements CheckProvider {
 				'en16931-br-s-03' => static fn (array $o): bool => self::sellerVatWhenCollectionCategory($o, 'allowances', 'S'),
 				'en16931-br-s-04' => static fn (array $o): bool => self::sellerVatWhenCollectionCategory($o, 'charges', 'S'),
 				'en16931-br-s-05' => static fn (array $o): bool => self::lineRatePositiveForCategory($o, 'S'),
-				'en16931-br-s-06' => static fn (array $o): bool => self::collectionRatePositiveForCategory($o, 'allowances', 'S'),
-				'en16931-br-s-07' => static fn (array $o): bool => self::collectionRatePositiveForCategory($o, 'charges', 'S'),
+				'en16931-br-s-06' => static fn (array $o): bool => self::collectionRatePositiveForCategory(self::items($o, 'allowances'), 'S'),
+				'en16931-br-s-07' => static fn (array $o): bool => self::collectionRatePositiveForCategory(self::items($o, 'charges'), 'S'),
 				'en16931-br-s-08' => static fn (array $o): bool => self::breakdownTaxableReconciles($o, 'S'),
 				'en16931-br-s-09' => static fn (array $o): bool => self::breakdownTaxByRate($o, 'S'),
 				'en16931-br-s-10' => static fn (array $o): bool => self::breakdownNoExemptionReason($o, 'S'),
@@ -275,8 +275,8 @@ final class InvoicingTailChecks implements CheckProvider {
 				'en16931-br-z-03' => static fn (array $o): bool => self::sellerVatWhenCollectionCategory($o, 'allowances', 'Z'),
 				'en16931-br-z-04' => static fn (array $o): bool => self::sellerVatWhenCollectionCategory($o, 'charges', 'Z'),
 				'en16931-br-z-05' => static fn (array $o): bool => self::lineRateZeroForCategory($o, 'Z'),
-				'en16931-br-z-06' => static fn (array $o): bool => self::collectionRateZeroForCategory($o, 'allowances', 'Z'),
-				'en16931-br-z-07' => static fn (array $o): bool => self::collectionRateZeroForCategory($o, 'charges', 'Z'),
+				'en16931-br-z-06' => static fn (array $o): bool => self::collectionRateZeroForCategory(self::items($o, 'allowances'), 'Z'),
+				'en16931-br-z-07' => static fn (array $o): bool => self::collectionRateZeroForCategory(self::items($o, 'charges'), 'Z'),
 				'en16931-br-z-08' => static fn (array $o): bool => self::breakdownTaxableReconciles($o, 'Z'),
 				'en16931-br-z-09' => static fn (array $o): bool => self::breakdownTaxZero($o, 'Z'),
 				'en16931-br-z-10' => static fn (array $o): bool => self::breakdownNoExemptionReason($o, 'Z'),
@@ -286,8 +286,8 @@ final class InvoicingTailChecks implements CheckProvider {
 				'en16931-br-e-03' => static fn (array $o): bool => self::sellerVatWhenCollectionCategory($o, 'allowances', 'E'),
 				'en16931-br-e-04' => static fn (array $o): bool => self::sellerVatWhenCollectionCategory($o, 'charges', 'E'),
 				'en16931-br-e-05' => static fn (array $o): bool => self::lineRateZeroForCategory($o, 'E'),
-				'en16931-br-e-06' => static fn (array $o): bool => self::collectionRateZeroForCategory($o, 'allowances', 'E'),
-				'en16931-br-e-07' => static fn (array $o): bool => self::collectionRateZeroForCategory($o, 'charges', 'E'),
+				'en16931-br-e-06' => static fn (array $o): bool => self::collectionRateZeroForCategory(self::items($o, 'allowances'), 'E'),
+				'en16931-br-e-07' => static fn (array $o): bool => self::collectionRateZeroForCategory(self::items($o, 'charges'), 'E'),
 				'en16931-br-e-08' => static fn (array $o): bool => self::breakdownTaxableReconciles($o, 'E'),
 				'en16931-br-e-09' => static fn (array $o): bool => self::breakdownTaxZero($o, 'E'),
 				'en16931-br-e-10' => static fn (array $o): bool => self::breakdownHasExemptionReason($o, 'E'),
@@ -297,8 +297,8 @@ final class InvoicingTailChecks implements CheckProvider {
 				'en16931-br-ae-03' => static fn (array $o): bool => self::sellerVatWhenCollectionCategory($o, 'allowances', 'AE'),
 				'en16931-br-ae-04' => static fn (array $o): bool => self::sellerVatWhenCollectionCategory($o, 'charges', 'AE'),
 				'en16931-br-ae-05' => static fn (array $o): bool => self::lineRateZeroForCategory($o, 'AE'),
-				'en16931-br-ae-06' => static fn (array $o): bool => self::collectionRateZeroForCategory($o, 'allowances', 'AE'),
-				'en16931-br-ae-07' => static fn (array $o): bool => self::collectionRateZeroForCategory($o, 'charges', 'AE'),
+				'en16931-br-ae-06' => static fn (array $o): bool => self::collectionRateZeroForCategory(self::items($o, 'allowances'), 'AE'),
+				'en16931-br-ae-07' => static fn (array $o): bool => self::collectionRateZeroForCategory(self::items($o, 'charges'), 'AE'),
 				'en16931-br-ae-08' => static fn (array $o): bool => self::breakdownTaxableReconciles($o, 'AE'),
 				'en16931-br-ae-09' => static fn (array $o): bool => self::breakdownTaxZero($o, 'AE'),
 				'en16931-br-ae-10' => static fn (array $o): bool => self::breakdownHasExemptionReason($o, 'AE'),
@@ -308,8 +308,8 @@ final class InvoicingTailChecks implements CheckProvider {
 				'en16931-br-ic-03' => static fn (array $o): bool => self::sellerVatWhenCollectionCategory($o, 'allowances', 'K'),
 				'en16931-br-ic-04' => static fn (array $o): bool => self::sellerVatWhenCollectionCategory($o, 'charges', 'K'),
 				'en16931-br-ic-05' => static fn (array $o): bool => self::lineRateZeroForCategory($o, 'K'),
-				'en16931-br-ic-06' => static fn (array $o): bool => self::collectionRateZeroForCategory($o, 'allowances', 'K'),
-				'en16931-br-ic-07' => static fn (array $o): bool => self::collectionRateZeroForCategory($o, 'charges', 'K'),
+				'en16931-br-ic-06' => static fn (array $o): bool => self::collectionRateZeroForCategory(self::items($o, 'allowances'), 'K'),
+				'en16931-br-ic-07' => static fn (array $o): bool => self::collectionRateZeroForCategory(self::items($o, 'charges'), 'K'),
 				'en16931-br-ic-08' => static fn (array $o): bool => self::breakdownTaxableReconciles($o, 'K'),
 				'en16931-br-ic-09' => static fn (array $o): bool => self::breakdownTaxZero($o, 'K'),
 				'en16931-br-ic-10' => static fn (array $o): bool => self::breakdownHasExemptionReason($o, 'K'),
@@ -319,8 +319,8 @@ final class InvoicingTailChecks implements CheckProvider {
 				'en16931-br-g-03' => static fn (array $o): bool => self::sellerVatWhenCollectionCategory($o, 'allowances', 'G'),
 				'en16931-br-g-04' => static fn (array $o): bool => self::sellerVatWhenCollectionCategory($o, 'charges', 'G'),
 				'en16931-br-g-05' => static fn (array $o): bool => self::lineRateZeroForCategory($o, 'G'),
-				'en16931-br-g-06' => static fn (array $o): bool => self::collectionRateZeroForCategory($o, 'allowances', 'G'),
-				'en16931-br-g-07' => static fn (array $o): bool => self::collectionRateZeroForCategory($o, 'charges', 'G'),
+				'en16931-br-g-06' => static fn (array $o): bool => self::collectionRateZeroForCategory(self::items($o, 'allowances'), 'G'),
+				'en16931-br-g-07' => static fn (array $o): bool => self::collectionRateZeroForCategory(self::items($o, 'charges'), 'G'),
 				'en16931-br-g-08' => static fn (array $o): bool => self::breakdownTaxableReconciles($o, 'G'),
 				'en16931-br-g-09' => static fn (array $o): bool => self::breakdownTaxZero($o, 'G'),
 				'en16931-br-g-10' => static fn (array $o): bool => self::breakdownHasExemptionReason($o, 'G'),
@@ -330,8 +330,8 @@ final class InvoicingTailChecks implements CheckProvider {
 				'en16931-br-o-03' => static fn (array $o): bool => self::sellerVatAbsentWhenCollectionCategory($o, 'allowances', 'O'),
 				'en16931-br-o-04' => static fn (array $o): bool => self::sellerVatAbsentWhenCollectionCategory($o, 'charges', 'O'),
 				'en16931-br-o-05' => static fn (array $o): bool => self::lineRateAbsentForCategory($o, 'O'),
-				'en16931-br-o-06' => static fn (array $o): bool => self::collectionRateAbsentForCategory($o, 'allowances', 'O'),
-				'en16931-br-o-07' => static fn (array $o): bool => self::collectionRateAbsentForCategory($o, 'charges', 'O'),
+				'en16931-br-o-06' => static fn (array $o): bool => self::collectionRateAbsentForCategory(self::items($o, 'allowances'), 'O'),
+				'en16931-br-o-07' => static fn (array $o): bool => self::collectionRateAbsentForCategory(self::items($o, 'charges'), 'O'),
 				'en16931-br-o-08' => static fn (array $o): bool => self::breakdownTaxableReconciles($o, 'O'),
 				'en16931-br-o-09' => static fn (array $o): bool => self::breakdownTaxZero($o, 'O'),
 				'en16931-br-o-10' => static fn (array $o): bool => self::breakdownHasExemptionReason($o, 'O'),
@@ -722,15 +722,14 @@ final class InvoicingTailChecks implements CheckProvider {
 	/**
 	 * Sum of numeric values at $field across a named document collection.
 	 *
-	 * @param array<string, mixed> $o The ARInvoice.
-	 * @param string $key The collection property.
+	 * @param array<int, array<string, mixed>> $items The collection's items (allowances or charges).
 	 * @param string $field The item field.
 	 *
 	 * @return float
 	 */
-	private static function sumItems(array $o, string $key, string $field): float {
+	private static function sumItems(array $items, string $field): float {
 		$sum = 0.0;
-		foreach (self::items($o, $key) as $item) {
+		foreach ($items as $item) {
 			$sum += (float)($item[$field] ?? 0);
 		}
 
@@ -773,16 +772,16 @@ final class InvoicingTailChecks implements CheckProvider {
 
 	/**
 	 * On every line that carries an item identifier under $idKey, a scheme identifier
-	 * under $schemeKey is also present (EN 16931 BR-64/65). Vacuously true for lines
+	 * under $idKey . 'Scheme' is also present (EN 16931 BR-64/65). Vacuously true for lines
 	 * without the identifier.
 	 *
 	 * @param array<string, mixed> $o The ARInvoice.
-	 * @param string $idKey The identifier field.
-	 * @param string $schemeKey The scheme-identifier field.
+	 * @param string $idKey The identifier field; its scheme sits in the same name plus "Scheme".
 	 *
 	 * @return bool
 	 */
-	private static function lineIdentifierSchemed(array $o, string $idKey, string $schemeKey): bool {
+	private static function lineIdentifierSchemed(array $o, string $idKey): bool {
+		$schemeKey = $idKey . 'Scheme';
 		foreach (self::lines($o) as $line) {
 			if (trim((string)($line[$idKey] ?? '')) === '') {
 				continue;
@@ -837,14 +836,13 @@ final class InvoicingTailChecks implements CheckProvider {
 	/**
 	 * Every item in a named document collection has at most two decimals at $field.
 	 *
-	 * @param array<string, mixed> $o The ARInvoice.
-	 * @param string $key The collection property.
+	 * @param array<int, array<string, mixed>> $items The collection's items (allowances or charges).
 	 * @param string $field The item field.
 	 *
 	 * @return bool
 	 */
-	private static function itemsMaxDecimals(array $o, string $key, string $field): bool {
-		foreach (self::items($o, $key) as $item) {
+	private static function itemsMaxDecimals(array $items, string $field): bool {
+		foreach ($items as $item) {
 			if (self::maxDecimals(($item[$field] ?? null), 2) === false) {
 				return false;
 			}
@@ -898,14 +896,13 @@ final class InvoicingTailChecks implements CheckProvider {
 	/**
 	 * True when any item in a named document collection carries the VAT category $cat.
 	 *
-	 * @param array<string, mixed> $o The ARInvoice.
-	 * @param string $key The collection property.
+	 * @param array<int, array<string, mixed>> $items The collection's items (allowances or charges).
 	 * @param string $cat The UNTDID 5305 category code.
 	 *
 	 * @return bool
 	 */
-	private static function anyCollectionCategory(array $o, string $key, string $cat): bool {
-		foreach (self::items($o, $key) as $item) {
+	private static function anyCollectionCategory(array $items, string $cat): bool {
+		foreach ($items as $item) {
 			if ((string)($item['vatCategory'] ?? '') === $cat) {
 				return true;
 			}
@@ -997,7 +994,7 @@ final class InvoicingTailChecks implements CheckProvider {
 	 * @return bool
 	 */
 	private static function sellerVatWhenCollectionCategory(array $o, string $key, string $cat): bool {
-		if (self::anyCollectionCategory($o, $key, $cat) === false) {
+		if (self::anyCollectionCategory(self::items($o, $key), $cat) === false) {
 			return true;
 		}
 
@@ -1033,7 +1030,7 @@ final class InvoicingTailChecks implements CheckProvider {
 	 * @return bool
 	 */
 	private static function sellerVatAbsentWhenCollectionCategory(array $o, string $key, string $cat): bool {
-		if (self::anyCollectionCategory($o, $key, $cat) === false) {
+		if (self::anyCollectionCategory(self::items($o, $key), $cat) === false) {
 			return true;
 		}
 
@@ -1113,14 +1110,13 @@ final class InvoicingTailChecks implements CheckProvider {
 	 * Every document allowance / charge of category $cat carries a VAT rate strictly
 	 * greater than zero (EN 16931 BR-S-06/07). Vacuously true otherwise.
 	 *
-	 * @param array<string, mixed> $o The ARInvoice.
-	 * @param string $key The collection property.
+	 * @param array<int, array<string, mixed>> $items The collection's items (allowances or charges).
 	 * @param string $cat The UNTDID 5305 category code.
 	 *
 	 * @return bool
 	 */
-	private static function collectionRatePositiveForCategory(array $o, string $key, string $cat): bool {
-		foreach (self::items($o, $key) as $item) {
+	private static function collectionRatePositiveForCategory(array $items, string $cat): bool {
+		foreach ($items as $item) {
 			if ((string)($item['vatCategory'] ?? '') !== $cat) {
 				continue;
 			}
@@ -1137,14 +1133,13 @@ final class InvoicingTailChecks implements CheckProvider {
 	 * Every document allowance / charge of category $cat carries a VAT rate of exactly
 	 * zero (EN 16931 BR-{Z,E,AE,IC,G}-06/07). Vacuously true otherwise.
 	 *
-	 * @param array<string, mixed> $o The ARInvoice.
-	 * @param string $key The collection property.
+	 * @param array<int, array<string, mixed>> $items The collection's items (allowances or charges).
 	 * @param string $cat The UNTDID 5305 category code.
 	 *
 	 * @return bool
 	 */
-	private static function collectionRateZeroForCategory(array $o, string $key, string $cat): bool {
-		foreach (self::items($o, $key) as $item) {
+	private static function collectionRateZeroForCategory(array $items, string $cat): bool {
+		foreach ($items as $item) {
 			if ((string)($item['vatCategory'] ?? '') !== $cat) {
 				continue;
 			}
@@ -1161,14 +1156,13 @@ final class InvoicingTailChecks implements CheckProvider {
 	 * Every document allowance / charge of category $cat ('Not subject to VAT') carries
 	 * NO VAT rate (EN 16931 BR-O-06/07). Vacuously true otherwise.
 	 *
-	 * @param array<string, mixed> $o The ARInvoice.
-	 * @param string $key The collection property.
+	 * @param array<int, array<string, mixed>> $items The collection's items (allowances or charges).
 	 * @param string $cat The UNTDID 5305 category code.
 	 *
 	 * @return bool
 	 */
-	private static function collectionRateAbsentForCategory(array $o, string $key, string $cat): bool {
-		foreach (self::items($o, $key) as $item) {
+	private static function collectionRateAbsentForCategory(array $items, string $cat): bool {
+		foreach ($items as $item) {
 			if ((string)($item['vatCategory'] ?? '') !== $cat) {
 				continue;
 			}
