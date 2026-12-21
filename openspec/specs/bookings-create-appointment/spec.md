@@ -79,6 +79,8 @@ At create time, the appointment duration (endTime - startTime, in minutes) MUST 
 - **WHEN** creating appointment with startTime: "2026-05-22T10:00:00Z", endTime: "2026-05-22T10:30:00Z", serviceId: "svc-001"
 - **THEN** the appointment MUST be created successfully
 
+@e2e exclude covered by tests/Unit/Guard/AppointmentGuardTest.php::testValidateOnSavePermitsValidAppointment (phpunit)
+
 #### Scenario: Reject appointment with duration mismatch
 
 - **GIVEN** Service "svc-001" with `duration: 30` minutes
@@ -98,6 +100,8 @@ Before persisting an appointment, the system MUST verify that:
 - **AND** no existing appointments in the 10:00–10:30 slot on 2026-05-22
 - **WHEN** creating appointment with startTime: "2026-05-22T10:00:00Z", endTime: "2026-05-22T10:30:00Z"
 - **THEN** the appointment MUST be created successfully
+
+@e2e exclude covered by tests/Unit/Guard/AppointmentGuardTest.php::testValidateOnSavePermitsValidAppointment (phpunit)
 
 #### Scenario: Reject appointment conflicting with existing confirmed appointment
 
@@ -146,6 +150,8 @@ Before creating an appointment, the system MUST verify that the customer is elig
 - **GIVEN** Customer "cust-001" with active account status
 - **WHEN** creating appointment for an unrestricted service
 - **THEN** appointment creation MUST succeed
+
+@e2e exclude covered by tests/Unit/Guard/AppointmentGuardTest.php::testValidateOnSavePermitsActiveCustomer (phpunit)
 
 #### Scenario: Suspended customer cannot book
 

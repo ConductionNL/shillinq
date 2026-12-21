@@ -107,6 +107,8 @@ Temporal field validation MUST follow:
 - **THEN** validation MUST pass; **AND** dependent specs MUST interpret total calendar
   block = 5 + 30 + 15 = 50 minutes.
 
+@e2e exclude covered by tests/Unit/Scenario/SchemaAcceptanceScenariosTest.php::testServiceTimingOfASalonAConsultantAndASubscriptionValidates (phpunit)
+
 #### Scenario: Consulting call with travel buffer
 
 - **GIVEN** a consultant-visit service
@@ -114,11 +116,15 @@ Temporal field validation MUST follow:
 - **THEN** validation MUST pass; **AND** dependent specs MUST schedule the next slot
   ≥ 15 + 60 + 15 = 90 minutes after this one starts.
 
+@e2e exclude covered by tests/Unit/Scenario/SchemaAcceptanceScenariosTest.php::testServiceTimingOfASalonAConsultantAndASubscriptionValidates (phpunit)
+
 #### Scenario: Subscription (non-scheduled) is valid with 0 duration
 
 - **GIVEN** a subscription service
 - **WHEN** saved with `{name:"Monthly Plan", duration:0, prepareTime:0, bufferBefore:0, bufferAfter:0}`
 - **THEN** validation MUST pass.
+
+@e2e exclude covered by tests/Unit/Scenario/SchemaAcceptanceScenariosTest.php::testServiceTimingOfASalonAConsultantAndASubscriptionValidates (phpunit)
 
 ### Requirement: REQ-SC-004: Pricing SHALL support both fixed and dynamic models via a flag
 

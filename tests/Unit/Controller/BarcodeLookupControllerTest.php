@@ -410,4 +410,66 @@ class BarcodeLookupControllerTest extends TestCase {
 		self::assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
 
 	}//end testNoKeyAnonymousReturns401()
+
+	/**
+	 * Scenario: a POS terminal that sends the configured API key gets the barcode and its expanded product.
+	 *
+	 * @return void
+	 */
+	public function testAPosTerminalWithItsApiKeyGetsTheBarcodeAndItsProduct(): void {
+		$this->configureAppConfig(apiKey: 'secret-pos-key');
+		$this->request->method('getHeader')->with('Authorization')->willReturn('Bearer secret-pos-key');
+		$this->withRecords(
+			[
+				'Barcode' => $this->catFoodBarcodes(),
+				'Product' => [
+					[
+						'sku' => 'DV-KAT-SENIOR-2KG',
+						'name' => 'Dragonvale Cat Senior 2kg',
+						'category' => 'food_beverage',
+					],
+				],
+			]
+		);
+
+		$response = $this->controller()->lookup(code: '5410317126589');
+
+		self::assertSame(Http::STATUS_OK, $response->getStatus());
+		$data = $response->getData();
+		self::assertSame('5410317126589', $data['barcode']['barcode']);
+		self::assertSame('DV-KAT-SENIOR-2KG', $data['barcode']['productSku']);
+		self::assertSame('Dragonvale Cat Senior 2kg', $data['product']['name']);
+
+	}//end testAPosTerminalWithItsApiKeyGetsTheBarcodeAndItsProduct()
+
+	/**
+	 * Scenario: an inactive barcode that is set back to active is returned by the lookup again.
+	 *
+	 * @return void
+	 */
+	public function testAReactivatedBarcodeIsReturnedAgain(): void {
+		$this->configureAppConfig(apiKey: '');
+		$this->userSession->method('getUser')->willReturn($this->createMock(IUser::class));
+		$barcode = [
+			'id' => 'barcode-004',
+			'barcode' => 'OLD-VIT-001',
+			'barcodeType' => 'INTERNAL',
+			'format' => 'INTERNAL',
+			'productSku' => 'VIT-C-1000MG-100CT',
+			'uomCode' => 'EA',
+			'quantity' => 1,
+			'isDefault' => false,
+			'isActive' => false,
+		];
+		$this->withRecords(['Barcode' => [$barcode]]);
+		self::assertSame(Http::STATUS_NOT_FOUND, $this->controller()->lookup(code: 'OLD-VIT-001')->getStatus(), 'inactive first');
+
+		$this->container = $this->createMock(ContainerInterface::class);
+		$this->withRecords(['Barcode' => [['isActive' => true] + $barcode]]);
+		$response = $this->controller()->lookup(code: 'OLD-VIT-001');
+
+		self::assertSame(Http::STATUS_OK, $response->getStatus());
+		self::assertSame('OLD-VIT-001', $response->getData()['barcode']['barcode']);
+
+	}//end testAReactivatedBarcodeIsReturnedAgain()
 }//end class

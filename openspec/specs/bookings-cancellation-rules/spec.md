@@ -95,6 +95,8 @@ The `Appointment` register (from `bookings-create-appointment`) MUST be extended
 - **AND** `cancelledReason` is set to the reason supplied
 - **AND** `cancelledAt = 2026-05-26T10:00:00Z`
 
+@e2e exclude covered by tests/Unit/Service/CancellationServiceTest.php::testACancellationWithinTheNoticePeriodSnapshotsAFullPendingRefund (phpunit)
+
 #### Scenario: Appointment is Cancelled After Notice Period
 @e2e exclude covered by tests/Unit/Service/CancellationServiceTest.php::testInitiateCancellationSnapshotsFields (phpunit)
 
