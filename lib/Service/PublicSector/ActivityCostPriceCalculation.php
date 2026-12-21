@@ -82,6 +82,28 @@ class ActivityCostPriceCalculation implements ActivityCostPriceCalculationInterf
 	 * @spec openspec/changes/archive/2026-11-24-public-sector-task-field-allocation/specs/bookkeeping-market-government-separation/spec.md
 	 */
 	public function calculate(array $activity): array {
+		$scope = self::scopeOf(activity: $activity);
+		$existing = $this->existing(activityId: $scope['activityId'], period: $scope['period']);
+		if ($existing !== null && (string)($existing['status'] ?? '') === 'final') {
+			throw new DomainException('The cost price of ' . $scope['year'] . ' is final and cannot be calculated again.');
+		}
+
+		$input = $this->costInput(scope: $scope) + $this->pricingTerms(activity: $activity) + self::volumeTerms(activity: $activity);
+		$record = array_filter($this->calculator->compose(input: $input), static fn (mixed $value): bool => $value !== null);
+		$activity['integralCostPriceId'] = $this->storeRecord(existing: $existing, record: $record);
+		return $activity;
+	}//end calculate()
+
+	/**
+	 * The year, the codes, the key and the period of the activity's cost price.
+	 *
+	 * @param array<string,mixed> $activity The commercial activity.
+	 *
+	 * @return array{year:int,costCentre:string,costObject:string,administrationId:string,activityId:string,period:string}
+	 *
+	 * @throws DomainException When the year, the cost centre, the cost object or the administration is missing.
+	 */
+	private static function scopeOf(array $activity): array {
 		$year = (int)($activity['costPriceYear'] ?? 0);
 		if ($year < 1900 || $year > 9999) {
 			throw new DomainException('Enter the year to calculate the cost price for.');
@@ -94,56 +116,104 @@ class ActivityCostPriceCalculation implements ActivityCostPriceCalculationInterf
 			throw new DomainException('Enter the administration, the cost centre and the cost object of the activity before calculating.');
 		}
 
-		// The cost prices, cost allocations and alerts of an activity name it by
-		// its `code` business key, as the seeds and the activity page do.
-		$activityId = trim((string)($activity['code'] ?? ''));
-		if ($activityId === '') {
-			$activityId = (string)($activity['id'] ?? '');
+		return [
+			'year' => $year,
+			'costCentre' => $costCentre,
+			'costObject' => $costObject,
+			'administrationId' => $administrationId,
+			'activityId' => self::activityKey(activity: $activity),
+			'period' => $year . '-YTD',
+		];
+	}//end scopeOf()
+
+	/**
+	 * The activity's `code` business key, else its id: cost prices, allocations and alerts name an activity by it.
+	 *
+	 * @param array<string,mixed> $activity The commercial activity.
+	 *
+	 * @return string
+	 */
+	private static function activityKey(array $activity): string {
+		$key = trim((string)($activity['code'] ?? ''));
+		if ($key === '') {
+			return (string)($activity['id'] ?? '');
 		}
 
-		$period = $year . '-YTD';
-		$existing = $this->existing(activityId: $activityId, period: $period);
-		if ($existing !== null && (string)($existing['status'] ?? '') === 'final') {
-			throw new DomainException('The cost price of ' . $year . ' is final and cannot be calculated again.');
-		}
+		return $key;
+	}//end activityKey()
 
-		$start = sprintf('%04d-01-01', $year);
-		$end = sprintf('%04d-01-01', ($year + 1));
-		$ledger = $this->ledgerLines(administrationId: $administrationId, startDate: $start, endDate: $end);
-		$record = $this->calculator->compose(
-			input: [
-				'commercialActivityId'   => $activityId,
-				'period'                 => $period,
-				'administrationId'       => $administrationId,
-				'costCentre'             => $costCentre,
-				'costObject'             => $costObject,
-				'glLines'                => $ledger['lines'],
-				'omzetEur'               => $this->calculator->fromCents(cents: $ledger['revenueCents'][$costCentre . '|' . $costObject] ?? 0),
-				'corporateOverheadCents' => $this->overheadCents(
-					administrationId: $administrationId,
-					window: ['year' => $year, 'start' => $start, 'end' => $end]
-				),
-				'overheadRule'           => ['ratios' => (array)($activity['overheadKey'] ?? [])],
-				'investedBookValueCents' => $this->calculator->toCents(amount: $activity['investedBookValue'] ?? 0),
-				'waccRate'               => self::rate(value: $activity['waccRate'] ?? null, default: IntegralCostPriceCalculator::DEFAULT_WACC),
-				'profitMarkupRate'       => $this->markupRate(activity: $activity),
-				'soldUnits'              => (float)($activity['soldUnits'] ?? 0),
-				'unitLabel'              => ($activity['unitLabel'] ?? null),
-				'appliedRate'            => ($activity['appliedRate'] ?? null),
-				'status'                 => 'voorlopig',
-			]
-		);
+	/**
+	 * The ledger-driven part of the cost price input for the year.
+	 *
+	 * @param array<string,mixed> $scope The scope from scopeOf().
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function costInput(array $scope): array {
+		$start = sprintf('%04d-01-01', $scope['year']);
+		$end = sprintf('%04d-01-01', ($scope['year'] + 1));
+		$ledger = $this->ledgerLines(administrationId: $scope['administrationId'], startDate: $start, endDate: $end);
+		$revenueCents = ($ledger['revenueCents'][$scope['costCentre'] . '|' . $scope['costObject']] ?? 0);
+		$window = ['year' => $scope['year'], 'start' => $start, 'end' => $end];
+		return [
+			'commercialActivityId'   => $scope['activityId'],
+			'period'                 => $scope['period'],
+			'administrationId'       => $scope['administrationId'],
+			'costCentre'             => $scope['costCentre'],
+			'costObject'             => $scope['costObject'],
+			'glLines'                => $ledger['lines'],
+			'omzetEur'               => $this->calculator->fromCents(cents: $revenueCents),
+			'corporateOverheadCents' => $this->overheadCents(administrationId: $scope['administrationId'], window: $window),
+			'status'                 => 'voorlopig',
+		];
+	}//end costInput()
 
-		$record = array_filter($record, static fn (mixed $value): bool => $value !== null);
+	/**
+	 * The overhead rule, invested capital, WACC and profit markup of the activity.
+	 *
+	 * @param array<string,mixed> $activity The commercial activity.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function pricingTerms(array $activity): array {
+		return [
+			'overheadRule'           => ['ratios' => (array)($activity['overheadKey'] ?? [])],
+			'investedBookValueCents' => $this->calculator->toCents(amount: $activity['investedBookValue'] ?? 0),
+			'waccRate'               => self::rate(value: $activity['waccRate'] ?? null, default: IntegralCostPriceCalculator::DEFAULT_WACC),
+			'profitMarkupRate'       => $this->markupRate(activity: $activity),
+		];
+	}//end pricingTerms()
+
+	/**
+	 * The sold units, their label and the applied rate of the activity.
+	 *
+	 * @param array<string,mixed> $activity The commercial activity.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private static function volumeTerms(array $activity): array {
+		return [
+			'soldUnits'   => (float)($activity['soldUnits'] ?? 0),
+			'unitLabel'   => ($activity['unitLabel'] ?? null),
+			'appliedRate' => ($activity['appliedRate'] ?? null),
+		];
+	}//end volumeTerms()
+
+	/**
+	 * Update the stored cost price, or create the first one; returns its id.
+	 *
+	 * @param array<string,mixed>|null $existing The stored cost price, if any.
+	 * @param array<string,mixed>      $record   The composed cost price.
+	 *
+	 * @return string The cost price id.
+	 */
+	private function storeRecord(?array $existing, array $record): string {
 		if ($existing !== null) {
-			$activity['integralCostPriceId'] = $this->records->update(schema: 'IntegralCostPrice', id: (string)$existing['id'], object: $record);
-			return $activity;
+			return $this->records->update(schema: 'IntegralCostPrice', id: (string)$existing['id'], object: $record);
 		}
 
-		$activity['integralCostPriceId'] = $this->records->create(schema: 'IntegralCostPrice', object: $record);
-		return $activity;
-
-	}//end calculate()
+		return $this->records->create(schema: 'IntegralCostPrice', object: $record);
+	}//end storeRecord()
 
 	/**
 	 * The stored cost price of the activity for the period, if any.
