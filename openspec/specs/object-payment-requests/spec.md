@@ -176,6 +176,7 @@ SHALL prefer a schedule for the object's own variant over one without a variant,
 object; when the object lacks the base value the amount SHALL be left off rather than be zero.
 
 #### Scenario: Building costs
+@e2e exclude covered by tests/Unit/Service/FeeCalculationTest.php::testBuildingCostsArePercentagedWithAMinimum (phpunit)
 
 - **GIVEN** a percentage fee of 2.35 with a minimum of 125 on `bouwkosten`
 - **WHEN** a case with `bouwkosten` 100000 is resolved
