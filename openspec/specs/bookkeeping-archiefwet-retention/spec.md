@@ -196,7 +196,7 @@ A `RetentionPolicy` SHALL require `name`, `documentType` and `retentionYears` (w
 an operator `description` of its legal basis.
 
 #### Scenario: A policy without a document type is refused
-@e2e exclude covered by tests/Unit/Scenario/ArchiefwetRetentionScenariosTest.php::testAPolicyWithoutADocumentTypeIsRefused (phpunit)
+@e2e exclude covered by tests/Unit/Scenario/RetentionLifecycleScenariosTest.php::testAPolicyWithoutADocumentTypeIsRefused (phpunit)
 
 - **GIVEN** a records officer
 - **WHEN** they save a `RetentionPolicy` with a name and 7 retention years but no `documentType`
@@ -238,7 +238,7 @@ record's `reviewDueDate` is today or earlier and no legal hold is set. A record 
 `reviewDueDate` SHALL fail closed.
 
 #### Scenario: A review cannot start before its due date
-@e2e exclude covered by tests/Unit/Scenario/ArchiefwetRetentionScenariosTest.php::testAReviewCannotStartBeforeItsDueDate (phpunit)
+@e2e exclude covered by tests/Unit/Scenario/RetentionLifecycleScenariosTest.php::testTheReviewTransitionIsGuardedByTheDueDateCheck and tests/Unit/Guard/RetentionGuardTest.php::testRequiresReviewDeniesWhenNotYetDue (phpunit)
 
 - **GIVEN** an active `DocumentRetention` with `reviewDueDate` next month
 - **WHEN** a records officer runs `initiateReview`
@@ -293,7 +293,7 @@ reached only through `confirmRetention` from `under-review`. `scheduleDisposal` 
 `retentionEndDate` SHALL fail closed.
 
 #### Scenario: An active document cannot be scheduled for disposal
-@e2e exclude covered by tests/Unit/Scenario/ArchiefwetRetentionScenariosTest.php::testAnActiveDocumentCannotBeScheduledForDisposal (phpunit)
+@e2e exclude covered by tests/Unit/Scenario/RetentionLifecycleScenariosTest.php::testAnActiveDocumentCannotBeScheduledForDisposal (phpunit)
 
 - **GIVEN** an active `DocumentRetention` whose `retentionEndDate` has passed
 - **WHEN** a disposal is attempted
@@ -319,7 +319,7 @@ with the retention envelope `archiefwet:1995`, default period `P5Y`; the effecti
 governing policy's `retentionYears`. Shillinq ships no retention sweep or destruction job of its own.
 
 #### Scenario: The lifecycle names the OpenRegister workflow
-@e2e exclude covered by tests/Unit/Scenario/ArchiefwetRetentionScenariosTest.php::testTheLifecycleNamesTheOpenRegisterWorkflow (phpunit)
+@e2e exclude covered by tests/Unit/Scenario/RetentionLifecycleScenariosTest.php::testTheLifecycleNamesTheOpenregisterArchivalDestructionWorkflow (phpunit)
 
 - **GIVEN** the shipped register
 - **WHEN** the `DocumentRetention` lifecycle is read

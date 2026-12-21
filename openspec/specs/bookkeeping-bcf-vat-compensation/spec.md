@@ -129,6 +129,7 @@ The `src/manifest.json` SHALL declare:
 Visibility: gemeente only.
 
 #### Scenario: Surface BCF claims in the navigation
+@e2e exclude covered by tests/Unit/Scenario/ManifestNavigationScenariosTest.php::testBcfClaimsAreAnIndexEntryUnderGovernmentVisibleToMunicipalitiesOnly (phpunit)
 
 - **GIVEN** a gemeente tenant with the app installed
 - **WHEN** the `src/manifest.json` is loaded

@@ -50,11 +50,13 @@ Document-kind reports (annual accounts, balance sheet, profit and loss, BBV jaar
 - **THEN** the response SHALL be 201 with the saved `GeneratedReport` record and a `downloadPath`
 
 #### Scenario: A catalogue entry without a generator fails visibly
+@e2e exclude covered by tests/Unit/Controller/ReportingControllerTest.php::testANoGeneratorEntryFailsVisiblyWith422 (phpunit)
 - **WHEN** a user generates `icp-opgaaf`, `ib-aangifte`, `vpb-aangifte`, `sbr-xbrl` or `audit-trail`
 - **THEN** the service SHALL log `no generator for report type`
 - **AND** the response SHALL be 422 with `error: no-generator`
 
 #### Scenario: An unsupported format falls back to the generator's own
+@e2e exclude covered by tests/Unit/Reporting/ReportGenerationServiceLookupTest.php::testAnUnsupportedFormatFallsBackAndNoUserStoresNoFile (phpunit)
 - **WHEN** a user asks for `trial-balance` as `pdf`, which the catalogue offers but `TrialBalanceReportGenerator` does not support
 - **THEN** the service SHALL generate it as `csv`, the generator's first supported format
 

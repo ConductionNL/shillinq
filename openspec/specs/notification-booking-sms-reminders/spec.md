@@ -113,6 +113,7 @@ rejected if template is too long.
 The system SHALL satisfy this requirement: Phone number validation per locale.
 
 #### Scenario: Validate fallback phone number
+@e2e exclude covered by tests/Unit/Service/BookingSmsReminderChannelFragmentTest.php::testFallbackPhonePatternAcceptsNlAndE164 (phpunit)
 
 **GIVEN** an operator setting fallback phone number,
 **WHEN** the operator enters "+31612345678",

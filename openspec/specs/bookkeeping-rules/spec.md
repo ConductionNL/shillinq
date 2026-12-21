@@ -63,6 +63,7 @@ exact citation cannot be verified SHALL be flagged with `(verify)` in its
 statement rather than dropped or given a fabricated citation.
 
 #### Scenario: unverified citation is flagged
+@e2e exclude covered by tests/Unit/Standards/RuleCatalogueTest.php::testAnUnverifiedCitationIsFlaggedAndKeepsItsBestKnownSource (phpunit)
 
 - **WHEN** a rule's exact article/paragraph could not be confirmed against the primary text
 - **THEN** its statement ends with `(verify)` and `source` is set to the best-known level, never invented
@@ -74,6 +75,7 @@ and SHALL NOT add menu entries or pages. Surfacing rule status to a user SHALL b
 report-only and is out of scope unless a report is explicitly required.
 
 #### Scenario: no navigation for the corpus
+@e2e exclude covered by tests/Unit/Standards/RuleCatalogueTest.php::testTheCorpusAddsNoNavigationOrPage (phpunit)
 
 - **WHEN** the corpus is added or extended
 - **THEN** no menu item or page is introduced — only static data + accessors consumed by behaviour

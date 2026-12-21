@@ -816,4 +816,63 @@ class ComplianceValidatorTest extends TestCase {
 		$this->assertSame(expected: ['acct-002'], actual: $context['conflictingAccountIds']);
 
 	}//end testTheDuplicateIbanDenialIsLoggedWithBothAccountsTheIbanAndTheAdministration()
+
+	/**
+	 * Scenario "Multi-criteria check passes on IBAN format + segregation": both rules are
+	 * active, the IBAN is valid and no other account in the administration has it.
+	 *
+	 * @return void
+	 */
+	public function testMultiCriteriaCheckPassesOnIbanFormatAndSegregation(): void {
+		$rules = [
+			['ruleNumber' => 'rule-iban-format', 'ruleType' => 'iban-format', 'severity' => 'blocking', 'isActive' => true, 'evaluationCriteria' => ['pattern' => '^NL[0-9]{2}[A-Z]{4}[0-9]{10}$']],
+			['ruleNumber' => 'rule-segregation', 'ruleType' => 'segregation', 'severity' => 'blocking', 'isActive' => true, 'evaluationCriteria' => ['checkDuplicates' => true]],
+		];
+		$onlyItself = [
+			['id' => 'acct-001', 'accountNumber' => 'TR-NL-001', 'iban' => 'NL91ABNA0417164300', 'administrationId' => 'adm-1'],
+		];
+
+		$this->validator = $this->buildValidator(
+			store: $this->buildObjectServiceMock(bankingRuleRules: $rules, treasuryAccountRows: $onlyItself)
+		);
+
+		$this->assertTrue(condition: $this->validator->isCompliant(account: $this->buildAccount(overrides: ['id' => 'acct-001'])));
+
+	}//end testMultiCriteriaCheckPassesOnIbanFormatAndSegregation()
+
+	/**
+	 * Scenario "Multi-criteria check fails on segregation only": the IBAN format passes, the
+	 * IBAN matches an existing account, so activation is blocked and the log cites the
+	 * segregation failure.
+	 *
+	 * @return void
+	 */
+	public function testMultiCriteriaCheckFailsOnSegregationOnly(): void {
+		$rules = [
+			['ruleNumber' => 'rule-iban-format', 'ruleType' => 'iban-format', 'severity' => 'blocking', 'isActive' => true, 'evaluationCriteria' => ['pattern' => '^NL[0-9]{2}[A-Z]{4}[0-9]{10}$']],
+			['ruleNumber' => 'rule-segregation', 'ruleType' => 'segregation', 'severity' => 'blocking', 'isActive' => true, 'evaluationCriteria' => ['checkDuplicates' => true]],
+		];
+		$existing = [
+			['id' => 'acct-002', 'accountNumber' => 'TR-NL-002', 'iban' => 'NL91ABNA0417164300', 'administrationId' => 'adm-1'],
+		];
+
+		$cited = false;
+		$this->logger
+			->method('warning')
+			->willReturnCallback(
+				function (string $message, array $ctx = []) use (&$cited): void {
+					if (str_contains(haystack: $message, needle: 'duplicate IBAN within administration') === true) {
+						$cited = true;
+					}
+				}
+			);
+
+		$this->validator = $this->buildValidator(
+			store: $this->buildObjectServiceMock(bankingRuleRules: $rules, treasuryAccountRows: $existing)
+		);
+
+		$this->assertFalse(condition: $this->validator->isCompliant(account: $this->buildAccount(overrides: ['id' => 'acct-001'])));
+		$this->assertTrue(condition: $cited, message: 'the segregation failure is cited');
+
+	}//end testMultiCriteriaCheckFailsOnSegregationOnly()
 }//end class

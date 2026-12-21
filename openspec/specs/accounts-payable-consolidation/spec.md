@@ -26,12 +26,14 @@ consolidated module's own pages replace them. (Schema.org: the module governs
 - **AND** the live register contains no second `PaymentRun` definition
 
 #### Scenario: Navigation shows one AP entry point
+@e2e exclude covered by tests/Unit/Scenario/AccountsPayableNavigationScenariosTest.php::testNavigationShowsOneApGroupWithCleanLabelsAndNoLegacyLeaves (phpunit)
 
 - **WHEN** an operator opens the Bookkeeping menu
 - **THEN** there is exactly one "Accounts Payable" group (no "(T2)" suffix)
 - **AND** the legacy `Vendors`, `AccountsPayable`, `APAging`, and `PaymentRuns` base leaves are absent
 
 #### Scenario: Orphaned legacy AP page definitions are removed
+@e2e exclude covered by tests/Unit/Scenario/AccountsPayableNavigationScenariosTest.php::testNoLegacyApPageDefinitionRemainsInTheBaseManifest (phpunit)
 
 - **WHEN** `src/manifest.json` is inspected after this change
 - **THEN** the legacy base-AP page definitions (`Vendors`, `AccountsPayable`, `APAging`, `PaymentRuns`) are absent
