@@ -12,6 +12,8 @@ A `RetainerPool` MUST declare `poolKind`: `periodic` (the default, a retainer al
 - WHEN an operator creates a RetainerPool with `poolKind: prepaid`, `purchasedHours: 40` and one bundle of 40 hours
 - THEN the pool is saved without `periodEnd`, `poolAmount` or `retainerRate`
 
+@e2e exclude covered by tests/Unit/Service/PrepaidHourBundlesFragmentTest.php::testPrepaidPoolNeedsNoEndDateOrPrice (phpunit)
+
 #### Scenario: A top-up adds a bundle
 
 - GIVEN a prepaid pool with one bundle of 40 hours

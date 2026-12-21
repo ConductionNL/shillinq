@@ -48,6 +48,8 @@ GIVEN: Gemeente Amsterdam has a 2026-01 consulting engagement
 WHEN: operator creates RetainerPool(period="2026-01-01..2026-01-31", poolAmount=3000 EUR, retainerRate=75 EUR/hour)  
 THEN: pool is created with status=active; no overlapping pool exists for this client in 2026-01  
 
+@e2e exclude covered by tests/Unit/Lifecycle/RetainerGuardTest.php::testPoolWithoutOverlapCanActivate (phpunit)
+
 ### Requirement: REQ-RETN-002: Drawdown Materialization on Time Entry
 
 Each `TimeEntry` booked against a retainer pool MUST trigger a `RetainerDrawdown`

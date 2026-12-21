@@ -107,6 +107,8 @@ final class PrepaidHourBundlesFragmentTest extends TestCase {
 	/**
 	 * A prepaid pool in hours needs no end date, amount or rate, and a drawdown no rate or amount.
 	 *
+	 * @spec openspec/changes/prepaid-hour-bundles/specs/retainer-billing-management/spec.md#a-prepaid-pool-without-a-price-or-end-date-is-valid
+	 *
 	 * @return void
 	 */
 	public function testPrepaidPoolNeedsNoEndDateOrPrice(): void {
