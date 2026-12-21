@@ -190,24 +190,34 @@ final class MapExpenseCategories implements IRepairStep {
 		$mapped = 0;
 		$unmatched = [];
 		foreach ($this->rows(schema: 'Receipt') as $receipt) {
-			$categories = $byAdministration[(string)($receipt['administrationId'] ?? '')] ?? [];
-			$code = $this->codeForReceipt(receipt: $receipt, scope: ['categories' => $categories, 'aliases' => $aliases]);
+			$scope = ['categories' => ($byAdministration[(string)($receipt['administrationId'] ?? '')] ?? []), 'aliases' => $aliases];
+			$code = $this->codeForReceipt(receipt: $receipt, scope: $scope);
 			if ($code === '') {
 				continue;
 			}
 
 			if ($code === null) {
 				$code = ExpenseAccountResolver::UNCATEGORISED;
-				$unmatched[] = (string)($receipt['receiptNumber'] ?? ($receipt['id'] ?? '')) . ": '" . trim((string)($receipt['category'] ?? '')) . "'";
+				$unmatched[] = self::unmatchedLabel(receipt: $receipt);
 			}
 
-			$receipt['category'] = $code;
-			$this->save(object: $receipt, schema: 'Receipt');
+			$this->save(object: array_merge($receipt, ['category' => $code]), schema: 'Receipt');
 			$mapped++;
 		}
 
 		return ['mapped' => $mapped, 'unmatched' => $unmatched];
 	}//end mapReceipts()
+
+	/**
+	 * How a receipt that matched no expense category is named in the report.
+	 *
+	 * @param array<string, mixed> $receipt The receipt.
+	 *
+	 * @return string
+	 */
+	private static function unmatchedLabel(array $receipt): string {
+		return (string)($receipt['receiptNumber'] ?? ($receipt['id'] ?? '')) . ": '" . trim((string)($receipt['category'] ?? '')) . "'";
+	}//end unmatchedLabel()
 
 	/**
 	 * The expense categories grouped by their administration id.
