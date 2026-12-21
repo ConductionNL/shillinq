@@ -222,7 +222,7 @@ final class DBAJobsCharacterisationTest extends TestCase {
 			$date = $date->modify('+' . $gap . ' days');
 		}
 
-		self::assertFalse($this->flagJob()->detectVasteMaandfactuur($rows));
+		self::assertFalse(condition: $this->flagJob()->detectVasteMaandfactuur(facturen: $rows));
 	}//end testNoFlagWithVariatie()
 
 	/**
