@@ -428,6 +428,7 @@ ADR-031). It SHALL carry `runNumber`, `administrationId`, `executionDate`,
 `schema:PaymentService`.
 
 #### Scenario: PaymentRun lifecycle enforces approval before export
+@e2e exclude covered by tests/Unit/Scenario/SchemaShapeScenariosTest.php::testAPaymentRunIsApprovedBeforeItCanBeExported (phpunit)
 
 - **GIVEN** a `PaymentRun` in state `draft`
 - **WHEN** a `draft → exported` transition is attempted
