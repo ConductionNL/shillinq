@@ -981,6 +981,7 @@
         "Due this week": "Deze week vervallen",
         "Dunning": "Aanmaning",
         "Duration": "Duur",
+        "Service duration in minutes; 0 for a non-scheduled service such as a subscription. Never negative (REQ-SC-002).": "Duur van de dienst in minuten; 0 voor een niet-ingeplande dienst zoals een abonnement. Nooit negatief (REQ-SC-002).",
         "Duration (min)": "Duur (min)",
         "Duration mismatch": "Duur komt niet overeen",
         "Dynamic Pricing": "Dynamische prijs",

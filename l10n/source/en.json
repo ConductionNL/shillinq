@@ -995,6 +995,7 @@
         "Due this week": "Due this week",
         "Dunning": "Dunning",
         "Duration": "Duration",
+        "Service duration in minutes; 0 for a non-scheduled service such as a subscription. Never negative (REQ-SC-002).": "Service duration in minutes; 0 for a non-scheduled service such as a subscription. Never negative (REQ-SC-002).",
         "Duration (min)": "Duration (min)",
         "Duration mismatch": "Duration mismatch",
         "Dynamic Pricing": "Dynamic Pricing",
