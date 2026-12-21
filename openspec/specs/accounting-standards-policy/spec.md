@@ -14,11 +14,13 @@ EU + US bases of accounting: `ifrs`, `ifrs-eu`, `dutch-gaap`, `de-hgb`, `fr-pcg`
 `ifrs-sustainability`.
 
 #### Scenario: extended enum is accepted
+@e2e exclude covered by tests/Unit/Scenario/StandardsPolicySchemaScenariosTest.php::testTheExtendedEnumAcceptsTheEuAndUsBases (phpunit)
 
 - **WHEN** a policy enables `de-hgb` and `us-gasb`
 - **THEN** the schema accepts both keys and the resolver ranks them like any other
 
 #### Scenario: digital-compliance keys are NOT bases of accounting
+@e2e exclude covered by tests/Unit/Scenario/StandardsPolicySchemaScenariosTest.php::testDigitalComplianceKeysAreNotBasesOfAccounting (phpunit)
 
 - **WHEN** an author tries to add `saf-t` or `vida` as a StandardsPolicy framework key
 - **THEN** it is rejected — those are ComplianceCatalogue obligations (additive facts), not ranked bases
@@ -130,6 +132,7 @@ the existing apply/order settings screen (`StandardsPolicyEditor`, a per-tenant
 and is out of scope unless a report is explicitly required.
 
 #### Scenario: no navigation is added for reference data
+@e2e exclude covered by tests/Unit/Scenario/StandardsPolicySchemaScenariosTest.php::testNoNavigationIsAddedForReferenceData (phpunit)
 
 - **WHEN** the rule corpus or compliance catalogue is added or extended
 - **THEN** no new menu item or page is introduced — only static data + accessors consumed by behaviour
