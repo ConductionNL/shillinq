@@ -41,6 +41,8 @@ array in and out.
 - WHEN the raise runs
 - THEN that recipient's invoice and request carry 30 euro
 
+@e2e exclude covered by tests/Unit/Service/ContributionRaiseServiceTest.php::testAReducedRecipientIsInvoicedAndAskedTheReducedAmount (phpunit)
+
 #### Scenario: One failing recipient does not stop the batch
 
 - GIVEN three recipients of which the second names a `customerMasterId` that does not exist
@@ -54,6 +56,8 @@ array in and out.
 - GIVEN a call whose chargeable has no `id`, or with 201 recipients, or an amount of zero
 - WHEN the raise runs
 - THEN nothing is written and the endpoint answers 400 naming the problem
+
+@e2e exclude covered by tests/Unit/Service/ContributionInvoiceBuilderTest.php::testNormaliseRefusesAMalformedCall and tests/Unit/Service/ContributionRaiseServiceTest.php::testRefusesAMalformedCall and tests/Unit/Controller/ContributionControllerTest.php::testAMalformedCallAnswers400 (phpunit)
 
 ### Requirement: Only a user with the payment.request action raises (REQ-SCON-002)
 
@@ -180,6 +184,8 @@ language (Dutch by default). A compulsory charge SHALL carry neither.
 - WHEN the invoice is built
 - THEN `invoiceNote` reads "Deze bijdrage is vrijwillig. Uw kind doet mee, of u nu betaalt of niet." and the line ends with "(vrijwillig)"
 
+@e2e exclude covered by tests/Unit/Service/ContributionInvoiceBuilderTest.php::testAVoluntaryChargeIsMarkedOnTheInvoice (phpunit)
+
 ### Requirement: A voluntary contribution is never dunned beyond one reminder (REQ-SCON-008)
 
 For an invoice whose `contribution.voluntary` is true, the dunning SHALL send at
@@ -245,11 +251,15 @@ contribution reference onto it so the settled signal still names the owning app.
 - WHEN the parent activates pay in the portal
 - THEN a checkout URL is returned for exactly the invoice amount through the raised pending request
 
+@e2e exclude covered by tests/Unit/Service/Payment/PortalPaymentSessionServiceTest.php::testAParentPaysAnIssuedContributionInvoice (phpunit)
+
 #### Scenario: A retry after a failed payment keeps the reference
 
 - GIVEN a contribution invoice whose only request failed
 - WHEN the parent activates pay again
 - THEN the new request carries `subjectKind = object`, the chargeable as `subject`, the beneficiary and `requestType = contribution`
+
+@e2e exclude covered by tests/Unit/Service/Payment/PortalPaymentSessionServiceTest.php::testAFreshRequestForAContributionKeepsItsReference (phpunit)
 
 ### Requirement: The voluntary reminder has its own template in English and Dutch (REQ-SCON-011)
 
@@ -301,6 +311,8 @@ SHALL keep the stage template as before.
 - WHEN `executeStage()` is called with `templateId = tpl-dunning-stage1-nl` and a rendered body that names an IBAN
 - THEN the saved run carries the voluntary template id and its own body
 
+@e2e exclude covered by tests/Unit/Service/DunningRunServiceTest.php::testExecuteStageAlwaysUsesTheVoluntaryTemplate (phpunit)
+
 ### Requirement: A guardian can say they will not pay a voluntary contribution (REQ-SCON-013)
 
 The parent portal manifest SHALL declare an endpoint-forward action `decline`
@@ -322,6 +334,8 @@ The customer manifest SHALL NOT carry the action.
 - WHEN the guardian chooses "I will not pay"
 - THEN the invoice is `declined` with `contribution.declinedAt` set, the request is `voided`, and the answer is 200 `declined`
 
+@e2e exclude covered by tests/Unit/Service/ContributionDeclineServiceTest.php::testAGuardianDeclinesTheirOwnVoluntaryContribution and tests/Unit/Controller/PortalContributionDeclineControllerTest.php::testTheReceiverGatesTheAssertionAndTheAudience (phpunit)
+
 #### Scenario: A compulsory, foreign or paid invoice cannot be declined
 
 - GIVEN a compulsory contribution, another guardian's voluntary contribution, and a paid voluntary contribution
@@ -335,6 +349,8 @@ The customer manifest SHALL NOT carry the action.
 - GIVEN no assertion, and separately a supplier assertion
 - WHEN the decline endpoint is called
 - THEN the first answer is 401 and the second 403, before any read
+
+@e2e exclude covered by tests/Unit/Controller/PortalContributionDeclineControllerTest.php::testTheReceiverGatesTheAssertionAndTheAudience (phpunit)
 
 ### Requirement: A declined contribution is closed (REQ-SCON-014)
 
@@ -357,6 +373,8 @@ declined invoice SHALL NOT count as overdue. `tickInvoice()` SHALL run nothing f
 - GIVEN a voluntary and a compulsory contribution invoice
 - WHEN the `decline` transition asks the guard
 - THEN the guard admits the first and refuses the second
+
+@e2e exclude covered by tests/Unit/Lifecycle/VoluntaryDeclineGuardTest.php::testOnlyAVoluntaryContributionMayBeDeclined (phpunit)
 
 ### Requirement: A charge may carry a VAT rate (REQ-SCON-015)
 
