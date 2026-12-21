@@ -120,6 +120,7 @@ run the existing `InvoiceDeduplicationService` so a `timeEntryId` cannot
 appear in more than one draft/posted invoice.
 
 #### Scenario: Re-sent entry under a new batch id is blocked
+@e2e exclude covered by tests/Unit/Service/TimeIntakeServiceTest.php::testCrossBatchDuplicateExternalIdIs422 (phpunit)
 - GIVEN entry `externalId = "pl-time-1001"` was materialised by batch `B1`
 - WHEN a new batch `B2` contains an entry with `externalId = "pl-time-1001"`
 - THEN the endpoint MUST respond `422` naming `pl-time-1001`
