@@ -335,51 +335,67 @@ class JointArrangementAllocation implements JointArrangementAllocationInterface 
 	 * @return int
 	 */
 	private function clusterCents(array $run, array $accounts): int {
-		$administrationId = (string)$run['administrationId'];
-		$periodFrom       = (string)$run['periodFrom'];
-		$periodTo         = (string)$run['periodTo'];
 		if ($accounts === []) {
 			return 0;
 		}
 
-		$posted = [];
-		$transactions = $this->records->records(schema: 'GLTransaction', filters: ['administrationId' => $administrationId, 'state' => 'posted']);
-		foreach ($transactions as $transaction) {
-			$day = substr((string)($transaction['postingDate'] ?? ''), 0, 10);
-			if ((string)($transaction['administrationId'] ?? '') === $administrationId
-				&& ($transaction['state'] ?? '') === 'posted'
-				&& $day !== ''
-				&& $day >= $periodFrom
-				&& $day <= $periodTo
-			) {
-				$posted[] = $transaction;
-			}
-		}
-
-		$ledger = new LedgerActuals();
-		$monthByRef = $ledger->postingMonths(transactions: $posted);
+		$ledger     = new LedgerActuals();
+		$monthByRef = $ledger->postingMonths(transactions: $this->postedInPeriod(run: $run));
 		if ($monthByRef === []) {
 			return 0;
 		}
 
-		$lines = array_values(
+		return $this->wantedCents(byAccount: $ledger->centsByAccountMonth(lines: $this->countedLines(), monthByRef: $monthByRef), accounts: $accounts);
+	}//end clusterCents()
+
+	/**
+	 * The administration's posted transactions inside the run's period, both days inclusive.
+	 *
+	 * @param array<string,mixed> $run The run: its administrationId and periodFrom / periodTo.
+	 *
+	 * @return list<array<string,mixed>>
+	 */
+	private function postedInPeriod(array $run): array {
+		$administrationId = (string)$run['administrationId'];
+		$transactions     = $this->records->records(schema: 'GLTransaction', filters: ['administrationId' => $administrationId, 'state' => 'posted']);
+		$scope            = ['administrationId' => $administrationId, 'from' => (string)$run['periodFrom']];
+		$scope           += ['to' => (string)$run['periodTo'], 'inclusive' => true];
+		return (new LedgerActuals())->postedBetween(transactions: $transactions, scope: $scope);
+	}//end postedInPeriod()
+
+	/**
+	 * The ledger lines that are not flagged as eliminated.
+	 *
+	 * @return list<array<string,mixed>>
+	 */
+	private function countedLines(): array {
+		return array_values(
 			array_filter(
 				$this->records->records(schema: 'GLLine', filters: []),
 				static fn (array $line): bool => ($line['eliminationFlag'] ?? false) !== true
 			)
 		);
+	}//end countedLines()
 
+	/**
+	 * The cents of the wanted accounts, over all months.
+	 *
+	 * @param array<string,array<string,int>> $byAccount The cents by account number and month.
+	 * @param list<string>                    $accounts   The wanted account numbers.
+	 *
+	 * @return int
+	 */
+	private function wantedCents(array $byAccount, array $accounts): int {
 		$wanted = array_flip($accounts);
-		$cents = 0;
-		foreach ($ledger->centsByAccountMonth(lines: $lines, monthByRef: $monthByRef) as $accountNumber => $months) {
+		$cents  = 0;
+		foreach ($byAccount as $accountNumber => $months) {
 			if (isset($wanted[(string)$accountNumber]) === true) {
 				$cents += array_sum($months);
 			}
 		}
 
 		return $cents;
-
-	}//end clusterCents()
+	}//end wantedCents()
 
 	/**
 	 * The key's cost-cluster account numbers, trimmed and without blanks.

@@ -207,41 +207,8 @@ class ActivityCostPriceCalculation implements ActivityCostPriceCalculationInterf
 	 */
 	private function postedIn(array $period): array {
 		$transactions = $this->records->records(schema: 'GLTransaction', filters: ['administrationId' => $period['administrationId'], 'state' => 'posted']);
-		$posted       = [];
-		foreach ($transactions as $transaction) {
-			if ($this->isPostedIn(transaction: $transaction, period: $period) === true) {
-				$posted[] = $transaction;
-			}
-		}
-
-		return $posted;
+		return (new LedgerActuals())->postedBetween(transactions: $transactions, scope: ($period + ['inclusive' => false]));
 	}//end postedIn()
-
-	/**
-	 * Whether a transaction is the administration's, posted, and dated inside the period.
-	 *
-	 * @param array<string,mixed>  $transaction The transaction.
-	 * @param array<string,string> $period      The `administrationId`, `from` (inclusive) and `to` (exclusive).
-	 *
-	 * @return bool
-	 */
-	private function isPostedIn(array $transaction, array $period): bool {
-		$day = substr((string)($transaction['postingDate'] ?? ''), 0, 10);
-		return $this->isOwnPosted(transaction: $transaction, administrationId: $period['administrationId']) === true
-			&& $day !== '' && $day >= $period['from'] && $day < $period['to'];
-	}//end isPostedIn()
-
-	/**
-	 * Whether a transaction is posted and the administration's.
-	 *
-	 * @param array<string,mixed> $transaction     The transaction.
-	 * @param string              $administrationId The administration.
-	 *
-	 * @return bool
-	 */
-	private function isOwnPosted(array $transaction, string $administrationId): bool {
-		return (string)($transaction['administrationId'] ?? '') === $administrationId && ($transaction['state'] ?? '') === 'posted';
-	}//end isOwnPosted()
 
 	/**
 	 * A ledger line of a posted transaction on a classified account, in cents, or null.
