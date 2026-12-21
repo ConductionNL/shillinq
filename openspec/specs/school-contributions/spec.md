@@ -41,6 +41,8 @@ array in and out.
 - WHEN the raise runs
 - THEN that recipient's invoice and request carry 30 euro
 
+@e2e exclude covered by tests/Unit/Service/ContributionRaiseServiceTest.php::testAReducedRecipientIsInvoicedAndAskedTheReducedAmount (phpunit)
+
 #### Scenario: One failing recipient does not stop the batch
 
 - GIVEN three recipients of which the second names a `customerMasterId` that does not exist
@@ -54,6 +56,8 @@ array in and out.
 - GIVEN a call whose chargeable has no `id`, or with 201 recipients, or an amount of zero
 - WHEN the raise runs
 - THEN nothing is written and the endpoint answers 400 naming the problem
+
+@e2e exclude covered by tests/Unit/Service/ContributionInvoiceBuilderTest.php::testNormaliseRefusesAMalformedCall and tests/Unit/Service/ContributionRaiseServiceTest.php::testRefusesAMalformedCall and tests/Unit/Controller/ContributionControllerTest.php::testAMalformedCallAnswers400 (phpunit)
 
 ### Requirement: Only a user with the payment.request action raises (REQ-SCON-002)
 
@@ -179,6 +183,8 @@ language (Dutch by default). A compulsory charge SHALL carry neither.
 - GIVEN a voluntary charge raised in Dutch
 - WHEN the invoice is built
 - THEN `invoiceNote` reads "Deze bijdrage is vrijwillig. Uw kind doet mee, of u nu betaalt of niet." and the line ends with "(vrijwillig)"
+
+@e2e exclude covered by tests/Unit/Service/ContributionInvoiceBuilderTest.php::testAVoluntaryChargeIsMarkedOnTheInvoice (phpunit)
 
 ### Requirement: A voluntary contribution is never dunned beyond one reminder (REQ-SCON-008)
 
@@ -322,6 +328,8 @@ The customer manifest SHALL NOT carry the action.
 - WHEN the guardian chooses "I will not pay"
 - THEN the invoice is `declined` with `contribution.declinedAt` set, the request is `voided`, and the answer is 200 `declined`
 
+@e2e exclude covered by tests/Unit/Service/ContributionDeclineServiceTest.php::testAGuardianDeclinesTheirOwnVoluntaryContribution and tests/Unit/Controller/PortalContributionDeclineControllerTest.php::testTheReceiverGatesTheAssertionAndTheAudience (phpunit)
+
 #### Scenario: A compulsory, foreign or paid invoice cannot be declined
 
 - GIVEN a compulsory contribution, another guardian's voluntary contribution, and a paid voluntary contribution
@@ -357,6 +365,8 @@ declined invoice SHALL NOT count as overdue. `tickInvoice()` SHALL run nothing f
 - GIVEN a voluntary and a compulsory contribution invoice
 - WHEN the `decline` transition asks the guard
 - THEN the guard admits the first and refuses the second
+
+@e2e exclude covered by tests/Unit/Lifecycle/VoluntaryDeclineGuardTest.php::testOnlyAVoluntaryContributionMayBeDeclined (phpunit)
 
 ### Requirement: A charge may carry a VAT rate (REQ-SCON-015)
 
