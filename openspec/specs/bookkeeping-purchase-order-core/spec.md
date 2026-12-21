@@ -25,6 +25,7 @@ every approver has approved with a timestamp.
 - **THEN** it identifies two required approvers (Teamleider, Facility Manager), assigns an ApprovalTask to each, notifies both, and blocks the PO from advancing to "sent" until both approve with timestamps
 
 #### Scenario: Send is blocked until the chain is complete
+@e2e exclude covered by tests/Unit/Service/PurchaseOrderServiceTest.php::testSendIsRefusedWhileOnlyOneOfTwoApprovalsIsSigned (phpunit)
 
 - **GIVEN** a PO whose approval_chain has one of two required approvals signed
 - **WHEN** a caller attempts to transition the PO lifecycle to `sent`
