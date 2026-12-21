@@ -152,7 +152,6 @@ month's lines add up below zero, shillinq SHALL refuse on the event with a reaso
 nothing.
 
 #### Scenario: A tenant month becomes a draft invoice
-@e2e exclude covered by BillablePeriodInvoiceServiceTest::testATenantMonthBecomesADraftInvoice (phpunit): the event for t-42 drafts one usage invoice for cust-9001 in adm-1 over two rated readings and is handled with the invoice id.
 
 - **GIVEN** customer `cust-9001` in administration `adm-1` carries `externalReference` `t-42`
 - **WHEN** dossiq raises the event for `t-42`, period `2026-09`, with two priced lines
@@ -177,7 +176,6 @@ nothing.
 @e2e exclude A same-process event between two apps has no browser surface; covered in tests/Unit/Service/BillablePeriodInvoiceServiceTest.php.
 
 #### Scenario: The same month twice
-@e2e exclude covered by BillablePeriodInvoiceServiceTest::testTheSameMonthTwiceAnswersWithTheSameInvoice (phpunit): the repeat is handled with duplicated true and the same invoice id and number, and only one invoice is drafted.
 
 - **GIVEN** the month above was drafted
 - **WHEN** dossiq raises the same event again
@@ -185,7 +183,6 @@ nothing.
 - **AND** no second invoice SHALL be drafted
 
 #### Scenario: No customer carries the tenant
-@e2e exclude covered by BillablePeriodInvoiceServiceTest::testNoCustomerCarriesTheTenant (phpunit): the event for t-77 is refused with an error naming "t-77", and no invoice, reading or batch is written.
 
 - **GIVEN** no `CustomerMaster` carries `externalReference` `t-77`
 - **WHEN** dossiq raises the event for `t-77`

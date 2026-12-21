@@ -46,7 +46,6 @@ orphaned capability).
 - **THEN** shillinq MUST treat it as a no-op and MUST NOT decrement stock or post COGS a second time
 
 #### Scenario: An unmatched product line is audited, not dropped
-@e2e exclude covered by PosStockDecrementListenerTest::testUnmatchedLineIsAuditedNotDropped (phpunit): a line whose productRef matches no item issues nothing, is logged as an error and raises an unmatched-stock notification naming the productRef for the administrator.
 
 - **GIVEN** a `PosStockMovedEvent` line whose `productRef` matches no shillinq inventory item
 - **WHEN** the listener processes the event
