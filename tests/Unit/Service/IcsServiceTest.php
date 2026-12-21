@@ -249,4 +249,26 @@ final class IcsServiceTest extends TestCase {
 
 	}//end testFixedOffsetZoneEmitsOneStandardBlock()
 
+	/**
+	 * Scenario: the VTIMEZONE of a summer Amsterdam appointment carries the DAYLIGHT and STANDARD rules with their offsets and transition dates.
+	 *
+	 * @return void
+	 */
+	public function testTheAmsterdamVtimezoneCarriesBothRulesWithOffsetsAndTransitions(): void {
+		$ics = $this->buildService(tz: 'Europe/Amsterdam')->generateIcs(
+			appointment: [
+				'appointmentId' => 'apt-001',
+				'startTime' => '2026-05-22T12:30:00Z',
+				'endTime' => '2026-05-22T13:00:00Z',
+			],
+			customer: ['userId' => 'jan', 'email' => 'jan@example.nl'],
+			confirmUrl: 'https://example.nl/confirm/apt-001?token=xyz',
+		);
+
+		self::assertStringContainsString(needle: "TZID:Europe/Amsterdam\r\n", haystack: $ics);
+		self::assertStringContainsString(needle: "BEGIN:DAYLIGHT\r\nTZNAME:CEST\r\nDTSTART:20260329T020000\r\nTZOFFSETFROM:+0100\r\nTZOFFSETTO:+0200\r\n", haystack: $ics);
+		self::assertStringContainsString(needle: "BEGIN:STANDARD\r\nTZNAME:CET\r\nDTSTART:20261025T030000\r\nTZOFFSETFROM:+0200\r\nTZOFFSETTO:+0100\r\n", haystack: $ics);
+		self::assertStringContainsString(needle: "DTSTART;TZID=Europe/Amsterdam:20260522T143000\r\n", haystack: $ics);
+
+	}//end testTheAmsterdamVtimezoneCarriesBothRulesWithOffsetsAndTransitions()
 }//end class
