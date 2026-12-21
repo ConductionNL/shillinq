@@ -125,6 +125,49 @@ class SourceInvariantScenariosTest extends TestCase
     }
 
     /**
+     * Scenario: Reviewer scans for forbidden HTTP.
+     *
+     * No code in lib/ calls curl_init, Http::request or GuzzleHttp\Client, and no string
+     * literal in lib/ holds a digipoort.nl, logius.nl or belastingdienst.nl URL. Comments
+     * and doc links are not code and are left out by reading the PHP tokens.
+     *
+     * @return void
+     */
+    public function testLibHasNoDirectHttpToTheTaxAuthorities(): void
+    {
+        $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($this->root() . '/lib'));
+        $scanned = 0;
+        $found = [];
+        foreach ($files as $file) {
+            if ($file->isFile() === false || $file->getExtension() !== 'php') {
+                continue;
+            }
+
+            $scanned++;
+            $source = (string)file_get_contents($file->getPathname());
+            foreach (token_get_all($source) as $token) {
+                if (is_array($token) === false) {
+                    continue;
+                }
+
+                [$id, $text] = $token;
+                $isCall = ($id === T_STRING && $text === 'curl_init')
+                    || ($id === T_NAME_QUALIFIED && $text === 'GuzzleHttp\\Client')
+                    || ($id === T_NAME_FULLY_QUALIFIED && $text === '\\GuzzleHttp\\Client');
+                $isUrl = in_array($id, [T_CONSTANT_ENCAPSED_STRING, T_ENCAPSED_AND_WHITESPACE], true) === true
+                    && preg_match('~https?://[^\s\'"]*(digipoort|logius|belastingdienst)\.nl~i', $text) === 1;
+                $isHttpRequest = $id === T_STRING && $text === 'Http' && str_contains($source, 'Http::request') === true;
+                if ($isCall === true || $isUrl === true || $isHttpRequest === true) {
+                    $found[] = substr($file->getPathname(), strlen($this->root()) + 1) . ': ' . $text;
+                }
+            }
+        }
+
+        $this->assertGreaterThan(1000, $scanned, 'the scan reads lib');
+        $this->assertSame(expected: [], actual: array_values(array_unique($found)));
+    }
+
+    /**
      * Scenario: The dead fallbackGuard/guard keys no longer appear in the register source.
      *
      * @return void
