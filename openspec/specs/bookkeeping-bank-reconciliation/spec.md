@@ -524,7 +524,6 @@ remainder.
 - AND DV-7781 shows state paid
 
 #### Scenario: A selection larger than the line is refused
-@e2e exclude covered by ManualMatchServiceTest::testSelectionLargerThanTheLineIsRefused (phpunit): refused with 'The selection exceeds the bank line by EUR 600.00.', the line stays unmatched and no posting runs.
 
 - GIVEN an unmatched credit line of EUR 1,000.00
 - WHEN the bookkeeper selects two invoices of EUR 800.00 each and confirms

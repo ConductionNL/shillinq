@@ -311,7 +311,6 @@ aggregation-driven; manifest carries navigation). No source code changes outside
 The app SHALL compute, for a quarter, the cash limit from the budget total and the statutory percentage, the average net floating debt, and the headroom.
 
 #### Scenario: A treasurer computes the third quarter
-@e2e exclude covered by FidoQuarterTest::testATreasurerComputesTheThirdQuarter (phpunit): the 2026-Q3 cash limit is 8500000.00 with 2500000.00 headroom.
 
 - GIVEN a budget total of EUR 100,000,000 and an average net floating debt of EUR 6,000,000 in 2026-Q3
 - WHEN the treasurer chooses compute on the 2026-Q3 quarterly report

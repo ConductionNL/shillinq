@@ -383,14 +383,12 @@ non-deductible. The posted transaction SHALL still balance, and a line at
 100 percent SHALL post as before.
 
 #### Scenario: A fuel bill is split 70 to 30
-@e2e exclude covered by MaterialiseGlTransactionDeductibleTest::testAFuelBillIsSplitSeventyToThirty (phpunit): 4520 debit 70.00, 1810 debit 36.30 non-deductible, input VAT 14.70, creditor credit 121.00.
 
 - GIVEN account 4520 Autokosten at 70 percent deductible with private share to 1810 Privé-opnames
 - WHEN the bookkeeper posts a fuel invoice of EUR 100.00 plus EUR 21.00 VAT on 4520
 - THEN the general ledger shows 4520 debit EUR 70.00, input VAT debit EUR 14.70, 1810 debit EUR 36.30 marked non-deductible, and the creditor credit EUR 121.00
 
 #### Scenario: A line override wins over the account
-@e2e exclude covered by MaterialiseGlTransactionDeductibleTest::testALineOverrideWinsOverTheAccount (phpunit): a 100 percent line posts 100.00 to 4520 with 21.00 input VAT.
 
 - GIVEN the same account at 70 percent
 - WHEN a line on 4520 carries a deductible percentage of 100 for a business-only trip

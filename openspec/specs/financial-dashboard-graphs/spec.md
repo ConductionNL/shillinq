@@ -180,7 +180,6 @@ export what it shows to CSV and Excel.
 - THEN the Omzet row shows EUR 60,000, EUR 58,000 and EUR 62,000 for Q1 to Q3 and a total of EUR 180,000
 
 #### Scenario: A large pivot is capped visibly
-@e2e exclude covered by LedgerPivotServiceTest::testALargePivotIsCappedVisibly (phpunit): the pivot returns MAX_GROUPS rows with capped.rows true and a total over every line.
 
 - GIVEN more than 200 customers with revenue
 - WHEN the director chooses rows customer

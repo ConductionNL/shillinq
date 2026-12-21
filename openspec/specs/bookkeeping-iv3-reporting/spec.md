@@ -282,7 +282,6 @@ Shillinq SHALL offer a report "Zaakkosten per zaaktype" that groups the cost of 
 - THEN the row "Bezwaar" shows EUR 400.00, counts the hours of both cases and lists the first case as incomplete
 
 #### Scenario: A missing app is named, not shown as zero
-@e2e exclude covered by SubjectCostsPerTypeReportGeneratorTest::testAMissingAppIsNamedNotShownAsZero (phpunit): the report carries the missing-app message, no groups, null totals and no 0.00.
 
 - GIVEN Shillinq without dossiq, or without humaniq
 - WHEN the controller opens "Zaakkosten per zaaktype"

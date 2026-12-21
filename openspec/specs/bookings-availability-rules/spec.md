@@ -298,14 +298,12 @@ maximum days ahead. A resource without any active rule SHALL keep its own
 opening and closing time.
 
 #### Scenario: A staff member works mornings only on Wednesday
-@e2e exclude covered by SlotServiceAvailabilityRulesTest::testAStaffMemberWorksMorningsOnlyOnWednesday (phpunit): the Wednesday morning rule wins, 45-minute starts run 09:00 to 11:45 and nothing after.
 
 - **GIVEN** stylist Sanne with an active rule Monday to Friday 09:00 to 17:00 and an active rule Wednesday 09:00 to 12:30
 - **WHEN** a customer opens the booking widget for a 45 minute haircut with Sanne on Wednesday 2 December 2026
 - **THEN** the last slot offered starts at 11:45 and no afternoon slot is offered
 
 #### Scenario: A lunch break is not offered
-@e2e exclude covered by SlotServiceAvailabilityRulesTest::testALunchBreakIsNotOffered (phpunit): 11:30 and 12:30 are offered, no start inside the 12:00-12:30 break.
 
 - **GIVEN** a break for Sanne every day from 12:00 to 12:30
 - **WHEN** a customer opens the booking widget for a 30 minute service with Sanne on Thursday 3 December 2026

@@ -349,14 +349,12 @@ legal hold SHALL NOT appear on the list.
 - **THEN** the transaction is listed with end date 15 March 2025 and disposition destroy
 
 #### Scenario: A recent transaction stays off the list
-@e2e exclude covered by RetentionDueServiceTest::testARecentTransactionStaysOffTheList (phpunit): a 2022 transaction under rule 5.1.2 is not due on 12 November 2026.
 
 - **GIVEN** a `GLTransaction` posted on 1 February 2022 under rule 5.1.2
 - **WHEN** the bookkeeper opens the list on 12 November 2026
 - **THEN** the transaction is not listed
 
 #### Scenario: A record under a legal hold stays off the list
-@e2e exclude covered by RetentionDueServiceTest::testARecordUnderALegalHoldStaysOffTheList (phpunit): of two expired invoices only the one without a legal hold is listed.
 
 - **GIVEN** an `ARInvoice` whose retention ended in 2024 and which carries a legal hold
 - **WHEN** the bookkeeper opens the list

@@ -386,7 +386,6 @@ equity.
 - AND total assets equal total liabilities plus equity
 
 #### Scenario: A posting after the date is left out
-@e2e exclude covered by StatementCalculatorTest::testAPostingAfterTheDateIsLeftOut (phpunit): assets as of 2026-09-30 leave out the 2026-10-02 posting (174000.00 against 179000.00).
 
 - GIVEN a transaction posted with posting date 2026-10-02
 - WHEN the balance sheet as of 2026-09-30 is shown

@@ -490,7 +490,6 @@ list.
 - THEN the category shows 4340 Software en SaaS-abonnementen
 
 #### Scenario: A balance sheet account is refused
-@e2e exclude covered by ExpenseCategoryAccountCheckTest::testABalanceSheetAccountIsRefused (phpunit): mapping a category to a balance sheet account is refused as not an expense account.
 
 - GIVEN the same page
 - WHEN the bookkeeper sets a category to account 1100
@@ -526,7 +525,6 @@ without a person confirming it.
 - THEN the posted transaction debits 4510 EUR 39.27, VAT receivable EUR 3.53, 4440 EUR 37.50 and 4530 EUR 19.78, and credits 2200 EUR 100.08
 
 #### Scenario: An uncategorised receipt stops the post
-@e2e exclude covered by MaterialiseExpenseClaimTest::testAnUncategorisedReceiptStopsThePost (phpunit): the post is refused naming the receipt and no transaction is written.
 
 - GIVEN a claim with one receipt left uncategorised and no confirmed account
 - WHEN the bookkeeper posts it
