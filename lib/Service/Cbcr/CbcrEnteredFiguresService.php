@@ -193,24 +193,10 @@ class CbcrEnteredFiguresService {
 	private function figures(array $input): array {
 		$figures = [];
 		foreach (array_merge(self::REQUIRED_FIGURES, self::OPTIONAL_FIGURES) as $field) {
-			$value = $input[$field] ?? null;
-			if (is_string($value) === true) {
-				$value = trim($value);
+			$value = $this->figureOf(input: $input, field: $field);
+			if ($value !== null) {
+				$figures[$field] = $value;
 			}
-
-			if ($value === null || $value === '') {
-				if (in_array($field, self::REQUIRED_FIGURES, true) === true) {
-					throw new InvalidArgumentException($this->l10n->t('Give the figure %s.', [$field]));
-				}
-
-				continue;
-			}
-
-			if (is_numeric($value) === false || is_finite((float)$value) === false) {
-				throw new InvalidArgumentException($this->l10n->t('The figure %s is not a number.', [$field]));
-			}
-
-			$figures[$field] = (float)$value;
 		}
 
 		$employees = $figures['numberOfEmployees'];
@@ -222,6 +208,37 @@ class CbcrEnteredFiguresService {
 
 		return $figures;
 	}//end figures()
+
+	/**
+	 * One entered figure as a float, or null for an optional figure left empty.
+	 *
+	 * @param array<string,mixed> $input The input.
+	 * @param string              $field The figure name.
+	 *
+	 * @return float|null
+	 *
+	 * @throws InvalidArgumentException When the figure is required and missing, or not a number.
+	 */
+	private function figureOf(array $input, string $field): ?float {
+		$value = $input[$field] ?? null;
+		if (is_string($value) === true) {
+			$value = trim($value);
+		}
+
+		if ($value === null || $value === '') {
+			if (in_array($field, self::REQUIRED_FIGURES, true) === true) {
+				throw new InvalidArgumentException($this->l10n->t('Give the figure %s.', [$field]));
+			}
+
+			return null;
+		}
+
+		if (is_numeric($value) === false || is_finite((float)$value) === false) {
+			throw new InvalidArgumentException($this->l10n->t('The figure %s is not a number.', [$field]));
+		}
+
+		return (float)$value;
+	}//end figureOf()
 
 	/**
 	 * The currency of the figures: three letters, EUR when none is given.

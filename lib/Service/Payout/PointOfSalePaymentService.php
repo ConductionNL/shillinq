@@ -216,18 +216,8 @@ class PointOfSalePaymentService {
 			return null;
 		}
 
-		$rows = $this->objectService
-			->setRegister($this->registerLocation->getRegisterSlug())
-			->setSchema('PaymentDevice')
-			->findAll(['filters' => ['userId' => $userId], 'limit' => 20]);
 		$general = null;
-		foreach ($rows as $row) {
-			$device = ObjectIdentifier::recordWithId(candidate: $row);
-			// The filter is re-checked: a filter the query layer ignores must not hand out another user's phone.
-			if ($device === null || (string)($device['userId'] ?? '') !== $userId || trim((string)($device['deviceId'] ?? '')) === '') {
-				continue;
-			}
-
+		foreach ($this->devicesOf(userId: $userId) as $device) {
 			$scope = trim((string)($device['administrationId'] ?? ''));
 			if ($scope === $administrationId) {
 				return $device;
@@ -240,6 +230,30 @@ class PointOfSalePaymentService {
 
 		return $general;
 	}//end deviceOf()
+
+	/**
+	 * The user's payment devices that carry an id.
+	 *
+	 * @param string $userId The user.
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private function devicesOf(string $userId): array {
+		$rows = $this->objectService
+			->setRegister($this->registerLocation->getRegisterSlug())
+			->setSchema('PaymentDevice')
+			->findAll(['filters' => ['userId' => $userId], 'limit' => 20]);
+		$devices = [];
+		foreach ($rows as $row) {
+			$device = ObjectIdentifier::recordWithId(candidate: $row);
+			// The filter is re-checked: a filter the query layer ignores must not hand out another user's phone.
+			if ($device !== null && (string)($device['userId'] ?? '') === $userId && trim((string)($device['deviceId'] ?? '')) !== '') {
+				$devices[] = $device;
+			}
+		}
+
+		return $devices;
+	}//end devicesOf()
 
 	/**
 	 * What is still open on an invoice, rounded to cents.

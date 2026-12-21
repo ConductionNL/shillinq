@@ -77,6 +77,18 @@ class RevenueTaskFieldLookup {
 			return null;
 		}
 
+		return $this->taskFieldIn(rows: $rows, accountNumber: $accountNumber);
+	}//end forAccount()
+
+	/**
+	 * The first non-empty task field among the rows of the given account.
+	 *
+	 * @param iterable<mixed> $rows          The account rows, arrays or objects.
+	 * @param string          $accountNumber The account number the rows must carry.
+	 *
+	 * @return string|null
+	 */
+	private function taskFieldIn(iterable $rows, string $accountNumber): ?string {
 		foreach ($rows as $row) {
 			if (is_object($row) === true && method_exists($row, 'getObject') === true) {
 				$row = $row->getObject();
@@ -93,7 +105,7 @@ class RevenueTaskFieldLookup {
 		}
 
 		return null;
-	}//end forAccount()
+	}//end taskFieldIn()
 
 	/**
 	 * The register slug holding shillinq's own objects.
