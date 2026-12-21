@@ -155,12 +155,8 @@ class RelationBothSidesService implements RelationBothSidesServiceInterface {
  * @spec openspec/specs/bookkeeping-reconciliation-reports/spec.md
 	 */
 	public function forAdministration(string $administrationId, array $window): array {
-		$sides           = $window['sides'];
-		$query           = new RelationReportQuery(administrationId: $administrationId, sides: $sides);
-		$query->from     = (string)$window['from'];
-		$query->to       = (string)$window['to'];
-		$query->withRows = false;
-
+		$sides     = $window['sides'];
+		$query     = $this->windowQuery(administrationId: $administrationId, window: $window);
 		$relations = [];
 		foreach ($this->records->rows(schema: 'CustomerMaster', administrationId: $administrationId) as $customer) {
 			if ((string)($customer['payeeId'] ?? '') !== '') {
@@ -176,6 +172,23 @@ class RelationBothSidesService implements RelationBothSidesServiceInterface {
 		];
 
 	}//end forAdministration()
+
+	/**
+	 * The row-less query for a window.
+	 *
+	 * @param string                                                                     $administrationId The administration.
+	 * @param array{from: string, to: string, sides: array{sent: bool, received: bool}} $window           The window.
+	 *
+	 * @return RelationReportQuery
+	 */
+	private function windowQuery(string $administrationId, array $window): RelationReportQuery {
+		$query           = new RelationReportQuery(administrationId: $administrationId, sides: $window['sides']);
+		$query->from     = (string)$window['from'];
+		$query->to       = (string)$window['to'];
+		$query->withRows = false;
+
+		return $query;
+	}//end windowQuery()
 
 	/**
 	 * One report row: the relation's ids and name with its five totals.
