@@ -33,12 +33,14 @@ scope MUST be resolved server-side from the session; a client-supplied
 `administrationId` MUST be ignored.
 
 #### Scenario: Anonymous request is rejected
+@e2e exclude covered by tests/Unit/Controller/BillingIntakeControllerTest.php::testAnonymousReturns401 (phpunit)
 - GIVEN no authenticated user in the session
 - WHEN a client POSTs to `/apps/shillinq/api/billing/time-intake`
 - THEN the endpoint MUST respond `401` with an error body
 - AND no `TimeIntakeBatch`, `UrenRegistratie`, or invoice is created
 
 #### Scenario: Administration is resolved server-side
+@e2e exclude covered by tests/Unit/Controller/BillingIntakeControllerTest.php::testValidBatchDelegatesAndReturns200 (phpunit)
 - GIVEN an authenticated user whose active administration is `adm-1`
 - AND a request body that also contains `"administrationId": "adm-999"`
 - WHEN the batch is ingested
