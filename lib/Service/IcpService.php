@@ -319,31 +319,75 @@ class IcpService implements IcpServiceInterface {
 			return null;
 		}
 
+		$chosen = $this->preparedReturn(administrationId: $administrationId, wanted: $wanted);
+		if ($chosen === null) {
+			return null;
+		}
+
+		return $this->box3bAmount(returnId: (string)($chosen['@self']['id'] ?? ($chosen['id'] ?? '')));
+	}//end box3bFromBooks()
+
+	/**
+	 * The VAT return of the wanted period: a filed one wins over a draft; null when none exists.
+	 *
+	 * @param string               $administrationId Administration scope.
+	 * @param array<string, mixed> $wanted           The period: period kind, year and number.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function preparedReturn(string $administrationId, array $wanted): ?array {
 		$chosen = null;
 		foreach ($this->rows(rows: ObjectRows::all(rows: $this->objectService
 			->setRegister($this->register())
 			->setSchema('BtwAangifte')
 			->findAll(['filters' => ['administrationId' => $administrationId]]))) as $return) {
-			if ((string)($return['period'] ?? '') !== $wanted['period']
-				|| (int)($return['periodYear'] ?? 0) !== $wanted['year']
-				|| (int)($return['periodNumber'] ?? 0) !== $wanted['number']
-			) {
+			if (self::isOfPeriod(return: $return, wanted: $wanted) === false) {
 				continue;
 			}
 
-			if ((string)($return['statusCode'] ?? 'draft') !== 'draft') {
-				$chosen = $return;
-				break;
+			if (self::isFiled(return: $return) === true) {
+				return $return;
 			}
 
 			$chosen = ($chosen ?? $return);
 		}
 
-		if ($chosen === null) {
-			return null;
-		}
+		return $chosen;
+	}//end preparedReturn()
 
-		$returnId = (string)($chosen['@self']['id'] ?? ($chosen['id'] ?? ''));
+	/**
+	 * Whether a VAT return is for the wanted period.
+	 *
+	 * @param array<string, mixed> $return The VAT return.
+	 * @param array<string, mixed> $wanted The period: period kind, year and number.
+	 *
+	 * @return bool
+	 */
+	private static function isOfPeriod(array $return, array $wanted): bool {
+		return (string)($return['period'] ?? '') === $wanted['period']
+			&& (int)($return['periodYear'] ?? 0) === $wanted['year']
+			&& (int)($return['periodNumber'] ?? 0) === $wanted['number'];
+	}//end isOfPeriod()
+
+	/**
+	 * Whether a VAT return has left draft.
+	 *
+	 * @param array<string, mixed> $return The VAT return.
+	 *
+	 * @return bool
+	 */
+	private static function isFiled(array $return): bool {
+		return (string)($return['statusCode'] ?? 'draft') !== 'draft';
+	}//end isFiled()
+
+	/**
+	 * The taxable amount of a return's declarations in box 3b.
+	 *
+	 * @param string $returnId The VAT return id.
+	 *
+	 * @return float
+	 */
+	private function box3bAmount(string $returnId): float {
 		$cents = 0;
 		foreach ($this->rows(rows: ObjectRows::all(rows: $this->objectService
 			->setRegister($this->register())
@@ -355,7 +399,7 @@ class IcpService implements IcpServiceInterface {
 		}
 
 		return $this->calculator->fromCents(cents: $cents);
-	}//end box3bFromBooks()
+	}//end box3bAmount()
 
 	/**
 	 * A filing period as the book return's period kind, year and number.
