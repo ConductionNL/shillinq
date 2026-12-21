@@ -391,6 +391,46 @@ final class MaterialiseGlTransactionActionTest extends TestCase {
 	}//end testADownPaymentIsBookedAsAnAdvanceNotAsRevenue()
 
 	/**
+	 * Document-level charges add to revenue and allowances reduce it: the
+	 * allowance posts as a debit on the revenue account (EN 16931 BT-99 / BT-107).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-accounts-receivable-core/spec.md
+	 */
+	public function testDocumentLevelChargesAndAllowancesPostOnRevenue(): void {
+		$byAccount = $this->postedByAccount(
+			[
+				'id' => 'ar-doc', 'invoiceNumber' => '2026-0500', 'invoiceDate' => '2026-06-01', 'administrationId' => 'adm-1',
+				'grossAmount' => 133.1, 'netAmount' => 110.0, 'vatAmount' => 23.1, 'chargesTotal' => 15.0, 'allowancesTotal' => 5.0,
+				'invoiceLines' => [['itemName' => 'A', 'netAmount' => 100.0, 'vatRate' => 21]],
+			]
+		);
+
+		self::assertContains(['credit', 15.0], $byAccount['8000'], 'the charge adds to revenue');
+		self::assertContains(['debit', 5.0], $byAccount['8000'], 'the allowance reduces revenue');
+	}//end testDocumentLevelChargesAndAllowancesPostOnRevenue()
+
+	/**
+	 * A source without a currency posts in EUR.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-accounts-receivable-core/spec.md
+	 */
+	public function testASourceWithoutACurrencyPostsInEuro(): void {
+		$this->postedByAccount(
+			[
+				'id' => 'ar-eur', 'invoiceNumber' => '2026-0501', 'invoiceDate' => '2026-06-01', 'administrationId' => 'adm-1',
+				'grossAmount' => 121.0, 'netAmount' => 100.0, 'vatAmount' => 21.0,
+				'invoiceLines' => [['itemName' => 'A', 'netAmount' => 100.0, 'vatRate' => 21]],
+			]
+		);
+
+		self::assertSame('EUR', $this->store->savedOf('GLTransaction')[0]['currency']);
+	}//end testASourceWithoutACurrencyPostsInEuro()
+
+	/**
 	 * REQ-SDP-003: the final invoice books the full revenue, and the deduction
 	 * line debits the advances account.
 	 *
