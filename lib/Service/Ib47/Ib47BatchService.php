@@ -170,38 +170,65 @@ final class Ib47BatchService implements Ib47BatchServiceInterface {
 		$year = (string)$taxYear;
 		$paid = [];
 		foreach ($runs as $run) {
-			if ((string)($run['lifecycleState'] ?? '') !== self::PAID_RUN_STATE
-				|| (string)($run['administrationId'] ?? '') !== $administrationId
-			) {
+			if ($this->isPaidRunOf(run: $run, administrationId: $administrationId) === false) {
 				continue;
 			}
 
-			$lines = $run['paymentLines'] ?? [];
-			if (is_array($lines) === false) {
-				continue;
-			}
-
-			foreach ($lines as $line) {
-				if (is_array($line) === false) {
-					continue;
-				}
-
+			foreach ($this->runLines(run: $run) as $line) {
 				$payeeRef = trim((string)($line['payeeId'] ?? ''));
-				$day      = (string)($line['requestedExecutionDate'] ?? '');
-				if ($day === '') {
-					$day = (string)($run['executionDate'] ?? '');
+				if ($payeeRef !== '' && substr($this->executionDay(line: $line, run: $run), 0, 4) === $year) {
+					$paid[$payeeRef] = (($paid[$payeeRef] ?? 0) + Cents::of(amount: ($line['amount'] ?? 0)));
 				}
-
-				if ($payeeRef === '' || substr($day, 0, 4) !== $year) {
-					continue;
-				}
-
-				$paid[$payeeRef] = (($paid[$payeeRef] ?? 0) + Cents::of(amount: ($line['amount'] ?? 0)));
 			}
-		}//end foreach
+		}
 
 		return $paid;
 	}//end paidCentsPerPayee()
+
+	/**
+	 * Whether a payment run is paid and the administration's.
+	 *
+	 * @param array<string,mixed> $run              The payment run.
+	 * @param string              $administrationId The administration.
+	 *
+	 * @return bool
+	 */
+	private function isPaidRunOf(array $run, string $administrationId): bool {
+		return (string)($run['lifecycleState'] ?? '') === self::PAID_RUN_STATE && (string)($run['administrationId'] ?? '') === $administrationId;
+	}//end isPaidRunOf()
+
+	/**
+	 * The lines of a payment run that are well-formed records.
+	 *
+	 * @param array<string,mixed> $run The payment run.
+	 *
+	 * @return list<array<string,mixed>>
+	 */
+	private function runLines(array $run): array {
+		$lines = ($run['paymentLines'] ?? []);
+		if (is_array($lines) === false) {
+			return [];
+		}
+
+		return array_values(array_filter($lines, 'is_array'));
+	}//end runLines()
+
+	/**
+	 * The day a line is executed: its own requested date, else the run's.
+	 *
+	 * @param array<string,mixed> $line The payment line.
+	 * @param array<string,mixed> $run  The payment run.
+	 *
+	 * @return string The day (Y-m-d), or an empty string.
+	 */
+	private function executionDay(array $line, array $run): string {
+		$day = (string)($line['requestedExecutionDate'] ?? '');
+		if ($day === '') {
+			return (string)($run['executionDate'] ?? '');
+		}
+
+		return $day;
+	}//end executionDay()
 
 	/**
 	 * The year's final (not dry-run) records, keyed by the payee they name.
