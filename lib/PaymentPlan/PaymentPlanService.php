@@ -619,30 +619,99 @@ class PaymentPlanService implements PaymentPlanServiceInterface {
 		}
 
 		$invoices = $this->allocator->invoicesOldestFirst(plan: ['invoiceIds' => $invoiceIds]);
-		$today = $this->today();
+		$context  = ['invoices' => $invoices, 'administrationId' => $administrationId, 'customerId' => $customerId, 'today' => $this->today()];
 		foreach ($invoiceIds as $invoiceId) {
-			$invoice = ($invoices[$invoiceId] ?? null);
-			if ($invoice === null || (string)($invoice['administrationId'] ?? '') !== $administrationId) {
-				throw new PaymentPlanRefusedException(template: 'Invoice %1$s could not be found.', parameters: [$invoiceId]);
-			}
-
-			$number = (string)($invoice['invoiceNumber'] ?? $invoiceId);
-			if ((string)($invoice['customerId'] ?? '') !== $customerId) {
-				throw new PaymentPlanRefusedException(template: 'Invoice %1$s belongs to another customer.', parameters: [$number]);
-			}
-
-			$state = (string)($invoice['lifecycleState'] ?? '');
-			$overdue = ($state === 'overdue' || ($state === 'issued' && (string)($invoice['dueDate'] ?? '') < $today));
-			if ($overdue === false || (float)($invoice['amountDue'] ?? 0) <= 0) {
-				throw new PaymentPlanRefusedException(template: 'Invoice %1$s is not overdue with an amount due.', parameters: [$number]);
-			}
-
-			$this->assertNotInOpenPlan(invoice: $invoice, number: $number);
-		}//end foreach
+			$this->assertEligible(invoiceId: $invoiceId, context: $context);
+		}
 
 		return $invoices;
-
 	}//end eligibleInvoices()
+
+	/**
+	 * Refuse one selected invoice that cannot go on the plan.
+	 *
+	 * @param string              $invoiceId The invoice id.
+	 * @param array<string,mixed> $context   The `invoices` by id, the `administrationId`, the `customerId` and `today`.
+	 *
+	 * @return void
+	 *
+	 * @throws PaymentPlanRefusedException When the invoice is unknown, another customer's, not overdue or in another plan.
+	 */
+	private function assertEligible(string $invoiceId, array $context): void {
+		$invoice = $this->ownedInvoice(invoiceId: $invoiceId, context: $context);
+		$scope   = [
+			'number'     => (string)($invoice['invoiceNumber'] ?? $invoiceId),
+			'customerId' => $context['customerId'],
+			'today'      => $context['today'],
+		];
+		$this->assertCustomer(invoice: $invoice, scope: $scope);
+		$this->assertDue(invoice: $invoice, scope: $scope);
+		$this->assertNotInOpenPlan(invoice: $invoice, number: $scope['number']);
+	}//end assertEligible()
+
+	/**
+	 * The selected invoice, refused when it is unknown or another administration's.
+	 *
+	 * @param string              $invoiceId The invoice id.
+	 * @param array<string,mixed> $context   The `invoices` by id and the `administrationId`.
+	 *
+	 * @return array<string,mixed> The invoice.
+	 *
+	 * @throws PaymentPlanRefusedException When the invoice cannot be found.
+	 */
+	private function ownedInvoice(string $invoiceId, array $context): array {
+		$invoice = ($context['invoices'][$invoiceId] ?? null);
+		if ($invoice === null || (string)($invoice['administrationId'] ?? '') !== $context['administrationId']) {
+			throw new PaymentPlanRefusedException(template: 'Invoice %1$s could not be found.', parameters: [$invoiceId]);
+		}
+
+		return $invoice;
+	}//end ownedInvoice()
+
+	/**
+	 * Refuse an invoice of another customer.
+	 *
+	 * @param array<string,mixed>  $invoice The invoice.
+	 * @param array<string,string> $scope   The invoice `number` and the `customerId`.
+	 *
+	 * @return void
+	 *
+	 * @throws PaymentPlanRefusedException When the invoice belongs to another customer.
+	 */
+	private function assertCustomer(array $invoice, array $scope): void {
+		if ((string)($invoice['customerId'] ?? '') !== $scope['customerId']) {
+			throw new PaymentPlanRefusedException(template: 'Invoice %1$s belongs to another customer.', parameters: [$scope['number']]);
+		}
+	}//end assertCustomer()
+
+	/**
+	 * Refuse an invoice that is not overdue or has nothing due.
+	 *
+	 * @param array<string,mixed>  $invoice The invoice.
+	 * @param array<string,string> $scope   The invoice `number` and `today`.
+	 *
+	 * @return void
+	 *
+	 * @throws PaymentPlanRefusedException When the invoice is not overdue with an amount due.
+	 */
+	private function assertDue(array $invoice, array $scope): void {
+		if ($this->isOverdue(invoice: $invoice, today: $scope['today']) === false || (float)($invoice['amountDue'] ?? 0) <= 0) {
+			throw new PaymentPlanRefusedException(template: 'Invoice %1$s is not overdue with an amount due.', parameters: [$scope['number']]);
+		}
+	}//end assertDue()
+
+	/**
+	 * Whether an invoice is overdue, or issued with a due date before today.
+	 *
+	 * @param array<string,mixed> $invoice The invoice.
+	 * @param string              $today   Today as a date.
+	 *
+	 * @return bool
+	 */
+	private function isOverdue(array $invoice, string $today): bool {
+		$state = (string)($invoice['lifecycleState'] ?? '');
+		return $state === 'overdue' || ($state === 'issued' && (string)($invoice['dueDate'] ?? '') < $today);
+	}//end isOverdue()
 
 	/**
 	 * Refuse an invoice another draft or active plan already covers.
