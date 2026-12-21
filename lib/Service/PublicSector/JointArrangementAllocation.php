@@ -141,54 +141,133 @@ class JointArrangementAllocation implements JointArrangementAllocationInterface 
 	 * @spec openspec/changes/archive/2026-11-24-public-sector-task-field-allocation/specs/bookkeeping-gr-consolidation/spec.md
 	 */
 	public function invoice(array $run): array {
-		$lines = array_values((array)($run['lines'] ?? []));
-		$customers = [];
-		$missing = [];
-		foreach ($lines as $index => $line) {
-			if ((string)($line['invoiceId'] ?? '') !== '' || self::cents(amount: $line['amount'] ?? 0) === 0) {
-				continue;
-			}
-
-			$participant = $this->records->find(schema: 'GRDeelnemer', id: (string)($line['participantId'] ?? ''));
-			$customerId = trim((string)($participant['customerId'] ?? ''));
-			if ($customerId === '') {
-				$missing[] = (string)($line['participantName'] ?? $line['participantId'] ?? '');
-				continue;
-			}
-
-			$customers[$index] = $customerId;
-		}
-
-		if ($missing !== []) {
-			throw new DomainException('Link a customer to these participants before invoicing: ' . implode(', ', $missing) . '.');
-		}
-
-		$invoiceDate = (string)($run['invoiceDate'] ?? '');
-		if (self::isDate(day: $invoiceDate) === false) {
-			$invoiceDate = (new DateTimeImmutable('today'))->format('Y-m-d');
-		}
-
-		$termDays = self::DEFAULT_PAYMENT_TERM_DAYS;
-		if (is_numeric($run['paymentTermDays'] ?? null) === true && (int)$run['paymentTermDays'] >= 0) {
-			$termDays = (int)$run['paymentTermDays'];
-		}
-
-		$dueDate = (new DateTimeImmutable($invoiceDate))->modify('+' . $termDays . ' days')->format('Y-m-d');
+		$lines     = array_values((array)($run['lines'] ?? []));
+		$customers = $this->customersToInvoice(lines: $lines);
+		$dates     = $this->invoiceDates(run: $run);
 		foreach ($customers as $index => $customerId) {
 			$lines[$index]['invoiceId'] = $this->records->create(
 				schema: 'ARInvoice',
 				object: self::invoicePayload(
 					run: $run,
 					participant: ['line' => $lines[$index], 'customerId' => $customerId, 'sequence' => ($index + 1)],
-					dates: ['invoice' => $invoiceDate, 'due' => $dueDate]
+					dates: $dates
 				)
 			);
 		}
 
 		$run['lines'] = $lines;
 		return $run;
-
 	}//end invoice()
+
+	/**
+	 * The customer of every line still to be invoiced, by line index.
+	 *
+	 * @param list<array<string,mixed>> $lines The run's lines.
+	 *
+	 * @return array<int,string> Customer ids.
+	 *
+	 * @throws DomainException When a participant to invoice has no customer.
+	 */
+	private function customersToInvoice(array $lines): array {
+		$customers = [];
+		foreach ($lines as $index => $line) {
+			if ($this->isInvoiceable(line: $line) === true) {
+				$customers[$index] = $this->customerOf(line: $line);
+			}
+		}
+
+		$this->assertLinked(lines: $lines, customers: $customers);
+		return $customers;
+	}//end customersToInvoice()
+
+	/**
+	 * Refuse a run in which a participant to invoice has no customer.
+	 *
+	 * @param list<array<string,mixed>> $lines     The run's lines.
+	 * @param array<int,string>         $customers The customer id of every line to invoice, empty when unlinked.
+	 *
+	 * @return void
+	 *
+	 * @throws DomainException When a participant to invoice has no customer.
+	 */
+	private function assertLinked(array $lines, array $customers): void {
+		$missing = [];
+		foreach ($customers as $index => $customerId) {
+			if ($customerId === '') {
+				$missing[] = $this->participantLabel(line: $lines[$index]);
+			}
+		}
+
+		if ($missing !== []) {
+			throw new DomainException('Link a customer to these participants before invoicing: ' . implode(', ', $missing) . '.');
+		}
+	}//end assertLinked()
+
+	/**
+	 * The name of a line's participant, else its id.
+	 *
+	 * @param array<string,mixed> $line The run line.
+	 *
+	 * @return string
+	 */
+	private function participantLabel(array $line): string {
+		return (string)($line['participantName'] ?? $line['participantId'] ?? '');
+	}//end participantLabel()
+
+	/**
+	 * Whether a line has no invoice yet and an amount to invoice.
+	 *
+	 * @param array<string,mixed> $line The run line.
+	 *
+	 * @return bool
+	 */
+	private function isInvoiceable(array $line): bool {
+		return (string)($line['invoiceId'] ?? '') === '' && self::cents(amount: ($line['amount'] ?? 0)) !== 0;
+	}//end isInvoiceable()
+
+	/**
+	 * The customer id linked to a line's participant, or an empty string.
+	 *
+	 * @param array<string,mixed> $line The run line.
+	 *
+	 * @return string
+	 */
+	private function customerOf(array $line): string {
+		$participant = $this->records->find(schema: 'GRDeelnemer', id: (string)($line['participantId'] ?? ''));
+		return trim((string)($participant['customerId'] ?? ''));
+	}//end customerOf()
+
+	/**
+	 * The invoice and due dates of a run: its invoice date (today when it has none) plus the payment term.
+	 *
+	 * @param array<string,mixed> $run The run.
+	 *
+	 * @return array{invoice: string, due: string}
+	 */
+	private function invoiceDates(array $run): array {
+		$invoiceDate = (string)($run['invoiceDate'] ?? '');
+		if (self::isDate(day: $invoiceDate) === false) {
+			$invoiceDate = (new DateTimeImmutable('today'))->format('Y-m-d');
+		}
+
+		$due = (new DateTimeImmutable($invoiceDate))->modify('+' . $this->termDays(run: $run) . ' days')->format('Y-m-d');
+		return ['invoice' => $invoiceDate, 'due' => $due];
+	}//end invoiceDates()
+
+	/**
+	 * The run's payment term in days, the default when it names none.
+	 *
+	 * @param array<string,mixed> $run The run.
+	 *
+	 * @return int
+	 */
+	private function termDays(array $run): int {
+		if (is_numeric($run['paymentTermDays'] ?? null) === true && (int)$run['paymentTermDays'] >= 0) {
+			return (int)$run['paymentTermDays'];
+		}
+
+		return self::DEFAULT_PAYMENT_TERM_DAYS;
+	}//end termDays()
 
 	/**
 	 * Refuse a run without an administration, a key or a valid period.
