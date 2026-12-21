@@ -353,17 +353,34 @@ final class AnnualAccountsReportGenerator extends AbstractDocumentReportGenerato
 				continue;
 			}
 
-			$lines = array_map(static fn (array $row): array => ['label' => (string)$row['label'], 'amount' => (float)$row['amount']], $rows);
-			$total = ['label' => $totalLabel, 'amount' => (float)($view['flow'][$key]['total'] ?? 0.0)];
-			$this->addAmountTable(
-				section: $section,
-				heads: [CashFlowCalculator::SECTION_LABELS[$key], 'Bedrag'],
-				lines: $lines,
-				footer: ['total' => $total, 'currency' => $view['currency']]
-			);
+			$footer = ['total' => self::totalLine(label: $totalLabel, amount: ($view['flow'][$key]['total'] ?? 0.0)), 'currency' => $view['currency']];
+			$this->addAmountTable(section: $section, heads: [CashFlowCalculator::SECTION_LABELS[$key], 'Bedrag'], lines: self::cashLines(rows: $rows), footer: $footer);
 			$section->addTextBreak(1);
 		}
 	}//end addCashFlowSections()
+
+	/**
+	 * The rows of a cash flow section as label and amount lines.
+	 *
+	 * @param array<int, array<string, mixed>> $rows The section's rows.
+	 *
+	 * @return list<array{label: string, amount: float}>
+	 */
+	private static function cashLines(array $rows): array {
+		return array_map(static fn (array $row): array => ['label' => (string)$row['label'], 'amount' => (float)$row['amount']], array_values($rows));
+	}//end cashLines()
+
+	/**
+	 * A total line of an amount table.
+	 *
+	 * @param string $label  The label.
+	 * @param mixed  $amount The amount.
+	 *
+	 * @return array{label: string, amount: float}
+	 */
+	private static function totalLine(string $label, mixed $amount): array {
+		return ['label' => $label, 'amount' => (float)$amount];
+	}//end totalLine()
 
 	/**
 	 * The reconciliation of the cash at the start and the end of the period.
