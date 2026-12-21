@@ -244,6 +244,7 @@ against the amended fragment and confirming existing seed objects still
 validate
 
 #### Scenario: A recurring cost tagged to a Contract must stay within that Contract's dates
+@e2e exclude covered by tests/Unit/Guard/CashflowRecurringGuardTest.php::testBeforeContractStartIsDenied (phpunit)
 
 - **GIVEN** a `Contract` with `startDate: "2027-01-01"`, `endDate` null
 - **WHEN** a `CashflowRecurring` row with `contractReference` set to that
@@ -252,6 +253,7 @@ validate
   REQ-BKC-002)
 
 #### Scenario: CPI indexation with no operator-supplied rate cannot be computed
+@e2e exclude covered by tests/Unit/Service/KnownCostScheduleExpanderTest.php::testCpiWithoutRateNeedsOperatorInput (phpunit)
 
 - **GIVEN** a `CashflowRecurring` row with `indexatieRegel:
   "CPI_AFGELOPEN_JAAR"` and `cpiRatePercent` absent
