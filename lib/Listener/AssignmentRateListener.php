@@ -115,22 +115,43 @@ class AssignmentRateListener implements IEventListener {
 		}
 
 		$slug = $this->schemaResolver->schemaSlug(entity: $entity);
-		$new = (array)($entity->getObject() ?? []);
+		$new  = (array)($entity->getObject() ?? []);
 		if ($slug === AssignmentRateRefresher::ASSIGNMENT_SCHEMA) {
-			if ($old === null || $this->rateFieldsChanged(new: $new, old: $old) === true) {
-				$this->refreshAssignment(assignment: ['id' => ObjectIdentifier::resolve(saved: $entity)] + $new);
-			}
-
+			$this->assignmentChanged(entity: $entity, old: $old);
 			return;
 		}
 
-		if ($slug === self::VERSION_SCHEMA
-			&& (string)($new['status'] ?? '') === 'active'
-			&& ($old === null || (string)($old['status'] ?? '') !== 'active')
-		) {
+		if ($slug === self::VERSION_SCHEMA && $this->becameActive(new: $new, old: (array)$old) === true) {
 			$this->refresher->refreshForVersion(version: $new);
 		}
 	}//end changed()
+
+	/**
+	 * Refresh the rate of an assignment that was created or whose rate fields changed.
+	 *
+	 * @param object                    $entity The assignment.
+	 * @param array<string, mixed>|null $old    Its previous data; null when it was created.
+	 *
+	 * @return void
+	 */
+	private function assignmentChanged(object $entity, ?array $old): void {
+		$new = (array)($entity->getObject() ?? []);
+		if ($old === null || $this->rateFieldsChanged(new: $new, old: $old) === true) {
+			$this->refreshAssignment(assignment: ['id' => ObjectIdentifier::resolve(saved: $entity)] + $new);
+		}
+	}//end assignmentChanged()
+
+	/**
+	 * Whether a rate card version is active now and was not before (or is new).
+	 *
+	 * @param array<string, mixed> $new The new data.
+	 * @param array<string, mixed> $old The previous data; empty when it was created.
+	 *
+	 * @return bool
+	 */
+	private function becameActive(array $new, array $old): bool {
+		return (string)($new['status'] ?? '') === 'active' && (string)($old['status'] ?? '') !== 'active';
+	}//end becameActive()
 
 	/**
 	 * Whether an update touched a field the rate depends on.
