@@ -129,6 +129,7 @@ The system MUST detect:
 - **AND** flag status MUST be MIDDEN, with note: "Maandfacturatie met vast bedrag oogt als loon"
 
 #### Scenario: No flag with variatie
+@e2e exclude covered by tests/Unit/BackgroundJob/DBAJobsCharacterisationTest.php::testNoFlagWithVariatie (phpunit)
 - **GIVEN** facturen between €2.100 and €6.800 per month, dates vary 15–35 days apart
 - **WHEN** monitoring runs
 - **THEN** no `FACTUURFREQUENTIE_LIJKT_OP_LOON` flag MUST be generated

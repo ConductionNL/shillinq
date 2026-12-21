@@ -209,6 +209,23 @@ final class DBAJobsCharacterisationTest extends TestCase {
 	}//end testFixedMonthlyInvoice()
 
 	/**
+	 * Scenario: No flag with variatie. Invoices between EUR 2.100 and EUR 6.800
+	 * a month, 15 to 35 days apart, are not a fixed monthly invoice.
+	 *
+	 * @return void
+	 */
+	public function testNoFlagWithVariatie(): void {
+		$rows = [];
+		$date = new DateTimeImmutable('2025-01-01');
+		foreach ([[210000, 15], [680000, 35], [345000, 22], [512000, 31], [260000, 18], [610000, 27]] as [$cents, $gap]) {
+			$rows[] = ['invoiceDate' => $date->format('Y-m-d'), 'bedragCents' => $cents];
+			$date = $date->modify('+' . $gap . ' days');
+		}
+
+		self::assertFalse($this->flagJob()->detectVasteMaandfactuur($rows));
+	}//end testNoFlagWithVariatie()
+
+	/**
 	 * The concentration figures.
 	 *
 	 * @return void
