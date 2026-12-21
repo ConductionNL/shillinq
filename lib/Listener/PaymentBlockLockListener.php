@@ -81,8 +81,33 @@ class PaymentBlockLockListener implements IEventListener {
 			return;
 		}
 
-		$new     = $this->data(entity: $entity);
-		$old     = $this->data(entity: $event->getOldObject());
+		['changed' => $changed, 'kept' => $kept] = $this->fieldChanges(
+			new: $this->data(entity: $entity),
+			old: $this->data(entity: $event->getOldObject())
+		);
+		if ($changed === []) {
+			if ($kept !== []) {
+				$event->setModifiedData(array_merge($event->getModifiedData(), $kept));
+			}
+
+			return;
+		}
+
+		$this->logger->warning('Shillinq: refused a payment block change outside the block endpoint', ['fields' => $changed]);
+		$event->setErrors(['message' => self::MESSAGE, 'field' => $changed[0], 'fields' => $changed]);
+		$event->stopPropagation();
+
+	}//end handle()
+
+	/**
+	 * The block fields an update changed, and the old values of the fields it left out.
+	 *
+	 * @param array<string, mixed> $new The new data.
+	 * @param array<string, mixed> $old The stored data.
+	 *
+	 * @return array{changed: list<string>, kept: array<string, mixed>}
+	 */
+	private function fieldChanges(array $new, array $old): array {
 		$changed = [];
 		$kept    = [];
 		foreach (PaymentBlockService::FIELDS as $field) {
@@ -99,19 +124,8 @@ class PaymentBlockLockListener implements IEventListener {
 			}
 		}
 
-		if ($changed === []) {
-			if ($kept !== []) {
-				$event->setModifiedData(array_merge($event->getModifiedData(), $kept));
-			}
-
-			return;
-		}
-
-		$this->logger->warning('Shillinq: refused a payment block change outside the block endpoint', ['fields' => $changed]);
-		$event->setErrors(['message' => self::MESSAGE, 'field' => $changed[0], 'fields' => $changed]);
-		$event->stopPropagation();
-
-	}//end handle()
+		return ['changed' => $changed, 'kept' => $kept];
+	}//end fieldChanges()
 
 	/**
 	 * Whether the entity is an APTransaction or a Payee.
