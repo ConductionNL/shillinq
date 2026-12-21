@@ -128,4 +128,26 @@ final class VATCalculationServiceTest extends TestCase {
 		);
 		self::assertSame(['netCents' => 0, 'vatCents' => 0, 'grossCents' => 0, 'breakdown' => []], (new VATCalculationService())->calculateVAT([]));
 	}
+
+	/**
+	 * Scenario: an invoice with a 21% consultant line of EUR 400 and a 6% books line of EUR 100 totals EUR 500 net, EUR 90 VAT, EUR 590 gross, broken down per rate.
+	 *
+	 * @return void
+	 */
+	public function testAConsultantLineAt21AndBooksAt6TotalAndBreakDownPerRate(): void {
+		$result = (new VATCalculationService())->calculateVAT(
+			[
+				['costAmountCents' => 40000, 'vatRate' => 21.0],
+				['costAmountCents' => 10000, 'vatRate' => 6.0],
+			]
+		);
+
+		self::assertSame([50000, 9000, 59000], [$result['netCents'], $result['vatCents'], $result['grossCents']]);
+		$perRate = array_column($result['breakdown'], 'vatCents', 'rate');
+		self::assertSame(8400, $perRate['21']);
+		self::assertSame(600, $perRate['6']);
+		$gross = array_column($result['breakdown'], 'grossCents', 'rate');
+		self::assertSame([48400, 10600], [$gross['21'], $gross['6']]);
+
+	}//end testAConsultantLineAt21AndBooksAt6TotalAndBreakDownPerRate()
 }//end class
