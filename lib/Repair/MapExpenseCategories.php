@@ -194,20 +194,15 @@ final class MapExpenseCategories implements IRepairStep {
 		$mapped = 0;
 		$unmatched = [];
 		foreach ($this->rows(schema: 'Receipt') as $receipt) {
-			$text = trim((string)($receipt['category'] ?? ''));
 			$categories = $byAdministration[(string)($receipt['administrationId'] ?? '')] ?? [];
-			if ($text === '' || $text === ExpenseAccountResolver::UNCATEGORISED || $categories === []) {
-				continue;
-			}
-
-			$code = $this->codeFor(text: $text, categories: $categories, aliases: $aliases);
-			if ($code === $text) {
+			$code = $this->codeForReceipt(receipt: $receipt, scope: ['categories' => $categories, 'aliases' => $aliases]);
+			if ($code === '') {
 				continue;
 			}
 
 			if ($code === null) {
 				$code = ExpenseAccountResolver::UNCATEGORISED;
-				$unmatched[] = (string)($receipt['receiptNumber'] ?? ($receipt['id'] ?? '')) . ": '{$text}'";
+				$unmatched[] = (string)($receipt['receiptNumber'] ?? ($receipt['id'] ?? '')) . ": '" . trim((string)($receipt['category'] ?? '')) . "'";
 			}
 
 			$receipt['category'] = $code;
@@ -217,6 +212,28 @@ final class MapExpenseCategories implements IRepairStep {
 
 		return ['mapped' => $mapped, 'unmatched' => $unmatched];
 	}//end mapReceipts()
+
+	/**
+	 * The code a receipt's free-text category maps onto: null when nothing matches, '' when the receipt is left alone.
+	 *
+	 * @param array<string, mixed> $receipt The receipt.
+	 * @param array<string, mixed> $scope   Keys categories (the administration's) and aliases.
+	 *
+	 * @return string|null
+	 */
+	private function codeForReceipt(array $receipt, array $scope): ?string {
+		$text = trim((string)($receipt['category'] ?? ''));
+		if ($text === '' || $text === ExpenseAccountResolver::UNCATEGORISED || $scope['categories'] === []) {
+			return '';
+		}
+
+		$code = $this->codeFor(text: $text, categories: $scope['categories'], aliases: $scope['aliases']);
+		if ($code === $text) {
+			return '';
+		}
+
+		return $code;
+	}//end codeForReceipt()
 
 	/**
 	 * The category code a free text maps onto among the administration's

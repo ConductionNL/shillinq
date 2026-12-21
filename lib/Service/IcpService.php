@@ -337,10 +337,7 @@ class IcpService implements IcpServiceInterface {
 	 */
 	private function preparedReturn(string $administrationId, array $wanted): ?array {
 		$chosen = null;
-		foreach ($this->rows(rows: ObjectRows::all(rows: $this->objectService
-			->setRegister($this->register())
-			->setSchema('BtwAangifte')
-			->findAll(['filters' => ['administrationId' => $administrationId]]))) as $return) {
+		foreach ($this->returnsOf(administrationId: $administrationId) as $return) {
 			if (self::isOfPeriod(return: $return, wanted: $wanted) === false) {
 				continue;
 			}
@@ -354,6 +351,20 @@ class IcpService implements IcpServiceInterface {
 
 		return $chosen;
 	}//end preparedReturn()
+
+	/**
+	 * The VAT returns of an administration.
+	 *
+	 * @param string $administrationId Administration scope.
+	 *
+	 * @return iterable<array<string, mixed>>
+	 */
+	private function returnsOf(string $administrationId): iterable {
+		return $this->rows(rows: ObjectRows::all(rows: $this->objectService
+			->setRegister($this->register())
+			->setSchema('BtwAangifte')
+			->findAll(['filters' => ['administrationId' => $administrationId]])));
+	}//end returnsOf()
 
 	/**
 	 * Whether a VAT return is for the wanted period.
