@@ -586,6 +586,7 @@ invoice fails, and SHALL report per run how many reminders were sent, failed,
 handed over for manual action or skipped.
 
 #### Scenario: The first reminder goes out without anyone acting
+@e2e exclude covered by DunningTickRunnerTest::testTheFirstReminderGoesOutWithoutAnyoneActing (phpunit): the daily job on 2026-10-22 marks invoice 2026-0412 overdue and stores one stage-1 run sent by email.
 
 - GIVEN dunning enabled for Adviesbureau Kade B.V. with ladder Standaard, and invoice 2026-0412 of Bakkerij De Korenaar B.V. due on 2026-10-15 and unpaid
 - WHEN the daily job runs on 2026-10-22
@@ -600,6 +601,7 @@ least the difference between the two thresholds has passed since the previous
 stage was sent. A stage MUST NOT be sent twice for the same invoice.
 
 #### Scenario: A long-overdue invoice starts at the friendly reminder
+@e2e exclude covered by DunningRunServiceTest::testALongOverdueInvoiceStartsAtTheFriendlyReminder (phpunit): a long-overdue invoice without a reminder gets stage 1 by email, not a later stage.
 
 - GIVEN an invoice 120 days overdue that never received a reminder, when dunning is first enabled
 - WHEN the job runs

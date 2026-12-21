@@ -377,6 +377,7 @@ minus open payable) for a chosen period. Credit notes SHALL count negative on
 their side.
 
 #### Scenario: The bookkeeper sees who owes whom
+@e2e exclude covered by RelationBothSidesServiceTest::testTheBookkeeperSeesWhoOwesWhom (phpunit): the linked relation lists the two sent and one received invoice with the open receivable, open payable and net position.
 
 - GIVEN the linked relation Reclamebureau Zuid B.V. with sent invoices of EUR 4,235.00 paid and EUR 1,210.00 open, and a received invoice of EUR 2,662.00 open
 - WHEN the bookkeeper opens the customer page and the Both sides section for 2026

@@ -230,6 +230,7 @@ No PHP `Validator` class; all checks are aggregations defined in
 lifecycle.
 
 #### Scenario: Unmapped account blocks validation
+@e2e exclude covered by ImportPipelineServiceTest::testUnmappedAccountBlocksValidation (phpunit): validation answers valid false with an account-unmapped error naming the source account.
 
 - **GIVEN** a GL entry posted to account `5500` (Other Expenses)
   which has no `XBRLMapping` entry
