@@ -37,6 +37,7 @@ use Psr\Log\LoggerInterface;
  * The general ledger gives one card per account, narrowed by period and administration.
  *
  * @covers \OCA\Shillinq\Reporting\Generator\GeneralLedgerReportGenerator
+ * @uses   \OCA\Shillinq\Kernel\Model\GeneratedFile
  */
 final class GeneralLedgerScenariosTest extends TestCase {
 
