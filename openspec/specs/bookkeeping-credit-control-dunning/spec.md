@@ -178,6 +178,7 @@ collection service (`btwVerrekenbaar = false`) and declares this, the fee is inc
   type MUST be WETTELIJKE_RENTE_B2C_6_119_BW.
 
 #### Scenario: B2C incassokostenstaffel NOT calculated before day 44
+@e2e exclude covered by tests/Unit/Scenario/BookkeepingCreditControlDunningScenariosTest.php::testB2cIncassokostenstaffelIsBlockedBeforeDayFortyFour (phpunit)
 
 - **GIVEN** invoice €820, partyType=B2C, stage 3 on day 30
 - **WHEN** IncassoKostenBerekening is triggered at day 35 (within 14-day period)
@@ -280,6 +281,7 @@ For B2C invoices, stage 3 (aanmaning) MUST include wettelijke 14-dagen-brief tex
   DunningRun MUST capture kanaal=EMAIL+POSTREGISTRATIE for proof-of-receipt.
 
 #### Scenario: B2C incassokostenstaffel blocked before 14-day termijn expires
+@e2e exclude covered by tests/Unit/Scenario/BookkeepingCreditControlDunningScenariosTest.php::testB2cIncassokostenstaffelIsBlockedBeforeDayFortyFour (phpunit)
 
 - **GIVEN** invoice partyType=B2C, stage 3 on day 30, 14-day termijn expires day 44
 - **WHEN** IncassoKostenBerekening is queried on day 40 (within 14-day period)
@@ -666,6 +668,7 @@ a stage with statutory effect `14_DAYS_BRIEF_BIK` was delivered at least 15 days
 before; otherwise the stage SHALL be sent without the costs.
 
 #### Scenario: Costs are held back until the period has passed
+@e2e exclude covered by tests/Unit/Scenario/BookkeepingCreditControlDunningScenariosTest.php::testCostsAreHeldBackUntilThePeriodHasPassed (phpunit)
 
 - GIVEN a consumer invoice whose 14-day letter was delivered 10 days ago
 - WHEN a later stage with collection costs becomes due
