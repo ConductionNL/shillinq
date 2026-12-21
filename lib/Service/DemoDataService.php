@@ -203,11 +203,14 @@ class DemoDataService implements DemoDataServiceInterface {
 		// and what lands is a real condition an operator should be able to see.
 		$objects = self::askedObjectCount(data: $data);
 
-		$result = $this->configurationService()->importFromApp(
-			appId: self::CONFIG_APP_ID,
-			data: $data,
-			version: $this->appManager->getAppVersion(AppIdentity::APP_ID),
-			force: true
+		$result = (new OpenRegisterAppImport())->run(
+			importer: $this->configurationService(),
+			import: [
+				'appId'   => self::CONFIG_APP_ID,
+				'data'    => $data,
+				'version' => $this->appManager->getAppVersion(AppIdentity::APP_ID),
+				'force'   => true,
+			]
 		);
 
 		$imported = [
