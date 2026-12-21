@@ -81,11 +81,11 @@ class PaymentBlockLockListener implements IEventListener {
 			return;
 		}
 
-		['changed' => $changed, 'kept' => $kept] = $this->fieldChanges(
-			new: $this->data(entity: $entity),
-			old: $this->data(entity: $event->getOldObject())
-		);
+		$new     = $this->data(entity: $entity);
+		$old     = $this->data(entity: $event->getOldObject());
+		$changed = $this->changedFields(new: $new, old: $old);
 		if ($changed === []) {
+			$kept = $this->keptFields(new: $new, old: $old);
 			if ($kept !== []) {
 				$event->setModifiedData(array_merge($event->getModifiedData(), $kept));
 			}
@@ -100,32 +100,42 @@ class PaymentBlockLockListener implements IEventListener {
 	}//end handle()
 
 	/**
-	 * The block fields an update changed, and the old values of the fields it left out.
+	 * The block fields the update sends with a different value.
 	 *
 	 * @param array<string, mixed> $new The new data.
 	 * @param array<string, mixed> $old The stored data.
 	 *
-	 * @return array{changed: list<string>, kept: array<string, mixed>}
+	 * @return list<string>
 	 */
-	private function fieldChanges(array $new, array $old): array {
+	private function changedFields(array $new, array $old): array {
 		$changed = [];
-		$kept    = [];
 		foreach (PaymentBlockService::FIELDS as $field) {
-			if (array_key_exists($field, $new) === false) {
-				if (array_key_exists($field, $old) === true) {
-					$kept[$field] = $old[$field];
-				}
-
-				continue;
-			}
-
-			if ($this->normalise(value: ($old[$field] ?? null)) !== $this->normalise(value: $new[$field])) {
+			if (array_key_exists($field, $new) === true && $this->normalise(value: ($old[$field] ?? null)) !== $this->normalise(value: $new[$field])) {
 				$changed[] = $field;
 			}
 		}
 
-		return ['changed' => $changed, 'kept' => $kept];
-	}//end fieldChanges()
+		return $changed;
+	}//end changedFields()
+
+	/**
+	 * The stored values of the block fields the update leaves out.
+	 *
+	 * @param array<string, mixed> $new The new data.
+	 * @param array<string, mixed> $old The stored data.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function keptFields(array $new, array $old): array {
+		$kept = [];
+		foreach (PaymentBlockService::FIELDS as $field) {
+			if (array_key_exists($field, $new) === false && array_key_exists($field, $old) === true) {
+				$kept[$field] = $old[$field];
+			}
+		}
+
+		return $kept;
+	}//end keptFields()
 
 	/**
 	 * Whether the entity is an APTransaction or a Payee.

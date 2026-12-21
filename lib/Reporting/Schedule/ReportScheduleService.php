@@ -194,17 +194,7 @@ class ReportScheduleService implements ReportScheduleServiceInterface {
 	 * @throws OutOfBoundsException When the schedule does not exist or the caller does not own it.
 	 */
 	private function ownedSchedule(string $ownerId, string $scheduleId): array {
-		$found = null;
-		try {
-			$found = ObjectIdentifier::findScoped(
-				scoped: $this->objectService->setRegister($this->settings->getRegisterSlug())->setSchema(self::SCHEMA),
-				id: $scheduleId,
-				named: ['_rbac' => false, '_multitenancy' => false]
-			);
-		} catch (Throwable) {
-			$found = null;
-		}
-
+		$found = $this->storedSchedule(scheduleId: $scheduleId);
 		if ($found === null || (string)($found->getOwner() ?? '') !== $ownerId) {
 			throw new OutOfBoundsException('Schedule not found');
 		}
@@ -216,6 +206,25 @@ class ReportScheduleService implements ReportScheduleServiceInterface {
 
 		return $current;
 	}//end ownedSchedule()
+
+	/**
+	 * The stored schedule object, or null when it cannot be read.
+	 *
+	 * @param string $scheduleId The schedule id.
+	 *
+	 * @return object|null
+	 */
+	private function storedSchedule(string $scheduleId): ?object {
+		try {
+			return ObjectIdentifier::findScoped(
+				scoped: $this->objectService->setRegister($this->settings->getRegisterSlug())->setSchema(self::SCHEMA),
+				id: $scheduleId,
+				named: ['_rbac' => false, '_multitenancy' => false]
+			);
+		} catch (Throwable) {
+			return null;
+		}
+	}//end storedSchedule()
 
 	/**
 	 * The CHANGEABLE fields: the input where given, else the stored value.
