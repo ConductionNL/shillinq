@@ -149,6 +149,7 @@ payment provider SHALL apply it too. It MUST fail closed when a lookup
 fails.
 
 #### Scenario: A block set after approval stops the export
+@e2e exclude covered by tests/Unit/Lifecycle/PaymentRunDuplicateGuardTest.php::testABlockedInvoiceStopsTheExport (phpunit)
 
 - GIVEN a run approved on Monday with a line for invoice 2026-0412
 - AND the invoice is payment blocked on Tuesday
