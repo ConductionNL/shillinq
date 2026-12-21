@@ -321,9 +321,18 @@ final class TimeIntakeServiceTest extends TestCase {
 		$different = $this->validBody();
 		$different['entries'][0]['minutes'] = 999;
 
-		$this->expectException(RuntimeException::class);
-		$this->expectExceptionMessageMatches('/^Conflict:/');
-		$svc->ingest('adm-1', 'alice', $different);
+		$invoicesBefore = $this->fake->stored['BillableInvoice'] ?? [];
+		$hoursBefore = $this->fake->stored['UrenRegistratie'] ?? [];
+
+		try {
+			$svc->ingest('adm-1', 'alice', $different);
+			self::fail('A reused batch id with another payload must be refused.');
+		} catch (RuntimeException $e) {
+			self::assertMatchesRegularExpression('/^Conflict:/', $e->getMessage());
+		}
+
+		self::assertSame($invoicesBefore, $this->fake->stored['BillableInvoice'] ?? []);
+		self::assertSame($hoursBefore, $this->fake->stored['UrenRegistratie'] ?? []);
 
 	}//end testReusedBatchIdWithDifferentPayloadIsConflict()
 

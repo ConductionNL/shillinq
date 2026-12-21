@@ -67,6 +67,8 @@ construction (line aggregation, totals, rate snapshot) to the existing
 - AND the response MUST be
   `{invoiceId, invoiceNumber, status: "draft", lines: 2, duplicated: false}`
 
+@e2e exclude covered by tests/Unit/Service/TimeIntakeServiceTest.php::testNewBatchDraftsOneInvoiceAndMaterialisesEntries (phpunit)
+
 #### Scenario: Non-T&M billing model is rejected
 - GIVEN a batch with `billingModel = "fixed_fee"`
 - WHEN the batch is ingested
@@ -100,6 +102,8 @@ duplicate invoice and no duplicate `UrenRegistratie` rows. Reusing a
 - WHEN a request with `batchId` `B1` but a different set of entries is POSTed
 - THEN the endpoint MUST respond `409`
 - AND the stored invoice for `B1` is unchanged
+
+@e2e exclude covered by tests/Unit/Service/TimeIntakeServiceTest.php::testReusedBatchIdWithDifferentPayloadIsConflict (phpunit)
 
 ### Requirement: Cross-batch duplicate-time protection
 

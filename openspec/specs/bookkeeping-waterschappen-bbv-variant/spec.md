@@ -249,6 +249,8 @@ and fiscal year (`BbvAllocationValidationListener`, on every save path).
 - WHEN a second programme 1.1 for 2026 is saved in `ws-1`
 - THEN the save is refused
 
+@e2e exclude covered by tests/Unit/Security/BbvAllocationValidationListenerTest.php::testDuplicateProgrammeCodeIsRefused (phpunit)
+
 ### Requirement: The system SHALL validate BudgetBBVMapping data at the schema level
 
 `glAccountNumber` MUST be non-empty, `allocationPercentage` MUST be
