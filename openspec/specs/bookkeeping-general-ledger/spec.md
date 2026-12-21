@@ -131,6 +131,7 @@ that lets the transition succeed.
   transaction" error.
 
 #### Scenario: Draft line with mismatched periodId is accepted
+@e2e exclude covered by tests/Unit/Scenario/GeneralLedgerSchemaScenariosTest.php::testDraftLineWithMismatchedPeriodIdIsAccepted (phpunit)
 
 - **GIVEN** a parent transaction with `periodId: "2026-Q1"` in
   `state: draft`
@@ -254,6 +255,7 @@ stamping is the single mechanism by which T3's trial-balance
 aggregation operates.
 
 #### Scenario: Draft lines accept any periodId (or none)
+@e2e exclude covered by tests/Unit/Scenario/GeneralLedgerSchemaScenariosTest.php::testDraftLinesAcceptAnyPeriodIdOrNone (phpunit)
 
 - **GIVEN** a parent transaction with `periodId: "2026-Q1"` in
   `state: draft`
