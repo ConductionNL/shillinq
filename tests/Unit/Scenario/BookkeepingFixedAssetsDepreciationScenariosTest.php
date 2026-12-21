@@ -102,7 +102,9 @@ final class BookkeepingFixedAssetsDepreciationScenariosTest extends TestCase {
 	}//end testResidualValueDefaultsToZero()
 
 	/**
-	 * Scenario: Book value is automatically calculated (cost less accumulated; 24,000 keeps the monthly charge exact, 25,000 over 60 months rounds to 19,999.96).
+	 * Scenario: Book value is automatically calculated (cost less accumulated).
+	 *
+	 * Cost 24,000 keeps the monthly charge exact; 25,000 over 60 months rounds to 19,999.96.
 	 *
 	 * @return void
 	 */
