@@ -619,29 +619,14 @@ class PaymentPlanService implements PaymentPlanServiceInterface {
 		}
 
 		$invoices = $this->allocator->invoicesOldestFirst(plan: ['invoiceIds' => $invoiceIds]);
-		$today = $this->today();
+		$context  = ['invoices' => $invoices, 'administrationId' => $administrationId, 'customerId' => $customerId, 'today' => $this->today()];
+		$checks = new PaymentPlanInvoiceChecks();
 		foreach ($invoiceIds as $invoiceId) {
-			$invoice = ($invoices[$invoiceId] ?? null);
-			if ($invoice === null || (string)($invoice['administrationId'] ?? '') !== $administrationId) {
-				throw new PaymentPlanRefusedException(template: 'Invoice %1$s could not be found.', parameters: [$invoiceId]);
-			}
-
-			$number = (string)($invoice['invoiceNumber'] ?? $invoiceId);
-			if ((string)($invoice['customerId'] ?? '') !== $customerId) {
-				throw new PaymentPlanRefusedException(template: 'Invoice %1$s belongs to another customer.', parameters: [$number]);
-			}
-
-			$state = (string)($invoice['lifecycleState'] ?? '');
-			$overdue = ($state === 'overdue' || ($state === 'issued' && (string)($invoice['dueDate'] ?? '') < $today));
-			if ($overdue === false || (float)($invoice['amountDue'] ?? 0) <= 0) {
-				throw new PaymentPlanRefusedException(template: 'Invoice %1$s is not overdue with an amount due.', parameters: [$number]);
-			}
-
-			$this->assertNotInOpenPlan(invoice: $invoice, number: $number);
-		}//end foreach
+			$number = $checks->assertEligible(invoiceId: $invoiceId, context: $context);
+			$this->assertNotInOpenPlan(invoice: $invoices[$invoiceId], number: $number);
+		}
 
 		return $invoices;
-
 	}//end eligibleInvoices()
 
 	/**

@@ -153,107 +153,242 @@ class CashFlowCalculator {
 	 * @spec openspec/changes/archive/2026-11-24-reporting-cash-flow-statement/tasks.md#task-2.1
 	 */
 	public function between(string $administrationId, string $from, string $to): array {
-		$period = $this->statements->cashFlowMovements(administrationId: $administrationId, from: $from, to: $to);
-		$opening = $this->statements->cashFlowMovements(administrationId: $administrationId, from: '', to: self::dayBefore(date: $from));
+		$range    = ['from' => $from, 'to' => $to];
+		$period   = $this->statements->cashFlowMovements(administrationId: $administrationId, from: $from, to: $to);
+		$opening  = $this->statements->cashFlowMovements(administrationId: $administrationId, from: '', to: self::dayBefore(date: $from));
 		$accounts = $this->statements->accountsByNumber(administrationId: $administrationId);
-		$depreciationAccounts = $this->depreciationAccounts(administrationId: $administrationId);
+		$split    = $this->splitMovements(
+			movements: $period['accounts'],
+			context: ['accounts' => $accounts, 'depreciationAccounts' => $this->depreciationAccounts(administrationId: $administrationId), 'range' => $range]
+		);
 
-		$sections = ['operating' => [], 'investing' => [], 'financing' => [], 'unclassified' => []];
-		$depreciation = 0.0;
-		$cashChange = 0.0;
-		foreach ($period['accounts'] as $number => $movement) {
-			$account = (string)$number;
-			$category = self::category(account: ($accounts[$account] ?? []));
-			if ($category === 'cash') {
-				// A debit on a cash account is cash coming in.
-				$cashChange -= $movement['net'];
-				continue;
-			}
+		$figures = ['result' => $period['result'], 'depreciation' => $split['depreciation']];
+		$sections = $split['sections'];
+		$sections['operating'] = array_merge($this->operatingRows(figures: $figures, range: $range), $sections['operating']);
 
-			$amount = $movement['net'];
-			if ($category === 'fixed-assets' && isset($depreciationAccounts[$account]) === true) {
-				$depreciation += $movement['credit'];
-				$amount -= $movement['credit'];
-			}
-
-			if (abs($amount) < 0.005) {
-				continue;
-			}
-
-			$section = (self::SECTION_OF[$category] ?? 'unclassified');
-			$sections[$section][] = $this->row(account: $account, record: ($accounts[$account] ?? []), amount: $amount, range: ['from' => $from, 'to' => $to]);
-		}
-
-		$operatingRows = [
-			[
-				'accountNumber' => null,
-				'label' => self::RESULT_LABEL,
-				'amount' => self::round(value: $period['result']),
-				'from' => $from,
-				'to' => $to,
-				'linesKey' => self::linesKey(scope: self::SCOPE_RESULT, from: $from, to: $to),
-			],
-		];
-		if (abs($depreciation) >= 0.005) {
-			$operatingRows[] = [
-				'accountNumber' => null,
-				'label' => self::DEPRECIATION_LABEL,
-				'amount' => self::round(value: $depreciation),
-				'from' => $from,
-				'to' => $to,
-				'linesKey' => self::linesKey(scope: self::SCOPE_DEPRECIATION, from: $from, to: $to),
-			];
-		}
-
-		$sections['operating'] = array_merge($operatingRows, $sections['operating']);
-
-		$totals = [];
-		foreach ($sections as $name => $rows) {
-			$totals[$name] = self::round(value: array_sum(array_column($rows, 'amount')));
-		}
-
+		$totals      = $this->sectionTotals(sections: $sections);
+		$cashChange  = $split['cashChange'];
 		$openingCash = self::round(value: -$this->cashBalance(accounts: $accounts, movements: $opening['accounts']));
-		$explained = ($totals['operating'] + $totals['investing'] + $totals['financing'] + $totals['unclassified']);
-
-		$summary = [];
-		foreach (self::SECTION_LABELS as $name => $label) {
-			if ($name !== 'unclassified' || $sections['unclassified'] !== []) {
-				$summary[] = ['label' => $label, 'amount' => $totals[$name]];
-			}
-		}
-
-		$summary[] = ['label' => self::CASH_CHANGE_LABEL, 'amount' => self::round(value: $cashChange)];
-		$difference = self::round(value: ($cashChange - $explained));
-		if ($difference !== 0.0) {
-			$summary[] = ['label' => 'Verschil', 'amount' => $difference];
-		}
+		$explained   = ($totals['operating'] + $totals['investing'] + $totals['financing'] + $totals['unclassified']);
+		$difference  = self::round(value: ($cashChange - $explained));
+		$cash        = ['opening' => $openingCash, 'change' => $cashChange, 'difference' => $difference, 'explained' => $explained];
 
 		return [
 			'administrationId' => $administrationId,
 			'from' => $from,
 			'to' => $to,
 			'method' => 'indirect',
-			'operating' => ['rows' => $sections['operating'], 'total' => $totals['operating']],
-			'investing' => ['rows' => $sections['investing'], 'total' => $totals['investing']],
-			'financing' => ['rows' => $sections['financing'], 'total' => $totals['financing']],
-			'unclassified' => ['rows' => $sections['unclassified'], 'total' => $totals['unclassified']],
-			'summary' => $summary,
-			'cash' => [
-				'opening' => $openingCash,
-				'change' => self::round(value: $cashChange),
-				'closing' => self::round(value: ($openingCash + $cashChange)),
-			],
-			'totals' => [
-				'operating' => $totals['operating'],
-				'investing' => $totals['investing'],
-				'financing' => $totals['financing'],
-				'unclassified' => $totals['unclassified'],
-				'netCashFlow' => self::round(value: $explained),
-				'cashChange' => self::round(value: $cashChange),
-				'difference' => $difference,
-			],
+		] + $this->sectionBlocks(sections: $sections, totals: $totals) + [
+			'summary' => $this->summaryRows(totals: $totals, cash: $cash + ['hasUnclassified' => $sections['unclassified'] !== []]),
+			'cash' => $this->cashBlock(cash: $cash),
+			'totals' => $this->totalsBlock(totals: $totals, cash: $cash),
 		];
 	}//end between()
+
+	/**
+	 * Sort the period's account movements into the statement's sections, and add up
+	 * the cash change and the depreciation.
+	 *
+	 * @param array<string, array<string, float>> $movements The movements by account number.
+	 * @param array<string, mixed>                $context   The `accounts`, the `depreciationAccounts` and the `range`.
+	 *
+	 * @return array{sections: array<string, list<array<string, mixed>>>, depreciation: float, cashChange: float}
+	 */
+	private function splitMovements(array $movements, array $context): array {
+		$sections = ['operating' => [], 'investing' => [], 'financing' => [], 'unclassified' => []];
+		$split    = ['sections' => $sections, 'depreciation' => 0.0, 'cashChange' => 0.0];
+		foreach ($movements as $number => $movement) {
+			$split = $this->place(split: $split, line: $context + ['account' => (string)$number, 'movement' => $movement]);
+		}
+
+		return $split;
+	}//end splitMovements()
+
+	/**
+	 * Place one account's movement: a cash account changes the cash, any other
+	 * becomes a row of its section, less the depreciation booked on it.
+	 *
+	 * @param array<string, mixed> $split The sections, depreciation and cash change so far.
+	 * @param array<string, mixed> $line  The `account`, its `movement`, the `accounts`, the `depreciationAccounts` and the `range`.
+	 *
+	 * @return array<string, mixed> The split.
+	 */
+	private function place(array $split, array $line): array {
+		$record   = ($line['accounts'][$line['account']] ?? []);
+		$category = self::category(account: $record);
+		if ($category === 'cash') {
+			// A debit on a cash account is cash coming in.
+			$split['cashChange'] -= $line['movement']['net'];
+			return $split;
+		}
+
+		return $this->addRow(split: $split, line: $line + ['record' => $record, 'category' => $category]);
+	}//end place()
+
+	/**
+	 * Add a non-cash account's movement to its section as a row, less the depreciation
+	 * booked on it; an account that nets to nothing adds no row.
+	 *
+	 * @param array<string, mixed> $split The sections, depreciation and cash change so far.
+	 * @param array<string, mixed> $line  The place line with the account `record` and `category`.
+	 *
+	 * @return array<string, mixed> The split.
+	 */
+	private function addRow(array $split, array $line): array {
+		$credit                 = $this->depreciationCredit(category: $line['category'], line: $line);
+		$amount                 = ($line['movement']['net'] - $credit);
+		$split['depreciation'] += $credit;
+		if (abs($amount) < 0.005) {
+			return $split;
+		}
+
+		$section = (self::SECTION_OF[$line['category']] ?? 'unclassified');
+		$split['sections'][$section][] = $this->row(account: $line['account'], record: $line['record'], amount: $amount, range: $line['range']);
+		return $split;
+	}//end addRow()
+
+	/**
+	 * The credit booked on a fixed asset's depreciation account, zero on any other account.
+	 *
+	 * @param string               $category The account's category.
+	 * @param array<string, mixed> $line     The `account`, its `movement` and the `depreciationAccounts`.
+	 *
+	 * @return float
+	 */
+	private function depreciationCredit(string $category, array $line): float {
+		if ($category === 'fixed-assets' && isset($line['depreciationAccounts'][$line['account']]) === true) {
+			return $line['movement']['credit'];
+		}
+
+		return 0.0;
+	}//end depreciationCredit()
+
+	/**
+	 * The operating section's own rows: the result, and the depreciation when there is any.
+	 *
+	 * @param array<string, float>  $figures The period `result` and the `depreciation`.
+	 * @param array<string, string> $range   The `from` and `to` days.
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private function operatingRows(array $figures, array $range): array {
+		$head = ['label' => self::RESULT_LABEL, 'amount' => $figures['result'], 'scope' => self::SCOPE_RESULT];
+		$rows = [$this->movementRow(head: $head, range: $range)];
+		if (abs($figures['depreciation']) >= 0.005) {
+			$head   = ['label' => self::DEPRECIATION_LABEL, 'amount' => $figures['depreciation'], 'scope' => self::SCOPE_DEPRECIATION];
+			$rows[] = $this->movementRow(head: $head, range: $range);
+		}
+
+		return $rows;
+	}//end operatingRows()
+
+	/**
+	 * A row that is not one account but a whole movement: the result or the depreciation.
+	 *
+	 * @param array<string, mixed>  $head  The `label`, the `amount` and the lines `scope`.
+	 * @param array<string, string> $range The `from` and `to` days.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function movementRow(array $head, array $range): array {
+		return [
+			'accountNumber' => null,
+			'label' => $head['label'],
+			'amount' => self::round(value: $head['amount']),
+			'from' => $range['from'],
+			'to' => $range['to'],
+			'linesKey' => self::linesKey(scope: $head['scope'], from: $range['from'], to: $range['to']),
+		];
+	}//end movementRow()
+
+	/**
+	 * The total of each section.
+	 *
+	 * @param array<string, list<array<string, mixed>>> $sections The rows by section.
+	 *
+	 * @return array<string, float>
+	 */
+	private function sectionTotals(array $sections): array {
+		$totals = [];
+		foreach ($sections as $name => $rows) {
+			$totals[$name] = self::round(value: array_sum(array_column($rows, 'amount')));
+		}
+
+		return $totals;
+	}//end sectionTotals()
+
+	/**
+	 * Each section's rows with its total.
+	 *
+	 * @param array<string, list<array<string, mixed>>> $sections The rows by section.
+	 * @param array<string, float>                      $totals   The total of each section.
+	 *
+	 * @return array<string, array{rows: list<array<string, mixed>>, total: float}>
+	 */
+	private function sectionBlocks(array $sections, array $totals): array {
+		$blocks = [];
+		foreach (['operating', 'investing', 'financing', 'unclassified'] as $name) {
+			$blocks[$name] = ['rows' => $sections[$name], 'total' => $totals[$name]];
+		}
+
+		return $blocks;
+	}//end sectionBlocks()
+
+	/**
+	 * One summary row per section (the unclassified one only when it has rows), the cash change
+	 * and, when the sections do not explain it, the difference.
+	 *
+	 * @param array<string, float> $totals The total of each section.
+	 * @param array<string, mixed> $cash   The `change`, the `difference` and whether there are unclassified rows.
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private function summaryRows(array $totals, array $cash): array {
+		$summary = [];
+		foreach (self::SECTION_LABELS as $name => $label) {
+			if ($name !== 'unclassified' || $cash['hasUnclassified'] === true) {
+				$summary[] = ['label' => $label, 'amount' => $totals[$name]];
+			}
+		}
+
+		$summary[] = ['label' => self::CASH_CHANGE_LABEL, 'amount' => self::round(value: $cash['change'])];
+		if ($cash['difference'] !== 0.0) {
+			$summary[] = ['label' => 'Verschil', 'amount' => $cash['difference']];
+		}
+
+		return $summary;
+	}//end summaryRows()
+
+	/**
+	 * The opening, change and closing cash.
+	 *
+	 * @param array<string, float> $cash The `opening` and the `change`.
+	 *
+	 * @return array<string, float>
+	 */
+	private function cashBlock(array $cash): array {
+		return [
+			'opening' => $cash['opening'],
+			'change' => self::round(value: $cash['change']),
+			'closing' => self::round(value: ($cash['opening'] + $cash['change'])),
+		];
+	}//end cashBlock()
+
+	/**
+	 * The totals of the sections, the net cash flow, the cash change and the difference.
+	 *
+	 * @param array<string, float> $totals The total of each section.
+	 * @param array<string, float> $cash   The `explained` cash flow, the `change` and the `difference`.
+	 *
+	 * @return array<string, float>
+	 */
+	private function totalsBlock(array $totals, array $cash): array {
+		return $totals + [
+			'netCashFlow' => self::round(value: $cash['explained']),
+			'cashChange' => self::round(value: $cash['change']),
+			'difference' => $cash['difference'],
+		];
+	}//end totalsBlock()
 
 	/**
 	 * The account's cash flow category, or an empty string.

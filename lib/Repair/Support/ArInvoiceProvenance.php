@@ -205,31 +205,80 @@ final class ArInvoiceProvenance {
 	 * @return bool
 	 */
 	private function fits(array $invoice, array $profile): bool {
-		$date = (string)($invoice['invoiceDate'] ?? '');
-		$period = substr($date, 0, 7);
-		if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) !== 1
-			|| (string)($invoice['customerId'] ?? '') !== (string)($profile['customerReference'] ?? '')
-			|| (string)($invoice['customerId'] ?? '') === ''
-			|| (string)($invoice['administrationId'] ?? '') !== (string)($profile['administrationId'] ?? '')
-		) {
-			return false;
-		}
-
-		$first = substr((string)($profile['startDate'] ?? ''), 0, 7);
-		$last = (string)($profile['lastBillingPeriod'] ?? '');
-		if ($first === '' || $last === '' || $period < $first || $period > $last) {
-			return false;
-		}
-
-		// The generator's invoice date: the invoice day clamped to the month.
-		$daysInMonth = (int)(new DateTimeImmutable($period . '-01'))->format('t');
-		$invoiceDay = min(max(1, min(31, (int)($profile['invoiceDay'] ?? 1))), $daysInMonth);
-		if (sprintf('%s-%02d', $period, $invoiceDay) !== $date) {
-			return false;
-		}
-
-		return abs($this->profileNet(profile: $profile) - (float)($invoice['netAmount'] ?? -1)) < 0.005;
+		return $this->fitsOwner(invoice: $invoice, profile: $profile) === true
+			&& $this->fitsPeriod(invoice: $invoice, profile: $profile) === true
+			&& abs($this->profileNet(profile: $profile) - (float)($invoice['netAmount'] ?? -1)) < 0.005;
 	}//end fits()
+
+	/**
+	 * Whether the invoice has a date and the profile's customer and administration.
+	 *
+	 * @param array<string, mixed> $invoice The invoice.
+	 * @param array<string, mixed> $profile The profile.
+	 *
+	 * @return bool
+	 */
+	private function fitsOwner(array $invoice, array $profile): bool {
+		return preg_match('/^\d{4}-\d{2}-\d{2}$/', (string)($invoice['invoiceDate'] ?? '')) === 1
+			&& $this->sameCustomer(invoice: $invoice, profile: $profile) === true
+			&& (string)($invoice['administrationId'] ?? '') === (string)($profile['administrationId'] ?? '');
+	}//end fitsOwner()
+
+	/**
+	 * Whether the invoice names the profile's customer.
+	 *
+	 * @param array<string, mixed> $invoice The invoice.
+	 * @param array<string, mixed> $profile The profile.
+	 *
+	 * @return bool
+	 */
+	private function sameCustomer(array $invoice, array $profile): bool {
+		$customer = (string)($invoice['customerId'] ?? '');
+		return $customer !== '' && $customer === (string)($profile['customerReference'] ?? '');
+	}//end sameCustomer()
+
+	/**
+	 * Whether the invoice's month is inside the profile's billing window and its day is the generator's.
+	 *
+	 * @param array<string, mixed> $invoice The invoice.
+	 * @param array<string, mixed> $profile The profile.
+	 *
+	 * @return bool
+	 */
+	private function fitsPeriod(array $invoice, array $profile): bool {
+		$date = (string)($invoice['invoiceDate'] ?? '');
+		return $this->inBillingWindow(period: substr($date, 0, 7), profile: $profile) === true
+			&& $this->isInvoiceDay(date: $date, profile: $profile) === true;
+	}//end fitsPeriod()
+
+	/**
+	 * Whether a billing period (YYYY-MM) is between the profile's start and last billing period.
+	 *
+	 * @param string               $period  The invoice's month.
+	 * @param array<string, mixed> $profile The profile.
+	 *
+	 * @return bool
+	 */
+	private function inBillingWindow(string $period, array $profile): bool {
+		$first = substr((string)($profile['startDate'] ?? ''), 0, 7);
+		$last  = (string)($profile['lastBillingPeriod'] ?? '');
+		return $first !== '' && $last !== '' && $period >= $first && $period <= $last;
+	}//end inBillingWindow()
+
+	/**
+	 * Whether the date is the generator's invoice date: the invoice day clamped to the month.
+	 *
+	 * @param string               $date    The invoice date (Y-m-d).
+	 * @param array<string, mixed> $profile The profile.
+	 *
+	 * @return bool
+	 */
+	private function isInvoiceDay(string $date, array $profile): bool {
+		$period      = substr($date, 0, 7);
+		$daysInMonth = (int)(new DateTimeImmutable($period . '-01'))->format('t');
+		$invoiceDay  = min(max(1, min(31, (int)($profile['invoiceDay'] ?? 1))), $daysInMonth);
+		return sprintf('%s-%02d', $period, $invoiceDay) === $date;
+	}//end isInvoiceDay()
 
 	/**
 	 * The profile's net amount for one period, as the generator sums it.

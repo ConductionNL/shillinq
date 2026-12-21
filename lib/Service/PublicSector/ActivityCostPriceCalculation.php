@@ -180,63 +180,103 @@ class ActivityCostPriceCalculation implements ActivityCostPriceCalculationInterf
 	 * @return array{lines: list<array<string,mixed>>, revenueCents: array<string,int>}
 	 */
 	private function ledgerLines(string $administrationId, string $startDate, string $endDate): array {
-		$result = ['lines' => [], 'revenueCents' => []];
-		$ledger = new LedgerActuals();
-		$posted = [];
-		$transactions = $this->records->records(schema: 'GLTransaction', filters: ['administrationId' => $administrationId, 'state' => 'posted']);
-		foreach ($transactions as $transaction) {
-			$day = substr((string)($transaction['postingDate'] ?? ''), 0, 10);
-			if ((string)($transaction['administrationId'] ?? '') === $administrationId
-				&& ($transaction['state'] ?? '') === 'posted'
-				&& $day !== ''
-				&& $day >= $startDate
-				&& $day < $endDate
-			) {
-				$posted[] = $transaction;
-			}
-		}
-
-		$monthByRef = $ledger->postingMonths(transactions: $posted);
+		$period     = ['administrationId' => $administrationId, 'from' => $startDate, 'to' => $endDate];
+		$monthByRef = (new LedgerActuals())->postingMonths(transactions: $this->postedIn(period: $period));
+		$result     = ['lines' => [], 'revenueCents' => []];
 		if ($monthByRef === []) {
 			return $result;
 		}
 
-		$rgsByAccount = $this->rgsByAccount(administrationId: $administrationId);
+		$context = ['months' => $monthByRef, 'rgsByAccount' => $this->rgsByAccount(administrationId: $administrationId)];
 		foreach ($this->records->records(schema: 'GLLine', filters: []) as $line) {
-			$accountNumber = (string)($line['accountNumber'] ?? '');
-			if (isset($monthByRef[(string)($line['transactionId'] ?? '')]) === false || $accountNumber === '') {
-				continue;
+			$entry = $this->classified(line: $line, context: $context);
+			if ($entry !== null) {
+				$result = $this->collect(result: $result, entry: $entry);
 			}
-
-			$kind = self::kind(rgsCode: ($rgsByAccount[$accountNumber] ?? ''), accountClass: (string)($line['accountClass'] ?? ''));
-			if ($kind === null) {
-				continue;
-			}
-
-			$costCentre = (string)($line['costCenterCode'] ?? $line['costCenter'] ?? '');
-			$costObject = (string)($line['costCarrierCode'] ?? '');
-			$cents = $this->calculator->toCents(amount: $line['amount'] ?? 0);
-			if ((string)($line['side'] ?? 'debit') === 'credit') {
-				$cents = -$cents;
-			}
-
-			if ($kind === 'revenue') {
-				$pair = $costCentre . '|' . $costObject;
-				$result['revenueCents'][$pair] = (($result['revenueCents'][$pair] ?? 0) - $cents);
-				continue;
-			}
-
-			$result['lines'][] = [
-				'costCentre'  => $costCentre,
-				'costObject'  => $costObject,
-				'accountKind' => $kind,
-				'amount'      => $this->calculator->fromCents(cents: $cents),
-			];
-		}//end foreach
+		}
 
 		return $result;
-
 	}//end ledgerLines()
+
+	/**
+	 * The administration's posted transactions inside a period.
+	 *
+	 * @param array<string,string> $period The `administrationId`, `from` (inclusive) and `to` (exclusive).
+	 *
+	 * @return list<array<string,mixed>>
+	 */
+	private function postedIn(array $period): array {
+		$transactions = $this->records->records(schema: 'GLTransaction', filters: ['administrationId' => $period['administrationId'], 'state' => 'posted']);
+		return (new LedgerActuals())->postedBetween(transactions: $transactions, scope: ($period + ['inclusive' => false]));
+	}//end postedIn()
+
+	/**
+	 * A ledger line of a posted transaction on a classified account, in cents, or null.
+	 *
+	 * @param array<string,mixed> $line    The GL line.
+	 * @param array<string,mixed> $context The posting `months` by transaction and the `rgsByAccount`.
+	 *
+	 * @return array{kind: string, costCentre: string, costObject: string, cents: int}|null
+	 */
+	private function classified(array $line, array $context): ?array {
+		$accountNumber = (string)($line['accountNumber'] ?? '');
+		if ($accountNumber === '' || isset($context['months'][(string)($line['transactionId'] ?? '')]) === false) {
+			return null;
+		}
+
+		$kind = self::kind(rgsCode: ($context['rgsByAccount'][$accountNumber] ?? ''), accountClass: (string)($line['accountClass'] ?? ''));
+		if ($kind === null) {
+			return null;
+		}
+
+		return $this->entryOf(line: $line, kind: $kind);
+	}//end classified()
+
+	/**
+	 * A line's cost centre, cost object and signed cents.
+	 *
+	 * @param array<string,mixed> $line The GL line.
+	 * @param string              $kind The account kind.
+	 *
+	 * @return array{kind: string, costCentre: string, costObject: string, cents: int}
+	 */
+	private function entryOf(array $line, string $kind): array {
+		$cents = $this->calculator->toCents(amount: $line['amount'] ?? 0);
+		if ((string)($line['side'] ?? 'debit') === 'credit') {
+			$cents = -$cents;
+		}
+
+		return [
+			'kind'       => $kind,
+			'costCentre' => (string)($line['costCenterCode'] ?? $line['costCenter'] ?? ''),
+			'costObject' => (string)($line['costCarrierCode'] ?? ''),
+			'cents'      => $cents,
+		];
+	}//end entryOf()
+
+	/**
+	 * Add a classified line to the cost lines, or its revenue to the cost centre and cost object.
+	 *
+	 * @param array{lines: list<array<string,mixed>>, revenueCents: array<string,int>}      $result The result so far.
+	 * @param array{kind: string, costCentre: string, costObject: string, cents: int}       $entry  The classified line.
+	 *
+	 * @return array{lines: list<array<string,mixed>>, revenueCents: array<string,int>}
+	 */
+	private function collect(array $result, array $entry): array {
+		if ($entry['kind'] === 'revenue') {
+			$pair = $entry['costCentre'] . '|' . $entry['costObject'];
+			$result['revenueCents'][$pair] = (($result['revenueCents'][$pair] ?? 0) - $entry['cents']);
+			return $result;
+		}
+
+		$result['lines'][] = [
+			'costCentre'  => $entry['costCentre'],
+			'costObject'  => $entry['costObject'],
+			'accountKind' => $entry['kind'],
+			'amount'      => $this->calculator->fromCents(cents: $entry['cents']),
+		];
+		return $result;
+	}//end collect()
 
 	/**
 	 * The RGS code of each account of the administration.

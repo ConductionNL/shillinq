@@ -401,12 +401,27 @@ class FidoTreasuryGuard {
 	 * @return array<string,mixed>|null The adopted statuut, or null when unavailable.
 	 */
 	private function resolveAdoptedStatuut(string $organisationId, string $statuutId): ?array {
-		$register = $this->resolveRegister();
-
 		if ($statuutId === '' && $organisationId === '') {
 			return null;
 		}
 
+		$results = ObjectRows::all(rows: $this->objectService
+			->setRegister($this->resolveRegister())
+			->setSchema('Treasurystatuut')
+			->findAll(['filters' => $this->statuutFilters(organisationId: $organisationId, statuutId: $statuutId)]));
+
+		return $this->firstAdopted(rows: $results);
+	}//end resolveAdoptedStatuut()
+
+	/**
+	 * The filters that find the adopted statuut: by its id when known, else by the organisation.
+	 *
+	 * @param string $organisationId The organisation whose adopted statuut is sought.
+	 * @param string $statuutId      Explicit statuut FK from the lening, if present.
+	 *
+	 * @return array<string,string>
+	 */
+	private function statuutFilters(string $organisationId, string $statuutId): array {
 		$filters = ['status' => 'adopted'];
 		if ($statuutId !== '') {
 			$filters['id'] = $statuutId;
@@ -416,19 +431,25 @@ class FidoTreasuryGuard {
 			$filters['organisationId'] = $organisationId;
 		}
 
-		$results = ObjectRows::all(rows: $this->objectService
-			->setRegister($register)
-			->setSchema('Treasurystatuut')
-			->findAll(['filters' => $filters]));
+		return $filters;
+	}//end statuutFilters()
 
-		foreach ($results as $result) {
-			if (is_array($result) === true && (string)($result['status'] ?? '') === 'adopted') {
-				return $result;
+	/**
+	 * The first row that is an adopted statuut, or null.
+	 *
+	 * @param iterable<mixed> $rows The statuut rows.
+	 *
+	 * @return array<string,mixed>|null
+	 */
+	private function firstAdopted(iterable $rows): ?array {
+		foreach ($rows as $row) {
+			if (is_array($row) === true && (string)($row['status'] ?? '') === 'adopted') {
+				return $row;
 			}
 		}
 
 		return null;
-	}//end resolveAdoptedStatuut()
+	}//end firstAdopted()
 
 	/**
 	 * Coerce a value to a float, returning null for non-numeric input.

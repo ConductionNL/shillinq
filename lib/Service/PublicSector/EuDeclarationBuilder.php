@@ -98,60 +98,201 @@ class EuDeclarationBuilder implements EuDeclarationBuilderInterface {
 	 */
 	public function propose(array $project, string $periodFrom, string $periodTo): array {
 		$projectId = (string)($project['id'] ?? '');
-		if ($projectId === '' || self::isDate(day: $periodFrom) === false || self::isDate(day: $periodTo) === false || $periodFrom > $periodTo) {
-			throw new DomainException('Choose the project and the period of the declaration as two dates, the first on or before the second.');
-		}
+		$period    = ['from' => $periodFrom, 'to' => $periodTo];
+		$this->assertDeclarable(projectId: $projectId, period: $period);
 
-		foreach ($this->rows(schema: 'IrregularityReport', filters: ['euProjectId' => $projectId]) as $irregularity) {
-			if (in_array((string)($irregularity['state'] ?? ''), self::OPEN_IRREGULARITY_STATES, true) === true) {
-				throw new DomainException('An open irregularity on this project blocks new declarations until its correction is booked.');
-			}
-		}
-
-		$held = $this->heldExpenditure(projectId: $projectId);
-		$rate = (float)($project['euCoFundingRate'] ?? 0);
-		$included = [];
-		$leftOut = [];
-		$eligibleCents = 0;
-		$euCents = 0;
-		foreach ($this->rows(schema: 'EuExpenditure', filters: ['euProjectId' => $projectId]) as $expenditure) {
-			$id = (string)($expenditure['id'] ?? '');
-			if ($id === '' || isset($held[$id]) === true || self::inPeriod(expenditure: $expenditure, from: $periodFrom, to: $periodTo) === false) {
-				continue;
-			}
-
-			$reason = $this->reasonLeftOut(expenditure: $expenditure);
-			if ($reason === null && in_array((string)($expenditure['state'] ?? ''), ['posted', 'gedeclareerd'], true) === false) {
-				continue;
-			}
-
-			if ($reason !== null) {
-				$leftOut[] = ['expenditureId' => $id, 'description' => (string)($expenditure['description'] ?? ''), 'reason' => $reason];
-				continue;
-			}
-
-			$declared = self::cents(value: ($expenditure['declaredAmount'] ?? $expenditure['grossAmount'] ?? 0));
-			$included[] = $id;
-			$eligibleCents += $declared;
-			$euCents += self::euCents(expenditure: $expenditure, declaredCents: $declared, rate: $rate);
-		}
-
+		$tally       = $this->tally(project: $project, period: $period);
 		$declaration = [
 			'administrationId' => (string)($project['administrationId'] ?? ''),
 			'euProjectId'      => $projectId,
 			'periodFrom'       => $periodFrom,
 			'periodTo'         => $periodTo,
-			'expenditureIds'   => $included,
-			'leftOut'          => $leftOut,
-			'eligibleTotal'    => round($eligibleCents / 100, 2),
-			'euShare'          => round($euCents / 100, 2),
+			'expenditureIds'   => $tally['included'],
+			'leftOut'          => $tally['leftOut'],
+			'eligibleTotal'    => round($tally['eligibleCents'] / 100, 2),
+			'euShare'          => round($tally['euCents'] / 100, 2),
 			'state'            => 'draft',
 		];
 		$declaration['id'] = $this->save(schema: 'EuDeclaration', object: $declaration);
 
 		return $declaration;
-
 	}//end propose()
+
+	/**
+	 * Refuse a declaration without a project or a valid period, or on a project with an open irregularity.
+	 *
+	 * @param string               $projectId The project id.
+	 * @param array<string,string> $period    The `from` and `to` days (Y-m-d).
+	 *
+	 * @return void
+	 *
+	 * @throws DomainException When the period is invalid or an open irregularity blocks the project.
+	 */
+	private function assertDeclarable(string $projectId, array $period): void {
+		if ($projectId === '' || $this->isValidPeriod(period: $period) === false) {
+			throw new DomainException('Choose the project and the period of the declaration as two dates, the first on or before the second.');
+		}
+
+		if ($this->hasOpenIrregularity(projectId: $projectId) === true) {
+			throw new DomainException('An open irregularity on this project blocks new declarations until its correction is booked.');
+		}
+	}//end assertDeclarable()
+
+	/**
+	 * Whether the period is two days, the first on or before the second.
+	 *
+	 * @param array<string,string> $period The `from` and `to` days (Y-m-d).
+	 *
+	 * @return bool
+	 */
+	private function isValidPeriod(array $period): bool {
+		return self::isDate(day: $period['from']) === true && self::isDate(day: $period['to']) === true && $period['from'] <= $period['to'];
+	}//end isValidPeriod()
+
+	/**
+	 * Whether an irregularity on the project is still open.
+	 *
+	 * @param string $projectId The project id.
+	 *
+	 * @return bool
+	 */
+	private function hasOpenIrregularity(string $projectId): bool {
+		foreach ($this->rows(schema: 'IrregularityReport', filters: ['euProjectId' => $projectId]) as $irregularity) {
+			if (in_array((string)($irregularity['state'] ?? ''), self::OPEN_IRREGULARITY_STATES, true) === true) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end hasOpenIrregularity()
+
+	/**
+	 * The expenditure of a project in a period, split into included and left out, with the totals in cents.
+	 *
+	 * @param array<string,mixed>  $project The EuProject, with its id.
+	 * @param array<string,string> $period  The `from` and `to` days (Y-m-d).
+	 *
+	 * @return array{included: list<string>, leftOut: list<array<string,string>>, eligibleCents: int, euCents: int}
+	 */
+	private function tally(array $project, array $period): array {
+		$projectId = (string)($project['id'] ?? '');
+		$context   = $this->context(project: $project, period: $period);
+		$tally     = ['included' => [], 'leftOut' => [], 'eligibleCents' => 0, 'euCents' => 0];
+		foreach ($this->rows(schema: 'EuExpenditure', filters: ['euProjectId' => $projectId]) as $expenditure) {
+			$outcome = $this->classify(expenditure: $expenditure, context: $context);
+			if ($outcome !== null) {
+				$tally = $this->add(tally: $tally, outcome: $outcome);
+			}
+		}
+
+		return $tally;
+	}//end tally()
+
+	/**
+	 * What classifying the expenditure of a project needs: the held ids, the period and the co-funding rate.
+	 *
+	 * @param array<string,mixed>  $project The EuProject, with its id.
+	 * @param array<string,string> $period  The `from` and `to` days (Y-m-d).
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function context(array $project, array $period): array {
+		return [
+			'held' => $this->heldExpenditure(projectId: (string)($project['id'] ?? '')),
+			'from' => $period['from'],
+			'to'   => $period['to'],
+			'rate' => (float)($project['euCoFundingRate'] ?? 0),
+		];
+	}//end context()
+
+	/**
+	 * What one expenditure does to the declaration: it is left out with a reason,
+	 * included with its cents, or (null) not part of it at all.
+	 *
+	 * @param array<string,mixed> $expenditure The EuExpenditure.
+	 * @param array<string,mixed> $context     The `held` expenditure ids, the `from` and `to` days and the co-funding `rate`.
+	 *
+	 * @return array<string,mixed>|null
+	 */
+	private function classify(array $expenditure, array $context): ?array {
+		if ($this->isCandidate(expenditure: $expenditure, context: $context) === false) {
+			return null;
+		}
+
+		$reason = $this->reasonLeftOut(expenditure: $expenditure);
+		if ($reason !== null) {
+			return ['leftOut' => $this->leftOutEntry(expenditure: $expenditure, reason: $reason)];
+		}
+
+		if (in_array((string)($expenditure['state'] ?? ''), ['posted', 'gedeclareerd'], true) === false) {
+			return null;
+		}
+
+		return $this->includedEntry(expenditure: $expenditure, rate: (float)$context['rate']);
+	}//end classify()
+
+	/**
+	 * The entry of an expenditure that is left out of the declaration.
+	 *
+	 * @param array<string,mixed> $expenditure The EuExpenditure.
+	 * @param string              $reason      Why it is left out.
+	 *
+	 * @return array<string,string>
+	 */
+	private function leftOutEntry(array $expenditure, string $reason): array {
+		return ['expenditureId' => (string)$expenditure['id'], 'description' => (string)($expenditure['description'] ?? ''), 'reason' => $reason];
+	}//end leftOutEntry()
+
+	/**
+	 * The id of an included expenditure with its declared and EU cents.
+	 *
+	 * @param array<string,mixed> $expenditure The EuExpenditure.
+	 * @param float               $rate        The project's co-funding rate.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function includedEntry(array $expenditure, float $rate): array {
+		$declared = self::cents(value: ($expenditure['declaredAmount'] ?? $expenditure['grossAmount'] ?? 0));
+		return [
+			'included' => (string)$expenditure['id'],
+			'declared' => $declared,
+			'eu'       => self::euCents(expenditure: $expenditure, declaredCents: $declared, rate: $rate),
+		];
+	}//end includedEntry()
+
+	/**
+	 * Whether an expenditure has an id, is not held by another declaration and falls in the period.
+	 *
+	 * @param array<string,mixed> $expenditure The EuExpenditure.
+	 * @param array<string,mixed> $context     The `held` expenditure ids and the `from` and `to` days.
+	 *
+	 * @return bool
+	 */
+	private function isCandidate(array $expenditure, array $context): bool {
+		$id = (string)($expenditure['id'] ?? '');
+		return $id !== '' && isset($context['held'][$id]) === false
+			&& self::inPeriod(expenditure: $expenditure, from: $context['from'], to: $context['to']) === true;
+	}//end isCandidate()
+
+	/**
+	 * Add one classified expenditure to the tally.
+	 *
+	 * @param array<string,mixed> $tally   The tally so far.
+	 * @param array<string,mixed> $outcome A `leftOut` entry, or the `included` id with its `declared` and `eu` cents.
+	 *
+	 * @return array<string,mixed> The tally.
+	 */
+	private function add(array $tally, array $outcome): array {
+		if (isset($outcome['leftOut']) === true) {
+			$tally['leftOut'][] = $outcome['leftOut'];
+			return $tally;
+		}
+
+		$tally['included'][]     = $outcome['included'];
+		$tally['eligibleCents'] += $outcome['declared'];
+		$tally['euCents']       += $outcome['eu'];
+		return $tally;
+	}//end add()
 
 	/**
 	 * Submit every expenditure of a declaration being submitted.

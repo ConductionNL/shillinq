@@ -261,26 +261,43 @@ class ToleranceProfileService {
 			return false;
 		}
 
-		$absoluteThreshold = ($profile['priceToleranceAmount'] ?? null);
-		if (is_numeric($absoluteThreshold) === true && (int)$absoluteThreshold >= 0) {
-			if ($deltaAbsCents <= (int)$absoluteThreshold) {
-				return true;
-			}
-		}
-
-		$bps = ($profile['priceTolerancePercentage'] ?? null);
-		if (is_numeric($bps) === true && (int)$bps >= 0) {
-			$expectedAbs = abs($expectedCents);
-			// Threshold in cents = expected × bps / 10000, rounded half-up
-			// so a delta exactly at the boundary still passes.
-			$thresholdCents = (int)round((($expectedAbs * (int)$bps) / 10000), 0, PHP_ROUND_HALF_UP);
-			if ($deltaAbsCents <= $thresholdCents) {
-				return true;
-			}
-		}
-
-		return false;
+		return $this->withinAmount(profile: $profile, deltaAbsCents: $deltaAbsCents)
+			|| $this->withinPercentage(profile: $profile, figures: ['expectedCents' => $expectedCents, 'deltaAbsCents' => $deltaAbsCents]);
 	}//end evaluateWithinTolerance()
+
+	/**
+	 * Whether the delta is within the profile's absolute price tolerance, in cents.
+	 *
+	 * @param array<string,mixed> $profile       The ToleranceProfile.
+	 * @param int                 $deltaAbsCents The absolute delta in cents.
+	 *
+	 * @return bool
+	 */
+	private function withinAmount(array $profile, int $deltaAbsCents): bool {
+		$threshold = ($profile['priceToleranceAmount'] ?? null);
+		return is_numeric($threshold) === true && (int)$threshold >= 0 && $deltaAbsCents <= (int)$threshold;
+	}//end withinAmount()
+
+	/**
+	 * Whether the delta is within the profile's percentage price tolerance (basis points of the expected amount).
+	 *
+	 * The threshold in cents is expected x bps / 10000, rounded half-up so a delta
+	 * exactly at the boundary still passes.
+	 *
+	 * @param array<string,mixed> $profile The ToleranceProfile.
+	 * @param array<string,int>   $figures The `expectedCents` and the absolute `deltaAbsCents`.
+	 *
+	 * @return bool
+	 */
+	private function withinPercentage(array $profile, array $figures): bool {
+		$bps = ($profile['priceTolerancePercentage'] ?? null);
+		if (is_numeric($bps) === false || (int)$bps < 0) {
+			return false;
+		}
+
+		$thresholdCents = (int)round(((abs($figures['expectedCents']) * (int)$bps) / 10000), 0, PHP_ROUND_HALF_UP);
+		return $figures['deltaAbsCents'] <= $thresholdCents;
+	}//end withinPercentage()
 
 	/**
 	 * Decide whether a quantity delta (thousandths) is within the

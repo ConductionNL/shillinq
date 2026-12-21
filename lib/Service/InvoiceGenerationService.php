@@ -764,67 +764,137 @@ class InvoiceGenerationService implements InvoiceGenerationServiceInterface {
 	 * @spec openspec/changes/archive/2026-11-24-sales-billable-rate-per-hour/tasks.md#task-3.1
 	 */
 	private function hourRate(array $entry, ?string $rateCardId, array $scope): array {
-		$date = (string)$entry['date'];
-		if ($rateCardId !== null && trim($rateCardId) !== '') {
-			$legacy = $this->rateCards->resolveRate(
-				rateCardId: $rateCardId,
-				resourceType: (string)$entry['resourceType'],
-				date: $date,
-				administrationId: $scope['administrationId']
-			);
-			if ($legacy !== null) {
-				return $legacy;
-			}
+		$request = ['rateCardId' => $rateCardId, 'administrationId' => $scope['administrationId']];
+		$rate    = ($this->legacyRate(entry: $entry, request: $request) ?? $this->overrideRate(entry: $entry, scope: $scope));
+		if ($rate !== null) {
+			return $rate;
 		}
 
-		$override = ($entry['hourlyRateOverride'] ?? null);
-		if ($override !== null && $override !== '') {
-			return [
-				'rateCents' => $this->toCents(value: $override),
-				'currency' => $scope['currency'],
-				'rateCardVersion' => 'override',
-				'effectiveDate' => $date,
-			];
-		}
-
-		$person = trim((string)($entry['personId'] ?? ''));
-		$answer = $this->billableRates->resolve(
-			hour: [
-				'personId' => $person,
-				'projectId' => (string)($entry['projectId'] ?? ''),
-				'date' => $date,
-				'hours' => (float)$entry['hours'],
-				'administrationId' => $scope['administrationId'],
-				'clientId' => $scope['customerId'],
-			]
-		);
+		$answer = $this->billableRates->resolve(hour: $this->hourOf(entry: $entry, scope: $scope));
 		if (($answer['status'] ?? '') !== BillableRateService::STATUS_RATED) {
-			if ($person === '') {
-				$person = 'time entry ' . (string)$entry['timeEntryId'];
-			}
-
-			return ['noRate' => ['person' => $person, 'date' => $date, 'reason' => (string)($answer['message'] ?? '')]];
+			return $this->noRate(entry: $entry, answer: $answer);
 		}
 
-		// A daily rate is billed per hour at the day rate over the working day.
-		$hours = (float)$entry['hours'];
-		$rateCents = Cents::of(amount: (float)$answer['rate']);
-		if ($hours > 0 && ($answer['unit'] ?? 'hourly') !== 'hourly') {
-			$rateCents = (int)round(((float)$answer['value'] * 100) / $hours);
+		return $this->ratedSnapshot(line: ($entry + ['currency' => $scope['currency']]), answer: $answer);
+	}//end hourRate()
+
+	/**
+	 * The rate an old RateCard gives the hour, or null when the request names none or it has no rate.
+	 *
+	 * @param array<string,mixed>  $entry   The time entry, with its `date` and `resourceType` resolved.
+	 * @param array<string,string> $request The `rateCardId` the request names (or null) and the `administrationId`.
+	 *
+	 * @return array<string,mixed>|null
+	 */
+	private function legacyRate(array $entry, array $request): ?array {
+		if ($request['rateCardId'] === null || trim($request['rateCardId']) === '') {
+			return null;
+		}
+
+		return $this->rateCards->resolveRate(
+			rateCardId: $request['rateCardId'],
+			resourceType: (string)$entry['resourceType'],
+			date: (string)$entry['date'],
+			administrationId: $request['administrationId']
+		);
+	}//end legacyRate()
+
+	/**
+	 * The snapshot of an hourly rate the time entry carries itself, or null.
+	 *
+	 * @param array<string,mixed>  $entry The time entry.
+	 * @param array<string,string> $scope The invoice `currency`.
+	 *
+	 * @return array<string,mixed>|null
+	 */
+	private function overrideRate(array $entry, array $scope): ?array {
+		$override = ($entry['hourlyRateOverride'] ?? null);
+		if ($override === null || $override === '') {
+			return null;
 		}
 
 		return [
-			'rateCents' => $rateCents,
+			'rateCents' => $this->toCents(value: $override),
 			'currency' => $scope['currency'],
-			'rateCardVersion' => (string)($answer['scheduleId'] ?? ''),
-			'effectiveDate' => $date,
-			'rate' => (float)$answer['rate'],
-			'unit' => (string)($answer['unit'] ?? 'hourly'),
-			'tier' => (string)($answer['tier'] ?? ''),
-			'scheduleId' => (string)($answer['scheduleId'] ?? ''),
-			'rateRecordId' => (string)($answer['recordId'] ?? ''),
+			'rateCardVersion' => 'override',
+			'effectiveDate' => (string)$entry['date'],
 		];
-	}//end hourRate()
+	}//end overrideRate()
+
+	/**
+	 * The hour the billable rate service is asked to price.
+	 *
+	 * @param array<string,mixed>  $entry The time entry.
+	 * @param array<string,string> $scope The `administrationId` and the invoice's `customerId`.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function hourOf(array $entry, array $scope): array {
+		return [
+			'personId' => trim((string)($entry['personId'] ?? '')),
+			'projectId' => (string)($entry['projectId'] ?? ''),
+			'date' => (string)$entry['date'],
+			'hours' => (float)$entry['hours'],
+			'administrationId' => $scope['administrationId'],
+			'clientId' => $scope['customerId'],
+		];
+	}//end hourOf()
+
+	/**
+	 * The `noRate` answer: the person (or the time entry), the date and the reason.
+	 *
+	 * @param array<string,mixed> $entry  The time entry.
+	 * @param array<string,mixed> $answer What the billable rate service said.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function noRate(array $entry, array $answer): array {
+		$person = trim((string)($entry['personId'] ?? ''));
+		if ($person === '') {
+			$person = 'time entry ' . (string)$entry['timeEntryId'];
+		}
+
+		return ['noRate' => ['person' => $person, 'date' => (string)$entry['date'], 'reason' => (string)($answer['message'] ?? '')]];
+	}//end noRate()
+
+	/**
+	 * The snapshot of a rate the billable rate service found.
+	 *
+	 * @param array<string,mixed> $line   The time entry with the invoice `currency`.
+	 * @param array<string,mixed> $answer What the billable rate service said.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function ratedSnapshot(array $line, array $answer): array {
+		$answer += ['scheduleId' => '', 'unit' => 'hourly', 'tier' => '', 'recordId' => ''];
+		return [
+			'rateCents' => $this->perHourCents(hours: (float)$line['hours'], answer: $answer),
+			'currency' => $line['currency'],
+			'rateCardVersion' => (string)$answer['scheduleId'],
+			'effectiveDate' => (string)$line['date'],
+			'rate' => (float)$answer['rate'],
+			'unit' => (string)$answer['unit'],
+			'tier' => (string)$answer['tier'],
+			'scheduleId' => (string)$answer['scheduleId'],
+			'rateRecordId' => (string)$answer['recordId'],
+		];
+	}//end ratedSnapshot()
+
+	/**
+	 * The rate in cents per hour; a daily rate is billed per hour at the day rate over the hours.
+	 *
+	 * @param float               $hours  The hours of the time entry.
+	 * @param array<string,mixed> $answer What the billable rate service said, with its `unit` defaulted.
+	 *
+	 * @return int
+	 */
+	private function perHourCents(float $hours, array $answer): int {
+		if ($hours > 0 && $answer['unit'] !== 'hourly') {
+			return (int)round(((float)$answer['value'] * 100) / $hours);
+		}
+
+		return Cents::of(amount: (float)$answer['rate']);
+	}//end perHourCents()
 
 	/**
 	 * The resource type a time entry is billed as.
