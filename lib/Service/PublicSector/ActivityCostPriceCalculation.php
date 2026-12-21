@@ -109,6 +109,23 @@ class ActivityCostPriceCalculation implements ActivityCostPriceCalculationInterf
 			throw new DomainException('Enter the year to calculate the cost price for.');
 		}
 
+		return self::codesOf(activity: $activity) + [
+			'year' => $year,
+			'activityId' => self::activityKey(activity: $activity),
+			'period' => $year . '-YTD',
+		];
+	}//end scopeOf()
+
+	/**
+	 * The cost centre, the cost object and the administration of the activity.
+	 *
+	 * @param array<string,mixed> $activity The commercial activity.
+	 *
+	 * @return array{costCentre:string,costObject:string,administrationId:string}
+	 *
+	 * @throws DomainException When one of them is missing.
+	 */
+	private static function codesOf(array $activity): array {
 		$costCentre = trim((string)($activity['costCentreCode'] ?? ''));
 		$costObject = trim((string)($activity['costObjectCode'] ?? ''));
 		$administrationId = (string)($activity['administrationId'] ?? '');
@@ -116,15 +133,8 @@ class ActivityCostPriceCalculation implements ActivityCostPriceCalculationInterf
 			throw new DomainException('Enter the administration, the cost centre and the cost object of the activity before calculating.');
 		}
 
-		return [
-			'year' => $year,
-			'costCentre' => $costCentre,
-			'costObject' => $costObject,
-			'administrationId' => $administrationId,
-			'activityId' => self::activityKey(activity: $activity),
-			'period' => $year . '-YTD',
-		];
-	}//end scopeOf()
+		return ['costCentre' => $costCentre, 'costObject' => $costObject, 'administrationId' => $administrationId];
+	}//end codesOf()
 
 	/**
 	 * The activity's `code` business key, else its id: cost prices, allocations and alerts name an activity by it.
@@ -150,23 +160,35 @@ class ActivityCostPriceCalculation implements ActivityCostPriceCalculationInterf
 	 * @return array<string,mixed>
 	 */
 	private function costInput(array $scope): array {
+		return $this->ledgerTerms(scope: $scope) + [
+			'commercialActivityId' => $scope['activityId'],
+			'period'               => $scope['period'],
+			'administrationId'     => $scope['administrationId'],
+			'costCentre'           => $scope['costCentre'],
+			'costObject'           => $scope['costObject'],
+			'status'               => 'voorlopig',
+		];
+	}//end costInput()
+
+	/**
+	 * The ledger lines, the revenue and the corporate overhead of the activity's year.
+	 *
+	 * @param array<string,mixed> $scope The scope from scopeOf().
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function ledgerTerms(array $scope): array {
 		$start = sprintf('%04d-01-01', $scope['year']);
 		$end = sprintf('%04d-01-01', ($scope['year'] + 1));
 		$ledger = $this->ledgerLines(administrationId: $scope['administrationId'], startDate: $start, endDate: $end);
 		$revenueCents = ($ledger['revenueCents'][$scope['costCentre'] . '|' . $scope['costObject']] ?? 0);
 		$window = ['year' => $scope['year'], 'start' => $start, 'end' => $end];
 		return [
-			'commercialActivityId'   => $scope['activityId'],
-			'period'                 => $scope['period'],
-			'administrationId'       => $scope['administrationId'],
-			'costCentre'             => $scope['costCentre'],
-			'costObject'             => $scope['costObject'],
 			'glLines'                => $ledger['lines'],
 			'omzetEur'               => $this->calculator->fromCents(cents: $revenueCents),
 			'corporateOverheadCents' => $this->overheadCents(administrationId: $scope['administrationId'], window: $window),
-			'status'                 => 'voorlopig',
 		];
-	}//end costInput()
+	}//end ledgerTerms()
 
 	/**
 	 * The overhead rule, invested capital, WACC and profit markup of the activity.
