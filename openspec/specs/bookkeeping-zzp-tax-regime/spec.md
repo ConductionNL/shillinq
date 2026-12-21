@@ -484,6 +484,7 @@ docudesk reference to the export PDF). `taxableIncome` SHALL be the calculation
 `totalIncome - allowableDeductions`.
 
 #### Scenario: Taxable income is income less deductions
+@e2e exclude covered by tests/Unit/Scenario/ZzpIbAangifteExportScenariosTest.php::testTaxableIncomeIsIncomeLessDeductions (phpunit)
 
 - **GIVEN** an `IbAangifteExport` with totalIncome 60,000 and allowableDeductions 4,750
 - **WHEN** it is read
