@@ -146,6 +146,29 @@ final class IcpServiceBooksTest extends TestCase {
 	}//end testBox3bComesFromTheReturnPreparedFromTheBooks()
 
 	/**
+	 * With only draft returns for the period, the first one is read.
+	 *
+	 * @return void
+	 */
+	public function testTheFirstDraftReturnIsReadWhenNoneIsFiled(): void {
+		$rows = [
+			'ARInvoice' => [self::invoice('2026-0101', 12000.0)],
+			'BtwAangifte' => [
+				['id' => 'ret-first', 'administrationId' => 'adm-1', 'period' => 'quarter', 'periodYear' => 2026, 'periodNumber' => 3, 'statusCode' => 'draft'],
+				['id' => 'ret-second', 'administrationId' => 'adm-1', 'period' => 'quarter', 'periodYear' => 2026, 'periodNumber' => 3],
+			],
+			'VATDeclaration' => [
+				['returnId' => 'ret-first', 'returnBox' => '3b', 'totalTaxableAmount' => 12000.0],
+				['returnId' => 'ret-second', 'returnBox' => '3b', 'totalTaxableAmount' => 1.0],
+			],
+		];
+
+		$outcome = $this->service(rows: $rows)->reconcile(administrationId: 'adm-1', period: '2026-Q3');
+
+		$this->assertSame(12000.0, $outcome['rubriek3b']);
+	}//end testTheFirstDraftReturnIsReadWhenNoneIsFiled()
+
+	/**
 	 * A monthly period reads the month's draft return; with none, box 3b is missing.
 	 *
 	 * @return void

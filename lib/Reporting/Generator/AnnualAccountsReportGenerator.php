@@ -268,6 +268,16 @@ final class AnnualAccountsReportGenerator extends AbstractDocumentReportGenerato
 	}//end buildProfitAndLoss()
 
 	/**
+	 * The label of each cash flow section's total line.
+	 */
+	private const CASH_FLOW_TOTAL_LABELS = [
+		'operating' => 'Totaal operationeel',
+		'investing' => 'Totaal investeringen',
+		'financing' => 'Totaal financiering',
+		'unclassified' => 'Totaal niet ingedeeld',
+	];
+
+	/**
 	 * Lay out the kasstroomoverzicht from the same calculator as the cash flow
 	 * page, and keep it as the annual report's CashFlowStatement (REQ-RCF-004).
 	 *
@@ -285,6 +295,35 @@ final class AnnualAccountsReportGenerator extends AbstractDocumentReportGenerato
 	 */
 	private function buildCashFlow(ReportSection $section, array $statement, array $context, string $currency): void {
 		$calculator = $this->resolve(class: CashFlowCalculator::class);
+		$window = $this->cashFlowWindow(statement: $statement, context: $context);
+		if ($calculator instanceof CashFlowCalculator === false || $window === null) {
+			return;
+		}
+
+		$section->addTextBreak(1);
+		$this->addHeading($section, 'Kasstroomoverzicht');
+		try {
+			$flow = $calculator->between(administrationId: $window['administrationId'], from: $window['from'], to: $window['to']);
+		} catch (Throwable $e) {
+			$this->addNote($section, 'Het kasstroomoverzicht kon niet worden berekend.');
+			return;
+		}
+
+		$view = ['flow' => $flow, 'currency' => $currency];
+		$this->addCashFlowSections(section: $section, view: $view);
+		$this->addCashReconciliation(section: $section, view: $view);
+		$this->storeCashFlow(administrationId: $window['administrationId'], view: $view);
+	}//end buildCashFlow()
+
+	/**
+	 * The administration and the reporting period of the cash flow statement; null when one is missing.
+	 *
+	 * @param array<string, mixed> $statement The financial statement row.
+	 * @param array<string, mixed> $context   The report context.
+	 *
+	 * @return array{administrationId: string, from: string, to: string}|null
+	 */
+	private function cashFlowWindow(array $statement, array $context): ?array {
 		$administrationId = $this->str($context, 'administrationId');
 		if ($administrationId === '') {
 			$administrationId = $this->str($statement, 'administrationId');
@@ -292,69 +331,117 @@ final class AnnualAccountsReportGenerator extends AbstractDocumentReportGenerato
 
 		$from = substr($this->str($statement, 'reportingPeriodStart'), 0, 10);
 		$to = substr($this->str($statement, 'reportingPeriodEnd'), 0, 10);
-		if ($calculator instanceof CashFlowCalculator === false || $administrationId === '' || $from === '' || $to === '') {
-			return;
+		if ($administrationId === '' || $from === '' || $to === '') {
+			return null;
 		}
 
-		$section->addTextBreak(1);
-		$this->addHeading($section, 'Kasstroomoverzicht');
-		try {
-			$flow = $calculator->between(administrationId: $administrationId, from: $from, to: $to);
-		} catch (Throwable $e) {
-			$this->addNote($section, 'Het kasstroomoverzicht kon niet worden berekend.');
-			return;
-		}
+		return ['administrationId' => $administrationId, 'from' => $from, 'to' => $to];
+	}//end cashFlowWindow()
 
-		$sections = [
-			'operating' => [CashFlowCalculator::SECTION_LABELS['operating'], 'Totaal operationeel'],
-			'investing' => [CashFlowCalculator::SECTION_LABELS['investing'], 'Totaal investeringen'],
-			'financing' => [CashFlowCalculator::SECTION_LABELS['financing'], 'Totaal financiering'],
-			'unclassified' => [CashFlowCalculator::SECTION_LABELS['unclassified'], 'Totaal niet ingedeeld'],
-		];
-		foreach ($sections as $key => [$head, $totalLabel]) {
-			$rows = (array)($flow[$key]['rows'] ?? []);
+	/**
+	 * One amount table per cash flow section; the unclassified one only when it has rows.
+	 *
+	 * @param ReportSection        $section The section.
+	 * @param array<string, mixed> $view    Keys flow (the cash flow statement) and currency (the presentation currency).
+	 *
+	 * @return void
+	 */
+	private function addCashFlowSections(ReportSection $section, array $view): void {
+		foreach (self::CASH_FLOW_TOTAL_LABELS as $key => $totalLabel) {
+			$rows = (array)($view['flow'][$key]['rows'] ?? []);
 			if ($key === 'unclassified' && $rows === []) {
 				continue;
 			}
 
-			$lines = array_map(static fn (array $row): array => ['label' => (string)$row['label'], 'amount' => (float)$row['amount']], $rows);
-			$this->addAmountTable(
-				section: $section,
-				heads: [$head, 'Bedrag'],
-				lines: $lines,
-				footer: ['total' => ['label' => $totalLabel, 'amount' => (float)($flow[$key]['total'] ?? 0.0)], 'currency' => $currency]
-			);
+			$footer = ['total' => self::totalLine(label: $totalLabel, amount: ($view['flow'][$key]['total'] ?? 0.0)), 'currency' => $view['currency']];
+			$this->addAmountTable(section: $section, heads: [CashFlowCalculator::SECTION_LABELS[$key], 'Bedrag'], lines: self::cashLines(rows: $rows), footer: $footer);
 			$section->addTextBreak(1);
 		}
+	}//end addCashFlowSections()
 
+	/**
+	 * The rows of a cash flow section as label and amount lines.
+	 *
+	 * @param array<int, array<string, mixed>> $rows The section's rows.
+	 *
+	 * @return list<array{label: string, amount: float}>
+	 */
+	private static function cashLines(array $rows): array {
+		return array_map(static fn (array $row): array => ['label' => (string)$row['label'], 'amount' => (float)$row['amount']], array_values($rows));
+	}//end cashLines()
+
+	/**
+	 * A total line of an amount table.
+	 *
+	 * @param string $label  The label.
+	 * @param mixed  $amount The amount.
+	 *
+	 * @return array{label: string, amount: float}
+	 */
+	private static function totalLine(string $label, mixed $amount): array {
+		return ['label' => $label, 'amount' => (float)$amount];
+	}//end totalLine()
+
+	/**
+	 * The reconciliation of the cash at the start and the end of the period.
+	 *
+	 * @param ReportSection        $section The section.
+	 * @param array<string, mixed> $view    Keys flow (the cash flow statement) and currency (the presentation currency).
+	 *
+	 * @return void
+	 */
+	private function addCashReconciliation(ReportSection $section, array $view): void {
+		$cashChange = (float)($view['flow']['totals']['cashChange'] ?? 0.0);
+		$this->addAmountTable(
+			section: $section,
+			heads: ['Aansluiting liquide middelen', 'Bedrag'],
+			lines: self::reconciliationLines(flow: $view['flow']),
+			footer: ['total' => ['label' => CashFlowCalculator::CASH_CHANGE_LABEL, 'amount' => $cashChange], 'currency' => $view['currency']]
+		);
+	}//end addCashReconciliation()
+
+	/**
+	 * The reconciliation lines: cash at the start and the end, the net cash flow and a difference when there is one.
+	 *
+	 * @param array<string, mixed> $flow The cash flow statement.
+	 *
+	 * @return list<array{label: string, amount: float}>
+	 */
+	private static function reconciliationLines(array $flow): array {
 		$totals = (array)($flow['totals'] ?? []);
-		$reconciliation = [
+		$lines = [
 			['label' => 'Liquide middelen begin', 'amount' => (float)($flow['cash']['opening'] ?? 0.0)],
 			['label' => 'Liquide middelen einde', 'amount' => (float)($flow['cash']['closing'] ?? 0.0)],
 			['label' => 'Netto kasstroom', 'amount' => (float)($totals['netCashFlow'] ?? 0.0)],
 		];
 		if (abs((float)($totals['difference'] ?? 0.0)) >= 0.005) {
-			$reconciliation[] = ['label' => 'Verschil', 'amount' => (float)$totals['difference']];
+			$lines[] = ['label' => 'Verschil', 'amount' => (float)$totals['difference']];
 		}
 
-		$this->addAmountTable(
-			section: $section,
-			heads: ['Aansluiting liquide middelen', 'Bedrag'],
-			lines: $reconciliation,
-			footer: ['total' => ['label' => CashFlowCalculator::CASH_CHANGE_LABEL, 'amount' => (float)($totals['cashChange'] ?? 0.0)], 'currency' => $currency]
-		);
+		return $lines;
+	}//end reconciliationLines()
 
+	/**
+	 * Keep the cash flow statement as a record; the document stands without it.
+	 *
+	 * @param string               $administrationId The administration.
+	 * @param array<string, mixed> $view             Keys flow (the cash flow statement) and currency (the presentation currency).
+	 *
+	 * @return void
+	 */
+	private function storeCashFlow(string $administrationId, array $view): void {
 		$record = $this->resolve(class: CashFlowStatementRecord::class);
-		if ($record instanceof CashFlowStatementRecord) {
-			try {
-				$record->store(administrationId: $administrationId, statement: $flow, currency: $currency);
-			} catch (Throwable $e) {
-				// The document stands without the record; the register refusal is logged by the store.
-				return;
-			}
+		if ($record instanceof CashFlowStatementRecord === false) {
+			return;
 		}
 
-	}//end buildCashFlow()
+		try {
+			$record->store(administrationId: $administrationId, statement: $view['flow'], currency: $view['currency']);
+		} catch (Throwable $e) {
+			// The document stands without the record; the register refusal is logged by the store.
+			return;
+		}
+	}//end storeCashFlow()
 
 	/**
 	 * A service from the container, or null when it cannot be resolved.

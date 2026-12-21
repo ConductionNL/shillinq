@@ -42,6 +42,7 @@ final class OssIossChecksBehaviourTest extends TestCase {
 			'distribution map without numeric amount falls to lines' => [$rt, $rate, ['perCountryDistribution' => ['FR' => 'x'], 'lineItems' => [['countryCode' => 'BE', 'vatAmount' => 21]]], true],
 			'line items only' => [$rt, $rate, ['lineItems' => ['skip', ['countryCode' => ' ', 'vatAmount' => 5], ['countryCode' => 'DE', 'vatAmount' => '19']]], true],
 			'line items without VAT amount' => [$rt, $rate, ['lineItems' => [['countryCode' => 'DE', 'vatAmount' => 'n/a']]], false],
+			'distribution map with a blank country key falls to no VAT' => [$rt, $rate, ['perCountryDistribution' => [' ' => '20.00']], false],
 			'line items not a list' => [$rt, $rate, ['perCountryDistribution' => 'DE', 'lineItems' => 'DE'], false],
 			'nothing per country' => [$rt, $rate, [], false],
 			'quarter Q4' => [$rt, 'oss-single-quarterly-return', ['periodQuarter' => 'Q4'], true],

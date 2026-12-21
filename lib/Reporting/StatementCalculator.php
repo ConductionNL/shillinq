@@ -384,20 +384,12 @@ class StatementCalculator {
 	 * @spec openspec/changes/archive/2026-11-24-reporting-cash-flow-statement/tasks.md#task-3.1
 	 */
 	public function linesBetween(string $administrationId, array $accounts, string $class, array $period): array {
-		$from = (string)$period['from'];
-		$to   = (string)$period['to'];
 		$wanted = array_fill_keys(array_map('strval', $accounts), true);
 		$names = $this->accountRows(administrationId: $administrationId);
 		$lines = [];
 		$total = 0.0;
 		foreach ($this->countingLines(administrationId: $administrationId) as $line) {
-			if ($line['closing'] === true || $line['date'] > $to || ($from !== '' && $line['date'] < $from)) {
-				continue;
-			}
-
-			if (($wanted !== [] && isset($wanted[$line['account']]) === false)
-				|| ($class !== '' && $line['class'] !== $class)
-			) {
+			if (self::inPeriod(line: $line, period: $period) === false || self::inScope(line: $line, scope: ['wanted' => $wanted, 'class' => $class]) === false) {
 				continue;
 			}
 
@@ -414,6 +406,35 @@ class StatementCalculator {
 
 		return ['lines' => $lines, 'total' => self::round(value: $total)];
 	}//end linesBetween()
+
+	/**
+	 * Whether a counting line falls inside the period and is not a closing line.
+	 *
+	 * @param array<string, mixed> $line   The counting line.
+	 * @param array<string, mixed> $period Keys from, to (YYYY-MM-DD; an empty from is open).
+	 *
+	 * @return bool
+	 */
+	private static function inPeriod(array $line, array $period): bool {
+		$from = (string)$period['from'];
+		return $line['closing'] !== true && $line['date'] <= (string)$period['to'] && ($from === '' || $line['date'] >= $from);
+	}//end inPeriod()
+
+	/**
+	 * Whether a counting line is on a wanted account (none given: any) and of the wanted class (empty: any).
+	 *
+	 * @param array<string, mixed> $line  The counting line.
+	 * @param array<string, mixed> $scope Keys wanted (account numbers as keys) and class.
+	 *
+	 * @return bool
+	 */
+	private static function inScope(array $line, array $scope): bool {
+		if ($scope['wanted'] !== [] && isset($scope['wanted'][$line['account']]) === false) {
+			return false;
+		}
+
+		return $scope['class'] === '' || $line['class'] === $scope['class'];
+	}//end inScope()
 
 	/**
 	 * The key that opens the posted lines behind one account figure.

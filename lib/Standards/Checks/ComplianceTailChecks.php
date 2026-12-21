@@ -792,22 +792,28 @@ class ComplianceTailChecks implements CheckProvider, SeedsObjects {
 			return false;
 		}
 
-		// No invoice line shows a positive VAT rate (no VAT shown separately).
-		foreach (InvoiceParts::lines($o) as $line) {
-			if (is_numeric($line['vatRate'] ?? null) === true && ((float)$line['vatRate']) > 0.0) {
-				return false;
-			}
-		}
-
-		// No breakdown group shows a positive tax amount.
-		foreach (InvoiceParts::vatBreakdown($o) as $group) {
-			if (is_numeric($group['taxAmount'] ?? null) === true && ((float)$group['taxAmount']) > 0.0) {
-				return false;
-			}
-		}
-
-		return true;
+		// No invoice line and no breakdown group shows a positive VAT rate or tax amount.
+		return self::anyPositive(rows: InvoiceParts::lines($o), key: 'vatRate') === false
+			&& self::anyPositive(rows: InvoiceParts::vatBreakdown($o), key: 'taxAmount') === false;
 	}//end marginNoSeparateVat()
+
+	/**
+	 * Whether any row carries a positive numeric value under a key.
+	 *
+	 * @param iterable<mixed> $rows The rows.
+	 * @param string          $key  The key to read.
+	 *
+	 * @return bool
+	 */
+	private static function anyPositive(iterable $rows, string $key): bool {
+		foreach ($rows as $row) {
+			if (is_numeric($row[$key] ?? null) === true && ((float)$row[$key]) > 0.0) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end anyPositive()
 
 	// ===================== SAF-T structure helpers =====================
 

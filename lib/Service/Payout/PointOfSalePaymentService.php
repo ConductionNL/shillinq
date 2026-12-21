@@ -216,18 +216,20 @@ class PointOfSalePaymentService {
 			return null;
 		}
 
-		$rows = $this->objectService
-			->setRegister($this->registerLocation->getRegisterSlug())
-			->setSchema('PaymentDevice')
-			->findAll(['filters' => ['userId' => $userId], 'limit' => 20]);
-		$general = null;
-		foreach ($rows as $row) {
-			$device = ObjectIdentifier::recordWithId(candidate: $row);
-			// The filter is re-checked: a filter the query layer ignores must not hand out another user's phone.
-			if ($device === null || (string)($device['userId'] ?? '') !== $userId || trim((string)($device['deviceId'] ?? '')) === '') {
-				continue;
-			}
+		return $this->deviceInScope(devices: $this->devicesOf(userId: $userId), administrationId: $administrationId);
+	}//end deviceOf()
 
+	/**
+	 * The device scoped to the administration, else the first device for every administration.
+	 *
+	 * @param list<array<string, mixed>> $devices          The user's devices.
+	 * @param string                     $administrationId The administration.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function deviceInScope(array $devices, string $administrationId): ?array {
+		$general = null;
+		foreach ($devices as $device) {
 			$scope = trim((string)($device['administrationId'] ?? ''));
 			if ($scope === $administrationId) {
 				return $device;
@@ -239,7 +241,31 @@ class PointOfSalePaymentService {
 		}
 
 		return $general;
-	}//end deviceOf()
+	}//end deviceInScope()
+
+	/**
+	 * The user's payment devices that carry an id.
+	 *
+	 * @param string $userId The user.
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private function devicesOf(string $userId): array {
+		$rows = $this->objectService
+			->setRegister($this->registerLocation->getRegisterSlug())
+			->setSchema('PaymentDevice')
+			->findAll(['filters' => ['userId' => $userId], 'limit' => 20]);
+		$devices = [];
+		foreach ($rows as $row) {
+			$device = ObjectIdentifier::recordWithId(candidate: $row);
+			// The filter is re-checked: a filter the query layer ignores must not hand out another user's phone.
+			if ($device !== null && (string)($device['userId'] ?? '') === $userId && trim((string)($device['deviceId'] ?? '')) !== '') {
+				$devices[] = $device;
+			}
+		}
+
+		return $devices;
+	}//end devicesOf()
 
 	/**
 	 * What is still open on an invoice, rounded to cents.
