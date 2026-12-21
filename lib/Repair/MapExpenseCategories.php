@@ -186,11 +186,7 @@ final class MapExpenseCategories implements IRepairStep {
 	 * @return array{mapped: int, unmatched: list<string>} The receipts mapped and the ones left uncategorised.
 	 */
 	private function mapReceipts(array $aliases): array {
-		$byAdministration = [];
-		foreach ($this->rows(schema: 'ExpenseCategory') as $category) {
-			$byAdministration[(string)($category['administrationId'] ?? '')][] = $category;
-		}
-
+		$byAdministration = $this->categoriesByAdministration();
 		$mapped = 0;
 		$unmatched = [];
 		foreach ($this->rows(schema: 'Receipt') as $receipt) {
@@ -212,6 +208,20 @@ final class MapExpenseCategories implements IRepairStep {
 
 		return ['mapped' => $mapped, 'unmatched' => $unmatched];
 	}//end mapReceipts()
+
+	/**
+	 * The expense categories grouped by their administration id.
+	 *
+	 * @return array<string, list<array<string, mixed>>>
+	 */
+	private function categoriesByAdministration(): array {
+		$byAdministration = [];
+		foreach ($this->rows(schema: 'ExpenseCategory') as $category) {
+			$byAdministration[(string)($category['administrationId'] ?? '')][] = $category;
+		}
+
+		return $byAdministration;
+	}//end categoriesByAdministration()
 
 	/**
 	 * The code a receipt's free-text category maps onto: null when nothing matches, '' when the receipt is left alone.
