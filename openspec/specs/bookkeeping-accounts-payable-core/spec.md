@@ -454,6 +454,7 @@ the consolidated module's own pages replace them. This uses the
 per-leaf route registration is added.
 
 #### Scenario: Single AP group with clean labels
+@e2e exclude covered by tests/Unit/Scenario/AccountsPayableNavigationScenariosTest.php::testNavigationShowsOneApGroupWithCleanLabelsAndNoLegacyLeaves (phpunit)
 
 - **WHEN** an operator opens the Bookkeeping menu
 - **THEN** exactly one "Accounts Payable" group is shown (no "(T2)" suffix)
