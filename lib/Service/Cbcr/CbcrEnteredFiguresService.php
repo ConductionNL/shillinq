@@ -158,7 +158,7 @@ class CbcrEnteredFiguresService {
 		$byName = array_combine(array_map('strtolower', $known), $known);
 		$input  = [];
 		foreach ((array)preg_split('/\R/', $text) as $number => $line) {
-			$cells = array_map(static fn (string $cell): string => trim($cell, " \t\"'"), (array)preg_split('/[,;\t]/', (string)$line, 2));
+			$cells = array_map(static fn (mixed $cell): string => trim((string)$cell, " \t\"'"), (array)preg_split('/[,;\t]/', (string)$line, 2));
 			$name  = strtolower($cells[0] ?? '');
 			if ($name === '' || ($number === 0 && in_array($name, ['figure', 'name', 'field', 'cijfer'], true) === true)) {
 				continue;

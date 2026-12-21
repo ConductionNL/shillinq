@@ -101,6 +101,8 @@ The email is sent via openconnector email channel using templates from `bookings
   - `DESCRIPTION: {appointmentNotes}` (if present)
   - `ATTACH;FMTTYPE=text/calendar` property with ICS file reference
 
+@e2e exclude covered by tests/Unit/Service/IcsServiceTest.php::testTheIcsOfAnAmsterdamAppointmentIsRfc5545Compliant (phpunit)
+
 ### Requirement: REQ-BCF-004: Appointment SHALL transition from `pending_confirmation` to `confirmed` on token validation
 
 When a customer redeems a confirmation token (via web link or calendar app), the appointment's status MUST transition from `pending_confirmation` to `confirmed`. The transition is guarded by token validation (expiration check, status check).
@@ -171,6 +173,8 @@ Appointments in `pending_confirmation` status with confirmationDeadline in the p
   - confirmationDeadline: 2026-05-20T23:59:59Z (in the past)
 - **WHEN** the background job runs
 - **THEN** the appointment MUST remain `confirmed` (no change)
+
+@e2e exclude covered by tests/Unit/Service/AppointmentConfirmationServiceTest.php::testCancelExpiredLeavesConfirmedAppointments (phpunit)
 
 ### Requirement: REQ-BCF-006: Confirmation token resend MUST generate a new token with fresh expiration
 
@@ -278,6 +282,8 @@ Timezone identifiers MUST use IANA timezone names (e.g., "Europe/Amsterdam", "Am
   - Include `VTIMEZONE` block with TZID=Europe/Amsterdam
   - Contain DAYLIGHT and STANDARD rules with correct offsets and transition dates
   - Use `DTSTART;TZID=Europe/Amsterdam:20260522T143000` (not UTC)
+
+@e2e exclude covered by tests/Unit/Service/IcsServiceTest.php::testTheAmsterdamVtimezoneCarriesBothRulesWithOffsetsAndTransitions (phpunit)
 
 #### Scenario: Email displays appointment in customer timezone
 

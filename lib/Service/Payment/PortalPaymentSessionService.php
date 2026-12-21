@@ -53,13 +53,9 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Service\Payment;
 
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Shillinq\Kernel\AppIdentity;
 use OCA\Shillinq\Kernel\Contracts\PortalPaymentSessionServiceInterface;
 use OCA\Shillinq\Portal\PortalSubjectResolver;
-use OCA\Shillinq\Util\ObjectIdentifier;
-use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
 use OCP\IURLGenerator;
 use Psr\Container\ContainerInterface;
@@ -84,28 +80,6 @@ class PortalPaymentSessionService implements PortalPaymentSessionServiceInterfac
 	 * keeps its existing zero-compile-time-coupling convention.
 	 */
 	private const OBJECT_SERVICE = 'OCA\\OpenRegister\\Service\\ObjectService';
-
-	/**
-	 * The shillinq register slug.
-	 */
-	private const REGISTER = 'shillinq';
-
-	/**
-	 * The AR invoice schema.
-	 */
-	private const SCHEMA_AR_INVOICE = 'ARInvoice';
-
-	/**
-	 * The payment-request schema.
-	 */
-	private const SCHEMA_PAYMENT_REQUEST = 'PaymentRequest';
-
-	/**
-	 * ARInvoice states a debtor may still pay against (design.md / REQ-SPPI-003).
-	 *
-	 * @var array<int, string>
-	 */
-	private const PAYABLE_STATES = ['issued', 'partially-paid', 'overdue'];
 
 	/**
 	 * The audiences this flow serves: customers, and parents paying a school
@@ -163,6 +137,7 @@ class PortalPaymentSessionService implements PortalPaymentSessionServiceInterfac
 	 * @param LoggerInterface $logger Logger (never receives PSP/PII detail).
 	 * @param PortalSubjectResolver $subjects The ownership chain shared with the decline receiver.
 	 * @param PayLinkService|null $payLinks Verifies the signed pay link of an invoice; without it no pay token is accepted.
+	 * @param PaymentRecords $records The record rules and the payment request and invoice reads and writes.
 	 */
 	public function __construct(
 		private readonly ContainerInterface $container,
@@ -172,6 +147,7 @@ class PortalPaymentSessionService implements PortalPaymentSessionServiceInterfac
 		private readonly LoggerInterface $logger,
 		private readonly PortalSubjectResolver $subjects = new PortalSubjectResolver(),
 		private readonly ?PayLinkService $payLinks = null,
+		private readonly PaymentRecords $records = new PaymentRecords(),
 	) {
 	}//end __construct()
 
@@ -257,31 +233,32 @@ class PortalPaymentSessionService implements PortalPaymentSessionServiceInterfac
 	 */
 	private function payTokenChain(object $objectService, array $signed): PortalPaymentSessionResult {
 		$lookup  = new PaymentTargetLookup(objectService: $objectService, targetId: $signed['invoiceId'], kind: PortalPaymentTarget::INVOICE);
-		$invoice = $this->invoiceById(lookup: $lookup);
+		$invoice = $this->records->invoiceById(lookup: $lookup);
 		if ($invoice === null || (string)($invoice['administrationId'] ?? '') !== $signed['administrationId']) {
 			return PortalPaymentSessionResult::forbidden();
 		}
 
-		$invoice = $this->withTargetId(record: $invoice, targetId: $signed['invoiceId']);
+		$invoice = $this->records->withTargetId(record: $invoice, targetId: $signed['invoiceId']);
 		$state   = (string)($invoice['lifecycleState'] ?? ($invoice['state'] ?? ''));
 		if (in_array($state, self::SETTLED_STATES, true) === true) {
 			return PortalPaymentSessionResult::paid();
 		}
 
-		if (in_array($state, self::PAYABLE_STATES, true) === false) {
+		if (in_array($state, PaymentRecords::PAYABLE_STATES, true) === false) {
 			return PortalPaymentSessionResult::forbidden();
 		}
 
-		$paymentRequest = $this->mintOrReusePaymentRequest(objectService: $objectService, invoice: $invoice);
+		$paymentRequest = $this->records->mintOrReusePaymentRequest(objectService: $objectService, invoice: $invoice, gateway: self::GATEWAY);
 		$liveCheckout   = self::unexpiredCheckout(paymentRequest: $paymentRequest);
 		if ($liveCheckout !== null) {
 			return PortalPaymentSessionResult::success(checkoutUrl: $liveCheckout);
 		}
 
 		$session = $this->provider->createSession($this->buildSessionRequest(invoice: $invoice, paymentRequest: $paymentRequest));
-		$this->persistPaymentIntentId(
+		$this->records->persistPaymentIntentId(
 			objectService: $objectService,
 			paymentRequest: $paymentRequest,
+			paymentIntentId: $session->paymentIntentId,
 			session: $session,
 		);
 		if ($session->dormant === true) {
@@ -416,9 +393,10 @@ class PortalPaymentSessionService implements PortalPaymentSessionServiceInterfac
 		}
 
 		$session = $this->provider->createSession($prepared['session']);
-		$this->persistPaymentIntentId(
+		$this->records->persistPaymentIntentId(
 			objectService: $lookup->objectService,
 			paymentRequest: $prepared['request'],
+			paymentIntentId: $session->paymentIntentId,
 			session: $session,
 		);
 		return $session;
@@ -505,12 +483,12 @@ class PortalPaymentSessionService implements PortalPaymentSessionServiceInterfac
 	 * @spec openspec/specs/portal-payment-initiation/spec.md (REQ-SPPI-003, REQ-SPPI-004)
 	 */
 	private function prepareInvoice(PaymentTargetLookup $lookup, string $customerMasterId): ?array {
-		$invoice = $this->findOwnedPayableInvoice(lookup: $lookup, customerMasterId: $customerMasterId);
+		$invoice = $this->records->findOwnedPayableInvoice(lookup: $lookup, customerMasterId: $customerMasterId);
 		if ($invoice === null) {
 			return null;
 		}
 
-		$paymentRequest = $this->mintOrReusePaymentRequest(objectService: $lookup->objectService, invoice: $invoice);
+		$paymentRequest = $this->records->mintOrReusePaymentRequest(objectService: $lookup->objectService, invoice: $invoice, gateway: self::GATEWAY);
 
 		return [
 			'request' => $paymentRequest,
@@ -535,8 +513,8 @@ class PortalPaymentSessionService implements PortalPaymentSessionServiceInterfac
 	 * @spec openspec/changes/arinvoice-lines-and-portal-amounts/specs/portal-payment-initiation/spec.md (REQ-SPPI-008)
 	 */
 	private function prepareRequest(PaymentTargetLookup $lookup, string $customerMasterId): ?array {
-		$request = $this->loadPaymentRequest(lookup: $lookup);
-		if ($request === null || $this->isPayableRequestOf(request: $request, customerMasterId: $customerMasterId) === false) {
+		$request = $this->records->loadPaymentRequest(lookup: $lookup);
+		if ($request === null || $this->records->isPayableRequestOf(request: $request, customerMasterId: $customerMasterId) === false) {
 			return null;
 		}
 
@@ -561,7 +539,7 @@ class PortalPaymentSessionService implements PortalPaymentSessionServiceInterfac
 	 * @spec openspec/changes/archive/2026-12-07-leges-at-intake/tasks.md#task-2.2
 	 */
 	private function prepareApplicantRequest(PaymentTargetLookup $lookup, string $subjectRef): ?array {
-		$request = $this->loadPaymentRequest(lookup: $lookup);
+		$request = $this->records->loadPaymentRequest(lookup: $lookup);
 		if ($request === null
 			|| $subjectRef === ''
 			|| (string)($request['portalSubject'] ?? '') !== $subjectRef
@@ -578,78 +556,6 @@ class PortalPaymentSessionService implements PortalPaymentSessionServiceInterfac
 	}//end prepareApplicantRequest()
 
 	/**
-	 * Load the target payment request, with its id.
-	 *
-	 * @param PaymentTargetLookup $lookup The target lookup.
-	 *
-	 * @return array<string, mixed>|null Null when missing.
-	 */
-	private function loadPaymentRequest(PaymentTargetLookup $lookup): ?array {
-		$request = ObjectIdentifier::recordWithId(candidate: $this->findPaymentRequest(lookup: $lookup));
-		if ($request === null) {
-			return null;
-		}
-
-		return $this->withTargetId(record: $request, targetId: $lookup->targetId);
-	}//end loadPaymentRequest()
-
-	/**
-	 * Read the target payment request with `find()` by uuid: a `findAll()`
-	 * filter on `id` addresses a JSON property and matches nothing.
-	 *
-	 * @param PaymentTargetLookup $lookup The target lookup.
-	 *
-	 * @return mixed The found object, or null when the read fails.
-	 */
-	private function findPaymentRequest(PaymentTargetLookup $lookup): mixed {
-		try {
-			return ObjectIdentifier::findScoped(
-				scoped: $lookup->objectService->setRegister(self::REGISTER)->setSchema(self::SCHEMA_PAYMENT_REQUEST),
-				id: $lookup->targetId,
-				named: ['_rbac' => false, '_multitenancy' => false]
-			);
-		} catch (Throwable $notFound) {
-			return null;
-		}
-	}//end findPaymentRequest()
-
-	/**
-	 * A record read by the target id, given that id when it carries none.
-	 *
-	 * @param array<string, mixed> $record The record.
-	 * @param string $targetId The target id.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function withTargetId(array $record, string $targetId): array {
-		if ((string)($record['id'] ?? '') === '') {
-			$record['id'] = $targetId;
-		}
-
-		return $record;
-	}//end withTargetId()
-
-	/**
-	 * Whether the request is the subject's own pending request without an invoice.
-	 *
-	 * @param array<string, mixed> $request The PaymentRequest.
-	 * @param string $customerMasterId The verified owner.
-	 *
-	 * @return bool
-	 */
-	private function isPayableRequestOf(array $request, string $customerMasterId): bool {
-		$owner = (string)($request['customerId'] ?? ($request['debtor']['customerMasterId'] ?? ''));
-		if ($owner !== $customerMasterId
-			|| (string)($request['invoiceReference'] ?? '') !== ''
-			|| (string)($request['state'] ?? '') !== 'pending'
-		) {
-			return false;
-		}
-
-		return true;
-	}//end isPayableRequestOf()
-
-	/**
 	 * The provider session for a request without an invoice: its own amount.
 	 *
 	 * @param array<string, mixed> $request The payable PaymentRequest.
@@ -660,326 +566,15 @@ class PortalPaymentSessionService implements PortalPaymentSessionServiceInterfac
 	 */
 	private function requestSession(array $request): PaymentSessionRequest {
 		return new PaymentSessionRequest(
-			amount: $this->chargeableAmount(request: $request),
+			amount: $this->records->chargeableAmount(request: $request),
 			currency: (string)($request['currency'] ?? 'EUR'),
-			description: $this->requestDescription(request: $request),
+			description: $this->records->requestDescription(request: $request),
 			redirectUrl: $this->resolveRedirectUrl(),
 			webhookUrl: $this->urlGenerator->linkToRouteAbsolute(self::WEBHOOK_ROUTE, ['gateway' => self::GATEWAY]),
 			method: 'ideal',
-			metadata: $this->requestMetadata(request: $request),
+			metadata: $this->records->requestMetadata(request: $request),
 		);
 	}//end requestSession()
-
-	/**
-	 * The request's amount, refused when it is not a positive number.
-	 *
-	 * @param array<string, mixed> $request The PaymentRequest.
-	 *
-	 * @return float
-	 *
-	 * @throws RuntimeException When the request carries no chargeable amount.
-	 */
-	private function chargeableAmount(array $request): float {
-		$amount = ($request['amount'] ?? null);
-		if (is_bool($amount) === true || is_numeric($amount) === false || (float)$amount <= 0.0) {
-			throw new RuntimeException('This payment request carries no amount that can be charged, so no payment session was opened.');
-		}
-
-		return (float)$amount;
-	}//end chargeableAmount()
-
-	/**
-	 * The request's description, or "Payment request" when it has none.
-	 *
-	 * @param array<string, mixed> $request The PaymentRequest.
-	 *
-	 * @return string
-	 */
-	private function requestDescription(array $request): string {
-		$description = trim((string)($request['description'] ?? ''));
-		if ($description === '') {
-			$description = 'Payment request';
-		}
-
-		return $description;
-	}//end requestDescription()
-
-	/**
-	 * The session metadata of a request without an invoice.
-	 *
-	 * @param array<string, mixed> $request The PaymentRequest, with its id.
-	 *
-	 * @return array<string, string>
-	 */
-	private function requestMetadata(array $request): array {
-		return [
-			'paymentRequestId' => (string)$request['id'],
-			'administrationId' => (string)($request['administrationId'] ?? ''),
-			'correlationId' => (string)$request['id'],
-		];
-	}//end requestMetadata()
-
-	/**
-	 * Resolve the target ARInvoice: id/slug match AND owned by the verified
-	 * customerMasterId AND in a payable state. A foreign owner, a non-payable
-	 * state and a non-existent id all collapse to the SAME null (no existence
-	 * oracle, REQ-SPPI-003).
-	 *
-	 * @param PaymentTargetLookup $lookup The target lookup (the client-supplied opaque id/slug).
-	 * @param string $customerMasterId The verified owner (never from the request).
-	 *
-	 * @return array<string, mixed>|null
-	 *
-	 * @spec openspec/specs/portal-payment-initiation/spec.md (REQ-SPPI-003)
-	 * @spec openspec/changes/billing-inherited-defects/specs/portal-payment-initiation/spec.md (REQ-SPPI-011)
-	 */
-	private function findOwnedPayableInvoice(PaymentTargetLookup $lookup, string $customerMasterId): ?array {
-		$invoice = $this->invoiceById(lookup: $lookup) ?? $this->invoiceBySlug(lookup: $lookup, customerMasterId: $customerMasterId);
-		if ($invoice === null) {
-			return null;
-		}
-
-		$invoice = $this->withTargetId(record: $invoice, targetId: $lookup->targetId);
-		if ($this->isPayableInvoiceOf(invoice: $invoice, customerMasterId: $customerMasterId) === false) {
-			return null;
-		}
-
-		return $invoice;
-	}//end findOwnedPayableInvoice()
-
-	/**
-	 * Read the target invoice by id with `find()`: a `findAll()` filter on
-	 * `id` addresses a JSON property, matches nothing in OpenRegister, and made
-	 * every invoice addressed by its uuid unpayable. A miss
-	 * (DoesNotExistException) is null; any other read failure propagates as a
-	 * downstream error.
-	 *
-	 * @param PaymentTargetLookup $lookup The target lookup.
-	 *
-	 * @return array<string, mixed>|null
-	 */
-	private function invoiceById(PaymentTargetLookup $lookup): ?array {
-		try {
-			return ObjectIdentifier::recordWithId(
-				candidate: ObjectIdentifier::findScoped(
-					scoped: $lookup->objectService->setRegister(self::REGISTER)->setSchema(self::SCHEMA_AR_INVOICE),
-					id: $lookup->targetId,
-					named: ['_rbac' => false, '_multitenancy' => false]
-				)
-			);
-		} catch (DoesNotExistException $notFound) {
-			return null;
-		}
-	}//end invoiceById()
-
-	/**
-	 * Fall through to the invoice's `slug` property, restricted to the verified owner.
-	 *
-	 * @param PaymentTargetLookup $lookup The target lookup.
-	 * @param string $customerMasterId The verified owner.
-	 *
-	 * @return array<string, mixed>|null
-	 */
-	private function invoiceBySlug(PaymentTargetLookup $lookup, string $customerMasterId): ?array {
-		$rows = $this->invoiceSlugRows(lookup: $lookup, customerMasterId: $customerMasterId);
-		if (is_array($rows) === true && empty($rows) === false) {
-			return ObjectIdentifier::recordWithId(candidate: $rows[0]);
-		}
-
-		return null;
-	}//end invoiceBySlug()
-
-	/**
-	 * Query the owner's invoices by slug (at most one).
-	 *
-	 * @param PaymentTargetLookup $lookup The target lookup.
-	 * @param string $customerMasterId The verified owner.
-	 *
-	 * @return mixed The ObjectService result.
-	 */
-	private function invoiceSlugRows(PaymentTargetLookup $lookup, string $customerMasterId): mixed {
-		return $lookup->objectService
-			->setRegister(self::REGISTER)
-			->setSchema(self::SCHEMA_AR_INVOICE)
-			->findAll(
-				config: $this->invoiceSlugQuery(targetId: $lookup->targetId, customerMasterId: $customerMasterId),
-				_rbac: false,
-				_multitenancy: false,
-			);
-	}//end invoiceSlugRows()
-
-	/**
-	 * The slug query of an owner's invoice.
-	 *
-	 * @param string $targetId The opaque slug.
-	 * @param string $customerMasterId The verified owner.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function invoiceSlugQuery(string $targetId, string $customerMasterId): array {
-		return [
-			'filters' => [
-				'slug' => $targetId,
-				'customerId' => $customerMasterId,
-			],
-			'limit' => 1,
-		];
-	}//end invoiceSlugQuery()
-
-	/**
-	 * Whether the invoice is owned by the verified customer and in a payable state.
-	 *
-	 * ARInvoice's lifecycle field is `lifecycleState`; `state` is not a
-	 * property it declares, so reading only `state` found no invoice
-	 * payable at all (REQ-SCON-010).
-	 *
-	 * @param array<string, mixed> $invoice The ARInvoice.
-	 * @param string $customerMasterId The verified owner.
-	 *
-	 * @return bool
-	 */
-	private function isPayableInvoiceOf(array $invoice, string $customerMasterId): bool {
-		if ((string)($invoice['customerId'] ?? '') !== $customerMasterId) {
-			return false;
-		}
-
-		$state = (string)($invoice['lifecycleState'] ?? ($invoice['state'] ?? ''));
-		return in_array($state, self::PAYABLE_STATES, true);
-	}//end isPayableInvoiceOf()
-
-	/**
-	 * Mint a new PaymentRequest for the invoice, or reuse an existing pending
-	 * one (REQ-SPPI-002 idempotent initiation). Amount/currency are read from
-	 * the SERVER invoice, never from client input (REQ-SPPI-004).
-	 *
-	 * @param object $objectService OpenRegister's ObjectService.
-	 * @param array<string, mixed> $invoice The owned, payable ARInvoice row.
-	 *
-	 * @return array<string, mixed> The (possibly newly persisted) PaymentRequest row.
-	 *
-	 * @spec openspec/specs/portal-payment-initiation/spec.md (REQ-SPPI-002, REQ-SPPI-004)
-	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-010)
-	 */
-	private function mintOrReusePaymentRequest(object $objectService, array $invoice): array {
-		$pending = $this->pendingPaymentRequest(objectService: $objectService, invoiceKey: (string)($invoice['id'] ?? ''));
-		if ($pending !== null) {
-			return $pending;
-		}
-
-		$paymentRequest = $this->withContribution(paymentRequest: $this->newPaymentRequest(invoice: $invoice), invoice: $invoice);
-
-		$saved = $objectService->saveObject(
-			object: $paymentRequest,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: self::SCHEMA_PAYMENT_REQUEST)),
-			_rbac: false,
-			_multitenancy: false
-		);
-
-		// The saved ObjectEntity cast to an array would carry its protected
-		// properties, not the request's fields and id.
-		return (ObjectIdentifier::recordWithId(candidate: $saved) ?? (array)$saved);
-	}//end mintOrReusePaymentRequest()
-
-	/**
-	 * The invoice's existing pending PaymentRequest, or null when there is none.
-	 *
-	 * @param object $objectService OpenRegister's ObjectService.
-	 * @param string $invoiceKey    The ARInvoice id.
-	 *
-	 * @return array<string, mixed>|null
-	 */
-	private function pendingPaymentRequest(object $objectService, string $invoiceKey): array|null {
-		$pending = $objectService
-			->setRegister(self::REGISTER)
-			->setSchema(self::SCHEMA_PAYMENT_REQUEST)
-			->findAll(
-				config: ['filters' => ['invoiceReference' => $invoiceKey, 'state' => 'pending'], 'limit' => 1],
-				_rbac: false,
-				_multitenancy: false,
-			);
-
-		// OpenRegister answers with ObjectEntity rows; the caller reads the
-		// request's fields and id from a plain record (portal-employer-invoices task 2 live walk).
-		if (is_array($pending) === true && empty($pending) === false) {
-			return ObjectIdentifier::recordWithId(candidate: reset($pending));
-		}
-
-		return null;
-	}//end pendingPaymentRequest()
-
-	/**
-	 * A new pending PaymentRequest for the invoice's server-side amount.
-	 *
-	 * @param array<string, mixed> $invoice The owned, payable ARInvoice row.
-	 *
-	 * @return array<string, mixed>
-	 *
-	 * @throws RuntimeException When the invoice carries no chargeable amount.
-	 */
-	private function newPaymentRequest(array $invoice): array {
-		$amount = self::chargeableInvoiceAmount(invoice: $invoice);
-
-		return [
-			'invoiceReference' => (string)($invoice['id'] ?? ''),
-			'amount' => (float)$amount,
-			'currency' => (string)($invoice['currency'] ?? 'EUR'),
-			'paymentGateway' => self::GATEWAY,
-			'state' => 'pending',
-			'administrationId' => (string)($invoice['administrationId'] ?? ''),
-		];
-	}//end newPaymentRequest()
-
-	/**
-	 * 🔴 NEVER MINT A REQUEST FOR AN AMOUNT NOBODY COULD READ. A missing or
-	 * malformed `totalAmount` must not become 0.00 and send the citizen to a
-	 * checkout for nothing: a payment page for zero euro is worse than a page
-	 * that says the payment could not be started, because the person believes
-	 * they have paid. ARInvoice declares `grossAmount`; `totalAmount` is kept
-	 * first for the rows that carry it (REQ-SCON-010).
-	 *
-	 * @param array<string, mixed> $invoice The owned, payable ARInvoice row.
-	 *
-	 * @return mixed The numeric amount above zero.
-	 *
-	 * @throws RuntimeException When the invoice carries no chargeable amount.
-	 */
-	private static function chargeableInvoiceAmount(array $invoice): mixed {
-		$amount = ($invoice['totalAmount'] ?? ($invoice['grossAmount'] ?? null));
-		if (is_bool($amount) === true || is_numeric($amount) === false || (float)$amount <= 0.0) {
-			throw new RuntimeException(
-				'This invoice carries no amount that can be charged, so no payment session was opened.'
-			);
-		}
-
-		return $amount;
-	}//end chargeableInvoiceAmount()
-
-	/**
-	 * A fresh request for a school contribution (the raised one failed or
-	 * expired) keeps the reference to the chargeable, or the settled signal
-	 * would no longer name the owning app (REQ-SCON-010).
-	 *
-	 * @param array<string, mixed> $paymentRequest The new PaymentRequest.
-	 * @param array<string, mixed> $invoice        The owned, payable ARInvoice row.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function withContribution(array $paymentRequest, array $invoice): array {
-		$contribution = ($invoice['contribution'] ?? null);
-		if (is_array($contribution) === true && is_array($contribution['chargeable'] ?? null) === true) {
-			$paymentRequest += [
-				'subjectKind' => 'object',
-				'subject' => $contribution['chargeable'],
-				'beneficiary' => ($contribution['beneficiary'] ?? null),
-				'requestType' => 'contribution',
-				'voluntary' => (($contribution['voluntary'] ?? false) === true),
-				'raiseBatchId' => (string)($contribution['raiseBatchId'] ?? ''),
-				'debtor' => ['customerMasterId' => (string)($invoice['customerId'] ?? '')],
-			];
-		}
-
-		return $paymentRequest;
-	}//end withContribution()
 
 	/**
 	 * Build the provider-facing session request — amount/currency/description
@@ -1030,58 +625,6 @@ class PortalPaymentSessionService implements PortalPaymentSessionServiceInterfac
 
 		return $this->urlGenerator->getAbsoluteURL('/');
 	}//end resolveRedirectUrl()
-
-	/**
-	 * Persist the provider-assigned paymentIntentId onto the PaymentRequest,
-	 * stripping OR metadata keys before the roundtrip (mirrors the
-	 * fleet-reference receiver's normalise-then-save pattern). A live session
-	 * also stores its checkout link, the provider payment id and until when
-	 * the checkout can be used (receivables-payment-links D2); a dormant one
-	 * stores no link.
-	 *
-	 * @param object $objectService OpenRegister's ObjectService.
-	 * @param array<string, mixed> $paymentRequest The minted/reused PaymentRequest row.
-	 * @param PaymentSessionResult $session The provider session: its intent id, and its link when live.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/portal-payment-initiation/spec.md (REQ-SPPI-002)
-	 * @spec openspec/changes/receivables-payment-links/tasks.md#task-1.3
-	 */
-	private function persistPaymentIntentId(
-		object $objectService,
-		array $paymentRequest,
-		PaymentSessionResult $session
-	): void {
-		$uuid = (string)($paymentRequest['id'] ?? '');
-
-		$data = [];
-		foreach ($paymentRequest as $key => $value) {
-			if ($key === 'id' || str_starts_with((string)$key, '@') === true) {
-				continue;
-			}
-
-			$data[$key] = $value;
-		}
-
-		$data['paymentIntentId'] = $session->paymentIntentId;
-		$data = array_merge($data, PaymentLinkCreator::fieldsOf(session: $session));
-
-		$saveUuid = null;
-		if ($uuid !== '') {
-			$saveUuid = $uuid;
-		}
-
-		$objectService->saveObject(
-			object: $data,
-			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(register: self::REGISTER, schema: self::SCHEMA_PAYMENT_REQUEST),
-				uuid: $saveUuid
-			),
-			_rbac: false,
-			_multitenancy: false
-		);
-	}//end persistPaymentIntentId()
 
 	/**
 	 * Log a downstream failure without leaking exception internals to the

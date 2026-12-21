@@ -73,11 +73,21 @@ async function linkTheKvkSource(page: Page): Promise<void> {
 		const url = new URL(route.request().url())
 		if (url.pathname.endsWith('/suggest')) {
 			return route.fulfill({
-				json: { results: [{ identifier: ENECO.kvkNummer, label: `${ENECO.naam} (${ENECO.kvkNummer})` }] },
+				json: {
+					results: [
+						{
+							identifier: ENECO.kvkNummer,
+							label: `${ENECO.naam} (${ENECO.kvkNummer})`,
+						},
+					],
+				},
 			})
 		}
 		return route.fulfill({
-			json: { value: ENECO, provenance: { provider: 'kvk', readAt: new Date().toISOString() } },
+			json: {
+				value: ENECO,
+				provenance: { provider: 'kvk', readAt: new Date().toISOString() },
+			},
 		})
 	})
 }
@@ -89,18 +99,24 @@ async function linkTheKvkSource(page: Page): Promise<void> {
  * @param schema The schema slug the form saves into.
  * @return The posted bodies.
  */
-async function captureSave(page: Page, schema: string): Promise<Array<Record<string, unknown>>> {
+async function captureSave(
+	page: Page,
+	schema: string,
+): Promise<Array<Record<string, unknown>>> {
 	const posted: Array<Record<string, unknown>> = []
 	// The object store writes through /api/v1/objects/ now; match both paths.
-	await page.route(new RegExp(`/apps/openregister/api/(v1/)?objects/[^/]+/${schema}(/|\\?|$)`), (route: Route) => {
-		const request = route.request()
-		if (request.method() !== 'POST' && request.method() !== 'PUT') {
-			return route.fallback()
-		}
-		const body = request.postDataJSON() as Record<string, unknown>
-		posted.push(body)
-		return route.fulfill({ json: { ...body, id: `e2e-${Date.now()}` } })
-	})
+	await page.route(
+		new RegExp(`/apps/openregister/api/(v1/)?objects/[^/]+/${schema}(/|\\?|$)`),
+		(route: Route) => {
+			const request = route.request()
+			if (request.method() !== 'POST' && request.method() !== 'PUT') {
+				return route.fallback()
+			}
+			const body = request.postDataJSON() as Record<string, unknown>
+			posted.push(body)
+			return route.fulfill({ json: { ...body, id: `e2e-${Date.now()}` } })
+		},
+	)
 	return posted
 }
 
@@ -115,7 +131,11 @@ async function captureSave(page: Page, schema: string): Promise<Array<Record<str
 async function openCreateDialog(page: Page, path: string): Promise<Locator> {
 	await page.goto(path)
 	// Labelled from the page's addLabel ("New supplier") or, without one, from the schema ("Add …").
-	await page.getByRole('main').getByRole('button', { name: /^(Add|New)\b/i }).first().click()
+	await page
+		.getByRole('main')
+		.getByRole('button', { name: /^(Add|New)\b/i })
+		.first()
+		.click()
 	const dialog = page.getByRole('dialog').last()
 	await expect(dialog).toBeVisible({ timeout: 15_000 })
 	return dialog
@@ -128,10 +148,15 @@ async function openCreateDialog(page: Page, path: string): Promise<Locator> {
  * @param dialog The create dialog.
  * @param values Accessible-name prefix to value.
  */
-async function fillRequired(dialog: Locator, values: Record<string, string>): Promise<void> {
+async function fillRequired(
+	dialog: Locator,
+	values: Record<string, string>,
+): Promise<void> {
 	for (const [label, value] of Object.entries(values)) {
-		const box = dialog.getByRole('textbox', { name: new RegExp(`^${label}`, 'i') }).first()
-		if (await box.count() > 0 && (await box.inputValue()) === '') {
+		const box = dialog
+			.getByRole('textbox', { name: new RegExp(`^${label}`, 'i') })
+			.first()
+		if ((await box.count()) > 0 && (await box.inputValue()) === '') {
 			await box.fill(value)
 		}
 	}
@@ -155,7 +180,11 @@ async function isTypeAhead(dialog: Locator): Promise<boolean> {
  * @param dialog The create dialog.
  * @param query  What the user types.
  */
-async function pickFromTheKvk(page: Page, dialog: Locator, query: string): Promise<void> {
+async function pickFromTheKvk(
+	page: Page,
+	dialog: Locator,
+	query: string,
+): Promise<void> {
 	await dialog.getByRole('combobox', { name: /KvK Number/i }).fill(query)
 	const option = page.getByRole('option').filter({ hasText: ENECO.naam }).first()
 	await expect(option).toBeVisible({ timeout: 10_000 })
@@ -163,33 +192,61 @@ async function pickFromTheKvk(page: Page, dialog: Locator, query: string): Promi
 }
 
 test.describe('contacts-kvk-lookup — adding a supplier from the KvK', () => {
-	test('a pick fills the empty details and the save stores them', async ({ page }) => {
+	test('a pick fills the empty details and the save stores them', async ({
+		page,
+	}) => {
 		await linkTheKvkSource(page)
 		const posted = await captureSave(page, 'Payee')
 		const dialog = await openCreateDialog(page, SUPPLIERS)
-		test.skip(!(await isTypeAhead(dialog)), 'integriq is not installed, so KvK number is a plain field by design')
+		test.skip(
+			!(await isTypeAhead(dialog)),
+			'integriq is not installed, so KvK number is a plain field by design',
+		)
 
 		await pickFromTheKvk(page, dialog, 'Eneco')
 
-		await expect(dialog.getByRole('textbox', { name: /^Name/i }).first()).toHaveValue(ENECO.naam)
-		await expect(dialog.getByRole('textbox', { name: /^Street/i }).first()).toHaveValue('Marten Meesweg')
-		await expect(dialog.getByRole('textbox', { name: /^Postcode/i }).first()).toHaveValue('3068AV')
-		await expect(dialog.getByRole('textbox', { name: /^City/i }).first()).toHaveValue('Rotterdam')
+		await expect(
+			dialog.getByRole('textbox', { name: /^Name/i }).first(),
+		).toHaveValue(ENECO.naam)
+		await expect(
+			dialog.getByRole('textbox', { name: /^Street/i }).first(),
+		).toHaveValue('Marten Meesweg')
+		await expect(
+			dialog.getByRole('textbox', { name: /^Postcode/i }).first(),
+		).toHaveValue('3068AV')
+		await expect(
+			dialog.getByRole('textbox', { name: /^City/i }).first(),
+		).toHaveValue('Rotterdam')
 
-		await fillRequired(dialog, { 'Vendor Number': 'E2E-KVK-1', 'Administration ID': 'e2e-administration', 'Payment Term Days': '30' })
+		await fillRequired(dialog, {
+			'Vendor Number': 'E2E-KVK-1',
+			'Administration ID': 'e2e-administration',
+			'Payment Term Days': '30',
+		})
 		await dialog.getByRole('button', { name: 'Create', exact: true }).click()
 
-		await expect.poll(() => posted.length, { timeout: 15_000 }).toBeGreaterThan(0)
+		await expect
+			.poll(() => posted.length, { timeout: 15_000 })
+			.toBeGreaterThan(0)
 		const saved = posted[posted.length - 1]
 		expect(saved.kvkNumber).toBe(ENECO.kvkNummer)
 		expect(saved.name).toBe(ENECO.naam)
-		expect(saved.address).toMatchObject({ street: 'Marten Meesweg', postcode: '3068AV', city: 'Rotterdam' })
+		expect(saved.address).toMatchObject({
+			street: 'Marten Meesweg',
+			postcode: '3068AV',
+			city: 'Rotterdam',
+		})
 	})
 
-	test('a typed name is kept when the user declines the replace question', async ({ page }) => {
+	test('a typed name is kept when the user declines the replace question', async ({
+		page,
+	}) => {
 		await linkTheKvkSource(page)
 		const dialog = await openCreateDialog(page, SUPPLIERS)
-		test.skip(!(await isTypeAhead(dialog)), 'integriq is not installed, so KvK number is a plain field by design')
+		test.skip(
+			!(await isTypeAhead(dialog)),
+			'integriq is not installed, so KvK number is a plain field by design',
+		)
 
 		const name = dialog.getByRole('textbox', { name: /^Name/i }).first()
 		await name.fill('Eneco')
@@ -203,16 +260,27 @@ test.describe('contacts-kvk-lookup — adding a supplier from the KvK', () => {
 		await expect(question).toBeHidden()
 		await expect(name).toHaveValue('Eneco')
 		// The empty fields still filled; only the typed one was asked about.
-		await expect(dialog.getByRole('textbox', { name: /^City/i }).first()).toHaveValue('Rotterdam')
+		await expect(
+			dialog.getByRole('textbox', { name: /^City/i }).first(),
+		).toHaveValue('Rotterdam')
 	})
 })
 
 test.describe('contacts-kvk-lookup — without a KvK source', () => {
-	test('a typed number saves and the form says why there is no lookup', async ({ page, request }) => {
-		const probe = await request.get('/index.php/apps/integriq/api/property-sources/kvk/suggest?q=12345678', {
-			headers: { 'OCS-APIRequest': 'true' },
-		})
-		test.skip(probe.ok(), 'a KvK source is linked on this instance; this scenario needs none')
+	test('a typed number saves and the form says why there is no lookup', async ({
+		page,
+		request,
+	}) => {
+		const probe = await request.get(
+			'/index.php/apps/integriq/api/property-sources/kvk/suggest?q=12345678',
+			{
+				headers: { 'OCS-APIRequest': 'true' },
+			},
+		)
+		test.skip(
+			probe.ok(),
+			'a KvK source is linked on this instance; this scenario needs none',
+		)
 
 		const posted = await captureSave(page, 'CustomerMaster')
 		const dialog = await openCreateDialog(page, CUSTOMERS)
@@ -220,12 +288,18 @@ test.describe('contacts-kvk-lookup — without a KvK source', () => {
 		if (await isTypeAhead(dialog)) {
 			// integriq is installed but has no source: the first search degrades
 			// the field to plain text with the reason.
-			await dialog.getByRole('combobox', { name: /KvK Number/i }).fill('12345678')
+			await dialog
+				.getByRole('combobox', { name: /KvK Number/i })
+				.fill('12345678')
 		}
 		const field = dialog.getByRole('textbox', { name: /KvK Number/i }).first()
 		await expect(field).toBeVisible({ timeout: 10_000 })
 		await field.fill('12345678')
-		await expect(dialog.getByText(/not available|did not answer|cannot look this up/i).first()).toBeVisible()
+		await expect(
+			dialog
+				.getByText(/not available|did not answer|cannot look this up/i)
+				.first(),
+		).toBeVisible()
 
 		await fillRequired(dialog, {
 			'Customer ID': 'E2E-KVK-2',
@@ -235,28 +309,45 @@ test.describe('contacts-kvk-lookup — without a KvK source', () => {
 		})
 		await dialog.getByRole('button', { name: 'Create', exact: true }).click()
 
-		await expect.poll(() => posted.length, { timeout: 15_000 }).toBeGreaterThan(0)
+		await expect
+			.poll(() => posted.length, { timeout: 15_000 })
+			.toBeGreaterThan(0)
 		expect(posted[posted.length - 1].kvkNumber).toBe('12345678')
 	})
 })
 
 test.describe('contacts-kvk-lookup — the imported register declares the lookup', () => {
-	test('Payee and CustomerMaster carry the kvk property source on kvkNumber @spec REQ-KVKL-001', async ({ request }) => {
-		const res = await request.get('/index.php/apps/openregister/api/schemas?_limit=1000', {
-			headers: { 'OCS-APIRequest': 'true' },
-		})
+	test('Payee and CustomerMaster carry the kvk property source on kvkNumber @spec REQ-KVKL-001', async ({
+		request,
+	}) => {
+		const res = await request.get(
+			'/index.php/apps/openregister/api/schemas?_limit=1000',
+			{
+				headers: { 'OCS-APIRequest': 'true' },
+			},
+		)
 		expect(res.status(), await res.text()).toBe(200)
 		const body = await res.json()
 		const schemas: Array<Record<string, unknown>> = body.results ?? body ?? []
 		for (const slug of ['Payee', 'CustomerMaster']) {
 			const schema = schemas.find((s) => s.slug === slug || s.title === slug)
 			expect(schema, `schema ${slug} is imported`).toBeTruthy()
-			const properties = (schema?.properties ?? {}) as Record<string, Record<string, unknown>>
-			const metadata = (schema?.propertyMetadata ?? {}) as Record<string, Record<string, unknown>>
+			const properties = (schema?.properties ?? {}) as Record<
+				string,
+				Record<string, unknown>
+			>
+			const metadata = (schema?.propertyMetadata ?? {}) as Record<
+				string,
+				Record<string, unknown>
+			>
 			const source = (properties.kvkNumber?.['x-openregister-property-source']
 				?? metadata.kvkNumber?.['x-openregister-property-source']
-				?? metadata.kvkNumber?.propertySource) as { provider?: string } | undefined
-			expect(source?.provider, `${slug}.kvkNumber names the kvk provider`).toBe('kvk')
+				?? metadata.kvkNumber?.propertySource) as
+				{ provider?: string } | undefined
+			expect(
+				source?.provider,
+				`${slug}.kvkNumber names the kvk provider`,
+			).toBe('kvk')
 		}
 	})
 })

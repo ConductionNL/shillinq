@@ -152,7 +152,7 @@ class FixedAssetDepreciation implements FixedAssetDepreciationInterface {
 			}
 
 			if ((string)($line['status'] ?? '') === DepreciationScheduleService::POSTED || (string)($line['periodEndDate'] ?? '') < $onDate) {
-				$depreciated += Cents::of(amount: ($line['depreciationAmount'] ?? 0));
+				$depreciated += Cents::fromEuros(amount: ($line['depreciationAmount'] ?? 0));
 			}
 		}
 

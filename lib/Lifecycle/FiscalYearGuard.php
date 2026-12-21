@@ -31,9 +31,9 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Lifecycle;
 
+use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Support\RegisterSlug;
 use OCP\IAppConfig;
-use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -59,12 +59,12 @@ class FiscalYearGuard {
 	/**
 	 * Construct the guard with DI dependencies.
 	 *
-	 * @param ContainerInterface $container DI container for lazy ObjectService resolution.
+	 * @param ObjectServiceInterface $objectService OpenRegister's object service, injected per ADR-083.
 	 * @param IAppConfig $appConfig App config for register slug resolution.
 	 * @param LoggerInterface $logger Logger for fail-closed diagnostics.
 	 */
 	public function __construct(
-		private readonly ContainerInterface $container,
+		private readonly ObjectServiceInterface $objectService,
 		private readonly IAppConfig $appConfig,
 		private readonly LoggerInterface $logger,
 	) {
@@ -118,7 +118,7 @@ class FiscalYearGuard {
 	 * @return mixed The store's answer.
 	 */
 	private function yearPeriods(mixed $yearNumber, string $administrationId): mixed {
-		$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
+		$objectService = $this->objectService;
 		$filters = ['fiscalYear' => $yearNumber];
 		if ($administrationId !== '') {
 			$filters['administrationId'] = $administrationId;
@@ -161,6 +161,6 @@ class FiscalYearGuard {
 	 * @return string The register slug.
 	 */
 	private function register(): string {
-		return RegisterSlug::of(config: $this->appConfig);
+		return RegisterSlug::fromConfig(config: $this->appConfig);
 	}//end register()
 }//end class

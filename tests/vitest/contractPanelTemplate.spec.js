@@ -14,7 +14,8 @@
 import { describe, expect, it } from 'vitest'
 import { renderTemplate, standIn } from './helpers/renderTemplate.js'
 
-const { default: Panel } = await import('../../src/integrations/ShillinqContractPanel.vue')
+const { default: Panel } =
+	await import('../../src/integrations/ShillinqContractPanel.vue')
 
 const components = { NcLoadingIcon: standIn('NcLoadingIcon') }
 
@@ -24,7 +25,13 @@ const components = { NcLoadingIcon: standIn('NcLoadingIcon') }
  * @param {string} html The HTML.
  * @return {string} The text.
  */
-const text = (html) => html.replace(/<!--[\s\S]*?-->/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()
+function text(html) {
+	return html
+		.replace(/<!--[\s\S]*?-->/g, '')
+		.replace(/<[^>]+>/g, ' ')
+		.replace(/\s+/g, ' ')
+		.trim()
+}
 
 /**
  * Euros as the panel writes them.
@@ -32,7 +39,14 @@ const text = (html) => html.replace(/<!--[\s\S]*?-->/g, '').replace(/<[^>]+>/g, 
  * @param {number} amount The amount.
  * @return {string} The text.
  */
-const eur = (amount) => text(new Intl.NumberFormat('nl-NL', { style: 'currency', currency: 'EUR' }).format(amount))
+function eur(amount) {
+	return text(
+		new Intl.NumberFormat('nl-NL', {
+			style: 'currency',
+			currency: 'EUR',
+		}).format(amount),
+	)
+}
 
 /**
  * The HTML of one contract row.
@@ -53,7 +67,9 @@ function row(html, id) {
  * @param {object} props Props.
  * @return {Promise<string>} The HTML.
  */
-const render = (data, props = {}) => renderTemplate(Panel, { props, data, components })
+function render(data, props = {}) {
+	return renderTemplate(Panel, { props, data, components })
+}
 
 const CONTRACTS = [
 	{
@@ -68,12 +84,23 @@ const CONTRACTS = [
 		incurredCostComplete: false,
 	},
 	{ id: 'k2', contractNumber: 'C-0042', status: 'draft', startDate: '2026-03-01' },
-	{ id: 'k3', status: 'ended', endDate: '2025-06-30', remainingValue: 0, currency: 'EUR', incurredCostComplete: true },
+	{
+		id: 'k3',
+		status: 'ended',
+		endDate: '2025-06-30',
+		remainingValue: 0,
+		currency: 'EUR',
+		incurredCostComplete: true,
+	},
 ]
 
 describe('ShillinqContractPanel template', () => {
 	it('shows only a loading icon while reading', async () => {
-		const html = await render({ loading: true, error: 'ignored', contracts: CONTRACTS })
+		const html = await render({
+			loading: true,
+			error: 'ignored',
+			contracts: CONTRACTS,
+		})
 
 		expect(html).toContain('data-name="NcLoadingIcon"')
 		expect(html).not.toContain('role="alert"')
@@ -100,7 +127,10 @@ describe('ShillinqContractPanel template', () => {
 	})
 
 	it('draws nothing at all as a summary', async () => {
-		const html = await render({ contracts: CONTRACTS, loading: true }, { onSummary: () => {} })
+		const html = await render(
+			{ contracts: CONTRACTS, loading: true },
+			{ onSummary: () => {} },
+		)
 
 		expect(html).not.toContain('shillinq-contract-panel')
 		expect(text(html)).toBe('')
@@ -110,24 +140,35 @@ describe('ShillinqContractPanel template', () => {
 		const html = await render({ contracts: CONTRACTS })
 
 		const first = row(html, 'k1')
-		expect(text(first)).toBe(`Cleaning 2026 active With Schoon BV Runs from 2026-01-01 until 2026-12-31 Remaining value ${eur(1500)} ${text(Panel.computed.incompleteLabel.call({}))}`)
+		expect(text(first)).toBe(
+			`Cleaning 2026 active With Schoon BV Runs from 2026-01-01 until 2026-12-31 Remaining value ${eur(1500)} ${text(Panel.computed.incompleteLabel.call({}))}`,
+		)
 		expect(first).toContain('shillinq-leaf__state--attention')
 		expect(first).toContain('role="status"')
 
 		const second = row(html, 'k2')
-		expect(text(second)).toBe('C-0042 draft Runs from 2026-03-01 The remaining value has not been rolled up yet.')
+		expect(text(second)).toBe(
+			'C-0042 draft Runs from 2026-03-01 The remaining value has not been rolled up yet.',
+		)
 		expect(second).not.toContain('shillinq-leaf__state--attention')
 
 		const third = row(html, 'k3')
-		expect(text(third)).toBe(`Contract ended Runs until 2025-06-30 Remaining value ${eur(0)}`)
+		expect(text(third)).toBe(
+			`Contract ended Runs until 2025-06-30 Remaining value ${eur(0)}`,
+		)
 		expect(third).not.toContain('role="status"')
 		expect(html).not.toContain('shillinq-contract-empty')
 	})
 
 	it('still lists the contracts when a host draws the card', async () => {
-		const html = await render({ contracts: CONTRACTS.slice(1, 2) }, { onHeader: () => {} })
+		const html = await render(
+			{ contracts: CONTRACTS.slice(1, 2) },
+			{ onHeader: () => {} },
+		)
 
 		expect(html).toContain('data-testid="shillinq-contract-k2"')
-		expect(text(html)).toBe('C-0042 draft Runs from 2026-03-01 The remaining value has not been rolled up yet.')
+		expect(text(html)).toBe(
+			'C-0042 draft Runs from 2026-03-01 The remaining value has not been rolled up yet.',
+		)
 	})
 })

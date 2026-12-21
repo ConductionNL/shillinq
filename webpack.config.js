@@ -2,7 +2,10 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  */
-const { LibraryStylesheetCopy, withLeanBundles } = require('@conduction/nextcloud-vue/webpack')
+const {
+	LibraryStylesheetCopy,
+	withLeanBundles,
+} = require('@conduction/nextcloud-vue/webpack')
 const path = require('path')
 const fs = require('fs')
 const webpack = require('webpack')
@@ -49,13 +52,7 @@ webpackConfig.entry = {
 	// entrypoints re-import the same loader, so this is the single
 	// authoritative bundle for all four embed methods.
 	widget: {
-		import: path.join(
-			__dirname,
-			'src',
-			'components',
-			'widget',
-			'WidgetEmbed.js',
-		),
+		import: path.join(__dirname, 'widget', 'src', 'WidgetEmbed.js'),
 		filename: 'widget.js',
 		library: { name: 'BookingWidget', type: 'umd', export: 'default' },
 	},
@@ -247,7 +244,7 @@ webpackConfig.optimization = {
 	// (pipelinq/webpack.config.js:259-295).
 	splitChunks: {
 		...(webpackConfig.optimization?.splitChunks || {}),
-		// `widget` (src/components/widget/WidgetEmbed.js, REQ-WSW-004) is a
+		// `widget` (widget/src/WidgetEmbed.js, REQ-WSW-004) is a
 		// UMD bundle partner sites embed via ONE `<script src=".../widget.js">`
 		// tag. It MUST stay fully self-contained — splitting its framework
 		// code into a second chunk would require a third-party page to load a

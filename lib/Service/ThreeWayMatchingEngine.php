@@ -73,6 +73,8 @@ use OCA\Shillinq\Kernel\Contracts\ThreeWayMatchingEngineInterface;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\Shillinq\Support\ThreeWayDivergence;
+use OCA\Shillinq\Support\ThreeWayLineFinders;
 
 /**
  * Slice 06 — single-PO 3-way matching engine.
@@ -106,6 +108,8 @@ use RuntimeException;
  * refactor.
  */
 class ThreeWayMatchingEngine implements ThreeWayMatchingEngineInterface {
+	use ThreeWayLineFinders;
+	use ThreeWayDivergence;
 
 	/**
 	 * The error code OpenRegister refuses a transition with while its
@@ -702,7 +706,7 @@ class ThreeWayMatchingEngine implements ThreeWayMatchingEngineInterface {
 			return $lines;
 		}
 
-		foreach ($lines as $index => $line) {
+		foreach (array_keys($lines) as $index) {
 			$lines[$index]['_receivedAt'] = $receivedAt;
 		}
 
@@ -906,327 +910,6 @@ class ThreeWayMatchingEngine implements ThreeWayMatchingEngineInterface {
 	}//end matchLineItems()
 
 	/**
-	 * Compute per-field divergence for one (invoice, PO, GRN) tuple.
-	 *
-	 * Emitted fields (when applicable):
-	 *  - unitPrice: signed delta in cents (invoice - po), with percentage
-	 *    in basis points of the PO unit price;
-	 *  - quantity: signed delta in thousandths (invoice - grnAccepted),
-	 *    falling back to (invoice - poOrdered) when GRN is absent;
-	 *  - vat: signed delta in cents (invoice vatAmount - po vatAmount);
-	 *  - deliveryDate: signed delta in days (grn received - po expected).
-	 *
-	 * Each entry carries an `expected` + `actual` pair for the
-	 * divergenceDetails JSON. Missing PO/GRN lines yield a presence
-	 * marker so the caller can still classify the row.
-	 *
-	 * @param array<string,mixed> $invoiceLine Invoice line item.
-	 * @param array<string,mixed>|null $poLine Matched PO line (or null).
-	 * @param array<string,mixed>|null $grnLine Matched GRN line (or null).
-	 *
-	 * @return array<int,array<string,mixed>>
-	 *
-	 * @spec openspec/specs/bookkeeping-three-way-matching-engine/spec.md
-	 */
-	public function calculateDivergence(array $invoiceLine, ?array $poLine, ?array $grnLine): array {
-		if ($poLine === null) {
-			return [$this->missingPoLineDelta()];
-		}
-
-		$deltas = [
-			$this->unitPriceDelta(invoiceLine: $invoiceLine, poLine: $poLine),
-			$this->quantityDelta(invoiceLine: $invoiceLine, expected: $this->expectedQuantity(poLine: $poLine, grnLine: $grnLine)),
-			$this->vatDelta(invoiceLine: $invoiceLine, poLine: $poLine),
-		];
-
-		if ($grnLine === null) {
-			$deltas[] = $this->missingGrnLineDelta();
-		}
-
-		// Delivery-date delta in days (only meaningful when a GRN is
-		// present, since the PO's expected date is what the receipt
-		// matched against).
-		$dateDelta = $this->deliveryDateDelta(poLine: $poLine, grnLine: $grnLine);
-		if ($dateDelta !== null) {
-			$deltas[] = $dateDelta;
-		}
-
-		return $deltas;
-	}//end calculateDivergence()
-
-	/**
-	 * The presence marker of an invoice line without a matching PO line.
-	 *
-	 * @return array<string,mixed>
-	 */
-	private function missingPoLineDelta(): array {
-		return [
-			'field' => 'po_line',
-			'expected' => 'matched',
-			'actual' => 'missing',
-			'deltaCents' => null,
-			'deltaPercentage' => null,
-		];
-
-	}//end missingPoLineDelta()
-
-	/**
-	 * The presence marker of an invoice line without an accepted receipt line.
-	 *
-	 * @return array<string,mixed>
-	 */
-	private function missingGrnLineDelta(): array {
-		return [
-			'field' => 'grn_line',
-			'expected' => 'received',
-			'actual' => 'missing',
-			'deltaCents' => null,
-			'deltaPercentage' => null,
-		];
-
-	}//end missingGrnLineDelta()
-
-	/**
-	 * Unit-price delta in cents (integer arithmetic), with its percentage in
-	 * basis points of the PO unit price.
-	 *
-	 * @param array<string,mixed> $invoiceLine Invoice line item.
-	 * @param array<string,mixed> $poLine      Matched PO line.
-	 *
-	 * @return array<string,mixed>
-	 */
-	private function unitPriceDelta(array $invoiceLine, array $poLine): array {
-		$invoiceUnitPriceCents = (int)($invoiceLine['unitPrice'] ?? 0);
-		$poUnitPriceCents = (int)($poLine['unitPrice'] ?? 0);
-		$unitPriceDelta = $invoiceUnitPriceCents - $poUnitPriceCents;
-
-		return [
-			'field' => 'unitPrice',
-			'expected' => $poUnitPriceCents,
-			'actual' => $invoiceUnitPriceCents,
-			'deltaCents' => $unitPriceDelta,
-			'deltaPercentage' => $this->basisPointsOf(delta: $unitPriceDelta, base: $poUnitPriceCents),
-		];
-
-	}//end unitPriceDelta()
-
-	/**
-	 * A signed delta in basis points of the absolute base; 0 for a zero base.
-	 *
-	 * @param int $delta The signed delta.
-	 * @param int $base  The expected value.
-	 *
-	 * @return int
-	 */
-	private function basisPointsOf(int $delta, int $base): int {
-		if ($base === 0) {
-			return 0;
-		}
-
-		return (int)round((($delta * 10000) / abs($base)), 0, PHP_ROUND_HALF_UP);
-
-	}//end basisPointsOf()
-
-	/**
-	 * The quantity the invoice line is held against, in thousandths: the GRN
-	 * accepted (else received) quantity, falling back to the PO ordered
-	 * quantity when the GRN line is absent. The missing receipt line is
-	 * reported by its own presence marker.
-	 *
-	 * @param array<string,mixed>      $poLine  Matched PO line.
-	 * @param array<string,mixed>|null $grnLine Matched GRN line (or null).
-	 *
-	 * @return array{quantity:int,source:string}
-	 */
-	private function expectedQuantity(array $poLine, ?array $grnLine): array {
-		if ($grnLine !== null) {
-			return [
-				'quantity' => $this->thousandths(value: (float)($grnLine['quantityAccepted'] ?? $grnLine['quantityReceived'] ?? 0)),
-				'source' => 'grn',
-			];
-		}
-
-		return [
-			'quantity' => $this->thousandths(value: (float)($poLine['quantityOrdered'] ?? 0)),
-			'source' => 'po',
-		];
-
-	}//end expectedQuantity()
-
-	/**
-	 * Quantity delta in thousandths against the expected quantity.
-	 *
-	 * @param array<string,mixed>                $invoiceLine Invoice line item.
-	 * @param array{quantity:int,source:string} $expected    From expectedQuantity().
-	 *
-	 * @return array<string,mixed>
-	 */
-	private function quantityDelta(array $invoiceLine, array $expected): array {
-		$invoiceQty = $this->thousandths(value: (float)($invoiceLine['quantity'] ?? 0));
-		$expectedQty = $expected['quantity'];
-
-		return [
-			'field' => 'quantity',
-			'expected' => $expectedQty,
-			'actual' => $invoiceQty,
-			'deltaCents' => null,
-			'deltaPercentage' => $this->basisPointsOf(delta: ($invoiceQty - $expectedQty), base: $expectedQty),
-			'source' => $expected['source'],
-		];
-
-	}//end quantityDelta()
-
-	/**
-	 * VAT delta in cents — invoice vatRate × invoice lineExtension vs PO
-	 * vatAmount. The invoice schema carries vatRate as a fraction (0.21);
-	 * the PO schema carries vatRate as basis points (2100) and vatAmount in
-	 * cents. Both are computed in cents to compare.
-	 *
-	 * @param array<string,mixed> $invoiceLine Invoice line item.
-	 * @param array<string,mixed> $poLine      Matched PO line.
-	 *
-	 * @return array<string,mixed>
-	 */
-	private function vatDelta(array $invoiceLine, array $poLine): array {
-		$invoiceLineExt = (int)($invoiceLine['lineExtension'] ?? 0);
-		$invoiceVatRate = (float)($invoiceLine['vatRate'] ?? 0);
-		$invoiceVatCents = (int)round(($invoiceLineExt * $invoiceVatRate), 0, PHP_ROUND_HALF_UP);
-		$poVatCents = (int)($poLine['vatAmount'] ?? 0);
-
-		return [
-			'field' => 'vat',
-			'expected' => $poVatCents,
-			'actual' => $invoiceVatCents,
-			'deltaCents' => $invoiceVatCents - $poVatCents,
-			'deltaPercentage' => null,
-		];
-
-	}//end vatDelta()
-
-	/**
-	 * Delivery-date delta in days, or null without a GRN line or a date.
-	 *
-	 * GRN lines don't carry a per-line date; the parent GRN receivedAt is
-	 * added by the matcher as $grnLine['_receivedAt'] when known. When
-	 * absent, the date delta is skipped.
-	 *
-	 * @param array<string,mixed>      $poLine  Matched PO line.
-	 * @param array<string,mixed>|null $grnLine Matched GRN line (or null).
-	 *
-	 * @return array<string,mixed>|null
-	 */
-	private function deliveryDateDelta(array $poLine, ?array $grnLine): ?array {
-		if ($grnLine === null) {
-			return null;
-		}
-
-		return $this->datedDelta(
-			expectedDate: trim((string)($poLine['expectedDeliveryDate'] ?? '')),
-			actualDate: trim((string)($grnLine['_receivedAt'] ?? ''))
-		);
-
-	}//end deliveryDateDelta()
-
-	/**
-	 * The delivery-date delta entry for two dates, or null when either is empty.
-	 *
-	 * @param string $expectedDate The PO's expected delivery date.
-	 * @param string $actualDate   The GRN's received-at timestamp.
-	 *
-	 * @return array<string,mixed>|null
-	 */
-	private function datedDelta(string $expectedDate, string $actualDate): ?array {
-		if ($expectedDate === '' || $actualDate === '') {
-			return null;
-		}
-
-		return [
-			'field' => 'deliveryDate',
-			'expected' => $expectedDate,
-			'actual' => substr($actualDate, 0, 10),
-			'deltaCents' => null,
-			'deltaPercentage' => null,
-			'deltaDays' => $this->dateDeltaDays(expected: $expectedDate, actual: $actualDate),
-		];
-
-	}//end datedDelta()
-
-	/**
-	 * Decide whether a single divergence entry is within tolerance.
-	 *
-	 * Dispatches on the field name to the right ToleranceProfileService
-	 * predicate. unitPrice + lineTotal + vat use the "more permissive"
-	 * price rule; quantity uses the proportional quantity rule;
-	 * deliveryDate uses the absolute day rule; everything else (presence
-	 * markers etc.) is treated as "not within tolerance" so the engine
-	 * defers the call to the exception workflow.
-	 *
-	 * @param array<string,mixed> $divergence Divergence entry.
-	 * @param array<string,mixed>|null $profile Applicable ToleranceProfile (or null).
-	 *
-	 * @return bool
-	 *
-	 * @spec openspec/specs/bookkeeping-three-way-matching-engine/spec.md
-	 */
-	public function evaluateTolerance(array $divergence, ?array $profile): bool {
-		$field = (string)($divergence['field'] ?? '');
-		if (in_array($field, ['unitPrice', 'lineTotal', 'vat'], true) === true) {
-			return $this->priceWithinTolerance(divergence: $divergence, profile: $profile);
-		}
-
-		if ($field === 'quantity') {
-			return $this->quantityWithinTolerance(divergence: $divergence, profile: $profile);
-		}
-
-		if ($field === 'deliveryDate') {
-			$delta = (int)($divergence['deltaDays'] ?? 0);
-			return $this->toleranceService->evaluateDateVariance(deltaDays: $delta, profile: $profile);
-		}
-
-		// Presence markers (po_line missing etc.) are never within tolerance.
-		return false;
-
-	}//end evaluateTolerance()
-
-	/**
-	 * The "more permissive" price rule for a unitPrice, lineTotal or vat entry.
-	 *
-	 * @param array<string,mixed>      $divergence Divergence entry.
-	 * @param array<string,mixed>|null $profile    Applicable ToleranceProfile (or null).
-	 *
-	 * @return bool
-	 */
-	private function priceWithinTolerance(array $divergence, ?array $profile): bool {
-		$expected = (int)($divergence['expected'] ?? 0);
-		$actual = (int)($divergence['actual'] ?? 0);
-		return $this->toleranceService->evaluateWithinTolerance(
-			expectedCents: $expected,
-			actualCents:   $actual,
-			profile:       $profile
-		);
-
-	}//end priceWithinTolerance()
-
-	/**
-	 * The proportional quantity rule for a quantity entry.
-	 *
-	 * @param array<string,mixed>      $divergence Divergence entry.
-	 * @param array<string,mixed>|null $profile    Applicable ToleranceProfile (or null).
-	 *
-	 * @return bool
-	 */
-	private function quantityWithinTolerance(array $divergence, ?array $profile): bool {
-		$expected = (int)($divergence['expected'] ?? 0);
-		$actual = (int)($divergence['actual'] ?? 0);
-		return $this->toleranceService->evaluateQuantityVariance(
-			expectedThousandths: $expected,
-			actualThousandths:   $actual,
-			profile:             $profile
-		);
-
-	}//end quantityWithinTolerance()
-
-	/**
 	 * Write a ThreeWayMatch with the supplied exception status and
 	 * transition the invoice to `exception` (REQ-PO3W-004).
 	 *
@@ -1314,182 +997,6 @@ class ThreeWayMatchingEngine implements ThreeWayMatchingEngineInterface {
 	}//end notifyException()
 
 	/**
-	 * Pick the PO line that best matches an invoice line — exact product
-	 * code wins; line-number fallback when product codes are absent.
-	 *
-	 * @param array<int,array<string,mixed>> $poLines PO lines.
-	 * @param string $productCode Invoice product code.
-	 * @param int $lineNumber Invoice line number.
-	 *
-	 * @return array<string,mixed>|null
-	 */
-	private function findPoLine(array $poLines, string $productCode, int $lineNumber): ?array {
-		$byCode = $this->poLineWithProductCode(poLines: $poLines, productCode: $productCode);
-		if ($byCode !== null) {
-			return $byCode;
-		}
-
-		return $this->poLineWithNumber(poLines: $poLines, lineNumber: $lineNumber);
-	}//end findPoLine()
-
-	/**
-	 * The first PO line carrying the product code; none for an empty code.
-	 *
-	 * @param array<int,array<string,mixed>> $poLines     PO lines.
-	 * @param string                         $productCode Invoice-side product code.
-	 *
-	 * @return array<string,mixed>|null
-	 */
-	private function poLineWithProductCode(array $poLines, string $productCode): ?array {
-		if ($productCode === '') {
-			return null;
-		}
-
-		foreach ($poLines as $poLine) {
-			if ((string)($poLine['productOrServiceCode'] ?? '') === $productCode) {
-				return $poLine;
-			}
-		}
-
-		return null;
-
-	}//end poLineWithProductCode()
-
-	/**
-	 * The first PO line with the line number; none for a non-positive number.
-	 *
-	 * @param array<int,array<string,mixed>> $poLines    PO lines.
-	 * @param int                            $lineNumber Invoice-side line number.
-	 *
-	 * @return array<string,mixed>|null
-	 */
-	private function poLineWithNumber(array $poLines, int $lineNumber): ?array {
-		if ($lineNumber <= 0) {
-			return null;
-		}
-
-		foreach ($poLines as $poLine) {
-			if ((int)($poLine['lineNumber'] ?? 0) === $lineNumber) {
-				return $poLine;
-			}
-		}
-
-		return null;
-
-	}//end poLineWithNumber()
-
-	/**
-	 * Pick the GRN line whose poLineId matches the given PO line id. When
-	 * multiple receipts land against the same PO line (partial-receipt
-	 * case) the quantities are summed so the comparison stays bit-exact.
-	 *
-	 * @param array<int,array<string,mixed>> $grnLines GRN lines.
-	 * @param string $poLineId PO line id to match.
-	 *
-	 * @return array<string,mixed>|null
-	 */
-	private function findGrnLine(array $grnLines, string $poLineId): ?array {
-		if ($poLineId === '') {
-			return null;
-		}
-
-		$candidates = $this->grnLinesFor(grnLines: $grnLines, poLineId: $poLineId);
-		if ($candidates === []) {
-			return null;
-		}
-
-		if (count($candidates) === 1) {
-			return $candidates[0];
-		}
-
-		return $this->summedGrnLine(candidates: $candidates);
-	}//end findGrnLine()
-
-	/**
-	 * The GRN lines received against a PO line.
-	 *
-	 * @param array<int,array<string,mixed>> $grnLines GRN lines.
-	 * @param string                         $poLineId PO line id to match.
-	 *
-	 * @return array<int,array<string,mixed>>
-	 */
-	private function grnLinesFor(array $grnLines, string $poLineId): array {
-		$candidates = [];
-		foreach ($grnLines as $grnLine) {
-			if ((string)($grnLine['poLineId'] ?? '') === $poLineId) {
-				$candidates[] = $grnLine;
-			}
-		}
-
-		return $candidates;
-
-	}//end grnLinesFor()
-
-	/**
-	 * Multi-receipt: the first line with accepted + received summed across
-	 * all matching lines, so the engine sees one canonical row.
-	 *
-	 * @param array<int,array<string,mixed>> $candidates GRN lines of one PO line.
-	 *
-	 * @return array<string,mixed>
-	 */
-	private function summedGrnLine(array $candidates): array {
-		$accepted = 0.0;
-		$received = 0.0;
-		foreach ($candidates as $grnLine) {
-			$accepted += (float)($grnLine['quantityAccepted'] ?? 0);
-			$received += (float)($grnLine['quantityReceived'] ?? 0);
-		}
-
-		$first = $candidates[0];
-		$first['quantityAccepted'] = $accepted;
-		$first['quantityReceived'] = $received;
-		return $first;
-
-	}//end summedGrnLine()
-
-	/**
-	 * Extract the product category to feed the tolerance scope resolver.
-	 * Currently the PO line schema does not carry an explicit category
-	 * (slice 01's `productOrServiceCode` is the catalogue FK) so we
-	 * return ''; the category-scope branch of the tolerance resolver
-	 * then short-circuits.
-	 *
-	 * @param array<int,array<string,mixed>> $poLines PO lines.
-	 *
-	 * @return string
-	 */
-	private function extractProductCategory(array $poLines): string {
-		foreach ($poLines as $poLine) {
-			$category = trim((string)($poLine['productCategory'] ?? ''));
-			if ($category !== '') {
-				return $category;
-			}
-		}
-
-		return '';
-	}//end extractProductCategory()
-
-	/**
-	 * Extract the GL account from the first PO line that carries one;
-	 * used by the tolerance scope resolver's gl_account tier.
-	 *
-	 * @param array<int,array<string,mixed>> $poLines PO lines.
-	 *
-	 * @return string
-	 */
-	private function extractGlAccount(array $poLines): string {
-		foreach ($poLines as $poLine) {
-			$account = trim((string)($poLine['glAccount'] ?? ''));
-			if ($account !== '') {
-				return $account;
-			}
-		}
-
-		return '';
-	}//end extractGlAccount()
-
-	/**
 	 * Resolve the PO id(s) the invoice should match against.
 	 *
 	 * Source of truth ordering:
@@ -1574,8 +1081,9 @@ class ThreeWayMatchingEngine implements ThreeWayMatchingEngineInterface {
 	 * @param float $value Quantity value.
 	 *
 	 * @return int Thousandths.
+	 * @spec openspec/specs/bookkeeping-three-way-matching-engine/spec.md
 	 */
-	private function thousandths(float $value): int {
+	protected function thousandths(float $value): int {
 		return (int)round(($value * 1000.0), 0, PHP_ROUND_HALF_UP);
 	}//end thousandths()
 
@@ -1587,8 +1095,9 @@ class ThreeWayMatchingEngine implements ThreeWayMatchingEngineInterface {
 	 * @param string $actual Actual ISO date(-time).
 	 *
 	 * @return int
+	 * @spec openspec/specs/bookkeeping-three-way-matching-engine/spec.md
 	 */
-	private function dateDeltaDays(string $expected, string $actual): int {
+	protected function dateDeltaDays(string $expected, string $actual): int {
 		try {
 			$expectedDt = new DateTimeImmutable($expected);
 			$actualDt = new DateTimeImmutable(substr($actual, 0, 10));

@@ -30,6 +30,7 @@ use OCA\Shillinq\Mcp\McpResult;
 use OCA\Shillinq\Mcp\McpVatReturnTools;
 use OCA\Shillinq\Service\AdministrationContextService;
 use OCA\Shillinq\Service\Vat\VatReturnCheckService;
+use OCA\Shillinq\Tests\Support\BacksObjectService;
 use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
@@ -53,6 +54,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 #[UsesClass(VATReturnController::class)]
 #[UsesClass(VatReturnChecksGuard::class)]
 class McpVatReturnToolsTest extends TestCase {
+	use BacksObjectService;
+
 
 	/**
 	 * HTTP status of the REST twin to the tool's outcome.
@@ -354,7 +357,7 @@ class McpVatReturnToolsTest extends TestCase {
 		$l10n->method('t')->willReturnArgument(0);
 		// No blocking VAT return check fails here, so the controller refuses only where the tool does.
 		$checks = $this->createMock(VatReturnCheckService::class);
-		$controller = new VATReturnController($this->createMock(IRequest::class), $this->service, $container, $session, $context, $logger, $l10n, new VatReturnChecksGuard(checks: $checks), $checks);
+		$controller = new VATReturnController($this->createMock(IRequest::class), $this->service, $this->objectServiceBackedBy($container), $session, $context, $logger, $l10n, new VatReturnChecksGuard(checks: $checks), $checks);
 		$tools = new McpVatReturnTools(new McpAdministrationGate($session, $context), $this->service, $container, $logger);
 
 		return [$controller, $tools];

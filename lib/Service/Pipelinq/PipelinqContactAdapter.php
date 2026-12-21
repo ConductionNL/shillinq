@@ -171,6 +171,20 @@ class PipelinqContactAdapter implements PipelinqContactAdapterInterface {
 	private readonly CircuitBreaker $circuitBreaker;
 
 	/**
+	 * The contact cache and the fallbacks of a failed lookup.
+	 *
+	 * @var PipelinqContactCache
+	 */
+	private readonly PipelinqContactCache $contacts;
+
+	/**
+	 * What a timeline publish answers and logs.
+	 *
+	 * @var PipelinqPublishOutcomes
+	 */
+	private readonly PipelinqPublishOutcomes $outcomes;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IClientService $clientService HTTP transport factory (NC `IHTTPClientService`).
@@ -193,6 +207,8 @@ class PipelinqContactAdapter implements PipelinqContactAdapterInterface {
 		private readonly ?\Closure $sleeper = null,
 		private readonly ?CustomerBridgeMetricsService $metrics = null,
 	) {
+		$this->contacts = new PipelinqContactCache(cache: $cache, logger: $logger, metrics: $metrics);
+		$this->outcomes = new PipelinqPublishOutcomes(logger: $logger, metrics: $metrics);
 		// Wire the breaker's WARNING-level transition log here so the
 		// CircuitBreaker stays pure and unit-testable.
 		$this->circuitBreaker = ($breaker ?? new CircuitBreaker(
@@ -279,9 +295,9 @@ class PipelinqContactAdapter implements PipelinqContactAdapterInterface {
 	public function getContact(string $externalId): PipelinqContact {
 		$id = $this->requireContactId(externalId: $externalId);
 
-		$cached = $this->readCachedContact(key: self::CONTACT_CACHE_KEY_PREFIX . $id);
+		$cached = $this->contacts->readCachedContact(key: self::CONTACT_CACHE_KEY_PREFIX . $id);
 		if ($cached !== null) {
-			return $this->serveCachedContact(id: $id, contact: $cached);
+			return $this->contacts->serveCachedContact(id: $id, contact: $cached);
 		}
 
 		try {
@@ -290,7 +306,7 @@ class PipelinqContactAdapter implements PipelinqContactAdapterInterface {
 			return $this->recoverContactLookup(id: $id, error: $e);
 		}
 
-		return $this->storeFetchedContact(id: $id, payload: $payload);
+		return $this->contacts->storeFetchedContact(id: $id, payload: $payload);
 	}//end getContact()
 
 	/**
@@ -327,43 +343,7 @@ class PipelinqContactAdapter implements PipelinqContactAdapterInterface {
 
 	}//end requireContactId()
 
-	/**
-	 * Log and count a cache hit, then serve the cached Contact.
-	 *
-	 * @param string          $id      The trimmed external id.
-	 * @param PipelinqContact $contact The cached Contact.
-	 *
-	 * @return PipelinqContact
-	 */
-	private function serveCachedContact(string $id, PipelinqContact $contact): PipelinqContact {
-		$this->logger->debug(
-			'pipelinq contact cache hit',
-			[
-				'app' => AppIdentity::APP_ID,
-				'externalId' => $id,
-			]
-		);
-		$this->metrics?->recordContactSuccess(fromCache: true);
-		return $contact;
 
-	}//end serveCachedContact()
-
-	/**
-	 * Build the Contact from a fetched payload, cache it and count the success.
-	 *
-	 * @param string               $id      The trimmed external id.
-	 * @param array<string, mixed> $payload The decoded pipelinq response body.
-	 *
-	 * @return PipelinqContact
-	 */
-	private function storeFetchedContact(string $id, array $payload): PipelinqContact {
-		$contact = PipelinqContact::fromApiPayload(externalId: $id, payload: $payload);
-		$this->writeCachedContact(key: self::CONTACT_CACHE_KEY_PREFIX . $id, contact: $contact);
-		$this->metrics?->recordContactSuccess(fromCache: false);
-
-		return $contact;
-
-	}//end storeFetchedContact()
 
 	/**
 	 * Answer a failed Contact lookup: not-found, malformed or unavailable.
@@ -379,95 +359,24 @@ class PipelinqContactAdapter implements PipelinqContactAdapterInterface {
 		// 404 is an expected "not found" outcome — return the
 		// fallback without escalating the log severity.
 		if ($error->statusCode() === 404) {
-			return $this->cacheNotFoundContact(id: $id);
+			return $this->contacts->cacheNotFoundContact(id: $id);
 		}
 
 		// Malformed JSON arrives wrapped in a TransportException
 		// with a JsonException previous; surface a WARNING + a
 		// fallback DTO and DO NOT retry (client-side classification).
 		if ($error->getPrevious() instanceof \JsonException) {
-			return $this->malformedContactFallback(id: $id, error: $error);
+			return $this->contacts->malformedContactFallback(id: $id, error: $error);
 		}
 
 		// Anything else (open breaker, transport error, 5xx) → try
 		// to serve a still-valid cache entry; otherwise propagate.
-		return $this->serveStaleContact(id: $id, error: $error);
+		return $this->contacts->serveStaleContact(id: $id, error: $error);
 
 	}//end recoverContactLookup()
 
-	/**
-	 * Log, cache and count a not-found Contact.
-	 *
-	 * @param string $id The trimmed external id.
-	 *
-	 * @return PipelinqContact The fallback DTO.
-	 */
-	private function cacheNotFoundContact(string $id): PipelinqContact {
-		$this->logger->debug(
-			'pipelinq contact not found',
-			[
-				'app' => AppIdentity::APP_ID,
-				'externalId' => $id,
-			]
-		);
-		$contact = PipelinqContact::notFound(externalId: $id);
-		$this->writeCachedContact(key: self::CONTACT_CACHE_KEY_PREFIX . $id, contact: $contact);
-		$this->metrics?->recordContactFallback(reason: 'not_found');
-		return $contact;
 
-	}//end cacheNotFoundContact()
 
-	/**
-	 * Log and count a malformed Contact response; return the fallback DTO.
-	 *
-	 * @param string                     $id    The trimmed external id.
-	 * @param PipelinqTransportException $error The failure wrapping a JsonException.
-	 *
-	 * @return PipelinqContact The fallback DTO.
-	 */
-	private function malformedContactFallback(string $id, PipelinqTransportException $error): PipelinqContact {
-		$this->logger->warning(
-			'pipelinq contact response malformed',
-			[
-				'app' => AppIdentity::APP_ID,
-				'externalId' => $id,
-				'status' => $error->statusCode(),
-				'reason' => $error->getPrevious()?->getMessage(),
-			]
-		);
-		$this->metrics?->recordContactFallback(reason: 'malformed');
-		return PipelinqContact::notFound(externalId: $id);
-
-	}//end malformedContactFallback()
-
-	/**
-	 * Serve a still-valid cached Contact while pipelinq is unavailable.
-	 *
-	 * @param string                     $id    The trimmed external id.
-	 * @param PipelinqTransportException $error The unavailability failure.
-	 *
-	 * @return PipelinqContact The cached Contact.
-	 *
-	 * @throws PipelinqTransportException When no cache entry can be served.
-	 */
-	private function serveStaleContact(string $id, PipelinqTransportException $error): PipelinqContact {
-		$stale = $this->readCachedContact(key: self::CONTACT_CACHE_KEY_PREFIX . $id);
-		if ($stale === null) {
-			throw $error;
-		}
-
-		$this->logger->warning(
-			'pipelinq unavailable; serving cached contact',
-			[
-				'app' => AppIdentity::APP_ID,
-				'externalId' => $id,
-				'status' => $error->statusCode(),
-			]
-		);
-		$this->metrics?->recordContactStaleServed();
-		return $stale;
-
-	}//end serveStaleContact()
 
 	/**
 	 * Invalidate every cached Contact entry.
@@ -486,64 +395,7 @@ class PipelinqContactAdapter implements PipelinqContactAdapterInterface {
 
 	}//end clearCache()
 
-	/**
-	 * Read a cached Contact entry by key.
-	 *
-	 * Returns `null` on miss or when the cached value cannot be decoded
-	 * (treated as a miss so the caller refreshes from pipelinq).
-	 *
-	 * @param string $key Full cache key, including the prefix.
-	 *
-	 * @return PipelinqContact|null
-	 */
-	private function readCachedContact(string $key): ?PipelinqContact {
-		$raw = $this->cache->get($key);
-		if (is_string($raw) === false || $raw === '') {
-			return null;
-		}
 
-		try {
-			$decoded = json_decode($raw, true, 512, JSON_THROW_ON_ERROR);
-		} catch (\JsonException) {
-			return null;
-		}
-
-		if (is_array($decoded) === false) {
-			return null;
-		}
-
-		return PipelinqContact::fromArray(data: $decoded);
-	}//end readCachedContact()
-
-	/**
-	 * Persist a Contact in the cache with the configured TTL.
-	 *
-	 * Serialised as JSON because {@see ICache::set()} is documented to
-	 * accept arbitrary "mixed" but the concrete distributed backends
-	 * (APCu / Redis / Memcached) only round-trip scalars reliably.
-	 *
-	 * @param string $key Full cache key, including the prefix.
-	 * @param PipelinqContact $contact Contact DTO to persist.
-	 *
-	 * @return void
-	 */
-	private function writeCachedContact(string $key, PipelinqContact $contact): void {
-		try {
-			$encoded = json_encode($contact->toArray(), JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES);
-		} catch (\JsonException $e) {
-			$this->logger->warning(
-				'pipelinq contact cache write skipped — encode failed',
-				[
-					'app' => AppIdentity::APP_ID,
-					'reason' => $e->getMessage(),
-				]
-			);
-			return;
-		}
-
-		$this->cache->set($key, $encoded, self::CONTACT_CACHE_TTL_SECONDS);
-
-	}//end writeCachedContact()
 
 	/**
 	 * Issue an authenticated request to pipelinq with retry + breaker.
@@ -788,7 +640,7 @@ class PipelinqContactAdapter implements PipelinqContactAdapterInterface {
 			$this->metrics?->recordPermanentFailure(reason: 'auth');
 		}
 
-		throw $run->lastException;
+		throw ($run->lastException ?? new PipelinqTransportException(message: 'pipelinq request failed'));
 
 	}//end abandonRequest()
 
@@ -1035,116 +887,16 @@ class PipelinqContactAdapter implements PipelinqContactAdapterInterface {
 				payload: $payload
 			);
 		} catch (PipelinqTransportException $e) {
-			return $this->publishFailureOutcome(event: $event, error: $e);
+			return $this->outcomes->publishFailureOutcome(event: $event, error: $e, breakerState: $this->circuitBreaker->state());
 		}
 
-		return $this->recordPublishSuccess(event: $event);
+		return $this->outcomes->recordPublishSuccess(event: $event);
 	}//end publishWithOutcome()
 
-	/**
-	 * Log and count a successful publish.
-	 *
-	 * @param TimelineEventDto $event The published event.
-	 *
-	 * @return TimelinePublishOutcome
-	 */
-	private function recordPublishSuccess(TimelineEventDto $event): TimelinePublishOutcome {
-		$this->logger->info(
-			'pipelinq timeline publish succeeded',
-			$this->timelineLogContext(event: $event)
-		);
-		$this->metrics?->recordTimelinePublishSuccess();
 
-		return TimelinePublishOutcome::Success;
 
-	}//end recordPublishSuccess()
 
-	/**
-	 * Log a failed publish and classify it as auth-rejected or transient.
-	 *
-	 * @param TimelineEventDto           $event The event that failed to publish.
-	 * @param PipelinqTransportException $error The publish failure.
-	 *
-	 * @return TimelinePublishOutcome
-	 */
-	private function publishFailureOutcome(TimelineEventDto $event, PipelinqTransportException $error): TimelinePublishOutcome {
-		// 401 is a permanent failure — the configured token is
-		// invalid / revoked. Log ERROR with the *config key* (not
-		// the token value, ADR-005) so an operator can rotate the
-		// secret. Slice 08's spec REQ also requires no retry; the
-		// listener honours that by NOT enqueueing on AuthRejected.
-		if ($error->statusCode() === 401) {
-			return $this->rejectInvalidToken(event: $event);
-		}
 
-		$this->logger->warning(
-			'pipelinq timeline publish failed',
-			[
-				...$this->timelineLogContext(event: $event),
-				'status' => $error->statusCode(),
-				'breaker' => $this->circuitBreaker->state(),
-				'reason' => $this->publishFailureReason(error: $error),
-			]
-		);
-		return TimelinePublishOutcome::Transient;
-
-	}//end publishFailureOutcome()
-
-	/**
-	 * Log a 401 publish at ERROR, naming the config key and never the token.
-	 *
-	 * @param TimelineEventDto $event The event that was refused.
-	 *
-	 * @return TimelinePublishOutcome
-	 */
-	private function rejectInvalidToken(TimelineEventDto $event): TimelinePublishOutcome {
-		$this->logger->error(
-			'Invalid pipelinq API token; check config',
-			[
-				'app' => AppIdentity::APP_ID,
-				'configKey' => self::CONFIG_KEY_BEARER,
-				'type' => $event->type(),
-				'externalId' => $event->externalId(),
-				'contactId' => $event->contactId(),
-				'status' => 401,
-			]
-		);
-		return TimelinePublishOutcome::AuthRejected;
-
-	}//end rejectInvalidToken()
-
-	/**
-	 * The failure reason logged for a transient publish failure.
-	 *
-	 * @param PipelinqTransportException $error The publish failure.
-	 *
-	 * @return string 'breaker_open' or 'transport'.
-	 */
-	private function publishFailureReason(PipelinqTransportException $error): string {
-		if ($error->isCircuitOpen() === true) {
-			return 'breaker_open';
-		}
-
-		return 'transport';
-
-	}//end publishFailureReason()
-
-	/**
-	 * Log context naming a timeline event: app, type, externalId, contactId.
-	 *
-	 * @param TimelineEventDto $event The event.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function timelineLogContext(TimelineEventDto $event): array {
-		return [
-			'app' => AppIdentity::APP_ID,
-			'type' => $event->type(),
-			'externalId' => $event->externalId(),
-			'contactId' => $event->contactId(),
-		];
-
-	}//end timelineLogContext()
 
 	/**
 	 * Clamp the caller-supplied limit to the spec range (1..100, default 5).

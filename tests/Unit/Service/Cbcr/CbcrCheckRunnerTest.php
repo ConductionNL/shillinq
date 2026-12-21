@@ -75,7 +75,9 @@ use RuntimeException;
 #[UsesClass(\OCA\Shillinq\Standards\Checks\SustainabilityChecks::class)]
 #[UsesClass(\OCA\Shillinq\Standards\Checks\VatBbvLedgerTailChecks::class)]
 #[UsesClass(\OCA\Shillinq\Standards\Checks\VatChecks::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\VatChargeAndRateChecks::class)]
 #[UsesClass(\OCA\Shillinq\Standards\Checks\VatReturnChecks::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Shillinq\Standards\Checks\RemainingVatReturnFilingChecks::class)]
 final class CbcrCheckRunnerTest extends TestCase {
 	/**
 	 * The in-memory register.

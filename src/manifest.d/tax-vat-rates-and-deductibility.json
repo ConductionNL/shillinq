@@ -48,7 +48,7 @@
             "sortable": true
           }
         ],
-        "defaultSort": "code",
+        "defaultSort": [{"field": "code", "order": "asc"}],
         "detailRoute": "VatTariffDetail",
         "quickFilters": [
           {

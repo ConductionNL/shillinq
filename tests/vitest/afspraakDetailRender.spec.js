@@ -20,18 +20,33 @@ vi.mock('../../src/components/pipelinq/PipelinqProfileCard.vue', () => ({
 	default: {
 		name: 'PipelinqProfileCard',
 		props: ['payload', 'booking', 'pipelinqBaseUrl'],
-		render() { return h('aside', { 'data-stub': 'profile', 'data-base': this.pipelinqBaseUrl, 'data-ref': this.booking.appointmentId || '' }) },
+		render() {
+			return h('aside', {
+				'data-stub': 'profile',
+				'data-base': this.pipelinqBaseUrl,
+				'data-ref': this.booking.appointmentId || '',
+			})
+		},
 	},
 }))
 vi.mock('../../src/components/pipelinq/KlantbeeldTimeline.vue', () => ({
 	default: {
 		name: 'KlantbeeldTimeline',
 		props: ['payload', 'hasMore', 'loading'],
-		render() { return h('ol', { 'data-stub': 'timeline', 'data-more': String(this.hasMore), 'data-count': String(this.payload?.klantbeeld?.transactions?.length ?? 'none') }) },
+		render() {
+			return h('ol', {
+				'data-stub': 'timeline',
+				'data-more': String(this.hasMore),
+				'data-count': String(
+					this.payload?.klantbeeld?.transactions?.length ?? 'none',
+				),
+			})
+		},
 	},
 }))
 
-const { default: AfspraakDetail } = await import('../../src/views/bookings/AfspraakDetail.vue')
+const { default: AfspraakDetail } =
+	await import('../../src/views/bookings/AfspraakDetail.vue')
 
 /**
  * Render the view with its data replaced by `state`, without running its fetches.
@@ -41,9 +56,19 @@ const { default: AfspraakDetail } = await import('../../src/views/bookings/Afspr
  * @return {Promise<string>} The HTML, without the scoped-style attributes.
  */
 async function render(state, extra = {}) {
-	const view = { ...AfspraakDetail, data: () => ({ ...AfspraakDetail.data.call({}), ...state }), created() {}, ...extra }
+	const view = {
+		...AfspraakDetail,
+		data: () => ({ ...AfspraakDetail.data.call({}), ...state }),
+		created() {},
+		...extra,
+	}
 	const app = createSSRApp(view, { id: 'b-1' })
-	app.component('router-link', { props: ['to'], render() { return h('a', { 'data-to': this.to.name }, this.$slots.default?.()) } })
+	app.component('router-link', {
+		props: ['to'],
+		render() {
+			return h('a', { 'data-to': this.to.name }, this.$slots.default?.())
+		},
+	})
 	return (await renderToString(app)).replace(/ data-v-[0-9a-f]+/g, '')
 }
 
@@ -76,7 +101,12 @@ describe('AfspraakDetail render', () => {
 		const html = await render({
 			loading: false,
 			payload: {
-				booking: { appointmentId: 'APP-7', startTime: '2026-11-13T09:00:00Z', status: 'confirmed', notes: 0 },
+				booking: {
+					appointmentId: 'APP-7',
+					startTime: '2026-11-13T09:00:00Z',
+					status: 'confirmed',
+					notes: 0,
+				},
 				klantbeeld: { transactions: [1, 2], limit: 2 },
 			},
 			accumulatedTransactions: [1, 2, 3],
@@ -84,14 +114,22 @@ describe('AfspraakDetail render', () => {
 			pagingError: 'Could not load more',
 		})
 
-		expect(html).toContain('<span class="afspraak-detail__reference">APP-7</span>')
-		expect(html).toMatch(/data-testid="afspraak-detail-appointmentId">\s*APP-7\s*</)
+		expect(html).toContain(
+			'<span class="afspraak-detail__reference">APP-7</span>',
+		)
+		expect(html).toMatch(
+			/data-testid="afspraak-detail-appointmentId">\s*APP-7\s*</,
+		)
 		expect(html).toMatch(/data-testid="afspraak-detail-status">\s*confirmed\s*</)
 		expect(html).toMatch(/data-testid="afspraak-detail-notes">\s*0\s*</)
 		expect(html).toMatch(/data-testid="afspraak-detail-serviceId">\s*—\s*</)
 		expect(html).toContain('Start (UTC)')
-		expect(html).toContain('data-stub="profile" data-base="https://crm.example" data-ref="APP-7"')
-		expect(html).toContain('data-stub="timeline" data-more="true" data-count="3"')
+		expect(html).toContain(
+			'data-stub="profile" data-base="https://crm.example" data-ref="APP-7"',
+		)
+		expect(html).toContain(
+			'data-stub="timeline" data-more="true" data-count="3"',
+		)
 		expect(html).toContain('data-testid="afspraak-detail-paging-error"')
 		expect(html).toContain('Could not load more')
 	})
@@ -120,8 +158,12 @@ describe('AfspraakDetail hooks', () => {
 	it('loads the pipelinq settings then the booking on creation', async () => {
 		const calls = []
 		const self = {
-			loadConfig: vi.fn(async () => { calls.push('config') }),
-			reload: vi.fn(async () => { calls.push('reload') }),
+			loadConfig: vi.fn(async () => {
+				calls.push('config')
+			}),
+			reload: vi.fn(async () => {
+				calls.push('reload')
+			}),
 		}
 
 		await AfspraakDetail.created.call(self)

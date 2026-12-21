@@ -256,6 +256,6 @@ final class FinalTailChecks implements CheckProvider, SeedsObjects {
 	 * @return bool
 	 */
 	private static function centsEqual(float $a, float $b): bool {
-		return (Cents::of(amount: $a) === Cents::of(amount: $b));
+		return (Cents::fromEuros(amount: $a) === Cents::fromEuros(amount: $b));
 	}//end centsEqual()
 }//end class

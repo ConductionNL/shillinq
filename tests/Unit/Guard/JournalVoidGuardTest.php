@@ -26,7 +26,8 @@ use OCA\Shillinq\Guard\JournalVoidGuard;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
-use Psr\Container\ContainerInterface;
+use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\Shillinq\Tests\Support\DelegatesObjectService;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -39,13 +40,15 @@ use Psr\Log\LoggerInterface;
  * - fail-closed on exception
  */
 class JournalVoidGuardTest extends TestCase {
+	use DelegatesObjectService;
+
 
 	/**
 	 * Mock ContainerInterface.
 	 *
-	 * @var ContainerInterface&MockObject
+	 * @var ObjectServiceInterface&MockObject
 	 */
-	private ContainerInterface&MockObject $container;
+	private ObjectServiceInterface&MockObject $objectService;
 
 	/**
 	 * Mock IAppConfig.
@@ -76,14 +79,14 @@ class JournalVoidGuardTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->container = $this->createMock(ContainerInterface::class);
+		$this->objectService = $this->createMock(ObjectServiceInterface::class);
 		$this->appConfig = $this->createMock(IAppConfig::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 
 		$this->appConfig->method('getValueString')->willReturn('shillinq');
 
 		$this->guard = new JournalVoidGuard(
-			container: $this->container,
+			objectService: $this->objectService,
 			appConfig: $this->appConfig,
 			logger: $this->logger,
 		);
@@ -96,7 +99,7 @@ class JournalVoidGuardTest extends TestCase {
 	 * @return void
 	 */
 	public function testVoidDeniedWithoutGlTransactionId(): void {
-		$this->container->expects($this->never())->method('get');
+		$this->forbidObjectServiceCalls($this->objectService);
 
 		self::assertFalse(
 			$this->guard->requireReversedGLTransaction(['journalNumber' => 'M-2026-0001'])
@@ -111,7 +114,7 @@ class JournalVoidGuardTest extends TestCase {
 	 */
 	public function testVoidDeniedWhenNoReversalExists(): void {
 		$objectService = $this->buildObjectServiceStub(reversals: []);
-		$this->container->method('get')->willReturn($objectService);
+		$this->delegateObjectService($this->objectService, $objectService);
 
 		self::assertFalse(
 			$this->guard->requireReversedGLTransaction(
@@ -134,7 +137,7 @@ class JournalVoidGuardTest extends TestCase {
 		$objectService = $this->buildObjectServiceStub(
 			reversals: [['id' => 'txn-002', 'reversesTransactionId' => 'txn-001']]
 		);
-		$this->container->method('get')->willReturn($objectService);
+		$this->delegateObjectService($this->objectService, $objectService);
 
 		self::assertTrue(
 			$this->guard->requireReversedGLTransaction(
@@ -170,7 +173,7 @@ class JournalVoidGuardTest extends TestCase {
 				throw new \RuntimeException('DB error');
 			}//end findAll()
 		};
-		$this->container->method('get')->willReturn($objectService);
+		$this->delegateObjectService($this->objectService, $objectService);
 
 		self::assertFalse(
 			$this->guard->requireReversedGLTransaction(

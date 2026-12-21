@@ -48,6 +48,8 @@ table); per ADR-031, no `TaxCalculationService.php`. Posting a
 - **THEN** no such classes SHALL exist in T3 scope. Tax data flows
   from GL via aggregation only.
 
+@e2e exclude covered by tests/Unit/Scenario/NoParallelStorageScenariosTest.php::testTheAppOwnsNoDatabaseLayerForAnyDomain (phpunit)
+
 #### Scenario: GL income account aggregates into tax summary
 
 - **GIVEN** T3 is live and a `GLTransaction` posts €500 to
@@ -427,6 +429,8 @@ category is `excluded`. Where OpenRegister cannot span the year, the single-meth
 - **WHEN** their 2026 `ZzpDeduction` is read
 - **THEN** `ytdQualifyingHours` SHALL be 1,200.
 
+@e2e exclude covered by tests/Unit/Guard/UrencriteriumGuardTest.php::testExcludedHoursDoNotQualify (phpunit)
+
 ### Requirement: REQ-ZZP-004 — ZzpDeduction register
 
 The `ZzpDeduction` schema SHALL hold the deduction eligibility of one freelancer per tax year:
@@ -454,6 +458,8 @@ MKB-winstvrijstelling as 12.7% of the profit after those deductions (art. 3.79a)
 - **WHEN** it is read
 - **THEN** `taxYear` SHALL be 2026 with zelfstandigenaftrek 3,750, startersaftrek 2,123 and the
   MKB-winstvrijstelling percentage 0.127, each with its citation.
+
+@e2e exclude covered by tests/Unit/Scenario/SeedFileScenariosTest.php::testZzpSeedHoldsTheTaxYear2026Amounts (phpunit)
 
 ### Requirement: REQ-ZZP-006 — Deduction calculation
 

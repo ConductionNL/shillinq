@@ -277,10 +277,14 @@ export default {
 
 			try {
 				const { data } = await axios.get(
-					generateUrl('/apps/shillinq/api/v1/budget-line-commitments/lines'),
+					generateUrl(
+						'/apps/shillinq/api/v1/budget-line-commitments/lines',
+					),
 					{ params: drilldownFilters(row) },
 				)
-				this.drilldownItems = Array.isArray(data?.results) ? data.results : []
+				this.drilldownItems = Array.isArray(data?.results)
+					? data.results
+					: []
 			} catch (error) {
 				this.drilldownItems = []
 			} finally {

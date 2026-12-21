@@ -52,7 +52,7 @@ class ObjectEntity implements \OCA\OpenRegister\Contract\ObjectEntityInterface {
 		}
 
 		/**
-		 * @return array<string,mixed>
+		 * @return array<array-key, mixed>
 		 */
 		public function jsonSerialize(): array {
 			return (array)($this->object ?? []);
@@ -62,7 +62,7 @@ class ObjectEntity implements \OCA\OpenRegister\Contract\ObjectEntityInterface {
 	/**
 	 * The decoded object payload.
 	 *
-	 * @var array<string,mixed>|null
+	 * @var array<array-key, mixed>|null
 	 */
 	private ?array $object = null;
 
@@ -97,7 +97,7 @@ class ObjectEntity implements \OCA\OpenRegister\Contract\ObjectEntityInterface {
 	/**
 	 * Return the decoded object payload.
 	 *
-	 * @return array<string,mixed>|null
+	 * @return array<array-key, mixed>|null
 	 */
 	public function getObject(): array {
 		// The contract declares `array`, not `?array`. A return type may be
@@ -109,7 +109,7 @@ class ObjectEntity implements \OCA\OpenRegister\Contract\ObjectEntityInterface {
 	/**
 	 * Set the decoded object payload.
 	 *
-	 * @param array<string,mixed>|null $object The payload.
+	 * @param array<array-key, mixed>|null $object The payload.
 	 *
 	 * @return self
 	 */

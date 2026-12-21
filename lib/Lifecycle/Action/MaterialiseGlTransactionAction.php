@@ -79,9 +79,6 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Lifecycle\Action;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Lifecycle\LifecycleActionContext;
 use OCA\OpenRegister\Lifecycle\LifecycleActionInterface;
 use OCA\Shillinq\Kernel\AppIdentity;
@@ -92,6 +89,7 @@ use OCA\Shillinq\Service\Ledger\DeductibleShareSplitter;
 use OCA\Shillinq\Service\Treasury\FxAtBookingResolver;
 use OCA\Shillinq\Service\Vat\VatLineStamper;
 use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Support\RegisterWrite;
 use OCP\IAppConfig;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
@@ -1181,11 +1179,11 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 	 * @return string The new GLTransaction id.
 	 */
 	private function write(array $header, array $lines, string $sourceId): string {
-		$register = $this->register();
+		$writes = new RegisterWrite(register: $this->register());
 		$transactionId = $this->idOf(
 			saved: $this->objectService->saveObject(
 				object: $header,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: 'GLTransaction'))
+				options: $writes->saveOptions(schema: 'GLTransaction')
 			)->jsonSerialize()
 		);
 		if ($transactionId === '') {
@@ -1228,7 +1226,7 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 				$written[] = $this->idOf(
 					saved: $this->objectService->saveObject(
 						object: $row,
-						options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: 'GLLine'))
+						options: $writes->saveOptions(schema: 'GLLine')
 					)->jsonSerialize()
 				);
 			}//end foreach
@@ -1253,11 +1251,11 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 	 * @return void
 	 */
 	private function rollBack(string $transactionId, array $lineIds): void {
-		$register = $this->register();
+		$writes = new RegisterWrite(register: $this->register());
 		foreach (array_filter($lineIds) as $lineId) {
 			try {
 				$this->objectService->deleteObject(
-					new ObjectDeletion(uuid: $lineId, target: new ObjectFindTarget(register: $register, schema: 'GLLine'))
+					$writes->deletion(uuid: $lineId, schema: 'GLLine')
 				);
 			} catch (\Throwable $e) {
 				$this->logger->error('MaterialiseGlTransactionAction: could not withdraw GL line ' . $lineId, ['exception' => $e->getMessage()]);
@@ -1266,7 +1264,7 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 
 		try {
 			$this->objectService->deleteObject(
-				new ObjectDeletion(uuid: $transactionId, target: new ObjectFindTarget(register: $register, schema: 'GLTransaction'))
+				$writes->deletion(uuid: $transactionId, schema: 'GLTransaction')
 			);
 		} catch (\Throwable $e) {
 			$this->logger->error('MaterialiseGlTransactionAction: could not withdraw GL transaction ' . $transactionId, ['exception' => $e->getMessage()]);
@@ -1333,7 +1331,7 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 			return 0;
 		}
 
-		return Cents::of(amount: $amount);
+		return Cents::fromEuros(amount: $amount);
 	}//end cents()
 
 	/**
@@ -1387,6 +1385,6 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 	 * @return string
 	 */
 	private function register(): string {
-		return RegisterSlug::of(config: $this->appConfig);
+		return RegisterSlug::fromConfig(config: $this->appConfig);
 	}//end register()
 }//end class

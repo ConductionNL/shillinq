@@ -326,6 +326,80 @@ final class BudgetGridReaderTest extends TestCase {
 	}//end testQueryCountDoesNotScaleWithRowsOrColumns()
 
 	/**
+	 * Spec budget-grid-view, "A render with 50 LedgerGroup rows and 12
+	 * displayed columns costs the same query count as one with 5 rows and 3
+	 * columns": two administrations, 5 groups over 3 months with one closed
+	 * period against 50 groups over 12 months with eleven closed periods,
+	 * issue the identical number of findAll calls.
+	 *
+	 * @return void
+	 */
+	public function testFiftyRowsOverTwelveColumnsCostTheSameAsFiveRowsOverThree(): void {
+		$small = $this->fixtureWithGroups(groups: 5, closedMonths: 1);
+		$large = $this->fixtureWithGroups(groups: 50, closedMonths: 11);
+		self::assertCount(5, $small['LedgerGroup']);
+		self::assertCount(50, $large['LedgerGroup']);
+
+		[$smallReader, $smallCount] = $this->buildReader($small);
+		$smallReader->loadGrid('adm-1', '2027-01', '2027-03', 'month');
+
+		[$largeReader, $largeCount] = $this->buildReader($large);
+		$largeReader->loadGrid('adm-1', '2027-01', '2027-12', 'month');
+
+		self::assertSame($smallCount->findAllCalls, $largeCount->findAllCalls);
+		self::assertSame(8, $largeCount->findAllCalls);
+
+	}//end testFiftyRowsOverTwelveColumnsCostTheSameAsFiveRowsOverThree()
+
+	/**
+	 * The base fixture grown to a number of LedgerGroup rows, with the first
+	 * months of 2027 closed.
+	 *
+	 * @param int $groups       Total LedgerGroup rows.
+	 * @param int $closedMonths Number of closed months from January on.
+	 *
+	 * @return array<string, list<array<string, mixed>>>
+	 */
+	private function fixtureWithGroups(int $groups, int $closedMonths): array {
+		$data = $this->fixture();
+		for ($i = count($data['LedgerGroup']); $i < $groups; $i++) {
+			$data['LedgerGroup'][] = [
+				'id' => 'lg-extra-' . $i,
+				'@self' => ['slug' => 'extra-' . $i],
+				'administrationId' => 'adm-1',
+				'code' => 'extra-' . $i,
+				'name' => 'Extra ' . $i,
+				'order' => (20 + $i),
+				'parentLedgerGroupId' => null,
+				'accountRanges' => [],
+				'includedAccountNumbers' => [],
+				'excludedAccountNumbers' => [],
+			];
+		}
+
+		$data['FiscalPeriod'] = [];
+		for ($month = 1; $month <= 12; $month++) {
+			$start = sprintf('2027-%02d-01', $month);
+			$state = 'open';
+			if ($month <= $closedMonths) {
+				$state = 'closed';
+			}
+
+			$data['FiscalPeriod'][] = [
+				'periodId' => sprintf('2027-M%02d', $month),
+				'administrationId' => 'adm-1',
+				'startDate' => $start,
+				'endDate' => date('Y-m-t', strtotime($start)),
+				'fiscalYear' => 2027,
+				'state' => $state,
+			];
+		}
+
+		return $data;
+
+	}//end fixtureWithGroups()
+
+	/**
 	 * Only the first default AnnualBudget with a fiscal year and an id counts per
 	 * year: non-default, year-less, id-less and later duplicate defaults are skipped.
 	 *

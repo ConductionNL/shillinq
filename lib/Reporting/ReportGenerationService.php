@@ -344,7 +344,7 @@ class ReportGenerationService implements ReportGenerationServiceInterface {
 		$period = $context['period'];
 		$administrationId = $context['administrationId'];
 
-		$stored = $this->storeFile($administrationId, $rendered, $userId);
+		$stored = $this->files()->store(administrationId: $administrationId, rendered: $rendered, userId: $userId);
 
 		$category = (string)($catalogue['category'] ?? '');
 		$label = (string)($catalogue['label'] ?? $reportType);
@@ -357,7 +357,7 @@ class ReportGenerationService implements ReportGenerationServiceInterface {
 		];
 
 		if ($stored['fileId'] !== null) {
-			$this->fileStore()->applyTags(fileId: $stored['fileId'], tags: $tags);
+			$this->files()->applyTags(fileId: $stored['fileId'], tags: $tags);
 		}
 
 		$record = [
@@ -448,7 +448,7 @@ class ReportGenerationService implements ReportGenerationServiceInterface {
 	 * bytes" (ADR-005; see ReportingController::download()).
 	 *
 	 * Resolution order, tightest first:
-	 *  1. the CURRENT user's Files home — the same home storeFile() writes into
+	 *  1. the CURRENT user's Files home — the same home GeneratedReportFileStore::store() writes into
 	 *     (`:410 getUserFolder($userId)`), so this is the path a report's own
 	 *     author always takes;
 	 *  2. the instance-wide file cache, but only for a node whose path is exactly
@@ -541,7 +541,7 @@ class ReportGenerationService implements ReportGenerationServiceInterface {
 	 */
 	private function fileAtRecordedPath(mixed $fileId, string $path): File|null {
 		foreach ($this->rootFolder->getById((int)$fileId) as $node) {
-			// The recorded path is server-written by storeFile(); requiring an
+			// The recorded path is server-written by GeneratedReportFileStore::store(); requiring an
 			// exact match stops a stale or tampered fileId resolving to some
 			// unrelated node elsewhere on the instance.
 			if ($node instanceof File && $node->getPath() === $path) {
@@ -659,62 +659,18 @@ class ReportGenerationService implements ReportGenerationServiceInterface {
 	}//end isGeneratorClass()
 
 	/**
-	 * Write the rendered bytes to Nextcloud Files under the user's
-	 * /Shillinq/Reports/<administrationId>/ folder (folders created as needed).
+	 * The Files side of report generation: stores and tags the rendered bytes.
 	 *
-	 * @param string $administrationId Administration the file is scoped to.
-	 * @param GeneratedFile $rendered The rendered report payload.
-	 * @param string $userId The owning user id (storage home).
-	 *
-	 * @return array{filePath: string|null, fileId: int|null} The stored path + id (nulls on failure).
+	 * @return GeneratedReportFileStore
 	 */
-	private function storeFile(string $administrationId, GeneratedFile $rendered, string $userId): array {
-		if ($userId === '') {
-			$this->logger->warning('ReportGenerationService: no user session, cannot store report file');
-			return ['filePath' => null, 'fileId' => null];
-		}
-
-		try {
-			$userFolder = $this->rootFolder->getUserFolder($userId);
-
-			$segments = ['Shillinq', 'Reports'];
-			if (trim($administrationId) !== '') {
-				$segments[] = $administrationId;
-			}
-
-			$folder = $this->fileStore()->ensureFolder(base: $userFolder, segments: $segments);
-			if ($folder === null) {
-				return ['filePath' => null, 'fileId' => null];
-			}
-
-			$fileName = $this->fileStore()->uniqueName(folder: $folder, name: $rendered->fileName);
-
-			$file = $folder->newFile($fileName, $rendered->content);
-
-			return ['filePath' => $file->getPath(), 'fileId' => $file->getId()];
-		} catch (\Throwable $e) {
-			$this->logger->warning(
-				'ReportGenerationService: failed to store report file',
-				['administrationId' => $administrationId, 'exception' => $e->getMessage()]
-			);
-			return ['filePath' => null, 'fileId' => null];
-		}//end try
-
-	}//end storeFile()
-
-	/**
-	 * The store this service writes its files through, logging in its own words.
-	 *
-	 * @return TaggedFileStore
-	 */
-	private function fileStore(): TaggedFileStore {
-		$messages = new TaggedFileStoreMessages(
-			notFolder: 'ReportGenerationService: report path segment is not a folder',
-			tagFailed: 'ReportGenerationService: failed to apply system tag',
+	private function files(): GeneratedReportFileStore {
+		return new GeneratedReportFileStore(
+			rootFolder: $this->rootFolder,
+			tagManager: $this->tagManager,
+			tagMapper: $this->tagMapper,
+			logger: $this->logger
 		);
-		$tags = new SystemTagAssigner(tagManager: $this->tagManager, tagMapper: $this->tagMapper);
-		return new TaggedFileStore(tags: $tags, log: new TaggedFileStoreLog(logger: $this->logger, messages: $messages));
-	}//end fileStore()
+	}//end files()
 
 	/**
 	 * Persist a GeneratedReport record through OpenRegister, returning it as an

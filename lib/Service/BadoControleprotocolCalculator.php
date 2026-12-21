@@ -75,7 +75,7 @@ class BadoControleprotocolCalculator {
 	 * @spec openspec/changes/bookkeeping-bado-controleprotocol/tasks.md#task-12
 	 */
 	public function toCents(mixed $amount): int {
-		return Cents::of(amount: $amount);
+		return Cents::fromEuros(amount: $amount);
 	}//end toCents()
 
 	/**

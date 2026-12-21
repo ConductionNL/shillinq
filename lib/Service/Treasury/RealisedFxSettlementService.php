@@ -259,7 +259,7 @@ class RealisedFxSettlementService {
 		// the payment-date rate minus the same amount valued at the invoice-date
 		// rate. Positive = gain (foreign currency strengthened), negative = loss.
 		$realisedDiff = ($run->grossAmount * ($run->paymentRate - $run->invoiceRate));
-		$run->diffCents = Cents::of(amount: $realisedDiff);
+		$run->diffCents = Cents::fromEuros(amount: $realisedDiff);
 		if ($run->diffCents === 0) {
 			return 'no-fx-movement';
 		}
@@ -828,6 +828,6 @@ class RealisedFxSettlementService {
 	 * @return string The register slug.
 	 */
 	private function register(): string {
-		return RegisterSlug::of(config: $this->appConfig);
+		return RegisterSlug::fromConfig(config: $this->appConfig);
 	}//end register()
 }//end class

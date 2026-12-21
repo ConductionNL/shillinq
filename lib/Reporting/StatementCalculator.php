@@ -913,7 +913,8 @@ class StatementCalculator {
 			}
 
 			$offset += self::PAGE_SIZE;
-		} while (count($page) >= self::PAGE_SIZE);
+			$fetched = count($page);
+		} while ($fetched >= self::PAGE_SIZE);
 
 		return $rows;
 	}//end read()

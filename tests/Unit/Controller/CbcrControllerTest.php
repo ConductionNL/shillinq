@@ -31,6 +31,7 @@ use OCA\Shillinq\Kernel\Contracts\AdministrationContextServiceInterface;
 use OCA\Shillinq\Service\Cbcr\CbcrCheckRunner;
 use OCA\Shillinq\Service\Cbcr\CbcrCorrectionService;
 use OCA\Shillinq\Service\Cbcr\CbcrFiguresService;
+use OCA\Shillinq\Service\Cbcr\GroupEntityRecords;
 use OCA\Shillinq\Service\Cbcr\GroupScopeService;
 use OCA\Shillinq\Service\Cbcr\Pillar2SafeHarbourService;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
@@ -54,6 +55,7 @@ use RuntimeException;
 #[CoversClass(CbcrController::class)]
 #[UsesClass(ObjectIdentifier::class)]
 #[UsesClass(CbcrCheckRunner::class)]
+#[UsesClass(GroupEntityRecords::class)]
 final class CbcrControllerTest extends TestCase {
 	/**
 	 * The scope service.
@@ -160,10 +162,8 @@ final class CbcrControllerTest extends TestCase {
 			$this->safeHarbour,
 			$this->checks,
 			$this->corrections,
-			($objects ?? $store),
-			$context,
+			new GroupEntityRecords(($objects ?? $store), $context, $appConfig),
 			$session,
-			$appConfig,
 			$l10n,
 			$this->logger
 		);

@@ -153,6 +153,7 @@ class McpVatReturnTools {
 	 */
 	public function destroy(array $args): array {
 		$returnId = (string)$args['returnId'];
+		$vatReturn = null;
 		try {
 			$refusal = $this->loadRefusal(args: $args, vatReturn: $vatReturn);
 			if ($refusal !== null) {
@@ -221,6 +222,7 @@ class McpVatReturnTools {
 	 * @return array<string, mixed> `{vatReturn}` or a structured refusal.
 	 */
 	private function transition(string $action, array $args, callable $run): array {
+		$vatReturn = null;
 		try {
 			$refusal = $this->loadRefusal(args: $args, vatReturn: $vatReturn);
 			if ($refusal !== null) {

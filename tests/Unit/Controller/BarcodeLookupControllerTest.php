@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Controller;
 
 use OCA\Shillinq\Controller\BarcodeLookupController;
+use OCA\Shillinq\Tests\Support\BacksObjectService;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IAppConfig;
@@ -49,6 +50,8 @@ use Psr\Log\LoggerInterface;
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
 class BarcodeLookupControllerTest extends TestCase {
+	use BacksObjectService;
+
 
 	/**
 	 * Mock IRequest.
@@ -222,7 +225,7 @@ class BarcodeLookupControllerTest extends TestCase {
 	private function controller(): BarcodeLookupController {
 		return new BarcodeLookupController(
 			request: $this->request,
-			container: $this->container,
+			objectService: $this->objectServiceBackedBy($this->container),
 			appConfig: $this->appConfig,
 			userSession: $this->userSession,
 			logger: $this->logger,

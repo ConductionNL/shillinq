@@ -110,7 +110,7 @@ class StatementVerifyGuard {
 	 * @return string The register slug.
 	 */
 	private function getRegisterSlug(): string {
-		return RegisterSlug::of(config: $this->appConfig);
+		return RegisterSlug::fromConfig(config: $this->appConfig);
 	}//end getRegisterSlug()
 
 	/**
@@ -325,7 +325,7 @@ class StatementVerifyGuard {
 	 * @return int The amount in cents.
 	 */
 	private function cents(float $amount): int {
-		return Cents::of(amount: $amount);
+		return Cents::fromEuros(amount: $amount);
 	}//end cents()
 
 	/**
@@ -480,6 +480,7 @@ class StatementVerifyGuard {
 				->findAll(['filters' => $filters, 'limit' => self::PAGE_SIZE, 'offset' => (($page - 1) * self::PAGE_SIZE)]);
 			yield $batch;
 			$page++;
-		} while (count($batch) === self::PAGE_SIZE);
+			$fetched = count($batch);
+		} while ($fetched === self::PAGE_SIZE);
 	}//end pages()
 }//end class

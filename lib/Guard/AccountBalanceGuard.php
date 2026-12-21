@@ -74,7 +74,7 @@ class AccountBalanceGuard {
 	 * @return string
 	 */
 	private function getRegisterSlug(): string {
-		return RegisterSlug::of(config: $this->appConfig);
+		return RegisterSlug::fromConfig(config: $this->appConfig);
 	}//end getRegisterSlug()
 
 	/**
@@ -136,7 +136,8 @@ class AccountBalanceGuard {
 			$batch = $this->linePage(account: $account, page: $page);
 			$lines = array_merge($lines, $batch);
 			$page++;
-		} while (count($batch) === self::LINE_PAGE_SIZE);
+			$fetched = count($batch);
+		} while ($fetched === self::LINE_PAGE_SIZE);
 
 		return $lines;
 	}//end accountLines()
@@ -298,7 +299,7 @@ class AccountBalanceGuard {
 	private function lineBalanceCents(mixed $row): int {
 		$line = $this->asArray(row: $row);
 
-		return Cents::of(amount: ((float)($line['debit'] ?? 0)) - ((float)($line['credit'] ?? 0)));
+		return Cents::fromEuros(amount: ((float)($line['debit'] ?? 0)) - ((float)($line['credit'] ?? 0)));
 	}//end lineBalanceCents()
 
 	/**

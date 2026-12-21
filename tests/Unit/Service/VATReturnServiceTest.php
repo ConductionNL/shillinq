@@ -512,7 +512,8 @@ final class VATReturnServiceTest extends TestCase {
 		$totals = $this->buildService($stub)->deriveVATLines(
 			returnId: 'ret-kor',
 			administrationId: 'adm-1',
-			period: ['startDate' => '2026-01-01', 'endDate' => '2026-03-31'],
+			startDate: '2026-01-01',
+			endDate: '2026-03-31',
 			regime: 'kor'
 		);
 
@@ -561,7 +562,8 @@ final class VATReturnServiceTest extends TestCase {
 		$totals = $this->buildService($stub)->deriveVATLines(
 			returnId: 'ret-q3',
 			administrationId: 'adm-1',
-			period: ['startDate' => '2026-07-01', 'endDate' => '2026-09-30'],
+			startDate: '2026-07-01',
+			endDate: '2026-09-30',
 			regime: 'standard'
 		);
 
@@ -607,7 +609,8 @@ final class VATReturnServiceTest extends TestCase {
 		$totals = $this->buildService($stub)->deriveVATLines(
 			returnId: 'ret-rc',
 			administrationId: 'adm-1',
-			period: ['startDate' => '2026-07-01', 'endDate' => '2026-09-30'],
+			startDate: '2026-07-01',
+			endDate: '2026-09-30',
 			regime: 'standard'
 		);
 
@@ -676,7 +679,8 @@ final class VATReturnServiceTest extends TestCase {
 		$totals = $service->deriveVATLines(
 			returnId: 'ret-kor',
 			administrationId: 'adm-1',
-			period: ['startDate' => '2026-01-01', 'endDate' => '2026-03-31'],
+			startDate: '2026-01-01',
+			endDate: '2026-03-31',
 			regime: 'kor'
 		);
 
@@ -700,7 +704,8 @@ final class VATReturnServiceTest extends TestCase {
 		$totals = $service->deriveVATLines(
 			returnId: 'ret-empty',
 			administrationId: 'adm-1',
-			period: ['startDate' => '2026-01-01', 'endDate' => '2026-03-31'],
+			startDate: '2026-01-01',
+			endDate: '2026-03-31',
 			regime: 'standard'
 		);
 
@@ -1154,4 +1159,20 @@ final class VATReturnServiceTest extends TestCase {
 
 		self::assertSame(['id' => 'ret-e', 'statusCode' => 'draft'], $service->findReturn(returnId: 'ret-e'));
 	}//end testFindReturnReadsAnEntityThroughGetObject()
+
+	/**
+	 * deleteReturn() deletes the BtwAangifte with that id in the configured register.
+	 *
+	 * @return void
+	 */
+	public function testDeleteReturnDeletesTheReturnInTheConfiguredRegister(): void {
+		$objectService = $this->createMock(\OCA\OpenRegister\Contract\ObjectServiceInterface::class);
+		$objectService->expects(self::once())->method('setRegister')->with('shillinq')->willReturnSelf();
+		$objectService->expects(self::once())->method('setSchema')->with('BtwAangifte')->willReturnSelf();
+		$objectService->expects(self::once())->method('deleteObject')
+			->with(self::callback(static fn (ObjectDeletion $deletion): bool => $deletion->uuid === 'ret-del'));
+		$service = new VATReturnService(appConfig: $this->appConfig, logger: $this->logger, objectService: $objectService);
+
+		$service->deleteReturn(returnId: 'ret-del');
+	}//end testDeleteReturnDeletesTheReturnInTheConfiguredRegister()
 }//end class

@@ -63,6 +63,37 @@ final class FeeDescription {
 	}//end describe()
 
 	/**
+	 * The citation as an administrator reads it beside the amount
+	 * (REQ-FPCR-001).
+	 *
+	 * @param array<string, mixed> $schedule The schedule.
+	 *
+	 * @return string The citation, or an empty string when there is none.
+	 *
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-008)
+	 */
+	public function citation(array $schedule): string {
+		$basis = ($schedule['legalBasis'] ?? null);
+		if (is_array($basis) === false) {
+			return '';
+		}
+
+		$regulation = (string)($basis['regulation'] ?? '');
+		$article = (string)($basis['article'] ?? '');
+		$effective = (string)($basis['effectiveDate'] ?? '');
+
+		if ($regulation === '' || $article === '') {
+			return '';
+		}
+
+		if ($effective === '') {
+			return sprintf('%s, article %s', $regulation, $article);
+		}
+
+		return sprintf('%s, article %s, in force since %s', $regulation, $article, $effective);
+	}//end citation()
+
+	/**
 	 * "Leges <type>" for a readable type, else the schedule's name, else "Leges application".
 	 *
 	 * @param string $typeValue The schedule's typeValue.

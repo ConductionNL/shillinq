@@ -299,6 +299,43 @@ final class RecurringInvoiceGeneratorTest extends TestCase {
 	}//end testTheGeneratedInvoiceCarriesItsLinesAsInvoiceLines()
 
 	/**
+	 * Scenario "A monthly retainer invoice keeps its line": one retainer line in Dutch for 2026-10.
+	 *
+	 * @return void
+	 */
+	public function testAMonthlyRetainerInvoiceKeepsItsLine(): void {
+		$payload = RecurringInvoiceGenerator::buildArInvoicePayload(
+			profile: $this->profile(
+				[
+					'lines' => [
+						['description' => 'Retainer {month}', 'quantity' => 1, 'unitPrice' => 500.0, 'vatCode' => 21],
+					],
+				]
+			),
+			profileId: 'prof-1',
+			dates: [
+				'billingPeriod' => '2026-10',
+				'periodStart' => '2026-10-01',
+				'issueDate' => '2026-10-01',
+				'dueDate' => '2026-10-31',
+				'language' => 'nl',
+			]
+		);
+
+		$this->assertArrayNotHasKey('lines', $payload);
+		$this->assertCount(1, $payload['invoiceLines']);
+		$line = $payload['invoiceLines'][0];
+		$this->assertSame('Retainer oktober', $line['itemName']);
+		$this->assertSame(500.0, $line['netPrice']);
+		$this->assertSame(500.0, $line['netAmount']);
+		$this->assertSame(21, $line['vatRate']);
+		$this->assertSame('S', $line['vatCategory']);
+		$this->assertSame(500.0, $payload['netAmount']);
+		$this->assertSame(105.0, $payload['vatAmount']);
+		$this->assertSame(605.0, $payload['grossAmount']);
+	}//end testAMonthlyRetainerInvoiceKeepsItsLine()
+
+	/**
 	 * Auto-issue profiles produce an issued (not draft) invoice.
 	 *
 	 * @return void

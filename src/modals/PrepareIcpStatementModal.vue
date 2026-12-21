@@ -59,14 +59,25 @@
 			<template v-else>
 				<p data-testid="prepare-icp-created">
 					{{
-						n('shillinq', 'Draft statement {period}: {count} line, total EUR {total}.', 'Draft statement {period}: {count} lines, total EUR {total}.', lines.length, {
-							period: result.statement.period,
-							count: lines.length,
-							total: Number(result.statement.total || 0).toFixed(2),
-						})
+						n(
+							'shillinq',
+							'Draft statement {period}: {count} line, total EUR {total}.',
+							'Draft statement {period}: {count} lines, total EUR {total}.',
+							lines.length,
+							{
+								period: result.statement.period,
+								count: lines.length,
+								total: Number(result.statement.total || 0).toFixed(
+									2,
+								),
+							},
+						)
 					}}
 				</p>
-				<table v-if="lines.length > 0" class="picp__lines" data-testid="prepare-icp-lines">
+				<table
+					v-if="lines.length > 0"
+					class="picp__lines"
+					data-testid="prepare-icp-lines">
 					<thead>
 						<tr>
 							<th scope="col">
@@ -81,7 +92,9 @@
 						</tr>
 					</thead>
 					<tbody>
-						<tr v-for="line in lines" :key="line.buyerVatId + line.supplyType">
+						<tr
+							v-for="line in lines"
+							:key="line.buyerVatId + line.supplyType">
 							<td>{{ line.buyerVatId }}</td>
 							<td>{{ supplyTypeLabel(line.supplyType) }}</td>
 							<td class="picp__amount">

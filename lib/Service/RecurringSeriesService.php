@@ -43,7 +43,6 @@ use DateTimeZone;
 use InvalidArgumentException;
 use OCA\Shillinq\Kernel\Contracts\RecurringSeriesServiceInterface;
 use Psr\Log\LoggerInterface;
-use RuntimeException;
 
 /**
  * Expands an RRULE-style recurrence into individual appointments, reusing
@@ -581,11 +580,6 @@ class RecurringSeriesService implements RecurringSeriesServiceInterface {
 	private function weekAnchor(DateTimeImmutable $day): DateTimeImmutable {
 		$isoDow = (int)$day->format('N');
 		$anchor = $day->setTime(0, 0, 0)->modify('-' . ($isoDow - 1) . ' days');
-		if ($anchor === false) {
-			// Unreachable: `-0..-6 days` is always a valid relative modifier;
-			// guard only to satisfy the DateTimeImmutable|false return contract.
-			throw new RuntimeException('weekAnchor: unexpected DateTime modify failure');
-		}
 
 		return $anchor;
 	}//end weekAnchor()

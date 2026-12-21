@@ -145,8 +145,8 @@ class VatReturnCheckService {
 			'rates' => $tariffs['rates'],
 			'reverseChargeCodes' => $tariffs['reverse'],
 			'totals' => [
-				'collectedCents' => Cents::of(amount: ($vatReturn['totalVATCollected'] ?? 0)),
-				'paidCents' => Cents::of(amount: ($vatReturn['totalVATPaid'] ?? 0)),
+				'collectedCents' => Cents::fromEuros(amount: ($vatReturn['totalVATCollected'] ?? 0)),
+				'paidCents' => Cents::fromEuros(amount: ($vatReturn['totalVATPaid'] ?? 0)),
 			],
 			'drafts' => array_merge($booked['drafts'], $this->draftDocuments(administrationId: $administrationId, start: $start, end: $end)),
 			'returns' => $this->rows(schema: 'BtwAangifte', config: $filter),

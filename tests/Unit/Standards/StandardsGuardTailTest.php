@@ -23,9 +23,9 @@ namespace OCA\Shillinq\Tests\Unit\Standards;
 
 require_once __DIR__ . '/../Shadow/AppFunctionShadows.php';
 
-use OCA\Shillinq\Standards\Checks\FinancialStatementsChecks;
-use OCA\Shillinq\Standards\Checks\NationalReportingTailChecks;
+use OCA\Shillinq\Standards\Checks\FinancialStatementsConditions;
 use OCA\Shillinq\Standards\Checks\RemainingVatChecks;
+use OCA\Shillinq\Standards\Checks\StatementFields;
 use OCA\Shillinq\Standards\Checks\VatBbvLedgerTailChecks;
 use OCA\Shillinq\Standards\Checks\VatChecks;
 use OCA\Shillinq\Standards\RuleCatalogue;
@@ -41,7 +41,9 @@ use ReflectionProperty;
  * not complete objects.
  *
  * @covers \OCA\Shillinq\Standards\Checks\FinancialStatementsChecks
+ * @covers \OCA\Shillinq\Standards\Checks\FinancialStatementsConditions
  * @covers \OCA\Shillinq\Standards\Checks\NationalReportingTailChecks
+ * @covers \OCA\Shillinq\Standards\Checks\StatementFields
  * @covers \OCA\Shillinq\Standards\Checks\RemainingVatChecks
  * @covers \OCA\Shillinq\Standards\Checks\VatBbvLedgerTailChecks
  * @covers \OCA\Shillinq\Standards\Checks\VatChecks
@@ -96,10 +98,11 @@ final class StandardsGuardTailTest extends TestCase {
 	public function testAMalformedBreakdownDoesNotReconcile(): void {
 		$keys = ['intangible', 'tangible'];
 		$total = ['balanceSheet' => ['fixedAssets' => 10]];
+		$at = ['balanceSheet', 'fixedAssets'];
 
-		self::assertFalse(self::check(NationalReportingTailChecks::class, 'sumReconciles', ['fixedAssetClasses' => 'n/a'] + $total, 'fixedAssetClasses', $keys, ['group' => 'balanceSheet', 'key' => 'fixedAssets']));
-		self::assertFalse(self::check(NationalReportingTailChecks::class, 'sumReconciles', ['fixedAssetClasses' => ['intangible' => 4, 'tangible' => 'six']] + $total, 'fixedAssetClasses', $keys, ['group' => 'balanceSheet', 'key' => 'fixedAssets']));
-		self::assertTrue(self::check(NationalReportingTailChecks::class, 'sumReconciles', ['fixedAssetClasses' => ['intangible' => 4, 'tangible' => 6]] + $total, 'fixedAssetClasses', $keys, ['group' => 'balanceSheet', 'key' => 'fixedAssets']));
+		self::assertFalse(self::check(StatementFields::class, 'sumReconciles', ['fixedAssetClasses' => 'n/a'] + $total, 'fixedAssetClasses', $keys, $at));
+		self::assertFalse(self::check(StatementFields::class, 'sumReconciles', ['fixedAssetClasses' => ['intangible' => 4, 'tangible' => 'six']] + $total, 'fixedAssetClasses', $keys, $at));
+		self::assertTrue(self::check(StatementFields::class, 'sumReconciles', ['fixedAssetClasses' => ['intangible' => 4, 'tangible' => 6]] + $total, 'fixedAssetClasses', $keys, $at));
 
 	}//end testAMalformedBreakdownDoesNotReconcile()
 
@@ -121,7 +124,7 @@ final class StandardsGuardTailTest extends TestCase {
 	 * @return void
 	 */
 	public function testASizeClassWithoutThresholdsIsConsistent(): void {
-		self::assertTrue(self::check(FinancialStatementsChecks::class, 'sizeClassConsistent', ['sizeClass' => 'Micro'], ['small' => [1.0, 1.0, 1.0]], 'micro'));
+		self::assertTrue(self::check(FinancialStatementsConditions::class, 'sizeClassConsistent', ['sizeClass' => 'Micro'], ['small' => [1.0, 1.0, 1.0]], 'micro'));
 
 	}//end testASizeClassWithoutThresholdsIsConsistent()
 

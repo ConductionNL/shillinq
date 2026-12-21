@@ -80,7 +80,7 @@ class PayoutBankMatcher {
 	 * @spec openspec/changes/archive/2026-11-24-receivables-provider-payouts/tasks.md#task-2.5
 	 */
 	public function find(array $line): ?array {
-		$cents = Cents::of(amount: ($line['amount'] ?? 0));
+		$cents = Cents::fromEuros(amount: ($line['amount'] ?? 0));
 		$text  = $this->searchText(line: $line);
 		if ($cents <= 0 || trim($text) === '') {
 			return null;
@@ -136,7 +136,7 @@ class PayoutBankMatcher {
 	 * @return bool
 	 */
 	private function matches(array $payout, array $query): bool {
-		return Cents::of(amount: ($payout['amountNet'] ?? 0)) === $query['cents']
+		return Cents::fromEuros(amount: ($payout['amountNet'] ?? 0)) === $query['cents']
 			&& $this->isOfAdministration(payout: $payout, administrationId: $query['administrationId']) === true
 			&& $this->quotes(text: $query['text'], reference: (string)($payout['settlementReference'] ?? '')) === true;
 	}//end matches()

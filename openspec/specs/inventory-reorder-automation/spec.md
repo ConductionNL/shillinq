@@ -39,6 +39,8 @@ velocity.
   `reorder_*`, `min_max_*`, `stock_alert`, or `procurement_automation_*`
 - **THEN** no such classes SHALL exist.
 
+@e2e exclude covered by tests/Unit/Scenario/NoParallelStorageScenariosTest.php::testTheAppOwnsNoDatabaseLayerForAnyDomain (phpunit)
+
 #### Scenario: Reorder rule references existing inventory stock location
 
 - **GIVEN** an `InventoryStock` record with sku="SKU-001" location="Amsterdam"
@@ -80,6 +82,8 @@ Schema.org annotation: `schema:Thing`.
 - **GIVEN** the schema
 - **WHEN** `{inventoryStockId:"stock-1", minimumLevel:10, maximumLevel:100, reorderPoint:25, reorderQuantity:50, lifecycleState:"active", administrationId:"adm-1"}` is saved
 - **THEN** validation MUST pass; `leadTimeDays` defaults to supplier.leadTimeDays; `autoPurchaseOrder` defaults to false.
+
+@e2e exclude covered by tests/Unit/Scenario/InventorySchemaScenariosTest.php::testReorderRuleAcceptsAMinimalRule (phpunit)
 
 #### Scenario: Reorder point must be >= minimum level
 

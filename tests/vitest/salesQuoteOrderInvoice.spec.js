@@ -23,7 +23,9 @@ vi.mock('@nextcloud/auth', () => ({
 const axiosMock = { get: vi.fn(), post: vi.fn() }
 vi.mock('@nextcloud/axios', () => ({ default: axiosMock }))
 vi.mock('@nextcloud/router', () => ({
-	generateUrl: (url, params = {}) => '/index.php' + url.replace(/\{(\w+)\}/g, (match, key) => encodeURIComponent(params[key])),
+	generateUrl: (url, params = {}) =>
+		'/index.php'
+		+ url.replace(/\{(\w+)\}/g, (match, key) => encodeURIComponent(params[key])),
 }))
 const dialogs = { showError: vi.fn(), showSuccess: vi.fn() }
 vi.mock('@nextcloud/dialogs', () => ({
@@ -124,15 +126,22 @@ describe('Quotes pages', () => {
 
 describe('Orders page', () => {
 	it('filters to sales orders', () => {
-		const filters = pageOf('src/manifest.d/order-workspace.json', 'Orders').config.quickFilters
-		expect(filters.find((filter) => filter.label === 'Sales').filter).toEqual({ orderType: 'sales' })
+		const filters = pageOf('src/manifest.d/order-workspace.json', 'Orders')
+			.config.quickFilters
+		expect(filters.find((filter) => filter.label === 'Sales').filter).toEqual({
+			orderType: 'sales',
+		})
 	})
 
 	it('offers Invoice order on a sales order only', () => {
 		const action = actionOf(ORDER_DETAIL, 'invoice-sales-order')
 		expect(manifestActions[action.handler]).toBeTypeOf('function')
-		expect(shownOn(action, { orderType: 'sales', state: 'confirmed' })).toBe(true)
-		expect(shownOn(action, { orderType: 'purchase', state: 'ORDERED' })).toBe(false)
+		expect(shownOn(action, { orderType: 'sales', state: 'confirmed' })).toBe(
+			true,
+		)
+		expect(shownOn(action, { orderType: 'purchase', state: 'ORDERED' })).toBe(
+			false,
+		)
 	})
 })
 
@@ -140,11 +149,17 @@ describe('the actions', () => {
 	it('creates the order from the quote and opens it', async () => {
 		axiosMock.post.mockResolvedValue({ data: { id: 'o-7' } })
 
-		const order = await manifestActions.createSalesOrderFromQuote({ item: { id: 'q-1' } })
+		const order = await manifestActions.createSalesOrderFromQuote({
+			item: { id: 'q-1' },
+		})
 
-		expect(axiosMock.post).toHaveBeenCalledWith('/index.php/apps/shillinq/api/quotes/q-1/order')
+		expect(axiosMock.post).toHaveBeenCalledWith(
+			'/index.php/apps/shillinq/api/quotes/q-1/order',
+		)
 		expect(order).toEqual({ id: 'o-7' })
-		expect(dialogs.showSuccess).toHaveBeenCalledWith('Sales order created from the quote.')
+		expect(dialogs.showSuccess).toHaveBeenCalledWith(
+			'Sales order created from the quote.',
+		)
 		expect(assigned).toEqual(['/index.php/apps/shillinq/orders/o-7'])
 	})
 
@@ -153,16 +168,27 @@ describe('the actions', () => {
 
 		await manifestActions.createSalesOrderFromQuote(undefined)
 
-		expect(axiosMock.post).toHaveBeenCalledWith('/index.php/apps/shillinq/api/quotes/q-from-path/order')
+		expect(axiosMock.post).toHaveBeenCalledWith(
+			'/index.php/apps/shillinq/api/quotes/q-from-path/order',
+		)
 	})
 
 	it('shows the server refusal and opens nothing', async () => {
-		axiosMock.post.mockRejectedValue({ response: { status: 422, data: { message: 'Deze offerte heeft al een verkooporder.' } } })
+		axiosMock.post.mockRejectedValue({
+			response: {
+				status: 422,
+				data: { message: 'Deze offerte heeft al een verkooporder.' },
+			},
+		})
 
-		const order = await manifestActions.createSalesOrderFromQuote({ item: { id: 'q-1' } })
+		const order = await manifestActions.createSalesOrderFromQuote({
+			item: { id: 'q-1' },
+		})
 
 		expect(order).toBeNull()
-		expect(dialogs.showError).toHaveBeenCalledWith('Deze offerte heeft al een verkooporder.')
+		expect(dialogs.showError).toHaveBeenCalledWith(
+			'Deze offerte heeft al een verkooporder.',
+		)
 		expect(dialogs.showSuccess).not.toHaveBeenCalled()
 		expect(assigned).toEqual([])
 	})
@@ -172,8 +198,12 @@ describe('the actions', () => {
 
 		await manifestActions.invoiceSalesOrder({ item: { id: 'o-7' } })
 
-		expect(axiosMock.post).toHaveBeenCalledWith('/index.php/apps/shillinq/api/orders/o-7/invoice')
-		expect(assigned).toEqual(['/index.php/apps/shillinq/bookkeeping/accounts-receivable/inv-3'])
+		expect(axiosMock.post).toHaveBeenCalledWith(
+			'/index.php/apps/shillinq/api/orders/o-7/invoice',
+		)
+		expect(assigned).toEqual([
+			'/index.php/apps/shillinq/bookkeeping/accounts-receivable/inv-3',
+		])
 	})
 
 	it('falls back to its own message when the server gives none', async () => {
@@ -181,6 +211,8 @@ describe('the actions', () => {
 
 		await manifestActions.invoiceSalesOrder({ item: { id: 'o-7' } })
 
-		expect(dialogs.showError).toHaveBeenCalledWith('The order could not be invoiced.')
+		expect(dialogs.showError).toHaveBeenCalledWith(
+			'The order could not be invoiced.',
+		)
 	})
 })

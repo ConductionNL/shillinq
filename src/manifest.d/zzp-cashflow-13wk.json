@@ -600,7 +600,7 @@
 					{ "key": "recurring_mape", "label": "Recurring Costs Accuracy", "sortable": true },
 					{ "key": "tax_mape", "label": "Tax Accuracy", "sortable": true }
 				],
-				"defaultSort": "calibrationPeriod",
+				"defaultSort": [{"field": "calibrationPeriod", "order": "asc"}],
 				"detailRoute": "CashflowCalibrationDetail"
 			}
 		},

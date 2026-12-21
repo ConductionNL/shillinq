@@ -32,6 +32,7 @@ use OCA\Shillinq\Service\Cbcr\CbcrFiguresService;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
 use OCA\Shillinq\Util\ObjectIdentifier;
 use OCP\IAppConfig;
+use OCA\Shillinq\Service\Cbcr\EntityResidence;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -42,6 +43,7 @@ use RuntimeException;
  * The figures service over an in-memory register holding the Voorbeeld group.
  */
 #[CoversClass(CbcrFiguresService::class)]
+#[UsesClass(EntityResidence::class)]
 #[UsesClass(ObjectIdentifier::class)]
 final class CbcrFiguresServiceTest extends TestCase {
 	/**

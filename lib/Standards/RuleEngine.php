@@ -565,7 +565,7 @@ final class RuleEngine {
 	 * @return bool True when equal at cent precision (avoids float-equality issues).
 	 */
 	private static function centsEqual(float $a, float $b): bool {
-		return Cents::of(amount: $a) === Cents::of(amount: $b);
+		return Cents::fromEuros(amount: $a) === Cents::fromEuros(amount: $b);
 	}//end centsEqual()
 
 	/**
@@ -599,7 +599,7 @@ final class RuleEngine {
 			}
 
 			$hasAccount = trim((string)($line['accountNumber'] ?? '')) !== '';
-			$nonZero = (Cents::of(amount: ($line['amount'] ?? 0))) !== 0;
+			$nonZero = (Cents::fromEuros(amount: ($line['amount'] ?? 0))) !== 0;
 			$sided = in_array(($line['side'] ?? ''), ['debit', 'credit'], true);
 			if ($hasAccount === false || $nonZero === false || $sided === false) {
 				return false;

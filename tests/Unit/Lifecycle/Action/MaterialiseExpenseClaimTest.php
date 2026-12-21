@@ -51,6 +51,7 @@ use RuntimeException;
 #[UsesClass(\OCA\Shillinq\Service\Treasury\FxAtBookingResolver::class)]
 #[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Shillinq\Support\Cents::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Shillinq\Support\RegisterWrite::class)]
 final class MaterialiseExpenseClaimTest extends TestCase {
 	/**
 	 * Everything saved, as [schema, object].

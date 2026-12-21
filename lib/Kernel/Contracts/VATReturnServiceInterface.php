@@ -101,4 +101,16 @@ interface VATReturnServiceInterface {
 	 * @spec openspec/specs/bookkeeping-vat-btw-filing/spec.md
 	 */
 	public function submitReturn(string $returnId, string $userId): array;
+
+	/**
+	 * Delete a VAT return. The caller checks first that it is a draft the
+	 * caller may reach.
+	 *
+	 * @param string $returnId The VATReturn id.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-vat-btw-filing/spec.md
+	 */
+	public function deleteReturn(string $returnId): void;
 }//end interface

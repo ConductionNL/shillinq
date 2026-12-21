@@ -26,7 +26,8 @@ use OCA\Shillinq\Lifecycle\IntercompanyTransactionGuard;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
-use Psr\Container\ContainerInterface;
+use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\Shillinq\Tests\Support\DelegatesObjectService;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -40,13 +41,15 @@ use Psr\Log\LoggerInterface;
  * - Loan activation permitted; high fixed rate logs an arm's-length warning.
  */
 class IntercompanyTransactionGuardTest extends TestCase {
+	use DelegatesObjectService;
+
 
 	/**
 	 * Mock ContainerInterface.
 	 *
-	 * @var ContainerInterface&MockObject
+	 * @var ObjectServiceInterface&MockObject
 	 */
-	private ContainerInterface&MockObject $container;
+	private ObjectServiceInterface&MockObject $objectService;
 
 	/**
 	 * Mock IAppConfig.
@@ -78,7 +81,7 @@ class IntercompanyTransactionGuardTest extends TestCase {
 		parent::setUp();
 
 		// phpcs:disable CustomSniffs.Functions.NamedParameters
-		$this->container = $this->createMock(ContainerInterface::class);
+		$this->objectService = $this->createMock(ObjectServiceInterface::class);
 		$this->appConfig = $this->createMock(IAppConfig::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 		// phpcs:enable CustomSniffs.Functions.NamedParameters
@@ -86,7 +89,7 @@ class IntercompanyTransactionGuardTest extends TestCase {
 		$this->appConfig->method('getValueString')->willReturn('shillinq');
 
 		$this->guard = new IntercompanyTransactionGuard(
-			container: $this->container,
+			objectService: $this->objectService,
 			appConfig: $this->appConfig,
 			logger: $this->logger,
 		);
@@ -200,7 +203,7 @@ class IntercompanyTransactionGuardTest extends TestCase {
 				'adm-002' => [['state' => 'open', 'administrationId' => 'adm-002']],
 			]
 		);
-		$this->container->method('get')->willReturn($stub);
+		$this->delegateObjectService($this->objectService, $stub);
 
 		$object = [
 			'postingDate' => '2026-04-30',
@@ -227,7 +230,7 @@ class IntercompanyTransactionGuardTest extends TestCase {
 				'adm-002' => [['state' => 'closed', 'administrationId' => 'adm-002']],
 			]
 		);
-		$this->container->method('get')->willReturn($stub);
+		$this->delegateObjectService($this->objectService, $stub);
 
 		$object = [
 			'postingDate' => '2026-04-30',
@@ -249,7 +252,7 @@ class IntercompanyTransactionGuardTest extends TestCase {
 	 */
 	public function testCanPostPermittedWhenFiscalYearRegisterAbsent(): void {
 		$stub = $this->buildObjectServiceStub(throwOnFind: true);
-		$this->container->method('get')->willReturn($stub);
+		$this->delegateObjectService($this->objectService, $stub);
 
 		$object = [
 			'postingDate' => '2026-04-30',

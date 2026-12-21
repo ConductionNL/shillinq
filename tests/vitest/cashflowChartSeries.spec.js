@@ -31,15 +31,19 @@ const series = (state) => CashflowChartWidget.computed.series.call(widget(state)
 
 describe('cashflow chart series', () => {
 	it('is empty without realised figures', () => {
-		expect(series({ glSeries: null, months: [], forecast: { months: [] } })).toEqual([])
+		expect(
+			series({ glSeries: null, months: [], forecast: { months: [] } }),
+		).toEqual([])
 	})
 
 	it('has three series without a forecast', () => {
-		expect(series({
-			glSeries: { cashIn: [1, 2], cashOut: [3, 4], cashNet: [-2, -2] },
-			months: ['2025-01', '2025-02'],
-			forecast: { months: [], cashIn: [], cashOut: [], cashNet: [] },
-		})).toEqual([
+		expect(
+			series({
+				glSeries: { cashIn: [1, 2], cashOut: [3, 4], cashNet: [-2, -2] },
+				months: ['2025-01', '2025-02'],
+				forecast: { months: [], cashIn: [], cashOut: [], cashNet: [] },
+			}),
+		).toEqual([
 			{ name: 'Money in', type: 'column', data: [1, 2] },
 			{ name: 'Money out', type: 'column', data: [3, 4] },
 			{ name: 'Net', type: 'line', data: [-2, -2] },
@@ -47,11 +51,18 @@ describe('cashflow chart series', () => {
 	})
 
 	it('pads realised and forecast columns and puts the forecast before the net line', () => {
-		expect(series({
-			glSeries: { cashIn: [1, 2], cashOut: [3, 4], cashNet: [-2, -2] },
-			months: ['2025-01', '2025-02'],
-			forecast: { months: ['2025-03', '2025-04', '2025-05'], cashIn: [5, 6, 7], cashOut: [8, 9, 10], cashNet: [-3, -3, -3] },
-		})).toEqual([
+		expect(
+			series({
+				glSeries: { cashIn: [1, 2], cashOut: [3, 4], cashNet: [-2, -2] },
+				months: ['2025-01', '2025-02'],
+				forecast: {
+					months: ['2025-03', '2025-04', '2025-05'],
+					cashIn: [5, 6, 7],
+					cashOut: [8, 9, 10],
+					cashNet: [-3, -3, -3],
+				},
+			}),
+		).toEqual([
 			{ name: 'Money in', type: 'column', data: [1, 2, null, null, null] },
 			{ name: 'Money out', type: 'column', data: [3, 4, null, null, null] },
 			{ name: 'Forecast in', type: 'column', data: [null, null, 5, 6, 7] },

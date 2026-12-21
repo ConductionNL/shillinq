@@ -37,6 +37,7 @@ The `FixedAsset` `dispose` transition MUST be executable: the schema's
 explicit `from`/`to` on every transition.
 
 #### Scenario: Disposing an asset at a loss posts a balanced journal
+@e2e exclude covered by tests/Unit/Listener/FixedAssetDisposalListenerTest.php::testRetiringAnAssetPostsABalancedDisposalJournal (phpunit)
 
 - **GIVEN** an active `FixedAsset` (`purchaseCost` 25000.00, asset account
   `0220`, accumulated-depreciation account `0225`) with a
@@ -51,6 +52,7 @@ explicit `from`/`to` on every transition.
   (25000.00).
 
 #### Scenario: Scrapping an asset with zero proceeds books the full residual as a loss
+@e2e exclude covered by tests/Unit/Listener/FixedAssetDisposalListenerTest.php::testScrappingWithZeroProceedsBooksTheFullResidualAsLoss (phpunit)
 
 - **GIVEN** the same asset scrapped with `salvageProceeds` 0
 - **WHEN** the asset transitions `active → retired`
@@ -78,6 +80,8 @@ the transition when no counter-side entry can be resolved (fail-closed).
 - **WHEN** the source entry transitions to `gekoppeld`
 - **THEN** both entries MUST carry `varianceAmount` 50.00
 - **AND** an `eliminate` transition on either side MUST be denied.
+
+@e2e exclude covered by tests/Unit/Listener/IntercompanyLinkListenerTest.php::testDivergingCounterSideIsFlaggedWithItsVariance and tests/Unit/Guard/IntercompanyEliminationGuardTest.php::testDivergingPairIsDeniedFromEitherSide (phpunit)
 
 ### Requirement: REQ-GLTAX-003: The GR/IR period-end saldo MUST be operator-reachable
 
@@ -120,6 +124,8 @@ registered so the transition is enforced instead of failing with HTTP 500.
 - **THEN** the payment MUST end in `discrepancy` carrying a per-country
   difference of −40.00 for FR.
 
+@e2e exclude covered by tests/Unit/Listener/OssPaymentReconciliationListenerTest.php::testDivergingDistributionFlagsADiscrepancy (phpunit)
+
 #### Scenario: A matching distribution reconciles the payment
 
 - **GIVEN** the same return and a confirmed distribution of DE 1802.00 /
@@ -127,3 +133,5 @@ registered so the transition is enforced instead of failing with HTTP 500.
   return total
 - **WHEN** the payment record is created
 - **THEN** the payment MUST end in `reconciled` with no differences.
+
+@e2e exclude covered by tests/Unit/Listener/OssPaymentReconciliationListenerTest.php::testMatchingDistributionReconcilesThePayment (phpunit)

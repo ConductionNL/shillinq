@@ -187,24 +187,18 @@ class VendorPerformanceAggregation implements VendorPerformanceAggregationInterf
 	 * Schema slugs (slice 01). Constants so a schema rename only changes
 	 * one place and so the slug list stays grep-able.
 	 */
-	private const SCHEMA_PURCHASE_ORDER = 'PurchaseOrder';
 	private const SCHEMA_PO_LINE = 'PurchaseOrderLine';
-	private const SCHEMA_GRN = 'GoodsReceiptNote';
 	private const SCHEMA_GRN_LINE = 'GoodsReceiptLine';
-	private const SCHEMA_THREE_WAY_MATCH = 'ThreeWayMatch';
 	private const SCHEMA_SUPPLIER_INVOICE = 'SupplierInvoice';
 	private const SCHEMA_TOLERANCE_PROFILE = 'ToleranceProfile';
 	private const SCHEMA_VENDOR_PERFORMANCE = 'VendorPerformance';
 
 	/**
-	 * The timestamp that places a GRN or a three-way match in a period.
+	 * Reads the facts of a supplier's period.
 	 *
-	 * @var array<string,string>
+	 * @var VendorPeriodFacts
 	 */
-	private const PERIOD_DATE_FIELD = [
-		self::SCHEMA_GRN => 'receivedAt',
-		self::SCHEMA_THREE_WAY_MATCH => 'createdAt',
-	];
+	private readonly VendorPeriodFacts $facts;
 
 	/**
 	 * Constructor.
@@ -220,7 +214,7 @@ class VendorPerformanceAggregation implements VendorPerformanceAggregationInterf
 		private readonly LoggerInterface $logger,
 		private readonly ObjectServiceInterface $objectService,
 	) {
-
+		$this->facts = new VendorPeriodFacts(records: $this->records());
 	}//end __construct()
 
 	/**
@@ -248,7 +242,7 @@ class VendorPerformanceAggregation implements VendorPerformanceAggregationInterf
 	public function calculateMonthlyScore(string $administrationId, string $supplierId, string $period): array {
 		$run = $this->startRun(administrationId: $administrationId, supplierId: $supplierId);
 		$this->openPeriod(run: $run, period: $period);
-		$this->collectPeriodFacts(run: $run);
+		$this->facts->collect(run: $run);
 
 		$scorecard = $this->scoreRun(run: $run);
 		$scorecard = $this->withExistingScorecardId(run: $run, scorecard: $scorecard);
@@ -295,185 +289,12 @@ class VendorPerformanceAggregation implements VendorPerformanceAggregationInterf
 	 * @throws \RuntimeException When the period is malformed.
 	 */
 	private function openPeriod(VendorScorecardRun $run, string $period): void {
-		$window = $this->resolvePeriodWindow(period: $period);
+		$window = (new ScorecardPeriod(period: $period))->window();
 
 		$run->period = $period;
 		$run->from = $window['from'];
 		$run->to = $window['to'];
 	}//end openPeriod()
-
-	/**
-	 * Read the supplier-scoped fact tables for the period window: the
-	 * supplier's POs and invoices, then the GRNs against those POs and the
-	 * three-way matches against those invoices.
-	 *
-	 * @param VendorScorecardRun $run The run.
-	 *
-	 * @return void
-	 */
-	private function collectPeriodFacts(VendorScorecardRun $run): void {
-		$run->poIds = $this->supplierPurchaseOrdersById(run: $run);
-		$supplierInvoices = $this->records()->findAll(
-			schema: self::SCHEMA_SUPPLIER_INVOICE,
-			filters: ['supplierId' => $run->supplierId, 'administrationId' => $run->administrationId]
-		);
-		$run->grns = $this->periodGrnsForSupplier(run: $run);
-		$run->invoiceIds = $this->periodInvoiceIds(run: $run, supplierInvoices: $supplierInvoices);
-		$run->matches = $this->periodMatchesForSupplier(run: $run);
-	}//end collectPeriodFacts()
-
-	/**
-	 * The supplier's purchase orders, keyed by id.
-	 *
-	 * @param VendorScorecardRun $run The run.
-	 *
-	 * @return array<string,array<string,mixed>>
-	 */
-	private function supplierPurchaseOrdersById(VendorScorecardRun $run): array {
-		$purchaseOrders = $this->records()->findAll(
-			schema: self::SCHEMA_PURCHASE_ORDER,
-			filters: ['supplierId' => $run->supplierId, 'administrationId' => $run->administrationId]
-		);
-		$poIds = [];
-		foreach ($purchaseOrders as $po) {
-			$id = $this->idOf(row: $po);
-			if ($id !== '') {
-				$poIds[$id] = $po;
-			}
-		}
-
-		return $poIds;
-	}//end supplierPurchaseOrdersById()
-
-	/**
-	 * The period's GRNs (by receivedAt), constrained to the supplier's POs.
-	 *
-	 * @param VendorScorecardRun $run The run, with its POs read.
-	 *
-	 * @return array<int,array<string,mixed>>
-	 */
-	private function periodGrnsForSupplier(VendorScorecardRun $run): array {
-		$periodGrns = $this->administrationRowsInPeriod(run: $run, schema: self::SCHEMA_GRN);
-		$poIds = $run->poIds;
-
-		return array_values(
-			array_filter(
-				$periodGrns,
-				static fn (array $grn): bool => self::grnReferencesAnyPo(grn: $grn, poIds: $poIds)
-			)
-		);
-	}//end periodGrnsForSupplier()
-
-	/**
-	 * Whether the GRN references one of the supplier's POs.
-	 *
-	 * @param array<string,mixed>               $grn   The GRN.
-	 * @param array<string,array<string,mixed>> $poIds Supplier POs keyed by id.
-	 *
-	 * @return bool
-	 */
-	private static function grnReferencesAnyPo(array $grn, array $poIds): bool {
-		foreach ((array)($grn['poIds'] ?? []) as $poId) {
-			if (isset($poIds[(string)$poId]) === true) {
-				return true;
-			}
-		}
-
-		return false;
-	}//end grnReferencesAnyPo()
-
-	/**
-	 * The administration's rows of $schema dated inside the run's period
-	 * window, by the schema's PERIOD_DATE_FIELD.
-	 *
-	 * @param VendorScorecardRun $run    The run.
-	 * @param string             $schema GRN or three-way-match schema slug.
-	 *
-	 * @return array<int,array<string,mixed>>
-	 */
-	private function administrationRowsInPeriod(VendorScorecardRun $run, string $schema): array {
-		return $this->filterByDate(
-			rows:  $this->records()->findAll(
-				schema: $schema,
-				filters: ['administrationId' => $run->administrationId]
-			),
-			filter: ['field' => self::PERIOD_DATE_FIELD[$schema], 'from' => $run->from, 'to' => $run->to]
-		);
-	}//end administrationRowsInPeriod()
-
-	/**
-	 * The ids of the supplier's invoices dated in the period (by invoiceDate).
-	 *
-	 * @param VendorScorecardRun             $run              The run.
-	 * @param array<int,array<string,mixed>> $supplierInvoices The supplier's invoices.
-	 *
-	 * @return array<string,true>
-	 */
-	private function periodInvoiceIds(VendorScorecardRun $run, array $supplierInvoices): array {
-		$periodInvoices = $this->filterByDate(
-			rows:  $supplierInvoices,
-			filter: ['field' => 'invoiceDate', 'from' => $run->from, 'to' => $run->to]
-		);
-
-		return $this->idSetOf(rows: $periodInvoices);
-	}//end periodInvoiceIds()
-
-	/**
-	 * The non-empty ids of $rows as a set (id => true).
-	 *
-	 * @param array<int,array<string,mixed>> $rows OR rows.
-	 *
-	 * @return array<string,true>
-	 */
-	private function idSetOf(array $rows): array {
-		$ids = [];
-		foreach ($rows as $row) {
-			$id = $this->idOf(row: $row);
-			if ($id !== '') {
-				$ids[$id] = true;
-			}
-		}
-
-		return $ids;
-	}//end idSetOf()
-
-	/**
-	 * The period's three-way matches (by createdAt), constrained to the
-	 * supplier's period invoices.
-	 *
-	 * @param VendorScorecardRun $run The run, with its invoice ids read.
-	 *
-	 * @return array<int,array<string,mixed>>
-	 */
-	private function periodMatchesForSupplier(VendorScorecardRun $run): array {
-		$periodMatches = $this->administrationRowsInPeriod(run: $run, schema: self::SCHEMA_THREE_WAY_MATCH);
-		$invoiceIds = $run->invoiceIds;
-
-		return array_values(
-			array_filter(
-				$periodMatches,
-				static fn (array $match): bool => self::matchOfAnyInvoice(match: $match, invoiceIds: $invoiceIds)
-			)
-		);
-	}//end periodMatchesForSupplier()
-
-	/**
-	 * Whether the three-way match belongs to one of the supplier's period
-	 * invoices.
-	 *
-	 * @param array<string,mixed> $match      The three-way match.
-	 * @param array<string,true>  $invoiceIds The supplier's period invoice ids.
-	 *
-	 * @return bool
-	 */
-	private static function matchOfAnyInvoice(array $match, array $invoiceIds): bool {
-		$invoiceId = (string)($match['invoiceId'] ?? '');
-		if ($invoiceId === '') {
-			return false;
-		}
-
-		return isset($invoiceIds[$invoiceId]);
-	}//end matchOfAnyInvoice()
 
 	/**
 	 * The unsaved scorecard: the four rates, disputes, overall score and the
@@ -559,7 +380,7 @@ class VendorPerformanceAggregation implements VendorPerformanceAggregationInterf
 			schema:  self::SCHEMA_VENDOR_PERFORMANCE,
 			filters: [
 				'supplierId' => $run->supplierId,
-				'period' => $this->priorPeriodOf(period: $run->period),
+				'period' => (new ScorecardPeriod(period: $run->period))->prior(),
 				'administrationId' => $run->administrationId,
 			]
 		);
@@ -661,7 +482,7 @@ class VendorPerformanceAggregation implements VendorPerformanceAggregationInterf
 			}
 
 			$eligible++;
-			if ($this->dateOnly(iso: $receivedAt) <= $expectedDate) {
+			if ($this->facts->dateOnly(iso: $receivedAt) <= $expectedDate) {
 				$onTime++;
 			}
 		}
@@ -688,7 +509,7 @@ class VendorPerformanceAggregation implements VendorPerformanceAggregationInterf
 		$eligible = 0;
 		$accurate = 0;
 		foreach ($grns as $grn) {
-			$grnId = $this->idOf(row: $grn);
+			$grnId = $this->facts->idOf(row: $grn);
 			if ($grnId === '') {
 				continue;
 			}
@@ -996,7 +817,7 @@ class VendorPerformanceAggregation implements VendorPerformanceAggregationInterf
 	 */
 	private function isPastBootstrap(string $firstPeriod): bool {
 		try {
-			$firstDate = $this->periodToFirstDay(period: $firstPeriod);
+			$firstDate = (new ScorecardPeriod(period: $firstPeriod))->firstDay();
 			$today     = new DateTimeImmutable('today');
 			$ageDays   = (int)$firstDate->diff($today)->format('%a');
 			if ($firstDate > $today) {
@@ -1084,9 +905,9 @@ class VendorPerformanceAggregation implements VendorPerformanceAggregationInterf
 			return [];
 		}
 
-		$window   = $this->resolvePeriodWindow(period: $period);
+		$window   = (new ScorecardPeriod(period: $period))->window();
 		$rows     = $this->records()->findAll(schema: self::SCHEMA_SUPPLIER_INVOICE, filters: ['administrationId' => $administrationId]);
-		$invoices = $this->filterByDate(rows: $rows, filter: ['field' => 'invoiceDate', 'from' => $window['from'], 'to' => $window['to']]);
+		$invoices = $this->facts->filterByDate(rows: $rows, field: 'invoiceDate', from: $window['from'], to: $window['to']);
 
 		return $this->scorecardsFor(administrationId: $administrationId, period: $period, supplierIds: self::supplierIdsOf(invoices: $invoices));
 	}//end aggregateAdministrationForPeriod()
@@ -1140,87 +961,6 @@ class VendorPerformanceAggregation implements VendorPerformanceAggregationInterf
 	}//end scorecardsFor()
 
 	/**
-	 * Resolve a period code to ['from' => 'YYYY-MM-DD', 'to' => 'YYYY-MM-DD'].
-	 *
-	 * @param string $period Period code.
-	 *
-	 * @return array{from:string,to:string}
-	 *
-	 * @throws \RuntimeException When the period is malformed.
-	 */
-	private function resolvePeriodWindow(string $period): array {
-		if (preg_match('/^(\d{4})-(0[1-9]|1[0-2])$/', $period, $matches) === 1) {
-			$year = (int)$matches[1];
-			$month = (int)$matches[2];
-			$from = sprintf('%04d-%02d-01', $year, $month);
-			$to = (new DateTimeImmutable($from))->modify('last day of this month')->format('Y-m-d');
-			return ['from' => $from, 'to' => $to];
-		}
-
-		if (preg_match('/^(\d{4})-Q([1-4])$/', $period, $matches) === 1) {
-			$year = (int)$matches[1];
-			$quarter = (int)$matches[2];
-			$startMo = (($quarter - 1) * 3) + 1;
-			$endMo = $startMo + 2;
-			$from = sprintf('%04d-%02d-01', $year, $startMo);
-			$endStart = sprintf('%04d-%02d-01', $year, $endMo);
-			$to = (new DateTimeImmutable($endStart))->modify('last day of this month')->format('Y-m-d');
-			return ['from' => $from, 'to' => $to];
-		}
-
-		throw new RuntimeException('Invalid period: ' . $period);
-	}//end resolvePeriodWindow()
-
-	/**
-	 * Compute the prior period code for a given period.
-	 *
-	 * @param string $period Period code.
-	 *
-	 * @return string Prior period code, or '' when undefined.
-	 */
-	private function priorPeriodOf(string $period): string {
-		if (preg_match('/^(\d{4})-(0[1-9]|1[0-2])$/', $period, $matches) === 1) {
-			$year = (int)$matches[1];
-			$month = (int)$matches[2];
-			$month--;
-			if ($month === 0) {
-				$month = 12;
-				$year--;
-			}
-
-			return sprintf('%04d-%02d', $year, $month);
-		}
-
-		if (preg_match('/^(\d{4})-Q([1-4])$/', $period, $matches) === 1) {
-			$year = (int)$matches[1];
-			$quarter = (int)$matches[2];
-			$quarter--;
-			if ($quarter === 0) {
-				$quarter = 4;
-				$year--;
-			}
-
-			return sprintf('%04d-Q%d', $year, $quarter);
-		}
-
-		return '';
-	}//end priorPeriodOf()
-
-	/**
-	 * Translate a period code into the DateTimeImmutable of its first day.
-	 *
-	 * @param string $period Period code.
-	 *
-	 * @return DateTimeImmutable
-	 *
-	 * @throws \RuntimeException When the period is malformed.
-	 */
-	private function periodToFirstDay(string $period): DateTimeImmutable {
-		$window = $this->resolvePeriodWindow(period: $period);
-		return new DateTimeImmutable($window['from']);
-	}//end periodToFirstDay()
-
-	/**
 	 * Earliest expectedDeliveryDate across a GRN's referenced POs.
 	 *
 	 * @param array<string,mixed> $grn GRN record.
@@ -1241,7 +981,7 @@ class VendorPerformanceAggregation implements VendorPerformanceAggregationInterf
 				continue;
 			}
 
-			$expected = $this->dateOnly(iso: $expected);
+			$expected = $this->facts->dateOnly(iso: $expected);
 			if ($earliest === '' || $expected < $earliest) {
 				$earliest = $expected;
 			}
@@ -1360,22 +1100,6 @@ class VendorPerformanceAggregation implements VendorPerformanceAggregationInterf
 	}//end rateBp()
 
 	/**
-	 * Reduce an ISO timestamp to its date component.
-	 *
-	 * @param string $iso ISO timestamp.
-	 *
-	 * @return string Date in YYYY-MM-DD or the trimmed input when shorter.
-	 */
-	private function dateOnly(string $iso): string {
-		$trimmed = trim($iso);
-		if (strlen($trimmed) >= 10) {
-			return substr($trimmed, 0, 10);
-		}
-
-		return $trimmed;
-	}//end dateOnly()
-
-	/**
 	 * Coerce a quantity value to integer thousandths.
 	 *
 	 * @param mixed $value Quantity value.
@@ -1420,45 +1144,6 @@ class VendorPerformanceAggregation implements VendorPerformanceAggregationInterf
 
 		return 0;
 	}//end intOrZero()
-
-	/**
-	 * Filter rows by a date-field window (inclusive).
-	 *
-	 * @param array<int,array<string,mixed>> $rows   Source rows.
-	 * @param array<string,string>           $filter Keys: field (field to inspect), from (lower bound YYYY-MM-DD), to (upper bound YYYY-MM-DD).
-	 *
-	 * @return array<int,array<string,mixed>>
-	 */
-	private function filterByDate(array $rows, array $filter): array {
-		$field  = (string)$filter['field'];
-		$from   = (string)$filter['from'];
-		$to     = (string)$filter['to'];
-		$result = [];
-		foreach ($rows as $row) {
-			$value = $this->dateOnly(iso: (string)($row[$field] ?? ''));
-			if ($value === '') {
-				continue;
-			}
-
-			if ($value >= $from && $value <= $to) {
-				$result[] = $row;
-			}
-		}
-
-		return $result;
-	}//end filterByDate()
-
-	/**
-	 * Extract a stable id from an OR row.
-	 *
-	 * @param array<string,mixed> $row OR row.
-	 *
-	 * @return string
-	 */
-	private function idOf(array $row): string {
-		$id = (string)($row['id'] ?? ($row['@self']['id'] ?? ''));
-		return $id;
-	}//end idOf()
 
 	/**
 	 * The register records of this service.

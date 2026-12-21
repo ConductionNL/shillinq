@@ -126,7 +126,7 @@ class NrvWriteDownService implements NrvWriteDownServiceInterface {
 			return $this->notWrittenDown(valuation: $valuation, message: 'NRV >= cost — no write-down (lower-of-cost-or-NRV never writes up)');
 		}
 
-		$writeDownCents = Cents::of(amount: ($unitCost - $nrvPerUnit) * $quantity);
+		$writeDownCents = Cents::fromEuros(amount: ($unitCost - $nrvPerUnit) * $quantity);
 		if ($writeDownCents <= 0) {
 			return $this->notWrittenDown(valuation: $valuation, message: 'write-down rounds to zero — nothing to post');
 		}
@@ -260,7 +260,7 @@ class NrvWriteDownService implements NrvWriteDownServiceInterface {
 	 * @return array<string,mixed> The saved valuation.
 	 */
 	private function remarkToNrv(array $valuation, float $nrvPerUnit): array {
-		$newTotalCents           = Cents::of(amount: $nrvPerUnit * (float)($valuation['quantity'] ?? 0));
+		$newTotalCents           = Cents::fromEuros(amount: $nrvPerUnit * (float)($valuation['quantity'] ?? 0));
 		$valuation['unitCost']   = round($nrvPerUnit, 4);
 		$valuation['totalValue'] = round(($newTotalCents / 100), 2);
 		$valuation['status']     = 'adjusted';
@@ -491,6 +491,6 @@ class NrvWriteDownService implements NrvWriteDownServiceInterface {
 	 * @return string
 	 */
 	private function register(): string {
-		return RegisterSlug::of(config: $this->appConfig);
+		return RegisterSlug::fromConfig(config: $this->appConfig);
 	}//end register()
 }//end class

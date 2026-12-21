@@ -760,7 +760,7 @@ class TenderNedAwardDetectedListener implements IEventListener, TenderNedAwardDe
 	 * @return string
 	 */
 	private function getRegisterSlug(): string {
-		return RegisterSlug::of(config: $this->appConfig);
+		return RegisterSlug::fromConfig(config: $this->appConfig);
 	}//end getRegisterSlug()
 
 	/**

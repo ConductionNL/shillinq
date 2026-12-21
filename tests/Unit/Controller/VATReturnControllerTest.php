@@ -32,6 +32,7 @@ use OCA\Shillinq\Lifecycle\VatReturnChecksGuard;
 use OCA\Shillinq\Service\AdministrationContextService;
 use OCA\Shillinq\Service\Vat\VatReturnCheckService;
 use OCA\Shillinq\Service\VATReturnService;
+use OCA\Shillinq\Tests\Support\BacksObjectService;
 use OCP\AppFramework\Http;
 use OCP\IL10N;
 use OCP\IRequest;
@@ -49,6 +50,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
 final class VATReturnControllerTest extends TestCase {
+	use BacksObjectService;
+
 
 	/**
 	 * Mock request.
@@ -171,7 +174,7 @@ final class VATReturnControllerTest extends TestCase {
 		$this->controller = new VATReturnController(
 			request: $this->request,
 			service: $this->service,
-			container: $this->container,
+			objectService: $this->objectServiceBackedBy($this->container),
 			session: $this->session,
 			context: $this->context,
 			logger: $this->logger,
@@ -702,7 +705,7 @@ final class VATReturnControllerTest extends TestCase {
 	public function testDestroyDeletesDraft(): void {
 		$this->service->method('findReturn')
 			->willReturn(['id' => 'ret-del', 'statusCode' => 'draft']);
-		$this->withObjectService($this->fakeObjectService([]));
+		$this->service->expects($this->once())->method('deleteReturn')->with('ret-del');
 
 		$response = $this->controller->destroy(returnId: 'ret-del');
 		self::assertSame(Http::STATUS_OK, $response->getStatus());
@@ -717,7 +720,7 @@ final class VATReturnControllerTest extends TestCase {
 	public function testDestroyRejectsNonDraft(): void {
 		$this->service->method('findReturn')
 			->willReturn(['id' => 'ret-submitted', 'statusCode' => 'submitted']);
-		$this->withObjectService($this->fakeObjectService([]));
+		$this->service->expects($this->never())->method('deleteReturn');
 
 		$response = $this->controller->destroy(returnId: 'ret-submitted');
 		self::assertSame(Http::STATUS_CONFLICT, $response->getStatus());

@@ -40,6 +40,7 @@ use OCA\Shillinq\Service\UsageRatingCalculator;
 use OCA\Shillinq\Service\VATCalculationService;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
 use OCA\Shillinq\Tests\Unit\Service\Support\SeededVatTariffs;
+use OCA\Shillinq\Tests\Support\BacksObjectService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -70,6 +71,8 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\Shillinq\Support\Cents
  */
 final class InvoiceGenerationHumaniqHoursTest extends TestCase {
+	use BacksObjectService;
+
 	use SeededVatTariffs;
 
 	/**
@@ -144,8 +147,8 @@ final class InvoiceGenerationHumaniqHoursTest extends TestCase {
 		return new InvoiceGenerationService(
 			$appConfig,
 			$logger,
-			new RateCardResolver($container, $appConfig, $logger),
-			new RetainerResolver($container, $appConfig, $logger),
+			new RateCardResolver($this->objectServiceBackedBy($container), $appConfig, $logger),
+			new RetainerResolver($this->objectServiceBackedBy($container), $appConfig, $logger),
 			new BillingModelEngine(),
 			new InvoiceDeduplicationService($container, $appConfig, $logger),
 			$this->seededVat(),

@@ -177,7 +177,7 @@ final class Ib47BatchService implements Ib47BatchServiceInterface {
 			foreach ($this->runLines(run: $run) as $line) {
 				$payeeRef = trim((string)($line['payeeId'] ?? ''));
 				if ($payeeRef !== '' && substr($this->executionDay(line: $line, run: $run), 0, 4) === $year) {
-					$paid[$payeeRef] = (($paid[$payeeRef] ?? 0) + Cents::of(amount: ($line['amount'] ?? 0)));
+					$paid[$payeeRef] = (($paid[$payeeRef] ?? 0) + Cents::fromEuros(amount: ($line['amount'] ?? 0)));
 				}
 			}
 		}
@@ -448,6 +448,6 @@ final class Ib47BatchService implements Ib47BatchServiceInterface {
 	 * @return string The register slug.
 	 */
 	private function register(): string {
-		return RegisterSlug::of(config: $this->appConfig);
+		return RegisterSlug::fromConfig(config: $this->appConfig);
 	}//end register()
 }//end class

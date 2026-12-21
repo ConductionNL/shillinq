@@ -35,12 +35,16 @@ consumes it.
 - **THEN** no such usages SHALL exist; aggregator calls MUST route through
   openconnector by source slug.
 
+@e2e exclude covered by tests/Unit/Scenario/NoEmbeddedBankingCodeScenariosTest.php::testNoBankServiceEmbedsAnHttpClient (phpunit)
+
 #### Scenario: Reviewer confirms no embedded OAuth flow
 
 - **GIVEN** the shillinq codebase
 - **WHEN** scanned for OAuth library imports (`league/oauth2-client` and similar)
 - **THEN** no such imports SHALL exist in shillinq packages; the OAuth flow
   MUST live in openconnector.
+
+@e2e exclude covered by tests/Unit/Scenario/NoEmbeddedBankingCodeScenariosTest.php::testNoOAuthLibraryIsRequiredOrImported (phpunit)
 
 ### REQ-BC-002: The `BankConnection` register SHALL declare a fixed minimum field set
 
@@ -74,6 +78,8 @@ the consent reference only, which is non-credential metadata.
   / `*ApiKey*` / `*Token*`
 - **THEN** no such fields SHALL exist; credentials MUST live in openconnector.
 
+@e2e exclude covered by tests/Unit/Scenario/NoEmbeddedBankingCodeScenariosTest.php::testBankConnectionSchemaCarriesNoCredentialField (phpunit)
+
 ### REQ-BC-003: Aggregator credentials and shillinq-level connector settings SHALL live in Nextcloud AppConfig, not in a shillinq table
 
 The system SHALL satisfy this requirement: Aggregator credentials and shillinq-level connector settings SHALL live in Nextcloud AppConfig, not in a shillinq table.
@@ -96,6 +102,8 @@ boundaries through the source slug reference only.
 - **THEN** no such classes SHALL exist; both credentials and consent records
   live outside shillinq's data layer.
 
+@e2e exclude covered by tests/Unit/Scenario/NoParallelStorageScenariosTest.php::testTheAppOwnsNoDatabaseLayerForAnyDomain (phpunit)
+
 ### REQ-BC-004: Transaction import SHALL run as an OpenRegister scheduled workflow that materialises CAMT.053 from aggregator JSON
 
 Per ADR-031 §"Background jobs" path 2, periodic transaction pulls MUST run as
@@ -111,6 +119,8 @@ records in shillinq. The workflow SHALL NOT live in a `BankPollingJob extends Ti
 - **WHEN** scanned for `lib/Job/Bank*Job.php` files extending `TimedJob`
   or implementing `IJob`
 - **THEN** no such classes SHALL exist; polling MUST be a `ScheduledWorkflow`.
+
+@e2e exclude covered by tests/Unit/Scenario/NoEmbeddedBankingCodeScenariosTest.php::testNoBankPollingJobExists (phpunit)
 
 ### REQ-BC-005: Bank connection lifecycle SHALL implement a five-state machine with declarative time-based expiry warning
 

@@ -102,26 +102,28 @@ class WidgetAuthService implements WidgetAuthServiceInterface {
 	 * @param string $apiKey Plaintext bearer token extracted from the header.
 	 *
 	 * @return array{valid: bool, error?: string, key?: array<string,mixed>}
+	 *
+	 * @spec openspec/changes/bookings-self-service-widget/tasks.md#task-5
 	 */
 	public function validateApiKey(string $businessId, string $apiKey): array {
 		if ($businessId === '' || $apiKey === '') {
 			return ['valid' => false, 'error' => 'Invalid or missing API key'];
 		}
 
-		$record = $this->findActiveKeyByBusinessId(businessId: $businessId);
-		if ($record === null) {
-			$this->logger->info(
-				'Shillinq widget auth: no active key for business',
-				['businessId' => $businessId]
-			);
+		// During a rotation grace period the predecessor (rotating) and the new (active)
+		// record both hold a valid key, so the bearer is tried against each of them.
+		$accepted = array_values(
+			array_filter(
+				$this->honourableKeysByBusinessId(businessId: $businessId),
+				fn (array $record): bool => $this->keyAccepts(record: $record, businessId: $businessId, apiKey: $apiKey)
+			)
+		);
+		if ($accepted === []) {
 			return ['valid' => false, 'error' => 'Invalid or missing API key'];
 		}
 
-		if ($this->keyAccepts(record: $record, businessId: $businessId, apiKey: $apiKey) === false) {
-			return ['valid' => false, 'error' => 'Invalid or missing API key'];
-		}
+		return ['valid' => true, 'key' => $accepted[0]];
 
-		return ['valid' => true, 'key' => $record];
 	}//end validateApiKey()
 
 	/**
@@ -248,8 +250,10 @@ class WidgetAuthService implements WidgetAuthServiceInterface {
 		}
 
 		$this->writeAudit(
+			administrationId: $administrationId,
+			businessId: $businessId,
 			action: 'created',
-			key: ['administrationId' => $administrationId, 'businessId' => $businessId, 'actor' => $actor]
+			actor: $actor
 		);
 
 		return [
@@ -338,8 +342,10 @@ class WidgetAuthService implements WidgetAuthServiceInterface {
 		}
 
 		$this->writeAudit(
+			administrationId: $administrationId,
+			businessId: $businessId,
 			action: 'rotated',
-			key: ['administrationId' => $administrationId, 'businessId' => $businessId, 'actor' => $actor]
+			actor: $actor
 		);
 
 		return [
@@ -377,8 +383,10 @@ class WidgetAuthService implements WidgetAuthServiceInterface {
 		}
 
 		$this->writeAudit(
+			administrationId: (string)($existing['administrationId'] ?? ''),
+			businessId: $businessId,
 			action: 'origins-changed',
-			key: ['administrationId' => (string)($existing['administrationId'] ?? ''), 'businessId' => $businessId, 'actor' => $actor]
+			actor: $actor
 		);
 
 		return ['success' => true, 'businessId' => $businessId, 'allowedOrigins' => $origins];
@@ -393,33 +401,76 @@ class WidgetAuthService implements WidgetAuthServiceInterface {
 	 * @param string $actor Nextcloud user id performing the revocation.
 	 *
 	 * @return array{success: bool, message?: string}
+	 *
+	 * @spec openspec/changes/bookings-self-service-widget/tasks.md#task-5
 	 */
 	public function revokeApiKey(string $businessId, string $actor): array {
-		$record = $this->findKeyByBusinessId(businessId: $businessId);
-		if ($record === null) {
+		$records = $this->findAllKeysByBusinessId(businessId: $businessId);
+		if ($records === []) {
 			return ['success' => false, 'message' => 'No WidgetAccessKey found for businessId.'];
 		}
 
-		if (((string)($record['status'] ?? '')) === 'revoked') {
+		// A rotation leaves the old key rotating next to the new active one: every live record is revoked.
+		$live = array_filter($records, static fn (array $record): bool => ((string)($record['status'] ?? '')) !== 'revoked');
+		foreach ($live as $record) {
+			if (($record['id'] ?? null) === null) {
+				return ['success' => false, 'message' => 'Record is missing id.'];
+			}
+
+			$this->revokeRecord(record: $record + ['businessId' => $businessId], actor: $actor);
+		}
+
+		if ($live === []) {
 			return ['success' => true, 'message' => 'Already revoked.'];
 		}
 
-		$recordId = ($record['id'] ?? null);
-		if ($recordId === null) {
-			return ['success' => false, 'message' => 'Record is missing id.'];
-		}
-
-		$record['status'] = 'revoked';
-		$record['revokedAt'] = gmdate('c', $this->time->getTime());
-		$this->updateObject(schema: 'WidgetAccessKey', id: (string)$recordId, data: $record);
-
-		$this->writeAudit(
-			action: 'revoked',
-			key: ['administrationId' => ((string)($record['administrationId'] ?? '')), 'businessId' => $businessId, 'actor' => $actor]
-		);
-
 		return ['success' => true];
 	}//end revokeApiKey()
+
+	/**
+	 * Mark one WidgetAccessKey record revoked and audit it.
+	 *
+	 * @param array<string,mixed> $record The stored key record, with an id and its businessId.
+	 * @param string              $actor  Nextcloud user id performing the revocation.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/bookings-self-service-widget/tasks.md#task-5
+	 */
+	private function revokeRecord(array $record, string $actor): void {
+		$record['status'] = 'revoked';
+		$record['revokedAt'] = gmdate('c', $this->time->getTime());
+		$this->updateObject(schema: 'WidgetAccessKey', id: (string)$record['id'], data: $record);
+		$this->writeAudit(
+			administrationId: ((string)($record['administrationId'] ?? '')),
+			businessId: ((string)$record['businessId']),
+			action: 'revoked',
+			actor: $actor
+		);
+	}//end revokeRecord()
+
+	/**
+	 * Every WidgetAccessKey record of a businessId, whatever its status.
+	 *
+	 * @param string $businessId Partner business id.
+	 *
+	 * @return array<int,array<string,mixed>>
+	 *
+	 * @spec openspec/changes/bookings-self-service-widget/tasks.md#task-5
+	 */
+	private function findAllKeysByBusinessId(string $businessId): array {
+		try {
+			$records = $this->widgetObjectService()
+				?->setRegister($this->settings->getRegisterSlug())
+				->setSchema('WidgetAccessKey')
+				->findAll(config: ['filters' => ['businessId' => $businessId], 'limit' => 25], _rbac: false, _multitenancy: false);
+		} catch (\Throwable $e) {
+			$this->logger->error('Shillinq widget auth: lookup failed', ['exception' => $e->getMessage()]);
+			return [];
+		}
+
+		return array_map(fn ($candidate): array => $this->toArray(object: $candidate), array_values((array)($records ?? [])));
+	}//end findAllKeysByBusinessId()
 
 	/**
 	 * The user who owns the administration's live widget key: the user who
@@ -447,7 +498,7 @@ class WidgetAuthService implements WidgetAuthServiceInterface {
 						'limit' => 25,
 					],
 					// Read by the booking listener, which may run without a session user; only the owner leaves here.
-					_rbac: false,
+					_rbac: false, _multitenancy: false,
 				);
 		} catch (\Throwable $e) {
 			$this->logger->error('Shillinq widget auth: key owner lookup failed', ['exception' => $e->getMessage()]);
@@ -472,41 +523,59 @@ class WidgetAuthService implements WidgetAuthServiceInterface {
 	 * @param string $businessId Partner business id.
 	 *
 	 * @return array<string,mixed>|null
+	 *
+	 * @spec openspec/changes/bookings-self-service-widget/tasks.md#task-5
 	 */
 	public function findActiveKeyByBusinessId(string $businessId): ?array {
+		return ($this->honourableKeysByBusinessId(businessId: $businessId)[0] ?? null);
+
+	}//end findActiveKeyByBusinessId()
+
+	/**
+	 * Every WidgetAccessKey record of a business whose status is active or rotating.
+	 *
+	 * @param string $businessId Partner business id.
+	 *
+	 * @return list<array<string,mixed>>
+	 *
+	 * @spec openspec/changes/bookings-self-service-widget/tasks.md#task-5
+	 */
+	private function honourableKeysByBusinessId(string $businessId): array {
 		if ($this->settings->isOpenRegisterAvailable() === false) {
-			return null;
+			return [];
 		}
 
 		$objectService = $this->widgetObjectService();
 		if ($objectService === null) {
-			return null;
+			return [];
 		}
 
 		try {
-			$registerSlug = $this->settings->getRegisterSlug();
-			$records = $objectService
-				->setRegister($registerSlug)
-				->setSchema('WidgetAccessKey')
-				->findAll(
-					config: [
-						'filters' => ['businessId' => $businessId],
-						'limit' => 25,
-					],
-					// Callers are the key-authenticated public widget or an admin-setting endpoint; WidgetAccessKey itself is admin-only.
-					_rbac: false,
-				);
-
-			return $this->firstHonourableKey(records: $records);
+			return $this->honourableKeys(records: $this->keyRecords(objectService: $objectService, businessId: $businessId));
 		} catch (\Throwable $e) {
-			$this->logger->error(
-				'Shillinq widget auth: lookup failed',
-				['exception' => $e->getMessage()]
-			);
-		}//end try
+			$this->logger->error('Shillinq widget auth: lookup failed', ['exception' => $e->getMessage()]);
+		}
 
-		return null;
-	}//end findActiveKeyByBusinessId()
+		return [];
+
+	}//end honourableKeysByBusinessId()
+
+	/**
+	 * Every WidgetAccessKey record of a business, whatever its status.
+	 *
+	 * @param object $objectService OpenRegister's ObjectService.
+	 * @param string $businessId    Partner business id.
+	 *
+	 * @return iterable<mixed>
+	 */
+	private function keyRecords(object $objectService, string $businessId): iterable {
+		// Callers are the key-authenticated public widget or an admin-setting endpoint; WidgetAccessKey itself is admin-only.
+		return $objectService
+			->setRegister($this->settings->getRegisterSlug())
+			->setSchema('WidgetAccessKey')
+			->findAll(config: ['filters' => ['businessId' => $businessId], 'limit' => 25], _rbac: false, _multitenancy: false);
+
+	}//end keyRecords()
 
 	/**
 	 * OpenRegister's ObjectService, or null (logged) when it cannot be resolved.
@@ -526,22 +595,35 @@ class WidgetAuthService implements WidgetAuthServiceInterface {
 	}//end widgetObjectService()
 
 	/**
+	 * The keys whose status is active or rotating.
+	 *
+	 * @param iterable<mixed> $records WidgetAccessKey records of one business.
+	 *
+	 * @return list<array<string,mixed>>
+	 *
+	 * @spec openspec/changes/bookings-self-service-widget/tasks.md#task-5
+	 */
+	private function honourableKeys(iterable $records): array {
+		$rows = array_map(fn (mixed $candidate): array => $this->toArray(object: $candidate), (array)$records);
+
+		return array_values(
+			array_filter($rows, fn (array $row): bool => in_array((string)($row['status'] ?? ''), ['active', 'rotating'], true))
+		);
+
+	}//end honourableKeys()
+
+	/**
 	 * The first key whose status is active or rotating.
 	 *
 	 * @param iterable<mixed> $records WidgetAccessKey records of one business.
 	 *
 	 * @return array<string,mixed>|null
+	 *
+	 * @spec openspec/changes/bookings-self-service-widget/tasks.md#task-5
 	 */
 	private function firstHonourableKey(iterable $records): array|null {
-		foreach ($records as $candidate) {
-			$row = $this->toArray(object: $candidate);
-			$status = (string)($row['status'] ?? '');
-			if ($status === 'active' || $status === 'rotating') {
-				return $row;
-			}
-		}
+		return ($this->honourableKeys(records: $records)[0] ?? null);
 
-		return null;
 	}//end firstHonourableKey()
 
 	/**
@@ -550,6 +632,8 @@ class WidgetAuthService implements WidgetAuthServiceInterface {
 	 * @param string $businessId Partner business id.
 	 *
 	 * @return array<string,mixed>|null
+	 *
+	 * @spec openspec/changes/bookings-self-service-widget/tasks.md#task-5
 	 */
 	public function findKeyByBusinessId(string $businessId): ?array {
 		if ($this->settings->isOpenRegisterAvailable() === false) {
@@ -567,7 +651,7 @@ class WidgetAuthService implements WidgetAuthServiceInterface {
 						'filters' => ['businessId' => $businessId],
 						'limit' => 1,
 					],
-					_rbac: false,
+					_rbac: false, _multitenancy: false,
 				);
 			foreach ($records as $candidate) {
 				return $this->toArray(object: $candidate);
@@ -613,16 +697,15 @@ class WidgetAuthService implements WidgetAuthServiceInterface {
 	 * undo the lifecycle operation that triggered it. The key operation is
 	 * still observable via the lifecycle field on the WidgetAccessKey record.
 	 *
-	 * @param string               $action One of 'created' | 'rotated' | 'origins-changed' | 'revoked'.
-	 * @param array<string, mixed> $key    Keys: administrationId (tenant id), businessId (businessId of the affected key), actor (Nextcloud user id performing the action).
+	 * @param string $administrationId Tenant id.
+	 * @param string $businessId businessId of the affected key.
+	 * @param string $action One of 'created' | 'rotated' | 'revoked'.
+	 * @param string $actor Nextcloud user id performing the action.
 	 *
 	 * @return void
 	 */
-	private function writeAudit(string $action, array $key): void {
-		$administrationId = (string)$key['administrationId'];
-		$businessId       = (string)$key['businessId'];
-		$actor            = (string)$key['actor'];
-		$entry            = [
+	private function writeAudit(string $administrationId, string $businessId, string $action, string $actor): void {
+		$entry = [
 			'administrationId' => $administrationId,
 			'businessId' => $businessId,
 			'action' => $action,

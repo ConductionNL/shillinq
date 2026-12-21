@@ -59,6 +59,8 @@ The schema MUST declare:
 - **WHEN** a new lease-contract object is validated with only required fields (lease-number, counterparty, description, asset-class, commencement-date, end-date, non-cancellable-term-months, payment-frequency, payment-timing, base-payment-amount, payment-currency, ibr-percent, ibr-derivation-method, classification, status)
 - **THEN** validation MUST pass
 
+@e2e exclude covered by tests/Unit/Scenario/SchemaAcceptanceScenariosTest.php::testALeaseContractWithOnlyItsRequiredFieldsPasses (phpunit)
+
 ### Requirement: REQ-LC-003: Lease contracts SHALL support a classification wizard workflow
 
 The system SHALL provide a classification wizard workflow for transitioning a lease from draft to active.

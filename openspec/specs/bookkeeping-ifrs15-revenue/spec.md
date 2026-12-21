@@ -77,6 +77,8 @@ lifecycle, modification history, and audit trail. Posting a
 - AND `RevenueRecognitionEvent` entries can be added at the PO-completion
   date
 
+@e2e exclude covered by tests/Unit/Scenario/SchemaAcceptanceScenariosTest.php::testARevenueContractNeedsNoContractLifecycleField (phpunit)
+
 #### Scenario: Contract modification is recorded separately, not as inline edit
 
 - **GIVEN** a signed `RevenueContract` C-2026-001
@@ -188,6 +190,7 @@ Allocation MUST be:
   intent.
 
 #### Scenario: Relative SSP allocation across three POs
+@e2e exclude covered by tests/Unit/Service/RevenueRecognitionCalculatorTest.php::testRelativeSspAllocationTiesBack (phpunit)
 
 - **GIVEN** a contract with:
   - PO-1 (SaaS subscription): SSP EUR 300K
@@ -202,6 +205,7 @@ Allocation MUST be:
   - Total: EUR 360K (tying back exactly)
 
 #### Scenario: Residual method when one SSP is too uncertain
+@e2e exclude covered by tests/Unit/Service/RevenueRecognitionCalculatorTest.php::testResidualAllocation (phpunit)
 
 - **GIVEN** a contract with:
   - PO-1: SSP EUR 100K (reliable, market data)

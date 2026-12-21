@@ -27,7 +27,10 @@ vi.mock('@nextcloud/axios', () => ({ default: axiosMock }))
 
 const ROOT = path.resolve(__dirname, '../..')
 const fragment = JSON.parse(
-	fs.readFileSync(path.join(ROOT, 'src/manifest.d/ledger-open-item-clearing.json'), 'utf8'),
+	fs.readFileSync(
+		path.join(ROOT, 'src/manifest.d/ledger-open-item-clearing.json'),
+		'utf8',
+	),
 )
 
 /**
@@ -49,7 +52,8 @@ function tables(node, found = {}) {
 	return found
 }
 
-const { actionRow, clearOpenItemSuggestion, undoOpenItemClearing } = await import('../../src/utils/openItemClearingActions.js')
+const { actionRow, clearOpenItemSuggestion, undoOpenItemClearing } =
+	await import('../../src/utils/openItemClearingActions.js')
 
 describe('open item row actions', () => {
 	beforeEach(() => {
@@ -59,8 +63,12 @@ describe('open item row actions', () => {
 
 	it('names the handlers on object-table widgets, which pass the row itself', () => {
 		const widgets = tables(fragment)
-		expect(widgets['open-items-suggestions'].content.actions[0].handler).toBe('clearOpenItemSuggestion')
-		expect(widgets['open-items-groups'].content.actions[0].handler).toBe('undoOpenItemClearing')
+		expect(widgets['open-items-suggestions'].content.actions[0].handler).toBe(
+			'clearOpenItemSuggestion',
+		)
+		expect(widgets['open-items-groups'].content.actions[0].handler).toBe(
+			'undoOpenItemClearing',
+		)
 	})
 
 	it('reads the row itself or a scope holding it as item', () => {
@@ -71,13 +79,26 @@ describe('open item row actions', () => {
 	})
 
 	it('clears the suggested pair the table hands it', async () => {
-		expect(await clearOpenItemSuggestion({ reference: 'F-1', lineIds: ['l-1', 'l-2'] })).toBe(true)
-		expect(axiosMock.post).toHaveBeenCalledWith('/index.php/apps/shillinq/api/v1/open-items/clear', { lineIds: ['l-1', 'l-2'] })
+		expect(
+			await clearOpenItemSuggestion({
+				reference: 'F-1',
+				lineIds: ['l-1', 'l-2'],
+			}),
+		).toBe(true)
+		expect(axiosMock.post).toHaveBeenCalledWith(
+			'/index.php/apps/shillinq/api/v1/open-items/clear',
+			{ lineIds: ['l-1', 'l-2'] },
+		)
 	})
 
 	it('still clears a pair given as an index scope', async () => {
-		expect(await clearOpenItemSuggestion({ item: { lineIds: ['l-3', 'l-4'] } })).toBe(true)
-		expect(axiosMock.post).toHaveBeenCalledWith('/index.php/apps/shillinq/api/v1/open-items/clear', { lineIds: ['l-3', 'l-4'] })
+		expect(
+			await clearOpenItemSuggestion({ item: { lineIds: ['l-3', 'l-4'] } }),
+		).toBe(true)
+		expect(axiosMock.post).toHaveBeenCalledWith(
+			'/index.php/apps/shillinq/api/v1/open-items/clear',
+			{ lineIds: ['l-3', 'l-4'] },
+		)
 	})
 
 	it('clears nothing for a row without two lines', async () => {
@@ -87,7 +108,9 @@ describe('open item row actions', () => {
 
 	it('undoes the group the table hands it', async () => {
 		expect(await undoOpenItemClearing({ id: 'g-9', balance: 12.5 })).toBe(true)
-		expect(axiosMock.post).toHaveBeenCalledWith('/index.php/apps/shillinq/api/v1/open-items/groups/g-9/undo')
+		expect(axiosMock.post).toHaveBeenCalledWith(
+			'/index.php/apps/shillinq/api/v1/open-items/groups/g-9/undo',
+		)
 	})
 
 	it('undoes nothing for a row without an id', async () => {

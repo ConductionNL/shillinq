@@ -49,7 +49,9 @@ describe('BBVProgrammePicker', () => {
 	let component
 
 	beforeEach(async () => {
-		component = (await import('../../src/components/BudgetBBVMapping/BBVProgrammePicker.vue')).default
+		component = (
+			await import('../../src/components/BudgetBBVMapping/BBVProgrammePicker.vue')
+		).default
 		requests.length = 0
 	})
 
@@ -61,7 +63,10 @@ describe('BBVProgrammePicker', () => {
 		await component.created.call(vm)
 
 		expect(requests).toEqual([
-			['/apps/openregister/api/objects/shillinq/BBVProgramme', { fiscalYear: year, status: 'active', limit: 500 }],
+			[
+				'/apps/openregister/api/objects/shillinq/BBVProgramme',
+				{ fiscalYear: year, status: 'active', _limit: 500 },
+			],
 		])
 		expect(vm.loading).toBe(false)
 	})
@@ -73,8 +78,17 @@ describe('BBVProgrammePicker', () => {
 		component.watch.administrationId.call(vm)
 		await vi.waitFor(() => expect(requests).toHaveLength(2))
 
-		expect(requests[0][1]).toEqual({ fiscalYear: 2027, status: 'active', limit: 500 })
-		expect(requests[1][1]).toEqual({ fiscalYear: 2027, status: 'active', limit: 500, administrationId: 'adm-1' })
+		expect(requests[0][1]).toEqual({
+			fiscalYear: 2027,
+			status: 'active',
+			_limit: 500,
+		})
+		expect(requests[1][1]).toEqual({
+			fiscalYear: 2027,
+			status: 'active',
+			_limit: 500,
+			administrationId: 'adm-1',
+		})
 	})
 })
 
@@ -82,7 +96,9 @@ describe('GlAccountPicker', () => {
 	let component
 
 	beforeEach(async () => {
-		component = (await import('../../src/components/BudgetBBVMapping/GlAccountPicker.vue')).default
+		component = (
+			await import('../../src/components/BudgetBBVMapping/GlAccountPicker.vue')
+		).default
 		requests.length = 0
 	})
 
@@ -96,7 +112,10 @@ describe('GlAccountPicker', () => {
 		expect(component.watch.administrationId.immediate).toBe(false)
 		expect(requests).toEqual([
 			['/apps/shillinq/api/administrations/context', undefined],
-			['/apps/openregister/api/objects/shillinq/Account', { _limit: 500, administrationId: 'adm-2' }],
+			[
+				'/apps/openregister/api/objects/shillinq/Account',
+				{ _limit: 500, administrationId: 'adm-2' },
+			],
 		])
 	})
 

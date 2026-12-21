@@ -232,7 +232,7 @@
 					{ "key": "effectiveFrom", "label": "Effective from", "sortable": true },
 					{ "key": "status", "label": "Status", "sortable": true }
 				],
-				"defaultSort": "effectiveFrom",
+				"defaultSort": [{"field": "effectiveFrom", "order": "asc"}],
 				"detailRoute": "TreasurystatuutDetail"
 			}
 		},
@@ -357,7 +357,7 @@
 					{ "key": "maturityDate", "label": "Maturity", "sortable": true },
 					{ "key": "status", "label": "Status", "sortable": true }
 				],
-				"defaultSort": "maturityDate",
+				"defaultSort": [{"field": "maturityDate", "order": "asc"}],
 				"detailRoute": "LeningDetail"
 			}
 		},
@@ -532,7 +532,7 @@
 					{ "key": "counterpartyRating", "label": "Counterparty rating", "sortable": true },
 					{ "key": "status", "label": "Status", "sortable": true }
 				],
-				"defaultSort": "maturityDate",
+				"defaultSort": [{"field": "maturityDate", "order": "asc"}],
 				"detailRoute": "DerivaatDetail"
 			}
 		},
@@ -691,7 +691,7 @@
 					{ "key": "toezichthouderName", "label": "Supervisor", "sortable": true },
 					{ "key": "status", "label": "Status", "sortable": true }
 				],
-				"defaultSort": "auditYear",
+				"defaultSort": [{"field": "auditYear", "order": "asc"}],
 				"detailRoute": "QuartaalrapportageFidoDetail"
 			}
 		},

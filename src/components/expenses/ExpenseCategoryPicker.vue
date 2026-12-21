@@ -64,11 +64,13 @@ export default {
 		 * @spec openspec/changes/expenses-category-mapping/tasks.md#task-2.1
 		 */
 		options() {
-			return pickableCategories(this.categories, this.administrationId).map((category) => ({
-				value: String(category.code),
-				display: this.formatDisplay(category),
-				category,
-			}))
+			return pickableCategories(this.categories, this.administrationId).map(
+				(category) => ({
+					value: String(category.code),
+					display: this.formatDisplay(category),
+					category,
+				}),
+			)
 		},
 	},
 
@@ -94,7 +96,9 @@ export default {
 		 */
 		formatDisplay(category) {
 			const name = categoryName(category, getLanguage())
-			return name === String(category.code) ? name : `${name} (${category.code})`
+			return name === String(category.code)
+				? name
+				: `${name} (${category.code})`
 		},
 
 		/**

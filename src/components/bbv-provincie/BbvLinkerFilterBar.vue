@@ -371,13 +371,18 @@ export default {
 
 			// Read the OTHER facets' current values before clearing, so a
 			// change to one facet preserves the rest.
-			const keep = this.facetValuesAfter({ key: facet.key, value: optionValue(option) }, query)
+			const keep = this.facetValuesAfter(
+				{ key: facet.key, value: optionValue(option) },
+				query,
+			)
 
 			for (const key of OWNED_QUERY_KEYS) {
 				delete query[key]
 			}
 
-			this.$router.replace({ query: { ...query, ...this.facetQuery(keep) } }).catch(() => {})
+			this.$router
+				.replace({ query: { ...query, ...this.facetQuery(keep) } })
+				.catch(() => {})
 		},
 
 		/**

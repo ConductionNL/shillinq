@@ -31,9 +31,16 @@ class ObjectCreatingEvent extends Event {
 	/**
 	 * Errors set by a rejecting hook.
 	 *
-	 * @var array<string,mixed>
+	 * @var array<array-key, mixed>
 	 */
 	private array $errors = [];
+
+	/**
+	 * Data a hook asks to store with the object (WriteVetoState in OpenRegister).
+	 *
+	 * @var array<array-key, mixed>
+	 */
+	private array $modifiedData = [];
 
 	/**
 	 * Construct the event.
@@ -59,7 +66,7 @@ class ObjectCreatingEvent extends Event {
 	/**
 	 * Record the rejection reason.
 	 *
-	 * @param array<string,mixed> $errors The rejection payload.
+	 * @param array<array-key, mixed> $errors The rejection payload.
 	 *
 	 * @return void
 	 */
@@ -71,9 +78,30 @@ class ObjectCreatingEvent extends Event {
 	/**
 	 * Return the rejection reason.
 	 *
-	 * @return array<string,mixed>
+	 * @return array<array-key, mixed>
 	 */
 	public function getErrors(): array {
 		return $this->errors;
 	}//end getErrors()
+
+	/**
+	 * Replace the data a hook asks to store with the object.
+	 *
+	 * @param array<array-key, mixed> $data The data.
+	 *
+	 * @return void
+	 */
+	public function setModifiedData(array $data): void {
+		$this->modifiedData = $data;
+
+	}//end setModifiedData()
+
+	/**
+	 * Return the data hooks asked to store with the object.
+	 *
+	 * @return array<array-key, mixed>
+	 */
+	public function getModifiedData(): array {
+		return $this->modifiedData;
+	}//end getModifiedData()
 }//end class

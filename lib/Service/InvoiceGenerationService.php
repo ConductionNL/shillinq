@@ -520,7 +520,7 @@ class InvoiceGenerationService implements InvoiceGenerationServiceInterface {
 	public function calculateNetAmount(array $lineItems): int {
 		$total = 0;
 		foreach ($lineItems as $line) {
-			$total += (int)($line['costAmountCents'] ?? Cents::of(amount: ($line['costAmount'] ?? 0)));
+			$total += (int)($line['costAmountCents'] ?? Cents::fromEuros(amount: ($line['costAmount'] ?? 0)));
 		}
 
 		return $total;
@@ -893,7 +893,7 @@ class InvoiceGenerationService implements InvoiceGenerationServiceInterface {
 			return (int)round(((float)$answer['value'] * 100) / $hours);
 		}
 
-		return Cents::of(amount: (float)$answer['rate']);
+		return Cents::fromEuros(amount: (float)$answer['rate']);
 	}//end perHourCents()
 
 	/**
@@ -1293,7 +1293,7 @@ class InvoiceGenerationService implements InvoiceGenerationServiceInterface {
 			return $value;
 		}
 
-		return Cents::of(amount: $value);
+		return Cents::fromEuros(amount: $value);
 	}//end toCents()
 
 	/**
@@ -1302,6 +1302,6 @@ class InvoiceGenerationService implements InvoiceGenerationServiceInterface {
 	 * @return string
 	 */
 	private function register(): string {
-		return RegisterSlug::of(config: $this->appConfig);
+		return RegisterSlug::fromConfig(config: $this->appConfig);
 	}//end register()
 }//end class

@@ -139,7 +139,7 @@ class PayrollCalculator {
 	 * @spec openspec/changes/bookkeeping-payroll-engine-nl/tasks.md
 	 */
 	public function toCents(mixed $amount): int {
-		return Cents::of(amount: ($amount ?? 0));
+		return Cents::fromEuros(amount: ($amount ?? 0));
 	}//end toCents()
 
 	/**
@@ -283,7 +283,7 @@ class PayrollCalculator {
 		$vasteHeffing = (float)($rule['vasteHeffing'] ?? 0);
 		$discount = (float)($rule['korting'] ?? 0);
 
-		$variabel = Cents::of(amount: $percentage * ($fiscalPay - $from));
+		$variabel = Cents::fromEuros(amount: $percentage * ($fiscalPay - $from));
 		$lhCents = ($this->toCents(amount: $vasteHeffing) + $variabel - $this->toCents(amount: $discount));
 
 		return $this->fromCents(cents: max(0, $lhCents));
@@ -547,6 +547,6 @@ class PayrollCalculator {
 	 * @return float Result.
 	 */
 	private function pct(float $amount, float $fractie): float {
-		return $this->fromCents(cents: Cents::of(amount: $amount * $fractie));
+		return $this->fromCents(cents: Cents::fromEuros(amount: $amount * $fractie));
 	}//end pct()
 }//end class

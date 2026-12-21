@@ -11,9 +11,16 @@
  */
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import SelfServiceWidget from '../../src/components/widget/SelfServiceWidget.vue'
+import SelfServiceWidget from '../../widget/src/SelfServiceWidget.vue'
 
-const PROPS = { businessId: 'biz-1', apiBase: 'https://api.example.org/', apiKey: 'key-1', resourceId: 'res-9', lang: 'en', translations: {} }
+const PROPS = {
+	businessId: 'biz-1',
+	apiBase: 'https://api.example.org/',
+	apiKey: 'key-1',
+	resourceId: 'res-9',
+	lang: 'en',
+	translations: {},
+}
 
 /**
  * A widget with a service and date chosen and stale slot state.
@@ -75,7 +82,11 @@ describe('SelfServiceWidget loadSlots', () => {
 		expect(requests[0][0]).toContain('resourceId=res-9')
 		expect(requests[0][0]).toContain('date=2026-11-02')
 		expect(requests[0][1]).toEqual({ method: 'GET', headers: vm.authHeaders() })
-		expect([vm.slots, vm.selectedSlot, vm.slotsError]).toEqual([[{ startTime: 'a' }], null, ''])
+		expect([vm.slots, vm.selectedSlot, vm.slotsError]).toEqual([
+			[{ startTime: 'a' }],
+			null,
+			'',
+		])
 	})
 
 	it('reads a payload without slots as none', async () => {
@@ -92,12 +103,24 @@ describe('SelfServiceWidget loadSlots', () => {
 
 		await vm.loadSlots()
 
-		expect([requests.length, vm.slots, vm.selectedSlot, vm.slotsError]).toEqual([0, [], null, ''])
+		expect([requests.length, vm.slots, vm.selectedSlot, vm.slotsError]).toEqual([
+			0,
+			[],
+			null,
+			'',
+		])
 	})
 
 	it('words each failure', async () => {
 		const messages = []
-		for (const reply of [{ status: 401 }, { status: 403 }, { status: 404 }, { status: 500 }, { status: 302 }, 'throw']) {
+		for (const reply of [
+			{ status: 401 },
+			{ status: 403 },
+			{ status: 404 },
+			{ status: 500 },
+			{ status: 302 },
+			'throw',
+		]) {
 			answer(reply)
 			const vm = widget()
 			await vm.loadSlots()

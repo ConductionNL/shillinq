@@ -1,0 +1,289 @@
+<?php
+
+/**
+ * Accounting Source Reader
+ *
+ * Reads the staged structure of an accounting-source import batch through
+ * integriq's typed pull command (ADR-041): shillinq never calls the accounting
+ * package itself. The answer comes back in the auditfile parser's shape
+ * (ledger accounts, relations, journals), so the mapping, dry-run and posting
+ * steps run unchanged. When integriq or its command is absent, or the pull is
+ * refused, the batch stages empty with an error finding that says why.
+ *
+ * @category Service
+ * @package  OCA\Shillinq\Service\Import
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://conduction.nl
+ *
+ * @spec openspec/specs/administration-import-migration/spec.md
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Shillinq\Service\Import;
+
+use OCA\Shillinq\Kernel\AppIdentity;
+use OCP\EventDispatcher\IEventDispatcher;
+use Psr\Log\LoggerInterface;
+use Throwable;
+
+/**
+ * Pulls an accounting source page by page into the parser's structure.
+ *
+ * @spec openspec/specs/administration-import-migration/spec.md
+ */
+class AccountingSourceReader {
+
+	/**
+	 * Integriq's pull command, named by string so shillinq loads without integriq.
+	 *
+	 * @var string
+	 */
+	public const COMMAND_EVENT = 'OCA\Integriq\Event\AccountingSourcePullRequestedEvent';
+
+	/**
+	 * The most pages one stage reads; a longer source finishes on the next stage.
+	 *
+	 * @var int
+	 */
+	public const MAX_PAGES = 200;
+
+	/**
+	 * The journal id the pulled mutations are staged under.
+	 *
+	 * @var string
+	 */
+	public const JOURNAL_ID = 'accounting-source';
+
+	/**
+	 * Constructor.
+	 *
+	 * @param IEventDispatcher $eventDispatcher The dispatcher integriq listens on.
+	 * @param LoggerInterface  $logger          Records a command that could not be sent.
+	 * @param string           $commandEvent    The command class; integriq's unless a test names another.
+	 *
+	 * @spec openspec/specs/administration-import-migration/spec.md
+	 */
+	public function __construct(
+		private readonly IEventDispatcher $eventDispatcher,
+		private readonly LoggerInterface $logger,
+		private readonly string $commandEvent=self::COMMAND_EVENT,
+	) {
+	}//end __construct()
+
+	/**
+	 * The parser-shaped structure of the batch's accounting source.
+	 *
+	 * @param array<string,mixed> $batch The batch: sourceConnection, periodFrom, periodTo, sourceCursor.
+	 *
+	 * @return array<string,mixed> company, ledgerAccounts, relations, openingBalances, journals, findings, balances, nextCursor.
+	 *
+	 * @spec openspec/specs/administration-import-migration/spec.md
+	 */
+	public function read(array $batch): array {
+		$parsed = array_merge(AuditfileParser::EMPTY_STRUCTURE, ['balances' => [], 'nextCursor' => (int)($batch['sourceCursor'] ?? 0)]);
+		if (class_exists($this->commandEvent) === false) {
+			$parsed['findings'][] = self::absent();
+			return $parsed;
+		}
+
+		$mutations = $this->readPages(batch: $batch, parsed: $parsed);
+		if ($mutations !== null) {
+			$parsed['journals'] = [['journalId' => self::JOURNAL_ID, 'transactions' => self::inPeriod(mutations: $mutations, batch: $batch)]];
+		}
+
+		return $parsed;
+
+	}//end read()
+
+	/**
+	 * Pull the pages into the structure; the mutations, or null when the source refused.
+	 *
+	 * @param array<string,mixed> $batch  The batch.
+	 * @param array<string,mixed> $parsed The structure, filled page by page.
+	 *
+	 * @return array<int,array<string,mixed>>|null
+	 */
+	private function readPages(array $batch, array &$parsed): ?array {
+		$mutations = [];
+		$complete  = false;
+		for ($page = 0; $complete === false && $page < self::MAX_PAGES; $page++) {
+			$answer = $this->pull(batch: $batch, cursor: $parsed['nextCursor']);
+			if (isset($answer['refusal']) === true) {
+				$parsed['findings'][] = self::error(code: 'accounting-source-refused', message: $answer['refusal']);
+				return null;
+			}
+
+			$mutations = array_merge($mutations, (array)($answer['mutations'] ?? []));
+			$parsed    = self::withPage(parsed: $parsed, answer: $answer);
+			$complete  = (($answer['complete'] ?? true) === true);
+		}
+
+		return $mutations;
+
+	}//end readPages()
+
+	/**
+	 * The structure with one page's answer taken in.
+	 *
+	 * @param array<string,mixed> $parsed The structure so far.
+	 * @param array<string,mixed> $answer The page.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private static function withPage(array $parsed, array $answer): array {
+		$parsed['ledgerAccounts'] = (array)($answer['ledgerAccounts'] ?? []);
+		$parsed['relations']      = (array)($answer['relations'] ?? []);
+		$parsed['balances']       = (array)($answer['balances'] ?? []);
+		$parsed['findings']       = array_merge($parsed['findings'], (array)($answer['findings'] ?? []));
+		$parsed['nextCursor']     = (int)($answer['nextCursor'] ?? $parsed['nextCursor']);
+		return $parsed;
+
+	}//end withPage()
+
+	/**
+	 * The source's balances for one period, without reading its mutations.
+	 *
+	 * Integriq answers the period's balances with every page. Asking for the
+	 * page after the highest possible id gets them with an empty mutation page.
+	 *
+	 * @param array{sourceConnection:string,periodFrom:string,periodTo:string} $period The connection key (for
+	 *                                                                             example `eboekhouden`) and the
+	 *                                                                             first and last day, YYYY-MM-DD.
+	 *
+	 * @return array{balances:array<string,mixed>,findings:list<array<string,mixed>>}
+	 *
+	 * @spec openspec/specs/administration-import-migration/spec.md
+	 */
+	public function readBalances(array $period): array {
+		if (class_exists($this->commandEvent) === false) {
+			return ['balances' => [], 'findings' => [self::absent()]];
+		}
+
+		$answer = $this->pull(batch: $period, cursor: PHP_INT_MAX);
+		if (isset($answer['refusal']) === true) {
+			return ['balances' => [], 'findings' => [self::error(code: 'accounting-source-refused', message: $answer['refusal'])]];
+		}
+
+		return ['balances' => (array)($answer['balances'] ?? []), 'findings' => array_values((array)($answer['findings'] ?? []))];
+
+	}//end readBalances()
+
+	/**
+	 * One page from integriq, or the refusal as text.
+	 *
+	 * @param array<string,mixed> $batch  The batch.
+	 * @param int                 $cursor The cursor to pull after.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function pull(array $batch, int $cursor): array {
+		try {
+			$event = $this->dispatch(batch: $batch, cursor: $cursor);
+		} catch (Throwable $e) {
+			$this->logger->warning('Shillinq: the accounting-source pull could not be sent', ['error' => $e->getMessage()]);
+			return ['refusal' => sprintf('The pull could not be sent: %s', $e->getMessage())];
+		}
+
+		return self::answerOf(event: $event);
+
+	}//end pull()
+
+	/**
+	 * Send the pull command for one page.
+	 *
+	 * @param array<string,mixed> $batch  The batch.
+	 * @param int                 $cursor The cursor to pull after.
+	 *
+	 * @return object The dispatched command.
+	 */
+	private function dispatch(array $batch, int $cursor): object {
+		$event = new ($this->commandEvent)(
+			AppIdentity::APP_ID,
+			(string)($batch['sourceConnection'] ?? ''),
+			$cursor,
+			substr((string)($batch['periodFrom'] ?? ''), 0, 10),
+			substr((string)($batch['periodTo'] ?? ''), 0, 10),
+			(string)($batch['id'] ?? '')
+		);
+		$this->eventDispatcher->dispatchTyped($event);
+		return $event;
+
+	}//end dispatch()
+
+	/**
+	 * The answered page, or the refusal as text.
+	 *
+	 * @param object $event The dispatched command.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private static function answerOf(object $event): array {
+		if ($event->isHandled() === false) {
+			return ['refusal' => 'Integriq did not answer the pull.'];
+		}
+
+		$refusal = $event->getRefusal();
+		if ($refusal !== null) {
+			return ['refusal' => sprintf('%s (%s)', (string)($refusal['reason'] ?? ''), (string)($refusal['code'] ?? ''))];
+		}
+
+		return (array)$event->getResult();
+
+	}//end answerOf()
+
+
+	/**
+	 * The mutations dated inside the batch's period; all of them when it names none.
+	 *
+	 * @param array<int,array<string,mixed>> $mutations The pulled mutations.
+	 * @param array<string,mixed>            $batch     The batch.
+	 *
+	 * @return array<int,array<string,mixed>>
+	 */
+	private static function inPeriod(array $mutations, array $batch): array {
+		$from = substr((string)($batch['periodFrom'] ?? ''), 0, 10);
+		$until = substr((string)($batch['periodTo'] ?? ''), 0, 10);
+
+		return array_values(
+			array_filter(
+				$mutations,
+				static function (array $mutation) use ($from, $until): bool {
+					$date = substr((string)($mutation['date'] ?? ''), 0, 10);
+					return ($from === '' || $date >= $from) && ($until === '' || $date <= $until);
+				}
+			)
+		);
+
+	}//end inPeriod()
+
+	/**
+	 * The finding for an absent integriq.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private static function absent(): array {
+		return self::error(code: 'accounting-source-absent', message: 'Integriq is not installed or does not offer the accounting-source pull.');
+
+	}//end absent()
+
+	/**
+	 * An error finding.
+	 *
+	 * @param string $code    The code.
+	 * @param string $message The message.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private static function error(string $code, string $message): array {
+		return ['severity' => ImportPipelineService::SEVERITY_ERROR, 'code' => $code, 'message' => $message, 'context' => []];
+
+	}//end error()
+}//end class

@@ -284,7 +284,10 @@ test.describe('Provincies BBV — Budget-to-Programme Linker index', () => {
 			// its title names the page for a screen reader but paints 0 px wide, so it is
 			// checked as present in the page, not as visible.
 			await expect(
-				host.locator('.cn-page-header__title').filter({ hasText: 'Budget Links' }).first(),
+				host
+					.locator('.cn-page-header__title')
+					.filter({ hasText: 'Budget Links' })
+					.first(),
 			).toBeAttached({ timeout: 15_000 })
 
 			const tables = await host.locator('table:visible').count()

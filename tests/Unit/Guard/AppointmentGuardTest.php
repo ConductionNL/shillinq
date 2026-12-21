@@ -26,7 +26,8 @@ use OCA\Shillinq\Guard\AppointmentGuard;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
-use Psr\Container\ContainerInterface;
+use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\Shillinq\Tests\Support\DelegatesObjectService;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -48,13 +49,15 @@ use Psr\Log\LoggerInterface;
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
 class AppointmentGuardTest extends TestCase {
+	use DelegatesObjectService;
+
 
 	/**
 	 * Mock ContainerInterface.
 	 *
-	 * @var ContainerInterface&MockObject
+	 * @var ObjectServiceInterface&MockObject
 	 */
-	private ContainerInterface&MockObject $container;
+	private ObjectServiceInterface&MockObject $objectService;
 
 	/**
 	 * Mock IAppConfig.
@@ -85,14 +88,14 @@ class AppointmentGuardTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->container = $this->createMock(ContainerInterface::class);
+		$this->objectService = $this->createMock(ObjectServiceInterface::class);
 		$this->appConfig = $this->createMock(IAppConfig::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 
 		$this->appConfig->method('getValueString')->willReturn('shillinq');
 
 		$this->guard = new AppointmentGuard(
-			container: $this->container,
+			objectService: $this->objectService,
 			appConfig: $this->appConfig,
 			logger: $this->logger,
 		);
@@ -177,7 +180,7 @@ class AppointmentGuardTest extends TestCase {
 	 * @return void
 	 */
 	private function withObjectService(object $objectService): void {
-		$this->container->method('get')->willReturn($objectService);
+		$this->delegateObjectService($this->objectService, $objectService);
 
 	}//end withObjectService()
 
@@ -499,8 +502,7 @@ class AppointmentGuardTest extends TestCase {
 	 * @return void
 	 */
 	public function testValidateOnSaveIsFailClosedOnException(): void {
-		$this->container->method('get')
-			->willThrowException(new \RuntimeException('ObjectService unavailable'));
+		$this->objectService->method('setRegister')->willThrowException(new \RuntimeException('ObjectService unavailable'));
 
 		$result = $this->guard->validateOnSave(appointment: $this->appointment());
 

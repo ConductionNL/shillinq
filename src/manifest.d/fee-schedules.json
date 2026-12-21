@@ -29,7 +29,7 @@
 					{ "key": "validFrom", "label": "Valid from", "sortable": true },
 					{ "key": "validTo", "label": "Valid until", "sortable": true }
 				],
-				"defaultSort": "typeValue",
+				"defaultSort": [{"field": "typeValue", "order": "asc"}],
 				"detailRoute": "FeeScheduleDetail"
 			}
 		},

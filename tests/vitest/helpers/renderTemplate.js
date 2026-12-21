@@ -28,7 +28,17 @@ export function standIn(name) {
 		props: { disabled: null, to: null },
 		setup(props, { slots, attrs }) {
 			const target = props.to ? JSON.stringify(props.to) : undefined
-			return () => h('cn-stub', { 'data-name': name, 'data-disabled': props.disabled ? 'true' : undefined, 'data-to': target, ...attrs }, [slots.icon?.(), slots.default?.()])
+			return () =>
+				h(
+					'cn-stub',
+					{
+						'data-name': name,
+						'data-disabled': props.disabled ? 'true' : undefined,
+						'data-to': target,
+						...attrs,
+					},
+					[slots.icon?.(), slots.default?.()],
+				)
 		},
 	}
 }
@@ -44,7 +54,10 @@ export function standIn(name) {
  * @param {object} [options.globals] Extra global properties, e.g. `$route`.
  * @return {Promise<string>} The HTML.
  */
-export async function renderTemplate(component, { props = {}, data = {}, components = {}, globals = {} } = {}) {
+export async function renderTemplate(
+	component,
+	{ props = {}, data = {}, components = {}, globals = {} } = {},
+) {
 	const { created, mounted, ...rest } = component
 	const subject = {
 		...rest,
@@ -54,8 +67,10 @@ export async function renderTemplate(component, { props = {}, data = {}, compone
 		},
 	}
 	const app = createSSRApp(subject, props)
-	app.config.globalProperties.t = (_app, text, vars = {}) => text.replace(/{(\w+)}/g, (m, key) => (key in vars ? String(vars[key]) : m))
-	app.config.globalProperties.n = (_app, one, many, count) => (count === 1 ? one : many).replace('%n', String(count))
+	app.config.globalProperties.t = (_app, text, vars = {}) =>
+		text.replace(/{(\w+)}/g, (m, key) => (key in vars ? String(vars[key]) : m))
+	app.config.globalProperties.n = (_app, one, many, count) =>
+		(count === 1 ? one : many).replace('%n', String(count))
 	Object.assign(app.config.globalProperties, globals)
 	app.config.warnHandler = () => {}
 	return renderToString(app)

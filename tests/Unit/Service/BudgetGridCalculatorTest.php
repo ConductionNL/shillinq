@@ -135,6 +135,37 @@ final class BudgetGridCalculatorTest extends TestCase {
 	}//end testExpenseAccountOverBudgetIsUnfavorable()
 
 	/**
+	 * Spec budget-grid-view, "An expense account over budget shows an
+	 * unfavorable deviation, a revenue account over budget shows favorable":
+	 * the identical raw difference (actual 60,000 against budget 50,000)
+	 * gives -10,000 unfavorable for the expense account and +10,000
+	 * favorable for the revenue account.
+	 *
+	 * @return void
+	 */
+	public function testTheSameOverrunIsUnfavorableForExpensesAndFavorableForRevenue(): void {
+		$column = ['monthKeys' => ['2027-01'], 'fiscalYears' => [2027]];
+		$results = [];
+		foreach (['4000' => 'expenses', '8000' => 'revenue'] as $account => $type) {
+			$context = $this->contextFor('lg-' . $account, [(string)$account], [(string)$account => ['2027-01' => 6000000]], [1 => 5000000]);
+			$results[$type] = $this->calculator()->evaluateColumn(
+				'lg-' . $account,
+				$column,
+				true,
+				['bvaContext' => $context, 'budgetLinesByFiscalYear' => [2027 => $context['budgetLines']], 'accountTypeByNumber' => [(string)$account => $type]]
+			);
+		}
+
+		self::assertSame(6000000, $results['expenses']['actual']);
+		self::assertSame(6000000, $results['revenue']['actual']);
+		self::assertSame(-1000000, $results['expenses']['deviation']);
+		self::assertFalse($results['expenses']['favorable']);
+		self::assertSame(1000000, $results['revenue']['deviation']);
+		self::assertTrue($results['revenue']['favorable']);
+
+	}//end testTheSameOverrunIsUnfavorableForExpensesAndFavorableForRevenue()
+
+	/**
 	 * An asset/liability/equity-type account still computes a raw
 	 * `actual - budget` deviation, but with NO favorable/unfavorable framing
 	 * (design.md §9.1's open question — still computed, not invented).
@@ -219,7 +250,7 @@ final class BudgetGridCalculatorTest extends TestCase {
 	 */
 	public function testCumulativeWerkelijkExcludesFutureColumns(): void {
 		$monthAmounts = [1 => 100000, 2 => 100000, 3 => 100000, 4 => 100000, 5 => 100000, 6 => 100000];
-		$actuals = ['4000' => ['2027-01' => 90000, '2027-02' => 95000]];
+		$actuals = ['4000' => ['2027-01' => 90000, '2027-02' => 95000, '2027-03' => 70000, '2027-04' => 80000]];
 		$context = $this->contextFor('lg-kosten', ['4000'], $actuals, $monthAmounts);
 
 		$columns = [

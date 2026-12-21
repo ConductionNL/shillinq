@@ -544,24 +544,7 @@ final class FeeScheduleService implements FeeScheduleServiceInterface {
 	 * @return string The citation, or an empty string when there is none.
 	 */
 	public function citation(array $schedule): string {
-		$basis = ($schedule['legalBasis'] ?? null);
-		if (is_array($basis) === false) {
-			return '';
-		}
-
-		$regulation = (string)($basis['regulation'] ?? '');
-		$article = (string)($basis['article'] ?? '');
-		$effective = (string)($basis['effectiveDate'] ?? '');
-
-		if ($regulation === '' || $article === '') {
-			return '';
-		}
-
-		if ($effective === '') {
-			return sprintf('%s, article %s', $regulation, $article);
-		}
-
-		return sprintf('%s, article %s, in force since %s', $regulation, $article, $effective);
+		return (new FeeDescription())->citation(schedule: $schedule);
 	}//end citation()
 
 	/**

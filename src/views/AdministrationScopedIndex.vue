@@ -20,6 +20,8 @@
  administration's records before the scope loads. This wrapper renders the
  list only once the scope is known (ledger-multi-administration task 2.2).
 
+ @visual exclude thin wrapper around the library index page; it adds only an administration filter and renders no markup of its own
+
  @spec openspec/changes/archive/2026-11-25-ledger-multi-administration/specs/bookkeeping-multi-administratie/spec.md#requirement-lists-show-the-active-administration-only-req-lma-002
 -->
 <template>
@@ -63,7 +65,8 @@ export function isScopedSchema(schema) {
  */
 export function loadActiveAdministrationId() {
 	if (activeAdministration === null) {
-		activeAdministration = axios.get(generateUrl('/apps/shillinq/api/administrations/context'))
+		activeAdministration = axios
+			.get(generateUrl('/apps/shillinq/api/administrations/context'))
 			.then((response) => String(response?.data?.activeAdministrationId || ''))
 			.catch(() => {
 				activeAdministration = null
@@ -95,8 +98,18 @@ export function scopedProps(attrs, administrationId) {
 	if (!isScopedSchema(attrs.schema) || administrationId === '') {
 		return attrs
 	}
-	const filter = (attrs.filter && typeof attrs.filter === 'object' && !Array.isArray(attrs.filter)) ? attrs.filter : {}
-	const defaults = (attrs.createDefaults && typeof attrs.createDefaults === 'object' && !Array.isArray(attrs.createDefaults)) ? attrs.createDefaults : {}
+	const filter =
+		attrs.filter
+		&& typeof attrs.filter === 'object'
+		&& !Array.isArray(attrs.filter)
+			? attrs.filter
+			: {}
+	const defaults =
+		attrs.createDefaults
+		&& typeof attrs.createDefaults === 'object'
+		&& !Array.isArray(attrs.createDefaults)
+			? attrs.createDefaults
+			: {}
 	return {
 		...attrs,
 		filter: { ...filter, [SCOPE_FIELD]: administrationId },

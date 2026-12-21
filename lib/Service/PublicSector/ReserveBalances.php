@@ -229,7 +229,8 @@ class ReserveBalances implements ReserveBalancesInterface {
 	 */
 	public function journalFor(array $mutation, array $reserve): array {
 		$this->assertReserveAccounts(reserve: $reserve);
-		$amount = self::positiveAmount(mutation: $mutation);
+		// Refuses a mutation without a positive amount before anything is built.
+		self::positiveAmount(mutation: $mutation);
 		$description = self::mutationDescription(mutation: $mutation, reserve: $reserve);
 		$key = (string)($mutation['id'] ?? ($mutation['@self']['slug'] ?? $description));
 
@@ -443,7 +444,7 @@ class ReserveBalances implements ReserveBalancesInterface {
 	 * @return int
 	 */
 	private static function cents(float $amount): int {
-		return Cents::of(amount: $amount);
+		return Cents::fromEuros(amount: $amount);
 
 	}//end cents()
 

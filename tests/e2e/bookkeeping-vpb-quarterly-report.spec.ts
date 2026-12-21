@@ -90,8 +90,15 @@ test.describe('shillinq — bookkeeping-vpb-corporate-tax quarterly statement SP
 		// are set on /settings/admin/shillinq#vpb, and the old route no longer
 		// names a page.
 		await page.goto('/index.php/settings/admin/shillinq#vpb')
-		await expect(page.getByTestId('admin-section-vpb')).toBeVisible({ timeout: 30_000 })
-		await expect(page.getByLabel('Reminder days before a deadline')).toBeVisible()
+		await expect(page.getByTestId('admin-section-vpb')).toBeVisible({
+			timeout: 30_000,
+		})
+		await expect(
+			page.getByTestId('admin-section-vpb').getByText('Deadline reminders'),
+		).toBeVisible()
+		await expect(
+			page.getByLabel('Reminder days before a deadline'),
+		).toBeVisible()
 		// Only the open tab is mounted: the General and Exchange rates sections are not.
 		await expect(page.getByTestId('admin-section-configuration')).toHaveCount(0)
 		await expect(page.getByTestId('admin-section-exchange-rates')).toHaveCount(0)

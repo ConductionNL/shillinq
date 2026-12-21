@@ -64,7 +64,7 @@ class PaymentPlanSchedule implements PaymentPlanScheduleInterface {
 		$firstDueDate = (string)($terms['firstDueDate'] ?? '');
 		$count        = ($terms['count'] ?? null);
 		$amount       = ($terms['amount'] ?? null);
-		$totalCents = Cents::of(amount: $total);
+		$totalCents = Cents::fromEuros(amount: $total);
 		if ($totalCents <= 0) {
 			throw new InvalidArgumentException('The plan total must be above zero.');
 		}
@@ -105,10 +105,10 @@ class PaymentPlanSchedule implements PaymentPlanScheduleInterface {
 
 		$sum = 0;
 		foreach ($amounts as $amount) {
-			$sum += Cents::of(amount: $amount);
+			$sum += Cents::fromEuros(amount: $amount);
 		}
 
-		return $sum === Cents::of(amount: $total);
+		return $sum === Cents::fromEuros(amount: $total);
 
 	}//end balances()
 
@@ -132,7 +132,7 @@ class PaymentPlanSchedule implements PaymentPlanScheduleInterface {
 			return $amounts;
 		}
 
-		$amountCents = Cents::of(amount: $amount);
+		$amountCents = Cents::fromEuros(amount: $amount);
 		if ($amountCents <= 0) {
 			throw new InvalidArgumentException('Choose a number of instalments or an instalment amount.');
 		}

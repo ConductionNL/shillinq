@@ -65,7 +65,7 @@
 						"sortable": true
 					}
 				],
-				"defaultSort": "nextRunAt",
+				"defaultSort": [{"field": "nextRunAt", "order": "asc"}],
 				"detailRoute": "ReportScheduleDetail",
 				"quickFilters": [
 					{

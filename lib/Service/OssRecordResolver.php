@@ -135,6 +135,33 @@ class OssRecordResolver implements OssRecordResolverInterface {
 	}//end findPaymentForReturn()
 
 	/**
+	 * Resolve the OssRegistration an OssReturn belongs to.
+	 *
+	 * @param array<string,mixed> $ossReturn The return record.
+	 *
+	 * @return array<string,mixed>|null The registration, or null when unresolvable.
+	 *
+	 * @spec openspec/specs/bookkeeping-btw-oss-eu/spec.md
+	 */
+	public function findRegistrationForReturn(array $ossReturn): ?array {
+		$registrationId = trim((string)($ossReturn['registrationId'] ?? ''));
+		if ($registrationId === '') {
+			return null;
+		}
+
+		$rows = $this->findAll(
+			schema: 'OssRegistration',
+			filters: ['id' => $registrationId]
+		);
+
+		foreach ($rows as $row) {
+			return $row;
+		}
+
+		return null;
+	}//end findRegistrationForReturn()
+
+	/**
 	 * Persist an OssPayment through the real ObjectService API.
 	 *
 	 * @param array<string,mixed> $data Record body.
@@ -202,6 +229,6 @@ class OssRecordResolver implements OssRecordResolverInterface {
 	 * @return string
 	 */
 	private function register(): string {
-		return RegisterSlug::of(config: $this->appConfig);
+		return RegisterSlug::fromConfig(config: $this->appConfig);
 	}//end register()
 }//end class

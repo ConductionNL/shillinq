@@ -205,7 +205,7 @@ final class GirXmlBuilder {
 		}
 
 		$other = $this->element(name: 'OtherUPE');
-		$other->appendChild($this->id(entity: $upe));
+		$other->appendChild($this->idElement(entity: $upe));
 		$upeElement = $this->element(name: 'UPE');
 		$upeElement->appendChild($other);
 
@@ -504,7 +504,7 @@ final class GirXmlBuilder {
 	 */
 	private function constituentEntity(array $entity, array $owner, bool $ownerIsUpe): DOMElement {
 		$element = $this->element(name: 'CE');
-		$element->appendChild($this->id(entity: $entity));
+		$element->appendChild($this->idElement(entity: $entity));
 
 		$type = 'GIR802';
 		if ($ownerIsUpe === true) {
@@ -530,7 +530,7 @@ final class GirXmlBuilder {
 	 *
 	 * @return DOMElement
 	 */
-	private function id(array $entity): DOMElement {
+	private function idElement(array $entity): DOMElement {
 		$element = $this->element(name: 'ID');
 		$element->appendChild($this->element(name: 'Name', text: $this->lookup->nameOf(entity: $entity)));
 		$element->appendChild($this->element(name: 'ResCountryCode', text: $this->lookup->jurisdictionOf(entity: $entity)));
@@ -548,7 +548,7 @@ final class GirXmlBuilder {
 		$element->appendChild($this->element(name: 'GlobeStatus', text: 'GIR301'));
 
 		return $element;
-	}//end id()
+	}//end idElement()
 
 	/**
 	 * An entity's TIN with its issuer and, for an RSIN, its type.

@@ -197,6 +197,7 @@ final class LookupWarnings extends AbstractLogger {
  * @uses   \OCA\Shillinq\Reporting\TaggedFileStoreLog
  * @uses   \OCA\Shillinq\Reporting\TaggedFileStoreMessages
  * @uses   \OCA\Shillinq\Util\ObjectIdentifier
+ * @uses \OCA\Shillinq\Reporting\GeneratedReportFileStore
  */
 final class ReportGenerationServiceLookupTest extends TestCase {
 

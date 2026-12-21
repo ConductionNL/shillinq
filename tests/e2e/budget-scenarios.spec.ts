@@ -342,9 +342,14 @@ async function openScenario(page: Page, name: string): Promise<void> {
  * the instance would translate.
  */
 async function promoteButton(page: Page) {
-	const more = page.getByTestId('cn-detail-page').getByRole('button', { name: /^more$/i }).first()
-	await expect(more, 'the detail header must offer its "More" menu').toBeVisible({ timeout: 15_000 })
-	if (await more.getAttribute('aria-expanded') !== 'true') {
+	const more = page
+		.getByTestId('cn-detail-page')
+		.getByRole('button', { name: /^more$/i })
+		.first()
+	await expect(more, 'the detail header must offer its "More" menu').toBeVisible({
+		timeout: 15_000,
+	})
+	if ((await more.getAttribute('aria-expanded')) !== 'true') {
 		await more.click()
 	}
 	return page.getByRole('menuitem', { name: /promote to default/i })
@@ -417,7 +422,9 @@ test.describe('budget-scenarios — Budgets nav group leaves (REQ-BSC-008)', () 
 		await dismissOverlays(page)
 
 		// Banking & Cashflow sits in the Advanced foldout, so open it first.
-		await page.locator('[data-testid="cn-nav"] [data-testid="cn-nav-settings"]').click()
+		await page
+			.locator('[data-testid="cn-nav"] [data-testid="cn-nav-settings"]')
+			.click()
 
 		const bankingCashflow = page.getByRole('link', {
 			name: /Banking.*Cashflow/i,
@@ -777,7 +784,7 @@ test.describe('budget-scenarios — promote to default demotes the previous one 
 		await gotoRoute(page, SCENARIOS_ROUTE)
 		await openScenario(page, nameA)
 		await expect(
-			(await promoteButton(page)),
+			await promoteButton(page),
 			'scenario A must hide "Promote to default" once it IS the default (visibleWhen isDefault=false)',
 		).toBeHidden({ timeout: 15_000 })
 
@@ -790,7 +797,7 @@ test.describe('budget-scenarios — promote to default demotes the previous one 
 		await gotoRoute(page, SCENARIOS_ROUTE)
 		await openScenario(page, nameB)
 		await expect(
-			(await promoteButton(page)),
+			await promoteButton(page),
 			'scenario B must be the default after being promoted',
 		).toBeHidden({ timeout: 15_000 })
 
@@ -802,7 +809,7 @@ test.describe('budget-scenarios — promote to default demotes the previous one 
 		await gotoRoute(page, SCENARIOS_ROUTE)
 		await openScenario(page, nameA)
 		await expect(
-			(await promoteButton(page)),
+			await promoteButton(page),
 			'scenario A must show "Promote to default" again once demoted — promoting B did NOT demote the previous default (REQ-BSC-002)',
 		).toBeVisible({ timeout: 15_000 })
 	})

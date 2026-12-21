@@ -102,7 +102,7 @@ class TaxCalculationHelper {
 	 * @spec openspec/specs/bookkeeping-deferred-tax/spec.md
 	 */
 	public function toCents(mixed $amount): int {
-		return Cents::of(amount: $amount);
+		return Cents::fromEuros(amount: $amount);
 	}//end toCents()
 
 	/**
@@ -348,4 +348,35 @@ class TaxCalculationHelper {
 	): int {
 		return ($originatedInPeriod + $reversedInPeriod + $rateChangeAdjustment + $acquiredViaBusinessCombination);
 	}//end computeMovementRecognisedInPL()
+
+	/**
+	 * The movement recognised in P&L.
+	 *
+	 * @param array<string,int> $figures The movement's roll-forward figures.
+	 *
+	 * @return int
+	 *
+	 * @spec openspec/specs/bookkeeping-deferred-tax/spec.md
+	 */
+	public function movementRecognisedInPl(array $figures): int {
+		return $this->computeMovementRecognisedInPL(
+			originatedInPeriod: $figures['originatedInPeriod'],
+			reversedInPeriod: $figures['reversedInPeriod'],
+			rateChangeAdjustment: $figures['rateChangeAdjustment'],
+			acquiredViaBusinessCombination: $figures['acquiredViaBusinessCombination']
+		);
+	}//end movementRecognisedInPl()
+
+	/**
+	 * The movement's closing balance.
+	 *
+	 * @param array<string,int> $figures The movement's roll-forward figures.
+	 *
+	 * @return int
+	 *
+	 * @spec openspec/specs/bookkeeping-deferred-tax/spec.md
+	 */
+	public function movementClosingBalance(array $figures): int {
+		return $this->computeMovementClosingBalance(figures: $figures);
+	}//end movementClosingBalance()
 }//end class

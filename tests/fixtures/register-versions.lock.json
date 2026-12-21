@@ -304,6 +304,14 @@
         {
             "appVersion": "0.5.44-unstable.20261212123757",
             "versionsSha256": "cbe18c3ff5fff648761cdb6d5545f6025944962b425645e1cbe0ceb4c8088b28"
+        },
+        {
+            "appVersion": "0.6.0-dev.1",
+            "versionsSha256": "25ce94c4b53de806f95ef9b92bbacca365122646165c4e5bf675d3f80b444eaf"
+        },
+        {
+            "appVersion": "0.6.0-dev.2",
+            "versionsSha256": "aa5e9fc32c440dda6f2862b5d79cb51d347d1ca6a865e00fc8ff051fc9bb79e7"
         }
     ],
     "versions": {
@@ -452,7 +460,7 @@
         "schema:CreditScore": "0.1.0",
         "schema:CurrencyBalance": "0.1.0",
         "schema:CustomerConsent": "0.1.0",
-        "schema:CustomerMaster": "0.8.0",
+        "schema:CustomerMaster": "0.9.0",
         "schema:DBAEvidenceDossier": "0.1.0",
         "schema:DBAIntake": "0.1.0",
         "schema:DBAModelovereenkomst": "0.1.0",
@@ -602,7 +610,7 @@
         "schema:IroRecord": "0.1.0",
         "schema:IrregularityReport": "0.1.0",
         "schema:Iv3Export": "0.1.0",
-        "schema:JournalEntry": "0.4.0",
+        "schema:JournalEntry": "0.5.0",
         "schema:JubileumvoorzieningDetail": "0.1.0",
         "schema:KIATier": "0.1.0",
         "schema:KORAnnualTurnover": "0.1.0",
@@ -732,8 +740,8 @@
         "schema:Resource": "0.1.0",
         "schema:ResourceBreak": "0.1.0",
         "schema:RetainedEarnings": "0.1.0",
-        "schema:RetainerDrawdown": "0.1.0",
-        "schema:RetainerPool": "0.1.0",
+        "schema:RetainerDrawdown": "0.2.0",
+        "schema:RetainerPool": "0.2.0",
         "schema:RetainerRollover": "0.1.0",
         "schema:RetainerSchedule": "0.1.0",
         "schema:RetainerTrueUp": "0.1.0",

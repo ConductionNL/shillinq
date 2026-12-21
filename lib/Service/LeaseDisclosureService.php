@@ -32,6 +32,8 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Service;
 
+use DateTimeImmutable;
+use DateTimeInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
@@ -242,7 +244,7 @@ class LeaseDisclosureService implements LeaseDisclosureServiceInterface {
 	 */
 	public function materialiseForPeriod(string $administrationId, string $fiscalPeriod): array {
 		$table = $this->generateForPeriod(administrationId: $administrationId, fiscalPeriod: $fiscalPeriod);
-		$table['generatedAt'] = (new \DateTimeImmutable())->format(\DateTimeInterface::ATOM);
+		$table['generatedAt'] = (new DateTimeImmutable())->format(DateTimeInterface::ATOM);
 
 		$uuid = $this->storedTableId(administrationId: $administrationId, fiscalPeriod: $fiscalPeriod);
 		if ($uuid !== null) {
@@ -918,6 +920,6 @@ class LeaseDisclosureService implements LeaseDisclosureServiceInterface {
 	 * @return string The register slug.
 	 */
 	private function register(): string {
-		return RegisterSlug::of(config: $this->appConfig);
+		return RegisterSlug::fromConfig(config: $this->appConfig);
 	}//end register()
 }//end class

@@ -47,7 +47,7 @@
 					{ "key": "intakeState", "label": "Status", "sortable": true },
 					{ "key": "refusalReason", "label": "Refusal reason" }
 				],
-				"defaultSort": "orderedAt",
+				"defaultSort": [{"field": "orderedAt", "order": "asc"}],
 				"detailRoute": "WebshopOrderDetail"
 			}
 		},
@@ -96,7 +96,7 @@
 					{ "key": "issueMode", "label": "Issue mode", "sortable": true },
 					{ "key": "clearingAccount", "label": "Clearing account" }
 				],
-				"defaultSort": "name",
+				"defaultSort": [{"field": "name", "order": "asc"}],
 				"detailRoute": "WebshopChannelDetail",
 				"headerActions": [
 					{ "id": "new-webshop-channel", "label": "New web shop channel", "type": "open-form", "register": "shillinq", "schema": "WebshopChannel", "icon": "Plus" }

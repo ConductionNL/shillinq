@@ -65,7 +65,7 @@ class RevenueRecognitionCalculator {
 	 * @spec openspec/changes/bookkeeping-ifrs15-revenue/tasks.md#task-16
 	 */
 	public function toCents(mixed $amount): int {
-		return Cents::of(amount: $amount);
+		return Cents::fromEuros(amount: $amount);
 	}//end toCents()
 
 	/**

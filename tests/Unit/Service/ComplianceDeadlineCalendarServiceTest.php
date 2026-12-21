@@ -779,6 +779,11 @@ class ComplianceDeadlineCalendarServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoCalendarBackendNeverBlocksTheSource(): void {
+		$this->logger->expects(self::atLeastOnce())->method('warning')->with(
+			self::stringContains('no writable calendar backend'),
+			self::arrayHasKey('userId')
+		);
+
 		$service = $this->buildService(
 			recordsBySchema: ['BtwAangifte' => [$this->vatReturn()]],
 			withCalendar: false,

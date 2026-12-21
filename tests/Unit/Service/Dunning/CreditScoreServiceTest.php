@@ -29,6 +29,7 @@ namespace OCA\Shillinq\Tests\Unit\Service\Dunning;
 use OCA\Shillinq\Service\Dunning\CreditScoreFetchAdapterInterface;
 use OCA\Shillinq\Service\Dunning\CreditScoreService;
 use OCA\Shillinq\Tests\Unit\Service\InMemoryObjectService;
+use OCA\Shillinq\Tests\Support\BacksObjectService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -43,6 +44,8 @@ require_once __DIR__ . '/../InMemoryObjectService.php';
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
 final class CreditScoreServiceTest extends TestCase {
+	use BacksObjectService;
+
 	/**
 	 * Build a service wired against an in-memory OR + an arbitrary fetch adapter.
 	 *
@@ -71,7 +74,7 @@ final class CreditScoreServiceTest extends TestCase {
 		);
 
 		return new CreditScoreService(
-			container: $container,
+			objectService: $this->objectServiceBackedBy($container),
 			appConfig: $appConfig,
 			logger: new NullLogger(),
 			fetch: $fetch,

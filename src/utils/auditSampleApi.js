@@ -79,7 +79,9 @@ export function sampleError(error) {
  * @spec openspec/changes/archive/2026-11-24-public-sector-council-and-auditor-statements/specs/bookkeeping-bado-controleprotocol/spec.md
  */
 export function openAuditSampleDraw(scope) {
-	const protocolId = String(scope?.item?.id || window.location.pathname.split('/').pop() || '')
+	const protocolId = String(
+		scope?.item?.id || window.location.pathname.split('/').pop() || '',
+	)
 	if (!protocolId) {
 		return null
 	}

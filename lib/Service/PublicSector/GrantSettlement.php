@@ -346,7 +346,7 @@ class GrantSettlement implements GrantSettlementInterface {
 	 * @return int
 	 */
 	private static function cents(mixed $value): int {
-		return Cents::of(amount: $value);
+		return Cents::fromEuros(amount: $value);
 
 	}//end cents()
 
@@ -368,7 +368,7 @@ class GrantSettlement implements GrantSettlementInterface {
 	 * @return string
 	 */
 	private function register(): string {
-		return RegisterSlug::of(config: $this->appConfig);
+		return RegisterSlug::fromConfig(config: $this->appConfig);
 
 	}//end register()
 }//end class

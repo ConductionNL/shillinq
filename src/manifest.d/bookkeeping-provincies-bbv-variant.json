@@ -283,7 +283,7 @@
 				"register": "shillinq",
 				"schema": "GLLine",
 				"selectable": true,
-				"defaultSort": "accountNumber",
+				"defaultSort": [{"field": "accountNumber", "order": "asc"}],
 				"pageSize": 50,
 				"mappingStatus": {
 					"unmappedField": "programmeStructure",

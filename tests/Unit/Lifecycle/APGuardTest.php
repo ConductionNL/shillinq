@@ -25,13 +25,15 @@ namespace OCA\Shillinq\Tests\Unit\Lifecycle;
 use OCA\Shillinq\Lifecycle\APGuard;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
-use Psr\Container\ContainerInterface;
+use OCA\Shillinq\Tests\Support\DelegatesObjectService;
 use Psr\Log\LoggerInterface;
 
 /**
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
 final class APGuardTest extends TestCase {
+	use DelegatesObjectService;
+
 	/**
 	 * @param array<int,array<string,mixed>> $transactions APTransaction rows.
 	 *
@@ -83,14 +85,13 @@ final class APGuardTest extends TestCase {
 			}//end findAll()
 		};
 
-		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->willReturn($stub);
+		$objectService = $this->objectServiceOver($stub);
 
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn('shillinq');
 
 		return new APGuard(
-			container: $container,
+			objectService: $objectService,
 			appConfig: $appConfig,
 			logger: $this->createMock(LoggerInterface::class),
 		);

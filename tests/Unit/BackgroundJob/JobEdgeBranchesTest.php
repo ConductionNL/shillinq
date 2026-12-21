@@ -170,8 +170,8 @@ final class JobEdgeBranchesTest extends TestCase {
 			$this->createMock(TreasuryRateAdapterInterface::class),
 		);
 
-		$zero = self::invoke($job, 'buildRecord', [['transaction' => 'USD', 'base' => 'EUR', 'asOf' => '2026-06-10'], 0.0]);
-		$negative = self::invoke($job, 'buildRecord', [['transaction' => 'USD', 'base' => 'EUR', 'asOf' => '2026-06-10'], -1.5]);
+		$zero = self::invoke($job, 'buildRecord', [['transactionCurrency' => 'USD', 'baseCurrency' => 'EUR', 'asOf' => '2026-06-10'], 0.0]);
+		$negative = self::invoke($job, 'buildRecord', [['transactionCurrency' => 'USD', 'baseCurrency' => 'EUR', 'asOf' => '2026-06-10'], -1.5]);
 
 		self::assertArrayHasKey('inverseRate', $zero);
 		self::assertNull($zero['inverseRate']);

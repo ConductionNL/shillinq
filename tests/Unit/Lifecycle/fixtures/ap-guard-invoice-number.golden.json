@@ -21,23 +21,6 @@
             }
         ]
     },
-    "nonArray": {
-        "result": true,
-        "logs": [],
-        "calls": [
-            "register:shillinq",
-            "schema:APTransaction",
-            {
-                "findAll": {
-                    "filters": {
-                        "invoiceNumber": "F-1",
-                        "vendorId": "v1",
-                        "administrationId": "adm-1"
-                    }
-                }
-            }
-        ]
-    },
     "onlySelf": {
         "result": true,
         "logs": [],

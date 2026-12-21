@@ -40,6 +40,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Controller;
 
+use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Kernel\AppIdentity;
 use OCA\Shillinq\Kernel\Contracts\AdministrationContextServiceInterface;
 use OCP\AppFramework\Controller;
@@ -48,7 +49,6 @@ use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUserSession;
-use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -65,14 +65,14 @@ class VATLineController extends Controller {
 	 * Constructor.
 	 *
 	 * @param IRequest $request The request object.
-	 * @param ContainerInterface $container DI container for OR's ObjectService.
+	 * @param ObjectServiceInterface $objectService OpenRegister's object service, injected per ADR-083.
 	 * @param IUserSession $session User session for the authentication guard.
 	 * @param AdministrationContextServiceInterface $context RBAC guard — resolves the user's administration memberships.
 	 * @param LoggerInterface $logger Logger.
 	 */
 	public function __construct(
 		IRequest $request,
-		private readonly ContainerInterface $container,
+		private readonly ObjectServiceInterface $objectService,
 		private readonly IUserSession $session,
 		private readonly AdministrationContextServiceInterface $context,
 		private readonly LoggerInterface $logger,
@@ -88,6 +88,11 @@ class VATLineController extends Controller {
 	 * @return JSONResponse
 	 *
 	 * @spec openspec/specs/bookkeeping-vat-btw-filing/spec.md
+	 *
+	 * @no-admin-idor-exempt The tenant guard is not in this body. findLines()
+	 * reads through AdministrationScopedListing::scopedRows(), which queries only
+	 * the administrations the caller belongs to, so a quoted return id of another
+	 * tenant returns no rows.
 	 */
 	#[NoAdminRequired]
 	public function listByReturn(string $returnId): JSONResponse {
@@ -110,6 +115,11 @@ class VATLineController extends Controller {
 	 * @return JSONResponse
 	 *
 	 * @spec openspec/specs/bookkeeping-vat-btw-filing/spec.md
+	 *
+	 * @no-admin-idor-exempt The tenant guard is not in this body. findLines()
+	 * reads through AdministrationScopedListing::scopedRows(), which queries only
+	 * the administrations the caller belongs to, so a quoted declaration id of
+	 * another tenant returns no rows.
 	 */
 	#[NoAdminRequired]
 	public function listByDeclaration(string $declarationId): JSONResponse {

@@ -42,6 +42,7 @@ openregister bio-nen7510 (or configured external API) and generate
   `Evaluatievraag` records for each question with `status: "nog-niet-beantwoord"`.
 
 #### Scenario: Question set version is recorded for audit trail
+@e2e exclude covered by tests/Unit/Service/ENSIAQuestionSetLoaderTest.php::testLoadRecordsQuestionSetVersionForAuditTrail (phpunit)
 
 - **GIVEN** the cycle initialisation in REQ-ENSIA-001
 - **WHEN** questions are fetched from openregister

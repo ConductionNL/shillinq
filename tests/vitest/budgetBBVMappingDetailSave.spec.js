@@ -17,9 +17,20 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import BudgetBBVMappingDetail from '../../src/components/BudgetBBVMapping/BudgetBBVMappingDetail.vue'
 
 vi.mock('@nextcloud/dialogs', () => ({ showError: vi.fn(), showSuccess: vi.fn() }))
-vi.mock('@nextcloud/l10n', () => ({ translate: (app, text, vars) => (vars ? text.replace(/\{(\w+)\}/g, (m, key) => String(vars[key])) : text) }))
+vi.mock('@nextcloud/l10n', () => ({
+	translate: (app, text, vars) =>
+		vars ? text.replace(/\{(\w+)\}/g, (m, key) => String(vars[key])) : text,
+}))
 
-const VALID = { glAccountNumber: '4000', programmeCode: 'P01', allocationPercentage: '40', effectiveFrom: '2026-01-01', effectiveTo: '', status: 'active', administrationId: '' }
+const VALID = {
+	glAccountNumber: '4000',
+	programmeCode: 'P01',
+	allocationPercentage: '40',
+	effectiveFrom: '2026-01-01',
+	effectiveTo: '',
+	status: 'active',
+	administrationId: '',
+}
 const URL = '/index.php/apps/openregister/api/objects/shillinq/BudgetBBVMapping'
 
 /**
@@ -30,14 +41,22 @@ const URL = '/index.php/apps/openregister/api/objects/shillinq/BudgetBBVMapping'
  * @return {object} The instance.
  */
 function detail(props = { id: 'm-7' }, form = {}) {
-	const vm = { administrationId: '', ...props, $router: { push: vi.fn() }, $emit: vi.fn() }
+	const vm = {
+		administrationId: '',
+		...props,
+		$router: { push: vi.fn() },
+		$emit: vi.fn(),
+	}
 	for (const [name, fn] of Object.entries(BudgetBBVMappingDetail.methods)) {
 		vm[name] = fn.bind(vm)
 	}
 	Object.assign(vm, BudgetBBVMappingDetail.data.call(vm))
 	vm.form = { ...VALID, ...form }
 	for (const [name, getter] of Object.entries(BudgetBBVMappingDetail.computed)) {
-		Object.defineProperty(vm, name, { get: () => getter.call(vm), configurable: true })
+		Object.defineProperty(vm, name, {
+			get: () => getter.call(vm),
+			configurable: true,
+		})
 	}
 	return vm
 }
@@ -58,11 +77,21 @@ afterEach(() => {
 
 describe('BudgetBBVMappingDetail payload', () => {
 	it('sends the allocation as a number and leaves out an empty end date and administration', () => {
-		expect(detail().buildPayload()).toEqual({ glAccountNumber: '4000', programmeCode: 'P01', allocationPercentage: 40, effectiveFrom: '2026-01-01', status: 'active' })
+		expect(detail().buildPayload()).toEqual({
+			glAccountNumber: '4000',
+			programmeCode: 'P01',
+			allocationPercentage: 40,
+			fiscalYear: 2026,
+			effectiveFrom: '2026-01-01',
+			status: 'active',
+		})
 	})
 
 	it('sends the end date and administration when they are set, and active when no status is', () => {
-		const payload = detail({ id: 'm-7' }, { effectiveTo: '2026-12-31', administrationId: 'adm-1', status: '' }).buildPayload()
+		const payload = detail(
+			{ id: 'm-7' },
+			{ effectiveTo: '2026-12-31', administrationId: 'adm-1', status: '' },
+		).buildPayload()
 
 		expect(payload.effectiveTo).toBe('2026-12-31')
 		expect(payload.administrationId).toBe('adm-1')
@@ -77,7 +106,13 @@ describe('BudgetBBVMappingDetail save', () => {
 
 		await vm.onSave()
 
-		expect(post).toHaveBeenCalledWith(URL, expect.objectContaining({ glAccountNumber: '4000', allocationPercentage: 40 }))
+		expect(post).toHaveBeenCalledWith(
+			URL,
+			expect.objectContaining({
+				glAccountNumber: '4000',
+				allocationPercentage: 40,
+			}),
+		)
 		expect(showSuccess).toHaveBeenCalledWith('Mapping created.')
 		expect(vm.$router.push).toHaveBeenCalledWith({ name: 'BudgetBBVMappings' })
 		expect(vm.saving).toBe(false)
@@ -89,7 +124,10 @@ describe('BudgetBBVMappingDetail save', () => {
 
 		await vm.onSave()
 
-		expect(put).toHaveBeenCalledWith(`${URL}/m-7`, expect.objectContaining({ programmeCode: 'P01' }))
+		expect(put).toHaveBeenCalledWith(
+			`${URL}/m-7`,
+			expect.objectContaining({ programmeCode: 'P01' }),
+		)
 		expect(showSuccess).toHaveBeenCalledWith('Mapping saved.')
 	})
 
@@ -104,21 +142,32 @@ describe('BudgetBBVMappingDetail save', () => {
 	})
 
 	it.each([
-		['the server\'s error', { response: { data: { error: 'Allocation over 100 %' } } }, 'Allocation over 100 %'],
-		['the server\'s message', { response: { data: { message: 'Validation failed' } } }, 'Validation failed'],
-		['the exception\'s message', new Error('Network Error'), 'Network Error'],
+		[
+			"the server's error",
+			{ response: { data: { error: 'Allocation over 100 %' } } },
+			'Allocation over 100 %',
+		],
+		[
+			"the server's message",
+			{ response: { data: { message: 'Validation failed' } } },
+			'Validation failed',
+		],
+		["the exception's message", new Error('Network Error'), 'Network Error'],
 		['its own sentence', {}, 'Failed to save mapping.'],
-	])('shows %s when the save is refused, and stays on the page', async (name, error, expected) => {
-		axios.put.mockRejectedValue(error)
-		const vm = detail({ id: 'm-7' })
+	])(
+		'shows %s when the save is refused, and stays on the page',
+		async (name, error, expected) => {
+			axios.put.mockRejectedValue(error)
+			const vm = detail({ id: 'm-7' })
 
-		await vm.onSave()
+			await vm.onSave()
 
-		expect(vm.saveError).toBe(expected)
-		expect(showError).toHaveBeenCalledWith(expected)
-		expect(vm.$router.push).not.toHaveBeenCalled()
-		expect(vm.saving).toBe(false)
-	})
+			expect(vm.saveError).toBe(expected)
+			expect(showError).toHaveBeenCalledWith(expected)
+			expect(vm.$router.push).not.toHaveBeenCalled()
+			expect(vm.saving).toBe(false)
+		},
+	)
 })
 
 describe('BudgetBBVMappingDetail delete', () => {
@@ -160,7 +209,11 @@ describe('BudgetBBVMappingDetail delete', () => {
 	})
 
 	it('keeps the dialog open and says why when the delete is refused', async () => {
-		axios.delete.mockRejectedValueOnce({ response: { data: { message: 'In use by a budget line' } } }).mockRejectedValueOnce({})
+		axios.delete
+			.mockRejectedValueOnce({
+				response: { data: { message: 'In use by a budget line' } },
+			})
+			.mockRejectedValueOnce({})
 		const vm = detail({ id: 'm-7' })
 		vm.deleteDialogOpen = true
 
@@ -180,23 +233,34 @@ describe('BudgetBBVMappingDetail navigation and summaries', () => {
 		const vm = detail()
 		vm.$router = undefined
 		vm.onCancel()
-		expect(vm.$emit).toHaveBeenCalledWith('navigate', { name: 'BudgetBBVMappings' })
+		expect(vm.$emit).toHaveBeenCalledWith('navigate', {
+			name: 'BudgetBBVMappings',
+		})
 
 		const throwing = detail()
 		throwing.$router.push.mockImplementation(() => {
 			throw new Error('no route')
 		})
 		throwing.returnToIndex()
-		expect(throwing.$emit).toHaveBeenCalledWith('navigate', { name: 'BudgetBBVMappings' })
+		expect(throwing.$emit).toHaveBeenCalledWith('navigate', {
+			name: 'BudgetBBVMappings',
+		})
 	})
 
 	it('summarises the chosen account with its balance in whole euros', () => {
 		const vm = detail()
 		expect(vm.glAccountSummary).toBe('')
 
-		vm.onGlAccountSelected({ accountName: 'Personeel', accountType: 'expense', balance: 1234500, administrationId: 'adm-9' })
+		vm.onGlAccountSelected({
+			accountName: 'Personeel',
+			accountType: 'expense',
+			balance: 1234500,
+			administrationId: 'adm-9',
+		})
 
-		expect(vm.glAccountSummary).toBe(`Personeel · expense · ${vm.formatEuro(1234500)}`)
+		expect(vm.glAccountSummary).toBe(
+			`Personeel · expense · ${vm.formatEuro(1234500)}`,
+		)
 		expect(vm.formatEuro(1234500)).toMatch(/12\.345/)
 		expect(vm.formatEuro('n/a')).toBe('')
 	})
@@ -205,7 +269,11 @@ describe('BudgetBBVMappingDetail navigation and summaries', () => {
 		vi.useFakeTimers()
 		const vm = detail({ id: 'm-7' }, { administrationId: '' })
 		vm.onGlAccountSelected({ name: 'Rente', administrationId: 'adm-1' })
-		vm.onProgrammeSelected({ programmeCode: 'P02', programmeName: 'Veiligheid', administrationId: 'adm-2' })
+		vm.onProgrammeSelected({
+			programmeCode: 'P02',
+			programmeName: 'Veiligheid',
+			administrationId: 'adm-2',
+		})
 
 		expect(vm.form.administrationId).toBe('adm-1')
 		expect(vm.glAccountSummary).toBe('Rente')
@@ -220,7 +288,9 @@ describe('BudgetBBVMappingDetail navigation and summaries', () => {
 	it('titles the page by what it shows', () => {
 		expect(detail({ id: 'new' }).pageTitle).toBe('New Budget Mapping')
 		expect(detail({ id: 'm-7' }).pageTitle).toBe('GL 4000 → Programme P01')
-		expect(detail({ id: 'm-7' }, { programmeCode: '' }).pageTitle).toBe('Budget Mapping')
+		expect(detail({ id: 'm-7' }, { programmeCode: '' }).pageTitle).toBe(
+			'Budget Mapping',
+		)
 		expect(detail({ id: 'new' }).saveLabel).toBe('Create')
 		expect(detail({ id: 'm-7' }).saveLabel).toBe('Save')
 		const saving = detail()

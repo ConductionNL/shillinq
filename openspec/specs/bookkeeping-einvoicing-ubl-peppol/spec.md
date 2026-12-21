@@ -69,6 +69,7 @@ the CBC/CAC vocabulary already parsed by
 invoice currency (cents ÷ 100), inverse to the parser's `toCents`.
 
 #### Scenario: Issued invoice renders conformant NLCIUS XML
+@e2e exclude covered by tests/Unit/Service/EInvoice/ArInvoiceUblMapperTest.php::testIssuedInvoiceRendersConformantNlciusXml (phpunit)
 
 - GIVEN an `ARInvoice` `2026-0042` in `lifecycleState: issued` with two lines,
   `grossAmount: 1210`, `vatAmount: 210`, `netAmount: 1000`, `currency: EUR`
@@ -139,6 +140,7 @@ resolvable via the openconnector lookup contract
   outbound event is emitted
 
 #### Scenario: Unknown Peppol participant falls back to PDF + email
+@e2e exclude covered by tests/Unit/Service/EInvoice/EInvoiceServiceTest.php::testUnknownParticipantFallsBackWithoutEmitting (phpunit)
 
 - GIVEN a debtor whose Peppol participant lookup returns `{exists: false}`
 - WHEN the operator triggers Send e-invoice
@@ -147,6 +149,7 @@ resolvable via the openconnector lookup contract
   fallback), setting `deliveryStatus: not-sent`
 
 #### Scenario: VIES outage degrades to a warning
+@e2e exclude covered by tests/Unit/Service/EInvoice/EInvoiceValidationServiceTest.php::testViesOutageDegradesToWarning (phpunit)
 
 - GIVEN the VIES service is unavailable
 - WHEN BTW-nummer validation runs on a syntactically valid number
@@ -433,6 +436,7 @@ reason. Any other inbound invoice SHALL go to the supplier invoice intake.
 - THEN the Accounts Receivable page lists a draft invoice of EUR 6,540 for De Kuil marked as issued by the customer, with number SB-2026-00042
 
 #### Scenario: A self-billed invoice without an agreement is refused
+@e2e exclude covered by tests/Unit/Service/EInvoice/SelfBilledInvoiceIntakeTest.php::testWithoutAnAgreementTheInvoiceIsRefusedOnce (phpunit)
 
 - GIVEN a customer without a self-billing agreement
 - WHEN a self-billed invoice from that customer arrives

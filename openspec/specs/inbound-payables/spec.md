@@ -16,6 +16,8 @@ Shillinq SHALL publish `OCA\Shillinq\Event\PayableRaisedEvent` carrying amount, 
 - WHEN dossiq dispatches `PayableRaisedEvent` for 1442.00 to J. Jansen, IBAN NL91ABNA0417164300, reference DWS-2026-0042
 - THEN the event comes back handled with state `requested` and an `InboundPayable` is stored with that payee and reference
 
+@e2e exclude covered by tests/Unit/Service/InboundPayableServiceTest.php::testAnAppRaisesAPayable (phpunit)
+
 #### Scenario: A retry does not pay twice
 
 - GIVEN that payable

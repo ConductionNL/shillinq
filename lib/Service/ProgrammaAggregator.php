@@ -57,12 +57,12 @@ class ProgrammaAggregator {
 		$revenueCents = 0;
 		$expensesCents = 0;
 		foreach ($taskFields as $taskField) {
-			$revenueCents += Cents::of(amount: ($taskField['revenue'] ?? 0));
-			$expensesCents += Cents::of(amount: ($taskField['expenses'] ?? 0));
+			$revenueCents += Cents::fromEuros(amount: ($taskField['revenue'] ?? 0));
+			$expensesCents += Cents::fromEuros(amount: ($taskField['expenses'] ?? 0));
 		}
 
 		$balanceForCents = ($revenueCents - $expensesCents);
-		$movementsCents = Cents::of(amount: $movementsReserves);
+		$movementsCents = Cents::fromEuros(amount: $movementsReserves);
 		$balanceAfterCents = ($balanceForCents + $movementsCents);
 
 		return [

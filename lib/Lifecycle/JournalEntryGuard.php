@@ -159,7 +159,7 @@ class JournalEntryGuard {
 			return null;
 		}
 
-		$cents = Cents::of(amount: ($line['amount'] ?? 0));
+		$cents = Cents::fromEuros(amount: ($line['amount'] ?? 0));
 		if ($cents < 0 || in_array(($line['side'] ?? ''), ['debit', 'credit'], true) === false) {
 			return null;
 		}
@@ -357,6 +357,6 @@ class JournalEntryGuard {
 	 * @return string The register slug.
 	 */
 	private function resolveRegister(): string {
-		return RegisterSlug::of(config: $this->appConfig);
+		return RegisterSlug::fromConfig(config: $this->appConfig);
 	}//end resolveRegister()
 }//end class

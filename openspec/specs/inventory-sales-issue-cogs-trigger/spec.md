@@ -45,6 +45,8 @@ be skipped without error.
   "issue"`, `itemId: "sku-widget-a"`, `quantity: 5`,
   `lifecycleState: "posted"`.
 
+@e2e exclude covered by tests/Unit/Service/SalesDispatchStockIssueServiceTest.php::testIssueForDeliveryCreatesPostedIssueMoveForStockTrackedLine (phpunit)
+
 #### Scenario: Confirming a delivery with a non-stock-tracked (service) line issues nothing for that line
 
 - **GIVEN** a `Delivery` line whose `productReference` has no matching
@@ -52,6 +54,8 @@ be skipped without error.
 - **WHEN** the `Delivery` is confirmed
 - **THEN** no `StockMove` MUST be created for that line, and the
   `Delivery` confirmation MUST still succeed.
+
+@e2e exclude covered by tests/Unit/Service/SalesDispatchStockIssueServiceTest.php::testIssueForDeliverySkipsNonStockTrackedLine (phpunit)
 
 ### Requirement: REQ-002: A sale dispatch MUST feed the existing valuation and COGS pipeline unchanged
 
@@ -71,6 +75,8 @@ entries directly.
   `StockMoveTransitionedListener` dispatch (same code path as a
   cycle-count-driven issue move), and a balanced `GLTransaction` MUST be
   posted.
+
+@e2e exclude covered by tests/Unit/Listener/StockMoveTransitionedListenerTest.php::testIssueWithAverageSnapshotPostsCogs and tests/Unit/Service/CogsPosterServiceTest.php::testBalancedTransactionWhenAccountsConfigured (phpunit)
 
 ### Requirement: REQ-003: Warehouse resolution MUST use an explicit field with a documented fallback
 
@@ -113,6 +119,8 @@ system MUST check for an existing, non-cancelled `StockMove` whose
   a duplicate event delivery)
 - **THEN** no second `StockMove` MUST be created for that line.
 
+@e2e exclude covered by tests/Unit/Service/SalesDispatchStockIssueServiceTest.php::testIssueForDeliveryIsIdempotentOnReprocess (phpunit)
+
 ### Requirement: REQ-005: Insufficient stock MUST block delivery confirmation unless negative stock is explicitly allowed
 
 Before a `Delivery` may transition `draft → confirmed`, the system MUST
@@ -132,6 +140,8 @@ warning.
   against `InventoryStock.quantity: 4`, `reservedQuantity: 0`
 - **WHEN** the operator attempts to confirm the `Delivery`
 - **THEN** the `confirm` transition MUST be denied.
+
+@e2e exclude covered by tests/Unit/Lifecycle/QuoteOrderInvoiceGuardStockTest.php::testConfirmDeniedWhenStockInsufficientAndNegativeNotAllowed (phpunit)
 
 #### Scenario: Confirmation proceeds when negative stock is explicitly allowed
 

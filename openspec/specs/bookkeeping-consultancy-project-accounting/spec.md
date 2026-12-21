@@ -58,6 +58,8 @@ applying full IFRS).
   `wip_`, or `revenue_`
 - **THEN** no such classes SHALL exist.
 
+@e2e exclude covered by tests/Unit/Scenario/NoParallelStorageScenariosTest.php::testTheAppOwnsNoDatabaseLayerForAnyDomain (phpunit)
+
 ### REQ-CPA-002: The `Project` schema SHALL declare a fixed minimum field set
 
 The system SHALL satisfy this requirement: The `Project` schema SHALL declare a fixed minimum field set.

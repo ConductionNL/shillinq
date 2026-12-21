@@ -25,13 +25,15 @@ namespace OCA\Shillinq\Tests\Unit\Guard;
 use OCA\Shillinq\Guard\SubsidieRepaymentGuard;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
-use Psr\Container\ContainerInterface;
+use OCA\Shillinq\Tests\Support\DelegatesObjectService;
 use Psr\Log\LoggerInterface;
 
 /**
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
 final class SubsidieRepaymentGuardTest extends TestCase {
+	use DelegatesObjectService;
+
 	/**
 	 * @param array<int,array<string,mixed>> $installments RepaymentInstallment rows.
 	 *
@@ -83,14 +85,13 @@ final class SubsidieRepaymentGuardTest extends TestCase {
 			}//end findAll()
 		};
 
-		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->willReturn($stub);
+		$objectService = $this->objectServiceOver($stub);
 
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn('shillinq');
 
 		return new SubsidieRepaymentGuard(
-			container: $container,
+			objectService: $objectService,
 			appConfig: $appConfig,
 			logger: $this->createMock(LoggerInterface::class),
 		);

@@ -63,7 +63,7 @@ class ThreeWayMatchGuard {
 	 * @return string
 	 */
 	private function getRegisterSlug(): string {
-		return RegisterSlug::of(config: $this->appConfig);
+		return RegisterSlug::fromConfig(config: $this->appConfig);
 	}//end getRegisterSlug()
 
 	/**
@@ -107,8 +107,8 @@ class ThreeWayMatchGuard {
 		}
 
 		// Compare amounts in integer cents within a 1-cent tolerance.
-		$invoiceCents = Cents::of(amount: ($invoice['grossAmount'] ?? 0));
-		$grCents = Cents::of(amount: ($goodsReceipt['grossAmount'] ?? 0));
+		$invoiceCents = Cents::fromEuros(amount: ($invoice['grossAmount'] ?? 0));
+		$grCents = Cents::fromEuros(amount: ($goodsReceipt['grossAmount'] ?? 0));
 
 		return (abs($invoiceCents - $grCents) <= 1);
 	}//end matches()

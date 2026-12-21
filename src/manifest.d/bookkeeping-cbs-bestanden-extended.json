@@ -38,7 +38,7 @@
 					{ "key": "status", "label": "Status", "sortable": true },
 					{ "key": "submissionDate", "label": "Submission Date", "sortable": true }
 				],
-				"defaultSort": "submissionNumber",
+				"defaultSort": [{"field": "submissionNumber", "order": "asc"}],
 				"filters": [
 					{
 						"key": "status",

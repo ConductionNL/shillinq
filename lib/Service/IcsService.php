@@ -342,8 +342,9 @@ final class IcsService {
 	 * using the year-boundary transitions surrounding the appointment.
 	 *
 	 * Calendar clients only need STANDARD/DAYLIGHT entries that bracket the
-	 * event; we emit the two most recent transitions in the appointment year
-	 * to keep the payload small while remaining RFC 5545 compliant.
+	 * event; we emit the first two transitions in the appointment year (the
+	 * spring and autumn change for a DST zone) to keep the payload small while
+	 * remaining RFC 5545 compliant.
 	 *
 	 * @param string $tzId IANA timezone identifier.
 	 * @param DateTimeImmutable $start Appointment start (UTC).
@@ -360,19 +361,12 @@ final class IcsService {
 			$tz = new DateTimeZone($tzId);
 			$transitions = $this->yearTransitions(tz: $tz, start: $start);
 
-			$emitted = 0;
-			foreach ($transitions as $transition) {
-				if ($emitted >= 2) {
-					break;
-				}
-
-				array_push($lines, ...$this->transitionLines(transition: $transition));
-				$emitted++;
+			$blocks = $this->transitionBlocks(transitions: $transitions);
+			if ($blocks === []) {
+				$blocks = $this->fixedOffsetLines(tz: $tz, tzId: $tzId);
 			}
 
-			if ($emitted === 0) {
-				array_push($lines, ...$this->fixedOffsetLines(tz: $tz, tzId: $tzId));
-			}
+			array_push($lines, ...$blocks);
 		} catch (Throwable $e) {
 			$this->logger->warning('IcsService: VTIMEZONE build failed for ' . $tzId . ': ' . $e->getMessage());
 			$lines[] = 'BEGIN:STANDARD';
@@ -392,6 +386,28 @@ final class IcsService {
 
 		return implode(self::CRLF, $lines);
 	}//end buildVTimezone()
+
+	/**
+	 * The STANDARD/DAYLIGHT blocks of the first two real transitions.
+	 *
+	 * The list from getTransitions() opens with the state at the window start,
+	 * which is not a transition: it only supplies the offset in force before
+	 * the first real one.
+	 *
+	 * @param array<int,array<string,mixed>> $transitions The getTransitions() entries.
+	 *
+	 * @return list<string> The block lines; empty when the zone has no transition.
+	 */
+	private function transitionBlocks(array $transitions): array {
+		$lines = [];
+		$offsetBefore = (int)($transitions[0]['offset'] ?? 0);
+		foreach (array_slice($transitions, 1, 2) as $transition) {
+			array_push($lines, ...$this->transitionLines(transition: $transition, offsetBefore: $offsetBefore));
+			$offsetBefore = (int)$transition['offset'];
+		}
+
+		return $lines;
+	}//end transitionBlocks()
 
 	/**
 	 * The timezone's transitions within the appointment's year.
@@ -417,20 +433,24 @@ final class IcsService {
 	/**
 	 * The STANDARD or DAYLIGHT block for one timezone transition.
 	 *
-	 * @param array<string,mixed> $transition One DateTimeZone::getTransitions() entry.
+	 * RFC 5545 §3.6.5: DTSTART is the local wall time at which the change
+	 * happens, read in the offset that applied before it (TZOFFSETFROM).
+	 *
+	 * @param array<string,mixed> $transition   One DateTimeZone::getTransitions() entry.
+	 * @param int                 $offsetBefore The UTC offset in seconds before this transition.
 	 *
 	 * @return list<string> The block's lines.
 	 */
-	private function transitionLines(array $transition): array {
+	private function transitionLines(array $transition, int $offsetBefore): array {
 		if ($transition['isdst'] === true) {
 			$component = 'DAYLIGHT';
 		} else {
 			$component = 'STANDARD';
 		}
 
-		$when = (new DateTimeImmutable('@' . $transition['ts']))->setTimezone(new DateTimeZone('UTC'));
+		$when = (new DateTimeImmutable('@' . ((int)$transition['ts'] + $offsetBefore)))->setTimezone(new DateTimeZone('UTC'));
 		$offsetTo = $this->formatOffset(seconds: (int)$transition['offset']);
-		$offsetFrom = $offsetTo;
+		$offsetFrom = $this->formatOffset(seconds: $offsetBefore);
 
 		return [
 			'BEGIN:' . $component,

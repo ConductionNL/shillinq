@@ -17,7 +17,7 @@
 import { registerContractLeaf } from './integrations/registerContractLeaf.js'
 import { registerFinancialDocumentsLeaf } from './integrations/registerFinancialDocumentsLeaf.js'
 import { registerPaymentRequestsLeaf } from './integrations/registerPaymentRequestsLeaf.js'
-import { registerLegesPaymentStep } from './journey/registerLegesPaymentStep.js'
+import { registerJourneyPaymentStep } from './journey/registerJourneyPaymentStep.js'
 
 // Sets __webpack_public_path__ / __webpack_nonce__ for this entry. The panels
 // load as lazy chunks, and a chunk fetched from the wrong webroot does not 404
@@ -32,4 +32,4 @@ registerContractLeaf()
 registerFinancialDocumentsLeaf()
 // The `payment` step of an intake journey, for provider shillinq
 // (leges-at-intake 2.2): a journey on any app's page can ask for leges.
-registerLegesPaymentStep()
+registerJourneyPaymentStep()

@@ -310,7 +310,8 @@ class PaymentReconciliationService implements PaymentReconciliationServiceInterf
 			return ['result' => self::RESULT_NOOP, 'schema' => $schema];
 		}
 
-		$record = $this->applyOutcome(record: $record, report: ['gateway' => $gateway, 'outcome' => $outcome, 'event' => $event]);
+		$record['paymentGateway'] = $gateway;
+		$record = $this->applyOutcome(record: $record, event: $event);
 
 		// A counter sale whose payment failed or was voided booked nothing: cancel its draft (REQ-RPPO-006).
 		if (($outcome === self::OUTCOME_FAILED || $outcome === self::OUTCOME_VOIDED) && $schema === self::SCHEMA_PAYMENT_REQUEST) {
@@ -319,7 +320,7 @@ class PaymentReconciliationService implements PaymentReconciliationServiceInterf
 
 		[$record, $result] = $this->settleWhenCapturedRequest(
 			record: $record,
-			match: ['registerSlug' => $registerSlug, 'outcome' => $outcome, 'schema' => $schema]
+			matched: ['registerSlug' => $registerSlug, 'outcome' => $outcome, 'schema' => $schema]
 		);
 
 		$this->objectService->saveObject(
@@ -357,18 +358,17 @@ class PaymentReconciliationService implements PaymentReconciliationServiceInterf
 	 * Settle the linked invoice when a PaymentRequest is captured; any other
 	 * record is simply applied.
 	 *
-	 * @param array<string, mixed> $record The record with the outcome applied.
-	 * @param array<string, string> $match The register slug ('registerSlug'), the event outcome ('outcome') and the
-	 *                                     matched schema ('schema').
+	 * @param array<string, mixed>                                      $record The record with the outcome applied.
+	 * @param array{registerSlug: string, outcome: string, schema: string} $matched The register slug, the event outcome and the matched schema.
 	 *
 	 * @return array{0: array<string, mixed>, 1: string} The record and the result constant.
 	 *
 	 * @spec openspec/changes/ar-invoice-payment-links/specs/ar-invoice-payment-links/spec.md (REQ-APL-005)
 	 */
-	private function settleWhenCapturedRequest(array $record, array $match): array {
+	private function settleWhenCapturedRequest(array $record, array $matched): array {
 		$result = self::RESULT_APPLIED;
-		if ($match['outcome'] === self::OUTCOME_CAPTURED && $match['schema'] === self::SCHEMA_PAYMENT_REQUEST) {
-			[$record, $result] = $this->settleCapturedRequest(registerSlug: $match['registerSlug'], record: $record);
+		if ($matched['outcome'] === self::OUTCOME_CAPTURED && $matched['schema'] === self::SCHEMA_PAYMENT_REQUEST) {
+			[$record, $result] = $this->settleCapturedRequest(registerSlug: $matched['registerSlug'], record: $record);
 		}
 
 		return [$record, $result];
@@ -437,17 +437,14 @@ class PaymentReconciliationService implements PaymentReconciliationServiceInterf
 	 * and per outcome the capture time, settlement reference and fee, or the
 	 * operator-readable failure reason (never raw card data, REQ-APL-001).
 	 *
-	 * @param array<string, mixed> $record The payment record.
-	 * @param array<string, mixed> $report The gateway slug ('gateway'), the reported outcome ('outcome') and the
-	 *                                     normalised event ('event').
+	 * @param array<string, mixed> $record The payment record, stamped with its gateway.
+	 * @param array<string, mixed> $event  The normalised event, with its known `outcome`.
 	 *
 	 * @return array<string, mixed> The stamped record.
 	 */
-	private function applyOutcome(array $record, array $report): array {
-		$outcome = (string)$report['outcome'];
-		$event = (array)$report['event'];
+	private function applyOutcome(array $record, array $event): array {
+		$outcome = (string)($event['outcome'] ?? '');
 		$record['state'] = self::TARGET_STATE[$outcome];
-		$record['paymentGateway'] = (string)$report['gateway'];
 
 		if ($outcome === self::OUTCOME_CAPTURED) {
 			$record['capturedAt'] = gmdate('Y-m-d\TH:i:s\Z');
@@ -499,11 +496,7 @@ class PaymentReconciliationService implements PaymentReconciliationServiceInterf
 			return [$record, self::RESULT_APPLIED];
 		}
 
-		$settledInvoice = $this->settleLinkedInvoice(
-			objectService: $this->objectService,
-			registerSlug: $registerSlug,
-			request: $record,
-		);
+		$settledInvoice = $this->settleLinkedInvoice(registerSlug: $registerSlug, request: $record);
 		if ($settledInvoice === null) {
 			$record['state'] = 'captured_unapplied';
 			return [$record, self::RESULT_UNAPPLIED];
@@ -531,7 +524,6 @@ class PaymentReconciliationService implements PaymentReconciliationServiceInterf
 	 * just-settled invoice so the caller can compose the portal-payment-initiation
 	 * REQ-SPPI-005 confirmation summary (invoiceNumber) without a second read.
 	 *
-	 * @param object $objectService The OR ObjectService.
 	 * @param string $registerSlug The register slug.
 	 * @param array<string, mixed> $request The captured PaymentRequest record.
 	 *
@@ -539,7 +531,7 @@ class PaymentReconciliationService implements PaymentReconciliationServiceInterf
 	 *
 	 * @spec openspec/changes/ar-invoice-payment-links/specs/ar-invoice-payment-links/spec.md (REQ-APL-005)
 	 */
-	private function settleLinkedInvoice(object $objectService, string $registerSlug, array $request): ?array {
+	private function settleLinkedInvoice(string $registerSlug, array $request): ?array {
 		$invoiceRef = (string)($request['invoiceReference'] ?? '');
 		if ($invoiceRef === '') {
 			$this->logger->warning('Shillinq: captured PaymentRequest has no invoiceReference; routing to captured_unapplied');
@@ -551,7 +543,7 @@ class PaymentReconciliationService implements PaymentReconciliationServiceInterf
 			// matches NOTHING — `filters` addresses JSON properties and the
 			// entity's `id` is not one — so every reference fell through to
 			// the slug arm and an invoice referenced by uuid never reconciled.
-			$invoices = $this->findLinkedInvoices(objectService: $objectService, registerSlug: $registerSlug, invoiceRef: $invoiceRef);
+			$invoices = $this->findLinkedInvoices(registerSlug: $registerSlug, invoiceRef: $invoiceRef);
 
 			// A counter sale is a draft until its payment is captured: issue it first (REQ-RPPO-006).
 			if (is_array($invoices[0] ?? null) === true) {
@@ -565,7 +557,7 @@ class PaymentReconciliationService implements PaymentReconciliationServiceInterf
 
 			$invoice = $this->markInvoicePaid(invoice: $invoice, request: $request);
 
-			$objectService->saveObject(
+			$this->objectService->saveObject(
 				object: $invoice,
 				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $registerSlug, schema: 'ARInvoice')),
 				_rbac: false
@@ -597,7 +589,6 @@ class PaymentReconciliationService implements PaymentReconciliationServiceInterf
 	/**
 	 * Look an ARInvoice up by id, falling back to its slug.
 	 *
-	 * @param object $objectService The OR ObjectService.
 	 * @param string $registerSlug The register slug.
 	 * @param string $invoiceRef The PaymentRequest's invoiceReference.
 	 *
@@ -605,13 +596,13 @@ class PaymentReconciliationService implements PaymentReconciliationServiceInterf
 	 *
 	 * @spec openspec/changes/ar-invoice-payment-links/specs/ar-invoice-payment-links/spec.md (REQ-APL-005)
 	 */
-	private function findLinkedInvoices(object $objectService, string $registerSlug, string $invoiceRef): mixed {
+	private function findLinkedInvoices(string $registerSlug, string $invoiceRef): mixed {
 		// The by-id arm was findAll(['filters' => ['id' => …]]), which
 		// matches NOTHING — `filters` addresses JSON properties and the
 		// entity's `id` is not one — so every reference fell through to
 		// the slug arm and an invoice referenced by uuid never reconciled.
 		$byId = ObjectIdentifier::findOne(
-			scoped: $objectService
+			scoped: $this->objectService
 				->setRegister($registerSlug)
 				->setSchema('ARInvoice'),
 			id: $invoiceRef,
@@ -623,7 +614,7 @@ class PaymentReconciliationService implements PaymentReconciliationServiceInterf
 		}
 
 		if (empty($invoices) === true) {
-			$invoices = $objectService
+			$invoices = $this->objectService
 				->setRegister($registerSlug)
 				->setSchema('ARInvoice')
 				->findAll(
@@ -776,10 +767,7 @@ class PaymentReconciliationService implements PaymentReconciliationServiceInterf
 
 		$request['revenueAccount'] = $account;
 
-		$journal = $this->buildReceiptJournal(
-			request: $request,
-			booking: ['account' => $account, 'amount' => $amount, 'requestType' => $requestType]
-		);
+		$journal = $this->buildReceiptJournal(request: $request);
 
 		return $this->postReceiptJournal(registerSlug: $registerSlug, journal: $journal, requestType: $requestType);
 	}//end bookObjectReceipt()
@@ -787,24 +775,19 @@ class PaymentReconciliationService implements PaymentReconciliationServiceInterf
 	/**
 	 * Build the two-line receipt JournalEntry for a captured object request.
 	 *
-	 * @param array<string, mixed> $request The captured PaymentRequest.
-	 * @param array<string, mixed> $booking The revenue account mapped to the request type ('account'), the amount
-	 *                                      received ('amount') and the request type ('requestType').
+	 * @param array<string, mixed> $request The captured PaymentRequest, stamped with the revenueAccount mapped to its requestType.
 	 *
 	 * @return array<string, mixed> The draft JournalEntry.
 	 *
 	 * @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-002)
 	 */
-	private function buildReceiptJournal(array $request, array $booking): array {
-		$account = (string)$booking['account'];
-		$amount = (float)$booking['amount'];
-		$requestType = (string)$booking['requestType'];
+	private function buildReceiptJournal(array $request): array {
 		$subject = [];
 		if (is_array($request['subject'] ?? null) === true) {
 			$subject = (array)$request['subject'];
 		}
 
-		$memo = $this->describeSubject(subject: $subject, requestType: $requestType);
+		$memo = $this->describeSubject(subject: $subject, requestType: (string)($request['requestType'] ?? ''));
 		$capturedAt = (string)($request['capturedAt'] ?? gmdate('Y-m-d\TH:i:s\Z'));
 		$postingDate = substr($capturedAt, 0, 10);
 		$clearing = $this->revenueAccounts()->resolve(requestType: 'clearing');
@@ -821,13 +804,13 @@ class PaymentReconciliationService implements PaymentReconciliationServiceInterf
 				[
 					'accountNumber' => ($clearing ?? 'clearing'),
 					'side' => 'debit',
-					'amount' => $amount,
+					'amount' => (float)($request['amount'] ?? 0),
 					'description' => $memo,
 				],
 				[
-					'accountNumber' => $account,
+					'accountNumber' => (string)$request['revenueAccount'],
 					'side' => 'credit',
-					'amount' => $amount,
+					'amount' => (float)($request['amount'] ?? 0),
 					'description' => $memo,
 				],
 			],
@@ -983,13 +966,11 @@ class PaymentReconciliationService implements PaymentReconciliationServiceInterf
 	 * @spec openspec/changes/ar-invoice-payment-links/specs/ar-invoice-payment-links/spec.md (REQ-APL-004)
 	 */
 	public function pollPending(callable $statusProvider): array {
-		$registerSlug = $this->getRegisterSlug();
-
 		$scanned = 0;
 		$reconciled = 0;
 
 		foreach (self::SCHEMAS as $schema) {
-			$counters = $this->pollSchema(registerSlug: $registerSlug, schema: $schema, statusProvider: $statusProvider);
+			$counters = $this->pollSchema(schema: $schema, statusProvider: $statusProvider);
 			$scanned += $counters['scanned'];
 			$reconciled += $counters['reconciled'];
 		}
@@ -1003,13 +984,12 @@ class PaymentReconciliationService implements PaymentReconciliationServiceInterf
 	/**
 	 * Page through one schema's pending records and reconcile each.
 	 *
-	 * @param string   $registerSlug   The register slug.
-	 * @param string   $schema         The schema to poll.
+	 * @param string   $schema         The schema to poll, in the configured register.
 	 * @param callable $statusProvider Maps a paymentIntentId to an OUTCOME_* or null.
 	 *
 	 * @return array{scanned: int, reconciled: int} The counters for this schema.
 	 */
-	private function pollSchema(string $registerSlug, string $schema, callable $statusProvider): array {
+	private function pollSchema(string $schema, callable $statusProvider): array {
 		$pageSize = 200;
 		$page = 1;
 		$scanned = 0;
@@ -1017,7 +997,7 @@ class PaymentReconciliationService implements PaymentReconciliationServiceInterf
 
 		do {
 			$batch = $this->objectService
-				->setRegister($registerSlug)
+				->setRegister($this->getRegisterSlug())
 				->setSchema($schema)
 				->findAll(
 					config: [
@@ -1102,6 +1082,6 @@ class PaymentReconciliationService implements PaymentReconciliationServiceInterf
 	 * @return string The register slug (defaults to 'shillinq').
 	 */
 	private function getRegisterSlug(): string {
-		return RegisterSlug::of(config: $this->appConfig);
+		return RegisterSlug::fromConfig(config: $this->appConfig);
 	}//end getRegisterSlug()
 }//end class

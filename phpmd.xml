@@ -63,7 +63,11 @@
         (process-wide state by nature), and Bootstrap::aliasStoreController()
         is OpenRegister's static registration API, category (d).
         (i) The shared readers of the rule checks and the budget services
-        (CheckFields, GlTransactionLines, InvoiceParts, BudgetMonthFields,
+        (CheckFields, TailCheckValues, VatBreakdown, SaftFileGroups, StatementFields,
+        NationalReportingConditions, FinancialStatementsConditions,
+        IfrsUsGaapConditions, IfrsInstrumentLeaseConditions, UsGaapRules,
+        PublicSectorRows, IpsasConditions, GasbConditions, VatIdShape, EntityResidence,
+        GlTransactionLines, InvoiceParts, BudgetMonthFields,
         LedgerGroupEntryKey) are pure functions of their arguments on the same
         testable claim as (f): final, NO constructor, NO properties, NO
         collaborators. Remove an entry if that stops being true.
@@ -81,15 +85,52 @@
         group cost source rows and read a period's days, pure functions of
         their arguments on the same testable claim as (f): final, NO constructor,
         NO properties, NO collaborators. Remove an entry if that stops being true.
+        (n) PipelinqContact, KlantbeeldResult, KlantbeeldTransaction and
+        PortalPaymentSessionResult moved to OCA\Shillinq\Kernel\Model; their
+        entries follow the move (same classes, same category (a) reason).
+        (o) Support\Cents (one static of(): an amount to integer cents) and
+        Mcp\McpResult (static error()/isError() helpers for the MCP result
+        array) are pure functions of their arguments on the same testable claim
+        as (f): final, NO constructor, NO properties, NO collaborators. Remove an
+        entry if that stops being true.
+        (p) The controllers' request value objects PayrollScope, OssReturnRequest,
+        OssRateQuery and DeadlineCategoryChange are category (a): final, a
+        private constructor, built only by their static factory from the request
+        or entry they are given, immutable after that. RevenueWindow::isIsoDate()
+        is a pure function of its argument (a pattern match). Remove an entry if
+        a factory gains a collaborator.
+        (q) StatementPeriods is a final value object, a pure function of its
+        arguments on the same testable claim as (f): NO collaborators, nothing to
+        mock. Remove the entry if that stops being true.
+        (r) GirChecks, CbcrChecks, ApiPathAliases and PassThroughMarkupResolver
+        are stateless rule or lookup registries of category (b): NO constructor,
+        NO properties. CbcrCheckRunner, GirXmlBuilder, InvoiceSettlementService,
+        FxAtBookingResolver, InvestmentDeductionService, InvoiceBatchSendService,
+        PaymentLinkCreator and WebshopVatRoute do hold injected collaborators,
+        but the callers use only their public static helpers, which are pure
+        functions of their arguments and touch no collaborator, so there is
+        nothing to mock at those call sites. A caller that starts using an
+        instance method of one of these classes statically-or-not must come off
+        this list.
+        (s) Support\InvoiceUploadText (the "Import bill" upload's format, CSV
+        rows and cents) is a pure function of its arguments on the same testable
+        claim as (f): final, NO constructor, NO properties, NO collaborators.
+        Remove the entry if that stops being true.
     -->
     <rule ref="rulesets/cleancode.xml/StaticAccess">
         <properties>
             <property name="exceptions" value="
                 DateTimeImmutable,
                 OCP\Server,
+                OCA\Shillinq\Controller\PayrollScope,
+                OCA\Shillinq\Controller\OssReturnRequest,
+                OCA\Shillinq\Controller\OssRateQuery,
+                OCA\Shillinq\Controller\DeadlineCategoryChange,
+                OCA\Shillinq\Controller\RevenueWindow,
                 OCA\Shillinq\Support\FleetAppId,
                 OCA\Shillinq\Service\Sbr\XbrlInstanceWriter,
                 OCA\Shillinq\Support\DateWindow,
+                OCA\Shillinq\Support\InvoiceUploadText,
                 OCA\Shillinq\Support\RegisterSlug,
                 OCA\OpenRegister\Lifecycle\GuardResult,
                 OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery,
@@ -105,19 +146,48 @@
                 OCA\Shillinq\Util\ObjectRows,
                 OCA\Shillinq\Util\LinkedObjectReferences,
                 OCA\Shillinq\Standards\Checks\CheckFields,
+                OCA\Shillinq\Standards\Checks\TailCheckValues,
+                OCA\Shillinq\Standards\Checks\VatBreakdown,
+                OCA\Shillinq\Standards\Checks\SaftFileGroups,
+                OCA\Shillinq\Standards\Checks\StatementFields,
+                OCA\Shillinq\Standards\Checks\NationalReportingConditions,
+                OCA\Shillinq\Standards\Checks\FinancialStatementsConditions,
+                OCA\Shillinq\Standards\Checks\IfrsUsGaapConditions,
+                OCA\Shillinq\Standards\Checks\UsGaapRules,
+                OCA\Shillinq\Standards\Checks\IfrsInstrumentLeaseConditions,
+                OCA\Shillinq\Standards\Checks\PublicSectorRows,
+                OCA\Shillinq\Standards\Support\VatIdShape,
+                OCA\Shillinq\Service\Cbcr\EntityResidence,
+                OCA\Shillinq\Standards\Checks\IpsasConditions,
+                OCA\Shillinq\Standards\Checks\GasbConditions,
                 OCA\Shillinq\Standards\Checks\GlTransactionLines,
                 OCA\Shillinq\Standards\Checks\InvoiceParts,
                 OCA\Shillinq\Service\BudgetMonthFields,
                 OCA\Shillinq\Service\LedgerGroupEntryKey,
                 OCA\Shillinq\Reporting\CostSource\SubjectCostGrouping,
                 OCA\Shillinq\Reporting\CostSource\ReportPeriod,
+                OCA\Shillinq\Reporting\StatementPeriods,
+                OCA\Shillinq\Standards\Checks\GirChecks,
+                OCA\Shillinq\Standards\Checks\CbcrChecks,
+                OCA\Shillinq\Middleware\Support\ApiPathAliases,
+                OCA\Shillinq\Service\PassThroughMarkupResolver,
+                OCA\Shillinq\Service\Cbcr\CbcrCheckRunner,
+                OCA\Shillinq\Service\Cbcr\GirXmlBuilder,
+                OCA\Shillinq\Service\Bank\InvoiceSettlementService,
+                OCA\Shillinq\Service\Treasury\FxAtBookingResolver,
+                OCA\Shillinq\Service\InvestmentDeduction\InvestmentDeductionService,
+                OCA\Shillinq\Service\InvoiceBatchSendService,
+                OCA\Shillinq\Service\Payment\PaymentLinkCreator,
+                OCA\Shillinq\Service\Webshop\WebshopVatRoute,
                 OCA\Shillinq\AppInfo\OpenRegisterAutoloader,
                 OCA\OpenRegister\AppHost\Bootstrap,
                 OCA\Shillinq\Request\InvoiceGenerationRequest,
-                OCA\Shillinq\Service\Pipelinq\PipelinqContact,
-                OCA\Shillinq\Service\Pipelinq\KlantbeeldResult,
-                OCA\Shillinq\Service\Pipelinq\KlantbeeldTransaction,
-                OCA\Shillinq\Service\Payment\PortalPaymentSessionResult,
+                OCA\Shillinq\Kernel\Model\PipelinqContact,
+                OCA\Shillinq\Kernel\Model\KlantbeeldResult,
+                OCA\Shillinq\Kernel\Model\KlantbeeldTransaction,
+                OCA\Shillinq\Kernel\Model\PortalPaymentSessionResult,
+                OCA\Shillinq\Support\Cents,
+                OCA\Shillinq\Mcp\McpResult,
                 PhpOffice\PhpWord\Shared\Converter,
                 PhpOffice\PhpWord\Settings,
                 PhpOffice\PhpWord\IOFactory

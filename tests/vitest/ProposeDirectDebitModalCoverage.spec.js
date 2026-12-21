@@ -19,28 +19,56 @@ vi.mock('@nextcloud/axios', () => ({ default: http }))
 vi.mock('@nextcloud/dialogs', () => ({ showError: vi.fn() }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (url) => '/index.php' + url }))
 vi.mock('@nextcloud/l10n', () => {
-	const fill = (text, vars = {}) => text.replace(/\{(\w+)\}/g, (all, key) => (key in vars ? String(vars[key]) : all))
+	const fill = (text, vars = {}) =>
+		text.replace(/\{(\w+)\}/g, (all, key) =>
+			key in vars ? String(vars[key]) : all,
+		)
 	return {
 		translate: (app, text, vars) => fill(text, vars),
-		translatePlural: (app, one, many, count, vars) => fill(count === 1 ? one : many, vars),
+		translatePlural: (app, one, many, count, vars) =>
+			fill(count === 1 ? one : many, vars),
 	}
 })
-vi.mock('@conduction/nextcloud-vue', async () => ({ CnDialog: (await import('@nextcloud/vue')).CnDialog }))
+vi.mock('@conduction/nextcloud-vue', async () => ({
+	CnDialog: (await import('@nextcloud/vue')).CnDialog,
+}))
 vi.mock('@nextcloud/vue', async () => {
 	const { standIn } = await import('./helpers/standInRender.js')
-	return { NcButton: standIn('NcButton'), CnDialog: standIn('CnDialog'), NcTextField: standIn('NcTextField') }
+	return {
+		NcButton: standIn('NcButton'),
+		CnDialog: standIn('CnDialog'),
+		NcTextField: standIn('NcTextField'),
+	}
 })
 
-const { default: ProposeDirectDebitModal } = await import('../../src/modals/ProposeDirectDebitModal.vue')
+const { default: ProposeDirectDebitModal } =
+	await import('../../src/modals/ProposeDirectDebitModal.vue')
 
 const RESULT = {
 	batches: [
-		{ id: 'b 1', scheme: 'CORE', sequenceType: 'FRST', collectionCount: 1, controlSum: 10.1 },
-		{ id: 'b2', scheme: 'B2B', sequenceType: 'RCUR', collectionCount: 3, controlSum: 20.25 },
+		{
+			id: 'b 1',
+			scheme: 'CORE',
+			sequenceType: 'FRST',
+			collectionCount: 1,
+			controlSum: 10.1,
+		},
+		{
+			id: 'b2',
+			scheme: 'B2B',
+			sequenceType: 'RCUR',
+			collectionCount: 3,
+			controlSum: 20.25,
+		},
 	],
 	skipped: [
 		{ invoiceId: 'i1', invoiceNumber: 'F-1', reason: 'no-mandate' },
-		{ invoiceId: 'i2', invoiceNumber: 'F-2', reason: 'mandate-ended', detail: '2026-01-31' },
+		{
+			invoiceId: 'i2',
+			invoiceNumber: 'F-2',
+			reason: 'mandate-ended',
+			detail: '2026-01-31',
+		},
 	],
 }
 
@@ -62,7 +90,11 @@ function textOf(view, id) {
  * @return {Array<string>} The labels.
  */
 function buttons(view) {
-	return view.find((vnode) => vnode.type?.name === 'NcButton').map((vnode) => [].concat(vnode.children.default()).map(vnodeText).join(' ').trim())
+	return view
+		.find((vnode) => vnode.type?.name === 'NcButton')
+		.map((vnode) =>
+			[].concat(vnode.children.default()).map(vnodeText).join(' ').trim(),
+		)
 }
 
 /**
@@ -72,7 +104,9 @@ function buttons(view) {
  * @return {Promise<string>} The HTML without fragment comments.
  */
 async function ssr(data) {
-	return (await renderWithStandIns(ProposeDirectDebitModal, { data, slots: 'ssr' })).html.replace(/<!--[[\]]-->/g, '')
+	return (
+		await renderWithStandIns(ProposeDirectDebitModal, { data, slots: 'ssr' })
+	).html.replace(/<!--[[\]]-->/g, '')
 }
 
 beforeEach(() => {
@@ -82,20 +116,28 @@ beforeEach(() => {
 
 describe('ProposeDirectDebitModal before proposing', () => {
 	it('asks for the collection date and proposes only for a known administration', async () => {
-		const view = await renderWithStandIns(ProposeDirectDebitModal, { data: { collectionDate: '2026-12-01' } })
+		const view = await renderWithStandIns(ProposeDirectDebitModal, {
+			data: { collectionDate: '2026-12-01' },
+		})
 		expect(view.standIns('CnDialog')[0].name).toBe('Propose direct debit')
 		expect(view.byTestId('propose-dd-date').props.label).toBe('Collection date')
 		expect(view.byTestId('propose-dd-date').props.modelValue).toBe('2026-12-01')
 		expect(view.byTestId('propose-dd-submit').props.disabled).toBe(true)
 		expect(buttons(view)).toEqual(['Cancel', 'Propose'])
 
-		const ready = await renderWithStandIns(ProposeDirectDebitModal, { data: { administrationId: 'adm-1', collectionDate: '2026-12-01' } })
+		const ready = await renderWithStandIns(ProposeDirectDebitModal, {
+			data: { administrationId: 'adm-1', collectionDate: '2026-12-01' },
+		})
 		expect(ready.byTestId('propose-dd-submit').props.disabled).toBe(false)
 
-		const busy = await renderWithStandIns(ProposeDirectDebitModal, { data: { administrationId: 'adm-1', submitting: true } })
+		const busy = await renderWithStandIns(ProposeDirectDebitModal, {
+			data: { administrationId: 'adm-1', submitting: true },
+		})
 		expect(busy.byTestId('propose-dd-submit').props.disabled).toBe(true)
 
-		const noDate = await renderWithStandIns(ProposeDirectDebitModal, { data: { administrationId: 'adm-1', collectionDate: '' } })
+		const noDate = await renderWithStandIns(ProposeDirectDebitModal, {
+			data: { administrationId: 'adm-1', collectionDate: '' },
+		})
 		expect(noDate.byTestId('propose-dd-submit').props.disabled).toBe(true)
 	})
 
@@ -103,7 +145,9 @@ describe('ProposeDirectDebitModal before proposing', () => {
 		http.get.mockResolvedValueOnce({ data: { activeAdministrationId: 9 } })
 		const self = { ...ProposeDirectDebitModal.data() }
 		await ProposeDirectDebitModal.mounted.call(self)
-		expect(http.get).toHaveBeenCalledWith('/index.php/apps/shillinq/api/administrations/context')
+		expect(http.get).toHaveBeenCalledWith(
+			'/index.php/apps/shillinq/api/administrations/context',
+		)
 		expect(self.administrationId).toBe('9')
 
 		http.get.mockRejectedValueOnce(new Error('offline'))
@@ -116,28 +160,57 @@ describe('ProposeDirectDebitModal before proposing', () => {
 
 describe('ProposeDirectDebitModal after proposing', () => {
 	it('lists the draft batches with their totals and links, and what was left out', async () => {
-		const view = await renderWithStandIns(ProposeDirectDebitModal, { data: { result: RESULT } })
+		const view = await renderWithStandIns(ProposeDirectDebitModal, {
+			data: { result: RESULT },
+		})
 
-		expect(textOf(view, 'propose-dd-created')).toBe('2 draft batches, total EUR 30.35.')
+		expect(textOf(view, 'propose-dd-created')).toBe(
+			'2 draft batches, total EUR 30.35.',
+		)
 		const links = view.find((vnode) => vnode.type === 'a')
 		expect(links.map((a) => a.props.href)).toEqual([
 			'/index.php/apps/shillinq/bookkeeping/direct-debit-batches/b%201',
 			'/index.php/apps/shillinq/bookkeeping/direct-debit-batches/b2',
 		])
-		expect(links.map(vnodeText)).toEqual(['CORE FRST: 1 collection, EUR 10.10', 'B2B RCUR: 3 collections, EUR 20.25'])
-		expect(textOf(view, 'propose-dd-skipped')).toBe('F-1: No direct debit mandate F-2: The mandate ended on 2026-01-31')
+		expect(links.map(vnodeText)).toEqual([
+			'CORE FRST: 1 collection, EUR 10.10',
+			'B2B RCUR: 3 collections, EUR 20.25',
+		])
+		expect(textOf(view, 'propose-dd-skipped')).toBe(
+			'F-1: No direct debit mandate F-2: The mandate ended on 2026-01-31',
+		)
 		expect(view.byTestId('propose-dd-date')).toBeUndefined()
 		expect(view.byTestId('propose-dd-submit')).toBeUndefined()
 		expect(buttons(view)).toEqual(['Close'])
 	})
 
 	it('says when nothing can be collected and shows no left-out list without entries', async () => {
-		const view = await renderWithStandIns(ProposeDirectDebitModal, { data: { result: { batches: [{ id: 'one', scheme: 'CORE', sequenceType: 'OOFF', collectionCount: 1, controlSum: 5 }] } } })
-		expect(textOf(view, 'propose-dd-created')).toBe('1 draft batch, total EUR 5.00.')
+		const view = await renderWithStandIns(ProposeDirectDebitModal, {
+			data: {
+				result: {
+					batches: [
+						{
+							id: 'one',
+							scheme: 'CORE',
+							sequenceType: 'OOFF',
+							collectionCount: 1,
+							controlSum: 5,
+						},
+					],
+				},
+			},
+		})
+		expect(textOf(view, 'propose-dd-created')).toBe(
+			'1 draft batch, total EUR 5.00.',
+		)
 		expect(view.byTestId('propose-dd-skipped')).toBeUndefined()
 
-		const nothing = await renderWithStandIns(ProposeDirectDebitModal, { data: { result: { batches: [], skipped: [] } } })
-		expect(textOf(nothing, 'propose-dd-nothing')).toBe('No invoice can be collected on that date.')
+		const nothing = await renderWithStandIns(ProposeDirectDebitModal, {
+			data: { result: { batches: [], skipped: [] } },
+		})
+		expect(textOf(nothing, 'propose-dd-nothing')).toBe(
+			'No invoice can be collected on that date.',
+		)
 		expect(nothing.byTestId('propose-dd-batches')).toBeUndefined()
 	})
 
@@ -163,12 +236,18 @@ describe('ProposeDirectDebitModal handlers', () => {
 	it('proposes for the administration and date, then closes with the result', async () => {
 		http.post.mockResolvedValue({ data: RESULT })
 		const onClose = vi.fn()
-		const view = await renderWithStandIns(ProposeDirectDebitModal, { props: { onClose }, data: { administrationId: 'adm-1', collectionDate: '2026-12-01' } })
+		const view = await renderWithStandIns(ProposeDirectDebitModal, {
+			props: { onClose },
+			data: { administrationId: 'adm-1', collectionDate: '2026-12-01' },
+		})
 
 		view.byTestId('propose-dd-date').props['onUpdate:modelValue']('2026-12-15')
 		await view.byTestId('propose-dd-submit').props.onClick()
 
-		expect(http.post).toHaveBeenCalledWith('/index.php/apps/shillinq/api/v1/direct-debit-batches/propose', { administrationId: 'adm-1', collectionDate: '2026-12-15' })
+		expect(http.post).toHaveBeenCalledWith(
+			'/index.php/apps/shillinq/api/v1/direct-debit-batches/propose',
+			{ administrationId: 'adm-1', collectionDate: '2026-12-15' },
+		)
 		expect(view.vm.result).toEqual(RESULT)
 		expect(view.vm.submitting).toBe(false)
 
@@ -177,14 +256,18 @@ describe('ProposeDirectDebitModal handlers', () => {
 	})
 
 	it('shows the reason when the proposal fails, and the server message when there is one', async () => {
-		const view = await renderWithStandIns(ProposeDirectDebitModal, { data: { administrationId: 'adm-1' } })
+		const view = await renderWithStandIns(ProposeDirectDebitModal, {
+			data: { administrationId: 'adm-1' },
+		})
 
 		http.post.mockRejectedValueOnce(new Error('500'))
 		await view.byTestId('propose-dd-submit').props.onClick()
 		expect(view.vm.error).toBe('The direct debit could not be proposed.')
 		expect(view.vm.result).toBeNull()
 
-		http.post.mockRejectedValueOnce({ response: { status: 403, data: { message: 'Geen recht' } } })
+		http.post.mockRejectedValueOnce({
+			response: { status: 403, data: { message: 'Geen recht' } },
+		})
 		await view.byTestId('propose-dd-submit').props.onClick()
 		expect(view.vm.error).toBe('Geen recht')
 

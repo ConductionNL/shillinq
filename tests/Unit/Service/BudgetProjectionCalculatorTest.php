@@ -53,6 +53,12 @@ final class BudgetProjectionCalculatorTest extends TestCase {
 
 		$this->assertInstanceOf(BudgetProjectionCalculator::class, $calculator);
 
+		$constructor = (new \ReflectionClass(BudgetProjectionCalculator::class))->getConstructor();
+		$this->assertTrue(
+			$constructor === null || $constructor->getNumberOfParameters() === 0,
+			'The calculator must take no constructor dependencies (no object store).'
+		);
+
 	}//end testCalculatorHasNoStoreDependency()
 
 	// -- Task group 1: growth-rate step-exclusion table ------------------

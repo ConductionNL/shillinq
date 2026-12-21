@@ -23,11 +23,14 @@ vi.mock('vue', async (importOriginal) => {
 		},
 	}
 })
-vi.mock('../../src/styles/widget.css', () => ({}))
-vi.mock('../../src/components/widget/SelfServiceWidget.vue', () => ({ default: { name: 'SelfServiceWidget' } }))
+vi.mock('../../widget/src/widget.css', () => ({}))
+vi.mock('../../widget/src/SelfServiceWidget.vue', () => ({
+	default: { name: 'SelfServiceWidget' },
+}))
 
-const { default: BookingWidget } = await import('../../src/components/widget/WidgetEmbed.js')
-const { default: SelfServiceWidget } = await import('../../src/components/widget/SelfServiceWidget.vue')
+const { default: BookingWidget } = await import('../../widget/src/WidgetEmbed.js')
+const { default: SelfServiceWidget } =
+	await import('../../widget/src/SelfServiceWidget.vue')
 
 const valid = {
 	businessId: 'salon-001',
@@ -41,12 +44,20 @@ const valid = {
  * @return {object} The element.
  */
 function element() {
-	return { children: ['partner markup'], appendChild(child) { this.children.push(child) } }
+	return {
+		children: ['partner markup'],
+		appendChild(child) {
+			this.children.push(child)
+		},
+	}
 }
 
 beforeEach(() => {
 	created.splice(0)
-	globalThis.document = { createElement: (tag) => ({ tag }), getElementById: vi.fn() }
+	globalThis.document = {
+		createElement: (tag) => ({ tag }),
+		getElementById: vi.fn(),
+	}
 })
 
 afterEach(() => {
@@ -76,13 +87,23 @@ describe('BookingWidget.init mounts the widget', () => {
 		})
 	})
 
-	it('into the container named by id, with the partner\'s own settings', () => {
+	it("into the container named by id, with the partner's own settings", () => {
 		const container = element()
 		globalThis.document.getElementById.mockReturnValue(container)
 
-		const app = BookingWidget.init({ ...valid, containerId: 'booking-widget', resourceId: 'res-9', lang: 'nl', primaryColor: '#123456', darkMode: 1, translations: { book: 'Boek' } })
+		const app = BookingWidget.init({
+			...valid,
+			containerId: 'booking-widget',
+			resourceId: 'res-9',
+			lang: 'nl',
+			primaryColor: '#123456',
+			darkMode: 1,
+			translations: { book: 'Boek' },
+		})
 
-		expect(globalThis.document.getElementById).toHaveBeenCalledWith('booking-widget')
+		expect(globalThis.document.getElementById).toHaveBeenCalledWith(
+			'booking-widget',
+		)
 		expect(app.mount).toHaveBeenCalledWith(container.children[1])
 		expect(app.root.render().props).toMatchObject({
 			resourceId: 'res-9',

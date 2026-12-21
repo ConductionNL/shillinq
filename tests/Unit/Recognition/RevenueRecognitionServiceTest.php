@@ -481,4 +481,31 @@ final class RevenueRecognitionServiceTest extends TestCase {
 		self::assertSame(0.0, $result['recognized']);
 
 	}//end testOneOffOverTimeProratedAcrossTerm()
+
+	/**
+	 * An annual 12000 line and a quarterly 3000 line both normalise to a monthly
+	 * rate of 1000, so over the first three months of their term each contributes
+	 * 3000 and the annual line alone gives an ARR of 12000.
+	 *
+	 * @return void
+	 */
+	public function testAnnualAndQuarterlyLinesBothNormaliseToOneThousandPerMonth(): void {
+		$orders = [['orderId' => 'O', 'administrationId' => 'adm-1', 'currency' => 'EUR']];
+		$term   = ['termStart' => '2026-01-01', 'termEnd' => '2026-12-31'];
+		$base    = ['orderId' => 'O', 'administrationId' => 'adm-1', 'nature' => 'RECURRING'] + $term;
+		$annual  = [['lineId' => 'Y', 'frequency' => 'ANNUALLY', 'amount' => 12000.0] + $base];
+		$quarter = [['lineId' => 'Q', 'frequency' => 'QUARTERLY', 'amount' => 3000.0] + $base];
+
+		$resultAnnual  = $this->buildService($orders, $annual)->computeRecurring('adm-1', '2026-01-01', '2026-03-31');
+		$resultQuarter = $this->buildService($orders, $quarter)->computeRecurring('adm-1', '2026-01-01', '2026-03-31');
+		$oneMonth      = $this->buildService($orders, $annual)->computeRecurring('adm-1', '2026-01-01', '2026-01-31');
+		$oneMonthQ     = $this->buildService($orders, $quarter)->computeRecurring('adm-1', '2026-01-01', '2026-01-31');
+
+		self::assertSame(3000.0, $resultAnnual['recognized']);
+		self::assertSame(1, $resultAnnual['lineCount']);
+		self::assertSame(12000.0, $resultAnnual['arr']);
+		self::assertSame(3000.0, $resultQuarter['recognized']);
+		self::assertSame(1000.0, $oneMonth['recognized']);
+		self::assertSame(1000.0, $oneMonthQ['recognized']);
+	}//end testAnnualAndQuarterlyLinesBothNormaliseToOneThousandPerMonth()
 }//end class

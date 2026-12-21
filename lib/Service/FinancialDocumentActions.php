@@ -189,6 +189,7 @@ class FinancialDocumentActions implements FinancialDocumentActionsInterface {
 			'currency' => (string)($invoice['currency'] ?? 'EUR'),
 			'description' => 'Invoice ' . (string)($invoice['invoiceNumber'] ?? $invoiceId),
 			'state' => 'pending',
+			'paymentGateway' => 'mollie',
 			'administrationId' => (string)($invoice['administrationId'] ?? ''),
 			'linkedObjects' => array_values((array)($invoice['linkedObjects'] ?? [])),
 			'requestedBy' => $this->guard->actorId(appId: $appId),

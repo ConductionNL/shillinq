@@ -79,7 +79,7 @@ const SETUP_CONFIG_KEYS = [
  *
  * The shared CI workflow's own seed step (`ci-seed.sh`) runs with cwd set to
  * the Nextcloud server root and reaches this app at `apps/shillinq/...`
- * (`.github/workflows/code-quality.yml`'s `playwright-seed-command` comment)
+ * (`.github/workflow-sync.yml`'s `playwright-seed-command` comment)
  * — i.e. this repo is checked out at `<server-root>/apps/shillinq`.
  * `playwright test` itself runs from THIS repo's own root
  * (`playwright-test-path: tests/e2e`), so the server root is two levels up
@@ -185,10 +185,9 @@ async function restoreCiSeedBaseline(baseURL: string): Promise<void> {
 			data: {},
 		})
 		// Same decision ci-seed.sh records: no example data, step dealt with.
-		await ctx.post(
-			'/index.php/apps/shillinq/api/setup/action/skip-demo-data',
-			{ data: {} },
-		)
+		await ctx.post('/index.php/apps/shillinq/api/setup/action/skip-demo-data', {
+			data: {},
+		})
 		const status = await ctx.get('/index.php/apps/shillinq/api/setup/status')
 		const body = await status.json().catch(() => ({}))
 		if (body?.completed !== true) {
@@ -424,7 +423,9 @@ test.describe('Setup wizard — English source text (REQ-SWE-005)', () => {
 		await clickContinue(dialog)
 
 		// ── Step 7: done (summary) ────────────────────────────────────────
-		await expect(dialog.getByRole('heading', { name: 'Done', exact: true })).toBeVisible()
+		await expect(
+			dialog.getByRole('heading', { name: 'Done', exact: true }),
+		).toBeVisible()
 		await expect(
 			dialog.getByText(
 				'Review your choices below and complete the installation.',
@@ -617,11 +618,15 @@ async function selectOption(page: Page, label: string): Promise<void> {
 async function waitForActionComplete(
 	scope: ReturnType<Page['getByRole']>,
 ): Promise<void> {
-	await expect(scope.getByRole('button', { name: /run again/i }).first()).toBeEnabled({
+	await expect(
+		scope.getByRole('button', { name: /run again/i }).first(),
+	).toBeEnabled({
 		timeout: 120_000,
 	})
 	await expect(
-		scope.locator('.cn-wizard-dialog__step-body .notecard--error, .cn-wizard-dialog__step-body [class*="error"]'),
+		scope.locator(
+			'.cn-wizard-dialog__step-body .notecard--error, .cn-wizard-dialog__step-body [class*="error"]',
+		),
 		'the run-action step must not end with an error note',
 	).toHaveCount(0)
 }

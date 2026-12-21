@@ -266,7 +266,7 @@ final class GoldenSlotObjects {
 	 *
 	 * @return array<int, mixed>
 	 */
-	public function findAll(array $config = [], bool $_rbac = true): array {
+	public function findAll(array $config = [], bool $_rbac = true, bool $_multitenancy = true): array {
 		$this->reads[] = $this->current + ['config' => $config, 'rbac' => $_rbac];
 		if ($this->fails === $this->current['schema']) {
 			throw new RuntimeException('read failed');

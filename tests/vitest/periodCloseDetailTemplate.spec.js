@@ -16,9 +16,13 @@ vi.mock('@nextcloud/router', () => ({ generateUrl: (path) => `/index.php${path}`
 vi.mock('@nextcloud/vue', () => ({ NcButton: {}, NcSelect: {}, NcTextField: {} }))
 vi.mock('../../src/modals/ReopenPeriodDialog.vue', () => ({ default: {} }))
 
-const { default: PeriodCloseDetail } = await import('../../src/components/period-close/PeriodCloseDetail.vue')
+const { default: PeriodCloseDetail } =
+	await import('../../src/components/period-close/PeriodCloseDetail.vue')
 
-const components = { NcButton: standIn('NcButton'), ReopenPeriodDialog: standIn('ReopenPeriodDialog') }
+const components = {
+	NcButton: standIn('NcButton'),
+	ReopenPeriodDialog: standIn('ReopenPeriodDialog'),
+}
 
 /**
  * Render the page for a period.
@@ -26,7 +30,13 @@ const components = { NcButton: standIn('NcButton'), ReopenPeriodDialog: standIn(
  * @param {object} data Preset data.
  * @return {Promise<string>} The HTML.
  */
-const render = (data) => renderTemplate(PeriodCloseDetail, { props: { id: 'p-1' }, data: { loading: false, ...data }, components })
+function render(data) {
+	return renderTemplate(PeriodCloseDetail, {
+		props: { id: 'p-1' },
+		data: { loading: false, ...data },
+		components,
+	})
+}
 
 /**
  * The text of the HTML, tags removed and whitespace collapsed.
@@ -34,7 +44,12 @@ const render = (data) => renderTemplate(PeriodCloseDetail, { props: { id: 'p-1' 
  * @param {string} html The HTML.
  * @return {string} The text.
  */
-const text = (html) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()
+function text(html) {
+	return html
+		.replace(/<[^>]+>/g, ' ')
+		.replace(/\s+/g, ' ')
+		.trim()
+}
 
 /**
  * The labels of the buttons rendered.
@@ -42,7 +57,13 @@ const text = (html) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()
  * @param {string} html The HTML.
  * @return {Array<string>} The labels.
  */
-const buttons = (html) => [...html.matchAll(/<cn-stub data-name="NcButton"[^>]*>([\s\S]*?)<\/cn-stub>/g)].map((m) => text(m[1]))
+function buttons(html) {
+	return [
+		...html.matchAll(
+			/<cn-stub data-name="NcButton"[^>]*>([\s\S]*?)<\/cn-stub>/g,
+		),
+	].map((m) => text(m[1]))
+}
 
 beforeAll(() => {
 	globalThis.t = (_app, value) => value
@@ -58,7 +79,15 @@ describe('PeriodCloseDetail template', () => {
 
 	it('shows an open period with its chips, only the start-close action, and empty lists', async () => {
 		const html = await render({
-			period: { name: 'Q1 2026', periodId: '2026-Q1', state: 'open', administrationId: 'adm-1', fiscalYear: 2026, startDate: '2026-01-01', endDate: '2026-03-31' },
+			period: {
+				name: 'Q1 2026',
+				periodId: '2026-Q1',
+				state: 'open',
+				administrationId: 'adm-1',
+				fiscalYear: 2026,
+				startDate: '2026-01-01',
+				endDate: '2026-03-31',
+			},
 		})
 		const shown = text(html)
 
@@ -73,16 +102,29 @@ describe('PeriodCloseDetail template', () => {
 		expect(shown).toContain('No checklist items yet.')
 		expect(shown).toContain('No close assistant flags raised.')
 		expect(html).not.toContain('period-close-detail-history')
-		expect(html).toContain('href="/index.php/apps/shillinq/trial-balance?periodId=2026-Q1"')
+		expect(html).toContain(
+			'href="/index.php/apps/shillinq/trial-balance?periodId=2026-Q1"',
+		)
 	})
 
 	it('shows a closed period with who closed and locked it, its two actions and the notices', async () => {
 		const html = await render({
-			period: { periodId: '2026-Q1', state: 'closed', closedAt: 'not-a-date', closedBy: 'boekhouder', auditLockedAt: 'also-not', auditLockedBy: 'controller' },
+			period: {
+				periodId: '2026-Q1',
+				state: 'closed',
+				closedAt: 'not-a-date',
+				closedBy: 'boekhouder',
+				auditLockedAt: 'also-not',
+				auditLockedBy: 'controller',
+			},
 			transitionError: 'Transition failed.',
 			transitionNotice: 'Period closed.',
 		})
-		expect(buttons(await render({ period: { state: 'open' }, transitioning: true }))).toEqual(['Working…', 'Add item'])
+		expect(
+			buttons(
+				await render({ period: { state: 'open' }, transitioning: true }),
+			),
+		).toEqual(['Working…', 'Add item'])
 		const shown = text(html)
 
 		expect(shown).toContain('2026-Q1')
@@ -101,17 +143,41 @@ describe('PeriodCloseDetail template', () => {
 				periodId: '2026-Q2',
 				state: 'closing',
 				taskChecklistItems: [
-					{ id: 'c1', category: 'ap', description: 'Open invoices', status: 'resolved', resolvedAt: '2026-07-01', resolvedBy: 'jan' },
-					{ id: 'c2', category: 'bank', description: 'Reconcile', status: 'open' },
+					{
+						id: 'c1',
+						category: 'ap',
+						description: 'Open invoices',
+						status: 'resolved',
+						resolvedAt: '2026-07-01',
+						resolvedBy: 'jan',
+					},
+					{
+						id: 'c2',
+						category: 'bank',
+						description: 'Reconcile',
+						status: 'open',
+					},
 					{ id: 'c3', category: 'payroll', description: 'Salaries' },
 					{ id: 'c4', description: 'Misc' },
 				],
 				aiFlags: [
-					{ id: 'f1', title: 'Unusual accrual', description: 'Twice last quarter', count: 3, severity: 'error' },
+					{
+						id: 'f1',
+						title: 'Unusual accrual',
+						description: 'Twice last quarter',
+						count: 3,
+						severity: 'error',
+					},
 					{ code: 'DUP', count: 0 },
 				],
 				reopenedHistory: [
-					{ reopenedAt: 'x', reopenedBy: 'anna', closeReason: 'Late invoice', originalClosedAt: 'y', originalClosedBy: 'jan' },
+					{
+						reopenedAt: 'x',
+						reopenedBy: 'anna',
+						closeReason: 'Late invoice',
+						originalClosedAt: 'y',
+						originalClosedBy: 'jan',
+					},
 					{ reopenedAt: '' },
 				],
 			},
@@ -132,7 +198,14 @@ describe('PeriodCloseDetail template', () => {
 		expect(shown).toContain('Close reason: Late invoice')
 		expect(shown).toContain('Original close: y — jan')
 		expect(html).toContain('data-testid="period-close-detail-history-1"')
-		expect(buttons(html)).toEqual(['Close period', 'Resolve', 'Resolve', 'Resolve', 'Resolve', 'Add item'])
+		expect(buttons(html)).toEqual([
+			'Close period',
+			'Resolve',
+			'Resolve',
+			'Resolve',
+			'Resolve',
+			'Add item',
+		])
 	})
 })
 
@@ -145,21 +218,51 @@ describe('PeriodCloseDetail formatting', () => {
 		expect(m.formatDate('soon')).toBe('soon')
 		expect(m.formatTimestamp(null)).toBe('—')
 		expect(m.formatTimestamp('soon')).toBe('soon')
-		expect(m.formatTimestamp('2026-03-31T22:00:00Z')).toBe(new Date('2026-03-31T22:00:00Z').toLocaleString())
+		expect(m.formatTimestamp('2026-03-31T22:00:00Z')).toBe(
+			new Date('2026-03-31T22:00:00Z').toLocaleString(),
+		)
 	})
 
 	it('names each checklist category', () => {
-		expect(['ap', 'ar', 'bank', 'expense', 'expense-claims', 'vat', 'accruals', 'other', 'payroll', undefined].map((c) => m.categoryLabel(c)))
-			.toEqual(['Accounts payable', 'Accounts receivable', 'Bank reconciliation', 'Expense claims', 'Expense claims', 'VAT', 'Accruals', 'Other', 'payroll', 'Other'])
+		expect(
+			[
+				'ap',
+				'ar',
+				'bank',
+				'expense',
+				'expense-claims',
+				'vat',
+				'accruals',
+				'other',
+				'payroll',
+				undefined,
+			].map((c) => m.categoryLabel(c)),
+		).toEqual([
+			'Accounts payable',
+			'Accounts receivable',
+			'Bank reconciliation',
+			'Expense claims',
+			'Expense claims',
+			'VAT',
+			'Accruals',
+			'Other',
+			'payroll',
+			'Other',
+		])
 	})
 })
 
 describe('PeriodCloseDetail record and reopen dialog', () => {
-	const recordId = (self) => PeriodCloseDetail.computed.recordId.call({ id: '', periodId: '', ...self })
+	const recordId = (self) =>
+		PeriodCloseDetail.computed.recordId.call({ id: '', periodId: '', ...self })
 
 	it('takes the period from the id prop, else periodId, else the route', () => {
-		expect(recordId({ id: 'a', periodId: 'b', $route: { params: { id: 'c' } } })).toBe('a')
-		expect(recordId({ periodId: 'b', $route: { params: { id: 'c' } } })).toBe('b')
+		expect(
+			recordId({ id: 'a', periodId: 'b', $route: { params: { id: 'c' } } }),
+		).toBe('a')
+		expect(recordId({ periodId: 'b', $route: { params: { id: 'c' } } })).toBe(
+			'b',
+		)
 		expect(recordId({ $route: { params: { id: 'c' } } })).toBe('c')
 		expect(recordId({})).toBe('')
 	})
@@ -174,14 +277,21 @@ describe('PeriodCloseDetail record and reopen dialog', () => {
 	})
 
 	it('opens the reopen dialog clean, and keeps it open while a reopen is being sent', () => {
-		const self = { reopenError: 'old', reopenDialogOpen: false, reopenSubmitting: false }
+		const self = {
+			reopenError: 'old',
+			reopenDialogOpen: false,
+			reopenSubmitting: false,
+		}
 		PeriodCloseDetail.methods.openReopenDialog.call(self)
 		expect([self.reopenDialogOpen, self.reopenError]).toEqual([true, ''])
 
 		self.reopenError = 'Reopen failed.'
 		self.reopenSubmitting = true
 		PeriodCloseDetail.methods.closeReopenDialog.call(self)
-		expect([self.reopenDialogOpen, self.reopenError]).toEqual([true, 'Reopen failed.'])
+		expect([self.reopenDialogOpen, self.reopenError]).toEqual([
+			true,
+			'Reopen failed.',
+		])
 
 		self.reopenSubmitting = false
 		PeriodCloseDetail.methods.closeReopenDialog.call(self)
