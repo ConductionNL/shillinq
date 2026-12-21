@@ -548,6 +548,8 @@ voluntary or declined contribution. Behaviour SHALL be unchanged.
 
 #### Scenario: A voluntary contribution gets its own letter once
 
+@e2e exclude covered by tests/Unit/Service/Dunning/DunningLetterComposerTest.php::testAVoluntaryContributionGetsItsOwnLetterWithoutCosts (phpunit)
+
 - GIVEN a voluntary contribution with no earlier run
 - WHEN its run is prepared
 - THEN the costs are cleared and the letter's template and body are set, and a second run is refused
