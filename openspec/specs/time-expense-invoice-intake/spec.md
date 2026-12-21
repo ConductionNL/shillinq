@@ -67,6 +67,8 @@ construction (line aggregation, totals, rate snapshot) to the existing
 - AND the response MUST be
   `{invoiceId, invoiceNumber, status: "draft", lines: 2, duplicated: false}`
 
+@e2e exclude covered by tests/Unit/Service/TimeIntakeServiceTest.php::testNewBatchDraftsOneInvoiceAndMaterialisesEntries (phpunit)
+
 #### Scenario: Non-T&M billing model is rejected
 - GIVEN a batch with `billingModel = "fixed_fee"`
 - WHEN the batch is ingested
