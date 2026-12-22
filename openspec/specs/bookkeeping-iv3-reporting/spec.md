@@ -281,6 +281,8 @@ Shillinq SHALL offer a report "Zaakkosten per zaaktype" that groups the cost of 
 - WHEN the report for Q3 is generated
 - THEN the row "Bezwaar" shows EUR 400.00, counts the hours of both cases and lists the first case as incomplete
 
+@e2e exclude covered by tests/Unit/Reporting/CostSource/ClassifiedSubjectCostSourceTest.php::testAnIncompleteCostCountsHoursAndIsListedNotSummed (phpunit)
+
 #### Scenario: A missing app is named, not shown as zero
 
 - GIVEN Shillinq without dossiq, or without humaniq
