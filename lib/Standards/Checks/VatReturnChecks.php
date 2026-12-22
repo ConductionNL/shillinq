@@ -334,19 +334,7 @@ final class VatReturnChecks implements CheckProvider {
 			}
 
 			$name = self::transactionName(facts: $facts, line: $line);
-			$pairs[$name] ??= ['base' => false, 'owed' => 0, 'deducted' => 0];
-			$cents = abs(self::cents(amount: ($line['amount'] ?? 0)));
-			if (($line['vatAmountKind'] ?? null) === 'base') {
-				$pairs[$name]['base'] = true;
-				continue;
-			}
-
-			if (($line['vatReturnBox'] ?? null) === self::INPUT_VAT_BOX) {
-				$pairs[$name]['deducted'] += $cents;
-				continue;
-			}
-
-			$pairs[$name]['owed'] += $cents;
+			$pairs[$name] = self::addPairLine(pair: ($pairs[$name] ?? ['base' => false, 'owed' => 0, 'deducted' => 0]), line: $line);
 		}//end foreach
 
 		$found = [];
@@ -358,6 +346,30 @@ final class VatReturnChecks implements CheckProvider {
 
 		return $found;
 	}//end reverseChargeUnpaired()
+
+	/**
+	 * Add one reverse-charge line to its transaction's base / owed / deducted tally.
+	 *
+	 * @param array<string, mixed> $pair The tally so far.
+	 * @param array<string, mixed> $line The ledger line.
+	 *
+	 * @return array<string, mixed> The updated tally.
+	 */
+	private static function addPairLine(array $pair, array $line): array {
+		if (($line['vatAmountKind'] ?? null) === 'base') {
+			$pair['base'] = true;
+			return $pair;
+		}
+
+		$cents = abs(self::cents(amount: ($line['amount'] ?? 0)));
+		$key   = 'owed';
+		if (($line['vatReturnBox'] ?? null) === self::INPUT_VAT_BOX) {
+			$key = 'deducted';
+		}
+
+		$pair[$key] += $cents;
+		return $pair;
+	}//end addPairLine()
 
 	/**
 	 * The ledger lines of the period's booked transactions.
