@@ -160,6 +160,18 @@ class TransactionSampleController extends Controller {
 			return 'periodId must be a valid identifier';
 		}
 
+		return self::invalidSizeOrSeed(sampleSize: $sampleSize, seed: $seed);
+	}//end invalidParameter()
+
+	/**
+	 * Refuse a sample size or seed outside its allowed range.
+	 *
+	 * @param int|false $sampleSize The parsed sample size, false when not a whole number.
+	 * @param string    $seed       The seed.
+	 *
+	 * @return string|null The refusal message, or null.
+	 */
+	private static function invalidSizeOrSeed(int|false $sampleSize, string $seed): ?string {
 		if ($sampleSize === false || $sampleSize < 1 || $sampleSize > self::MAX_SAMPLE_SIZE) {
 			return 'sampleSize must be a whole number from 1 to ' . self::MAX_SAMPLE_SIZE;
 		}
@@ -169,5 +181,5 @@ class TransactionSampleController extends Controller {
 		}
 
 		return null;
-	}//end invalidParameter()
+	}//end invalidSizeOrSeed()
 }//end class
