@@ -62,6 +62,7 @@ OpenRegister's built-in fields (`id`, `uuid`, `version`, `owner`, `auditTrail`, 
 - **THEN** validation MUST pass
 
 #### Scenario: Token validation rejects missing appointmentId
+@e2e exclude covered by tests/Unit/Scenario/RequiredFieldRefusalScenariosTest.php::testAConfirmationTokenNeedsItsRequiredFields (phpunit)
 
 - **GIVEN** a ConfirmationToken object missing the `appointmentId` field
 - **WHEN** validation is performed
@@ -165,6 +166,8 @@ Appointments in `pending_confirmation` status with confirmationDeadline in the p
   3. Set cancelledReason to "Confirmation deadline passed"
   4. Log the cancellation in auditTrail (actor: system)
   5. Send optional notification to customer (template: `appointment.cancelled.confirmation_deadline`)
+
+@e2e exclude covered by tests/Unit/Service/AppointmentConfirmationServiceTest.php::testCancelExpiredCancelsPastDeadlinePending (phpunit)
 
 #### Scenario: Confirmed appointments are not cancelled by deadline
 
@@ -304,12 +307,16 @@ Appointments created by admin (initial status: `confirmed`) do not require confi
 - **THEN** no confirmation token MUST be generated
 - **AND** the appointmentId MUST NOT appear in any confirmation email
 
+@e2e exclude covered by tests/Unit/Listener/AppointmentCreatedListenerTest.php::testOutcomes (phpunit)
+
 #### Scenario: Customer self-booked appointment enters confirmation flow
 
 - **GIVEN** a customer creates an appointment via self-service portal with role=customer (from `bookings-create-appointment` REQ-BCA-005)
 - **WHEN** the appointment is created with status `pending_confirmation`
 - **THEN** a confirmation token MUST be generated automatically
 - **AND** a confirmation email MUST be sent to the customer
+
+@e2e exclude covered by tests/Unit/Listener/AppointmentCreatedListenerTest.php::testOutcomes (phpunit)
 
 ## Summary of State Transitions
 

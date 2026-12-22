@@ -198,6 +198,8 @@ class RetainerGuardTest extends TestCase {
 	 * A pool with no overlapping sibling for the same client/project may activate
 	 * (REQ-RETN-001). The only sibling returned has a non-overlapping period.
 	 *
+	 * @spec openspec/specs/retainer-billing-management/spec.md#create-a-monthly-retainer-pool-for-a-client
+	 *
 	 * @return void
 	 */
 	public function testPoolWithoutOverlapCanActivate(): void {

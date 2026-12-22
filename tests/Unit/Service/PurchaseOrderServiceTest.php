@@ -829,4 +829,36 @@ final class PurchaseOrderServiceTest extends TestCase {
 		self::assertSame([['po-ok', 'send']], $this->transitions);
 
 	}//end testSendGuardRefusalsAndTheSentSave()
+
+	/**
+	 * A PO whose chain has one of two required approvals signed cannot be sent:
+	 * the transition is refused, nothing is saved, no lifecycle transition runs,
+	 * and the order stays in draft until the second approval is signed.
+	 *
+	 * @return void
+	 */
+	public function testSendIsRefusedWhileOnlyOneOfTwoApprovalsIsSigned(): void {
+		$signed   = ['role' => 'teamleider', 'order' => 1, 'decision' => 'approved', 'decidedAt' => '2026-06-01T12:00:00+00:00'];
+		$unsigned = ['role' => 'facility_manager', 'order' => 2, 'decision' => 'pending'];
+		$data     = [
+			'PurchaseOrder' => [
+				['id' => 'po-half', 'administrationId' => 'adm-1', 'statusCode' => 'draft', 'approvalChain' => [$signed, $unsigned]],
+			],
+		];
+
+		$saved         = [];
+		$notifications = [];
+		$service       = $this->buildService(data: $data, saved: $saved, userId: 'inkoper-1', accessibleAdministrations: ['adm-1'], notifications: $notifications);
+
+		try {
+			$service->markSent('adm-1', 'po-half');
+			self::fail('a half-signed chain must not be sent');
+		} catch (\RuntimeException $e) {
+			self::assertSame('Purchase order cannot be sent: it is not approved', $e->getMessage());
+		}
+
+		self::assertSame([], $saved, 'the refused order is not saved');
+		self::assertSame([], $this->transitions, 'no lifecycle transition ran');
+		self::assertSame('draft', $data['PurchaseOrder'][0]['statusCode']);
+	}//end testSendIsRefusedWhileOnlyOneOfTwoApprovalsIsSigned()
 }//end class

@@ -196,6 +196,7 @@ A `RetentionPolicy` SHALL require `name`, `documentType` and `retentionYears` (w
 an operator `description` of its legal basis.
 
 #### Scenario: A policy without a document type is refused
+@e2e exclude covered by tests/Unit/Scenario/RetentionLifecycleScenariosTest.php::testAPolicyWithoutADocumentTypeIsRefused (phpunit)
 
 - **GIVEN** a records officer
 - **WHEN** they save a `RetentionPolicy` with a name and 7 retention years but no `documentType`
@@ -210,6 +211,7 @@ materialised calculation `startDate` plus `retentionYears` years, and `reviewDue
 materialised calculation 30 days before that end date.
 
 #### Scenario: The schedule dates follow from the start date
+@e2e exclude covered by tests/Unit/Scenario/ArchiefwetRetentionScenariosTest.php::testTheScheduleDatesFollowFromTheStartDate (phpunit)
 
 - **GIVEN** a `RetentionSchedule` with `startDate` 2026-03-15 and `retentionYears` 7
 - **WHEN** it is saved
@@ -223,6 +225,7 @@ A `DocumentRetention` SHALL require `documentId`, `policyId` and `status`, and S
 (retained to scheduled-for-deletion) and `executeDisposal` (scheduled-for-deletion to deleted).
 
 #### Scenario: A new retention record starts active
+@e2e exclude covered by tests/Unit/Scenario/ArchiefwetRetentionScenariosTest.php::testANewRetentionRecordStartsActive (phpunit)
 
 - **GIVEN** a document under the 5-year financial policy
 - **WHEN** its `DocumentRetention` is created
@@ -235,6 +238,7 @@ record's `reviewDueDate` is today or earlier and no legal hold is set. A record 
 `reviewDueDate` SHALL fail closed.
 
 #### Scenario: A review cannot start before its due date
+@e2e exclude covered by tests/Unit/Scenario/RetentionLifecycleScenariosTest.php::testTheReviewTransitionIsGuardedByTheDueDateCheck and tests/Unit/Guard/RetentionGuardTest.php::testRequiresReviewDeniesWhenNotYetDue (phpunit)
 
 - **GIVEN** an active `DocumentRetention` with `reviewDueDate` next month
 - **WHEN** a records officer runs `initiateReview`
@@ -248,6 +252,7 @@ appended to its `exceptions` array; a policy states with `legalHoldAllowed` whet
 may be held.
 
 #### Scenario: A held document past its end date is not disposed
+@e2e exclude covered by tests/Unit/Scenario/ArchiefwetRetentionScenariosTest.php::testAHeldDocumentPastItsEndDateIsNotDisposed (phpunit)
 
 - **GIVEN** a retained `DocumentRetention` whose `retentionEndDate` has passed and `legalHold: true`
 - **WHEN** `scheduleDisposal` is run
@@ -260,6 +265,7 @@ aggregations `activeLegalHoldCount`, `pendingDisposalCount` (status scheduled-fo
 `countByStatus`, as the counting basis of retention reporting.
 
 #### Scenario: Pending disposals are counted
+@e2e exclude covered by tests/Unit/Scenario/ArchiefwetRetentionScenariosTest.php::testPendingDisposalsAreCounted (phpunit)
 
 - **GIVEN** three `DocumentRetention` records in `scheduled-for-deletion` and two `active`
 - **WHEN** the `pendingDisposalCount` aggregation is read
@@ -272,6 +278,7 @@ trail, so every create, update, lifecycle transition and delete is recorded with
 There is no app-local retention log.
 
 #### Scenario: A disposal is in the audit trail
+@e2e exclude covered by tests/Unit/Scenario/ArchiefwetRetentionScenariosTest.php::testADisposalIsInTheAuditTrail (phpunit)
 
 - **GIVEN** a `DocumentRetention` moved to `deleted` by `executeDisposal`
 - **WHEN** its audit trail is read
@@ -286,6 +293,7 @@ reached only through `confirmRetention` from `under-review`. `scheduleDisposal` 
 `retentionEndDate` SHALL fail closed.
 
 #### Scenario: An active document cannot be scheduled for disposal
+@e2e exclude covered by tests/Unit/Scenario/RetentionLifecycleScenariosTest.php::testAnActiveDocumentCannotBeScheduledForDisposal (phpunit)
 
 - **GIVEN** an active `DocumentRetention` whose `retentionEndDate` has passed
 - **WHEN** a disposal is attempted
@@ -298,6 +306,7 @@ A `RetentionPolicy` without `administrationId` SHALL apply organisation-wide; on
 `administrationId` that owns the document.
 
 #### Scenario: An administration keeps its own longer policy
+@e2e exclude covered by tests/Unit/Scenario/ArchiefwetRetentionScenariosTest.php::testAnAdministrationKeepsItsOwnLongerPolicy (phpunit)
 
 - **GIVEN** the organisation-wide `default-financial-5yr` policy
 - **WHEN** a records officer saves a financial-record policy of 10 years with `administrationId` A
@@ -310,6 +319,7 @@ with the retention envelope `archiefwet:1995`, default period `P5Y`; the effecti
 governing policy's `retentionYears`. Shillinq ships no retention sweep or destruction job of its own.
 
 #### Scenario: The lifecycle names the OpenRegister workflow
+@e2e exclude covered by tests/Unit/Scenario/RetentionLifecycleScenariosTest.php::testTheLifecycleNamesTheOpenregisterArchivalDestructionWorkflow (phpunit)
 
 - **GIVEN** the shipped register
 - **WHEN** the `DocumentRetention` lifecycle is read

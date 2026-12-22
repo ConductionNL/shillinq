@@ -83,6 +83,7 @@ Schema.org annotation: `schema:Service`.
 @e2e exclude covered by tests/Unit/Scenario/ServiceDurationScenariosTest.php::testAServiceWithANegativeDurationIsRefused (phpunit)
 
 #### Scenario: Service code is unique per administration
+@e2e exclude covered by tests/Unit/Scenario/ServiceCatalogueScenariosTest.php::testTheServiceCodeIsUniquePerAdministrationOnly (phpunit)
 
 - **GIVEN** a service with `code: "haircut"` exists in administration `adm-1`
 - **WHEN** another service is created with the same code in the same administration
@@ -109,6 +110,8 @@ Temporal field validation MUST follow:
 - **THEN** validation MUST pass; **AND** dependent specs MUST interpret total calendar
   block = 5 + 30 + 15 = 50 minutes.
 
+@e2e exclude covered by tests/Unit/Scenario/SchemaAcceptanceScenariosTest.php::testServiceTimingOfASalonAConsultantAndASubscriptionValidates (phpunit)
+
 #### Scenario: Consulting call with travel buffer
 
 - **GIVEN** a consultant-visit service
@@ -116,11 +119,15 @@ Temporal field validation MUST follow:
 - **THEN** validation MUST pass; **AND** dependent specs MUST schedule the next slot
   ≥ 15 + 60 + 15 = 90 minutes after this one starts.
 
+@e2e exclude covered by tests/Unit/Scenario/SchemaAcceptanceScenariosTest.php::testServiceTimingOfASalonAConsultantAndASubscriptionValidates (phpunit)
+
 #### Scenario: Subscription (non-scheduled) is valid with 0 duration
 
 - **GIVEN** a subscription service
 - **WHEN** saved with `{name:"Monthly Plan", duration:0, prepareTime:0, bufferBefore:0, bufferAfter:0}`
 - **THEN** validation MUST pass.
+
+@e2e exclude covered by tests/Unit/Scenario/SchemaAcceptanceScenariosTest.php::testServiceTimingOfASalonAConsultantAndASubscriptionValidates (phpunit)
 
 ### Requirement: REQ-SC-004: Pricing SHALL support both fixed and dynamic models via a flag
 
@@ -169,6 +176,7 @@ Transitions:
 - **THEN** the service MUST NOT be included in the bookable catalog.
 
 #### Scenario: Service can transition from active to archived and back
+@e2e exclude covered by tests/Unit/Scenario/ServiceCatalogueScenariosTest.php::testAServiceMovesFromActiveToArchivedAndBack (phpunit)
 
 - **GIVEN** a service with `status: active`
 - **WHEN** transitioned to `archived`
@@ -226,6 +234,7 @@ it MUST NOT change, as dependent specs may reference it for mapping, reporting, 
 external integrations.
 
 #### Scenario: Service code uniqueness per administration
+@e2e exclude covered by tests/Unit/Scenario/ServiceCatalogueScenariosTest.php::testTheServiceCodeIsUniquePerAdministrationOnly (phpunit)
 
 - **GIVEN** administration `adm-1` with service `{code:"haircut", ...}`
 - **WHEN** another service is created in the same administration with `code: "haircut"`
@@ -233,6 +242,7 @@ external integrations.
   chosen (e.g., "haircut-v2").
 
 #### Scenario: Same code can exist in different administrations
+@e2e exclude covered by tests/Unit/Scenario/ServiceCatalogueScenariosTest.php::testTheServiceCodeIsUniquePerAdministrationOnly (phpunit)
 
 - **GIVEN** administration `adm-1` with service `{code:"haircut", ...}`
 - **WHEN** administration `adm-2` creates a service with `{code:"haircut", ...}`

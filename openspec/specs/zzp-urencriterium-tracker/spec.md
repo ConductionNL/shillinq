@@ -43,6 +43,8 @@ bewijslast-vereisten bepalen (art. 3.6 Wet IB 2001).
 - **AND** mag het grotendeels-criterium niet als toepasselijk worden gemarkeerd
 - **AND** moet de standaard categorieën-set worden geactiveerd
 
+@e2e exclude covered by tests/Unit/Scenario/ZzpUrencriteriumTrackerScenariosTest.php::testInitialisatieReguliereOndernemerSets1225AndStandardCategories (phpunit)
+
 #### Scenario: Initialisatie met AO
 
 - **GIVEN** nieuwe ondernemer met UWV-vastgestelde AO 80-100%
@@ -132,12 +134,16 @@ uren-categorieën, met de juiste cap-regels en bewijsvereisten per categorie.
 - **THEN** moet alles meegeteld worden (geen cap)
 - **AND** moet de fiscale grondslag-referentie "HR 22 mei 1996, BNB 1996/302" beschikbaar zijn
 
+@e2e exclude covered by tests/Unit/Scenario/ZzpUrencriteriumTrackerScenariosTest.php::testAcquisitietijdCountsFullyWithGrondslag (phpunit)
+
 #### Scenario: Scholing met bewijsvereiste
 
 - **GIVEN** ondernemer registreert 8 uur scholing op één dag
 - **WHEN** tally draait
 - **THEN** moet het systeem vragen om bewijs (factuur cursus, diploma)
 - **AND** mag de tally pas definitief gemaakt worden na evidence-upload
+
+@e2e exclude covered by tests/Unit/Scenario/ZzpUrencriteriumTrackerScenariosTest.php::testScholingIsOnlyFinalWithEvidence (phpunit)
 
 ### Requirement: REQ-URC-005 WBSO-uren dubbeltelling
 
@@ -352,6 +358,8 @@ expliciete reden + bewijs upload.
 - **THEN** moet het systeem dit zonder extra eisen accepteren
 - **AND** moet het label "Backfill T+5 dagen" stilzwijgend worden bijgevoegd
 
+@e2e exclude covered by tests/Unit/Scenario/ZzpUrencriteriumTrackerScenariosTest.php::testBackfillFiveDaysIsAcceptedAndLabelled (phpunit)
+
 #### Scenario: Backfill 6 weken geleden
 
 - **GIVEN** ondernemer wil voor 5 april (T+6 weken) uren toevoegen
@@ -359,6 +367,8 @@ expliciete reden + bewijs upload.
 - **THEN** moet expliciete reden worden gevraagd
 - **AND** moet bewijs (e-mail, factuur, agenda-event) verplicht zijn
 - **AND** moet de backfill apart worden gelabeld in evidence-dossier zodat een controleur de context ziet
+
+@e2e exclude covered by tests/Unit/Scenario/ZzpUrencriteriumTrackerScenariosTest.php::testBackfillSixWeeksNeedsReasonAndEvidence (phpunit)
 
 ---
 

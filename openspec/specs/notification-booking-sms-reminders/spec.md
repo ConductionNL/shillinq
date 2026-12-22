@@ -113,6 +113,7 @@ rejected if template is too long.
 The system SHALL satisfy this requirement: Phone number validation per locale.
 
 #### Scenario: Validate fallback phone number
+@e2e exclude covered by tests/Unit/Service/BookingSmsReminderChannelFragmentTest.php::testFallbackPhonePatternAcceptsNlAndE164 (phpunit)
 
 **GIVEN** an operator setting fallback phone number,
 **WHEN** the operator enters "+31612345678",
@@ -306,6 +307,8 @@ The system SHALL satisfy this requirement: SMS cost logging for billing integrat
 **THEN** the system logs: timestamp, provider, phone number (masked),
 message length (single SMS or multi-part), cost (if available from
 provider). Log available for future billing integration (T3).
+
+@e2e exclude covered by tests/Unit/Service/Sms/LogSmsProviderAdapterTest.php::testSendLogsMaskedAndReturnsPending (phpunit)
 
 ### Requirement: REQ-SMS-020: Permissions and access control
 

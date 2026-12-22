@@ -176,6 +176,7 @@ tested against in CI (`nextcloud-test-refs` / `cicd.nextcloudRefs`), currently
 exercises. `max-version` is unchanged (`34`).
 
 #### Scenario: Licence element agrees with every other licence declaration
+@e2e exclude covered by tests/Unit/Scenario/AppMetadataScenariosTest.php::testTheLicenceElementAgreesWithEveryOtherLicenceDeclaration (phpunit)
 
 - **WHEN** the `<licence>` value in `appinfo/info.xml` is compared with the
   `LICENSE` file, `composer.json`, `publiccode.yml`, `app-config.json`, and the

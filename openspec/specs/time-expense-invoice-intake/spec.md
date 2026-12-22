@@ -33,12 +33,14 @@ scope MUST be resolved server-side from the session; a client-supplied
 `administrationId` MUST be ignored.
 
 #### Scenario: Anonymous request is rejected
+@e2e exclude covered by tests/Unit/Controller/BillingIntakeControllerTest.php::testAnonymousReturns401 (phpunit)
 - GIVEN no authenticated user in the session
 - WHEN a client POSTs to `/apps/shillinq/api/billing/time-intake`
 - THEN the endpoint MUST respond `401` with an error body
 - AND no `TimeIntakeBatch`, `UrenRegistratie`, or invoice is created
 
 #### Scenario: Administration is resolved server-side
+@e2e exclude covered by tests/Unit/Controller/BillingIntakeControllerTest.php::testValidBatchDelegatesAndReturns200 (phpunit)
 - GIVEN an authenticated user whose active administration is `adm-1`
 - AND a request body that also contains `"administrationId": "adm-999"`
 - WHEN the batch is ingested
@@ -67,11 +69,15 @@ construction (line aggregation, totals, rate snapshot) to the existing
 - AND the response MUST be
   `{invoiceId, invoiceNumber, status: "draft", lines: 2, duplicated: false}`
 
+@e2e exclude covered by tests/Unit/Service/TimeIntakeServiceTest.php::testNewBatchDraftsOneInvoiceAndMaterialisesEntries (phpunit)
+
 #### Scenario: Non-T&M billing model is rejected
 - GIVEN a batch with `billingModel = "fixed_fee"`
 - WHEN the batch is ingested
 - THEN the endpoint MUST respond `422`
 - AND no invoice, batch, or `UrenRegistratie` row is created
+
+@e2e exclude covered by tests/Unit/Service/TimeIntakeServiceTest.php::testNonTAndMBillingModelIs422, tests/Unit/Controller/BillingIntakeControllerTest.php::testOtherRuntimeExceptionMapsTo422 (phpunit)
 
 #### Scenario: Empty or malformed batch is rejected
 - GIVEN a batch with an empty `entries` array or a missing `batchId`
@@ -101,6 +107,8 @@ duplicate invoice and no duplicate `UrenRegistratie` rows. Reusing a
 - THEN the endpoint MUST respond `409`
 - AND the stored invoice for `B1` is unchanged
 
+@e2e exclude covered by tests/Unit/Service/TimeIntakeServiceTest.php::testReusedBatchIdWithDifferentPayloadIsConflict, tests/Unit/Controller/BillingIntakeControllerTest.php::testConflictRuntimeExceptionMapsTo409 (phpunit)
+
 ### Requirement: Cross-batch duplicate-time protection
 
 The system MUST prevent the same approved time from being billed twice under
@@ -112,6 +120,7 @@ run the existing `InvoiceDeduplicationService` so a `timeEntryId` cannot
 appear in more than one draft/posted invoice.
 
 #### Scenario: Re-sent entry under a new batch id is blocked
+@e2e exclude covered by tests/Unit/Service/TimeIntakeServiceTest.php::testCrossBatchDuplicateExternalIdIs422 (phpunit)
 - GIVEN entry `externalId = "pl-time-1001"` was materialised by batch `B1`
 - WHEN a new batch `B2` contains an entry with `externalId = "pl-time-1001"`
 - THEN the endpoint MUST respond `422` naming `pl-time-1001`

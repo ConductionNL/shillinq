@@ -208,7 +208,7 @@ final class IntercompanyMatchingServiceTest extends TestCase {
 		self::assertContains('EliminationJournal', $stub->savedSchemas);
 		self::assertNotContains('IntercompanyMismatch', $stub->savedSchemas);
 		// The elimination books on the relation's own default accounts.
-		$accounts = array_column($stub->savedObjects['EliminationJournal']['lines'], 'glAccount');
+		$accounts = array_column(end($stub->savedObjects['EliminationJournal'])['lines'], 'glAccount');
 		sort($accounts);
 		self::assertSame(['4400', '8200'], $accounts);
 
@@ -247,6 +247,46 @@ final class IntercompanyMatchingServiceTest extends TestCase {
 		self::assertNotContains('EliminationJournal', $stub->savedSchemas);
 
 	}//end testMatchRelationPeriodOutsideRaisesMismatch()
+
+	/**
+	 * Matched intercompany sales eliminate cleanly: 100,000 booked on both
+	 * sides gives one balanced elimination, debit 8200 and credit 7200.
+	 *
+	 * @return void
+	 */
+	public function testMatchedIntercompanySalesEliminateCleanly(): void {
+		$stub = $this->buildStub(
+			relations: [
+				[
+					'relationId' => 'rel-werk-holding',
+					'administrationId' => 'adm1',
+					'entityAId' => 'werk',
+					'entityBId' => 'holding',
+					'defaultAccountA' => '8200',
+					'defaultAccountB' => '7200',
+					'toleranceAbsolute' => 10.0,
+					'toleranceRelative' => 0.5,
+				],
+			],
+			transactions: [
+				['id' => 't1', 'sourceAdministrationId' => 'werk', 'debitAmount' => 100000.0, 'creditAmount' => 0.0, 'currency' => 'EUR'],
+				['id' => 't2', 'sourceAdministrationId' => 'holding', 'debitAmount' => 100000.0, 'creditAmount' => 0.0, 'currency' => 'EUR'],
+			]
+		);
+
+		$match = $this->service($stub)->matchRelationPeriod('rel-werk-holding', 'period-1');
+
+		self::assertSame('perfect-match', $match['matchStatus']);
+		self::assertCount(1, $stub->savedObjects['EliminationJournal']);
+		$journal = $stub->savedObjects['EliminationJournal'][0];
+		self::assertSame(100000.0, $journal['totalDebit']);
+		self::assertSame(100000.0, $journal['totalCredit']);
+		self::assertSame(
+			[['8200', 100000.0, 0.0], ['7200', 0.0, 100000.0]],
+			array_map(static fn (array $line): array => [$line['glAccount'], $line['debitAmount'], $line['creditAmount']], $journal['lines'])
+		);
+
+	}//end testMatchedIntercompanySalesEliminateCleanly()
 
 	/**
 	 * Roll-forward is consistent when prior closing equals current opening (REQ-ICE-008).
@@ -399,9 +439,9 @@ final class IntercompanyMatchingServiceTest extends TestCase {
 			public array $savedSchemas = [];
 
 			/**
-			 * Objects that received a saveObject call, by schema (last one wins).
+			 * The saved objects keyed by schema, in order.
 			 *
-			 * @var array<string,array<string,mixed>>
+			 * @var array<string,array<int,array<string,mixed>>>
 			 */
 			public array $savedObjects = [];
 
@@ -491,7 +531,7 @@ final class IntercompanyMatchingServiceTest extends TestCase {
 				$register = $options->target->register;
 				$schema = $options->target->schema;
 				$this->savedSchemas[] = ($schema ?? $this->schema);
-				$this->savedObjects[($schema ?? $this->schema)] = $object;
+				$this->savedObjects[($schema ?? $this->schema)][] = $object;
 				return $object;
 			}//end saveObject()
 		};

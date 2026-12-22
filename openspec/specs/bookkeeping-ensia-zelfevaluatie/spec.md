@@ -193,6 +193,7 @@ able to view the change history per question.
   user, old value, new value. No reason required at this stage.
 
 #### Scenario: Answer edit after peer-review requires reason
+@e2e exclude covered by tests/Unit/Lifecycle/ENSIAValidationGuardTest.php::testPostPeerReviewEditWithoutRedenBlocks and tests/Unit/Lifecycle/ENSIAValidationGuardTest.php::testWhitespaceOnlyRedenIsRejected (phpunit)
 
 - **GIVEN** a question that has completed peer-review
 - **WHEN** the beantwoorder attempts to change `antwoord` after peer-review

@@ -367,6 +367,23 @@ final class PaymentWebhookIntakeCharacterisationTest extends TestCase {
 	}//end testGatewaySelectsHeaderAndSecretKey()
 
 	/**
+	 * An unknown gateway is a 404 before the secret or the signature header is read.
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownGatewayNeverReadsTheSecretOrTheSignature(): void {
+		$call = self::signed(['id' => 'tr_1', 'status' => 'paid']);
+		$deposit = $this->depositWithoutDispatch('paypal', $call);
+		$payment = $this->paymentRequestWithoutDispatch('paypal', $call);
+
+		self::assertSame([404, ['status' => 'unknown-gateway']], [$deposit->getStatus(), $deposit->getData()]);
+		self::assertSame([404, ['status' => 'unknown-gateway']], [$payment->getStatus(), $payment->getData()]);
+		self::assertSame([], $this->configRead);
+		self::assertSame([], $this->headersAsked);
+
+	}//end testAnUnknownGatewayNeverReadsTheSecretOrTheSignature()
+
+	/**
 	 * The signature is compared trimmed and lower-cased; every Stripe v1 value is tried.
 	 *
 	 * @return array<string,array{0:string,1:callable}>

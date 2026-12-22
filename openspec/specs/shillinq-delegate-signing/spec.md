@@ -92,6 +92,8 @@ integration exception path; it owns no signing engine, PKI material, or local tr
 - **WHEN** it transitions via the declarative `sign` action to `ready-for-submission`
 - **THEN** OpenRegister fires `ObjectTransitionedEvent`, `ACMReportSignTransitionListener` filters to schema `ACMReport` + action `sign`, calls `SigningDelegationService::requestSignature()`, and persists the returned `signingRequestRef` + `signingStatus = requested` back onto the object; a repeated transition delivery, or an object whose `signingStatus` is already `requested` / `in-progress` / `signed`, MUST NOT raise a duplicate docudesk request
 
+@e2e exclude covered by tests/Unit/Listener/ACMReportSignTransitionListenerTest.php::testSignTransitionCallsRequestSignatureAndPersists, ::testNonSignActionIsIgnored, ::testNonAcmReportSchemaIsIgnored, ::testAlreadyRequestedStatusSkipsDuplicateRequest (phpunit)
+
 #### Scenario: The concluded signing outcome is consumed by a listener and drives the local GL consequence
 
 - **GIVEN** a finance object with `signingStatus = requested` and a stored `signingRequestRef`
@@ -221,6 +223,8 @@ REQ-SIGN-001 (also `IEventDispatcher`-based); it is not restated here.
 - **WHEN** the AnnualReport transitions to `opgemaakt` (via `opmaken` or `reviewAnnuleren`)
 - **THEN** `AnnualReportSignoffRequestListener` MUST call `SignoffDecisionService::requestSignoff()` exactly once and persist the returned `decisionRef` / `decisionOutcome = pending`; a subsequent re-entry into `opgemaakt` while `decisionOutcome` is already set MUST NOT raise a duplicate decision
 
+@e2e exclude covered by tests/Unit/Listener/AnnualReportSignoffRequestListenerTest.php::testOpgemaaktTransitionCallsRequestSignoffAndPersists, ::testExistingDecisionOutcomeSkipsDuplicateRequest (phpunit)
+
 #### Scenario: The concluded decision outcome is consumed by a listener and drives the local GL consequence
 
 - **GIVEN** a finance object with `decisionOutcome = pending` and a stored `decisionRef`
@@ -320,6 +324,8 @@ fields). Data MUST never be silently dropped.
 - **GIVEN** an `ACMReport` in `ready-for-submission` with a pre-existing `signatureFingerprint`
 - **WHEN** the migration runs
 - **THEN** it MUST receive `signingRequestRef = legacy-local:<that fingerprint>` and `signingStatus = signed`, while `ACMReport.status` is left unchanged
+
+@e2e exclude covered by tests/Unit/Repair/DelegateSigningMigrationRepairTest.php::testBackfillsLegacyObjects (phpunit)
 
 #### Scenario: Accounting status is never dropped by the migration
 

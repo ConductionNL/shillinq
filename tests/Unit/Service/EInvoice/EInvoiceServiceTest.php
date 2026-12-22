@@ -388,10 +388,17 @@ final class EInvoiceServiceTest extends TestCase {
 
 		$service = $this->buildService(data: $data, saved: $saved);
 
-		$this->expectException(RuntimeException::class);
-		$this->expectExceptionMessageMatches('/BTW-nummer/');
+		$refusal = null;
+		try {
+			$service->sendEInvoice(administrationId: 'adm-1', invoiceNumber: '2026-0042');
+		} catch (RuntimeException $exception) {
+			$refusal = $exception;
+		}
 
-		$service->sendEInvoice(administrationId: 'adm-1', invoiceNumber: '2026-0042');
+		self::assertInstanceOf(RuntimeException::class, $refusal);
+		self::assertMatchesRegularExpression('/BTW-nummer/', $refusal->getMessage());
+		self::assertSame([], $this->published, 'no outbound event is emitted');
+		self::assertSame([], $saved, 'the invoice is not moved on');
 
 	}//end testValidationFailureBlocksSendWithNoEvent()
 
@@ -468,7 +475,7 @@ final class EInvoiceServiceTest extends TestCase {
 		self::assertSame(
 			[
 				[
-					EInvoiceService::EVENT_OUTBOUND_REQUESTED,
+					'nl.conduction.peppol.outbound.requested',
 					'/apps/shillinq/ar-invoices',
 					'invoice-obj-1',
 					[
@@ -476,7 +483,7 @@ final class EInvoiceServiceTest extends TestCase {
 						'objectType' => 'ar-invoice',
 						'objectUri' => 'openregister://shillinq/ARInvoice/invoice-obj-1',
 						'recipientPeppolId' => '0106:00000000',
-						'documentType' => EInvoiceService::DOCUMENT_TYPE,
+						'documentType' => 'ubl-invoice-2.1',
 						'payloadFileUri' => self::STORED,
 						'administrationId' => 'adm-1',
 					],

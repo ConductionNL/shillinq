@@ -478,6 +478,9 @@ final class BookingNotificationServiceTriggersTest extends TestCase {
 
 		self::assertSame([], $this->posts);
 		self::assertSame([], $this->findIds);
+		$dedup = array_values(array_filter($this->queriesFor(schema: 'NotificationDelivery'), static fn (array $q): bool => isset($q['filters']['recipient'])));
+		$since = new \DateTimeImmutable((string)$dedup[0]['filters']['sentAt[gte]']);
+		self::assertEqualsWithDelta(time() - 300, $since->getTimestamp(), 5, 'the default window is five minutes');
 
 	}//end testDuplicateSuppressesSend()
 
@@ -663,4 +666,42 @@ final class BookingNotificationServiceTriggersTest extends TestCase {
 		self::assertFalse($service->isOptedOut(recipient: 'a@example.com', triggerType: 'created'));
 
 	}//end testIsOptedOutPerTriggerType()
+
+	/**
+	 * Scenario: a reminder the recipient opted out of is not sent, and the audit trail logs it as skipped for opt-out.
+	 *
+	 * @return void
+	 */
+	public function testAReminderTheRecipientOptedOutOfIsSkippedAndAuditedAsOptOut(): void {
+		$service = $this->service();
+		$this->rows['BookingNotificationTrigger'] = [$this->trigger(overrides: ['name' => 'Herinnering', 'eventType' => 'reminder'])];
+		$this->rows['NotificationOptOut'] = [['globalOptOut' => false, 'optedOutTriggerTypes' => ['reminder']]];
+
+		$service->evaluateEventTrigger(eventType: 'reminder', booking: $this->booking());
+
+		self::assertSame([], $this->posts);
+		self::assertCount(1, $this->saves);
+		$row = $this->saves[0][2];
+		self::assertSame(['reminder', 'ann@example.com', 'skipped', 'opt-out'], [$row['triggerType'], $row['recipient'], $row['status'], $row['failureReason']]);
+
+	}//end testAReminderTheRecipientOptedOutOfIsSkippedAndAuditedAsOptOut()
+
+	/**
+	 * Scenario: when the email adapter accepts the notification, the customer rule sends one email to the guest and no SMS fallback.
+	 *
+	 * @return void
+	 */
+	public function testAnAcceptedEmailIsSentOnceToTheGuestWithoutSmsFallback(): void {
+		$service = $this->service(httpStatus: 202);
+		$this->rows['BookingNotificationTrigger'] = [$this->trigger(overrides: ['recipients' => [['role' => 'customer', 'channels' => ['email', 'sms']]]])];
+
+		$service->evaluateEventTrigger(eventType: 'created', booking: $this->booking());
+
+		self::assertCount(1, $this->posts);
+		self::assertSame(['email', 'ann@example.com'], [$this->posts[0]['channelAdapter'], $this->posts[0]['recipient']]);
+		$audits = array_values(array_filter($this->saves, static fn (array $save): bool => $save[1] === 'NotificationDelivery'));
+		self::assertCount(1, $audits);
+		self::assertSame(['email', 'sent', 0], [$audits[0][2]['channel'], $audits[0][2]['status'], $audits[0][2]['retryCount']]);
+
+	}//end testAnAcceptedEmailIsSentOnceToTheGuestWithoutSmsFallback()
 }//end class
