@@ -117,23 +117,20 @@ class ReserveBalances implements ReserveBalancesInterface {
 	 */
 	public function chain(array $reserve, array $mutations, int $fromYear): array {
 		$opening = $this->opening(reserve: $reserve);
-		$startYear = min($opening['year'], $fromYear);
 		$balance = 0;
-		$lastYear = ($fromYear + self::OVERVIEW_YEARS - 1);
 		$rows = [];
-		for ($year = $startYear; $year <= $lastYear; $year++) {
+		for ($year = min($opening['year'], $fromYear); $year <= ($fromYear + self::OVERVIEW_YEARS - 1); $year++) {
 			// Before its opening year the reserve holds nothing; that year starts from its opening balance.
 			if ($year === $opening['year']) {
 				$balance = self::cents(amount: $opening['amount']);
 			}
 
 			$sums = self::sums(mutations: $mutations, year: $year, realisedOnly: false);
-			$closing = ($balance + $sums['additions'] - $sums['withdrawals']);
 			if ($year >= $fromYear) {
 				$rows[] = $this->yearRow(reserve: $reserve, span: ['year' => $year, 'opening' => $balance], sums: $sums);
 			}
 
-			$balance = $closing;
+			$balance += ($sums['additions'] - $sums['withdrawals']);
 		}
 
 		return $rows;

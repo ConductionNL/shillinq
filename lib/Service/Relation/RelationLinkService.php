@@ -155,12 +155,23 @@ class RelationLinkService implements RelationLinkServiceInterface {
 		self::requireCustomerFree(customer: $customer, payeeId: $payeeId);
 		$this->requirePayeeFree(administrationId: $administrationId, payeeId: $payeeId, customerId: $customerId);
 
-		$fields = self::linkFields(payeeId: $payeeId, matchedOn: $matchedOn, userId: $userId);
+		return $this->writeLink(customerId: $customerId, fields: self::linkFields(payeeId: $payeeId, matchedOn: $matchedOn, userId: $userId));
+
+	}//end link()
+
+	/**
+	 * Patch the link fields onto the customer.
+	 *
+	 * @param string               $customerId The customer.
+	 * @param array<string, mixed> $fields     The link fields.
+	 *
+	 * @return array<string, mixed> The fields as written.
+	 */
+	private function writeLink(string $customerId, array $fields): array {
 		$this->records->patch(schema: 'CustomerMaster', id: $customerId, fields: $fields);
 
 		return $fields;
-
-	}//end link()
+	}//end writeLink()
 
 	/**
 	 * Refuse a customer that is linked to another supplier already.
