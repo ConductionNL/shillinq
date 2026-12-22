@@ -308,23 +308,50 @@ class JointArrangementAllocation implements JointArrangementAllocationInterface 
 				continue;
 			}
 
-			if ((string)($other['keyId'] ?? '') !== (string)$run['keyId']
-				|| (string)($other['periodFrom'] ?? '') !== (string)$run['periodFrom']
-				|| (string)($other['periodTo'] ?? '') !== (string)$run['periodTo']
-				|| in_array((string)($other['state'] ?? ''), self::LOCKED_STATES, true) === false
-			) {
+			if ($this->locksRun(other: $other, run: $run) === false) {
 				continue;
 			}
 
-			$name = trim((string)($other['name'] ?? ''));
-			if ($name === '') {
-				$name = (string)($other['id'] ?? '');
-			}
-
-			throw new DomainException('This key and period already have a confirmed allocation run: ' . $name . '.');
+			throw new DomainException('This key and period already have a confirmed allocation run: ' . $this->runName(run: $other) . '.');
 		}//end foreach
 
 	}//end assertNotLocked()
+
+	/**
+	 * The run's name, falling back to its id.
+	 *
+	 * @param array<string,mixed> $run The stored run.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/specs/bookkeeping-programmabegroting/spec.md
+	 */
+	private function runName(array $run): string {
+		$name = trim((string)($run['name'] ?? ''));
+
+		if ($name === '') {
+			return (string)($run['id'] ?? '');
+		}
+
+		return $name;
+	}//end runName()
+
+	/**
+	 * Whether a stored allocation run is confirmed for the same key and period as the run.
+	 *
+	 * @param array<string,mixed> $other The stored run.
+	 * @param array<string,mixed> $run   The run being checked.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/bookkeeping-programmabegroting/spec.md
+	 */
+	private function locksRun(array $other, array $run): bool {
+		return (string)($other['keyId'] ?? '') === (string)$run['keyId']
+			&& (string)($other['periodFrom'] ?? '') === (string)$run['periodFrom']
+			&& (string)($other['periodTo'] ?? '') === (string)$run['periodTo']
+			&& in_array((string)($other['state'] ?? ''), self::LOCKED_STATES, true) === true;
+	}//end locksRun()
 
 	/**
 	 * The administration's active participants with a share, largest share first.
