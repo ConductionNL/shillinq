@@ -88,12 +88,7 @@ final class SepaPain008Generator implements SepaPain008GeneratorInterface {
 	 * @spec openspec/changes/archive/2026-11-24-receivables-sepa-direct-debit/tasks.md#task-1.2
 	 */
 	public function render(array $batch, array $collections, array $creditor): RenderedFile {
-		$writer = new XMLWriter();
-		$writer->openMemory();
-		$writer->setIndent(true);
-		$writer->setIndentString('  ');
-		$writer->startDocument('1.0', 'UTF-8');
-
+		$writer = $this->openWriter();
 		$messageId = $this->identifier(value: (string)($batch['messageId'] ?? ''), fallback: 'DD-BATCH');
 		$writer->startElementNs(null, 'Document', self::PAIN_NS);
 		$writer->startElement('CstmrDrctDbtInitn');
@@ -114,6 +109,21 @@ final class SepaPain008Generator implements SepaPain008GeneratorInterface {
 		);
 
 	}//end render()
+
+	/**
+	 * An in-memory writer with the XML declaration written.
+	 *
+	 * @return XMLWriter
+	 */
+	private function openWriter(): XMLWriter {
+		$writer = new XMLWriter();
+		$writer->openMemory();
+		$writer->setIndent(true);
+		$writer->setIndentString('  ');
+		$writer->startDocument('1.0', 'UTF-8');
+
+		return $writer;
+	}//end openWriter()
 
 	/**
 	 * The sum of the collection amounts, rounded to cents.
@@ -234,11 +244,23 @@ final class SepaPain008Generator implements SepaPain008GeneratorInterface {
 		$this->writeAgent(writer: $writer, bic: (string)($creditor['bic'] ?? ''));
 		$writer->endElement();
 		$writer->writeElement('ChrgBr', 'SLEV');
+		$this->writeSchemeIdentifier(writer: $writer, identifier: (string)($creditor['creditorIdentifier'] ?? ''));
+	}//end writeCreditor()
+
+	/**
+	 * Write CdtrSchmeId with the creditor identifier under the SEPA scheme.
+	 *
+	 * @param XMLWriter $writer     The open writer.
+	 * @param string    $identifier The creditor identifier.
+	 *
+	 * @return void
+	 */
+	private function writeSchemeIdentifier(XMLWriter $writer, string $identifier): void {
 		$writer->startElement('CdtrSchmeId');
 		$writer->startElement('Id');
 		$writer->startElement('PrvtId');
 		$writer->startElement('Othr');
-		$writer->writeElement('Id', $this->normalise(value: (string)($creditor['creditorIdentifier'] ?? '')));
+		$writer->writeElement('Id', $this->normalise(value: $identifier));
 		$writer->startElement('SchmeNm');
 		$writer->writeElement('Prtry', 'SEPA');
 		$writer->endElement();
@@ -250,7 +272,7 @@ final class SepaPain008Generator implements SepaPain008GeneratorInterface {
 		// End Id.
 		$writer->endElement();
 		// End CdtrSchmeId.
-	}//end writeCreditor()
+	}//end writeSchemeIdentifier()
 
 	/**
 	 * Write one DrctDbtTxInf for a collection.
@@ -267,13 +289,7 @@ final class SepaPain008Generator implements SepaPain008GeneratorInterface {
 		}
 
 		$writer->startElement('DrctDbtTxInf');
-		$writer->startElement('PmtId');
-		$writer->writeElement('EndToEndId', $this->identifier(value: (string)($collection['endToEndId'] ?? ''), fallback: 'NOTPROVIDED'));
-		$writer->endElement();
-		$writer->startElement('InstdAmt');
-		$writer->writeAttribute('Ccy', strtoupper((string)($collection['currency'] ?? 'EUR')));
-		$writer->text($this->money(value: round((float)($collection['amount'] ?? 0), 2)));
-		$writer->endElement();
+		$this->writeTransactionAmount(writer: $writer, collection: $collection);
 		$writer->startElement('DrctDbtTx');
 		$writer->startElement('MndtRltdInf');
 		$writer->writeElement('MndtId', $this->identifier(value: (string)($mandate['mandateReference'] ?? ''), fallback: 'NOTPROVIDED'));
@@ -281,6 +297,39 @@ final class SepaPain008Generator implements SepaPain008GeneratorInterface {
 		$writer->endElement();
 		$writer->endElement();
 		// End DrctDbtTx.
+		$this->writeDebtor(writer: $writer, mandate: $mandate);
+		$this->writeRemittance(writer: $writer, text: (string)($collection['remittanceInfo'] ?? ''));
+		$writer->endElement();
+		// End DrctDbtTxInf.
+	}//end writeTransaction()
+
+	/**
+	 * Write PmtId and InstdAmt of a collection.
+	 *
+	 * @param XMLWriter            $writer     The open writer, inside DrctDbtTxInf.
+	 * @param array<string, mixed> $collection The collection.
+	 *
+	 * @return void
+	 */
+	private function writeTransactionAmount(XMLWriter $writer, array $collection): void {
+		$writer->startElement('PmtId');
+		$writer->writeElement('EndToEndId', $this->identifier(value: (string)($collection['endToEndId'] ?? ''), fallback: 'NOTPROVIDED'));
+		$writer->endElement();
+		$writer->startElement('InstdAmt');
+		$writer->writeAttribute('Ccy', strtoupper((string)($collection['currency'] ?? 'EUR')));
+		$writer->text($this->money(value: round((float)($collection['amount'] ?? 0), 2)));
+		$writer->endElement();
+	}//end writeTransactionAmount()
+
+	/**
+	 * Write the debtor agent, name and account of a mandate.
+	 *
+	 * @param XMLWriter            $writer  The open writer, inside DrctDbtTxInf.
+	 * @param array<string, mixed> $mandate The mandate.
+	 *
+	 * @return void
+	 */
+	private function writeDebtor(XMLWriter $writer, array $mandate): void {
 		$writer->startElement('DbtrAgt');
 		$this->writeAgent(writer: $writer, bic: (string)($mandate['debtorBic'] ?? ''));
 		$writer->endElement();
@@ -290,10 +339,7 @@ final class SepaPain008Generator implements SepaPain008GeneratorInterface {
 		$writer->startElement('DbtrAcct');
 		$this->writeIban(writer: $writer, iban: (string)($mandate['debtorIban'] ?? ''));
 		$writer->endElement();
-		$this->writeRemittance(writer: $writer, text: (string)($collection['remittanceInfo'] ?? ''));
-		$writer->endElement();
-		// End DrctDbtTxInf.
-	}//end writeTransaction()
+	}//end writeDebtor()
 
 	/**
 	 * Write FinInstnId with the BIC, or Othr/Id NOTPROVIDED without one.
