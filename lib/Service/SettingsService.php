@@ -1426,24 +1426,43 @@ class SettingsService implements SettingsServiceInterface {
 	 */
 	private static function deepMergeConfig(array $base, array $overlay): array {
 		foreach ($overlay as $key => $value) {
-			if (is_array($value) === true
-				&& isset($base[$key]) === true
-				&& is_array($base[$key]) === true
-			) {
-				$baseIsList = ($base[$key] === [] || array_keys($base[$key]) === range(0, (count($base[$key]) - 1)));
-				$overlayIsList = ($value === [] || array_keys($value) === range(0, (count($value) - 1)));
-				if ($baseIsList === true && $overlayIsList === true) {
-					$base[$key] = array_merge($base[$key], $value);
-				} else {
-					$base[$key] = self::deepMergeConfig(base: $base[$key], overlay: $value);
-				}
-			} else {
-				$base[$key] = $value;
+			if (is_array($value) === true && isset($base[$key]) === true && is_array($base[$key]) === true) {
+				$base[$key] = self::mergeShared(base: $base[$key], overlay: $value);
+				continue;
 			}
+
+			$base[$key] = $value;
 		}
 
 		return $base;
 	}//end deepMergeConfig()
+
+	/**
+	 * Merge two arrays found under the same key: concatenate lists, union objects.
+	 *
+	 * @param array<mixed> $base    The accumulated value.
+	 * @param array<mixed> $overlay The fragment's value.
+	 *
+	 * @return array<mixed> The merged value.
+	 */
+	private static function mergeShared(array $base, array $overlay): array {
+		if (self::isList(values: $base) === true && self::isList(values: $overlay) === true) {
+			return array_merge($base, $overlay);
+		}
+
+		return self::deepMergeConfig(base: $base, overlay: $overlay);
+	}//end mergeShared()
+
+	/**
+	 * Whether an array is empty or a zero-based list.
+	 *
+	 * @param array<mixed> $values The array.
+	 *
+	 * @return bool
+	 */
+	private static function isList(array $values): bool {
+		return ($values === [] || array_keys($values) === range(0, (count($values) - 1)));
+	}//end isList()
 
 	/**
 	 * Internal implementation for loadConfiguration / loadConfigurationForced.

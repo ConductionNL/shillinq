@@ -277,24 +277,35 @@ class LeaseDisclosureService implements LeaseDisclosureServiceInterface {
 			->findAll(['filters' => ['administrationId' => $administrationId, 'fiscalPeriod' => $fiscalPeriod]]);
 
 		foreach ($rows as $row) {
-			if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
-				$row = $row->jsonSerialize();
-			}
-
-			if (is_array($row) === false
-				|| (string)($row['administrationId'] ?? '') !== $administrationId
-				|| (string)($row['fiscalPeriod'] ?? '') !== $fiscalPeriod
-			) {
-				continue;
-			}
-
-			$id = (string)($row['@self']['id'] ?? ($row['id'] ?? ''));
+			$id = $this->matchingRowId(row: $row, administrationId: $administrationId, fiscalPeriod: $fiscalPeriod);
 			if ($id !== '') {
 				return $id;
 			}
 		}
 
 		return null;
+	}//end storedTableId()
+
+	/**
+	 * The id of a stored row when it belongs to the administration and period, else an empty string.
+	 *
+	 * @param mixed  $row              A row as the object service returned it.
+	 * @param string $administrationId The administration.
+	 * @param string $fiscalPeriod     The period label.
+	 *
+	 * @return string
+	 */
+	private function matchingRowId(mixed $row, string $administrationId, string $fiscalPeriod): string {
+		if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
+			$row = $row->jsonSerialize();
+		}
+
+		$owner = [(string)($row['administrationId'] ?? ''), (string)($row['fiscalPeriod'] ?? '')];
+		if (is_array($row) === false || $owner !== [$administrationId, $fiscalPeriod]) {
+			return '';
+		}
+
+		return (string)($row['@self']['id'] ?? ($row['id'] ?? ''));
 	}//end storedTableId()
 
 	/**
