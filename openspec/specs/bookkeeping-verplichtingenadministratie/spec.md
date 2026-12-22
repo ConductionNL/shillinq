@@ -209,6 +209,7 @@ modify the toetsing engine.
   triggered against the same `bronReferentie`, not deferred to invoice time
 
 #### Scenario: Mandaat override is recorded as an afwijking
+@e2e exclude covered by tests/Unit/Service/Commitment/CommitmentMaterialisationServiceTest.php::testOverrideMandateMaterialisesAndRecordsAfwijking (phpunit)
 
 - GIVEN a commitment materialised under an override mandaat because `vrije_ruimte`
   was insufficient
@@ -279,6 +280,7 @@ action cannot be resolved.
 - AND the 2026 budget for programme 0.4 shows EUR 40,000 free
 
 #### Scenario: A commitment beyond the budget is refused with the reason
+@e2e exclude covered by tests/Unit/Commitment/CommitmentYearEndTest.php::testTheGuardsResolveAndNameTheShortfall (phpunit)
 
 - GIVEN a draft commitment of EUR 80,000 on a budget with EUR 60,000 free
 - WHEN the budget holder presses Verplichting aangaan
@@ -293,6 +295,7 @@ invoiced, and move the amount from outstanding commitments to realised on
 the budget.
 
 #### Scenario: A first invoice reduces what is still committed
+@e2e exclude covered by tests/Unit/Commitment/CommitmentYearEndTest.php::testAnApprovedInvoiceLowersTheCommitment (phpunit)
 
 - GIVEN committed V-2026-0114 of EUR 20,000 from order PO-2026-031
 - WHEN a supplier invoice of EUR 15,000 for PO-2026-031 is approved
@@ -309,6 +312,7 @@ be allowed from every open state. Setting the mark SHALL show the amount
 that will be released and ask for confirmation.
 
 #### Scenario: The last invoice releases EUR 5,000
+@e2e exclude covered by tests/Unit/Commitment/CommitmentYearEndTest.php::testTheLastInvoiceReleasesTheRest (phpunit)
 
 - GIVEN V-2026-0114 with EUR 5,000 remaining after an invoice of EUR 15,000
 - WHEN the buyer marks that invoice as the last one and confirms the release of EUR 5,000
