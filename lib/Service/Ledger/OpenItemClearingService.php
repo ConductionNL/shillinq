@@ -458,31 +458,10 @@ class OpenItemClearingService {
 
 		$lines = [];
 		foreach ($this->rows(schema: 'GLLine', filters: $filters) as $row) {
-			$line = $this->rowPayload(row: $row);
-			$line['id'] = ObjectIdentifier::resolve(saved: $row);
-			if ($line['id'] === '' || (string)($line['clearingGroupId'] ?? '') !== '') {
-				continue;
+			$open = $this->openLine(row: $row, administrationId: $administrationId);
+			if ($open !== null) {
+				$lines[] = $open;
 			}
-
-			$transaction = $this->transaction(transactionId: (string)($line['transactionId'] ?? ''));
-			if ($transaction === null || (string)($transaction['state'] ?? '') !== 'posted') {
-				continue;
-			}
-
-			// The transaction's administration is the source of truth; a line
-			// whose denormalised copy disagrees belongs to another ledger.
-			if ($administrationId !== '' && $this->lineAdministration(line: $line) !== $administrationId) {
-				continue;
-			}
-
-			$lines[] = [
-				'id'          => $line['id'],
-				'date'        => (string)($transaction['postingDate'] ?? ''),
-				'description' => (string)($line['description'] ?? ''),
-				'side'        => (string)($line['side'] ?? ''),
-				'amount'      => (float)($line['amount'] ?? 0),
-				'reference'   => (string)($transaction['sourceReference'] ?? ''),
-			];
 		}
 
 		usort($lines, static fn (array $a, array $b): int => strcmp($a['date'], $b['date']));
@@ -490,6 +469,42 @@ class OpenItemClearingService {
 		return $lines;
 
 	}//end unclearedLines()
+
+	/**
+	 * One GL line as an open item, or null when it is cleared, not on a posted transaction, or in another ledger.
+	 *
+	 * @param mixed  $row              The GLLine row.
+	 * @param string $administrationId The administration to keep, '' for all.
+	 *
+	 * @return array<string, mixed>|null Id, date, description, side, amount and reference, or null.
+	 */
+	private function openLine(mixed $row, string $administrationId): ?array {
+		$line = $this->rowPayload(row: $row);
+		$line['id'] = ObjectIdentifier::resolve(saved: $row);
+		if ($line['id'] === '' || (string)($line['clearingGroupId'] ?? '') !== '') {
+			return null;
+		}
+
+		$transaction = $this->transaction(transactionId: (string)($line['transactionId'] ?? ''));
+		if ($transaction === null || (string)($transaction['state'] ?? '') !== 'posted') {
+			return null;
+		}
+
+		// The transaction's administration is the source of truth; a line
+		// whose denormalised copy disagrees belongs to another ledger.
+		if ($administrationId !== '' && $this->lineAdministration(line: $line) !== $administrationId) {
+			return null;
+		}
+
+		return [
+			'id'          => $line['id'],
+			'date'        => (string)($transaction['postingDate'] ?? ''),
+			'description' => (string)($line['description'] ?? ''),
+			'side'        => (string)($line['side'] ?? ''),
+			'amount'      => (float)($line['amount'] ?? 0),
+			'reference'   => (string)($transaction['sourceReference'] ?? ''),
+		];
+	}//end openLine()
 
 	/**
 	 * The account's groups that do not net to zero or were reopened.
