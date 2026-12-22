@@ -182,21 +182,6 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 	private ?VatLineStamper $vatStamper = null;
 
 	/**
-	 * The snapshot fields a foreign-currency line carries onto its GL line.
-	 *
-	 * @var array<int,string>
-	 */
-	private const FX_FIELDS = [
-		'transactionAmount',
-		'transactionCurrency',
-		'baseCurrencyAmount',
-		'baseCurrency',
-		'fxRate',
-		'fxRateSource',
-		'fxRateDate',
-	];
-
-	/**
 	 * The posting being booked at a rate: its currency, the administration's
 	 * base currency, the booking date and the administration.
 	 *
@@ -300,12 +285,10 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 
 		$header = $this->postedHeader(header: $posting['header'], object: $objectData, sourceReference: $sourceReference);
 
-		$booked = $this->bookAtRate(
+		['lines' => $lines, 'header' => $header] = $this->bookAtRate(
 			booking: ['lines' => $lines, 'header' => $header, 'keepBalanced' => $keepBalanced],
 			currency: strtoupper(trim((string)($objectData['currency'] ?? '')))
 		);
-		$lines  = $booked['lines'];
-		$header = $booked['header'];
 
 		$header['periodId'] = $this->periodId(object: $objectData, postingDate: (string)$header['postingDate']);
 		$header = (new PostingStamps())->applyNow(transaction: $header, user: $this->actor());
@@ -454,7 +437,7 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 			}
 
 			// A rate typed on the line wins over the booking-date rate (REQ-BFX-003).
-			$mapped = array_merge($mapped, self::typedRateFields(line: $line));
+			$mapped = array_merge($mapped, TypedFxRate::fieldsOf(line: $line));
 			array_push($lines, ...$this->splitJournalLine(mapped: $mapped, line: $line, shares: $shares));
 		}//end foreach
 
@@ -510,7 +493,7 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 		}
 
 		// The shares keep the line's dimensions and typed rate.
-		$carried = array_intersect_key($mapped, array_flip(self::LINE_DIMENSIONS)) + self::typedRateFields(line: $line);
+		$carried = array_intersect_key($mapped, array_flip(self::LINE_DIMENSIONS)) + TypedFxRate::fieldsOf(line: $line);
 		return array_map(static fn (array $posting): array => $posting + $carried, $out);
 	}//end splitJournalLine()
 
@@ -950,67 +933,10 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 			return null;
 		}
 
-		self::assertTypedRate(line: $line, number: $number);
+		TypedFxRate::assertValid(line: $line, number: $number);
 		return ['rate' => (float)$line['typedFxRate'], 'source' => 'manual', 'date' => $this->booking['date']];
 
 	}//end typedRate()
-
-	/**
-	 * Refuse a typed rate that is not a positive number or has no reason.
-	 *
-	 * @param array<string,mixed> $line   The line, carrying `typedFxRate`.
-	 * @param int                 $number Its 1-based position, for the message.
-	 *
-	 * @return void
-	 *
-	 * @throws RuntimeException When the typed rate is not positive or has no reason.
-	 *
-	 * @spec openspec/changes/archive/2026-11-24-banking-fx-at-booking/tasks.md#task-2.2
-	 */
-	private static function assertTypedRate(array $line, int $number): void {
-		if (is_numeric($line['typedFxRate']) === false || (float)$line['typedFxRate'] <= 0.0) {
-			throw new RuntimeException(sprintf('The exchange rate typed on line %d must be a positive number.', $number));
-		}
-
-		if (trim((string)($line['fxRateReason'] ?? '')) === '') {
-			throw new RuntimeException(sprintf('The exchange rate typed on line %d needs a reason.', $number));
-		}
-
-	}//end assertTypedRate()
-
-	/**
-	 * The typed-rate fields a journal-entry line carries to booking, or none.
-	 *
-	 * @param array<string,mixed> $line The journal-entry line.
-	 *
-	 * @return array<string,mixed> `typedFxRate` and `fxRateReason`, or empty when no rate is typed.
-	 *
-	 * @spec openspec/changes/archive/2026-11-24-banking-fx-at-booking/tasks.md#task-2.2
-	 */
-	private static function typedRateFields(array $line): array {
-		$rate = ($line['fxRate'] ?? null);
-		if ($rate === null || $rate === '') {
-			return [];
-		}
-
-		return ['typedFxRate' => $rate, 'fxRateReason' => (string)($line['fxRateReason'] ?? '')];
-
-	}//end typedRateFields()
-
-	/**
-	 * The rate snapshot columns a booked line writes onto its GL line.
-	 *
-	 * @param array<string,mixed> $line The booked line.
-	 *
-	 * @return array<string,mixed>
-	 *
-	 * @spec openspec/changes/archive/2026-11-24-banking-fx-at-booking/tasks.md#task-2.1
-	 */
-	private static function fxColumns(array $line): array {
-		$fx = array_intersect_key((array)($line['fx'] ?? []), array_flip(self::FX_FIELDS));
-		return array_filter($fx, static fn (mixed $value): bool => $value !== null);
-
-	}//end fxColumns()
 
 	/**
 	 * Refuse when the base amounts no longer balance after rounding, naming the difference.
@@ -1271,7 +1197,7 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 					}
 				}
 
-				$row = array_merge($row, self::fxColumns(line: $line));
+				$row = array_merge($row, TypedFxRate::columnsOf(line: $line));
 
 				if (isset($line['subLedgerType']) === true) {
 					$row['subLedgerType'] = (string)$line['subLedgerType'];

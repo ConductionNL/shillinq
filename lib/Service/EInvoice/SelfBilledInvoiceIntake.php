@@ -222,7 +222,11 @@ class SelfBilledInvoiceIntake implements SelfBilledInvoiceIntakeInterface {
 			return $this->refuse(received: $received, cause: ['document' => $document, 'reason' => $gap, 'administrationId' => $administrationId]);
 		}
 
-		$existing = $this->existingDraft(received: $received, match: ['administrationId' => $administrationId, 'customer' => $customer, 'document' => $document]);
+		$existing = $this->existingDraft(received: $received, match: [
+			'administrationId' => $administrationId,
+			'customer' => $customer,
+			'document' => $document,
+		]);
 		if ($existing !== null) {
 			return ['result' => 'duplicate', 'id' => (string)($existing['id'] ?? '')];
 		}
@@ -409,7 +413,8 @@ class SelfBilledInvoiceIntake implements SelfBilledInvoiceIntakeInterface {
 	 * A repeated delivery of the same refused document is recorded once.
 	 *
 	 * @param InboundDocument     $received The delivery.
-	 * @param array<string,mixed> $cause    Keys: document (the parsed document, empty when unreadable), reason (key into {@see self::REASONS}), administrationId (the administration, when one matched; optional).
+	 * @param array<string,mixed> $cause    Keys: document (the parsed document, empty when unreadable), reason (key into {@see self::REASONS}),
+	 *                                      administrationId (the administration, when one matched; optional).
 	 *
 	 * @return array{result:string,reason:string,id?:string}
 	 */

@@ -743,7 +743,11 @@ class SettingsService implements SettingsServiceInterface {
 		// Confirm the administration exists before granting anything, by the
 		// administrationCode — a real JSON property, and therefore filterable.
 		// Filtering on `id` here would match nothing (see findAdministration()).
-		$administrations = $this->findOneRecord(objectService: $objectService, query: ['register' => $registerSlug, 'schema' => 'Administration', 'filters' => ['administrationCode' => $administrationCode]]);
+		$administrations = $this->findOneRecord(objectService: $objectService, query: [
+			'register' => $registerSlug,
+			'schema' => 'Administration',
+			'filters' => ['administrationCode' => $administrationCode],
+		]);
 
 		if (empty($administrations) === true) {
 			return ['granted' => false, 'reason' => 'administration not found: ' . $administrationCode];
@@ -754,13 +758,21 @@ class SettingsService implements SettingsServiceInterface {
 		$administrationId = $administrationCode;
 
 		$filters = ['userId' => $userId, 'administrationId' => $administrationId];
-		$existing = $this->findOneRecord(objectService: $objectService, query: ['register' => $registerSlug, 'schema' => 'AdministrationMembership', 'filters' => $filters]);
+		$existing = $this->findOneRecord(objectService: $objectService, query: [
+			'register' => $registerSlug,
+			'schema' => 'AdministrationMembership',
+			'filters' => $filters,
+		]);
 
 		if (empty($existing) === false) {
 			return ['granted' => false, 'reason' => 'already a member', 'administrationId' => $administrationId];
 		}
 
-		$this->saveOwnerMembership(objectService: $objectService, grant: ['registerSlug' => $registerSlug, 'userId' => $userId, 'administrationId' => $administrationId]);
+		$this->saveOwnerMembership(objectService: $objectService, grant: [
+			'registerSlug' => $registerSlug,
+			'userId' => $userId,
+			'administrationId' => $administrationId,
+		]);
 
 		return null;
 	}//end saveDefaultAdministrationMembership()
@@ -769,7 +781,8 @@ class SettingsService implements SettingsServiceInterface {
 	 * Save an owner (`eigenaar`) AdministrationMembership valid from today.
 	 *
 	 * @param mixed                $objectService OpenRegister's ObjectService.
-	 * @param array<string, mixed> $grant         Keys: registerSlug (the register to write to), userId (the member, also recorded as the granter), administrationId (the administration the membership is for).
+	 * @param array<string, mixed> $grant         Keys: registerSlug (the register to write to), userId (the member, also recorded as the granter),
+	 *                                            administrationId (the administration the membership is for).
 	 *
 	 * @return void
 	 *
@@ -980,7 +993,8 @@ class SettingsService implements SettingsServiceInterface {
 	 * Seed every demo FixedAsset and collect the asset UUIDs by assetNumber.
 	 *
 	 * @param mixed                $objectService OpenRegister's ObjectService.
-	 * @param array<string, mixed> $seed          Keys: registerSlug (the register to write to), fixedAssets (FixedAsset rows from the seed file), administrationId (the administrationId to stamp on seeded records).
+	 * @param array<string, mixed> $seed          Keys: registerSlug (the register to write to), fixedAssets (FixedAsset rows from the seed file),
+	 *                                            administrationId (the administrationId to stamp on seeded records).
 	 *
 	 * @return array{seeded: int, skipped: int, uuids: array<string,string>}
 	 *
@@ -1059,7 +1073,8 @@ class SettingsService implements SettingsServiceInterface {
 	 * Find the one record of a schema that matches the given filters.
 	 *
 	 * @param mixed               $objectService OpenRegister's ObjectService.
-	 * @param array<string,mixed> $query         Keys: register (the register to search), schema (the schema to search), filters (the deduplication filters).
+	 * @param array<string,mixed> $query         Keys: register (the register to search), schema (the schema to search), filters (the deduplication
+	 *                                           filters).
 	 *
 	 * @return mixed The findAll result, at most one row.
 	 *
@@ -1089,7 +1104,11 @@ class SettingsService implements SettingsServiceInterface {
 	 */
 	private function seedDemoFixedAsset(mixed $objectService, string $registerSlug, array $asset): array {
 		$filters = ['assetNumber' => $asset['assetNumber'], 'administrationId' => $asset['administrationId']];
-		$existing = $this->findOneRecord(objectService: $objectService, query: ['register' => $registerSlug, 'schema' => 'FixedAsset', 'filters' => $filters]);
+		$existing = $this->findOneRecord(objectService: $objectService, query: [
+			'register' => $registerSlug,
+			'schema' => 'FixedAsset',
+			'filters' => $filters,
+		]);
 
 		if (empty($existing) === false) {
 			// Cache the existing UUID for schedule linking.
@@ -1118,7 +1137,11 @@ class SettingsService implements SettingsServiceInterface {
 	 */
 	private function seedDemoSchedule(mixed $objectService, string $registerSlug, array $schedule): bool {
 		$filters = ['scheduleNumber' => $schedule['scheduleNumber'], 'administrationId' => $schedule['administrationId']];
-		$existing = $this->findOneRecord(objectService: $objectService, query: ['register' => $registerSlug, 'schema' => 'DepreciationSchedule', 'filters' => $filters]);
+		$existing = $this->findOneRecord(objectService: $objectService, query: [
+			'register' => $registerSlug,
+			'schema' => 'DepreciationSchedule',
+			'filters' => $filters,
+		]);
 
 		if (empty($existing) === false) {
 			return false;
@@ -1966,7 +1989,11 @@ class SettingsService implements SettingsServiceInterface {
 				unset($record['_meta']);
 				$record['administrationId'] = $administrationId;
 
-				if ($this->seedWmoRecord(objectService: $objectService, seed: ['registerSlug' => $registerSlug, 'spec' => $spec, 'record' => $record]) === false) {
+				if ($this->seedWmoRecord(objectService: $objectService, seed: [
+					'registerSlug' => $registerSlug,
+					'spec' => $spec,
+					'record' => $record,
+				]) === false) {
 					$totalSkipped++;
 					continue;
 				}
@@ -2031,7 +2058,8 @@ class SettingsService implements SettingsServiceInterface {
 	 * Save one WMO record unless a record with the same natural key already exists.
 	 *
 	 * @param mixed                $objectService OpenRegister's ObjectService.
-	 * @param array<string, mixed> $seed          Keys: registerSlug (the register to write to), spec (the seed file's [schema, records key, dedupe key]), record (the record, already stamped with its administrationId).
+	 * @param array<string, mixed> $seed          Keys: registerSlug (the register to write to), spec (the seed file's [schema, records key, dedupe
+	 *                                            key]), record (the record, already stamped with its administrationId).
 	 *
 	 * @return bool True when the record was saved, false when it already existed.
 	 *

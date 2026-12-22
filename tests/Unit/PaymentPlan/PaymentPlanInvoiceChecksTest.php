@@ -29,9 +29,11 @@ namespace OCA\Shillinq\Tests\Unit\PaymentPlan;
 use OCA\Shillinq\Kernel\Exception\PaymentPlanRefusedException;
 use OCA\Shillinq\PaymentPlan\PaymentPlanInvoiceChecks;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(PaymentPlanInvoiceChecks::class)]
+#[UsesClass(PaymentPlanRefusedException::class)]
 class PaymentPlanInvoiceChecksTest extends TestCase {
 
 	/**

@@ -389,7 +389,8 @@ class StatementCalculator {
 		$lines = [];
 		$total = 0.0;
 		foreach ($this->countingLines(administrationId: $administrationId) as $line) {
-			if (self::inPeriod(line: $line, period: $period) === false || self::inScope(line: $line, scope: ['wanted' => $wanted, 'class' => $class]) === false) {
+			$scope = ['wanted' => $wanted, 'class' => $class];
+			if (self::inPeriod(line: $line, period: $period) === false || self::inScope(line: $line, scope: $scope) === false) {
 				continue;
 			}
 
