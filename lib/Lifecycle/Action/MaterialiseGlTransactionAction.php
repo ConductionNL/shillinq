@@ -285,12 +285,10 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 
 		$header = $this->postedHeader(header: $posting['header'], object: $objectData, sourceReference: $sourceReference);
 
-		$booked = $this->bookAtRate(
+		['lines' => $lines, 'header' => $header] = $this->bookAtRate(
 			booking: ['lines' => $lines, 'header' => $header, 'keepBalanced' => $keepBalanced],
 			currency: strtoupper(trim((string)($objectData['currency'] ?? '')))
 		);
-		$lines  = $booked['lines'];
-		$header = $booked['header'];
 
 		$header['periodId'] = $this->periodId(object: $objectData, postingDate: (string)$header['postingDate']);
 		$header = (new PostingStamps())->applyNow(transaction: $header, user: $this->actor());
