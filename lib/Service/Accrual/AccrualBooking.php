@@ -126,15 +126,15 @@ class AccrualBooking {
 	/**
 	 * Post the reversal of every earlier period's accrual whose rule reverses at the next period's start.
 	 *
-	 * @param string            $administrationId The administration.
-	 * @param string            $periodId         The run's yyyy-mm period; postings of earlier periods reverse.
-	 * @param DateTimeImmutable $asOf             The run time.
+	 * @param string $administrationId The administration.
+	 * @param string $periodId         The run's yyyy-mm period; postings of earlier periods reverse. A reversal is
+	 *                                 dated on that period's first day, not on the run time.
 	 *
 	 * @return int The reversals posted.
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-ledger-period-end/specs/bookkeeping-continuous-close/spec.md#requirement-a-computed-accrual-is-booked-and-reversed-req-lpe-006
 	 */
-	public function reverseDue(string $administrationId, string $periodId, DateTimeImmutable $asOf): int {
+	public function reverseDue(string $administrationId, string $periodId): int {
 		$reversed = 0;
 		foreach ($this->reversingRules(administrationId: $administrationId) as $ruleId => $rule) {
 			$rows = $this->scoped(schema: 'AutoAccrualPosting')->findAll(['filters' => ['ruleId' => $ruleId, 'reversalState' => 'posted']]);

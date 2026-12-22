@@ -61,18 +61,6 @@ class FoldExpensesAndHoursIntoProject implements IRepairStep {
 	use ReadsSourceRowsInBatches;
 
 	/**
-	 * The expense families folded into Project.costLines: source schema,
-	 * costLine discriminator and the name of the mapper method.
-	 *
-	 * @var array<int,array{schema:string,type:string,mapper:string}>
-	 */
-	private const COST_FAMILIES = [
-		['schema' => 'Receipt', 'type' => 'receipt', 'mapper' => 'mapReceipt'],
-		['schema' => 'MileageEntry', 'type' => 'mileage', 'mapper' => 'mapMileage'],
-		['schema' => 'PerDiem', 'type' => 'perdiem', 'mapper' => 'mapPerDiem'],
-	];
-
-	/**
 	 * Constructor.
 	 *
 	 * @param RegisterLocationInterface $settingsService Where the register lives (slug + OpenRegister availability).
@@ -138,7 +126,7 @@ class FoldExpensesAndHoursIntoProject implements IRepairStep {
 			];
 
 			// Fold expense families → costLines.
-			foreach (self::COST_FAMILIES as $family) {
+			foreach ($this->costFamilies() as $family) {
 				$touched = ($this->foldCostFamily(family: $family, fold: $fold) + $touched);
 			}
 
@@ -353,12 +341,26 @@ class FoldExpensesAndHoursIntoProject implements IRepairStep {
 	}//end indexClaims()
 
 	/**
+	 * The expense families folded into Project.costLines: source schema,
+	 * costLine discriminator and the mapper method.
+	 *
+	 * @return array<int,array{schema:string,type:string,mapper:\Closure}>
+	 */
+	private function costFamilies(): array {
+		return [
+			['schema' => 'Receipt', 'type' => 'receipt', 'mapper' => $this->mapReceipt(...)],
+			['schema' => 'MileageEntry', 'type' => 'mileage', 'mapper' => $this->mapMileage(...)],
+			['schema' => 'PerDiem', 'type' => 'perdiem', 'mapper' => $this->mapPerDiem(...)],
+		];
+	}//end costFamilies()
+
+	/**
 	 * Fold one expense family (Receipt / MileageEntry / PerDiem) into the
 	 * owning projects' costLines.
 	 *
-	 * @param array{schema:string,type:string,mapper:string} $family The source schema, the costLine
-	 *                                                               discriminator value and the name of this
-	 *                                                               class's source-row → costLine mapper method.
+	 * @param array{schema:string,type:string,mapper:\Closure} $family The source schema, the costLine
+	 *                                                               discriminator value and this class's
+	 *                                                               source-row → costLine mapper method.
 	 * @param array<string,mixed>                            $fold   The register slug ('register'), the identifier
 	 *                                                               → projectKey index ('byKey'), the claim
 	 *                                                               id/number → projectId index ('claims'),
@@ -371,7 +373,7 @@ class FoldExpensesAndHoursIntoProject implements IRepairStep {
 		$output       = $fold['output'];
 		$registerSlug = (string)$fold['register'];
 		$schema = $family['schema'];
-		$mapper = [$this, $family['mapper']];
+		$mapper = $family['mapper'];
 		$newlyTouched = [];
 
 		try {

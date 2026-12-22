@@ -217,7 +217,7 @@ class SoftCloseExecutor implements SoftCloseExecutorInterface {
 	private function accrualStep(SoftCloseRun $run, array $report): array {
 		$reversals = 0;
 		if ($this->accrualBooking !== null) {
-			$reversals = $this->accrualBooking->reverseDue(administrationId: $run->administrationId, periodId: $run->periodId, asOf: $run->asOf);
+			$reversals = $this->accrualBooking->reverseDue(administrationId: $run->administrationId, periodId: $run->periodId);
 		}
 
 		$accrualResult = $this->runAccrualRules(run: $run);

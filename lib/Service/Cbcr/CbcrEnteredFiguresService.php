@@ -262,7 +262,7 @@ class CbcrEnteredFiguresService {
 	 *
 	 * @throws InvalidArgumentException When the figure is required.
 	 */
-	private function emptyFigure(string $field): ?float {
+	private function emptyFigure(string $field): null {
 		if (in_array($field, self::REQUIRED_FIGURES, true) === true) {
 			throw new InvalidArgumentException($this->l10n->t('Give the figure %s.', [$field]));
 		}

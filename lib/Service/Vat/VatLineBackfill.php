@@ -129,7 +129,8 @@ class VatLineBackfill implements VatLineBackfillInterface {
 	 * Stamp the lines of one transaction.
 	 *
 	 * @param array<string,mixed> $transaction The GLTransaction.
-	 * @param array<string,mixed> $scope       Keys: transactionId (its id), stamper (the VatLineStamper for tariff lookups), register (the register slug).
+	 * @param array<string,mixed> $scope       Keys: transactionId (its id), stamper (the VatLineStamper for tariff lookups), register (the register
+	 *                                         slug).
 	 *
 	 * @return array{stamped:int,unresolved:int}
 	 */
@@ -152,7 +153,8 @@ class VatLineBackfill implements VatLineBackfillInterface {
 	 * The stamp plan of every VAT relevant line of a transaction.
 	 *
 	 * @param array<string,mixed> $scope  Keys: transactionId (the transaction id), register (the register slug).
-	 * @param array<string,mixed> $source Keys: administrationId (its administration), purchaseSource (whether the transaction is a purchase, null when its source does not say).
+	 * @param array<string,mixed> $source Keys: administrationId (its administration), purchaseSource (whether the transaction is a purchase, null
+	 *                                    when its source does not say).
 	 *
 	 * @return list<array<string,mixed>> Plans with the line id and line.
 	 */
@@ -183,7 +185,8 @@ class VatLineBackfill implements VatLineBackfillInterface {
 	 * Stamp every planned line, counting the stamped and the unresolved ones.
 	 *
 	 * @param list<array<string,mixed>> $plans The line plans.
-	 * @param array<string,mixed>       $scope Keys: transactionId (the transaction id), stamper (the VatLineStamper for tariff lookups), register (the register slug).
+	 * @param array<string,mixed>       $scope Keys: transactionId (the transaction id), stamper (the VatLineStamper for tariff lookups), register
+	 *                                         (the register slug).
 	 *
 	 * @return array{stamped:int,unresolved:int}
 	 */
@@ -289,7 +292,8 @@ class VatLineBackfill implements VatLineBackfillInterface {
 	 * The plan of a line that already carries a tariff code.
 	 *
 	 * @param array<string,mixed> $line The GLLine.
-	 * @param array<string,mixed> $tag  Keys: code (its tariff code), vatAccount (the VAT account kind of its account, null when not a VAT account), purchaseSource (whether the transaction is a purchase, null when its source does not say).
+	 * @param array<string,mixed> $tag  Keys: code (its tariff code), vatAccount (the VAT account kind of its account, null when not a VAT account),
+	 *                                  purchaseSource (whether the transaction is a purchase, null when its source does not say).
 	 *
 	 * @return array{code:string,kind:string,purchase:bool}
 	 */

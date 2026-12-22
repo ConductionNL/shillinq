@@ -236,7 +236,8 @@ class WithdrawalService {
 	 * The withdrawal record, with the refund started or recorded as due.
 	 *
 	 * @param array<string, mixed> $appointment The appointment.
-	 * @param array<string, mixed> $request     Keys: deposit (its paid deposit, or null), channel (`portal` or `guest-link`), now (the moment of the withdrawal).
+	 * @param array<string, mixed> $request     Keys: deposit (its paid deposit, or null), channel (`portal` or `guest-link`), now (the moment of
+	 *                                          the withdrawal).
 	 *
 	 * @return array<string, mixed> The record to save.
 	 */
