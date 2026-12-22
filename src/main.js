@@ -38,6 +38,7 @@ import {
 	buildPageFragmentIndex,
 	mergeFullFragmentIntoManifest,
 } from './utils/mergeFragmentIntoManifest.js'
+import { whenLibraryTranslated } from './utils/whenLibraryTranslated.js'
 
 // Must stay first: sets __webpack_public_path__ / __webpack_nonce__ before any
 // other module evaluates — see src/setPublicPath.js.
@@ -91,8 +92,12 @@ registerIcons(appIcons)
 // Shillinq's 12 dashboard pages use stat (6), object-table (2) and chart (4).
 registerBuiltinDashboardWidgets()
 
+// With the app id, a library that reads its strings from shillinq's own
+// l10n/<lang>.js (or fetches only the reader's catalogue) can do so; the
+// mount waits for a returned promise, because t() is not reactive.
+let libraryTranslationsReady = null
 try {
-	registerTranslations()
+	libraryTranslationsReady = registerTranslations({ appId: 'shillinq' })
 } catch (e) {
 	// Non-fatal — lib translations fall back to English source.
 	// eslint-disable-next-line no-console
@@ -352,4 +357,4 @@ const app = createApp({
 app.mixin({ methods: { t, n } })
 app.use(pinia)
 app.use(router)
-app.mount('#shillinq-app')
+whenLibraryTranslated(libraryTranslationsReady, () => app.mount('#shillinq-app'))
