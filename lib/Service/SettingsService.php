@@ -1426,24 +1426,44 @@ class SettingsService implements SettingsServiceInterface {
 	 */
 	private static function deepMergeConfig(array $base, array $overlay): array {
 		foreach ($overlay as $key => $value) {
-			if (is_array($value) === true
-				&& isset($base[$key]) === true
-				&& is_array($base[$key]) === true
-			) {
-				$baseIsList = ($base[$key] === [] || array_keys($base[$key]) === range(0, (count($base[$key]) - 1)));
-				$overlayIsList = ($value === [] || array_keys($value) === range(0, (count($value) - 1)));
-				if ($baseIsList === true && $overlayIsList === true) {
-					$base[$key] = array_merge($base[$key], $value);
-				} else {
-					$base[$key] = self::deepMergeConfig(base: $base[$key], overlay: $value);
-				}
-			} else {
-				$base[$key] = $value;
-			}
+			$base[$key] = self::mergeConfigValue(existing: ($base[$key] ?? null), value: $value);
 		}
 
 		return $base;
 	}//end deepMergeConfig()
+
+	/**
+	 * Merge one overlay value onto the existing one: arrays merge, anything else is replaced.
+	 *
+	 * @param mixed $existing The value in the base config, or null.
+	 * @param mixed $value    The overlay value.
+	 *
+	 * @return mixed The merged value.
+	 */
+	private static function mergeConfigValue(mixed $existing, mixed $value): mixed {
+		if (is_array($value) === false || is_array($existing) === false) {
+			return $value;
+		}
+
+		if (self::isConfigList(items: $existing) === true && self::isConfigList(items: $value) === true) {
+			return array_merge($existing, $value);
+		}
+
+		return self::deepMergeConfig(base: $existing, overlay: $value);
+
+	}//end mergeConfigValue()
+
+	/**
+	 * Whether an array is empty or a zero-based list.
+	 *
+	 * @param array<mixed> $items The array.
+	 *
+	 * @return bool
+	 */
+	private static function isConfigList(array $items): bool {
+		return ($items === [] || array_keys($items) === range(0, (count($items) - 1)));
+
+	}//end isConfigList()
 
 	/**
 	 * Internal implementation for loadConfiguration / loadConfigurationForced.

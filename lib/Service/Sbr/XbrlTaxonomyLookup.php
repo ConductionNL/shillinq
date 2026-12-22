@@ -97,21 +97,69 @@ class XbrlTaxonomyLookup implements XbrlTaxonomyLookupInterface {
 	public static function pick(array $rows, string $entryPoint, string $start, string $end): ?array {
 		$best = null;
 		foreach ($rows as $row) {
-			if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
-				$row = $row->jsonSerialize();
-			}
-
-			if (is_array($row) === false || self::isEffective(row: $row, query: ['entryPoint' => $entryPoint, 'start' => $start, 'end' => $end]) === false) {
+			$row = self::effectiveRow(row: $row, query: ['entryPoint' => $entryPoint, 'start' => $start, 'end' => $end]);
+			if ($row === null) {
 				continue;
 			}
 
-			if ($best === null || substr((string) $row['effectiveDate'], 0, 10) > substr((string) $best['effectiveDate'], 0, 10)) {
+			if (self::isLater(row: $row, best: $best) === true) {
 				$best = $row;
 			}
 		}
 
 		return $best;
 	}//end pick()
+
+	/**
+	 * A stored row as plain data, or null when it is not a record.
+	 *
+	 * @param mixed $row A stored row.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private static function asRow(mixed $row): ?array {
+		if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
+			$row = $row->jsonSerialize();
+		}
+
+		if (is_array($row) === false) {
+			return null;
+		}
+
+		return $row;
+
+	}//end asRow()
+
+	/**
+	 * A stored row as plain data when it is a record effective for the query, else null.
+	 *
+	 * @param mixed                 $row   A stored row.
+	 * @param array<string, string> $query Keys: entryPoint, start, end.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private static function effectiveRow(mixed $row, array $query): ?array {
+		$row = self::asRow(row: $row);
+		if ($row === null || self::isEffective(row: $row, query: $query) === false) {
+			return null;
+		}
+
+		return $row;
+
+	}//end effectiveRow()
+
+	/**
+	 * Whether the row takes effect after the best one so far, by day.
+	 *
+	 * @param array<string, mixed>      $row  The candidate.
+	 * @param array<string, mixed>|null $best The best so far.
+	 *
+	 * @return bool
+	 */
+	private static function isLater(array $row, ?array $best): bool {
+		return $best === null || substr((string) $row['effectiveDate'], 0, 10) > substr((string) $best['effectiveDate'], 0, 10);
+
+	}//end isLater()
 
 	/**
 	 * Whether one record is effective for the period and carries the entry point.

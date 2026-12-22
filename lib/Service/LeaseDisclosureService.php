@@ -276,19 +276,9 @@ class LeaseDisclosureService implements LeaseDisclosureServiceInterface {
 			->setSchema(self::TABLE_SCHEMA)
 			->findAll(['filters' => ['administrationId' => $administrationId, 'fiscalPeriod' => $fiscalPeriod]]);
 
+		$wanted = ['administrationId' => $administrationId, 'fiscalPeriod' => $fiscalPeriod];
 		foreach ($rows as $row) {
-			if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
-				$row = $row->jsonSerialize();
-			}
-
-			if (is_array($row) === false
-				|| (string)($row['administrationId'] ?? '') !== $administrationId
-				|| (string)($row['fiscalPeriod'] ?? '') !== $fiscalPeriod
-			) {
-				continue;
-			}
-
-			$id = (string)($row['@self']['id'] ?? ($row['id'] ?? ''));
+			$id = $this->idOfMatching(row: $row, wanted: $wanted);
 			if ($id !== '') {
 				return $id;
 			}
@@ -296,6 +286,46 @@ class LeaseDisclosureService implements LeaseDisclosureServiceInterface {
 
 		return null;
 	}//end storedTableId()
+
+	/**
+	 * A stored row's id when it carries all the wanted field values, else ''.
+	 *
+	 * @param mixed                $row    A stored row.
+	 * @param array<string,string> $wanted Field values the row must carry.
+	 *
+	 * @return string
+	 */
+	private function idOfMatching(mixed $row, array $wanted): string {
+		if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
+			$row = $row->jsonSerialize();
+		}
+
+		if (is_array($row) === false || $this->carries(row: $row, wanted: $wanted) === false) {
+			return '';
+		}
+
+		return (string)($row['@self']['id'] ?? ($row['id'] ?? ''));
+
+	}//end idOfMatching()
+
+	/**
+	 * Whether the row holds every wanted field value.
+	 *
+	 * @param array<string,mixed>  $row    A stored row.
+	 * @param array<string,string> $wanted Field values the row must carry.
+	 *
+	 * @return bool
+	 */
+	private function carries(array $row, array $wanted): bool {
+		foreach ($wanted as $field => $value) {
+			if ((string)($row[$field] ?? '') !== $value) {
+				return false;
+			}
+		}
+
+		return true;
+
+	}//end carries()
 
 	/**
 	 * Aggregate the quantitative disclosure figures from a set of leases (REQ-LD-001..005).

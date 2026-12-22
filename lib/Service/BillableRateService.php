@@ -314,7 +314,7 @@ final class BillableRateService {
 		$personId = $lookup['personId'];
 		$projectId = $lookup['projectId'];
 		$administrationId = $lookup['administrationId'];
-		if ($personId === '' || $projectId === '' || $administrationId === '') {
+		if (in_array('', [$personId, $projectId, $administrationId], true) === true) {
 			return null;
 		}
 
@@ -323,16 +323,28 @@ final class BillableRateService {
 			filters: ['personId' => $personId, 'projectId' => $projectId, 'administrationId' => $administrationId]
 		);
 		foreach ($rows as $row) {
-			if ((string)($row['personId'] ?? '') === $personId
-				&& (string)($row['projectId'] ?? '') === $projectId
-				&& $this->covers(window: [(string)($row['startDate'] ?? ''), (string)($row['endDate'] ?? '')], date: $lookup['date']) === true
-			) {
+			if ($this->isAssignedFor(row: $row, lookup: $lookup) === true) {
 				return $row;
 			}
 		}
 
 		return null;
 	}//end assignment()
+
+	/**
+	 * Whether an assignment row is for the person and project and covers the date.
+	 *
+	 * @param array<string, mixed> $row    The assignment row.
+	 * @param array<string, mixed> $lookup The lookup (personId, projectId, date).
+	 *
+	 * @return bool
+	 */
+	private function isAssignedFor(array $row, array $lookup): bool {
+		return (string)($row['personId'] ?? '') === $lookup['personId']
+			&& (string)($row['projectId'] ?? '') === $lookup['projectId']
+			&& $this->covers(window: [(string)($row['startDate'] ?? ''), (string)($row['endDate'] ?? '')], date: $lookup['date']) === true;
+
+	}//end isAssignedFor()
 
 	/**
 	 * The rate card template the assignment names, in this administration only.
