@@ -56,6 +56,20 @@ class AccountingSourceReader {
 	public const MAX_PAGES = 200;
 
 	/**
+	 * The pull command's `reads` value for a page that reads the ledgers, relations and mutations.
+	 *
+	 * @var string
+	 */
+	public const READS_ALL = 'all';
+
+	/**
+	 * The pull command's `reads` value for a later page: the mutations only.
+	 *
+	 * @var string
+	 */
+	public const READS_MUTATIONS = 'mutations';
+
+	/**
 	 * The journal id the pulled mutations are staged under.
 	 *
 	 * @var string
@@ -163,6 +177,22 @@ class AccountingSourceReader {
 		return max(0, (int)($batch['pageLimit'] ?? 0));
 
 	}//end pageLimitOf()
+
+	/**
+	 * What a page reads: everything on the first, the mutations only once the ledgers and relations are read.
+	 *
+	 * @param array<string,mixed> $batch The batch, `masterDataRead` set after its first page.
+	 *
+	 * @return string The pull command's `reads` value.
+	 */
+	private static function readsOf(array $batch): string {
+		if (($batch['masterDataRead'] ?? false) === true) {
+			return self::READS_MUTATIONS;
+		}
+
+		return self::READS_ALL;
+
+	}//end readsOf()
 
 	/**
 	 * The structure with one page's answer taken in.
@@ -277,7 +307,7 @@ class AccountingSourceReader {
 			substr((string)($batch['periodTo'] ?? ''), 0, 10),
 			(string)($batch['id'] ?? ''),
 			self::pageLimitOf(batch: $batch),
-			($batch['masterDataRead'] ?? false) !== true
+			self::readsOf(batch: $batch)
 		);
 		$this->eventDispatcher->dispatchTyped($event);
 		return $event;
