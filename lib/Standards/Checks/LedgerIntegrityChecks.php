@@ -419,16 +419,27 @@ final class LedgerIntegrityChecks implements CheckProvider {
 		}
 
 		foreach ($lines as $line) {
-			$hasAccount = trim((string)($line['accountNumber'] ?? '')) !== '';
-			$sided = in_array(($line['side'] ?? ''), ['debit', 'credit'], true);
-			$hasAmount = is_numeric(($line['amount'] ?? null)) === true;
-			if ($hasAccount === false || $sided === false || $hasAmount === false) {
+			if (self::fecLineComplete(line: $line) === false) {
 				return false;
 			}
 		}
 
 		return true;
 	}//end fecFieldsPresent()
+
+	/**
+	 * Whether one journal line carries an account, a side and a numeric amount.
+	 *
+	 * @param array<string,mixed> $line The journal line.
+	 *
+	 * @return bool
+	 */
+	private static function fecLineComplete(array $line): bool {
+		$hasAccount = trim((string)($line['accountNumber'] ?? '')) !== '';
+		$sided = in_array(($line['side'] ?? ''), ['debit', 'credit'], true);
+		$hasAmount = is_numeric(($line['amount'] ?? null)) === true;
+		return $hasAccount === true && $sided === true && $hasAmount === true;
+	}//end fecLineComplete()
 
 	/**
 	 * Retention: the retentionUntil date is at least $years after the posting date

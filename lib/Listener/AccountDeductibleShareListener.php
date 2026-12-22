@@ -136,6 +136,18 @@ class AccountDeductibleShareListener implements IEventListener {
 			return null;
 		}
 
+		return self::privateShareViolation(account: $account, number: $number);
+	}//end violation()
+
+	/**
+	 * Refuse a partly deductible account without a usable private-share account.
+	 *
+	 * @param array<string,mixed> $account The account.
+	 * @param string              $number  The account number.
+	 *
+	 * @return string|null The refusal message, or null.
+	 */
+	private static function privateShareViolation(array $account, string $number): string|null {
 		$private = trim((string)($account['privateShareAccountNumber'] ?? ''));
 		if ($private === '') {
 			return sprintf('Account %s is less than 100 percent deductible, so it needs a private-share account.', $number);
@@ -146,5 +158,5 @@ class AccountDeductibleShareListener implements IEventListener {
 		}
 
 		return null;
-	}//end violation()
+	}//end privateShareViolation()
 }//end class
