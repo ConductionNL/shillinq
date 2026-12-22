@@ -8971,6 +8971,7 @@ OC.L10N.register(
         "Account for refunds": "Rekening voor terugbetalingen",
         "Payment term": "Betaaltermijn",
         "{value} days · iDEAL or bank transfer": "{value} dagen · iDEAL of overmaken",
+        "{value} days": "{value} dagen",
         "Contact details": "Contactgegevens",
         "German": "Duits",
         "French": "Frans",
