@@ -278,21 +278,36 @@ class BcfClaimService implements BcfClaimServiceInterface {
 			return $row;
 		}
 
-		if (is_object($row) === true && method_exists($row, 'getObject') === true) {
-			$payload = (array)$row->getObject();
-			if (isset($payload['id']) === false && method_exists($row, 'getUuid') === true && $row->getUuid() !== null) {
-				$payload['id'] = (string)$row->getUuid();
-			}
-
-			return $payload;
+		if (is_object($row) === false) {
+			return [];
 		}
 
-		if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
+		if (method_exists($row, 'getObject') === true) {
+			return self::entityPayload(row: $row);
+		}
+
+		if (method_exists($row, 'jsonSerialize') === true) {
 			return (array)$row->jsonSerialize();
 		}
 
 		return [];
 	}//end rowOf()
+
+	/**
+	 * The payload of an entity row, carrying its uuid as the id when the payload has none.
+	 *
+	 * @param object $row An entity exposing getObject().
+	 *
+	 * @return array<string,mixed> The row's payload.
+	 */
+	private static function entityPayload(object $row): array {
+		$payload = (array)$row->getObject();
+		if (isset($payload['id']) === false && method_exists($row, 'getUuid') === true && $row->getUuid() !== null) {
+			$payload['id'] = (string)$row->getUuid();
+		}
+
+		return $payload;
+	}//end entityPayload()
 
 	/**
 	 * Resolve the configured OpenRegister register slug, defaulting to 'shillinq'.
