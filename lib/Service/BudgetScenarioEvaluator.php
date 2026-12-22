@@ -514,26 +514,42 @@ class BudgetScenarioEvaluator implements BudgetScenarioEvaluatorInterface {
 		}
 
 		foreach ($index['entries'] as $groupIndex => $entry) {
-			$excluded = array_map('strval', ($entry['excludedAccountNumbers'] ?? []));
-			if (in_array($accountNumber, $excluded, true) === true) {
-				continue;
-			}
-
-			$included = array_map('strval', ($entry['includedAccountNumbers'] ?? []));
-			if (in_array($accountNumber, $included, true) === true) {
+			if ($this->entryHoldsAccount(accountNumber: $accountNumber, entry: $entry) === true) {
 				return $groupIndex;
-			}
-
-			foreach (($entry['accountRanges'] ?? []) as $range) {
-				if ($this->inRange(accountNumber: $accountNumber, range: $range) === true) {
-					return $groupIndex;
-				}
 			}
 		}
 
 		return null;
 
 	}//end resolveLedgerGroupIndexForAccount()
+
+	/**
+	 * Whether one LedgerGroup entry holds an account: not excluded, and included or in a range.
+	 *
+	 * @param string               $accountNumber The account number.
+	 * @param array<string,mixed> $entry         The LedgerGroup entry.
+	 *
+	 * @return bool
+	 */
+	private function entryHoldsAccount(string $accountNumber, array $entry): bool {
+		$excluded = array_map('strval', ($entry['excludedAccountNumbers'] ?? []));
+		if (in_array($accountNumber, $excluded, true) === true) {
+			return false;
+		}
+
+		$included = array_map('strval', ($entry['includedAccountNumbers'] ?? []));
+		if (in_array($accountNumber, $included, true) === true) {
+			return true;
+		}
+
+		foreach (($entry['accountRanges'] ?? []) as $range) {
+			if ($this->inRange(accountNumber: $accountNumber, range: $range) === true) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end entryHoldsAccount()
 
 	/**
 	 * Whether an account number falls inside one range pair, compared

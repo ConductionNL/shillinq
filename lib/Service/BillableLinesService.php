@@ -237,25 +237,52 @@ class BillableLinesService implements BillableLinesServiceInterface {
 			return [];
 		}
 
+		return $this->tickedRows(read: $read, request: $request, projectId: $projectId);
+	}//end tickedHumaniqHours()
+
+	/**
+	 * The ticked hours of a humaniq read, keyed by id.
+	 *
+	 * @param array<string,mixed>      $read      The humaniq answer.
+	 * @param InvoiceGenerationRequest $request   The generation request.
+	 * @param string                   $projectId The project.
+	 *
+	 * @return array<string,array<string,mixed>>
+	 */
+	private function tickedRows(array $read, InvoiceGenerationRequest $request, string $projectId): array {
 		$ticked = array_map('strval', $request->timeEntryIds);
 		$hours = [];
 		foreach ((array)($read['hours'] ?? []) as $hour) {
 			$id = (string)($hour['id'] ?? '');
 			if (in_array($id, $ticked, true) === true && is_numeric($hour['hours'] ?? null) === true) {
-				$hours[$id] = [
-					'id' => $id,
-					'administrationId' => $request->administrationId,
-					'personId' => (string)($hour['person'] ?? ''),
-					'projectId' => $projectId,
-					'date' => (string)($hour['date'] ?? ''),
-					'hours' => (float)$hour['hours'],
-					'description' => (string)($hour['description'] ?? ''),
-				];
+				$hours[$id] = $this->humaniqHourRow(hour: $hour, id: $id, request: $request, projectId: $projectId);
 			}
 		}
 
 		return $hours;
-	}//end tickedHumaniqHours()
+	}//end tickedRows()
+
+	/**
+	 * One humaniq hour as a billable row.
+	 *
+	 * @param array<string,mixed>      $hour      The hour as humaniq returned it.
+	 * @param string                   $id        Its id.
+	 * @param InvoiceGenerationRequest $request   The generation request.
+	 * @param string                   $projectId The project.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function humaniqHourRow(array $hour, string $id, InvoiceGenerationRequest $request, string $projectId): array {
+		return [
+			'id' => $id,
+			'administrationId' => $request->administrationId,
+			'personId' => (string)($hour['person'] ?? ''),
+			'projectId' => $projectId,
+			'date' => (string)($hour['date'] ?? ''),
+			'hours' => (float)$hour['hours'],
+			'description' => (string)($hour['description'] ?? ''),
+		];
+	}//end humaniqHourRow()
 
 	/**
 	 * The billable rate one time entry resolves to, without an audit record.
