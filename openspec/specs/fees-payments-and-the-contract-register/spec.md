@@ -212,3 +212,5 @@ rebuilt here.
 - **GIVEN** a case naming a contract the reader has no access to
 - **WHEN** the case is opened
 - **THEN** the leaf returns not found and no contract fields are shown
+
+@e2e exclude covered by tests/Unit/Integration/ContractLeafProviderTest.php::testAContractTheReaderMayNotSeeIsNotFoundAndLeaksNothing (phpunit)

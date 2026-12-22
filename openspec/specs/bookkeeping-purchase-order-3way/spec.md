@@ -574,6 +574,8 @@ button MUST say so and the order MUST NOT be marked sent.
 - THEN Send by email is disabled with the text that email sending is not configured
 - AND the order stays approved
 
+@e2e exclude covered by tests/Unit/Service/PurchaseOrderPeppolTransmissionTest.php::testWithoutAMailChannelNothingIsClaimed (phpunit)
+
 ### Requirement: The purchase order state follows its declared lifecycle (REQ-PODR-003)
 
 The purchase order service SHALL keep the order's state in the declared
