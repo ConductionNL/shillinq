@@ -410,21 +410,33 @@ class SubjectCostService implements SubjectCostServiceInterface {
 			return $row;
 		}
 
-		if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
-			$serialised = $row->jsonSerialize();
-			if (is_array($serialised) === true) {
-				return $serialised;
-			}
+		if (is_object($row) === false) {
+			return null;
 		}
 
-		if (is_object($row) === true && method_exists($row, 'getObject') === true) {
-			$object = $row->getObject();
-			if (is_array($object) === true) {
-				return $object;
-			}
+		return $this->objectArray(row: $row, method: 'jsonSerialize') ?? $this->objectArray(row: $row, method: 'getObject');
+	}//end toArray()
+
+	/**
+	 * The array a method of an object returns, or null when the method is absent or returns something else.
+	 *
+	 * @param object $row    The object.
+	 * @param string $method The method to call.
+	 *
+	 * @return array<string,mixed>|null
+	 */
+	private function objectArray(object $row, string $method): ?array {
+		if (method_exists($row, $method) === false) {
+			return null;
+		}
+
+		$value = $row->$method();
+
+		if (is_array($value) === true) {
+			return $value;
 		}
 
 		return null;
-	}//end toArray()
+	}//end objectArray()
 
 }//end class
