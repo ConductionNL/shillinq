@@ -296,13 +296,7 @@ class DirectDebitBatchService implements DirectDebitBatchServiceInterface {
 	private function mandateFor(array $invoice, array $mandates, array $customers): ?array {
 		$mandateId = trim((string)($invoice['directDebitMandateId'] ?? ''));
 		if ($mandateId === '') {
-			$customerId = trim((string)($invoice['customerId'] ?? ''));
-			foreach ($customers as $customer) {
-				if ($customerId !== '' && ((string)($customer['id'] ?? '') === $customerId || (string)($customer['customerId'] ?? '') === $customerId)) {
-					$mandateId = trim((string)($customer['defaultMandateId'] ?? ''));
-					break;
-				}
-			}
+			$mandateId = $this->defaultMandateId(customerId: trim((string)($invoice['customerId'] ?? '')), customers: $customers);
 		}
 
 		if ($mandateId === '') {
@@ -312,6 +306,28 @@ class DirectDebitBatchService implements DirectDebitBatchServiceInterface {
 		return ($mandates[$mandateId] ?? null);
 
 	}//end mandateFor()
+
+	/**
+	 * The default mandate id of the customer with this id; empty when none is found.
+	 *
+	 * @param string                           $customerId The customer id.
+	 * @param array<int, array<string, mixed>> $customers  The customers.
+	 *
+	 * @return string
+	 */
+	private function defaultMandateId(string $customerId, array $customers): string {
+		if ($customerId === '') {
+			return '';
+		}
+
+		foreach ($customers as $customer) {
+			if ((string)($customer['id'] ?? '') === $customerId || (string)($customer['customerId'] ?? '') === $customerId) {
+				return trim((string)($customer['defaultMandateId'] ?? ''));
+			}
+		}
+
+		return '';
+	}//end defaultMandateId()
 
 	/**
 	 * What is still to be collected on an invoice.

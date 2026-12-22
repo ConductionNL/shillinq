@@ -162,7 +162,7 @@ class VatLineStamper {
 			return $stamp;
 		}
 
-		$box = $this->boxFor(code: $code, kind: $kind, purchase: $purchase, section: (string)($tariff['section'] ?? ''));
+		$box = $this->boxFor(tariff: $tariff, kind: $kind, purchase: $purchase, code: $code);
 		if ($box !== '') {
 			$stamp['vatReturnBox'] = $box;
 		}
@@ -171,16 +171,19 @@ class VatLineStamper {
 	}//end stamp()
 
 	/**
-	 * The return box a stamped line lands in ('' for none).
+	 * The VAT return box a stamped line reports in; empty when it reports in none.
 	 *
-	 * @param string $code     The tariff code.
-	 * @param string $kind     The amount kind, 'base' or 'vat'.
-	 * @param bool   $purchase Whether the line is a purchase.
-	 * @param string $section  The tariff's own section.
+	 * @param array<string,mixed> $tariff   The tariff record.
+	 * @param string              $kind     The amount kind, base or vat.
+	 * @param bool                $purchase Whether the line is on a purchase.
+	 * @param string              $code     The tariff code.
 	 *
 	 * @return string
+	 *
+	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-1.2
 	 */
-	private function boxFor(string $code, string $kind, bool $purchase, string $section): string {
+	private function boxFor(array $tariff, string $kind, bool $purchase, string $code): string {
+		$section = (string)($tariff['section'] ?? '');
 		if ($purchase === false) {
 			return $section;
 		}
@@ -194,7 +197,6 @@ class VatLineStamper {
 		}
 
 		return $section;
-
 	}//end boxFor()
 
 	/**
@@ -378,49 +380,64 @@ class VatLineStamper {
 	 */
 	private function tariff(string $code): ?array {
 		if ($this->tariffs === null) {
-			$this->tariffs = $this->loadTariffs();
+			$this->tariffs = $this->indexRows(rows: $this->findRows(schema: 'VatTariff', query: ['limit' => 500]), key: 'code');
 		}
 
 		return ($this->tariffs[$code] ?? null);
 	}//end tariff()
 
 	/**
-	 * Every stored VAT tariff row, keyed by its code.
+	 * Every row of a schema in the register; empty when the lookup fails.
+	 *
+	 * @param string              $schema The schema name.
+	 * @param array<string,mixed> $query  The findAll query.
+	 *
+	 * @return iterable<mixed>
+	 */
+	private function findRows(string $schema, array $query): iterable {
+		try {
+			return $this->objectService->setRegister($this->register)->setSchema($schema)->findAll($query);
+		} catch (Throwable) {
+			return [];
+		}
+	}//end findRows()
+
+	/**
+	 * The rows as arrays keyed by a non-empty field.
+	 *
+	 * @param iterable<mixed> $rows The rows as the object service returned them.
+	 * @param string          $key  The field to key by.
 	 *
 	 * @return array<string,array<string,mixed>>
 	 */
-	private function loadTariffs(): array {
-		try {
-			$rows = $this->objectService->setRegister($this->register)->setSchema('VatTariff')->findAll(['limit' => 500]);
-		} catch (Throwable) {
-			$rows = [];
-		}
-
-		$tariffs = [];
+	private function indexRows(iterable $rows, string $key): array {
+		$indexed = [];
 		foreach ($rows as $row) {
-			$row = $this->asArray(row: $row);
-			if (is_array($row) === true && (string)($row['code'] ?? '') !== '') {
-				$tariffs[(string)$row['code']] = $row;
+			$row = $this->rowArray(row: $row);
+			if ($row !== null && (string)($row[$key] ?? '') !== '') {
+				$indexed[(string)$row[$key]] = $row;
 			}
 		}
 
-		return $tariffs;
-
-	}//end loadTariffs()
+		return $indexed;
+	}//end indexRows()
 
 	/**
-	 * A stored row as plain data when it is serialisable.
+	 * A register row as an array; null when it is neither an array nor serialisable.
 	 *
-	 * @param mixed $row A stored row.
+	 * @param mixed $row The row as the object service returned it.
 	 *
-	 * @return mixed
+	 * @return array<string,mixed>|null
 	 */
-	private function asArray(mixed $row): mixed {
+	private function rowArray(mixed $row): ?array {
 		if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
-			return $row->jsonSerialize();
+			$row = $row->jsonSerialize();
 		}
 
-		return $row;
+		if (is_array($row) === true) {
+			return $row;
+		}
 
-	}//end asArray()
+		return null;
+	}//end rowArray()
 }//end class

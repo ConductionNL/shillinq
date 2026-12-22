@@ -186,21 +186,16 @@ class CounterSaleService {
 	 * @throws FinancialDocumentActionRefusedException When the line is malformed.
 	 */
 	private static function invoiceLine(mixed $line, int $number): array {
-		$description = '';
-		if (is_array($line) === true) {
-			$description = trim((string)($line['description'] ?? ''));
+		if (is_array($line) === false) {
+			$line = [];
 		}
 
-		$quantity = 0.0;
-		$price = -1.0;
-		$rate = -1.0;
-		if (is_array($line) === true) {
-			$quantity = self::numberOr(value: ($line['quantity'] ?? 1), fallback: 0.0);
-			$price = self::numberOr(value: ($line['unitPrice'] ?? null), fallback: -1.0);
-			$rate = self::numberOr(value: ($line['vatRate'] ?? null), fallback: -1.0);
-		}
+		$description = trim((string)($line['description'] ?? ''));
+		$quantity = self::numberOr(value: ($line['quantity'] ?? 1), fallback: 0.0);
+		$price = self::numberOr(value: ($line['unitPrice'] ?? null), fallback: -1.0);
+		$rate = self::numberOr(value: ($line['vatRate'] ?? null), fallback: -1.0);
 
-		if ($description === '' || mb_strlen($description) > 200 || $quantity <= 0.0 || $price < 0.0 || $rate < 0.0 || $rate > 100.0) {
+		if (self::lineIsValid(description: $description, amounts: [$quantity, $price, $rate]) === false) {
 			throw new FinancialDocumentActionRefusedException(
 				message: sprintf('Line %d needs a description, a quantity above zero, a price and a VAT rate from 0 to 100.', $number),
 				status: 400
@@ -223,6 +218,31 @@ class CounterSaleService {
 			'grossAmount' => $gross,
 		];
 	}//end invoiceLine()
+
+	/**
+	 * Whether a line's description and its quantity, price and VAT rate are within bounds.
+	 *
+	 * @param string       $description The trimmed description.
+	 * @param array<float> $amounts     Quantity, unit price and VAT rate, in that order.
+	 *
+	 * @return bool
+	 */
+	private static function lineIsValid(string $description, array $amounts): bool {
+		return $description !== '' && mb_strlen($description) <= 200 && self::amountsInBounds(amounts: $amounts);
+	}//end lineIsValid()
+
+	/**
+	 * Whether quantity is above zero, price is not negative and the VAT rate is 0 to 100.
+	 *
+	 * @param array<float> $amounts Quantity, unit price and VAT rate, in that order.
+	 *
+	 * @return bool
+	 */
+	private static function amountsInBounds(array $amounts): bool {
+		[$quantity, $price, $rate] = $amounts;
+
+		return $quantity > 0.0 && $price >= 0.0 && $rate >= 0.0 && $rate <= 100.0;
+	}//end amountsInBounds()
 
 	/**
 	 * A number as a float, or the fallback when it is none.

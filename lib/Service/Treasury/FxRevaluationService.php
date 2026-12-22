@@ -536,26 +536,35 @@ class FxRevaluationService {
 			return $row;
 		}
 
-		if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
-			$out = $row->jsonSerialize();
-			if (is_array($out) === true) {
-				return $out;
-			}
-
-			return [];
-		}
-
-		if (is_object($row) === true && method_exists($row, 'getObject') === true) {
-			$out = $row->getObject();
-			if (is_array($out) === true) {
-				return $out;
-			}
-
-			return [];
+		if (is_object($row) === true) {
+			return $this->objectAsArray(row: $row);
 		}
 
 		return [];
 	}//end asArray()
+
+	/**
+	 * An object row as an array, read through jsonSerialize() or getObject().
+	 *
+	 * @param object $row The object row.
+	 *
+	 * @return array<string,mixed> The array (empty when the object offers neither reader).
+	 */
+	private function objectAsArray(object $row): array {
+		foreach (['jsonSerialize', 'getObject'] as $reader) {
+			if (method_exists($row, $reader) === true) {
+				$out = $row->$reader();
+
+				if (is_array($out) === true) {
+					return $out;
+				}
+
+				return [];
+			}
+		}
+
+		return [];
+	}//end objectAsArray()
 
 	/**
 	 * Split a yyyy-mm period id into its calendar-month-end date.

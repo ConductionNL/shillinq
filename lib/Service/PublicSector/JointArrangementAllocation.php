@@ -308,7 +308,7 @@ class JointArrangementAllocation implements JointArrangementAllocationInterface 
 				continue;
 			}
 
-			if ($this->locksSamePeriod(run: $run, other: $other) === false) {
+			if ($this->locksRun(other: $other, run: $run) === false) {
 				continue;
 			}
 
@@ -318,40 +318,40 @@ class JointArrangementAllocation implements JointArrangementAllocationInterface 
 	}//end assertNotLocked()
 
 	/**
-	 * Whether the other run is confirmed for the same key and period.
+	 * The run's name, falling back to its id.
 	 *
-	 * @param array<string,mixed> $run   The run being checked.
-	 * @param array<string,mixed> $other A stored run.
-	 *
-	 * @return bool
-	 */
-	private function locksSamePeriod(array $run, array $other): bool {
-		foreach (['keyId', 'periodFrom', 'periodTo'] as $field) {
-			if ((string)($other[$field] ?? '') !== (string)$run[$field]) {
-				return false;
-			}
-		}
-
-		return in_array((string)($other['state'] ?? ''), self::LOCKED_STATES, true);
-
-	}//end locksSamePeriod()
-
-	/**
-	 * A run's name, or its id when it has none.
-	 *
-	 * @param array<string,mixed> $run The run.
+	 * @param array<string,mixed> $run The stored run.
 	 *
 	 * @return string
+	 *
+	 * @spec openspec/specs/bookkeeping-programmabegroting/spec.md
 	 */
 	private function runName(array $run): string {
 		$name = trim((string)($run['name'] ?? ''));
+
 		if ($name === '') {
 			return (string)($run['id'] ?? '');
 		}
 
 		return $name;
-
 	}//end runName()
+
+	/**
+	 * Whether a stored allocation run is confirmed for the same key and period as the run.
+	 *
+	 * @param array<string,mixed> $other The stored run.
+	 * @param array<string,mixed> $run   The run being checked.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/bookkeeping-programmabegroting/spec.md
+	 */
+	private function locksRun(array $other, array $run): bool {
+		return (string)($other['keyId'] ?? '') === (string)$run['keyId']
+			&& (string)($other['periodFrom'] ?? '') === (string)$run['periodFrom']
+			&& (string)($other['periodTo'] ?? '') === (string)$run['periodTo']
+			&& in_array((string)($other['state'] ?? ''), self::LOCKED_STATES, true) === true;
+	}//end locksRun()
 
 	/**
 	 * The administration's active participants with a share, largest share first.

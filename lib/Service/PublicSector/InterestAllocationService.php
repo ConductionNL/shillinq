@@ -346,18 +346,22 @@ class InterestAllocationService implements InterestAllocationServiceInterface {
 			return null;
 		}
 
-		return ($this->remainingCents(gross: $investment['gross'], schedule: $schedule, year: $year) / 100);
+		$cents = $this->remainingCents(gross: $investment['gross'], schedule: $schedule, year: $year);
+
+		return (max(0, $cents) / 100);
 
 	}//end bookValue()
 
 	/**
-	 * The gross less the schedule's charges before the year, in cents, never below zero.
+	 * The gross amount in cents less every scheduled charge before the year.
 	 *
-	 * @param mixed                   $gross    The gross amount in euros.
-	 * @param array<int|string,mixed> $schedule Charges per year.
-	 * @param int                     $year     The year.
+	 * @param mixed $gross    The gross amount in euros.
+	 * @param array $schedule Charges keyed by year.
+	 * @param int   $year     The year the book value is for.
 	 *
-	 * @return int
+	 * @return int Cents, possibly negative.
+	 *
+	 * @spec openspec/specs/bookkeeping-programmabegroting/spec.md
 	 */
 	private function remainingCents(mixed $gross, array $schedule, int $year): int {
 		$cents = Cents::fromEuros(amount: $gross);
@@ -367,16 +371,17 @@ class InterestAllocationService implements InterestAllocationServiceInterface {
 			}
 		}
 
-		return max(0, $cents);
-
+		return $cents;
 	}//end remainingCents()
 
 	/**
-	 * The investment's capital-charges schedule, its own or a derived one.
+	 * The stored capital-charges schedule, or one built from the depreciation terms.
 	 *
-	 * @param array<string,mixed> $investment The investment.
+	 * @param array<string,mixed> $investment The investment record.
 	 *
-	 * @return array<int|string,mixed>|null Null when no schedule can be derived.
+	 * @return array|null The schedule, null when it cannot be built.
+	 *
+	 * @spec openspec/specs/bookkeeping-programmabegroting/spec.md
 	 */
 	private function scheduleOf(array $investment): ?array {
 		$schedule = (array)($investment['capitalChargesSchedule'] ?? []);
@@ -391,7 +396,6 @@ class InterestAllocationService implements InterestAllocationServiceInterface {
 		}
 
 		return $this->schedule->schedule(gross: (float)$investment['gross'], firstDepreciationYear: $first, depreciationTerm: $term);
-
 	}//end scheduleOf()
 
 	/**

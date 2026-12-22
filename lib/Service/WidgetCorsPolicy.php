@@ -108,23 +108,59 @@ class WidgetCorsPolicy implements WidgetCorsPolicyInterface {
 	 */
 	public function allowedOrigin(string $businessId, string $origin): ?string {
 		$wanted = self::normaliseOrigin(origin: $origin);
-		if ($wanted === null || trim($businessId) === '') {
+		if ($wanted === null) {
 			return null;
 		}
 
-		$key = $this->keys->findActiveKeyByBusinessId(businessId: trim($businessId));
-		if ($key === null || is_array($key['allowedOrigins'] ?? null) === false) {
-			return null;
-		}
-
-		foreach ($key['allowedOrigins'] as $allowed) {
-			if (is_string($allowed) === true && self::normaliseOrigin(origin: $allowed) === $wanted) {
-				return $wanted;
-			}
+		$origins = $this->originsOf(businessId: trim($businessId));
+		if ($origins !== null && $this->listsOrigin(allowedOrigins: $origins, wanted: $wanted) === true) {
+			return $wanted;
 		}
 
 		return null;
 	}//end allowedOrigin()
+
+	/**
+	 * The allowed origins of a business's active key; null when it has no key or none are set.
+	 *
+	 * @param string $businessId The widget's business id.
+	 *
+	 * @return array<int, mixed>|null
+	 *
+	 * @spec openspec/changes/archive/2026-11-24-bookings-messages-and-embedding/specs/bookings-self-service-widget/spec.md#requirement-the-widget-books-from-another-website-req-wsw-011
+	 */
+	private function originsOf(string $businessId): ?array {
+		$key = null;
+		if ($businessId !== '') {
+			$key = $this->keys->findActiveKeyByBusinessId(businessId: $businessId);
+		}
+
+		if ($key === null || is_array($key['allowedOrigins'] ?? null) === false) {
+			return null;
+		}
+
+		return $key['allowedOrigins'];
+	}//end originsOf()
+
+	/**
+	 * Whether a normalised origin is among the key's allowed origins.
+	 *
+	 * @param array<int, mixed> $allowedOrigins The key's allowed origins.
+	 * @param string            $wanted         The normalised request origin.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/archive/2026-11-24-bookings-messages-and-embedding/specs/bookings-self-service-widget/spec.md#requirement-the-widget-books-from-another-website-req-wsw-011
+	 */
+	private function listsOrigin(array $allowedOrigins, string $wanted): bool {
+		foreach ($allowedOrigins as $allowed) {
+			if (is_string($allowed) === true && self::normaliseOrigin(origin: $allowed) === $wanted) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end listsOrigin()
 
 	/**
 	 * Replace the origins of a business's active key; every origin must be valid.

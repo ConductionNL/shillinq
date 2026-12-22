@@ -1426,44 +1426,43 @@ class SettingsService implements SettingsServiceInterface {
 	 */
 	private static function deepMergeConfig(array $base, array $overlay): array {
 		foreach ($overlay as $key => $value) {
-			$base[$key] = self::mergeConfigValue(existing: ($base[$key] ?? null), value: $value);
+			if (is_array($value) === true && isset($base[$key]) === true && is_array($base[$key]) === true) {
+				$base[$key] = self::mergeShared(base: $base[$key], overlay: $value);
+				continue;
+			}
+
+			$base[$key] = $value;
 		}
 
 		return $base;
 	}//end deepMergeConfig()
 
 	/**
-	 * Merge one overlay value onto the existing one: arrays merge, anything else is replaced.
+	 * Merge two arrays found under the same key: concatenate lists, union objects.
 	 *
-	 * @param mixed $existing The value in the base config, or null.
-	 * @param mixed $value    The overlay value.
+	 * @param array<mixed> $base    The accumulated value.
+	 * @param array<mixed> $overlay The fragment's value.
 	 *
-	 * @return mixed The merged value.
+	 * @return array<mixed> The merged value.
 	 */
-	private static function mergeConfigValue(mixed $existing, mixed $value): mixed {
-		if (is_array($value) === false || is_array($existing) === false) {
-			return $value;
+	private static function mergeShared(array $base, array $overlay): array {
+		if (self::isList(values: $base) === true && self::isList(values: $overlay) === true) {
+			return array_merge($base, $overlay);
 		}
 
-		if (self::isConfigList(items: $existing) === true && self::isConfigList(items: $value) === true) {
-			return array_merge($existing, $value);
-		}
-
-		return self::deepMergeConfig(base: $existing, overlay: $value);
-
-	}//end mergeConfigValue()
+		return self::deepMergeConfig(base: $base, overlay: $overlay);
+	}//end mergeShared()
 
 	/**
 	 * Whether an array is empty or a zero-based list.
 	 *
-	 * @param array<mixed> $items The array.
+	 * @param array<mixed> $values The array.
 	 *
 	 * @return bool
 	 */
-	private static function isConfigList(array $items): bool {
-		return ($items === [] || array_keys($items) === range(0, (count($items) - 1)));
-
-	}//end isConfigList()
+	private static function isList(array $values): bool {
+		return ($values === [] || array_keys($values) === range(0, (count($values) - 1)));
+	}//end isList()
 
 	/**
 	 * Internal implementation for loadConfiguration / loadConfigurationForced.
