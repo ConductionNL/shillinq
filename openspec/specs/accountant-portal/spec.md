@@ -119,6 +119,7 @@ other reports in the pack from being delivered; the pack MUST fail only when
 zero reports could be rendered.
 
 #### Scenario: A granted administration's handover pack streams a ZIP with all four reports
+@e2e exclude covered by tests/Unit/Controller/AccountantPortalControllerTest.php::testHandoverPackStreamsZipWithAllReports (phpunit)
 
 - **GIVEN** an accountant with a valid membership for `WERK-001`
 - **WHEN** they request the handover pack for `WERK-001`
