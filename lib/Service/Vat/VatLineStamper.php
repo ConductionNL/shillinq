@@ -162,21 +162,40 @@ class VatLineStamper {
 			return $stamp;
 		}
 
-		$box = (string)($tariff['section'] ?? '');
-		if ($purchase === true && $kind === 'vat') {
-			$box = self::INPUT_VAT_BOX;
-		}
-
-		if ($purchase === true && $kind === 'base' && $this->isReverseCharge(code: $code) === false) {
-			$box = '';
-		}
-
+		$box = $this->boxFor(code: $code, kind: $kind, purchase: $purchase, section: (string)($tariff['section'] ?? ''));
 		if ($box !== '') {
 			$stamp['vatReturnBox'] = $box;
 		}
 
 		return $stamp;
 	}//end stamp()
+
+	/**
+	 * The return box a stamped line lands in ('' for none).
+	 *
+	 * @param string $code     The tariff code.
+	 * @param string $kind     The amount kind, 'base' or 'vat'.
+	 * @param bool   $purchase Whether the line is a purchase.
+	 * @param string $section  The tariff's own section.
+	 *
+	 * @return string
+	 */
+	private function boxFor(string $code, string $kind, bool $purchase, string $section): string {
+		if ($purchase === false) {
+			return $section;
+		}
+
+		if ($kind === 'vat') {
+			return self::INPUT_VAT_BOX;
+		}
+
+		if ($kind === 'base' && $this->isReverseCharge(code: $code) === false) {
+			return '';
+		}
+
+		return $section;
+
+	}//end boxFor()
 
 	/**
 	 * The fields of the line that owes a reverse-charged purchase's VAT: the
@@ -359,24 +378,49 @@ class VatLineStamper {
 	 */
 	private function tariff(string $code): ?array {
 		if ($this->tariffs === null) {
-			$this->tariffs = [];
-			try {
-				$rows = $this->objectService->setRegister($this->register)->setSchema('VatTariff')->findAll(['limit' => 500]);
-			} catch (Throwable) {
-				$rows = [];
-			}
-
-			foreach ($rows as $row) {
-				if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
-					$row = $row->jsonSerialize();
-				}
-
-				if (is_array($row) === true && (string)($row['code'] ?? '') !== '') {
-					$this->tariffs[(string)$row['code']] = $row;
-				}
-			}
+			$this->tariffs = $this->loadTariffs();
 		}
 
 		return ($this->tariffs[$code] ?? null);
 	}//end tariff()
+
+	/**
+	 * Every stored VAT tariff row, keyed by its code.
+	 *
+	 * @return array<string,array<string,mixed>>
+	 */
+	private function loadTariffs(): array {
+		try {
+			$rows = $this->objectService->setRegister($this->register)->setSchema('VatTariff')->findAll(['limit' => 500]);
+		} catch (Throwable) {
+			$rows = [];
+		}
+
+		$tariffs = [];
+		foreach ($rows as $row) {
+			$row = $this->asArray(row: $row);
+			if (is_array($row) === true && (string)($row['code'] ?? '') !== '') {
+				$tariffs[(string)$row['code']] = $row;
+			}
+		}
+
+		return $tariffs;
+
+	}//end loadTariffs()
+
+	/**
+	 * A stored row as plain data when it is serialisable.
+	 *
+	 * @param mixed $row A stored row.
+	 *
+	 * @return mixed
+	 */
+	private function asArray(mixed $row): mixed {
+		if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
+			return $row->jsonSerialize();
+		}
+
+		return $row;
+
+	}//end asArray()
 }//end class

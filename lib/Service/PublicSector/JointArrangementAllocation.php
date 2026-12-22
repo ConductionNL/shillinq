@@ -308,23 +308,50 @@ class JointArrangementAllocation implements JointArrangementAllocationInterface 
 				continue;
 			}
 
-			if ((string)($other['keyId'] ?? '') !== (string)$run['keyId']
-				|| (string)($other['periodFrom'] ?? '') !== (string)$run['periodFrom']
-				|| (string)($other['periodTo'] ?? '') !== (string)$run['periodTo']
-				|| in_array((string)($other['state'] ?? ''), self::LOCKED_STATES, true) === false
-			) {
+			if ($this->locksSamePeriod(run: $run, other: $other) === false) {
 				continue;
 			}
 
-			$name = trim((string)($other['name'] ?? ''));
-			if ($name === '') {
-				$name = (string)($other['id'] ?? '');
-			}
-
-			throw new DomainException('This key and period already have a confirmed allocation run: ' . $name . '.');
+			throw new DomainException('This key and period already have a confirmed allocation run: ' . $this->runName(run: $other) . '.');
 		}//end foreach
 
 	}//end assertNotLocked()
+
+	/**
+	 * Whether the other run is confirmed for the same key and period.
+	 *
+	 * @param array<string,mixed> $run   The run being checked.
+	 * @param array<string,mixed> $other A stored run.
+	 *
+	 * @return bool
+	 */
+	private function locksSamePeriod(array $run, array $other): bool {
+		foreach (['keyId', 'periodFrom', 'periodTo'] as $field) {
+			if ((string)($other[$field] ?? '') !== (string)$run[$field]) {
+				return false;
+			}
+		}
+
+		return in_array((string)($other['state'] ?? ''), self::LOCKED_STATES, true);
+
+	}//end locksSamePeriod()
+
+	/**
+	 * A run's name, or its id when it has none.
+	 *
+	 * @param array<string,mixed> $run The run.
+	 *
+	 * @return string
+	 */
+	private function runName(array $run): string {
+		$name = trim((string)($run['name'] ?? ''));
+		if ($name === '') {
+			return (string)($run['id'] ?? '');
+		}
+
+		return $name;
+
+	}//end runName()
 
 	/**
 	 * The administration's active participants with a share, largest share first.

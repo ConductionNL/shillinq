@@ -341,27 +341,58 @@ class InterestAllocationService implements InterestAllocationServiceInterface {
 			return null;
 		}
 
-		$schedule = (array)($investment['capitalChargesSchedule'] ?? []);
-		if ($schedule === []) {
-			$first = (int)($investment['firstDepreciationYear'] ?? 0);
-			$term = (int)($investment['depreciationTerm'] ?? 0);
-			if ($first <= 0 || $term <= 0) {
-				return null;
-			}
-
-			$schedule = $this->schedule->schedule(gross: (float)$investment['gross'], firstDepreciationYear: $first, depreciationTerm: $term);
+		$schedule = $this->scheduleOf(investment: $investment);
+		if ($schedule === null) {
+			return null;
 		}
 
-		$cents = Cents::fromEuros(amount: $investment['gross']);
+		return ($this->remainingCents(gross: $investment['gross'], schedule: $schedule, year: $year) / 100);
+
+	}//end bookValue()
+
+	/**
+	 * The gross less the schedule's charges before the year, in cents, never below zero.
+	 *
+	 * @param mixed                   $gross    The gross amount in euros.
+	 * @param array<int|string,mixed> $schedule Charges per year.
+	 * @param int                     $year     The year.
+	 *
+	 * @return int
+	 */
+	private function remainingCents(mixed $gross, array $schedule, int $year): int {
+		$cents = Cents::fromEuros(amount: $gross);
 		foreach ($schedule as $scheduleYear => $amount) {
 			if ((int)$scheduleYear < $year) {
 				$cents -= Cents::fromEuros(amount: $amount);
 			}
 		}
 
-		return (max(0, $cents) / 100);
+		return max(0, $cents);
 
-	}//end bookValue()
+	}//end remainingCents()
+
+	/**
+	 * The investment's capital-charges schedule, its own or a derived one.
+	 *
+	 * @param array<string,mixed> $investment The investment.
+	 *
+	 * @return array<int|string,mixed>|null Null when no schedule can be derived.
+	 */
+	private function scheduleOf(array $investment): ?array {
+		$schedule = (array)($investment['capitalChargesSchedule'] ?? []);
+		if ($schedule !== []) {
+			return $schedule;
+		}
+
+		$first = (int)($investment['firstDepreciationYear'] ?? 0);
+		$term = (int)($investment['depreciationTerm'] ?? 0);
+		if ($first <= 0 || $term <= 0) {
+			return null;
+		}
+
+		return $this->schedule->schedule(gross: (float)$investment['gross'], firstDepreciationYear: $first, depreciationTerm: $term);
+
+	}//end scheduleOf()
 
 	/**
 	 * One investment's line.
