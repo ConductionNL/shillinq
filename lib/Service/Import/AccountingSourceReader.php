@@ -132,8 +132,7 @@ class AccountingSourceReader {
 	private function readPages(array $batch, array &$parsed): ?array {
 		$mutations = [];
 		$parsed['complete'] = false;
-		$pages = self::pagesOf(batch: $batch);
-		for ($page = 0; $parsed['complete'] === false && $page < $pages; $page++) {
+		for ($page = 0; $parsed['complete'] === false && $page < self::pagesOf(batch: $batch); $page++) {
 			$answer = $this->pull(batch: $batch, cursor: $parsed['nextCursor']);
 			if (isset($answer['refusal']) === true) {
 				$parsed['findings'][] = self::error(code: 'accounting-source-refused', message: $answer['refusal']);
@@ -143,7 +142,6 @@ class AccountingSourceReader {
 			$mutations = array_merge($mutations, (array)($answer['mutations'] ?? []));
 			$parsed    = self::withPage(parsed: $parsed, answer: $answer);
 			$batch['masterDataRead'] = true;
-			$parsed['complete'] = (($answer['complete'] ?? true) === true);
 		}
 
 		return $mutations;
@@ -195,7 +193,7 @@ class AccountingSourceReader {
 	}//end readsOf()
 
 	/**
-	 * The structure with one page's answer taken in.
+	 * The structure with one page's answer taken in, `complete` set from the page.
 	 *
 	 * @param array<string,mixed> $parsed The structure so far.
 	 * @param array<string,mixed> $answer The page.
@@ -207,6 +205,7 @@ class AccountingSourceReader {
 		$parsed['relations']      = self::merged(known: $parsed['relations'], page: (array)($answer['relations'] ?? []));
 		$parsed['findings']       = array_merge($parsed['findings'], (array)($answer['findings'] ?? []));
 		$parsed['nextCursor']     = (int)($answer['nextCursor'] ?? $parsed['nextCursor']);
+		$parsed['complete']       = (($answer['complete'] ?? true) === true);
 		if (empty($answer['balances']) === false) {
 			$parsed['balances'] = (array)$answer['balances'];
 		}
