@@ -188,3 +188,19 @@ For every period of a parallel run shillinq MUST show, per ledger code, the sour
 - **GIVEN** source and shillinq balances for 2026-11 where code 8000 differs by 10.00 and code 9999 is in the source only
 - **WHEN** the report runs
 - **THEN** 2026-11 does not read reconciled, two accounts are counted as differing, and both codes are listed
+
+### Requirement: REQ-AIM-014 — An accounting-source batch SHALL start at its cursor and MAY be bounded to one page
+
+An ImportBatch MUST be able to store `sourceCursor` (the highest source mutation id it already holds) and `pageLimit`. The pull MUST start after `sourceCursor`. A batch with a `pageLimit` MUST read one page of at most that many mutations, pass the limit to integriq's pull, and report the batch as incomplete when the source holds more. A batch without one reads the whole source, page by page. Only the first page of a read asks for the ledgers and relations; later pages keep the ones already read.
+
+#### Scenario: A bounded first read
+@e2e exclude covered by PHPUnit
+- **GIVEN** an accounting-source batch with `sourceCursor` 500 and `pageLimit` 25
+- **WHEN** it is staged
+- **THEN** one pull is sent, after cursor 500 with page limit 25, its mutations are staged and an incomplete finding names the cursor reached
+
+#### Scenario: A bounded read that reaches the end
+@e2e exclude covered by PHPUnit
+- **GIVEN** an accounting-source batch with a `pageLimit` whose one page completes the source
+- **WHEN** it is staged
+- **THEN** it has no incomplete finding

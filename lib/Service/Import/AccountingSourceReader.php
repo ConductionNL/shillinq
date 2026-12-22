@@ -56,6 +56,20 @@ class AccountingSourceReader {
 	public const MAX_PAGES = 200;
 
 	/**
+	 * The pull command's `reads` value for a page that reads the ledgers, relations and mutations.
+	 *
+	 * @var string
+	 */
+	public const READS_ALL = 'all';
+
+	/**
+	 * The pull command's `reads` value for a later page: the mutations only.
+	 *
+	 * @var string
+	 */
+	public const READS_MUTATIONS = 'mutations';
+
+	/**
 	 * The journal id the pulled mutations are staged under.
 	 *
 	 * @var string
@@ -81,7 +95,11 @@ class AccountingSourceReader {
 	/**
 	 * The parser-shaped structure of the batch's accounting source.
 	 *
-	 * @param array<string,mixed> $batch The batch: sourceConnection, periodFrom, periodTo, sourceCursor.
+	 * A batch with a pageLimit reads one page of at most that many mutations
+	 * after its sourceCursor and stops there: a bounded first read. Only the
+	 * first page asks for the ledgers and relations; later pages keep them.
+	 *
+	 * @param array<string,mixed> $batch The batch: sourceConnection, periodFrom, periodTo, sourceCursor, pageLimit.
 	 *
 	 * @return array<string,mixed> company, ledgerAccounts, relations, openingBalances, journals, findings, balances, nextCursor.
 	 *
@@ -114,7 +132,7 @@ class AccountingSourceReader {
 	private function readPages(array $batch, array &$parsed): ?array {
 		$mutations = [];
 		$parsed['complete'] = false;
-		for ($page = 0; $parsed['complete'] === false && $page < self::MAX_PAGES; $page++) {
+		for ($page = 0; $parsed['complete'] === false && $page < self::pagesOf(batch: $batch); $page++) {
 			$answer = $this->pull(batch: $batch, cursor: $parsed['nextCursor']);
 			if (isset($answer['refusal']) === true) {
 				$parsed['findings'][] = self::error(code: 'accounting-source-refused', message: $answer['refusal']);
@@ -123,7 +141,7 @@ class AccountingSourceReader {
 
 			$mutations = array_merge($mutations, (array)($answer['mutations'] ?? []));
 			$parsed    = self::withPage(parsed: $parsed, answer: $answer);
-			$parsed['complete'] = (($answer['complete'] ?? true) === true);
+			$batch['masterDataRead'] = true;
 		}
 
 		return $mutations;
@@ -131,7 +149,51 @@ class AccountingSourceReader {
 	}//end readPages()
 
 	/**
-	 * The structure with one page's answer taken in.
+	 * How many pages the batch reads: one for a bounded batch, else up to MAX_PAGES.
+	 *
+	 * @param array<string,mixed> $batch The batch.
+	 *
+	 * @return int
+	 */
+	private static function pagesOf(array $batch): int {
+		if (self::pageLimitOf(batch: $batch) > 0) {
+			return 1;
+		}
+
+		return self::MAX_PAGES;
+
+	}//end pagesOf()
+
+	/**
+	 * The batch's page limit, or 0 when it reads the whole source.
+	 *
+	 * @param array<string,mixed> $batch The batch.
+	 *
+	 * @return int
+	 */
+	private static function pageLimitOf(array $batch): int {
+		return max(0, (int)($batch['pageLimit'] ?? 0));
+
+	}//end pageLimitOf()
+
+	/**
+	 * What a page reads: everything on the first, the mutations only once the ledgers and relations are read.
+	 *
+	 * @param array<string,mixed> $batch The batch, `masterDataRead` set after its first page.
+	 *
+	 * @return string The pull command's `reads` value.
+	 */
+	private static function readsOf(array $batch): string {
+		if (($batch['masterDataRead'] ?? false) === true) {
+			return self::READS_MUTATIONS;
+		}
+
+		return self::READS_ALL;
+
+	}//end readsOf()
+
+	/**
+	 * The structure with one page's answer taken in, `complete` set from the page.
 	 *
 	 * @param array<string,mixed> $parsed The structure so far.
 	 * @param array<string,mixed> $answer The page.
@@ -143,6 +205,7 @@ class AccountingSourceReader {
 		$parsed['relations']      = self::merged(known: $parsed['relations'], page: (array)($answer['relations'] ?? []));
 		$parsed['findings']       = array_merge($parsed['findings'], (array)($answer['findings'] ?? []));
 		$parsed['nextCursor']     = (int)($answer['nextCursor'] ?? $parsed['nextCursor']);
+		$parsed['complete']       = (($answer['complete'] ?? true) === true);
 		if (empty($answer['balances']) === false) {
 			$parsed['balances'] = (array)$answer['balances'];
 		}
@@ -241,7 +304,9 @@ class AccountingSourceReader {
 			$cursor,
 			substr((string)($batch['periodFrom'] ?? ''), 0, 10),
 			substr((string)($batch['periodTo'] ?? ''), 0, 10),
-			(string)($batch['id'] ?? '')
+			(string)($batch['id'] ?? ''),
+			self::pageLimitOf(batch: $batch),
+			self::readsOf(batch: $batch)
 		);
 		$this->eventDispatcher->dispatchTyped($event);
 		return $event;
@@ -323,7 +388,7 @@ class AccountingSourceReader {
 	}//end withCompleteness()
 
 	/**
-	 * The finding for a pull that stopped at the page limit before the source said complete.
+	 * The finding for a pull that stopped before the source said complete.
 	 *
 	 * Mutations come in id order, not date order, so an unread page can still
 	 * hold mutations of the batch's period: posting what was read would guess.
@@ -335,7 +400,10 @@ class AccountingSourceReader {
 	private static function incomplete(int $cursor): array {
 		$finding = self::error(
 			code: 'accounting-source-incomplete',
-			message: sprintf('The source was not complete after %d pages; the period may miss mutations.', self::MAX_PAGES)
+			message: sprintf(
+				'The source was not complete when the read stopped (a bounded batch reads one page, any other at most %d); the period may miss mutations.',
+				self::MAX_PAGES
+			)
 		);
 		$finding['context'] = ['nextCursor' => $cursor];
 		return $finding;
