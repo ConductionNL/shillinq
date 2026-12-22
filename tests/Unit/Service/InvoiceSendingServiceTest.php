@@ -297,6 +297,7 @@ class InvoiceSendingServiceTest extends TestCase {
 		$mailed = $service->send(administrationId: 'adm-1', invoiceId: 'inv-1', via: 'email');
 
 		$this->assertSame(InvoiceSendingService::STATUS_SENT, $mailed['status']);
+		$this->assertTrue($this->mailed['attachment']['isPdf'], 'the PDF is what is mailed');
 		$this->assertSame('email', $this->lastSaved()['sending']['sentVia']);
 	}//end testAPeppolCustomerWithoutAParticipantIsOfferedTheMailAndEmailSendsIt()
 
