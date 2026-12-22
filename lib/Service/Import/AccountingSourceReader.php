@@ -49,7 +49,7 @@ class AccountingSourceReader {
 	public const COMMAND_EVENT = 'OCA\Integriq\Event\AccountingSourcePullRequestedEvent';
 
 	/**
-	 * The most pages one stage reads; a longer source finishes on the next stage.
+	 * The most pages one stage reads; a longer source is an error finding, not a silent cut.
 	 *
 	 * @var int
 	 */
@@ -126,6 +126,10 @@ class AccountingSourceReader {
 			$complete  = (($answer['complete'] ?? true) === true);
 		}
 
+		if ($complete === false) {
+			$parsed['findings'][] = self::incomplete(cursor: (int)$parsed['nextCursor']);
+		}
+
 		return $mutations;
 
 	}//end readPages()
@@ -139,14 +143,44 @@ class AccountingSourceReader {
 	 * @return array<string,mixed>
 	 */
 	private static function withPage(array $parsed, array $answer): array {
-		$parsed['ledgerAccounts'] = (array)($answer['ledgerAccounts'] ?? []);
-		$parsed['relations']      = (array)($answer['relations'] ?? []);
-		$parsed['balances']       = (array)($answer['balances'] ?? []);
+		$parsed['ledgerAccounts'] = self::merged(known: $parsed['ledgerAccounts'], page: (array)($answer['ledgerAccounts'] ?? []));
+		$parsed['relations']      = self::merged(known: $parsed['relations'], page: (array)($answer['relations'] ?? []));
 		$parsed['findings']       = array_merge($parsed['findings'], (array)($answer['findings'] ?? []));
 		$parsed['nextCursor']     = (int)($answer['nextCursor'] ?? $parsed['nextCursor']);
+		if (empty($answer['balances']) === false) {
+			$parsed['balances'] = (array)$answer['balances'];
+		}
+
 		return $parsed;
 
 	}//end withPage()
+
+	/**
+	 * The records so far plus a page's records, once each by sourceRef or code.
+	 *
+	 * A source pages its ledgers and relations as well as its mutations, so a
+	 * later page adds to the earlier ones; a record a later page repeats wins.
+	 *
+	 * @param array<int,mixed> $known The records of the earlier pages.
+	 * @param array<int,mixed> $page  The records of this page.
+	 *
+	 * @return array<int,mixed>
+	 */
+	private static function merged(array $known, array $page): array {
+		$byKey = [];
+		foreach (array_merge($known, $page) as $index => $record) {
+			$slot = 'row:' . $index;
+			$key  = (string)(((array)$record)['sourceRef'] ?? (((array)$record)['code'] ?? ''));
+			if ($key !== '') {
+				$slot = 'key:' . $key;
+			}
+
+			$byKey[$slot] = $record;
+		}
+
+		return array_values($byKey);
+
+	}//end merged()
 
 	/**
 	 * The source's balances for one period, without reading its mutations.
@@ -273,6 +307,26 @@ class AccountingSourceReader {
 		return self::error(code: 'accounting-source-absent', message: 'Integriq is not installed or does not offer the accounting-source pull.');
 
 	}//end absent()
+
+	/**
+	 * The finding for a pull that stopped at the page limit before the source said complete.
+	 *
+	 * Mutations come in id order, not date order, so an unread page can still
+	 * hold mutations of the batch's period: posting what was read would guess.
+	 *
+	 * @param int $cursor The cursor the pull reached.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private static function incomplete(int $cursor): array {
+		$finding = self::error(
+			code: 'accounting-source-incomplete',
+			message: sprintf('The source was not complete after %d pages; the period may miss mutations.', self::MAX_PAGES)
+		);
+		$finding['context'] = ['nextCursor' => $cursor];
+		return $finding;
+
+	}//end incomplete()
 
 	/**
 	 * An error finding.

@@ -358,4 +358,112 @@ final class AccountingSourceReaderTest extends TestCase {
 		$this->assertStringContainsString('did not answer', $read['findings'][0]['message']);
 
 	}//end testAnUnansweredPullIsRefused()
+	/**
+	 * A ledger or relation record on a page.
+	 *
+	 * @param string $kind The record kind in the reference.
+	 * @param string $code The code.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private static function record(string $kind, string $code): array {
+		return ['code' => $code, 'name' => $kind . ' ' . $code, 'type' => 'B', 'sourceRef' => 'e-boekhouden:adm:' . $kind . ':' . $code];
+	}//end record()
+
+	/**
+	 * Three pages until complete: the ledgers and relations of every page are kept, once each.
+	 *
+	 * @return void
+	 */
+	public function testAThreePagePullKeepsTheRecordsOfEveryPage(): void {
+		$dispatcher = $this->integriq(
+			[
+				['ledgerAccounts' => [self::record('ledger', '1100')], 'relations' => [self::record('relation', 'C-1')], 'mutations' => [self::mutation(1, '2026-11-02')], 'findings' => [], 'balances' => ['1100' => 10.0], 'nextCursor' => 1, 'complete' => false],
+				['ledgerAccounts' => [self::record('ledger', '8000'), self::record('ledger', '1100')], 'relations' => [self::record('relation', 'C-2')], 'mutations' => [self::mutation(2, '2026-11-03')], 'findings' => [], 'balances' => ['1100' => 20.0], 'nextCursor' => 2, 'complete' => false],
+				['ledgerAccounts' => [], 'relations' => [], 'mutations' => [self::mutation(3, '2026-11-04')], 'findings' => [], 'balances' => [], 'nextCursor' => 3, 'complete' => true],
+			]
+		);
+
+		$read = $this->reader($dispatcher)->read(self::batch());
+
+		$this->assertSame([0, 1, 2], array_map(static fn (FakeAccountingSourcePullEvent $e): int => $e->cursor, $this->sent));
+		$this->assertSame(['1100', '8000'], array_column($read['ledgerAccounts'], 'code'));
+		$this->assertSame(['C-1', 'C-2'], array_column($read['relations'], 'code'));
+		$this->assertSame(['1', '2', '3'], array_column($read['journals'][0]['transactions'], 'transactionId'));
+		$this->assertSame(['1100' => 20.0], $read['balances'], 'an empty last page does not wipe the balances');
+		$this->assertSame(3, $read['nextCursor']);
+		$this->assertSame([], $read['findings']);
+
+	}//end testAThreePagePullKeepsTheRecordsOfEveryPage()
+
+	/**
+	 * The source's own findings reach the staged batch unchanged, from every page.
+	 *
+	 * @return void
+	 */
+	public function testTheSourcesFindingsAreKept(): void {
+		$signRule   = ['severity' => 'warning', 'code' => 'sign-rule-unverified', 'message' => 'Review the side.', 'context' => ['mutation' => '1', 'type' => '2']];
+		$unbalanced = ['severity' => 'error', 'code' => 'unbalanced-mutation', 'message' => 'The rows do not balance.', 'context' => ['mutation' => '2', 'difference' => 0.5]];
+		$dispatcher = $this->integriq(
+			[
+				['mutations' => [self::mutation(1, '2026-11-02')], 'findings' => [$signRule], 'nextCursor' => 1, 'complete' => false],
+				['mutations' => [self::mutation(2, '2026-11-03')], 'findings' => [$unbalanced], 'nextCursor' => 2, 'complete' => true],
+			]
+		);
+
+		$staged = $this->pipeline($this->reader($dispatcher))->stageBatch(self::batch());
+
+		$this->assertContains($signRule, $staged['findings']);
+		$this->assertContains($unbalanced, $staged['findings']);
+
+	}//end testTheSourcesFindingsAreKept()
+
+	/**
+	 * A source still not complete at the page limit is an error, never a silent cut.
+	 *
+	 * @return void
+	 */
+	public function testAPullThatHitsThePageLimitIsAnErrorFinding(): void {
+		$pages = [];
+		for ($page = 1; $page <= AccountingSourceReader::MAX_PAGES; $page++) {
+			$pages[] = ['mutations' => [], 'findings' => [], 'nextCursor' => $page, 'complete' => false];
+		}
+
+		$read = $this->reader($this->integriq($pages))->read(self::batch());
+
+		$this->assertCount(AccountingSourceReader::MAX_PAGES, $this->sent);
+		$this->assertSame(['accounting-source-incomplete'], array_column($read['findings'], 'code'));
+		$this->assertSame(ImportPipelineService::SEVERITY_ERROR, $read['findings'][0]['severity']);
+		$this->assertSame(['nextCursor' => AccountingSourceReader::MAX_PAGES], $read['findings'][0]['context']);
+
+	}//end testAPullThatHitsThePageLimitIsAnErrorFinding()
+
+	/**
+	 * The dry run of a pulled batch counts what it would book and writes nothing.
+	 *
+	 * @return void
+	 */
+	public function testADryRunOfAPulledBatchWritesNothing(): void {
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('has')->willReturn(false);
+		$container->expects($this->never())->method('get');
+		$posting = $this->createMock(ImportPosting::class);
+		$posting->expects($this->never())->method($this->anything());
+		$pipeline = new ImportPipelineService(
+			$container,
+			$this->createMock(LoggerInterface::class),
+			new AuditfileParser(),
+			new ImportBatchGuard(),
+			$posting,
+			$this->reader($this->integriq([['ledgerAccounts' => [self::record('ledger', '1100')], 'mutations' => [self::mutation(1, '2026-11-02')], 'findings' => [], 'nextCursor' => 1, 'complete' => true]]))
+		);
+
+		$batch  = $pipeline->stageBatch(self::batch());
+		$report = $pipeline->dryRun(array_merge(self::batch(), $batch));
+
+		$this->assertSame(1, $batch['stagedCounts']['ledgerAccounts']);
+		$this->assertSame(['openingJournal', 'arOpenItems', 'apOpenItems', 'contacts', 'warnings', 'stagedHash'], array_keys($report));
+		$this->assertCount(1, $this->sent, 'the dry run sends no second pull');
+
+	}//end testADryRunOfAPulledBatchWritesNothing()
 }//end class
