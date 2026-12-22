@@ -249,10 +249,7 @@ final class VatReturnReportGenerator implements ReportGeneratorInterface {
 
 		$draft = null;
 		foreach ($this->loadAll('BtwAangifte', $this->administrationFilter($context)) as $vatReturn) {
-			if ((string)($vatReturn['period'] ?? '') !== $wanted['period']
-				|| (int)($vatReturn['periodYear'] ?? 0) !== $wanted['year']
-				|| ($wanted['period'] !== 'year' && (int)($vatReturn['periodNumber'] ?? 0) !== $wanted['number'])
-			) {
+			if ($this->isReturnOfPeriod(vatReturn: $vatReturn, wanted: $wanted) === false) {
 				continue;
 			}
 
@@ -265,6 +262,22 @@ final class VatReturnReportGenerator implements ReportGeneratorInterface {
 
 		return $draft;
 	}//end preparedReturn()
+
+	/**
+	 * Whether a stored return belongs to the wanted period.
+	 *
+	 * @param array<string,mixed>                          $vatReturn The stored return.
+	 * @param array{period:string,year:int,number:int}|array<string,mixed> $wanted    The wanted period.
+	 *
+	 * @return bool
+	 */
+	private function isReturnOfPeriod(array $vatReturn, array $wanted): bool {
+		if ((string)($vatReturn['period'] ?? '') !== $wanted['period'] || (int)($vatReturn['periodYear'] ?? 0) !== $wanted['year']) {
+			return false;
+		}
+
+		return $wanted['period'] === 'year' || (int)($vatReturn['periodNumber'] ?? 0) === $wanted['number'];
+	}//end isReturnOfPeriod()
 
 	/**
 	 * Read a report period (2026, 2026-Q3 or 2026-07) as the return's period

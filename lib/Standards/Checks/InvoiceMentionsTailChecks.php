@@ -278,26 +278,32 @@ final class InvoiceMentionsTailChecks implements CheckProvider {
 	 * @return bool
 	 */
 	private static function hasCategory(array $o, string $cat): bool {
-		$lines = ($o['invoiceLines'] ?? []);
-		if (is_array($lines) === true) {
-			foreach ($lines as $line) {
-				if (is_array($line) === true && (string)($line['vatCategory'] ?? '') === $cat) {
-					return true;
-				}
-			}
+		return self::listHasCategory(list: ($o['invoiceLines'] ?? []), key: 'vatCategory', cat: $cat)
+			|| self::listHasCategory(list: ($o['vatBreakdown'] ?? []), key: 'category', cat: $cat);
+	}//end hasCategory()
+
+	/**
+	 * Whether any entry of a list carries the category under the given key.
+	 *
+	 * @param mixed  $list The list (anything other than an array has no entries).
+	 * @param string $key  The entry key holding the category.
+	 * @param string $cat  The category to look for.
+	 *
+	 * @return bool
+	 */
+	private static function listHasCategory(mixed $list, string $key, string $cat): bool {
+		if (is_array($list) === false) {
+			return false;
 		}
 
-		$vb = ($o['vatBreakdown'] ?? []);
-		if (is_array($vb) === true) {
-			foreach ($vb as $group) {
-				if (is_array($group) === true && (string)($group['category'] ?? '') === $cat) {
-					return true;
-				}
+		foreach ($list as $entry) {
+			if (is_array($entry) === true && (string)($entry[$key] ?? '') === $cat) {
+				return true;
 			}
 		}
 
 		return false;
-	}//end hasCategory()
+	}//end listHasCategory()
 
 	/**
 	 * A field holds a non-empty value.
