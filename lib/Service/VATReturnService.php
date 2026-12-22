@@ -441,17 +441,21 @@ class VATReturnService implements VATReturnServiceInterface {
 		// REQ-TVRB-003: the representative of a VAT fiscal unity reads the lines of every member too.
 		$unity = $this->unityResolver()->covering(administrationId: $administrationId, startDate: $startDate, endDate: $endDate);
 		$administrationIds = [$administrationId];
-		if ($unity !== null && $unity['role'] === VatFiscalUnityResolver::ROLE_REPRESENTATIVE) {
-			$administrationIds = $unity['administrationIds'];
+		if (($unity['role'] ?? null) === VatFiscalUnityResolver::ROLE_REPRESENTATIVE) {
+			$administrationIds = ($unity['administrationIds'] ?? $administrationIds);
 		}
 
 		$transactions = [];
 		$stampedLines = [];
 		foreach ($administrationIds as $scanned) {
 			$transactions += $this->fetchBookedTransactions(span: ['administrationId' => $scanned] + $window);
-			foreach ($this->fetchStampedLines(administrationId: $scanned) as $line) {
-				$stampedLines[] = ['administrationId' => $scanned] + $line;
-			}
+			$stampedLines = array_merge(
+				$stampedLines,
+				array_map(
+					static fn (array $line): array => ['administrationId' => $scanned] + $line,
+					$this->fetchStampedLines(administrationId: $scanned)
+				)
+			);
 		}
 
 		$tariffs = new VatLineStamper(objectService: $this->objectService, register: $this->register());
@@ -478,9 +482,7 @@ class VATReturnService implements VATReturnServiceInterface {
 
 			[$vatCt, $baseCt] = $this->splitBookedCents(line: $line, cents: $cents);
 
-			if (isset($declarationsByKey[$box]) === false) {
-				$declarationsByKey[$box] = $this->emptyDeclaration(type: $type, taxRate: $taxRate, box: $box);
-			}
+			$declarationsByKey[$box] ??= $this->emptyDeclaration(type: $type, taxRate: $taxRate, box: $box);
 
 			$declarationsByKey[$box]['rates'][number_format($taxRate, 2, '.', '')] = $taxRate;
 			$declarationsByKey[$box]['totalVATAmountCents'] += $vatCt;
@@ -1135,15 +1137,17 @@ class VATReturnService implements VATReturnServiceInterface {
 			return $row;
 		}
 
-		if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
-			$out = $row->jsonSerialize();
-			if (is_array($out) === true) {
-				return $out;
-			}
+		// An ObjectEntity converts through jsonSerialize() first, getObject() second.
+		$converters = [];
+		if (is_object($row) === true) {
+			$converters = array_filter(
+				['jsonSerialize', 'getObject'],
+				static fn (string $method): bool => method_exists($row, $method)
+			);
 		}
 
-		if (is_object($row) === true && method_exists($row, 'getObject') === true) {
-			$out = $row->getObject();
+		foreach ($converters as $method) {
+			$out = $row->{$method}();
 			if (is_array($out) === true) {
 				return $out;
 			}
@@ -1152,7 +1156,7 @@ class VATReturnService implements VATReturnServiceInterface {
 		// UNREACHABLE under the ADR-084 contract, and deliberately kept: both
 		// callers hold an ObjectServiceInterface, whose find()/saveObject() can
 		// only return an ObjectEntityInterface, and that interface DECLARES
-		// getObject(): array — so the branch above always returns. It becomes
+		// getObject(): array — so the loop above always returns. It becomes
 		// reachable again if $objectService is ever widened to an untyped or
 		// duck-typed source, or if ObjectEntityInterface stops declaring
 		// getObject(): array. Cheap tripwire at a type boundary; not dead code

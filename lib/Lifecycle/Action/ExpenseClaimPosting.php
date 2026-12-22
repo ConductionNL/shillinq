@@ -90,6 +90,40 @@ final class ExpenseClaimPosting {
 		$administrationId = (string)($claim['administrationId'] ?? '');
 		$label = 'Expense claim ' . (string)($claim['claimNumber'] ?? $sourceId);
 
+		$lines = array_merge(
+			$this->receiptDebits(claim: $claim, administrationId: $administrationId, label: $label),
+			$this->allowanceDebits(claim: $claim, administrationId: $administrationId, label: $label)
+		);
+
+		if ($lines === []) {
+			throw new RuntimeException("{$label} has no lines to post.");
+		}
+
+		$lines[] = $this->payableCredit(lines: $lines, administrationId: $administrationId, label: $label);
+
+		return [
+			'header' => [
+				'transactionNumber' => (string)($claim['claimNumber'] ?? ('EXP-' . $sourceId)),
+				'postingDate' => (string)($claim['toDate'] ?? date('Y-m-d')),
+				'description' => $label,
+				'journalType' => 'expense-claim',
+			],
+			'lines' => $lines,
+		];
+	}//end map()
+
+	/**
+	 * The expense and input VAT lines of the claim's receipts, in order.
+	 *
+	 * @param array<string, mixed> $claim            The ExpenseClaimEntry.
+	 * @param string               $administrationId The claim's administration, for receipts without one.
+	 * @param string               $label            The claim label.
+	 *
+	 * @return list<array<string, mixed>>
+	 *
+	 * @throws RuntimeException When a line has no account or a receipt does not exist.
+	 */
+	private function receiptDebits(array $claim, string $administrationId, string $label): array {
 		$lines = [];
 		foreach ($this->linked(claim: $claim, field: 'receiptIds', schema: 'Receipt') as $receipt) {
 			$receipt['administrationId'] = (string)($receipt['administrationId'] ?? $administrationId);
@@ -98,6 +132,22 @@ final class ExpenseClaimPosting {
 			}
 		}
 
+		return $lines;
+	}//end receiptDebits()
+
+	/**
+	 * The debit lines of the claim's mileage entries, then of its per diems.
+	 *
+	 * @param array<string, mixed> $claim            The ExpenseClaimEntry.
+	 * @param string               $administrationId The claim's administration.
+	 * @param string               $label            The claim label.
+	 *
+	 * @return list<array<string, mixed>>
+	 *
+	 * @throws RuntimeException When a line has no account or a linked entry does not exist.
+	 */
+	private function allowanceDebits(array $claim, string $administrationId, string $label): array {
+		$lines = [];
 		foreach ($this->linked(claim: $claim, field: 'mileageIds', schema: 'MileageEntry') as $mileage) {
 			$lines[] = $this->debit(
 				answer: $this->accounts->forMileage(administrationId: $administrationId),
@@ -120,32 +170,33 @@ final class ExpenseClaimPosting {
 			);
 		}
 
-		if ($lines === []) {
-			throw new RuntimeException("{$label} has no lines to post.");
-		}
+		return $lines;
+	}//end allowanceDebits()
 
+	/**
+	 * The credit line on the payable account for the total of the debit lines.
+	 *
+	 * @param list<array<string, mixed>> $lines            The debit lines.
+	 * @param string                     $administrationId The claim's administration.
+	 * @param string                     $label            The claim label.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @throws RuntimeException When the payable account cannot be resolved.
+	 */
+	private function payableCredit(array $lines, string $administrationId, string $label): array {
 		$total = 0;
 		foreach ($lines as $line) {
 			$total += (int)$line['cents'];
 		}
 
-		$lines[] = [
+		return [
 			'accountNumber' => $this->account(answer: $this->accounts->payable(administrationId: $administrationId)),
 			'side' => 'credit',
 			'cents' => $total,
 			'description' => $label,
 		];
-
-		return [
-			'header' => [
-				'transactionNumber' => (string)($claim['claimNumber'] ?? ('EXP-' . $sourceId)),
-				'postingDate' => (string)($claim['toDate'] ?? date('Y-m-d')),
-				'description' => $label,
-				'journalType' => 'expense-claim',
-			],
-			'lines' => $lines,
-		];
-	}//end map()
+	}//end payableCredit()
 
 	/**
 	 * The expense line of a receipt, and its input VAT line when its category
@@ -295,7 +346,7 @@ final class ExpenseClaimPosting {
 	private function category(array $receipt): array {
 		$code = trim((string)($receipt['category'] ?? ''));
 		$administrationId = (string)($receipt['administrationId'] ?? '');
-		if ($code === '' || $code === ExpenseAccountResolver::UNCATEGORISED || $administrationId === '') {
+		if ($this->isCategorised(code: $code, administrationId: $administrationId) === false) {
 			return [];
 		}
 
@@ -304,13 +355,40 @@ final class ExpenseClaimPosting {
 		);
 		foreach ($rows as $row) {
 			$record = ObjectIdentifier::recordWithId(candidate: $row);
-			if ($record !== null && (string)($record['code'] ?? '') === $code && (string)($record['administrationId'] ?? '') === $administrationId) {
+			if ($this->isCategoryOf(record: $record, code: $code, administrationId: $administrationId) === true) {
 				return $record;
 			}
 		}
 
 		return [];
 	}//end category()
+
+	/**
+	 * Whether a receipt's category code and administration can name an expense category.
+	 *
+	 * @param string $code             The trimmed category code.
+	 * @param string $administrationId The receipt's administration.
+	 *
+	 * @return bool
+	 */
+	private function isCategorised(string $code, string $administrationId): bool {
+		return $code !== '' && $code !== ExpenseAccountResolver::UNCATEGORISED && $administrationId !== '';
+	}//end isCategorised()
+
+	/**
+	 * Whether a found record is the expense category with this code in this administration.
+	 *
+	 * @param array<string, mixed>|null $record           The found record.
+	 * @param string                    $code             The category code.
+	 * @param string                    $administrationId The administration.
+	 *
+	 * @return bool
+	 *
+	 * @psalm-assert-if-true array<string, mixed> $record
+	 */
+	private function isCategoryOf(?array $record, string $code, string $administrationId): bool {
+		return $record !== null && (string)($record['code'] ?? '') === $code && (string)($record['administrationId'] ?? '') === $administrationId;
+	}//end isCategoryOf()
 
 	/**
 	 * A line description from the item, else the fallback.

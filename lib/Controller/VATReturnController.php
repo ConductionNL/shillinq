@@ -303,11 +303,32 @@ class VATReturnController extends Controller {
 			return $refusal;
 		}
 
+		return $this->createAccessibleReturn(
+			request: [
+				'administrationId' => $administrationId,
+				'period' => $period,
+				'periodYear' => $periodYear,
+				'periodNumber' => $periodNumber,
+				'regime' => $regime,
+			]
+		);
+	}//end create()
+
+	/**
+	 * Create the VAT return of an accessible administration for a validated period.
+	 *
+	 * @param array<string, mixed> $request The request. Keys: administrationId, period, periodYear, periodNumber, regime.
+	 *
+	 * @return JSONResponse 201 with the return, 409 for a fiscal unity member, 422 for a refused jurisdiction, 500 otherwise.
+	 *
+	 * @spec openspec/specs/bookkeeping-vat-btw-filing/spec.md
+	 */
+	private function createAccessibleReturn(array $request): JSONResponse {
 		try {
 			$created = $this->service->createReturn(
-				administrationId: $administrationId,
-				span: ['period' => $period, 'periodYear' => $periodYear, 'periodNumber' => $periodNumber],
-				regime: $regime
+				administrationId: (string)$request['administrationId'],
+				span: ['period' => (string)$request['period'], 'periodYear' => (int)$request['periodYear'], 'periodNumber' => (int)$request['periodNumber']],
+				regime: (string)$request['regime']
 			);
 		} catch (VatFiscalUnityMemberException $e) {
 			// REQ-TVRB-003: the representative files for the unity; the refusal names it.
@@ -322,10 +343,7 @@ class VATReturnController extends Controller {
 				Http::STATUS_CONFLICT
 			);
 		} catch (JurisdictionRefusedException $e) {
-			return new JSONResponse(
-				['error' => 'jurisdiction-refused', 'message' => $e->getMessage(), 'jurisdiction' => $e->getJurisdiction()],
-				Http::STATUS_UNPROCESSABLE_ENTITY
-			);
+			return $this->jurisdictionRefused(e: $e);
 		} catch (\Throwable $e) {
 			$this->logger->error(
 				'VATReturnController: failed to create VAT return',
@@ -336,7 +354,21 @@ class VATReturnController extends Controller {
 		}
 
 		return new JSONResponse(['data' => $created], Http::STATUS_CREATED);
-	}//end create()
+	}//end createAccessibleReturn()
+
+	/**
+	 * Answer 422 for a return whose jurisdiction the service refuses.
+	 *
+	 * @param JurisdictionRefusedException $e The refusal.
+	 *
+	 * @return JSONResponse
+	 */
+	private function jurisdictionRefused(JurisdictionRefusedException $e): JSONResponse {
+		return new JSONResponse(
+			['error' => 'jurisdiction-refused', 'message' => $e->getMessage(), 'jurisdiction' => $e->getJurisdiction()],
+			Http::STATUS_UNPROCESSABLE_ENTITY
+		);
+	}//end jurisdictionRefused()
 
 	/**
 	 * Update notes on a draft VAT return.
@@ -479,6 +511,30 @@ class VATReturnController extends Controller {
 		$userId = $this->resolveUserId();
 
 		try {
+			return $this->submitAccessibleReturn(returnId: $returnId, userId: $userId);
+		} catch (\RuntimeException $e) {
+			$message = $this->l10n->t('Unable to submit VAT return');
+			return $this->returnActionConflict(refusal: ['action' => 'submit', 'returnId' => $returnId, 'message' => $message], e: $e);
+		} catch (\Throwable $e) {
+			return $this->returnActionFailed(action: 'submit', returnId: $returnId, e: $e);
+		}
+	}//end submit()
+
+	/**
+	 * Submit a return the caller may access, once its blocking checks pass.
+	 *
+	 * @param string $returnId The VATReturn id.
+	 * @param string $userId   The submitting user, stamped as the actor.
+	 *
+	 * @return JSONResponse 200 with the return, 404, 422 for a refused jurisdiction, 409 for failing checks, 503 without filing.
+	 *
+	 * @throws \RuntimeException When the service refuses the state change.
+	 *
+	 * @spec openspec/specs/bookkeeping-vat-btw-filing/spec.md
+	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-003
+	 */
+	private function submitAccessibleReturn(string $returnId, string $userId): JSONResponse {
+		try {
 			// ADR-005 / REQ-MA-001 — filing another tenant's statutory return.
 			// $userId below is stamped as the actor but was never compared to
 			// anything, so it authorised nothing on its own.
@@ -490,10 +546,7 @@ class VATReturnController extends Controller {
 			$this->checksGuard->canSubmit(returnOrId: $returnId);
 			$vatReturn = $this->service->submitReturn(returnId: $returnId, userId: $userId);
 		} catch (JurisdictionRefusedException $e) {
-			return new JSONResponse(
-				['error' => 'jurisdiction-refused', 'message' => $e->getMessage(), 'jurisdiction' => $e->getJurisdiction()],
-				Http::STATUS_UNPROCESSABLE_ENTITY
-			);
+			return $this->jurisdictionRefused(e: $e);
 		} catch (PostingRefusedException $e) {
 			return new JSONResponse(
 				['message' => $e->getMessage(), 'error' => 'vat-return-checks-failed'],
@@ -505,15 +558,10 @@ class VATReturnController extends Controller {
 				['message' => $e->getMessage(), 'error' => 'sbr-filing-not-configured'],
 				Http::STATUS_SERVICE_UNAVAILABLE,
 			);
-		} catch (\RuntimeException $e) {
-			$message = $this->l10n->t('Unable to submit VAT return');
-			return $this->returnActionConflict(refusal: ['action' => 'submit', 'returnId' => $returnId, 'message' => $message], e: $e);
-		} catch (\Throwable $e) {
-			return $this->returnActionFailed(action: 'submit', returnId: $returnId, e: $e);
 		}
 
 		return new JSONResponse(['data' => $vatReturn], Http::STATUS_OK);
-	}//end submit()
+	}//end submitAccessibleReturn()
 
 	/**
 	 * Run the checks of a VAT return (REQ-TVRB-001): each with whether it

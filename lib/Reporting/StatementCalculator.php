@@ -213,29 +213,7 @@ class StatementCalculator {
 	 */
 	public function balancesAsOf(string $administrationId, string $asOf): array {
 		$yearStart = $this->fiscalYearStart(administrationId: $administrationId, asOf: $asOf);
-		$sums = $this->sumPerAccount(administrationId: $administrationId, window: ['class' => 'balance', 'from' => '', 'to' => $asOf]);
-
-		$sections = ['assets' => [], 'liabilities' => [], 'equity' => []];
-		foreach ($sums as $number => $signed) {
-			// Numeric account numbers come back from array keys as int.
-			$account = (string)$number;
-			$type = $this->accountType(administrationId: $administrationId, account: $account);
-			$section = $this->section(
-				layout: ['types' => self::BALANCE_TYPES, 'bySign' => ['liabilities', 'assets']],
-				account: ['type' => $type, 'signed' => $signed]
-			);
-			$amount = $signed;
-			if ($section === 'assets') {
-				$amount = -$signed;
-			}
-
-			$sections[$section][] = $this->row(
-				administrationId: $administrationId,
-				account: $account,
-				amount: $amount,
-				range: ['from' => $yearStart, 'to' => $asOf]
-			);
-		}
+		$sections = $this->balanceSheetSections(administrationId: $administrationId, range: ['from' => $yearStart, 'to' => $asOf]);
 
 		$yearClosed = $this->yearClosed(administrationId: $administrationId, asOf: $asOf);
 		$earlier = $this->resultTotal(administrationId: $administrationId, from: '', to: self::dayBefore(date: $yearStart));
@@ -275,6 +253,45 @@ class StatementCalculator {
 			],
 		];
 	}//end balancesAsOf()
+
+	/**
+	 * The balance accounts placed in the assets, liabilities and equity
+	 * sections, each with its counting lines up to and including the date.
+	 *
+	 * @param string                $administrationId The administration, already checked for access.
+	 * @param array<string, string> $range            from (the fiscal year start) and to (the date).
+	 *
+	 * @return array<string, list<array<string, mixed>>> assets, liabilities and equity rows.
+	 *
+	 * @spec openspec/changes/archive/2026-11-24-reporting-financial-statements
+	 */
+	private function balanceSheetSections(string $administrationId, array $range): array {
+		$sums = $this->sumPerAccount(administrationId: $administrationId, window: ['class' => 'balance', 'from' => '', 'to' => $range['to']]);
+
+		$sections = ['assets' => [], 'liabilities' => [], 'equity' => []];
+		foreach ($sums as $number => $signed) {
+			// Numeric account numbers come back from array keys as int.
+			$account = (string)$number;
+			$type = $this->accountType(administrationId: $administrationId, account: $account);
+			$section = $this->section(
+				layout: ['types' => self::BALANCE_TYPES, 'bySign' => ['liabilities', 'assets']],
+				account: ['type' => $type, 'signed' => $signed]
+			);
+			$amount = $signed;
+			if ($section === 'assets') {
+				$amount = -$signed;
+			}
+
+			$sections[$section][] = $this->row(
+				administrationId: $administrationId,
+				account: $account,
+				amount: $amount,
+				range: $range
+			);
+		}
+
+		return $sections;
+	}//end balanceSheetSections()
 
 	/**
 	 * The first day of the fiscal year the date falls in.
@@ -511,6 +528,33 @@ class StatementCalculator {
 	 * @spec openspec/changes/archive/2026-11-24-reporting-financial-statements/tasks.md#task-2.3
 	 */
 	private function trialBalanceLineLines(string $administrationId, string $lineId): array {
+		$target = $this->trialBalanceLineTarget(administrationId: $administrationId, lineId: $lineId);
+		$lines  = $this->periodAccountLines(administrationId: $administrationId, target: $target);
+
+		return [
+			'administrationId' => $administrationId,
+			'accountNumber' => $target['account'],
+			'from' => null,
+			'to' => null,
+			'periodId' => $target['period'],
+			'lines' => $lines,
+			'total' => self::round(value: array_sum(array_column($lines, 'amount'))),
+		];
+	}//end trialBalanceLineLines()
+
+	/**
+	 * The account and period of one of the administration's trial balance lines.
+	 *
+	 * @param string $administrationId The administration, already checked for access.
+	 * @param string $lineId           The trial balance line's id.
+	 *
+	 * @return array{account: string, period: string} The line's account number and period id.
+	 *
+	 * @throws InvalidArgumentException When the administration has no such trial balance line.
+	 *
+	 * @spec openspec/changes/archive/2026-11-24-reporting-financial-statements/tasks.md#task-2.3
+	 */
+	private function trialBalanceLineTarget(string $administrationId, string $lineId): array {
 		$account = '';
 		$period = '';
 		foreach ($this->read(schema: 'TrialBalanceLine', filters: ['administrationId' => $administrationId]) as $row) {
@@ -525,10 +569,24 @@ class StatementCalculator {
 			throw new InvalidArgumentException('No such trial balance line.');
 		}
 
+		return ['account' => $account, 'period' => $period];
+	}//end trialBalanceLineTarget()
+
+	/**
+	 * The listed counting lines of one account in one period, debit positive, by date.
+	 *
+	 * @param string                                  $administrationId The administration, already checked for access.
+	 * @param array{account: string, period: string} $target           The account number and period id.
+	 *
+	 * @return list<array<string, mixed>> The listed lines.
+	 *
+	 * @spec openspec/changes/archive/2026-11-24-reporting-financial-statements/tasks.md#task-2.3
+	 */
+	private function periodAccountLines(string $administrationId, array $target): array {
 		$names = $this->accountRows(administrationId: $administrationId);
 		$lines = [];
 		foreach ($this->countingLines(administrationId: $administrationId) as $line) {
-			if ($line['account'] !== $account || $line['period'] !== $period) {
+			if ($line['account'] !== $target['account'] || $line['period'] !== $target['period']) {
 				continue;
 			}
 
@@ -542,16 +600,8 @@ class StatementCalculator {
 			}
 		);
 
-		return [
-			'administrationId' => $administrationId,
-			'accountNumber' => $account,
-			'from' => null,
-			'to' => null,
-			'periodId' => $period,
-			'lines' => $lines,
-			'total' => self::round(value: array_sum(array_column($lines, 'amount'))),
-		];
-	}//end trialBalanceLineLines()
+		return $lines;
+	}//end periodAccountLines()
 
 	/**
 	 * One listed ledger line.
