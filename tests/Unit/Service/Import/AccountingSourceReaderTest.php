@@ -75,6 +75,7 @@ class FakeAccountingSourcePullEvent extends Event {
 	 * @param string $periodTo      Last day.
 	 * @param string $correlationId The batch id.
 	 * @param int    $pageLimit     The page size; 0 for the source's own.
+	 * @param bool   $masterData    Whether the page reads the ledgers and relations.
 	 */
 	public function __construct(
 		public readonly string $sourceApp,
@@ -84,6 +85,7 @@ class FakeAccountingSourcePullEvent extends Event {
 		public readonly string $periodTo='',
 		public readonly string $correlationId='',
 		public readonly int $pageLimit=0,
+		public readonly bool $masterData=true,
 	) {
 		parent::__construct();
 	}
@@ -389,6 +391,8 @@ final class AccountingSourceReaderTest extends TestCase {
 		$read = $this->reader($dispatcher)->read(self::batch());
 
 		$this->assertSame([0, 1, 2], array_map(static fn (FakeAccountingSourcePullEvent $e): int => $e->cursor, $this->sent));
+		$masterData = array_map(static fn (FakeAccountingSourcePullEvent $e): bool => $e->masterData, $this->sent);
+		$this->assertSame([true, false, false], $masterData, 'only the first page reads the master data');
 		$this->assertSame(['1100', '8000'], array_column($read['ledgerAccounts'], 'code'));
 		$this->assertSame(['C-1', 'C-2'], array_column($read['relations'], 'code'));
 		$this->assertSame(['1', '2', '3'], array_column($read['journals'][0]['transactions'], 'transactionId'));

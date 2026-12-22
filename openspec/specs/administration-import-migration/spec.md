@@ -191,7 +191,7 @@ For every period of a parallel run shillinq MUST show, per ledger code, the sour
 
 ### Requirement: REQ-AIM-014 — An accounting-source batch SHALL start at its cursor and MAY be bounded to one page
 
-An ImportBatch MUST be able to store `sourceCursor` (the highest source mutation id it already holds) and `pageLimit`. The pull MUST start after `sourceCursor`. A batch with a `pageLimit` MUST read one page of at most that many mutations, pass the limit to integriq's pull, and report the batch as incomplete when the source holds more. A batch without one reads the whole source, page by page.
+An ImportBatch MUST be able to store `sourceCursor` (the highest source mutation id it already holds) and `pageLimit`. The pull MUST start after `sourceCursor`. A batch with a `pageLimit` MUST read one page of at most that many mutations, pass the limit to integriq's pull, and report the batch as incomplete when the source holds more. A batch without one reads the whole source, page by page. Only the first page of a read asks for the ledgers and relations; later pages keep the ones already read.
 
 #### Scenario: A bounded first read
 @e2e exclude covered by PHPUnit

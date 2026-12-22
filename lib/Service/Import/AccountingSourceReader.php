@@ -82,7 +82,8 @@ class AccountingSourceReader {
 	 * The parser-shaped structure of the batch's accounting source.
 	 *
 	 * A batch with a pageLimit reads one page of at most that many mutations
-	 * after its sourceCursor and stops there: a bounded first read.
+	 * after its sourceCursor and stops there: a bounded first read. Only the
+	 * first page asks for the ledgers and relations; later pages keep them.
 	 *
 	 * @param array<string,mixed> $batch The batch: sourceConnection, periodFrom, periodTo, sourceCursor, pageLimit.
 	 *
@@ -127,6 +128,7 @@ class AccountingSourceReader {
 
 			$mutations = array_merge($mutations, (array)($answer['mutations'] ?? []));
 			$parsed    = self::withPage(parsed: $parsed, answer: $answer);
+			$batch['masterDataRead'] = true;
 			$parsed['complete'] = (($answer['complete'] ?? true) === true);
 		}
 
@@ -274,7 +276,8 @@ class AccountingSourceReader {
 			substr((string)($batch['periodFrom'] ?? ''), 0, 10),
 			substr((string)($batch['periodTo'] ?? ''), 0, 10),
 			(string)($batch['id'] ?? ''),
-			self::pageLimitOf(batch: $batch)
+			self::pageLimitOf(batch: $batch),
+			($batch['masterDataRead'] ?? false) !== true
 		);
 		$this->eventDispatcher->dispatchTyped($event);
 		return $event;
