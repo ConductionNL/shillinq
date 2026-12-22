@@ -173,27 +173,39 @@ class PortalJourneyPaymentStepController extends Controller {
 	private function ownSubject(string $register, string $schema, string $subjectRef): ?array {
 		$ownerField = (self::SUBJECTS[$register][$schema] ?? '');
 		$rowId      = $this->rowId();
-		if ($ownerField === '' || $rowId === '' || $subjectRef === '') {
+		if (in_array('', [$ownerField, $rowId, $subjectRef], true) === true) {
 			return null;
 		}
 
-		try {
-			$scoped = ObjectIdentifier::scopedTo(objectService: $this->objectService, register: $register, schema: $schema);
-			$found  = null;
-			if ($scoped !== null) {
-				$found = ObjectIdentifier::findScopedOrNull(scoped: $scoped, id: $rowId, named: self::SYSTEM_SCOPE);
-			}
-		} catch (Throwable $e) {
-			return null;
-		}
-
-		$object = ObjectIdentifier::recordWithId(candidate: $found);
+		$object = ObjectIdentifier::recordWithId(candidate: $this->findScoped(register: $register, schema: $schema, rowId: $rowId));
 		if ($object === null || (string)($object[$ownerField] ?? '') !== $subjectRef) {
 			return null;
 		}
 
 		return $object;
 	}//end ownSubject()
+
+	/**
+	 * The row as the system scope reads it, or null when it is not found or cannot be read.
+	 *
+	 * @param string $register The register slug.
+	 * @param string $schema   The schema slug.
+	 * @param string $rowId    The row id.
+	 *
+	 * @return mixed
+	 */
+	private function findScoped(string $register, string $schema, string $rowId): mixed {
+		try {
+			$scoped = ObjectIdentifier::scopedTo(objectService: $this->objectService, register: $register, schema: $schema);
+			if ($scoped === null) {
+				return null;
+			}
+
+			return ObjectIdentifier::findScopedOrNull(scoped: $scoped, id: $rowId, named: self::SYSTEM_SCOPE);
+		} catch (Throwable) {
+			return null;
+		}
+	}//end findScoped()
 
 	/**
 	 * The proven row id portaliq stamps into the body.
