@@ -168,6 +168,36 @@ class SupplierInvoiceImportController extends Controller {
 			return new JSONResponse(['error' => 'Not logged in'], Http::STATUS_UNAUTHORIZED);
 		}
 
+		$refusal = $this->discardRefusal(id: $id, userId: $user->getUID());
+		if ($refusal !== null) {
+			return $refusal;
+		}
+
+		try {
+			$this->objectService->deleteObject(
+				deletion: new ObjectDeletion(
+					uuid: $id,
+					target: new ObjectFindTarget(register: self::REGISTER_SLUG, schema: self::SUPPLIER_INVOICE_SCHEMA)
+				)
+			);
+		} catch (\Throwable $e) {
+			$this->logger->error('SupplierInvoiceImportController.discard failed: ' . $e->getMessage());
+			return new JSONResponse(['error' => 'The import could not be discarded.'], Http::STATUS_INTERNAL_SERVER_ERROR);
+		}
+
+		return new JSONResponse([], Http::STATUS_NO_CONTENT);
+
+	}//end discard()
+
+	/**
+	 * The refusal for discarding this import, or null when the person may discard it.
+	 *
+	 * @param string $id     The supplier invoice id.
+	 * @param string $userId The signed-in user's UID.
+	 *
+	 * @return JSONResponse|null 404 for an unknown invoice, 409 for one that is not the person's own unconfirmed import.
+	 */
+	private function discardRefusal(string $id, string $userId): ?JSONResponse {
 		try {
 			$entity = ObjectIdentifier::findScopedOrThrow(
 				scoped: $this->objectService->setRegister(self::REGISTER_SLUG)->setSchema(self::SUPPLIER_INVOICE_SCHEMA),
@@ -187,26 +217,13 @@ class SupplierInvoiceImportController extends Controller {
 		$owner = (string)($entity->getOwner() ?? '');
 		if (($invoice['extractionStatus'] ?? '') !== ExtractionPrefillService::STATUS_PENDING_REVIEW
 			|| $owner === ''
-			|| $owner !== $user->getUID()
+			|| $owner !== $userId
 		) {
 			return new JSONResponse(['error' => 'Only your own unconfirmed import can be discarded.'], Http::STATUS_CONFLICT);
 		}
 
-		try {
-			$this->objectService->deleteObject(
-				deletion: new ObjectDeletion(
-					uuid: $id,
-					target: new ObjectFindTarget(register: self::REGISTER_SLUG, schema: self::SUPPLIER_INVOICE_SCHEMA)
-				)
-			);
-		} catch (\Throwable $e) {
-			$this->logger->error('SupplierInvoiceImportController.discard failed: ' . $e->getMessage());
-			return new JSONResponse(['error' => 'The import could not be discarded.'], Http::STATUS_INTERNAL_SERVER_ERROR);
-		}
-
-		return new JSONResponse([], Http::STATUS_NO_CONTENT);
-
-	}//end discard()
+		return null;
+	}//end discardRefusal()
 
 	/**
 	 * Read the upload and import it by its format; empty contents are a 422.
