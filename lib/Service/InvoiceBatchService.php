@@ -663,10 +663,22 @@ class InvoiceBatchService implements InvoiceBatchServiceInterface {
 			throw new InvalidArgumentException('Add at least one line with a description and a price.');
 		}
 
-		if ((float)$rate < 0 || (float)$rate > 100) {
+		self::assertRate(rate: (float)$rate);
+	}//end assertLine()
+
+	/**
+	 * Refuse a VAT rate outside 0 to 100 percent.
+	 *
+	 * @param float $rate The rate.
+	 *
+	 * @return void
+	 * @throws InvalidArgumentException When the rate is out of range.
+	 */
+	private static function assertRate(float $rate): void {
+		if ($rate < 0 || $rate > 100) {
 			throw new InvalidArgumentException('A VAT rate lies between 0 and 100 percent.');
 		}
-	}//end assertLine()
+	}//end assertRate()
 
 	/**
 	 * The ids of the invoices the batch holds, written now or before.
