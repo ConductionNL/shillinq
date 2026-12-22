@@ -228,7 +228,7 @@ class BadoControleprotocolCalculator {
 
 		// Fall back to findingType when explicit axis outcomes are not recorded.
 		if ($lawfulness === '' && $faithfulness === '') {
-			return $this->axisOfFindingType((string)($finding['findingType'] ?? ''));
+			return $this->axisOfFindingType(findingType: (string)($finding['findingType'] ?? ''));
 		}
 
 		return null;
