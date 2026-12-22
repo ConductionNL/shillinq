@@ -459,6 +459,7 @@ send answers that the customer has no Peppol participant, the action SHALL
 offer to mail the PDF instead of telling the user to leave the app.
 
 #### Scenario: A Peppol customer without a participant id gets the PDF by email
+@e2e exclude covered by tests/Unit/Service/InvoiceSendingServiceTest.php::testAPeppolCustomerWithoutAParticipantIsOfferedTheMailAndEmailSendsIt (phpunit)
 
 - GIVEN customer Gemeente Voorbeeld with delivery method peppol and no resolvable Peppol participant
 - WHEN the bookkeeper sends issued invoice 2026-0420 from its AR invoice page
@@ -528,6 +529,7 @@ its due date as invoice date plus the customer's `paymentTermDays`, and a new
 recurring profile SHALL default its payment term to it.
 
 #### Scenario: The quick draft uses the customer's term
+@e2e exclude covered by tests/Unit/Service/Sales/QuickDraftInvoiceServiceTest.php::testTheDueDateFollowsTheCustomersTerms (phpunit)
 
 - GIVEN customer Bakkerij De Korenaar B.V. with a payment term of 14 days
 - WHEN a bookkeeper starts a quick draft for that customer dated 2026-10-01
