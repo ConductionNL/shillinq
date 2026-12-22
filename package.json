@@ -71,7 +71,7 @@
         "gridstack": "^14.1.1",
         "marked": "^18.4.1",
         "path-browserify": "^1.0.1",
-        "pinia": "^4.1.0",
+        "pinia": "^4.1.1",
         "qrcode": "^1.5.4",
         "terser-webpack-plugin": "^5.6.1",
         "vue": "^3.5.47",
