@@ -61,6 +61,8 @@ OpenRegister's built-in fields (`id`, `uuid`, `version`, `owner`, `auditTrail`, 
 - **WHEN** a token object is validated with all required fields (`appointmentId`, `tokenString`, `expiresAt`, `status: "active"`)
 - **THEN** validation MUST pass
 
+@e2e exclude covered by tests/Unit/Scenario/RequiredFieldRefusalScenariosTest.php::testAConfirmationTokenNeedsItsRequiredFields (phpunit)
+
 #### Scenario: Token validation rejects missing appointmentId
 @e2e exclude covered by tests/Unit/Scenario/RequiredFieldRefusalScenariosTest.php::testAConfirmationTokenNeedsItsRequiredFields (phpunit)
 

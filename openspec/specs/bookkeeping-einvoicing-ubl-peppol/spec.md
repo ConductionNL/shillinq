@@ -117,6 +117,8 @@ The artefact MUST NOT claim conformance it does not meet:
 - AND the PDF's XMP metadata MUST NOT contain a `pdfaid:part` or
   `pdfaid:conformance` assertion
 
+@e2e exclude covered by tests/Unit/Service/InvoicePdfGeneratorTest.php::testHybridExportEmbedsXmlAsAlternativeAssociatedFile (phpunit)
+
 #### Scenario: Plain PDF path is unaffected
 
 - GIVEN the existing `generatePdf(invoice, lines, creditor, recipient)` call
