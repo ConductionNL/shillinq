@@ -82,20 +82,7 @@ class RelationLinkService implements RelationLinkServiceInterface {
 	public function suggestions(string $administrationId): array {
 		$customers = $this->records->rows(schema: 'CustomerMaster', administrationId: $administrationId);
 		$linked    = array_filter(array_map(static fn (array $customer): string => (string)($customer['payeeId'] ?? ''), $customers));
-		$payees    = ['kvk' => [], 'vat' => []];
-		foreach ($this->records->rows(schema: 'Payee', administrationId: $administrationId) as $payee) {
-			if (in_array($payee['id'], $linked, true) === true) {
-				continue;
-			}
-
-			foreach (['kvk' => ($payee['kvkNumber'] ?? null), 'vat' => ($payee['vatNumber'] ?? null)] as $kind => $number) {
-				$key = $this->normalise(number: $number);
-				if ($key !== '') {
-					$payees[$kind][$key][] = $payee;
-				}
-			}
-		}
-
+		$payees    = $this->unlinkedPayees(administrationId: $administrationId, linked: $linked);
 		$suggestions = [];
 		foreach ($customers as $customer) {
 			if ((string)($customer['payeeId'] ?? '') !== '') {
@@ -110,6 +97,32 @@ class RelationLinkService implements RelationLinkServiceInterface {
 		return array_values($suggestions);
 
 	}//end suggestions()
+
+	/**
+	 * The payees not linked yet, by kind and normalised number.
+	 *
+	 * @param string             $administrationId The administration.
+	 * @param array<int, string> $linked           Ids of the payees already linked.
+	 *
+	 * @return array<string, array<string, array<int, array<string, mixed>>>>
+	 */
+	private function unlinkedPayees(string $administrationId, array $linked): array {
+		$payees = ['kvk' => [], 'vat' => []];
+		foreach ($this->records->rows(schema: 'Payee', administrationId: $administrationId) as $payee) {
+			if (in_array($payee['id'], $linked, true) === true) {
+				continue;
+			}
+
+			foreach (['kvk' => ($payee['kvkNumber'] ?? null), 'vat' => ($payee['vatNumber'] ?? null)] as $kind => $number) {
+				$key = $this->normalise(number: $number);
+				if ($key !== '') {
+					$payees[$kind][$key][] = $payee;
+				}
+			}
+		}
+
+		return $payees;
+	}//end unlinkedPayees()
 
 	/**
 	 * Link a customer to a supplier; refused when either side is linked already.
@@ -277,18 +290,32 @@ class RelationLinkService implements RelationLinkServiceInterface {
 					continue;
 				}
 
-				$found[] = [
-					'customerId'   => (string)$customer['id'],
-					'customerName' => (string)($customer['legalName'] ?? $customer['tradeName'] ?? ''),
-					'payeeId'      => (string)$payee['id'],
-					'payeeName'    => (string)($payee['name'] ?? $payee['tradingName'] ?? ''),
-					'matchedOn'    => $kind,
-					'number'       => $number,
-				];
+				$found[] = $this->suggestion(customer: $customer, payee: $payee, kind: $kind, number: $number);
 			}
 		}
 
 		return $found;
 
 	}//end matches()
+
+	/**
+	 * One suggestion row.
+	 *
+	 * @param array<string, mixed> $customer The customer.
+	 * @param array<string, mixed> $payee    The matching payee.
+	 * @param string               $kind     kvk or vat.
+	 * @param string               $number   The normalised number matched on.
+	 *
+	 * @return array<string, string>
+	 */
+	private function suggestion(array $customer, array $payee, string $kind, string $number): array {
+		return [
+			'customerId'   => (string)$customer['id'],
+			'customerName' => (string)($customer['legalName'] ?? $customer['tradeName'] ?? ''),
+			'payeeId'      => (string)$payee['id'],
+			'payeeName'    => (string)($payee['name'] ?? $payee['tradingName'] ?? ''),
+			'matchedOn'    => $kind,
+			'number'       => $number,
+		];
+	}//end suggestion()
 }//end class
