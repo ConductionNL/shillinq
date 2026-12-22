@@ -99,7 +99,7 @@ class AccountingSourceReader {
 			$parsed['journals'] = [['journalId' => self::JOURNAL_ID, 'transactions' => self::inPeriod(mutations: $mutations, batch: $batch)]];
 		}
 
-		return $parsed;
+		return self::withCompleteness(parsed: $parsed, read: $mutations !== null);
 
 	}//end read()
 
@@ -113,8 +113,8 @@ class AccountingSourceReader {
 	 */
 	private function readPages(array $batch, array &$parsed): ?array {
 		$mutations = [];
-		$complete  = false;
-		for ($page = 0; $complete === false && $page < self::MAX_PAGES; $page++) {
+		$parsed['complete'] = false;
+		for ($page = 0; $parsed['complete'] === false && $page < self::MAX_PAGES; $page++) {
 			$answer = $this->pull(batch: $batch, cursor: $parsed['nextCursor']);
 			if (isset($answer['refusal']) === true) {
 				$parsed['findings'][] = self::error(code: 'accounting-source-refused', message: $answer['refusal']);
@@ -123,11 +123,7 @@ class AccountingSourceReader {
 
 			$mutations = array_merge($mutations, (array)($answer['mutations'] ?? []));
 			$parsed    = self::withPage(parsed: $parsed, answer: $answer);
-			$complete  = (($answer['complete'] ?? true) === true);
-		}
-
-		if ($complete === false) {
-			$parsed['findings'][] = self::incomplete(cursor: (int)$parsed['nextCursor']);
+			$parsed['complete'] = (($answer['complete'] ?? true) === true);
 		}
 
 		return $mutations;
@@ -307,6 +303,24 @@ class AccountingSourceReader {
 		return self::error(code: 'accounting-source-absent', message: 'Integriq is not installed or does not offer the accounting-source pull.');
 
 	}//end absent()
+
+	/**
+	 * The structure without its completeness flag, with an error finding when the pull was cut off.
+	 *
+	 * @param array<string,mixed> $parsed The structure, `complete` set by the page loop when it ran.
+	 * @param bool                $read   Whether the pages were read; a refused pull has its own finding.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private static function withCompleteness(array $parsed, bool $read): array {
+		if ($read === true && ($parsed['complete'] ?? true) === false) {
+			$parsed['findings'][] = self::incomplete(cursor: (int)$parsed['nextCursor']);
+		}
+
+		unset($parsed['complete']);
+		return $parsed;
+
+	}//end withCompleteness()
 
 	/**
 	 * The finding for a pull that stopped at the page limit before the source said complete.
