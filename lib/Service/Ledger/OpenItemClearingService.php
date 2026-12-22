@@ -204,26 +204,8 @@ class OpenItemClearingService {
 		}
 
 		$administrationId = $this->administrationOfLines(lineIds: $ids);
-		$accountNumbers = [];
-		$debit = 0;
-		$credit = 0;
-		foreach ($ids as $id) {
-			$line = $this->line(lineId: $id);
-			$this->assertClearable(line: $line);
-			$accountNumbers[(string)($line['accountNumber'] ?? '')] = true;
-			if ((string)($line['side'] ?? '') === 'credit') {
-				$credit += self::cents(amount: $line['amount'] ?? 0);
-				continue;
-			}
-
-			$debit += self::cents(amount: $line['amount'] ?? 0);
-		}
-
-		if (count($accountNumbers) !== 1) {
-			throw new OpenItemClearingRefusedException('Lines on different accounts cannot be cleared together.');
-		}
-
-		$accountNumber = (string)array_key_first($accountNumbers);
+		$tally = $this->tallyClearableLines(ids: $ids);
+		$accountNumber = $tally['accountNumber'];
 		$this->assertOpenItemAccount(administrationId: $administrationId, accountNumber: $accountNumber);
 
 		$reasonValue = null;
@@ -235,26 +217,79 @@ class OpenItemClearingService {
 			'administrationId' => $administrationId,
 			'accountNumber'    => $accountNumber,
 			'lineIds'          => $ids,
-			'debitCents'       => $debit,
-			'creditCents'      => $credit,
+			'debitCents'       => $tally['debitCents'],
+			'creditCents'      => $tally['creditCents'],
 			'clearedBy'        => $actor,
 			'clearedAt'        => (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format(DATE_ATOM),
 			'reason'           => $reasonValue,
 			'state'            => 'cleared',
 		];
+		$groupId = $this->saveClearingGroup(group: $group);
+
+		foreach ($ids as $id) {
+			$this->patchLine(lineId: $id, groupId: $groupId);
+		}
+
+		return array_merge($group, ['id' => $groupId, 'balanceCents' => ($tally['debitCents'] - $tally['creditCents'])]);
+
+	}//end clear()
+
+	/**
+	 * Check each line may be cleared and total its debit and credit cents.
+	 *
+	 * @param array<int, string> $ids The GLLine ids.
+	 *
+	 * @return array{accountNumber: string, debitCents: int, creditCents: int} The one account the lines share and their totals.
+	 *
+	 * @throws OutOfBoundsException             When a line does not exist.
+	 * @throws OpenItemClearingRefusedException When a line may not be cleared, or the lines are on different accounts.
+	 */
+	private function tallyClearableLines(array $ids): array {
+		$accountNumbers = [];
+		$totals = ['debit' => 0, 'credit' => 0];
+		foreach ($ids as $id) {
+			$line = $this->line(lineId: $id);
+			$this->assertClearable(line: $line);
+			$accountNumbers[(string)($line['accountNumber'] ?? '')] = true;
+			$side = 'debit';
+			if ((string)($line['side'] ?? '') === 'credit') {
+				$side = 'credit';
+			}
+
+			$totals[$side] += self::cents(amount: $line['amount'] ?? 0);
+		}
+
+		if (count($accountNumbers) !== 1) {
+			throw new OpenItemClearingRefusedException('Lines on different accounts cannot be cleared together.');
+		}
+
+		return [
+			'accountNumber' => (string)array_key_first($accountNumbers),
+			'debitCents'    => $totals['debit'],
+			'creditCents'   => $totals['credit'],
+		];
+
+	}//end tallyClearableLines()
+
+	/**
+	 * Save the ClearingGroup and return its id.
+	 *
+	 * @param array<string, mixed> $group The group to save.
+	 *
+	 * @return string The saved group's id.
+	 *
+	 * @throws OpenItemClearingRefusedException When the save yields no id.
+	 */
+	private function saveClearingGroup(array $group): string {
 		$saved = ObjectIdentifier::recordWithId(candidate: $this->scoped(schema: 'ClearingGroup')->saveObject($group, _rbac: false, _multitenancy: false));
 		$groupId = (string)($saved['id'] ?? '');
 		if ($groupId === '') {
 			throw new OpenItemClearingRefusedException('The clearing could not be saved.');
 		}
 
-		foreach ($ids as $id) {
-			$this->patchLine(lineId: $id, groupId: $groupId);
-		}
+		return $groupId;
 
-		return array_merge($group, ['id' => $groupId, 'balanceCents' => ($debit - $credit)]);
-
-	}//end clear()
+	}//end saveClearingGroup()
 
 	/**
 	 * The group by its uuid.
@@ -505,22 +540,33 @@ class OpenItemClearingService {
 				continue;
 			}
 
-			foreach ($lines as $credit) {
-				if ($credit['side'] !== 'credit' || isset($used[$credit['id']]) === true) {
-					continue;
-				}
+			$pair = $this->firstPairFor(debit: $debit, lines: $lines, used: $used);
+			if ($pair === null) {
+				continue;
+			}
 
-				if (self::cents(amount: $debit['amount']) !== self::cents(amount: $credit['amount'])) {
-					continue;
-				}
+			$used[$pair['creditLineId']] = true;
+			$pairs[] = $pair;
+		}
 
-				$reference = self::sharedReference(debit: $debit, credit: $credit);
-				if ($reference === '') {
-					continue;
-				}
+		return $pairs;
 
-				$used[$credit['id']] = true;
-				$pairs[] = [
+	}//end pairs()
+
+	/**
+	 * The first exact pair for a debit line among the credit lines not yet used.
+	 *
+	 * @param array<string, mixed>             $debit The debit line.
+	 * @param array<int, array<string, mixed>> $lines Uncleared lines, as unclearedLines() returns them.
+	 * @param array<string, bool>              $used  Credit line ids already paired.
+	 *
+	 * @return array<string, mixed>|null The pair, or null when no credit line matches.
+	 */
+	private function firstPairFor(array $debit, array $lines, array $used): ?array {
+		foreach ($lines as $credit) {
+			$reference = self::pairingReference(debit: $debit, credit: $credit, used: $used);
+			if ($reference !== '') {
+				return [
 					'lineIds'         => [$debit['id'], $credit['id']],
 					'debitLineId'     => $debit['id'],
 					'creditLineId'    => $credit['id'],
@@ -529,13 +575,35 @@ class OpenItemClearingService {
 					'debitDate'       => $debit['date'],
 					'creditDate'      => $credit['date'],
 				];
-				break;
 			}
 		}
 
-		return $pairs;
+		return null;
 
-	}//end pairs()
+	}//end firstPairFor()
+
+	/**
+	 * The reference a debit and a candidate credit line pair on: empty when the
+	 * candidate is not an unused credit line of the same amount sharing a reference.
+	 *
+	 * @param array<string, mixed> $debit  The debit line.
+	 * @param array<string, mixed> $credit The candidate line.
+	 * @param array<string, bool>  $used   Credit line ids already paired.
+	 *
+	 * @return string The shared reference, or '' when the lines do not pair.
+	 */
+	private static function pairingReference(array $debit, array $credit, array $used): string {
+		if ($credit['side'] !== 'credit' || isset($used[$credit['id']]) === true) {
+			return '';
+		}
+
+		if (self::cents(amount: $debit['amount']) !== self::cents(amount: $credit['amount'])) {
+			return '';
+		}
+
+		return self::sharedReference(debit: $debit, credit: $credit);
+
+	}//end pairingReference()
 
 	/**
 	 * The reference two lines share: the line description, else the transaction's source reference.

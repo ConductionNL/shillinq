@@ -100,15 +100,26 @@ class McpBankTools {
 			return McpResult::error(code: 'invalid_arguments', message: 'Empty file — nothing to import');
 		}
 
+		return $this->importFile(args: $args);
+	}//end importStatement()
+
+	/**
+	 * Parse the statement file and write its lines to the administration.
+	 *
+	 * @param array<string, mixed> $args Validated arguments, with non-empty contents.
+	 *
+	 * @return array<string, mixed> `{statementId, transactionCount, matchedCount, unmatchedCount}` or a structured refusal.
+	 */
+	private function importFile(array $args): array {
 		$format = (string)$args['format'];
 		try {
-			$parsed = $this->parser->parse(contents: $contents, format: $format);
+			$parsed = $this->parser->parse(contents: (string)$args['contents'], format: $format);
 			if (empty($parsed) === true) {
 				return McpResult::error(code: 'invalid_arguments', message: 'Could not parse any transactions from the supplied file');
 			}
 
 			$result = $this->intake->ingest(
-				administrationId: $administrationId,
+				administrationId: (string)$args['administrationId'],
 				iban: trim((string)($args['bankAccountIban'] ?? '')),
 				lines: $parsed,
 				meta: ['source' => 'file', 'format' => $format, 'glAccountId' => trim((string)($args['glAccountId'] ?? ''))]
@@ -129,7 +140,7 @@ class McpBankTools {
 			'matchedCount' => 0,
 			'unmatchedCount' => $transactionCount,
 		];
-	}//end importStatement()
+	}//end importFile()
 
 	/**
 	 * Resolve one or more matches of a bank reconciliation, as the signed-in user
@@ -163,6 +174,19 @@ class McpBankTools {
 			return $refusal;
 		}
 
+		return $this->resolveMatches(reconId: $reconId, args: $args, reason: $reason);
+	}//end resolve()
+
+	/**
+	 * Resolve each named match of a reconciliation, collecting the failures.
+	 *
+	 * @param string               $reconId The reconciliation, already checked to belong to the administration.
+	 * @param array<string, mixed> $args    Validated arguments: matchIds, resolutionStatus.
+	 * @param string               $reason  The trimmed, non-empty resolution reason.
+	 *
+	 * @return array{applied: int, failed: array<string, string>}
+	 */
+	private function resolveMatches(string $reconId, array $args, string $reason): array {
 		$applied = 0;
 		$failed  = [];
 		foreach ((array)$args['matchIds'] as $matchId) {
@@ -184,7 +208,7 @@ class McpBankTools {
 		}
 
 		return ['applied' => $applied, 'failed' => $failed];
-	}//end resolve()
+	}//end resolveMatches()
 
 	/**
 	 * The safe message for one failed match, as the controller words it.

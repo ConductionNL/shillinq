@@ -846,11 +846,7 @@ class DunningRunService implements DunningRunServiceInterface {
 	 * @spec openspec/changes/bookkeeping-credit-control-dunning/tasks.md#task-23
 	 */
 	public function detectAdminError(string $administrationId, string $customerId, array $triggerContext): bool {
-		$bounce = (bool)($triggerContext['bounce'] ?? false);
-		$ibanInvalid = (bool)($triggerContext['ibanInvalid'] ?? false);
-		$paymentRefMissing = (bool)($triggerContext['paymentRefMissing'] ?? false);
-
-		if ($bounce === false && $ibanInvalid === false && $paymentRefMissing === false) {
+		if ($this->hasAdminErrorSignal(triggerContext: $triggerContext) === false) {
 			return false;
 		}
 
@@ -869,6 +865,38 @@ class DunningRunService implements DunningRunServiceInterface {
 			return true;
 		}
 
+		return $this->hasDeliveredRunSince(administrationId: $administrationId, cutoff: $cutoff);
+	}//end detectAdminError()
+
+	/**
+	 * Whether the trigger context carries one of the likely admin-error
+	 * signals: a bounced e-mail, an invalid IBAN or a missing payment reference.
+	 *
+	 * @param array<string,mixed> $triggerContext Context — keys: bounce, ibanInvalid,
+	 *                                            paymentRefMissing.
+	 *
+	 * @return bool True when at least one signal is set.
+	 */
+	private function hasAdminErrorSignal(array $triggerContext): bool {
+		$signals = [
+			(bool)($triggerContext['bounce'] ?? false),
+			(bool)($triggerContext['ibanInvalid'] ?? false),
+			(bool)($triggerContext['paymentRefMissing'] ?? false),
+		];
+
+		return in_array(true, $signals, true);
+	}//end hasAdminErrorSignal()
+
+	/**
+	 * Legacy "good customer" heuristic: any DELIVERED DunningRun in the
+	 * administration executed on or after the cutoff.
+	 *
+	 * @param string            $administrationId Administration scope.
+	 * @param DateTimeImmutable $cutoff           Earliest acceptable execution date.
+	 *
+	 * @return bool True when such a run exists.
+	 */
+	private function hasDeliveredRunSince(string $administrationId, DateTimeImmutable $cutoff): bool {
 		$paidRuns = $this->records->findAll(
 			schema: 'DunningRun',
 			filters: [
@@ -880,24 +908,33 @@ class DunningRunService implements DunningRunServiceInterface {
 		foreach ($paidRuns as $run) {
 			// Heuristic: any prior DELIVERED run with the same klant whose
 			// invoice transitioned to paid counts as "good customer".
-			$uitgevoerd = (string)($run['executedOn'] ?? '');
-			if ($uitgevoerd === '') {
-				continue;
-			}
-
-			try {
-				$when = new DateTimeImmutable($uitgevoerd);
-			} catch (\Throwable $e) {
-				continue;
-			}
-
-			if ($when >= $cutoff) {
+			$when = $this->parseOptionalDate(value: (string)($run['executedOn'] ?? ''));
+			if ($when !== null && $when >= $cutoff) {
 				return true;
 			}
 		}
 
 		return false;
-	}//end detectAdminError()
+	}//end hasDeliveredRunSince()
+
+	/**
+	 * Parse an ISO-8601 date string, treating empty or unparseable input as absent.
+	 *
+	 * @param string $value The date string.
+	 *
+	 * @return DateTimeImmutable|null The parsed date, or null.
+	 */
+	private function parseOptionalDate(string $value): ?DateTimeImmutable {
+		if ($value === '') {
+			return null;
+		}
+
+		try {
+			return new DateTimeImmutable($value);
+		} catch (\Throwable $e) {
+			return null;
+		}
+	}//end parseOptionalDate()
 
 	/**
 	 * Whether the klant has at least one `Invoice` that reached `paid` status
@@ -1003,36 +1040,11 @@ class DunningRunService implements DunningRunServiceInterface {
 			return new DunningChannelSendResult(channel: self::INCASSO_CHANNEL, deliveryStatus: 'FAILED', errorMessage: VoluntaryContributionPolicy::REFUSAL);
 		}
 
-		// 1. Resolve the run BEFORE anything leaves the building. A dossier
-		// dispatched against a run this app cannot find is a dossier with no
-		// evidence trail and no re-dispatch guard, so absent = refuse.
-		$run = $this->records->fetchById(schema: 'DunningRun', id: $dunningRunId);
-		if ($run === null) {
-			$this->logger->error(
-				'Shillinq: transferToIncasso could not find DunningRun ' . $dunningRunId
-				. ' — dossier NOT dispatched'
-			);
-			return new DunningChannelSendResult(
-				channel: self::INCASSO_CHANNEL,
-				deliveryStatus: 'FAILED',
-				errorMessage: sprintf('DunningRun %s not found — dossier not dispatched.', $dunningRunId)
-			);
-		}
-
-		// 2. A sealed run has already been handed to the agency. Report the
-		// dossier that IS with them rather than sending a second one.
-		if ((string)($run['lifecycleState'] ?? '') === 'locked') {
-			$this->logger->warning(
-				'Shillinq: DunningRun ' . $dunningRunId . ' is already sealed — refusing to re-dispatch'
-			);
-			return new DunningChannelSendResult(
-				channel: self::INCASSO_CHANNEL,
-				deliveryStatus: 'DELIVERED',
-				extras: [
-					'dossierId' => (string)(((array)($run['postageStatus'] ?? []))['dossierId'] ?? ''),
-					'alreadyTransferred' => true,
-				]
-			);
+		// 1. Resolve the run BEFORE anything leaves the building, and 2. refuse
+		// a run that is absent or already sealed.
+		$run = $this->resolveDispatchableRun(dunningRunId: $dunningRunId);
+		if ($run instanceof DunningChannelSendResult) {
+			return $run;
 		}
 
 		// 3. Resolve the adapter BEFORE the seal is written. It is a pure
@@ -1046,18 +1058,9 @@ class DunningRunService implements DunningRunServiceInterface {
 		$sealed = $run;
 		$sealed['lifecycleState'] = 'locked';
 		$sealed['deliveryStatus'] = 'PENDING';
-		try {
-			$this->records->saveObject(schema: 'DunningRun', data: $sealed);
-		} catch (\Throwable $e) {
-			$this->logger->error(
-				'Shillinq: failed to seal DunningRun ' . $dunningRunId
-				. ' — dossier NOT dispatched: ' . $e->getMessage()
-			);
-			return new DunningChannelSendResult(
-				channel: self::INCASSO_CHANNEL,
-				deliveryStatus: 'FAILED',
-				errorMessage: sprintf('Could not seal DunningRun %s — dossier not dispatched.', $dunningRunId)
-			);
+		$sealFailure = $this->claimIncassoSeal(sealed: $sealed, dunningRunId: $dunningRunId);
+		if ($sealFailure !== null) {
+			return $sealFailure;
 		}
 
 		// 5. Dispatch.
@@ -1080,6 +1083,91 @@ class DunningRunService implements DunningRunServiceInterface {
 		}
 
 		// 6. Stamp the provider's evidence on the already-sealed run.
+		$this->stampIncassoEvidence(sealed: $sealed, result: $result, dunningRunId: $dunningRunId);
+
+		return $result;
+	}//end transferToIncasso()
+
+	/**
+	 * Resolve the run to dispatch BY IDENTITY, refusing one that cannot be
+	 * sealed: an absent run (no evidence trail, no re-dispatch guard) fails
+	 * closed, and a run already sealed `locked` reports the dossier that is
+	 * already with the agency instead of sending a second one.
+	 *
+	 * @param string $dunningRunId The run's identifier.
+	 *
+	 * @return array<string,mixed>|DunningChannelSendResult The run, or the refusal.
+	 */
+	private function resolveDispatchableRun(string $dunningRunId): array|DunningChannelSendResult {
+		$run = $this->records->fetchById(schema: 'DunningRun', id: $dunningRunId);
+		if ($run === null) {
+			$this->logger->error(
+				'Shillinq: transferToIncasso could not find DunningRun ' . $dunningRunId
+				. ' — dossier NOT dispatched'
+			);
+			return new DunningChannelSendResult(
+				channel: self::INCASSO_CHANNEL,
+				deliveryStatus: 'FAILED',
+				errorMessage: sprintf('DunningRun %s not found — dossier not dispatched.', $dunningRunId)
+			);
+		}
+
+		if ((string)($run['lifecycleState'] ?? '') === 'locked') {
+			$this->logger->warning(
+				'Shillinq: DunningRun ' . $dunningRunId . ' is already sealed — refusing to re-dispatch'
+			);
+			return new DunningChannelSendResult(
+				channel: self::INCASSO_CHANNEL,
+				deliveryStatus: 'DELIVERED',
+				extras: [
+					'dossierId' => (string)(((array)($run['postageStatus'] ?? []))['dossierId'] ?? ''),
+					'alreadyTransferred' => true,
+				]
+			);
+		}
+
+		return $run;
+	}//end resolveDispatchableRun()
+
+	/**
+	 * Persist the pre-dispatch seal on the run.
+	 *
+	 * @param array<string,mixed> $sealed       The run with the seal applied.
+	 * @param string              $dunningRunId The run's identifier, for logging.
+	 *
+	 * @return DunningChannelSendResult|null A FAILED result when the seal could not be written, otherwise null.
+	 */
+	private function claimIncassoSeal(array $sealed, string $dunningRunId): ?DunningChannelSendResult {
+		try {
+			$this->records->saveObject(schema: 'DunningRun', data: $sealed);
+		} catch (\Throwable $e) {
+			$this->logger->error(
+				'Shillinq: failed to seal DunningRun ' . $dunningRunId
+				. ' — dossier NOT dispatched: ' . $e->getMessage()
+			);
+			return new DunningChannelSendResult(
+				channel: self::INCASSO_CHANNEL,
+				deliveryStatus: 'FAILED',
+				errorMessage: sprintf('Could not seal DunningRun %s — dossier not dispatched.', $dunningRunId)
+			);
+		}
+
+		return null;
+	}//end claimIncassoSeal()
+
+	/**
+	 * Stamp the provider's evidence (delivery status and dossierId) on the
+	 * already-sealed run. A failed write is logged loudly: the seal itself is
+	 * persisted, so the run cannot be re-dispatched, but the evidence trail
+	 * now needs manual repair.
+	 *
+	 * @param array<string,mixed>      $sealed       The sealed run.
+	 * @param DunningChannelSendResult $result       The DELIVERED dispatch outcome.
+	 * @param string                   $dunningRunId The run's identifier, for logging.
+	 *
+	 * @return void
+	 */
+	private function stampIncassoEvidence(array $sealed, DunningChannelSendResult $result, string $dunningRunId): void {
 		$sealed['deliveryStatus'] = 'DELIVERED';
 		$existing = (array)($sealed['postageStatus'] ?? []);
 		$dossierId = (string)($result->extras['dossierId'] ?? '');
@@ -1094,17 +1182,12 @@ class DunningRunService implements DunningRunServiceInterface {
 		try {
 			$this->records->saveObject(schema: 'DunningRun', data: $sealed);
 		} catch (\Throwable $e) {
-			// The seal itself is already persisted, so the run cannot be
-			// re-dispatched; only the provider's dossierId is missing. Loud,
-			// because the evidence trail now needs manual repair.
 			$this->logger->error(
 				'Shillinq: DunningRun ' . $dunningRunId . ' was dispatched and sealed but its dossierId '
 				. 'could not be stamped: ' . $e->getMessage()
 			);
 		}
-
-		return $result;
-	}//end transferToIncasso()
+	}//end stampIncassoEvidence()
 
 	/**
 	 * Release the pre-dispatch seal after a non-DELIVERED outcome.
