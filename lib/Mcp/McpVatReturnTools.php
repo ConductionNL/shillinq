@@ -200,17 +200,29 @@ class McpVatReturnTools {
 
 		$currentYear  = (int)substr($today, 0, 4);
 		$currentMonth = (int)substr($today, 5, 2);
-		$startMonth   = match ($period) {
-			'quarter' => (1 + (($periodNumber - 1) * 3)),
-			'month' => $periodNumber,
-			default => 1,
-		};
+		$startMonth   = self::startMonth(period: $period, periodNumber: $periodNumber);
 		if ($periodYear > $currentYear || ($periodYear === $currentYear && $startMonth > $currentMonth)) {
 			return 'Cannot create returns for future periods';
 		}
 
 		return null;
 	}//end periodProblem()
+
+	/**
+	 * The calendar month a period starts in.
+	 *
+	 * @param string $period       The period kind: quarter, month or year.
+	 * @param int    $periodNumber The 1-based number within the year.
+	 *
+	 * @return int The month, 1..12.
+	 */
+	private static function startMonth(string $period, int $periodNumber): int {
+		return match ($period) {
+			'quarter' => (1 + (($periodNumber - 1) * 3)),
+			'month' => $periodNumber,
+			default => 1,
+		};
+	}//end startMonth()
 
 	/**
 	 * Run one lifecycle transition for the signed-in user, after the gate.
