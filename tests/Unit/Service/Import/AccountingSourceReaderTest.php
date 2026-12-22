@@ -74,6 +74,7 @@ class FakeAccountingSourcePullEvent extends Event {
 	 * @param string $periodFrom    First day.
 	 * @param string $periodTo      Last day.
 	 * @param string $correlationId The batch id.
+	 * @param int    $pageLimit     The page size; 0 for the source's own.
 	 */
 	public function __construct(
 		public readonly string $sourceApp,
@@ -82,6 +83,7 @@ class FakeAccountingSourcePullEvent extends Event {
 		public readonly string $periodFrom='',
 		public readonly string $periodTo='',
 		public readonly string $correlationId='',
+		public readonly int $pageLimit=0,
 	) {
 		parent::__construct();
 	}
@@ -437,6 +439,62 @@ final class AccountingSourceReaderTest extends TestCase {
 		$this->assertSame(['nextCursor' => AccountingSourceReader::MAX_PAGES], $read['findings'][0]['context']);
 
 	}//end testAPullThatHitsThePageLimitIsAnErrorFinding()
+
+	/**
+	 * REQ-AIM-014: a batch with a cursor and a page limit starts at the cursor and reads one bounded page.
+	 *
+	 * @return void
+	 */
+	public function testABoundedBatchStartsAtItsCursorAndReadsOnePage(): void {
+		$dispatcher = $this->integriq(
+			[
+				['mutations' => [self::mutation(501, '2026-11-02')], 'findings' => [], 'nextCursor' => 501, 'complete' => false],
+				['mutations' => [self::mutation(502, '2026-11-03')], 'findings' => [], 'nextCursor' => 502, 'complete' => true],
+			]
+		);
+
+		$read = $this->reader($dispatcher)->read(array_merge(self::batch(), ['sourceCursor' => 500, 'pageLimit' => 25]));
+
+		$this->assertCount(1, $this->sent, 'a bounded batch reads one page');
+		$this->assertSame(500, $this->sent[0]->cursor);
+		$this->assertSame(25, $this->sent[0]->pageLimit);
+		$this->assertSame(['501'], array_column($read['journals'][0]['transactions'], 'transactionId'));
+		$this->assertSame(501, $read['nextCursor']);
+		$this->assertSame(['accounting-source-incomplete'], array_column($read['findings'], 'code'));
+		$this->assertSame(['nextCursor' => 501], $read['findings'][0]['context']);
+
+	}//end testABoundedBatchStartsAtItsCursorAndReadsOnePage()
+
+	/**
+	 * A bounded batch whose one page completes the source has no incomplete finding.
+	 *
+	 * @return void
+	 */
+	public function testABoundedBatchThatReachesTheEndIsComplete(): void {
+		$page       = ['mutations' => [self::mutation(7, '2026-11-02')], 'findings' => [], 'nextCursor' => 7, 'complete' => true];
+		$dispatcher = $this->integriq([$page]);
+
+		$read = $this->reader($dispatcher)->read(array_merge(self::batch(), ['pageLimit' => 25]));
+
+		$this->assertCount(1, $this->sent);
+		$this->assertSame(0, $this->sent[0]->cursor);
+		$this->assertSame([], $read['findings']);
+
+	}//end testABoundedBatchThatReachesTheEndIsComplete()
+
+	/**
+	 * A batch without a page limit asks the source for its own page size.
+	 *
+	 * @return void
+	 */
+	public function testAnUnboundedBatchSendsNoPageLimit(): void {
+		$dispatcher = $this->integriq([['mutations' => [], 'findings' => [], 'nextCursor' => 0, 'complete' => true]]);
+
+		$this->reader($dispatcher)->read(array_merge(self::batch(), ['pageLimit' => null]));
+
+		$this->assertSame(0, $this->sent[0]->pageLimit);
+
+	}//end testAnUnboundedBatchSendsNoPageLimit()
 
 	/**
 	 * The dry run of a pulled batch counts what it would book and writes nothing.
