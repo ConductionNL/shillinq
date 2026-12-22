@@ -224,11 +224,7 @@ class ChartTemplateService implements ChartTemplateServiceInterface {
 	private function apply(array $template, string $administrationId, bool $update): array {
 		$report = ['added' => [], 'updated' => [], 'skipped' => []];
 		foreach (self::KINDS as $kind => $config) {
-			$existing = [];
-			foreach ($this->rowsOf(schema: $config['schema'], filters: ['administrationId' => $administrationId]) as $row) {
-				$existing[(string)($row[$config['key']] ?? '')] = $row;
-			}
-
+			$existing = $this->existingByKey(config: $config, administrationId: $administrationId);
 			foreach ((array)($template[$kind] ?? []) as $entry) {
 				$entry = self::pick(row: (array)$entry, fields: $config['fields']);
 				$key = (string)($entry[$config['key']] ?? '');
@@ -236,31 +232,75 @@ class ChartTemplateService implements ChartTemplateServiceInterface {
 					continue;
 				}
 
-				$label = $config['schema'] . ':' . $key;
-				$current = ($existing[$key] ?? null);
-				if ($current === null) {
-					$this->save(schema: $config['schema'], row: $entry + ['administrationId' => $administrationId, 'lifecycleState' => 'active']);
-					$report['added'][] = $label;
-					continue;
+				$run = ['administrationId' => $administrationId, 'update' => $update];
+				$outcome = $this->applyEntry(config: $config, entry: $entry, current: ($existing[$key] ?? null), run: $run);
+				if ($outcome !== null) {
+					$report[$outcome][] = $config['schema'] . ':' . $key;
 				}
-
-				$changes = self::changes(entry: $entry, current: $current);
-				if ($update === false || $changes === []) {
-					continue;
-				}
-
-				if (($current['deviatesFromTemplate'] ?? false) === true) {
-					$report['skipped'][] = $label;
-					continue;
-				}
-
-				$this->save(schema: $config['schema'], row: $changes + $current);
-				$report['updated'][] = $label;
-			}//end foreach
+			}
 		}//end foreach
 
 		return $report;
 	}//end apply()
+
+	/**
+	 * Add, update or skip one template entry and name what happened.
+	 *
+	 * @param array<string, mixed>      $config  The kind's schema, key and fields.
+	 * @param array<string, mixed>      $entry   The template entry, reduced to the synced fields.
+	 * @param array<string, mixed>|null $current The administration's record for the key, if any.
+	 * @param array{administrationId: string, update: bool} $run The target administration and whether existing records are updated.
+	 *
+	 * @return string|null 'added', 'updated', 'skipped' or null when nothing changed.
+	 */
+	private function applyEntry(array $config, array $entry, ?array $current, array $run): ?string {
+		if ($current === null) {
+			$this->save(schema: $config['schema'], row: $entry + ['administrationId' => $run['administrationId'], 'lifecycleState' => 'active']);
+			return 'added';
+		}
+
+		$changes = self::changes(entry: $entry, current: $current);
+		if ($run['update'] === false || $changes === []) {
+			return null;
+		}
+
+		return $this->updateExisting(schema: $config['schema'], current: $current, changes: $changes);
+	}//end applyEntry()
+
+	/**
+	 * Save the changes onto a record, unless it deviates from the template on purpose.
+	 *
+	 * @param string               $schema  The record's schema.
+	 * @param array<string, mixed> $current The administration's record.
+	 * @param array<string, mixed> $changes The synced fields that differ.
+	 *
+	 * @return string 'skipped' or 'updated'.
+	 */
+	private function updateExisting(string $schema, array $current, array $changes): string {
+		if (($current['deviatesFromTemplate'] ?? false) === true) {
+			return 'skipped';
+		}
+
+		$this->save(schema: $schema, row: $changes + $current);
+		return 'updated';
+	}//end updateExisting()
+
+	/**
+	 * The administration's records of one kind, keyed by their business key.
+	 *
+	 * @param array<string, mixed> $config           The kind's schema, key and fields.
+	 * @param string               $administrationId The administration.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 */
+	private function existingByKey(array $config, string $administrationId): array {
+		$existing = [];
+		foreach ($this->rowsOf(schema: $config['schema'], filters: ['administrationId' => $administrationId]) as $row) {
+			$existing[(string)($row[$config['key']] ?? '')] = $row;
+		}
+
+		return $existing;
+	}//end existingByKey()
 
 	/**
 	 * Record a follower's run on an AdministrationMigration of kind template_sync.

@@ -311,28 +311,38 @@ final class BillableRateService {
 	 * @return array<string, mixed>|null The assignment.
 	 */
 	private function assignment(array $lookup): ?array {
-		$personId = $lookup['personId'];
-		$projectId = $lookup['projectId'];
-		$administrationId = $lookup['administrationId'];
-		if ($personId === '' || $projectId === '' || $administrationId === '') {
+		$filters = [
+			'personId' => $lookup['personId'],
+			'projectId' => $lookup['projectId'],
+			'administrationId' => $lookup['administrationId'],
+		];
+		if (in_array('', $filters, true) === true) {
 			return null;
 		}
 
-		$rows = $this->read(
-			schema: 'ProjectAssignment',
-			filters: ['personId' => $personId, 'projectId' => $projectId, 'administrationId' => $administrationId]
-		);
+		$rows = $this->read(schema: 'ProjectAssignment', filters: $filters);
 		foreach ($rows as $row) {
-			if ((string)($row['personId'] ?? '') === $personId
-				&& (string)($row['projectId'] ?? '') === $projectId
-				&& $this->covers(window: [(string)($row['startDate'] ?? ''), (string)($row['endDate'] ?? '')], date: $lookup['date']) === true
-			) {
+			if ($this->assignmentMatches(row: $row, lookup: $lookup) === true) {
 				return $row;
 			}
 		}
 
 		return null;
 	}//end assignment()
+
+	/**
+	 * Whether an assignment row is for the hour's person and project and covers its date.
+	 *
+	 * @param array<string, mixed>  $row    The assignment row.
+	 * @param array<string, string> $lookup The hour's `personId`, `projectId` and `date`.
+	 *
+	 * @return bool
+	 */
+	private function assignmentMatches(array $row, array $lookup): bool {
+		return (string)($row['personId'] ?? '') === $lookup['personId']
+			&& (string)($row['projectId'] ?? '') === $lookup['projectId']
+			&& $this->covers(window: [(string)($row['startDate'] ?? ''), (string)($row['endDate'] ?? '')], date: $lookup['date']) === true;
+	}//end assignmentMatches()
 
 	/**
 	 * The rate card template the assignment names, in this administration only.
