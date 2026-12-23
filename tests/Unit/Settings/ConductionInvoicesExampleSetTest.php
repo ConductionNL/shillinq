@@ -141,4 +141,27 @@ class ConductionInvoicesExampleSetTest extends TestCase {
 		$noorderwaard = self::objects()['cd-invoice-noorderwaard-m-8']['data']['invoiceLines'];
 		$this->assertSame(expected: ['Licenties pakket Gemeente', '2 TB extra opslag'], actual: array_column($noorderwaard, 'itemName'));
 	}//end testEveryInvoiceCarriesLinesThatAddUpToItsNetAmount()
+
+	/**
+	 * Noorderwaard's subscription bills what its invoices bill and records what
+	 * it contracted, so the portal can measure the environment against it
+	 * (board commonground/PtStart: '8 licenties vrij', 'van 2 TB').
+	 *
+	 * @return void
+	 */
+	public function testNoorderwaardsSubscriptionCarriesItsContractedSeatsAndStorage(): void {
+		$objects      = self::objects();
+		$subscription = $objects['cd-subscription-noorderwaard'];
+		$this->assertSame(expected: 'RecurringInvoiceProfile', actual: $subscription['schema']);
+
+		$data = $subscription['data'];
+		$this->assertSame(expected: '{{object:cd-customer-noorderwaard.id}}', actual: $data['customerMasterId']);
+		$this->assertSame(expected: 'active', actual: $data['status']);
+		$this->assertSame(expected: 420, actual: $data['contractedSeats']);
+		$this->assertSame(expected: 2000000000000, actual: $data['contractedStorageBytes']);
+
+		$invoiceLines = $objects['cd-invoice-noorderwaard-m-0']['data']['invoiceLines'];
+		$this->assertSame(expected: array_column($invoiceLines, 'quantity'), actual: array_column($data['lines'], 'quantity'));
+		$this->assertSame(expected: array_column($invoiceLines, 'netPrice'), actual: array_column($data['lines'], 'unitPrice'));
+	}//end testNoorderwaardsSubscriptionCarriesItsContractedSeatsAndStorage()
 }//end class

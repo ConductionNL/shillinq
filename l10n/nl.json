@@ -1952,7 +1952,9 @@
         "Bundles": "Bundels",
         "Low Balance Threshold Hours": "Drempel laag saldo (uren)",
         "Opening Balance Hours": "Beginsaldo (uren)",
-        "Purchased Hours": "Gekochte uren"
+        "Purchased Hours": "Gekochte uren",
+        "Contracted seats": "Gecontracteerde licenties",
+        "Contracted storage": "Gecontracteerde opslag"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"
