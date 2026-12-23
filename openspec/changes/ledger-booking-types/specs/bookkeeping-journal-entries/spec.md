@@ -64,3 +64,17 @@ Ledgers SHALL be told apart by their identity. When more than one ledger read fr
 - GIVEN a source whose ledgers "Crediteuren" and "Voorbelasting" both carry code 1600
 - WHEN the source is read
 - THEN both ledgers are kept and one `ledger-code-not-unique` warning names both
+
+### Requirement: A read-only reconciliation per ledger and per year (REQ-LBT-006)
+
+The reconciliation SHALL compare, per ledger identity and per year, the movement derived from the journal lines (debit positive) with the source's own balance, and SHALL write nothing. Each row SHALL show the derived balance, the source balance and the difference. A difference SHALL count as explained only by a finding that names the row's ledger, and the booking rules SHALL count as proven only when every difference is zero or explained.
+
+#### Scenario: Matching balances are proven
+- GIVEN journal lines of invoices sent in 2025 and 2026 and source balances equal to their movements
+- WHEN the table is built
+- THEN every difference is zero and the rules count as proven
+
+#### Scenario: A difference needs a finding
+- GIVEN a source balance of 0.50 on a ledger with no journal lines
+- WHEN the table is built without findings
+- THEN that row shows a difference of -0.50 and the rules do not count as proven, until a finding naming that ledger explains it

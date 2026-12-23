@@ -7,4 +7,6 @@
 - [ ] 5. Import: staged accounting-source batches post as journal entries through `BookingJournal`, idempotent per sourceRef; `unbalanced-mutation` stays a finding.
 - [x] 6. Ledger codes shared by more than one ledger are reported as `ledger-code-not-unique`.
 - [ ] 7. Read-only reconciliation: per ledger and per year, derived balance against the source balance, table of differences.
+  - [x] 7.1 `LedgerYearReconciliation`: the table, explained by findings naming the ledger, and `proven` (REQ-LBT-006).
+  - [ ] 7.2 Feed it: journal lines from the posted entries and the source's balances by ledger identity (today `AccountingSourceReader::readBalances` answers them by code), behind a read-only command the coordinator runs on :8080.
 - [ ] 8. Native bookings (invoices, payments, expense claims) use the same booking types and VAT codes.
