@@ -19,7 +19,8 @@
   - [x] 8.2 A VAT code by tariff and direction (`VatCodeTable::codeFor`), refusing a tariff without a linked code, naming the tariff, and a tariff with two codes in one direction (eu services and goods supply), naming both.
   - [ ] 8.3 ARInvoice: a booking builder (type 2) and a golden parity test against `mapArInvoice` (lines, charges, allowances, down payment, credit note, FX); switch the `issue` declaration once it holds.
     - [x] 8.3a `BookingJournal` carries a line's extra fields (`carry`: account number, description, VAT stamps) onto its net line and the booking's `mainCarry` (the receivables control line's sub-ledger) onto the main line; a generated VAT line names the `vatCode` it came from, so the builder can stamp and group it per code. A carry never moves a line's ledger, side or amount.
-    - [ ] 8.3b Account number to ledger identity for `ledgerId`, and the VAT group split handed to the lines as their stated `vatAmount`.
+    - [x] 8.3b1 `StatedVatAllocation`: the document's VAT per code spread over that code's lines as their stated `vatAmount` by cumulative rounding, adding up to the cent; an allowance takes a negative share.
+    - [ ] 8.3b2 Account number to ledger identity for `ledgerId`.
     - [ ] 8.3c The type 2 builder and the golden test per ledger and side.
   - [ ] 8.4 APInvoice (type 1) and ExpenseClaimEntry (type 1) the same way, with the deductible-share split applied after the journal.
   - [ ] 8.5 Bank matches: types 3 and 4 for an open item, 5 and 6 for a line without one.
