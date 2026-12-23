@@ -418,7 +418,9 @@ class BadoControleprotocolCalculator {
 	 * @return bool True when adverse or carrying a materieel finding.
 	 */
 	private function isAdverseTopic(mixed $verdict): bool {
-		$verdict = (is_array($verdict) === true) ? $verdict : [];
+		if (is_array($verdict) === false) {
+			return false;
+		}
 
 		return (string)($verdict['verdict'] ?? '') === 'adverse' || (int)($verdict['materieelCount'] ?? 0) > 0;
 	}//end isAdverseTopic()
