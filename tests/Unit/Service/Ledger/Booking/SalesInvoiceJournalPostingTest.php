@@ -133,6 +133,34 @@ final class SalesInvoiceJournalPostingTest extends TestCase {
 	}
 
 	/**
+	 * A tariff whose only code waits for its VAT ledger is refused naming that code, where the mapper would post it (task 8.3c3d2).
+	 *
+	 * @e2e bookkeeping-journal-entries::an-issued-invoice-on-an-unlinked-code-is-refused-naming-it
+	 *
+	 * @return void
+	 */
+	public function testAnInvoiceOnAnUnlinkedCodeIsRefusedNamingTheCode(): void {
+		$this->expectException(\InvalidArgumentException::class);
+		$this->expectExceptionMessage('VAT code high-sales applies tariff "high" for output but is not linked to a VAT ledger yet');
+
+		$this->posting(['administrationId' => 'adm-3', 'vatAmount' => 21, 'invoiceLines' => [['netAmount' => 100, 'vatCategory' => 'S', 'vatRate' => 21]]], 'journal');
+	}
+
+	/**
+	 * The ARInvoice `issue` declaration posts through the booking journal.
+	 *
+	 * @return void
+	 */
+	public function testTheIssueDeclarationSaysBookingJournal(): void {
+		$fragment = json_decode((string) file_get_contents(__DIR__.'/../../../../../lib/Settings/register.d/add-shillinq-bookkeeping-compliance.json'), true);
+		$actions  = $fragment['components']['schemas']['ARInvoice']['x-openregister-lifecycle']['transitions']['issue']['actions'];
+		$posting  = array_values(array_filter($actions, static fn (array $action): bool => str_ends_with((string) $action['action'], 'MaterialiseGlTransactionAction')));
+
+		$this->assertCount(1, $posting);
+		$this->assertSame('journal', $posting[0]['actionParameters']['booking']);
+	}
+
+	/**
 	 * Another administration's accounts and VAT codes are not read.
 	 *
 	 * @return void
@@ -143,6 +171,7 @@ final class SalesInvoiceJournalPostingTest extends TestCase {
 		$this->assertSame(['high-sales', 'low-sales'], array_keys($configuration->vatCodes('adm-1')));
 		$this->assertSame(['high-sales', 'low-sales', 'own-sales'], array_keys($configuration->vatCodes('adm-2')));
 		$this->assertSame('led-1100', $configuration->ledgers('adm-1')->ledgerIdOf('1100'));
+		$this->assertSame(['high-sales'], array_keys($configuration->vatTable('adm-3')['awaitingLink']));
 	}
 
 	/**
@@ -170,8 +199,8 @@ final class SalesInvoiceJournalPostingTest extends TestCase {
 		$account = static fn (string $number, string $administration = 'adm-1'): array => ['id' => 'led-'.$number, 'accountNumber' => $number, 'administrationId' => $administration];
 		$code    = static fn (string $code, string $tariff, int $rate): array => ['code' => $code, 'tariffCode' => $tariff, 'direction' => 'output', 'rate' => $rate, 'ledgerId' => 'led-2110'];
 		$data    = [
-			'Account' => [$account('1100'), $account('8000'), $account('2110'), $account('2310'), $account('1100', 'adm-2')],
-			'VatCode' => [$code('high-sales', 'high', 21), $code('low-sales', 'low', 9), ['administrationId' => 'adm-2'] + $code('own-sales', 'high', 21)],
+			'Account' => [$account('1100'), $account('8000'), $account('2110'), $account('2310'), $account('1100', 'adm-2'), $account('1100', 'adm-3'), $account('8000', 'adm-3'), $account('2110', 'adm-3')],
+			'VatCode' => [$code('high-sales', 'high', 21), $code('low-sales', 'low', 9), ['administrationId' => 'adm-2'] + $code('own-sales', 'high', 21), ['administrationId' => 'adm-3', 'ledgerId' => null] + $code('high-sales', 'high', 21)],
 		];
 
 		return new InMemoryObjectServiceStub(data: $data, findAllRendersEntities: true);

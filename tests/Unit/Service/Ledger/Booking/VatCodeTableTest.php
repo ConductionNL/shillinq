@@ -22,9 +22,9 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Tests\Unit\Service\Ledger\Booking;
 
+use InvalidArgumentException;
 use OCA\Shillinq\Service\Ledger\Booking\BookingJournal;
 use OCA\Shillinq\Service\Ledger\Booking\VatCodeTable;
-use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -89,6 +89,26 @@ final class VatCodeTableTest extends TestCase {
 		$this->assertContains('high-sales', $table['unlinked']);
 		$this->assertContains('eu-purchase', $table['unlinked']);
 		$this->assertNotContains('exempt', $table['unlinked']);
+	}
+
+	/**
+	 * A tariff only an unlinked code applies is refused naming the code; a linked code for the tariff, or nothing waiting, books on.
+	 *
+	 * @return void
+	 */
+	public function testATariffOnlyAnUnlinkedCodeAppliesIsRefusedNamingIt(): void {
+		$use   = ['tariffCode' => 'high', 'direction' => 'output'];
+		$table = VatCodeTable::fromObjects([['code' => 'high-sales', 'tariffCode' => 'high', 'rate' => 21, 'direction' => 'output', 'ledgerId' => null]]);
+		$this->assertSame(['high-sales'], array_keys($table['awaitingLink']));
+		$this->assertSame('high', $table['awaitingLink']['high-sales']['tariffCode']);
+
+		VatCodeTable::refuseUnlinked(['codes' => $table['codes']], $use);
+		VatCodeTable::refuseUnlinked(['codes' => ['own' => ['tariffCode' => 'high', 'direction' => 'output']]] + $table, $use);
+		VatCodeTable::refuseUnlinked($table, ['tariffCode' => 'low', 'direction' => 'output']);
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('VAT code high-sales applies tariff "high" for output but is not linked to a VAT ledger yet: link it before booking.');
+		VatCodeTable::refuseUnlinked($table, $use);
 	}
 
 	/**

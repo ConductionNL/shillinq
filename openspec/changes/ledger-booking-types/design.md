@@ -46,6 +46,12 @@ Decided 23 Dec 2026 (coordinator, option a). A repair step (`LinkSeededVatCodes`
 
 The seeded hints now name the shipped chart's VAT ledgers: 2110 BTW-schuld for sales and 1230 BTW-vordering for purchases. The earlier hints (1512, 1520) match no VAT ledger in the shipped charts, and 1520 is "Computers en ICT-apparatuur" there. Purchase codes are not linked yet; 8.4 does that with its own parity.
 
+### D7b. The switch, and an administration created after setup
+
+The ARInvoice `issue` action declares `booking: journal` (task 8.3c3d2). An invoice whose tariff only an unlinked code applies is refused with a message naming that code, the tariff and the direction; a tariff that a linked code also applies books on that code. The table keeps the waiting codes (`awaitingLink`) next to the bookable ones so the refusal can name them.
+
+Known gap: the repair step links per administration at upgrade, so an administration created later keeps unlinked sales codes until the next upgrade, or until a bookkeeper links its codes. Its VAT invoices are refused naming the code in the meantime. Linking when an administration's chart is seeded closes this and is a follow-up.
+
 ## D8. Native bookings go through the same journal, one source schema at a time
 
 shillinq's own documents already post a separate VAT line (`MaterialiseGlTransactionAction`): ARInvoice credits output VAT for `vatAmount`, APInvoice debits input VAT for `taxAmount`, ExpenseClaimEntry goes through `ExpenseClaimPosting`. What they lack is the booking type, the VAT code and the ledger identity. Task 8 moves them onto `BookingJournal` without changing a single posted amount:

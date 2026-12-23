@@ -66,6 +66,11 @@ A VAT code SHALL be a configured object with a code, a rate, a direction (output
 - WHEN setup runs
 - THEN the own code is left as it is, and the second administration's sales codes stay unlinked and are listed with the reason
 
+#### Scenario: An issued invoice on an unlinked code is refused naming it
+- GIVEN an administration whose own "high-sales" code has no VAT ledger and no other linked code applies tariff "high"
+- WHEN an invoice with a line on tariff "high" is issued through the booking journal
+- THEN the posting is refused with a message naming "high-sales", the tariff and the direction, and nothing is booked
+
 ### Requirement: A ledger code shared by two ledgers is a finding (REQ-LBT-005)
 
 Ledgers SHALL be told apart by their identity. When more than one ledger read from a source carries the same code, every ledger SHALL be kept and the read SHALL report one `ledger-code-not-unique` warning per shared code, naming the ledgers.

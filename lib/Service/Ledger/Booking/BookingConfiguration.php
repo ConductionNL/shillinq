@@ -59,6 +59,19 @@ final class BookingConfiguration {
 	 * @spec openspec/changes/ledger-booking-types/tasks.md#task-8
 	 */
 	public function vatCodes(string $administrationId): array {
+		return $this->vatTable(administrationId: $administrationId)['codes'];
+	}//end vatCodes()
+
+	/**
+	 * The VAT code table of an administration: the bookable codes and those still waiting for their ledger.
+	 *
+	 * @param string $administrationId The administration.
+	 *
+	 * @return array{codes:array<string,array<string,mixed>>,unlinked:list<string>,awaitingLink:array<string,array<string,mixed>>}
+	 *
+	 * @spec openspec/changes/ledger-booking-types/tasks.md#task-8
+	 */
+	public function vatTable(string $administrationId): array {
 		$shared = [];
 		$own    = [];
 		foreach ($this->rows(schema: 'VatCode', query: ['limit' => 1000]) as $object) {
@@ -70,8 +83,8 @@ final class BookingConfiguration {
 			}
 		}
 
-		return VatCodeTable::fromObjects(objects: array_merge($shared, $own))['codes'];
-	}//end vatCodes()
+		return VatCodeTable::fromObjects(objects: array_merge($shared, $own));
+	}//end vatTable()
 
 	/**
 	 * The administration's accounts by identity.
