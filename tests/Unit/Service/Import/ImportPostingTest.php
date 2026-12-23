@@ -27,6 +27,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Tests\Unit\Service\Import;
 
+use OCA\Shillinq\Service\Import\ImportBookingEntries;
 use OCA\Shillinq\Service\Import\ImportPosting;
 use OCA\Shillinq\Service\Import\ImportPostingPayloads;
 use OCA\Shillinq\Service\Lifecycle\ObjectTransitionRunner;
@@ -77,6 +78,13 @@ final class ImportPostingTest extends TestCase {
 	 * @var bool
 	 */
 	private bool $engineRefuses = false;
+
+	/**
+	 * Whether the posting books the staged bookings.
+	 *
+	 * @var bool
+	 */
+	private bool $books = false;
 
 	/**
 	 * The logger.
@@ -133,12 +141,19 @@ final class ImportPostingTest extends TestCase {
 		$location = $this->createMock(RegisterLocation::class);
 		$location->method('getRegisterSlug')->willReturn('shillinq');
 
+		$register = ($store ?? $this->store);
+		$bookings = null;
+		if ($this->books === true) {
+			$bookings = new ImportBookingEntries(objectService: $register, registerLocation: $location);
+		}
+
 		return new ImportPosting(
-			objectService: ($store ?? $this->store),
+			objectService: $register,
 			transitions: new ObjectTransitionRunner(container: $container),
 			payloads: new ImportPostingPayloads(),
 			registerLocation: $location,
-			logger: $this->logger
+			logger: $this->logger,
+			bookings: $bookings
 		);
 
 	}//end posting()
@@ -575,4 +590,146 @@ final class ImportPostingTest extends TestCase {
 		$this->assertArrayNotHasKey('sourceRef', $this->store->setSchema('JournalEntry')->findAll()[0]);
 
 	}//end testAFileImportIsNotStamped()
+
+	/**
+	 * A pulled batch whose one transaction carries an invoice-sent booking, and a linked sales VAT code.
+	 *
+	 * @return array{0: array<string,mixed>, 1: array<string,mixed>} The batch and its dry run report.
+	 */
+	private function bookedBatch(): array {
+		$this->books = true;
+		$this->store = new InMemoryObjectServiceStub(
+			[
+				'JournalEntry'   => [],
+				'CustomerMaster' => [],
+				'VatCode'        => [
+					['code' => 'high-sales', 'rate' => 21, 'direction' => 'output', 'ledgerId' => null],
+					['code' => 'high-sales', 'rate' => 21, 'direction' => 'output', 'ledgerId' => 'src:ledger:1500', 'administrationId' => 'adm-1'],
+				],
+			]
+		);
+		[$batch, $report] = $this->pulledBatch();
+		$batch['scope']   = ['openingBalance' => false, 'relations' => false];
+		$batch['mappings'] = [
+			['sourceCode' => '1300', 'targetAccount' => '1300'],
+			['sourceCode' => '8000', 'targetAccount' => '8000'],
+			['sourceCode' => '1500', 'targetAccount' => '1510'],
+		];
+		$batch['stagingPayload']['ledgerAccounts'] = [
+			['code' => '1300', 'sourceRef' => 'src:ledger:1300'],
+			['code' => '8000', 'sourceRef' => 'src:ledger:8000'],
+			['code' => '1500', 'sourceRef' => 'src:ledger:1500'],
+		];
+		$batch['stagingPayload']['journals'] = [[
+			'journalId'    => 'memo',
+			'transactions' => [[
+				'transactionId' => '42',
+				'date'          => '2026-11-03',
+				'description'   => 'Invoice 2026-001',
+				'sourceRef'     => 'src:adm:mutation:42',
+				'hash'          => str_repeat('a', 64),
+				'booking'       => [
+					'type'         => 2,
+					'mainLedgerId' => 'src:ledger:1300',
+					'inExVat'      => 'ex',
+					'lines'        => [['ledgerId' => 'src:ledger:8000', 'amount' => 10000, 'vatCode' => 'high-sales']],
+				],
+			]],
+		]];
+
+		return [$batch, $report];
+
+	}//end bookedBatch()
+
+	/**
+	 * REQ-LBT-007: a staged booking is posted as a balanced entry with its VAT line, stamped with its source reference.
+	 *
+	 * @return void
+	 */
+	public function testAStagedBookingIsPostedAsABalancedEntry(): void {
+		[$batch, $report] = $this->bookedBatch();
+
+		$result = $this->posting()->post($batch, $report);
+
+		$this->assertFalse($result['failed']);
+		$entries = $this->store->setSchema('JournalEntry')->findAll();
+		$this->assertCount(1, $entries);
+		$this->assertSame('src:adm:mutation:42', $entries[0]['sourceRef']);
+		$this->assertSame(['8000', '1510', '1300'], array_column($entries[0]['lines'], 'accountNumber'));
+		$this->assertSame([100.0, 21.0, 121.0], array_column($entries[0]['lines'], 'amount'));
+		$this->assertCount(1, $result['postingRefs']['bookingJournalIds']);
+		$this->assertSame([$result['postingRefs']['bookingJournalIds'][0] . ':postDirect'], $this->ran);
+
+	}//end testAStagedBookingIsPostedAsABalancedEntry()
+
+	/**
+	 * REQ-LBT-007: posting the same source mutation again books nothing new.
+	 *
+	 * @return void
+	 */
+	public function testAStagedBookingIsIdempotentPerSourceRef(): void {
+		[$batch, $report] = $this->bookedBatch();
+		$this->assertFalse($this->posting()->post($batch, $report)['failed']);
+
+		$batch['id'] = 'batch-2';
+		$result      = $this->posting()->post($batch, $report);
+
+		$this->assertCount(1, $this->store->setSchema('JournalEntry')->findAll());
+		$this->assertSame([], $result['postingRefs']['bookingJournalIds']);
+		$this->assertSame(['already-booked'], self::codes($result['findings']));
+
+	}//end testAStagedBookingIsIdempotentPerSourceRef()
+
+	/**
+	 * Transactions out of scope book nothing, even with a booking builder.
+	 *
+	 * @return void
+	 */
+	public function testTransactionsOutOfScopeBookNothing(): void {
+		[$batch, $report] = $this->bookedBatch();
+		$batch['scope']['transactions'] = false;
+
+		$result = $this->posting()->post($batch, $report);
+
+		$this->assertSame([], $this->store->setSchema('JournalEntry')->findAll());
+		$this->assertSame([], $result['postingRefs']['bookingJournalIds']);
+
+	}//end testTransactionsOutOfScopeBookNothing()
+
+	/**
+	 * Reversing a batch also reverses its booking entries, each with its own reversing entry.
+	 *
+	 * @return void
+	 */
+	public function testAReversalAlsoReversesTheBookingEntries(): void {
+		[$batch, $report] = $this->bookedBatch();
+		$posted = $this->posting()->post($batch, $report);
+		$batch['postingRefs'] = $posted['postingRefs'];
+
+		$result = $this->posting()->reverse($batch);
+
+		$this->assertSame([], $result['findings']);
+		$this->assertCount(1, $result['reversalRefs']['reversingBookingIds']);
+		$entries   = array_column($this->store->setSchema('JournalEntry')->findAll(), null, 'id');
+		$reversing = $entries[$result['reversalRefs']['reversingBookingIds'][0]];
+		$this->assertSame(['debit', 'debit', 'credit'], array_column($reversing['lines'], 'side'));
+		$this->assertStringStartsWith('IMP-R-', $reversing['journalNumber']);
+		$this->assertStringStartsWith('Reversal of IMP-', $reversing['lines'][0]['description']);
+
+	}//end testAReversalAlsoReversesTheBookingEntries()
+
+	/**
+	 * A reversal whose booking entry is gone names the missing entry.
+	 *
+	 * @return void
+	 */
+	public function testAReversalWithoutItsBookingEntryNamesIt(): void {
+		[$batch] = $this->batch();
+		$batch['postingRefs'] = ['openingJournalId' => null, 'bookingJournalIds' => ['je-gone'], 'masterIds' => []];
+
+		$result = $this->posting()->reverse($batch);
+
+		$this->assertSame('The import was not reversed: its booking entry je-gone cannot be found.', $result['findings'][0]['message']);
+
+	}//end testAReversalWithoutItsBookingEntryNamesIt()
 }//end class
