@@ -76,9 +76,19 @@ class WidgetCorsPolicy implements WidgetCorsPolicyInterface {
 			return null;
 		}
 
-		$scheme = $parts[1];
-		$host = $parts[2];
-		$port = ($parts[7] ?? '');
+		return self::withPort(scheme: $parts[1], host: $parts[2], port: ($parts[7] ?? ''));
+	}//end normaliseOrigin()
+
+	/**
+	 * Join scheme, host and port, leaving out an empty or default port; null for a port out of range.
+	 *
+	 * @param string $scheme The scheme (http or https).
+	 * @param string $host   The host.
+	 * @param string $port   The port as written, or an empty string.
+	 *
+	 * @return string|null The origin, or null when the port is out of range.
+	 */
+	private static function withPort(string $scheme, string $host, string $port): ?string {
 		if ($port === '') {
 			return $scheme . '://' . $host;
 		}
@@ -94,7 +104,7 @@ class WidgetCorsPolicy implements WidgetCorsPolicyInterface {
 		}
 
 		return $scheme . '://' . $host . ':' . $number;
-	}//end normaliseOrigin()
+	}//end withPort()
 
 	/**
 	 * The origin to echo in Access-Control-Allow-Origin, or null when the business's key does not allow it.
