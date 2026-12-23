@@ -36,3 +36,31 @@ The debit total of a journal entry SHALL equal its credit total, counted in cent
 - GIVEN a memorial booking whose debit lines total 100.00 and credit lines total 99.99
 - WHEN it is turned into journal lines
 - THEN it is refused with both totals named
+
+### Requirement: VAT codes are configuration and book only on linked ledgers (REQ-LBT-004)
+
+A VAT code SHALL be a configured object with a code, a rate, a direction (output, input or none), the statutory tariff it applies, the ledger its VAT line posts to and, for reverse charge, the ledger the owed VAT posts to. The Dutch default codes SHALL ship as seed configuration. A code that carries VAT SHALL book only once its ledgers are linked by identity; until then it SHALL be reported as unlinked and refused on a line. A journal entry line SHALL name its ledger by identity.
+
+#### Scenario: A seeded code that carries VAT waits for its ledger
+- GIVEN the seeded default VAT codes and no linked VAT ledgers
+- WHEN the VAT code table is built
+- THEN "high-sales" and "eu-purchase" are reported as unlinked and "exempt" and "zero-sales" can book
+
+#### Scenario: A reverse-charge code needs both ledgers
+- GIVEN a reverse-charge VAT code with its input-VAT ledger linked and no owed-VAT ledger
+- WHEN the VAT code table is built
+- THEN the code is reported as unlinked until the owed-VAT ledger is linked too
+
+#### Scenario: A linked seeded code generates its VAT line
+- GIVEN the seeded "high-sales" code linked to an output-VAT ledger
+- WHEN an invoice sent of 10,000.00 excluding VAT on that code is turned into journal lines
+- THEN the output-VAT ledger is credited 2,100.00 and the receivables ledger debited 12,100.00
+
+### Requirement: A ledger code shared by two ledgers is a finding (REQ-LBT-005)
+
+Ledgers SHALL be told apart by their identity. When more than one ledger read from a source carries the same code, every ledger SHALL be kept and the read SHALL report one `ledger-code-not-unique` warning per shared code, naming the ledgers.
+
+#### Scenario: Payables and input VAT share code 1600
+- GIVEN a source whose ledgers "Crediteuren" and "Voorbelasting" both carry code 1600
+- WHEN the source is read
+- THEN both ledgers are kept and one `ledger-code-not-unique` warning names both

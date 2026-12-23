@@ -1,0 +1,366 @@
+{
+  "_meta": {
+    "spdx-license": "EUPL-1.2",
+    "spdx-copyright": "2026 Conduction B.V.",
+    "change": "ledger-booking-types",
+    "adr": "ADR-037 modular register fragment; ADR-031 declarative data: VAT codes are configuration, not code",
+    "description": "Task 4 of ledger-booking-types: the VatCode schema and the Dutch default VAT codes as seed objects (ledgers unlinked: each administration links its own VAT ledgers by identity), and a ledgerId on journal entry lines so a line names its ledger by identity, not by code (design D4, D5).",
+    "spec": "openspec/changes/ledger-booking-types/specs/bookkeeping-journal-entries/spec.md"
+  },
+  "components": {
+    "schemas": {
+      "VatCode": {
+        "slug": "VatCode",
+        "icon": "PercentOutline",
+        "version": "0.1.0",
+        "title": "VAT Code",
+        "description": "A VAT code is configuration: its rate, whether it is output or input VAT, the ledger its generated VAT line posts to and whether it is reverse charge. A booking line names a VAT code and the VAT line is generated from it; nobody books VAT by hand (design D5 of ledger-booking-types).",
+        "x-schema-org": "schema:PropertyValue",
+        "type": "object",
+        "required": [
+          "code",
+          "name",
+          "rate",
+          "direction"
+        ],
+        "authorization": {
+          "create": [
+            "shillinq_bookkeeper"
+          ],
+          "read": [
+            "shillinq_bookkeeper",
+            "shillinq_auditor"
+          ],
+          "update": [
+            "shillinq_bookkeeper"
+          ]
+        },
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code",
+            "description": "Short unique code a booking line names, for example high-sales. Lines refer to the VAT code by this code.",
+            "example": "high-sales",
+            "maxLength": 64
+          },
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "description": "Name shown when picking a VAT code on a line.",
+            "example": "Hoog tarief verkopen (21%)",
+            "maxLength": 255
+          },
+          "rate": {
+            "type": "number",
+            "title": "Rate",
+            "description": "The VAT rate in percent. Zero for zero-rated and exempt supplies.",
+            "minimum": 0,
+            "maximum": 100,
+            "example": 21
+          },
+          "direction": {
+            "type": "string",
+            "title": "Direction",
+            "description": "Output VAT is owed on sales, input VAT is deductible on purchases, none books no VAT at all.",
+            "enum": [
+              "output",
+              "input",
+              "none"
+            ],
+            "example": "output"
+          },
+          "ledgerId": {
+            "type": "string",
+            "title": "VAT ledger",
+            "description": "Identity (uuid or source reference) of the ledger the generated VAT line posts to: the output-VAT ledger for output, the input-VAT ledger for input. Empty until the administration links its ledger; a code with a rate above zero and no ledger cannot book.",
+            "nullable": true,
+            "example": "00000000-0000-0000-0000-000000000000"
+          },
+          "reverseCharge": {
+            "type": "boolean",
+            "title": "Reverse charge",
+            "description": "The customer accounts for the VAT: the VAT is booked both as owed and as deductible, so it nets to zero on the entry.",
+            "default": false,
+            "example": false
+          },
+          "reverseChargeLedgerId": {
+            "type": "string",
+            "title": "Owed VAT ledger",
+            "description": "For a reverse-charge code: identity of the ledger the owed VAT posts to. The deductible VAT posts to the VAT ledger.",
+            "nullable": true,
+            "example": "00000000-0000-0000-0000-000000000000"
+          },
+          "tariffCode": {
+            "type": "string",
+            "title": "Statutory tariff",
+            "description": "Code of the statutory VatTariff this VAT code applies, for example high. The tariff states the law; the VAT code states how a booking line uses it.",
+            "nullable": true,
+            "example": "high"
+          },
+          "ledgerHint": {
+            "type": "string",
+            "title": "Ledger hint",
+            "description": "The usual account code for the VAT ledger in a Dutch chart of accounts, to help link the VAT ledger. A hint only: ledgers are joined by identity, never by code.",
+            "nullable": true,
+            "example": "1512"
+          },
+          "declarationBox": {
+            "type": "string",
+            "title": "Declaration box",
+            "description": "The box of the Dutch VAT return this code reports in, for example 1a.",
+            "nullable": true,
+            "example": "1a"
+          },
+          "administrationId": {
+            "type": "string",
+            "title": "Administration",
+            "description": "The administration this VAT code belongs to. Empty means a default code offered to every administration.",
+            "nullable": true,
+            "example": "00000000-0000-0000-0000-000000000000"
+          },
+          "active": {
+            "type": "boolean",
+            "title": "Active",
+            "description": "Inactive codes stay on existing lines but are not offered for new ones.",
+            "default": true,
+            "example": true
+          }
+        },
+        "x-openregister-audit-trail": {
+          "enabled": true,
+          "description": "OR's audit-trail-immutable captures every create, update and delete of a VAT code with actor, timestamp and before/after snapshot (ADR-022), so a changed rate or ledger link is traceable to who changed it."
+        }
+      },
+      "JournalEntry": {
+        "properties": {
+          "lines": {
+            "title": "Lines",
+            "description": "The entry's booking lines. Each line books an amount on one account, debit or credit, optionally on a cost centre and a project.",
+            "items": {
+              "properties": {
+                "ledgerId": {
+                  "type": "string",
+                  "title": "Ledger",
+                  "description": "Identity (uuid or source reference) of the ledger this line books on. accountNumber stays for display; two ledgers may share a code, so a line is joined to its ledger by this identity.",
+                  "nullable": true,
+                  "example": "00000000-0000-0000-0000-000000000000"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "objects": [
+    {
+      "@self": {
+        "register": "shillinq",
+        "schema": "VatCode",
+        "slug": "vat-high-sales"
+      },
+      "code": "high-sales",
+      "name": "Hoog tarief verkopen (21%)",
+      "rate": 21,
+      "direction": "output",
+      "ledgerId": null,
+      "reverseCharge": false,
+      "reverseChargeLedgerId": null,
+      "tariffCode": "high",
+      "ledgerHint": "1512",
+      "declarationBox": "1a",
+      "administrationId": null,
+      "active": true
+    },
+    {
+      "@self": {
+        "register": "shillinq",
+        "schema": "VatCode",
+        "slug": "vat-low-sales"
+      },
+      "code": "low-sales",
+      "name": "Laag tarief verkopen (9%)",
+      "rate": 9,
+      "direction": "output",
+      "ledgerId": null,
+      "reverseCharge": false,
+      "reverseChargeLedgerId": null,
+      "tariffCode": "low",
+      "ledgerHint": "1512",
+      "declarationBox": "1b",
+      "administrationId": null,
+      "active": true
+    },
+    {
+      "@self": {
+        "register": "shillinq",
+        "schema": "VatCode",
+        "slug": "vat-zero-sales"
+      },
+      "code": "zero-sales",
+      "name": "Nultarief of niet bij u belast verkopen (0%)",
+      "rate": 0,
+      "direction": "output",
+      "ledgerId": null,
+      "reverseCharge": false,
+      "reverseChargeLedgerId": null,
+      "tariffCode": "zero",
+      "ledgerHint": null,
+      "declarationBox": "1e",
+      "administrationId": null,
+      "active": true
+    },
+    {
+      "@self": {
+        "register": "shillinq",
+        "schema": "VatCode",
+        "slug": "vat-exempt"
+      },
+      "code": "exempt",
+      "name": "Vrijgesteld (geen btw)",
+      "rate": 0,
+      "direction": "none",
+      "ledgerId": null,
+      "reverseCharge": false,
+      "reverseChargeLedgerId": null,
+      "tariffCode": "exempt",
+      "ledgerHint": null,
+      "declarationBox": null,
+      "administrationId": null,
+      "active": true
+    },
+    {
+      "@self": {
+        "register": "shillinq",
+        "schema": "VatCode",
+        "slug": "vat-high-purchase"
+      },
+      "code": "high-purchase",
+      "name": "Hoog tarief inkopen (21%)",
+      "rate": 21,
+      "direction": "input",
+      "ledgerId": null,
+      "reverseCharge": false,
+      "reverseChargeLedgerId": null,
+      "tariffCode": "high",
+      "ledgerHint": "1520",
+      "declarationBox": "5b",
+      "administrationId": null,
+      "active": true
+    },
+    {
+      "@self": {
+        "register": "shillinq",
+        "schema": "VatCode",
+        "slug": "vat-low-purchase"
+      },
+      "code": "low-purchase",
+      "name": "Laag tarief inkopen (9%)",
+      "rate": 9,
+      "direction": "input",
+      "ledgerId": null,
+      "reverseCharge": false,
+      "reverseChargeLedgerId": null,
+      "tariffCode": "low",
+      "ledgerHint": "1520",
+      "declarationBox": "5b",
+      "administrationId": null,
+      "active": true
+    },
+    {
+      "@self": {
+        "register": "shillinq",
+        "schema": "VatCode",
+        "slug": "vat-reverse-charge-domestic"
+      },
+      "code": "reverse-charge-domestic",
+      "name": "Btw verlegd binnenland (21%)",
+      "rate": 21,
+      "direction": "input",
+      "ledgerId": null,
+      "reverseCharge": true,
+      "reverseChargeLedgerId": null,
+      "tariffCode": "reverse-charge",
+      "ledgerHint": "1520",
+      "declarationBox": "2a",
+      "administrationId": null,
+      "active": true
+    },
+    {
+      "@self": {
+        "register": "shillinq",
+        "schema": "VatCode",
+        "slug": "vat-eu-goods-supply"
+      },
+      "code": "eu-goods-supply",
+      "name": "Leveringen naar EU-landen (0%)",
+      "rate": 0,
+      "direction": "output",
+      "ledgerId": null,
+      "reverseCharge": false,
+      "reverseChargeLedgerId": null,
+      "tariffCode": "intra-eu-supply",
+      "ledgerHint": null,
+      "declarationBox": "3b",
+      "administrationId": null,
+      "active": true
+    },
+    {
+      "@self": {
+        "register": "shillinq",
+        "schema": "VatCode",
+        "slug": "vat-eu-purchase"
+      },
+      "code": "eu-purchase",
+      "name": "Inkopen uit EU-landen, btw verlegd (21%)",
+      "rate": 21,
+      "direction": "input",
+      "ledgerId": null,
+      "reverseCharge": true,
+      "reverseChargeLedgerId": null,
+      "tariffCode": "intra-eu-acquisition",
+      "ledgerHint": "1520",
+      "declarationBox": "4b",
+      "administrationId": null,
+      "active": true
+    },
+    {
+      "@self": {
+        "register": "shillinq",
+        "schema": "VatCode",
+        "slug": "vat-non-eu-export"
+      },
+      "code": "non-eu-export",
+      "name": "Leveringen naar landen buiten de EU (0%)",
+      "rate": 0,
+      "direction": "output",
+      "ledgerId": null,
+      "reverseCharge": false,
+      "reverseChargeLedgerId": null,
+      "tariffCode": "export",
+      "ledgerHint": null,
+      "declarationBox": "3a",
+      "administrationId": null,
+      "active": true
+    },
+    {
+      "@self": {
+        "register": "shillinq",
+        "schema": "VatCode",
+        "slug": "vat-non-eu-import"
+      },
+      "code": "non-eu-import",
+      "name": "Invoer van buiten de EU, btw verlegd (21%)",
+      "rate": 21,
+      "direction": "input",
+      "ledgerId": null,
+      "reverseCharge": true,
+      "reverseChargeLedgerId": null,
+      "tariffCode": "import-non-eu",
+      "ledgerHint": "1520",
+      "declarationBox": "4a",
+      "administrationId": null,
+      "active": true
+    }
+  ]
+}

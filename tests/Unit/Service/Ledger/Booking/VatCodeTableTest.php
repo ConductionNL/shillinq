@@ -1,0 +1,141 @@
+<?php
+
+/**
+ * Unit tests for VatCodeTable and the seeded VAT codes.
+ *
+ * @category Test
+ * @package  OCA\Shillinq\Tests\Unit\Service\Ledger\Booking
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://conduction.nl
+ *
+ * @spec openspec/changes/ledger-booking-types/tasks.md#task-4
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Shillinq\Tests\Unit\Service\Ledger\Booking;
+
+use OCA\Shillinq\Service\Ledger\Booking\BookingJournal;
+use OCA\Shillinq\Service\Ledger\Booking\VatCodeTable;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * VAT codes are configuration and only book once their ledgers are linked (REQ-LBT-004).
+ *
+ * phpcs:disable CustomSniffs.Functions.NamedParameters
+ */
+#[CoversClass(VatCodeTable::class)]
+final class VatCodeTableTest extends TestCase {
+
+	/**
+	 * The seeded VatCode objects from the register fragment.
+	 *
+	 * @return array<int,array<string,mixed>>
+	 */
+	private static function seeded(): array {
+		$path     = __DIR__.'/../../../../../lib/Settings/register.d/ledger-booking-types.json';
+		$fragment = json_decode((string) file_get_contents($path), true, 512, JSON_THROW_ON_ERROR);
+
+		return $fragment['objects'];
+	}
+
+	/**
+	 * The seed ships the Dutch defaults, every one a VatCode with a statutory tariff.
+	 *
+	 * @return void
+	 */
+	public function testTheSeedShipsTheDutchDefaults(): void {
+		$codes = array_column(self::seeded(), 'code');
+		$defaults = [
+			'high-sales', 'low-sales', 'zero-sales', 'exempt', 'high-purchase', 'low-purchase',
+			'reverse-charge-domestic', 'eu-goods-supply', 'eu-purchase', 'non-eu-export', 'non-eu-import',
+		];
+		foreach ($defaults as $code) {
+			$this->assertContains($code, $codes);
+		}
+
+		foreach (self::seeded() as $object) {
+			$this->assertSame('VatCode', $object['@self']['schema']);
+			$this->assertNotEmpty($object['tariffCode']);
+			$this->assertNull($object['ledgerId'], 'a seed cannot know an administration\'s ledger');
+		}
+	}
+
+	/**
+	 * Unlinked seed codes that carry VAT are reported, codes without VAT can book at once.
+	 *
+	 * @return void
+	 */
+	public function testUnlinkedCodesWithVatCannotBook(): void {
+		$table = VatCodeTable::fromObjects(self::seeded());
+
+		$this->assertEqualsCanonicalizing(['zero-sales', 'exempt', 'eu-goods-supply', 'non-eu-export'], array_keys($table['codes']));
+		$this->assertContains('high-sales', $table['unlinked']);
+		$this->assertContains('eu-purchase', $table['unlinked']);
+		$this->assertNotContains('exempt', $table['unlinked']);
+	}
+
+	/**
+	 * A reverse-charge code needs both ledgers before it can book.
+	 *
+	 * @return void
+	 */
+	public function testAReverseChargeCodeNeedsBothLedgers(): void {
+		$object = ['code' => 'rc', 'rate' => 21, 'direction' => 'input', 'reverseCharge' => true, 'ledgerId' => 'vat-in', 'reverseChargeLedgerId' => ''];
+		$this->assertSame(['rc'], VatCodeTable::fromObjects([$object])['unlinked']);
+
+		$object['reverseChargeLedgerId'] = 'vat-owed';
+		$table = VatCodeTable::fromObjects([$object]);
+		$this->assertSame([], $table['unlinked']);
+		$this->assertSame('vat-owed', $table['codes']['rc']['reverseChargeLedgerId']);
+	}
+
+	/**
+	 * An administration's own code replaces the default of the same code, and inactive codes drop out.
+	 *
+	 * @return void
+	 */
+	public function testALaterCodeReplacesTheDefaultAndInactiveDropsOut(): void {
+		$table = VatCodeTable::fromObjects([
+			['code' => 'high-sales', 'rate' => 21, 'direction' => 'output', 'ledgerId' => null],
+			['code' => 'high-sales', 'rate' => 21, 'direction' => 'output', 'ledgerId' => 'vat-out'],
+			['code' => 'old', 'rate' => 19, 'direction' => 'output', 'ledgerId' => 'vat-out', 'active' => false],
+		]);
+
+		$this->assertSame([], $table['unlinked']);
+		$this->assertSame(['high-sales'], array_keys($table['codes']));
+		$this->assertSame('vat-out', $table['codes']['high-sales']['ledgerId']);
+		$this->assertSame(21.0, $table['codes']['high-sales']['rate']);
+	}
+
+	/**
+	 * The table drives BookingJournal: a linked seed code generates its VAT line.
+	 *
+	 * @return void
+	 */
+	public function testALinkedSeedCodeGeneratesTheVatLine(): void {
+		$objects = array_map(
+			static fn (array $o): array => array_merge($o, ['ledgerId' => 'vat-'.$o['direction'], 'reverseChargeLedgerId' => 'vat-owed']),
+			self::seeded()
+		);
+		$journal = new BookingJournal(VatCodeTable::fromObjects($objects)['codes']);
+
+		$lines = $journal->lines([
+			'type'         => 2,
+			'mainLedgerId' => 'ar',
+			'inExVat'      => 'ex',
+			'lines'        => [['ledgerId' => 'revenue', 'amount' => 1000000, 'vatCode' => 'high-sales']],
+		]);
+
+		$flat = array_map(static fn (array $l): string => $l['ledgerId'].' '.$l['side'].' '.$l['amount'], $lines);
+		$this->assertSame(['revenue credit 1000000', 'vat-output credit 210000', 'ar debit 1210000'], $flat);
+	}
+}

@@ -33,3 +33,9 @@ A VAT code is `{code, rate, direction: output|input|none, ledgerId, reverseCharg
 ## D6. Generic names only
 
 No class, schema or field in shillinq names the source package. Its booking system is the model; its name appears only in the integriq configuration package that maps onto these types.
+
+## D7. VatCode next to VatTariff
+
+shillinq already has `VatTariff`: the statutory rate as the law states it (high, low, zero, exempt, reverse charge, intra-EU, export, import), used by VAT returns and invoice generation. A `VatCode` is how a booking line uses a tariff: it adds the direction (sales or purchases), the return box and the ledgers the VAT line posts to, and points at its tariff with `tariffCode`. The tariff is not changed, so its existing readers keep working.
+
+The seeded codes carry no `ledgerId`: a seed cannot know an administration's ledgers, and a code is never joined to a ledger by its account code (D4). `ledgerHint` names the usual account code to help the bookkeeper link it. `VatCodeTable` builds what `BookingJournal` reads and lists the codes that carry VAT but have no linked ledger, so they are refused on a line ("Unknown VAT code") instead of booking VAT nowhere. A later object with the same code replaces an earlier one: defaults first, then the administration's own codes.
