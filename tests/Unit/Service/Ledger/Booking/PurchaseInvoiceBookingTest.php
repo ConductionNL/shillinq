@@ -27,10 +27,16 @@ use InvalidArgumentException;
 use OCA\Shillinq\Service\Ledger\Booking\AccountLedgers;
 use OCA\Shillinq\Service\Ledger\Booking\BookingContext;
 use OCA\Shillinq\Service\Ledger\Booking\BookingJournal;
+use OCA\Shillinq\Service\Ledger\Booking\BookingType;
+use OCA\Shillinq\Service\Ledger\Booking\JournalBalance;
 use OCA\Shillinq\Service\Ledger\Booking\PurchaseInvoiceBooking;
+use OCA\Shillinq\Service\Ledger\Booking\StatedVatAllocation;
+use OCA\Shillinq\Service\Ledger\Booking\VatCodeTable;
 use OCA\Shillinq\Service\Vat\VatLineStamper;
+use OCA\Shillinq\Support\Cents;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -40,6 +46,14 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(PurchaseInvoiceBooking::class)]
 #[CoversClass(BookingContext::class)]
+#[UsesClass(AccountLedgers::class)]
+#[UsesClass(BookingJournal::class)]
+#[UsesClass(BookingType::class)]
+#[UsesClass(JournalBalance::class)]
+#[UsesClass(StatedVatAllocation::class)]
+#[UsesClass(VatCodeTable::class)]
+#[UsesClass(VatLineStamper::class)]
+#[UsesClass(Cents::class)]
 final class PurchaseInvoiceBookingTest extends TestCase {
 
 	/**
