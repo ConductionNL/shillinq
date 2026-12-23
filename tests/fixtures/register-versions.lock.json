@@ -320,6 +320,10 @@
         {
             "appVersion": "0.6.0-beta.2",
             "versionsSha256": "d7c82018fafc06b01618e839d8d498fd4f5827143e6746fbe864db09e5cd3144"
+        },
+        {
+            "appVersion": "0.6.0-beta.3",
+            "versionsSha256": "1885c5ead86a30867ff50a8fc54592bbc7fd84fbecba35d7bf5b5906ddb13025"
         }
     ],
     "versions": {
@@ -576,7 +580,7 @@
         "schema:IcpOpgaaf": "0.1.0",
         "schema:IcpStatement": "0.1.0",
         "schema:IcpSupply": "0.1.0",
-        "schema:ImportBatch": "0.5.0",
+        "schema:ImportBatch": "0.6.0",
         "schema:ImportMapping": "0.1.0",
         "schema:InboundPayable": "0.4.0",
         "schema:IncassoKostenBerekening": "0.2.0",
