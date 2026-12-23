@@ -367,6 +367,7 @@ final class AccountingSourceReaderTest extends TestCase {
 		$read = $this->reader($dispatcher)->readBalances(self::batch());
 
 		$this->assertSame([], $read['balances']);
+		$this->assertSame([], $read['items']);
 		$this->assertSame(['accounting-source-refused'], array_column($read['findings'], 'code'));
 		$this->assertStringContainsString('bus down', $read['findings'][0]['message']);
 
@@ -384,6 +385,24 @@ final class AccountingSourceReaderTest extends TestCase {
 		$this->assertStringContainsString('did not answer', $read['findings'][0]['message']);
 
 	}//end testAnUnansweredPullIsRefused()
+
+	/**
+	 * The period's balances come back by code and as items, the items with the ledger they name.
+	 *
+	 * @return void
+	 */
+	public function testTheBalancesComeBackAsItemsToo(): void {
+		$items = [
+			['ledgerRef' => 'e-boekhouden:adm:ledger:11', 'code' => '1600', 'balance' => -121.0],
+			['ledgerRef' => 'e-boekhouden:adm:ledger:12', 'code' => '1600', 'balance' => 21.0],
+		];
+		$page  = ['balances' => ['1600' => 21.0], 'balanceItems' => $items, 'findings' => []];
+		$read  = $this->reader($this->integriq([$page]))->readBalances(self::batch());
+
+		$this->assertSame(['1600' => 21.0], $read['balances']);
+		$this->assertSame($items, $read['items']);
+		$this->assertSame([], $read['findings']);
+	}//end testTheBalancesComeBackAsItemsToo()
 	/**
 	 * A ledger or relation record on a page.
 	 *

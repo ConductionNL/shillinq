@@ -84,4 +84,40 @@ final class SourceBalancesTest extends TestCase {
 		$this->assertTrue($reconciliation->proven($rows));
 		$this->assertSame([['balance-code-not-unique'], ['balance-code-not-unique']], array_column($rows, 'explainedBy'));
 	}
+
+	/**
+	 * Items that name their ledger keep both balances of a shared code, with no finding.
+	 *
+	 * @return void
+	 */
+	public function testItemsNamingTheirLedgerKeepASharedCode(): void {
+		$items  = [
+			['ledgerRef' => 'src:ledger:2', 'code' => '1600', 'balance' => -121.0],
+			['ledgerRef' => 'src:ledger:3', 'code' => '1600', 'balance' => 21.0],
+			['ledgerRef' => '', 'code' => '1300', 'balance' => 50.0],
+			['code' => '1300', 'balance' => 50.0],
+		];
+		$result = SourceBalances::fromAnswer(self::LEDGERS, ['year' => 2026, 'balances' => ['1600' => 21.0], 'items' => $items]);
+
+		$this->assertSame(
+			[
+				['ledgerId' => 'src:ledger:2', 'year' => '2026', 'balance' => -12100],
+				['ledgerId' => 'src:ledger:3', 'year' => '2026', 'balance' => 2100],
+				['ledgerId' => 'src:ledger:1', 'year' => '2026', 'balance' => 10000],
+			],
+			$result['source']
+		);
+		$this->assertSame([], $result['findings']);
+	}
+
+	/**
+	 * Without items the balances by code are joined as before.
+	 *
+	 * @return void
+	 */
+	public function testWithoutItemsTheCodesAreJoined(): void {
+		$answer = ['year' => 2026, 'balances' => ['1300' => 121.0], 'items' => []];
+
+		$this->assertSame(SourceBalances::byIdentity(self::LEDGERS, $answer), SourceBalances::fromAnswer(self::LEDGERS, $answer));
+	}
 }

@@ -50,6 +50,13 @@ final class SourceLedgerReconciliationTest extends TestCase {
 	private array $asked = [];
 
 	/**
+	 * The balance items the source answers.
+	 *
+	 * @var list<array<string,mixed>>
+	 */
+	private array $items = [];
+
+	/**
 	 * Every ledger with a unique code matches: the table is proven.
 	 *
 	 * @return void
@@ -101,6 +108,22 @@ final class SourceLedgerReconciliationTest extends TestCase {
 	}
 
 	/**
+	 * Items that name their ledger match a shared code's ledgers one by one.
+	 *
+	 * @return void
+	 */
+	public function testItemsMatchASharedCodesLedgers(): void {
+		$this->items = [
+			['ledgerRef' => 'src:ledger:1', 'code' => '1300', 'balance' => 121.0],
+			['ledgerRef' => 'src:ledger:4', 'code' => '8000', 'balance' => -121.0],
+		];
+		$result      = $this->reconciliation([])->run(['batchId' => 'batch-1', 'connection' => 'acme']);
+
+		$this->assertTrue($result['proven']);
+		$this->assertSame([], $result['findings']);
+	}
+
+	/**
 	 * An unknown batch is refused.
 	 *
 	 * @return void
@@ -148,7 +171,7 @@ final class SourceLedgerReconciliationTest extends TestCase {
 		$source->method('readBalances')->willReturnCallback(
 			function (array $period) use ($balances): array {
 				$this->asked[] = $period;
-				return ['balances' => $balances, 'findings' => []];
+				return ['balances' => $balances, 'items' => $this->items, 'findings' => []];
 			}
 		);
 

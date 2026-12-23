@@ -90,7 +90,7 @@ class SourceLedgerReconciliation {
 		foreach ($read['years'] as $year) {
 			$period = ['sourceConnection' => $read['connection'], 'periodFrom' => $year.'-01-01', 'periodTo' => $year.'-12-31'];
 			$answer = $this->source->readBalances(period: $period);
-			$keyed  = SourceBalances::byIdentity(ledgers: $ledgers, period: ['year' => $year, 'balances' => $answer['balances']]);
+			$keyed  = SourceBalances::fromAnswer(ledgers: $ledgers, period: ['year' => $year, 'balances' => $answer['balances'], 'items' => $answer['items']]);
 			array_push($result['source'], ...$keyed['source']);
 			array_push($result['findings'], ...$answer['findings'], ...$keyed['findings']);
 		}

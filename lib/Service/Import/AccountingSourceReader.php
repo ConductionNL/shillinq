@@ -252,21 +252,26 @@ class AccountingSourceReader {
 	 *                                                                             example `eboekhouden`) and the
 	 *                                                                             first and last day, YYYY-MM-DD.
 	 *
-	 * @return array{balances:array<string,mixed>,findings:list<array<string,mixed>>}
+	 * @return array{balances:array<string,mixed>,items:list<array<string,mixed>>,findings:list<array<string,mixed>>} The balances by
+	 *         code, and the same balances as items (`ledgerRef` when the source names the ledger, `code`, `balance`).
 	 *
 	 * @spec openspec/specs/administration-import-migration/spec.md
 	 */
 	public function readBalances(array $period): array {
 		if (class_exists($this->commandEvent) === false) {
-			return ['balances' => [], 'findings' => [self::absent()]];
+			return ['balances' => [], 'items' => [], 'findings' => [self::absent()]];
 		}
 
 		$answer = $this->pull(batch: $period, cursor: PHP_INT_MAX);
 		if (isset($answer['refusal']) === true) {
-			return ['balances' => [], 'findings' => [self::error(code: 'accounting-source-refused', message: $answer['refusal'])]];
+			return ['balances' => [], 'items' => [], 'findings' => [self::error(code: 'accounting-source-refused', message: $answer['refusal'])]];
 		}
 
-		return ['balances' => (array)($answer['balances'] ?? []), 'findings' => array_values((array)($answer['findings'] ?? []))];
+		return [
+			'balances' => (array)($answer['balances'] ?? []),
+			'items'    => array_values((array)($answer['balanceItems'] ?? [])),
+			'findings' => array_values((array)($answer['findings'] ?? [])),
+		];
 
 	}//end readBalances()
 

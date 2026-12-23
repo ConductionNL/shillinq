@@ -64,6 +64,54 @@ final class SourceBalances {
 	}//end byIdentity()
 
 	/**
+	 * The source rows and findings of one year's answer: its items when it has them, else its balances by code.
+	 *
+	 * An item that names its ledger (`ledgerRef`) is that ledger's balance, with no finding. The items
+	 * without one are summed per code and joined like byIdentity, so a shared code keeps every balance.
+	 *
+	 * @param list<array<string,mixed>>                                                   $ledgers The source's ledgers.
+	 * @param array{year:int|string,balances:array<string,mixed>,items:list<array<string,mixed>>} $period The year's answer.
+	 *
+	 * @return array{source:list<array{ledgerId:string,year:string,balance:int}>,findings:list<array<string,mixed>>}
+	 *
+	 * @spec openspec/changes/ledger-booking-types/specs/bookkeeping-journal-entries/spec.md
+	 */
+	public static function fromAnswer(array $ledgers, array $period): array {
+		if ($period['items'] === []) {
+			return self::byIdentity(ledgers: $ledgers, period: $period);
+		}
+
+		$split  = self::splitItems(items: $period['items'], year: (string) $period['year']);
+		$joined = self::byIdentity(ledgers: $ledgers, period: ['year' => $period['year'], 'balances' => $split['byCode']]);
+
+		return ['source' => array_merge($split['named'], $joined['source']), 'findings' => $joined['findings']];
+	}//end fromAnswer()
+
+	/**
+	 * The items that name their ledger as source rows, and the others summed per code.
+	 *
+	 * @param list<array<string,mixed>> $items The year's items.
+	 * @param string                    $year  The year.
+	 *
+	 * @return array{named:list<array{ledgerId:string,year:string,balance:int}>,byCode:array<string,float>}
+	 */
+	private static function splitItems(array $items, string $year): array {
+		$split = ['named' => [], 'byCode' => []];
+		foreach ($items as $item) {
+			$ref = (string) ($item['ledgerRef'] ?? '');
+			if ($ref !== '') {
+				$split['named'][] = ['ledgerId' => $ref, 'year' => $year, 'balance' => (int) round(num: ((float) ($item['balance'] ?? 0) * 100))];
+				continue;
+			}
+
+			$code                   = (string) ($item['code'] ?? '');
+			$split['byCode'][$code] = (($split['byCode'][$code] ?? 0.0) + (float) ($item['balance'] ?? 0));
+		}
+
+		return $split;
+	}//end splitItems()
+
+	/**
 	 * The ledger identities that carry each code, in read order.
 	 *
 	 * @param list<array<string,mixed>> $ledgers The source's ledgers.
