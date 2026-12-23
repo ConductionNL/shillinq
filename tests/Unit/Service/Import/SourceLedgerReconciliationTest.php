@@ -29,6 +29,7 @@ use OCA\Shillinq\Service\Import\SourceLedgerReconciliation;
 use OCA\Shillinq\Service\RegisterLocation;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -40,6 +41,10 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(SourceLedgerReconciliation::class)]
 #[CoversClass(ImportBatchEntries::class)]
+#[UsesClass(\OCA\Shillinq\Service\Ledger\Booking\LedgerYearReconciliation::class)]
+#[UsesClass(\OCA\Shillinq\Service\Ledger\Booking\PostedBookingLines::class)]
+#[UsesClass(\OCA\Shillinq\Service\Ledger\Booking\SourceBalances::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
 final class SourceLedgerReconciliationTest extends TestCase {
 
 	/**
