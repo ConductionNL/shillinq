@@ -49,6 +49,10 @@ use OCA\Shillinq\Util\RawPayloadText;
 use OutOfBoundsException;
 use Psr\Log\LoggerInterface;
 use OCA\Shillinq\Kernel\Exception\ManualMatchRefusedException;
+use OCA\Shillinq\Service\Ledger\Booking\BankLineBooking;
+use OCA\Shillinq\Service\Ledger\Booking\BookingConfiguration;
+use DomainException;
+use InvalidArgumentException;
 
 /**
  * Manual bank line matching (REQ-BMM-001, REQ-BMM-002).
@@ -513,6 +517,10 @@ class ManualMatchService implements ManualMatchServiceInterface {
 	 * @spec openspec/specs/bookkeeping-bank-reconciliation/spec.md
 	 */
 	public function buildJournalEntry(array $line, string $bankAccount, array $ledger): array {
+		if (trim((string)($ledger['vatCode'] ?? '')) !== '') {
+			return $this->journalEntry(line: $line, lines: $this->codedLines(line: $line, bankAccount: $bankAccount, ledger: $ledger));
+		}
+
 		$amount = (float)($line['amount'] ?? 0);
 		$gross = round(abs($amount), 2);
 		$account = trim((string)($ledger['accountNumber'] ?? ''));
@@ -537,6 +545,49 @@ class ManualMatchService implements ManualMatchServiceInterface {
 
 		$lines[] = ['accountNumber' => $bankAccount, 'side' => $bankSide, 'amount' => $gross, 'description' => $description];
 
+		return $this->journalEntry(line: $line, lines: $lines);
+
+	}//end buildJournalEntry()
+
+	/**
+	 * The lines of a choice that names a VAT code: a type 5 or 6 booking on the administration's
+	 * ledgers, the VAT line generated from the code (ledger-booking-types task 8.5b).
+	 *
+	 * @param array<string,mixed> $line        The bank line.
+	 * @param string              $bankAccount The bank's ledger account number.
+	 * @param array<string,mixed> $ledger      The chosen account, `vatCode` and description.
+	 *
+	 * @return list<array<string,mixed>> The balanced lines, each with its `ledgerId`.
+	 *
+	 * @throws ManualMatchRefusedException When an account has no ledger or the code is unknown or unlinked.
+	 *
+	 * @spec openspec/changes/ledger-booking-types/tasks.md#task-8
+	 */
+	private function codedLines(array $line, string $bankAccount, array $ledger): array {
+		$administrationId = (string)($line['administrationId'] ?? '');
+		$configuration = new BookingConfiguration(objectService: $this->objectService, register: $this->registerLocation->getRegisterSlug());
+		try {
+			$booking = new BankLineBooking(
+				ledgers: $configuration->ledgers(administrationId: $administrationId),
+				vatCodes: $configuration->vatCodes(administrationId: $administrationId)
+			);
+			return $booking->ledgerRows(line: $line, bankAccount: $bankAccount, choice: $ledger);
+		} catch (DomainException | InvalidArgumentException $e) {
+			throw new ManualMatchRefusedException(template: '%s', parameters: [$e->getMessage()]);
+		}
+
+	}//end codedLines()
+
+	/**
+	 * The JournalEntry payload for a bank line's balanced lines, in state draft.
+	 *
+	 * @param array<string,mixed>       $line  The bank line.
+	 * @param list<array<string,mixed>> $lines The balanced lines.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function journalEntry(array $line, array $lines): array {
+		$description = (string)($lines[0]['description'] ?? '');
 		$lineKey = (string)($line['lineId'] ?? ($line['id'] ?? ''));
 		return [
 			'journalNumber' => 'BNK-' . substr(hash('sha256', $lineKey), 0, 12),
@@ -552,7 +603,7 @@ class ManualMatchService implements ManualMatchServiceInterface {
 			'state' => 'draft',
 		];
 
-	}//end buildJournalEntry()
+	}//end journalEntry()
 
 	/**
 	 * Split a gross amount into net and VAT at the given rate.
