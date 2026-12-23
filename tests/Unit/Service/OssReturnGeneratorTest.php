@@ -136,9 +136,11 @@ class OssReturnGeneratorTest extends TestCase {
 	 * @return void
 	 */
 	public function testBuildCorrection(): void {
-		$correction = $this->generator->buildCorrection('adm-1', 2026, 'Q3', 'reg-1', '2026-Q1');
+		$correction = $this->generator->buildCorrection('adm-1', ['year' => 2026, 'quarter' => 'Q3'], 'reg-1', '2026-Q1');
 		self::assertSame('correction', $correction['type']);
 		self::assertSame('2026-Q1', $correction['correctsPeriod']);
+		self::assertSame(2026, $correction['periodYear']);
+		self::assertSame('Q3', $correction['periodQuarter']);
 		self::assertSame('draft', $correction['status']);
 
 	}//end testBuildCorrection()

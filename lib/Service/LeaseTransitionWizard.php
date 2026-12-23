@@ -106,7 +106,9 @@ class LeaseTransitionWizard {
 		$expedients = $this->normaliseExpedients(elections: $practicalExpedients);
 		$totals     = $this->recogniseAll(leases: $leases, method: $method, expedients: $expedients);
 
-		return $this->transitionResult(method: $method, transitionDate: $transitionDate, expedients: $expedients, totals: $totals);
+		$transition = ['method' => $method, 'transitionDate' => $transitionDate, 'expedients' => $expedients];
+
+		return $this->transitionResult(transition: $transition, totals: $totals);
 
 	}//end compute()
 
@@ -184,18 +186,19 @@ class LeaseTransitionWizard {
 	/**
 	 * The transition result with totals, retained-earnings adjustment and disclosure seed.
 	 *
-	 * @param string                                                                                            $method         The transition method.
-	 * @param string                                                                                            $transitionDate ISO date.
-	 * @param array<string,bool>                                                                                $expedients     Normalised elections.
+	 * @param array<string,mixed> $transition Method, transitionDate (ISO) and expedients (normalised elections).
 	 * @param array{recognitions: list<array<string,mixed>>, rouCents: int, liabCents: int, catchUpCents: int} $totals         The totals.
 	 *
 	 * @return array<string,mixed>
 	 */
-	private function transitionResult(string $method, string $transitionDate, array $expedients, array $totals): array {
+	private function transitionResult(array $transition, array $totals): array {
+		$method         = $transition['method'];
+		$transitionDate = $transition['transitionDate'];
+		$expedients     = $transition['expedients'];
 		$openingRetainedEarningsAdjustment = self::openingAdjustmentCents(method: $method, catchUpCents: $totals['catchUpCents']);
 
 		$leaseCount = count($totals['recognitions']);
-		$seed       = $this->buildDisclosureSeed(method: $method, transitionDate: $transitionDate, leaseCount: $leaseCount, expedients: $expedients);
+		$seed       = $this->buildDisclosureSeed(transition: $transition, leaseCount: $leaseCount);
 
 		return [
 			'method' => $method,
@@ -261,19 +264,15 @@ class LeaseTransitionWizard {
 	/**
 	 * Build the IFRS 16.C12 transition disclosure note seed.
 	 *
-	 * @param string $method Transition method.
-	 * @param string $transitionDate Transition date (ISO).
+	 * @param array<string,mixed> $transition Method, transitionDate (ISO) and expedients (normalised elections).
 	 * @param int $leaseCount Recognised lease count.
-	 * @param array<string,bool> $expedients Normalised elections.
 	 *
 	 * @return string Seed text for the operator to refine.
 	 */
-	private function buildDisclosureSeed(
-		string $method,
-		string $transitionDate,
-		int $leaseCount,
-		array $expedients,
-	): string {
+	private function buildDisclosureSeed(array $transition, int $leaseCount): string {
+		$method         = $transition['method'];
+		$transitionDate = $transition['transitionDate'];
+		$expedients     = $transition['expedients'];
 		$elected = [];
 		foreach ($expedients as $key => $on) {
 			if ($on === true) {

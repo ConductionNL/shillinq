@@ -127,7 +127,7 @@ final class CashflowPdfRendererTest extends TestCase {
 			],
 		];
 
-		$result = $this->renderer->render($horizon, [], $scenario);
+		$result = $this->renderer->render($horizon, [], ['scenario' => $scenario]);
 
 		self::assertStringContainsString('SCENARIO: Acme pays late', $result['payload']);
 		self::assertStringContainsString('YES', $result['payload']);
@@ -147,7 +147,7 @@ final class CashflowPdfRendererTest extends TestCase {
 			['customerId' => 'klant-acme-bv', 'gemiddeldeAfwijking' => '+8 days', 'reliabilityScore' => 0.92],
 		];
 
-		$result = $this->renderer->render($horizon, [], null, $topCustomers);
+		$result = $this->renderer->render($horizon, [], ['topCustomers' => $topCustomers]);
 
 		self::assertStringContainsString('TOP CUSTOMERS (BETALINGSGEDRAG)', $result['payload']);
 		self::assertStringContainsString('klant-municipality-amsterdam', $result['payload']);

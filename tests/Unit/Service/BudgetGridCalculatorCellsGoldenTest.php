@@ -59,9 +59,7 @@ final class BudgetGridCalculatorCellsGoldenTest extends TestCase {
 							$key,
 							$column,
 							$isPast,
-							$grid['bvaContext'],
-							$grid['budgetLinesByFiscalYear'],
-							$grid['accountTypeByNumber']
+							['bvaContext' => $grid['bvaContext'], 'budgetLinesByFiscalYear' => $grid['budgetLinesByFiscalYear'], 'accountTypeByNumber' => $grid['accountTypeByNumber']]
 						);
 					}
 				}
@@ -69,9 +67,7 @@ final class BudgetGridCalculatorCellsGoldenTest extends TestCase {
 				$result[$name][$key]['TOTAAL'] = $calculator->cumulative(
 					$key,
 					$grid['columns'],
-					$grid['bvaContext'],
-					$grid['budgetLinesByFiscalYear'],
-					$grid['accountTypeByNumber']
+					['bvaContext' => $grid['bvaContext'], 'budgetLinesByFiscalYear' => $grid['budgetLinesByFiscalYear'], 'accountTypeByNumber' => $grid['accountTypeByNumber']]
 				);
 			}
 		}

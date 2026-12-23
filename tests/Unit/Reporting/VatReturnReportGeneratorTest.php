@@ -161,7 +161,7 @@ final class VatReturnReportGeneratorTest extends TestCase {
 			objectService: $this->store,
 		);
 
-		return $service->createReturn(administrationId: 'adm-kb', period: 'quarter', periodYear: 2026, periodNumber: 3, regime: 'standard');
+		return $service->createReturn(administrationId: 'adm-kb', span: ['period' => 'quarter', 'periodYear' => 2026, 'periodNumber' => 3], regime: 'standard');
 	}//end prepare()
 
 	/**

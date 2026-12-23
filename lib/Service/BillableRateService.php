@@ -311,28 +311,38 @@ final class BillableRateService {
 	 * @return array<string, mixed>|null The assignment.
 	 */
 	private function assignment(array $lookup): ?array {
-		$personId = $lookup['personId'];
-		$projectId = $lookup['projectId'];
-		$administrationId = $lookup['administrationId'];
-		if ($personId === '' || $projectId === '' || $administrationId === '') {
+		$filters = [
+			'personId' => $lookup['personId'],
+			'projectId' => $lookup['projectId'],
+			'administrationId' => $lookup['administrationId'],
+		];
+		if (in_array('', $filters, true) === true) {
 			return null;
 		}
 
-		$rows = $this->read(
-			schema: 'ProjectAssignment',
-			filters: ['personId' => $personId, 'projectId' => $projectId, 'administrationId' => $administrationId]
-		);
+		$rows = $this->read(schema: 'ProjectAssignment', filters: $filters);
 		foreach ($rows as $row) {
-			if ((string)($row['personId'] ?? '') === $personId
-				&& (string)($row['projectId'] ?? '') === $projectId
-				&& $this->covers(window: [(string)($row['startDate'] ?? ''), (string)($row['endDate'] ?? '')], date: $lookup['date']) === true
-			) {
+			if ($this->assignmentMatches(row: $row, lookup: $lookup) === true) {
 				return $row;
 			}
 		}
 
 		return null;
 	}//end assignment()
+
+	/**
+	 * Whether an assignment row is for the hour's person and project and covers its date.
+	 *
+	 * @param array<string, mixed>  $row    The assignment row.
+	 * @param array<string, string> $lookup The hour's `personId`, `projectId` and `date`.
+	 *
+	 * @return bool
+	 */
+	private function assignmentMatches(array $row, array $lookup): bool {
+		return (string)($row['personId'] ?? '') === $lookup['personId']
+			&& (string)($row['projectId'] ?? '') === $lookup['projectId']
+			&& $this->covers(window: [(string)($row['startDate'] ?? ''), (string)($row['endDate'] ?? '')], date: $lookup['date']) === true;
+	}//end assignmentMatches()
 
 	/**
 	 * The rate card template the assignment names, in this administration only.
@@ -392,30 +402,82 @@ final class BillableRateService {
 	 * @return array{0: string, 1: array<string, mixed>}|null The tier and the schedule.
 	 */
 	private function schedule(array $version, array $lookup): ?array {
-		$keys = $this->keysOf(row: $version, key: 'versionId');
+		$filter     = ['keys' => $this->keysOf(row: $version, key: 'versionId'), 'date' => $lookup['date']];
+		$rows       = $this->read(schema: 'RateSchedule', filters: ['administrationId' => $lookup['administrationId']]);
 		$candidates = array_filter(
-			$this->read(schema: 'RateSchedule', filters: ['administrationId' => $lookup['administrationId']]),
-			fn (array $row): bool => in_array((string)($row['versionId'] ?? ''), $keys, true) === true
-				&& (string)($row['status'] ?? '') === 'active'
-				&& in_array((string)($row['unit'] ?? ''), self::HOUR_UNITS, true) === true
-				&& $this->covers(window: [(string)($row['effectiveDate'] ?? ''), (string)($row['expiryDate'] ?? '')], date: $lookup['date']) === true
+			$rows,
+			fn (array $row): bool => $this->isActiveHourly(row: $row) === true && $this->isInVersion(row: $row, filter: $filter) === true
 		);
 
 		foreach (self::TIERS as $tier) {
 			$entity = $lookup['entities'][$tier];
-			if ($tier !== 'blended' && $entity === '') {
+			if ($this->hasEntity(tier: $tier, entity: $entity) === false) {
 				continue;
 			}
 
-			foreach ($candidates as $row) {
-				if ((string)($row['tier'] ?? '') === $tier && trim((string)($row['entityId'] ?? '')) === $entity) {
-					return [$tier, $row];
-				}
+			$row = $this->tierRow(candidates: $candidates, wanted: ['tier' => $tier, 'entity' => $entity]);
+			if ($row !== null) {
+				return [$tier, $row];
 			}
 		}
 
 		return null;
 	}//end schedule()
+
+	/**
+	 * Whether a schedule is active and priced per hour (or per day).
+	 *
+	 * @param array<string, mixed> $row The RateSchedule.
+	 *
+	 * @return bool
+	 */
+	private function isActiveHourly(array $row): bool {
+		return (string)($row['status'] ?? '') === 'active' && in_array((string)($row['unit'] ?? ''), self::HOUR_UNITS, true) === true;
+	}//end isActiveHourly()
+
+	/**
+	 * Whether a schedule belongs to the version and covers the date.
+	 *
+	 * @param array<string, mixed> $row    The RateSchedule.
+	 * @param array<string, mixed> $filter The version `keys` and the `date`.
+	 *
+	 * @return bool
+	 */
+	private function isInVersion(array $row, array $filter): bool {
+		$window = [(string)($row['effectiveDate'] ?? ''), (string)($row['expiryDate'] ?? '')];
+		return in_array((string)($row['versionId'] ?? ''), $filter['keys'], true) === true
+			&& $this->covers(window: $window, date: $filter['date']) === true;
+	}//end isInVersion()
+
+	/**
+	 * Whether a tier can be looked up: the blended tier always, any other only with its entity.
+	 *
+	 * @param string $tier   The tier.
+	 * @param string $entity The entity the tier matches.
+	 *
+	 * @return bool
+	 */
+	private function hasEntity(string $tier, string $entity): bool {
+		return $tier === 'blended' || $entity !== '';
+	}//end hasEntity()
+
+	/**
+	 * The first schedule of the tier and entity.
+	 *
+	 * @param array<int|string, array<string, mixed>> $candidates The schedules that may match.
+	 * @param array<string, string>                   $wanted     The `tier` and the `entity`.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function tierRow(array $candidates, array $wanted): ?array {
+		foreach ($candidates as $row) {
+			if ((string)($row['tier'] ?? '') === $wanted['tier'] && trim((string)($row['entityId'] ?? '')) === $wanted['entity']) {
+				return $row;
+			}
+		}
+
+		return null;
+	}//end tierRow()
 
 	/**
 	 * The hours in one unit a rate is priced per: one hour, or the assignment's working day.

@@ -424,15 +424,20 @@ final class PurchaseOrderServiceEdgesTest extends TestCase {
 			'PurchaseOrderService: failed to dispatch approval notification',
 			$this->callback(
 				static fn (array $ctx): bool => $ctx['approverId'] === 'tl-1'
+					&& $ctx['purchaseOrderId'] !== ''
 					&& $ctx['role'] === 'teamleider'
 					&& $ctx['exception'] === 'notify down'
 			)
 		);
 
 		$event = $this->createMock(IEvent::class);
-		foreach (['setApp', 'setType', 'setAuthor', 'setAffectedUser', 'setTimestamp', 'setObject', 'setMessage'] as $method) {
+		foreach (['setApp', 'setType', 'setAuthor', 'setAffectedUser', 'setTimestamp', 'setMessage'] as $method) {
 			$event->method($method)->willReturnSelf();
 		}
+
+		$event->expects($this->once())->method('setObject')
+			->with('PurchaseOrder', 0, $this->logicalNot($this->isEmpty()))
+			->willReturnSelf();
 
 		$event->expects($this->once())->method('setSubject')
 			->with('approval_requested', $this->callback(static fn (array $p): bool => str_starts_with($p['object'], 'Purchase order PO-')))

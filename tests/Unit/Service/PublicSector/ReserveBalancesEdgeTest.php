@@ -83,6 +83,26 @@ final class ReserveBalancesEdgeTest extends TestCase {
 	}//end testABalanceBeforeTheOpeningYearIsZero()
 
 	/**
+	 * The chain names each year and carries the closing balance into the next opening.
+	 *
+	 * @return void
+	 */
+	public function testTheChainNamesEachYearAndCarriesTheBalance(): void {
+		$records = $this->createMock(originalClassName: PublicSectorRecords::class);
+		$reserve = ['id' => 'r-1', 'name' => 'Buffer', 'openingBalanceYear' => 2025, 'openingBalance' => 500.0];
+		$mutations = [['year' => 2025, 'kind' => 'addition', 'amount' => 100.0, 'status' => 'realised']];
+
+		$rows = (new ReserveBalances(records: $records))->chain(reserve: $reserve, mutations: $mutations, fromYear: 2025);
+
+		$this->assertCount(expectedCount: ReserveBalances::OVERVIEW_YEARS, haystack: $rows);
+		$this->assertSame(expected: 2025, actual: $rows[0]['year']);
+		$this->assertEquals(expected: 500.0, actual: $rows[0]['opening']);
+		$this->assertEquals(expected: 600.0, actual: $rows[0]['closing']);
+		$this->assertSame(expected: 2026, actual: $rows[1]['year']);
+		$this->assertEquals(expected: 600.0, actual: $rows[1]['opening']);
+	}//end testTheChainNamesEachYearAndCarriesTheBalance()
+
+	/**
 	 * An opening balance kept in cents opens the reserve when no euro amount is set.
 	 *
 	 * @return void

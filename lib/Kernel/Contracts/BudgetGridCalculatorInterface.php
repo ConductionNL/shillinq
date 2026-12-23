@@ -45,9 +45,9 @@ interface BudgetGridCalculatorInterface {
 	 *
 	 * @param string $ledgerGroupKey The row's id or slug.
 	 * @param list<array{monthKeys:list<string>,isPast:bool}> $columns The already-generated, isPast-flagged columns.
-	 * @param array<string,mixed> $bvaContext The BudgetVsActualsReader context bundle.
-	 * @param array<int,list<array<string,mixed>>|null> $budgetLinesByFiscalYear Per-fiscal-year BudgetLine slices.
-	 * @param array<string,string> $accountTypeByNumber Account number => accountType.
+	 * @param array<string,mixed> $sources Keys: bvaContext (the {@see BudgetVsActualsReader::loadContext()} bundle),
+	 *        budgetLinesByFiscalYear (per-fiscal-year BudgetLine slices; `null` = no default AnnualBudget for that
+	 *        year) and accountTypeByNumber (account number => accountType).
 	 *
 	 * @return array{budget:?int,actual:int,deviation:?int,favorable:?bool}
 	 *
@@ -56,9 +56,7 @@ interface BudgetGridCalculatorInterface {
 	public function cumulative(
 		string $ledgerGroupKey,
 		array $columns,
-		array $bvaContext,
-		array $budgetLinesByFiscalYear,
-		array $accountTypeByNumber
+		array $sources
 	): array;
 
 	/**
@@ -69,10 +67,9 @@ interface BudgetGridCalculatorInterface {
 	 * @param string $ledgerGroupKey The row's id or slug.
 	 * @param array{monthKeys:list<string>,fiscalYears:list<int>} $column The column descriptor (from {@see BudgetGridReader::columnsFor()}).
 	 * @param boolean $isPast Whether this column is past (REQ-BGV-003) — actuals only render for past columns.
-	 * @param array<string,mixed> $bvaContext The {@see BudgetVsActualsReader::loadContext()} bundle.
-	 * @param array<int,list<array<string,mixed>>|null> $budgetLinesByFiscalYear Per-fiscal-year BudgetLine slices;
-	 *                                                                           `null` = no default AnnualBudget for that year.
-	 * @param array<string,string> $accountTypeByNumber Account number => accountType.
+	 * @param array<string,mixed> $sources Keys: bvaContext (the {@see BudgetVsActualsReader::loadContext()} bundle),
+	 *        budgetLinesByFiscalYear (per-fiscal-year BudgetLine slices; `null` = no default AnnualBudget for that
+	 *        year) and accountTypeByNumber (account number => accountType).
 	 *
 	 * @return array{budget:?int,actual:?int,deviation:?int,favorable:?bool,hasBudget:bool}
 	 *
@@ -83,9 +80,7 @@ interface BudgetGridCalculatorInterface {
 		string $ledgerGroupKey,
 		array $column,
 		bool $isPast,
-		array $bvaContext,
-		array $budgetLinesByFiscalYear,
-		array $accountTypeByNumber
+		array $sources
 	): array;
 
 	/**

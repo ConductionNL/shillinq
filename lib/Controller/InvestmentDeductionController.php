@@ -74,21 +74,14 @@ class InvestmentDeductionController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function calculate(int $year): JSONResponse {
-		if ($this->context->currentUserId() === null) {
-			return new JSONResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
-		}
-
-		if ($year < 2000 || $year > 2100) {
-			return new JSONResponse(['error' => 'Invalid year'], Http::STATUS_BAD_REQUEST);
+		$refused = $this->refusal(year: $year);
+		if ($refused !== null) {
+			return $refused;
 		}
 
 		try {
-			$administrationId = trim((string)$this->request->getParam('administrationId', ''));
+			$administrationId = $this->administrationId();
 			if ($administrationId === '') {
-				$administrationId = (string)($this->context->buildContext()['activeAdministrationId'] ?? '');
-			}
-
-			if ($administrationId === '' || $this->context->canPostJournalEntry(administrationId: $administrationId) === false) {
 				// Masked: never confirm that an administration exists.
 				return new JSONResponse(['error' => 'Administration not found'], Http::STATUS_NOT_FOUND);
 			}
@@ -101,4 +94,41 @@ class InvestmentDeductionController extends Controller {
 			return new JSONResponse(['error' => 'Failed to calculate the investment deductions'], Http::STATUS_INTERNAL_SERVER_ERROR);
 		}//end try
 	}//end calculate()
+
+	/**
+	 * The refusal for a caller who is not signed in or an out-of-range year, else null.
+	 *
+	 * @param int $year The year.
+	 *
+	 * @return JSONResponse|null
+	 */
+	private function refusal(int $year): ?JSONResponse {
+		if ($this->context->currentUserId() === null) {
+			return new JSONResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
+		}
+
+		if ($year < 2000 || $year > 2100) {
+			return new JSONResponse(['error' => 'Invalid year'], Http::STATUS_BAD_REQUEST);
+		}
+
+		return null;
+	}//end refusal()
+
+	/**
+	 * The administration asked for, or else the active one; empty when there is none or the user may not post in it.
+	 *
+	 * @return string
+	 */
+	private function administrationId(): string {
+		$administrationId = trim((string)$this->request->getParam('administrationId', ''));
+		if ($administrationId === '') {
+			$administrationId = (string)($this->context->buildContext()['activeAdministrationId'] ?? '');
+		}
+
+		if ($administrationId === '' || $this->context->canPostJournalEntry(administrationId: $administrationId) === false) {
+			return '';
+		}
+
+		return $administrationId;
+	}//end administrationId()
 }//end class

@@ -344,8 +344,7 @@ class StockReservationGuard {
 				administrationId: $administrationId,
 				locationId: (string)$destLocationId,
 				sku: $sku,
-				quantityCents: $cents,
-				unitCost: ((float)($move['unitCost'] ?? 0))
+				stock: ['quantityCents' => $cents, 'unitCost' => ((float)($move['unitCost'] ?? 0))]
 			);
 		}
 
@@ -453,12 +452,24 @@ class StockReservationGuard {
 				]
 			);
 
+		return $this->firstRowAsArray(rows: $rows);
+
+	}//end findInventoryStock()
+
+	/**
+	 * First row of a findAll() answer as an array, or null when there is none.
+	 *
+	 * OpenRegister's findAll() answers ObjectEntity rows; the arithmetic reads arrays.
+	 *
+	 * @param array<mixed> $rows The findAll() answer.
+	 *
+	 * @return array<string,mixed>|null
+	 */
+	private function firstRowAsArray(array $rows): ?array {
 		if (count($rows) === 0) {
 			return null;
 		}
 
-		// OpenRegister's findAll() answers ObjectEntity rows; the arithmetic
-		// reads arrays.
 		$row = reset($rows);
 		if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
 			$row = $row->jsonSerialize();
@@ -469,7 +480,8 @@ class StockReservationGuard {
 		}
 
 		return $row;
-	}//end findInventoryStock()
+
+	}//end firstRowAsArray()
 
 	/**
 	 * CAS update on the InventoryStock row. The `version` field is the
@@ -542,8 +554,8 @@ class StockReservationGuard {
 	 * @param string $administrationId Tenant scope.
 	 * @param string $locationId Destination bin id.
 	 * @param string $sku Product SKU.
-	 * @param int $quantityCents Initial on-hand in integer cents.
-	 * @param float $unitCost Unit cost from the move.
+	 * @param array{quantityCents: int, unitCost: float} $stock Initial on-hand in integer cents and the unit cost
+	 *                                                         from the move.
 	 *
 	 * @return bool True on success.
 	 */
@@ -551,9 +563,10 @@ class StockReservationGuard {
 		string $administrationId,
 		string $locationId,
 		string $sku,
-		int $quantityCents,
-		float $unitCost,
+		array $stock,
 	): bool {
+		$quantityCents = $stock['quantityCents'];
+		$unitCost      = $stock['unitCost'];
 		try {
 			$row = [
 				'administrationId' => $administrationId,

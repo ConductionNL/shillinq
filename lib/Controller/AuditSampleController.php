@@ -113,6 +113,19 @@ class AuditSampleController extends Controller {
 		}
 
 		$draw['accountPrefix'] = trim((string)$this->request->getParam('account_prefix', ''));
+
+		return $this->drawSample(protocolId: $protocolId, draw: $draw);
+	}//end draw()
+
+	/**
+	 * Draw the sample and answer 201, 422 for a size that does not fit, or 500.
+	 *
+	 * @param string              $protocolId The protocol id.
+	 * @param array<string,mixed> $draw       The validated draw request.
+	 *
+	 * @return JSONResponse
+	 */
+	private function drawSample(string $protocolId, array $draw): JSONResponse {
 		try {
 			$sample = $this->sampling->draw(protocolId: $protocolId, request: $draw);
 		} catch (DomainException $e) {
@@ -123,7 +136,7 @@ class AuditSampleController extends Controller {
 		}
 
 		return new JSONResponse($sample, Http::STATUS_CREATED);
-	}//end draw()
+	}//end drawSample()
 
 	/**
 	 * The size and seed of a draw, or null when either is malformed.
@@ -133,23 +146,22 @@ class AuditSampleController extends Controller {
 	 *
 	 * @return array{size: int, seed: int|null}|null
 	 */
-	private static function drawRequest(string $size, string $seed): ?array {
+	private static function drawRequest(string $size, string $seed): array|null {
 		$size = trim($size);
 		$seed = trim($seed);
-		if (preg_match('/^[1-9]\d{0,5}$/', $size) !== 1 || ($seed !== '' && preg_match('/^[1-9]\d{0,9}$/', $seed) !== 1)) {
+		if (preg_match('/^[1-9]\d{0,5}$/', $size) !== 1) {
 			return null;
 		}
 
-		if ($seed !== '' && (int)$seed > 2147483647) {
+		if ($seed === '') {
+			return ['size' => (int)$size, 'seed' => null];
+		}
+
+		if (preg_match('/^[1-9]\d{0,9}$/', $seed) !== 1 || (int)$seed > 2147483647) {
 			return null;
 		}
 
-		$seedValue = null;
-		if ($seed !== '') {
-			$seedValue = (int)$seed;
-		}
-
-		return ['size' => (int)$size, 'seed' => $seedValue];
+		return ['size' => (int)$size, 'seed' => (int)$seed];
 	}//end drawRequest()
 
 	/**

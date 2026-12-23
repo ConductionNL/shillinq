@@ -133,9 +133,7 @@ class SubjectCostService implements SubjectCostServiceInterface {
 
 		return $this->costOfNormalisedRows(
 			subject: ['app' => $subjectApp, 'id' => $subjectId],
-			rows: $rows,
-			administrationIds: $administrationIds,
-			period: $period
+			scope: ['rows' => $rows, 'administrationIds' => $administrationIds, 'period' => $period],
 		);
 	}//end costFor()
 
@@ -195,25 +193,25 @@ class SubjectCostService implements SubjectCostServiceInterface {
 	): array {
 		$rows = $this->appHourRows(rows: $timeEntries, subjectApp: (string)($subject['app'] ?? ''));
 
-		return $this->costOfNormalisedRows(subject: $subject, rows: $rows, administrationIds: $administrationIds, period: $period);
+		return $this->costOfNormalisedRows(
+			subject: $subject,
+			scope: ['rows' => $rows, 'administrationIds' => $administrationIds, 'period' => $period],
+		);
 	}//end costForHours()
 
 	/**
 	 * Scope normalised hour rows to the caller and aggregate them.
 	 *
 	 * @param array{app: string, id: string} $subject The owning app and the domain object id.
-	 * @param array<int, array<string, mixed>> $rows The normalised hour rows.
-	 * @param array<int, string>|null $administrationIds Administrations the caller may read.
-	 * @param string $period Costing period.
+	 * @param array{rows: array, administrationIds: array|null, period: string} $scope The normalised hour rows, the
+	 *        administrations the caller may read and the costing period.
 	 *
 	 * @return array<string, mixed> The aggregate, echoing the subject it describes.
 	 */
-	private function costOfNormalisedRows(
-		array $subject,
-		array $rows,
-		?array $administrationIds,
-		string $period,
-	): array {
+	private function costOfNormalisedRows(array $subject, array $scope): array {
+		$rows = $scope['rows'];
+		$administrationIds = $scope['administrationIds'];
+		$period = $scope['period'];
 		$scoped = $this->scopedRows(rows: $rows, administrationIds: $administrationIds);
 
 		$aggregate = $this->aggregator->aggregate(
@@ -412,21 +410,33 @@ class SubjectCostService implements SubjectCostServiceInterface {
 			return $row;
 		}
 
-		if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
-			$serialised = $row->jsonSerialize();
-			if (is_array($serialised) === true) {
-				return $serialised;
-			}
+		if (is_object($row) === false) {
+			return null;
 		}
 
-		if (is_object($row) === true && method_exists($row, 'getObject') === true) {
-			$object = $row->getObject();
-			if (is_array($object) === true) {
-				return $object;
-			}
+		return $this->objectArray(row: $row, method: 'jsonSerialize') ?? $this->objectArray(row: $row, method: 'getObject');
+	}//end toArray()
+
+	/**
+	 * The array a method of an object returns, or null when the method is absent or returns something else.
+	 *
+	 * @param object $row    The object.
+	 * @param string $method The method to call.
+	 *
+	 * @return array<string,mixed>|null
+	 */
+	private function objectArray(object $row, string $method): ?array {
+		if (method_exists($row, $method) === false) {
+			return null;
+		}
+
+		$value = $row->$method();
+
+		if (is_array($value) === true) {
+			return $value;
 		}
 
 		return null;
-	}//end toArray()
+	}//end objectArray()
 
 }//end class

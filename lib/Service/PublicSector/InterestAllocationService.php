@@ -277,13 +277,21 @@ class InterestAllocationService implements InterestAllocationServiceInterface {
 		$costAccount = trim((string)($run['interestCostAccountNumber'] ?? ''));
 		$lines = [];
 		foreach ($perTaskField as $code => $cents) {
-			$lines[] = self::line(account: $costAccount, side: 'debit', cents: $cents, description: sprintf('Rente %d taakveld %s', $year, $code));
+			$lines[] = self::line(
+				account: $costAccount,
+				side: 'debit',
+				entry: ['cents' => $cents, 'description' => sprintf('Rente %d taakveld %s', $year, $code)]
+			);
 		}
 
 		$treasury = array_sum($perTaskField);
 		if ($treasury > 0) {
 			$treasuryAccount = trim((string)($run['treasuryAccountNumber'] ?? ''));
-			$lines[] = self::line(account: $treasuryAccount, side: 'credit', cents: $treasury, description: sprintf('Rente %d taakveld 0.5 Treasury', $year));
+			$lines[] = self::line(
+				account: $treasuryAccount,
+				side: 'credit',
+				entry: ['cents' => $treasury, 'description' => sprintf('Rente %d taakveld 0.5 Treasury', $year)]
+			);
 		}
 
 		return $lines;
@@ -333,27 +341,62 @@ class InterestAllocationService implements InterestAllocationServiceInterface {
 			return null;
 		}
 
-		$schedule = (array)($investment['capitalChargesSchedule'] ?? []);
-		if ($schedule === []) {
-			$first = (int)($investment['firstDepreciationYear'] ?? 0);
-			$term = (int)($investment['depreciationTerm'] ?? 0);
-			if ($first <= 0 || $term <= 0) {
-				return null;
-			}
-
-			$schedule = $this->schedule->schedule(gross: (float)$investment['gross'], firstDepreciationYear: $first, depreciationTerm: $term);
+		$schedule = $this->scheduleOf(investment: $investment);
+		if ($schedule === null) {
+			return null;
 		}
 
-		$cents = Cents::fromEuros(amount: $investment['gross']);
+		$cents = $this->remainingCents(gross: $investment['gross'], schedule: $schedule, year: $year);
+
+		return (max(0, $cents) / 100);
+
+	}//end bookValue()
+
+	/**
+	 * The gross amount in cents less every scheduled charge before the year.
+	 *
+	 * @param mixed $gross    The gross amount in euros.
+	 * @param array $schedule Charges keyed by year.
+	 * @param int   $year     The year the book value is for.
+	 *
+	 * @return int Cents, possibly negative.
+	 *
+	 * @spec openspec/specs/bookkeeping-programmabegroting/spec.md
+	 */
+	private function remainingCents(mixed $gross, array $schedule, int $year): int {
+		$cents = Cents::fromEuros(amount: $gross);
 		foreach ($schedule as $scheduleYear => $amount) {
 			if ((int)$scheduleYear < $year) {
 				$cents -= Cents::fromEuros(amount: $amount);
 			}
 		}
 
-		return (max(0, $cents) / 100);
+		return $cents;
+	}//end remainingCents()
 
-	}//end bookValue()
+	/**
+	 * The stored capital-charges schedule, or one built from the depreciation terms.
+	 *
+	 * @param array<string,mixed> $investment The investment record.
+	 *
+	 * @return array|null The schedule, null when it cannot be built.
+	 *
+	 * @spec openspec/specs/bookkeeping-programmabegroting/spec.md
+	 */
+	private function scheduleOf(array $investment): ?array {
+		$schedule = (array)($investment['capitalChargesSchedule'] ?? []);
+		if ($schedule !== []) {
+			return $schedule;
+		}
+
+		$first = (int)($investment['firstDepreciationYear'] ?? 0);
+		$term = (int)($investment['depreciationTerm'] ?? 0);
+		if ($first <= 0 || $term <= 0) {
+			return null;
+		}
+
+		return $this->schedule->schedule(gross: (float)$investment['gross'], firstDepreciationYear: $first, depreciationTerm: $term);
+	}//end scheduleOf()
 
 	/**
 	 * One investment's line.
@@ -417,8 +460,8 @@ class InterestAllocationService implements InterestAllocationServiceInterface {
 			}
 
 			$text = sprintf('Rente %d toegevoegd aan %s', $year, (string)($line['name'] ?? ''));
-			$lines[] = self::line(account: $resultAccount, side: 'debit', cents: $cents, description: $text);
-			$lines[] = self::line(account: $reserveAccount, side: 'credit', cents: $cents, description: $text);
+			$lines[] = self::line(account: $resultAccount, side: 'debit', entry: ['cents' => $cents, 'description' => $text]);
+			$lines[] = self::line(account: $reserveAccount, side: 'credit', entry: ['cents' => $cents, 'description' => $text]);
 		}
 
 		return $lines;
@@ -428,15 +471,14 @@ class InterestAllocationService implements InterestAllocationServiceInterface {
 	/**
 	 * A journal line.
 	 *
-	 * @param string $account     The account number.
-	 * @param string $side        Debit or credit.
-	 * @param int    $cents       The amount in cents.
-	 * @param string $description The line text.
+	 * @param string                                 $account The account number.
+	 * @param string                                 $side    Debit or credit.
+	 * @param array{cents:int,description:string}    $entry   The amount in cents and the line text.
 	 *
 	 * @return array<string,mixed>
 	 */
-	private static function line(string $account, string $side, int $cents, string $description): array {
-		return ['accountNumber' => $account, 'side' => $side, 'amount' => ($cents / 100), 'description' => $description];
+	private static function line(string $account, string $side, array $entry): array {
+		return ['accountNumber' => $account, 'side' => $side, 'amount' => ($entry['cents'] / 100), 'description' => $entry['description']];
 
 	}//end line()
 

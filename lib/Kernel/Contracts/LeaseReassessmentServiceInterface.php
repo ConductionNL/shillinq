@@ -48,8 +48,7 @@ interface LeaseReassessmentServiceInterface {
 	 * @param string $leaseContractId The LeaseContract id or slug.
 	 * @param string $administrationId Administration scope.
 	 * @param array<int,array<string,mixed>> $updatedExtensionOptions The new extension-options array.
-	 * @param string $triggerDescription Free-text business reason.
-	 * @param string $approver Approver person id.
+	 * @param array{description?: string, approver?: string} $trigger description: free-text business reason; approver: approver person id.
 	 *
 	 * @return array<string,mixed>|null The persisted event payload.
 	 *
@@ -59,8 +58,7 @@ interface LeaseReassessmentServiceInterface {
 		string $leaseContractId,
 		string $administrationId,
 		array $updatedExtensionOptions,
-		string $triggerDescription = '',
-		string $approver = '',
+		array $trigger = [],
 	): ?array;
 
 	/**
@@ -73,8 +71,7 @@ interface LeaseReassessmentServiceInterface {
 	 * @param string $leaseContractId The LeaseContract id or slug.
 	 * @param string $administrationId Administration scope.
 	 * @param float $recoverableValue Post-impairment carrying amount (decimal money).
-	 * @param string $triggerDescription Free-text business reason.
-	 * @param string $approver Approver person id.
+	 * @param array{description?: string, approver?: string} $trigger description: free-text business reason; approver: approver person id.
 	 *
 	 * @return array<string,mixed>|null The persisted event payload.
 	 *
@@ -84,8 +81,7 @@ interface LeaseReassessmentServiceInterface {
 		string $leaseContractId,
 		string $administrationId,
 		float $recoverableValue,
-		string $triggerDescription = '',
-		string $approver = '',
+		array $trigger = [],
 	): ?array;
 
 	/**
@@ -99,8 +95,7 @@ interface LeaseReassessmentServiceInterface {
 	 * @param string $leaseContractId The LeaseContract id or slug.
 	 * @param string $administrationId Administration scope (server-resolved, ADR-005).
 	 * @param float $newPaymentAmount The indexed payment per period (decimal money).
-	 * @param string $triggerDescription Free-text business reason recorded on the event.
-	 * @param string $approver Approver person id (organisations.person-id FK).
+	 * @param array{description?: string, approver?: string} $trigger description: free-text business reason; approver: approver person id.
 	 *
 	 * @return array<string,mixed>|null The persisted event payload, or null when out of scope.
 	 *
@@ -110,8 +105,7 @@ interface LeaseReassessmentServiceInterface {
 		string $leaseContractId,
 		string $administrationId,
 		float $newPaymentAmount,
-		string $triggerDescription = '',
-		string $approver = '',
+		array $trigger = [],
 	): ?array;
 
 	/**
@@ -126,9 +120,8 @@ interface LeaseReassessmentServiceInterface {
 	 * @param string $leaseContractId The LeaseContract id or slug.
 	 * @param string $administrationId Administration scope.
 	 * @param array<string,mixed> $newTerms Field overrides to apply on the lease snapshot.
-	 * @param string $approach catch-up-adjustment|prospective|separate-lease.
-	 * @param string $triggerDescription Free-text business reason.
-	 * @param string $approver Approver person id.
+	 * @param array{approach?: string, description?: string, approver?: string} $trigger approach: catch-up-adjustment|prospective|separate-lease
+	 *        (default catch-up-adjustment); description: free-text business reason; approver: approver person id.
 	 *
 	 * @return array<string,mixed>|null The persisted event payload.
 	 *
@@ -138,8 +131,6 @@ interface LeaseReassessmentServiceInterface {
 		string $leaseContractId,
 		string $administrationId,
 		array $newTerms,
-		string $approach = 'catch-up-adjustment',
-		string $triggerDescription = '',
-		string $approver = '',
+		array $trigger = [],
 	): ?array;
 }//end interface

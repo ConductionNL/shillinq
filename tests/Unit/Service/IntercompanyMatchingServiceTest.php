@@ -207,6 +207,10 @@ final class IntercompanyMatchingServiceTest extends TestCase {
 		self::assertContains('IntercompanyMatch', $stub->savedSchemas);
 		self::assertContains('EliminationJournal', $stub->savedSchemas);
 		self::assertNotContains('IntercompanyMismatch', $stub->savedSchemas);
+		// The elimination books on the relation's own default accounts.
+		$accounts = array_column(end($stub->savedObjects['EliminationJournal'])['lines'], 'glAccount');
+		sort($accounts);
+		self::assertSame(['4400', '8200'], $accounts);
 
 	}//end testMatchRelationPeriodPerfectGeneratesElimination()
 

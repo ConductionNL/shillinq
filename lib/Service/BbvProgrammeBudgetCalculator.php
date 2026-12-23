@@ -240,8 +240,7 @@ class BbvProgrammeBudgetCalculator {
 	 * never omitted — the requirement is explicit that a quiet month must show
 	 * as flat rather than close the gap in the line.
 	 *
-	 * @param string $startDate ISO start of the fiscal-year window.
-	 * @param string $endDate ISO end of the fiscal-year window.
+	 * @param array{startDate:string,endDate:string} $window ISO start and end of the fiscal-year window.
 	 * @param array<string,float> $monthlySpend Spend keyed `YYYY-MM`.
 	 * @param boolean $anyProgrammeSelected False when REQ-BBC-002's "no programme
 	 *                                      selected" state is active, which must
@@ -254,13 +253,12 @@ class BbvProgrammeBudgetCalculator {
 	 * @spec openspec/specs/bookkeeping-provincies-bbv-variant/spec.md
 	 */
 	public function trendFor(
-		string $startDate,
-		string $endDate,
+		array $window,
 		array $monthlySpend,
 		bool $anyProgrammeSelected,
 		float $totalBudget,
 	): array {
-		$months = $this->monthsBetween(startDate: $startDate, endDate: $endDate);
+		$months = $this->monthsBetween(startDate: (string)$window['startDate'], endDate: (string)$window['endDate']);
 
 		$cumulative = [];
 		$reference = [];

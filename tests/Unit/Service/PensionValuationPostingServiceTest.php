@@ -180,6 +180,8 @@ class PensionValuationPostingServiceTest extends TestCase {
 		$this->assertCount(1, $this->savedOf('GLTransaction'));
 		$this->assertSame('val-1', $this->savedOf('GLTransaction')[0]['sourceReference']);
 		$this->assertSame('2026-12-31', $this->savedOf('GLTransaction')[0]['postingDate']);
+		$this->assertSame('2026', $this->savedOf('GLTransaction')[0]['periodId']);
+		$this->assertSame('IAS19-2026-val-1', $this->savedOf('GLTransaction')[0]['transactionNumber']);
 		$lines = array_map(static fn (array $l): array => [$l['accountNumber'], $l['side'], $l['amount']], $this->savedOf('GLLine'));
 		$this->assertSame([['4130', 'debit', 92000.0], ['0560', 'debit', 30000.0], ['0810', 'credit', 122000.0]], $lines);
 		$debits = array_sum(array_map(static fn (array $l): float => ($l['side'] === 'debit' ? $l['amount'] : -$l['amount']), $this->savedOf('GLLine')));

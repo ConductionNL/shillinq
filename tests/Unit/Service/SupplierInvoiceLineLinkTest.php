@@ -133,7 +133,7 @@ final class SupplierInvoiceLineLinkTest extends TestCase {
 	public function testRefusedRequestsSaveNothing(string $administrationId, string $invoiceId, int $lineNumber, string $message): void {
 		$service = $this->service([self::invoice()]);
 		try {
-			$service->linkInvoiceLineToPo($administrationId, $invoiceId, $lineNumber, 'pol-1', 'po-1', 'grnl-1', 'm-1');
+			$service->linkInvoiceLineToPo($administrationId, $invoiceId, $lineNumber, ['linkedPoLineId' => 'pol-1', 'linkedPoId' => 'po-1', 'linkedGrnLineId' => 'grnl-1', 'linkedMatchId' => 'm-1']);
 			self::fail('expected a refusal');
 		} catch (RuntimeException $e) {
 			self::assertSame($message, $e->getMessage());
@@ -151,7 +151,7 @@ final class SupplierInvoiceLineLinkTest extends TestCase {
 	public function testInvoiceOfAnotherAdministrationIsNotFound(): void {
 		$service = $this->service([['administrationId' => 'adm-2'] + self::invoice()]);
 		$this->expectExceptionMessage('Supplier invoice not found');
-		$service->linkInvoiceLineToPo(self::ADMIN, 'inv-1', 1, 'pol-1', 'po-1', null, null);
+		$service->linkInvoiceLineToPo(self::ADMIN, 'inv-1', 1, ['linkedPoLineId' => 'pol-1', 'linkedPoId' => 'po-1', 'linkedGrnLineId' => null, 'linkedMatchId' => null]);
 
 	}//end testInvoiceOfAnotherAdministrationIsNotFound()
 
@@ -164,7 +164,7 @@ final class SupplierInvoiceLineLinkTest extends TestCase {
 	public function testInaccessibleAdministrationIsRefusedEvenWithTheInvoice(): void {
 		$service = $this->service([['administrationId' => 'adm-2'] + self::invoice()]);
 		try {
-			$service->linkInvoiceLineToPo('adm-2', 'inv-1', 1, 'pol-1', 'po-1', null, null);
+			$service->linkInvoiceLineToPo('adm-2', 'inv-1', 1, ['linkedPoLineId' => 'pol-1', 'linkedPoId' => 'po-1', 'linkedGrnLineId' => null, 'linkedMatchId' => null]);
 			self::fail('expected a refusal');
 		} catch (RuntimeException $e) {
 			self::assertSame('Supplier invoice not found', $e->getMessage());
@@ -183,7 +183,7 @@ final class SupplierInvoiceLineLinkTest extends TestCase {
 	public function testAllowedLinkStampsTheLineAndSaves(): void {
 		$service = $this->service([self::invoice()]);
 
-		$result = $service->linkInvoiceLineToPo(self::ADMIN, 'inv-1', 3, 'pol-3', 'po-3', '', 'm-3');
+		$result = $service->linkInvoiceLineToPo(self::ADMIN, 'inv-1', 3, ['linkedPoLineId' => 'pol-3', 'linkedPoId' => 'po-3', 'linkedGrnLineId' => '', 'linkedMatchId' => 'm-3']);
 
 		self::assertCount(1, $this->saved);
 		self::assertSame(
@@ -202,6 +202,23 @@ final class SupplierInvoiceLineLinkTest extends TestCase {
 	}//end testAllowedLinkStampsTheLineAndSaves()
 
 	/**
+	 * A full three-way link stamps the goods-receipt line id as well.
+	 *
+	 * @return void
+	 */
+	public function testAThreeWayLinkStampsTheGoodsReceiptLine(): void {
+		$result = $this->service([self::invoice()])->linkInvoiceLineToPo(
+			self::ADMIN,
+			'inv-1',
+			3,
+			['linkedPoLineId' => 'pol-3', 'linkedPoId' => 'po-3', 'linkedGrnLineId' => 'grnl-3', 'linkedMatchId' => 'm-3']
+		);
+
+		self::assertSame('grnl-3', $result['lines'][2]['linkedGrnLineId']);
+
+	}//end testAThreeWayLinkStampsTheGoodsReceiptLine()
+
+	/**
 	 * Relinking by an explicit line number overwrites the link fields; blank
 	 * ids are stored as null and a null or known PO id adds nothing to
 	 * matchedPoIds.
@@ -211,7 +228,7 @@ final class SupplierInvoiceLineLinkTest extends TestCase {
 	public function testRelinkWithBlankIdsStoresNulls(): void {
 		$service = $this->service([self::invoice()]);
 
-		$result = $service->linkInvoiceLineToPo(self::ADMIN, 'inv-1', 7, '', null, '', '');
+		$result = $service->linkInvoiceLineToPo(self::ADMIN, 'inv-1', 7, ['linkedPoLineId' => '', 'linkedPoId' => null, 'linkedGrnLineId' => '', 'linkedMatchId' => '']);
 
 		self::assertSame(
 			['lineNumber' => 7, 'description' => 'Ink', 'linkedPoId' => null, 'linkedPoLineId' => null, 'linkedGrnLineId' => null, 'linkedMatchId' => null],
@@ -219,7 +236,7 @@ final class SupplierInvoiceLineLinkTest extends TestCase {
 		);
 		self::assertSame(['po-9', 'po-8'], $result['matchedPoIds']);
 
-		$again = $this->service([self::invoice()])->linkInvoiceLineToPo(self::ADMIN, 'inv-1', 1, 'pol-1', 'po-8', null, null);
+		$again = $this->service([self::invoice()])->linkInvoiceLineToPo(self::ADMIN, 'inv-1', 1, ['linkedPoLineId' => 'pol-1', 'linkedPoId' => 'po-8', 'linkedGrnLineId' => null, 'linkedMatchId' => null]);
 		self::assertSame(['po-9', 'po-8'], $again['matchedPoIds']);
 
 	}//end testRelinkWithBlankIdsStoresNulls()
@@ -232,7 +249,7 @@ final class SupplierInvoiceLineLinkTest extends TestCase {
 	public function testMalformedListsAreTreatedAsEmpty(): void {
 		$service = $this->service([['lines' => 'x', 'matchedPoIds' => 'y'] + self::invoice()]);
 		$this->expectExceptionMessage('Invoice line not found');
-		$service->linkInvoiceLineToPo(self::ADMIN, 'inv-1', 1, 'pol-1', 'po-1', null, null);
+		$service->linkInvoiceLineToPo(self::ADMIN, 'inv-1', 1, ['linkedPoLineId' => 'pol-1', 'linkedPoId' => 'po-1', 'linkedGrnLineId' => null, 'linkedMatchId' => null]);
 
 	}//end testMalformedListsAreTreatedAsEmpty()
 
@@ -244,7 +261,7 @@ final class SupplierInvoiceLineLinkTest extends TestCase {
 	public function testMalformedMatchedPoIdsStartsAFreshList(): void {
 		$service = $this->service([['matchedPoIds' => 'y'] + self::invoice()]);
 
-		$result = $service->linkInvoiceLineToPo(self::ADMIN, 'inv-1', 1, 'pol-1', 'po-1', null, null);
+		$result = $service->linkInvoiceLineToPo(self::ADMIN, 'inv-1', 1, ['linkedPoLineId' => 'pol-1', 'linkedPoId' => 'po-1', 'linkedGrnLineId' => null, 'linkedMatchId' => null]);
 
 		self::assertSame(['po-1'], $result['matchedPoIds']);
 

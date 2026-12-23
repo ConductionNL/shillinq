@@ -71,7 +71,7 @@ final class RelationGuardsTest extends TestCase {
 		$service = new RelationLinkService(RelationFixture::records($this, null, $saved));
 
 		try {
-			$service->link(RelationFixture::ADM, $customer, $payee, 'petra', $matchedOn);
+			$service->link(RelationFixture::ADM, ['customerId' => $customer, 'payeeId' => $payee, 'matchedOn' => $matchedOn], 'petra');
 			$this->fail('Expected a refusal');
 		} catch (DomainException $e) {
 			$this->assertSame($message, $e->getMessage());
@@ -120,7 +120,7 @@ final class RelationGuardsTest extends TestCase {
 	 */
 	public function testAnUnlinkedCustomerReceivedNothing(): void {
 		$relation = (new RelationBothSidesService(RelationFixture::records($this)))
-			->forCustomer(RelationFixture::ADM, 'c-oost', '2026-01-01', '2026-12-31', ['sent' => true, 'received' => true]);
+			->forCustomer(RelationFixture::ADM, 'c-oost', ['from' => '2026-01-01', 'to' => '2026-12-31', 'sides' => ['sent' => true, 'received' => true]]);
 
 		$this->assertSame(['id' => '', 'name' => ''], $relation['payee']);
 		$this->assertSame(

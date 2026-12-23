@@ -242,8 +242,8 @@ class StampJournalTypeOnGlTransactions implements IRepairStep {
 	private function stampClosingRow(object $objectService, string $registerSlug, mixed $entry): bool {
 		$arr         = $this->rowPayload(row: $entry);
 		$id          = (string)($arr['glTransactionId'] ?? '');
-		$transaction = $this->unstampedTransaction(objectService: $objectService, registerSlug: $registerSlug, id: $id, journalType: 'closing');
-		if ($transaction === null) {
+		$transaction = $this->linkedTransaction(objectService: $objectService, registerSlug: $registerSlug, id: $id);
+		if ($transaction === null || self::isStamped(transaction: $transaction, journalType: 'closing') === true) {
 			return false;
 		}
 
@@ -303,8 +303,8 @@ class StampJournalTypeOnGlTransactions implements IRepairStep {
 	private function stampIntercompanyRow(object $objectService, string $registerSlug, mixed $row): bool {
 		$arr         = $this->rowPayload(row: $row);
 		$id          = (string)($arr['sourceJournalEntryId'] ?? '');
-		$transaction = $this->unstampedTransaction(objectService: $objectService, registerSlug: $registerSlug, id: $id, journalType: 'intercompany');
-		if ($transaction === null) {
+		$transaction = $this->linkedTransaction(objectService: $objectService, registerSlug: $registerSlug, id: $id);
+		if ($transaction === null || self::isStamped(transaction: $transaction, journalType: 'intercompany') === true) {
 			return false;
 		}
 
@@ -334,32 +334,33 @@ class StampJournalTypeOnGlTransactions implements IRepairStep {
 	}//end copyIntercompanyFields()
 
 	/**
-	 * The GLTransaction a source row links, or null when there is no link, it is not found,
-	 * or it already carries the journal type (idempotent: already stamped, skip).
+	 * The GLTransaction a source row links, or null when there is no link or it is not found.
 	 *
 	 * @param object $objectService The OR ObjectService.
 	 * @param string $registerSlug  The register slug.
 	 * @param string $id            The linked GLTransaction id; empty when none.
-	 * @param string $journalType   The journal type being stamped.
 	 *
 	 * @return array<string,mixed>|null
 	 */
-	private function unstampedTransaction(object $objectService, string $registerSlug, string $id, string $journalType): array|null {
+	private function linkedTransaction(object $objectService, string $registerSlug, string $id): array|null {
 		if ($id === '') {
 			return null;
 		}
 
-		$transaction = $this->findGlTransaction(objectService: $objectService, registerSlug: $registerSlug, id: $id);
-		if ($transaction === null) {
-			return null;
-		}
+		return $this->findGlTransaction(objectService: $objectService, registerSlug: $registerSlug, id: $id);
+	}//end linkedTransaction()
 
-		if (((string)($transaction['journalType'] ?? '')) === $journalType) {
-			return null;
-		}
-
-		return $transaction;
-	}//end unstampedTransaction()
+	/**
+	 * Whether the GLTransaction already carries the journal type (idempotent: already stamped, skip).
+	 *
+	 * @param array<string,mixed> $transaction The GLTransaction object data.
+	 * @param string              $journalType The journal type being stamped.
+	 *
+	 * @return bool
+	 */
+	private static function isStamped(array $transaction, string $journalType): bool {
+		return ((string)($transaction['journalType'] ?? '')) === $journalType;
+	}//end isStamped()
 
 	/**
 	 * Copy each non-empty source field onto the GLTransaction under its target name, as a string.

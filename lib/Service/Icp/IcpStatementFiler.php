@@ -126,6 +126,61 @@ class IcpStatementFiler {
 	 * @spec openspec/changes/archive/2026-11-24-tax-icp-and-reverse-charge/tasks.md#task-2.4
 	 */
 	public function file(string $administrationId, string $period): array {
+		$statement = $this->requireFileable(administrationId: $administrationId, period: $period);
+		$status = (string)$statement['status'];
+		$administration = $this->administration(administrationId: $administrationId);
+		$xml = $this->compose(statement: $statement, administration: $administration);
+		$dates = $this->periodDates(period: $period);
+
+		$result = $this->digipoort->submit(
+			[
+				'filingType' => self::FILING_TYPE,
+				'reportingPeriodStartDate' => $dates[0],
+				'reportingPeriodEndDate' => $dates[1],
+				'organizationLegalName' => (string)($administration['name'] ?? ''),
+				'kvkNumber' => (string)($administration['kvkNumber'] ?? ''),
+				'fiscalNumber' => (string)($administration['rsin'] ?? ''),
+				'xbrlInstanceBytes' => $xml,
+				'xbrlChecksum' => hash('sha256', $xml),
+				'taxonomyVersion' => self::TAXONOMY_VERSION,
+				'identifierScheme' => 'vat',
+				'correlationId' => $this->preparer->idOf(record: $statement),
+			]
+		);
+
+		$newStatus = match (strtoupper($result->deliveryStatus)) {
+			'ACCEPTED' => 'submitted',
+			'REJECTED' => 'rejected',
+			default => $status,
+		};
+
+		if ($newStatus !== $status) {
+			$this->saveDelivery(
+				statement: $statement,
+				newStatus: $newStatus,
+				delivery: ['xml' => $xml, 'reference' => $result->reference]
+			);
+		}
+
+		return [
+			'status' => $newStatus,
+			'deliveryStatus' => strtoupper($result->deliveryStatus),
+			'reference' => $result->reference,
+		];
+	}//end file()
+
+	/**
+	 * The period's statement when it may be filed: filing is available, the
+	 * statement is finalised and it reconciles with box 3b.
+	 *
+	 * @param string $administrationId Administration scope.
+	 * @param string $period           The period.
+	 *
+	 * @return array<string,mixed> The statement, with its status.
+	 *
+	 * @throws DomainException When filing is unavailable, or the statement is missing, not finalised or does not reconcile.
+	 */
+	private function requireFileable(string $administrationId, string $period): array {
 		if ($this->isAvailable() === false) {
 			throw new DomainException('Filing through Digipoort is not available yet. Download the XML and file it yourself.');
 		}
@@ -141,60 +196,40 @@ class IcpStatementFiler {
 			throw new DomainException('The ICP statement does not reconcile with box 3b of the VAT return within EUR 1.');
 		}
 
-		$administration = $this->administration(administrationId: $administrationId);
-		$xml = $this->compose(statement: $statement, administration: $administration);
-		$statementId = $this->preparer->idOf(record: $statement);
-		$dates = $this->periodDates(period: $period);
+		return $statement;
+	}//end requireFileable()
 
-		$result = $this->digipoort->submit(
-			[
-				'filingType' => self::FILING_TYPE,
-				'reportingPeriodStartDate' => $dates[0],
-				'reportingPeriodEndDate' => $dates[1],
-				'organizationLegalName' => (string)($administration['name'] ?? ''),
-				'kvkNumber' => (string)($administration['kvkNumber'] ?? ''),
-				'fiscalNumber' => (string)($administration['rsin'] ?? ''),
-				'xbrlInstanceBytes' => $xml,
-				'xbrlChecksum' => hash('sha256', $xml),
-				'taxonomyVersion' => self::TAXONOMY_VERSION,
-				'identifierScheme' => 'vat',
-				'correlationId' => $statementId,
-			]
+	/**
+	 * Save the status Digipoort's answer gives a statement, with the filed
+	 * instance; a submitted one also keeps the reference and the time.
+	 *
+	 * @param array<string,mixed>                $statement The statement as filed.
+	 * @param string                             $newStatus Its new status.
+	 * @param array{xml:string,reference:string} $delivery  The filed instance and Digipoort's reference.
+	 *
+	 * @return void
+	 */
+	private function saveDelivery(array $statement, string $newStatus, array $delivery): void {
+		$update = array_merge(
+			self::payload(record: $statement),
+			['status' => $newStatus, 'xmlPayload' => $delivery['xml']]
 		);
-
-		$newStatus = match (strtoupper($result->deliveryStatus)) {
-			'ACCEPTED' => 'submitted',
-			'REJECTED' => 'rejected',
-			default => $status,
-		};
-
-		if ($newStatus !== $status) {
-			$update = array_merge(
-				self::payload(record: $statement),
-				['status' => $newStatus, 'xmlPayload' => $xml]
-			);
-			if ($newStatus === 'submitted') {
-				$update['taxAuthorityReference'] = $result->reference;
-				$update['submittedAt'] = $this->time->getDateTime()->format(DATE_ATOM);
-			}
-
-			$uuid = null;
-			if ($statementId !== '') {
-				$uuid = $statementId;
-			}
-
-			$this->objectService->saveObject(
-				object: $update,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->register(), schema: IcpStatementPreparer::SCHEMA), uuid: $uuid)
-			);
+		if ($newStatus === 'submitted') {
+			$update['taxAuthorityReference'] = $delivery['reference'];
+			$update['submittedAt'] = $this->time->getDateTime()->format(DATE_ATOM);
 		}
 
-		return [
-			'status' => $newStatus,
-			'deliveryStatus' => strtoupper($result->deliveryStatus),
-			'reference' => $result->reference,
-		];
-	}//end file()
+		$statementId = $this->preparer->idOf(record: $statement);
+		$uuid = null;
+		if ($statementId !== '') {
+			$uuid = $statementId;
+		}
+
+		$this->objectService->saveObject(
+			object: $update,
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->register(), schema: IcpStatementPreparer::SCHEMA), uuid: $uuid)
+		);
+	}//end saveDelivery()
 
 	/**
 	 * The period's statement, or a refusal naming the missing preparation.
@@ -246,12 +281,8 @@ class IcpStatementFiler {
 			->setSchema('Administration')
 			->findAll(['filters' => []]);
 		foreach ($rows as $row) {
-			$record = $row;
-			if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
-				$record = $row->jsonSerialize();
-			}
-
-			if (is_array($record) === false) {
+			$record = self::toRecord(row: $row);
+			if ($record === null) {
 				continue;
 			}
 
@@ -268,6 +299,26 @@ class IcpStatementFiler {
 
 		return [];
 	}//end administration()
+
+	/**
+	 * A found row as an array, or null when it is neither an array nor serialisable.
+	 *
+	 * @param mixed $row The row.
+	 *
+	 * @return array<string,mixed>|null
+	 */
+	private static function toRecord(mixed $row): ?array {
+		$record = $row;
+		if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
+			$record = $row->jsonSerialize();
+		}
+
+		if (is_array($record) === false) {
+			return null;
+		}
+
+		return $record;
+	}//end toRecord()
 
 	/**
 	 * The first and last day of a period (YYYY-Qn or YYYY-MM).

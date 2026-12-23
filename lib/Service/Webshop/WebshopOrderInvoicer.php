@@ -97,7 +97,7 @@ class WebshopOrderInvoicer implements WebshopOrderInvoicerInterface {
 	 * @spec openspec/changes/sales-webshop-orders/tasks.md#task-2.1
 	 */
 	public function handle(array $order, string $orderId, string $today): string {
-		if (self::isWaiting(order: $order) === false || $orderId === '') {
+		if ($this->isHandleable(order: $order, orderId: $orderId) === false) {
 			return 'skipped';
 		}
 
@@ -111,33 +111,15 @@ class WebshopOrderInvoicer implements WebshopOrderInvoicerInterface {
 			return 'duplicate';
 		}
 
-		$refusal = self::refusalOf(order: $order, channel: $channel);
-		if ($refusal !== null) {
-			return $this->refuse(order: ['refusalReason' => $refusal] + $order, orderId: $orderId);
-		}
-
-		$route = $this->vatRoute->routeFor(order: $order, invoiceDate: $today, adminId: (string)($channel['administrationId'] ?? ''));
-		if ($route['refusal'] !== null) {
-			return $this->refuse(order: ['refusalReason' => $route['refusal']] + $order, orderId: $orderId);
-		}
-
-		$built = self::invoiceLines(order: $order, channel: $channel, route: $route);
-		$computed = $built['grossCents'];
-		$stated = Cents::fromEuros(amount: (float)($order['totals']['gross'] ?? ($computed / 100)));
-		if (abs($computed - $stated) > self::TOTAL_TOLERANCE_CENTS) {
-			$reason = sprintf('The order lines add up to %.2f but the order total is %.2f.', ($computed / 100), ($stated / 100));
-			return $this->refuse(order: ['refusalReason' => $reason] + $order, orderId: $orderId);
-		}
-
-		$debtorId = $this->debtorId(order: $order, channel: $channel);
-		if ($debtorId === '') {
-			return $this->refuse(order: ['refusalReason' => 'The web shop channel has no collective debtor for consumer orders.'] + $order, orderId: $orderId);
+		$plan = $this->planInvoice(order: $order, channel: $channel, today: $today);
+		if ($plan['refusal'] !== null) {
+			return $this->refuse(order: ['refusalReason' => $plan['refusal']] + $order, orderId: $orderId);
 		}
 
 		$invoiceId = $this->writeInvoice(
 			invoice: self::invoice(
 				order: $order,
-				context: ['orderId' => $orderId, 'channel' => $channel, 'debtorId' => $debtorId, 'built' => $built, 'today' => $today, 'route' => $route]
+				context: ['orderId' => $orderId, 'channel' => $channel, 'today' => $today] + $plan
 			)
 		);
 
@@ -148,6 +130,57 @@ class WebshopOrderInvoicer implements WebshopOrderInvoicerInterface {
 
 		return 'invoiced';
 	}//end handle()
+
+	/**
+	 * Whether an order is handled at all: it waits for its invoice and has an id.
+	 *
+	 * @param array<string,mixed> $order   The order.
+	 * @param string              $orderId Its id.
+	 *
+	 * @return bool
+	 */
+	private function isHandleable(array $order, string $orderId): bool {
+		return self::isWaiting(order: $order) === true && $orderId !== '';
+	}//end isHandleable()
+
+	/**
+	 * Plan the invoice of an order of a known channel, or say why it is refused.
+	 *
+	 * Checks the order, routes its VAT, builds its lines, compares their total
+	 * with the order total and resolves the debtor, in that order, and stops
+	 * at the first refusal.
+	 *
+	 * @param array<string,mixed> $order   The order.
+	 * @param array<string,mixed> $channel Its channel.
+	 * @param string              $today   The invoice date (Y-m-d).
+	 *
+	 * @return array<string,mixed> refusal (string|null) and, without a refusal, route, built and debtorId.
+	 */
+	private function planInvoice(array $order, array $channel, string $today): array {
+		$refusal = self::refusalOf(order: $order, channel: $channel);
+		if ($refusal !== null) {
+			return ['refusal' => $refusal];
+		}
+
+		$route = $this->vatRoute->routeFor(order: $order, invoiceDate: $today, adminId: (string)($channel['administrationId'] ?? ''));
+		if ($route['refusal'] !== null) {
+			return ['refusal' => $route['refusal']];
+		}
+
+		$built = self::invoiceLines(order: $order, channel: $channel, route: $route);
+		$computed = $built['grossCents'];
+		$stated = Cents::fromEuros(amount: (float)($order['totals']['gross'] ?? ($computed / 100)));
+		if (abs($computed - $stated) > self::TOTAL_TOLERANCE_CENTS) {
+			return ['refusal' => sprintf('The order lines add up to %.2f but the order total is %.2f.', ($computed / 100), ($stated / 100))];
+		}
+
+		$debtorId = $this->debtorId(order: $order, channel: $channel);
+		if ($debtorId === '') {
+			return ['refusal' => 'The web shop channel has no collective debtor for consumer orders.'];
+		}
+
+		return ['refusal' => null, 'route' => $route, 'built' => $built, 'debtorId' => $debtorId];
+	}//end planInvoice()
 
 	/**
 	 * Settle the invoice of a paid order on the channel's clearing account
@@ -258,11 +291,7 @@ class WebshopOrderInvoicer implements WebshopOrderInvoicerInterface {
 	 */
 	public function credit(array $order, string $orderId, string $today): string {
 		$invoiceId = (string)($order['arInvoiceId'] ?? '');
-		$status    = (string)($order['payment']['status'] ?? '');
-		if ($orderId === '' || $invoiceId === '' || ($order['intakeState'] ?? '') !== 'invoiced'
-			|| in_array($status, ['refunded', 'cancelled'], true) === false
-			|| trim((string)($order['creditNoteId'] ?? '')) !== ''
-		) {
+		if ($orderId === '' || $invoiceId === '' || self::creditable(order: $order) === false) {
 			return 'skipped';
 		}
 
@@ -282,6 +311,20 @@ class WebshopOrderInvoicer implements WebshopOrderInvoicerInterface {
 
 		return 'credited';
 	}//end credit()
+
+	/**
+	 * Whether the order is invoiced, refunded or cancelled, and not credited yet.
+	 *
+	 * @param array<string,mixed> $order The order.
+	 *
+	 * @return bool True when a credit note can be written.
+	 */
+	private static function creditable(array $order): bool {
+		$status = (string)($order['payment']['status'] ?? '');
+		return ($order['intakeState'] ?? '') === 'invoiced'
+			&& in_array($status, ['refunded', 'cancelled'], true) === true
+			&& trim((string)($order['creditNoteId'] ?? '')) === '';
+	}//end creditable()
 
 	/**
 	 * The credit note of a refunded order, or null when no line is refunded.
@@ -838,22 +881,56 @@ class WebshopOrderInvoicer implements WebshopOrderInvoicerInterface {
 			'invoiceLines' => $built['lines'],
 		];
 
+		$invoice['webshop'] = $webshop;
+		$invoice = self::withVatRoute(
+			invoice: self::withBuyerDetails(invoice: $invoice, order: $order),
+			route: (array)($context['route'] ?? [])
+		);
+
+		// The webshop block stays the last key, after what the helpers added.
+		return array_diff_key($invoice, ['webshop' => true]) + ['webshop' => $invoice['webshop']];
+	}//end invoice()
+
+	/**
+	 * An invoice with the consumer buyer's name and the provider's payment id.
+	 *
+	 * The name of a consumer buyer goes on the invoice and its webshop block;
+	 * a business buyer is named by its CustomerMaster instead.
+	 *
+	 * @param array<string,mixed> $invoice The invoice, with its webshop block.
+	 * @param array<string,mixed> $order   The order.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private static function withBuyerDetails(array $invoice, array $order): array {
 		if (($order['buyer']['type'] ?? 'consumer') !== 'business') {
 			$buyerName = trim((string)($order['buyer']['name'] ?? ''));
 			if ($buyerName !== '') {
 				$invoice['buyerName'] = $buyerName;
-				$webshop['buyerName'] = $buyerName;
+				$invoice['webshop']['buyerName'] = $buyerName;
 			}
 		}
 
 		$reference = trim((string)($order['payment']['providerPaymentId'] ?? ''));
 		if ($reference !== '') {
-			$webshop['paymentReference'] = $reference;
+			$invoice['webshop']['paymentReference'] = $reference;
 		}
 
-		$route = (array)($context['route'] ?? []);
+		return $invoice;
+	}//end withBuyerDetails()
+
+	/**
+	 * An invoice with its VAT route: the route name, an OSS sale's ossContext
+	 * and a reverse-charged sale's mention "Btw verlegd" in its VAT breakdown.
+	 *
+	 * @param array<string,mixed> $invoice The invoice, with its netAmount and webshop block.
+	 * @param array<string,mixed> $route   The VAT route.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private static function withVatRoute(array $invoice, array $route): array {
 		if (($route['route'] ?? '') !== '') {
-			$webshop['vatRoute'] = (string)$route['route'];
+			$invoice['webshop']['vatRoute'] = (string)$route['route'];
 		}
 
 		if (is_array($route['ossContext'] ?? null) === true) {
@@ -862,10 +939,10 @@ class WebshopOrderInvoicer implements WebshopOrderInvoicerInterface {
 
 		if (($route['route'] ?? '') === 'icp') {
 			$mention = (string)($route['mention'] ?? WebshopVatRoute::REVERSE_CHARGE_MENTION);
-			$webshop['vatMention'] = $mention;
+			$invoice['webshop']['vatMention'] = $mention;
 			$invoice['vatBreakdown'] = [[
 				'category' => 'K',
-				'taxableAmount' => ($built['netCents'] / 100.0),
+				'taxableAmount' => $invoice['netAmount'],
 				'taxAmount' => 0.0,
 				'rate' => 0.0,
 				'exemptionReasonCode' => 'VATEX-EU-IC',
@@ -873,10 +950,8 @@ class WebshopOrderInvoicer implements WebshopOrderInvoicerInterface {
 			]];
 		}
 
-		$invoice['webshop'] = $webshop;
-
 		return $invoice;
-	}//end invoice()
+	}//end withVatRoute()
 
 	/**
 	 * The CustomerMaster the order is booked on.

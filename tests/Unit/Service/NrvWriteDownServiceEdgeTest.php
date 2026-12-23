@@ -167,6 +167,7 @@ final class NrvWriteDownServiceEdgeTest extends TestCase {
 		self::assertSame('1300', $captured->creditAccount);
 		self::assertSame('2026-12-31', $captured->postingDate);
 		self::assertSame('2026-Q4', $captured->periodId);
+		self::assertSame('NRV write-down — P1 — EUR 5,00 (to NRV 9,0000/unit)', $captured->description);
 
 	}//end testFailedPostIsReportedWithDefaultAccounts()
 

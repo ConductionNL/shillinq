@@ -400,8 +400,8 @@ final class VATReturnControllerGapsTest extends TestCase {
 		$month = (int)gmdate('n');
 		$seen  = [];
 		$this->service->method('createReturn')->willReturnCallback(
-			static function (string $administrationId, string $period, int $periodYear, int $periodNumber, string $regime) use (&$seen): array {
-				$seen[] = [$period, $periodYear, $periodNumber];
+			static function (string $administrationId, array $span, string $regime) use (&$seen): array {
+				$seen[] = [$span['period'], $span['periodYear'], $span['periodNumber']];
 				return ['id' => 'new'];
 			}
 		);

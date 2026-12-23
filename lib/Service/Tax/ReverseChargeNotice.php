@@ -102,6 +102,27 @@ class ReverseChargeNotice {
 	 * @spec openspec/changes/archive/2026-11-24-tax-icp-and-reverse-charge/tasks.md#1-reverse-charge-on-the-invoice
 	 */
 	public function categoryOf(array $invoice): ?string {
+		$found = $this->categoriesFound(invoice: $invoice);
+
+		foreach (array_keys(self::CATEGORIES) as $category) {
+			if (in_array($category, $found, true) === true) {
+				return $category;
+			}
+		}
+
+		return null;
+	}//end categoryOf()
+
+	/**
+	 * Every upper-cased VAT category named by the invoice lines and VAT groups.
+	 *
+	 * @param array<string,mixed> $invoice The ARInvoice record.
+	 *
+	 * @return array<int,string>
+	 *
+	 * @spec openspec/changes/archive/2026-11-24-tax-icp-and-reverse-charge/tasks.md#1-reverse-charge-on-the-invoice
+	 */
+	private function categoriesFound(array $invoice): array {
 		$found = [];
 		foreach ((array)($invoice['invoiceLines'] ?? []) as $line) {
 			if (is_array($line) === true) {
@@ -115,14 +136,8 @@ class ReverseChargeNotice {
 			}
 		}
 
-		foreach (array_keys(self::CATEGORIES) as $category) {
-			if (in_array($category, $found, true) === true) {
-				return $category;
-			}
-		}
-
-		return null;
-	}//end categoryOf()
+		return $found;
+	}//end categoriesFound()
 
 	/**
 	 * Whether an invoice is reverse-charged and names no buyer VAT number.

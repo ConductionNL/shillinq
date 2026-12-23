@@ -155,9 +155,11 @@ class DeferralService {
 		$schedule['openingJournalEntryId'] = $this->postJournal(
 			journal: self::journal(
 				schedule: $schedule,
-				number: 'SPR-' . substr(hash('sha256', $schedule['administrationId'] . '|' . $schedule['sourceReference']), 0, 10),
-				date: $schedule['periodFrom'],
-				cents: $schedule['totalCents'],
+				entry: [
+					'number' => 'SPR-' . substr(hash('sha256', $schedule['administrationId'] . '|' . $schedule['sourceReference']), 0, 10),
+					'date' => $schedule['periodFrom'],
+					'cents' => $schedule['totalCents'],
+				],
 				opening: true
 			)
 		);
@@ -224,9 +226,11 @@ class DeferralService {
 			$releases[$index]['journalEntryId'] = $this->postJournal(
 				journal: self::journal(
 					schedule: $schedule,
-					number: 'VRV-' . substr(hash('sha256', (string)$schedule['id'] . '|' . (string)$release['periodId']), 0, 10),
-					date: (self::periodEnd(release: $release) ?? $today),
-					cents: (int)$release['amountCents'],
+					entry: [
+						'number' => 'VRV-' . substr(hash('sha256', (string)$schedule['id'] . '|' . (string)$release['periodId']), 0, 10),
+						'date' => (self::periodEnd(release: $release) ?? $today),
+						'cents' => (int)$release['amountCents'],
+					],
 					opening: false
 				)
 			);
@@ -306,14 +310,17 @@ class DeferralService {
 	 * opening and back on release; deferred revenue the other way round.
 	 *
 	 * @param array<string,mixed> $schedule The schedule.
-	 * @param string              $number   The journal number.
-	 * @param string              $date     The entry date.
-	 * @param int                 $cents    The amount in cents.
+	 * @param array{number: string, date: string, cents: int} $entry The journal number, the entry date and the
+	 *                                                              amount in cents.
 	 * @param bool                $opening  True for the opening entry, false for a release.
 	 *
 	 * @return array<string,mixed>
 	 */
-	private static function journal(array $schedule, string $number, string $date, int $cents, bool $opening): array {
+	private static function journal(array $schedule, array $entry, bool $opening): array {
+		$number = $entry['number'];
+		$date   = $entry['date'];
+		$cents  = $entry['cents'];
+
 		$debit  = (string)$schedule['resultAccount'];
 		$credit = (string)$schedule['balanceAccount'];
 		if ((((string)$schedule['kind'] === 'prepaid-cost') === $opening) === true) {

@@ -191,7 +191,7 @@ final class MultiPoConsolidationFlowTest extends TestCase {
 		];
 		foreach ($cases as $message => [$invoiceId, $lineNumber, $poLineId]) {
 			try {
-				$this->service->disambiguateAmbiguousMatches('adm-1', $invoiceId, $lineNumber, $poLineId, '');
+				$this->service->disambiguateAmbiguousMatches('adm-1', $invoiceId, $lineNumber, ['poLineId' => $poLineId, 'grnLineId' => '']);
 				self::fail('expected refusal: ' . $message);
 			} catch (RuntimeException $e) {
 				self::assertSame(trim($message), $e->getMessage());
@@ -213,13 +213,15 @@ final class MultiPoConsolidationFlowTest extends TestCase {
 			administrationId: 'adm-1',
 			invoiceId: 'inv-1',
 			invoiceLineNumber: 5,
-			linkedPoLineId: 'pl-2',
-			linkedPoId: 'po-1',
-			linkedGrnLineId: null,
-			linkedMatchId: 'tw-1'
+			links: [
+				'linkedPoLineId' => 'pl-2',
+				'linkedPoId' => 'po-1',
+				'linkedGrnLineId' => null,
+				'linkedMatchId' => 'tw-1',
+			]
 		)->willReturn([]);
 
-		$match = $this->service->disambiguateAmbiguousMatches('adm-1', 'inv-1', 5, 'pl-2', '');
+		$match = $this->service->disambiguateAmbiguousMatches('adm-1', 'inv-1', 5, ['poLineId' => 'pl-2', 'grnLineId' => '']);
 
 		self::assertMatchesRegularExpression('/^\d{4}-\d{2}-\d{2}T/', $match['createdAt']);
 		$choice = $match['disambiguationChoice'];

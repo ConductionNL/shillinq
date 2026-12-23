@@ -121,19 +121,31 @@ final class SaftFileGroups {
 		}
 
 		foreach ($parties as $party) {
-			if (CheckFields::present($party, $idKey) === false
-				|| CheckFields::present($party, 'name') === false
-				|| CheckFields::present($party, 'vatNumber') === false
-				|| CheckFields::present($party, 'address') === false
-				|| TailCheckValues::numericPresent($party, 'openingBalance') === false
-				|| TailCheckValues::numericPresent($party, 'closingBalance') === false
-			) {
+			if (self::partyComplete(party: $party, idKey: $idKey) === false) {
 				return false;
 			}
 		}
 
 		return true;
 	}//end partyListComplete()
+
+	/**
+	 * A single party has its id, name, VAT number, address and numeric opening/closing balances.
+	 *
+	 * @param array<string, mixed> $party The party entry.
+	 * @param string $idKey The party id field name.
+	 *
+	 * @return bool
+	 */
+	private static function partyComplete(array $party, string $idKey): bool {
+		return CheckFields::present($party, $idKey) === true
+			&& CheckFields::present($party, 'name') === true
+			&& CheckFields::present($party, 'vatNumber') === true
+			&& CheckFields::present($party, 'address') === true
+			&& TailCheckValues::numericPresent($party, 'openingBalance') === true
+			&& TailCheckValues::numericPresent($party, 'closingBalance') === true;
+
+	}//end partyComplete()
 
 	/**
 	 * The TaxTable master-file group defines at least one tax (VAT) code with a code,

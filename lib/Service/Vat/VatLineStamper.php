@@ -162,21 +162,42 @@ class VatLineStamper {
 			return $stamp;
 		}
 
-		$box = (string)($tariff['section'] ?? '');
-		if ($purchase === true && $kind === 'vat') {
-			$box = self::INPUT_VAT_BOX;
-		}
-
-		if ($purchase === true && $kind === 'base' && $this->isReverseCharge(code: $code) === false) {
-			$box = '';
-		}
-
+		$box = $this->boxFor(tariff: $tariff, kind: $kind, purchase: $purchase, code: $code);
 		if ($box !== '') {
 			$stamp['vatReturnBox'] = $box;
 		}
 
 		return $stamp;
 	}//end stamp()
+
+	/**
+	 * The VAT return box a stamped line reports in; empty when it reports in none.
+	 *
+	 * @param array<string,mixed> $tariff   The tariff record.
+	 * @param string              $kind     The amount kind, base or vat.
+	 * @param bool                $purchase Whether the line is on a purchase.
+	 * @param string              $code     The tariff code.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-1.2
+	 */
+	private function boxFor(array $tariff, string $kind, bool $purchase, string $code): string {
+		$section = (string)($tariff['section'] ?? '');
+		if ($purchase === false) {
+			return $section;
+		}
+
+		if ($kind === 'vat') {
+			return self::INPUT_VAT_BOX;
+		}
+
+		if ($kind === 'base' && $this->isReverseCharge(code: $code) === false) {
+			return '';
+		}
+
+		return $section;
+	}//end boxFor()
 
 	/**
 	 * The fields of the line that owes a reverse-charged purchase's VAT: the
@@ -359,24 +380,64 @@ class VatLineStamper {
 	 */
 	private function tariff(string $code): ?array {
 		if ($this->tariffs === null) {
-			$this->tariffs = [];
-			try {
-				$rows = $this->objectService->setRegister($this->register)->setSchema('VatTariff')->findAll(['limit' => 500]);
-			} catch (Throwable) {
-				$rows = [];
-			}
-
-			foreach ($rows as $row) {
-				if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
-					$row = $row->jsonSerialize();
-				}
-
-				if (is_array($row) === true && (string)($row['code'] ?? '') !== '') {
-					$this->tariffs[(string)$row['code']] = $row;
-				}
-			}
+			$this->tariffs = $this->indexRows(rows: $this->findRows(schema: 'VatTariff', query: ['limit' => 500]), key: 'code');
 		}
 
 		return ($this->tariffs[$code] ?? null);
 	}//end tariff()
+
+	/**
+	 * Every row of a schema in the register; empty when the lookup fails.
+	 *
+	 * @param string              $schema The schema name.
+	 * @param array<string,mixed> $query  The findAll query.
+	 *
+	 * @return iterable<mixed>
+	 */
+	private function findRows(string $schema, array $query): iterable {
+		try {
+			return $this->objectService->setRegister($this->register)->setSchema($schema)->findAll($query);
+		} catch (Throwable) {
+			return [];
+		}
+	}//end findRows()
+
+	/**
+	 * The rows as arrays keyed by a non-empty field.
+	 *
+	 * @param iterable<mixed> $rows The rows as the object service returned them.
+	 * @param string          $key  The field to key by.
+	 *
+	 * @return array<string,array<string,mixed>>
+	 */
+	private function indexRows(iterable $rows, string $key): array {
+		$indexed = [];
+		foreach ($rows as $row) {
+			$row = $this->rowArray(row: $row);
+			if ($row !== null && (string)($row[$key] ?? '') !== '') {
+				$indexed[(string)$row[$key]] = $row;
+			}
+		}
+
+		return $indexed;
+	}//end indexRows()
+
+	/**
+	 * A register row as an array; null when it is neither an array nor serialisable.
+	 *
+	 * @param mixed $row The row as the object service returned it.
+	 *
+	 * @return array<string,mixed>|null
+	 */
+	private function rowArray(mixed $row): ?array {
+		if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
+			$row = $row->jsonSerialize();
+		}
+
+		if (is_array($row) === true) {
+			return $row;
+		}
+
+		return null;
+	}//end rowArray()
 }//end class

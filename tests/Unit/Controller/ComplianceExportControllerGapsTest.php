@@ -216,7 +216,7 @@ final class ComplianceExportControllerGapsTest extends TestCase {
 		$envelope = $this->envelope(format: 'json');
 		$this->service->expects(self::once())
 			->method('generateExport')
-			->with('2026-01-01', '2026-03-31', 'subject', 'json', 'bob')
+			->with('2026-01-01', '2026-03-31', ['scope' => 'subject', 'format' => 'json', 'actorFilter' => 'bob'])
 			->willReturn($envelope);
 		$this->service->expects(self::never())->method('renderCsv');
 		$this->logger->expects(self::once())
@@ -249,7 +249,7 @@ final class ComplianceExportControllerGapsTest extends TestCase {
 		$envelope = $this->envelope(format: 'csv');
 		$this->service->expects(self::once())
 			->method('generateExport')
-			->with('2026-01-01', '2026-03-31', 'all', 'csv', null)
+			->with('2026-01-01', '2026-03-31', ['scope' => 'all', 'format' => 'csv', 'actorFilter' => null])
 			->willReturn($envelope);
 		$this->service->expects(self::once())
 			->method('renderCsv')

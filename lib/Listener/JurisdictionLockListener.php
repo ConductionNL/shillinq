@@ -105,21 +105,7 @@ class JurisdictionLockListener implements IEventListener {
 			)
 		);
 		$administrationId = implode(',', $ids);
-		try {
-			$locked = false;
-			foreach ($ids as $id) {
-				if ($this->jurisdiction->hasPostings(administrationId: $id) === true) {
-					$locked = true;
-					break;
-				}
-			}
-		} catch (\Throwable $e) {
-			$this->logger->error(
-				'Shillinq: could not check postings before a jurisdiction change; refusing it',
-				['administrationId' => $administrationId, 'exception' => $e->getMessage()]
-			);
-			$locked = true;
-		}
+		$locked = $this->hasPostingsFor(ids: $ids, administrationId: $administrationId);
 
 		if ($locked === false) {
 			return;
@@ -132,4 +118,31 @@ class JurisdictionLockListener implements IEventListener {
 		$event->setErrors(['message' => self::DENY_MESSAGE, 'field' => 'jurisdiction']);
 		$event->stopPropagation();
 	}//end handle()
+
+	/**
+	 * Whether any of the ids has postings; a failed lookup counts as locked.
+	 *
+	 * @param array<int, string> $ids              Administration code and uuid
+	 * @param string             $administrationId The ids joined, for the log
+	 *
+	 * @return bool
+	 */
+	private function hasPostingsFor(array $ids, string $administrationId): bool {
+		try {
+			foreach ($ids as $id) {
+				if ($this->jurisdiction->hasPostings(administrationId: $id) === true) {
+					return true;
+				}
+			}
+
+			return false;
+		} catch (\Throwable $e) {
+			$this->logger->error(
+				'Shillinq: could not check postings before a jurisdiction change; refusing it',
+				['administrationId' => $administrationId, 'exception' => $e->getMessage()]
+			);
+			return true;
+		}
+
+	}//end hasPostingsFor()
 }//end class

@@ -968,12 +968,8 @@ final class SustainabilityChecks implements CheckProvider, SeedsObjects {
 
 		$sum = 0.0;
 		foreach ($bands as $b) {
-			if (is_array($b) === false || trim((string)($b['band'] ?? '')) === '' || is_numeric($b['count'] ?? null) === false) {
-				return false;
-			}
-
-			$count = (float)$b['count'];
-			if ($count < 0.0) {
+			$count = self::bandCount(band: $b);
+			if ($count === null) {
 				return false;
 			}
 
@@ -982,6 +978,22 @@ final class SustainabilityChecks implements CheckProvider, SeedsObjects {
 
 		return self::approxEq($sum, self::num($o, 'employeeHeadcount'));
 	}//end ageBandsConsistent()
+
+	/**
+	 * The non-negative count of one age band, or null when the band is malformed.
+	 *
+	 * @param mixed $band One employeeAgeBands entry.
+	 *
+	 * @return float|null
+	 */
+	private static function bandCount(mixed $band): float|null {
+		if (is_array($band) === false || trim((string)($band['band'] ?? '')) === '' || is_numeric($band['count'] ?? null) === false) {
+			return null;
+		}
+
+		$count = (float)$band['count'];
+		return ($count < 0.0) ? null : $count;
+	}//end bandCount()
 
 	/**
 	 * Health-and-safety consistency (ESRS S1-14): coverage % within 0..100, recordable

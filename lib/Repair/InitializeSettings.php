@@ -388,97 +388,203 @@ class InitializeSettings implements IRepairStep {
 	 * @spec openspec/changes/contracts-single-home/specs/contracts-single-home/spec.md
 	 */
 	private function migrateRevenueContractObjects(IOutput $output): void {
+		$context = $this->contractMigrationContext(output: $output);
+		if ($context === null) {
+			return;
+		}
+
+		$sourceRows = $this->contractSourceRows(context: $context);
+		if ($sourceRows === null) {
+			return;
+		}
+
+		$migratedRows = $this->migratedContractRows(context: $context, sourceRows: $sourceRows);
+		if ($migratedRows === null) {
+			return;
+		}
+
+		$moved = $this->moveContractRows(context: $context, batch: ['source' => $sourceRows, 'migrated' => $migratedRows]);
+		$output->info(
+			'Shillinq: RevenueContract migration complete: ' . $moved['migrated'] . ' migrated, ' . $moved['skipped'] . ' left as Contract (CLM-shaped).'
+		);
+	}//end migrateRevenueContractObjects()
+
+	/**
+	 * The object service, the register slug and the schema rename of the Contract migration; null when the object service is unavailable.
+	 *
+	 * @param IOutput $output The output interface for progress reporting.
+	 *
+	 * @return array{output: IOutput, objectService: mixed, registerSlug: string, rename: array<string, string>}|null
+	 */
+	private function contractMigrationContext(IOutput $output): ?array {
 		try {
 			$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
 			$registerSlug = $this->settingsService->getRegisterSlug();
 		} catch (\Throwable $e) {
 			$output->info('Shillinq: ObjectService unavailable, skipping RevenueContract migration');
-			return;
+			return null;
 		}
 
-		$rename = $this->revenueContractMigrator->revenueContractRename();
+		return [
+			'output' => $output,
+			'objectService' => $objectService,
+			'registerSlug' => $registerSlug,
+			'rename' => $this->revenueContractMigrator->revenueContractRename(),
+		];
+	}//end contractMigrationContext()
 
-		try {
-			$sourceObjects = $objectService
-				->setRegister($registerSlug)
-				->setSchema($rename['from'])
-				->findAll(['limit' => 1000]);
-		} catch (\Throwable $e) {
-			$output->info('Shillinq: Contract register not yet present, skipping RevenueContract migration');
-			return;
+	/**
+	 * The stored Contract objects as rows; null when the schema is absent or holds none.
+	 *
+	 * @param array<string, mixed> $context The context from contractMigrationContext().
+	 *
+	 * @return list<array<string, mixed>>|null
+	 */
+	private function contractSourceRows(array $context): ?array {
+		$sourceObjects = $this->readContractObjects(context: $context);
+		if ($sourceObjects === null) {
+			return null;
 		}
 
 		if (empty($sourceObjects) === true) {
-			$output->info('Shillinq: no Contract objects found, RevenueContract migration is a no-op');
-			return;
+			$context['output']->info('Shillinq: no Contract objects found, RevenueContract migration is a no-op');
+			return null;
 		}
 
-		$sourceRows = [];
-		foreach ($sourceObjects as $sourceObject) {
-			$sourceRows[] = $this->asArray(row: $sourceObject);
-		}
+		return array_map(fn (mixed $sourceObject): array => $this->asArray(row: $sourceObject), array_values((array)$sourceObjects));
+	}//end contractSourceRows()
 
+	/**
+	 * The stored Contract objects; null when the Contract schema is not present yet.
+	 *
+	 * @param array<string, mixed> $context The context from contractMigrationContext().
+	 *
+	 * @return iterable<mixed>|null
+	 */
+	private function readContractObjects(array $context): ?iterable {
 		try {
-			$migratedRows = $this->revenueContractMigrator->migrateBatch(
+			return $context['objectService']
+				->setRegister($context['registerSlug'])
+				->setSchema($context['rename']['from'])
+				->findAll(['limit' => 1000]);
+		} catch (\Throwable $e) {
+			$context['output']->info('Shillinq: Contract register not yet present, skipping RevenueContract migration');
+			return null;
+		}
+	}//end readContractObjects()
+
+	/**
+	 * The rows as the migrator moves them; null when its count guard aborts the run.
+	 *
+	 * @param array<string, mixed>       $context    The context from contractMigrationContext().
+	 * @param list<array<string, mixed>> $sourceRows The stored Contract rows.
+	 *
+	 * @return array<int, array<string, mixed>>|null
+	 */
+	private function migratedContractRows(array $context, array $sourceRows): ?array {
+		try {
+			return $this->revenueContractMigrator->migrateBatch(
 				sourceObjects: $sourceRows,
-				from: $rename['from'],
-				to: $rename['to']
+				from: $context['rename']['from'],
+				to: $context['rename']['to']
 			);
 		} catch (\Throwable $e) {
 			// AssertCountsMatch() throws on a count mismatch (no-row-loss guard);
 			// the source Contract objects are left untouched — abort quietly.
-			$output->warning('Shillinq: RevenueContract migration aborted: ' . $e->getMessage());
-			$this->logger->warning(
-				'Shillinq: RevenueContract migration aborted',
-				['exception' => $e->getMessage()]
-			);
-			return;
+			$context['output']->warning('Shillinq: RevenueContract migration aborted: ' . $e->getMessage());
+			$this->logger->warning('Shillinq: RevenueContract migration aborted', ['exception' => $e->getMessage()]);
+			return null;
 		}
+	}//end migratedContractRows()
 
+	/**
+	 * Move every IFRS-15-shaped row under RevenueContract and count the moved and the skipped ones.
+	 *
+	 * @param array<string, mixed> $context The context from contractMigrationContext().
+	 * @param array<string, mixed> $batch   Keys source (the stored rows) and migrated (the rows after the migrator).
+	 *
+	 * @return array{migrated: int, skipped: int}
+	 */
+	private function moveContractRows(array $context, array $batch): array {
 		$migrated = 0;
 		$skipped = 0;
-		foreach ($migratedRows as $index => $row) {
-			$newSchema = ($row['@self']['schema'] ?? $rename['from']);
-			if ($newSchema !== $rename['to']) {
-				// CLM-shaped object; the discriminator left it under Contract.
-				$skipped++;
-				continue;
-			}
+		foreach ($batch['migrated'] as $index => $row) {
+			$outcome = $this->moveContractRow(context: $context, item: ['row' => $row, 'source' => $batch['source'][$index]]);
+			$migrated += (int)($outcome === 'migrated');
+			$skipped += (int)($outcome === 'skipped');
+		}
 
-			$objectId = (string)($sourceRows[$index]['@self']['id'] ?? $sourceRows[$index]['id'] ?? '');
-			if ($objectId === '') {
-				$output->warning('Shillinq: RevenueContract migration skipped a row with no object id');
-				continue;
-			}
+		return ['migrated' => $migrated, 'skipped' => $skipped];
+	}//end moveContractRows()
 
-			unset($row['@self']);
+	/**
+	 * Move one row: 'skipped' when the discriminator left it as a Contract, 'migrated' when saved and deleted, else 'failed'.
+	 *
+	 * @param array<string, mixed> $context The context from contractMigrationContext().
+	 * @param array<string, mixed> $item    Keys row (the migrated row) and source (the stored row).
+	 *
+	 * @return string
+	 */
+	private function moveContractRow(array $context, array $item): string {
+		$rename = $context['rename'];
+		$row = $item['row'];
+		if (($row['@self']['schema'] ?? $rename['from']) !== $rename['to']) {
+			// CLM-shaped object; the discriminator left it under Contract.
+			return 'skipped';
+		}
 
-			try {
-				$objectService->saveObject(
-					object: $row,
-					options: new ObjectSaveOptions(
-						target: new ObjectFindTarget(register: $registerSlug, schema: $rename['to']),
-						uuid: $objectId
-					),
-					_rbac: false
-				);
-				$objectService
-					->setRegister($registerSlug)
-					->setSchema($rename['from'])
-					->deleteObject(new ObjectDeletion(uuid: $objectId));
-				$migrated++;
-			} catch (\Throwable $e) {
-				$output->warning(
-					'Shillinq: RevenueContract migration failed for object ' . $objectId . ': ' . $e->getMessage()
-				);
-			}
-		}//end foreach
+		$objectId = (string)($item['source']['@self']['id'] ?? $item['source']['id'] ?? '');
+		if ($objectId === '') {
+			$context['output']->warning('Shillinq: RevenueContract migration skipped a row with no object id');
+			return 'failed';
+		}
 
-		$output->info(
-			'Shillinq: RevenueContract migration complete: ' . $migrated . ' migrated, ' . $skipped . ' left as Contract (CLM-shaped).'
+		unset($row['@self']);
+		return $this->saveContractMove(context: $context, move: ['row' => $row, 'objectId' => $objectId]);
+	}//end moveContractRow()
+
+	/**
+	 * Save and delete one Contract row: 'migrated' when both worked, else 'failed' with a warning.
+	 *
+	 * @param array<string, mixed> $context The context from contractMigrationContext().
+	 * @param array<string, mixed> $move    Keys row (without @self) and objectId.
+	 *
+	 * @return string
+	 */
+	private function saveContractMove(array $context, array $move): string {
+		try {
+			$this->saveAndDeleteContract(context: $context, move: $move);
+		} catch (\Throwable $e) {
+			$context['output']->warning('Shillinq: RevenueContract migration failed for object ' . $move['objectId'] . ': ' . $e->getMessage());
+			return 'failed';
+		}
+
+		return 'migrated';
+	}//end saveContractMove()
+
+	/**
+	 * Save the row under RevenueContract and delete the Contract it came from.
+	 *
+	 * @param array<string, mixed> $context The context from contractMigrationContext().
+	 * @param array<string, mixed> $move    Keys row (without @self) and objectId.
+	 *
+	 * @return void
+	 */
+	private function saveAndDeleteContract(array $context, array $move): void {
+		$objectService = $context['objectService'];
+		$objectService->saveObject(
+			object: $move['row'],
+			options: new ObjectSaveOptions(
+				target: new ObjectFindTarget(register: $context['registerSlug'], schema: $context['rename']['to']),
+				uuid: $move['objectId']
+			),
+			_rbac: false
 		);
-
-	}//end migrateRevenueContractObjects()
+		$objectService
+			->setRegister($context['registerSlug'])
+			->setSchema($context['rename']['from'])
+			->deleteObject(new ObjectDeletion(uuid: $move['objectId']));
+	}//end saveAndDeleteContract()
 
 	/**
 	 * Seed project accounting data (RJ-270 stages and rate-card templates), idempotently.

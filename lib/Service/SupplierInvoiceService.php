@@ -428,10 +428,10 @@ class SupplierInvoiceService implements SupplierInvoiceServiceInterface {
 	 * @param string $administrationId Tenant scope (server-resolved).
 	 * @param string $invoiceId SupplierInvoice id.
 	 * @param int $invoiceLineNumber 1-based line position.
-	 * @param string|null $linkedPoLineId PurchaseOrderLine id (NULL on exception path).
-	 * @param string|null $linkedPoId PurchaseOrder id (NULL on exception path).
-	 * @param string|null $linkedGrnLineId GoodsReceiptLine id (NULL on PO-only / exception).
-	 * @param string|null $linkedMatchId ThreeWayMatch id (NULL when no trio yet).
+	 * @param array<string,string|null> $links The linkedPoLineId (PurchaseOrderLine), linkedPoId (PurchaseOrder),
+	 *                                         linkedGrnLineId (GoodsReceiptLine, NULL on PO-only) and
+	 *                                         linkedMatchId (ThreeWayMatch, NULL when no trio yet); each NULL
+	 *                                         or absent on the exception path.
 	 *
 	 * @return array<string,mixed> The updated SupplierInvoice.
 	 *
@@ -444,11 +444,10 @@ class SupplierInvoiceService implements SupplierInvoiceServiceInterface {
 		string $administrationId,
 		string $invoiceId,
 		int $invoiceLineNumber,
-		?string $linkedPoLineId,
-		?string $linkedPoId,
-		?string $linkedGrnLineId,
-		?string $linkedMatchId,
+		array $links,
 	): array {
+		$linkedPoId = ($links['linkedPoId'] ?? null);
+
 		$this->assertAccessibleAdministration(administrationId: $administrationId);
 		$this->assertLinkTarget(invoiceId: $invoiceId, invoiceLineNumber: $invoiceLineNumber);
 
@@ -457,10 +456,10 @@ class SupplierInvoiceService implements SupplierInvoiceServiceInterface {
 			lineNumber: $invoiceLineNumber,
 			fields: self::blankLinkIdsAsNull(
 				fields: [
-					'linkedPoLineId' => $linkedPoLineId,
+					'linkedPoLineId' => ($links['linkedPoLineId'] ?? null),
 					'linkedPoId' => $linkedPoId,
-					'linkedGrnLineId' => $linkedGrnLineId,
-					'linkedMatchId' => $linkedMatchId,
+					'linkedGrnLineId' => ($links['linkedGrnLineId'] ?? null),
+					'linkedMatchId' => ($links['linkedMatchId'] ?? null),
 				]
 			)
 		);

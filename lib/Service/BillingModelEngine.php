@@ -305,23 +305,24 @@ class BillingModelEngine {
 	 * Mixed: retainer base + overage + optional setup fee + expenses.
 	 *
 	 * @param array<string,mixed> $retainer Retainer config (monthlyAmountCents, overageHoursThreshold, etc.).
-	 * @param string $retainerMonth ISO YYYY-MM.
-	 * @param float $hoursLogged Total hours within retainer period.
-	 * @param int|null $setupFeeCents One-time fixed fee.
-	 * @param string $setupFeeDescription Setup fee description.
+	 * @param array{month: string, hours: float} $usage The retainer month (ISO YYYY-MM) and the total hours
+	 *                                            logged within it.
+	 * @param array{cents: int|null, description: string} $setupFee The one-time fixed fee (null or 0 for none)
+	 *                                                              and its description.
 	 * @param array<int,array<string,mixed>> $expenses Expense lines.
 	 *
 	 * @return array<int,array<string,mixed>>
 	 */
 	public function calculateMixed(
 		array $retainer,
-		string $retainerMonth,
-		float $hoursLogged,
-		?int $setupFeeCents,
-		string $setupFeeDescription,
+		array $usage,
+		array $setupFee,
 		array $expenses = [],
 	): array {
-		$lines = $this->calculateRetainer(retainer: $retainer, retainerMonth: $retainerMonth, hoursLogged: $hoursLogged, expenses: []);
+		$setupFeeCents       = $setupFee['cents'];
+		$setupFeeDescription = $setupFee['description'];
+
+		$lines = $this->calculateRetainer(retainer: $retainer, retainerMonth: $usage['month'], hoursLogged: $usage['hours'], expenses: []);
 
 		if ($setupFeeCents !== null && $setupFeeCents > 0) {
 			$lines[] = [

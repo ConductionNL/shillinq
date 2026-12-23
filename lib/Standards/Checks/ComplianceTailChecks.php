@@ -792,21 +792,9 @@ class ComplianceTailChecks implements CheckProvider, SeedsObjects {
 			return false;
 		}
 
-		// No invoice line shows a positive VAT rate (no VAT shown separately).
-		foreach (InvoiceParts::lines($o) as $line) {
-			if (is_numeric($line['vatRate'] ?? null) === true && ((float)$line['vatRate']) > 0.0) {
-				return false;
-			}
-		}
-
-		// No breakdown group shows a positive tax amount.
-		foreach (InvoiceParts::vatBreakdown($o) as $group) {
-			if (is_numeric($group['taxAmount'] ?? null) === true && ((float)$group['taxAmount']) > 0.0) {
-				return false;
-			}
-		}
-
-		return true;
+		// No invoice line and no breakdown group shows a positive VAT rate or tax amount.
+		return TailCheckValues::anyPositive(rows: InvoiceParts::lines($o), key: 'vatRate') === false
+			&& TailCheckValues::anyPositive(rows: InvoiceParts::vatBreakdown($o), key: 'taxAmount') === false;
 	}//end marginNoSeparateVat()
 
 	// ===================== SAF-T structure helpers =====================

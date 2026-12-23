@@ -97,15 +97,8 @@ class XbrlTaxonomyLookup implements XbrlTaxonomyLookupInterface {
 	public static function pick(array $rows, string $entryPoint, string $start, string $end): ?array {
 		$best = null;
 		foreach ($rows as $row) {
-			if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
-				$row = $row->jsonSerialize();
-			}
-
-			if (is_array($row) === false || self::isEffective(row: $row, entryPoint: $entryPoint, start: $start, end: $end) === false) {
-				continue;
-			}
-
-			if ($best === null || substr((string) $row['effectiveDate'], 0, 10) > substr((string) $best['effectiveDate'], 0, 10)) {
+			$row = self::effectiveRow(row: $row, query: ['entryPoint' => $entryPoint, 'start' => $start, 'end' => $end]);
+			if ($row !== null && self::isLater(row: $row, best: $best) === true) {
 				$best = $row;
 			}
 		}
@@ -114,16 +107,69 @@ class XbrlTaxonomyLookup implements XbrlTaxonomyLookupInterface {
 	}//end pick()
 
 	/**
+	 * A record as an array when it is effective for the period and carries the entry point, else null.
+	 *
+	 * @param mixed                 $row   The record as the object service returned it.
+	 * @param array<string, string> $query Keys: entryPoint, start, end.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private static function effectiveRow(mixed $row, array $query): ?array {
+		$row = self::rowArray(row: $row);
+		if ($row === null || self::isEffective(row: $row, query: $query) === false) {
+			return null;
+		}
+
+		return $row;
+	}//end effectiveRow()
+
+	/**
+	 * Whether the record takes effect later than the best one so far (or there is none yet).
+	 *
+	 * @param array<string, mixed>      $row  The record.
+	 * @param array<string, mixed>|null $best The best record so far.
+	 *
+	 * @return bool
+	 */
+	private static function isLater(array $row, ?array $best): bool {
+		if ($best === null) {
+			return true;
+		}
+
+		return substr((string) $row['effectiveDate'], 0, 10) > substr((string) $best['effectiveDate'], 0, 10);
+	}//end isLater()
+
+	/**
+	 * A record as an array; null when it is neither an array nor serialisable.
+	 *
+	 * @param mixed $row The record as the object service returned it.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private static function rowArray(mixed $row): ?array {
+		if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
+			$row = $row->jsonSerialize();
+		}
+
+		if (is_array($row) === true) {
+			return $row;
+		}
+
+		return null;
+	}//end rowArray()
+
+	/**
 	 * Whether one record is effective for the period and carries the entry point.
 	 *
-	 * @param array<string, mixed> $row        The record.
-	 * @param string               $entryPoint The entry point.
-	 * @param string               $start      The first day of the period.
-	 * @param string               $end        The last day of the period.
+	 * @param array<string, mixed>  $row   The record.
+	 * @param array<string, string> $query Keys: entryPoint (the entry point), start (the first day of the period), end (the last day).
 	 *
 	 * @return bool True when it is.
 	 */
-	private static function isEffective(array $row, string $entryPoint, string $start, string $end): bool {
+	private static function isEffective(array $row, array $query): bool {
+		$entryPoint = (string)$query['entryPoint'];
+		$start      = (string)$query['start'];
+		$end        = (string)$query['end'];
 		$entryPoints = ($row['entryPoints'] ?? []);
 		if (is_array($entryPoints) === false || in_array($entryPoint, $entryPoints, true) === false) {
 			return false;
