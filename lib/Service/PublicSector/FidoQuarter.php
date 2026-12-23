@@ -366,11 +366,7 @@ class FidoQuarter implements FidoQuarterInterface {
 				continue;
 			}
 
-			$cents = $this->cents(value: $line['amount'] ?? 0);
-			if ((string)($line['side'] ?? 'debit') === 'credit') {
-				$cents = -$cents;
-			}
-
+			$cents = $this->signedCents(line: $line);
 			foreach ($dates as $until) {
 				if ($date <= $until) {
 					$balances[$until] += $cents;
@@ -381,6 +377,22 @@ class FidoQuarter implements FidoQuarterInterface {
 		return $balances;
 
 	}//end cashBalances()
+
+	/**
+	 * The line amount in cents, negative on the credit side.
+	 *
+	 * @param array<string,mixed> $line The GLLine row.
+	 *
+	 * @return int The signed cents.
+	 */
+	private function signedCents(array $line): int {
+		$cents = $this->cents(value: $line['amount'] ?? 0);
+		if ((string)($line['side'] ?? 'debit') === 'credit') {
+			return -$cents;
+		}
+
+		return $cents;
+	}//end signedCents()
 
 	/**
 	 * The organisation's bank and cash account numbers.
