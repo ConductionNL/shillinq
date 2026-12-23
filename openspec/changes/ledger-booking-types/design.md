@@ -28,7 +28,7 @@ A journal line names its ledger by `ledgerId` (the ledger's uuid or source refer
 
 ## D5. VAT codes as configuration
 
-A VAT code is `{code, rate, direction: output|input|none, ledgerId, reverseCharge: bool}`. Reverse charge books the VAT both ways (owed and deductible), so it nets to zero on the entry. The Dutch defaults (high 21, low 9, zero, exempt, reverse charge, EU and non-EU supplies) ship as seed configuration in a register fragment.
+A VAT code is `{code, rate, direction: output|input|none, ledgerId, reverseCharge: bool}`. Reverse charge books the VAT both ways (owed and deductible), so it nets to zero on the entry. The Dutch defaults (high 21, low 9, zero, exempt, reverse charge for purchases and for sales, EU goods, services and distance sales, non-EU export and import) ship as seed configuration in a register fragment.
 
 ## D6. Generic names only
 

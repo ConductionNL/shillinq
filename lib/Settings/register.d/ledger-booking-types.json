@@ -290,6 +290,63 @@
       "@self": {
         "register": "shillinq",
         "schema": "VatCode",
+        "slug": "vat-reverse-charge-sales"
+      },
+      "code": "reverse-charge-sales",
+      "name": "Btw verlegd verkopen (0%)",
+      "rate": 0,
+      "direction": "output",
+      "ledgerId": null,
+      "reverseCharge": false,
+      "reverseChargeLedgerId": null,
+      "tariffCode": "reverse-charge-supply",
+      "ledgerHint": null,
+      "declarationBox": "1e",
+      "administrationId": null,
+      "active": true
+    },
+    {
+      "@self": {
+        "register": "shillinq",
+        "schema": "VatCode",
+        "slug": "vat-eu-services-supply"
+      },
+      "code": "eu-services-supply",
+      "name": "Diensten naar EU-landen (0%)",
+      "rate": 0,
+      "direction": "output",
+      "ledgerId": null,
+      "reverseCharge": false,
+      "reverseChargeLedgerId": null,
+      "tariffCode": "intra-eu-supply",
+      "ledgerHint": null,
+      "declarationBox": "3b",
+      "administrationId": null,
+      "active": true
+    },
+    {
+      "@self": {
+        "register": "shillinq",
+        "schema": "VatCode",
+        "slug": "vat-eu-distance-sales"
+      },
+      "code": "eu-distance-sales",
+      "name": "Afstandsverkopen binnen de EU (0%)",
+      "rate": 0,
+      "direction": "output",
+      "ledgerId": null,
+      "reverseCharge": false,
+      "reverseChargeLedgerId": null,
+      "tariffCode": null,
+      "ledgerHint": null,
+      "declarationBox": "3c",
+      "administrationId": null,
+      "active": true
+    },
+    {
+      "@self": {
+        "register": "shillinq",
+        "schema": "VatCode",
         "slug": "vat-eu-goods-supply"
       },
       "code": "eu-goods-supply",

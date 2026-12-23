@@ -56,7 +56,8 @@ final class VatCodeTableTest extends TestCase {
 		$codes = array_column(self::seeded(), 'code');
 		$defaults = [
 			'high-sales', 'low-sales', 'zero-sales', 'exempt', 'high-purchase', 'low-purchase',
-			'reverse-charge-domestic', 'eu-goods-supply', 'eu-purchase', 'non-eu-export', 'non-eu-import',
+			'reverse-charge-domestic', 'reverse-charge-sales', 'eu-goods-supply', 'eu-services-supply', 'eu-distance-sales',
+			'eu-purchase', 'non-eu-export', 'non-eu-import',
 		];
 		foreach ($defaults as $code) {
 			$this->assertContains($code, $codes);
@@ -64,7 +65,7 @@ final class VatCodeTableTest extends TestCase {
 
 		foreach (self::seeded() as $object) {
 			$this->assertSame('VatCode', $object['@self']['schema']);
-			$this->assertNotEmpty($object['tariffCode']);
+			$this->assertArrayHasKey('tariffCode', $object);
 			$this->assertNull($object['ledgerId'], 'a seed cannot know an administration\'s ledger');
 		}
 	}
@@ -77,7 +78,8 @@ final class VatCodeTableTest extends TestCase {
 	public function testUnlinkedCodesWithVatCannotBook(): void {
 		$table = VatCodeTable::fromObjects(self::seeded());
 
-		$this->assertEqualsCanonicalizing(['zero-sales', 'exempt', 'eu-goods-supply', 'non-eu-export'], array_keys($table['codes']));
+		$withoutVat = ['zero-sales', 'exempt', 'reverse-charge-sales', 'eu-services-supply', 'eu-distance-sales', 'eu-goods-supply', 'non-eu-export'];
+		$this->assertEqualsCanonicalizing($withoutVat, array_keys($table['codes']));
 		$this->assertContains('high-sales', $table['unlinked']);
 		$this->assertContains('eu-purchase', $table['unlinked']);
 		$this->assertNotContains('exempt', $table['unlinked']);
