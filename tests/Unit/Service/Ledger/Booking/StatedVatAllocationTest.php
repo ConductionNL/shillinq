@@ -112,4 +112,14 @@ final class StatedVatAllocationTest extends TestCase {
 		$this->assertSame(129, $vat);
 		$this->assertSame(['ar', 'debit', 745], [end($booked)['ledgerId'], end($booked)['side'], end($booked)['amount']]);
 	}
+
+	/**
+	 * Tariffs that share a code add up; a tariff the split does not name adds nothing.
+	 *
+	 * @return void
+	 */
+	public function testPerCodeAddsTheTariffsOfOneCode(): void {
+		$codes = ['high' => 'h', 'eu-services' => 'h', 'low' => 'l', 'zero' => 'z'];
+		$this->assertSame(['h' => 2150, 'l' => 90, 'z' => 0], StatedVatAllocation::perCode($codes, ['high' => 2100, 'eu-services' => 50.0, 'low' => 90]));
+	}
 }

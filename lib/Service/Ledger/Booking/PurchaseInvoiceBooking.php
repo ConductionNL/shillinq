@@ -138,13 +138,8 @@ final class PurchaseInvoiceBooking {
 	private function vatTotals(array $invoice, array $lines): array {
 		$charged = array_filter($lines, static fn (array $line): bool => isset($line['tariff']) === true && isset($line['reverse']) === false);
 		$split   = $this->stamper->splitVat(groups: $this->groups(lines: $charged), totalCents: Cents::fromEuros(amount: ($invoice['taxAmount'] ?? 0)));
-		$codes   = array_column($charged, 'vatCode', 'tariff');
-		$totals  = [];
-		foreach ($codes as $tariff => $code) {
-			$totals[$code] = (($totals[$code] ?? 0) + (int) ($split[$tariff] ?? 0));
-		}
 
-		return $totals;
+		return StatedVatAllocation::perCode(codes: array_column($charged, 'vatCode', 'tariff'), split: $split);
 	}//end vatTotals()
 
 	/**
