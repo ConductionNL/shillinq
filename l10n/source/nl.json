@@ -9230,6 +9230,8 @@
         "Strip cards": "Strippenkaarten",
         "Hours bought": "Uren gekocht",
         "Hours left": "Uren over",
+        "Default payment term (days)": "Standaard betaaltermijn (dagen)",
+        "How many days after the invoice date an invoice is due when the customer has no term of its own. Leave it empty for 30 days.": "Na hoeveel dagen een factuur vervalt als de klant geen eigen termijn heeft. Laat het leeg voor 30 dagen.",
         "Code of the statutory VatTariff this VAT code applies, for example high. The tariff states the law; the VAT code states how a booking line uses it.": "Code van het wettelijke btw-tarief dat deze btw-code toepast, bijvoorbeeld high. Het tarief legt de wet vast; de btw-code legt vast hoe een boekingsregel het gebruikt.",
         "Declaration box": "Aangifterubriek",
         "For a reverse-charge code: identity of the ledger the owed VAT posts to. The deductible VAT posts to the VAT ledger.": "Voor een verleggingscode: identiteit van de grootboekrekening waarop de verschuldigde btw wordt geboekt. De aftrekbare btw wordt op de btw-rekening geboekt.",
