@@ -22,7 +22,8 @@
     - [x] 8.3b1 `StatedVatAllocation`: the document's VAT per code spread over that code's lines as their stated `vatAmount` by cumulative rounding, adding up to the cent; an allowance takes a negative share.
     - [x] 8.3b2 `AccountLedgers`: an administration's account number to its ledger identity for `ledgerId`; a number no account carries, or two accounts share, is refused naming it (and both identities).
     - [x] 8.3c1 `SalesInvoiceBooking`: an invoice with lines as a type 2 booking (revenue, or advances for a down-payment deduction; VAT code per line from its tariff; the document's VAT per tariff stated on the lines; receivables with its sub-ledger as the main line).
-    - [ ] 8.3c2 Document-level charges and allowances, an invoice without lines, FX; then the golden test per ledger and side against `mapArInvoice` and the `issue` switch.
+    - [x] 8.3c2 Document-level charges and allowances (the only tariff's code, none guessed with several) and the invoice's own VAT breakdown per tariff over a recalculation.
+    - [ ] 8.3c3 An invoice without lines (its VAT has no code: decide the output-VAT code or refuse), FX; then the golden test per ledger and side against `mapArInvoice` and the `issue` switch.
   - [ ] 8.4 APInvoice (type 1) and ExpenseClaimEntry (type 1) the same way, with the deductible-share split applied after the journal.
   - [ ] 8.5 Bank matches: types 3 and 4 for an open item, 5 and 6 for a line without one.
   - [ ] 8.6 JournalEntry `post` as type 7.

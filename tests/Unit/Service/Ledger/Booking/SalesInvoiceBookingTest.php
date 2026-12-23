@@ -146,4 +146,56 @@ final class SalesInvoiceBookingTest extends TestCase {
 		$this->assertSame([11, 10, 11], array_column($booking['lines'], 'vatAmount'));
 		$this->assertSame('led-ar debit 182', self::flat([end($lines)])[0]);
 	}
+	/**
+	 * With one tariff, a charge and an allowance carry its code and share in its VAT; the VAT ledger keeps the invoice's VAT.
+	 *
+	 * @return void
+	 */
+	public function testChargesAndAllowancesCarryTheOnlyTariff(): void {
+		$invoice = [
+			'invoiceNumber' => 'F-5', 'vatAmount' => 22.05, 'chargesTotal' => 10, 'allowancesTotal' => 5,
+			'invoiceLines'  => [['netAmount' => 100, 'vatCategory' => 'S', 'vatRate' => 21]],
+		];
+		$lines   = (new BookingJournal(self::CODES))->lines(self::builder()->booking($invoice, 'inv-5'));
+
+		$this->assertSame([
+			'led-rev credit 10000', 'led-vat-out credit 2100 high-sales',
+			'led-rev credit 1000', 'led-vat-out credit 210 high-sales',
+			'led-rev debit 500', 'led-vat-out debit 105 high-sales',
+			'led-ar debit 12705',
+		], self::flat($lines));
+		$this->assertSame(['Sales invoice F-5 charges', 'high'], [$lines[2]['description'], $lines[2]['vatTariffCode']]);
+	}
+
+	/**
+	 * With two tariffs no code is guessed for a charge: it books on revenue without VAT.
+	 *
+	 * @return void
+	 */
+	public function testWithTwoTariffsAChargeCarriesNoCode(): void {
+		$invoice = [
+			'vatAmount'    => 21.90, 'chargesTotal' => 10,
+			'invoiceLines' => [['netAmount' => 100, 'vatCategory' => 'S', 'vatRate' => 21], ['netAmount' => 10, 'vatCategory' => 'S', 'vatRate' => 9]],
+		];
+		$lines   = (new BookingJournal(self::CODES))->lines(self::builder()->booking($invoice, 'inv-6'));
+
+		$this->assertSame('led-rev credit 1000', self::flat($lines)[4]);
+		$this->assertSame(['led-vat-out credit 2100 high-sales', 'led-vat-out credit 90 low-sales'], [self::flat($lines)[1], self::flat($lines)[3]]);
+		$this->assertArrayNotHasKey('vatTariffCode', $lines[4]);
+	}
+	/**
+	 * The invoice's own VAT breakdown decides each tariff's share of its VAT amount, not a recalculation.
+	 *
+	 * @return void
+	 */
+	public function testTheVatBreakdownDecidesEachTariffsShare(): void {
+		$invoice = [
+			'vatAmount'    => 21.90,
+			'vatBreakdown' => [['category' => 'S', 'rate' => 21, 'taxAmount' => 20.99], ['category' => 'S', 'rate' => 9, 'taxAmount' => 0.91], 'not-a-group'],
+			'invoiceLines' => [['netAmount' => 100, 'vatCategory' => 'S', 'vatRate' => 21], ['netAmount' => 10, 'vatCategory' => 'S', 'vatRate' => 9]],
+		];
+		$lines   = (new BookingJournal(self::CODES))->lines(self::builder()->booking($invoice, 'inv-7'));
+
+		$this->assertSame(['led-vat-out credit 2099 high-sales', 'led-vat-out credit 91 low-sales'], [self::flat($lines)[1], self::flat($lines)[3]]);
+	}
 }

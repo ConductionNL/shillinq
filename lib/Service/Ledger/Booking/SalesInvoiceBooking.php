@@ -33,8 +33,9 @@ use OCA\Shillinq\Support\Cents;
  * The invoice lines on revenue (or advances, for a down-payment deduction), each with its VAT code,
  * the document's VAT per tariff stated on them, and receivables as the main ledger.
  *
- * Step one of task 8.3 covers invoices with lines; document-level charges and allowances, an
- * invoice without lines and FX follow before the `issue` declaration switches over.
+ * Document-level charges add to revenue and allowances reduce it (EN 16931 BT-99 / BT-107); with
+ * one tariff on the invoice they carry its VAT code, with several no code is guessed. An invoice
+ * without lines and FX follow before the `issue` declaration switches over (task 8.3c2).
  *
  * @spec openspec/changes/ledger-booking-types/tasks.md#task-8
  *
@@ -74,6 +75,7 @@ final class SalesInvoiceBooking {
 		$label = 'Sales invoice '.(string) ($invoice['invoiceNumber'] ?? $sourceId);
 		$booked = array_values((array) ($invoice['invoiceLines'] ?? []));
 		$lines  = array_map(fn (mixed $line): array => $this->line(line: (array) $line, label: $label), $booked);
+		array_push($lines, ...$this->documentLines(document: ['invoice' => $invoice, 'label' => $label], lines: $lines));
 		$main   = ['accountNumber' => $this->accountOf(role: 'receivables'), 'description' => $label, 'subLedgerType' => 'ar', 'subLedgerRef' => $sourceId];
 
 		return [
@@ -110,6 +112,51 @@ final class SalesInvoiceBooking {
 	}//end line()
 
 	/**
+	 * The document-level charge and allowance lines of an invoice with lines.
+	 *
+	 * @param array{invoice:array<string,mixed>,label:string} $document The invoice and its posting label.
+	 * @param array<int,array<string,mixed>>                   $lines    The booked invoice lines.
+	 *
+	 * @return array<int,array<string,mixed>>
+	 */
+	private function documentLines(array $document, array $lines): array {
+		$invoice = $document['invoice'];
+		if ($lines === []) {
+			return [];
+		}
+
+		$amounts = [
+			' charges'    => self::cents(amount: ($invoice['chargesTotal'] ?? 0)),
+			' allowances' => -self::cents(amount: ($invoice['allowancesTotal'] ?? 0)),
+		];
+		$only    = self::onlyCode(lines: $lines);
+		$stamp   = $this->stamper->stamp(code: (string) ($only['tariff'] ?? ''), kind: 'base', purchase: false);
+		$rows    = [];
+		foreach (array_filter($amounts) as $suffix => $cents) {
+			$carry  = ['accountNumber' => $this->accountOf(role: 'revenue'), 'description' => $document['label'].$suffix] + $stamp;
+			$rows[] = ['ledgerId' => $this->ledgerOf(role: 'revenue'), 'amount' => $cents, 'carry' => $carry] + $only;
+		}
+
+		return $rows;
+	}//end documentLines()
+
+	/**
+	 * The VAT code and tariff when the invoice has exactly one tariff, without a rate: the charge counts in its base only.
+	 *
+	 * @param array<int,array<string,mixed>> $lines The booked invoice lines.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private static function onlyCode(array $lines): array {
+		$codes = self::codesByTariff(lines: $lines);
+		if (count($codes) !== 1) {
+			return [];
+		}
+
+		return ['vatCode' => reset($codes), 'tariff' => (string) array_key_first($codes), 'vatRate' => null];
+	}//end onlyCode()
+
+	/**
 	 * The line's VAT code and tariff, nothing for a line that names no tariff.
 	 *
 	 * @param string $tariff The line's tariff.
@@ -139,7 +186,8 @@ final class SalesInvoiceBooking {
 	 */
 	private function vatTotals(array $invoice, array $lines): array {
 		$total  = self::cents(amount: ($invoice['vatAmount'] ?? 0));
-		$split  = $this->stamper->splitVat(groups: $this->groups(lines: $lines), totalCents: $total);
+		$groups = $this->charged(groups: $this->groups(lines: $lines), breakdown: (array) ($invoice['vatBreakdown'] ?? []));
+		$split  = $this->stamper->splitVat(groups: $groups, totalCents: $total);
 		$totals = [];
 		foreach (self::codesByTariff(lines: $lines) as $tariff => $code) {
 			$totals[$code] = (($totals[$code] ?? 0) + (int) ($split[$tariff] ?? 0));
@@ -168,6 +216,30 @@ final class SalesInvoiceBooking {
 
 		return $groups;
 	}//end groups()
+
+	/**
+	 * The VAT the invoice says it charged per tariff (EN 16931 BG-23) over the recomputed VAT of that tariff's group.
+	 *
+	 * @param array<string,array{base:int,vat:float|null}> $groups    Base and computed VAT per tariff.
+	 * @param array<int|string,mixed>                      $breakdown The invoice's `vatBreakdown`: `category`, `rate`, `taxAmount`.
+	 *
+	 * @return array<string,array{base:int,vat:float|null}>
+	 */
+	private function charged(array $groups, array $breakdown): array {
+		$charged = [];
+		foreach (array_filter($breakdown, 'is_array') as $group) {
+			$tariff = $this->stamper->saleTariff(line: ['vatCategory' => ($group['category'] ?? ''), 'vatRate' => ($group['rate'] ?? null)]);
+			if (isset($groups[$tariff]) === true) {
+				$charged[$tariff] = (($charged[$tariff] ?? 0) + self::cents(amount: ($group['taxAmount'] ?? 0)));
+			}
+		}
+
+		foreach ($charged as $tariff => $cents) {
+			$groups[$tariff]['vat'] = (float) $cents;
+		}
+
+		return $groups;
+	}//end charged()
 
 	/**
 	 * The VAT code each tariff on the invoice books on.
