@@ -9215,7 +9215,13 @@
         "Purchased Hours": "Gekochte uren",
         "Total hours bought for a prepaid pool: the sum of its bundles. The remaining balance is purchasedHours plus openingBalanceHours adjustments minus drawn hours.": "Totaal aantal uren dat voor een prepaid pool is gekocht: de som van zijn bundels. Het resterende saldo is purchasedHours plus correcties uit openingBalanceHours min afgeboekte uren.",
         "Contracted seats": "Gecontracteerde licenties",
-        "Contracted storage": "Gecontracteerde opslag"
+        "Contracted storage": "Gecontracteerde opslag",
+        "How many users (licences) the subscription covers. The portal shows how many are still free.": "Hoeveel gebruikers (licenties) het abonnement dekt. Het portaal toont hoeveel er nog vrij zijn.",
+        "How much storage the subscription covers, in bytes. The portal shows the storage in use against it.": "Hoeveel opslag het abonnement dekt, in bytes. Het portaal toont het gebruik ten opzichte daarvan.",
+        "Page limit": "Paginalimiet",
+        "Source cursor": "Bronpositie",
+        "The highest accounting-source mutation id this batch already holds; the pull starts after it. Empty or 0 reads from the start. Only for an accounting source.": "De hoogste mutatie-id van de boekhoudbron die deze batch al heeft; het ophalen start daarna. Leeg of 0 leest vanaf het begin. Alleen voor een boekhoudbron.",
+        "The most mutations the batch reads. When set, the batch reads one page of at most this many mutations after its cursor and stops, so an operator can run a small first read; it is reported as incomplete when the source holds more. Empty reads the whole source page by page. Only for an accounting source.": "Het maximale aantal mutaties dat de batch leest. Als dit is ingesteld, leest de batch één pagina van hooguit zoveel mutaties na de bronpositie en stopt, zodat een beheerder een kleine eerste lezing kan doen; de batch wordt als onvolledig gemeld als de bron meer bevat. Leeg leest de hele bron pagina voor pagina. Alleen voor een boekhoudbron."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"
