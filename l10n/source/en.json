@@ -7061,6 +7061,8 @@
         "Strip cards": "Strip cards",
         "Hours bought": "Hours bought",
         "Hours left": "Hours left",
+        "Default payment term (days)": "Default payment term (days)",
+        "How many days after the invoice date an invoice is due when the customer has no term of its own. Leave it empty for 30 days.": "How many days after the invoice date an invoice is due when the customer has no term of its own. Leave it empty for 30 days.",
         "Code of the statutory VatTariff this VAT code applies, for example high. The tariff states the law; the VAT code states how a booking line uses it.": "Code of the statutory VatTariff this VAT code applies, for example high. The tariff states the law; the VAT code states how a booking line uses it.",
         "Declaration box": "Declaration box",
         "For a reverse-charge code: identity of the ledger the owed VAT posts to. The deductible VAT posts to the VAT ledger.": "For a reverse-charge code: identity of the ledger the owed VAT posts to. The deductible VAT posts to the VAT ledger.",
