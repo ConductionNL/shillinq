@@ -24,6 +24,7 @@ namespace OCA\Shillinq\Tests\Unit\Lifecycle\Action;
 
 use OCA\OpenRegister\Lifecycle\LifecycleActionContext;
 use OCA\Shillinq\Lifecycle\Action\ExpenseClaimPosting;
+use OCA\Shillinq\Lifecycle\Action\GlTransactionWriter;
 use OCA\Shillinq\Lifecycle\Action\MaterialiseGlTransactionAction;
 use OCA\Shillinq\Lifecycle\Action\TypedFxRate;
 use OCA\Shillinq\Lifecycle\PostingStamps;
@@ -46,6 +47,7 @@ use RuntimeException;
  */
 #[CoversClass(MaterialiseGlTransactionAction::class)]
 #[UsesClass(TypedFxRate::class)]
+#[UsesClass(GlTransactionWriter::class)]
 #[CoversClass(ExpenseClaimPosting::class)]
 #[UsesClass(ExpenseAccountResolver::class)]
 #[UsesClass(ObjectIdentifier::class)]
