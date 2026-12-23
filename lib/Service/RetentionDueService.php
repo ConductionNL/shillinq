@@ -241,7 +241,7 @@ class RetentionDueService implements RetentionDueServiceInterface {
 		$found = null;
 		foreach ($rules as $rule) {
 			$owner = (string) ($rule['administrationId'] ?? '');
-			if ((string) ($rule['selectionListCode'] ?? '') !== $code || ($owner !== '' && $owner !== $administrationId)) {
+			if (self::applies(rule: $rule, code: $code, administrationId: $administrationId) === false) {
 				continue;
 			}
 
@@ -252,6 +252,25 @@ class RetentionDueService implements RetentionDueServiceInterface {
 
 		return $found;
 	}//end ruleFor()
+
+	/**
+	 * Whether a rule carries the code and is statutory or owned by the administration.
+	 *
+	 * @param array<string,mixed> $rule             The rule.
+	 * @param string              $code             The Selectielijst code.
+	 * @param string              $administrationId The administration.
+	 *
+	 * @return bool True when the rule applies.
+	 */
+	private static function applies(array $rule, string $code, string $administrationId): bool {
+		if ((string) ($rule['selectionListCode'] ?? '') !== $code) {
+			return false;
+		}
+
+		$owner = (string) ($rule['administrationId'] ?? '');
+
+		return $owner === '' || $owner === $administrationId;
+	}//end applies()
 
 	/**
 	 * Every rule with a Selectielijst code, statutory and overrides alike.
