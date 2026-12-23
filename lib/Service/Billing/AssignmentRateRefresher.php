@@ -142,15 +142,31 @@ class AssignmentRateRefresher {
 
 		$written = 0;
 		foreach ($this->rows(schema: self::ASSIGNMENT_SCHEMA, administrationId: $administrationId) as $assignment) {
-			if (in_array((string)($assignment['rateCardId'] ?? ''), $cardKeys, true) === true
-				&& $this->refresh(assignment: $assignment)['written'] === true
-			) {
-				$written++;
-			}
+			$written += $this->writtenFor(assignment: $assignment, cardKeys: $cardKeys);
 		}
 
 		return $written;
 	}//end refreshForVersion()
+
+	/**
+	 * 1 when the assignment sits on one of the cards and its rate was written, else 0.
+	 *
+	 * @param array<string,mixed> $assignment The assignment row.
+	 * @param list<string>        $cardKeys   Every key the version's rate card is known by.
+	 *
+	 * @return int
+	 */
+	private function writtenFor(array $assignment, array $cardKeys): int {
+		if (in_array((string)($assignment['rateCardId'] ?? ''), $cardKeys, true) === false) {
+			return 0;
+		}
+
+		if ($this->refresh(assignment: $assignment)['written'] === true) {
+			return 1;
+		}
+
+		return 0;
+	}//end writtenFor()
 
 	/**
 	 * Every key a rate card is known by, starting from the version's template key.
