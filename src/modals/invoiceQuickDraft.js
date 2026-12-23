@@ -62,20 +62,29 @@ export function computeTotals(lines) {
 }
 
 /**
+ * Days an invoice is due after its date when the customer carries no term:
+ * the same default as the server (lib/Service/PaymentTerm.php) and the
+ * CustomerMaster.paymentTermDays schema default.
+ *
+ * @type {number}
+ */
+export const DEFAULT_PAYMENT_TERM_DAYS = 14
+
+/**
  * Parse a payment-terms string (`net14` / `net 30` / `30` / ...) into a
- * day count. Falls back to 30 when nothing parseable is found.
+ * day count. Falls back to the default term when nothing parseable is found.
  *
  * @param {string} terms The payment-terms string.
  * @return {number} Net days.
  */
 export function paymentTermDays(terms) {
 	const match = String(terms || '').match(/(\d+)/)
-	return match ? parseInt(match[1], 10) : 30
+	return match ? parseInt(match[1], 10) : DEFAULT_PAYMENT_TERM_DAYS
 }
 
 /**
  * The payment terms of a customer as a terms string: its `paymentTermDays`
- * (0 to 365) when set, else 30 days (sales-invoice-sending REQ-SIS-005).
+ * (0 to 365) when set, else the default term (sales-invoice-sending REQ-SIS-005).
  *
  * @spec openspec/changes/sales-invoice-sending/specs/bookkeeping-accounts-receivable-core/spec.md#requirement-a-customer-carries-a-payment-term-and-a-delivery-method-req-sis-005
  * @param {object|null|undefined} customer The CustomerMaster record.
@@ -88,11 +97,11 @@ export function customerTerms(customer) {
 		|| customer?.paymentTermDays === undefined
 		|| customer?.paymentTermDays === ''
 	) {
-		return 'net30'
+		return `net${DEFAULT_PAYMENT_TERM_DAYS}`
 	}
 	return Number.isInteger(days) && days >= 0 && days <= 365
 		? `net${days}`
-		: 'net30'
+		: `net${DEFAULT_PAYMENT_TERM_DAYS}`
 }
 
 /**

@@ -316,6 +316,10 @@
         {
             "appVersion": "0.6.0-dev.3",
             "versionsSha256": "18f66b510fd694ace7335817bc5150e06bac0920d7a8f1e056156dfbf4568591"
+        },
+        {
+            "appVersion": "0.6.0-beta.2",
+            "versionsSha256": "d7c82018fafc06b01618e839d8d498fd4f5827143e6746fbe864db09e5cd3144"
         }
     ],
     "versions": {
@@ -464,7 +468,7 @@
         "schema:CreditScore": "0.1.0",
         "schema:CurrencyBalance": "0.1.0",
         "schema:CustomerConsent": "0.1.0",
-        "schema:CustomerMaster": "0.9.0",
+        "schema:CustomerMaster": "0.10.0",
         "schema:DBAEvidenceDossier": "0.1.0",
         "schema:DBAIntake": "0.1.0",
         "schema:DBAModelovereenkomst": "0.1.0",
@@ -730,7 +734,7 @@
         "schema:ReconciliationBridge": "0.1.0",
         "schema:ReconciliationMatch": "0.2.1",
         "schema:ReconciliationReport": "0.1.0",
-        "schema:RecurringInvoiceProfile": "0.3.0",
+        "schema:RecurringInvoiceProfile": "0.4.0",
         "schema:ReimbursementPolicy": "0.1.0",
         "schema:ReinvestmentReserve": "0.1.0",
         "schema:RenteRisicoNorm": "0.1.0",
