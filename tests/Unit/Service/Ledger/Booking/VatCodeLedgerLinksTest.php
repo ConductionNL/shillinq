@@ -51,6 +51,24 @@ final class VatCodeLedgerLinksTest extends TestCase {
 	}//end testTheSeededSalesCodesLinkToTheShippedChartsOutputVatLedger()
 
 	/**
+	 * Each shipped Dutch chart with an output-VAT ledger at 2110 links the seeded sales codes as it is seeded, without a backfill.
+	 *
+	 * @param string $chart The seed file under lib/Settings/seeds.
+	 *
+	 * @return void
+	 */
+	#[\PHPUnit\Framework\Attributes\TestWith(['rgs-3.5-mkb.json'])]
+	#[\PHPUnit\Framework\Attributes\TestWith(['rgs-3.5-zzp.json'])]
+	public function testEveryShippedChartLinksTheSalesCodes(string $chart): void {
+		$seed     = json_decode((string) file_get_contents(__DIR__.'/../../../../../lib/Settings/seeds/'.$chart), true);
+		$accounts = array_map(static fn (array $account): array => $account + ['id' => 'acc-'.$account['accountNumber']], $seed['accounts']);
+		$plan     = VatCodeLedgerLinks::plan(['shared' => self::seededCodes(), 'own' => []], $accounts);
+
+		self::assertSame(['high-sales', 'low-sales'], array_column($plan['link'], 'code'));
+		self::assertSame([], $plan['unlinked']);
+	}//end testEveryShippedChartLinksTheSalesCodes()
+
+	/**
 	 * A linked copy carries the seed's fields, no identity or metadata, and then books.
 	 *
 	 * @return void

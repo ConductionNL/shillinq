@@ -180,7 +180,8 @@
       "parentAccountNumber": "2100",
       "administrationId": "template",
       "lifecycleState": "active",
-      "description": "Af te dragen BTW aan de Belastingdienst."
+      "description": "Af te dragen BTW aan de Belastingdienst.",
+      "controlAccountFor": "vat"
     },
     {
       "accountNumber": "2120",

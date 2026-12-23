@@ -52,6 +52,8 @@ The ARInvoice `issue` action declares `booking: journal` (task 8.3c3d2). An invo
 
 Known gap: the repair step links per administration at upgrade, so an administration created later keeps unlinked sales codes until the next upgrade, or until a bookkeeper links its codes. Its VAT invoices are refused naming the code in the meantime. Linking when an administration's chart is seeded closes this and is a follow-up.
 
+Per shipped chart: the RGS MKB chart marks 2110 BTW-schuld as the VAT control account and links. The RGS ZZP chart carried 2110 BTW-schuld without `controlAccountFor`, so a ZZP administration seeded after the upgrade could not link; its 2110 now carries `controlAccountFor: vat` like the MKB chart (existing ZZP administrations get it from `BackfillControlAccountRoles`, which runs before the link step). The BBV chart has no output-VAT ledger: its 2110 is "Reserve infrastructuur", so the codes stay unlinked and a BBV invoice with VAT is refused naming the code until a bookkeeper links a VAT ledger. The mapper posted that VAT on the action's default account 2110, which in a BBV chart is that reserve: a finding the refusal now makes visible rather than a posting it changes silently.
+
 ## D8. Native bookings go through the same journal, one source schema at a time
 
 shillinq's own documents already post a separate VAT line (`MaterialiseGlTransactionAction`): ARInvoice credits output VAT for `vatAmount`, APInvoice debits input VAT for `taxAmount`, ExpenseClaimEntry goes through `ExpenseClaimPosting`. What they lack is the booking type, the VAT code and the ledger identity. Task 8 moves them onto `BookingJournal` without changing a single posted amount:
