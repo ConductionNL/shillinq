@@ -724,7 +724,11 @@ class CBSSubmissionController extends Controller {
 		}
 
 		foreach (['jsonSerialize', 'getObject'] as $reader) {
-			$out = (is_object($row) === true && method_exists($row, $reader) === true) ? $row->$reader() : null;
+			if (is_object($row) === false || method_exists($row, $reader) === false) {
+				continue;
+			}
+
+			$out = $row->$reader();
 			if (is_array($out) === true) {
 				return $out;
 			}
