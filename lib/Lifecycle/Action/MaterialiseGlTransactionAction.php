@@ -295,19 +295,10 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 			);
 		}
 
-		$posting = match ($sourceSchema) {
-			'JournalEntry' => (new JournalPostings(
-				objectService: $this->objectService,
-				context: ['register' => $this->register(), 'booking' => ($parameters['booking'] ?? '')]
-			))->journalEntry(
-				mapped: $this->mapJournalEntry(entry: $objectData, sourceId: $sourceId),
-				administrationId: (string)($objectData['administrationId'] ?? '')
-			),
-			default => $this->declaredPosting(
-				source: $objectData,
-				declared: ['schema' => $sourceSchema, 'sourceId' => $sourceId, 'booking' => ($parameters['booking'] ?? '')]
-			),
-		};
+		$posting = $this->declaredPosting(
+			source: $objectData,
+			declared: ['schema' => $sourceSchema, 'sourceId' => $sourceId, 'booking' => ($parameters['booking'] ?? '')]
+		);
 		$lines = $this->normaliseLines(lines: $posting['lines']);
 		$keepBalanced = (($parameters['keepBalanced'] ?? true) !== false);
 		if ($keepBalanced === true) {
@@ -533,7 +524,7 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 	/**
 	 * A document's posting: through the booking journal when its declaration says `booking: journal`, else its mapper.
 	 *
-	 * @param array<string,mixed> $source   The ARInvoice, APInvoice or ExpenseClaimEntry.
+	 * @param array<string,mixed> $source   The ARInvoice, APInvoice, ExpenseClaimEntry or JournalEntry.
 	 * @param array<string,mixed> $declared Its `schema`, `sourceId` and the declared `booking` path.
 	 *
 	 * @return array{header: array<string,mixed>, lines: list<array<string,mixed>>}
@@ -550,12 +541,14 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 		];
 		$context  = ['register' => $this->register(), 'accounts' => $accounts, 'booking' => $declared['booking']];
 		$journal  = new JournalPostings(objectService: $this->objectService, context: $context);
+		$administration = (string)($source['administrationId'] ?? '');
 
 		return match ($declared['schema']) {
 			'ARInvoice' => ($journal->sales(invoice: $source, sourceId: $sourceId) ?? $this->mapArInvoice(invoice: $source, sourceId: $sourceId)),
+			'JournalEntry' => $journal->journalEntry(mapped: $this->mapJournalEntry(entry: $source, sourceId: $sourceId), administrationId: $administration),
 			'ExpenseClaimEntry' => $journal->expenseClaim(
 				mapped: $this->expenseClaimPosting()->map(claim: $source, sourceId: $sourceId),
-				administrationId: (string)($source['administrationId'] ?? '')
+				administrationId: $administration
 			),
 			default => ($journal->purchase(invoice: $source, sourceId: $sourceId) ?? $this->mapApInvoice(invoice: $source, sourceId: $sourceId)),
 		};
