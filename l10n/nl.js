@@ -9183,7 +9183,11 @@ OC.L10N.register(
         "The customer accounts for the VAT: the VAT is booked both as owed and as deductible, so it nets to zero on the entry.": "De afnemer draagt de btw af: de btw wordt zowel als verschuldigd als aftrekbaar geboekt, zodat die in de boeking op nul uitkomt.",
         "The usual account code for the VAT ledger in a Dutch chart of accounts, to help link the VAT ledger. A hint only: ledgers are joined by identity, never by code.": "De gebruikelijke rekeningcode voor de btw-rekening in een Nederlands rekeningschema, als hulp bij het koppelen van de btw-rekening. Alleen een hint: rekeningen worden via hun identiteit gekoppeld, nooit via hun code.",
         "VAT ledger": "Btw-rekening",
-        "VAT code": "Btw-code"
+        "VAT code": "Btw-code",
+        "Payment journal entry": "Journaalpost van de betaling",
+        "Payment posting finding": "Bevinding bij het boeken van de betaling",
+        "The journal entry that posted this invoice match's payment. Set once; a match that names it is not posted again.": "De journaalpost waarmee de betaling van deze factuurkoppeling is geboekt. Wordt één keer ingevuld; een koppeling die het noemt, wordt niet opnieuw geboekt.",
+        "Why the payment of this match was not posted, for example an account without a ledger. The match stays confirmed.": "Waarom de betaling van deze koppeling niet is geboekt, bijvoorbeeld een rekening zonder grootboek. De koppeling blijft bevestigd."
     },
     "nplurals=2; plural=(n != 1);"
 )

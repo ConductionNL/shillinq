@@ -7079,7 +7079,11 @@
         "The customer accounts for the VAT: the VAT is booked both as owed and as deductible, so it nets to zero on the entry.": "The customer accounts for the VAT: the VAT is booked both as owed and as deductible, so it nets to zero on the entry.",
         "The usual account code for the VAT ledger in a Dutch chart of accounts, to help link the VAT ledger. A hint only: ledgers are joined by identity, never by code.": "The usual account code for the VAT ledger in a Dutch chart of accounts, to help link the VAT ledger. A hint only: ledgers are joined by identity, never by code.",
         "VAT ledger": "VAT ledger",
-        "VAT code": "VAT code"
+        "VAT code": "VAT code",
+        "Payment journal entry": "Payment journal entry",
+        "Payment posting finding": "Payment posting finding",
+        "The journal entry that posted this invoice match's payment. Set once; a match that names it is not posted again.": "The journal entry that posted this invoice match's payment. Set once; a match that names it is not posted again.",
+        "Why the payment of this match was not posted, for example an account without a ledger. The match stays confirmed.": "Why the payment of this match was not posted, for example an account without a ledger. The match stays confirmed."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

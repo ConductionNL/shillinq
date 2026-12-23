@@ -1972,7 +1972,9 @@
         "Ledger hint": "Rekeninghint",
         "Owed VAT ledger": "Rekening verschuldigde btw",
         "Statutory tariff": "Wettelijk tarief",
-        "VAT ledger": "Btw-rekening"
+        "VAT ledger": "Btw-rekening",
+        "Payment journal entry": "Journaalpost van de betaling",
+        "Payment posting finding": "Bevinding bij het boeken van de betaling"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"
