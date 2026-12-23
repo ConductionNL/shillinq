@@ -25,6 +25,7 @@ namespace OCA\Shillinq\Tests\Unit\Service\Ledger\Booking;
 use OCA\Shillinq\Service\Ledger\Booking\LedgerYearReconciliation;
 use OCA\Shillinq\Service\Ledger\Booking\SourceBalances;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -33,6 +34,7 @@ use PHPUnit\Framework\TestCase;
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
 #[CoversClass(SourceBalances::class)]
+#[UsesClass(\OCA\Shillinq\Service\Ledger\Booking\LedgerYearReconciliation::class)]
 final class SourceBalancesTest extends TestCase {
 
 	/**

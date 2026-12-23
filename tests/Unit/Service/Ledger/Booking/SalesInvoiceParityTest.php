@@ -31,6 +31,7 @@ use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -44,6 +45,16 @@ use ReflectionMethod;
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
 #[CoversClass(SalesInvoiceBooking::class)]
+#[UsesClass(\OCA\Shillinq\Lifecycle\Action\MaterialiseGlTransactionAction::class)]
+#[UsesClass(\OCA\Shillinq\Service\Ledger\Booking\AccountLedgers::class)]
+#[UsesClass(\OCA\Shillinq\Service\Ledger\Booking\BookingJournal::class)]
+#[UsesClass(\OCA\Shillinq\Service\Ledger\Booking\BookingType::class)]
+#[UsesClass(\OCA\Shillinq\Service\Ledger\Booking\JournalBalance::class)]
+#[UsesClass(\OCA\Shillinq\Service\Ledger\Booking\StatedVatAllocation::class)]
+#[UsesClass(\OCA\Shillinq\Service\Ledger\Booking\VatCodeTable::class)]
+#[UsesClass(\OCA\Shillinq\Service\Vat\VatLineStamper::class)]
+#[UsesClass(\OCA\Shillinq\Support\Cents::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
 final class SalesInvoiceParityTest extends TestCase {
 
 	/**
