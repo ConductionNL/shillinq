@@ -434,6 +434,7 @@ Vrij en open source onder de EUPL-1.2-licentie.
         <!-- Ledger-sealed-entries: check and genesis-seal the posted-transaction seal chain. -->
         <command>OCA\Shillinq\Command\LedgerVerifySealCommand</command>
         <command>OCA\Shillinq\Command\LedgerSealExistingCommand</command>
+        <command>OCA\Shillinq\Command\LedgerReconcileSourceCommand</command>
         <!-- Idempotently backfill local TEST data to satisfy the enforced rules
              (sourceReference + balanced lines on every GL transaction). Test/dev. -->
         <command>OCA\Shillinq\Command\RulesSeedTestDataCommand</command>

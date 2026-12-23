@@ -79,6 +79,13 @@ The reconciliation SHALL compare, per ledger identity and per year, the movement
 - WHEN the table is built without findings
 - THEN that row shows a difference of -0.50 and the rules do not count as proven, until a finding naming that ledger explains it
 
+#### Scenario: The reconciliation of a posted import
+- GIVEN a posted import batch whose booking entries fall in 2025, and the batch's own ledgers with their codes
+- WHEN `occ shillinq:ledger:reconcile-source <batchId>` runs
+- THEN the source's 2025 balances are read through the read-only source connection, keyed by ledger identity, and compared with the lines of the entries the batch posted
+- AND the batch's findings and the balance-code findings explain the rows of the ledgers they name
+- AND the command writes nothing and exits 0 when proven, 1 when not, and 2 for an unknown batch
+
 ### Requirement: A staged booking posts as a journal entry, once per source reference (REQ-LBT-007)
 
 When a batch is posted with transactions in scope, every staged transaction that carries a `booking` block SHALL be posted as one journal entry whose lines are the booking's balanced lines (REQ-LBT-001 to 003), each line naming its ledger by identity and carrying the account number that ledger's code is mapped onto. The VAT codes SHALL be the shared defaults followed by the administration's own codes. A booking that does not balance SHALL be reported as an `unbalanced-mutation` warning; a booking on a ledger without an account, or with a VAT code that cannot book, SHALL be reported as a `booking-not-bookable` warning. Neither SHALL be written. An entry SHALL carry its transaction's source reference, and a source reference that is already booked SHALL NOT be written again. Reversing the batch SHALL post one reversing entry for every booking entry it posted. A transaction without a `booking` block is not changed by this requirement.

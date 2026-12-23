@@ -9,9 +9,9 @@
   - [ ] 5.2 The source mapping emits the `booking` block on each mutation (integriq package), with VAT codes mapped onto shillinq's codes.
   - [x] 5.3 Reversing a batch also reverses its booking entries, each with its own reversing entry.
 - [x] 6. Ledger codes shared by more than one ledger are reported as `ledger-code-not-unique`.
-- [ ] 7. Read-only reconciliation: per ledger and per year, derived balance against the source balance, table of differences.
+- [x] 7. Read-only reconciliation: per ledger and per year, derived balance against the source balance, table of differences.
   - [x] 7.1 `LedgerYearReconciliation`: the table, explained by findings naming the ledger, and `proven` (REQ-LBT-006).
-  - [ ] 7.2 Feed it: journal lines from the posted entries and the source's balances by ledger identity (today `AccountingSourceReader::readBalances` answers them by code), behind a read-only command the coordinator runs on :8080.
+  - [x] 7.2 Feed it: journal lines from the posted entries and the source's balances by ledger identity (today `AccountingSourceReader::readBalances` answers them by code), behind a read-only command the coordinator runs on :8080.
     - [x] 7.2a `SourceBalances::byIdentity`: the source's balances by code keyed by ledger identity; a code two ledgers share is a `balance-code-not-unique` finding naming both (so their rows are explained, not matched by luck), a code no ledger carries is `balance-ledger-unknown`.
-    - [ ] 7.2b The read-only command: posted entries' lines plus `readBalances` per year through `SourceBalances` into `LedgerYearReconciliation`. Note: integriq's `eboekhouden-balances` mapping merges items into a map by code, so two ledgers sharing a code keep only one balance; it should answer a list (or key by ledger id when the endpoint gives one).
+    - [x] 7.2b The read-only command (`occ shillinq:ledger:reconcile-source <batchId> [--connection=]`, `SourceLedgerReconciliation`, `ImportBatchEntries`, `PostedBookingLines`): posted entries' lines plus `readBalances` per year through `SourceBalances` into `LedgerYearReconciliation`. Note: integriq's `eboekhouden-balances` mapping merges items into a map by code, so two ledgers sharing a code keep only one balance; it should answer a list (or key by ledger id when the endpoint gives one).
 - [ ] 8. Native bookings (invoices, payments, expense claims) use the same booking types and VAT codes.
