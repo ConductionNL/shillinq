@@ -447,6 +447,23 @@ final class AccountingSourceReaderTest extends TestCase {
 	}//end testTheSourcesFindingsAreKept()
 
 	/**
+	 * Two ledgers sharing a code are both kept, and the shared code is a warning (REQ-LBT-005).
+	 *
+	 * @return void
+	 */
+	public function testTwoLedgersSharingACodeAreKeptWithAWarning(): void {
+		$payable = ['code' => '1600', 'name' => 'Crediteuren', 'type' => 'B', 'sourceRef' => 'src:ledger:11'];
+		$vat     = ['code' => '1600', 'name' => 'Voorbelasting', 'type' => 'B', 'sourceRef' => 'src:ledger:12'];
+		$page    = ['ledgerAccounts' => [$payable, $vat], 'mutations' => [], 'findings' => [], 'nextCursor' => 1, 'complete' => true];
+		$read    = $this->reader($this->integriq([$page]))->read(self::batch());
+
+		$this->assertSame(['src:ledger:11', 'src:ledger:12'], array_column($read['ledgerAccounts'], 'sourceRef'));
+		$this->assertSame(['ledger-code-not-unique'], array_column($read['findings'], 'code'));
+		$this->assertSame(['src:ledger:11', 'src:ledger:12'], $read['findings'][0]['context']['ledgers']);
+
+	}//end testTwoLedgersSharingACodeAreKeptWithAWarning()
+
+	/**
 	 * A source still not complete at the page limit is an error, never a silent cut.
 	 *
 	 * @return void

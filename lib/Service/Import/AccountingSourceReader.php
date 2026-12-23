@@ -30,6 +30,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Service\Import;
 
 use OCA\Shillinq\Kernel\AppIdentity;
+use OCA\Shillinq\Service\Ledger\Booking\LedgerCodeCollisions;
 use OCP\EventDispatcher\IEventDispatcher;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -370,7 +371,8 @@ class AccountingSourceReader {
 	}//end absent()
 
 	/**
-	 * The structure without its completeness flag, with an error finding when the pull was cut off.
+	 * The structure without its completeness flag, with an error finding when the pull was cut off
+	 * and a warning per ledger code more than one ledger shares (REQ-LBT-005).
 	 *
 	 * @param array<string,mixed> $parsed The structure, `complete` set by the page loop when it ran.
 	 * @param bool                $read   Whether the pages were read; a refused pull has its own finding.
@@ -378,6 +380,8 @@ class AccountingSourceReader {
 	 * @return array<string,mixed>
 	 */
 	private static function withCompleteness(array $parsed, bool $read): array {
+		$collisions         = (new LedgerCodeCollisions())->findings(ledgers: (array) $parsed['ledgerAccounts']);
+		$parsed['findings'] = array_merge($parsed['findings'], $collisions);
 		if ($read === true && ($parsed['complete'] ?? true) === false) {
 			$parsed['findings'][] = self::incomplete(cursor: (int)$parsed['nextCursor']);
 		}
