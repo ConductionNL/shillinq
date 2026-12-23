@@ -9164,7 +9164,25 @@ OC.L10N.register(
         "The most mutations the batch reads. When set, the batch reads one page of at most this many mutations after its cursor and stops, so an operator can run a small first read; it is reported as incomplete when the source holds more. Empty reads the whole source page by page. Only for an accounting source.": "Het maximale aantal mutaties dat de batch leest. Als dit is ingesteld, leest de batch na zijn cursor één pagina van ten hoogste zoveel mutaties en stopt dan, zodat een beheerder eerst een kleine leesronde kan doen; de batch wordt als onvolledig gemeld als de bron meer bevat. Leeg leest de hele bron, pagina voor pagina. Alleen voor een boekhoudbron.",
         "Strip cards": "Strippenkaarten",
         "Hours bought": "Uren gekocht",
-        "Hours left": "Uren over"
+        "Hours left": "Uren over",
+        "Code of the statutory VatTariff this VAT code applies, for example high. The tariff states the law; the VAT code states how a booking line uses it.": "Code van het wettelijke btw-tarief dat deze btw-code toepast, bijvoorbeeld high. Het tarief legt de wet vast; de btw-code legt vast hoe een boekingsregel het gebruikt.",
+        "Declaration box": "Aangifterubriek",
+        "For a reverse-charge code: identity of the ledger the owed VAT posts to. The deductible VAT posts to the VAT ledger.": "Voor een verleggingscode: identiteit van de grootboekrekening waarop de verschuldigde btw wordt geboekt. De aftrekbare btw wordt op de btw-rekening geboekt.",
+        "Identity (uuid or source reference) of the ledger the generated VAT line posts to: the output-VAT ledger for output, the input-VAT ledger for input. Empty until the administration links its ledger; a code with a rate above zero and no ledger cannot book.": "Identiteit (uuid of bronverwijzing) van de grootboekrekening waarop de gegenereerde btw-regel wordt geboekt: de rekening voor af te dragen btw bij verkoop, de rekening voor voorbelasting bij inkoop. Leeg totdat de administratie haar rekening koppelt; een code met een tarief boven nul en zonder rekening kan niet boeken.",
+        "Identity (uuid or source reference) of the ledger this line books on. accountNumber stays for display; two ledgers may share a code, so a line is joined to its ledger by this identity.": "Identiteit (uuid of bronverwijzing) van de grootboekrekening waarop deze regel boekt. accountNumber blijft voor de weergave; twee rekeningen kunnen dezelfde code hebben, dus een regel wordt via deze identiteit aan zijn rekening gekoppeld.",
+        "Inactive codes stay on existing lines but are not offered for new ones.": "Inactieve codes blijven op bestaande regels staan, maar worden niet aangeboden voor nieuwe regels.",
+        "Ledger hint": "Rekeninghint",
+        "Name shown when picking a VAT code on a line.": "Naam die wordt getoond bij het kiezen van een btw-code op een regel.",
+        "Output VAT is owed on sales, input VAT is deductible on purchases, none books no VAT at all.": "Af te dragen btw is verschuldigd over verkopen, voorbelasting is aftrekbaar over inkopen, geen boekt helemaal geen btw.",
+        "Owed VAT ledger": "Rekening verschuldigde btw",
+        "Short unique code a booking line names, for example high-sales. Lines refer to the VAT code by this code.": "Korte unieke code die een boekingsregel noemt, bijvoorbeeld high-sales. Regels verwijzen met deze code naar de btw-code.",
+        "Statutory tariff": "Wettelijk tarief",
+        "The VAT rate in percent. Zero for zero-rated and exempt supplies.": "Het btw-tarief in procenten. Nul voor leveringen tegen het nultarief en vrijgestelde leveringen.",
+        "The administration this VAT code belongs to. Empty means a default code offered to every administration.": "De administratie waartoe deze btw-code behoort. Leeg betekent een standaardcode die aan elke administratie wordt aangeboden.",
+        "The box of the Dutch VAT return this code reports in, for example 1a.": "De rubriek van de Nederlandse btw-aangifte waarin deze code wordt aangegeven, bijvoorbeeld 1a.",
+        "The customer accounts for the VAT: the VAT is booked both as owed and as deductible, so it nets to zero on the entry.": "De afnemer draagt de btw af: de btw wordt zowel als verschuldigd als aftrekbaar geboekt, zodat die in de boeking op nul uitkomt.",
+        "The usual account code for the VAT ledger in a Dutch chart of accounts, to help link the VAT ledger. A hint only: ledgers are joined by identity, never by code.": "De gebruikelijke rekeningcode voor de btw-rekening in een Nederlands rekeningschema, als hulp bij het koppelen van de btw-rekening. Alleen een hint: rekeningen worden via hun identiteit gekoppeld, nooit via hun code.",
+        "VAT ledger": "Btw-rekening"
     },
     "nplurals=2; plural=(n != 1);"
 )
