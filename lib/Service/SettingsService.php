@@ -211,6 +211,28 @@ class SettingsService implements SettingsServiceInterface {
 			$this->assertSchemaFolder(value: (string)$data[OecdXsdFolders::CONFIG_KEY]);
 		}
 
+		$data = $this->normalisedValues(data: $data);
+
+		foreach (self::CONFIG_KEYS as $key) {
+			if (isset($data[$key]) === true) {
+				$this->appConfig->setValueString(AppIdentity::APP_ID, $key, (string)$data[$key]);
+			}
+		}
+
+		return $this->getSettings();
+	}//end updateSettings()
+
+	/**
+	 * The submitted values that are stored in a fixed form, normalised: the
+	 * reminder days, the sandbox switch and the default payment term.
+	 *
+	 * @param array<string,mixed> $data The submitted settings.
+	 *
+	 * @return array<string,mixed> The settings with those values normalised.
+	 *
+	 * @throws InvalidArgumentException When the sandbox switch or the payment term is not acceptable.
+	 */
+	private function normalisedValues(array $data): array {
 		if (isset($data[self::REMINDER_DAYS_KEY]) === true) {
 			$data[self::REMINDER_DAYS_KEY] = (new ReminderDays())->normalise(value: (string)$data[self::REMINDER_DAYS_KEY]);
 		}
@@ -223,14 +245,8 @@ class SettingsService implements SettingsServiceInterface {
 			$data[PaymentTerm::CONFIG_KEY] = $this->normalisePaymentTerm(value: $data[PaymentTerm::CONFIG_KEY]);
 		}
 
-		foreach (self::CONFIG_KEYS as $key) {
-			if (isset($data[$key]) === true) {
-				$this->appConfig->setValueString(AppIdentity::APP_ID, $key, (string)$data[$key]);
-			}
-		}
-
-		return $this->getSettings();
-	}//end updateSettings()
+		return $data;
+	}//end normalisedValues()
 
 	/**
 	 * The default payment term as it is stored: whole days from 0 to 365, or
