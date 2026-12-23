@@ -318,8 +318,8 @@
             "versionsSha256": "18f66b510fd694ace7335817bc5150e06bac0920d7a8f1e056156dfbf4568591"
         },
         {
-            "appVersion": "0.6.0-dev.4",
-            "versionsSha256": "104ecfa35120a1f1452395c757ee283c676ccfb72d733e76123efab2bac3dc26"
+            "appVersion": "0.6.0-beta.2",
+            "versionsSha256": "c0ebb8d17c6e43fe8f4b5bc6593574766a528a2ac476f3f1a6bfd1990d9716bf"
         }
     ],
     "versions": {
@@ -734,7 +734,7 @@
         "schema:ReconciliationBridge": "0.1.0",
         "schema:ReconciliationMatch": "0.2.1",
         "schema:ReconciliationReport": "0.1.0",
-        "schema:RecurringInvoiceProfile": "0.3.0",
+        "schema:RecurringInvoiceProfile": "0.4.0",
         "schema:ReimbursementPolicy": "0.1.0",
         "schema:ReinvestmentReserve": "0.1.0",
         "schema:RenteRisicoNorm": "0.1.0",
