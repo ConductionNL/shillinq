@@ -91,7 +91,22 @@ class ReportRecipientPolicy implements ReportRecipientPolicyInterface {
 			return false;
 		}
 
-		$group = $this->groupManager->get(substr($recipient, 6));
+		return $this->groupAllowed(ownerId: $ownerId, administrationId: $administrationId, groupId: substr($recipient, 6));
+	}//end allowed()
+
+	/**
+	 * Whether the owner belongs to the group and every member can open the administration.
+	 *
+	 * @param string $ownerId          The schedule owner.
+	 * @param string $administrationId The administration the report covers.
+	 * @param string $groupId          The group id.
+	 *
+	 * @return bool
+	 *
+	 * @spec exclude private helper split out of allowed(); exercised through it
+	 */
+	private function groupAllowed(string $ownerId, string $administrationId, string $groupId): bool {
+		$group = $this->groupManager?->get($groupId);
 		if ($group === null || $this->groupManager->isInGroup($ownerId, $group->getGID()) === false) {
 			return false;
 		}
@@ -103,5 +118,5 @@ class ReportRecipientPolicy implements ReportRecipientPolicyInterface {
 		}
 
 		return true;
-	}//end allowed()
+	}//end groupAllowed()
 }//end class
