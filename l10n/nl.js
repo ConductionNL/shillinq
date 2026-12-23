@@ -9153,7 +9153,13 @@ OC.L10N.register(
         "Contracted storage": "Gecontracteerde opslag",
         "Strip cards": "Strippenkaarten",
         "Hours bought": "Uren gekocht",
-        "Hours left": "Uren over"
+        "Hours left": "Uren over",
+        "Source cursor": "Broncursor",
+        "The highest accounting-source mutation id this batch already holds; the pull starts after it. Empty or 0 reads from the start. Only for an accounting source.": "Het hoogste mutatienummer uit de boekhoudbron dat deze batch al heeft; het ophalen begint daarna. Leeg of 0 leest vanaf het begin. Alleen voor een boekhoudbron.",
+        "Page limit": "Paginalimiet",
+        "The most mutations the batch reads. When set, the batch reads one page of at most this many mutations after its cursor and stops, so an operator can run a small first read; it is reported as incomplete when the source holds more. Empty reads the whole source page by page. Only for an accounting source.": "Het hoogste aantal mutaties dat de batch leest. Als dit is ingevuld, leest de batch na zijn cursor één pagina van hoogstens zoveel mutaties en stopt dan, zodat een beheerder eerst klein kan lezen; de batch heet onvolledig als de bron meer bevat. Leeg leest de hele bron, pagina voor pagina. Alleen voor een boekhoudbron.",
+        "How many users (licences) the subscription covers. The portal shows how many are still free.": "Hoeveel gebruikers (licenties) het abonnement dekt. Het portaal toont hoeveel er nog vrij zijn.",
+        "How much storage the subscription covers, in bytes. The portal shows the storage in use against it.": "Hoeveel opslag het abonnement dekt, in bytes. Het portaal zet de gebruikte opslag ertegenover."
     },
     "nplurals=2; plural=(n != 1);"
 )

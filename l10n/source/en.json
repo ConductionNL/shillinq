@@ -7049,7 +7049,13 @@
         "Contracted storage": "Contracted storage",
         "Strip cards": "Strip cards",
         "Hours bought": "Hours bought",
-        "Hours left": "Hours left"
+        "Hours left": "Hours left",
+        "Source cursor": "Source cursor",
+        "The highest accounting-source mutation id this batch already holds; the pull starts after it. Empty or 0 reads from the start. Only for an accounting source.": "The highest accounting-source mutation id this batch already holds; the pull starts after it. Empty or 0 reads from the start. Only for an accounting source.",
+        "Page limit": "Page limit",
+        "The most mutations the batch reads. When set, the batch reads one page of at most this many mutations after its cursor and stops, so an operator can run a small first read; it is reported as incomplete when the source holds more. Empty reads the whole source page by page. Only for an accounting source.": "The most mutations the batch reads. When set, the batch reads one page of at most this many mutations after its cursor and stops, so an operator can run a small first read; it is reported as incomplete when the source holds more. Empty reads the whole source page by page. Only for an accounting source.",
+        "How many users (licences) the subscription covers. The portal shows how many are still free.": "How many users (licences) the subscription covers. The portal shows how many are still free.",
+        "How much storage the subscription covers, in bytes. The portal shows the storage in use against it.": "How much storage the subscription covers, in bytes. The portal shows the storage in use against it."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

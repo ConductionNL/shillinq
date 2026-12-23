@@ -1957,7 +1957,9 @@
         "Contracted storage": "Gecontracteerde opslag",
         "Strip cards": "Strippenkaarten",
         "Hours bought": "Uren gekocht",
-        "Hours left": "Uren over"
+        "Hours left": "Uren over",
+        "Source cursor": "Broncursor",
+        "Page limit": "Paginalimiet"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"
