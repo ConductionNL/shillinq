@@ -88,7 +88,10 @@ class ConductionInvoicesExampleSetTest extends TestCase {
 
 	/**
 	 * Past invoices are paid with a Payment and carry paidAt; the install
-	 * month's are issued; one invoice is overdue so the dashboard shows it.
+	 * month's are issued, except Noorderwaard's, which is paid on its day
+	 * (boards commonground/PtStart "Laatste factuur ... Betaald" and
+	 * PtInvoices "alles betaald"); one invoice is overdue so the dashboard
+	 * shows it.
 	 *
 	 * @return void
 	 */
@@ -112,7 +115,8 @@ class ConductionInvoicesExampleSetTest extends TestCase {
 			$this->assertArrayNotHasKey(key: 'paidAt', array: $invoice['data'], message: $key);
 		}
 
-		$this->assertSame(expected: 5, actual: $states['issued']);
+		$this->assertSame(expected: 4, actual: $states['issued']);
+		$this->assertSame(expected: 'paid', actual: $objects['cd-invoice-noorderwaard-m-0']['data']['lifecycleState']);
 		$this->assertSame(expected: 1, actual: $states['overdue']);
 		$this->assertSame(expected: 'overdue', actual: $objects['cd-invoice-hoekschewaard-m-2']['data']['lifecycleState']);
 	}//end testPaymentsSettleThePastAndOneInvoiceIsOverdue()
