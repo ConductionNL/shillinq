@@ -35,11 +35,9 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Repair;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Shillinq\Kernel\Contracts\RegisterLocationInterface;
 use OCA\Shillinq\Kernel\Support\ReadsSourceRowsInBatches;
-use OCA\Shillinq\Service\Ledger\Booking\VatCodeLedgerLinks;
+use OCA\Shillinq\Service\Ledger\Booking\AdministrationVatCodeLinker;
 use OCA\Shillinq\Util\ObjectIdentifier;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
@@ -90,10 +88,11 @@ class LinkSeededVatCodes implements IRepairStep {
 	 */
 	public function run(IOutput $output): void {
 		try {
-			$codes  = $this->rows(schema: 'VatCode', filters: []);
+			$linker = new AdministrationVatCodeLinker(registerLocation: $this->settingsService, objectService: $this->objectService);
+			$codes  = $linker->codes();
 			$linked = 0;
-			foreach ($this->rows(schema: 'Administration', filters: []) as $administration) {
-				$linked += $this->linkAdministration(output: $output, scope: ['administration' => $administration, 'codes' => $codes]);
+			foreach ($this->administrations() as $administration) {
+				$linked += $this->linkAdministration(output: $output, link: ['linker' => $linker, 'administration' => $administration, 'codes' => $codes]);
 			}
 
 			$output->info(sprintf('Shillinq: %d VAT code(s) linked to a VAT ledger.', $linked));
@@ -106,78 +105,36 @@ class LinkSeededVatCodes implements IRepairStep {
 	/**
 	 * Link one administration's codes and list the ones it cannot link.
 	 *
-	 * @param IOutput                                                                          $output The repair-step output.
-	 * @param array{administration: array<string,mixed>, codes: list<array<string,mixed>>} $scope  The administration and every VatCode.
+	 * @param IOutput             $output The repair-step output.
+	 * @param array<string,mixed> $link   The linker (`linker`), the administration (`administration`)
+	 *                                    and every VatCode (`codes`).
 	 *
 	 * @return int The number of codes linked.
 	 */
-	private function linkAdministration(IOutput $output, array $scope): int {
-		$administrationId = ObjectIdentifier::resolve(saved: $scope['administration']);
-		$plan = VatCodeLedgerLinks::plan(
-			codes: self::split(codes: $scope['codes'], administrationId: $administrationId),
-			accounts: $this->rows(schema: 'Account', filters: ['administrationId' => $administrationId])
-		);
-		foreach ($plan['link'] as $code) {
-			$this->save(object: array_merge($code, ['administrationId' => $administrationId]));
-		}
-
-		foreach ($plan['unlinked'] as $code => $reason) {
+	private function linkAdministration(IOutput $output, array $link): int {
+		$administrationId = ObjectIdentifier::resolve(saved: $link['administration']);
+		/** @var AdministrationVatCodeLinker $linker */
+		$linker = $link['linker'];
+		$result = $linker->link(administrationId: $administrationId, codes: $link['codes']);
+		foreach ($result['unlinked'] as $code => $reason) {
 			$message = sprintf('Shillinq: VAT code %s of administration %s is not linked: %s.', $code, $administrationId, $reason);
 			$output->warning($message.' Link its VAT ledger by hand.');
 		}
 
-		return count($plan['link']);
+		return $result['linked'];
 	}//end linkAdministration()
 
 	/**
-	 * The seeded codes and one administration's own codes.
+	 * Every administration.
 	 *
-	 * @param list<array<string,mixed>> $codes            Every VatCode.
-	 * @param string                    $administrationId The administration.
-	 *
-	 * @return array{shared: list<array<string,mixed>>, own: list<array<string,mixed>>}
+	 * @return array<int,mixed>
 	 */
-	private static function split(array $codes, string $administrationId): array {
-		$owner = static fn (array $code): string => (string) ($code['administrationId'] ?? '');
-
-		return [
-			'shared' => array_values(array_filter($codes, static fn (array $code): bool => $owner($code) === '')),
-			'own'    => array_values(array_filter($codes, static fn (array $code): bool => $owner($code) === $administrationId)),
-		];
-	}//end split()
-
-	/**
-	 * Every object of a schema as plain arrays.
-	 *
-	 * @param string              $schema  The schema slug.
-	 * @param array<string,mixed> $filters The filters.
-	 *
-	 * @return list<array<string,mixed>> Each payload, with the object's identity under `id` when the payload has none.
-	 */
-	private function rows(string $schema, array $filters): array {
-		$rows = $this->readAllRows(
+	private function administrations(): array {
+		return $this->readAllRows(
 			objectService: $this->objectService,
 			registerSlug: $this->settingsService->getRegisterSlug(),
-			schema: $schema,
-			filters: $filters
+			schema: 'Administration',
+			filters: []
 		);
-
-		return array_values(array_map(fn (mixed $row): array => $this->rowPayload(row: $row) + ['id' => ObjectIdentifier::resolve(saved: $row)], $rows));
-	}//end rows()
-
-	/**
-	 * Save one linked code as a new object.
-	 *
-	 * @param array<string,mixed> $object The code.
-	 *
-	 * @return void
-	 */
-	private function save(array $object): void {
-		$this->objectService->saveObject(
-			object: $object,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->settingsService->getRegisterSlug(), schema: 'VatCode')),
-			_rbac: false,
-			_multitenancy: false
-		);
-	}//end save()
+	}//end administrations()
 }//end class

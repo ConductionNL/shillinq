@@ -33,6 +33,7 @@ use OCA\Shillinq\Service\Cbcr\OecdXsdFolders;
 use OCA\Shillinq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Shillinq\Service\Jurisdiction\AdministrationJurisdiction;
 use OCA\Shillinq\Service\Jurisdiction\LegislationPackSeeder;
+use OCA\Shillinq\Service\Ledger\Booking\AdministrationVatCodeLinker;
 use OCA\Shillinq\Service\ChartTemplate\ChartTemplateService;
 use OCA\Shillinq\Service\Seed\SeedImport;
 use OCA\Shillinq\Service\Seed\SeedImporter;
@@ -351,8 +352,11 @@ class SettingsService implements SettingsServiceInterface {
 		}
 
 		if (str_starts_with($templateVariant, self::OFFICE_TEMPLATE_PREFIX) === true) {
-			return $this->seedOfficeTemplate(
-				templateId: substr($templateVariant, strlen(self::OFFICE_TEMPLATE_PREFIX)),
+			return $this->withVatCodeLinks(
+				result: $this->seedOfficeTemplate(
+					templateId: substr($templateVariant, strlen(self::OFFICE_TEMPLATE_PREFIX)),
+					administrationId: $administrationId
+				),
 				administrationId: $administrationId
 			);
 		}
@@ -362,7 +366,7 @@ class SettingsService implements SettingsServiceInterface {
 			return $accountsResult['error'];
 		}
 
-		return $this->seedImporter()->import(
+		$result = $this->seedImporter()->import(
 			import: new SeedImport(
 				schema: 'Account',
 				rows: $accountsResult['accounts'],
@@ -381,6 +385,8 @@ class SettingsService implements SettingsServiceInterface {
 				logContext: ['variant' => $templateVariant],
 			)
 		);
+
+		return $this->withVatCodeLinks(result: $result, administrationId: $administrationId);
 	}//end seedRgsTemplate()
 
 	/**
@@ -407,8 +413,38 @@ class SettingsService implements SettingsServiceInterface {
 			$this->stampJurisdiction(administrationId: $administrationId, country: (string)$result['country']);
 		}
 
-		return $result;
+		return $this->withVatCodeLinks(result: $result, administrationId: $administrationId);
 	}//end seedLegislationPack()
+
+	/**
+	 * Link the seeded administration's sales VAT codes to its VAT ledger after a successful
+	 * seed, so it can book VAT at once (ledger-booking-types D7a). The result gains `vatCodes`:
+	 * how many were linked and each unlinked code with its reason. A failure is logged: the
+	 * chart is seeded either way, and the upgrade repair step links on the next run.
+	 *
+	 * @param array<string,mixed> $result           The seed result.
+	 * @param string              $administrationId The administration the chart was seeded for.
+	 *
+	 * @return array<string,mixed>
+	 *
+	 * @spec openspec/changes/ledger-booking-types/tasks.md#task-8
+	 */
+	private function withVatCodeLinks(array $result, string $administrationId): array {
+		if (($result['success'] ?? false) !== true) {
+			return $result;
+		}
+
+		try {
+			$result['vatCodes'] = $this->container->get(AdministrationVatCodeLinker::class)->link(administrationId: $administrationId);
+		} catch (\Throwable $e) {
+			$this->logger->warning(
+				'Shillinq: could not link the VAT codes after seeding the chart',
+				['administrationId' => $administrationId, 'exception' => $e->getMessage()]
+			);
+		}
+
+		return $result;
+	}//end withVatCodeLinks()
 
 	/**
 	 * Set an administration's jurisdiction to the pack's country. A failure is

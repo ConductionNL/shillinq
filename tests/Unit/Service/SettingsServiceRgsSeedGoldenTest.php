@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Tests\Unit\Service;
 
+use OCA\Shillinq\Service\Ledger\Booking\AdministrationVatCodeLinker;
 use OCA\Shillinq\Service\RegisterLocation;
 use OCA\Shillinq\Service\SettingsService;
 use OCP\App\IAppManager;
@@ -148,11 +149,18 @@ final class SettingsServiceRgsSeedGoldenTest extends TestCase {
 			}
 		);
 
+		$linker = $this->createStub(AdministrationVatCodeLinker::class);
+		$linker->method('link')->willReturn(['linked' => 2, 'unlinked' => []]);
+
 		$container = $this->createStub(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
-			static function (string $id) use ($objects, $mode): object {
+			static function (string $id) use ($objects, $mode, $linker): object {
 				if ($mode === 'containerFails') {
 					throw new RuntimeException('no service ' . $id);
+				}
+
+				if ($id === AdministrationVatCodeLinker::class) {
+					return $linker;
 				}
 
 				return $objects;
