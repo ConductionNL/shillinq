@@ -98,10 +98,25 @@ final class PurchaseInvoiceBooking {
 		$amount  = Cents::fromEuros(amount: ($line['amount'] ?? 0));
 		$booked  = ['ledgerId' => $this->books->ledgerOf(accountNumber: $account), 'amount' => $amount];
 
-		$carry  += $this->stamper->stamp(code: $tariff, kind: 'base', purchase: true);
+		$carry  += $this->stamper->stamp(code: $tariff, kind: 'base', purchase: true) + self::share(line: $line);
 
 		return $booked + ['carry' => $carry] + $this->codeOf(tariff: $tariff, line: $line);
 	}//end line()
+
+	/**
+	 * The line's own deductible percentage, carried for the split after the journal; none when it names none.
+	 *
+	 * @param array<string,mixed> $line The APInvoice line.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private static function share(array $line): array {
+		if (isset($line['deductiblePercentage']) === false || $line['deductiblePercentage'] === '') {
+			return [];
+		}
+
+		return ['deductiblePercentage' => $line['deductiblePercentage']];
+	}//end share()
 
 	/**
 	 * The line's VAT code by tariff for purchases, and a reverse-charged line's self-assessed VAT.
