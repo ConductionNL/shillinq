@@ -1489,6 +1489,18 @@
                         "nullable": true,
                         "description": "Operator-supplied reason when status=rejected (e.g. 'not the right invoice', 'amount mismatch').",
                         "title": "Rejected Reason"
+                    },
+                    "paymentJournalEntryId": {
+                        "type": "string",
+                        "nullable": true,
+                        "title": "Payment journal entry",
+                        "description": "The journal entry that posted this invoice match's payment. Set once; a match that names it is not posted again."
+                    },
+                    "paymentPostingFinding": {
+                        "type": "string",
+                        "nullable": true,
+                        "title": "Payment posting finding",
+                        "description": "Why the payment of this match was not posted, for example an account without a ledger. The match stays confirmed."
                     }
                 },
                 "x-openregister-lifecycle": {
@@ -1513,7 +1525,14 @@
                             "from": "pending",
                             "to": "confirmed",
                             "label": "Confirm match",
-                            "description": "Emit reconciliation-match-confirmed event; AR/AP invoice lifecycles consume it."
+                            "description": "Emit reconciliation-match-confirmed event; AR/AP invoice lifecycles consume it.",
+                            "actions": [
+                                {
+                                    "trigger": "x-openregister-lifecycle-action",
+                                    "action": "OCA\\Shillinq\\Lifecycle\\Action\\PostMatchPaymentAction",
+                                    "description": "Post the payment of an invoice match as booking type 3 or 4: the bank's ledger account against the receivables or payables control account, one line per invoice (ledger-booking-types D8d). Posts nothing until the parameters say booking: journal."
+                                }
+                            ]
                         },
                         "reject": {
                             "from": "pending",
