@@ -34,7 +34,8 @@ use DomainException;
  * payable paid) or 6 (money spent). A bank amount includes VAT, so a type 5 or 6 line is booked
  * including VAT and the journal generates the VAT line from its VAT code; the bookkeeper never
  * books it by hand. A payment of an open item carries no VAT. The rows have the shape of a journal
- * entry's lines: account number, side, amount in euros, description, and the ledger identity.
+ * entry's lines: account number, side, amount in euros, description, and the ledger identity, plus
+ * the fields a share carries (the invoice it settles).
  *
  * @spec openspec/changes/ledger-booking-types/tasks.md#task-8
  */
@@ -90,28 +91,62 @@ final class BankLineBooking {
 	}//end ledgerRows()
 
 	/**
-	 * The rows of a line that pays an open item: type 3 for a receivable, 4 for a payable.
+	 * The rows of a line that pays open items: type 3 for receivables, 4 for payables.
 	 *
-	 * @param array<string,mixed> $line           The bank line (`amount` signed, in euros).
-	 * @param string              $bankAccount    The bank's ledger account number.
-	 * @param string              $controlAccount The receivables or payables account it settles.
+	 * Without shares the line amount is one counter row. With shares (one per invoice, design D8d)
+	 * each share is a counter row of its own carrying its fields (the invoice it settles); the
+	 * shares must add up to the line amount to the cent, else the booking is refused.
+	 *
+	 * @param array<string,mixed>       $line           The bank line (`amount` signed, in euros).
+	 * @param string                    $bankAccount    The bank's ledger account number.
+	 * @param string                    $controlAccount The receivables or payables account it settles.
+	 * @param list<array<string,mixed>> $shares         Per invoice: `amount` in euros (positive) and its `carry`.
 	 *
 	 * @return list<array<string,mixed>> The balanced rows, the bank row last.
 	 *
-	 * @throws DomainException When an account has no ledger.
+	 * @throws DomainException When an account has no ledger, or the shares do not add up to the line.
 	 *
 	 * @spec openspec/changes/ledger-booking-types/tasks.md#task-8
 	 */
-	public function paymentRows(array $line, string $bankAccount, string $controlAccount): array {
+	public function paymentRows(array $line, string $bankAccount, string $controlAccount, array $shares = []): array {
 		$type = BookingType::PaymentSent;
 		if (self::cents(amount: $line['amount'] ?? 0) > 0) {
 			$type = BookingType::PaymentReceived;
 		}
 
 		$counter = ['accountNumber' => $controlAccount, 'vatCode' => null, 'description' => self::description(line: $line, choice: [])];
+		$booking = $this->booking(type: $type, line: $line, bankAccount: $bankAccount, counter: $counter);
+		if ($shares !== []) {
+			$booking['lines'] = $this->shareLines(line: $booking['lines'][0], shares: $shares);
+		}
 
-		return $this->rows(booking: $this->booking(type: $type, line: $line, bankAccount: $bankAccount, counter: $counter), vatCodes: []);
+		return $this->rows(booking: $booking, vatCodes: []);
 	}//end paymentRows()
+
+	/**
+	 * One counter line per share, each with its own carried fields, adding up to the line.
+	 *
+	 * @param array<string,mixed>       $line   The single counter line for the whole amount.
+	 * @param list<array<string,mixed>> $shares The shares.
+	 *
+	 * @return list<array<string,mixed>>
+	 *
+	 * @throws DomainException When the shares do not add up to the line amount.
+	 */
+	private function shareLines(array $line, array $shares): array {
+		$lines = [];
+		foreach ($shares as $share) {
+			$carry   = array_merge($line['carry'], (array) ($share['carry'] ?? []));
+			$lines[] = ['ledgerId' => $line['ledgerId'], 'amount' => abs(self::cents(amount: $share['amount'] ?? 0)), 'carry' => $carry];
+		}
+
+		$total = array_sum(array_column($lines, 'amount'));
+		if ($total !== $line['amount']) {
+			throw new DomainException(message: sprintf('The invoice shares add up to %d cents, the bank line is %d cents.', $total, $line['amount']));
+		}
+
+		return $lines;
+	}//end shareLines()
 
 	/**
 	 * The booking: the line's absolute amount on the counter account, the bank as main ledger.
@@ -155,13 +190,17 @@ final class BankLineBooking {
 		$description = (string) $booking['mainCarry']['description'];
 		$rows        = [];
 		foreach ((new BookingJournal(vatCodes: $vatCodes))->lines(booking: $booking) as $line) {
-			$rows[] = [
-				'accountNumber' => (string) ($line['accountNumber'] ?? $this->ledgers->accountNumberOf(ledgerId: (string) $line['ledgerId'])),
-				'side'          => (string) $line['side'],
-				'amount'        => round(((int) $line['amount']) / 100, 2),
-				'description'   => $description,
-				'ledgerId'      => (string) $line['ledgerId'],
-			];
+			$carried = array_diff_key($line, ['vatCode' => true]);
+			$rows[]  = array_merge(
+				$carried,
+				[
+					'accountNumber' => (string) ($line['accountNumber'] ?? $this->ledgers->accountNumberOf(ledgerId: (string) $line['ledgerId'])),
+					'side'          => (string) $line['side'],
+					'amount'        => round(((int) $line['amount']) / 100, 2),
+					'description'   => $description,
+					'ledgerId'      => (string) $line['ledgerId'],
+				]
+			);
 		}
 
 		return $rows;

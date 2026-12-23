@@ -135,6 +135,44 @@ final class BankLineBookingTest extends TestCase {
 	}
 
 	/**
+	 * A payment of several invoices books one counter row per invoice, each carrying its invoice (D8d).
+	 *
+	 * @return void
+	 */
+	public function testAPaymentOfSeveralInvoicesBooksAShareEach(): void {
+		$rows = self::booking()->paymentRows(
+			line: ['amount' => 1000.00],
+			bankAccount: '1100',
+			controlAccount: '1300',
+			shares: [['amount' => 600.00, 'carry' => ['arInvoiceId' => 'ar-a']], ['amount' => 400.00, 'carry' => ['arInvoiceId' => 'ar-b']]]
+		);
+
+		$this->assertSame(
+			[['1300', 'credit', 600.0, 'led-1300'], ['1300', 'credit', 400.0, 'led-1300'], ['1100', 'debit', 1000.0, 'led-1100']],
+			self::shape(rows: $rows)
+		);
+		$this->assertSame(['ar-a', 'ar-b'], [$rows[0]['arInvoiceId'], $rows[1]['arInvoiceId']]);
+		$this->assertArrayNotHasKey('arInvoiceId', $rows[2]);
+	}
+
+	/**
+	 * Shares that do not add up to the bank line are refused, never balanced by the bank row.
+	 *
+	 * @return void
+	 */
+	public function testSharesThatDoNotAddUpAreRefused(): void {
+		$this->expectException(DomainException::class);
+		$this->expectExceptionMessage('The invoice shares add up to 99999 cents, the bank line is 100000 cents.');
+
+		self::booking()->paymentRows(
+			line: ['amount' => -1000.00],
+			bankAccount: '1100',
+			controlAccount: '1600',
+			shares: [['amount' => 600.00], ['amount' => 399.99]]
+		);
+	}
+
+	/**
 	 * An account without a ledger refuses the booking.
 	 *
 	 * @return void
