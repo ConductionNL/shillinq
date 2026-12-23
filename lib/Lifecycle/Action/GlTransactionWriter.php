@@ -75,11 +75,7 @@ final class GlTransactionWriter {
 			->findAll(['filters' => ['sourceReference' => $sourceReference], 'limit' => 1]);
 
 		foreach ($rows as $row) {
-			$data = $row;
-			if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
-				$data = $row->jsonSerialize();
-			}
-
+			$data = self::rowData(row: $row);
 			if (is_array($data) === true && ($data['sourceReference'] ?? null) === $sourceReference) {
 				return $this->idOf(saved: $data);
 			}
@@ -87,6 +83,21 @@ final class GlTransactionWriter {
 
 		return '';
 	}//end find()
+
+	/**
+	 * A found row as data: an entity is serialised, anything else is returned as is.
+	 *
+	 * @param mixed $row An entity or an array from findAll().
+	 *
+	 * @return mixed
+	 */
+	private static function rowData(mixed $row): mixed {
+		if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
+			return $row->jsonSerialize();
+		}
+
+		return $row;
+	}//end rowData()
 
 	/**
 	 * Write the transaction and its lines; undo the header when a line fails,
