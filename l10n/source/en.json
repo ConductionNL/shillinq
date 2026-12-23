@@ -7057,7 +7057,10 @@
         "The findings of the batch's last staging: severity, code, message and context per finding.": "The findings of the batch's last staging: severity, code, message and context per finding.",
         "The highest accounting-source mutation id the batch's last staging read; a next batch starts after it. With sourceCursor it is the range the batch covers. Only for an accounting source.": "The highest accounting-source mutation id the batch's last staging read; a next batch starts after it. With sourceCursor it is the range the batch covers. Only for an accounting source.",
         "The highest accounting-source mutation id this batch already holds; the pull starts after it. Empty or 0 reads from the start. Only for an accounting source.": "The highest accounting-source mutation id this batch already holds; the pull starts after it. Empty or 0 reads from the start. Only for an accounting source.",
-        "The most mutations the batch reads. When set, the batch reads one page of at most this many mutations after its cursor and stops, so an operator can run a small first read; it is reported as incomplete when the source holds more. Empty reads the whole source page by page. Only for an accounting source.": "The most mutations the batch reads. When set, the batch reads one page of at most this many mutations after its cursor and stops, so an operator can run a small first read; it is reported as incomplete when the source holds more. Empty reads the whole source page by page. Only for an accounting source."
+        "The most mutations the batch reads. When set, the batch reads one page of at most this many mutations after its cursor and stops, so an operator can run a small first read; it is reported as incomplete when the source holds more. Empty reads the whole source page by page. Only for an accounting source.": "The most mutations the batch reads. When set, the batch reads one page of at most this many mutations after its cursor and stops, so an operator can run a small first read; it is reported as incomplete when the source holds more. Empty reads the whole source page by page. Only for an accounting source.",
+        "Strip cards": "Strip cards",
+        "Hours bought": "Hours bought",
+        "Hours left": "Hours left"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"
