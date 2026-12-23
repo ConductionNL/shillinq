@@ -215,7 +215,7 @@ describe('InvoiceQuickDraftModal form', () => {
 		expect(vm.form.lines.length).toBe(1)
 	})
 
-	it('recomputes the due date from the selected customer or net30', () => {
+	it('recomputes the due date from the selected customer or the 14-day default', () => {
 		const vm = modal()
 		vm.form.invoiceDate = '2026-05-01'
 
@@ -227,9 +227,10 @@ describe('InvoiceQuickDraftModal form', () => {
 		vm.recomputeDueDate('change-event')
 		expect(vm.form.dueDate).toBe('2026-05-08')
 
+		// Without a customer term the default applies (DEFAULT_PAYMENT_TERM_DAYS).
 		vm.selectedCustomer = null
 		vm.recomputeDueDate()
-		expect(vm.form.dueDate).toBe('2026-05-31')
+		expect(vm.form.dueDate).toBe('2026-05-15')
 	})
 
 	it('formats euros the Dutch way and dates as ISO days', () => {
