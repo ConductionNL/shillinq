@@ -41,6 +41,7 @@
     - [x] 8.5b2 The bank line match screen offers the administration's linked VAT codes for the line's direction (output for money in, input for money out; zero-rate codes too; reverse-charge, inactive and other administrations' codes left out) instead of a rate and a VAT account, and sends `vatCode`. Without codes on offer, or when the codes cannot be read, the rate choice stays.
     - [ ] 8.5c An invoice match posts the payment as type 3 or 4 (bank against the receivables or payables account) when the confirm declaration says `booking: journal`; today a confirmed match settles the invoices and posts no entry (design D8d).
       - [x] 8.5c1 `BankLineBooking::paymentRows` takes per-invoice shares: one counter row per invoice carrying its fields, the shares adding up to the line to the cent or refused.
+      - [x] 8.5c2a `PaymentShares::overInvoices`: a match's share per invoice. One invoice takes the whole line (also a part payment); several are each paid in full and must add up to the line to the cent, as the match requires, else refused. Each share names its invoice under the match's shortcut field (`arInvoiceId`, `apTransactionId`).
       - [ ] 8.5c2 The posting itself: a lifecycle action on the match's `confirm` transition, idempotent per `ReconciliationMatch:<id>`, refusals recorded on the match; the declaration with `booking: journal` and a register version move.
       - [ ] 8.5c3 The read-only check that lists hand-booked payment memorials in open periods, run before the switch.
   - [ ] 8.6 JournalEntry `post` as type 7.
