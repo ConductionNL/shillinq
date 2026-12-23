@@ -31,6 +31,8 @@ use PHPUnit\Framework\TestCase;
  * The draft invoices of a signed contract.
  *
  * @covers \OCA\Shillinq\Service\Billing\ContractInvoices
+ * @uses \OCA\Shillinq\Service\Billing\ContractBillingPlan
+ * @uses \OCA\Shillinq\Service\Billing\ContractInvoiceContext
  */
 final class ContractInvoicesTest extends TestCase {
 

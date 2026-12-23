@@ -33,6 +33,8 @@ use PHPUnit\Framework\TestCase;
  * Contract invoices are written once per number.
  *
  * @covers \OCA\Shillinq\Service\Billing\ContractInvoiceWriter
+ * @uses \OCA\Shillinq\Support\RegisterSlug
+ * @uses \OCA\Shillinq\Util\ObjectIdentifier
  */
 final class ContractInvoiceWriterTest extends TestCase {
 
