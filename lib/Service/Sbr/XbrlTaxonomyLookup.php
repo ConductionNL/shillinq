@@ -21,8 +21,8 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Service\Sbr;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\Shillinq\Kernel\AppIdentity;
 use OCA\Shillinq\Kernel\Contracts\XbrlTaxonomyLookupInterface;
+use OCA\Shillinq\Support\RegisterSlug;
 use OCP\IAppConfig;
 
 /**
@@ -72,10 +72,7 @@ class XbrlTaxonomyLookup implements XbrlTaxonomyLookupInterface {
 			return null;
 		}
 
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', 'shillinq');
-		if ($register === '') {
-			$register = 'shillinq';
-		}
+		$register = RegisterSlug::fromConfig(config: $this->appConfig);
 
 		$rows = $this->objectService->setRegister($register)->setSchema(self::SCHEMA)->findAll([]);
 
