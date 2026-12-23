@@ -71,3 +71,12 @@ A receipt states a VAT amount but no tariff or rate, so no VAT code follows from
 ### D8b. Foreign currency is converted after the journal
 
 A booking is built and balanced in the invoice's own currency. Converting to the administration's base currency stays the existing step after it (`bookAtRate`: per line at the typed or booking-date rate, with the rate snapshot and the balance check in base). So the booking types do not learn about rates, and FX keeps one home.
+
+### D8d. A bank match of an open item posts its payment
+
+Finding (23 Dec 2026): a confirmed invoice match settles the invoices (`InvoiceSettlementService`) but posts no entry. So the bank ledger and the receivables or payables account do not move when an invoice is paid. Only a bank line booked to a ledger (type 5 or 6) reaches the books. On the ledger principle a payment is a booking, so task 8.5c posts it:
+
+- **One entry per confirmed match.** It is type 3 for money in and type 4 for money out. It books the bank's ledger account against the receivables or payables control account, for the line amount (`BankLineBooking::paymentRows`). A match on several invoices books one counter line per invoice for its share, so the sub-ledger stays per invoice. A part payment books what was paid, not the invoice total.
+- **Idempotent per match.** The source reference is `ReconciliationMatch:<id>`, the same way the other posting sources work.
+- **Behind a declaration.** A lifecycle action on the match's `confirm` transition posts only with `booking: journal`; without it nothing is posted, as today. Switching it on changes the bank and control balances. An administration that booked its payments by hand as memorials would then count them twice. So the switch comes with a read-only check that lists hand-booked payment memorials in open periods.
+- **A posting refusal does not undo the settlement.** A bank account or control account without a ledger refuses the posting by name. The match stays confirmed and the refusal is recorded on the match as a finding, so a settlement never waits on the books.
