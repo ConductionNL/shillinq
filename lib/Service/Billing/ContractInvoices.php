@@ -89,13 +89,7 @@ class ContractInvoices {
 			return [];
 		}
 
-		$plan = ContractBillingPlan::atSigning(
-			signedAt: $signedAt,
-			monthly: (float) ($contract['valuePerInterval'] ?? 0),
-			oneOff: (float) ($contract['oneOffValue'] ?? 0),
-			quoteKind: (string) ($contract['quoteKind'] ?? ''),
-			billingDay: $billingDay
-		);
+		$plan = ContractBillingPlan::atSigning(contract: $contract, billingDay: $billingDay);
 
 		$invoices = [];
 		foreach ($plan as $entry) {
