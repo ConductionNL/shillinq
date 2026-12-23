@@ -372,6 +372,8 @@ SHALL carry the same posting stamps as an entry posted from the ledger page.
 - THEN the post is refused with a message naming ExpenseClaimEntry
 - AND no transaction is written
 
+@e2e exclude covered by tests/Unit/Lifecycle/Action/MaterialiseGlTransactionActionTest.php::testAnExpenseClaimIsRefusedUntilItsAccountsResolve (phpunit)
+
 ### Requirement: A cost line with a deductible share posts in two parts (REQ-TVRD-004)
 
 When a journal entry or AP transaction posts a cost line whose deductible

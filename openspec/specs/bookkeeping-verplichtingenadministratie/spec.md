@@ -94,6 +94,8 @@ commitment logic.
 - THEN `BudgetBlocker` MUST deny the commitment and the approval MUST surface the
   "insufficient budget" denial; `vrije_ruimte` MUST remain EUR 200.000
 
+@e2e exclude covered by tests/Unit/Service/Commitment/CommitmentMaterialisationServiceTest.php::testInsufficientBudgetBlocksPurchaseOrderApproval (phpunit)
+
 #### Scenario: Multi-year raamovereenkomst materialises one regel per boekjaar
 
 - GIVEN an approved framework `PurchaseOrder` of EUR 100.000/year for 2026–2029
@@ -101,6 +103,8 @@ commitment logic.
 - THEN FOUR `VerplichtingRegel`s MUST be created (one per boekjaar), each
   reserving EUR 100.000 on its own boekjaar budget independently (consistent with
   REQ-VPL-004)
+
+@e2e exclude covered by tests/Unit/Service/Commitment/CommitmentMaterialisationServiceTest.php::testMultiYearFrameworkMaterialisesOneRegelPerBoekjaar (phpunit)
 
 ### Requirement: REQ-VPL-011 — Committed-vs-realised SHALL be reportable per budget line
 
@@ -250,10 +254,14 @@ and remains a deliberate imperative exception.
 - **THEN** `separationOfDuties` MUST be `true`
 - **AND** `onApprove` MUST be `advanceTransition`
 
+@e2e exclude covered by tests/Unit/Settings/CommitmentApprovalChainFragmentTest.php::testChainEnforcesSodAndAutoAdvances (phpunit)
+
 #### Scenario: Mandate-record enforcement is retained (no dead control)
 - **GIVEN** this change adds only the declarative chain
 - **THEN** `MandaatEnforcer` MUST still exist
 - **AND** the `indienen` transition MUST still reference `MandaatEnforcer::requiresApproval`
+
+@e2e exclude covered by tests/Unit/Settings/CommitmentApprovalChainFragmentTest.php::testMandateEnforcerIsRetained (phpunit)
 
 ### Requirement: A commitment's declared transitions resolve their guards and action (REQ-PCYE-001)
 

@@ -24,6 +24,7 @@ namespace OCA\Shillinq\Tests\Unit\Lifecycle\Action;
 
 use OCA\Shillinq\Lifecycle\Action\GlTransactionWriter;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -34,6 +35,8 @@ use RuntimeException;
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
 #[CoversClass(GlTransactionWriter::class)]
+#[UsesClass(\OCA\Shillinq\Lifecycle\Action\TypedFxRate::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterWrite::class)]
 final class GlTransactionWriterTest extends TestCase {
 
 	/**

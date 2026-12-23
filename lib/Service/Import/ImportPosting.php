@@ -46,6 +46,18 @@ use Throwable;
 class ImportPosting {
 
 	/**
+	 * The posting refs before anything is written.
+	 */
+	private const EMPTY_REFS = [
+		'openingJournalId'  => null,
+		'bookingJournalIds' => [],
+		'masterIds'         => [],
+		'linkedMasterIds'   => [],
+		'alreadyBooked'     => [],
+		'changedAtSource'   => [],
+	];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ObjectServiceInterface $objectService The register.
@@ -110,13 +122,9 @@ class ImportPosting {
 			return $this->failed(code: 'posting-refused', message: $e->getMessage(), findings: $findings);
 		}
 
-		$findings = $this->withMissingOpeningBalance(findings: $findings, entry: $entry, batch: $batch);
-		$booked   = $this->bookingEntries(batch: $batch);
+		$posting = $this->withBookings(posting: ['customers' => $customers, 'entry' => $entry, 'findings' => $findings], batch: $batch);
 
-		return $this->writePosting(
-			posting: ['customers' => $customers, 'entry' => $entry, 'bookings' => $booked['entries']],
-			findings: array_merge($findings, $booked['findings'])
-		);
+		return $this->writePosting(posting: $posting, findings: $posting['findings']);
 
 	}//end post()
 
@@ -154,22 +162,10 @@ class ImportPosting {
 	 * @spec openspec/changes/archive/2026-11-24-platform-administration-import/specs/administration-import-migration/spec.md
 	 */
 	private function writePosting(array $posting, array $findings): array {
-		$refs = [
-			'openingJournalId' => null,
-			'bookingJournalIds' => [],
-			'masterIds' => [],
-			'linkedMasterIds' => [],
-			'alreadyBooked' => [],
-			'changedAtSource' => [],
-		];
+		$refs = self::EMPTY_REFS;
 		try {
 			$this->writeCustomers(customers: $posting['customers'], refs: $refs);
-			$entry = $posting['entry'];
-			if ($entry !== null && $this->isBooked(subject: ['schema' => 'JournalEntry', 'record' => $entry], refs: $refs) === false) {
-				$refs['openingJournalId'] = $this->save(schema: 'JournalEntry', record: $entry, name: (string)$entry['journalNumber']);
-				$this->transitions->run(objectId: $refs['openingJournalId'], action: 'postDirect');
-			}
-
+			$this->writeOpening(entry: $posting['entry'], refs: $refs);
 			$this->writeBookings(entries: $posting['bookings'], refs: $refs);
 		} catch (Throwable $e) {
 			$this->logger->warning('ImportPosting: post refused, removing what it wrote', ['exception' => $e->getMessage()]);
@@ -180,6 +176,44 @@ class ImportPosting {
 
 		return ['failed' => false, 'postingRefs' => $refs, 'findings' => array_merge($findings, $this->sourceFindings(refs: $refs))];
 	}//end writePosting()
+
+	/**
+	 * The posting with the missing-opening-balance warning and the staged bookings' entries and findings added.
+	 *
+	 * @param array<string,mixed> $posting The customers, the opening entry (or null) and the findings so far.
+	 * @param array<string,mixed> $batch   The batch.
+	 *
+	 * @return array<string,mixed> The posting with `bookings` set and `findings` extended.
+	 *
+	 * @spec openspec/changes/ledger-booking-types/tasks.md#task-5
+	 */
+	private function withBookings(array $posting, array $batch): array {
+		$findings = $this->withMissingOpeningBalance(findings: $posting['findings'], entry: $posting['entry'], batch: $batch);
+		$booked   = $this->bookingEntries(batch: $batch);
+
+		$posting['bookings'] = $booked['entries'];
+		$posting['findings'] = array_merge($findings, $booked['findings']);
+		return $posting;
+	}//end withBookings()
+
+	/**
+	 * Save and post the opening entry unless there is none or it is already booked.
+	 *
+	 * @param array<string,mixed>|null $entry The opening entry, or null.
+	 * @param array<string,mixed>      $refs  The posting refs (by reference).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-24-platform-administration-import/specs/administration-import-migration/spec.md
+	 */
+	private function writeOpening(array|null $entry, array &$refs): void {
+		if ($entry === null || $this->isBooked(subject: ['schema' => 'JournalEntry', 'record' => $entry], refs: $refs) === true) {
+			return;
+		}
+
+		$refs['openingJournalId'] = $this->save(schema: 'JournalEntry', record: $entry, name: (string)$entry['journalNumber']);
+		$this->transitions->run(objectId: $refs['openingJournalId'], action: 'postDirect');
+	}//end writeOpening()
 
 	/**
 	 * The entries of the staged bookings and their findings; none when no booking builder is wired or transactions are out of scope.
@@ -230,16 +264,8 @@ class ImportPosting {
 	public function reverse(array $batch): array {
 		$refs      = (array)($batch['postingRefs'] ?? []);
 		$reversal  = ['reversingJournalId' => null, 'reversingBookingIds' => [], 'deletedMasterIds' => []];
-		$openingId = (string)($refs['openingJournalId'] ?? '');
 		try {
-			if ($openingId !== '') {
-				$reversal['reversingJournalId'] = $this->postReversal(batch: $batch, openingId: $openingId);
-			}
-
-			foreach ((array)($refs['bookingJournalIds'] ?? []) as $bookingId) {
-				$reversal['reversingBookingIds'][] = $this->postBookingReversal(batch: $batch, bookingId: (string)$bookingId);
-			}
-
+			$reversal = $this->withReversedEntries(batch: $batch, reversal: $reversal);
 			foreach ((array)($refs['masterIds'] ?? []) as $masterId) {
 				$this->scoped(schema: 'CustomerMaster')->deleteObject(new ObjectDeletion(uuid: (string)$masterId));
 				$reversal['deletedMasterIds'][] = (string)$masterId;
@@ -261,6 +287,32 @@ class ImportPosting {
 		return ['reversalRefs' => $reversal, 'findings' => []];
 
 	}//end reverse()
+
+	/**
+	 * The reversal with the opening entry and every booking entry reversed.
+	 *
+	 * @param array<string,mixed> $batch    The posted batch with its postingRefs.
+	 * @param array<string,mixed> $reversal The reversal refs so far.
+	 *
+	 * @return array<string,mixed>
+	 *
+	 * @throws DomainException When an entry to reverse is gone.
+	 *
+	 * @spec openspec/changes/ledger-booking-types/tasks.md#task-5
+	 */
+	private function withReversedEntries(array $batch, array $reversal): array {
+		$refs      = (array)($batch['postingRefs'] ?? []);
+		$openingId = (string)($refs['openingJournalId'] ?? '');
+		if ($openingId !== '') {
+			$reversal['reversingJournalId'] = $this->postReversal(batch: $batch, openingId: $openingId);
+		}
+
+		foreach ((array)($refs['bookingJournalIds'] ?? []) as $bookingId) {
+			$reversal['reversingBookingIds'][] = $this->postBookingReversal(batch: $batch, bookingId: (string)$bookingId);
+		}
+
+		return $reversal;
+	}//end withReversedEntries()
 
 	/**
 	 * Save and post the reversing entry of the opening entry.

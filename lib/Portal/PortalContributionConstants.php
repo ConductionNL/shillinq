@@ -556,6 +556,52 @@ trait PortalContributionConstants {
 	];
 
 	/**
+	 * A client-portal account's strip cards (prepaid hour pools, poolKind
+	 * prepaid, the strippenkaarten integriq syncs from Tempo): a pool whose
+	 * clientId is the debtor code (customerId) of the customer whose
+	 * externalReference is the account's pipelinq.clientId claim (one-hop
+	 * join). Not listable: a row the site reads for its strip-card board.
+	 * Hours used are purchasedHours minus openingBalanceHours.
+	 *
+	 * @spec openspec/changes/portal-client-strip-cards/specs/portal-contribution/spec.md
+	 *
+	 * @var array<string, mixed>
+	 */
+	private const CLIENT_STRIP_CARDS_COLLECTION = [
+		'id' => 'myStripCards',
+		'register' => 'shillinq',
+		'schema' => 'RetainerPool',
+		'scopeField' => 'clientId',
+		'scopeClaim' => self::CLIENT_SCOPE_CLAIM,
+		'via' => [
+			'register' => 'shillinq',
+			'schema' => 'CustomerMaster',
+			'scopeField' => 'externalReference',
+			'targetField' => 'customerId',
+			'match' => 'scopeField',
+		],
+		'filter' => ['poolKind' => ['prepaid']],
+		'label' => 'Strip cards',
+		'listable' => false,
+		'fields' => [
+			'poolId',
+			'description',
+			'purchasedHours',
+			'openingBalanceHours',
+			'lowBalanceThresholdHours',
+			'periodStart',
+			'periodEnd',
+			'status',
+			'bundles',
+		],
+		'fieldConfigs' => [
+			'purchasedHours' => ['label' => 'Hours bought'],
+			'openingBalanceHours' => ['label' => 'Hours left'],
+			'periodEnd' => ['label' => 'Valid until'],
+		],
+	];
+
+	/**
 	 * What the customer allowed Zuidwaard: her own CustomerConsent objects,
 	 * scoped by the customerMasterId claim, as rows with a state pill and the
 	 * switch for a consent she turns on and off herself (board

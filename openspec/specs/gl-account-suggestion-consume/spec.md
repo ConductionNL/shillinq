@@ -34,6 +34,8 @@ shillinq draft can be correlated by) and MUST NOT be fabricated or guessed when 
   `{id: "ext-123", ...}`
 - **THEN** the draft SHALL be updated with `docudeskExtractionId: "ext-123"`
 
+@e2e exclude covered by tests/Unit/Controller/ExtractionRequestControllerTest.php::testRequestCapturesAndPersistsExtractionId (phpunit)
+
 #### Scenario: A first-ever extraction request (no existing draft) has nothing to persist onto
 
 - **GIVEN** no shillinq draft exists yet for a `documentUri`
