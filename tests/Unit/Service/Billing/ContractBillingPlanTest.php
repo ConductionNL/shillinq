@@ -38,7 +38,7 @@ final class ContractBillingPlanTest extends TestCase {
 	 * @return void
 	 */
 	public function testSignedInMarchBillsImplementationAndTenMonths(): void {
-		$plan = ContractBillingPlan::atSigning(new DateTimeImmutable('2026-03-15 14:00'), 100.0, 2500.0, 'hosting', [12, 1]);
+		$plan = ContractBillingPlan::atSigning(['signedAt' => '2026-03-15 14:00', 'valuePerInterval' => 100.0, 'oneOffValue' => 2500.0, 'quoteKind' => 'hosting'], [12, 1]);
 
 		$this->assertCount(2, $plan);
 		$this->assertSame(['kind' => 'oneOff', 'periodStart' => '2026-03-15', 'periodEnd' => '2026-03-15', 'months' => 0, 'amount' => 2500.0], $plan[0]);
@@ -51,7 +51,7 @@ final class ContractBillingPlanTest extends TestCase {
 	 * @return void
 	 */
 	public function testSignedInDecemberBillsTheNextYearAtOnce(): void {
-		$plan = ContractBillingPlan::atSigning(new DateTimeImmutable('2026-12-10'), 100.0, 0.0, 'hosting', [12, 1]);
+		$plan = ContractBillingPlan::atSigning(['signedAt' => '2026-12-10', 'valuePerInterval' => 100.0, 'oneOffValue' => 0.0, 'quoteKind' => 'hosting'], [12, 1]);
 
 		$this->assertSame(['restOfYear', 'nextYear'], array_column($plan, 'kind'));
 		$this->assertSame(1, $plan[0]['months']);
@@ -65,7 +65,7 @@ final class ContractBillingPlanTest extends TestCase {
 	 * @return void
 	 */
 	public function testSignedOnThirtiethNovemberLeavesTheNextYearToTheRun(): void {
-		$plan = ContractBillingPlan::atSigning(new DateTimeImmutable('2026-11-30'), 50.0, 0.0, 'hosting', [12, 1]);
+		$plan = ContractBillingPlan::atSigning(['signedAt' => '2026-11-30', 'valuePerInterval' => 50.0, 'oneOffValue' => 0.0, 'quoteKind' => 'hosting'], [12, 1]);
 
 		$this->assertSame(['restOfYear'], array_column($plan, 'kind'));
 		$this->assertSame(2, $plan[0]['months']);
@@ -85,7 +85,7 @@ final class ContractBillingPlanTest extends TestCase {
 		$day = (new ContractBillingPlan($config))->billingDay();
 
 		$this->assertSame([11, 15], $day);
-		$plan = ContractBillingPlan::atSigning(new DateTimeImmutable('2026-11-20'), 10.0, 0.0, 'hosting', $day);
+		$plan = ContractBillingPlan::atSigning(['signedAt' => '2026-11-20', 'valuePerInterval' => 10.0, 'oneOffValue' => 0.0, 'quoteKind' => 'hosting'], $day);
 		$this->assertSame(['restOfYear', 'nextYear'], array_column($plan, 'kind'));
 		$this->assertSame([12, 1], ContractBillingPlan::parseDay('13-40'));
 		$this->assertSame([12, 1], ContractBillingPlan::parseDay(''));
@@ -97,7 +97,7 @@ final class ContractBillingPlanTest extends TestCase {
 	 * @return void
 	 */
 	public function testFreeHostingPlansZeroAmounts(): void {
-		$plan = ContractBillingPlan::atSigning(new DateTimeImmutable('2026-03-15'), 0.0, 0.0, 'hosting', [12, 1]);
+		$plan = ContractBillingPlan::atSigning(['signedAt' => '2026-03-15', 'valuePerInterval' => 0.0, 'oneOffValue' => 0.0, 'quoteKind' => 'hosting'], [12, 1]);
 
 		$this->assertSame(['restOfYear'], array_column($plan, 'kind'));
 		$this->assertSame(0.0, $plan[0]['amount']);
@@ -109,11 +109,11 @@ final class ContractBillingPlanTest extends TestCase {
 	 * @return void
 	 */
 	public function testBuildAndStripCardAreBilledOnce(): void {
-		$build = ContractBillingPlan::atSigning(new DateTimeImmutable('2026-06-01'), 0.0, 12500.0, 'build', [12, 1]);
+		$build = ContractBillingPlan::atSigning(['signedAt' => '2026-06-01', 'valuePerInterval' => 0.0, 'oneOffValue' => 12500.0, 'quoteKind' => 'build'], [12, 1]);
 		$this->assertSame(['oneOff'], array_column($build, 'kind'));
 		$this->assertSame(12500.0, $build[0]['amount']);
 
-		$card = ContractBillingPlan::atSigning(new DateTimeImmutable('2026-02-28'), 0.0, 3800.0, 'stripCard', [12, 1]);
+		$card = ContractBillingPlan::atSigning(['signedAt' => '2026-02-28', 'valuePerInterval' => 0.0, 'oneOffValue' => 3800.0, 'quoteKind' => 'stripCard'], [12, 1]);
 		$this->assertSame(['oneOff'], array_column($card, 'kind'));
 		$this->assertSame('2027-02-28', $card[0]['validUntil']);
 	}//end testBuildAndStripCardAreBilledOnce()

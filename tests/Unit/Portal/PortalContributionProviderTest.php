@@ -274,7 +274,7 @@ class PortalContributionProviderTest extends TestCase {
 			$this->assertSame(array_column($listable, 'id'), array_column($listPages, 'id'), $audience);
 			// A collection that is not listable only stands on the details page,
 			// or, for a client, is a row the site reads (its payment term).
-			$unlisted = ['customer' => ['myCustomerLine', 'myContact', 'myBilling', 'myConsents'], 'client' => ['myBilling']];
+			$unlisted = ['customer' => ['myCustomerLine', 'myContact', 'myBilling', 'myConsents'], 'client' => ['myBilling', 'myStripCards']];
 			$this->assertSame($unlisted[$audience] ?? [], array_values(array_diff(array_column($manifest['collections'], 'id'), array_column($listable, 'id'))), $audience);
 
 
@@ -1160,14 +1160,14 @@ class PortalContributionProviderTest extends TestCase {
 
 		self::assertIsArray(actual: $manifest);
 		self::assertSame(expected: 'Facturen', actual: $manifest['label']);
-		self::assertSame(expected: ['salesInvoices', 'paymentRequests', 'myBilling'], actual: array_column($manifest['collections'], 'id'));
+		self::assertSame(expected: ['salesInvoices', 'paymentRequests', 'myBilling', 'myStripCards'], actual: array_column($manifest['collections'], 'id'));
 		$join = ['register' => 'shillinq', 'schema' => 'CustomerMaster', 'scopeField' => 'externalReference', 'targetField' => 'id', 'match' => 'scopeField'];
 		foreach (array_slice($manifest['collections'], 0, 2) as $collection) {
 			self::assertSame(expected: 'pipelinq.clientId', actual: $collection['scopeClaim']);
 			self::assertSame(expected: $join, actual: $collection['via']);
 		}
 
-		self::assertSame(expected: ['customerId', 'debtor.customerMasterId', 'externalReference'], actual: array_column($manifest['collections'], 'scopeField'));
+		self::assertSame(expected: ['customerId', 'debtor.customerMasterId', 'externalReference', 'clientId'], actual: array_column($manifest['collections'], 'scopeField'));
 		self::assertSame(expected: [], actual: $manifest['actions']);
 		self::assertSame(expected: ['salesInvoices', 'paymentRequests'], actual: array_column($manifest['pages'], 'id'));
 	}//end testTheClientManifestListsTheLinkedClientsInvoicesReadOnly()
@@ -1196,6 +1196,45 @@ class PortalContributionProviderTest extends TestCase {
 		self::assertSame(expected: 'Betaaltermijn', actual: $billing[0]['fieldConfigs']['paymentTermDays']['label']);
 		self::assertSame(expected: '{value} dagen', actual: $billing[0]['fieldConfigs']['paymentTermDays']['template']);
 	}//end testTheClientManifestReadsItsOwnPaymentTerm()
+
+	/**
+	 * A client-portal account reads its own strip cards: the prepaid pools
+	 * whose clientId is the debtor code of the customer whose
+	 * externalReference is its pipelinq.clientId claim, read only, as rows the
+	 * site reads (no page of their own), in Dutch.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/portal-client-strip-cards/specs/portal-contribution/spec.md
+	 */
+	public function testTheClientManifestReadsItsOwnStripCards(): void {
+		$manifest = $this->provider->getContribution(subject: ['audience' => 'client']);
+		$cards    = array_values(array_filter($manifest['collections'], static fn (array $collection): bool => $collection['id'] === 'myStripCards'));
+
+		self::assertCount(expectedCount: 1, haystack: $cards);
+		self::assertSame(expected: 'RetainerPool', actual: $cards[0]['schema']);
+		self::assertSame(expected: 'clientId', actual: $cards[0]['scopeField']);
+		self::assertSame(expected: 'pipelinq.clientId', actual: $cards[0]['scopeClaim']);
+		self::assertSame(
+			expected: ['register' => 'shillinq', 'schema' => 'CustomerMaster', 'scopeField' => 'externalReference', 'targetField' => 'customerId', 'match' => 'scopeField'],
+			actual: $cards[0]['via']
+		);
+		self::assertSame(expected: ['poolKind' => ['prepaid']], actual: $cards[0]['filter']);
+		self::assertFalse(condition: $cards[0]['listable']);
+		self::assertContains(needle: 'purchasedHours', haystack: $cards[0]['fields']);
+		self::assertContains(needle: 'openingBalanceHours', haystack: $cards[0]['fields']);
+		self::assertContains(needle: 'periodEnd', haystack: $cards[0]['fields']);
+		self::assertSame(expected: 'Strippenkaarten', actual: $cards[0]['label']);
+		self::assertSame(expected: 'Uren gekocht', actual: $cards[0]['fieldConfigs']['purchasedHours']['label']);
+		self::assertSame(expected: 'Uren over', actual: $cards[0]['fieldConfigs']['openingBalanceHours']['label']);
+		self::assertSame(expected: 'Geldig tot', actual: $cards[0]['fieldConfigs']['periodEnd']['label']);
+
+		// No other audience reads them.
+		foreach (['customer', 'supplier', 'accountant', 'parent', 'employer'] as $audience) {
+			$other = $this->provider->getContribution(subject: ['audience' => $audience]);
+			self::assertNotContains(needle: 'myStripCards', haystack: array_column($other['collections'], 'id'), message: $audience);
+		}
+	}//end testTheClientManifestReadsItsOwnStripCards()
 
 	/**
 	 * A parent can answer the voluntary reminder with "I will not pay": the

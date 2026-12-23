@@ -1954,7 +1954,14 @@
         "Opening Balance Hours": "Beginsaldo (uren)",
         "Purchased Hours": "Gekochte uren",
         "Contracted seats": "Gecontracteerde licenties",
-        "Contracted storage": "Gecontracteerde opslag"
+        "Contracted storage": "Gecontracteerde opslag",
+        "Page limit": "Paginalimiet",
+        "Source cursor": "Broncursor",
+        "Source cursor reached": "Bereikte broncursor",
+        "Staging findings": "Bevindingen van de voorbereiding",
+        "Strip cards": "Strippenkaarten",
+        "Hours bought": "Uren gekocht",
+        "Hours left": "Uren over"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

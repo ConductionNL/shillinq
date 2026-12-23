@@ -99,6 +99,8 @@ an operator NRV-per-SKU map. LIFO SHALL NOT be implemented (IAS 2.25).
 - **WHEN** the NRV equals or exceeds the carrying unit cost
 - **THEN** nothing is posted, no snapshot is changed, and `writeDownCents` is 0 (inventory is never written up)
 
+@e2e exclude covered by tests/Unit/Service/NrvWriteDownServiceTest.php::testNoWriteDownWhenNrvAboveCost (phpunit)
+
 ### Requirement: Every inventory adjustment posting SHALL be balanced
 
 The system SHALL provide `OCA\Shillinq\Service\InventoryGlAdjustmentPoster` that materialises a

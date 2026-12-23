@@ -326,6 +326,8 @@ by a sub-ledger SHALL NOT be refused by this check.
 - THEN the post is refused with a message naming 1100 Debiteuren as the receivables control account
 - AND the entry stays in draft
 
+@e2e exclude covered by tests/Unit/Lifecycle/PostingGuardsThroughAdapterTest.php::testAManualJournalEntryOnAControlAccountIsRefusedNamingIt (phpunit)
+
 #### Scenario: A posted sales invoice still books receivables
 
 @e2e exclude covered by tests/Unit/Lifecycle/Action/MaterialiseGlTransactionActionTest.php::testAnIssuedSalesInvoiceBooksReceivablesRevenueAndVat (phpunit)

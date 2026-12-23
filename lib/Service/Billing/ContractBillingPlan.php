@@ -36,6 +36,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Service\Billing;
 
 use DateTimeImmutable;
+use Exception;
 use OCA\Shillinq\Kernel\AppIdentity;
 use OCP\IAppConfig;
 
@@ -116,57 +117,105 @@ class ContractBillingPlan {
 	 * Each entry: kind (oneOff, restOfYear, nextYear), periodStart, periodEnd,
 	 * months and amount; a strip card's one-off entry also has validUntil.
 	 *
-	 * @param DateTimeImmutable     $signedAt   When the contract was signed.
-	 * @param float                 $monthly    The monthly price.
-	 * @param float                 $oneOff     The sum billed once.
-	 * @param string                $quoteKind  hosting, build or stripCard.
+	 * @param array<string, mixed>  $contract   The contract: signedAt, valuePerInterval (monthly),
+	 *                                          oneOffValue and quoteKind (hosting, build, stripCard).
 	 * @param array{0: int, 1: int} $billingDay The yearly billing day.
 	 *
 	 * @return array<int, array<string, mixed>> The invoices, in order.
 	 *
 	 * @spec openspec/specs/recurring-invoicing/spec.md
 	 */
-	public static function atSigning(DateTimeImmutable $signedAt, float $monthly, float $oneOff, string $quoteKind, array $billingDay): array {
-		$plan  = [];
-		$day   = $signedAt->setTime(0, 0);
-		$year  = (int) $day->format('Y');
-		$month = (int) $day->format('n');
-
-		if ($oneOff > 0.0 || $quoteKind === 'build' || $quoteKind === 'stripCard') {
-			$entry = [
-				'kind'        => 'oneOff',
-				'periodStart' => $day->format('Y-m-d'),
-				'periodEnd'   => $day->format('Y-m-d'),
-				'months'      => 0,
-				'amount'      => round($oneOff, 2),
-			];
-			if ($quoteKind === 'stripCard') {
-				$entry['validUntil'] = $day->modify('+'.self::STRIP_CARD_MONTHS.' months')->format('Y-m-d');
-			}
-
-			$plan[] = $entry;
-		}
-
-		if ($monthly <= 0.0 && $quoteKind !== 'hosting') {
+	public static function atSigning(array $contract, array $billingDay): array {
+		$day     = self::signingDay(contract: $contract);
+		$monthly = self::number(value: $contract['valuePerInterval'] ?? 0);
+		$plan    = self::oneOffEntries(contract: $contract, day: $day);
+		if ($monthly <= 0.0 && ($contract['quoteKind'] ?? '') !== 'hosting') {
 			return $plan;
 		}
 
-		$months = 12 - $month + 1;
-		$plan[] = [
-			'kind'        => 'restOfYear',
-			'periodStart' => sprintf('%04d-%02d-01', $year, $month),
-			'periodEnd'   => sprintf('%04d-12-31', $year),
-			'months'      => $months,
-			'amount'      => round($monthly * $months, 2),
-		];
-
-		$runDay = $day->setDate($year, $billingDay[0], $billingDay[1]);
-		if ($day >= $runDay) {
+		$plan[] = self::restOfYear(day: $day, monthly: $monthly);
+		$year   = (int) $day->format('Y');
+		if ($day >= $day->setDate($year, $billingDay[0], $billingDay[1])) {
 			$plan[] = self::year(year: $year + 1, monthly: $monthly);
 		}
 
 		return $plan;
 	}//end atSigning()
+
+	/**
+	 * The day the contract was signed, at midnight; today when it has no readable signedAt.
+	 *
+	 * @param array<string, mixed> $contract The contract.
+	 *
+	 * @return DateTimeImmutable The signing day.
+	 */
+	private static function signingDay(array $contract): DateTimeImmutable {
+		try {
+			$day = new DateTimeImmutable((string) ($contract['signedAt'] ?? 'today'));
+		} catch (Exception) {
+			$day = new DateTimeImmutable('today');
+		}
+
+		return $day->setTime(0, 0);
+	}//end signingDay()
+
+	/**
+	 * The one-off invoice at signing, when the contract has a one-off part or is a build or strip card.
+	 *
+	 * @param array<string, mixed> $contract The contract.
+	 * @param DateTimeImmutable    $day      The signing day.
+	 *
+	 * @return array<int, array<string, mixed>> No entry or one.
+	 */
+	private static function oneOffEntries(array $contract, DateTimeImmutable $day): array {
+		$kind   = (string) ($contract['quoteKind'] ?? '');
+		$oneOff = self::number(value: $contract['oneOffValue'] ?? 0);
+		if ($oneOff <= 0.0 && in_array($kind, ['build', 'stripCard'], true) === false) {
+			return [];
+		}
+
+		$date  = $day->format('Y-m-d');
+		$entry = ['kind' => 'oneOff', 'periodStart' => $date, 'periodEnd' => $date, 'months' => 0, 'amount' => round($oneOff, 2)];
+		if ($kind === 'stripCard') {
+			$entry['validUntil'] = $day->modify('+'.self::STRIP_CARD_MONTHS.' months')->format('Y-m-d');
+		}
+
+		return [$entry];
+	}//end oneOffEntries()
+
+	/**
+	 * The monthly part for the rest of the signing year: the signing month up to December.
+	 *
+	 * @param DateTimeImmutable $day     The signing day.
+	 * @param float             $monthly The monthly price.
+	 *
+	 * @return array<string, mixed> The invoice.
+	 */
+	private static function restOfYear(DateTimeImmutable $day, float $monthly): array {
+		$months = 13 - (int) $day->format('n');
+		return [
+			'kind'        => 'restOfYear',
+			'periodStart' => $day->format('Y-m-01'),
+			'periodEnd'   => $day->format('Y-12-31'),
+			'months'      => $months,
+			'amount'      => round($monthly * $months, 2),
+		];
+	}//end restOfYear()
+
+	/**
+	 * A number, or 0.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return float The number.
+	 */
+	private static function number(mixed $value): float {
+		if (is_numeric($value) === true) {
+			return (float) $value;
+		}
+
+		return 0.0;
+	}//end number()
 
 	/**
 	 * Whether today is the yearly billing day.
