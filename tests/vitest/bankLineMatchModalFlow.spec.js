@@ -514,3 +514,114 @@ describe('BankLineMatchModal rendered', () => {
 		expect(withVat).toMatch(/data-testid="bank-line-match-error"[^>]*>Too large/)
 	})
 })
+
+describe('BankLineMatchModal VAT codes (ledger-booking-types 8.5b2)', () => {
+	const CODES = [
+		{
+			code: 'high-out',
+			name: 'Hoog verkoop',
+			rate: 21,
+			direction: 'output',
+			ledgerId: 'acc-1510',
+		},
+		{
+			code: 'high-in',
+			name: 'Hoog inkoop',
+			rate: 21,
+			direction: 'input',
+			ledgerId: 'acc-1520',
+		},
+		{ code: 'low-out', rate: 9, direction: 'output' },
+		{ code: 'zero', name: 'Nul', rate: 0, direction: 'none' },
+		{
+			code: 'rc-eu',
+			rate: 21,
+			direction: 'output',
+			ledgerId: 'acc-1510',
+			reverseCharge: true,
+			reverseChargeLedgerId: 'acc-1530',
+		},
+		{
+			code: 'old-out',
+			rate: 21,
+			direction: 'output',
+			ledgerId: 'acc-1510',
+			active: false,
+		},
+		{
+			code: 'other-out',
+			rate: 21,
+			direction: 'output',
+			ledgerId: 'acc-9',
+			administrationId: 'adm-2',
+		},
+	]
+
+	beforeEach(() => {
+		vi.clearAllMocks()
+	})
+
+	it('offers the linked codes of the line direction and administration', () => {
+		const view = modal({ line: LINE, vatCodes: CODES })
+
+		expect(view.vatCodeOptions).toEqual([
+			{ value: 'high-out', label: 'Hoog verkoop (21%)' },
+			{ value: 'zero', label: 'Nul (0%)' },
+		])
+		expect(
+			modal({
+				line: { ...LINE, amount: -121 },
+				vatCodes: CODES,
+			}).vatCodeOptions.map((o) => o.value),
+		).toEqual(['high-in', 'zero'])
+	})
+
+	it('sends the chosen code instead of a rate and a VAT account', () => {
+		const view = modal({
+			line: LINE,
+			tab: 'ledger',
+			vatCodes: CODES,
+			account: { value: '8000' },
+			vatCode: { value: 'high-out' },
+			description: 'Kassa',
+		})
+
+		expect(view.matchBody()).toEqual({
+			ledgerAccount: {
+				accountNumber: '8000',
+				vatCode: 'high-out',
+				description: 'Kassa',
+			},
+		})
+		expect(view.canConfirm).toBe(true)
+	})
+
+	it('reads the codes and keeps the rate choice when the read fails', async () => {
+		axios.get.mockResolvedValueOnce({ data: { results: CODES } })
+		const view = modal({ line: LINE })
+		await view.loadVatCodes()
+		expect(view.vatCodes).toHaveLength(CODES.length)
+		expect(axios.get.mock.calls[0][0]).toBe(
+			'/index.php/apps/openregister/api/objects/shillinq/VatCode',
+		)
+
+		axios.get.mockRejectedValueOnce(new Error('down'))
+		await view.loadVatCodes()
+		expect(view.vatCodes).toEqual([])
+		expect(view.vatCodeOptions).toEqual([])
+	})
+
+	it('renders the VAT code select when codes are on offer, the rate select otherwise', async () => {
+		const withCodes = await render({
+			line: LINE,
+			tab: 'ledger',
+			vatCodes: CODES,
+		})
+		expect(withCodes).toContain('bank-line-match-vat-code')
+		expect(withCodes).not.toContain('bank-line-match-vat-rate')
+
+		const without = await render({ line: LINE, tab: 'ledger', vatCodes: [] })
+		expect(without).toContain('bank-line-match-vat-rate')
+		expect(without).not.toContain('bank-line-match-vat-code')
+	})
+})
