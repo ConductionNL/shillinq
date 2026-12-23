@@ -204,3 +204,19 @@ An ImportBatch MUST be able to store `sourceCursor` (the highest source mutation
 - **GIVEN** an accounting-source batch with a `pageLimit` whose one page completes the source
 - **WHEN** it is staged
 - **THEN** it has no incomplete finding
+
+### Requirement: REQ-AIM-015 — A staged batch SHALL keep its outcome, and an accounting-source batch's idempotency key SHALL include its cursor range
+
+Staging MUST store the findings it produced on the ImportBatch (`findings`), and for an accounting-source batch the cursor its read reached (`sourceCursorReached`), so a run's outcome lives on the batch and not only in a log. The idempotency key of an accounting-source batch MUST hash its cursor range (from `sourceCursor` to `sourceCursorReached`) besides administration, files and scope, so two pages of one administration never share a key; the same page staged twice keeps the same key. A file batch's key is unchanged.
+
+#### Scenario: A staged accounting-source page keeps its findings and the cursor it reached
+@e2e exclude covered by PHPUnit
+- **GIVEN** an accounting-source batch with `sourceCursor` 500 and `pageLimit` 25 whose page ends at mutation 525
+- **WHEN** it is staged
+- **THEN** the batch stores the incomplete finding in `findings` and 525 in `sourceCursorReached`
+
+#### Scenario: Two pages get different keys
+@e2e exclude covered by PHPUnit
+- **GIVEN** two accounting-source batches of one administration, one covering cursors 0 to 25 and one 25 to 50
+- **WHEN** their idempotency keys are computed
+- **THEN** the keys differ, and the first batch's key computed again is the same
