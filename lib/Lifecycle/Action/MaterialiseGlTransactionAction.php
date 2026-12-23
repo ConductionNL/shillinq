@@ -89,7 +89,6 @@ use OCA\Shillinq\Service\Ledger\DeductibleShareSplitter;
 use OCA\Shillinq\Service\Treasury\FxAtBookingResolver;
 use OCA\Shillinq\Service\Vat\VatLineStamper;
 use OCA\Shillinq\Support\RegisterSlug;
-use OCA\Shillinq\Support\RegisterWrite;
 use OCP\IAppConfig;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
@@ -166,13 +165,6 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 	 * @var string
 	 */
 	private const PASS_THROUGH = 'pass-through';
-
-	/**
-	 * The dimension codes a source line hands on to its GL line, under the GL line's own names.
-	 *
-	 * @var list<string>
-	 */
-	private const LINE_DIMENSIONS = ['costCenterCode', 'costCarrierCode', 'projectCode'];
 
 	/**
 	 * The tariff, box and VAT split, built on first use.
@@ -292,7 +284,7 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 
 		$sourceId = $this->sourceIdOf(source: $objectData, schema: $sourceSchema);
 		$sourceReference = $sourceSchema . ':' . $sourceId;
-		$existing = $this->findExistingTransaction(sourceReference: $sourceReference);
+		$existing = $this->ledgerWriter()->find(sourceReference: $sourceReference);
 		if ($existing !== '') {
 			$objectData['glTransactionId'] = $existing;
 			return $this->withBackReference(
@@ -323,7 +315,7 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 		$header['periodId'] = $this->periodId(object: $objectData, postingDate: (string)$header['postingDate']);
 		$header = (new PostingStamps())->applyNow(transaction: $header, user: $this->actor());
 
-		$objectData['glTransactionId'] = $this->write(header: $header, lines: $lines, sourceId: $sourceId);
+		$objectData['glTransactionId'] = $this->ledgerWriter()->write(header: $header, lines: $lines, sourceId: $sourceId);
 		return $this->withBackReference(
 			source: $objectData,
 			reference: ['schema' => $sourceSchema, 'parameters' => $parameters, 'transactionId' => $objectData['glTransactionId']]
@@ -460,7 +452,7 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 			// The line's cost centre, cost carrier and project reach the GL
 			// line (ledger-booking-rules: restrictions and segment reports read
 			// them; ledger-journal-line-dimensions REQ-LJD-001).
-			foreach (self::LINE_DIMENSIONS as $dimension) {
+			foreach (GlTransactionWriter::LINE_DIMENSIONS as $dimension) {
 				if ((string)($line[$dimension] ?? '') !== '') {
 					$mapped[$dimension] = (string)$line[$dimension];
 				}
@@ -523,7 +515,7 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 		}
 
 		// The shares keep the line's dimensions and typed rate.
-		$carried = array_intersect_key($mapped, array_flip(self::LINE_DIMENSIONS)) + TypedFxRate::fieldsOf(line: $line);
+		$carried = array_intersect_key($mapped, array_flip(GlTransactionWriter::LINE_DIMENSIONS)) + TypedFxRate::fieldsOf(line: $line);
 		return array_map(static fn (array $posting): array => $posting + $carried, $out);
 	}//end splitJournalLine()
 
@@ -1180,145 +1172,6 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 	}//end assertBalanced()
 
 	/**
-	 * Write the transaction and its lines; undo the header when a line fails,
-	 * so a failed post leaves no half-written transaction behind.
-	 *
-	 * @param array<string,mixed> $header The GLTransaction header.
-	 * @param list<array<string,mixed>> $lines The normalised lines.
-	 * @param string $sourceId The source id, for the log.
-	 *
-	 * @return string The new GLTransaction id.
-	 */
-	private function write(array $header, array $lines, string $sourceId): string {
-		$writes = new RegisterWrite(register: $this->register());
-		$transactionId = $this->idOf(
-			saved: $this->objectService->saveObject(
-				object: $header,
-				options: $writes->saveOptions(schema: 'GLTransaction')
-			)->jsonSerialize()
-		);
-		if ($transactionId === '') {
-			throw new RuntimeException(sprintf('The ledger transaction for %s was not saved.', (string)$header['sourceReference']));
-		}
-
-		$written = [];
-		try {
-			foreach ($lines as $index => $line) {
-				$row = self::lineRow(line: $line, header: $header, context: ['transactionId' => $transactionId, 'lineNumber' => ($index + 1)]);
-
-				$written[] = $this->idOf(
-					saved: $this->objectService->saveObject(
-						object: $row,
-						options: $writes->saveOptions(schema: 'GLLine')
-					)->jsonSerialize()
-				);
-			}//end foreach
-		} catch (\Throwable $e) {
-			$this->rollBack(transactionId: $transactionId, lineIds: $written);
-			$this->logger->error(
-				'MaterialiseGlTransactionAction: a GL line failed; the transaction was withdrawn',
-				['sourceId' => $sourceId, 'transactionId' => $transactionId, 'exception' => $e->getMessage()]
-			);
-			throw new RuntimeException(message: 'The ledger transaction could not be written: ' . $e->getMessage(), previous: $e);
-		}//end try
-
-		return $transactionId;
-	}//end write()
-
-	/**
-	 * The GLLine row for one normalised line: the fixed columns, then each optional column the line carries.
-	 *
-	 * @param array<string,mixed> $line    The normalised line.
-	 * @param array<string,mixed> $header  The GLTransaction header.
-	 * @param array<string,mixed> $context The transaction id and the 1-based line number.
-	 *
-	 * @return array<string,mixed> The row to save.
-	 */
-	private static function lineRow(array $line, array $header, array $context): array {
-		$row = [
-			'transactionId' => $context['transactionId'],
-			'lineNumber' => $context['lineNumber'],
-			'accountNumber' => (string)$line['accountNumber'],
-			'side' => (string)$line['side'],
-			'amount' => round(((int)$line['cents'] / 100), 2),
-			'currency' => (string)$header['currency'],
-			'periodId' => (string)$header['periodId'],
-			'administrationId' => (string)$header['administrationId'],
-			'description' => (string)($line['description'] ?? ''),
-		];
-		foreach ([...self::LINE_DIMENSIONS, 'vatTariffCode', 'vatReturnBox', 'vatAmountKind', 'taxTreatment'] as $column) {
-			if (isset($line[$column]) === true) {
-				$row[$column] = (string)$line[$column];
-			}
-		}
-
-		$row = array_merge($row, TypedFxRate::columnsOf(line: $line));
-
-		if (isset($line['subLedgerType']) === true) {
-			$row['subLedgerType'] = (string)$line['subLedgerType'];
-			$row['subLedgerRef'] = (string)$line['subLedgerRef'];
-		}
-
-		return $row;
-	}//end lineRow()
-
-	/**
-	 * Remove a partially written transaction and its lines, best effort.
-	 *
-	 * @param string $transactionId The GLTransaction id.
-	 * @param list<string> $lineIds The GLLine ids already written.
-	 *
-	 * @return void
-	 */
-	private function rollBack(string $transactionId, array $lineIds): void {
-		$writes = new RegisterWrite(register: $this->register());
-		foreach (array_filter($lineIds) as $lineId) {
-			try {
-				$this->objectService->deleteObject(
-					$writes->deletion(uuid: $lineId, schema: 'GLLine')
-				);
-			} catch (\Throwable $e) {
-				$this->logger->error('MaterialiseGlTransactionAction: could not withdraw GL line ' . $lineId, ['exception' => $e->getMessage()]);
-			}
-		}
-
-		try {
-			$this->objectService->deleteObject(
-				$writes->deletion(uuid: $transactionId, schema: 'GLTransaction')
-			);
-		} catch (\Throwable $e) {
-			$this->logger->error('MaterialiseGlTransactionAction: could not withdraw GL transaction ' . $transactionId, ['exception' => $e->getMessage()]);
-		}
-	}//end rollBack()
-
-	/**
-	 * The id of a GLTransaction already booked for this source, or ''.
-	 *
-	 * @param string $sourceReference `<Schema>:<id>`.
-	 *
-	 * @return string
-	 */
-	private function findExistingTransaction(string $sourceReference): string {
-		$rows = $this->objectService
-			->setRegister($this->register())
-			->setSchema('GLTransaction')
-			->findAll(['filters' => ['sourceReference' => $sourceReference], 'limit' => 1]);
-
-		foreach ($rows as $row) {
-			$data = $row;
-			if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
-				$data = $row->jsonSerialize();
-			}
-
-			if (is_array($data) === true && ($data['sourceReference'] ?? null) === $sourceReference) {
-				return $this->idOf(saved: $data);
-			}
-		}
-
-		return '';
-	}//end findExistingTransaction()
-
-	/**
 	 * The fiscal period id: the source's own, else YYYY-MM of the posting date.
 	 *
 	 * @param array<string,mixed> $object The source.
@@ -1355,21 +1208,6 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 	}//end cents()
 
 	/**
-	 * The id of a saved or found object.
-	 *
-	 * @param mixed $saved The serialised object.
-	 *
-	 * @return string
-	 */
-	private function idOf(mixed $saved): string {
-		if (is_array($saved) === false) {
-			return '';
-		}
-
-		return (string)($saved['id'] ?? ($saved['@self']['id'] ?? ''));
-	}//end idOf()
-
-	/**
 	 * A configured account number, falling back to the RGS 3.5 MKB default.
 	 *
 	 * @param string $key The app-config key.
@@ -1398,6 +1236,15 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 
 		return $user->getUID();
 	}//end actor()
+
+	/**
+	 * The writer of GLTransactions and their lines in this app's register.
+	 *
+	 * @return GlTransactionWriter
+	 */
+	private function ledgerWriter(): GlTransactionWriter {
+		return new GlTransactionWriter(objectService: $this->objectService, logger: $this->logger, register: $this->register());
+	}//end ledgerWriter()
 
 	/**
 	 * The configured register slug.

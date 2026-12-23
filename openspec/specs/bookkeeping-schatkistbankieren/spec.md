@@ -126,6 +126,8 @@ Schema.org annotation: custom (`schatkist:BankingRule`).
 - **WHEN** an operator attempts to activate it without approval
 - **THEN** the activation MUST fail with an "approval required" error.
 
+@e2e exclude covered by tests/Unit/Lifecycle/ComplianceValidatorTest.php::testApprovalRequiredFailureBlocksActivation (phpunit)
+
 ### REQ-SCHATKIST-004: `TreasuryAccount` SHALL declare a declarative draft → configured → active → monitored → compliant lifecycle
 
 `TreasuryAccount` MUST declare an `x-openregister-lifecycle` block with

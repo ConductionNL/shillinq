@@ -426,11 +426,11 @@ final class PipelinqContactAdapterTransportCasesTest extends TestCase {
 			cache: $this->cache(),
 		);
 
-		$started = microtime(true);
+		$started = hrtime(true);
 		$contact = $adapter->getContact(externalId: 'c9');
 
 		self::assertSame('Later', $contact->legalName);
-		self::assertGreaterThanOrEqual(0.9, microtime(true) - $started);
+		self::assertGreaterThanOrEqual(0.9, (hrtime(true) - $started) / 1e9);
 
 	}//end testWithoutASleeperTheBackoffReallySleeps()
 }//end class
