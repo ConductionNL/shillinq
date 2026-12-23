@@ -563,6 +563,14 @@
     [
         "registerEventListener",
         [
+            "'OCP\\\\AppFramework\\\\Http\\\\Events\\\\BeforeTemplateRenderedEvent'",
+            "'OCA\\\\Shillinq\\\\Listener\\\\SetupStatusStateListener'",
+            "0"
+        ]
+    ],
+    [
+        "registerEventListener",
+        [
             "'OCA\\\\OpenRegister\\\\Event\\\\ObjectCreatingEvent'",
             "'OCA\\\\Shillinq\\\\Listener\\\\FieldRequirementListener'",
             "0"

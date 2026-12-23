@@ -218,8 +218,28 @@ class PortalContributionProvider {
 			$manifest['pages'][] = $this->consentsOnDetails(group: (string)$manifest['label']);
 		}
 
+		$manifest['collections'] = array_merge($manifest['collections'], self::siteRows(audience: $audience));
+
 		return $this->inReadersLanguage(manifest: $manifest);
 	}//end getContribution()
+
+	/**
+	 * The rows a site reads for an audience, not pages of their own: a
+	 * client's payment term and strip cards.
+	 *
+	 * @param string $audience The subject's audience.
+	 *
+	 * @return list<array<string, mixed>> The collections.
+	 *
+	 * @spec openspec/changes/portal-client-strip-cards/specs/portal-contribution/spec.md
+	 */
+	private static function siteRows(string $audience): array {
+		if ($audience !== 'client') {
+			return [];
+		}
+
+		return [self::CLIENT_BILLING_COLLECTION, self::CLIENT_STRIP_CARDS_COLLECTION];
+	}//end siteRows()
 
 	/**
 	 * The bare manifest of one audience, or null for an audience shillinq
@@ -638,11 +658,14 @@ class PortalContributionProvider {
 	 * transfer, so no action is offered. Its rows are found through the
 	 * customer that carries the client's pipelinq id in `externalReference`
 	 * (one-hop join on CustomerMaster), so an account without a linked
-	 * client, or a client without such a customer, reads nothing.
+	 * client, or a client without such a customer, reads nothing. Its own
+	 * payment term (`myBilling`) is added in getContribution(), after the
+	 * pages, so it gets no page of its own.
 	 *
 	 * @return array<string, mixed> The client manifest.
 	 *
 	 * @spec openspec/changes/portal-client-invoices/specs/portal-contribution/spec.md
+	 * @spec openspec/changes/portal-client-payment-term/specs/portal-contribution/spec.md
 	 */
 	private function clientManifest(): array {
 		$manifest = self::CUSTOMER_MANIFEST;

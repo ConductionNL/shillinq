@@ -151,7 +151,7 @@ class InvoiceGenerationService implements InvoiceGenerationServiceInterface {
 		$customer = $this->findScoped(schema: 'CustomerMaster', id: $request->customerId, administrationId: $request->administrationId);
 		$days = filter_var(($customer['paymentTermDays'] ?? null), FILTER_VALIDATE_INT, ['options' => ['min_range' => 0, 'max_range' => 365]]);
 		if ($days === false) {
-			return 30;
+			return PaymentTerm::DEFAULT_DAYS;
 		}
 
 		return $days;

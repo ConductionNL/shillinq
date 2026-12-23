@@ -73,7 +73,7 @@ final class InvoiceDraft {
 	 *
 	 * @var int
 	 */
-	public int $paymentTermDays = 30;
+	public int $paymentTermDays = PaymentTerm::DEFAULT_DAYS;
 
 	/**
 	 * The line drafts.

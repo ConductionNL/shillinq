@@ -323,6 +323,39 @@ final class ImportPipelineServiceTest extends TestCase {
 	}//end testIdempotencyKeyStableAndScopeSensitive()
 
 	/**
+	 * An accounting-source batch's key includes its cursor range: two pages differ, the same page twice does not (REQ-AIM-015).
+	 *
+	 * @return void
+	 */
+	public function testAnAccountingSourceKeyIncludesTheCursorRange(): void {
+		$pipeline = $this->pipeline();
+		$first    = ['administrationId' => 'adm-x', 'sourceKind' => 'accounting-source', 'sourceCursor' => 0, 'sourceCursorReached' => 25];
+		$second   = array_merge($first, ['sourceCursor' => 25, 'sourceCursorReached' => 50]);
+
+		self::assertNotSame($pipeline->computeIdempotencyKey($first), $pipeline->computeIdempotencyKey($second));
+		self::assertSame($pipeline->computeIdempotencyKey($first), $pipeline->computeIdempotencyKey($first));
+		self::assertNotSame(
+			$pipeline->computeIdempotencyKey($first),
+			$pipeline->computeIdempotencyKey(array_merge($first, ['sourceCursorReached' => 30]))
+		);
+	}//end testAnAccountingSourceKeyIncludesTheCursorRange()
+
+	/**
+	 * A file batch's key ignores cursor fields, so existing keys stay the same.
+	 *
+	 * @return void
+	 */
+	public function testAFileBatchKeyIgnoresCursors(): void {
+		$pipeline = $this->pipeline();
+		$batch    = ['administrationId' => 'adm-x', 'sourceFiles' => [['path' => '/a.xaf']], 'scope' => []];
+
+		self::assertSame(
+			$pipeline->computeIdempotencyKey($batch),
+			$pipeline->computeIdempotencyKey(array_merge($batch, ['sourceCursor' => 9, 'sourceCursorReached' => 12]))
+		);
+	}//end testAFileBatchKeyIgnoresCursors()
+
+	/**
 	 * The due-date heuristic returns overdue for a past date, issued otherwise.
 	 *
 	 * @return void

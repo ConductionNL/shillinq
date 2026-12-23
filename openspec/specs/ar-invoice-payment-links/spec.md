@@ -83,6 +83,8 @@ abandoned payment SHALL leave a cancelled draft and nothing booked.
 - WHEN the payment is abandoned
 - THEN the draft is cancelled and no invoice is issued
 
+@e2e exclude covered by tests/Unit/Service/Payout/CounterSaleServiceTest.php::testAnAbandonedSaleIsCancelled (phpunit)
+
 ### Requirement: An administrator can hand out the sandbox checkout (REQ-RPL-007)
 
 Shillinq SHALL offer an administrator setting "Sandbox payments", off by default. While it is off, a payment integriq creates on its log provider SHALL stay dormant as REQ-RPL-002 requires. While it is on, such a payment SHALL be treated as live: the request SHALL store the checkout integriq returned and its provider payment id, so the payer can open integriq's sandbox checkout and the payment is recorded through integriq's status event like any other (REQ-RPL-003). The setting SHALL NOT change how payments on a live provider are handled.
