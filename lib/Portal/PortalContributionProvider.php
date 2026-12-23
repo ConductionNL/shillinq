@@ -218,14 +218,28 @@ class PortalContributionProvider {
 			$manifest['pages'][] = $this->consentsOnDetails(group: (string)$manifest['label']);
 		}
 
-		// A row the site reads, not a page of its own.
-		if ($audience === 'client') {
-			$manifest['collections'][] = self::CLIENT_BILLING_COLLECTION;
-			$manifest['collections'][] = self::CLIENT_STRIP_CARDS_COLLECTION;
-		}
+		$manifest['collections'] = array_merge($manifest['collections'], self::siteRows(audience: $audience));
 
 		return $this->inReadersLanguage(manifest: $manifest);
 	}//end getContribution()
+
+	/**
+	 * The rows a site reads for an audience, not pages of their own: a
+	 * client's payment term and strip cards.
+	 *
+	 * @param string $audience The subject's audience.
+	 *
+	 * @return list<array<string, mixed>> The collections.
+	 *
+	 * @spec openspec/changes/portal-client-strip-cards/specs/portal-contribution/spec.md
+	 */
+	private static function siteRows(string $audience): array {
+		if ($audience !== 'client') {
+			return [];
+		}
+
+		return [self::CLIENT_BILLING_COLLECTION, self::CLIENT_STRIP_CARDS_COLLECTION];
+	}//end siteRows()
 
 	/**
 	 * The bare manifest of one audience, or null for an audience shillinq
