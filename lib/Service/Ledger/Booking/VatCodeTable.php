@@ -24,6 +24,8 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Service\Ledger\Booking;
 
+use InvalidArgumentException;
+
 /**
  * The VAT codes a booking may use, keyed by code, and the codes that cannot book yet.
  *
@@ -53,6 +55,48 @@ final class VatCodeTable {
 
 		return ['codes' => $table['codes'], 'unlinked' => array_keys(array: $table['unlinked'])];
 	}//end fromObjects()
+
+	/**
+	 * The one linked VAT code that applies a tariff in a direction: how a native line, which names a tariff, finds its code.
+	 *
+	 * A code with direction `none` books no VAT and applies in either direction.
+	 *
+	 * @param array<string,array<string,mixed>>          $codes The linked codes, as fromObjects answers them under `codes`.
+	 * @param array{tariffCode:string,direction:string} $use   The tariff and `output` (sales) or `input` (purchases).
+	 *
+	 * @return string The VAT code.
+	 *
+	 * @throws InvalidArgumentException When no linked code, or more than one, applies the tariff.
+	 *
+	 * @spec openspec/changes/ledger-booking-types/specs/bookkeeping-journal-entries/spec.md
+	 */
+	public static function codeFor(array $codes, array $use): string {
+		$matching = array_keys(array: array_filter(array: $codes, callback: static fn (array $entry): bool => self::applies(entry: $entry, use: $use)));
+		if (count($matching) === 1) {
+			return (string) $matching[0];
+		}
+
+		if ($matching === []) {
+			throw new InvalidArgumentException(message: sprintf('No linked VAT code applies tariff "%s" for %s.', $use['tariffCode'], $use['direction']));
+		}
+
+		$listed  = implode(separator: ', ', array: $matching);
+		$message = sprintf('Tariff "%s" has more than one %s VAT code (%s): name the code on the line.', $use['tariffCode'], $use['direction'], $listed);
+		throw new InvalidArgumentException(message: $message);
+	}//end codeFor()
+
+	/**
+	 * Whether a code applies a tariff in a direction.
+	 *
+	 * @param array<string,mixed>                       $entry The code.
+	 * @param array{tariffCode:string,direction:string} $use   The tariff and direction.
+	 *
+	 * @return bool
+	 */
+	private static function applies(array $entry, array $use): bool {
+		$direction = (string) ($entry['direction'] ?? 'none');
+		return ($entry['tariffCode'] ?? '') === $use['tariffCode'] && ($direction === $use['direction'] || $direction === 'none');
+	}//end applies()
 
 	/**
 	 * Add one object to the table, replacing an earlier code of the same name.
@@ -130,8 +174,9 @@ final class VatCodeTable {
 		$entry = [
 			'code'      => (string) $object['code'],
 			'rate'      => (float) ($object['rate'] ?? 0),
-			'direction' => (string) ($object['direction'] ?? 'none'),
-			'ledgerId'  => ($object['ledgerId'] ?? null),
+			'direction'  => (string) ($object['direction'] ?? 'none'),
+			'ledgerId'   => ($object['ledgerId'] ?? null),
+			'tariffCode' => (string) ($object['tariffCode'] ?? ''),
 		];
 		if (($object['reverseCharge'] ?? false) === true) {
 			$entry['reverseChargeLedgerId'] = (string) $object['reverseChargeLedgerId'];

@@ -24,6 +24,7 @@ namespace OCA\Shillinq\Tests\Unit\Service\Ledger\Booking;
 
 use OCA\Shillinq\Service\Ledger\Booking\BookingJournal;
 use OCA\Shillinq\Service\Ledger\Booking\VatCodeTable;
+use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
@@ -139,5 +140,54 @@ final class VatCodeTableTest extends TestCase {
 
 		$flat = array_map(static fn (array $l): string => $l['ledgerId'].' '.$l['side'].' '.$l['amount'], $lines);
 		$this->assertSame(['revenue credit 1000000', 'vat-output credit 210000', 'ar debit 1210000'], $flat);
+	}
+
+	/**
+	 * A native line's tariff and direction find the one linked seed code; exempt books no VAT and applies both ways.
+	 *
+	 * @return void
+	 */
+	public function testATariffAndDirectionFindTheirCode(): void {
+		$codes = VatCodeTable::fromObjects(self::linkedSeed())['codes'];
+
+		$this->assertSame('high-sales', VatCodeTable::codeFor($codes, ['tariffCode' => 'high', 'direction' => 'output']));
+		$this->assertSame('high-purchase', VatCodeTable::codeFor($codes, ['tariffCode' => 'high', 'direction' => 'input']));
+		$this->assertSame('exempt', VatCodeTable::codeFor($codes, ['tariffCode' => 'exempt', 'direction' => 'input']));
+	}
+
+	/**
+	 * An unlinked tariff is refused, naming it.
+	 *
+	 * @return void
+	 */
+	public function testAnUnlinkedTariffIsRefused(): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('No linked VAT code applies tariff "high" for output.');
+
+		VatCodeTable::codeFor(VatCodeTable::fromObjects(self::seeded())['codes'], ['tariffCode' => 'high', 'direction' => 'output']);
+	}
+
+	/**
+	 * A tariff with two codes in one direction is refused, naming both.
+	 *
+	 * @return void
+	 */
+	public function testATariffWithTwoCodesIsRefused(): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('(eu-services-supply, eu-goods-supply)');
+
+		VatCodeTable::codeFor(VatCodeTable::fromObjects(self::linkedSeed())['codes'], ['tariffCode' => 'intra-eu-supply', 'direction' => 'output']);
+	}
+
+	/**
+	 * The seed with every code linked to a VAT ledger.
+	 *
+	 * @return list<array<string,mixed>>
+	 */
+	private static function linkedSeed(): array {
+		return array_map(
+			static fn (array $o): array => array_merge($o, ['ledgerId' => 'vat-'.$o['direction'], 'reverseChargeLedgerId' => 'vat-owed']),
+			self::seeded()
+		);
 	}
 }

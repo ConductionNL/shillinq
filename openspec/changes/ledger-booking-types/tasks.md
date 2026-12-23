@@ -16,7 +16,7 @@
     - [x] 7.2b The read-only command (`occ shillinq:ledger:reconcile-source <batchId> [--connection=]`, `SourceLedgerReconciliation`, `ImportBatchEntries`, `PostedBookingLines`): posted entries' lines plus `readBalances` per year through `SourceBalances` into `LedgerYearReconciliation`. The source also answers its balances as items (`balanceItems`: `ledgerRef` when it names the ledger, `code`, `balance`; integriq `eboekhouden-balances` 0.2.0), and `SourceBalances::fromAnswer` keys an item that names its ledger directly, so two ledgers sharing a code keep both balances; items without a reference are summed per code and joined as before.
 - [ ] 8. Native bookings (invoices, payments, expense claims) use the same booking types and VAT codes (design D8).
   - [x] 8.1 `BookingJournal` uses a line's stated VAT (`vatAmount`, cents) and computes it only for a line without one; tests for a cent of rounding difference.
-  - [ ] 8.2 A VAT code by tariff and direction (`VatCodeTable`), refusing a tariff without a linked code, naming the tariff.
+  - [x] 8.2 A VAT code by tariff and direction (`VatCodeTable::codeFor`), refusing a tariff without a linked code, naming the tariff, and a tariff with two codes in one direction (eu services and goods supply), naming both.
   - [ ] 8.3 ARInvoice: a booking builder (type 2) and a golden parity test against `mapArInvoice` (lines, charges, allowances, down payment, credit note, FX); switch the `issue` declaration once it holds.
   - [ ] 8.4 APInvoice (type 1) and ExpenseClaimEntry (type 1) the same way, with the deductible-share split applied after the journal.
   - [ ] 8.5 Bank matches: types 3 and 4 for an open item, 5 and 6 for a line without one.
