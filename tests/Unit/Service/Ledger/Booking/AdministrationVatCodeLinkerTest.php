@@ -46,10 +46,11 @@ final class AdministrationVatCodeLinkerTest extends TestCase {
 		$first = $linker->link('adm-1');
 		$second = $linker->link('adm-1');
 
-		self::assertSame(['linked' => 2, 'unlinked' => []], $first);
+		self::assertSame(['linked' => 3, 'unlinked' => []], $first);
 		self::assertSame(0, $second['linked'], 'the copies saved on the first run are the administration\'s own');
 		$label = static fn (array $code): string => $code['administrationId'].':'.$code['code'].'@'.$code['ledgerId'];
-		self::assertSame(['adm-1:high-sales@acc-1-2110', 'adm-1:low-sales@acc-1-2110'], array_map($label, $store->savedOf('VatCode')));
+		$expected = ['adm-1:high-sales@acc-1-2110', 'adm-1:low-sales@acc-1-2110', 'adm-1:high-purchase@acc-1-1230'];
+		self::assertSame($expected, array_map($label, $store->savedOf('VatCode')));
 	}//end testLinksOneAdministrationOnce()
 
 	/**
@@ -69,7 +70,7 @@ final class AdministrationVatCodeLinkerTest extends TestCase {
 	}//end testAnAdministrationWithoutTheLedgerIsReported()
 
 	/**
-	 * Two seeded sales codes, one purchase code, and two charts.
+	 * Two seeded sales codes, one purchase code, and two charts: one with both VAT ledgers, one with neither.
 	 *
 	 * @return InMemoryObjectStore
 	 */
@@ -87,6 +88,7 @@ final class AdministrationVatCodeLinkerTest extends TestCase {
 		];
 		$store->rows['Account'] = [
 			['id' => 'acc-1-2110', 'administrationId' => 'adm-1', 'accountNumber' => '2110', 'controlAccountFor' => 'vat'],
+			['id' => 'acc-1-1230', 'administrationId' => 'adm-1', 'accountNumber' => '1230', 'controlAccountFor' => 'vat'],
 			['id' => 'acc-2-1512', 'administrationId' => 'adm-2', 'accountNumber' => '1512'],
 		];
 		return $store;

@@ -57,6 +57,7 @@ final class LinkSeededVatCodesTest extends TestCase {
 		];
 		$store->rows['Account'] = [
 			['id' => 'acc-1-2110', 'administrationId' => 'adm-1', 'accountNumber' => '2110', 'controlAccountFor' => 'vat'],
+			['id' => 'acc-1-1230', 'administrationId' => 'adm-1', 'accountNumber' => '1230', 'controlAccountFor' => 'vat'],
 			['id' => 'acc-2-1512', 'administrationId' => 'adm-2', 'accountNumber' => '1512'],
 			['id' => 'acc-3-2110', 'administrationId' => 'adm-3', 'accountNumber' => '2110', 'controlAccountFor' => 'vat'],
 		];
@@ -69,13 +70,18 @@ final class LinkSeededVatCodesTest extends TestCase {
 
 		$label = static fn (array $code): string => $code['administrationId'].':'.$code['code'].'@'.$code['ledgerId'];
 		$saved = array_map($label, $store->savedOf('VatCode'));
-		self::assertSame(['adm-1:high-sales@acc-1-2110', 'adm-1:low-sales@acc-1-2110', 'adm-3:low-sales@acc-3-2110'], $saved);
-		self::assertSame(['Shillinq: 3 VAT code(s) linked to a VAT ledger.', 'Shillinq: 0 VAT code(s) linked to a VAT ledger.'], $info);
+		$expected = ['adm-1:high-sales@acc-1-2110', 'adm-1:low-sales@acc-1-2110', 'adm-1:high-purchase@acc-1-1230', 'adm-3:low-sales@acc-3-2110'];
+		self::assertSame($expected, $saved);
+		self::assertSame(['Shillinq: 4 VAT code(s) linked to a VAT ledger.', 'Shillinq: 0 VAT code(s) linked to a VAT ledger.'], $info);
 		self::assertContains(
 			'Shillinq: VAT code high-sales of administration adm-2 is not linked: no VAT ledger carries account number 2110. Link its VAT ledger by hand.',
 			$warnings
 		);
-		self::assertCount(4, $warnings, 'adm-2 lists its two sales codes on each run');
+		self::assertContains(
+			'Shillinq: VAT code high-purchase of administration adm-3 is not linked: no VAT ledger carries account number 1230. Link its VAT ledger by hand.',
+			$warnings
+		);
+		self::assertCount(8, $warnings, 'adm-2 lists its three codes and adm-3 its purchase code on each run');
 	}//end testEachAdministrationIsLinkedOnceAndTheRestIsListed()
 
 	/**
@@ -86,7 +92,7 @@ final class LinkSeededVatCodesTest extends TestCase {
 	public function testTheStepIsNamed(): void {
 		$step = new LinkSeededVatCodes($this->settings(), $this->createMock(LoggerInterface::class), (new InMemoryObjectStore())->mock($this));
 
-		self::assertSame('Shillinq: link the sales VAT codes to each administration\'s VAT ledger', $step->getName());
+		self::assertSame('Shillinq: link the VAT codes to each administration\'s VAT ledger', $step->getName());
 	}//end testTheStepIsNamed()
 
 	/**

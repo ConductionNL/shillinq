@@ -6,9 +6,9 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The seeded sales VAT codes carry no ledger, so a sales invoice booked
+ * The seeded sales and purchase VAT codes carry no ledger, so an invoice booked
  * through the journal cannot place its VAT (ledger-booking-types D7). This
- * step gives every administration its own copy of each seeded sales code,
+ * step gives every administration its own copy of each seeded sales and purchase code,
  * linked to the VAT ledger its ledger hint names, where exactly one VAT
  * control account carries that number (D7a). A code the administration
  * already has its own copy of is left alone, so a link a bookkeeper made is
@@ -45,7 +45,7 @@ use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
- * Links each administration's sales VAT codes to its VAT ledger, once.
+ * Links each administration's sales and purchase VAT codes to its VAT ledger, once.
  *
  * @spec openspec/changes/ledger-booking-types/specs/bookkeeping-journal-entries/spec.md
  */
@@ -74,7 +74,7 @@ class LinkSeededVatCodes implements IRepairStep {
 	 * @spec openspec/changes/ledger-booking-types/tasks.md#task-8
 	 */
 	public function getName(): string {
-		return 'Shillinq: link the sales VAT codes to each administration\'s VAT ledger';
+		return 'Shillinq: link the VAT codes to each administration\'s VAT ledger';
 	}//end getName()
 
 	/**
@@ -105,17 +105,16 @@ class LinkSeededVatCodes implements IRepairStep {
 	/**
 	 * Link one administration's codes and list the ones it cannot link.
 	 *
-	 * @param IOutput             $output The repair-step output.
-	 * @param array<string,mixed> $link   The linker (`linker`), the administration (`administration`)
-	 *                                    and every VatCode (`codes`).
+	 * @param IOutput                                                                                  $output The repair-step output.
+	 * @param array{linker: AdministrationVatCodeLinker, administration: mixed, codes: list<array>} $link   The linker,
+	 *                                                                                                   the administration
+	 *                                                                                                   and every VatCode.
 	 *
 	 * @return int The number of codes linked.
 	 */
 	private function linkAdministration(IOutput $output, array $link): int {
 		$administrationId = ObjectIdentifier::resolve(saved: $link['administration']);
-		/** @var AdministrationVatCodeLinker $linker */
-		$linker = $link['linker'];
-		$result = $linker->link(administrationId: $administrationId, codes: $link['codes']);
+		$result = $link['linker']->link(administrationId: $administrationId, codes: $link['codes']);
 		foreach ($result['unlinked'] as $code => $reason) {
 			$message = sprintf('Shillinq: VAT code %s of administration %s is not linked: %s.', $code, $administrationId, $reason);
 			$output->warning($message.' Link its VAT ledger by hand.');

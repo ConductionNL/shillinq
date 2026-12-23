@@ -3,7 +3,7 @@
 /**
  * Shillinq AdministrationVatCodeLinker
  *
- * Links one administration's sales VAT codes to its VAT ledger: reads the codes and the
+ * Links one administration's sales and purchase VAT codes to its VAT ledger: reads the codes and the
  * administration's accounts, plans the links with VatCodeLedgerLinks and saves each linked
  * copy. Used by the upgrade repair step for every administration, and by chart seeding for
  * the administration just seeded, so a new administration can book VAT at once (D7a).
@@ -35,7 +35,7 @@ use OCA\Shillinq\Kernel\Support\ReadsSourceRowsInBatches;
 use OCA\Shillinq\Util\ObjectIdentifier;
 
 /**
- * Links the sales VAT codes of one administration, idempotently.
+ * Links the sales and purchase VAT codes of one administration, idempotently.
  *
  * @spec openspec/changes/ledger-booking-types/specs/bookkeeping-journal-entries/spec.md
  */

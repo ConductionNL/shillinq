@@ -3,7 +3,7 @@
 /**
  * Shillinq VatCodeLedgerLinks
  *
- * Which seeded sales VAT codes an administration can link to its VAT ledger by the code's
+ * Which seeded sales and purchase VAT codes an administration can link to its VAT ledger by the code's
  * ledger hint, and which stay unlinked (design D7a of ledger-booking-types).
  *
  * @category Service
@@ -26,7 +26,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Service\Ledger\Booking;
 
 /**
- * Plans the administration's own copies of the seeded sales VAT codes, each linked to a ledger.
+ * Plans the administration's own copies of the seeded sales and purchase VAT codes, each linked to a ledger.
  *
  * A seeded code is shared and carries no ledger (D7). For an administration it is linked
  * only when exactly one of its accounts carries the code's ledger hint as account number
@@ -64,17 +64,20 @@ final class VatCodeLedgerLinks {
 	}//end plan()
 
 	/**
-	 * Whether a seeded code is a sales code that books VAT and has no ledger yet.
+	 * Whether a seeded code books VAT on one ledger and has no ledger yet: a sales or a
+	 * purchase code with a rate. A reverse-charge code also needs the ledger the owed VAT
+	 * goes to, which no hint names, so it is left for a bookkeeper.
 	 *
 	 * @param array<string,mixed> $code The VatCode object.
 	 *
 	 * @return bool
 	 */
 	private static function needsLink(array $code): bool {
-		$unset = trim(string: (string) ($code['ledgerId'] ?? '')) === '';
-		$sales = ($code['direction'] ?? '') === 'output' && (float) ($code['rate'] ?? 0) > 0.0;
+		$unset  = trim(string: (string) ($code['ledgerId'] ?? '')) === '';
+		$books  = in_array(needle: ($code['direction'] ?? ''), haystack: ['output', 'input'], strict: true) && (float) ($code['rate'] ?? 0) > 0.0;
+		$single = ($code['reverseCharge'] ?? false) !== true;
 
-		return $unset && $sales && ($code['active'] ?? true) !== false;
+		return $unset && $books && $single && ($code['active'] ?? true) !== false;
 	}//end needsLink()
 
 	/**

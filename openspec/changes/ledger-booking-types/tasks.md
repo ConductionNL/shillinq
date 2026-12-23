@@ -31,5 +31,6 @@
       - [x] 8.3c3d2 Switch the declaration (`booking: journal` on the ARInvoice `issue` action), with the refusal naming the unlinked code (`VatCodeTable::refuseUnlinked`: only when no linked code applies the tariff; the table carries the waiting codes as `awaitingLink`).
       - [x] 8.3c3d3 Seeding links them too: `seedRgsTemplate` (shipped and office charts) and `seedLegislationPack` link the seeded administration's sales codes right after a successful seed (`AdministrationVatCodeLinker`, shared with the repair step), so a new administration books VAT at once instead of waiting for the next upgrade. The seed result reports `vatCodes` (linked count, unlinked codes with their reason); a failure is logged and never fails the seed.
   - [ ] 8.4 APInvoice (type 1) and ExpenseClaimEntry (type 1) the same way, with the deductible-share split applied after the journal.
+    - [x] 8.4a0 Setup and seeding link the seeded purchase codes too (D7a): an active input code with a rate and no reverse charge gets its own copy linked to the VAT control account its hint (1230) names. Reverse-charge codes stay for a bookkeeper. The ZZP chart has its input VAT at 1210, so its purchase codes are listed, not linked.
   - [ ] 8.5 Bank matches: types 3 and 4 for an open item, 5 and 6 for a line without one.
   - [ ] 8.6 JournalEntry `post` as type 7.

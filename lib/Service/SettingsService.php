@@ -417,7 +417,7 @@ class SettingsService implements SettingsServiceInterface {
 	}//end seedLegislationPack()
 
 	/**
-	 * Link the seeded administration's sales VAT codes to its VAT ledger after a successful
+	 * Link the seeded administration's sales and purchase VAT codes to its VAT ledger after a successful
 	 * seed, so it can book VAT at once (ledger-booking-types D7a). The result gains `vatCodes`:
 	 * how many were linked and each unlinked code with its reason. A failure is logged: the
 	 * chart is seeded either way, and the upgrade repair step links on the next run.
