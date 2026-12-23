@@ -153,7 +153,7 @@ final class SalesInvoiceJournalPostingTest extends TestCase {
 		$appConfig->method('getValueString')->willReturnCallback(static fn (string $app, string $key, string $default = ''): string => $default);
 		$action = new MaterialiseGlTransactionAction(self::objects(), $appConfig, $this->createMock(LoggerInterface::class));
 
-		return (new ReflectionMethod($action, 'arInvoicePosting'))->invoke($action, $invoice, ['sourceId' => 'inv-1', 'booking' => $booking]);
+		return (new ReflectionMethod($action, 'declaredPosting'))->invoke($action, $invoice, ['schema' => 'ARInvoice', 'sourceId' => 'inv-1', 'booking' => $booking]);
 	}
 
 	/**
