@@ -39,6 +39,7 @@ use OCA\Shillinq\Listener\ActuarialValuationApprovedListener;
 use OCA\Shillinq\Listener\DualGaapPostedListener;
 use OCA\Shillinq\Listener\CommitmentTransitionListener;
 use OCA\Shillinq\Listener\ContractObligationTaskListener;
+use OCA\Shillinq\Listener\SignedContractBillingListener;
 use OCA\Shillinq\Listener\DbaInvoiceMonitorListener;
 use OCA\Shillinq\Listener\DeepLinkRegistrationListener;
 use OCA\Shillinq\Listener\DeliveryDispatchListener;
@@ -800,6 +801,14 @@ final class ListenerRegistrar {
 			event: ObjectUpdatedEvent::class,
 			listener: WebshopOrderListener::class,
 			schemas: ['WebshopOrder']
+		);
+		// Contract flow: a signed quote's pipelinq contract gets its signing
+		// invoices. Narrowed on the schema; the listener checks the register.
+		$this->registerFilteredObjectListener(
+			dispatcher: $dispatcher,
+			event: ObjectCreatedEvent::class,
+			listener: SignedContractBillingListener::class,
+			schemas: [SignedContractBillingListener::SOURCE_SCHEMA]
 		);
 	}//end subscribe()
 }//end class
