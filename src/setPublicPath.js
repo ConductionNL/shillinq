@@ -1,5 +1,5 @@
 /* eslint-disable no-undef */
-/*
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * Copyright (C) 2026 Conduction B.V.
  *
@@ -26,6 +26,7 @@
  * nonce on any dynamically injected <script>, which is exactly what a lazy
  * chunk is.
  */
+
 import { generateFilePath } from '@nextcloud/router'
 
 __webpack_nonce__ = btoa(OC.requestToken)

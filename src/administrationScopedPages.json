@@ -346,6 +346,7 @@
 		"VATLine",
 		"VamilDepreciation",
 		"VariableConsiderationAdjustment",
+		"VatCode",
 		"VatCorrection",
 		"VatFiscalUnity",
 		"VatReturn",
