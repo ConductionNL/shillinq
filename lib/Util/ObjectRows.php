@@ -36,6 +36,37 @@ use JsonSerializable;
 final class ObjectRows {
 
 	/**
+	 * One findAll() row as its payload: an array as it is, an object through
+	 * jsonSerialize() or getObject(). A supported object whose payload is not
+	 * an array reads as no fields; anything else is null.
+	 *
+	 * @param mixed $row One row of a findAll() result.
+	 *
+	 * @return array<string,mixed>|null The payload, or null for an unsupported row.
+	 *
+	 * @spec exclude infrastructure utility with no feature requirement of its own; it is
+	 *   exercised through the features that call it
+	 */
+	public static function payload(mixed $row): ?array {
+		if (is_array($row) === true) {
+			return $row;
+		}
+
+		foreach (['jsonSerialize', 'getObject'] as $reader) {
+			if (is_object($row) === true && method_exists($row, $reader) === true) {
+				$out = $row->$reader();
+				if (is_array($out) === true) {
+					return $out;
+				}
+
+				return [];
+			}
+		}
+
+		return null;
+	}//end payload()
+
+	/**
 	 * Every row of a findAll() result as its payload, in order: an array as it
 	 * is, an entity through jsonSerialize() (which carries `id` and `@self`).
 	 * Anything else is left out; a non-iterable result reads as no rows.
