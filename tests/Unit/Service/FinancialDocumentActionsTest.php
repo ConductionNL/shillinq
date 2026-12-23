@@ -270,9 +270,7 @@ final class FinancialDocumentActionsTest extends TestCase {
 			->willReturn('inv-9');
 
 		$issued = $this->actions(['invoice.issue'], new ActionDocumentStore([]), $invoices)->issueInvoice(
-			register: 'dossiq',
-			schema: 'case',
-			objectId: self::CASE_ID,
+			host: ['register' => 'dossiq', 'schema' => 'case', 'objectId' => self::CASE_ID],
 			payload: ['amount' => 250, 'description' => 'Leges omgevingsvergunning', 'debtor' => ['name' => 'J. Jansen', 'email' => 'j.jansen@example.nl'], 'objectType' => 'case'],
 		);
 
@@ -289,9 +287,7 @@ final class FinancialDocumentActionsTest extends TestCase {
 		$invoices->expects(self::once())->method('issue')->with(self::anything(), 'adm-7', self::anything())->willReturn('inv-10');
 
 		$issued = $this->actions(['invoice.issue'], new ActionDocumentStore([]), $invoices)->issueInvoice(
-			register: 'dossiq',
-			schema: 'case',
-			objectId: self::CASE_ID,
+			host: ['register' => 'dossiq', 'schema' => 'case', 'objectId' => self::CASE_ID],
 			payload: ['administrationId' => ' adm-7 ', 'amount' => 10, 'debtor' => ['name' => 'X', 'email' => 'x@example.nl']],
 		);
 
@@ -310,7 +306,7 @@ final class FinancialDocumentActionsTest extends TestCase {
 			$invoices->expects(self::never())->method('issue');
 			$service = $this->actions($actions, new ActionDocumentStore([]), $invoices, $member);
 
-			self::assertSame($status, self::refusal(static fn () => $service->issueInvoice(register: 'dossiq', schema: 'case', objectId: self::CASE_ID, payload: $payload)), $label);
+			self::assertSame($status, self::refusal(static fn () => $service->issueInvoice(host: ['register' => 'dossiq', 'schema' => 'case', 'objectId' => self::CASE_ID], payload: $payload)), $label);
 		}
 	}//end testIssueInvoiceIsRefusedBeforeAnythingIsIssued()
 
@@ -350,7 +346,7 @@ final class FinancialDocumentActionsTest extends TestCase {
 		$service = $this->actions([], new ActionDocumentStore([]), $invoices, false, ['invoice.issue' => ['dossiq']]);
 		$payload = ['amount' => 10, 'debtor' => ['name' => 'X', 'email' => 'x@example.nl']];
 
-		self::assertSame(400, self::refusal(static fn () => $service->issueInvoice(register: 'dossiq', schema: 'case', objectId: self::CASE_ID, payload: $payload, appId: 'dossiq')), 'no administration named');
-		self::assertSame(['id' => 'inv-7'], $service->issueInvoice(register: 'dossiq', schema: 'case', objectId: self::CASE_ID, payload: $payload + ['administrationId' => ' adm-7 '], appId: 'dossiq'));
+		self::assertSame(400, self::refusal(static fn () => $service->issueInvoice(host: ['register' => 'dossiq', 'schema' => 'case', 'objectId' => self::CASE_ID], payload: $payload, appId: 'dossiq')), 'no administration named');
+		self::assertSame(['id' => 'inv-7'], $service->issueInvoice(host: ['register' => 'dossiq', 'schema' => 'case', 'objectId' => self::CASE_ID], payload: $payload + ['administrationId' => ' adm-7 '], appId: 'dossiq'));
 	}//end testAnAppIssuesAnInvoiceOnlyInTheAdministrationItNames()
 }//end class

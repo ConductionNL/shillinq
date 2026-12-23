@@ -155,7 +155,7 @@ class LoadCbsSeedsStep implements IRepairStep {
 				continue;
 			}
 
-			$outcome = $this->seedObject(objectService: $objectService, registerSlug: $registerSlug, object: $object, identity: $identity);
+			$outcome = $this->seedObject(objectService: $objectService, registerSlug: $registerSlug, object: $object);
 			$counts[$outcome]++;
 		}
 
@@ -202,15 +202,16 @@ class LoadCbsSeedsStep implements IRepairStep {
 	 *
 	 * @param object               $objectService OpenRegister's ObjectService.
 	 * @param string               $registerSlug  The register to write to.
-	 * @param array<string,mixed>  $object        The seed object.
-	 * @param array{0: string, 1: string} $identity      [schema, slug].
+	 * @param array<string,mixed>  $object        The seed object; seedIdentity() has already accepted it.
 	 *
 	 * @return string One of `seeded`, `skipped` or `failed`.
 	 *
 	 * @spec openspec/specs/app-administration/spec.md
 	 */
-	private function seedObject(object $objectService, string $registerSlug, array $object, array $identity): string {
-		[$schema, $slug] = $identity;
+	private function seedObject(object $objectService, string $registerSlug, array $object): string {
+		$self = (array)($object['@self'] ?? []);
+		$schema = (string)($self['schema'] ?? '');
+		$slug = (string)($self['slug'] ?? '');
 
 		try {
 			$existing = $objectService

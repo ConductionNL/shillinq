@@ -205,21 +205,21 @@ final class SigningConcludedListener implements IEventListener {
 		$consequence = [];
 		$updated = $this->signingService->onSigningCallback(
 			$found->object,
-			$conclusion['outcome'],
-			$conclusion['signingRequestId'],
-			null,
-			null,
-			$this->signedDocumentValue(signedDocumentRef: $conclusion['signedDocumentRef']),
-			function (array $object) use ($found, $conclusion, &$consequence): array {
-				$object = $this->applyAccountingConsequence(schema: $found->ref->schema, object: $object, outcome: $conclusion['outcome']);
-				$consequence = $this->consequence()->delta(object: $object, outcome: $conclusion['outcome']);
-				return $object;
-			},
-			// Activity object type for the REQ-RAP-006 `document_signed`
-			// event raised inside onSigningCallback(). This listener is the
-			// sole production caller, so omitting it here would leave that
-			// event permanently unemitted.
-			$found->ref->schema,
+			[
+				'outcome'             => $conclusion['outcome'],
+				'signingRequestRef'   => $conclusion['signingRequestId'],
+				'signedDocumentRef'   => $this->signedDocumentValue(signedDocumentRef: $conclusion['signedDocumentRef']),
+				'consequenceCallback' => function (array $object) use ($found, $conclusion, &$consequence): array {
+					$object = $this->applyAccountingConsequence(schema: $found->ref->schema, object: $object, outcome: $conclusion['outcome']);
+					$consequence = $this->consequence()->delta(object: $object, outcome: $conclusion['outcome']);
+					return $object;
+				},
+				// Activity object type for the REQ-RAP-006 `document_signed`
+				// event raised inside onSigningCallback(). This listener is the
+				// sole production caller, so omitting it here would leave that
+				// event permanently unemitted.
+				'subjectSchema'       => $found->ref->schema,
+			],
 		);
 
 		return [$updated, $consequence];

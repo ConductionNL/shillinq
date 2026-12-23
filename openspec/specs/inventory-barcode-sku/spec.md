@@ -243,17 +243,23 @@ MUST be implemented to support POS terminal barcode scanning.
 - **WHEN** a POS terminal calls `GET /api/barcode/lookup/5410317126589` with a valid API key
 - **THEN** the response MUST include the barcode + expanded product data, HTTP 200
 
+@e2e exclude covered by tests/Unit/Controller/BarcodeLookupControllerTest.php::testAPosTerminalWithItsApiKeyGetsTheBarcodeAndItsProduct (phpunit)
+
 #### Scenario: POS terminal scans an invalid barcode
 
 - **GIVEN** a barcode `9999999999999` does NOT exist
 - **WHEN** a POS terminal calls `GET /api/barcode/lookup/9999999999999`
 - **THEN** the response MUST be HTTP 404 Not Found
 
+@e2e exclude covered by tests/Unit/Controller/BarcodeLookupControllerTest.php::testUnknownBarcodeReturns404 (phpunit)
+
 #### Scenario: Lookup endpoint filters by UoM if provided
 
 - **GIVEN** a product has two barcodes: EAN for `EA`, GTIN-14 for `CA`
 - **WHEN** a POS calls `GET /api/barcode/lookup/15410317126586?uomCode=CA`
 - **THEN** the response MUST return the GTIN-14 barcode for the carton.
+
+@e2e exclude covered by tests/Unit/Controller/BarcodeLookupControllerTest.php::testUomFilterSelectsCarton (phpunit)
 
 ### REQ-SKU-008: Inactive barcodes SHALL NOT be returned by the lookup endpoint
 
@@ -277,6 +283,8 @@ value matches.
 - **GIVEN** an inactive barcode is updated to `isActive: true`
 - **WHEN** the lookup endpoint is called
 - **THEN** the barcode MUST now be returned successfully.
+
+@e2e exclude covered by tests/Unit/Controller/BarcodeLookupControllerTest.php::testAReactivatedBarcodeIsReturnedAgain (phpunit)
 
 ### REQ-SKU-009: Per-UoM quantity information SHALL be clearly presented in POS UI (design requirement for pipelinq)
 

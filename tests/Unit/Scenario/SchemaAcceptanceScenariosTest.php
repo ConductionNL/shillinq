@@ -292,4 +292,49 @@ class SchemaAcceptanceScenariosTest extends TestCase
         $this->assertNotSame(expected: [], actual: $errors);
         $this->assertStringContainsString(needle: 'preBufferMinutes', haystack: (string) json_encode($errors));
     }
+
+    /**
+     * A catalogue Service that satisfies every required field.
+     *
+     * @return array<string,mixed>
+     */
+    private function catalogueService(): array
+    {
+        return [
+            'serviceId'        => 'svc-1',
+            'administrationId' => 'adm-1',
+            'code'             => 'haircut',
+            'name'             => 'Haircut',
+            'duration'         => 30,
+            'prepareTime'      => 0,
+            'bufferBefore'     => 0,
+            'bufferAfter'      => 0,
+            'basePrice'        => 25.00,
+            'currency'         => 'EUR',
+            'dynamicPricing'   => false,
+            'serviceCategory'  => 'Hair',
+            'status'           => 'active',
+        ];
+    }
+
+    /**
+     * Scenarios: a salon haircut with prepare time and turnover buffer, a consultant visit with travel buffers
+     * and a non-scheduled subscription with zero duration and buffers all validate; a negative buffer does not.
+     *
+     * @return void
+     */
+    public function testServiceTimingOfASalonAConsultantAndASubscriptionValidates(): void
+    {
+        $shapes = [
+            'salon'        => ['duration' => 30, 'prepareTime' => 5, 'bufferBefore' => 0, 'bufferAfter' => 15],
+            'consultant'   => ['duration' => 60, 'prepareTime' => 0, 'bufferBefore' => 15, 'bufferAfter' => 15],
+            'subscription' => ['name' => 'Monthly Plan', 'duration' => 0, 'prepareTime' => 0, 'bufferBefore' => 0, 'bufferAfter' => 0],
+        ];
+        foreach ($shapes as $label => $shape) {
+            $this->assertSame(expected: [], actual: RegisterSchema::errors(slug: 'Service', object: $shape + $this->catalogueService()), message: $label);
+        }
+
+        $errors = RegisterSchema::errors(slug: 'Service', object: ['bufferAfter' => -1] + $this->catalogueService());
+        $this->assertStringContainsString(needle: 'bufferAfter', haystack: (string) json_encode($errors));
+    }
 }

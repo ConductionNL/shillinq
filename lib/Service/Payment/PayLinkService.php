@@ -186,29 +186,100 @@ class PayLinkService {
 			return null;
 		}
 
-		$claims = json_decode((string)self::decode(data: $parts[0]), true);
-		if (is_array($claims) === false || is_string($claims['a'] ?? null) === false || is_string($claims['i'] ?? null) === false
-			|| is_int($claims['g'] ?? null) === false
-		) {
+		$claims = $this->claims(payload: $parts[0], expectedAdministrationId: $expectedAdministrationId);
+		if ($claims === null || $this->signatureHolds(parts: $parts, claims: $claims) === false) {
 			return null;
 		}
 
-		$administrationId = $claims['a'];
-		if (preg_match(self::ID_PATTERN, $administrationId) !== 1 || preg_match(self::ID_PATTERN, $claims['i']) !== 1
-			|| ($expectedAdministrationId !== null && $expectedAdministrationId !== $administrationId)
-			|| $claims['g'] !== $this->generation(administrationId: $administrationId)
-		) {
-			return null;
-		}
-
-		$key       = $this->key(administrationId: $administrationId, generation: $claims['g']);
-		$signature = self::decode(data: $parts[1]);
-		if ($key === null || $signature === null || hash_equals(hash_hmac('sha256', $parts[0], $key, true), $signature) === false) {
-			return null;
-		}
-
-		return ['administrationId' => $administrationId, 'invoiceId' => $claims['i']];
+		return ['administrationId' => (string)$claims['a'], 'invoiceId' => (string)$claims['i']];
 	}//end verify()
+
+	/**
+	 * The claims of a token payload when they name a live pay link, or null.
+	 *
+	 * @param string      $payload                  The first token part.
+	 * @param string|null $expectedAdministrationId The administration it must belong to, or null for any.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function claims(string $payload, ?string $expectedAdministrationId): ?array {
+		$claims = json_decode((string)self::decode(data: $payload), true);
+		if (is_array($claims) === false) {
+			return null;
+		}
+
+		if ($this->acceptable(claims: $claims, expectedAdministrationId: $expectedAdministrationId) === false) {
+			return null;
+		}
+
+		return $claims;
+	}//end claims()
+
+	/**
+	 * Whether the claims have the right shape, well-formed ids, the expected
+	 * administration and the current key generation.
+	 *
+	 * @param array<string, mixed> $claims                   The decoded claims.
+	 * @param string|null          $expectedAdministrationId The administration it must belong to, or null for any.
+	 *
+	 * @return bool
+	 */
+	private function acceptable(array $claims, ?string $expectedAdministrationId): bool {
+		return $this->hasClaimShape(claims: $claims) === true
+			&& $this->idsWellFormed(claims: $claims) === true
+			&& $this->isCurrent(claims: $claims, expectedAdministrationId: $expectedAdministrationId) === true;
+	}//end acceptable()
+
+	/**
+	 * Whether the administration and invoice claims are strings and the generation an int.
+	 *
+	 * @param array<string, mixed> $claims The decoded claims.
+	 *
+	 * @return bool
+	 */
+	private function hasClaimShape(array $claims): bool {
+		$claims = array_merge(['a' => null, 'i' => null, 'g' => null], $claims);
+		return is_string($claims['a']) === true && is_string($claims['i']) === true && is_int($claims['g']) === true;
+	}//end hasClaimShape()
+
+	/**
+	 * Whether the administration and invoice claims match the id pattern.
+	 *
+	 * @param array<string, mixed> $claims The decoded claims, of the right shape.
+	 *
+	 * @return bool
+	 */
+	private function idsWellFormed(array $claims): bool {
+		return preg_match(self::ID_PATTERN, (string)$claims['a']) === 1 && preg_match(self::ID_PATTERN, (string)$claims['i']) === 1;
+	}//end idsWellFormed()
+
+	/**
+	 * Whether the claims are for the expected administration and its current key generation.
+	 *
+	 * @param array<string, mixed> $claims                   The decoded claims, of the right shape.
+	 * @param string|null          $expectedAdministrationId The administration it must belong to, or null for any.
+	 *
+	 * @return bool
+	 */
+	private function isCurrent(array $claims, ?string $expectedAdministrationId): bool {
+		$administrationId = (string)$claims['a'];
+		return ($expectedAdministrationId === null || $expectedAdministrationId === $administrationId)
+			&& $claims['g'] === $this->generation(administrationId: $administrationId);
+	}//end isCurrent()
+
+	/**
+	 * Whether the token's signature matches its payload under the key of the claims' generation.
+	 *
+	 * @param list<string>         $parts  The two token parts.
+	 * @param array<string, mixed> $claims The decoded claims, of the right shape.
+	 *
+	 * @return bool
+	 */
+	private function signatureHolds(array $parts, array $claims): bool {
+		$key       = $this->key(administrationId: (string)$claims['a'], generation: (int)$claims['g']);
+		$signature = self::decode(data: $parts[1]);
+		return $key !== null && $signature !== null && hash_equals(hash_hmac('sha256', $parts[0], $key, true), $signature) === true;
+	}//end signatureHolds()
 
 	/**
 	 * Invalidate every pay link an administration handed out.

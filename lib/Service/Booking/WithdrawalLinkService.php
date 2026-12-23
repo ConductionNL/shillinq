@@ -103,9 +103,9 @@ class WithdrawalLinkService {
 	 * @spec openspec/changes/archive/2026-11-24-sales-cancellation/tasks.md#task-3.3
 	 */
 	public function forAppointment(array $appointment): ?string {
-		$page = trim($this->appConfig->getValueString(AppIdentity::APP_ID, self::PAGE_KEY, ''));
+		$page = $this->guestPage();
 		$periodEnd = $this->withdrawals->periodEndFor(appointment: $appointment);
-		if ($page === '' || preg_match('#^https://#i', $page) !== 1 || (string)($appointment['source'] ?? '') !== 'widget' || $periodEnd === null) {
+		if ($page === null || (string)($appointment['source'] ?? '') !== 'widget' || $periodEnd === null) {
 			return null;
 		}
 
@@ -124,6 +124,20 @@ class WithdrawalLinkService {
 
 		return $page . $separator . 'withdraw=' . rawurlencode($token);
 	}//end forAppointment()
+
+	/**
+	 * The configured guest page, null when it is empty or not an https URL.
+	 *
+	 * @return string|null The guest page URL.
+	 */
+	private function guestPage(): ?string {
+		$page = trim($this->appConfig->getValueString(AppIdentity::APP_ID, self::PAGE_KEY, ''));
+		if ($page === '' || preg_match('#^https://#i', $page) !== 1) {
+			return null;
+		}
+
+		return $page;
+	}//end guestPage()
 
 	/**
 	 * The last day a withdrawal of the appointment is accepted, as Y-m-d.
@@ -160,8 +174,7 @@ class WithdrawalLinkService {
 			return null;
 		}
 
-		$signature = self::decode(data: $parts[1]);
-		if ($signature === null || hash_equals(hash_hmac('sha256', $parts[0], $key, true), $signature) === false) {
+		if (self::signedBy(key: $key, payload: $parts[0], signature: $parts[1]) === false) {
 			return null;
 		}
 
@@ -172,6 +185,20 @@ class WithdrawalLinkService {
 
 		return $claims['i'];
 	}//end verify()
+
+	/**
+	 * Whether the signature is the HMAC of the payload under the key.
+	 *
+	 * @param string $key       The signing key.
+	 * @param string $payload   The encoded payload.
+	 * @param string $signature The encoded signature.
+	 *
+	 * @return bool True when it matches.
+	 */
+	private static function signedBy(string $key, string $payload, string $signature): bool {
+		$decoded = self::decode(data: $signature);
+		return $decoded !== null && hash_equals(hash_hmac('sha256', $payload, $key, true), $decoded) === true;
+	}//end signedBy()
 
 	/**
 	 * The appointment id and expiry a payload carries, null when it carries no well-formed pair.

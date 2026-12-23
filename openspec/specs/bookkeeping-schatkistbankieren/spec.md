@@ -112,6 +112,7 @@ Schema.org annotation: custom (`schatkist:BankingRule`).
 - **THEN** the rule MUST match; **AND** a `ComplianceReport` MUST record a pass.
 
 #### Scenario: Segregation rule prevents duplicate IBANs within administration
+@e2e exclude covered by tests/Unit/Lifecycle/ComplianceValidatorTest.php::testTheDuplicateIbanDenialIsLoggedWithBothAccountsTheIbanAndTheAdministration (phpunit)
 
 - **GIVEN** a `BankingRule` with `ruleType=segregation` and `evaluationCriteria: { checkDuplicates: true }`
 - **AND** a `TreasuryAccount` with IBAN `NL91ABNA0417164300` already exists
@@ -176,6 +177,7 @@ the shape-neutral fallback per ADR-031 exception is a single-method
 the lifecycle engine.
 
 #### Scenario: Multi-criteria check passes on IBAN format + segregation
+@e2e exclude covered by tests/Unit/Lifecycle/ComplianceValidatorTest.php::testMultiCriteriaCheckPassesOnIbanFormatAndSegregation (phpunit)
 
 - **GIVEN** two active `BankingRule` records (IBAN format, segregation check)
 - **AND** a `TreasuryAccount` with valid Dutch IBAN not duplicated in the administration
@@ -183,6 +185,7 @@ the lifecycle engine.
 - **THEN** BOTH rules MUST be evaluated; the account MUST transition to `active`.
 
 #### Scenario: Multi-criteria check fails on segregation only
+@e2e exclude covered by tests/Unit/Lifecycle/ComplianceValidatorTest.php::testMultiCriteriaCheckFailsOnSegregationOnly (phpunit)
 
 - **GIVEN** two active rules (IBAN format, segregation)
 - **AND** a `TreasuryAccount` with valid IBAN but matching an existing account
@@ -395,6 +398,7 @@ default `false`). Read access SHALL be limited to the treasury officer, bookkeep
 groups.
 
 #### Scenario: A position without a business date is refused
+@e2e exclude covered by tests/Unit/Scenario/RequiredFieldRefusalScenariosTest.php::testATreasuryPositionWithoutABusinessDateIsRefused (phpunit)
 
 - **GIVEN** a treasury officer
 - **WHEN** they save a `SchatkistPosition` without `businessDate`

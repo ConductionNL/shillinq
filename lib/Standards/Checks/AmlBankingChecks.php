@@ -972,19 +972,14 @@ final class AmlBankingChecks implements CheckProvider, SeedsObjects {
 	 */
 	protected static function ofacScreened(array $o): bool {
 		$lists = ($o['listsScreened'] ?? []);
-		$listName = strtoupper((string)($o['listName'] ?? ''));
-		$screenedOfac = (strpos($listName, 'OFAC') !== false || strpos($listName, 'SDN') !== false);
-		if ($screenedOfac === false && is_array($lists) === true) {
+		$names = [(string)($o['listName'] ?? '')];
+		if (is_array($lists) === true) {
 			foreach ($lists as $list) {
-				$name = strtoupper((string)$list);
-				if (strpos($name, 'OFAC') !== false || strpos($name, 'SDN') !== false) {
-					$screenedOfac = true;
-					break;
-				}
+				$names[] = (string)$list;
 			}
 		}
 
-		if ($screenedOfac === false) {
+		if (self::namesOfacList(names: $names) === false) {
 			return false;
 		}
 
@@ -994,6 +989,24 @@ final class AmlBankingChecks implements CheckProvider, SeedsObjects {
 
 		return true;
 	}//end ofacScreened()
+
+	/**
+	 * Whether any list name denotes the OFAC or SDN list.
+	 *
+	 * @param array<int,string> $names The list names.
+	 *
+	 * @return bool
+	 */
+	private static function namesOfacList(array $names): bool {
+		foreach ($names as $name) {
+			$upper = strtoupper($name);
+			if (strpos($upper, 'OFAC') !== false || strpos($upper, 'SDN') !== false) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end namesOfacList()
 
 	/*
 	 * ----------------------------------------------------------------------

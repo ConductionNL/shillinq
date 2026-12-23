@@ -995,6 +995,7 @@
         "Due this week": "Due this week",
         "Dunning": "Dunning",
         "Duration": "Duration",
+        "Service duration in minutes; 0 for a non-scheduled service such as a subscription. Never negative (REQ-SC-002).": "Service duration in minutes; 0 for a non-scheduled service such as a subscription. Never negative (REQ-SC-002).",
         "Duration (min)": "Duration (min)",
         "Duration mismatch": "Duration mismatch",
         "Dynamic Pricing": "Dynamic Pricing",
@@ -6856,6 +6857,7 @@
         "Account for refunds": "Account for refunds",
         "Payment term": "Payment term",
         "{value} days · iDEAL or bank transfer": "{value} days · iDEAL or bank transfer",
+        "{value} days": "{value} days",
         "Contact details": "Contact details",
         "German": "German",
         "French": "French",
@@ -7042,7 +7044,9 @@
         "Order, invoice or source-system reference of the purchase.": "Order, invoice or source-system reference of the purchase.",
         "Price paid for the bundle in the pool currency; empty when unknown.": "Price paid for the bundle in the pool currency; empty when unknown.",
         "Purchased Hours": "Purchased Hours",
-        "Total hours bought for a prepaid pool: the sum of its bundles. The remaining balance is purchasedHours plus openingBalanceHours adjustments minus drawn hours.": "Total hours bought for a prepaid pool: the sum of its bundles. The remaining balance is purchasedHours plus openingBalanceHours adjustments minus drawn hours."
+        "Total hours bought for a prepaid pool: the sum of its bundles. The remaining balance is purchasedHours plus openingBalanceHours adjustments minus drawn hours.": "Total hours bought for a prepaid pool: the sum of its bundles. The remaining balance is purchasedHours plus openingBalanceHours adjustments minus drawn hours.",
+        "Contracted seats": "Contracted seats",
+        "Contracted storage": "Contracted storage"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

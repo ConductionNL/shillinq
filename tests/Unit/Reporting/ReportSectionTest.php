@@ -81,8 +81,8 @@ final class ReportSectionTest extends TestCase {
 		$lines = [['label' => 'Omzet', 'amount' => 1000.5], ['label' => 'Kosten', 'amount' => null, 'bold' => true]];
 
 		$blocks = (new ReportSection())
-			->addAmountTable('Post', 'Bedrag', $lines, ['label' => 'Totaal', 'amount' => 1000.5], 'EUR')
-			->addAmountTable('Soort', 'Aantal', [], null, '')
+			->addAmountTable(['Post', 'Bedrag'], $lines, ['total' => ['label' => 'Totaal', 'amount' => 1000.5], 'currency' => 'EUR'])
+			->addAmountTable(['Soort', 'Aantal'], [], ['total' => null, 'currency' => ''])
 			->toArray();
 
 		self::assertSame(

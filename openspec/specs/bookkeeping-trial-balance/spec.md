@@ -71,6 +71,8 @@ canonical four-column shape: opening Dr / opening Cr / movement Dr
 
 #### Scenario: First period of an administration shows zero opening
 
+@e2e exclude covered by tests/Unit/Service/TrialBalanceOpeningScenariosTest.php::testAFirstPeriodOpensAtZeroAndClosesOnItsMovement (phpunit)
+
 - **GIVEN** a fresh administration with its first period `2026-Q1`
   and three posted transactions in that period
 - **WHEN** the trial balance is requested for `2026-Q1`
@@ -79,6 +81,8 @@ canonical four-column shape: opening Dr / opening Cr / movement Dr
   `movement`.
 
 #### Scenario: Subsequent period inherits the prior closing as its opening
+
+@e2e exclude covered by tests/Unit/Service/TrialBalanceOpeningScenariosTest.php::testTheNextPeriodOpensOnThePriorClosingAndMovesOnItsOwnPostings (phpunit)
 
 - **GIVEN** account `1000 Cash` ended `2026-Q1` with closing
   `€10 000` debit

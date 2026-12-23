@@ -31,6 +31,8 @@ namespace OCA\Shillinq\Tests\Unit\Scenario;
 
 use DateTimeImmutable;
 use OCA\Shillinq\Service\BIKStaffelCalculator;
+use OCA\Shillinq\Service\Dunning\ConsumerCostHold;
+use OCA\Shillinq\Service\Dunning\CostHoldRequest;
 use OCA\Shillinq\Service\InterestAccrualRequest;
 use PHPUnit\Framework\TestCase;
 
@@ -125,4 +127,46 @@ final class BookkeepingCreditControlDunningScenariosTest extends TestCase {
 		self::assertSame(41.10, $rente['amount']);
 		self::assertSame(0.04, $rente['rate']);
 	}//end testB2cRenteSplitsAcrossStatutoryRateBoundary()
+
+	/**
+	 * Scenarios: B2C incassokostenstaffel NOT calculated before day 44 / blocked before the 14-day termijn expires.
+	 *
+	 * The controller maps this refusal to HTTP 422 B2C_GRACE_PERIOD
+	 * (DunningControllerTest::testBikB2cInsideGracePeriodReturns422).
+	 *
+	 * @return void
+	 */
+	public function testB2cIncassokostenstaffelIsBlockedBeforeDayFortyFour(): void {
+		$calculator = new BIKStaffelCalculator();
+
+		self::assertFalse($calculator->isCalculationPermitted(partyType: 'B2C', daysInArrears: 35));
+		self::assertFalse($calculator->isCalculationPermitted(partyType: 'B2C', daysInArrears: 40));
+		self::assertFalse($calculator->isCalculationPermitted(partyType: 'B2C', daysInArrears: 43));
+		self::assertTrue($calculator->isCalculationPermitted(partyType: 'B2C', daysInArrears: 44));
+		self::assertTrue($calculator->isCalculationPermitted(partyType: 'B2B', daysInArrears: 35));
+	}//end testB2cIncassokostenstaffelIsBlockedBeforeDayFortyFour()
+
+	/**
+	 * Scenario: Costs are held back until the period has passed (letter delivered 10 days ago).
+	 *
+	 * @return void
+	 */
+	public function testCostsAreHeldBackUntilThePeriodHasPassed(): void {
+		$costsAfter = static function (string $letterDeliveredOn): mixed {
+			$request           = new CostHoldRequest();
+			$request->params   = ['collectionCostAmount' => 181.5];
+			$request->customer = ['legalName' => 'J. de Vries'];
+			$request->stages   = [
+				['nr' => 3, 'statutoryEffect' => ConsumerCostHold::LETTER_EFFECT],
+				['nr' => 4, 'statutoryEffect' => null],
+			];
+			$request->runs     = [['stageNr' => 3, 'deliveryStatus' => 'DELIVERED', 'executedOn' => $letterDeliveredOn]];
+			$request->now      = new DateTimeImmutable('2026-06-01T09:00:00+00:00');
+
+			return (new ConsumerCostHold())->apply(request: $request)['collectionCostAmount'];
+		};
+
+		self::assertNull($costsAfter('2026-05-22T09:00:00+00:00'));
+		self::assertSame(181.5, $costsAfter('2026-05-17T09:00:00+00:00'));
+	}//end testCostsAreHeldBackUntilThePeriodHasPassed()
 }//end class

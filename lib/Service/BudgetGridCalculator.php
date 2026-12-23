@@ -79,10 +79,9 @@ class BudgetGridCalculator implements BudgetGridCalculatorInterface {
 	 * @param string $ledgerGroupKey The row's id or slug.
 	 * @param array{monthKeys:list<string>,fiscalYears:list<int>} $column The column descriptor (from {@see BudgetGridReader::columnsFor()}).
 	 * @param boolean $isPast Whether this column is past (REQ-BGV-003) — actuals only render for past columns.
-	 * @param array<string,mixed> $bvaContext The {@see BudgetVsActualsReader::loadContext()} bundle.
-	 * @param array<int,list<array<string,mixed>>|null> $budgetLinesByFiscalYear Per-fiscal-year BudgetLine slices;
-	 *                                                                           `null` = no default AnnualBudget for that year.
-	 * @param array<string,string> $accountTypeByNumber Account number => accountType.
+	 * @param array<string,mixed> $sources Keys: bvaContext (the {@see BudgetVsActualsReader::loadContext()} bundle),
+	 *        budgetLinesByFiscalYear (per-fiscal-year BudgetLine slices; `null` = no default AnnualBudget for that
+	 *        year) and accountTypeByNumber (account number => accountType).
 	 *
 	 * @return array{budget:?int,actual:?int,deviation:?int,favorable:?bool,hasBudget:bool}
 	 *
@@ -93,15 +92,13 @@ class BudgetGridCalculator implements BudgetGridCalculatorInterface {
 		string $ledgerGroupKey,
 		array $column,
 		bool $isPast,
-		array $bvaContext,
-		array $budgetLinesByFiscalYear,
-		array $accountTypeByNumber
+		array $sources
 	): array {
 		$run = new BudgetGridCellRun(
 			ledgerGroupKey: $ledgerGroupKey,
-			bvaContext: $bvaContext,
-			budgetLinesByFiscalYear: $budgetLinesByFiscalYear,
-			accountTypeByNumber: $accountTypeByNumber
+			bvaContext: $sources['bvaContext'],
+			budgetLinesByFiscalYear: $sources['budgetLinesByFiscalYear'],
+			accountTypeByNumber: $sources['accountTypeByNumber']
 		);
 		$budget = $this->budgetTotal(monthKeys: $column['monthKeys'], run: $run);
 
@@ -130,9 +127,9 @@ class BudgetGridCalculator implements BudgetGridCalculatorInterface {
 	 *
 	 * @param string $ledgerGroupKey The row's id or slug.
 	 * @param list<array{monthKeys:list<string>,isPast:bool}> $columns The already-generated, isPast-flagged columns.
-	 * @param array<string,mixed> $bvaContext The BudgetVsActualsReader context bundle.
-	 * @param array<int,list<array<string,mixed>>|null> $budgetLinesByFiscalYear Per-fiscal-year BudgetLine slices.
-	 * @param array<string,string> $accountTypeByNumber Account number => accountType.
+	 * @param array<string,mixed> $sources Keys: bvaContext (the {@see BudgetVsActualsReader::loadContext()} bundle),
+	 *        budgetLinesByFiscalYear (per-fiscal-year BudgetLine slices; `null` = no default AnnualBudget for that
+	 *        year) and accountTypeByNumber (account number => accountType).
 	 *
 	 * @return array{budget:?int,actual:int,deviation:?int,favorable:?bool}
 	 *
@@ -141,15 +138,13 @@ class BudgetGridCalculator implements BudgetGridCalculatorInterface {
 	public function cumulative(
 		string $ledgerGroupKey,
 		array $columns,
-		array $bvaContext,
-		array $budgetLinesByFiscalYear,
-		array $accountTypeByNumber
+		array $sources
 	): array {
 		$run = new BudgetGridCellRun(
 			ledgerGroupKey: $ledgerGroupKey,
-			bvaContext: $bvaContext,
-			budgetLinesByFiscalYear: $budgetLinesByFiscalYear,
-			accountTypeByNumber: $accountTypeByNumber
+			bvaContext: $sources['bvaContext'],
+			budgetLinesByFiscalYear: $sources['budgetLinesByFiscalYear'],
+			accountTypeByNumber: $sources['accountTypeByNumber']
 		);
 		$monthKeys = self::columnMonthKeys(columns: $columns);
 		$budget = $this->budgetTotal(monthKeys: $monthKeys['all'], run: $run);
@@ -198,10 +193,8 @@ class BudgetGridCalculator implements BudgetGridCalculatorInterface {
 			$lines = ($run->budgetLinesByFiscalYear[$year] ?? null);
 			if ($lines !== null) {
 				$total = (($total ?? 0) + $this->budgetedAmountForYear(
-					ledgerGroupKey: $run->ledgerGroupKey,
-					monthNumber: $monthNumber,
-					budgetLines: $lines,
-					bvaContext: $run->bvaContext
+					run: $run,
+					slice: ['monthNumber' => $monthNumber, 'budgetLines' => $lines]
 				));
 			}
 		}
@@ -241,13 +234,7 @@ class BudgetGridCalculator implements BudgetGridCalculatorInterface {
 			return ['deviation' => null, 'favorable' => null];
 		}
 
-		$sign = $this->deviationFor(
-			ledgerGroupKey: $run->ledgerGroupKey,
-			bvaContext: $run->bvaContext,
-			accountTypeByNumber: $run->accountTypeByNumber,
-			budget: $totals['budget'],
-			actual: $totals['actual']
-		);
+		$sign = $this->deviationFor(run: $run, amounts: ['budget' => $totals['budget'], 'actual' => $totals['actual']]);
 		return ['deviation' => $sign['deviation'], 'favorable' => $sign['favorable']];
 
 	}//end signFor()
@@ -437,25 +424,18 @@ class BudgetGridCalculator implements BudgetGridCalculatorInterface {
 	 * root's own subtree is type-homogeneous); a genuinely mixed subtree
 	 * renders the raw difference with no favorable/unfavorable framing.
 	 *
-	 * @param string $ledgerGroupKey The row's id or slug.
-	 * @param array<string,mixed> $bvaContext The BudgetVsActualsReader context bundle.
-	 * @param array<string,string> $accountTypeByNumber Account number => accountType.
-	 * @param integer $budget The already-summed raw budget amount.
-	 * @param integer $actual The already-summed raw actual amount.
+	 * @param BudgetGridCellRun               $run     The row's inputs: its key, the BudgetVsActualsReader context
+	 *                                                 bundle and the accountType per account number.
+	 * @param array{budget: int, actual: int} $amounts The already-summed raw budget and actual amounts.
 	 *
 	 * @return array{deviation:int,favorable:?bool}
 	 */
-	private function deviationFor(
-		string $ledgerGroupKey,
-		array $bvaContext,
-		array $accountTypeByNumber,
-		int $budget,
-		int $actual
-	): array {
+	private function deviationFor(BudgetGridCellRun $run, array $amounts): array {
+		$budget      = $amounts['budget'];
+		$actual      = $amounts['actual'];
 		$accountType = $this->resolveSubtreeAccountType(
-			ledgerGroupKey: $ledgerGroupKey,
-			bvaContext: $bvaContext,
-			accountTypeByNumber: $accountTypeByNumber
+			ledgerGroupKey: $run->ledgerGroupKey,
+			tree: ['bvaContext' => $run->bvaContext, 'accountTypeByNumber' => $run->accountTypeByNumber]
 		);
 
 		return match ($accountType) {
@@ -472,20 +452,14 @@ class BudgetGridCalculator implements BudgetGridCalculatorInterface {
 	 * descendant), or `null` when the subtree resolves no accounts at all or
 	 * mixes more than one type.
 	 *
-	 * @param string $ledgerGroupKey The row's id or slug.
-	 * @param array<string,mixed> $bvaContext The BudgetVsActualsReader context bundle.
-	 * @param array<string,string> $accountTypeByNumber Account number => accountType.
+	 * @param string               $ledgerGroupKey The row's id or slug.
+	 * @param array<string, mixed> $tree           The tree. Keys: bvaContext (the BudgetVsActualsReader context
+	 *                                             bundle), accountTypeByNumber (account number => accountType).
 	 *
 	 * @return string|null The shared accountType, or null when absent/mixed.
 	 */
-	private function resolveSubtreeAccountType(string $ledgerGroupKey, array $bvaContext, array $accountTypeByNumber): ?string {
-		$types = [];
-		$this->collectSubtreeAccountTypes(
-			ledgerGroupKey: $ledgerGroupKey,
-			bvaContext: $bvaContext,
-			accountTypeByNumber: $accountTypeByNumber,
-			types: $types
-		);
+	private function resolveSubtreeAccountType(string $ledgerGroupKey, array $tree): ?string {
+		$types = $this->collectSubtreeAccountTypes(ledgerGroupKey: $ledgerGroupKey, tree: $tree);
 
 		$distinct = array_keys($types);
 		if (count($distinct) !== 1) {
@@ -500,21 +474,21 @@ class BudgetGridCalculator implements BudgetGridCalculatorInterface {
 	 * Recursively collect every distinct `accountType` found among a
 	 * `LedgerGroup`'s own resolved member accounts and its descendants'.
 	 *
-	 * @param string $ledgerGroupKey The row's id or slug.
-	 * @param array<string,mixed> $bvaContext The BudgetVsActualsReader context bundle.
-	 * @param array<string,string> $accountTypeByNumber Account number => accountType.
-	 * @param array<string,bool> $types Accumulator, passed by reference.
+	 * @param string               $ledgerGroupKey The row's id or slug.
+	 * @param array<string, mixed> $tree           The tree. Keys: bvaContext (the BudgetVsActualsReader context
+	 *                                             bundle), accountTypeByNumber (account number => accountType).
 	 *
-	 * @return void
+	 * @return array<string,bool> accountType => true.
 	 */
-	private function collectSubtreeAccountTypes(string $ledgerGroupKey, array $bvaContext, array $accountTypeByNumber, array &$types): void {
-		$index = ($bvaContext['ledgerGroupKeyToIndex'][$ledgerGroupKey] ?? null);
+	private function collectSubtreeAccountTypes(string $ledgerGroupKey, array $tree): array {
+		$bvaContext = $tree['bvaContext'];
+		$index      = ($bvaContext['ledgerGroupKeyToIndex'][$ledgerGroupKey] ?? null);
 		if ($index === null) {
-			return;
+			return [];
 		}
 
 		$entry = ($bvaContext['ledgerGroupEntries'][$index] ?? null);
-		$types += self::memberAccountTypes(entry: $entry, accountTypeByNumber: $accountTypeByNumber);
+		$types = self::memberAccountTypes(entry: $entry, accountTypeByNumber: $tree['accountTypeByNumber']);
 
 		foreach (($bvaContext['ledgerGroupChildrenByIndex'][$index] ?? []) as $childIndex) {
 			$childEntry = ($bvaContext['ledgerGroupEntries'][$childIndex] ?? null);
@@ -522,13 +496,10 @@ class BudgetGridCalculator implements BudgetGridCalculatorInterface {
 				continue;
 			}
 
-			$this->collectSubtreeAccountTypes(
-				ledgerGroupKey: self::ledgerGroupKeyOf(entry: $childEntry),
-				bvaContext: $bvaContext,
-				accountTypeByNumber: $accountTypeByNumber,
-				types: $types
-			);
+			$types += $this->collectSubtreeAccountTypes(ledgerGroupKey: self::ledgerGroupKeyOf(entry: $childEntry), tree: $tree);
 		}
+
+		return $types;
 
 	}//end collectSubtreeAccountTypes()
 
@@ -577,18 +548,21 @@ class BudgetGridCalculator implements BudgetGridCalculatorInterface {
 	 * fiscal year's line for this `LedgerGroup` happens to appear first when
 	 * a range spans more than one year (design.md §2b).
 	 *
-	 * @param string $ledgerGroupKey The row's id or slug.
-	 * @param integer $monthNumber The calendar month, 1-12.
-	 * @param list<array<string,mixed>> $budgetLines This fiscal year's own BudgetLine rows only.
-	 * @param array<string,mixed> $bvaContext The BudgetVsActualsReader context bundle (for ledgerGroupKeyToIndex/childrenByIndex).
+	 * @param BudgetGridCellRun    $run   The row's inputs: its key and the BudgetVsActualsReader context bundle.
+	 * @param array<string, mixed> $slice The year's slice. Keys: monthNumber (the calendar month, 1-12),
+	 *                                    budgetLines (this fiscal year's own BudgetLine rows only).
 	 *
 	 * @return integer The budgeted amount, in EUR cents.
 	 */
-	private function budgetedAmountForYear(string $ledgerGroupKey, int $monthNumber, array $budgetLines, array $bvaContext): int {
-		$scopedContext = $bvaContext;
-		$scopedContext['budgetLines'] = $budgetLines;
+	private function budgetedAmountForYear(BudgetGridCellRun $run, array $slice): int {
+		$scopedContext = $run->bvaContext;
+		$scopedContext['budgetLines'] = $slice['budgetLines'];
 
-		return $this->inner->budgetedAmount(ledgerGroupKey: $ledgerGroupKey, monthNumber: $monthNumber, context: $scopedContext);
+		return $this->inner->budgetedAmount(
+			ledgerGroupKey: $run->ledgerGroupKey,
+			monthNumber: (int)$slice['monthNumber'],
+			context: $scopedContext
+		);
 
 	}//end budgetedAmountForYear()
 

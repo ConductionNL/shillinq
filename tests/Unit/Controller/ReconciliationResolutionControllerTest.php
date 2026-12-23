@@ -155,10 +155,11 @@ final class ReconciliationResolutionControllerTest extends TestCase {
 				static function (
 					string $reconId,
 					string $matchId,
-					string $resolutionStatus,
-					string $resolutionReason,
+					array $decision,
 					string $actor
 				) use (&$seen): array {
+					$resolutionStatus = $decision['status'];
+					$resolutionReason = $decision['reason'];
 					self::assertSame('rec-1', $reconId);
 					self::assertSame('timing', $resolutionStatus);
 					self::assertSame('cheque cleared next period', $resolutionReason);
@@ -201,8 +202,7 @@ final class ReconciliationResolutionControllerTest extends TestCase {
 			static function (
 				string $reconId,
 				string $matchId,
-				string $resolutionStatus,
-				string $resolutionReason,
+				array $decision,
 				string $actor
 			): array {
 				if ($matchId === 'm-locked') {
@@ -557,7 +557,7 @@ final class ReconciliationResolutionControllerTest extends TestCase {
 	public function testResolveOutcomesAndLogLines(): void {
 		$this->withParams(['resolutionStatus' => ' matched ', 'resolutionReason' => ' same amount ']);
 		$this->service->expects($this->exactly(4))->method('resolveMatch')
-			->with('r-1', 'm-1', 'matched', 'same amount', 'alice')
+			->with('r-1', 'm-1', ['status' => 'matched', 'reason' => 'same amount'], 'alice')
 			->willReturnOnConsecutiveCalls(
 				['id' => 'm-1', 'resolutionStatus' => 'matched'],
 				self::throwException(new \OutOfBoundsException('no m-1')),

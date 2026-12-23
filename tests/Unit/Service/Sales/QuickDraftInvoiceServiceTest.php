@@ -387,20 +387,20 @@ final class QuickDraftInvoiceServiceTest extends TestCase {
 	}//end testWhenEveryCandidateNumberIsTakenTheDraftIsRefused()
 
 	/**
-	 * Terms without a number of days fall back to thirty days, and a line
+	 * Terms without a number of days fall back to the fourteen-day default, and a line
 	 * without any revenue account books none.
 	 *
 	 * @return void
 	 */
-	public function testTermsWithoutDaysFallBackToThirtyAndNoAccountBooksNone(): void {
+	public function testTermsWithoutDaysFallBackToFourteenAndNoAccountBooksNone(): void {
 		$invoice = $this->service([], [], ['paymentTerms' => 'on receipt'])->draft(
 			administrationId: 'adm-1',
 			request: self::request(['glAccount' => '', 'lines' => [['description' => 'Advies', 'quantity' => 1, 'unitPrice' => 10, 'vatRate' => 21]]])
 		);
 
-		$this->assertSame('2026-11-20', $invoice['dueDate']);
+		$this->assertSame('2026-11-04', $invoice['dueDate']);
 		$this->assertNull($invoice['invoiceLines'][0]['glAccount']);
-	}//end testTermsWithoutDaysFallBackToThirtyAndNoAccountBooksNone()
+	}//end testTermsWithoutDaysFallBackToFourteenAndNoAccountBooksNone()
 
 	/**
 	 * No customer, or a customer that cannot be read, is refused.

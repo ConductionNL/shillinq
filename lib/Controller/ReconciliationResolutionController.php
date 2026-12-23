@@ -366,8 +366,7 @@ class ReconciliationResolutionController extends Controller {
 		return $this->service->resolveMatch(
 			reconId: $run->reconId,
 			matchId: $matchId,
-			resolutionStatus: $run->decision->status,
-			resolutionReason: $run->decision->reason,
+			decision: ['status' => $run->decision->status, 'reason' => $run->decision->reason],
 			actor: $run->actor,
 		);
 	}//end applyTo()

@@ -325,26 +325,36 @@ class TrialBalanceService implements TrialBalanceServiceInterface {
 			return $row;
 		}
 
-		if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
-			$out = $row->jsonSerialize();
-			if (is_array($out) === true) {
-				return $out;
-			}
-
-			return [];
-		}
-
-		if (is_object($row) === true && method_exists($row, 'getObject') === true) {
-			$out = $row->getObject();
-			if (is_array($out) === true) {
-				return $out;
-			}
-
-			return [];
+		$out = $this->objectPayload(row: $row);
+		if (is_array($out) === true) {
+			return $out;
 		}
 
 		return [];
 	}//end asArray()
+
+	/**
+	 * The payload an entity-like row exposes, or null when it exposes none.
+	 *
+	 * @param mixed $row Raw row from ObjectService.
+	 *
+	 * @return mixed The jsonSerialize() or getObject() result.
+	 */
+	private function objectPayload(mixed $row): mixed {
+		if (is_object($row) === false) {
+			return null;
+		}
+
+		if (method_exists($row, 'jsonSerialize') === true) {
+			return $row->jsonSerialize();
+		}
+
+		if (method_exists($row, 'getObject') === true) {
+			return $row->getObject();
+		}
+
+		return null;
+	}//end objectPayload()
 
 	/**
 	 * Resolve the configured OpenRegister register slug, defaulting to 'shillinq'.

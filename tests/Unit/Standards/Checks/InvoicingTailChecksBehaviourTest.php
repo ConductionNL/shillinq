@@ -285,4 +285,21 @@ final class InvoicingTailChecksBehaviourTest extends TestCase {
 		$o['sellerVatId'] = 'NL123456789B01';
 		$this->assertSame(['en16931-br-o-02', 'en16931-br-o-03', 'en16931-br-o-04'], self::failing($o));
 	}//end testUntaxedCategoryDefects()
+
+	/**
+	 * EN 16931 BR-64/65: an item standard or classification identifier on a line
+	 * needs its scheme identifier; with the scheme beside it the rule passes.
+	 *
+	 * @return void
+	 */
+	public function testALineItemIdentifierNeedsItsScheme(): void {
+		$invoice = self::invoice();
+		$invoice['invoiceLines'][0]['itemStandardId'] = '8712345678906';
+		$invoice['invoiceLines'][1]['itemClassificationId'] = '44111503';
+		$this->assertSame(['en16931-br-64', 'en16931-br-65'], self::failing($invoice));
+
+		$invoice['invoiceLines'][0]['itemStandardIdScheme'] = '0160';
+		$invoice['invoiceLines'][1]['itemClassificationIdScheme'] = 'STI';
+		$this->assertSame([], self::failing($invoice));
+	}//end testALineItemIdentifierNeedsItsScheme()
 }//end class

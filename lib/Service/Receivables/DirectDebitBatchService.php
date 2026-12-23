@@ -128,10 +128,12 @@ class DirectDebitBatchService implements DirectDebitBatchServiceInterface {
 		foreach ($this->openInvoices(administrationId: $administrationId) as $invoice) {
 			$outcome = $this->collectionFor(
 				invoice: $invoice,
-				mandate: $this->mandateFor(invoice: $invoice, mandates: $mandates, customers: $customers),
-				occupied: $occupied,
-				used: $used,
-				collectionDate: $collectionDate
+				context: [
+					'mandate' => $this->mandateFor(invoice: $invoice, mandates: $mandates, customers: $customers),
+					'occupied' => $occupied,
+					'used' => $used,
+					'collectionDate' => $collectionDate,
+				]
 			);
 			if (isset($outcome['reason']) === true) {
 				$skipped[] = $outcome;
@@ -150,10 +152,12 @@ class DirectDebitBatchService implements DirectDebitBatchServiceInterface {
 		foreach ($groups as $key => $lines) {
 			[$scheme, $sequenceType] = explode('-', $key, 2);
 			$batches[] = $this->persistBatch(
-				administrationId: $administrationId,
-				collectionDate: $collectionDate,
-				scheme: $scheme,
-				sequenceType: $sequenceType,
+				kind: [
+					'administrationId' => $administrationId,
+					'collectionDate' => $collectionDate,
+					'scheme' => $scheme,
+					'sequenceType' => $sequenceType,
+				],
 				lines: $lines
 			);
 		}
@@ -165,15 +169,18 @@ class DirectDebitBatchService implements DirectDebitBatchServiceInterface {
 	/**
 	 * The collection for one invoice, or the reason it is left out.
 	 *
-	 * @param array<string, mixed>      $invoice        The ARInvoice.
-	 * @param array<string, mixed>|null $mandate        Its mandate, if one is named.
-	 * @param array<string, true>       $occupied       Invoice ids already on a live collection.
-	 * @param array<string, true>       $used           Mandate ids already used for a collection.
-	 * @param string                    $collectionDate The requested collection date.
+	 * @param array<string, mixed> $invoice The ARInvoice.
+	 * @param array<string, mixed> $context Its mandate, if one is named ('mandate'), the invoice ids already on a
+	 *                                      live collection ('occupied'), the mandate ids already used for one
+	 *                                      ('used') and the requested collection date ('collectionDate').
 	 *
 	 * @return array<string, mixed>
 	 */
-	private function collectionFor(array $invoice, ?array $mandate, array $occupied, array $used, string $collectionDate): array {
+	private function collectionFor(array $invoice, array $context): array {
+		$mandate        = $context['mandate'];
+		$occupied       = (array)$context['occupied'];
+		$used           = (array)$context['used'];
+		$collectionDate = (string)$context['collectionDate'];
 		$invoiceId = (string)($invoice['id'] ?? '');
 		$number = (string)($invoice['invoiceNumber'] ?? $invoiceId);
 		$skip = ['invoiceId' => $invoiceId, 'invoiceNumber' => $number, 'detail' => ''];
@@ -289,13 +296,7 @@ class DirectDebitBatchService implements DirectDebitBatchServiceInterface {
 	private function mandateFor(array $invoice, array $mandates, array $customers): ?array {
 		$mandateId = trim((string)($invoice['directDebitMandateId'] ?? ''));
 		if ($mandateId === '') {
-			$customerId = trim((string)($invoice['customerId'] ?? ''));
-			foreach ($customers as $customer) {
-				if ($customerId !== '' && ((string)($customer['id'] ?? '') === $customerId || (string)($customer['customerId'] ?? '') === $customerId)) {
-					$mandateId = trim((string)($customer['defaultMandateId'] ?? ''));
-					break;
-				}
-			}
+			$mandateId = $this->defaultMandateId(customerId: trim((string)($invoice['customerId'] ?? '')), customers: $customers);
 		}
 
 		if ($mandateId === '') {
@@ -305,6 +306,28 @@ class DirectDebitBatchService implements DirectDebitBatchServiceInterface {
 		return ($mandates[$mandateId] ?? null);
 
 	}//end mandateFor()
+
+	/**
+	 * The default mandate id of the customer with this id; empty when none is found.
+	 *
+	 * @param string                           $customerId The customer id.
+	 * @param array<int, array<string, mixed>> $customers  The customers.
+	 *
+	 * @return string
+	 */
+	private function defaultMandateId(string $customerId, array $customers): string {
+		if ($customerId === '') {
+			return '';
+		}
+
+		foreach ($customers as $customer) {
+			if ((string)($customer['id'] ?? '') === $customerId || (string)($customer['customerId'] ?? '') === $customerId) {
+				return trim((string)($customer['defaultMandateId'] ?? ''));
+			}
+		}
+
+		return '';
+	}//end defaultMandateId()
 
 	/**
 	 * What is still to be collected on an invoice.
@@ -325,21 +348,18 @@ class DirectDebitBatchService implements DirectDebitBatchServiceInterface {
 	/**
 	 * Save one draft batch and its collections, the collections pointing at the batch.
 	 *
-	 * @param string                     $administrationId The administration.
-	 * @param string                     $collectionDate   The requested collection date.
-	 * @param string                     $scheme           CORE or B2B.
-	 * @param string                     $sequenceType     FRST, RCUR or OOFF.
-	 * @param list<array<string, mixed>> $lines            The collections.
+	 * @param array<string, string>      $kind  The administration ('administrationId'), the requested collection
+	 *                                          date ('collectionDate'), the scheme, CORE or B2B ('scheme') and the
+	 *                                          sequence type, FRST, RCUR or OOFF ('sequenceType').
+	 * @param list<array<string, mixed>> $lines The collections.
 	 *
 	 * @return array<string, mixed> The saved batch with its `collections`.
 	 */
-	private function persistBatch(
-		string $administrationId,
-		string $collectionDate,
-		string $scheme,
-		string $sequenceType,
-		array $lines
-	): array {
+	private function persistBatch(array $kind, array $lines): array {
+		$administrationId = $kind['administrationId'];
+		$collectionDate   = $kind['collectionDate'];
+		$scheme       = $kind['scheme'];
+		$sequenceType = $kind['sequenceType'];
 		$now = $this->time->getDateTime();
 		$batch = [
 			'messageId' => substr('DD-' . $now->format('YmdHis') . '-' . $scheme . '-' . $sequenceType, 0, self::MAX_ID),

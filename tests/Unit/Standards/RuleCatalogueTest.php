@@ -147,4 +147,56 @@ class RuleCatalogueTest extends TestCase {
 
 	}//end testMachineCheckableSubset()
 
+	/**
+	 * A rule whose exact citation could not be confirmed ends its statement with
+	 * `(verify)` (before the closing full stop, if any) and keeps the best-known source;
+	 * the marker never sits mid-text.
+	 *
+	 * @return void
+	 */
+	public function testAnUnverifiedCitationIsFlaggedAndKeepsItsBestKnownSource(): void {
+		$flagged = [];
+		foreach (RuleCatalogue::all() as $rule) {
+			if (str_contains($rule['statement'], '(verify)') === false) {
+				continue;
+			}
+
+			$flagged[] = $rule['id'];
+			$this->assertMatchesRegularExpression('/\\(verify\\)\\.?$/', rtrim($rule['statement']), $rule['id'] . ': the flag closes the statement');
+			$this->assertSame(1, substr_count($rule['statement'], '(verify)'), $rule['id'] . ': flagged once');
+			$this->assertNotSame('', trim((string)$rule['source']), $rule['id'] . ': a flagged rule keeps its best-known source');
+		}
+
+		$this->assertNotEmpty($flagged, 'the corpus carries flagged rules, so the flag is exercised');
+
+	}//end testAnUnverifiedCitationIsFlaggedAndKeepsItsBestKnownSource()
+
+	/**
+	 * The corpus adds no menu item and no page: the app has the one dashboard
+	 * navigation, and no route, manifest page or controller names the catalogue.
+	 *
+	 * @return void
+	 */
+	public function testTheCorpusAddsNoNavigationOrPage(): void {
+		$root = dirname(__DIR__, 3);
+
+		$info = simplexml_load_file($root . '/appinfo/info.xml');
+		$this->assertNotFalse($info);
+		$ids = [];
+		foreach ($info->navigations->navigation as $navigation) {
+			$ids[] = (string)$navigation->id;
+		}
+
+		$this->assertSame(['shillinq'], $ids, 'one app navigation, none for the rule corpus');
+
+		foreach (['/appinfo/routes.php', '/src/manifest.json'] as $file) {
+			$this->assertDoesNotMatchRegularExpression('/rule[-_ ]?catalogue|standards\/rules/i', (string)file_get_contents($root . $file), $file . ' names no corpus page');
+		}
+
+		foreach ((array)glob($root . '/lib/Controller/*.php') as $controller) {
+			$this->assertStringNotContainsString('RuleCatalogue', (string)file_get_contents($controller), basename($controller) . ' does not serve the corpus');
+		}
+
+	}//end testTheCorpusAddsNoNavigationOrPage()
+
 }//end class

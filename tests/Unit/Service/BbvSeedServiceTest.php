@@ -138,6 +138,17 @@ class BbvSeedServiceTest extends TestCase {
 		self::assertGreaterThan(0, $taskFieldCounts['seeded']);
 		self::assertGreaterThan(0, $taskFieldCounts['skipped']);
 
+		// The dedup key is (code, overheidslaag): the 0.10 rows of the other layers are saved, the gemeente one is not.
+		$savedLayers = [];
+		foreach ($objectService->saved as $saved) {
+			if ($saved['schema'] === 'Taakveld' && ($saved['object']['code'] ?? null) === '0.10') {
+				$savedLayers[] = $saved['object']['overheidslaag'];
+			}
+		}
+
+		self::assertNotContains(needle: 'municipality', haystack: $savedLayers);
+		self::assertNotSame(expected: [], actual: $savedLayers);
+
 	}//end testTaakveldCompositeDedupAcrossOverheidslagen()
 
 	/**

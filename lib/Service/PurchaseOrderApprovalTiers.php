@@ -99,15 +99,7 @@ class PurchaseOrderApprovalTiers {
 		}
 
 		$chain = $this->chain();
-		$tiers = [];
-		foreach ((array) ($chain['approvers'] ?? []) as $tier) {
-			$role = trim((string) ($tier['role'] ?? ''));
-			if ($role === '' || $cents < (int) ($tier['minAmount'] ?? 0)) {
-				continue;
-			}
-
-			$tiers[] = ['role' => $role, 'minAmount' => (int) ($tier['minAmount'] ?? 0)];
-		}
+		$tiers = $this->reachedTiers(approvers: (array) ($chain['approvers'] ?? []), cents: $cents);
 
 		usort($tiers, static fn (array $left, array $right): int => ($left['minAmount'] <=> $right['minAmount']));
 
@@ -122,4 +114,26 @@ class PurchaseOrderApprovalTiers {
 
 		return $roles;
 	}//end rolesFor()
+
+	/**
+	 * The approver tiers with a role whose minimum amount the amount reaches.
+	 *
+	 * @param array<int|string,mixed> $approvers The configured approvers.
+	 * @param int                     $cents     The amount in cents.
+	 *
+	 * @return array<int,array{role:string,minAmount:int}> The reached tiers, in configured order.
+	 */
+	private function reachedTiers(array $approvers, int $cents): array {
+		$tiers = [];
+		foreach ($approvers as $tier) {
+			$role = trim((string) ($tier['role'] ?? ''));
+			if ($role === '' || $cents < (int) ($tier['minAmount'] ?? 0)) {
+				continue;
+			}
+
+			$tiers[] = ['role' => $role, 'minAmount' => (int) ($tier['minAmount'] ?? 0)];
+		}
+
+		return $tiers;
+	}//end reachedTiers()
 }//end class

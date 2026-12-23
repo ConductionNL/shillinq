@@ -1,0 +1,35 @@
+{
+  "_meta": {
+    "spdx-license": "EUPL-1.2",
+    "spdx-copyright": "2026 Conduction B.V.",
+    "change": "subscription-contracted-quota",
+    "adr": "ADR-037 modular register fragment: never edit shillinq_register.json or other fragments.",
+    "description": "Gives RecurringInvoiceProfile what the customer contracted beside what it bills: the number of seats (licences) and the storage. The portal measures the environment's users and storage in use against them ('8 licenties vrij', 'van 2 TB', board commonground/PtStart). Moves RecurringInvoiceProfile to 0.4.0; named subscription- so it sorts after sales-cancellation, which set 0.3.0.",
+    "spec": "openspec/specs/portal-contribution/spec.md"
+  },
+  "components": {
+    "schemas": {
+      "RecurringInvoiceProfile": {
+        "version": "0.4.0",
+        "properties": {
+          "contractedSeats": {
+            "type": "integer",
+            "minimum": 0,
+            "nullable": true,
+            "title": "Contracted seats",
+            "description": "How many users (licences) the subscription covers. The portal shows how many are still free.",
+            "example": 420
+          },
+          "contractedStorageBytes": {
+            "type": "integer",
+            "minimum": 0,
+            "nullable": true,
+            "title": "Contracted storage",
+            "description": "How much storage the subscription covers, in bytes. The portal shows the storage in use against it.",
+            "example": 2000000000000
+          }
+        }
+      }
+    }
+  }
+}

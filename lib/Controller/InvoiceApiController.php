@@ -325,9 +325,11 @@ class InvoiceApiController extends Controller {
 		return $this->billableLines->forCustomer(
 			administrationId: $administrationId,
 			customerId: trim((string)$this->request->getParam('customerId', '')),
-			projectId: trim((string)$this->request->getParam('projectId', '')),
-			fromDate: trim((string)$this->request->getParam('fromDate', '')),
-			toDate: trim((string)$this->request->getParam('toDate', ''))
+			filter: [
+				'projectId' => trim((string)$this->request->getParam('projectId', '')),
+				'fromDate' => trim((string)$this->request->getParam('fromDate', '')),
+				'toDate' => trim((string)$this->request->getParam('toDate', '')),
+			]
 		);
 
 	}//end billableLinesFor()

@@ -11,6 +11,7 @@ Exit 1 (a difference) and exit 2 (humaniq did not answer) SHALL block the cutove
 Where a humaniq hour's WBSO tags are kept SHALL be decided first.
 
 #### Scenario: A differing period blocks the cutover
+@e2e exclude covered by tests/Unit/Command/HoursPeriodCompareCommandTest.php::testADifferenceExitsOne (phpunit)
 
 - **GIVEN** a period in which `UrenRegistratie` holds 40 hours for Daan de Wit and humaniq holds 38
 - **WHEN** the comparison runs over that period
@@ -18,6 +19,7 @@ Where a humaniq hour's WBSO tags are kept SHALL be decided first.
 - **AND** the guard keeps reading `UrenRegistratie`
 
 #### Scenario: Without humaniq nothing is proven
+@e2e exclude covered by tests/Unit/Command/HoursPeriodCompareCommandTest.php::testAnUnansweredHumaniqIsUnproven (phpunit)
 
 - **GIVEN** humaniq does not answer
 - **WHEN** the comparison runs

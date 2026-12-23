@@ -354,6 +354,8 @@ Invoices MUST comply with Dutch VAT law:
 
 ---
 
+@e2e exclude covered by tests/Unit/Service/VATCalculationServiceTest.php::testAConsultantLineAt21AndBooksAt6TotalAndBreakDownPerRate (phpunit)
+
 ### Requirement: The generate page lists unbilled hours to tick (REQ-STEB-001)
 
 `BillableInvoiceGenerate` SHALL list the approved, billable hours on the chosen

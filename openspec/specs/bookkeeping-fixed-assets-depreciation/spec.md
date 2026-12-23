@@ -105,12 +105,14 @@ Schema.org annotation: `schema:Thing` (tangible asset).
 - **THEN** validation MUST pass.
 
 #### Scenario: Residual value defaults to zero
+@e2e exclude covered by tests/Unit/Scenario/BookkeepingFixedAssetsDepreciationScenariosTest.php::testResidualValueDefaultsToZero (phpunit)
 
 - **GIVEN** an asset without `residualValue` set
 - **WHEN** the depreciation schedule is calculated
 - **THEN** the schedule MUST treat residual value as 0 (fully depreciate the acquisition cost).
 
 #### Scenario: Depreciation method enum is validated
+@e2e exclude covered by tests/Unit/Scenario/RequiredFieldRefusalScenariosTest.php::testAnUnknownDepreciationMethodIsRefused (phpunit)
 
 - **GIVEN** the asset schema
 - **WHEN** an invalid depreciation method (e.g. `"accelerated"`) is submitted
@@ -147,6 +149,7 @@ Schema.org annotation: `schema:Thing`.
 @e2e exclude covered by tests/Unit/Scenario/BookkeepingFixedAssetsDepreciationScenariosTest.php::testDepreciationAmountRespectsFloatPrecisionSetting (phpunit)
 
 #### Scenario: Book value is automatically calculated
+@e2e exclude covered by tests/Unit/Scenario/BookkeepingFixedAssetsDepreciationScenariosTest.php::testBookValueIsAutomaticallyCalculated (phpunit)
 
 - **GIVEN** a `FixedAsset` with purchaseCost €25,000 and a `DepreciationSchedule` with accumulatedDepreciation €5,000
 - **WHEN** the schedule is queried
@@ -323,6 +326,7 @@ These postings MUST follow the same T1 materialisation pattern as
   **Credit** Cash account €25,000.
 
 #### Scenario: Retirement with salvage creates gain/loss posting
+@e2e exclude covered by tests/Unit/Scenario/BookkeepingFixedAssetsDepreciationScenariosTest.php::testRetirementWithSalvageCreatesBalancedGainPosting (phpunit)
 
 - **GIVEN** a `FixedAsset` with original cost €25,000, accumulated
   depreciation €20,000 (book value €5,000), sold for €6,000

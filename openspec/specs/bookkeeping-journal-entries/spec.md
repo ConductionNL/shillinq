@@ -247,6 +247,7 @@ or per-shillinq approval service. Per ADR-022 anti-pattern list.
   `approvalState: approved` and the GL transaction MUST materialise.
 
 #### Scenario: Reviewer confirms no parallel approval table
+@e2e exclude covered by tests/Unit/Scenario/CodebaseScanScenariosTest.php::testNoParallelJournalApprovalTableOrMapperExists (phpunit)
 
 - **GIVEN** the shillinq codebase
 - **WHEN** scanned for `lib/Db/` Mapper classes or
@@ -328,6 +329,8 @@ MUST refuse the transition when debit does not equal credit.
 - THEN the entry shows state posted and links to one new general ledger transaction with the same two lines
 
 #### Scenario: Posting the same entry twice writes one transaction
+
+@e2e exclude covered by tests/Unit/Lifecycle/Action/MaterialiseGlTransactionActionTest.php::testARepeatedRunDoesNotPostTwice (phpunit)
 
 - GIVEN a journal entry whose materialised transaction already exists
 - WHEN the materialise handler runs again for that entry

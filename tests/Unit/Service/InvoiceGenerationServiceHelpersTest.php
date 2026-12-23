@@ -112,7 +112,7 @@ final class InvoiceGenerationServiceHelpersTest extends TestCase {
 	 */
 	public function testLookupsReadAsAbsentWhenTheStoreThrows(): void {
 		self::assertNull($this->call('find', ['schema' => 'Administration', 'id' => 'adm-1']));
-		self::assertNull($this->call('findScoped', ['schema' => 'CustomerMaster', 'key' => ['id' => 'c-1', 'administrationId' => 'adm-1']]));
+		self::assertNull($this->call('findScoped', ['schema' => 'CustomerMaster', 'id' => 'c-1', 'administrationId' => 'adm-1']));
 		self::assertSame([], $this->call('fetchInvoice', ['invoiceId' => 'inv-1']));
 	}//end testLookupsReadAsAbsentWhenTheStoreThrows()
 
@@ -131,7 +131,7 @@ final class InvoiceGenerationServiceHelpersTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoMeterReadingIdsYieldNoLines(): void {
-		self::assertSame([], $this->call('loadMeterReadings', ['ids' => [], 'context' => ['defaultRatePlanId' => 'plan-1', 'administrationId' => 'adm-1']]));
+		self::assertSame([], $this->call('loadMeterReadings', ['ids' => [], 'defaultRatePlanId' => 'plan-1', 'administrationId' => 'adm-1']));
 	}//end testNoMeterReadingIdsYieldNoLines()
 
 	/**

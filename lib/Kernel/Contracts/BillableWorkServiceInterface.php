@@ -47,10 +47,9 @@ interface BillableWorkServiceInterface {
 	 *
 	 * @param string $administrationId The administration, resolved and checked on the server.
 	 * @param string $customerId       The customer.
-	 * @param string $projectId        One of the customer's projects, or '' for no hours.
-	 * @param string $from             The first day, `Y-m-d`, or ''.
-	 * @param string $to               The last day, `Y-m-d`, or ''.
-	 * @param string $rateCardId       The rate card that prices the hours, or '' for none.
+	 * @param array<string,string> $query `projectId` (one of the customer's projects, or '' for no hours), `from` and
+	 *                                   `to` (the first and last day, `Y-m-d`, or ''), and `rateCardId` (the rate card
+	 *                                   that prices the hours, or '' for none); each defaults to ''.
 	 *
 	 * @return array{hours: array{available: bool, reason: string, entries: list<array<string,mixed>>}, expenses: list<array<string,mixed>>}
 	 *
@@ -59,9 +58,6 @@ interface BillableWorkServiceInterface {
 	public function billableWork(
 		string $administrationId,
 		string $customerId,
-		string $projectId,
-		string $from,
-		string $to,
-		string $rateCardId='',
+		array $query=[],
 	): array;
 }//end interface

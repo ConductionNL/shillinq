@@ -166,12 +166,11 @@ class BudgetEditingService implements BudgetEditingServiceInterface {
 	/**
 	 * Save one month of a ledger group's manual line.
 	 *
-	 * @param string $administrationId The administration.
-	 * @param string $annualBudgetId   The annual budget.
-	 * @param string $ledgerGroupId    The ledger group.
-	 * @param int    $month            1 to 12.
-	 * @param int    $amount           The new amount in cents.
-	 * @param int    $expected         The amount in cents the person started from.
+	 * @param array<string, mixed> $row Keys: administrationId, annualBudgetId, ledgerGroupId.
+	 *        The administration, the annual budget and the ledger group the line belongs to.
+	 * @param array<string, mixed> $cell Keys: month, amount, expected.
+	 *        month: 1 to 12; amount: the new amount in cents; expected: the amount in cents the person started
+	 *        from.
 	 *
 	 * @return array<string,mixed> The row as stored.
 	 *
@@ -179,12 +178,15 @@ class BudgetEditingService implements BudgetEditingServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-09-29-planning-budget-editing/tasks.md#task-1.1
 	 */
-	public function saveCell(string $administrationId, string $annualBudgetId, string $ledgerGroupId, int $month, int $amount, int $expected): array {
+	public function saveCell(array $row, array $cell): array {
+		$month    = (int)$cell['month'];
+		$amount   = (int)$cell['amount'];
+		$expected = (int)$cell['expected'];
 		if ($month < 1 || $month > 12) {
 			throw new BudgetEditRefusedException(template: 'Choose a month from 1 to 12.');
 		}
 
-		$line = $this->writableLine(administrationId: $administrationId, annualBudgetId: $annualBudgetId, ledgerGroupId: $ledgerGroupId);
+		$line = $this->writableLine(row: $row);
 		$field = $this->monthField(month: $month);
 		$stored = (int)($line[$field] ?? 0);
 		if ($stored !== $expected) {
@@ -202,11 +204,10 @@ class BudgetEditingService implements BudgetEditingServiceInterface {
 	/**
 	 * Spread a yearly amount over twelve months, the last taking the remainder.
 	 *
-	 * @param string          $administrationId The administration.
-	 * @param string          $annualBudgetId   The annual budget.
-	 * @param string          $ledgerGroupId    The ledger group.
-	 * @param int             $yearly           The yearly amount in cents.
-	 * @param array<int,int>  $expected         The twelve amounts the person started from.
+	 * @param array<string, mixed> $row Keys: administrationId, annualBudgetId, ledgerGroupId.
+	 *        The administration, the annual budget and the ledger group the line belongs to.
+	 * @param int            $yearly   The yearly amount in cents.
+	 * @param array<int,int> $expected The twelve amounts the person started from.
 	 *
 	 * @return array<string,mixed> The row as stored.
 	 *
@@ -214,8 +215,8 @@ class BudgetEditingService implements BudgetEditingServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-09-29-planning-budget-editing/tasks.md#task-1.2
 	 */
-	public function spread(string $administrationId, string $annualBudgetId, string $ledgerGroupId, int $yearly, array $expected): array {
-		$line = $this->writableLine(administrationId: $administrationId, annualBudgetId: $annualBudgetId, ledgerGroupId: $ledgerGroupId);
+	public function spread(array $row, int $yearly, array $expected): array {
+		$line = $this->writableLine(row: $row);
 		if ($this->months(line: $line) !== array_map('intval', array_values($expected))) {
 			throw new BudgetEditRefusedException(template: 'Someone else changed this row. It now shows their values.');
 		}
@@ -406,7 +407,10 @@ class BudgetEditingService implements BudgetEditingServiceInterface {
 		$created = ObjectIdentifier::recordWithId(candidate: $saved);
 		$newId = ObjectIdentifier::resolve(saved: $saved);
 
-		$this->copyManualLines(administrationId: $administrationId, source: $source, newId: $newId, percentage: $percentage);
+		$this->copyManualLines(
+			source: $source,
+			target: ['administrationId' => $administrationId, 'newId' => $newId, 'percentage' => $percentage]
+		);
 
 		return ($created ?? ['id' => $newId, 'fiscalYear' => $nextYear]);
 
@@ -456,15 +460,16 @@ class BudgetEditingService implements BudgetEditingServiceInterface {
 	/**
 	 * Copy the source budget's manual lines onto the new budget, raised by a percentage.
 	 *
-	 * @param string              $administrationId The administration.
-	 * @param array<string,mixed> $source           The budget started from.
-	 * @param string              $newId            The new budget's id.
-	 * @param float               $percentage       The change in percent.
+	 * @param array<string, mixed> $source The budget started from.
+	 * @param array<string, mixed> $target The new budget. Keys: administrationId, newId (its id), percentage (the change).
 	 *
 	 * @return void
 	 */
-	private function copyManualLines(string $administrationId, array $source, string $newId, float $percentage): void {
-		$factor = (1 + ($percentage / 100));
+	private function copyManualLines(array $source, array $target): void {
+		$administrationId = $target['administrationId'];
+		$newId            = $target['newId'];
+		$percentage       = (float)$target['percentage'];
+		$factor           = (1 + ($percentage / 100));
 
 		foreach ($this->linesByGroup(annualBudgetId: (string)$source['id']) as $groupId => $lines) {
 			$manual = $this->manualLine(lines: $lines);
@@ -511,15 +516,17 @@ class BudgetEditingService implements BudgetEditingServiceInterface {
 	/**
 	 * The manual line of a group in a budget, or a new one, refused when not writable.
 	 *
-	 * @param string $administrationId The administration.
-	 * @param string $annualBudgetId   The annual budget.
-	 * @param string $ledgerGroupId    The ledger group.
+	 * @param array<string, mixed> $row Keys: administrationId, annualBudgetId, ledgerGroupId.
+	 *        The administration, the annual budget and the ledger group the line belongs to.
 	 *
 	 * @return array<string,mixed>
 	 *
 	 * @throws BudgetEditRefusedException When the budget is closed or the group's lines are derived.
 	 */
-	private function writableLine(string $administrationId, string $annualBudgetId, string $ledgerGroupId): array {
+	private function writableLine(array $row): array {
+		$administrationId = (string)$row['administrationId'];
+		$annualBudgetId   = (string)$row['annualBudgetId'];
+		$ledgerGroupId    = (string)$row['ledgerGroupId'];
 		$budget = $this->budget(administrationId: $administrationId, annualBudgetId: $annualBudgetId);
 		if (($budget['state'] ?? 'draft') === 'closed') {
 			throw new BudgetEditRefusedException(template: 'This budget is closed. Its amounts can no longer change.');
@@ -638,9 +645,7 @@ class BudgetEditingService implements BudgetEditingServiceInterface {
 
 		[$roots, $children] = $this->groupTree(groups: $groups, byKey: $byKey);
 
-		$flat = [];
-		$this->flatten(groups: $roots, children: $children, depth: 0, flat: $flat);
-		return $flat;
+		return $this->flatten(level: ['groups' => $roots, 'depth' => 0], children: $children);
 
 	}//end groups()
 
@@ -699,20 +704,23 @@ class BudgetEditingService implements BudgetEditingServiceInterface {
 	/**
 	 * Depth-first flattening of the group tree.
 	 *
-	 * @param list<array{id:string,code:string,name:string,order:int,parent:string}>               $groups   The groups on this level.
+	 * @param array<string, mixed>                                                                 $level    This level. Keys: groups, depth.
 	 * @param array<string,list<array{id:string,code:string,name:string,order:int,parent:string}>> $children Children by parent id.
-	 * @param int                                       $depth    This level's depth.
-	 * @param list<array{id:string,code:string,name:string,depth:int}> $flat The result, appended to.
 	 *
-	 * @return void
+	 * @return list<array{id:string,code:string,name:string,depth:int}>
 	 */
-	private function flatten(array $groups, array $children, int $depth, array &$flat): void {
-		foreach ($groups as $group) {
+	private function flatten(array $level, array $children): array {
+		$depth = (int)$level['depth'];
+		$flat  = [];
+		foreach ($level['groups'] as $group) {
 			$flat[] = ['id' => $group['id'], 'code' => $group['code'], 'name' => $group['name'], 'depth' => $depth];
 			if ($depth < 10) {
-				$this->flatten(groups: ($children[$group['id']] ?? []), children: $children, depth: $depth + 1, flat: $flat);
+				$below = ['groups' => ($children[$group['id']] ?? []), 'depth' => ($depth + 1)];
+				array_push($flat, ...$this->flatten(level: $below, children: $children));
 			}
 		}
+
+		return $flat;
 
 	}//end flatten()
 

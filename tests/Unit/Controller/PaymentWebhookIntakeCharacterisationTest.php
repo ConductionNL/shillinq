@@ -367,6 +367,23 @@ final class PaymentWebhookIntakeCharacterisationTest extends TestCase {
 	}//end testGatewaySelectsHeaderAndSecretKey()
 
 	/**
+	 * An unknown gateway is a 404 before the secret or the signature header is read.
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownGatewayNeverReadsTheSecretOrTheSignature(): void {
+		$call = self::signed(['id' => 'tr_1', 'status' => 'paid']);
+		$deposit = $this->depositWithoutDispatch('paypal', $call);
+		$payment = $this->paymentRequestWithoutDispatch('paypal', $call);
+
+		self::assertSame([404, ['status' => 'unknown-gateway']], [$deposit->getStatus(), $deposit->getData()]);
+		self::assertSame([404, ['status' => 'unknown-gateway']], [$payment->getStatus(), $payment->getData()]);
+		self::assertSame([], $this->configRead);
+		self::assertSame([], $this->headersAsked);
+
+	}//end testAnUnknownGatewayNeverReadsTheSecretOrTheSignature()
+
+	/**
 	 * The signature is compared trimmed and lower-cased; every Stripe v1 value is tried.
 	 *
 	 * @return array<string,array{0:string,1:callable}>
@@ -446,15 +463,15 @@ final class PaymentWebhookIntakeCharacterisationTest extends TestCase {
 	public static function depositEvents(): array {
 		$failure = ['code' => 'card_declined', 'message' => 'Declined'];
 		return [
-			'mollie paid' => ['mollie', ['id' => 'tr_1', 'status' => 'paid'], ['tr_1', 'authorized', 'mollie', null, null]],
-			'mollie failed' => ['mollie', ['id' => 'tr_1', 'status' => 'failed'], ['tr_1', 'failed', 'mollie', 'failed', 'Payment failed at gateway.']],
-			'mollie expired' => ['mollie', ['id' => 'tr_1', 'status' => 'expired'], ['tr_1', 'failed', 'mollie', 'expired', null]],
-			'mollie canceled' => ['mollie', ['id' => 'tr_1', 'status' => 'canceled'], ['tr_1', 'voided', 'mollie', null, null]],
-			'stripe succeeded' => ['stripe', ['type' => 'payment_intent.succeeded', 'data' => ['object' => ['id' => 'pi_1']]], ['pi_1', 'authorized', 'stripe', null, null]],
-			'stripe failed with error' => ['stripe', ['type' => 'payment_intent.payment_failed', 'data' => ['object' => ['id' => 'pi_1', 'last_payment_error' => $failure]]], ['pi_1', 'failed', 'stripe', 'card_declined', 'Declined']],
-			'stripe failed with code only' => ['stripe', ['type' => 'payment_intent.payment_failed', 'data' => ['object' => ['id' => 'pi_1', 'last_payment_error' => ['code' => 42]]]], ['pi_1', 'failed', 'stripe', '42', null]],
-			'stripe refunded' => ['stripe', ['type' => 'charge.refunded', 'data' => ['object' => ['id' => 'ch_1']]], ['ch_1', 'voided', 'stripe', null, null]],
-			'stripe canceled' => ['stripe', ['type' => 'payment_intent.canceled', 'data' => ['object' => ['id' => 'pi_1']]], ['pi_1', 'voided', 'stripe', null, null]],
+			'mollie paid' => ['mollie', ['id' => 'tr_1', 'status' => 'paid'], ['tr_1', 'authorized', 'mollie', ['code' => null, 'message' => null]]],
+			'mollie failed' => ['mollie', ['id' => 'tr_1', 'status' => 'failed'], ['tr_1', 'failed', 'mollie', ['code' => 'failed', 'message' => 'Payment failed at gateway.']]],
+			'mollie expired' => ['mollie', ['id' => 'tr_1', 'status' => 'expired'], ['tr_1', 'failed', 'mollie', ['code' => 'expired', 'message' => null]]],
+			'mollie canceled' => ['mollie', ['id' => 'tr_1', 'status' => 'canceled'], ['tr_1', 'voided', 'mollie', ['code' => null, 'message' => null]]],
+			'stripe succeeded' => ['stripe', ['type' => 'payment_intent.succeeded', 'data' => ['object' => ['id' => 'pi_1']]], ['pi_1', 'authorized', 'stripe', ['code' => null, 'message' => null]]],
+			'stripe failed with error' => ['stripe', ['type' => 'payment_intent.payment_failed', 'data' => ['object' => ['id' => 'pi_1', 'last_payment_error' => $failure]]], ['pi_1', 'failed', 'stripe', ['code' => 'card_declined', 'message' => 'Declined']]],
+			'stripe failed with code only' => ['stripe', ['type' => 'payment_intent.payment_failed', 'data' => ['object' => ['id' => 'pi_1', 'last_payment_error' => ['code' => 42]]]], ['pi_1', 'failed', 'stripe', ['code' => '42', 'message' => null]]],
+			'stripe refunded' => ['stripe', ['type' => 'charge.refunded', 'data' => ['object' => ['id' => 'ch_1']]], ['ch_1', 'voided', 'stripe', ['code' => null, 'message' => null]]],
+			'stripe canceled' => ['stripe', ['type' => 'payment_intent.canceled', 'data' => ['object' => ['id' => 'pi_1']]], ['pi_1', 'voided', 'stripe', ['code' => null, 'message' => null]]],
 		];
 
 	}//end depositEvents()

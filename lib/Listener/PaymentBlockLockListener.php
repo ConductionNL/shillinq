@@ -83,23 +83,9 @@ class PaymentBlockLockListener implements IEventListener {
 
 		$new     = $this->data(entity: $entity);
 		$old     = $this->data(entity: $event->getOldObject());
-		$changed = [];
-		$kept    = [];
-		foreach (PaymentBlockService::FIELDS as $field) {
-			if (array_key_exists($field, $new) === false) {
-				if (array_key_exists($field, $old) === true) {
-					$kept[$field] = $old[$field];
-				}
-
-				continue;
-			}
-
-			if ($this->normalise(value: ($old[$field] ?? null)) !== $this->normalise(value: $new[$field])) {
-				$changed[] = $field;
-			}
-		}
-
+		$changed = $this->changedFields(new: $new, old: $old);
 		if ($changed === []) {
+			$kept = $this->keptFields(new: $new, old: $old);
 			if ($kept !== []) {
 				$event->setModifiedData(array_merge($event->getModifiedData(), $kept));
 			}
@@ -112,6 +98,44 @@ class PaymentBlockLockListener implements IEventListener {
 		$event->stopPropagation();
 
 	}//end handle()
+
+	/**
+	 * The block fields the update sends with a different value.
+	 *
+	 * @param array<string, mixed> $new The new data.
+	 * @param array<string, mixed> $old The stored data.
+	 *
+	 * @return list<string>
+	 */
+	private function changedFields(array $new, array $old): array {
+		$changed = [];
+		foreach (PaymentBlockService::FIELDS as $field) {
+			if (array_key_exists($field, $new) === true && $this->normalise(value: ($old[$field] ?? null)) !== $this->normalise(value: $new[$field])) {
+				$changed[] = $field;
+			}
+		}
+
+		return $changed;
+	}//end changedFields()
+
+	/**
+	 * The stored values of the block fields the update leaves out.
+	 *
+	 * @param array<string, mixed> $new The new data.
+	 * @param array<string, mixed> $old The stored data.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function keptFields(array $new, array $old): array {
+		$kept = [];
+		foreach (PaymentBlockService::FIELDS as $field) {
+			if (array_key_exists($field, $new) === false && array_key_exists($field, $old) === true) {
+				$kept[$field] = $old[$field];
+			}
+		}
+
+		return $kept;
+	}//end keptFields()
 
 	/**
 	 * Whether the entity is an APTransaction or a Payee.

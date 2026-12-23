@@ -185,10 +185,11 @@ class InboundPayableService implements InboundPayableServiceInterface {
 
 		$journalId = $this->book(
 			payable: $payable,
-			prefix: 'PA',
-			debit: $expense,
-			credit: $payableAccount,
-			description: sprintf('Payout approved: %s', $this->label(payable: $payable))
+			posting: [
+				'prefix' => 'PA',
+				'accounts' => ['debit' => $expense, 'credit' => $payableAccount],
+				'description' => sprintf('Payout approved: %s', $this->label(payable: $payable)),
+			]
 		);
 		$payable['state'] = 'approved';
 		$payable['approvedAt'] = gmdate('Y-m-d\TH:i:s\Z');
@@ -230,10 +231,11 @@ class InboundPayableService implements InboundPayableServiceInterface {
 		$payable = $this->findIn(id: $payableId, state: 'approved');
 		$journalId = $this->book(
 			payable: $payable,
-			prefix: 'PP',
-			debit: $this->payableAccount(),
-			credit: $bankAccount,
-			description: sprintf('Payout paid: %s (%s)', $this->label(payable: $payable), $bankReference)
+			posting: [
+				'prefix' => 'PP',
+				'accounts' => ['debit' => $this->payableAccount(), 'credit' => $bankAccount],
+				'description' => sprintf('Payout paid: %s (%s)', $this->label(payable: $payable), $bankReference),
+			]
 		);
 		$payable['state'] = 'paid';
 		$payable['paidOn'] = $paidOn;
@@ -298,7 +300,7 @@ class InboundPayableService implements InboundPayableServiceInterface {
 			return;
 		}
 
-		$this->answerCancel(event: $event, payable: $payable, reference: $reference, reason: $reason);
+		$this->answerCancel(event: $event, cancel: ['payable' => $payable, 'reference' => $reference, 'reason' => $reason]);
 	}//end cancel()
 
 	/**
@@ -323,16 +325,17 @@ class InboundPayableService implements InboundPayableServiceInterface {
 	/**
 	 * Answer a cancel command for a found payable by its state.
 	 *
-	 * @param PayableCancelRequestedEvent $event     The command.
-	 * @param array<string, mixed>        $payable   The payable.
-	 * @param string                      $reference The app's reference.
-	 * @param string                      $reason    Why it is withdrawn.
+	 * @param PayableCancelRequestedEvent $event  The command.
+	 * @param array<string, mixed>        $cancel The payable ('payable'), the app's reference ('reference') and why it is withdrawn ('reason').
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-inbound-payable-from-another-app/specs/inbound-payables/spec.md (REQ-IPY-005)
 	 */
-	private function answerCancel(PayableCancelRequestedEvent $event, array $payable, string $reference, string $reason): void {
+	private function answerCancel(PayableCancelRequestedEvent $event, array $cancel): void {
+		$payable   = (array)$cancel['payable'];
+		$reference = (string)$cancel['reference'];
+		$reason    = (string)$cancel['reason'];
 		$state = (string)($payable['state'] ?? '');
 		if ($state === 'cancelled') {
 			$event->accept(payableId: (string)$payable['id'], state: 'cancelled');
@@ -644,17 +647,20 @@ class InboundPayableService implements InboundPayableServiceInterface {
 	/**
 	 * Post one balanced journal entry for the payable.
 	 *
-	 * @param array<string, mixed> $payable     The payable.
-	 * @param string               $prefix      The journal number prefix.
-	 * @param string               $debit       The account debited.
-	 * @param string               $credit      The account credited.
-	 * @param string               $description The posting text.
+	 * @param array<string, mixed> $payable The payable.
+	 * @param array<string, mixed> $posting The journal number prefix ('prefix'), the accounts debited and
+	 *                                      credited ('accounts': {debit, credit}) and the posting text ('description').
 	 *
 	 * @return string The journal entry's uuid.
 	 *
 	 * @throws RuntimeException When OpenRegister answers a save without an id.
 	 */
-	private function book(array $payable, string $prefix, string $debit, string $credit, string $description): string {
+	private function book(array $payable, array $posting): string {
+		$prefix      = (string)$posting['prefix'];
+		$accounts    = (array)$posting['accounts'];
+		$description = (string)$posting['description'];
+		$debit  = $accounts['debit'];
+		$credit = $accounts['credit'];
 		$amount = round((float)$payable['amount'], 2);
 		$journalId = $this->save(
 			schema: 'JournalEntry',

@@ -272,8 +272,10 @@ class PortalContributionProviderTest extends TestCase {
 			$listPages = array_values(array_filter($manifest['pages'], static fn (array $page): bool => ($page['homeSection'] ?? false) !== true && ($page['detailsSection'] ?? false) !== true));
 			$listable = array_values(array_filter($manifest['collections'], static fn (array $collection): bool => $collection['listable'] === true));
 			$this->assertSame(array_column($listable, 'id'), array_column($listPages, 'id'), $audience);
-			// A collection that is not listable only stands on the details page.
-			$this->assertSame($audience === 'customer' ? ['myCustomerLine', 'myContact', 'myBilling', 'myConsents'] : [], array_values(array_diff(array_column($manifest['collections'], 'id'), array_column($listable, 'id'))), $audience);
+			// A collection that is not listable only stands on the details page,
+			// or, for a client, is a row the site reads (its payment term).
+			$unlisted = ['customer' => ['myCustomerLine', 'myContact', 'myBilling', 'myConsents'], 'client' => ['myBilling']];
+			$this->assertSame($unlisted[$audience] ?? [], array_values(array_diff(array_column($manifest['collections'], 'id'), array_column($listable, 'id'))), $audience);
 
 
 			$labels = [];
@@ -1158,17 +1160,42 @@ class PortalContributionProviderTest extends TestCase {
 
 		self::assertIsArray(actual: $manifest);
 		self::assertSame(expected: 'Facturen', actual: $manifest['label']);
-		self::assertSame(expected: ['salesInvoices', 'paymentRequests'], actual: array_column($manifest['collections'], 'id'));
+		self::assertSame(expected: ['salesInvoices', 'paymentRequests', 'myBilling'], actual: array_column($manifest['collections'], 'id'));
 		$join = ['register' => 'shillinq', 'schema' => 'CustomerMaster', 'scopeField' => 'externalReference', 'targetField' => 'id', 'match' => 'scopeField'];
-		foreach ($manifest['collections'] as $collection) {
+		foreach (array_slice($manifest['collections'], 0, 2) as $collection) {
 			self::assertSame(expected: 'pipelinq.clientId', actual: $collection['scopeClaim']);
 			self::assertSame(expected: $join, actual: $collection['via']);
 		}
 
-		self::assertSame(expected: ['customerId', 'debtor.customerMasterId'], actual: array_column($manifest['collections'], 'scopeField'));
+		self::assertSame(expected: ['customerId', 'debtor.customerMasterId', 'externalReference'], actual: array_column($manifest['collections'], 'scopeField'));
 		self::assertSame(expected: [], actual: $manifest['actions']);
 		self::assertSame(expected: ['salesInvoices', 'paymentRequests'], actual: array_column($manifest['pages'], 'id'));
 	}//end testTheClientManifestListsTheLinkedClientsInvoicesReadOnly()
+
+	/**
+	 * A client-portal account reads its own payment term: the customer whose
+	 * externalReference is its pipelinq.clientId claim, read directly by that
+	 * field, one non-listable row with only paymentTermDays, so the site shows
+	 * the client's term instead of a number written in it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/portal-client-payment-term/specs/portal-contribution/spec.md
+	 */
+	public function testTheClientManifestReadsItsOwnPaymentTerm(): void {
+		$manifest = $this->provider->getContribution(subject: ['audience' => 'client']);
+		$billing  = array_values(array_filter($manifest['collections'], static fn (array $collection): bool => $collection['id'] === 'myBilling'));
+
+		self::assertCount(expectedCount: 1, haystack: $billing);
+		self::assertSame(expected: 'CustomerMaster', actual: $billing[0]['schema']);
+		self::assertSame(expected: 'externalReference', actual: $billing[0]['scopeField']);
+		self::assertSame(expected: 'pipelinq.clientId', actual: $billing[0]['scopeClaim']);
+		self::assertArrayNotHasKey(key: 'via', array: $billing[0]);
+		self::assertFalse(condition: $billing[0]['listable']);
+		self::assertSame(expected: ['paymentTermDays'], actual: $billing[0]['fields']);
+		self::assertSame(expected: 'Betaaltermijn', actual: $billing[0]['fieldConfigs']['paymentTermDays']['label']);
+		self::assertSame(expected: '{value} dagen', actual: $billing[0]['fieldConfigs']['paymentTermDays']['template']);
+	}//end testTheClientManifestReadsItsOwnPaymentTerm()
 
 	/**
 	 * A parent can answer the voluntary reminder with "I will not pay": the

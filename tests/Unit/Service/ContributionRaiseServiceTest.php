@@ -294,6 +294,29 @@ final class ContributionRaiseServiceTest extends TestCase {
 	}//end testARatedChargeAsksTheAmountIncludingVat()
 
 	/**
+	 * A recipient carrying its own amount (a reduction) gets an invoice and a
+	 * request for that amount; the other guardian pays the charge.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/school-contributions/spec.md
+	 */
+	public function testAReducedRecipientIsInvoicedAndAskedTheReducedAmount(): void {
+		$reduced = $this->recipient(customer: 'cm-1', child: 'child-a') + ['amount' => 30];
+		$result  = $this->service(data: $this->customers())->raise(
+			payload: $this->call(recipients: [$reduced, $this->recipient(customer: 'cm-2', child: 'child-b')])
+		);
+
+		self::assertSame(expected: 2, actual: $result['raised']);
+		$invoices = $this->savedIn(schema: 'ARInvoice');
+		$requests = $this->savedIn(schema: 'PaymentRequest');
+		self::assertSame(expected: 30.0, actual: $invoices[0]['grossAmount']);
+		self::assertSame(expected: 30.0, actual: $requests[0]['amount']);
+		self::assertSame(expected: 60.0, actual: $invoices[1]['grossAmount']);
+		self::assertSame(expected: 60.0, actual: $requests[1]['amount']);
+	}//end testAReducedRecipientIsInvoicedAndAskedTheReducedAmount()
+
+	/**
 	 * A child already billed on this fee item is skipped, naming the standing
 	 * request; a duplicate inside the call is skipped too; a voided request
 	 * does not count (REQ-SCON-003).

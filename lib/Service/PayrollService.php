@@ -276,10 +276,12 @@ class PayrollService implements PayrollServiceInterface {
 		return $this->calculator->employerSocialInsurancePremiums(
 			contributionPaySV: $run->basissalaris,
 			periodType: $run->periodType,
-			awfRate: (string)($run->werkgever['awfRate'] ?? 'LOW'),
-			kleineWerkgever: true,
-			whkRate: (float)($run->employee['whkTarief2026'] ?? 0.0),
-			wkoRate: (float)($run->employee['wkoTarief2026'] ?? 0.0)
+			employer: [
+				'awfRate' => (string)($run->werkgever['awfRate'] ?? 'LOW'),
+				'kleineWerkgever' => true,
+				'whkRate' => (float)($run->employee['whkTarief2026'] ?? 0.0),
+				'wkoRate' => (float)($run->employee['wkoTarief2026'] ?? 0.0),
+			]
 		);
 	}//end socialInsurancePremiums()
 
@@ -296,8 +298,7 @@ class PayrollService implements PayrollServiceInterface {
 		return $this->calculator->nettoBetaald(
 			fiscalPay: $run->fiscalPay,
 			payrollTax: $run->payrollTax,
-			inhoudingSVEmployee: 0.0,
-			pensioenEmployee: (float)$pension['premie_wn_aandeel'],
+			employee: ['sv' => 0.0, 'pensioen' => (float)$pension['premie_wn_aandeel']],
 			belastingvrijTotaal: $run->belastingvrijTotaal
 		);
 	}//end netPaid()
@@ -315,12 +316,7 @@ class PayrollService implements PayrollServiceInterface {
 			totalGross: $run->basissalaris,
 			pct: (float)($run->employee['holidayAllowancePct'] ?? 0.08)
 		);
-		$cumulatieven = $this->stampCumulatieven(
-			administrationId: $run->administrationId,
-			employeeId: $this->employeeIdOf(run: $run),
-			fiscalPay: $run->fiscalPay,
-			holidayOpbouw: $holidayOpbouw
-		);
+		$cumulatieven = $this->stampCumulatieven(run: $run, holidayOpbouw: $holidayOpbouw);
 
 		return [
 			'cumulatieven' => $cumulatieven,
@@ -564,17 +560,19 @@ class PayrollService implements PayrollServiceInterface {
 	 * adds the current period; the result is a read-only snapshot stored on the
 	 * strook.
 	 *
-	 * @param string $administrationId Administration scope.
-	 * @param string $employeeId Employee id.
-	 * @param float $fiscalPay Current-period taxable wage.
+	 * @param PaySlipRun $run The payslip run: administration, employee and current-period taxable wage.
 	 * @param float $holidayOpbouw Current-period holiday accrual.
 	 *
 	 * @return array{fiscaalloon_ytd:float,vakantiegeld_reservering_ytd:float}
 	 */
-	private function stampCumulatieven(string $administrationId, string $employeeId, float $fiscalPay, float $holidayOpbouw): array {
-		$priorStroken = $this->findAll(schema: 'LoonStrook', administrationId: $administrationId, filters: ['employeeId' => $employeeId]);
+	private function stampCumulatieven(PaySlipRun $run, float $holidayOpbouw): array {
+		$priorStroken = $this->findAll(
+			schema: 'LoonStrook',
+			administrationId: $run->administrationId,
+			filters: ['employeeId' => $this->employeeIdOf(run: $run)]
+		);
 
-		$fiscalC = $this->calculator->toCents($fiscalPay);
+		$fiscalC = $this->calculator->toCents($run->fiscalPay);
 		$vakC = $this->calculator->toCents($holidayOpbouw);
 		foreach ($priorStroken as $s) {
 			$fiscalC += $this->calculator->toCents($s['fiscalPay'] ?? 0);

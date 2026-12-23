@@ -249,10 +249,8 @@ final class BillingModelLinesScenariosTest extends TestCase {
 	public function testAMixedInvoiceAddsTheSetupFee(): void {
 		$lines = (new BillingModelEngine())->calculateMixed(
 			retainer: self::retainer(200000, 40, 12000),
-			retainerMonth: '2026-05',
-			hoursLogged: 60.0,
-			setupFeeCents: 100000,
-			setupFeeDescription: 'Setup fee',
+			usage: ['month' => '2026-05', 'hours' => 60.0],
+			setupFee: ['cents' => 100000, 'description' => 'Setup fee'],
 			expenses: [self::expense('e-1', 30000)]
 		);
 

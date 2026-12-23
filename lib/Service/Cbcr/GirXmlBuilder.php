@@ -199,10 +199,7 @@ final class GirXmlBuilder {
 	public function generalSection(array $file): DOMElement {
 		$upe   = (array)($file['upe'] ?? []);
 		$upeId = (string)($upe['id'] ?? '');
-		$byId  = [];
-		foreach ((array)($file['entities'] ?? []) as $entity) {
-			$byId[(string)(((array)$entity)['id'] ?? '')] = (array)$entity;
-		}
+		$byId  = self::entitiesById(file: $file);
 
 		$other = $this->element(name: 'OtherUPE');
 		$other->appendChild($this->idElement(entity: $upe));
@@ -227,11 +224,7 @@ final class GirXmlBuilder {
 		}
 
 		foreach ($excluded as $entity) {
-			$block = $this->element(name: 'ExcludedEntity');
-			$block->appendChild($this->element(name: 'Name', text: $this->lookup->nameOf(entity: $entity)));
-			$block->appendChild($this->element(name: 'Type', text: self::excludedCode(entity: $entity)));
-			$block->appendChild($this->element(name: 'Change', text: 'false'));
-			$structure->appendChild($block);
+			$structure->appendChild($this->excludedEntity(entity: $entity));
 		}
 
 		$section = $this->element(name: 'GeneralSection');
@@ -241,6 +234,38 @@ final class GirXmlBuilder {
 
 		return $section;
 	}//end generalSection()
+
+	/**
+	 * The file's group entities by their id.
+	 *
+	 * @param array<string,mixed> $file The file parts.
+	 *
+	 * @return array<string,array<string,mixed>>
+	 */
+	private static function entitiesById(array $file): array {
+		$byId = [];
+		foreach ((array)($file['entities'] ?? []) as $entity) {
+			$byId[(string)(((array)$entity)['id'] ?? '')] = (array)$entity;
+		}
+
+		return $byId;
+	}//end entitiesById()
+
+	/**
+	 * The ExcludedEntity block of an excluded group entity.
+	 *
+	 * @param array<string,mixed> $entity The excluded entity.
+	 *
+	 * @return DOMElement
+	 */
+	private function excludedEntity(array $entity): DOMElement {
+		$block = $this->element(name: 'ExcludedEntity');
+		$block->appendChild($this->element(name: 'Name', text: $this->lookup->nameOf(entity: $entity)));
+		$block->appendChild($this->element(name: 'Type', text: self::excludedCode(entity: $entity)));
+		$block->appendChild($this->element(name: 'Change', text: 'false'));
+
+		return $block;
+	}//end excludedEntity()
 
 	/**
 	 * The Summary of one jurisdiction.
@@ -398,6 +423,39 @@ final class GirXmlBuilder {
 		$fanil   = self::whole(value: $computation['commercialProfitBeforeTax'] ?? 0);
 		$this->children(parent: $overall, children: ['FANIL' => $fanil, 'AdjustedFANIL' => $fanil]);
 
+		$overall->appendChild($this->netGlobeIncome(computation: $computation));
+		$this->children(
+			parent: $overall,
+			children: [
+				'IncomeTaxExpense' => self::whole(value: $computation['incomeTaxExpense'] ?? 0),
+				'ETRRate' => self::rate(value: self::fraction(value: $computation['etrJurisdiction'] ?? 0)),
+				'TopUpTaxPercentage' => self::rate(value: self::fraction(value: $computation['topUpTaxRate'] ?? 0)),
+			]
+		);
+
+		$this->appendSubstanceExclusion(overall: $overall, computation: $computation);
+		$overall->appendChild($this->element(name: 'ExcessProfits', text: self::whole(value: $computation['excessProfit'] ?? 0)));
+
+		if ($code === 'NL') {
+			$this->appendQdmtt(overall: $overall, file: $file, computation: $computation);
+		}
+
+		$overall->appendChild($this->element(name: 'TopUpTax', text: self::whole(value: self::jurisdictionalTopUpTax(computation: $computation))));
+		$overall->appendChild($this->excessNegativeTaxExpense(computation: $computation));
+
+		return $overall;
+	}//end overallComputation()
+
+	/**
+	 * The NetGlobeIncome: the GloBE income with each recorded adjustment under its GIR20xx code.
+	 *
+	 * @param array<string,mixed> $computation The jurisdiction's computation.
+	 *
+	 * @return DOMElement
+	 *
+	 * @spec openspec/changes/tax-cbcr-and-pillar2-returns/tasks.md#task-4.4
+	 */
+	private function netGlobeIncome(array $computation): DOMElement {
 		$income = $this->element(name: 'NetGlobeIncome');
 		$income->appendChild($this->element(name: 'Total', text: self::whole(value: $computation['globeIncome'] ?? 0)));
 		foreach ((array)($computation['globeIncomeAdjustments'] ?? []) as $adjustment) {
@@ -411,51 +469,79 @@ final class GirXmlBuilder {
 			$income->appendChild($line);
 		}
 
-		$overall->appendChild($income);
+		return $income;
+	}//end netGlobeIncome()
+
+	/**
+	 * Appends the SubstanceExclusion with the payroll and tangible asset carve-outs, when either is recorded.
+	 *
+	 * @param DOMElement          $overall     The OverallComputation being built.
+	 * @param array<string,mixed> $computation The jurisdiction's computation.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/tax-cbcr-and-pillar2-returns/tasks.md#task-4.4
+	 */
+	private function appendSubstanceExclusion(DOMElement $overall, array $computation): void {
+		if ((float)($computation['payroll'] ?? 0) <= 0 && (float)($computation['tangibleAssetsNbv'] ?? 0) <= 0) {
+			return;
+		}
+
+		$substance = $this->element(name: 'SubstanceExclusion');
 		$this->children(
-			parent: $overall,
+			parent: $substance,
 			children: [
-				'IncomeTaxExpense' => self::whole(value: $computation['incomeTaxExpense'] ?? 0),
-				'ETRRate' => self::rate(value: self::fraction(value: $computation['etrJurisdiction'] ?? 0)),
-				'TopUpTaxPercentage' => self::rate(value: self::fraction(value: $computation['topUpTaxRate'] ?? 0)),
+				'Total' => self::whole(value: $computation['substanceBasedIncomeExclusion'] ?? 0),
+				'PayrollCost' => self::whole(value: $computation['payroll'] ?? 0),
+				'PayrollMarkUp' => self::rate(value: self::fraction(value: $computation['carveOutRatePayroll'] ?? 0)),
+				'TangibleAssetValue' => self::whole(value: $computation['tangibleAssetsNbv'] ?? 0),
+				'TangibleAssetMarkup' => self::rate(value: self::fraction(value: $computation['carveOutRateTangible'] ?? 0)),
 			]
 		);
+		$overall->appendChild($substance);
+	}//end appendSubstanceExclusion()
 
-		if ((float)($computation['payroll'] ?? 0) > 0 || (float)($computation['tangibleAssetsNbv'] ?? 0) > 0) {
-			$substance = $this->element(name: 'SubstanceExclusion');
-			$this->children(
-				parent: $substance,
-				children: [
-					'Total' => self::whole(value: $computation['substanceBasedIncomeExclusion'] ?? 0),
-					'PayrollCost' => self::whole(value: $computation['payroll'] ?? 0),
-					'PayrollMarkUp' => self::rate(value: self::fraction(value: $computation['carveOutRatePayroll'] ?? 0)),
-					'TangibleAssetValue' => self::whole(value: $computation['tangibleAssetsNbv'] ?? 0),
-					'TangibleAssetMarkup' => self::rate(value: self::fraction(value: $computation['carveOutRateTangible'] ?? 0)),
-				]
-			);
-			$overall->appendChild($substance);
+	/**
+	 * Appends the QDMTT of an NL computation, when it applies.
+	 *
+	 * @param DOMElement          $overall     The OverallComputation being built.
+	 * @param array<string,mixed> $file        The file parts.
+	 * @param array<string,mixed> $computation The jurisdiction's computation.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/tax-cbcr-and-pillar2-returns/tasks.md#task-4.4
+	 */
+	private function appendQdmtt(DOMElement $overall, array $file, array $computation): void {
+		if (($computation['qdmttApplicable'] ?? false) !== true) {
+			return;
 		}
 
-		$overall->appendChild($this->element(name: 'ExcessProfits', text: self::whole(value: $computation['excessProfit'] ?? 0)));
+		$qdmtt = $this->element(name: 'QDMTT');
+		$this->children(
+			parent: $qdmtt,
+			children: [
+				'FAS' => self::accountingStandard(file: $file),
+				'Amount' => self::whole(value: $computation['qdmttAmount'] ?? 0),
+				'MinRate' => self::rate(value: self::fraction(value: $computation['minimumRate'] ?? 0.15)),
+				'SBIEAvailable' => 'true',
+				'DeMinAvailable' => 'true',
+				'Currency' => self::currency(file: $file),
+			]
+		);
+		$overall->appendChild($qdmtt);
+	}//end appendQdmtt()
 
-		if ($code === 'NL' && ($computation['qdmttApplicable'] ?? false) === true) {
-			$qdmtt = $this->element(name: 'QDMTT');
-			$this->children(
-				parent: $qdmtt,
-				children: [
-					'FAS' => self::accountingStandard(file: $file),
-					'Amount' => self::whole(value: $computation['qdmttAmount'] ?? 0),
-					'MinRate' => self::rate(value: self::fraction(value: $computation['minimumRate'] ?? 0.15)),
-					'SBIEAvailable' => 'true',
-					'DeMinAvailable' => 'true',
-					'Currency' => self::currency(file: $file),
-				]
-			);
-			$overall->appendChild($qdmtt);
-		}
-
-		$overall->appendChild($this->element(name: 'TopUpTax', text: self::whole(value: self::jurisdictionalTopUpTax(computation: $computation))));
-
+	/**
+	 * The ExcessNegTaxExpense: the prior balance, what the year generated and used, and what remains.
+	 *
+	 * @param array<string,mixed> $computation The jurisdiction's computation.
+	 *
+	 * @return DOMElement
+	 *
+	 * @spec openspec/changes/tax-cbcr-and-pillar2-returns/tasks.md#task-4.4
+	 */
+	private function excessNegativeTaxExpense(array $computation): DOMElement {
 		$negative = (array)($computation['excessNegativeTaxExpense'] ?? []);
 		$prior    = (int)round((float)($negative['priorYearBalance'] ?? 0));
 		$created  = (int)round((float)($negative['generatedInYear'] ?? 0));
@@ -470,10 +556,9 @@ final class GirXmlBuilder {
 				'Remaining' => (string)max(0, $prior + $created - $used),
 			]
 		);
-		$overall->appendChild($excess);
 
-		return $overall;
-	}//end overallComputation()
+		return $excess;
+	}//end excessNegativeTaxExpense()
 
 	/**
 	 * The top-up tax of a jurisdiction after its QDMTT (GloBE Model Rules art. 5.2.3).

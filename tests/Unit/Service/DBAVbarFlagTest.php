@@ -133,7 +133,7 @@ final class DBAVbarFlagTest extends TestCase {
 		};
 		$store = $this->store([['details' => []], $entity, 'x'], '');
 
-		self::assertTrue($this->service($store, '')->emitFlag('opd-1', 'adm-1', 'inv-1', 4500, 3500));
+		self::assertTrue($this->service($store, '')->emitFlag('opd-1', 'adm-1', ['invoiceId' => 'inv-1', 'hourlyRateCents' => 4500, 'vbarGrensCents' => 3500]));
 
 		self::assertSame(['register', 'shillinq'], $store->calls[0]);
 		self::assertSame(
@@ -180,12 +180,12 @@ final class DBAVbarFlagTest extends TestCase {
 			}
 		};
 		$byEntity = $this->store([$entity], '');
-		self::assertFalse($this->service($byEntity, 'reg')->emitFlag('opd-1', 'adm-1', 'inv-1', 1, 2));
+		self::assertFalse($this->service($byEntity, 'reg')->emitFlag('opd-1', 'adm-1', ['invoiceId' => 'inv-1', 'hourlyRateCents' => 1, 'vbarGrensCents' => 2]));
 		self::assertSame(['register', 'reg'], $byEntity->calls[0]);
 		self::assertCount(2, $byEntity->calls);
 
 		$byArray = $this->store([['details' => ['invoiceId' => 'inv-1']]], '');
-		self::assertFalse($this->service($byArray, 'reg')->emitFlag('opd-1', 'adm-1', 'inv-1', 1, 2));
+		self::assertFalse($this->service($byArray, 'reg')->emitFlag('opd-1', 'adm-1', ['invoiceId' => 'inv-1', 'hourlyRateCents' => 1, 'vbarGrensCents' => 2]));
 
 	}//end testOpenFlagForTheInvoiceIsNotRepeated()
 
@@ -201,7 +201,7 @@ final class DBAVbarFlagTest extends TestCase {
 			'DBAVbarMonitorService: OpenRegister not available, skipping flag.',
 			['exception' => 'no OR']
 		);
-		self::assertFalse($service->emitFlag('opd-1', 'adm-1', 'inv-1', 1, 2));
+		self::assertFalse($service->emitFlag('opd-1', 'adm-1', ['invoiceId' => 'inv-1', 'hourlyRateCents' => 1, 'vbarGrensCents' => 2]));
 
 		$findFails = $this->store([], 'find');
 		$service = $this->service($findFails, '');
@@ -209,14 +209,14 @@ final class DBAVbarFlagTest extends TestCase {
 			'DBAVbarMonitorService: idempotency check failed.',
 			['exception' => 'find down']
 		);
-		self::assertTrue($service->emitFlag('opd-1', 'adm-1', 'inv-1', 1, 2));
+		self::assertTrue($service->emitFlag('opd-1', 'adm-1', ['invoiceId' => 'inv-1', 'hourlyRateCents' => 1, 'vbarGrensCents' => 2]));
 
 		$service = $this->service($this->store([], 'save'), '');
 		$this->logger->expects(self::once())->method('error')->with(
 			'DBAVbarMonitorService: failed to write VBAR flag.',
 			['exception' => 'save down']
 		);
-		self::assertFalse($service->emitFlag('opd-1', 'adm-1', 'inv-1', 1, 2));
+		self::assertFalse($service->emitFlag('opd-1', 'adm-1', ['invoiceId' => 'inv-1', 'hourlyRateCents' => 1, 'vbarGrensCents' => 2]));
 
 	}//end testDegradedPaths()
 }//end class

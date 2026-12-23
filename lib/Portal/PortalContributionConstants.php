@@ -127,6 +127,8 @@ trait PortalContributionConstants {
 		'startDate',
 		'nextRunDate',
 		'currency',
+		'contractedSeats',
+		'contractedStorageBytes',
 	];
 
 	/**
@@ -521,6 +523,34 @@ trait PortalContributionConstants {
 			'paymentTermDays' => [
 				'label' => 'Payment term',
 				'template' => '{value} days · iDEAL or bank transfer',
+			],
+		],
+	];
+
+	/**
+	 * A client's own payment term: the CustomerMaster that carries the
+	 * account's `pipelinq.clientId` claim in `externalReference`, read by that
+	 * field, and only its term. So the portal shows the client's own term
+	 * instead of one number written in the site (a client pays by transfer).
+	 *
+	 * @spec openspec/changes/portal-client-payment-term/specs/portal-contribution/spec.md
+	 *
+	 * @var array<string, mixed>
+	 */
+	private const CLIENT_BILLING_COLLECTION = [
+		'id' => 'myBilling',
+		'register' => 'shillinq',
+		'schema' => 'CustomerMaster',
+		'scopeField' => 'externalReference',
+		'scopeClaim' => self::CLIENT_SCOPE_CLAIM,
+		'label' => 'Payment and invoices',
+		'listable' => false,
+		'fields' => ['paymentTermDays'],
+		'detail' => ['fields' => ['paymentTermDays']],
+		'fieldConfigs' => [
+			'paymentTermDays' => [
+				'label' => 'Payment term',
+				'template' => '{value} days',
 			],
 		],
 	];

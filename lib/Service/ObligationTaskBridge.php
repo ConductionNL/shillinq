@@ -163,9 +163,11 @@ class ObligationTaskBridge implements ObligationTaskBridgeInterface {
 
 		$taskUri = $this->writeVtodo(
 			backend: $backend,
-			title: $title,
-			dueDate: trim((string)($obligation['dueDate'] ?? '')),
-			responsible: trim((string)($obligation['responsible'] ?? ''))
+			task: [
+				'title'       => $title,
+				'dueDate'     => trim((string)($obligation['dueDate'] ?? '')),
+				'responsible' => trim((string)($obligation['responsible'] ?? '')),
+			]
 		);
 
 		// REQ-CDC-005 — additive deadline VEVENT alongside the VTODO.
@@ -417,23 +419,21 @@ class ObligationTaskBridge implements ObligationTaskBridgeInterface {
 	 * create-from-string method (caught upstream → fail-closed).
 	 *
 	 * @param object $backend The resolved calendar/task backend.
-	 * @param string $title Obligation title (VTODO SUMMARY).
-	 * @param string $dueDate Obligation due date (VTODO DUE, YYYY-MM-DD).
-	 * @param string $responsible Assignee uid (VTODO ATTENDEE), may be empty.
+	 * @param array{title: string, dueDate: string, responsible: string} $task VTODO SUMMARY, DUE (YYYY-MM-DD) and ATTENDEE uid (may be empty).
 	 *
 	 * @return string|null The created task URI, or null on no usable seam.
 	 */
-	private function writeVtodo(object $backend, string $title, string $dueDate, string $responsible): ?string {
+	private function writeVtodo(object $backend, array $task): ?string {
 		$uid = 'shillinq-obligation-' . bin2hex(random_bytes(8));
-		$due = str_replace('-', '', $dueDate);
-		if ($responsible !== '') {
-			$attendee = "\r\nATTENDEE:mailto:" . $responsible;
+		$due = str_replace('-', '', $task['dueDate']);
+		if ($task['responsible'] !== '') {
+			$attendee = "\r\nATTENDEE:mailto:" . $task['responsible'];
 		} else {
 			$attendee = '';
 		}
 
 		$vtodo = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Conduction//Shillinq CLM//EN\r\n";
-		$vtodo .= "BEGIN:VTODO\r\nUID:" . $uid . "\r\nSUMMARY:" . $this->escapeIcal(value: $title) . "\r\n";
+		$vtodo .= "BEGIN:VTODO\r\nUID:" . $uid . "\r\nSUMMARY:" . $this->escapeIcal(value: $task['title']) . "\r\n";
 		$vtodo .= 'DUE;VALUE=DATE:' . $due . $attendee . "\r\nEND:VTODO\r\nEND:VCALENDAR\r\n";
 
 		// Calendar managers that support VTODO creation expose

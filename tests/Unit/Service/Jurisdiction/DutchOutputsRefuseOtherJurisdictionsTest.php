@@ -108,7 +108,7 @@ final class DutchOutputsRefuseOtherJurisdictionsTest extends TestCase {
 	 */
 	public function testADutchVatReturnIsNotCreatedForABelgianAdministration(): void {
 		try {
-			$this->vatReturns()->createReturn(administrationId: 'VDS', period: 'quarter', periodYear: 2026, periodNumber: 3, regime: 'standard');
+			$this->vatReturns()->createReturn(administrationId: 'VDS', span: ['period' => 'quarter', 'periodYear' => 2026, 'periodNumber' => 3], regime: 'standard');
 			$this->fail('A Dutch VAT return was created for a Belgian administration.');
 		} catch (JurisdictionRefusedException $e) {
 			$this->assertSame('BE', $e->getJurisdiction());
@@ -117,7 +117,7 @@ final class DutchOutputsRefuseOtherJurisdictionsTest extends TestCase {
 
 		$this->assertCount(2, $this->store->findAll());
 
-		$created = $this->vatReturns()->createReturn(administrationId: 'HVD', period: 'quarter', periodYear: 2026, periodNumber: 3, regime: 'standard');
+		$created = $this->vatReturns()->createReturn(administrationId: 'HVD', span: ['period' => 'quarter', 'periodYear' => 2026, 'periodNumber' => 3], regime: 'standard');
 		$this->assertSame('HVD', $created['administrationId']);
 	}//end testADutchVatReturnIsNotCreatedForABelgianAdministration()
 

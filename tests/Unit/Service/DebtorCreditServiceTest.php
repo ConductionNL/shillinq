@@ -181,11 +181,36 @@ final class DebtorCreditServiceTest extends TestCase {
 		$this->assertSame('credit', $result['settlements'][0]['method'] ?? null);
 		$this->assertSame(15.0, $result['settlements'][0]['amount']);
 		$this->assertSame('dc-open', $result['settlements'][0]['reference']);
+		$this->assertSame('clerk', $result['settlements'][0]['actor']);
 		$credits = array_values(array_filter($store->saved, static fn (array $save): bool => $save['schema'] === 'DebtorCredit'));
 		$this->assertCount(1, $credits);
 		$this->assertSame('dc-open', $credits[0]['object']['id']);
 		$this->assertSame('used', $credits[0]['object']['state']);
 	}//end testApplyOpenCreditSkipsEmptyAndIdlessCredits()
+
+	/**
+	 * Keeping credit records an open DebtorCredit row that points at the posted JournalEntry.
+	 *
+	 * @return void
+	 */
+	public function testKeptCreditPointsAtItsPostedJournal(): void {
+		$store = new InMemoryObjectServiceStub([]);
+
+		$result = $this->service($store)->credit(self::request());
+
+		$this->assertSame('credited', $result['state']);
+		$journals = array_values(array_filter($store->saved, static fn (array $save): bool => $save['schema'] === 'JournalEntry'));
+		$credits  = array_values(array_filter($store->saved, static fn (array $save): bool => $save['schema'] === 'DebtorCredit'));
+		$this->assertCount(1, $journals);
+		$this->assertCount(1, $credits);
+		$journalId = $journals[0]['object']['id'];
+		$this->assertNotSame('', $journalId);
+		$this->assertSame([[$journalId, 'postDirect']], $this->runs);
+		$this->assertSame($journalId, $credits[0]['object']['journalEntryId']);
+		$this->assertSame('mila@example.nl', $credits[0]['object']['debtorKey']);
+		$this->assertSame(40.0, $credits[0]['object']['remaining']);
+		$this->assertSame('open', $credits[0]['object']['state']);
+	}//end testKeptCreditPointsAtItsPostedJournal()
 
 	/**
 	 * A save that OpenRegister answers without an id is an error, and nothing is posted.

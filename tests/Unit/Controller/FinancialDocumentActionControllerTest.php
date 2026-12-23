@@ -54,7 +54,7 @@ final class FinancialDocumentActionControllerTest extends TestCase {
 	public function testIssueInvoicePassesTheObjectAndThePayload(): void {
 		$actions = $this->createMock(FinancialDocumentActions::class);
 		$actions->expects(self::once())->method('issueInvoice')
-			->with('dossiq', 'case', 'c-1', ['amount' => 250.0, 'description' => 'Leges', 'currency' => 'EUR', 'debtor' => ['name' => 'J'], 'administrationId' => '', 'objectType' => 'case'])
+			->with(['register' => 'dossiq', 'schema' => 'case', 'objectId' => 'c-1'], ['amount' => 250.0, 'description' => 'Leges', 'currency' => 'EUR', 'debtor' => ['name' => 'J'], 'administrationId' => '', 'objectType' => 'case'])
 			->willReturn(['id' => 'inv-9']);
 
 		$response = $this->controller($actions)->issueInvoice(register: 'dossiq', schema: 'case', objectId: 'c-1', amount: 250.0, description: 'Leges', debtor: ['name' => 'J'], objectType: 'case');
@@ -111,7 +111,7 @@ final class FinancialDocumentActionControllerTest extends TestCase {
 	public function testTheNewActsPassTheObjectAndAnswerTheirRefusal(): void {
 		$authoring = $this->createMock(FinancialDocumentAuthoring::class);
 		$authoring->expects(self::once())->method('createQuote')
-			->with('dossiq', 'case', 'c-1', ['amount' => 4500.0, 'description' => 'Plein', 'currency' => 'EUR', 'debtor' => ['customerMasterId' => 'cm-1'], 'administrationId' => '', 'objectType' => 'case'])
+			->with(['register' => 'dossiq', 'schema' => 'case', 'objectId' => 'c-1'], ['amount' => 4500.0, 'description' => 'Plein', 'currency' => 'EUR', 'debtor' => ['customerMasterId' => 'cm-1'], 'administrationId' => '', 'objectType' => 'case'])
 			->willReturn(['id' => 'q-1']);
 		$authoring->method('creditInvoice')->with('i-1')->willReturn(['id' => 'crn-1']);
 		$authoring->method('raisePayout')->willThrowException(new FinancialDocumentActionRefusedException(message: 'This needs the payable.raise action.', status: 403));

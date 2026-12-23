@@ -19,6 +19,8 @@ Provider: Nextcloud server. shillinq SHALL have no login, password store or sess
 - WHEN the platform properties test runs
 - THEN it fails and names the method
 
+@e2e exclude covered by tests/Unit/AppInfo/PlatformPropertiesTest.php::testEveryRoutedMethodCarriesAnAccessAttribute (phpunit)
+
 ### Requirement: Single sign-on works through the Nextcloud login (REQ-PLAT-002)
 
 Provider: Nextcloud server with the `user_saml` or `user_oidc` app. shillinq SHALL identify a user only by the Nextcloud user id and SHALL read the user's name, e-mail and groups from Nextcloud. A user who signs in through the organisation's SAML or OpenID Connect provider SHALL therefore reach shillinq with the same rights as any other Nextcloud user in the same groups, without a separate shillinq account.
@@ -56,6 +58,8 @@ Provider: shillinq, on the Nextcloud localisation framework. Every user-facing s
 - WHEN the platform properties test runs
 - THEN it fails and names the missing catalogue
 
+@e2e exclude covered by tests/Unit/AppInfo/PlatformPropertiesTest.php::testTheDutchAndEnglishCataloguesParse (phpunit)
+
 ### Requirement: shillinq runs on the customer's own Nextcloud (REQ-PLAT-005)
 
 Provider: shillinq. shillinq SHALL install from the Nextcloud app store or by hand on a Nextcloud server the customer operates, with OpenRegister as its only required app dependency. It SHALL NOT need a service run by Conduction or another vendor to start, store data or serve its pages; external connections (banks, Digipoort, Peppol, KvK, payment providers) SHALL be optional and configured by the customer. `LICENSE` and `appinfo/info.xml` SHALL both declare the EUPL-1.2.
@@ -69,3 +73,5 @@ Provider: shillinq. shillinq SHALL install from the Nextcloud app store or by ha
 - GIVEN the repository at any release tag
 - WHEN `LICENSE` and `appinfo/info.xml` are read
 - THEN both name the EUPL-1.2
+
+@e2e exclude covered by tests/Unit/AppInfo/PlatformPropertiesTest.php::testTheAppIsEuplAndNeedsOnlyOpenRegister (phpunit)

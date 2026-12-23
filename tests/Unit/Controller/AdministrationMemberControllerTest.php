@@ -104,7 +104,7 @@ final class AdministrationMemberControllerTest extends TestCase {
 		$this->params(['userId' => 'bert', 'role' => 'boekhouder']);
 		$this->memberships->expects(self::once())
 			->method('addMember')
-			->with('adm-a', 'bert', 'boekhouder', 'anna', self::anything())
+			->with('adm-a', 'bert', self::callback(static fn (array $grant): bool => $grant['role'] === 'boekhouder' && $grant['grantedBy'] === 'anna'))
 			->willReturn(['userId' => 'bert', 'administrationId' => 'adm-a', 'role' => 'boekhouder']);
 
 		$response = $this->controller->create(administrationId: 'adm-a');

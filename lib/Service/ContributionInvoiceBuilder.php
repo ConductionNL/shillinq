@@ -394,10 +394,8 @@ final class ContributionInvoiceBuilder {
 	 *
 	 * @param array<string, mixed> $charge The normalised charge.
 	 * @param float $amount The amount for this recipient, excluding VAT.
-	 * @param string $customerMasterId The debtor's customer.
-	 * @param array<string, string> $beneficiary Who the charge is for.
-	 * @param string $batchId The raise batch.
-	 * @param int $sequence The recipient's number inside the batch, from 1.
+	 * @param array{customerMasterId: string, beneficiary: array<string, string>} $recipient The debtor's customer and who the charge is for.
+	 * @param array{id: string, sequence: int} $batch The raise batch id and the recipient's number inside it, from 1.
 	 *
 	 * @return array<string, mixed> The ARInvoice payload.
 	 *
@@ -409,11 +407,10 @@ final class ContributionInvoiceBuilder {
 	public function buildInvoice(
 		array $charge,
 		float $amount,
-		string $customerMasterId,
-		array $beneficiary,
-		string $batchId,
-		int $sequence,
+		array $recipient,
+		array $batch,
 	): array {
+		$batchId  = (string)$batch['id'];
 		$vat      = $this->vatFor(charge: $charge, net: $amount);
 		$rate     = (float)($charge['vatRate'] ?? 0.0);
 		$category = 'E';
@@ -422,10 +419,10 @@ final class ContributionInvoiceBuilder {
 		}
 
 		$invoice = [
-			'invoiceNumber' => $this->invoiceNumber(batchId: $batchId, sequence: $sequence, invoiceDate: (string)$charge['invoiceDate']),
+			'invoiceNumber' => $this->invoiceNumber(batchId: $batchId, sequence: (int)$batch['sequence'], invoiceDate: (string)$charge['invoiceDate']),
 			'administrationId' => (string)$charge['administrationId'],
 			'periodId' => substr((string)$charge['invoiceDate'], 0, 7),
-			'customerId' => $customerMasterId,
+			'customerId' => (string)$recipient['customerMasterId'],
 			'invoiceDate' => (string)$charge['invoiceDate'],
 			'dueDate' => (string)$charge['dueDate'],
 			'currency' => (string)$charge['currency'],
@@ -455,7 +452,7 @@ final class ContributionInvoiceBuilder {
 				'kind' => (string)$charge['kind'],
 				'voluntary' => (bool)$charge['voluntary'],
 				'chargeable' => $charge['chargeable'],
-				'beneficiary' => $beneficiary,
+				'beneficiary' => $recipient['beneficiary'],
 				'raiseBatchId' => $batchId,
 				'revenueAccount' => (string)$charge['revenueAccount'],
 				// The one voluntary reminder is sent in the language of the
@@ -476,10 +473,8 @@ final class ContributionInvoiceBuilder {
 	 *
 	 * @param array<string, mixed> $charge The normalised charge.
 	 * @param float $amount The amount for this recipient.
-	 * @param string $customerMasterId The debtor's customer.
-	 * @param array<string, string> $beneficiary Who the charge is for.
-	 * @param string $invoiceId The raised invoice.
-	 * @param string $batchId The raise batch.
+	 * @param array{customerMasterId: string, beneficiary: array<string, string>} $recipient The debtor's customer and who the charge is for.
+	 * @param array{invoiceId: string, batchId: string} $links The raised invoice and the raise batch.
 	 *
 	 * @return array<string, mixed> The PaymentRequest payload.
 	 *
@@ -488,24 +483,22 @@ final class ContributionInvoiceBuilder {
 	public function buildRequest(
 		array $charge,
 		float $amount,
-		string $customerMasterId,
-		array $beneficiary,
-		string $invoiceId,
-		string $batchId,
+		array $recipient,
+		array $links,
 	): array {
 		return [
 			'subjectKind' => 'object',
 			'subject' => $charge['chargeable'],
 			'requestType' => self::REQUEST_TYPE,
-			'beneficiary' => $beneficiary,
-			'invoiceReference' => $invoiceId,
+			'beneficiary' => $recipient['beneficiary'],
+			'invoiceReference' => $links['invoiceId'],
 			'amount' => $amount,
 			'currency' => (string)$charge['currency'],
 			'description' => $this->describe(charge: $charge),
-			'debtor' => ['customerMasterId' => $customerMasterId],
+			'debtor' => ['customerMasterId' => $recipient['customerMasterId']],
 			'dueAt' => (string)$charge['dueDate'] . 'T00:00:00Z',
 			'voluntary' => (bool)$charge['voluntary'],
-			'raiseBatchId' => $batchId,
+			'raiseBatchId' => $links['batchId'],
 			'state' => 'pending',
 			'paymentGateway' => 'mollie',
 			'administrationId' => (string)$charge['administrationId'],

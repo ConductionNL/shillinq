@@ -182,10 +182,8 @@ class ConfirmationTokenService implements ConfirmationTokenServiceInterface {
 			context: $context,
 		);
 		$sent = $this->dispatchEmail(
-			customer: $customer,
-			appointment: $appointment,
-			confirmUrl: $confirmUrl,
-			ics: $ics,
+			booking: ['customer' => $customer, 'appointment' => $appointment],
+			delivery: ['confirmUrl' => $confirmUrl, 'ics' => $ics],
 		);
 		$this->recordRequest(appointment: $appointment, sent: $sent);
 
@@ -345,10 +343,8 @@ class ConfirmationTokenService implements ConfirmationTokenServiceInterface {
 			context: $context,
 		);
 		$sent = $this->dispatchEmail(
-			customer: $customer,
-			appointment: $appointment,
-			confirmUrl: $confirmUrl,
-			ics: $ics,
+			booking: ['customer' => $customer, 'appointment' => $appointment],
+			delivery: ['confirmUrl' => $confirmUrl, 'ics' => $ics],
 		);
 		$this->recordRequest(appointment: $appointment, sent: $sent);
 
@@ -514,16 +510,18 @@ class ConfirmationTokenService implements ConfirmationTokenServiceInterface {
 	 * Best-effort: a failure is logged, never thrown, because the token
 	 * already exists and the customer or an operator can ask for a resend.
 	 *
-	 * @param array<string, mixed> $customer Customer descriptor.
-	 * @param array<string, mixed> $appointment Appointment record.
-	 * @param string $confirmUrl Absolute web-portal URL.
-	 * @param string $ics ICS payload (may be empty).
+	 * @param array{customer:array<string, mixed>,appointment:array<string, mixed>} $booking Customer descriptor and appointment record.
+	 * @param array{confirmUrl:string,ics:string} $delivery Absolute web-portal URL and ICS payload (may be empty).
 	 *
 	 * @return bool TRUE when the mailer accepted the email, FALSE when nothing was sent.
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-bookings-messages-and-embedding/tasks.md#task-1.1
 	 */
-	private function dispatchEmail(array $customer, array $appointment, string $confirmUrl, string $ics): bool {
+	private function dispatchEmail(array $booking, array $delivery): bool {
+		$customer = $booking['customer'];
+		$appointment = $booking['appointment'];
+		$confirmUrl = $delivery['confirmUrl'];
+		$ics = $delivery['ics'];
 		$email = (string)($customer['email'] ?? '');
 		$appointmentId = (string)($appointment['appointmentId'] ?? '');
 		if ($email === '') {
