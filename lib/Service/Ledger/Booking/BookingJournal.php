@@ -60,6 +60,7 @@ final class BookingJournal {
 	 * @return array<int,array{ledgerId:string,side:string,amount:int}>
 	 *
 	 * @throws UnbalancedJournalException When the entry does not balance.
+	 * @throws InvalidArgumentException   When a line names a VAT code that is not configured.
 	 *
 	 * @spec openspec/specs/bookkeeping-journal-entries/spec.md
 	 */

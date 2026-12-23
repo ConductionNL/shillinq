@@ -118,6 +118,7 @@ final class StagedBookings {
 	 * @return array<string,mixed>
 	 *
 	 * @throws UnbalancedJournalException When the booking does not balance.
+	 * @throws InvalidArgumentException   When a line names a VAT code that is not configured.
 	 * @throws DomainException            When a ledger has no account number.
 	 */
 	private function entry(array $transaction): array {
