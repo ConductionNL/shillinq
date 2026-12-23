@@ -37,3 +37,5 @@
       - [ ] 8.4c2 Set `booking: journal` on the ExpenseClaimEntry `post` declaration (every account a claim posts to has a ledger).
   - [ ] 8.5 Bank matches: types 3 and 4 for an open item, 5 and 6 for a line without one.
   - [ ] 8.6 JournalEntry `post` as type 7.
+    - [x] 8.6a `JournalEntryBooking`: the entry's mapped lines (after a partly deductible account's split, each line's dimensions and typed rate carried) as a type 7 booking, every line on its own ledger and side, no main ledger, balanced by `BookingJournal`: an entry whose debits and credits differ is refused, not stored. A memorial names its own VAT lines, so no VAT code is applied (D8c). `JournalPostings::journalEntry` routes it when the declaration says `booking: journal`; without it the mapped posting is kept as it is.
+    - [ ] 8.6b Set `booking: journal` on the JournalEntry `post` declaration (every account an entry posts to has a ledger).

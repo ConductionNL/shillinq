@@ -296,7 +296,13 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 		}
 
 		$posting = match ($sourceSchema) {
-			'JournalEntry' => $this->mapJournalEntry(entry: $objectData, sourceId: $sourceId),
+			'JournalEntry' => (new JournalPostings(
+				objectService: $this->objectService,
+				context: ['register' => $this->register(), 'booking' => ($parameters['booking'] ?? '')]
+			))->journalEntry(
+				mapped: $this->mapJournalEntry(entry: $objectData, sourceId: $sourceId),
+				administrationId: (string)($objectData['administrationId'] ?? '')
+			),
 			default => $this->declaredPosting(
 				source: $objectData,
 				declared: ['schema' => $sourceSchema, 'sourceId' => $sourceId, 'booking' => ($parameters['booking'] ?? '')]
