@@ -81,7 +81,7 @@ The reconciliation SHALL compare, per ledger identity and per year, the movement
 
 ### Requirement: A staged booking posts as a journal entry, once per source reference (REQ-LBT-007)
 
-When a batch is posted with transactions in scope, every staged transaction that carries a `booking` block SHALL be posted as one journal entry whose lines are the booking's balanced lines (REQ-LBT-001 to 003), each line naming its ledger by identity and carrying the account number that ledger's code is mapped onto. The VAT codes SHALL be the shared defaults followed by the administration's own codes. A booking that does not balance SHALL be reported as an `unbalanced-mutation` warning; a booking on a ledger without an account, or with a VAT code that cannot book, SHALL be reported as a `booking-not-bookable` warning. Neither SHALL be written. An entry SHALL carry its transaction's source reference, and a source reference that is already booked SHALL NOT be written again. A transaction without a `booking` block is not changed by this requirement.
+When a batch is posted with transactions in scope, every staged transaction that carries a `booking` block SHALL be posted as one journal entry whose lines are the booking's balanced lines (REQ-LBT-001 to 003), each line naming its ledger by identity and carrying the account number that ledger's code is mapped onto. The VAT codes SHALL be the shared defaults followed by the administration's own codes. A booking that does not balance SHALL be reported as an `unbalanced-mutation` warning; a booking on a ledger without an account, or with a VAT code that cannot book, SHALL be reported as a `booking-not-bookable` warning. Neither SHALL be written. An entry SHALL carry its transaction's source reference, and a source reference that is already booked SHALL NOT be written again. Reversing the batch SHALL post one reversing entry for every booking entry it posted. A transaction without a `booking` block is not changed by this requirement.
 
 #### Scenario: An invoice sent posts with its VAT line
 - GIVEN a staged invoice sent of 100.00 excluding a 21% sales VAT code linked to its ledger
@@ -97,3 +97,8 @@ When a batch is posted with transactions in scope, every staged transaction that
 - GIVEN a staged memorial whose debit and credit totals differ
 - WHEN the batch is posted
 - THEN no entry is written for it and an `unbalanced-mutation` warning names its source reference
+
+#### Scenario: Reversing a batch reverses its booking entries
+- GIVEN a posted batch that booked one invoice sent
+- WHEN the batch is reversed
+- THEN a reversing entry with every side flipped is posted for that booking entry

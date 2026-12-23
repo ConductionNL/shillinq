@@ -695,4 +695,41 @@ final class ImportPostingTest extends TestCase {
 		$this->assertSame([], $result['postingRefs']['bookingJournalIds']);
 
 	}//end testTransactionsOutOfScopeBookNothing()
+
+	/**
+	 * Reversing a batch also reverses its booking entries, each with its own reversing entry.
+	 *
+	 * @return void
+	 */
+	public function testAReversalAlsoReversesTheBookingEntries(): void {
+		[$batch, $report] = $this->bookedBatch();
+		$posted = $this->posting()->post($batch, $report);
+		$batch['postingRefs'] = $posted['postingRefs'];
+
+		$result = $this->posting()->reverse($batch);
+
+		$this->assertSame([], $result['findings']);
+		$this->assertCount(1, $result['reversalRefs']['reversingBookingIds']);
+		$entries   = array_column($this->store->setSchema('JournalEntry')->findAll(), null, 'id');
+		$reversing = $entries[$result['reversalRefs']['reversingBookingIds'][0]];
+		$this->assertSame(['debit', 'debit', 'credit'], array_column($reversing['lines'], 'side'));
+		$this->assertStringStartsWith('IMP-R-', $reversing['journalNumber']);
+		$this->assertStringStartsWith('Reversal of IMP-', $reversing['lines'][0]['description']);
+
+	}//end testAReversalAlsoReversesTheBookingEntries()
+
+	/**
+	 * A reversal whose booking entry is gone names the missing entry.
+	 *
+	 * @return void
+	 */
+	public function testAReversalWithoutItsBookingEntryNamesIt(): void {
+		[$batch] = $this->batch();
+		$batch['postingRefs'] = ['openingJournalId' => null, 'bookingJournalIds' => ['je-gone'], 'masterIds' => []];
+
+		$result = $this->posting()->reverse($batch);
+
+		$this->assertSame('The import was not reversed: its booking entry je-gone cannot be found.', $result['findings'][0]['message']);
+
+	}//end testAReversalWithoutItsBookingEntryNamesIt()
 }//end class

@@ -219,7 +219,7 @@ class ImportPosting {
 	}//end writeBookings()
 
 	/**
-	 * Post the reversing entry and remove the customers the import wrote.
+	 * Post the reversing entries of the opening and booking entries, and remove the customers the import wrote.
 	 *
 	 * @param array<string,mixed> $batch The posted batch with its postingRefs.
 	 *
@@ -229,11 +229,15 @@ class ImportPosting {
 	 */
 	public function reverse(array $batch): array {
 		$refs      = (array)($batch['postingRefs'] ?? []);
-		$reversal  = ['reversingJournalId' => null, 'deletedMasterIds' => []];
+		$reversal  = ['reversingJournalId' => null, 'reversingBookingIds' => [], 'deletedMasterIds' => []];
 		$openingId = (string)($refs['openingJournalId'] ?? '');
 		try {
 			if ($openingId !== '') {
 				$reversal['reversingJournalId'] = $this->postReversal(batch: $batch, openingId: $openingId);
+			}
+
+			foreach ((array)($refs['bookingJournalIds'] ?? []) as $bookingId) {
+				$reversal['reversingBookingIds'][] = $this->postBookingReversal(batch: $batch, bookingId: (string)$bookingId);
 			}
 
 			foreach ((array)($refs['masterIds'] ?? []) as $masterId) {
@@ -269,15 +273,65 @@ class ImportPosting {
 	 * @throws DomainException When the opening entry is gone.
 	 */
 	private function postReversal(array $batch, string $openingId): string {
-		$opening = ObjectIdentifier::recordWithId(candidate: ObjectIdentifier::findScoped(
-			scoped: $this->scoped(schema: 'JournalEntry'),
-			id: $openingId
-		));
-		if ($opening === null) {
-			throw new DomainException(sprintf('its opening entry %s cannot be found.', $openingId));
+		$opening = $this->journalEntry(id: $openingId, role: 'opening entry');
+
+		return $this->postReversing(reversing: $this->payloads->reversingEntry(batch: $batch, opening: $opening));
+
+	}//end postReversal()
+
+	/**
+	 * Save and post the reversing entry of one booking entry the import posted.
+	 *
+	 * @param array<string,mixed> $batch     The batch.
+	 * @param string              $bookingId The booking entry id.
+	 *
+	 * @return string The reversing entry id.
+	 *
+	 * @throws DomainException When the booking entry is gone.
+	 *
+	 * @spec openspec/changes/ledger-booking-types/tasks.md#task-5
+	 */
+	private function postBookingReversal(array $batch, string $bookingId): string {
+		$booking   = $this->journalEntry(id: $bookingId, role: 'booking entry');
+		$number    = (string)($booking['journalNumber'] ?? $bookingId);
+		$reversing = $this->payloads->reversingEntry(batch: $batch, opening: $booking);
+		$reversing['journalNumber'] = 'IMP-R-' . substr(hash('sha256', $number), 0, 12);
+		foreach (array_keys($reversing['lines']) as $index) {
+			$reversing['lines'][$index]['description'] = sprintf('Reversal of %s', $number);
 		}
 
-		$reversing   = $this->payloads->reversingEntry(batch: $batch, opening: $opening);
+		return $this->postReversing(reversing: $reversing);
+
+	}//end postBookingReversal()
+
+	/**
+	 * A journal entry the import posted, by id.
+	 *
+	 * @param string $id   The entry id.
+	 * @param string $role What the entry is, for the refusal.
+	 *
+	 * @return array<string,mixed>
+	 *
+	 * @throws DomainException When the entry is gone.
+	 */
+	private function journalEntry(string $id, string $role): array {
+		$entry = ObjectIdentifier::recordWithId(candidate: ObjectIdentifier::findScoped(scoped: $this->scoped(schema: 'JournalEntry'), id: $id));
+		if ($entry === null) {
+			throw new DomainException(sprintf('its %s %s cannot be found.', $role, $id));
+		}
+
+		return $entry;
+
+	}//end journalEntry()
+
+	/**
+	 * Save and post a reversing entry, removing it when the post is refused.
+	 *
+	 * @param array<string,mixed> $reversing The reversing entry.
+	 *
+	 * @return string The reversing entry id.
+	 */
+	private function postReversing(array $reversing): string {
 		$reversingId = $this->save(schema: 'JournalEntry', record: $reversing, name: (string)$reversing['journalNumber']);
 		try {
 			$this->transitions->run(objectId: $reversingId, action: 'postDirect');
@@ -288,7 +342,7 @@ class ImportPosting {
 
 		return $reversingId;
 
-	}//end postReversal()
+	}//end postReversing()
 
 	/**
 	 * The CustomerMaster payloads of the staged customers; the rest as warnings.
