@@ -167,6 +167,8 @@ Rate lookup aggregation (no PHP service) MUST:
   lookupDate=2026-02-15)
 - **THEN** rate MUST be €130/hour (user tier wins).
 
+@e2e exclude covered by tests/Unit/Service/BillableRateServiceTest.php::testAPersonalRateWinsOverTheRoleRate (phpunit)
+
 #### Scenario: Project rate overrides client default
 @e2e exclude a repair step or migration run at install/upgrade, no screen
 

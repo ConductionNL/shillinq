@@ -104,6 +104,8 @@ Shillinq SHALL support a `Booking` entity representing a scheduled appointment o
 - WHEN the API endpoint `GET /api/v2/calendars/cal-001/bookings?start=2026-05-21&end=2026-05-31` is called
 - THEN all bookings in that date range are returned in order by startTime
 
+@e2e exclude covered by tests/Unit/Controller/CalendarControllerTest.php::testListBookingsAppliesDateRange (phpunit)
+
 ### Requirement: REQ-004: Conflict detection for double-booking prevention
 
 Shillinq SHALL implement automated conflict detection that prevents double-booking of the same resource.
