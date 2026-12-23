@@ -12,6 +12,7 @@ term, or with a term outside 0 to 365, SHALL be invoiced at the default of 14
 days, the same number as the schema default.
 
 #### Scenario: The quick draft uses the customer's term
+@e2e exclude covered by tests/vitest/invoiceQuickDraft.spec.js::dates a 14-day customer's draft 14 days on (vitest)
 
 - GIVEN customer Bakkerij De Korenaar B.V. with a payment term of 14 days
 - WHEN a bookkeeper starts a quick draft for that customer dated 2026-10-01
@@ -24,6 +25,7 @@ days, the same number as the schema default.
 - THEN the drafted invoice has due date 2026-11-30 and payment terms stating 30 days
 
 #### Scenario: A customer without a term is due after 14 days
+@e2e exclude covered by tests/Unit/Service/InvoiceBatchServiceTest.php::testACustomerWithoutATermIsDueAfterFourteenDays (phpunit)
 
 - GIVEN a customer that carries no payment term
 - WHEN a bookkeeper creates a batch invoice for it dated 2026-10-01

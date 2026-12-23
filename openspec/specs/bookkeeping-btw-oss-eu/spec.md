@@ -256,6 +256,7 @@ The `OssReturn` lifecycle MUST enforce valid state transitions and preserve audi
 - **THEN** the state MUST transition to `rejected` and the bookkeeper MUST be able to trigger a correction return.
 
 #### Scenario: Accepted return becomes paid on match
+@e2e exclude covered by tests/Unit/Scenario/BookkeepingBtwOssEuRoutingScenariosTest.php::testMatchedPaymentMovesReturnToPaid (phpunit)
 
 - **GIVEN** an OssReturn in state `accepted`
 - **WHEN** a payment is recorded and matched

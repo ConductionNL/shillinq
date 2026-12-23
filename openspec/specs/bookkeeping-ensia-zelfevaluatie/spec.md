@@ -70,6 +70,8 @@ Maturity-level answers (type `volwassenheidsniveau-1-5`) at score ≥ 3 MUST
 require at least one evidence document and a toelichting field ≥ 50 characters.
 
 #### Scenario: System requires evidence for maturity-3 answer
+@e2e exclude covered by tests/Unit/Lifecycle/ENSIAValidationGuardTest.php::testMaturityScoreThreeWithoutEvidenceBlocks (phpunit)
+@e2e exclude covered by tests/Unit/Lifecycle/ENSIAValidationGuardTest.php::testMaturityScoreThreeWithShortToelichtingBlocks (phpunit)
 
 - **GIVEN** a question of type `volwassenheidsniveau-1-5`
 - **WHEN** the beantwoorder enters `volwassenheidsScore: 3` and attempts to save
@@ -78,6 +80,7 @@ require at least one evidence document and a toelichting field ≥ 50 characters
   and toelichting (50+ chars)".
 
 #### Scenario: Score ≤ 2 does not require evidence
+@e2e exclude covered by tests/Unit/Lifecycle/ENSIAValidationGuardTest.php::testMaturityScoreBelowThreeNeedsNoEvidence (phpunit)
 
 - **GIVEN** a question of type `volwassenheidsniveau-1-5`
 - **WHEN** the beantwoorder enters `volwassenheidsScore: 2` and a 10-char toelichting
@@ -105,6 +108,7 @@ wijziging-gevraagd MUST block cycle advance to `college-akkoord`.
   {N} questions have unresolved peer-review wijzigingen".
 
 #### Scenario: All questions akkoord allows college-akkoord
+@e2e exclude covered by tests/Unit/Lifecycle/ENSIAValidationGuardTest.php::testCollegeAkkoordAllowedWhenNoWijzigingenFound (phpunit)
 
 - **GIVEN** a cycle where all questions have `peerReviewStatus: "akkoord"`
 - **WHEN** the procesEigenaar advances cycle to `college-akkoord`
@@ -118,6 +122,8 @@ When peer-review is complete, the system MUST auto-generate `Bevinding` records
 (typically 3).
 
 #### Scenario: Auto-generated tekortkoming from low maturity score
+@e2e exclude covered by tests/Unit/Service/ENSIABevindingGeneratorTest.php::testGeneratesFindingForBelowNormScore (phpunit)
+@e2e exclude covered by tests/Unit/Lifecycle/Action/EnsiaCycleActionsTest.php::testPeerReviewCreatesTheFindings (phpunit)
 
 - **GIVEN** peer-review completion with question BIO-9.1.1 having
   `volwassenheidsScore: 2` and `VNG.normniveau: 3`
@@ -141,6 +147,10 @@ College-declaration generation MUST produce a Word document on VNG template
 with auto-filled organisation data, per-domain summaries, and top findings.
 
 #### Scenario: College verklaring document generated with org data
+@e2e exclude covered by tests/Unit/Service/ENSIAVerklaringGeneratorTest.php::testRenderIncludesOrganisationData (phpunit)
+@e2e exclude covered by tests/Unit/Service/ENSIAVerklaringGeneratorTest.php::testRenderIncludesPerDomeinSummary (phpunit)
+@e2e exclude covered by tests/Unit/Service/ENSIAVerklaringGeneratorTest.php::testRenderListsTopFindings (phpunit)
+@e2e exclude covered by tests/Unit/Service/ENSIAVerklaringGeneratorTest.php::testRenderIncludesSignatureFields (phpunit)
 
 - **GIVEN** a cycle in `college-akkoord` status with complete answers +
   resolved findings
@@ -159,6 +169,9 @@ XML export MUST conform to ENSIA-XSD and include all answers, scores,
 evidence hashes, and college-brief reference.
 
 #### Scenario: XML export downloadable for portal upload
+@e2e exclude covered by tests/Unit/Service/ENSIAXmlExporterTest.php::testCanExportAllowsApprovedCyclusWithVerklaring (phpunit)
+@e2e exclude covered by tests/Unit/Service/ENSIAXmlExporterTest.php::testRenderProducesValidXml (phpunit)
+@e2e exclude covered by tests/Unit/Controller/EnsiaCycleControllerTest.php::testASubmittedCycleDownloadsItsXml (phpunit)
 
 - **GIVEN** a cycle in `college-akkoord` with signed verklaringFile uploaded
 - **WHEN** the procesEigenaar chooses "Indienen bij ENSIA-portal"
