@@ -537,8 +537,10 @@ class WithdrawalService {
 			return null;
 		}
 
-		$template = 'The withdrawal period ended on %s. You can still cancel under the cancellation policy.';
-		$reason   = $this->l10n->t($template, [$context['periodEndsOn']]);
+		$reason = $this->l10n->t(
+			'The withdrawal period ended on %s. You can still cancel under the cancellation policy.',
+			[$context['periodEndsOn']]
+		);
 		return ['code' => self::PERIOD_ENDED, 'reason' => $reason];
 	}//end periodEnded()
 
