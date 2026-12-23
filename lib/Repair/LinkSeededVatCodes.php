@@ -3,9 +3,6 @@
 /**
  * Link Seeded VAT Codes
  *
- * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
- * SPDX-License-Identifier: EUPL-1.2
- *
  * The seeded sales VAT codes carry no ledger, so a sales invoice booked
  * through the journal cannot place its VAT (ledger-booking-types D7). This
  * step gives every administration its own copy of each seeded sales code,
@@ -28,6 +25,9 @@
  * @link https://conduction.nl
  *
  * @spec openspec/changes/ledger-booking-types/tasks.md#task-8
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
  */
 
 declare(strict_types=1);
