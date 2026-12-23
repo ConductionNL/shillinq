@@ -54,6 +54,8 @@ use Throwable;
 /**
  * Drafts the signing invoices of a newly created pipelinq contract.
  *
+ * @SuppressWarnings(PHPMD.StaticAccess) ContractInvoices' rules are pure static functions, called as such.
+ *
  * @implements IEventListener<Event>
  *
  * @spec openspec/specs/recurring-invoicing/spec.md
