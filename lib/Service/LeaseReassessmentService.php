@@ -763,18 +763,11 @@ class LeaseReassessmentService implements LeaseReassessmentServiceInterface {
 	 */
 	private function resolveSourceLease(array $lease): string {
 		$self = ($lease['@self'] ?? null);
-		if (is_array($self) === true) {
-			if (isset($self['slug']) === true && (string)$self['slug'] !== '') {
-				return (string)$self['slug'];
+		$self = (is_array($self) === true) ? $self : [];
+		foreach ([$self['slug'] ?? null, $self['id'] ?? null, $lease['leaseNumber'] ?? null] as $candidate) {
+			if ($candidate !== null && (string)$candidate !== '') {
+				return (string)$candidate;
 			}
-
-			if (isset($self['id']) === true && (string)$self['id'] !== '') {
-				return (string)$self['id'];
-			}
-		}
-
-		if (isset($lease['leaseNumber']) === true && (string)$lease['leaseNumber'] !== '') {
-			return (string)$lease['leaseNumber'];
 		}
 
 		return (string)($lease['id'] ?? '');

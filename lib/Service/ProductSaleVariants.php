@@ -84,15 +84,8 @@ final class ProductSaleVariants {
 			return null;
 		}
 
-		$attributes = [];
-		if (is_array($variant['attributes'] ?? null) === true) {
-			$attributes = $variant['attributes'];
-		}
-
-		$unitPrice = $productPrice;
-		if (is_numeric($variant['unitPrice'] ?? null) === true) {
-			$unitPrice = (float) $variant['unitPrice'];
-		}
+		$attributes = (is_array($variant['attributes'] ?? null) === true) ? $variant['attributes'] : [];
+		$unitPrice = (is_numeric($variant['unitPrice'] ?? null) === true) ? (float) $variant['unitPrice'] : $productPrice;
 
 		return [
 			'sku'        => $sku,

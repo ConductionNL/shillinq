@@ -138,13 +138,7 @@ class AssignmentRateRefresher {
 			return 0;
 		}
 
-		$cardKeys = [$templateKey];
-		foreach ($this->rows(schema: 'RateCardTemplate', administrationId: $administrationId) as $template) {
-			$keys = array_filter([(string)($template['id'] ?? ''), (string)($template['templateId'] ?? '')], static fn (string $key): bool => $key !== '');
-			if (in_array($templateKey, $keys, true) === true) {
-				$cardKeys = array_values(array_unique(array_merge($cardKeys, $keys)));
-			}
-		}
+		$cardKeys = $this->cardKeys(templateKey: $templateKey, administrationId: $administrationId);
 
 		$written = 0;
 		foreach ($this->rows(schema: self::ASSIGNMENT_SCHEMA, administrationId: $administrationId) as $assignment) {
@@ -157,6 +151,26 @@ class AssignmentRateRefresher {
 
 		return $written;
 	}//end refreshForVersion()
+
+	/**
+	 * Every key a rate card is known by, starting from the version's template key.
+	 *
+	 * @param string $templateKey The version's template key.
+	 * @param string $administrationId The administration to read templates from.
+	 *
+	 * @return list<string> The keys.
+	 */
+	private function cardKeys(string $templateKey, string $administrationId): array {
+		$cardKeys = [$templateKey];
+		foreach ($this->rows(schema: 'RateCardTemplate', administrationId: $administrationId) as $template) {
+			$keys = array_filter([(string)($template['id'] ?? ''), (string)($template['templateId'] ?? '')], static fn (string $key): bool => $key !== '');
+			if (in_array($templateKey, $keys, true) === true) {
+				$cardKeys = array_values(array_unique(array_merge($cardKeys, $keys)));
+			}
+		}
+
+		return $cardKeys;
+	}//end cardKeys()
 
 	/**
 	 * The rows of a schema in one administration, as records with their id.

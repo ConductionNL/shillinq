@@ -396,12 +396,7 @@ class BadoControleprotocolCalculator {
 		}
 
 		$topicCount = count($topicVerdicts);
-		$adverseTopics = 0;
-		foreach ($topicVerdicts as $verdict) {
-			if ((string)($verdict['verdict'] ?? '') === 'adverse' || (int)($verdict['materieelCount'] ?? 0) > 0) {
-				$adverseTopics++;
-			}
-		}
+		$adverseTopics = count(array_filter($topicVerdicts, [$this, 'isAdverseTopic']));
 
 		if ($adverseTopics === 0) {
 			return 'goedkeurend';
@@ -414,6 +409,19 @@ class BadoControleprotocolCalculator {
 
 		return 'met-beperking';
 	}//end deriveOpinion()
+
+	/**
+	 * Whether one topic verdict counts as adverse.
+	 *
+	 * @param mixed $verdict One aggregateFindings() entry.
+	 *
+	 * @return bool True when adverse or carrying a materieel finding.
+	 */
+	private function isAdverseTopic(mixed $verdict): bool {
+		$verdict = (is_array($verdict) === true) ? $verdict : [];
+
+		return (string)($verdict['verdict'] ?? '') === 'adverse' || (int)($verdict['materieelCount'] ?? 0) > 0;
+	}//end isAdverseTopic()
 
 	/**
 	 * Whether a finding's four-eye workflow is complete (REQ-006).
