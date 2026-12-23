@@ -262,7 +262,6 @@ describe('InvoiceQuickDraftModal template', () => {
 			],
 		})
 
-		// A new invoice date recomputes the due date: no customer, so 14 days.
 		fire(view.byTestId('iqd-invoice-date').props.onChange)
 		expect(view.vm.form.dueDate).toBe('2026-04-15')
 
@@ -356,7 +355,6 @@ describe('InvoiceQuickDraftModal template', () => {
 		expect(body).toMatchObject({
 			customerId: 'C-1',
 			invoiceDate: '2026-03-10',
-			// Acme carries no paymentTermDays (only a legacy terms string): 14 days.
 			dueDate: '2026-03-24',
 			reference: 'PO-7',
 		})
