@@ -394,6 +394,8 @@ the item SHALL show that no markup rule applied.
 - WHEN the parking receipt of EUR 12.50 is billed
 - THEN the invoice line is EUR 12.50 and the receipt shows that no markup rule applied
 
+@e2e exclude covered by tests/Unit/Service/BillingModelEngineRechargeTest.php::testItemWithoutARuleIsBilledAtCost (phpunit)
+
 ## EXTENDED Lifecycle
 
 `ExpenseClaim` lifecycle states are extended to track dual-path settlement:
