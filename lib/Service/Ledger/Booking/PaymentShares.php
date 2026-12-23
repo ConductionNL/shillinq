@@ -52,7 +52,7 @@ final class PaymentShares {
 	 *
 	 * @spec openspec/changes/ledger-booking-types/tasks.md#task-8
 	 */
-	public static function overInvoices(float $lineAmount, array $invoices, string $field): array {
+	public function overInvoices(float $lineAmount, array $invoices, string $field): array {
 		$line = abs(self::cents(amount: $lineAmount));
 		if ($invoices === []) {
 			throw new DomainException(message: 'A payment needs at least one invoice.');
