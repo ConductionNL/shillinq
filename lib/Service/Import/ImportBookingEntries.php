@@ -125,13 +125,8 @@ class ImportBookingEntries {
 	 * @return array<string,mixed>
 	 */
 	private static function record(array $batch, array $entry): array {
-		$identity = $entry['sourceRef'];
-		if ($identity === '') {
-			$identity = (string) ($batch['id'] ?? '') . ':' . $entry['transactionId'];
-		}
-
 		return [
-			'journalNumber'    => 'IMP-' . substr(string: hash(algo: 'sha256', data: $identity), offset: 0, length: 12),
+			'journalNumber'    => self::journalNumber(batch: $batch, entry: $entry),
 			'entryDate'        => $entry['entryDate'],
 			'description'      => $entry['description'],
 			'lines'            => $entry['lines'],
@@ -142,6 +137,23 @@ class ImportBookingEntries {
 			'state'            => 'draft',
 		];
 	}//end record()
+
+	/**
+	 * The journal number of one staged booking: stable per source reference, else per batch and transaction.
+	 *
+	 * @param array<string,mixed> $batch The ImportBatch object data.
+	 * @param array<string,mixed> $entry The staged booking's entry.
+	 *
+	 * @return string
+	 */
+	private static function journalNumber(array $batch, array $entry): string {
+		$identity = $entry['sourceRef'];
+		if ($identity === '') {
+			$identity = (string) ($batch['id'] ?? '') . ':' . $entry['transactionId'];
+		}
+
+		return 'IMP-' . substr(string: hash(algo: 'sha256', data: $identity), offset: 0, length: 12);
+	}//end journalNumber()
 
 	/**
 	 * The register scoped to the VAT codes.

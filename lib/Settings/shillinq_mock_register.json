@@ -31651,6 +31651,63 @@
       {
         "@self": {
           "register": "shillinq",
+          "schema": "VatCode",
+          "slug": "vatcode-vatcode-1"
+        },
+        "code": "demo-high-sales",
+        "name": "Hoog tarief verkopen (21%)",
+        "rate": 21,
+        "direction": "output",
+        "ledgerId": null,
+        "reverseCharge": false,
+        "reverseChargeLedgerId": null,
+        "tariffCode": "high",
+        "ledgerHint": "1512",
+        "declarationBox": "1a",
+        "administrationId": null,
+        "active": true
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "VatCode",
+          "slug": "vatcode-vatcode-2"
+        },
+        "code": "demo-low-purchase",
+        "name": "Laag tarief inkopen (9%)",
+        "rate": 9,
+        "direction": "input",
+        "ledgerId": null,
+        "reverseCharge": false,
+        "reverseChargeLedgerId": null,
+        "tariffCode": "low",
+        "ledgerHint": "1520",
+        "declarationBox": "5b",
+        "administrationId": null,
+        "active": true
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "VatCode",
+          "slug": "vatcode-vatcode-3"
+        },
+        "code": "demo-eu-purchase",
+        "name": "Inkopen uit EU-landen, btw verlegd (21%)",
+        "rate": 21,
+        "direction": "input",
+        "ledgerId": null,
+        "reverseCharge": true,
+        "reverseChargeLedgerId": null,
+        "tariffCode": "intra-eu-acquisition",
+        "ledgerHint": "1520",
+        "declarationBox": "4b",
+        "administrationId": null,
+        "active": true
+      },
+      {
+        "@self": {
+          "register": "shillinq",
           "schema": "VATDeclaration",
           "slug": "vatdeclaration-vatdeclaration-1-1"
         },
