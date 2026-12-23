@@ -85,6 +85,7 @@ use OCA\Shillinq\Kernel\AppIdentity;
 use OCA\Shillinq\Kernel\Contracts\MaterialiseGlTransactionActionInterface;
 use OCA\Shillinq\Lifecycle\PostingStamps;
 use OCA\Shillinq\Service\ExpenseAccountResolver;
+use OCA\Shillinq\Service\Ledger\Booking\SalesInvoiceJournalPosting;
 use OCA\Shillinq\Service\Ledger\DeductibleShareSplitter;
 use OCA\Shillinq\Service\Treasury\FxAtBookingResolver;
 use OCA\Shillinq\Service\Vat\VatLineStamper;
@@ -257,7 +258,8 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 	 *
 	 * @param LifecycleActionContext $context The transition; its objectData is the source after its state moved. Its
 	 *                                        parameters are the declared actionParameters (`sourceSchema`,
-	 *                                        `keepBalanced`).
+	 *                                        `keepBalanced`, and `booking`: `journal` posts an ARInvoice
+	 *                                        through the booking journal).
 	 *
 	 * @return array<string,mixed> The source with `glTransactionId` set.
 	 *
@@ -295,7 +297,7 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 
 		$posting = match ($sourceSchema) {
 			'JournalEntry' => $this->mapJournalEntry(entry: $objectData, sourceId: $sourceId),
-			'ARInvoice' => $this->mapArInvoice(invoice: $objectData, sourceId: $sourceId),
+			'ARInvoice' => $this->arInvoicePosting(invoice: $objectData, declared: ['sourceId' => $sourceId, 'booking' => ($parameters['booking'] ?? '')]),
 			'ExpenseClaimEntry' => $this->expenseClaimPosting()->map(claim: $objectData, sourceId: $sourceId),
 			default => $this->mapApInvoice(invoice: $objectData, sourceId: $sourceId),
 		};
@@ -518,6 +520,32 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 		$carried = array_intersect_key($mapped, array_flip(GlTransactionWriter::LINE_DIMENSIONS)) + TypedFxRate::fieldsOf(line: $line);
 		return array_map(static fn (array $posting): array => $posting + $carried, $out);
 	}//end splitJournalLine()
+
+	/**
+	 * An ARInvoice's posting: through the booking journal when its declaration says `booking: journal`, else the mapper.
+	 *
+	 * @param array<string,mixed> $invoice  The ARInvoice.
+	 * @param array<string,mixed> $declared `sourceId` and the declared `booking` path.
+	 *
+	 * @return array{header: array<string,mixed>, lines: list<array<string,mixed>>}
+	 *
+	 * @spec openspec/changes/ledger-booking-types/tasks.md#task-8
+	 */
+	private function arInvoicePosting(array $invoice, array $declared): array {
+		$sourceId = (string)$declared['sourceId'];
+		if ($declared['booking'] !== 'journal') {
+			return $this->mapArInvoice(invoice: $invoice, sourceId: $sourceId);
+		}
+
+		$accounts = [
+			'receivables' => $this->account(key: self::CFG_AR_CONTROL_ACCOUNT),
+			'revenue' => $this->account(key: self::CFG_REVENUE_ACCOUNT),
+			'advances' => $this->account(key: self::CFG_ADVANCES_ACCOUNT),
+		];
+		$context  = ['register' => $this->register(), 'accounts' => $accounts];
+
+		return (new SalesInvoiceJournalPosting(objectService: $this->objectService, context: $context))->posting(invoice: $invoice, sourceId: $sourceId);
+	}//end arInvoicePosting()
 
 	/**
 	 * ARInvoice: receivables against revenue and output VAT (REQ-LPP-007).

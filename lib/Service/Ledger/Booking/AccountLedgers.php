@@ -89,4 +89,24 @@ final class AccountLedgers {
 
 		return $identities[0];
 	}//end ledgerIdOf()
+	/**
+	 * The account number of a ledger identity: how a generated VAT line, which names only its ledger, gets its number.
+	 *
+	 * @param string $ledgerId The ledger's identity.
+	 *
+	 * @return string
+	 *
+	 * @throws DomainException When no account has the identity.
+	 *
+	 * @spec openspec/changes/ledger-booking-types/tasks.md#task-8
+	 */
+	public function accountNumberOf(string $ledgerId): string {
+		foreach ($this->byNumber as $number => $identities) {
+			if (in_array(needle: $ledgerId, haystack: $identities, strict: true) === true) {
+				return (string) $number;
+			}
+		}
+
+		throw new DomainException(message: sprintf('No account has identity %s.', $ledgerId));
+	}//end accountNumberOf()
 }//end class
