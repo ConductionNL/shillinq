@@ -29,8 +29,8 @@ namespace OCA\Shillinq\Lifecycle\Action;
 use DomainException;
 use OCA\OpenRegister\Lifecycle\LifecycleActionContext;
 use OCA\OpenRegister\Lifecycle\LifecycleActionInterface;
-use OCA\Shillinq\Kernel\AppIdentity;
 use OCA\Shillinq\Kernel\Exception\ManualMatchRefusedException;
+use OCA\Shillinq\Service\Bank\MatchControlAccounts;
 use OCA\Shillinq\Service\Bank\MatchPaymentPosting;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
@@ -75,7 +75,7 @@ class PostMatchPaymentAction implements LifecycleActionInterface {
 		}
 
 		try {
-			$entryId = $this->posting->post(match: $match, controls: $this->controls());
+			$entryId = $this->posting->post(match: $match, controls: (new MatchControlAccounts(appConfig: $this->appConfig))->byMatchType());
 		} catch (DomainException | ManualMatchRefusedException $e) {
 			$match['paymentPostingFinding'] = $e->getMessage();
 			$this->logger->warning('PostMatchPaymentAction: the payment was not posted', ['match' => ($match['id'] ?? ''), 'reason' => $e->getMessage()]);
@@ -89,25 +89,4 @@ class PostMatchPaymentAction implements LifecycleActionInterface {
 
 		return $match;
 	}//end execute()
-
-	/**
-	 * The control account per match type, from the settings the materialise action reads.
-	 *
-	 * @return array<string,string>
-	 */
-	private function controls(): array {
-		$keys = [
-			'ar-invoice' => MaterialiseGlTransactionAction::CFG_AR_CONTROL_ACCOUNT,
-			'ap-invoice' => MaterialiseGlTransactionAction::CFG_AP_CONTROL_ACCOUNT,
-		];
-		$controls = [];
-		foreach ($keys as $type => $key) {
-			$controls[$type] = trim($this->appConfig->getValueString(AppIdentity::APP_ID, $key, ''));
-			if ($controls[$type] === '') {
-				$controls[$type] = MaterialiseGlTransactionAction::DEFAULT_ACCOUNTS[$key];
-			}
-		}
-
-		return $controls;
-	}//end controls()
 }//end class

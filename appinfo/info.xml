@@ -435,6 +435,7 @@ Vrij en open source onder de EUPL-1.2-licentie.
         <command>OCA\Shillinq\Command\LedgerVerifySealCommand</command>
         <command>OCA\Shillinq\Command\LedgerSealExistingCommand</command>
         <command>OCA\Shillinq\Command\LedgerReconcileSourceCommand</command>
+        <command>OCA\Shillinq\Command\LedgerPaymentMemorialsCommand</command>
         <!-- Idempotently backfill local TEST data to satisfy the enforced rules
              (sourceReference + balanced lines on every GL transaction). Test/dev. -->
         <command>OCA\Shillinq\Command\RulesSeedTestDataCommand</command>
