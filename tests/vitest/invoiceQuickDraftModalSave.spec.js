@@ -227,6 +227,7 @@ describe('InvoiceQuickDraftModal form', () => {
 		vm.recomputeDueDate('change-event')
 		expect(vm.form.dueDate).toBe('2026-05-08')
 
+		// Without a customer term the default applies (DEFAULT_PAYMENT_TERM_DAYS).
 		vm.selectedCustomer = null
 		vm.recomputeDueDate()
 		expect(vm.form.dueDate).toBe('2026-05-15')
