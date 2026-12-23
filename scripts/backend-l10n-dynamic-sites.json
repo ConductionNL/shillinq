@@ -5,6 +5,10 @@
 		"spdx-copyright": "2026 Conduction B.V."
 	},
 	"sites": {
+		"lib/Service/WithdrawalService.php::periodEnded::$template": {
+			"source": "tree",
+			"from": "the literal sentence assigned to $template two lines above, in the same method"
+		},
 		"lib/Controller/BudgetEditingController.php::run::$e->getTemplate()": {
 			"source": "tree",
 			"from": "the refusal templates of the exception, written in lib/ where it is thrown; a sentence built at runtime is no catalogue key and comes back unchanged, as it does today"
