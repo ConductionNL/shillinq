@@ -63,3 +63,7 @@ shillinq's own documents already post a separate VAT line (`MaterialiseGlTransac
 ### D8a. An invoice without lines names its VAT code through its breakdown
 
 An invoice without lines has a VAT amount but no line that names a tariff, so no VAT code follows from it. It books its net as one line and takes the code from the invoice's own VAT breakdown when that has exactly one group. With none or several groups and a VAT amount, the booking is refused naming the invoice. A code is never guessed (for example the high rate), because the code decides the VAT return box and a wrong box misstates the return. An invoice without lines and without VAT needs no code.
+
+### D8b. Foreign currency is converted after the journal
+
+A booking is built and balanced in the invoice's own currency. Converting to the administration's base currency stays the existing step after it (`bookAtRate`: per line at the typed or booking-date rate, with the rate snapshot and the balance check in base). So the booking types do not learn about rates, and FX keeps one home.

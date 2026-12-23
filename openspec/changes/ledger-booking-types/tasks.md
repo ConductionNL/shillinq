@@ -24,7 +24,8 @@
     - [x] 8.3c1 `SalesInvoiceBooking`: an invoice with lines as a type 2 booking (revenue, or advances for a down-payment deduction; VAT code per line from its tariff; the document's VAT per tariff stated on the lines; receivables with its sub-ledger as the main line).
     - [x] 8.3c2 Document-level charges and allowances (the only tariff's code, none guessed with several) and the invoice's own VAT breakdown per tariff over a recalculation.
     - [x] 8.3c3a An invoice without lines books its net as one line whose VAT code comes from the invoice's single VAT breakdown group; VAT without lines and without exactly one group is refused naming the invoice, never guessed (the code decides the VAT return box). A down-payment invoice (`downPayment.kind` = `down-payment`) books its lines and charges on advances, as `mapArInvoice` does.
-    - [ ] 8.3c3b FX; then the golden test per ledger and side against `mapArInvoice` and the `issue` switch.
+    - [x] 8.3c3b Golden parity test: every ledger ends on the same signed balance whether an invoice posts through `mapArInvoice` or as a type 2 booking (two tariffs, charges and allowances, a VAT breakdown, a deduction, a down payment, a credit note, without lines, without lines or VAT).
+    - [ ] 8.3c3c FX stays a step after the journal (design D8b): the journal lines, in transaction cents, go through the action's existing `bookAtRate`; then the `issue` switch.
   - [ ] 8.4 APInvoice (type 1) and ExpenseClaimEntry (type 1) the same way, with the deductible-share split applied after the journal.
   - [ ] 8.5 Bank matches: types 3 and 4 for an open item, 5 and 6 for a line without one.
   - [ ] 8.6 JournalEntry `post` as type 7.
