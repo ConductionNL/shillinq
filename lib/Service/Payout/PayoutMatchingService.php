@@ -33,6 +33,7 @@ namespace OCA\Shillinq\Service\Payout;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Kernel\AppIdentity;
 use OCP\IAppConfig;
+use OCA\Shillinq\Util\ObjectRows;
 
 /**
  * Matches the lines of a provider payout to what they paid.
@@ -304,15 +305,7 @@ class PayoutMatchingService {
 	 * @return array<string, mixed>
 	 */
 	private function asArray(mixed $row): array {
-		if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
-			$row = $row->jsonSerialize();
-		}
-
-		if (is_array($row) === false) {
-			return [];
-		}
-
-		return $row;
+		return (ObjectRows::payload($row) ?? []);
 	}//end asArray()
 
 	/**
