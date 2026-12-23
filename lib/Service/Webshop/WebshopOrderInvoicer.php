@@ -291,11 +291,7 @@ class WebshopOrderInvoicer implements WebshopOrderInvoicerInterface {
 	 */
 	public function credit(array $order, string $orderId, string $today): string {
 		$invoiceId = (string)($order['arInvoiceId'] ?? '');
-		$status    = (string)($order['payment']['status'] ?? '');
-		if ($orderId === '' || $invoiceId === '' || ($order['intakeState'] ?? '') !== 'invoiced'
-			|| in_array($status, ['refunded', 'cancelled'], true) === false
-			|| trim((string)($order['creditNoteId'] ?? '')) !== ''
-		) {
+		if ($orderId === '' || $invoiceId === '' || self::creditable(order: $order) === false) {
 			return 'skipped';
 		}
 
@@ -315,6 +311,20 @@ class WebshopOrderInvoicer implements WebshopOrderInvoicerInterface {
 
 		return 'credited';
 	}//end credit()
+
+	/**
+	 * Whether the order is invoiced, refunded or cancelled, and not credited yet.
+	 *
+	 * @param array<string,mixed> $order The order.
+	 *
+	 * @return bool True when a credit note can be written.
+	 */
+	private static function creditable(array $order): bool {
+		$status = (string)($order['payment']['status'] ?? '');
+		return ($order['intakeState'] ?? '') === 'invoiced'
+			&& in_array($status, ['refunded', 'cancelled'], true) === true
+			&& trim((string)($order['creditNoteId'] ?? '')) === '';
+	}//end creditable()
 
 	/**
 	 * The credit note of a refunded order, or null when no line is refunded.

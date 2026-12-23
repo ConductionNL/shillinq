@@ -218,21 +218,38 @@ class XbrlInstanceCheck implements XbrlInstanceCheckInterface {
 
 		$out = [];
 		foreach ($declared as $summation) {
-			if (is_array($summation) === false || ($summation['entryPoint'] ?? '') !== $entryPoint) {
-				continue;
-			}
-
-			$total = trim((string) ($summation['total'] ?? ''));
-			$parts = array_values(
-				array_filter((array) ($summation['parts'] ?? []), static fn (mixed $part): bool => is_string($part) === true && trim($part) !== '')
-			);
-			if ($total !== '' && $parts !== []) {
-				$out[] = ['total' => $total, 'parts' => $parts];
+			$entry = self::summationEntry(summation: $summation, entryPoint: $entryPoint);
+			if ($entry !== null) {
+				$out[] = $entry;
 			}
 		}
 
 		return $out;
 	}//end summations()
+
+	/**
+	 * One declared summation as a total with its parts, null when it is for another entry point or incomplete.
+	 *
+	 * @param mixed  $summation  The declared summation.
+	 * @param string $entryPoint The entry point being checked.
+	 *
+	 * @return array{total: string, parts: list<string>}|null The entry.
+	 */
+	private static function summationEntry(mixed $summation, string $entryPoint): ?array {
+		if (is_array($summation) === false || ($summation['entryPoint'] ?? '') !== $entryPoint) {
+			return null;
+		}
+
+		$total = trim((string) ($summation['total'] ?? ''));
+		$parts = array_values(
+			array_filter((array) ($summation['parts'] ?? []), static fn (mixed $part): bool => is_string($part) === true && trim($part) !== '')
+		);
+		if ($total === '' || $parts === []) {
+			return null;
+		}
+
+		return ['total' => $total, 'parts' => $parts];
+	}//end summationEntry()
 
 	/**
 	 * Why a total does not add up, or null when it does or is not reported.
@@ -249,14 +266,7 @@ class XbrlInstanceCheck implements XbrlInstanceCheckInterface {
 			return null;
 		}
 
-		$sum = 0.0;
-		foreach ($parts as $part) {
-			$value = self::factValue(facts: $facts, concept: $part);
-			if ($value !== null && is_numeric($value) === true) {
-				$sum += (float) $value;
-			}
-		}
-
+		$sum = self::sumOfParts(facts: $facts, parts: $parts);
 		if (abs((float) $reported - $sum) <= self::TOLERANCE) {
 			return null;
 		}
@@ -266,6 +276,26 @@ class XbrlInstanceCheck implements XbrlInstanceCheckInterface {
 			[$total, $reported, implode(', ', $parts), self::number(value: $sum)]
 		);
 	}//end summationProblem()
+
+	/**
+	 * The sum of the numeric facts of the part concepts.
+	 *
+	 * @param array<string, string> $facts The facts, by element name.
+	 * @param list<string>          $parts The part concepts.
+	 *
+	 * @return float The sum.
+	 */
+	private static function sumOfParts(array $facts, array $parts): float {
+		$sum = 0.0;
+		foreach ($parts as $part) {
+			$value = self::factValue(facts: $facts, concept: $part);
+			if ($value !== null && is_numeric($value) === true) {
+				$sum += (float) $value;
+			}
+		}
+
+		return $sum;
+	}//end sumOfParts()
 
 	/**
 	 * A parsed XBRL document, or null when the text is no XML.

@@ -180,22 +180,45 @@ class SelfBilledInvoiceIntake implements SelfBilledInvoiceIntakeInterface {
 	 * @spec openspec/changes/archive/2026-11-24-sales-einvoice-exchange/tasks.md#task-3.2
 	 */
 	public static function agreementGap(mixed $agreement, string $date): ?string {
-		if (is_array($agreement) === false) {
-			return 'agreement';
+		$agreedOn = '';
+		if (is_array($agreement) === true) {
+			$agreedOn = self::dayOf(value: $agreement['agreedOn'] ?? '');
 		}
 
-		$agreedOn = substr(trim((string)($agreement['agreedOn'] ?? '')), 0, 10);
 		if ($agreedOn === '') {
 			return 'agreement';
 		}
 
-		$validUntil = substr(trim((string)($agreement['validUntil'] ?? '')), 0, 10);
-		if ($date === '' || $date < $agreedOn || ($validUntil !== '' && $date > $validUntil)) {
+		if (self::coversDate(from: $agreedOn, until: self::dayOf(value: $agreement['validUntil'] ?? ''), date: $date) === false) {
 			return 'expired';
 		}
 
 		return null;
 	}//end agreementGap()
+
+	/**
+	 * Whether the date lies within the agreement window (an empty end is open).
+	 *
+	 * @param string $from  First day of the agreement.
+	 * @param string $until Last day of the agreement, empty when open.
+	 * @param string $date  The invoice date.
+	 *
+	 * @return bool True when the date is covered.
+	 */
+	private static function coversDate(string $from, string $until, string $date): bool {
+		return $date !== '' && $date >= $from && ($until === '' || $date <= $until);
+	}//end coversDate()
+
+	/**
+	 * The first ten characters (Y-m-d) of a trimmed date value.
+	 *
+	 * @param mixed $value The date value.
+	 *
+	 * @return string The day, empty when there is none.
+	 */
+	private static function dayOf(mixed $value): string {
+		return substr(trim((string)$value), 0, 10);
+	}//end dayOf()
 
 	/**
 	 * Match the parties and the agreement, then write the draft or a refusal.
