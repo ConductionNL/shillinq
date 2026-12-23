@@ -172,15 +172,34 @@ class ConsolidationRunService {
 				$method = $defaultMethod;
 			}
 
-			if ($method === 'integral') {
-				$members[$administrationId] = 1.0;
-			} elseif ($method === 'proportional') {
-				$members[$administrationId] = max(0.0, min(100.0, (float)($entity['ownershipPercentage'] ?? 0))) / 100;
+			$weight = self::memberWeight(method: $method, entity: $entity);
+			if ($weight !== null) {
+				$members[$administrationId] = $weight;
 			}
 		}
 
 		return $members;
 	}//end members()
+
+	/**
+	 * The consolidation weight of one entity: 1 integral, ownership share proportional, null otherwise.
+	 *
+	 * @param string               $method The consolidation method.
+	 * @param array<string, mixed> $entity The group entity.
+	 *
+	 * @return float|null The weight, or null when the method does not consolidate.
+	 */
+	private static function memberWeight(string $method, array $entity): ?float {
+		if ($method === 'integral') {
+			return 1.0;
+		}
+
+		if ($method === 'proportional') {
+			return (max(0.0, min(100.0, (float)($entity['ownershipPercentage'] ?? 0))) / 100);
+		}
+
+		return null;
+	}//end memberWeight()
 
 	/**
 	 * The yyyy-mm month of a yyyy-mm-dd date.

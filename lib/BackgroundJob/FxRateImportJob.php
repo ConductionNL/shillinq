@@ -454,19 +454,10 @@ class FxRateImportJob extends TimedJob {
 
 		$pairs = [];
 		foreach (explode(',', $raw) as $token) {
-			$token = trim($token);
-			if ($token === '' || strpos($token, '/') === false) {
-				continue;
+			$pair = $this->parsePair(token: trim($token));
+			if ($pair !== null) {
+				$pairs[] = $pair;
 			}
-
-			[$tx, $base] = explode('/', $token, 2);
-			$tx = strtoupper(trim($tx));
-			$base = strtoupper(trim($base));
-			if (preg_match('/^[A-Z]{3}$/', $tx) !== 1 || preg_match('/^[A-Z]{3}$/', $base) !== 1) {
-				continue;
-			}
-
-			$pairs[] = ['transaction' => $tx, 'base' => $base];
 		}
 
 		if ($pairs === []) {
@@ -475,6 +466,28 @@ class FxRateImportJob extends TimedJob {
 
 		return $pairs;
 	}//end configuredPairs()
+
+	/**
+	 * Parse one `TX/BASE` token into a currency pair.
+	 *
+	 * @param string $token The trimmed token.
+	 *
+	 * @return array{transaction: string, base: string}|null The pair, null when malformed.
+	 */
+	private function parsePair(string $token): ?array {
+		if ($token === '' || strpos($token, '/') === false) {
+			return null;
+		}
+
+		[$tx, $base] = explode('/', $token, 2);
+		$tx = strtoupper(trim($tx));
+		$base = strtoupper(trim($base));
+		if (preg_match('/^[A-Z]{3}$/', $tx) !== 1 || preg_match('/^[A-Z]{3}$/', $base) !== 1) {
+			return null;
+		}
+
+		return ['transaction' => $tx, 'base' => $base];
+	}//end parsePair()
 
 	/**
 	 * Return the configured register slug, falling back to 'shillinq'.
