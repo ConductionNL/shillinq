@@ -40,6 +40,8 @@ use Exception;
 /**
  * Builds the draft ARInvoices of a signed contract and of its yearly run.
  *
+ * @SuppressWarnings(PHPMD.StaticAccess) ContractBillingPlan's rules are pure static functions, called as such.
+ *
  * @spec openspec/specs/recurring-invoicing/spec.md
  */
 class ContractInvoices {
@@ -97,7 +99,8 @@ class ContractInvoices {
 
 		$invoices = [];
 		foreach ($plan as $entry) {
-			$invoices[] = self::payload(contract: $contract, ids: ['contract' => $contractId, 'customer' => $customerId], entry: $entry, invoiceDate: $signedAt);
+			$ids        = ['contract' => $contractId, 'customer' => $customerId];
+			$invoices[] = self::payload(contract: $contract, ids: $ids, entry: $entry, invoiceDate: $signedAt);
 		}
 
 		return $invoices;
