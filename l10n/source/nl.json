@@ -9213,7 +9213,9 @@
         "Order, invoice or source-system reference of the purchase.": "Order-, factuur- of bronsysteemkenmerk van de aankoop.",
         "Price paid for the bundle in the pool currency; empty when unknown.": "Prijs die voor de bundel is betaald in de valuta van de pool; leeg als onbekend.",
         "Purchased Hours": "Gekochte uren",
-        "Total hours bought for a prepaid pool: the sum of its bundles. The remaining balance is purchasedHours plus openingBalanceHours adjustments minus drawn hours.": "Totaal aantal uren dat voor een prepaid pool is gekocht: de som van zijn bundels. Het resterende saldo is purchasedHours plus correcties uit openingBalanceHours min afgeboekte uren."
+        "Total hours bought for a prepaid pool: the sum of its bundles. The remaining balance is purchasedHours plus openingBalanceHours adjustments minus drawn hours.": "Totaal aantal uren dat voor een prepaid pool is gekocht: de som van zijn bundels. Het resterende saldo is purchasedHours plus correcties uit openingBalanceHours min afgeboekte uren.",
+        "Contracted seats": "Gecontracteerde licenties",
+        "Contracted storage": "Gecontracteerde opslag"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

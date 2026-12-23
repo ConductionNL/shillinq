@@ -7044,7 +7044,9 @@
         "Order, invoice or source-system reference of the purchase.": "Order, invoice or source-system reference of the purchase.",
         "Price paid for the bundle in the pool currency; empty when unknown.": "Price paid for the bundle in the pool currency; empty when unknown.",
         "Purchased Hours": "Purchased Hours",
-        "Total hours bought for a prepaid pool: the sum of its bundles. The remaining balance is purchasedHours plus openingBalanceHours adjustments minus drawn hours.": "Total hours bought for a prepaid pool: the sum of its bundles. The remaining balance is purchasedHours plus openingBalanceHours adjustments minus drawn hours."
+        "Total hours bought for a prepaid pool: the sum of its bundles. The remaining balance is purchasedHours plus openingBalanceHours adjustments minus drawn hours.": "Total hours bought for a prepaid pool: the sum of its bundles. The remaining balance is purchasedHours plus openingBalanceHours adjustments minus drawn hours.",
+        "Contracted seats": "Contracted seats",
+        "Contracted storage": "Contracted storage"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

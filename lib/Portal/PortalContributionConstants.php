@@ -127,6 +127,8 @@ trait PortalContributionConstants {
 		'startDate',
 		'nextRunDate',
 		'currency',
+		'contractedSeats',
+		'contractedStorageBytes',
 	];
 
 	/**
