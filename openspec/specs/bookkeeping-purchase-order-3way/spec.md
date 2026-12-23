@@ -474,6 +474,8 @@ one.
 - WHEN a bookkeeper imports UBL invoice 2026-0455 whose supplier party carries KvK 12345678
 - THEN the supplier invoice page shows Drukkerij Van der Meer B.V. as supplier and IBAN NL20INGB0001234567 from the invoice
 
+@e2e exclude covered by tests/Unit/Service/SupplierInvoiceServiceTest.php::testAUblInvoiceFindsItsSupplierByKvk (phpunit)
+
 ### Requirement: An invoice without an order is booked through accounts payable (REQ-PSII-002)
 
 A received `SupplierInvoice` SHALL offer "Book without order". The transition SHALL require a resolved payee,
