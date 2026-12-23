@@ -6,7 +6,7 @@
 - [x] 4. Register fragment: `VatCode` schema and the Dutch default VAT codes as seed configuration; journal lines gain `ledgerId`. `VatCodeTable` turns the codes into what `BookingJournal` reads and lists unlinked codes (design D7).
 - [ ] 5. Import: staged accounting-source batches post as journal entries through `BookingJournal`, idempotent per sourceRef; `unbalanced-mutation` stays a finding.
   - [x] 5.1 shillinq posts a staged transaction's `booking` block (REQ-LBT-007): `StagedBookings`, `LedgerAccountIndex`, `ImportBookingEntries`, wired into `ImportPosting`.
-  - [ ] 5.2 The source mapping emits the `booking` block on each mutation (integriq package), with VAT codes mapped onto shillinq's codes.
+  - [x] 5.2 The source mapping emits the `booking` block on each mutation (integriq package), with VAT codes mapped onto shillinq's codes: integriq `eboekhouden-mutation` 0.3.0 (type, main ledger and rows by ledger identity, cents, target VAT code; an unmapped code with VAT is `unmapped:<code>`, refused as `booking-not-bookable`) and 0.4.0 (a row with VAT states it as `vatAmount`, so the journal books the source's VAT to the cent, D8).
   - [x] 5.3 Reversing a batch also reverses its booking entries, each with its own reversing entry.
 - [x] 6. Ledger codes shared by more than one ledger are reported as `ledger-code-not-unique`.
 - [x] 7. Read-only reconciliation: per ledger and per year, derived balance against the source balance, table of differences.
