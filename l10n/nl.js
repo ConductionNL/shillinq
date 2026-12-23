@@ -9164,7 +9164,9 @@ OC.L10N.register(
         "The most mutations the batch reads. When set, the batch reads one page of at most this many mutations after its cursor and stops, so an operator can run a small first read; it is reported as incomplete when the source holds more. Empty reads the whole source page by page. Only for an accounting source.": "Het maximale aantal mutaties dat de batch leest. Als dit is ingesteld, leest de batch na zijn cursor één pagina van ten hoogste zoveel mutaties en stopt dan, zodat een beheerder eerst een kleine leesronde kan doen; de batch wordt als onvolledig gemeld als de bron meer bevat. Leeg leest de hele bron, pagina voor pagina. Alleen voor een boekhoudbron.",
         "Strip cards": "Strippenkaarten",
         "Hours bought": "Uren gekocht",
-        "Hours left": "Uren over"
+        "Hours left": "Uren over",
+        "Default payment term (days)": "Standaard betaaltermijn (dagen)",
+        "How many days after the invoice date an invoice is due when the customer has no term of its own. Leave it empty for 30 days.": "Na hoeveel dagen een factuur vervalt als de klant geen eigen termijn heeft. Laat het leeg voor 30 dagen."
     },
     "nplurals=2; plural=(n != 1);"
 )

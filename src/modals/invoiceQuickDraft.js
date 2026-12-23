@@ -63,12 +63,12 @@ export function computeTotals(lines) {
 
 /**
  * Days an invoice is due after its date when the customer carries no term:
- * the same default as the server (lib/Service/PaymentTerm.php) and the
- * CustomerMaster.paymentTermDays schema default.
+ * the product default of the server (lib/Service/PaymentTerm.php), which an
+ * administrator can change with the default_payment_term_days setting.
  *
  * @type {number}
  */
-export const DEFAULT_PAYMENT_TERM_DAYS = 14
+export const DEFAULT_PAYMENT_TERM_DAYS = 30
 
 /**
  * Parse a payment-terms string (`net14` / `net 30` / `30` / ...) into a

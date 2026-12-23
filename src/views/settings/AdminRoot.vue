@@ -210,6 +210,14 @@ export default {
 					hint: 'The folder on the server holding the OECD XML schemas you downloaded (oecd-cbc-v2.0 and oecd-gir-2025-01). Country-by-country and minimum tax files are refused until it holds them.',
 				},
 				{
+					key: 'default_payment_term_days',
+					label: 'Default payment term (days)',
+					type: 'number',
+					min: 0,
+					max: 365,
+					hint: 'How many days after the invoice date an invoice is due when the customer has no term of its own. Leave it empty for 30 days.',
+				},
+				{
 					key: 'sandbox_payments',
 					label: 'Sandbox payments',
 					type: 'switch',
