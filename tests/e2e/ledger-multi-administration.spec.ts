@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -17,6 +17,7 @@
  * @e2e bookkeeping-multi-administratie::the-office-saves-its-bakery-chart
  * @e2e bookkeeping-multi-administratie::a-new-client-starts-from-the-office-template
  */
+
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
