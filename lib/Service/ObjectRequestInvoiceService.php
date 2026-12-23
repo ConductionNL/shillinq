@@ -55,13 +55,6 @@ class ObjectRequestInvoiceService implements ObjectRequestInvoiceServiceInterfac
 	public const VAT_CONFIG_KEY = 'paymentRequestVatRates';
 
 	/**
-	 * Days an invoice is due after its date when the request names no due date.
-	 *
-	 * @var int
-	 */
-	private const DEFAULT_TERM_DAYS = 14;
-
-	/**
 	 * Constructor.
 	 *
 	 * @param ObjectServiceInterface $objectService OpenRegister's object service (ADR-083).
@@ -259,7 +252,7 @@ class ObjectRequestInvoiceService implements ObjectRequestInvoiceServiceInterfac
 			return $due;
 		}
 
-		return gmdate('Y-m-d', ((int)strtotime($today . ' 00:00:00 UTC') + (self::DEFAULT_TERM_DAYS * 86400)));
+		return gmdate('Y-m-d', ((int)strtotime($today . ' 00:00:00 UTC') + (PaymentTerm::DEFAULT_DAYS * 86400)));
 	}//end dueDate()
 
 	/**

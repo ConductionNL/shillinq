@@ -319,7 +319,11 @@
         },
         {
             "appVersion": "0.6.0-beta.2",
-            "versionsSha256": "c0ebb8d17c6e43fe8f4b5bc6593574766a528a2ac476f3f1a6bfd1990d9716bf"
+            "versionsSha256": "d7c82018fafc06b01618e839d8d498fd4f5827143e6746fbe864db09e5cd3144"
+        },
+        {
+            "appVersion": "0.6.0-beta.3",
+            "versionsSha256": "1885c5ead86a30867ff50a8fc54592bbc7fd84fbecba35d7bf5b5906ddb13025"
         }
     ],
     "versions": {
@@ -468,7 +472,7 @@
         "schema:CreditScore": "0.1.0",
         "schema:CurrencyBalance": "0.1.0",
         "schema:CustomerConsent": "0.1.0",
-        "schema:CustomerMaster": "0.9.0",
+        "schema:CustomerMaster": "0.10.0",
         "schema:DBAEvidenceDossier": "0.1.0",
         "schema:DBAIntake": "0.1.0",
         "schema:DBAModelovereenkomst": "0.1.0",

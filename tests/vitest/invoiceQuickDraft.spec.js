@@ -58,8 +58,8 @@ describe('invoiceQuickDraft — payment terms + due date', () => {
 		expect(paymentTermDays('net30')).toBe(30)
 		expect(paymentTermDays('net 14')).toBe(14)
 		expect(paymentTermDays('60')).toBe(60)
-		expect(paymentTermDays('')).toBe(30)
-		expect(paymentTermDays(undefined)).toBe(30)
+		expect(paymentTermDays('')).toBe(14)
+		expect(paymentTermDays(undefined)).toBe(14)
 	})
 
 	it('computes a due date from invoice date + terms', () => {
@@ -92,7 +92,7 @@ describe("invoiceQuickDraft — the customer's payment term", () => {
 		).toBe('2026-10-01')
 	})
 
-	it('falls back to 30 days without a usable term', () => {
+	it('falls back to the 14-day default without a usable term', () => {
 		for (const customer of [
 			null,
 			undefined,
@@ -104,7 +104,7 @@ describe("invoiceQuickDraft — the customer's payment term", () => {
 			{ paymentTermDays: 7.5 },
 			{ paymentTerms: 'net14' },
 		]) {
-			expect(customerTerms(customer)).toBe('net30')
+			expect(customerTerms(customer)).toBe('net14')
 		}
 		expect(customerTerms({ paymentTermDays: '21' })).toBe('net21')
 	})

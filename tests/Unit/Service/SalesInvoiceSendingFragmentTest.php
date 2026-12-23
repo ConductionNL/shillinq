@@ -35,7 +35,8 @@ use PHPUnit\Framework\TestCase;
 final class SalesInvoiceSendingFragmentTest extends TestCase {
 
 	/**
-	 * REQ-SIS-005: the three fields, with their defaults, after every fragment merged.
+	 * REQ-SIS-005: the three fields, with their defaults, after every fragment merged
+	 * (payment-term-default-14 moved the term's default to 14 days).
 	 *
 	 * @return void
 	 */
@@ -45,7 +46,7 @@ final class SalesInvoiceSendingFragmentTest extends TestCase {
 
 		// A later change may move the version further up; this one moved it to 0.4.0.
 		self::assertTrue(condition: version_compare((string)$schema['version'], '0.4.0', '>='), message: 'CustomerMaster version ' . $schema['version']);
-		self::assertSame(['type' => 'integer', 'minimum' => 0, 'maximum' => 365, 'default' => 30], array_intersect_key($properties['paymentTermDays'], array_flip(['type', 'minimum', 'maximum', 'default'])));
+		self::assertSame(['type' => 'integer', 'minimum' => 0, 'maximum' => 365, 'default' => 14], array_intersect_key($properties['paymentTermDays'], array_flip(['type', 'minimum', 'maximum', 'default'])));
 		self::assertSame(['email', 'peppol', 'post', 'none'], $properties['deliveryMethod']['enum']);
 		self::assertSame('email', $properties['deliveryMethod']['default']);
 		self::assertSame('email', $properties['invoiceEmail']['format']);
