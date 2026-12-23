@@ -666,15 +666,7 @@ class DownPaymentService implements DownPaymentServiceInterface {
 	 * @throws DownPaymentRefusedException When the request asks nothing, or more than the order.
 	 */
 	private static function targetCents(int $orderCents, ?float $percentage, ?float $amount): int {
-		$target = 0;
-		if ($percentage !== null) {
-			$target = (int)round($orderCents * $percentage / 100);
-		}
-
-		if ($percentage === null && $amount !== null) {
-			$target = self::cents(amount: $amount);
-		}
-
+		$target = self::requestedCents(orderCents: $orderCents, percentage: $percentage, amount: $amount);
 		if ($target <= 0) {
 			throw new DownPaymentRefusedException(template: 'Enter a percentage or an amount above zero.');
 		}
@@ -689,6 +681,27 @@ class DownPaymentService implements DownPaymentServiceInterface {
 		return $target;
 
 	}//end targetCents()
+
+	/**
+	 * The requested down payment in cents: the percentage of the order when given, else the amount, else 0.
+	 *
+	 * @param int        $orderCents The order's net total in cents.
+	 * @param float|null $percentage The requested percentage.
+	 * @param float|null $amount     The requested amount.
+	 *
+	 * @return int The requested cents.
+	 */
+	private static function requestedCents(int $orderCents, ?float $percentage, ?float $amount): int {
+		if ($percentage !== null) {
+			return (int)round($orderCents * $percentage / 100);
+		}
+
+		if ($amount !== null) {
+			return self::cents(amount: $amount);
+		}
+
+		return 0;
+	}//end requestedCents()
 
 	/**
 	 * One invoice line per VAT rate, the target split in proportion; the last

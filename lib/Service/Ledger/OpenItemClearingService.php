@@ -486,13 +486,11 @@ class OpenItemClearingService {
 		}
 
 		$transaction = $this->transaction(transactionId: (string)($line['transactionId'] ?? ''));
-		if ($transaction === null || (string)($transaction['state'] ?? '') !== 'posted') {
-			return null;
-		}
-
 		// The transaction's administration is the source of truth; a line
 		// whose denormalised copy disagrees belongs to another ledger.
-		if ($administrationId !== '' && $this->lineAdministration(line: $line) !== $administrationId) {
+		if ($transaction === null || (string)($transaction['state'] ?? '') !== 'posted'
+			|| $this->inOtherLedger(line: $line, administrationId: $administrationId) === true
+		) {
 			return null;
 		}
 
@@ -505,6 +503,18 @@ class OpenItemClearingService {
 			'reference'   => (string)($transaction['sourceReference'] ?? ''),
 		];
 	}//end openLine()
+
+	/**
+	 * Whether the line belongs to another administration than the one asked for.
+	 *
+	 * @param array<string,mixed> $line             The line.
+	 * @param string              $administrationId The administration, empty for any.
+	 *
+	 * @return bool True when it belongs to another ledger.
+	 */
+	private function inOtherLedger(array $line, string $administrationId): bool {
+		return $administrationId !== '' && $this->lineAdministration(line: $line) !== $administrationId;
+	}//end inOtherLedger()
 
 	/**
 	 * The account's groups that do not net to zero or were reopened.
