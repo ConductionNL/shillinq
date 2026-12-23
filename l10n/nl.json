@@ -1954,7 +1954,10 @@
         "Opening Balance Hours": "Beginsaldo (uren)",
         "Purchased Hours": "Gekochte uren",
         "Contracted seats": "Gecontracteerde licenties",
-        "Contracted storage": "Gecontracteerde opslag"
+        "Contracted storage": "Gecontracteerde opslag",
+        "Strip cards": "Strippenkaarten",
+        "Hours bought": "Uren gekocht",
+        "Hours left": "Uren over"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

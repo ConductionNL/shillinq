@@ -221,6 +221,7 @@ class PortalContributionProvider {
 		// A row the site reads, not a page of its own.
 		if ($audience === 'client') {
 			$manifest['collections'][] = self::CLIENT_BILLING_COLLECTION;
+			$manifest['collections'][] = self::CLIENT_STRIP_CARDS_COLLECTION;
 		}
 
 		return $this->inReadersLanguage(manifest: $manifest);

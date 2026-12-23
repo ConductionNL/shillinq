@@ -7046,7 +7046,10 @@
         "Purchased Hours": "Purchased Hours",
         "Total hours bought for a prepaid pool: the sum of its bundles. The remaining balance is purchasedHours plus openingBalanceHours adjustments minus drawn hours.": "Total hours bought for a prepaid pool: the sum of its bundles. The remaining balance is purchasedHours plus openingBalanceHours adjustments minus drawn hours.",
         "Contracted seats": "Contracted seats",
-        "Contracted storage": "Contracted storage"
+        "Contracted storage": "Contracted storage",
+        "Strip cards": "Strip cards",
+        "Hours bought": "Hours bought",
+        "Hours left": "Hours left"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

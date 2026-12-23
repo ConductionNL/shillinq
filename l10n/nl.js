@@ -9150,7 +9150,10 @@ OC.L10N.register(
         "Purchased Hours": "Gekochte uren",
         "Total hours bought for a prepaid pool: the sum of its bundles. The remaining balance is purchasedHours plus openingBalanceHours adjustments minus drawn hours.": "Totaal aantal uren dat voor een prepaid pool is gekocht: de som van zijn bundels. Het resterende saldo is purchasedHours plus correcties uit openingBalanceHours min afgeboekte uren.",
         "Contracted seats": "Gecontracteerde licenties",
-        "Contracted storage": "Gecontracteerde opslag"
+        "Contracted storage": "Gecontracteerde opslag",
+        "Strip cards": "Strippenkaarten",
+        "Hours bought": "Uren gekocht",
+        "Hours left": "Uren over"
     },
     "nplurals=2; plural=(n != 1);"
 )
