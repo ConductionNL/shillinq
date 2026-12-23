@@ -95,7 +95,19 @@ final class VatCodeLedgerLinks {
 		}
 
 		$isLedger = static fn (array $account): bool => self::isVatLedger(account: $account, hint: $hint);
-		$matching = array_values(array: array_filter(array: $accounts, callback: $isLedger));
+
+		return self::onlyLedger(matching: array_values(array: array_filter(array: $accounts, callback: $isLedger)), hint: $hint);
+	}//end ledgerFor()
+
+	/**
+	 * The identity of the one matching VAT ledger, or why there is none.
+	 *
+	 * @param list<array<string,mixed>> $matching The VAT ledgers carrying the hint.
+	 * @param string                    $hint     The ledger hint.
+	 *
+	 * @return array{0: string, 1: string} The identity (empty when unlinked) and the reason.
+	 */
+	private static function onlyLedger(array $matching, string $hint): array {
 		if (count(value: $matching) === 1) {
 			$identity = (string) ($matching[0]['id'] ?? ($matching[0]['uuid'] ?? ''));
 			return [$identity, 'the VAT ledger has no identity'];
@@ -106,7 +118,7 @@ final class VatCodeLedgerLinks {
 		}
 
 		return ['', sprintf('more than one VAT ledger carries account number %s', $hint)];
-	}//end ledgerFor()
+	}//end onlyLedger()
 
 	/**
 	 * Whether an account carries the hint and is a VAT control account.

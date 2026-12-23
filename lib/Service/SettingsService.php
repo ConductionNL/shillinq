@@ -398,33 +398,47 @@ class SettingsService implements SettingsServiceInterface {
 			];
 		}
 
+		return $this->withVatCodeLinks(
+			result: $this->seedTemplateAccounts(templateVariant: $templateVariant, administrationId: $administrationId),
+			administrationId: $administrationId
+		);
+	}//end seedRgsTemplate()
+
+	/**
+	 * Import a template's accounts into the administration: an office template, or an RGS seed file.
+	 *
+	 * @param string $templateVariant  'mkb', 'zzp', 'bbv', or 'office:<id>'.
+	 * @param string $administrationId The administration to stamp on seeded records.
+	 *
+	 * @return array<string,mixed> The import result, or the loader's error.
+	 */
+	private function seedTemplateAccounts(string $templateVariant, string $administrationId): array {
 		if (str_starts_with($templateVariant, self::OFFICE_TEMPLATE_PREFIX) === true) {
-			return $this->withVatCodeLinks(
-				result: $this->seedOfficeTemplate(
-					templateId: substr($templateVariant, strlen(self::OFFICE_TEMPLATE_PREFIX)),
-					administrationId: $administrationId
-				),
+			return $this->seedOfficeTemplate(
+				templateId: substr($templateVariant, strlen(self::OFFICE_TEMPLATE_PREFIX)),
 				administrationId: $administrationId
 			);
 		}
 
+		return $this->seedRgsAccounts(templateVariant: $templateVariant, administrationId: $administrationId);
+	}//end seedTemplateAccounts()
+
+	/**
+	 * Import an RGS seed file's accounts into the administration.
+	 *
+	 * @param string $templateVariant  'mkb', 'zzp' or 'bbv'.
+	 * @param string $administrationId The administration to stamp on seeded records.
+	 *
+	 * @return array<string,mixed> The import result, or the loader's error.
+	 */
+	private function seedRgsAccounts(string $templateVariant, string $administrationId): array {
 		$accountsResult = $this->loadSeedAccounts(templateVariant: $templateVariant);
 		if (isset($accountsResult['error']) === true) {
 			return $accountsResult['error'];
 		}
 
-		$result = $this->seedImporter()->import(
-			import: new SeedImport(
-				schema: 'Account',
-				rows: $accountsResult['accounts'],
-				// Deduplication key (accountNumber, administrationId): accounts seeded under an
-				// earlier administrationId stay in OpenRegister and are not matched (M3).
-				match: static fn ($account): array => [
-					'accountNumber' => $account['accountNumber'],
-					'administrationId' => $administrationId,
-				],
-				administrationId: $administrationId,
-			),
+		return $this->seedImporter()->import(
+			import: self::rgsImport(rows: $accountsResult['accounts'], administrationId: $administrationId),
 			messages: new SeedMessages(
 				seededLog: 'Shillinq: RGS template seeded',
 				seededMessage: 'RGS template seeded successfully.',
@@ -432,9 +446,29 @@ class SettingsService implements SettingsServiceInterface {
 				logContext: ['variant' => $templateVariant],
 			)
 		);
+	}//end seedRgsAccounts()
 
-		return $this->withVatCodeLinks(result: $result, administrationId: $administrationId);
-	}//end seedRgsTemplate()
+	/**
+	 * The import of an RGS seed file's accounts into one administration.
+	 *
+	 * @param list<array<string,mixed>> $rows             The seed accounts.
+	 * @param string                    $administrationId The administration to stamp on them.
+	 *
+	 * @return SeedImport
+	 */
+	private static function rgsImport(array $rows, string $administrationId): SeedImport {
+		return new SeedImport(
+			schema: 'Account',
+			rows: $rows,
+			// Deduplication key (accountNumber, administrationId): accounts seeded under an
+			// earlier administrationId stay in OpenRegister and are not matched (M3).
+			match: static fn ($account): array => [
+				'accountNumber' => $account['accountNumber'],
+				'administrationId' => $administrationId,
+			],
+			administrationId: $administrationId,
+		);
+	}//end rgsImport()
 
 	/**
 	 * Seed an administration from the legislation pack of a country: its chart

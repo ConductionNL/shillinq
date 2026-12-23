@@ -53,20 +53,6 @@ class LinkSeededVatCodes implements IRepairStep {
 	use ReadsSourceRowsInBatches;
 
 	/**
-	 * Constructor.
-	 *
-	 * @param RegisterLocationInterface $settingsService Where the register lives.
-	 * @param LoggerInterface           $logger          The logger.
-	 * @param ObjectServiceInterface    $objectService   OpenRegister's object service (ADR-083).
-	 */
-	public function __construct(
-		private readonly RegisterLocationInterface $settingsService,
-		private readonly LoggerInterface $logger,
-		private readonly ObjectServiceInterface $objectService,
-	) {
-	}//end __construct()
-
-	/**
 	 * The repair-step display name.
 	 *
 	 * @return string The display name.
@@ -76,6 +62,20 @@ class LinkSeededVatCodes implements IRepairStep {
 	public function getName(): string {
 		return 'Shillinq: link the VAT codes to each administration\'s VAT ledger';
 	}//end getName()
+
+	/**
+	 * Wire the register location, logger and object service.
+	 *
+	 * @param RegisterLocationInterface $settingsService The register location, read for the register slug.
+	 * @param LoggerInterface           $logger          The logger.
+	 * @param ObjectServiceInterface    $objectService   OpenRegister's object service (ADR-083).
+	 */
+	public function __construct(
+		private readonly RegisterLocationInterface $settingsService,
+		private readonly LoggerInterface $logger,
+		private readonly ObjectServiceInterface $objectService,
+	) {
+	}//end __construct()
 
 	/**
 	 * Link the codes of every administration.
