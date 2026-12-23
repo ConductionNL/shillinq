@@ -23,8 +23,11 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Service\Ledger\Booking;
 
 use OCA\Shillinq\Service\Ledger\Booking\BookingJournal;
+use OCA\Shillinq\Service\Ledger\Booking\BookingType;
+use OCA\Shillinq\Service\Ledger\Booking\JournalBalance;
 use OCA\Shillinq\Service\Ledger\Booking\StatedVatAllocation;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -33,6 +36,9 @@ use PHPUnit\Framework\TestCase;
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
 #[CoversClass(StatedVatAllocation::class)]
+#[UsesClass(BookingJournal::class)]
+#[UsesClass(BookingType::class)]
+#[UsesClass(JournalBalance::class)]
 final class StatedVatAllocationTest extends TestCase {
 
 	/**
