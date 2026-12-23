@@ -79,8 +79,7 @@ class ImportBatchSteps implements ImportBatchStepsInterface {
 			}
 		}
 
-		$batch['stagingPayload'] = $result['stagingPayload'];
-		$batch['stagedCounts']   = $result['stagedCounts'];
+		$batch = $this->pipeline->withStagedOutcome(batch: $batch, result: $result);
 		$batch['idempotencyKey'] = $this->pipeline->computeIdempotencyKey(batch: $batch);
 		$batch['status']         = 'staged';
 

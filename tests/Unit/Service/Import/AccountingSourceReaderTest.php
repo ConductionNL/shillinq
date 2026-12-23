@@ -267,6 +267,28 @@ final class AccountingSourceReaderTest extends TestCase {
 	}//end testALivePullStagesTheSourcesStructure()
 
 	/**
+	 * The staged outcome lands on the batch: the findings and the cursor the read reached (REQ-AIM-015).
+	 *
+	 * @return void
+	 */
+	public function testTheStagedOutcomeIsKeptOnTheBatch(): void {
+		$page       = ['ledgerAccounts' => [], 'relations' => [], 'findings' => [], 'balances' => []];
+		$dispatcher = $this->integriq(
+			[array_merge($page, ['mutations' => [self::mutation(501, '2026-11-03')], 'nextCursor' => 525, 'complete' => false])]
+		);
+		$pipeline   = $this->pipeline($this->reader($dispatcher));
+		$batch      = array_merge(self::batch(), ['sourceCursor' => 500, 'pageLimit' => 25]);
+
+		$kept = $pipeline->withStagedOutcome($batch, $pipeline->stageBatch($batch));
+
+		$this->assertSame(525, $kept['sourceCursorReached']);
+		$this->assertSame(500, $kept['sourceCursor']);
+		$this->assertSame(['accounting-source-incomplete'], array_column($kept['findings'], 'code'));
+		$this->assertSame(1, count($kept['stagingPayload']['journals'][0]['transactions']));
+
+	}//end testTheStagedOutcomeIsKeptOnTheBatch()
+
+	/**
 	 * A refused pull stages nothing and says why, as an error.
 	 *
 	 * @return void
