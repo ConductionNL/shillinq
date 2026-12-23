@@ -378,10 +378,7 @@ final class BillableRateService {
 		$keys = $this->keysOf(row: $template, key: 'templateId');
 		$best = null;
 		foreach ($this->read(schema: 'RateCardVersion', filters: ['administrationId' => $lookup['administrationId']]) as $row) {
-			if (in_array((string)($row['templateId'] ?? ''), $keys, true) === false
-				|| in_array((string)($row['status'] ?? ''), self::PRICING_VERSION_STATES, true) === false
-				|| $this->covers(window: [(string)($row['effectiveDate'] ?? ''), (string)($row['expiryDate'] ?? '')], date: $lookup['date']) === false
-			) {
+			if ($this->versionApplies(row: $row, keys: $keys, date: $lookup['date']) === false) {
 				continue;
 			}
 
@@ -392,6 +389,21 @@ final class BillableRateService {
 
 		return $best;
 	}//end version()
+
+	/**
+	 * Whether a version row belongs to the template, is in a pricing state and covers the date.
+	 *
+	 * @param array<string, mixed> $row  The version row.
+	 * @param array<int, string>   $keys The template's identifiers.
+	 * @param string               $date The hour's date.
+	 *
+	 * @return bool
+	 */
+	private function versionApplies(array $row, array $keys, string $date): bool {
+		return in_array((string)($row['templateId'] ?? ''), $keys, true) === true
+			&& in_array((string)($row['status'] ?? ''), self::PRICING_VERSION_STATES, true) === true
+			&& $this->covers(window: [(string)($row['effectiveDate'] ?? ''), (string)($row['expiryDate'] ?? '')], date: $date) === true;
+	}//end versionApplies()
 
 	/**
 	 * The first active schedule of the version that matches the hour, by tier.
