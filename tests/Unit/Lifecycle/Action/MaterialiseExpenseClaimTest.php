@@ -46,6 +46,7 @@ use RuntimeException;
  */
 #[CoversClass(MaterialiseGlTransactionAction::class)]
 #[UsesClass(TypedFxRate::class)]
+#[UsesClass(\OCA\Shillinq\Lifecycle\Action\GlTransactionWriter::class)]
 #[CoversClass(ExpenseClaimPosting::class)]
 #[UsesClass(ExpenseAccountResolver::class)]
 #[UsesClass(ObjectIdentifier::class)]
