@@ -1,0 +1,10 @@
+# Tasks: ledger-booking-types
+
+- [x] 1. `BookingType` (seven types, main side, line side, carries VAT) and `BookingJournal` (booking plus VAT codes to balanced journal lines, generated VAT line, credit-note flip), in cents.
+- [x] 2. `JournalBalance` and `UnbalancedJournalException`: an entry whose debit and credit totals differ is refused.
+- [x] 3. Unit tests for every booking type, including and excluding VAT, a credit note, reverse charge, and an unbalanced memorial.
+- [ ] 4. Register fragment: `VatCode` schema and the Dutch default VAT codes as seed configuration; journal lines gain `ledgerId`.
+- [ ] 5. Import: staged accounting-source batches post as journal entries through `BookingJournal`, idempotent per sourceRef; `unbalanced-mutation` stays a finding.
+- [ ] 6. Ledger codes shared by more than one ledger are reported as `ledger-code-not-unique`.
+- [ ] 7. Read-only reconciliation: per ledger and per year, derived balance against the source balance, table of differences.
+- [ ] 8. Native bookings (invoices, payments, expense claims) use the same booking types and VAT codes.
