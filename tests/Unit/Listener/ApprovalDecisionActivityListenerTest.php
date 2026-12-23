@@ -130,7 +130,7 @@ class ApprovalDecisionActivityListenerTest extends TestCase {
 	 */
 	public function testARejectedChainPublishesTheRejectionAndItsReason(): void {
 		$this->emitter->expects($this->never())->method('emitApprovalApproved');
-		$this->emitter->expects($this->once())->method('emitApprovalRejected')->with('SupplierInvoice', 'inv-7', 'controller.c', '', 'Bedrag klopt niet');
+		$this->emitter->expects($this->once())->method('emitApprovalRejected')->with('SupplierInvoice', 'inv-7', 'controller.c', ['reason' => 'Bedrag klopt niet']);
 
 		$this->listener()->handle(new TaskSequenceRejectedEvent($this->sequence(chainKey: 'supplier-invoice-approval', anchor: 'inv-7'), $this->task(completedBy: 'controller.c', comment: 'Bedrag klopt niet')));
 	}//end testARejectedChainPublishesTheRejectionAndItsReason()

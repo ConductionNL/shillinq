@@ -203,8 +203,7 @@ final class LegesIntakeStepService {
 			register: $register,
 			schema: $schema,
 			object: $object,
-			intakeChannel: $intakeChannel,
-			readScope: $this->readScope,
+			context: ['intakeChannel' => $intakeChannel, 'readScope' => $this->readScope],
 		);
 
 		$context = [

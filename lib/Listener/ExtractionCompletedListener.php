@@ -319,11 +319,13 @@ class ExtractionCompletedListener implements IEventListener {
 		}
 
 		return $this->prefillService->buildDraft(
-			docType: trim($payload['docType']),
-			documentUri: trim($payload['documentUri']),
-			fields: $payload['fields'],
-			fieldConfidence: $payload['fieldConfidence'],
-			overallConfidence: $payload['overallConfidence'],
+			extraction: [
+				'docType'           => trim($payload['docType']),
+				'documentUri'       => trim($payload['documentUri']),
+				'fields'            => $payload['fields'],
+				'fieldConfidence'   => $payload['fieldConfidence'],
+				'overallConfidence' => $payload['overallConfidence'],
+			],
 			existingDraft: $existing,
 			administrationId: (string)$administrationId
 		);

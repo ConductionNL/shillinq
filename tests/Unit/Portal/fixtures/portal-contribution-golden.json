@@ -397,7 +397,9 @@
                     "frequency",
                     "startDate",
                     "nextRunDate",
-                    "currency"
+                    "currency",
+                    "contractedSeats",
+                    "contractedStorageBytes"
                 ],
                 "columns": [
                     {
@@ -424,7 +426,9 @@
                         "frequency",
                         "startDate",
                         "nextRunDate",
-                        "currency"
+                        "currency",
+                        "contractedSeats",
+                        "contractedStorageBytes"
                     ]
                 }
             },

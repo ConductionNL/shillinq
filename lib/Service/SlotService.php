@@ -268,7 +268,7 @@ class SlotService implements SlotServiceInterface {
 			foreach ($candidates as $slot) {
 				$start = new DateTimeImmutable($slot['startTime']);
 				$end = new DateTimeImmutable($slot['endTime']);
-				if ($this->windows->admits(start: $start, end: $end, breaks: $breaks, limits: $limits, now: $now) === true) {
+				if ($this->windows->admits(slot: ['start' => $start, 'end' => $end], breaks: $breaks, limits: $limits, now: $now) === true) {
 					$slots[$slot['startTime']] = $slot;
 				}
 			}
@@ -385,10 +385,9 @@ class SlotService implements SlotServiceInterface {
 	/**
 	 * Public alias of the private slot enumerator for tests + reuse.
 	 *
-	 * @param string $date Calendar date YYYY-MM-DD UTC.
-	 * @param string $openingTime HH:MM lower bound (inclusive).
-	 * @param string $closingTime HH:MM upper bound (exclusive on the last slot).
-	 * @param int $durationMinutes Service duration in minutes.
+	 * @param array{date: string, openingTime: string, closingTime: string, durationMinutes: int} $day The calendar
+	 *        date (YYYY-MM-DD UTC), the HH:MM lower bound (inclusive), the HH:MM upper bound (exclusive on the
+	 *        last slot) and the service duration in minutes.
 	 * @param array<int,array{startTime:string,endTime:string}> $existingAppointments Existing booked windows.
 	 * @param bool $allowOverlap When true, the conflict check is skipped.
 	 *
@@ -397,16 +396,13 @@ class SlotService implements SlotServiceInterface {
 	 * @spec openspec/specs/bookings-self-service-widget/spec.md#req-wsw-002
 	 */
 	public function enumerateSlotsPublic(
-		string $date,
-		string $openingTime,
-		string $closingTime,
-		int $durationMinutes,
+		array $day,
 		array $existingAppointments,
 		bool $allowOverlap = false,
 	): array {
 		return $this->enumerateSlots(
-			hours: ['date' => $date, 'open' => $openingTime, 'close' => $closingTime],
-			booking: ['duration' => $durationMinutes, 'existing' => $existingAppointments, 'allowOverlap' => $allowOverlap],
+			hours: ['date' => $day['date'], 'open' => $day['openingTime'], 'close' => $day['closingTime']],
+			booking: ['duration' => $day['durationMinutes'], 'existing' => $existingAppointments, 'allowOverlap' => $allowOverlap],
 		);
 
 	}//end enumerateSlotsPublic()

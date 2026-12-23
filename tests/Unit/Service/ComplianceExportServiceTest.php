@@ -82,7 +82,7 @@ final class ComplianceExportServiceTest extends TestCase {
 			logger: $this->createMock(LoggerInterface::class),
 		);
 
-		$envelope = $service->generateExport(from: '2026-01-01', to: '2026-03-31', format: 'json');
+		$envelope = $service->generateExport(from: '2026-01-01', to: '2026-03-31', options: ['format' => 'json']);
 
 		self::assertSame(1, $envelope['eventCount']);
 		$row = $envelope['rows'][0];
@@ -104,7 +104,7 @@ final class ComplianceExportServiceTest extends TestCase {
 		$service = $this->service(entries: [], uid: 'alice', expectRead: false);
 
 		try {
-			$service->generateExport(from: '2026-01-01', to: '2026-03-31', scope: 'everyone');
+			$service->generateExport(from: '2026-01-01', to: '2026-03-31', options: ['scope' => 'everyone']);
 			self::fail('An unknown scope was accepted.');
 		} catch (RuntimeException $e) {
 			self::assertSame('Invalid scope (must be all or subject)', $e->getMessage());
@@ -112,7 +112,7 @@ final class ComplianceExportServiceTest extends TestCase {
 
 		$this->expectException(RuntimeException::class);
 		$this->expectExceptionMessage('Invalid format (must be csv or json)');
-		$service->generateExport(from: '2026-01-01', to: '2026-03-31', format: 'xml');
+		$service->generateExport(from: '2026-01-01', to: '2026-03-31', options: ['format' => 'xml']);
 
 	}//end testAnUnknownScopeOrFormatIsRefused()
 
@@ -132,7 +132,7 @@ final class ComplianceExportServiceTest extends TestCase {
 			uid: 'alice',
 		);
 
-		$envelope = $service->generateExport(from: '2026-01-01', to: '2026-03-31', scope: 'subject');
+		$envelope = $service->generateExport(from: '2026-01-01', to: '2026-03-31', options: ['scope' => 'subject']);
 
 		self::assertSame('subject', $envelope['scope']);
 		self::assertSame('csv', $envelope['format']);
@@ -160,13 +160,13 @@ final class ComplianceExportServiceTest extends TestCase {
 		];
 
 		$subject = $this->service(entries: $entries, uid: null)
-			->generateExport(from: '2026-01-01', to: '2026-03-31', scope: 'subject', actorFilter: 'bob');
+			->generateExport(from: '2026-01-01', to: '2026-03-31', options: ['scope' => 'subject', 'actorFilter' => 'bob']);
 		self::assertSame(['inv-2'], array_column($subject['rows'], 'objectId'));
 		self::assertSame('bob', $subject['actorFilter']);
 		self::assertSame('system', $subject['generatedBy']);
 
 		$all = $this->service(entries: $entries, uid: null)
-			->generateExport(from: '2026-01-01', to: '2026-03-31', scope: 'all', actorFilter: 'bob');
+			->generateExport(from: '2026-01-01', to: '2026-03-31', options: ['scope' => 'all', 'actorFilter' => 'bob']);
 		self::assertSame(['inv-1', 'inv-2'], array_column($all['rows'], 'objectId'));
 		self::assertSame('bob', $all['actorFilter']);
 
@@ -409,7 +409,7 @@ final class ComplianceExportServiceTest extends TestCase {
 		};
 		$service = $this->service(entries: [$entry], uid: 'alice');
 
-		$row = $service->generateExport(from: '2026-01-01', to: '2026-03-31', format: 'json')['rows'][0];
+		$row = $service->generateExport(from: '2026-01-01', to: '2026-03-31', options: ['format' => 'json'])['rows'][0];
 
 		self::assertSame('obj-9', $row['objectId']);
 		self::assertSame(['total' => 1], $row['beforeValue']);

@@ -112,7 +112,17 @@ class IntegriqPaymentBatchAdapter {
 			return $this->refused(code: (string)($refusal['code'] ?? 'refused'), reason: (string)($refusal['reason'] ?? ''));
 		}
 
-		$result = $event->getResult();
+		return $this->resultAnswer(result: $event->getResult());
+	}//end answerOf()
+
+	/**
+	 * The answer for the result of a handled command: the result, or the refusal for a missing or dormant one.
+	 *
+	 * @param mixed $result The result the command answered with.
+	 *
+	 * @return array<string,mixed> The result or a refusal.
+	 */
+	private function resultAnswer(mixed $result): array {
 		if (is_array($result) === false || is_array($result['lines'] ?? null) === false) {
 			return $this->refused(code: 'command-not-handled', reason: 'Integriq answered the payment batch command without a result.');
 		}
@@ -122,7 +132,7 @@ class IntegriqPaymentBatchAdapter {
 		}
 
 		return ['result' => $result];
-	}//end answerOf()
+	}//end resultAnswer()
 
 	/**
 	 * Whether an administrator turned Sandbox payments on.

@@ -31,14 +31,15 @@ final class UrenPrognosePerMonthTest extends TestCase {
 	 * @param string           $asOf        As-of date.
 	 * @param array<int,mixed> $vakanties   Holiday ranges.
 	 * @param array<int,mixed> $assignments Planned assignments.
+	 * @param int              $year        The target calendar year.
 	 *
 	 * @return array<string,float>
 	 */
-	private function forecast(string $asOf, array $vakanties, array $assignments): array {
+	private function forecast(string $asOf, array $vakanties, array $assignments, int $year = 2026): array {
 		$service = new UrenPrognoseService(logger: $this->createMock(LoggerInterface::class));
 		$method = new ReflectionMethod(UrenPrognoseService::class, 'perMonthPrognose');
 
-		return $method->invoke($service, $asOf, 2026, 30.0, $vakanties, $assignments);
+		return $method->invoke($service, ['asOf' => $asOf, 'calendarYear' => $year], ['weekGemiddelde' => 30.0, 'vakanties' => $vakanties, 'plannedAssignments' => $assignments]);
 
 	}//end forecast()
 
@@ -82,6 +83,18 @@ final class UrenPrognosePerMonthTest extends TestCase {
 		);
 
 	}//end testSeasonalYear()
+
+	/**
+	 * The months are keyed by the target calendar year, not by the year of the as-of date.
+	 *
+	 * @return void
+	 */
+	public function testMonthsAreKeyedByTheTargetYear(): void {
+		$result = $this->forecast('2026-11-15', [], [], 2027);
+
+		self::assertSame(['2027-11', '2027-12'], array_keys($result));
+
+	}//end testMonthsAreKeyedByTheTargetYear()
 
 	/**
 	 * An unparsable as-of date forecasts nothing.

@@ -239,7 +239,11 @@ class SeedImporter {
 		];
 
 		foreach ($import->rows as $row) {
-			$outcome = $this->saveRow(objectService: $objectService, registerSlug: $registerSlug, import: $import, row: $row);
+			$outcome = $this->saveRow(
+				store: ['objectService' => $objectService, 'registerSlug' => $registerSlug],
+				import: $import,
+				row: $row
+			);
 			if ($outcome !== '') {
 				$counts[$outcome]++;
 			}
@@ -251,14 +255,15 @@ class SeedImporter {
 	/**
 	 * Save one row when it has a match and no existing copy.
 	 *
-	 * @param object     $objectService OpenRegister's ObjectService.
-	 * @param string     $registerSlug  The register slug.
-	 * @param SeedImport $import        The rows, schema and match.
-	 * @param mixed      $row           The row.
+	 * @param array{objectService: object, registerSlug: string} $store OpenRegister's ObjectService and the register slug.
+	 * @param SeedImport $import The rows, schema and match.
+	 * @param mixed      $row    The row.
 	 *
 	 * @return string 'seeded', 'skipped' (exists), or '' when the row has no match.
 	 */
-	private function saveRow(object $objectService, string $registerSlug, SeedImport $import, mixed $row): string {
+	private function saveRow(array $store, SeedImport $import, mixed $row): string {
+		$objectService = $store['objectService'];
+		$registerSlug  = $store['registerSlug'];
 		$filters = ($import->match)($row);
 		if ($filters === null) {
 			return '';

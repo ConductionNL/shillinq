@@ -122,14 +122,25 @@ final class SepaPain008Validator implements SepaPain008ValidatorInterface {
 			$errors[] = sprintf('The creditor IBAN "%s" of the administration is not valid.', $iban);
 		}
 
-		$identifier = strtoupper((string)preg_replace('/\s+/', '', (string)($creditor['creditorIdentifier'] ?? '')));
-		if (preg_match(self::CREDITOR_ID_PATTERN, $identifier) !== 1) {
-			$errors[] = sprintf('The creditor identifier "%s" is not a SEPA creditor identifier.', $identifier);
-		}
-
-		return $errors;
+		return array_merge($errors, $this->identifierErrors(creditor: $creditor));
 
 	}//end creditorErrors()
+
+	/**
+	 * Errors in the creditor identifier.
+	 *
+	 * @param array<string, string> $creditor The creditor.
+	 *
+	 * @return list<string>
+	 */
+	private function identifierErrors(array $creditor): array {
+		$identifier = strtoupper((string)preg_replace('/\s+/', '', (string)($creditor['creditorIdentifier'] ?? '')));
+		if (preg_match(self::CREDITOR_ID_PATTERN, $identifier) !== 1) {
+			return [sprintf('The creditor identifier "%s" is not a SEPA creditor identifier.', $identifier)];
+		}
+
+		return [];
+	}//end identifierErrors()
 
 	/**
 	 * The XSD errors of the document, one line each.
@@ -141,17 +152,7 @@ final class SepaPain008Validator implements SepaPain008ValidatorInterface {
 	private function schemaErrors(string $xml): array {
 		$previous = libxml_use_internal_errors(true);
 		libxml_clear_errors();
-		$document = new DOMDocument();
-		$valid = false;
-		// The schema goes in as source: Nextcloud refuses every external entity
-		// load (lib/base.php), which includes reading an XSD by its path. The
-		// pain.008.001.02 XSD is self-contained, it includes nothing.
-		$schema = (string)file_get_contents(self::schemaPath());
-		// DOMDocument::loadXML('') throws a ValueError rather than failing; an empty file is simply not valid.
-		if (trim($xml) !== '' && $document->loadXML($xml, LIBXML_NONET) === true) {
-			$valid = $document->schemaValidateSource($schema, LIBXML_NONET);
-		}
-
+		$valid = $this->validates(xml: $xml);
 		$errors = array_map(
 			static fn (LibXMLError $error): string => 'XSD line ' . $error->line . ': ' . trim($error->message),
 			libxml_get_errors()
@@ -166,4 +167,25 @@ final class SepaPain008Validator implements SepaPain008ValidatorInterface {
 		return array_values($errors);
 
 	}//end schemaErrors()
+
+	/**
+	 * Whether the document loads and validates against the XSD.
+	 *
+	 * @param string $xml The document.
+	 *
+	 * @return bool
+	 */
+	private function validates(string $xml): bool {
+		$document = new DOMDocument();
+		// The schema goes in as source: Nextcloud refuses every external entity
+		// load (lib/base.php), which includes reading an XSD by its path. The
+		// pain.008.001.02 XSD is self-contained, it includes nothing.
+		$schema = (string)file_get_contents(self::schemaPath());
+		// DOMDocument::loadXML('') throws a ValueError rather than failing; an empty file is simply not valid.
+		if (trim($xml) === '' || $document->loadXML($xml, LIBXML_NONET) !== true) {
+			return false;
+		}
+
+		return $document->schemaValidateSource($schema, LIBXML_NONET);
+	}//end validates()
 }//end class

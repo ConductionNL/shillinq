@@ -52,12 +52,14 @@ final class BillingPayloadDeclaredFieldsTest extends TestCase {
 				'lines' => [['description' => 'Retainer {month}', 'quantity' => 1, 'unitPrice' => 500, 'vatCode' => 21, 'revenueAccount' => '8000']],
 			],
 			profileId: 'abcdef12-3456-7890-abcd-ef1234567890',
-			billingPeriod: '2026-10',
-			periodStart: '2026-10-01',
-			issueDate: '2026-10-01',
-			dueDate: '2026-10-31',
-			language: 'en',
-			sequence: $sequence,
+			dates: [
+				'billingPeriod' => '2026-10',
+				'periodStart' => '2026-10-01',
+				'issueDate' => '2026-10-01',
+				'dueDate' => '2026-10-31',
+				'language' => 'en',
+				'sequence' => $sequence,
+			]
 		);
 	}//end recurringPayload()
 

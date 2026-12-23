@@ -122,8 +122,7 @@ class CrossSubsidyDetector {
 	/**
 	 * Detect omzet-spike-without-IKP-update (REQ-WMO-007 §2).
 	 *
-	 * @param float $currentYearRevenue Current FY omzet in EUR.
-	 * @param float $priorYearRevenue Prior FY omzet in EUR.
+	 * @param array{current: float, prior: float} $revenue Current and prior FY omzet in EUR.
 	 * @param string|null $lastIkpPeriod Most-recent IKP period (YYYY-MM / YYYY-Qn).
 	 * @param string $today Today's ISO date (YYYY-MM-DD).
 	 * @param float $spikeRatio Spike ratio threshold (default 1.25 = 25%).
@@ -131,12 +130,13 @@ class CrossSubsidyDetector {
 	 * @return bool True when omzet jumped >= spikeRatio without an IKP update in the same FY.
 	 */
 	public function detectOmzetSpikeNoIkpUpdate(
-		float $currentYearRevenue,
-		float $priorYearRevenue,
+		array $revenue,
 		?string $lastIkpPeriod,
 		string $today,
 		float $spikeRatio = self::OMZET_SPIKE_RATIO,
 	): bool {
+		$currentYearRevenue = (float)$revenue['current'];
+		$priorYearRevenue   = (float)$revenue['prior'];
 		if ($priorYearRevenue <= 0.0) {
 			return false;
 		}
@@ -244,21 +244,21 @@ class CrossSubsidyDetector {
 	/**
 	 * Detect potentiele-overhead-onderschatting: direct cost growth without overhead growth (REQ-WMO-007 §6).
 	 *
-	 * @param float $currentDirectCosts Current period direct costs (sum of 3 direct components in EUR).
-	 * @param float $priorDirectCosts Prior period direct costs in EUR.
-	 * @param float $currentOverhead Current period indirect overhead in EUR.
-	 * @param float $priorOverhead Prior period indirect overhead in EUR.
+	 * @param array{current: float, prior: float} $directCosts Current and prior period direct costs (sum of 3 direct components in EUR).
+	 * @param array{current: float, prior: float} $overhead Current and prior period indirect overhead in EUR.
 	 * @param float $growthThreshold Direct-cost growth threshold (default 0.20 = 20%).
 	 *
 	 * @return bool True when direct costs grew but overhead did not.
 	 */
 	public function detectOverheadOnderschatting(
-		float $currentDirectCosts,
-		float $priorDirectCosts,
-		float $currentOverhead,
-		float $priorOverhead,
+		array $directCosts,
+		array $overhead,
 		float $growthThreshold = self::OVERHEAD_UNDERSCHATTING_DIRECT_GROWTH,
 	): bool {
+		$currentDirectCosts = (float)$directCosts['current'];
+		$priorDirectCosts   = (float)$directCosts['prior'];
+		$currentOverhead    = (float)$overhead['current'];
+		$priorOverhead      = (float)$overhead['prior'];
 		if ($priorDirectCosts <= 0.0) {
 			return false;
 		}
@@ -352,33 +352,29 @@ class CrossSubsidyDetector {
 	 * Compose an AlertLog record (REQ-WMO-007).
 	 *
 	 * @param string $alertType One of the 7 alert-type enums.
-	 * @param string $commercialActivityId FK to the affected activity.
+	 * @param array{commercialActivityId: string, administrationId: string} $subject The affected activity and its administration.
 	 * @param string $severity One of LOW|MEDIUM|HIGH.
-	 * @param string $administrationId FK to the administration.
-	 * @param array<string,mixed> $detectionContext Detector-supplied context payload.
-	 * @param string $assignedTo Initial assignee (default concerncontroller).
+	 * @param array<string,mixed> $options Optional `detectionContext` (detector payload) and `assignedTo` (default concerncontroller).
 	 *
 	 * @return array<string,mixed> AlertLog record matching the schema.
 	 */
 	public function composeAlert(
 		string $alertType,
-		string $commercialActivityId,
+		array $subject,
 		string $severity,
-		string $administrationId,
-		array $detectionContext = [],
-		string $assignedTo = self::DEFAULT_ASSIGNEE,
+		array $options = [],
 	): array {
 		return [
 			'alertType' => $alertType,
-			'commercialActivityId' => $commercialActivityId,
+			'commercialActivityId' => $subject['commercialActivityId'],
 			'severity' => $severity,
 			'generatedAt' => (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format(DateTimeImmutable::ATOM),
-			'assignedTo' => $assignedTo,
+			'assignedTo' => (string)($options['assignedTo'] ?? self::DEFAULT_ASSIGNEE),
 			'status' => 'open',
 			'escalatedAt' => null,
 			'resolutionNotes' => null,
-			'detectionContext' => $detectionContext,
-			'administrationId' => $administrationId,
+			'detectionContext' => (array)($options['detectionContext'] ?? []),
+			'administrationId' => $subject['administrationId'],
 		];
 
 	}//end composeAlert()

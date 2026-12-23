@@ -109,7 +109,10 @@ class LeasePaymentScheduleService implements LeasePaymentScheduleServiceInterfac
 			return 0;
 		}
 
-		return $this->writeSchedule(rows: $rows, leaseContractId: $leaseContractId, administrationId: $administrationId, fromSequence: $fromSequence);
+		return $this->writeSchedule(
+			rows: $rows,
+			target: ['leaseContractId' => $leaseContractId, 'administrationId' => $administrationId, 'fromSequence' => $fromSequence]
+		);
 	}//end generateSchedule()
 
 	/**
@@ -143,14 +146,15 @@ class LeasePaymentScheduleService implements LeasePaymentScheduleServiceInterfac
 	/**
 	 * Persist the schedule rows from the given sequence on.
 	 *
-	 * @param array<int, array<string, mixed>> $rows             The schedule rows.
-	 * @param string                           $leaseContractId  LeaseContract object id.
-	 * @param string                           $administrationId Tenant scope.
-	 * @param int                              $fromSequence     The first period sequence to write.
+	 * @param array<int, array<string, mixed>> $rows The schedule rows.
+	 * @param array{leaseContractId: string, administrationId: string, fromSequence: int} $target Lease, tenant and first sequence to write.
 	 *
 	 * @return int The number of rows written.
 	 */
-	private function writeSchedule(array $rows, string $leaseContractId, string $administrationId, int $fromSequence): int {
+	private function writeSchedule(array $rows, array $target): int {
+		$leaseContractId  = $target['leaseContractId'];
+		$administrationId = $target['administrationId'];
+		$fromSequence     = $target['fromSequence'];
 		$objectService = $this->objectService();
 		$register      = $this->register();
 		$written       = 0;

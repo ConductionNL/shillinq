@@ -192,28 +192,60 @@ class PayoutMatchingService {
 		}
 
 		foreach (self::SOURCES as [$schema, $property, $kind]) {
-			$rows = $this->objectService
-				->setRegister($this->register())
-				->setSchema($schema)
-				->findAll(['filters' => [$property => $paymentId], 'limit' => 5]);
-			foreach ($rows as $row) {
-				$object = $this->asArray(row: $row);
-				$id = (string)($object['id'] ?? ($object['@self']['id'] ?? ''));
-				// The filter is re-checked: a filter the query layer ignores must not match every row.
-				if ($id === '' || $this->valueAt(object: $object, path: $property) !== $paymentId) {
-					continue;
-				}
-
-				if ($administrationId !== '' && (string)($object['administrationId'] ?? $administrationId) !== $administrationId) {
-					continue;
-				}
-
-				return ['id' => $id, 'kind' => $kind, 'object' => $object, 'administrationId' => trim((string)($object['administrationId'] ?? ''))];
+			$found = $this->findIn(schema: $schema, property: $property, kind: $kind, paymentId: $paymentId, administrationId: $administrationId);
+			if ($found !== null) {
+				return $found;
 			}
-		}//end foreach
+		}
 
 		return null;
 	}//end find()
+
+	/**
+	 * Find the payment in one source schema.
+	 *
+	 * @param string $schema           The schema to search.
+	 * @param string $property         The property holding the payment id.
+	 * @param string $kind             The kind of payment the schema holds.
+	 * @param string $paymentId        The payment id searched for.
+	 * @param string $administrationId The administration it must belong to, or '' for any.
+	 *
+	 * @return array{id: string, kind: string, object: array<string, mixed>, administrationId: string}|null The match.
+	 */
+	private function findIn(string $schema, string $property, string $kind, string $paymentId, string $administrationId): ?array {
+		$rows = $this->objectService
+			->setRegister($this->register())
+			->setSchema($schema)
+			->findAll(['filters' => [$property => $paymentId], 'limit' => 5]);
+		foreach ($rows as $row) {
+			$object = $this->asArray(row: $row);
+			$id = (string)($object['id'] ?? ($object['@self']['id'] ?? ''));
+			if ($this->isMatch(object: $object, id: $id, property: $property, paymentId: $paymentId, administrationId: $administrationId) === true) {
+				return ['id' => $id, 'kind' => $kind, 'object' => $object, 'administrationId' => trim((string)($object['administrationId'] ?? ''))];
+			}
+		}
+
+		return null;
+	}//end findIn()
+
+	/**
+	 * Whether a row really is the payment: the filter is re-checked, because one the query layer ignores must not match every row.
+	 *
+	 * @param array<string, mixed> $object           The row.
+	 * @param string               $id               The row's id.
+	 * @param string               $property         The property holding the payment id.
+	 * @param string               $paymentId        The payment id searched for.
+	 * @param string               $administrationId The administration it must belong to, or '' for any.
+	 *
+	 * @return bool True when the row matches.
+	 */
+	private function isMatch(array $object, string $id, string $property, string $paymentId, string $administrationId): bool {
+		if ($id === '' || $this->valueAt(object: $object, path: $property) !== $paymentId) {
+			return false;
+		}
+
+		return $administrationId === '' || (string)($object['administrationId'] ?? $administrationId) === $administrationId;
+	}//end isMatch()
 
 	/**
 	 * The invoice a found payment paid: the invoice itself, or the one its request or deposit names.

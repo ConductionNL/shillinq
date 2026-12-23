@@ -532,7 +532,7 @@ final class VATReturnControllerTest extends TestCase {
 		);
 		$this->service->expects($this->once())
 			->method('createReturn')
-			->with('adm-1', 'quarter', 2024, 1, 'standard')
+			->with('adm-1', ['period' => 'quarter', 'periodYear' => 2024, 'periodNumber' => 1], 'standard')
 			->willReturn(['id' => 'ret-new', 'statusCode' => 'draft']);
 
 		$response = $this->controller->create();

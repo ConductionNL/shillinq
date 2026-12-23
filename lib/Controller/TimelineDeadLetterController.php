@@ -260,16 +260,17 @@ class TimelineDeadLetterController extends Controller {
 			);
 		}
 
-		return $this->requeueDead(objectService: $objectService, registerSlug: $registerSlug, dead: $dead, id: $id);
+		return $this->requeueDead(
+			store: ['objectService' => $objectService, 'registerSlug' => $registerSlug],
+			row: ['dead' => $dead, 'id' => $id]
+		);
 	}//end requeue()
 
 	/**
 	 * Write a fresh retry entry for a dead-letter row, schedule a tick and stamp the row.
 	 *
-	 * @param mixed                $objectService OR ObjectService.
-	 * @param string               $registerSlug  Register slug.
-	 * @param array<string, mixed> $dead          Dead-letter row.
-	 * @param string               $id            Dead-letter entry id (UUID).
+	 * @param array<string, mixed> $store The store. Keys: objectService (OR ObjectService), registerSlug.
+	 * @param array<string, mixed> $row   The dead letter. Keys: dead (the row), id (its entry id, UUID).
 	 *
 	 * @return JSONResponse
 	 *
@@ -277,12 +278,13 @@ class TimelineDeadLetterController extends Controller {
 	 *
 	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-09-async-retry/tasks.md
 	 */
-	private function requeueDead(mixed $objectService, string $registerSlug, array $dead, string $id): JSONResponse {
+	private function requeueDead(array $store, array $row): JSONResponse {
+		$dead   = $row['dead'];
 		$nowIso = $this->nowIso();
 
 		$retry = $this->buildRetryEntry(dead: $dead, nowIso: $nowIso);
 
-		$saved = $this->saveTo(objectService: $objectService, registerSlug: $registerSlug, schema: 'TimelinePublishRetryEntry', object: $retry);
+		$saved = $this->saveTo(target: $store + ['schema' => 'TimelinePublishRetryEntry'], object: $retry);
 
 		$entryId = $this->extractId(result: $saved);
 		if ($entryId === null || $entryId === '') {
@@ -294,7 +296,7 @@ class TimelineDeadLetterController extends Controller {
 		// Stamp dispatchedAt on the dead-letter row so audit shows it
 		// was manually handled — preserve the row for post-mortem.
 		$dead['dispatchedAt'] = $nowIso;
-		$deadId = $this->saveDead(objectService: $objectService, registerSlug: $registerSlug, dead: $dead, id: $id);
+		$deadId = $this->saveDead(store: $store, row: ['dead' => $dead, 'id' => $row['id']]);
 
 		return $this->requeuedResponse(deadId: $deadId, entryId: $entryId, retry: $retry);
 	}//end requeueDead()
@@ -327,10 +329,8 @@ class TimelineDeadLetterController extends Controller {
 	/**
 	 * Save an object into a schema of the register.
 	 *
-	 * @param mixed                $objectService OR ObjectService.
-	 * @param string               $registerSlug  Register slug.
-	 * @param string               $schema        Schema slug.
-	 * @param array<string, mixed> $object        Object to save.
+	 * @param array<string, mixed> $target Where to save. Keys: objectService (OR ObjectService), registerSlug, schema.
+	 * @param array<string, mixed> $object Object to save.
 	 *
 	 * @return mixed saveObject() return value.
 	 *
@@ -338,8 +338,10 @@ class TimelineDeadLetterController extends Controller {
 	 *
 	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-09-async-retry/tasks.md
 	 */
-	private function saveTo(mixed $objectService, string $registerSlug, string $schema, array $object): mixed {
-		return $objectService
+	private function saveTo(array $target, array $object): mixed {
+		$registerSlug = $target['registerSlug'];
+		$schema       = $target['schema'];
+		return $target['objectService']
 			->setRegister($registerSlug)
 			->setSchema($schema)
 			->saveObject(
@@ -351,10 +353,8 @@ class TimelineDeadLetterController extends Controller {
 	/**
 	 * Save the stamped dead-letter row back onto the same row.
 	 *
-	 * @param mixed                $objectService OR ObjectService.
-	 * @param string               $registerSlug  Register slug.
-	 * @param array<string, mixed> $dead          Stamped dead-letter row.
-	 * @param string               $id            Dead-letter entry id (UUID).
+	 * @param array<string, mixed> $store The store. Keys: objectService (OR ObjectService), registerSlug.
+	 * @param array<string, mixed> $row   The dead letter. Keys: dead (the stamped row), id (its entry id, UUID).
 	 *
 	 * @return string The dead-letter id.
 	 *
@@ -362,7 +362,9 @@ class TimelineDeadLetterController extends Controller {
 	 *
 	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-09-async-retry/tasks.md
 	 */
-	private function saveDead(mixed $objectService, string $registerSlug, array $dead, string $id): string {
+	private function saveDead(array $store, array $row): string {
+		$dead   = $row['dead'];
+		$id     = $row['id'];
 		$deadId = (string)($dead['id'] ?? $id);
 		if ($deadId === '') {
 			$deadId = $id;
@@ -373,7 +375,7 @@ class TimelineDeadLetterController extends Controller {
 			$dead['id'] = $deadId;
 		}
 
-		$this->saveTo(objectService: $objectService, registerSlug: $registerSlug, schema: 'TimelineDeadLetter', object: $dead);
+		$this->saveTo(target: $store + ['schema' => 'TimelineDeadLetter'], object: $dead);
 
 		return $deadId;
 	}//end saveDead()

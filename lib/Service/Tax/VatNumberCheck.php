@@ -97,7 +97,7 @@ class VatNumberCheck implements VatNumberCheckInterface {
 		$administrationId = (string)($record['administrationId'] ?? '');
 		$result = $this->vies->validate(administrationId: $administrationId, vatId: $number);
 		$status = $this->status(result: $result);
-		$lastValidAt = $this->lastValidAt(record: $record, prefix: 'vatId', result: $result, status: $status);
+		$lastValidAt = $this->lastValidAt(record: $record, check: ['prefix' => 'vatId', 'result' => $result, 'status' => $status]);
 
 		$fields = ['vatIdValidationStatus' => $status, 'vatIdValidatedAt' => $lastValidAt];
 		if ($status === 'valid') {
@@ -145,7 +145,7 @@ class VatNumberCheck implements VatNumberCheckInterface {
 			$status = $this->status(result: $result);
 			$fields = [
 				'sellerVatIdValidationStatus' => $status,
-				'sellerVatIdValidatedAt' => $this->lastValidAt(record: $invoice, prefix: 'sellerVatId', result: $result, status: $status),
+				'sellerVatIdValidatedAt' => $this->lastValidAt(record: $invoice, check: ['prefix' => 'sellerVatId', 'result' => $result, 'status' => $status]),
 			];
 			$this->patch(schema: 'SupplierInvoice', id: $invoiceId, fields: $fields);
 
@@ -201,13 +201,14 @@ class VatNumberCheck implements VatNumberCheckInterface {
 	 * gave for this number in the administration.
 	 *
 	 * @param array<string,mixed> $record The record before the check.
-	 * @param string              $prefix The record's field prefix (`vatId` or `sellerVatId`).
-	 * @param array<string,mixed> $result The ViesService outcome.
-	 * @param string              $status The status written.
+	 * @param array<string,mixed> $check  Keys: prefix (`vatId` or `sellerVatId`), result (the ViesService outcome), status (the status written).
 	 *
 	 * @return string|null The date, or null when the number was never valid.
 	 */
-	private function lastValidAt(array $record, string $prefix, array $result, string $status): ?string {
+	private function lastValidAt(array $record, array $check): ?string {
+		$prefix = (string)$check['prefix'];
+		$result = $check['result'];
+		$status = (string)$check['status'];
 		if ($status === 'valid') {
 			return (string)$result['validationTimestamp'];
 		}

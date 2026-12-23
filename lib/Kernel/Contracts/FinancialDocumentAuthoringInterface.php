@@ -66,9 +66,7 @@ interface FinancialDocumentAuthoringInterface {
 	 * Payload: description, amount, debtor (`customerMasterId`, or `name` and
 	 * `email`), and optionally currency, administrationId and objectType.
 	 *
-	 * @param string $register The host object's register.
-	 * @param string $schema The host object's schema.
-	 * @param string $objectId The host object's id.
+	 * @param array<string, string> $host The host object: keys register, schema and objectId.
 	 * @param array<string, mixed> $payload The quote.
 	 * @param string $appId The calling app when acting for another app, or empty for the signed-in user.
 	 *
@@ -78,7 +76,7 @@ interface FinancialDocumentAuthoringInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-financial-documents-on-any-object/specs/financial-documents-on-any-object/spec.md (REQ-FDO-009)
 	 */
-	public function createQuote(string $register, string $schema, string $objectId, array $payload, string $appId=''): array;
+	public function createQuote(array $host, array $payload, string $appId = ''): array;
 
 	/**
 	 * Issue a credit note for the whole of an invoice, on the same objects.
@@ -100,9 +98,7 @@ interface FinancialDocumentAuthoringInterface {
 	 * Payload: amount, payeeName, iban, and optionally description, dueOn,
 	 * category, administrationId and objectType.
 	 *
-	 * @param string $register The host object's register.
-	 * @param string $schema The host object's schema.
-	 * @param string $objectId The host object's id.
+	 * @param array<string, string> $host The host object: keys register, schema and objectId.
 	 * @param array<string, mixed> $payload The payout.
 	 * @param string $appId The calling app when acting for another app, or empty for the signed-in user.
 	 *
@@ -112,5 +108,5 @@ interface FinancialDocumentAuthoringInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-financial-documents-on-any-object/specs/financial-documents-on-any-object/spec.md (REQ-FDO-009)
 	 */
-	public function raisePayout(string $register, string $schema, string $objectId, array $payload, string $appId=''): array;
+	public function raisePayout(array $host, array $payload, string $appId = ''): array;
 }//end interface

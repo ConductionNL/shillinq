@@ -365,11 +365,11 @@ final class FinancialDocumentLeafProviderTest extends TestCase {
 		$acts = $this->createMock(FinancialDocumentActions::class);
 		$authoring = $this->createMock(FinancialDocumentAuthoring::class);
 		$fields = ['amount' => 10, 'debtor' => ['name' => 'X', 'email' => 'x@example.nl']];
-		$acts->expects(self::once())->method('issueInvoice')->with('dossiq', 'case', self::CASE_ID, $fields, '')->willReturn(['id' => 'inv-1']);
+		$acts->expects(self::once())->method('issueInvoice')->with(['register' => 'dossiq', 'schema' => 'case', 'objectId' => self::CASE_ID], $fields, '')->willReturn(['id' => 'inv-1']);
 		$acts->expects(self::once())->method('requestPayment')->with('i-1', '')->willReturn(['id' => 'pr-1']);
-		$authoring->expects(self::once())->method('createQuote')->with('dossiq', 'case', self::CASE_ID, $fields, '')->willReturn(['id' => 'q-9']);
+		$authoring->expects(self::once())->method('createQuote')->with(['register' => 'dossiq', 'schema' => 'case', 'objectId' => self::CASE_ID], $fields, '')->willReturn(['id' => 'q-9']);
 		$authoring->expects(self::once())->method('creditInvoice')->with('i-1', '')->willReturn(['id' => 'cn-1']);
-		$authoring->expects(self::once())->method('raisePayout')->with('dossiq', 'case', self::CASE_ID, $fields, '')->willReturn(['payableId' => 'po-1', 'state' => 'requested']);
+		$authoring->expects(self::once())->method('raisePayout')->with(['register' => 'dossiq', 'schema' => 'case', 'objectId' => self::CASE_ID], $fields, '')->willReturn(['payableId' => 'po-1', 'state' => 'requested']);
 		$provider = $this->provider(new FinancialDocumentStore(self::rows()), acts: $acts, authoring: $authoring);
 
 		self::assertSame(['id' => 'inv-1'], $provider->create(new ObjectRef(register: 'dossiq', schema: 'case', id: self::CASE_ID), ['act' => 'issueInvoice'] + $fields));
@@ -423,7 +423,7 @@ final class FinancialDocumentLeafProviderTest extends TestCase {
 		$acts->expects(self::once())->method('requestPayment')->with('i-1', 'dossiq')->willReturn(['id' => 'pr-2']);
 		$authoring = $this->createMock(FinancialDocumentAuthoring::class);
 		$authoring->expects(self::once())->method('raisePayout')
-			->with('dossiq', 'case', self::CASE_ID, ['amount' => 357, 'administrationId' => 'adm-1'], 'dossiq')
+			->with(['register' => 'dossiq', 'schema' => 'case', 'objectId' => self::CASE_ID], ['amount' => 357, 'administrationId' => 'adm-1'], 'dossiq')
 			->willReturn(['payableId' => 'po-2', 'state' => 'requested']);
 		$provider = $this->provider(new FinancialDocumentStore(self::rows(), ['i-1']), acts: $acts, authoring: $authoring);
 

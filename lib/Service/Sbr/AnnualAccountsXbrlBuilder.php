@@ -357,6 +357,26 @@ class AnnualAccountsXbrlBuilder implements AnnualAccountsXbrlBuilderInterface {
 	 */
 	private static function concepts(?array $taxonomy, array $mappings): array {
 		$concepts  = (self::BALANCE_CONCEPTS + self::RESULT_CONCEPTS);
+		$overrides = self::conceptOverrides(taxonomy: $taxonomy, mappings: $mappings);
+
+		foreach ($overrides as $key => $concept) {
+			if (isset($concepts[$key]) === true && self::isQualifiedConcept(concept: $concept) === true) {
+				$concepts[$key] = trim($concept);
+			}
+		}
+
+		return $concepts;
+	}//end concepts()
+
+	/**
+	 * The taxonomy's concept overrides, replaced by the active account mappings.
+	 *
+	 * @param array|null $taxonomy The taxonomy, if any.
+	 * @param array      $mappings The account mappings.
+	 *
+	 * @return array<string,mixed> The overrides by account id.
+	 */
+	private static function conceptOverrides(?array $taxonomy, array $mappings): array {
 		$overrides = (($taxonomy['conceptMap'] ?? [])[self::ENTRY_POINT] ?? []);
 		if (is_array($overrides) === false) {
 			$overrides = [];
@@ -368,12 +388,17 @@ class AnnualAccountsXbrlBuilder implements AnnualAccountsXbrlBuilderInterface {
 			}
 		}
 
-		foreach ($overrides as $key => $concept) {
-			if (isset($concepts[$key]) === true && is_string($concept) === true && str_contains($concept, ':') === true) {
-				$concepts[$key] = trim($concept);
-			}
-		}
+		return $overrides;
+	}//end conceptOverrides()
 
-		return $concepts;
-	}//end concepts()
+	/**
+	 * Whether a mapped value is a prefixed XBRL concept name.
+	 *
+	 * @param mixed $concept The mapped value.
+	 *
+	 * @return bool True for a string holding a prefix separator.
+	 */
+	private static function isQualifiedConcept(mixed $concept): bool {
+		return is_string($concept) === true && str_contains($concept, ':') === true;
+	}//end isQualifiedConcept()
 }//end class

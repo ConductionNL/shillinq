@@ -218,6 +218,11 @@ class PortalContributionProvider {
 			$manifest['pages'][] = $this->consentsOnDetails(group: (string)$manifest['label']);
 		}
 
+		// A row the site reads, not a page of its own.
+		if ($audience === 'client') {
+			$manifest['collections'][] = self::CLIENT_BILLING_COLLECTION;
+		}
+
 		return $this->inReadersLanguage(manifest: $manifest);
 	}//end getContribution()
 
@@ -638,11 +643,14 @@ class PortalContributionProvider {
 	 * transfer, so no action is offered. Its rows are found through the
 	 * customer that carries the client's pipelinq id in `externalReference`
 	 * (one-hop join on CustomerMaster), so an account without a linked
-	 * client, or a client without such a customer, reads nothing.
+	 * client, or a client without such a customer, reads nothing. Its own
+	 * payment term (`myBilling`) is added in getContribution(), after the
+	 * pages, so it gets no page of its own.
 	 *
 	 * @return array<string, mixed> The client manifest.
 	 *
 	 * @spec openspec/changes/portal-client-invoices/specs/portal-contribution/spec.md
+	 * @spec openspec/changes/portal-client-payment-term/specs/portal-contribution/spec.md
 	 */
 	private function clientManifest(): array {
 		$manifest = self::CUSTOMER_MANIFEST;

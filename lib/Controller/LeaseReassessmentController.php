@@ -236,8 +236,7 @@ class LeaseReassessmentController extends Controller {
 			leaseContractId: $scope[0],
 			administrationId: $scope[1],
 			newPaymentAmount: $newPaymentAmount,
-			triggerDescription: $this->stringParam(name: 'trigger_description'),
-			approver: $this->stringParam(name: 'approver'),
+			trigger: $this->trigger(),
 		);
 	}//end recordIndexation()
 
@@ -254,8 +253,7 @@ class LeaseReassessmentController extends Controller {
 			leaseContractId: $scope[0],
 			administrationId: $scope[1],
 			updatedExtensionOptions: $options,
-			triggerDescription: $this->stringParam(name: 'trigger_description'),
-			approver: $this->stringParam(name: 'approver'),
+			trigger: $this->trigger(),
 		);
 	}//end recordExtensionOptions()
 
@@ -272,9 +270,11 @@ class LeaseReassessmentController extends Controller {
 			leaseContractId: $scope[0],
 			administrationId: $scope[1],
 			newTerms: $newTerms,
-			approach: $this->approach(),
-			triggerDescription: $this->stringParam(name: 'trigger_description'),
-			approver: $this->stringParam(name: 'approver'),
+			trigger: [
+				'approach' => $this->approach(),
+				'description' => $this->stringParam(name: 'trigger_description'),
+				'approver' => $this->stringParam(name: 'approver'),
+			],
 		);
 	}//end recordModification()
 
@@ -291,10 +291,18 @@ class LeaseReassessmentController extends Controller {
 			leaseContractId: $scope[0],
 			administrationId: $scope[1],
 			recoverableValue: $recoverableValue,
-			triggerDescription: $this->stringParam(name: 'trigger_description'),
-			approver: $this->stringParam(name: 'approver'),
+			trigger: $this->trigger(),
 		);
 	}//end recordImpairment()
+
+	/**
+	 * The free-text reason and approver the call names.
+	 *
+	 * @return array{description: string, approver: string}
+	 */
+	private function trigger(): array {
+		return ['description' => $this->stringParam(name: 'trigger_description'), 'approver' => $this->stringParam(name: 'approver')];
+	}//end trigger()
 
 	/**
 	 * The modification approach, catch-up-adjustment when blank.

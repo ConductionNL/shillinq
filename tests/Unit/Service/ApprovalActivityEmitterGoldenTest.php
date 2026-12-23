@@ -74,11 +74,11 @@ final class ApprovalActivityEmitterGoldenTest extends TestCase {
 			'requestedHint' => ['sess', false, fn ($e) => $e->emitApprovalRequested('ApprovalRequest', 'id-1', 'alice', 'Invoice #1')],
 			'requestedSession' => ['sess', false, fn ($e) => $e->emitApprovalRequested('ApprovalRequest', 'id-2')],
 			'requestedSystem' => [null, false, fn ($e) => $e->emitApprovalRequested('ApprovalRequest', 'id-3')],
-			'approved' => ['sess', false, fn ($e) => $e->emitApprovalApproved('ApprovalTask', 'id-4', 'bob', 'PO 9', 'ok')],
+			'approved' => ['sess', false, fn ($e) => $e->emitApprovalApproved('ApprovalTask', 'id-4', 'bob', ['summaryHint' => 'PO 9', 'comment' => 'ok'])],
 			'approvedBare' => ['sess', false, fn ($e) => $e->emitApprovalApproved('ApprovalTask', 'id-5', 'bob')],
-			'rejected' => ['sess', false, fn ($e) => $e->emitApprovalRejected('ApprovalTask', 'id-6', 'carol', 'X', 'too high')],
+			'rejected' => ['sess', false, fn ($e) => $e->emitApprovalRejected('ApprovalTask', 'id-6', 'carol', ['summaryHint' => 'X', 'reason' => 'too high'])],
 			'signed' => ['sess', false, fn ($e) => $e->emitDocumentSigned('Contract', 'id-7', 'dave', 'Lease')],
-			'decision' => ['sess', false, fn ($e) => $e->emitDecisionMade('Decision', 'id-8', 'erin', 'approved')],
+			'decision' => ['sess', false, fn ($e) => $e->emitDecisionMade('Decision', 'id-8', 'erin', ['status' => 'approved'])],
 			'publishFails' => ['sess', true, fn ($e) => $e->emitDocumentSigned('Contract', 'id-9', '', 'Doc')],
 		];
 

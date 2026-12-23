@@ -149,8 +149,8 @@ final class GroupScopeAssessmentJobTest extends TestCase {
 		];
 		$assessed = [];
 		$scope->method('assess')->willReturnCallback(
-			static function (string $upeId, int $fiscalYear, array $entered, string $actor, DateTimeImmutable $now) use (&$assessed, $outcomes): array {
-				$assessed[] = [$upeId, $fiscalYear, $entered, $actor, $now->format('c')];
+			static function (string $upeId, int $fiscalYear, array $run) use (&$assessed, $outcomes): array {
+				$assessed[] = [$upeId, $fiscalYear, ($run['entered'] ?? []), $run['actor'], $run['now']->format('c')];
 				return $outcomes[$upeId];
 			}
 		);

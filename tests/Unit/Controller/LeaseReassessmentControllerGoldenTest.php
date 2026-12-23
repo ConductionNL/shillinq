@@ -209,27 +209,27 @@ class LeaseReassessmentControllerGoldenTest extends TestCase {
 				'indexation',
 				['new_payment_amount' => '12.5'],
 				[['getParam', 'new_payment_amount', 0]],
-				['recordIndexationEvent', 'l1', 'a1', 12.5, 'why', 'p1'],
+				['recordIndexationEvent', 'l1', 'a1', 12.5, ['description' => 'why', 'approver' => 'p1']],
 			],
 			[
 				'extensionOption',
 				['extension_options' => [['o' => 1]]],
 				[['getParam', 'extension_options', []]],
-				['recordExtensionOptionReassessment', 'l1', 'a1', [['o' => 1]], 'why', 'p1'],
+				['recordExtensionOptionReassessment', 'l1', 'a1', [['o' => 1]], ['description' => 'why', 'approver' => 'p1']],
 			],
 			[
 				'modification',
 				['new_terms' => ['t' => 1]],
 				[['getParam', 'new_terms', []], ['getParam', 'approach', '']],
-				['recordModification', 'l1', 'a1', ['t' => 1], 'catch-up-adjustment', 'why', 'p1'],
+				['recordModification', 'l1', 'a1', ['t' => 1], ['approach' => 'catch-up-adjustment', 'description' => 'why', 'approver' => 'p1']],
 			],
 			[
 				'modification',
 				['new_terms' => ['t' => 1], 'approach' => ' retro '],
 				[['getParam', 'new_terms', []], ['getParam', 'approach', '']],
-				['recordModification', 'l1', 'a1', ['t' => 1], 'retro', 'why', 'p1'],
+				['recordModification', 'l1', 'a1', ['t' => 1], ['approach' => 'retro', 'description' => 'why', 'approver' => 'p1']],
 			],
-			['impairment', ['recoverable_value' => '7'], [['getParam', 'recoverable_value', null]], ['recordImpairment', 'l1', 'a1', 7.0, 'why', 'p1']],
+			['impairment', ['recoverable_value' => '7'], [['getParam', 'recoverable_value', null]], ['recordImpairment', 'l1', 'a1', 7.0, ['description' => 'why', 'approver' => 'p1']]],
 		];
 		foreach ($cases as [$action, $params, $reads, $call]) {
 			$this->calls = [];

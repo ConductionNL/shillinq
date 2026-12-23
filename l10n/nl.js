@@ -980,6 +980,7 @@ OC.L10N.register(
         "Due this week": "Deze week vervallen",
         "Dunning": "Aanmaning",
         "Duration": "Duur",
+        "Service duration in minutes; 0 for a non-scheduled service such as a subscription. Never negative (REQ-SC-002).": "Duur van de dienst in minuten; 0 voor een niet-ingeplande dienst zoals een abonnement. Nooit negatief (REQ-SC-002).",
         "Duration (min)": "Duur (min)",
         "Duration mismatch": "Duur komt niet overeen",
         "Dynamic Pricing": "Dynamische prijs",
@@ -8970,6 +8971,7 @@ OC.L10N.register(
         "Account for refunds": "Rekening voor terugbetalingen",
         "Payment term": "Betaaltermijn",
         "{value} days · iDEAL or bank transfer": "{value} dagen · iDEAL of overmaken",
+        "{value} days": "{value} dagen",
         "Contact details": "Contactgegevens",
         "German": "Duits",
         "French": "Frans",
@@ -9146,7 +9148,9 @@ OC.L10N.register(
         "Order, invoice or source-system reference of the purchase.": "Order-, factuur- of bronsysteemkenmerk van de aankoop.",
         "Price paid for the bundle in the pool currency; empty when unknown.": "Prijs die voor de bundel is betaald in de valuta van de pool; leeg als onbekend.",
         "Purchased Hours": "Gekochte uren",
-        "Total hours bought for a prepaid pool: the sum of its bundles. The remaining balance is purchasedHours plus openingBalanceHours adjustments minus drawn hours.": "Totaal aantal uren dat voor een prepaid pool is gekocht: de som van zijn bundels. Het resterende saldo is purchasedHours plus correcties uit openingBalanceHours min afgeboekte uren."
+        "Total hours bought for a prepaid pool: the sum of its bundles. The remaining balance is purchasedHours plus openingBalanceHours adjustments minus drawn hours.": "Totaal aantal uren dat voor een prepaid pool is gekocht: de som van zijn bundels. Het resterende saldo is purchasedHours plus correcties uit openingBalanceHours min afgeboekte uren.",
+        "Contracted seats": "Gecontracteerde licenties",
+        "Contracted storage": "Gecontracteerde opslag"
     },
     "nplurals=2; plural=(n != 1);"
 )

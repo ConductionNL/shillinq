@@ -214,17 +214,45 @@ class PaymentLinkCreator {
 
 		$asked = parse_url($url);
 		$own   = parse_url($this->urlGenerator->getAbsoluteURL('/'));
-		if (is_array($asked) === false || is_array($own) === false || isset($asked['user']) === true || isset($asked['pass']) === true) {
+		if (is_array($asked) === false || is_array($own) === false) {
 			return false;
 		}
 
+		return $this->sameHttpOrigin(asked: $asked, own: $own);
+	}//end isOwnOrigin()
+
+	/**
+	 * Whether two parsed URLs share an http(s) scheme, host and port, and the first carries no credentials.
+	 *
+	 * @param array<string,mixed> $asked The URL being checked, parsed.
+	 * @param array<string,mixed> $own   This instance's URL, parsed.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-payer-returns-to-the-raising-app/tasks.md#task-1
+	 */
+	private function sameHttpOrigin(array $asked, array $own): bool {
 		$scheme = strtolower((string)($asked['scheme'] ?? ''));
-		if (in_array($scheme, ['http', 'https'], true) === false) {
+		if (in_array($scheme, ['http', 'https'], true) === false || isset($asked['user']) === true || isset($asked['pass']) === true) {
 			return false;
 		}
 
 		return $scheme === strtolower((string)($own['scheme'] ?? ''))
-			&& strtolower((string)($asked['host'] ?? '')) === strtolower((string)($own['host'] ?? ''))
+			&& $this->sameHostAndPort(asked: $asked, own: $own);
+	}//end sameHttpOrigin()
+
+	/**
+	 * Whether two parsed URLs share a host (case-insensitive) and port.
+	 *
+	 * @param array<string,mixed> $asked The URL being checked, parsed.
+	 * @param array<string,mixed> $own   This instance's URL, parsed.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-payer-returns-to-the-raising-app/tasks.md#task-1
+	 */
+	private function sameHostAndPort(array $asked, array $own): bool {
+		return strtolower((string)($asked['host'] ?? '')) === strtolower((string)($own['host'] ?? ''))
 			&& (int)($asked['port'] ?? 0) === (int)($own['port'] ?? 0);
-	}//end isOwnOrigin()
+	}//end sameHostAndPort()
 }//end class
