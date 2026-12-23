@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Command;
 
 use OCA\Shillinq\Command\LedgerJournalSwitchCheckCommand;
+use OCA\Shillinq\Service\Ledger\ExpenseClaimSwitchCheck;
 use OCA\Shillinq\Service\Ledger\JournalSwitchCheck;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -64,6 +65,23 @@ final class LedgerJournalSwitchCheckCommandTest extends TestCase {
 	}
 
 	/**
+	 * With --expense-claims only the expense claim check runs.
+	 *
+	 * @return void
+	 */
+	public function testTheExpenseClaimOptionRunsTheClaimCheck(): void {
+		$journal = $this->createMock(JournalSwitchCheck::class);
+		$journal->expects($this->never())->method('run');
+		$claims = $this->createMock(ExpenseClaimSwitchCheck::class);
+		$row    = ['id' => 'claim-1', 'journalNumber' => 'EXP-1', 'accountNumber' => '4440', 'reason' => 'No account carries number 4440.'];
+		$claims->expects($this->once())->method('run')->with('adm-1')->willReturn([$row]);
+		$tester = new CommandTester(new LedgerJournalSwitchCheckCommand($journal, $claims));
+
+		$this->assertSame(1, $tester->execute(['administrationId' => 'adm-1', '--expense-claims' => true]));
+		$this->assertStringContainsString('EXP-1', $tester->getDisplay());
+	}
+
+	/**
 	 * The command over a check that answers the rows for adm-1.
 	 *
 	 * @param list<array<string,string>> $rows The check's answer.
@@ -74,6 +92,6 @@ final class LedgerJournalSwitchCheckCommandTest extends TestCase {
 		$check = $this->createMock(JournalSwitchCheck::class);
 		$check->expects($this->once())->method('run')->with('adm-1')->willReturn($rows);
 
-		return new CommandTester(new LedgerJournalSwitchCheckCommand($check));
+		return new CommandTester(new LedgerJournalSwitchCheckCommand($check, $this->createMock(ExpenseClaimSwitchCheck::class)));
 	}
 }

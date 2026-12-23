@@ -24,15 +24,19 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Command;
 
+use OCA\Shillinq\Service\Ledger\ExpenseClaimSwitchCheck;
 use OCA\Shillinq\Service\Ledger\JournalSwitchCheck;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Helper\Table;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
+use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 
 /**
  * Prints one row per open journal entry line whose account number names no single ledger. It writes nothing.
+ *
+ * With --expense-claims it checks the approved expense claims instead, mapped as the post action maps them.
  *
  * Exit 0 when there are none, 1 when there are: the chart is fixed before the switch.
  *
@@ -43,16 +47,18 @@ class LedgerJournalSwitchCheckCommand extends Command {
 	/**
 	 * Constructor.
 	 *
-	 * @param JournalSwitchCheck $check The check.
+	 * @param JournalSwitchCheck      $check       The journal entry check.
+	 * @param ExpenseClaimSwitchCheck $claimsCheck The expense claim check.
 	 */
 	public function __construct(
 		private readonly JournalSwitchCheck $check,
+		private readonly ExpenseClaimSwitchCheck $claimsCheck,
 	) {
 		parent::__construct();
 	}//end __construct()
 
 	/**
-	 * Name, description and argument.
+	 * Name, description, argument and option.
 	 *
 	 * @return void
 	 *
@@ -61,7 +67,8 @@ class LedgerJournalSwitchCheckCommand extends Command {
 	protected function configure(): void {
 		$this->setName(name: 'shillinq:ledger:journal-switch-check')
 			->setDescription(description: 'List open journal entry lines whose account number names no single account; the journal would refuse them.')
-			->addArgument(name: 'administrationId', mode: InputArgument::REQUIRED, description: 'The administration');
+			->addArgument(name: 'administrationId', mode: InputArgument::REQUIRED, description: 'The administration')
+			->addOption(name: 'expense-claims', mode: InputOption::VALUE_NONE, description: 'Check the approved expense claims instead of journal entries');
 	}//end configure()
 
 	/**
@@ -75,9 +82,9 @@ class LedgerJournalSwitchCheckCommand extends Command {
 	 * @spec openspec/changes/ledger-booking-types/tasks.md#task-8
 	 */
 	protected function execute(InputInterface $input, OutputInterface $output): int {
-		$rows = $this->check->run(administrationId: (string) $input->getArgument('administrationId'));
+		$rows = $this->rows(input: $input);
 		if ($rows === []) {
-			$output->writeln('<info>Every open journal entry line names one ledger.</info>');
+			$output->writeln('<info>Every line the journal would book names one ledger.</info>');
 			return self::SUCCESS;
 		}
 
@@ -91,4 +98,20 @@ class LedgerJournalSwitchCheckCommand extends Command {
 		$output->writeln(sprintf('<comment>Lines the journal would refuse once switched on: %d.</comment>', count($rows)));
 		return self::FAILURE;
 	}//end execute()
+
+	/**
+	 * The rows of the check the input asks for.
+	 *
+	 * @param InputInterface $input The input.
+	 *
+	 * @return list<array{id:string,journalNumber:string,accountNumber:string,reason:string}>
+	 */
+	private function rows(InputInterface $input): array {
+		$administrationId = (string) $input->getArgument('administrationId');
+		if ($input->getOption('expense-claims') === true) {
+			return $this->claimsCheck->run(administrationId: $administrationId);
+		}
+
+		return $this->check->run(administrationId: $administrationId);
+	}//end rows()
 }//end class

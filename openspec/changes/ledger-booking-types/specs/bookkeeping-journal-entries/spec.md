@@ -126,7 +126,7 @@ Before the confirm declaration of a bank match is switched to `booking: journal`
 
 ### Requirement: Lines the journal would refuse are listed before journal entries switch (REQ-LBT-009)
 
-Before the JournalEntry `post` and `postDirect` declarations are switched to `booking: journal` (task 8.6b), a read-only check SHALL list, per administration, every line of a draft or pending journal entry whose account number no account of that administration carries, or that two of its accounts share, with the refusal the journal would give. The check SHALL write nothing, and SHALL exit 0 when it lists nothing and 1 when it lists a line.
+Before the JournalEntry `post` and `postDirect` declarations are switched to `booking: journal` (task 8.6b), a read-only check SHALL list, per administration, every line of a draft or pending journal entry whose account number no account of that administration carries, or that two of its accounts share, with the refusal the journal would give. Before the ExpenseClaimEntry post declarations switch (task 8.4c2), the same check SHALL do this for every approved expense claim, mapped as the post action maps it, and list a claim that cannot be mapped with the mapper's reason. The check SHALL write nothing, and SHALL exit 0 when it lists nothing and 1 when it lists a line.
 
 #### Scenario: A line on a shared account number is listed
 - GIVEN an administration with two accounts numbered 1600 and a draft entry with a line on 1600
@@ -137,3 +137,8 @@ Before the JournalEntry `post` and `postDirect` declarations are switched to `bo
 - GIVEN a posted entry on an unknown account number, and another administration's draft entry on it
 - WHEN the check runs
 - THEN neither is listed, and the command exits 0
+
+#### Scenario: An approved expense claim on an account without an account object is listed
+- GIVEN an approved expense claim whose meals receipt maps to account 4440, which no account of the administration carries
+- WHEN `occ shillinq:ledger:journal-switch-check <administration> --expense-claims` runs
+- THEN the claim is listed with account number 4440, and the command exits 1
