@@ -17,7 +17,7 @@
             "minimum": 0,
             "maximum": 365,
             "title": "Payment term (days)",
-            "description": "How many days after the invoice date an invoice for this customer is due. Leave it empty to use the default payment term of the app settings.",
+            "description": "How many days after the invoice date an invoice for this customer is due. A new invoice takes its due date from it.",
             "example": 30
           }
         }
