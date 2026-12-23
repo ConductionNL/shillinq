@@ -158,7 +158,7 @@ final class FinancialDocumentAuthoringTest extends TestCase {
 	}//end refusal()
 
 	public function testANewQuoteIsADraftLinkedToTheObjectWithOneLine(): void {
-		$quote = $this->authoring(['quote.create'])->createQuote('dossiq', 'case', self::CASE_ID, ['description' => 'Herinrichting plein', 'amount' => 4500, 'debtor' => ['customerMasterId' => 'cm-1'], 'objectType' => 'case']);
+		$quote = $this->authoring(['quote.create'])->createQuote(['register' => 'dossiq', 'schema' => 'case', 'objectId' => self::CASE_ID], ['description' => 'Herinrichting plein', 'amount' => 4500, 'debtor' => ['customerMasterId' => 'cm-1'], 'objectType' => 'case']);
 
 		$quotes = $this->savedIn('Quote');
 		self::assertCount(1, $quotes);
@@ -194,7 +194,7 @@ final class FinancialDocumentAuthoringTest extends TestCase {
 	}//end testCreditingAnInvoiceIssuesTheNegativeOfItOnTheSameObjects()
 
 	public function testRaisingAPayoutHandsItToFinanceLinkedToTheObject(): void {
-		$payout = $this->authoring(['payable.raise'])->raisePayout('dossiq', 'case', self::CASE_ID, ['amount' => 357, 'payeeName' => 'J. Burger', 'iban' => 'NL91ABNA0417164300', 'description' => 'Schadevergoeding', 'objectType' => 'case']);
+		$payout = $this->authoring(['payable.raise'])->raisePayout(['register' => 'dossiq', 'schema' => 'case', 'objectId' => self::CASE_ID], ['amount' => 357, 'payeeName' => 'J. Burger', 'iban' => 'NL91ABNA0417164300', 'description' => 'Schadevergoeding', 'objectType' => 'case']);
 
 		self::assertCount(1, $this->raised);
 		$command = $this->raised[0]->toArray();
@@ -210,17 +210,17 @@ final class FinancialDocumentAuthoringTest extends TestCase {
 		$quote = ['description' => 'x', 'amount' => 10, 'debtor' => ['customerMasterId' => 'cm-1']];
 		$payout = ['amount' => 10, 'payeeName' => 'X', 'iban' => 'NL91ABNA0417164300'];
 		$cases = [
-			'quote without the action' => [[], true, static fn ($a) => $a->createQuote('dossiq', 'case', self::CASE_ID, $quote), 403],
-			'quote outside the administration' => [['quote.create'], false, static fn ($a) => $a->createQuote('dossiq', 'case', self::CASE_ID, $quote), 403],
-			'quote without an amount' => [['quote.create'], true, static fn ($a) => $a->createQuote('dossiq', 'case', self::CASE_ID, ['amount' => 0] + $quote), 400],
-			'quote without a debtor' => [['quote.create'], true, static fn ($a) => $a->createQuote('dossiq', 'case', self::CASE_ID, ['debtor' => 'cm-1'] + $quote), 400],
-			'quote with a debtor lacking a customer and an email' => [['quote.create'], true, static fn ($a) => $a->createQuote('dossiq', 'case', self::CASE_ID, ['debtor' => ['name' => 'X']] + $quote), 400],
+			'quote without the action' => [[], true, static fn ($a) => $a->createQuote(['register' => 'dossiq', 'schema' => 'case', 'objectId' => self::CASE_ID], $quote), 403],
+			'quote outside the administration' => [['quote.create'], false, static fn ($a) => $a->createQuote(['register' => 'dossiq', 'schema' => 'case', 'objectId' => self::CASE_ID], $quote), 403],
+			'quote without an amount' => [['quote.create'], true, static fn ($a) => $a->createQuote(['register' => 'dossiq', 'schema' => 'case', 'objectId' => self::CASE_ID], ['amount' => 0] + $quote), 400],
+			'quote without a debtor' => [['quote.create'], true, static fn ($a) => $a->createQuote(['register' => 'dossiq', 'schema' => 'case', 'objectId' => self::CASE_ID], ['debtor' => 'cm-1'] + $quote), 400],
+			'quote with a debtor lacking a customer and an email' => [['quote.create'], true, static fn ($a) => $a->createQuote(['register' => 'dossiq', 'schema' => 'case', 'objectId' => self::CASE_ID], ['debtor' => ['name' => 'X']] + $quote), 400],
 			'credit without the action' => [[], true, static fn ($a) => $a->creditInvoice(invoiceId: 'i-1'), 403],
 			'credit of a draft' => [['invoice.credit'], true, static fn ($a) => $a->creditInvoice(invoiceId: 'i-2'), 409],
 			'credit of a credit note' => [['invoice.credit'], true, static fn ($a) => $a->creditInvoice(invoiceId: 'c-1'), 409],
 			'credit of an unknown invoice' => [['invoice.credit'], true, static fn ($a) => $a->creditInvoice(invoiceId: 'nope'), 404],
-			'payout without the action' => [[], true, static fn ($a) => $a->raisePayout('dossiq', 'case', self::CASE_ID, $payout), 403],
-			'payout outside the administration' => [['payable.raise'], false, static fn ($a) => $a->raisePayout('dossiq', 'case', self::CASE_ID, $payout), 403],
+			'payout without the action' => [[], true, static fn ($a) => $a->raisePayout(['register' => 'dossiq', 'schema' => 'case', 'objectId' => self::CASE_ID], $payout), 403],
+			'payout outside the administration' => [['payable.raise'], false, static fn ($a) => $a->raisePayout(['register' => 'dossiq', 'schema' => 'case', 'objectId' => self::CASE_ID], $payout), 403],
 		];
 		foreach ($cases as $label => [$actions, $member, $act, $status]) {
 			$this->raised = [];
@@ -234,13 +234,13 @@ final class FinancialDocumentAuthoringTest extends TestCase {
 	public function testAPayoutFinanceRefusesIsARefusal(): void {
 		$authoring = $this->authoring(['payable.raise'], payoutRefusal: 'The payee\'s IBAN is not valid.');
 
-		self::assertSame(400, self::refusal(static fn () => $authoring->raisePayout('dossiq', 'case', self::CASE_ID, ['amount' => 10, 'payeeName' => 'X', 'iban' => 'NL00'])));
+		self::assertSame(400, self::refusal(static fn () => $authoring->raisePayout(['register' => 'dossiq', 'schema' => 'case', 'objectId' => self::CASE_ID], ['amount' => 10, 'payeeName' => 'X', 'iban' => 'NL00'])));
 	}//end testAPayoutFinanceRefusesIsARefusal()
 
 	public function testAnAppRaisesAPayoutUnderItsOwnNameInTheAdministrationItNames(): void {
 		// Nobody signed in may raise payouts or works in adm-1: the app's grant is what lets it through.
 		$payout = $this->authoring([], false, apps: ['payable.raise' => ['dossiq']])
-			->raisePayout('dossiq', 'case', self::CASE_ID, ['amount' => 357, 'payeeName' => 'J. Burger', 'iban' => 'NL91ABNA0417164300', 'administrationId' => 'adm-1'], appId: 'dossiq');
+			->raisePayout(['register' => 'dossiq', 'schema' => 'case', 'objectId' => self::CASE_ID], ['amount' => 357, 'payeeName' => 'J. Burger', 'iban' => 'NL91ABNA0417164300', 'administrationId' => 'adm-1'], appId: 'dossiq');
 
 		self::assertCount(1, $this->raised);
 		$command = $this->raised[0]->toArray();
@@ -264,11 +264,11 @@ final class FinancialDocumentAuthoringTest extends TestCase {
 		$quote = ['description' => 'x', 'amount' => 10, 'debtor' => ['customerMasterId' => 'cm-1'], 'administrationId' => 'adm-1'];
 		$payout = ['amount' => 10, 'payeeName' => 'X', 'iban' => 'NL91ABNA0417164300', 'administrationId' => 'adm-1'];
 		$cases = [
-			'quote by an app without the grant' => [['payable.raise' => ['dossiq']], static fn ($a) => $a->createQuote('dossiq', 'case', self::CASE_ID, $quote, appId: 'dossiq'), 403],
+			'quote by an app without the grant' => [['payable.raise' => ['dossiq']], static fn ($a) => $a->createQuote(['register' => 'dossiq', 'schema' => 'case', 'objectId' => self::CASE_ID], $quote, appId: 'dossiq'), 403],
 			'credit by an app without the grant' => [['quote.create' => ['dossiq']], static fn ($a) => $a->creditInvoice(invoiceId: 'i-1', appId: 'dossiq'), 403],
-			'payout by an app not named' => [['payable.raise' => ['larpinq']], static fn ($a) => $a->raisePayout('dossiq', 'case', self::CASE_ID, $payout, appId: 'dossiq'), 403],
-			'payout by an app naming no administration' => [['payable.raise' => ['dossiq']], static fn ($a) => $a->raisePayout('dossiq', 'case', self::CASE_ID, ['administrationId' => ''] + $payout, appId: 'dossiq'), 400],
-			'quote by an app naming no administration' => [['quote.create' => ['dossiq']], static fn ($a) => $a->createQuote('dossiq', 'case', self::CASE_ID, ['administrationId' => ''] + $quote, appId: 'dossiq'), 400],
+			'payout by an app not named' => [['payable.raise' => ['larpinq']], static fn ($a) => $a->raisePayout(['register' => 'dossiq', 'schema' => 'case', 'objectId' => self::CASE_ID], $payout, appId: 'dossiq'), 403],
+			'payout by an app naming no administration' => [['payable.raise' => ['dossiq']], static fn ($a) => $a->raisePayout(['register' => 'dossiq', 'schema' => 'case', 'objectId' => self::CASE_ID], ['administrationId' => ''] + $payout, appId: 'dossiq'), 400],
+			'quote by an app naming no administration' => [['quote.create' => ['dossiq']], static fn ($a) => $a->createQuote(['register' => 'dossiq', 'schema' => 'case', 'objectId' => self::CASE_ID], ['administrationId' => ''] + $quote, appId: 'dossiq'), 400],
 			'credit of an unknown invoice by an app' => [['invoice.credit' => ['dossiq']], static fn ($a) => $a->creditInvoice(invoiceId: 'nope', appId: 'dossiq'), 404],
 		];
 		foreach ($cases as $label => [$apps, $act, $status]) {

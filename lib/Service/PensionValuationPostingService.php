@@ -103,16 +103,9 @@ class PensionValuationPostingService implements PensionValuationPostingServiceIn
 		$valuationId = (string)($valuation['id'] ?? ($valuation['@self']['id'] ?? ''));
 		$plan = (string)($valuation['plan'] ?? '');
 		$period = substr((string)($valuation['valuationDate'] ?? ''), 0, 4);
-		if ((string)($valuation['approvalStatus'] ?? '') !== 'approved') {
-			return ['posted' => false, 'message' => 'The valuation is not approved.'];
-		}
-
-		if ($valuationId === '' || $plan === '' || preg_match('/^\d{4}$/', $period) !== 1) {
-			return ['posted' => false, 'message' => 'The valuation names no plan or valuation date.'];
-		}
-
-		if ($this->rows(schema: 'GLTransaction', filters: ['sourceReference' => $valuationId]) !== []) {
-			return ['posted' => false, 'message' => 'This valuation is already booked.'];
+		$refusal = $this->refusalFor(valuation: $valuation, valuationId: $valuationId, plan: $plan, period: $period);
+		if ($refusal !== null) {
+			return ['posted' => false, 'message' => $refusal];
 		}
 
 		$movement = $this->movement(plan: $plan, period: $period);
@@ -125,8 +118,34 @@ class PensionValuationPostingService implements PensionValuationPostingServiceIn
 			return ['posted' => false, 'message' => 'Nothing to book: the cost and the remeasurement are zero.'];
 		}
 
-		return $this->post(valuation: $valuation, movement: $movement, figures: $figures, period: $period);
+		return $this->post(valuation: $valuation, movement: $movement, figures: $figures + ['period' => $period]);
 	}//end postForValuation()
+
+	/**
+	 * Why a valuation cannot be booked, or null when it can.
+	 *
+	 * @param array<string, mixed> $valuation   The valuation.
+	 * @param string               $valuationId Its id.
+	 * @param string               $plan        Its plan.
+	 * @param string               $period      The year of its valuation date.
+	 *
+	 * @return string|null The refusal message.
+	 */
+	private function refusalFor(array $valuation, string $valuationId, string $plan, string $period): ?string {
+		if ((string)($valuation['approvalStatus'] ?? '') !== 'approved') {
+			return 'The valuation is not approved.';
+		}
+
+		if ($valuationId === '' || $plan === '' || preg_match('/^\d{4}$/', $period) !== 1) {
+			return 'The valuation names no plan or valuation date.';
+		}
+
+		if ($this->rows(schema: 'GLTransaction', filters: ['sourceReference' => $valuationId]) !== []) {
+			return 'This valuation is already booked.';
+		}
+
+		return null;
+	}//end refusalFor()
 
 	/**
 	 * The profit-and-loss cost and the OCI remeasurement of a movement, in cents.
@@ -212,12 +231,12 @@ class PensionValuationPostingService implements PensionValuationPostingServiceIn
 	 *
 	 * @param array<string, mixed>                                                     $valuation The valuation.
 	 * @param array<string, mixed>                                                     $movement  The movement.
-	 * @param array{plCents: int, ociCents: int, netInterest: float, assetRemeasurement: float} $figures   The computed figures.
-	 * @param string                                                                   $period    The year.
+	 * @param array{plCents: int, ociCents: int, netInterest: float, assetRemeasurement: float, period: string} $figures Figures and year.
 	 *
 	 * @return array{posted: bool, message: string, plCents?: int, ociCents?: int, transaction?: array<string, mixed>}
 	 */
-	private function post(array $valuation, array $movement, array $figures, string $period): array {
+	private function post(array $valuation, array $movement, array $figures): array {
+		$period = (string)$figures['period'];
 		$valuationId = (string)($valuation['id'] ?? ($valuation['@self']['id'] ?? ''));
 		$administrationId = (string)($valuation['administrationId'] ?? ($movement['administrationId'] ?? ''));
 		$postingDate = substr((string)$valuation['valuationDate'], 0, 10);

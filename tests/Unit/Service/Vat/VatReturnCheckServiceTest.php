@@ -72,7 +72,7 @@ final class VatReturnCheckServiceTest extends TestCase {
 		$saved = [];
 		$this->store = new InMemoryObjectServiceStub($rows, $saved, true);
 		$prepared = (new VATReturnService(appConfig: $this->defaultsConfig(), logger: new NullLogger(), objectService: $this->store))
-			->createReturn(administrationId: 'adm-kb', period: 'quarter', periodYear: 2026, periodNumber: 3, regime: 'standard');
+			->createReturn(administrationId: 'adm-kb', span: ['period' => 'quarter', 'periodYear' => 2026, 'periodNumber' => 3], regime: 'standard');
 
 		$byId = [];
 		$service = new VatReturnCheckService(objectService: $this->store, appConfig: $this->defaultsConfig());
@@ -369,7 +369,7 @@ final class VatReturnCheckServiceTest extends TestCase {
 		$saved = [];
 		$store = new InMemoryObjectServiceStub($rows, $saved, false);
 		$prepared = (new VATReturnService(appConfig: $this->defaultsConfig(), logger: new NullLogger(), objectService: $store))
-			->createReturn(administrationId: 'adm-kb', period: 'quarter', periodYear: 2026, periodNumber: 3, regime: 'standard');
+			->createReturn(administrationId: 'adm-kb', span: ['period' => 'quarter', 'periodYear' => 2026, 'periodNumber' => 3], regime: 'standard');
 
 		$appConfig = $this->createMock(\OCP\IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(

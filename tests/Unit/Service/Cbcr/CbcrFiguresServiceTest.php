@@ -149,6 +149,7 @@ final class CbcrFiguresServiceTest extends TestCase {
 				],
 				'GLTransaction' => [
 					['id' => 't-open', 'postingDate' => '2025-01-01', 'state' => 'posted', 'administrationId' => 'adm-productie'],
+					['id' => 't-oldtax', 'postingDate' => '2025-06-30', 'state' => 'posted', 'administrationId' => 'adm-productie'],
 					['id' => 't-third', 'postingDate' => '2026-03-31', 'state' => 'posted', 'administrationId' => 'adm-productie'],
 					['id' => 't-gmbh', 'postingDate' => '2026-06-30', 'state' => 'posted', 'administrationId' => 'adm-productie'],
 					['id' => 't-cost', 'postingDate' => '2026-09-30', 'state' => 'posted', 'administrationId' => 'adm-productie'],
@@ -178,6 +179,8 @@ final class CbcrFiguresServiceTest extends TestCase {
 					self::line('l17', 't-dividend', '1000', 'debit', (5 * $m), 'balance'),
 					self::line('l18', 't-reversed', '8000', 'credit', (999 * $m), 'pnl', null, false),
 					self::line('l19', 't-next', '8000', 'credit', (7 * $m), 'pnl'),
+					self::line('l20', 't-oldtax', '9500', 'debit', (7 * $m), 'pnl'),
+					self::line('l21', 't-oldtax', '1700', 'credit', (7 * $m), 'balance'),
 				],
 				'FiscalYear' => [['id' => 'fy-2026', 'administrationId' => 'adm-productie', 'endDate' => '2026-12-31', 'state' => 'open']],
 				'Employee' => [

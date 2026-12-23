@@ -93,69 +93,173 @@ class PaymentBlockService {
 	 * @spec openspec/specs/payment-control-guards/spec.md
 	 */
 	public function setBlock(string $schema, string $id, bool $blocked, string $reason): array {
-		if (in_array($schema, self::SCHEMAS, true) === false || trim($id) === '') {
-			return ['status' => 404, 'error' => 'not-found'];
+		$refusal = $this->requestRefusal(request: ['schema' => $schema, 'id' => $id, 'reason' => $reason]);
+		if ($refusal !== null) {
+			return $refusal;
 		}
 
-		$actor = $this->authorizer->callerId();
-		if ($actor === '') {
-			return ['status' => 401, 'error' => 'not-logged-in'];
-		}
-
-		$reason = trim($reason);
-		if ($reason === '') {
-			return ['status' => 400, 'error' => 'reason-required'];
-		}
-
-		try {
-			$entity = ObjectIdentifier::findScoped(
-				scoped: $this->objectService->setRegister(self::REGISTER)->setSchema($schema),
-				id: $id
-			);
-		} catch (DoesNotExistException $miss) {
-			$entity = null;
-		}
-
-		if (is_object($entity) === false) {
+		$entity = $this->accessibleEntity(schema: $schema, id: $id);
+		if ($entity === null) {
 			return ['status' => 404, 'error' => 'not-found'];
 		}
 
 		$record = $entity->getObject();
-		if ($this->administrations->canAccess(administrationId: (string)($record['administrationId'] ?? '')) === false) {
+		if (($record['paymentBlocked'] ?? false) === $blocked) {
+			return $this->conflict(blocked: $blocked);
+		}
+
+		$stamp = $this->stamp(blocked: $blocked, who: ['actor' => $this->authorizer->callerId(), 'reason' => trim($reason)]);
+		$saved = $this->save(entity: $entity, change: ['schema' => $schema, 'id' => $id, 'record' => array_merge($record, $stamp)]);
+
+		return ['status' => 200, 'object' => $saved->getObject()];
+	}//end setBlock()
+
+	/**
+	 * Why a request cannot be served before the record is read: an unknown target, no caller, or no reason.
+	 *
+	 * @param array<string,string> $request The `schema`, the record `id` and the `reason`.
+	 *
+	 * @return array{status: int, error: string}|null
+	 */
+	private function requestRefusal(array $request): ?array {
+		return ($this->targetRefusal(request: $request) ?? $this->callerRefusal() ?? $this->reasonRefusal(reason: $request['reason']));
+	}//end requestRefusal()
+
+	/**
+	 * The refusal for an unknown schema or a missing record id.
+	 *
+	 * @param array<string,string> $request The `schema` and the record `id`.
+	 *
+	 * @return array{status: int, error: string}|null
+	 */
+	private function targetRefusal(array $request): ?array {
+		if (in_array($request['schema'], self::SCHEMAS, true) === false || trim($request['id']) === '') {
 			return ['status' => 404, 'error' => 'not-found'];
 		}
 
-		if (($record['paymentBlocked'] ?? false) === $blocked) {
-			$error = 'not-blocked';
-			if ($blocked === true) {
-				$error = 'already-blocked';
-			}
+		return null;
+	}//end targetRefusal()
 
-			return ['status' => 409, 'error' => $error];
+	/**
+	 * The refusal for a request without a signed-in caller.
+	 *
+	 * @return array{status: int, error: string}|null
+	 */
+	private function callerRefusal(): ?array {
+		if ($this->authorizer->callerId() === '') {
+			return ['status' => 401, 'error' => 'not-logged-in'];
 		}
 
-		$stamp = $this->releaseFields(actor: $actor, reason: $reason);
+		return null;
+	}//end callerRefusal()
+
+	/**
+	 * The refusal for a request without a reason.
+	 *
+	 * @param string $reason The reason given.
+	 *
+	 * @return array{status: int, error: string}|null
+	 */
+	private function reasonRefusal(string $reason): ?array {
+		if (trim($reason) === '') {
+			return ['status' => 400, 'error' => 'reason-required'];
+		}
+
+		return null;
+	}//end reasonRefusal()
+
+	/**
+	 * The record's entity when it exists and the caller can access its administration.
+	 *
+	 * @param string $schema APTransaction or Payee.
+	 * @param string $id     The record's id.
+	 *
+	 * @return object|null
+	 */
+	private function accessibleEntity(string $schema, string $id): ?object {
+		$entity = $this->findEntity(schema: $schema, id: $id);
+		if (is_object($entity) === false) {
+			return null;
+		}
+
+		if ($this->administrations->canAccess(administrationId: (string)($entity->getObject()['administrationId'] ?? '')) === false) {
+			return null;
+		}
+
+		return $entity;
+	}//end accessibleEntity()
+
+	/**
+	 * The record's entity, or null when it does not exist.
+	 *
+	 * @param string $schema APTransaction or Payee.
+	 * @param string $id     The record's id.
+	 *
+	 * @return object|null
+	 */
+	private function findEntity(string $schema, string $id): ?object {
+		try {
+			return ObjectIdentifier::findScoped(
+				scoped: $this->objectService->setRegister(self::REGISTER)->setSchema($schema),
+				id: $id
+			);
+		} catch (DoesNotExistException $miss) {
+			return null;
+		}
+	}//end findEntity()
+
+	/**
+	 * The refusal for a record that is already in the requested state.
+	 *
+	 * @param bool $blocked True when a block was asked for.
+	 *
+	 * @return array{status: int, error: string}
+	 */
+	private function conflict(bool $blocked): array {
 		if ($blocked === true) {
-			$stamp = $this->blockFields(actor: $actor, reason: $reason);
+			return ['status' => 409, 'error' => 'already-blocked'];
 		}
 
-		$record = array_merge($record, $stamp);
+		return ['status' => 409, 'error' => 'not-blocked'];
+	}//end conflict()
 
-		$saved = $this->scope->run(
+	/**
+	 * The fields a block or a release writes.
+	 *
+	 * @param bool                 $blocked True to block, false to release.
+	 * @param array<string,string> $who     The `actor` and the `reason`.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function stamp(bool $blocked, array $who): array {
+		if ($blocked === true) {
+			return $this->blockFields(actor: $who['actor'], reason: $who['reason']);
+		}
+
+		return $this->releaseFields(actor: $who['actor'], reason: $who['reason']);
+	}//end stamp()
+
+	/**
+	 * Save the changed record inside the block write scope.
+	 *
+	 * @param object               $entity The record's entity.
+	 * @param array<string,mixed>  $change The `schema`, the `id` and the new `record`.
+	 *
+	 * @return object The saved entity.
+	 */
+	private function save(object $entity, array $change): object {
+		return $this->scope->run(
 			fn () => $this->objectService->saveObject(
-				object: $record,
+				object: $change['record'],
 				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: self::REGISTER, schema: $schema),
-					uuid: ($entity->getUuid() ?? $id)
+					target: new ObjectFindTarget(register: self::REGISTER, schema: $change['schema']),
+					uuid: ($entity->getUuid() ?? $change['id'])
 				),
 				_rbac: true,
 				_multitenancy: true
 			)
 		);
-
-		return ['status' => 200, 'object' => $saved->getObject()];
-
-	}//end setBlock()
+	}//end save()
 
 	/**
 	 * The fields a block writes; it clears the last release.

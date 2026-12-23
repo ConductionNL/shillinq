@@ -740,6 +740,7 @@ final class GoodsReceiptNoteServiceTest extends TestCase {
 			['grn-1', ['quantityReceived' => 1.0], 'poLineId is required'],
 			['grn-1', ['poLineId' => 'poline-x', 'quantityReceived' => 1.0], 'Purchase order line not found'],
 			['grn-1', ['poLineId' => 'poline-1', 'quantityReceived' => 0], 'quantityReceived must be positive'],
+			['grn-1', ['poLineId' => 'poline-1', 'quantityReceived' => 0, 'quantityAccepted' => 5.0], 'quantityReceived must be positive'],
 		];
 
 		foreach ($cases as [$grnId, $payload, $message]) {

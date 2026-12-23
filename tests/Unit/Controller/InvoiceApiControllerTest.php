@@ -711,7 +711,7 @@ final class InvoiceApiControllerTest extends TestCase {
 		$lines = ['timeEntries' => [['id' => 't-1']], 'expenses' => []];
 		$this->billableLines->expects($this->once())
 			->method('forCustomer')
-			->with('adm-1', 'cust-1', '', '2026-09-01', '2026-09-30')
+			->with('adm-1', 'cust-1', ['projectId' => '', 'fromDate' => '2026-09-01', 'toDate' => '2026-09-30'])
 			->willReturn($lines);
 
 		$response = $this->controller->billable();

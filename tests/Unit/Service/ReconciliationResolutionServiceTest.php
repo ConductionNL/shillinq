@@ -220,7 +220,7 @@ final class ReconciliationResolutionServiceTest extends TestCase {
 				})
 			);
 
-		$result = $this->svc($fake)->resolveMatch('recon-1', 'match-1', 'matched', 'cleared on bank statement', 'alice');
+		$result = $this->svc($fake)->resolveMatch('recon-1', 'match-1', ['status' => 'matched', 'reason' => 'cleared on bank statement'], 'alice');
 
 		self::assertSame('matched', $result['resolutionStatus']);
 		self::assertSame('cleared on bank statement', $result['resolutionReason']);
@@ -251,7 +251,7 @@ final class ReconciliationResolutionServiceTest extends TestCase {
 		$this->expectException(\DomainException::class);
 		$this->expectExceptionMessage('closed');
 
-		$this->svc($fake)->resolveMatch('recon-closed', 'm', 'matched', 'r', 'a');
+		$this->svc($fake)->resolveMatch('recon-closed', 'm', ['status' => 'matched', 'reason' => 'r'], 'a');
 
 	}//end testClosedParentReconciliationIsRejected()
 
@@ -271,7 +271,7 @@ final class ReconciliationResolutionServiceTest extends TestCase {
 		$this->expectException(\DomainException::class);
 		$this->expectExceptionMessage('cancelled');
 
-		$this->svc($fake)->resolveMatch('recon-cancelled', 'm', 'matched', 'r', 'a');
+		$this->svc($fake)->resolveMatch('recon-cancelled', 'm', ['status' => 'matched', 'reason' => 'r'], 'a');
 
 	}//end testCancelledParentReconciliationIsRejected()
 
@@ -289,7 +289,7 @@ final class ReconciliationResolutionServiceTest extends TestCase {
 		$this->expectException(\OutOfBoundsException::class);
 		$this->expectExceptionMessage('reconciliation recon-1 not found');
 
-		$this->svc($fake)->resolveMatch('recon-1', 'm', 'matched', 'r', 'a');
+		$this->svc($fake)->resolveMatch('recon-1', 'm', ['status' => 'matched', 'reason' => 'r'], 'a');
 
 	}//end testMissingParentThrowsOutOfBounds()
 
@@ -307,7 +307,7 @@ final class ReconciliationResolutionServiceTest extends TestCase {
 		$this->expectException(\OutOfBoundsException::class);
 		$this->expectExceptionMessage('match match-missing not found');
 
-		$this->svc($fake)->resolveMatch('recon-1', 'match-missing', 'matched', 'r', 'a');
+		$this->svc($fake)->resolveMatch('recon-1', 'match-missing', ['status' => 'matched', 'reason' => 'r'], 'a');
 
 	}//end testMissingMatchThrowsOutOfBounds()
 
@@ -329,7 +329,7 @@ final class ReconciliationResolutionServiceTest extends TestCase {
 		$this->expectException(\OutOfBoundsException::class);
 		$this->expectExceptionMessage('does not belong to reconciliation');
 
-		$this->svc($fake)->resolveMatch('recon-1', 'match-9', 'matched', 'r', 'a');
+		$this->svc($fake)->resolveMatch('recon-1', 'match-9', ['status' => 'matched', 'reason' => 'r'], 'a');
 
 	}//end testMatchBelongingToDifferentReconciliationIsRejected()
 
@@ -349,7 +349,7 @@ final class ReconciliationResolutionServiceTest extends TestCase {
 		]);
 
 		try {
-			$this->svc($fake)->resolveMatch('recon-1', 'match-orphan', 'timing', 'awaits clearing', 'bob');
+			$this->svc($fake)->resolveMatch('recon-1', 'match-orphan', ['status' => 'timing', 'reason' => 'awaits clearing'], 'bob');
 			self::fail('An orphan match must be refused.');
 		} catch (\OutOfBoundsException $e) {
 			self::assertStringContainsString('does not belong', $e->getMessage());
@@ -375,7 +375,7 @@ final class ReconciliationResolutionServiceTest extends TestCase {
 		]);
 
 		try {
-			$this->svc($fake)->resolveMatch('recon-2', 'match-2', 'timing', 'r', 'bob');
+			$this->svc($fake)->resolveMatch('recon-2', 'match-2', ['status' => 'timing', 'reason' => 'r'], 'bob');
 			self::fail('Another administration must be refused.');
 		} catch (\OutOfBoundsException $e) {
 			self::assertSame('reconciliation recon-2 not found', $e->getMessage());
@@ -396,7 +396,7 @@ final class ReconciliationResolutionServiceTest extends TestCase {
 			'ReconciliationMatch' => ['match-1' => ['reconId' => 'recon-1']],
 		]);
 
-		$this->svc($fake)->resolveMatch('recon-1', 'match-1', 'adjustment', 'Bank fee', 'carla');
+		$this->svc($fake)->resolveMatch('recon-1', 'match-1', ['status' => 'adjustment', 'reason' => 'Bank fee'], 'carla');
 
 		self::assertSame('carla', $fake->updates[0]['payload']['resolvedBy']);
 
@@ -427,6 +427,8 @@ final class ReconciliationResolutionServiceTest extends TestCase {
 		self::assertSame(2, $result['applied']);
 		self::assertSame(['orphan', 'foreign'], array_keys($result['failed']));
 		self::assertSame(['a', 'b'], array_column($fake->updates, 'id'));
+		self::assertSame(['timing', 'timing'], array_column(array_column($fake->updates, 'payload'), 'resolutionStatus'));
+		self::assertSame(['Betaling onderweg', 'Betaling onderweg'], array_column(array_column($fake->updates, 'payload'), 'resolutionReason'));
 
 	}//end testResolveMatchesReadsEachReconciliationOnTheServer()
 
@@ -446,7 +448,7 @@ final class ReconciliationResolutionServiceTest extends TestCase {
 		$this->expectException(\OutOfBoundsException::class);
 		$this->expectExceptionMessage('reconciliation recon-1 not found');
 
-		$this->svc($fake)->resolveMatch('recon-1', 'm', 'matched', 'r', 'a');
+		$this->svc($fake)->resolveMatch('recon-1', 'm', ['status' => 'matched', 'reason' => 'r'], 'a');
 
 	}//end testFindThrowableIsTranslatedToOutOfBounds()
 
@@ -466,7 +468,7 @@ final class ReconciliationResolutionServiceTest extends TestCase {
 			],
 		]);
 
-		$result = $this->svc($fake)->resolveMatch('recon-1', 'match-1', 'timing', 'Betaling onderweg', 'controller');
+		$result = $this->svc($fake)->resolveMatch('recon-1', 'match-1', ['status' => 'timing', 'reason' => 'Betaling onderweg'], 'controller');
 
 		self::assertSame('L-7', $result['bankLineId'] ?? null);
 		self::assertSame(12.5, $result['matchedAmount'] ?? null);
@@ -490,7 +492,7 @@ final class ReconciliationResolutionServiceTest extends TestCase {
 		$service = $this->svc($fake);
 
 		try {
-			$service->resolveMatch('recon-1', 'boom', 'matched', 'r', 'a');
+			$service->resolveMatch('recon-1', 'boom', ['status' => 'matched', 'reason' => 'r'], 'a');
 			self::fail('resolved a match that could not be read');
 		} catch (\OutOfBoundsException $e) {
 			self::assertSame('match boom not found', $e->getMessage());
@@ -522,7 +524,7 @@ final class ReconciliationResolutionServiceTest extends TestCase {
 
 		$this->expectException(\OutOfBoundsException::class);
 		$this->expectExceptionMessage('reconciliation recon-1 not found');
-		$service->resolveMatch('recon-1', 'match-1', 'matched', 'r', 'a');
+		$service->resolveMatch('recon-1', 'match-1', ['status' => 'matched', 'reason' => 'r'], 'a');
 
 	}//end testAnUnreadableEntityCountsAsMissing()
 }//end class

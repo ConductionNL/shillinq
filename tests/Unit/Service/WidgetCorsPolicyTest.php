@@ -120,6 +120,9 @@ final class WidgetCorsPolicyTest extends TestCase {
 			'no scheme' => ['kapsalon.example', null],
 			'null origin' => ['null', null],
 			'port out of range' => ['https://kapsalon.example:70000', null],
+			'highest port kept' => ['https://kapsalon.example:65535', 'https://kapsalon.example:65535'],
+			'one above highest port' => ['https://kapsalon.example:65536', null],
+			'port zero' => ['https://kapsalon.example:0', null],
 			'credentials' => ['https://user@kapsalon.example', null],
 		];
 	}//end origins()

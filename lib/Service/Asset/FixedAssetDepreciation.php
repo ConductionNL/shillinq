@@ -79,7 +79,7 @@ class FixedAssetDepreciation implements FixedAssetDepreciationInterface {
 			$months = $figures['months'];
 		}
 
-		$this->schedules->revise(asset: $asset, date: $date, method: $method, months: $months, reason: $reason);
+		$this->schedules->revise(asset: $asset, date: $date, plan: ['method' => $method, 'months' => $months, 'reason' => $reason]);
 
 		$asset['depreciationMethod'] = $method;
 		$asset['usefulLifeMonths'] = $months;

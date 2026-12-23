@@ -187,15 +187,13 @@ final class BalanceSheetReportGenerator extends AbstractStatementReportGenerator
 
 		$run->section->addTextBreak(1);
 		$this->addAmountTable(
-			$run->section,
-			'Recapitulatie passiva',
-			'Bedrag',
-			[
+			section: $run->section,
+			heads: ['Recapitulatie passiva', 'Bedrag'],
+			lines: [
 				['label' => 'Eigen vermogen', 'amount' => $totalEquity],
 				['label' => 'Schulden', 'amount' => $totalLiabilities],
 			],
-			['label' => 'Totaal passiva', 'amount' => $run->creditTotal],
-			$run->currency
+			footer: ['total' => ['label' => 'Totaal passiva', 'amount' => $run->creditTotal], 'currency' => $run->currency]
 		);
 	}//end addPassiva()
 

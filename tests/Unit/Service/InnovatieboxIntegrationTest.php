@@ -75,8 +75,7 @@ final class InnovatieboxIntegrationTest extends TestCase {
 		$profitResult = $profit->calculateKwalificerendeWinst(
 			method: 'per_asset_afpelmethode',
 			grossRevenue: 2400000.0,
-			directeCost: 850000.0,
-			routineProfit: 750000.0,
+			deductions: ['directCost' => 850000.0, 'routineProfit' => 750000.0],
 			nexusBreak: (float)$nexusResult['nexusFractionApplied']
 		);
 		$this->assertSame(800000.0, $profitResult['qualifyingProfitForNexus']);
@@ -218,16 +217,14 @@ final class InnovatieboxIntegrationTest extends TestCase {
 		$baseline = $profit->calculateKwalificerendeWinst(
 			method: 'per_asset_afpelmethode',
 			grossRevenue: 2400000.0,
-			directeCost: 850000.0,
-			routineProfit: 750000.0,
+			deductions: ['directCost' => 850000.0, 'routineProfit' => 750000.0],
 			nexusBreak: (float)$baselineNexus['nexusFractionApplied']
 		);
 
 		$outsourced = $profit->calculateKwalificerendeWinst(
 			method: 'per_asset_afpelmethode',
 			grossRevenue: 2400000.0,
-			directeCost: 850000.0,
-			routineProfit: 750000.0,
+			deductions: ['directCost' => 850000.0, 'routineProfit' => 750000.0],
 			nexusBreak: (float)$outsourcedNexus['nexusFractionApplied']
 		);
 

@@ -124,14 +124,26 @@ class PortalWithdrawalService {
 			return ['status' => self::ERROR];
 		}
 
-		$owned = ($customerMasterId !== null && $appointment !== null
-			&& self::owns(customerMasterId: $customerMasterId, customer: $customer, appointment: $appointment) === true);
-		if ($owned === false) {
+		if (self::ownedBy(customerMasterId: $customerMasterId, customer: $customer, appointment: $appointment) === false) {
 			return ['status' => self::FORBIDDEN];
 		}
 
 		return $this->withdraw(appointmentId: $appointmentId, channel: 'portal', now: $now);
 	}//end withdrawForSubject()
+
+	/**
+	 * Whether the appointment belongs to the customer; false when either record is missing.
+	 *
+	 * @param string|null              $customerMasterId The customer master id of the subject.
+	 * @param array<string,mixed>|null $customer         The customer master record.
+	 * @param array<string,mixed>|null $appointment      The appointment record.
+	 *
+	 * @return bool True when the appointment is the customer's.
+	 */
+	private static function ownedBy(?string $customerMasterId, ?array $customer, ?array $appointment): bool {
+		return $customerMasterId !== null && $appointment !== null
+			&& self::owns(customerMasterId: $customerMasterId, customer: $customer, appointment: $appointment) === true;
+	}//end ownedBy()
 
 	/**
 	 * Withdraw a guest from the appointment their signed link opens.

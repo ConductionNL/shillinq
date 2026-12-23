@@ -329,6 +329,22 @@ final class ImportBatchStepsTest extends TestCase {
 	}//end testParseStagesTheLinkedAuditfileAndMovesToStaged()
 
 	/**
+	 * Parse stages the open items and control amounts the batch carries next to the auditfile.
+	 *
+	 * @return void
+	 */
+	public function testParseStagesTheBatchsOpenItemsAndControlAmounts(): void {
+		$batch  = array_merge(
+			$this->batch(status: 'draft'),
+			['arOpenItems' => [['outstandingAmount' => 1210.0]], 'arControlOpeningAmount' => 1210.0, 'apControlOpeningAmount' => 0.0]
+		);
+		$staged = $this->step(action: $this->action(), batch: $batch, to: 'parsing', step: 'parse');
+
+		$this->assertSame([['outstandingAmount' => 1210.0]], $staged['stagingPayload']['arOpenItems']);
+		$this->assertSame(1210.0, $staged['stagingPayload']['arControlOpeningAmount']);
+	}//end testParseStagesTheBatchsOpenItemsAndControlAmounts()
+
+	/**
 	 * A file the owner cannot read refuses parse with its name (REQ-AIW-002).
 	 *
 	 * @return void

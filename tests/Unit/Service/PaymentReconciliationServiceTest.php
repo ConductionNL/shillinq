@@ -598,7 +598,7 @@ final class PaymentReconciliationServiceTest extends TestCase {
 		self::assertCount(1, $credit);
 		self::assertSame('8400', $credit[0]['accountNumber']);
 		self::assertSame(250.0, $credit[0]['amount']);
-		self::assertStringContainsString('zaak-7', (string)$transactions[0]['object']['description']);
+		self::assertSame('dwangsom on case zaak-7', (string)$transactions[0]['object']['description']);
 
 		$request = array_values(array_filter($saved, static fn (array $s): bool => $s['schema'] === 'PaymentRequest'))[0]['object'];
 		self::assertSame('captured', $request['state']);

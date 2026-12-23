@@ -97,9 +97,7 @@ class FinancialDocumentActionController extends Controller {
 
 		try {
 			$invoice = $this->actions->issueInvoice(
-				register: $register,
-				schema: $schema,
-				objectId: $objectId,
+				host: ['register' => $register, 'schema' => $schema, 'objectId' => $objectId],
 				payload: [
 					'amount' => $amount,
 					'description' => $description,
@@ -178,7 +176,9 @@ class FinancialDocumentActionController extends Controller {
 			'objectType' => $objectType,
 		];
 
-		return $this->answer(key: 'quote', act: fn (): array => $this->authoring->createQuote($register, $schema, $objectId, $payload));
+		$host = ['register' => $register, 'schema' => $schema, 'objectId' => $objectId];
+
+		return $this->answer(key: 'quote', act: fn (): array => $this->authoring->createQuote($host, $payload));
 	}//end createQuote()
 
 	/**
@@ -240,7 +240,9 @@ class FinancialDocumentActionController extends Controller {
 			'objectType' => $objectType,
 		];
 
-		return $this->answer(key: 'payout', act: fn (): array => $this->authoring->raisePayout($register, $schema, $objectId, $payload));
+		$host = ['register' => $register, 'schema' => $schema, 'objectId' => $objectId];
+
+		return $this->answer(key: 'payout', act: fn (): array => $this->authoring->raisePayout($host, $payload));
 	}//end raisePayout()
 
 	/**

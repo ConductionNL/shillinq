@@ -141,28 +141,36 @@ class InvoiceSettlementService implements InvoiceSettlementServiceInterface {
 	 */
 	public static function transitionFor(string $schema, string $state, bool $partial): ?string {
 		if ($schema === 'ARInvoice') {
-			if ($partial === true) {
-				return null;
-			}
-
-			return match ($state) {
-				'issued' => 'mark-paid',
-				'overdue' => 'pay-overdue',
-				default => null,
-			};
+			return self::receivableTransition(state: $state, partial: $partial);
 		}
 
-		if ($partial === true && in_array($state, ['issued', 'overdue'], true) === true) {
-			return 'matchPartial';
+		if ($partial === true) {
+			return (['issued' => 'matchPartial', 'overdue' => 'matchPartial'][$state] ?? null);
 		}
 
-		if ($partial === false && in_array($state, ['issued', 'overdue', 'partially-paid'], true) === true) {
-			return 'matchFull';
-		}
-
-		return null;
+		return (['issued' => 'matchFull', 'overdue' => 'matchFull', 'partially-paid' => 'matchFull'][$state] ?? null);
 
 	}//end transitionFor()
+
+	/**
+	 * The transition a receivable invoice takes when a payment settles it in full.
+	 *
+	 * @param string $state   The invoice's current state.
+	 * @param bool   $partial Whether the payment covers only part of the invoice.
+	 *
+	 * @return string|null The transition name, or null when none applies.
+	 */
+	private static function receivableTransition(string $state, bool $partial): ?string {
+		if ($partial === true) {
+			return null;
+		}
+
+		return match ($state) {
+			'issued' => 'mark-paid',
+			'overdue' => 'pay-overdue',
+			default => null,
+		};
+	}//end receivableTransition()
 
 	/**
 	 * Settle one invoice.

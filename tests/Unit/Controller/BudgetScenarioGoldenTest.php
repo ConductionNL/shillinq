@@ -107,6 +107,7 @@ final class BudgetScenarioGoldenTest extends TestCase {
 		});
 		$evaluator = $this->createMock(BudgetScenarioEvaluator::class);
 		$evaluator->method('evaluate')->willReturnCallback(function (...$args) {
+			$args = [$args[0]['baseBudgetLines'], $args[0]['ledgerGroups'], $args[0]['cashflowRecurringRows'], $args[1], $args[2]];
 			$this->record('evaluate:'.json_encode($args), 'evaluate');
 			return ['k1' => ['cell' => 1], 'k2' => ['cell' => 2]];
 		});

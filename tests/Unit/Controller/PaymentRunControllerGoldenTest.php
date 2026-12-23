@@ -357,7 +357,7 @@ final class PaymentRunControllerGoldenTest extends TestCase {
 	public function testProposeAnswers(): void {
 		$this->params = ['payOnDueDate' => 'true'] + self::proposalForm();
 		$this->proposal->expects($this->exactly(2))->method('propose')
-			->with('adm-1', '2026-10-01', 'NL91ABNA0417164300', '2026-09-30', PaymentRunProposalService::DATES_DUE)
+			->with('adm-1', ['dueOnOrBefore' => '2026-10-01', 'debtorAccountIban' => 'NL91ABNA0417164300', 'executionDate' => '2026-09-30', 'lineDates' => PaymentRunProposalService::DATES_DUE])
 			->willReturnOnConsecutiveCalls(
 				['paymentRun' => ['id' => 'r'], 'skipped' => []],
 				['paymentRun' => null, 'skipped' => ['a']]
@@ -381,7 +381,7 @@ final class PaymentRunControllerGoldenTest extends TestCase {
 	public function testProposeFailureIsLogged500(): void {
 		$this->params = self::proposalForm();
 		$this->proposal->expects($this->once())->method('propose')
-			->with('adm-1', '2026-10-01', 'NL91ABNA0417164300', '2026-09-30', PaymentRunProposalService::DATES_RUN)
+			->with('adm-1', ['dueOnOrBefore' => '2026-10-01', 'debtorAccountIban' => 'NL91ABNA0417164300', 'executionDate' => '2026-09-30', 'lineDates' => PaymentRunProposalService::DATES_RUN])
 			->willThrowException(new \RuntimeException('down'));
 
 		$response = $this->controller()->propose();

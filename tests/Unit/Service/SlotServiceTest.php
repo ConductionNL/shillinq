@@ -115,10 +115,12 @@ class SlotServiceTest extends TestCase {
 	 */
 	public function testEnumerateAllSlotsWhenWindowEmpty(): void {
 		$slots = $this->service->enumerateSlotsPublic(
-			date: '2026-05-22',
-			openingTime: '09:00',
-			closingTime: '10:00',
-			durationMinutes: 30,
+			day: [
+				'date' => '2026-05-22',
+				'openingTime' => '09:00',
+				'closingTime' => '10:00',
+				'durationMinutes' => 30,
+			],
 			existingAppointments: [],
 			allowOverlap: false,
 		);
@@ -146,10 +148,12 @@ class SlotServiceTest extends TestCase {
 		];
 
 		$slots = $this->service->enumerateSlotsPublic(
-			date: '2026-05-22',
-			openingTime: '09:00',
-			closingTime: '10:00',
-			durationMinutes: 30,
+			day: [
+				'date' => '2026-05-22',
+				'openingTime' => '09:00',
+				'closingTime' => '10:00',
+				'durationMinutes' => 30,
+			],
 			existingAppointments: $existing,
 			allowOverlap: false,
 		);
@@ -174,10 +178,12 @@ class SlotServiceTest extends TestCase {
 		];
 
 		$slots = $this->service->enumerateSlotsPublic(
-			date: '2026-05-22',
-			openingTime: '09:00',
-			closingTime: '10:00',
-			durationMinutes: 30,
+			day: [
+				'date' => '2026-05-22',
+				'openingTime' => '09:00',
+				'closingTime' => '10:00',
+				'durationMinutes' => 30,
+			],
 			existingAppointments: $existing,
 			allowOverlap: true,
 		);
@@ -204,10 +210,12 @@ class SlotServiceTest extends TestCase {
 		);
 
 		$slots = $service->enumerateSlotsPublic(
-			date: '2026-05-22',
-			openingTime: '09:00',
-			closingTime: '10:00',
-			durationMinutes: 30,
+			day: [
+				'date' => '2026-05-22',
+				'openingTime' => '09:00',
+				'closingTime' => '10:00',
+				'durationMinutes' => 30,
+			],
 			existingAppointments: [],
 			allowOverlap: false,
 		);
@@ -225,10 +233,12 @@ class SlotServiceTest extends TestCase {
 	 */
 	public function testEmptyWindowReturnsNoSlots(): void {
 		$slots = $this->service->enumerateSlotsPublic(
-			date: '2026-05-22',
-			openingTime: '17:00',
-			closingTime: '09:00',
-			durationMinutes: 30,
+			day: [
+				'date' => '2026-05-22',
+				'openingTime' => '17:00',
+				'closingTime' => '09:00',
+				'durationMinutes' => 30,
+			],
 			existingAppointments: [],
 			allowOverlap: false,
 		);
@@ -244,10 +254,12 @@ class SlotServiceTest extends TestCase {
 	 */
 	public function testDurationExceedingWindowYieldsNoSlots(): void {
 		$slots = $this->service->enumerateSlotsPublic(
-			date: '2026-05-22',
-			openingTime: '09:00',
-			closingTime: '09:30',
-			durationMinutes: 45,
+			day: [
+				'date' => '2026-05-22',
+				'openingTime' => '09:00',
+				'closingTime' => '09:30',
+				'durationMinutes' => 45,
+			],
 			existingAppointments: [],
 			allowOverlap: false,
 		);
@@ -263,10 +275,12 @@ class SlotServiceTest extends TestCase {
 	 */
 	public function testUnusableAppointmentsBlockNothing(): void {
 		$slots = $this->service->enumerateSlotsPublic(
-			date: '2026-05-22',
-			openingTime: '09:00',
-			closingTime: '10:00',
-			durationMinutes: 30,
+			day: [
+				'date' => '2026-05-22',
+				'openingTime' => '09:00',
+				'closingTime' => '10:00',
+				'durationMinutes' => 30,
+			],
 			existingAppointments: [
 				['startTime' => '2026-05-22T09:00:00Z'],
 				['startTime' => 'not a date', 'endTime' => '2026-05-22T10:00:00Z'],

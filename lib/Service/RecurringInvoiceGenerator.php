@@ -313,9 +313,11 @@ class RecurringInvoiceGenerator implements RecurringInvoiceGeneratorInterface {
 		$profile['lastRunStatus'] = 'ok';
 		$profile['lastRunError'] = null;
 		$profile['nextRunDate'] = self::nextRunDate(
-			frequency: (string)($profile['frequency'] ?? 'monthly'),
-			interval: (int)($profile['interval'] ?? 1),
-			invoiceDay: (int)($profile['invoiceDay'] ?? 1),
+			cadence: [
+				'frequency'  => (string)($profile['frequency'] ?? 'monthly'),
+				'interval'   => (int)($profile['interval'] ?? 1),
+				'invoiceDay' => (int)($profile['invoiceDay'] ?? 1),
+			],
 			startDate: (string)($profile['startDate'] ?? ''),
 			lastBillingPeriod: $period->billingPeriod,
 		);
@@ -392,12 +394,9 @@ class RecurringInvoiceGenerator implements RecurringInvoiceGeneratorInterface {
 	 *
 	 * @param array<string,mixed> $profile The profile.
 	 * @param string $profileId The profile id.
-	 * @param string $billingPeriod The billing-period key.
-	 * @param string $periodStart Period start date (Y-m-d).
-	 * @param string $issueDate Invoice issue date (Y-m-d).
-	 * @param string $dueDate Invoice due date (Y-m-d).
-	 * @param string $language Document language for tokens.
-	 * @param int $sequence The invoice's number inside its profile and period, from 1.
+	 * @param array<string,string|int> $dates The billingPeriod key, the periodStart, issueDate and dueDate (Y-m-d),
+	 *                                        the document language for tokens and the invoice's sequence inside
+	 *                                        its profile and period (from 1, default 1).
 	 *
 	 * @return array<string,mixed> The ARInvoice payload.
 	 *
@@ -408,20 +407,15 @@ class RecurringInvoiceGenerator implements RecurringInvoiceGeneratorInterface {
 	public static function buildArInvoicePayload(
 		array $profile,
 		string $profileId,
-		string $billingPeriod,
-		string $periodStart,
-		string $issueDate,
-		string $dueDate,
-		string $language,
-		int $sequence = 1,
+		array $dates,
 	): array {
 		$period = new RecurringInvoicePeriod(profile: $profile, profileId: $profileId);
-		$period->billingPeriod = $billingPeriod;
-		$period->periodStart = $periodStart;
-		$period->issueDate = $issueDate;
-		$period->dueDate = $dueDate;
-		$period->language = $language;
-		$period->sequence = $sequence;
+		$period->billingPeriod = $dates['billingPeriod'];
+		$period->periodStart = $dates['periodStart'];
+		$period->issueDate = $dates['issueDate'];
+		$period->dueDate = $dates['dueDate'];
+		$period->language = $dates['language'];
+		$period->sequence = ($dates['sequence'] ?? 1);
 		return self::arInvoicePayload(period: $period);
 
 	}//end buildArInvoicePayload()
@@ -702,9 +696,8 @@ class RecurringInvoiceGenerator implements RecurringInvoiceGeneratorInterface {
 	 * generated billing period, with month-end clamping and Feb-29 →
 	 * Feb-28 anniversary fallback (REQ-RIN-003). Civil dates only.
 	 *
-	 * @param string $frequency weekly|monthly|quarterly|semi-annually|annually.
-	 * @param int $interval Cadence multiplier.
-	 * @param int $invoiceDay Target day of period (1-31).
+	 * @param array{frequency:string,interval:int,invoiceDay:int} $cadence Frequency (weekly|monthly|quarterly|semi-annually|annually),
+	 *                                                                  cadence multiplier and target day of period (1-31).
 	 * @param string $startDate Profile start date (Y-m-d).
 	 * @param string $lastBillingPeriod Last generated period (Y-m) or ''.
 	 *
@@ -713,14 +706,13 @@ class RecurringInvoiceGenerator implements RecurringInvoiceGeneratorInterface {
 	 * @spec openspec/specs/recurring-invoicing/spec.md
 	 */
 	public static function nextRunDate(
-		string $frequency,
-		int $interval,
-		int $invoiceDay,
+		array $cadence,
 		string $startDate,
 		string $lastBillingPeriod,
 	): string {
-		$interval = max(1, $interval);
-		$invoiceDay = max(1, min(31, $invoiceDay));
+		$frequency = (string)$cadence['frequency'];
+		$interval = max(1, (int)$cadence['interval']);
+		$invoiceDay = max(1, min(31, (int)$cadence['invoiceDay']));
 
 		if ($lastBillingPeriod === '') {
 			return self::firstRunDate(frequency: $frequency, invoiceDay: $invoiceDay, startDate: $startDate);

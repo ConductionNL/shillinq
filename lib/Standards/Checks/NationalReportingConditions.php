@@ -54,21 +54,29 @@ final class NationalReportingConditions {
 		$short = StatementFields::num($m, 'shortTerm');
 		$long = StatementFields::num($m, 'longTerm');
 		$over5 = StatementFields::num($m, 'overFiveYears');
-		if ($short === null || $long === null || $over5 === null) {
+		if ($short === null || $long === null || $over5 === null || $over5 < 0.0 || $over5 > $long) {
 			return false;
 		}
 
-		if ($over5 < 0.0 || $over5 > $long) {
-			return false;
-		}
+		$liabilities = self::balanceLiabilities(o: $o);
+		return $liabilities !== null && abs(round(($short + $long), 2) - round($liabilities, 2)) < 0.005;
+	}//end debtsMaturityValid()
 
+	/**
+	 * The balance-sheet liabilities total, or null when it is absent or not numeric.
+	 *
+	 * @param array<string, mixed> $o The object.
+	 *
+	 * @return float|null
+	 */
+	private static function balanceLiabilities(array $o): float|null {
 		$bs = ($o['balanceSheet'] ?? null);
 		if (is_array($bs) === false || is_numeric($bs['liabilities'] ?? null) === false) {
-			return false;
+			return null;
 		}
 
-		return abs(round(($short + $long), 2) - round((float)$bs['liabilities'], 2)) < 0.005;
-	}//end debtsMaturityValid()
+		return (float)$bs['liabilities'];
+	}//end balanceLiabilities()
 
 	/**
 	 * The RJ 210 development legal reserve is valid: when development costs are

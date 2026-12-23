@@ -128,7 +128,7 @@ class ContributionDeclineService implements ContributionDeclineServiceInterface 
 
 		try {
 			$objectService = $this->container->get(self::OBJECT_SERVICE);
-			return $this->declineAsSubject(objectService: $objectService, claims: $claims, target: $target, now: $now);
+			return $this->declineAsSubject(objectService: $objectService, request: ['claims' => $claims, 'target' => $target, 'now' => $now]);
 		} catch (Throwable $e) {
 			$this->logger->error('Shillinq: declining a voluntary contribution failed', ['exception' => $e->getMessage()]);
 			return self::DOWNSTREAM_ERROR;
@@ -138,16 +138,16 @@ class ContributionDeclineService implements ContributionDeclineServiceInterface 
 	/**
 	 * Decline the invoice when it belongs to the asserted subject's customer.
 	 *
-	 * @param object $objectService OpenRegister's ObjectService.
-	 * @param array<string, mixed> $claims The VERIFIED assertion claims.
-	 * @param string $target The trimmed opaque invoice id.
-	 * @param DateTimeImmutable|null $now The moment to stamp; defaults to now.
+	 * @param object               $objectService OpenRegister's ObjectService.
+	 * @param array<string, mixed> $request       Keys: claims (the VERIFIED assertion claims), target (the trimmed
+	 *                                            opaque invoice id), now (the moment to stamp, or null for now).
 	 *
 	 * @return string DECLINED or FORBIDDEN.
 	 *
 	 * @spec openspec/changes/voluntary-contribution-reminder/specs/school-contributions/spec.md (REQ-SCON-013)
 	 */
-	private function declineAsSubject(object $objectService, array $claims, string $target, DateTimeImmutable|null $now): string {
+	private function declineAsSubject(object $objectService, array $request): string {
+		$claims = (array)$request['claims'];
 		$customerMasterId = $this->subjects->customerMasterId(
 			objectService: $objectService,
 			subjectRef: (string)($claims['sub'] ?? ''),
@@ -157,22 +157,27 @@ class ContributionDeclineService implements ContributionDeclineServiceInterface 
 			return self::FORBIDDEN;
 		}
 
-		return $this->declineOwnedInvoice(objectService: $objectService, target: $target, customerMasterId: $customerMasterId, now: $now);
+		return $this->declineOwnedInvoice(
+			objectService: $objectService,
+			request: ['target' => $request['target'], 'customerMasterId' => $customerMasterId, 'now' => $request['now']]
+		);
 	}//end declineAsSubject()
 
 	/**
 	 * Close the customer's open voluntary invoice and void its pending payment requests.
 	 *
-	 * @param object $objectService OpenRegister's ObjectService.
-	 * @param string $target The trimmed opaque invoice id.
-	 * @param string $customerMasterId The subject's customer.
-	 * @param DateTimeImmutable|null $now The moment to stamp; defaults to now.
+	 * @param object               $objectService OpenRegister's ObjectService.
+	 * @param array<string, mixed> $request       Keys: target (the trimmed opaque invoice id), customerMasterId (the
+	 *                                            subject's customer), now (the moment to stamp, or null for now).
 	 *
 	 * @return string DECLINED or FORBIDDEN.
 	 *
 	 * @spec openspec/changes/voluntary-contribution-reminder/specs/school-contributions/spec.md (REQ-SCON-013)
 	 */
-	private function declineOwnedInvoice(object $objectService, string $target, string $customerMasterId, DateTimeImmutable|null $now): string {
+	private function declineOwnedInvoice(object $objectService, array $request): string {
+		$target           = (string)$request['target'];
+		$customerMasterId = (string)$request['customerMasterId'];
+		$now              = $request['now'];
 		$invoice = $this->findOwnedVoluntaryInvoice(objectService: $objectService, target: $target, customerMasterId: $customerMasterId);
 		if ($invoice === null) {
 			return self::FORBIDDEN;

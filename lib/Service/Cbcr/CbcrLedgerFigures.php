@@ -112,7 +112,7 @@ trait CbcrLedgerFigures {
 	private static function track(array $entry, array &$totals): void {
 		$category = $entry['category'];
 		$signed   = $entry['signed'];
-		if ($category === null && ($entry['inYear'] === true || $entry['pnl'] === false) && $signed !== 0.0) {
+		if ($category === null && self::countsTowardsUnmapped(entry: $entry) === true) {
 			$totals['unmapped'][$entry['number']] = true;
 		}
 
@@ -125,6 +125,21 @@ trait CbcrLedgerFigures {
 			$totals['figures']['profitBeforeTax'] += $signed;
 		}
 	}//end track()
+
+	/**
+	 * Whether a line with no category is a non-zero in-year or balance-sheet line.
+	 *
+	 * @param array<string,mixed> $entry The line.
+	 *
+	 * @return bool True when the line counts as unmapped.
+	 */
+	private static function countsTowardsUnmapped(array $entry): bool {
+		if ($entry['signed'] === 0.0) {
+			return false;
+		}
+
+		return $entry['inYear'] === true || $entry['pnl'] === false;
+	}//end countsTowardsUnmapped()
 
 	/**
 	 * The figure a non-revenue ledger line adds to, and the amount, or null when it adds to none.

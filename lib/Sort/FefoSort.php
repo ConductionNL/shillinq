@@ -61,27 +61,38 @@ class FefoSort {
 	public function sortLots(array $lots): array {
 		usort(
 			$lots,
-			static function (array $left, array $right): int {
-				$leftExpiry = ($left['expiryDate'] ?? null);
-				$rightExpiry = ($right['expiryDate'] ?? null);
-				$leftMissing = ($leftExpiry === null || $leftExpiry === '');
-				$rightMissing = ($rightExpiry === null || $rightExpiry === '');
-				if ($leftMissing === true && $rightMissing === true) {
-					return 0;
-				}
-
-				if ($leftMissing === true) {
-					return 1;
-				}
-
-				if ($rightMissing === true) {
-					return -1;
-				}
-
-				return strcmp((string)$leftExpiry, (string)$rightExpiry);
-			}
+			static fn (array $left, array $right): int => self::compareExpiry(
+				left: ($left['expiryDate'] ?? null),
+				right: ($right['expiryDate'] ?? null)
+			)
 		);
 
 		return $lots;
 	}//end sortLots()
+
+	/**
+	 * Order two expiry values, a missing one after any dated one.
+	 *
+	 * @param mixed $left  The left expiry date.
+	 * @param mixed $right The right expiry date.
+	 *
+	 * @return int Negative, zero or positive, as strcmp.
+	 */
+	private static function compareExpiry(mixed $left, mixed $right): int {
+		$leftMissing = ($left === null || $left === '');
+		$rightMissing = ($right === null || $right === '');
+		if ($leftMissing === true && $rightMissing === true) {
+			return 0;
+		}
+
+		if ($leftMissing === true) {
+			return 1;
+		}
+
+		if ($rightMissing === true) {
+			return -1;
+		}
+
+		return strcmp((string)$left, (string)$right);
+	}//end compareExpiry()
 }//end class

@@ -63,6 +63,8 @@ final class PaymentPlanServiceTest extends TestCase {
 		$this->assertSame([], RegisterSchema::errors('PaymentPlan', $plan));
 		foreach ($draft['instalments'] as $instalment) {
 			$this->assertSame([], RegisterSchema::errors('PaymentPlanInstalment', $instalment));
+			$this->assertSame('RGL-2026-0007', $instalment['planNumber'], 'every instalment carries its plan number');
+			$this->assertSame('adm-hoekstra', $instalment['administrationId'], 'every instalment stays in its administration');
 		}
 	}//end testACafeAgreesSixMonthlyInstalments()
 
@@ -236,6 +238,7 @@ final class PaymentPlanServiceTest extends TestCase {
 		$counts = $this->service()->monitor();
 
 		$this->assertSame(1, $counts['broken']);
+		$this->assertSame(1, $counts['missed'], 'the instalment past its grace is counted missed');
 		$stored = $this->stored('PaymentPlan', (string)$plan['id']);
 		$this->assertSame('broken', $stored['lifecycleState']);
 		$this->assertSame('Instalment 1, due on 2026-11-01, was not paid.', $stored['endReason']);
