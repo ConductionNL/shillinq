@@ -36,7 +36,7 @@ namespace OCA\Shillinq\Lifecycle;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Kernel\AppIdentity;
-use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Support\ReadsRegisterSlug;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 
@@ -56,6 +56,8 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/changes/add-shillinq-bbv-compliance/tasks.md#task-7
  */
 class BbvComplianceGuard {
+
+	use ReadsRegisterSlug;
 	/**
 	 * Administration types subject to the BBV-mapping precondition. The
 	 * check fires only for these municipal types — every other
@@ -96,15 +98,6 @@ class BbvComplianceGuard {
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
-
-	/**
-	 * Resolve the configured OpenRegister register slug for shillinq.
-	 *
-	 * @return string The register slug, defaulting to 'shillinq'.
-	 */
-	private function getRegisterSlug(): string {
-		return RegisterSlug::fromConfig(config: $this->appConfig);
-	}//end getRegisterSlug()
 
 	/**
 	 * Read the BBV gate's installation date from app config. The gate is

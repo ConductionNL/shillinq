@@ -61,7 +61,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Listener;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Support\ReadsRegisterSlug;
 use OCA\Shillinq\Util\ObjectRows;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
@@ -79,6 +79,8 @@ use OCA\Shillinq\Util\ObjectIdentifier;
  * @spec openspec/specs/bookkeeping-reconciliation-reports/spec.md (REQ-REC-010)
  */
 final class ReconciliationMatchToReportListener implements IEventListener {
+
+	use ReadsRegisterSlug;
 
 	/**
 	 * The T4 link field each T2 matchType fills from matchedObjectId.
@@ -471,13 +473,4 @@ final class ReconciliationMatchToReportListener implements IEventListener {
 
 		return null;
 	}//end toArray()
-
-	/**
-	 * Return the configured register slug, falling back to 'shillinq'.
-	 *
-	 * @return string The register slug.
-	 */
-	private function getRegisterSlug(): string {
-		return RegisterSlug::fromConfig(config: $this->appConfig);
-	}//end getRegisterSlug()
 }//end class

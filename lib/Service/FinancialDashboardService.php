@@ -41,7 +41,7 @@ namespace OCA\Shillinq\Service;
 
 use DateTimeImmutable;
 use OCA\Shillinq\Kernel\Contracts\FinancialDashboardServiceInterface;
-use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Support\ReadsRegisterSlug;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -52,6 +52,8 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/financial-dashboard-graphs/spec.md
  */
 class FinancialDashboardService implements FinancialDashboardServiceInterface {
+
+	use ReadsRegisterSlug;
 	/**
 	 * Trailing months used when no explicit from/to range is given
 	 * (mirrors the client widgets' FALLBACK_MONTHS).
@@ -712,13 +714,4 @@ class FinancialDashboardService implements FinancialDashboardServiceInterface {
 			return null;
 		}
 	}//end getObjectService()
-
-	/**
-	 * Return the configured register slug, falling back to 'shillinq'.
-	 *
-	 * @return string The register slug.
-	 */
-	private function getRegisterSlug(): string {
-		return RegisterSlug::fromConfig(config: $this->appConfig);
-	}//end getRegisterSlug()
 }//end class
