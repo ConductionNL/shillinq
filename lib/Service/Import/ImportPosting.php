@@ -54,6 +54,7 @@ class ImportPosting {
 	 * @param RegisterLocation        $registerLocation Where the register lives (slug + OpenRegister availability).
 	 * @param LoggerInterface        $logger        Refusal diagnostics.
 	 * @param SourceRefLedger|null   $sourceRefs    What an accounting-source pull already booked.
+	 * @param ImportBookingEntries|null $bookings   The entries of the staged bookings; null books none.
 	 */
 	public function __construct(
 		private readonly ObjectServiceInterface $objectService,
@@ -62,6 +63,7 @@ class ImportPosting {
 		private readonly RegisterLocation $registerLocation,
 		private readonly LoggerInterface $logger,
 		?SourceRefLedger $sourceRefs = null,
+		private readonly ?ImportBookingEntries $bookings = null,
 	) {
 		$this->sourceRefs = ($sourceRefs ?? new SourceRefLedger());
 	}//end __construct()
@@ -109,8 +111,12 @@ class ImportPosting {
 		}
 
 		$findings = $this->withMissingOpeningBalance(findings: $findings, entry: $entry, batch: $batch);
+		$booked   = $this->bookingEntries(batch: $batch);
 
-		return $this->writePosting(customers: $customers, entry: $entry, findings: $findings);
+		return $this->writePosting(
+			posting: ['customers' => $customers, 'entry' => $entry, 'bookings' => $booked['entries']],
+			findings: array_merge($findings, $booked['findings'])
+		);
 
 	}//end post()
 
@@ -140,31 +146,77 @@ class ImportPosting {
 	/**
 	 * Write the customers and post the opening entry, removing what was written when that is refused.
 	 *
-	 * @param array<int,array<string,mixed>> $customers The customers to write.
-	 * @param array<string,mixed>|null $entry The opening entry, or null.
+	 * @param array<string,mixed>            $posting  The customers, the opening entry (or null) and the booking entries.
 	 * @param array<int,array<string,mixed>> $findings The findings.
 	 *
 	 * @return array{failed:bool,postingRefs:array<string,mixed>|null,findings:array<int,array<string,mixed>>}
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-platform-administration-import/specs/administration-import-migration/spec.md
 	 */
-	private function writePosting(array $customers, array|null $entry, array $findings): array {
-		$refs = ['openingJournalId' => null, 'masterIds' => [], 'linkedMasterIds' => [], 'alreadyBooked' => [], 'changedAtSource' => []];
+	private function writePosting(array $posting, array $findings): array {
+		$refs = [
+			'openingJournalId' => null,
+			'bookingJournalIds' => [],
+			'masterIds' => [],
+			'linkedMasterIds' => [],
+			'alreadyBooked' => [],
+			'changedAtSource' => [],
+		];
 		try {
-			$this->writeCustomers(customers: $customers, refs: $refs);
+			$this->writeCustomers(customers: $posting['customers'], refs: $refs);
+			$entry = $posting['entry'];
 			if ($entry !== null && $this->isBooked(subject: ['schema' => 'JournalEntry', 'record' => $entry], refs: $refs) === false) {
 				$refs['openingJournalId'] = $this->save(schema: 'JournalEntry', record: $entry, name: (string)$entry['journalNumber']);
 				$this->transitions->run(objectId: $refs['openingJournalId'], action: 'postDirect');
 			}
+
+			$this->writeBookings(entries: $posting['bookings'], refs: $refs);
 		} catch (Throwable $e) {
 			$this->logger->warning('ImportPosting: post refused, removing what it wrote', ['exception' => $e->getMessage()]);
-			$this->remove(schema: 'JournalEntry', ids: array_filter([$refs['openingJournalId']]));
+			$this->remove(schema: 'JournalEntry', ids: array_filter(array_merge([$refs['openingJournalId']], $refs['bookingJournalIds'])));
 			$this->remove(schema: 'CustomerMaster', ids: $refs['masterIds']);
 			return $this->failed(code: 'posting-refused', message: sprintf('The import was not posted: %s', $e->getMessage()), findings: $findings);
 		}
 
 		return ['failed' => false, 'postingRefs' => $refs, 'findings' => array_merge($findings, $this->sourceFindings(refs: $refs))];
 	}//end writePosting()
+
+	/**
+	 * The entries of the staged bookings and their findings; none when no booking builder is wired or transactions are out of scope.
+	 *
+	 * @param array<string,mixed> $batch The batch.
+	 *
+	 * @return array{entries:list<array<string,mixed>>,findings:list<array<string,mixed>>}
+	 *
+	 * @spec openspec/changes/ledger-booking-types/tasks.md#task-5
+	 */
+	private function bookingEntries(array $batch): array {
+		if ($this->bookings === null || $this->inScope(batch: $batch, part: 'transactions') === false) {
+			return ['entries' => [], 'findings' => []];
+		}
+
+		return $this->bookings->entries(batch: $batch);
+	}//end bookingEntries()
+
+	/**
+	 * Save and post each booking entry that is not already booked from the same source reference.
+	 *
+	 * @param list<array<string,mixed>> $entries The booking entries.
+	 * @param array<string,mixed>       $refs    The posting refs (by reference).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/ledger-booking-types/tasks.md#task-5
+	 */
+	private function writeBookings(array $entries, array &$refs): void {
+		foreach ($entries as $entry) {
+			if ($this->isBooked(subject: ['schema' => 'JournalEntry', 'record' => $entry], refs: $refs) === false) {
+				$id = $this->save(schema: 'JournalEntry', record: $entry, name: (string)$entry['journalNumber']);
+				$refs['bookingJournalIds'][] = $id;
+				$this->transitions->run(objectId: $id, action: 'postDirect');
+			}
+		}
+	}//end writeBookings()
 
 	/**
 	 * Post the reversing entry and remove the customers the import wrote.
@@ -400,7 +452,9 @@ class ImportPosting {
 	 * @return bool
 	 */
 	private static function wroteNothing(array $refs): bool {
-		return $refs['masterIds'] === [] && $refs['linkedMasterIds'] === [] && $refs['openingJournalId'] === null && $refs['changedAtSource'] === [];
+		$wroteJournals = $refs['openingJournalId'] !== null || ($refs['bookingJournalIds'] ?? []) !== [];
+
+		return $refs['masterIds'] === [] && $refs['linkedMasterIds'] === [] && $wroteJournals === false && $refs['changedAtSource'] === [];
 
 	}//end wroteNothing()
 
