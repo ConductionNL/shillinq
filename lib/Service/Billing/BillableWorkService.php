@@ -199,13 +199,7 @@ class BillableWorkService implements BillableWorkServiceInterface {
 	 * @spec openspec/changes/archive/2026-11-25-sales-time-and-expense-billing/specs/invoice-from-time-and-expense/spec.md#requirement-the-generate-page-lists-unbilled-pass-through-expenses-to-tick-req-steb-002
 	 */
 	private function expenses(string $administrationId, string $customerId): array {
-		$claims = [];
-		foreach ($this->rows(schema: 'ExpenseClaimEntry', administrationId: $administrationId) as $claim) {
-			if (in_array((string)($claim['state'] ?? ''), self::BILLABLE_CLAIM_STATES, true) === true) {
-				$claims[(string)$claim['id']] = $claim;
-			}
-		}
-
+		$claims = $this->billableClaims(administrationId: $administrationId);
 		$items = [];
 		foreach (self::ITEM_FIELDS as $schema => $source) {
 			foreach ($this->rows(schema: $schema, administrationId: $administrationId) as $row) {
@@ -222,6 +216,24 @@ class BillableWorkService implements BillableWorkServiceInterface {
 
 		return array_values(array_filter($items, static fn (array $item): bool => in_array($item['id'], $billed, true) === false));
 	}//end expenses()
+
+	/**
+	 * The expense claims in a billable state, by id.
+	 *
+	 * @param string $administrationId The administration.
+	 *
+	 * @return array<string,array<string,mixed>> The claims.
+	 */
+	private function billableClaims(string $administrationId): array {
+		$claims = [];
+		foreach ($this->rows(schema: 'ExpenseClaimEntry', administrationId: $administrationId) as $claim) {
+			if (in_array((string)($claim['state'] ?? ''), self::BILLABLE_CLAIM_STATES, true) === true) {
+				$claims[(string)$claim['id']] = $claim;
+			}
+		}
+
+		return $claims;
+	}//end billableClaims()
 
 	/**
 	 * One pass-through item: its cost, the markup locked at submit, and the billed amount.
