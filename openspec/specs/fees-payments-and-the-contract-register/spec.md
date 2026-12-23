@@ -112,6 +112,8 @@ Candidate C-intake-7, `should`, one driven passer (xxllnc-zaken).
 - **WHEN** the request is reported
 - **THEN** it reads as indeterminate, with no due and no overpayment, and never as open with nothing left to pay
 
+@e2e exclude covered by tests/Unit/Service/PaymentSettlementServiceTest.php::testARequestWithNoAmountIsIndeterminateAndNotZero (phpunit)
+
 #### Scenario: Settling without an amount is refused when there is nothing to fall back on
 
 

@@ -261,6 +261,8 @@ and remains a deliberate imperative exception.
 - **THEN** `MandaatEnforcer` MUST still exist
 - **AND** the `indienen` transition MUST still reference `MandaatEnforcer::requiresApproval`
 
+@e2e exclude covered by tests/Unit/Settings/CommitmentApprovalChainFragmentTest.php::testMandateEnforcerIsRetained (phpunit)
+
 ### Requirement: A commitment's declared transitions resolve their guards and action (REQ-PCYE-001)
 
 The guard tags `MandateEnforcer::requiresApproval` and
