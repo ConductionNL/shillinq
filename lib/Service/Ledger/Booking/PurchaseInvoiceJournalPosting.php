@@ -42,9 +42,16 @@ use OCA\Shillinq\Service\Vat\VatLineStamper;
 final class PurchaseInvoiceJournalPosting {
 
 	/**
-	 * Wire the object service and the posting context.
+	 * The posting's header kind: number prefix, label and journal type.
 	 *
-	 * @param ObjectServiceInterface $objectService OpenRegister's object service (ADR-083).
+	 * @var array{prefix: string, label: string, journalType: string}
+	 */
+	private const KIND = ['prefix' => 'AP', 'label' => 'Purchase invoice', 'journalType' => 'ap-invoice'];
+
+	/**
+	 * Hold the object store and the posting context.
+	 *
+	 * @param ObjectServiceInterface $objectService The object store.
 	 * @param array<string,mixed>    $context       `register` and `accounts`: account numbers per role (payables).
 	 *
 	 * @spec openspec/changes/ledger-booking-types/tasks.md#task-8
@@ -56,23 +63,24 @@ final class PurchaseInvoiceJournalPosting {
 	}//end __construct()
 
 	/**
-	 * The posting of an invoice.
+	 * The APInvoice's posting: header and rows, the deductible-share split applied after the journal.
 	 *
 	 * @param array<string,mixed> $invoice  The APInvoice.
-	 * @param string              $sourceId Its id.
+	 * @param string              $sourceId The APInvoice id.
 	 *
-	 * @return array{header:array<string,mixed>,lines:list<array<string,mixed>>}
+	 * @return array{header: array<string,mixed>, lines: list<array<string,mixed>>}
 	 *
 	 * @spec openspec/changes/ledger-booking-types/tasks.md#task-8
 	 */
 	public function posting(array $invoice, string $sourceId): array {
-		$stamper = new VatLineStamper(objectService: $this->objectService, register: (string) $this->context['register']);
-		$context = $this->bookingContext(invoice: $invoice);
-		$books   = new BookingContext(codes: $context['codes'], books: $context);
-		$booking = (new PurchaseInvoiceBooking(stamper: $stamper, books: $books))->booking(invoice: $invoice, sourceId: $sourceId);
-		$header  = self::header(invoice: $invoice, sourceId: $sourceId);
-		$lines   = (new BookingJournal(vatCodes: $context['codes']))->lines(booking: $booking);
-		$rows    = (new JournalPostingRows(stamper: $stamper, context: $context + ['label' => $header['description']]))->rows(lines: $lines);
+		$frame   = new InvoicePostingFrame(objectService: $this->objectService, context: $this->context);
+		$stamper = $frame->stamper();
+		$admin   = $frame->administration(invoice: $invoice);
+		$header  = $frame->header(invoice: $invoice, kind: ['sourceId' => $sourceId] + self::KIND);
+		$builder = new PurchaseInvoiceBooking(stamper: $stamper, books: new BookingContext(codes: $admin['codes'], books: $admin));
+		$booking = $builder->booking(invoice: $invoice, sourceId: $sourceId);
+		$lines   = (new BookingJournal(vatCodes: $admin['codes']))->lines(booking: $booking);
+		$rows    = (new JournalPostingRows(stamper: $stamper, context: $admin + ['label' => $header['description']]))->rows(lines: $lines);
 
 		return ['header' => $header, 'lines' => $this->shares(invoice: $invoice, stamper: $stamper)->rows(rows: $rows)];
 	}//end posting()
@@ -94,38 +102,4 @@ final class PurchaseInvoiceJournalPosting {
 
 		return new DeductibleShareRows(shares: $shares, stamper: $stamper);
 	}//end shares()
-
-	/**
-	 * The VAT codes, ledgers and accounts of the invoice's administration.
-	 *
-	 * @param array<string,mixed> $invoice The APInvoice.
-	 *
-	 * @return array<string,mixed>
-	 */
-	private function bookingContext(array $invoice): array {
-		$administration = (string) ($invoice['administrationId'] ?? '');
-		$configuration  = new BookingConfiguration(objectService: $this->objectService, register: (string) $this->context['register']);
-		$codes          = $configuration->vatCodes(administrationId: $administration);
-
-		return ['codes' => $codes, 'ledgers' => $configuration->ledgers(administrationId: $administration), 'accounts' => $this->context['accounts']];
-	}//end bookingContext()
-
-	/**
-	 * The posting header, as the APInvoice mapper writes it.
-	 *
-	 * @param array<string,mixed> $invoice  The APInvoice.
-	 * @param string              $sourceId Its id.
-	 *
-	 * @return array<string,string>
-	 */
-	private static function header(array $invoice, string $sourceId): array {
-		$number = (string) ($invoice['invoiceNumber'] ?? $sourceId);
-
-		return [
-			'transactionNumber' => 'AP-'.$number,
-			'postingDate'       => (string) ($invoice['invoiceDate'] ?? date('Y-m-d')),
-			'description'       => 'Purchase invoice '.$number,
-			'journalType'       => 'ap-invoice',
-		];
-	}//end header()
 }//end class

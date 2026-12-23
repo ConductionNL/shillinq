@@ -295,12 +295,10 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 			);
 		}
 
-		$posting = match ($sourceSchema) {
+		$declared = ['schema' => $sourceSchema, 'sourceId' => $sourceId, 'booking' => ($parameters['booking'] ?? '')];
+		$posting  = match ($sourceSchema) {
 			'JournalEntry' => $this->mapJournalEntry(entry: $objectData, sourceId: $sourceId),
-			default => $this->declaredPosting(
-				source: $objectData,
-				declared: ['schema' => $sourceSchema, 'sourceId' => $sourceId, 'booking' => ($parameters['booking'] ?? '')]
-			),
+			default => $this->declaredPosting(source: $objectData, declared: $declared),
 		};
 		$lines = $this->normaliseLines(lines: $posting['lines']);
 		$keepBalanced = (($parameters['keepBalanced'] ?? true) !== false);
@@ -536,14 +534,7 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 	 */
 	private function declaredPosting(array $source, array $declared): array {
 		$sourceId = (string)$declared['sourceId'];
-		$accounts = [
-			'receivables' => $this->account(key: self::CFG_AR_CONTROL_ACCOUNT),
-			'revenue' => $this->account(key: self::CFG_REVENUE_ACCOUNT),
-			'advances' => $this->account(key: self::CFG_ADVANCES_ACCOUNT),
-			'payables' => $this->account(key: self::CFG_AP_CONTROL_ACCOUNT),
-		];
-		$context  = ['register' => $this->register(), 'accounts' => $accounts, 'booking' => $declared['booking']];
-		$journal  = new JournalPostings(objectService: $this->objectService, context: $context);
+		$journal  = $this->journalPostings(booking: (string)$declared['booking']);
 
 		return match ($declared['schema']) {
 			'ARInvoice' => ($journal->sales(invoice: $source, sourceId: $sourceId) ?? $this->mapArInvoice(invoice: $source, sourceId: $sourceId)),
@@ -554,6 +545,27 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 			default => ($journal->purchase(invoice: $source, sourceId: $sourceId) ?? $this->mapApInvoice(invoice: $source, sourceId: $sourceId)),
 		};
 	}//end declaredPosting()
+
+	/**
+	 * The booking-journal postings, with the control and revenue accounts this action is configured with.
+	 *
+	 * @param string $booking The declared booking path; `journal` takes the journal.
+	 *
+	 * @return JournalPostings
+	 *
+	 * @spec openspec/changes/ledger-booking-types/tasks.md#task-8
+	 */
+	private function journalPostings(string $booking): JournalPostings {
+		$accounts = [
+			'receivables' => $this->account(key: self::CFG_AR_CONTROL_ACCOUNT),
+			'revenue' => $this->account(key: self::CFG_REVENUE_ACCOUNT),
+			'advances' => $this->account(key: self::CFG_ADVANCES_ACCOUNT),
+			'payables' => $this->account(key: self::CFG_AP_CONTROL_ACCOUNT),
+		];
+		$context = ['register' => $this->register(), 'accounts' => $accounts, 'booking' => $booking];
+
+		return new JournalPostings(objectService: $this->objectService, context: $context);
+	}//end journalPostings()
 
 	/**
 	 * ARInvoice: receivables against revenue and output VAT (REQ-LPP-007).
