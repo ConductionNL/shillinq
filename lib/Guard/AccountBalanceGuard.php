@@ -32,6 +32,7 @@ use OCA\Shillinq\Support\RegisterSlug;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\Shillinq\Util\ObjectRows;
 
 /**
  * Guards Account lifecycle transitions + closing-account uniqueness.
@@ -311,17 +312,6 @@ class AccountBalanceGuard {
 	 *                              row carries no serialisable payload.
 	 */
 	private function asArray(mixed $row): array {
-		if (is_array($row) === true) {
-			return $row;
-		}
-
-		if ($row instanceof \JsonSerializable) {
-			$serialized = $row->jsonSerialize();
-			if (is_array($serialized) === true) {
-				return $serialized;
-			}
-		}
-
-		return [];
+		return (ObjectRows::payload($row) ?? []);
 	}//end asArray()
 }//end class
