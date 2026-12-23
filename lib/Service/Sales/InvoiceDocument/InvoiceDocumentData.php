@@ -86,7 +86,10 @@ class InvoiceDocumentData {
 			'recipient' => $recipient,
 			'lines' => $this->lines(lines: $lines, currency: $currency, language: $language),
 			'totals' => $this->totals(invoice: $invoice, currency: $currency, language: $language),
-			'qr' => $this->scanToPay(invoice: $invoice, creditor: $creditor, layout: $layout, currency: $currency),
+			'qr' => $this->scanToPay(
+				invoice: $invoice,
+				context: ['creditor' => $creditor, 'layout' => $layout, 'currency' => $currency]
+			),
 			'layout' => $layout,
 		];
 	}//end assemble()
@@ -181,15 +184,16 @@ class InvoiceDocumentData {
 	 * The scan-to-pay payloads: the SEPA transfer and the pay link, each null when absent.
 	 *
 	 * @param array<string, mixed> $invoice  The invoice.
-	 * @param array<string, mixed> $creditor The creditor, with `legalName`, `iban` and `bic`.
-	 * @param array<string, mixed> $layout   The layout; `showQr: false` turns both off.
-	 * @param string               $currency The invoice currency.
+	 * @param array{creditor: array, layout: array, currency: string} $context Creditor (legalName, iban, bic), layout (showQr false: none) and currency.
 	 *
 	 * @return array{epc: string|null, payLink: string|null}
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-sales-invoice-document/tasks.md#task-2.4
 	 */
-	private function scanToPay(array $invoice, array $creditor, array $layout, string $currency): array {
+	private function scanToPay(array $invoice, array $context): array {
+		$creditor = $context['creditor'];
+		$layout   = $context['layout'];
+		$currency = $context['currency'];
 		if (($layout['showQr'] ?? true) === false) {
 			return ['epc' => null, 'payLink' => null];
 		}

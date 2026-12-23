@@ -228,18 +228,30 @@ class BadoControleprotocolCalculator {
 
 		// Fall back to findingType when explicit axis outcomes are not recorded.
 		if ($lawfulness === '' && $faithfulness === '') {
-			$findingType = (string)($finding['findingType'] ?? '');
-			if ($findingType === 'lawfulness') {
-				return 'lawfulness';
-			}
-
-			if ($findingType === 'faithfulness' || $findingType === 'uncertainty') {
-				return 'faithfulness';
-			}
+			return $this->axisOfFindingType(findingType: (string)($finding['findingType'] ?? ''));
 		}
 
 		return null;
 	}//end exceptionAxis()
+
+	/**
+	 * The axis a finding type belongs to.
+	 *
+	 * @param string $findingType The finding type.
+	 *
+	 * @return string|null 'lawfulness', 'faithfulness', or null.
+	 */
+	private function axisOfFindingType(string $findingType): ?string {
+		if ($findingType === 'lawfulness') {
+			return 'lawfulness';
+		}
+
+		if ($findingType === 'faithfulness' || $findingType === 'uncertainty') {
+			return 'faithfulness';
+		}
+
+		return null;
+	}//end axisOfFindingType()
 
 	/**
 	 * Aggregate classified findings per topic against the tolerance matrix (REQ-006).

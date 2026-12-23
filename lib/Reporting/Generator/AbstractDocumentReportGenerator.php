@@ -370,28 +370,34 @@ abstract class AbstractDocumentReportGenerator implements ReportGeneratorInterfa
 	 * an optional bold total row.
 	 *
 	 * @param ReportSection $section The section to write into.
-	 * @param string $labelHead Header for the label column.
-	 * @param string $amountHead Header for the amount column.
+	 * @param array{0: string, 1: string} $heads The headers of the label column and the amount column.
 	 * @param array<int, array{label: string, amount: float|int|null, bold?: bool}> $lines The body lines.
-	 * @param array{label: string, amount: float|int}|null $total Optional total row.
-	 * @param string $currency ISO-4217 currency for formatting.
+	 * @param array{total?: array{label: string, amount: float|int}|null, currency?: string} $footer The optional total
+	 *                                                                                              row and the ISO-4217
+	 *                                                                                              currency for
+	 *                                                                                              formatting (EUR).
 	 *
 	 * @return void
 	 */
 	protected function addAmountTable(
 		ReportSection $section,
-		string $labelHead,
-		string $amountHead,
+		array $heads,
 		array $lines,
-		?array $total = null,
-		string $currency = 'EUR',
+		array $footer = [],
 	): void {
+		[$labelHead, $amountHead] = $heads;
+		$total    = ($footer['total'] ?? null);
+		$currency = ($footer['currency'] ?? 'EUR');
 		if ($lines === [] && $total === null) {
 			$section->addNote('Geen posten in deze periode.');
 			return;
 		}
 
-		$section->addAmountTable($labelHead, $amountHead, $lines, $total, $currency);
+		$section->addAmountTable(
+			heads: [$labelHead, $amountHead],
+			lines: $lines,
+			footer: ['total' => $total, 'currency' => $currency]
+		);
 
 	}//end addAmountTable()
 

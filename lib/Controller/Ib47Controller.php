@@ -125,25 +125,15 @@ class Ib47Controller extends Controller {
 			return new JSONResponse(['error' => 'Preparing the IB47 batch needs the payroll officer role'], Http::STATUS_FORBIDDEN);
 		}
 
-		$administrationId = trim((string)$this->request->getParam('administration_id', ''));
-		if ($administrationId === '') {
-			$administrationId = (string)($this->context->defaultAdministrationIdForUser(userId: $userId) ?? '');
-		}
-
-		if (preg_match('/^[A-Za-z0-9_.\-]{1,64}$/', $administrationId) !== 1) {
+		$administrationId = $this->requestedAdministration(userId: $userId);
+		if ($administrationId === null) {
 			return new JSONResponse(['error' => 'Name the administration'], Http::STATUS_BAD_REQUEST);
 		}
 
-		$year = trim((string)$this->request->getParam('taxYear', ''));
-		if ($year === '') {
-			$year = (string)((int)date('Y') - 1);
-		}
-
-		if (preg_match('/^[0-9]{4}$/', $year) !== 1) {
+		$taxYear = $this->requestedTaxYear();
+		if ($taxYear === null) {
 			return new JSONResponse(['error' => 'Name the tax year as four digits'], Http::STATUS_BAD_REQUEST);
 		}
-
-		$taxYear = (int)$year;
 
 		if ($this->context->canAccess(administrationId: $administrationId) === false) {
 			return new JSONResponse(['error' => 'Administration not found'], Http::STATUS_NOT_FOUND);
@@ -157,4 +147,42 @@ class Ib47Controller extends Controller {
 
 		return new JSONResponse($batch);
 	}//end prepare()
+
+	/**
+	 * The administration the request names, else the user's default; null when it is not a valid id.
+	 *
+	 * @param string $userId The signed-in user's UID.
+	 *
+	 * @return string|null The administration id, or null.
+	 */
+	private function requestedAdministration(string $userId): ?string {
+		$administrationId = trim((string)$this->request->getParam('administration_id', ''));
+		if ($administrationId === '') {
+			$administrationId = (string)($this->context->defaultAdministrationIdForUser(userId: $userId) ?? '');
+		}
+
+		if (preg_match('/^[A-Za-z0-9_.\-]{1,64}$/', $administrationId) !== 1) {
+			return null;
+		}
+
+		return $administrationId;
+	}//end requestedAdministration()
+
+	/**
+	 * The tax year the request names, else last year; null when it is not four digits.
+	 *
+	 * @return int|null The tax year, or null.
+	 */
+	private function requestedTaxYear(): ?int {
+		$year = trim((string)$this->request->getParam('taxYear', ''));
+		if ($year === '') {
+			$year = (string)((int)date('Y') - 1);
+		}
+
+		if (preg_match('/^[0-9]{4}$/', $year) !== 1) {
+			return null;
+		}
+
+		return (int)$year;
+	}//end requestedTaxYear()
 }//end class

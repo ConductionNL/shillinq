@@ -121,15 +121,11 @@ class SeedInvoiceNumberSequences implements IRepairStep {
 
 				$administrations++;
 				$seeded += $this->seedKind(
-					administrationId: $administrationId,
-					kind: InvoiceNumberSequenceService::KIND_SALES,
-					year: $year,
+					series: ['administrationId' => $administrationId, 'kind' => InvoiceNumberSequenceService::KIND_SALES, 'year' => $year],
 					numbers: $this->numbers(schema: 'ARInvoice', administrationId: $administrationId, states: InvoiceNumberAuditService::NUMBERED_STATES)
 				);
 				$seeded += $this->seedKind(
-					administrationId: $administrationId,
-					kind: InvoiceNumberSequenceService::KIND_BILLABLE,
-					year: $year,
+					series: ['administrationId' => $administrationId, 'kind' => InvoiceNumberSequenceService::KIND_BILLABLE, 'year' => $year],
 					numbers: $this->numbers(schema: 'BillableInvoice', administrationId: $administrationId, states: null)
 				);
 			}
@@ -144,14 +140,13 @@ class SeedInvoiceNumberSequences implements IRepairStep {
 	/**
 	 * Seed one series from the numbers in use.
 	 *
-	 * @param string             $administrationId The administration.
-	 * @param string             $kind             The kind.
-	 * @param int                $year             The fiscal year.
-	 * @param array<int, string> $numbers          The numbers in use.
+	 * @param array{administrationId: string, kind: string, year: int} $series  The series: administration, kind and fiscal year.
+	 * @param array<int, string>                                      $numbers The numbers in use.
 	 *
 	 * @return int 1 when the series was created or raised, else 0.
 	 */
-	private function seedKind(string $administrationId, string $kind, int $year, array $numbers): int {
+	private function seedKind(array $series, array $numbers): int {
+		['administrationId' => $administrationId, 'kind' => $kind, 'year' => $year] = $series;
 		$pattern = new InvoiceNumberPattern(pattern: $this->sequences->patternOf(administrationId: $administrationId, kind: $kind));
 		$highest = 0;
 		foreach ($numbers as $number) {

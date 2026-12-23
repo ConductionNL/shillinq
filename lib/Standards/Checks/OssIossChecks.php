@@ -123,29 +123,62 @@ final class OssIossChecks implements CheckProvider, SeedsObjects {
 	 * @return bool
 	 */
 	private static function hasPerCountryVat(array $o): bool {
-		// perCountryDistribution is a { countryCode: vatAmount } map.
-		$distribution = ($o['perCountryDistribution'] ?? []);
-		if (is_array($distribution) === true) {
-			foreach ($distribution as $country => $amount) {
-				if (trim((string)$country) !== '' && is_numeric($amount) === true) {
-					return true;
-				}
-			}
+		return self::distributionHasVat(distribution: ($o['perCountryDistribution'] ?? [])) === true
+			|| self::linesHaveVat(lines: ($o['lineItems'] ?? [])) === true;
+	}//end hasPerCountryVat()
+
+	/**
+	 * Whether a { countryCode: vatAmount } map carries one country with a numeric amount.
+	 *
+	 * @param mixed $distribution The perCountryDistribution value.
+	 *
+	 * @return bool
+	 */
+	private static function distributionHasVat(mixed $distribution): bool {
+		if (is_array($distribution) === false) {
+			return false;
 		}
 
-		// Or per-country VAT carried on the return's line items (BT countryCode/vatAmount).
-		$lines = ($o['lineItems'] ?? []);
-		if (is_array($lines) === true) {
-			foreach ($lines as $line) {
-				if (is_array($line) === true
-					&& trim((string)($line['countryCode'] ?? '')) !== ''
-					&& is_numeric(($line['vatAmount'] ?? null)) === true
-				) {
-					return true;
-				}
+		foreach ($distribution as $country => $amount) {
+			if (trim((string)$country) !== '' && is_numeric($amount) === true) {
+				return true;
 			}
 		}
 
 		return false;
-	}//end hasPerCountryVat()
+	}//end distributionHasVat()
+
+	/**
+	 * Whether the return's line items carry per-country VAT (BT countryCode/vatAmount).
+	 *
+	 * @param mixed $lines The lineItems value.
+	 *
+	 * @return bool
+	 */
+	private static function linesHaveVat(mixed $lines): bool {
+		if (is_array($lines) === false) {
+			return false;
+		}
+
+		foreach ($lines as $line) {
+			if (self::lineHasVat(line: $line) === true) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end linesHaveVat()
+
+	/**
+	 * Whether one line item carries a country code and a numeric VAT amount.
+	 *
+	 * @param mixed $line A line item.
+	 *
+	 * @return bool
+	 */
+	private static function lineHasVat(mixed $line): bool {
+		return is_array($line) === true
+			&& trim((string)($line['countryCode'] ?? '')) !== ''
+			&& is_numeric(($line['vatAmount'] ?? null)) === true;
+	}//end lineHasVat()
 }//end class

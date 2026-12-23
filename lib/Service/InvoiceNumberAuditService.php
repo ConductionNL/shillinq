@@ -103,7 +103,7 @@ final class InvoiceNumberAuditService {
 		[$counts, $outside, $checked] = $this->tallySequences(administrationId: $administrationId, year: $year, regex: $regex);
 
 		ksort($counts);
-		$format = fn (int $sequence): string => $this->format(pattern: $pattern, year: $year, sequence: $sequence, width: $width);
+		$format = fn (int $sequence): string => $this->format(series: ['pattern' => $pattern, 'year' => $year, 'width' => $width], sequence: $sequence);
 
 		$missing = [];
 		$duplicates = [];
@@ -280,14 +280,15 @@ final class InvoiceNumberAuditService {
 	/**
 	 * One number of the series.
 	 *
-	 * @param string $pattern  The series pattern.
-	 * @param int    $year     The year.
-	 * @param int    $sequence The sequence value.
-	 * @param int    $width    The zero-padded width.
+	 * @param array{pattern: string, year: int, width: int} $series The series pattern, the year and the zero-padded width.
+	 * @param int $sequence The sequence value.
 	 *
 	 * @return string The number.
 	 */
-	private function format(string $pattern, int $year, int $sequence, int $width): string {
+	private function format(array $series, int $sequence): string {
+		$pattern = $series['pattern'];
+		$year = $series['year'];
+		$width = $series['width'];
 		$padded = str_pad((string)$sequence, $width, '0', STR_PAD_LEFT);
 
 		return (string)preg_replace('/\{seq:\d+\}/', $padded, str_replace('{year}', (string)$year, $pattern));

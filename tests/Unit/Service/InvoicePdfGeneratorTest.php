@@ -66,6 +66,24 @@ final class InvoicePdfGeneratorTest extends TestCase {
 	}//end testTheHtmlPathKeepsItsShape()
 
 	/**
+	 * The creditor's own details land in the document, apart from the recipient's.
+	 *
+	 * @return void
+	 */
+	public function testTheCreditorDetailsAreRenderedFromTheCreditor(): void {
+		$result = (new InvoicePdfGenerator())->generateHtml(
+			invoice: ['invoiceNumber' => '2026-0043'],
+			lines: [],
+			creditor: ['legalName' => 'Shillinq Consultancy B.V.', 'iban' => 'NL91ABNA0417164300'],
+			recipient: ['legalName' => 'Gemeente Zuidoost']
+		);
+
+		self::assertStringContainsString('Shillinq Consultancy B.V.', $result['html']);
+		self::assertStringContainsString('NL91ABNA0417164300', $result['html']);
+
+	}//end testTheCreditorDetailsAreRenderedFromTheCreditor()
+
+	/**
 	 * REQ-EINV-002 scenario 1: the hybrid export embeds the XML as
 	 * AFRelationship=Alternative under the truthful `ubl-invoice.xml`
 	 * filename — NOT the Factur-X/ZUGFeRD well-known `factur-x.xml` name,

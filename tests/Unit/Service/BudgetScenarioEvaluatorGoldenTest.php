@@ -51,7 +51,7 @@ final class BudgetScenarioEvaluatorGoldenTest extends TestCase {
 			$this->logs = [];
 			$fake = new FakeKnownCostScheduleExpander();
 			$evaluator = new BudgetScenarioEvaluator($this->expander(fake: $fake), $this->logger());
-			$cells = $evaluator->evaluate($this->budgetLines(), $this->ledgerGroups(), $this->recurring(), $modifiers, 2027);
+			$cells = $evaluator->evaluate(['baseBudgetLines' => $this->budgetLines(), 'ledgerGroups' => $this->ledgerGroups(), 'cashflowRecurringRows' => $this->recurring()], $modifiers, 2027);
 			$result[$name] = ['cells' => $this->nonZero(cells: $cells), 'count' => count($cells), 'expander' => $fake->calls, 'logs' => $this->logs];
 		}
 

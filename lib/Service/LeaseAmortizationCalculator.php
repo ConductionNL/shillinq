@@ -303,8 +303,7 @@ class LeaseAmortizationCalculator {
 			[$interestCents, $principalCents, $paymentTotal] = $this->paymentParts(
 				openingLiability: $openingLiability,
 				rate: $rate,
-				paymentCents: $paymentCents,
-				isFinal: ($sequence === $periods)
+				payment: ['cents' => $paymentCents, 'isFinal' => ($sequence === $periods)]
 			);
 
 			// Closing liability = opening − principal repaid. The interest accrual
@@ -340,16 +339,17 @@ class LeaseAmortizationCalculator {
 	/**
 	 * One period's interest, principal and total payment in cents.
 	 *
-	 * @param int   $openingLiability The opening lease liability in cents.
-	 * @param float $rate             The periodic rate.
-	 * @param int   $paymentCents     The level payment in cents.
-	 * @param bool  $isFinal          Whether this is the final period.
+	 * @param int                 $openingLiability The opening lease liability in cents.
+	 * @param float               $rate             The periodic rate.
+	 * @param array<string,mixed> $payment          The level payment in cents (cents) and whether this is the final period (isFinal).
 	 *
 	 * @return array{0:int,1:int,2:int} Interest, principal and total payment.
 	 *
 	 * @spec openspec/specs/bookkeeping-lease-accounting/spec.md
 	 */
-	private function paymentParts(int $openingLiability, float $rate, int $paymentCents, bool $isFinal): array {
+	private function paymentParts(int $openingLiability, float $rate, array $payment): array {
+		$paymentCents = (int)$payment['cents'];
+		$isFinal      = ($payment['isFinal'] === true);
 		$interestCents = (int)round($openingLiability * $rate);
 
 		// The non-final periods apply the level payment; the final payment fully

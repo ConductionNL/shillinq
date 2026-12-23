@@ -37,7 +37,7 @@ final class DepreciationPlanRun {
 	 * @param int    $residualCents The residual value the plan stops at.
 	 * @param int    $months        The months left.
 	 * @param string $method        linear, degressive or units-of-production.
-	 * @param float  $rate          The annual degressive rate as a fraction.
+	 * @param float  $rate          The annual degressive rate as a fraction (0.0 when not degressive).
 	 */
 	public function __construct(
 		public readonly string $fromMonth,
@@ -45,7 +45,7 @@ final class DepreciationPlanRun {
 		public readonly int $residualCents,
 		public readonly int $months,
 		public readonly string $method,
-		public readonly float $rate,
+		public readonly float $rate = 0.0,
 	) {
 
 	}//end __construct()

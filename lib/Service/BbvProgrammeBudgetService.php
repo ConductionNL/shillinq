@@ -285,8 +285,7 @@ class BbvProgrammeBudgetService implements BbvProgrammeBudgetServiceInterface {
 			'totals' => $totals,
 			'programmes' => $this->calculator->seriesFor(rows: $figures['rows']),
 			'trend' => $this->calculator->trendFor(
-				startDate: $run->window['startDate'],
-				endDate: $run->window['endDate'],
+				window: $run->window,
 				monthlySpend: $figures['spend']['byMonth'],
 				anyProgrammeSelected: ($figures['selected'] !== []),
 				totalBudget: (float)$totals['totalBudget']

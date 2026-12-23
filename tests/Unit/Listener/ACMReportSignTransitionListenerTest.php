@@ -104,10 +104,9 @@ final class ACMReportSignTransitionListenerTest extends TestCase {
 		$signingService->method('requestSignature')->willReturnCallback(
 			function (
 				array $financeObject,
-				string $subjectSchema = 'document',
-				string $documentClass = 'document',
+				array $request = [],
 			) use ($requestResult): array {
-				$this->signingCalls[] = [$financeObject, $subjectSchema, $documentClass];
+				$this->signingCalls[] = [$financeObject, $request['subjectSchema'] ?? 'document', $request['documentClass'] ?? 'document'];
 				if ($requestResult === null) {
 					throw new RuntimeException(
 						'docudesk is not installed; document signing request cannot be raised.'

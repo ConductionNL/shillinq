@@ -214,8 +214,7 @@ class InventoryAdjustmentController extends Controller {
 		$result = $this->landedCost->allocate(
 			administrationId: $allocation->administrationId,
 			receiptReference: $allocation->receiptReference,
-			landedCostCents: $allocation->landedCostCents,
-			basis: $allocation->basis
+			cost: ['landedCostCents' => $allocation->landedCostCents, 'basis' => $allocation->basis]
 		);
 
 		return new JSONResponse($result, Http::STATUS_OK);

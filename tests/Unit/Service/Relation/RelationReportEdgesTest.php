@@ -53,7 +53,7 @@ class RelationReportEdgesTest extends TestCase {
 	 */
 	private function relation(array $data): array {
 		return (new RelationBothSidesService(RelationFixture::records($this, $data)))
-			->forCustomer(RelationFixture::ADM, 'c-zuid', '2026-01-01', '2026-12-31', self::BOTH);
+			->forCustomer(RelationFixture::ADM, 'c-zuid', ['from' => '2026-01-01', 'to' => '2026-12-31', 'sides' => self::BOTH]);
 	}
 
 	/**
@@ -120,7 +120,7 @@ class RelationReportEdgesTest extends TestCase {
 
 		foreach (['c-nobody', 'c-elsewhere', ''] as $customerId) {
 			try {
-				$service->forCustomer(RelationFixture::ADM, $customerId, '2026-01-01', '2026-12-31', self::BOTH);
+				$service->forCustomer(RelationFixture::ADM, $customerId, ['from' => '2026-01-01', 'to' => '2026-12-31', 'sides' => self::BOTH]);
 				$this->fail($customerId . ' must not be found');
 			} catch (DomainException $e) {
 				$this->assertSame('Not found', $e->getMessage(), $customerId);

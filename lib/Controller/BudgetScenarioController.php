@@ -288,9 +288,11 @@ class BudgetScenarioController extends Controller {
 	private function evaluated(ScenarioEvaluationScope $scope, array $context): JSONResponse {
 		try {
 			$cells = $this->evaluator->evaluate(
-				baseBudgetLines: $context['budgetLines'],
-				ledgerGroups: $context['ledgerGroups'],
-				cashflowRecurringRows: $context['cashflowRecurringRows'],
+				actuals: [
+					'baseBudgetLines' => $context['budgetLines'],
+					'ledgerGroups' => $context['ledgerGroups'],
+					'cashflowRecurringRows' => $context['cashflowRecurringRows'],
+				],
 				modifiers: ($context['modifiersByScenarioId'][$scope->scenarioId] ?? []),
 				fiscalYear: $scope->fiscalYear
 			);

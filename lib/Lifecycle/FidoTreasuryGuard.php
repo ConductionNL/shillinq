@@ -289,29 +289,26 @@ class FidoTreasuryGuard {
 
 		return $this->anyMandateAuthorises(
 			mandates: ($statuut['signingMandates'] ?? []),
-			role: $role,
-			instrument: $instrument,
-			principal: (float)$principal
+			lening: ['role' => $role, 'instrument' => $instrument, 'principal' => (float)$principal]
 		);
 	}//end isWithinSigningMandate()
 
 	/**
 	 * Whether any row of the signing-mandate matrix authorises the lening.
 	 *
-	 * @param mixed $mandates The statuut's signing mandates.
-	 * @param string $role The signer role.
-	 * @param string $instrument The lening instrument.
-	 * @param float $principal The lening principal.
+	 * @param mixed                                                    $mandates The statuut's signing mandates.
+	 * @param array{role: string, instrument: string, principal: float} $lening   The signer role, the lening
+	 *                                                                            instrument and its principal.
 	 *
 	 * @return bool True when a matrix row authorises the lening.
 	 */
-	private function anyMandateAuthorises(mixed $mandates, string $role, string $instrument, float $principal): bool {
+	private function anyMandateAuthorises(mixed $mandates, array $lening): bool {
 		if (is_array($mandates) === false) {
 			return false;
 		}
 
 		foreach ($mandates as $mandate) {
-			if ($this->mandateAuthorises(mandate: $mandate, role: $role, instrument: $instrument, principal: $principal) === true) {
+			if ($this->mandateAuthorises(mandate: $mandate, lening: $lening) === true) {
 				return true;
 			}
 		}
@@ -341,24 +338,25 @@ class FidoTreasuryGuard {
 	/**
 	 * Returns true iff a single signing-mandate row authorises the lening.
 	 *
-	 * @param mixed $mandate The matrix row to test.
-	 * @param string $role The signer role on the lening.
-	 * @param string $instrument The lening instrument type.
-	 * @param float $principal The lening principal.
+	 * @param mixed                                                    $mandate The matrix row to test.
+	 * @param array{role: string, instrument: string, principal: float} $lening  The signer role on the lening
+	 *                                                                           ('role'), the lening instrument
+	 *                                                                           type ('instrument') and its
+	 *                                                                           principal ('principal').
 	 *
 	 * @return bool True when this row authorises the lening.
 	 */
-	private function mandateAuthorises(mixed $mandate, string $role, string $instrument, float $principal): bool {
+	private function mandateAuthorises(mixed $mandate, array $lening): bool {
 		if (is_array($mandate) === false) {
 			return false;
 		}
 
-		if ((string)($mandate['role'] ?? '') !== $role) {
+		if ((string)($mandate['role'] ?? '') !== $lening['role']) {
 			return false;
 		}
 
 		$instruments = $mandate['instruments'] ?? [];
-		if (is_array($instruments) === false || in_array($instrument, $instruments, true) === false) {
+		if (is_array($instruments) === false || in_array($lening['instrument'], $instruments, true) === false) {
 			return false;
 		}
 
@@ -372,7 +370,7 @@ class FidoTreasuryGuard {
 			return false;
 		}
 
-		return $principal <= $maxAmount;
+		return $lening['principal'] <= $maxAmount;
 	}//end mandateAuthorises()
 
 	/**
@@ -403,12 +401,27 @@ class FidoTreasuryGuard {
 	 * @return array<string,mixed>|null The adopted statuut, or null when unavailable.
 	 */
 	private function resolveAdoptedStatuut(string $organisationId, string $statuutId): ?array {
-		$register = $this->resolveRegister();
-
 		if ($statuutId === '' && $organisationId === '') {
 			return null;
 		}
 
+		$results = ObjectRows::all(rows: $this->objectService
+			->setRegister($this->resolveRegister())
+			->setSchema('Treasurystatuut')
+			->findAll(['filters' => $this->statuutFilters(organisationId: $organisationId, statuutId: $statuutId)]));
+
+		return $this->firstAdopted(rows: $results);
+	}//end resolveAdoptedStatuut()
+
+	/**
+	 * The filters that find the adopted statuut: by its id when known, else by the organisation.
+	 *
+	 * @param string $organisationId The organisation whose adopted statuut is sought.
+	 * @param string $statuutId      Explicit statuut FK from the lening, if present.
+	 *
+	 * @return array<string,string>
+	 */
+	private function statuutFilters(string $organisationId, string $statuutId): array {
 		$filters = ['status' => 'adopted'];
 		if ($statuutId !== '') {
 			$filters['id'] = $statuutId;
@@ -418,19 +431,25 @@ class FidoTreasuryGuard {
 			$filters['organisationId'] = $organisationId;
 		}
 
-		$results = ObjectRows::all(rows: $this->objectService
-			->setRegister($register)
-			->setSchema('Treasurystatuut')
-			->findAll(['filters' => $filters]));
+		return $filters;
+	}//end statuutFilters()
 
-		foreach ($results as $result) {
-			if (is_array($result) === true && (string)($result['status'] ?? '') === 'adopted') {
-				return $result;
+	/**
+	 * The first row that is an adopted statuut, or null.
+	 *
+	 * @param iterable<mixed> $rows The statuut rows.
+	 *
+	 * @return array<string,mixed>|null
+	 */
+	private function firstAdopted(iterable $rows): ?array {
+		foreach ($rows as $row) {
+			if (is_array($row) === true && (string)($row['status'] ?? '') === 'adopted') {
+				return $row;
 			}
 		}
 
 		return null;
-	}//end resolveAdoptedStatuut()
+	}//end firstAdopted()
 
 	/**
 	 * Coerce a value to a float, returning null for non-numeric input.

@@ -108,7 +108,7 @@ class BackfillControlAccountRoles implements IRepairStep {
 			$registerSlug = $this->settingsService->getRegisterSlug();
 			$set = 0;
 			foreach (self::CONTROL_ACCOUNTS as $number => $nameAndRole) {
-				$set += $this->markControlAccounts(output: $output, registerSlug: $registerSlug, number: $number, nameAndRole: $nameAndRole);
+				$set += $this->markControlAccounts(output: $output, registerSlug: $registerSlug, seed: [(string)$number, ...$nameAndRole]);
 			}
 
 			$output->info(sprintf('Shillinq: %d control account(s) marked.', $set));
@@ -123,15 +123,14 @@ class BackfillControlAccountRoles implements IRepairStep {
 	 *
 	 * @param IOutput $output The repair-step output.
 	 * @param string $registerSlug The register slug.
-	 * @param int|string $number The seed account number.
-	 * @param array{0: string, 1: string} $nameAndRole The seed name and the control role.
+	 * @param array{0: string, 1: string, 2: string} $seed The seed account number, its name and the control role.
 	 *
 	 * @return int The number of accounts marked.
 	 *
 	 * @spec openspec/specs/bookkeeping-chart-of-accounts/spec.md
 	 */
-	private function markControlAccounts(IOutput $output, string $registerSlug, int|string $number, array $nameAndRole): int {
-		[$name, $role] = $nameAndRole;
+	private function markControlAccounts(IOutput $output, string $registerSlug, array $seed): int {
+		[$number, $name, $role] = $seed;
 		$marked = 0;
 		$rows = $this->readAllRows(
 			objectService: $this->objectService,

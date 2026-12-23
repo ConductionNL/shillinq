@@ -203,7 +203,7 @@ final class GroupScopeServiceTest extends TestCase {
 	public function testCrossingTheThresholdBringsTheCbcReportOnly(): void {
 		$service = $this->service(revenue: [2024 => 720000000.0, 2025 => 805000000.0]);
 
-		$assessment = $service->assess('upe-1', 2026, [], 'tax.director', new DateTimeImmutable('2026-02-10T09:00:00+00:00'));
+		$assessment = $service->assess('upe-1', 2026, ['entered' => [], 'actor' => 'tax.director', 'now' => new DateTimeImmutable('2026-02-10T09:00:00+00:00')]);
 
 		$this->assertTrue($assessment['cbcrInScope']);
 		$this->assertFalse($assessment['pillar2InScope']);
@@ -248,7 +248,7 @@ final class GroupScopeServiceTest extends TestCase {
 		$this->assertSame(['upe-1'], array_column($service->dueUltimateParents(2026), 'id'));
 		$this->assertSame([], $service->dueUltimateParents(2028));
 
-		$service->assess('upe-1', 2026, [], 'system', new DateTimeImmutable('2026-02-10T09:00:00+00:00'));
+		$service->assess('upe-1', 2026, ['entered' => [], 'actor' => 'system', 'now' => new DateTimeImmutable('2026-02-10T09:00:00+00:00')]);
 
 		$this->assertSame([], $service->dueUltimateParents(2026));
 	}//end testAnUltimateParentIsDueOnceForAYearWithLastYearsStatement()
@@ -263,9 +263,9 @@ final class GroupScopeServiceTest extends TestCase {
 	 */
 	public function testTwoYearsInFourBringTheMinimumTaxWithFirstYearTerms(): void {
 		$service = $this->service(revenue: [2024 => 720000000.0, 2025 => 805000000.0, 2026 => 790000000.0]);
-		$service->assess('upe-1', 2026, [], 'system', new DateTimeImmutable('2026-02-10T09:00:00+00:00'));
+		$service->assess('upe-1', 2026, ['entered' => [], 'actor' => 'system', 'now' => new DateTimeImmutable('2026-02-10T09:00:00+00:00')]);
 
-		$assessment = $service->assess('upe-1', 2027, [], 'system', new DateTimeImmutable('2027-02-10T09:00:00+00:00'));
+		$assessment = $service->assess('upe-1', 2027, ['entered' => [], 'actor' => 'system', 'now' => new DateTimeImmutable('2027-02-10T09:00:00+00:00')]);
 
 		$this->assertTrue($assessment['pillar2InScope']);
 		$this->assertSame(2027, $assessment['firstPillar2Year']);
@@ -276,7 +276,7 @@ final class GroupScopeServiceTest extends TestCase {
 		$this->assertFalse($assessment['previous']['pillar2InScope']);
 		$this->assertSame(2026, $assessment['previous']['fiscalYear']);
 
-		$later = $service->assess('upe-1', 2028, [2027 => 810000000.0], 'system', new DateTimeImmutable('2028-02-10T09:00:00+00:00'));
+		$later = $service->assess('upe-1', 2028, ['entered' => [2027 => 810000000.0], 'actor' => 'system', 'now' => new DateTimeImmutable('2028-02-10T09:00:00+00:00')]);
 		$this->assertSame(2027, $later['firstPillar2Year']);
 		$this->assertSame('2030-03-31', $later['girFilingDeadline'], 'after the first year: 15 months');
 		$this->assertSame('2030-05-31', $later['bijheffingReturnDeadline'], 'after the first year: 17 months');
@@ -293,13 +293,13 @@ final class GroupScopeServiceTest extends TestCase {
 	public function testAGroupUnderTheThresholdIsOutOfScopeAndReassessmentUpdatesInPlace(): void {
 		$service = $this->service(revenue: [2025 => 400000000.0]);
 
-		$first = $service->assess('upe-1', 2026, [2024 => 900000000.0], 'system', new DateTimeImmutable('2026-02-10T09:00:00+00:00'));
+		$first = $service->assess('upe-1', 2026, ['entered' => [2024 => 900000000.0], 'actor' => 'system', 'now' => new DateTimeImmutable('2026-02-10T09:00:00+00:00')]);
 		$this->assertFalse($first['cbcrInScope']);
 		$this->assertFalse($first['pillar2InScope']);
 		$this->assertNull($first['cbcrFilingDeadline']);
 		$this->assertNull($first['firstCbcrYear']);
 
-		$again = $service->assess('upe-1', 2026, [], 'system', new DateTimeImmutable('2026-03-10T09:00:00+00:00'));
+		$again = $service->assess('upe-1', 2026, ['entered' => [], 'actor' => 'system', 'now' => new DateTimeImmutable('2026-03-10T09:00:00+00:00')]);
 		$this->assertCount(1, $this->assessments());
 		$this->assertSame(['year' => 2024, 'amount' => 900000000.0, 'source' => 'entered'], $again['revenueByYear'][3]);
 		$this->assertSame(['year' => 2025, 'amount' => 400000000.0, 'source' => 'consolidated-statements'], $again['revenueByYear'][4]);
@@ -316,7 +316,7 @@ final class GroupScopeServiceTest extends TestCase {
 	public function testABrokenFiscalYearRunsFromItsOwnEnd(): void {
 		$service = $this->service(revenue: [2025 => 800000000.0], yearEnd: '2025-06-30');
 
-		$assessment = $service->assess('upe-1', 2026, [], 'system', new DateTimeImmutable('2025-09-01T09:00:00+00:00'));
+		$assessment = $service->assess('upe-1', 2026, ['entered' => [], 'actor' => 'system', 'now' => new DateTimeImmutable('2025-09-01T09:00:00+00:00')]);
 
 		$this->assertSame(['2025-07-01', '2026-06-30'], [$assessment['fiscalYearStart'], $assessment['fiscalYearEnd']]);
 		$this->assertTrue($assessment['cbcrInScope']);
@@ -332,7 +332,7 @@ final class GroupScopeServiceTest extends TestCase {
 	public function testWithoutStatementsTheEnteredRevenueDecides(): void {
 		$service = $this->service(revenue: [], upeAdmin: 'adm-unconsolidated');
 
-		$assessment = $service->assess('upe-1', 2026, [2025 => 750000000.0, 2024 => 760000000.0], 'system', new DateTimeImmutable('2026-02-10T09:00:00+00:00'));
+		$assessment = $service->assess('upe-1', 2026, ['entered' => [2025 => 750000000.0, 2024 => 760000000.0], 'actor' => 'system', 'now' => new DateTimeImmutable('2026-02-10T09:00:00+00:00')]);
 
 		$this->assertTrue($assessment['cbcrInScope']);
 		$this->assertTrue($assessment['pillar2InScope'], 'exactly EUR 750M counts');
@@ -351,7 +351,7 @@ final class GroupScopeServiceTest extends TestCase {
 	public function testAnEmptyRegisterSettingFallsBackToShillinq(): void {
 		$service = $this->service(revenue: [2025 => 805000000.0], register: '');
 
-		$service->assess('upe-1', 2026, [], 'tax.director', new DateTimeImmutable('2026-02-10T09:00:00+00:00'));
+		$service->assess('upe-1', 2026, ['entered' => [], 'actor' => 'tax.director', 'now' => new DateTimeImmutable('2026-02-10T09:00:00+00:00')]);
 
 		$this->assertNotSame([], $this->store->registers);
 		$this->assertSame(['shillinq'], array_values(array_unique($this->store->registers)));

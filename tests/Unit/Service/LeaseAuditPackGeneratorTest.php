@@ -254,6 +254,14 @@ final class LeaseAuditPackGeneratorTest extends TestCase {
 		self::assertContains('ibr-evidence/', $paths);
 		self::assertContains('reassessments/', $paths);
 
+		// Each entry carries its own count: the schedule rows, two evidence files, one event.
+		$byPath = array_column($pack['contents'], null, 'path');
+		self::assertSame(count($pack['paymentSchedule']), $byPath['schedule/lease-v-schedule.csv']['rowCount']);
+		self::assertSame(2, $byPath['ibr-evidence/']['fileCount']);
+		self::assertSame(1, $byPath['reassessments/']['fileCount']);
+		self::assertNotSame(1, count($pack['paymentSchedule']));
+		self::assertNotSame(2, count($pack['paymentSchedule']));
+
 		self::assertStringContainsString('/shillinq/audit-packs/', $pack['downloadPath']);
 		self::assertStringEndsWith('/lease-v.zip', $pack['downloadPath']);
 

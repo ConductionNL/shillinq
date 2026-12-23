@@ -105,14 +105,27 @@ class LegislationPackSeeder {
 		}
 
 		$pack = $file['data'];
-		if (is_array($pack) === false || strtoupper((string)($pack['country'] ?? '')) !== $code
-			|| is_string($pack['chart'] ?? null) === false || is_string($pack['vatRates'] ?? null) === false
-		) {
+		if ($this->isWellFormedPack(pack: $pack, code: $code) === false) {
 			return ['error' => ['success' => false, 'message' => 'The legislation pack for ' . $code . ' is malformed.']];
 		}
 
 		return ['pack' => $pack];
 	}//end pack()
+
+	/**
+	 * Whether a pack file's data is a pack of the given country naming its chart and VAT rate files.
+	 *
+	 * @param mixed  $pack The decoded pack.json data.
+	 * @param string $code The upper-case country the pack must belong to.
+	 *
+	 * @return bool
+	 *
+	 * @psalm-assert-if-true array<string,mixed> $pack
+	 */
+	private function isWellFormedPack(mixed $pack, string $code): bool {
+		return is_array($pack) === true && strtoupper((string)($pack['country'] ?? '')) === $code
+			&& is_string($pack['chart'] ?? null) === true && is_string($pack['vatRates'] ?? null) === true;
+	}//end isWellFormedPack()
 
 	/**
 	 * Seed an administration's chart of accounts and the VAT rates from its country's pack.
@@ -132,9 +145,29 @@ class LegislationPackSeeder {
 			return ['success' => false, 'message' => 'administrationId must not be empty.'];
 		}
 
+		$loaded = $this->loadPackRows(country: $country);
+		if (isset($loaded['error']) === true) {
+			return $loaded['error'];
+		}
+
+		$code = $loaded['country'];
+		$chart = $this->seedChart(code: $code, accounts: $loaded['accounts'], administrationId: $administrationId);
+		$vatRates = $this->seedVatRates(code: $code, rates: $loaded['rates']);
+
+		return $this->seedOutcome(code: $code, chart: $chart, vatRates: $vatRates);
+	}//end seed()
+
+	/**
+	 * Read a country's pack and the account and VAT rate rows it names.
+	 *
+	 * @param string $country ISO 3166 alpha-2, any case.
+	 *
+	 * @return array{country: string, accounts: list<array<string,mixed>>, rates: list<array<string,mixed>>}|array{error: array<string,mixed>}
+	 */
+	private function loadPackRows(string $country): array {
 		$found = $this->pack(country: $country);
 		if (isset($found['error']) === true) {
-			return $found['error'];
+			return ['error' => $found['error']];
 		}
 
 		$pack = $found['pack'];
@@ -142,18 +175,31 @@ class LegislationPackSeeder {
 
 		$accounts = $this->rows(country: $code, file: (string)$pack['chart'], key: 'accounts');
 		if (isset($accounts['error']) === true) {
-			return $accounts['error'];
+			return ['error' => $accounts['error']];
 		}
 
 		$rates = $this->rows(country: $code, file: (string)$pack['vatRates'], key: 'tariffs');
 		if (isset($rates['error']) === true) {
-			return $rates['error'];
+			return ['error' => $rates['error']];
 		}
 
-		$chart = $this->importer->import(
+		return ['country' => $code, 'accounts' => $accounts['rows'], 'rates' => $rates['rows']];
+	}//end loadPackRows()
+
+	/**
+	 * Import the pack's chart of accounts into the administration, skipping accounts it already has.
+	 *
+	 * @param string                    $code             The upper-case country.
+	 * @param list<array<string,mixed>> $accounts         The account rows.
+	 * @param string                    $administrationId The administration the accounts belong to.
+	 *
+	 * @return array<string,mixed> The import result.
+	 */
+	private function seedChart(string $code, array $accounts, string $administrationId): array {
+		return $this->importer->import(
 			import: new SeedImport(
 				schema: 'Account',
-				rows: $accounts['rows'],
+				rows: $accounts,
 				match: static fn ($account): array => [
 					'accountNumber' => $account['accountNumber'],
 					'administrationId' => $administrationId,
@@ -167,11 +213,21 @@ class LegislationPackSeeder {
 				logContext: ['country' => $code],
 			)
 		);
+	}//end seedChart()
 
-		$vatRates = $this->importer->importAsSystem(
+	/**
+	 * Import the pack's VAT rates, tagged with the country, skipping codes already present.
+	 *
+	 * @param string                    $code  The upper-case country.
+	 * @param list<array<string,mixed>> $rates The VAT tariff rows.
+	 *
+	 * @return array<string,mixed> The import result.
+	 */
+	private function seedVatRates(string $code, array $rates): array {
+		return $this->importer->importAsSystem(
 			import: new SeedImport(
 				schema: 'VatTariff',
-				rows: array_map(static fn (array $rate): array => ($rate + ['jurisdiction' => $code]), $rates['rows']),
+				rows: array_map(static fn (array $rate): array => ($rate + ['jurisdiction' => $code]), $rates),
 				match: static fn ($rate): array => ['code' => $rate['code']],
 			),
 			messages: new SeedMessages(
@@ -181,7 +237,18 @@ class LegislationPackSeeder {
 				logContext: ['country' => $code],
 			)
 		);
+	}//end seedVatRates()
 
+	/**
+	 * The combined result of seeding the chart and the VAT rates.
+	 *
+	 * @param string              $code     The upper-case country.
+	 * @param array<string,mixed> $chart    The chart import result.
+	 * @param array<string,mixed> $vatRates The VAT rate import result.
+	 *
+	 * @return array<string,mixed> `success`, `message`, `country`, `chart` and `vatRates`.
+	 */
+	private function seedOutcome(string $code, array $chart, array $vatRates): array {
 		$success = (($chart['success'] ?? false) === true) && (($vatRates['success'] ?? false) === true);
 		$message = 'Seeding from the ' . $code . ' legislation pack failed.';
 		if ($success === true) {
@@ -195,7 +262,7 @@ class LegislationPackSeeder {
 			'chart' => $chart,
 			'vatRates' => $vatRates,
 		];
-	}//end seed()
+	}//end seedOutcome()
 
 	/**
 	 * The rows of a pack file.

@@ -40,7 +40,7 @@ final class PurchaseOrderServiceCoverageTailTest extends TestCase {
 	public function testStepWithoutRoleOrOrderNotifiesNobody(): void {
 		$subject = (new ReflectionClass(PurchaseOrderService::class))->newInstanceWithoutConstructor();
 		$method  = new ReflectionMethod($subject, 'notifyApprovalStep');
-		$this->assertFalse($method->invoke($subject, 'adm-1', 'po-1', 'PO-1', ['role' => '', 'order' => 1]));
-		$this->assertFalse($method->invoke($subject, 'adm-1', 'po-1', 'PO-1', ['role' => 'manager', 'order' => 0]));
+		$this->assertFalse($method->invoke($subject, ['administrationId' => 'adm-1', 'purchaseOrderId' => 'po-1', 'poNumber' => 'PO-1'], ['role' => '', 'order' => 1]));
+		$this->assertFalse($method->invoke($subject, ['administrationId' => 'adm-1', 'purchaseOrderId' => 'po-1', 'poNumber' => 'PO-1'], ['role' => 'manager', 'order' => 0]));
 	}
 }

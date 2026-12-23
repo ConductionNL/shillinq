@@ -46,6 +46,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Shillinq\Util\ObjectIdentifier
  * @uses   \OCA\Shillinq\Kernel\Exception\PaymentPlanRefusedException
  * @uses   \OCA\Shillinq\Support\Cents
+ * @uses   \OCA\Shillinq\PaymentPlan\PaymentPlanInvoiceChecks
  */
 final class PaymentPlanServiceCoverageTailTest extends TestCase {
 

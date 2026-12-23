@@ -194,7 +194,7 @@ final class InventoryAdjustmentGoldenTest extends TestCase {
 	public function testAllowedCalls(): void {
 		$this->context->method('currentUserId')->willReturn('alice');
 		$this->context->method('canAccess')->willReturn(true);
-		$this->landedCost->expects(self::once())->method('allocate')->with('adm-1', 'GRN/1', 100, 'quantity')->willReturn(['lc' => 1]);
+		$this->landedCost->expects(self::once())->method('allocate')->with('adm-1', 'GRN/1', ['landedCostCents' => 100, 'basis' => 'quantity'])->willReturn(['lc' => 1]);
 		$this->nrv->expects(self::once())->method('runForAdministration')->with('adm-1', '2026-01', ['S1' => 2.5, '7' => 3.0])->willReturn(['nrv' => 1]);
 
 		self::assertSame([200, ['lc' => 1]], $this->call('landedCost', ['administration_id' => 'adm-1', 'receipt_reference' => ' GRN/1 ', 'landed_cost_cents' => '100', 'basis' => ' quantity ']));

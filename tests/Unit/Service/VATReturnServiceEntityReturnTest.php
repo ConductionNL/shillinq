@@ -71,9 +71,7 @@ final class VATReturnServiceEntityReturnTest extends TestCase {
 
 		$created = $service->createReturn(
 			administrationId: 'adm-smb-1',
-			period: 'quarter',
-			periodYear: 2024,
-			periodNumber: 1,
+			span: ['period' => 'quarter', 'periodYear' => 2024, 'periodNumber' => 1],
 			regime: 'standard'
 		);
 
@@ -107,9 +105,7 @@ final class VATReturnServiceEntityReturnTest extends TestCase {
 
 		$created = $service->createReturn(
 			administrationId: 'adm-smb-1',
-			period: 'quarter',
-			periodYear: 2024,
-			periodNumber: 1,
+			span: ['period' => 'quarter', 'periodYear' => 2024, 'periodNumber' => 1],
 			regime: 'standard'
 		);
 		$id = (string)($created['id'] ?? '');

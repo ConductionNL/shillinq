@@ -237,8 +237,7 @@ final class BbvProgrammeBudgetCalculatorTest extends TestCase {
 	 */
 	public function testTrendZeroFillsQuietMonthsAndKeepsThemInTheAxis(): void {
 		$trend = $this->calculator->trendFor(
-			startDate: '2026-01-01',
-			endDate: '2026-04-30',
+			window: ['startDate' => '2026-01-01', 'endDate' => '2026-04-30'],
 			monthlySpend: ['2026-01' => 1000.0, '2026-04' => 500.0],
 			anyProgrammeSelected: true,
 			totalBudget: 9000.0
@@ -274,8 +273,7 @@ final class BbvProgrammeBudgetCalculatorTest extends TestCase {
 	 */
 	public function testTrendIsFlatWhenNoProgrammeIsSelected(): void {
 		$trend = $this->calculator->trendFor(
-			startDate: '2026-01-01',
-			endDate: '2026-03-31',
+			window: ['startDate' => '2026-01-01', 'endDate' => '2026-03-31'],
 			monthlySpend: ['2026-01' => 1000.0, '2026-02' => 2000.0],
 			anyProgrammeSelected: false,
 			totalBudget: 0.0

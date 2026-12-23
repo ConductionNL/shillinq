@@ -167,8 +167,8 @@ class McpDunningToolsTest extends TestCase {
 		[$controller, $tools] = $this->surfaces(signedIn: $signedIn, canAccess: $canAccess, params: $params);
 		$calls = [];
 		$this->runs->method('pause')->willReturnCallback(
-			static function (string $administrationId, string $invoiceId, string $reason, string $details, string $pausedBy) use (&$calls, $thrown): array {
-				$calls[] = [$administrationId, $invoiceId, $reason, $details, $pausedBy];
+			static function (string $administrationId, string $invoiceId, array $dispute) use (&$calls, $thrown): array {
+				$calls[] = [$administrationId, $invoiceId, $dispute['reason'], $dispute['details'], $dispute['pausedBy']];
 				if ($thrown !== null) {
 					throw $thrown;
 				}

@@ -124,6 +124,13 @@ class FoldDunningWriteoffIntoArInvoiceTest extends TestCase {
 	private array $filtersSeen = [];
 
 	/**
+	 * Every register slug the step selected, in order.
+	 *
+	 * @var list<string>
+	 */
+	private array $registersSeen = [];
+
+	/**
 	 * Set up.
 	 *
 	 * @return void
@@ -147,7 +154,10 @@ class FoldDunningWriteoffIntoArInvoiceTest extends TestCase {
 	 */
 	private function step(): FoldDunningWriteoffIntoArInvoice {
 		$service = $this->createMock(ObjectServiceInterface::class);
-		$service->method('setRegister')->willReturnSelf();
+		$service->method('setRegister')->willReturnCallback(function (string|int $register) use ($service) {
+			$this->registersSeen[] = (string)$register;
+			return $service;
+		});
 		$service->method('setSchema')->willReturnCallback(function (string|int $schema) use ($service) {
 			$this->schema = (string)$schema;
 			return $service;
@@ -295,6 +305,7 @@ class FoldDunningWriteoffIntoArInvoiceTest extends TestCase {
 			$save['object']
 		);
 		self::assertSame('shillinq', $save['register']);
+		self::assertSame(['shillinq'], array_values(array_unique($this->registersSeen)), 'every read uses the configured register');
 		self::assertSame('ARInvoice', $save['schema']);
 		self::assertFalse($save['_rbac']);
 		self::assertFalse($save['_multitenancy']);
@@ -352,6 +363,25 @@ class FoldDunningWriteoffIntoArInvoiceTest extends TestCase {
 		self::assertCount(1, $this->saved);
 		self::assertArrayNotHasKey('dunning', $this->saved[0]['object']);
 	}//end testAFailingDunningReadLeavesDunningOut()
+
+	/**
+	 * Within one stage the run executed later is the latest, even when it is
+	 * listed first.
+	 *
+	 * @return void
+	 */
+	public function testWithinOneStageTheLaterRunWinsWhateverTheOrder(): void {
+		$this->rows['OninbaarAfschrijving'] = [['invoiceId' => 'inv-1', 'art29OBDeclaration' => 'x']];
+		$this->rows['DunningRun'] = [
+			['invoiceId' => 'inv-1', 'stageNr' => 2, 'executedOn' => '2026-06-01', 'ladderId' => 'lad-later'],
+			['invoiceId' => 'inv-1', 'stageNr' => 2, 'executedOn' => '2026-05-01', 'ladderId' => 'lad-earlier'],
+		];
+		$this->invoices['inv-1'] = ['id' => 'inv-1'];
+
+		$this->step()->run($this->output);
+
+		self::assertSame('lad-later', $this->saved[0]['object']['dunning']['activeLadderId']);
+	}//end testWithinOneStageTheLaterRunWinsWhateverTheOrder()
 
 	/**
 	 * Runs that exist but none of which outranks the "no run yet" sentinel

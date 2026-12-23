@@ -122,4 +122,22 @@ final class TailCheckValues {
 	public static function vatIdShapeOk(string $vatId): bool {
 		return VatIdShape::isWellFormed($vatId);
 	}//end vatIdShapeOk()
+
+	/**
+	 * Whether any row carries a positive numeric value under a key.
+	 *
+	 * @param iterable<mixed> $rows The rows.
+	 * @param string          $key  The key to read.
+	 *
+	 * @return bool
+	 */
+	public static function anyPositive(iterable $rows, string $key): bool {
+		foreach ($rows as $row) {
+			if (is_numeric($row[$key] ?? null) === true && ((float)$row[$key]) > 0.0) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end anyPositive()
 }//end class

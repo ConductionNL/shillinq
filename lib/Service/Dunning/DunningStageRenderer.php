@@ -81,7 +81,7 @@ final class DunningStageRenderer implements DunningStageRendererInterface {
 	public function render(array $stage, array $invoice, array $customer = [], array $values = []): array {
 		$language = $this->languageFor(invoice: $invoice, customer: $customer);
 		$text     = $this->textFor(stage: $stage, language: $language);
-		$fields   = $this->fields(invoice: $invoice, customer: $customer, values: $values, language: $language);
+		$fields   = $this->fields(parties: ['invoice' => $invoice, 'customer' => $customer], input: ['values' => $values, 'language' => $language]);
 
 		return [
 			'language' => $language,
@@ -181,14 +181,16 @@ final class DunningStageRenderer implements DunningStageRendererInterface {
 	 * The registry's merge fields with their values, as `{name}` => value.
 	 * A merge field without a value renders empty, never as its placeholder.
 	 *
-	 * @param array<string, mixed> $invoice  The invoice.
-	 * @param array<string, mixed> $customer The customer.
-	 * @param array<string, mixed> $values   The caller's values.
-	 * @param string               $language `nl` or `en`.
+	 * @param array<string, array> $parties Keys: invoice (the invoice), customer (the customer).
+	 * @param array<string, mixed> $input   Keys: values (the caller's values), language (`nl` or `en`).
 	 *
 	 * @return array<string, string>
 	 */
-	private function fields(array $invoice, array $customer, array $values, string $language): array {
+	private function fields(array $parties, array $input): array {
+		$invoice  = (array)$parties['invoice'];
+		$customer = (array)$parties['customer'];
+		$values   = (array)$input['values'];
+		$language = (string)$input['language'];
 		$currency = (string)($invoice['currency'] ?? 'EUR');
 		$known    = [
 			'klantNaam' => (string)($customer['legalName'] ?? ($customer['tradeName'] ?? ($invoice['buyerName'] ?? ''))),

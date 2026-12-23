@@ -105,14 +105,14 @@ final class AuditSampleDrawerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheSameSeedDrawsTheSameLines(): void {
-		$first  = $this->drawer()->draw('prot-2026', self::population(), 25, 20261, 'Purchase invoices 2026');
+		$first  = $this->drawer()->draw('prot-2026', self::population(), ['size' => 25, 'seed' => 20261], 'Purchase invoices 2026');
 		$stored = $this->saved[0];
 		// The store stamps the id it answers with; the payload is what the drawer wrote.
 		$this->assertSame($first['id'], $stored['object']['id']);
 		unset($stored['object']['id']);
 
 		$shuffled = array_reverse(self::population());
-		$second = $this->drawer()->draw('prot-2026', $shuffled, 25, 20261);
+		$second = $this->drawer()->draw('prot-2026', $shuffled, ['size' => 25, 'seed' => 20261]);
 
 		$this->assertCount(25, $first['sampledLineIds']);
 		$this->assertCount(25, array_unique($first['sampledLineIds']));
@@ -145,8 +145,8 @@ final class AuditSampleDrawerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnotherSeedDrawsOtherLines(): void {
-		$a = $this->drawer()->draw('prot-2026', self::population(), 25, 20261);
-		$b = $this->drawer()->draw('prot-2026', self::population(), 25, 20262);
+		$a = $this->drawer()->draw('prot-2026', self::population(), ['size' => 25, 'seed' => 20261]);
+		$b = $this->drawer()->draw('prot-2026', self::population(), ['size' => 25, 'seed' => 20262]);
 
 		$this->assertNotSame($a['sampledLineIds'], $b['sampledLineIds']);
 
@@ -158,12 +158,12 @@ final class AuditSampleDrawerTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutASeedOneIsChosenAndStored(): void {
-		$drawn = $this->drawer(false)->draw('prot-2026', self::population(), 10);
+		$drawn = $this->drawer(false)->draw('prot-2026', self::population(), ['size' => 10]);
 		$this->assertMatchesRegularExpression('/^[1-9][0-9]*$/', $drawn['reproducibleSeed']);
 		$this->assertSame('system', $this->saved[0]['object']['extractedBy']);
 		$this->assertSame('4000 posted lines', $this->saved[0]['object']['population']);
 
-		$again = $this->drawer()->draw('prot-2026', self::population(), 10, (int)$drawn['reproducibleSeed']);
+		$again = $this->drawer()->draw('prot-2026', self::population(), ['size' => 10, 'seed' => (int)$drawn['reproducibleSeed']]);
 		$this->assertSame($drawn['sampledLineIds'], $again['sampledLineIds']);
 
 	}//end testWithoutASeedOneIsChosenAndStored()
@@ -174,7 +174,7 @@ final class AuditSampleDrawerTest extends TestCase {
 	 * @return void
 	 */
 	public function testRecordsAndDuplicatesAreReducedToDistinctIds(): void {
-		$drawn = $this->drawer()->draw('prot-2026', [['id' => 'gl-b'], 'gl-a', 'gl-b', '', ['amount' => 5], ['id' => 'gl-c']], 3, 7);
+		$drawn = $this->drawer()->draw('prot-2026', [['id' => 'gl-b'], 'gl-a', 'gl-b', '', ['amount' => 5], ['id' => 'gl-c']], ['size' => 3, 'seed' => 7]);
 
 		$this->assertSame(['gl-a', 'gl-b', 'gl-c'], $this->sorted($drawn['sampledLineIds']));
 		$this->assertSame('3 posted lines', $this->saved[0]['object']['population']);
@@ -190,7 +190,7 @@ final class AuditSampleDrawerTest extends TestCase {
 		$drawer = $this->drawer();
 		foreach ([0, 4] as $size) {
 			try {
-				$drawer->draw('prot-2026', ['gl-1', 'gl-2', 'gl-3'], $size, 1);
+				$drawer->draw('prot-2026', ['gl-1', 'gl-2', 'gl-3'], ['size' => $size, 'seed' => 1]);
 				$this->fail('a sample of ' . $size . ' was drawn');
 			} catch (DomainException $e) {
 				$this->assertSame(sprintf('A sample must hold between 1 and 3 lines; %d were asked.', $size), $e->getMessage());
@@ -209,7 +209,7 @@ final class AuditSampleDrawerTest extends TestCase {
 	public function testAnUnknownProtocolIsRefused(): void {
 		$this->expectException(DomainException::class);
 		$this->expectExceptionMessage('Audit protocol prot-404 does not exist.');
-		$this->drawer()->draw('prot-404', ['gl-1'], 1, 1);
+		$this->drawer()->draw('prot-404', ['gl-1'], ['size' => 1, 'seed' => 1]);
 
 	}//end testAnUnknownProtocolIsRefused()
 

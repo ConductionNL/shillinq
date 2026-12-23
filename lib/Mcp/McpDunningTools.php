@@ -141,9 +141,11 @@ class McpDunningTools {
 				'pause' => $this->runs->pause(
 					administrationId: $administrationId,
 					invoiceId: (string)$args['invoiceId'],
-					reason: (string)$args['reason'],
-					details: (string)($args['details'] ?? ''),
-					pausedBy: $this->gate->userId()
+					dispute: [
+						'reason' => (string)$args['reason'],
+						'details' => (string)($args['details'] ?? ''),
+						'pausedBy' => $this->gate->userId(),
+					]
 				),
 			]
 		);

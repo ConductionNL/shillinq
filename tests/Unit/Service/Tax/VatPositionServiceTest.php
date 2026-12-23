@@ -305,7 +305,7 @@ final class VatPositionServiceTest extends TestCase {
 		);
 
 		$position = (new VatPositionService(vatReturnService: $vatReturns))->positionFor(administrationId: 'adm-1', period: '2026-Q4');
-		$created = $vatReturns->createReturn(administrationId: 'adm-1', period: 'quarter', periodYear: 2026, periodNumber: 4, regime: 'standard');
+		$created = $vatReturns->createReturn(administrationId: 'adm-1', span: ['period' => 'quarter', 'periodYear' => 2026, 'periodNumber' => 4], regime: 'standard');
 
 		$declared = [];
 		foreach ($records->rows['VATDeclaration'] as $declaration) {

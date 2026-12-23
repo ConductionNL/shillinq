@@ -256,9 +256,7 @@ class UnifyAnalyticalDimensions implements IRepairStep {
 			if ($this->analyticalDimensionExists(
 				objectService: $objectService,
 				registerSlug: $registerSlug,
-				code: $code,
-				administrationId: $administrationId,
-				dimensionType: 'cost-center'
+				dimension: ['code' => $code, 'administrationId' => $administrationId, 'type' => 'cost-center']
 			) === true
 			) {
 				return 'skipped';
@@ -339,9 +337,7 @@ class UnifyAnalyticalDimensions implements IRepairStep {
 			if ($this->analyticalDimensionExists(
 				objectService: $objectService,
 				registerSlug: $registerSlug,
-				code: $code,
-				administrationId: $administrationId,
-				dimensionType: 'cost-object'
+				dimension: ['code' => $code, 'administrationId' => $administrationId, 'type' => 'cost-object']
 			) === true
 			) {
 				return 'skipped';
@@ -374,19 +370,20 @@ class UnifyAnalyticalDimensions implements IRepairStep {
 	 *
 	 * @param object $objectService The OR ObjectService.
 	 * @param string $registerSlug The shillinq register slug.
-	 * @param string $code The dimension code to look up.
-	 * @param string $administrationId The administration scope.
-	 * @param string $dimensionType The dimension type discriminator.
+	 * @param array{code: string, administrationId: string, type: string} $dimension The dimension code to look up,
+	 *                                                                         the administration scope and the
+	 *                                                                         dimension type discriminator.
 	 *
 	 * @return bool True when a matching record already exists; false otherwise.
 	 */
 	private function analyticalDimensionExists(
 		object $objectService,
 		string $registerSlug,
-		string $code,
-		string $administrationId,
-		string $dimensionType,
+		array $dimension,
 	): bool {
+		$code             = $dimension['code'];
+		$administrationId = $dimension['administrationId'];
+		$dimensionType    = $dimension['type'];
 		$existing = $objectService
 			->setRegister($registerSlug)
 			->setSchema('AnalyticalDimension')

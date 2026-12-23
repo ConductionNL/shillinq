@@ -77,23 +77,48 @@ class RevenueTaskFieldLookup {
 			return null;
 		}
 
+		return $this->taskFieldIn(rows: $rows, accountNumber: $accountNumber);
+	}//end forAccount()
+
+	/**
+	 * The first non-empty task field among the rows of the given account.
+	 *
+	 * @param iterable<mixed> $rows          The account rows, arrays or objects.
+	 * @param string          $accountNumber The account number the rows must carry.
+	 *
+	 * @return string|null
+	 */
+	private function taskFieldIn(iterable $rows, string $accountNumber): ?string {
 		foreach ($rows as $row) {
-			if (is_object($row) === true && method_exists($row, 'getObject') === true) {
-				$row = $row->getObject();
-			}
-
-			if (is_array($row) === false || (string)($row['accountNumber'] ?? '') !== $accountNumber) {
-				continue;
-			}
-
-			$taskField = trim((string)($row['taskField'] ?? ''));
+			$account = $this->accountRow(row: $row, accountNumber: $accountNumber);
+			$taskField = trim((string)($account['taskField'] ?? ''));
 			if ($taskField !== '') {
 				return $taskField;
 			}
 		}
 
 		return null;
-	}//end forAccount()
+	}//end taskFieldIn()
+
+	/**
+	 * A row as an array when it is the given account, else null.
+	 *
+	 * @param mixed  $row           An array or an object with getObject().
+	 * @param string $accountNumber The account number the row must carry.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function accountRow(mixed $row, string $accountNumber): ?array {
+		if (is_object($row) === true && method_exists($row, 'getObject') === true) {
+			$row = $row->getObject();
+		}
+
+		if (is_array($row) === false || (string)($row['accountNumber'] ?? '') !== $accountNumber) {
+			return null;
+		}
+
+		return $row;
+	}//end accountRow()
 
 	/**
 	 * The register slug holding shillinq's own objects.

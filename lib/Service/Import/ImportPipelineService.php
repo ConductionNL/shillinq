@@ -204,7 +204,7 @@ class ImportPipelineService {
 		$parsed = $profile->applyDialectQuirks($parsed);
 		$findings = array_merge($findings, ($parsed['findings'] ?? []));
 
-		$stagingPayload = $this->buildStagingPayload(parsed: $parsed, profile: $profile, batch: $batch, findings: $findings);
+		$stagingPayload = $this->buildStagingPayload(parsed: $parsed, source: ['profile' => $profile, 'batch' => $batch]);
 
 		return [
 			'stagedCounts' => $this->countStaged(stagingPayload: $stagingPayload),
@@ -272,10 +272,12 @@ class ImportPipelineService {
 		foreach ($accounts as $account) {
 			$mappings[] = $this->resolveOne(
 				account: $account,
-				chart: $chart,
-				profileMap: $profileMap,
-				administrationId: (string)($batch['administrationId'] ?? ''),
-				batchId: $batchId
+				context: [
+					'chart' => $chart,
+					'profileMap' => $profileMap,
+					'administrationId' => (string)($batch['administrationId'] ?? ''),
+					'batchId' => $batchId,
+				]
 			);
 		}
 
@@ -292,21 +294,19 @@ class ImportPipelineService {
 	 * Resolve a single source account to a mapping row (REQ-AIM-004).
 	 *
 	 * @param array<string,mixed> $account Staged source account.
-	 * @param array{byRgs:array<string,string>,numbers:array<string,string>} $chart The target chart:
-	 *                                          RGS code → account number, and every account number.
-	 * @param array<string,string> $profileMap Source code → target code from a saved
-	 *                                         profile.
-	 * @param string $administrationId Owning administration.
-	 * @param string $batchId Owning batch.
+	 * @param array<string,mixed> $context The target chart, RGS code → account number and every account number
+	 *                                     ('chart'), source code → target code from a saved profile
+	 *                                     ('profileMap') and the owning administration ('administrationId') and
+	 *                                     batch ('batchId').
 	 *
 	 * @return array<string,mixed> The ImportMapping field map.
 	 *
 	 * @spec openspec/changes/administration-import-migration/tasks.md#task-9
 	 */
-	private function resolveOne(array $account, array $chart, array $profileMap, string $administrationId, string $batchId): array {
+	private function resolveOne(array $account, array $context): array {
 		return array_merge(
-			$this->mappingBase(account: $account, administrationId: $administrationId, batchId: $batchId),
-			$this->mappingTarget(account: $account, chart: $chart, profileMap: $profileMap)
+			$this->mappingBase(account: $account, administrationId: (string)$context['administrationId'], batchId: (string)$context['batchId']),
+			$this->mappingTarget(account: $account, chart: (array)$context['chart'], profileMap: (array)$context['profileMap'])
 		);
 	}//end resolveOne()
 
@@ -924,14 +924,14 @@ class ImportPipelineService {
 	 * Build the staged payload from the parsed structure + profile + companion CSVs.
 	 *
 	 * @param array<string,mixed> $parsed Parser output.
-	 * @param ImportProfileInterface $profile Source profile.
-	 * @param array<string,mixed> $batch Batch data.
-	 * @param array<int,mixed> $findings Findings accumulator (by reference).
+	 * @param array<string,mixed> $source The source profile ('profile', an ImportProfileInterface) and the batch
+	 *                                    data ('batch').
 	 *
 	 * @return array<string,mixed> Staged payload.
 	 */
-	private function buildStagingPayload(array $parsed, ImportProfileInterface $profile, array $batch, array &$findings): array {
-		unset($findings);
+	private function buildStagingPayload(array $parsed, array $source): array {
+		$profile = $source['profile'];
+		$batch   = (array)$source['batch'];
 		return [
 			'company' => ($parsed['company'] ?? []),
 			'ledgerAccounts' => $profile->normalizeLedgerAccounts($parsed),

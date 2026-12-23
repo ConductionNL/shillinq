@@ -98,6 +98,29 @@ class StatementAccountLinesTest extends TestCase {
 	}
 
 	/**
+	 * The year-closing journal is not a line of a result account: the 2025
+	 * revenue lines add up to 160,000 and name no closing transaction.
+	 *
+	 * @return void
+	 */
+	public function testAResultAccountsLinesLeaveOutTheClosingEntry(): void {
+		$rows = VanDijkLedger::rows();
+		foreach ($rows['GLTransaction'] as $index => $transaction) {
+			if ($transaction['id'] === 'tx-closing-2025') {
+				$rows['GLTransaction'][$index]['journalType'] = 'closing';
+			}
+		}
+
+		$calculator = VanDijkLedger::calculator(test: $this, rows: $rows);
+		$key = StatementCalculator::accountLinesKey(account: '8000', from: '2025-01-01', to: '2025-12-31');
+
+		$found = $calculator->accountLines(administrationId: VanDijkLedger::ADM, key: $key);
+
+		self::assertSame(expected: 160000.0, actual: $found['total']);
+		self::assertSame(expected: ['tx-sale-2025', 'tx-sale-2025-q4'], actual: array_column($found['lines'], 'transactionId'));
+	}
+
+	/**
 	 * A balance sheet figure keys the fiscal year start to the as-of date,
 	 * and an asset account's lines read debit positive like the figure.
 	 *

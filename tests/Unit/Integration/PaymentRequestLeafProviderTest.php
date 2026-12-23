@@ -1315,7 +1315,7 @@ final class PaymentRequestLeafProviderTest extends TestCase {
 		$schedules = $this->createMock(originalClassName: FeeScheduleServiceInterface::class);
 		$schedules->expects(self::once())
 			->method('resolveForObject')
-			->with('dossiq', 'case', self::callback(callback: $isTheCase), 'portal')
+			->with('dossiq', 'case', self::callback(callback: $isTheCase), ['intakeChannel' => 'portal'])
 			->willReturn(['amount' => 245.0, 'currency' => 'EUR', 'amountChannel' => 'portal']);
 
 		$provider = $this->makeProvider(

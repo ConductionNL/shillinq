@@ -77,6 +77,8 @@ final class SustainabilityChecksBranchesTest extends TestCase {
 			'no age bands'                        => ['esrs-s1-9-diversity-metrics', $diversity, false],
 			'age band without name'               => ['esrs-s1-9-diversity-metrics', $diversity + ['employeeAgeBands' => [['band' => ' ', 'count' => 10]]], false],
 			'age band negative'                   => ['esrs-s1-9-diversity-metrics', $diversity + ['employeeAgeBands' => [['band' => '<30', 'count' => -1]]], false],
+			'age band negative offsets sum'       => ['esrs-s1-9-diversity-metrics', $diversity + ['employeeAgeBands' => [['band' => '<30', 'count' => -2], ['band' => '30-50', 'count' => 12]]], false],
+			'age band count not numeric'          => ['esrs-s1-9-diversity-metrics', $diversity + ['employeeAgeBands' => [['band' => '<30', 'count' => 'x'], ['band' => '30-50', 'count' => 10]]], false],
 			'age bands sum to headcount'          => ['esrs-s1-9-diversity-metrics', $diversity + ['employeeAgeBands' => [['band' => '<30', 'count' => 4], ['band' => '30-50', 'count' => 6]]], true],
 			'not a financial-sector entity'       => ['ifrs-s2-financed-emissions', ['financialSectorEntity' => false], true],
 			'financial sector without emissions'  => ['ifrs-s2-financed-emissions', ['financialSectorEntity' => true], false],

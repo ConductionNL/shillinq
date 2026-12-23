@@ -112,10 +112,12 @@ class ObjectRequestRefundService implements ObjectRequestRefundServiceInterface 
 		$this->book(
 			request: $request,
 			prefix: 'RF',
-			debit: $revenue,
-			credit: $refundAccount,
-			amount: (float)$request['refunds'][$index]['amount'],
-			description: sprintf('Refund approved for payment request %s', $this->label(request: $request))
+			posting: [
+				'debit' => $revenue,
+				'credit' => $refundAccount,
+				'amount' => (float)$request['refunds'][$index]['amount'],
+				'description' => sprintf('Refund approved for payment request %s', $this->label(request: $request)),
+			]
 		);
 
 		$request['refunds'][$index]['state'] = 'approved';
@@ -158,10 +160,12 @@ class ObjectRequestRefundService implements ObjectRequestRefundServiceInterface 
 		$this->book(
 			request: $request,
 			prefix: 'RP',
-			debit: $this->refundAccount(),
-			credit: $bankAccount,
-			amount: (float)$request['refunds'][$index]['amount'],
-			description: sprintf('Refund paid for payment request %s (%s)', $this->label(request: $request), $bankReference)
+			posting: [
+				'debit' => $this->refundAccount(),
+				'credit' => $bankAccount,
+				'amount' => (float)$request['refunds'][$index]['amount'],
+				'description' => sprintf('Refund paid for payment request %s (%s)', $this->label(request: $request), $bankReference),
+			]
 		);
 
 		$request['refunds'][$index]['state'] = 'paid';
@@ -243,17 +247,19 @@ class ObjectRequestRefundService implements ObjectRequestRefundServiceInterface 
 	 *
 	 * @param array<string, mixed> $request     The request.
 	 * @param string               $prefix      The journal number prefix.
-	 * @param string               $debit       The account debited.
-	 * @param string               $credit      The account credited.
-	 * @param float                $amount      The amount.
-	 * @param string               $description The posting text.
+	 * @param array{debit: string, credit: string, amount: float, description: string} $posting The accounts
+	 *                                                                                    debited and credited,
+	 *                                                                                    the amount and the text.
 	 *
 	 * @return void
 	 *
 	 * @throws RuntimeException When OpenRegister answers a save without an id.
 	 */
-	private function book(array $request, string $prefix, string $debit, string $credit, float $amount, string $description): void {
-		$amount = round($amount, 2);
+	private function book(array $request, string $prefix, array $posting): void {
+		$debit       = $posting['debit'];
+		$credit      = $posting['credit'];
+		$description = $posting['description'];
+		$amount      = round($posting['amount'], 2);
 		$journalId = $this->save(
 			schema: 'JournalEntry',
 			object: [
