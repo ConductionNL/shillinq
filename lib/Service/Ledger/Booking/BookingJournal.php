@@ -87,7 +87,8 @@ final class BookingJournal {
 	private function expand(array $line, array $booking): array {
 		$placed     = self::placed(line: $line, booking: $booking);
 		$code       = $this->codeOf(line: $line, booking: $booking);
-		[$net, $vat] = self::split(placed: $placed, context: ['code' => $code, 'in' => (($booking['inExVat'] ?? 'ex') === 'in')]);
+		$context    = ['code' => $code, 'in' => (($booking['inExVat'] ?? 'ex') === 'in'), 'stated' => ($line['vatAmount'] ?? null)];
+		[$net, $vat] = self::split(placed: $placed, context: $context);
 		$lines      = [self::ledgerLine(ledgerId: $line['ledgerId'], placed: ['side' => $placed['side'], 'amount' => $net])];
 		if ($code !== null && $vat > 0) {
 			array_push($lines, ...self::vatLines(code: $code, placed: ['side' => $placed['side'], 'amount' => $vat]));
@@ -140,8 +141,11 @@ final class BookingJournal {
 	/**
 	 * Net and VAT of a placed amount; reverse charge adds VAT on top of what was charged.
 	 *
-	 * @param array{side:string,amount:int}                   $placed  The placed amount.
-	 * @param array{code:array<string,mixed>|null,in:bool}    $context The VAT code and whether amounts include VAT.
+	 * A line that states its VAT (`vatAmount`, cents) keeps it: the document's VAT wins over per-line rounding (design D8).
+	 *
+	 * @param array{side:string,amount:int}                                 $placed  The placed amount.
+	 * @param array{code:array<string,mixed>|null,in:bool,stated:mixed}     $context The VAT code, whether amounts include VAT,
+	 *                                                                               and the VAT the line states, or null.
 	 *
 	 * @return array{0:int,1:int}
 	 */
@@ -151,12 +155,34 @@ final class BookingJournal {
 			return [$placed['amount'], 0];
 		}
 
+		if ($context['stated'] !== null) {
+			return self::statedSplit(placed: $placed, context: $context);
+		}
+
 		if ($context['in'] === true && isset($code['reverseChargeLedgerId']) === false) {
 			return VatSplit::including(cents: $placed['amount'], rate: (float) $code['rate']);
 		}
 
 		return VatSplit::excluding(cents: $placed['amount'], rate: (float) $code['rate']);
 	}//end split()
+
+	/**
+	 * Net and VAT of a line that states its VAT: an including amount gives up that VAT, an excluding one keeps its amount.
+	 *
+	 * @param array{side:string,amount:int}                             $placed  The placed amount.
+	 * @param array{code:array<string,mixed>,in:bool,stated:int|string} $context The VAT code, inclusion and the stated VAT.
+	 *
+	 * @return array{0:int,1:int}
+	 */
+	private static function statedSplit(array $placed, array $context): array {
+		$vat       = abs((int) $context['stated']);
+		$including = ($context['in'] === true && isset($context['code']['reverseChargeLedgerId']) === false);
+		if ($including === true) {
+			return [($placed['amount'] - $vat), $vat];
+		}
+
+		return [$placed['amount'], $vat];
+	}//end statedSplit()
 
 	/**
 	 * The generated VAT line; reverse charge also books the VAT owed on the other side.

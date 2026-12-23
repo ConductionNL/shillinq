@@ -129,6 +129,38 @@ final class BookingJournalTest extends TestCase {
 	}
 
 	/**
+	 * A stated VAT wins over the computed one, excluding: 3.33 at 21% computes 0.70, the document says 0.69.
+	 *
+	 * @return void
+	 */
+	public function testAStatedVatWinsExcluding(): void {
+		$lines = $this->journal()->lines([
+			'type' => 2, 'mainLedgerId' => 'ar', 'inExVat' => 'ex',
+			'lines' => [['ledgerId' => 'rev', 'amount' => 333, 'vatCode' => 'high-out', 'vatAmount' => 69]],
+		]);
+		$this->assertSame(['rev credit 333', 'vat-out credit 69', 'ar debit 402'], self::flat($lines));
+	}
+
+	/**
+	 * A stated VAT wins over the computed one, including, and on a credit note its sign follows the line.
+	 *
+	 * @return void
+	 */
+	public function testAStatedVatWinsIncludingAndOnACreditNote(): void {
+		$lines = $this->journal()->lines([
+			'type' => 6, 'mainLedgerId' => 'bank', 'inExVat' => 'in',
+			'lines' => [['ledgerId' => 'cost', 'amount' => 1000, 'vatCode' => 'high-in', 'vatAmount' => 173]],
+		]);
+		$this->assertSame(['cost debit 827', 'vat-in debit 173', 'bank credit 1000'], self::flat($lines));
+
+		$credit = $this->journal()->lines([
+			'type' => 2, 'mainLedgerId' => 'ar', 'inExVat' => 'ex',
+			'lines' => [['ledgerId' => 'rev', 'amount' => -333, 'vatCode' => 'high-out', 'vatAmount' => -69]],
+		]);
+		$this->assertSame(['rev debit 333', 'vat-out debit 69', 'ar credit 402'], self::flat($credit));
+	}
+
+	/**
 	 * Money received credits the line and output vat.
 	 *
 	 * @return void
