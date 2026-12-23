@@ -38,6 +38,9 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use DomainException;
+use OCA\Shillinq\Service\Ledger\Booking\BookingType;
+use OCA\Shillinq\Service\Ledger\Booking\JournalBalance;
+use OCA\Shillinq\Service\Ledger\Booking\JournalPostings;
 
 /**
  * REQ-ECM-003: an approved claim posts itself on the accounts the resolver
@@ -60,6 +63,9 @@ use DomainException;
 #[UsesClass(\OCA\Shillinq\Service\Ledger\Booking\BookingConfiguration::class)]
 #[UsesClass(\OCA\Shillinq\Service\Ledger\Booking\BookingJournal::class)]
 #[UsesClass(\OCA\Shillinq\Service\Ledger\Booking\AccountLedgers::class)]
+#[UsesClass(BookingType::class)]
+#[UsesClass(JournalBalance::class)]
+#[UsesClass(JournalPostings::class)]
 final class MaterialiseExpenseClaimTest extends TestCase {
 	/**
 	 * Everything saved, as [schema, object].

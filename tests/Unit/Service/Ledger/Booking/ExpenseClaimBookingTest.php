@@ -29,6 +29,8 @@ use OCA\Shillinq\Service\Ledger\Booking\ExpenseClaimBooking;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
+use OCA\Shillinq\Service\Ledger\Booking\BookingType;
+use OCA\Shillinq\Service\Ledger\Booking\JournalBalance;
 
 /**
  * Each claim line on its ledger, the payable as the main ledger, the receipt's VAT a line of its own.
@@ -38,6 +40,8 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(ExpenseClaimBooking::class)]
 #[UsesClass(AccountLedgers::class)]
 #[UsesClass(BookingJournal::class)]
+#[UsesClass(BookingType::class)]
+#[UsesClass(JournalBalance::class)]
 final class ExpenseClaimBookingTest extends TestCase {
 
 	/**

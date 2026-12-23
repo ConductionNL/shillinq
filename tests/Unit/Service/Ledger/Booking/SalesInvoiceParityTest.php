@@ -34,6 +34,13 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
+use OCA\Shillinq\Service\Ledger\Booking\BookingType;
+use OCA\Shillinq\Service\Ledger\Booking\JournalBalance;
+use OCA\Shillinq\Service\Ledger\Booking\StatedVatAllocation;
+use OCA\Shillinq\Service\Ledger\Booking\VatCodeTable;
+use OCA\Shillinq\Support\Cents;
+use OCA\Shillinq\Support\RegisterSlug;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Every ledger ends on the same balance whether an invoice posts the current way or as a type 2 booking.
@@ -44,6 +51,16 @@ use ReflectionMethod;
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
 #[CoversClass(SalesInvoiceBooking::class)]
+#[UsesClass(MaterialiseGlTransactionAction::class)]
+#[UsesClass(AccountLedgers::class)]
+#[UsesClass(BookingJournal::class)]
+#[UsesClass(BookingType::class)]
+#[UsesClass(JournalBalance::class)]
+#[UsesClass(StatedVatAllocation::class)]
+#[UsesClass(VatCodeTable::class)]
+#[UsesClass(VatLineStamper::class)]
+#[UsesClass(Cents::class)]
+#[UsesClass(RegisterSlug::class)]
 final class SalesInvoiceParityTest extends TestCase {
 
 	/**

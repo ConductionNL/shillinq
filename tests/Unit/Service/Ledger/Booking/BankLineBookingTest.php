@@ -52,6 +52,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(JournalBalance::class)]
 #[UsesClass(VatSplit::class)]
 #[UsesClass(ManualMatchService::class)]
+#[UsesClass(ObjectTransitionRunner::class)]
 final class BankLineBookingTest extends TestCase {
 
 	/**

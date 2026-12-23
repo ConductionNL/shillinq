@@ -34,6 +34,8 @@ use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
+use OCA\Shillinq\Support\Cents;
+use OCA\Shillinq\Util\ObjectIdentifier;
 
 /**
  * Approved claims are mapped as the action maps them; a line on an account number without a single account, and a claim that cannot be mapped, are listed.
@@ -46,6 +48,8 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(ExpenseAccountResolver::class)]
 #[UsesClass(ExpenseClaimPosting::class)]
 #[UsesClass(UnbookableEntryLines::class)]
+#[UsesClass(Cents::class)]
+#[UsesClass(ObjectIdentifier::class)]
 final class ExpenseClaimSwitchCheckTest extends TestCase {
 
 	/**

@@ -44,6 +44,11 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use RuntimeException;
+use OCA\Shillinq\Service\Ledger\Booking\BookingType;
+use OCA\Shillinq\Service\Ledger\Booking\JournalBalance;
+use OCA\Shillinq\Service\Ledger\Booking\JournalPostings;
+use OCA\Shillinq\Support\Cents;
+use OCA\Shillinq\Support\RegisterSlug;
 
 /**
  * An APInvoice declared `booking: journal` posts the same amount on every
@@ -65,6 +70,12 @@ use RuntimeException;
 #[UsesClass(VatCodeTable::class)]
 #[UsesClass(DeductibleShareSplitter::class)]
 #[UsesClass(VatLineStamper::class)]
+#[UsesClass(MaterialiseGlTransactionAction::class)]
+#[UsesClass(BookingType::class)]
+#[UsesClass(JournalBalance::class)]
+#[UsesClass(JournalPostings::class)]
+#[UsesClass(Cents::class)]
+#[UsesClass(RegisterSlug::class)]
 final class PurchaseInvoiceJournalPostingTest extends TestCase {
 
 	/**

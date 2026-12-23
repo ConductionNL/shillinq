@@ -44,6 +44,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Contract\ObjectDeletion as PublishedObjectDeletion;
 use OCA\OpenRegister\Contract\ObjectSaveOptions as PublishedObjectSaveOptions;
+use OCA\Shillinq\Service\Ledger\Booking\BookingConfiguration;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The refusals, warnings and unwinding of ImportPosting.
@@ -64,6 +66,7 @@ use OCA\OpenRegister\Contract\ObjectSaveOptions as PublishedObjectSaveOptions;
  * @uses   \OCA\Shillinq\Service\Ledger\Booking\VatCodeTable
  * @uses   \OCA\Shillinq\Service\Ledger\Booking\VatSplit
  */
+#[UsesClass(BookingConfiguration::class)]
 final class ImportPostingTest extends TestCase {
 
 	/**
