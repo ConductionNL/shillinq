@@ -46,7 +46,7 @@ use OCA\Shillinq\Util\ObjectIdentifier;
  *
  * @spec openspec/changes/ledger-booking-types/tasks.md#task-8
  */
-final class MatchPaymentPosting {
+class MatchPaymentPosting {
 
 	/**
 	 * Per match type: the invoice schema and the field a share names its invoice under.
