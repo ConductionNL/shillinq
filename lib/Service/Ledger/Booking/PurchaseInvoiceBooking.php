@@ -43,15 +43,14 @@ use OCA\Shillinq\Support\Cents;
 final class PurchaseInvoiceBooking {
 
 	/**
-	 * Constructor.
+	 * Hold the tariff stamper and the administration's books.
 	 *
-	 * @param VatLineStamper       $stamper The tariffs, rates and VAT split of the administration.
-	 * @param array<string,mixed> $context `codes` (linked VAT codes by code), `ledgers` (AccountLedgers)
-	 *                                     and `accounts` (account numbers by role: `payables`).
+	 * @param VatLineStamper $stamper The tariffs, rates and VAT split of the administration.
+	 * @param BookingContext $books   Its linked VAT codes, ledgers and the `payables` account.
 	 */
 	public function __construct(
 		private readonly VatLineStamper $stamper,
-		private readonly array $context,
+		private readonly BookingContext $books,
 	) {
 	}//end __construct()
 
@@ -66,13 +65,14 @@ final class PurchaseInvoiceBooking {
 	 * @spec openspec/changes/ledger-booking-types/tasks.md#task-8
 	 */
 	public function booking(array $invoice, string $sourceId): array {
-		$label = 'Purchase invoice '.(string) ($invoice['invoiceNumber'] ?? $sourceId);
-		$lines = array_map(fn (mixed $line): array => $this->line(line: $line, label: $label), array_values((array) ($invoice['lines'] ?? [])));
-		$main  = ['accountNumber' => $this->accountOf(role: 'payables'), 'description' => $label, 'subLedgerType' => 'ap', 'subLedgerRef' => $sourceId];
+		$label   = sprintf('Purchase invoice %s', (string) ($invoice['invoiceNumber'] ?? $sourceId));
+		$lines   = array_map(fn (mixed $line): array => $this->line(line: $line, label: $label), array_values((array) ($invoice['lines'] ?? [])));
+		$payable = $this->books->accountOf(role: 'payables');
+		$main    = ['accountNumber' => $payable, 'description' => $label, 'subLedgerType' => 'ap', 'subLedgerRef' => $sourceId];
 
 		return [
 			'type'         => BookingType::InvoiceReceived->value,
-			'mainLedgerId' => $this->ledgerOf(accountNumber: $this->accountOf(role: 'payables')),
+			'mainLedgerId' => $this->books->ledgerOf(accountNumber: $payable),
 			'mainCarry'    => $main,
 			'inExVat'      => 'ex',
 			'lines'        => StatedVatAllocation::allocate(lines: $lines, totals: $this->vatTotals(invoice: $invoice, lines: $lines)),
@@ -96,7 +96,7 @@ final class PurchaseInvoiceBooking {
 		$account = (string) ($line['accountNumber'] ?? '');
 		$carry   = ['accountNumber' => $account, 'description' => (string) ($line['description'] ?? $label)];
 		$amount  = Cents::fromEuros(amount: ($line['amount'] ?? 0));
-		$booked  = ['ledgerId' => $this->ledgerOf(accountNumber: $account), 'amount' => $amount];
+		$booked  = ['ledgerId' => $this->books->ledgerOf(accountNumber: $account), 'amount' => $amount];
 
 		$carry  += $this->stamper->stamp(code: $tariff, kind: 'base', purchase: true);
 
@@ -116,8 +116,7 @@ final class PurchaseInvoiceBooking {
 			return [];
 		}
 
-		$use  = ['tariffCode' => $tariff, 'direction' => 'input'];
-		$code = ['vatCode' => VatCodeTable::codeFor(codes: (array) $this->context['codes'], use: $use), 'tariff' => $tariff];
+		$code = ['vatCode' => $this->books->codeFor(tariff: $tariff, direction: 'input'), 'tariff' => $tariff];
 		if ($this->stamper->isReverseCharge(code: $tariff) === false) {
 			return $code;
 		}
@@ -165,29 +164,4 @@ final class PurchaseInvoiceBooking {
 
 		return $groups;
 	}//end groups()
-
-	/**
-	 * The ledger identity of an account number.
-	 *
-	 * @param string $accountNumber The account number.
-	 *
-	 * @return string
-	 */
-	private function ledgerOf(string $accountNumber): string {
-		$ledgers = $this->context['ledgers'];
-		assert($ledgers instanceof AccountLedgers);
-
-		return $ledgers->ledgerIdOf(accountNumber: $accountNumber);
-	}//end ledgerOf()
-
-	/**
-	 * The account number of a role.
-	 *
-	 * @param string $role The role.
-	 *
-	 * @return string
-	 */
-	private function accountOf(string $role): string {
-		return (string) ($this->context['accounts'][$role] ?? '');
-	}//end accountOf()
 }//end class

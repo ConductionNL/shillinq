@@ -25,6 +25,7 @@ namespace OCA\Shillinq\Tests\Unit\Service\Ledger\Booking;
 use DomainException;
 use InvalidArgumentException;
 use OCA\Shillinq\Service\Ledger\Booking\AccountLedgers;
+use OCA\Shillinq\Service\Ledger\Booking\BookingContext;
 use OCA\Shillinq\Service\Ledger\Booking\BookingJournal;
 use OCA\Shillinq\Service\Ledger\Booking\PurchaseInvoiceBooking;
 use OCA\Shillinq\Service\Vat\VatLineStamper;
@@ -38,6 +39,7 @@ use PHPUnit\Framework\TestCase;
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
 #[CoversClass(PurchaseInvoiceBooking::class)]
+#[CoversClass(BookingContext::class)]
 final class PurchaseInvoiceBookingTest extends TestCase {
 
 	/**
@@ -82,7 +84,7 @@ final class PurchaseInvoiceBookingTest extends TestCase {
 		$objects = new InMemoryObjectServiceStub(['VatTariff' => self::TARIFFS], findAllRendersEntities: true);
 		$stamper = new VatLineStamper(objectService: $objects, register: 'shillinq');
 
-		return new PurchaseInvoiceBooking($stamper, ['codes' => self::CODES, 'ledgers' => $ledgers, 'accounts' => $accounts]);
+		return new PurchaseInvoiceBooking($stamper, new BookingContext(self::CODES, ['ledgers' => $ledgers, 'accounts' => $accounts]));
 	}
 
 	/**
