@@ -87,17 +87,11 @@ class PreNotificationGuard {
 				return false;
 			}
 
-			$required = $this->requiredDays(preNotification: $preNotification, override: $requiredDays);
-			$sentAt = (string)($preNotification['sentAt'] ?? '');
-			$dueRaw = (string)($collection['requestedCollectionDate'] ?? '');
-			if ($dueRaw === '' || $sentAt === '') {
-				// Invoice-line carrier without an explicit sentAt is accepted as
-				// proof but its lead time cannot be measured here; the invoice
-				// issue date governs the contractual lead (REQ-SDD-003 scenario 2).
-				return (string)($preNotification['channel'] ?? '') === 'invoice_line';
-			}
-
-			return $this->leadDays(sentAt: $sentAt, due: $dueRaw) >= $required;
+			return $this->leadSufficient(
+				collection: $collection,
+				preNotification: $preNotification,
+				required: $this->requiredDays(preNotification: $preNotification, override: $requiredDays)
+			);
 		} catch (\Throwable $e) {
 			$this->logger->error(
 				'PreNotificationGuard: batch-inclusion check failed — denying (fail-closed)',
@@ -106,6 +100,29 @@ class PreNotificationGuard {
 			return false;
 		}//end try
 	}//end canIncludeInBatch()
+
+	/**
+	 * Whether the pre-notification was sent early enough for the collection.
+	 *
+	 * A carrier without a measurable lead (no sentAt or due date) is accepted
+	 * only as an invoice line: the invoice issue date governs the contractual
+	 * lead (REQ-SDD-003 scenario 2).
+	 *
+	 * @param array<string,mixed> $collection      The collection.
+	 * @param array<string,mixed> $preNotification The pre-notification.
+	 * @param int                 $required        Required lead days.
+	 *
+	 * @return bool True when the lead time suffices.
+	 */
+	private function leadSufficient(array $collection, array $preNotification, int $required): bool {
+		$sentAt = (string)($preNotification['sentAt'] ?? '');
+		$dueRaw = (string)($collection['requestedCollectionDate'] ?? '');
+		if ($dueRaw === '' || $sentAt === '') {
+			return (string)($preNotification['channel'] ?? '') === 'invoice_line';
+		}
+
+		return $this->leadDays(sentAt: $sentAt, due: $dueRaw) >= $required;
+	}//end leadSufficient()
 
 	/**
 	 * Proof of notification: either explicitly sent, or carried on the invoice line.

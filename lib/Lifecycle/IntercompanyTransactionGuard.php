@@ -129,7 +129,7 @@ class IntercompanyTransactionGuard {
 		$fromAdmin = (string)($object['fromAdministrationId'] ?? '');
 		$toAdmin = (string)($object['toAdministrationId'] ?? '');
 
-		if ($postingDate === '' || $fromAdmin === '' || $toAdmin === '') {
+		if (in_array('', [$postingDate, $fromAdmin, $toAdmin], true) === true) {
 			$this->logger->warning(
 				'IntercompanyTransactionGuard: missing posting date or administration — denying post (fail-closed)',
 				['transactionId' => $transactionId]
