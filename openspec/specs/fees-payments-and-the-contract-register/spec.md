@@ -35,6 +35,8 @@ documented (mozard).
 - **WHEN** it is saved
 - **THEN** validation refuses it and names the missing basis
 
+@e2e exclude covered by tests/Unit/Listener/FeeScheduleValidationListenerTest.php::testAScheduleWithoutALegalBasisIsRefused (phpunit)
+
 ### Requirement: REQ-FPCR-002 A fee may differ per intake channel
 
 A `feeSchedule` entry SHALL carry `amounts`, a list of
@@ -178,6 +180,8 @@ one documented (easy-redmine).
 - **GIVEN** the same contract
 - **WHEN** one case is unlinked
 - **THEN** the total drops by that case's cost and the case itself is unchanged
+
+@e2e exclude covered by tests/Unit/Service/ContractCostRollupServiceTest.php::testUnlinkingDropsThatCasesCost and tests/Unit/Service/ContractCostRollupServiceTest.php::testUnlinkingLeavesTheCaseUntouched (phpunit)
 
 #### Scenario: A case nobody can price makes the total a floor, and says so
 

@@ -247,6 +247,8 @@ For a quarter the Iv3 report SHALL show, per taakveld, the cost of the hours boo
 - WHEN the Iv3 report for the quarter is generated
 - THEN the case is listed as incomplete with its hours and adds nothing to the 8.3 cost
 
+@e2e exclude covered by tests/Unit/Service/SubjectCostAggregatorTest.php::testAnyUnpricedPersonWithholdsTheEntireCost (phpunit)
+
 #### Scenario: Case costs do not change the ledger totals
 @e2e exclude covered by tests/Unit/Reporting/Iv3ReportGeneratorTest.php::testCaseCostsDoNotChangeTheLedgerTotals (phpunit)
 
