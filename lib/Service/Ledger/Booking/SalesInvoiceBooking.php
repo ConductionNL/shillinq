@@ -34,8 +34,8 @@ use OCA\Shillinq\Support\Cents;
  * the document's VAT per tariff stated on them, and receivables as the main ledger.
  *
  * Document-level charges add to revenue and allowances reduce it (EN 16931 BT-99 / BT-107); with
- * one tariff on the invoice they carry its VAT code, with several no code is guessed. An invoice
- * without lines and FX follow before the `issue` declaration switches over (task 8.3c2).
+ * one tariff on the invoice they carry its VAT code, with several no code is guessed. A down payment books
+ * on advances; an invoice without lines takes its VAT code from its single breakdown group (task 8.3c3).
  *
  * @spec openspec/changes/ledger-booking-types/tasks.md#task-8
  *
@@ -72,10 +72,31 @@ final class SalesInvoiceBooking {
 	 * @spec openspec/changes/ledger-booking-types/tasks.md#task-8
 	 */
 	public function booking(array $invoice, string $sourceId): array {
-		$label = 'Sales invoice '.(string) ($invoice['invoiceNumber'] ?? $sourceId);
-		$booked = array_values((array) ($invoice['invoiceLines'] ?? []));
-		$lines  = array_map(fn (mixed $line): array => $this->line(line: (array) $line, label: $label), $booked);
-		array_push($lines, ...$this->documentLines(document: ['invoice' => $invoice, 'label' => $label], lines: $lines));
+		$label    = 'Sales invoice '.(string) ($invoice['invoiceNumber'] ?? $sourceId);
+		$document = ['invoice' => $invoice, 'label' => $label, 'revenue' => self::revenueRole(invoice: $invoice)];
+		$booked   = array_values((array) ($invoice['invoiceLines'] ?? []));
+		$lines    = array_map(fn (mixed $line): array => $this->line(line: (array) $line, document: $document), $booked);
+		if ($lines === []) {
+			return $this->linelessBooking(document: $document, sourceId: $sourceId);
+		}
+
+		array_push($lines, ...$this->documentLines(document: $document, lines: $lines));
+
+		return $this->typed(document: $document + ['sourceId' => $sourceId], lines: $lines);
+	}//end booking()
+
+	/**
+	 * The type 2 booking around its revenue lines, receivables with its sub-ledger as the main line.
+	 *
+	 * @param array<string,mixed>            $document The invoice, its label, revenue role and source id.
+	 * @param array<int,array<string,mixed>> $lines    The revenue lines, before their stated VAT.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function typed(array $document, array $lines): array {
+		$invoice  = $document['invoice'];
+		$label    = $document['label'];
+		$sourceId = $document['sourceId'];
 		$main   = ['accountNumber' => $this->accountOf(role: 'receivables'), 'description' => $label, 'subLedgerType' => 'ar', 'subLedgerRef' => $sourceId];
 
 		return [
@@ -85,18 +106,74 @@ final class SalesInvoiceBooking {
 			'inExVat'      => 'ex',
 			'lines'        => StatedVatAllocation::allocate(lines: $lines, totals: $this->vatTotals(invoice: $invoice, lines: $lines)),
 		];
-	}//end booking()
+	}//end typed()
+
+	/**
+	 * An invoice without lines: its net on revenue (or advances, for a down payment) as one line, which takes
+	 * its VAT code from the invoice's own single VAT breakdown group. VAT without exactly one group is refused:
+	 * no code is guessed, because the code decides the VAT return box (design D8, task 8.3c3).
+	 *
+	 * @param array<string,mixed> $document The invoice, its label and revenue role.
+	 * @param string              $sourceId The ARInvoice id.
+	 *
+	 * @return array<string,mixed>
+	 *
+	 * @throws InvalidArgumentException When the invoice states VAT but not exactly one breakdown group.
+	 */
+	private function linelessBooking(array $document, string $sourceId): array {
+		$invoice = $document['invoice'];
+		$line    = $this->line(line: ['netAmount' => ($invoice['netAmount'] ?? 0)] + $this->onlyGroup(invoice: $invoice), document: $document);
+		if (isset($line['vatCode']) === false && self::cents(amount: ($invoice['vatAmount'] ?? 0)) !== 0) {
+			$message = sprintf('Sales invoice %s states VAT without lines or exactly one VAT breakdown group: name its tariff.', $document['label']);
+			throw new InvalidArgumentException(message: $message);
+		}
+
+		return $this->typed(document: $document + ['sourceId' => $sourceId], lines: [$line]);
+	}//end linelessBooking()
+
+	/**
+	 * The category and rate of the invoice's only VAT breakdown group, nothing with none or several.
+	 *
+	 * @param array<string,mixed> $invoice The ARInvoice.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function onlyGroup(array $invoice): array {
+		$groups = array_values(array_filter((array) ($invoice['vatBreakdown'] ?? []), 'is_array'));
+		if (count($groups) !== 1) {
+			return [];
+		}
+
+		return ['vatCategory' => ($groups[0]['category'] ?? ''), 'vatRate' => ($groups[0]['rate'] ?? null)];
+	}//end onlyGroup()
+
+	/**
+	 * The account role an invoice's revenue books on: advances for a down payment, which is not revenue until delivery.
+	 *
+	 * @param array<string,mixed> $invoice The ARInvoice.
+	 *
+	 * @return string
+	 */
+	private static function revenueRole(array $invoice): string {
+		$downPayment = (array) ($invoice['downPayment'] ?? []);
+		if ((string) ($downPayment['kind'] ?? '') === 'down-payment') {
+			return 'advances';
+		}
+
+		return 'revenue';
+	}//end revenueRole()
 
 	/**
 	 * One invoice line: its ledger, net amount, VAT code and the stamps it carries.
 	 *
-	 * @param array<string,mixed> $line  The ARInvoice line.
-	 * @param string              $label The posting label.
+	 * @param array<string,mixed> $line     The ARInvoice line.
+	 * @param array<string,mixed> $document The invoice's posting label and revenue role.
 	 *
 	 * @return array<string,mixed>
 	 */
-	private function line(array $line, string $label): array {
-		$role   = 'revenue';
+	private function line(array $line, array $document): array {
+		$label  = $document['label'];
+		$role   = $document['revenue'];
 		$tariff = $this->stamper->saleTariff(line: $line);
 		if ((string) ($line['downPaymentInvoiceId'] ?? '') !== '') {
 			$role = 'advances';
@@ -114,17 +191,13 @@ final class SalesInvoiceBooking {
 	/**
 	 * The document-level charge and allowance lines of an invoice with lines.
 	 *
-	 * @param array{invoice:array<string,mixed>,label:string} $document The invoice and its posting label.
+	 * @param array<string,mixed>                              $document The invoice, its posting label and revenue role.
 	 * @param array<int,array<string,mixed>>                   $lines    The booked invoice lines.
 	 *
 	 * @return array<int,array<string,mixed>>
 	 */
 	private function documentLines(array $document, array $lines): array {
 		$invoice = $document['invoice'];
-		if ($lines === []) {
-			return [];
-		}
-
 		$amounts = [
 			' charges'    => self::cents(amount: ($invoice['chargesTotal'] ?? 0)),
 			' allowances' => -self::cents(amount: ($invoice['allowancesTotal'] ?? 0)),
@@ -133,8 +206,8 @@ final class SalesInvoiceBooking {
 		$stamp   = $this->stamper->stamp(code: (string) ($only['tariff'] ?? ''), kind: 'base', purchase: false);
 		$rows    = [];
 		foreach (array_filter($amounts) as $suffix => $cents) {
-			$carry  = ['accountNumber' => $this->accountOf(role: 'revenue'), 'description' => $document['label'].$suffix] + $stamp;
-			$rows[] = ['ledgerId' => $this->ledgerOf(role: 'revenue'), 'amount' => $cents, 'carry' => $carry] + $only;
+			$carry  = ['accountNumber' => $this->accountOf(role: $document['revenue']), 'description' => $document['label'].$suffix] + $stamp;
+			$rows[] = ['ledgerId' => $this->ledgerOf(role: $document['revenue']), 'amount' => $cents, 'carry' => $carry] + $only;
 		}
 
 		return $rows;

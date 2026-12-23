@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Service\Ledger\Booking;
 
 use DomainException;
+use InvalidArgumentException;
 use OCA\Shillinq\Service\Ledger\Booking\AccountLedgers;
 use OCA\Shillinq\Service\Ledger\Booking\BookingJournal;
 use OCA\Shillinq\Service\Ledger\Booking\SalesInvoiceBooking;
@@ -197,5 +198,63 @@ final class SalesInvoiceBookingTest extends TestCase {
 		$lines   = (new BookingJournal(self::CODES))->lines(self::builder()->booking($invoice, 'inv-7'));
 
 		$this->assertSame(['led-vat-out credit 2099 high-sales', 'led-vat-out credit 91 low-sales'], [self::flat($lines)[1], self::flat($lines)[3]]);
+	}
+
+	/**
+	 * An invoice without lines books its net as one line that takes its code from the single VAT breakdown group.
+	 *
+	 * @return void
+	 */
+	public function testAnInvoiceWithoutLinesTakesItsOnlyBreakdownGroupsCode(): void {
+		$invoice = ['invoiceNumber' => 'F-8', 'netAmount' => 100, 'vatAmount' => 21, 'vatBreakdown' => [['category' => 'S', 'rate' => 21, 'taxAmount' => 21]]];
+		$lines   = (new BookingJournal(self::CODES))->lines(self::builder()->booking($invoice, 'inv-8'));
+
+		$this->assertSame(['led-rev credit 10000', 'led-vat-out credit 2100 high-sales', 'led-ar debit 12100'], self::flat($lines));
+		$this->assertSame(['Sales invoice F-8', 'high'], [$lines[0]['description'], $lines[0]['vatTariffCode']]);
+	}
+
+	/**
+	 * Without lines and without VAT no code is needed: net on revenue, gross on receivables.
+	 *
+	 * @return void
+	 */
+	public function testAnInvoiceWithoutLinesOrVatBooksItsNet(): void {
+		$lines = (new BookingJournal(self::CODES))->lines(self::builder()->booking(['netAmount' => 40, 'vatAmount' => 0], 'inv-9'));
+
+		$this->assertSame(['led-rev credit 4000', 'led-ar debit 4000'], self::flat($lines));
+	}
+
+	/**
+	 * VAT without lines and without exactly one breakdown group has no code to book on: refused, not guessed.
+	 *
+	 * @return void
+	 */
+	public function testVatWithoutLinesOrOneBreakdownGroupIsRefused(): void {
+		$groups  = [['category' => 'S', 'rate' => 21, 'taxAmount' => 10], ['category' => 'S', 'rate' => 9, 'taxAmount' => 1]];
+		$invoice = ['invoiceNumber' => 'F-10', 'netAmount' => 60, 'vatAmount' => 11, 'vatBreakdown' => $groups];
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('Sales invoice F-10 states VAT without lines or exactly one VAT breakdown group');
+		self::builder()->booking($invoice, 'inv-10');
+	}
+
+	/**
+	 * A down payment is not revenue until delivery: its lines and charges book on advances.
+	 *
+	 * @return void
+	 */
+	public function testADownPaymentBooksOnAdvances(): void {
+		$invoice = [
+			'downPayment'  => ['kind' => 'down-payment'], 'vatAmount' => 23.10, 'chargesTotal' => 10,
+			'invoiceLines' => [['netAmount' => 100, 'vatCategory' => 'S', 'vatRate' => 21]],
+		];
+		$lines   = (new BookingJournal(self::CODES))->lines(self::builder()->booking($invoice, 'inv-11'));
+
+		$this->assertSame([
+			'led-adv credit 10000', 'led-vat-out credit 2100 high-sales',
+			'led-adv credit 1000', 'led-vat-out credit 210 high-sales',
+			'led-ar debit 13310',
+		], self::flat($lines));
+		$this->assertSame('1450', $lines[0]['accountNumber']);
 	}
 }
