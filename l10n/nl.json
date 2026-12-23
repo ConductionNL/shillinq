@@ -1964,7 +1964,12 @@
         "Staging findings": "Bevindingen van de voorbereiding",
         "Strip cards": "Strippenkaarten",
         "Hours bought": "Uren gekocht",
-        "Hours left": "Uren over"
+        "Hours left": "Uren over",
+        "Declaration box": "Aangifterubriek",
+        "Ledger hint": "Rekeninghint",
+        "Owed VAT ledger": "Rekening verschuldigde btw",
+        "Statutory tariff": "Wettelijk tarief",
+        "VAT ledger": "Btw-rekening"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"
