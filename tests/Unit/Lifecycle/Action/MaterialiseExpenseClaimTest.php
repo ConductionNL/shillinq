@@ -60,6 +60,9 @@ use DomainException;
 #[UsesClass(\OCA\Shillinq\Service\Ledger\Booking\BookingConfiguration::class)]
 #[UsesClass(\OCA\Shillinq\Service\Ledger\Booking\BookingJournal::class)]
 #[UsesClass(\OCA\Shillinq\Service\Ledger\Booking\AccountLedgers::class)]
+#[UsesClass(\OCA\Shillinq\Service\Ledger\Booking\BookingType::class)]
+#[UsesClass(\OCA\Shillinq\Service\Ledger\Booking\JournalBalance::class)]
+#[UsesClass(\OCA\Shillinq\Service\Ledger\Booking\JournalPostings::class)]
 final class MaterialiseExpenseClaimTest extends TestCase {
 	/**
 	 * Everything saved, as [schema, object].
