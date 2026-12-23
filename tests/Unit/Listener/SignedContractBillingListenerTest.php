@@ -26,6 +26,7 @@ use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\Shillinq\Kernel\Contracts\ListenerSchemaResolverInterface;
 use OCA\Shillinq\Listener\SignedContractBillingListener;
 use OCA\Shillinq\Service\Billing\ContractBillingPlan;
+use OCA\Shillinq\Service\Billing\ContractCustomers;
 use OCA\Shillinq\Service\Billing\ContractInvoiceWriter;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -135,8 +136,7 @@ final class SignedContractBillingListenerTest extends TestCase {
 			schemaResolver: $resolver,
 			plan: new ContractBillingPlan(appConfig: $config),
 			writer: $writer,
-			objectService: $objects,
-			appConfig: $config,
+			customers: new ContractCustomers(objectService: $objects, appConfig: $config),
 			logger: $this->createMock(LoggerInterface::class),
 		);
 	}//end listener()

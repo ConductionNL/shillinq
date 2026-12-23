@@ -37,17 +37,15 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Listener;
 
-use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\Shillinq\Kernel\Contracts\ListenerSchemaResolverInterface;
 use OCA\Shillinq\Service\Billing\ContractBillingPlan;
+use OCA\Shillinq\Service\Billing\ContractCustomers;
 use OCA\Shillinq\Service\Billing\ContractInvoices;
 use OCA\Shillinq\Service\Billing\ContractInvoiceWriter;
-use OCA\Shillinq\Support\RegisterSlug;
 use OCA\Shillinq\Util\ObjectIdentifier;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
-use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -82,8 +80,7 @@ class SignedContractBillingListener implements IEventListener {
 	 * @param ListenerSchemaResolverInterface $schemaResolver Resolves the entity's register and schema.
 	 * @param ContractBillingPlan             $plan           The configured billing day.
 	 * @param ContractInvoiceWriter           $writer         Writes each invoice once.
-	 * @param ObjectServiceInterface          $objectService  OpenRegister's object service.
-	 * @param IAppConfig                      $appConfig      App config for the register slug.
+	 * @param ContractCustomers               $customers      Maps the client to its shillinq customer.
 	 * @param LoggerInterface                 $logger         Logger.
 	 *
 	 * @return void
@@ -92,8 +89,7 @@ class SignedContractBillingListener implements IEventListener {
 		private readonly ListenerSchemaResolverInterface $schemaResolver,
 		private readonly ContractBillingPlan $plan,
 		private readonly ContractInvoiceWriter $writer,
-		private readonly ObjectServiceInterface $objectService,
-		private readonly IAppConfig $appConfig,
+		private readonly ContractCustomers $customers,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -148,7 +144,7 @@ class SignedContractBillingListener implements IEventListener {
 
 		$contractId = ObjectIdentifier::resolve(saved: $entity);
 		$clientRef  = (string) ($contract['clientRef'] ?? '');
-		$customerId = $this->customerId(clientRef: $clientRef);
+		$customerId = $this->customers->idFor(clientRef: $clientRef);
 		if ($contractId === '' || $customerId === '') {
 			$this->logger->warning(
 				'SignedContractBillingListener: no single shillinq customer has externalReference "'.$clientRef.'", contract not billed',
@@ -172,28 +168,4 @@ class SignedContractBillingListener implements IEventListener {
 		);
 
 	}//end bill()
-
-	/**
-	 * The id of the one CustomerMaster whose externalReference is the client, or ''.
-	 *
-	 * @param string $clientRef The pipelinq client id.
-	 *
-	 * @return string
-	 */
-	private function customerId(string $clientRef): string {
-		if ($clientRef === '') {
-			return '';
-		}
-
-		$register = RegisterSlug::fromConfig(config: $this->appConfig);
-		$found    = $this->objectService->setRegister($register)->setSchema('CustomerMaster')->findAll(
-			['filters' => ['externalReference' => $clientRef], 'limit' => 2]
-		);
-		if (count($found) !== 1) {
-			return '';
-		}
-
-		return ObjectIdentifier::resolve(saved: $found[0]);
-
-	}//end customerId()
 }//end class
