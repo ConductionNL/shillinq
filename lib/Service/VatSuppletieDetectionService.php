@@ -72,6 +72,7 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Util\ObjectIdentifier;
+use OCA\Shillinq\Util\ObjectRows;
 use OCA\Shillinq\Support\Cents;
 
 /**
@@ -649,10 +650,12 @@ class VatSuppletieDetectionService implements VatSuppletieDetectionServiceInterf
 			return [];
 		}
 
-		return $this->objectService
-			->setRegister($this->register())
-			->setSchema('VATLine')
-			->findAll(['filters' => ['returnId' => $originalReturnId]]);
+		return ObjectRows::all(
+			rows: $this->objectService
+				->setRegister($this->register())
+				->setSchema('VATLine')
+				->findAll(['filters' => ['returnId' => $originalReturnId]])
+		);
 
 	}//end returnLines()
 
