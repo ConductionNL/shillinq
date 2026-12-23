@@ -51,14 +51,14 @@ final class PurchaseInvoiceJournalPosting {
 	/**
 	 * Hold the object store and the posting context.
 	 *
-	 * @param ObjectServiceInterface $objectService The object store.
 	 * @param array<string,mixed>    $context       `register` and `accounts`: account numbers per role (payables).
+	 * @param ObjectServiceInterface $objectService The object store.
 	 *
 	 * @spec openspec/changes/ledger-booking-types/tasks.md#task-8
 	 */
 	public function __construct(
-		private readonly ObjectServiceInterface $objectService,
 		private readonly array $context,
+		private readonly ObjectServiceInterface $objectService,
 	) {
 	}//end __construct()
 
