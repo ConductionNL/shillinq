@@ -9150,7 +9150,18 @@ OC.L10N.register(
         "Purchased Hours": "Gekochte uren",
         "Total hours bought for a prepaid pool: the sum of its bundles. The remaining balance is purchasedHours plus openingBalanceHours adjustments minus drawn hours.": "Totaal aantal uren dat voor een prepaid pool is gekocht: de som van zijn bundels. Het resterende saldo is purchasedHours plus correcties uit openingBalanceHours min afgeboekte uren.",
         "Contracted seats": "Gecontracteerde licenties",
-        "Contracted storage": "Gecontracteerde opslag"
+        "Contracted storage": "Gecontracteerde opslag",
+        "COMPUTED. quantityOnHand - quantityReserved, materialised on every save by the expression in x-openregister-calculations; never written by a client.": "BEREKEND. quantityOnHand - quantityReserved, bij elke opslag vastgelegd door de expressie in x-openregister-calculations; nooit door een client geschreven.",
+        "How many users (licences) the subscription covers. The portal shows how many are still free.": "Hoeveel gebruikers (licenties) het abonnement dekt. Het portaal toont hoeveel er nog vrij zijn.",
+        "How much storage the subscription covers, in bytes. The portal shows the storage in use against it.": "Hoeveel opslag het abonnement dekt, in bytes. Het portaal zet de gebruikte opslag ertegenover.",
+        "Page limit": "Paginalimiet",
+        "Source cursor": "Broncursor",
+        "Source cursor reached": "Bereikte broncursor",
+        "Staging findings": "Bevindingen van de voorbereiding",
+        "The findings of the batch's last staging: severity, code, message and context per finding.": "De bevindingen van de laatste voorbereiding van de batch: ernst, code, melding en context per bevinding.",
+        "The highest accounting-source mutation id the batch's last staging read; a next batch starts after it. With sourceCursor it is the range the batch covers. Only for an accounting source.": "Het hoogste mutatie-id uit de boekhoudbron dat de laatste voorbereiding van de batch heeft gelezen; een volgende batch begint daarna. Samen met sourceCursor is dit het bereik dat de batch dekt. Alleen voor een boekhoudbron.",
+        "The highest accounting-source mutation id this batch already holds; the pull starts after it. Empty or 0 reads from the start. Only for an accounting source.": "Het hoogste mutatie-id uit de boekhoudbron dat deze batch al bevat; het ophalen begint daarna. Leeg of 0 leest vanaf het begin. Alleen voor een boekhoudbron.",
+        "The most mutations the batch reads. When set, the batch reads one page of at most this many mutations after its cursor and stops, so an operator can run a small first read; it is reported as incomplete when the source holds more. Empty reads the whole source page by page. Only for an accounting source.": "Het maximale aantal mutaties dat de batch leest. Als dit is ingesteld, leest de batch na zijn cursor één pagina van ten hoogste zoveel mutaties en stopt dan, zodat een beheerder eerst een kleine leesronde kan doen; de batch wordt als onvolledig gemeld als de bron meer bevat. Leeg leest de hele bron, pagina voor pagina. Alleen voor een boekhoudbron."
     },
     "nplurals=2; plural=(n != 1);"
 )
