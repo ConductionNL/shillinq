@@ -26,6 +26,8 @@ A `RetainerPool` MUST declare `poolKind`: `periodic` (the default, a retainer al
 - WHEN it is read
 - THEN its `poolKind` is `periodic` and its rollover and true-up behave as before
 
+@e2e exclude covered by tests/Unit/Service/PrepaidHourBundlesFragmentTest.php::testExistingPoolsStayPeriodic (phpunit)
+
 ### Requirement: REQ-RETN-014: Prepaid Balance and Low-Balance Signal
 
 The remaining hours of a prepaid pool MUST be `purchasedHours` minus the drawn hours of its materialized drawdowns. When the remaining hours are at or below `lowBalanceThresholdHours`, the pool MUST show a low-balance signal. A negative remaining balance (more booked than bought) MUST be shown, not clipped to zero. `openingBalanceHours` records the remaining hours a migration carried over and does not change the computed balance.

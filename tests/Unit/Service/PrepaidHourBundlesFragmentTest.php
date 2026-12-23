@@ -126,4 +126,26 @@ final class PrepaidHourBundlesFragmentTest extends TestCase {
 		self::assertSame('0.2.0', $schemas['RetainerPool']['version']);
 		self::assertSame('0.2.0', $schemas['RetainerDrawdown']['version']);
 	}//end testPrepaidPoolNeedsNoEndDateOrPrice()
+
+	/**
+	 * A pool without a poolKind reads as periodic, and the base properties, rollover and true-up schemas are untouched.
+	 *
+	 * @spec openspec/changes/prepaid-hour-bundles/specs/retainer-billing-management/spec.md#existing-pools-stay-periodic
+	 *
+	 * @return void
+	 */
+	public function testExistingPoolsStayPeriodic(): void {
+		// @e2e retainer-billing-management::existing-pools-stay-periodic
+		$base = $this->load('retainer-billing-engine.json')['components']['schemas'];
+		$merged = $this->merged();
+
+		self::assertSame('periodic', $merged['RetainerPool']['properties']['poolKind']['default']);
+		foreach ($base['RetainerPool']['properties'] as $name => $definition) {
+			self::assertSame($definition, $merged['RetainerPool']['properties'][$name], $name . ' is unchanged');
+		}
+
+		foreach (['RetainerRollover', 'RetainerTrueUp'] as $schema) {
+			self::assertSame($base[$schema], $merged[$schema], $schema . ' behaves as before');
+		}
+	}//end testExistingPoolsStayPeriodic()
 }//end class
