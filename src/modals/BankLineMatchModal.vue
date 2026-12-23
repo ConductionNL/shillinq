@@ -608,9 +608,10 @@ export default {
 		},
 
 		/**
-		 * The match request: the selected invoices, or the ledger booking.
+		 * The match request: the selected invoices, or the ledger booking (on a VAT code when one is chosen).
 		 *
 		 * @return {object}
+		 * @spec openspec/changes/ledger-booking-types/tasks.md#task-8
 		 */
 		matchBody() {
 			if (this.tab === 'invoices') {

@@ -146,17 +146,7 @@ class MatchPaymentPosting {
 	 */
 	private function postEntry(array $line, array $match, array $rows): string {
 		$matchKey = (string) ($match['matchId'] ?? ($match['id'] ?? ''));
-		$entry    = [
-			'journalNumber'    => 'PAY-'.substr(hash('sha256', $matchKey), 0, 12),
-			'entryDate'        => substr((string) ($line['valueDate'] ?? gmdate('Y-m-d')), 0, 10),
-			'description'      => (string) ($rows[0]['description'] ?? ''),
-			'lines'            => $rows,
-			'journalType'      => 'manual',
-			'sourceApp'        => 'bank',
-			'approvalState'    => 'not-required',
-			'administrationId' => (string) ($line['administrationId'] ?? ''),
-			'state'            => 'draft',
-		];
+		$entry    = $this->matches->bankJournalEntry(line: $line, lines: $rows, journalNumber: 'PAY-'.substr(hash('sha256', $matchKey), 0, 12));
 		$saved    = ObjectIdentifier::recordWithId(candidate: $this->scoped(schema: 'JournalEntry')->saveObject($entry));
 		$entryId  = (string) ($saved['id'] ?? '');
 		$this->transitions->run(objectId: $entryId, action: 'postDirect');

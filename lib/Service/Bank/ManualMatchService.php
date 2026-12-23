@@ -579,7 +579,7 @@ class ManualMatchService implements ManualMatchServiceInterface {
 	}//end codedLines()
 
 	/**
-	 * The JournalEntry payload for a bank line's balanced lines, in state draft.
+	 * The JournalEntry payload for a bank line's balanced lines, in state draft, numbered from the line.
 	 *
 	 * @param array<string,mixed>       $line  The bank line.
 	 * @param list<array<string,mixed>> $lines The balanced lines.
@@ -587,12 +587,27 @@ class ManualMatchService implements ManualMatchServiceInterface {
 	 * @return array<string,mixed>
 	 */
 	private function journalEntry(array $line, array $lines): array {
-		$description = (string)($lines[0]['description'] ?? '');
 		$lineKey = (string)($line['lineId'] ?? ($line['id'] ?? ''));
+		return $this->bankJournalEntry(line: $line, lines: $lines, journalNumber: 'BNK-' . substr(hash('sha256', $lineKey), 0, 12));
+
+	}//end journalEntry()
+
+	/**
+	 * The JournalEntry payload for a bank line's balanced lines, in state draft, under the given number.
+	 *
+	 * @param array<string,mixed>       $line          The bank line.
+	 * @param list<array<string,mixed>> $lines         The balanced lines.
+	 * @param string                    $journalNumber The entry's number.
+	 *
+	 * @return array<string,mixed>
+	 *
+	 * @spec openspec/changes/ledger-booking-types/tasks.md#task-8
+	 */
+	public function bankJournalEntry(array $line, array $lines, string $journalNumber): array {
 		return [
-			'journalNumber' => 'BNK-' . substr(hash('sha256', $lineKey), 0, 12),
+			'journalNumber' => $journalNumber,
 			'entryDate' => substr((string)($line['valueDate'] ?? gmdate('Y-m-d')), 0, 10),
-			'description' => $description,
+			'description' => (string)($lines[0]['description'] ?? ''),
 			'lines' => $lines,
 			'journalType' => 'manual',
 			// The bank ledger may post the VAT line it splits out
@@ -603,7 +618,7 @@ class ManualMatchService implements ManualMatchServiceInterface {
 			'state' => 'draft',
 		];
 
-	}//end journalEntry()
+	}//end bankJournalEntry()
 
 	/**
 	 * Split a gross amount into net and VAT at the given rate.

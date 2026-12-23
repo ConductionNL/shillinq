@@ -26,12 +26,12 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Lifecycle\Action;
 
-use DomainException;
-use OCA\OpenRegister\Lifecycle\LifecycleActionContext;
-use OCA\OpenRegister\Lifecycle\LifecycleActionInterface;
-use OCA\Shillinq\Kernel\Exception\ManualMatchRefusedException;
 use OCA\Shillinq\Service\Bank\MatchControlAccounts;
 use OCA\Shillinq\Service\Bank\MatchPaymentPosting;
+use OCA\Shillinq\Kernel\Exception\ManualMatchRefusedException;
+use OCA\OpenRegister\Lifecycle\LifecycleActionContext;
+use OCA\OpenRegister\Lifecycle\LifecycleActionInterface;
+use DomainException;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 
