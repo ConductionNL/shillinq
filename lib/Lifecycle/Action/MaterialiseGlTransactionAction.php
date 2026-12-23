@@ -218,6 +218,49 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 	}//end __construct()
 
 	/**
+	 * The source schema named in the parameters, refused when no posting is defined for it.
+	 *
+	 * @param array<string,mixed> $parameters The action parameters.
+	 *
+	 * @return string The supported source schema.
+	 *
+	 * @throws RuntimeException When the source schema has no posting.
+	 */
+	private function supportedSource(array $parameters): string {
+		$sourceSchema = (string)($parameters['sourceSchema'] ?? '');
+		if (in_array($sourceSchema, self::SUPPORTED_SOURCES, true) === false) {
+			throw new RuntimeException(
+				sprintf(
+					'This transition cannot post to the ledger yet: no posting is defined for "%s" (supported: %s).',
+					$sourceSchema,
+					implode(', ', self::SUPPORTED_SOURCES)
+				)
+			);
+		}
+
+		return $sourceSchema;
+	}//end supportedSource()
+
+	/**
+	 * The id of the source object, refused when it has none.
+	 *
+	 * @param array<string,mixed> $source The source object.
+	 * @param string              $schema The source schema, for the message.
+	 *
+	 * @return string The source id.
+	 *
+	 * @throws RuntimeException When the source has no id.
+	 */
+	private function sourceIdOf(array $source, string $schema): string {
+		$sourceId = (string)($source['id'] ?? ($source['@self']['id'] ?? ''));
+		if ($sourceId === '') {
+			throw new RuntimeException(sprintf('Cannot post a %s without an id.', $schema));
+		}
+
+		return $sourceId;
+	}//end sourceIdOf()
+
+	/**
 	 * Book the transitioning source into the ledger.
 	 *
 	 * @param LifecycleActionContext $context The transition; its objectData is the source after its state moved. Its
@@ -234,16 +277,7 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 		$objectData = $context->objectData;
 		$parameters = $context->parameters;
 
-		$sourceSchema = (string)($parameters['sourceSchema'] ?? '');
-		if (in_array($sourceSchema, self::SUPPORTED_SOURCES, true) === false) {
-			throw new RuntimeException(
-				sprintf(
-					'This transition cannot post to the ledger yet: no posting is defined for "%s" (supported: %s).',
-					$sourceSchema,
-					implode(', ', self::SUPPORTED_SOURCES)
-				)
-			);
-		}
+		$sourceSchema = $this->supportedSource(parameters: $parameters);
 
 		if ($sourceSchema === 'ExpenseClaimEntry' && $this->postsClaim(claim: $objectData, parameters: $parameters) === false) {
 			return $objectData;
@@ -256,11 +290,7 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 			);
 		}
 
-		$sourceId = (string)($objectData['id'] ?? ($objectData['@self']['id'] ?? ''));
-		if ($sourceId === '') {
-			throw new RuntimeException(sprintf('Cannot post a %s without an id.', $sourceSchema));
-		}
-
+		$sourceId = $this->sourceIdOf(source: $objectData, schema: $sourceSchema);
 		$sourceReference = $sourceSchema . ':' . $sourceId;
 		$existing = $this->findExistingTransaction(sourceReference: $sourceReference);
 		if ($existing !== '') {
@@ -1174,35 +1204,7 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 		$written = [];
 		try {
 			foreach ($lines as $index => $line) {
-				$row = [
-					'transactionId' => $transactionId,
-					'lineNumber' => ($index + 1),
-					'accountNumber' => (string)$line['accountNumber'],
-					'side' => (string)$line['side'],
-					'amount' => round(((int)$line['cents'] / 100), 2),
-					'currency' => (string)$header['currency'],
-					'periodId' => (string)$header['periodId'],
-					'administrationId' => (string)$header['administrationId'],
-					'description' => (string)($line['description'] ?? ''),
-				];
-				foreach (self::LINE_DIMENSIONS as $dimension) {
-					if (isset($line[$dimension]) === true) {
-						$row[$dimension] = (string)$line[$dimension];
-					}
-				}
-
-				foreach (['vatTariffCode', 'vatReturnBox', 'vatAmountKind', 'taxTreatment'] as $vatField) {
-					if (isset($line[$vatField]) === true) {
-						$row[$vatField] = (string)$line[$vatField];
-					}
-				}
-
-				$row = array_merge($row, TypedFxRate::columnsOf(line: $line));
-
-				if (isset($line['subLedgerType']) === true) {
-					$row['subLedgerType'] = (string)$line['subLedgerType'];
-					$row['subLedgerRef'] = (string)$line['subLedgerRef'];
-				}
+				$row = self::lineRow(line: $line, header: $header, context: ['transactionId' => $transactionId, 'lineNumber' => ($index + 1)]);
 
 				$written[] = $this->idOf(
 					saved: $this->objectService->saveObject(
@@ -1222,6 +1224,43 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 
 		return $transactionId;
 	}//end write()
+
+	/**
+	 * The GLLine row for one normalised line: the fixed columns, then each optional column the line carries.
+	 *
+	 * @param array<string,mixed> $line    The normalised line.
+	 * @param array<string,mixed> $header  The GLTransaction header.
+	 * @param array<string,mixed> $context The transaction id and the 1-based line number.
+	 *
+	 * @return array<string,mixed> The row to save.
+	 */
+	private static function lineRow(array $line, array $header, array $context): array {
+		$row = [
+			'transactionId' => $context['transactionId'],
+			'lineNumber' => $context['lineNumber'],
+			'accountNumber' => (string)$line['accountNumber'],
+			'side' => (string)$line['side'],
+			'amount' => round(((int)$line['cents'] / 100), 2),
+			'currency' => (string)$header['currency'],
+			'periodId' => (string)$header['periodId'],
+			'administrationId' => (string)$header['administrationId'],
+			'description' => (string)($line['description'] ?? ''),
+		];
+		foreach ([...self::LINE_DIMENSIONS, 'vatTariffCode', 'vatReturnBox', 'vatAmountKind', 'taxTreatment'] as $column) {
+			if (isset($line[$column]) === true) {
+				$row[$column] = (string)$line[$column];
+			}
+		}
+
+		$row = array_merge($row, TypedFxRate::columnsOf(line: $line));
+
+		if (isset($line['subLedgerType']) === true) {
+			$row['subLedgerType'] = (string)$line['subLedgerType'];
+			$row['subLedgerRef'] = (string)$line['subLedgerRef'];
+		}
+
+		return $row;
+	}//end lineRow()
 
 	/**
 	 * Remove a partially written transaction and its lines, best effort.

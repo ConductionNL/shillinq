@@ -342,14 +342,12 @@ class StatementCalculator {
 	 * @return array{result: float, accounts: array<string, array{net: float, credit: float, debit: float}>}
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-reporting-cash-flow-statement/tasks.md#task-2.1
-	 *
-	 * @SuppressWarnings(PHPMD.ElseExpression) Each branch is one kind of movement.
 	 */
 	public function cashFlowMovements(string $administrationId, string $from, string $to): array {
 		$result = 0.0;
 		$accounts = [];
 		foreach ($this->countingLines(administrationId: $administrationId) as $line) {
-			if ($line['closing'] === true || $line['date'] > $to || ($from !== '' && $line['date'] < $from)) {
+			if (self::outsideMovementWindow(line: $line, from: $from, to: $to) === true) {
 				continue;
 			}
 
@@ -358,15 +356,7 @@ class StatementCalculator {
 				continue;
 			}
 
-			$movement = ($accounts[$line['account']] ?? ['net' => 0.0, 'credit' => 0.0, 'debit' => 0.0]);
-			$movement['net'] += $line['amount'];
-			if ($line['amount'] >= 0.0) {
-				$movement['credit'] += $line['amount'];
-			} else {
-				$movement['debit'] -= $line['amount'];
-			}
-
-			$accounts[$line['account']] = $movement;
+			$accounts[$line['account']] = self::withMovement(movement: ($accounts[$line['account']] ?? null), amount: $line['amount']);
 		}
 
 		ksort($accounts, SORT_STRING);
@@ -381,6 +371,39 @@ class StatementCalculator {
 
 		return ['result' => self::round(value: $result), 'accounts' => $rounded];
 	}//end cashFlowMovements()
+
+	/**
+	 * Whether a ledger line is a closing entry or falls outside the from/to window.
+	 *
+	 * @param array{closing: bool, date: string} $line The ledger line.
+	 * @param string                             $from First posting date; empty for no lower bound.
+	 * @param string                             $to   Last posting date.
+	 *
+	 * @return bool True when the line is left out of a cash flow movement.
+	 */
+	private static function outsideMovementWindow(array $line, string $from, string $to): bool {
+		return $line['closing'] === true || $line['date'] > $to || ($from !== '' && $line['date'] < $from);
+	}//end outsideMovementWindow()
+
+	/**
+	 * An account's movement with one more line added: net, and credit or debit by sign.
+	 *
+	 * @param array{net: float, credit: float, debit: float}|null $movement The movement so far, null for a first line.
+	 * @param float                                               $amount   The line amount, credit positive.
+	 *
+	 * @return array{net: float, credit: float, debit: float}
+	 */
+	private static function withMovement(?array $movement, float $amount): array {
+		$movement ??= ['net' => 0.0, 'credit' => 0.0, 'debit' => 0.0];
+		$movement['net'] += $amount;
+		$side = 'debit';
+		if ($amount >= 0.0) {
+			$side = 'credit';
+		}
+
+		$movement[$side] += abs($amount);
+		return $movement;
+	}//end withMovement()
 
 	/**
 	 * The posted ledger lines behind one statement figure.
