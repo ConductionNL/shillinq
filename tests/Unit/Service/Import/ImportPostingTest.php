@@ -36,6 +36,7 @@ use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
 use OCA\Shillinq\Tests\Unit\Service\Support\ObjectEntityStub;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -56,6 +57,7 @@ use OCA\OpenRegister\Contract\ObjectSaveOptions as PublishedObjectSaveOptions;
  * @uses   \OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub
  * @uses   \OCA\Shillinq\Tests\Unit\Service\Support\ObjectEntityStub
  */
+#[UsesClass(\OCA\Shillinq\Service\Ledger\Booking\BookingConfiguration::class)]
 final class ImportPostingTest extends TestCase {
 
 	/**

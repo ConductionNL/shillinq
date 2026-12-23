@@ -65,6 +65,12 @@ use RuntimeException;
 #[UsesClass(VatCodeTable::class)]
 #[UsesClass(DeductibleShareSplitter::class)]
 #[UsesClass(VatLineStamper::class)]
+#[UsesClass(\OCA\Shillinq\Lifecycle\Action\MaterialiseGlTransactionAction::class)]
+#[UsesClass(\OCA\Shillinq\Service\Ledger\Booking\BookingType::class)]
+#[UsesClass(\OCA\Shillinq\Service\Ledger\Booking\JournalBalance::class)]
+#[UsesClass(\OCA\Shillinq\Service\Ledger\Booking\JournalPostings::class)]
+#[UsesClass(\OCA\Shillinq\Support\Cents::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
 final class PurchaseInvoiceJournalPostingTest extends TestCase {
 
 	/**
