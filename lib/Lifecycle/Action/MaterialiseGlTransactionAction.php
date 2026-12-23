@@ -94,7 +94,6 @@ use OCP\IAppConfig;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
-use OCA\Shillinq\Support\Cents;
 
 /**
  * Books a source document into one balanced, posted GLTransaction.
@@ -307,10 +306,10 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 			'ExpenseClaimEntry' => $this->expenseClaimPosting()->map(claim: $objectData, sourceId: $sourceId),
 			default => $this->mapApInvoice(invoice: $objectData, sourceId: $sourceId),
 		};
-		$lines = $this->normaliseLines(lines: $posting['lines']);
+		$lines = PostingLineBalance::normalise(lines: $posting['lines']);
 		$keepBalanced = (($parameters['keepBalanced'] ?? true) !== false);
 		if ($keepBalanced === true) {
-			$this->assertBalanced(lines: $lines, label: $posting['header']['description']);
+			PostingLineBalance::assertBalanced(lines: $lines, label: $posting['header']['description']);
 		}
 
 		$header = $this->postedHeader(header: $posting['header'], object: $objectData, sourceReference: $sourceReference);
@@ -454,7 +453,7 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 			$mapped = [
 				'accountNumber' => (string)($line['accountNumber'] ?? ''),
 				'side' => (string)($line['side'] ?? ''),
-				'cents' => $this->cents(amount: ($line['amount'] ?? 0)),
+				'cents' => PostingLineBalance::cents(amount: ($line['amount'] ?? 0)),
 				'description' => (string)($line['description'] ?? ($entry['description'] ?? '')),
 			];
 			// The line's cost centre, cost carrier and project reach the GL
@@ -549,7 +548,7 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 			[
 				'accountNumber' => $this->account(key: self::CFG_AR_CONTROL_ACCOUNT),
 				'side' => 'debit',
-				'cents' => $this->cents(amount: ($invoice['grossAmount'] ?? 0)),
+				'cents' => PostingLineBalance::cents(amount: ($invoice['grossAmount'] ?? 0)),
 				'description' => $label,
 				'subLedgerType' => 'ar',
 				'subLedgerRef' => $sourceId,
@@ -574,7 +573,7 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 		}
 
 		$groups = $this->applyVatBreakdown(groups: $groups, breakdown: (array)($invoice['vatBreakdown'] ?? []));
-		foreach ($vat->splitVat(groups: $groups, totalCents: $this->cents(amount: ($invoice['vatAmount'] ?? 0))) as $code => $cents) {
+		foreach ($vat->splitVat(groups: $groups, totalCents: PostingLineBalance::cents(amount: ($invoice['vatAmount'] ?? 0))) as $code => $cents) {
 			$lines[] = [
 				'accountNumber' => $this->account(key: self::CFG_OUTPUT_VAT_ACCOUNT),
 				'side' => 'credit',
@@ -624,7 +623,7 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 				amount: ($line['netAmount'] ?? 0),
 				description: (string)($line['itemName'] ?? $label)
 			) + $vat->stamp(code: $code, kind: 'base', purchase: false);
-			$base    = $this->cents(amount: ($line['netAmount'] ?? 0));
+			$base    = PostingLineBalance::cents(amount: ($line['netAmount'] ?? 0));
 			$groups  = $this->addToVatGroup(
 				groups: $groups,
 				line: ['code' => $code, 'base' => $base, 'vat' => $vat->vatCents(baseCents: $base, rate: ($line['vatRate'] ?? null))]
@@ -655,8 +654,8 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 		}
 
 		$documentLevel = [
-			$label . ' charges' => $this->cents(amount: ($invoice['chargesTotal'] ?? 0)),
-			$label . ' allowances' => -$this->cents(amount: ($invoice['allowancesTotal'] ?? 0)),
+			$label . ' charges' => PostingLineBalance::cents(amount: ($invoice['chargesTotal'] ?? 0)),
+			$label . ' allowances' => -PostingLineBalance::cents(amount: ($invoice['allowancesTotal'] ?? 0)),
 		];
 		$lines = [];
 		foreach ($documentLevel as $description => $cents) {
@@ -717,7 +716,7 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 		}//end foreach
 
 		// Input VAT per tariff, in box 5b (REQ-VBTW-004), less the VAT booked on private shares.
-		$inputVat = ($this->cents(amount: ($invoice['taxAmount'] ?? 0)) - $privateVat);
+		$inputVat = (PostingLineBalance::cents(amount: ($invoice['taxAmount'] ?? 0)) - $privateVat);
 		foreach ($vat->splitVat(groups: $groups, totalCents: $inputVat) as $code => $cents) {
 			$lines[] = [
 				'accountNumber' => $this->account(key: self::CFG_INPUT_VAT_ACCOUNT),
@@ -731,7 +730,7 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 		$lines[] = [
 			'accountNumber' => $this->account(key: self::CFG_AP_CONTROL_ACCOUNT),
 			'side' => 'credit',
-			'cents' => $this->cents(amount: ($invoice['totalAmount'] ?? 0)),
+			'cents' => PostingLineBalance::cents(amount: ($invoice['totalAmount'] ?? 0)),
 			'description' => $label,
 			'subLedgerType' => 'ap',
 			'subLedgerRef' => $sourceId,
@@ -762,7 +761,7 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 	private function apCostLine(array $line, string $label, DeductibleShareSplitter $shares): array {
 		$vat      = $this->vatStamper();
 		$code     = $vat->purchaseTariff(line: $line);
-		$cents    = $this->cents(amount: ($line['amount'] ?? 0));
+		$cents    = PostingLineBalance::cents(amount: ($line['amount'] ?? 0));
 		$vatCents = null;
 		if ($vat->isReverseCharge(code: $code) === false) {
 			$vatCents = $vat->vatCents(baseCents: $cents, rate: $vat->ratePercentage(code: $code));
@@ -863,7 +862,11 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 		}
 
 		if ($booking['keepBalanced'] === true) {
-			$this->assertBalancedInBase(lines: $booking['lines'], label: (string)$booking['header']['description']);
+			PostingLineBalance::assertBalancedInBase(
+				lines: $booking['lines'],
+				label: (string)$booking['header']['description'],
+				base: $this->booking['base']
+			);
 		}
 
 		$booking['header']['currency'] = $base;
@@ -969,46 +972,6 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 	}//end typedRate()
 
 	/**
-	 * Refuse when the base amounts no longer balance after rounding, naming the difference.
-	 *
-	 * @param array<int,array<string,mixed>> $lines The lines in base cents.
-	 * @param string                         $label The posting's description.
-	 *
-	 * @return void
-	 *
-	 * @throws RuntimeException When debit and credit differ.
-	 *
-	 * @spec openspec/changes/archive/2026-11-24-banking-fx-at-booking/tasks.md#task-2.1
-	 */
-	private function assertBalancedInBase(array $lines, string $label): void {
-		$debit  = 0;
-		$credit = 0;
-		foreach ($lines as $line) {
-			if ($line['side'] === 'debit') {
-				$debit += (int)$line['cents'];
-				continue;
-			}
-
-			$credit += (int)$line['cents'];
-		}
-
-		if ($debit !== $credit) {
-			throw new RuntimeException(
-				sprintf(
-					'%s does not balance in %s after booking at the exchange rate: debit %.2f, credit %.2f, difference %.2f. '
-					. 'Type the rate on the lines or correct the amounts.',
-					$label,
-					$this->booking['base'],
-					($debit / 100),
-					($credit / 100),
-					(abs($debit - $credit) / 100)
-				)
-			);
-		}
-
-	}//end assertBalancedInBase()
-
-	/**
 	 * The booking-date rate resolver, built on first use when not injected.
 	 *
 	 * @return FxAtBookingResolver
@@ -1080,7 +1043,7 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 
 			$code = $this->vatStamper()->saleTariff(line: ['vatCategory' => ($group['category'] ?? ''), 'vatRate' => ($group['rate'] ?? null)]);
 			if ($code !== '' && isset($groups[$code]) === true) {
-				$charged[$code] = (($charged[$code] ?? 0) + $this->cents(amount: ($group['taxAmount'] ?? 0)));
+				$charged[$code] = (($charged[$code] ?? 0) + PostingLineBalance::cents(amount: ($group['taxAmount'] ?? 0)));
 			}
 		}
 
@@ -1104,80 +1067,10 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 		return [
 			'accountNumber' => $account,
 			'side' => 'credit',
-			'cents' => $this->cents(amount: $amount),
+			'cents' => PostingLineBalance::cents(amount: $amount),
 			'description' => $description,
 		];
 	}//end revenueLine()
-
-	/**
-	 * Drop zero lines and turn a negative amount into a positive one on the
-	 * other side, so every written GLLine carries a positive amount.
-	 *
-	 * @param list<array<string,mixed>> $lines The mapped lines.
-	 *
-	 * @return list<array<string,mixed>>
-	 */
-	private function normaliseLines(array $lines): array {
-		$out = [];
-		foreach ($lines as $line) {
-			$cents = (int)$line['cents'];
-			if ($cents === 0) {
-				continue;
-			}
-
-			if (in_array($line['side'], ['debit', 'credit'], true) === false) {
-				throw new RuntimeException(sprintf('A posting line has side "%s"; it must be debit or credit.', (string)$line['side']));
-			}
-
-			if ((string)$line['accountNumber'] === '') {
-				throw new RuntimeException('A posting line has no account number.');
-			}
-
-			if ($cents < 0) {
-				$line['side'] = self::OPPOSITE_SIDE[$line['side']];
-				$cents = -$cents;
-			}
-
-			$line['cents'] = $cents;
-			$out[] = $line;
-		}
-
-		return $out;
-	}//end normaliseLines()
-
-	/**
-	 * Refuse a posting whose debits and credits differ, or that is empty.
-	 *
-	 * @param list<array<string,mixed>> $lines The normalised lines.
-	 * @param string $label What is being posted, for the message.
-	 *
-	 * @return void
-	 *
-	 * @throws RuntimeException When the posting does not balance.
-	 */
-	private function assertBalanced(array $lines, string $label): void {
-		$debit = 0;
-		$credit = 0;
-		foreach ($lines as $line) {
-			if ($line['side'] === 'debit') {
-				$debit += (int)$line['cents'];
-				continue;
-			}
-
-			$credit += (int)$line['cents'];
-		}
-
-		if ($debit === 0 || $debit !== $credit) {
-			throw new RuntimeException(
-				sprintf(
-					'%s is not balanced and was not posted: debit %.2f, credit %.2f.',
-					$label,
-					($debit / 100),
-					($credit / 100)
-				)
-			);
-		}
-	}//end assertBalanced()
 
 	/**
 	 * Write the transaction and its lines; undo the header when a line fails,
@@ -1338,21 +1231,6 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 
 		return date('Y-m');
 	}//end periodId()
-
-	/**
-	 * An amount in euros as integer cents.
-	 *
-	 * @param mixed $amount The amount.
-	 *
-	 * @return int
-	 */
-	private function cents(mixed $amount): int {
-		if (is_numeric($amount) === false) {
-			return 0;
-		}
-
-		return Cents::fromEuros(amount: $amount);
-	}//end cents()
 
 	/**
 	 * The id of a saved or found object.

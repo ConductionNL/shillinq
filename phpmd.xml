@@ -53,6 +53,10 @@
         or an injected dependency, that claim becomes false and this entry must
         be removed rather than kept — check it before trusting this line.
 
+        (g2) Lifecycle\Action\PostingLineBalance is a pure function of its arguments on the same
+        testable claim as (f): NO constructor, NO properties, NO collaborators.
+        Remove this entry if that stops being true.
+
         (g) LinkedObjectReferences is a pure function of its argument on the
         same testable claim as (f): NO constructor, NO properties, NO
         collaborators. Remove this entry if that stops being true.
@@ -147,6 +151,7 @@
                 OCA\Shillinq\Util\ObjectIdentifier,
                 OCA\Shillinq\Util\RawPayloadText,
                 OCA\Shillinq\Util\ObjectRows,
+                OCA\Shillinq\Lifecycle\Action\PostingLineBalance,
                 OCA\Shillinq\Util\LinkedObjectReferences,
                 OCA\Shillinq\Standards\Checks\CheckFields,
                 OCA\Shillinq\Standards\Checks\TailCheckValues,
