@@ -40,6 +40,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Listener\SignedContractBillingListener;
 use OCA\Shillinq\Service\Billing\ContractBillingPlan;
 use OCA\Shillinq\Service\Billing\ContractCustomers;
+use OCA\Shillinq\Service\Billing\ContractInvoiceContext;
 use OCA\Shillinq\Service\Billing\ContractInvoices;
 use OCA\Shillinq\Service\Billing\ContractInvoiceWriter;
 use OCA\Shillinq\Util\ObjectIdentifier;
@@ -71,6 +72,13 @@ class ContractYearlyBillingJob extends TimedJob {
 	 * @var int
 	 */
 	public const PAGE_SIZE = 200;
+
+	/**
+	 * The warning when one contract's yearly invoice could not be written.
+	 *
+	 * @var string
+	 */
+	private const NOT_BILLED = 'Shillinq: one contract could not be billed for the year';
 
 	/**
 	 * Constructor.
@@ -117,6 +125,17 @@ class ContractYearlyBillingJob extends TimedJob {
 			return;
 		}
 
+		$this->logger->info('Shillinq: yearly contract billing finished', ['contracts' => $this->billAll(today: $today)]);
+	}//end run()
+
+	/**
+	 * Bill every active contract, page by page.
+	 *
+	 * @param DateTimeImmutable $today The billing day.
+	 *
+	 * @return int How many contracts got their yearly invoice.
+	 */
+	private function billAll(DateTimeImmutable $today): int {
 		$billed = 0;
 		$offset = 0;
 		do {
@@ -129,8 +148,8 @@ class ContractYearlyBillingJob extends TimedJob {
 			$full    = count($rows) === self::PAGE_SIZE;
 		} while ($full === true);
 
-		$this->logger->info('Shillinq: yearly contract billing finished', ['contracts' => $billed]);
-	}//end run()
+		return $billed;
+	}//end billAll()
 
 	/**
 	 * One page of active pipelinq contracts, or [] after logging a failed read.
@@ -156,64 +175,64 @@ class ContractYearlyBillingJob extends TimedJob {
 	}//end contracts()
 
 	/**
-	 * Draft one contract's yearly invoice: 1 when one was written or found, else 0.
+	 * Draft one contract's yearly invoice; 1 when it was written, else 0.
 	 *
-	 * One contract that cannot be billed must not stop the rest.
-	 *
-	 * @param mixed             $row   One contract row from the store.
+	 * @param mixed             $row   The contract row.
 	 * @param DateTimeImmutable $today The billing day.
 	 *
 	 * @return int
 	 */
 	private function billed(mixed $row, DateTimeImmutable $today): int {
-		$contract = self::data(row: $row);
-		if ((string) ($contract['sourceQuoteRef'] ?? '') === '') {
-			return 0;
-		}
-
-		$contractId = ObjectIdentifier::resolve(saved: $row);
-		$customerId = $this->customers->idFor(clientRef: (string) ($contract['clientRef'] ?? ''));
-		if ($contractId === '' || $customerId === '') {
-			$this->logger->warning('Shillinq: yearly contract billing found no single customer', ['contract' => $contractId]);
+		$invoice = $this->yearlyInvoice(row: $row, today: $today);
+		if ($invoice === null) {
 			return 0;
 		}
 
 		try {
-			$invoice = ContractInvoices::yearly(contract: $contract, contractId: $contractId, customerId: $customerId, today: $today);
-			if ($invoice === null) {
-				return 0;
-			}
-
 			$this->writer->write(invoices: [$invoice]);
 			return 1;
 		} catch (Throwable $e) {
-			$this->logger->warning(
-				'Shillinq: one contract could not be billed for the year',
-				['contract' => $contractId, 'exception' => $e->getMessage()]
-			);
+			$this->logger->warning(self::NOT_BILLED, ['contract' => ObjectIdentifier::resolve(saved: $row), 'exception' => $e->getMessage()]);
 			return 0;
 		}
 	}//end billed()
 
 	/**
-	 * The contract's data from a store row (an entity or an array).
+	 * The yearly invoice of a billable contract with a single customer; null otherwise.
 	 *
-	 * @param mixed $row One row from the store.
+	 * @param mixed             $row   The contract row.
+	 * @param DateTimeImmutable $today The billing day.
 	 *
-	 * @return array<string, mixed>
+	 * @return array<string, mixed>|null
 	 */
-	private static function data(mixed $row): array {
-		if (is_array($row) === true) {
-			return $row;
+	private function yearlyInvoice(mixed $row, DateTimeImmutable $today): ?array {
+		$contract = ContractCustomers::dataOf(row: $row);
+		$context  = $this->contextFor(row: $row, contract: $contract);
+		if ($context === null) {
+			return null;
 		}
 
-		if (is_object($row) === true && method_exists($row, 'getObject') === true) {
-			$data = $row->getObject();
-			if (is_array($data) === true) {
-				return $data;
-			}
+		return (new ContractInvoices(context: $context))->yearly(contract: $contract, today: $today);
+	}//end yearlyInvoice()
+
+	/**
+	 * The invoice context of a billable contract; null, with a warning when no single customer matches.
+	 *
+	 * @param mixed                $row      The contract row.
+	 * @param array<string, mixed> $contract Its data.
+	 *
+	 * @return ContractInvoiceContext|null
+	 */
+	private function contextFor(mixed $row, array $contract): ?ContractInvoiceContext {
+		if (ContractCustomers::billable(contract: $contract) === false) {
+			return null;
 		}
 
-		return [];
-	}//end data()
+		$context = $this->customers->contextFor(row: $row, billingDay: $this->plan->billingDay());
+		if ($context === null) {
+			$this->logger->warning('Shillinq: yearly contract billing found no single customer', ['contract' => ObjectIdentifier::resolve(saved: $row)]);
+		}
+
+		return $context;
+	}//end contextFor()
 }//end class

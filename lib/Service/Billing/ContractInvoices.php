@@ -72,29 +72,33 @@ class ContractInvoices {
 	];
 
 	/**
+	 * Constructor.
+	 *
+	 * @param ContractInvoiceContext $context The contract id, customer and billing day.
+	 */
+	public function __construct(
+		private readonly ContractInvoiceContext $context,
+	) {
+	}//end __construct()
+
+	/**
 	 * The invoices a contract gets when it is signed.
 	 *
-	 * @param array<string, mixed>  $contract   The salesContract.
-	 * @param string                $contractId Its id.
-	 * @param string                $customerId The customer billed.
-	 * @param array{0: int, 1: int} $billingDay The yearly billing day.
+	 * @param array<string, mixed> $contract The salesContract.
 	 *
 	 * @return list<array<string, mixed>> The ARInvoice payloads; none for a contract without a signing date.
 	 *
 	 * @spec openspec/specs/recurring-invoicing/spec.md
 	 */
-	public static function atSigning(array $contract, string $contractId, string $customerId, array $billingDay): array {
+	public function atSigning(array $contract): array {
 		$signedAt = self::date(value: (string) ($contract['signedAt'] ?? ''));
-		if ($signedAt === null || $contractId === '') {
+		if ($signedAt === null || $this->context->contractId === '') {
 			return [];
 		}
 
-		$plan = ContractBillingPlan::atSigning(contract: $contract, billingDay: $billingDay);
-
 		$invoices = [];
-		foreach ($plan as $entry) {
-			$ids        = ['contract' => $contractId, 'customer' => $customerId];
-			$invoices[] = self::payload(contract: $contract, ids: $ids, entry: $entry, invoiceDate: $signedAt);
+		foreach (ContractBillingPlan::atSigning(contract: $contract, billingDay: $this->context->billingDay) as $entry) {
+			$invoices[] = $this->payload(contract: $contract, entry: ['invoiceDate' => $signedAt] + $entry);
 		}
 
 		return $invoices;
@@ -105,23 +109,21 @@ class ContractInvoices {
 	 *
 	 * Null for a contract without a monthly price, or one that is not active.
 	 *
-	 * @param array<string, mixed> $contract   The salesContract.
-	 * @param string               $contractId Its id.
-	 * @param string               $customerId The customer billed.
-	 * @param DateTimeImmutable    $today      The billing day.
+	 * @param array<string, mixed> $contract The salesContract.
+	 * @param DateTimeImmutable    $today    The billing day.
 	 *
 	 * @return array<string, mixed>|null The ARInvoice payload.
 	 *
 	 * @spec openspec/specs/recurring-invoicing/spec.md
 	 */
-	public static function yearly(array $contract, string $contractId, string $customerId, DateTimeImmutable $today): ?array {
+	public function yearly(array $contract, DateTimeImmutable $today): ?array {
 		$monthly = (float) ($contract['valuePerInterval'] ?? 0);
-		if ($monthly <= 0.0 || $contractId === '' || ($contract['status'] ?? 'active') !== 'active') {
+		if ($monthly <= 0.0 || $this->context->contractId === '' || ($contract['status'] ?? 'active') !== 'active') {
 			return null;
 		}
 
 		$entry = ContractBillingPlan::year(year: ((int) $today->format('Y') + 1), monthly: $monthly);
-		return self::payload(contract: $contract, ids: ['contract' => $contractId, 'customer' => $customerId], entry: $entry, invoiceDate: $today);
+		return $this->payload(contract: $contract, entry: ['invoiceDate' => $today] + $entry);
 	}//end yearly()
 
 	/**
@@ -146,23 +148,63 @@ class ContractInvoices {
 	/**
 	 * The draft ARInvoice of one plan entry.
 	 *
-	 * @param array<string, mixed>                       $contract    The contract.
-	 * @param array{contract: string, customer: string}  $ids         The contract and customer ids.
-	 * @param array<string, mixed>                       $entry       The plan entry.
-	 * @param DateTimeImmutable                          $invoiceDate The invoice date.
+	 * @param array<string, mixed> $contract The contract.
+	 * @param array<string, mixed> $entry    The plan entry, with its invoiceDate.
 	 *
 	 * @return array<string, mixed> The payload.
 	 */
-	private static function payload(array $contract, array $ids, array $entry, DateTimeImmutable $invoiceDate): array {
+	private function payload(array $contract, array $entry): array {
+		$line = self::line(contract: $contract, entry: $entry);
+		return $this->header(contract: $contract, entry: $entry) + self::amounts(line: $line) + ['invoiceLines' => [$line]];
+	}//end payload()
+
+	/**
+	 * The number, dates, customer and state of a plan entry's invoice.
+	 *
+	 * @param array<string, mixed> $contract The contract.
+	 * @param array<string, mixed> $entry    The plan entry, with its invoiceDate.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function header(array $contract, array $entry): array {
+		$date = $entry['invoiceDate'];
+		return [
+			'invoiceNumber'  => self::number(contractId: $this->context->contractId, entry: $entry),
+			'periodId'       => $date->format('Y-m'),
+			'billingPeriod'  => substr((string) $entry['periodStart'], 0, 7),
+			'customerId'     => $this->context->customerId,
+			'invoiceDate'    => $date->format('Y-m-d'),
+			'dueDate'        => $date->modify('+'.self::termDays(contract: $contract).' days')->format('Y-m-d'),
+			'currency'       => (string) ($contract['currency'] ?? 'EUR'),
+			'lifecycleState' => 'draft',
+		];
+	}//end header()
+
+	/**
+	 * The net, VAT and gross amounts of an invoice with one line.
+	 *
+	 * @param array<string, mixed> $line The line.
+	 *
+	 * @return array{netAmount: float, vatAmount: float, grossAmount: float}
+	 */
+	private static function amounts(array $line): array {
+		$net = (float) $line['netAmount'];
+		$vat = round($net * (int) $line['vatRate'] / 100, 2);
+		return ['netAmount' => $net, 'vatAmount' => $vat, 'grossAmount' => round($net + $vat, 2)];
+	}//end amounts()
+
+	/**
+	 * The one invoice line of a plan entry.
+	 *
+	 * @param array<string, mixed> $contract The contract.
+	 * @param array<string, mixed> $entry    The plan entry.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function line(array $contract, array $entry): array {
 		$rate = (int) ($contract['vatRate'] ?? self::DEFAULT_VAT_RATE);
 		$net  = round((float) $entry['amount'], 2);
-		$vat  = round($net * $rate / 100, 2);
-		$term = (int) ($contract['paymentTermDays'] ?? self::DEFAULT_TERM_DAYS);
-		if ($term < 0) {
-			$term = self::DEFAULT_TERM_DAYS;
-		}
-
-		$line = [
+		return [
 			'lineId'      => '1',
 			'itemName'    => self::lineText(contract: $contract, entry: $entry),
 			'quantity'    => 1.0,
@@ -171,25 +213,35 @@ class ContractInvoices {
 			'netAmount'   => $net,
 			'vatRate'     => $rate,
 			'vatCategory' => self::vatCategory(rate: $rate),
-			'periodStart' => (string) $entry['periodStart'],
-			'periodEnd'   => (string) $entry['periodEnd'],
-		];
+		] + self::period(entry: $entry);
+	}//end line()
 
-		return [
-			'invoiceNumber'  => self::number(contractId: $ids['contract'], entry: $entry),
-			'periodId'       => $invoiceDate->format('Y-m'),
-			'billingPeriod'  => substr((string) $entry['periodStart'], 0, 7),
-			'customerId'     => $ids['customer'],
-			'invoiceDate'    => $invoiceDate->format('Y-m-d'),
-			'dueDate'        => $invoiceDate->modify('+'.$term.' days')->format('Y-m-d'),
-			'currency'       => (string) ($contract['currency'] ?? 'EUR'),
-			'netAmount'      => $net,
-			'vatAmount'      => $vat,
-			'grossAmount'    => round($net + $vat, 2),
-			'lifecycleState' => 'draft',
-			'invoiceLines'   => [$line],
-		];
-	}//end payload()
+	/**
+	 * The period a plan entry bills.
+	 *
+	 * @param array<string, mixed> $entry The plan entry.
+	 *
+	 * @return array{periodStart: string, periodEnd: string}
+	 */
+	private static function period(array $entry): array {
+		return ['periodStart' => (string) $entry['periodStart'], 'periodEnd' => (string) $entry['periodEnd']];
+	}//end period()
+
+	/**
+	 * The payment term in days: the contract's own, else 14.
+	 *
+	 * @param array<string, mixed> $contract The contract.
+	 *
+	 * @return int
+	 */
+	private static function termDays(array $contract): int {
+		$term = (int) ($contract['paymentTermDays'] ?? self::DEFAULT_TERM_DAYS);
+		if ($term < 0) {
+			return self::DEFAULT_TERM_DAYS;
+		}
+
+		return $term;
+	}//end termDays()
 
 	/**
 	 * The line text of a plan entry, with the strip card's validity when it has one.

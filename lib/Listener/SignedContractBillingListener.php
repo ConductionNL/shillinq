@@ -10,7 +10,7 @@
  * QuoteContract::make, sourceQuoteRef set). When that contract is created,
  * this listener drafts its signing invoices: the one-off lines, hosting for
  * the rest of the signing year and, on or after the billing day, the next
- * year ({@see ContractInvoices::atSigning()}).
+ * year ({@see ContractInvoices::atSigning()} on an instance).
  *
  * The customer billed is the one CustomerMaster whose externalReference is the
  * contract's clientRef, the same link BillablePeriodInvoiceService uses for
@@ -75,6 +75,20 @@ class SignedContractBillingListener implements IEventListener {
 	public const SOURCE_SCHEMA = 'salesContract';
 
 	/**
+	 * The log line when a contract's signing invoices are drafted.
+	 *
+	 * @var string
+	 */
+	private const DRAFTED = 'SignedContractBillingListener: signing invoices drafted';
+
+	/**
+	 * The warning when no single customer matches.
+	 *
+	 * @var string
+	 */
+	private const NO_CUSTOMER = 'SignedContractBillingListener: no single customer has the clientRef as externalReference, not billed';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ListenerSchemaResolverInterface $schemaResolver Resolves the entity's register and schema.
@@ -104,22 +118,12 @@ class SignedContractBillingListener implements IEventListener {
 	 * @spec openspec/specs/recurring-invoicing/spec.md
 	 */
 	public function handle(Event $event): void {
-		if (($event instanceof ObjectCreatedEvent) === false) {
-			return;
-		}
-
-		$entity = $event->getObject();
-		if ($this->schemaResolver->matchesRegisterAndSchema(
-			entity: $entity,
-			registerSlug: self::SOURCE_REGISTER,
-			schemaSlug: self::SOURCE_SCHEMA
-		) === false
-		) {
+		if (($event instanceof ObjectCreatedEvent) === false || $this->isContract(entity: $event->getObject()) === false) {
 			return;
 		}
 
 		try {
-			$this->bill(entity: $entity);
+			$this->bill(entity: $event->getObject());
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'SignedContractBillingListener: signing invoices not drafted (fail-soft)',
@@ -130,6 +134,21 @@ class SignedContractBillingListener implements IEventListener {
 	}//end handle()
 
 	/**
+	 * Whether the entity is a pipelinq salesContract.
+	 *
+	 * @param object $entity The created object.
+	 *
+	 * @return bool
+	 */
+	private function isContract(object $entity): bool {
+		return $this->schemaResolver->matchesRegisterAndSchema(
+			entity: $entity,
+			registerSlug: self::SOURCE_REGISTER,
+			schemaSlug: self::SOURCE_SCHEMA
+		);
+	}//end isContract()
+
+	/**
 	 * Draft the invoices of one signed contract.
 	 *
 	 * @param object $entity The contract entity.
@@ -137,35 +156,19 @@ class SignedContractBillingListener implements IEventListener {
 	 * @return void
 	 */
 	private function bill(object $entity): void {
-		$contract = $entity->getObject();
-		if (is_array($contract) === false || (string) ($contract['sourceQuoteRef'] ?? '') === '') {
+		$contract = ContractCustomers::dataOf(row: $entity);
+		if (ContractCustomers::billable(contract: $contract) === false) {
 			return;
 		}
 
-		$contractId = ObjectIdentifier::resolve(saved: $entity);
-		$clientRef  = (string) ($contract['clientRef'] ?? '');
-		$customerId = $this->customers->idFor(clientRef: $clientRef);
-		if ($contractId === '' || $customerId === '') {
-			$this->logger->warning(
-				'SignedContractBillingListener: no single shillinq customer has externalReference "'.$clientRef.'", contract not billed',
-				['contract' => $contractId]
-			);
+		$context = $this->customers->contextFor(row: $entity, billingDay: $this->plan->billingDay());
+		if ($context === null) {
+			$this->logger->warning(self::NO_CUSTOMER, ['contract' => ObjectIdentifier::resolve(saved: $entity), 'client' => $contract['clientRef'] ?? '']);
 			return;
 		}
 
-		$written = $this->writer->write(
-			invoices: ContractInvoices::atSigning(
-				contract: $contract,
-				contractId: $contractId,
-				customerId: $customerId,
-				billingDay: $this->plan->billingDay()
-			)
-		);
-
-		$this->logger->info(
-			'SignedContractBillingListener: signing invoices drafted',
-			['contract' => $contractId, 'invoices' => array_keys($written)]
-		);
+		$written = $this->writer->write(invoices: (new ContractInvoices(context: $context))->atSigning(contract: $contract));
+		$this->logger->info(self::DRAFTED, ['contract' => $context->contractId, 'invoices' => array_keys($written)]);
 
 	}//end bill()
 }//end class

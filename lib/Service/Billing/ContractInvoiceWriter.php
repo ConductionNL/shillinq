@@ -67,30 +67,53 @@ class ContractInvoiceWriter {
 		$written  = [];
 		foreach ($invoices as $invoice) {
 			$number = (string) ($invoice['invoiceNumber'] ?? '');
-			if ($number === '') {
-				continue;
+			if ($number !== '') {
+				$written[$number] = $this->writeOnce(register: $register, invoice: $invoice);
 			}
-
-			$existing = $this->existing(register: $register, number: $number);
-			if ($existing !== '') {
-				$written[$number] = $existing;
-				continue;
-			}
-
-			$saved = $this->objectService->saveObject(
-				object: $invoice,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: 'ARInvoice'))
-			);
-			$id    = ObjectIdentifier::resolve(saved: $saved);
-			if ($id === '') {
-				throw new RuntimeException('The contract invoice '.$number.' was saved but OpenRegister answered without an id.');
-			}
-
-			$written[$number] = $id;
-		}//end foreach
+		}
 
 		return $written;
 	}//end write()
+
+	/**
+	 * The id of the invoice with this payload's number: the existing one, or the one written now.
+	 *
+	 * @param string               $register The register slug.
+	 * @param array<string, mixed> $invoice  The payload, with its invoiceNumber.
+	 *
+	 * @return string
+	 */
+	private function writeOnce(string $register, array $invoice): string {
+		$existing = $this->existing(register: $register, number: (string) $invoice['invoiceNumber']);
+		if ($existing !== '') {
+			return $existing;
+		}
+
+		return $this->save(register: $register, invoice: $invoice);
+	}//end writeOnce()
+
+	/**
+	 * Save a new invoice and answer its id.
+	 *
+	 * @param string               $register The register slug.
+	 * @param array<string, mixed> $invoice  The payload.
+	 *
+	 * @return string
+	 *
+	 * @throws RuntimeException When OpenRegister saves the invoice without an id.
+	 */
+	private function save(string $register, array $invoice): string {
+		$saved = $this->objectService->saveObject(
+			object: $invoice,
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: 'ARInvoice'))
+		);
+		$id    = ObjectIdentifier::resolve(saved: $saved);
+		if ($id === '') {
+			throw new RuntimeException('The contract invoice '.$invoice['invoiceNumber'].' was saved but OpenRegister answered without an id.');
+		}
+
+		return $id;
+	}//end save()
 
 	/**
 	 * The id of the invoice that already has this number, or ''.
@@ -103,19 +126,31 @@ class ContractInvoiceWriter {
 	private function existing(string $register, string $number): string {
 		$found = $this->objectService->setRegister($register)->setSchema('ARInvoice')->findAll(['filters' => ['invoiceNumber' => $number], 'limit' => 5]);
 		foreach ($found as $row) {
-			$data = $row;
-			if (is_object($row) === true && method_exists($row, 'getObject') === true) {
-				$data = (array) $row->getObject();
-			}
-
-			if (is_array($data) === true && (string) ($data['invoiceNumber'] ?? '') === $number) {
-				$id = ObjectIdentifier::resolve(saved: $row);
-				if ($id !== '') {
-					return $id;
-				}
+			$id = ObjectIdentifier::resolve(saved: $row);
+			if ($id !== '' && self::numberOf(row: $row) === $number) {
+				return $id;
 			}
 		}
 
 		return '';
 	}//end existing()
+
+	/**
+	 * The invoice number of a found row, array or entity.
+	 *
+	 * @param mixed $row The row.
+	 *
+	 * @return string
+	 */
+	private static function numberOf(mixed $row): string {
+		if (is_object($row) === true && method_exists($row, 'getObject') === true) {
+			$row = $row->getObject();
+		}
+
+		if (is_array($row) === false) {
+			return '';
+		}
+
+		return (string) ($row['invoiceNumber'] ?? '');
+	}//end numberOf()
 }//end class

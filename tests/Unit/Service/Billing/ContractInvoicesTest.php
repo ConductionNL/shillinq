@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Service\Billing;
 
 use DateTimeImmutable;
+use OCA\Shillinq\Service\Billing\ContractInvoiceContext;
 use OCA\Shillinq\Service\Billing\ContractInvoices;
 use PHPUnit\Framework\TestCase;
 
@@ -48,7 +49,7 @@ final class ContractInvoicesTest extends TestCase {
 	public function testHostingSignedInMarchGetsImplementationAndTenMonths(): void {
 		$contract = ['title' => 'Hosting', 'signedAt' => '2026-03-15T14:00:00+01:00', 'valuePerInterval' => 100.0, 'oneOffValue' => 2500.0, 'quoteKind' => 'hosting'];
 
-		$invoices = ContractInvoices::atSigning($contract, self::ID, 'cust-1', [12, 1]);
+		$invoices = self::invoices(self::ID, 'cust-1')->atSigning($contract);
 
 		$this->assertCount(2, $invoices);
 		$this->assertSame('CON-1A2B3C4D-ONEOFF-202603', $invoices[0]['invoiceNumber']);
@@ -72,7 +73,7 @@ final class ContractInvoicesTest extends TestCase {
 	public function testSignedInDecemberAlsoBillsTheNextYear(): void {
 		$contract = ['signedAt' => '2026-12-10', 'valuePerInterval' => 100.0, 'quoteKind' => 'hosting'];
 
-		$invoices = ContractInvoices::atSigning($contract, self::ID, 'cust-1', [12, 1]);
+		$invoices = self::invoices(self::ID, 'cust-1')->atSigning($contract);
 
 		$this->assertSame(['CON-1A2B3C4D-RESTOFYEAR-202612', 'CON-1A2B3C4D-NEXTYEAR-202701'], array_column($invoices, 'invoiceNumber'));
 		$this->assertSame(1200.0, $invoices[1]['netAmount']);
@@ -87,7 +88,7 @@ final class ContractInvoicesTest extends TestCase {
 	public function testAFreeHostingContractGetsAZeroInvoice(): void {
 		$contract = ['signedAt' => '2026-12-23', 'valuePerInterval' => 0, 'quoteKind' => 'hosting'];
 
-		$invoices = ContractInvoices::atSigning($contract, self::ID, 'cust-1', [12, 1]);
+		$invoices = self::invoices(self::ID, 'cust-1')->atSigning($contract);
 
 		$this->assertSame([0.0, 0.0], array_column($invoices, 'grossAmount'));
 	}//end testAFreeHostingContractGetsAZeroInvoice()
@@ -98,8 +99,8 @@ final class ContractInvoicesTest extends TestCase {
 	 * @return void
 	 */
 	public function testStripCardAndBuildAreBilledOnce(): void {
-		$strip = ContractInvoices::atSigning(['signedAt' => '2026-05-02', 'oneOffValue' => 1500.0, 'quoteKind' => 'stripCard', 'title' => 'Strip card'], self::ID, 'c', [12, 1]);
-		$build = ContractInvoices::atSigning(['signedAt' => '2026-05-02', 'oneOffValue' => 8000.0, 'quoteKind' => 'build', 'vatRate' => 0], self::ID, 'c', [12, 1]);
+		$strip = self::invoices(self::ID, 'c')->atSigning(['signedAt' => '2026-05-02', 'oneOffValue' => 1500.0, 'quoteKind' => 'stripCard', 'title' => 'Strip card']);
+		$build = self::invoices(self::ID, 'c')->atSigning(['signedAt' => '2026-05-02', 'oneOffValue' => 8000.0, 'quoteKind' => 'build', 'vatRate' => 0]);
 
 		$this->assertCount(1, $strip);
 		$this->assertSame('Strip card: one-off, valid until 2027-05-02 (2026-05-02 - 2026-05-02)', $strip[0]['invoiceLines'][0]['itemName']);
@@ -114,9 +115,9 @@ final class ContractInvoicesTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnsignedContractGetsNoInvoice(): void {
-		$this->assertSame([], ContractInvoices::atSigning(['valuePerInterval' => 100.0], self::ID, 'c', [12, 1]));
-		$this->assertSame([], ContractInvoices::atSigning(['signedAt' => 'not a date'], self::ID, 'c', [12, 1]));
-		$this->assertSame([], ContractInvoices::atSigning(['signedAt' => '2026-03-15'], '', 'c', [12, 1]));
+		$this->assertSame([], self::invoices(self::ID, 'c')->atSigning(['valuePerInterval' => 100.0]));
+		$this->assertSame([], self::invoices(self::ID, 'c')->atSigning(['signedAt' => 'not a date']));
+		$this->assertSame([], self::invoices('', 'c')->atSigning(['signedAt' => '2026-03-15']));
 	}//end testAnUnsignedContractGetsNoInvoice()
 
 	/**
@@ -126,14 +127,14 @@ final class ContractInvoicesTest extends TestCase {
 	 */
 	public function testYearlyRunBillsTheNextYear(): void {
 		$today   = new DateTimeImmutable('2026-12-01');
-		$invoice = ContractInvoices::yearly(['valuePerInterval' => 50.0, 'status' => 'active', 'paymentTermDays' => 30], self::ID, 'c', $today);
+		$invoice = self::invoices(self::ID, 'c')->yearly(['valuePerInterval' => 50.0, 'status' => 'active', 'paymentTermDays' => 30], $today);
 
 		$this->assertNotNull($invoice);
 		$this->assertSame('CON-1A2B3C4D-NEXTYEAR-202701', $invoice['invoiceNumber']);
 		$this->assertSame(600.0, $invoice['netAmount']);
 		$this->assertSame('2026-12-31', $invoice['dueDate']);
-		$this->assertNull(ContractInvoices::yearly(['valuePerInterval' => 50.0, 'status' => 'terminated'], self::ID, 'c', $today));
-		$this->assertNull(ContractInvoices::yearly(['valuePerInterval' => 0], self::ID, 'c', $today));
+		$this->assertNull(self::invoices(self::ID, 'c')->yearly(['valuePerInterval' => 50.0, 'status' => 'terminated'], $today));
+		$this->assertNull(self::invoices(self::ID, 'c')->yearly(['valuePerInterval' => 0], $today));
 	}//end testYearlyRunBillsTheNextYear()
 
 	/**
@@ -144,9 +145,21 @@ final class ContractInvoicesTest extends TestCase {
 	public function testSigningAndYearlyRunShareTheNextYearNumber(): void {
 		$contract = ['signedAt' => '2026-12-05', 'valuePerInterval' => 10.0, 'quoteKind' => 'hosting', 'status' => 'active'];
 
-		$atSigning = ContractInvoices::atSigning($contract, self::ID, 'c', [12, 1]);
-		$yearly    = ContractInvoices::yearly($contract, self::ID, 'c', new DateTimeImmutable('2026-12-05'));
+		$atSigning = self::invoices(self::ID, 'c')->atSigning($contract);
+		$yearly    = self::invoices(self::ID, 'c')->yearly($contract, new DateTimeImmutable('2026-12-05'));
 
 		$this->assertSame(end($atSigning)['invoiceNumber'], $yearly['invoiceNumber']);
 	}//end testSigningAndYearlyRunShareTheNextYearNumber()
+
+	/**
+	 * The invoice builder of a contract for a customer, billed on 1 December.
+	 *
+	 * @param string $contractId The contract id.
+	 * @param string $customerId The customer id.
+	 *
+	 * @return ContractInvoices
+	 */
+	private static function invoices(string $contractId, string $customerId): ContractInvoices {
+		return new ContractInvoices(context: new ContractInvoiceContext(contractId: $contractId, customerId: $customerId, billingDay: [12, 1]));
+	}//end invoices()
 }//end class
