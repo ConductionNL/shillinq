@@ -192,6 +192,7 @@ The lifecycle MUST be declared via `x-openregister-lifecycle`:
 - **THEN** `nextRunDate` MUST point at the next upcoming period, and the three skipped periods MUST be listed on the profile detail for optional manual generation — none auto-generated
 
 #### Scenario: Occurrence count ends the profile
+@e2e exclude covered by RecurringInvoiceGeneratorTest::testOccurrenceCountEndsProfile and testRunScheduledGeneratesDueProfilesOnly (phpunit): generating the last remaining occurrence moves the profile to ended, and the scheduled run only picks active profiles, so an ended one is never run again.
 
 - **GIVEN** an active profile with `occurrenceCount = 12` and 11 invoices generated
 - **WHEN** the 12th invoice is generated
