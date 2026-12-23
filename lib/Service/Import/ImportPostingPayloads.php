@@ -72,8 +72,7 @@ final class ImportPostingPayloads {
 
 		return $this->entry(
 			batch: $batch,
-			prefix: 'IMP-',
-			description: sprintf('Opening balance from the %s import', $source),
+			header: ['prefix' => 'IMP-', 'description' => sprintf('Opening balance from the %s import', $source)],
 			lines: $lines
 		);
 
@@ -150,8 +149,10 @@ final class ImportPostingPayloads {
 
 		return $this->entry(
 			batch: $batch,
-			prefix: 'IMP-R-',
-			description: sprintf('Reversal of %s', (string)($opening['journalNumber'] ?? 'the imported opening balance')),
+			header: [
+				'prefix'      => 'IMP-R-',
+				'description' => sprintf('Reversal of %s', (string)($opening['journalNumber'] ?? 'the imported opening balance')),
+			],
 			lines: $lines
 		);
 
@@ -247,20 +248,19 @@ final class ImportPostingPayloads {
 	/**
 	 * A manual journal entry of the import in state draft.
 	 *
-	 * @param array<string,mixed>            $batch       The batch.
-	 * @param string                         $prefix      The journal number prefix.
-	 * @param string                         $description The entry description.
-	 * @param array<int,array<string,mixed>> $lines       The lines.
+	 * @param array<string,mixed>                    $batch  The batch.
+	 * @param array{prefix:string,description:string} $header The journal number prefix and the entry description.
+	 * @param array<int,array<string,mixed>>         $lines  The lines.
 	 *
 	 * @return array<string,mixed>
 	 */
-	private function entry(array $batch, string $prefix, string $description, array $lines): array {
+	private function entry(array $batch, array $header, array $lines): array {
 		$batchId = (string)($batch['id'] ?? ($batch['@self']['id'] ?? ''));
 
 		return [
-			'journalNumber' => $prefix . substr(hash('sha256', $batchId), 0, 12),
+			'journalNumber' => $header['prefix'] . substr(hash('sha256', $batchId), 0, 12),
 			'entryDate' => substr((string)($batch['migrationDate'] ?? ''), 0, 10),
-			'description' => $description,
+			'description' => $header['description'],
 			'lines' => $lines,
 			'journalType' => 'manual',
 			'sourceApp' => self::SOURCE_APP,

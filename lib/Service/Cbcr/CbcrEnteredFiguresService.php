@@ -92,8 +92,8 @@ class CbcrEnteredFiguresService {
 	 * @param array<string,mixed>    $entity     The GroupEntityRegistry record.
 	 * @param int                    $fiscalYear The fiscal year.
 	 * @param array<string,mixed>    $input      The figures as given, and optionally `currency`.
-	 * @param string                 $source     `entered` or `imported`.
-	 * @param DateTimeImmutable|null $now        The moment of entry; now when null.
+	 * @param array{source?: string, now?: DateTimeImmutable|null} $provenance `entered` (default) or `imported`, and
+	 *                                                                       the moment of entry (now when absent).
 	 *
 	 * @return array<string,mixed> The stored CbcrEntityFigures record.
 	 *
@@ -101,7 +101,9 @@ class CbcrEnteredFiguresService {
 	 *
 	 * @spec openspec/changes/tax-cbcr-and-pillar2-returns/tasks.md#task-6.1
 	 */
-	public function enter(array $entity, int $fiscalYear, array $input, string $source = 'entered', ?DateTimeImmutable $now = null): array {
+	public function enter(array $entity, int $fiscalYear, array $input, array $provenance = []): array {
+		$source = (string)($provenance['source'] ?? 'entered');
+		$now    = ($provenance['now'] ?? null);
 		$entityId = (string)($entity['id'] ?? '');
 		if ($entityId === '' || in_array($source, self::SOURCES, true) === false) {
 			throw new InvalidArgumentException($this->l10n->t('These figures cannot be stored.'));
@@ -191,24 +193,10 @@ class CbcrEnteredFiguresService {
 	private function figures(array $input): array {
 		$figures = [];
 		foreach (array_merge(self::REQUIRED_FIGURES, self::OPTIONAL_FIGURES) as $field) {
-			$value = $input[$field] ?? null;
-			if (is_string($value) === true) {
-				$value = trim($value);
+			$value = $this->figureOf(input: $input, field: $field);
+			if ($value !== null) {
+				$figures[$field] = $value;
 			}
-
-			if ($value === null || $value === '') {
-				if (in_array($field, self::REQUIRED_FIGURES, true) === true) {
-					throw new InvalidArgumentException($this->l10n->t('Give the figure %s.', [$field]));
-				}
-
-				continue;
-			}
-
-			if (is_numeric($value) === false || is_finite((float)$value) === false) {
-				throw new InvalidArgumentException($this->l10n->t('The figure %s is not a number.', [$field]));
-			}
-
-			$figures[$field] = (float)$value;
 		}
 
 		$employees = $figures['numberOfEmployees'];
@@ -220,6 +208,67 @@ class CbcrEnteredFiguresService {
 
 		return $figures;
 	}//end figures()
+
+	/**
+	 * One entered figure as a float, or null for an optional figure left empty.
+	 *
+	 * @param array<string,mixed> $input The input.
+	 * @param string              $field The figure name.
+	 *
+	 * @return float|null
+	 *
+	 * @throws InvalidArgumentException When the figure is required and missing, or not a number.
+	 */
+	private function figureOf(array $input, string $field): ?float {
+		$value = $this->entered(input: $input, field: $field);
+		if ($value === null) {
+			return $this->emptyFigure(field: $field);
+		}
+
+		if (is_numeric($value) === false || is_finite((float)$value) === false) {
+			throw new InvalidArgumentException($this->l10n->t('The figure %s is not a number.', [$field]));
+		}
+
+		return (float)$value;
+	}//end figureOf()
+
+	/**
+	 * The trimmed entered value of a figure, or null when it was left empty.
+	 *
+	 * @param array<string,mixed> $input The input.
+	 * @param string              $field The figure name.
+	 *
+	 * @return mixed
+	 */
+	private function entered(array $input, string $field): mixed {
+		$value = $input[$field] ?? null;
+		if (is_string($value) === true) {
+			$value = trim($value);
+		}
+
+		if ($value === '') {
+			return null;
+		}
+
+		return $value;
+	}//end entered()
+
+	/**
+	 * The outcome for a figure left empty: null when optional, an error when required.
+	 *
+	 * @param string $field The figure name.
+	 *
+	 * @return null
+	 *
+	 * @throws InvalidArgumentException When the figure is required.
+	 */
+	private function emptyFigure(string $field): null {
+		if (in_array($field, self::REQUIRED_FIGURES, true) === true) {
+			throw new InvalidArgumentException($this->l10n->t('Give the figure %s.', [$field]));
+		}
+
+		return null;
+	}//end emptyFigure()
 
 	/**
 	 * The currency of the figures: three letters, EUR when none is given.

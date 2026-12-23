@@ -211,6 +211,10 @@ final class ReportGenerationServiceTest extends TestCase {
 		$this->assertSame('unavailable', $objectService->saved[0]['object']['status']);
 		$this->assertSame('balance-sheet', $objectService->saved[0]['object']['reportType']);
 		$this->assertSame('GeneratedReport', $objectService->saved[0]['schema']);
+		$this->assertSame('Balans', $objectService->saved[0]['object']['reportLabel'], 'labelled from the catalogue');
+		$this->assertSame('statements', $objectService->saved[0]['object']['category']);
+		$this->assertSame('pdf', $objectService->saved[0]['object']['format']);
+		$this->assertSame('alice', $objectService->saved[0]['object']['generatedBy']);
 	}//end testDocudeskUnavailableRecordsVisibleStatusAndDistinctError()
 
 	/**

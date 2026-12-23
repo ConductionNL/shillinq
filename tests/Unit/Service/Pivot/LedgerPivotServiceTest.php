@@ -128,7 +128,7 @@ class LedgerPivotServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testRevenueByQuarter(): void {
-		$pivot = $this->service($this->vanDijk())->pivot(self::ADM, 'accountGroup', 'quarter', '2026-01-01', '2026-12-31');
+		$pivot = $this->service($this->vanDijk())->pivot(self::ADM, ['rowAxis' => 'accountGroup', 'columnAxis' => 'quarter', 'from' => '2026-01-01', 'to' => '2026-12-31']);
 
 		$this->assertSame(
 			[['key' => '40', 'label' => 'Personeelskosten'], ['key' => '80', 'label' => 'Omzet']],
@@ -149,7 +149,7 @@ class LedgerPivotServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testRevenueLandsOnTheCustomerOfItsTransaction(): void {
-		$pivot = $this->service($this->vanDijk())->pivot(self::ADM, 'customer', 'costCenter', '2026-01-01', '2026-06-30');
+		$pivot = $this->service($this->vanDijk())->pivot(self::ADM, ['rowAxis' => 'customer', 'columnAxis' => 'costCenter', 'from' => '2026-01-01', 'to' => '2026-06-30']);
 
 		$this->assertSame([['key' => 'cust-gemeente', 'label' => 'Gemeente Tiel'], ['key' => '', 'label' => null]], $pivot['rows']);
 		$this->assertSame(118000.0, $pivot['cells']['cust-gemeente']['KP-ADV']);
@@ -170,7 +170,7 @@ class LedgerPivotServiceTest extends TestCase {
 			$data['GLLine'][] = $this->line($tx, '8000', 'credit', (float)$i);
 		}
 
-		$pivot = $this->service($data)->pivot(self::ADM, 'customer', 'period', '2026-01-01', '2026-12-31');
+		$pivot = $this->service($data)->pivot(self::ADM, ['rowAxis' => 'customer', 'columnAxis' => 'period', 'from' => '2026-01-01', 'to' => '2026-12-31']);
 
 		$this->assertCount(LedgerPivotService::MAX_GROUPS, $pivot['rows']);
 		$this->assertTrue($pivot['capped']['rows']);
@@ -193,7 +193,7 @@ class LedgerPivotServiceTest extends TestCase {
 			['account', 'period', '2023-01-01', '2026-12-31'],
 		] as $request) {
 			try {
-				$service->pivot(self::ADM, ...$request);
+				$service->pivot(self::ADM, array_combine(['rowAxis', 'columnAxis', 'from', 'to'], $request));
 				$this->fail('accepted ' . implode(' ', $request));
 			} catch (InvalidArgumentException $e) {
 				$this->addToAssertionCount(1);
@@ -224,12 +224,12 @@ class LedgerPivotServiceTest extends TestCase {
 		foreach (LedgerPivotService::AXES as $rowAxis) {
 			foreach (LedgerPivotService::AXES as $columnAxis) {
 				if ($rowAxis !== $columnAxis) {
-					$answers[$rowAxis . ' x ' . $columnAxis] = $service->pivot(self::ADM, $rowAxis, $columnAxis, '2026-01-01', '2026-12-31');
+					$answers[$rowAxis . ' x ' . $columnAxis] = $service->pivot(self::ADM, ['rowAxis' => $rowAxis, 'columnAxis' => $columnAxis, 'from' => '2026-01-01', 'to' => '2026-12-31']);
 				}
 			}
 		}
 
-		$answers['period x account, one quarter'] = $service->pivot(self::ADM, 'period', 'account', '2026-04-01', '2026-06-30');
+		$answers['period x account, one quarter'] = $service->pivot(self::ADM, ['rowAxis' => 'period', 'columnAxis' => 'account', 'from' => '2026-04-01', 'to' => '2026-06-30']);
 		foreach ([
 			['vatCode', 'period', '2026-01-01', '2026-12-31'],
 			['period', 'vatCode', '2026-01-01', '2026-12-31'],
@@ -240,7 +240,7 @@ class LedgerPivotServiceTest extends TestCase {
 			['account', 'period', '2023-01-01', '2026-12-31'],
 		] as $request) {
 			try {
-				$service->pivot(self::ADM, ...$request);
+				$service->pivot(self::ADM, array_combine(['rowAxis', 'columnAxis', 'from', 'to'], $request));
 				$answers['refused ' . implode(' ', $request)] = 'accepted';
 			} catch (InvalidArgumentException $e) {
 				$answers['refused ' . implode(' ', $request)] = $e->getMessage();

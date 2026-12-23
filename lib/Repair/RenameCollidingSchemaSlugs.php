@@ -112,22 +112,24 @@ class RenameCollidingSchemaSlugs implements IRepairStep {
 	 */
 	public function run(IOutput $output): void {
 		foreach (self::RENAMES as $from => $rename) {
-			$this->renameOne(output: $output, from: $from, to: $rename['to'], with: $rename['with']);
+			$this->renameOne(output: $output, rename: ['from' => $from] + $rename);
 		}
 	}//end run()
 
 	/**
 	 * Rename one slug.
 	 *
-	 * @param IOutput $output Repair output.
-	 * @param string $from The slug being moved away from.
-	 * @param string $to The namespaced slug.
-	 * @param string $with The app this slug collided with.
+	 * @param IOutput               $output Repair output.
+	 * @param array<string, string> $rename The rename. Keys: from (the slug being moved away from), to (the
+	 *                                      namespaced slug), with (the app this slug collided with).
 	 *
 	 * @return void
 	 */
-	private function renameOne(IOutput $output, string $from, string $to, string $with): void {
-		$old = $this->schemaIds(slug: $from);
+	private function renameOne(IOutput $output, array $rename): void {
+		$from = $rename['from'];
+		$to   = $rename['to'];
+		$with = $rename['with'];
+		$old  = $this->schemaIds(slug: $from);
 		$new = $this->schemaIds(slug: $to);
 
 		if ($old === null || $new === null) {
@@ -140,7 +142,7 @@ class RenameCollidingSchemaSlugs implements IRepairStep {
 			return;
 		}
 
-		$warning = $this->renameWarning(from: $from, to: $to, old: $old, new: $new);
+		$warning = $this->renameWarning(rename: $rename, ids: ['old' => $old, 'new' => $new]);
 		if ($warning !== null) {
 			$output->warning($warning);
 			return;
@@ -156,17 +158,15 @@ class RenameCollidingSchemaSlugs implements IRepairStep {
 	 * Refuse a conflicting rename, else perform it; return the output warning
 	 * when the slug was left alone, or null when it was renamed.
 	 *
-	 * @param string $from The slug being moved away from.
-	 * @param string $to The namespaced slug.
-	 * @param array<int,mixed> $old Ids carrying the old slug (non-empty).
-	 * @param array<int,mixed> $new Ids carrying the new slug.
+	 * @param array<string, string>  $rename The rename. Keys: from (the slug being moved away from), to (the namespaced slug).
+	 * @param array<string, mixed[]> $ids    The ids. Keys: old (carrying the old slug, non-empty), new (carrying the new slug).
 	 *
 	 * @return string|null The warning for the repair output, or null on success.
 	 */
-	private function renameWarning(string $from, string $to, array $old, array $new): string|null {
-		$warning = $this->conflictWarning(from: $from, to: $to, old: $old, new: $new);
+	private function renameWarning(array $rename, array $ids): string|null {
+		$warning = $this->conflictWarning(rename: $rename, ids: $ids);
 		if ($warning === null) {
-			$warning = $this->renameFailure(from: $from, to: $to, id: $old[0]);
+			$warning = $this->renameFailure(rename: $rename, id: $ids['old'][0]);
 		}
 
 		return $warning;
@@ -175,14 +175,16 @@ class RenameCollidingSchemaSlugs implements IRepairStep {
 	/**
 	 * Log and describe why the rename must not happen, or null when it may.
 	 *
-	 * @param string $from The slug being moved away from.
-	 * @param string $to The namespaced slug.
-	 * @param array<int,mixed> $old Ids carrying the old slug (non-empty).
-	 * @param array<int,mixed> $new Ids carrying the new slug.
+	 * @param array<string, string>  $rename The rename. Keys: from (the slug being moved away from), to (the namespaced slug).
+	 * @param array<string, mixed[]> $ids    The ids. Keys: old (carrying the old slug, non-empty), new (carrying the new slug).
 	 *
 	 * @return string|null The warning for the repair output, or null.
 	 */
-	private function conflictWarning(string $from, string $to, array $old, array $new): string|null {
+	private function conflictWarning(array $rename, array $ids): string|null {
+		$from = $rename['from'];
+		$to   = $rename['to'];
+		$old  = $ids['old'];
+		$new  = $ids['new'];
 		if ($new !== []) {
 			// Both slugs present: each may own objects, and renaming would collide
 			// with the new row. Abandoning either set is not a call a repair step
@@ -209,13 +211,14 @@ class RenameCollidingSchemaSlugs implements IRepairStep {
 	/**
 	 * Rename the schema row; log and describe a failure, or return null on success.
 	 *
-	 * @param string $from The slug being moved away from.
-	 * @param string $to The namespaced slug.
-	 * @param mixed $id The schema id.
+	 * @param array<string, string> $rename The rename. Keys: from (the slug being moved away from), to (the namespaced slug).
+	 * @param mixed                 $id     The schema id.
 	 *
 	 * @return string|null The warning for the repair output, or null.
 	 */
-	private function renameFailure(string $from, string $to, mixed $id): string|null {
+	private function renameFailure(array $rename, mixed $id): string|null {
+		$from = $rename['from'];
+		$to   = $rename['to'];
 		try {
 			$this->db->executeStatement(
 				'UPDATE `*PREFIX*openregister_schemas` SET slug = ? WHERE id = ?',

@@ -236,7 +236,7 @@ class MigrateProductVendorMasterToPipelinq implements IRepairStep {
 	 * @return array<int,mixed> The list of objects (may be empty).
 	 */
 	private function readSchema(object $objectService, string $registerSlug, IOutput $output, string $schema): array {
-		return $this->readObjects(objectService: $objectService, registerSlug: $registerSlug, schema: $schema, output: $output, label: $schema);
+		return $this->readObjects(objectService: $objectService, registerSlug: $registerSlug, schema: $schema, output: $output);
 
 	}//end readSchema()
 
@@ -324,11 +324,12 @@ class MigrateProductVendorMasterToPipelinq implements IRepairStep {
 	 * @param string $registerSlug The shillinq register slug.
 	 * @param string $schema The OR schema name to read.
 	 * @param IOutput $output The repair output for progress.
-	 * @param string $label Human-readable label for log messages.
 	 *
 	 * @return array<int,mixed> The list of objects (may be empty).
 	 */
-	private function readObjects(object $objectService, string $registerSlug, string $schema, IOutput $output, string $label): array {
+	private function readObjects(object $objectService, string $registerSlug, string $schema, IOutput $output): array {
+		// The schema name doubles as the label in the log messages.
+		$label = $schema;
 		try {
 			$objects = $this->readAllRows(objectService: $objectService, registerSlug: $registerSlug, schema: $schema);
 

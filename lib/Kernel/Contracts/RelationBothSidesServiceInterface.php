@@ -55,24 +55,22 @@ interface RelationBothSidesServiceInterface {
 	 * Every linked relation of an administration with its totals.
 	 *
 	 * @param string                            $administrationId The administration.
-	 * @param string                            $from             First invoice date.
-	 * @param string                            $to               Last invoice date.
-	 * @param array{sent: bool, received: bool} $sides            The sides the caller may read.
+	 * @param array{from: string, to: string, sides: array{sent: bool, received: bool}} $window First and last
+	 *        invoice date (YYYY-MM-DD) and the sides the caller may read.
 	 *
 	 * @return array<string, mixed> relations (one row each), restricted sides.
 	 *
  * @spec openspec/specs/bookkeeping-reconciliation-reports/spec.md
 	 */
-	public function forAdministration(string $administrationId, string $from, string $to, array $sides): array;
+	public function forAdministration(string $administrationId, array $window): array;
 
 	/**
 	 * Both sides of one customer's relation.
 	 *
 	 * @param string                                   $administrationId The administration.
 	 * @param string                                   $customerId       The customer.
-	 * @param string                                   $from             First invoice date, YYYY-MM-DD.
-	 * @param string                                   $to               Last invoice date, YYYY-MM-DD.
-	 * @param array{sent: bool, received: bool}        $sides            The sides the caller may read.
+	 * @param array{from: string, to: string, sides: array{sent: bool, received: bool}} $window First and last
+	 *        invoice date (YYYY-MM-DD) and the sides the caller may read.
 	 *
 	 * @return array<string, mixed> customer, payee, link, sent, received, totals.
 	 *
@@ -80,7 +78,7 @@ interface RelationBothSidesServiceInterface {
 	 *
  * @spec openspec/specs/bookkeeping-reconciliation-reports/spec.md
 	 */
-	public function forCustomer(string $administrationId, string $customerId, string $from, string $to, array $sides): array;
+	public function forCustomer(string $administrationId, string $customerId, array $window): array;
 
 	/**
 	 * The report as CSV: one row per relation with the five amounts.

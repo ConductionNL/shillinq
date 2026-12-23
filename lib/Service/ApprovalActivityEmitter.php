@@ -160,12 +160,13 @@ class ApprovalActivityEmitter {
 	 * @param string $objectType OR schema slug.
 	 * @param string $objectId UUID.
 	 * @param string $actorUid UID of the approver.
-	 * @param string $summaryHint Free-form 1-line summary.
-	 * @param string $comment Approval comment (optional).
+	 * @param array{summaryHint?: string, comment?: string} $details Free-form 1-line summary and the approval comment (both optional).
 	 *
 	 * @return void
 	 */
-	public function emitApprovalApproved(string $objectType, string $objectId, string $actorUid, string $summaryHint = '', string $comment = ''): void {
+	public function emitApprovalApproved(string $objectType, string $objectId, string $actorUid, array $details = []): void {
+		$summaryHint = (string)($details['summaryHint'] ?? '');
+		$comment     = (string)($details['comment'] ?? '');
 		$label = $this->labelFor(summaryHint: $summaryHint, objectId: $objectId);
 
 		$this->publish(
@@ -187,12 +188,13 @@ class ApprovalActivityEmitter {
 	 * @param string $objectType OR schema slug.
 	 * @param string $objectId UUID.
 	 * @param string $actorUid UID of the rejecter.
-	 * @param string $summaryHint Free-form 1-line summary.
-	 * @param string $reason Rejection reason.
+	 * @param array{summaryHint?: string, reason?: string} $details Free-form 1-line summary and the rejection reason (both optional).
 	 *
 	 * @return void
 	 */
-	public function emitApprovalRejected(string $objectType, string $objectId, string $actorUid, string $summaryHint = '', string $reason = ''): void {
+	public function emitApprovalRejected(string $objectType, string $objectId, string $actorUid, array $details = []): void {
+		$summaryHint = (string)($details['summaryHint'] ?? '');
+		$reason      = (string)($details['reason'] ?? '');
 		$label = $this->labelFor(summaryHint: $summaryHint, objectId: $objectId);
 
 		$this->publish(
@@ -240,12 +242,13 @@ class ApprovalActivityEmitter {
 	 * @param string $objectType OR schema slug.
 	 * @param string $objectId UUID of the decision object.
 	 * @param string $actorUid UID of the deciding party.
-	 * @param string $newStatus New decision status.
-	 * @param string $summaryHint Free-form 1-line summary.
+	 * @param array{status: string, summaryHint?: string} $decision New decision status and a free-form 1-line summary (optional).
 	 *
 	 * @return void
 	 */
-	public function emitDecisionMade(string $objectType, string $objectId, string $actorUid, string $newStatus, string $summaryHint = ''): void {
+	public function emitDecisionMade(string $objectType, string $objectId, string $actorUid, array $decision): void {
+		$newStatus   = (string)$decision['status'];
+		$summaryHint = (string)($decision['summaryHint'] ?? '');
 		$label = $this->labelFor(summaryHint: $summaryHint, objectId: $objectId);
 
 		$this->publish(

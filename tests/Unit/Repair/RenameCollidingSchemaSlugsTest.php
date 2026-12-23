@@ -164,11 +164,32 @@ final class RenameCollidingSchemaSlugsTest extends TestCase {
 		$this->db->expects(self::never())->method('executeStatement');
 
 		$output = $this->createMock(IOutput::class);
-		$output->expects(self::once())->method('warning');
+		$output->expects(self::once())->method('warning')->with(
+			'RenameCollidingSchemaSlugs: both `Employee` and `payrollEmployee` exist; refusing to merge them. Resolve by hand.'
+		);
 
 		$this->step->run($output);
 
 	}//end testRefusesWhenBothSlugsExist()
+
+	/**
+	 * The rename is reported with both slugs and the app the old slug collided with.
+	 *
+	 * @return void
+	 */
+	public function testTheRenameIsReportedWithTheCollidingApp(): void {
+		$this->lookups(['Employee' => [844]]);
+		$this->db->method('executeStatement')->willReturn(1);
+
+		$output = $this->createMock(IOutput::class);
+		$output->expects(self::once())->method('info')->with(
+			'RenameCollidingSchemaSlugs: schema 844 renamed `Employee` -> `payrollEmployee` (collided with humaniq); its objects stay attached.'
+		);
+		$output->expects(self::never())->method('warning');
+
+		$this->step->run($output);
+
+	}//end testTheRenameIsReportedWithTheCollidingApp()
 
 	/**
 	 * Duplicate old slugs are a refusal too. The step must not guess which row

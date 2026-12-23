@@ -225,18 +225,18 @@ class FeeScheduleResolutionTest extends TestCase {
 		];
 		$service = $this->service(rows: $rows);
 
-		$plain = $service->resolveForObject('dossiq', 'Zaak', ['caseType' => 'bouwvergunning'], '', '2026-06-01');
+		$plain = $service->resolveForObject('dossiq', 'Zaak', ['caseType' => 'bouwvergunning'], ['onDate' => '2026-06-01']);
 		self::assertSame('type', $plain['id']);
 		self::assertSame(100.0, $plain['amount']);
 
-		$variant = $service->resolveForObject('dossiq', 'Zaak', ['caseType' => 'bouwvergunning', 'variant' => 'klein'], '', '2026-06-01');
+		$variant = $service->resolveForObject('dossiq', 'Zaak', ['caseType' => 'bouwvergunning', 'variant' => 'klein'], ['onDate' => '2026-06-01']);
 		self::assertSame('variant', $variant['id']);
 
-		$noVariantMatch = $service->resolveForObject('dossiq', 'Zaak', ['caseType' => 'bouwvergunning', 'variant' => 'groot'], '', '2026-06-01');
+		$noVariantMatch = $service->resolveForObject('dossiq', 'Zaak', ['caseType' => 'bouwvergunning', 'variant' => 'groot'], ['onDate' => '2026-06-01']);
 		self::assertSame('type', $noVariantMatch['id']);
 
-		self::assertNull($service->resolveForObject('dossiq', 'Zaak', ['caseType' => 'kapvergunning'], '', '2026-06-01'));
-		self::assertNull($service->resolveForObject('dossiq', 'Zaak', [], '', '2026-06-01'));
+		self::assertNull($service->resolveForObject('dossiq', 'Zaak', ['caseType' => 'kapvergunning'], ['onDate' => '2026-06-01']));
+		self::assertNull($service->resolveForObject('dossiq', 'Zaak', [], ['onDate' => '2026-06-01']));
 
 	}//end testResolveForObjectWalksTheRows()
 

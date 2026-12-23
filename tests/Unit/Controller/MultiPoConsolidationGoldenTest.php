@@ -259,7 +259,7 @@ final class MultiPoConsolidationGoldenTest extends TestCase {
 		$this->params = ['chosenGrnLineId' => ''] + self::form();
 		$this->consolidation->expects($this->once())->method('consolidateInvoice')->with('adm-1', 'inv-1')->willReturn([['line' => 1]]);
 		$this->consolidation->expects($this->once())->method('disambiguateAmbiguousMatches')
-			->with('adm-1', 'inv-1', 2, 'pol-1', '')
+			->with('adm-1', 'inv-1', 2, ['poLineId' => 'pol-1', 'grnLineId' => ''])
 			->willReturn(['id' => 'm-1']);
 
 		$this->assertSame([200, ['lines' => [['line' => 1]]]], $this->call(action: 'consolidate'));

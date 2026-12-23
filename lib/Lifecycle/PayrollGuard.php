@@ -321,6 +321,17 @@ class PayrollGuard {
 			return null;
 		}
 
+		return $this->findPayroll(payrollId: $payrollId);
+	}//end resolvePayroll()
+
+	/**
+	 * Look a payroll up by id.
+	 *
+	 * @param string $payrollId The payroll id.
+	 *
+	 * @return array<string,mixed>|null The first payroll found, or null.
+	 */
+	private function findPayroll(string $payrollId): ?array {
 		$register = $this->resolveRegister();
 
 		$payrolls = ObjectRows::all(rows: $this->objectService
@@ -335,7 +346,7 @@ class PayrollGuard {
 		}
 
 		return null;
-	}//end resolvePayroll()
+	}//end findPayroll()
 
 	/**
 	 * Resolve the configured OpenRegister register slug, defaulting to `shillinq`.

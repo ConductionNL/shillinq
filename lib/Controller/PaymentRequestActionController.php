@@ -418,12 +418,13 @@ class PaymentRequestActionController extends Controller {
 			return new JSONResponse(['error' => 'No such object.'], Http::STATUS_NOT_FOUND);
 		}
 
-		$fee = $this->legesFee(register: $register, schema: $schema, object: $object, intakeChannel: $intakeChannel);
+		$target = ['register' => $register, 'schema' => $schema, 'objectId' => $objectId, 'intakeChannel' => $intakeChannel];
+		$fee    = $this->legesFee(target: $target, object: $object);
 		if ($fee instanceof JSONResponse) {
 			return $fee;
 		}
 
-		return $this->createLeges(register: $register, schema: $schema, objectId: $objectId, fee: $fee);
+		return $this->createLeges(target: $target, fee: $fee);
 	}//end raiseLeges()
 
 	/**
@@ -442,19 +443,17 @@ class PaymentRequestActionController extends Controller {
 	/**
 	 * The fee the object's type has published, or the refusal when there is none with an amount.
 	 *
-	 * @param string               $register      The object's register slug.
-	 * @param string               $schema        The object's schema slug.
-	 * @param array<string, mixed> $object        The object.
-	 * @param string               $intakeChannel Where the application came in.
+	 * @param array<string, string> $target The object's address. Keys: register, schema (slugs), intakeChannel.
+	 * @param array<string, mixed>  $object The object.
 	 *
 	 * @return array<string, mixed>|JSONResponse
 	 */
-	private function legesFee(string $register, string $schema, array $object, string $intakeChannel): array|JSONResponse {
+	private function legesFee(array $target, array $object): array|JSONResponse {
 		$fee = $this->feeSchedules->resolveForObject(
-			register: $register,
-			schema: $schema,
+			register: $target['register'],
+			schema: $target['schema'],
 			object: $object,
-			intakeChannel: $intakeChannel,
+			context: ['intakeChannel' => $target['intakeChannel']],
 		);
 
 		if ($fee === null) {
@@ -475,15 +474,16 @@ class PaymentRequestActionController extends Controller {
 	/**
 	 * Create the leges request for the published fee.
 	 *
-	 * @param string               $register The object's register slug.
-	 * @param string               $schema   The object's schema slug.
-	 * @param string               $objectId The object's id.
-	 * @param array<string, mixed> $fee      The published fee (has a positive amount).
+	 * @param array<string, string> $target The object's address. Keys: register, schema (slugs), objectId.
+	 * @param array<string, mixed>  $fee    The published fee (has a positive amount).
 	 *
 	 * @return JSONResponse The created request, or the refusal.
 	 */
-	private function createLeges(string $register, string $schema, string $objectId, array $fee): JSONResponse {
-		$amount = ($fee['amount'] ?? null);
+	private function createLeges(array $target, array $fee): JSONResponse {
+		$register = $target['register'];
+		$schema   = $target['schema'];
+		$objectId = $target['objectId'];
+		$amount   = ($fee['amount'] ?? null);
 		try {
 			$created = $this->leaf->create(ref: new ObjectRef(register: $register, schema: $schema, id: $objectId), payload: [
 					'requestType' => 'leges',

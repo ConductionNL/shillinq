@@ -191,16 +191,16 @@ class WithdrawalService {
 		}
 
 		$deposit = $this->depositOf(objects: $objects, appointment: $appointment);
-		$record = $this->record(appointment: $appointment, deposit: $deposit, channel: $channel, now: $now);
-		$withdrawal = $this->save(objects: $objects, schema: 'Withdrawal', id: null, data: $record);
+		$record = $this->record(appointment: $appointment, request: ['deposit' => $deposit, 'channel' => $channel, 'now' => $now]);
+		$withdrawal = $this->save(objects: $objects, write: ['schema' => 'Withdrawal', 'id' => null, 'data' => $record]);
 
 		$cancelled = $this->cancellation->initiateCancellation(appointment: $appointment, reason: 'withdrawal', cancelledAt: $now);
 		// No fee on a withdrawal, whatever the policy said (article 13).
 		$cancelled['refundAmount'] = (int)($appointment['appointmentCost'] ?? 0);
 		$cancelled['status'] = 'cancelled';
 		$cancelled['withdrawal'] = ['withdrawalId' => (string)($withdrawal['id'] ?? ''), 'withdrawnAt' => $now->format(DATE_ATOM)];
-		$cancelled = $this->save(objects: $objects, schema: 'Appointment', id: $appointmentId, data: self::payload(row: $cancelled));
-		$withdrawal = $this->acknowledge(objects: $objects, appointment: $appointment, withdrawal: $withdrawal, now: $now);
+		$cancelled = $this->save(objects: $objects, write: ['schema' => 'Appointment', 'id' => $appointmentId, 'data' => self::payload(row: $cancelled)]);
+		$withdrawal = $this->acknowledge(objects: $objects, booking: ['appointment' => $appointment, 'withdrawal' => $withdrawal, 'now' => $now]);
 
 		return ['withdrawn' => true, 'code' => self::WITHDRAWABLE, 'reason' => null, 'withdrawal' => $withdrawal, 'appointment' => $cancelled];
 	}//end withdraw()
@@ -208,16 +208,17 @@ class WithdrawalService {
 	/**
 	 * Mail the acknowledgement and, once the mail server took it, record when.
 	 *
-	 * @param object               $objects     OpenRegister's object service.
-	 * @param array<string, mixed> $appointment The appointment, with the booker's e-mail.
-	 * @param array<string, mixed> $withdrawal  The saved withdrawal.
-	 * @param DateTimeImmutable    $now         The moment of the withdrawal.
+	 * @param object               $objects OpenRegister's object service.
+	 * @param array<string, mixed> $booking Keys: appointment (with the booker's e-mail), withdrawal (the saved one), now (the moment of the withdrawal).
 	 *
 	 * @return array<string, mixed> The withdrawal, with `acknowledgedAt` when the mail went out.
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-sales-cancellation/tasks.md#task-3.3
 	 */
-	private function acknowledge(object $objects, array $appointment, array $withdrawal, DateTimeImmutable $now): array {
+	private function acknowledge(object $objects, array $booking): array {
+		$appointment = $booking['appointment'];
+		$withdrawal = $booking['withdrawal'];
+		$now = $booking['now'];
 		if ($this->mailer === null || $this->mailer->acknowledge(appointment: $appointment, withdrawnAt: $now) === false) {
 			return $withdrawal;
 		}
@@ -228,20 +229,22 @@ class WithdrawalService {
 			return $withdrawal;
 		}
 
-		return $this->save(objects: $objects, schema: 'Withdrawal', id: $id, data: self::payload(row: $withdrawal));
+		return $this->save(objects: $objects, write: ['schema' => 'Withdrawal', 'id' => $id, 'data' => self::payload(row: $withdrawal)]);
 	}//end acknowledge()
 
 	/**
 	 * The withdrawal record, with the refund started or recorded as due.
 	 *
-	 * @param array<string, mixed>      $appointment The appointment.
-	 * @param array<string, mixed>|null $deposit     Its paid deposit, if any.
-	 * @param string                    $channel     `portal` or `guest-link`.
-	 * @param DateTimeImmutable         $now         The moment of the withdrawal.
+	 * @param array<string, mixed> $appointment The appointment.
+	 * @param array<string, mixed> $request     Keys: deposit (its paid deposit, or null), channel (`portal` or `guest-link`), now (the moment of
+	 *                                          the withdrawal).
 	 *
 	 * @return array<string, mixed> The record to save.
 	 */
-	private function record(array $appointment, ?array $deposit, string $channel, DateTimeImmutable $now): array {
+	private function record(array $appointment, array $request): array {
+		$deposit = $request['deposit'];
+		$channel = (string)$request['channel'];
+		$now = $request['now'];
 		if ($channel !== 'portal') {
 			$channel = 'guest-link';
 		}
@@ -377,13 +380,14 @@ class WithdrawalService {
 	 * Save an object and return it as an array with its id.
 	 *
 	 * @param object               $objects OpenRegister's object service.
-	 * @param string               $schema  The schema.
-	 * @param string|null          $id      The id to update, or null for a new object.
-	 * @param array<string, mixed> $data    The object.
+	 * @param array<string, mixed> $write   Keys: schema, id (the id to update, or null for a new object), data (the object).
 	 *
 	 * @return array<string, mixed> The saved object.
 	 */
-	private function save(object $objects, string $schema, ?string $id, array $data): array {
+	private function save(object $objects, array $write): array {
+		$schema = (string)$write['schema'];
+		$id = $write['id'];
+		$data = $write['data'];
 		$saved = $objects->saveObject(
 			object: $data,
 			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: $schema), uuid: $id),
@@ -420,56 +424,140 @@ class WithdrawalService {
 	 * @spec openspec/changes/archive/2026-11-24-sales-cancellation/tasks.md#task-3.1
 	 */
 	public function isWithdrawable(array $appointment, ?array $service, DateTimeImmutable $now): array {
-		$bookedAt = self::bookedAt(appointment: $appointment);
-		$periodEndsOn = null;
-		if ($bookedAt !== null) {
-			$periodEndsOn = self::periodEnd(bookedAt: $bookedAt)->modify('-1 day')->format('Y-m-d');
-		}
-
-		if ((string)($appointment['source'] ?? '') !== 'widget' || $bookedAt === null) {
-			return $this->refusal(
-				code: self::NOT_ONLINE,
-				reason: $this->l10n->t('This booking was not made online, so there is no right of withdrawal.'),
-				periodEndsOn: $periodEndsOn
-			);
-		}
-
-		if (in_array((string)($appointment['status'] ?? ''), self::BOOKED_STATES, true) === false) {
-			return $this->refusal(
-				code: self::NOT_BOOKED,
-				reason: $this->l10n->t('This booking is no longer open, so it cannot be withdrawn.'),
-				periodEndsOn: $periodEndsOn
-			);
-		}
-
-		$exemption = self::exemptionOf(service: $service);
-		if ($exemption !== null) {
-			return $this->refusal(
-				code: self::EXEMPT,
-				reason: $this->l10n->t('This booking cannot be withdrawn: %s. You can still cancel it under the cancellation policy.', [$exemption]),
-				periodEndsOn: $periodEndsOn
-			);
-		}
-
-		if ($now >= self::periodEnd(bookedAt: $bookedAt)) {
-			return $this->refusal(
-				code: self::PERIOD_ENDED,
-				reason: $this->l10n->t('The withdrawal period ended on %s. You can still cancel under the cancellation policy.', [$periodEndsOn]),
-				periodEndsOn: $periodEndsOn
-			);
-		}
-
-		$start = self::instant(value: ($appointment['startTime'] ?? null));
-		if ($start !== null && $now >= $start) {
-			return $this->refusal(
-				code: self::STARTED,
-				reason: $this->l10n->t('This appointment has started, so it can no longer be withdrawn.'),
-				periodEndsOn: $periodEndsOn
-			);
+		$periodEnd    = $this->periodEndFor(appointment: $appointment);
+		$periodEndsOn = $this->lastDay(periodEnd: $periodEnd);
+		$context      = ['service' => $service, 'now' => $now, 'periodEnd' => $periodEnd, 'periodEndsOn' => $periodEndsOn];
+		$blocked      = $this->bookingBlock(appointment: $appointment, context: $context);
+		$blocked    ??= $this->timeBlock(appointment: $appointment, context: $context);
+		if ($blocked !== null) {
+			return $this->refusal(code: $blocked['code'], reason: $blocked['reason'], periodEndsOn: $periodEndsOn);
 		}
 
 		return ['withdrawable' => true, 'code' => self::WITHDRAWABLE, 'reason' => null, 'periodEndsOn' => $periodEndsOn];
 	}//end isWithdrawable()
+
+	/**
+	 * The last day a withdrawal is accepted, null when the booking moment is unknown.
+	 *
+	 * @param DateTimeImmutable|null $periodEnd The first moment a withdrawal is no longer accepted.
+	 *
+	 * @return string|null Y-m-d.
+	 */
+	private function lastDay(?DateTimeImmutable $periodEnd): ?string {
+		if ($periodEnd === null) {
+			return null;
+		}
+
+		return $periodEnd->modify('-1 day')->format('Y-m-d');
+	}//end lastDay()
+
+	/**
+	 * Why the booking itself cannot be withdrawn: not made online, no longer open, or exempt.
+	 *
+	 * @param array<string, mixed> $appointment The appointment.
+	 * @param array<string, mixed> $context     The `service`, `now`, `periodEnd` and `periodEndsOn`.
+	 *
+	 * @return array{code: string, reason: string}|null
+	 */
+	private function bookingBlock(array $appointment, array $context): ?array {
+		return ($this->notOnline(appointment: $appointment, context: $context)
+			?? $this->notBooked(appointment: $appointment)
+			?? $this->exempt(context: $context));
+	}//end bookingBlock()
+
+	/**
+	 * Why the moment rules out a withdrawal: the period ended, or the appointment started.
+	 *
+	 * @param array<string, mixed> $appointment The appointment.
+	 * @param array<string, mixed> $context     The `now` and the `periodEnd`.
+	 *
+	 * @return array{code: string, reason: string}|null
+	 */
+	private function timeBlock(array $appointment, array $context): ?array {
+		return ($this->periodEnded(context: $context) ?? $this->started(appointment: $appointment, context: $context));
+	}//end timeBlock()
+
+	/**
+	 * A booking not made online has no right of withdrawal.
+	 *
+	 * @param array<string, mixed> $appointment The appointment.
+	 * @param array<string, mixed> $context     The `periodEnd`, null when the booking moment is unknown.
+	 *
+	 * @return array{code: string, reason: string}|null
+	 */
+	private function notOnline(array $appointment, array $context): ?array {
+		if ((string)($appointment['source'] ?? '') !== 'widget' || $context['periodEnd'] === null) {
+			return ['code' => self::NOT_ONLINE, 'reason' => $this->l10n->t('This booking was not made online, so there is no right of withdrawal.')];
+		}
+
+		return null;
+	}//end notOnline()
+
+	/**
+	 * A booking that is no longer open cannot be withdrawn.
+	 *
+	 * @param array<string, mixed> $appointment The appointment.
+	 *
+	 * @return array{code: string, reason: string}|null
+	 */
+	private function notBooked(array $appointment): ?array {
+		if (in_array((string)($appointment['status'] ?? ''), self::BOOKED_STATES, true) === false) {
+			return ['code' => self::NOT_BOOKED, 'reason' => $this->l10n->t('This booking is no longer open, so it cannot be withdrawn.')];
+		}
+
+		return null;
+	}//end notBooked()
+
+	/**
+	 * A service exempt from withdrawal cannot be withdrawn.
+	 *
+	 * @param array<string, mixed> $context The `service`.
+	 *
+	 * @return array{code: string, reason: string}|null
+	 */
+	private function exempt(array $context): ?array {
+		$exemption = self::exemptionOf(service: $context['service']);
+		if ($exemption === null) {
+			return null;
+		}
+
+		$reason = $this->l10n->t('This booking cannot be withdrawn: %s. You can still cancel it under the cancellation policy.', [$exemption]);
+		return ['code' => self::EXEMPT, 'reason' => $reason];
+	}//end exempt()
+
+	/**
+	 * A withdrawal after the period has ended is refused.
+	 *
+	 * @param array<string, mixed> $context The `now`, the `periodEnd` and the `periodEndsOn` day.
+	 *
+	 * @return array{code: string, reason: string}|null
+	 */
+	private function periodEnded(array $context): ?array {
+		if ($context['periodEnd'] === null || $context['now'] < $context['periodEnd']) {
+			return null;
+		}
+
+		$template = 'The withdrawal period ended on %s. You can still cancel under the cancellation policy.';
+		$reason   = $this->l10n->t($template, [$context['periodEndsOn']]);
+		return ['code' => self::PERIOD_ENDED, 'reason' => $reason];
+	}//end periodEnded()
+
+	/**
+	 * A withdrawal once the appointment has started is refused.
+	 *
+	 * @param array<string, mixed> $appointment The appointment.
+	 * @param array<string, mixed> $context     The `now`.
+	 *
+	 * @return array{code: string, reason: string}|null
+	 */
+	private function started(array $appointment, array $context): ?array {
+		$start = self::instant(value: ($appointment['startTime'] ?? null));
+		if ($start !== null && $context['now'] >= $start) {
+			return ['code' => self::STARTED, 'reason' => $this->l10n->t('This appointment has started, so it can no longer be withdrawn.')];
+		}
+
+		return null;
+	}//end started()
 
 	/**
 	 * The moment an appointment's withdrawal period ends, null when its booking moment is unknown.

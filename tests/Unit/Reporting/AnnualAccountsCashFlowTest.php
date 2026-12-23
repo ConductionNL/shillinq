@@ -234,6 +234,38 @@ class AnnualAccountsCashFlowTest extends TestCase {
 	}
 
 	/**
+	 * The reconciliation names the cash at the start and the end and the net cash flow, and the kept statement carries the statement's currency.
+	 *
+	 * @return void
+	 */
+	public function testTheReconciliationLinesAreNamedAndTheRecordKeepsTheCurrency(): void {
+		$calculator = $this->getMockBuilder(CashFlowCalculator::class)->disableOriginalConstructor()->getMock();
+		$calculator->method('between')->willReturn(self::flow());
+		$objects = new InMemoryObjectServiceStub([
+			'FinancialStatement' => [['id' => 'fs-1', 'administrationId' => 'adm-1', 'currency' => 'USD', 'reportingPeriodStart' => '2025-01-01', 'reportingPeriodEnd' => '2025-12-31']],
+			'AnnualReport' => [['id' => 'ar-2025', 'administrationId' => 'adm-1', 'financialYearEnd' => '2025-12-31']],
+		]);
+
+		$tables = self::cashFlowBlocks($this->build($calculator, $objects));
+
+		self::assertSame(['Liquide middelen begin', 'Liquide middelen einde', 'Netto kasstroom'], array_column($tables[3]['lines'], 'label'));
+		self::assertSame('USD', $objects->setSchema('CashFlowStatement')->findAll()[0]['currency']);
+	}
+
+	/**
+	 * A statement with a reporting period start but no end asks the calculator nothing.
+	 *
+	 * @return void
+	 */
+	public function testAMissingPeriodEndNoSection(): void {
+		$calculator = $this->getMockBuilder(CashFlowCalculator::class)->disableOriginalConstructor()->getMock();
+		$calculator->expects(self::never())->method('between');
+		$noEnd = new InMemoryObjectServiceStub(['FinancialStatement' => [['id' => 'fs-1', 'administrationId' => 'adm-1', 'reportingPeriodStart' => '2025-01-01']]]);
+
+		self::assertSame([], self::cashFlowBlocks($this->build($calculator, $noEnd)));
+	}
+
+	/**
 	 * Without a reporting period there is no cash flow to show, and the calculator is not asked.
 	 *
 	 * @return void

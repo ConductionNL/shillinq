@@ -266,8 +266,8 @@ final class ConcludedOutcomeListenersTest extends TestCase {
 			function (...$args) use ($returned) {
 				$this->serviceArgs = $args;
 				$object = $args[0];
-				if ($args[1] === 'signed') {
-					$object = ($args[6])($object);
+				if ($args[1]['outcome'] === 'signed') {
+					$object = ($args[1]['consequenceCallback'])($object);
 				}
 
 				return $returned ?? $object;
@@ -293,7 +293,7 @@ final class ConcludedOutcomeListenersTest extends TestCase {
 				$this->serviceArgs = $args;
 				$object = $args[0];
 				if ($args[1] === 'approved') {
-					$object = ($args[3])($object);
+					$object = ($args[3]['consequence'])($object);
 				}
 
 				return $object + ['decisionRef' => 'from-service'];
@@ -383,8 +383,7 @@ final class ConcludedOutcomeListenersTest extends TestCase {
 		);
 
 		self::assertSame(['id' => 'sub-1', 'title' => 'AR'], $this->serviceArgs[0]);
-		self::assertSame(['signed', 'sr-1', null, null, 'doc-1'], array_slice($this->serviceArgs, 1, 5));
-		self::assertSame('AnnualReport', $this->serviceArgs[7]);
+		self::assertSame(['signed', 'sr-1', null, null, 'doc-1', 'AnnualReport'], [$this->serviceArgs[1]['outcome'], $this->serviceArgs[1]['signingRequestRef'], $this->serviceArgs[1]['signingProvider'] ?? null, $this->serviceArgs[1]['signingLevel'] ?? null, $this->serviceArgs[1]['signedDocumentRef'], $this->serviceArgs[1]['subjectSchema']]);
 		self::assertCount(1, $this->writes);
 		self::assertMatchesRegularExpression('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/', $this->writes[0]['signedAt']);
 		$this->writes[0]['signedAt'] = 'at';
@@ -419,8 +418,8 @@ final class ConcludedOutcomeListenersTest extends TestCase {
 			['signingRequestRef' => 'sr-kept', 'signedDocumentRef' => 'doc-kept']
 		)->handle(new SigningConcludedEvent(['status' => 'cancelled', 'subjectId' => 'sub-2']));
 
-		self::assertSame(['sub-2' => null], [$this->serviceArgs[0]['id'] => $this->serviceArgs[5]]);
-		self::assertSame('expired', $this->serviceArgs[1]);
+		self::assertSame(['sub-2' => null], [$this->serviceArgs[0]['id'] => $this->serviceArgs[1]['signedDocumentRef']]);
+		self::assertSame('expired', $this->serviceArgs[1]['outcome']);
 		self::assertSame(
 			[['id' => 'sub-2', 'signingRequestRef' => 'sr-kept', 'signingStatus' => 'expired', 'signedDocumentRef' => 'doc-kept']],
 			$this->writes
@@ -460,7 +459,7 @@ final class ConcludedOutcomeListenersTest extends TestCase {
 			['register books', 'schema ActuarialValuation', 'find ext-5', 'register books', 'schema ActuarialValuation'],
 			$this->calls
 		);
-		self::assertSame(['dec-5', 'ActuarialValuation'], [$this->serviceArgs[2], $this->serviceArgs[4]]);
+		self::assertSame(['dec-5', 'ActuarialValuation'], [$this->serviceArgs[2], $this->serviceArgs[3]['subjectSchema']]);
 		$this->writes[0]['signoffApprovedAt'] = 'at';
 		self::assertSame(
 			[['id' => 'ext-5', 'decisionRef' => 'from-service', 'decisionOutcome' => 'approved', 'signoffApprovedAt' => 'at', 'signoffGateOpen' => true]],

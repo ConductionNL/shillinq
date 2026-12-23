@@ -30,6 +30,7 @@ namespace OCA\Shillinq\Service\Sales;
 use DateTimeImmutable;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\QuickDraftInvoiceServiceInterface;
+use OCA\Shillinq\Service\PaymentTerm;
 use OCA\Shillinq\Service\RegisterLocation;
 use OCA\Shillinq\Util\ObjectIdentifier;
 use OCP\Security\ISecureRandom;
@@ -50,13 +51,6 @@ class QuickDraftInvoiceService implements QuickDraftInvoiceServiceInterface {
 	 * @var int
 	 */
 	private const NUMBER_ATTEMPTS = 5;
-
-	/**
-	 * Payment term in days when the customer has none.
-	 *
-	 * @var int
-	 */
-	private const DEFAULT_TERM_DAYS = 30;
 
 	/**
 	 * Invoice type code (BT-3, UNTDID 1001): a commercial invoice.
@@ -549,7 +543,7 @@ class QuickDraftInvoiceService implements QuickDraftInvoiceServiceInterface {
 			return (int)$match[1];
 		}
 
-		return self::DEFAULT_TERM_DAYS;
+		return PaymentTerm::DEFAULT_DAYS;
 	}//end termDays()
 
 	/**

@@ -457,9 +457,11 @@ class PurchaseOrderService implements PurchaseOrderServiceInterface {
 
 		$persisted = $this->saveObject(schema: 'PurchaseOrder', object: $this->purchaseOrderRecord(order: $order));
 		$this->notifyApprovalChain(
-			administrationId: $order['administrationId'],
-			purchaseOrderId: (string)($persisted['id'] ?? ($persisted['@self']['id'] ?? $order['poNumber'])),
-			poNumber: $order['poNumber'],
+			order: [
+				'administrationId' => $order['administrationId'],
+				'purchaseOrderId' => (string)($persisted['id'] ?? ($persisted['@self']['id'] ?? $order['poNumber'])),
+				'poNumber' => $order['poNumber'],
+			],
 			chain: $order['approverRoles']
 		);
 
@@ -933,34 +935,23 @@ class PurchaseOrderService implements PurchaseOrderServiceInterface {
 	 * Notifications go through the NC notification manager so the Vue layer can
 	 * deep-link straight to the PO detail.
 	 *
-	 * @param string $administrationId Administration scope.
-	 * @param string $purchaseOrderId PO id.
-	 * @param string $poNumber PO number for the
-	 *                         notification
-	 *                         subject params.
-	 * @param array<int,array{role:string,order:int}> $chain Ordered chain.
+	 * @param array{administrationId:string,purchaseOrderId:string,poNumber:string} $order The administration scope
+	 *                                                                                    ('administrationId'), the PO id
+	 *                                                                                    ('purchaseOrderId') and the PO
+	 *                                                                                    number for the notification
+	 *                                                                                    subject params ('poNumber').
+	 * @param array<int,array{role:string,order:int}>                               $chain Ordered chain.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/bookkeeping-purchase-order-core/spec.md
 	 * @spec openspec/changes/archive/2026-11-26-purchasing-call-offs-and-reorder-proposals/tasks.md#task-1.3
 	 */
-	private function notifyApprovalChain(
-		string $administrationId,
-		string $purchaseOrderId,
-		string $poNumber,
-		array $chain,
-	): void {
+	private function notifyApprovalChain(array $order, array $chain): void {
 		$stepsNotified = false;
 
 		foreach ($chain as $entry) {
-			if ($this->notifyApprovalStep(
-				administrationId: $administrationId,
-				purchaseOrderId: $purchaseOrderId,
-				poNumber: $poNumber,
-				entry: $entry
-			) === true
-			) {
+			if ($this->notifyApprovalStep(order: $order, entry: $entry) === true) {
 				$stepsNotified = true;
 			}
 		}
@@ -979,8 +970,8 @@ class PurchaseOrderService implements PurchaseOrderServiceInterface {
 		if ($stepsNotified === true && $this->activityEmitter !== null) {
 			$this->activityEmitter->emitApprovalRequested(
 				objectType:  'PurchaseOrder',
-				objectId:    $purchaseOrderId,
-				summaryHint: sprintf('Purchase order %s', $poNumber)
+				objectId:    $order['purchaseOrderId'],
+				summaryHint: sprintf('Purchase order %s', $order['poNumber'])
 			);
 		}
 
@@ -990,28 +981,22 @@ class PurchaseOrderService implements PurchaseOrderServiceInterface {
 	 * Notify the holders of one role of the chain; an entry without a role or
 	 * order is skipped.
 	 *
-	 * @param string $administrationId Administration scope.
-	 * @param string $purchaseOrderId PO id.
-	 * @param string $poNumber PO number for the notification subject params.
-	 * @param array{role:string,order:int} $entry The chain entry.
+	 * @param array{administrationId:string,purchaseOrderId:string,poNumber:string} $order The administration scope,
+	 *                                                                                    the PO id and the PO number.
+	 * @param array{role:string,order:int}                                          $entry The chain entry.
 	 *
 	 * @return bool True when the step's role was notified.
 	 *
 	 * @spec openspec/specs/bookkeeping-purchase-order-core/spec.md
 	 * @spec openspec/changes/archive/2026-11-26-purchasing-call-offs-and-reorder-proposals/tasks.md#task-1.3
 	 */
-	private function notifyApprovalStep(string $administrationId, string $purchaseOrderId, string $poNumber, array $entry): bool {
+	private function notifyApprovalStep(array $order, array $entry): bool {
 		$role = $entry['role'];
 		if ($role === '' || $entry['order'] === 0) {
 			return false;
 		}
 
-		$this->notifyApprovers(
-			administrationId: $administrationId,
-			purchaseOrderId: $purchaseOrderId,
-			poNumber: $poNumber,
-			role: $role
-		);
+		$this->notifyApprovers(order: $order, role: $role);
 
 		return true;
 	}//end notifyApprovalStep()
@@ -1025,20 +1010,19 @@ class PurchaseOrderService implements PurchaseOrderServiceInterface {
 	 * notification side-effect can be exercised independently. A delivery failure
 	 * is logged but does not abort the PO creation.
 	 *
-	 * @param string $administrationId Administration scope.
-	 * @param string $purchaseOrderId PO id to deep-link.
-	 * @param string $poNumber PO number (parameterises the notification subject).
-	 * @param string $role Required role for the approver.
+	 * @param array{administrationId:string,purchaseOrderId:string,poNumber:string} $order The administration scope
+	 *                                                                                    ('administrationId'), the PO id
+	 *                                                                                    to deep-link ('purchaseOrderId')
+	 *                                                                                    and the PO number, which
+	 *                                                                                    parameterises the notification
+	 *                                                                                    subject ('poNumber').
+	 * @param string                                                                $role  Required role for the approver.
 	 *
 	 * @return void
 	 */
-	private function notifyApprovers(
-		string $administrationId,
-		string $purchaseOrderId,
-		string $poNumber,
-		string $role,
-	): void {
-		$approverIds = $this->findApproverIds(administrationId: $administrationId, role: $role);
+	private function notifyApprovers(array $order, string $role): void {
+		$purchaseOrderId = $order['purchaseOrderId'];
+		$approverIds = $this->findApproverIds(administrationId: $order['administrationId'], role: $role);
 		foreach ($approverIds as $approverId) {
 			try {
 				$notification = $this->notificationManager->createNotification();
@@ -1050,7 +1034,7 @@ class PurchaseOrderService implements PurchaseOrderServiceInterface {
 					->setSubject(
 						self::NOTIFICATION_SUBJECT_APPROVAL_REQUESTED,
 						[
-							'poNumber' => $poNumber,
+							'poNumber' => $order['poNumber'],
 							'role' => $role,
 						]
 					);

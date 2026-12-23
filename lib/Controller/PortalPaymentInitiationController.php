@@ -131,15 +131,9 @@ class PortalPaymentInitiationController extends Controller {
 	public function initiate(): JSONResponse {
 		$assertion = (string)$this->request->getHeader(PortalAssertionVerifierInterface::HEADER);
 
-		// 0. A guest has no subject assertion: portaliq's guest page forwards
-		// the signed pay link of an invoice instead, and that token is the
-		// credential, verified by the session service before any read
-		// (REQ-RPL-006). Without either, the 401 below.
-		if ($assertion === '') {
-			$payToken = $this->request->getParam('payToken');
-			if (is_string($payToken) === true && $payToken !== '') {
-				return $this->payTokenAnswer(token: $payToken);
-			}
+		$guest = $this->guestAnswer(assertion: $assertion);
+		if ($guest !== null) {
+			return $guest;
 		}
 
 		// 1. Verify — the assertion is the credential of a subject (fail-closed 401).
@@ -148,22 +142,79 @@ class PortalPaymentInitiationController extends Controller {
 			return new JSONResponse(['error' => 'unauthorized'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		// 2. Audience gate — before any OpenRegister read (REQ-SPPI-002). A
-		// resident or business pays only a payment request: the leges their
-		// own application raised (leges-at-intake 2.2).
-		$audience  = (string)($claims['audience'] ?? '');
-		$applicant = in_array($audience, self::APPLICANT_AUDIENCES, true);
-		if ($applicant === false && in_array($audience, self::PAYING_AUDIENCES, true) === false) {
-			return new JSONResponse(['error' => 'forbidden'], Http::STATUS_FORBIDDEN);
+		// 2. Audience gate, before any OpenRegister read (REQ-SPPI-002).
+		$audience = (string)($claims['audience'] ?? '');
+		$refused  = $this->audienceRefusal(audience: $audience);
+		if ($refused !== null) {
+			return $refused;
 		}
 
-		$target = $this->target();
-		if ($applicant === true && $target[0] !== 'request') {
-			return new JSONResponse(['error' => 'forbidden'], Http::STATUS_FORBIDDEN);
+		$target  = $this->target();
+		$refused = $this->targetRefusal(audience: $audience, target: $target);
+		if ($refused !== null) {
+			return $refused;
 		}
 
 		return $this->sessionAnswer(claims: $claims, target: $target);
 	}//end initiate()
+
+	/**
+	 * The answer for a guest who sends no subject assertion but a signed pay link, else null.
+	 *
+	 * Portaliq's guest page forwards the signed pay link of an invoice; that
+	 * token is the credential, verified by the session service before any
+	 * read (REQ-RPL-006).
+	 *
+	 * @param string $assertion The portal assertion header, '' for a guest.
+	 *
+	 * @return JSONResponse|null
+	 */
+	private function guestAnswer(string $assertion): ?JSONResponse {
+		if ($assertion !== '') {
+			return null;
+		}
+
+		$payToken = $this->request->getParam('payToken');
+		if (is_string($payToken) === true && $payToken !== '') {
+			return $this->payTokenAnswer(token: $payToken);
+		}
+
+		return null;
+	}//end guestAnswer()
+
+	/**
+	 * The 403 for an audience that may not pay at all, else null.
+	 *
+	 * @param string $audience The asserted audience.
+	 *
+	 * @return JSONResponse|null
+	 */
+	private function audienceRefusal(string $audience): JSONResponse|null {
+		if (in_array($audience, self::APPLICANT_AUDIENCES, true) === false && in_array($audience, self::PAYING_AUDIENCES, true) === false) {
+			return new JSONResponse(['error' => 'forbidden'], Http::STATUS_FORBIDDEN);
+		}
+
+		return null;
+	}//end audienceRefusal()
+
+	/**
+	 * The 403 for a resident or business that names anything but a payment request, else null.
+	 *
+	 * The leges their own application raised are the only thing they pay
+	 * (leges-at-intake 2.2).
+	 *
+	 * @param string                   $audience The asserted audience.
+	 * @param array{0:string,1:string} $target   The target the body names.
+	 *
+	 * @return JSONResponse|null
+	 */
+	private function targetRefusal(string $audience, array $target): JSONResponse|null {
+		if ($target[0] !== 'request' && in_array($audience, self::APPLICANT_AUDIENCES, true) === true) {
+			return new JSONResponse(['error' => 'forbidden'], Http::STATUS_FORBIDDEN);
+		}
+
+		return null;
+	}//end targetRefusal()
 
 	/**
 	 * The target the body names, read before the session starts: the invoice

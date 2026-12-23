@@ -66,9 +66,8 @@ class IbBijtellingGuard {
 	 *
 	 * @param float $listValue Catalogue value when new (>= 0).
 	 * @param string $category Bijtelling category (REGULIER_22PCT / EV_TIERED_17_22PCT / ZERO_EMISSION / OTHER).
-	 * @param float $staffel1Pct Tier-1 (EV) percentage, e.g. 0.17.
-	 * @param float $staffel1Cap Tier-1 cap, e.g. 30000.0.
-	 * @param float $staffel2Pct Tier-2 / regular percentage, e.g. 0.22.
+	 * @param array{tier1Pct:float,tier1Cap:float,tier2Pct:float} $staffel Tier-1 (EV) percentage (e.g. 0.17), tier-1 cap
+	 *                                                                    (e.g. 30000.0) and tier-2 / regular percentage (e.g. 0.22).
 	 *
 	 * @return float The gross bijtelling amount, rounded to cents (>= 0).
 	 *
@@ -77,10 +76,11 @@ class IbBijtellingGuard {
 	public function computeBijtelling(
 		float $listValue,
 		string $category,
-		float $staffel1Pct,
-		float $staffel1Cap,
-		float $staffel2Pct,
+		array $staffel,
 	): float {
+		$staffel1Pct = (float)$staffel['tier1Pct'];
+		$staffel1Cap = (float)$staffel['tier1Cap'];
+		$staffel2Pct = (float)$staffel['tier2Pct'];
 		$this->logger->debug(
 			'IbBijtellingGuard: computeBijtelling',
 			['cataloguswaarde' => $listValue, 'category' => $category]

@@ -44,15 +44,14 @@ interface BillableLinesServiceInterface {
 	 *
 	 * @param string $administrationId The administration, resolved on the server.
 	 * @param string $customerId       The customer.
-	 * @param string $projectId        One of the customer's projects, or '' for all of them.
-	 * @param string $fromDate         The first day (YYYY-MM-DD), or ''.
-	 * @param string $toDate           The last day (YYYY-MM-DD), or ''.
+	 * @param array{projectId?: string, fromDate?: string, toDate?: string} $filter One of the customer's
+	 *        projects ('' for all of them), the first and the last day (YYYY-MM-DD, or '').
 	 *
 	 * @return array{timeEntries: list<array<string,mixed>>, expenses: list<array<string,mixed>>}
 	 *
 	 * @spec openspec/changes/invoice-from-time-and-expense/tasks.md#task-15
 	 */
-	public function forCustomer(string $administrationId, string $customerId, string $projectId, string $fromDate, string $toDate): array;
+	public function forCustomer(string $administrationId, string $customerId, array $filter): array;
 
 	/**
 	 * The ids among those given that are not the customer's billable lines in

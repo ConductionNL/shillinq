@@ -151,9 +151,10 @@ class FoldIntoOrder implements IRepairStep {
 		$seen = $this->loadFoldedMarkers($objectService, $registerSlug, $output);
 
 		$summary = [];
-		$summary['Subsidie'] = $this->foldRows($objectService, $registerSlug, $admin, $output, 'Subsidie', $this->buildSubsidyOrder(...), $seen);
-		$summary['PurchaseOrder'] = $this->foldRows($objectService, $registerSlug, $admin, $output, 'PurchaseOrder', $this->buildPurchaseOrder(...), $seen);
-		$summary['DBAOpdracht'] = $this->foldRows($objectService, $registerSlug, $admin, $output, 'DBAOpdracht', $this->buildEngagementOrder(...), $seen);
+		$target = ['objectService' => $objectService, 'registerSlug' => $registerSlug, 'admin' => $admin, 'output' => $output];
+		$summary['Subsidie'] = $this->foldRows($target, 'Subsidie', $this->buildSubsidyOrder(...), $seen);
+		$summary['PurchaseOrder'] = $this->foldRows($target, 'PurchaseOrder', $this->buildPurchaseOrder(...), $seen);
+		$summary['DBAOpdracht'] = $this->foldRows($target, 'DBAOpdracht', $this->buildEngagementOrder(...), $seen);
 
 		foreach ($summary as $schema => $counts) {
 			$output->info(
@@ -217,17 +218,22 @@ class FoldIntoOrder implements IRepairStep {
 	 * folded (an Order with matching migratedFrom marker exists), otherwise
 	 * build + save a new Order via the supplied builder callback.
 	 *
-	 * @param object $objectService The OR ObjectService.
-	 * @param string $registerSlug The shillinq register slug.
-	 * @param IUser $admin The admin user for OR writes.
-	 * @param IOutput $output The repair output.
+	 * @param array{objectService:object,registerSlug:string,admin:IUser,output:IOutput} $target Where the run reads and writes:
+	 *                                                                                    the OR ObjectService, the
+	 *                                                                                    shillinq register slug, the
+	 *                                                                                    admin user for OR writes and
+	 *                                                                                    the repair output.
 	 * @param string $sourceSchema The source schema slug to read.
 	 * @param callable $builder fn(array $src, string $migrationKey): array|null — builds the Order record, or null to skip an unresolvable row.
 	 * @param array $seen Set of already-folded markers, updated in place so a run never folds the same source twice.
 	 *
 	 * @return array{migrated:int,skipped:int,failed:int} Per-schema counts.
 	 */
-	private function foldRows(object $objectService, string $registerSlug, IUser $admin, IOutput $output, string $sourceSchema, callable $builder, array &$seen): array {
+	private function foldRows(array $target, string $sourceSchema, callable $builder, array &$seen): array {
+		$objectService = $target['objectService'];
+		$registerSlug = $target['registerSlug'];
+		$admin = $target['admin'];
+		$output = $target['output'];
 		$migrated = 0;
 		$skipped = 0;
 		$failed = 0;

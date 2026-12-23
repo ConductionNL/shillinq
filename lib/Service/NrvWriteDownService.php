@@ -131,10 +131,11 @@ class NrvWriteDownService implements NrvWriteDownServiceInterface {
 			return $this->notWrittenDown(valuation: $valuation, message: 'write-down rounds to zero — nothing to post');
 		}
 
-		$adjustment = $this->adjustmentFor(valuation: $valuation, writeDownCents: $writeDownCents, nrvPerUnit: $nrvPerUnit, postingDate: $postingDate);
+		$writeDown  = ['writeDownCents' => $writeDownCents, 'nrvPerUnit' => $nrvPerUnit, 'postingDate' => $postingDate];
+		$adjustment = $this->adjustmentFor(valuation: $valuation, writeDown: $writeDown);
 		$adjustment->periodId = $periodId;
 
-		return $this->postAndRemark(valuation: $valuation, nrvPerUnit: $nrvPerUnit, writeDownCents: $writeDownCents, adjustment: $adjustment);
+		return $this->postAndRemark(valuation: $valuation, writeDown: ['adjustment' => $adjustment] + $writeDown);
 
 	}//end writeDown()
 
@@ -159,24 +160,29 @@ class NrvWriteDownService implements NrvWriteDownServiceInterface {
 	/**
 	 * The NRV adjustment posting, debit write-down and credit inventory.
 	 *
-	 * @param array<string,mixed> $valuation      The InventoryValuation snapshot.
-	 * @param int                 $writeDownCents The write-down in cents.
-	 * @param float               $nrvPerUnit     Net realisable value per unit.
-	 * @param string              $postingDate    ISO yyyy-mm-dd; empty defaults to today.
+	 * @param array<string,mixed> $valuation The InventoryValuation snapshot.
+	 * @param array<string,mixed> $writeDown The write-down in cents ('writeDownCents'), the net realisable value
+	 *                                       per unit ('nrvPerUnit') and the posting date, ISO yyyy-mm-dd, empty
+	 *                                       defaults to today ('postingDate').
 	 *
 	 * @return GlAdjustmentPosting
 	 */
-	private function adjustmentFor(array $valuation, int $writeDownCents, float $nrvPerUnit, string $postingDate): GlAdjustmentPosting {
+	private function adjustmentFor(array $valuation, array $writeDown): GlAdjustmentPosting {
+		$writeDownCents   = (int)$writeDown['writeDownCents'];
 		$administrationId = (string)($valuation['administrationId'] ?? '');
 		$itemId           = (string)($valuation['productId'] ?? '');
-		$effectiveDate    = $this->effectiveDate(postingDate: $postingDate);
+		$effectiveDate    = $this->effectiveDate(postingDate: (string)$writeDown['postingDate']);
 		$sourceReference  = $this->sourceReferenceFor(itemId: $itemId);
 
 		$adjustment = new GlAdjustmentPosting(administrationId: $administrationId, journalCode: 'NRV');
 		$adjustment->debitAccount    = $this->writeDownAccount();
 		$adjustment->creditAccount   = $this->inventoryAccount();
 		$adjustment->amountCents     = $writeDownCents;
-		$adjustment->description     = $this->describe(itemId: $itemId, writeDownCents: $writeDownCents, nrvPerUnit: $nrvPerUnit);
+		$adjustment->description     = $this->describe(
+			itemId: $itemId,
+			writeDownCents: $writeDownCents,
+			nrvPerUnit: (float)$writeDown['nrvPerUnit']
+		);
 		$adjustment->sourceReference = $sourceReference;
 		$adjustment->postingDate     = $effectiveDate;
 
@@ -221,15 +227,15 @@ class NrvWriteDownService implements NrvWriteDownServiceInterface {
 	/**
 	 * Post the adjustment and, when it posted, re-mark the snapshot to NRV.
 	 *
-	 * @param array<string,mixed> $valuation      The InventoryValuation snapshot.
-	 * @param float               $nrvPerUnit     Net realisable value per unit.
-	 * @param int                 $writeDownCents The write-down in cents.
-	 * @param GlAdjustmentPosting $adjustment     The NRV adjustment posting.
+	 * @param array<string,mixed> $valuation The InventoryValuation snapshot.
+	 * @param array<string,mixed> $writeDown The net realisable value per unit ('nrvPerUnit'), the write-down in
+	 *                                       cents ('writeDownCents') and the NRV adjustment posting ('adjustment').
 	 *
 	 * @return array<string,mixed> Result envelope: 'posted' bool, 'writeDownCents', 'posting', 'valuation'.
 	 */
-	private function postAndRemark(array $valuation, float $nrvPerUnit, int $writeDownCents, GlAdjustmentPosting $adjustment): array {
-		$posting = $this->poster->postAdjustment(posting: $adjustment);
+	private function postAndRemark(array $valuation, array $writeDown): array {
+		$writeDownCents = (int)$writeDown['writeDownCents'];
+		$posting        = $this->poster->postAdjustment(posting: $writeDown['adjustment']);
 
 		if (((bool)($posting['posted'] ?? false)) !== true) {
 			return $this->postFailed(valuation: $valuation, writeDownCents: $writeDownCents, posting: $posting);
@@ -239,7 +245,7 @@ class NrvWriteDownService implements NrvWriteDownServiceInterface {
 			'posted' => true,
 			'writeDownCents' => $writeDownCents,
 			'posting' => $posting,
-			'valuation' => $this->remarkToNrv(valuation: $valuation, nrvPerUnit: $nrvPerUnit),
+			'valuation' => $this->remarkToNrv(valuation: $valuation, nrvPerUnit: (float)$writeDown['nrvPerUnit']),
 			'message' => 'inventory written down to NRV',
 		];
 

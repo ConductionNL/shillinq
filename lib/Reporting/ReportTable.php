@@ -92,15 +92,16 @@ final class ReportTable {
 	/**
 	 * Called by ReportTableCell::addText() to fill in the cell it was handed.
 	 *
-	 * @param int $rowIndex The row index.
-	 * @param int $cellIndex The cell index within the row.
+	 * @param array{row:int,cell:int} $position The row index and the cell index within the row.
 	 * @param string $text The cell text.
 	 * @param string $style The text style key.
 	 * @param array<string, mixed>|string $options Paragraph/text options (e.g. `['alignment' => 'end']`).
 	 *
 	 * @return void
 	 */
-	public function fillCell(int $rowIndex, int $cellIndex, string $text, string $style, array|string $options): void {
+	public function fillCell(array $position, string $text, string $style, array|string $options): void {
+		$rowIndex  = (int)$position['row'];
+		$cellIndex = (int)$position['cell'];
 		if (isset($this->rows[$rowIndex][$cellIndex]) === false) {
 			return;
 		}

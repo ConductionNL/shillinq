@@ -68,7 +68,7 @@ final class BudgetEditingServiceRefusalsTest extends TestCase {
 	#[DataProvider('badMonths')]
 	public function testAMonthOutsideTheYearIsRefused(int $month): void {
 		try {
-			$this->service()->saveCell('adm-voorbeeld', $this->ids['budget-2026'], $this->ids['lg-personeel'], $month, 1, 20000000);
+			$this->service()->saveCell(['administrationId' => 'adm-voorbeeld', 'annualBudgetId' => $this->ids['budget-2026'], 'ledgerGroupId' => $this->ids['lg-personeel']], ['month' => $month, 'amount' => 1, 'expected' => 20000000]);
 			$this->fail('A month outside the year was accepted.');
 		} catch (BudgetEditRefusedException $e) {
 			$this->assertSame('Choose a month from 1 to 12.', $e->getMessage());
@@ -85,7 +85,7 @@ final class BudgetEditingServiceRefusalsTest extends TestCase {
 	 * @return void
 	 */
 	public function testDecemberIsTyped(): void {
-		$row = $this->service()->saveCell('adm-voorbeeld', $this->ids['budget-2026'], $this->ids['lg-personeel'], 12, 1, 20000000);
+		$row = $this->service()->saveCell(['administrationId' => 'adm-voorbeeld', 'annualBudgetId' => $this->ids['budget-2026'], 'ledgerGroupId' => $this->ids['lg-personeel']], ['month' => 12, 'amount' => 1, 'expected' => 20000000]);
 
 		$this->assertSame(array_merge(array_fill(0, 11, 20000000), [1]), $row['months']);
 		$this->assertSame((11 * 20000000) + 1, $row['total']);
@@ -101,7 +101,7 @@ final class BudgetEditingServiceRefusalsTest extends TestCase {
 	public function testAnUnknownLedgerGroupIsRefused(): void {
 		foreach (['lg-other', 'no-such-group'] as $groupId) {
 			try {
-				$this->service()->saveCell('adm-voorbeeld', $this->ids['budget-2026'], $groupId, 1, 1, 0);
+				$this->service()->saveCell(['administrationId' => 'adm-voorbeeld', 'annualBudgetId' => $this->ids['budget-2026'], 'ledgerGroupId' => $groupId], ['month' => 1, 'amount' => 1, 'expected' => 0]);
 				$this->fail('An unknown ledger group was accepted.');
 			} catch (BudgetEditRefusedException $e) {
 				$this->assertSame('This ledger group does not exist.', $e->getMessage());
@@ -118,7 +118,7 @@ final class BudgetEditingServiceRefusalsTest extends TestCase {
 	 */
 	public function testTheStaleRefusalCarriesItsParameters(): void {
 		try {
-			$this->service()->saveCell('adm-voorbeeld', $this->ids['budget-2026'], $this->ids['lg-personeel'], 2, 1, 0);
+			$this->service()->saveCell(['administrationId' => 'adm-voorbeeld', 'annualBudgetId' => $this->ids['budget-2026'], 'ledgerGroupId' => $this->ids['lg-personeel']], ['month' => 2, 'amount' => 1, 'expected' => 0]);
 			$this->fail('A stale save was accepted.');
 		} catch (BudgetEditRefusedException $e) {
 			$this->assertSame('Someone else changed this amount to %1$s. The cell now shows their value.', $e->getTemplate());
@@ -136,7 +136,7 @@ final class BudgetEditingServiceRefusalsTest extends TestCase {
 
 		$this->expectException(BudgetEditRefusedException::class);
 		$this->expectExceptionMessage('This budget is closed. Its amounts can no longer change.');
-		$this->service()->spread('adm-voorbeeld', $this->ids['budget-2026'], $this->ids['lg-personeel'], 1200, array_fill(0, 12, 20000000));
+		$this->service()->spread(['administrationId' => 'adm-voorbeeld', 'annualBudgetId' => $this->ids['budget-2026'], 'ledgerGroupId' => $this->ids['lg-personeel']], 1200, array_fill(0, 12, 20000000));
 	}//end testSpreadingIntoAClosedBudgetIsRefused()
 
 	/**
@@ -145,7 +145,7 @@ final class BudgetEditingServiceRefusalsTest extends TestCase {
 	 * @return void
 	 */
 	public function testSpreadingAnEmptyGroupCreatesALine(): void {
-		$row = $this->service()->spread('adm-voorbeeld', $this->ids['budget-2026'], $this->ids['lg-lasten'], 1205, array_fill(0, 12, 0));
+		$row = $this->service()->spread(['administrationId' => 'adm-voorbeeld', 'annualBudgetId' => $this->ids['budget-2026'], 'ledgerGroupId' => $this->ids['lg-lasten']], 1205, array_fill(0, 12, 0));
 
 		$this->assertSame(array_merge(array_fill(0, 11, 100), [105]), $row['months']);
 		$this->assertSame(1205, $row['total']);

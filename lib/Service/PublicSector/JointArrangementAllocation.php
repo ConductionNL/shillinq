@@ -91,12 +91,7 @@ class JointArrangementAllocation implements JointArrangementAllocationInterface 
 			throw new DomainException('There is no active participant with a share to split the costs over.');
 		}
 
-		$totalCents = $this->clusterCents(
-			administrationId: (string)$run['administrationId'],
-			accounts: self::clusterAccounts(key: $key),
-			periodFrom: (string)$run['periodFrom'],
-			periodTo: (string)$run['periodTo']
-		);
+		$totalCents = $this->clusterCents(run: $run, accounts: self::clusterAccounts(key: $key));
 
 		$keyName = trim((string)($key['keyName'] ?? ''));
 		$run['keyName'] = $keyName;
@@ -146,56 +141,133 @@ class JointArrangementAllocation implements JointArrangementAllocationInterface 
 	 * @spec openspec/changes/archive/2026-11-24-public-sector-task-field-allocation/specs/bookkeeping-gr-consolidation/spec.md
 	 */
 	public function invoice(array $run): array {
-		$lines = array_values((array)($run['lines'] ?? []));
-		$customers = [];
-		$missing = [];
-		foreach ($lines as $index => $line) {
-			if ((string)($line['invoiceId'] ?? '') !== '' || self::cents(amount: $line['amount'] ?? 0) === 0) {
-				continue;
-			}
-
-			$participant = $this->records->find(schema: 'GRDeelnemer', id: (string)($line['participantId'] ?? ''));
-			$customerId = trim((string)($participant['customerId'] ?? ''));
-			if ($customerId === '') {
-				$missing[] = (string)($line['participantName'] ?? $line['participantId'] ?? '');
-				continue;
-			}
-
-			$customers[$index] = $customerId;
-		}
-
-		if ($missing !== []) {
-			throw new DomainException('Link a customer to these participants before invoicing: ' . implode(', ', $missing) . '.');
-		}
-
-		$invoiceDate = (string)($run['invoiceDate'] ?? '');
-		if (self::isDate(day: $invoiceDate) === false) {
-			$invoiceDate = (new DateTimeImmutable('today'))->format('Y-m-d');
-		}
-
-		$termDays = self::DEFAULT_PAYMENT_TERM_DAYS;
-		if (is_numeric($run['paymentTermDays'] ?? null) === true && (int)$run['paymentTermDays'] >= 0) {
-			$termDays = (int)$run['paymentTermDays'];
-		}
-
-		$dueDate = (new DateTimeImmutable($invoiceDate))->modify('+' . $termDays . ' days')->format('Y-m-d');
+		$lines     = array_values((array)($run['lines'] ?? []));
+		$customers = $this->customersToInvoice(lines: $lines);
+		$dates     = $this->invoiceDates(run: $run);
 		foreach ($customers as $index => $customerId) {
 			$lines[$index]['invoiceId'] = $this->records->create(
 				schema: 'ARInvoice',
 				object: self::invoicePayload(
 					run: $run,
-					line: $lines[$index],
-					customerId: $customerId,
-					dates: ['invoice' => $invoiceDate, 'due' => $dueDate],
-					sequence: ($index + 1)
+					participant: ['line' => $lines[$index], 'customerId' => $customerId, 'sequence' => ($index + 1)],
+					dates: $dates
 				)
 			);
 		}
 
 		$run['lines'] = $lines;
 		return $run;
-
 	}//end invoice()
+
+	/**
+	 * The customer of every line still to be invoiced, by line index.
+	 *
+	 * @param list<array<string,mixed>> $lines The run's lines.
+	 *
+	 * @return array<int,string> Customer ids.
+	 *
+	 * @throws DomainException When a participant to invoice has no customer.
+	 */
+	private function customersToInvoice(array $lines): array {
+		$customers = [];
+		foreach ($lines as $index => $line) {
+			if ($this->isInvoiceable(line: $line) === true) {
+				$customers[$index] = $this->customerOf(line: $line);
+			}
+		}
+
+		$this->assertLinked(lines: $lines, customers: $customers);
+		return $customers;
+	}//end customersToInvoice()
+
+	/**
+	 * Refuse a run in which a participant to invoice has no customer.
+	 *
+	 * @param list<array<string,mixed>> $lines     The run's lines.
+	 * @param array<int,string>         $customers The customer id of every line to invoice, empty when unlinked.
+	 *
+	 * @return void
+	 *
+	 * @throws DomainException When a participant to invoice has no customer.
+	 */
+	private function assertLinked(array $lines, array $customers): void {
+		$missing = [];
+		foreach ($customers as $index => $customerId) {
+			if ($customerId === '') {
+				$missing[] = $this->participantLabel(line: $lines[$index]);
+			}
+		}
+
+		if ($missing !== []) {
+			throw new DomainException('Link a customer to these participants before invoicing: ' . implode(', ', $missing) . '.');
+		}
+	}//end assertLinked()
+
+	/**
+	 * The name of a line's participant, else its id.
+	 *
+	 * @param array<string,mixed> $line The run line.
+	 *
+	 * @return string
+	 */
+	private function participantLabel(array $line): string {
+		return (string)($line['participantName'] ?? $line['participantId'] ?? '');
+	}//end participantLabel()
+
+	/**
+	 * Whether a line has no invoice yet and an amount to invoice.
+	 *
+	 * @param array<string,mixed> $line The run line.
+	 *
+	 * @return bool
+	 */
+	private function isInvoiceable(array $line): bool {
+		return (string)($line['invoiceId'] ?? '') === '' && self::cents(amount: ($line['amount'] ?? 0)) !== 0;
+	}//end isInvoiceable()
+
+	/**
+	 * The customer id linked to a line's participant, or an empty string.
+	 *
+	 * @param array<string,mixed> $line The run line.
+	 *
+	 * @return string
+	 */
+	private function customerOf(array $line): string {
+		$participant = $this->records->find(schema: 'GRDeelnemer', id: (string)($line['participantId'] ?? ''));
+		return trim((string)($participant['customerId'] ?? ''));
+	}//end customerOf()
+
+	/**
+	 * The invoice and due dates of a run: its invoice date (today when it has none) plus the payment term.
+	 *
+	 * @param array<string,mixed> $run The run.
+	 *
+	 * @return array{invoice: string, due: string}
+	 */
+	private function invoiceDates(array $run): array {
+		$invoiceDate = (string)($run['invoiceDate'] ?? '');
+		if (self::isDate(day: $invoiceDate) === false) {
+			$invoiceDate = (new DateTimeImmutable('today'))->format('Y-m-d');
+		}
+
+		$due = (new DateTimeImmutable($invoiceDate))->modify('+' . $this->termDays(run: $run) . ' days')->format('Y-m-d');
+		return ['invoice' => $invoiceDate, 'due' => $due];
+	}//end invoiceDates()
+
+	/**
+	 * The run's payment term in days, the default when it names none.
+	 *
+	 * @param array<string,mixed> $run The run.
+	 *
+	 * @return int
+	 */
+	private function termDays(array $run): int {
+		if (is_numeric($run['paymentTermDays'] ?? null) === true && (int)$run['paymentTermDays'] >= 0) {
+			return (int)$run['paymentTermDays'];
+		}
+
+		return self::DEFAULT_PAYMENT_TERM_DAYS;
+	}//end termDays()
 
 	/**
 	 * Refuse a run without an administration, a key or a valid period.
@@ -236,23 +308,50 @@ class JointArrangementAllocation implements JointArrangementAllocationInterface 
 				continue;
 			}
 
-			if ((string)($other['keyId'] ?? '') !== (string)$run['keyId']
-				|| (string)($other['periodFrom'] ?? '') !== (string)$run['periodFrom']
-				|| (string)($other['periodTo'] ?? '') !== (string)$run['periodTo']
-				|| in_array((string)($other['state'] ?? ''), self::LOCKED_STATES, true) === false
-			) {
+			if ($this->locksRun(other: $other, run: $run) === false) {
 				continue;
 			}
 
-			$name = trim((string)($other['name'] ?? ''));
-			if ($name === '') {
-				$name = (string)($other['id'] ?? '');
-			}
-
-			throw new DomainException('This key and period already have a confirmed allocation run: ' . $name . '.');
+			throw new DomainException('This key and period already have a confirmed allocation run: ' . $this->runName(run: $other) . '.');
 		}//end foreach
 
 	}//end assertNotLocked()
+
+	/**
+	 * The run's name, falling back to its id.
+	 *
+	 * @param array<string,mixed> $run The stored run.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/specs/bookkeeping-programmabegroting/spec.md
+	 */
+	private function runName(array $run): string {
+		$name = trim((string)($run['name'] ?? ''));
+
+		if ($name === '') {
+			return (string)($run['id'] ?? '');
+		}
+
+		return $name;
+	}//end runName()
+
+	/**
+	 * Whether a stored allocation run is confirmed for the same key and period as the run.
+	 *
+	 * @param array<string,mixed> $other The stored run.
+	 * @param array<string,mixed> $run   The run being checked.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/bookkeeping-programmabegroting/spec.md
+	 */
+	private function locksRun(array $other, array $run): bool {
+		return (string)($other['keyId'] ?? '') === (string)$run['keyId']
+			&& (string)($other['periodFrom'] ?? '') === (string)$run['periodFrom']
+			&& (string)($other['periodTo'] ?? '') === (string)$run['periodTo']
+			&& in_array((string)($other['state'] ?? ''), self::LOCKED_STATES, true) === true;
+	}//end locksRun()
 
 	/**
 	 * The administration's active participants with a share, largest share first.
@@ -336,56 +435,73 @@ class JointArrangementAllocation implements JointArrangementAllocationInterface 
 	 * The signed cents posted in the period on the cluster's accounts, debit
 	 * positive; lines flagged as eliminated are left out.
 	 *
-	 * @param string       $administrationId The joint arrangement's administration.
-	 * @param list<string> $accounts         The cost-cluster account numbers.
-	 * @param string       $periodFrom       The first day, inclusive.
-	 * @param string       $periodTo         The last day, inclusive.
+	 * @param array<string,mixed> $run      The run: its administrationId and periodFrom / periodTo (inclusive days).
+	 * @param list<string>        $accounts The cost-cluster account numbers.
 	 *
 	 * @return int
 	 */
-	private function clusterCents(string $administrationId, array $accounts, string $periodFrom, string $periodTo): int {
+	private function clusterCents(array $run, array $accounts): int {
 		if ($accounts === []) {
 			return 0;
 		}
 
-		$posted = [];
-		$transactions = $this->records->records(schema: 'GLTransaction', filters: ['administrationId' => $administrationId, 'state' => 'posted']);
-		foreach ($transactions as $transaction) {
-			$day = substr((string)($transaction['postingDate'] ?? ''), 0, 10);
-			if ((string)($transaction['administrationId'] ?? '') === $administrationId
-				&& ($transaction['state'] ?? '') === 'posted'
-				&& $day !== ''
-				&& $day >= $periodFrom
-				&& $day <= $periodTo
-			) {
-				$posted[] = $transaction;
-			}
-		}
-
-		$ledger = new LedgerActuals();
-		$monthByRef = $ledger->postingMonths(transactions: $posted);
+		$ledger     = new LedgerActuals();
+		$monthByRef = $ledger->postingMonths(transactions: $this->postedInPeriod(run: $run));
 		if ($monthByRef === []) {
 			return 0;
 		}
 
-		$lines = array_values(
+		return $this->wantedCents(byAccount: $ledger->centsByAccountMonth(lines: $this->countedLines(), monthByRef: $monthByRef), accounts: $accounts);
+	}//end clusterCents()
+
+	/**
+	 * The administration's posted transactions inside the run's period, both days inclusive.
+	 *
+	 * @param array<string,mixed> $run The run: its administrationId and periodFrom / periodTo.
+	 *
+	 * @return list<array<string,mixed>>
+	 */
+	private function postedInPeriod(array $run): array {
+		$administrationId = (string)$run['administrationId'];
+		$transactions     = $this->records->records(schema: 'GLTransaction', filters: ['administrationId' => $administrationId, 'state' => 'posted']);
+		$scope            = ['administrationId' => $administrationId, 'from' => (string)$run['periodFrom']];
+		$scope           += ['to' => (string)$run['periodTo'], 'inclusive' => true];
+		return (new LedgerActuals())->postedBetween(transactions: $transactions, scope: $scope);
+	}//end postedInPeriod()
+
+	/**
+	 * The ledger lines that are not flagged as eliminated.
+	 *
+	 * @return list<array<string,mixed>>
+	 */
+	private function countedLines(): array {
+		return array_values(
 			array_filter(
 				$this->records->records(schema: 'GLLine', filters: []),
 				static fn (array $line): bool => ($line['eliminationFlag'] ?? false) !== true
 			)
 		);
+	}//end countedLines()
 
+	/**
+	 * The cents of the wanted accounts, over all months.
+	 *
+	 * @param array<string,array<string,int>> $byAccount The cents by account number and month.
+	 * @param list<string>                    $accounts   The wanted account numbers.
+	 *
+	 * @return int
+	 */
+	private function wantedCents(array $byAccount, array $accounts): int {
 		$wanted = array_flip($accounts);
-		$cents = 0;
-		foreach ($ledger->centsByAccountMonth(lines: $lines, monthByRef: $monthByRef) as $accountNumber => $months) {
+		$cents  = 0;
+		foreach ($byAccount as $accountNumber => $months) {
 			if (isset($wanted[(string)$accountNumber]) === true) {
 				$cents += array_sum($months);
 			}
 		}
 
 		return $cents;
-
-	}//end clusterCents()
+	}//end wantedCents()
 
 	/**
 	 * The key's cost-cluster account numbers, trimmed and without blanks.
@@ -410,15 +526,16 @@ class JointArrangementAllocation implements JointArrangementAllocationInterface 
 	/**
 	 * The draft contribution invoice of one participant line.
 	 *
-	 * @param array<string,mixed>                 $run        The run.
-	 * @param array<string,mixed>                 $line       The participant line.
-	 * @param string                              $customerId The participant's customer.
-	 * @param array{invoice: string, due: string} $dates      The invoice and due dates.
-	 * @param int                                 $sequence   The line's number within the run.
+	 * @param array<string,mixed>                                  $run         The run.
+	 * @param array{line: array, customerId: string, sequence: int} $participant The participant line, its customer and number in the run.
+	 * @param array{invoice: string, due: string}       $dates       The invoice and due dates.
 	 *
 	 * @return array<string,mixed> The ARInvoice payload.
 	 */
-	private static function invoicePayload(array $run, array $line, string $customerId, array $dates, int $sequence): array {
+	private static function invoicePayload(array $run, array $participant, array $dates): array {
+		$line       = $participant['line'];
+		$customerId = $participant['customerId'];
+		$sequence   = $participant['sequence'];
 		$amount = (float)(self::cents(amount: $line['amount'] ?? 0) / 100);
 		$runId = (string)($run['id'] ?? '');
 		$description = trim('Bijdrage ' . (string)($run['keyName'] ?? '') . ' ' . $run['periodFrom'] . ' t/m ' . $run['periodTo']);

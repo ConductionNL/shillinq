@@ -344,8 +344,7 @@ class MultiPoConsolidationController extends Controller {
 			administrationId: $scope->administrationId,
 			invoiceId: $scope->invoiceId,
 			invoiceLineNumber: $scope->invoiceLineNumber,
-			chosenPoLineId: $choice->poLineId,
-			chosenGrnLineId: $choice->grnLineId
+			chosen: ['poLineId' => $choice->poLineId, 'grnLineId' => $choice->grnLineId]
 		);
 	}//end persistedMatch()
 

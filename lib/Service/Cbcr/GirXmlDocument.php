@@ -160,45 +160,100 @@ final class GirXmlDocument {
 	 * @spec openspec/changes/tax-cbcr-and-pillar2-returns/tasks.md#task-4.3
 	 */
 	public function missingElements(array $records): array {
-		$missing = [];
+		return array_merge(
+			$this->filingGaps(records: $records),
+			$this->entityGaps(entities: (array)($records['entities'] ?? [])),
+			$this->jurisdictionGaps(records: $records)
+		);
+	}//end missingElements()
+
+	/**
+	 * The filing information the GIR needs and the records lack: the UPE and the accounting standard.
+	 *
+	 * @param array<string,mixed> $records The records of CbcrCheckRunner::girRecords().
+	 *
+	 * @return array<int,array{jurisdiction:string,entity:string,element:string}>
+	 */
+	private function filingGaps(array $records): array {
+		$gaps = [];
 		if (($records['upe'] ?? null) === null) {
-			$missing[] = ['jurisdiction' => '', 'entity' => '', 'element' => 'FilingInfo/FilingCE'];
+			$gaps[] = ['jurisdiction' => '', 'entity' => '', 'element' => 'FilingInfo/FilingCE'];
 		}
 
 		if (array_key_exists('return', $records) === true && GirXmlBuilder::accountingStandard(file: $records) === '') {
-			$missing[] = ['jurisdiction' => '', 'entity' => '', 'element' => 'FilingInfo/AccountingInfo/FAS'];
+			$gaps[] = ['jurisdiction' => '', 'entity' => '', 'element' => 'FilingInfo/AccountingInfo/FAS'];
 		}
 
-		$entities = (array)($records['entities'] ?? []);
+		return $gaps;
+	}//end filingGaps()
+
+	/**
+	 * What the constituent entities lack: a valid excluded-entity type and a tax identification number.
+	 *
+	 * @param array<int|string,mixed> $entities The constituent entities.
+	 *
+	 * @return array<int,array{jurisdiction:string,entity:string,element:string}>
+	 */
+	private function entityGaps(array $entities): array {
+		$gaps = [];
 		foreach ($entities as $entity) {
-			$excluded = GirXmlBuilder::excludedCode(entity: (array)$entity);
-			if ($excluded !== '' && in_array($excluded, GirXmlBuilder::EXCLUDED_ENTITY_CODES, true) === false) {
-				$missing[] = [
-					'jurisdiction' => $this->lookup->jurisdictionOf(entity: (array)$entity),
-					'entity' => $this->lookup->nameOf(entity: (array)$entity),
-					'element' => 'GeneralSection/CorporateStructure/ExcludedEntity/Type',
-				];
-			}
-
-			if ($this->lookup->tinOf(entity: (array)$entity)['value'] === self::NO_TIN) {
-				$missing[] = [
-					'jurisdiction' => $this->lookup->jurisdictionOf(entity: (array)$entity),
-					'entity' => $this->lookup->nameOf(entity: (array)$entity),
-					'element' => 'TIN',
-				];
-			}
+			$gaps = array_merge($gaps, $this->entityElementGaps(entity: (array)$entity));
 		}
 
+		return $gaps;
+	}//end entityGaps()
+
+	/**
+	 * What one constituent entity lacks.
+	 *
+	 * @param array<string,mixed> $entity The entity.
+	 *
+	 * @return array<int,array{jurisdiction:string,entity:string,element:string}>
+	 */
+	private function entityElementGaps(array $entity): array {
+		$gaps     = [];
+		$excluded = GirXmlBuilder::excludedCode(entity: $entity);
+		if ($excluded !== '' && in_array($excluded, GirXmlBuilder::EXCLUDED_ENTITY_CODES, true) === false) {
+			$gaps[] = $this->entityGap(entity: $entity, element: 'GeneralSection/CorporateStructure/ExcludedEntity/Type');
+		}
+
+		if ($this->lookup->tinOf(entity: $entity)['value'] === self::NO_TIN) {
+			$gaps[] = $this->entityGap(entity: $entity, element: 'TIN');
+		}
+
+		return $gaps;
+	}//end entityElementGaps()
+
+	/**
+	 * A missing element of an entity, named by its jurisdiction and name.
+	 *
+	 * @param array<string,mixed> $entity  The entity.
+	 * @param string              $element The missing element.
+	 *
+	 * @return array{jurisdiction:string,entity:string,element:string}
+	 */
+	private function entityGap(array $entity, string $element): array {
+		$jurisdiction = $this->lookup->jurisdictionOf(entity: $entity);
+		return ['jurisdiction' => $jurisdiction, 'entity' => $this->lookup->nameOf(entity: $entity), 'element' => $element];
+	}//end entityGap()
+
+	/**
+	 * What the jurisdictions without a passed safe harbour test lack in their computation.
+	 *
+	 * @param array<string,mixed> $records The records of CbcrCheckRunner::girRecords().
+	 *
+	 * @return array<int,array{jurisdiction:string,entity:string,element:string}>
+	 */
+	private function jurisdictionGaps(array $records): array {
+		$gaps = [];
 		foreach ((array)($records['jurisdictions'] ?? []) as $code) {
-			if ($this->lookup->passedTest(records: $records, code: (string)$code) !== null) {
-				continue;
+			if ($this->lookup->passedTest(records: $records, code: (string)$code) === null) {
+				$gaps = array_merge($gaps, $this->computedJurisdictionGaps(records: $records, code: (string)$code));
 			}
-
-			$missing = array_merge($missing, $this->computedJurisdictionGaps(records: $records, code: (string)$code));
 		}
 
-		return $missing;
-	}//end missingElements()
+		return $gaps;
+	}//end jurisdictionGaps()
 
 	/**
 	 * Render the file.
@@ -361,29 +416,106 @@ final class GirXmlDocument {
 	 * @return array<int,array{jurisdiction:string,entity:string,element:string}>
 	 */
 	private static function overallGaps(array $computation, string $code): array {
+		return array_merge(
+			self::fieldGaps(computation: $computation, code: $code),
+			self::adjustmentGaps(computation: $computation, code: $code),
+			self::conditionalGaps(computation: $computation, code: $code)
+		);
+	}//end overallGaps()
+
+	/**
+	 * A missing element of a jurisdiction's overall computation.
+	 *
+	 * @param string $code The jurisdiction.
+	 * @param string $path The element path below the overall computation.
+	 *
+	 * @return array{jurisdiction:string,entity:string,element:string}
+	 */
+	private static function overallGap(string $code, string $path): array {
+		return ['jurisdiction' => $code, 'entity' => '', 'element' => self::OVERALL_PATH . $path];
+	}//end overallGap()
+
+	/**
+	 * The figures of the overall computation that are not numbers.
+	 *
+	 * @param array<string,mixed> $computation The computation.
+	 * @param string              $code        The jurisdiction.
+	 *
+	 * @return array<int,array{jurisdiction:string,entity:string,element:string}>
+	 */
+	private static function fieldGaps(array $computation, string $code): array {
 		$gaps = [];
 		foreach (self::OVERALL_ELEMENTS as $field => $element) {
 			if (is_numeric($computation[$field] ?? null) === false) {
-				$gaps[] = ['jurisdiction' => $code, 'entity' => '', 'element' => self::OVERALL_PATH . $element];
+				$gaps[] = self::overallGap(code: $code, path: $element);
 			}
-		}
-
-		foreach ((array)($computation['globeIncomeAdjustments'] ?? []) as $adjustment) {
-			if (array_key_exists((string)(((array)$adjustment)['type'] ?? ''), GirXmlBuilder::ADJUSTMENT_CODES) === false) {
-				$gaps[] = ['jurisdiction' => $code, 'entity' => '', 'element' => self::OVERALL_PATH . 'NetGlobeIncome/Adjustments/AdjustmentItem'];
-			}
-		}
-
-		$qdmtt = ($code === 'NL' && ($computation['qdmttApplicable'] ?? false) === true);
-		if ($qdmtt === true && is_numeric($computation['qdmttAmount'] ?? null) === false) {
-			$gaps[] = ['jurisdiction' => $code, 'entity' => '', 'element' => self::OVERALL_PATH . 'QDMTT/Amount'];
-		}
-
-		$negative = ((float)($computation['adjustedCoveredTaxes'] ?? 0) < 0.0);
-		if ($negative === true && is_array($computation['excessNegativeTaxExpense'] ?? null) === false) {
-			$gaps[] = ['jurisdiction' => $code, 'entity' => '', 'element' => self::OVERALL_PATH . 'ExcessNegTaxExpense'];
 		}
 
 		return $gaps;
-	}//end overallGaps()
+	}//end fieldGaps()
+
+	/**
+	 * The adjustments whose type has no GIR code.
+	 *
+	 * @param array<string,mixed> $computation The computation.
+	 * @param string              $code        The jurisdiction.
+	 *
+	 * @return array<int,array{jurisdiction:string,entity:string,element:string}>
+	 */
+	private static function adjustmentGaps(array $computation, string $code): array {
+		$gaps = [];
+		foreach ((array)($computation['globeIncomeAdjustments'] ?? []) as $adjustment) {
+			if (array_key_exists((string)(((array)$adjustment)['type'] ?? ''), GirXmlBuilder::ADJUSTMENT_CODES) === false) {
+				$gaps[] = self::overallGap(code: $code, path: 'NetGlobeIncome/Adjustments/AdjustmentItem');
+			}
+		}
+
+		return $gaps;
+	}//end adjustmentGaps()
+
+	/**
+	 * The QDMTT amount of an NL QDMTT and the excess negative tax expense of negative adjusted covered taxes, when missing.
+	 *
+	 * @param array<string,mixed> $computation The computation.
+	 * @param string              $code        The jurisdiction.
+	 *
+	 * @return array<int,array{jurisdiction:string,entity:string,element:string}>
+	 */
+	private static function conditionalGaps(array $computation, string $code): array {
+		return array_merge(self::qdmttGaps(computation: $computation, code: $code), self::negativeTaxGaps(computation: $computation, code: $code));
+	}//end conditionalGaps()
+
+	/**
+	 * The QDMTT amount of an NL QDMTT, when missing.
+	 *
+	 * @param array<string,mixed> $computation The computation.
+	 * @param string              $code        The jurisdiction.
+	 *
+	 * @return array<int,array{jurisdiction:string,entity:string,element:string}>
+	 */
+	private static function qdmttGaps(array $computation, string $code): array {
+		$qdmtt = ($code === 'NL' && ($computation['qdmttApplicable'] ?? false) === true);
+		if ($qdmtt === true && is_numeric($computation['qdmttAmount'] ?? null) === false) {
+			return [self::overallGap(code: $code, path: 'QDMTT/Amount')];
+		}
+
+		return [];
+	}//end qdmttGaps()
+
+	/**
+	 * The excess negative tax expense of negative adjusted covered taxes, when missing.
+	 *
+	 * @param array<string,mixed> $computation The computation.
+	 * @param string              $code        The jurisdiction.
+	 *
+	 * @return array<int,array{jurisdiction:string,entity:string,element:string}>
+	 */
+	private static function negativeTaxGaps(array $computation, string $code): array {
+		$negative = ((float)($computation['adjustedCoveredTaxes'] ?? 0) < 0.0);
+		if ($negative === true && is_array($computation['excessNegativeTaxExpense'] ?? null) === false) {
+			return [self::overallGap(code: $code, path: 'ExcessNegTaxExpense')];
+		}
+
+		return [];
+	}//end negativeTaxGaps()
 }//end class

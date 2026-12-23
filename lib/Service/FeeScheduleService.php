@@ -223,10 +223,10 @@ final class FeeScheduleService implements FeeScheduleServiceInterface {
 	 * @param string $register The object's register slug.
 	 * @param string $schema The object's schema slug.
 	 * @param array<string, mixed> $object The object itself.
-	 * @param string $intakeChannel Where the application came in, or an empty string.
-	 * @param string $onDate The day to resolve for, as Y-m-d; today when empty.
-	 * @param array<string, bool> $readScope OpenRegister read flags (`_rbac`, `_multitenancy`) for a caller without
-	 *                                       a Nextcloud user; empty reads as the caller.
+	 * @param array<string, mixed> $context Keys: intakeChannel?, onDate?, readScope?.
+	 *        intakeChannel: where the application came in (empty when unknown); onDate: the day to resolve for,
+	 *        as Y-m-d, today when empty; readScope: OpenRegister read flags (`_rbac`, `_multitenancy`) for a
+	 *        caller without a Nextcloud user, empty reads as the caller.
 	 *
 	 * @return array<string, mixed>|null The schedule with its amount resolved, or null.
 	 *
@@ -236,19 +236,17 @@ final class FeeScheduleService implements FeeScheduleServiceInterface {
 		string $register,
 		string $schema,
 		array $object,
-		string $intakeChannel = '',
-		string $onDate = '',
-		array $readScope = [],
+		array $context = [],
 	): ?array {
 		$lookup = new FeeObjectLookup();
 		$lookup->register      = $register;
 		$lookup->schema        = $schema;
 		$lookup->object        = $object;
-		$lookup->intakeChannel = $intakeChannel;
-		$lookup->onDate        = $onDate;
+		$lookup->intakeChannel = (string)($context['intakeChannel'] ?? '');
+		$lookup->onDate        = (string)($context['onDate'] ?? '');
 
 		$previous        = $this->readScope;
-		$this->readScope = $readScope;
+		$this->readScope = ($context['readScope'] ?? []);
 		try {
 			return $this->resolveLookup(lookup: $lookup);
 		} finally {

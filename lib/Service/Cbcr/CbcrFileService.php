@@ -93,10 +93,14 @@ class CbcrFileService {
 		}
 
 		return $this->generateAndLink(
-			kind: ['schema' => 'CbcrReturn', 'reportType' => 'cbc-report', 'field' => 'cbcrXmlSubmission'],
+			kind: [
+				'schema'     => 'CbcrReturn',
+				'reportType' => 'cbc-report',
+				'field'      => 'cbcrXmlSubmission',
+				'failure'    => $this->l10n->t('The country-by-country file could not be stored.'),
+			],
 			return: $return,
-			administrationId: $administrationId,
-			failure: $this->l10n->t('The country-by-country file could not be stored.')
+			administrationId: $administrationId
 		);
 	}//end generateCbc()
 
@@ -131,20 +135,23 @@ class CbcrFileService {
 		}
 
 		return $this->generateAndLink(
-			kind: ['schema' => 'GlobeInformationReturn', 'reportType' => 'globe-information-return', 'field' => 'globeXmlSubmission'],
+			kind: [
+				'schema'     => 'GlobeInformationReturn',
+				'reportType' => 'globe-information-return',
+				'field'      => 'globeXmlSubmission',
+				'failure'    => $this->l10n->t('The GloBE information return could not be stored.'),
+			],
 			return: $return,
-			administrationId: $administrationId,
-			failure: $this->l10n->t('The GloBE information return could not be stored.')
+			administrationId: $administrationId
 		);
 	}//end generateGir()
 
 	/**
 	 * Generate the file through the report pipeline and put its id on the return, or clear the link.
 	 *
-	 * @param array{schema:string,reportType:string,field:string} $kind             The return's schema, the report type and the link field.
-	 * @param array<string,mixed>                                 $return           The return.
-	 * @param string                                              $administrationId The group's administration.
-	 * @param string                                              $failure          The refusal when nothing was stored and no reason was given.
+	 * @param array{schema:string,reportType:string,field:string,failure:string} $kind Schema, report type, link field, refusal.
+	 * @param array<string,mixed>                                                $return           The return.
+	 * @param string                                                             $administrationId The group's administration.
 	 *
 	 * @return array{report:array<string,mixed>,return:array<string,mixed>}
 	 *
@@ -153,7 +160,7 @@ class CbcrFileService {
 	 * @spec openspec/changes/tax-cbcr-and-pillar2-returns/tasks.md#task-4.1
 	 * @spec openspec/changes/tax-cbcr-and-pillar2-returns/tasks.md#task-4.3
 	 */
-	private function generateAndLink(array $kind, array $return, string $administrationId, string $failure): array {
+	private function generateAndLink(array $kind, array $return, string $administrationId): array {
 		$report = $this->reports->generateForRecord(
 			reportType: $kind['reportType'],
 			period: (string)($return['period'] ?? ''),
@@ -172,7 +179,7 @@ class CbcrFileService {
 				$this->link(kind: $kind, return: $current, fileId: '');
 			}
 
-			throw new RuntimeException((string)($report['message'] ?? $failure));
+			throw new RuntimeException((string)($report['message'] ?? $kind['failure']));
 		}
 
 		return ['report' => $report, 'return' => $this->link(kind: $kind, return: $current, fileId: $fileId)];

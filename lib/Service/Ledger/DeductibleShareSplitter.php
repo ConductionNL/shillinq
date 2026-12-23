@@ -91,12 +91,8 @@ class DeductibleShareSplitter {
 	 */
 	public function percentage(array $line): float {
 		$accountNumber = (string)($line['accountNumber'] ?? '');
-		$value         = ($line['deductiblePercentage'] ?? null);
-		if ($value === null || $value === '') {
-			$value = ($this->account(number: $accountNumber)['deductiblePercentage'] ?? null);
-		}
-
-		if ($value === null || $value === '') {
+		$value         = $this->configuredPercentage(line: $line, accountNumber: $accountNumber);
+		if ($value === null) {
 			return self::FULL;
 		}
 
@@ -108,6 +104,27 @@ class DeductibleShareSplitter {
 
 		return (float)$value;
 	}//end percentage()
+
+	/**
+	 * The percentage set on the line, else on its account; null when neither sets one.
+	 *
+	 * @param array<string,mixed> $line          The line.
+	 * @param string              $accountNumber The line's account number.
+	 *
+	 * @return mixed
+	 */
+	private function configuredPercentage(array $line, string $accountNumber): mixed {
+		$value = ($line['deductiblePercentage'] ?? null);
+		if ($value === null || $value === '') {
+			$value = ($this->account(number: $accountNumber)['deductiblePercentage'] ?? null);
+		}
+
+		if ($value === '') {
+			return null;
+		}
+
+		return $value;
+	}//end configuredPercentage()
 
 	/**
 	 * Split one mapped cost line.
@@ -212,26 +229,62 @@ class DeductibleShareSplitter {
 	 */
 	private function account(string $number): array {
 		if ($this->accounts === null) {
-			$this->accounts = [];
-			try {
-				$rows = $this->objectService->setRegister($this->register)->setSchema('Account')->findAll(
-					['filters' => ['administrationId' => $this->administrationId], 'limit' => 5000]
-				);
-			} catch (Throwable) {
-				$rows = [];
-			}
-
-			foreach ($rows as $row) {
-				if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
-					$row = $row->jsonSerialize();
-				}
-
-				if (is_array($row) === true && (string)($row['accountNumber'] ?? '') !== '') {
-					$this->accounts[(string)$row['accountNumber']] = $row;
-				}
-			}
-		}//end if
+			$this->accounts = $this->indexRows(rows: $this->findAccounts());
+		}
 
 		return ($this->accounts[$number] ?? []);
 	}//end account()
+
+	/**
+	 * Every account of the administration; empty when the lookup fails.
+	 *
+	 * @return iterable<mixed>
+	 */
+	private function findAccounts(): iterable {
+		try {
+			return $this->objectService->setRegister($this->register)->setSchema('Account')->findAll(
+				['filters' => ['administrationId' => $this->administrationId], 'limit' => 5000]
+			);
+		} catch (Throwable) {
+			return [];
+		}
+	}//end findAccounts()
+
+	/**
+	 * The rows as arrays keyed by account number.
+	 *
+	 * @param iterable<mixed> $rows The rows as the object service returned them.
+	 *
+	 * @return array<string,array<string,mixed>>
+	 */
+	private function indexRows(iterable $rows): array {
+		$indexed = [];
+		foreach ($rows as $row) {
+			$row = $this->rowArray(row: $row);
+			if ($row !== null && (string)($row['accountNumber'] ?? '') !== '') {
+				$indexed[(string)$row['accountNumber']] = $row;
+			}
+		}
+
+		return $indexed;
+	}//end indexRows()
+
+	/**
+	 * A register row as an array; null when it is neither an array nor serialisable.
+	 *
+	 * @param mixed $row The row as the object service returned it.
+	 *
+	 * @return array<string,mixed>|null
+	 */
+	private function rowArray(mixed $row): ?array {
+		if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
+			$row = $row->jsonSerialize();
+		}
+
+		if (is_array($row) === true) {
+			return $row;
+		}
+
+		return null;
+	}//end rowArray()
 }//end class

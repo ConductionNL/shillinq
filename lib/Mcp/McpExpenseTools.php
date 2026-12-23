@@ -125,30 +125,7 @@ class McpExpenseTools {
 		}
 
 		try {
-			$receipt = $this->record(schema: 'Receipt', id: (string)$args['receiptId']);
-			$refusal = $this->gate->recordRefusal(administrationId: $administrationId, record: $receipt, notFound: self::RECEIPT_NOT_FOUND);
-			if ($refusal !== null) {
-				return $refusal;
-			}
-
-			$claim = $this->record(schema: 'ExpenseClaimEntry', id: (string)$args['claimId']);
-			$refusal = $this->gate->recordRefusal(administrationId: $administrationId, record: $claim, notFound: self::CLAIM_NOT_FOUND);
-			if ($refusal !== null) {
-				return $refusal;
-			}
-
-			$refusal = self::bookingRefusal(receipt: $receipt, claim: $claim);
-			if ($refusal !== null) {
-				return $refusal;
-			}
-
-			$booked = $this->prefill->recordCorrection(existingDraft: $receipt, incomingFields: self::bookingFields(args: $args, claim: $claim));
-			$missing = self::missing(receipt: $booked);
-			if ($missing !== []) {
-				return McpResult::error(code: 'invalid_arguments', message: 'The receipt has no ' . implode(', ', $missing) . '; pass them to book it');
-			}
-
-			return ['receipt' => $this->committer->commit(schema: 'Receipt', draft: $booked)];
+			return $this->bookAccessibleReceipt(args: $args);
 		} catch (Throwable $e) {
 			$this->logger->error(
 				'Shillinq MCP: failed to book a receipt',
@@ -157,6 +134,45 @@ class McpExpenseTools {
 			return McpResult::error(code: 'failed', message: 'Could not book the receipt');
 		}//end try
 	}//end bookReceipt()
+
+	/**
+	 * Book a receipt of an accessible administration onto its claim, once both are found and fit.
+	 *
+	 * @param array<string, mixed> $args The validated arguments: administrationId, receiptId, claimId and corrections.
+	 *
+	 * @return array<string, mixed> `{receipt}`, or the refusal.
+	 *
+	 * @throws Throwable When reading, correcting or committing the receipt fails.
+	 *
+	 * @spec openspec/specs/shillinq-mcp-tool-surface/spec.md
+	 */
+	private function bookAccessibleReceipt(array $args): array {
+		$administrationId = (string)$args['administrationId'];
+		$receipt = $this->record(schema: 'Receipt', id: (string)$args['receiptId']);
+		$refusal = $this->gate->recordRefusal(administrationId: $administrationId, record: $receipt, notFound: self::RECEIPT_NOT_FOUND);
+		if ($refusal !== null) {
+			return $refusal;
+		}
+
+		$claim = $this->record(schema: 'ExpenseClaimEntry', id: (string)$args['claimId']);
+		$refusal = $this->gate->recordRefusal(administrationId: $administrationId, record: $claim, notFound: self::CLAIM_NOT_FOUND);
+		if ($refusal !== null) {
+			return $refusal;
+		}
+
+		$refusal = self::bookingRefusal(receipt: $receipt, claim: $claim);
+		if ($refusal !== null) {
+			return $refusal;
+		}
+
+		$booked = $this->prefill->recordCorrection(existingDraft: $receipt, incomingFields: self::bookingFields(args: $args, claim: $claim));
+		$missing = self::missing(receipt: $booked);
+		if ($missing !== []) {
+			return McpResult::error(code: 'invalid_arguments', message: 'The receipt has no ' . implode(', ', $missing) . '; pass them to book it');
+		}
+
+		return ['receipt' => $this->committer->commit(schema: 'Receipt', draft: $booked)];
+	}//end bookAccessibleReceipt()
 
 	/**
 	 * Approve or reject a submitted expense claim through its declared transition.
@@ -181,37 +197,66 @@ class McpExpenseTools {
 		}
 
 		try {
-			$claim = $this->record(schema: 'ExpenseClaimEntry', id: $claimId);
-			$refusal = $this->gate->recordRefusal(administrationId: $administrationId, record: $claim, notFound: self::CLAIM_NOT_FOUND);
-			if ($refusal !== null) {
-				return $refusal;
-			}
-
-			$state = (string)($claim['state'] ?? '');
-			if ($state !== self::DECIDABLE_CLAIM_STATE) {
-				return McpResult::error(
-					code: 'conflict',
-					message: "Only a submitted claim can be approved or rejected; this claim is '{$state}'"
-				);
-			}
-
-			$this->transitions->run(objectId: (string)($claim['id'] ?? $claimId), action: $action);
-
-			return ['claim' => ($this->record(schema: 'ExpenseClaimEntry', id: (string)($claim['id'] ?? $claimId)) ?? $claim)];
+			return $this->decideAccessibleClaim(administrationId: $administrationId, claimId: $claimId, action: $action);
 		} catch (RuntimeException $e) {
 			return McpResult::error(code: 'conflict', message: 'The claim could not be ' . $args['decision'] . ': ' . $e->getMessage());
 		} catch (Throwable $e) {
-			if (str_ends_with(get_class($e), 'NotAuthorizedException') === true) {
-				return McpResult::error(code: 'forbidden', message: 'You may not decide this claim');
-			}
-
-			$this->logger->error(
-				'Shillinq MCP: failed to decide an expense claim',
-				['administrationId' => $administrationId, 'claimId' => $claimId, 'exception' => $e->getMessage()]
-			);
-			return McpResult::error(code: 'failed', message: 'Could not decide the claim');
+			return $this->decisionFailed(e: $e, context: ['administrationId' => $administrationId, 'claimId' => $claimId]);
 		}//end try
 	}//end decideClaim()
+
+	/**
+	 * Run the decision's transition on a submitted claim of an accessible administration.
+	 *
+	 * @param string $administrationId The administration.
+	 * @param string $claimId          The claim id.
+	 * @param string $action           The transition: approve or reject.
+	 *
+	 * @return array<string, mixed> `{claim}`, or the refusal.
+	 *
+	 * @throws RuntimeException When the transition refuses the decision.
+	 *
+	 * @spec openspec/specs/shillinq-mcp-tool-surface/spec.md
+	 */
+	private function decideAccessibleClaim(string $administrationId, string $claimId, string $action): array {
+		$claim = $this->record(schema: 'ExpenseClaimEntry', id: $claimId);
+		$refusal = $this->gate->recordRefusal(administrationId: $administrationId, record: $claim, notFound: self::CLAIM_NOT_FOUND);
+		if ($refusal !== null) {
+			return $refusal;
+		}
+
+		$state = (string)($claim['state'] ?? '');
+		if ($state !== self::DECIDABLE_CLAIM_STATE) {
+			return McpResult::error(
+				code: 'conflict',
+				message: "Only a submitted claim can be approved or rejected; this claim is '{$state}'"
+			);
+		}
+
+		$this->transitions->run(objectId: (string)($claim['id'] ?? $claimId), action: $action);
+
+		return ['claim' => ($this->record(schema: 'ExpenseClaimEntry', id: (string)($claim['id'] ?? $claimId)) ?? $claim)];
+	}//end decideAccessibleClaim()
+
+	/**
+	 * The refusal for a decision that failed: forbidden when the caller may not decide, else logged and failed.
+	 *
+	 * @param Throwable             $e       The failure.
+	 * @param array<string, string> $context Keys: administrationId, claimId.
+	 *
+	 * @return array<string, mixed> The refusal.
+	 */
+	private function decisionFailed(Throwable $e, array $context): array {
+		if (str_ends_with(get_class($e), 'NotAuthorizedException') === true) {
+			return McpResult::error(code: 'forbidden', message: 'You may not decide this claim');
+		}
+
+		$this->logger->error(
+			'Shillinq MCP: failed to decide an expense claim',
+			['administrationId' => $context['administrationId'], 'claimId' => $context['claimId'], 'exception' => $e->getMessage()]
+		);
+		return McpResult::error(code: 'failed', message: 'Could not decide the claim');
+	}//end decisionFailed()
 
 	/**
 	 * Why this receipt cannot go onto this claim, or null when it can.

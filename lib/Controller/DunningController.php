@@ -424,12 +424,14 @@ class DunningController extends Controller {
 		return $this->bik->compose(
 			invoiceId: $query->invoiceId,
 			administrationId: $query->administrationId,
-			partyType: $query->partyType,
-			principal: $query->principal,
-			effectiveDate: $dates[0],
-			calculatedOn: $dates[1],
-			rateB2B: $query->rateB2B,
-			rateB2C: $query->rateB2C,
+			accrual: [
+				'partyType'     => $query->partyType,
+				'principal'     => $query->principal,
+				'effectiveDate' => $dates[0],
+				'calculatedOn'  => $dates[1],
+				'rateB2B'       => $query->rateB2B,
+				'rateB2C'       => $query->rateB2C,
+			],
 		);
 
 	}//end bikBody()
@@ -492,10 +494,12 @@ class DunningController extends Controller {
 		return $this->runs->pause(
 			administrationId: $administrationId,
 			invoiceId: $pause->invoiceId,
-			reason: $pause->reason,
-			details: $pause->details,
-			pausedBy: $pause->pausedBy,
-			evidenceRefs: $pause->evidenceRefs,
+			dispute: [
+				'reason' => $pause->reason,
+				'details' => $pause->details,
+				'pausedBy' => $pause->pausedBy,
+				'evidenceRefs' => $pause->evidenceRefs,
+			],
 		);
 
 	}//end persistPause()

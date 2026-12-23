@@ -140,6 +140,28 @@ final class MapExpenseCategories implements IRepairStep {
 	 * @spec openspec/changes/expenses-category-mapping/tasks.md#task-2.2
 	 */
 	private function runInner(array $seed, IOutput $output): void {
+		$seeding = $this->seedAdministrations(seed: $seed);
+		$mapping = $this->mapReceipts(aliases: $this->aliases(categories: (array)($seed['categories'] ?? [])));
+		$unmatched = $mapping['unmatched'];
+
+		$output->info(
+			"Shillinq: expense categories — {$seeding['seeded']} categories seeded, {$seeding['settings']} administrations given expense accounts, "
+			. "{$mapping['mapped']} receipts mapped, " . count($unmatched) . ' left uncategorised.'
+		);
+		if ($unmatched !== []) {
+			$output->warning('Shillinq: receipts whose category matched no expense category, now uncategorised: ' . implode('; ', $unmatched));
+			$this->logger->warning('Shillinq: receipts left uncategorised by the expense category mapping', ['receipts' => $unmatched]);
+		}
+	}//end runInner()
+
+	/**
+	 * Seed the expense categories and the expense account settings of every administration.
+	 *
+	 * @param array<string, mixed> $seed The seed: categories and settings.
+	 *
+	 * @return array{seeded: int, settings: int} The categories seeded and the administrations given settings.
+	 */
+	private function seedAdministrations(array $seed): array {
 		$seeded = 0;
 		$settings = 0;
 		foreach ($this->rows(schema: 'Administration') as $administration) {
@@ -153,45 +175,102 @@ final class MapExpenseCategories implements IRepairStep {
 			$settings += $this->seedSettings(administration: $administration, chart: $chart, defaults: (array)($seed['settings'] ?? []));
 		}
 
+		return ['seeded' => $seeded, 'settings' => $settings];
+	}//end seedAdministrations()
+
+	/**
+	 * Map every receipt's free-text category onto an expense category code.
+	 *
+	 * @param array<string, mixed> $aliases The known aliases.
+	 *
+	 * @return array{mapped: int, unmatched: list<string>} The receipts mapped and the ones left uncategorised.
+	 */
+	private function mapReceipts(array $aliases): array {
+		$byAdministration = $this->categoriesByAdministration();
+		$mapped = 0;
+		$unmatched = [];
+		foreach ($this->rows(schema: 'Receipt') as $receipt) {
+			$scope = ['categories' => ($byAdministration[(string)($receipt['administrationId'] ?? '')] ?? []), 'aliases' => $aliases];
+			$result = $this->mapReceipt(receipt: $receipt, scope: $scope);
+			$mapped += (int)$result['mapped'];
+			if ($result['unmatched'] !== '') {
+				$unmatched[] = $result['unmatched'];
+			}
+		}
+
+		return ['mapped' => $mapped, 'unmatched' => $unmatched];
+	}//end mapReceipts()
+
+	/**
+	 * Map one receipt's free-text category and save it.
+	 *
+	 * @param array<string, mixed> $receipt The receipt.
+	 * @param array<string, mixed> $scope   Keys categories (the administration's) and aliases.
+	 *
+	 * @return array{mapped: bool, unmatched: string} Whether the receipt was saved, and its label when it matched no category.
+	 */
+	private function mapReceipt(array $receipt, array $scope): array {
+		$code = $this->codeForReceipt(receipt: $receipt, scope: $scope);
+		if ($code === '') {
+			return ['mapped' => false, 'unmatched' => ''];
+		}
+
+		$label = '';
+		if ($code === null) {
+			$code = ExpenseAccountResolver::UNCATEGORISED;
+			$label = self::unmatchedLabel(receipt: $receipt);
+		}
+
+		$this->save(object: array_merge($receipt, ['category' => $code]), schema: 'Receipt');
+		return ['mapped' => true, 'unmatched' => $label];
+	}//end mapReceipt()
+
+	/**
+	 * How a receipt that matched no expense category is named in the report.
+	 *
+	 * @param array<string, mixed> $receipt The receipt.
+	 *
+	 * @return string
+	 */
+	private static function unmatchedLabel(array $receipt): string {
+		return (string)($receipt['receiptNumber'] ?? ($receipt['id'] ?? '')) . ": '" . trim((string)($receipt['category'] ?? '')) . "'";
+	}//end unmatchedLabel()
+
+	/**
+	 * The expense categories grouped by their administration id.
+	 *
+	 * @return array<string, list<array<string, mixed>>>
+	 */
+	private function categoriesByAdministration(): array {
 		$byAdministration = [];
 		foreach ($this->rows(schema: 'ExpenseCategory') as $category) {
 			$byAdministration[(string)($category['administrationId'] ?? '')][] = $category;
 		}
 
-		$aliases = $this->aliases(categories: (array)($seed['categories'] ?? []));
-		$mapped = 0;
-		$unmatched = [];
-		foreach ($this->rows(schema: 'Receipt') as $receipt) {
-			$text = trim((string)($receipt['category'] ?? ''));
-			$administrationId = (string)($receipt['administrationId'] ?? '');
-			if ($text === '' || $text === ExpenseAccountResolver::UNCATEGORISED || isset($byAdministration[$administrationId]) === false) {
-				continue;
-			}
+		return $byAdministration;
+	}//end categoriesByAdministration()
 
-			$code = $this->codeFor(text: $text, categories: $byAdministration[$administrationId], aliases: $aliases);
-			if ($code === $text) {
-				continue;
-			}
-
-			if ($code === null) {
-				$code = ExpenseAccountResolver::UNCATEGORISED;
-				$unmatched[] = (string)($receipt['receiptNumber'] ?? ($receipt['id'] ?? '')) . ": '{$text}'";
-			}
-
-			$receipt['category'] = $code;
-			$this->save(object: $receipt, schema: 'Receipt');
-			$mapped++;
-		}//end foreach
-
-		$output->info(
-			"Shillinq: expense categories — {$seeded} categories seeded, {$settings} administrations given expense accounts, "
-			. "{$mapped} receipts mapped, " . count($unmatched) . ' left uncategorised.'
-		);
-		if ($unmatched !== []) {
-			$output->warning('Shillinq: receipts whose category matched no expense category, now uncategorised: ' . implode('; ', $unmatched));
-			$this->logger->warning('Shillinq: receipts left uncategorised by the expense category mapping', ['receipts' => $unmatched]);
+	/**
+	 * The code a receipt's free-text category maps onto: null when nothing matches, '' when the receipt is left alone.
+	 *
+	 * @param array<string, mixed> $receipt The receipt.
+	 * @param array<string, mixed> $scope   Keys categories (the administration's) and aliases.
+	 *
+	 * @return string|null
+	 */
+	private function codeForReceipt(array $receipt, array $scope): ?string {
+		$text = trim((string)($receipt['category'] ?? ''));
+		if ($text === '' || $text === ExpenseAccountResolver::UNCATEGORISED || $scope['categories'] === []) {
+			return '';
 		}
-	}//end runInner()
+
+		$code = $this->codeFor(text: $text, categories: $scope['categories'], aliases: $scope['aliases']);
+		if ($code === $text) {
+			return '';
+		}
+
+		return $code;
+	}//end codeForReceipt()
 
 	/**
 	 * The category code a free text maps onto among the administration's
