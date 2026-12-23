@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/**
+/*!
  * ADR-057 D3 gate — Dutch-as-source-string hard fail.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>

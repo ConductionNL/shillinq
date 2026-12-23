@@ -55,6 +55,14 @@ use OCA\OpenRegister\Contract\ObjectSaveOptions as PublishedObjectSaveOptions;
  * @uses   \OCA\Shillinq\Util\ObjectIdentifier
  * @uses   \OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub
  * @uses   \OCA\Shillinq\Tests\Unit\Service\Support\ObjectEntityStub
+ * @uses   \OCA\Shillinq\Service\Import\ImportBookingEntries
+ * @uses   \OCA\Shillinq\Service\Import\LedgerAccountIndex
+ * @uses   \OCA\Shillinq\Service\Ledger\Booking\BookingJournal
+ * @uses   \OCA\Shillinq\Service\Ledger\Booking\BookingType
+ * @uses   \OCA\Shillinq\Service\Ledger\Booking\JournalBalance
+ * @uses   \OCA\Shillinq\Service\Ledger\Booking\StagedBookings
+ * @uses   \OCA\Shillinq\Service\Ledger\Booking\VatCodeTable
+ * @uses   \OCA\Shillinq\Service\Ledger\Booking\VatSplit
  */
 final class ImportPostingTest extends TestCase {
 
