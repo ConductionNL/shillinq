@@ -383,10 +383,6 @@ final class SalesInvoiceBooking {
 	 * @return int
 	 */
 	private static function cents(mixed $amount): int {
-		if (is_numeric($amount) === false) {
-			return 0;
-		}
-
 		return Cents::fromEuros(amount: $amount);
 	}//end cents()
 }//end class

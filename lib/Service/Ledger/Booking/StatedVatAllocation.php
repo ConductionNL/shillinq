@@ -102,16 +102,26 @@ final class StatedVatAllocation {
 			return [];
 		}
 
-		$shares = [];
-		$before = 0;
-		$cumulative = 0;
+		$upTo = array_map(static fn (int $sum): int => (int) round(($total * $sum) / $base), self::runningSums(amounts: $amounts));
+
+		return array_map(static fn (int $end, int $start): int => ($end - $start), $upTo, [0, ...array_slice($upTo, 0, -1)]);
+	}//end shares()
+
+	/**
+	 * The running sum after each amount.
+	 *
+	 * @param array<int,int> $amounts The line amounts, in cents.
+	 *
+	 * @return list<int>
+	 */
+	private static function runningSums(array $amounts): array {
+		$sums = [];
+		$sum  = 0;
 		foreach ($amounts as $amount) {
-			$cumulative += $amount;
-			$upTo        = (int) round(($total * $cumulative) / $base);
-			$shares[]    = ($upTo - $before);
-			$before      = $upTo;
+			$sum   += $amount;
+			$sums[] = $sum;
 		}
 
-		return $shares;
-	}//end shares()
+		return $sums;
+	}//end runningSums()
 }//end class
