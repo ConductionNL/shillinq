@@ -703,6 +703,7 @@
         "Entity": "Entiteit",
         "User": "Gebruiker",
         "Schedule": "Schema",
+        "Ledger": "Grootboek",
         "Task field": "Taakveld",
         "Valid To": "Geldig tot",
         "Approved at": "Goedgekeurd op",
@@ -1839,6 +1840,7 @@
         "Useful Life Years": "Gebruiksduur in jaren",
         "User ID": "Gebruikers-ID",
         "VAT Balance": "Btw-saldo",
+        "VAT Code": "Btw-code",
         "VAT Note": "Btw-notitie",
         "VAT Number": "Btw-nummer",
         "VAT Rate (%)": "Btw-tarief (%)",
@@ -1948,6 +1950,7 @@
         "Source content hash": "Hash van de broninhoud",
         "Choose a period with a first and a last day.": "Kies een periode met een eerste en een laatste dag.",
         "The accounting source could not be read. Check the connection in Integriq.": "De boekhoudbron kon niet worden gelezen. Controleer de verbinding in Integriq.",
+        "Difference": "Verschil",
         "Pool Kind": "Soort pool",
         "Bundles": "Bundels",
         "Low Balance Threshold Hours": "Drempel laag saldo (uren)",
@@ -1961,7 +1964,12 @@
         "Staging findings": "Bevindingen van de voorbereiding",
         "Strip cards": "Strippenkaarten",
         "Hours bought": "Uren gekocht",
-        "Hours left": "Uren over"
+        "Hours left": "Uren over",
+        "Declaration box": "Aangifterubriek",
+        "Ledger hint": "Rekeninghint",
+        "Owed VAT ledger": "Rekening verschuldigde btw",
+        "Statutory tariff": "Wettelijk tarief",
+        "VAT ledger": "Btw-rekening"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"
