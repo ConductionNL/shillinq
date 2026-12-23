@@ -171,6 +171,7 @@ class PeriodCloseService implements PeriodCloseServiceInterface {
 	 */
 	private function assertClosable(array $record): void {
 		$state = (string)($record['state'] ?? '');
+		$this->refuseAuditLocked(state: $state);
 		if (in_array($state, ['open', 'closing'], true) === false) {
 			throw new PeriodCloseException(
 				message: 'Period is not in a closable state',
@@ -448,6 +449,24 @@ class PeriodCloseService implements PeriodCloseServiceInterface {
 	}//end requirePeriod()
 
 	/**
+	 * Refuse every transition out of the terminal audit-locked state (REQ-PC-008).
+	 *
+	 * @param string $state The period's current state.
+	 *
+	 * @return void
+	 *
+	 * @throws PeriodCloseException When the period is audit-locked.
+	 */
+	private function refuseAuditLocked(string $state): void {
+		if ($state === 'audit-locked') {
+			throw new PeriodCloseException(
+				message: 'An audit-locked period is immutable',
+				status: self::ERR_INVALID_STATE
+			);
+		}
+	}//end refuseAuditLocked()
+
+	/**
 	 * Throw unless the record is in the expected state.
 	 *
 	 * @param array<string,mixed> $record The PeriodClose record.
@@ -458,6 +477,7 @@ class PeriodCloseService implements PeriodCloseServiceInterface {
 	 * @throws PeriodCloseException When the state does not match.
 	 */
 	private function requireState(array $record, string $expected): void {
+		$this->refuseAuditLocked(state: (string)($record['state'] ?? ''));
 		if ((string)($record['state'] ?? '') !== $expected) {
 			throw new PeriodCloseException(
 				message: 'Period is not in the required state (' . $expected . ')',
