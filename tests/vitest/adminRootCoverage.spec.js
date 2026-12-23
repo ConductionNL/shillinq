@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * Copyright (C) 2026 Conduction B.V.
  *
@@ -177,6 +177,7 @@ describe('AdminRoot render', () => {
 			'register',
 			'portal_payment_redirect_url',
 			'oecd_xsd_folder',
+			'default_payment_term_days',
 			'sandbox_payments',
 		])
 		expect(
