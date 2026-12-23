@@ -102,8 +102,7 @@ class PaymentPlanBankMatcher implements PaymentPlanBankMatcherInterface {
 				continue;
 			}
 
-			$next = round((float)($plan['nextDueAmount'] ?? 0), 2);
-			if ($iban !== '' && abs($next - $amount) < 0.005 && $iban === $this->customerIban(plan: $plan)) {
+			if ($this->isNextInstalmentFromCustomer(plan: $plan, amount: $amount, iban: $iban) === true) {
 				$reason = sprintf('The amount is the next instalment of %s and the account is the customer\'s.', $reference);
 				$medium[] = ['plan' => $plan, 'confidence' => 'medium', 'reason' => $reason];
 			}
@@ -112,6 +111,20 @@ class PaymentPlanBankMatcher implements PaymentPlanBankMatcherInterface {
 		return array_merge($high, $medium);
 
 	}//end candidates()
+
+	/**
+	 * Whether the line pays the plan's next instalment from the customer's own account.
+	 *
+	 * @param array<string, mixed> $plan   The payment plan.
+	 * @param float                $amount The line amount.
+	 * @param string               $iban   The normalised counterparty IBAN.
+	 *
+	 * @return bool True when amount and account both match.
+	 */
+	private function isNextInstalmentFromCustomer(array $plan, float $amount, string $iban): bool {
+		$next = round((float)($plan['nextDueAmount'] ?? 0), 2);
+		return ($iban !== '' && abs($next - $amount) < 0.005 && $iban === $this->customerIban(plan: $plan));
+	}//end isNextInstalmentFromCustomer()
 
 	/**
 	 * Book a line to the one plan its remittance names, or leave it.
