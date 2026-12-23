@@ -35,7 +35,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Repair;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget as SaveTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Shillinq\Kernel\Contracts\RegisterLocationInterface;
 use OCA\Shillinq\Kernel\Support\ReadsSourceRowsInBatches;
@@ -44,7 +44,6 @@ use OCA\Shillinq\Util\ObjectIdentifier;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 use Psr\Log\LoggerInterface;
-use Throwable;
 
 /**
  * Links each administration's sales VAT codes to its VAT ledger, once.
@@ -97,7 +96,7 @@ class LinkSeededVatCodes implements IRepairStep {
 			}
 
 			$output->info(sprintf('Shillinq: %d VAT code(s) linked to a VAT ledger.', $linked));
-		} catch (Throwable $e) {
+		} catch (\Throwable $e) {
 			$output->warning('Shillinq: linking the VAT codes failed: '.$e->getMessage());
 			$this->logger->warning('Shillinq: linking the VAT codes failed', ['exception' => $e->getMessage()]);
 		}
@@ -175,7 +174,7 @@ class LinkSeededVatCodes implements IRepairStep {
 	private function save(array $object): void {
 		$this->objectService->saveObject(
 			object: $object,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->settingsService->getRegisterSlug(), schema: 'VatCode')),
+			options: new ObjectSaveOptions(target: new SaveTarget(register: $this->settingsService->getRegisterSlug(), schema: 'VatCode')),
 			_rbac: false,
 			_multitenancy: false
 		);
