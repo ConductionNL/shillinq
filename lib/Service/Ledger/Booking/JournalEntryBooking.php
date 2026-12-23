@@ -37,21 +37,21 @@ namespace OCA\Shillinq\Service\Ledger\Booking;
 final class JournalEntryBooking {
 
 	/**
-	 * Hold the administration's ledgers.
+	 * Book on the administration's ledgers.
 	 *
-	 * @param AccountLedgers $ledgers The ledger identity of each account number.
+	 * @param MappedPostingLines $mapped The mapped lines on the administration's ledgers.
 	 *
 	 * @spec openspec/changes/ledger-booking-types/tasks.md#task-8
 	 */
 	public function __construct(
-		private readonly AccountLedgers $ledgers,
+		private readonly MappedPostingLines $mapped,
 	) {
 	}//end __construct()
 
 	/**
-	 * The entry's posting through the journal: the same header, rows from the balanced type 7 booking.
+	 * The entry's type 7 posting: the same header, every line on its ledger and side, balanced or refused.
 	 *
-	 * @param array{header:array<string,mixed>,lines:list<array<string,mixed>>} $mapped The mapped posting.
+	 * @param array{header:array<string,mixed>,lines:list<array<string,mixed>>} $entry The mapped journal entry.
 	 *
 	 * @return array{header:array<string,mixed>,lines:list<array<string,mixed>>}
 	 *
@@ -59,55 +59,13 @@ final class JournalEntryBooking {
 	 *
 	 * @spec openspec/changes/ledger-booking-types/tasks.md#task-8
 	 */
-	public function posting(array $mapped): array {
-		$lines = (new BookingJournal(vatCodes: []))->lines(booking: $this->booking(lines: $mapped['lines']));
-
-		return ['header' => $mapped['header'], 'lines' => array_map(self::row(...), $lines)];
-	}//end posting()
-
-	/**
-	 * The type 7 booking of the entry's lines: each line keeps the side it was entered on.
-	 *
-	 * @param list<array<string,mixed>> $lines The mapped lines.
-	 *
-	 * @return array<string,mixed>
-	 *
-	 * @spec openspec/changes/ledger-booking-types/tasks.md#task-8
-	 */
-	public function booking(array $lines): array {
-		return [
+	public function posting(array $entry): array {
+		$booking = [
 			'type'    => BookingType::Memorial->value,
 			'inExVat' => 'ex',
-			'lines'   => array_map(fn (array $line): array => $this->line(line: $line), $lines),
+			'lines'   => array_map(fn (array $line): array => $this->mapped->bookingLine(line: $line, keepSide: true), $entry['lines']),
 		];
-	}//end booking()
 
-	/**
-	 * One line on its ledger and side, its account, description, dimensions and typed rate carried.
-	 *
-	 * @param array<string,mixed> $line A mapped line.
-	 *
-	 * @return array<string,mixed>
-	 */
-	private function line(array $line): array {
-		$ledgerId = $this->ledgers->ledgerIdOf(accountNumber: (string) $line['accountNumber']);
-		$carry    = $line;
-		unset($carry['side'], $carry['cents']);
-
-		return ['ledgerId' => $ledgerId, 'side' => (string) $line['side'], 'amount' => (int) $line['cents'], 'carry' => $carry];
-	}//end line()
-
-	/**
-	 * A journal line as a posting row in cents.
-	 *
-	 * @param array<string,mixed> $line A journal line.
-	 *
-	 * @return array<string,mixed>
-	 */
-	private static function row(array $line): array {
-		$line['cents'] = (int) $line['amount'];
-		unset($line['amount']);
-
-		return $line;
-	}//end row()
+		return $this->mapped->posted(header: $entry['header'], booking: $booking);
+	}//end posting()
 }//end class

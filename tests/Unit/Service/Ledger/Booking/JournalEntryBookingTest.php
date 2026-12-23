@@ -28,6 +28,7 @@ use OCA\Shillinq\Service\Ledger\Booking\BookingJournal;
 use OCA\Shillinq\Service\Ledger\Booking\BookingType;
 use OCA\Shillinq\Service\Ledger\Booking\JournalBalance;
 use OCA\Shillinq\Service\Ledger\Booking\JournalEntryBooking;
+use OCA\Shillinq\Service\Ledger\Booking\MappedPostingLines;
 use OCA\Shillinq\Service\Ledger\Booking\UnbalancedJournalException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -43,11 +44,12 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(BookingJournal::class)]
 #[UsesClass(BookingType::class)]
 #[UsesClass(JournalBalance::class)]
+#[UsesClass(MappedPostingLines::class)]
 #[UsesClass(UnbalancedJournalException::class)]
 final class JournalEntryBookingTest extends TestCase {
 
 	/**
-	 * A memorial keeps every line as entered: same account, side, cents and dimensions, plus its ledger.
+	 * A memorial keeps every line as entered: same account, side, cents and dimensions, plus its ledger, and books no main ledger.
 	 *
 	 * @return void
 	 */
@@ -57,11 +59,8 @@ final class JournalEntryBookingTest extends TestCase {
 			['accountNumber' => '1230', 'side' => 'debit', 'cents' => 2520, 'description' => 'Correctie btw'],
 			['accountNumber' => '1600', 'side' => 'credit', 'cents' => 14520, 'description' => 'Correctie'],
 		];
-		$booking = self::booking()->booking($lines);
 		$posting = self::booking()->posting(['header' => ['transactionNumber' => 'JE-7'], 'lines' => $lines]);
 
-		$this->assertSame(7, $booking['type']);
-		$this->assertArrayNotHasKey('mainLedgerId', $booking);
 		$this->assertSame('JE-7', $posting['header']['transactionNumber']);
 		$this->assertCount(3, $posting['lines']);
 		foreach ($lines as $index => $line) {
@@ -111,7 +110,7 @@ final class JournalEntryBookingTest extends TestCase {
 	public function testAnAccountWithoutALedgerIsRefused(): void {
 		$this->expectException(DomainException::class);
 
-		self::booking()->booking([['accountNumber' => '9999', 'side' => 'debit', 'cents' => 1]]);
+		self::booking()->posting(['header' => [], 'lines' => [['accountNumber' => '9999', 'side' => 'debit', 'cents' => 1]]]);
 	}
 
 	/**
@@ -122,6 +121,6 @@ final class JournalEntryBookingTest extends TestCase {
 	private static function booking(): JournalEntryBooking {
 		$ledger = static fn (string $number): array => ['id' => 'led-'.$number, 'accountNumber' => $number];
 
-		return new JournalEntryBooking(new AccountLedgers(array_map($ledger, ['4510', '1230', '1600'])));
+		return new JournalEntryBooking(new MappedPostingLines(new AccountLedgers(array_map($ledger, ['4510', '1230', '1600']))));
 	}
 }

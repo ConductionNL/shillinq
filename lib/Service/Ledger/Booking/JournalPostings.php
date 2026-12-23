@@ -127,7 +127,9 @@ final class JournalPostings {
 
 		$configuration = new BookingConfiguration(objectService: $this->objectService, register: (string) $this->context['register']);
 
-		return (new JournalEntryBooking(ledgers: $configuration->ledgers(administrationId: $administrationId)))->posting(mapped: $mapped);
+		$lines = new MappedPostingLines(ledgers: $configuration->ledgers(administrationId: $administrationId));
+
+		return (new JournalEntryBooking(mapped: $lines))->posting(entry: $mapped);
 	}//end journalEntry()
 
 	/**
