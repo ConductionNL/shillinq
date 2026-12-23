@@ -249,7 +249,7 @@ class SettingsService implements SettingsServiceInterface {
 			return '';
 		}
 
-		$days = PaymentTerm::validDays(value: $value);
+		$days = (new PaymentTerm(appConfig: $this->appConfig))->validDays(value: $value);
 		if ($days === null) {
 			throw new InvalidArgumentException('The default payment term must be a whole number of days from 0 to 365.');
 		}

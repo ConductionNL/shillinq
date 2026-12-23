@@ -233,7 +233,7 @@ class QuickDraftInvoiceService implements QuickDraftInvoiceServiceInterface {
 	 * @return int
 	 */
 	private function customerTermDays(array $customer): int {
-		$days = PaymentTerm::validDays(value: ($customer['paymentTermDays'] ?? null));
+		$days = $this->paymentTerm->validDays(value: ($customer['paymentTermDays'] ?? null));
 		if ($days !== null) {
 			return $days;
 		}

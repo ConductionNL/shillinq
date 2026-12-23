@@ -78,7 +78,7 @@ final class PaymentTerm {
 	public function defaultDays(): int {
 		$stored = $this->appConfig->getValueString(AppIdentity::APP_ID, self::CONFIG_KEY, '');
 
-		return self::validDays(value: $stored) ?? self::DEFAULT_DAYS;
+		return $this->validDays(value: $stored) ?? self::DEFAULT_DAYS;
 	}//end defaultDays()
 
 	/**
@@ -91,7 +91,7 @@ final class PaymentTerm {
 	 * @spec openspec/changes/payment-term-default-14/specs/bookkeeping-accounts-receivable-core/spec.md
 	 */
 	public function daysFor(mixed $own): int {
-		return self::validDays(value: $own) ?? $this->defaultDays();
+		return $this->validDays(value: $own) ?? $this->defaultDays();
 	}//end daysFor()
 
 	/**
@@ -103,7 +103,7 @@ final class PaymentTerm {
 	 *
 	 * @spec openspec/changes/payment-term-default-14/specs/bookkeeping-accounts-receivable-core/spec.md
 	 */
-	public static function validDays(mixed $value): ?int {
+	public function validDays(mixed $value): ?int {
 		if (is_string($value) === true && trim($value) === '') {
 			return null;
 		}
