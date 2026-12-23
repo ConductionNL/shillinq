@@ -63,7 +63,7 @@ final class LinkSeededVatCodesTest extends TestCase {
 		[$info, $warnings] = [[], []];
 		$output = $this->collectingOutput($info, $warnings);
 
-		$step = new LinkSeededVatCodes($this->settings(), $this->createMock(LoggerInterface::class), $store->mock($this));
+		$step = new LinkSeededVatCodes($store->mock($this), $this->settings(), $this->createMock(LoggerInterface::class));
 		$step->run($output);
 		$step->run($output);
 
@@ -84,7 +84,7 @@ final class LinkSeededVatCodesTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheStepIsNamed(): void {
-		$step = new LinkSeededVatCodes($this->settings(), $this->createMock(LoggerInterface::class), (new InMemoryObjectStore())->mock($this));
+		$step = new LinkSeededVatCodes((new InMemoryObjectStore())->mock($this), $this->settings(), $this->createMock(LoggerInterface::class));
 
 		self::assertSame('Shillinq: link the sales VAT codes to each administration\'s VAT ledger', $step->getName());
 	}//end testTheStepIsNamed()
@@ -103,7 +103,7 @@ final class LinkSeededVatCodesTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects(self::once())->method('warning')->with('Shillinq: linking the VAT codes failed', ['exception' => 'no register']);
 
-		(new LinkSeededVatCodes($settings, $logger, (new InMemoryObjectStore())->mock($this)))->run($output);
+		(new LinkSeededVatCodes((new InMemoryObjectStore())->mock($this), $settings, $logger))->run($output);
 	}//end testAFailureIsReportedAndLogged()
 
 	/**

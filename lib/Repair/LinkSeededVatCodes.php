@@ -57,14 +57,14 @@ class LinkSeededVatCodes implements IRepairStep {
 	/**
 	 * Constructor.
 	 *
+	 * @param ObjectServiceInterface    $objectService   OpenRegister's object service (ADR-083).
 	 * @param RegisterLocationInterface $settingsService Where the register lives.
 	 * @param LoggerInterface           $logger          The logger.
-	 * @param ObjectServiceInterface    $objectService   OpenRegister's object service (ADR-083).
 	 */
 	public function __construct(
+		private readonly ObjectServiceInterface $objectService,
 		private readonly RegisterLocationInterface $settingsService,
 		private readonly LoggerInterface $logger,
-		private readonly ObjectServiceInterface $objectService,
 	) {
 	}//end __construct()
 
