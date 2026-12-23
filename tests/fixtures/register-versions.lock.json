@@ -331,7 +331,11 @@
         },
         {
             "appVersion": "0.6.0-beta.5",
-            "versionsSha256": "7ad4900c2e60113b8fe6f454461e3d799d793bef860ac95ca0365bea77a1d8e3"
+            "versionsSha256": "6ce6d4c956a6e762bf3044e3813d6eb3eceb9c35ee02fed24c756a5a314679bc"
+        },
+        {
+            "appVersion": "0.6.0-beta.6",
+            "versionsSha256": "f638e645b44b1e2995d0c1cc5d4a04be1dc01ff6ac943c0e28193bf3ef2c61df"
         }
     ],
     "versions": {
@@ -664,7 +668,7 @@
         "schema:MaterialityAssessment": "0.2.0",
         "schema:MaterialityPolicy": "0.1.0",
         "schema:MaterieleVasteActiva": "0.1.0",
-        "schema:MeerjarenBudget": "0.1.0",
+        "schema:MeerjarenBudget": "0.1.1",
         "schema:Meerjarenraming": "0.1.0",
         "schema:MeterReading": "0.4.0",
         "schema:MileageEntry": "0.1.2",
@@ -746,7 +750,7 @@
         "schema:ReconciliationBridge": "0.1.0",
         "schema:ReconciliationMatch": "0.2.2",
         "schema:ReconciliationReport": "0.1.0",
-        "schema:RecurringInvoiceProfile": "0.4.0",
+        "schema:RecurringInvoiceProfile": "0.4.1",
         "schema:ReimbursementPolicy": "0.1.0",
         "schema:ReinvestmentReserve": "0.1.0",
         "schema:RenteRisicoNorm": "0.1.0",
@@ -759,7 +763,7 @@
         "schema:ReserveMutation": "0.1.0",
         "schema:Resource": "0.1.0",
         "schema:ResourceBreak": "0.1.0",
-        "schema:RetainedEarnings": "0.1.0",
+        "schema:RetainedEarnings": "0.1.1",
         "schema:RetainerDrawdown": "0.2.0",
         "schema:RetainerPool": "0.2.0",
         "schema:RetainerRollover": "0.1.0",
