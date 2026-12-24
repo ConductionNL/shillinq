@@ -42,6 +42,7 @@ namespace OCA\Shillinq\Service;
 use DateTimeImmutable;
 use OCA\Shillinq\Kernel\Contracts\FinancialDashboardServiceInterface;
 use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -668,7 +669,7 @@ class FinancialDashboardService implements FinancialDashboardServiceInterface {
 	private function rowsOf(mixed $records): array {
 		$rows = [];
 		foreach ($records as $record) {
-			$row = $this->toArray(record: $record);
+			$row = ObjectRows::serialised(record: $record);
 			if ($row !== null) {
 				$rows[] = $row;
 			}
@@ -676,25 +677,6 @@ class FinancialDashboardService implements FinancialDashboardServiceInterface {
 
 		return $rows;
 	}//end rowsOf()
-
-	/**
-	 * Normalise an OR record to an array.
-	 *
-	 * @param mixed $record The record (object or array).
-	 *
-	 * @return array<string,mixed>|null The array form, or null.
-	 */
-	private function toArray(mixed $record): ?array {
-		if (is_object($record) === true && method_exists($record, 'jsonSerialize') === true) {
-			$record = $record->jsonSerialize();
-		}
-
-		if (is_array($record) === false) {
-			return null;
-		}
-
-		return $record;
-	}//end toArray()
 
 	/**
 	 * Resolve OR's ObjectService, or null when OpenRegister is unavailable.

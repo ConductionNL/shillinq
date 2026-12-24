@@ -128,4 +128,26 @@ final class ObjectRows {
 
 		return (array)$object;
 	}//end flat()
+	/**
+	 * One record as an array, or null when it has none: an array as it is, an
+	 * object through jsonSerialize() when that yields an array.
+	 *
+	 * @param mixed $record An OpenRegister record (entity, array or serialisable).
+	 *
+	 * @return array<string,mixed>|null The record, or null when not serialisable to an array.
+	 *
+	 * @spec exclude infrastructure utility with no feature requirement of its own; it is
+	 *   exercised through the features that call it
+	 */
+	public static function serialised(mixed $record): ?array {
+		if (is_object($record) === true && method_exists($record, 'jsonSerialize') === true) {
+			$record = $record->jsonSerialize();
+		}
+
+		if (is_array($record) === false) {
+			return null;
+		}
+
+		return $record;
+	}//end serialised()
 }//end class

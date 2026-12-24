@@ -92,4 +92,24 @@ final class ObjectRowsFlatTest extends TestCase {
 		$record->id = 3;
 		self::assertSame(expected: ['id' => 3], actual: ObjectRows::flat(object: $record));
 	}//end testPlainObjectIsCast()
+
+	/**
+	 * serialised() keeps arrays and array payloads, and reads anything else as null.
+	 *
+	 * @return void
+	 */
+	public function testSerialisedReadsArraysOrNull(): void {
+		$record = new class () implements \JsonSerializable {
+			/**
+			 * @return array<string,int>
+			 */
+			public function jsonSerialize(): array {
+				return ['id' => 1];
+			}//end jsonSerialize()
+		};
+		self::assertSame(expected: ['id' => 1], actual: ObjectRows::serialised(record: $record));
+		self::assertSame(expected: ['a' => 2], actual: ObjectRows::serialised(record: ['a' => 2]));
+		self::assertNull(actual: ObjectRows::serialised(record: 'text'));
+		self::assertNull(actual: ObjectRows::serialised(record: new stdClass()));
+	}//end testSerialisedReadsArraysOrNull()
 }//end class

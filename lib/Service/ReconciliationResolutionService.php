@@ -37,6 +37,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 use OCA\Shillinq\Kernel\Contracts\ReconciliationResolutionServiceInterface;
 use OCA\Shillinq\Support\RegisterSlug;
 use OCA\Shillinq\Util\ObjectIdentifier;
+use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
 use OutOfBoundsException;
 use Psr\Log\LoggerInterface;
@@ -132,7 +133,7 @@ class ReconciliationResolutionService implements ReconciliationResolutionService
 			]
 		);
 
-		return $this->toArray(result: $updated) ?? [];
+		return ObjectRows::serialised(record: $updated) ?? [];
 	}//end resolveMatch()
 
 	/**
@@ -183,8 +184,8 @@ class ReconciliationResolutionService implements ReconciliationResolutionService
 	 */
 	private function reconIdOf(string $matchId): string {
 		try {
-			$match = $this->toArray(
-				result: ObjectIdentifier::findScoped(
+			$match = ObjectRows::serialised(
+				record: ObjectIdentifier::findScoped(
 					scoped: $this->objectService->setRegister($this->getRegisterSlug())->setSchema('ReconciliationMatch'),
 					id: $matchId
 				)
@@ -221,7 +222,7 @@ class ReconciliationResolutionService implements ReconciliationResolutionService
 				scoped: $this->objectService->setRegister($register)->setSchema('BankReconciliation'),
 				id: $reconId
 			);
-			$parent = $this->toArray(result: $parent);
+			$parent = ObjectRows::serialised(record: $parent);
 		} catch (\Throwable $e) {
 			throw new OutOfBoundsException(
 				'reconciliation ' . $reconId . ' not found',
@@ -265,7 +266,7 @@ class ReconciliationResolutionService implements ReconciliationResolutionService
 				scoped: $this->objectService->setRegister($register)->setSchema('ReconciliationMatch'),
 				id: $matchId
 			);
-			$match = $this->toArray(result: $match);
+			$match = ObjectRows::serialised(record: $match);
 		} catch (\Throwable $e) {
 			throw new OutOfBoundsException(
 				'match ' . $matchId . ' not found',
@@ -297,28 +298,4 @@ class ReconciliationResolutionService implements ReconciliationResolutionService
 	private function getRegisterSlug(): string {
 		return RegisterSlug::fromConfig(config: $this->appConfig);
 	}//end getRegisterSlug()
-
-	/**
-	 * Normalise an OR find/update result to a plain array.
-	 *
-	 * @param mixed $result The OR return value.
-	 *
-	 * @return array<string,mixed>|null
-	 */
-	private function toArray(mixed $result): ?array {
-		if (is_array($result) === true) {
-			return $result;
-		}
-
-		if (is_object($result) === true && method_exists($result, 'jsonSerialize') === true) {
-			$serialized = $result->jsonSerialize();
-			if (is_array($serialized) === true) {
-				return $serialized;
-			}
-
-			return null;
-		}
-
-		return null;
-	}//end toArray()
 }//end class

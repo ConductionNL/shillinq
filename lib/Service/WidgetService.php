@@ -35,6 +35,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Shillinq\Kernel\Contracts\WidgetServiceInterface;
 use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -102,25 +103,6 @@ class WidgetService implements WidgetServiceInterface {
 	}//end getObjectService()
 
 	/**
-	 * Normalise an OR record to an array.
-	 *
-	 * @param mixed $record The record (object or array).
-	 *
-	 * @return array<string,mixed>|null
-	 */
-	private function toArray(mixed $record): ?array {
-		if (is_object($record) === true && method_exists($record, 'jsonSerialize') === true) {
-			$record = $record->jsonSerialize();
-		}
-
-		if (is_array($record) === false) {
-			return null;
-		}
-
-		return $record;
-	}//end toArray()
-
-	/**
 	 * List public-safe services for a business (REQ-WSW-001).
 	 *
 	 * Returns only services flagged isPublic, exposing the safe-public subset
@@ -145,7 +127,7 @@ class WidgetService implements WidgetServiceInterface {
 
 		$result = [];
 		foreach ($services as $service) {
-			$service = $this->toArray(record: $service);
+			$service = ObjectRows::serialised(record: $service);
 			if ($service === null || (bool)($service['isPublic'] ?? false) === false) {
 				continue;
 			}
@@ -444,7 +426,7 @@ class WidgetService implements WidgetServiceInterface {
 			return ['code' => 500, 'error' => 'create_failed'];
 		}
 
-		$saved = $this->toArray(record: $saved);
+		$saved = ObjectRows::serialised(record: $saved);
 		$this->invalidateSlots(request: $request);
 
 		return $this->createdResponse(saved: $saved, appointment: $appointment);
@@ -666,7 +648,7 @@ class WidgetService implements WidgetServiceInterface {
 	 * @return array<string,mixed>|null The service row, or null when not bookable.
 	 */
 	private function bookableRow(mixed $record, string $administrationId): array|null {
-		$row = $this->toArray(record: $record);
+		$row = ObjectRows::serialised(record: $record);
 		if ($row === null) {
 			return null;
 		}
