@@ -672,8 +672,48 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 	 */
 	private function mapApInvoice(array $invoice, string $sourceId): array {
 		$number = (string)($invoice['invoiceNumber'] ?? $sourceId);
-		$label = 'Purchase invoice ' . $number;
+		$label  = 'Purchase invoice ' . $number;
+		$rows   = $this->apInvoiceRows(invoice: $invoice, label: $label);
+		$lines  = $rows['lines'];
+		foreach ($rows['vat']->splitVat(groups: $rows['groups'], totalCents: $rows['inputVat']) as $code => $cents) {
+			$lines[] = [
+				'accountNumber' => $this->account(key: self::CFG_INPUT_VAT_ACCOUNT),
+				'side' => 'debit',
+				'cents' => $cents,
+				'description' => $label . ' VAT',
+			] + $rows['vat']->stamp(code: (string)$code, kind: 'vat', purchase: true);
+		}
 
+		$lines   = array_merge($lines, $this->reverseChargePair(reverse: $rows['reverse'], label: $label));
+		$lines[] = [
+			'accountNumber' => $this->account(key: self::CFG_AP_CONTROL_ACCOUNT),
+			'side' => 'credit',
+			'cents' => $this->cents(amount: ($invoice['totalAmount'] ?? 0)),
+			'description' => $label,
+			'subLedgerType' => 'ap',
+			'subLedgerRef' => $sourceId,
+		];
+
+		return [
+			'header' => [
+				'transactionNumber' => 'AP-' . $number,
+				'postingDate' => (string)($invoice['invoiceDate'] ?? date('Y-m-d')),
+				'description' => $label,
+				'journalType' => 'ap-invoice',
+			],
+			'lines' => $lines,
+		];
+	}//end mapApInvoice()
+
+	/**
+	 * The cost rows of an APInvoice with the VAT groups, reverse-charge totals and private VAT they gave.
+	 *
+	 * @param array<string,mixed> $invoice The APInvoice.
+	 * @param string $label The posting label.
+	 *
+	 * @return array<string,mixed> The lines, VAT groups, reverse-charge totals, private VAT, input VAT and stamper.
+	 */
+	private function apInvoiceRows(array $invoice, string $label): array {
 		$lines      = [];
 		$vat        = $this->vatStamper();
 		$shares     = new DeductibleShareSplitter(
@@ -709,36 +749,14 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 		}//end foreach
 
 		// Input VAT per tariff, in box 5b (REQ-VBTW-004), less the VAT booked on private shares.
-		$inputVat = ($this->cents(amount: ($invoice['taxAmount'] ?? 0)) - $privateVat);
-		foreach ($vat->splitVat(groups: $groups, totalCents: $inputVat) as $code => $cents) {
-			$lines[] = [
-				'accountNumber' => $this->account(key: self::CFG_INPUT_VAT_ACCOUNT),
-				'side' => 'debit',
-				'cents' => $cents,
-				'description' => $label . ' VAT',
-			] + $vat->stamp(code: (string)$code, kind: 'vat', purchase: true);
-		}
-
-		$lines   = array_merge($lines, $this->reverseChargePair(reverse: $reverse, label: $label));
-		$lines[] = [
-			'accountNumber' => $this->account(key: self::CFG_AP_CONTROL_ACCOUNT),
-			'side' => 'credit',
-			'cents' => $this->cents(amount: ($invoice['totalAmount'] ?? 0)),
-			'description' => $label,
-			'subLedgerType' => 'ap',
-			'subLedgerRef' => $sourceId,
-		];
-
 		return [
-			'header' => [
-				'transactionNumber' => 'AP-' . $number,
-				'postingDate' => (string)($invoice['invoiceDate'] ?? date('Y-m-d')),
-				'description' => $label,
-				'journalType' => 'ap-invoice',
-			],
 			'lines' => $lines,
+			'groups' => $groups,
+			'reverse' => $reverse,
+			'inputVat' => ($this->cents(amount: ($invoice['taxAmount'] ?? 0)) - $privateVat),
+			'vat' => $vat,
 		];
-	}//end mapApInvoice()
+	}//end apInvoiceRows()
 
 	/**
 	 * One purchase invoice cost line, split in its deductible share with its
