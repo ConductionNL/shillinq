@@ -34,7 +34,7 @@ use DateTimeZone;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Shillinq\Kernel\Contracts\WidgetServiceInterface;
-use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Support\ReadsRegisterSlug;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -55,6 +55,8 @@ use Psr\Log\LoggerInterface;
  */
 class WidgetService implements WidgetServiceInterface {
 
+	use ReadsRegisterSlug;
+
 	/**
 	 * The widget payload fields read as trimmed strings.
 	 */
@@ -74,15 +76,6 @@ class WidgetService implements WidgetServiceInterface {
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
-
-	/**
-	 * Return the configured register slug, falling back to 'shillinq'.
-	 *
-	 * @return string
-	 */
-	private function getRegisterSlug(): string {
-		return RegisterSlug::fromConfig(config: $this->appConfig);
-	}//end getRegisterSlug()
 
 	/**
 	 * Resolve OR's ObjectService, or null when OpenRegister is unavailable.

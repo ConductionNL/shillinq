@@ -35,7 +35,7 @@ use DomainException;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 use OCA\Shillinq\Kernel\Contracts\ReconciliationResolutionServiceInterface;
-use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Support\ReadsRegisterSlug;
 use OCA\Shillinq\Util\ObjectIdentifier;
 use OCP\IAppConfig;
 use OutOfBoundsException;
@@ -48,6 +48,8 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/bookkeeping-reconciliation-reports/spec.md (REQ-REC-004)
  */
 class ReconciliationResolutionService implements ReconciliationResolutionServiceInterface {
+
+	use ReadsRegisterSlug;
 	/**
 	 * Constructor.
 	 *
@@ -288,15 +290,6 @@ class ReconciliationResolutionService implements ReconciliationResolutionService
 
 		return $match;
 	}//end loadMatchOfReconciliation()
-
-	/**
-	 * Return the configured register slug, falling back to 'shillinq'.
-	 *
-	 * @return string The register slug.
-	 */
-	private function getRegisterSlug(): string {
-		return RegisterSlug::fromConfig(config: $this->appConfig);
-	}//end getRegisterSlug()
 
 	/**
 	 * Normalise an OR find/update result to a plain array.
