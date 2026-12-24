@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Service;
 
 use OCA\Shillinq\Service\ChartTemplate\ChartTemplateService;
+use OCA\Shillinq\Service\PaymentTerm;
 use OCA\Shillinq\Service\RegisterLocation;
 use OCA\Shillinq\Service\SettingsService;
 use OCP\App\IAppManager;
@@ -209,6 +210,49 @@ class SettingsServiceTest extends TestCase {
 
 		self::assertArrayNotHasKey(key: 'register', array: $stored, message: 'a refused save must write nothing at all');
 	}//end testTheSandboxPaymentsSwitchIsStoredAsTrueOrFalse()
+
+	/**
+	 * The default payment term is stored as whole days from 0 to 365, or empty
+	 * to fall back to 30 days; anything else is refused and nothing is written.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/payment-term-default-14/specs/bookkeeping-accounts-receivable-core/spec.md
+	 */
+	public function testTheDefaultPaymentTermIsStoredAsWholeDaysOrRefused(): void {
+		$this->appManager->method('isInstalled')->willReturn(true);
+		$this->appManager->method('isEnabledForUser')->willReturn(true);
+		$stored = [];
+		$this->appConfig->method('setValueString')->willReturnCallback(
+			static function (string $app, string $key, string $value) use (&$stored): bool {
+				$stored[$key] = $value;
+				return true;
+			}
+		);
+		$this->appConfig->method('getValueString')->willReturnCallback(
+			static function (string $app, string $key, string $default = '') use (&$stored): string {
+				return ($stored[$key] ?? $default);
+			}
+		);
+
+		$cases = [[14, '14'], ['30', '30'], [0, '0'], ['365', '365'], ['', '']];
+		foreach ($cases as [$sent, $expected]) {
+			$settings = $this->service->updateSettings(data: [PaymentTerm::CONFIG_KEY => $sent]);
+			self::assertSame(expected: $expected, actual: $stored[PaymentTerm::CONFIG_KEY]);
+			self::assertSame(expected: $expected, actual: $settings[PaymentTerm::CONFIG_KEY]);
+		}
+
+		foreach (['abc', '-1', '366', '7.5'] as $refused) {
+			try {
+				$this->service->updateSettings(data: [PaymentTerm::CONFIG_KEY => $refused, 'register' => 'other']);
+				self::fail(message: 'stored a default payment term of ' . $refused);
+			} catch (\InvalidArgumentException $e) {
+				self::assertStringContainsString(needle: 'from 0 to 365', haystack: $e->getMessage());
+			}
+		}
+
+		self::assertArrayNotHasKey(key: 'register', array: $stored, message: 'a refused save must write nothing at all');
+	}//end testTheDefaultPaymentTermIsStoredAsWholeDaysOrRefused()
 
 	/**
 	 * The reminder days are stored largest first; a list that is not whole
