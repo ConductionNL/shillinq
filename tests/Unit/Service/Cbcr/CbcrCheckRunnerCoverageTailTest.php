@@ -27,6 +27,8 @@ use OCA\Shillinq\Service\Cbcr\CbcrCheckRunner;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
+use OCA\Shillinq\Support\RegisterSlug;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * GIR records over an in-memory register with a blank register setting.
@@ -34,6 +36,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Shillinq\Service\Cbcr\CbcrCheckRunner
  * @uses   \OCA\Shillinq\Util\ObjectIdentifier
  */
+#[UsesClass(RegisterSlug::class)]
 final class CbcrCheckRunnerCoverageTailTest extends TestCase {
 
 	/**

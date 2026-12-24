@@ -30,6 +30,7 @@ use OCA\Shillinq\Service\PurchaseOrder\PeppolOrderEnvelope;
 use OCA\Shillinq\Tests\Unit\Service\Support\ServiceFunctionShadow;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The Peppol BIS order carries both parties' endpoints, the contract tags and
@@ -38,6 +39,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\Shillinq\Service\PurchaseOrder\PeppolBisOrderMapper
  * @covers \OCA\Shillinq\Service\PurchaseOrder\LogPurchaseOrderMailer
  */
+#[UsesClass(PeppolOrderEnvelope::class)]
 final class PeppolBisOrderMapperTest extends TestCase {
 
 	/**

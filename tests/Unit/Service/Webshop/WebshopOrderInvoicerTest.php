@@ -43,6 +43,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Shillinq\Util\ObjectRows;
 
 /**
  * A received web shop order becomes one invoice, once (REQ-SWO-001), on the right debtor (REQ-SWO-002).
@@ -55,6 +56,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 #[UsesClass(OssRateResolver::class)]
 #[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Shillinq\Support\Cents::class)]
+#[UsesClass(ObjectRows::class)]
 final class WebshopOrderInvoicerTest extends TestCase {
 
 	private const CHANNEL = 'c0ffee00-0000-4000-8000-00000000c001';

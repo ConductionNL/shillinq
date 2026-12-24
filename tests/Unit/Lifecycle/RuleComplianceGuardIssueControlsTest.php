@@ -38,6 +38,8 @@ use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use OCA\Shillinq\Support\RegisterSlug;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * REQ-SIIC-001 and REQ-SIIC-003 at the one `requires` of ARInvoice.issue.
@@ -87,6 +89,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Shillinq\Standards\Checks\VatBreakdown
  * @uses \OCA\Shillinq\Standards\Support\VatIdShape
  */
+#[UsesClass(RegisterSlug::class)]
 class RuleComplianceGuardIssueControlsTest extends TestCase {
 	/**
 	 * The warnings the guard logged.

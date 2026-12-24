@@ -39,6 +39,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use OCA\Shillinq\Support\RegisterSlug;
 
 /**
  * The runConsolidation transition runs the consolidation and stamps the period.
@@ -47,6 +48,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(ConsolidationRunService::class)]
 #[UsesClass(ConsolidationMappingService::class)]
 #[UsesClass(ObjectIdentifier::class)]
+#[UsesClass(RegisterSlug::class)]
 final class RunConsolidationActionTest extends TestCase {
 
 	/**
