@@ -37,6 +37,9 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
+use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Util\ObjectRows;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * REQ-RPPO-001: one ProviderPayout per reported settlement, matched and booked.
@@ -50,6 +53,8 @@ use RuntimeException;
  *
  * @spec openspec/changes/archive/2026-11-24-receivables-provider-payouts/tasks.md#task-2.1
  */
+#[UsesClass(RegisterSlug::class)]
+#[UsesClass(ObjectRows::class)]
 final class PayoutIntakeServiceTest extends TestCase {
 
 	/**

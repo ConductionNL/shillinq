@@ -29,6 +29,8 @@ use OCA\Shillinq\Tests\Unit\Service\Support\DuckObjectServiceAdapter;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use OCA\Shillinq\Support\RegisterSlug;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The group entity lookups of the CbC and minimum tax actions.
@@ -37,6 +39,7 @@ use RuntimeException;
  * @covers \OCA\Shillinq\Service\Cbcr\EntityResidence
  * @uses   \OCA\Shillinq\Util\ObjectIdentifier
  */
+#[UsesClass(RegisterSlug::class)]
 final class GroupEntityRecordsTest extends TestCase {
 
 	/**

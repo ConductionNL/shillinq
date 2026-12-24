@@ -26,6 +26,8 @@ use OCA\Shillinq\Service\Vat\VatLineStamper;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use OCA\Shillinq\Support\Cents;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The cost rows, VAT groups and reverse-charge totals of a purchase invoice.
@@ -33,6 +35,7 @@ use RuntimeException;
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
 #[CoversClass(PurchaseCostRows::class)]
+#[UsesClass(Cents::class)]
 final class PurchaseCostRowsTest extends TestCase {
 
 	/**

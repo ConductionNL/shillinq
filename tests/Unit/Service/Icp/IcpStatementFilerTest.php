@@ -36,11 +36,15 @@ use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
+use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Util\ObjectRows;
 
 /**
  * The hand-off tax-digipoort-filing adds (task 3.1), named after its real
  * class: it records what it was handed and answers a fixed delivery status.
  */
+#[UsesClass(RegisterSlug::class)]
+#[UsesClass(ObjectRows::class)]
 final class IntegriqSbrHandoffAdapter implements DigipoortSbrAdapterInterface {
 
 	/**

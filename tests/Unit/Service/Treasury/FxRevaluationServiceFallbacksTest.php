@@ -40,6 +40,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\Shillinq\Util\ObjectRows;
 
 // phpcs:disable CustomSniffs.Functions.NamedParameters
 
@@ -49,6 +50,7 @@ use RuntimeException;
 #[UsesClass(TreasuryRateSnapshot::class)]
 #[UsesClass(ObjectIdentifier::class)]
 #[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
+#[UsesClass(ObjectRows::class)]
 final class FxRevaluationServiceFallbacksTest extends TestCase {
 	/**
 	 * What the store saved: schema and object, in order.
