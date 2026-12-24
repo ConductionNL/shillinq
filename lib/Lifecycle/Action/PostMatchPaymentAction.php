@@ -74,12 +74,21 @@ class PostMatchPaymentAction implements LifecycleActionInterface {
 			return $match;
 		}
 
+		return $this->posted(match: $match);
+	}//end execute()
+
+	/**
+	 * The match with its payment posted: the journal entry's id, or the refusal as a finding.
+	 *
+	 * @param array<string,mixed> $match The match.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function posted(array $match): array {
 		try {
 			$entryId = $this->posting->post(match: $match, controls: (new MatchControlAccounts(appConfig: $this->appConfig))->byMatchType());
 		} catch (DomainException | ManualMatchRefusedException $e) {
-			$match['paymentPostingFinding'] = $e->getMessage();
-			$this->logger->warning('PostMatchPaymentAction: the payment was not posted', ['match' => ($match['id'] ?? ''), 'reason' => $e->getMessage()]);
-			return $match;
+			return $this->refused(match: $match, reason: $e->getMessage());
 		}
 
 		if ($entryId !== null) {
@@ -88,5 +97,20 @@ class PostMatchPaymentAction implements LifecycleActionInterface {
 		}
 
 		return $match;
-	}//end execute()
+	}//end posted()
+
+	/**
+	 * The match with the reason its payment was not posted, logged as a warning.
+	 *
+	 * @param array<string,mixed> $match  The match.
+	 * @param string              $reason Why the posting was refused.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function refused(array $match, string $reason): array {
+		$match['paymentPostingFinding'] = $reason;
+		$this->logger->warning('PostMatchPaymentAction: the payment was not posted', ['match' => ($match['id'] ?? ''), 'reason' => $reason]);
+
+		return $match;
+	}//end refused()
 }//end class
