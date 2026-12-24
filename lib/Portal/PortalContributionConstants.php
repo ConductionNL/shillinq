@@ -531,8 +531,10 @@ trait PortalContributionConstants {
 	/**
 	 * A client's own payment term: the CustomerMaster that carries the
 	 * account's `pipelinq.clientId` claim in `externalReference`, read by that
-	 * field, and only its term. So the portal shows the client's own term
-	 * instead of one number written in the site (a client pays by transfer).
+	 * field, and only its term and how its invoices reach it (the way and the
+	 * address). So the portal shows the client's own term instead of one
+	 * number written in the site (a client pays by transfer), and the
+	 * 'Factuur' and 'Naar' rows of board conduction/PtInvoices.
 	 *
 	 * @spec openspec/changes/portal-client-payment-term/specs/portal-contribution/spec.md
 	 *
@@ -546,13 +548,18 @@ trait PortalContributionConstants {
 		'scopeClaim' => self::CLIENT_SCOPE_CLAIM,
 		'label' => 'Payment and invoices',
 		'listable' => false,
-		'fields' => ['paymentTermDays'],
-		'detail' => ['fields' => ['paymentTermDays']],
+		'fields' => ['paymentTermDays', 'deliveryMethod', 'invoiceEmail'],
+		'detail' => ['fields' => ['paymentTermDays', 'deliveryMethod', 'invoiceEmail']],
 		'fieldConfigs' => [
 			'paymentTermDays' => [
 				'label' => 'Payment term',
 				'template' => '{value} days',
 			],
+			'deliveryMethod' => [
+				'label' => 'Invoice',
+				'valueLabels' => self::BILLING_COLLECTION['fieldConfigs']['deliveryMethod']['valueLabels'],
+			],
+			'invoiceEmail' => ['label' => 'Invoice email'],
 		],
 	];
 

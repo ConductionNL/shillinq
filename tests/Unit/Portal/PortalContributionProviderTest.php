@@ -1207,10 +1207,33 @@ class PortalContributionProviderTest extends TestCase {
 		self::assertSame(expected: 'pipelinq.clientId', actual: $billing[0]['scopeClaim']);
 		self::assertArrayNotHasKey(key: 'via', array: $billing[0]);
 		self::assertFalse(condition: $billing[0]['listable']);
-		self::assertSame(expected: ['paymentTermDays'], actual: $billing[0]['fields']);
+		self::assertSame(expected: ['paymentTermDays', 'deliveryMethod', 'invoiceEmail'], actual: $billing[0]['fields']);
 		self::assertSame(expected: 'Betaaltermijn', actual: $billing[0]['fieldConfigs']['paymentTermDays']['label']);
 		self::assertSame(expected: '{value} dagen', actual: $billing[0]['fieldConfigs']['paymentTermDays']['template']);
 	}//end testTheClientManifestReadsItsOwnPaymentTerm()
+
+	/**
+	 * A client-portal account reads how its invoices reach it: the way, in
+	 * Dutch words, and the address (board conduction/PtInvoices 'Factuur'
+	 * and 'Naar'), and nothing else of its debtor record.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/portal-client-payment-term/specs/portal-contribution/spec.md
+	 */
+	public function testTheClientManifestReadsHowItsInvoicesReachIt(): void {
+		$manifest = $this->provider->getContribution(subject: ['audience' => 'client']);
+		$billing  = array_column($manifest['collections'], null, 'id')['myBilling'];
+
+		self::assertSame(expected: 'Factuur', actual: $billing['fieldConfigs']['deliveryMethod']['label']);
+		self::assertSame(
+			expected: 'in dit portaal en via Peppol',
+			actual: $billing['fieldConfigs']['deliveryMethod']['valueLabels']['peppol']
+		);
+		self::assertSame(expected: 'Factuur-e-mailadres', actual: $billing['fieldConfigs']['invoiceEmail']['label']);
+		self::assertNotContains(needle: 'iban', haystack: $billing['fields']);
+		self::assertSame(expected: $billing['fields'], actual: $billing['detail']['fields']);
+	}//end testTheClientManifestReadsHowItsInvoicesReachIt()
 
 	/**
 	 * A client-portal account reads its own strip cards: the prepaid pools
