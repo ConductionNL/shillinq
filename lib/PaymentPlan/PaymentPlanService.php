@@ -211,12 +211,7 @@ class PaymentPlanService implements PaymentPlanServiceInterface {
 	 * @return array<string,mixed> The terms.
 	 */
 	private function planAgreement(array $input, array $rows): array {
-		return [
-			'frequency' => (string)($input['frequency'] ?? 'monthly'),
-			'firstDueDate' => (string)($input['firstDueDate'] ?? ''),
-			'nextDueDate' => $rows[0]['dueDate'],
-			'nextDueAmount' => $rows[0]['amount'],
-			'lastDueDate' => $rows[(count($rows) - 1)]['dueDate'],
+		return self::dueDates(input: $input, rows: $rows) + [
 			'graceDays' => max(0, (int)($input['graceDays'] ?? 14)),
 			'agreedOn' => $this->today(),
 			'agreedWith' => (string)($input['agreedWith'] ?? ''),
@@ -227,6 +222,25 @@ class PaymentPlanService implements PaymentPlanServiceInterface {
 		];
 
 	}//end planAgreement()
+
+	/**
+	 * When a new plan is paid: its frequency and its first, next and last due dates.
+	 *
+	 * @param array<string,mixed>            $input The plan input.
+	 * @param array<int,array<string,mixed>> $rows  The schedule rows.
+	 *
+	 * @return array<string,mixed> The due dates.
+	 */
+	private static function dueDates(array $input, array $rows): array {
+		return [
+			'frequency' => (string)($input['frequency'] ?? 'monthly'),
+			'firstDueDate' => (string)($input['firstDueDate'] ?? ''),
+			'nextDueDate' => $rows[0]['dueDate'],
+			'nextDueAmount' => $rows[0]['amount'],
+			'lastDueDate' => $rows[(count($rows) - 1)]['dueDate'],
+		];
+
+	}//end dueDates()
 
 	/**
 	 * The charges a plan includes, rounded to cents and never negative.
