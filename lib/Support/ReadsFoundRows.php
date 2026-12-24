@@ -23,6 +23,8 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Support;
 
+use OCA\Shillinq\Util\ObjectRows;
+
 /**
  * The rows of a schema as arrays and the register slug, for a service that holds
  * `$this->objectService` (ObjectServiceInterface) and `$this->appConfig` (IAppConfig).
@@ -39,16 +41,7 @@ trait ReadsFoundRows {
 	 */
 	private function rows(string $schema, array $filters): array {
 		$found = $this->objectService->setRegister($this->register())->setSchema($schema)->findAll(['filters' => $filters]);
-		$rows = [];
-		foreach ($found as $row) {
-			if (is_array($row) === false) {
-				$row = $row->jsonSerialize();
-			}
-
-			$rows[] = $row;
-		}
-
-		return $rows;
+		return ObjectRows::all(rows: $found);
 	}//end rows()
 
 	/**
