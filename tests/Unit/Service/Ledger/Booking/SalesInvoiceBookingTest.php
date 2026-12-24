@@ -30,6 +30,7 @@ use OCA\Shillinq\Service\Ledger\Booking\SalesInvoiceBooking;
 use OCA\Shillinq\Service\Vat\VatLineStamper;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -38,6 +39,14 @@ use PHPUnit\Framework\TestCase;
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
 #[CoversClass(SalesInvoiceBooking::class)]
+#[UsesClass(\OCA\Shillinq\Service\Ledger\Booking\AccountLedgers::class)]
+#[UsesClass(\OCA\Shillinq\Service\Ledger\Booking\BookingJournal::class)]
+#[UsesClass(\OCA\Shillinq\Service\Ledger\Booking\BookingType::class)]
+#[UsesClass(\OCA\Shillinq\Service\Ledger\Booking\JournalBalance::class)]
+#[UsesClass(\OCA\Shillinq\Service\Ledger\Booking\StatedVatAllocation::class)]
+#[UsesClass(\OCA\Shillinq\Service\Ledger\Booking\VatCodeTable::class)]
+#[UsesClass(\OCA\Shillinq\Service\Vat\VatLineStamper::class)]
+#[UsesClass(\OCA\Shillinq\Support\Cents::class)]
 final class SalesInvoiceBookingTest extends TestCase {
 
 	/**

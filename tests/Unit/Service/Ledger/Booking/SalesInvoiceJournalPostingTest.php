@@ -58,6 +58,11 @@ use ReflectionMethod;
 #[UsesClass(StatedVatAllocation::class)]
 #[UsesClass(VatCodeTable::class)]
 #[UsesClass(VatLineStamper::class)]
+#[UsesClass(\OCA\Shillinq\Lifecycle\Action\MaterialiseGlTransactionAction::class)]
+#[UsesClass(\OCA\Shillinq\Service\Ledger\Booking\BookingType::class)]
+#[UsesClass(\OCA\Shillinq\Service\Ledger\Booking\JournalBalance::class)]
+#[UsesClass(\OCA\Shillinq\Support\Cents::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
 final class SalesInvoiceJournalPostingTest extends TestCase {
 
 	/**
