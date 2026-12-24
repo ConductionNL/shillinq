@@ -190,21 +190,34 @@ final class BankLineBooking {
 		$description = (string) $booking['mainCarry']['description'];
 		$rows        = [];
 		foreach ((new BookingJournal(vatCodes: $vatCodes))->lines(booking: $booking) as $line) {
-			$carried = array_diff_key($line, ['vatCode' => true]);
-			$rows[]  = array_merge(
-				$carried,
-				[
-					'accountNumber' => (string) ($line['accountNumber'] ?? $this->ledgers->accountNumberOf(ledgerId: (string) $line['ledgerId'])),
-					'side'          => (string) $line['side'],
-					'amount'        => round(((int) $line['amount']) / 100, 2),
-					'description'   => $description,
-					'ledgerId'      => (string) $line['ledgerId'],
-				]
-			);
+			$rows[] = $this->row(line: $line, description: $description);
 		}
 
 		return $rows;
 	}//end rows()
+
+	/**
+	 * One journal line as a posting row: its carried fields plus account, side, amount in euros, description and ledger.
+	 *
+	 * @param array<string,mixed> $line        The balanced journal line.
+	 * @param string              $description The booking's description.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function row(array $line, string $description): array {
+		$ledgerId = (string) $line['ledgerId'];
+
+		return array_merge(
+			array_diff_key($line, ['vatCode' => true]),
+			[
+				'accountNumber' => (string) ($line['accountNumber'] ?? $this->ledgers->accountNumberOf(ledgerId: $ledgerId)),
+				'side'          => (string) $line['side'],
+				'amount'        => round(((int) $line['amount']) / 100, 2),
+				'description'   => $description,
+				'ledgerId'      => $ledgerId,
+			]
+		);
+	}//end row()
 
 	/**
 	 * The VAT code of a choice and the codes the journal reads for it.
@@ -226,15 +239,28 @@ final class BankLineBooking {
 			return [null, $this->vatCodes];
 		}
 
+		$chosen = ['rate' => $rate, 'ledgerId' => $this->ledgers->ledgerIdOf(accountNumber: self::vatAccountOf(choice: $choice))];
+
+		return [self::CHOSEN_CODE, ([self::CHOSEN_CODE => $chosen] + $this->vatCodes)];
+	}//end vatCodeOf()
+
+	/**
+	 * The VAT account the user chose for a VAT amount without a named code.
+	 *
+	 * @param array<string,mixed> $choice The user's choice.
+	 *
+	 * @return string
+	 *
+	 * @throws DomainException When no VAT account was chosen.
+	 */
+	private static function vatAccountOf(array $choice): string {
 		$vatAccount = trim((string) ($choice['vatAccountNumber'] ?? ''));
 		if ($vatAccount === '') {
 			throw new DomainException(message: 'Choose the VAT account for the VAT amount.');
 		}
 
-		$code = ['rate' => $rate, 'ledgerId' => $this->ledgers->ledgerIdOf(accountNumber: $vatAccount)];
-
-		return [self::CHOSEN_CODE, ([self::CHOSEN_CODE => $code] + $this->vatCodes)];
-	}//end vatCodeOf()
+		return $vatAccount;
+	}//end vatAccountOf()
 
 	/**
 	 * The chosen description, else the line's remittance information.
