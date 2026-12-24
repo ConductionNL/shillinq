@@ -1021,12 +1021,27 @@ class PortalContributionProviderTest extends TestCase {
 		$this->assertGreaterThan(20, $checked, 'The walk covered too few fields to mean anything.');
 
 		$invoices = $this->collectionsById($this->provider->getContribution(self::CUSTOMER_SUBJECT))['salesInvoices'];
-		foreach (['grossAmount', 'vatAmount', 'invoiceLines', 'lifecycleState', 'ublRef'] as $field) {
+		foreach (['grossAmount', 'vatAmount', 'invoiceLines', 'lifecycleState', 'ublRef', 'paidAt'] as $field) {
 			$this->assertContains($field, $invoices['fields']);
 		}
 
 		$this->assertSame(['invoiceNumber', 'invoiceDate', 'dueDate', 'grossAmount', 'lifecycleState'], array_column($invoices['columns'], 'field'));
 	}//end testEveryListedFieldIsADeclaredProperty()
+
+	/**
+	 * A client reads when her invoice was paid: the client manifest's
+	 * invoices carry the `paidAt` the mark-paid transition stamps, so the
+	 * portal can draw "Betaald op {date}" (board conduction/PtDocuments).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/portal-invoice-paid-date/specs/portal-payment-initiation/spec.md (REQ-SPPI-007)
+	 */
+	public function testAClientReadsWhenHerInvoiceWasPaid(): void {
+		$invoices = $this->collectionsById($this->provider->getContribution(['audience' => 'client']))['salesInvoices'];
+
+		$this->assertContains('paidAt', $invoices['fields']);
+	}//end testAClientReadsWhenHerInvoiceWasPaid()
 
 	/**
 	 * A manifest's collections keyed by id.

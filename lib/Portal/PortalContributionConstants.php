@@ -152,6 +152,7 @@ trait PortalContributionConstants {
 		'dunning',
 		'paymentAccountId',
 		'paymentAccountName',
+		'paidAt',
 	];
 
 	/**
