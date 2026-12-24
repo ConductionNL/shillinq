@@ -59,3 +59,15 @@ shillinq's own documents already post a separate VAT line (`MaterialiseGlTransac
 - **Parity before the switch.** For each source schema, a golden test runs the current mapper and the booking path over the same fixtures (including credit notes, reverse charge, down payments, the deductible-share split and FX) and requires the same totals per ledger and side. Not the same lines: the ARInvoice mapper books one VAT line per tariff group, split over the invoice's `vatAmount` and `vatBreakdown` (`VatLineStamper::splitVat`), where `BookingJournal` books one per line, so 8.3 passes the group split down to the lines as their stated VAT (8.1) rather than recomputing it. Only then does that schema's declaration switch to the booking path; the others keep their mapper. The deductible-share split (REQ-TVRD-004) stays a step after `BookingJournal`, applied to its cost and VAT lines.
 - **Not in scope.** Pass-through expense claims (they have no mapper today) and stock and cost-of-goods postings (`CogsPosterService`), which book per stock move and are not documents with a booking type.
 
+
+### D8a. An invoice without lines names its VAT code through its breakdown
+
+An invoice without lines has a VAT amount but no line that names a tariff, so no VAT code follows from it. It books its net as one line and takes the code from the invoice's own VAT breakdown when that has exactly one group. With none or several groups and a VAT amount, the booking is refused naming the invoice. A code is never guessed (for example the high rate), because the code decides the VAT return box and a wrong box misstates the return. An invoice without lines and without VAT needs no code.
+
+### D8c. A receipt's VAT has no code until a receipt names a tariff
+
+A receipt states a VAT amount but no tariff or rate, so no VAT code follows from it, and D8a forbids guessing one. An expense claim on the journal path therefore books a receipt's deductible VAT as a line of its own on the input VAT ledger, exactly as `ExpenseClaimPosting` does today. Finding: that line carries no VAT stamp, so receipt VAT does not reach box 5b of the VAT return from the books. Fixing it needs a tariff on the receipt (captured or picked), which is a change of the expenses capability, not of this one.
+
+### D8b. Foreign currency is converted after the journal
+
+A booking is built and balanced in the invoice's own currency. Converting to the administration's base currency stays the existing step after it (`bookAtRate`: per line at the typed or booking-date rate, with the rate snapshot and the balance check in base). So the booking types do not learn about rates, and FX keeps one home.
