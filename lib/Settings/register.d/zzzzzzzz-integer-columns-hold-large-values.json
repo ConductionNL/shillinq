@@ -1,0 +1,49 @@
+{
+  "_meta": {
+    "spdx-license": "EUPL-1.2",
+    "spdx-copyright": "2026 Conduction B.V.",
+    "change": "integer-columns-hold-large-values",
+    "adr": "ADR-037 modular register fragment: never edit shillinq_register.json or other fragments.",
+    "description": "OpenRegister stores an integer property in an INTEGER column (up to 2147483647) unless the property declares a maximum above that, which makes it a BIGINT. These properties hold storage in bytes or amounts in cents that pass that limit (2 TB contracted storage, a municipal multi-year budget), so each declares the largest integer JSON carries exactly. The conduction example set failed on contractedStorageBytes = 2000000000000. Named zzzzzzzz- so it sorts after every fragment that versions these schemas. Guarded by tests/Unit/Settings/IntegerPropertiesFitTheirColumnTest.php."
+  },
+  "components": {
+    "schemas": {
+      "RecurringInvoiceProfile": {
+        "version": "0.4.1",
+        "properties": {
+          "contractedStorageBytes": {
+            "maximum": 9007199254740991
+          }
+        }
+      },
+      "RetainedEarnings": {
+        "version": "0.1.1",
+        "properties": {
+          "openingBalanceCents": {
+            "maximum": 9007199254740991
+          },
+          "netIncomeCents": {
+            "maximum": 9007199254740991
+          },
+          "distributionsCents": {
+            "maximum": 9007199254740991
+          },
+          "closingBalanceCents": {
+            "maximum": 9007199254740991
+          }
+        }
+      },
+      "MeerjarenBudget": {
+        "version": "0.1.1",
+        "properties": {
+          "revenueCents": {
+            "maximum": 9007199254740991
+          },
+          "expensesCents": {
+            "maximum": 9007199254740991
+          }
+        }
+      }
+    }
+  }
+}
