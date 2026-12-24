@@ -96,11 +96,7 @@ class PrepaidDrawdownListener implements IEventListener {
 				return;
 			}
 
-			$entry = null;
-			if (($event instanceof ObjectDeletedEvent) === false) {
-				$entry = ($entity->getObject() ?? []);
-			}
-
+			$entry = $this->entryOf(event: $event, entity: $entity);
 			$this->writer->sync(change: new EntryChange(rules: $rules, entryId: ObjectIdentifier::resolve(saved: $entity), entry: $entry));
 		} catch (Throwable $e) {
 			$this->logger->warning('PrepaidDrawdownListener: drawdown not updated', ['exception' => $e->getMessage()]);
@@ -115,11 +111,7 @@ class PrepaidDrawdownListener implements IEventListener {
 	 * @return ObjectEntity|null The entity, or null for any other object or event.
 	 */
 	private function timeEntryOf(Event $event): ?ObjectEntity {
-		$entity = match (true) {
-			$event instanceof ObjectUpdatedEvent => $event->getNewObject(),
-			$event instanceof ObjectCreatedEvent, $event instanceof ObjectDeletedEvent => $event->getObject(),
-			default => null,
-		};
+		$entity      = $this->objectOf(event: $event);
 		$isTimeEntry = $this->schemaResolver->matchesRegisterAndSchema(
 			entity: $entity,
 			registerSlug: $this->humaniq->registerSlug(),
@@ -131,4 +123,35 @@ class PrepaidDrawdownListener implements IEventListener {
 
 		return $entity;
 	}//end timeEntryOf()
+
+	/**
+	 * The object an OpenRegister object event carries.
+	 *
+	 * @param Event $event The event.
+	 *
+	 * @return ObjectEntity|null The object, or null for another event.
+	 */
+	private function objectOf(Event $event): ?ObjectEntity {
+		return match (true) {
+			$event instanceof ObjectUpdatedEvent => $event->getNewObject(),
+			$event instanceof ObjectCreatedEvent, $event instanceof ObjectDeletedEvent => $event->getObject(),
+			default => null,
+		};
+	}//end objectOf()
+
+	/**
+	 * The entry as it is now; null when the event deleted it.
+	 *
+	 * @param Event        $event  The event.
+	 * @param ObjectEntity $entity The time entry.
+	 *
+	 * @return array<string, mixed>|null The entry.
+	 */
+	private function entryOf(Event $event, ObjectEntity $entity): ?array {
+		if ($event instanceof ObjectDeletedEvent) {
+			return null;
+		}
+
+		return ($entity->getObject() ?? []);
+	}//end entryOf()
 }//end class

@@ -69,16 +69,31 @@ class PrepaidPoolMatcher {
 	public function keys(EntryChange $change): array {
 		$keys = [];
 		foreach ($change->rules->match as $rule) {
-			$typeField = (string) ($rule['typeField'] ?? '');
-			$typeFits  = ($typeField === '' || in_array($change->field(field: $typeField), (array) ($rule['types'] ?? []), true) === true);
-			$key       = $change->field(field: (string) ($rule['entryField'] ?? ''));
-			if ($typeFits === true && $key !== '') {
+			$key = $change->field(field: (string) ($rule['entryField'] ?? ''));
+			if ($key !== '' && $this->typeFits(rule: $rule, change: $change) === true) {
 				$keys[] = [(string) ($rule['poolField'] ?? ''), $key];
 			}
 		}
 
 		return $keys;
 	}//end keys()
+
+	/**
+	 * Whether the entry's record type is one the rule names; a rule without a type field fits every entry.
+	 *
+	 * @param array<string, mixed> $rule   The match rule.
+	 * @param EntryChange          $change The entry.
+	 *
+	 * @return bool True when the rule applies.
+	 */
+	private function typeFits(array $rule, EntryChange $change): bool {
+		$typeField = (string) ($rule['typeField'] ?? '');
+		if ($typeField === '') {
+			return true;
+		}
+
+		return in_array($change->field(field: $typeField), (array) ($rule['types'] ?? []), true);
+	}//end typeFits()
 
 	/**
 	 * The outcome of the first rule that found pools: one wins, more is no guess.

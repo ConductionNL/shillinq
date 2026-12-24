@@ -227,16 +227,25 @@ class PrepaidDrawdownWriter {
 	 * @return void
 	 */
 	private function save(string $schema, array $object): void {
-		$uuid = ObjectIdentifier::resolve(saved: $object);
+		$this->objectService->saveObject(object: $object, options: $this->saveOptions(schema: $schema, uuid: ObjectIdentifier::resolve(saved: $object)));
+	}//end save()
+
+	/**
+	 * Save options in shillinq's register: an update when the id is known, else a create.
+	 *
+	 * @param string $schema The schema.
+	 * @param string $uuid   The object's id, '' for a new one.
+	 *
+	 * @return ObjectSaveOptions The options.
+	 */
+	private function saveOptions(string $schema, string $uuid): ObjectSaveOptions {
+		$target = new ObjectFindTarget(register: $this->register(), schema: $schema);
 		if ($uuid === '') {
-			$uuid = null;
+			return new ObjectSaveOptions(target: $target);
 		}
 
-		$this->objectService->saveObject(
-			object: $object,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->register(), schema: $schema), uuid: $uuid)
-		);
-	}//end save()
+		return new ObjectSaveOptions(target: $target, uuid: $uuid);
+	}//end saveOptions()
 
 	/**
 	 * The object service scoped to a shillinq schema.
