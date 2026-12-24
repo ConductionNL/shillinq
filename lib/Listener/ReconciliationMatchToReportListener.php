@@ -159,7 +159,7 @@ final class ReconciliationMatchToReportListener implements IEventListener {
 			return null;
 		}
 
-		$object = $this->toArray(result: $event->getObject());
+		$object = ObjectRows::serialised(record: $event->getObject());
 		if ($object === null) {
 			return null;
 		}
@@ -392,7 +392,7 @@ final class ReconciliationMatchToReportListener implements IEventListener {
 	 */
 	private function findRow(string $schema, string $id): array|null {
 		$scoped = $this->objectService->setRegister($this->getRegisterSlug())->setSchema($schema);
-		return $this->toArray(result: ObjectIdentifier::findScoped(scoped: $scoped, id: $id));
+		return ObjectRows::serialised(record: ObjectIdentifier::findScoped(scoped: $scoped, id: $id));
 	}//end findRow()
 
 	/**
@@ -449,28 +449,4 @@ final class ReconciliationMatchToReportListener implements IEventListener {
 			'limit' => 1,
 		];
 	}//end inProgressSessionQuery()
-
-	/**
-	 * Normalise an OR find result to a plain array.
-	 *
-	 * @param mixed $result OR return value.
-	 *
-	 * @return array<string,mixed>|null
-	 */
-	private function toArray(mixed $result): ?array {
-		if (is_array($result) === true) {
-			return $result;
-		}
-
-		if (is_object($result) === true && method_exists($result, 'jsonSerialize') === true) {
-			$serialized = $result->jsonSerialize();
-			if (is_array($serialized) === true) {
-				return $serialized;
-			}
-
-			return null;
-		}
-
-		return null;
-	}//end toArray()
 }//end class
