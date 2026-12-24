@@ -54,7 +54,7 @@ final class PaymentSharesTest extends TestCase {
 	public function testOneInvoiceTakesTheWholeLine(): void {
 		$this->assertSame(
 			[['amount' => 1000.0, 'carry' => ['arInvoiceId' => 'ar-0901']]],
-			(new PaymentShares())->overInvoices(lineAmount: 1000.00, invoices: [['id' => 'ar-0901', 'amount' => 1500.00]], field: 'arInvoiceId')
+			(new PaymentShares(field: 'arInvoiceId'))->overInvoices(lineAmount: 1000.00, invoices: [['id' => 'ar-0901', 'amount' => 1500.00]])
 		);
 	}
 
@@ -64,10 +64,9 @@ final class PaymentSharesTest extends TestCase {
 	 * @return void
 	 */
 	public function testSeveralInvoicesPayInFull(): void {
-		$shares = (new PaymentShares())->overInvoices(
+		$shares = (new PaymentShares(field: 'apTransactionId'))->overInvoices(
 			lineAmount: -1600.01,
-			invoices: [['id' => 'ap-a', 'amount' => 800.00], ['id' => 'ap-b', 'amount' => 800.01]],
-			field: 'apTransactionId'
+			invoices: [['id' => 'ap-a', 'amount' => 800.00], ['id' => 'ap-b', 'amount' => 800.01]]
 		);
 
 		$this->assertSame([800.0, 800.01], array_column($shares, 'amount'));
@@ -85,7 +84,7 @@ final class PaymentSharesTest extends TestCase {
 			line: ['amount' => 1600.00],
 			bankAccount: '1100',
 			controlAccount: '1300',
-			shares: (new PaymentShares())->overInvoices(lineAmount: 1600.00, invoices: [['id' => 'ar-a', 'amount' => 800], ['id' => 'ar-b', 'amount' => 800]], field: 'arInvoiceId')
+			shares: (new PaymentShares(field: 'arInvoiceId'))->overInvoices(lineAmount: 1600.00, invoices: [['id' => 'ar-a', 'amount' => 800], ['id' => 'ar-b', 'amount' => 800]])
 		);
 
 		$this->assertSame(['credit', 'credit', 'debit'], array_column($rows, 'side'));
@@ -99,13 +98,13 @@ final class PaymentSharesTest extends TestCase {
 	 */
 	public function testADifferenceOrNoInvoiceIsRefused(): void {
 		try {
-			(new PaymentShares())->overInvoices(lineAmount: 1000.00, invoices: [['id' => 'a', 'amount' => 800], ['id' => 'b', 'amount' => 199.99]], field: 'arInvoiceId');
+			(new PaymentShares(field: 'arInvoiceId'))->overInvoices(lineAmount: 1000.00, invoices: [['id' => 'a', 'amount' => 800], ['id' => 'b', 'amount' => 199.99]]);
 			$this->fail('a cent of difference is refused');
 		} catch (DomainException $e) {
 			$this->assertSame('The invoices add up to 99999 cents, the bank line is 100000 cents.', $e->getMessage());
 		}
 
 		$this->expectException(DomainException::class);
-		(new PaymentShares())->overInvoices(lineAmount: 10.00, invoices: [], field: 'arInvoiceId');
+		(new PaymentShares(field: 'arInvoiceId'))->overInvoices(lineAmount: 10.00, invoices: []);
 	}
 }

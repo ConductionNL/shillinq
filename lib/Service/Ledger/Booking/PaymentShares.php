@@ -40,11 +40,22 @@ use DomainException;
 final class PaymentShares {
 
 	/**
+	 * Name the field a share carries its invoice in.
+	 *
+	 * @param string $field The field that names the invoice on a share (e.g. `arInvoiceId`).
+	 *
+	 * @spec openspec/changes/ledger-booking-types/tasks.md#task-8
+	 */
+	public function __construct(
+		private readonly string $field,
+	) {
+	}//end __construct()
+
+	/**
 	 * The shares of a line over its matched invoices.
 	 *
-	 * @param float                                     $lineAmount The bank line amount in euros (sign ignored).
+	 * @param float                                      $lineAmount The bank line amount in euros (sign ignored).
 	 * @param list<array{id: string, amount: float|int}> $invoices   The matched invoices and their open amounts.
-	 * @param string                                    $field      The field that names the invoice on a share.
 	 *
 	 * @return list<array{amount: float, carry: array<string,string>}> The shares for `BankLineBooking::paymentRows`.
 	 *
@@ -52,14 +63,34 @@ final class PaymentShares {
 	 *
 	 * @spec openspec/changes/ledger-booking-types/tasks.md#task-8
 	 */
-	public function overInvoices(float $lineAmount, array $invoices, string $field): array {
-		$line = abs(self::cents(amount: $lineAmount));
+	public function overInvoices(float $lineAmount, array $invoices): array {
+		$invoices = array_values($invoices);
+		$cents    = self::centsPerInvoice(line: abs(self::cents(amount: $lineAmount)), invoices: $invoices);
+		$shares   = [];
+		foreach ($invoices as $index => $invoice) {
+			$shares[] = $this->share(cents: $cents[$index], id: (string) $invoice['id']);
+		}
+
+		return $shares;
+	}//end overInvoices()
+
+	/**
+	 * The cents each invoice takes: one invoice takes the whole line (a part payment), several must each be paid in full.
+	 *
+	 * @param int                                        $line     The bank line in cents, unsigned.
+	 * @param list<array{id: string, amount: float|int}> $invoices The matched invoices.
+	 *
+	 * @return list<int>
+	 *
+	 * @throws DomainException When there is no invoice, or several do not add up to the line.
+	 */
+	private static function centsPerInvoice(int $line, array $invoices): array {
 		if ($invoices === []) {
 			throw new DomainException(message: 'A payment needs at least one invoice.');
 		}
 
 		if (count(value: $invoices) === 1) {
-			return [self::share(cents: $line, id: (string) $invoices[0]['id'], field: $field)];
+			return [$line];
 		}
 
 		$cents = array_map(static fn (array $invoice): int => abs(self::cents(amount: $invoice['amount'])), $invoices);
@@ -67,25 +98,19 @@ final class PaymentShares {
 			throw new DomainException(message: sprintf('The invoices add up to %d cents, the bank line is %d cents.', array_sum($cents), $line));
 		}
 
-		$shares = [];
-		foreach ($invoices as $index => $invoice) {
-			$shares[] = self::share(cents: $cents[$index], id: (string) $invoice['id'], field: $field);
-		}
-
-		return $shares;
-	}//end overInvoices()
+		return $cents;
+	}//end centsPerInvoice()
 
 	/**
-	 * One share.
+	 * One share: its amount in euros and the invoice it carries.
 	 *
-	 * @param integer $cents The share in cents.
-	 * @param string  $id    The invoice id.
-	 * @param string  $field The field that names the invoice.
+	 * @param int    $cents The share in cents.
+	 * @param string $id    The invoice id.
 	 *
 	 * @return array{amount: float, carry: array<string,string>}
 	 */
-	private static function share(int $cents, string $id, string $field): array {
-		return ['amount' => round($cents / 100, 2), 'carry' => [$field => $id]];
+	private function share(int $cents, string $id): array {
+		return ['amount' => round($cents / 100, 2), 'carry' => [$this->field => $id]];
 	}//end share()
 
 	/**

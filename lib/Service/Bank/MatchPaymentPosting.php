@@ -155,7 +155,7 @@ class MatchPaymentPosting {
 		$side     = self::SIDES[(string) $match['targetType']];
 		$invoices = $this->invoices(schema: $side['schema'], ids: (array) ($match['targetRefs'] ?? []));
 
-		return (new PaymentShares())->overInvoices(lineAmount: (float) ($line['amount'] ?? 0), invoices: $invoices, field: $side['field']);
+		return (new PaymentShares(field: $side['field']))->overInvoices(lineAmount: (float) ($line['amount'] ?? 0), invoices: $invoices);
 	}//end shares()
 
 	/**
