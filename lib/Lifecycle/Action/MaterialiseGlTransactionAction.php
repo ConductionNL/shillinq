@@ -545,7 +545,7 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 	 */
 	private function declaredPosting(array $source, array $declared): array {
 		$sourceId = (string)$declared['sourceId'];
-		$journal  = $this->journalPostings(booking: (string)$declared['booking']);
+		$journal  = $this->getJournalPostings(booking: (string)$declared['booking']);
 		$administration = (string)($source['administrationId'] ?? '');
 
 		return match ($declared['schema']) {
@@ -569,11 +569,13 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 	 *
 	 * @spec openspec/changes/ledger-booking-types/tasks.md#task-8
 	 */
-	private function journalPostings(string $booking): JournalPostings {
+	private function getJournalPostings(string $booking): JournalPostings {
 		$accounts = array_map(fn (string $key): string => $this->account(key: $key), self::JOURNAL_ROLE_ACCOUNTS);
 
-		return new JournalPostings(objectService: $this->objectService, context: ['register' => $this->register(), 'accounts' => $accounts, 'booking' => $booking]);
-	}//end journalPostings()
+		$context  = ['register' => $this->register(), 'accounts' => $accounts, 'booking' => $booking];
+
+		return new JournalPostings(objectService: $this->objectService, context: $context);
+	}//end getJournalPostings()
 
 	/**
 	 * ARInvoice: receivables against revenue and output VAT (REQ-LPP-007).
