@@ -459,7 +459,7 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 			$mapped = [
 				'accountNumber' => (string)($line['accountNumber'] ?? ''),
 				'side' => (string)($line['side'] ?? ''),
-				'cents' => $this->cents(amount: ($line['amount'] ?? 0)),
+				'cents' => Cents::fromEuros(amount: ($line['amount'] ?? 0)),
 				'description' => (string)($line['description'] ?? ($entry['description'] ?? '')),
 			];
 			// The line's cost centre, cost carrier and project reach the GL
@@ -572,7 +572,9 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 	private function journalPostings(string $booking): JournalPostings {
 		$accounts = array_map(fn (string $key): string => $this->account(key: $key), self::JOURNAL_ROLE_ACCOUNTS);
 
-		return new JournalPostings(objectService: $this->objectService, context: ['register' => $this->register(), 'accounts' => $accounts, 'booking' => $booking]);
+		$context = ['register' => $this->register(), 'accounts' => $accounts, 'booking' => $booking];
+
+		return new JournalPostings(objectService: $this->objectService, context: $context);
 	}//end journalPostings()
 
 	/**
@@ -597,7 +599,7 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 			[
 				'accountNumber' => $this->account(key: self::CFG_AR_CONTROL_ACCOUNT),
 				'side' => 'debit',
-				'cents' => $this->cents(amount: ($invoice['grossAmount'] ?? 0)),
+				'cents' => Cents::fromEuros(amount: ($invoice['grossAmount'] ?? 0)),
 				'description' => $label,
 				'subLedgerType' => 'ar',
 				'subLedgerRef' => $sourceId,
@@ -622,7 +624,7 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 		}
 
 		$groups = $this->applyVatBreakdown(groups: $groups, breakdown: (array)($invoice['vatBreakdown'] ?? []));
-		foreach ($vat->splitVat(groups: $groups, totalCents: $this->cents(amount: ($invoice['vatAmount'] ?? 0))) as $code => $cents) {
+		foreach ($vat->splitVat(groups: $groups, totalCents: Cents::fromEuros(amount: ($invoice['vatAmount'] ?? 0))) as $code => $cents) {
 			$lines[] = [
 				'accountNumber' => $this->account(key: self::CFG_OUTPUT_VAT_ACCOUNT),
 				'side' => 'credit',
@@ -672,7 +674,7 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 				amount: ($line['netAmount'] ?? 0),
 				description: (string)($line['itemName'] ?? $label)
 			) + $vat->stamp(code: $code, kind: 'base', purchase: false);
-			$base    = $this->cents(amount: ($line['netAmount'] ?? 0));
+			$base    = Cents::fromEuros(amount: ($line['netAmount'] ?? 0));
 			$groups  = $this->addToVatGroup(
 				groups: $groups,
 				line: ['code' => $code, 'base' => $base, 'vat' => $vat->vatCents(baseCents: $base, rate: ($line['vatRate'] ?? null))]
@@ -703,8 +705,8 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 		}
 
 		$documentLevel = [
-			$label . ' charges' => $this->cents(amount: ($invoice['chargesTotal'] ?? 0)),
-			$label . ' allowances' => -$this->cents(amount: ($invoice['allowancesTotal'] ?? 0)),
+			$label . ' charges' => Cents::fromEuros(amount: ($invoice['chargesTotal'] ?? 0)),
+			$label . ' allowances' => -Cents::fromEuros(amount: ($invoice['allowancesTotal'] ?? 0)),
 		];
 		$lines = [];
 		foreach ($documentLevel as $description => $cents) {
@@ -766,7 +768,7 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 		}//end foreach
 
 		// Input VAT per tariff, in box 5b (REQ-VBTW-004), less the VAT booked on private shares.
-		$inputVat = ($this->cents(amount: ($invoice['taxAmount'] ?? 0)) - $privateVat);
+		$inputVat = (Cents::fromEuros(amount: ($invoice['taxAmount'] ?? 0)) - $privateVat);
 		foreach ($vat->splitVat(groups: $groups, totalCents: $inputVat) as $code => $cents) {
 			$lines[] = [
 				'accountNumber' => $this->account(key: self::CFG_INPUT_VAT_ACCOUNT),
@@ -780,7 +782,7 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 		$lines[] = [
 			'accountNumber' => $this->account(key: self::CFG_AP_CONTROL_ACCOUNT),
 			'side' => 'credit',
-			'cents' => $this->cents(amount: ($invoice['totalAmount'] ?? 0)),
+			'cents' => Cents::fromEuros(amount: ($invoice['totalAmount'] ?? 0)),
 			'description' => $label,
 			'subLedgerType' => 'ap',
 			'subLedgerRef' => $sourceId,
@@ -811,7 +813,7 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 	private function apCostLine(array $line, string $label, DeductibleShareSplitter $shares): array {
 		$vat      = $this->vatStamper();
 		$code     = $vat->purchaseTariff(line: $line);
-		$cents    = $this->cents(amount: ($line['amount'] ?? 0));
+		$cents    = Cents::fromEuros(amount: ($line['amount'] ?? 0));
 		$vatCents = null;
 		if ($vat->isReverseCharge(code: $code) === false) {
 			$vatCents = $vat->vatCents(baseCents: $cents, rate: $vat->ratePercentage(code: $code));
@@ -1129,7 +1131,7 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 
 			$code = $this->vatStamper()->saleTariff(line: ['vatCategory' => ($group['category'] ?? ''), 'vatRate' => ($group['rate'] ?? null)]);
 			if ($code !== '' && isset($groups[$code]) === true) {
-				$charged[$code] = (($charged[$code] ?? 0) + $this->cents(amount: ($group['taxAmount'] ?? 0)));
+				$charged[$code] = (($charged[$code] ?? 0) + Cents::fromEuros(amount: ($group['taxAmount'] ?? 0)));
 			}
 		}
 
@@ -1153,7 +1155,7 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 		return [
 			'accountNumber' => $account,
 			'side' => 'credit',
-			'cents' => $this->cents(amount: $amount),
+			'cents' => Cents::fromEuros(amount: $amount),
 			'description' => $description,
 		];
 	}//end revenueLine()
@@ -1248,21 +1250,6 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 
 		return date('Y-m');
 	}//end periodId()
-
-	/**
-	 * An amount in euros as integer cents.
-	 *
-	 * @param mixed $amount The amount.
-	 *
-	 * @return int
-	 */
-	private function cents(mixed $amount): int {
-		if (is_numeric($amount) === false) {
-			return 0;
-		}
-
-		return Cents::fromEuros(amount: $amount);
-	}//end cents()
 
 	/**
 	 * A configured account number, falling back to the RGS 3.5 MKB default.
