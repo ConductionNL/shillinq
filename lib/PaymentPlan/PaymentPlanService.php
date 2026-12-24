@@ -114,50 +114,12 @@ class PaymentPlanService implements PaymentPlanServiceInterface {
 			customerId: $customerId,
 			invoiceIds: array_values(array_filter(array_map('strval', (array)($input['invoiceIds'] ?? []))))
 		);
-
-		$includesCharges = (($input['includesCharges'] ?? false) === true);
-		$charges = $this->chargesOf(input: $input, includesCharges: $includesCharges);
-
-		$open = array_sum(array_map(static fn (array $invoice): float => (float)($invoice['amountDue'] ?? 0), $invoices));
-		$total = round($open + $charges, 2);
-		[$count, $amount] = $this->instalmentTerms(input: $input);
-
-		$frequency = (string)($input['frequency'] ?? 'monthly');
-		$firstDueDate = (string)($input['firstDueDate'] ?? '');
-		$rows = $this->scheduleRows(input: $input, sizing: ['total' => $total, 'count' => $count, 'amount' => $amount]);
-
-		$customer = $this->customer(customerId: $customerId);
+		$sizing = $this->sizingOf(input: $input, invoices: $invoices);
+		$rows = $this->scheduleRows(input: $input, sizing: $sizing);
 		$planNumber = $this->nextPlanNumber(administrationId: $administrationId);
-		$plan = [
-			'planNumber' => $planNumber,
-			'paymentReference' => $planNumber,
-			'customerId' => $customerId,
-			'customerName' => $this->customerName(customer: $customer),
-			'customerEmail' => (string)($customer['email'] ?? ''),
-			'invoiceIds' => array_keys($invoices),
-			'invoiceNumbers' => array_values(array_map(static fn (array $invoice): string => (string)($invoice['invoiceNumber'] ?? ''), $invoices)),
-			'totalAmount' => $total,
-			'chargesAmount' => $charges,
-			'includesCharges' => $includesCharges,
-			'paidAmount' => 0,
-			'arrears' => 0,
-			'instalmentCount' => count($rows),
-			'instalmentAmount' => $amount,
-			'frequency' => $frequency,
-			'firstDueDate' => $firstDueDate,
-			'nextDueDate' => $rows[0]['dueDate'],
-			'nextDueAmount' => $rows[0]['amount'],
-			'lastDueDate' => $rows[(count($rows) - 1)]['dueDate'],
-			'graceDays' => max(0, (int)($input['graceDays'] ?? 14)),
-			'agreedOn' => $this->today(),
-			'agreedWith' => (string)($input['agreedWith'] ?? ''),
-			'note' => (string)($input['note'] ?? ''),
-			'pauseIds' => [],
-			'administrationId' => $administrationId,
-			'lifecycleState' => 'draft',
-		];
-		$plan = $this->save(schema: 'PaymentPlan', object: $plan);
 
+		$drawn = ['planNumber' => $planNumber, 'invoices' => $invoices, 'sizing' => $sizing, 'rows' => $rows];
+		$plan = $this->save(schema: 'PaymentPlan', object: $this->planRecord(input: $input, drawn: $drawn));
 		$instalments = $this->saveInstalments(
 			rows: $rows,
 			owner: ['planId' => (string)$plan['id'], 'planNumber' => $planNumber, 'administrationId' => $administrationId]
@@ -167,6 +129,104 @@ class PaymentPlanService implements PaymentPlanServiceInterface {
 		return ['plan' => $plan, 'instalments' => $instalments];
 
 	}//end draft()
+
+	/**
+	 * What a plan covers: its charges, its total and how it is cut into instalments.
+	 *
+	 * @param array<string,mixed>                $input    The plan input.
+	 * @param array<string,array<string,mixed>> $invoices The plan's invoices by id.
+	 *
+	 * @return array{total: float, count: int|null, amount: float|null, charges: float, includesCharges: bool} The sizing.
+	 *
+	 * @throws PaymentPlanRefusedException When the instalment terms are unusable.
+	 */
+	private function sizingOf(array $input, array $invoices): array {
+		$includesCharges = (($input['includesCharges'] ?? false) === true);
+		$charges = $this->chargesOf(input: $input, includesCharges: $includesCharges);
+		$open = array_sum(array_map(static fn (array $invoice): float => (float)($invoice['amountDue'] ?? 0), $invoices));
+		[$count, $amount] = $this->instalmentTerms(input: $input);
+
+		return [
+			'total' => round($open + $charges, 2),
+			'count' => $count,
+			'amount' => $amount,
+			'charges' => $charges,
+			'includesCharges' => $includesCharges,
+		];
+
+	}//end sizingOf()
+
+	/**
+	 * The PaymentPlan object a draft saves.
+	 *
+	 * @param array<string,mixed> $input The plan input.
+	 * @param array<string,mixed> $drawn planNumber, invoices (by id), sizing and the schedule rows.
+	 *
+	 * @return array<string,mixed> The plan, in its stored key order.
+	 */
+	private function planRecord(array $input, array $drawn): array {
+		$customerId = (string)($input['customerId'] ?? '');
+		$customer = $this->customer(customerId: $customerId);
+		$invoices = $drawn['invoices'];
+
+		return [
+			'planNumber' => $drawn['planNumber'],
+			'paymentReference' => $drawn['planNumber'],
+			'customerId' => $customerId,
+			'customerName' => $this->customerName(customer: $customer),
+			'customerEmail' => (string)($customer['email'] ?? ''),
+			'invoiceIds' => array_keys($invoices),
+			'invoiceNumbers' => array_values(array_map(static fn (array $invoice): string => (string)($invoice['invoiceNumber'] ?? ''), $invoices)),
+		] + self::planAmounts(sizing: $drawn['sizing'], rows: $drawn['rows']) + $this->planAgreement(input: $input, rows: $drawn['rows']);
+
+	}//end planRecord()
+
+	/**
+	 * The money side of a new plan: total, charges, nothing paid yet, and the instalments.
+	 *
+	 * @param array<string,mixed>            $sizing The plan's sizing.
+	 * @param array<int,array<string,mixed>> $rows   The schedule rows.
+	 *
+	 * @return array<string,mixed> The amounts.
+	 */
+	private static function planAmounts(array $sizing, array $rows): array {
+		return [
+			'totalAmount' => $sizing['total'],
+			'chargesAmount' => $sizing['charges'],
+			'includesCharges' => $sizing['includesCharges'],
+			'paidAmount' => 0,
+			'arrears' => 0,
+			'instalmentCount' => count($rows),
+			'instalmentAmount' => $sizing['amount'],
+		];
+
+	}//end planAmounts()
+
+	/**
+	 * The dates and terms of a new plan, and its draft state.
+	 *
+	 * @param array<string,mixed>            $input The plan input.
+	 * @param array<int,array<string,mixed>> $rows  The schedule rows.
+	 *
+	 * @return array<string,mixed> The terms.
+	 */
+	private function planAgreement(array $input, array $rows): array {
+		return [
+			'frequency' => (string)($input['frequency'] ?? 'monthly'),
+			'firstDueDate' => (string)($input['firstDueDate'] ?? ''),
+			'nextDueDate' => $rows[0]['dueDate'],
+			'nextDueAmount' => $rows[0]['amount'],
+			'lastDueDate' => $rows[(count($rows) - 1)]['dueDate'],
+			'graceDays' => max(0, (int)($input['graceDays'] ?? 14)),
+			'agreedOn' => $this->today(),
+			'agreedWith' => (string)($input['agreedWith'] ?? ''),
+			'note' => (string)($input['note'] ?? ''),
+			'pauseIds' => [],
+			'administrationId' => (string)($input['administrationId'] ?? ''),
+			'lifecycleState' => 'draft',
+		];
+
+	}//end planAgreement()
 
 	/**
 	 * The charges a plan includes, rounded to cents and never negative.
