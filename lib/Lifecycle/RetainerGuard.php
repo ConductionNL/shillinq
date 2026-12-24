@@ -106,17 +106,7 @@ class RetainerGuard {
 				return false;
 			}
 
-			if (self::isPrepaid(pool: $pool) === true) {
-				// A prepaid pool keeps its hours until used: no period window, so no overlap (REQ-RETN-013).
-				return (string)($pool['clientId'] ?? '') !== '';
-			}
-
-			$window = $this->activationWindow(pool: $pool, poolId: $poolId);
-			if ($window === null) {
-				return false;
-			}
-
-			return $this->noOverlappingPool(window: $window);
+			return $this->poolMayActivate(pool: $pool, poolId: $poolId);
 		} catch (\Throwable $e) {
 			$this->logger->error(
 				'RetainerGuard: pool activation check failed — denying transition (fail-closed)',
@@ -125,6 +115,30 @@ class RetainerGuard {
 			return false;
 		}//end try
 	}//end canActivatePool()
+
+	/**
+	 * Whether a resolved pool may activate: a prepaid pool needs a client, a
+	 * periodic pool a valid period that overlaps no sibling (REQ-RETN-001, REQ-RETN-013).
+	 *
+	 * @param array<string,mixed> $pool   The pool being activated.
+	 * @param string              $poolId The pool id argument (fallback identity).
+	 *
+	 * @return bool True when the pool may be activated.
+	 */
+	private function poolMayActivate(array $pool, string $poolId): bool {
+		if (self::isPrepaid(pool: $pool) === true) {
+			// A prepaid pool keeps its hours until used: no period window, so no overlap.
+			return (string)($pool['clientId'] ?? '') !== '';
+		}
+
+		$window = $this->activationWindow(pool: $pool, poolId: $poolId);
+		if ($window === null) {
+			return false;
+		}
+
+		return $this->noOverlappingPool(window: $window);
+
+	}//end poolMayActivate()
 
 	/**
 	 * The pool's activation window; null when its period or client is invalid.
@@ -196,29 +210,7 @@ class RetainerGuard {
 				return false;
 			}
 
-			$poolId = (string)($drawdown['poolId'] ?? '');
-			if ($poolId === '') {
-				return false;
-			}
-
-			$pool = $this->resolveObject(schema: 'RetainerPool', id: $poolId, object: null);
-			if ($pool !== null && self::isPrepaid(pool: $pool) === true && self::countsHoursOnly(drawdown: $drawdown) === true) {
-				// A prepaid pool counts hours and may have no price (REQ-RETN-013).
-				return (float)$drawdown['hoursOrAmount'] >= 0.0;
-			}
-
-			if ($this->drawdownAmountIsConsistent(drawdown: $drawdown) === false) {
-				return false;
-			}
-
-			// The recorded drawdownRate must match the pool's configured retainerRate
-			// (rate immutability — design D2). When the pool cannot be resolved
-			// (cross-app), accept the recorded rate as authoritative.
-			if ($pool !== null && array_key_exists('retainerRate', $pool) === true) {
-				return $this->amountsEqual(left: (float)$drawdown['drawdownRate'], right: (float)$pool['retainerRate']);
-			}
-
-			return true;
+			return $this->drawdownMayMaterialize(drawdown: $drawdown);
 		} catch (\Throwable $e) {
 			$this->logger->error(
 				'RetainerGuard: drawdown materialize check failed — denying transition (fail-closed)',
@@ -227,6 +219,64 @@ class RetainerGuard {
 			return false;
 		}//end try
 	}//end canMaterializeDrawdown()
+
+	/**
+	 * Whether a resolved drawdown may materialize against its pool (REQ-RETN-002, REQ-RETN-013).
+	 *
+	 * @param array<string,mixed> $drawdown The drawdown being transitioned.
+	 *
+	 * @return bool True when the drawdown may be materialized.
+	 */
+	private function drawdownMayMaterialize(array $drawdown): bool {
+		$poolId = (string)($drawdown['poolId'] ?? '');
+		if ($poolId === '') {
+			return false;
+		}
+
+		$pool = $this->resolveObject(schema: 'RetainerPool', id: $poolId, object: null);
+		if (self::countsHoursOnPrepaid(pool: $pool, drawdown: $drawdown) === true) {
+			// A prepaid pool counts hours and may have no price.
+			return (float)$drawdown['hoursOrAmount'] >= 0.0;
+		}
+
+		if ($this->drawdownAmountIsConsistent(drawdown: $drawdown) === false) {
+			return false;
+		}
+
+		return $this->rateMatchesPool(drawdown: $drawdown, pool: $pool);
+
+	}//end drawdownMayMaterialize()
+
+	/**
+	 * The recorded drawdownRate must match the pool's configured retainerRate
+	 * (rate immutability, design D2). When the pool cannot be resolved
+	 * (cross-app) or has no rate, the recorded rate is authoritative.
+	 *
+	 * @param array<string,mixed>      $drawdown The drawdown.
+	 * @param array<string,mixed>|null $pool     Its pool, or null.
+	 *
+	 * @return bool True when the rates agree or there is nothing to compare with.
+	 */
+	private function rateMatchesPool(array $drawdown, ?array $pool): bool {
+		if ($pool === null || array_key_exists('retainerRate', $pool) === false) {
+			return true;
+		}
+
+		return $this->amountsEqual(left: (float)$drawdown['drawdownRate'], right: (float)$pool['retainerRate']);
+
+	}//end rateMatchesPool()
+
+	/**
+	 * Whether a drawdown counts hours only on a prepaid pool.
+	 *
+	 * @param array<string,mixed>|null $pool     The drawdown's pool, or null.
+	 * @param array<string,mixed>      $drawdown The drawdown.
+	 *
+	 * @return bool True for an hours-only drawdown on a prepaid pool.
+	 */
+	private static function countsHoursOnPrepaid(?array $pool, array $drawdown): bool {
+		return $pool !== null && self::isPrepaid(pool: $pool) === true && self::countsHoursOnly(drawdown: $drawdown) === true;
+	}//end countsHoursOnPrepaid()
 
 	/**
 	 * Whether the pool is a prepaid pool (a strippenkaart), not a periodic retainer.
