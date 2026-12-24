@@ -29,7 +29,7 @@ use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\Shillinq\Kernel\Contracts\HrmqCostRateAdapterInterface;
 use OCA\Shillinq\Kernel\Contracts\ListenerSchemaResolverInterface;
 use OCA\Shillinq\Listener\PrepaidDrawdownListener;
-use OCA\Shillinq\Service\Retainer\PrepaidDrawdownRules;
+use OCA\Shillinq\Service\Retainer\EntryChange;
 use OCA\Shillinq\Service\Retainer\PrepaidDrawdownRuleSource;
 use OCA\Shillinq\Service\Retainer\PrepaidDrawdownWriter;
 use OCP\EventDispatcher\Event;
@@ -76,28 +76,38 @@ final class PrepaidDrawdownListenerTest extends TestCase {
 		return new PrepaidDrawdownListener(writer: $writer, schemaResolver: $resolver, humaniq: $humaniq, logger: ($logger ?? $this->createMock(LoggerInterface::class)), rules: new PrepaidDrawdownRuleSource());
 	}//end listener()
 
+	/**
+	 * Matches the change the listener hands the writer.
+	 *
+	 * @param string                    $entryId The expected entry id.
+	 * @param array<string, mixed>|null $entry   The expected entry.
+	 *
+	 * @return \PHPUnit\Framework\Constraint\Callback<EntryChange> The constraint.
+	 */
+	private static function change(string $entryId, ?array $entry): \PHPUnit\Framework\Constraint\Callback {
+		return self::callback(
+			static fn (EntryChange $change): bool => $change->entryId === $entryId && $change->entry === $entry && $change->rules->app === 'humaniq'
+		);
+	}//end change()
+
 	public function testAnUpdatedTimeEntryReachesTheWriter(): void {
 		$entry  = ['approvalState' => 'approved', 'hours' => 1.0];
 		$writer = $this->createMock(PrepaidDrawdownWriter::class);
-		$writer->expects(self::once())->method('sync')->with(
-			self::isInstanceOf(PrepaidDrawdownRules::class),
-			'te-1',
-			$entry
-		)->willReturn('drawn');
+		$writer->expects(self::once())->method('sync')->with(self::change(entryId: 'te-1', entry: $entry))->willReturn('drawn');
 
 		$this->listener(writer: $writer, isTimeEntry: true)->handle(new ObjectUpdatedEvent(self::entity($entry), self::entity([])));
 	}//end testAnUpdatedTimeEntryReachesTheWriter()
 
 	public function testACreatedTimeEntryReachesTheWriter(): void {
 		$writer = $this->createMock(PrepaidDrawdownWriter::class);
-		$writer->expects(self::once())->method('sync')->with(self::anything(), 'te-1', ['hours' => 1.0])->willReturn('none');
+		$writer->expects(self::once())->method('sync')->with(self::change(entryId: 'te-1', entry: ['hours' => 1.0]))->willReturn('none');
 
 		$this->listener(writer: $writer, isTimeEntry: true)->handle(new ObjectCreatedEvent(self::entity(['hours' => 1.0])));
 	}//end testACreatedTimeEntryReachesTheWriter()
 
 	public function testADeletedTimeEntryReachesTheWriterWithoutAnEntry(): void {
 		$writer = $this->createMock(PrepaidDrawdownWriter::class);
-		$writer->expects(self::once())->method('sync')->with(self::anything(), 'te-1', null)->willReturn('reversed');
+		$writer->expects(self::once())->method('sync')->with(self::change(entryId: 'te-1', entry: null))->willReturn('reversed');
 
 		$this->listener(writer: $writer, isTimeEntry: true)->handle(new ObjectDeletedEvent(self::entity(['hours' => 1.0])));
 	}//end testADeletedTimeEntryReachesTheWriterWithoutAnEntry()

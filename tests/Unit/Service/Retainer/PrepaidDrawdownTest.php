@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Tests\Unit\Service\Retainer;
 
+use OCA\Shillinq\Service\Retainer\EntryChange;
 use OCA\Shillinq\Service\Retainer\PrepaidDrawdownRules;
 use OCA\Shillinq\Service\Retainer\PrepaidDrawdownRuleSource;
 use OCA\Shillinq\Service\Retainer\PrepaidDrawdownWriter;
@@ -90,30 +91,30 @@ final class PrepaidDrawdownTest extends TestCase {
 		$pools = [self::pool('client-pool'), self::pool('project-pool', ['projectId' => 'proj-1'])];
 		$entry = self::entry(['domainObjectType' => 'pipelinq:client', 'domainObjectRef' => 'client-1']);
 
-		self::assertSame('project-pool', (new PrepaidPoolMatcher())->match(rules: self::rules(), entry: $entry, pools: $pools)['pool']['id']);
+		self::assertSame('project-pool', (new PrepaidPoolMatcher())->match(change: new EntryChange(rules: self::rules(), entryId: 'te', entry: $entry), pools: $pools)['pool']['id']);
 	}//end testTheProjectPoolWinsOverTheClientPool()
 
 	public function testAClientEntryDrawsFromTheClientsSinglePool(): void {
 		$pools = [self::pool('client-pool'), self::pool('closed', ['status' => 'closed']), self::pool('periodic', ['poolKind' => 'periodic'])];
 		$entry = self::entry(['projectId' => '', 'domainObjectType' => 'pipelinq:client', 'domainObjectRef' => 'client-1']);
 
-		self::assertSame('client-pool', (new PrepaidPoolMatcher())->match(rules: self::rules(), entry: $entry, pools: $pools)['pool']['id']);
+		self::assertSame('client-pool', (new PrepaidPoolMatcher())->match(change: new EntryChange(rules: self::rules(), entryId: 'te', entry: $entry), pools: $pools)['pool']['id']);
 
 		$otherType = ['domainObjectType' => 'dossiq:case'] + $entry;
-		self::assertNull((new PrepaidPoolMatcher())->match(rules: self::rules(), entry: $otherType, pools: $pools)['pool']);
+		self::assertNull((new PrepaidPoolMatcher())->match(change: new EntryChange(rules: self::rules(), entryId: 'te', entry: $otherType), pools: $pools)['pool']);
 	}//end testAClientEntryDrawsFromTheClientsSinglePool()
 
 	public function testTwoCandidatesDrawNothing(): void {
 		$pools   = [self::pool('a', ['projectId' => 'proj-1']), self::pool('b', ['projectId' => 'proj-1']), self::pool('c')];
 		$entry   = self::entry(['domainObjectType' => 'pipelinq:client', 'domainObjectRef' => 'client-1']);
-		$outcome = (new PrepaidPoolMatcher())->match(rules: self::rules(), entry: $entry, pools: $pools);
+		$outcome = (new PrepaidPoolMatcher())->match(change: new EntryChange(rules: self::rules(), entryId: 'te', entry: $entry), pools: $pools);
 
 		self::assertNull($outcome['pool']);
 		self::assertStringContainsString('2 active prepaid pools share projectId', $outcome['reason']);
 	}//end testTwoCandidatesDrawNothing()
 
 	public function testNoPoolDrawsNothing(): void {
-		$outcome = (new PrepaidPoolMatcher())->match(rules: self::rules(), entry: self::entry(), pools: []);
+		$outcome = (new PrepaidPoolMatcher())->match(change: new EntryChange(rules: self::rules(), entryId: 'te', entry: self::entry()), pools: []);
 		self::assertNull($outcome['pool']);
 		self::assertSame('no active prepaid pool matches', $outcome['reason']);
 	}//end testNoPoolDrawsNothing()
@@ -122,7 +123,7 @@ final class PrepaidDrawdownTest extends TestCase {
 		$store  = new InMemoryRetainerStore(pools: [self::pool('pool-1', ['projectId' => 'proj-1'])]);
 		$writer = $this->writer(store: $store);
 
-		self::assertSame('drawn', $writer->sync(rules: self::rules(), entryId: 'te-1', entry: self::entry()));
+		self::assertSame('drawn', $writer->sync(change: new EntryChange(rules: self::rules(), entryId: 'te-1', entry: self::entry())));
 		$drawdowns = $store->rows('RetainerDrawdown');
 		self::assertCount(1, $drawdowns);
 		self::assertSame(
@@ -131,17 +132,17 @@ final class PrepaidDrawdownTest extends TestCase {
 		);
 		self::assertSame(['pool-1'], $store->savedPools, 'the pool is saved again so its balance moves');
 
-		self::assertSame('kept', $writer->sync(rules: self::rules(), entryId: 'te-1', entry: self::entry()));
+		self::assertSame('kept', $writer->sync(change: new EntryChange(rules: self::rules(), entryId: 'te-1', entry: self::entry())));
 		self::assertCount(1, $store->rows('RetainerDrawdown'));
 
-		self::assertSame('reversed', $writer->sync(rules: self::rules(), entryId: 'te-1', entry: self::entry(['approvalState' => 'submitted'])));
+		self::assertSame('reversed', $writer->sync(change: new EntryChange(rules: self::rules(), entryId: 'te-1', entry: self::entry(['approvalState' => 'submitted']))));
 		$reversed = $store->rows('RetainerDrawdown')[0];
 		self::assertSame('reversed', $reversed['status']);
 		self::assertSame('time entry no longer approved', $reversed['reversalReason']);
 
-		self::assertSame('none', $writer->sync(rules: self::rules(), entryId: 'te-1', entry: null));
-		self::assertSame('drawn', $writer->sync(rules: self::rules(), entryId: 'te-1', entry: self::entry()));
-		self::assertSame('reversed', $writer->sync(rules: self::rules(), entryId: 'te-1', entry: null));
+		self::assertSame('none', $writer->sync(change: new EntryChange(rules: self::rules(), entryId: 'te-1', entry: null)));
+		self::assertSame('drawn', $writer->sync(change: new EntryChange(rules: self::rules(), entryId: 'te-1', entry: self::entry())));
+		self::assertSame('reversed', $writer->sync(change: new EntryChange(rules: self::rules(), entryId: 'te-1', entry: null)));
 		self::assertSame('time entry deleted', $store->rows('RetainerDrawdown')[1]['reversalReason']);
 	}//end testAnApprovedEntryDrawsDownOnceAndUnapprovingGivesItBack()
 
@@ -149,9 +150,9 @@ final class PrepaidDrawdownTest extends TestCase {
 		$store  = new InMemoryRetainerStore(pools: []);
 		$writer = $this->writer(store: $store);
 
-		self::assertSame('unmatched', $writer->sync(rules: self::rules(), entryId: 'te-1', entry: self::entry()));
-		self::assertSame('none', $writer->sync(rules: self::rules(), entryId: '', entry: self::entry()));
-		self::assertSame('none', $writer->sync(rules: self::rules(), entryId: 'te-2', entry: self::entry(['approvalState' => 'draft'])));
+		self::assertSame('unmatched', $writer->sync(change: new EntryChange(rules: self::rules(), entryId: 'te-1', entry: self::entry())));
+		self::assertSame('none', $writer->sync(change: new EntryChange(rules: self::rules(), entryId: '', entry: self::entry())));
+		self::assertSame('none', $writer->sync(change: new EntryChange(rules: self::rules(), entryId: 'te-2', entry: self::entry(['approvalState' => 'draft']))));
 		self::assertSame([], $store->rows('RetainerDrawdown'));
 	}//end testAnUnmatchedOrIdlessEntryWritesNothing()
 

@@ -29,11 +29,13 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Listener;
 
+use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\Shillinq\Kernel\Contracts\HrmqCostRateAdapterInterface;
 use OCA\Shillinq\Kernel\Contracts\ListenerSchemaResolverInterface;
+use OCA\Shillinq\Service\Retainer\EntryChange;
 use OCA\Shillinq\Service\Retainer\PrepaidDrawdownRuleSource;
 use OCA\Shillinq\Service\Retainer\PrepaidDrawdownWriter;
 use OCA\Shillinq\Util\ObjectIdentifier;
@@ -88,22 +90,9 @@ class PrepaidDrawdownListener implements IEventListener {
 	 */
 	public function handle(Event $event): void {
 		try {
-			$entity = match (true) {
-				$event instanceof ObjectUpdatedEvent => $event->getNewObject(),
-				$event instanceof ObjectCreatedEvent, $event instanceof ObjectDeletedEvent => $event->getObject(),
-				default => null,
-			};
-			if ($entity === null || $this->schemaResolver->matchesRegisterAndSchema(
-				entity: $entity,
-				registerSlug: $this->humaniq->registerSlug(),
-				schemaSlug: self::SOURCE_SCHEMA
-			) === false
-			) {
-				return;
-			}
-
-			$rules = $this->rules->forSchema(schema: self::SOURCE_SCHEMA);
-			if ($rules === null) {
+			$entity = $this->timeEntryOf(event: $event);
+			$rules  = $this->rules->forSchema(schema: self::SOURCE_SCHEMA);
+			if ($entity === null || $rules === null) {
 				return;
 			}
 
@@ -112,9 +101,34 @@ class PrepaidDrawdownListener implements IEventListener {
 				$entry = ($entity->getObject() ?? []);
 			}
 
-			$this->writer->sync(rules: $rules, entryId: ObjectIdentifier::resolve(saved: $entity), entry: $entry);
+			$this->writer->sync(change: new EntryChange(rules: $rules, entryId: ObjectIdentifier::resolve(saved: $entity), entry: $entry));
 		} catch (Throwable $e) {
 			$this->logger->warning('PrepaidDrawdownListener: drawdown not updated', ['exception' => $e->getMessage()]);
 		}//end try
 	}//end handle()
+
+	/**
+	 * The event's object when it is a humaniq time entry.
+	 *
+	 * @param Event $event The event.
+	 *
+	 * @return ObjectEntity|null The entity, or null for any other object or event.
+	 */
+	private function timeEntryOf(Event $event): ?ObjectEntity {
+		$entity = match (true) {
+			$event instanceof ObjectUpdatedEvent => $event->getNewObject(),
+			$event instanceof ObjectCreatedEvent, $event instanceof ObjectDeletedEvent => $event->getObject(),
+			default => null,
+		};
+		$isTimeEntry = $this->schemaResolver->matchesRegisterAndSchema(
+			entity: $entity,
+			registerSlug: $this->humaniq->registerSlug(),
+			schemaSlug: self::SOURCE_SCHEMA
+		);
+		if ($entity === null || $isTimeEntry === false) {
+			return null;
+		}
+
+		return $entity;
+	}//end timeEntryOf()
 }//end class

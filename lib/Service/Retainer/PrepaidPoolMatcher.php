@@ -36,32 +36,21 @@ class PrepaidPoolMatcher {
 	/**
 	 * The pool an entry draws down.
 	 *
-	 * @param PrepaidDrawdownRules             $rules The source's rules.
-	 * @param array<string, mixed>             $entry The approved entry.
-	 * @param array<int, array<string, mixed>> $pools The administration's pools (any kind, any state).
+	 * @param EntryChange                      $change The counting entry and its rules.
+	 * @param array<int, array<string, mixed>> $pools  Candidate pools (any kind, any state).
 	 *
 	 * @return array{pool: array<string, mixed>|null, reason: string} The pool, or null with the reason.
 	 *
 	 * @spec openspec/changes/prepaid-hour-bundles/specs/retainer-billing-management/spec.md
 	 */
-	public function match(PrepaidDrawdownRules $rules, array $entry, array $pools): array {
+	public function match(EntryChange $change, array $pools): array {
 		$open = array_values(array_filter($pools, fn (array $pool): bool => $this->isOpenPrepaid(pool: $pool)));
-		foreach ($rules->match as $rule) {
-			$key = $this->entryKey(rule: $rule, entry: $entry);
-			if ($key === '') {
-				continue;
-			}
-
-			$poolField  = (string) ($rule['poolField'] ?? '');
+		foreach ($this->keys(change: $change) as [$poolField, $key]) {
 			$candidates = array_values(
 				array_filter($open, static fn (array $pool): bool => (string) ($pool[$poolField] ?? '') === $key)
 			);
-			if (count($candidates) === 1) {
-				return ['pool' => $candidates[0], 'reason' => 'matched on '.$poolField];
-			}
-
-			if (count($candidates) > 1) {
-				return ['pool' => null, 'reason' => count($candidates).' active prepaid pools share '.$poolField.' '.$key];
+			if ($candidates !== []) {
+				return $this->outcome(candidates: $candidates, match: $poolField.' '.$key);
 			}
 		}
 
@@ -69,21 +58,43 @@ class PrepaidPoolMatcher {
 	}//end match()
 
 	/**
-	 * The value a rule matches on, or '' when the rule does not apply to the entry.
+	 * The pool field and the entry's value of every rule that applies, in order.
 	 *
-	 * @param array<string, mixed> $rule  The match rule.
-	 * @param array<string, mixed> $entry The entry.
+	 * @param EntryChange $change The entry and its rules.
 	 *
-	 * @return string The key.
+	 * @return array<int, array{0: string, 1: string}> Pool field and key per rule.
+	 *
+	 * @spec openspec/changes/prepaid-hour-bundles/specs/retainer-billing-management/spec.md
 	 */
-	private function entryKey(array $rule, array $entry): string {
-		$typeField = (string) ($rule['typeField'] ?? '');
-		if ($typeField !== '' && in_array((string) ($entry[$typeField] ?? ''), (array) ($rule['types'] ?? []), true) === false) {
-			return '';
+	public function keys(EntryChange $change): array {
+		$keys = [];
+		foreach ($change->rules->match as $rule) {
+			$typeField = (string) ($rule['typeField'] ?? '');
+			$typeFits  = ($typeField === '' || in_array($change->field(field: $typeField), (array) ($rule['types'] ?? []), true) === true);
+			$key       = $change->field(field: (string) ($rule['entryField'] ?? ''));
+			if ($typeFits === true && $key !== '') {
+				$keys[] = [(string) ($rule['poolField'] ?? ''), $key];
+			}
 		}
 
-		return trim((string) ($entry[(string) ($rule['entryField'] ?? '')] ?? ''));
-	}//end entryKey()
+		return $keys;
+	}//end keys()
+
+	/**
+	 * The outcome of the first rule that found pools: one wins, more is no guess.
+	 *
+	 * @param array<int, array<string, mixed>> $candidates The pools the rule found.
+	 * @param string                           $match      The pool field and key.
+	 *
+	 * @return array{pool: array<string, mixed>|null, reason: string} The outcome.
+	 */
+	private function outcome(array $candidates, string $match): array {
+		if (count($candidates) === 1) {
+			return ['pool' => $candidates[0], 'reason' => 'matched on '.$match];
+		}
+
+		return ['pool' => null, 'reason' => count($candidates).' active prepaid pools share '.$match];
+	}//end outcome()
 
 	/**
 	 * Whether a pool is an active prepaid pool.
