@@ -1021,12 +1021,27 @@ class PortalContributionProviderTest extends TestCase {
 		$this->assertGreaterThan(20, $checked, 'The walk covered too few fields to mean anything.');
 
 		$invoices = $this->collectionsById($this->provider->getContribution(self::CUSTOMER_SUBJECT))['salesInvoices'];
-		foreach (['grossAmount', 'vatAmount', 'invoiceLines', 'lifecycleState', 'ublRef'] as $field) {
+		foreach (['grossAmount', 'vatAmount', 'invoiceLines', 'lifecycleState', 'ublRef', 'paidAt'] as $field) {
 			$this->assertContains($field, $invoices['fields']);
 		}
 
 		$this->assertSame(['invoiceNumber', 'invoiceDate', 'dueDate', 'grossAmount', 'lifecycleState'], array_column($invoices['columns'], 'field'));
 	}//end testEveryListedFieldIsADeclaredProperty()
+
+	/**
+	 * A client reads when her invoice was paid: the client manifest's
+	 * invoices carry the `paidAt` the mark-paid transition stamps, so the
+	 * portal can draw "Betaald op {date}" (board conduction/PtDocuments).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/portal-invoice-paid-date/specs/portal-payment-initiation/spec.md (REQ-SPPI-007)
+	 */
+	public function testAClientReadsWhenHerInvoiceWasPaid(): void {
+		$invoices = $this->collectionsById($this->provider->getContribution(['audience' => 'client']))['salesInvoices'];
+
+		$this->assertContains('paidAt', $invoices['fields']);
+	}//end testAClientReadsWhenHerInvoiceWasPaid()
 
 	/**
 	 * A manifest's collections keyed by id.
@@ -1192,10 +1207,33 @@ class PortalContributionProviderTest extends TestCase {
 		self::assertSame(expected: 'pipelinq.clientId', actual: $billing[0]['scopeClaim']);
 		self::assertArrayNotHasKey(key: 'via', array: $billing[0]);
 		self::assertFalse(condition: $billing[0]['listable']);
-		self::assertSame(expected: ['paymentTermDays'], actual: $billing[0]['fields']);
+		self::assertSame(expected: ['paymentTermDays', 'deliveryMethod', 'invoiceEmail'], actual: $billing[0]['fields']);
 		self::assertSame(expected: 'Betaaltermijn', actual: $billing[0]['fieldConfigs']['paymentTermDays']['label']);
 		self::assertSame(expected: '{value} dagen', actual: $billing[0]['fieldConfigs']['paymentTermDays']['template']);
 	}//end testTheClientManifestReadsItsOwnPaymentTerm()
+
+	/**
+	 * A client-portal account reads how its invoices reach it: the way, in
+	 * Dutch words, and the address (board conduction/PtInvoices 'Factuur'
+	 * and 'Naar'), and nothing else of its debtor record.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md
+	 */
+	public function testTheClientManifestReadsHowItsInvoicesReachIt(): void {
+		$manifest = $this->provider->getContribution(subject: ['audience' => 'client']);
+		$billing  = array_column($manifest['collections'], null, 'id')['myBilling'];
+
+		self::assertSame(expected: 'Factuur', actual: $billing['fieldConfigs']['deliveryMethod']['label']);
+		self::assertSame(
+			expected: 'in dit portaal en via Peppol',
+			actual: $billing['fieldConfigs']['deliveryMethod']['valueLabels']['peppol']
+		);
+		self::assertSame(expected: 'Factuur-e-mailadres', actual: $billing['fieldConfigs']['invoiceEmail']['label']);
+		self::assertNotContains(needle: 'iban', haystack: $billing['fields']);
+		self::assertSame(expected: $billing['fields'], actual: $billing['detail']['fields']);
+	}//end testTheClientManifestReadsHowItsInvoicesReachIt()
 
 	/**
 	 * A client-portal account reads its own strip cards: the prepaid pools

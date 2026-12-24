@@ -29,8 +29,11 @@ use InvalidArgumentException;
 /**
  * A booking of one of the seven types, as journal lines on ledgers by identity.
  *
- * A booking is `{type, mainLedgerId?, inExVat: 'in'|'ex', lines: [{ledgerId,
- * amount (cents, negative for a credit note), vatCode?, side? (memorial)}]}`.
+ * A booking is `{type, mainLedgerId?, mainCarry?, inExVat: 'in'|'ex', lines:
+ * [{ledgerId, amount (cents, negative for a credit note), vatCode?, vatAmount?,
+ * side? (memorial), carry?}]}`. A line's `carry` (and the booking's `mainCarry`)
+ * are extra fields copied onto its journal line, such as an account number or a
+ * sub-ledger reference; a generated VAT line carries the `vatCode` it came from.
  * A VAT code is `{rate, ledgerId, reverseChargeLedgerId?}`: configuration,
  * never code.
  *
@@ -89,9 +92,11 @@ final class BookingJournal {
 		$code       = $this->codeOf(line: $line, booking: $booking);
 		$context    = ['code' => $code, 'in' => (($booking['inExVat'] ?? 'ex') === 'in'), 'stated' => ($line['vatAmount'] ?? null)];
 		[$net, $vat] = self::split(placed: $placed, context: $context);
-		$lines      = [self::ledgerLine(ledgerId: $line['ledgerId'], placed: ['side' => $placed['side'], 'amount' => $net])];
+		$netLine    = self::ledgerLine(ledgerId: $line['ledgerId'], placed: ['side' => $placed['side'], 'amount' => $net]);
+		$lines      = [self::carried(journalLine: $netLine, carry: ($line['carry'] ?? []))];
 		if ($code !== null && $vat > 0) {
-			array_push($lines, ...self::vatLines(code: $code, placed: ['side' => $placed['side'], 'amount' => $vat]));
+			$vatLines = self::vatLines(code: $code, placed: ['side' => $placed['side'], 'amount' => $vat]);
+			array_push($lines, ...self::carriedAll(journalLines: $vatLines, carry: ['vatCode' => (string) $line['vatCode']]));
 		}
 
 		return $lines;
@@ -221,8 +226,38 @@ final class BookingJournal {
 			$side = JournalBalance::CREDIT;
 		}
 
-		return [self::ledgerLine(ledgerId: (string) $booking['mainLedgerId'], placed: ['side' => $side, 'amount' => abs($net)])];
+		$main = self::ledgerLine(ledgerId: (string) $booking['mainLedgerId'], placed: ['side' => $side, 'amount' => abs($net)]);
+
+		return [self::carried(journalLine: $main, carry: ($booking['mainCarry'] ?? []))];
 	}//end mainLine()
+
+	/**
+	 * A journal line with extra fields copied on; the ledger, side and amount stay the journal's own.
+	 *
+	 * @param array{ledgerId:string,side:string,amount:int} $journalLine The journal line.
+	 * @param mixed                                         $carry       The extra fields, an array; anything else adds nothing.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private static function carried(array $journalLine, mixed $carry): array {
+		if (is_array($carry) === false) {
+			return $journalLine;
+		}
+
+		return array_merge($carry, $journalLine);
+	}//end carried()
+
+	/**
+	 * Journal lines each with the same extra fields copied on.
+	 *
+	 * @param array<int,array{ledgerId:string,side:string,amount:int}> $journalLines The journal lines.
+	 * @param array<string,mixed>                                      $carry        The extra fields.
+	 *
+	 * @return array<int,array<string,mixed>>
+	 */
+	private static function carriedAll(array $journalLines, array $carry): array {
+		return array_map(static fn (array $journalLine): array => self::carried(journalLine: $journalLine, carry: $carry), $journalLines);
+	}//end carriedAll()
 
 	/**
 	 * One journal line on a ledger identified by its identity, not its code.
