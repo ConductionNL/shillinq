@@ -55,6 +55,7 @@ use OCA\Shillinq\Service\Lifecycle\ObjectTransitionRunner;
 use OCA\Shillinq\Service\Peppol\LogPeppolTransmissionAdapter;
 use OCA\Shillinq\Service\PurchaseOrder\LogPurchaseOrderMailer;
 use OCA\Shillinq\Service\PurchaseOrder\PeppolBisOrderMapper;
+use OCA\Shillinq\Service\PurchaseOrder\PeppolOrderEnvelope;
 use OCA\Shillinq\Service\PurchaseOrder\PeppolTransmissionAdapterInterface;
 use OCA\Shillinq\Service\PurchaseOrder\PurchaseOrderMailerInterface;
 use OCA\Shillinq\Support\RegisterSlug;
@@ -617,12 +618,7 @@ class PurchaseOrderService implements PurchaseOrderServiceInterface {
 			);
 		}
 
-		$ubl = $this->peppolMapper->toUblOrderXml(
-			purchaseOrder: $po,
-			buyerParticipantId: $this->buyerParticipantId(administrationId: $administrationId),
-			supplierParticipantId: $participant,
-			issueDate: substr($this->nowIso(), 0, 10)
-		);
+		$ubl = $this->peppolMapper->toUblOrderXml(purchaseOrder: $po, envelope: $this->peppolEnvelope(administrationId: $administrationId, participant: $participant));
 
 		try {
 			$messageId = $this->peppolAdapter->submitOrder(
@@ -645,6 +641,22 @@ class PurchaseOrderService implements PurchaseOrderServiceInterface {
 
 		return $this->recordPeppolDispatch(purchaseOrder: $po, messageId: $messageId);
 	}//end sendToPeppol()
+
+	/**
+	 * The parties and issue date of a Peppol order sent today.
+	 *
+	 * @param string $administrationId The buying administration.
+	 * @param string $participant      The supplier's Peppol participant id.
+	 *
+	 * @return PeppolOrderEnvelope The envelope.
+	 */
+	private function peppolEnvelope(string $administrationId, string $participant): PeppolOrderEnvelope {
+		return new PeppolOrderEnvelope(
+			buyerParticipantId: $this->buyerParticipantId(administrationId: $administrationId),
+			supplierParticipantId: $participant,
+			issueDate: substr($this->nowIso(), 0, 10)
+		);
+	}//end peppolEnvelope()
 
 	/**
 	 * Record an accepted Peppol hand-off on the order: the dispatch is pending
