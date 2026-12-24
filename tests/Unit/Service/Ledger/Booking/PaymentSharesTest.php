@@ -25,6 +25,7 @@ namespace OCA\Shillinq\Tests\Unit\Service\Ledger\Booking;
 use DomainException;
 use OCA\Shillinq\Service\Ledger\Booking\AccountLedgers;
 use OCA\Shillinq\Service\Ledger\Booking\BankLineBooking;
+use OCA\Shillinq\Service\Ledger\Booking\BankPosting;
 use OCA\Shillinq\Service\Ledger\Booking\BookingJournal;
 use OCA\Shillinq\Service\Ledger\Booking\BookingType;
 use OCA\Shillinq\Service\Ledger\Booking\JournalBalance;
@@ -41,6 +42,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(PaymentShares::class)]
 #[UsesClass(AccountLedgers::class)]
 #[UsesClass(BankLineBooking::class)]
+#[UsesClass(BankPosting::class)]
 #[UsesClass(BookingJournal::class)]
 #[UsesClass(BookingType::class)]
 #[UsesClass(JournalBalance::class)]
@@ -81,9 +83,7 @@ final class PaymentSharesTest extends TestCase {
 	public function testTheSharesPostAsOneBalancedPayment(): void {
 		$ledgers = new AccountLedgers(accounts: [['accountNumber' => '1100', 'id' => 'bank'], ['accountNumber' => '1300', 'id' => 'ar']]);
 		$rows    = (new BankLineBooking(ledgers: $ledgers))->paymentRows(
-			line: ['amount' => 1600.00],
-			bankAccount: '1100',
-			controlAccount: '1300',
+			posting: new BankPosting(line: ['amount' => 1600.00], bankAccount: '1100', controlAccount: '1300'),
 			shares: (new PaymentShares(field: 'arInvoiceId'))->overInvoices(lineAmount: 1600.00, invoices: [['id' => 'ar-a', 'amount' => 800], ['id' => 'ar-b', 'amount' => 800]])
 		);
 

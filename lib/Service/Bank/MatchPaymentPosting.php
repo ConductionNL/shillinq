@@ -28,6 +28,7 @@ namespace OCA\Shillinq\Service\Bank;
 use DomainException;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Service\Ledger\Booking\BankLineBooking;
+use OCA\Shillinq\Service\Ledger\Booking\BankPosting;
 use OCA\Shillinq\Service\Ledger\Booking\BookingConfiguration;
 use OCA\Shillinq\Service\Ledger\Booking\PaymentShares;
 use OCA\Shillinq\Service\Lifecycle\ObjectTransitionRunner;
@@ -92,14 +93,14 @@ class MatchPaymentPosting {
 
 		$line     = $this->matches->findLine(lineId: (string) ($match['bankStatementLineId'] ?? ''));
 		$shares   = $this->shares(line: $line, match: $match);
-		$rows     = $this->bookingFor(line: $line)->paymentRows(
+		$posting  = new BankPosting(
 			line: $line,
 			bankAccount: $this->matches->bankLedgerAccount(line: $line),
-			controlAccount: (string) $controls[(string) $match['targetType']],
-			shares: $shares
+			controlAccount: (string) $controls[(string) $match['targetType']]
 		);
+		$rows     = $this->bookingFor(line: $line)->paymentRows(posting: $posting, shares: $shares);
 
-		return $this->postEntry(line: $line, match: $match, rows: $rows);
+		return $this->postEntry(match: $match, entry: $this->matches->bankJournalEntry(line: $line, lines: $rows));
 	}//end post()
 
 	/**
@@ -172,17 +173,16 @@ class MatchPaymentPosting {
 	}//end bookingFor()
 
 	/**
-	 * Save the payment's journal entry, post it, and name it on the match.
+	 * Number the payment's journal entry from the match, save it, and post it.
 	 *
-	 * @param array<string,mixed>       $line  The bank line.
-	 * @param array<string,mixed>       $match The match.
-	 * @param list<array<string,mixed>> $rows  The balanced rows.
+	 * @param array<string,mixed> $match The match.
+	 * @param array<string,mixed> $entry The journal entry payload, without its number.
 	 *
 	 * @return string The journal entry id.
 	 */
-	private function postEntry(array $line, array $match, array $rows): string {
+	private function postEntry(array $match, array $entry): string {
 		$matchKey = (string) ($match['matchId'] ?? ($match['id'] ?? ''));
-		$entry    = $this->matches->bankJournalEntry(line: $line, lines: $rows, journalNumber: 'PAY-'.substr(hash('sha256', $matchKey), 0, 12));
+		$entry    = ['journalNumber' => 'PAY-'.substr(hash('sha256', $matchKey), 0, 12)] + $entry;
 		$saved    = ObjectIdentifier::recordWithId(candidate: $this->scoped(schema: 'JournalEntry')->saveObject($entry));
 		$entryId  = (string) ($saved['id'] ?? '');
 		$this->transitions->run(objectId: $entryId, action: 'postDirect');

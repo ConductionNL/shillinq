@@ -64,9 +64,8 @@ final class BankLineBooking {
 	 * The choice names a `vatCode`, or a `vatRate` with the `vatAccountNumber` it posts to, which
 	 * then defines the code for this booking. A rate without a VAT account is refused.
 	 *
-	 * @param array<string,mixed> $line        The bank line (`amount` signed, in euros).
-	 * @param string              $bankAccount The bank's ledger account number.
-	 * @param array<string,mixed> $choice      The account (`accountNumber`), VAT and `description`.
+	 * @param BankPosting         $posting The bank line and the bank's ledger account.
+	 * @param array<string,mixed> $choice  The account (`accountNumber`), VAT and `description`.
 	 *
 	 * @return list<array<string,mixed>> The balanced rows, the bank row last.
 	 *
@@ -74,33 +73,33 @@ final class BankLineBooking {
 	 *
 	 * @spec openspec/changes/ledger-booking-types/tasks.md#task-8
 	 */
-	public function ledgerRows(array $line, string $bankAccount, array $choice): array {
+	public function ledgerRows(BankPosting $posting, array $choice): array {
 		[$code, $vatCodes] = $this->vatCodeOf(choice: $choice);
 		$type = BookingType::MoneySpent;
-		if (self::cents(amount: $line['amount'] ?? 0) > 0) {
+		if ($posting->isMoneyIn() === true) {
 			$type = BookingType::MoneyReceived;
 		}
 
 		$counter = [
+			'type'          => $type,
 			'accountNumber' => (string) $choice['accountNumber'],
 			'vatCode'       => $code,
-			'description'   => self::description(line: $line, choice: $choice),
+			'description'   => self::description(line: $posting->line, choice: $choice),
 		];
 
-		return $this->rows(booking: $this->booking(type: $type, line: $line, bankAccount: $bankAccount, counter: $counter), vatCodes: $vatCodes);
+		return $this->rows(booking: $this->booking(posting: $posting, counter: $counter), vatCodes: $vatCodes);
 	}//end ledgerRows()
 
 	/**
 	 * The rows of a line that pays open items: type 3 for receivables, 4 for payables.
 	 *
-	 * Without shares the line amount is one counter row. With shares (one per invoice, design D8d)
-	 * each share is a counter row of its own carrying its fields (the invoice it settles); the
-	 * shares must add up to the line amount to the cent, else the booking is refused.
+	 * The counter account is the posting's control account. Without shares the line amount is one
+	 * counter row. With shares (one per invoice, design D8d) each share is a counter row of its own
+	 * carrying its fields (the invoice it settles); the shares must add up to the line amount to the
+	 * cent, else the booking is refused.
 	 *
-	 * @param array<string,mixed>       $line           The bank line (`amount` signed, in euros).
-	 * @param string                    $bankAccount    The bank's ledger account number.
-	 * @param string                    $controlAccount The receivables or payables account it settles.
-	 * @param list<array<string,mixed>> $shares         Per invoice: `amount` in euros (positive) and its `carry`.
+	 * @param BankPosting               $posting The bank line, the bank's ledger account and the control account it settles.
+	 * @param list<array<string,mixed>> $shares  Per invoice: `amount` in euros (positive) and its `carry`.
 	 *
 	 * @return list<array<string,mixed>> The balanced rows, the bank row last.
 	 *
@@ -108,20 +107,35 @@ final class BankLineBooking {
 	 *
 	 * @spec openspec/changes/ledger-booking-types/tasks.md#task-8
 	 */
-	public function paymentRows(array $line, string $bankAccount, string $controlAccount, array $shares = []): array {
-		$type = BookingType::PaymentSent;
-		if (self::cents(amount: $line['amount'] ?? 0) > 0) {
-			$type = BookingType::PaymentReceived;
-		}
-
-		$counter = ['accountNumber' => $controlAccount, 'vatCode' => null, 'description' => self::description(line: $line, choice: [])];
-		$booking = $this->booking(type: $type, line: $line, bankAccount: $bankAccount, counter: $counter);
+	public function paymentRows(BankPosting $posting, array $shares = []): array {
+		$counter = [
+			'type'          => self::paymentType(posting: $posting),
+			'accountNumber' => $posting->controlAccount,
+			'vatCode'       => null,
+			'description'   => self::description(line: $posting->line, choice: []),
+		];
+		$booking = $this->booking(posting: $posting, counter: $counter);
 		if ($shares !== []) {
 			$booking['lines'] = $this->shareLines(line: $booking['lines'][0], shares: $shares);
 		}
 
 		return $this->rows(booking: $booking, vatCodes: []);
 	}//end paymentRows()
+
+	/**
+	 * The type of a payment of open items: 3 when money comes in, 4 when it goes out.
+	 *
+	 * @param BankPosting $posting The bank line.
+	 *
+	 * @return BookingType
+	 */
+	private static function paymentType(BankPosting $posting): BookingType {
+		if ($posting->isMoneyIn() === true) {
+			return BookingType::PaymentReceived;
+		}
+
+		return BookingType::PaymentSent;
+	}//end paymentType()
 
 	/**
 	 * One counter line per share, each with its own carried fields, adding up to the line.
@@ -151,32 +165,44 @@ final class BankLineBooking {
 	/**
 	 * The booking: the line's absolute amount on the counter account, the bank as main ledger.
 	 *
-	 * @param BookingType          $type        The booking type.
-	 * @param array<string,mixed>  $line        The bank line.
-	 * @param string               $bankAccount The bank's ledger account number.
-	 * @param array<string,mixed>  $counter     The counter `accountNumber`, its `vatCode` or null, and the `description`.
+	 * @param BankPosting                                                                         $posting The line and bank account.
+	 * @param array{type: BookingType, accountNumber: string, vatCode: ?string, description: string} $counter The counter line's fields.
 	 *
 	 * @return array<string,mixed> The booking BookingJournal reads.
 	 */
-	private function booking(BookingType $type, array $line, string $bankAccount, array $counter): array {
+	private function booking(BankPosting $posting, array $counter): array {
 		$description = (string) $counter['description'];
-		$bookingLine = [
-			'ledgerId' => $this->ledgers->ledgerIdOf(accountNumber: $counter['accountNumber']),
-			'amount'   => abs(self::cents(amount: $line['amount'] ?? 0)),
-			'carry'    => ['accountNumber' => $counter['accountNumber'], 'description' => $description],
-		];
-		if ($counter['vatCode'] !== null) {
-			$bookingLine['vatCode'] = $counter['vatCode'];
-		}
+		$counterLine = $this->counterLine(posting: $posting, counter: $counter);
 
 		return [
-			'type'         => $type->value,
+			'type'         => $counter['type']->value,
 			'inExVat'      => 'in',
-			'mainLedgerId' => $this->ledgers->ledgerIdOf(accountNumber: $bankAccount),
-			'mainCarry'    => ['accountNumber' => $bankAccount, 'description' => $description],
-			'lines'        => [$bookingLine],
+			'mainLedgerId' => $this->ledgers->ledgerIdOf(accountNumber: $posting->bankAccount),
+			'mainCarry'    => ['accountNumber' => $posting->bankAccount, 'description' => $description],
+			'lines'        => [$counterLine],
 		];
 	}//end booking()
+
+	/**
+	 * The counter line: the line's absolute amount on the counter account, with its VAT code if any.
+	 *
+	 * @param BankPosting                                                                         $posting The bank line.
+	 * @param array{type: BookingType, accountNumber: string, vatCode: ?string, description: string} $counter The counter line's fields.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function counterLine(BankPosting $posting, array $counter): array {
+		$line = [
+			'ledgerId' => $this->ledgers->ledgerIdOf(accountNumber: (string) $counter['accountNumber']),
+			'amount'   => $posting->cents(),
+			'carry'    => ['accountNumber' => $counter['accountNumber'], 'description' => (string) $counter['description']],
+		];
+		if ($counter['vatCode'] !== null) {
+			$line['vatCode'] = $counter['vatCode'];
+		}
+
+		return $line;
+	}//end counterLine()
 
 	/**
 	 * The journal's lines as journal entry rows, a generated VAT line on its ledger's account.

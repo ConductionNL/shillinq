@@ -50,6 +50,7 @@ use OutOfBoundsException;
 use Psr\Log\LoggerInterface;
 use OCA\Shillinq\Kernel\Exception\ManualMatchRefusedException;
 use OCA\Shillinq\Service\Ledger\Booking\BankLineBooking;
+use OCA\Shillinq\Service\Ledger\Booking\BankPosting;
 use OCA\Shillinq\Service\Ledger\Booking\BookingConfiguration;
 use DomainException;
 use InvalidArgumentException;
@@ -518,7 +519,8 @@ class ManualMatchService implements ManualMatchServiceInterface {
 	 */
 	public function buildJournalEntry(array $line, string $bankAccount, array $ledger): array {
 		if (trim((string)($ledger['vatCode'] ?? '')) !== '') {
-			return $this->journalEntry(line: $line, lines: $this->codedLines(line: $line, bankAccount: $bankAccount, ledger: $ledger));
+			$posting = new BankPosting(line: $line, bankAccount: $bankAccount);
+			return $this->journalEntry(line: $line, lines: $this->codedLines(posting: $posting, ledger: $ledger));
 		}
 
 		$amount = (float)($line['amount'] ?? 0);
@@ -553,9 +555,8 @@ class ManualMatchService implements ManualMatchServiceInterface {
 	 * The lines of a choice that names a VAT code: a type 5 or 6 booking on the administration's
 	 * ledgers, the VAT line generated from the code (ledger-booking-types task 8.5b).
 	 *
-	 * @param array<string,mixed> $line        The bank line.
-	 * @param string              $bankAccount The bank's ledger account number.
-	 * @param array<string,mixed> $ledger      The chosen account, `vatCode` and description.
+	 * @param BankPosting         $posting The bank line and the bank's ledger account.
+	 * @param array<string,mixed> $ledger  The chosen account, `vatCode` and description.
 	 *
 	 * @return list<array<string,mixed>> The balanced lines, each with its `ledgerId`.
 	 *
@@ -563,15 +564,15 @@ class ManualMatchService implements ManualMatchServiceInterface {
 	 *
 	 * @spec openspec/changes/ledger-booking-types/tasks.md#task-8
 	 */
-	private function codedLines(array $line, string $bankAccount, array $ledger): array {
-		$administrationId = (string)($line['administrationId'] ?? '');
+	private function codedLines(BankPosting $posting, array $ledger): array {
+		$administrationId = (string)($posting->line['administrationId'] ?? '');
 		$configuration = new BookingConfiguration(objectService: $this->objectService, register: $this->registerLocation->getRegisterSlug());
 		try {
 			$booking = new BankLineBooking(
 				ledgers: $configuration->ledgers(administrationId: $administrationId),
 				vatCodes: $configuration->vatCodes(administrationId: $administrationId)
 			);
-			return $booking->ledgerRows(line: $line, bankAccount: $bankAccount, choice: $ledger);
+			return $booking->ledgerRows(posting: $posting, choice: $ledger);
 		} catch (DomainException | InvalidArgumentException $e) {
 			throw new ManualMatchRefusedException(template: '%s', parameters: [$e->getMessage()]);
 		}
@@ -588,24 +589,24 @@ class ManualMatchService implements ManualMatchServiceInterface {
 	 */
 	private function journalEntry(array $line, array $lines): array {
 		$lineKey = (string)($line['lineId'] ?? ($line['id'] ?? ''));
-		return $this->bankJournalEntry(line: $line, lines: $lines, journalNumber: 'BNK-' . substr(hash('sha256', $lineKey), 0, 12));
+		return ['journalNumber' => 'BNK-' . substr(hash('sha256', $lineKey), 0, 12)] + $this->bankJournalEntry(line: $line, lines: $lines);
 
 	}//end journalEntry()
 
 	/**
-	 * The JournalEntry payload for a bank line's balanced lines, in state draft, under the given number.
+	 * The JournalEntry payload for a bank line's balanced lines, in state draft, without its number.
 	 *
-	 * @param array<string,mixed>       $line          The bank line.
-	 * @param list<array<string,mixed>> $lines         The balanced lines.
-	 * @param string                    $journalNumber The entry's number.
+	 * The caller numbers the entry (`journalNumber`) from what it books: the line or the match.
+	 *
+	 * @param array<string,mixed>       $line  The bank line.
+	 * @param list<array<string,mixed>> $lines The balanced lines.
 	 *
 	 * @return array<string,mixed>
 	 *
 	 * @spec openspec/changes/ledger-booking-types/tasks.md#task-8
 	 */
-	public function bankJournalEntry(array $line, array $lines, string $journalNumber): array {
+	public function bankJournalEntry(array $line, array $lines): array {
 		return [
-			'journalNumber' => $journalNumber,
 			'entryDate' => substr((string)($line['valueDate'] ?? gmdate('Y-m-d')), 0, 10),
 			'description' => (string)($lines[0]['description'] ?? ''),
 			'lines' => $lines,

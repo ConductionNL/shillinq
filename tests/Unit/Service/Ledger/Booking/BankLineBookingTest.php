@@ -28,6 +28,7 @@ use OCA\Shillinq\Service\Bank\ManualMatchService;
 use OCA\Shillinq\Service\Lifecycle\ObjectTransitionRunner;
 use OCA\Shillinq\Service\Ledger\Booking\AccountLedgers;
 use OCA\Shillinq\Service\Ledger\Booking\BankLineBooking;
+use OCA\Shillinq\Service\Ledger\Booking\BankPosting;
 use OCA\Shillinq\Service\Ledger\Booking\BookingJournal;
 use OCA\Shillinq\Service\Ledger\Booking\BookingType;
 use OCA\Shillinq\Service\Ledger\Booking\JournalBalance;
@@ -46,6 +47,7 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/changes/ledger-booking-types/tasks.md#task-8
  */
 #[CoversClass(BankLineBooking::class)]
+#[CoversClass(BankPosting::class)]
 #[UsesClass(AccountLedgers::class)]
 #[UsesClass(BookingJournal::class)]
 #[UsesClass(BookingType::class)]
@@ -62,8 +64,7 @@ final class BankLineBookingTest extends TestCase {
 	 */
 	public function testMoneySpentGeneratesTheVatLineFromTheChosenRate(): void {
 		$rows = self::booking()->ledgerRows(
-			line: ['amount' => -121.00],
-			bankAccount: '1100',
+			posting: new BankPosting(line: ['amount' => -121.00], bankAccount: '1100'),
 			choice: ['accountNumber' => '4500', 'vatRate' => 21, 'vatAccountNumber' => '1520', 'description' => 'Software']
 		);
 
@@ -85,8 +86,7 @@ final class BankLineBookingTest extends TestCase {
 			vatCodes: ['low-out' => ['rate' => 9, 'ledgerId' => 'led-1510']]
 		);
 		$rows    = $booking->ledgerRows(
-			line: ['amount' => 109.00, 'remittanceInfo' => 'Kassa 12'],
-			bankAccount: '1100',
+			posting: new BankPosting(line: ['amount' => 109.00, 'remittanceInfo' => 'Kassa 12'], bankAccount: '1100'),
 			choice: ['accountNumber' => '8000', 'vatCode' => 'low-out']
 		);
 
@@ -103,7 +103,7 @@ final class BankLineBookingTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutVatTwoRows(): void {
-		$rows = self::booking()->ledgerRows(line: ['amount' => -12.50], bankAccount: '1100', choice: ['accountNumber' => '4910']);
+		$rows = self::booking()->ledgerRows(posting: new BankPosting(line: ['amount' => -12.50], bankAccount: '1100'), choice: ['accountNumber' => '4910']);
 
 		$this->assertSame([['4910', 'debit', 12.5, 'led-4910'], ['1100', 'credit', 12.5, 'led-1100']], self::shape(rows: $rows));
 		$this->assertSame('Bank line', $rows[0]['description']);
@@ -118,7 +118,7 @@ final class BankLineBookingTest extends TestCase {
 		$this->expectException(DomainException::class);
 		$this->expectExceptionMessage('Choose the VAT account for the VAT amount.');
 
-		self::booking()->ledgerRows(line: ['amount' => -121.00], bankAccount: '1100', choice: ['accountNumber' => '4500', 'vatRate' => 21]);
+		self::booking()->ledgerRows(posting: new BankPosting(line: ['amount' => -121.00], bankAccount: '1100'), choice: ['accountNumber' => '4500', 'vatRate' => 21]);
 	}
 
 	/**
@@ -127,8 +127,8 @@ final class BankLineBookingTest extends TestCase {
 	 * @return void
 	 */
 	public function testPaymentsOfOpenItemsCarryNoVat(): void {
-		$in  = self::booking()->paymentRows(line: ['amount' => 1210.00, 'reference' => 'F-2026-001'], bankAccount: '1100', controlAccount: '1300');
-		$out = self::booking()->paymentRows(line: ['amount' => -605.00], bankAccount: '1100', controlAccount: '1600');
+		$in  = self::booking()->paymentRows(posting: new BankPosting(line: ['amount' => 1210.00, 'reference' => 'F-2026-001'], bankAccount: '1100', controlAccount: '1300'));
+		$out = self::booking()->paymentRows(posting: new BankPosting(line: ['amount' => -605.00], bankAccount: '1100', controlAccount: '1600'));
 
 		$this->assertSame([['1300', 'credit', 1210.0, 'led-1300'], ['1100', 'debit', 1210.0, 'led-1100']], self::shape(rows: $in));
 		$this->assertSame('F-2026-001', $in[1]['description']);
@@ -142,9 +142,7 @@ final class BankLineBookingTest extends TestCase {
 	 */
 	public function testAPaymentOfSeveralInvoicesBooksAShareEach(): void {
 		$rows = self::booking()->paymentRows(
-			line: ['amount' => 1000.00],
-			bankAccount: '1100',
-			controlAccount: '1300',
+			posting: new BankPosting(line: ['amount' => 1000.00], bankAccount: '1100', controlAccount: '1300'),
 			shares: [['amount' => 600.00, 'carry' => ['arInvoiceId' => 'ar-a']], ['amount' => 400.00, 'carry' => ['arInvoiceId' => 'ar-b']]]
 		);
 
@@ -166,9 +164,7 @@ final class BankLineBookingTest extends TestCase {
 		$this->expectExceptionMessage('The invoice shares add up to 99999 cents, the bank line is 100000 cents.');
 
 		self::booking()->paymentRows(
-			line: ['amount' => -1000.00],
-			bankAccount: '1100',
-			controlAccount: '1600',
+			posting: new BankPosting(line: ['amount' => -1000.00], bankAccount: '1100', controlAccount: '1600'),
 			shares: [['amount' => 600.00], ['amount' => 399.99]]
 		);
 	}
@@ -181,7 +177,7 @@ final class BankLineBookingTest extends TestCase {
 	public function testAnAccountWithoutALedgerIsRefused(): void {
 		$this->expectException(DomainException::class);
 
-		self::booking()->paymentRows(line: ['amount' => 10.00], bankAccount: '1100', controlAccount: '9999');
+		self::booking()->paymentRows(posting: new BankPosting(line: ['amount' => 10.00], bankAccount: '1100', controlAccount: '9999'));
 	}
 
 	/**
@@ -196,7 +192,7 @@ final class BankLineBookingTest extends TestCase {
 	public function testParityWithTheBankLedgerJournal(float $amount, array $choice): void {
 		$line    = ['id' => 'x', 'amount' => $amount, 'administrationId' => 'adm', 'valueDate' => '2026-09-15', 'remittanceInfo' => 'Omschrijving'];
 		$journal = $this->manualMatch()->buildJournalEntry(line: $line, bankAccount: '1100', ledger: $choice);
-		$rows    = self::booking()->ledgerRows(line: $line, bankAccount: '1100', choice: $choice);
+		$rows    = self::booking()->ledgerRows(posting: new BankPosting(line: $line, bankAccount: '1100'), choice: $choice);
 
 		$this->assertSame(
 			array_map(static fn (array $l): array => [$l['accountNumber'], $l['side'], (float) $l['amount'], $l['description']], $journal['lines']),

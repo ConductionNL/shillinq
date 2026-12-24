@@ -235,6 +235,22 @@ function vatCodeBooksDirection(code, direction) {
 	)
 }
 
+/**
+ * The ledger tab's choice before the user picks: account, VAT and description.
+ *
+ * @return {object}
+ */
+function ledgerChoice() {
+	return {
+		account: null,
+		vatRate: null,
+		vatAccount: null,
+		vatCodes: [],
+		vatCode: null,
+		description: '',
+	}
+}
+
 export default {
 	name: 'BankLineMatchModal',
 	components: {
@@ -263,12 +279,7 @@ export default {
 			accounts: [],
 			search: '',
 			selected: [],
-			account: null,
-			vatRate: null,
-			vatAccount: null,
-			vatCodes: [],
-			vatCode: null,
-			description: '',
+			...ledgerChoice(),
 			error: '',
 			submitting: false,
 			plans: [],
@@ -636,22 +647,28 @@ export default {
 			if (this.tab === 'invoices') {
 				return { targets: this.selected }
 			}
-			if (this.vatCode) {
-				return {
-					ledgerAccount: {
-						accountNumber: this.account?.value,
-						vatCode: this.vatCode.value,
-						description: this.description,
-					},
-				}
-			}
 			return {
 				ledgerAccount: {
 					accountNumber: this.account?.value,
-					vatRate: this.vatRate?.value ?? 0,
-					vatAccountNumber: this.vatAccount?.value ?? '',
+					...this.vatChoice(),
 					description: this.description,
 				},
+			}
+		},
+
+		/**
+		 * The VAT of a ledger booking: the chosen VAT code, else the rate and the VAT account it posts to.
+		 *
+		 * @return {object}
+		 * @spec openspec/changes/ledger-booking-types/tasks.md#task-8
+		 */
+		vatChoice() {
+			if (this.vatCode) {
+				return { vatCode: this.vatCode.value }
+			}
+			return {
+				vatRate: this.vatRate?.value ?? 0,
+				vatAccountNumber: this.vatAccount?.value ?? '',
 			}
 		},
 
