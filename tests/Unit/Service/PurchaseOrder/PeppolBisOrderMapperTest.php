@@ -26,6 +26,7 @@ use DOMDocument;
 use DOMXPath;
 use OCA\Shillinq\Service\PurchaseOrder\LogPurchaseOrderMailer;
 use OCA\Shillinq\Service\PurchaseOrder\PeppolBisOrderMapper;
+use OCA\Shillinq\Service\PurchaseOrder\PeppolOrderEnvelope;
 use OCA\Shillinq\Tests\Unit\Service\Support\ServiceFunctionShadow;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -164,7 +165,7 @@ final class PeppolBisOrderMapperTest extends TestCase {
 	 * @return DOMXPath
 	 */
 	private function order(array $purchaseOrder, string $buyer = '0106:1', string $supplier = '0106:2'): DOMXPath {
-		$xml = (new PeppolBisOrderMapper())->toUblOrderXml($purchaseOrder, $buyer, $supplier, '2026-11-13');
+		$xml = (new PeppolBisOrderMapper())->toUblOrderXml($purchaseOrder, new PeppolOrderEnvelope($buyer, $supplier, '2026-11-13'));
 		$dom = new DOMDocument();
 		$this->assertTrue($dom->loadXML($xml));
 		$xpath = new DOMXPath($dom);

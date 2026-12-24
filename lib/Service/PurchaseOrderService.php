@@ -55,6 +55,7 @@ use OCA\Shillinq\Service\Lifecycle\ObjectTransitionRunner;
 use OCA\Shillinq\Service\Peppol\LogPeppolTransmissionAdapter;
 use OCA\Shillinq\Service\PurchaseOrder\LogPurchaseOrderMailer;
 use OCA\Shillinq\Service\PurchaseOrder\PeppolBisOrderMapper;
+use OCA\Shillinq\Service\PurchaseOrder\PeppolOrderEnvelope;
 use OCA\Shillinq\Service\PurchaseOrder\PeppolTransmissionAdapterInterface;
 use OCA\Shillinq\Service\PurchaseOrder\PurchaseOrderMailerInterface;
 use OCA\Shillinq\Support\RegisterSlug;
@@ -619,9 +620,11 @@ class PurchaseOrderService implements PurchaseOrderServiceInterface {
 
 		$ubl = $this->peppolMapper->toUblOrderXml(
 			purchaseOrder: $po,
-			buyerParticipantId: $this->buyerParticipantId(administrationId: $administrationId),
-			supplierParticipantId: $participant,
-			issueDate: substr($this->nowIso(), 0, 10)
+			envelope: new PeppolOrderEnvelope(
+				buyerParticipantId: $this->buyerParticipantId(administrationId: $administrationId),
+				supplierParticipantId: $participant,
+				issueDate: substr($this->nowIso(), 0, 10)
+			)
 		);
 
 		try {

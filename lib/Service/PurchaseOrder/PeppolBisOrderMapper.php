@@ -59,28 +59,33 @@ final class PeppolBisOrderMapper {
 	 * elements so the document still validates structurally.
 	 *
 	 * @param array<string,mixed> $purchaseOrder The persisted PurchaseOrder record.
-	 * @param string $buyerParticipantId Buyer Peppol participant id (`scheme:identifier`).
-	 * @param string $supplierParticipantId Supplier Peppol participant id (`scheme:identifier`).
-	 * @param string $issueDate ISO date (Y-m-d) the order is issued.
+	 * @param PeppolOrderEnvelope $envelope The buyer, the supplier and the issue date.
 	 *
 	 * @return string The UBL 2.1 Order XML document.
 	 */
-	public function toUblOrderXml(
-		array $purchaseOrder,
-		string $buyerParticipantId,
-		string $supplierParticipantId,
-		string $issueDate,
-	): string {
+	public function toUblOrderXml(array $purchaseOrder, PeppolOrderEnvelope $envelope): string {
 		$currency = (string)($purchaseOrder['currency'] ?? 'EUR');
 
-		$xml = $this->header(purchaseOrder: $purchaseOrder, currency: $currency, issueDate: $issueDate);
+		$xml = $this->header(purchaseOrder: $purchaseOrder, currency: $currency, issueDate: $envelope->issueDate);
 
 		// Buyer and seller parties (REQ-PO3W-002).
-		$xml .= $this->party(tag: 'cac:BuyerCustomerParty', participantId: $buyerParticipantId, name: 'Buyer');
-		$xml .= $this->party(tag: 'cac:SellerSupplierParty', participantId: $supplierParticipantId, name: 'Supplier');
+		$xml .= $this->party(tag: 'cac:BuyerCustomerParty', participantId: $envelope->buyerParticipantId, name: 'Buyer');
+		$xml .= $this->party(tag: 'cac:SellerSupplierParty', participantId: $envelope->supplierParticipantId, name: 'Supplier');
 		$xml .= $this->contract(purchaseOrder: $purchaseOrder);
 
-		$xml .= '<cac:AnticipatedMonetaryTotal>';
+		return $xml . $this->totalAndLines(purchaseOrder: $purchaseOrder, currency: $currency) . '</Order>';
+	}//end toUblOrderXml()
+
+	/**
+	 * The anticipated total and the order lines.
+	 *
+	 * @param array<string,mixed> $purchaseOrder The persisted PurchaseOrder record.
+	 * @param string $currency ISO 4217 currency code.
+	 *
+	 * @return string The total and the lines.
+	 */
+	private function totalAndLines(array $purchaseOrder, string $currency): string {
+		$xml = '<cac:AnticipatedMonetaryTotal>';
 		$xml .= '<cbc:PayableAmount currencyID="' . $this->attr(value: $currency) . '">'
 			. $this->money(amount: (float)($purchaseOrder['totalAmount'] ?? 0))
 			. '</cbc:PayableAmount>';
@@ -94,8 +99,8 @@ final class PeppolBisOrderMapper {
 			$xml .= $this->renderLine(line: $line, currency: $currency);
 		}
 
-		return $xml . '</Order>';
-	}//end toUblOrderXml()
+		return $xml;
+	}//end totalAndLines()
 
 	/**
 	 * The XML declaration, the Order root and its header elements.
