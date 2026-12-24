@@ -293,6 +293,20 @@ final class ListenerRegistrar {
 	 * @spec exclude Structural composition root, no functional requirement.
 	 */
 	public function register(IRegistrationContext $context): void {
+		$this->registerSearchAndTemplateListeners(context: $context);
+		$this->registerPageAndInvoiceListeners(context: $context);
+		$this->registerPaymentAndPipelinqListeners(context: $context);
+		$this->registerContractAndGuardListeners(context: $context);
+	}//end register()
+
+	/**
+	 * Register the deep link, template and invoice lock listeners.
+	 *
+	 * @param IRegistrationContext $context The registration context
+	 *
+	 * @return void
+	 */
+	private function registerSearchAndTemplateListeners(IRegistrationContext $context): void {
 		// Register deep link patterns with OpenRegister's unified search provider.
 		// Only fires when OpenRegister is installed and dispatches the event.
 		// KEPT bespoke: resolves the configured register slug dynamically from
@@ -346,7 +360,16 @@ final class ListenerRegistrar {
 		(new PaymentControlsRegistration())->register(context: $context);
 
 		(new ReportingRegistration())->register(context: $context);
+	}//end registerSearchAndTemplateListeners()
 
+	/**
+	 * Register the page preference and invoice source listeners.
+	 *
+	 * @param IRegistrationContext $context The registration context
+	 *
+	 * @return void
+	 */
+	private function registerPageAndInvoiceListeners(IRegistrationContext $context): void {
 		// Speed: the page carries the walkthrough preferences the shell reads (filinq#2644).
 		$context->registerEventListener(
 			event: BeforeTemplateRenderedEvent::class,
@@ -377,7 +400,16 @@ final class ListenerRegistrar {
 				listener: ExpenseCategoryAccountListener::class
 			);
 		}
+	}//end registerPageAndInvoiceListeners()
 
+	/**
+	 * Register the payment block and pipelinq-dispatched listeners.
+	 *
+	 * @param IRegistrationContext $context The registration context
+	 *
+	 * @return void
+	 */
+	private function registerPaymentAndPipelinqListeners(IRegistrationContext $context): void {
 		// Payment block fields change only through the block endpoint.
 		$context->registerEventListener(
 			event: 'OCA\\OpenRegister\\Event\\ObjectUpdatingEvent',
@@ -450,7 +482,16 @@ final class ListenerRegistrar {
 			event: ObjectCreatedEvent::class,
 			listener: CommitmentMaterialisationListener::class
 		);
+	}//end registerPaymentAndPipelinqListeners()
 
+	/**
+	 * Register the contract listeners and the guard-tag and validation registrations.
+	 *
+	 * @param IRegistrationContext $context The registration context
+	 *
+	 * @return void
+	 */
+	private function registerContractAndGuardListeners(IRegistrationContext $context): void {
 		$context->registerEventListener(
 			event: ObjectTransitionedEvent::class,
 			listener: CommitmentMaterialisationListener::class
@@ -484,7 +525,7 @@ final class ListenerRegistrar {
 		(new GuardTagServices())->register(context: $context);
 
 		(new BbvValidationRegistration())->register(context: $context);
-	}//end register()
+	}//end registerContractAndGuardListeners()
 
 	/**
 	 * Register each event and listener pair of a list.
