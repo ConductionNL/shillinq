@@ -106,6 +106,11 @@ class RetainerGuard {
 				return false;
 			}
 
+			if (self::isPrepaid(pool: $pool) === true) {
+				// A prepaid pool keeps its hours until used: no period window, so no overlap (REQ-RETN-013).
+				return (string)($pool['clientId'] ?? '') !== '';
+			}
+
 			$window = $this->activationWindow(pool: $pool, poolId: $poolId);
 			if ($window === null) {
 				return false;
@@ -192,14 +197,23 @@ class RetainerGuard {
 			}
 
 			$poolId = (string)($drawdown['poolId'] ?? '');
-			if ($poolId === '' || $this->drawdownAmountIsConsistent(drawdown: $drawdown) === false) {
+			if ($poolId === '') {
+				return false;
+			}
+
+			$pool = $this->resolveObject(schema: 'RetainerPool', id: $poolId, object: null);
+			if ($pool !== null && self::isPrepaid(pool: $pool) === true && self::countsHoursOnly(drawdown: $drawdown) === true) {
+				// A prepaid pool counts hours and may have no price (REQ-RETN-013).
+				return (float)$drawdown['hoursOrAmount'] >= 0.0;
+			}
+
+			if ($this->drawdownAmountIsConsistent(drawdown: $drawdown) === false) {
 				return false;
 			}
 
 			// The recorded drawdownRate must match the pool's configured retainerRate
 			// (rate immutability — design D2). When the pool cannot be resolved
 			// (cross-app), accept the recorded rate as authoritative.
-			$pool = $this->resolveObject(schema: 'RetainerPool', id: $poolId, object: null);
 			if ($pool !== null && array_key_exists('retainerRate', $pool) === true) {
 				return $this->amountsEqual(left: (float)$drawdown['drawdownRate'], right: (float)$pool['retainerRate']);
 			}
@@ -213,6 +227,32 @@ class RetainerGuard {
 			return false;
 		}//end try
 	}//end canMaterializeDrawdown()
+
+	/**
+	 * Whether the pool is a prepaid pool (a strippenkaart), not a periodic retainer.
+	 *
+	 * @param array<string,mixed> $pool The pool.
+	 *
+	 * @return bool True for poolKind 'prepaid'.
+	 *
+	 * @spec openspec/changes/prepaid-hour-bundles/specs/retainer-billing-management/spec.md
+	 */
+	private static function isPrepaid(array $pool): bool {
+		return ($pool['poolKind'] ?? 'periodic') === 'prepaid';
+	}//end isPrepaid()
+
+	/**
+	 * Whether a drawdown records hours and neither a rate nor an amount.
+	 *
+	 * @param array<string,mixed> $drawdown The drawdown.
+	 *
+	 * @return bool True for an hours-only drawdown.
+	 */
+	private static function countsHoursOnly(array $drawdown): bool {
+		return is_numeric($drawdown['hoursOrAmount'] ?? null) === true
+			&& isset($drawdown['drawdownRate']) === false
+			&& isset($drawdown['drawdownAmount']) === false;
+	}//end countsHoursOnly()
 
 	/**
 	 * Returns true iff a drawdown carries non-negative hours/rate and its
