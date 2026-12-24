@@ -43,8 +43,6 @@ use OCA\Shillinq\Util\ObjectRows;
  * The hand-off tax-digipoort-filing adds (task 3.1), named after its real
  * class: it records what it was handed and answers a fixed delivery status.
  */
-#[UsesClass(RegisterSlug::class)]
-#[UsesClass(ObjectRows::class)]
 final class IntegriqSbrHandoffAdapter implements DigipoortSbrAdapterInterface {
 
 	/**
@@ -98,6 +96,8 @@ final class IntegriqSbrHandoffAdapter implements DigipoortSbrAdapterInterface {
 #[UsesClass(IcpStatementPreparer::class)]
 #[UsesClass(IcpCalculator::class)]
 #[UsesClass(DigipoortSubmissionResult::class)]
+#[UsesClass(RegisterSlug::class)]
+#[UsesClass(ObjectRows::class)]
 final class IcpStatementFilerTest extends TestCase {
 
 	use IcpObjectStore;
