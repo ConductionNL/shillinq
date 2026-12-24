@@ -29,9 +29,9 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Service\EInvoice;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\Shillinq\Kernel\AppIdentity;
 use OCA\Shillinq\Kernel\Contracts\SelfBilledInvoiceReviewInterface;
 use OCA\Shillinq\Service\AdministrationContextService;
+use OCA\Shillinq\Support\RegisterSlug;
 use OCA\Shillinq\Util\ObjectIdentifier;
 use OCP\IAppConfig;
 use RuntimeException;
@@ -192,11 +192,6 @@ class SelfBilledInvoiceReview implements SelfBilledInvoiceReviewInterface {
 	 * @return string
 	 */
 	private function register(): string {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', 'shillinq');
-		if ($register === '') {
-			return 'shillinq';
-		}
-
-		return $register;
+		return RegisterSlug::fromConfig(config: $this->appConfig);
 	}//end register()
 }//end class

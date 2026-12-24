@@ -25,10 +25,10 @@ namespace OCA\Shillinq\Mcp;
 use DomainException;
 use InvalidArgumentException;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\Shillinq\Kernel\AppIdentity;
 use OCA\Shillinq\Kernel\Contracts\ReconciliationResolutionServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\StatementIntakeServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\StatementParserInterface;
+use OCA\Shillinq\Support\RegisterSlug;
 use OCA\Shillinq\Util\ObjectIdentifier;
 use OCP\IAppConfig;
 use OutOfBoundsException;
@@ -237,10 +237,7 @@ class McpBankTools {
 	 * @return array<string, mixed>|null
 	 */
 	private function findReconciliation(string $reconId): ?array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', 'shillinq');
-		if ($register === '') {
-			$register = 'shillinq';
-		}
+		$register = RegisterSlug::fromConfig(config: $this->appConfig);
 
 		try {
 			$scoped = $this->objectService->setRegister($register)->setSchema('BankReconciliation');
