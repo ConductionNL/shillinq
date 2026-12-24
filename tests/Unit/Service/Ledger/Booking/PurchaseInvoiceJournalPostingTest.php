@@ -74,7 +74,7 @@ use RuntimeException;
 #[UsesClass(BookingType::class)]
 #[UsesClass(InvoicePostingFrame::class)]
 #[UsesClass(JournalBalance::class)]
-#[UsesClass(JournalPostings::class)]
+#[CoversClass(JournalPostings::class)]
 #[UsesClass(Cents::class)]
 #[UsesClass(RegisterSlug::class)]
 #[UsesClass(MaterialiseGlTransactionAction::class)]
