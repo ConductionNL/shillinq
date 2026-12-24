@@ -533,7 +533,7 @@ trait PortalContributionConstants {
 	 * field, and only its term. So the portal shows the client's own term
 	 * instead of one number written in the site (a client pays by transfer).
 	 *
-	 * @spec openspec/changes/portal-client-payment-term/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md
 	 *
 	 * @var array<string, mixed>
 	 */

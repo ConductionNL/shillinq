@@ -217,7 +217,7 @@ class SettingsServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/payment-term-default-14/specs/bookkeeping-accounts-receivable-core/spec.md
+	 * @spec openspec/specs/bookkeeping-accounts-receivable-core/spec.md
 	 */
 	public function testTheDefaultPaymentTermIsStoredAsWholeDaysOrRefused(): void {
 		$this->appManager->method('isInstalled')->willReturn(true);

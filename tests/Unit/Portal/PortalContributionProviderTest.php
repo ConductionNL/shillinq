@@ -1180,7 +1180,7 @@ class PortalContributionProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-client-payment-term/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
 	public function testTheClientManifestReadsItsOwnPaymentTerm(): void {
 		$manifest = $this->provider->getContribution(subject: ['audience' => 'client']);
