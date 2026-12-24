@@ -265,9 +265,14 @@ final class ListenerRegistrar {
 		// The create path is narrowed and therefore subscribed from boot(); the
 		// ObjectTransitionedEvent registration below stays global.
 		[ObjectTransitionedEvent::class, CommitmentTransitionListener::class],
+	];
 
-		self::registerReportingCalculations(context: $context);
-
+	/**
+	 * Event and listener pairs registered together, in registration order.
+	 *
+	 * @var array<int, array{0: string, 1: string}>
+	 */
+	private const TENDERNED_FULFILMENT = [
 		// Task 5.3 — OrderFulfilmentTransitionListener emits
 		// `milestone.completed` on every completed OrderFulfilment and
 		// (for the approved eindoplevering of a tenderned-sourced
@@ -276,9 +281,6 @@ final class ListenerRegistrar {
 		// (RBAC + TenderNedProcurementGuard::canAfronden) and inside
 		// TenderNedStatusSync as a defence-in-depth tenant KvK check.
 		[ObjectTransitionedEvent::class, OrderFulfilmentTransitionListener::class],
-
-		// REQ-004 bewijsstuk-required completion gate, both halves.
-		(new OrderFulfilmentGateRegistration())->register(context: $context);
 	];
 
 	/**
@@ -325,6 +327,11 @@ final class ListenerRegistrar {
 		self::registerPairs(context: $context, pairs: self::LEDGER_AND_INTEGRIQ);
 
 		self::registerPairs(context: $context, pairs: self::TENDERNED);
+		self::registerReportingCalculations(context: $context);
+		self::registerPairs(context: $context, pairs: self::TENDERNED_FULFILMENT);
+
+		// REQ-004 bewijsstuk-required completion gate, both halves.
+		(new OrderFulfilmentGateRegistration())->register(context: $context);
 
 
 		(new PurchasingControlsRegistration())->register(context: $context);
