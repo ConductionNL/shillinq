@@ -730,20 +730,15 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 			}
 
 			['code' => $code, 'cents' => $cents, 'split' => $split] = $this->apCostLine(line: $line, label: $label, shares: $shares);
-			$isReverse = $vat->isReverseCharge(code: $code);
 			array_push($lines, ...$split['lines']);
 			$privateVat += $split['privateVat'];
 
-			// A reverse-charged line's VAT is not on the supplier's invoice, so it takes no share of it:
-			// the buyer self-assesses it at the line's own rate, else the general rate (design D1).
-			if ($isReverse === true) {
-				$rate = $vat->selfAssessedRate(line: $line);
-				if ($rate !== null) {
-					$reverse[$code] = (($reverse[$code] ?? 0.0) + (float)$vat->vatCents(baseCents: $cents, rate: $rate));
-				}
+			$selfAssessed = $vat->selfAssessedVatCents(line: $line, baseCents: $cents);
+			if ($selfAssessed !== null) {
+				$reverse[$code] = (($reverse[$code] ?? 0.0) + $selfAssessed);
 			}
 
-			if ($isReverse === false) {
+			if ($vat->isReverseCharge(code: $code) === false) {
 				$groups = $this->addToVatGroup(groups: $groups, line: ['code' => $code, 'base' => $split['base'], 'vat' => $split['vat']]);
 			}
 		}//end foreach
