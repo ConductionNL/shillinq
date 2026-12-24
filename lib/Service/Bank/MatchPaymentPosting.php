@@ -91,11 +91,8 @@ class MatchPaymentPosting {
 		}
 
 		$line     = $this->matches->findLine(lineId: (string) ($match['bankStatementLineId'] ?? ''));
-		$invoices = $this->invoices(schema: $side['schema'], ids: (array) ($match['targetRefs'] ?? []));
-		$shares   = (new PaymentShares())->overInvoices(lineAmount: (float) ($line['amount'] ?? 0), invoices: $invoices, field: $side['field']);
-		$ledgers  = new BookingConfiguration(objectService: $this->objectService, register: $this->registerLocation->getRegisterSlug());
-		$booking  = new BankLineBooking(ledgers: $ledgers->ledgers(administrationId: (string) ($line['administrationId'] ?? '')));
-		$rows     = $booking->paymentRows(
+		$shares   = $this->shares(line: $line, match: $match);
+		$rows     = $this->bookingFor(line: $line)->paymentRows(
 			line: $line,
 			bankAccount: $this->matches->bankLedgerAccount(line: $line),
 			controlAccount: (string) $controls[(string) $match['targetType']],
@@ -124,16 +121,55 @@ class MatchPaymentPosting {
 				throw new DomainException(message: sprintf('Invoice %s of the match does not exist.', (string) $id));
 			}
 
-			$amount = (float) ($invoice['totalAmount'] ?? 0);
-			if ($schema === 'ARInvoice') {
-				$amount = (float) ($invoice['amountDue'] ?? ($invoice['grossAmount'] ?? 0));
-			}
-
-			$invoices[] = ['id' => (string) $id, 'amount' => round($amount, 2)];
+			$invoices[] = ['id' => (string) $id, 'amount' => round(self::openAmount(invoice: $invoice, schema: $schema), 2)];
 		}
 
 		return $invoices;
 	}//end invoices()
+
+	/**
+	 * What the payment settles of an invoice: a sales invoice's amount due (else its gross), a purchase invoice's total.
+	 *
+	 * @param array<string,mixed> $invoice The invoice.
+	 * @param string              $schema  ARInvoice or APInvoice.
+	 *
+	 * @return float
+	 */
+	private static function openAmount(array $invoice, string $schema): float {
+		if ($schema === 'ARInvoice') {
+			return (float) ($invoice['amountDue'] ?? ($invoice['grossAmount'] ?? 0));
+		}
+
+		return (float) ($invoice['totalAmount'] ?? 0);
+	}//end openAmount()
+
+	/**
+	 * The bank line's amount split over the match's invoices.
+	 *
+	 * @param array<string,mixed> $line  The bank statement line.
+	 * @param array<string,mixed> $match The match, naming its target type and invoices.
+	 *
+	 * @return list<array<string,mixed>>
+	 */
+	private function shares(array $line, array $match): array {
+		$side     = self::SIDES[(string) $match['targetType']];
+		$invoices = $this->invoices(schema: $side['schema'], ids: (array) ($match['targetRefs'] ?? []));
+
+		return (new PaymentShares())->overInvoices(lineAmount: (float) ($line['amount'] ?? 0), invoices: $invoices, field: $side['field']);
+	}//end shares()
+
+	/**
+	 * The bank line booking over the ledgers of the line's administration.
+	 *
+	 * @param array<string,mixed> $line The bank statement line.
+	 *
+	 * @return BankLineBooking
+	 */
+	private function bookingFor(array $line): BankLineBooking {
+		$configuration = new BookingConfiguration(objectService: $this->objectService, register: $this->registerLocation->getRegisterSlug());
+
+		return new BankLineBooking(ledgers: $configuration->ledgers(administrationId: (string) ($line['administrationId'] ?? '')));
+	}//end bookingFor()
 
 	/**
 	 * Save the payment's journal entry, post it, and name it on the match.

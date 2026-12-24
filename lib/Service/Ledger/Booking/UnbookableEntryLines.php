@@ -76,16 +76,12 @@ final class UnbookableEntryLines {
 	 */
 	private function ofEntry(array $entry): array {
 		$numbers = array_map(static fn (mixed $line): string => trim((string) (((array) $line)['accountNumber'] ?? '')), (array) ($entry['lines'] ?? []));
-		$rows    = [];
+		$entryRef = ['id' => (string) ($entry['id'] ?? ''), 'journalNumber' => (string) ($entry['journalNumber'] ?? '')];
+		$rows     = [];
 		foreach (array_unique($numbers) as $number) {
 			$reason = $this->refusal(accountNumber: $number);
 			if ($reason !== '') {
-				$rows[] = [
-					'id'            => (string) ($entry['id'] ?? ''),
-					'journalNumber' => (string) ($entry['journalNumber'] ?? ''),
-					'accountNumber' => $number,
-					'reason'        => $reason,
-				];
+				$rows[] = $entryRef + ['accountNumber' => $number, 'reason' => $reason];
 			}
 		}
 
