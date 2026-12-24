@@ -91,10 +91,23 @@ final class ArInvoiceUblMapper {
 		}
 
 		$currency = (string)($arInvoice['currency'] ?? 'EUR');
-		$vatAmount = (float)($arInvoice['vatAmount'] ?? 0);
 
-		$xml = $this->documentHead(arInvoice: $arInvoice, currency: $currency);
-		$xml .= $this->billingReferences(arInvoice: $arInvoice);
+		return $this->documentHead(arInvoice: $arInvoice, currency: $currency)
+			. $this->partiesAndTerms(arInvoice: $arInvoice)
+			. $this->taxTotal(arInvoice: $arInvoice, currency: $currency, vatAmount: (float)($arInvoice['vatAmount'] ?? 0))
+			. $this->monetaryTotalAndLines(arInvoice: $arInvoice, currency: $currency)
+			. '</Invoice>';
+	}//end toNlciusXml()
+
+	/**
+	 * The billing references, supplier, customer and payment terms.
+	 *
+	 * @param array<string,mixed> $arInvoice The persisted ARInvoice record.
+	 *
+	 * @return string
+	 */
+	private function partiesAndTerms(array $arInvoice): string {
+		$xml = $this->billingReferences(arInvoice: $arInvoice);
 		$xml .= $this->supplierParty(arInvoice: $arInvoice);
 		$xml .= $this->customerParty(arInvoice: $arInvoice);
 
@@ -103,14 +116,8 @@ final class ArInvoiceUblMapper {
 			$xml .= '<cac:PaymentTerms>' . $this->element(name: 'cbc:Note', value: $paymentTerms) . '</cac:PaymentTerms>';
 		}
 
-		$xml .= $this->taxTotal(arInvoice: $arInvoice, currency: $currency, vatAmount: $vatAmount);
-
-		$xml .= $this->monetaryTotalAndLines(arInvoice: $arInvoice, currency: $currency);
-
-		$xml .= '</Invoice>';
-
 		return $xml;
-	}//end toNlciusXml()
+	}//end partiesAndTerms()
 
 	/**
 	 * The XML declaration, root element and header elements up to the BT-10 buyer reference.
