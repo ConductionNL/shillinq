@@ -610,6 +610,7 @@ class RetainerGuardTest extends TestCase {
 
 		// phpcs:disable CustomSniffs.Functions.NamedParameters
 		self::assertFalse($this->guard->canMaterializeDrawdown(drawdownId: 'DD-1', object: array_diff_key($base, ['drawdownAmount' => true])));
+		self::assertFalse($this->guard->canMaterializeDrawdown(drawdownId: 'DD-1', object: array_diff_key($base, ['poolId' => true])));
 		self::assertFalse($this->guard->canMaterializeDrawdown(drawdownId: 'DD-1', object: ['hoursOrAmount' => -2, 'drawdownAmount' => -20] + $base));
 		self::assertFalse($this->guard->canMaterializeDrawdown(drawdownId: 'DD-1', object: ['drawdownRate' => -10, 'drawdownAmount' => -20] + $base));
 		// phpcs:enable CustomSniffs.Functions.NamedParameters
