@@ -618,7 +618,8 @@ class PurchaseOrderService implements PurchaseOrderServiceInterface {
 			);
 		}
 
-		$ubl = $this->peppolMapper->toUblOrderXml(purchaseOrder: $po, envelope: $this->peppolEnvelope(administrationId: $administrationId, participant: $participant));
+		$envelope = $this->peppolEnvelope(administrationId: $administrationId, participant: $participant);
+		$ubl      = $this->peppolMapper->toUblOrderXml(purchaseOrder: $po, envelope: $envelope);
 
 		try {
 			$messageId = $this->peppolAdapter->submitOrder(
