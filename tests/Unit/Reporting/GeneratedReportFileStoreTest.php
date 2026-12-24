@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Tests for GeneratedReportFileStore.
+ * Unit tests for GeneratedReportFileStore.
  *
  * @category Test
  * @package  OCA\Shillinq\Tests\Unit\Reporting
@@ -10,7 +10,10 @@
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @link https://shillinq.app
+ * @link https://conduction.nl
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
  */
 
 declare(strict_types=1);
@@ -29,61 +32,68 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * Storing a report fails soft: no user or a storage error answers nulls and logs a warning.
+ * A report that cannot be stored answers no path and no id, and logs why.
+ *
+ * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
 #[CoversClass(GeneratedReportFileStore::class)]
 #[UsesClass(GeneratedFile::class)]
 final class GeneratedReportFileStoreTest extends TestCase {
 
 	/**
-	 * A store over a root folder double and a logger that must warn once.
+	 * A rendered report.
 	 *
-	 * @param IRootFolder $root The root folder double.
+	 * @return GeneratedFile
+	 */
+	private static function rendered(): GeneratedFile {
+		return new GeneratedFile('report.pdf', 'application/pdf', 'pdf', '%PDF-1.7');
+	}
+
+	/**
+	 * The store under test over the given Files root and logger.
+	 *
+	 * @param IRootFolder $root The Files root.
+	 * @param LoggerInterface $logger The logger.
 	 *
 	 * @return GeneratedReportFileStore
 	 */
-	private function store(IRootFolder $root): GeneratedReportFileStore {
-		$logger = $this->createMock(LoggerInterface::class);
-		$logger->expects($this->once())->method('warning');
-
+	private function store(IRootFolder $root, LoggerInterface $logger): GeneratedReportFileStore {
 		return new GeneratedReportFileStore(
-			rootFolder: $root,
-			tagManager: $this->createMock(ISystemTagManager::class),
-			tagMapper: $this->createMock(ISystemTagObjectMapper::class),
-			logger: $logger
+			$root,
+			$this->createMock(ISystemTagManager::class),
+			$this->createMock(ISystemTagObjectMapper::class),
+			$logger
 		);
-	}//end store()
+	}
 
 	/**
-	 * Without a user session nothing is stored.
+	 * Without a user there is no Files home, so nothing is stored.
 	 *
 	 * @return void
 	 */
-	public function testNoUserStoresNothing(): void {
-		$result = $this->store(root: $this->createMock(IRootFolder::class))->store(
-			administrationId: 'adm-1',
-			rendered: new GeneratedFile(fileName: 'r.pdf', mimeType: 'application/pdf', format: 'pdf', content: 'x'),
-			userId: ''
-		);
-
-		$this->assertSame(['filePath' => null, 'fileId' => null], $result);
-	}//end testNoUserStoresNothing()
-
-	/**
-	 * A storage error is caught and answered as nulls.
-	 *
-	 * @return void
-	 */
-	public function testAStorageErrorAnswersNulls(): void {
+	public function testWithoutAUserNothingIsStored(): void {
 		$root = $this->createMock(IRootFolder::class);
-		$root->method('getUserFolder')->willThrowException(new RuntimeException('no storage'));
+		$root->expects($this->never())->method('getUserFolder');
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with($this->stringContains('no user session'));
 
-		$result = $this->store(root: $root)->store(
-			administrationId: 'adm-1',
-			rendered: new GeneratedFile(fileName: 'r.pdf', mimeType: 'application/pdf', format: 'pdf', content: 'x'),
-			userId: 'noor'
+		$this->assertSame(['filePath' => null, 'fileId' => null], $this->store($root, $logger)->store('adm-1', self::rendered(), ''));
+	}
+
+	/**
+	 * A Files home that cannot be opened is logged with the administration, and nothing is stored.
+	 *
+	 * @return void
+	 */
+	public function testAFilesFailureIsLoggedAndStoresNothing(): void {
+		$root = $this->createMock(IRootFolder::class);
+		$root->method('getUserFolder')->willThrowException(new RuntimeException('storage offline'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with(
+			$this->stringContains('failed to store report file'),
+			['administrationId' => 'adm-1', 'exception' => 'storage offline']
 		);
 
-		$this->assertSame(['filePath' => null, 'fileId' => null], $result);
-	}//end testAStorageErrorAnswersNulls()
-}//end class
+		$this->assertSame(['filePath' => null, 'fileId' => null], $this->store($root, $logger)->store('adm-1', self::rendered(), 'alice'));
+	}
+}
