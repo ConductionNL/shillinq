@@ -123,6 +123,11 @@ final class ReconciliationMatchToReportListener implements IEventListener {
 	 * @param Event $event The dispatched OR event.
 	 *
 	 * @return void
+	 *
+	 * @listener-placement inline cheap-bounded — an event that is not a match
+	 *   confirmation returns on an in-memory check before any read. The one
+	 *   read for a match that is, the in-progress BankReconciliation of its
+	 *   account, is a single filtered row (limit 1), not a list.
 	 */
 	public function handle(Event $event): void {
 		try {
