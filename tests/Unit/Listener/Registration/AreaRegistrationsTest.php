@@ -38,6 +38,7 @@ use OCA\Shillinq\Dashboard\RevenueThisMonthWidget;
 use OCA\Shillinq\Dashboard\TopCustomersWidget;
 use OCA\Shillinq\Listener\ApprovalDecisionActivityListener;
 use OCA\Shillinq\Listener\AssignmentHoursListener;
+use OCA\Shillinq\Listener\PrepaidDrawdownListener;
 use OCA\Shillinq\Listener\AssignmentRateListener;
 use OCA\Shillinq\Listener\BbvAllocationValidationListener;
 use OCA\Shillinq\Listener\GLLineResultStampListener;
@@ -190,6 +191,9 @@ final class AreaRegistrationsTest extends TestCase {
 				[ObjectCreatedEvent::class, AssignmentHoursListener::class],
 				[ObjectUpdatedEvent::class, AssignmentHoursListener::class],
 				[ObjectDeletedEvent::class, AssignmentHoursListener::class],
+				[ObjectCreatedEvent::class, PrepaidDrawdownListener::class],
+				[ObjectUpdatedEvent::class, PrepaidDrawdownListener::class],
+				[ObjectDeletedEvent::class, PrepaidDrawdownListener::class],
 			],
 			$this->listeners
 		);

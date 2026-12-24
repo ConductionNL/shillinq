@@ -67,14 +67,17 @@ final class PrepaidHourBundlesFragmentTest extends TestCase {
 	}//end merged()
 
 	/**
-	 * The fragment only extends RetainerPool and names its change.
+	 * The fragment extends RetainerPool, adds only the drawdown sources to
+	 * RetainerDrawdown (REQ-RETN-015), and names its change.
 	 *
 	 * @return void
 	 */
 	public function testFragmentExtendsOnlyRetainerPool(): void {
 		$fragment = $this->load('prepaid-hour-bundles.json');
 		self::assertSame('prepaid-hour-bundles', $fragment['_meta']['change']);
-		self::assertSame(['RetainerPool'], array_keys($fragment['components']['schemas']));
+		self::assertSame(['RetainerPool', 'RetainerDrawdown'], array_keys($fragment['components']['schemas']));
+		self::assertSame(['x-shillinq-drawdown-sources'], array_keys($fragment['components']['schemas']['RetainerDrawdown']));
+		self::assertArrayHasKey('timeEntryId', $this->merged()['RetainerDrawdown']['properties']);
 	}//end testFragmentExtendsOnlyRetainerPool()
 
 	/**

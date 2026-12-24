@@ -63,3 +63,31 @@ The remaining hours of a prepaid pool MUST be `purchasedHours` minus the drawn h
 - THEN the remaining balance is -2 hours
 
 @e2e exclude covered by tests/Unit/Service/PrepaidHourBundlesFragmentTest.php::testTheBalanceFollowsTheScenarios (phpunit)
+
+### Requirement: REQ-RETN-015: Approved Hours Draw Down a Prepaid Pool
+
+An approved humaniq time entry MUST draw down the prepaid pool it matches, once per entry, in hours. The match order MUST be configuration (`x-shillinq-drawdown-sources` on `RetainerDrawdown` in the register fragment), not code: first the active prepaid pool whose `projectId` equals the entry's `projectId`, then, for an entry on a pipelinq client (`domainObjectType` `pipelinq:client`), the client's single active prepaid pool. More than one candidate or none MUST draw nothing and be logged, never a guess. Un-approving or deleting the entry MUST reverse its drawdown, and the pool MUST be saved again after a draw or a reversal so its materialised balance follows.
+
+#### Scenario: An approved project entry draws down once
+
+- GIVEN an active prepaid pool on project P
+- WHEN a time entry of 2.5 hours on project P is approved, and saved again while approved
+- THEN one materialized drawdown of 2.5 hours exists for that entry and the pool is saved again
+
+@e2e exclude covered by tests/Unit/Service/Retainer/PrepaidDrawdownTest.php::testAnApprovedEntryDrawsDownOnceAndUnapprovingGivesItBack (phpunit)
+
+#### Scenario: Un-approving gives the hours back
+
+- GIVEN an entry that drew down a prepaid pool
+- WHEN the entry is no longer approved, or is deleted
+- THEN its drawdown is reversed with the reason
+
+@e2e exclude covered by tests/Unit/Service/Retainer/PrepaidDrawdownTest.php::testAnApprovedEntryDrawsDownOnceAndUnapprovingGivesItBack (phpunit)
+
+#### Scenario: Two candidate pools draw nothing
+
+- GIVEN two active prepaid pools on the same project
+- WHEN an entry on that project is approved
+- THEN no drawdown is written and the reason names both candidates
+
+@e2e exclude covered by tests/Unit/Service/Retainer/PrepaidDrawdownTest.php::testTwoCandidatesDrawNothing (phpunit)
