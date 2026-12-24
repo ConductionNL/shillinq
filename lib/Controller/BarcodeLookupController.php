@@ -36,7 +36,7 @@ namespace OCA\Shillinq\Controller;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Kernel\AppIdentity;
-use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Support\ReadsRegisterSlug;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
@@ -63,6 +63,8 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/platform-properties/spec.md#REQ-PLAT-001
  */
 class BarcodeLookupController extends Controller {
+
+	use ReadsRegisterSlug;
 
 	/**
 	 * App config key holding the shared POS API key (secret, never returned).
@@ -293,15 +295,6 @@ class BarcodeLookupController extends Controller {
 		];
 
 	}//end presentBarcode()
-
-	/**
-	 * Return the configured register slug, falling back to 'shillinq'.
-	 *
-	 * @return string
-	 */
-	private function getRegisterSlug(): string {
-		return RegisterSlug::fromConfig(config: $this->appConfig);
-	}//end getRegisterSlug()
 
 	/**
 	 * Find records by exact-match filters in the configured register.

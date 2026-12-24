@@ -36,8 +36,8 @@ use DateTimeImmutable;
 use InvalidArgumentException;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
-use OCA\Shillinq\Kernel\AppIdentity;
 use OCA\Shillinq\Kernel\Contracts\InvoiceBatchServiceInterface;
+use OCA\Shillinq\Support\RegisterSlug;
 use OCA\Shillinq\Util\ObjectIdentifier;
 use OCP\IAppConfig;
 use OCP\IL10N;
@@ -314,18 +314,15 @@ class InvoiceBatchService implements InvoiceBatchServiceInterface {
 	 *
 	 * @spec openspec/changes/sales-invoice-sending/specs/bookkeeping-accounts-receivable-core/spec.md#requirement-a-customer-carries-a-payment-term-and-a-delivery-method-req-sis-005
 	 */
-	public static function dueDateFor(array $charge, array $customer): string {
+	public function dueDateFor(array $charge, array $customer): string {
 		if ((string)($charge['dueDate'] ?? '') !== '') {
 			return (string)$charge['dueDate'];
 		}
 
-		$days = $customer['paymentTermDays'] ?? null;
-		if (is_numeric($days) === false || (int)$days < 0 || (int)$days > 365) {
-			$days = PaymentTerm::DEFAULT_DAYS;
-		}
+		$days = (new PaymentTerm(appConfig: $this->appConfig))->daysFor(own: ($customer['paymentTermDays'] ?? null));
 
 		return (new DateTimeImmutable((string)$charge['invoiceDate'] . 'T00:00:00Z'))
-			->modify('+' . (int)$days . ' days')
+			->modify('+' . $days . ' days')
 			->format('Y-m-d');
 	}//end dueDateFor()
 
@@ -355,7 +352,7 @@ class InvoiceBatchService implements InvoiceBatchServiceInterface {
 	 *
 	 * @spec openspec/changes/sales-invoice-sending/tasks.md#task-3.3
 	 */
-	public static function buildInvoice(array $batch, array $customer, string $number): array {
+	public function buildInvoice(array $batch, array $customer, string $number): array {
 		$charge = (array)$batch['charge'];
 		$lifecycleState = 'draft';
 		if (($batch['issue'] ?? false) === true) {
@@ -369,7 +366,7 @@ class InvoiceBatchService implements InvoiceBatchServiceInterface {
 				'periodId' => substr((string)$charge['invoiceDate'], 0, 7),
 				'customerId' => self::customerKey(customer: $customer),
 				'invoiceDate' => (string)$charge['invoiceDate'],
-				'dueDate' => self::dueDateFor(charge: $charge, customer: $customer),
+				'dueDate' => $this->dueDateFor(charge: $charge, customer: $customer),
 				'currency' => 'EUR',
 				'lifecycleState' => $lifecycleState,
 				'invoiceType' => 'standard',
@@ -473,7 +470,7 @@ class InvoiceBatchService implements InvoiceBatchServiceInterface {
 	 */
 	private function writeInvoice(array $batch, array $customer, string $number): string {
 		$saved = $this->scoped(schema: 'ARInvoice')->saveObject(
-			self::buildInvoice(batch: $batch, customer: $customer, number: $number)
+			$this->buildInvoice(batch: $batch, customer: $customer, number: $number)
 		);
 		$invoiceId = ObjectIdentifier::resolve(saved: $saved);
 		if ($invoiceId === '') {
@@ -802,10 +799,7 @@ class InvoiceBatchService implements InvoiceBatchServiceInterface {
 	 * @return ObjectServiceInterface
 	 */
 	private function scoped(string $schema): ObjectServiceInterface {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', 'shillinq');
-		if ($register === '') {
-			$register = 'shillinq';
-		}
+		$register = RegisterSlug::fromConfig(config: $this->appConfig);
 
 		return $this->objectService->setRegister($register)->setSchema($schema);
 	}//end scoped()

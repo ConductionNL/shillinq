@@ -56,6 +56,7 @@ use RuntimeException;
  * @uses   \OCA\Shillinq\Request\InvoiceGenerationRequest
  * @uses   \OCA\Shillinq\Service\BillableInvoiceRecords
  * @uses   \OCA\Shillinq\Service\BillableRateService
+ * @uses   \OCA\Shillinq\Service\PaymentTerm
  * @uses   \OCA\Shillinq\Service\BillingModelEngine
  * @uses   \OCA\Shillinq\Service\EffectiveVersionPicker
  * @uses   \OCA\Shillinq\Service\RegisterRecordFinder
