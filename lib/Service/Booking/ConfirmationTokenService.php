@@ -377,6 +377,8 @@ class ConfirmationTokenService implements ConfirmationTokenServiceInterface {
 	 * @param string $appointmentId Appointment id.
 	 *
 	 * @return array<string, mixed>|null OR record (flat array) or NULL.
+	 *
+	 * @spec openspec/changes/bookings-confirm-flow/tasks.md#task-11
 	 */
 	public function findActiveTokenForAppointment(string $appointmentId): ?array {
 		if ($this->settings->isOpenRegisterAvailable() === false) {
