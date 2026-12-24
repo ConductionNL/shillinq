@@ -101,6 +101,7 @@ use OCA\Shillinq\Support\Cents;
  * Books a source document into one balanced, posted GLTransaction.
  *
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) One small mapper per source schema, by design D2.
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) One mapper per source schema (D2), each delegating its rows to a collaborator.
  *
  * @spec openspec/specs/bookkeeping-journal-entries/spec.md
  */
