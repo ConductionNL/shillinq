@@ -204,6 +204,37 @@ function rowsOf(response) {
 	return Array.isArray(rows) ? rows : []
 }
 
+/**
+ * Whether a VAT code is on offer in an administration: active, not reverse-charged, and shared or the administration's own.
+ *
+ * @param {object} code The VAT code.
+ * @param {string} administrationId The line's administration.
+ * @return {boolean} On offer.
+ */
+function vatCodeInScope(code, administrationId) {
+	if (code.active === false || code.reverseCharge === true) {
+		return false
+	}
+	return !code.administrationId || code.administrationId === administrationId
+}
+
+/**
+ * Whether a VAT code can book a line of a direction: zero-rated, or of that direction (or none) with a VAT ledger.
+ *
+ * @param {object} code The VAT code.
+ * @param {string} direction `output` for money in, `input` for money out.
+ * @return {boolean} Bookable.
+ */
+function vatCodeBooksDirection(code, direction) {
+	if (Number(code.rate ?? 0) === 0) {
+		return true
+	}
+	return (
+		(code.direction === direction || code.direction === 'none')
+		&& Boolean(code.ledgerId)
+	)
+}
+
 export default {
 	name: 'BankLineMatchModal',
 	components: {
@@ -331,21 +362,9 @@ export default {
 			const administrationId = this.line?.administrationId ?? ''
 			return this.vatCodes
 				.filter(
-					(code) => code.active !== false && code.reverseCharge !== true,
-				)
-				.filter(
 					(code) =>
-						!code.administrationId
-						|| code.administrationId === administrationId,
-				)
-				.filter(
-					(code) =>
-						code.direction === direction
-						|| code.direction === 'none'
-						|| Number(code.rate ?? 0) === 0,
-				)
-				.filter(
-					(code) => Number(code.rate ?? 0) === 0 || Boolean(code.ledgerId),
+						vatCodeInScope(code, administrationId)
+						&& vatCodeBooksDirection(code, direction),
 				)
 				.map((code) => ({
 					value: code.code,
