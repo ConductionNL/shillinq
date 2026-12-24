@@ -7084,7 +7084,11 @@
         "Low balance": "Low balance",
         "Purchased hours": "Purchased hours",
         "Low-balance threshold (hours)": "Low-balance threshold (hours)",
-        "Opening balance (hours)": "Opening balance (hours)"
+        "Opening balance (hours)": "Opening balance (hours)",
+        "Remaining Hours": "Remaining Hours",
+        "Low Balance": "Low Balance",
+        "Hours left on a prepaid pool: purchasedHours minus the hours of its materialized drawdowns. Negative when more was booked than bought. Empty for a periodic pool.": "Hours left on a prepaid pool: purchasedHours minus the hours of its materialized drawdowns. Negative when more was booked than bought. Empty for a periodic pool.",
+        "True when a prepaid pool's remaining hours are at or below lowBalanceThresholdHours, so the client can be offered a new bundle.": "True when a prepaid pool's remaining hours are at or below lowBalanceThresholdHours, so the client can be offered a new bundle."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"
