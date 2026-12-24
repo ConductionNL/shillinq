@@ -7,7 +7,7 @@
    "customerId": "cust-1",
    "projectId": null,
    "invoiceDate": "2026-03-31",
-   "dueDate": "2026-04-14",
+   "dueDate": "2026-04-30",
    "timeEntryIds": [],
    "expenseIds": [
     "exp-attacker-1"
@@ -43,7 +43,7 @@
    "vatAmount": 115.5,
    "grossAmount": 665.5,
    "currency": "EUR",
-   "paymentTerms": "net 14",
+   "paymentTerms": "net 30",
    "status": "draft",
    "posted": false,
    "obligationId": null,
@@ -59,7 +59,7 @@
      "customerId": "cust-1",
      "projectId": null,
      "invoiceDate": "2026-03-31",
-     "dueDate": "2026-04-14",
+     "dueDate": "2026-04-30",
      "timeEntryIds": [],
      "expenseIds": [
       "exp-attacker-1"
@@ -95,7 +95,7 @@
      "vatAmount": 115.5,
      "grossAmount": 665.5,
      "currency": "EUR",
-     "paymentTerms": "net 14",
+     "paymentTerms": "net 30",
      "status": "draft",
      "posted": false,
      "obligationId": null,
@@ -154,7 +154,7 @@
    "customerId": "cust-1",
    "projectId": null,
    "invoiceDate": "2026-03-31",
-   "dueDate": "2026-04-14",
+   "dueDate": "2026-04-30",
    "timeEntryIds": [],
    "expenseIds": [
     "exp-attacker-1"
@@ -190,7 +190,7 @@
    "vatAmount": 220.5,
    "grossAmount": 1270.49,
    "currency": "EUR",
-   "paymentTerms": "net 14",
+   "paymentTerms": "net 30",
    "status": "draft",
    "posted": false,
    "obligationId": null,
@@ -206,7 +206,7 @@
      "customerId": "cust-1",
      "projectId": null,
      "invoiceDate": "2026-03-31",
-     "dueDate": "2026-04-14",
+     "dueDate": "2026-04-30",
      "timeEntryIds": [],
      "expenseIds": [
       "exp-attacker-1"
@@ -242,7 +242,7 @@
      "vatAmount": 220.5,
      "grossAmount": 1270.49,
      "currency": "EUR",
-     "paymentTerms": "net 14",
+     "paymentTerms": "net 30",
      "status": "draft",
      "posted": false,
      "obligationId": null,
@@ -298,7 +298,7 @@
    "customerId": "cust-1",
    "projectId": null,
    "invoiceDate": "2026-03-31",
-   "dueDate": "2026-04-14",
+   "dueDate": "2026-04-30",
    "timeEntryIds": [],
    "expenseIds": [],
    "meterReadingIds": [],
@@ -332,7 +332,7 @@
    "vatAmount": 472.5,
    "grossAmount": 2722.5,
    "currency": "EUR",
-   "paymentTerms": "net 14",
+   "paymentTerms": "net 30",
    "status": "draft",
    "posted": false,
    "obligationId": null,
@@ -348,7 +348,7 @@
      "customerId": "cust-1",
      "projectId": null,
      "invoiceDate": "2026-03-31",
-     "dueDate": "2026-04-14",
+     "dueDate": "2026-04-30",
      "timeEntryIds": [],
      "expenseIds": [],
      "meterReadingIds": [],
@@ -382,7 +382,7 @@
      "vatAmount": 472.5,
      "grossAmount": 2722.5,
      "currency": "EUR",
-     "paymentTerms": "net 14",
+     "paymentTerms": "net 30",
      "status": "draft",
      "posted": false,
      "obligationId": null,
@@ -440,7 +440,7 @@
    "customerId": "cust-1",
    "projectId": "p-1",
    "invoiceDate": "2026-03-31",
-   "dueDate": "2026-04-14",
+   "dueDate": "2026-04-30",
    "timeEntryIds": [
     "ure-attacker-1"
    ],
@@ -478,7 +478,7 @@
    "vatAmount": 115.5,
    "grossAmount": 665.5,
    "currency": "EUR",
-   "paymentTerms": "net 14",
+   "paymentTerms": "net 30",
    "status": "draft",
    "posted": false,
    "obligationId": null,
@@ -494,7 +494,7 @@
      "customerId": "cust-1",
      "projectId": "p-1",
      "invoiceDate": "2026-03-31",
-     "dueDate": "2026-04-14",
+     "dueDate": "2026-04-30",
      "timeEntryIds": [
       "ure-attacker-1"
      ],
@@ -532,7 +532,7 @@
      "vatAmount": 115.5,
      "grossAmount": 665.5,
      "currency": "EUR",
-     "paymentTerms": "net 14",
+     "paymentTerms": "net 30",
      "status": "draft",
      "posted": false,
      "obligationId": null,
@@ -595,7 +595,7 @@
    "customerId": "cust-1",
    "projectId": null,
    "invoiceDate": "2026-03-31",
-   "dueDate": "2026-04-14",
+   "dueDate": "2026-04-30",
    "timeEntryIds": [
     "ure-attacker-1"
    ],
@@ -627,7 +627,7 @@
    "vatAmount": 420,
    "grossAmount": 2420,
    "currency": "EUR",
-   "paymentTerms": "net 14",
+   "paymentTerms": "net 30",
    "status": "draft",
    "posted": false,
    "obligationId": null,
@@ -643,7 +643,7 @@
      "customerId": "cust-1",
      "projectId": null,
      "invoiceDate": "2026-03-31",
-     "dueDate": "2026-04-14",
+     "dueDate": "2026-04-30",
      "timeEntryIds": [
       "ure-attacker-1"
      ],
@@ -675,7 +675,7 @@
      "vatAmount": 420,
      "grossAmount": 2420,
      "currency": "EUR",
-     "paymentTerms": "net 14",
+     "paymentTerms": "net 30",
      "status": "draft",
      "posted": false,
      "obligationId": null,
@@ -714,7 +714,7 @@
    "customerId": "cust-1",
    "projectId": null,
    "invoiceDate": "2026-03-31",
-   "dueDate": "2026-04-14",
+   "dueDate": "2026-04-30",
    "timeEntryIds": [],
    "expenseIds": [],
    "meterReadingIds": [
@@ -746,7 +746,7 @@
    "vatAmount": 1.05,
    "grossAmount": 6.05,
    "currency": "EUR",
-   "paymentTerms": "net 14",
+   "paymentTerms": "net 30",
    "status": "draft",
    "posted": false,
    "obligationId": null,
@@ -762,7 +762,7 @@
      "customerId": "cust-1",
      "projectId": null,
      "invoiceDate": "2026-03-31",
-     "dueDate": "2026-04-14",
+     "dueDate": "2026-04-30",
      "timeEntryIds": [],
      "expenseIds": [],
      "meterReadingIds": [
@@ -794,7 +794,7 @@
      "vatAmount": 1.05,
      "grossAmount": 6.05,
      "currency": "EUR",
-     "paymentTerms": "net 14",
+     "paymentTerms": "net 30",
      "status": "draft",
      "posted": false,
      "obligationId": null,
@@ -841,7 +841,7 @@
    "customerId": "cust-1",
    "projectId": null,
    "invoiceDate": "2026-03-31",
-   "dueDate": "2026-04-14",
+   "dueDate": "2026-04-30",
    "timeEntryIds": [
     "ure-attacker-1"
    ],
@@ -877,7 +877,7 @@
    "vatAmount": 472.5,
    "grossAmount": 2722.5,
    "currency": "EUR",
-   "paymentTerms": "net 14",
+   "paymentTerms": "net 30",
    "status": "draft",
    "posted": false,
    "obligationId": null,
@@ -893,7 +893,7 @@
      "customerId": "cust-1",
      "projectId": null,
      "invoiceDate": "2026-03-31",
-     "dueDate": "2026-04-14",
+     "dueDate": "2026-04-30",
      "timeEntryIds": [
       "ure-attacker-1"
      ],
@@ -929,7 +929,7 @@
      "vatAmount": 472.5,
      "grossAmount": 2722.5,
      "currency": "EUR",
-     "paymentTerms": "net 14",
+     "paymentTerms": "net 30",
      "status": "draft",
      "posted": false,
      "obligationId": null,
@@ -987,7 +987,7 @@
    "customerId": "cust-1",
    "projectId": null,
    "invoiceDate": "2026-03-31",
-   "dueDate": "2026-04-14",
+   "dueDate": "2026-04-30",
    "timeEntryIds": [
     "ure-attacker-1"
    ],
@@ -1019,7 +1019,7 @@
    "vatAmount": 315,
    "grossAmount": 1815,
    "currency": "EUR",
-   "paymentTerms": "net 14",
+   "paymentTerms": "net 30",
    "status": "draft",
    "posted": false,
    "obligationId": null,
@@ -1035,7 +1035,7 @@
      "customerId": "cust-1",
      "projectId": null,
      "invoiceDate": "2026-03-31",
-     "dueDate": "2026-04-14",
+     "dueDate": "2026-04-30",
      "timeEntryIds": [
       "ure-attacker-1"
      ],
@@ -1067,7 +1067,7 @@
      "vatAmount": 315,
      "grossAmount": 1815,
      "currency": "EUR",
-     "paymentTerms": "net 14",
+     "paymentTerms": "net 30",
      "status": "draft",
      "posted": false,
      "obligationId": null,
@@ -1106,7 +1106,7 @@
    "customerId": "cust-1",
    "projectId": "p-1",
    "invoiceDate": "2026-03-31",
-   "dueDate": "2026-04-14",
+   "dueDate": "2026-04-30",
    "timeEntryIds": [
     "ure-attacker-1"
    ],
@@ -1144,7 +1144,7 @@
    "vatAmount": 115.5,
    "grossAmount": 665.5,
    "currency": "EUR",
-   "paymentTerms": "net 14",
+   "paymentTerms": "net 30",
    "status": "posted",
    "posted": true,
    "obligationId": "obligation-4",
@@ -1160,7 +1160,7 @@
      "customerId": "cust-1",
      "amount": 665.5,
      "currency": "EUR",
-     "dueDate": "2026-04-14",
+     "dueDate": "2026-04-30",
      "status": "open",
      "id": "obligation-4"
     }
@@ -1203,7 +1203,7 @@
      "customerId": "cust-1",
      "projectId": "p-1",
      "invoiceDate": "2026-03-31",
-     "dueDate": "2026-04-14",
+     "dueDate": "2026-04-30",
      "timeEntryIds": [
       "ure-attacker-1"
      ],
@@ -1241,7 +1241,7 @@
      "vatAmount": 115.5,
      "grossAmount": 665.5,
      "currency": "EUR",
-     "paymentTerms": "net 14",
+     "paymentTerms": "net 30",
      "status": "posted",
      "posted": true,
      "obligationId": "obligation-4",

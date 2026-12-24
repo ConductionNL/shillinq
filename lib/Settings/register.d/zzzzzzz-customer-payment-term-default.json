@@ -4,7 +4,7 @@
     "spdx-copyright": "2026 Conduction B.V.",
     "change": "payment-term-default-14",
     "adr": "ADR-037 modular register fragment: never edit shillinq_register.json or other fragments. ADR-031: a customer's payment term is plain data with a default.",
-    "description": "A new customer is due 14 days after the invoice date unless it carries its own term: CustomerMaster.paymentTermDays defaults to 14 (was 30), the same number every invoice path falls back to for a customer without a term (PaymentTerm::DEFAULT_DAYS in lib/Service/PaymentTerm.php). Moves CustomerMaster to 0.10.0, after zzzzz-accounting-source-refs (0.9.0).",
+    "description": "A customer without its own term is due the default payment term, the app setting default_payment_term_days (30 when unset), read by PaymentTerm in lib/Service/PaymentTerm.php. The schema default stays 30, the product default, as the merged earlier fragment sets it; this fragment no longer moves it to 14. Moves CustomerMaster to 0.10.0, after zzzzz-accounting-source-refs (0.9.0).",
     "spec": "openspec/changes/payment-term-default-14/specs/bookkeeping-accounts-receivable-core/spec.md"
   },
   "components": {
@@ -16,10 +16,9 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 365,
-            "default": 14,
             "title": "Payment term (days)",
             "description": "How many days after the invoice date an invoice for this customer is due. A new invoice takes its due date from it.",
-            "example": 14
+            "example": 30
           }
         }
       }
