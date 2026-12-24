@@ -23,6 +23,8 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Service\Ledger\Booking;
 
 use OCA\Shillinq\Service\Ledger\Booking\BookingJournal;
+use OCA\Shillinq\Service\Ledger\Booking\BookingType;
+use OCA\Shillinq\Service\Ledger\Booking\JournalBalance;
 use OCA\Shillinq\Service\Ledger\Booking\StatedVatAllocation;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -34,9 +36,9 @@ use PHPUnit\Framework\TestCase;
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
 #[CoversClass(StatedVatAllocation::class)]
-#[UsesClass(\OCA\Shillinq\Service\Ledger\Booking\BookingJournal::class)]
-#[UsesClass(\OCA\Shillinq\Service\Ledger\Booking\BookingType::class)]
-#[UsesClass(\OCA\Shillinq\Service\Ledger\Booking\JournalBalance::class)]
+#[UsesClass(BookingJournal::class)]
+#[UsesClass(BookingType::class)]
+#[UsesClass(JournalBalance::class)]
 final class StatedVatAllocationTest extends TestCase {
 
 	/**
@@ -115,5 +117,15 @@ final class StatedVatAllocationTest extends TestCase {
 
 		$this->assertSame(129, $vat);
 		$this->assertSame(['ar', 'debit', 745], [end($booked)['ledgerId'], end($booked)['side'], end($booked)['amount']]);
+	}
+
+	/**
+	 * Tariffs that share a code add up; a tariff the split does not name adds nothing.
+	 *
+	 * @return void
+	 */
+	public function testPerCodeAddsTheTariffsOfOneCode(): void {
+		$codes = ['high' => 'h', 'eu-services' => 'h', 'low' => 'l', 'zero' => 'z'];
+		$this->assertSame(['h' => 2150, 'l' => 90, 'z' => 0], StatedVatAllocation::perCode($codes, ['high' => 2100, 'eu-services' => 50.0, 'low' => 90]));
 	}
 }

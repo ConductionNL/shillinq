@@ -86,7 +86,8 @@ final class JournalPostingRows {
 	}//end row()
 
 	/**
-	 * A generated VAT line with its account number, label and the stamp of its code's tariff.
+	 * A generated VAT line with its account number, label and the stamp of its code's tariff; a reverse charge's
+	 * owed line (on the code's `reverseChargeLedgerId`) is stamped in the box of the tariff that owes it.
 	 *
 	 * @param array<string,mixed> $line A VAT line: `ledgerId`, `side`, `amount`, `vatCode`.
 	 *
@@ -97,9 +98,11 @@ final class JournalPostingRows {
 		assert($ledgers instanceof AccountLedgers);
 		$code    = (array) ($this->context['codes'][(string) ($line['vatCode'] ?? '')] ?? []);
 		$tariff  = (string) ($code['tariffCode'] ?? '');
-		$stamp   = $this->stamper->stamp(code: $tariff, kind: 'vat', purchase: (($code['direction'] ?? '') === 'input'));
 		$named   = ['accountNumber' => $ledgers->accountNumberOf(ledgerId: (string) $line['ledgerId']), 'description' => $this->context['label'].' VAT'];
+		if (($code['reverseChargeLedgerId'] ?? null) === $line['ledgerId']) {
+			return $line + ['description' => $this->context['label'].' reverse-charged VAT owed'] + $named + $this->stamper->stampOwed(code: $tariff);
+		}
 
-		return $line + $named + $stamp;
+		return $line + $named + $this->stamper->stamp(code: $tariff, kind: 'vat', purchase: (($code['direction'] ?? '') === 'input'));
 	}//end vatRow()
 }//end class

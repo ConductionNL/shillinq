@@ -28,6 +28,7 @@ use OCA\Shillinq\Service\Ledger\Booking\AccountLedgers;
 use OCA\Shillinq\Service\Ledger\Booking\BookingConfiguration;
 use OCA\Shillinq\Service\Ledger\Booking\BookingJournal;
 use OCA\Shillinq\Service\Ledger\Booking\JournalPostingRows;
+use OCA\Shillinq\Service\Ledger\Booking\JournalPostings;
 use OCA\Shillinq\Service\Ledger\Booking\SalesInvoiceBooking;
 use OCA\Shillinq\Service\Ledger\Booking\SalesInvoiceJournalPosting;
 use OCA\Shillinq\Service\Ledger\Booking\StatedVatAllocation;
@@ -53,6 +54,7 @@ use ReflectionMethod;
 #[CoversClass(JournalPostingRows::class)]
 #[CoversClass(BookingConfiguration::class)]
 #[CoversClass(AccountLedgers::class)]
+#[CoversClass(JournalPostings::class)]
 #[UsesClass(SalesInvoiceBooking::class)]
 #[UsesClass(BookingJournal::class)]
 #[UsesClass(StatedVatAllocation::class)]
@@ -187,7 +189,7 @@ final class SalesInvoiceJournalPostingTest extends TestCase {
 		$appConfig->method('getValueString')->willReturnCallback(static fn (string $app, string $key, string $default = ''): string => $default);
 		$action = new MaterialiseGlTransactionAction(self::objects(), $appConfig, $this->createMock(LoggerInterface::class));
 
-		return (new ReflectionMethod($action, 'arInvoicePosting'))->invoke($action, $invoice, ['sourceId' => 'inv-1', 'booking' => $booking]);
+		return (new ReflectionMethod($action, 'declaredPosting'))->invoke($action, $invoice, ['schema' => 'ARInvoice', 'sourceId' => 'inv-1', 'booking' => $booking]);
 	}
 
 	/**

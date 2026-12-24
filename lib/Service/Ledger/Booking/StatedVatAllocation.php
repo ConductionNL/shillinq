@@ -58,6 +58,25 @@ final class StatedVatAllocation {
 	}//end allocate()
 
 	/**
+	 * Each code's share of a VAT split made per tariff: the tariffs a code applies, added up.
+	 *
+	 * @param array<string,string>   $codes The VAT code per tariff.
+	 * @param array<string,int|float> $split The VAT per tariff, in cents.
+	 *
+	 * @return array<string,int> The VAT per code, in cents.
+	 *
+	 * @spec openspec/changes/ledger-booking-types/tasks.md#task-8
+	 */
+	public static function perCode(array $codes, array $split): array {
+		$perCode = [];
+		foreach ($codes as $tariff => $code) {
+			$perCode[$code] = (($perCode[$code] ?? 0) + (int) ($split[$tariff] ?? 0));
+		}
+
+		return $perCode;
+	}//end perCode()
+
+	/**
 	 * The positions of the lines of each VAT code, in booking order.
 	 *
 	 * @param array<int,array<string,mixed>> $lines The booked lines.

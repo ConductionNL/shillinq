@@ -78,6 +78,10 @@ shillinq's own documents already post a separate VAT line (`MaterialiseGlTransac
 
 An invoice without lines has a VAT amount but no line that names a tariff, so no VAT code follows from it. It books its net as one line and takes the code from the invoice's own VAT breakdown when that has exactly one group. With none or several groups and a VAT amount, the booking is refused naming the invoice. A code is never guessed (for example the high rate), because the code decides the VAT return box and a wrong box misstates the return. An invoice without lines and without VAT needs no code.
 
+### D8c. A receipt's VAT has no code until a receipt names a tariff
+
+A receipt states a VAT amount but no tariff or rate, so no VAT code follows from it, and D8a forbids guessing one. An expense claim on the journal path therefore books a receipt's deductible VAT as a line of its own on the input VAT ledger, exactly as `ExpenseClaimPosting` does today. Finding: that line carries no VAT stamp, so receipt VAT does not reach box 5b of the VAT return from the books. Fixing it needs a tariff on the receipt (captured or picked), which is a change of the expenses capability, not of this one.
+
 ### D8b. Foreign currency is converted after the journal
 
 A booking is built and balanced in the invoice's own currency. Converting to the administration's base currency stays the existing step after it (`bookAtRate`: per line at the typed or booking-date rate, with the rate snapshot and the balance check in base). So the booking types do not learn about rates, and FX keeps one home.
