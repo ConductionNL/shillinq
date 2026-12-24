@@ -50,14 +50,14 @@ use OCA\OpenRegister\Contract\ObjectSaveOptions as PublishedObjectSaveOptions;
  * The refusals, warnings and unwinding of ImportPosting.
  *
  * @covers \OCA\Shillinq\Service\Import\ImportPosting
+ * @covers \OCA\Shillinq\Service\Import\ImportBookingEntries
+ * @covers \OCA\Shillinq\Service\Import\LedgerAccountIndex
  * @uses   \OCA\Shillinq\Service\Import\ImportPostingPayloads
  * @uses   \OCA\Shillinq\Service\Import\SourceRefLedger
  * @uses   \OCA\Shillinq\Service\Lifecycle\ObjectTransitionRunner
  * @uses   \OCA\Shillinq\Util\ObjectIdentifier
  * @uses   \OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub
  * @uses   \OCA\Shillinq\Tests\Unit\Service\Support\ObjectEntityStub
- * @uses   \OCA\Shillinq\Service\Import\ImportBookingEntries
- * @uses   \OCA\Shillinq\Service\Import\LedgerAccountIndex
  * @uses   \OCA\Shillinq\Service\Ledger\Booking\BookingJournal
  * @uses   \OCA\Shillinq\Service\Ledger\Booking\BookingType
  * @uses   \OCA\Shillinq\Service\Ledger\Booking\JournalBalance
