@@ -62,6 +62,8 @@ final class PeppolBisOrderMapper {
 	 * @param PeppolOrderEnvelope $envelope The buyer, the supplier and the issue date.
 	 *
 	 * @return string The UBL 2.1 Order XML document.
+	 *
+	 * @spec openspec/specs/bookkeeping-purchase-order-3way/spec.md#req-po3w-002
 	 */
 	public function toUblOrderXml(array $purchaseOrder, PeppolOrderEnvelope $envelope): string {
 		$currency = (string)($purchaseOrder['currency'] ?? 'EUR');
