@@ -39,6 +39,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(LedgerAccountIndex::class)]
 #[UsesClass(\OCA\Shillinq\Service\Import\ImportPostingPayloads::class)]
 #[UsesClass(\OCA\Shillinq\Service\Import\SourceRefLedger::class)]
+#[UsesClass(\OCA\Shillinq\Service\Ledger\Booking\BookingConfiguration::class)]
 #[UsesClass(\OCA\Shillinq\Service\Ledger\Booking\BookingJournal::class)]
 #[UsesClass(\OCA\Shillinq\Service\Ledger\Booking\BookingType::class)]
 #[UsesClass(\OCA\Shillinq\Service\Ledger\Booking\JournalBalance::class)]
