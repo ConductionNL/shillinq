@@ -437,18 +437,101 @@ class VATReturnService implements VATReturnServiceInterface {
 	 * @return array{declarationsByKey:array<string,array<string,mixed>>,totalVATCollectedCt:int,totalVATPaidCt:int,totalTaxableCt:int,lineNumber:int}
 	 */
 	private function scanRubrieken(array $window): array {
-		['administrationId' => $administrationId, 'startDate' => $startDate, 'endDate' => $endDate] = $window;
 		// REQ-TVRB-003: the representative of a VAT fiscal unity reads the lines of every member too.
-		$unity = $this->unityResolver()->covering(administrationId: $administrationId, startDate: $startDate, endDate: $endDate);
-		$administrationIds = [$administrationId];
-		if (($unity['role'] ?? null) === VatFiscalUnityResolver::ROLE_REPRESENTATIVE) {
-			$administrationIds = ($unity['administrationIds'] ?? $administrationIds);
+		$unity = $this->unityResolver()->covering(
+			administrationId: $window['administrationId'],
+			startDate: $window['startDate'],
+			endDate: $window['endDate']
+		);
+		$administrationIds = $this->scannedAdministrationIds(administrationId: $window['administrationId'], unity: $unity);
+
+		$scan = $this->emptyScan(administrationIds: $administrationIds);
+		$stampedLines = $this->collectScanInputs(scan: $scan, window: $window);
+		foreach ($stampedLines as $line) {
+			$this->scanLine(scan: $scan, line: $line);
 		}
 
-		$transactions = [];
+		return $this->scanResult(scan: $scan, unity: $unity);
+
+	}//end scanRubrieken()
+
+	/**
+	 * The result of a finished scan: the boxes in key order with settled
+	 * rates, the totals and the member subtotals.
+	 *
+	 * @param array<string, mixed>      $scan  The finished scan state.
+	 * @param array<string, mixed>|null $unity The fiscal unity covering the return, if any.
+	 *
+	 * @return array<string, mixed> The scanRubrieken() result.
+	 */
+	private function scanResult(array $scan, ?array $unity): array {
+		ksort($scan['declarationsByKey']);
+
+		return [
+			'declarationsByKey' => $this->settleBoxRates(declarationsByKey: $scan['declarationsByKey']),
+			'totalVATCollectedCt' => $scan['totals']['collected'],
+			'totalVATPaidCt' => $scan['totals']['paid'],
+			'totalTaxableCt' => $scan['totals']['taxable'],
+			'lineNumber' => $scan['lineNumber'],
+			'memberSubtotals' => $this->memberSubtotals(unity: $unity, byAdministration: $scan['byAdministration']),
+		];
+
+	}//end scanResult()
+
+	/**
+	 * The administrations a return scans: the representative of a VAT fiscal
+	 * unity scans every member (REQ-TVRB-003), any other administration only itself.
+	 *
+	 * @param string                    $administrationId The administration the return is for.
+	 * @param array<string, mixed>|null $unity            The fiscal unity covering it, if any.
+	 *
+	 * @return array<int, string> The administration ids to scan.
+	 */
+	private function scannedAdministrationIds(string $administrationId, ?array $unity): array {
+		if (($unity['role'] ?? null) === VatFiscalUnityResolver::ROLE_REPRESENTATIVE) {
+			return ($unity['administrationIds'] ?? [$administrationId]);
+		}
+
+		return [$administrationId];
+
+	}//end scannedAdministrationIds()
+
+	/**
+	 * The empty running state of a scan over the given administrations.
+	 *
+	 * @param array<int, string> $administrationIds The administrations scanned.
+	 *
+	 * @return array<string, mixed> The scan state.
+	 */
+	private function emptyScan(array $administrationIds): array {
+		$zero = ['collected' => 0, 'paid' => 0, 'taxable' => 0];
+
+		return [
+			'administrationIds' => $administrationIds,
+			'transactions' => [],
+			'tariffs' => new VatLineStamper(objectService: $this->objectService, register: $this->register()),
+			'boxes' => new VatReturnBox(),
+			'declarationsByKey' => [],
+			'totals' => $zero,
+			'byAdministration' => array_fill_keys($administrationIds, $zero),
+			'lineNumber' => 0,
+		];
+
+	}//end emptyScan()
+
+	/**
+	 * Read the booked transactions of every scanned administration into the
+	 * scan, and return their stamped lines, each tagged with its administration.
+	 *
+	 * @param array<string, mixed>                                                 $scan   The scan state (receives the transactions).
+	 * @param array{administrationId: string, startDate: string, endDate: string} $window The period window.
+	 *
+	 * @return array<int, array<string, mixed>> The stamped lines, in administration order.
+	 */
+	private function collectScanInputs(array &$scan, array $window): array {
 		$stampedLines = [];
-		foreach ($administrationIds as $scanned) {
-			$transactions += $this->fetchBookedTransactions(span: ['administrationId' => $scanned] + $window);
+		foreach ($scan['administrationIds'] as $scanned) {
+			$scan['transactions'] += $this->fetchBookedTransactions(span: ['administrationId' => $scanned] + $window);
 			$stampedLines = array_merge(
 				$stampedLines,
 				array_map(
@@ -458,71 +541,112 @@ class VATReturnService implements VATReturnServiceInterface {
 			);
 		}
 
-		$tariffs = new VatLineStamper(objectService: $this->objectService, register: $this->register());
-		$boxes = new VatReturnBox();
+		return $stampedLines;
 
-		$declarationsByKey = [];
-		$totals = ['collected' => 0, 'paid' => 0, 'taxable' => 0];
-		$byAdministration = array_fill_keys($administrationIds, ['collected' => 0, 'paid' => 0, 'taxable' => 0]);
-		$lineNumber = 0;
+	}//end collectScanInputs()
 
-		foreach ($stampedLines as $line) {
-			$transactionId = (string)($line['transactionId'] ?? '');
-			if (isset($transactions[$transactionId]) === false) {
-				continue;
-			}
+	/**
+	 * Add one stamped line of a booked transaction to its box, the totals and
+	 * its administration's subtotal; a line of an unbooked transaction is skipped.
+	 *
+	 * @param array<string, mixed> $scan The scan state.
+	 * @param array<string, mixed> $line The stamped line.
+	 *
+	 * @return void
+	 */
+	private function scanLine(array &$scan, array $line): void {
+		$transactionId = (string)($line['transactionId'] ?? '');
+		if (isset($scan['transactions'][$transactionId]) === false) {
+			return;
+		}
 
-			$source = (string)$line['administrationId'];
+		$facts = $this->lineFacts(scan: $scan, line: $line);
+		$box = $facts['box'];
 
-			$box = (string)$line['vatReturnBox'];
-			$type = $boxes->type(box: $box);
-			$cents = $boxes->bookedCents(line: $line, box: $box);
-			$code = (string)($line['vatTariffCode'] ?? '');
-			$taxRate = ($tariffs->ratePercentage(code: $code) ?? 0.0);
+		$scan['declarationsByKey'][$box] ??= $this->emptyDeclaration(type: $facts['type'], taxRate: $facts['taxRate'], box: $box);
+		$scan['declarationsByKey'][$box]['rates'][number_format($facts['taxRate'], 2, '.', '')] = $facts['taxRate'];
+		$scan['declarationsByKey'][$box]['totalVATAmountCents'] += $facts['vatCt'];
+		$scan['declarationsByKey'][$box]['totalTaxableCents'] += $facts['baseCt'];
+		$scan['declarationsByKey'][$box]['lineCount']++;
 
-			[$vatCt, $baseCt] = $this->splitBookedCents(line: $line, cents: $cents);
+		$scan['lineNumber']++;
+		$this->addToTotals(scan: $scan, facts: $facts);
 
-			$declarationsByKey[$box] ??= $this->emptyDeclaration(type: $type, taxRate: $taxRate, box: $box);
+		$scan['declarationsByKey'][$box]['pendingLines'][] = $this->pendingLine(scan: $scan, facts: $facts);
 
-			$declarationsByKey[$box]['rates'][number_format($taxRate, 2, '.', '')] = $taxRate;
-			$declarationsByKey[$box]['totalVATAmountCents'] += $vatCt;
-			$declarationsByKey[$box]['totalTaxableCents'] += $baseCt;
-			$declarationsByKey[$box]['lineCount']++;
+	}//end scanLine()
 
-			$lineNumber++;
-			$totals['taxable'] += $baseCt;
-			$totals[$boxes->totalOf(box: $box)] += $vatCt;
-			$byAdministration[$source]['taxable'] += $baseCt;
-			$byAdministration[$source][$boxes->totalOf(box: $box)] += $vatCt;
-
-			$declarationsByKey[$box]['pendingLines'][] = [
-				'lineNumber' => $lineNumber,
-				'returnBox' => $box,
-				'glAccountNumber' => (string)($line['accountNumber'] ?? ''),
-				'glTransactionId' => $transactionId,
-				'type' => $type,
-				'taxableAmount' => $this->fromCents(cents: $baseCt),
-				'taxRate' => $taxRate,
-				'vatAmount' => $this->fromCents(cents: $vatCt),
-				'description' => (string)($line['description'] ?? ($transactions[$transactionId]['description'] ?? '')),
-				'reverseChargeApplicable' => $tariffs->isReverseCharge(code: $code),
-				'sourceAdministrationId' => $source,
-			];
-		}//end foreach
-
-		ksort($declarationsByKey);
-		$declarationsByKey = $this->settleBoxRates(declarationsByKey: $declarationsByKey);
+	/**
+	 * The box, type, rate and booked cents of one stamped line.
+	 *
+	 * @param array<string, mixed> $scan The scan state.
+	 * @param array<string, mixed> $line The stamped line.
+	 *
+	 * @return array<string, mixed> The line with box, type, code, taxRate, vatCt and baseCt added.
+	 */
+	private function lineFacts(array $scan, array $line): array {
+		$box = (string)$line['vatReturnBox'];
+		$code = (string)($line['vatTariffCode'] ?? '');
+		[$vatCt, $baseCt] = $this->splitBookedCents(line: $line, cents: $scan['boxes']->bookedCents(line: $line, box: $box));
 
 		return [
-			'declarationsByKey' => $declarationsByKey,
-			'totalVATCollectedCt' => $totals['collected'],
-			'totalVATPaidCt' => $totals['paid'],
-			'totalTaxableCt' => $totals['taxable'],
-			'lineNumber' => $lineNumber,
-			'memberSubtotals' => $this->memberSubtotals(unity: $unity, byAdministration: $byAdministration),
+			'line' => $line,
+			'box' => $box,
+			'type' => $scan['boxes']->type(box: $box),
+			'code' => $code,
+			'taxRate' => ($scan['tariffs']->ratePercentage(code: $code) ?? 0.0),
+			'vatCt' => $vatCt,
+			'baseCt' => $baseCt,
 		];
 
-	}//end scanRubrieken()
+	}//end lineFacts()
+
+	/**
+	 * Add a line's base and VAT to the return totals and to its administration's subtotal.
+	 *
+	 * @param array<string, mixed> $scan  The scan state.
+	 * @param array<string, mixed> $facts The line facts from lineFacts().
+	 *
+	 * @return void
+	 */
+	private function addToTotals(array &$scan, array $facts): void {
+		$total = $scan['boxes']->totalOf(box: $facts['box']);
+		$source = (string)$facts['line']['administrationId'];
+
+		$scan['totals']['taxable'] += $facts['baseCt'];
+		$scan['totals'][$total] += $facts['vatCt'];
+		$scan['byAdministration'][$source]['taxable'] += $facts['baseCt'];
+		$scan['byAdministration'][$source][$total] += $facts['vatCt'];
+
+	}//end addToTotals()
+
+	/**
+	 * The pending VAT return line for one scanned ledger line.
+	 *
+	 * @param array<string, mixed> $scan  The scan state.
+	 * @param array<string, mixed> $facts The line facts from lineFacts().
+	 *
+	 * @return array<string, mixed> The pending line.
+	 */
+	private function pendingLine(array $scan, array $facts): array {
+		$line = $facts['line'];
+		$transactionId = (string)($line['transactionId'] ?? '');
+
+		return [
+			'lineNumber' => $scan['lineNumber'],
+			'returnBox' => $facts['box'],
+			'glAccountNumber' => (string)($line['accountNumber'] ?? ''),
+			'glTransactionId' => $transactionId,
+			'type' => $facts['type'],
+			'taxableAmount' => $this->fromCents(cents: $facts['baseCt']),
+			'taxRate' => $facts['taxRate'],
+			'vatAmount' => $this->fromCents(cents: $facts['vatCt']),
+			'description' => (string)($line['description'] ?? ($scan['transactions'][$transactionId]['description'] ?? '')),
+			'reverseChargeApplicable' => $scan['tariffs']->isReverseCharge(code: $facts['code']),
+			'sourceAdministrationId' => (string)$line['administrationId'],
+		];
+
+	}//end pendingLine()
 
 	/**
 	 * The subtotal per administration of a fiscal unity's return, the
