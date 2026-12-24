@@ -1,0 +1,101 @@
+{
+  "change": "tax-cbcr-and-pillar2-returns",
+  "project": "shillinq",
+  "repo": "ConductionNL/shillinq",
+  "base_branch": "main",
+  "tracking_issue": 4231,
+  "feature_branch": "feature/4231/tax-cbcr-and-pillar2-returns",
+  "created": "2026-12-24",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "1.1 Add `lib/Settings/register.d/tax-cbcr-and-pillar2-returns.json` (ADR-037 fragment, never the monolith): on `GroupEntityRegistry` `administrationId`, `tin`, `tinIssuedBy`, `address`, `incorporationCountry`, `bizActivi",
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "title": "1.2 Add a repair step that maps `mainBusinessActivity` into `bizActivities` and fills `tin` from the linked administration's `rsin`, with an `info.xml` version bump (REQ-CBC-002). Verify: PHPUnit; the repair run twice ch",
+      "status": "done"
+    },
+    {
+      "id": 3,
+      "title": "2.1 Fetch the OECD CbC XML Schema v2.0 package (`CbcXML_v2.0.xsd`, `oecdcbctypes_v5.0.xsd`, `isocbctypes_v1.1.xsd`) and the GIR XML Schema package published with the January 2025 user guide (doi 10.1787/c594935a-en) from",
+      "status": "pending"
+    },
+    {
+      "id": 4,
+      "title": "3.1 Add `lib/Service/Cbcr/GroupScopeService.php` with `assess(upeId, fiscalYear)` per design D1: revenue from `ConsolidatedIncomeStatement` else entered, the one-year CbC rule, the two-in-four Pillar Two rule, the three ",
+      "status": "done"
+    },
+    {
+      "id": 5,
+      "title": "3.2 Add `lib/BackgroundJob/GroupScopeAssessmentJob.php` (weekly `TimedJob`) and the owner notification on a changed outcome, registered in `info.xml` (REQ-CBC-001). Verify: PHPUnit with the real `INotificationManager` in",
+      "status": "done"
+    },
+    {
+      "id": 6,
+      "title": "3.3 Add `lib/Service/Cbcr/CbcrFiguresService.php` with `readFromBooks(entityId, fiscalYear)` and `summarise(upeId, fiscalYear)` per design D2: the figure table, related-party resolution through `counterpartyRefs` and `In",
+      "status": "done"
+    },
+    {
+      "id": 7,
+      "title": "3.4 Add `lib/Service/Cbcr/Pillar2SafeHarbourService.php` per design D4: the three tests with the 15/16/17% steps and the 2026/2028 window, draft computations for jurisdictions that pass none, the NL QDMTT return with amo",
+      "status": "done"
+    },
+    {
+      "id": 8,
+      "title": "4.1 Add `lib/Reporting/Generator/CbcXmlGenerator.php` (`ReportGeneratorInterface`, type `cbc-report`) per design D3 with `DOMDocument::schemaValidate()` against the bundled set, no storage on failure, errors into `lastVa",
+      "status": "done"
+    },
+    {
+      "id": 9,
+      "title": "4.2 Add corrections to the CbC generator: `CBC402`, `OECD2` with `CorrDocRefId` for changed records only, `DocRefId` kept per record (REQ-CBC-013). Verify: PHPUnit for a one-jurisdiction correction validating against the",
+      "status": "done"
+    },
+    {
+      "id": 10,
+      "title": "4.3 Add `lib/Reporting/Generator/GirXmlGenerator.php` (type `globe-information-return`) per design D5: FilingInfo with the Dutch TIN rule (RSIN padded, `issuedBy` NL, `GIR3001`), CorporateStructure, Summary and Jurisdict",
+      "status": "done"
+    },
+    {
+      "id": 11,
+      "title": "4.4 Map the JurisdictionSection of a computed jurisdiction to the GIR schema's `GLoBETax` (ETR computation per jurisdiction and per constituent entity, the QDMTT for NL), so a group with a computed jurisdiction gets a va",
+      "status": "done"
+    },
+    {
+      "id": 12,
+      "title": "5.1 Add `lib/Standards/Checks/CbcrChecks.php` and `GirChecks.php` with the checks and severities of design D7, registered with `RuleEngine`; make Generate XML refuse on a failing blocking check, naming it (REQ-CBC-012). ",
+      "status": "done"
+    },
+    {
+      "id": 13,
+      "title": "5.2 Add `canSubmitCbcrReturn` and `canApproveGir` to `CbcrPillar2Guard` as the `requires` of `CbcrReturn.submit` and `GlobeInformationReturn.approve`, failing closed (REQ-CBC-012). Verify: PHPUnit with the real guard and",
+      "status": "done"
+    },
+    {
+      "id": 14,
+      "title": "6.1 Add `src/manifest.d/tax-cbcr-and-pillar2-returns.json` with the Group entities index and detail (tabs Figures, Scope, Account mapping, Audit trail; actions Assess scope, Read figures from the books, Enter figures, Im",
+      "status": "done"
+    },
+    {
+      "id": 15,
+      "title": "6.2 Add the Country-by-country reports index and detail (tabs Jurisdictions, Entities, Reconciliation, Checks, Files; actions Prepare from the books, Generate XML, Mark reconciled, Mark submitted with reference, Create c",
+      "status": "done"
+    },
+    {
+      "id": 16,
+      "title": "6.3 Add the Minimum tax returns index and detail (tabs Safe harbour, Computations, QDMTT, Checks, Files; actions Run safe harbour tests, Generate XML, Approve, Mark submitted), with the line \"GloBE adjustments are entere",
+      "status": "done"
+    },
+    {
+      "id": 17,
+      "title": "7.1 Dutch and English strings for every label, action, check message and tab, and a user page under `docs/` on preparing and filing the CbC report and the minimum tax return, naming what the GIR does not cover yet (REQ-C",
+      "status": "done"
+    },
+    {
+      "id": 18,
+      "title": "7.2 Point the matrix row `tax-cbcr` at this change with evidence from the merged code, and set its state when the pages are reachable (REQ-CBC-011). Verify: `python3 -m json.tool openspec/parity/capabilities.json`.",
+      "status": "done"
+    }
+  ]
+}
