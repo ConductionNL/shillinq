@@ -129,6 +129,8 @@ error in the check refuses the transition.
 - WHEN it is certified
 - THEN the certification is refused
 
+@e2e exclude covered by tests/Unit/Lifecycle/EuFondsenGuardsTest.php::testDocumentWithoutHashCannotCertify (phpunit)
+
 ### Requirement: A procurement-bound expenditure needs its procurement dossier (REQ-EUF-005)
 
 `EligibilityRule` SHALL carry the procurement thresholds for central and decentral

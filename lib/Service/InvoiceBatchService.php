@@ -81,11 +81,6 @@ class InvoiceBatchService implements InvoiceBatchServiceInterface {
 	public const OUTCOME_FAILED = 'failed';
 
 	/**
-	 * The payment term when a customer carries none (the schema default).
-	 */
-	private const DEFAULT_TERM_DAYS = 30;
-
-	/**
 	 * The shape of a batch reference and an administration id.
 	 */
 	private const ID_PATTERN = '/^[A-Za-z0-9_.\-]{1,64}$/';
@@ -326,7 +321,7 @@ class InvoiceBatchService implements InvoiceBatchServiceInterface {
 
 		$days = $customer['paymentTermDays'] ?? null;
 		if (is_numeric($days) === false || (int)$days < 0 || (int)$days > 365) {
-			$days = self::DEFAULT_TERM_DAYS;
+			$days = PaymentTerm::DEFAULT_DAYS;
 		}
 
 		return (new DateTimeImmutable((string)$charge['invoiceDate'] . 'T00:00:00Z'))

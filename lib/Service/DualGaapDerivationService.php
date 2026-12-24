@@ -39,10 +39,9 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Service;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Shillinq\Kernel\Contracts\DualGaapDerivationServiceInterface;
-use OCA\Shillinq\Support\RegisterSlug;
 use OCA\Shillinq\Util\ObjectIdentifier;
+use OCA\Shillinq\Support\SavesRegisterRows;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -54,6 +53,8 @@ use OCA\Shillinq\Support\Cents;
  * @spec openspec/changes/archive/2026-11-24-reporting-ifrs-calculations/tasks.md#task-1.1
  */
 class DualGaapDerivationService implements DualGaapDerivationServiceInterface {
+
+	use SavesRegisterRows;
 
 	/**
 	 * Dutch GAAP framework identifier.
@@ -454,64 +455,4 @@ class DualGaapDerivationService implements DualGaapDerivationServiceInterface {
 			return null;
 		}
 	}//end find()
-
-	/**
-	 * Rows of a schema matching filters, as arrays.
-	 *
-	 * @param string               $schema  The schema slug.
-	 * @param array<string, mixed> $filters The filters.
-	 *
-	 * @return array<int, array<string, mixed>>
-	 */
-	private function rows(string $schema, array $filters): array {
-		$found = $this->objectService->setRegister($this->register())->setSchema($schema)->findAll(['filters' => $filters]);
-		$rows = [];
-		foreach ((array)($found['results'] ?? $found) as $row) {
-			if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
-				$row = $row->jsonSerialize();
-			}
-
-			if (is_array($row) === true) {
-				$rows[] = $row;
-			}
-		}
-
-		return $rows;
-	}//end rows()
-
-	/**
-	 * Save one object and return it as an array.
-	 *
-	 * @param string               $schema The schema slug.
-	 * @param array<string, mixed> $data   The object.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function save(string $schema, array $data): array {
-		$id = (string)($data['id'] ?? ($data['@self']['id'] ?? ''));
-		$uuid = null;
-		if ($id !== '') {
-			$uuid = $id;
-		}
-
-		$saved = $this->objectService->setRegister($this->register())->setSchema($schema)->saveObject(
-			object: $data,
-			options: new ObjectSaveOptions(uuid: $uuid)
-		);
-		$out = $saved->jsonSerialize();
-		if (is_array($out) === false) {
-			return [];
-		}
-
-		return $out;
-	}//end save()
-
-	/**
-	 * The register slug.
-	 *
-	 * @return string
-	 */
-	private function register(): string {
-		return RegisterSlug::fromConfig(config: $this->appConfig);
-	}//end register()
 }//end class

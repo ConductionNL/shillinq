@@ -158,6 +158,7 @@ fails.
 - AND no bank file is written and the run stays approved
 
 #### Scenario: A run with no blocked line exports as before
+@e2e exclude covered by tests/Unit/PaymentRun/PaymentRunExportServiceTest.php::testApprovedRunExportsAndTransitions (phpunit)
 
 - GIVEN an approved run whose invoices and payees are not blocked and not disputed
 - WHEN the controller presses Export to bank

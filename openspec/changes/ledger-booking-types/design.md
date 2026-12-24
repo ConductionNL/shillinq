@@ -1,0 +1,61 @@
+# Design: ledger-booking-types
+
+## D1. A booking type fixes the sides
+
+| Type | Main ledger | Lines (net) | Generated VAT line | Main ledger side |
+|---|---|---|---|---|
+| 1 Invoice received | Accounts payable | Debit | Debit, input-VAT ledger of the VAT code | Credit, gross |
+| 2 Invoice sent | Accounts receivable | Credit | Credit, output-VAT ledger of the VAT code | Debit, gross |
+| 3 Invoice payment received | Bank/cash | Credit (receivables) | none | Debit |
+| 4 Invoice payment sent | Bank/cash | Debit (payables) | none | Credit |
+| 5 Money received | Bank/cash | Credit | Credit, output-VAT ledger | Debit |
+| 6 Money spent | Bank/cash | Debit | Debit, input-VAT ledger | Credit |
+| 7 Memorial | none | each line its own side | as booked | none |
+
+The lines take the side opposite the main ledger; the VAT line takes the side of its line. A negative amount (a credit note) flips the side of that line. Types 3 and 4 settle an open item and carry no VAT.
+
+## D2. Amounts in cents
+
+All arithmetic is in integer cents. VAT on an excluding amount is `round(net * rate / 100)`; on an including amount it is `gross - round(gross * 100 / (100 + rate))`. Rounding half away from zero, per line, as the source does.
+
+## D3. The balance refusal
+
+`JournalBalance` sums debit and credit cents per entry. Unequal totals raise `UnbalancedJournalException` carrying both totals. Nothing is written for a refused entry. Lines that net to zero on the same ledger are kept; the balance is a sum, not a set.
+
+## D4. Ledgers by identity
+
+A journal line names its ledger by `ledgerId` (the ledger's uuid or source reference). `accountNumber` stays on the line for display and for existing readers, but is never the join key for a booking built here. A ledger code shared by two ledgers is a finding (`ledger-code-not-unique`), not an error.
+
+## D5. VAT codes as configuration
+
+A VAT code is `{code, rate, direction: output|input|none, ledgerId, reverseCharge: bool}`. Reverse charge books the VAT both ways (owed and deductible), so it nets to zero on the entry. The Dutch defaults (high 21, low 9, zero, exempt, reverse charge for purchases and for sales, EU goods, services and distance sales, non-EU export and import) ship as seed configuration in a register fragment.
+
+## D6. Generic names only
+
+No class, schema or field in shillinq names the source package. Its booking system is the model; its name appears only in the integriq configuration package that maps onto these types.
+
+## D7. VatCode next to VatTariff
+
+shillinq already has `VatTariff`: the statutory rate as the law states it (high, low, zero, exempt, reverse charge, intra-EU, export, import), used by VAT returns and invoice generation. A `VatCode` is how a booking line uses a tariff: it adds the direction (sales or purchases), the return box and the ledgers the VAT line posts to, and points at its tariff with `tariffCode`. The tariff is not changed, so its existing readers keep working.
+
+The seeded codes carry no `ledgerId`: a seed cannot know an administration's ledgers, and a code is never joined to a ledger by its account code (D4). `ledgerHint` names the usual account code to help the bookkeeper link it. `VatCodeTable` builds what `BookingJournal` reads and lists the codes that carry VAT but have no linked ledger, so they are refused on a line ("Unknown VAT code") instead of booking VAT nowhere. A later object with the same code replaces an earlier one: defaults first, then the administration's own codes.
+
+## D8. Native bookings go through the same journal, one source schema at a time
+
+shillinq's own documents already post a separate VAT line (`MaterialiseGlTransactionAction`): ARInvoice credits output VAT for `vatAmount`, APInvoice debits input VAT for `taxAmount`, ExpenseClaimEntry goes through `ExpenseClaimPosting`. What they lack is the booking type, the VAT code and the ledger identity. Task 8 moves them onto `BookingJournal` without changing a single posted amount:
+
+| Source | Booking type | Main ledger | Lines |
+|---|---|---|---|
+| ARInvoice `issue` | 2 Invoice sent | receivables control account | revenue (or advances, for a down payment) per invoice line, charges and allowances as lines |
+| APInvoice `post` | 1 Invoice received | payables control account | each line's account |
+| ExpenseClaimEntry | 1 Invoice received | expense payable account | each receipt, mileage and per diem line |
+| bank match of an open item | 3 / 4 Invoice payment received / sent | bank ledger | the receivables / payables control account |
+| bank line without an open item | 5 / 6 Money received / spent | bank ledger | the booked account |
+| JournalEntry `post` | 7 Memorial | none | its lines 1:1 |
+
+- **The document's VAT wins.** An invoice states its VAT; that is the legal amount, and per-line rounding (D2) can differ from it by a cent. A booking line therefore may carry the VAT it states (`vatAmount`, in cents); `BookingJournal` uses a stated VAT and only computes VAT for a line without one. Imported e-Boekhouden rows state their VAT too, so this also matches the source more closely.
+- **The VAT code comes from the tariff.** A native line names a tariff (`VatTariff`), not a VAT code. The VAT code is the administration's code with that `tariffCode` and the document's direction (sales for type 2 and 5, purchases for 1 and 6), so the VAT ledger is the one the bookkeeper linked (D7). A tariff without a linked code refuses the post, naming the tariff, the same refusal as an unknown VAT code today.
+- **Ledgers by identity.** A native line's `ledgerId` is the uuid of its `LedgerAccount`; `accountNumber` stays on the line for the existing readers (D4).
+- **Parity before the switch.** For each source schema, a golden test runs the current mapper and the booking path over the same fixtures (including credit notes, reverse charge, down payments, the deductible-share split and FX) and requires the same totals per ledger and side. Not the same lines: the ARInvoice mapper books one VAT line per tariff group, split over the invoice's `vatAmount` and `vatBreakdown` (`VatLineStamper::splitVat`), where `BookingJournal` books one per line, so 8.3 passes the group split down to the lines as their stated VAT (8.1) rather than recomputing it. Only then does that schema's declaration switch to the booking path; the others keep their mapper. The deductible-share split (REQ-TVRD-004) stays a step after `BookingJournal`, applied to its cost and VAT lines.
+- **Not in scope.** Pass-through expense claims (they have no mapper today) and stock and cost-of-goods postings (`CogsPosterService`), which book per stock move and are not documents with a booking type.
+

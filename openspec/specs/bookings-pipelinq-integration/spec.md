@@ -120,6 +120,8 @@ exhausted or breaker open) a still-valid cached contact MUST be served.
 - WHEN it is read again
 - THEN the cached contact is returned without a request
 
+@e2e exclude covered by tests/Unit/Service/Pipelinq/PipelinqContactReadTest.php::testSecondLookupServesCachedContactWithoutHttpCall (phpunit)
+
 ### Requirement: The adapter SHALL load klantbeeld transaction history with pagination
 
 `fetchKlantbeeld(externalId, limit = 5, offset = 0)` MUST read `GET

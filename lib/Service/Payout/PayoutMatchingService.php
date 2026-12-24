@@ -33,6 +33,7 @@ namespace OCA\Shillinq\Service\Payout;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Support\RegisterSlug;
 use OCP\IAppConfig;
+use OCA\Shillinq\Util\ObjectRows;
 
 /**
  * Matches the lines of a provider payout to what they paid.
@@ -191,8 +192,9 @@ class PayoutMatchingService {
 			return null;
 		}
 
-		foreach (self::SOURCES as [$schema, $property, $kind]) {
-			$found = $this->findIn(schema: $schema, property: $property, kind: $kind, paymentId: $paymentId, administrationId: $administrationId);
+		$wanted = ['paymentId' => $paymentId, 'administrationId' => $administrationId];
+		foreach (self::SOURCES as $source) {
+			$found = $this->findIn(source: $source, wanted: $wanted);
 			if ($found !== null) {
 				return $found;
 			}
@@ -204,23 +206,23 @@ class PayoutMatchingService {
 	/**
 	 * Find the payment in one source schema.
 	 *
-	 * @param string $schema           The schema to search.
-	 * @param string $property         The property holding the payment id.
-	 * @param string $kind             The kind of payment the schema holds.
-	 * @param string $paymentId        The payment id searched for.
-	 * @param string $administrationId The administration it must belong to, or '' for any.
+	 * @param array{0: string, 1: string, 2: string}            $source The schema to search, the property holding
+	 *                                                                  the payment id and the kind of payment it holds.
+	 * @param array{paymentId: string, administrationId: string} $wanted The payment id searched for and the administration
+	 *                                                                  it must belong to, or '' for any.
 	 *
 	 * @return array{id: string, kind: string, object: array<string, mixed>, administrationId: string}|null The match.
 	 */
-	private function findIn(string $schema, string $property, string $kind, string $paymentId, string $administrationId): ?array {
+	private function findIn(array $source, array $wanted): ?array {
+		[$schema, $property, $kind] = $source;
 		$rows = $this->objectService
 			->setRegister($this->register())
 			->setSchema($schema)
-			->findAll(['filters' => [$property => $paymentId], 'limit' => 5]);
+			->findAll(['filters' => [$property => $wanted['paymentId']], 'limit' => 5]);
 		foreach ($rows as $row) {
 			$object = $this->asArray(row: $row);
 			$id = (string)($object['id'] ?? ($object['@self']['id'] ?? ''));
-			if ($this->isMatch(object: $object, id: $id, property: $property, paymentId: $paymentId, administrationId: $administrationId) === true) {
+			if ($id !== '' && $this->isMatch(object: $object, property: $property, wanted: $wanted) === true) {
 				return ['id' => $id, 'kind' => $kind, 'object' => $object, 'administrationId' => trim((string)($object['administrationId'] ?? ''))];
 			}
 		}
@@ -231,19 +233,19 @@ class PayoutMatchingService {
 	/**
 	 * Whether a row really is the payment: the filter is re-checked, because one the query layer ignores must not match every row.
 	 *
-	 * @param array<string, mixed> $object           The row.
-	 * @param string               $id               The row's id.
-	 * @param string               $property         The property holding the payment id.
-	 * @param string               $paymentId        The payment id searched for.
-	 * @param string               $administrationId The administration it must belong to, or '' for any.
+	 * @param array<string, mixed>                               $object   The row.
+	 * @param string                                             $property The property holding the payment id.
+	 * @param array{paymentId: string, administrationId: string} $wanted   The payment id searched for and the
+	 *                                                                    administration it must belong to, or '' for any.
 	 *
 	 * @return bool True when the row matches.
 	 */
-	private function isMatch(array $object, string $id, string $property, string $paymentId, string $administrationId): bool {
-		if ($id === '' || $this->valueAt(object: $object, path: $property) !== $paymentId) {
+	private function isMatch(array $object, string $property, array $wanted): bool {
+		if ($this->valueAt(object: $object, path: $property) !== $wanted['paymentId']) {
 			return false;
 		}
 
+		$administrationId = $wanted['administrationId'];
 		return $administrationId === '' || (string)($object['administrationId'] ?? $administrationId) === $administrationId;
 	}//end isMatch()
 
@@ -304,15 +306,7 @@ class PayoutMatchingService {
 	 * @return array<string, mixed>
 	 */
 	private function asArray(mixed $row): array {
-		if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
-			$row = $row->jsonSerialize();
-		}
-
-		if (is_array($row) === false) {
-			return [];
-		}
-
-		return $row;
+		return (ObjectRows::payload($row) ?? []);
 	}//end asArray()
 
 	/**

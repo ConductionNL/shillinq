@@ -385,11 +385,11 @@ class InvoiceBatchServiceTest extends TestCase {
 		InvoiceBatchService::normaliseCharge(charge: ['invoiceDate' => '2026-02-30', 'lines' => [['description' => 'X', 'unitPrice' => 1]]]);
 	}//end testAnInvalidInvoiceDateIsRefused()
 
-	public function testACustomerWithoutATermIsDueAfterThirtyDays(): void {
+	public function testACustomerWithoutATermIsDueAfterFourteenDays(): void {
 		$charge = InvoiceBatchService::normaliseCharge(charge: ['invoiceDate' => '2026-10-01', 'lines' => [['description' => 'X', 'unitPrice' => 1]]]);
-		$this->assertSame('2026-10-31', InvoiceBatchService::dueDateFor(charge: $charge, customer: []));
+		$this->assertSame('2026-10-15', InvoiceBatchService::dueDateFor(charge: $charge, customer: []));
 		$this->assertSame('2026-10-01', InvoiceBatchService::dueDateFor(charge: $charge, customer: ['paymentTermDays' => 0]));
-	}//end testACustomerWithoutATermIsDueAfterThirtyDays()
+	}//end testACustomerWithoutATermIsDueAfterFourteenDays()
 
 	public function testTheInvoiceNumberIsTheSameOnEveryRetryAndDiffersPerCustomer(): void {
 		$first = InvoiceBatchService::invoiceNumberFor(batchId: 'BATCH-1', customerId: 'cust-a');
