@@ -2,7 +2,7 @@
   "openapi": "3.0.0",
   "info": {
     "title": "shillinq demo data",
-    "version": "1.2.0",
+    "version": "1.3.0",
     "description": "Demo data covering every schema this app supplies, offered as the first step of the app's setup walkthrough. Generated from the schemas themselves, so every object satisfies the schema that will validate it."
   },
   "x-openregister": {
@@ -16,7 +16,7 @@
       "shillinq": {
         "slug": "shillinq",
         "title": "Shillinq Register (demo)",
-        "version": "0.7.0",
+        "version": "0.7.1",
         "description": "Demo data for Shillinq Register. Generated from the register's own schemas: see hydra-gates/scripts/lib/generate_mock_register.py."
       }
     },
@@ -155,6 +155,108 @@
         "sentInAcm": false,
         "sentInAcmOn": "2026-03-03T09:00:00+00:00",
         "publicationMunicipalGazette": "Voorbeeld Publicationmunicipalgazette 3"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "APInvoice",
+          "slug": "apinvoice-apinvoice-1-1"
+        },
+        "invoiceNumber": "Voorbeeld Invoicenumber 1",
+        "vendorInvoiceRef": "Voorbeeld Vendorinvoiceref 1",
+        "vendorId": "Voorbeeld Vendorid 1",
+        "invoiceDate": "2026-03-01",
+        "dueDate": "2026-03-01",
+        "currency": "EUR",
+        "totalAmount": 0.0,
+        "lines": [
+          {
+            "description": "Voorbeeld Description 1",
+            "accountNumber": "Voorbeeld Accountnumber 1",
+            "amount": 0.0,
+            "taxCode": "Voorbeeld Taxcode 1",
+            "quantity": 1.0,
+            "unitPrice": 1.0
+          }
+        ],
+        "approvalState": "not-required",
+        "state": "draft",
+        "administrationId": "Voorbeeld Administrationid 1",
+        "taxAmount": 0.0,
+        "sourceDocumentUri": "Voorbeeld Sourcedocumenturi 1",
+        "purchaseOrderRef": "Voorbeeld Purchaseorderref 1",
+        "goodsReceiptRef": "Voorbeeld Goodsreceiptref 1",
+        "glTransactionId": "Voorbeeld Gltransactionid 1",
+        "idealLink": "Voorbeeld Ideallink 1",
+        "periodId": "Voorbeeld Periodid 1"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "APInvoice",
+          "slug": "apinvoice-apinvoice-2-2"
+        },
+        "invoiceNumber": "Voorbeeld Invoicenumber 2",
+        "vendorInvoiceRef": "Voorbeeld Vendorinvoiceref 2",
+        "vendorId": "Voorbeeld Vendorid 2",
+        "invoiceDate": "2026-03-02",
+        "dueDate": "2026-03-02",
+        "currency": "EUR",
+        "totalAmount": 1.0,
+        "lines": [
+          {
+            "description": "Voorbeeld Description 2",
+            "accountNumber": "Voorbeeld Accountnumber 2",
+            "amount": 1.0,
+            "taxCode": "Voorbeeld Taxcode 2",
+            "quantity": 2.0,
+            "unitPrice": 2.0
+          }
+        ],
+        "approvalState": "pending",
+        "state": "pending",
+        "administrationId": "Voorbeeld Administrationid 2",
+        "taxAmount": 1.0,
+        "sourceDocumentUri": "Voorbeeld Sourcedocumenturi 2",
+        "purchaseOrderRef": "Voorbeeld Purchaseorderref 2",
+        "goodsReceiptRef": "Voorbeeld Goodsreceiptref 2",
+        "glTransactionId": "Voorbeeld Gltransactionid 2",
+        "idealLink": "Voorbeeld Ideallink 2",
+        "periodId": "Voorbeeld Periodid 2"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "APInvoice",
+          "slug": "apinvoice-apinvoice-3-3"
+        },
+        "invoiceNumber": "Voorbeeld Invoicenumber 3",
+        "vendorInvoiceRef": "Voorbeeld Vendorinvoiceref 3",
+        "vendorId": "Voorbeeld Vendorid 3",
+        "invoiceDate": "2026-03-03",
+        "dueDate": "2026-03-03",
+        "currency": "EUR",
+        "totalAmount": 2.0,
+        "lines": [
+          {
+            "description": "Voorbeeld Description 3",
+            "accountNumber": "Voorbeeld Accountnumber 3",
+            "amount": 2.0,
+            "taxCode": "Voorbeeld Taxcode 3",
+            "quantity": 3.0,
+            "unitPrice": 3.0
+          }
+        ],
+        "approvalState": "approved",
+        "state": "approved",
+        "administrationId": "Voorbeeld Administrationid 3",
+        "taxAmount": 2.0,
+        "sourceDocumentUri": "Voorbeeld Sourcedocumenturi 3",
+        "purchaseOrderRef": "Voorbeeld Purchaseorderref 3",
+        "goodsReceiptRef": "Voorbeeld Goodsreceiptref 3",
+        "glTransactionId": "Voorbeeld Gltransactionid 3",
+        "idealLink": "Voorbeeld Ideallink 3",
+        "periodId": "Voorbeeld Periodid 3"
       },
       {
         "@self": {
@@ -1157,6 +1259,45 @@
         "documentIds": [],
         "sourceJournalEntryId": "Voorbeeld Sourcejournalentryid 3",
         "destinationJournalEntryId": "Voorbeeld Destinationjournalentryid 3"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "AdministrationTemplate",
+          "slug": "administrationtemplate-voorbeeld-name-1-1"
+        },
+        "name": "Voorbeeld Name 1",
+        "accounts": [],
+        "version": 1,
+        "lifecycleState": "active",
+        "sourceAdministrationId": "Voorbeeld Sourceadministrationid 1",
+        "dimensions": []
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "AdministrationTemplate",
+          "slug": "administrationtemplate-voorbeeld-name-2-2"
+        },
+        "name": "Voorbeeld Name 2",
+        "accounts": [],
+        "version": 1,
+        "lifecycleState": "retired",
+        "sourceAdministrationId": "Voorbeeld Sourceadministrationid 2",
+        "dimensions": []
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "AdministrationTemplate",
+          "slug": "administrationtemplate-voorbeeld-name-3-3"
+        },
+        "name": "Voorbeeld Name 3",
+        "accounts": [],
+        "version": 1,
+        "lifecycleState": "active",
+        "sourceAdministrationId": "Voorbeeld Sourceadministrationid 3",
+        "dimensions": []
       },
       {
         "@self": {
@@ -5001,6 +5142,99 @@
       {
         "@self": {
           "register": "shillinq",
+          "schema": "BudgetLineDerivation",
+          "slug": "budgetlinederivation-budgetlinederivation-1-1"
+        },
+        "administrationId": "Voorbeeld Administrationid 1",
+        "annualBudgetId": "00000000-0000-4000-8000-000000000000",
+        "ledgerGroupId": "00000000-0000-4000-8000-000000000000",
+        "sourceType": "contract",
+        "budgetLineId": "00000000-0000-4000-8000-000000000000",
+        "contributingRecurIds": [
+          "Voorbeeld Contributingrecurids 1"
+        ],
+        "lastGeneratedMonthlyAmounts": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "lastGeneratedAt": "2026-03-01T09:00:00+00:00",
+        "overridden": false
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "BudgetLineDerivation",
+          "slug": "budgetlinederivation-budgetlinederivation-2-2"
+        },
+        "administrationId": "Voorbeeld Administrationid 2",
+        "annualBudgetId": "00000000-0000-4000-8000-000000000001",
+        "ledgerGroupId": "00000000-0000-4000-8000-000000000001",
+        "sourceType": "recurring",
+        "budgetLineId": "00000000-0000-4000-8000-000000000001",
+        "contributingRecurIds": [
+          "Voorbeeld Contributingrecurids 2"
+        ],
+        "lastGeneratedMonthlyAmounts": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "lastGeneratedAt": "2026-03-02T09:00:00+00:00",
+        "overridden": false
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "BudgetLineDerivation",
+          "slug": "budgetlinederivation-budgetlinederivation-3-3"
+        },
+        "administrationId": "Voorbeeld Administrationid 3",
+        "annualBudgetId": "00000000-0000-4000-8000-000000000002",
+        "ledgerGroupId": "00000000-0000-4000-8000-000000000002",
+        "sourceType": "contract",
+        "budgetLineId": "00000000-0000-4000-8000-000000000002",
+        "contributingRecurIds": [
+          "Voorbeeld Contributingrecurids 3"
+        ],
+        "lastGeneratedMonthlyAmounts": [
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14
+        ],
+        "lastGeneratedAt": "2026-03-03T09:00:00+00:00",
+        "overridden": false
+      },
+      {
+        "@self": {
+          "register": "shillinq",
           "schema": "BudgetScenario",
           "slug": "budgetscenario-voorbeeld-name-1-1"
         },
@@ -5161,7 +5395,7 @@
         "reportingPeriodEndDate": "2026-03-02",
         "organizationLegalName": "Voorbeeld Organizationlegalname 2",
         "kvkNumber": "12345678",
-        "taxIdentificationNumber": "NL1234567890B12",
+        "taxIdentificationNumber": "NL123456789B12",
         "administrationId": "Voorbeeld Administrationid 2",
         "status": "validated",
         "submissionDate": "2026-03-02T09:00:00+00:00",
@@ -5184,7 +5418,7 @@
         "reportingPeriodEndDate": "2026-03-03",
         "organizationLegalName": "Voorbeeld Organizationlegalname 3",
         "kvkNumber": "23456789",
-        "taxIdentificationNumber": "NL2345678901B23",
+        "taxIdentificationNumber": "NL234567890B23",
         "administrationId": "Voorbeeld Administrationid 3",
         "status": "submitted",
         "submissionDate": "2026-03-03T09:00:00+00:00",
@@ -6402,6 +6636,111 @@
       {
         "@self": {
           "register": "shillinq",
+          "schema": "CbcrEntityFigures",
+          "slug": "cbcrentityfigures-cbcrentityfigures-1-1"
+        },
+        "entity": "Voorbeeld Entity 1",
+        "fiscalYear": 1,
+        "source": "books",
+        "currency": "ABC",
+        "unrelatedPartyRevenue": 1.0,
+        "relatedPartyRevenue": 1.0,
+        "profitBeforeTax": 1.0,
+        "incomeTaxPaidCash": 1.0,
+        "incomeTaxAccrued": 1.0,
+        "statedCapital": 1.0,
+        "accumulatedEarnings": 1.0,
+        "tangibleAssetsOtherThanCash": 1.0,
+        "deferredTaxExpense": 1.0,
+        "eligiblePayroll": 1.0,
+        "numberOfEmployees": 1.0,
+        "employeeMethod": "Voorbeeld Employeemethod 1",
+        "yearClosed": true,
+        "unmappedAccounts": [
+          "Voorbeeld Unmappedaccounts 1"
+        ],
+        "topCounterparties": [
+          {
+            "ref": "Voorbeeld Ref 1",
+            "amount": 1.0,
+            "related": true
+          }
+        ],
+        "computedAt": "2026-03-01T09:00:00+00:00"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "CbcrEntityFigures",
+          "slug": "cbcrentityfigures-cbcrentityfigures-2-2"
+        },
+        "entity": "Voorbeeld Entity 2",
+        "fiscalYear": 2,
+        "source": "entered",
+        "currency": "BCD",
+        "unrelatedPartyRevenue": 2.0,
+        "relatedPartyRevenue": 2.0,
+        "profitBeforeTax": 2.0,
+        "incomeTaxPaidCash": 2.0,
+        "incomeTaxAccrued": 2.0,
+        "statedCapital": 2.0,
+        "accumulatedEarnings": 2.0,
+        "tangibleAssetsOtherThanCash": 2.0,
+        "deferredTaxExpense": 2.0,
+        "eligiblePayroll": 2.0,
+        "numberOfEmployees": 2.0,
+        "employeeMethod": "Voorbeeld Employeemethod 2",
+        "yearClosed": false,
+        "unmappedAccounts": [
+          "Voorbeeld Unmappedaccounts 2"
+        ],
+        "topCounterparties": [
+          {
+            "ref": "Voorbeeld Ref 2",
+            "amount": 2.0,
+            "related": false
+          }
+        ],
+        "computedAt": "2026-03-02T09:00:00+00:00"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "CbcrEntityFigures",
+          "slug": "cbcrentityfigures-cbcrentityfigures-3-3"
+        },
+        "entity": "Voorbeeld Entity 3",
+        "fiscalYear": 3,
+        "source": "imported",
+        "currency": "CDE",
+        "unrelatedPartyRevenue": 3.0,
+        "relatedPartyRevenue": 3.0,
+        "profitBeforeTax": 3.0,
+        "incomeTaxPaidCash": 3.0,
+        "incomeTaxAccrued": 3.0,
+        "statedCapital": 3.0,
+        "accumulatedEarnings": 3.0,
+        "tangibleAssetsOtherThanCash": 3.0,
+        "deferredTaxExpense": 3.0,
+        "eligiblePayroll": 3.0,
+        "numberOfEmployees": 3.0,
+        "employeeMethod": "Voorbeeld Employeemethod 3",
+        "yearClosed": true,
+        "unmappedAccounts": [
+          "Voorbeeld Unmappedaccounts 3"
+        ],
+        "topCounterparties": [
+          {
+            "ref": "Voorbeeld Ref 3",
+            "amount": 3.0,
+            "related": true
+          }
+        ],
+        "computedAt": "2026-03-03T09:00:00+00:00"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
           "schema": "CbcrJurisdictionSummary",
           "slug": "cbcrjurisdictionsummary-cbcrjurisdictionsummary-1-1"
         },
@@ -7256,6 +7595,69 @@
         "bestEstimateSettlement": 3.0,
         "legalAdviceMemo": "Voorbeeld Legaladvicememo 3",
         "administrationId": "Voorbeeld Administrationid 3"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "ClearingGroup",
+          "slug": "clearinggroup-clearinggroup-1-1"
+        },
+        "administrationId": "Voorbeeld Administrationid 1",
+        "accountNumber": "Voorbeeld Accountnumber 1",
+        "lineIds": [
+          "Voorbeeld Lineids 1",
+          "Voorbeeld Lineids 2"
+        ],
+        "debitCents": 0,
+        "creditCents": 0,
+        "clearedBy": "Voorbeeld Clearedby 1",
+        "clearedAt": "2026-03-01T09:00:00+00:00",
+        "state": "cleared",
+        "balanceCents": 1,
+        "reason": "Voorbeeld Reason 1",
+        "reopenedAt": "2026-03-01T09:00:00+00:00"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "ClearingGroup",
+          "slug": "clearinggroup-clearinggroup-2-2"
+        },
+        "administrationId": "Voorbeeld Administrationid 2",
+        "accountNumber": "Voorbeeld Accountnumber 2",
+        "lineIds": [
+          "Voorbeeld Lineids 2",
+          "Voorbeeld Lineids 3"
+        ],
+        "debitCents": 1,
+        "creditCents": 1,
+        "clearedBy": "Voorbeeld Clearedby 2",
+        "clearedAt": "2026-03-02T09:00:00+00:00",
+        "state": "reopened",
+        "balanceCents": 2,
+        "reason": "Voorbeeld Reason 2",
+        "reopenedAt": "2026-03-02T09:00:00+00:00"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "ClearingGroup",
+          "slug": "clearinggroup-clearinggroup-3-3"
+        },
+        "administrationId": "Voorbeeld Administrationid 3",
+        "accountNumber": "Voorbeeld Accountnumber 3",
+        "lineIds": [
+          "Voorbeeld Lineids 3",
+          "Voorbeeld Lineids 4"
+        ],
+        "debitCents": 2,
+        "creditCents": 2,
+        "clearedBy": "Voorbeeld Clearedby 3",
+        "clearedAt": "2026-03-03T09:00:00+00:00",
+        "state": "cleared",
+        "balanceCents": 3,
+        "reason": "Voorbeeld Reason 3",
+        "reopenedAt": "2026-03-03T09:00:00+00:00"
       },
       {
         "@self": {
@@ -9396,6 +9798,42 @@
       {
         "@self": {
           "register": "shillinq",
+          "schema": "CustomerConsent",
+          "slug": "customerconsent-voorbeeld-title-1-1"
+        },
+        "customerId": "00000000-0000-4000-8000-000000000000",
+        "title": "Voorbeeld Title 1",
+        "kind": "switch",
+        "state": "on",
+        "description": "Voorbeeld Description 1"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "CustomerConsent",
+          "slug": "customerconsent-voorbeeld-title-2-2"
+        },
+        "customerId": "00000000-0000-4000-8000-000000000001",
+        "title": "Voorbeeld Title 2",
+        "kind": "signed",
+        "state": "off",
+        "description": "Voorbeeld Description 2"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "CustomerConsent",
+          "slug": "customerconsent-voorbeeld-title-3-3"
+        },
+        "customerId": "00000000-0000-4000-8000-000000000002",
+        "title": "Voorbeeld Title 3",
+        "kind": "switch",
+        "state": "signed",
+        "description": "Voorbeeld Description 3"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
           "schema": "CustomerMaster",
           "slug": "customermaster-customermaster-1-1"
         },
@@ -10065,6 +10503,48 @@
       {
         "@self": {
           "register": "shillinq",
+          "schema": "DebtorCredit",
+          "slug": "debtorcredit-debtorcredit-1-1"
+        },
+        "debtorKey": "joris@example.nl",
+        "amount": 85.0,
+        "remaining": 85.0,
+        "currency": "EUR",
+        "sourcePaymentRequestId": "Voorbeeld Sourcepaymentrequestid 1",
+        "administrationId": "Voorbeeld Administrationid 1",
+        "state": "open"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "DebtorCredit",
+          "slug": "debtorcredit-debtorcredit-2-2"
+        },
+        "debtorKey": "cm-demo-customer-1",
+        "amount": 45.0,
+        "remaining": 20.0,
+        "currency": "EUR",
+        "sourcePaymentRequestId": "Voorbeeld Sourcepaymentrequestid 2",
+        "administrationId": "Voorbeeld Administrationid 2",
+        "state": "open"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "DebtorCredit",
+          "slug": "debtorcredit-debtorcredit-3-3"
+        },
+        "debtorKey": "anna@example.nl",
+        "amount": 30.0,
+        "remaining": 0.0,
+        "currency": "EUR",
+        "sourcePaymentRequestId": "Voorbeeld Sourcepaymentrequestid 3",
+        "administrationId": "Voorbeeld Administrationid 3",
+        "state": "used"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
           "schema": "Deduction",
           "slug": "deduction-deduction-1-1"
         },
@@ -10166,6 +10646,93 @@
         "lowTaxedPortfolioFlag": false,
         "dividenden": 0,
         "disposalResult": 0
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "DeferralSchedule",
+          "slug": "deferralschedule-deferralschedule-1-1"
+        },
+        "administrationId": "Voorbeeld Administrationid 1",
+        "sourceReference": "Voorbeeld Sourcereference 1",
+        "kind": "prepaid-cost",
+        "resultAccount": "Voorbeeld Resultaccount 1",
+        "balanceAccount": "Voorbeeld Balanceaccount 1",
+        "totalCents": 1,
+        "periodFrom": "2026-03-01",
+        "periodTo": "2026-03-01",
+        "state": "active",
+        "description": "Voorbeeld Description 1",
+        "openingJournalEntryId": "Voorbeeld Openingjournalentryid 1",
+        "releases": [
+          {
+            "periodId": "Voorbeeld Periodid 1",
+            "amountCents": 0,
+            "periodStart": "2026-03-01",
+            "periodEnd": "2026-03-01",
+            "days": 0,
+            "journalEntryId": "Voorbeeld Journalentryid 1",
+            "releasedAt": "2026-03-01T09:00:00+00:00"
+          }
+        ]
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "DeferralSchedule",
+          "slug": "deferralschedule-deferralschedule-2-2"
+        },
+        "administrationId": "Voorbeeld Administrationid 2",
+        "sourceReference": "Voorbeeld Sourcereference 2",
+        "kind": "deferred-revenue",
+        "resultAccount": "Voorbeeld Resultaccount 2",
+        "balanceAccount": "Voorbeeld Balanceaccount 2",
+        "totalCents": 2,
+        "periodFrom": "2026-03-02",
+        "periodTo": "2026-03-02",
+        "state": "completed",
+        "description": "Voorbeeld Description 2",
+        "openingJournalEntryId": "Voorbeeld Openingjournalentryid 2",
+        "releases": [
+          {
+            "periodId": "Voorbeeld Periodid 2",
+            "amountCents": 1,
+            "periodStart": "2026-03-02",
+            "periodEnd": "2026-03-02",
+            "days": 1,
+            "journalEntryId": "Voorbeeld Journalentryid 2",
+            "releasedAt": "2026-03-02T09:00:00+00:00"
+          }
+        ]
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "DeferralSchedule",
+          "slug": "deferralschedule-deferralschedule-3-3"
+        },
+        "administrationId": "Voorbeeld Administrationid 3",
+        "sourceReference": "Voorbeeld Sourcereference 3",
+        "kind": "prepaid-cost",
+        "resultAccount": "Voorbeeld Resultaccount 3",
+        "balanceAccount": "Voorbeeld Balanceaccount 3",
+        "totalCents": 3,
+        "periodFrom": "2026-03-03",
+        "periodTo": "2026-03-03",
+        "state": "cancelled",
+        "description": "Voorbeeld Description 3",
+        "openingJournalEntryId": "Voorbeeld Openingjournalentryid 3",
+        "releases": [
+          {
+            "periodId": "Voorbeeld Periodid 3",
+            "amountCents": 2,
+            "periodStart": "2026-03-03",
+            "periodEnd": "2026-03-03",
+            "days": 2,
+            "journalEntryId": "Voorbeeld Journalentryid 3",
+            "releasedAt": "2026-03-03T09:00:00+00:00"
+          }
+        ]
       },
       {
         "@self": {
@@ -10796,6 +11363,54 @@
         "signatories": [
           "Voorbeeld Signatories 3"
         ]
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "DocumentRetention",
+          "slug": "documentretention-documentretention-1-1"
+        },
+        "documentId": "Voorbeeld Documentid 1",
+        "policyId": "Voorbeeld Policyid 1",
+        "status": "active",
+        "scheduleId": "Voorbeeld Scheduleid 1",
+        "reviewDueDate": "2026-03-01",
+        "retentionEndDate": "2026-03-01",
+        "legalHold": false,
+        "exceptions": [],
+        "administrationId": "Voorbeeld Administrationid 1"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "DocumentRetention",
+          "slug": "documentretention-documentretention-2-2"
+        },
+        "documentId": "Voorbeeld Documentid 2",
+        "policyId": "Voorbeeld Policyid 2",
+        "status": "under-review",
+        "scheduleId": "Voorbeeld Scheduleid 2",
+        "reviewDueDate": "2026-03-02",
+        "retentionEndDate": "2026-03-02",
+        "legalHold": false,
+        "exceptions": [],
+        "administrationId": "Voorbeeld Administrationid 2"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "DocumentRetention",
+          "slug": "documentretention-documentretention-3-3"
+        },
+        "documentId": "Voorbeeld Documentid 3",
+        "policyId": "Voorbeeld Policyid 3",
+        "status": "retained",
+        "scheduleId": "Voorbeeld Scheduleid 3",
+        "reviewDueDate": "2026-03-03",
+        "retentionEndDate": "2026-03-03",
+        "legalHold": false,
+        "exceptions": [],
+        "administrationId": "Voorbeeld Administrationid 3"
       },
       {
         "@self": {
@@ -11841,169 +12456,6 @@
       {
         "@self": {
           "register": "shillinq",
-          "schema": "InvoiceBatch",
-          "slug": "invoice-batch-send-2026-11-demo"
-        },
-        "batchId": "SEND-demo-2026-11",
-        "kind": "send",
-        "administrationId": "adm-shillinq-demo",
-        "requestedBy": "admin",
-        "invoiceIds": [
-          "ar-invoice-2026-0042",
-          "ar-invoice-2026-0051",
-          "ar-invoice-2026-0060"
-        ],
-        "resend": false,
-        "state": "done",
-        "outcomes": [
-          {
-            "invoiceId": "ar-invoice-2026-0042",
-            "status": "sent",
-            "reason": ""
-          },
-          {
-            "invoiceId": "ar-invoice-2026-0051",
-            "status": "skipped",
-            "reason": "The invoice was already sent."
-          },
-          {
-            "invoiceId": "ar-invoice-2026-0060",
-            "status": "sent",
-            "reason": ""
-          }
-        ]
-      },
-      {
-        "@self": {
-          "register": "shillinq",
-          "schema": "InvoiceBatch",
-          "slug": "invoice-batch-create-2026-11-demo"
-        },
-        "batchId": "CREATE-demo-2026-11",
-        "kind": "create",
-        "administrationId": "adm-shillinq-demo",
-        "requestedBy": "admin",
-        "charge": {
-          "description": "Onderhoudscontract november 2026",
-          "amount": 250,
-          "vatRate": 21
-        },
-        "customerIds": [
-          "customer-master-gemeente-zuidoost",
-          "customer-master-advies-bv",
-          "customer-master-zzp-klant"
-        ],
-        "issue": true,
-        "send": false,
-        "state": "done",
-        "outcomes": [
-          {
-            "customerId": "customer-master-gemeente-zuidoost",
-            "invoiceId": "ar-invoice-batch-demo-1",
-            "status": "created",
-            "reason": ""
-          },
-          {
-            "customerId": "customer-master-advies-bv",
-            "invoiceId": "ar-invoice-batch-demo-2",
-            "status": "created",
-            "reason": ""
-          },
-          {
-            "customerId": "customer-master-zzp-klant",
-            "invoiceId": "",
-            "status": "failed",
-            "reason": "The customer has no billing address."
-          }
-        ]
-      },
-      {
-        "@self": {
-          "register": "shillinq",
-          "schema": "InvoiceBatch",
-          "slug": "invoice-batch-send-2026-12-queued-demo"
-        },
-        "batchId": "SEND-demo-2026-12",
-        "kind": "send",
-        "administrationId": "adm-shillinq-demo",
-        "requestedBy": "admin",
-        "invoiceIds": [
-          "ar-invoice-ctb-2026-ouderbijdrage-1",
-          "ar-invoice-ctb-2026-ouderbijdrage-2"
-        ],
-        "resend": false,
-        "state": "queued",
-        "outcomes": []
-      },
-      {
-        "@self": {
-          "register": "shillinq",
-          "schema": "payrollEmployee",
-          "slug": "employee-employee-1-1"
-        },
-        "employeeNumber": "Voorbeeld Employeenumber 1",
-        "legalName": "Voorbeeld Legalname 1",
-        "contractType": "employee",
-        "taxClassification": "employee",
-        "onboardingDate": "2026-03-01",
-        "administrationId": "Voorbeeld Administrationid 1",
-        "state": "active",
-        "bsn": "012345678",
-        "taxNumber": "Voorbeeld Taxnumber 1",
-        "exitDate": "2026-03-01",
-        "salaryScale": "Voorbeeld Salaryscale 1",
-        "placementAgencyId": "Voorbeeld Placementagencyid 1",
-        "salaryExpenseAccount": "Voorbeeld Salaryexpenseaccount 1",
-        "contactEmail": "voorbeeld0@example.invalid",
-        "contactPhone": "Voorbeeld Contactphone 1"
-      },
-      {
-        "@self": {
-          "register": "shillinq",
-          "schema": "payrollEmployee",
-          "slug": "employee-employee-2-2"
-        },
-        "employeeNumber": "Voorbeeld Employeenumber 2",
-        "legalName": "Voorbeeld Legalname 2",
-        "contractType": "freelancer",
-        "taxClassification": "detached-worker",
-        "onboardingDate": "2026-03-02",
-        "administrationId": "Voorbeeld Administrationid 2",
-        "state": "inactive",
-        "bsn": "123456789",
-        "taxNumber": "Voorbeeld Taxnumber 2",
-        "exitDate": "2026-03-02",
-        "salaryScale": "Voorbeeld Salaryscale 2",
-        "placementAgencyId": "Voorbeeld Placementagencyid 2",
-        "salaryExpenseAccount": "Voorbeeld Salaryexpenseaccount 2",
-        "contactEmail": "voorbeeld1@example.invalid",
-        "contactPhone": "Voorbeeld Contactphone 2"
-      },
-      {
-        "@self": {
-          "register": "shillinq",
-          "schema": "payrollEmployee",
-          "slug": "employee-employee-3-3"
-        },
-        "employeeNumber": "Voorbeeld Employeenumber 3",
-        "legalName": "Voorbeeld Legalname 3",
-        "contractType": "detached",
-        "taxClassification": "b2b-contractor",
-        "onboardingDate": "2026-03-03",
-        "administrationId": "Voorbeeld Administrationid 3",
-        "state": "active",
-        "bsn": "234567890",
-        "taxNumber": "Voorbeeld Taxnumber 3",
-        "exitDate": "2026-03-03",
-        "salaryScale": "Voorbeeld Salaryscale 3",
-        "placementAgencyId": "Voorbeeld Placementagencyid 3",
-        "salaryExpenseAccount": "Voorbeeld Salaryexpenseaccount 3",
-        "contactEmail": "voorbeeld2@example.invalid",
-        "contactPhone": "Voorbeeld Contactphone 3"
-      },
-      {
-        "@self": {
-          "register": "shillinq",
           "schema": "EnergielijstCode",
           "slug": "energielijstcode-energielijstcode-1-1"
         },
@@ -12442,6 +12894,63 @@
       {
         "@self": {
           "register": "shillinq",
+          "schema": "EuDeclaration",
+          "slug": "eudeclaration-eudeclaration-1-1"
+        },
+        "administrationId": "Voorbeeld Administrationid 1",
+        "euProjectId": "Voorbeeld Euprojectid 1",
+        "periodFrom": "2026-03-01",
+        "periodTo": "2026-03-01",
+        "expenditureIds": [
+          "Voorbeeld Expenditureids 1"
+        ],
+        "state": "draft",
+        "leftOut": [],
+        "eligibleTotal": 0.0,
+        "euShare": 0.0,
+        "submittedAt": "2026-03-01T09:00:00+00:00"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "EuDeclaration",
+          "slug": "eudeclaration-eudeclaration-2-2"
+        },
+        "administrationId": "Voorbeeld Administrationid 2",
+        "euProjectId": "Voorbeeld Euprojectid 2",
+        "periodFrom": "2026-03-02",
+        "periodTo": "2026-03-02",
+        "expenditureIds": [
+          "Voorbeeld Expenditureids 2"
+        ],
+        "state": "submitted",
+        "leftOut": [],
+        "eligibleTotal": 1.0,
+        "euShare": 1.0,
+        "submittedAt": "2026-03-02T09:00:00+00:00"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "EuDeclaration",
+          "slug": "eudeclaration-eudeclaration-3-3"
+        },
+        "administrationId": "Voorbeeld Administrationid 3",
+        "euProjectId": "Voorbeeld Euprojectid 3",
+        "periodFrom": "2026-03-03",
+        "periodTo": "2026-03-03",
+        "expenditureIds": [
+          "Voorbeeld Expenditureids 3"
+        ],
+        "state": "paid",
+        "leftOut": [],
+        "eligibleTotal": 2.0,
+        "euShare": 2.0,
+        "submittedAt": "2026-03-03T09:00:00+00:00"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
           "schema": "EuExpenditure",
           "slug": "euexpenditure-euexpenditure-1-1"
         },
@@ -12736,6 +13245,57 @@
       {
         "@self": {
           "register": "shillinq",
+          "schema": "ExpenseCategory",
+          "slug": "expensecategory-nl-voorbeeld-nl-1-en-voorbeeld-en-1-1"
+        },
+        "code": "abc",
+        "name": {
+          "nl": "Voorbeeld Nl 1",
+          "en": "Voorbeeld En 1"
+        },
+        "expenseAccount": "Voorbeeld Expenseaccount 1",
+        "vatDeductionRule": "full",
+        "active": true,
+        "administrationId": "Voorbeeld Administrationid 1",
+        "defaultCostCentre": "Voorbeeld Defaultcostcentre 1"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "ExpenseCategory",
+          "slug": "expensecategory-nl-voorbeeld-nl-2-en-voorbeeld-en-2-2"
+        },
+        "code": "bcd",
+        "name": {
+          "nl": "Voorbeeld Nl 2",
+          "en": "Voorbeeld En 2"
+        },
+        "expenseAccount": "Voorbeeld Expenseaccount 2",
+        "vatDeductionRule": "full",
+        "active": true,
+        "administrationId": "Voorbeeld Administrationid 2",
+        "defaultCostCentre": "Voorbeeld Defaultcostcentre 2"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "ExpenseCategory",
+          "slug": "expensecategory-nl-voorbeeld-nl-3-en-voorbeeld-en-3-3"
+        },
+        "code": "cde",
+        "name": {
+          "nl": "Voorbeeld Nl 3",
+          "en": "Voorbeeld En 3"
+        },
+        "expenseAccount": "Voorbeeld Expenseaccount 3",
+        "vatDeductionRule": "full",
+        "active": true,
+        "administrationId": "Voorbeeld Administrationid 3",
+        "defaultCostCentre": "Voorbeeld Defaultcostcentre 3"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
           "schema": "ExpenseClaimEntry",
           "slug": "expenseclaimentry-expenseclaimentry-1-1"
         },
@@ -13005,6 +13565,168 @@
         "unrealisedPL": 3.0,
         "valuationMethod": "mark-to-market",
         "lastUpdated": "2026-03-03T09:00:00+00:00"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "FeeSchedule",
+          "slug": "feeschedule-voorbeeld-name-1-1"
+        },
+        "targetApp": "Voorbeeld Targetapp 1",
+        "register": "Voorbeeld Register 1",
+        "schema": "Voorbeeld Schema 1",
+        "typeProperty": "Voorbeeld Typeproperty 1",
+        "typeValue": "Voorbeeld Typevalue 1",
+        "payAtIntake": "required",
+        "validFrom": "2026-03-01",
+        "legalBasis": {
+          "regulation": "Voorbeeld Regulation 1",
+          "article": "Voorbeeld Article 1",
+          "effectiveDate": "2026-03-01"
+        },
+        "name": "Voorbeeld Name 1",
+        "variantProperty": "variant",
+        "variantValue": "Voorbeeld Variantvalue 1",
+        "intakeChannel": "",
+        "productRef": "Voorbeeld Productref 1",
+        "amount": 0.0,
+        "amounts": [
+          {
+            "amount": 0.0,
+            "intakeChannel": "",
+            "currency": "EUR"
+          }
+        ],
+        "calculation": "fixed",
+        "percentage": 0.0,
+        "minimumAmount": 0.0,
+        "baseProperty": "Voorbeeld Baseproperty 1",
+        "unitPrice": 0.0,
+        "unitLabel": "Voorbeeld Unitlabel 1",
+        "currency": "EUR",
+        "revenueAccount": "Voorbeeld Revenueaccount 1",
+        "revenueTaskField": "Voorbeeld Revenuetaskfield 1"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "FeeSchedule",
+          "slug": "feeschedule-voorbeeld-name-2-2"
+        },
+        "targetApp": "Voorbeeld Targetapp 2",
+        "register": "Voorbeeld Register 2",
+        "schema": "Voorbeeld Schema 2",
+        "typeProperty": "Voorbeeld Typeproperty 2",
+        "typeValue": "Voorbeeld Typevalue 2",
+        "payAtIntake": "optional",
+        "validFrom": "2026-03-02",
+        "legalBasis": {
+          "regulation": "Voorbeeld Regulation 2",
+          "article": "Voorbeeld Article 2",
+          "effectiveDate": "2026-03-02"
+        },
+        "name": "Voorbeeld Name 2",
+        "variantProperty": "variant",
+        "variantValue": "Voorbeeld Variantvalue 2",
+        "intakeChannel": "portal",
+        "productRef": "Voorbeeld Productref 2",
+        "amount": 1.0,
+        "amounts": [
+          {
+            "amount": 1.0,
+            "intakeChannel": "portal",
+            "currency": "EUR"
+          }
+        ],
+        "calculation": "percentage",
+        "percentage": 1.0,
+        "minimumAmount": 1.0,
+        "baseProperty": "Voorbeeld Baseproperty 2",
+        "unitPrice": 1.0,
+        "unitLabel": "Voorbeeld Unitlabel 2",
+        "currency": "EUR",
+        "revenueAccount": "Voorbeeld Revenueaccount 2",
+        "revenueTaskField": "Voorbeeld Revenuetaskfield 2"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "FeeSchedule",
+          "slug": "feeschedule-voorbeeld-name-3-3"
+        },
+        "targetApp": "Voorbeeld Targetapp 3",
+        "register": "Voorbeeld Register 3",
+        "schema": "Voorbeeld Schema 3",
+        "typeProperty": "Voorbeeld Typeproperty 3",
+        "typeValue": "Voorbeeld Typevalue 3",
+        "payAtIntake": "later",
+        "validFrom": "2026-03-03",
+        "legalBasis": {
+          "regulation": "Voorbeeld Regulation 3",
+          "article": "Voorbeeld Article 3",
+          "effectiveDate": "2026-03-03"
+        },
+        "name": "Voorbeeld Name 3",
+        "variantProperty": "variant",
+        "variantValue": "Voorbeeld Variantvalue 3",
+        "intakeChannel": "desk",
+        "productRef": "Voorbeeld Productref 3",
+        "amount": 2.0,
+        "amounts": [
+          {
+            "amount": 2.0,
+            "intakeChannel": "web",
+            "currency": "EUR"
+          }
+        ],
+        "calculation": "per_unit",
+        "percentage": 2.0,
+        "minimumAmount": 2.0,
+        "baseProperty": "Voorbeeld Baseproperty 3",
+        "unitPrice": 2.0,
+        "unitLabel": "Voorbeeld Unitlabel 3",
+        "currency": "EUR",
+        "revenueAccount": "Voorbeeld Revenueaccount 3",
+        "revenueTaskField": "Voorbeeld Revenuetaskfield 3"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "FieldRequirement",
+          "slug": "fieldrequirement-fieldrequirement-1-1"
+        },
+        "administrationId": "Voorbeeld Administrationid 1",
+        "schema": "Voorbeeld Schema 1",
+        "field": "Voorbeeld Field 1",
+        "lifecycleState": "active",
+        "reason": "Voorbeeld Reason 1",
+        "enabled": true
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "FieldRequirement",
+          "slug": "fieldrequirement-fieldrequirement-2-2"
+        },
+        "administrationId": "Voorbeeld Administrationid 2",
+        "schema": "Voorbeeld Schema 2",
+        "field": "Voorbeeld Field 2",
+        "lifecycleState": "retired",
+        "reason": "Voorbeeld Reason 2",
+        "enabled": true
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "FieldRequirement",
+          "slug": "fieldrequirement-fieldrequirement-3-3"
+        },
+        "administrationId": "Voorbeeld Administrationid 3",
+        "schema": "Voorbeeld Schema 3",
+        "field": "Voorbeeld Field 3",
+        "lifecycleState": "active",
+        "reason": "Voorbeeld Reason 3",
+        "enabled": true
       },
       {
         "@self": {
@@ -14110,6 +14832,84 @@
       {
         "@self": {
           "register": "shillinq",
+          "schema": "GRAllocationRun",
+          "slug": "grallocationrun-voorbeeld-name-1-1"
+        },
+        "administrationId": "Voorbeeld Administrationid 1",
+        "keyId": "00000000-0000-4000-8000-000000000000",
+        "periodFrom": "2026-03-01",
+        "periodTo": "2026-03-01",
+        "state": "draft",
+        "keyName": "Voorbeeld Keyname 1",
+        "name": "Voorbeeld Name 1",
+        "total": 1.0,
+        "lines": [
+          {
+            "participantId": "Voorbeeld Participantid 1",
+            "participantName": "Voorbeeld Participantname 1",
+            "share": 1.0,
+            "amount": 1.0,
+            "invoiceId": "Voorbeeld Invoiceid 1"
+          }
+        ],
+        "invoiceDate": "2026-03-01",
+        "paymentTermDays": 30
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "GRAllocationRun",
+          "slug": "grallocationrun-voorbeeld-name-2-2"
+        },
+        "administrationId": "Voorbeeld Administrationid 2",
+        "keyId": "00000000-0000-4000-8000-000000000001",
+        "periodFrom": "2026-03-02",
+        "periodTo": "2026-03-02",
+        "state": "confirmed",
+        "keyName": "Voorbeeld Keyname 2",
+        "name": "Voorbeeld Name 2",
+        "total": 2.0,
+        "lines": [
+          {
+            "participantId": "Voorbeeld Participantid 2",
+            "participantName": "Voorbeeld Participantname 2",
+            "share": 2.0,
+            "amount": 2.0,
+            "invoiceId": "Voorbeeld Invoiceid 2"
+          }
+        ],
+        "invoiceDate": "2026-03-02",
+        "paymentTermDays": 30
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "GRAllocationRun",
+          "slug": "grallocationrun-voorbeeld-name-3-3"
+        },
+        "administrationId": "Voorbeeld Administrationid 3",
+        "keyId": "00000000-0000-4000-8000-000000000002",
+        "periodFrom": "2026-03-03",
+        "periodTo": "2026-03-03",
+        "state": "invoiced",
+        "keyName": "Voorbeeld Keyname 3",
+        "name": "Voorbeeld Name 3",
+        "total": 3.0,
+        "lines": [
+          {
+            "participantId": "Voorbeeld Participantid 3",
+            "participantName": "Voorbeeld Participantname 3",
+            "share": 3.0,
+            "amount": 3.0,
+            "invoiceId": "Voorbeeld Invoiceid 3"
+          }
+        ],
+        "invoiceDate": "2026-03-03",
+        "paymentTermDays": 30
+      },
+      {
+        "@self": {
+          "register": "shillinq",
           "schema": "GRDeelnemer",
           "slug": "grdeelnemer-grdeelnemer-1-1"
         },
@@ -14872,6 +15672,141 @@
       {
         "@self": {
           "register": "shillinq",
+          "schema": "GroupScopeAssessment",
+          "slug": "groupscopeassessment-groupscopeassessment-1-1"
+        },
+        "ultimateParentEntity": "Voorbeeld Ultimateparententity 1",
+        "fiscalYear": 1,
+        "cbcrInScope": true,
+        "pillar2InScope": true,
+        "fiscalYearStart": "2026-03-01",
+        "fiscalYearEnd": "2026-03-01",
+        "revenueByYear": [
+          {
+            "year": 1,
+            "amount": 1.0,
+            "source": "consolidated-statements"
+          }
+        ],
+        "firstCbcrYear": 1,
+        "firstPillar2Year": 1,
+        "cbcrFilingDeadline": "2026-03-01",
+        "girFilingDeadline": "2026-03-01",
+        "bijheffingReturnDeadline": "2026-03-01",
+        "fxRates": {},
+        "assessedAt": "2026-03-01T09:00:00+00:00",
+        "assessedBy": "Voorbeeld Assessedby 1"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "GroupScopeAssessment",
+          "slug": "groupscopeassessment-groupscopeassessment-2-2"
+        },
+        "ultimateParentEntity": "Voorbeeld Ultimateparententity 2",
+        "fiscalYear": 2,
+        "cbcrInScope": false,
+        "pillar2InScope": false,
+        "fiscalYearStart": "2026-03-02",
+        "fiscalYearEnd": "2026-03-02",
+        "revenueByYear": [
+          {
+            "year": 2,
+            "amount": 2.0,
+            "source": "entered"
+          }
+        ],
+        "firstCbcrYear": 2,
+        "firstPillar2Year": 2,
+        "cbcrFilingDeadline": "2026-03-02",
+        "girFilingDeadline": "2026-03-02",
+        "bijheffingReturnDeadline": "2026-03-02",
+        "fxRates": {},
+        "assessedAt": "2026-03-02T09:00:00+00:00",
+        "assessedBy": "Voorbeeld Assessedby 2"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "GroupScopeAssessment",
+          "slug": "groupscopeassessment-groupscopeassessment-3-3"
+        },
+        "ultimateParentEntity": "Voorbeeld Ultimateparententity 3",
+        "fiscalYear": 3,
+        "cbcrInScope": true,
+        "pillar2InScope": true,
+        "fiscalYearStart": "2026-03-03",
+        "fiscalYearEnd": "2026-03-03",
+        "revenueByYear": [
+          {
+            "year": 3,
+            "amount": 3.0,
+            "source": "none"
+          }
+        ],
+        "firstCbcrYear": 3,
+        "firstPillar2Year": 3,
+        "cbcrFilingDeadline": "2026-03-03",
+        "girFilingDeadline": "2026-03-03",
+        "bijheffingReturnDeadline": "2026-03-03",
+        "fxRates": {},
+        "assessedAt": "2026-03-03T09:00:00+00:00",
+        "assessedBy": "Voorbeeld Assessedby 3"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "HelpArticle",
+          "slug": "helparticle-voorbeeld-title-1-1"
+        },
+        "slug": "Voorbeeld Slug 1",
+        "title": "Voorbeeld Title 1",
+        "sourcePath": "Voorbeeld Sourcepath 1",
+        "sourceHash": "Voorbeeld Sourcehash 1",
+        "body": "Voorbeeld Body 1",
+        "documentationUrl": "https://example.invalid/resource/0",
+        "pageIds": [
+          "Voorbeeld Pageids 1"
+        ],
+        "language": "Voorbeeld "
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "HelpArticle",
+          "slug": "helparticle-voorbeeld-title-2-2"
+        },
+        "slug": "Voorbeeld Slug 2",
+        "title": "Voorbeeld Title 2",
+        "sourcePath": "Voorbeeld Sourcepath 2",
+        "sourceHash": "Voorbeeld Sourcehash 2",
+        "body": "Voorbeeld Body 2",
+        "documentationUrl": "https://example.invalid/resource/1",
+        "pageIds": [
+          "Voorbeeld Pageids 2"
+        ],
+        "language": "Voorbeeld "
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "HelpArticle",
+          "slug": "helparticle-voorbeeld-title-3-3"
+        },
+        "slug": "Voorbeeld Slug 3",
+        "title": "Voorbeeld Title 3",
+        "sourcePath": "Voorbeeld Sourcepath 3",
+        "sourceHash": "Voorbeeld Sourcehash 3",
+        "body": "Voorbeeld Body 3",
+        "documentationUrl": "https://example.invalid/resource/2",
+        "pageIds": [
+          "Voorbeeld Pageids 3"
+        ],
+        "language": "Voorbeeld "
+      },
+      {
+        "@self": {
+          "register": "shillinq",
           "schema": "HerstructureringsvoorzieningDetail",
           "slug": "herstructureringsvoorzieningdetail-herstructureringsvoorzieningdetail-1-1"
         },
@@ -14925,6 +15860,46 @@
         "expectedLeaseExitCosts": 0,
         "expectedOnerousContractCosts": 0,
         "reorganisationPlanDocument": "Voorbeeld Reorganisationplandocument 3"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "HourBooking",
+          "slug": "hourbooking-hourbooking-1-1"
+        },
+        "timeEntryId": "7c1d2e3f-0a1b-4c2d-8e3f-1a2b3c4d5e61",
+        "administrationId": "adm-1",
+        "wbsoTagId": "wbso-tag-so-1",
+        "activityCodeId": "wbso-code-a001-1",
+        "tagSource": "auto",
+        "wbsoTaggedAt": "2026-03-15T10:00:00Z",
+        "recognisedRate": 180.0,
+        "glTransactionId": "glt-1"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "HourBooking",
+          "slug": "hourbooking-hourbooking-2-2"
+        },
+        "timeEntryId": "7c1d2e3f-0a1b-4c2d-8e3f-1a2b3c4d5e62",
+        "administrationId": "adm-1",
+        "wbsoTagId": "wbso-tag-so-1",
+        "activityCodeId": "wbso-code-a001-1",
+        "tagSource": "manual",
+        "wbsoTaggedAt": "2026-03-16T09:30:00Z",
+        "recognisedRate": 165.0
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "HourBooking",
+          "slug": "hourbooking-hourbooking-3-3"
+        },
+        "timeEntryId": "7c1d2e3f-0a1b-4c2d-8e3f-1a2b3c4d5e63",
+        "administrationId": "adm-1",
+        "tagSource": "untagged",
+        "recognisedRate": 150.0
       },
       {
         "@self": {
@@ -16423,6 +17398,102 @@
       {
         "@self": {
           "register": "shillinq",
+          "schema": "InboundPayable",
+          "slug": "inboundpayable-inboundpayable-1-1"
+        },
+        "sourceApp": "Voorbeeld Sourceapp 1",
+        "amount": 1.0,
+        "currency": "EUR",
+        "payee": {
+          "name": "Voorbeeld Name 1",
+          "iban": "Voorbeeld Iban 1"
+        },
+        "reference": "Voorbeeld Reference 1",
+        "state": "requested",
+        "requestedAt": "2026-03-01T09:00:00+00:00",
+        "category": "Voorbeeld Category 1",
+        "description": "Voorbeeld Description 1",
+        "correlationId": "Voorbeeld Correlationid 1",
+        "administrationId": "Voorbeeld Administrationid 1",
+        "dueOn": "2026-03-01",
+        "callbackUrl": "Voorbeeld Callbackurl 1",
+        "approvedAt": "2026-03-01T09:00:00+00:00",
+        "paidOn": "2026-03-01",
+        "bankReference": "Voorbeeld Bankreference 1",
+        "rejectedReason": "Voorbeeld Rejectedreason 1",
+        "journalEntryIds": [
+          "Voorbeeld Journalentryids 1"
+        ],
+        "callbackDeliveredAt": "2026-03-01T09:00:00+00:00",
+        "callbackError": "Voorbeeld Callbackerror 1"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "InboundPayable",
+          "slug": "inboundpayable-inboundpayable-2-2"
+        },
+        "sourceApp": "Voorbeeld Sourceapp 2",
+        "amount": 2.0,
+        "currency": "EUR",
+        "payee": {
+          "name": "Voorbeeld Name 2",
+          "iban": "Voorbeeld Iban 2"
+        },
+        "reference": "Voorbeeld Reference 2",
+        "state": "approved",
+        "requestedAt": "2026-03-02T09:00:00+00:00",
+        "category": "Voorbeeld Category 2",
+        "description": "Voorbeeld Description 2",
+        "correlationId": "Voorbeeld Correlationid 2",
+        "administrationId": "Voorbeeld Administrationid 2",
+        "dueOn": "2026-03-02",
+        "callbackUrl": "Voorbeeld Callbackurl 2",
+        "approvedAt": "2026-03-02T09:00:00+00:00",
+        "paidOn": "2026-03-02",
+        "bankReference": "Voorbeeld Bankreference 2",
+        "rejectedReason": "Voorbeeld Rejectedreason 2",
+        "journalEntryIds": [
+          "Voorbeeld Journalentryids 2"
+        ],
+        "callbackDeliveredAt": "2026-03-02T09:00:00+00:00",
+        "callbackError": "Voorbeeld Callbackerror 2"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "InboundPayable",
+          "slug": "inboundpayable-inboundpayable-3-3"
+        },
+        "sourceApp": "Voorbeeld Sourceapp 3",
+        "amount": 3.0,
+        "currency": "EUR",
+        "payee": {
+          "name": "Voorbeeld Name 3",
+          "iban": "Voorbeeld Iban 3"
+        },
+        "reference": "Voorbeeld Reference 3",
+        "state": "paid",
+        "requestedAt": "2026-03-03T09:00:00+00:00",
+        "category": "Voorbeeld Category 3",
+        "description": "Voorbeeld Description 3",
+        "correlationId": "Voorbeeld Correlationid 3",
+        "administrationId": "Voorbeeld Administrationid 3",
+        "dueOn": "2026-03-03",
+        "callbackUrl": "Voorbeeld Callbackurl 3",
+        "approvedAt": "2026-03-03T09:00:00+00:00",
+        "paidOn": "2026-03-03",
+        "bankReference": "Voorbeeld Bankreference 3",
+        "rejectedReason": "Voorbeeld Rejectedreason 3",
+        "journalEntryIds": [
+          "Voorbeeld Journalentryids 3"
+        ],
+        "callbackDeliveredAt": "2026-03-03T09:00:00+00:00",
+        "callbackError": "Voorbeeld Callbackerror 3"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
           "schema": "IncassoKostenBerekening",
           "slug": "incassokostenberekening-incassokostenberekening-1-1"
         },
@@ -17428,6 +18499,108 @@
       {
         "@self": {
           "register": "shillinq",
+          "schema": "InterestAllocationRun",
+          "slug": "interestallocationrun-interestallocationrun-1-1"
+        },
+        "administrationId": "Voorbeeld Administrationid 1",
+        "year": 1900,
+        "omslagrentePercentage": 0.0,
+        "interestCostAccountNumber": "Voorbeeld Interestcostaccountnumber 1",
+        "treasuryAccountNumber": "Voorbeeld Treasuryaccountnumber 1",
+        "state": "draft",
+        "lines": [
+          {
+            "investmentId": "Voorbeeld Investmentid 1",
+            "description": "Voorbeeld Description 1",
+            "taskFieldCode": "Voorbeeld Taskfieldcode 1",
+            "bookValue": 1.0,
+            "interest": 1.0,
+            "excludedReason": "Voorbeeld Excludedreason 1"
+          }
+        ],
+        "reserveLines": [
+          {
+            "reserveId": "Voorbeeld Reserveid 1",
+            "name": "Voorbeeld Name 1",
+            "balance": 1.0,
+            "interest": 1.0
+          }
+        ],
+        "investmentInterestTotal": 1.0,
+        "reserveInterestTotal": 1.0,
+        "journalEntryId": "Voorbeeld Journalentryid 1"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "InterestAllocationRun",
+          "slug": "interestallocationrun-interestallocationrun-2-2"
+        },
+        "administrationId": "Voorbeeld Administrationid 2",
+        "year": 1901,
+        "omslagrentePercentage": 1.0,
+        "interestCostAccountNumber": "Voorbeeld Interestcostaccountnumber 2",
+        "treasuryAccountNumber": "Voorbeeld Treasuryaccountnumber 2",
+        "state": "calculated",
+        "lines": [
+          {
+            "investmentId": "Voorbeeld Investmentid 2",
+            "description": "Voorbeeld Description 2",
+            "taskFieldCode": "Voorbeeld Taskfieldcode 2",
+            "bookValue": 2.0,
+            "interest": 2.0,
+            "excludedReason": "Voorbeeld Excludedreason 2"
+          }
+        ],
+        "reserveLines": [
+          {
+            "reserveId": "Voorbeeld Reserveid 2",
+            "name": "Voorbeeld Name 2",
+            "balance": 2.0,
+            "interest": 2.0
+          }
+        ],
+        "investmentInterestTotal": 2.0,
+        "reserveInterestTotal": 2.0,
+        "journalEntryId": "Voorbeeld Journalentryid 2"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "InterestAllocationRun",
+          "slug": "interestallocationrun-interestallocationrun-3-3"
+        },
+        "administrationId": "Voorbeeld Administrationid 3",
+        "year": 1902,
+        "omslagrentePercentage": 2.0,
+        "interestCostAccountNumber": "Voorbeeld Interestcostaccountnumber 3",
+        "treasuryAccountNumber": "Voorbeeld Treasuryaccountnumber 3",
+        "state": "posted",
+        "lines": [
+          {
+            "investmentId": "Voorbeeld Investmentid 3",
+            "description": "Voorbeeld Description 3",
+            "taskFieldCode": "Voorbeeld Taskfieldcode 3",
+            "bookValue": 3.0,
+            "interest": 3.0,
+            "excludedReason": "Voorbeeld Excludedreason 3"
+          }
+        ],
+        "reserveLines": [
+          {
+            "reserveId": "Voorbeeld Reserveid 3",
+            "name": "Voorbeeld Name 3",
+            "balance": 3.0,
+            "interest": 3.0
+          }
+        ],
+        "investmentInterestTotal": 3.0,
+        "reserveInterestTotal": 3.0,
+        "journalEntryId": "Voorbeeld Journalentryid 3"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
           "schema": "InventoryCount",
           "slug": "inventorycount-inventorycount-1-1"
         },
@@ -17874,6 +19047,60 @@
         "quantityAvailable": 3.0,
         "unitCost": 2.0,
         "lastRestockDate": "2026-03-03T09:00:00+00:00"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "InventoryStockTransfer",
+          "slug": "inventorystocktransfer-inventorystocktransfer-1-1"
+        },
+        "sourceLocationId": "Voorbeeld Sourcelocationid 1",
+        "destinationLocationId": "Voorbeeld Destinationlocationid 1",
+        "sku": "Voorbeeld Sku 1",
+        "quantity": 0.001,
+        "administrationId": "Voorbeeld Administrationid 1",
+        "status": "draft",
+        "transferNumber": "Voorbeeld Transfernumber 1",
+        "scheduledDate": "2026-03-01",
+        "completedDate": "2026-03-01",
+        "notes": "Voorbeeld Notes 1",
+        "glPosted": false
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "InventoryStockTransfer",
+          "slug": "inventorystocktransfer-inventorystocktransfer-2-2"
+        },
+        "sourceLocationId": "Voorbeeld Sourcelocationid 2",
+        "destinationLocationId": "Voorbeeld Destinationlocationid 2",
+        "sku": "Voorbeeld Sku 2",
+        "quantity": 1.001,
+        "administrationId": "Voorbeeld Administrationid 2",
+        "status": "confirmed",
+        "transferNumber": "Voorbeeld Transfernumber 2",
+        "scheduledDate": "2026-03-02",
+        "completedDate": "2026-03-02",
+        "notes": "Voorbeeld Notes 2",
+        "glPosted": false
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "InventoryStockTransfer",
+          "slug": "inventorystocktransfer-inventorystocktransfer-3-3"
+        },
+        "sourceLocationId": "Voorbeeld Sourcelocationid 3",
+        "destinationLocationId": "Voorbeeld Destinationlocationid 3",
+        "sku": "Voorbeeld Sku 3",
+        "quantity": 2.001,
+        "administrationId": "Voorbeeld Administrationid 3",
+        "status": "in-transit",
+        "transferNumber": "Voorbeeld Transfernumber 3",
+        "scheduledDate": "2026-03-03",
+        "completedDate": "2026-03-03",
+        "notes": "Voorbeeld Notes 3",
+        "glPosted": false
       },
       {
         "@self": {
@@ -18418,6 +19645,145 @@
       {
         "@self": {
           "register": "shillinq",
+          "schema": "InvoiceBatch",
+          "slug": "invoice-batch-send-2026-11-demo"
+        },
+        "batchId": "SEND-demo-2026-11",
+        "kind": "send",
+        "administrationId": "adm-shillinq-demo",
+        "requestedBy": "admin",
+        "invoiceIds": [
+          "ar-invoice-2026-0042",
+          "ar-invoice-2026-0051",
+          "ar-invoice-2026-0060"
+        ],
+        "resend": false,
+        "state": "done",
+        "outcomes": [
+          {
+            "invoiceId": "ar-invoice-2026-0042",
+            "status": "sent",
+            "reason": ""
+          },
+          {
+            "invoiceId": "ar-invoice-2026-0051",
+            "status": "skipped",
+            "reason": "The invoice was already sent."
+          },
+          {
+            "invoiceId": "ar-invoice-2026-0060",
+            "status": "sent",
+            "reason": ""
+          }
+        ]
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "InvoiceBatch",
+          "slug": "invoice-batch-create-2026-11-demo"
+        },
+        "batchId": "CREATE-demo-2026-11",
+        "kind": "create",
+        "administrationId": "adm-shillinq-demo",
+        "requestedBy": "admin",
+        "charge": {
+          "description": "Onderhoudscontract november 2026",
+          "amount": 250,
+          "vatRate": 21
+        },
+        "customerIds": [
+          "customer-master-gemeente-zuidoost",
+          "customer-master-advies-bv",
+          "customer-master-zzp-klant"
+        ],
+        "issue": true,
+        "send": false,
+        "state": "done",
+        "outcomes": [
+          {
+            "customerId": "customer-master-gemeente-zuidoost",
+            "invoiceId": "ar-invoice-batch-demo-1",
+            "status": "created",
+            "reason": ""
+          },
+          {
+            "customerId": "customer-master-advies-bv",
+            "invoiceId": "ar-invoice-batch-demo-2",
+            "status": "created",
+            "reason": ""
+          },
+          {
+            "customerId": "customer-master-zzp-klant",
+            "invoiceId": "",
+            "status": "failed",
+            "reason": "The customer has no billing address."
+          }
+        ]
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "InvoiceBatch",
+          "slug": "invoice-batch-send-2026-12-queued-demo"
+        },
+        "batchId": "SEND-demo-2026-12",
+        "kind": "send",
+        "administrationId": "adm-shillinq-demo",
+        "requestedBy": "admin",
+        "invoiceIds": [
+          "ar-invoice-ctb-2026-ouderbijdrage-1",
+          "ar-invoice-ctb-2026-ouderbijdrage-2"
+        ],
+        "resend": false,
+        "state": "queued",
+        "outcomes": []
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "InvoiceLayout",
+          "slug": "invoicelayout-invoicelayout-1-1"
+        },
+        "administrationId": "Voorbeeld Administrationid 1",
+        "variant": "classic",
+        "logoFileId": "Voorbeeld Logofileid 1",
+        "primaryColor": "#0F4C81",
+        "accentColor": "#B8461B",
+        "footerText": "Voorbeeld Footertext 1",
+        "showQr": true
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "InvoiceLayout",
+          "slug": "invoicelayout-invoicelayout-2-2"
+        },
+        "administrationId": "Voorbeeld Administrationid 2",
+        "variant": "modern",
+        "logoFileId": "Voorbeeld Logofileid 2",
+        "primaryColor": "#0F4C81",
+        "accentColor": "#B8461B",
+        "footerText": "Voorbeeld Footertext 2",
+        "showQr": true
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "InvoiceLayout",
+          "slug": "invoicelayout-invoicelayout-3-3"
+        },
+        "administrationId": "Voorbeeld Administrationid 3",
+        "variant": "compact",
+        "logoFileId": "Voorbeeld Logofileid 3",
+        "primaryColor": "#0F4C81",
+        "accentColor": "#B8461B",
+        "footerText": "Voorbeeld Footertext 3",
+        "showQr": true
+      },
+      {
+        "@self": {
+          "register": "shillinq",
           "schema": "InvoiceLine",
           "slug": "invoiceline-invoiceline-1-1"
         },
@@ -18492,6 +19858,42 @@
         "periodStartDate": "2026-03-03",
         "periodEndDate": "2026-03-03",
         "performanceObligationReference": "Voorbeeld Performanceobligationreference 3"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "InvoiceNumberSequence",
+          "slug": "invoicenumbersequence-invoicenumbersequence-1-1"
+        },
+        "administrationId": "Voorbeeld Administrationid 1",
+        "kind": "sales",
+        "pattern": "{year}-{seq:4}",
+        "fiscalYear": 1,
+        "lastValue": 0
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "InvoiceNumberSequence",
+          "slug": "invoicenumbersequence-invoicenumbersequence-2-2"
+        },
+        "administrationId": "Voorbeeld Administrationid 2",
+        "kind": "billable",
+        "pattern": "{year}-{seq:4}",
+        "fiscalYear": 2,
+        "lastValue": 0
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "InvoiceNumberSequence",
+          "slug": "invoicenumbersequence-invoicenumbersequence-3-3"
+        },
+        "administrationId": "Voorbeeld Administrationid 3",
+        "kind": "credit",
+        "pattern": "{year}-{seq:4}",
+        "fiscalYear": 3,
+        "lastValue": 0
       },
       {
         "@self": {
@@ -19498,6 +20900,57 @@
       {
         "@self": {
           "register": "shillinq",
+          "schema": "Kostenpost",
+          "slug": "kostenpost-kostenpost-1-1"
+        },
+        "subsidyId": "Voorbeeld Subsidyid 1",
+        "subsidyScheme": "mit",
+        "expenseCategory": "personnel",
+        "amount": 0.0,
+        "periodId": "Voorbeeld Periodid 1",
+        "administrationId": "Voorbeeld Administrationid 1",
+        "description": "Voorbeeld Description 1",
+        "attachmentUri": "Voorbeeld Attachmenturi 1",
+        "soHoursStatementUri": "Voorbeeld Sohoursstatementuri 1",
+        "state": "entered"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "Kostenpost",
+          "slug": "kostenpost-kostenpost-2-2"
+        },
+        "subsidyId": "Voorbeeld Subsidyid 2",
+        "subsidyScheme": "sbir",
+        "expenseCategory": "materials",
+        "amount": 1.0,
+        "periodId": "Voorbeeld Periodid 2",
+        "administrationId": "Voorbeeld Administrationid 2",
+        "description": "Voorbeeld Description 2",
+        "attachmentUri": "Voorbeeld Attachmenturi 2",
+        "soHoursStatementUri": "Voorbeeld Sohoursstatementuri 2",
+        "state": "approved"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "Kostenpost",
+          "slug": "kostenpost-kostenpost-3-3"
+        },
+        "subsidyId": "Voorbeeld Subsidyid 3",
+        "subsidyScheme": "eu-horizon",
+        "expenseCategory": "external-services",
+        "amount": 2.0,
+        "periodId": "Voorbeeld Periodid 3",
+        "administrationId": "Voorbeeld Administrationid 3",
+        "description": "Voorbeeld Description 3",
+        "attachmentUri": "Voorbeeld Attachmenturi 3",
+        "soHoursStatementUri": "Voorbeeld Sohoursstatementuri 3",
+        "state": "rejected"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
           "schema": "LHAfdracht",
           "slug": "lhafdracht-lhafdracht-1-1"
         },
@@ -20176,6 +21629,63 @@
       {
         "@self": {
           "register": "shillinq",
+          "schema": "Location",
+          "slug": "location-voorbeeld-name-1-1"
+        },
+        "name": "Voorbeeld Name 1",
+        "locationCode": "A",
+        "locationType": "warehouse",
+        "administrationId": "Voorbeeld Administrationid 1",
+        "parentLocationId": "Voorbeeld Parentlocationid 1",
+        "address": "Voorbeeld Address 1",
+        "region": "Voorbeeld Region 1",
+        "binNamingConvention": "bin",
+        "capacity": 1.0,
+        "capacityUnit": "Voorbeeld Capacityunit 1",
+        "status": "active",
+        "notes": "Voorbeeld Notes 1"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "Location",
+          "slug": "location-voorbeeld-name-2-2"
+        },
+        "name": "Voorbeeld Name 2",
+        "locationCode": "B",
+        "locationType": "zone",
+        "administrationId": "Voorbeeld Administrationid 2",
+        "parentLocationId": "Voorbeeld Parentlocationid 2",
+        "address": "Voorbeeld Address 2",
+        "region": "Voorbeeld Region 2",
+        "binNamingConvention": "slot",
+        "capacity": 2.0,
+        "capacityUnit": "Voorbeeld Capacityunit 2",
+        "status": "inactive",
+        "notes": "Voorbeeld Notes 2"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "Location",
+          "slug": "location-voorbeeld-name-3-3"
+        },
+        "name": "Voorbeeld Name 3",
+        "locationCode": "C",
+        "locationType": "bin",
+        "administrationId": "Voorbeeld Administrationid 3",
+        "parentLocationId": "Voorbeeld Parentlocationid 3",
+        "address": "Voorbeeld Address 3",
+        "region": "Voorbeeld Region 3",
+        "binNamingConvention": "compartment",
+        "capacity": 3.0,
+        "capacityUnit": "Voorbeeld Capacityunit 3",
+        "status": "archived",
+        "notes": "Voorbeeld Notes 3"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
           "schema": "LoonPeriode",
           "slug": "loonperiode-loonperiode-1-1"
         },
@@ -20451,78 +21961,6 @@
         "observationsSummary": "Voorbeeld Observationssummary 3",
         "remediationRecommendations": "Voorbeeld Remediationrecommendations 3",
         "auditOpinion": "Voorbeeld Auditopinion 3"
-      },
-      {
-        "@self": {
-          "register": "shillinq",
-          "schema": "SpendingMandate",
-          "slug": "mandate-voorbeeld-name-1-1"
-        },
-        "administrationId": "Voorbeeld Administrationid 1",
-        "mandateCode": "Voorbeeld Mandatecode 1",
-        "name": "Voorbeeld Name 1",
-        "maximumAmount": 1,
-        "holder": "Voorbeeld Holder 1",
-        "holder_type": "user",
-        "kind_commitment": [
-          "purchase_order"
-        ],
-        "is_override": false,
-        "uitsluitingen": [
-          "Voorbeeld Uitsluitingen 1"
-        ],
-        "valid_from": "2026-03-01",
-        "valid_to": "2026-03-01",
-        "determined_at": "Voorbeeld Determined At 1",
-        "required_second_signature_above": 1
-      },
-      {
-        "@self": {
-          "register": "shillinq",
-          "schema": "SpendingMandate",
-          "slug": "mandate-voorbeeld-name-2-2"
-        },
-        "administrationId": "Voorbeeld Administrationid 2",
-        "mandateCode": "Voorbeeld Mandatecode 2",
-        "name": "Voorbeeld Name 2",
-        "maximumAmount": 2,
-        "holder": "Voorbeeld Holder 2",
-        "holder_type": "role",
-        "kind_commitment": [
-          "frameworkAgreement"
-        ],
-        "is_override": false,
-        "uitsluitingen": [
-          "Voorbeeld Uitsluitingen 2"
-        ],
-        "valid_from": "2026-03-02",
-        "valid_to": "2026-03-02",
-        "determined_at": "Voorbeeld Determined At 2",
-        "required_second_signature_above": 2
-      },
-      {
-        "@self": {
-          "register": "shillinq",
-          "schema": "SpendingMandate",
-          "slug": "mandate-voorbeeld-name-3-3"
-        },
-        "administrationId": "Voorbeeld Administrationid 3",
-        "mandateCode": "Voorbeeld Mandatecode 3",
-        "name": "Voorbeeld Name 3",
-        "maximumAmount": 3,
-        "holder": "Voorbeeld Holder 3",
-        "holder_type": "team",
-        "kind_commitment": [
-          "employment_contract"
-        ],
-        "is_override": false,
-        "uitsluitingen": [
-          "Voorbeeld Uitsluitingen 3"
-        ],
-        "valid_from": "2026-03-03",
-        "valid_to": "2026-03-03",
-        "determined_at": "Voorbeeld Determined At 3",
-        "required_second_signature_above": 3
       },
       {
         "@self": {
@@ -22468,6 +23906,225 @@
       {
         "@self": {
           "register": "shillinq",
+          "schema": "PaymentDevice",
+          "slug": "paymentdevice-paymentdevice-1-1"
+        },
+        "userId": "Voorbeeld Userid 1",
+        "provider": "mollie",
+        "deviceId": "Voorbeeld Deviceid 1",
+        "label": "Voorbeeld Label 1",
+        "administrationId": "Voorbeeld Administrationid 1"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "PaymentDevice",
+          "slug": "paymentdevice-paymentdevice-2-2"
+        },
+        "userId": "Voorbeeld Userid 2",
+        "provider": "stripe",
+        "deviceId": "Voorbeeld Deviceid 2",
+        "label": "Voorbeeld Label 2",
+        "administrationId": "Voorbeeld Administrationid 2"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "PaymentDevice",
+          "slug": "paymentdevice-paymentdevice-3-3"
+        },
+        "userId": "Voorbeeld Userid 3",
+        "provider": "mollie",
+        "deviceId": "Voorbeeld Deviceid 3",
+        "label": "Voorbeeld Label 3",
+        "administrationId": "Voorbeeld Administrationid 3"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "PaymentPlan",
+          "slug": "paymentplan-paymentplan-1-1"
+        },
+        "planNumber": "Voorbeeld Plannumber 1",
+        "paymentReference": "Voorbeeld Paymentreference 1",
+        "customerId": "Voorbeeld Customerid 1",
+        "invoiceIds": [
+          "Voorbeeld Invoiceids 1"
+        ],
+        "totalAmount": 0.0,
+        "instalmentCount": 1,
+        "frequency": "weekly",
+        "firstDueDate": "2026-03-01",
+        "graceDays": 14,
+        "agreedOn": "2026-03-01",
+        "administrationId": "Voorbeeld Administrationid 1",
+        "customerName": "Voorbeeld Customername 1",
+        "invoiceNumbers": [
+          "Voorbeeld Invoicenumbers 1"
+        ],
+        "chargesAmount": 0.0,
+        "includesCharges": false,
+        "paidAmount": 0,
+        "arrears": 0,
+        "instalmentAmount": 0.0,
+        "nextDueDate": "2026-03-01",
+        "nextDueAmount": 1.0,
+        "lastDueDate": "2026-03-01",
+        "instalmentThisMonth": false,
+        "thisMonthAmount": 1.0,
+        "thisMonthPaid": false
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "PaymentPlan",
+          "slug": "paymentplan-paymentplan-2-2"
+        },
+        "planNumber": "Voorbeeld Plannumber 2",
+        "paymentReference": "Voorbeeld Paymentreference 2",
+        "customerId": "Voorbeeld Customerid 2",
+        "invoiceIds": [
+          "Voorbeeld Invoiceids 2"
+        ],
+        "totalAmount": 1.0,
+        "instalmentCount": 2,
+        "frequency": "monthly",
+        "firstDueDate": "2026-03-02",
+        "graceDays": 14,
+        "agreedOn": "2026-03-02",
+        "administrationId": "Voorbeeld Administrationid 2",
+        "customerName": "Voorbeeld Customername 2",
+        "invoiceNumbers": [
+          "Voorbeeld Invoicenumbers 2"
+        ],
+        "chargesAmount": 1.0,
+        "includesCharges": false,
+        "paidAmount": 0,
+        "arrears": 0,
+        "instalmentAmount": 1.0,
+        "nextDueDate": "2026-03-02",
+        "nextDueAmount": 2.0,
+        "lastDueDate": "2026-03-02",
+        "instalmentThisMonth": false,
+        "thisMonthAmount": 2.0,
+        "thisMonthPaid": false
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "PaymentPlan",
+          "slug": "paymentplan-paymentplan-3-3"
+        },
+        "planNumber": "Voorbeeld Plannumber 3",
+        "paymentReference": "Voorbeeld Paymentreference 3",
+        "customerId": "Voorbeeld Customerid 3",
+        "invoiceIds": [
+          "Voorbeeld Invoiceids 3"
+        ],
+        "totalAmount": 2.0,
+        "instalmentCount": 3,
+        "frequency": "weekly",
+        "firstDueDate": "2026-03-03",
+        "graceDays": 14,
+        "agreedOn": "2026-03-03",
+        "administrationId": "Voorbeeld Administrationid 3",
+        "customerName": "Voorbeeld Customername 3",
+        "invoiceNumbers": [
+          "Voorbeeld Invoicenumbers 3"
+        ],
+        "chargesAmount": 2.0,
+        "includesCharges": false,
+        "paidAmount": 0,
+        "arrears": 0,
+        "instalmentAmount": 2.0,
+        "nextDueDate": "2026-03-03",
+        "nextDueAmount": 3.0,
+        "lastDueDate": "2026-03-03",
+        "instalmentThisMonth": false,
+        "thisMonthAmount": 3.0,
+        "thisMonthPaid": false
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "PaymentPlanInstalment",
+          "slug": "paymentplaninstalment-paymentplaninstalment-1-1"
+        },
+        "planId": "Voorbeeld Planid 1",
+        "instalmentNumber": 1,
+        "dueDate": "2026-03-01",
+        "amount": 0.0,
+        "administrationId": "Voorbeeld Administrationid 1",
+        "planNumber": "Voorbeeld Plannumber 1",
+        "paidAmount": 0,
+        "paidDate": "2026-03-01",
+        "allocations": [
+          {
+            "invoiceId": "Voorbeeld Invoiceid 1",
+            "invoiceNumber": "Voorbeeld Invoicenumber 1",
+            "amount": 1.0,
+            "paidDate": "2026-03-01",
+            "source": "Voorbeeld Source 1"
+          }
+        ],
+        "paymentRequestId": "Voorbeeld Paymentrequestid 1",
+        "state": "pending"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "PaymentPlanInstalment",
+          "slug": "paymentplaninstalment-paymentplaninstalment-2-2"
+        },
+        "planId": "Voorbeeld Planid 2",
+        "instalmentNumber": 2,
+        "dueDate": "2026-03-02",
+        "amount": 1.0,
+        "administrationId": "Voorbeeld Administrationid 2",
+        "planNumber": "Voorbeeld Plannumber 2",
+        "paidAmount": 0,
+        "paidDate": "2026-03-02",
+        "allocations": [
+          {
+            "invoiceId": "Voorbeeld Invoiceid 2",
+            "invoiceNumber": "Voorbeeld Invoicenumber 2",
+            "amount": 2.0,
+            "paidDate": "2026-03-02",
+            "source": "Voorbeeld Source 2"
+          }
+        ],
+        "paymentRequestId": "Voorbeeld Paymentrequestid 2",
+        "state": "due"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "PaymentPlanInstalment",
+          "slug": "paymentplaninstalment-paymentplaninstalment-3-3"
+        },
+        "planId": "Voorbeeld Planid 3",
+        "instalmentNumber": 3,
+        "dueDate": "2026-03-03",
+        "amount": 2.0,
+        "administrationId": "Voorbeeld Administrationid 3",
+        "planNumber": "Voorbeeld Plannumber 3",
+        "paidAmount": 0,
+        "paidDate": "2026-03-03",
+        "allocations": [
+          {
+            "invoiceId": "Voorbeeld Invoiceid 3",
+            "invoiceNumber": "Voorbeeld Invoicenumber 3",
+            "amount": 3.0,
+            "paidDate": "2026-03-03",
+            "source": "Voorbeeld Source 3"
+          }
+        ],
+        "paymentRequestId": "Voorbeeld Paymentrequestid 3",
+        "state": "paid"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
           "schema": "PaymentRequest",
           "slug": "paymentrequest-paymentrequest-1-1"
         },
@@ -23569,6 +25226,51 @@
       {
         "@self": {
           "register": "shillinq",
+          "schema": "PostingRestriction",
+          "slug": "postingrestriction-postingrestriction-1-1"
+        },
+        "administrationId": "Voorbeeld Administrationid 1",
+        "accountPattern": "Voorbeeld Accountpattern 1",
+        "reason": "Voorbeeld Reason 1",
+        "lifecycleState": "active",
+        "costCenterCode": "Voorbeeld Costcentercode 1",
+        "projectCode": "Voorbeeld Projectcode 1",
+        "validFrom": "2026-03-01",
+        "validTo": "2026-03-01"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "PostingRestriction",
+          "slug": "postingrestriction-postingrestriction-2-2"
+        },
+        "administrationId": "Voorbeeld Administrationid 2",
+        "accountPattern": "Voorbeeld Accountpattern 2",
+        "reason": "Voorbeeld Reason 2",
+        "lifecycleState": "retired",
+        "costCenterCode": "Voorbeeld Costcentercode 2",
+        "projectCode": "Voorbeeld Projectcode 2",
+        "validFrom": "2026-03-02",
+        "validTo": "2026-03-02"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "PostingRestriction",
+          "slug": "postingrestriction-postingrestriction-3-3"
+        },
+        "administrationId": "Voorbeeld Administrationid 3",
+        "accountPattern": "Voorbeeld Accountpattern 3",
+        "reason": "Voorbeeld Reason 3",
+        "lifecycleState": "active",
+        "costCenterCode": "Voorbeeld Costcentercode 3",
+        "projectCode": "Voorbeeld Projectcode 3",
+        "validFrom": "2026-03-03",
+        "validTo": "2026-03-03"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
           "schema": "PreNotification",
           "slug": "prenotification-prenotification-1-1"
         },
@@ -23854,156 +25556,6 @@
       {
         "@self": {
           "register": "shillinq",
-          "schema": "engagement",
-          "slug": "project-voorbeeld-name-1-1"
-        },
-        "administrationId": "Voorbeeld Administrationid 1",
-        "projectNumber": "Voorbeeld Projectnumber 1",
-        "name": "Voorbeeld Name 1",
-        "customerId": "Voorbeeld Customerid 1",
-        "state": "quote",
-        "totalContractValue": 0.0,
-        "totalEstimatedCosts": 0.0,
-        "recognitionMethod": "percentage-of-completion-cost-to-cost",
-        "recognitionStage": "initiation",
-        "currency": "EUR",
-        "costLines": [
-          {
-            "costDate": "2026-03-01",
-            "type": "expense",
-            "description": "Voorbeeld Description 1",
-            "amount": 1.0,
-            "currency": "Voorbeeld Currency 1",
-            "costCentreCode": "Voorbeeld Costcentrecode 1",
-            "sourceId": "Voorbeeld Sourceid 1"
-          }
-        ],
-        "hoursLines": [
-          {
-            "date": "2026-03-01",
-            "hours": 1.0,
-            "personId": "Voorbeeld Personid 1",
-            "recognisedRate": 1.0,
-            "wbsoTagId": "Voorbeeld Wbsotagid 1",
-            "sourceId": "Voorbeeld Sourceid 1"
-          }
-        ],
-        "code": "Voorbeeld Code 1",
-        "parentCode": "Voorbeeld Parentcode 1",
-        "responsibleUser": "Voorbeeld Responsibleuser 1",
-        "timeBookingEnabled": false,
-        "lifecycleState": "active",
-        "startDate": "2026-03-01",
-        "endDate": "2026-03-01",
-        "costsIncurredToDate": 0.0,
-        "recognisedRevenue": 0.0,
-        "billedRevenue": 0.0,
-        "wipBalance": 1.0,
-        "percentageComplete": 0.0
-      },
-      {
-        "@self": {
-          "register": "shillinq",
-          "schema": "engagement",
-          "slug": "project-voorbeeld-name-2-2"
-        },
-        "administrationId": "Voorbeeld Administrationid 2",
-        "projectNumber": "Voorbeeld Projectnumber 2",
-        "name": "Voorbeeld Name 2",
-        "customerId": "Voorbeeld Customerid 2",
-        "state": "active",
-        "totalContractValue": 1.0,
-        "totalEstimatedCosts": 1.0,
-        "recognitionMethod": "percentage-of-completion-output",
-        "recognitionStage": "execution",
-        "currency": "EUR",
-        "costLines": [
-          {
-            "costDate": "2026-03-02",
-            "type": "mileage",
-            "description": "Voorbeeld Description 2",
-            "amount": 2.0,
-            "currency": "Voorbeeld Currency 2",
-            "costCentreCode": "Voorbeeld Costcentrecode 2",
-            "sourceId": "Voorbeeld Sourceid 2"
-          }
-        ],
-        "hoursLines": [
-          {
-            "date": "2026-03-02",
-            "hours": 2.0,
-            "personId": "Voorbeeld Personid 2",
-            "recognisedRate": 2.0,
-            "wbsoTagId": "Voorbeeld Wbsotagid 2",
-            "sourceId": "Voorbeeld Sourceid 2"
-          }
-        ],
-        "code": "Voorbeeld Code 2",
-        "parentCode": "Voorbeeld Parentcode 2",
-        "responsibleUser": "Voorbeeld Responsibleuser 2",
-        "timeBookingEnabled": false,
-        "lifecycleState": "blocked",
-        "startDate": "2026-03-02",
-        "endDate": "2026-03-02",
-        "costsIncurredToDate": 1.0,
-        "recognisedRevenue": 1.0,
-        "billedRevenue": 1.0,
-        "wipBalance": 2.0,
-        "percentageComplete": 1.0
-      },
-      {
-        "@self": {
-          "register": "shillinq",
-          "schema": "engagement",
-          "slug": "project-voorbeeld-name-3-3"
-        },
-        "administrationId": "Voorbeeld Administrationid 3",
-        "projectNumber": "Voorbeeld Projectnumber 3",
-        "name": "Voorbeeld Name 3",
-        "customerId": "Voorbeeld Customerid 3",
-        "state": "on-hold",
-        "totalContractValue": 2.0,
-        "totalEstimatedCosts": 2.0,
-        "recognitionMethod": "completed-contract",
-        "recognitionStage": "closeout",
-        "currency": "EUR",
-        "costLines": [
-          {
-            "costDate": "2026-03-03",
-            "type": "perdiem",
-            "description": "Voorbeeld Description 3",
-            "amount": 3.0,
-            "currency": "Voorbeeld Currency 3",
-            "costCentreCode": "Voorbeeld Costcentrecode 3",
-            "sourceId": "Voorbeeld Sourceid 3"
-          }
-        ],
-        "hoursLines": [
-          {
-            "date": "2026-03-03",
-            "hours": 3.0,
-            "personId": "Voorbeeld Personid 3",
-            "recognisedRate": 3.0,
-            "wbsoTagId": "Voorbeeld Wbsotagid 3",
-            "sourceId": "Voorbeeld Sourceid 3"
-          }
-        ],
-        "code": "Voorbeeld Code 3",
-        "parentCode": "Voorbeeld Parentcode 3",
-        "responsibleUser": "Voorbeeld Responsibleuser 3",
-        "timeBookingEnabled": false,
-        "lifecycleState": "archived",
-        "startDate": "2026-03-03",
-        "endDate": "2026-03-03",
-        "costsIncurredToDate": 2.0,
-        "recognisedRevenue": 2.0,
-        "billedRevenue": 2.0,
-        "wipBalance": 3.0,
-        "percentageComplete": 2.0
-      },
-      {
-        "@self": {
-          "register": "shillinq",
           "schema": "ProjectAssignment",
           "slug": "projectassignment-projectassignment-1-1"
         },
@@ -24093,6 +25645,75 @@
         "fiscalPeriod": "Voorbeeld Fiscalperiod 3",
         "administrationId": "Voorbeeld Administrationid 3",
         "description": "Voorbeeld Description 3"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "ProviderPayout",
+          "slug": "providerpayout-providerpayout-1-1"
+        },
+        "administrationId": "Voorbeeld Administrationid 1",
+        "provider": "mollie",
+        "settlementReference": "Voorbeeld Settlementreference 1",
+        "settledAt": "2026-03-01",
+        "amountNet": 1.0,
+        "state": "received",
+        "currency": "EUR",
+        "amountGross": 0.0,
+        "amountFees": 0.0,
+        "amountRefunds": 0.0,
+        "amountChargebacks": 0.0,
+        "lines": [],
+        "matchedLineCount": 0,
+        "unmatchedLineCount": 0,
+        "bankStatementLineId": "Voorbeeld Bankstatementlineid 1",
+        "glTransactionId": "Voorbeeld Gltransactionid 1"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "ProviderPayout",
+          "slug": "providerpayout-providerpayout-2-2"
+        },
+        "administrationId": "Voorbeeld Administrationid 2",
+        "provider": "stripe",
+        "settlementReference": "Voorbeeld Settlementreference 2",
+        "settledAt": "2026-03-02",
+        "amountNet": 2.0,
+        "state": "matched",
+        "currency": "EUR",
+        "amountGross": 1.0,
+        "amountFees": 1.0,
+        "amountRefunds": 1.0,
+        "amountChargebacks": 1.0,
+        "lines": [],
+        "matchedLineCount": 1,
+        "unmatchedLineCount": 1,
+        "bankStatementLineId": "Voorbeeld Bankstatementlineid 2",
+        "glTransactionId": "Voorbeeld Gltransactionid 2"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "ProviderPayout",
+          "slug": "providerpayout-providerpayout-3-3"
+        },
+        "administrationId": "Voorbeeld Administrationid 3",
+        "provider": "mollie",
+        "settlementReference": "Voorbeeld Settlementreference 3",
+        "settledAt": "2026-03-03",
+        "amountNet": 3.0,
+        "state": "booked",
+        "currency": "EUR",
+        "amountGross": 2.0,
+        "amountFees": 2.0,
+        "amountRefunds": 2.0,
+        "amountChargebacks": 2.0,
+        "lines": [],
+        "matchedLineCount": 2,
+        "unmatchedLineCount": 2,
+        "bankStatementLineId": "Voorbeeld Bankstatementlineid 3",
+        "glTransactionId": "Voorbeeld Gltransactionid 3"
       },
       {
         "@self": {
@@ -26193,7 +27814,7 @@
         "bankLineRefs": [
           "Voorbeeld Banklinerefs 1"
         ],
-        "targetType": "ap-invoice",
+        "targetType": "provider-payout",
         "targetRefs": [
           "Voorbeeld Targetrefs 1"
         ],
@@ -26228,7 +27849,7 @@
         "bankLineRefs": [
           "Voorbeeld Banklinerefs 2"
         ],
-        "targetType": "ar-invoice",
+        "targetType": "provider-payout",
         "targetRefs": [
           "Voorbeeld Targetrefs 2"
         ],
@@ -26263,7 +27884,7 @@
         "bankLineRefs": [
           "Voorbeeld Banklinerefs 3"
         ],
-        "targetType": "gl-transaction",
+        "targetType": "provider-payout",
         "targetRefs": [
           "Voorbeeld Targetrefs 3"
         ],
@@ -26533,6 +28154,87 @@
       {
         "@self": {
           "register": "shillinq",
+          "schema": "ReinvestmentReserve",
+          "slug": "reinvestmentreserve-reinvestmentreserve-1-1"
+        },
+        "administrationId": "Voorbeeld Administrationid 1",
+        "formedOn": "2026-03-01",
+        "amount": 0.0,
+        "expiresOn": "2026-03-01",
+        "lifecycleState": "open",
+        "disposedAssetRef": "Voorbeeld Disposedassetref 1",
+        "disposedAssetNumber": "Voorbeeld Disposedassetnumber 1",
+        "appliedAmount": 0,
+        "remainder": 1.0,
+        "applications": [
+          {
+            "assetRef": "Voorbeeld Assetref 1",
+            "assetNumber": "Voorbeeld Assetnumber 1",
+            "amount": 1.0,
+            "journalEntryId": "Voorbeeld Journalentryid 1",
+            "appliedOn": "2026-03-01"
+          }
+        ],
+        "reserveAccountNumber": "Voorbeeld Reserveaccountnumber 1",
+        "releaseJournalEntryId": "Voorbeeld Releasejournalentryid 1"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "ReinvestmentReserve",
+          "slug": "reinvestmentreserve-reinvestmentreserve-2-2"
+        },
+        "administrationId": "Voorbeeld Administrationid 2",
+        "formedOn": "2026-03-02",
+        "amount": 1.0,
+        "expiresOn": "2026-03-02",
+        "lifecycleState": "applied",
+        "disposedAssetRef": "Voorbeeld Disposedassetref 2",
+        "disposedAssetNumber": "Voorbeeld Disposedassetnumber 2",
+        "appliedAmount": 0,
+        "remainder": 2.0,
+        "applications": [
+          {
+            "assetRef": "Voorbeeld Assetref 2",
+            "assetNumber": "Voorbeeld Assetnumber 2",
+            "amount": 2.0,
+            "journalEntryId": "Voorbeeld Journalentryid 2",
+            "appliedOn": "2026-03-02"
+          }
+        ],
+        "reserveAccountNumber": "Voorbeeld Reserveaccountnumber 2",
+        "releaseJournalEntryId": "Voorbeeld Releasejournalentryid 2"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "ReinvestmentReserve",
+          "slug": "reinvestmentreserve-reinvestmentreserve-3-3"
+        },
+        "administrationId": "Voorbeeld Administrationid 3",
+        "formedOn": "2026-03-03",
+        "amount": 2.0,
+        "expiresOn": "2026-03-03",
+        "lifecycleState": "released",
+        "disposedAssetRef": "Voorbeeld Disposedassetref 3",
+        "disposedAssetNumber": "Voorbeeld Disposedassetnumber 3",
+        "appliedAmount": 0,
+        "remainder": 3.0,
+        "applications": [
+          {
+            "assetRef": "Voorbeeld Assetref 3",
+            "assetNumber": "Voorbeeld Assetnumber 3",
+            "amount": 3.0,
+            "journalEntryId": "Voorbeeld Journalentryid 3",
+            "appliedOn": "2026-03-03"
+          }
+        ],
+        "reserveAccountNumber": "Voorbeeld Reserveaccountnumber 3",
+        "releaseJournalEntryId": "Voorbeeld Releasejournalentryid 3"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
           "schema": "RenteRisicoNorm",
           "slug": "renterisiconorm-renterisiconorm-1-1"
         },
@@ -26593,6 +28295,66 @@
       {
         "@self": {
           "register": "shillinq",
+          "schema": "ReorderProposal",
+          "slug": "reorderproposal-reorderproposal-1-1"
+        },
+        "reorderRuleId": "Voorbeeld Reorderruleid 1",
+        "inventoryStockId": "Voorbeeld Inventorystockid 1",
+        "quantityOnHand": 1.0,
+        "reorderPoint": 1.0,
+        "reorderQuantity": 1.0,
+        "statusCode": "open",
+        "administrationId": "Voorbeeld Administrationid 1",
+        "productId": "Voorbeeld Productid 1",
+        "locationCode": "Voorbeeld Locationcode 1",
+        "supplierId": "Voorbeeld Supplierid 1",
+        "purchaseOrderId": "Voorbeeld Purchaseorderid 1",
+        "raisedAt": "2026-03-01T09:00:00+00:00",
+        "resolvedAt": "2026-03-01T09:00:00+00:00"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "ReorderProposal",
+          "slug": "reorderproposal-reorderproposal-2-2"
+        },
+        "reorderRuleId": "Voorbeeld Reorderruleid 2",
+        "inventoryStockId": "Voorbeeld Inventorystockid 2",
+        "quantityOnHand": 2.0,
+        "reorderPoint": 2.0,
+        "reorderQuantity": 2.0,
+        "statusCode": "resolved",
+        "administrationId": "Voorbeeld Administrationid 2",
+        "productId": "Voorbeeld Productid 2",
+        "locationCode": "Voorbeeld Locationcode 2",
+        "supplierId": "Voorbeeld Supplierid 2",
+        "purchaseOrderId": "Voorbeeld Purchaseorderid 2",
+        "raisedAt": "2026-03-02T09:00:00+00:00",
+        "resolvedAt": "2026-03-02T09:00:00+00:00"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "ReorderProposal",
+          "slug": "reorderproposal-reorderproposal-3-3"
+        },
+        "reorderRuleId": "Voorbeeld Reorderruleid 3",
+        "inventoryStockId": "Voorbeeld Inventorystockid 3",
+        "quantityOnHand": 3.0,
+        "reorderPoint": 3.0,
+        "reorderQuantity": 3.0,
+        "statusCode": "dismissed",
+        "administrationId": "Voorbeeld Administrationid 3",
+        "productId": "Voorbeeld Productid 3",
+        "locationCode": "Voorbeeld Locationcode 3",
+        "supplierId": "Voorbeeld Supplierid 3",
+        "purchaseOrderId": "Voorbeeld Purchaseorderid 3",
+        "raisedAt": "2026-03-03T09:00:00+00:00",
+        "resolvedAt": "2026-03-03T09:00:00+00:00"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
           "schema": "RepaymentInstallment",
           "slug": "repaymentinstallment-repaymentinstallment-1-1"
         },
@@ -26640,6 +28402,78 @@
         "status": "overdue",
         "journalEntryId": "Voorbeeld Journalentryid 3",
         "isOverdue": true
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "ReportSchedule",
+          "slug": "reportschedule-voorbeeld-name-1-1"
+        },
+        "administrationId": "Voorbeeld Administrationid 1",
+        "reportType": "Voorbeeld Reporttype 1",
+        "format": "Voorbeeld Format 1",
+        "frequency": "weekly",
+        "runDay": 1,
+        "periodRule": "previous-period",
+        "status": "active",
+        "name": "Voorbeeld Name 1",
+        "recipients": [
+          "Voorbeeld Recipients 1"
+        ],
+        "folderPath": "Voorbeeld Folderpath 1",
+        "nextRunAt": "2026-03-01T09:00:00+00:00",
+        "lastRunAt": "2026-03-01T09:00:00+00:00",
+        "lastPeriod": "Voorbeeld Lastperiod 1",
+        "lastFilePath": "Voorbeeld Lastfilepath 1",
+        "lastError": "Voorbeeld Lasterror 1"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "ReportSchedule",
+          "slug": "reportschedule-voorbeeld-name-2-2"
+        },
+        "administrationId": "Voorbeeld Administrationid 2",
+        "reportType": "Voorbeeld Reporttype 2",
+        "format": "Voorbeeld Format 2",
+        "frequency": "monthly",
+        "runDay": 2,
+        "periodRule": "year-to-date",
+        "status": "paused",
+        "name": "Voorbeeld Name 2",
+        "recipients": [
+          "Voorbeeld Recipients 2"
+        ],
+        "folderPath": "Voorbeeld Folderpath 2",
+        "nextRunAt": "2026-03-02T09:00:00+00:00",
+        "lastRunAt": "2026-03-02T09:00:00+00:00",
+        "lastPeriod": "Voorbeeld Lastperiod 2",
+        "lastFilePath": "Voorbeeld Lastfilepath 2",
+        "lastError": "Voorbeeld Lasterror 2"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "ReportSchedule",
+          "slug": "reportschedule-voorbeeld-name-3-3"
+        },
+        "administrationId": "Voorbeeld Administrationid 3",
+        "reportType": "Voorbeeld Reporttype 3",
+        "format": "Voorbeeld Format 3",
+        "frequency": "quarterly",
+        "runDay": 3,
+        "periodRule": "previous-period",
+        "status": "active",
+        "name": "Voorbeeld Name 3",
+        "recipients": [
+          "Voorbeeld Recipients 3"
+        ],
+        "folderPath": "Voorbeeld Folderpath 3",
+        "nextRunAt": "2026-03-03T09:00:00+00:00",
+        "lastRunAt": "2026-03-03T09:00:00+00:00",
+        "lastPeriod": "Voorbeeld Lastperiod 3",
+        "lastFilePath": "Voorbeeld Lastfilepath 3",
+        "lastError": "Voorbeeld Lasterror 3"
       },
       {
         "@self": {
@@ -26835,6 +28669,63 @@
         "rentetoerekening": false,
         "balanceYearStartCents": 0,
         "balanceYearEndCents": 3
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "ReserveMutation",
+          "slug": "reservemutation-reservemutation-1-1"
+        },
+        "administrationId": "Voorbeeld Administrationid 1",
+        "reserveId": "Voorbeeld Reserveid 1",
+        "year": 1900,
+        "kind": "addition",
+        "amount": 0.0,
+        "status": "planned",
+        "reserveName": "Voorbeeld Reservename 1",
+        "programme": "Voorbeeld Programme 1",
+        "councilResolution": "Voorbeeld Councilresolution 1",
+        "description": "Voorbeeld Description 1",
+        "journalEntryId": "Voorbeeld Journalentryid 1",
+        "interestRunId": "Voorbeeld Interestrunid 1"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "ReserveMutation",
+          "slug": "reservemutation-reservemutation-2-2"
+        },
+        "administrationId": "Voorbeeld Administrationid 2",
+        "reserveId": "Voorbeeld Reserveid 2",
+        "year": 1901,
+        "kind": "withdrawal",
+        "amount": 1.0,
+        "status": "realised",
+        "reserveName": "Voorbeeld Reservename 2",
+        "programme": "Voorbeeld Programme 2",
+        "councilResolution": "Voorbeeld Councilresolution 2",
+        "description": "Voorbeeld Description 2",
+        "journalEntryId": "Voorbeeld Journalentryid 2",
+        "interestRunId": "Voorbeeld Interestrunid 2"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "ReserveMutation",
+          "slug": "reservemutation-reservemutation-3-3"
+        },
+        "administrationId": "Voorbeeld Administrationid 3",
+        "reserveId": "Voorbeeld Reserveid 3",
+        "year": 1902,
+        "kind": "addition",
+        "amount": 2.0,
+        "status": "planned",
+        "reserveName": "Voorbeeld Reservename 3",
+        "programme": "Voorbeeld Programme 3",
+        "councilResolution": "Voorbeeld Councilresolution 3",
+        "description": "Voorbeeld Description 3",
+        "journalEntryId": "Voorbeeld Journalentryid 3",
+        "interestRunId": "Voorbeeld Interestrunid 3"
       },
       {
         "@self": {
@@ -27310,6 +29201,51 @@
       {
         "@self": {
           "register": "shillinq",
+          "schema": "RetentionPolicy",
+          "slug": "retentionpolicy-voorbeeld-name-1-1"
+        },
+        "name": "Voorbeeld Name 1",
+        "documentType": "financial-record",
+        "retentionYears": 0,
+        "slug": "Voorbeeld Slug 1",
+        "legalHoldAllowed": true,
+        "exemptionCategories": [],
+        "administrationId": "Voorbeeld Administrationid 1",
+        "description": "Voorbeeld Description 1"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "RetentionPolicy",
+          "slug": "retentionpolicy-voorbeeld-name-2-2"
+        },
+        "name": "Voorbeeld Name 2",
+        "documentType": "tax-record",
+        "retentionYears": 1,
+        "slug": "Voorbeeld Slug 2",
+        "legalHoldAllowed": true,
+        "exemptionCategories": [],
+        "administrationId": "Voorbeeld Administrationid 2",
+        "description": "Voorbeeld Description 2"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "RetentionPolicy",
+          "slug": "retentionpolicy-voorbeeld-name-3-3"
+        },
+        "name": "Voorbeeld Name 3",
+        "documentType": "general-record",
+        "retentionYears": 2,
+        "slug": "Voorbeeld Slug 3",
+        "legalHoldAllowed": true,
+        "exemptionCategories": [],
+        "administrationId": "Voorbeeld Administrationid 3",
+        "description": "Voorbeeld Description 3"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
           "schema": "RetentionRule",
           "slug": "retentionrule-retentionrule-1-1"
         },
@@ -27372,6 +29308,108 @@
         "_meta": {
           "source": "seeded"
         }
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "RetentionSchedule",
+          "slug": "retentionschedule-retentionschedule-1-1"
+        },
+        "documentId": "Voorbeeld Documentid 1",
+        "policyId": "Voorbeeld Policyid 1",
+        "startDate": "2026-03-01",
+        "retentionYears": 0,
+        "retentionEndDate": "2026-03-01",
+        "reviewDueDate": "2026-03-01"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "RetentionSchedule",
+          "slug": "retentionschedule-retentionschedule-2-2"
+        },
+        "documentId": "Voorbeeld Documentid 2",
+        "policyId": "Voorbeeld Policyid 2",
+        "startDate": "2026-03-02",
+        "retentionYears": 1,
+        "retentionEndDate": "2026-03-02",
+        "reviewDueDate": "2026-03-02"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "RetentionSchedule",
+          "slug": "retentionschedule-retentionschedule-3-3"
+        },
+        "documentId": "Voorbeeld Documentid 3",
+        "policyId": "Voorbeeld Policyid 3",
+        "startDate": "2026-03-03",
+        "retentionYears": 2,
+        "retentionEndDate": "2026-03-03",
+        "reviewDueDate": "2026-03-03"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "RevenueContract",
+          "slug": "revenuecontract-revenuecontract-1-1"
+        },
+        "contractNumber": "Voorbeeld Contractnumber 1",
+        "customerId": "Voorbeeld Customerid 1",
+        "signedAt": "2026-03-01",
+        "startDate": "2026-03-01",
+        "fixedConsideration": 1.0,
+        "currency": "EUR",
+        "lifecycleState": "draft",
+        "administrationId": "Voorbeeld Administrationid 1",
+        "customerName": "Voorbeeld Customername 1",
+        "quoteOrderReference": "Voorbeeld Quoteorderreference 1",
+        "contractGroupId": "Voorbeeld Contractgroupid 1",
+        "endDate": "2026-03-01",
+        "variableConsideration": 0,
+        "modificationHistory": []
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "RevenueContract",
+          "slug": "revenuecontract-revenuecontract-2-2"
+        },
+        "contractNumber": "Voorbeeld Contractnumber 2",
+        "customerId": "Voorbeeld Customerid 2",
+        "signedAt": "2026-03-02",
+        "startDate": "2026-03-02",
+        "fixedConsideration": 2.0,
+        "currency": "EUR",
+        "lifecycleState": "signed",
+        "administrationId": "Voorbeeld Administrationid 2",
+        "customerName": "Voorbeeld Customername 2",
+        "quoteOrderReference": "Voorbeeld Quoteorderreference 2",
+        "contractGroupId": "Voorbeeld Contractgroupid 2",
+        "endDate": "2026-03-02",
+        "variableConsideration": 0,
+        "modificationHistory": []
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "RevenueContract",
+          "slug": "revenuecontract-revenuecontract-3-3"
+        },
+        "contractNumber": "Voorbeeld Contractnumber 3",
+        "customerId": "Voorbeeld Customerid 3",
+        "signedAt": "2026-03-03",
+        "startDate": "2026-03-03",
+        "fixedConsideration": 3.0,
+        "currency": "EUR",
+        "lifecycleState": "in-delivery",
+        "administrationId": "Voorbeeld Administrationid 3",
+        "customerName": "Voorbeeld Customername 3",
+        "quoteOrderReference": "Voorbeeld Quoteorderreference 3",
+        "contractGroupId": "Voorbeeld Contractgroupid 3",
+        "endDate": "2026-03-03",
+        "variableConsideration": 0,
+        "modificationHistory": []
       },
       {
         "@self": {
@@ -28402,6 +30440,45 @@
       {
         "@self": {
           "register": "shillinq",
+          "schema": "SelfBilledInvoiceRefusal",
+          "slug": "selfbilledinvoicerefusal-selfbilledinvoicerefusal-1-1"
+        },
+        "receivedAt": "2026-03-01T09:00:00+00:00",
+        "reason": "Voorbeeld Reason 1",
+        "senderPeppolId": "Voorbeeld Senderpeppolid 1",
+        "buyerInvoiceNumber": "Voorbeeld Buyerinvoicenumber 1",
+        "payloadFileUri": "Voorbeeld Payloadfileuri 1",
+        "administrationId": "Voorbeeld Administrationid 1"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "SelfBilledInvoiceRefusal",
+          "slug": "selfbilledinvoicerefusal-selfbilledinvoicerefusal-2-2"
+        },
+        "receivedAt": "2026-03-02T09:00:00+00:00",
+        "reason": "Voorbeeld Reason 2",
+        "senderPeppolId": "Voorbeeld Senderpeppolid 2",
+        "buyerInvoiceNumber": "Voorbeeld Buyerinvoicenumber 2",
+        "payloadFileUri": "Voorbeeld Payloadfileuri 2",
+        "administrationId": "Voorbeeld Administrationid 2"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "SelfBilledInvoiceRefusal",
+          "slug": "selfbilledinvoicerefusal-selfbilledinvoicerefusal-3-3"
+        },
+        "receivedAt": "2026-03-03T09:00:00+00:00",
+        "reason": "Voorbeeld Reason 3",
+        "senderPeppolId": "Voorbeeld Senderpeppolid 3",
+        "buyerInvoiceNumber": "Voorbeeld Buyerinvoicenumber 3",
+        "payloadFileUri": "Voorbeeld Payloadfileuri 3",
+        "administrationId": "Voorbeeld Administrationid 3"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
           "schema": "SepaMandate",
           "slug": "sepamandate-sepamandate-1-1"
         },
@@ -28576,6 +30653,45 @@
       {
         "@self": {
           "register": "shillinq",
+          "schema": "ServiceCategoryOverride",
+          "slug": "servicecategoryoverride-servicecategoryoverride-1-1"
+        },
+        "administrationId": "Voorbeeld Administrationid 1",
+        "serviceCategory": "product",
+        "vatRate": 21,
+        "reason": "Voorbeeld Reason 1",
+        "createdAt": "2026-03-01T09:00:00+00:00",
+        "createdBy": "Voorbeeld Createdby 1"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "ServiceCategoryOverride",
+          "slug": "servicecategoryoverride-servicecategoryoverride-2-2"
+        },
+        "administrationId": "Voorbeeld Administrationid 2",
+        "serviceCategory": "service",
+        "vatRate": 9,
+        "reason": "Voorbeeld Reason 2",
+        "createdAt": "2026-03-02T09:00:00+00:00",
+        "createdBy": "Voorbeeld Createdby 2"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "ServiceCategoryOverride",
+          "slug": "servicecategoryoverride-servicecategoryoverride-3-3"
+        },
+        "administrationId": "Voorbeeld Administrationid 3",
+        "serviceCategory": "exempt",
+        "vatRate": 6,
+        "reason": "Voorbeeld Reason 3",
+        "createdAt": "2026-03-03T09:00:00+00:00",
+        "createdBy": "Voorbeeld Createdby 3"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
           "schema": "SiSaAssurance",
           "slug": "sisaassurance-sisaassurance-1-1"
         },
@@ -28611,6 +30727,114 @@
         "assuranceLevel": "financial-statement",
         "specificBenefit": "Voorbeeld Specificbenefit 3",
         "findings": []
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "SisaIndicator",
+          "slug": "sisaindicator-sisaindicator-1-1"
+        },
+        "administrationId": "Voorbeeld Administrationid 1",
+        "grantId": "Voorbeeld Grantid 1",
+        "indicatorCode": "Voorbeeld Indicatorcode 1",
+        "fiscalYear": 2000,
+        "kind": "spending",
+        "regulationCode": "Voorbeeld Regulationcode 1",
+        "description": "Voorbeeld Description 1",
+        "value": 1.0,
+        "unit": "Voorbeeld Unit 1"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "SisaIndicator",
+          "slug": "sisaindicator-sisaindicator-2-2"
+        },
+        "administrationId": "Voorbeeld Administrationid 2",
+        "grantId": "Voorbeeld Grantid 2",
+        "indicatorCode": "Voorbeeld Indicatorcode 2",
+        "fiscalYear": 2001,
+        "kind": "income",
+        "regulationCode": "Voorbeeld Regulationcode 2",
+        "description": "Voorbeeld Description 2",
+        "value": 2.0,
+        "unit": "Voorbeeld Unit 2"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "SisaIndicator",
+          "slug": "sisaindicator-sisaindicator-3-3"
+        },
+        "administrationId": "Voorbeeld Administrationid 3",
+        "grantId": "Voorbeeld Grantid 3",
+        "indicatorCode": "Voorbeeld Indicatorcode 3",
+        "fiscalYear": 2002,
+        "kind": "output",
+        "regulationCode": "Voorbeeld Regulationcode 3",
+        "description": "Voorbeeld Description 3",
+        "value": 3.0,
+        "unit": "Voorbeeld Unit 3"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "SisaRegelingIndicator",
+          "slug": "sisaregelingindicator-sisaregelingindicator-1-1"
+        },
+        "subsidyId": "00000000-0000-4000-8000-000000000000",
+        "schemeCode": "Voorbeeld Schemecode 1",
+        "indicatorCode": "Voorbeeld Indicatorcode 1",
+        "indicatorDescription": "Voorbeeld Indicatordescription 1",
+        "indicatorValue": "Voorbeeld Indicatorvalue 1",
+        "levelDate": "2026-03-01",
+        "auditProtocol": "Voorbeeld Auditprotocol 1",
+        "fiscalYear": 1,
+        "administrationId": "Voorbeeld Administrationid 1",
+        "indicatorUnit": "Voorbeeld Indicatorunit 1",
+        "sisaSubmissionStatus": "not-submitted",
+        "attachmentDocumentUri": "Voorbeeld Attachmentdocumenturi 1",
+        "submissionAuditEventId": "Voorbeeld Submissionauditeventid 1"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "SisaRegelingIndicator",
+          "slug": "sisaregelingindicator-sisaregelingindicator-2-2"
+        },
+        "subsidyId": "00000000-0000-4000-8000-000000000001",
+        "schemeCode": "Voorbeeld Schemecode 2",
+        "indicatorCode": "Voorbeeld Indicatorcode 2",
+        "indicatorDescription": "Voorbeeld Indicatordescription 2",
+        "indicatorValue": "Voorbeeld Indicatorvalue 2",
+        "levelDate": "2026-03-02",
+        "auditProtocol": "Voorbeeld Auditprotocol 2",
+        "fiscalYear": 2,
+        "administrationId": "Voorbeeld Administrationid 2",
+        "indicatorUnit": "Voorbeeld Indicatorunit 2",
+        "sisaSubmissionStatus": "submitted",
+        "attachmentDocumentUri": "Voorbeeld Attachmentdocumenturi 2",
+        "submissionAuditEventId": "Voorbeeld Submissionauditeventid 2"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "SisaRegelingIndicator",
+          "slug": "sisaregelingindicator-sisaregelingindicator-3-3"
+        },
+        "subsidyId": "00000000-0000-4000-8000-000000000002",
+        "schemeCode": "Voorbeeld Schemecode 3",
+        "indicatorCode": "Voorbeeld Indicatorcode 3",
+        "indicatorDescription": "Voorbeeld Indicatordescription 3",
+        "indicatorValue": "Voorbeeld Indicatorvalue 3",
+        "levelDate": "2026-03-03",
+        "auditProtocol": "Voorbeeld Auditprotocol 3",
+        "fiscalYear": 3,
+        "administrationId": "Voorbeeld Administrationid 3",
+        "indicatorUnit": "Voorbeeld Indicatorunit 3",
+        "sisaSubmissionStatus": "accepted",
+        "attachmentDocumentUri": "Voorbeeld Attachmentdocumenturi 3",
+        "submissionAuditEventId": "Voorbeeld Submissionauditeventid 3"
       },
       {
         "@self": {
@@ -28690,6 +30914,96 @@
       {
         "@self": {
           "register": "shillinq",
+          "schema": "SoProject",
+          "slug": "soproject-soproject-1-1"
+        },
+        "projectName": "Voorbeeld Projectname 1",
+        "rvoProjectNumber": "Voorbeeld Rvoprojectnumber 1",
+        "termStart": "2026-03-01",
+        "termEnd": "2026-03-01",
+        "status": "aangevraagd",
+        "administrationId": "Voorbeeld Administrationid 1",
+        "rndCertificateNumber": "Voorbeeld Rndcertificatenumber 1",
+        "costCenterId": "Voorbeeld Costcenterid 1"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "SoProject",
+          "slug": "soproject-soproject-2-2"
+        },
+        "projectName": "Voorbeeld Projectname 2",
+        "rvoProjectNumber": "Voorbeeld Rvoprojectnumber 2",
+        "termStart": "2026-03-02",
+        "termEnd": "2026-03-02",
+        "status": "toegekend",
+        "administrationId": "Voorbeeld Administrationid 2",
+        "rndCertificateNumber": "Voorbeeld Rndcertificatenumber 2",
+        "costCenterId": "Voorbeeld Costcenterid 2"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "SoProject",
+          "slug": "soproject-soproject-3-3"
+        },
+        "projectName": "Voorbeeld Projectname 3",
+        "rvoProjectNumber": "Voorbeeld Rvoprojectnumber 3",
+        "termStart": "2026-03-03",
+        "termEnd": "2026-03-03",
+        "status": "afgerond",
+        "administrationId": "Voorbeeld Administrationid 3",
+        "rndCertificateNumber": "Voorbeeld Rndcertificatenumber 3",
+        "costCenterId": "Voorbeeld Costcenterid 3"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "SoUrenStaat",
+          "slug": "sourenstaat-sourenstaat-1-1"
+        },
+        "soProjectId": "Voorbeeld Soprojectid 1",
+        "employeeId": "Voorbeeld Employeeid 1",
+        "weekISO": "0123-W01",
+        "countHours": 0.25,
+        "taskDescription": "Voorbeeld Taskdescription 1",
+        "state": "draft",
+        "administrationId": "Voorbeeld Administrationid 1",
+        "soHourlyWage": 0.0
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "SoUrenStaat",
+          "slug": "sourenstaat-sourenstaat-2-2"
+        },
+        "soProjectId": "Voorbeeld Soprojectid 2",
+        "employeeId": "Voorbeeld Employeeid 2",
+        "weekISO": "1234-W02",
+        "countHours": 1.0,
+        "taskDescription": "Voorbeeld Taskdescription 2",
+        "state": "approved",
+        "administrationId": "Voorbeeld Administrationid 2",
+        "soHourlyWage": 1.0
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "SoUrenStaat",
+          "slug": "sourenstaat-sourenstaat-3-3"
+        },
+        "soProjectId": "Voorbeeld Soprojectid 3",
+        "employeeId": "Voorbeeld Employeeid 3",
+        "weekISO": "2345-W03",
+        "countHours": 2.0,
+        "taskDescription": "Voorbeeld Taskdescription 3",
+        "state": "closed",
+        "administrationId": "Voorbeeld Administrationid 3",
+        "soHourlyWage": 2.0
+      },
+      {
+        "@self": {
+          "register": "shillinq",
           "schema": "SoUurregistratie",
           "slug": "souurregistratie-souurregistratie-1-1"
         },
@@ -28728,6 +31042,78 @@
         "workDate": "2026-03-03",
         "description": "Voorbeeld Description 3",
         "state": "locked"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "SpendingMandate",
+          "slug": "mandate-voorbeeld-name-1-1"
+        },
+        "administrationId": "Voorbeeld Administrationid 1",
+        "mandateCode": "Voorbeeld Mandatecode 1",
+        "name": "Voorbeeld Name 1",
+        "maximumAmount": 1,
+        "holder": "Voorbeeld Holder 1",
+        "holder_type": "user",
+        "kind_commitment": [
+          "purchase_order"
+        ],
+        "is_override": false,
+        "uitsluitingen": [
+          "Voorbeeld Uitsluitingen 1"
+        ],
+        "valid_from": "2026-03-01",
+        "valid_to": "2026-03-01",
+        "determined_at": "Voorbeeld Determined At 1",
+        "required_second_signature_above": 1
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "SpendingMandate",
+          "slug": "mandate-voorbeeld-name-2-2"
+        },
+        "administrationId": "Voorbeeld Administrationid 2",
+        "mandateCode": "Voorbeeld Mandatecode 2",
+        "name": "Voorbeeld Name 2",
+        "maximumAmount": 2,
+        "holder": "Voorbeeld Holder 2",
+        "holder_type": "role",
+        "kind_commitment": [
+          "frameworkAgreement"
+        ],
+        "is_override": false,
+        "uitsluitingen": [
+          "Voorbeeld Uitsluitingen 2"
+        ],
+        "valid_from": "2026-03-02",
+        "valid_to": "2026-03-02",
+        "determined_at": "Voorbeeld Determined At 2",
+        "required_second_signature_above": 2
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "SpendingMandate",
+          "slug": "mandate-voorbeeld-name-3-3"
+        },
+        "administrationId": "Voorbeeld Administrationid 3",
+        "mandateCode": "Voorbeeld Mandatecode 3",
+        "name": "Voorbeeld Name 3",
+        "maximumAmount": 3,
+        "holder": "Voorbeeld Holder 3",
+        "holder_type": "team",
+        "kind_commitment": [
+          "employment_contract"
+        ],
+        "is_override": false,
+        "uitsluitingen": [
+          "Voorbeeld Uitsluitingen 3"
+        ],
+        "valid_from": "2026-03-03",
+        "valid_to": "2026-03-03",
+        "determined_at": "Voorbeeld Determined At 3",
+        "required_second_signature_above": 3
       },
       {
         "@self": {
@@ -31651,59 +34037,65 @@
       {
         "@self": {
           "register": "shillinq",
-          "schema": "VatCode",
-          "slug": "vatcode-vatcode-1"
+          "schema": "VATAuditRecord",
+          "slug": "vatauditrecord-vatauditrecord-1-1"
         },
-        "code": "demo-high-sales",
-        "name": "Hoog tarief verkopen (21%)",
-        "rate": 21,
-        "direction": "output",
-        "ledgerId": null,
-        "reverseCharge": false,
-        "reverseChargeLedgerId": null,
-        "tariffCode": "high",
-        "ledgerHint": "1512",
-        "declarationBox": "1a",
-        "administrationId": null,
-        "active": true
+        "invoiceNumber": "Voorbeeld Invoicenumber 1",
+        "invoiceDate": "2026-03-01",
+        "lineSequence": 1,
+        "lineDescription": "Voorbeeld Linedescription 1",
+        "lineAmount": 0.0,
+        "vatRate": 21,
+        "vatAmount": 0.0,
+        "serviceCategory": "product",
+        "lifecycleEvent": "issued",
+        "eventDate": "2026-03-01T09:00:00+00:00",
+        "settlementPeriod": "Voorbeeld Settlementperiod 1",
+        "administrationId": "Voorbeeld Administrationid 1",
+        "paymentDate": "2026-03-01",
+        "overrideId": "00000000-0000-4000-8000-000000000000"
       },
       {
         "@self": {
           "register": "shillinq",
-          "schema": "VatCode",
-          "slug": "vatcode-vatcode-2"
+          "schema": "VATAuditRecord",
+          "slug": "vatauditrecord-vatauditrecord-2-2"
         },
-        "code": "demo-low-purchase",
-        "name": "Laag tarief inkopen (9%)",
-        "rate": 9,
-        "direction": "input",
-        "ledgerId": null,
-        "reverseCharge": false,
-        "reverseChargeLedgerId": null,
-        "tariffCode": "low",
-        "ledgerHint": "1520",
-        "declarationBox": "5b",
-        "administrationId": null,
-        "active": true
+        "invoiceNumber": "Voorbeeld Invoicenumber 2",
+        "invoiceDate": "2026-03-02",
+        "lineSequence": 2,
+        "lineDescription": "Voorbeeld Linedescription 2",
+        "lineAmount": 1.0,
+        "vatRate": 9,
+        "vatAmount": 1.0,
+        "serviceCategory": "service",
+        "lifecycleEvent": "paid",
+        "eventDate": "2026-03-02T09:00:00+00:00",
+        "settlementPeriod": "Voorbeeld Settlementperiod 2",
+        "administrationId": "Voorbeeld Administrationid 2",
+        "paymentDate": "2026-03-02",
+        "overrideId": "00000000-0000-4000-8000-000000000001"
       },
       {
         "@self": {
           "register": "shillinq",
-          "schema": "VatCode",
-          "slug": "vatcode-vatcode-3"
+          "schema": "VATAuditRecord",
+          "slug": "vatauditrecord-vatauditrecord-3-3"
         },
-        "code": "demo-eu-purchase",
-        "name": "Inkopen uit EU-landen, btw verlegd (21%)",
-        "rate": 21,
-        "direction": "input",
-        "ledgerId": null,
-        "reverseCharge": true,
-        "reverseChargeLedgerId": null,
-        "tariffCode": "intra-eu-acquisition",
-        "ledgerHint": "1520",
-        "declarationBox": "4b",
-        "administrationId": null,
-        "active": true
+        "invoiceNumber": "Voorbeeld Invoicenumber 3",
+        "invoiceDate": "2026-03-03",
+        "lineSequence": 3,
+        "lineDescription": "Voorbeeld Linedescription 3",
+        "lineAmount": 2.0,
+        "vatRate": 6,
+        "vatAmount": 2.0,
+        "serviceCategory": "exempt",
+        "lifecycleEvent": "written_off",
+        "eventDate": "2026-03-03T09:00:00+00:00",
+        "settlementPeriod": "Voorbeeld Settlementperiod 3",
+        "administrationId": "Voorbeeld Administrationid 3",
+        "paymentDate": "2026-03-03",
+        "overrideId": "00000000-0000-4000-8000-000000000002"
       },
       {
         "@self": {
@@ -31752,6 +34144,48 @@
         "taxRate": 2.0,
         "lineCount": 0,
         "notes": "Voorbeeld Notes 3"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "VATGLAccounts",
+          "slug": "vatglaccounts-vatglaccounts-1-1"
+        },
+        "administrationId": "Voorbeeld Administrationid 1",
+        "vat21Account": "2020",
+        "vat9Account": "2021",
+        "vat6Account": "2022",
+        "vat0Account": "2023",
+        "createdAt": "2026-03-01T09:00:00+00:00",
+        "updatedAt": "2026-03-01T09:00:00+00:00"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "VATGLAccounts",
+          "slug": "vatglaccounts-vatglaccounts-2-2"
+        },
+        "administrationId": "Voorbeeld Administrationid 2",
+        "vat21Account": "2020",
+        "vat9Account": "2021",
+        "vat6Account": "2022",
+        "vat0Account": "2023",
+        "createdAt": "2026-03-02T09:00:00+00:00",
+        "updatedAt": "2026-03-02T09:00:00+00:00"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "VATGLAccounts",
+          "slug": "vatglaccounts-vatglaccounts-3-3"
+        },
+        "administrationId": "Voorbeeld Administrationid 3",
+        "vat21Account": "2020",
+        "vat9Account": "2021",
+        "vat6Account": "2022",
+        "vat0Account": "2023",
+        "createdAt": "2026-03-03T09:00:00+00:00",
+        "updatedAt": "2026-03-03T09:00:00+00:00"
       },
       {
         "@self": {
@@ -31981,6 +34415,63 @@
       {
         "@self": {
           "register": "shillinq",
+          "schema": "VatCode",
+          "slug": "vatcode-vatcode-1"
+        },
+        "code": "demo-high-sales",
+        "name": "Hoog tarief verkopen (21%)",
+        "rate": 21,
+        "direction": "output",
+        "ledgerId": null,
+        "reverseCharge": false,
+        "reverseChargeLedgerId": null,
+        "tariffCode": "high",
+        "ledgerHint": "1512",
+        "declarationBox": "1a",
+        "administrationId": null,
+        "active": true
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "VatCode",
+          "slug": "vatcode-vatcode-2"
+        },
+        "code": "demo-low-purchase",
+        "name": "Laag tarief inkopen (9%)",
+        "rate": 9,
+        "direction": "input",
+        "ledgerId": null,
+        "reverseCharge": false,
+        "reverseChargeLedgerId": null,
+        "tariffCode": "low",
+        "ledgerHint": "1520",
+        "declarationBox": "5b",
+        "administrationId": null,
+        "active": true
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "VatCode",
+          "slug": "vatcode-vatcode-3"
+        },
+        "code": "demo-eu-purchase",
+        "name": "Inkopen uit EU-landen, btw verlegd (21%)",
+        "rate": 21,
+        "direction": "input",
+        "ledgerId": null,
+        "reverseCharge": true,
+        "reverseChargeLedgerId": null,
+        "tariffCode": "intra-eu-acquisition",
+        "ledgerHint": "1520",
+        "declarationBox": "4b",
+        "administrationId": null,
+        "active": true
+      },
+      {
+        "@self": {
+          "register": "shillinq",
           "schema": "VatCorrection",
           "slug": "vatcorrection-vatcorrection-1-1"
         },
@@ -32136,6 +34627,48 @@
         "glCorrectionTransactionId": "Voorbeeld Glcorrectiontransactionid 3",
         "submittedAt": "2026-03-03T09:00:00+00:00",
         "acceptedAt": "2026-03-03T09:00:00+00:00"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "VatFiscalUnity",
+          "slug": "vatfiscalunity-voorbeeld-name-1-1"
+        },
+        "name": "Voorbeeld Name 1",
+        "administrationId": "Voorbeeld Administrationid 1",
+        "vatNumber": "NL012345678B01",
+        "startDate": "2026-03-01",
+        "memberAdministrationIds": [],
+        "endDate": "2026-03-01",
+        "notes": "Voorbeeld Notes 1"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "VatFiscalUnity",
+          "slug": "vatfiscalunity-voorbeeld-name-2-2"
+        },
+        "name": "Voorbeeld Name 2",
+        "administrationId": "Voorbeeld Administrationid 2",
+        "vatNumber": "NL123456789B12",
+        "startDate": "2026-03-02",
+        "memberAdministrationIds": [],
+        "endDate": "2026-03-02",
+        "notes": "Voorbeeld Notes 2"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "VatFiscalUnity",
+          "slug": "vatfiscalunity-voorbeeld-name-3-3"
+        },
+        "name": "Voorbeeld Name 3",
+        "administrationId": "Voorbeeld Administrationid 3",
+        "vatNumber": "NL234567890B23",
+        "startDate": "2026-03-03",
+        "memberAdministrationIds": [],
+        "endDate": "2026-03-03",
+        "notes": "Voorbeeld Notes 3"
       },
       {
         "@self": {
@@ -32914,6 +35447,159 @@
       {
         "@self": {
           "register": "shillinq",
+          "schema": "WBSOActivityCode",
+          "slug": "wbsoactivitycode-wbsoactivitycode-1-1"
+        },
+        "activityCode": "Voorbeeld Activitycode 1",
+        "description": "Voorbeeld Description 1",
+        "category": "research-development",
+        "isAllowed": true,
+        "administrationId": "Voorbeeld Administrationid 1",
+        "lifecycleState": "active",
+        "parentActivityCode": "Voorbeeld Parentactivitycode 1"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "WBSOActivityCode",
+          "slug": "wbsoactivitycode-wbsoactivitycode-2-2"
+        },
+        "activityCode": "Voorbeeld Activitycode 2",
+        "description": "Voorbeeld Description 2",
+        "category": "support",
+        "isAllowed": false,
+        "administrationId": "Voorbeeld Administrationid 2",
+        "lifecycleState": "archived",
+        "parentActivityCode": "Voorbeeld Parentactivitycode 2"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "WBSOActivityCode",
+          "slug": "wbsoactivitycode-wbsoactivitycode-3-3"
+        },
+        "activityCode": "Voorbeeld Activitycode 3",
+        "description": "Voorbeeld Description 3",
+        "category": "non-eligible",
+        "isAllowed": true,
+        "administrationId": "Voorbeeld Administrationid 3",
+        "lifecycleState": "deprecated",
+        "parentActivityCode": "Voorbeeld Parentactivitycode 3"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "WBSOExportLog",
+          "slug": "wbsoexportlog-wbsoexportlog-1-1"
+        },
+        "exportId": "Voorbeeld Exportid 1",
+        "periodStart": "2026-03-01",
+        "periodEnd": "2026-03-01",
+        "exportFormat": "csv",
+        "status": "draft",
+        "recordCount": 0,
+        "totalHours": 0.0,
+        "administrationId": "Voorbeeld Administrationid 1",
+        "totalHoursIneligible": 0.0,
+        "exportFilters": {},
+        "generatedAt": "2026-03-01T09:00:00+00:00",
+        "validatedAt": "2026-03-01T09:00:00+00:00",
+        "validationErrors": [
+          "Voorbeeld Validationerrors 1"
+        ],
+        "submittedAt": "2026-03-01T09:00:00+00:00",
+        "fileUri": "Voorbeeld Fileuri 1"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "WBSOExportLog",
+          "slug": "wbsoexportlog-wbsoexportlog-2-2"
+        },
+        "exportId": "Voorbeeld Exportid 2",
+        "periodStart": "2026-03-02",
+        "periodEnd": "2026-03-02",
+        "exportFormat": "pdf",
+        "status": "generated",
+        "recordCount": 1,
+        "totalHours": 1.0,
+        "administrationId": "Voorbeeld Administrationid 2",
+        "totalHoursIneligible": 1.0,
+        "exportFilters": {},
+        "generatedAt": "2026-03-02T09:00:00+00:00",
+        "validatedAt": "2026-03-02T09:00:00+00:00",
+        "validationErrors": [
+          "Voorbeeld Validationerrors 2"
+        ],
+        "submittedAt": "2026-03-02T09:00:00+00:00",
+        "fileUri": "Voorbeeld Fileuri 2"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "WBSOExportLog",
+          "slug": "wbsoexportlog-wbsoexportlog-3-3"
+        },
+        "exportId": "Voorbeeld Exportid 3",
+        "periodStart": "2026-03-03",
+        "periodEnd": "2026-03-03",
+        "exportFormat": "xml",
+        "status": "validated",
+        "recordCount": 2,
+        "totalHours": 2.0,
+        "administrationId": "Voorbeeld Administrationid 3",
+        "totalHoursIneligible": 2.0,
+        "exportFilters": {},
+        "generatedAt": "2026-03-03T09:00:00+00:00",
+        "validatedAt": "2026-03-03T09:00:00+00:00",
+        "validationErrors": [
+          "Voorbeeld Validationerrors 3"
+        ],
+        "submittedAt": "2026-03-03T09:00:00+00:00",
+        "fileUri": "Voorbeeld Fileuri 3"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "WBSOTag",
+          "slug": "wbsotag-wbsotag-1-1"
+        },
+        "wbsoCode": "Voorbeeld Wbsocode 1",
+        "displayName": "Voorbeeld Displayname 1",
+        "administrationId": "Voorbeeld Administrationid 1",
+        "lifecycleState": "active",
+        "description": "Voorbeeld Description 1",
+        "rvoCertificationUrl": "Voorbeeld Rvocertificationurl 1"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "WBSOTag",
+          "slug": "wbsotag-wbsotag-2-2"
+        },
+        "wbsoCode": "Voorbeeld Wbsocode 2",
+        "displayName": "Voorbeeld Displayname 2",
+        "administrationId": "Voorbeeld Administrationid 2",
+        "lifecycleState": "archived",
+        "description": "Voorbeeld Description 2",
+        "rvoCertificationUrl": "Voorbeeld Rvocertificationurl 2"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "WBSOTag",
+          "slug": "wbsotag-wbsotag-3-3"
+        },
+        "wbsoCode": "Voorbeeld Wbsocode 3",
+        "displayName": "Voorbeeld Displayname 3",
+        "administrationId": "Voorbeeld Administrationid 3",
+        "lifecycleState": "deprecated",
+        "description": "Voorbeeld Description 3",
+        "rvoCertificationUrl": "Voorbeeld Rvocertificationurl 3"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
           "schema": "WMOAuditLog",
           "slug": "wmoauditlog-wmoauditlog-1-1"
         },
@@ -33102,6 +35788,219 @@
         "realisedSoHours": 2.0,
         "reportingPeriodEnd": "2026-03-03",
         "state": "accepted"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "WebshopChannel",
+          "slug": "webshopchannel-voorbeeld-name-1-1"
+        },
+        "name": "Voorbeeld Name 1",
+        "platform": "woocommerce",
+        "administrationId": "Voorbeeld Administrationid 1",
+        "consumerDebtorId": "Voorbeeld Consumerdebtorid 1",
+        "revenueAccount": "Voorbeeld Revenueaccount 1",
+        "clearingAccount": "Voorbeeld Clearingaccount 1",
+        "issueMode": "auto-issue",
+        "shippingAccount": "Voorbeeld Shippingaccount 1"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "WebshopChannel",
+          "slug": "webshopchannel-voorbeeld-name-2-2"
+        },
+        "name": "Voorbeeld Name 2",
+        "platform": "shopify",
+        "administrationId": "Voorbeeld Administrationid 2",
+        "consumerDebtorId": "Voorbeeld Consumerdebtorid 2",
+        "revenueAccount": "Voorbeeld Revenueaccount 2",
+        "clearingAccount": "Voorbeeld Clearingaccount 2",
+        "issueMode": "draft-for-review",
+        "shippingAccount": "Voorbeeld Shippingaccount 2"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "WebshopChannel",
+          "slug": "webshopchannel-voorbeeld-name-3-3"
+        },
+        "name": "Voorbeeld Name 3",
+        "platform": "lightspeed",
+        "administrationId": "Voorbeeld Administrationid 3",
+        "consumerDebtorId": "Voorbeeld Consumerdebtorid 3",
+        "revenueAccount": "Voorbeeld Revenueaccount 3",
+        "clearingAccount": "Voorbeeld Clearingaccount 3",
+        "issueMode": "auto-issue",
+        "shippingAccount": "Voorbeeld Shippingaccount 3"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "WebshopOrder",
+          "slug": "webshoporder-webshoporder-1-1"
+        },
+        "channelId": "Voorbeeld Channelid 1",
+        "shopOrderId": "Voorbeeld Shoporderid 1",
+        "orderedAt": "2026-03-01T09:00:00+00:00",
+        "buyer": {
+          "type": "business",
+          "name": "Voorbeeld Name 1",
+          "email": "voorbeeld0@example.invalid",
+          "companyName": "Voorbeeld Companyname 1",
+          "vatId": "Voorbeeld Vatid 1",
+          "kvkNumber": "Voorbeeld Kvknumber 1",
+          "address": "Voorbeeld Address 1",
+          "countryCode": "Vo"
+        },
+        "currency": "EUR",
+        "lines": [
+          {
+            "sku": "Voorbeeld Sku 1",
+            "description": "Voorbeeld Description 1",
+            "quantity": 1.0,
+            "unitPrice": 1.0,
+            "vatRate": 1.0
+          }
+        ],
+        "totals": {
+          "net": 1.0,
+          "vat": 1.0,
+          "gross": 1.0
+        },
+        "payment": {
+          "status": "paid",
+          "method": "Voorbeeld Method 1",
+          "providerPaymentId": "Voorbeeld Providerpaymentid 1",
+          "refundedLines": [
+            {
+              "line": 1,
+              "quantity": 1.0
+            }
+          ],
+          "refundedShipping": true
+        },
+        "pricesIncludeVat": true,
+        "shipping": 1.0,
+        "discountTotal": 1.0,
+        "administrationId": "Voorbeeld Administrationid 1",
+        "intakeState": "received",
+        "arInvoiceId": "Voorbeeld Arinvoiceid 1",
+        "settlementJournalId": "Voorbeeld Settlementjournalid 1",
+        "creditNoteId": "Voorbeeld Creditnoteid 1",
+        "refusalReason": "Voorbeeld Refusalreason 1"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "WebshopOrder",
+          "slug": "webshoporder-webshoporder-2-2"
+        },
+        "channelId": "Voorbeeld Channelid 2",
+        "shopOrderId": "Voorbeeld Shoporderid 2",
+        "orderedAt": "2026-03-02T09:00:00+00:00",
+        "buyer": {
+          "type": "consumer",
+          "name": "Voorbeeld Name 2",
+          "email": "voorbeeld1@example.invalid",
+          "companyName": "Voorbeeld Companyname 2",
+          "vatId": "Voorbeeld Vatid 2",
+          "kvkNumber": "Voorbeeld Kvknumber 2",
+          "address": "Voorbeeld Address 2",
+          "countryCode": "Vo"
+        },
+        "currency": "EUR",
+        "lines": [
+          {
+            "sku": "Voorbeeld Sku 2",
+            "description": "Voorbeeld Description 2",
+            "quantity": 2.0,
+            "unitPrice": 2.0,
+            "vatRate": 2.0
+          }
+        ],
+        "totals": {
+          "net": 2.0,
+          "vat": 2.0,
+          "gross": 2.0
+        },
+        "payment": {
+          "status": "pending",
+          "method": "Voorbeeld Method 2",
+          "providerPaymentId": "Voorbeeld Providerpaymentid 2",
+          "refundedLines": [
+            {
+              "line": 2,
+              "quantity": 2.0
+            }
+          ],
+          "refundedShipping": false
+        },
+        "pricesIncludeVat": true,
+        "shipping": 2.0,
+        "discountTotal": 2.0,
+        "administrationId": "Voorbeeld Administrationid 2",
+        "intakeState": "invoiced",
+        "arInvoiceId": "Voorbeeld Arinvoiceid 2",
+        "settlementJournalId": "Voorbeeld Settlementjournalid 2",
+        "creditNoteId": "Voorbeeld Creditnoteid 2",
+        "refusalReason": "Voorbeeld Refusalreason 2"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "WebshopOrder",
+          "slug": "webshoporder-webshoporder-3-3"
+        },
+        "channelId": "Voorbeeld Channelid 3",
+        "shopOrderId": "Voorbeeld Shoporderid 3",
+        "orderedAt": "2026-03-03T09:00:00+00:00",
+        "buyer": {
+          "type": "business",
+          "name": "Voorbeeld Name 3",
+          "email": "voorbeeld2@example.invalid",
+          "companyName": "Voorbeeld Companyname 3",
+          "vatId": "Voorbeeld Vatid 3",
+          "kvkNumber": "Voorbeeld Kvknumber 3",
+          "address": "Voorbeeld Address 3",
+          "countryCode": "Vo"
+        },
+        "currency": "EUR",
+        "lines": [
+          {
+            "sku": "Voorbeeld Sku 3",
+            "description": "Voorbeeld Description 3",
+            "quantity": 3.0,
+            "unitPrice": 3.0,
+            "vatRate": 3.0
+          }
+        ],
+        "totals": {
+          "net": 3.0,
+          "vat": 3.0,
+          "gross": 3.0
+        },
+        "payment": {
+          "status": "refunded",
+          "method": "Voorbeeld Method 3",
+          "providerPaymentId": "Voorbeeld Providerpaymentid 3",
+          "refundedLines": [
+            {
+              "line": 3,
+              "quantity": 3.0
+            }
+          ],
+          "refundedShipping": true
+        },
+        "pricesIncludeVat": true,
+        "shipping": 3.0,
+        "discountTotal": 3.0,
+        "administrationId": "Voorbeeld Administrationid 3",
+        "intakeState": "refused",
+        "arInvoiceId": "Voorbeeld Arinvoiceid 3",
+        "settlementJournalId": "Voorbeeld Settlementjournalid 3",
+        "creditNoteId": "Voorbeeld Creditnoteid 3",
+        "refusalReason": "Voorbeeld Refusalreason 3"
       },
       {
         "@self": {
@@ -33442,6 +36341,57 @@
       {
         "@self": {
           "register": "shillinq",
+          "schema": "Withdrawal",
+          "slug": "withdrawal-withdrawal-1-1"
+        },
+        "appointmentId": "Voorbeeld Appointmentid 1",
+        "requestedAt": "2026-03-01T09:00:00+00:00",
+        "channel": "portal",
+        "refundStatus": "none",
+        "administrationId": "Voorbeeld Administrationid 1",
+        "acknowledgedAt": "2026-03-01T09:00:00+00:00",
+        "refundAmount": 0,
+        "refundDueBy": "2026-03-01",
+        "depositPaymentId": "Voorbeeld Depositpaymentid 1",
+        "invoiceId": "Voorbeeld Invoiceid 1"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "Withdrawal",
+          "slug": "withdrawal-withdrawal-2-2"
+        },
+        "appointmentId": "Voorbeeld Appointmentid 2",
+        "requestedAt": "2026-03-02T09:00:00+00:00",
+        "channel": "guest-link",
+        "refundStatus": "initiated",
+        "administrationId": "Voorbeeld Administrationid 2",
+        "acknowledgedAt": "2026-03-02T09:00:00+00:00",
+        "refundAmount": 1,
+        "refundDueBy": "2026-03-02",
+        "depositPaymentId": "Voorbeeld Depositpaymentid 2",
+        "invoiceId": "Voorbeeld Invoiceid 2"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "Withdrawal",
+          "slug": "withdrawal-withdrawal-3-3"
+        },
+        "appointmentId": "Voorbeeld Appointmentid 3",
+        "requestedAt": "2026-03-03T09:00:00+00:00",
+        "channel": "portal",
+        "refundStatus": "due",
+        "administrationId": "Voorbeeld Administrationid 3",
+        "acknowledgedAt": "2026-03-03T09:00:00+00:00",
+        "refundAmount": 2,
+        "refundDueBy": "2026-03-03",
+        "depositPaymentId": "Voorbeeld Depositpaymentid 3",
+        "invoiceId": "Voorbeeld Invoiceid 3"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
           "schema": "XBRLMapping",
           "slug": "xbrlmapping-xbrlmapping-1-1"
         },
@@ -33721,6 +36671,156 @@
       {
         "@self": {
           "register": "shillinq",
+          "schema": "engagement",
+          "slug": "project-voorbeeld-name-1-1"
+        },
+        "administrationId": "Voorbeeld Administrationid 1",
+        "projectNumber": "Voorbeeld Projectnumber 1",
+        "name": "Voorbeeld Name 1",
+        "customerId": "Voorbeeld Customerid 1",
+        "state": "quote",
+        "totalContractValue": 0.0,
+        "totalEstimatedCosts": 0.0,
+        "recognitionMethod": "percentage-of-completion-cost-to-cost",
+        "recognitionStage": "initiation",
+        "currency": "EUR",
+        "costLines": [
+          {
+            "costDate": "2026-03-01",
+            "type": "expense",
+            "description": "Voorbeeld Description 1",
+            "amount": 1.0,
+            "currency": "Voorbeeld Currency 1",
+            "costCentreCode": "Voorbeeld Costcentrecode 1",
+            "sourceId": "Voorbeeld Sourceid 1"
+          }
+        ],
+        "hoursLines": [
+          {
+            "date": "2026-03-01",
+            "hours": 1.0,
+            "personId": "Voorbeeld Personid 1",
+            "recognisedRate": 1.0,
+            "wbsoTagId": "Voorbeeld Wbsotagid 1",
+            "sourceId": "Voorbeeld Sourceid 1"
+          }
+        ],
+        "code": "Voorbeeld Code 1",
+        "parentCode": "Voorbeeld Parentcode 1",
+        "responsibleUser": "Voorbeeld Responsibleuser 1",
+        "timeBookingEnabled": false,
+        "lifecycleState": "active",
+        "startDate": "2026-03-01",
+        "endDate": "2026-03-01",
+        "costsIncurredToDate": 0.0,
+        "recognisedRevenue": 0.0,
+        "billedRevenue": 0.0,
+        "wipBalance": 1.0,
+        "percentageComplete": 0.0
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "engagement",
+          "slug": "project-voorbeeld-name-2-2"
+        },
+        "administrationId": "Voorbeeld Administrationid 2",
+        "projectNumber": "Voorbeeld Projectnumber 2",
+        "name": "Voorbeeld Name 2",
+        "customerId": "Voorbeeld Customerid 2",
+        "state": "active",
+        "totalContractValue": 1.0,
+        "totalEstimatedCosts": 1.0,
+        "recognitionMethod": "percentage-of-completion-output",
+        "recognitionStage": "execution",
+        "currency": "EUR",
+        "costLines": [
+          {
+            "costDate": "2026-03-02",
+            "type": "mileage",
+            "description": "Voorbeeld Description 2",
+            "amount": 2.0,
+            "currency": "Voorbeeld Currency 2",
+            "costCentreCode": "Voorbeeld Costcentrecode 2",
+            "sourceId": "Voorbeeld Sourceid 2"
+          }
+        ],
+        "hoursLines": [
+          {
+            "date": "2026-03-02",
+            "hours": 2.0,
+            "personId": "Voorbeeld Personid 2",
+            "recognisedRate": 2.0,
+            "wbsoTagId": "Voorbeeld Wbsotagid 2",
+            "sourceId": "Voorbeeld Sourceid 2"
+          }
+        ],
+        "code": "Voorbeeld Code 2",
+        "parentCode": "Voorbeeld Parentcode 2",
+        "responsibleUser": "Voorbeeld Responsibleuser 2",
+        "timeBookingEnabled": false,
+        "lifecycleState": "blocked",
+        "startDate": "2026-03-02",
+        "endDate": "2026-03-02",
+        "costsIncurredToDate": 1.0,
+        "recognisedRevenue": 1.0,
+        "billedRevenue": 1.0,
+        "wipBalance": 2.0,
+        "percentageComplete": 1.0
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "engagement",
+          "slug": "project-voorbeeld-name-3-3"
+        },
+        "administrationId": "Voorbeeld Administrationid 3",
+        "projectNumber": "Voorbeeld Projectnumber 3",
+        "name": "Voorbeeld Name 3",
+        "customerId": "Voorbeeld Customerid 3",
+        "state": "on-hold",
+        "totalContractValue": 2.0,
+        "totalEstimatedCosts": 2.0,
+        "recognitionMethod": "completed-contract",
+        "recognitionStage": "closeout",
+        "currency": "EUR",
+        "costLines": [
+          {
+            "costDate": "2026-03-03",
+            "type": "perdiem",
+            "description": "Voorbeeld Description 3",
+            "amount": 3.0,
+            "currency": "Voorbeeld Currency 3",
+            "costCentreCode": "Voorbeeld Costcentrecode 3",
+            "sourceId": "Voorbeeld Sourceid 3"
+          }
+        ],
+        "hoursLines": [
+          {
+            "date": "2026-03-03",
+            "hours": 3.0,
+            "personId": "Voorbeeld Personid 3",
+            "recognisedRate": 3.0,
+            "wbsoTagId": "Voorbeeld Wbsotagid 3",
+            "sourceId": "Voorbeeld Sourceid 3"
+          }
+        ],
+        "code": "Voorbeeld Code 3",
+        "parentCode": "Voorbeeld Parentcode 3",
+        "responsibleUser": "Voorbeeld Responsibleuser 3",
+        "timeBookingEnabled": false,
+        "lifecycleState": "archived",
+        "startDate": "2026-03-03",
+        "endDate": "2026-03-03",
+        "costsIncurredToDate": 2.0,
+        "recognisedRevenue": 2.0,
+        "billedRevenue": 2.0,
+        "wipBalance": 3.0,
+        "percentageComplete": 2.0
+      },
+      {
+        "@self": {
+          "register": "shillinq",
           "schema": "kernGegevensConfig",
           "slug": "kerngegevensconfig-kerngegevensconfig-1-1"
         },
@@ -33769,633 +36869,68 @@
       {
         "@self": {
           "register": "shillinq",
-          "schema": "DebtorCredit",
-          "slug": "debtorcredit-debtorcredit-1-1"
+          "schema": "payrollEmployee",
+          "slug": "employee-employee-1-1"
         },
-        "debtorKey": "joris@example.nl",
-        "amount": 85.0,
-        "remaining": 85.0,
-        "currency": "EUR",
-        "sourcePaymentRequestId": "Voorbeeld Sourcepaymentrequestid 1",
+        "employeeNumber": "Voorbeeld Employeenumber 1",
+        "legalName": "Voorbeeld Legalname 1",
+        "contractType": "employee",
+        "taxClassification": "employee",
+        "onboardingDate": "2026-03-01",
         "administrationId": "Voorbeeld Administrationid 1",
-        "state": "open"
+        "state": "active",
+        "bsn": "012345678",
+        "taxNumber": "Voorbeeld Taxnumber 1",
+        "exitDate": "2026-03-01",
+        "salaryScale": "Voorbeeld Salaryscale 1",
+        "placementAgencyId": "Voorbeeld Placementagencyid 1",
+        "salaryExpenseAccount": "Voorbeeld Salaryexpenseaccount 1",
+        "contactEmail": "voorbeeld0@example.invalid",
+        "contactPhone": "Voorbeeld Contactphone 1"
       },
       {
         "@self": {
           "register": "shillinq",
-          "schema": "DebtorCredit",
-          "slug": "debtorcredit-debtorcredit-2-2"
+          "schema": "payrollEmployee",
+          "slug": "employee-employee-2-2"
         },
-        "debtorKey": "cm-demo-customer-1",
-        "amount": 45.0,
-        "remaining": 20.0,
-        "currency": "EUR",
-        "sourcePaymentRequestId": "Voorbeeld Sourcepaymentrequestid 2",
+        "employeeNumber": "Voorbeeld Employeenumber 2",
+        "legalName": "Voorbeeld Legalname 2",
+        "contractType": "freelancer",
+        "taxClassification": "detached-worker",
+        "onboardingDate": "2026-03-02",
         "administrationId": "Voorbeeld Administrationid 2",
-        "state": "open"
+        "state": "inactive",
+        "bsn": "123456789",
+        "taxNumber": "Voorbeeld Taxnumber 2",
+        "exitDate": "2026-03-02",
+        "salaryScale": "Voorbeeld Salaryscale 2",
+        "placementAgencyId": "Voorbeeld Placementagencyid 2",
+        "salaryExpenseAccount": "Voorbeeld Salaryexpenseaccount 2",
+        "contactEmail": "voorbeeld1@example.invalid",
+        "contactPhone": "Voorbeeld Contactphone 2"
       },
       {
         "@self": {
           "register": "shillinq",
-          "schema": "DebtorCredit",
-          "slug": "debtorcredit-debtorcredit-3-3"
+          "schema": "payrollEmployee",
+          "slug": "employee-employee-3-3"
         },
-        "debtorKey": "anna@example.nl",
-        "amount": 30.0,
-        "remaining": 0.0,
-        "currency": "EUR",
-        "sourcePaymentRequestId": "Voorbeeld Sourcepaymentrequestid 3",
+        "employeeNumber": "Voorbeeld Employeenumber 3",
+        "legalName": "Voorbeeld Legalname 3",
+        "contractType": "detached",
+        "taxClassification": "b2b-contractor",
+        "onboardingDate": "2026-03-03",
         "administrationId": "Voorbeeld Administrationid 3",
-        "state": "used"
-      },
-      {
-        "@self": {
-          "register": "shillinq",
-          "schema": "HourBooking",
-          "slug": "hourbooking-hourbooking-1-1"
-        },
-        "timeEntryId": "7c1d2e3f-0a1b-4c2d-8e3f-1a2b3c4d5e61",
-        "administrationId": "adm-1",
-        "wbsoTagId": "wbso-tag-so-1",
-        "activityCodeId": "wbso-code-a001-1",
-        "tagSource": "auto",
-        "wbsoTaggedAt": "2026-03-15T10:00:00Z",
-        "recognisedRate": 180.0,
-        "glTransactionId": "glt-1"
-      },
-      {
-        "@self": {
-          "register": "shillinq",
-          "schema": "HourBooking",
-          "slug": "hourbooking-hourbooking-2-2"
-        },
-        "timeEntryId": "7c1d2e3f-0a1b-4c2d-8e3f-1a2b3c4d5e62",
-        "administrationId": "adm-1",
-        "wbsoTagId": "wbso-tag-so-1",
-        "activityCodeId": "wbso-code-a001-1",
-        "tagSource": "manual",
-        "wbsoTaggedAt": "2026-03-16T09:30:00Z",
-        "recognisedRate": 165.0
-      },
-      {
-        "@self": {
-          "register": "shillinq",
-          "schema": "HourBooking",
-          "slug": "hourbooking-hourbooking-3-3"
-        },
-        "timeEntryId": "7c1d2e3f-0a1b-4c2d-8e3f-1a2b3c4d5e63",
-        "administrationId": "adm-1",
-        "tagSource": "untagged",
-        "recognisedRate": 150.0
-      },
-      {
-        "@self": {
-          "register": "shillinq",
-          "schema": "InboundPayable",
-          "slug": "inboundpayable-inboundpayable-1-1"
-        },
-        "sourceApp": "Voorbeeld Sourceapp 1",
-        "amount": 1.0,
-        "currency": "EUR",
-        "payee": {
-          "name": "Voorbeeld Name 1",
-          "iban": "Voorbeeld Iban 1"
-        },
-        "reference": "Voorbeeld Reference 1",
-        "state": "requested",
-        "requestedAt": "2026-03-01T09:00:00+00:00",
-        "category": "Voorbeeld Category 1",
-        "description": "Voorbeeld Description 1",
-        "correlationId": "Voorbeeld Correlationid 1",
-        "administrationId": "Voorbeeld Administrationid 1",
-        "dueOn": "2026-03-01",
-        "callbackUrl": "Voorbeeld Callbackurl 1",
-        "approvedAt": "2026-03-01T09:00:00+00:00",
-        "paidOn": "2026-03-01",
-        "bankReference": "Voorbeeld Bankreference 1",
-        "rejectedReason": "Voorbeeld Rejectedreason 1",
-        "journalEntryIds": [
-          "Voorbeeld Journalentryids 1"
-        ],
-        "callbackDeliveredAt": "2026-03-01T09:00:00+00:00",
-        "callbackError": "Voorbeeld Callbackerror 1"
-      },
-      {
-        "@self": {
-          "register": "shillinq",
-          "schema": "InboundPayable",
-          "slug": "inboundpayable-inboundpayable-2-2"
-        },
-        "sourceApp": "Voorbeeld Sourceapp 2",
-        "amount": 2.0,
-        "currency": "EUR",
-        "payee": {
-          "name": "Voorbeeld Name 2",
-          "iban": "Voorbeeld Iban 2"
-        },
-        "reference": "Voorbeeld Reference 2",
-        "state": "approved",
-        "requestedAt": "2026-03-02T09:00:00+00:00",
-        "category": "Voorbeeld Category 2",
-        "description": "Voorbeeld Description 2",
-        "correlationId": "Voorbeeld Correlationid 2",
-        "administrationId": "Voorbeeld Administrationid 2",
-        "dueOn": "2026-03-02",
-        "callbackUrl": "Voorbeeld Callbackurl 2",
-        "approvedAt": "2026-03-02T09:00:00+00:00",
-        "paidOn": "2026-03-02",
-        "bankReference": "Voorbeeld Bankreference 2",
-        "rejectedReason": "Voorbeeld Rejectedreason 2",
-        "journalEntryIds": [
-          "Voorbeeld Journalentryids 2"
-        ],
-        "callbackDeliveredAt": "2026-03-02T09:00:00+00:00",
-        "callbackError": "Voorbeeld Callbackerror 2"
-      },
-      {
-        "@self": {
-          "register": "shillinq",
-          "schema": "InboundPayable",
-          "slug": "inboundpayable-inboundpayable-3-3"
-        },
-        "sourceApp": "Voorbeeld Sourceapp 3",
-        "amount": 3.0,
-        "currency": "EUR",
-        "payee": {
-          "name": "Voorbeeld Name 3",
-          "iban": "Voorbeeld Iban 3"
-        },
-        "reference": "Voorbeeld Reference 3",
-        "state": "paid",
-        "requestedAt": "2026-03-03T09:00:00+00:00",
-        "category": "Voorbeeld Category 3",
-        "description": "Voorbeeld Description 3",
-        "correlationId": "Voorbeeld Correlationid 3",
-        "administrationId": "Voorbeeld Administrationid 3",
-        "dueOn": "2026-03-03",
-        "callbackUrl": "Voorbeeld Callbackurl 3",
-        "approvedAt": "2026-03-03T09:00:00+00:00",
-        "paidOn": "2026-03-03",
-        "bankReference": "Voorbeeld Bankreference 3",
-        "rejectedReason": "Voorbeeld Rejectedreason 3",
-        "journalEntryIds": [
-          "Voorbeeld Journalentryids 3"
-        ],
-        "callbackDeliveredAt": "2026-03-03T09:00:00+00:00",
-        "callbackError": "Voorbeeld Callbackerror 3"
-      },
-      {
-        "@self": {
-          "register": "shillinq",
-          "schema": "DocumentRetention",
-          "slug": "documentretention-documentretention-1-1"
-        },
-        "documentId": "Voorbeeld Documentid 1",
-        "policyId": "Voorbeeld Policyid 1",
-        "status": "active",
-        "scheduleId": "Voorbeeld Scheduleid 1",
-        "reviewDueDate": "2026-03-01",
-        "retentionEndDate": "2026-03-01",
-        "legalHold": false,
-        "exceptions": [],
-        "administrationId": "Voorbeeld Administrationid 1"
-      },
-      {
-        "@self": {
-          "register": "shillinq",
-          "schema": "DocumentRetention",
-          "slug": "documentretention-documentretention-2-2"
-        },
-        "documentId": "Voorbeeld Documentid 2",
-        "policyId": "Voorbeeld Policyid 2",
-        "status": "under-review",
-        "scheduleId": "Voorbeeld Scheduleid 2",
-        "reviewDueDate": "2026-03-02",
-        "retentionEndDate": "2026-03-02",
-        "legalHold": false,
-        "exceptions": [],
-        "administrationId": "Voorbeeld Administrationid 2"
-      },
-      {
-        "@self": {
-          "register": "shillinq",
-          "schema": "DocumentRetention",
-          "slug": "documentretention-documentretention-3-3"
-        },
-        "documentId": "Voorbeeld Documentid 3",
-        "policyId": "Voorbeeld Policyid 3",
-        "status": "retained",
-        "scheduleId": "Voorbeeld Scheduleid 3",
-        "reviewDueDate": "2026-03-03",
-        "retentionEndDate": "2026-03-03",
-        "legalHold": false,
-        "exceptions": [],
-        "administrationId": "Voorbeeld Administrationid 3"
-      },
-      {
-        "@self": {
-          "register": "shillinq",
-          "schema": "ProviderPayout",
-          "slug": "providerpayout-providerpayout-1-1"
-        },
-        "administrationId": "Voorbeeld Administrationid 1",
-        "provider": "mollie",
-        "settlementReference": "Voorbeeld Settlementreference 1",
-        "settledAt": "2026-03-01",
-        "amountNet": 1.0,
-        "state": "received",
-        "currency": "EUR",
-        "amountGross": 0.0,
-        "amountFees": 0.0,
-        "amountRefunds": 0.0,
-        "amountChargebacks": 0.0,
-        "lines": [],
-        "matchedLineCount": 0,
-        "unmatchedLineCount": 0,
-        "bankStatementLineId": "Voorbeeld Bankstatementlineid 1",
-        "glTransactionId": "Voorbeeld Gltransactionid 1"
-      },
-      {
-        "@self": {
-          "register": "shillinq",
-          "schema": "ProviderPayout",
-          "slug": "providerpayout-providerpayout-2-2"
-        },
-        "administrationId": "Voorbeeld Administrationid 2",
-        "provider": "stripe",
-        "settlementReference": "Voorbeeld Settlementreference 2",
-        "settledAt": "2026-03-02",
-        "amountNet": 2.0,
-        "state": "matched",
-        "currency": "EUR",
-        "amountGross": 1.0,
-        "amountFees": 1.0,
-        "amountRefunds": 1.0,
-        "amountChargebacks": 1.0,
-        "lines": [],
-        "matchedLineCount": 1,
-        "unmatchedLineCount": 1,
-        "bankStatementLineId": "Voorbeeld Bankstatementlineid 2",
-        "glTransactionId": "Voorbeeld Gltransactionid 2"
-      },
-      {
-        "@self": {
-          "register": "shillinq",
-          "schema": "ProviderPayout",
-          "slug": "providerpayout-providerpayout-3-3"
-        },
-        "administrationId": "Voorbeeld Administrationid 3",
-        "provider": "mollie",
-        "settlementReference": "Voorbeeld Settlementreference 3",
-        "settledAt": "2026-03-03",
-        "amountNet": 3.0,
-        "state": "booked",
-        "currency": "EUR",
-        "amountGross": 2.0,
-        "amountFees": 2.0,
-        "amountRefunds": 2.0,
-        "amountChargebacks": 2.0,
-        "lines": [],
-        "matchedLineCount": 2,
-        "unmatchedLineCount": 2,
-        "bankStatementLineId": "Voorbeeld Bankstatementlineid 3",
-        "glTransactionId": "Voorbeeld Gltransactionid 3"
-      },
-      {
-        "@self": {
-          "register": "shillinq",
-          "schema": "RetentionPolicy",
-          "slug": "retentionpolicy-voorbeeld-name-1-1"
-        },
-        "name": "Voorbeeld Name 1",
-        "documentType": "financial-record",
-        "retentionYears": 0,
-        "slug": "Voorbeeld Slug 1",
-        "legalHoldAllowed": true,
-        "exemptionCategories": [],
-        "administrationId": "Voorbeeld Administrationid 1",
-        "description": "Voorbeeld Description 1"
-      },
-      {
-        "@self": {
-          "register": "shillinq",
-          "schema": "RetentionPolicy",
-          "slug": "retentionpolicy-voorbeeld-name-2-2"
-        },
-        "name": "Voorbeeld Name 2",
-        "documentType": "tax-record",
-        "retentionYears": 1,
-        "slug": "Voorbeeld Slug 2",
-        "legalHoldAllowed": true,
-        "exemptionCategories": [],
-        "administrationId": "Voorbeeld Administrationid 2",
-        "description": "Voorbeeld Description 2"
-      },
-      {
-        "@self": {
-          "register": "shillinq",
-          "schema": "RetentionPolicy",
-          "slug": "retentionpolicy-voorbeeld-name-3-3"
-        },
-        "name": "Voorbeeld Name 3",
-        "documentType": "general-record",
-        "retentionYears": 2,
-        "slug": "Voorbeeld Slug 3",
-        "legalHoldAllowed": true,
-        "exemptionCategories": [],
-        "administrationId": "Voorbeeld Administrationid 3",
-        "description": "Voorbeeld Description 3"
-      },
-      {
-        "@self": {
-          "register": "shillinq",
-          "schema": "RetentionSchedule",
-          "slug": "retentionschedule-retentionschedule-1-1"
-        },
-        "documentId": "Voorbeeld Documentid 1",
-        "policyId": "Voorbeeld Policyid 1",
-        "startDate": "2026-03-01",
-        "retentionYears": 0,
-        "retentionEndDate": "2026-03-01",
-        "reviewDueDate": "2026-03-01"
-      },
-      {
-        "@self": {
-          "register": "shillinq",
-          "schema": "RetentionSchedule",
-          "slug": "retentionschedule-retentionschedule-2-2"
-        },
-        "documentId": "Voorbeeld Documentid 2",
-        "policyId": "Voorbeeld Policyid 2",
-        "startDate": "2026-03-02",
-        "retentionYears": 1,
-        "retentionEndDate": "2026-03-02",
-        "reviewDueDate": "2026-03-02"
-      },
-      {
-        "@self": {
-          "register": "shillinq",
-          "schema": "RetentionSchedule",
-          "slug": "retentionschedule-retentionschedule-3-3"
-        },
-        "documentId": "Voorbeeld Documentid 3",
-        "policyId": "Voorbeeld Policyid 3",
-        "startDate": "2026-03-03",
-        "retentionYears": 2,
-        "retentionEndDate": "2026-03-03",
-        "reviewDueDate": "2026-03-03"
-      },
-      {
-        "@self": {
-          "register": "shillinq",
-          "schema": "ReorderProposal",
-          "slug": "reorderproposal-reorderproposal-1-1"
-        },
-        "reorderRuleId": "Voorbeeld Reorderruleid 1",
-        "inventoryStockId": "Voorbeeld Inventorystockid 1",
-        "quantityOnHand": 1.0,
-        "reorderPoint": 1.0,
-        "reorderQuantity": 1.0,
-        "statusCode": "open",
-        "administrationId": "Voorbeeld Administrationid 1",
-        "productId": "Voorbeeld Productid 1",
-        "locationCode": "Voorbeeld Locationcode 1",
-        "supplierId": "Voorbeeld Supplierid 1",
-        "purchaseOrderId": "Voorbeeld Purchaseorderid 1",
-        "raisedAt": "2026-03-01T09:00:00+00:00",
-        "resolvedAt": "2026-03-01T09:00:00+00:00"
-      },
-      {
-        "@self": {
-          "register": "shillinq",
-          "schema": "ReorderProposal",
-          "slug": "reorderproposal-reorderproposal-2-2"
-        },
-        "reorderRuleId": "Voorbeeld Reorderruleid 2",
-        "inventoryStockId": "Voorbeeld Inventorystockid 2",
-        "quantityOnHand": 2.0,
-        "reorderPoint": 2.0,
-        "reorderQuantity": 2.0,
-        "statusCode": "resolved",
-        "administrationId": "Voorbeeld Administrationid 2",
-        "productId": "Voorbeeld Productid 2",
-        "locationCode": "Voorbeeld Locationcode 2",
-        "supplierId": "Voorbeeld Supplierid 2",
-        "purchaseOrderId": "Voorbeeld Purchaseorderid 2",
-        "raisedAt": "2026-03-02T09:00:00+00:00",
-        "resolvedAt": "2026-03-02T09:00:00+00:00"
-      },
-      {
-        "@self": {
-          "register": "shillinq",
-          "schema": "ReorderProposal",
-          "slug": "reorderproposal-reorderproposal-3-3"
-        },
-        "reorderRuleId": "Voorbeeld Reorderruleid 3",
-        "inventoryStockId": "Voorbeeld Inventorystockid 3",
-        "quantityOnHand": 3.0,
-        "reorderPoint": 3.0,
-        "reorderQuantity": 3.0,
-        "statusCode": "dismissed",
-        "administrationId": "Voorbeeld Administrationid 3",
-        "productId": "Voorbeeld Productid 3",
-        "locationCode": "Voorbeeld Locationcode 3",
-        "supplierId": "Voorbeeld Supplierid 3",
-        "purchaseOrderId": "Voorbeeld Purchaseorderid 3",
-        "raisedAt": "2026-03-03T09:00:00+00:00",
-        "resolvedAt": "2026-03-03T09:00:00+00:00"
-      },
-      {
-        "@self": {
-          "register": "shillinq",
-          "schema": "ClearingGroup",
-          "slug": "clearinggroup-clearinggroup-1-1"
-        },
-        "administrationId": "Voorbeeld Administrationid 1",
-        "accountNumber": "Voorbeeld Accountnumber 1",
-        "lineIds": [
-          "Voorbeeld Lineids 1",
-          "Voorbeeld Lineids 2"
-        ],
-        "debitCents": 0,
-        "creditCents": 0,
-        "clearedBy": "Voorbeeld Clearedby 1",
-        "clearedAt": "2026-03-01T09:00:00+00:00",
-        "state": "cleared",
-        "balanceCents": 1,
-        "reason": "Voorbeeld Reason 1",
-        "reopenedAt": "2026-03-01T09:00:00+00:00"
-      },
-      {
-        "@self": {
-          "register": "shillinq",
-          "schema": "ClearingGroup",
-          "slug": "clearinggroup-clearinggroup-2-2"
-        },
-        "administrationId": "Voorbeeld Administrationid 2",
-        "accountNumber": "Voorbeeld Accountnumber 2",
-        "lineIds": [
-          "Voorbeeld Lineids 2",
-          "Voorbeeld Lineids 3"
-        ],
-        "debitCents": 1,
-        "creditCents": 1,
-        "clearedBy": "Voorbeeld Clearedby 2",
-        "clearedAt": "2026-03-02T09:00:00+00:00",
-        "state": "reopened",
-        "balanceCents": 2,
-        "reason": "Voorbeeld Reason 2",
-        "reopenedAt": "2026-03-02T09:00:00+00:00"
-      },
-      {
-        "@self": {
-          "register": "shillinq",
-          "schema": "ClearingGroup",
-          "slug": "clearinggroup-clearinggroup-3-3"
-        },
-        "administrationId": "Voorbeeld Administrationid 3",
-        "accountNumber": "Voorbeeld Accountnumber 3",
-        "lineIds": [
-          "Voorbeeld Lineids 3",
-          "Voorbeeld Lineids 4"
-        ],
-        "debitCents": 2,
-        "creditCents": 2,
-        "clearedBy": "Voorbeeld Clearedby 3",
-        "clearedAt": "2026-03-03T09:00:00+00:00",
-        "state": "cleared",
-        "balanceCents": 3,
-        "reason": "Voorbeeld Reason 3",
-        "reopenedAt": "2026-03-03T09:00:00+00:00"
-      },
-      {
-        "@self": {
-          "register": "shillinq",
-          "schema": "HelpArticle",
-          "slug": "helparticle-voorbeeld-title-1-1"
-        },
-        "slug": "Voorbeeld Slug 1",
-        "title": "Voorbeeld Title 1",
-        "sourcePath": "Voorbeeld Sourcepath 1",
-        "sourceHash": "Voorbeeld Sourcehash 1",
-        "body": "Voorbeeld Body 1",
-        "documentationUrl": "https://example.invalid/resource/0",
-        "pageIds": [
-          "Voorbeeld Pageids 1"
-        ],
-        "language": "Voorbeeld "
-      },
-      {
-        "@self": {
-          "register": "shillinq",
-          "schema": "HelpArticle",
-          "slug": "helparticle-voorbeeld-title-2-2"
-        },
-        "slug": "Voorbeeld Slug 2",
-        "title": "Voorbeeld Title 2",
-        "sourcePath": "Voorbeeld Sourcepath 2",
-        "sourceHash": "Voorbeeld Sourcehash 2",
-        "body": "Voorbeeld Body 2",
-        "documentationUrl": "https://example.invalid/resource/1",
-        "pageIds": [
-          "Voorbeeld Pageids 2"
-        ],
-        "language": "Voorbeeld "
-      },
-      {
-        "@self": {
-          "register": "shillinq",
-          "schema": "HelpArticle",
-          "slug": "helparticle-voorbeeld-title-3-3"
-        },
-        "slug": "Voorbeeld Slug 3",
-        "title": "Voorbeeld Title 3",
-        "sourcePath": "Voorbeeld Sourcepath 3",
-        "sourceHash": "Voorbeeld Sourcehash 3",
-        "body": "Voorbeeld Body 3",
-        "documentationUrl": "https://example.invalid/resource/2",
-        "pageIds": [
-          "Voorbeeld Pageids 3"
-        ],
-        "language": "Voorbeeld "
-      },
-      {
-        "@self": {
-          "register": "shillinq",
-          "schema": "PaymentDevice",
-          "slug": "paymentdevice-paymentdevice-1-1"
-        },
-        "userId": "Voorbeeld Userid 1",
-        "provider": "mollie",
-        "deviceId": "Voorbeeld Deviceid 1",
-        "label": "Voorbeeld Label 1",
-        "administrationId": "Voorbeeld Administrationid 1"
-      },
-      {
-        "@self": {
-          "register": "shillinq",
-          "schema": "PaymentDevice",
-          "slug": "paymentdevice-paymentdevice-2-2"
-        },
-        "userId": "Voorbeeld Userid 2",
-        "provider": "stripe",
-        "deviceId": "Voorbeeld Deviceid 2",
-        "label": "Voorbeeld Label 2",
-        "administrationId": "Voorbeeld Administrationid 2"
-      },
-      {
-        "@self": {
-          "register": "shillinq",
-          "schema": "PaymentDevice",
-          "slug": "paymentdevice-paymentdevice-3-3"
-        },
-        "userId": "Voorbeeld Userid 3",
-        "provider": "mollie",
-        "deviceId": "Voorbeeld Deviceid 3",
-        "label": "Voorbeeld Label 3",
-        "administrationId": "Voorbeeld Administrationid 3"
-      },
-      {
-        "@self": {
-          "register": "shillinq",
-          "schema": "VatFiscalUnity",
-          "slug": "vatfiscalunity-voorbeeld-name-1-1"
-        },
-        "name": "Voorbeeld Name 1",
-        "administrationId": "Voorbeeld Administrationid 1",
-        "vatNumber": "NL012345678B01",
-        "startDate": "2026-03-01",
-        "memberAdministrationIds": [],
-        "endDate": "2026-03-01",
-        "notes": "Voorbeeld Notes 1"
-      },
-      {
-        "@self": {
-          "register": "shillinq",
-          "schema": "VatFiscalUnity",
-          "slug": "vatfiscalunity-voorbeeld-name-2-2"
-        },
-        "name": "Voorbeeld Name 2",
-        "administrationId": "Voorbeeld Administrationid 2",
-        "vatNumber": "NL123456789B12",
-        "startDate": "2026-03-02",
-        "memberAdministrationIds": [],
-        "endDate": "2026-03-02",
-        "notes": "Voorbeeld Notes 2"
-      },
-      {
-        "@self": {
-          "register": "shillinq",
-          "schema": "VatFiscalUnity",
-          "slug": "vatfiscalunity-voorbeeld-name-3-3"
-        },
-        "name": "Voorbeeld Name 3",
-        "administrationId": "Voorbeeld Administrationid 3",
-        "vatNumber": "NL234567890B23",
-        "startDate": "2026-03-03",
-        "memberAdministrationIds": [],
-        "endDate": "2026-03-03",
-        "notes": "Voorbeeld Notes 3"
+        "state": "active",
+        "bsn": "234567890",
+        "taxNumber": "Voorbeeld Taxnumber 3",
+        "exitDate": "2026-03-03",
+        "salaryScale": "Voorbeeld Salaryscale 3",
+        "placementAgencyId": "Voorbeeld Placementagencyid 3",
+        "salaryExpenseAccount": "Voorbeeld Salaryexpenseaccount 3",
+        "contactEmail": "voorbeeld2@example.invalid",
+        "contactPhone": "Voorbeeld Contactphone 3"
       }
     ]
   }
