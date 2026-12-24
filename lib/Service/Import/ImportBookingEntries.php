@@ -25,9 +25,9 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Service\Import;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\Shillinq\Service\Ledger\Booking\BookingConfiguration;
 use OCA\Shillinq\Service\Ledger\Booking\BookingJournal;
 use OCA\Shillinq\Service\Ledger\Booking\StagedBookings;
-use OCA\Shillinq\Service\Ledger\Booking\VatCodeTable;
 use OCA\Shillinq\Service\RegisterLocation;
 
 /**
@@ -38,7 +38,7 @@ use OCA\Shillinq\Service\RegisterLocation;
  *
  * @spec openspec/changes/ledger-booking-types/specs/bookkeeping-journal-entries/spec.md
  *
- * @SuppressWarnings(PHPMD.StaticAccess) VatCodeTable and LedgerAccountIndex are pure value builders.
+ * @SuppressWarnings(PHPMD.StaticAccess) LedgerAccountIndex is a pure value builder.
  */
 class ImportBookingEntries {
 
@@ -64,8 +64,8 @@ class ImportBookingEntries {
 	 * @spec openspec/changes/ledger-booking-types/specs/bookkeeping-journal-entries/spec.md
 	 */
 	public function entries(array $batch): array {
-		$codes  = VatCodeTable::fromObjects(objects: $this->vatCodeObjects(batch: $batch));
-		$journal = new BookingJournal(vatCodes: $codes['codes']);
+		$configuration = new BookingConfiguration(objectService: $this->objectService, register: $this->registerLocation->getRegisterSlug());
+		$journal       = new BookingJournal(vatCodes: $configuration->vatCodes(administrationId: (string) ($batch['administrationId'] ?? '')));
 		$staged  = new StagedBookings(journal: $journal, accounts: LedgerAccountIndex::fromBatch(batch: $batch));
 		$result = $staged->entries(staging: (array) ($batch['stagingPayload'] ?? []));
 		$ledger = new SourceRefLedger();
@@ -76,45 +76,6 @@ class ImportBookingEntries {
 
 		return $result;
 	}//end entries()
-
-	/**
-	 * The VAT code objects that apply to the batch's administration: the shared defaults first, then its own.
-	 *
-	 * @param array<string,mixed> $batch The ImportBatch object data.
-	 *
-	 * @return list<array<string,mixed>>
-	 */
-	private function vatCodeObjects(array $batch): array {
-		$administration = (string) ($batch['administrationId'] ?? '');
-		$shared         = [];
-		$own            = [];
-		foreach ($this->scoped()->findAll(['limit' => 1000]) as $row) {
-			$object = self::toArray(row: $row);
-			$owner  = (string) ($object['administrationId'] ?? '');
-			if ($owner === '') {
-				$shared[] = $object;
-			} else if ($owner === $administration) {
-				$own[] = $object;
-			}
-		}
-
-		return array_merge($shared, $own);
-	}//end vatCodeObjects()
-
-	/**
-	 * A register row as an array.
-	 *
-	 * @param mixed $row The row: an array or an entity with jsonSerialize.
-	 *
-	 * @return array<string,mixed>
-	 */
-	private static function toArray(mixed $row): array {
-		if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
-			return (array) $row->jsonSerialize();
-		}
-
-		return (array) $row;
-	}//end toArray()
 
 	/**
 	 * The JournalEntry record of one staged booking.
@@ -154,13 +115,4 @@ class ImportBookingEntries {
 
 		return 'IMP-' . substr(string: hash(algo: 'sha256', data: $identity), offset: 0, length: 12);
 	}//end journalNumber()
-
-	/**
-	 * The register scoped to the VAT codes.
-	 *
-	 * @return ObjectServiceInterface
-	 */
-	private function scoped(): ObjectServiceInterface {
-		return $this->objectService->setRegister($this->registerLocation->getRegisterSlug())->setSchema('VatCode');
-	}//end scoped()
 }//end class
