@@ -28,6 +28,7 @@ use OCA\Shillinq\Service\Ledger\Booking\AccountLedgers;
 use OCA\Shillinq\Service\Ledger\Booking\BookingConfiguration;
 use OCA\Shillinq\Service\Ledger\Booking\BookingJournal;
 use OCA\Shillinq\Service\Ledger\Booking\JournalPostingRows;
+use OCA\Shillinq\Service\Ledger\Booking\JournalPostings;
 use OCA\Shillinq\Service\Ledger\Booking\SalesInvoiceBooking;
 use OCA\Shillinq\Service\Ledger\Booking\SalesInvoiceJournalPosting;
 use OCA\Shillinq\Service\Ledger\Booking\StatedVatAllocation;
@@ -53,6 +54,7 @@ use ReflectionMethod;
 #[CoversClass(JournalPostingRows::class)]
 #[CoversClass(BookingConfiguration::class)]
 #[CoversClass(AccountLedgers::class)]
+#[CoversClass(JournalPostings::class)]
 #[UsesClass(SalesInvoiceBooking::class)]
 #[UsesClass(BookingJournal::class)]
 #[UsesClass(StatedVatAllocation::class)]
@@ -61,7 +63,6 @@ use ReflectionMethod;
 #[UsesClass(\OCA\Shillinq\Lifecycle\Action\MaterialiseGlTransactionAction::class)]
 #[UsesClass(\OCA\Shillinq\Service\Ledger\Booking\BookingType::class)]
 #[UsesClass(\OCA\Shillinq\Service\Ledger\Booking\JournalBalance::class)]
-#[UsesClass(\OCA\Shillinq\Service\Ledger\Booking\JournalPostings::class)]
 #[UsesClass(\OCA\Shillinq\Support\Cents::class)]
 #[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
 final class SalesInvoiceJournalPostingTest extends TestCase {

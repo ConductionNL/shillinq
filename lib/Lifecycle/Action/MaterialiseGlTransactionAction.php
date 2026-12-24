@@ -129,6 +129,18 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 	public const CFG_ADVANCES_ACCOUNT = 'ledger_advances_account';
 
 	/**
+	 * The account key of each role a booking-journal posting reads (task 8).
+	 *
+	 * @var array<string, string>
+	 */
+	private const JOURNAL_ROLE_ACCOUNTS = [
+		'receivables' => self::CFG_AR_CONTROL_ACCOUNT,
+		'revenue' => self::CFG_REVENUE_ACCOUNT,
+		'advances' => self::CFG_ADVANCES_ACCOUNT,
+		'payables' => self::CFG_AP_CONTROL_ACCOUNT,
+	];
+
+	/**
 	 * Defaults for the account keys, taken from the shipped RGS 3.5 MKB chart
 	 * (lib/Settings/seeds/rgs-3.5-mkb.json).
 	 *
@@ -533,14 +545,7 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 	 */
 	private function declaredPosting(array $source, array $declared): array {
 		$sourceId = (string)$declared['sourceId'];
-		$accounts = [
-			'receivables' => $this->account(key: self::CFG_AR_CONTROL_ACCOUNT),
-			'revenue' => $this->account(key: self::CFG_REVENUE_ACCOUNT),
-			'advances' => $this->account(key: self::CFG_ADVANCES_ACCOUNT),
-			'payables' => $this->account(key: self::CFG_AP_CONTROL_ACCOUNT),
-		];
-		$context  = ['register' => $this->register(), 'accounts' => $accounts, 'booking' => $declared['booking']];
-		$journal  = new JournalPostings(objectService: $this->objectService, context: $context);
+		$journal  = $this->journalPostings(booking: (string)$declared['booking']);
 		$administration = (string)($source['administrationId'] ?? '');
 
 		return match ($declared['schema']) {
@@ -553,6 +558,22 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 			default => ($journal->purchase(invoice: $source, sourceId: $sourceId) ?? $this->mapApInvoice(invoice: $source, sourceId: $sourceId)),
 		};
 	}//end declaredPosting()
+
+
+	/**
+	 * The booking journal's postings over the configured role accounts, on the declared booking path.
+	 *
+	 * @param string $booking The declared `booking` path (`journal` or empty).
+	 *
+	 * @return JournalPostings
+	 *
+	 * @spec openspec/changes/ledger-booking-types/tasks.md#task-8
+	 */
+	private function journalPostings(string $booking): JournalPostings {
+		$accounts = array_map(fn (string $key): string => $this->account(key: $key), self::JOURNAL_ROLE_ACCOUNTS);
+
+		return new JournalPostings(objectService: $this->objectService, context: ['register' => $this->register(), 'accounts' => $accounts, 'booking' => $booking]);
+	}//end journalPostings()
 
 	/**
 	 * ARInvoice: receivables against revenue and output VAT (REQ-LPP-007).

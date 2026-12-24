@@ -56,8 +56,24 @@ use OCA\OpenRegister\Contract\ObjectSaveOptions as PublishedObjectSaveOptions;
  * @uses   \OCA\Shillinq\Util\ObjectIdentifier
  * @uses   \OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub
  * @uses   \OCA\Shillinq\Tests\Unit\Service\Support\ObjectEntityStub
+ * @uses   \OCA\Shillinq\Service\Import\ImportBookingEntries
+ * @uses   \OCA\Shillinq\Service\Import\LedgerAccountIndex
+ * @uses   \OCA\Shillinq\Service\Ledger\Booking\BookingJournal
+ * @uses   \OCA\Shillinq\Service\Ledger\Booking\BookingType
+ * @uses   \OCA\Shillinq\Service\Ledger\Booking\JournalBalance
+ * @uses   \OCA\Shillinq\Service\Ledger\Booking\StagedBookings
+ * @uses   \OCA\Shillinq\Service\Ledger\Booking\VatCodeTable
+ * @uses   \OCA\Shillinq\Service\Ledger\Booking\VatSplit
  */
+#[UsesClass(\OCA\Shillinq\Service\Import\ImportBookingEntries::class)]
+#[UsesClass(\OCA\Shillinq\Service\Import\LedgerAccountIndex::class)]
 #[UsesClass(\OCA\Shillinq\Service\Ledger\Booking\BookingConfiguration::class)]
+#[UsesClass(\OCA\Shillinq\Service\Ledger\Booking\BookingJournal::class)]
+#[UsesClass(\OCA\Shillinq\Service\Ledger\Booking\BookingType::class)]
+#[UsesClass(\OCA\Shillinq\Service\Ledger\Booking\JournalBalance::class)]
+#[UsesClass(\OCA\Shillinq\Service\Ledger\Booking\StagedBookings::class)]
+#[UsesClass(\OCA\Shillinq\Service\Ledger\Booking\VatCodeTable::class)]
+#[UsesClass(\OCA\Shillinq\Service\Ledger\Booking\VatSplit::class)]
 final class ImportPostingTest extends TestCase {
 
 	/**

@@ -79,6 +79,7 @@ class SettingsService implements SettingsServiceInterface {
 		OecdXsdFolders::CONFIG_KEY,
 		self::SANDBOX_PAYMENTS_KEY,
 		self::REMINDER_DAYS_KEY,
+		PaymentTerm::CONFIG_KEY,
 	];
 
 	/**
@@ -193,6 +194,7 @@ class SettingsService implements SettingsServiceInterface {
 	 * @throws InvalidArgumentException When the portal return address is not an absolute https address.
 	 * @throws InvalidArgumentException When the OECD schema folder is not an absolute path without "..".
 	 * @throws InvalidArgumentException When the sandbox payments switch is not true or false.
+	 * @throws InvalidArgumentException When the default payment term is not whole days from 0 to 365.
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-app-administration/tasks.md#task-1
 	 * @spec openspec/changes/archive/2026-11-29-sandbox-payments-switch/tasks.md#task-1
@@ -209,13 +211,7 @@ class SettingsService implements SettingsServiceInterface {
 			$this->assertSchemaFolder(value: (string)$data[OecdXsdFolders::CONFIG_KEY]);
 		}
 
-		if (isset($data[self::REMINDER_DAYS_KEY]) === true) {
-			$data[self::REMINDER_DAYS_KEY] = (new ReminderDays())->normalise(value: (string)$data[self::REMINDER_DAYS_KEY]);
-		}
-
-		if (array_key_exists(self::SANDBOX_PAYMENTS_KEY, $data) === true) {
-			$data[self::SANDBOX_PAYMENTS_KEY] = self::switchValue(value: $data[self::SANDBOX_PAYMENTS_KEY]);
-		}
+		$data = $this->normalisedValues(data: $data);
 
 		foreach (self::CONFIG_KEYS as $key) {
 			if (isset($data[$key]) === true) {
@@ -225,6 +221,57 @@ class SettingsService implements SettingsServiceInterface {
 
 		return $this->getSettings();
 	}//end updateSettings()
+
+	/**
+	 * The submitted values that are stored in a fixed form, normalised: the
+	 * reminder days, the sandbox switch and the default payment term.
+	 *
+	 * @param array<string,mixed> $data The submitted settings.
+	 *
+	 * @return array<string,mixed> The settings with those values normalised.
+	 *
+	 * @throws InvalidArgumentException When the sandbox switch or the payment term is not acceptable.
+	 */
+	private function normalisedValues(array $data): array {
+		if (isset($data[self::REMINDER_DAYS_KEY]) === true) {
+			$data[self::REMINDER_DAYS_KEY] = (new ReminderDays())->normalise(value: (string)$data[self::REMINDER_DAYS_KEY]);
+		}
+
+		if (array_key_exists(self::SANDBOX_PAYMENTS_KEY, $data) === true) {
+			$data[self::SANDBOX_PAYMENTS_KEY] = self::switchValue(value: $data[self::SANDBOX_PAYMENTS_KEY]);
+		}
+
+		if (isset($data[PaymentTerm::CONFIG_KEY]) === true) {
+			$data[PaymentTerm::CONFIG_KEY] = $this->normalisePaymentTerm(value: $data[PaymentTerm::CONFIG_KEY]);
+		}
+
+		return $data;
+	}//end normalisedValues()
+
+	/**
+	 * The default payment term as it is stored: whole days from 0 to 365, or
+	 * empty to fall back to the product default.
+	 *
+	 * @param mixed $value The submitted days.
+	 *
+	 * @return string
+	 *
+	 * @throws InvalidArgumentException When the value is not whole days from 0 to 365.
+	 *
+	 * @spec openspec/changes/payment-term-default-14/specs/bookkeeping-accounts-receivable-core/spec.md
+	 */
+	private function normalisePaymentTerm(mixed $value): string {
+		if (is_string($value) === true && trim($value) === '') {
+			return '';
+		}
+
+		$days = (new PaymentTerm(appConfig: $this->appConfig))->validDays(value: $value);
+		if ($days === null) {
+			throw new InvalidArgumentException('The default payment term must be a whole number of days from 0 to 365.');
+		}
+
+		return (string)$days;
+	}//end normalisePaymentTerm()
 
 	/**
 	 * A switch value as it is stored: `true` or `false`.

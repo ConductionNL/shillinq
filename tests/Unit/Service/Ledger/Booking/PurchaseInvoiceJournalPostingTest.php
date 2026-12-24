@@ -27,14 +27,20 @@ use OCA\Shillinq\Service\Ledger\Booking\AccountLedgers;
 use OCA\Shillinq\Service\Ledger\Booking\BookingConfiguration;
 use OCA\Shillinq\Service\Ledger\Booking\BookingContext;
 use OCA\Shillinq\Service\Ledger\Booking\BookingJournal;
+use OCA\Shillinq\Service\Ledger\Booking\BookingType;
 use OCA\Shillinq\Service\Ledger\Booking\DeductibleShareRows;
+use OCA\Shillinq\Service\Ledger\Booking\InvoicePostingFrame;
+use OCA\Shillinq\Service\Ledger\Booking\JournalBalance;
 use OCA\Shillinq\Service\Ledger\Booking\JournalPostingRows;
+use OCA\Shillinq\Service\Ledger\Booking\JournalPostings;
 use OCA\Shillinq\Service\Ledger\Booking\PurchaseInvoiceBooking;
 use OCA\Shillinq\Service\Ledger\Booking\PurchaseInvoiceJournalPosting;
 use OCA\Shillinq\Service\Ledger\Booking\StatedVatAllocation;
 use OCA\Shillinq\Service\Ledger\Booking\VatCodeTable;
 use OCA\Shillinq\Service\Ledger\DeductibleShareSplitter;
 use OCA\Shillinq\Service\Vat\VatLineStamper;
+use OCA\Shillinq\Support\Cents;
+use OCA\Shillinq\Support\RegisterSlug;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -65,12 +71,13 @@ use RuntimeException;
 #[UsesClass(VatCodeTable::class)]
 #[UsesClass(DeductibleShareSplitter::class)]
 #[UsesClass(VatLineStamper::class)]
-#[UsesClass(\OCA\Shillinq\Lifecycle\Action\MaterialiseGlTransactionAction::class)]
-#[UsesClass(\OCA\Shillinq\Service\Ledger\Booking\BookingType::class)]
-#[UsesClass(\OCA\Shillinq\Service\Ledger\Booking\JournalBalance::class)]
-#[UsesClass(\OCA\Shillinq\Service\Ledger\Booking\JournalPostings::class)]
-#[UsesClass(\OCA\Shillinq\Support\Cents::class)]
-#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
+#[UsesClass(BookingType::class)]
+#[UsesClass(InvoicePostingFrame::class)]
+#[UsesClass(JournalBalance::class)]
+#[CoversClass(JournalPostings::class)]
+#[UsesClass(Cents::class)]
+#[UsesClass(RegisterSlug::class)]
+#[UsesClass(MaterialiseGlTransactionAction::class)]
 final class PurchaseInvoiceJournalPostingTest extends TestCase {
 
 	/**

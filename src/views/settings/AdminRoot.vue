@@ -209,15 +209,44 @@ export default {
 
 					hint: 'The folder on the server holding the OECD XML schemas you downloaded (oecd-cbc-v2.0 and oecd-gir-2025-01). Country-by-country and minimum tax files are refused until it holds them.',
 				},
-				{
-					key: 'sandbox_payments',
-					label: 'Sandbox payments',
-					type: 'switch',
-					trueValue: 'true',
-					falseValue: 'false',
-					hint: "For test instances only. When on, a payment through Integriq's log provider gets its sandbox checkout, which marks the payment paid without charging anyone. Leave it off on a live instance.",
-				},
+				this.paymentTermField,
+				this.sandboxPaymentsField,
 			]
+		},
+
+		/**
+		 * The default payment term, in days, an invoice is due after its date
+		 * when the customer has no term of its own.
+		 *
+		 * @return {object}
+		 * @spec openspec/changes/payment-term-default-14/specs/bookkeeping-accounts-receivable-core/spec.md
+		 */
+		paymentTermField() {
+			return {
+				key: 'default_payment_term_days',
+				label: 'Default payment term (days)',
+				type: 'number',
+				min: 0,
+				max: 365,
+				hint: 'How many days after the invoice date an invoice is due when the customer has no term of its own. Leave it empty for 30 days.',
+			}
+		},
+
+		/**
+		 * The switch that hands out sandbox checkouts on test instances.
+		 *
+		 * @return {object}
+		 * @spec openspec/changes/archive/2026-11-29-sandbox-payments-switch/tasks.md#task-1
+		 */
+		sandboxPaymentsField() {
+			return {
+				key: 'sandbox_payments',
+				label: 'Sandbox payments',
+				type: 'switch',
+				trueValue: 'true',
+				falseValue: 'false',
+				hint: "For test instances only. When on, a payment through Integriq's log provider gets its sandbox checkout, which marks the payment paid without charging anyone. Leave it off on a live instance.",
+			}
 		},
 
 		/**
