@@ -86,6 +86,7 @@ use OCA\Shillinq\Kernel\Contracts\MaterialiseGlTransactionActionInterface;
 use OCA\Shillinq\Lifecycle\PostingStamps;
 use OCA\Shillinq\Service\ExpenseAccountResolver;
 use OCA\Shillinq\Service\Ledger\DeductibleShareSplitter;
+use OCA\Shillinq\Service\Ledger\PurchaseCostRows;
 use OCA\Shillinq\Service\Treasury\FxAtBookingResolver;
 use OCA\Shillinq\Service\Vat\VatLineStamper;
 use OCA\Shillinq\Support\RegisterSlug;
@@ -714,79 +715,25 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 	 * @return array<string,mixed> The lines, VAT groups, reverse-charge totals, private VAT, input VAT and stamper.
 	 */
 	private function apInvoiceRows(array $invoice, string $label): array {
-		$lines      = [];
-		$vat        = $this->vatStamper();
-		$shares     = new DeductibleShareSplitter(
-			objectService: $this->objectService,
-			register: $this->register(),
-			administrationId: (string)($invoice['administrationId'] ?? '')
-		);
-		$groups     = [];
-		$reverse    = [];
-		$privateVat = 0;
-		foreach ((array)($invoice['lines'] ?? []) as $line) {
-			if (is_array($line) === false) {
-				throw new RuntimeException('A purchase invoice line is not an object.');
-			}
-
-			['code' => $code, 'cents' => $cents, 'split' => $split] = $this->apCostLine(line: $line, label: $label, shares: $shares);
-			array_push($lines, ...$split['lines']);
-			$privateVat += $split['privateVat'];
-
-			$selfAssessed = $vat->selfAssessedVatCents(line: $line, baseCents: $cents);
-			if ($selfAssessed !== null) {
-				$reverse[$code] = (($reverse[$code] ?? 0.0) + $selfAssessed);
-			}
-
-			if ($vat->isReverseCharge(code: $code) === false) {
-				$groups = $this->addToVatGroup(groups: $groups, line: ['code' => $code, 'base' => $split['base'], 'vat' => $split['vat']]);
-			}
-		}//end foreach
+		$vat  = $this->vatStamper();
+		$rows = (new PurchaseCostRows(
+			vat: $vat,
+			shares: new DeductibleShareSplitter(
+				objectService: $this->objectService,
+				register: $this->register(),
+				administrationId: (string)($invoice['administrationId'] ?? '')
+			)
+		))->collect(invoiceLines: (array)($invoice['lines'] ?? []), label: $label);
 
 		// Input VAT per tariff, in box 5b (REQ-VBTW-004), less the VAT booked on private shares.
 		return [
-			'lines' => $lines,
-			'groups' => $groups,
-			'reverse' => $reverse,
-			'inputVat' => ($this->cents(amount: ($invoice['taxAmount'] ?? 0)) - $privateVat),
+			'lines' => $rows['lines'],
+			'groups' => $rows['groups'],
+			'reverse' => $rows['reverse'],
+			'inputVat' => ($this->cents(amount: ($invoice['taxAmount'] ?? 0)) - $rows['privateVat']),
 			'vat' => $vat,
 		];
 	}//end apInvoiceRows()
-
-	/**
-	 * One purchase invoice cost line, split in its deductible share with its
-	 * input VAT and, below 100 percent, the private share plus the VAT on it
-	 * (REQ-TVRD-004). A reverse-charged line carries no VAT to split.
-	 *
-	 * @param array<string,mixed>     $line   The purchase invoice line.
-	 * @param string                  $label  The document label.
-	 * @param DeductibleShareSplitter $shares The administration's deductible shares.
-	 *
-	 * @return array{code: string, cents: int, split: array<string,mixed>}
-	 */
-	private function apCostLine(array $line, string $label, DeductibleShareSplitter $shares): array {
-		$vat      = $this->vatStamper();
-		$code     = $vat->purchaseTariff(line: $line);
-		$cents    = $this->cents(amount: ($line['amount'] ?? 0));
-		$vatCents = null;
-		if ($vat->isReverseCharge(code: $code) === false) {
-			$vatCents = $vat->vatCents(baseCents: $cents, rate: $vat->ratePercentage(code: $code));
-		}
-
-		$split = $shares->split(
-			costLine: [
-				'accountNumber' => (string)($line['accountNumber'] ?? ''),
-				'side' => 'debit',
-				'cents' => $cents,
-				'description' => (string)($line['description'] ?? $label),
-			] + $vat->stamp(code: $code, kind: 'base', purchase: true),
-			percentage: $shares->percentage(line: $line),
-			vatCents: $vatCents
-		);
-
-		return ['code' => $code, 'cents' => $cents, 'split' => $split];
-
-	}//end apCostLine()
 
 	/**
 	 * The VAT a supplier did not charge on a reverse-charged purchase, booked
