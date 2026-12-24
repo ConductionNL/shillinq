@@ -27,14 +27,20 @@ use OCA\Shillinq\Service\Ledger\Booking\AccountLedgers;
 use OCA\Shillinq\Service\Ledger\Booking\BookingConfiguration;
 use OCA\Shillinq\Service\Ledger\Booking\BookingContext;
 use OCA\Shillinq\Service\Ledger\Booking\BookingJournal;
+use OCA\Shillinq\Service\Ledger\Booking\BookingType;
 use OCA\Shillinq\Service\Ledger\Booking\DeductibleShareRows;
+use OCA\Shillinq\Service\Ledger\Booking\InvoicePostingFrame;
+use OCA\Shillinq\Service\Ledger\Booking\JournalBalance;
 use OCA\Shillinq\Service\Ledger\Booking\JournalPostingRows;
+use OCA\Shillinq\Service\Ledger\Booking\JournalPostings;
 use OCA\Shillinq\Service\Ledger\Booking\PurchaseInvoiceBooking;
 use OCA\Shillinq\Service\Ledger\Booking\PurchaseInvoiceJournalPosting;
 use OCA\Shillinq\Service\Ledger\Booking\StatedVatAllocation;
 use OCA\Shillinq\Service\Ledger\Booking\VatCodeTable;
 use OCA\Shillinq\Service\Ledger\DeductibleShareSplitter;
 use OCA\Shillinq\Service\Vat\VatLineStamper;
+use OCA\Shillinq\Support\Cents;
+use OCA\Shillinq\Support\RegisterSlug;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -44,11 +50,6 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use RuntimeException;
-use OCA\Shillinq\Service\Ledger\Booking\BookingType;
-use OCA\Shillinq\Service\Ledger\Booking\JournalBalance;
-use OCA\Shillinq\Service\Ledger\Booking\JournalPostings;
-use OCA\Shillinq\Support\Cents;
-use OCA\Shillinq\Support\RegisterSlug;
 
 /**
  * An APInvoice declared `booking: journal` posts the same amount on every
@@ -73,9 +74,10 @@ use OCA\Shillinq\Support\RegisterSlug;
 #[UsesClass(MaterialiseGlTransactionAction::class)]
 #[UsesClass(BookingType::class)]
 #[UsesClass(JournalBalance::class)]
-#[UsesClass(JournalPostings::class)]
 #[UsesClass(Cents::class)]
 #[UsesClass(RegisterSlug::class)]
+#[UsesClass(InvoicePostingFrame::class)]
+#[CoversClass(JournalPostings::class)]
 final class PurchaseInvoiceJournalPostingTest extends TestCase {
 
 	/**

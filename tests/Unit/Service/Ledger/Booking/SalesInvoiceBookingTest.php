@@ -30,13 +30,13 @@ use OCA\Shillinq\Service\Ledger\Booking\SalesInvoiceBooking;
 use OCA\Shillinq\Service\Vat\VatLineStamper;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use OCA\Shillinq\Service\Ledger\Booking\BookingType;
 use OCA\Shillinq\Service\Ledger\Booking\JournalBalance;
 use OCA\Shillinq\Service\Ledger\Booking\StatedVatAllocation;
 use OCA\Shillinq\Service\Ledger\Booking\VatCodeTable;
 use OCA\Shillinq\Support\Cents;
-use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A sales invoice books as type 2 with the document's VAT to the cent.

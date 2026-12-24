@@ -26,6 +26,7 @@ use InvalidArgumentException;
 use OCA\Shillinq\Service\Ledger\Booking\AccountLedgers;
 use OCA\Shillinq\Service\Ledger\Booking\BookingJournal;
 use OCA\Shillinq\Service\Ledger\Booking\ExpenseClaimBooking;
+use OCA\Shillinq\Service\Ledger\Booking\MappedPostingLines;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -42,6 +43,7 @@ use OCA\Shillinq\Service\Ledger\Booking\JournalBalance;
 #[UsesClass(BookingJournal::class)]
 #[UsesClass(BookingType::class)]
 #[UsesClass(JournalBalance::class)]
+#[UsesClass(MappedPostingLines::class)]
 final class ExpenseClaimBookingTest extends TestCase {
 
 	/**

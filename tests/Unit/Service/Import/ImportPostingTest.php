@@ -36,6 +36,7 @@ use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
 use OCA\Shillinq\Tests\Unit\Service\Support\ObjectEntityStub;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -45,7 +46,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Contract\ObjectDeletion as PublishedObjectDeletion;
 use OCA\OpenRegister\Contract\ObjectSaveOptions as PublishedObjectSaveOptions;
 use OCA\Shillinq\Service\Ledger\Booking\BookingConfiguration;
-use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The refusals, warnings and unwinding of ImportPosting.
@@ -67,6 +67,14 @@ use PHPUnit\Framework\Attributes\UsesClass;
  * @uses   \OCA\Shillinq\Service\Ledger\Booking\VatSplit
  */
 #[UsesClass(BookingConfiguration::class)]
+#[UsesClass(\OCA\Shillinq\Service\Import\ImportBookingEntries::class)]
+#[UsesClass(\OCA\Shillinq\Service\Import\LedgerAccountIndex::class)]
+#[UsesClass(\OCA\Shillinq\Service\Ledger\Booking\BookingJournal::class)]
+#[UsesClass(\OCA\Shillinq\Service\Ledger\Booking\BookingType::class)]
+#[UsesClass(\OCA\Shillinq\Service\Ledger\Booking\JournalBalance::class)]
+#[UsesClass(\OCA\Shillinq\Service\Ledger\Booking\StagedBookings::class)]
+#[UsesClass(\OCA\Shillinq\Service\Ledger\Booking\VatCodeTable::class)]
+#[UsesClass(\OCA\Shillinq\Service\Ledger\Booking\VatSplit::class)]
 final class ImportPostingTest extends TestCase {
 
 	/**

@@ -31,6 +31,7 @@ use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -40,7 +41,6 @@ use OCA\Shillinq\Service\Ledger\Booking\StatedVatAllocation;
 use OCA\Shillinq\Service\Ledger\Booking\VatCodeTable;
 use OCA\Shillinq\Support\Cents;
 use OCA\Shillinq\Support\RegisterSlug;
-use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Every ledger ends on the same balance whether an invoice posts the current way or as a type 2 booking.
