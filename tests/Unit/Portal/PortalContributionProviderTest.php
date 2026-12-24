@@ -1222,11 +1222,15 @@ class PortalContributionProviderTest extends TestCase {
 		self::assertSame(expected: ['poolKind' => ['prepaid']], actual: $cards[0]['filter']);
 		self::assertFalse(condition: $cards[0]['listable']);
 		self::assertContains(needle: 'purchasedHours', haystack: $cards[0]['fields']);
-		self::assertContains(needle: 'openingBalanceHours', haystack: $cards[0]['fields']);
+		// Hours left is the live balance, not the migration's opening balance (REQ-RETN-014).
+		self::assertContains(needle: 'remainingHours', haystack: $cards[0]['fields']);
+		self::assertContains(needle: 'lowBalance', haystack: $cards[0]['fields']);
+		self::assertNotContains(needle: 'openingBalanceHours', haystack: $cards[0]['fields']);
 		self::assertContains(needle: 'periodEnd', haystack: $cards[0]['fields']);
 		self::assertSame(expected: 'Strippenkaarten', actual: $cards[0]['label']);
 		self::assertSame(expected: 'Uren gekocht', actual: $cards[0]['fieldConfigs']['purchasedHours']['label']);
-		self::assertSame(expected: 'Uren over', actual: $cards[0]['fieldConfigs']['openingBalanceHours']['label']);
+		self::assertSame(expected: 'Uren over', actual: $cards[0]['fieldConfigs']['remainingHours']['label']);
+		self::assertSame(expected: 'Laag saldo', actual: $cards[0]['fieldConfigs']['lowBalance']['label']);
 		self::assertSame(expected: 'Geldig tot', actual: $cards[0]['fieldConfigs']['periodEnd']['label']);
 
 		// No other audience reads them.
