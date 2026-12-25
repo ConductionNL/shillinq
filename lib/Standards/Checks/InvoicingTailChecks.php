@@ -149,6 +149,7 @@ final class InvoicingTailChecks implements CheckProvider {
 				self::breakdownPresenceChecks(),
 				self::documentTotalChecks(),
 				self::documentAllowanceChecks(),
+				self::documentVatTotalChecks(),
 				self::documentPaymentChecks(),
 				self::decimalFormatChecks(),
 				self::itemDecimalFormatChecks(),
@@ -254,26 +255,36 @@ final class InvoicingTailChecks implements CheckProvider {
 				self::numericVal($o, 'allowancesTotal'),
 				self::sumItems(self::items($o, 'allowances'), 'amount')
 			),
-			// BR-CO-12: sum of document-level charges = Σ charge amounts.
-			'en16931-br-co-12' => static fn (array $o): bool => self::centsEqual(
-				self::numericVal($o, 'chargesTotal'),
-				self::sumItems(self::items($o, 'charges'), 'amount')
-			),
 		];
 	}//end documentTotalChecks()
 
 	/**
-	 * EN 16931 document net and VAT total calculation rules (BR-CO-13/14/17/18).
+	 * EN 16931 document net and VAT total calculation rules (BR-CO-12/13).
 	 *
 	 * @return array<string, callable>
 	 */
 	private static function documentAllowanceChecks(): array {
 		return [
+			// BR-CO-12: sum of document-level charges = Σ charge amounts.
+			'en16931-br-co-12' => static fn (array $o): bool => self::centsEqual(
+				self::numericVal($o, 'chargesTotal'),
+				self::sumItems(self::items($o, 'charges'), 'amount')
+			),
 			// BR-CO-13: total without VAT = Σ lines - allowances + charges.
 			'en16931-br-co-13' => static fn (array $o): bool => self::centsEqual(
 				self::numericVal($o, 'netAmount'),
 				(self::numericVal($o, 'lineNetTotal') - self::numericVal($o, 'allowancesTotal') + self::numericVal($o, 'chargesTotal'))
 			),
+		];
+	}//end documentAllowanceChecks()
+
+	/**
+	 * EN 16931 VAT total and breakdown rules (BR-CO-14/17/18).
+	 *
+	 * @return array<string, callable>
+	 */
+	private static function documentVatTotalChecks(): array {
+		return [
 			// BR-CO-14: total VAT amount = Σ breakdown tax amounts.
 			'en16931-br-co-14' => static fn (array $o): bool => self::centsEqual(
 				self::numericVal($o, 'vatAmount'),
@@ -284,7 +295,7 @@ final class InvoicingTailChecks implements CheckProvider {
 			// BR-CO-18: at least one VAT breakdown group (BG-23).
 			'en16931-br-co-18' => static fn (array $o): bool => self::vatBreakdown($o) !== [],
 		];
-	}//end documentAllowanceChecks()
+	}//end documentVatTotalChecks()
 
 	/**
 	 * EN 16931 payment due and seller identification rules (BR-CO-25/26).

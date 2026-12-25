@@ -295,6 +295,7 @@ final class ListenerRegistrar {
 	public function register(IRegistrationContext $context): void {
 		$this->registerSearchAndTemplateListeners(context: $context);
 		$this->registerPairedAndControlListeners(context: $context);
+		$this->registerInvoiceLockListeners(context: $context);
 		$this->registerPageAndInvoiceListeners(context: $context);
 		$this->registerPaymentAndPipelinqListeners(context: $context);
 		$this->registerPosAndCommitmentListeners(context: $context);
@@ -329,14 +330,6 @@ final class ListenerRegistrar {
 				listener: PaymentRequestLeafRegistrationListener::class
 			);
 		}
-
-		// Change platform-help-agent, REQ-PHA-002 — offer the "Shillinq helper" agent
-		// template when hermiq collects templates from installed apps. Registered
-		// by name: the event only exists, and only fires, when hermiq is installed.
-		$context->registerEventListener(
-			event: OfferHelperAgentTemplate::EVENT,
-			listener: OfferHelperAgentTemplate::class
-		);
 	}//end registerSearchAndTemplateListeners()
 
 	/**
@@ -347,6 +340,14 @@ final class ListenerRegistrar {
 	 * @return void
 	 */
 	private function registerPairedAndControlListeners(IRegistrationContext $context): void {
+		// Change platform-help-agent, REQ-PHA-002 — offer the "Shillinq helper" agent
+		// template when hermiq collects templates from installed apps. Registered
+		// by name: the event only exists, and only fires, when hermiq is installed.
+		$context->registerEventListener(
+			event: OfferHelperAgentTemplate::EVENT,
+			listener: OfferHelperAgentTemplate::class
+		);
+
 		self::registerPairs(context: $context, pairs: self::INVENTORY_AND_MATCHING);
 
 		self::registerPairs(context: $context, pairs: self::LEDGER_AND_INTEGRIQ);
@@ -361,6 +362,16 @@ final class ListenerRegistrar {
 
 		(new PurchasingControlsRegistration())->register(context: $context);
 
+	}//end registerPairedAndControlListeners()
+
+	/**
+	 * Register the invoice lock listeners and the payment and reporting registrations.
+	 *
+	 * @param IRegistrationContext $context The registration context
+	 *
+	 * @return void
+	 */
+	private function registerInvoiceLockListeners(IRegistrationContext $context): void {
 		// An assigned AR invoice number cannot be changed (sales-invoice-issue-controls REQ-SIIC-002).
 		$context->registerEventListener(event: ObjectUpdatingEvent::class, listener: InvoiceNumberLockListener::class);
 		// An invoice's string source reference fills its typed sourceLead / sourceContract (commercial-invoice-facts D3).
@@ -371,7 +382,7 @@ final class ListenerRegistrar {
 		(new PaymentControlsRegistration())->register(context: $context);
 
 		(new ReportingRegistration())->register(context: $context);
-	}//end registerPairedAndControlListeners()
+	}//end registerInvoiceLockListeners()
 
 	/**
 	 * Register the page preference and invoice source listeners.
