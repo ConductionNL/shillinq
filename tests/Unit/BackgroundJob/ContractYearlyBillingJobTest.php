@@ -41,6 +41,13 @@ use ReflectionMethod;
 final class ContractYearlyBillingJobTest extends TestCase {
 
 	/**
+	 * App-config values the job recorded, by key.
+	 *
+	 * @var array<string, string>
+	 */
+	private array $recorded = [];
+
+	/**
 	 * Schemas the fake store was asked for, in order.
 	 *
 	 * @var list<string>
@@ -97,6 +104,34 @@ final class ContractYearlyBillingJobTest extends TestCase {
 	}//end testNoSingleCustomerMeansNoInvoice()
 
 	/**
+	 * A job that first runs days after the billing day still bills that year, once, and records it.
+	 *
+	 * @return void
+	 */
+	public function testALateFirstRunStillBillsTheYearOnce(): void {
+		$writer = $this->createMock(ContractInvoiceWriter::class);
+		$writer->expects($this->once())->method('write');
+
+		$this->runJob(job: $this->job(day: '2026-12-03', writer: $writer, customers: [['id' => 'cust-1']]));
+
+		$this->assertSame([ContractBillingPlan::BILLED_YEAR_KEY => '2026'], $this->recorded);
+	}//end testALateFirstRunStillBillsTheYearOnce()
+
+	/**
+	 * Once this year's run is recorded, later days read and write nothing.
+	 *
+	 * @return void
+	 */
+	public function testARecordedYearIsNotBilledAgain(): void {
+		$writer = $this->createMock(ContractInvoiceWriter::class);
+		$writer->expects($this->never())->method('write');
+
+		$this->runJob(job: $this->job(day: '2026-12-04', writer: $writer, customers: [['id' => 'cust-1']], billedYear: '2026'));
+
+		$this->assertSame([], $this->asked);
+	}//end testARecordedYearIsNotBilledAgain()
+
+	/**
 	 * Run the job's protected run().
 	 *
 	 * @param ContractYearlyBillingJob $job The job.
@@ -112,11 +147,12 @@ final class ContractYearlyBillingJobTest extends TestCase {
 	 *
 	 * @param string                     $day       The day the clock reads (Y-m-d).
 	 * @param ContractInvoiceWriter      $writer    The writer double.
-	 * @param list<array<string, mixed>> $customers The CustomerMaster rows the lookup finds.
+	 * @param list<array<string, mixed>> $customers  The CustomerMaster rows the lookup finds.
+	 * @param string                     $billedYear The last year whose yearly run is recorded.
 	 *
 	 * @return ContractYearlyBillingJob
 	 */
-	private function job(string $day, ContractInvoiceWriter $writer, array $customers): ContractYearlyBillingJob {
+	private function job(string $day, ContractInvoiceWriter $writer, array $customers, string $billedYear = '0'): ContractYearlyBillingJob {
 		$contracts = [
 			[
 				'id'               => 'k-1',
@@ -152,7 +188,15 @@ final class ContractYearlyBillingJobTest extends TestCase {
 		);
 
 		$config = $this->createMock(IAppConfig::class);
-		$config->method('getValueString')->willReturnArgument(2);
+		$config->method('getValueString')->willReturnCallback(
+			static fn (string $app, string $key, string $default = ''): string => ($key === ContractBillingPlan::BILLED_YEAR_KEY ? $billedYear : $default)
+		);
+		$config->method('setValueString')->willReturnCallback(
+			function (string $app, string $key, string $value): bool {
+				$this->recorded[$key] = $value;
+				return true;
+			}
+		);
 
 		$noon = new DateTimeImmutable($day.' 12:00:00', new DateTimeZone(date_default_timezone_get()));
 		$time = $this->createMock(ITimeFactory::class);

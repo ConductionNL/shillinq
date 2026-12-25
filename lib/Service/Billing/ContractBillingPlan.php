@@ -69,6 +69,13 @@ class ContractBillingPlan {
 	public const STRIP_CARD_MONTHS = 12;
 
 	/**
+	 * The app-config key of the last year whose yearly run has been done.
+	 *
+	 * @var string
+	 */
+	public const BILLED_YEAR_KEY = 'contractYearlyBilledYear';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IAppConfig $appConfig App config, source of the yearly billing day.
@@ -89,6 +96,40 @@ class ContractBillingPlan {
 		$value = $this->appConfig->getValueString(AppIdentity::APP_ID, self::BILLING_DATE_KEY, self::DEFAULT_BILLING_DATE);
 		return self::parseDay(value: $value);
 	}//end billingDay()
+
+	/**
+	 * Whether the yearly run is due: today is on or after this year's billing
+	 * day and this year's run is not recorded yet. A daily job that starts
+	 * later each day can pass the billing day itself; it then still runs once.
+	 *
+	 * @param DateTimeImmutable $today Today.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/recurring-invoicing/spec.md
+	 */
+	public function yearlyRunDue(DateTimeImmutable $today): bool {
+		[$month, $day] = $this->billingDay();
+		$year          = (int) $today->format('Y');
+		if ($today->setTime(0, 0) < $today->setDate($year, $month, $day)->setTime(0, 0)) {
+			return false;
+		}
+
+		return (int) $this->appConfig->getValueString(AppIdentity::APP_ID, self::BILLED_YEAR_KEY, '0') < $year;
+	}//end yearlyRunDue()
+
+	/**
+	 * Record that this year's yearly run is done.
+	 *
+	 * @param DateTimeImmutable $today Today.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/recurring-invoicing/spec.md
+	 */
+	public function recordYearlyRun(DateTimeImmutable $today): void {
+		$this->appConfig->setValueString(AppIdentity::APP_ID, self::BILLED_YEAR_KEY, $today->format('Y'));
+	}//end recordYearlyRun()
 
 	/**
 	 * A month-day value as [month, day]; 1 December when it is not a real day.

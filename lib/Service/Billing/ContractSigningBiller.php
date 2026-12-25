@@ -10,6 +10,10 @@
  * (ADR-078), and re-reads the contract there; inline only when deferral is
  * unavailable.
  *
+ * Billing runs in system context: the deferred job restores the portal client
+ * who accepted the quote as the actor, and the client's RBAC must not decide
+ * whether the contract, the customer or an earlier invoice is found.
+ *
  * @category Service
  * @package  OCA\Shillinq\Service\Billing
  *
@@ -138,16 +142,16 @@ class ContractSigningBiller {
 	 *
 	 * @param string $uuid The contract uuid.
 	 *
-	 * @return array<string, mixed>|null
+	 * @return mixed The entity, or null.
 	 */
-	private function current(string $uuid): ?array {
+	private function current(string $uuid): mixed {
 		if ($uuid === '') {
 			return null;
 		}
 
 		try {
 			$scoped = $this->objectService->setRegister(self::SOURCE_REGISTER)->setSchema(self::SOURCE_SCHEMA);
-			return ObjectIdentifier::findOne(scoped: $scoped, id: $uuid);
+			return $scoped->find($uuid, _rbac: false, _multitenancy: false);
 		} catch (Throwable $e) {
 			$this->logger->warning('ContractSigningBiller: contract could not be re-read', ['uuid' => $uuid, 'exception' => $e->getMessage()]);
 			return null;

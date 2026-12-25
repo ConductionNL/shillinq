@@ -45,6 +45,13 @@ final class ContractSigningBillerTest extends TestCase {
 	private ?array $stored = null;
 
 	/**
+	 * The RBAC and multitenancy flags of every read, in order.
+	 *
+	 * @var list<array{0: bool, 1: bool}>
+	 */
+	private array $flags = [];
+
+	/**
 	 * The contract as stored now is billed, not the copy the event carried.
 	 *
 	 * @return void
@@ -64,6 +71,7 @@ final class ContractSigningBillerTest extends TestCase {
 
 		$this->assertSame([800.0], array_column($written, 'netAmount'));
 		$this->assertSame(['cust-1'], array_column($written, 'customerId'));
+		$this->assertSame([[false, false], [false, false]], $this->flags, 'the portal client who signed must not scope the re-read or the customer lookup');
 	}//end testBillsTheContractAsStoredNow()
 
 	/**
@@ -91,9 +99,21 @@ final class ContractSigningBillerTest extends TestCase {
 		$objects->method('setRegister')->willReturnSelf();
 		$objects->method('setSchema')->willReturnSelf();
 		$objects->method('find')->willReturnCallback(
-			fn (int|string $id): ?ObjectEntity => ($this->stored !== null && $id === $this->stored['id']) ? (new ObjectEntity())->setObject($this->stored) : null
+			function (int|string $id, mixed $options = null, bool $_rbac = true, bool $_multitenancy = true): ?ObjectEntity {
+				$this->flags[] = [$_rbac, $_multitenancy];
+				if ($this->stored === null || $id !== $this->stored['id']) {
+					return null;
+				}
+
+				return (new ObjectEntity())->setObject($this->stored);
+			}
 		);
-		$objects->method('findAll')->willReturn([['id' => 'cust-1']]);
+		$objects->method('findAll')->willReturnCallback(
+			function (array $config = [], bool $_rbac = true, bool $_multitenancy = true): array {
+				$this->flags[] = [$_rbac, $_multitenancy];
+				return [['id' => 'cust-1']];
+			}
+		);
 
 		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturnArgument(2);

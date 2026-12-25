@@ -53,6 +53,13 @@ final class ContractInvoiceWriterTest extends TestCase {
 	private array $saves = [];
 
 	/**
+	 * The RBAC and multitenancy flags of every lookup and save, in order.
+	 *
+	 * @var list<array{0: bool, 1: bool}>
+	 */
+	private array $flags = [];
+
+	/**
 	 * Two new invoices are written; writing the same two again writes nothing and answers the same ids.
 	 *
 	 * @return void
@@ -80,6 +87,30 @@ final class ContractInvoiceWriterTest extends TestCase {
 	}//end testSkipsAnInvoiceWithoutANumber()
 
 	/**
+	 * Record a call's RBAC and multitenancy flags.
+	 *
+	 * @param bool $rbac         Whether RBAC applied.
+	 * @param bool $multitenancy Whether multitenancy applied.
+	 *
+	 * @return array{} Nothing, so it can be added to a result.
+	 */
+	private function scoped(bool $rbac, bool $multitenancy): array {
+		$this->flags[] = [$rbac, $multitenancy];
+		return [];
+	}//end scoped()
+
+	/**
+	 * Lookups and saves ignore the acting user's RBAC and tenancy: a portal client never decides what is billed.
+	 *
+	 * @return void
+	 */
+	public function testReadsAndWritesInSystemContext(): void {
+		$this->writer()->write([['invoiceNumber' => 'CON-A-ONEOFF-202603', 'netAmount' => 1.0]]);
+
+		$this->assertSame([[false, false], [false, false]], $this->flags);
+	}//end testReadsAndWritesInSystemContext()
+
+	/**
 	 * A writer over a fake ARInvoice store.
 	 *
 	 * @return ContractInvoiceWriter
@@ -89,13 +120,14 @@ final class ContractInvoiceWriterTest extends TestCase {
 		$objects->method('setRegister')->willReturnSelf();
 		$objects->method('setSchema')->willReturnSelf();
 		$objects->method('findAll')->willReturnCallback(
-			fn (array $config = []): array => array_map(
+			fn (array $config = [], bool $_rbac = true, bool $_multitenancy = true): array => $this->scoped(rbac: $_rbac, multitenancy: $_multitenancy) + array_map(
 				static fn (array $row): ObjectEntity => (new ObjectEntity())->setObject($row),
 				array_values(array_filter($this->invoices, static fn (array $row): bool => $row['invoiceNumber'] === ($config['filters']['invoiceNumber'] ?? null)))
 			)
 		);
 		$objects->method('saveObject')->willReturnCallback(
-			function (array $object, ObjectSaveOptions $options = new ObjectSaveOptions()): ObjectEntity {
+			function (array $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multitenancy = true): ObjectEntity {
+				$this->scoped(rbac: $_rbac, multitenancy: $_multitenancy);
 				$this->saves[]    = $object;
 				$row              = ['id' => 'inv-'.count($this->saves)] + $object;
 				$this->invoices[] = $row;

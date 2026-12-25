@@ -7,6 +7,11 @@
  * whose provisional number already exists is not written again, so a repeated
  * signing event or a second yearly run bills nobody twice.
  *
+ * Reads and writes in system context (no RBAC, no multitenancy): billing is
+ * the administration's act, not the acting user's. A deferred signing runs as
+ * the portal client who accepted the quote, and that client must neither
+ * decide whether the invoice is found nor own it.
+ *
  * @category Service
  * @package  OCA\Shillinq\Service\Billing
  *
@@ -105,7 +110,9 @@ class ContractInvoiceWriter {
 	private function save(string $register, array $invoice): string {
 		$saved = $this->objectService->saveObject(
 			object: $invoice,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: 'ARInvoice'))
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: 'ARInvoice')),
+			_rbac: false,
+			_multitenancy: false
 		);
 		$id    = ObjectIdentifier::resolve(saved: $saved);
 		if ($id === '') {
@@ -124,7 +131,8 @@ class ContractInvoiceWriter {
 	 * @return string
 	 */
 	private function existing(string $register, string $number): string {
-		$found = $this->objectService->setRegister($register)->setSchema('ARInvoice')->findAll(['filters' => ['invoiceNumber' => $number], 'limit' => 5]);
+		$query = ['filters' => ['invoiceNumber' => $number], 'limit' => 5];
+		$found = $this->objectService->setRegister($register)->setSchema('ARInvoice')->findAll($query, _rbac: false, _multitenancy: false);
 		foreach ($found as $row) {
 			$id = ObjectIdentifier::resolve(saved: $row);
 			if ($id !== '' && self::numberOf(row: $row) === $number) {

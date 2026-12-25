@@ -73,7 +73,9 @@ class ContractCustomers {
 
 		$register = RegisterSlug::fromConfig(config: $this->appConfig);
 		$found    = $this->objectService->setRegister($register)->setSchema('CustomerMaster')->findAll(
-			['filters' => ['externalReference' => $clientRef], 'limit' => 2]
+			['filters' => ['externalReference' => $clientRef], 'limit' => 2],
+			_rbac: false,
+			_multitenancy: false
 		);
 		if (count($found) !== 1) {
 			return '';

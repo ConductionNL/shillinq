@@ -6,15 +6,18 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Runs daily and, only on the configured billing day (app config
- * contractBillingDate, default 12-01), drafts the next year's invoice of
- * every active pipelinq contract that came from a signed quote.
+ * Runs daily and, once a year on or after the configured billing day (app
+ * config contractBillingDate, default 12-01), drafts the next year's invoice
+ * of every active pipelinq contract that came from a signed quote. The year
+ * of the last complete run is kept in app config contractYearlyBilledYear, so
+ * a job that starts after the billing day still runs that year, and a read
+ * failure leaves the year unrecorded and is retried the next day.
  *
  * WHY DAILY AND NOT ON THE DAY ITSELF
  * -----------------------------------
  * The billing day is configuration, and Nextcloud cron cannot schedule on a
- * calendar date. A daily check on ContractBillingPlan::isRunDay keeps the date
- * in config. A second run on the same day writes nothing: the yearly invoice
+ * calendar date. A daily check on ContractBillingPlan::yearlyRunDue keeps the
+ * date in config. A second run on the same day writes nothing: the yearly invoice
  * shares its number with a December signing's next-year invoice, and
  * ContractInvoiceWriter writes each number once.
  *
@@ -121,11 +124,19 @@ class ContractYearlyBillingJob extends TimedJob {
 	protected function run($argument): void {
 		$today = (new DateTimeImmutable('@'.$this->time->getTime()))
 			->setTimezone(new DateTimeZone(date_default_timezone_get()));
-		if (ContractBillingPlan::isRunDay(today: $today, billingDay: $this->plan->billingDay()) === false) {
+		if ($this->plan->yearlyRunDue(today: $today) === false) {
 			return;
 		}
 
-		$this->logger->info('Shillinq: yearly contract billing finished', ['contracts' => $this->billAll(today: $today)]);
+		try {
+			$billed = $this->billAll(today: $today);
+		} catch (Throwable $e) {
+			$this->logger->error('Shillinq: yearly contract billing could not read the contracts; retried tomorrow', ['exception' => $e->getMessage()]);
+			return;
+		}
+
+		$this->plan->recordYearlyRun(today: $today);
+		$this->logger->info('Shillinq: yearly contract billing finished', ['contracts' => $billed]);
 	}//end run()
 
 	/**
@@ -159,19 +170,14 @@ class ContractYearlyBillingJob extends TimedJob {
 	 * @return array<int, mixed>
 	 */
 	private function contracts(int $offset): array {
-		try {
-			return $this->objectService
-				->setRegister(SignedContractBillingListener::SOURCE_REGISTER)
-				->setSchema(SignedContractBillingListener::SOURCE_SCHEMA)
-				->findAll(
-					['filters' => ['status' => 'active'], 'limit' => self::PAGE_SIZE, 'offset' => $offset],
-					_rbac: false,
-					_multitenancy: false
-				);
-		} catch (Throwable $e) {
-			$this->logger->error('Shillinq: yearly contract billing could not read the contracts', ['exception' => $e->getMessage()]);
-			return [];
-		}
+		return $this->objectService
+			->setRegister(SignedContractBillingListener::SOURCE_REGISTER)
+			->setSchema(SignedContractBillingListener::SOURCE_SCHEMA)
+			->findAll(
+				['filters' => ['status' => 'active'], 'limit' => self::PAGE_SIZE, 'offset' => $offset],
+				_rbac: false,
+				_multitenancy: false
+			);
 	}//end contracts()
 
 	/**
