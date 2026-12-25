@@ -54,7 +54,6 @@ use OCA\Shillinq\Kernel\AppIdentity;
 use OCA\Shillinq\Kernel\Contracts\AdministrationContextServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\SupplierInvoiceChecksInterface;
 use OCA\Shillinq\Kernel\Contracts\SupplierInvoiceServiceInterface;
-use OCA\Shillinq\Service\Extraction\ExtractionPrefillService;
 use OCA\Shillinq\Util\ObjectIdentifier;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -207,7 +206,7 @@ class SupplierInvoiceImportController extends Controller {
 		}
 
 		$owner = (string)($entity->getOwner() ?? '');
-		if (($invoice['extractionStatus'] ?? '') !== ExtractionPrefillService::STATUS_PENDING_REVIEW
+		if (($invoice['extractionStatus'] ?? '') !== InvoiceUploadText::PENDING_REVIEW
 			|| $owner === ''
 			|| $owner !== $userId
 		) {
@@ -420,7 +419,7 @@ class SupplierInvoiceImportController extends Controller {
 			'createdAt' => date('c'),
 		];
 		if ($review === true) {
-			$record['extractionStatus'] = ExtractionPrefillService::STATUS_PENDING_REVIEW;
+			$record['extractionStatus'] = InvoiceUploadText::PENDING_REVIEW;
 		}
 
 		return $record;

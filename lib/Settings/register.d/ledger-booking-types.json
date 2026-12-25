@@ -12,7 +12,7 @@
       "VatCode": {
         "slug": "VatCode",
         "icon": "PercentOutline",
-        "version": "0.1.0",
+        "version": "0.1.1",
         "title": "VAT Code",
         "description": "A VAT code is configuration: its rate, whether it is output or input VAT, the ledger its generated VAT line posts to and whether it is reverse charge. A booking line names a VAT code and the VAT line is generated from it; nobody books VAT by hand (design D5 of ledger-booking-types).",
         "x-schema-org": "schema:PropertyValue",
@@ -100,9 +100,9 @@
           "ledgerHint": {
             "type": "string",
             "title": "Ledger hint",
-            "description": "The usual account code for the VAT ledger in a Dutch chart of accounts, to help link the VAT ledger. A hint only: ledgers are joined by identity, never by code.",
+            "description": "The account code of the VAT ledger in the shipped chart of accounts (output VAT 2110, input VAT 1230). Setup links a seeded sales code to the administration's VAT control account with this number, only when exactly one account carries it (design D7a). A hint only: ledgers are joined by identity, never by code.",
             "nullable": true,
-            "example": "1512"
+            "example": "2110"
           },
           "declarationBox": {
             "type": "string",
@@ -167,7 +167,7 @@
       "reverseCharge": false,
       "reverseChargeLedgerId": null,
       "tariffCode": "high",
-      "ledgerHint": "1512",
+      "ledgerHint": "2110",
       "declarationBox": "1a",
       "administrationId": null,
       "active": true
@@ -186,7 +186,7 @@
       "reverseCharge": false,
       "reverseChargeLedgerId": null,
       "tariffCode": "low",
-      "ledgerHint": "1512",
+      "ledgerHint": "2110",
       "declarationBox": "1b",
       "administrationId": null,
       "active": true
@@ -243,7 +243,7 @@
       "reverseCharge": false,
       "reverseChargeLedgerId": null,
       "tariffCode": "high",
-      "ledgerHint": "1520",
+      "ledgerHint": "1230",
       "declarationBox": "5b",
       "administrationId": null,
       "active": true
@@ -262,7 +262,7 @@
       "reverseCharge": false,
       "reverseChargeLedgerId": null,
       "tariffCode": "low",
-      "ledgerHint": "1520",
+      "ledgerHint": "1230",
       "declarationBox": "5b",
       "administrationId": null,
       "active": true
@@ -281,7 +281,7 @@
       "reverseCharge": true,
       "reverseChargeLedgerId": null,
       "tariffCode": "reverse-charge",
-      "ledgerHint": "1520",
+      "ledgerHint": "1230",
       "declarationBox": "2a",
       "administrationId": null,
       "active": true
@@ -376,7 +376,7 @@
       "reverseCharge": true,
       "reverseChargeLedgerId": null,
       "tariffCode": "intra-eu-acquisition",
-      "ledgerHint": "1520",
+      "ledgerHint": "1230",
       "declarationBox": "4b",
       "administrationId": null,
       "active": true
@@ -414,7 +414,7 @@
       "reverseCharge": true,
       "reverseChargeLedgerId": null,
       "tariffCode": "import-non-eu",
-      "ledgerHint": "1520",
+      "ledgerHint": "1230",
       "declarationBox": "4a",
       "administrationId": null,
       "active": true

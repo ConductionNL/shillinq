@@ -24,6 +24,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Support;
 
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Shillinq\Util\ObjectRows;
 
 /**
  * Rows of a schema, one save and the register slug, for a service that holds
@@ -41,18 +42,7 @@ trait SavesRegisterRows {
 	 */
 	private function rows(string $schema, array $filters): array {
 		$found = $this->objectService->setRegister($this->register())->setSchema($schema)->findAll(['filters' => $filters]);
-		$rows = [];
-		foreach ((array)($found['results'] ?? $found) as $row) {
-			if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
-				$row = $row->jsonSerialize();
-			}
-
-			if (is_array($row) === true) {
-				$rows[] = $row;
-			}
-		}
-
-		return $rows;
+		return ObjectRows::all(rows: (array)($found['results'] ?? $found));
 	}//end rows()
 
 	/**

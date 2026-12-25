@@ -35,6 +35,8 @@ use JsonSerializable;
  */
 final class ObjectRows {
 
+	private const READERS = ['jsonSerialize', 'getObject'];
+
 	/**
 	 * One findAll() row as its payload: an array as it is, an object through
 	 * jsonSerialize() or getObject(). A supported object whose payload is not
@@ -52,18 +54,17 @@ final class ObjectRows {
 			return $row;
 		}
 
-		foreach (['jsonSerialize', 'getObject'] as $reader) {
-			if (is_object($row) === true && method_exists($row, $reader) === true) {
-				$out = $row->$reader();
-				if (is_array($out) === true) {
-					return $out;
-				}
-
-				return [];
-			}
+		$reader = self::firstReader(value: $row);
+		if ($reader === null) {
+			return null;
 		}
 
-		return null;
+		$out = $row->$reader();
+		if (is_array($out) === false) {
+			return [];
+		}
+
+		return $out;
 	}//end payload()
 
 	/**
@@ -96,4 +97,92 @@ final class ObjectRows {
 
 		return $payloads;
 	}//end all()
+	/**
+	 * One record as a flat array: an array as it is, an object through
+	 * jsonSerialize() or getObject() when that yields an array, else its
+	 * property cast; anything else reads as no fields.
+	 *
+	 * @param mixed $object An OpenRegister record (entity, array or serialisable).
+	 *
+	 * @return array<string,mixed> The flat record.
+	 *
+	 * @spec exclude infrastructure utility with no feature requirement of its own; it is
+	 *   exercised through the features that call it
+	 */
+	public static function flat(mixed $object): array {
+		if (is_object($object) === true) {
+			return (self::yielded(object: $object) ?? (array)$object);
+		}
+
+		if (is_array($object) === true) {
+			return $object;
+		}
+
+		return [];
+	}//end flat()
+
+	/**
+	 * The first of the readers an object supports.
+	 *
+	 * @param mixed $value The record.
+	 *
+	 * @return string|null The method name, or null when it is no object or has none.
+	 *
+	 * @spec exclude infrastructure utility with no feature requirement of its own
+	 */
+	private static function firstReader(mixed $value): ?string {
+		foreach (self::READERS as $reader) {
+			if (is_object($value) === true && method_exists($value, $reader) === true) {
+				return $reader;
+			}
+		}
+
+		return null;
+	}//end firstReader()
+
+	/**
+	 * The first array a supported reader of the object yields.
+	 *
+	 * @param object $object The record.
+	 *
+	 * @return array<string,mixed>|null The array, or null when no reader yields one.
+	 *
+	 * @spec exclude infrastructure utility with no feature requirement of its own
+	 */
+	private static function yielded(object $object): ?array {
+		foreach (self::READERS as $reader) {
+			$out = null;
+			if (method_exists($object, $reader) === true) {
+				$out = $object->$reader();
+			}
+
+			if (is_array($out) === true) {
+				return $out;
+			}
+		}
+
+		return null;
+	}//end yielded()
+	/**
+	 * One record as an array, or null when it has none: an array as it is, an
+	 * object through jsonSerialize() when that yields an array.
+	 *
+	 * @param mixed $record An OpenRegister record (entity, array or serialisable).
+	 *
+	 * @return array<string,mixed>|null The record, or null when not serialisable to an array.
+	 *
+	 * @spec exclude infrastructure utility with no feature requirement of its own; it is
+	 *   exercised through the features that call it
+	 */
+	public static function serialised(mixed $record): ?array {
+		if (is_object($record) === true && method_exists($record, 'jsonSerialize') === true) {
+			$record = $record->jsonSerialize();
+		}
+
+		if (is_array($record) === false) {
+			return null;
+		}
+
+		return $record;
+	}//end serialised()
 }//end class

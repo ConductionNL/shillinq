@@ -29,6 +29,8 @@ use OCA\Shillinq\Service\Cbcr\GroupScopeService;
 use OCA\Shillinq\Tests\Unit\Service\Support\DuckObjectServiceAdapter;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
+use OCA\Shillinq\Support\RegisterSlug;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The service over an in-memory register.
@@ -37,6 +39,7 @@ use PHPUnit\Framework\TestCase;
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
+#[UsesClass(RegisterSlug::class)]
 final class GroupScopeServiceTest extends TestCase {
 
 	/**

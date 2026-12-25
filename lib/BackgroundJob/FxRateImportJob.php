@@ -49,7 +49,7 @@ use OCA\Shillinq\Kernel\AppIdentity;
 use OCA\Shillinq\BackgroundJob\Support\RunsJobAsSystem;
 use OCA\Shillinq\Service\External\TreasuryRate\TreasuryRateAdapterInterface;
 use OCA\Shillinq\Service\External\TreasuryRate\TreasuryRateResult;
-use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Support\ReadsRegisterSlug;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
 use OCP\IAppConfig;
@@ -66,6 +66,7 @@ use Psr\Log\LoggerInterface;
  *     verification of each branch.
  */
 class FxRateImportJob extends TimedJob {
+	use ReadsRegisterSlug;
 	use RunsJobAsSystem;
 	/**
 	 * Interval between runs: 86400 seconds = 24 hours (daily ECB cycle).
@@ -488,13 +489,4 @@ class FxRateImportJob extends TimedJob {
 
 		return ['transaction' => $tx, 'base' => $base];
 	}//end parsePair()
-
-	/**
-	 * Return the configured register slug, falling back to 'shillinq'.
-	 *
-	 * @return string Register slug.
-	 */
-	private function getRegisterSlug(): string {
-		return RegisterSlug::fromConfig(config: $this->appConfig);
-	}//end getRegisterSlug()
 }//end class

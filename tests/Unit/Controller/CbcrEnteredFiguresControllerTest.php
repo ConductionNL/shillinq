@@ -43,6 +43,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\Shillinq\Support\RegisterSlug;
 
 /**
  * The controller over the real service and an in-memory register.
@@ -50,6 +51,7 @@ use RuntimeException;
 #[CoversClass(CbcrEnteredFiguresController::class)]
 #[UsesClass(CbcrEnteredFiguresService::class)]
 #[UsesClass(ObjectIdentifier::class)]
+#[UsesClass(RegisterSlug::class)]
 final class CbcrEnteredFiguresControllerTest extends TestCase {
 
 	/**

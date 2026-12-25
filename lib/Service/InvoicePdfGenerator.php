@@ -463,53 +463,6 @@ class InvoicePdfGenerator implements InvoicePdfGeneratorInterface {
 		. '</body></html>';
 
 	/**
-	 * The HTML table rows of the invoice lines.
-	 *
-	 * @param array<int,mixed> $lines Invoice lines.
-	 *
-	 * @return string
-	 */
-	private function lineRowsHtml(array $lines): string {
-		$rows = '';
-		foreach ($lines as $line) {
-			$row = $this->normaliseLine(line: $line);
-			$rows .= sprintf(
-				'<tr><td>%d</td><td>%s</td><td class="num">%s</td><td class="num">€ %s</td><td class="num">€ %s</td><td class="num">%s%%</td></tr>',
-				$row['number'],
-				htmlspecialchars($row['description'], ENT_QUOTES),
-				$this->fmt(value: $row['quantity']),
-				$this->fmtMoney(value: $row['price']),
-				$this->fmtMoney(value: $row['amount']),
-				$this->fmt(value: $row['vatRate'])
-			);
-		}
-
-		return $rows;
-	}//end lineRowsHtml()
-
-	/**
-	 * The HTML table rows of the VAT breakdown groups.
-	 *
-	 * @param array<string,mixed> $summary Invoice summary.
-	 *
-	 * @return string
-	 */
-	private function breakdownRowsHtml(array $summary): string {
-		$breakdown = '';
-		foreach (($summary['breakdown'] ?? []) as $group) {
-			$breakdown .= sprintf(
-				'<tr><td>BTW %s%%</td><td class="num">€ %s</td><td class="num">€ %s</td><td class="num">€ %s</td></tr>',
-				$this->fmt(value: (float)$group['rate']),
-				$this->fmtMoney(value: (float)$group['net']),
-				$this->fmtMoney(value: (float)$group['vat']),
-				$this->fmtMoney(value: (float)$group['gross'])
-			);
-		}
-
-		return $breakdown;
-	}//end breakdownRowsHtml()
-
-	/**
 	 * Build the HTML document with header, line table, totals, payment terms, footer.
 	 *
 	 * @param array<string,mixed> $invoice Invoice.
@@ -518,10 +471,11 @@ class InvoicePdfGenerator implements InvoicePdfGeneratorInterface {
 	 * @return string
 	 */
 	private function renderHtml(array $invoice, array $parts): string {
+		$lines = $parts['lines'];
 		$creditor = $parts['creditor'];
 		$recipient = $parts['recipient'];
+		$rows = $this->lineRowsHtml(lines: $lines);
 		$breakdown = $this->breakdownRowsHtml(summary: ($invoice['summary'] ?? []));
-		$rows = $this->lineRowsHtml(lines: $parts['lines']);
 
 		return sprintf(
 			self::HTML_TEMPLATE,
@@ -548,6 +502,55 @@ class InvoicePdfGenerator implements InvoicePdfGeneratorInterface {
 		);
 
 	}//end renderHtml()
+
+	/**
+	 * The invoice line table rows.
+	 *
+	 * @param array<int,mixed> $lines Raw invoice lines.
+	 *
+	 * @return string The `<tr>` rows.
+	 */
+	private function lineRowsHtml(array $lines): string {
+		$rows = '';
+		foreach ($lines as $line) {
+			$row = $this->normaliseLine(line: $line);
+			$rows .= sprintf(
+				'<tr><td>%d</td><td>%s</td><td class="num">%s</td><td class="num">€ %s</td><td class="num">€ %s</td><td class="num">%s%%</td></tr>',
+				$row['number'],
+				htmlspecialchars($row['description'], ENT_QUOTES),
+				$this->fmt(value: $row['quantity']),
+				$this->fmtMoney(value: $row['price']),
+				$this->fmtMoney(value: $row['amount']),
+				$this->fmt(value: $row['vatRate'])
+			);
+		}
+
+		return $rows;
+
+	}//end lineRowsHtml()
+
+	/**
+	 * The VAT breakdown table rows.
+	 *
+	 * @param array<string,mixed> $summary Invoice summary.
+	 *
+	 * @return string The `<tr>` rows.
+	 */
+	private function breakdownRowsHtml(array $summary): string {
+		$breakdown = '';
+		foreach (($summary['breakdown'] ?? []) as $group) {
+			$breakdown .= sprintf(
+				'<tr><td>BTW %s%%</td><td class="num">€ %s</td><td class="num">€ %s</td><td class="num">€ %s</td></tr>',
+				$this->fmt(value: (float)$group['rate']),
+				$this->fmtMoney(value: (float)$group['net']),
+				$this->fmtMoney(value: (float)$group['vat']),
+				$this->fmtMoney(value: (float)$group['gross'])
+			);
+		}
+
+		return $breakdown;
+
+	}//end breakdownRowsHtml()
 
 	/**
 	 * The reverse-charge notice with the buyer's VAT number, or '' when no

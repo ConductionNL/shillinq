@@ -305,4 +305,52 @@ final class BookingJournalTest extends TestCase {
 		$this->assertSame([10000, 2100], VatSplit::including(12100, 21));
 		$this->assertSame([92, 8], VatSplit::including(100, 9));
 	}
+	/**
+	 * A line's carry and the booking's main carry reach their journal lines; the VAT line names its code.
+	 *
+	 * @return void
+	 */
+	public function testCarriedFieldsReachTheirJournalLines(): void {
+		$lines = $this->journal()->lines([
+			'type' => 2, 'mainLedgerId' => 'ar', 'inExVat' => 'ex',
+			'mainCarry' => ['accountNumber' => '1300', 'subLedgerType' => 'customer', 'subLedgerRef' => 'c-1'],
+			'lines' => [[
+				'ledgerId' => 'rev', 'amount' => 10000, 'vatCode' => 'high-out',
+				'carry'    => ['accountNumber' => '8000', 'description' => 'Consultancy'],
+			]],
+		]);
+		$this->assertSame([
+			['accountNumber' => '8000', 'description' => 'Consultancy', 'ledgerId' => 'rev', 'side' => 'credit', 'amount' => 10000],
+			['vatCode' => 'high-out', 'ledgerId' => 'vat-out', 'side' => 'credit', 'amount' => 2100],
+			['accountNumber' => '1300', 'subLedgerType' => 'customer', 'subLedgerRef' => 'c-1', 'ledgerId' => 'ar', 'side' => 'debit', 'amount' => 12100],
+		], $lines);
+	}
+
+	/**
+	 * A carry cannot move a line: the ledger, side and amount stay the journal's own.
+	 *
+	 * @return void
+	 */
+	public function testACarryCannotOverrideTheLedgerSideOrAmount(): void {
+		$lines = $this->journal()->lines([
+			'type' => 6, 'mainLedgerId' => 'bank', 'inExVat' => 'ex',
+			'lines' => [['ledgerId' => 'cost', 'amount' => 1000, 'carry' => ['ledgerId' => 'elsewhere', 'side' => 'credit', 'amount' => 1]]],
+		]);
+		$this->assertSame(['cost debit 1000', 'bank credit 1000'], self::flat($lines));
+	}
+
+	/**
+	 * Reverse charge: both generated VAT lines name the code they came from; a non-array carry adds nothing.
+	 *
+	 * @return void
+	 */
+	public function testReverseChargeVatLinesBothNameTheirCode(): void {
+		$lines = $this->journal()->lines([
+			'type' => 1, 'mainLedgerId' => 'ap', 'inExVat' => 'ex',
+			'lines' => [['ledgerId' => 'cost', 'amount' => 1000, 'vatCode' => 'rc-eu', 'carry' => 'not-an-array']],
+		]);
+		$this->assertSame(['cost', null], [$lines[0]['ledgerId'], ($lines[0]['vatCode'] ?? null)]);
+		$this->assertSame(['rc-eu', 'rc-eu'], [$lines[1]['vatCode'], $lines[2]['vatCode']]);
+		$this->assertSame(['vat-in debit 210', 'vat-rc credit 210'], self::flat([$lines[1], $lines[2]]));
+	}
 }

@@ -135,6 +135,8 @@
                 OCA\Shillinq\Support\DateWindow,
                 OCA\Shillinq\Support\InvoiceUploadText,
                 OCA\Shillinq\Support\RegisterSlug,
+                OCA\Shillinq\Service\Ledger\Booking\VatCodeTable,
+                OCA\Shillinq\Service\Ledger\Booking\VatCodeLedgerLinks,
                 OCA\OpenRegister\Lifecycle\GuardResult,
                 OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery,
                 OCA\OpenRegister\AppHost\Observability\MetricSample,

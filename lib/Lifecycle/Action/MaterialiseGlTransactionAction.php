@@ -85,7 +85,9 @@ use OCA\Shillinq\Kernel\AppIdentity;
 use OCA\Shillinq\Kernel\Contracts\MaterialiseGlTransactionActionInterface;
 use OCA\Shillinq\Lifecycle\PostingStamps;
 use OCA\Shillinq\Service\ExpenseAccountResolver;
+use OCA\Shillinq\Service\Ledger\Booking\JournalPostings;
 use OCA\Shillinq\Service\Ledger\DeductibleShareSplitter;
+use OCA\Shillinq\Service\Ledger\PurchaseCostRows;
 use OCA\Shillinq\Service\Treasury\FxAtBookingResolver;
 use OCA\Shillinq\Service\Vat\VatLineStamper;
 use OCA\Shillinq\Support\RegisterSlug;
@@ -99,6 +101,7 @@ use OCA\Shillinq\Support\Cents;
  * Books a source document into one balanced, posted GLTransaction.
  *
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) One small mapper per source schema, by design D2.
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) One mapper per source schema (D2), each delegating its rows to a collaborator.
  *
  * @spec openspec/specs/bookkeeping-journal-entries/spec.md
  */
@@ -126,6 +129,18 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 	 * @var string
 	 */
 	public const CFG_ADVANCES_ACCOUNT = 'ledger_advances_account';
+
+	/**
+	 * The account key of each role a booking-journal posting reads (task 8).
+	 *
+	 * @var array<string, string>
+	 */
+	private const JOURNAL_ROLE_ACCOUNTS = [
+		'receivables' => self::CFG_AR_CONTROL_ACCOUNT,
+		'revenue' => self::CFG_REVENUE_ACCOUNT,
+		'advances' => self::CFG_ADVANCES_ACCOUNT,
+		'payables' => self::CFG_AP_CONTROL_ACCOUNT,
+	];
 
 	/**
 	 * Defaults for the account keys, taken from the shipped RGS 3.5 MKB chart
@@ -257,7 +272,8 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 	 *
 	 * @param LifecycleActionContext $context The transition; its objectData is the source after its state moved. Its
 	 *                                        parameters are the declared actionParameters (`sourceSchema`,
-	 *                                        `keepBalanced`).
+	 *                                        `keepBalanced`, and `booking`: `journal` posts an ARInvoice
+	 *                                        through the booking journal).
 	 *
 	 * @return array<string,mixed> The source with `glTransactionId` set.
 	 *
@@ -293,11 +309,10 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 			);
 		}
 
-		$posting = match ($sourceSchema) {
+		$declared = ['schema' => $sourceSchema, 'sourceId' => $sourceId, 'booking' => ($parameters['booking'] ?? '')];
+		$posting  = match ($sourceSchema) {
 			'JournalEntry' => $this->mapJournalEntry(entry: $objectData, sourceId: $sourceId),
-			'ARInvoice' => $this->mapArInvoice(invoice: $objectData, sourceId: $sourceId),
-			'ExpenseClaimEntry' => $this->expenseClaimPosting()->map(claim: $objectData, sourceId: $sourceId),
-			default => $this->mapApInvoice(invoice: $objectData, sourceId: $sourceId),
+			default => $this->declaredPosting(source: $objectData, declared: $declared),
 		};
 		$lines = $this->normaliseLines(lines: $posting['lines']);
 		$keepBalanced = (($parameters['keepBalanced'] ?? true) !== false);
@@ -423,6 +438,7 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 		);
 	}//end expenseClaimPosting()
 
+
 	/**
 	 * JournalEntry: its `lines` already carry account, side and amount.
 	 *
@@ -518,6 +534,33 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 		$carried = array_intersect_key($mapped, array_flip(GlTransactionWriter::LINE_DIMENSIONS)) + TypedFxRate::fieldsOf(line: $line);
 		return array_map(static fn (array $posting): array => $posting + $carried, $out);
 	}//end splitJournalLine()
+
+
+	/**
+	 * A document's posting: through the booking journal when its declaration says `booking: journal`, else its mapper.
+	 *
+	 * @param array<string,mixed> $source   The ARInvoice, APInvoice or ExpenseClaimEntry.
+	 * @param array<string,mixed> $declared Its `schema`, `sourceId` and the declared `booking` path.
+	 *
+	 * @return array{header: array<string,mixed>, lines: list<array<string,mixed>>}
+	 *
+	 * @spec openspec/changes/ledger-booking-types/tasks.md#task-8
+	 */
+	private function declaredPosting(array $source, array $declared): array {
+		$sourceId = (string)$declared['sourceId'];
+		$accounts = array_map(fn (string $key): string => $this->account(key: $key), self::JOURNAL_ROLE_ACCOUNTS);
+		$context  = ['register' => $this->register(), 'accounts' => $accounts, 'booking' => $declared['booking']];
+		$journal  = new JournalPostings(objectService: $this->objectService, context: $context);
+
+		return match ($declared['schema']) {
+			'ARInvoice' => ($journal->sales(invoice: $source, sourceId: $sourceId) ?? $this->mapArInvoice(invoice: $source, sourceId: $sourceId)),
+			'ExpenseClaimEntry' => $journal->expenseClaim(
+				mapped: $this->expenseClaimPosting()->map(claim: $source, sourceId: $sourceId),
+				administrationId: (string)($source['administrationId'] ?? '')
+			),
+			default => ($journal->purchase(invoice: $source, sourceId: $sourceId) ?? $this->mapApInvoice(invoice: $source, sourceId: $sourceId)),
+		};
+	}//end declaredPosting()
 
 	/**
 	 * ARInvoice: receivables against revenue and output VAT (REQ-LPP-007).
@@ -662,6 +705,7 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 		return ['lines' => $lines, 'groups' => $groups];
 	}//end arDocumentLevelRows()
 
+
 	/**
 	 * APInvoice: expense per line and input VAT against payables.
 	 *
@@ -672,54 +716,19 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 	 */
 	private function mapApInvoice(array $invoice, string $sourceId): array {
 		$number = (string)($invoice['invoiceNumber'] ?? $sourceId);
-		$label = 'Purchase invoice ' . $number;
-
-		$lines      = [];
-		$vat        = $this->vatStamper();
-		$shares     = new DeductibleShareSplitter(
-			objectService: $this->objectService,
-			register: $this->register(),
-			administrationId: (string)($invoice['administrationId'] ?? '')
-		);
-		$groups     = [];
-		$reverse    = [];
-		$privateVat = 0;
-		foreach ((array)($invoice['lines'] ?? []) as $line) {
-			if (is_array($line) === false) {
-				throw new RuntimeException('A purchase invoice line is not an object.');
-			}
-
-			['code' => $code, 'cents' => $cents, 'split' => $split] = $this->apCostLine(line: $line, label: $label, shares: $shares);
-			$isReverse = $vat->isReverseCharge(code: $code);
-			array_push($lines, ...$split['lines']);
-			$privateVat += $split['privateVat'];
-
-			// A reverse-charged line's VAT is not on the supplier's invoice, so it takes no share of it:
-			// the buyer self-assesses it at the line's own rate, else the general rate (design D1).
-			if ($isReverse === true) {
-				$rate = $vat->selfAssessedRate(line: $line);
-				if ($rate !== null) {
-					$reverse[$code] = (($reverse[$code] ?? 0.0) + (float)$vat->vatCents(baseCents: $cents, rate: $rate));
-				}
-			}
-
-			if ($isReverse === false) {
-				$groups = $this->addToVatGroup(groups: $groups, line: ['code' => $code, 'base' => $split['base'], 'vat' => $split['vat']]);
-			}
-		}//end foreach
-
-		// Input VAT per tariff, in box 5b (REQ-VBTW-004), less the VAT booked on private shares.
-		$inputVat = ($this->cents(amount: ($invoice['taxAmount'] ?? 0)) - $privateVat);
-		foreach ($vat->splitVat(groups: $groups, totalCents: $inputVat) as $code => $cents) {
+		$label  = 'Purchase invoice ' . $number;
+		$rows   = $this->apInvoiceRows(invoice: $invoice, label: $label);
+		$lines  = $rows['lines'];
+		foreach ($rows['vat']->splitVat(groups: $rows['groups'], totalCents: $rows['inputVat']) as $code => $cents) {
 			$lines[] = [
 				'accountNumber' => $this->account(key: self::CFG_INPUT_VAT_ACCOUNT),
 				'side' => 'debit',
 				'cents' => $cents,
 				'description' => $label . ' VAT',
-			] + $vat->stamp(code: (string)$code, kind: 'vat', purchase: true);
+			] + $rows['vat']->stamp(code: (string)$code, kind: 'vat', purchase: true);
 		}
 
-		$lines   = array_merge($lines, $this->reverseChargePair(reverse: $reverse, label: $label));
+		$lines   = array_merge($lines, $this->reverseChargePair(reverse: $rows['reverse'], label: $label));
 		$lines[] = [
 			'accountNumber' => $this->account(key: self::CFG_AP_CONTROL_ACCOUNT),
 			'side' => 'credit',
@@ -741,39 +750,25 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 	}//end mapApInvoice()
 
 	/**
-	 * One purchase invoice cost line, split in its deductible share with its
-	 * input VAT and, below 100 percent, the private share plus the VAT on it
-	 * (REQ-TVRD-004). A reverse-charged line carries no VAT to split.
+	 * The cost rows of an APInvoice with the VAT groups, reverse-charge totals and private VAT they gave.
 	 *
-	 * @param array<string,mixed>     $line   The purchase invoice line.
-	 * @param string                  $label  The document label.
-	 * @param DeductibleShareSplitter $shares The administration's deductible shares.
+	 * @param array<string,mixed> $invoice The APInvoice.
+	 * @param string $label The posting label.
 	 *
-	 * @return array{code: string, cents: int, split: array<string,mixed>}
+	 * @return array<string,mixed> The lines, VAT groups, reverse-charge totals, private VAT, input VAT and stamper.
 	 */
-	private function apCostLine(array $line, string $label, DeductibleShareSplitter $shares): array {
-		$vat      = $this->vatStamper();
-		$code     = $vat->purchaseTariff(line: $line);
-		$cents    = $this->cents(amount: ($line['amount'] ?? 0));
-		$vatCents = null;
-		if ($vat->isReverseCharge(code: $code) === false) {
-			$vatCents = $vat->vatCents(baseCents: $cents, rate: $vat->ratePercentage(code: $code));
-		}
+	private function apInvoiceRows(array $invoice, string $label): array {
+		$vat    = $this->vatStamper();
+		$admin  = (string)($invoice['administrationId'] ?? '');
+		$shares = new DeductibleShareSplitter(objectService: $this->objectService, register: $this->register(), administrationId: $admin);
+		$rows   = (new PurchaseCostRows(vat: $vat, shares: $shares))->collect(invoiceLines: (array)($invoice['lines'] ?? []), label: $label);
 
-		$split = $shares->split(
-			costLine: [
-				'accountNumber' => (string)($line['accountNumber'] ?? ''),
-				'side' => 'debit',
-				'cents' => $cents,
-				'description' => (string)($line['description'] ?? $label),
-			] + $vat->stamp(code: $code, kind: 'base', purchase: true),
-			percentage: $shares->percentage(line: $line),
-			vatCents: $vatCents
-		);
-
-		return ['code' => $code, 'cents' => $cents, 'split' => $split];
-
-	}//end apCostLine()
+		// Input VAT per tariff, in box 5b (REQ-VBTW-004), less the VAT booked on private shares.
+		return array_diff_key($rows, ['privateVat' => true]) + [
+			'inputVat' => ($this->cents(amount: ($invoice['taxAmount'] ?? 0)) - $rows['privateVat']),
+			'vat' => $vat,
+		];
+	}//end apInvoiceRows()
 
 	/**
 	 * The VAT a supplier did not charge on a reverse-charged purchase, booked

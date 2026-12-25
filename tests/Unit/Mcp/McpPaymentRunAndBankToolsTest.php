@@ -51,6 +51,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\Shillinq\Support\RegisterSlug;
 
 /**
  * The payment-run tools against PaymentRunController, and the bank tools'
@@ -63,6 +64,7 @@ use RuntimeException;
 #[UsesClass(PaymentRunController::class)]
 #[UsesClass(StatementBodyReader::class)]
 #[UsesClass(ObjectIdentifier::class)]
+#[UsesClass(RegisterSlug::class)]
 class McpPaymentRunAndBankToolsTest extends TestCase {
 
 	/**
