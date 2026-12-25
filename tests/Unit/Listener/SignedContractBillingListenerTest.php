@@ -28,6 +28,11 @@ use OCA\Shillinq\Listener\SignedContractBillingListener;
 use OCA\Shillinq\Service\Billing\ContractBillingPlan;
 use OCA\Shillinq\Service\Billing\ContractCustomers;
 use OCA\Shillinq\Service\Billing\ContractInvoiceWriter;
+use OCA\Shillinq\Service\Billing\ContractSigningBiller;
+use OCA\OpenRegister\Service\Deferral\ListenerDeferralService;
+use OCA\Shillinq\BackgroundJob\SignedContractBillingJob;
+use Psr\Container\ContainerInterface;
+use RuntimeException;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -87,6 +92,42 @@ final class SignedContractBillingListenerTest extends TestCase {
 	}//end testIgnoresOtherObjects()
 
 	/**
+	 * With deferral on, a contract with a uuid is queued for the billing job and nothing is written in the request.
+	 *
+	 * @return void
+	 */
+	public function testSignedContractIsDeferredToTheBillingJob(): void {
+		$writer = $this->createMock(ContractInvoiceWriter::class);
+		$writer->expects($this->never())->method('write');
+
+		$deferral = $this->createMock(ListenerDeferralService::class);
+		$deferral->method('isDeferralEnabled')->willReturn(true);
+		$deferral->expects($this->once())->method('defer')->with(
+			SignedContractBillingJob::class,
+			['uuid' => 'uuid-k-1'],
+			$this->anything(),
+			'shillinq.signed-contract-billing|uuid-k-1'
+		);
+
+		$contract = $this->contract()->setUuid('uuid-k-1');
+		$this->listener(writer: $writer, customers: [['id' => 'cust-1']], deferral: $deferral)->handle(new ObjectCreatedEvent($contract));
+	}//end testSignedContractIsDeferredToTheBillingJob()
+
+	/**
+	 * A contract that did not come from a quote is not even queued.
+	 *
+	 * @return void
+	 */
+	public function testAContractWithoutAQuoteIsNotQueued(): void {
+		$deferral = $this->createMock(ListenerDeferralService::class);
+		$deferral->method('isDeferralEnabled')->willReturn(true);
+		$deferral->expects($this->never())->method('defer');
+
+		$plain = (new ObjectEntity())->setObject(['id' => 'k-2', 'clientRef' => 'client-9'])->setUuid('uuid-k-2');
+		$this->listener(writer: $this->createMock(ContractInvoiceWriter::class), customers: [], deferral: $deferral)->handle(new ObjectCreatedEvent($plain));
+	}//end testAContractWithoutAQuoteIsNotQueued()
+
+	/**
 	 * A contract made from a signed hosting quote.
 	 *
 	 * @return ObjectEntity
@@ -112,10 +153,11 @@ final class SignedContractBillingListenerTest extends TestCase {
 	 * @param ContractInvoiceWriter      $writer    The writer double.
 	 * @param list<array<string, mixed>> $customers The CustomerMaster rows the lookup finds.
 	 * @param bool                       $matches   Whether the entity is a pipelinq salesContract.
+	 * @param ListenerDeferralService|null $deferral The deferral service; null bills inline.
 	 *
 	 * @return SignedContractBillingListener
 	 */
-	private function listener(ContractInvoiceWriter $writer, array $customers, bool $matches = true): SignedContractBillingListener {
+	private function listener(ContractInvoiceWriter $writer, array $customers, bool $matches = true, ?ListenerDeferralService $deferral = null): SignedContractBillingListener {
 		$resolver = $this->createMock(ListenerSchemaResolverInterface::class);
 		$resolver->method('matchesRegisterAndSchema')->willReturn($matches);
 
@@ -132,12 +174,27 @@ final class SignedContractBillingListenerTest extends TestCase {
 		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturnArgument(2);
 
+		$logger = $this->createMock(LoggerInterface::class);
+		$biller = new ContractSigningBiller(
+			plan: new ContractBillingPlan(appConfig: $config),
+			customers: new ContractCustomers(objectService: $objects, appConfig: $config),
+			writer: $writer,
+			objectService: $objects,
+			logger: $logger,
+		);
+
+		$container = $this->createMock(ContainerInterface::class);
+		if ($deferral === null) {
+			$container->method('get')->willThrowException(new RuntimeException('no deferral'));
+		} else {
+			$container->method('get')->willReturn($deferral);
+		}
+
 		return new SignedContractBillingListener(
 			schemaResolver: $resolver,
-			plan: new ContractBillingPlan(appConfig: $config),
-			writer: $writer,
-			customers: new ContractCustomers(objectService: $objects, appConfig: $config),
-			logger: $this->createMock(LoggerInterface::class),
+			biller: $biller,
+			container: $container,
+			logger: $logger,
 		);
 	}//end listener()
 }//end class
