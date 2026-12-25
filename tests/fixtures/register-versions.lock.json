@@ -336,6 +336,10 @@
         {
             "appVersion": "0.6.0-beta.6",
             "versionsSha256": "9acb36281223f30eb2c334057ec0e9c073b4a9632d54129d715345eec7ae0a22"
+        },
+        {
+            "appVersion": "0.6.0-beta.8",
+            "versionsSha256": "7d356f0d33f559dcf82cbafc110c79bf40971fe5c4326e0d012f463df1a8f809"
         }
     ],
     "versions": {
@@ -765,7 +769,7 @@
         "schema:ResourceBreak": "0.1.0",
         "schema:RetainedEarnings": "0.1.1",
         "schema:RetainerDrawdown": "0.2.0",
-        "schema:RetainerPool": "0.2.0",
+        "schema:RetainerPool": "0.3.0",
         "schema:RetainerRollover": "0.1.0",
         "schema:RetainerSchedule": "0.1.0",
         "schema:RetainerTrueUp": "0.1.0",
