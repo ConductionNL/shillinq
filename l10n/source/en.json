@@ -7063,7 +7063,15 @@
         "The box of the Dutch VAT return this code reports in, for example 1a.": "The box of the Dutch VAT return this code reports in, for example 1a.",
         "The customer accounts for the VAT: the VAT is booked both as owed and as deductible, so it nets to zero on the entry.": "The customer accounts for the VAT: the VAT is booked both as owed and as deductible, so it nets to zero on the entry.",
         "The usual account code for the VAT ledger in a Dutch chart of accounts, to help link the VAT ledger. A hint only: ledgers are joined by identity, never by code.": "The usual account code for the VAT ledger in a Dutch chart of accounts, to help link the VAT ledger. A hint only: ledgers are joined by identity, never by code.",
-        "VAT ledger": "VAT ledger"
+        "VAT ledger": "VAT ledger",
+        "Low balance": "Low balance",
+        "Purchased hours": "Purchased hours",
+        "Low-balance threshold (hours)": "Low-balance threshold (hours)",
+        "Opening balance (hours)": "Opening balance (hours)",
+        "Remaining Hours": "Remaining Hours",
+        "Low Balance": "Low Balance",
+        "Hours left on a prepaid pool: purchasedHours minus the hours of its materialized drawdowns. Negative when more was booked than bought. Empty for a periodic pool.": "Hours left on a prepaid pool: purchasedHours minus the hours of its materialized drawdowns. Negative when more was booked than bought. Empty for a periodic pool.",
+        "True when a prepaid pool's remaining hours are at or below lowBalanceThresholdHours, so the client can be offered a new bundle.": "True when a prepaid pool's remaining hours are at or below lowBalanceThresholdHours, so the client can be offered a new bundle."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"
