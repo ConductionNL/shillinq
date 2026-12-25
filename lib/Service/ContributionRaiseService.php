@@ -253,7 +253,9 @@ final class ContributionRaiseService implements ContributionRaiseServiceInterfac
 	/**
 	 * Write the invoice and the payment request for one checked recipient.
 	 *
-	 * @param array<string, mixed> $job The charge, the party (customerMasterId, beneficiary and key), the pair (net amount and validated request) and the state (run and invoice id; both are grown here, so a failure still names the invoice).
+	 * @param array<string, mixed> $job The charge, the party (customerMasterId, beneficiary and key), the pair
+	 *                                  (net amount and validated request) and the state (run and invoice id;
+	 *                                  both are grown here, so a failure still names the invoice).
 	 *
 	 * @return array<string, mixed> The written invoice and the request id.
 	 *
