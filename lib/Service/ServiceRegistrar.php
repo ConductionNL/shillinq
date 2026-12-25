@@ -193,6 +193,18 @@ final class ServiceRegistrar {
 
 		$context->registerServiceAlias(SmsProviderAdapterInterface::class, LogSmsProviderAdapter::class);
 
+		$this->registerAdapterPorts(context: $context);
+		$this->registerPortalAndTreasuryPorts(context: $context);
+	}//end register()
+
+	/**
+	 * Bind the external-API adapter ports to their dormant default adapters.
+	 *
+	 * @param IRegistrationContext $context The registration context
+	 *
+	 * @return void
+	 */
+	private function registerAdapterPorts(IRegistrationContext $context): void {
 		// External-API adapter ports — every binding below is dormant by
 		// default (log-only), so the regulatory-filing lifecycles can
 		// advance into `submitted` without contacting an external party.
@@ -259,7 +271,16 @@ final class ServiceRegistrar {
 		// event. Without integriq, an unanswered command, a refusal or a
 		// log-provider source the adapter answers dormant with the reason.
 		$context->registerServiceAlias(MolliePaymentAdapterInterface::class, IntegriqPaymentAdapter::class);
+	}//end registerAdapterPorts()
 
+	/**
+	 * Bind the portal-payment, bank, reporting and treasury ports.
+	 *
+	 * @param IRegistrationContext $context The registration context
+	 *
+	 * @return void
+	 */
+	private function registerPortalAndTreasuryPorts(IRegistrationContext $context): void {
 		// Portal-payment-initiation REQ-SPPI-001 — the payment-provider port
 		// the subject-initiated pay-now flow drives. Sits one layer ABOVE
 		// MolliePaymentAdapterInterface (wired immediately above): the
@@ -348,7 +369,7 @@ final class ServiceRegistrar {
 			KnownCostScheduleExpanderInterface::class,
 			KnownCostScheduleExpander::class
 		);
-	}//end register()
+	}//end registerPortalAndTreasuryPorts()
 
 	/**
 	 * Bind the purchase order dispatch ports (REQ-PODR-001/002).

@@ -293,24 +293,20 @@ final class ListenerRegistrar {
 	 * @spec exclude Structural composition root, no functional requirement.
 	 */
 	public function register(IRegistrationContext $context): void {
-		$this->registerCoreListeners(context: $context);
-		$this->registerPageState(context: $context);
-		$this->registerExpenseAndPaymentLocks(context: $context);
-		$this->registerSigningAndExtraction(context: $context);
-		$this->registerPosAndCommitments(context: $context);
-		$this->registerLifecycleGuards(context: $context);
+		$this->registerSearchAndTemplateListeners(context: $context);
+		$this->registerPageAndInvoiceListeners(context: $context);
+		$this->registerPaymentAndPipelinqListeners(context: $context);
+		$this->registerContractAndGuardListeners(context: $context);
 	}//end register()
 
 	/**
-	 * Register the cross-app, inventory, ledger and reporting listeners.
+	 * Register the deep link, template and invoice lock listeners.
 	 *
 	 * @param IRegistrationContext $context The registration context
 	 *
 	 * @return void
-	 *
-	 * @spec exclude Structural composition root, no functional requirement.
 	 */
-	private function registerCoreListeners(IRegistrationContext $context): void {
+	private function registerSearchAndTemplateListeners(IRegistrationContext $context): void {
 		// Register deep link patterns with OpenRegister's unified search provider.
 		// Only fires when OpenRegister is installed and dispatches the event.
 		// KEPT bespoke: resolves the configured register slug dynamically from
@@ -332,19 +328,6 @@ final class ListenerRegistrar {
 			);
 		}
 
-		$this->registerPairedListeners(context: $context);
-	}//end registerCoreListeners()
-
-	/**
-	 * Register the inventory, ledger, TenderNed, reporting and control listeners.
-	 *
-	 * @param IRegistrationContext $context The registration context
-	 *
-	 * @return void
-	 *
-	 * @spec exclude Structural composition root, no functional requirement.
-	 */
-	private function registerPairedListeners(IRegistrationContext $context): void {
 		// Change platform-help-agent, REQ-PHA-002 — offer the "Shillinq helper" agent
 		// template when hermiq collects templates from installed apps. Registered
 		// by name: the event only exists, and only fires, when hermiq is installed.
@@ -377,18 +360,16 @@ final class ListenerRegistrar {
 		(new PaymentControlsRegistration())->register(context: $context);
 
 		(new ReportingRegistration())->register(context: $context);
-	}//end registerCoreListeners()
+	}//end registerSearchAndTemplateListeners()
 
 	/**
-	 * Register the page-state and field-requirement listeners and the pre-save vetoes.
+	 * Register the page preference and invoice source listeners.
 	 *
 	 * @param IRegistrationContext $context The registration context
 	 *
 	 * @return void
-	 *
-	 * @spec exclude Structural composition root, no functional requirement.
 	 */
-	private function registerPageState(IRegistrationContext $context): void {
+	private function registerPageAndInvoiceListeners(IRegistrationContext $context): void {
 		// Speed: the page carries the walkthrough preferences the shell reads (filinq#2644).
 		$context->registerEventListener(
 			event: BeforeTemplateRenderedEvent::class,
@@ -408,18 +389,7 @@ final class ListenerRegistrar {
 
 		// An approved payment run is immutable; approval stamps the digest the export checks.
 		(new PaymentRunLockRegistration())->register(context: $context);
-	}//end registerPageState()
 
-	/**
-	 * Register the expense-category and payment-block pre-save listeners.
-	 *
-	 * @param IRegistrationContext $context The registration context
-	 *
-	 * @return void
-	 *
-	 * @spec exclude Structural composition root, no functional requirement.
-	 */
-	private function registerExpenseAndPaymentLocks(IRegistrationContext $context): void {
 		// REQ-ECM-001: an expense category is refused on save when its account
 		// is not an expense account of its administration's chart. Categories
 		// are written straight into OpenRegister, so the pre-save veto is the
@@ -430,24 +400,22 @@ final class ListenerRegistrar {
 				listener: ExpenseCategoryAccountListener::class
 			);
 		}
+	}//end registerPageAndInvoiceListeners()
 
+	/**
+	 * Register the payment block and pipelinq-dispatched listeners.
+	 *
+	 * @param IRegistrationContext $context The registration context
+	 *
+	 * @return void
+	 */
+	private function registerPaymentAndPipelinqListeners(IRegistrationContext $context): void {
 		// Payment block fields change only through the block endpoint.
 		$context->registerEventListener(
 			event: 'OCA\\OpenRegister\\Event\\ObjectUpdatingEvent',
 			listener: PaymentBlockLockListener::class
 		);
-	}//end registerExpenseAndPaymentLocks()
 
-	/**
-	 * Register the signing, report-schedule and extraction listeners.
-	 *
-	 * @param IRegistrationContext $context The registration context
-	 *
-	 * @return void
-	 *
-	 * @spec exclude Structural composition root, no functional requirement.
-	 */
-	private function registerSigningAndExtraction(IRegistrationContext $context): void {
 		// REQ-SIGN-001/005/006 — the decidesk DECISION and docudesk DOCUMENT
 		// signing request+outcome listeners, registered as one unit.
 		(new SigningDelegationRegistration())->register(context: $context);
@@ -477,18 +445,7 @@ final class ListenerRegistrar {
 				listener: ExtractionCompletedListener::class
 			);
 		}
-	}//end registerSigningAndExtraction()
 
-	/**
-	 * Register the POS stock and commitment listeners.
-	 *
-	 * @param IRegistrationContext $context The registration context
-	 *
-	 * @return void
-	 *
-	 * @spec exclude Structural composition root, no functional requirement.
-	 */
-	private function registerPosAndCommitments(IRegistrationContext $context): void {
 		// Change inventory-pos-decrement (shillinq#504) — consume pipelinq's
 		// cross-app OCA\Pipelinq\Event\PosStockMovedEvent (nl.pipelinq.pos.stock.moved),
 		// the companion producer event pipelinq emits from its POS-sale settle
@@ -525,23 +482,21 @@ final class ListenerRegistrar {
 			event: ObjectCreatedEvent::class,
 			listener: CommitmentMaterialisationListener::class
 		);
-
-		$context->registerEventListener(
-			event: ObjectTransitionedEvent::class,
-			listener: CommitmentMaterialisationListener::class
-		);
-	}//end registerPosAndCommitments()
+	}//end registerPaymentAndPipelinqListeners()
 
 	/**
-	 * Register the lifecycle guard tags.
+	 * Register the contract listeners and the guard-tag and validation registrations.
 	 *
 	 * @param IRegistrationContext $context The registration context
 	 *
 	 * @return void
-	 *
-	 * @spec exclude Structural composition root, no functional requirement.
 	 */
-	private function registerLifecycleGuards(IRegistrationContext $context): void {
+	private function registerContractAndGuardListeners(IRegistrationContext $context): void {
+		$context->registerEventListener(
+			event: ObjectTransitionedEvent::class,
+			listener: CommitmentMaterialisationListener::class
+		);
+
 		// Shillinq#425 fix — register every lifecycle guard tag this change
 		// adds so it actually resolves via OpenRegister's
 		// LifecycleGuardRegistry::resolve(), instead of merely existing as
@@ -570,7 +525,7 @@ final class ListenerRegistrar {
 		(new GuardTagServices())->register(context: $context);
 
 		(new BbvValidationRegistration())->register(context: $context);
-	}//end registerLifecycleGuards()
+	}//end registerContractAndGuardListeners()
 
 	/**
 	 * Register each event and listener pair of a list.
