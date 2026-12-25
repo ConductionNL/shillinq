@@ -63,9 +63,8 @@ final class VatCodeTable {
 	 *
 	 * A code with direction `none` books no VAT and applies in either direction.
 	 *
-	 * @param array<string,array<string,mixed>>          $codes   The linked codes, as fromObjects answers them under `codes`.
-	 * @param array{tariffCode:string,direction:string} $use     The tariff and `output` (sales) or `input` (purchases).
-	 * @param array<string,array<string,mixed>>          $pending The unlinked codes, as fromObjects answers them under `pending`.
+	 * @param array<string,array<string,mixed>>          $codes The linked codes, as fromObjects answers them under `codes`.
+	 * @param array{tariffCode:string,direction:string} $use   The tariff and `output` (sales) or `input` (purchases).
 	 *
 	 * @return string The VAT code.
 	 *
@@ -73,20 +72,37 @@ final class VatCodeTable {
 	 *
 	 * @spec openspec/changes/ledger-booking-types/specs/bookkeeping-journal-entries/spec.md
 	 */
-	public static function codeFor(array $codes, array $use, array $pending = []): string {
+	public static function codeFor(array $codes, array $use): string {
+		return self::codeIn(table: ['codes' => $codes], use: $use);
+	}//end codeFor()
+
+	/**
+	 * The one linked VAT code that applies a tariff in a direction, from a whole table, so a refusal names an unlinked code.
+	 *
+	 * @param array<string,mixed>                       $table The table, as fromObjects answers it (`codes`, and `pending` when known).
+	 * @param array{tariffCode:string,direction:string} $use   The tariff and `output` (sales) or `input` (purchases).
+	 *
+	 * @return string The VAT code.
+	 *
+	 * @throws InvalidArgumentException When no linked code, or more than one, applies the tariff.
+	 *
+	 * @spec openspec/changes/ledger-booking-types/specs/bookkeeping-journal-entries/spec.md
+	 */
+	public static function codeIn(array $table, array $use): string {
+		$codes    = (array) ($table['codes'] ?? []);
 		$matching = array_keys(array: array_filter(array: $codes, callback: static fn (array $entry): bool => self::applies(entry: $entry, use: $use)));
 		if (count($matching) === 1) {
 			return (string) $matching[0];
 		}
 
 		if ($matching === []) {
-			throw new InvalidArgumentException(message: self::noLinkedCode(use: $use, pending: $pending));
+			throw new InvalidArgumentException(message: self::noLinkedCode(use: $use, pending: (array) ($table['pending'] ?? [])));
 		}
 
 		$listed  = implode(separator: ', ', array: $matching);
 		$message = sprintf('Tariff "%s" has more than one %s VAT code (%s): name the code on the line.', $use['tariffCode'], $use['direction'], $listed);
 		throw new InvalidArgumentException(message: $message);
-	}//end codeFor()
+	}//end codeIn()
 
 	/**
 	 * The refusal for a tariff no linked code applies: it names the code that would apply once linked, when there is one.

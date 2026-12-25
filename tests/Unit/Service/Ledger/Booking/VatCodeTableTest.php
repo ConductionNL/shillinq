@@ -183,7 +183,7 @@ final class VatCodeTableTest extends TestCase {
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('No linked VAT code applies tariff "high" for output: VAT code high-sales is not linked to a VAT ledger yet.');
 
-		VatCodeTable::codeFor($table['codes'], ['tariffCode' => 'high', 'direction' => 'output'], $table['pending']);
+		VatCodeTable::codeIn($table, ['tariffCode' => 'high', 'direction' => 'output']);
 	}
 
 	/**
