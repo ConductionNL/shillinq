@@ -22,3 +22,13 @@ Shillinq SHALL contribute to the portal audience `client` the collection `myBill
 - **THEN** it reads the term of Veldhuis Engineering's customer only, or no row
 
 @e2e exclude scoping is enforced by portaliq on the declared scopeField and scopeClaim, covered by PHPUnit on the declared scope
+
+#### Scenario: The client reads how its invoices reach it
+
+- **GIVEN** Remco's client account is linked to the pipelinq client Conduction intern
+- **AND** that client's shillinq customer has `deliveryMethod` peppol and `invoiceEmail` crediteuren@zuiddrecht.nl
+- **WHEN** the portal reads `myBilling` for Remco (board conduction/PtInvoices, Betaalafspraken)
+- **THEN** the row carries `deliveryMethod`, labelled "Factuur" and worded "in dit portaal en via Peppol", and `invoiceEmail`, labelled "Factuur-e-mailadres"
+- **AND** no other field of the debtor record, such as the refund account
+
+@e2e exclude contribution manifest is server-side, covered by PHPUnit PortalContributionProviderTest::testTheClientManifestReadsHowItsInvoicesReachIt; the rendered rows are portaliq's
