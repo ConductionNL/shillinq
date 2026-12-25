@@ -514,15 +514,18 @@ class ComplianceValidatorTest extends TestCase {
 	 */
 	public function testABlockingRuleTypeWithoutACheckBlocksActivation(): void {
 		foreach (['transaction-limit', 'reporting-period'] as $ruleType) {
+			$named  = false;
 			$logger = $this->createMock(originalClassName: LoggerInterface::class);
-			$logger->expects($this->atLeastOnce())
-				->method('warning')
-				->with(
-					$this->stringContains('no check yet'),
-					$this->callback(
-						static fn (array $context): bool => $context['ruleNumber'] === 'rule-unchecked'
-							&& $context['ruleType'] === $ruleType
-					)
+			$logger->method('warning')
+				->willReturnCallback(
+					static function (string $message, array $context = []) use (&$named, $ruleType): void {
+						if (str_contains(haystack: $message, needle: 'no check yet') === true
+							&& ($context['ruleNumber'] ?? null) === 'rule-unchecked'
+							&& ($context['ruleType'] ?? null) === $ruleType
+						) {
+							$named = true;
+						}
+					}
 				);
 			$validator = new ComplianceValidator(
 				appConfig: $this->appConfig,
@@ -546,6 +549,7 @@ class ComplianceValidatorTest extends TestCase {
 				condition: $validator->isCompliant(account: $this->buildAccount()),
 				message: "A blocking {$ruleType} rule has no check, so activation must be blocked."
 			);
+			$this->assertTrue(condition: $named, message: "The log must name the {$ruleType} rule and say its type has no check yet.");
 		}
 
 	}//end testABlockingRuleTypeWithoutACheckBlocksActivation()
