@@ -135,7 +135,7 @@ class CbcrEnteredFiguresController extends Controller {
 			entity: $entity,
 			fiscalYear: $year,
 			input: $this->entered->parse(text: $text),
-			source: 'imported'
+			provenance: ['source' => 'imported']
 		));
 	}//end import()
 

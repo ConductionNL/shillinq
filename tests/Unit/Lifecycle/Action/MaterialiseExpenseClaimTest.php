@@ -25,6 +25,7 @@ namespace OCA\Shillinq\Tests\Unit\Lifecycle\Action;
 use OCA\OpenRegister\Lifecycle\LifecycleActionContext;
 use OCA\Shillinq\Lifecycle\Action\ExpenseClaimPosting;
 use OCA\Shillinq\Lifecycle\Action\MaterialiseGlTransactionAction;
+use OCA\Shillinq\Lifecycle\Action\TypedFxRate;
 use OCA\Shillinq\Lifecycle\PostingStamps;
 use OCA\Shillinq\Service\ExpenseAccountResolver;
 use OCA\Shillinq\Service\RegisterLocation;
@@ -36,6 +37,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use DomainException;
 
 /**
  * REQ-ECM-003: an approved claim posts itself on the accounts the resolver
@@ -44,6 +46,8 @@ use RuntimeException;
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
 #[CoversClass(MaterialiseGlTransactionAction::class)]
+#[UsesClass(TypedFxRate::class)]
+#[UsesClass(\OCA\Shillinq\Lifecycle\Action\GlTransactionWriter::class)]
 #[CoversClass(ExpenseClaimPosting::class)]
 #[UsesClass(ExpenseAccountResolver::class)]
 #[UsesClass(ObjectIdentifier::class)]
@@ -52,6 +56,13 @@ use RuntimeException;
 #[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Shillinq\Support\Cents::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Shillinq\Support\RegisterWrite::class)]
+#[UsesClass(\OCA\Shillinq\Service\Ledger\Booking\ExpenseClaimBooking::class)]
+#[UsesClass(\OCA\Shillinq\Service\Ledger\Booking\BookingConfiguration::class)]
+#[UsesClass(\OCA\Shillinq\Service\Ledger\Booking\BookingJournal::class)]
+#[UsesClass(\OCA\Shillinq\Service\Ledger\Booking\AccountLedgers::class)]
+#[UsesClass(\OCA\Shillinq\Service\Ledger\Booking\BookingType::class)]
+#[UsesClass(\OCA\Shillinq\Service\Ledger\Booking\JournalBalance::class)]
+#[CoversClass(\OCA\Shillinq\Service\Ledger\Booking\JournalPostings::class)]
 final class MaterialiseExpenseClaimTest extends TestCase {
 	/**
 	 * Everything saved, as [schema, object].
@@ -100,6 +111,49 @@ final class MaterialiseExpenseClaimTest extends TestCase {
 		);
 		$this->assertSame($transactions[0]['id'], $result['glTransactionId']);
 	}//end testTheClaimOfSDeVriesPostsItself()
+
+	/**
+	 * Declared `booking: journal`, the claim posts as a type 1 booking and saves the same lines as the mapper.
+	 *
+	 * @return void
+	 */
+	public function testTheJournalPathPostsTheSameLines(): void {
+		$account  = static fn (string $number): array => ['id' => 'led-'.$number, 'accountNumber' => $number, 'administrationId' => 'adm-1'];
+		$accounts = ['Account' => array_map($account, ['4510', '1230', '4440', '4530', '2200'])];
+		$post     = self::POST + ['booking' => 'journal'];
+		$this->action(extra: $accounts)->execute(new LifecycleActionContext($this->claim(), [], $post, MaterialiseGlTransactionAction::class));
+
+		$lines = array_map(
+			static fn (array $line): array => [$line['accountNumber'], $line['side'], $line['amount'], ($line['costCenterCode'] ?? ''), $line['description']],
+			$this->savedOf(schema: 'GLLine')
+		);
+		$this->assertSame(
+			[
+				['4510', 'debit', 39.27, 'CC100', 'Trein Utrecht-Amsterdam'],
+				['1230', 'debit', 3.53, '', 'Trein Utrecht-Amsterdam VAT'],
+				['4440', 'debit', 37.5, 'CC200', 'Lunch met klant'],
+				['4530', 'debit', 19.78, 'CC100', 'Klantbezoek Zwolle'],
+				['2200', 'credit', 100.08, '', 'Expense claim EXP-2026-0007'],
+			],
+			$lines
+		);
+	}//end testTheJournalPathPostsTheSameLines()
+
+	/**
+	 * On the journal path an account without a ledger refuses the post and writes nothing.
+	 *
+	 * @return void
+	 */
+	public function testTheJournalPathRefusesAnAccountWithoutALedger(): void {
+		$post = self::POST + ['booking' => 'journal'];
+		$this->expectException(DomainException::class);
+
+		try {
+			$this->action()->execute(new LifecycleActionContext($this->claim(), [], $post, MaterialiseGlTransactionAction::class));
+		} finally {
+			$this->assertSame([], $this->saved, 'a refused post writes no transaction');
+		}
+	}//end testTheJournalPathRefusesAnAccountWithoutALedger()
 
 	/**
 	 * A receipt left uncategorised without a confirmed account refuses the

@@ -148,10 +148,11 @@ final class BillableWorkServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAMonthOfHoursIsListedWithItsRateAndAmount(): void {
+		$this->hours->expects($this->once())->method('unbilled')->with('p-kade', '2026-10-01', '2026-10-31');
 		$this->rates->method('resolveRate')->with('rc-2026', 'senior_consultant', $this->anything(), 'adm-1')
 			->willReturn(['rateCents' => 9500, 'currency' => 'EUR', 'rateCardVersion' => '1', 'effectiveDate' => '2026-01-01']);
 
-		$work = $this->service()->billableWork(administrationId: 'adm-1', customerId: 'anker', projectId: 'p-kade', from: '2026-10-01', to: '2026-10-31', rateCardId: 'rc-2026');
+		$work = $this->service()->billableWork(administrationId: 'adm-1', customerId: 'anker', query: ['projectId' => 'p-kade', 'from' => '2026-10-01', 'to' => '2026-10-31', 'rateCardId' => 'rc-2026']);
 
 		$this->assertTrue($work['hours']['available']);
 		$this->assertSame(['h-1', 'h-2'], array_column($work['hours']['entries'], 'id'));
@@ -168,7 +169,7 @@ final class BillableWorkServiceTest extends TestCase {
 	public function testBilledHoursAndItemsAreLeftOut(): void {
 		$this->billed = ['timeEntryIds' => ['h-1', 'h-2'], 'expenseIds' => ['r-train']];
 
-		$work = $this->service()->billableWork(administrationId: 'adm-1', customerId: 'anker', projectId: 'p-kade', from: '2026-10-01', to: '2026-10-31');
+		$work = $this->service()->billableWork(administrationId: 'adm-1', customerId: 'anker', query: ['projectId' => 'p-kade', 'from' => '2026-10-01', 'to' => '2026-10-31']);
 
 		$this->assertSame([], $work['hours']['entries']);
 		$this->assertTrue($work['hours']['available'], 'Every hour billed is an empty list, not unavailable hours.');
@@ -182,7 +183,7 @@ final class BillableWorkServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testOnlyTheCustomersPassThroughItemsOfBillableClaimsAreListed(): void {
-		$work = $this->service()->billableWork(administrationId: 'adm-1', customerId: 'anker', projectId: '', from: '', to: '');
+		$work = $this->service()->billableWork(administrationId: 'adm-1', customerId: 'anker', query: ['projectId' => '', 'from' => '', 'to' => '']);
 
 		$this->assertSame(['r-train', 'r-parking', 'm-1'], array_column($work['expenses'], 'id'));
 		$train = $work['expenses'][0];
@@ -202,7 +203,7 @@ final class BillableWorkServiceTest extends TestCase {
 		$this->hours = $this->createMock(BillableHoursSource::class);
 		$this->hours->expects($this->never())->method('unbilled');
 
-		$work = $this->service()->billableWork(administrationId: 'adm-1', customerId: 'anker', projectId: 'p-other', from: '2026-10-01', to: '2026-10-31');
+		$work = $this->service()->billableWork(administrationId: 'adm-1', customerId: 'anker', query: ['projectId' => 'p-other', 'from' => '2026-10-01', 'to' => '2026-10-31']);
 
 		$this->assertSame([], $work['hours']['entries']);
 	}//end testAProjectOfAnotherCustomerOffersNoHours()
@@ -216,7 +217,7 @@ final class BillableWorkServiceTest extends TestCase {
 		$this->hours = $this->createMock(BillableHoursSource::class);
 		$this->hours->method('unbilled')->willReturn(['available' => false, 'reason' => 'The hours app is not connected.', 'hours' => []]);
 
-		$work = $this->service()->billableWork(administrationId: 'adm-1', customerId: 'anker', projectId: 'p-kade', from: '2026-10-01', to: '2026-10-31');
+		$work = $this->service()->billableWork(administrationId: 'adm-1', customerId: 'anker', query: ['projectId' => 'p-kade', 'from' => '2026-10-01', 'to' => '2026-10-31']);
 
 		$this->assertSame(['available' => false, 'reason' => 'The hours app is not connected.', 'entries' => []], $work['hours']);
 	}//end testWithoutAnHoursSourceTheHoursAreUnavailable()
@@ -231,8 +232,8 @@ final class BillableWorkServiceTest extends TestCase {
 		$this->hours->expects($this->never())->method('unbilled');
 		$service = $this->service();
 
-		$this->assertSame([], $service->billableWork(administrationId: '', customerId: 'anker', projectId: 'p-kade', from: '', to: '')['expenses']);
-		$this->assertSame([], $service->billableWork(administrationId: 'adm-1', customerId: '', projectId: 'p-kade', from: '', to: '')['expenses']);
+		$this->assertSame([], $service->billableWork(administrationId: '', customerId: 'anker', query: ['projectId' => 'p-kade', 'from' => '', 'to' => ''])['expenses']);
+		$this->assertSame([], $service->billableWork(administrationId: 'adm-1', customerId: '', query: ['projectId' => 'p-kade', 'from' => '', 'to' => ''])['expenses']);
 	}//end testNoAdministrationOrCustomerListsNothing()
 	/**
 	 * Without a rate card the hours are listed unpriced, and no rate is looked up.
@@ -242,7 +243,7 @@ final class BillableWorkServiceTest extends TestCase {
 	public function testWithoutARateCardTheHoursAreUnpriced(): void {
 		$this->rates->expects($this->never())->method('resolveRate');
 
-		$work = $this->service()->billableWork(administrationId: 'adm-1', customerId: 'anker', projectId: 'p-kade', from: '2026-10-01', to: '2026-10-31');
+		$work = $this->service()->billableWork(administrationId: 'adm-1', customerId: 'anker', query: ['projectId' => 'p-kade', 'from' => '2026-10-01', 'to' => '2026-10-31']);
 
 		$this->assertSame(['h-1', 'h-2'], array_column($work['hours']['entries'], 'id'));
 		$this->assertSame([null, null], array_column($work['hours']['entries'], 'rate'));
@@ -269,7 +270,7 @@ final class BillableWorkServiceTest extends TestCase {
 		};
 		$this->hours->expects($this->never())->method('unbilled');
 
-		$work = $this->service(register: '', override: $store)->billableWork(administrationId: 'adm-1', customerId: 'anker', projectId: 'p-kade', from: '2026-10-01', to: '2026-10-31');
+		$work = $this->service(register: '', override: $store)->billableWork(administrationId: 'adm-1', customerId: 'anker', query: ['projectId' => 'p-kade', 'from' => '2026-10-01', 'to' => '2026-10-31']);
 
 		$this->assertSame([], $work['hours']['entries']);
 		$this->assertSame([], $work['expenses']);

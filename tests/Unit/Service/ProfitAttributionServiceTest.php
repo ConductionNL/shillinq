@@ -60,8 +60,7 @@ final class ProfitAttributionServiceTest extends TestCase {
 		$r = $this->svc->calculateKwalificerendeWinst(
 			'per_asset_afpelmethode',
 			2400000.0,
-			850000.0,
-			750000.0,
+			['directCost' => 850000.0, 'routineProfit' => 750000.0],
 			1.0
 		);
 		self::assertSame(800000.0, $r['qualifyingProfitForNexus']);
@@ -82,8 +81,7 @@ final class ProfitAttributionServiceTest extends TestCase {
 		$r = $this->svc->calculateKwalificerendeWinst(
 			'per_asset_afpelmethode',
 			2400000.0,
-			850000.0,
-			750000.0,
+			['directCost' => 850000.0, 'routineProfit' => 750000.0],
 			0.4333
 		);
 		self::assertSame(346640.0, $r['qualifyingProfitAfterNexus']);
@@ -127,8 +125,7 @@ final class ProfitAttributionServiceTest extends TestCase {
 		$r = $this->svc->calculateKwalificerendeWinst(
 			'per_asset_afpelmethode',
 			100000.0,
-			80000.0,
-			50000.0,
+			['directCost' => 80000.0, 'routineProfit' => 50000.0],
 			1.0
 		);
 		self::assertSame(0.0, $r['qualifyingProfitForNexus']);
@@ -142,7 +139,7 @@ final class ProfitAttributionServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testCostPlusUsesFullNexus(): void {
-		$r = $this->svc->calculateKwalificerendeWinst('cost_plus', 500000.0, 100000.0, 0.0, 0.5);
+		$r = $this->svc->calculateKwalificerendeWinst('cost_plus', 500000.0, ['directCost' => 100000.0, 'routineProfit' => 0.0], 0.5);
 		// Cost_plus ignores the supplied nexus and uses 1.0.
 		self::assertSame(1.0, $r['nexusFractionApplied']);
 		self::assertSame(400000.0, $r['qualifyingProfitAfterNexus']);

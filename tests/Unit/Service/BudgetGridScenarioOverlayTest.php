@@ -66,9 +66,7 @@ final class BudgetGridScenarioOverlayTest extends TestCase {
 		$evaluator->expects($this->once())
 			->method('evaluate')
 			->with(
-				[['ledgerGroupId' => 'g1']],
-				[['id' => 'g1']],
-				[['recurId' => 'r']],
+				['baseBudgetLines' => [['ledgerGroupId' => 'g1']], 'ledgerGroups' => [['id' => 'g1']], 'cashflowRecurringRows' => [['recurId' => 'r']]],
 				[['m' => 1]],
 				2026
 			)

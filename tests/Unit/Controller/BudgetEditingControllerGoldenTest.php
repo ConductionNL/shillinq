@@ -153,7 +153,7 @@ class BudgetEditingControllerGoldenTest extends TestCase {
 			['getParam', 'month', 0],
 			['getParam', 'amount', 0],
 			['getParam', 'expected', 0],
-			['saveCell', 'a1', 'y1', 'g1', 3, 120, 7],
+			['saveCell', ['administrationId' => 'a1', 'annualBudgetId' => 'y1', 'ledgerGroupId' => 'g1'], ['month' => 3, 'amount' => 120, 'expected' => 7]],
 		];
 		self::assertSame(expected: $expected, actual: $this->calls);
 		$this->calls = [];
@@ -168,7 +168,7 @@ class BudgetEditingControllerGoldenTest extends TestCase {
 			['getParam', 'annualBudgetId', ''],
 			['getParam', 'ledgerGroupId', ''],
 			['getParam', 'yearly', 0],
-			['spread', 'a1', 'y1', 'g1', 60, array_merge([5], array_fill(0, 11, 1))],
+			['spread', ['administrationId' => 'a1', 'annualBudgetId' => 'y1', 'ledgerGroupId' => 'g1'], 60, array_merge([5], array_fill(0, 11, 1))],
 		];
 		self::assertSame(expected: $expected, actual: $this->calls);
 		$this->calls = [];

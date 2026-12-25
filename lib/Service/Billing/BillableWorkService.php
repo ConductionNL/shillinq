@@ -92,10 +92,9 @@ class BillableWorkService implements BillableWorkServiceInterface {
 	 *
 	 * @param string $administrationId The administration, resolved and checked on the server.
 	 * @param string $customerId       The customer.
-	 * @param string $projectId        One of the customer's projects, or '' for no hours.
-	 * @param string $from             The first day, `Y-m-d`, or ''.
-	 * @param string $to               The last day, `Y-m-d`, or ''.
-	 * @param string $rateCardId       The rate card that prices the hours, or '' for none.
+	 * @param array<string,string> $query `projectId` (one of the customer's projects, or '' for no hours), `from` and
+	 *                                   `to` (the first and last day, `Y-m-d`, or ''), and `rateCardId` (the rate card
+	 *                                   that prices the hours, or '' for none); each defaults to ''.
 	 *
 	 * @return array{hours: array{available: bool, reason: string, entries: list<array<string,mixed>>}, expenses: list<array<string,mixed>>}
 	 *
@@ -104,10 +103,7 @@ class BillableWorkService implements BillableWorkServiceInterface {
 	public function billableWork(
 		string $administrationId,
 		string $customerId,
-		string $projectId,
-		string $from,
-		string $to,
-		string $rateCardId='',
+		array $query=[],
 	): array {
 		if ($administrationId === '' || $customerId === '') {
 			return ['hours' => ['available' => true, 'reason' => '', 'entries' => []], 'expenses' => []];
@@ -117,10 +113,12 @@ class BillableWorkService implements BillableWorkServiceInterface {
 			'hours' => $this->hours(
 				administrationId: $administrationId,
 				customerId: $customerId,
-				projectId: $projectId,
-				from: $from,
-				to: $to,
-				rateCardId: $rateCardId
+				query: [
+					'projectId'  => (string)($query['projectId'] ?? ''),
+					'from'       => (string)($query['from'] ?? ''),
+					'to'         => (string)($query['to'] ?? ''),
+					'rateCardId' => (string)($query['rateCardId'] ?? ''),
+				]
 			),
 			'expenses' => $this->expenses(administrationId: $administrationId, customerId: $customerId),
 		];
@@ -131,27 +129,26 @@ class BillableWorkService implements BillableWorkServiceInterface {
 	 *
 	 * @param string $administrationId The administration.
 	 * @param string $customerId       The customer.
-	 * @param string $projectId        The project.
-	 * @param string $from             The first day.
-	 * @param string $to               The last day.
-	 * @param string $rateCardId       The rate card, or ''.
+	 * @param array<string,string> $query          The project, the first and last day and the rate card ('' for none).
 	 *
 	 * @return array{available: bool, reason: string, entries: list<array<string,mixed>>}
 	 */
-	private function hours(string $administrationId, string $customerId, string $projectId, string $from, string $to, string $rateCardId): array {
+	private function hours(string $administrationId, string $customerId, array $query): array {
+		$projectId  = $query['projectId'];
+		$rateCardId = $query['rateCardId'];
 		// A project of another customer, or of another administration, offers no hours.
 		$ownProject = $this->isCustomerProject(administrationId: $administrationId, customerId: $customerId, projectId: $projectId);
 		if ($projectId === '' || $ownProject === false) {
 			return ['available' => true, 'reason' => '', 'entries' => []];
 		}
 
-		$read = $this->hoursSource->unbilled(projectId: $projectId, from: $from, to: $to);
+		$read = $this->hoursSource->unbilled(projectId: $projectId, from: $query['from'], to: $query['to']);
 		if (($read['available'] ?? false) !== true) {
 			return ['available' => false, 'reason' => (string)($read['reason'] ?? ''), 'entries' => []];
 		}
 
 		$hours = (array)($read['hours'] ?? []);
-		$billed = $this->billedIds(administrationId: $administrationId, timeEntryIds: array_column($hours, 'id'), expenseIds: [], key: 'timeEntryIds');
+		$billed = $this->billedIds(administrationId: $administrationId, sources: ['timeEntryIds' => array_column($hours, 'id')]);
 		$entries = [];
 		foreach ($hours as $hour) {
 			if (in_array((string)($hour['id'] ?? ''), $billed, true) === false) {
@@ -202,13 +199,7 @@ class BillableWorkService implements BillableWorkServiceInterface {
 	 * @spec openspec/changes/archive/2026-11-25-sales-time-and-expense-billing/specs/invoice-from-time-and-expense/spec.md#requirement-the-generate-page-lists-unbilled-pass-through-expenses-to-tick-req-steb-002
 	 */
 	private function expenses(string $administrationId, string $customerId): array {
-		$claims = [];
-		foreach ($this->rows(schema: 'ExpenseClaimEntry', administrationId: $administrationId) as $claim) {
-			if (in_array((string)($claim['state'] ?? ''), self::BILLABLE_CLAIM_STATES, true) === true) {
-				$claims[(string)$claim['id']] = $claim;
-			}
-		}
-
+		$claims = $this->billableClaims(administrationId: $administrationId);
 		$items = [];
 		foreach (self::ITEM_FIELDS as $schema => $source) {
 			foreach ($this->rows(schema: $schema, administrationId: $administrationId) as $row) {
@@ -216,27 +207,47 @@ class BillableWorkService implements BillableWorkServiceInterface {
 				if (isset($claims[$claimId]) === true && ($row['settlementMode'] ?? null) === 'pass-through'
 					&& (string)($row['linkedCustomerId'] ?? '') === $customerId
 				) {
-					$items[] = $this->expenseItem(row: $row, schema: $schema, source: $source, claim: $claims[$claimId]);
+					$items[] = $this->expenseItem(row: $row, origin: ['schema' => $schema, 'source' => $source, 'claim' => $claims[$claimId]]);
 				}
 			}
 		}
 
-		$billed = $this->billedIds(administrationId: $administrationId, timeEntryIds: [], expenseIds: array_column($items, 'id'), key: 'expenseIds');
+		$billed = $this->billedIds(administrationId: $administrationId, sources: ['expenseIds' => array_column($items, 'id')]);
 
 		return array_values(array_filter($items, static fn (array $item): bool => in_array($item['id'], $billed, true) === false));
 	}//end expenses()
 
 	/**
+	 * The expense claims in a billable state, by id.
+	 *
+	 * @param string $administrationId The administration.
+	 *
+	 * @return array<string,array<string,mixed>> The claims.
+	 */
+	private function billableClaims(string $administrationId): array {
+		$claims = [];
+		foreach ($this->rows(schema: 'ExpenseClaimEntry', administrationId: $administrationId) as $claim) {
+			if (in_array((string)($claim['state'] ?? ''), self::BILLABLE_CLAIM_STATES, true) === true) {
+				$claims[(string)$claim['id']] = $claim;
+			}
+		}
+
+		return $claims;
+	}//end billableClaims()
+
+	/**
 	 * One pass-through item: its cost, the markup locked at submit, and the billed amount.
 	 *
-	 * @param array<string,mixed>                                           $row    The item.
-	 * @param string                                                        $schema `Receipt`, `MileageEntry` or `PerDiem`.
-	 * @param array{amount: string, date: string}                          $source Where the item keeps its cost and date.
-	 * @param array<string,mixed>                                           $claim  The item's claim.
+	 * @param array<string,mixed> $row    The item.
+	 * @param array<string,mixed> $origin Keys: schema (`Receipt`, `MileageEntry` or `PerDiem`), source (where the
+	 *                                    item keeps its cost and date), claim (the item's claim).
 	 *
 	 * @return array<string,mixed>
 	 */
-	private function expenseItem(array $row, string $schema, array $source, array $claim): array {
+	private function expenseItem(array $row, array $origin): array {
+		$schema = (string)$origin['schema'];
+		$source = (array)$origin['source'];
+		$claim  = (array)$origin['claim'];
 		$cost = round((float)($row[$source['amount']] ?? 0), 2);
 		$markup = round((float)($row['markupAmountCalculated'] ?? 0), 2);
 
@@ -257,18 +268,18 @@ class BillableWorkService implements BillableWorkServiceInterface {
 	/**
 	 * The ids among those given that a draft or posted invoice already references.
 	 *
-	 * @param string       $administrationId The administration.
-	 * @param list<string> $timeEntryIds     Hour ids.
-	 * @param list<string> $expenseIds       Expense item ids.
-	 * @param string       $key              `timeEntryIds` or `expenseIds`: which overlap to read.
+	 * @param string                    $administrationId The administration.
+	 * @param array<string,list<string>> $sources          One key, `timeEntryIds` (hour ids) or `expenseIds` (expense
+	 *                                                     item ids): the ids and which overlap to read.
 	 *
 	 * @return list<string>
 	 */
-	private function billedIds(string $administrationId, array $timeEntryIds, array $expenseIds, string $key): array {
+	private function billedIds(string $administrationId, array $sources): array {
+		$key   = (string)array_key_first($sources);
 		$found = $this->dedup->deduplicateSourceIds(
 			administrationId: $administrationId,
-			timeEntryIds: array_map('strval', $timeEntryIds),
-			expenseIds: array_map('strval', $expenseIds)
+			timeEntryIds: array_map('strval', ($sources['timeEntryIds'] ?? [])),
+			expenseIds: array_map('strval', ($sources['expenseIds'] ?? []))
 		);
 		$billed = [];
 		foreach ($found['conflicts'] as $conflict) {

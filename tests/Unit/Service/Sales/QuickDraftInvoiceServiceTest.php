@@ -23,10 +23,12 @@ namespace OCA\Shillinq\Tests\Unit\Service\Sales;
 use OCA\Shillinq\Service\Sales\InvoiceParties;
 use OCA\Shillinq\Service\Sales\QuickDraftInvoiceService;
 use OCA\Shillinq\Kernel\Exception\QuickDraftRefusedException;
+use OCA\Shillinq\Service\PaymentTerm;
 use OCA\Shillinq\Service\RegisterLocation;
 use OCA\Shillinq\Standards\RuleEngine;
 use OCA\Shillinq\Standards\Violation;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
+use OCP\IAppConfig;
 use OCP\Security\ISecureRandom;
 use PHPUnit\Framework\TestCase;
 
@@ -49,6 +51,13 @@ final class QuickDraftInvoiceServiceTest extends TestCase {
 	 * @var list<string>
 	 */
 	private array $suffixes = ['a1b2c3d4'];
+
+	/**
+	 * The default payment term setting the service reads, empty when unset.
+	 *
+	 * @var string
+	 */
+	private string $defaultTerm = '';
 
 	/**
 	 * The service over a store with one customer in each of two administrations.
@@ -95,8 +104,22 @@ final class QuickDraftInvoiceServiceTest extends TestCase {
 		$random = $this->createMock(ISecureRandom::class);
 		$random->method('generate')->willReturnCallback(fn (): string => (string)array_shift($this->suffixes));
 
-		return new QuickDraftInvoiceService(objectService: $this->store, registerLocation: $settings, random: $random, parties: new InvoiceParties());
+		return new QuickDraftInvoiceService(objectService: $this->store, registerLocation: $settings, random: $random, parties: new InvoiceParties(), paymentTerm: $this->paymentTerm());
 	}//end service()
+
+	/**
+	 * The default payment term over an app config holding $this->defaultTerm.
+	 *
+	 * @return PaymentTerm
+	 */
+	private function paymentTerm(): PaymentTerm {
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturnCallback(
+			fn (string $app, string $key, string $default=''): string => ($key === PaymentTerm::CONFIG_KEY ? $this->defaultTerm : $default)
+		);
+
+		return new PaymentTerm(appConfig: $appConfig);
+	}//end paymentTerm()
 
 	/**
 	 * A valid request.
@@ -249,6 +272,17 @@ final class QuickDraftInvoiceServiceTest extends TestCase {
 	}//end testTheCustomersPaymentTermDaysSetTheDueDate()
 
 	/**
+	 * A customer's own paymentTermDays wins over the default payment term setting.
+	 *
+	 * @return void
+	 */
+	public function testTheCustomersOwnTermWinsOverTheConfiguredDefault(): void {
+		$this->defaultTerm = '14';
+		$invoice = $this->service(customer: ['paymentTermDays' => 7])->draft(administrationId: 'adm-1', request: self::request());
+		$this->assertSame('2026-10-28', $invoice['dueDate']);
+	}//end testTheCustomersOwnTermWinsOverTheConfiguredDefault()
+
+	/**
 	 * A number already used in the administration is not reused.
 	 *
 	 * @return void
@@ -387,12 +421,12 @@ final class QuickDraftInvoiceServiceTest extends TestCase {
 	}//end testWhenEveryCandidateNumberIsTakenTheDraftIsRefused()
 
 	/**
-	 * Terms without a number of days fall back to thirty days, and a line
+	 * Terms without a number of days fall back to the default payment term, and a line
 	 * without any revenue account books none.
 	 *
 	 * @return void
 	 */
-	public function testTermsWithoutDaysFallBackToThirtyAndNoAccountBooksNone(): void {
+	public function testTermsWithoutDaysFallBackToTheDefaultTermAndNoAccountBooksNone(): void {
 		$invoice = $this->service([], [], ['paymentTerms' => 'on receipt'])->draft(
 			administrationId: 'adm-1',
 			request: self::request(['glAccount' => '', 'lines' => [['description' => 'Advies', 'quantity' => 1, 'unitPrice' => 10, 'vatRate' => 21]]])
@@ -400,7 +434,14 @@ final class QuickDraftInvoiceServiceTest extends TestCase {
 
 		$this->assertSame('2026-11-20', $invoice['dueDate']);
 		$this->assertNull($invoice['invoiceLines'][0]['glAccount']);
-	}//end testTermsWithoutDaysFallBackToThirtyAndNoAccountBooksNone()
+
+		$this->defaultTerm = '14';
+		$configured = $this->service([], [], ['paymentTerms' => 'on receipt'])->draft(
+			administrationId: 'adm-1',
+			request: self::request(['glAccount' => '', 'lines' => [['description' => 'Advies', 'quantity' => 1, 'unitPrice' => 10, 'vatRate' => 21]]])
+		);
+		$this->assertSame('2026-11-04', $configured['dueDate']);
+	}//end testTermsWithoutDaysFallBackToTheDefaultTermAndNoAccountBooksNone()
 
 	/**
 	 * No customer, or a customer that cannot be read, is refused.

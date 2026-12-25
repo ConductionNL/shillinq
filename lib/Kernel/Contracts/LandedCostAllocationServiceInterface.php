@@ -42,9 +42,8 @@ interface LandedCostAllocationServiceInterface {
 	 *
 	 * @param string $administrationId Tenant scope.
 	 * @param string $receiptReference Receipt document reference (StockMove.referenceDocumentUri).
-	 * @param int $landedCostCents Total landed cost in integer cents.
-	 * @param string $basis Allocation basis: 'value' (default) or 'quantity'.
-	 * @param string $postingDate ISO yyyy-mm-dd; empty defaults to today.
+	 * @param array<string, mixed> $cost Keys: landedCostCents (total landed cost in integer cents), basis
+	 *        ('value', the default, or 'quantity') and postingDate (ISO yyyy-mm-dd; empty or absent is today).
 	 *
 	 * @return array<string,mixed> Result envelope: 'allocated' bool, 'lines', 'posting', 'totalAllocatedCents'.
 	 *
@@ -53,8 +52,6 @@ interface LandedCostAllocationServiceInterface {
 	public function allocate(
 		string $administrationId,
 		string $receiptReference,
-		int $landedCostCents,
-		string $basis = 'value',
-		string $postingDate = '',
+		array $cost,
 	): array;
 }//end interface

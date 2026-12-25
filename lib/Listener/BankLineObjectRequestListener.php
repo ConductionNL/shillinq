@@ -111,8 +111,7 @@ class BankLineObjectRequestListener implements IEventListener {
 			return;
 		}
 
-		$line = ($entity->getObject() ?? []);
-		$line['id'] = (string)($entity->getUuid() ?? ($line['id'] ?? ''));
+		$line = $this->lineOf(entity: $entity);
 		if ((string)($line['status'] ?? 'unmatched') !== 'unmatched') {
 			return;
 		}
@@ -122,7 +121,31 @@ class BankLineObjectRequestListener implements IEventListener {
 			return;
 		}
 
-		$found = $this->matcher->match(line: $line);
+		$this->settleMatch(line: $line, found: $this->matcher->match(line: $line));
+	}//end onLine()
+
+	/**
+	 * The saved bank line with its id.
+	 *
+	 * @param ObjectEntity $entity The saved line.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function lineOf(ObjectEntity $entity): array {
+		$line       = ($entity->getObject() ?? []);
+		$line['id'] = (string)($entity->getUuid() ?? ($line['id'] ?? ''));
+		return $line;
+	}//end lineOf()
+
+	/**
+	 * Confirm a single match, or propose every candidate request of the line.
+	 *
+	 * @param array<string, mixed> $line  The bank line.
+	 * @param array<string, mixed> $found The matcher's `decision` and `requests`.
+	 *
+	 * @return void
+	 */
+	private function settleMatch(array $line, array $found): void {
 		if ($found['decision'] === ObjectRequestBankMatcherInterface::DECISION_CONFIRM) {
 			$this->manualMatch->matchPaymentRequest(line: $line, request: $found['requests'][0], actor: ObjectRequestBankSettlementInterface::ACTOR);
 			return;
@@ -133,7 +156,7 @@ class BankLineObjectRequestListener implements IEventListener {
 				$this->manualMatch->proposePaymentRequest(line: $line, request: $request);
 			}
 		}
-	}//end onLine()
+	}//end settleMatch()
 
 	/**
 	 * Settle the request of a confirmed payment-request match.

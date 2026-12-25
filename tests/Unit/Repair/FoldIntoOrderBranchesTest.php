@@ -326,7 +326,12 @@ final class FoldIntoOrderBranchesTest extends TestCase {
 		$method = new \ReflectionMethod(FoldIntoOrder::class, 'foldRows');
 		$counts = $method->invokeArgs(
 			$this->step([$this->createMock(IUser::class)]),
-			[$service, 'shillinq', $this->createMock(IUser::class), $this->output, 'Subsidie', $builder, &$seen]
+			[
+				['objectService' => $service, 'registerSlug' => 'shillinq', 'admin' => $this->createMock(IUser::class), 'output' => $this->output],
+				'Subsidie',
+				$builder,
+				&$seen,
+			]
 		);
 
 		self::assertSame(['migrated' => 0, 'skipped' => 0, 'failed' => 1], $counts);

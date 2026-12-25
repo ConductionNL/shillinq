@@ -574,6 +574,22 @@ final class OpenItemClearingServiceTest extends TestCase {
 	}//end testNonPairsAreNotSuggested()
 
 	/**
+	 * A credit line pairs with one debit line at most: the earliest match wins.
+	 *
+	 * @return void
+	 */
+	public function testACreditLineIsUsedInOnePairOnly(): void {
+		$this->store->patchObject(new ObjectPatch(objectId: 'l-cash', data: ['amount' => 5000.0, 'description' => 'Spaaropdracht 0903'], target: new ObjectFindTarget(schema: 'GLLine')));
+		$service = $this->service();
+
+		$pairs = $service->suggest($service->findAccount('acc-1950'));
+
+		$this->assertCount(1, $pairs);
+		$this->assertSame(['l-out', 'l-in'], $pairs[0]['lineIds']);
+
+	}//end testACreditLineIsUsedInOnePairOnly()
+
+	/**
 	 * The transaction's source reference is a shared reference too.
 	 *
 	 * @return void

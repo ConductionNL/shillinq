@@ -199,6 +199,8 @@ If the buyer VAT-ID is missing at PDF-render time, rendering MUST fail loudly wi
 - **WHEN** PDF render is attempted
 - **THEN** rendering MUST fail with `icp.invoice.vatid.missing`: "Cannot render ICP invoice without buyer VAT-ID; correct counterparty record or reclassify as non-ICP."
 
+@e2e exclude covered by tests/Unit/Controller/IcpControllerTest.php::testRenderInvoicePdfMissingBuyerVatIdReturns422 (phpunit)
+
 ### REQ-ICP-008: Corrections to submitted IcpOpgaaf records SHALL be filed as separate "correction" filings, never in-place amendments
 
 Corrections to a previously submitted `IcpOpgaaf` MUST never be applied in-place (e.g., by editing the original filing's lines). Instead, a new `IcpOpgaaf` MUST be created with `type: "correction"`, `correctsPeriod: "<original period>"` (e.g., "2026-Q1"), and `correctionReason` (text). The corrective filing MUST contain only the net-change lines (positive or negative amounts) that fix the original filing. The original `ViesValidation` records from the time of supply MUST be re-attached (not re-queried from VIES) to preserve good-faith evidence per Implementing Regulation 282/2011 Article 18.

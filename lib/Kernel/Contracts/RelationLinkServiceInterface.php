@@ -58,10 +58,9 @@ interface RelationLinkServiceInterface {
 	 * Link a customer to a supplier; refused when either side is linked already.
 	 *
 	 * @param string $administrationId The administration.
-	 * @param string $customerId       The customer.
-	 * @param string $payeeId          The supplier.
+	 * @param array{customerId: string, payeeId: string, matchedOn: string} $pair The customer, the supplier,
+	 *                                                                         and kvk, vat or manual.
 	 * @param string $userId           Who confirms the link.
-	 * @param string $matchedOn        kvk, vat or manual.
 	 *
 	 * @return array<string, mixed> The link as written.
 	 *
@@ -69,7 +68,7 @@ interface RelationLinkServiceInterface {
 	 *
  * @spec openspec/specs/bookkeeping-reconciliation-reports/spec.md
 	 */
-	public function link(string $administrationId, string $customerId, string $payeeId, string $userId, string $matchedOn): array;
+	public function link(string $administrationId, array $pair, string $userId): array;
 
 	/**
 	 * The unlinked customer and supplier pairs with an equal KvK or VAT number.

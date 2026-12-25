@@ -650,105 +650,157 @@ class InventoryMobileScannerService implements InventoryMobileScannerServiceInte
 	 * @return void
 	 */
 	private function applyMutation(ScannerBatchScope $scope, array $op): void {
-		$objectService = $scope->objectService;
-		$registerSlug = $scope->registerSlug;
-		$administrationId = $scope->administrationId;
-		$userId = $scope->userId;
-		$serverTimestamp = $scope->serverTimestamp;
 		$type = (string)($op['type'] ?? '');
+
+		if ($type === 'receive') {
+			$this->recordReceipt(scope: $scope, op: $op);
+			return;
+		}
+
+		if ($type === 'transfer') {
+			$this->recordTransfer(scope: $scope, op: $op);
+			return;
+		}
+
+		if ($type === 'pick') {
+			$this->recordPick(scope: $scope, op: $op);
+			return;
+		}
+
+		if ($type === 'count') {
+			$this->recordCount(scope: $scope, op: $op);
+		}
+
+	}//end applyMutation()
+
+	/**
+	 * Book a `receive` operation: add the quantity to the stock slot and
+	 * write the GoodsReceipt audit record.
+	 *
+	 * @param ScannerBatchScope   $scope The batch the operation belongs to.
+	 * @param array<string,mixed> $op    Validated client operation.
+	 *
+	 * @return void
+	 */
+	private function recordReceipt(ScannerBatchScope $scope, array $op): void {
 		$sku = (string)($op['sku'] ?? '');
 		$location = (string)($op['location'] ?? '');
 		$quantity = (float)($op['quantity'] ?? 0);
-		$transactionId = (string)($op['transactionId'] ?? '');
-		$adjust = function (string $at, float $delta) use ($scope, $sku): void {
-			$this->mutateStock(scope: $scope, change: ['sku' => $sku, 'location' => $at, 'delta' => $delta]);
-		};
+		$this->mutateStock(scope: $scope, change: ['sku' => $sku, 'location' => $location, 'delta' => $quantity]);
 
-		if ($type === 'receive') {
-			$adjust($location, $quantity);
+		$scope->objectService->saveObject(
+			object: [
+				'administrationId' => $scope->administrationId,
+				'sku' => $sku,
+				'location' => $location,
+				'quantity' => $quantity,
+				'userId' => $scope->userId,
+				'occurredAt' => $scope->serverTimestamp,
+				'transactionId' => (string)($op['transactionId'] ?? ''),
+			],
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $scope->registerSlug, schema: 'GoodsReceipt'))
+		);
+	}//end recordReceipt()
 
-			$objectService->saveObject(
-				object: [
-					'administrationId' => $administrationId,
-					'sku' => $sku,
-					'location' => $location,
-					'quantity' => $quantity,
-					'userId' => $userId,
-					'occurredAt' => $serverTimestamp,
-					'transactionId' => $transactionId,
-				],
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $registerSlug, schema: 'GoodsReceipt'))
-			);
-			return;
-		}//end if
+	/**
+	 * Book a `transfer` operation: move the quantity from the source slot to
+	 * the target slot and write the InventoryTransfer audit record.
+	 *
+	 * @param ScannerBatchScope   $scope The batch the operation belongs to.
+	 * @param array<string,mixed> $op    Validated client operation.
+	 *
+	 * @return void
+	 */
+	private function recordTransfer(ScannerBatchScope $scope, array $op): void {
+		$sku = (string)($op['sku'] ?? '');
+		$location = (string)($op['location'] ?? '');
+		$toLocation = (string)($op['toLocation'] ?? '');
+		$quantity = (float)($op['quantity'] ?? 0);
+		$this->mutateStock(scope: $scope, change: ['sku' => $sku, 'location' => $location, 'delta' => (-1 * $quantity)]);
+		$this->mutateStock(scope: $scope, change: ['sku' => $sku, 'location' => $toLocation, 'delta' => $quantity]);
 
-		if ($type === 'transfer') {
-			$toLocation = (string)($op['toLocation'] ?? '');
-			$adjust($location, (-1 * $quantity));
-			$adjust($toLocation, $quantity);
+		$scope->objectService->saveObject(
+			object: [
+				'administrationId' => $scope->administrationId,
+				'sku' => $sku,
+				'fromLocation' => $location,
+				'toLocation' => $toLocation,
+				'quantity' => $quantity,
+				'userId' => $scope->userId,
+				'occurredAt' => $scope->serverTimestamp,
+				'transactionId' => (string)($op['transactionId'] ?? ''),
+			],
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $scope->registerSlug, schema: 'InventoryTransfer'))
+		);
+	}//end recordTransfer()
 
-			$objectService->saveObject(
-				object: [
-					'administrationId' => $administrationId,
-					'sku' => $sku,
-					'fromLocation' => $location,
-					'toLocation' => $toLocation,
-					'quantity' => $quantity,
-					'userId' => $userId,
-					'occurredAt' => $serverTimestamp,
-					'transactionId' => $transactionId,
-				],
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $registerSlug, schema: 'InventoryTransfer'))
-			);
-			return;
-		}//end if
+	/**
+	 * Book a `pick` operation: take the quantity off the stock slot and write
+	 * the OrderPick audit record.
+	 *
+	 * @param ScannerBatchScope   $scope The batch the operation belongs to.
+	 * @param array<string,mixed> $op    Validated client operation.
+	 *
+	 * @return void
+	 */
+	private function recordPick(ScannerBatchScope $scope, array $op): void {
+		$sku = (string)($op['sku'] ?? '');
+		$location = (string)($op['location'] ?? '');
+		$quantity = (float)($op['quantity'] ?? 0);
+		$this->mutateStock(scope: $scope, change: ['sku' => $sku, 'location' => $location, 'delta' => (-1 * $quantity)]);
 
-		if ($type === 'pick') {
-			$adjust($location, (-1 * $quantity));
+		$scope->objectService->saveObject(
+			object: [
+				'administrationId' => $scope->administrationId,
+				'sku' => $sku,
+				'location' => $location,
+				'quantity' => $quantity,
+				'orderLineId' => ($op['orderLineId'] ?? null),
+				'userId' => $scope->userId,
+				'occurredAt' => $scope->serverTimestamp,
+				'transactionId' => (string)($op['transactionId'] ?? ''),
+			],
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $scope->registerSlug, schema: 'OrderPick'))
+		);
+	}//end recordPick()
 
-			$objectService->saveObject(
-				object: [
-					'administrationId' => $administrationId,
-					'sku' => $sku,
-					'location' => $location,
-					'quantity' => $quantity,
-					'orderLineId' => ($op['orderLineId'] ?? null),
-					'userId' => $userId,
-					'occurredAt' => $serverTimestamp,
-					'transactionId' => $transactionId,
-				],
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $registerSlug, schema: 'OrderPick'))
-			);
-			return;
-		}//end if
+	/**
+	 * Book a `count` operation: write the InventoryCount audit record with the
+	 * variance against the system quantity and, when reconciling, correct
+	 * the stock slot to the physical quantity.
+	 *
+	 * @param ScannerBatchScope   $scope The batch the operation belongs to.
+	 * @param array<string,mixed> $op    Validated client operation.
+	 *
+	 * @return void
+	 */
+	private function recordCount(ScannerBatchScope $scope, array $op): void {
+		$sku = (string)($op['sku'] ?? '');
+		$location = (string)($op['location'] ?? '');
+		$physical = (float)($op['physicalQuantity'] ?? 0);
+		$reconcile = (bool)($op['reconcile'] ?? false);
+		$systemQty = $this->readSystemQuantity(scope: $scope, slot: ['sku' => $sku, 'location' => $location]);
 
-		if ($type === 'count') {
-			$physical = (float)($op['physicalQuantity'] ?? 0);
-			$reconcile = (bool)($op['reconcile'] ?? false);
-			$systemQty = $this->readSystemQuantity(scope: $scope, slot: ['sku' => $sku, 'location' => $location]);
+		$scope->objectService->saveObject(
+			object: [
+				'administrationId' => $scope->administrationId,
+				'sku' => $sku,
+				'location' => $location,
+				'systemQuantity' => $systemQty,
+				'physicalQuantity' => $physical,
+				'variance' => ($physical - $systemQty),
+				'reconciled' => $reconcile,
+				'userId' => $scope->userId,
+				'occurredAt' => $scope->serverTimestamp,
+				'transactionId' => (string)($op['transactionId'] ?? ''),
+			],
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $scope->registerSlug, schema: 'InventoryCount'))
+		);
 
-			$objectService->saveObject(
-				object: [
-					'administrationId' => $administrationId,
-					'sku' => $sku,
-					'location' => $location,
-					'systemQuantity' => $systemQty,
-					'physicalQuantity' => $physical,
-					'variance' => ($physical - $systemQty),
-					'reconciled' => $reconcile,
-					'userId' => $userId,
-					'occurredAt' => $serverTimestamp,
-					'transactionId' => $transactionId,
-				],
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $registerSlug, schema: 'InventoryCount'))
-			);
-
-			if ($reconcile === true) {
-				$adjust($location, ($physical - $systemQty));
-			}
-		}//end if
-
-	}//end applyMutation()
+		if ($reconcile === true) {
+			$this->mutateStock(scope: $scope, change: ['sku' => $sku, 'location' => $location, 'delta' => ($physical - $systemQty)]);
+		}
+	}//end recordCount()
 
 	/**
 	 * Apply a delta to the InventoryStock record for (administrationId, sku, location).
@@ -941,19 +993,31 @@ class InventoryMobileScannerService implements InventoryMobileScannerServiceInte
 			return $record;
 		}
 
-		if (is_object($record) === true && method_exists($record, 'jsonSerialize') === true) {
+		if (is_object($record) === false) {
+			return [];
+		}
+
+		return $this->objectToArray(record: $record);
+	}//end toArray()
+
+	/**
+	 * Flatten an object record: its jsonSerialize() array when it offers one,
+	 * otherwise its public properties.
+	 *
+	 * @param object $record Record returned by ObjectService::findAll().
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function objectToArray(object $record): array {
+		if (method_exists($record, 'jsonSerialize') === true) {
 			$serialised = $record->jsonSerialize();
 			if (is_array($serialised) === true) {
 				return $serialised;
 			}
 		}
 
-		if (is_object($record) === true) {
-			return (array)$record;
-		}
-
-		return [];
-	}//end toArray()
+		return (array)$record;
+	}//end objectToArray()
 
 	/**
 	 * Project an InventoryStock OR record onto the delta-row shape that the

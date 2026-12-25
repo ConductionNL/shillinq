@@ -144,13 +144,14 @@ class InvoiceGenerationService implements InvoiceGenerationServiceInterface {
 	 * @spec openspec/changes/sales-invoice-sending/specs/bookkeeping-accounts-receivable-core/spec.md#requirement-a-customer-carries-a-payment-term-and-a-delivery-method-req-sis-005
 	 */
 	private function customerTermDays(InvoiceGenerationRequest $request): int {
-		$customer = $this->findScoped(schema: 'CustomerMaster', key: ['id' => $request->customerId, 'administrationId' => $request->administrationId]);
-		$days = filter_var(($customer['paymentTermDays'] ?? null), FILTER_VALIDATE_INT, ['options' => ['min_range' => 0, 'max_range' => 365]]);
-		if ($days === false) {
-			return 30;
+		$terms = new PaymentTerm(appConfig: $this->appConfig);
+		if ($request->customerId === '') {
+			return $terms->defaultDays();
 		}
 
-		return $days;
+		$customer = $this->findScoped(schema: 'CustomerMaster', id: $request->customerId, administrationId: $request->administrationId);
+
+		return $terms->daysFor(own: ($customer['paymentTermDays'] ?? null));
 	}//end customerTermDays()
 
 	/**
@@ -244,8 +245,7 @@ class InvoiceGenerationService implements InvoiceGenerationServiceInterface {
 		$draft->expenses    = $this->loadExpenses(
 			ids: $request->expenseIds,
 			administrationId: $request->administrationId,
-			itemRefs: $request->expenseItemRefs,
-			customerId: $request->customerId
+			items: ['refs' => $request->expenseItemRefs, 'customerId' => $request->customerId]
 		);
 		$this->assertClaimsNotInvoiced(draft: $draft);
 		$draft->hoursLogged = array_sum(array_column($draft->timeEntries, 'hours'));
@@ -606,7 +606,8 @@ class InvoiceGenerationService implements InvoiceGenerationServiceInterface {
 		return $this->billingEngine->calculateUsage(
 			ratedReadings: $this->loadMeterReadings(
 				ids: $request->meterReadingIds,
-				context: ['defaultRatePlanId' => $request->usageRatePlanId, 'administrationId' => $request->administrationId]
+				defaultRatePlanId: $request->usageRatePlanId,
+				administrationId: $request->administrationId
 			),
 			expenses: $draft->expenses
 		);
@@ -623,10 +624,11 @@ class InvoiceGenerationService implements InvoiceGenerationServiceInterface {
 	private function mixedLines(InvoiceDraft $draft): array {
 		return $this->billingEngine->calculateMixed(
 			retainer: $this->retainerFor(request: $draft->request),
-			retainerMonth: substr($draft->request->toDate, 0, 7),
-			hoursLogged: $draft->hoursLogged,
-			setupFeeCents: $draft->request->fixedFeeCents,
-			setupFeeDescription: $this->notesOr(request: $draft->request, fallback: 'Setup fee'),
+			usage: ['month' => substr($draft->request->toDate, 0, 7), 'hours' => $draft->hoursLogged],
+			setupFee: [
+				'cents' => $draft->request->fixedFeeCents,
+				'description' => $this->notesOr(request: $draft->request, fallback: 'Setup fee'),
+			],
 			expenses: $draft->expenses
 		);
 	}//end mixedLines()
@@ -711,7 +713,7 @@ class InvoiceGenerationService implements InvoiceGenerationServiceInterface {
 		$entries = [];
 		$unrated = [];
 		foreach ($ids as $id) {
-			$loaded = $this->findScoped(schema: 'UrenRegistratie', key: ['id' => $id, 'administrationId' => $administrationId]);
+			$loaded = $this->findScoped(schema: 'UrenRegistratie', id: $id, administrationId: $administrationId);
 			$loaded ??= ($draft->humaniqHours[(string)$id] ?? null);
 			if ($loaded === null) {
 				continue;
@@ -723,7 +725,8 @@ class InvoiceGenerationService implements InvoiceGenerationServiceInterface {
 
 			$rate = $this->hourRate(
 				entry: ['hours' => $hours, 'date' => $date, 'resourceType' => $resourceType, 'timeEntryId' => $id] + $loaded,
-				scope: ['administrationId' => $administrationId, 'currency' => $currency, 'customerId' => $customerId, 'rateCardId' => $rateCardId]
+				rateCardId: $rateCardId,
+				scope: ['administrationId' => $administrationId, 'currency' => $currency, 'customerId' => $customerId]
 			);
 			if (isset($rate['noRate']) === true) {
 				$unrated[] = $rate['noRate'];
@@ -749,76 +752,146 @@ class InvoiceGenerationService implements InvoiceGenerationServiceInterface {
 	/**
 	 * The rate snapshot of one hour, or `noRate` with its person, date and reason.
 	 *
-	 * @param array<string,mixed>       $entry The time entry, with its `hours`, `date` and `resourceType` resolved.
-	 * @param array<string,string|null> $scope The `administrationId`, the invoice `currency`, its `customerId`, and an old `rateCardId` the request
-	 *                                         names (or null).
+	 * @param array<string,mixed> $entry      The time entry, with its `hours`, `date` and `resourceType` resolved.
+	 * @param string|null         $rateCardId An old RateCard the request names, or null.
+	 * @param array<string,string> $scope     The `administrationId`, the invoice `currency` and its `customerId`.
 	 *
 	 * @return array<string,mixed> The snapshot (`rateCents`, `currency`, `rateCardVersion`, `effectiveDate`, ...), or `['noRate' => [...]]`.
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-sales-billable-rate-per-hour/tasks.md#task-3.1
 	 */
-	private function hourRate(array $entry, array $scope): array {
-		$date = (string)$entry['date'];
-		if ($scope['rateCardId'] !== null && trim($scope['rateCardId']) !== '') {
-			$legacy = $this->rateCards->resolveRate(
-				rateCardId: $scope['rateCardId'],
-				resourceType: (string)$entry['resourceType'],
-				date: $date,
-				administrationId: $scope['administrationId']
-			);
-			if ($legacy !== null) {
-				return $legacy;
-			}
+	private function hourRate(array $entry, ?string $rateCardId, array $scope): array {
+		$request = ['rateCardId' => $rateCardId, 'administrationId' => $scope['administrationId']];
+		$rate    = ($this->legacyRate(entry: $entry, request: $request) ?? $this->overrideRate(entry: $entry, scope: $scope));
+		if ($rate !== null) {
+			return $rate;
 		}
 
-		$override = ($entry['hourlyRateOverride'] ?? null);
-		if ($override !== null && $override !== '') {
-			return [
-				'rateCents' => $this->toCents(value: $override),
-				'currency' => $scope['currency'],
-				'rateCardVersion' => 'override',
-				'effectiveDate' => $date,
-			];
-		}
-
-		$person = trim((string)($entry['personId'] ?? ''));
-		$answer = $this->billableRates->resolve(
-			hour: [
-				'personId' => $person,
-				'projectId' => (string)($entry['projectId'] ?? ''),
-				'date' => $date,
-				'hours' => (float)$entry['hours'],
-				'administrationId' => $scope['administrationId'],
-				'clientId' => $scope['customerId'],
-			]
-		);
+		$answer = $this->billableRates->resolve(hour: $this->hourOf(entry: $entry, scope: $scope));
 		if (($answer['status'] ?? '') !== BillableRateService::STATUS_RATED) {
-			if ($person === '') {
-				$person = 'time entry ' . (string)$entry['timeEntryId'];
-			}
-
-			return ['noRate' => ['person' => $person, 'date' => $date, 'reason' => (string)($answer['message'] ?? '')]];
+			return $this->noRate(entry: $entry, answer: $answer);
 		}
 
-		// A daily rate is billed per hour at the day rate over the working day.
-		$hours = (float)$entry['hours'];
-		$rateCents = Cents::fromEuros(amount: (float)$answer['rate']);
-		if ($hours > 0 && ($answer['unit'] ?? 'hourly') !== 'hourly') {
-			$rateCents = (int)round(((float)$answer['value'] * 100) / $hours);
+		return $this->ratedSnapshot(line: ($entry + ['currency' => $scope['currency']]), answer: $answer);
+	}//end hourRate()
+
+	/**
+	 * The rate an old RateCard gives the hour, or null when the request names none or it has no rate.
+	 *
+	 * @param array<string,mixed>  $entry   The time entry, with its `date` and `resourceType` resolved.
+	 * @param array<string,string> $request The `rateCardId` the request names (or null) and the `administrationId`.
+	 *
+	 * @return array<string,mixed>|null
+	 */
+	private function legacyRate(array $entry, array $request): ?array {
+		if ($request['rateCardId'] === null || trim($request['rateCardId']) === '') {
+			return null;
+		}
+
+		return $this->rateCards->resolveRate(
+			rateCardId: $request['rateCardId'],
+			resourceType: (string)$entry['resourceType'],
+			date: (string)$entry['date'],
+			administrationId: $request['administrationId']
+		);
+	}//end legacyRate()
+
+	/**
+	 * The snapshot of an hourly rate the time entry carries itself, or null.
+	 *
+	 * @param array<string,mixed>  $entry The time entry.
+	 * @param array<string,string> $scope The invoice `currency`.
+	 *
+	 * @return array<string,mixed>|null
+	 */
+	private function overrideRate(array $entry, array $scope): ?array {
+		$override = ($entry['hourlyRateOverride'] ?? null);
+		if ($override === null || $override === '') {
+			return null;
 		}
 
 		return [
-			'rateCents' => $rateCents,
+			'rateCents' => $this->toCents(value: $override),
 			'currency' => $scope['currency'],
-			'rateCardVersion' => (string)($answer['scheduleId'] ?? ''),
-			'effectiveDate' => $date,
-			'rate' => (float)$answer['rate'],
-			'unit' => (string)($answer['unit'] ?? 'hourly'),
-			'tier' => (string)($answer['tier'] ?? ''),
-			'scheduleId' => (string)($answer['scheduleId'] ?? ''),
-			'rateRecordId' => (string)($answer['recordId'] ?? ''),
+			'rateCardVersion' => 'override',
+			'effectiveDate' => (string)$entry['date'],
 		];
-	}//end hourRate()
+	}//end overrideRate()
+
+	/**
+	 * The hour the billable rate service is asked to price.
+	 *
+	 * @param array<string,mixed>  $entry The time entry.
+	 * @param array<string,string> $scope The `administrationId` and the invoice's `customerId`.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function hourOf(array $entry, array $scope): array {
+		return [
+			'personId' => trim((string)($entry['personId'] ?? '')),
+			'projectId' => (string)($entry['projectId'] ?? ''),
+			'date' => (string)$entry['date'],
+			'hours' => (float)$entry['hours'],
+			'administrationId' => $scope['administrationId'],
+			'clientId' => $scope['customerId'],
+		];
+	}//end hourOf()
+
+	/**
+	 * The `noRate` answer: the person (or the time entry), the date and the reason.
+	 *
+	 * @param array<string,mixed> $entry  The time entry.
+	 * @param array<string,mixed> $answer What the billable rate service said.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function noRate(array $entry, array $answer): array {
+		$person = trim((string)($entry['personId'] ?? ''));
+		if ($person === '') {
+			$person = 'time entry ' . (string)$entry['timeEntryId'];
+		}
+
+		return ['noRate' => ['person' => $person, 'date' => (string)$entry['date'], 'reason' => (string)($answer['message'] ?? '')]];
+	}//end noRate()
+
+	/**
+	 * The snapshot of a rate the billable rate service found.
+	 *
+	 * @param array<string,mixed> $line   The time entry with the invoice `currency`.
+	 * @param array<string,mixed> $answer What the billable rate service said.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function ratedSnapshot(array $line, array $answer): array {
+		$answer += ['scheduleId' => '', 'unit' => 'hourly', 'tier' => '', 'recordId' => ''];
+		return [
+			'rateCents' => $this->perHourCents(hours: (float)$line['hours'], answer: $answer),
+			'currency' => $line['currency'],
+			'rateCardVersion' => (string)$answer['scheduleId'],
+			'effectiveDate' => (string)$line['date'],
+			'rate' => (float)$answer['rate'],
+			'unit' => (string)$answer['unit'],
+			'tier' => (string)$answer['tier'],
+			'scheduleId' => (string)$answer['scheduleId'],
+			'rateRecordId' => (string)$answer['recordId'],
+		];
+	}//end ratedSnapshot()
+
+	/**
+	 * The rate in cents per hour; a daily rate is billed per hour at the day rate over the hours.
+	 *
+	 * @param float               $hours  The hours of the time entry.
+	 * @param array<string,mixed> $answer What the billable rate service said, with its `unit` defaulted.
+	 *
+	 * @return int
+	 */
+	private function perHourCents(float $hours, array $answer): int {
+		if ($hours > 0 && $answer['unit'] !== 'hourly') {
+			return (int)round(((float)$answer['value'] * 100) / $hours);
+		}
+
+		return Cents::fromEuros(amount: (float)$answer['rate']);
+	}//end perHourCents()
 
 	/**
 	 * The resource type a time entry is billed as.
@@ -847,27 +920,26 @@ class InvoiceGenerationService implements InvoiceGenerationServiceInterface {
 	 *
 	 * @param array<int,string> $ids ExpenseClaimEntry ids.
 	 * @param string $administrationId Caller's server-resolved administration scope.
-	 * @param array<int,array{schema:string,id:string,disbursement:bool}> $itemRefs Ticked pass-through items.
-	 * @param string $customerId The invoiced customer.
+	 * @param array{refs:array<int,array{schema:string,id:string,disbursement:bool}>,customerId:string} $items Pass-through items, customer.
 	 *
 	 * @return array<int,array<string,mixed>>
 	 *
 	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
 	 * @spec openspec/changes/archive/2026-11-25-sales-time-and-expense-billing/tasks.md#task-3.1
 	 */
-	private function loadExpenses(array $ids, string $administrationId, array $itemRefs = [], string $customerId = ''): array {
-		$items = [];
-		if ($itemRefs !== []) {
-			$items = $this->passThrough->expenseRows(refs: $itemRefs, administrationId: $administrationId, customerId: $customerId);
+	private function loadExpenses(array $ids, string $administrationId, array $items = ['refs' => [], 'customerId' => '']): array {
+		$passThrough = [];
+		if ($items['refs'] !== []) {
+			$passThrough = $this->passThrough->expenseRows(refs: $items['refs'], administrationId: $administrationId, customerId: $items['customerId']);
 		}
 
 		if (count($ids) === 0) {
-			return $items;
+			return $passThrough;
 		}
 
 		$rows = [];
 		foreach ($ids as $id) {
-			$loaded = $this->findScoped(schema: 'ExpenseClaimEntry', key: ['id' => $id, 'administrationId' => $administrationId]);
+			$loaded = $this->findScoped(schema: 'ExpenseClaimEntry', id: $id, administrationId: $administrationId);
 			if ($loaded === null) {
 				continue;
 			}
@@ -880,7 +952,7 @@ class InvoiceGenerationService implements InvoiceGenerationServiceInterface {
 			];
 		}//end foreach
 
-		return array_merge($rows, $items);
+		return array_merge($rows, $passThrough);
 	}//end loadExpenses()
 
 	/**
@@ -898,22 +970,22 @@ class InvoiceGenerationService implements InvoiceGenerationServiceInterface {
 	 * unknown id (REQ-001).
 	 *
 	 * @param array<int,string> $ids MeterReading ids.
-	 * @param array{defaultRatePlanId: string|null, administrationId: string} $context Fallback UsageRatePlan id and the caller's server-resolved
-	 *                                                                                 administration scope.
+	 * @param string|null $defaultRatePlanId Fallback UsageRatePlan id.
+	 * @param string $administrationId Caller's server-resolved administration scope.
 	 *
 	 * @return array<int,array<string,mixed>>
 	 *
 	 * @spec openspec/specs/usage-metered-billing/spec.md
 	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
 	 */
-	private function loadMeterReadings(array $ids, array $context): array {
+	private function loadMeterReadings(array $ids, ?string $defaultRatePlanId, string $administrationId): array {
 		if (count($ids) === 0) {
 			return [];
 		}
 
 		$rated = [];
 		foreach ($ids as $id) {
-			$line = $this->rateMeterReading(id: $id, context: $context);
+			$line = $this->rateMeterReading(id: $id, defaultRatePlanId: $defaultRatePlanId, administrationId: $administrationId);
 			if ($line === null) {
 				continue;
 			}
@@ -927,29 +999,29 @@ class InvoiceGenerationService implements InvoiceGenerationServiceInterface {
 	/**
 	 * Load one meter reading and rate it against its UsageRatePlan.
 	 *
-	 * @param string $id The MeterReading id.
-	 * @param array{defaultRatePlanId: string|null, administrationId: string} $context Fallback UsageRatePlan id and the caller's server-resolved
-	 *                                                                                 administration scope.
+	 * @param string              $id                The MeterReading id.
+	 * @param string|null         $defaultRatePlanId Fallback UsageRatePlan id.
+	 * @param string              $administrationId  Caller's server-resolved administration scope.
 	 *
 	 * @return array<string,mixed>|null The rated line, or null when the reading is not found or (logged) has no usable plan.
 	 *
 	 * @spec openspec/specs/usage-metered-billing/spec.md
 	 */
-	private function rateMeterReading(string $id, array $context): array|null {
-		$reading = $this->findScoped(schema: 'MeterReading', key: ['id' => $id, 'administrationId' => $context['administrationId']]);
+	private function rateMeterReading(string $id, string|null $defaultRatePlanId, string $administrationId): array|null {
+		$reading = $this->findScoped(schema: 'MeterReading', id: $id, administrationId: $administrationId);
 		if ($reading === null) {
 			return null;
 		}
 
 		$this->billedReadings->assertBillable(reading: $reading, id: $id);
 
-		$planId = (string)($reading['ratePlanId'] ?? ($context['defaultRatePlanId'] ?? ''));
+		$planId = (string)($reading['ratePlanId'] ?? ($defaultRatePlanId ?? ''));
 		if ($planId === '') {
 			$this->logger->warning(sprintf('MeterReading %s has no ratePlanId; skipping.', $id));
 			return null;
 		}
 
-		$plan = $this->findScoped(schema: 'UsageRatePlan', key: ['id' => $planId, 'administrationId' => $context['administrationId']]);
+		$plan = $this->findScoped(schema: 'UsageRatePlan', id: $planId, administrationId: $administrationId);
 		if ($plan === null) {
 			$this->logger->warning(sprintf('UsageRatePlan %s not found for MeterReading %s; skipping.', $planId, $id));
 			return null;
@@ -958,7 +1030,7 @@ class InvoiceGenerationService implements InvoiceGenerationServiceInterface {
 		$quantity = (float)($reading['quantity'] ?? 0.0);
 		$priced = $this->usageRating->rate(quantity: $quantity, plan: $plan);
 
-		$description = $this->meterDescription(reading: $reading, plan: $plan);
+		$description = $this->meterDescription(reading: $reading, plan: $plan, quantity: $quantity);
 
 		return [
 			'readingId' => $id,
@@ -980,15 +1052,15 @@ class InvoiceGenerationService implements InvoiceGenerationServiceInterface {
 	/**
 	 * The reading's own description, or one built from the plan name, quantity and unit.
 	 *
-	 * @param array<string,mixed> $reading The MeterReading record, with its read quantity.
-	 * @param array<string,mixed> $plan    The UsageRatePlan.
+	 * @param array<string,mixed> $reading  The MeterReading record.
+	 * @param array<string,mixed> $plan     The UsageRatePlan.
+	 * @param float               $quantity The read quantity.
 	 *
 	 * @return string The description.
 	 *
 	 * @spec openspec/specs/usage-metered-billing/spec.md
 	 */
-	private function meterDescription(array $reading, array $plan): string {
-		$quantity = (float)($reading['quantity'] ?? 0.0);
+	private function meterDescription(array $reading, array $plan, float $quantity): string {
 		$description = (string)($reading['description'] ?? '');
 		if ($description === '') {
 			$description = sprintf(
@@ -1019,7 +1091,7 @@ class InvoiceGenerationService implements InvoiceGenerationServiceInterface {
 	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
 	 */
 	private function loadMilestone(string $milestoneId, string $administrationId): array {
-		$loaded = $this->findScoped(schema: 'Milestone', key: ['id' => $milestoneId, 'administrationId' => $administrationId]);
+		$loaded = $this->findScoped(schema: 'Milestone', id: $milestoneId, administrationId: $administrationId);
 		if ($loaded === null) {
 			return [
 				'milestoneId' => $milestoneId,
@@ -1106,7 +1178,7 @@ class InvoiceGenerationService implements InvoiceGenerationServiceInterface {
 	 * @spec openspec/changes/archive/2026-11-24-sales-invoice-document/tasks.md#task-3.1
 	 */
 	private function invoiceCurrency(InvoiceGenerationRequest $request): string {
-		$customer = $this->findScoped(schema: 'CustomerMaster', key: ['id' => $request->customerId, 'administrationId' => $request->administrationId]);
+		$customer = $this->findScoped(schema: 'CustomerMaster', id: $request->customerId, administrationId: $request->administrationId);
 		$currency = strtoupper(trim((string)($customer['currency'] ?? '')));
 		if ($currency !== '') {
 			return $currency;
@@ -1167,21 +1239,22 @@ class InvoiceGenerationService implements InvoiceGenerationServiceInterface {
 	 * existing "skip / fall back to stub" convention for a missing id.
 	 *
 	 * @param string $schema Schema slug.
-	 * @param array{id: string, administrationId: string} $key The record id and the caller's server-resolved administration scope.
+	 * @param string $id Record id.
+	 * @param string $administrationId Caller's server-resolved administration scope.
 	 *
 	 * @return array<string,mixed>|null
 	 *
 	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
 	 */
-	private function findScoped(string $schema, array $key): ?array {
+	private function findScoped(string $schema, string $id, string $administrationId): ?array {
 		try {
 			$scoped = $this->objectService->setRegister($this->register())->setSchema($schema);
-			$record = ObjectIdentifier::findOne(scoped: $scoped, id: $key['id']);
+			$record = ObjectIdentifier::findOne(scoped: $scoped, id: $id);
 		} catch (\Throwable $e) {
 			return null;
 		}
 
-		if ($record === null || (string)($record['administrationId'] ?? '') !== $key['administrationId']) {
+		if ($record === null || (string)($record['administrationId'] ?? '') !== $administrationId) {
 			return null;
 		}
 

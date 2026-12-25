@@ -687,8 +687,7 @@ final class MultiPoConsolidationServiceTest extends TestCase {
 			administrationId: 'adm-1',
 			invoiceId: 'inv-1',
 			invoiceLineNumber: 1,
-			chosenPoLineId: 'pol-2',
-			chosenGrnLineId: 'grl-2'
+			chosen: ['poLineId' => 'pol-2', 'grnLineId' => 'grl-2']
 		);
 
 		self::assertSame('inv-1', $match['invoiceId']);
@@ -731,8 +730,7 @@ final class MultiPoConsolidationServiceTest extends TestCase {
 			invoiceId: 'inv-1',
 			invoiceLineNumber: 1,
 			// pol-other belongs to supplier sup-2 — never in candidate set.
-			chosenPoLineId: 'pol-other',
-			chosenGrnLineId: ''
+			chosen: ['poLineId' => 'pol-other', 'grnLineId' => '']
 		);
 
 	}//end testDisambiguateRejectsForgedChoice()
@@ -756,8 +754,7 @@ final class MultiPoConsolidationServiceTest extends TestCase {
 			administrationId: 'adm-2',
 			invoiceId: 'inv-1',
 			invoiceLineNumber: 1,
-			chosenPoLineId: 'pol-1',
-			chosenGrnLineId: 'grl-1'
+			chosen: ['poLineId' => 'pol-1', 'grnLineId' => 'grl-1']
 		);
 
 	}//end testDisambiguateRejectsCrossTenantAccess()
@@ -841,8 +838,7 @@ final class MultiPoConsolidationServiceTest extends TestCase {
 			administrationId: 'adm-1',
 			invoiceId: 'inv-1',
 			invoiceLineNumber: 1,
-			chosenPoLineId: 'pol-2',
-			chosenGrnLineId: 'grl-2'
+			chosen: ['poLineId' => 'pol-2', 'grnLineId' => 'grl-2']
 		);
 
 		$invoiceSaves = array_values(
@@ -939,8 +935,7 @@ final class MultiPoConsolidationServiceTest extends TestCase {
 			administrationId: 'adm-1',
 			invoiceId: 'inv-1',
 			invoiceLineNumber: 1,
-			chosenPoLineId: 'pol-2',
-			chosenGrnLineId: 'grl-2'
+			chosen: ['poLineId' => 'pol-2', 'grnLineId' => 'grl-2']
 		);
 
 		self::assertSame('system', $match['disambiguationChoice']['chosenBy']);

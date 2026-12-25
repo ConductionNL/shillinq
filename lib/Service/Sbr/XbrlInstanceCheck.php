@@ -72,24 +72,58 @@ class XbrlInstanceCheck implements XbrlInstanceCheckInterface {
 	 * @spec openspec/changes/archive/2026-11-30-tax-digipoort-filing/tasks.md#task-2.1
 	 */
 	public function problems(array $instance, ?array $taxonomy): array {
-		$problems   = [];
-		$entryPoint = trim((string) ($instance['entryPoint'] ?? ''));
-		$start      = trim((string) ($instance['reportingPeriodStart'] ?? ''));
-		$end        = trim((string) ($instance['reportingPeriodEnd'] ?? ''));
-		if ($start === '' || $end === '') {
-			$problems[] = $this->l10n->t('The reporting period is missing.');
-		}
-
-		if ($taxonomy === null) {
-			$problems[] = $this->l10n->t('No taxonomy is effective for this period that carries the entry point %s.', [$entryPoint]);
-		}
-
+		$problems = $this->headerProblems(instance: $instance, taxonomy: $taxonomy);
 		$document = self::document(xml: (string) ($instance['instanceXml'] ?? ''));
 		if ($document === null) {
 			$problems[] = $this->l10n->t('The instance has no valid XBRL document.');
 			return $problems;
 		}
 
+		$problems = array_merge($problems, $this->documentProblems(document: $document));
+		if ($taxonomy === null) {
+			return $problems;
+		}
+
+		$requirement = ['taxonomy' => $taxonomy, 'entryPoint' => trim((string) ($instance['entryPoint'] ?? ''))];
+		$facts       = self::facts(document: $document);
+		$problems    = array_merge($problems, $this->conceptProblems(facts: $facts, requirement: $requirement));
+
+		return array_merge($problems, $this->summationProblems(facts: $facts, requirement: $requirement));
+	}//end problems()
+
+	/**
+	 * What is missing before the document is read: the period and the taxonomy.
+	 *
+	 * @param array<string, mixed>      $instance The XbrlInstance.
+	 * @param array<string, mixed>|null $taxonomy The taxonomy effective for its period and entry point, or null.
+	 *
+	 * @return list<string> One sentence per failing item.
+	 */
+	private function headerProblems(array $instance, ?array $taxonomy): array {
+		$problems = [];
+		$start    = trim((string) ($instance['reportingPeriodStart'] ?? ''));
+		$end      = trim((string) ($instance['reportingPeriodEnd'] ?? ''));
+		if ($start === '' || $end === '') {
+			$problems[] = $this->l10n->t('The reporting period is missing.');
+		}
+
+		if ($taxonomy === null) {
+			$entryPoint = trim((string) ($instance['entryPoint'] ?? ''));
+			$problems[] = $this->l10n->t('No taxonomy is effective for this period that carries the entry point %s.', [$entryPoint]);
+		}
+
+		return $problems;
+	}//end headerProblems()
+
+	/**
+	 * What is missing from the XBRL document itself: the entity identifier and a period.
+	 *
+	 * @param DOMDocument $document The parsed instance.
+	 *
+	 * @return list<string> One sentence per failing item.
+	 */
+	private function documentProblems(DOMDocument $document): array {
+		$problems = [];
 		if (self::hasText(document: $document, localName: 'identifier') === false) {
 			$problems[] = $this->l10n->t('The entity identifier is missing.');
 		}
@@ -98,18 +132,39 @@ class XbrlInstanceCheck implements XbrlInstanceCheckInterface {
 			$problems[] = $this->l10n->t('The instance names no period in its context.');
 		}
 
-		if ($taxonomy === null) {
-			return $problems;
-		}
+		return $problems;
+	}//end documentProblems()
 
-		$facts = self::facts(document: $document);
-		foreach (self::requiredConcepts(taxonomy: $taxonomy, entryPoint: $entryPoint) as $concept) {
+	/**
+	 * The required concepts the facts lack.
+	 *
+	 * @param array<string, mixed> $facts       The facts of the instance.
+	 * @param array<string, mixed> $requirement The `taxonomy` record and the `entryPoint`.
+	 *
+	 * @return list<string> One sentence per missing concept.
+	 */
+	private function conceptProblems(array $facts, array $requirement): array {
+		$problems = [];
+		foreach (self::requiredConcepts(taxonomy: $requirement['taxonomy'], entryPoint: $requirement['entryPoint']) as $concept) {
 			if (self::factValue(facts: $facts, concept: $concept) === null) {
 				$problems[] = $this->l10n->t('The required concept %s is missing.', [$concept]);
 			}
 		}
 
-		foreach (self::summations(taxonomy: $taxonomy, entryPoint: $entryPoint) as $summation) {
+		return $problems;
+	}//end conceptProblems()
+
+	/**
+	 * The summations whose parts do not add up to their total in the facts.
+	 *
+	 * @param array<string, mixed> $facts       The facts of the instance.
+	 * @param array<string, mixed> $requirement The `taxonomy` record and the `entryPoint`.
+	 *
+	 * @return list<string> One sentence per failing summation.
+	 */
+	private function summationProblems(array $facts, array $requirement): array {
+		$problems = [];
+		foreach (self::summations(taxonomy: $requirement['taxonomy'], entryPoint: $requirement['entryPoint']) as $summation) {
 			$problem = $this->summationProblem(facts: $facts, total: $summation['total'], parts: $summation['parts']);
 			if ($problem !== null) {
 				$problems[] = $problem;
@@ -117,7 +172,7 @@ class XbrlInstanceCheck implements XbrlInstanceCheckInterface {
 		}
 
 		return $problems;
-	}//end problems()
+	}//end summationProblems()
 
 	/**
 	 * The concepts a taxonomy record requires for an entry point.
@@ -163,21 +218,38 @@ class XbrlInstanceCheck implements XbrlInstanceCheckInterface {
 
 		$out = [];
 		foreach ($declared as $summation) {
-			if (is_array($summation) === false || ($summation['entryPoint'] ?? '') !== $entryPoint) {
-				continue;
-			}
-
-			$total = trim((string) ($summation['total'] ?? ''));
-			$parts = array_values(
-				array_filter((array) ($summation['parts'] ?? []), static fn (mixed $part): bool => is_string($part) === true && trim($part) !== '')
-			);
-			if ($total !== '' && $parts !== []) {
-				$out[] = ['total' => $total, 'parts' => $parts];
+			$entry = self::summationEntry(summation: $summation, entryPoint: $entryPoint);
+			if ($entry !== null) {
+				$out[] = $entry;
 			}
 		}
 
 		return $out;
 	}//end summations()
+
+	/**
+	 * One declared summation as a total with its parts, null when it is for another entry point or incomplete.
+	 *
+	 * @param mixed  $summation  The declared summation.
+	 * @param string $entryPoint The entry point being checked.
+	 *
+	 * @return array{total: string, parts: list<string>}|null The entry.
+	 */
+	private static function summationEntry(mixed $summation, string $entryPoint): ?array {
+		if (is_array($summation) === false || ($summation['entryPoint'] ?? '') !== $entryPoint) {
+			return null;
+		}
+
+		$total = trim((string) ($summation['total'] ?? ''));
+		$parts = array_values(
+			array_filter((array) ($summation['parts'] ?? []), static fn (mixed $part): bool => is_string($part) === true && trim($part) !== '')
+		);
+		if ($total === '' || $parts === []) {
+			return null;
+		}
+
+		return ['total' => $total, 'parts' => $parts];
+	}//end summationEntry()
 
 	/**
 	 * Why a total does not add up, or null when it does or is not reported.
@@ -194,14 +266,7 @@ class XbrlInstanceCheck implements XbrlInstanceCheckInterface {
 			return null;
 		}
 
-		$sum = 0.0;
-		foreach ($parts as $part) {
-			$value = self::factValue(facts: $facts, concept: $part);
-			if ($value !== null && is_numeric($value) === true) {
-				$sum += (float) $value;
-			}
-		}
-
+		$sum = self::sumOfParts(facts: $facts, parts: $parts);
 		if (abs((float) $reported - $sum) <= self::TOLERANCE) {
 			return null;
 		}
@@ -211,6 +276,26 @@ class XbrlInstanceCheck implements XbrlInstanceCheckInterface {
 			[$total, $reported, implode(', ', $parts), self::number(value: $sum)]
 		);
 	}//end summationProblem()
+
+	/**
+	 * The sum of the numeric facts of the part concepts.
+	 *
+	 * @param array<string, string> $facts The facts, by element name.
+	 * @param list<string>          $parts The part concepts.
+	 *
+	 * @return float The sum.
+	 */
+	private static function sumOfParts(array $facts, array $parts): float {
+		$sum = 0.0;
+		foreach ($parts as $part) {
+			$value = self::factValue(facts: $facts, concept: $part);
+			if ($value !== null && is_numeric($value) === true) {
+				$sum += (float) $value;
+			}
+		}
+
+		return $sum;
+	}//end sumOfParts()
 
 	/**
 	 * A parsed XBRL document, or null when the text is no XML.

@@ -132,22 +132,24 @@ class CommitmentGuard {
 			return true;
 		}
 
-		return $this->eachMilestoneWithinTerm(commitment: $commitment, milestones: $milestones, start: $start, end: $end);
+		return $this->eachMilestoneWithinTerm(commitment: $commitment, term: ['milestones' => $milestones, 'start' => $start, 'end' => $end]);
 	}//end milestonesWithinTerm()
 
 	/**
 	 * Whether every milestone falls within [start, end]; the first one outside is logged.
 	 *
 	 * @param array<string, mixed> $commitment Commitment object array.
-	 * @param array<mixed> $milestones The planned milestones.
-	 * @param int $start The term start (epoch).
-	 * @param int $end The term end (epoch).
+	 * @param array<string, mixed> $term       Keys: milestones (the planned milestones), start and end (the term, epoch).
 	 *
 	 * @return bool True when all milestone dates are in range.
 	 */
-	private function eachMilestoneWithinTerm(array $commitment, array $milestones, int $start, int $end): bool {
+	private function eachMilestoneWithinTerm(array $commitment, array $term): bool {
+		$milestones = (array)$term['milestones'];
+		$start      = (int)$term['start'];
+		$end        = (int)$term['end'];
 		foreach ($milestones as $milestone) {
-			if ($this->isMilestoneOutOfTerm(commitment: $commitment, milestone: $milestone, start: $start, end: $end) === true) {
+			$check = ['milestone' => $milestone, 'start' => $start, 'end' => $end];
+			if ($this->isMilestoneOutOfTerm(commitment: $commitment, check: $check) === true) {
 				return false;
 			}
 		}
@@ -160,13 +162,14 @@ class CommitmentGuard {
 	 * A milestone that is not an array is not checked.
 	 *
 	 * @param array<string, mixed> $commitment Commitment object array.
-	 * @param mixed $milestone The milestone.
-	 * @param int $start The term start (epoch).
-	 * @param int $end The term end (epoch).
+	 * @param array<string, mixed> $check      Keys: milestone (the milestone), start and end (the term, epoch).
 	 *
 	 * @return bool True when the milestone denies activation.
 	 */
-	private function isMilestoneOutOfTerm(array $commitment, mixed $milestone, int $start, int $end): bool {
+	private function isMilestoneOutOfTerm(array $commitment, array $check): bool {
+		$milestone = $check['milestone'];
+		$start     = (int)$check['start'];
+		$end       = (int)$check['end'];
 		if (is_array($milestone) === false) {
 			return false;
 		}

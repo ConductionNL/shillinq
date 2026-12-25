@@ -151,15 +151,13 @@ final class ProfitLossReportGenerator extends AbstractStatementReportGenerator {
 		$run->section->addTextBreak(1);
 		$this->addHeading($run->section, 'Resultaat');
 		$this->addAmountTable(
-			$run->section,
-			'Resultaatbepaling',
-			'Bedrag',
-			[
+			section: $run->section,
+			heads: ['Resultaatbepaling', 'Bedrag'],
+			lines: [
 				['label' => 'Totaal opbrengsten', 'amount' => $run->creditTotal],
 				['label' => 'Totaal kosten', 'amount' => (-1 * $run->debitTotal)],
 			],
-			['label' => ($result >= 0.0 ? 'Resultaat (winst)' : 'Resultaat (verlies)'), 'amount' => $result],
-			$run->currency
+			footer: ['total' => ['label' => ($result >= 0.0 ? 'Resultaat (winst)' : 'Resultaat (verlies)'), 'amount' => $result], 'currency' => $run->currency]
 		);
 	}//end addResult()
 

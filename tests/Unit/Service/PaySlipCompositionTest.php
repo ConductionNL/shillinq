@@ -81,7 +81,11 @@ final class PaySlipCompositionTest extends TestCase {
 		);
 		$os->seed(
 			schema: 'LoonStrook',
-			rows: [['employeeId' => 'wn-1', 'fiscalPay' => 3000.5, 'holidayDaysAccrual' => ['opgebouwdEuro' => 336.0], 'administrationId' => 'adm-1']]
+			rows: [
+				['employeeId' => 'wn-1', 'fiscalPay' => 3000.5, 'holidayDaysAccrual' => ['opgebouwdEuro' => 336.0], 'administrationId' => 'adm-1'],
+				// Another employee's payslip never counts towards wn-1's year-to-date totals.
+				['employeeId' => 'wn-2', 'fiscalPay' => 1000.0, 'holidayDaysAccrual' => ['opgebouwdEuro' => 80.0], 'administrationId' => 'adm-1'],
+			]
 		);
 		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn('shillinq');

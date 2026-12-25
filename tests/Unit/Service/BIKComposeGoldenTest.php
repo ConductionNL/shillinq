@@ -48,47 +48,29 @@ final class BIKComposeGoldenTest extends TestCase {
 		$records['b2b-table'] = $calc->compose(
 			invoiceId: 'inv-1',
 			administrationId: 'adm-1',
-			partyType: 'B2B',
-			principal: 8400.00,
-			effectiveDate: new DateTimeImmutable('2026-05-30'),
-			calculatedOn: new DateTimeImmutable('2026-06-21')
+			accrual: ['partyType' => 'B2B', 'principal' => 8400.00, 'effectiveDate' => new DateTimeImmutable('2026-05-30'), 'calculatedOn' => new DateTimeImmutable('2026-06-21')]
 		);
 		$records['b2c-boundary'] = $calc->compose(
 			invoiceId: 'inv-2',
 			administrationId: 'adm-1',
-			partyType: 'B2C',
-			principal: 10000.00,
-			effectiveDate: new DateTimeImmutable('2025-12-17'),
-			calculatedOn: new DateTimeImmutable('2026-01-16')
+			accrual: ['partyType' => 'B2C', 'principal' => 10000.00, 'effectiveDate' => new DateTimeImmutable('2025-12-17'), 'calculatedOn' => new DateTimeImmutable('2026-01-16')]
 		);
 		$records['b2c-override-vat'] = $calc->compose(
 			invoiceId: 'inv-3',
 			administrationId: 'adm-2',
-			partyType: 'B2C',
-			principal: 820.00,
-			effectiveDate: new DateTimeImmutable('2026-05-30'),
-			calculatedOn: new DateTimeImmutable('2026-06-30'),
-			rateB2B: 0.5,
-			rateB2C: 0.07,
-			vatOffsettable: false
+			accrual: ['partyType' => 'B2C', 'principal' => 820.00, 'effectiveDate' => new DateTimeImmutable('2026-05-30'), 'calculatedOn' => new DateTimeImmutable('2026-06-30'), 'rateB2B' => 0.5, 'rateB2C' => 0.07],
+			vat: ['offsettable' => false]
 		);
 		$records['government-b2b-override'] = $calc->compose(
 			invoiceId: 'inv-4',
 			administrationId: 'adm-2',
-			partyType: 'GOVERNMENT',
-			principal: 250000.00,
-			effectiveDate: new DateTimeImmutable('2024-11-01'),
-			calculatedOn: new DateTimeImmutable('2026-02-01'),
-			rateB2B: 0.12,
-			vatPercentage: 0.09
+			accrual: ['partyType' => 'GOVERNMENT', 'principal' => 250000.00, 'effectiveDate' => new DateTimeImmutable('2024-11-01'), 'calculatedOn' => new DateTimeImmutable('2026-02-01'), 'rateB2B' => 0.12],
+			vat: ['percentage' => 0.09]
 		);
 		$records['same-day'] = $calc->compose(
 			invoiceId: 'inv-5',
 			administrationId: 'adm-1',
-			partyType: 'B2B',
-			principal: 0.0,
-			effectiveDate: new DateTimeImmutable('2026-03-01'),
-			calculatedOn: new DateTimeImmutable('2026-03-01')
+			accrual: ['partyType' => 'B2B', 'principal' => 0.0, 'effectiveDate' => new DateTimeImmutable('2026-03-01'), 'calculatedOn' => new DateTimeImmutable('2026-03-01')]
 		);
 
 		return $records;
@@ -122,10 +104,7 @@ final class BIKComposeGoldenTest extends TestCase {
 				$calc->compose(
 					invoiceId: 'inv-x',
 					administrationId: 'adm-1',
-					partyType: 'B2B',
-					principal: $principal,
-					effectiveDate: new DateTimeImmutable('2026-05-01'),
-					calculatedOn: new DateTimeImmutable($on)
+					accrual: ['partyType' => 'B2B', 'principal' => $principal, 'effectiveDate' => new DateTimeImmutable('2026-05-01'), 'calculatedOn' => new DateTimeImmutable($on)]
 				);
 				self::fail('expected a refusal');
 			} catch (InvalidArgumentException $e) {

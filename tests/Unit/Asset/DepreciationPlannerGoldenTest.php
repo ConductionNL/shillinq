@@ -26,6 +26,7 @@ namespace OCA\Shillinq\Tests\Unit\Asset;
 
 use DomainException;
 use OCA\Shillinq\Service\Asset\DepreciationPlanner;
+use OCA\Shillinq\Service\Asset\DepreciationPlanRun;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -46,16 +47,16 @@ class DepreciationPlannerGoldenTest extends TestCase {
 	private static function plans(): array {
 		$planner = new DepreciationPlanner();
 		$out = [
-			'linear-rounding' => $planner->plan('2026-11', 100000, 1000, 7, 'linear'),
-			'units' => $planner->plan('2026-01', 5000, 0, 3, 'units-of-production'),
-			'degressive' => $planner->plan('2025-12', 120000, 20000, 5, 'degressive', 0.3),
-			'degressive-exhausted' => $planner->plan('2026-02', 1000, 990, 4, 'degressive', 0.9),
-			'below-residual' => $planner->plan('2026-02', 500, 900, 2, 'linear'),
-			'one-month' => $planner->plan('2026-02', 999, 0, 1, 'degressive', 0.1),
+			'linear-rounding' => $planner->plan(new DepreciationPlanRun('2026-11', 100000, 1000, 7, 'linear')),
+			'units' => $planner->plan(new DepreciationPlanRun('2026-01', 5000, 0, 3, 'units-of-production')),
+			'degressive' => $planner->plan(new DepreciationPlanRun('2025-12', 120000, 20000, 5, 'degressive', 0.3)),
+			'degressive-exhausted' => $planner->plan(new DepreciationPlanRun('2026-02', 1000, 990, 4, 'degressive', 0.9)),
+			'below-residual' => $planner->plan(new DepreciationPlanRun('2026-02', 500, 900, 2, 'linear')),
+			'one-month' => $planner->plan(new DepreciationPlanRun('2026-02', 999, 0, 1, 'degressive', 0.1)),
 		];
 		foreach ([['2026-01', 'sum-of-years', 3, 0.0], ['2026-01', 'linear', 0, 0.0], ['2026-01', 'degressive', 3, 0.0], ['26-1', 'linear', 3, 0.0]] as [$from, $method, $months, $rate]) {
 			try {
-				$planner->plan($from, 1000, 0, $months, $method, $rate);
+				$planner->plan(new DepreciationPlanRun($from, 1000, 0, $months, $method, $rate));
 				$out['refusals'][] = 'none';
 			} catch (DomainException $e) {
 				$out['refusals'][] = $e->getMessage();

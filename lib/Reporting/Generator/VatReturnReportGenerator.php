@@ -196,13 +196,13 @@ final class VatReturnReportGenerator implements ReportGeneratorInterface {
 	 */
 	private function writeBoxes(XMLWriter $writer, array $boxes): void {
 		foreach (self::BOX_LABELS as $box => $label) {
-			$this->writeRubriek($writer, $box, $label, ($boxes[$box]['base'] ?? 0), ($boxes[$box]['vat'] ?? 0));
+			$this->writeRubriek($writer, $box, $label, ['base' => ($boxes[$box]['base'] ?? 0), 'vat' => ($boxes[$box]['vat'] ?? 0)]);
 		}
 
 		// A box of an operator-added tariff that is not on the form keeps its own code.
 		foreach ($boxes as $box => $amounts) {
 			if (isset(self::BOX_LABELS[$box]) === false && $box !== self::INPUT_VAT_BOX) {
-				$this->writeRubriek($writer, $box, 'Rubriek ' . $box, $amounts['base'], $amounts['vat']);
+				$this->writeRubriek($writer, $box, 'Rubriek ' . $box, ['base' => $amounts['base'], 'vat' => $amounts['vat']]);
 			}
 		}
 
@@ -225,9 +225,9 @@ final class VatReturnReportGenerator implements ReportGeneratorInterface {
 		}
 
 		$deductibleCt = ($boxes[self::INPUT_VAT_BOX]['vat'] ?? 0);
-		$this->writeRubriek($writer, '5a', 'Verschuldigde omzetbelasting', null, $owedCt);
-		$this->writeRubriek($writer, self::INPUT_VAT_BOX, 'Voorbelasting', null, $deductibleCt);
-		$this->writeRubriek($writer, '5g', 'Totaal te betalen / terug te vragen', null, ($owedCt - $deductibleCt));
+		$this->writeRubriek($writer, '5a', 'Verschuldigde omzetbelasting', ['base' => null, 'vat' => $owedCt]);
+		$this->writeRubriek($writer, self::INPUT_VAT_BOX, 'Voorbelasting', ['base' => null, 'vat' => $deductibleCt]);
+		$this->writeRubriek($writer, '5g', 'Totaal te betalen / terug te vragen', ['base' => null, 'vat' => ($owedCt - $deductibleCt)]);
 
 	}//end writeTotals()
 
@@ -249,10 +249,7 @@ final class VatReturnReportGenerator implements ReportGeneratorInterface {
 
 		$draft = null;
 		foreach ($this->loadAll('BtwAangifte', $this->administrationFilter($context)) as $vatReturn) {
-			if ((string)($vatReturn['period'] ?? '') !== $wanted['period']
-				|| (int)($vatReturn['periodYear'] ?? 0) !== $wanted['year']
-				|| ($wanted['period'] !== 'year' && (int)($vatReturn['periodNumber'] ?? 0) !== $wanted['number'])
-			) {
+			if ($this->isReturnOfPeriod(vatReturn: $vatReturn, wanted: $wanted) === false) {
 				continue;
 			}
 
@@ -265,6 +262,22 @@ final class VatReturnReportGenerator implements ReportGeneratorInterface {
 
 		return $draft;
 	}//end preparedReturn()
+
+	/**
+	 * Whether a stored return belongs to the wanted period.
+	 *
+	 * @param array<string,mixed>                          $vatReturn The stored return.
+	 * @param array{period:string,year:int,number:int}|array<string,mixed> $wanted    The wanted period.
+	 *
+	 * @return bool
+	 */
+	private function isReturnOfPeriod(array $vatReturn, array $wanted): bool {
+		if ((string)($vatReturn['period'] ?? '') !== $wanted['period'] || (int)($vatReturn['periodYear'] ?? 0) !== $wanted['year']) {
+			return false;
+		}
+
+		return $wanted['period'] === 'year' || (int)($vatReturn['periodNumber'] ?? 0) === $wanted['number'];
+	}//end isReturnOfPeriod()
 
 	/**
 	 * Read a report period (2026, 2026-Q3 or 2026-07) as the return's period
@@ -330,14 +343,16 @@ final class VatReturnReportGenerator implements ReportGeneratorInterface {
 	 * @param XMLWriter $writer The XML writer.
 	 * @param string $code Rubriek code (e.g. '1a').
 	 * @param string $label Description on the form.
-	 * @param int|null $baseCt Taxable base in cents (omitted when null).
-	 * @param int $vatCt The VAT amount in cents.
+	 * @param array{base: int|null, vat: int} $amounts The taxable base in cents (omitted when null) and the VAT
+	 *                                                 amount in cents.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-2.2
 	 */
-	private function writeRubriek(XMLWriter $writer, string $code, string $label, ?int $baseCt, int $vatCt): void {
+	private function writeRubriek(XMLWriter $writer, string $code, string $label, array $amounts): void {
+		$baseCt = $amounts['base'];
+		$vatCt  = $amounts['vat'];
 		$writer->startElement('Rubriek');
 		$writer->writeAttribute('code', $code);
 		$writer->writeElement('Omschrijving', $label);

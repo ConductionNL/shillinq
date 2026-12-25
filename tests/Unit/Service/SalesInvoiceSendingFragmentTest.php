@@ -35,7 +35,8 @@ use PHPUnit\Framework\TestCase;
 final class SalesInvoiceSendingFragmentTest extends TestCase {
 
 	/**
-	 * REQ-SIS-005: the three fields, with their defaults, after every fragment merged.
+	 * REQ-SIS-005: the three fields, with their defaults, after every fragment merged
+	 * (the product default is 30 days; an environment sets its own with the default_payment_term_days setting).
 	 *
 	 * @return void
 	 */

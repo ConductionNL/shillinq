@@ -4774,12 +4774,67 @@
 						"vatRate": 21
 					}
 				],
-				"lifecycleState": "issued",
-				"amountDue": 1621.4,
-				"paidAmount": 0,
+				"lifecycleState": "paid",
+				"amountDue": 0,
+				"paidAmount": 1621.4,
 				"paymentMethod": "bank_transfer",
 				"sourceContractReference": "shillinq:contract:CON-2026-063",
-				"customerReference": "CON-2026-063"
+				"customerReference": "CON-2026-063",
+				"paidAt": "{{datetime:m-0+0 16:00}}"
+			}
+		},
+		{
+			"key": "cd-payment-noorderwaard-m-0",
+			"register": "shillinq",
+			"schema": "Payment",
+			"data": {
+				"orderId": "CON-2026-063",
+				"paymentType": "final",
+				"amount": 1621.4,
+				"currency": "EUR",
+				"paymentDate": "{{date:m-0+0}}",
+				"method": "bank",
+				"status": "paid",
+				"linkedInvoiceId": "{{object:cd-invoice-noorderwaard-m-0.id}}",
+				"administrationId": "ADM-001"
+			}
+		},
+		{
+			"key": "cd-subscription-noorderwaard",
+			"register": "shillinq",
+			"schema": "RecurringInvoiceProfile",
+			"data": {
+				"name": "Licenties pakket Gemeente",
+				"customerReference": "contact:noorderwaard",
+				"customerMasterId": "{{object:cd-customer-noorderwaard.id}}",
+				"lines": [
+					{
+						"description": "Licenties pakket Gemeente {month} {year}",
+						"quantity": 420,
+						"unitPrice": 3,
+						"vatCode": 21
+					},
+					{
+						"description": "2 TB extra opslag {month} {year}",
+						"quantity": 1,
+						"unitPrice": 80,
+						"vatCode": 21
+					}
+				],
+				"frequency": "monthly",
+				"interval": 1,
+				"startDate": "{{date:m-8+0}}",
+				"invoiceDay": 1,
+				"nextRunDate": "{{date:m+1+0}}",
+				"issueMode": "draft-for-review",
+				"deliveryChannel": "email",
+				"paymentTermsDays": 30,
+				"contractReference": "shillinq:contract:CON-2026-063",
+				"currency": "EUR",
+				"administrationId": "ADM-001",
+				"status": "active",
+				"contractedSeats": 420,
+				"contractedStorageBytes": 2000000000000
 			}
 		}
 	]

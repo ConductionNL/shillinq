@@ -33,6 +33,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Service\AdministrationContextService;
 use OCA\Shillinq\Service\InvoiceBatchSendService;
 use OCA\Shillinq\Service\InvoiceBatchService;
+use OCA\Shillinq\Service\PaymentTerm;
 use OCA\Shillinq\Util\ObjectIdentifier;
 use OCP\IAppConfig;
 use OCP\IL10N;
@@ -50,6 +51,7 @@ use RuntimeException;
 #[CoversClass(InvoiceBatchService::class)]
 #[UsesClass(InvoiceBatchSendService::class)]
 #[UsesClass(ObjectIdentifier::class)]
+#[UsesClass(PaymentTerm::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Shillinq\Support\Cents::class)]
 class InvoiceBatchServiceTest extends TestCase {
 
@@ -99,6 +101,13 @@ class InvoiceBatchServiceTest extends TestCase {
 	 * @var string
 	 */
 	private string $registerSlug = 'shillinq';
+
+	/**
+	 * The default payment term setting, empty when unset.
+	 *
+	 * @var string
+	 */
+	private string $defaultTerm = '';
 
 	/**
 	 * The registers scoped to.
@@ -185,7 +194,9 @@ class InvoiceBatchServiceTest extends TestCase {
 		$context = $this->createMock(AdministrationContextService::class);
 		$context->method('canAccess')->willReturnCallback(static fn (string $id): bool => $id === 'adm-kade');
 		$appConfig = $this->createMock(IAppConfig::class);
-		$appConfig->method('getValueString')->willReturn($this->registerSlug);
+		$appConfig->method('getValueString')->willReturnCallback(
+			fn (string $app, string $key): string => ($key === PaymentTerm::CONFIG_KEY ? $this->defaultTerm : $this->registerSlug)
+		);
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => $text);
 
@@ -385,11 +396,16 @@ class InvoiceBatchServiceTest extends TestCase {
 		InvoiceBatchService::normaliseCharge(charge: ['invoiceDate' => '2026-02-30', 'lines' => [['description' => 'X', 'unitPrice' => 1]]]);
 	}//end testAnInvalidInvoiceDateIsRefused()
 
-	public function testACustomerWithoutATermIsDueAfterThirtyDays(): void {
+	public function testACustomerWithoutATermIsDueAfterTheDefaultTerm(): void {
 		$charge = InvoiceBatchService::normaliseCharge(charge: ['invoiceDate' => '2026-10-01', 'lines' => [['description' => 'X', 'unitPrice' => 1]]]);
-		$this->assertSame('2026-10-31', InvoiceBatchService::dueDateFor(charge: $charge, customer: []));
-		$this->assertSame('2026-10-01', InvoiceBatchService::dueDateFor(charge: $charge, customer: ['paymentTermDays' => 0]));
-	}//end testACustomerWithoutATermIsDueAfterThirtyDays()
+		$this->assertSame('2026-10-31', $this->service()->dueDateFor(charge: $charge, customer: []));
+		$this->assertSame('2026-10-01', $this->service()->dueDateFor(charge: $charge, customer: ['paymentTermDays' => 0]));
+
+		$this->defaultTerm = '14';
+		$this->assertSame('2026-10-15', $this->service()->dueDateFor(charge: $charge, customer: []));
+		$this->assertSame('2026-10-15', $this->service()->dueDateFor(charge: $charge, customer: ['paymentTermDays' => 400]));
+		$this->assertSame('2026-10-08', $this->service()->dueDateFor(charge: $charge, customer: ['paymentTermDays' => 7]));
+	}//end testACustomerWithoutATermIsDueAfterTheDefaultTerm()
 
 	public function testTheInvoiceNumberIsTheSameOnEveryRetryAndDiffersPerCustomer(): void {
 		$first = InvoiceBatchService::invoiceNumberFor(batchId: 'BATCH-1', customerId: 'cust-a');
@@ -430,7 +446,13 @@ class InvoiceBatchServiceTest extends TestCase {
 
 	public function testALineNeedsNumbersAndARateWithinRange(): void {
 		$messages = [];
-		foreach ([['description' => 'X', 'unitPrice' => 'ten', 'vatRate' => 21], ['description' => 'X', 'unitPrice' => 10, 'vatRate' => 101]] as $line) {
+		$lines = [
+			['description' => 'X', 'unitPrice' => 'ten', 'vatRate' => 21],
+			['description' => 'X', 'unitPrice' => 10, 'vatRate' => 101],
+			['description' => 'X', 'quantity' => 'two', 'unitPrice' => 10, 'vatRate' => 21],
+			['description' => 'X', 'quantity' => 0, 'unitPrice' => 10, 'vatRate' => 21],
+		];
+		foreach ($lines as $line) {
 			try {
 				InvoiceBatchService::normaliseCharge(charge: ['invoiceDate' => '2026-10-01', 'lines' => [$line]]);
 				$messages[] = 'accepted';
@@ -439,7 +461,15 @@ class InvoiceBatchServiceTest extends TestCase {
 			}
 		}
 
-		$this->assertSame(['Every line needs a number for quantity, price and VAT rate.', 'A VAT rate lies between 0 and 100 percent.'], $messages);
+		$this->assertSame(
+			[
+				'Every line needs a number for quantity, price and VAT rate.',
+				'A VAT rate lies between 0 and 100 percent.',
+				'Every line needs a number for quantity, price and VAT rate.',
+				'Add at least one line with a description and a price.',
+			],
+			$messages
+		);
 	}//end testALineNeedsNumbersAndARateWithinRange()
 
 	public function testAMalformedBatchReferenceOrNoCustomerIsRefusedBeforeAnythingIsWritten(): void {

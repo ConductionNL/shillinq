@@ -452,6 +452,33 @@ final class PortalPaymentInitiationControllerTest extends TestCase {
 	}//end testAPaymentRequestIdTakesTheRequestPath()
 
 	/**
+	 * A resident or business pays only a payment request: an invoice id is a 403 before any session starts.
+	 *
+	 * @return void
+	 */
+	public function testAnApplicantNamingAnInvoiceIs403(): void {
+		$this->wireParams(header: $this->mintAssertion(secret: self::SECRET, overrides: ['audience' => 'citizen']), params: ['invoiceId' => 'inv-1']);
+		$this->sessionService->expects($this->never())->method('initiate');
+		$this->sessionService->expects($this->never())->method('initiateForRequest');
+
+		self::assertSame(Http::STATUS_FORBIDDEN, $this->controller->initiate()->getStatus());
+	}//end testAnApplicantNamingAnInvoiceIs403()
+
+	/**
+	 * A resident or business naming a payment request gets its checkout.
+	 *
+	 * @return void
+	 */
+	public function testAnApplicantNamingAPaymentRequestPasses(): void {
+		$this->wireParams(header: $this->mintAssertion(secret: self::SECRET, overrides: ['audience' => 'citizen']), params: ['paymentRequestId' => 'pr-own']);
+		$this->sessionService->expects($this->once())
+			->method('initiateForRequest')
+			->willReturn(PortalPaymentSessionResult::success(checkoutUrl: 'https://mollie.example/checkout/tr_c'));
+
+		self::assertSame(Http::STATUS_OK, $this->controller->initiate()->getStatus());
+	}//end testAnApplicantNamingAPaymentRequestPasses()
+
+	/**
 	 * An invoice id wins when both are sent, so an invoice row keeps its
 	 * behaviour whatever else the body carries (REQ-SPPI-008).
 	 *

@@ -45,10 +45,9 @@ interface ReconciliationResolutionServiceInterface {
 	 *
 	 * @param string $reconId The parent BankReconciliation id.
 	 * @param string $matchId The ReconciliationMatch id.
-	 * @param string $resolutionStatus One of matched/timing/pending/adjustment
-	 *                                 (validated by the caller).
-	 * @param string $resolutionReason Operator-supplied reason text
-	 *                                 (audit-trailed).
+	 * @param array{status: string, reason: string} $decision The classification: status is one of
+	 *                                 matched/timing/pending/adjustment (validated by the caller),
+	 *                                 reason is the operator-supplied text (audit-trailed).
 	 * @param string $actor Nextcloud UID of the operator.
 	 *
 	 * @return array<string,mixed> The updated ReconciliationMatch as
@@ -64,8 +63,7 @@ interface ReconciliationResolutionServiceInterface {
 	public function resolveMatch(
 		string $reconId,
 		string $matchId,
-		string $resolutionStatus,
-		string $resolutionReason,
+		array $decision,
 		string $actor,
 	): array;
 

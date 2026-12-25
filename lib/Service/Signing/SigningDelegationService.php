@@ -99,12 +99,10 @@ class SigningDelegationService implements SigningDelegationServiceInterface {
 	 * No PKI signing is performed here.
 	 *
 	 * @param array<string,mixed> $financeObject The finance object (ACMReport etc.).
-	 * @param string $subjectSchema The finance schema slug (e.g. 'ACMReport').
-	 * @param string $documentClass Document class hint for docudesk (e.g. 'acm-report').
-	 * @param string $documentReference NC Files reference to the document to sign (optional).
-	 * @param array<int,mixed> $signers Signer descriptors for the signing chain (optional).
-	 * @param string $signatureLevel eIDAS level hint (simple|advanced|qualified).
-	 * @param string $signingMode docudesk signing mode hint (e.g. 'sequential').
+	 * @param array<string,mixed> $request Keys: subjectSchema (finance schema slug, default 'document'), documentClass
+	 *                                    (docudesk class hint, default 'document'), documentReference (NC Files ref, optional),
+	 *                                    signers (descriptor list, optional), signatureLevel (simple|advanced|qualified,
+	 *                                    default 'advanced'), signingMode (default 'sequential').
 	 *
 	 * @return array<string,mixed> Updated finance object with signingStatus=requested.
 	 *
@@ -114,20 +112,18 @@ class SigningDelegationService implements SigningDelegationServiceInterface {
 	 */
 	public function requestSignature(
 		array $financeObject,
-		string $subjectSchema = 'document',
-		string $documentClass = 'document',
-		string $documentReference = '',
-		array $signers = [],
-		string $signatureLevel = 'advanced',
-		string $signingMode = 'sequential',
+		array $request = [],
 	): array {
-		$request = new SignatureRequest(subjectSchema: $subjectSchema, documentClass: $documentClass);
-		$request->documentReference = $documentReference;
-		$request->signers           = $signers;
-		$request->signatureLevel    = $signatureLevel;
-		$request->signingMode       = $signingMode;
+		$signature = new SignatureRequest(
+			subjectSchema: (string)($request['subjectSchema'] ?? 'document'),
+			documentClass: (string)($request['documentClass'] ?? 'document')
+		);
+		$signature->documentReference = (string)($request['documentReference'] ?? '');
+		$signature->signers           = (array)($request['signers'] ?? []);
+		$signature->signatureLevel    = (string)($request['signatureLevel'] ?? 'advanced');
+		$signature->signingMode       = (string)($request['signingMode'] ?? 'sequential');
 
-		return $this->raiseSignatureRequest(financeObject: $financeObject, request: $request);
+		return $this->raiseSignatureRequest(financeObject: $financeObject, request: $signature);
 	}//end requestSignature()
 
 	/**
@@ -346,15 +342,10 @@ class SigningDelegationService implements SigningDelegationServiceInterface {
 	 * and does NOT fire the consequence a second time.
 	 *
 	 * @param array<string,mixed> $financeObject The finance object to update.
-	 * @param string $outcome 'signed' | 'declined' | 'expired'.
-	 * @param string $signingRequestRef The docudesk signingRequest id.
-	 * @param string|null $signingProvider eIDAS provider (nullable).
-	 * @param string|null $signingLevel eIDAS level (nullable).
-	 * @param string|null $signedDocumentRef NC Files ref to the signed artifact.
-	 * @param callable|null $consequenceCallback Called on 'signed' outcome to fire the GL consequence.
-	 * @param string $subjectSchema Finance schema slug of $financeObject, used as the
-	 *                              Activity object type for the REQ-RAP-006
-	 *                              `document_signed` event. Empty string skips the emit.
+	 * @param array<string,mixed> $conclusion Keys: outcome ('signed'|'declined'|'expired') and signingRequestRef (docudesk id),
+	 *                                        both required; optional signingProvider, signingLevel, signedDocumentRef,
+	 *                                        consequenceCallback (callable run on 'signed') and subjectSchema (Activity
+	 *                                        object type for the REQ-RAP-006 `document_signed` event; empty skips the emit).
 	 *
 	 * @return array<string,mixed> Updated finance object.
 	 *
@@ -362,22 +353,19 @@ class SigningDelegationService implements SigningDelegationServiceInterface {
 	 */
 	public function onSigningCallback(
 		array $financeObject,
-		string $outcome,
-		string $signingRequestRef,
-		?string $signingProvider = null,
-		?string $signingLevel = null,
-		?string $signedDocumentRef = null,
-		?callable $consequenceCallback = null,
-		string $subjectSchema = '',
+		array $conclusion,
 	): array {
-		$conclusion = new SigningConclusion(outcome: $outcome, signingRequestRef: $signingRequestRef);
-		$conclusion->signingProvider   = $signingProvider;
-		$conclusion->signingLevel      = $signingLevel;
-		$conclusion->signedDocumentRef = $signedDocumentRef;
-		$conclusion->consequence       = $consequenceCallback;
-		$conclusion->subjectSchema     = $subjectSchema;
+		$result = new SigningConclusion(
+			outcome: (string)$conclusion['outcome'],
+			signingRequestRef: (string)$conclusion['signingRequestRef']
+		);
+		$result->signingProvider   = ($conclusion['signingProvider'] ?? null);
+		$result->signingLevel      = ($conclusion['signingLevel'] ?? null);
+		$result->signedDocumentRef = ($conclusion['signedDocumentRef'] ?? null);
+		$result->consequence       = ($conclusion['consequenceCallback'] ?? null);
+		$result->subjectSchema     = (string)($conclusion['subjectSchema'] ?? '');
 
-		return $this->applyConclusion(financeObject: $financeObject, conclusion: $conclusion);
+		return $this->applyConclusion(financeObject: $financeObject, conclusion: $result);
 	}//end onSigningCallback()
 
 	/**

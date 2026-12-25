@@ -139,11 +139,8 @@ final class Ib47BatchService implements Ib47BatchServiceInterface {
 			}
 
 			$prepared[] = $this->write(
-				payee: $payee,
-				record: $record,
-				administrationId: $administrationId,
-				taxYear: $taxYear,
-				cents: $cents
+				source: ['payee' => $payee, 'record' => $record],
+				paid: ['administrationId' => $administrationId, 'taxYear' => $taxYear, 'cents' => $cents],
 			);
 		}//end foreach
 
@@ -173,38 +170,65 @@ final class Ib47BatchService implements Ib47BatchServiceInterface {
 		$year = (string)$taxYear;
 		$paid = [];
 		foreach ($runs as $run) {
-			if ((string)($run['lifecycleState'] ?? '') !== self::PAID_RUN_STATE
-				|| (string)($run['administrationId'] ?? '') !== $administrationId
-			) {
+			if ($this->isPaidRunOf(run: $run, administrationId: $administrationId) === false) {
 				continue;
 			}
 
-			$lines = $run['paymentLines'] ?? [];
-			if (is_array($lines) === false) {
-				continue;
-			}
-
-			foreach ($lines as $line) {
-				if (is_array($line) === false) {
-					continue;
-				}
-
+			foreach ($this->runLines(run: $run) as $line) {
 				$payeeRef = trim((string)($line['payeeId'] ?? ''));
-				$day      = (string)($line['requestedExecutionDate'] ?? '');
-				if ($day === '') {
-					$day = (string)($run['executionDate'] ?? '');
+				if ($payeeRef !== '' && substr($this->executionDay(line: $line, run: $run), 0, 4) === $year) {
+					$paid[$payeeRef] = (($paid[$payeeRef] ?? 0) + Cents::fromEuros(amount: ($line['amount'] ?? 0)));
 				}
-
-				if ($payeeRef === '' || substr($day, 0, 4) !== $year) {
-					continue;
-				}
-
-				$paid[$payeeRef] = (($paid[$payeeRef] ?? 0) + Cents::fromEuros(amount: ($line['amount'] ?? 0)));
 			}
-		}//end foreach
+		}
 
 		return $paid;
 	}//end paidCentsPerPayee()
+
+	/**
+	 * Whether a payment run is paid and the administration's.
+	 *
+	 * @param array<string,mixed> $run              The payment run.
+	 * @param string              $administrationId The administration.
+	 *
+	 * @return bool
+	 */
+	private function isPaidRunOf(array $run, string $administrationId): bool {
+		return (string)($run['lifecycleState'] ?? '') === self::PAID_RUN_STATE && (string)($run['administrationId'] ?? '') === $administrationId;
+	}//end isPaidRunOf()
+
+	/**
+	 * The lines of a payment run that are well-formed records.
+	 *
+	 * @param array<string,mixed> $run The payment run.
+	 *
+	 * @return list<array<string,mixed>>
+	 */
+	private function runLines(array $run): array {
+		$lines = ($run['paymentLines'] ?? []);
+		if (is_array($lines) === false) {
+			return [];
+		}
+
+		return array_values(array_filter($lines, 'is_array'));
+	}//end runLines()
+
+	/**
+	 * The day a line is executed: its own requested date, else the run's.
+	 *
+	 * @param array<string,mixed> $line The payment line.
+	 * @param array<string,mixed> $run  The payment run.
+	 *
+	 * @return string The day (Y-m-d), or an empty string.
+	 */
+	private function executionDay(array $line, array $run): string {
+		$day = (string)($line['requestedExecutionDate'] ?? '');
+		if ($day === '') {
+			return (string)($run['executionDate'] ?? '');
+		}
+
+		return $day;
+	}//end executionDay()
 
 	/**
 	 * The year's final (not dry-run) records, keyed by the payee they name.
@@ -341,16 +365,18 @@ final class Ib47BatchService implements Ib47BatchServiceInterface {
 	/**
 	 * Write one payee's record: the existing one updated, or a new one.
 	 *
-	 * @param array<string, mixed>      $payee            The payee.
-	 * @param array<string, mixed>|null $record           The year's existing record of this payee.
-	 * @param string                    $administrationId The administration.
-	 * @param int                       $taxYear          The tax year.
-	 * @param int                       $cents            What was paid, in cents.
+	 * @param array{payee: array, record: array|null} $source The payee and the year's existing record of this payee.
+	 * @param array{administrationId: string, taxYear: int, cents: int} $paid The administration, the tax year and what was paid, in cents.
 	 *
 	 * @return array{payeeId: string, recipientName: string, paymentsTotal: float, recordId: string, created: bool}
 	 */
-	private function write(array $payee, ?array $record, string $administrationId, int $taxYear, int $cents): array {
-		$payeeId = (string)$payee['id'];
+	private function write(array $source, array $paid): array {
+		$payee            = $source['payee'];
+		$record           = $source['record'];
+		$administrationId = $paid['administrationId'];
+		$taxYear          = $paid['taxYear'];
+		$cents            = $paid['cents'];
+		$payeeId          = (string)$payee['id'];
 		$total   = round(($cents / 100.0), 2);
 		$object  = array_merge(
 			($record ?? []),

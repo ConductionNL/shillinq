@@ -71,19 +71,21 @@ final class ExtractionPrefillServiceTest extends TestCase {
 	 */
 	public function testBuildDraftCreatesSupplierInvoice(): void {
 		$draft = $this->service->buildDraft(
-			docType: 'supplier-invoice',
-			documentUri: 'docudesk://attachments/x/invoice.pdf',
-			fields: [
-				'invoiceNumber' => 'F-2026-88',
-				'supplierName' => 'ACME B.V.',
-				'issueDate' => '2026-02-05',
-				'currency' => 'EUR',
-				'totalExcl' => 100.0,
-				'totalVat' => 21.0,
-				'totalIncl' => 121.0,
+			extraction: [
+				'docType' => 'supplier-invoice',
+				'documentUri' => 'docudesk://attachments/x/invoice.pdf',
+				'fields' => [
+					'invoiceNumber' => 'F-2026-88',
+					'supplierName' => 'ACME B.V.',
+					'issueDate' => '2026-02-05',
+					'currency' => 'EUR',
+					'totalExcl' => 100.0,
+					'totalVat' => 21.0,
+					'totalIncl' => 121.0,
+				],
+				'fieldConfidence' => ['invoiceNumber' => 0.97, 'totalIncl' => 0.9],
+				'overallConfidence' => 0.93,
 			],
-			fieldConfidence: ['invoiceNumber' => 0.97, 'totalIncl' => 0.9],
-			overallConfidence: 0.93,
 			existingDraft: null,
 			administrationId: 'adm-1'
 		);
@@ -114,16 +116,18 @@ final class ExtractionPrefillServiceTest extends TestCase {
 	 */
 	public function testBuildDraftCreatesReceipt(): void {
 		$draft = $this->service->buildDraft(
-			docType: 'receipt',
-			documentUri: 'docudesk://attachments/y/receipt.jpg',
-			fields: [
-				'supplierName' => 'Cafe de Jong',
-				'totalIncl' => 45.0,
-				'currency' => 'EUR',
-				'issueDate' => '2026-02-10',
+			extraction: [
+				'docType' => 'receipt',
+				'documentUri' => 'docudesk://attachments/y/receipt.jpg',
+				'fields' => [
+					'supplierName' => 'Cafe de Jong',
+					'totalIncl' => 45.0,
+					'currency' => 'EUR',
+					'issueDate' => '2026-02-10',
+				],
+				'fieldConfidence' => ['totalIncl' => 0.9, 'receiptDate' => 0.85],
+				'overallConfidence' => 0.88,
 			],
-			fieldConfidence: ['totalIncl' => 0.9, 'receiptDate' => 0.85],
-			overallConfidence: 0.88,
 			existingDraft: null,
 			administrationId: 'adm-1'
 		);
@@ -148,22 +152,26 @@ final class ExtractionPrefillServiceTest extends TestCase {
 	 */
 	public function testBuildDraftCopiesDueDateAndDefaultsAMissingReceiptAmount(): void {
 		$invoice = $this->service->buildDraft(
-			docType: 'supplier-invoice',
-			documentUri: 'docudesk://attachments/x/inv.pdf',
-			fields: ['invoiceNumber' => 'F-1', 'dueDate' => '2026-03-15'],
-			fieldConfidence: [],
-			overallConfidence: 0.5,
+			extraction: [
+				'docType' => 'supplier-invoice',
+				'documentUri' => 'docudesk://attachments/x/inv.pdf',
+				'fields' => ['invoiceNumber' => 'F-1', 'dueDate' => '2026-03-15'],
+				'fieldConfidence' => [],
+				'overallConfidence' => 0.5,
+			],
 			existingDraft: ['dueDate' => '2026-01-01'],
 			administrationId: 'adm-1'
 		);
 		self::assertSame('2026-03-15', $invoice['dueDate']);
 
 		$receipt = $this->service->buildDraft(
-			docType: 'receipt',
-			documentUri: 'docudesk://attachments/y/receipt.jpg',
-			fields: ['supplierName' => 'Cafe de Jong'],
-			fieldConfidence: [],
-			overallConfidence: 0.4,
+			extraction: [
+				'docType' => 'receipt',
+				'documentUri' => 'docudesk://attachments/y/receipt.jpg',
+				'fields' => ['supplierName' => 'Cafe de Jong'],
+				'fieldConfidence' => [],
+				'overallConfidence' => 0.4,
+			],
 			existingDraft: null,
 			administrationId: 'adm-1'
 		);
@@ -189,11 +197,13 @@ final class ExtractionPrefillServiceTest extends TestCase {
 		];
 
 		$draft = $this->service->buildDraft(
-			docType: 'supplier-invoice',
-			documentUri: 'docudesk://attachments/x/invoice.pdf',
-			fields: ['invoiceNumber' => 'F-NEW'],
-			fieldConfidence: ['invoiceNumber' => 0.95],
-			overallConfidence: 0.95,
+			extraction: [
+				'docType' => 'supplier-invoice',
+				'documentUri' => 'docudesk://attachments/x/invoice.pdf',
+				'fields' => ['invoiceNumber' => 'F-NEW'],
+				'fieldConfidence' => ['invoiceNumber' => 0.95],
+				'overallConfidence' => 0.95,
+			],
 			existingDraft: $existing,
 			administrationId: 'adm-1'
 		);

@@ -146,12 +146,10 @@ abstract class AbstractStatementReportGenerator extends AbstractDocumentReportGe
 	protected function addAccountTable(StatementRun $run, AccountBucket $bucket): float {
 		$total = $this->total($bucket->lines);
 		$this->addAmountTable(
-			$run->section,
-			'Rekening',
-			$this->accountAmountHead(),
-			$bucket->lines,
-			['label' => $bucket->totalLabel, 'amount' => $total],
-			$run->currency
+			section: $run->section,
+			heads: ['Rekening', $this->accountAmountHead()],
+			lines: $bucket->lines,
+			footer: ['total' => ['label' => $bucket->totalLabel, 'amount' => $total], 'currency' => $run->currency]
 		);
 
 		return $total;

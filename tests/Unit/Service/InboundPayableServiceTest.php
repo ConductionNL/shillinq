@@ -404,6 +404,9 @@ final class InboundPayableServiceTest extends TestCase {
 		self::assertSame([['4390', 'debit', 1442.0], ['1610', 'credit', 1442.0]], $lines);
 		self::assertSame('adm-1', $journal[0]['administrationId']);
 		self::assertSame([[$journal[0]['id'], 'postDirect']], $this->runs);
+		self::assertStringStartsWith('PA-', $journal[0]['journalNumber']);
+		self::assertStringStartsWith('Payout approved: ', $journal[0]['description']);
+		self::assertSame([$journal[0]['description'], $journal[0]['description']], array_column($journal[0]['lines'], 'description'));
 		self::assertSame('approved', $payable['state']);
 
 		self::assertCount(1, $this->posts);
@@ -618,6 +621,7 @@ final class InboundPayableServiceTest extends TestCase {
 		$approved = self::cancel(service: $service);
 		self::assertFalse($approved->isHandled());
 		self::assertStringContainsString('approved', (string)$approved->getError());
+		self::assertStringContainsString('DWS-2026-0042', (string)$approved->getError());
 
 		$unknown = self::cancel(service: $service, reference: 'DWS-NOPE-01');
 		self::assertFalse($unknown->isHandled());

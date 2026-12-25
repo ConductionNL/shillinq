@@ -117,6 +117,8 @@ The artefact MUST NOT claim conformance it does not meet:
 - AND the PDF's XMP metadata MUST NOT contain a `pdfaid:part` or
   `pdfaid:conformance` assertion
 
+@e2e exclude covered by tests/Unit/Service/InvoicePdfGeneratorTest.php::testHybridExportEmbedsXmlAsAlternativeAssociatedFile (phpunit)
+
 #### Scenario: Plain PDF path is unaffected
 
 - GIVEN the existing `generatePdf(invoice, lines, creditor, recipient)` call
@@ -444,6 +446,8 @@ reason. Any other inbound invoice SHALL go to the supplier invoice intake.
 - GIVEN Akkerbouwbedrijf Jansen with a current agreement for Aardappelverwerking De Kuil B.V.
 - WHEN De Kuil sends self-billed invoice SB-2026-00042 over Peppol for 30,000 kg at EUR 6,000 plus 9 percent VAT
 - THEN the Accounts Receivable page lists a draft invoice of EUR 6,540 for De Kuil marked as issued by the customer, with number SB-2026-00042
+
+@e2e exclude covered by tests/Unit/Service/EInvoice/SelfBilledInvoiceIntakeTest.php::testASelfBilledInvoiceFromACustomerWithAnAgreementBecomesADraft (phpunit)
 
 #### Scenario: A self-billed invoice without an agreement is refused
 @e2e exclude covered by tests/Unit/Service/EInvoice/SelfBilledInvoiceIntakeTest.php::testWithoutAnAgreementTheInvoiceIsRefusedOnce (phpunit)

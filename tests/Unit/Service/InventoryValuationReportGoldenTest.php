@@ -113,10 +113,10 @@ final class InventoryValuationReportGoldenTest extends TestCase {
 			'other tenant' => $service->valuationAsOf('adm-2', '2026-06-30'),
 			'ageing fifo' => $service->ageing('adm-1', '2026-05-15', 'FF-1', 'WH-A'),
 			'ageing average' => $service->ageing('adm-1', '2026-04-30', 'AV-1', 'WH-A'),
-			'turnover fifo' => $service->turnover('adm-1', '2026-01-31', '2026-03-31', 'FF-1', 'WH-A'),
-			'turnover average' => $service->turnover('adm-1', '2026-02-28', '2026-03-31', 'AV-1', 'WH-A'),
-			'turnover empty' => $service->turnover('adm-1', '2025-01-01', '2025-01-01', 'FF-1', 'WH-A'),
-			'turnover no cogs' => $service->turnover('adm-1', '2026-03-21', '2026-04-30', 'FF-1', 'WH-A'),
+			'turnover fifo' => $service->turnover('adm-1', ['from' => '2026-01-31', 'to' => '2026-03-31'], 'FF-1', 'WH-A'),
+			'turnover average' => $service->turnover('adm-1', ['from' => '2026-02-28', 'to' => '2026-03-31'], 'AV-1', 'WH-A'),
+			'turnover empty' => $service->turnover('adm-1', ['from' => '2025-01-01', 'to' => '2025-01-01'], 'FF-1', 'WH-A'),
+			'turnover no cogs' => $service->turnover('adm-1', ['from' => '2026-03-21', 'to' => '2026-04-30'], 'FF-1', 'WH-A'),
 		];
 	}//end reports()
 

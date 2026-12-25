@@ -74,6 +74,8 @@ class FakeAccountingSourcePullEvent extends Event {
 	 * @param string $periodFrom    First day.
 	 * @param string $periodTo      Last day.
 	 * @param string $correlationId The batch id.
+	 * @param int    $pageLimit     The page size; 0 for the source's own.
+	 * @param string $reads         What the page reads: all, or mutations.
 	 */
 	public function __construct(
 		public readonly string $sourceApp,
@@ -82,6 +84,8 @@ class FakeAccountingSourcePullEvent extends Event {
 		public readonly string $periodFrom='',
 		public readonly string $periodTo='',
 		public readonly string $correlationId='',
+		public readonly int $pageLimit=0,
+		public readonly string $reads='all',
 	) {
 		parent::__construct();
 	}
@@ -121,6 +125,7 @@ class FakeAccountingSourcePullEvent extends Event {
  * @covers \OCA\Shillinq\Service\Import\ImportPipelineService
  * @uses \OCA\Shillinq\Service\Import\AuditfileParser
  * @uses \OCA\Shillinq\Service\Import\ImportProfile\XafGenericProfile
+ * @uses \OCA\Shillinq\Service\Ledger\Booking\LedgerCodeCollisions
  */
 final class AccountingSourceReaderTest extends TestCase {
 
@@ -263,6 +268,28 @@ final class AccountingSourceReaderTest extends TestCase {
 	}//end testALivePullStagesTheSourcesStructure()
 
 	/**
+	 * The staged outcome lands on the batch: the findings and the cursor the read reached (REQ-AIM-015).
+	 *
+	 * @return void
+	 */
+	public function testTheStagedOutcomeIsKeptOnTheBatch(): void {
+		$page       = ['ledgerAccounts' => [], 'relations' => [], 'findings' => [], 'balances' => []];
+		$dispatcher = $this->integriq(
+			[array_merge($page, ['mutations' => [self::mutation(501, '2026-11-03')], 'nextCursor' => 525, 'complete' => false])]
+		);
+		$pipeline   = $this->pipeline($this->reader($dispatcher));
+		$batch      = array_merge(self::batch(), ['sourceCursor' => 500, 'pageLimit' => 25]);
+
+		$kept = $pipeline->withStagedOutcome($batch, $pipeline->stageBatch($batch));
+
+		$this->assertSame(525, $kept['sourceCursorReached']);
+		$this->assertSame(500, $kept['sourceCursor']);
+		$this->assertSame(['accounting-source-incomplete'], array_column($kept['findings'], 'code'));
+		$this->assertSame(1, count($kept['stagingPayload']['journals'][0]['transactions']));
+
+	}//end testTheStagedOutcomeIsKeptOnTheBatch()
+
+	/**
 	 * A refused pull stages nothing and says why, as an error.
 	 *
 	 * @return void
@@ -341,6 +368,7 @@ final class AccountingSourceReaderTest extends TestCase {
 		$read = $this->reader($dispatcher)->readBalances(self::batch());
 
 		$this->assertSame([], $read['balances']);
+		$this->assertSame([], $read['items']);
 		$this->assertSame(['accounting-source-refused'], array_column($read['findings'], 'code'));
 		$this->assertStringContainsString('bus down', $read['findings'][0]['message']);
 
@@ -358,6 +386,24 @@ final class AccountingSourceReaderTest extends TestCase {
 		$this->assertStringContainsString('did not answer', $read['findings'][0]['message']);
 
 	}//end testAnUnansweredPullIsRefused()
+
+	/**
+	 * The period's balances come back by code and as items, the items with the ledger they name.
+	 *
+	 * @return void
+	 */
+	public function testTheBalancesComeBackAsItemsToo(): void {
+		$items = [
+			['ledgerRef' => 'e-boekhouden:adm:ledger:11', 'code' => '1600', 'balance' => -121.0],
+			['ledgerRef' => 'e-boekhouden:adm:ledger:12', 'code' => '1600', 'balance' => 21.0],
+		];
+		$page  = ['balances' => ['1600' => 21.0], 'balanceItems' => $items, 'findings' => []];
+		$read  = $this->reader($this->integriq([$page]))->readBalances(self::batch());
+
+		$this->assertSame(['1600' => 21.0], $read['balances']);
+		$this->assertSame($items, $read['items']);
+		$this->assertSame([], $read['findings']);
+	}//end testTheBalancesComeBackAsItemsToo()
 	/**
 	 * A ledger or relation record on a page.
 	 *
@@ -387,6 +433,8 @@ final class AccountingSourceReaderTest extends TestCase {
 		$read = $this->reader($dispatcher)->read(self::batch());
 
 		$this->assertSame([0, 1, 2], array_map(static fn (FakeAccountingSourcePullEvent $e): int => $e->cursor, $this->sent));
+		$reads = array_map(static fn (FakeAccountingSourcePullEvent $e): string => $e->reads, $this->sent);
+		$this->assertSame(['all', 'mutations', 'mutations'], $reads, 'only the first page reads the ledgers and relations');
 		$this->assertSame(['1100', '8000'], array_column($read['ledgerAccounts'], 'code'));
 		$this->assertSame(['C-1', 'C-2'], array_column($read['relations'], 'code'));
 		$this->assertSame(['1', '2', '3'], array_column($read['journals'][0]['transactions'], 'transactionId'));
@@ -419,6 +467,23 @@ final class AccountingSourceReaderTest extends TestCase {
 	}//end testTheSourcesFindingsAreKept()
 
 	/**
+	 * Two ledgers sharing a code are both kept, and the shared code is a warning (REQ-LBT-005).
+	 *
+	 * @return void
+	 */
+	public function testTwoLedgersSharingACodeAreKeptWithAWarning(): void {
+		$payable = ['code' => '1600', 'name' => 'Crediteuren', 'type' => 'B', 'sourceRef' => 'src:ledger:11'];
+		$vat     = ['code' => '1600', 'name' => 'Voorbelasting', 'type' => 'B', 'sourceRef' => 'src:ledger:12'];
+		$page    = ['ledgerAccounts' => [$payable, $vat], 'mutations' => [], 'findings' => [], 'nextCursor' => 1, 'complete' => true];
+		$read    = $this->reader($this->integriq([$page]))->read(self::batch());
+
+		$this->assertSame(['src:ledger:11', 'src:ledger:12'], array_column($read['ledgerAccounts'], 'sourceRef'));
+		$this->assertSame(['ledger-code-not-unique'], array_column($read['findings'], 'code'));
+		$this->assertSame(['src:ledger:11', 'src:ledger:12'], $read['findings'][0]['context']['ledgers']);
+
+	}//end testTwoLedgersSharingACodeAreKeptWithAWarning()
+
+	/**
 	 * A source still not complete at the page limit is an error, never a silent cut.
 	 *
 	 * @return void
@@ -437,6 +502,62 @@ final class AccountingSourceReaderTest extends TestCase {
 		$this->assertSame(['nextCursor' => AccountingSourceReader::MAX_PAGES], $read['findings'][0]['context']);
 
 	}//end testAPullThatHitsThePageLimitIsAnErrorFinding()
+
+	/**
+	 * REQ-AIM-014: a batch with a cursor and a page limit starts at the cursor and reads one bounded page.
+	 *
+	 * @return void
+	 */
+	public function testABoundedBatchStartsAtItsCursorAndReadsOnePage(): void {
+		$dispatcher = $this->integriq(
+			[
+				['mutations' => [self::mutation(501, '2026-11-02')], 'findings' => [], 'nextCursor' => 501, 'complete' => false],
+				['mutations' => [self::mutation(502, '2026-11-03')], 'findings' => [], 'nextCursor' => 502, 'complete' => true],
+			]
+		);
+
+		$read = $this->reader($dispatcher)->read(array_merge(self::batch(), ['sourceCursor' => 500, 'pageLimit' => 25]));
+
+		$this->assertCount(1, $this->sent, 'a bounded batch reads one page');
+		$this->assertSame(500, $this->sent[0]->cursor);
+		$this->assertSame(25, $this->sent[0]->pageLimit);
+		$this->assertSame(['501'], array_column($read['journals'][0]['transactions'], 'transactionId'));
+		$this->assertSame(501, $read['nextCursor']);
+		$this->assertSame(['accounting-source-incomplete'], array_column($read['findings'], 'code'));
+		$this->assertSame(['nextCursor' => 501], $read['findings'][0]['context']);
+
+	}//end testABoundedBatchStartsAtItsCursorAndReadsOnePage()
+
+	/**
+	 * A bounded batch whose one page completes the source has no incomplete finding.
+	 *
+	 * @return void
+	 */
+	public function testABoundedBatchThatReachesTheEndIsComplete(): void {
+		$page       = ['mutations' => [self::mutation(7, '2026-11-02')], 'findings' => [], 'nextCursor' => 7, 'complete' => true];
+		$dispatcher = $this->integriq([$page]);
+
+		$read = $this->reader($dispatcher)->read(array_merge(self::batch(), ['pageLimit' => 25]));
+
+		$this->assertCount(1, $this->sent);
+		$this->assertSame(0, $this->sent[0]->cursor);
+		$this->assertSame([], $read['findings']);
+
+	}//end testABoundedBatchThatReachesTheEndIsComplete()
+
+	/**
+	 * A batch without a page limit asks the source for its own page size.
+	 *
+	 * @return void
+	 */
+	public function testAnUnboundedBatchSendsNoPageLimit(): void {
+		$dispatcher = $this->integriq([['mutations' => [], 'findings' => [], 'nextCursor' => 0, 'complete' => true]]);
+
+		$this->reader($dispatcher)->read(array_merge(self::batch(), ['pageLimit' => null]));
+
+		$this->assertSame(0, $this->sent[0]->pageLimit);
+
+	}//end testAnUnboundedBatchSendsNoPageLimit()
 
 	/**
 	 * The dry run of a pulled batch counts what it would book and writes nothing.

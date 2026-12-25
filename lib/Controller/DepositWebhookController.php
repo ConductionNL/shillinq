@@ -120,8 +120,7 @@ class DepositWebhookController extends PaymentWebhookReceiver {
 			paymentIntentId: $event['paymentIntentId'],
 			outcome: $event['outcome'],
 			gateway: $gateway,
-			errorCode: $event['errorCode'],
-			errorMessage: $event['errorMessage'],
+			error: ['code' => $event['errorCode'], 'message' => $event['errorMessage']],
 		);
 	}//end reconcileEvent()
 

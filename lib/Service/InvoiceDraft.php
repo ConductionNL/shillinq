@@ -69,11 +69,11 @@ final class InvoiceDraft {
 	public float $hoursLogged = 0.0;
 
 	/**
-	 * The customer's payment term in days: the due date is the invoice date plus this.
+	 * The customer's payment term in days (the default term when it has none): the due date is the invoice date plus this.
 	 *
 	 * @var int
 	 */
-	public int $paymentTermDays = 30;
+	public int $paymentTermDays = PaymentTerm::DEFAULT_DAYS;
 
 	/**
 	 * The line drafts.

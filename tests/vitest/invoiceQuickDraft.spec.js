@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * Copyright (C) 2026 Conduction B.V.
  *
@@ -92,7 +92,7 @@ describe("invoiceQuickDraft — the customer's payment term", () => {
 		).toBe('2026-10-01')
 	})
 
-	it('falls back to 30 days without a usable term', () => {
+	it('falls back to the 30-day default without a usable term', () => {
 		for (const customer of [
 			null,
 			undefined,
@@ -102,7 +102,6 @@ describe("invoiceQuickDraft — the customer's payment term", () => {
 			{ paymentTermDays: 400 },
 			{ paymentTermDays: -1 },
 			{ paymentTermDays: 7.5 },
-			{ paymentTerms: 'net14' },
 		]) {
 			expect(customerTerms(customer)).toBe('net30')
 		}

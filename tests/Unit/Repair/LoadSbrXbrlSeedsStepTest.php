@@ -335,6 +335,8 @@ final class LoadSbrXbrlSeedsStepTest extends TestCase {
 				['filters' => ['slug' => $record['@self']['slug']], 'limit' => 1],
 				$service->queries[$index]['config']
 			);
+			$this->assertSame('books', $service->queries[$index]['register']);
+			$this->assertSame($record['@self']['schema'], $service->queries[$index]['schema']);
 		}
 
 		$this->assertContains(sprintf('SBR/XBRL seed: %d created, %d skipped (already exist).', count($expected), 0), $this->info);

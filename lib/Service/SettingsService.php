@@ -79,6 +79,7 @@ class SettingsService implements SettingsServiceInterface {
 		OecdXsdFolders::CONFIG_KEY,
 		self::SANDBOX_PAYMENTS_KEY,
 		self::REMINDER_DAYS_KEY,
+		PaymentTerm::CONFIG_KEY,
 	];
 
 	/**
@@ -193,6 +194,7 @@ class SettingsService implements SettingsServiceInterface {
 	 * @throws InvalidArgumentException When the portal return address is not an absolute https address.
 	 * @throws InvalidArgumentException When the OECD schema folder is not an absolute path without "..".
 	 * @throws InvalidArgumentException When the sandbox payments switch is not true or false.
+	 * @throws InvalidArgumentException When the default payment term is not whole days from 0 to 365.
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-app-administration/tasks.md#task-1
 	 * @spec openspec/changes/archive/2026-11-29-sandbox-payments-switch/tasks.md#task-1
@@ -209,13 +211,7 @@ class SettingsService implements SettingsServiceInterface {
 			$this->assertSchemaFolder(value: (string)$data[OecdXsdFolders::CONFIG_KEY]);
 		}
 
-		if (isset($data[self::REMINDER_DAYS_KEY]) === true) {
-			$data[self::REMINDER_DAYS_KEY] = (new ReminderDays())->normalise(value: (string)$data[self::REMINDER_DAYS_KEY]);
-		}
-
-		if (array_key_exists(self::SANDBOX_PAYMENTS_KEY, $data) === true) {
-			$data[self::SANDBOX_PAYMENTS_KEY] = self::switchValue(value: $data[self::SANDBOX_PAYMENTS_KEY]);
-		}
+		$data = $this->normalisedValues(data: $data);
 
 		foreach (self::CONFIG_KEYS as $key) {
 			if (isset($data[$key]) === true) {
@@ -225,6 +221,57 @@ class SettingsService implements SettingsServiceInterface {
 
 		return $this->getSettings();
 	}//end updateSettings()
+
+	/**
+	 * The submitted values that are stored in a fixed form, normalised: the
+	 * reminder days, the sandbox switch and the default payment term.
+	 *
+	 * @param array<string,mixed> $data The submitted settings.
+	 *
+	 * @return array<string,mixed> The settings with those values normalised.
+	 *
+	 * @throws InvalidArgumentException When the sandbox switch or the payment term is not acceptable.
+	 */
+	private function normalisedValues(array $data): array {
+		if (isset($data[self::REMINDER_DAYS_KEY]) === true) {
+			$data[self::REMINDER_DAYS_KEY] = (new ReminderDays())->normalise(value: (string)$data[self::REMINDER_DAYS_KEY]);
+		}
+
+		if (array_key_exists(self::SANDBOX_PAYMENTS_KEY, $data) === true) {
+			$data[self::SANDBOX_PAYMENTS_KEY] = self::switchValue(value: $data[self::SANDBOX_PAYMENTS_KEY]);
+		}
+
+		if (isset($data[PaymentTerm::CONFIG_KEY]) === true) {
+			$data[PaymentTerm::CONFIG_KEY] = $this->normalisePaymentTerm(value: $data[PaymentTerm::CONFIG_KEY]);
+		}
+
+		return $data;
+	}//end normalisedValues()
+
+	/**
+	 * The default payment term as it is stored: whole days from 0 to 365, or
+	 * empty to fall back to the product default.
+	 *
+	 * @param mixed $value The submitted days.
+	 *
+	 * @return string
+	 *
+	 * @throws InvalidArgumentException When the value is not whole days from 0 to 365.
+	 *
+	 * @spec openspec/changes/payment-term-default-14/specs/bookkeeping-accounts-receivable-core/spec.md
+	 */
+	private function normalisePaymentTerm(mixed $value): string {
+		if (is_string($value) === true && trim($value) === '') {
+			return '';
+		}
+
+		$days = (new PaymentTerm(appConfig: $this->appConfig))->validDays(value: $value);
+		if ($days === null) {
+			throw new InvalidArgumentException('The default payment term must be a whole number of days from 0 to 365.');
+		}
+
+		return (string)$days;
+	}//end normalisePaymentTerm()
 
 	/**
 	 * A switch value as it is stored: `true` or `false`.
@@ -743,12 +790,11 @@ class SettingsService implements SettingsServiceInterface {
 		// Confirm the administration exists before granting anything, by the
 		// administrationCode — a real JSON property, and therefore filterable.
 		// Filtering on `id` here would match nothing (see findAdministration()).
-		$administrations = $this->findOneRecord(
-			objectService: $objectService,
-			registerSlug: $registerSlug,
-			schema: 'Administration',
-			filters: ['administrationCode' => $administrationCode]
-		);
+		$administrations = $this->findOneRecord(objectService: $objectService, query: [
+			'register' => $registerSlug,
+			'schema' => 'Administration',
+			'filters' => ['administrationCode' => $administrationCode],
+		]);
 
 		if (empty($administrations) === true) {
 			return ['granted' => false, 'reason' => 'administration not found: ' . $administrationCode];
@@ -759,13 +805,21 @@ class SettingsService implements SettingsServiceInterface {
 		$administrationId = $administrationCode;
 
 		$filters = ['userId' => $userId, 'administrationId' => $administrationId];
-		$existing = $this->findOneRecord(objectService: $objectService, registerSlug: $registerSlug, schema: 'AdministrationMembership', filters: $filters);
+		$existing = $this->findOneRecord(objectService: $objectService, query: [
+			'register' => $registerSlug,
+			'schema' => 'AdministrationMembership',
+			'filters' => $filters,
+		]);
 
 		if (empty($existing) === false) {
 			return ['granted' => false, 'reason' => 'already a member', 'administrationId' => $administrationId];
 		}
 
-		$this->saveOwnerMembership(objectService: $objectService, registerSlug: $registerSlug, userId: $userId, administrationId: $administrationId);
+		$this->saveOwnerMembership(objectService: $objectService, grant: [
+			'registerSlug' => $registerSlug,
+			'userId' => $userId,
+			'administrationId' => $administrationId,
+		]);
 
 		return null;
 	}//end saveDefaultAdministrationMembership()
@@ -773,16 +827,18 @@ class SettingsService implements SettingsServiceInterface {
 	/**
 	 * Save an owner (`eigenaar`) AdministrationMembership valid from today.
 	 *
-	 * @param mixed  $objectService    OpenRegister's ObjectService.
-	 * @param string $registerSlug     The register to write to.
-	 * @param string $userId           The member, also recorded as the granter.
-	 * @param string $administrationId The administration the membership is for.
+	 * @param mixed                $objectService OpenRegister's ObjectService.
+	 * @param array<string, mixed> $grant         Keys: registerSlug (the register to write to), userId (the member, also recorded as the granter),
+	 *                                            administrationId (the administration the membership is for).
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-14
 	 */
-	private function saveOwnerMembership(mixed $objectService, string $registerSlug, string $userId, string $administrationId): void {
+	private function saveOwnerMembership(mixed $objectService, array $grant): void {
+		$registerSlug     = (string)$grant['registerSlug'];
+		$userId           = (string)$grant['userId'];
+		$administrationId = (string)$grant['administrationId'];
 		$objectService->saveObject(
 			object: [
 				'userId' => $userId,
@@ -953,9 +1009,7 @@ class SettingsService implements SettingsServiceInterface {
 		$registerSlug = $this->getRegisterSlug();
 		$assets = $this->seedDemoFixedAssets(
 			objectService: $objectService,
-			registerSlug: $registerSlug,
-			fixedAssets: $fixedAssets,
-			administrationId: $administrationId
+			seed: ['registerSlug' => $registerSlug, 'fixedAssets' => $fixedAssets, 'administrationId' => $administrationId]
 		);
 		$seededSchedules = 0;
 		$skippedSchedules = 0;
@@ -985,10 +1039,9 @@ class SettingsService implements SettingsServiceInterface {
 	/**
 	 * Seed every demo FixedAsset and collect the asset UUIDs by assetNumber.
 	 *
-	 * @param mixed        $objectService    OpenRegister's ObjectService.
-	 * @param string       $registerSlug     The register to write to.
-	 * @param array<mixed> $fixedAssets      FixedAsset rows from the seed file.
-	 * @param string       $administrationId The administrationId to stamp on seeded records.
+	 * @param mixed                $objectService OpenRegister's ObjectService.
+	 * @param array<string, mixed> $seed          Keys: registerSlug (the register to write to), fixedAssets (FixedAsset rows from the seed file),
+	 *                                            administrationId (the administrationId to stamp on seeded records).
 	 *
 	 * @return array{seeded: int, skipped: int, uuids: array<string,string>}
 	 *
@@ -996,8 +1049,11 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @spec openspec/changes/bookkeeping-fixed-assets-depreciation/tasks.md#task-15
 	 */
-	private function seedDemoFixedAssets(mixed $objectService, string $registerSlug, array $fixedAssets, string $administrationId): array {
-		$result = ['seeded' => 0, 'skipped' => 0, 'uuids' => []];
+	private function seedDemoFixedAssets(mixed $objectService, array $seed): array {
+		$registerSlug     = (string)$seed['registerSlug'];
+		$fixedAssets      = $seed['fixedAssets'];
+		$administrationId = (string)$seed['administrationId'];
+		$result           = ['seeded' => 0, 'skipped' => 0, 'uuids' => []];
 
 		foreach ($fixedAssets as $asset) {
 			$asset['administrationId'] = $administrationId;
@@ -1064,15 +1120,18 @@ class SettingsService implements SettingsServiceInterface {
 	 * Find the one record of a schema that matches the given filters.
 	 *
 	 * @param mixed               $objectService OpenRegister's ObjectService.
-	 * @param string              $registerSlug  The register to search.
-	 * @param string              $schema        The schema to search.
-	 * @param array<string,mixed> $filters       The deduplication filters.
+	 * @param array<string,mixed> $query         Keys: register (the register to search), schema (the schema to search), filters (the deduplication
+	 *                                           filters).
 	 *
 	 * @return mixed The findAll result, at most one row.
 	 *
 	 * @spec openspec/changes/bookkeeping-fixed-assets-depreciation/tasks.md#task-15
 	 */
-	private function findOneRecord(mixed $objectService, string $registerSlug, string $schema, array $filters): mixed {
+	private function findOneRecord(mixed $objectService, array $query): mixed {
+		$registerSlug = (string)$query['register'];
+		$schema       = (string)$query['schema'];
+		$filters      = $query['filters'];
+
 		return $objectService
 			->setRegister($registerSlug)
 			->setSchema($schema)
@@ -1092,7 +1151,11 @@ class SettingsService implements SettingsServiceInterface {
 	 */
 	private function seedDemoFixedAsset(mixed $objectService, string $registerSlug, array $asset): array {
 		$filters = ['assetNumber' => $asset['assetNumber'], 'administrationId' => $asset['administrationId']];
-		$existing = $this->findOneRecord(objectService: $objectService, registerSlug: $registerSlug, schema: 'FixedAsset', filters: $filters);
+		$existing = $this->findOneRecord(objectService: $objectService, query: [
+			'register' => $registerSlug,
+			'schema' => 'FixedAsset',
+			'filters' => $filters,
+		]);
 
 		if (empty($existing) === false) {
 			// Cache the existing UUID for schedule linking.
@@ -1121,12 +1184,11 @@ class SettingsService implements SettingsServiceInterface {
 	 */
 	private function seedDemoSchedule(mixed $objectService, string $registerSlug, array $schedule): bool {
 		$filters = ['scheduleNumber' => $schedule['scheduleNumber'], 'administrationId' => $schedule['administrationId']];
-		$existing = $this->findOneRecord(
-			objectService: $objectService,
-			registerSlug: $registerSlug,
-			schema: 'DepreciationSchedule',
-			filters: $filters
-		);
+		$existing = $this->findOneRecord(objectService: $objectService, query: [
+			'register' => $registerSlug,
+			'schema' => 'DepreciationSchedule',
+			'filters' => $filters,
+		]);
 
 		if (empty($existing) === false) {
 			return false;
@@ -1411,24 +1473,43 @@ class SettingsService implements SettingsServiceInterface {
 	 */
 	private static function deepMergeConfig(array $base, array $overlay): array {
 		foreach ($overlay as $key => $value) {
-			if (is_array($value) === true
-				&& isset($base[$key]) === true
-				&& is_array($base[$key]) === true
-			) {
-				$baseIsList = ($base[$key] === [] || array_keys($base[$key]) === range(0, (count($base[$key]) - 1)));
-				$overlayIsList = ($value === [] || array_keys($value) === range(0, (count($value) - 1)));
-				if ($baseIsList === true && $overlayIsList === true) {
-					$base[$key] = array_merge($base[$key], $value);
-				} else {
-					$base[$key] = self::deepMergeConfig(base: $base[$key], overlay: $value);
-				}
-			} else {
-				$base[$key] = $value;
+			if (is_array($value) === true && isset($base[$key]) === true && is_array($base[$key]) === true) {
+				$base[$key] = self::mergeShared(base: $base[$key], overlay: $value);
+				continue;
 			}
+
+			$base[$key] = $value;
 		}
 
 		return $base;
 	}//end deepMergeConfig()
+
+	/**
+	 * Merge two arrays found under the same key: concatenate lists, union objects.
+	 *
+	 * @param array<mixed> $base    The accumulated value.
+	 * @param array<mixed> $overlay The fragment's value.
+	 *
+	 * @return array<mixed> The merged value.
+	 */
+	private static function mergeShared(array $base, array $overlay): array {
+		if (self::isList(values: $base) === true && self::isList(values: $overlay) === true) {
+			return array_merge($base, $overlay);
+		}
+
+		return self::deepMergeConfig(base: $base, overlay: $overlay);
+	}//end mergeShared()
+
+	/**
+	 * Whether an array is empty or a zero-based list.
+	 *
+	 * @param array<mixed> $values The array.
+	 *
+	 * @return bool
+	 */
+	private static function isList(array $values): bool {
+		return ($values === [] || array_keys($values) === range(0, (count($values) - 1)));
+	}//end isList()
 
 	/**
 	 * Internal implementation for loadConfiguration / loadConfigurationForced.
@@ -1974,7 +2055,11 @@ class SettingsService implements SettingsServiceInterface {
 				unset($record['_meta']);
 				$record['administrationId'] = $administrationId;
 
-				if ($this->seedWmoRecord(objectService: $objectService, registerSlug: $registerSlug, spec: $spec, record: $record) === false) {
+				if ($this->seedWmoRecord(objectService: $objectService, seed: [
+					'registerSlug' => $registerSlug,
+					'spec' => $spec,
+					'record' => $record,
+				]) === false) {
 					$totalSkipped++;
 					continue;
 				}
@@ -2039,18 +2124,20 @@ class SettingsService implements SettingsServiceInterface {
 	 * Save one WMO record unless a record with the same natural key already exists.
 	 *
 	 * @param mixed                $objectService OpenRegister's ObjectService.
-	 * @param string               $registerSlug  The register to write to.
-	 * @param array<int,string>    $spec          The seed file's [schema, records key, dedupe key].
-	 * @param array<string,mixed>  $record        The record, already stamped with its administrationId.
+	 * @param array<string, mixed> $seed          Keys: registerSlug (the register to write to), spec (the seed file's [schema, records key, dedupe
+	 *                                            key]), record (the record, already stamped with its administrationId).
 	 *
 	 * @return bool True when the record was saved, false when it already existed.
 	 *
 	 * @spec openspec/changes/bookkeeping-market-government-separation/tasks.md#p1-17
 	 */
-	private function seedWmoRecord(mixed $objectService, string $registerSlug, array $spec, array $record): bool {
-		$schema = $spec[0];
+	private function seedWmoRecord(mixed $objectService, array $seed): bool {
+		$registerSlug = (string)$seed['registerSlug'];
+		$spec         = $seed['spec'];
+		$record       = $seed['record'];
+		$schema       = $spec[0];
 		$filter = $this->wmoDedupeFilter(record: $record, dedupeKey: $spec[2]);
-		$existing = $this->findOneRecord(objectService: $objectService, registerSlug: $registerSlug, schema: $schema, filters: $filter);
+		$existing = $this->findOneRecord(objectService: $objectService, query: ['register' => $registerSlug, 'schema' => $schema, 'filters' => $filter]);
 
 		if (empty($existing) === false) {
 			return false;

@@ -228,6 +228,29 @@ class CbcrCheckRunner {
 		[$upeId, $period] = self::girScope(return: $return);
 		$filters = ['ultimateParentEntity' => $upeId, 'period' => $period];
 
+		$entities = $this->groupEntities(upeId: $upeId);
+		$safeHarbours = $this->all(schema: 'Pillar2SafeHarbour', filters: $filters);
+		$computations = $this->all(schema: 'Pillar2JurisdictionComputation', filters: $filters);
+		$summaries    = $this->all(schema: 'CbcrJurisdictionSummary', filters: $filters);
+		$codes        = self::jurisdictionCodes(rowSets: [$summaries, $safeHarbours, $computations]);
+
+		return [
+			'upe' => $this->one(schema: 'GroupEntityRegistry', id: $upeId),
+			'entities' => $entities,
+			'safeHarbours' => $safeHarbours,
+			'computations' => $computations,
+			'jurisdictions' => $codes,
+		];
+	}//end girRecords()
+
+	/**
+	 * The entities of the group the Pillar 2 return covers: the UPE and its subsidiaries not left out.
+	 *
+	 * @param string $upeId The ultimate parent entity id.
+	 *
+	 * @return array<int,array<string,mixed>> The group entity registrations.
+	 */
+	private function groupEntities(string $upeId): array {
 		$entities = [];
 		foreach ($this->all(schema: 'GroupEntityRegistry', filters: []) as $member) {
 			$inGroup = ((string)($member['id'] ?? '') === $upeId || (string)($member['ultimateParentEntity'] ?? '') === $upeId);
@@ -236,12 +259,19 @@ class CbcrCheckRunner {
 			}
 		}
 
-		$safeHarbours = $this->all(schema: 'Pillar2SafeHarbour', filters: $filters);
-		$computations = $this->all(schema: 'Pillar2JurisdictionComputation', filters: $filters);
-		$summaries    = $this->all(schema: 'CbcrJurisdictionSummary', filters: $filters);
+		return $entities;
+	}//end groupEntities()
 
+	/**
+	 * Every jurisdiction code the row sets name, upper-cased, sorted and without duplicates.
+	 *
+	 * @param array<int,array<int,array<string,mixed>>> $rowSets The row sets to read `jurisdiction` from.
+	 *
+	 * @return array<int,string> The codes.
+	 */
+	private static function jurisdictionCodes(array $rowSets): array {
 		$codes = [];
-		foreach ([$summaries, $safeHarbours, $computations] as $rows) {
+		foreach ($rowSets as $rows) {
 			foreach ($rows as $row) {
 				$code = strtoupper(trim((string)($row['jurisdiction'] ?? '')));
 				if ($code !== '') {
@@ -252,14 +282,8 @@ class CbcrCheckRunner {
 
 		ksort($codes);
 
-		return [
-			'upe' => $this->one(schema: 'GroupEntityRegistry', id: $upeId),
-			'entities' => $entities,
-			'safeHarbours' => $safeHarbours,
-			'computations' => $computations,
-			'jurisdictions' => array_map('strval', array_keys($codes)),
-		];
-	}//end girRecords()
+		return array_map('strval', array_keys($codes));
+	}//end jurisdictionCodes()
 
 	/**
 	 * The CbC return joined with its group's entities (and their figures) and summaries.

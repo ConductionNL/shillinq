@@ -45,10 +45,9 @@ interface AdministrationMembershipServiceInterface {
 	 *
 	 * @param string $administrationId The administration.
 	 * @param string $userId The Nextcloud user to add.
-	 * @param string $role One of {@see self::ROLES}.
-	 * @param string $grantedBy The user who adds the member.
-	 * @param array<string,mixed> $options Optional `validFrom`, `validUntil` (Y-m-d),
-	 *                                     `mayPostJournalEntries`, `mayCloseFiscalYear` (bool).
+	 * @param array<string,mixed> $grant `role` (one of {@see self::ROLES}) and `grantedBy` (the user who adds
+	 *                                   the member), plus the optional `validFrom`, `validUntil` (Y-m-d),
+	 *                                   `mayPostJournalEntries`, `mayCloseFiscalYear` (bool).
 	 *
 	 * @return array<string,mixed> The saved membership.
 	 *
@@ -57,5 +56,5 @@ interface AdministrationMembershipServiceInterface {
 	 *
 	 * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-12
 	 */
-	public function addMember(string $administrationId, string $userId, string $role, string $grantedBy, array $options=[]): array;
+	public function addMember(string $administrationId, string $userId, array $grant): array;
 }//end interface

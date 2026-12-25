@@ -52,19 +52,19 @@ use ReflectionMethod;
  * @uses \OCA\Shillinq\Standards\Checks\GirChecks
  * @uses \OCA\Shillinq\Standards\Checks\VatReturnChecks
  * @uses   \OCA\Shillinq\Support\Cents
- * @uses \OCA\Shillinq\Standards\Checks\FinancialStatementsConditions
- * @uses \OCA\Shillinq\Standards\Checks\GasbConditions
- * @uses \OCA\Shillinq\Standards\Checks\IfrsInstrumentLeaseConditions
- * @uses \OCA\Shillinq\Standards\Checks\IfrsUsGaapConditions
- * @uses \OCA\Shillinq\Standards\Checks\IpsasConditions
- * @uses \OCA\Shillinq\Standards\Checks\NationalReportingConditions
- * @uses \OCA\Shillinq\Standards\Checks\PublicSectorRows
+ * @covers \OCA\Shillinq\Standards\Checks\FinancialStatementsConditions
+ * @covers \OCA\Shillinq\Standards\Checks\GasbConditions
+ * @covers \OCA\Shillinq\Standards\Checks\IfrsInstrumentLeaseConditions
+ * @covers \OCA\Shillinq\Standards\Checks\IfrsUsGaapConditions
+ * @covers \OCA\Shillinq\Standards\Checks\IpsasConditions
+ * @covers \OCA\Shillinq\Standards\Checks\NationalReportingConditions
+ * @covers \OCA\Shillinq\Standards\Checks\PublicSectorRows
  * @uses \OCA\Shillinq\Standards\Checks\RemainingVatReturnFilingChecks
- * @uses \OCA\Shillinq\Standards\Checks\SaftFileGroups
- * @uses \OCA\Shillinq\Standards\Checks\StatementFields
- * @uses \OCA\Shillinq\Standards\Checks\TailCheckValues
- * @uses \OCA\Shillinq\Standards\Checks\UsGaapRules
- * @uses \OCA\Shillinq\Standards\Checks\VatBreakdown
+ * @covers \OCA\Shillinq\Standards\Checks\SaftFileGroups
+ * @covers \OCA\Shillinq\Standards\Checks\StatementFields
+ * @covers \OCA\Shillinq\Standards\Checks\TailCheckValues
+ * @covers \OCA\Shillinq\Standards\Checks\UsGaapRules
+ * @covers \OCA\Shillinq\Standards\Checks\VatBreakdown
  * @uses \OCA\Shillinq\Standards\Support\VatIdShape
  */
 class RuleEngineChecksGoldenTest extends TestCase {

@@ -296,25 +296,38 @@ final class CbcXmlGenerator implements ReportGeneratorInterface {
 			to: $newKey
 		);
 
+		$diff = self::fingerprintDiff(known: ['previous' => $previous, 'before' => $before], fingerprints: $fingerprints);
+		if ($diff['changed'] === [] && $diff['added'] === false) {
+			throw new RuntimeException($this->l10n->t('Nothing changed since the corrected file, so there is nothing to correct.'));
+		}
+
+		return ['previousDocRefIds' => $previous, 'changed' => $diff['changed']];
+	}//end correctionPlan()
+
+	/**
+	 * The record keys whose fingerprint changed, and whether a record is new.
+	 *
+	 * @param array{previous:array<string,string>,before:array<string,string>} $known        The corrected file's doc refs and fingerprints.
+	 * @param array<string,string>                                             $fingerprints The fingerprints of this return's records.
+	 *
+	 * @return array{changed:list<string>,added:bool}
+	 */
+	private static function fingerprintDiff(array $known, array $fingerprints): array {
 		$changed = [];
 		$added   = false;
 		foreach ($fingerprints as $key => $fingerprint) {
-			if (isset($previous[$key]) === false) {
+			if (isset($known['previous'][$key]) === false) {
 				$added = true;
 				continue;
 			}
 
-			if (($before[$key] ?? '') !== $fingerprint) {
+			if (($known['before'][$key] ?? '') !== $fingerprint) {
 				$changed[] = (string)$key;
 			}
 		}
 
-		if ($changed === [] && $added === false) {
-			throw new RuntimeException($this->l10n->t('Nothing changed since the corrected file, so there is nothing to correct.'));
-		}
-
-		return ['previousDocRefIds' => $previous, 'changed' => $changed];
-	}//end correctionPlan()
+		return ['changed' => $changed, 'added' => $added];
+	}//end fingerprintDiff()
 
 	/**
 	 * A map with one key renamed.
