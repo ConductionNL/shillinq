@@ -106,8 +106,10 @@ final class BookingConfiguration {
 	 * @param array<string,mixed> $query  The findAll query.
 	 *
 	 * @return list<array<string,mixed>>
+	 *
+	 * @spec openspec/changes/ledger-booking-types/tasks.md#task-8
 	 */
-	private function rows(string $schema, array $query): array {
+	public function rows(string $schema, array $query): array {
 		$found = $this->objectService->setRegister($this->register)->setSchema($schema)->findAll($query);
 
 		return array_values(array_map(static fn (mixed $row): array => self::toArray(row: $row), $found));
