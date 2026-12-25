@@ -47,15 +47,19 @@
 				"schema": "RetainerPool",
 				"columns": [
 					{"key": "poolId", "label": "Pool", "sortable": true},
+					{"key": "poolKind", "label": "Kind", "sortable": true},
 					{"key": "clientId", "label": "Client", "sortable": true},
 					{"key": "projectId", "label": "Project", "sortable": true},
 					{"key": "periodStart", "label": "Period start", "sortable": true},
 					{"key": "periodEnd", "label": "Period end", "sortable": true},
 					{"key": "poolAmount", "label": "Pool amount", "sortable": true, "type": "money"},
 					{"key": "retainerRate", "label": "Retainer rate", "sortable": true, "type": "money"},
+					{"key": "remainingHours", "label": "Remaining hours", "sortable": true},
 					{"key": "status", "label": "Status", "sortable": true}
 				],
 				"filters": [
+					{"key": "poolKind", "label": "Kind", "type": "select", "options": ["periodic", "prepaid"]},
+					{"key": "lowBalance", "label": "Low balance", "type": "boolean"},
 					{"key": "status", "label": "Status", "type": "select", "options": ["draft", "active", "closed", "archived"]},
 					{"key": "clientId", "label": "Client", "type": "string"},
 					{"key": "periodStart", "label": "Period", "type": "date"}
@@ -82,6 +86,13 @@
 							"columns": 2,
 							"include": [
 								"poolId",
+								"poolKind",
+								"purchasedHours",
+								"remainingHours",
+								"lowBalance",
+								"lowBalanceThresholdHours",
+								"openingBalanceHours",
+								"externalReference",
 								"clientId",
 								"projectId",
 								"periodStart",
@@ -103,64 +114,93 @@
 									"order": 1,
 									"label": "Pool ID"
 								},
-								"clientId": {
+								"poolKind": {
 									"order": 2,
+									"label": "Kind"
+								},
+								"purchasedHours": {
+									"order": 3,
+									"label": "Purchased hours"
+								},
+								"remainingHours": {
+									"order": 4,
+									"label": "Remaining hours"
+								},
+								"lowBalance": {
+									"order": 5,
+									"label": "Low balance",
+									"widget": "badge"
+								},
+								"lowBalanceThresholdHours": {
+									"order": 6,
+									"label": "Low-balance threshold (hours)"
+								},
+								"openingBalanceHours": {
+									"order": 7,
+									"label": "Opening balance (hours)"
+								},
+								"externalReference": {
+									"order": 8,
+									"label": "External reference"
+								},
+								"clientId": {
+									"order": 9,
 									"label": "Client"
 								},
 								"projectId": {
-									"order": 3,
+									"order": 10,
 									"label": "Project"
 								},
 								"periodStart": {
-									"order": 4,
+									"order": 11,
 									"label": "Period start"
 								},
 								"periodEnd": {
-									"order": 5,
+									"order": 12,
 									"label": "Period end"
 								},
 								"poolAmount": {
-									"order": 6,
+									"order": 13,
 									"label": "Pool amount"
 								},
 								"currency": {
-									"order": 7,
+									"order": 14,
 									"label": "Currency"
 								},
 								"retainerRate": {
-									"order": 8,
+									"order": 15,
 									"label": "Retainer rate"
 								},
 								"retainerRateUnit": {
-									"order": 9,
+									"order": 16,
 									"label": "Rate unit"
 								},
 								"rolloverPolicy.resetBalance": {
-									"order": 10,
+									"order": 17,
 									"label": "Reset balance"
 								},
 								"rolloverPolicy.carryoverMaxAmount": {
-									"order": 11,
+									"order": 18,
 									"label": "Carryover cap (amount)"
 								},
 								"rolloverPolicy.carryoverMaxHours": {
-									"order": 12,
+									"order": 19,
 									"label": "Carryover cap (hours)"
 								},
 								"administrationId": {
-									"order": 13,
+									"order": 20,
 									"label": "Administration"
 								},
 								"status": {
-									"order": 14,
+									"order": 21,
 									"label": "Status"
 								},
 								"sourcePoolId": {
-									"order": 15,
+									"order": 22,
 									"label": "Source pool"
 								},
 								"description": {
-									"order": 16,
+									"order": 23,
 									"label": "Description"
 								}
 							}
@@ -178,13 +218,13 @@
 					}
 				],
 				"lifecycleActions": true,
-				"_relatedCollectionsNote": "KEY: the prop is `relatedCollections`; a `relatedLists` block is not a prop on any Cn page component, lands in $attrs and renders nothing while every gate stays green. TOKEN: `@object.poolId` — RetainerPool exposes a FLAT `poolId` business key (example 'RETN-2026-01-001'), and every child FK carries that same example value (RetainerDrawdown.poolId, RetainerTrueUp.poolId, RetainerRollover.sourcePeriodPoolId), i.e. the children reference the pool by its business key, not by UUID. ⚠️ MEDIUM CONFIDENCE — EVIDENCE CONFLICTS: OCA\\Shillinq\\Lifecycle\\RetainerGuard::canMaterializeDrawdown() resolves `$drawdown['poolId']` via ObjectIdentifier::findOne() with NO fallbackProperty, i.e. by OpenRegister UUID identity, which would imply `@objectId` instead. tests/Unit/Lifecycle/RetainerGuardTest.php makes the ambiguity explicit — its fixture sets id === poolId === 'RETN-2026-01-001' and its own comment notes the earlier fixture 'passed solely because this store's findAll() returns its rows whatever it is asked'. No seed and no writer settles it. The schema pair (flat parent key + matching child examples) is the stronger signal and matches the LedgerGroup precedent in PR #1011, so `@object.poolId` is used here; if these sections render empty against real data, the guard's identity resolution is the thing to reconcile, not this filter.",
+				"_relatedCollectionsNote": "KEY: the prop is `relatedCollections`; a `relatedLists` block is not a prop on any Cn page component and renders nothing. TOKENS: drawdowns filter on `@objectId` because RetainerDrawdown.poolId holds the pool's OpenRegister id: RetainerGuard::canMaterializeDrawdown() resolves it by identity, the prepaid pool's drawnHours aggregate-reference filters on `@self.id`, and the one writer (the strippenkaart import, 18 pools and 1,046 drawdowns on 20 Dec 2026) writes the pool uuid. True-ups and rollovers still filter on the `poolId` business key; no writer settles those yet.",
 				"relatedCollections": [
 					{
 						"title": "Drawdowns",
 						"register": "shillinq",
 						"schema": "RetainerDrawdown",
-						"filter": { "poolId": "@object.poolId" },
+						"filter": { "poolId": "@objectId" },
 						"columns": [
 							{"key": "drawdownDate", "label": "Date"},
 							{"key": "timeEntryId", "label": "Time entry"},
