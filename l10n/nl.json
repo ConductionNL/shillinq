@@ -1969,7 +1969,10 @@
         "Ledger hint": "Rekeninghint",
         "Owed VAT ledger": "Rekening verschuldigde btw",
         "Statutory tariff": "Wettelijk tarief",
-        "VAT ledger": "Btw-rekening"
+        "VAT ledger": "Btw-rekening",
+        "Low balance": "Laag saldo",
+        "Remaining Hours": "Resterende uren",
+        "Low Balance": "Laag saldo"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

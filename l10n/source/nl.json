@@ -9249,7 +9249,15 @@
         "The box of the Dutch VAT return this code reports in, for example 1a.": "De rubriek van de Nederlandse btw-aangifte waarin deze code wordt aangegeven, bijvoorbeeld 1a.",
         "The customer accounts for the VAT: the VAT is booked both as owed and as deductible, so it nets to zero on the entry.": "De afnemer draagt de btw af: de btw wordt zowel als verschuldigd als aftrekbaar geboekt, zodat die in de boeking op nul uitkomt.",
         "The usual account code for the VAT ledger in a Dutch chart of accounts, to help link the VAT ledger. A hint only: ledgers are joined by identity, never by code.": "De gebruikelijke rekeningcode voor de btw-rekening in een Nederlands rekeningschema, als hulp bij het koppelen van de btw-rekening. Alleen een hint: rekeningen worden via hun identiteit gekoppeld, nooit via hun code.",
-        "VAT ledger": "Btw-rekening"
+        "VAT ledger": "Btw-rekening",
+        "Low balance": "Laag saldo",
+        "Purchased hours": "Gekochte uren",
+        "Low-balance threshold (hours)": "Drempel laag saldo (uren)",
+        "Opening balance (hours)": "Beginsaldo (uren)",
+        "Remaining Hours": "Resterende uren",
+        "Low Balance": "Laag saldo",
+        "Hours left on a prepaid pool: purchasedHours minus the hours of its materialized drawdowns. Negative when more was booked than bought. Empty for a periodic pool.": "Uren die op een strippenkaart over zijn: de gekochte uren min de uren van de verwerkte afschrijvingen. Negatief wanneer er meer geboekt is dan gekocht. Leeg bij een periodieke pool.",
+        "True when a prepaid pool's remaining hours are at or below lowBalanceThresholdHours, so the client can be offered a new bundle.": "Waar wanneer de resterende uren van een strippenkaart op of onder de drempel voor een laag saldo liggen, zodat de klant een nieuwe bundel kan krijgen."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"
