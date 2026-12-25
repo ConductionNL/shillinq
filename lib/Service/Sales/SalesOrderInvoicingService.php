@@ -217,6 +217,30 @@ class SalesOrderInvoicingService {
 			throw new SalesOrderRefusedException(template: 'Every line of order %1$s is already invoiced.', parameters: [$orderNumber]);
 		}
 
+		$invoice = $this->saveDraftInvoice(order: $order, open: $open, customerId: $customerId, administrationId: $administrationId);
+		$invoice['orderState'] = $this->markInvoiced(order: $order, orderLines: $orderLines, open: $open);
+		$invoiceLines = $invoice['invoiceLines'];
+
+		$this->logger->info(
+			'SalesOrderInvoicingService: sales order invoiced',
+			['orderId' => $order['id'], 'invoiceId' => $invoice['id'], 'lines' => count($invoiceLines), 'state' => $invoice['orderState']]
+		);
+
+		return $invoice;
+
+	}//end invoiceFromOrder()
+
+	/**
+	 * Save a draft invoice for the open lines of an order.
+	 *
+	 * @param array<string,mixed>             $order            The order.
+	 * @param array<int,array<string,mixed>>  $open             The order lines still to invoice.
+	 * @param string                          $customerId       The customer uuid.
+	 * @param string                          $administrationId The administration.
+	 *
+	 * @return array<string,mixed> The saved invoice, with its id.
+	 */
+	private function saveDraftInvoice(array $order, array $open, string $customerId, string $administrationId): array {
 		$invoiceLines = [];
 		foreach ($open as $index => $line) {
 			$invoiceLines[] = self::invoiceLine(orderLine: $line, position: ($index + 1));
@@ -244,7 +268,20 @@ class SalesOrderInvoicingService {
 		$saved = ObjectIdentifier::recordWithId(candidate: $this->scoped(schema: 'ARInvoice')->saveObject($invoice));
 		$invoice['id'] = (string)($saved['id'] ?? '');
 
-		// Mark what this invoice took, then move the order on (patch, never update).
+		return $invoice;
+
+	}//end saveDraftInvoice()
+
+	/**
+	 * Mark the invoiced lines as taken, then move the order on (patch, never update).
+	 *
+	 * @param array<string,mixed>            $order      The order.
+	 * @param array<int,array<string,mixed>> $orderLines Every line of the order.
+	 * @param array<int,array<string,mixed>> $open       The lines the invoice took.
+	 *
+	 * @return string The order's new state.
+	 */
+	private function markInvoiced(array $order, array $orderLines, array $open): string {
 		foreach ($open as $line) {
 			$this->objectService->patchObject(
 				new ObjectPatch(
@@ -255,23 +292,18 @@ class SalesOrderInvoicingService {
 			);
 		}
 
-		$invoice['orderState'] = self::stateAfter(orderLines: $orderLines, invoiced: array_column($open, 'id'));
+		$state = self::stateAfter(orderLines: $orderLines, invoiced: array_column($open, 'id'));
 		$this->objectService->patchObject(
 			new ObjectPatch(
 				objectId: (string)$order['id'],
-				data: ['state' => $invoice['orderState']],
+				data: ['state' => $state],
 				target: new ObjectFindTarget(register: $this->registerLocation->getRegisterSlug(), schema: 'OrderPrimitive')
 			)
 		);
 
-		$this->logger->info(
-			'SalesOrderInvoicingService: sales order invoiced',
-			['orderId' => $order['id'], 'invoiceId' => $invoice['id'], 'lines' => count($invoiceLines), 'state' => $invoice['orderState']]
-		);
+		return $state;
 
-		return $invoice;
-
-	}//end invoiceFromOrder()
+	}//end markInvoiced()
 
 	/**
 	 * The record, unless it belongs to another administration: then it does not exist for this caller.
