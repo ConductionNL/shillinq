@@ -53,6 +53,7 @@ override privilege.
 - **AND** if a controller overrides and posts to March, the posting MUST be flagged as a "post-close exception" for audit trail
 
 #### Scenario: Locked period allows no posting
+@e2e exclude covered by PeriodStatusPostingMatrixTest::testThePostingMatrix (phpunit): a locked period refuses a posting even with controllerOverride and exceptionJournal, with the line 'posting rejected: period is locked'.
 
 - **GIVEN** period March is locked (year-end sign-off)
 - **WHEN** any user attempts to post any transaction
