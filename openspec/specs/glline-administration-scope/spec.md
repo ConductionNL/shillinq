@@ -35,6 +35,7 @@ and the migrator MUST exit non-zero while any remain, so a partial result cannot
 be read as success.
 
 #### Scenario: A missing parent aborts rather than guesses
+@e2e exclude covered by tests/Unit/Service/Migration/GlLineAdministrationBackfillMigratorTest.php::testOneMissingParentAbortsTheWholeBatch (phpunit)
 
 - **GIVEN** a `GLLine` whose `transactionId` matches no `GLTransaction`
 - **WHEN** the backfill runs

@@ -104,6 +104,22 @@ final class PassThroughMarkupResolverTest extends TestCase {
 		);
 	}//end testTheLockedValuesNameTheRuleTheRateAndTheMarkup()
 
+	public function testACustomerAndCategoryRuleOfTenPercentBeatsTheCustomerRuleOfFivePercent(): void {
+		$rules = [
+			['id' => 'anker-all', 'targetCustomerId' => 'het-anker', 'targetCategory' => '', 'markupType' => 'percentage', 'markupValue' => 0.05],
+			['id' => 'anker-travel', 'targetCustomerId' => 'het-anker', 'targetCategory' => 'travel', 'markupType' => 'percentage', 'markupValue' => 0.10],
+		];
+
+		$this->assertSame(
+			['markupRuleId' => 'anker-travel', 'markupRateApplied' => 0.10, 'markupAmountCalculated' => 4.28],
+			(new PassThroughMarkupResolver())->resolve(rules: $rules, customerId: 'het-anker', category: 'travel', cost: 42.80)
+		);
+		$this->assertSame(
+			['markupRuleId' => 'anker-all', 'markupRateApplied' => 0.05, 'markupAmountCalculated' => 2.14],
+			(new PassThroughMarkupResolver())->resolve(rules: $rules, customerId: 'het-anker', category: 'parking', cost: 42.80)
+		);
+	}//end testACustomerAndCategoryRuleOfTenPercentBeatsTheCustomerRuleOfFivePercent()
+
 	public function testWithoutARuleTheExpenseIsPassedOnAtCostAndSaysSo(): void {
 		$this->assertSame(
 			['markupRuleId' => null, 'markupRateApplied' => null, 'markupAmountCalculated' => 0.0],
