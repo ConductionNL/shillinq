@@ -9,12 +9,16 @@
 
 ## 2. Balance
 
-- [ ] 2.1 Pool detail: remaining hours for a prepaid pool (`purchasedHours` - `drawnHours`) and the low-balance badge (REQ-RETN-014).
-- [ ] 2.2 Pool index: a `poolKind` filter and a remaining-hours column.
+- [x] 2.1 Pool detail: remaining hours for a prepaid pool (`purchasedHours` - `drawnHours`) and the low-balance badge (REQ-RETN-014).
+  - `remainingHours` and `lowBalance` are materialised calculations on RetainerPool over the `drawnHours` aggregate-reference (design D6); the detail shows kind, purchased, remaining, the low-balance badge, threshold, opening balance and external reference. PHPUnit: `PrepaidHourBundlesFragmentTest::testTheBalanceFollowsTheScenarios`; the expressions were also run through OpenRegister's own `CalculationEvaluator` (5 / low, -2, 40, null for a periodic pool).
+  - The pool detail's Drawdowns list filtered on `@object.poolId` (the business key), while the drawdown's `poolId` is the pool's OpenRegister id (the guard and the import both say so): it now filters on `@objectId`.
+- [x] 2.2 Pool index: a `poolKind` filter and a remaining-hours column (plus a low-balance filter and a Kind column).
 
 ## 3. Draw-down from humaniq
 
+- [x] 3.0 `RetainerGuard`: a prepaid pool activates without a period (client required, no overlap check) and a drawdown on a prepaid pool materialises in hours without a rate or an amount. Before this, `activate` refused every pool without `periodEnd` and `materialize` every drawdown without both figures, so no prepaid pool could be drawn down through its lifecycle.
 - [ ] 3.1 An approved humaniq time entry on a client or project with an active prepaid pool materialises a `RetainerDrawdown` (REQ-RETN-002 applies unchanged; confirm the drawdown listener selects prepaid pools without a period end).
+  - FINDING (24 Dec 2026): shillinq has no such listener today. `RetainerDrawdown`'s description names a "TimeEntry create lifecycle hook", but nothing in `lib/` writes a drawdown; the only writer is the historic import. Building it is the open part of this task: on humaniq's approved time entry, find the client's (and project's) active pool, prefer a periodic pool whose period holds the date, else the active prepaid pool, and write the drawdown (hours only for a prepaid pool). The writer should also save the pool afterwards so its materialised balance (design D6) moves with it.
 
 ## 4. Data
 
