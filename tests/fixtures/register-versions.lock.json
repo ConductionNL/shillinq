@@ -320,6 +320,22 @@
         {
             "appVersion": "0.6.0-beta.2",
             "versionsSha256": "d7c82018fafc06b01618e839d8d498fd4f5827143e6746fbe864db09e5cd3144"
+        },
+        {
+            "appVersion": "0.6.0-beta.3",
+            "versionsSha256": "1885c5ead86a30867ff50a8fc54592bbc7fd84fbecba35d7bf5b5906ddb13025"
+        },
+        {
+            "appVersion": "0.6.0-beta.4",
+            "versionsSha256": "49523a74dde5d608c6bf41b8fc86d03c4c148e40286a67218baabaa00aab0c8f"
+        },
+        {
+            "appVersion": "0.6.0-beta.5",
+            "versionsSha256": "6ce6d4c956a6e762bf3044e3813d6eb3eceb9c35ee02fed24c756a5a314679bc"
+        },
+        {
+            "appVersion": "0.6.0-beta.6",
+            "versionsSha256": "9acb36281223f30eb2c334057ec0e9c073b4a9632d54129d715345eec7ae0a22"
         }
     ],
     "versions": {
@@ -576,7 +592,7 @@
         "schema:IcpOpgaaf": "0.1.0",
         "schema:IcpStatement": "0.1.0",
         "schema:IcpSupply": "0.1.0",
-        "schema:ImportBatch": "0.5.0",
+        "schema:ImportBatch": "0.6.0",
         "schema:ImportMapping": "0.1.0",
         "schema:InboundPayable": "0.4.0",
         "schema:IncassoKostenBerekening": "0.2.0",
@@ -652,7 +668,7 @@
         "schema:MaterialityAssessment": "0.2.0",
         "schema:MaterialityPolicy": "0.1.0",
         "schema:MaterieleVasteActiva": "0.1.0",
-        "schema:MeerjarenBudget": "0.1.0",
+        "schema:MeerjarenBudget": "0.1.1",
         "schema:Meerjarenraming": "0.1.0",
         "schema:MeterReading": "0.4.0",
         "schema:MileageEntry": "0.1.2",
@@ -734,7 +750,7 @@
         "schema:ReconciliationBridge": "0.1.0",
         "schema:ReconciliationMatch": "0.2.1",
         "schema:ReconciliationReport": "0.1.0",
-        "schema:RecurringInvoiceProfile": "0.4.0",
+        "schema:RecurringInvoiceProfile": "0.4.1",
         "schema:ReimbursementPolicy": "0.1.0",
         "schema:ReinvestmentReserve": "0.1.0",
         "schema:RenteRisicoNorm": "0.1.0",
@@ -747,7 +763,7 @@
         "schema:ReserveMutation": "0.1.0",
         "schema:Resource": "0.1.0",
         "schema:ResourceBreak": "0.1.0",
-        "schema:RetainedEarnings": "0.1.0",
+        "schema:RetainedEarnings": "0.1.1",
         "schema:RetainerDrawdown": "0.2.0",
         "schema:RetainerPool": "0.2.0",
         "schema:RetainerRollover": "0.1.0",
@@ -836,6 +852,7 @@
         "schema:ValueChainActor": "0.1.0",
         "schema:VamilDepreciation": "0.1.0",
         "schema:VariableConsiderationAdjustment": "0.1.0",
+        "schema:VatCode": "0.1.1",
         "schema:VatCorrection": "0.2.0",
         "schema:VatFiscalUnity": "0.1.0",
         "schema:VatReturn": "0.1.0",

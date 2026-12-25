@@ -125,6 +125,7 @@ class FakeAccountingSourcePullEvent extends Event {
  * @covers \OCA\Shillinq\Service\Import\ImportPipelineService
  * @uses \OCA\Shillinq\Service\Import\AuditfileParser
  * @uses \OCA\Shillinq\Service\Import\ImportProfile\XafGenericProfile
+ * @uses \OCA\Shillinq\Service\Ledger\Booking\LedgerCodeCollisions
  */
 final class AccountingSourceReaderTest extends TestCase {
 
@@ -267,6 +268,28 @@ final class AccountingSourceReaderTest extends TestCase {
 	}//end testALivePullStagesTheSourcesStructure()
 
 	/**
+	 * The staged outcome lands on the batch: the findings and the cursor the read reached (REQ-AIM-015).
+	 *
+	 * @return void
+	 */
+	public function testTheStagedOutcomeIsKeptOnTheBatch(): void {
+		$page       = ['ledgerAccounts' => [], 'relations' => [], 'findings' => [], 'balances' => []];
+		$dispatcher = $this->integriq(
+			[array_merge($page, ['mutations' => [self::mutation(501, '2026-11-03')], 'nextCursor' => 525, 'complete' => false])]
+		);
+		$pipeline   = $this->pipeline($this->reader($dispatcher));
+		$batch      = array_merge(self::batch(), ['sourceCursor' => 500, 'pageLimit' => 25]);
+
+		$kept = $pipeline->withStagedOutcome($batch, $pipeline->stageBatch($batch));
+
+		$this->assertSame(525, $kept['sourceCursorReached']);
+		$this->assertSame(500, $kept['sourceCursor']);
+		$this->assertSame(['accounting-source-incomplete'], array_column($kept['findings'], 'code'));
+		$this->assertSame(1, count($kept['stagingPayload']['journals'][0]['transactions']));
+
+	}//end testTheStagedOutcomeIsKeptOnTheBatch()
+
+	/**
 	 * A refused pull stages nothing and says why, as an error.
 	 *
 	 * @return void
@@ -345,6 +368,7 @@ final class AccountingSourceReaderTest extends TestCase {
 		$read = $this->reader($dispatcher)->readBalances(self::batch());
 
 		$this->assertSame([], $read['balances']);
+		$this->assertSame([], $read['items']);
 		$this->assertSame(['accounting-source-refused'], array_column($read['findings'], 'code'));
 		$this->assertStringContainsString('bus down', $read['findings'][0]['message']);
 
@@ -362,6 +386,24 @@ final class AccountingSourceReaderTest extends TestCase {
 		$this->assertStringContainsString('did not answer', $read['findings'][0]['message']);
 
 	}//end testAnUnansweredPullIsRefused()
+
+	/**
+	 * The period's balances come back by code and as items, the items with the ledger they name.
+	 *
+	 * @return void
+	 */
+	public function testTheBalancesComeBackAsItemsToo(): void {
+		$items = [
+			['ledgerRef' => 'e-boekhouden:adm:ledger:11', 'code' => '1600', 'balance' => -121.0],
+			['ledgerRef' => 'e-boekhouden:adm:ledger:12', 'code' => '1600', 'balance' => 21.0],
+		];
+		$page  = ['balances' => ['1600' => 21.0], 'balanceItems' => $items, 'findings' => []];
+		$read  = $this->reader($this->integriq([$page]))->readBalances(self::batch());
+
+		$this->assertSame(['1600' => 21.0], $read['balances']);
+		$this->assertSame($items, $read['items']);
+		$this->assertSame([], $read['findings']);
+	}//end testTheBalancesComeBackAsItemsToo()
 	/**
 	 * A ledger or relation record on a page.
 	 *
@@ -423,6 +465,23 @@ final class AccountingSourceReaderTest extends TestCase {
 		$this->assertContains($unbalanced, $staged['findings']);
 
 	}//end testTheSourcesFindingsAreKept()
+
+	/**
+	 * Two ledgers sharing a code are both kept, and the shared code is a warning (REQ-LBT-005).
+	 *
+	 * @return void
+	 */
+	public function testTwoLedgersSharingACodeAreKeptWithAWarning(): void {
+		$payable = ['code' => '1600', 'name' => 'Crediteuren', 'type' => 'B', 'sourceRef' => 'src:ledger:11'];
+		$vat     = ['code' => '1600', 'name' => 'Voorbelasting', 'type' => 'B', 'sourceRef' => 'src:ledger:12'];
+		$page    = ['ledgerAccounts' => [$payable, $vat], 'mutations' => [], 'findings' => [], 'nextCursor' => 1, 'complete' => true];
+		$read    = $this->reader($this->integriq([$page]))->read(self::batch());
+
+		$this->assertSame(['src:ledger:11', 'src:ledger:12'], array_column($read['ledgerAccounts'], 'sourceRef'));
+		$this->assertSame(['ledger-code-not-unique'], array_column($read['findings'], 'code'));
+		$this->assertSame(['src:ledger:11', 'src:ledger:12'], $read['findings'][0]['context']['ledgers']);
+
+	}//end testTwoLedgersSharingACodeAreKeptWithAWarning()
 
 	/**
 	 * A source still not complete at the page limit is an error, never a silent cut.
