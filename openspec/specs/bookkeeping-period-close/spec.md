@@ -136,6 +136,8 @@ transition with actor, before/after, hash chain.
 - **THEN** the transition MUST be rejected with an "audit-locked
   period is immutable" error.
 
+@e2e exclude covered by tests/Unit/Service/PeriodCloseServiceTest.php::testAnAuditLockedPeriodCannotBeReopenedOrClosed (phpunit)
+
 ### REQ-PC-004: Closed periods SHALL reject new postings via a precondition added to `GLTransaction.post`
 
 The system SHALL satisfy this requirement: Closed periods SHALL reject new postings via a precondition added to `GLTransaction.post`.
