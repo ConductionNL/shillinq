@@ -3,8 +3,9 @@
 /**
  * Shillinq VatCodeLedgerLinks
  *
- * Which seeded sales VAT codes an administration can link to its VAT ledger by the code's
- * ledger hint, and which stay unlinked (design D7a of ledger-booking-types).
+ * Which seeded VAT codes an administration can link to its VAT ledger by the code's ledger
+ * hint, and which stay unlinked (design D7a of ledger-booking-types): the sales codes to the
+ * output-VAT ledger, the purchase codes to the input-VAT ledger.
  *
  * @category Service
  * @package  OCA\Shillinq\Service\Ledger\Booking
@@ -26,14 +27,16 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Service\Ledger\Booking;
 
 /**
- * Plans the administration's own copies of the seeded sales VAT codes, each linked to a ledger.
+ * Plans the administration's own copies of the seeded VAT codes, each linked to a ledger.
  *
  * A seeded code is shared and carries no ledger (D7). For an administration it is linked
  * only when exactly one of its accounts carries the code's ledger hint as account number
  * and is marked as a VAT control account, so a chart where that number means something
  * else is left alone. A code the administration already has its own copy of is never
  * touched, so a link a bookkeeper made is never overwritten and the plan is idempotent.
- * Every code that stays unlinked is listed with the reason.
+ * Every code that stays unlinked is listed with the reason. A reverse-charge code also needs
+ * the ledger its owed VAT posts to, which no hint names, so it is always listed for a
+ * bookkeeper to link.
  *
  * @spec openspec/changes/ledger-booking-types/specs/bookkeeping-journal-entries/spec.md
  */
@@ -64,7 +67,7 @@ final class VatCodeLedgerLinks {
 	}//end plan()
 
 	/**
-	 * Whether a seeded code is a sales code that books VAT and has no ledger yet.
+	 * Whether a seeded code is an active sales or purchase code that books VAT and has no ledger yet.
 	 *
 	 * @param array<string,mixed> $code The VatCode object.
 	 *
@@ -72,9 +75,9 @@ final class VatCodeLedgerLinks {
 	 */
 	private static function needsLink(array $code): bool {
 		$unset = trim(string: (string) ($code['ledgerId'] ?? '')) === '';
-		$sales = ($code['direction'] ?? '') === 'output' && (float) ($code['rate'] ?? 0) > 0.0;
+		$books = in_array(needle: $code['direction'] ?? '', haystack: ['output', 'input'], strict: true) && (float) ($code['rate'] ?? 0) > 0.0;
 
-		return $unset && $sales && ($code['active'] ?? true) !== false;
+		return $unset && $books && ($code['active'] ?? true) !== false;
 	}//end needsLink()
 
 	/**
@@ -86,6 +89,10 @@ final class VatCodeLedgerLinks {
 	 * @return array{0: string, 1: string} The identity (empty when unlinked) and the reason.
 	 */
 	private static function ledgerFor(array $code, array $accounts): array {
+		if (($code['reverseCharge'] ?? false) === true) {
+			return ['', 'a reverse-charge code also needs the ledger its owed VAT posts to, which a bookkeeper links'];
+		}
+
 		$hint = trim(string: (string) ($code['ledgerHint'] ?? ''));
 		if ($hint === '') {
 			return ['', 'the code names no ledger hint'];
