@@ -223,22 +223,14 @@ final class ContributionRaiseService implements ContributionRaiseServiceInterfac
 			);
 			$this->validator->validate(request: $probe, existing: $run['existing']);
 
-			$run['sequence']++;
-			$invoice = $this->builder->buildInvoice(
+			$written = $this->writeRaised(
 				charge: $charge,
-				amount: $amount,
-				recipient: ['customerMasterId' => $customerId, 'beneficiary' => $beneficiary],
-				batch: ['id' => $batchId, 'sequence' => $run['sequence']],
+				party: ['customerMasterId' => $customerId, 'beneficiary' => $beneficiary, 'key' => $key],
+				pair: ['amount' => $amount, 'probe' => $probe],
+				state: ['run' => &$run, 'invoiceId' => &$invoiceId],
 			);
-			$invoiceId = $this->save(object: $invoice, schema: 'ARInvoice');
-
-			$request = $probe;
-			$request['invoiceReference'] = $invoiceId;
-			$requestId = $this->save(object: $request, schema: 'PaymentRequest');
-			$this->storePaymentLink(request: $request, requestId: $requestId);
-
-			$run['taken'][$key] = $requestId;
-			$run['existing'][] = $request + ['id' => $requestId];
+			$invoice   = $written['invoice'];
+			$requestId = $written['requestId'];
 
 			return [
 				'status' => self::STATUS_RAISED,
@@ -255,6 +247,42 @@ final class ContributionRaiseService implements ContributionRaiseServiceInterfac
 			return $this->failed(reason: 'The contribution could not be written: ' . $e->getMessage(), invoiceId: $invoiceId);
 		}//end try
 	}//end raiseOne()
+
+	/**
+	 * Write the invoice and the payment request for one checked recipient.
+	 *
+	 * @param array<string, mixed> $charge The normalised charge.
+	 * @param array<string, mixed> $party The customerMasterId, beneficiary and beneficiary key.
+	 * @param array<string, mixed> $pair The net amount and the already validated request.
+	 * @param array<string, mixed> $state The run state and the invoice id; both are grown here, so a failure still names the invoice.
+	 *
+	 * @return array<string, mixed> The written invoice and the request id.
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-contribution-vat-rate/specs/school-contributions/spec.md (REQ-SCON-015)
+	 */
+	private function writeRaised(array $charge, array $party, array $pair, array $state): array {
+		$run = &$state['run'];
+		$recipient = ['customerMasterId' => $party['customerMasterId'], 'beneficiary' => $party['beneficiary']];
+
+		$run['sequence']++;
+		$invoice = $this->builder->buildInvoice(
+			charge: $charge,
+			amount: $pair['amount'],
+			recipient: $recipient,
+			batch: ['id' => (string)$run['batchId'], 'sequence' => $run['sequence']],
+		);
+		$state['invoiceId'] = $this->save(object: $invoice, schema: 'ARInvoice');
+
+		$request = $pair['probe'];
+		$request['invoiceReference'] = $state['invoiceId'];
+		$requestId = $this->save(object: $request, schema: 'PaymentRequest');
+		$this->storePaymentLink(request: $request, requestId: $requestId);
+
+		$run['taken'][$party['key']] = $requestId;
+		$run['existing'][] = $request + ['id' => $requestId];
+
+		return ['invoice' => $invoice, 'requestId' => $requestId];
+	}//end writeRaised()
 
 	/**
 	 * A failed result, naming the invoice when one was already written so an

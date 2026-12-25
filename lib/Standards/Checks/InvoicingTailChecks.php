@@ -71,6 +71,8 @@ use OCA\Shillinq\Support\Cents;
  */
 final class InvoicingTailChecks implements CheckProvider {
 
+	use InvoicingTailRateChecks;
+
 	/**
 	 * ISO 4217 alpha-3 currency codes admitted on an invoice (BT-5), the subset in
 	 * everyday use; BR-CL-03 only requires the code be drawn from ISO 4217.
@@ -140,207 +142,276 @@ final class InvoicingTailChecks implements CheckProvider {
 	 */
 	public static function checks(): array {
 		return [
-			'ARInvoice' => [
-				// ===== Header BT-level presence (BR-01..10/12..14/16). =====
-				// BR-01: Specification identifier (BT-24).
-				'en16931-br-01' => static fn (array $o): bool => self::present($o, 'specificationId'),
-				// BR-02: Invoice number (BT-1).
-				'en16931-br-02' => static fn (array $o): bool => self::present($o, 'invoiceNumber'),
-				// BR-03: Invoice issue date (BT-2).
-				'en16931-br-03' => static fn (array $o): bool => self::present($o, 'invoiceDate'),
-				// BR-04: Invoice type code (BT-3).
-				'en16931-br-04' => static fn (array $o): bool => self::present($o, 'invoiceTypeCode'),
-				// BR-05: Invoice currency code (BT-5).
-				'en16931-br-05' => static fn (array $o): bool => self::present($o, 'currency'),
-				// BR-06: Seller name (BT-27).
-				'en16931-br-06' => static fn (array $o): bool => self::present($o, 'sellerName'),
-				// BR-07: Buyer name (BT-44).
-				'en16931-br-07' => static fn (array $o): bool => self::present($o, 'buyerName'),
-				// BR-08: Seller postal address (BG-5).
-				'en16931-br-08' => static fn (array $o): bool => self::present($o, 'sellerAddress'),
-				// BR-09: Seller country code (BT-40) within the seller address.
-				'en16931-br-09' => static fn (array $o): bool => self::present($o, 'sellerCountryCode'),
-				// BR-10: Buyer postal address (BG-8).
-				'en16931-br-10' => static fn (array $o): bool => self::present($o, 'buyerAddress'),
-				// BR-12: Sum of Invoice line net amount (BT-106).
-				'en16931-br-12' => static fn (array $o): bool => self::numericPresent($o, 'lineNetTotal'),
-				// BR-13: Invoice total amount without VAT (BT-109).
-				'en16931-br-13' => static fn (array $o): bool => self::numericPresent($o, 'netAmount'),
-				// BR-14: Invoice total amount with VAT (BT-112).
-				'en16931-br-14' => static fn (array $o): bool => self::numericPresent($o, 'grossAmount'),
-				// BR-16: at least one Invoice line (BG-25).
-				'en16931-br-16' => static fn (array $o): bool => self::lines($o) !== [],
-
-				// ===== Invoice-line BT-level presence (BR-21..26). =====
-				// BR-21: Invoice line identifier (BT-126).
-				'en16931-br-21' => static fn (array $o): bool => self::allLinesPresent($o, 'lineId'),
-				// BR-22: Invoiced quantity (BT-129).
-				'en16931-br-22' => static fn (array $o): bool => self::allLinesNumeric($o, 'quantity'),
-				// BR-23: Invoiced quantity unit of measure code (BT-130).
-				'en16931-br-23' => static fn (array $o): bool => self::allLinesPresent($o, 'unitCode'),
-				// BR-24: Invoice line net amount (BT-131).
-				'en16931-br-24' => static fn (array $o): bool => self::allLinesNumeric($o, 'netAmount'),
-				// BR-25: Item name (BT-153).
-				'en16931-br-25' => static fn (array $o): bool => self::allLinesPresent($o, 'itemName'),
-				// BR-26: Item net price (BT-146).
-				'en16931-br-26' => static fn (array $o): bool => self::allLinesNumeric($o, 'netPrice'),
-
-				...self::breakdownPresenceChecks(),
-				// BR-CO-10: Σ line net amount = sum of invoice line net amounts.
-				'en16931-br-co-10' => static fn (array $o): bool => self::centsEqual(
-					self::numericVal($o, 'lineNetTotal'),
-					self::sumLines($o, 'netAmount')
-				),
-				// BR-CO-11: sum of document-level allowances = Σ allowance amounts.
-				'en16931-br-co-11' => static fn (array $o): bool => self::centsEqual(
-					self::numericVal($o, 'allowancesTotal'),
-					self::sumItems(self::items($o, 'allowances'), 'amount')
-				),
-				// BR-CO-12: sum of document-level charges = Σ charge amounts.
-				'en16931-br-co-12' => static fn (array $o): bool => self::centsEqual(
-					self::numericVal($o, 'chargesTotal'),
-					self::sumItems(self::items($o, 'charges'), 'amount')
-				),
-				// BR-CO-13: total without VAT = Σ lines - allowances + charges.
-				'en16931-br-co-13' => static fn (array $o): bool => self::centsEqual(
-					self::numericVal($o, 'netAmount'),
-					(self::numericVal($o, 'lineNetTotal') - self::numericVal($o, 'allowancesTotal') + self::numericVal($o, 'chargesTotal'))
-				),
-				// BR-CO-14: total VAT amount = Σ breakdown tax amounts.
-				'en16931-br-co-14' => static fn (array $o): bool => self::centsEqual(
-					self::numericVal($o, 'vatAmount'),
-					self::sumBreakdown($o, 'taxAmount')
-				),
-				// BR-CO-17: each breakdown tax amount = taxable amount x rate / 100 (2 dp).
-				'en16931-br-co-17' => static fn (array $o): bool => self::allBreakdownTaxComputed($o),
-				// BR-CO-18: at least one VAT breakdown group (BG-23).
-				'en16931-br-co-18' => static fn (array $o): bool => self::vatBreakdown($o) !== [],
-				// (BR-CO-19 / BR-CO-20 dropped: their predicates reduced to tautologies
-				// — !A || A and an unconditional return true — flagged structurally
-				// vacuous by the workflow verify stage.)
-				// BR-CO-25: amount due positive -> payment due date or payment terms present.
-				'en16931-br-co-25' => static fn (array $o): bool => (self::numericVal($o, 'amountDue') <= 0.0
-					|| self::present($o, 'dueDate') || self::present($o, 'paymentTerms')),
-				// BR-CO-26: seller identifiable -> seller id, legal reg id and/or VAT id present.
-				'en16931-br-co-26' => static fn (array $o): bool => (self::present($o, 'sellerIdentifier')
-					|| self::present($o, 'sellerTaxRegId') || self::present($o, 'sellerVatId')),
-
-				// ===== Two-decimal money format (BR-DEC-*). =====
-				'en16931-br-dec-09' => static fn (array $o): bool => self::maxDecimals($o['lineNetTotal'] ?? null, 2),
-				'en16931-br-dec-10' => static fn (array $o): bool => self::maxDecimals($o['allowancesTotal'] ?? null, 2),
-				'en16931-br-dec-11' => static fn (array $o): bool => self::maxDecimals($o['chargesTotal'] ?? null, 2),
-				'en16931-br-dec-12' => static fn (array $o): bool => self::maxDecimals($o['netAmount'] ?? null, 2),
-				'en16931-br-dec-13' => static fn (array $o): bool => self::maxDecimals($o['vatAmount'] ?? null, 2),
-				'en16931-br-dec-14' => static fn (array $o): bool => self::maxDecimals($o['grossAmount'] ?? null, 2),
-				'en16931-br-dec-01' => static fn (array $o): bool => self::itemsMaxDecimals(self::items($o, 'allowances'), 'amount'),
-				'en16931-br-dec-02' => static fn (array $o): bool => self::itemsMaxDecimals(self::items($o, 'allowances'), 'baseAmount'),
-				'en16931-br-dec-05' => static fn (array $o): bool => self::itemsMaxDecimals(self::items($o, 'charges'), 'amount'),
-				'en16931-br-dec-06' => static fn (array $o): bool => self::itemsMaxDecimals(self::items($o, 'charges'), 'baseAmount'),
-				'en16931-br-dec-19' => static fn (array $o): bool => self::breakdownMaxDecimals($o, 'taxableAmount'),
-				'en16931-br-dec-20' => static fn (array $o): bool => self::breakdownMaxDecimals($o, 'taxAmount'),
-				'en16931-br-dec-23' => static fn (array $o): bool => self::linesMaxDecimals($o, 'netAmount'),
-				'en16931-br-dec-24' => static fn (array $o): bool => self::lineItemsMaxDecimals($o, 'lineAllowances', 'amount'),
-				'en16931-br-dec-25' => static fn (array $o): bool => self::lineItemsMaxDecimals($o, 'lineAllowances', 'baseAmount'),
-				'en16931-br-dec-27' => static fn (array $o): bool => self::lineItemsMaxDecimals($o, 'lineCharges', 'amount'),
-				'en16931-br-dec-28' => static fn (array $o): bool => self::lineItemsMaxDecimals($o, 'lineCharges', 'baseAmount'),
-
-				// ===== Card security / item identifier scheme / currency coding. =====
-				// BR-51: never include a full card primary account number (BT-87).
-				'en16931-br-51' => static fn (array $o): bool => self::present($o, 'cardPan') === false,
-				// BR-64: item standard identifier (BT-157) carries a scheme on every line.
-				'en16931-br-64' => static fn (array $o): bool => self::lineIdentifierSchemed($o, 'itemStandardId'),
-				// BR-65: item classification identifier (BT-158) carries a scheme on every line.
-				'en16931-br-65' => static fn (array $o): bool => self::lineIdentifierSchemed($o, 'itemClassificationId'),
-				// BR-CL-03: invoice currency code (BT-5) drawn from ISO 4217 alpha-3, written as listed.
-				'en16931-br-cl-03' => static fn (array $o): bool => in_array(
-					(string)($o['currency'] ?? ''),
-					self::ISO_CURRENCIES,
-					true
-				),
-
-				// ===== Per-VAT-category line / allowance / charge / breakdown rules. =====
-				// Standard rated ('S').
-				'en16931-br-s-02' => static fn (array $o): bool => self::sellerVatWhenCategory($o, 'S'),
-				'en16931-br-s-03' => static fn (array $o): bool => self::sellerVatWhenUsed($o, self::anyCollectionCategory(self::items($o, 'allowances'), 'S')),
-				'en16931-br-s-04' => static fn (array $o): bool => self::sellerVatWhenUsed($o, self::anyCollectionCategory(self::items($o, 'charges'), 'S')),
-				'en16931-br-s-05' => static fn (array $o): bool => self::lineRatePositiveForCategory($o, 'S'),
-				'en16931-br-s-06' => static fn (array $o): bool => self::collectionRatePositiveForCategory(self::items($o, 'allowances'), 'S'),
-				'en16931-br-s-07' => static fn (array $o): bool => self::collectionRatePositiveForCategory(self::items($o, 'charges'), 'S'),
-				'en16931-br-s-08' => static fn (array $o): bool => self::breakdownTaxableReconciles($o, 'S'),
-				'en16931-br-s-09' => static fn (array $o): bool => self::breakdownTaxByRate($o, 'S'),
-				'en16931-br-s-10' => static fn (array $o): bool => self::breakdownNoExemptionReason($o, 'S'),
-
-				// Zero rated ('Z').
-				'en16931-br-z-02' => static fn (array $o): bool => self::sellerVatWhenCategory($o, 'Z'),
-				'en16931-br-z-03' => static fn (array $o): bool => self::sellerVatWhenUsed($o, self::anyCollectionCategory(self::items($o, 'allowances'), 'Z')),
-				'en16931-br-z-04' => static fn (array $o): bool => self::sellerVatWhenUsed($o, self::anyCollectionCategory(self::items($o, 'charges'), 'Z')),
-				'en16931-br-z-05' => static fn (array $o): bool => self::lineRateZeroForCategory($o, 'Z'),
-				'en16931-br-z-06' => static fn (array $o): bool => self::collectionRateZeroForCategory(self::items($o, 'allowances'), 'Z'),
-				'en16931-br-z-07' => static fn (array $o): bool => self::collectionRateZeroForCategory(self::items($o, 'charges'), 'Z'),
-				'en16931-br-z-08' => static fn (array $o): bool => self::breakdownTaxableReconciles($o, 'Z'),
-				'en16931-br-z-09' => static fn (array $o): bool => self::breakdownTaxZero($o, 'Z'),
-				'en16931-br-z-10' => static fn (array $o): bool => self::breakdownNoExemptionReason($o, 'Z'),
-
-				// Exempt from VAT ('E').
-				'en16931-br-e-02' => static fn (array $o): bool => self::sellerVatWhenCategory($o, 'E'),
-				'en16931-br-e-03' => static fn (array $o): bool => self::sellerVatWhenUsed($o, self::anyCollectionCategory(self::items($o, 'allowances'), 'E')),
-				'en16931-br-e-04' => static fn (array $o): bool => self::sellerVatWhenUsed($o, self::anyCollectionCategory(self::items($o, 'charges'), 'E')),
-				'en16931-br-e-05' => static fn (array $o): bool => self::lineRateZeroForCategory($o, 'E'),
-				'en16931-br-e-06' => static fn (array $o): bool => self::collectionRateZeroForCategory(self::items($o, 'allowances'), 'E'),
-				'en16931-br-e-07' => static fn (array $o): bool => self::collectionRateZeroForCategory(self::items($o, 'charges'), 'E'),
-				'en16931-br-e-08' => static fn (array $o): bool => self::breakdownTaxableReconciles($o, 'E'),
-				'en16931-br-e-09' => static fn (array $o): bool => self::breakdownTaxZero($o, 'E'),
-				'en16931-br-e-10' => static fn (array $o): bool => self::breakdownHasExemptionReason($o, 'E'),
-
-				// Reverse charge ('AE').
-				'en16931-br-ae-02' => static fn (array $o): bool => self::reverseChargePartiesIdentified($o),
-				'en16931-br-ae-03' => static fn (array $o): bool => self::sellerVatWhenUsed($o, self::anyCollectionCategory(self::items($o, 'allowances'), 'AE')),
-				'en16931-br-ae-04' => static fn (array $o): bool => self::sellerVatWhenUsed($o, self::anyCollectionCategory(self::items($o, 'charges'), 'AE')),
-				'en16931-br-ae-05' => static fn (array $o): bool => self::lineRateZeroForCategory($o, 'AE'),
-				'en16931-br-ae-06' => static fn (array $o): bool => self::collectionRateZeroForCategory(self::items($o, 'allowances'), 'AE'),
-				'en16931-br-ae-07' => static fn (array $o): bool => self::collectionRateZeroForCategory(self::items($o, 'charges'), 'AE'),
-				'en16931-br-ae-08' => static fn (array $o): bool => self::breakdownTaxableReconciles($o, 'AE'),
-				'en16931-br-ae-09' => static fn (array $o): bool => self::breakdownTaxZero($o, 'AE'),
-				'en16931-br-ae-10' => static fn (array $o): bool => self::breakdownHasExemptionReason($o, 'AE'),
-
-				// Intra-community supply ('K').
-				'en16931-br-ic-02' => static fn (array $o): bool => self::intraCommunityPartiesIdentified($o),
-				'en16931-br-ic-03' => static fn (array $o): bool => self::sellerVatWhenUsed($o, self::anyCollectionCategory(self::items($o, 'allowances'), 'K')),
-				'en16931-br-ic-04' => static fn (array $o): bool => self::sellerVatWhenUsed($o, self::anyCollectionCategory(self::items($o, 'charges'), 'K')),
-				'en16931-br-ic-05' => static fn (array $o): bool => self::lineRateZeroForCategory($o, 'K'),
-				'en16931-br-ic-06' => static fn (array $o): bool => self::collectionRateZeroForCategory(self::items($o, 'allowances'), 'K'),
-				'en16931-br-ic-07' => static fn (array $o): bool => self::collectionRateZeroForCategory(self::items($o, 'charges'), 'K'),
-				'en16931-br-ic-08' => static fn (array $o): bool => self::breakdownTaxableReconciles($o, 'K'),
-				'en16931-br-ic-09' => static fn (array $o): bool => self::breakdownTaxZero($o, 'K'),
-				'en16931-br-ic-10' => static fn (array $o): bool => self::breakdownHasExemptionReason($o, 'K'),
-
-				// Export outside the EU ('G').
-				'en16931-br-g-02' => static fn (array $o): bool => self::sellerVatWhenCategory($o, 'G'),
-				'en16931-br-g-03' => static fn (array $o): bool => self::sellerVatWhenUsed($o, self::anyCollectionCategory(self::items($o, 'allowances'), 'G')),
-				'en16931-br-g-04' => static fn (array $o): bool => self::sellerVatWhenUsed($o, self::anyCollectionCategory(self::items($o, 'charges'), 'G')),
-				'en16931-br-g-05' => static fn (array $o): bool => self::lineRateZeroForCategory($o, 'G'),
-				'en16931-br-g-06' => static fn (array $o): bool => self::collectionRateZeroForCategory(self::items($o, 'allowances'), 'G'),
-				'en16931-br-g-07' => static fn (array $o): bool => self::collectionRateZeroForCategory(self::items($o, 'charges'), 'G'),
-				'en16931-br-g-08' => static fn (array $o): bool => self::breakdownTaxableReconciles($o, 'G'),
-				'en16931-br-g-09' => static fn (array $o): bool => self::breakdownTaxZero($o, 'G'),
-				'en16931-br-g-10' => static fn (array $o): bool => self::breakdownHasExemptionReason($o, 'G'),
-
-				// Not subject to VAT ('O').
-				'en16931-br-o-02' => static fn (array $o): bool => self::sellerVatAbsentWhenCategory($o, 'O'),
-				'en16931-br-o-03' => static fn (array $o): bool => self::sellerVatAbsentWhenUsed($o, self::anyCollectionCategory(self::items($o, 'allowances'), 'O')),
-				'en16931-br-o-04' => static fn (array $o): bool => self::sellerVatAbsentWhenUsed($o, self::anyCollectionCategory(self::items($o, 'charges'), 'O')),
-				'en16931-br-o-05' => static fn (array $o): bool => self::lineRateAbsentForCategory($o, 'O'),
-				'en16931-br-o-06' => static fn (array $o): bool => self::collectionRateAbsentForCategory(self::items($o, 'allowances'), 'O'),
-				'en16931-br-o-07' => static fn (array $o): bool => self::collectionRateAbsentForCategory(self::items($o, 'charges'), 'O'),
-				'en16931-br-o-08' => static fn (array $o): bool => self::breakdownTaxableReconciles($o, 'O'),
-				'en16931-br-o-09' => static fn (array $o): bool => self::breakdownTaxZero($o, 'O'),
-				'en16931-br-o-10' => static fn (array $o): bool => self::breakdownHasExemptionReason($o, 'O'),
-
-				...self::vatDirectiveChecks(),
-			],
+			'ARInvoice' => array_merge(
+				self::headerPresenceChecks(),
+				self::linePresenceChecks(),
+				self::breakdownPresenceChecks(),
+				self::documentTotalChecks(),
+				self::decimalFormatChecks(),
+				self::codingChecks(),
+				self::vatCategoryChecks(),
+				self::vatSpecialCategoryChecks(),
+				self::vatDirectiveChecks()
+			),
 		];
-
 	}//end checks()
+
+	/**
+	 * EN 16931 invoice header BT-level presence (BR-01..10/12..14/16).
+	 *
+	 * @return array<string, callable>
+	 */
+	private static function headerPresenceChecks(): array {
+		return [
+			// ===== Header BT-level presence (BR-01..10/12..14/16). =====
+			// BR-01: Specification identifier (BT-24).
+			'en16931-br-01' => static fn (array $o): bool => self::present($o, 'specificationId'),
+			// BR-02: Invoice number (BT-1).
+			'en16931-br-02' => static fn (array $o): bool => self::present($o, 'invoiceNumber'),
+			// BR-03: Invoice issue date (BT-2).
+			'en16931-br-03' => static fn (array $o): bool => self::present($o, 'invoiceDate'),
+			// BR-04: Invoice type code (BT-3).
+			'en16931-br-04' => static fn (array $o): bool => self::present($o, 'invoiceTypeCode'),
+			// BR-05: Invoice currency code (BT-5).
+			'en16931-br-05' => static fn (array $o): bool => self::present($o, 'currency'),
+			// BR-06: Seller name (BT-27).
+			'en16931-br-06' => static fn (array $o): bool => self::present($o, 'sellerName'),
+			// BR-07: Buyer name (BT-44).
+			'en16931-br-07' => static fn (array $o): bool => self::present($o, 'buyerName'),
+			// BR-08: Seller postal address (BG-5).
+			'en16931-br-08' => static fn (array $o): bool => self::present($o, 'sellerAddress'),
+			// BR-09: Seller country code (BT-40) within the seller address.
+			'en16931-br-09' => static fn (array $o): bool => self::present($o, 'sellerCountryCode'),
+			// BR-10: Buyer postal address (BG-8).
+			'en16931-br-10' => static fn (array $o): bool => self::present($o, 'buyerAddress'),
+			// BR-12: Sum of Invoice line net amount (BT-106).
+			'en16931-br-12' => static fn (array $o): bool => self::numericPresent($o, 'lineNetTotal'),
+			// BR-13: Invoice total amount without VAT (BT-109).
+			'en16931-br-13' => static fn (array $o): bool => self::numericPresent($o, 'netAmount'),
+			// BR-14: Invoice total amount with VAT (BT-112).
+			'en16931-br-14' => static fn (array $o): bool => self::numericPresent($o, 'grossAmount'),
+			// BR-16: at least one Invoice line (BG-25).
+			'en16931-br-16' => static fn (array $o): bool => self::lines($o) !== [],
+		];
+	}//end headerPresenceChecks()
+
+	/**
+	 * EN 16931 invoice-line BT-level presence (BR-21..26).
+	 *
+	 * @return array<string, callable>
+	 */
+	private static function linePresenceChecks(): array {
+		return [
+			// ===== Invoice-line BT-level presence (BR-21..26). =====
+			// BR-21: Invoice line identifier (BT-126).
+			'en16931-br-21' => static fn (array $o): bool => self::allLinesPresent($o, 'lineId'),
+			// BR-22: Invoiced quantity (BT-129).
+			'en16931-br-22' => static fn (array $o): bool => self::allLinesNumeric($o, 'quantity'),
+			// BR-23: Invoiced quantity unit of measure code (BT-130).
+			'en16931-br-23' => static fn (array $o): bool => self::allLinesPresent($o, 'unitCode'),
+			// BR-24: Invoice line net amount (BT-131).
+			'en16931-br-24' => static fn (array $o): bool => self::allLinesNumeric($o, 'netAmount'),
+			// BR-25: Item name (BT-153).
+			'en16931-br-25' => static fn (array $o): bool => self::allLinesPresent($o, 'itemName'),
+			// BR-26: Item net price (BT-146).
+			'en16931-br-26' => static fn (array $o): bool => self::allLinesNumeric($o, 'netPrice'),
+		];
+	}//end linePresenceChecks()
+
+	/**
+	 * EN 16931 document total calculation rules (BR-CO-10 onwards).
+	 *
+	 * @return array<string, callable>
+	 */
+	private static function documentTotalChecks(): array {
+		return [
+			// BR-CO-10: Σ line net amount = sum of invoice line net amounts.
+			'en16931-br-co-10' => static fn (array $o): bool => self::centsEqual(
+				self::numericVal($o, 'lineNetTotal'),
+				self::sumLines($o, 'netAmount')
+			),
+			// BR-CO-11: sum of document-level allowances = Σ allowance amounts.
+			'en16931-br-co-11' => static fn (array $o): bool => self::centsEqual(
+				self::numericVal($o, 'allowancesTotal'),
+				self::sumItems(self::items($o, 'allowances'), 'amount')
+			),
+			// BR-CO-12: sum of document-level charges = Σ charge amounts.
+			'en16931-br-co-12' => static fn (array $o): bool => self::centsEqual(
+				self::numericVal($o, 'chargesTotal'),
+				self::sumItems(self::items($o, 'charges'), 'amount')
+			),
+			// BR-CO-13: total without VAT = Σ lines - allowances + charges.
+			'en16931-br-co-13' => static fn (array $o): bool => self::centsEqual(
+				self::numericVal($o, 'netAmount'),
+				(self::numericVal($o, 'lineNetTotal') - self::numericVal($o, 'allowancesTotal') + self::numericVal($o, 'chargesTotal'))
+			),
+			// BR-CO-14: total VAT amount = Σ breakdown tax amounts.
+			'en16931-br-co-14' => static fn (array $o): bool => self::centsEqual(
+				self::numericVal($o, 'vatAmount'),
+				self::sumBreakdown($o, 'taxAmount')
+			),
+			// BR-CO-17: each breakdown tax amount = taxable amount x rate / 100 (2 dp).
+			'en16931-br-co-17' => static fn (array $o): bool => self::allBreakdownTaxComputed($o),
+			// BR-CO-18: at least one VAT breakdown group (BG-23).
+			'en16931-br-co-18' => static fn (array $o): bool => self::vatBreakdown($o) !== [],
+			// (BR-CO-19 / BR-CO-20 dropped: their predicates reduced to tautologies
+			// — !A || A and an unconditional return true — flagged structurally
+			// vacuous by the workflow verify stage.)
+			// BR-CO-25: amount due positive -> payment due date or payment terms present.
+			'en16931-br-co-25' => static fn (array $o): bool => (self::numericVal($o, 'amountDue') <= 0.0
+				|| self::present($o, 'dueDate') || self::present($o, 'paymentTerms')),
+			// BR-CO-26: seller identifiable -> seller id, legal reg id and/or VAT id present.
+			'en16931-br-co-26' => static fn (array $o): bool => (self::present($o, 'sellerIdentifier')
+				|| self::present($o, 'sellerTaxRegId') || self::present($o, 'sellerVatId')),
+		];
+	}//end documentTotalChecks()
+
+	/**
+	 * EN 16931 two-decimal money format rules (BR-DEC-*).
+	 *
+	 * @return array<string, callable>
+	 */
+	private static function decimalFormatChecks(): array {
+		return [
+			// ===== Two-decimal money format (BR-DEC-*). =====
+			'en16931-br-dec-09' => static fn (array $o): bool => self::maxDecimals($o['lineNetTotal'] ?? null, 2),
+			'en16931-br-dec-10' => static fn (array $o): bool => self::maxDecimals($o['allowancesTotal'] ?? null, 2),
+			'en16931-br-dec-11' => static fn (array $o): bool => self::maxDecimals($o['chargesTotal'] ?? null, 2),
+			'en16931-br-dec-12' => static fn (array $o): bool => self::maxDecimals($o['netAmount'] ?? null, 2),
+			'en16931-br-dec-13' => static fn (array $o): bool => self::maxDecimals($o['vatAmount'] ?? null, 2),
+			'en16931-br-dec-14' => static fn (array $o): bool => self::maxDecimals($o['grossAmount'] ?? null, 2),
+			'en16931-br-dec-01' => static fn (array $o): bool => self::itemsMaxDecimals(self::items($o, 'allowances'), 'amount'),
+			'en16931-br-dec-02' => static fn (array $o): bool => self::itemsMaxDecimals(self::items($o, 'allowances'), 'baseAmount'),
+			'en16931-br-dec-05' => static fn (array $o): bool => self::itemsMaxDecimals(self::items($o, 'charges'), 'amount'),
+			'en16931-br-dec-06' => static fn (array $o): bool => self::itemsMaxDecimals(self::items($o, 'charges'), 'baseAmount'),
+			'en16931-br-dec-19' => static fn (array $o): bool => self::breakdownMaxDecimals($o, 'taxableAmount'),
+			'en16931-br-dec-20' => static fn (array $o): bool => self::breakdownMaxDecimals($o, 'taxAmount'),
+			'en16931-br-dec-23' => static fn (array $o): bool => self::linesMaxDecimals($o, 'netAmount'),
+			'en16931-br-dec-24' => static fn (array $o): bool => self::lineItemsMaxDecimals($o, 'lineAllowances', 'amount'),
+			'en16931-br-dec-25' => static fn (array $o): bool => self::lineItemsMaxDecimals($o, 'lineAllowances', 'baseAmount'),
+			'en16931-br-dec-27' => static fn (array $o): bool => self::lineItemsMaxDecimals($o, 'lineCharges', 'amount'),
+			'en16931-br-dec-28' => static fn (array $o): bool => self::lineItemsMaxDecimals($o, 'lineCharges', 'baseAmount'),
+		];
+	}//end decimalFormatChecks()
+
+	/**
+	 * EN 16931 card security, item identifier scheme and currency coding rules.
+	 *
+	 * @return array<string, callable>
+	 */
+	private static function codingChecks(): array {
+		return [
+			// ===== Card security / item identifier scheme / currency coding. =====
+			// BR-51: never include a full card primary account number (BT-87).
+			'en16931-br-51' => static fn (array $o): bool => self::present($o, 'cardPan') === false,
+			// BR-64: item standard identifier (BT-157) carries a scheme on every line.
+			'en16931-br-64' => static fn (array $o): bool => self::lineIdentifierSchemed($o, 'itemStandardId'),
+			// BR-65: item classification identifier (BT-158) carries a scheme on every line.
+			'en16931-br-65' => static fn (array $o): bool => self::lineIdentifierSchemed($o, 'itemClassificationId'),
+			// BR-CL-03: invoice currency code (BT-5) drawn from ISO 4217 alpha-3, written as listed.
+			'en16931-br-cl-03' => static fn (array $o): bool => in_array(
+				(string)($o['currency'] ?? ''),
+				self::ISO_CURRENCIES,
+				true
+			),
+		];
+	}//end codingChecks()
+
+	/**
+	 * EN 16931 per-VAT-category line, allowance, charge and breakdown rules.
+	 *
+	 * @return array<string, callable>
+	 */
+	private static function vatCategoryChecks(): array {
+		return [
+			// ===== Per-VAT-category line / allowance / charge / breakdown rules. =====
+			// Standard rated ('S').
+			'en16931-br-s-02' => static fn (array $o): bool => self::sellerVatWhenCategory($o, 'S'),
+			'en16931-br-s-03' => static fn (array $o): bool => self::sellerVatWhenUsed($o, self::anyCollectionCategory(self::items($o, 'allowances'), 'S')),
+			'en16931-br-s-04' => static fn (array $o): bool => self::sellerVatWhenUsed($o, self::anyCollectionCategory(self::items($o, 'charges'), 'S')),
+			'en16931-br-s-05' => static fn (array $o): bool => self::lineRatePositiveForCategory($o, 'S'),
+			'en16931-br-s-06' => static fn (array $o): bool => self::collectionRatePositiveForCategory(self::items($o, 'allowances'), 'S'),
+			'en16931-br-s-07' => static fn (array $o): bool => self::collectionRatePositiveForCategory(self::items($o, 'charges'), 'S'),
+			'en16931-br-s-08' => static fn (array $o): bool => self::breakdownTaxableReconciles($o, 'S'),
+			'en16931-br-s-09' => static fn (array $o): bool => self::breakdownTaxByRate($o, 'S'),
+			'en16931-br-s-10' => static fn (array $o): bool => self::breakdownNoExemptionReason($o, 'S'),
+
+			// Zero rated ('Z').
+			'en16931-br-z-02' => static fn (array $o): bool => self::sellerVatWhenCategory($o, 'Z'),
+			'en16931-br-z-03' => static fn (array $o): bool => self::sellerVatWhenUsed($o, self::anyCollectionCategory(self::items($o, 'allowances'), 'Z')),
+			'en16931-br-z-04' => static fn (array $o): bool => self::sellerVatWhenUsed($o, self::anyCollectionCategory(self::items($o, 'charges'), 'Z')),
+			'en16931-br-z-05' => static fn (array $o): bool => self::lineRateZeroForCategory($o, 'Z'),
+			'en16931-br-z-06' => static fn (array $o): bool => self::collectionRateZeroForCategory(self::items($o, 'allowances'), 'Z'),
+			'en16931-br-z-07' => static fn (array $o): bool => self::collectionRateZeroForCategory(self::items($o, 'charges'), 'Z'),
+			'en16931-br-z-08' => static fn (array $o): bool => self::breakdownTaxableReconciles($o, 'Z'),
+			'en16931-br-z-09' => static fn (array $o): bool => self::breakdownTaxZero($o, 'Z'),
+			'en16931-br-z-10' => static fn (array $o): bool => self::breakdownNoExemptionReason($o, 'Z'),
+
+			// Exempt from VAT ('E').
+			'en16931-br-e-02' => static fn (array $o): bool => self::sellerVatWhenCategory($o, 'E'),
+			'en16931-br-e-03' => static fn (array $o): bool => self::sellerVatWhenUsed($o, self::anyCollectionCategory(self::items($o, 'allowances'), 'E')),
+			'en16931-br-e-04' => static fn (array $o): bool => self::sellerVatWhenUsed($o, self::anyCollectionCategory(self::items($o, 'charges'), 'E')),
+			'en16931-br-e-05' => static fn (array $o): bool => self::lineRateZeroForCategory($o, 'E'),
+			'en16931-br-e-06' => static fn (array $o): bool => self::collectionRateZeroForCategory(self::items($o, 'allowances'), 'E'),
+			'en16931-br-e-07' => static fn (array $o): bool => self::collectionRateZeroForCategory(self::items($o, 'charges'), 'E'),
+			'en16931-br-e-08' => static fn (array $o): bool => self::breakdownTaxableReconciles($o, 'E'),
+			'en16931-br-e-09' => static fn (array $o): bool => self::breakdownTaxZero($o, 'E'),
+			'en16931-br-e-10' => static fn (array $o): bool => self::breakdownHasExemptionReason($o, 'E'),
+		];
+	}//end vatCategoryChecks()
+
+	/**
+	 * EN 16931 reverse charge, intra-community, export and other-category rules.
+	 *
+	 * @return array<string, callable>
+	 */
+	private static function vatSpecialCategoryChecks(): array {
+		return [
+			// Reverse charge ('AE').
+			'en16931-br-ae-02' => static fn (array $o): bool => self::reverseChargePartiesIdentified($o),
+			'en16931-br-ae-03' => static fn (array $o): bool => self::sellerVatWhenUsed($o, self::anyCollectionCategory(self::items($o, 'allowances'), 'AE')),
+			'en16931-br-ae-04' => static fn (array $o): bool => self::sellerVatWhenUsed($o, self::anyCollectionCategory(self::items($o, 'charges'), 'AE')),
+			'en16931-br-ae-05' => static fn (array $o): bool => self::lineRateZeroForCategory($o, 'AE'),
+			'en16931-br-ae-06' => static fn (array $o): bool => self::collectionRateZeroForCategory(self::items($o, 'allowances'), 'AE'),
+			'en16931-br-ae-07' => static fn (array $o): bool => self::collectionRateZeroForCategory(self::items($o, 'charges'), 'AE'),
+			'en16931-br-ae-08' => static fn (array $o): bool => self::breakdownTaxableReconciles($o, 'AE'),
+			'en16931-br-ae-09' => static fn (array $o): bool => self::breakdownTaxZero($o, 'AE'),
+			'en16931-br-ae-10' => static fn (array $o): bool => self::breakdownHasExemptionReason($o, 'AE'),
+
+			// Intra-community supply ('K').
+			'en16931-br-ic-02' => static fn (array $o): bool => self::intraCommunityPartiesIdentified($o),
+			'en16931-br-ic-03' => static fn (array $o): bool => self::sellerVatWhenUsed($o, self::anyCollectionCategory(self::items($o, 'allowances'), 'K')),
+			'en16931-br-ic-04' => static fn (array $o): bool => self::sellerVatWhenUsed($o, self::anyCollectionCategory(self::items($o, 'charges'), 'K')),
+			'en16931-br-ic-05' => static fn (array $o): bool => self::lineRateZeroForCategory($o, 'K'),
+			'en16931-br-ic-06' => static fn (array $o): bool => self::collectionRateZeroForCategory(self::items($o, 'allowances'), 'K'),
+			'en16931-br-ic-07' => static fn (array $o): bool => self::collectionRateZeroForCategory(self::items($o, 'charges'), 'K'),
+			'en16931-br-ic-08' => static fn (array $o): bool => self::breakdownTaxableReconciles($o, 'K'),
+			'en16931-br-ic-09' => static fn (array $o): bool => self::breakdownTaxZero($o, 'K'),
+			'en16931-br-ic-10' => static fn (array $o): bool => self::breakdownHasExemptionReason($o, 'K'),
+
+			// Export outside the EU ('G').
+			'en16931-br-g-02' => static fn (array $o): bool => self::sellerVatWhenCategory($o, 'G'),
+			'en16931-br-g-03' => static fn (array $o): bool => self::sellerVatWhenUsed($o, self::anyCollectionCategory(self::items($o, 'allowances'), 'G')),
+			'en16931-br-g-04' => static fn (array $o): bool => self::sellerVatWhenUsed($o, self::anyCollectionCategory(self::items($o, 'charges'), 'G')),
+			'en16931-br-g-05' => static fn (array $o): bool => self::lineRateZeroForCategory($o, 'G'),
+			'en16931-br-g-06' => static fn (array $o): bool => self::collectionRateZeroForCategory(self::items($o, 'allowances'), 'G'),
+			'en16931-br-g-07' => static fn (array $o): bool => self::collectionRateZeroForCategory(self::items($o, 'charges'), 'G'),
+			'en16931-br-g-08' => static fn (array $o): bool => self::breakdownTaxableReconciles($o, 'G'),
+			'en16931-br-g-09' => static fn (array $o): bool => self::breakdownTaxZero($o, 'G'),
+			'en16931-br-g-10' => static fn (array $o): bool => self::breakdownHasExemptionReason($o, 'G'),
+
+			// Not subject to VAT ('O').
+			'en16931-br-o-02' => static fn (array $o): bool => self::sellerVatAbsentWhenCategory($o, 'O'),
+			'en16931-br-o-03' => static fn (array $o): bool => self::sellerVatAbsentWhenUsed($o, self::anyCollectionCategory(self::items($o, 'allowances'), 'O')),
+			'en16931-br-o-04' => static fn (array $o): bool => self::sellerVatAbsentWhenUsed($o, self::anyCollectionCategory(self::items($o, 'charges'), 'O')),
+			'en16931-br-o-05' => static fn (array $o): bool => self::lineRateAbsentForCategory($o, 'O'),
+			'en16931-br-o-06' => static fn (array $o): bool => self::collectionRateAbsentForCategory(self::items($o, 'allowances'), 'O'),
+			'en16931-br-o-07' => static fn (array $o): bool => self::collectionRateAbsentForCategory(self::items($o, 'charges'), 'O'),
+			'en16931-br-o-08' => static fn (array $o): bool => self::breakdownTaxableReconciles($o, 'O'),
+			'en16931-br-o-09' => static fn (array $o): bool => self::breakdownTaxZero($o, 'O'),
+			'en16931-br-o-10' => static fn (array $o): bool => self::breakdownHasExemptionReason($o, 'O'),
+		];
+	}//end vatSpecialCategoryChecks()
 
 	/**
 	 * EN 16931 VAT breakdown presence and first structural predicates (BR-45..48, BR-CO-03/04/09).
@@ -1034,144 +1105,6 @@ final class InvoicingTailChecks implements CheckProvider {
 
 		return self::present($o, 'sellerVatId') === false && self::present($o, 'sellerTaxRepVatId') === false;
 	}//end sellerVatAbsentWhenUsed()
-
-	/**
-	 * Every line of category $cat carries a VAT rate strictly greater than zero
-	 * (EN 16931 BR-S-05). Vacuously true when the category is not used on a line.
-	 *
-	 * @param array<string, mixed> $o The ARInvoice.
-	 * @param string $cat The UNTDID 5305 category code.
-	 *
-	 * @return bool
-	 */
-	private static function lineRatePositiveForCategory(array $o, string $cat): bool {
-		foreach (self::lines($o) as $line) {
-			if ((string)($line['vatCategory'] ?? '') !== $cat) {
-				continue;
-			}
-
-			if (is_numeric($line['vatRate'] ?? null) === false || ((float)$line['vatRate']) <= 0.0) {
-				return false;
-			}
-		}
-
-		return true;
-	}//end lineRatePositiveForCategory()
-
-	/**
-	 * Every line of category $cat carries a VAT rate of exactly zero (EN 16931
-	 * BR-{Z,E,AE,IC,G}-05). Vacuously true when the category is not used on a line.
-	 *
-	 * @param array<string, mixed> $o The ARInvoice.
-	 * @param string $cat The UNTDID 5305 category code.
-	 *
-	 * @return bool
-	 */
-	private static function lineRateZeroForCategory(array $o, string $cat): bool {
-		foreach (self::lines($o) as $line) {
-			if ((string)($line['vatCategory'] ?? '') !== $cat) {
-				continue;
-			}
-
-			if (is_numeric($line['vatRate'] ?? null) === false || ((float)$line['vatRate']) !== 0.0) {
-				return false;
-			}
-		}
-
-		return true;
-	}//end lineRateZeroForCategory()
-
-	/**
-	 * Every line of category $cat ('Not subject to VAT') carries NO VAT rate
-	 * (EN 16931 BR-O-05). Vacuously true when the category is not used on a line.
-	 *
-	 * @param array<string, mixed> $o The ARInvoice.
-	 * @param string $cat The UNTDID 5305 category code.
-	 *
-	 * @return bool
-	 */
-	private static function lineRateAbsentForCategory(array $o, string $cat): bool {
-		foreach (self::lines($o) as $line) {
-			if ((string)($line['vatCategory'] ?? '') !== $cat) {
-				continue;
-			}
-
-			if (array_key_exists('vatRate', $line) === true && trim((string)$line['vatRate']) !== '') {
-				return false;
-			}
-		}
-
-		return true;
-	}//end lineRateAbsentForCategory()
-
-	/**
-	 * Every document allowance / charge of category $cat carries a VAT rate strictly
-	 * greater than zero (EN 16931 BR-S-06/07). Vacuously true otherwise.
-	 *
-	 * @param array<int, array<string, mixed>> $items The collection's items (allowances or charges).
-	 * @param string $cat The UNTDID 5305 category code.
-	 *
-	 * @return bool
-	 */
-	private static function collectionRatePositiveForCategory(array $items, string $cat): bool {
-		foreach ($items as $item) {
-			if ((string)($item['vatCategory'] ?? '') !== $cat) {
-				continue;
-			}
-
-			if (is_numeric($item['vatRate'] ?? null) === false || ((float)$item['vatRate']) <= 0.0) {
-				return false;
-			}
-		}
-
-		return true;
-	}//end collectionRatePositiveForCategory()
-
-	/**
-	 * Every document allowance / charge of category $cat carries a VAT rate of exactly
-	 * zero (EN 16931 BR-{Z,E,AE,IC,G}-06/07). Vacuously true otherwise.
-	 *
-	 * @param array<int, array<string, mixed>> $items The collection's items (allowances or charges).
-	 * @param string $cat The UNTDID 5305 category code.
-	 *
-	 * @return bool
-	 */
-	private static function collectionRateZeroForCategory(array $items, string $cat): bool {
-		foreach ($items as $item) {
-			if ((string)($item['vatCategory'] ?? '') !== $cat) {
-				continue;
-			}
-
-			if (is_numeric($item['vatRate'] ?? null) === false || ((float)$item['vatRate']) !== 0.0) {
-				return false;
-			}
-		}
-
-		return true;
-	}//end collectionRateZeroForCategory()
-
-	/**
-	 * Every document allowance / charge of category $cat ('Not subject to VAT') carries
-	 * NO VAT rate (EN 16931 BR-O-06/07). Vacuously true otherwise.
-	 *
-	 * @param array<int, array<string, mixed>> $items The collection's items (allowances or charges).
-	 * @param string $cat The UNTDID 5305 category code.
-	 *
-	 * @return bool
-	 */
-	private static function collectionRateAbsentForCategory(array $items, string $cat): bool {
-		foreach ($items as $item) {
-			if ((string)($item['vatCategory'] ?? '') !== $cat) {
-				continue;
-			}
-
-			if (array_key_exists('vatRate', $item) === true && trim((string)$item['vatRate']) !== '') {
-				return false;
-			}
-		}
-
-		return true;
-	}//end collectionRateAbsentForCategory()
 
 	/**
 	 * For each breakdown group of category $cat, its taxable amount reconciles (cent

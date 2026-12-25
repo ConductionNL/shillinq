@@ -171,16 +171,7 @@ class PassThroughMarkupResolver {
 			return null;
 		}
 
-		$tier = 0;
-		if ($ruleCustomer === '') {
-			$tier += 2;
-		}
-
-		if ($ruleCategory === '') {
-			$tier += 1;
-		}
-
-		return $tier;
+		return (((int)($ruleCustomer === '') * 2) + (int)($ruleCategory === ''));
 	}//end tier()
 
 	/**

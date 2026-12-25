@@ -68,28 +68,68 @@ class PurchaseCostRows {
 				throw new RuntimeException('A purchase invoice line is not an object.');
 			}
 
-			['code' => $code, 'cents' => $cents, 'split' => $split] = $this->costLine(line: $line, label: $label);
-			array_push($rows['lines'], ...$split['lines']);
-			$rows['privateVat'] += $split['privateVat'];
-
-			$selfAssessed = $this->vat->selfAssessedVatCents(line: $line, baseCents: $cents);
-			if ($selfAssessed !== null) {
-				$rows['reverse'][$code] = (($rows['reverse'][$code] ?? 0.0) + $selfAssessed);
-			}
-
-			if ($this->vat->isReverseCharge(code: $code) === false) {
-				$group = ($rows['groups'][$code] ?? ['base' => 0, 'vat' => null]);
-				$group['base'] += (int)$split['base'];
-				if ($split['vat'] !== null) {
-					$group['vat'] = (($group['vat'] ?? 0.0) + (float)$split['vat']);
-				}
-
-				$rows['groups'][$code] = $group;
-			}
-		}//end foreach
+			$rows = $this->fold(rows: $rows, entry: ['line' => $line] + $this->costLine(line: $line, label: $label));
+		}
 
 		return $rows;
 	}//end collect()
+
+	/**
+	 * Add one split cost line to the running rows.
+	 *
+	 * @param array<string,mixed> $rows  The rows so far.
+	 * @param array<string,mixed> $entry The line (`line`) with its tariff `code`, base `cents` and `split`.
+	 *
+	 * @return array<string,mixed> The rows with the line added.
+	 */
+	private function fold(array $rows, array $entry): array {
+		$split = $entry['split'];
+		array_push($rows['lines'], ...$split['lines']);
+		$rows['privateVat'] += $split['privateVat'];
+		$rows = $this->addReverse(rows: $rows, entry: $entry);
+		if ($this->vat->isReverseCharge(code: $entry['code']) === false) {
+			$rows = $this->addGroup(rows: $rows, entry: $entry);
+		}
+
+		return $rows;
+	}//end fold()
+
+	/**
+	 * Add the line's self-assessed VAT to the reverse-charge totals.
+	 *
+	 * @param array<string,mixed> $rows  The rows so far.
+	 * @param array<string,mixed> $entry The line with its tariff code and base cents.
+	 *
+	 * @return array<string,mixed> The rows.
+	 */
+	private function addReverse(array $rows, array $entry): array {
+		$selfAssessed = $this->vat->selfAssessedVatCents(line: $entry['line'], baseCents: $entry['cents']);
+		if ($selfAssessed !== null) {
+			$rows['reverse'][$entry['code']] = (($rows['reverse'][$entry['code']] ?? 0.0) + $selfAssessed);
+		}
+
+		return $rows;
+	}//end addReverse()
+
+	/**
+	 * Add the line's base and VAT to its tariff's group.
+	 *
+	 * @param array<string,mixed> $rows  The rows so far.
+	 * @param array<string,mixed> $entry The line with its tariff code and split.
+	 *
+	 * @return array<string,mixed> The rows.
+	 */
+	private function addGroup(array $rows, array $entry): array {
+		$split = $entry['split'];
+		$group = ($rows['groups'][$entry['code']] ?? ['base' => 0, 'vat' => null]);
+		$group['base'] += (int)$split['base'];
+		if ($split['vat'] !== null) {
+			$group['vat'] = (($group['vat'] ?? 0.0) + (float)$split['vat']);
+		}
+
+		$rows['groups'][$entry['code']] = $group;
+		return $rows;
+	}//end addGroup()
 
 	/**
 	 * One cost line, split in its deductible share with its input VAT and, below
@@ -102,28 +142,52 @@ class PurchaseCostRows {
 	 * @return array{code: string, cents: int, split: array<string,mixed>}
 	 */
 	private function costLine(array $line, string $label): array {
-		$code     = $this->vat->purchaseTariff(line: $line);
-		$cents    = 0;
+		$code  = $this->vat->purchaseTariff(line: $line);
+		$cents = 0;
 		if (is_numeric($line['amount'] ?? 0) === true) {
 			$cents = Cents::fromEuros(amount: ($line['amount'] ?? 0));
 		}
 
-		$vatCents = null;
-		if ($this->vat->isReverseCharge(code: $code) === false) {
-			$vatCents = $this->vat->vatCents(baseCents: $cents, rate: $this->vat->ratePercentage(code: $code));
-		}
-
+		$row   = $this->costRow(line: $line, facts: ['code' => $code, 'cents' => $cents, 'label' => $label]);
 		$split = $this->shares->split(
-			costLine: [
-				'accountNumber' => (string)($line['accountNumber'] ?? ''),
-				'side' => 'debit',
-				'cents' => $cents,
-				'description' => (string)($line['description'] ?? $label),
-			] + $this->vat->stamp(code: $code, kind: 'base', purchase: true),
+			costLine: $row,
 			percentage: $this->shares->percentage(line: $line),
-			vatCents: $vatCents
+			vatCents: $this->inputVatCents(code: $code, cents: $cents)
 		);
 
 		return ['code' => $code, 'cents' => $cents, 'split' => $split];
 	}//end costLine()
+
+	/**
+	 * The debit row of a cost line, stamped with its tariff.
+	 *
+	 * @param array<string,mixed> $line  The purchase invoice line.
+	 * @param array<string,mixed> $facts The line's tariff `code`, base `cents` and document `label`.
+	 *
+	 * @return array<string,mixed> The row.
+	 */
+	private function costRow(array $line, array $facts): array {
+		return [
+			'accountNumber' => (string)($line['accountNumber'] ?? ''),
+			'side' => 'debit',
+			'cents' => $facts['cents'],
+			'description' => (string)($line['description'] ?? $facts['label']),
+		] + $this->vat->stamp(code: $facts['code'], kind: 'base', purchase: true);
+	}//end costRow()
+
+	/**
+	 * The input VAT on a base amount, or null for a reverse-charged tariff.
+	 *
+	 * @param string $code  The tariff code.
+	 * @param int    $cents The base in cents.
+	 *
+	 * @return float|null The VAT in cents.
+	 */
+	private function inputVatCents(string $code, int $cents): ?float {
+		if ($this->vat->isReverseCharge(code: $code) === true) {
+			return null;
+		}
+
+		return $this->vat->vatCents(baseCents: $cents, rate: $this->vat->ratePercentage(code: $code));
+	}//end inputVatCents()
 }//end class
