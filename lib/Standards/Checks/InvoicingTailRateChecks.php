@@ -46,7 +46,7 @@ trait InvoicingTailRateChecks {
 	 * @return bool
 	 */
 	private static function lineRatePositiveForCategory(array $o, string $cat): bool {
-		foreach (self::lines($o) as $line) {
+		foreach (self::lines(o: $o) as $line) {
 			if ((string)($line['vatCategory'] ?? '') !== $cat) {
 				continue;
 			}
@@ -69,7 +69,7 @@ trait InvoicingTailRateChecks {
 	 * @return bool
 	 */
 	private static function lineRateZeroForCategory(array $o, string $cat): bool {
-		foreach (self::lines($o) as $line) {
+		foreach (self::lines(o: $o) as $line) {
 			if ((string)($line['vatCategory'] ?? '') !== $cat) {
 				continue;
 			}
@@ -92,7 +92,7 @@ trait InvoicingTailRateChecks {
 	 * @return bool
 	 */
 	private static function lineRateAbsentForCategory(array $o, string $cat): bool {
-		foreach (self::lines($o) as $line) {
+		foreach (self::lines(o: $o) as $line) {
 			if ((string)($line['vatCategory'] ?? '') !== $cat) {
 				continue;
 			}
