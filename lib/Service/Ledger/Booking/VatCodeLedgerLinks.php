@@ -59,7 +59,7 @@ final class VatCodeLedgerLinks {
 		$plan  = ['link' => [], 'unlinked' => []];
 		foreach ($codes['shared'] as $code) {
 			if (self::needsLink(code: $code) === true && in_array(needle: $code['code'], haystack: $owned, strict: true) === false) {
-				$plan = self::add(plan: $plan, link: ['code' => $code, 'ledger' => self::ledgerFor(code: $code, accounts: $accounts)]);
+				$plan = self::add(plan: $plan, link: ['code' => $code, 'ledger' => self::linkFor(code: $code, accounts: $accounts)]);
 			}
 		}
 
@@ -81,6 +81,23 @@ final class VatCodeLedgerLinks {
 	}//end needsLink()
 
 	/**
+	 * The ledger a code links to, or the reason it stays unlinked. A reverse-charge code also
+	 * needs the ledger its owed VAT posts to, which no hint names, so it is never linked here.
+	 *
+	 * @param array<string,mixed>       $code     The VatCode object.
+	 * @param list<array<string,mixed>> $accounts The administration's accounts.
+	 *
+	 * @return array{0: string, 1: string} The identity (empty when unlinked) and the reason.
+	 */
+	private static function linkFor(array $code, array $accounts): array {
+		if (($code['reverseCharge'] ?? false) === true) {
+			return ['', 'a reverse-charge code also needs the ledger its owed VAT posts to, which a bookkeeper links'];
+		}
+
+		return self::ledgerFor(code: $code, accounts: $accounts);
+	}//end linkFor()
+
+	/**
 	 * The ledger identity a code's hint names, or the reason there is none.
 	 *
 	 * @param array<string,mixed>       $code     The VatCode object.
@@ -89,10 +106,6 @@ final class VatCodeLedgerLinks {
 	 * @return array{0: string, 1: string} The identity (empty when unlinked) and the reason.
 	 */
 	private static function ledgerFor(array $code, array $accounts): array {
-		if (($code['reverseCharge'] ?? false) === true) {
-			return ['', 'a reverse-charge code also needs the ledger its owed VAT posts to, which a bookkeeper links'];
-		}
-
 		$hint = trim(string: (string) ($code['ledgerHint'] ?? ''));
 		if ($hint === '') {
 			return ['', 'the code names no ledger hint'];
