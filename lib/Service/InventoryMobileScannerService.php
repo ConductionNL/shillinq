@@ -321,21 +321,47 @@ class InventoryMobileScannerService implements InventoryMobileScannerServiceInte
 		}
 
 		if ($this->isPermitted(type: $type, roles: $scope->roles) === false) {
-			$this->recordSyncBatch(
-				scope: $scope,
-				entry: [
-					'op' => $op,
-					'status' => 'rejected_permission',
-					'rejectionReason' => 'role required: ' . implode(',', (self::OPERATION_ROLES[$type] ?? [])),
-				],
-			);
-
-			return [
-				'transactionId' => $transactionId,
-				'status' => 'rejected_permission',
-				'reason' => 'role required: ' . implode(',', (self::OPERATION_ROLES[$type] ?? [])),
-			];
+			return $this->rejectUnpermitted(op: $op, scope: $scope);
 		}
+
+		return $this->acceptOperation(op: $op, scope: $scope);
+
+	}//end processOperation()
+
+	/**
+	 * Record and answer an operation whose role is not allowed to run it.
+	 *
+	 * @param array<string,mixed> $op    Client-submitted operation row.
+	 * @param ScannerBatchScope   $scope The batch the operation belongs to.
+	 *
+	 * @return array<string,mixed> The rejection ACK.
+	 */
+	private function rejectUnpermitted(array $op, ScannerBatchScope $scope): array {
+		$type = (string)($op['type'] ?? '');
+		$reason = 'role required: ' . implode(',', (self::OPERATION_ROLES[$type] ?? []));
+
+		$this->recordSyncBatch(
+			scope: $scope,
+			entry: ['op' => $op, 'status' => 'rejected_permission', 'rejectionReason' => $reason],
+		);
+
+		return [
+			'transactionId' => (string)($op['transactionId'] ?? ''),
+			'status' => 'rejected_permission',
+			'reason' => $reason,
+		];
+	}//end rejectUnpermitted()
+
+	/**
+	 * Apply a permitted operation and record it, or answer why it failed.
+	 *
+	 * @param array<string,mixed> $op    Client-submitted operation row.
+	 * @param ScannerBatchScope   $scope The batch the operation belongs to.
+	 *
+	 * @return array<string,mixed> The accepted or failed ACK.
+	 */
+	private function acceptOperation(array $op, ScannerBatchScope $scope): array {
+		$transactionId = (string)($op['transactionId'] ?? '');
 
 		try {
 			$this->applyMutation(scope: $scope, op: $op);
@@ -359,10 +385,9 @@ class InventoryMobileScannerService implements InventoryMobileScannerServiceInte
 		return [
 			'transactionId' => $transactionId,
 			'status' => 'accepted',
-			'serverAckedAt' => $serverTimestamp,
+			'serverAckedAt' => $scope->serverTimestamp,
 		];
-
-	}//end processOperation()
+	}//end acceptOperation()
 
 	/**
 	 * Validate the shape of a single client operation.
