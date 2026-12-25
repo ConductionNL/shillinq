@@ -170,14 +170,7 @@ class PeriodCloseService implements PeriodCloseServiceInterface {
 	 * @spec openspec/changes/bookkeeping-period-close/tasks.md#task-7
 	 */
 	private function assertClosable(array $record): void {
-		$state = (string)($record['state'] ?? '');
-		$this->refuseAuditLocked(state: $state);
-		if (in_array($state, ['open', 'closing'], true) === false) {
-			throw new PeriodCloseException(
-				message: 'Period is not in a closable state',
-				status: self::ERR_INVALID_STATE
-			);
-		}
+		$this->assertClosableState(state: (string)($record['state'] ?? ''));
 
 		if ($this->mandatoryChecklistResolved(record: $record) === false) {
 			throw new PeriodCloseException(
@@ -186,6 +179,27 @@ class PeriodCloseService implements PeriodCloseServiceInterface {
 			);
 		}
 	}//end assertClosable()
+
+	/**
+	 * Refuse an audit-locked period, then any state other than open or closing.
+	 *
+	 * @param string $state The period's current state.
+	 *
+	 * @return void
+	 *
+	 * @throws PeriodCloseException When the period cannot be closed from this state.
+	 *
+	 * @spec openspec/changes/bookkeeping-period-close/tasks.md#task-7
+	 */
+	private function assertClosableState(string $state): void {
+		$this->refuseAuditLocked(state: $state);
+		if (in_array($state, ['open', 'closing'], true) === false) {
+			throw new PeriodCloseException(
+				message: 'Period is not in a closable state',
+				status: self::ERR_INVALID_STATE
+			);
+		}
+	}//end assertClosableState()
 
 	/**
 	 * Payment-control-guards REQ-PCG-003: block the close while the
