@@ -39,17 +39,21 @@ final class BookingContext {
 	 *
 	 * @param array<string,array<string,mixed>> $codes   Linked VAT codes by code, as VatCodeTable answers them.
 	 * @param array{ledgers: AccountLedgers, accounts: array<string,string>} $books The ledgers and account numbers by role.
+	 * @param array<string,array<string,mixed>> $pending The unlinked codes with their tariff and direction, so a refusal names them.
 	 *
 	 * @spec openspec/changes/ledger-booking-types/tasks.md#task-8
 	 */
 	public function __construct(
 		private readonly array $codes,
 		private readonly array $books,
+		private readonly array $pending = [],
 	) {
 	}//end __construct()
 
 	/**
 	 * The one linked VAT code that applies a tariff in a direction.
+	 *
+	 * When only an unlinked code applies the tariff, the refusal names that code.
 	 *
 	 * @param string $tariff    The tariff code.
 	 * @param string $direction `output` (sales) or `input` (purchases).
@@ -59,7 +63,9 @@ final class BookingContext {
 	 * @spec openspec/changes/ledger-booking-types/tasks.md#task-8
 	 */
 	public function codeFor(string $tariff, string $direction): string {
-		return VatCodeTable::codeFor(codes: $this->codes, use: ['tariffCode' => $tariff, 'direction' => $direction]);
+		$table = ['codes' => $this->codes, 'pending' => $this->pending];
+
+		return VatCodeTable::codeIn(table: $table, use: ['tariffCode' => $tariff, 'direction' => $direction]);
 	}//end codeFor()
 
 	/**
