@@ -97,6 +97,22 @@ class VatReturnScan {
 		}
 
 		$facts = $this->lineFacts(line: $line);
+		$this->addToDeclaration(facts: $facts);
+
+		$this->lineNumber++;
+		$this->addToTotals(facts: $facts);
+
+		$this->declarationsByKey[$facts['box']]['pendingLines'][] = $this->pendingLine(facts: $facts);
+	}//end addLine()
+
+	/**
+	 * Add one line's rate, VAT, base and count to its box declaration.
+	 *
+	 * @param array<string, mixed> $facts The line facts from lineFacts().
+	 *
+	 * @return void
+	 */
+	private function addToDeclaration(array $facts): void {
 		$box = $facts['box'];
 
 		$this->declarationsByKey[$box] ??= $this->emptyDeclaration(type: $facts['type'], taxRate: $facts['taxRate'], box: $box);
@@ -104,13 +120,7 @@ class VatReturnScan {
 		$this->declarationsByKey[$box]['totalVATAmountCents'] += $facts['vatCt'];
 		$this->declarationsByKey[$box]['totalTaxableCents'] += $facts['baseCt'];
 		$this->declarationsByKey[$box]['lineCount']++;
-
-		$this->lineNumber++;
-		$this->addToTotals(facts: $facts);
-
-		$this->declarationsByKey[$box]['pendingLines'][] = $this->pendingLine(facts: $facts);
-
-	}//end addLine()
+	}//end addToDeclaration()
 
 	/**
 	 * The finished scan: the boxes in key order with settled rates, the
@@ -207,23 +217,35 @@ class VatReturnScan {
 	 */
 	private function pendingLine(array $facts): array {
 		$line = $facts['line'];
-		$transactionId = (string)($line['transactionId'] ?? '');
+
+		return $this->lineIdentity(facts: $facts) + [
+			'taxableAmount' => $this->fromCents(cents: $facts['baseCt']),
+			'taxRate' => $facts['taxRate'],
+			'vatAmount' => $this->fromCents(cents: $facts['vatCt']),
+			'description' => (string)($line['description'] ?? ($this->transactions[(string)($line['transactionId'] ?? '')]['description'] ?? '')),
+			'reverseChargeApplicable' => $this->tariffs->isReverseCharge(code: $facts['code']),
+			'sourceAdministrationId' => (string)$line['administrationId'],
+		];
+	}//end pendingLine()
+
+	/**
+	 * The position, box, account and transaction of a pending line.
+	 *
+	 * @param array<string, mixed> $facts The line facts from lineFacts().
+	 *
+	 * @return array<string, mixed> The leading fields of the pending line.
+	 */
+	private function lineIdentity(array $facts): array {
+		$line = $facts['line'];
 
 		return [
 			'lineNumber' => $this->lineNumber,
 			'returnBox' => $facts['box'],
 			'glAccountNumber' => (string)($line['accountNumber'] ?? ''),
-			'glTransactionId' => $transactionId,
+			'glTransactionId' => (string)($line['transactionId'] ?? ''),
 			'type' => $facts['type'],
-			'taxableAmount' => $this->fromCents(cents: $facts['baseCt']),
-			'taxRate' => $facts['taxRate'],
-			'vatAmount' => $this->fromCents(cents: $facts['vatCt']),
-			'description' => (string)($line['description'] ?? ($this->transactions[$transactionId]['description'] ?? '')),
-			'reverseChargeApplicable' => $this->tariffs->isReverseCharge(code: $facts['code']),
-			'sourceAdministrationId' => (string)$line['administrationId'],
 		];
-
-	}//end pendingLine()
+	}//end lineIdentity()
 
 	/**
 	 * Split a line's booked cents into its VAT part and its base part by the line's amount kind.
