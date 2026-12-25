@@ -148,7 +148,7 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 	 *
 	 * @var array<string, string>
 	 */
-	private const DEFAULT_ACCOUNTS = [
+	public const DEFAULT_ACCOUNTS = [
 		self::CFG_AR_CONTROL_ACCOUNT => '1100',
 		self::CFG_REVENUE_ACCOUNT => '8000',
 		self::CFG_OUTPUT_VAT_ACCOUNT => '2110',
