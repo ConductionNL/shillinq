@@ -572,7 +572,8 @@
                                     "actionParameters": {
                                         "sourceSchema": "ARInvoice",
                                         "register": "shillinq",
-                                        "keepBalanced": true
+                                        "keepBalanced": true,
+                                        "booking": "journal"
                                     }
                                 },
                                 {
