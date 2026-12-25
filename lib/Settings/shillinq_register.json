@@ -20760,7 +20760,7 @@
               {
                 "trigger": "x-openregister-lifecycle-action",
                 "action": "OCA\\Shillinq\\Lifecycle\\Action\\MaterialiseGlTransactionAction",
-                "description": "Emit one balanced GLTransaction with debit to expense accounts per lines and credit to AP control account (Account.controlAccountFor=payables) per T1 pattern. Sets glTransactionId back-reference.",
+                "description": "Book the invoice through the booking journal (booking: journal) as one balanced GLTransaction with debit to expense accounts per lines and credit to AP control account (Account.controlAccountFor=payables) per T1 pattern. A line whose purchase VAT code is not linked to a VAT ledger refuses the post, naming the code. Sets glTransactionId back-reference.",
                 "actionParameters": {
                   "sourceSchema": "APInvoice",
                   "register": "shillinq",
@@ -20769,7 +20769,8 @@
                   "creditMapping": "Account[controlAccountFor=payables].accountNumber",
                   "subLedgerType": "ap",
                   "subLedgerRefField": "id",
-                  "keepBalanced": true
+                  "keepBalanced": true,
+                  "booking": "journal"
                 }
               }
             ]
