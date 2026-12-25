@@ -203,4 +203,28 @@ final class SubsidieOrderConsolidationSchemaTest extends TestCase {
 		$this->assertContains('PurchaseOrder', $slugs, 'PurchaseOrder must remain its own schema');
 
 	}//end testOrderSlugFreedAndSiblingsIntact()
+
+	/**
+	 * The semantic-invoice-consume fragment adds no Order-slug debt: it declares no
+	 * `Order` slug and adds no property to the booking order that
+	 * bookings-deposit-to-invoice.json declares.
+	 *
+	 * @return void
+	 */
+	public function testTheSemanticInvoiceFragmentAddsNoOrderSlugDebt(): void {
+		$raw      = (string)file_get_contents($this->settingsDir . '/register.d/semantic-invoice-consume.json');
+		$fragment = json_decode($raw, true, flags: JSON_THROW_ON_ERROR);
+		$schemas  = array_keys($fragment['components']['schemas']);
+
+		$this->assertStringNotContainsString('"slug": "Order"', $raw);
+		foreach ($fragment['components']['schemas'] as $key => $schema) {
+			$this->assertNotSame('order', strtolower((string)($schema['slug'] ?? $key)), $key . ' is not the bare Order slug');
+		}
+
+		$booking = json_decode((string)file_get_contents($this->settingsDir . '/register.d/bookings-deposit-to-invoice.json'), true, flags: JSON_THROW_ON_ERROR);
+		$orders  = array_filter(array_keys($booking['components']['schemas']), static fn (string $name): bool => str_ends_with($name, 'Order'));
+		$this->assertNotSame([], $orders, 'the booking fragment still declares its order schema');
+		$this->assertSame([], array_values(array_intersect($schemas, $orders)), 'the fragment adds properties to none of the booking order schemas');
+
+	}//end testTheSemanticInvoiceFragmentAddsNoOrderSlugDebt()
 }//end class

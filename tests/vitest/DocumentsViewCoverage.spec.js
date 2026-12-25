@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * Copyright (C) 2026 Conduction B.V.
  *
@@ -19,7 +19,8 @@ import { session } from './ssrCapture.js'
 vi.mock('@nextcloud/axios', () => ({ default: { get: vi.fn() } }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (url) => '/index.php' + url }))
 
-const { default: DocumentsView } = await import('../../src/views/bookkeeping/DocumentsView.vue')
+const { default: DocumentsView } =
+	await import('../../src/views/bookkeeping/DocumentsView.vue')
 
 const DOCUMENTS = '/index.php/apps/shillinq/api/v1/documents'
 const t = (app, text) => text
@@ -41,7 +42,14 @@ const CnDataTable = {
 			push('<tr>')
 			for (const column of ctx.columns) {
 				push(`<td data-key="${column.key}">`)
-				ssrRenderSlot(ctx.$slots, 'cell-' + column.key, { row }, () => push(String(row[column.key])), push, parent)
+				ssrRenderSlot(
+					ctx.$slots,
+					'cell-' + column.key,
+					{ row },
+					() => push(String(row[column.key])),
+					push,
+					parent,
+				)
 				push('</td>')
 			}
 			push('</tr>')
@@ -58,12 +66,16 @@ const CnDataTable = {
  */
 async function documents(state) {
 	const view = session()
-	const html = await view.render(DocumentsView, { loading: false, ...state }, { t }, [
-		'NcAppContent',
-		'NcButton',
-		['CnDataTable', CnDataTable],
-	])
-	return { html: html.replace(/<!--[[\]]-->/g, '').replace(/ data-v-[0-9a-f]+/g, ''), view }
+	const html = await view.render(
+		DocumentsView,
+		{ loading: false, ...state },
+		{ t },
+		['NcAppContent', 'NcButton', ['CnDataTable', CnDataTable]],
+	)
+	return {
+		html: html.replace(/<!--[[\]]-->/g, '').replace(/ data-v-[0-9a-f]+/g, ''),
+		view,
+	}
 }
 
 /**
@@ -74,13 +86,26 @@ async function documents(state) {
  * @return {Array<string>}
  */
 function column(html, key) {
-	return [...html.matchAll(new RegExp(`<td data-key="${key}">([\\s\\S]*?)</td>`, 'g'))]
-		.map((match) => match[1].trim())
+	return [
+		...html.matchAll(new RegExp(`<td data-key="${key}">([\\s\\S]*?)</td>`, 'g')),
+	].map((match) => match[1].trim())
 }
 
 const rows = [
-	{ documentNumber: 'D-1', documentType: 'receipt', documentDate: '2026-02-01', status: 'archived', fileReference: '/f/1' },
-	{ documentNumber: 'D-2', documentType: 'other', documentDate: '2026-02-02', status: 'draft', fileReference: '' },
+	{
+		documentNumber: 'D-1',
+		documentType: 'receipt',
+		documentDate: '2026-02-01',
+		status: 'archived',
+		fileReference: '/f/1',
+	},
+	{
+		documentNumber: 'D-2',
+		documentType: 'other',
+		documentDate: '2026-02-02',
+		status: 'draft',
+		fileReference: '',
+	},
 ]
 
 beforeEach(() => {
@@ -98,7 +123,10 @@ describe('DocumentsView rendering', () => {
 
 		expect(column(html, 'documentNumber')).toEqual(['D-1', 'D-2'])
 		expect(column(html, 'documentType')).toEqual(['Receipt', 'other'])
-		expect(column(html, 'status')).toEqual(['<span data-status="archived">Archived</span>', '<span data-status="draft">Draft</span>'])
+		expect(column(html, 'status')).toEqual([
+			'<span data-status="archived">Archived</span>',
+			'<span data-status="draft">Draft</span>',
+		])
 		expect(column(html, 'fileReference')).toEqual([
 			'<a href="/f/1" target="_blank" rel="noopener">/f/1</a>',
 			'<span>—</span>',
@@ -108,7 +136,11 @@ describe('DocumentsView rendering', () => {
 	})
 
 	it('shows the loading text instead of the table, and the error', async () => {
-		const { html, view } = await documents({ documents: rows, loading: true, errorMessage: 'Failed to load documents.' })
+		const { html, view } = await documents({
+			documents: rows,
+			loading: true,
+			errorMessage: 'Failed to load documents.',
+		})
 		expect(html).toMatch(/class="wbso-documents__loading"[^>]*>\s*Loading…\s*</)
 		expect(html).not.toContain('data-stub="CnDataTable"')
 		expect(html).toMatch(/role="alert"[^>]*>\s*Failed to load documents\.\s*</)
@@ -134,11 +166,15 @@ describe('DocumentsView filters', () => {
 
 		status.props['onUpdate:modelValue']('filed')
 		await status.props.onChange()
-		expect(axios.get).toHaveBeenLastCalledWith(DOCUMENTS, { params: { status: 'filed' } })
+		expect(axios.get).toHaveBeenLastCalledWith(DOCUMENTS, {
+			params: { status: 'filed' },
+		})
 
 		type.props['onUpdate:modelValue']('contract')
 		await type.props.onChange()
-		expect(axios.get).toHaveBeenLastCalledWith(DOCUMENTS, { params: { status: 'filed', type: 'contract' } })
+		expect(axios.get).toHaveBeenLastCalledWith(DOCUMENTS, {
+			params: { status: 'filed', type: 'contract' },
+		})
 
 		filedFrom.props['onUpdate:modelValue']('2026-03-01')
 		await filedFrom.props.onChange()
@@ -146,7 +182,11 @@ describe('DocumentsView filters', () => {
 			params: { status: 'filed', type: 'contract', filedFrom: '2026-03-01' },
 		})
 		expect(axios.get).toHaveBeenCalledTimes(3)
-		expect([view.vm.documents, view.vm.canCreate, view.vm.loading]).toEqual([rows, true, false])
+		expect([view.vm.documents, view.vm.canCreate, view.vm.loading]).toEqual([
+			rows,
+			true,
+			false,
+		])
 	})
 
 	it('loads the documents when mounted', () => {

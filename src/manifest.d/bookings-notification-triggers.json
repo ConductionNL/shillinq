@@ -41,7 +41,7 @@
 					{ "key": "rateLimitSummary", "label": "Rate limit", "sortable": false },
 					{ "key": "lastDispatchedAt", "label": "Last sent", "sortable": true }
 				],
-				"defaultSort": "name",
+				"defaultSort": [{"field": "name", "order": "asc"}],
 				"detailRoute": "NotificationTriggerDetail"
 			}
 		},
@@ -209,7 +209,7 @@
 					{ "key": "skipReason", "label": "Reason", "sortable": false },
 					{ "key": "retryCount", "label": "Retries", "sortable": true }
 				],
-				"defaultSort": "sentAt",
+				"defaultSort": [{"field": "sentAt", "order": "asc"}],
 				"detailRoute": "NotificationDeliveryDetail",
 				"refreshIntervalSeconds": 300,
 				"emergencyActions": [

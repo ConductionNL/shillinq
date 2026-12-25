@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * Copyright (C) 2026 Conduction B.V.
  *
@@ -59,7 +59,12 @@ describe('invoice pages on the 2.85 library', () => {
 		const action = config.headerActions.find((a) => a.id === primary.action)
 		expect(action).toMatchObject({ type: 'open-form', schema: 'arInvoice' })
 		const menu = config.headerButtons.find((b) => b.action === 'actions-menu')
-		expect(menu.items).toEqual(['new-down-payment-invoice', 'generate-invoices', 'new-invoice-batch', 'invoice-batches'])
+		expect(menu.items).toEqual([
+			'new-down-payment-invoice',
+			'generate-invoices',
+			'new-invoice-batch',
+			'invoice-batches',
+		])
 		expect(config.showAdd).toBe(false)
 	})
 

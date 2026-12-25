@@ -68,7 +68,7 @@
 					{"key": "assignee", "label": "Assignee", "sortable": true},
 					{"key": "fireTimestamp", "label": "Fired", "sortable": true}
 				],
-				"defaultSort": "fireTimestamp",
+				"defaultSort": [{"field": "fireTimestamp", "order": "asc"}],
 				"detailRoute": "CcmFindingDetail"
 			}
 		},
@@ -195,7 +195,7 @@
 					{"key": "evaluationMode", "label": "Mode", "sortable": true},
 					{"key": "enabled", "label": "Enabled", "sortable": true}
 				],
-				"defaultSort": "ruleCode",
+				"defaultSort": [{"field": "ruleCode", "order": "asc"}],
 				"detailRoute": "CcmRuleDetail"
 			}
 		},
@@ -320,7 +320,7 @@
 					{"key": "label", "label": "Label", "sortable": true},
 					{"key": "conflictSeverity", "label": "Conflict severity", "sortable": true}
 				],
-				"defaultSort": "functionCode",
+				"defaultSort": [{"field": "functionCode", "order": "asc"}],
 				"detailRoute": "CcmSegregationMatrixDetail"
 			}
 		},
@@ -402,7 +402,7 @@
 					{"key": "source", "label": "Source", "sortable": true},
 					{"key": "expiresAt", "label": "Expires", "sortable": true}
 				],
-				"defaultSort": "user",
+				"defaultSort": [{"field": "user", "order": "asc"}],
 				"detailRoute": "CcmUserFunctionAssignmentDetail"
 			}
 		},
@@ -495,7 +495,7 @@
 					{"key": "period", "label": "Period", "sortable": true},
 					{"key": "stable", "label": "Stable", "sortable": true}
 				],
-				"defaultSort": "period",
+				"defaultSort": [{"field": "period", "order": "asc"}],
 				"detailRoute": "CcmBaselineDetail"
 			}
 		},
@@ -635,7 +635,7 @@
 					{"key": "approvalDate", "label": "Approved", "sortable": true},
 					{"key": "state", "label": "State", "sortable": true}
 				],
-				"defaultSort": "period",
+				"defaultSort": [{"field": "period", "order": "asc"}],
 				"detailRoute": "CcmAuditCommitteeReportDetail"
 			}
 		},

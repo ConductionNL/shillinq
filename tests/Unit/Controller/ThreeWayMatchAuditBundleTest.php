@@ -23,6 +23,7 @@ namespace OCA\Shillinq\Tests\Unit\Controller;
 use OCA\Shillinq\Controller\ThreeWayMatchAuditController;
 use OCA\Shillinq\Service\AdministrationContextService;
 use OCA\Shillinq\Service\AuditExportService;
+use OCA\Shillinq\Tests\Support\BacksObjectService;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -34,6 +35,8 @@ use Psr\Log\LoggerInterface;
  * Pins the queries and the bundle behind the audit ledger.
  */
 final class ThreeWayMatchAuditBundleTest extends TestCase {
+	use BacksObjectService;
+
 
 	/**
 	 * Log lines.
@@ -73,7 +76,7 @@ final class ThreeWayMatchAuditBundleTest extends TestCase {
 			}
 		);
 
-		$response = (new ThreeWayMatchAuditController($request, $export, $context, $session, $container, $logger))->ledger();
+		$response = (new ThreeWayMatchAuditController($request, $export, $context, $session, $this->objectServiceBackedBy($container), $logger))->ledger();
 		return [$response->getStatus(), $response->getData()];
 
 	}//end ledger()

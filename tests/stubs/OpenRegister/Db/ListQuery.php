@@ -24,8 +24,8 @@ final class ListQuery {
 	 *
 	 * @param int                  $limit   Page size.
 	 * @param int|null             $offset  Offset.
-	 * @param array<string, mixed> $filters Column filters.
-	 * @param array<string, mixed> $sort    Sort per column.
+	 * @param array<array-key, mixed> $filters Column filters.
+	 * @param array<array-key, mixed> $sort    Sort per column.
 	 * @param string|null          $search  Search term.
 	 */
 	public function __construct(

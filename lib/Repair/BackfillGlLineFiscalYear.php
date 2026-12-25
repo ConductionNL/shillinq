@@ -58,7 +58,7 @@ namespace OCA\Shillinq\Repair;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
-use OCA\Shillinq\Kernel\Contracts\GlLineFiscalYearBackfillMigratorInterface;
+use OCA\Shillinq\Kernel\Contracts\GlLineFiscalYearBackfillInterface;
 use OCA\Shillinq\Kernel\Contracts\RegisterLocationInterface;
 use OCA\Shillinq\Kernel\Support\ReadsSourceRowsInBatches;
 use OCA\Shillinq\Repair\Support\RunsUnderSystemIdentity;
@@ -77,13 +77,13 @@ class BackfillGlLineFiscalYear implements IRepairStep {
 	 * Constructor.
 	 *
 	 * @param RegisterLocationInterface                    $registerLocation Where the register lives (slug + OpenRegister availability).
-	 * @param GlLineFiscalYearBackfillMigratorInterface   $migrator        The pure migration core.
+	 * @param GlLineFiscalYearBackfillInterface   $migrator        The pure migration core.
 	 * @param LoggerInterface                    $logger          For failures.
 	 * @param ObjectServiceInterface             $objectService   Store access.
 	 */
 	public function __construct(
 		private readonly RegisterLocationInterface $registerLocation,
-		private readonly GlLineFiscalYearBackfillMigratorInterface $migrator,
+		private readonly GlLineFiscalYearBackfillInterface $migrator,
 		private readonly LoggerInterface $logger,
 		private readonly ObjectServiceInterface $objectService,
 	) {
@@ -169,8 +169,8 @@ class BackfillGlLineFiscalYear implements IRepairStep {
 	 * @return array<string, mixed>|null
 	 */
 	private function backfillReport(string $registerSlug, IOutput $output): array|null {
-		$lines        = $this->readPayloads(registerSlug: $registerSlug, schema: GlLineFiscalYearBackfillMigratorInterface::SCHEMA_GL_LINE);
-		$transactions = $this->readPayloads(registerSlug: $registerSlug, schema: GlLineFiscalYearBackfillMigratorInterface::SCHEMA_GL_TRANSACTION);
+		$lines        = $this->readPayloads(registerSlug: $registerSlug, schema: GlLineFiscalYearBackfillInterface::SCHEMA_GL_LINE);
+		$transactions = $this->readPayloads(registerSlug: $registerSlug, schema: GlLineFiscalYearBackfillInterface::SCHEMA_GL_TRANSACTION);
 
 		try {
 			return $this->migrator->backfillBatch(glLines: $lines, glTransactions: $transactions);
@@ -225,7 +225,7 @@ class BackfillGlLineFiscalYear implements IRepairStep {
 	private function reportRemaining(string $registerSlug, IOutput $output): void {
 		$reread = $this->readPayloads(
 			registerSlug: $registerSlug,
-			schema: GlLineFiscalYearBackfillMigratorInterface::SCHEMA_GL_LINE
+			schema: GlLineFiscalYearBackfillInterface::SCHEMA_GL_LINE
 		);
 		$missing = $this->migrator->countMissingFiscalYearId(glLines: $reread);
 
@@ -272,7 +272,7 @@ class BackfillGlLineFiscalYear implements IRepairStep {
 					options: new ObjectSaveOptions(
 						target: new ObjectFindTarget(
 								register: $registerSlug,
-								schema: GlLineFiscalYearBackfillMigratorInterface::SCHEMA_GL_LINE
+								schema: GlLineFiscalYearBackfillInterface::SCHEMA_GL_LINE
 							),
 						uuid: $objectId
 					),

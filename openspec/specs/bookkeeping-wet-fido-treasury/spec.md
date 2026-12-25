@@ -162,7 +162,7 @@ effect is the same. Sweep failures are logged in the audit trail; the treasurer 
 alerted.
 
 #### Scenario: Schatkistbankieren daily sweep en drempelbedrag
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a background job, listener or scheduled run with no screen of its own
 
 - **GIVEN** a waterschap has begrotingstotaal €150M, thus drempelbedrag = max(0.75% ×
   €150M, €1M) = €1.125M

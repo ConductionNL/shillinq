@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * Copyright (C) 2026 Conduction B.V.
  *
@@ -45,7 +45,9 @@ describe('VendorPerformanceDetail loading', () => {
 
 		await VendorPerformanceDetail.created.call(vm)
 
-		expect(axios.get).toHaveBeenCalledWith('/index.php/apps/openregister/api/objects/shillinq/VendorPerformance/vp-1')
+		expect(axios.get).toHaveBeenCalledWith(
+			'/index.php/apps/openregister/api/objects/shillinq/VendorPerformance/vp-1',
+		)
 		expect(vm.scorecard).toEqual({ id: 'vp-1', onTimeBp: 9700 })
 		expect(vm.loading).toBe(false)
 		expect(vm.error).toBe('')
@@ -57,7 +59,9 @@ describe('VendorPerformanceDetail loading', () => {
 
 		await vm.loadScorecard()
 
-		expect(axios.get).toHaveBeenCalledWith('/index.php/apps/openregister/api/objects/shillinq/VendorPerformance/vp-9')
+		expect(axios.get).toHaveBeenCalledWith(
+			'/index.php/apps/openregister/api/objects/shillinq/VendorPerformance/vp-9',
+		)
 		expect(vm.scorecard).toBeNull()
 	})
 

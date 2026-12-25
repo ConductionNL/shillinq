@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * Copyright (C) 2026 Conduction B.V.
  *
@@ -80,7 +80,8 @@ describe('WBSO bookkeeping views', () => {
 
 describe('report view cards', () => {
 	it('open a registered page', async () => {
-		const { reportViews } = await import('../../src/components/reporting/reportViews.js')
+		const { reportViews } =
+			await import('../../src/components/reporting/reportViews.js')
 		const missing = reportViews
 			.map((view) => view.route || view.id)
 			.filter((name) => !pageIds.has(name))

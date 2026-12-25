@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * Copyright (C) 2026 Conduction B.V.
  *
@@ -68,7 +68,9 @@ describe('integration-init.js', () => {
 		globalThis.window = {
 			OCA: {
 				OpenRegister: {
-					integrations: { register: (descriptor) => registered.push(descriptor) },
+					integrations: {
+						register: (descriptor) => registered.push(descriptor),
+					},
 				},
 			},
 		}

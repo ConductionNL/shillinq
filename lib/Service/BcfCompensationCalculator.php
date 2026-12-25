@@ -54,7 +54,7 @@ class BcfCompensationCalculator implements BcfCompensationCalculatorInterface {
 	 * @spec openspec/specs/bookkeeping-bcf-vat-compensation/spec.md#req-bcf-004
 	 */
 	public function toCents(mixed $amount): int {
-		return Cents::of(amount: $amount);
+		return Cents::fromEuros(amount: $amount);
 	}//end toCents()
 
 	/**

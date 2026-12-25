@@ -161,13 +161,10 @@ class ComplianceExportService implements ComplianceExportServiceInterface {
 	 *
 	 * @param string $from ISO date YYYY-MM-DD (inclusive).
 	 * @param string $to ISO date YYYY-MM-DD (inclusive).
-	 * @param string $scope ComplianceExportService::SCOPE_ALL
-	 *                      or ::SCOPE_SUBJECT.
-	 * @param string $format ::FORMAT_CSV or ::FORMAT_JSON.
-	 * @param string|null $actorFilter When scope=subject, restrict
-	 *                                 to events where the actor
-	 *                                 matches. Defaults to the
-	 *                                 current session UID.
+	 * @param array<string, mixed> $options Keys: scope?, format?, actorFilter?.
+	 *        scope: ComplianceExportService::SCOPE_ALL (default) or ::SCOPE_SUBJECT; format: ::FORMAT_CSV
+	 *        (default) or ::FORMAT_JSON; actorFilter: when scope=subject, restrict to events where the actor
+	 *        matches, defaulting to the current session UID.
 	 *
 	 * @return array{
 	 *     from:string,
@@ -187,10 +184,11 @@ class ComplianceExportService implements ComplianceExportServiceInterface {
 	public function generateExport(
 		string $from,
 		string $to,
-		string $scope = self::SCOPE_ALL,
-		string $format = self::FORMAT_CSV,
-		?string $actorFilter = null,
+		array $options = [],
 	): array {
+		$scope       = (string)($options['scope'] ?? self::SCOPE_ALL);
+		$format      = (string)($options['format'] ?? self::FORMAT_CSV);
+		$actorFilter = ($options['actorFilter'] ?? null);
 		$this->assertDateRange(from: $from, to: $to);
 
 		$this->assertExportOptions(scope: $scope, format: $format);
@@ -556,6 +554,6 @@ class ComplianceExportService implements ComplianceExportServiceInterface {
 	 * @return string
 	 */
 	private function register(): string {
-		return RegisterSlug::of(config: $this->appConfig);
+		return RegisterSlug::fromConfig(config: $this->appConfig);
 	}//end register()
 }//end class

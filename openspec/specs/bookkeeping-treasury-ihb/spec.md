@@ -40,6 +40,8 @@ Schema.org annotations: `CashPool: schema:FinancialProduct`, `CashPoolMembership
 - **WHEN** scanned for `lib/Db/` Mapper classes naming `cash_pool`, `pool_membership`, or `treasury_pool_*`
 - **THEN** no such classes SHALL exist.
 
+@e2e exclude covered by tests/Unit/Scenario/NoParallelStorageScenariosTest.php::testTheAppOwnsNoDatabaseLayerForAnyDomain (phpunit)
+
 #### Scenario: Notional pool records interest calculation without cash movement
 
 - **GIVEN** CashPool with `type: notional`, daily rate 4.5%, members A (EUR 100K) and B (EUR 50K)

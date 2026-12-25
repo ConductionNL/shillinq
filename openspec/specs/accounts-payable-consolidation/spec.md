@@ -18,6 +18,7 @@ consolidated module's own pages replace them. (Schema.org: the module governs
 `schema:Organization` payees and `schema:Invoice` transactions.)
 
 #### Scenario: Only one AP module is live in OpenRegister
+@e2e exclude covered by tests/Unit/Scenario/SchemaShapeScenariosTest.php::testTheMergedRegisterCarriesOneApModule (phpunit)
 
 - **WHEN** the regenerated `shillinq_register.json` is imported into OpenRegister
 - **THEN** the live register contains `Payee`, `APTransaction`, `DunningNotice`, and `PaymentRun`
@@ -25,12 +26,14 @@ consolidated module's own pages replace them. (Schema.org: the module governs
 - **AND** the live register contains no second `PaymentRun` definition
 
 #### Scenario: Navigation shows one AP entry point
+@e2e exclude covered by tests/Unit/Scenario/AccountsPayableNavigationScenariosTest.php::testNavigationShowsOneApGroupWithCleanLabelsAndNoLegacyLeaves (phpunit)
 
 - **WHEN** an operator opens the Bookkeeping menu
 - **THEN** there is exactly one "Accounts Payable" group (no "(T2)" suffix)
 - **AND** the legacy `Vendors`, `AccountsPayable`, `APAging`, and `PaymentRuns` base leaves are absent
 
 #### Scenario: Orphaned legacy AP page definitions are removed
+@e2e exclude covered by tests/Unit/Scenario/AccountsPayableNavigationScenariosTest.php::testNoLegacyApPageDefinitionRemainsInTheBaseManifest (phpunit)
 
 - **WHEN** `src/manifest.json` is inspected after this change
 - **THEN** the legacy base-AP page definitions (`Vendors`, `AccountsPayable`, `APAging`, `PaymentRuns`) are absent
@@ -62,6 +65,7 @@ capability. The `bankAccount` object models SEPA IBAN/BIC only.
 - **AND** the AP module treats both as payable parties
 
 #### Scenario: bankAccount is a structured object holding iban/bic
+@e2e exclude covered by tests/Unit/Scenario/SchemaShapeScenariosTest.php::testPayeeHoldsItsBankAccountAsAStructuredObject (phpunit)
 
 - **WHEN** the `Payee` schema is loaded
 - **THEN** it exposes top-level `creditLimit` and `apBalance`
@@ -109,6 +113,7 @@ in `paymentLines[]` SHALL carry `payeeId`, `payeeName`, `creditorIban`,
 `apTransactionRef`. (Schema.org: `schema:PaymentService`.)
 
 #### Scenario: PaymentRun declares a declarative lifecycle
+@e2e exclude covered by tests/Unit/Scenario/SchemaShapeScenariosTest.php::testPaymentRunDeclaresItsLifecycleAndHasNoServiceStateMachine (phpunit)
 
 - **WHEN** the `PaymentRun` schema is loaded
 - **THEN** it declares `x-openregister-lifecycle` with states draft, approved, exported, reconciled
@@ -121,6 +126,7 @@ in `paymentLines[]` SHALL carry `payeeId`, `payeeName`, `creditorIban`,
 - **AND** `totalAmount` equals the sum of the line amounts
 
 #### Scenario: Approval gates export
+@e2e exclude covered by tests/Unit/Scenario/SchemaShapeScenariosTest.php::testAPaymentRunIsApprovedBeforeItCanBeExported (phpunit)
 
 - **WHEN** a `PaymentRun` is in state `draft`
 - **THEN** the lifecycle SHALL NOT permit a direct `draft → exported` transition

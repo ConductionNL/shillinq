@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * Copyright (C) 2026 Conduction B.V.
  */
@@ -26,7 +26,8 @@ vi.mock('@nextcloud/auth', () => ({
 const axiosMock = { get: vi.fn(), post: vi.fn() }
 vi.mock('@nextcloud/axios', () => ({ default: axiosMock }))
 vi.mock('@nextcloud/router', () => ({
-	generateUrl: (url, params = {}) => '/index.php' + url.replace(/\{(\w+)\}/g, (match, key) => params[key]),
+	generateUrl: (url, params = {}) =>
+		'/index.php' + url.replace(/\{(\w+)\}/g, (match, key) => params[key]),
 }))
 const dialogs = { showError: vi.fn(), showSuccess: vi.fn() }
 vi.mock('@nextcloud/dialogs', () => ({
@@ -45,7 +46,8 @@ const ROOT = path.resolve(__dirname, '../..')
 const { manifestActions } = await import('../../src/manifestActions.js')
 const { openSaveAdministrationTemplate, saveAdministrationAsTemplate } =
 	await import('../../src/utils/administrationTemplateActions.js')
-const Modal = (await import('../../src/modals/SaveAdministrationTemplateModal.vue')).default
+const Modal = (await import('../../src/modals/SaveAdministrationTemplateModal.vue'))
+	.default
 
 /**
  * The modal's state with its methods bound, without mounting it.
@@ -68,27 +70,54 @@ beforeEach(() => {
 
 describe('the Save as template header action', () => {
 	it('is declared on the administration page and registered as a handler', () => {
-		const fragment = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/manifest.d/bookkeeping-multi-administratie.json'), 'utf8'))
-		const page = fragment.pages.find((candidate) => candidate.id === 'AdministratieDetail')
-		const action = page.config.headerActions.find((candidate) => candidate.id === 'save-as-template')
+		const fragment = JSON.parse(
+			fs.readFileSync(
+				path.join(
+					ROOT,
+					'src/manifest.d/bookkeeping-multi-administratie.json',
+				),
+				'utf8',
+			),
+		)
+		const page = fragment.pages.find(
+			(candidate) => candidate.id === 'AdministratieDetail',
+		)
+		const action = page.config.headerActions.find(
+			(candidate) => candidate.id === 'save-as-template',
+		)
 
-		expect(action).toMatchObject({ type: 'handler', handler: 'openSaveAdministrationTemplate' })
-		expect(manifestActions.openSaveAdministrationTemplate).toBe(openSaveAdministrationTemplate)
+		expect(action).toMatchObject({
+			type: 'handler',
+			handler: 'openSaveAdministrationTemplate',
+		})
+		expect(manifestActions.openSaveAdministrationTemplate).toBe(
+			openSaveAdministrationTemplate,
+		)
 	})
 
-	it('opens the dialog for the page\'s administration, offering its name', () => {
-		openSaveAdministrationTemplate({ item: { id: 'adm-7', name: 'Bakkerij De Korst' } })
+	it("opens the dialog for the page's administration, offering its name", () => {
+		openSaveAdministrationTemplate({
+			item: { id: 'adm-7', name: 'Bakkerij De Korst' },
+		})
 
-		expect(spawnDialog).toHaveBeenCalledWith(Modal, { administrationId: 'adm-7', suggestedName: 'Bakkerij De Korst' })
+		expect(spawnDialog).toHaveBeenCalledWith(Modal, {
+			administrationId: 'adm-7',
+			suggestedName: 'Bakkerij De Korst',
+		})
 	})
 })
 
 describe('saving the template', () => {
-	it('posts the name to the administration\'s template endpoint', async () => {
+	it("posts the name to the administration's template endpoint", async () => {
 		axiosMock.post.mockResolvedValue({ data: { id: 'tpl-1', name: 'Bakery' } })
 
-		await expect(saveAdministrationAsTemplate('adm-7', 'Bakery')).resolves.toEqual({ id: 'tpl-1', name: 'Bakery' })
-		expect(axiosMock.post).toHaveBeenCalledWith('/index.php/apps/shillinq/api/administrations/adm-7/template', { name: 'Bakery' })
+		await expect(
+			saveAdministrationAsTemplate('adm-7', 'Bakery'),
+		).resolves.toEqual({ id: 'tpl-1', name: 'Bakery' })
+		expect(axiosMock.post).toHaveBeenCalledWith(
+			'/index.php/apps/shillinq/api/administrations/adm-7/template',
+			{ name: 'Bakery' },
+		)
 	})
 
 	it('saves the trimmed name and closes with the template', async () => {
@@ -97,7 +126,9 @@ describe('saving the template', () => {
 
 		await vm.submit()
 
-		expect(axiosMock.post).toHaveBeenCalledWith(expect.any(String), { name: 'Bakery' })
+		expect(axiosMock.post).toHaveBeenCalledWith(expect.any(String), {
+			name: 'Bakery',
+		})
 		expect(dialogs.showSuccess).toHaveBeenCalledTimes(1)
 		expect(vm.$emit).toHaveBeenCalledWith('close', { id: 'tpl-1' })
 	})
@@ -112,8 +143,10 @@ describe('saving the template', () => {
 		expect(vm.$emit).not.toHaveBeenCalled()
 	})
 
-	it('shows the server\'s refusal and stays open', async () => {
-		axiosMock.post.mockRejectedValue({ response: { data: { error: 'Administration not found' } } })
+	it("shows the server's refusal and stays open", async () => {
+		axiosMock.post.mockRejectedValue({
+			response: { data: { error: 'Administration not found' } },
+		})
 		const vm = modal({ administrationId: 'adm-9', suggestedName: 'Other' })
 
 		await vm.submit()

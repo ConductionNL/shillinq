@@ -425,9 +425,7 @@ final class ListenerRegistrarTest extends TestCase {
 				$messages[] = $message;
 			}
 		);
-		$this->serveLogger($logger);
-
-		(new ListenerRegistrar())->subscribe($this->recordingDispatcher());
+		(new ListenerRegistrar())->subscribe($this->recordingDispatcher(), $logger);
 
 		self::assertSame(
 			'OpenRegister ObjectEventSubscription unavailable: ' . AppointmentCreatedListener::class

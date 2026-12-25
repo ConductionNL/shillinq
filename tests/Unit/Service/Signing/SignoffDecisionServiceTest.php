@@ -226,10 +226,10 @@ final class SignoffDecisionServiceTest extends TestCase {
 			financeObject: ['id' => 'av-4', 'decisionOutcome' => 'pending'],
 			outcome: 'approved',
 			decisionRef: 'dec-004',
-			consequenceCallback: function (array $obj) use (&$fired, &$firedWith): void {
+			handling: ['consequence' => function (array $obj) use (&$fired, &$firedWith): void {
 				$fired = true;
 				$firedWith = $obj;
-			},
+			}],
 		);
 
 		self::assertSame('approved', $result['decisionOutcome']);
@@ -249,9 +249,9 @@ final class SignoffDecisionServiceTest extends TestCase {
 			financeObject: ['id' => 'av-5', 'decisionOutcome' => 'pending'],
 			outcome: 'rejected',
 			decisionRef: 'dec-005',
-			consequenceCallback: function (array $obj) use (&$fired): void {
+			handling: ['consequence' => function (array $obj) use (&$fired): void {
 				$fired = true;
-			},
+			}],
 		);
 
 		self::assertSame('rejected', $result['decisionOutcome']);
@@ -269,9 +269,9 @@ final class SignoffDecisionServiceTest extends TestCase {
 			financeObject: ['id' => 'av-6', 'decisionOutcome' => 'approved', 'decisionRef' => 'dec-006'],
 			outcome: 'approved',
 			decisionRef: 'dec-006',
-			consequenceCallback: function (array $obj) use (&$fired): void {
+			handling: ['consequence' => function (array $obj) use (&$fired): void {
 				$fired = true;
-			},
+			}],
 		);
 
 		self::assertSame('approved', $result['decisionOutcome']);

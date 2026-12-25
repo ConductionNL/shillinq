@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * Copyright (C) 2026 Conduction B.V.
  *
@@ -28,17 +28,42 @@ vi.mock('../../src/api/administrationApi.js', () => ({
 }))
 
 vi.mock('@nextcloud/vue', () => ({
-	NcAppContent: { render() { return h('main', this.$slots.default?.()) } },
-	NcEmptyContent: { props: ['name'], render() { return h('div', { role: 'note' }, this.name) } },
-	NcLoadingIcon: { render() { return h('span', { role: 'progressbar' }) } },
+	NcAppContent: {
+		render() {
+			return h('main', this.$slots.default?.())
+		},
+	},
+	NcEmptyContent: {
+		props: ['name'],
+		render() {
+			return h('div', { role: 'note' }, this.name)
+		},
+	},
+	NcLoadingIcon: {
+		render() {
+			return h('span', { role: 'progressbar' })
+		},
+	},
 }))
-const stub = (name) => ({ default: { render() { return h('div', { 'data-stub': name }) } } })
+function stub(name) {
+	return {
+		default: {
+			render() {
+				return h('div', { 'data-stub': name })
+			},
+		},
+	}
+}
 vi.mock('vue-material-design-icons/ChartLine.vue', () => stub('ChartLine'))
 vi.mock('vue-material-design-icons/ChevronDown.vue', () => stub('ChevronDown'))
 vi.mock('vue-material-design-icons/ChevronRight.vue', () => stub('ChevronRight'))
-vi.mock('../../src/components/budget-charts/BudgetTrendChart.vue', () => stub('BudgetTrendChart'))
+vi.mock('../../src/components/budget-charts/BudgetTrendChart.vue', () =>
+	stub('BudgetTrendChart'),
+)
 vi.mock('../../src/components/BudgetGridCell.vue', () => stub('BudgetGridCell'))
-vi.mock('../../src/components/BudgetLinesEditor.vue', () => stub('BudgetLinesEditor'))
+vi.mock('../../src/components/BudgetLinesEditor.vue', () =>
+	stub('BudgetLinesEditor'),
+)
 vi.mock('../../src/components/MultiYearBudget.vue', () => stub('MultiYearBudget'))
 
 const { default: BudgetGrid } = await import('../../src/views/BudgetGrid.vue')
@@ -65,7 +90,11 @@ function context(data = {}) {
  * @return {Promise<string>} The HTML.
  */
 async function render(data = {}) {
-	const app = createSSRApp({ ...BudgetGrid, mounted() {}, data: () => ({ ...BudgetGrid.data(), ...data }) })
+	const app = createSSRApp({
+		...BudgetGrid,
+		mounted() {},
+		data: () => ({ ...BudgetGrid.data(), ...data }),
+	})
 	app.config.globalProperties.t = globalThis.t
 	return renderToString(app)
 }
@@ -77,7 +106,9 @@ beforeEach(() => {
 
 describe('BudgetGrid.resolveAdministration', () => {
 	it('takes the active administration from the session context', async () => {
-		fetchAdministrationContext.mockResolvedValue({ activeAdministrationId: 'adm-1' })
+		fetchAdministrationContext.mockResolvedValue({
+			activeAdministrationId: 'adm-1',
+		})
 		const ctx = context()
 		await ctx.resolveAdministration()
 		expect(ctx.administrationId).toBe('adm-1')
@@ -106,12 +137,28 @@ describe('BudgetGrid.loadGrid', () => {
 	})
 
 	it('fetches the whole grid in one request and applies it', async () => {
-		axiosGet.mockResolvedValue({ data: { columns: [{ id: 'c' }], rows: [{ id: 'r' }], computedRows: [{ id: 'cr' }] } })
-		const ctx = context({ administrationId: 'adm-1', startPeriod: '2026-01', endPeriod: '2026-12', granularity: 'month' })
+		axiosGet.mockResolvedValue({
+			data: {
+				columns: [{ id: 'c' }],
+				rows: [{ id: 'r' }],
+				computedRows: [{ id: 'cr' }],
+			},
+		})
+		const ctx = context({
+			administrationId: 'adm-1',
+			startPeriod: '2026-01',
+			endPeriod: '2026-12',
+			granularity: 'month',
+		})
 		await ctx.loadGrid()
 		expect(axiosGet).toHaveBeenCalledTimes(1)
 		const [, options] = axiosGet.mock.calls[0]
-		expect(options.params).toEqual({ administrationId: 'adm-1', startPeriod: '2026-01', endPeriod: '2026-12', granularity: 'month' })
+		expect(options.params).toEqual({
+			administrationId: 'adm-1',
+			startPeriod: '2026-01',
+			endPeriod: '2026-12',
+			granularity: 'month',
+		})
 		expect(ctx.rows).toEqual([{ id: 'r' }])
 		expect(ctx.columns).toEqual([{ id: 'c' }])
 		expect(ctx.computedRows).toEqual([{ id: 'cr' }])
@@ -126,8 +173,14 @@ describe('BudgetGrid.loadGrid', () => {
 			[undefined, 'Failed to load the budget grid.'],
 		]
 		for (const [status, message] of cases) {
-			axiosGet.mockRejectedValue({ response: status === undefined ? undefined : { status } })
-			const ctx = context({ administrationId: 'adm-1', rows: [{ id: 'old' }], columns: [{ id: 'c' }] })
+			axiosGet.mockRejectedValue({
+				response: status === undefined ? undefined : { status },
+			})
+			const ctx = context({
+				administrationId: 'adm-1',
+				rows: [{ id: 'old' }],
+				columns: [{ id: 'c' }],
+			})
 			await ctx.loadGrid()
 			expect(ctx.errorMessage).toBe(message)
 			expect(ctx.rows).toEqual([])
@@ -171,8 +224,16 @@ describe('BudgetGrid.toggleRow and toggleChart', () => {
 
 describe('BudgetGrid.trendChartProps', () => {
 	it('builds the trend chart props from the row, administration and range', () => {
-		const ctx = context({ administrationId: 'adm-1', startPeriod: '2026-01', endPeriod: '2026-12' })
-		const props = ctx.trendChartProps({ kind: 'account', accountNumber: 4000, label: 'Sales' })
+		const ctx = context({
+			administrationId: 'adm-1',
+			startPeriod: '2026-01',
+			endPeriod: '2026-12',
+		})
+		const props = ctx.trendChartProps({
+			kind: 'account',
+			accountNumber: 4000,
+			label: 'Sales',
+		})
 		expect(props).toMatchObject({
 			scope: 'account',
 			id: '4000',
@@ -186,17 +247,31 @@ describe('BudgetGrid.trendChartProps', () => {
 
 describe('BudgetGrid.mounted', () => {
 	it('resolves the administration and then loads the grid and its scenarios, in order', async () => {
-		fetchAdministrationContext.mockResolvedValue({ activeAdministrationId: 'adm-1' })
-		axiosGet.mockImplementation((url) => Promise.resolve(
-			String(url).includes('BudgetScenario')
-				? { data: { results: [{ id: 's-1', name: 'Krimp' }] } }
-				: { data: { columns: [], rows: [{ id: 'r' }], computedRows: [] } },
-		))
+		fetchAdministrationContext.mockResolvedValue({
+			activeAdministrationId: 'adm-1',
+		})
+		axiosGet.mockImplementation((url) =>
+			Promise.resolve(
+				String(url).includes('BudgetScenario')
+					? { data: { results: [{ id: 's-1', name: 'Krimp' }] } }
+					: {
+							data: {
+								columns: [],
+								rows: [{ id: 'r' }],
+								computedRows: [],
+							},
+						},
+			),
+		)
 		const ctx = context()
 		await BudgetGrid.mounted.call(ctx)
 		expect(ctx.administrationId).toBe('adm-1')
 		expect(axiosGet).toHaveBeenCalledTimes(2)
-		expect(axiosGet.mock.calls.filter(([url]) => String(url).includes('budget-grid'))).toHaveLength(1)
+		expect(
+			axiosGet.mock.calls.filter(([url]) =>
+				String(url).includes('budget-grid'),
+			),
+		).toHaveLength(1)
 		expect(ctx.rows).toEqual([{ id: 'r' }])
 		expect(ctx.scenarios).toEqual([{ id: 's-1', name: 'Krimp' }])
 	})
@@ -227,7 +302,23 @@ describe('BudgetGrid markup', () => {
 		const html = await render({
 			loading: false,
 			columns: [{ id: 'jan', label: 'Jan' }],
-			rows: [{ id: 'g1', kind: 'ledgerGroup', label: 'Revenue', children: [{ id: 'a1', kind: 'account', accountNumber: 4000, label: 'Sales', cells: [{}] }], cells: [{}] }],
+			rows: [
+				{
+					id: 'g1',
+					kind: 'ledgerGroup',
+					label: 'Revenue',
+					children: [
+						{
+							id: 'a1',
+							kind: 'account',
+							accountNumber: 4000,
+							label: 'Sales',
+							cells: [{}],
+						},
+					],
+					cells: [{}],
+				},
+			],
 			computedRows: [{ id: 'total', label: 'Result', cells: [{}] }],
 			expandedIds: new Set(['g1']),
 			openChartRowId: 'g1',
@@ -238,7 +329,12 @@ describe('BudgetGrid markup', () => {
 	})
 
 	it('shows the error line when a load failed but rows remain', async () => {
-		const html = await render({ loading: false, rows: [{ id: 'r', kind: 'account', label: 'S', cells: [] }], columns: [{ id: 'c', label: 'J' }], errorMessage: 'Failed to load the budget grid.' })
+		const html = await render({
+			loading: false,
+			rows: [{ id: 'r', kind: 'account', label: 'S', cells: [] }],
+			columns: [{ id: 'c', label: 'J' }],
+			errorMessage: 'Failed to load the budget grid.',
+		})
 		expect(html).toContain('role="alert"')
 		expect(html).toContain('Failed to load the budget grid.')
 	})

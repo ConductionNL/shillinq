@@ -68,9 +68,8 @@ interface DBAVbarMonitorServiceInterface {
 	 *
 	 * @param string $assignmentId FK to DBAOpdracht.
 	 * @param string $administrationId Administration scoping.
-	 * @param string $invoiceId The factuur that triggered the check.
-	 * @param int $hourlyRateCents The computed effective rate.
-	 * @param int $vbarGrensCents The threshold applied.
+	 * @param array{invoiceId: string, hourlyRateCents: int, vbarGrensCents: int} $check The factuur that
+	 *        triggered the check, the computed effective rate and the threshold applied.
 	 *
 	 * @return bool True when a flag record was written.
 	 *
@@ -79,8 +78,6 @@ interface DBAVbarMonitorServiceInterface {
 	public function emitFlag(
 		string $assignmentId,
 		string $administrationId,
-		string $invoiceId,
-		int $hourlyRateCents,
-		int $vbarGrensCents,
+		array $check,
 	): bool;
 }//end interface

@@ -120,7 +120,7 @@
       "count": 2
     }
   },
-  "src/components/widget/SelfServiceWidget.vue": {
+  "widget/src/SelfServiceWidget.vue": {
     "@typescript-eslint/no-unused-vars": {
       "count": 4
     }

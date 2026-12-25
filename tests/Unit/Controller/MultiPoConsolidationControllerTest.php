@@ -25,6 +25,7 @@ namespace OCA\Shillinq\Tests\Unit\Controller;
 use OCA\Shillinq\Controller\MultiPoConsolidationController;
 use OCA\Shillinq\Service\AdministrationContextService;
 use OCA\Shillinq\Service\MultiPoConsolidationService;
+use OCA\Shillinq\Tests\Support\BacksObjectService;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IAppConfig;
@@ -141,6 +142,8 @@ final class FakeMultiPoObjectService {
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
 final class MultiPoConsolidationControllerTest extends TestCase {
+	use BacksObjectService;
+
 
 	/**
 	 * Mock IRequest.
@@ -249,6 +252,7 @@ final class MultiPoConsolidationControllerTest extends TestCase {
 			$this->request,
 			$this->consolidation,
 			$container,
+			$this->objectServiceBackedBy($container),
 			$this->administrationContext,
 			$this->userSession,
 			$this->logger,

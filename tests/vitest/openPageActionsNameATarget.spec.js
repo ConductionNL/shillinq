@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * Copyright (C) 2026 Conduction B.V.
  *
@@ -15,8 +15,16 @@ import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
 const read = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'))
-const files = ['src/manifest.json', ...fs.readdirSync(path.join(ROOT, 'src/manifest.d')).filter((file) => file.endsWith('.json')).map((file) => `src/manifest.d/${file}`)]
-const pages = files.flatMap((file) => (read(file).pages || []).map((page) => ({ file, page })))
+const files = [
+	'src/manifest.json',
+	...fs
+		.readdirSync(path.join(ROOT, 'src/manifest.d'))
+		.filter((file) => file.endsWith('.json'))
+		.map((file) => `src/manifest.d/${file}`),
+]
+const pages = files.flatMap((file) =>
+	(read(file).pages || []).map((page) => ({ file, page })),
+)
 const pageIds = new Set(pages.map(({ page }) => page.id))
 
 function openPageActions(value, found = []) {
@@ -33,9 +41,15 @@ function openPageActions(value, found = []) {
 
 describe('open-page actions', () => {
 	it('name a page that exists in target', () => {
-		const broken = pages.flatMap(({ file, page }) => openPageActions(page.config)
-			.filter((action) => typeof action.target !== 'string' || !pageIds.has(action.target))
-			.map((action) => `${file}: ${page.id} ${action.id}`))
+		const broken = pages.flatMap(({ file, page }) =>
+			openPageActions(page.config)
+				.filter(
+					(action) =>
+						typeof action.target !== 'string'
+						|| !pageIds.has(action.target),
+				)
+				.map((action) => `${file}: ${page.id} ${action.id}`),
+		)
 		expect(broken).toEqual([])
 	})
 })

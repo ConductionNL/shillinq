@@ -112,9 +112,11 @@ class LeaseAuditPackGenerator {
 			'ibrEvidence' => $ibrEvidence,
 			'contents' => $this->buildContentsIndex(
 				sourceLease: $sourceLease,
-				scheduleRowCount: count($schedule),
-				eventCount: count($events),
-				ibrEvidenceCount: count($ibrEvidence),
+				counts: [
+					'schedule' => count($schedule),
+					'events' => count($events),
+					'ibrEvidence' => count($ibrEvidence),
+				],
 			),
 			'downloadPath' => $this->buildDownloadPath(sourceLease: $sourceLease),
 			'status' => 'pending-pdf-pipeline',
@@ -129,18 +131,15 @@ class LeaseAuditPackGenerator {
 	 * schedule.csv, ibr-evidence/, reassessments/, disclosure.csv.
 	 *
 	 * @param string $sourceLease The lease slug/id used in filenames.
-	 * @param int $scheduleRowCount Count of schedule rows packed.
-	 * @param int $eventCount Count of reassessment events packed.
-	 * @param int $ibrEvidenceCount Count of IBR-evidence FKs.
+	 * @param array{schedule:int,events:int,ibrEvidence:int} $counts Rows of the
+	 *        schedule, reassessment events and IBR-evidence FKs packed.
 	 *
 	 * @return array<int,array<string,mixed>> The contents index.
 	 */
-	private function buildContentsIndex(
-		string $sourceLease,
-		int $scheduleRowCount,
-		int $eventCount,
-		int $ibrEvidenceCount,
-	): array {
+	private function buildContentsIndex(string $sourceLease, array $counts): array {
+		$scheduleRowCount = $counts['schedule'];
+		$eventCount = $counts['events'];
+		$ibrEvidenceCount = $counts['ibrEvidence'];
 		$index = [
 			['path' => 'index.md', 'type' => 'markdown', 'description' => 'Audit-pack index and walkthrough'],
 			['path' => 'lease-contract.pdf', 'type' => 'pdf-deferred', 'description' => 'Lease contract (Phase 2: docudesk PDF)'],
@@ -284,6 +283,6 @@ class LeaseAuditPackGenerator {
 	 * @return string The register slug.
 	 */
 	private function register(): string {
-		return RegisterSlug::of(config: $this->appConfig);
+		return RegisterSlug::fromConfig(config: $this->appConfig);
 	}//end register()
 }//end class

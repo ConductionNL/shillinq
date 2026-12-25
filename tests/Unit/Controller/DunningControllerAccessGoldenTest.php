@@ -427,7 +427,8 @@ final class DunningControllerAccessGoldenTest extends TestCase {
 		$this->bik->expects(self::once())->method('isCalculationPermitted')->with('B2B', 0)->willReturn(true);
 		$this->bik->expects(self::once())->method('compose')
 			->willReturnCallback(
-				function (string $invoiceId, string $administrationId, string $partyType, float $principal, DateTimeImmutable $effectiveDate, DateTimeImmutable $calculatedOn, ?float $rateB2B, ?float $rateB2C): array {
+				function (string $invoiceId, string $administrationId, array $accrual): array {
+					['partyType' => $partyType, 'principal' => $principal, 'effectiveDate' => $effectiveDate, 'calculatedOn' => $calculatedOn, 'rateB2B' => $rateB2B, 'rateB2C' => $rateB2C] = $accrual;
 					self::assertSame(['inv-1', 'adm-1', 'B2B', 100.5, 12.0, null], [$invoiceId, $administrationId, $partyType, $principal, $rateB2B, $rateB2C]);
 					self::assertLessThan(60, abs(time() - $effectiveDate->getTimestamp()));
 					self::assertLessThan(60, abs(time() - $calculatedOn->getTimestamp()));
@@ -451,7 +452,8 @@ final class DunningControllerAccessGoldenTest extends TestCase {
 		$this->bik->expects(self::once())->method('isCalculationPermitted')->with('GOVERNMENT', 30)->willReturn(true);
 		$this->bik->expects(self::once())->method('compose')
 			->willReturnCallback(
-				function (string $invoiceId, string $administrationId, string $partyType, float $principal, DateTimeImmutable $effectiveDate, DateTimeImmutable $calculatedOn, ?float $rateB2B, ?float $rateB2C): array {
+				function (string $invoiceId, string $administrationId, array $accrual): array {
+					['partyType' => $partyType, 'principal' => $principal, 'effectiveDate' => $effectiveDate, 'calculatedOn' => $calculatedOn, 'rateB2B' => $rateB2B, 'rateB2C' => $rateB2C] = $accrual;
 					self::assertSame(['', 'GOVERNMENT', 0.0, '2026-01-02', '2026-02-03', null, 0.0], [$invoiceId, $partyType, $principal, $effectiveDate->format('Y-m-d'), $calculatedOn->format('Y-m-d'), $rateB2B, $rateB2C]);
 					return [];
 				}
@@ -505,7 +507,7 @@ final class DunningControllerAccessGoldenTest extends TestCase {
 	public function testPauseIsCreated(string $reason, mixed $refs, ?array $passed): void {
 		$this->allowed(['invoiceId' => 'inv-1', 'reason' => $reason, 'details' => 'why', 'evidenceRefs' => $refs]);
 		$this->runs->expects(self::once())->method('pause')
-			->with('adm-1', 'inv-1', $reason, 'why', 'alice', $passed)
+			->with('adm-1', 'inv-1', ['reason' => $reason, 'details' => 'why', 'pausedBy' => 'alice', 'evidenceRefs' => $passed])
 			->willReturn(['id' => 'p']);
 
 		$response = $this->call('pause');

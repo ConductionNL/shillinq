@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -81,7 +81,10 @@ interface SendResult {
  * @param appId The app id.
  * @return True when the app is there.
  */
-async function appInstalled(api: APIRequestContext, appId: string): Promise<boolean> {
+async function appInstalled(
+	api: APIRequestContext,
+	appId: string,
+): Promise<boolean> {
 	const apps = await api.get('/ocs/v2.php/cloud/apps?filter=enabled&format=json', {
 		headers: { ...HEADERS, Accept: 'application/json' },
 	})
@@ -112,7 +115,12 @@ async function dismissOverlays(page: Page): Promise<void> {
  * @return Its id.
  */
 function idOf(row: Record<string, unknown>): string {
-	return String((row['@self'] as Record<string, unknown> | undefined)?.id ?? row.id ?? row.uuid ?? '')
+	return String(
+		(row['@self'] as Record<string, unknown> | undefined)?.id
+			?? row.id
+			?? row.uuid
+			?? '',
+	)
 }
 
 /**
@@ -121,7 +129,9 @@ function idOf(row: Record<string, unknown>): string {
  * @param body The answer.
  * @return Its rows.
  */
-function rowsOf(body: Record<string, unknown> | unknown[]): Array<Record<string, unknown>> {
+function rowsOf(
+	body: Record<string, unknown> | unknown[],
+): Array<Record<string, unknown>> {
 	if (Array.isArray(body)) {
 		return body as Array<Record<string, unknown>>
 	}
@@ -146,7 +156,11 @@ test.describe('sales-einvoice-exchange: Send e-invoice reaches integriq (task 1.
 			const html = await (await api.get(`${APP}/`)).text()
 			token = html.match(/data-requesttoken="([^"]+)"/)?.[1] ?? ''
 		}
-		return { ...HEADERS, requesttoken: token, 'Content-Type': 'application/json' }
+		return {
+			...HEADERS,
+			requesttoken: token,
+			'Content-Type': 'application/json',
+		}
 	}
 
 	/**
@@ -173,15 +187,31 @@ test.describe('sales-einvoice-exchange: Send e-invoice reaches integriq (task 1.
 	 * @param query  Extra list filters.
 	 * @return The objects.
 	 */
-	async function integriqObjects(schema: string, needle: string, query: Record<string, string> = {}): Promise<Array<Record<string, unknown>>> {
-		const params = new URLSearchParams({ ...query, _limit: '200', _order: '{"@self.created":"DESC"}' })
-		const res = await api.get(`${OR}/objects/integriq/${schema}?${params.toString()}`, { headers: HEADERS })
+	async function integriqObjects(
+		schema: string,
+		needle: string,
+		query: Record<string, string> = {},
+	): Promise<Array<Record<string, unknown>>> {
+		const params = new URLSearchParams({
+			...query,
+			_limit: '200',
+			_order: '{"@self.created":"DESC"}',
+		})
+		const res = await api.get(
+			`${OR}/objects/integriq/${schema}?${params.toString()}`,
+			{ headers: HEADERS },
+		)
 		expect(res.ok(), `integriq ${schema}: HTTP ${res.status()}`).toBeTruthy()
-		return rowsOf(await res.json()).filter((row) => JSON.stringify(row).includes(needle))
+		return rowsOf(await res.json()).filter((row) =>
+			JSON.stringify(row).includes(needle),
+		)
 	}
 
 	test.beforeAll(async ({ baseURL }) => {
-		api = await pwRequest.newContext({ baseURL, storageState: 'tests/e2e/.auth/admin.json' })
+		api = await pwRequest.newContext({
+			baseURL,
+			storageState: 'tests/e2e/.auth/admin.json',
+		})
 		fx = new OrFixtures(api)
 		integriq = await appInstalled(api, 'integriq')
 	})
@@ -189,14 +219,21 @@ test.describe('sales-einvoice-exchange: Send e-invoice reaches integriq (task 1.
 	test.afterAll(async () => {
 		const headers = api ? await writeHeaders().catch(() => HEADERS) : HEADERS
 		for (const id of events) {
-			await api?.delete(`${OR}/objects/integriq/event/${id}`, { headers }).catch(() => undefined)
+			await api
+				?.delete(`${OR}/objects/integriq/event/${id}`, { headers })
+				.catch(() => undefined)
 		}
 		await fx?.cleanup()
 		await api?.dispose()
 	})
 
-	test('Send e-invoice queues the invoice and integriq writes a Peppol transmission for it @spec REQ-SEIX-001 @spec REQ-SEIX-002', async ({ page }) => {
-		test.skip(!integriq, 'integriq is not installed: the live pass needs its Peppol connector')
+	test('Send e-invoice queues the invoice and integriq writes a Peppol transmission for it @spec REQ-SEIX-001 @spec REQ-SEIX-002', async ({
+		page,
+	}) => {
+		test.skip(
+			!integriq,
+			'integriq is not installed: the live pass needs its Peppol connector',
+		)
 		const missing = await fx.missingSchema(NEEDED)
 		test.skip(missing !== null, `the shillinq register lacks ${missing}`)
 
@@ -234,21 +271,39 @@ test.describe('sales-einvoice-exchange: Send e-invoice reaches integriq (task 1.
 			buyerLegalRegId: '12340420',
 			buyerVatId: 'NL000099998B57',
 			deliveryStatus: 'not-sent',
-			invoiceLines: [{ lineNumber: 1, description: 'Advies oktober', quantity: 10, unitPrice: 100, vatRate: 21, lineAmount: 1000 }],
+			invoiceLines: [
+				{
+					lineNumber: 1,
+					description: 'Advies oktober',
+					quantity: 10,
+					unitPrice: 100,
+					vatRate: 21,
+					lineAmount: 1000,
+				},
+			],
 			lifecycleState: 'issued',
 		})
-		if (String((await fx.get('ARInvoice', invoiceId)).lifecycleState ?? '') !== 'issued') {
+		if (
+			String((await fx.get('ARInvoice', invoiceId)).lifecycleState ?? '')
+			!== 'issued'
+		) {
 			const issued = await fx.transition(invoiceId, 'issue')
-			expect(issued.ok(), `issue: HTTP ${issued.status()} ${await issued.text()}`).toBeTruthy()
+			expect(
+				issued.ok(),
+				`issue: HTTP ${issued.status()} ${await issued.text()}`,
+			).toBeTruthy()
 		}
 		expect((await fx.get('ARInvoice', invoiceId)).lifecycleState).toBe('issued')
 		const objectUri = `openregister://shillinq/ARInvoice/${invoiceId}`
 
 		// 2. Send e-invoice.
-		const sent = await api.post(`${API}/ar-invoices/${encodeURIComponent(INVOICE_NUMBER)}/send-einvoice`, {
-			headers: await writeHeaders(),
-			data: { administrationId: ADMINISTRATION },
-		})
+		const sent = await api.post(
+			`${API}/ar-invoices/${encodeURIComponent(INVOICE_NUMBER)}/send-einvoice`,
+			{
+				headers: await writeHeaders(),
+				data: { administrationId: ADMINISTRATION },
+			},
+		)
 		const sentText = await sent.text()
 		expect(sent.status(), sentText).toBe(200)
 		const result = JSON.parse(sentText) as SendResult
@@ -263,7 +318,9 @@ test.describe('sales-einvoice-exchange: Send e-invoice reaches integriq (task 1.
 		expect(queued.buyerPeppolParticipantId).toBe(PARTICIPANT)
 
 		// 3. The outbound request in integriq's event register.
-		const outbound = await integriqObjects('event', objectUri, { type: OUTBOUND })
+		const outbound = await integriqObjects('event', objectUri, {
+			type: OUTBOUND,
+		})
 		expect(outbound, 'one outbound request for the invoice').toHaveLength(1)
 		events.add(idOf(outbound[0]))
 		const request = (outbound[0].data ?? {}) as Record<string, unknown>
@@ -274,22 +331,34 @@ test.describe('sales-einvoice-exchange: Send e-invoice reaches integriq (task 1.
 		expect(request.recipientPeppolId).toBe(PARTICIPANT)
 		expect(request.payloadFileUri).toBe(payload)
 		expect(request.administrationId).toBe(ADMINISTRATION)
-		test.info().annotations.push({ type: 'outbound.requested event', description: idOf(outbound[0]) })
+		test.info().annotations.push({
+			type: 'outbound.requested event',
+			description: idOf(outbound[0]),
+		})
 
 		// 4. integriq's consumer writes the transmission.
 		const schema = await transmissionSchema()
 		expect(schema, 'integriq declares a peppol_transmission schema').not.toBe('')
-		await expect.poll(async () => (await integriqObjects(schema, objectUri)).length, {
-			message: `integriq wrote no ${schema} for ${objectUri}: if its PeppolOutboundConsumer compares the register and schema against slugs, it never matches (the id trap of design.md); open the integriq issue and link it in the PR body`,
-			timeout: 60_000,
-			intervals: [2_000, 5_000, 10_000],
-		}).toBeGreaterThan(0)
+		await expect
+			.poll(async () => (await integriqObjects(schema, objectUri)).length, {
+				message: `integriq wrote no ${schema} for ${objectUri}: if its PeppolOutboundConsumer compares the register and schema against slugs, it never matches (the id trap of design.md); open the integriq issue and link it in the PR body`,
+				timeout: 60_000,
+				intervals: [2_000, 5_000, 10_000],
+			})
+			.toBeGreaterThan(0)
 		const [transmission] = await integriqObjects(schema, objectUri)
-		test.info().annotations.push({ type: 'peppol_transmission uuid', description: idOf(transmission) })
+		test.info().annotations.push({
+			type: 'peppol_transmission uuid',
+			description: idOf(transmission),
+		})
 
 		// 5. The AR invoice page shows the queued delivery.
-		await page.goto(`${APP}/bookkeeping/accounts-receivable/${encodeURIComponent(invoiceId)}`)
+		await page.goto(
+			`${APP}/bookkeeping/accounts-receivable/${encodeURIComponent(invoiceId)}`,
+		)
 		await dismissOverlays(page)
-		await expect(page.getByText(/queued/i).first()).toBeVisible({ timeout: 20_000 })
+		await expect(page.getByText(/queued/i).first()).toBeVisible({
+			timeout: 20_000,
+		})
 	})
 })

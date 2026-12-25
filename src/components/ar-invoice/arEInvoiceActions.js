@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * Copyright (C) 2026 Conduction B.V.
  *
@@ -140,10 +140,20 @@ export function sendInvoiceEndpoint(id) {
  * The sentence for each delivery method, given the sending group, its time and `t`.
  */
 const SENDING_LINES = {
-	email: (sending, at, t) => t('shillinq', 'Sent by email to {address} on {at}.', { address: sending.sentTo || '', at }),
-	peppol: (sending, at, t) => t('shillinq', 'Sent through Peppol on {at}.', { at }),
-	post: (sending, at, t) => t('shillinq', 'Delivery method post: the letter is printed and posted by hand.'),
-	none: (sending, at, t) => t('shillinq', 'Delivery method none: the invoice is not sent from here.'),
+	email: (sending, at, t) =>
+		t('shillinq', 'Sent by email to {address} on {at}.', {
+			address: sending.sentTo || '',
+			at,
+		}),
+	peppol: (sending, at, t) =>
+		t('shillinq', 'Sent through Peppol on {at}.', { at }),
+	post: (sending, at, t) =>
+		t(
+			'shillinq',
+			'Delivery method post: the letter is printed and posted by hand.',
+		),
+	none: (sending, at, t) =>
+		t('shillinq', 'Delivery method none: the invoice is not sent from here.'),
 }
 
 /**
@@ -160,13 +170,21 @@ export function sendingLine(sending, t) {
 		return ''
 	}
 	if (sending.lastError) {
-		return t('shillinq', 'The invoice could not be sent: {error}', { error: sending.lastError })
+		return t('shillinq', 'The invoice could not be sent: {error}', {
+			error: sending.lastError,
+		})
 	}
-	const line = Object.hasOwn(SENDING_LINES, sending.sentVia) ? SENDING_LINES[sending.sentVia] : null
+	const line = Object.hasOwn(SENDING_LINES, sending.sentVia)
+		? SENDING_LINES[sending.sentVia]
+		: null
 	if (line === null) {
 		return ''
 	}
-	return line(sending, sending.sentAt ? new Date(sending.sentAt).toLocaleString() : '', t)
+	return line(
+		sending,
+		sending.sentAt ? new Date(sending.sentAt).toLocaleString() : '',
+		t,
+	)
 }
 
 /**
@@ -183,6 +201,9 @@ export function mapInvoiceSendResult(result) {
 	return {
 		sending: status === 'fallback' ? null : result?.sending || null,
 		offerEmail: status === 'fallback',
-		error: status === 'failed' || status === 'fallback' ? String(result?.error || '') : '',
+		error:
+			status === 'failed' || status === 'fallback'
+				? String(result?.error || '')
+				: '',
 	}
 }

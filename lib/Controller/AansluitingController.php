@@ -96,15 +96,16 @@ class AansluitingController extends Controller {
 	 * Body/query parameters:
 	 *  - period_id (required) the fiscal period to compute (e.g. '2026-Q2').
 	 *
-	 * @param string $reconciliationId The Aansluiting definition id (path parameter).
+	 * @param string $aansluitingId The Aansluiting definition id (path parameter {aansluitingId}; the
+	 *                              name must match the route placeholder or the framework answers 400).
 	 *
 	 * @return JSONResponse 200 with the AansluitingResult; 400 / 500 as below.
 	 *
 	 * @spec openspec/specs/bookkeeping-aansluitingen/spec.md
 	 */
 	#[NoAdminRequired]
-	public function compute(string $reconciliationId): JSONResponse {
-		$refusal = $this->requireUser() ?? $this->validateId(value: $reconciliationId, label: 'reconciliationId');
+	public function compute(string $aansluitingId): JSONResponse {
+		$refusal = $this->requireUser() ?? $this->validateId(value: $aansluitingId, label: 'aansluitingId');
 		if ($refusal !== null) {
 			return $refusal;
 		}
@@ -115,7 +116,7 @@ class AansluitingController extends Controller {
 			return $error;
 		}
 
-		return $this->computed(reconciliationId: $reconciliationId, periodId: $periodId);
+		return $this->computed(reconciliationId: $aansluitingId, periodId: $periodId);
 	}//end compute()
 
 	/**

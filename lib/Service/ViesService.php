@@ -183,7 +183,7 @@ class ViesService implements ViesServiceInterface {
 	public function parseViesResponse(string $body, string $vatId, string $now): array {
 		$data = json_decode($body, true);
 		if (is_array($data) === false) {
-			return $this->outcome(vatId: $vatId, valid: false, outage: true, requestId: '', name: '', address: '', now: $now);
+			return $this->outcome(vatId: $vatId, now: $now);
 		}
 
 		$errorJson = json_encode($data['errorWrappers'] ?? $data['error'] ?? '');
@@ -195,23 +195,20 @@ class ViesService implements ViesServiceInterface {
 		$transient = ['MS_UNAVAILABLE', 'MS_MAX_CONCURRENT_REQ', 'SERVICE_UNAVAILABLE', 'TIMEOUT', 'GLOBAL_MAX_CONCURRENT_REQ'];
 		foreach ($transient as $marker) {
 			if (str_contains($errorBlob, $marker) === true) {
-				return $this->outcome(vatId: $vatId, valid: false, outage: true, requestId: '', name: '', address: '', now: $now);
+				return $this->outcome(vatId: $vatId, now: $now);
 			}
 		}
 
-		$valid = (bool)($data['valid'] ?? $data['isValid'] ?? false);
-		$requestId = (string)($data['requestIdentifier'] ?? $data['requestId'] ?? '');
-		$name = (string)($data['name'] ?? '');
-		$address = (string)($data['address'] ?? '');
-
 		return $this->outcome(
 			vatId: $vatId,
-			valid: $valid,
-			outage: false,
-			requestId: $requestId,
-			name: $name,
-			address: $address,
-			now: $now
+			now: $now,
+			evidence: [
+				'valid' => (bool)($data['valid'] ?? $data['isValid'] ?? false),
+				'outage' => false,
+				'requestId' => (string)($data['requestIdentifier'] ?? $data['requestId'] ?? ''),
+				'name' => (string)($data['name'] ?? ''),
+				'address' => (string)($data['address'] ?? ''),
+			]
 		);
 
 	}//end parseViesResponse()
@@ -287,12 +284,14 @@ class ViesService implements ViesServiceInterface {
 			if ($priorTs !== false && $nowTs !== false && ($nowTs - $priorTs) <= self::OUTAGE_REUSE_WINDOW) {
 				$reused = $this->outcome(
 					vatId: $canonical,
-					valid: true,
-					outage: true,
-					requestId: (string)($prior['requestId'] ?? ''),
-					name: (string)($prior['name'] ?? ''),
-					address: (string)($prior['address'] ?? ''),
-					now: $now
+					now: $now,
+					evidence: [
+						'valid' => true,
+						'outage' => true,
+						'requestId' => (string)($prior['requestId'] ?? ''),
+						'name' => (string)($prior['name'] ?? ''),
+						'address' => (string)($prior['address'] ?? ''),
+					]
 				);
 				// Mark the good-faith reuse of contemporaneous evidence (REQ-ICP-009).
 				$reused['reusedPrior'] = true;
@@ -301,31 +300,25 @@ class ViesService implements ViesServiceInterface {
 			}
 		}
 
-		return $this->outcome(vatId: $canonical, valid: false, outage: true, requestId: '', name: '', address: '', now: $now);
+		return $this->outcome(vatId: $canonical, now: $now);
 	}//end outageOutcome()
 
 	/**
 	 * Assemble a normalised validation outcome with computed validUntil.
 	 *
+	 * Without evidence the outcome is an outage: not valid, no request id,
+	 * no disclosed name or address.
+	 *
 	 * @param string $vatId Canonical VAT-ID.
-	 * @param bool $valid Whether the VAT-ID is valid.
-	 * @param bool $outage Whether this is an outage result.
-	 * @param string $requestId VIES request identifier (audit proof).
-	 * @param string $name Disclosed business name.
-	 * @param string $address Disclosed business address.
 	 * @param string $now ISO-8601 validation timestamp.
+	 * @param array{valid?:bool,outage?:bool,requestId?:string,name?:string,address?:string} $evidence What VIES answered:
+	 *                                                                                         validity, outage, request
+	 *                                                                                         identifier (audit proof)
+	 *                                                                                         and disclosed name/address.
 	 *
 	 * @return array{vatId:string,valid:bool,outage:bool,requestId:string,name:string,address:string,validationTimestamp:string,validUntil:string,reusedPrior:bool}
 	 */
-	private function outcome(
-		string $vatId,
-		bool $valid,
-		bool $outage,
-		string $requestId,
-		string $name,
-		string $address,
-		string $now,
-	): array {
+	private function outcome(string $vatId, string $now, array $evidence = []): array {
 		$nowTs = strtotime($now);
 		$validUntil = $now;
 		if ($nowTs !== false) {
@@ -334,11 +327,11 @@ class ViesService implements ViesServiceInterface {
 
 		return [
 			'vatId' => $vatId,
-			'valid' => $valid,
-			'outage' => $outage,
-			'requestId' => $requestId,
-			'name' => $name,
-			'address' => $address,
+			'valid' => ($evidence['valid'] ?? false),
+			'outage' => ($evidence['outage'] ?? true),
+			'requestId' => ($evidence['requestId'] ?? ''),
+			'name' => ($evidence['name'] ?? ''),
+			'address' => ($evidence['address'] ?? ''),
 			'validationTimestamp' => $now,
 			'validUntil' => $validUntil,
 			'reusedPrior' => false,
@@ -417,6 +410,6 @@ class ViesService implements ViesServiceInterface {
 	 * @return string The register slug.
 	 */
 	private function register(): string {
-		return RegisterSlug::of(config: $this->appConfig);
+		return RegisterSlug::fromConfig(config: $this->appConfig);
 	}//end register()
 }//end class

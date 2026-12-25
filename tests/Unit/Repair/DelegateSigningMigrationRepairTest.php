@@ -220,7 +220,7 @@ class DelegateSigningMigrationRepairTest extends TestCase {
 	 */
 	public function testBackfillsLegacyObjects(): void {
 		$records = [
-			['id' => 'acm-1', 'signatureFingerprint' => 'fp-abc123'],
+			['id' => 'acm-1', 'signatureFingerprint' => 'fp-abc123', 'status' => 'ready-for-submission'],
 			['id' => 'acm-2', 'signatureFingerprint' => 'fp-def456'],
 		];
 
@@ -238,6 +238,7 @@ class DelegateSigningMigrationRepairTest extends TestCase {
 
 		self::assertSame('legacy-local:fp-abc123', $this->savedBag->data[0]['signingRequestRef']);
 		self::assertSame('signed', $this->savedBag->data[0]['signingStatus']);
+		self::assertSame('ready-for-submission', $this->savedBag->data[0]['status'], 'the accounting status is left unchanged');
 
 		self::assertSame('legacy-local:fp-def456', $this->savedBag->data[1]['signingRequestRef']);
 		self::assertSame('signed', $this->savedBag->data[1]['signingStatus']);

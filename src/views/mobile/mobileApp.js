@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * Copyright (C) 2026 Conduction B.V.
  *
@@ -23,7 +23,13 @@ import {
 import { buildQuickDraftRequest } from '../../modals/invoiceQuickDraft.js'
 
 /** The receipt categories offered, as ReceiptCapture's examples name them. */
-export const RECEIPT_CATEGORIES = Object.freeze(['travel', 'meals', 'supplies', 'accommodation', 'other'])
+export const RECEIPT_CATEGORIES = Object.freeze([
+	'travel',
+	'meals',
+	'supplies',
+	'accommodation',
+	'other',
+])
 
 /** The VAT rates offered on a mobile invoice line, in percent. */
 export const VAT_RATES = Object.freeze([21, 9, 0])
@@ -40,7 +46,10 @@ let queue = null
  * @return {Promise<{store: object, transport: object, persistent: boolean}>} The queue.
  * @spec openspec/changes/archive/2026-11-24-platform-mobile-pwa/specs/shillinq-mobile/spec.md#requirement-work-done-offline-is-queued-and-synced-once-req-pmp-003
  */
-export async function mobileQueue({ open = openQueueStore, user = getCurrentUser } = {}) {
+export async function mobileQueue({
+	open = openQueueStore,
+	user = getCurrentUser,
+} = {}) {
 	if (queue !== null) {
 		return queue
 	}
@@ -54,7 +63,11 @@ export async function mobileQueue({ open = openQueueStore, user = getCurrentUser
 		persistent = false
 	}
 
-	queue = { store, transport: nextcloudTransport({ userId: user()?.uid ?? '' }), persistent }
+	queue = {
+		store,
+		transport: nextcloudTransport({ userId: user()?.uid ?? '' }),
+		persistent,
+	}
 	return queue
 }
 
@@ -96,7 +109,9 @@ export function buildReceiptPayload(form, suffix) {
 		amountInBaseCurrency: amount,
 		receiptDate: form.receiptDate,
 		category: form.category,
-		...(String(form.description || '').trim() ? { description: String(form.description).trim() } : {}),
+		...(String(form.description || '').trim()
+			? { description: String(form.description).trim() }
+			: {}),
 	}
 }
 
@@ -110,12 +125,14 @@ export function buildReceiptPayload(form, suffix) {
  */
 export function receiptComplete(form, photo) {
 	const amount = Number(form.amount)
-	return Boolean(photo)
+	return (
+		Boolean(photo)
 		&& String(form.amount ?? '').trim() !== ''
 		&& Number.isFinite(amount)
 		&& amount >= 0
 		&& /^\d{4}-\d{2}-\d{2}$/.test(String(form.receiptDate))
 		&& RECEIPT_CATEGORIES.includes(form.category)
+	)
 }
 
 /**
@@ -143,9 +160,11 @@ export function buildInvoicePayload(form) {
  * @return {boolean} True when complete.
  */
 export function invoiceComplete(form) {
-	return Boolean(form.customerId)
+	return (
+		Boolean(form.customerId)
 		&& /^\d{4}-\d{2}-\d{2}$/.test(String(form.invoiceDate))
 		&& buildInvoicePayload(form).lines.some((line) => line.unitPrice > 0)
+	)
 }
 
 /**
@@ -157,11 +176,13 @@ export function invoiceComplete(form) {
  * @spec openspec/changes/archive/2026-11-24-platform-mobile-pwa/specs/shillinq-mobile/spec.md#requirement-an-invoice-is-issued-from-the-phone-only-online-req-pmp-004
  */
 export function canIssue(item, online) {
-	return online === true
+	return (
+		online === true
 		&& item.kind === QUEUE_KINDS.INVOICE_DRAFT
 		&& item.state === QUEUE_STATES.SYNCED
 		&& Boolean(item.recordId)
 		&& !item.invoiceNumber
+	)
 }
 
 /**
@@ -175,8 +196,13 @@ export function canIssue(item, online) {
  */
 export async function issueInvoice(recordId, http = axios) {
 	const id = encodeURIComponent(recordId)
-	await http.post(generateUrl(`/apps/openregister/api/objects/${id}/transition`), { action: 'issue', data: {} })
-	const response = await http.get(generateUrl(`/apps/openregister/api/objects/shillinq/ARInvoice/${id}`))
+	await http.post(generateUrl(`/apps/openregister/api/objects/${id}/transition`), {
+		action: 'issue',
+		data: {},
+	})
+	const response = await http.get(
+		generateUrl(`/apps/openregister/api/objects/shillinq/ARInvoice/${id}`),
+	)
 	return {
 		invoiceNumber: String(response.data?.invoiceNumber ?? ''),
 		lifecycleState: String(response.data?.lifecycleState ?? ''),
@@ -193,9 +219,13 @@ export async function issueInvoice(recordId, http = axios) {
  * @spec openspec/changes/archive/2026-11-24-platform-mobile-pwa/specs/shillinq-mobile/spec.md#requirement-work-done-offline-is-queued-and-synced-once-req-pmp-003
  */
 async function customerQuery(http) {
-	const context = await http.get(generateUrl('/apps/shillinq/api/administrations/context'))
+	const context = await http.get(
+		generateUrl('/apps/shillinq/api/administrations/context'),
+	)
 	const administrationId = String(context?.data?.activeAdministrationId ?? '')
-	return administrationId === '' ? { _limit: 500 } : { _limit: 500, administrationId }
+	return administrationId === ''
+		? { _limit: 500 }
+		: { _limit: 500, administrationId }
 }
 
 /** Where the customer list is kept for drafting offline. */
@@ -213,7 +243,11 @@ export const CUSTOMER_CACHE_KEY = 'shillinq-mobile-customers'
  * @return {Promise<Array<{value: string, label: string}>>} The options.
  * @spec openspec/changes/archive/2026-11-24-platform-mobile-pwa/specs/shillinq-mobile/spec.md#requirement-work-done-offline-is-queued-and-synced-once-req-pmp-003
  */
-export async function loadCustomers({ http = axios, storage = globalThis.localStorage, online = true } = {}) {
+export async function loadCustomers({
+	http = axios,
+	storage = globalThis.localStorage,
+	online = true,
+} = {}) {
 	const remembered = () => {
 		try {
 			const rows = JSON.parse(storage?.getItem(CUSTOMER_CACHE_KEY) ?? '[]')
@@ -229,12 +263,19 @@ export async function loadCustomers({ http = axios, storage = globalThis.localSt
 
 	try {
 		const params = await customerQuery(http)
-		const response = await http.get(generateUrl('/apps/openregister/api/objects/shillinq/CustomerMaster'), { params })
+		const response = await http.get(
+			generateUrl('/apps/openregister/api/objects/shillinq/CustomerMaster'),
+			{ params },
+		)
 		const rows = response.data?.results ?? []
-		const options = (Array.isArray(rows) ? rows : []).map((c) => ({
-			value: String(c.customerId ?? c.id ?? ''),
-			label: String(c.legalName || c.tradeName || c.customerId || c.id || ''),
-		})).filter((option) => option.value !== '')
+		const options = (Array.isArray(rows) ? rows : [])
+			.map((c) => ({
+				value: String(c.customerId ?? c.id ?? ''),
+				label: String(
+					c.legalName || c.tradeName || c.customerId || c.id || '',
+				),
+			}))
+			.filter((option) => option.value !== '')
 		try {
 			storage?.setItem(CUSTOMER_CACHE_KEY, JSON.stringify(options))
 		} catch {

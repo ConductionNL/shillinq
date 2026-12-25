@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * Copyright (C) 2026 Conduction B.V.
  *
@@ -17,13 +17,23 @@ vi.hoisted(() => {
 	globalThis.t = (app, text) => text
 })
 vi.mock('@nextcloud/vue', () => ({
-	NcAppContent: { render() { return h('main', this.$slots.default?.()) } },
+	NcAppContent: {
+		render() {
+			return h('main', this.$slots.default?.())
+		},
+	},
 }))
 vi.mock('../../src/components/AdministratieSwitcher.vue', () => ({
-	default: { props: ['reloadAfterSwitch'], render() { return h('select', { 'data-reload': String(this.reloadAfterSwitch) }) } },
+	default: {
+		props: ['reloadAfterSwitch'],
+		render() {
+			return h('select', { 'data-reload': String(this.reloadAfterSwitch) })
+		},
+	},
 }))
 
-const { default: Page } = await import('../../src/views/AdministrationSwitcherPage.vue')
+const { default: Page } =
+	await import('../../src/views/AdministrationSwitcherPage.vue')
 
 /**
  * Render the page with its data overridden.
@@ -57,7 +67,9 @@ describe('AdministrationSwitcherPage', () => {
 	})
 
 	it('shows an error as an alert', async () => {
-		const html = await render({ errorMessage: 'Failed to load administrations.' })
+		const html = await render({
+			errorMessage: 'Failed to load administrations.',
+		})
 		expect(html).toMatch(/role="alert"[^>]*>\s*Failed to load administrations\./)
 	})
 

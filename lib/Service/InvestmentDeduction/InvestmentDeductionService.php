@@ -199,41 +199,84 @@ class InvestmentDeductionService {
 	private function listClaims(array $assets, int $year): array {
 		$claims = [];
 		foreach ($assets as $asset) {
-			$value = (int)($asset['acquisitionValue'] ?? 0);
-			$options = [];
-			$energy = $this->tables->energyCode(code: (string)($asset['energyListCode'] ?? ''), year: $year);
-			if (($asset['eiaEligible'] ?? false) === true && $energy !== null) {
-				$options['EIA'] = self::listClaim(value: $value, share: (int)($energy['deelpercentage'] ?? 100), percentage: self::EIA_PERCENTAGE);
+			foreach ($this->assetListClaims(asset: $asset, year: $year) as $key => $claim) {
+				$claims[$key] = $claim;
 			}
-
-			$environment = $this->tables->environmentCode(code: (string)($asset['environmentListCode'] ?? ''), year: $year);
-			if (($asset['miaEligible'] ?? false) === true && $environment !== null) {
-				$options['MIA'] = self::listClaim(
-					value: $value,
-					share: (int)($environment['deelpercentage'] ?? 100),
-					percentage: (int)($environment['miaPercentage'] ?? 0)
-				);
-			}
-
-			if ($this->eligibility->validateCumulation(schemes: array_keys($options))['allowed'] === false) {
-				$keep = 'EIA';
-				if ($options['MIA']['deductionAmount'] > $options['EIA']['deductionAmount']) {
-					$keep = 'MIA';
-				}
-
-				$options = [$keep => $options[$keep]];
-			}
-
-			// The asset's RVO notification deadline travels with the claim, so
-			// the year's claims list shows it (REQ-IDC-003).
-			$deadline = $asset['rvoReportDeadline'] ?? null;
-			foreach ($options as $scheme => $claim) {
-				$claims[self::idOf(row: $asset) . '|' . $scheme] = $claim + ['rvoReportDeadline' => $deadline];
-			}
-		}//end foreach
+		}
 
 		return $claims;
 	}//end listClaims()
+
+	/**
+	 * One asset's EIA and MIA claims, the larger only when the two do not
+	 * combine, each with the asset's RVO notification deadline.
+	 *
+	 * @param array<string, mixed> $asset The InvestmentAsset.
+	 * @param int                  $year  The year.
+	 *
+	 * @return array<string, array<string, mixed>> Claims keyed "assetId|scheme".
+	 */
+	private function assetListClaims(array $asset, int $year): array {
+		$options = $this->combinableOptions(options: $this->schemeOptions(asset: $asset, year: $year));
+
+		// The asset's RVO notification deadline travels with the claim, so
+		// the year's claims list shows it (REQ-IDC-003).
+		$deadline = $asset['rvoReportDeadline'] ?? null;
+		$claims   = [];
+		foreach ($options as $scheme => $claim) {
+			$claims[self::idOf(row: $asset) . '|' . $scheme] = $claim + ['rvoReportDeadline' => $deadline];
+		}
+
+		return $claims;
+	}//end assetListClaims()
+
+	/**
+	 * The EIA and MIA claims an asset is eligible for and whose list code is known in the year.
+	 *
+	 * @param array<string, mixed> $asset The InvestmentAsset.
+	 * @param int                  $year  The year.
+	 *
+	 * @return array<string, array{basis: int, percentage: int, deductionAmount: int}> Claims keyed by scheme.
+	 */
+	private function schemeOptions(array $asset, int $year): array {
+		$value = (int)($asset['acquisitionValue'] ?? 0);
+		$options = [];
+		$energy = $this->tables->energyCode(code: (string)($asset['energyListCode'] ?? ''), year: $year);
+		if (($asset['eiaEligible'] ?? false) === true && $energy !== null) {
+			$options['EIA'] = self::listClaim(value: $value, share: (int)($energy['deelpercentage'] ?? 100), percentage: self::EIA_PERCENTAGE);
+		}
+
+		$environment = $this->tables->environmentCode(code: (string)($asset['environmentListCode'] ?? ''), year: $year);
+		if (($asset['miaEligible'] ?? false) === true && $environment !== null) {
+			$options['MIA'] = self::listClaim(
+				value: $value,
+				share: (int)($environment['deelpercentage'] ?? 100),
+				percentage: (int)($environment['miaPercentage'] ?? 0)
+			);
+		}
+
+		return $options;
+	}//end schemeOptions()
+
+	/**
+	 * The claims that combine on one asset: when EIA and MIA do not (art. 3.42 lid 7), the larger alone.
+	 *
+	 * @param array<string, array{basis: int, percentage: int, deductionAmount: int}> $options Claims keyed by scheme.
+	 *
+	 * @return array<string, array{basis: int, percentage: int, deductionAmount: int}> Claims keyed by scheme.
+	 */
+	private function combinableOptions(array $options): array {
+		if ($this->eligibility->validateCumulation(schemes: array_keys($options))['allowed'] !== false) {
+			return $options;
+		}
+
+		$keep = 'EIA';
+		if ($options['MIA']['deductionAmount'] > $options['EIA']['deductionAmount']) {
+			$keep = 'MIA';
+		}
+
+		return [$keep => $options[$keep]];
+	}//end combinableOptions()
 
 	/**
 	 * Write the wanted claims as drafts, remove the year's drafts no longer
@@ -246,10 +289,7 @@ class InvestmentDeductionService {
 	 * @return array{year: int, totals: array<string, int>, claims: int, kept: int}
 	 */
 	private function writeClaims(string $administrationId, int $year, array $wanted): array {
-		$existing = [];
-		foreach ($this->rowsOf(schema: 'InvesteringsaftrekClaim', filters: ['administrationId' => $administrationId, 'financialYear' => $year]) as $claim) {
-			$existing[(string)($claim['investmentAssetId'] ?? '') . '|' . (string)($claim['scheme'] ?? '')] = $claim;
-		}
+		$existing = $this->existingClaims(administrationId: $administrationId, year: $year);
 
 		$totals = ['KIA' => 0, 'EIA' => 0, 'MIA' => 0];
 		$written = 0;
@@ -286,6 +326,23 @@ class InvestmentDeductionService {
 
 		return ['year' => $year, 'totals' => $totals, 'claims' => $written, 'kept' => $kept];
 	}//end writeClaims()
+
+	/**
+	 * The year's claims already stored for the administration.
+	 *
+	 * @param string $administrationId The administration.
+	 * @param int    $year             The year.
+	 *
+	 * @return array<string, array<string, mixed>> Claims keyed "assetId|scheme".
+	 */
+	private function existingClaims(string $administrationId, int $year): array {
+		$existing = [];
+		foreach ($this->rowsOf(schema: 'InvesteringsaftrekClaim', filters: ['administrationId' => $administrationId, 'financialYear' => $year]) as $claim) {
+			$existing[(string)($claim['investmentAssetId'] ?? '') . '|' . (string)($claim['scheme'] ?? '')] = $claim;
+		}
+
+		return $existing;
+	}//end existingClaims()
 
 	/**
 	 * The asset with its flags, reasons and notification deadline; a
@@ -356,7 +413,7 @@ class InvestmentDeductionService {
 			return 0;
 		}
 
-		return Cents::of(amount: $amount);
+		return Cents::fromEuros(amount: $amount);
 	}//end cents()
 
 	/**

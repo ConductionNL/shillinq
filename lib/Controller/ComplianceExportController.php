@@ -201,9 +201,7 @@ class ComplianceExportController extends Controller {
 			$envelope = $this->complianceExportService->generateExport(
 				from:        $from,
 				to:          $to,
-				scope:       $scope,
-				format:      $format,
-				actorFilter: $actorFilter,
+				options:     ['scope' => $scope, 'format' => $format, 'actorFilter' => $actorFilter],
 			);
 		} catch (RuntimeException $e) {
 			return $this->invalidRequest(e: $e);

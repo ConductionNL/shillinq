@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -174,25 +174,43 @@ test.describe('receipt-extraction-consume — BillImportModal extraction review 
 test.describe('receipt-extraction-consume — ReceiptCapture prefill + correction (REQ-RXC-003 / REQ-RXC-004)', () => {
 	/** An active expense category of the active administration, for the picker. */
 	const CATEGORY_NAME = `${UNIQUE_PREFIX} Reiskosten`
-	const CODE = UNIQUE_PREFIX.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
+	const CODE = UNIQUE_PREFIX.toLowerCase()
+		.replace(/[^a-z0-9]+/g, '-')
+		.replace(/^-+|-+$/g, '')
 	let api: APIRequestContext | undefined
 	let fx: OrFixtures | undefined
 	/** A receipt of the active administration, filed under another category. */
 	let receiptId = ''
 
 	test.beforeAll(async ({ baseURL }) => {
-		api = await pwRequest.newContext({ baseURL, storageState: 'tests/e2e/.auth/admin.json' })
+		api = await pwRequest.newContext({
+			baseURL,
+			storageState: 'tests/e2e/.auth/admin.json',
+		})
 		fx = new OrFixtures(api)
-		const context = await api.get(`/index.php${APP}/api/administrations/context`, { headers: { 'OCS-APIRequest': 'true' } })
-		const administrationId = String((await context.json())?.activeAdministrationId ?? '')
-		expect(administrationId, 'an active administration exists (the setup wizard or ci-seed.sh creates one)').not.toEqual('')
+		const context = await api.get(
+			`/index.php${APP}/api/administrations/context`,
+			{ headers: { 'OCS-APIRequest': 'true' } },
+		)
+		const administrationId = String(
+			(await context.json())?.activeAdministrationId ?? '',
+		)
+		expect(
+			administrationId,
+			'an active administration exists (the setup wizard or ci-seed.sh creates one)',
+		).not.toEqual('')
 		// A category books to an expense account of its own administration (REQ-ECM-001).
 		const accounts = await api.get(
 			`/index.php/apps/openregister/api/objects/shillinq/Account?administrationId=${encodeURIComponent(administrationId)}&accountType=expenses&_limit=1`,
 			{ headers: { 'OCS-APIRequest': 'true' } },
 		)
-		const expenseAccount = String((await accounts.json())?.results?.[0]?.accountNumber ?? '')
-		expect(expenseAccount, 'the active administration has an expense account').not.toEqual('')
+		const expenseAccount = String(
+			(await accounts.json())?.results?.[0]?.accountNumber ?? '',
+		)
+		expect(
+			expenseAccount,
+			'the active administration has an expense account',
+		).not.toEqual('')
 		const category = (code: string, name: string) => ({
 			code,
 			name: { nl: name, en: name },
@@ -201,7 +219,10 @@ test.describe('receipt-extraction-consume — ReceiptCapture prefill + correctio
 			active: true,
 			administrationId,
 		})
-		await fx.create('ExpenseCategory', category(`${CODE}-meals`, `${UNIQUE_PREFIX} Maaltijden`))
+		await fx.create(
+			'ExpenseCategory',
+			category(`${CODE}-meals`, `${UNIQUE_PREFIX} Maaltijden`),
+		)
 		await fx.create('ExpenseCategory', category(`${CODE}-travel`, CATEGORY_NAME))
 		const today = new Date().toISOString().slice(0, 10)
 		const receipt = await fx.create('Receipt', {
@@ -282,16 +303,24 @@ test.describe('receipt-extraction-consume — ReceiptCapture prefill + correctio
 		await category.click()
 		const option = page.getByRole('option', { name: new RegExp(CATEGORY_NAME) })
 		const hasOption = await becomesVisible(option, 10_000)
-		expect(hasOption, 'the active administration\'s categories are offered').toBe(true)
+		expect(hasOption, "the active administration's categories are offered").toBe(
+			true,
+		)
 		await option.click()
 
 		const saveButton = page.getByTestId('rc-save')
 		await expect(saveButton).toBeEnabled()
 		await saveButton.click()
 
-		await expect(page.getByTestId('rc-save-error')).toBeHidden({ timeout: 10_000 })
+		await expect(page.getByTestId('rc-save-error')).toBeHidden({
+			timeout: 10_000,
+		})
 		await expect
-			.poll(async () => String((await fx!.get('Receipt', receiptId)).category ?? ''), { timeout: 15_000 })
+			.poll(
+				async () =>
+					String((await fx!.get('Receipt', receiptId)).category ?? ''),
+				{ timeout: 15_000 },
+			)
 			.toBe(`${CODE}-travel`)
 	})
 })

@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * Copyright (C) 2026 Conduction B.V.
  *
@@ -82,11 +82,23 @@ describe('PurchaseOrderDetail loading', () => {
 		await PurchaseOrderDetail.created.call(vm)
 
 		expect(calls).toEqual([
-			['/index.php/apps/openregister/api/objects/shillinq/PurchaseOrder/po-1', undefined],
+			[
+				'/index.php/apps/openregister/api/objects/shillinq/PurchaseOrder/po-1',
+				undefined,
+			],
 			// Which send channels the server can use is read beside the order (task 3.2).
-			['/index.php/apps/shillinq/api/purchase-orders/dispatch-channels', undefined],
-			['/index.php/apps/openregister/api/objects/shillinq/GoodsReceiptNote', { params: { filter: { poIds: 'po-1' } } }],
-			['/index.php/apps/openregister/api/objects/shillinq/ThreeWayMatch', { params: { filter: { matchedPoIds: 'po-1' } } }],
+			[
+				'/index.php/apps/shillinq/api/purchase-orders/dispatch-channels',
+				undefined,
+			],
+			[
+				'/index.php/apps/openregister/api/objects/shillinq/GoodsReceiptNote',
+				{ params: { filter: { poIds: 'po-1' } } },
+			],
+			[
+				'/index.php/apps/openregister/api/objects/shillinq/ThreeWayMatch',
+				{ params: { filter: { matchedPoIds: 'po-1' } } },
+			],
 		])
 		expect(vm.purchaseOrder).toEqual({ id: 'po-1', currency: 'USD' })
 		expect(vm.grns).toEqual([{ id: 'grn-1' }])
@@ -142,11 +154,16 @@ describe('PurchaseOrderDetail loading', () => {
 
 describe('PurchaseOrderDetail sending', () => {
 	beforeEach(() => {
-		axios.post = vi.fn(async () => ({ data: { id: 'po-1', statusCode: 'sent' } }))
+		axios.post = vi.fn(async () => ({
+			data: { id: 'po-1', statusCode: 'sent' },
+		}))
 	})
 
 	it('sends over Peppol with the administration and takes the answer as the order', async () => {
-		const vm = instance({ purchaseOrder: { id: 'po-1', administrationId: 'adm-1' }, sendError: 'old' })
+		const vm = instance({
+			purchaseOrder: { id: 'po-1', administrationId: 'adm-1' },
+			sendError: 'old',
+		})
 
 		await vm.onSendPeppol()
 
@@ -161,13 +178,18 @@ describe('PurchaseOrderDetail sending', () => {
 	})
 
 	it('sends by e-mail with the manual fallback reason', async () => {
-		const vm = instance({ purchaseOrder: { id: 'po-1', administrationId: 'adm-1' } })
+		const vm = instance({
+			purchaseOrder: { id: 'po-1', administrationId: 'adm-1' },
+		})
 
 		await vm.onSendEmail()
 
 		expect(axios.post).toHaveBeenCalledWith(
 			'/index.php/apps/shillinq/api/purchase-orders/po-1/transmit/email',
-			{ administrationId: 'adm-1', fallbackReason: 'manual_pdf_email_fallback' },
+			{
+				administrationId: 'adm-1',
+				fallbackReason: 'manual_pdf_email_fallback',
+			},
 		)
 	})
 
@@ -206,7 +228,9 @@ describe('PurchaseOrderDetail sending', () => {
 
 describe('PurchaseOrderDetail formatting', () => {
 	it('formats money in the order currency, EUR by default', () => {
-		expect(instance({ purchaseOrder: { currency: 'USD' } }).formatMoney(12.5)).toBe('USD 12.50')
+		expect(
+			instance({ purchaseOrder: { currency: 'USD' } }).formatMoney(12.5),
+		).toBe('USD 12.50')
 		expect(instance().formatMoney('3')).toBe('EUR 3.00')
 		expect(instance().formatMoney(null)).toBe('EUR 0.00')
 	})

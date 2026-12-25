@@ -17,7 +17,6 @@ use OCA\Shillinq\Lifecycle\StockReservationGuard;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
-use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
 
 /**
@@ -76,9 +75,7 @@ final class GuardsReadTheirOwnSchemaTest extends TestCase {
 	}
 
 	public function testAProgrammeLinkIgnoresTheProgrammeOfAnotherSchema(): void {
-		$container = $this->createStub(ContainerInterface::class);
-		$container->method('get')->willReturn(self::store('GLTransaction', ['programmeStructure' => 'mobiliteit']));
-		$guard = new ProgrammaLinkGuard($container, $this->appConfig(), new NullLogger());
+		$guard = new ProgrammaLinkGuard(self::store('GLTransaction', ['programmeStructure' => 'mobiliteit']), $this->appConfig(), new NullLogger());
 
 		self::assertTrue($guard->validateOnSave(['id' => self::OTHER, 'programmeStructure' => 'water']));
 	}

@@ -32,7 +32,7 @@ classes, no custom DB tables, no app-local dunning tables (per ADR-022
 anti-pattern list). OR's generic CRUD HTTP surface exposes all three.
 
 #### Scenario: Reviewer confirms no parallel AR storage
-@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
+@e2e exclude a static register/schema or code-shape rule with no runtime behaviour in the page
 
 - **GIVEN** the shillinq codebase
 - **WHEN** scanned for `lib/Db/` Mapper classes naming `ar_invoice`,
@@ -131,7 +131,6 @@ visual indicator only.
   EUR 1.210; **AND** `ARInvoice.glTransactionId` MUST be set.
 
 #### Scenario: Written-off invoice posts a compensating GL entry
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** `ARInvoice` in state `overdue` with outstanding balance
   EUR 500
@@ -176,7 +175,7 @@ guard is removed when OR's extension lands; the spec is shape-neutral.
   notification abstraction.
 
 #### Scenario: Reviewer confirms no app-local dunning table
-@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
+@e2e exclude a static register/schema or code-shape rule with no runtime behaviour in the page
 
 - **GIVEN** the shillinq codebase
 - **WHEN** scanned for `lib/Db/` Mapper classes naming `dunning_*`
@@ -196,7 +195,6 @@ records for the customer — NOT as a PHP service. If `creditLimit`
 is null or 0, the check is skipped.
 
 #### Scenario: Invoice issuance blocked when credit limit would be exceeded
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** `CustomerMaster` `DEB-0001` with `creditLimit: 5000`
 - **AND** outstanding AR balance (sum of `issued` + `overdue` invoices)
@@ -255,7 +253,7 @@ MUST NOT be implemented in T2 — it is explicitly deferred to T4.
 The spec is shape-neutral for which format T4 selects.
 
 #### Scenario: UBL ref field exists but is unused in T2
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a static register/schema or code-shape rule with no runtime behaviour in the page
 
 - **GIVEN** an `ARInvoice` in state `issued`
 - **WHEN** the object is inspected
@@ -391,7 +389,6 @@ deducted it.
 
 
 #### Scenario: A second final invoice tries the same deduction
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - GIVEN the down payment deducted on issued invoice 2026-0587
 - WHEN a bookkeeper issues another draft that also deducts it
@@ -469,6 +466,7 @@ offer to mail the PDF instead of telling the user to leave the app.
 - AND choosing it mails the PDF and records sentVia email
 
 #### Scenario: A post customer is not mailed
+@e2e exclude covered by tests/Unit/Service/InvoiceSendingServiceTest.php::testAPostCustomerIsNotMailedAndThePostIsRecorded (phpunit)
 
 - GIVEN customer Stichting Buurthuis De Linde with delivery method post
 - WHEN the bookkeeper sends issued invoice 2026-0421
@@ -491,7 +489,6 @@ carries `sending.sentAt` SHALL be skipped unless the user asked to resend.
 - AND the batch result lists the already-sent invoice as skipped
 
 #### Scenario: The same batch is not sent twice
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - GIVEN a send batch that finished
 - WHEN the bookkeeper selects the same invoices and chooses Send selected without resend
@@ -576,17 +573,23 @@ move the order to `invoiced`. A second order record with the same channel and
 shop order number MUST NOT write an invoice and SHALL be marked `duplicate`.
 
 #### Scenario: A tea order becomes an invoice
+@e2e exclude covered by tests/Unit/Service/Webshop/WebshopOrderInvoicerTest.php::testATeaOrderBecomesAnIssuedInvoice (phpunit)
 
 - GIVEN web shop order 100231 from J. Bakker for 2 x Earl Grey los 250 g at EUR 8.95 and shipping EUR 4.95, received on channel theehandelvandijk.nl
 - WHEN the order is written
 - THEN the Accounts Receivable page lists an issued invoice for Webwinkel particulieren with buyer J. Bakker and a total of EUR 22.85
 - AND the Web shop orders page shows order 100231 as invoiced with a link to that invoice
 
+@e2e exclude covered by tests/Unit/Service/Webshop/WebshopOrderInvoicerTest.php::testATeaOrderBecomesAnIssuedInvoice (phpunit)
+
 #### Scenario: The same order sent twice
+@e2e exclude covered by tests/Unit/Service/Webshop/WebshopOrderInvoicerTest.php::testTheSameOrderSentTwiceIsADuplicate (phpunit)
 
 - GIVEN order 100231 already invoiced
 - WHEN integriq writes order 100231 again
 - THEN no second invoice exists and the Web shop orders page shows the second record as a duplicate
+
+@e2e exclude covered by tests/Unit/Service/Webshop/WebshopOrderInvoicerTest.php::testTheSameOrderSentTwiceIsADuplicate (phpunit)
 
 ### Requirement: The debtor is a matched business or the shop's collective consumer debtor (REQ-SWO-002)
 
@@ -644,6 +647,8 @@ refunded lines, referencing the original invoice, and SHALL move the order to
 - GIVEN invoiced order 100231
 - WHEN the shop reports the order refunded
 - THEN the Accounts Receivable page lists a credit note of EUR 22.85 referencing the invoice of order 100231
+
+@e2e exclude covered by tests/Unit/Service/Webshop/WebshopOrderInvoicerTest.php::testARefundedOrderIsCreditedInFull (phpunit)
 
 ### Requirement: An order that cannot be invoiced is refused visibly (REQ-SWO-006)
 

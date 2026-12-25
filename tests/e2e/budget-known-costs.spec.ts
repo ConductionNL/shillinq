@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -45,9 +45,9 @@
  *   - A contract-linked recurring cost derives a source: "contract" line
  *   - The derivation detail page lists the contributing recurring cost(s)
  *
- * @e2e budget-known-costs::recurring-cost-derives-budget-line
- * @e2e budget-known-costs::contract-linked-cost-tags-source-contract
- * @e2e budget-known-costs::derivation-audit-trail-visible
+ * @e2e budget-known-costs::a-recurring-cost-with-no-contract-is-a-valid-budgetable-row
+ * @e2e budget-known-costs::a-recurring-cost-tagged-to-a-contract-is-distinguishable-from-one-that-is-not
+ * @e2e budget-known-costs::an-operator-can-trace-a-derived-budget-line-back-to-its-source-recurring-costs
  *
  * NOT EXECUTED as part of this change's own implementation pass (per the
  * implementer's brief) — written against the confirmed generic-renderer
@@ -122,7 +122,10 @@ test.describe('budget-known-costs — the operator-triggered run (design.md §12
 		})
 
 		// An index page's header actions sit in its Actions menu.
-		await page.getByTestId('cn-actions').getByRole('button', { name: 'Actions' }).click()
+		await page
+			.getByTestId('cn-actions')
+			.getByRole('button', { name: 'Actions' })
+			.click()
 		await page.getByRole('menuitem', { name: 'Regenerate known costs' }).click()
 		const dialog = page.getByTestId('regenerate-known-costs-modal')
 		await expect(dialog).toBeVisible({ timeout: 10_000 })
@@ -134,14 +137,19 @@ test.describe('budget-known-costs — the operator-triggered run (design.md §12
 		)
 		await dialog.getByTestId('regenerate-known-costs-submit').click()
 		const response = await answer
-		expect(response.status(), 'the run must be allowed for the signed-in bookkeeper').toBe(200)
+		expect(
+			response.status(),
+			'the run must be allowed for the signed-in bookkeeper',
+		).toBe(200)
 		const summary = await response.json()
 		for (const key of ['created', 'updated', 'overridden']) {
 			expect(typeof summary[key]).toBe('number')
 		}
 		expect(Array.isArray(summary.skippedFiscalYears)).toBe(true)
 
-		await expect(dialog.getByTestId('regenerate-known-costs-summary')).toContainText(
+		await expect(
+			dialog.getByTestId('regenerate-known-costs-summary'),
+		).toContainText(
 			`Budget lines created: ${summary.created}. Updated: ${summary.updated}.`,
 		)
 	})
@@ -153,7 +161,7 @@ test.describe('budget-known-costs — recurring cost derives a BudgetLine (REQ-B
 	})
 
 	/**
-	 * @e2e budget-known-costs::recurring-cost-derives-budget-line
+	 * @e2e budget-known-costs::a-recurring-cost-with-no-contract-is-a-valid-budgetable-row
 	 *
 	 * After a `CashflowRecurring` row with no `contractReference` has been
 	 * expanded by a `KnownCostBudgetWriter` run, the `BudgetLines` index
@@ -191,7 +199,7 @@ test.describe('budget-known-costs — contract-linked cost tags source: "contrac
 	})
 
 	/**
-	 * @e2e budget-known-costs::contract-linked-cost-tags-source-contract
+	 * @e2e budget-known-costs::a-recurring-cost-tagged-to-a-contract-is-distinguishable-from-one-that-is-not
 	 *
 	 * A `CashflowRecurring` row with `contractReference` set derives a
 	 * `BudgetLine` with `source: "contract"`, distinguishable from the
@@ -228,7 +236,7 @@ test.describe('budget-known-costs — derivation audit trail (REQ-BKC-009)', () 
 	})
 
 	/**
-	 * @e2e budget-known-costs::derivation-audit-trail-visible
+	 * @e2e budget-known-costs::an-operator-can-trace-a-derived-budget-line-back-to-its-source-recurring-costs
 	 *
 	 * The `BudgetLineDerivations` index is reachable from the `Budgets` nav
 	 * group's leaves, and a derivation's detail page lists its contributing
@@ -266,7 +274,7 @@ test.describe('budget-known-costs — derivation audit trail (REQ-BKC-009)', () 
 	})
 
 	/**
-	 * @e2e budget-known-costs::derivation-audit-trail-visible
+	 * @e2e budget-known-costs::an-operator-can-trace-a-derived-budget-line-back-to-its-source-recurring-costs
 	 *
 	 * The `Derivations` leaf this change adds to the `Budgets` group is
 	 * reachable from the navigation, alongside `budget-core-schema`'s own

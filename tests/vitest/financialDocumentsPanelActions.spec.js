@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * Copyright (C) 2026 Conduction B.V.
  *
@@ -28,7 +28,17 @@ const GRANTED = {
 	creditInvoice: true,
 	raisePayout: true,
 }
-const invoice = { id: 'i-1', kind: 'invoice', number: 'F-1', amount: 120, currency: 'EUR', paymentState: 'outstanding', restricted: false, path: '/apps/shillinq/bookkeeping/accounts-receivable/i-1', dueOn: '2026-12-31' }
+const invoice = {
+	id: 'i-1',
+	kind: 'invoice',
+	number: 'F-1',
+	amount: 120,
+	currency: 'EUR',
+	paymentState: 'outstanding',
+	restricted: false,
+	path: '/apps/shillinq/bookkeeping/accounts-receivable/i-1',
+	dueOn: '2026-12-31',
+}
 
 /**
  * A fake panel instance: its props, data, own and mixin methods, and computed
@@ -39,7 +49,14 @@ const invoice = { id: 'i-1', kind: 'invoice', number: 'F-1', amount: 120, curren
  */
 function panel(props = {}) {
 	const component = ShillinqFinancialDocumentsPanel
-	const full = { ...HOST, integrationContext: {}, kinds: ALL_KINDS, actions: ALL_ACTIONS, objectType: 'case', ...props }
+	const full = {
+		...HOST,
+		integrationContext: {},
+		kinds: ALL_KINDS,
+		actions: ALL_ACTIONS,
+		objectType: 'case',
+		...props,
+	}
 	const vm = { $props: full, ...full, onHeader: null, onSummary: null }
 	Object.assign(vm, component.data.call(vm))
 	for (const part of [...component.mixins, component]) {
@@ -47,7 +64,10 @@ function panel(props = {}) {
 			vm[name] = fn.bind(vm)
 		}
 		for (const [name, getter] of Object.entries(part.computed || {})) {
-			Object.defineProperty(vm, name, { get: () => getter.call(vm), configurable: true })
+			Object.defineProperty(vm, name, {
+				get: () => getter.call(vm),
+				configurable: true,
+			})
 		}
 	}
 	return vm
@@ -58,25 +78,33 @@ describe('financial documents panel actions', () => {
 		vi.restoreAllMocks()
 	})
 
-	it('reads the rows and merges the caller\'s grants over the closed defaults', async () => {
-		const get = vi.spyOn(axios, 'get').mockResolvedValue({ data: { items: [invoice], acts: { issueInvoice: true } } })
+	it("reads the rows and merges the caller's grants over the closed defaults", async () => {
+		const get = vi.spyOn(axios, 'get').mockResolvedValue({
+			data: { items: [invoice], acts: { issueInvoice: true } },
+		})
 		const vm = panel()
 
 		await vm.load()
 
-		expect(get).toHaveBeenCalledWith('/index.php/apps/openregister/api/objects/dossiq/case/c-1/integrations/shillinq-financial-documents')
+		expect(get).toHaveBeenCalledWith(
+			'/index.php/apps/openregister/api/objects/dossiq/case/c-1/integrations/shillinq-financial-documents',
+		)
 		expect(vm.rows).toEqual([invoice])
 		expect(vm.acts.issueInvoice).toBe(true)
 		expect(vm.acts.raisePayout).toBe(false)
 	})
 
 	it('keeps no rows and no grants from an envelope without them, and words a failed read', async () => {
-		vi.spyOn(axios, 'get').mockResolvedValueOnce({ data: { items: null } }).mockRejectedValueOnce(new Error('500'))
+		vi.spyOn(axios, 'get')
+			.mockResolvedValueOnce({ data: { items: null } })
+			.mockRejectedValueOnce(new Error('500'))
 		const vm = panel()
 
 		await vm.load()
 		expect(vm.rows).toEqual([])
-		expect(Object.values(vm.acts).every((granted) => granted === false)).toBe(true)
+		expect(Object.values(vm.acts).every((granted) => granted === false)).toBe(
+			true,
+		)
 
 		await vm.load()
 		expect(vm.error).toBe('The financial documents could not be read.')
@@ -85,29 +113,58 @@ describe('financial documents panel actions', () => {
 	it('offers a card only the top acts the caller holds, each opening its form', () => {
 		const vm = panel({ actions: ['issue-invoice', 'raise-payout'] })
 		vm.acts = { ...GRANTED, raisePayout: false }
-		vm.rows = [invoice, { id: 'x', kind: 'payout', number: '', amount: null, paymentState: 'none' }]
+		vm.rows = [
+			invoice,
+			{
+				id: 'x',
+				kind: 'payout',
+				number: '',
+				amount: null,
+				paymentState: 'none',
+			},
+		]
 
 		const report = vm.leafReport
 
-		expect(report.actions.map((action) => action.label)).toEqual(['Issue invoice'])
+		expect(report.actions.map((action) => action.label)).toEqual([
+			'Issue invoice',
+		])
 		expect(report.count).toBe(2)
-		expect(report.rows.map((row) => row.label)).toEqual([`${vm.titleOf(invoice)} · Outstanding`, 'Payout'])
+		expect(report.rows.map((row) => row.label)).toEqual([
+			`${vm.titleOf(invoice)} · Outstanding`,
+			'Payout',
+		])
 		vm.form.amount = '12'
 		report.actions[0].run()
 		expect(vm.formFor).toBe('issue-invoice')
-		expect(vm.form).toEqual({ amount: '', description: '', name: '', email: '', iban: '' })
+		expect(vm.form).toEqual({
+			amount: '',
+			description: '',
+			name: '',
+			email: '',
+			iban: '',
+		})
 	})
 
-	it('issues an invoice for the host with the form\'s debtor, then reads again', async () => {
+	it("issues an invoice for the host with the form's debtor, then reads again", async () => {
 		const post = vi.spyOn(axios, 'post').mockResolvedValue({ data: {} })
-		const get = vi.spyOn(axios, 'get').mockResolvedValue({ data: { items: [invoice] } })
+		const get = vi
+			.spyOn(axios, 'get')
+			.mockResolvedValue({ data: { items: [invoice] } })
 		const vm = panel()
 		vm.openForm('issue-invoice')
-		Object.assign(vm.form, { amount: '120.50', description: 'Leges', name: 'J. Burger', email: 'j@example.nl' })
+		Object.assign(vm.form, {
+			amount: '120.50',
+			description: 'Leges',
+			name: 'J. Burger',
+			email: 'j@example.nl',
+		})
 
 		await vm.submitForm()
 
-		expect(post.mock.calls[0][0]).toBe('/index.php/apps/shillinq/api/financial-documents/invoices')
+		expect(post.mock.calls[0][0]).toBe(
+			'/index.php/apps/shillinq/api/financial-documents/invoices',
+		)
 		expect(post.mock.calls[0][1]).toMatchObject({
 			...HOST,
 			amount: 120.5,
@@ -129,21 +186,38 @@ describe('financial documents panel actions', () => {
 		vm.openForm('new-quote')
 		Object.assign(vm.form, { amount: '4500', name: 'J', email: 'j@example.nl' })
 		await vm.submitForm()
-		expect(post.mock.calls[0][0]).toBe('/index.php/apps/shillinq/api/financial-documents/quotes')
-		expect(post.mock.calls[0][1].debtor).toEqual({ name: 'J', email: 'j@example.nl' })
+		expect(post.mock.calls[0][0]).toBe(
+			'/index.php/apps/shillinq/api/financial-documents/quotes',
+		)
+		expect(post.mock.calls[0][1].debtor).toEqual({
+			name: 'J',
+			email: 'j@example.nl',
+		})
 		expect(vm.notices.form).toBe('The quote is started.')
 
 		vm.openForm('raise-payout')
-		Object.assign(vm.form, { amount: '357', name: 'J. Burger', iban: 'NL91ABNA0417164300' })
+		Object.assign(vm.form, {
+			amount: '357',
+			name: 'J. Burger',
+			iban: 'NL91ABNA0417164300',
+		})
 		await vm.submitForm()
-		expect(post.mock.calls[1][0]).toBe('/index.php/apps/shillinq/api/financial-documents/payouts')
-		expect(post.mock.calls[1][1]).toMatchObject({ amount: 357, payeeName: 'J. Burger', iban: 'NL91ABNA0417164300' })
+		expect(post.mock.calls[1][0]).toBe(
+			'/index.php/apps/shillinq/api/financial-documents/payouts',
+		)
+		expect(post.mock.calls[1][1]).toMatchObject({
+			amount: 357,
+			payeeName: 'J. Burger',
+			iban: 'NL91ABNA0417164300',
+		})
 		expect(post.mock.calls[1][1]).not.toHaveProperty('debtor')
 		expect(vm.notices.form).toBe('The payout is raised.')
 	})
 
-	it('keeps a refused form open with the server\'s reason', async () => {
-		vi.spyOn(axios, 'post').mockRejectedValue({ response: { data: { error: 'You may not issue invoices.' } } })
+	it("keeps a refused form open with the server's reason", async () => {
+		vi.spyOn(axios, 'post').mockRejectedValue({
+			response: { data: { error: 'You may not issue invoices.' } },
+		})
 		const get = vi.spyOn(axios, 'get')
 		const vm = panel()
 		vm.openForm('issue-invoice')
@@ -187,12 +261,15 @@ describe('financial documents panel actions', () => {
 
 		await vm.settle({ id: 'p-1' })
 
-		expect(post).toHaveBeenCalledWith('/index.php/apps/shillinq/api/payment-requests/p-1/settle', {
-			method: 'cash',
-			settlementReference: 'KAS-7',
-			reason: '',
-			amount: 0,
-		})
+		expect(post).toHaveBeenCalledWith(
+			'/index.php/apps/shillinq/api/payment-requests/p-1/settle',
+			{
+				method: 'cash',
+				settlementReference: 'KAS-7',
+				reason: '',
+				amount: 0,
+			},
+		)
 		expect(vm.notices['p-1']).toBe('The payment is on the record.')
 		expect(vm.settleFor).toBe('')
 	})
@@ -219,7 +296,9 @@ describe('financial documents panel actions', () => {
 		expect(vm.confirmLabelFor('credit-invoice')).toBe('')
 		expect(vm.dueLine(invoice)).toBe('Due 2026-12-31')
 		expect(vm.dueLine({})).toBe('')
-		expect(vm.pageOf(invoice)).toBe('/index.php/apps/shillinq/bookkeeping/accounts-receivable/i-1')
+		expect(vm.pageOf(invoice)).toBe(
+			'/index.php/apps/shillinq/bookkeeping/accounts-receivable/i-1',
+		)
 		expect(vm.rowActs(invoice)).toEqual(['request-payment', 'credit-invoice'])
 		expect(vm.offers('credit-invoice')).toBe(false)
 	})

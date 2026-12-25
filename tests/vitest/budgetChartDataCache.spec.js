@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * Copyright (C) 2026 Conduction B.V.
  *
@@ -9,7 +9,10 @@
  */
 
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { resetBudgetChartData, useBudgetChartData } from '../../src/components/budget-charts/useBudgetChartData.js'
+import {
+	resetBudgetChartData,
+	useBudgetChartData,
+} from '../../src/components/budget-charts/useBudgetChartData.js'
 
 const http = vi.hoisted(() => ({ get: vi.fn() }))
 vi.mock('@nextcloud/axios', () => ({ default: http }))
@@ -34,7 +37,9 @@ describe('useBudgetChartData', () => {
 		await pending
 
 		expect(http.get).toHaveBeenCalledTimes(1)
-		expect(http.get).toHaveBeenCalledWith(SERIES, { params: { administrationId: 'adm-1', from: '2026-01', to: '2026-12' } })
+		expect(http.get).toHaveBeenCalledWith(SERIES, {
+			params: { administrationId: 'adm-1', from: '2026-01', to: '2026-12' },
+		})
 		expect(first.data.value).toEqual({ series: [1, 2] })
 		expect(second.data.value).toEqual({ series: [1, 2] })
 		expect(first.loading.value).toBe(false)
@@ -48,12 +53,19 @@ describe('useBudgetChartData', () => {
 		http.get.mockResolvedValue({ data: {} })
 		await useBudgetChartData('adm-1', RANGE, 'bud-7').load()
 		expect(http.get).toHaveBeenCalledWith(SERIES, {
-			params: { administrationId: 'adm-1', from: '2026-01', to: '2026-12', annualBudgetId: 'bud-7' },
+			params: {
+				administrationId: 'adm-1',
+				from: '2026-01',
+				to: '2026-12',
+				annualBudgetId: 'bud-7',
+			},
 		})
 	})
 
 	it('drops the cached series and reads again for another key', async () => {
-		http.get.mockResolvedValueOnce({ data: { year: 2026 } }).mockResolvedValueOnce({ data: { year: 2025 } })
+		http.get
+			.mockResolvedValueOnce({ data: { year: 2026 } })
+			.mockResolvedValueOnce({ data: { year: 2025 } })
 		const a = useBudgetChartData('adm-1', RANGE)
 		await a.load()
 		const b = useBudgetChartData('adm-1', { from: '2025-01', to: '2025-12' })
@@ -85,7 +97,9 @@ describe('useBudgetChartData', () => {
 	it('tolerates a missing range', async () => {
 		http.get.mockResolvedValue({ data: {} })
 		await useBudgetChartData('adm-1', undefined).load()
-		expect(http.get).toHaveBeenCalledWith(SERIES, { params: { administrationId: 'adm-1', from: undefined, to: undefined } })
+		expect(http.get).toHaveBeenCalledWith(SERIES, {
+			params: { administrationId: 'adm-1', from: undefined, to: undefined },
+		})
 	})
 
 	it('resets every shared ref', async () => {

@@ -16,7 +16,6 @@ This specification defines the requirements for bookkeeping ccm rule engine in t
 
 ## Requirements
 
-@e2e exclude pure backend: continuous close rule engine — not browser-testable
 
 
 ### REQ-CCM-001: The system SHALL register rule definitions (`ccm-rule`) with control family, objective, COSO assertion, evaluation mode, DSL logic, and parameter defaults
@@ -52,12 +51,14 @@ register entry with the following attributes:
 Every rule MUST be version-controlled in its `version_history` chain; changes to rule DSL, parameters, or status are immutable audit events.
 
 #### Scenario: Duplicate-invoice rule is registered with SoD family
+@e2e exclude a static register/schema or code-shape rule with no runtime behaviour in the page
 
 - **GIVEN** `ccm-rule` with rule_code="CCM-001", control_family="duplicate-detection"
 - **WHEN** queried for the rule
 - **THEN** control_objective, control_assertion, severity, evaluation_mode, trigger_events, and rule_logic MUST all be present and not null
 
 #### Scenario: Rule parameter defaults are grounded in research
+@e2e exclude a static register/schema or code-shape rule with no runtime behaviour in the page
 
 - **GIVEN** `ccm-rule` with control_family="anomalous-amount" (e.g., Benford's Law detection)
 - **WHEN** `parameters.benford_chi_square_threshold` is inspected
@@ -118,6 +119,7 @@ code execution.
 - **THEN** a validation error MUST be raised; the rule MUST NOT be created
 
 #### Scenario: Rule AST is cached and reused
+@e2e exclude a latency or caching property not observable in the page
 
 - **GIVEN** a rule evaluated on transaction 1
 - **WHEN** the same rule is evaluated on transaction 2 (without rule modification)
@@ -156,6 +158,7 @@ The system SHALL satisfy this requirement: Synchronous rules MUST add ≤100ms l
 - **THEN** the posting transaction MUST complete within 100ms at p95 (measured across 1000+ postings/day workload)
 
 #### Scenario: Async sweep completes by 06:00 for large tenant
+@e2e exclude a background job, listener or scheduled run with no screen of its own
 
 - **GIVEN** a tenant with 50K journal lines added since yesterday's 23:00
 - **WHEN** the nightly sweep starts at 23:00
@@ -210,6 +213,7 @@ open → under-investigation → {dismissed-with-rationale | confirmed-control-d
 - All transitions are audit-trailed by the `status_history` array.
 
 #### Scenario: Critical finding auto-escalates after 24h inactivity
+@e2e exclude a background job, listener or scheduled run with no screen of its own
 
 - **GIVEN** a finding with `severity=critical`, `status=open`, `fire_timestamp = 2026-05-22 15:00`
 - **WHEN** the clock reaches 2026-05-23 15:05 (24h 5min later) AND the status has not changed
@@ -246,6 +250,7 @@ The **SoD matrix** (`ccm-segregation-matrix`) defines function-code conflicts:
 - High-confidence SoD violations are synchronous-block (prevent the action); lower-confidence can be synchronous-warn.
 
 #### Scenario: User with dual SoD function conflict is detected
+@e2e exclude a background job, listener or scheduled run with no screen of its own
 
 - **GIVEN** user alice holds roles [AP-Clerk, Treasurer]
 - **WHEN** the nightly materialization job maps alice's roles to function codes and discovers she holds both INVOICE-POST and PAYMENT-RELEASE
@@ -372,6 +377,7 @@ The system SHALL satisfy this requirement: The rule library SHALL ship with 60 s
 Each seed rule ships with DSL logic, parameter defaults, severity, evaluation mode, and rule owner assignment.
 
 #### Scenario: Benford's-Law rule ships with conservative chi-square threshold
+@e2e exclude a static register/schema or code-shape rule with no runtime behaviour in the page
 
 - **GIVEN** rule AMT-01 (Benford's Law violation)
 - **WHEN** the rule's parameters are inspected
@@ -400,6 +406,7 @@ The system SHALL satisfy this requirement: The system SHALL notify the rule owne
   - Send in-app notification to CFO: "Critical finding auto-escalated: {rule_name}. Originally assigned to {assignee}. Click to triage."
 
 #### Scenario: Critical finding is created and escalates after 24h inactivity
+@e2e exclude a background job, listener or scheduled run with no screen of its own
 
 - **GIVEN** a finding with `severity=critical`, `fire_timestamp=2026-05-22T15:00Z`, `assignee=alice@internal-audit`
 - **WHEN** the clock reaches 2026-05-23T15:05Z and the finding's status is still `open`
@@ -425,6 +432,7 @@ ship an `AuditService`, `AuditLogger`, or app-local audit table.
 - **THEN** the audit event MUST include actor, timestamp, `beforeState` (DSL v1), `afterState` (DSL v2), and hash-chain verification
 
 #### Scenario: No app-local audit code exists
+@e2e exclude a static register/schema or code-shape rule with no runtime behaviour in the page
 
 - **GIVEN** the shillinq codebase
 - **WHEN** scanned for `lib/Db/Audit*`, `lib/Db/AuditTrail*`, `lib/Service/Audit*`

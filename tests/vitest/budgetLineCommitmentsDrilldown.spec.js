@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * Copyright (C) 2026 Conduction B.V.
  *
@@ -27,7 +27,11 @@ vi.mock('@nextcloud/router', () => ({ generateUrl: (url) => '/index.php' + url }
  * @return {object} The instance.
  */
 function view(state = {}) {
-	const vm = { ...BudgetLineCommitments.data.call({}), t: (app, text) => text, ...state }
+	const vm = {
+		...BudgetLineCommitments.data.call({}),
+		t: (app, text) => text,
+		...state,
+	}
 	for (const [name, method] of Object.entries(BudgetLineCommitments.methods)) {
 		vm[name] = method.bind(vm)
 	}
@@ -47,9 +51,15 @@ describe('administration', () => {
 		await view().toggleDrilldown(ROW)
 
 		expect(axios.get).toHaveBeenCalledTimes(2)
-		expect(axios.get).not.toHaveBeenCalledWith('/index.php/apps/shillinq/api/administrations/context')
+		expect(axios.get).not.toHaveBeenCalledWith(
+			'/index.php/apps/shillinq/api/administrations/context',
+		)
 		for (const [, options] of axios.get.mock.calls) {
-			expect(Object.keys(options?.params ?? {}).some((k) => k.includes('administrationId'))).toBe(false)
+			expect(
+				Object.keys(options?.params ?? {}).some((k) =>
+					k.includes('administrationId'),
+				),
+			).toBe(false)
 		}
 	})
 
@@ -57,7 +67,11 @@ describe('administration', () => {
 		axios.get.mockRejectedValueOnce({ response: { status: 400 } })
 		const vm = view()
 		await vm.loadRows()
-		expect([vm.errorMessage, vm.rows, vm.loading]).toEqual(['No active administration, so the budget lines cannot be shown.', [], false])
+		expect([vm.errorMessage, vm.rows, vm.loading]).toEqual([
+			'No active administration, so the budget lines cannot be shown.',
+			[],
+			false,
+		])
 	})
 })
 
@@ -74,13 +88,19 @@ describe('toggleDrilldown', () => {
 			'/index.php/apps/shillinq/api/v1/budget-line-commitments/lines',
 			{ params: drilldownFilters(ROW) },
 		)
-		expect(Object.keys(axios.get.mock.calls[0][1].params).some((k) => k.startsWith('filters['))).toBe(false)
+		expect(
+			Object.keys(axios.get.mock.calls[0][1].params).some((k) =>
+				k.startsWith('filters['),
+			),
+		).toBe(false)
 		expect(vm.drilldownItems).toEqual([{ id: 'c1' }])
 		expect(vm.drilldownLoading).toBe(false)
 	})
 
 	it('reads only the results envelope and treats anything else as empty', async () => {
-		axios.get.mockResolvedValueOnce({ data: { results: [{ id: 'c2' }], total: 1 } })
+		axios.get.mockResolvedValueOnce({
+			data: { results: [{ id: 'c2' }], total: 1 },
+		})
 		const vm = view()
 		await vm.toggleDrilldown(ROW)
 		expect(vm.drilldownItems).toEqual([{ id: 'c2' }])

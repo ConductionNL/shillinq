@@ -136,6 +136,8 @@ by `KnownCostBudgetWriterTest::testRegenerationIsIdempotent`
   contributions, and its `BudgetLineDerivation.contributingRecurIds` lists
   both `recurId`s
 
+@e2e exclude covered by tests/Unit/Service/KnownCostBudgetWriterTest.php::testMultipleRecurringRowsTargetingSameLedgerGroupSum (phpunit)
+
 @e2e budget-known-costs::derivation-audit-trail-visible
 
 ### Requirement: REQ-BKC-005 — An operator's direct edit to a derived `BudgetLine` MUST be detected and respected, not silently overwritten
@@ -183,6 +185,7 @@ null, every month from `validFrom` onward, across every fiscal year, MUST
 be in scope.
 
 #### Scenario: An indefinite recurring cost is budgeted every year with no end
+@e2e exclude covered by tests/Unit/Service/KnownCostScheduleExpanderTest.php::testIndefiniteValidToNeverTerminates (phpunit)
 
 - **GIVEN** a `CashflowRecurring` row with `validFrom: "2024-01-01"` and
   `validTo` null
@@ -193,6 +196,7 @@ be in scope.
 `KnownCostScheduleExpanderTest::testIndefiniteValidToNeverTerminates`
 
 #### Scenario: A cost starting mid-year is budgeted only from its start month
+@e2e exclude covered by tests/Unit/Service/KnownCostScheduleExpanderTest.php::testMidYearStartBudgetsOnlyFromStartMonth (phpunit)
 
 - **GIVEN** a `CashflowRecurring` row with `validFrom: "2027-04-01"`,
   `frequency: "MONTHLY"`, no `validTo`

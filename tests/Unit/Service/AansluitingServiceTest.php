@@ -432,6 +432,7 @@ final class AansluitingServiceTest extends TestCase {
 		$result = $service->compute(reconciliationId: 'aansl-btw-1', periodId: '2026-Q2');
 
 		self::assertSame('vatcorr-1', $result['relatedVatCorrectionId']);
+		self::assertCount(1, $stub->setSchema('VatCorrection')->findAll(), 'no second VatCorrection is created');
 
 	}//end testComputeBtwLedgerAangifteLinksExistingVatCorrection()
 
@@ -622,10 +623,19 @@ final class AansluitingServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testExplainRejectsBlankReasonText(): void {
-		$service = $this->buildService(stub: $this->fakeObjectService([]));
+		$open = ['id' => 'aanslres-1', 'reconciliationId' => 'aansl-1', 'periodId' => '2026-Q2', 'status' => 'open'];
+		$stub = $this->fakeObjectService(['AansluitingResult' => [$open]]);
+		$service = $this->buildService(stub: $stub);
 
-		$this->expectException(RuntimeException::class);
-		$service->explain(resultId: 'aanslres-1', reasonCode: 'timing', reasonText: '   ', actor: 'bookkeeper-1');
+		try {
+			$service->explain(resultId: 'aanslres-1', reasonCode: 'timing', reasonText: '   ', actor: 'bookkeeper-1');
+			self::fail('A blank reason explained the result.');
+		} catch (RuntimeException $e) {
+			self::assertStringContainsString('explanationReasonText is required', $e->getMessage());
+		}
+
+		// Scenario "Explain requires a non-blank reason": the result stays open, untouched.
+		self::assertSame($open, $stub->setSchema('AansluitingResult')->find('aanslres-1'));
 
 	}//end testExplainRejectsBlankReasonText()
 
@@ -694,6 +704,9 @@ final class AansluitingServiceTest extends TestCase {
 		self::assertSame('open', $result['status']);
 		self::assertNull($result['resolvedBy']);
 		self::assertNull($result['resolvedAt']);
+		// The reason is written on the saved result, which OpenRegister's audit trail records.
+		self::assertSame('Reopened by bookkeeper-1: Nieuwe factuur ontdekt.', $result['notes']);
+		self::assertSame('open', $stub->setSchema('AansluitingResult')->find('aanslres-1')['status']);
 
 	}//end testReopenTransitionsResolvedToOpen()
 

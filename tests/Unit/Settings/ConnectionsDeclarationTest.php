@@ -64,6 +64,7 @@ final class ConnectionsDeclarationTest extends TestCase {
 		'ccm-rule-engine' => 'CcmRuleEngineAdapterInterface',
 		'csrd-esrs-xbrl' => 'CsrdEsrsXbrlAdapterInterface',
 		'deposit-payment' => 'DepositPaymentAdapterInterface',
+		'eboekhouden' => 'AccountingSourceReader',
 	];
 
 	/**
@@ -73,7 +74,7 @@ final class ConnectionsDeclarationTest extends TestCase {
 	 *
 	 * @var array<int, string>
 	 */
-	private const INTEGRIQ_SOURCE_TEMPLATES = ['digipoort-sbr', 'ecb-eurofxref-daily', 'kvk', 'mollie-payments', 'psd2-bank-aggregator'];
+	private const INTEGRIQ_SOURCE_TEMPLATES = ['digipoort-sbr', 'ecb-eurofxref-daily', 'kvk', 'mollie-payments', 'psd2-bank-aggregator', 'eboekhouden'];
 
 	/**
 	 * The repository root.
@@ -175,7 +176,7 @@ final class ConnectionsDeclarationTest extends TestCase {
 	}//end testTheFileNamesThisApp()
 
 	/**
-	 * The fifteen roster keys, in roster order, unique, with a rising order.
+	 * The sixteen roster keys, in roster order, unique, with a rising order.
 	 *
 	 * A row is keyed by app and key. A renamed key orphans a row.
 	 *

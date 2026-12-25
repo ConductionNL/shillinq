@@ -120,7 +120,7 @@ class DebtorCreditService implements DebtorCreditServiceInterface {
 		$accounts = ['credit' => $this->requiredCreditAccount(), 'revenue' => $this->requiredRevenueAccount(request: $request)];
 
 		$journalId = $this->bookCreditKept(request: $request, accounts: $accounts, amount: $amount);
-		$this->recordCredit(request: $request, key: $key, amount: $amount, journalId: $journalId);
+		$this->recordCredit(request: $request, credit: ['key' => $key, 'amount' => $amount, 'journalId' => $journalId]);
 
 		$request['state'] = 'credited';
 		return $request;
@@ -214,9 +214,11 @@ class DebtorCreditService implements DebtorCreditServiceInterface {
 
 		return $this->postJournal(
 			entry: $this->journalEntry(
-				journalNumber: 'CR-' . substr(hash('sha256', $requestId), 0, 12),
-				description: $description,
-				administrationId: (string)($request['administrationId'] ?? ''),
+				header: [
+					'journalNumber' => 'CR-' . substr(hash('sha256', $requestId), 0, 12),
+					'description' => $description,
+					'administrationId' => (string)($request['administrationId'] ?? ''),
+				],
 				lines: [
 					['accountNumber' => $accounts['revenue'], 'side' => 'debit', 'amount' => $amount, 'description' => $description],
 					['accountNumber' => $accounts['credit'], 'side' => 'credit', 'amount' => $amount, 'description' => $description],
@@ -228,14 +230,15 @@ class DebtorCreditService implements DebtorCreditServiceInterface {
 	/**
 	 * Record the open DebtorCredit row for the debtor.
 	 *
-	 * @param array<string, mixed> $request   The settled request.
-	 * @param string               $key       The debtor key.
-	 * @param float                $amount    The amount kept as credit.
-	 * @param string               $journalId The posted JournalEntry id.
+	 * @param array<string, mixed> $request The settled request.
+	 * @param array<string, mixed> $credit  Keys: key (the debtor key), amount (kept as credit), journalId (the posted JournalEntry id).
 	 *
 	 * @return void
 	 */
-	private function recordCredit(array $request, string $key, float $amount, string $journalId): void {
+	private function recordCredit(array $request, array $credit): void {
+		$key       = (string)$credit['key'];
+		$amount    = (float)$credit['amount'];
+		$journalId = (string)$credit['journalId'];
 		$this->save(
 			schema: 'DebtorCredit',
 			object: [
@@ -254,21 +257,19 @@ class DebtorCreditService implements DebtorCreditServiceInterface {
 	/**
 	 * A draft manual JournalEntry that needs no approval.
 	 *
-	 * @param string                           $journalNumber    The journal number.
-	 * @param string                           $description      The entry and line description.
-	 * @param string                           $administrationId The administration.
-	 * @param list<array<string, mixed>>       $lines            The debit and credit lines.
+	 * @param array<string, string>      $header Keys: journalNumber, description (entry and line), administrationId.
+	 * @param list<array<string, mixed>> $lines  The debit and credit lines.
 	 *
 	 * @return array<string, mixed>
 	 */
-	private function journalEntry(string $journalNumber, string $description, string $administrationId, array $lines): array {
+	private function journalEntry(array $header, array $lines): array {
 		return [
-			'journalNumber' => $journalNumber,
+			'journalNumber' => $header['journalNumber'],
 			'entryDate' => gmdate('Y-m-d'),
-			'description' => $description,
+			'description' => $header['description'],
 			'journalType' => 'manual',
 			'approvalState' => 'not-required',
-			'administrationId' => $administrationId,
+			'administrationId' => $header['administrationId'],
 			'state' => 'draft',
 			'lines' => $lines,
 		];
@@ -316,20 +317,21 @@ class DebtorCreditService implements DebtorCreditServiceInterface {
 			return $request;
 		}
 
-		return $this->applyCreditFor(request: $request, key: $key, due: $due, actor: $actor);
+		return $this->applyCreditFor(request: $request, claim: ['key' => $key, 'due' => $due, 'actor' => $actor]);
 	}//end applyOpenCredit()
 
 	/**
 	 * Use the debtor's open credit when both accounts are known, and settle the request by what was used.
 	 *
 	 * @param array<string, mixed> $request The request about to be saved.
-	 * @param string               $key     The debtor key.
-	 * @param float                $due     The request's amount.
-	 * @param string               $actor   Who raised it: a user id or `app:<appId>`.
+	 * @param array<string, mixed> $claim   Keys: key (the debtor key), due (the request's amount), actor (a user id or `app:<appId>`).
 	 *
 	 * @return array<string, mixed> The request, with the credit settlement when credit was used.
 	 */
-	private function applyCreditFor(array $request, string $key, float $due, string $actor): array {
+	private function applyCreditFor(array $request, array $claim): array {
+		$key   = (string)$claim['key'];
+		$due   = (float)$claim['due'];
+		$actor = (string)$claim['actor'];
 		$accounts = [
 			'credit' => trim($this->appConfig->getValueString('shillinq', self::CONFIG_KEY, '')),
 			'revenue' => $this->revenueAccountFor(request: $request),
@@ -338,25 +340,26 @@ class DebtorCreditService implements DebtorCreditServiceInterface {
 			return $request;
 		}
 
-		$use = $this->useOpenCredits(request: $request, key: $key, due: $due, accounts: $accounts);
+		$use = $this->useOpenCredits(request: $request, claim: ['key' => $key, 'due' => $due, 'accounts' => $accounts]);
 		if ($use['used'] <= 0.0) {
 			return $request;
 		}
 
-		return $this->settleFromCredit(request: $request, used: $use['used'], sources: $use['sources'], actor: $actor);
+		return $this->settleFromCredit(request: $request, use: ['used' => $use['used'], 'sources' => $use['sources'], 'actor' => $actor]);
 	}//end applyCreditFor()
 
 	/**
 	 * Use open credit, oldest first, until the request is covered.
 	 *
-	 * @param array<string, mixed>                   $request  The request about to be saved.
-	 * @param string                                 $key      The debtor key.
-	 * @param float                                  $due      The request's amount.
-	 * @param array{credit: string, revenue: string} $accounts The customer credit and revenue accounts.
+	 * @param array<string, mixed> $request The request about to be saved.
+	 * @param array<string, mixed> $claim   Keys: key (the debtor key), due (the request's amount), accounts (credit and revenue account).
 	 *
 	 * @return array{used: float, sources: list<string>} The amount used and the credits it came from.
 	 */
-	private function useOpenCredits(array $request, string $key, float $due, array $accounts): array {
+	private function useOpenCredits(array $request, array $claim): array {
+		$key      = (string)$claim['key'];
+		$due      = (float)$claim['due'];
+		$accounts = (array)$claim['accounts'];
 		$used    = 0.0;
 		$sources = [];
 		foreach ($this->openCredits(debtorKey: $key, administrationId: (string)($request['administrationId'] ?? '')) as $credit) {
@@ -365,7 +368,7 @@ class DebtorCreditService implements DebtorCreditServiceInterface {
 				continue;
 			}
 
-			$this->useCredit(request: $request, credit: $credit, take: $take, accounts: $accounts);
+			$this->useCredit(request: $request, share: ['credit' => $credit, 'take' => $take, 'accounts' => $accounts]);
 			$used      = round(($used + $take), 2);
 			$sources[] = (string)$credit['id'];
 			if ($used >= $due) {
@@ -379,20 +382,23 @@ class DebtorCreditService implements DebtorCreditServiceInterface {
 	/**
 	 * Book one credit's share against the request's revenue and lower its remaining amount.
 	 *
-	 * @param array<string, mixed>                   $request  The request about to be saved.
-	 * @param array<string, mixed>                   $credit   The DebtorCredit row.
-	 * @param float                                  $take     The amount taken from this credit.
-	 * @param array{credit: string, revenue: string} $accounts The customer credit and revenue accounts.
+	 * @param array<string, mixed> $request The request about to be saved.
+	 * @param array<string, mixed> $share   Keys: credit (the DebtorCredit row), take (the amount taken from it), accounts (credit and revenue account).
 	 *
 	 * @return void
 	 */
-	private function useCredit(array $request, array $credit, float $take, array $accounts): void {
+	private function useCredit(array $request, array $share): void {
+		$credit   = (array)$share['credit'];
+		$take     = (float)$share['take'];
+		$accounts = (array)$share['accounts'];
 		$description = sprintf('Open credit %s used for a new %s request', (string)$credit['id'], (string)($request['requestType'] ?? ''));
 		$numberSeed  = (string)$credit['id'] . '|' . (string)($credit['remaining'] ?? '') . '|' . json_encode($request['subject'] ?? []);
 		$entry       = $this->journalEntry(
-			journalNumber: 'CU-' . substr(hash('sha256', $numberSeed), 0, 12),
-			description: $description,
-			administrationId: (string)($request['administrationId'] ?? ''),
+			header: [
+				'journalNumber' => 'CU-' . substr(hash('sha256', $numberSeed), 0, 12),
+				'description' => $description,
+				'administrationId' => (string)($request['administrationId'] ?? ''),
+			],
 			lines: [
 				['accountNumber' => $accounts['credit'], 'side' => 'debit', 'amount' => $take, 'description' => $description],
 				['accountNumber' => $accounts['revenue'], 'side' => 'credit', 'amount' => $take, 'description' => $description],
@@ -425,13 +431,14 @@ class DebtorCreditService implements DebtorCreditServiceInterface {
 	 * Append the credit settlement and stamp the request settled when the credit covers it whole.
 	 *
 	 * @param array<string, mixed> $request The request about to be saved.
-	 * @param float                $used    The credit used.
-	 * @param list<string>         $sources The credits it came from.
-	 * @param string               $actor   Who raised it: a user id or `app:<appId>`.
+	 * @param array<string, mixed> $use     Keys: used (the credit used), sources (the credits it came from), actor (a user id or `app:<appId>`).
 	 *
 	 * @return array<string, mixed>
 	 */
-	private function settleFromCredit(array $request, float $used, array $sources, string $actor): array {
+	private function settleFromCredit(array $request, array $use): array {
+		$used    = (float)$use['used'];
+		$sources = (array)$use['sources'];
+		$actor   = (string)$use['actor'];
 		$now         = gmdate('Y-m-d\TH:i:s\Z');
 		$settlements = new PaymentSettlementService();
 		$settlement  = [

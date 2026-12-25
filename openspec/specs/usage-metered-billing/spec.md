@@ -34,7 +34,7 @@ and `ratingMethod` (`flat` | `graduated`), plus `unitPriceCents` (flat) or a
 null = unbounded), a `vatRate`, and an optional `glRevenueAccount`.
 
 #### Scenario: UsageRatePlan declares the pricing contract
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a static register/schema or code-shape rule with no runtime behaviour in the page
 - **GIVEN** `lib/Settings/register.d/usage-metered-billing.json`
 - **WHEN** the `UsageRatePlan` schema is inspected
 - **THEN** `resourceType`, `unit`, `ratingMethod`, `tiers` and `vatRate` are declared, and the seed `objects` include a graduated `api_calls` plan
@@ -84,7 +84,7 @@ invoiced` (with an `invoiceId` set on the `invoiced` state) so a reading is
 never double-billed.
 
 #### Scenario: MeterReading lifecycle is declared
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a static register/schema or code-shape rule with no runtime behaviour in the page
 - **GIVEN** the `MeterReading` schema
 - **WHEN** its `x-openregister-lifecycle` is inspected
 - **THEN** it declares states `unrated`, `rated` and `invoiced` on the `status` field
@@ -158,8 +158,6 @@ nothing.
 - **THEN** shillinq SHALL draft one usage invoice for `cust-9001` in `adm-1` with two lines
 - **AND** the event SHALL be accepted with that invoice's id and number
 
-@e2e exclude A same-process event between two apps has no browser surface; the listener and service are covered in tests/Unit/Service/BillablePeriodInvoiceServiceTest.php and the live pass is task 1.5.
-
 #### Scenario: A refund is a credit line on the month
 
 - **GIVEN** customer `cust-9001` in administration `adm-1` carries `externalReference` `t-42`
@@ -184,13 +182,9 @@ nothing.
 - **THEN** the event SHALL be accepted with the same invoice and `duplicated: true`
 - **AND** no second invoice SHALL be drafted
 
-@e2e exclude A same-process event between two apps has no browser surface; the listener and service are covered in tests/Unit/Service/BillablePeriodInvoiceServiceTest.php and the live pass is task 1.5.
-
 #### Scenario: No customer carries the tenant
 
 - **GIVEN** no `CustomerMaster` carries `externalReference` `t-77`
 - **WHEN** dossiq raises the event for `t-77`
 - **THEN** the event SHALL be refused naming the reference
 - **AND** nothing SHALL be written
-
-@e2e exclude A same-process event between two apps has no browser surface; the listener and service are covered in tests/Unit/Service/BillablePeriodInvoiceServiceTest.php and the live pass is task 1.5.

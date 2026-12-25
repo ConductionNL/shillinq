@@ -145,7 +145,7 @@ class FxAtBookingResolver {
 	 */
 	public function resolve(string $transactionCurrency, string $baseCurrency, string $date, string $administrationId): array {
 		$pair = $transactionCurrency . ' to ' . $baseCurrency;
-		$best = $this->bestRate(transactionCurrency: $transactionCurrency, baseCurrency: $baseCurrency, date: $date, administrationId: $administrationId);
+		$best = $this->bestRate(pair: [$transactionCurrency, $baseCurrency], date: $date, administrationId: $administrationId);
 
 		if ($best === null) {
 			throw new RuntimeException(
@@ -162,18 +162,17 @@ class FxAtBookingResolver {
 	/**
 	 * The best usable rate of the pair on or before the date for the administration, or null.
 	 *
-	 * @param string $transactionCurrency ISO 4217 code of the line.
-	 * @param string $baseCurrency        ISO 4217 code of the administration.
-	 * @param string $date                The booking date, Y-m-d.
-	 * @param string $administrationId    The administration.
+	 * @param array{0: string, 1: string} $pair             ISO 4217 code of the line, then of the administration.
+	 * @param string                      $date             The booking date, Y-m-d.
+	 * @param string                      $administrationId The administration.
 	 *
 	 * @return array{rate:float,source:string,date:string,administrationId:string}|null
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-banking-fx-at-booking/tasks.md#task-1.1
 	 */
-	private function bestRate(string $transactionCurrency, string $baseCurrency, string $date, string $administrationId): array|null {
+	private function bestRate(array $pair, string $date, string $administrationId): array|null {
 		$best = null;
-		foreach ($this->candidates(transactionCurrency: $transactionCurrency, baseCurrency: $baseCurrency) as $rate) {
+		foreach ($this->candidates(transactionCurrency: $pair[0], baseCurrency: $pair[1]) as $rate) {
 			if ($this->appliesTo(rate: $rate, date: $date, administrationId: $administrationId) === false) {
 				continue;
 			}
@@ -378,7 +377,7 @@ class FxAtBookingResolver {
 	 * @return string
 	 */
 	private function register(): string {
-		return RegisterSlug::of(config: $this->appConfig);
+		return RegisterSlug::fromConfig(config: $this->appConfig);
 
 	}//end register()
 }//end class

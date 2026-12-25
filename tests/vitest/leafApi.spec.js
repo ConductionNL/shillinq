@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * Copyright (C) 2026 Conduction B.V.
  *
@@ -26,7 +26,8 @@ import {
 } from '../../src/integrations/leafApi.js'
 
 vi.mock('@nextcloud/router', () => ({
-	generateUrl: (path, params = {}) => `/index.php${path.replace(/{(\w+)}/g, (m, k) => (k in params ? params[k] : m))}`,
+	generateUrl: (path, params = {}) =>
+		`/index.php${path.replace(/{(\w+)}/g, (m, k) => (k in params ? params[k] : m))}`,
 }))
 
 const HOST = { register: 'dossiq', schema: 'case', objectId: 'c-1' }
@@ -37,11 +38,15 @@ describe('leaf API client', () => {
 	})
 
 	it('reads a leaf envelope off the host object', async () => {
-		const get = vi.spyOn(axios, 'get').mockResolvedValue({ data: { items: [1] } })
+		const get = vi
+			.spyOn(axios, 'get')
+			.mockResolvedValue({ data: { items: [1] } })
 
 		const out = await readLeaf(HOST, 'shillinq-payment-requests')
 
-		expect(get).toHaveBeenCalledWith('/index.php/apps/openregister/api/objects/dossiq/case/c-1/integrations/shillinq-payment-requests')
+		expect(get).toHaveBeenCalledWith(
+			'/index.php/apps/openregister/api/objects/dossiq/case/c-1/integrations/shillinq-payment-requests',
+		)
 		expect(out).toEqual({ items: [1] })
 	})
 
@@ -61,23 +66,39 @@ describe('leaf API client', () => {
 	})
 
 	it('sends the payment link and settles through the shillinq routes', async () => {
-		const post = vi.spyOn(axios, 'post').mockResolvedValue({ data: { ok: true } })
+		const post = vi
+			.spyOn(axios, 'post')
+			.mockResolvedValue({ data: { ok: true } })
 
 		await sendPaymentLink('p-7')
-		expect(post).toHaveBeenCalledWith('/index.php/apps/shillinq/api/payment-requests/p-7/send', {})
+		expect(post).toHaveBeenCalledWith(
+			'/index.php/apps/shillinq/api/payment-requests/p-7/send',
+			{},
+		)
 
 		const settlement = { method: 'cash', settlementReference: 'KAS-1' }
 		expect(await settleByOtherMeans('p-7', settlement)).toEqual({ ok: true })
-		expect(post).toHaveBeenLastCalledWith('/index.php/apps/shillinq/api/payment-requests/p-7/settle', settlement)
+		expect(post).toHaveBeenLastCalledWith(
+			'/index.php/apps/shillinq/api/payment-requests/p-7/settle',
+			settlement,
+		)
 	})
 
 	it('posts the host identity with the invoice, quote and payout bodies', async () => {
-		const post = vi.spyOn(axios, 'post').mockResolvedValue({ data: { invoice: { id: 'i-9' } } })
+		const post = vi
+			.spyOn(axios, 'post')
+			.mockResolvedValue({ data: { invoice: { id: 'i-9' } } })
 
 		await issueInvoice(HOST, { amount: 50, description: 'Leges' })
 		expect(post).toHaveBeenCalledWith(
 			'/index.php/apps/shillinq/api/financial-documents/invoices',
-			{ register: 'dossiq', schema: 'case', objectId: 'c-1', amount: 50, description: 'Leges' },
+			{
+				register: 'dossiq',
+				schema: 'case',
+				objectId: 'c-1',
+				amount: 50,
+				description: 'Leges',
+			},
 		)
 
 		await createQuote(HOST, { amount: 9 })
@@ -89,7 +110,13 @@ describe('leaf API client', () => {
 		await raisePayout(HOST, { amount: 3, iban: 'NL00' })
 		expect(post).toHaveBeenLastCalledWith(
 			'/index.php/apps/shillinq/api/financial-documents/payouts',
-			{ register: 'dossiq', schema: 'case', objectId: 'c-1', amount: 3, iban: 'NL00' },
+			{
+				register: 'dossiq',
+				schema: 'case',
+				objectId: 'c-1',
+				amount: 3,
+				iban: 'NL00',
+			},
 		)
 	})
 
@@ -97,10 +124,16 @@ describe('leaf API client', () => {
 		const post = vi.spyOn(axios, 'post').mockResolvedValue({ data: {} })
 
 		await creditInvoice('i-3')
-		expect(post).toHaveBeenCalledWith('/index.php/apps/shillinq/api/financial-documents/invoices/i-3/credit', {})
+		expect(post).toHaveBeenCalledWith(
+			'/index.php/apps/shillinq/api/financial-documents/invoices/i-3/credit',
+			{},
+		)
 
 		await requestInvoicePayment('i-3')
-		expect(post).toHaveBeenLastCalledWith('/index.php/apps/shillinq/api/financial-documents/invoices/i-3/payment-request', {})
+		expect(post).toHaveBeenLastCalledWith(
+			'/index.php/apps/shillinq/api/financial-documents/invoices/i-3/payment-request',
+			{},
+		)
 	})
 
 	describe('formatAmount', () => {
@@ -124,15 +157,35 @@ describe('leaf API client', () => {
 
 	describe('identity helpers', () => {
 		it('prefers discrete props, falling back to integrationContext', () => {
-			expect(hostIdentity({ register: 'r', schema: 's', objectId: 'o' })).toEqual({ register: 'r', schema: 's', objectId: 'o' })
-			expect(hostIdentity({ integrationContext: { register: 'r2', schema: 's2', objectId: 'o2' } })).toEqual({ register: 'r2', schema: 's2', objectId: 'o2' })
-			expect(hostIdentity({})).toEqual({ register: '', schema: '', objectId: '' })
+			expect(
+				hostIdentity({ register: 'r', schema: 's', objectId: 'o' }),
+			).toEqual({ register: 'r', schema: 's', objectId: 'o' })
+			expect(
+				hostIdentity({
+					integrationContext: {
+						register: 'r2',
+						schema: 's2',
+						objectId: 'o2',
+					},
+				}),
+			).toEqual({ register: 'r2', schema: 's2', objectId: 'o2' })
+			expect(hostIdentity({})).toEqual({
+				register: '',
+				schema: '',
+				objectId: '',
+			})
 		})
 
 		it('is resolvable only when all three parts are present', () => {
-			expect(isResolvable({ register: 'r', schema: 's', objectId: 'o' })).toBe(true)
-			expect(isResolvable({ register: 'r', schema: '', objectId: 'o' })).toBe(false)
-			expect(isResolvable({ register: '', schema: '', objectId: '' })).toBe(false)
+			expect(isResolvable({ register: 'r', schema: 's', objectId: 'o' })).toBe(
+				true,
+			)
+			expect(isResolvable({ register: 'r', schema: '', objectId: 'o' })).toBe(
+				false,
+			)
+			expect(isResolvable({ register: '', schema: '', objectId: '' })).toBe(
+				false,
+			)
 		})
 	})
 })

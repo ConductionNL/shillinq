@@ -147,6 +147,7 @@ class ReferencesAuditCommand extends Command {
 
 		[$owners, $ownerIds] = $this->ownerIndex($objectService, $ownerRegister, $output);
 
+		$run    = ['objectService' => $objectService, 'output' => $output, 'write' => $write, 'ownerRegister' => $ownerRegister];
 		$counts = ['set' => 0, 'dangling' => 0, 'backfillable' => 0, 'ambiguous' => 0, 'unmatched' => 0, 'written' => 0];
 
 		foreach ($satellites as $raw) {
@@ -158,12 +159,12 @@ class ReferencesAuditCommand extends Command {
 			$verdict = $this->classifyRow($row, $owners, $ownerIds);
 			$counts[$verdict['outcome']]++;
 
-			if ($this->actOnVerdict(verdict: $verdict, write: $write, objectService: $objectService, output: $output) === true) {
+			if ($this->actOnVerdict(verdict: $verdict, run: $run) === true) {
 				$counts['written']++;
 			}
 		}
 
-		return $this->reportAudit(output: $output, ownerRegister: $ownerRegister, counts: $counts, write: $write);
+		return $this->reportAudit(run: $run, counts: $counts);
 	}//end execute()
 
 	/**
@@ -196,36 +197,35 @@ class ReferencesAuditCommand extends Command {
 	/**
 	 * Print a row's verdict and, with --write, fill in a backfillable reference.
 	 *
-	 * @param array{outcome: string, id: string, owner: string, message: string} $verdict       The row's verdict.
-	 * @param bool                                                                $write         Whether --write was given.
-	 * @param mixed                                                               $objectService The OpenRegister object service.
-	 * @param OutputInterface                                                     $output        Console output.
+	 * @param array{outcome: string, id: string, owner: string, message: string} $verdict The row's verdict.
+	 * @param array<string, mixed>                                                $run     The run. Keys: objectService, output, write (--write given).
 	 *
 	 * @return bool True when a reference was written.
 	 */
-	private function actOnVerdict(array $verdict, bool $write, mixed $objectService, OutputInterface $output): bool {
+	private function actOnVerdict(array $verdict, array $run): bool {
 		if ($verdict['message'] !== '') {
-			$output->writeln($verdict['message']);
+			$run['output']->writeln($verdict['message']);
 		}
 
-		if ($verdict['outcome'] !== 'backfillable' || $write === false) {
+		if ($verdict['outcome'] !== 'backfillable' || $run['write'] === false) {
 			return false;
 		}
 
-		return $this->backfill($objectService, $verdict['id'], $verdict['owner'], $output);
+		return $this->backfill(run: $run, verdict: $verdict);
 	}//end actOnVerdict()
 
 	/**
 	 * Print the audit summary and decide the exit code.
 	 *
-	 * @param OutputInterface    $output        Console output.
-	 * @param string             $ownerRegister humaniq's register slug.
-	 * @param array<string,int>  $counts        Rows per outcome, plus `written`.
-	 * @param bool               $write         Whether --write was given.
+	 * @param array<string, mixed> $run    The run. Keys: output, ownerRegister (humaniq's register slug), write.
+	 * @param array<string,int>    $counts Rows per outcome, plus `written`.
 	 *
 	 * @return int 0 when no reference dangles, 1 when at least one does.
 	 */
-	private function reportAudit(OutputInterface $output, string $ownerRegister, array $counts, bool $write): int {
+	private function reportAudit(array $run, array $counts): int {
+		$output        = $run['output'];
+		$ownerRegister = $run['ownerRegister'];
+		$write         = $run['write'];
 		$output->writeln('');
 		$output->writeln(
 			sprintf(
@@ -340,14 +340,16 @@ class ReferencesAuditCommand extends Command {
 	/**
 	 * Write one unambiguous owner reference onto a satellite row.
 	 *
-	 * @param mixed           $objectService The OpenRegister object service.
-	 * @param string          $id            The satellite row's id.
-	 * @param string          $owner         The owner id to record.
-	 * @param OutputInterface $output        Console output.
+	 * @param array<string, mixed>                                                $run     The run. Keys: objectService, output.
+	 * @param array{outcome: string, id: string, owner: string, message: string} $verdict The verdict: id (satellite row), owner (id to record).
 	 *
 	 * @return bool True when the write landed.
 	 */
-	private function backfill(mixed $objectService, string $id, string $owner, OutputInterface $output): bool {
+	private function backfill(array $run, array $verdict): bool {
+		$objectService = $run['objectService'];
+		$output        = $run['output'];
+		$id            = $verdict['id'];
+		$owner         = $verdict['owner'];
 		try {
 			// Patch, NOT saveObject/updateObject. Those two are PUT-semantic: a
 			// property absent from the payload is written as null, so a

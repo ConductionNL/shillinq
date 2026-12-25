@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -63,7 +63,15 @@ const OCS = { 'OCS-APIRequest': 'true' }
 const DOCUDESK_NEEDED = 'Docudesk is needed to produce invoice documents.'
 
 /** The InvoiceLayout fields the settings page edits. */
-const LAYOUT_FIELDS = ['administrationId', 'logoFileId', 'primaryColor', 'accentColor', 'variant', 'footerText', 'showQr']
+const LAYOUT_FIELDS = [
+	'administrationId',
+	'logoFileId',
+	'primaryColor',
+	'accentColor',
+	'variant',
+	'footerText',
+	'showQr',
+]
 
 /** A served invoice document. */
 interface ServedPdf {
@@ -115,7 +123,10 @@ async function activeAdministration(api: APIRequestContext): Promise<string> {
 	if (!res.ok()) {
 		return ''
 	}
-	return String(((await res.json()) as { activeAdministrationId?: string }).activeAdministrationId ?? '')
+	return String(
+		((await res.json()) as { activeAdministrationId?: string })
+			.activeAdministrationId ?? '',
+	)
 }
 
 /**
@@ -125,8 +136,14 @@ async function activeAdministration(api: APIRequestContext): Promise<string> {
  * @param invoiceId The BillableInvoice id.
  * @return The status, headers and body.
  */
-async function fetchPdf(api: APIRequestContext, invoiceId: string): Promise<ServedPdf> {
-	const res = await api.get(`${APP_API}/v1/invoices/${encodeURIComponent(invoiceId)}/pdf`, { headers: OCS })
+async function fetchPdf(
+	api: APIRequestContext,
+	invoiceId: string,
+): Promise<ServedPdf> {
+	const res = await api.get(
+		`${APP_API}/v1/invoices/${encodeURIComponent(invoiceId)}/pdf`,
+		{ headers: OCS },
+	)
 	const headers = res.headers()
 	return {
 		status: res.status(),
@@ -144,7 +161,10 @@ async function fetchPdf(api: APIRequestContext, invoiceId: string): Promise<Serv
  * @param start The index of the opening parenthesis.
  * @return The string's bytes and where scanning goes on.
  */
-function literalString(src: string, start: number): { bytes: number[], end: number } {
+function literalString(
+	src: string,
+	start: number,
+): { bytes: number[]; end: number } {
 	const bytes: number[] = []
 	const escapes: Record<string, number> = { n: 10, r: 13, t: 9, b: 8, f: 12 }
 	let depth = 1
@@ -245,7 +265,9 @@ function pdfText(pdf: Buffer): string {
 					break
 				}
 				const hex = src.slice(i + 1, close).replace(/\s+/g, '')
-				const bytes = (hex.match(/.{1,2}/g) ?? []).map((h) => parseInt(h.padEnd(2, '0'), 16))
+				const bytes = (hex.match(/.{1,2}/g) ?? []).map((h) =>
+					parseInt(h.padEnd(2, '0'), 16),
+				)
 				text += decodeShown(bytes)
 				i = close + 1
 			} else if (src[i] === '<') {
@@ -265,7 +287,7 @@ test.describe('sales-invoice-document: the invoice document', () => {
 	let token = ''
 	let administrationId = ''
 	let docudesk = false
-	let restoreLayout: { id: string, fields: Record<string, unknown> } | null = null
+	let restoreLayout: { id: string; fields: Record<string, unknown> } | null = null
 
 	/**
 	 * The CSRF token shillinq's and OpenRegister's write routes need beside
@@ -290,7 +312,16 @@ test.describe('sales-invoice-document: the invoice document', () => {
 	 * @param net      The amount excluding VAT; VAT is 21% of it (20% for GBP).
 	 * @return The invoice's id and number, and the object as stored.
 	 */
-	async function seedInvoice(suffix: string, currency: string, language: string, net: number): Promise<{ id: string, invoiceNumber: string, stored: Record<string, unknown> }> {
+	async function seedInvoice(
+		suffix: string,
+		currency: string,
+		language: string,
+		net: number,
+	): Promise<{
+		id: string
+		invoiceNumber: string
+		stored: Record<string, unknown>
+	}> {
 		const invoiceNumber = `${UNIQUE_PREFIX}-${suffix}`
 		const vat = Math.round(net * (currency === 'GBP' ? 0.2 : 0.21) * 100) / 100
 		const { id } = await fx.create('BillableInvoice', {
@@ -312,7 +343,10 @@ test.describe('sales-invoice-document: the invoice document', () => {
 	}
 
 	test.beforeAll(async ({ baseURL }) => {
-		api = await pwRequest.newContext({ baseURL, storageState: 'tests/e2e/.auth/admin.json' })
+		api = await pwRequest.newContext({
+			baseURL,
+			storageState: 'tests/e2e/.auth/admin.json',
+		})
 		fx = new OrFixtures(api)
 		administrationId = await activeAdministration(api)
 		docudesk = await docudeskInstalled(api)
@@ -320,7 +354,9 @@ test.describe('sales-invoice-document: the invoice document', () => {
 
 	test.afterAll(async () => {
 		if (restoreLayout !== null) {
-			await fx?.update('InvoiceLayout', restoreLayout.id, restoreLayout.fields).catch(() => undefined)
+			await fx
+				?.update('InvoiceLayout', restoreLayout.id, restoreLayout.fields)
+				.catch(() => undefined)
 		}
 		await fx?.cleanup()
 		await api?.dispose()
@@ -329,13 +365,21 @@ test.describe('sales-invoice-document: the invoice document', () => {
 	test('an office sets its house style @spec REQ-SID-001', async ({ page }) => {
 		const missing = await fx.missingSchema(['InvoiceLayout'])
 		test.skip(missing !== null, `the shillinq register lacks ${missing}`)
-		test.skip(administrationId === '', 'the administrator has no active administration; the layout pages are administration-scoped')
+		test.skip(
+			administrationId === '',
+			'the administrator has no active administration; the layout pages are administration-scoped',
+		)
 
 		// The administration's layout (seeded one per administration), else a new one.
 		const query = new URLSearchParams({ administrationId, _limit: '10' })
-		const listed = await api.get(`${OBJECTS}/InvoiceLayout?${query.toString()}`, { headers: OCS })
+		const listed = await api.get(
+			`${OBJECTS}/InvoiceLayout?${query.toString()}`,
+			{ headers: OCS },
+		)
 		expect(listed.ok(), await listed.text()).toBe(true)
-		const existing = (((await listed.json()) as { results?: Array<Record<string, unknown>> }).results ?? [])[0]
+		const existing = ((
+			(await listed.json()) as { results?: Array<Record<string, unknown>> }
+		).results ?? [])[0]
 		const house = {
 			administrationId,
 			primaryColor: '#1B4F72',
@@ -346,7 +390,11 @@ test.describe('sales-invoice-document: the invoice document', () => {
 		}
 		let layoutId: string
 		if (existing !== undefined) {
-			layoutId = String((existing['@self'] as { id?: string } | undefined)?.id ?? existing.id ?? '')
+			layoutId = String(
+				(existing['@self'] as { id?: string } | undefined)?.id
+					?? existing.id
+					?? '',
+			)
 			const fields: Record<string, unknown> = {}
 			for (const key of LAYOUT_FIELDS) {
 				if (key in existing) {
@@ -362,26 +410,43 @@ test.describe('sales-invoice-document: the invoice document', () => {
 
 		// The server refuses a primary colour below 4.5:1 and says its ratio.
 		const pale = await api.put(`${OBJECTS}/InvoiceLayout/${layoutId}`, {
-			headers: { ...OCS, requesttoken: await requestToken(), 'Content-Type': 'application/json' },
+			headers: {
+				...OCS,
+				requesttoken: await requestToken(),
+				'Content-Type': 'application/json',
+			},
 			data: { ...house, primaryColor: '#FFFF66' },
 		})
 		expect(pale.status(), 'a pale primary colour is refused').toBe(422)
 		expect(await pale.text()).toContain('contrast of 1.0:1 against white')
-		expect((await fx.get('InvoiceLayout', layoutId)).primaryColor, 'the refused colour is not stored').toBe('#1B4F72')
+		expect(
+			(await fx.get('InvoiceLayout', layoutId)).primaryColor,
+			'the refused colour is not stored',
+		).toBe('#1B4F72')
 
 		// The index lists the administration's layout.
-		await page.goto(APP + '/sales/invoice-layouts', { waitUntil: 'domcontentloaded' })
+		await page.goto(APP + '/sales/invoice-layouts', {
+			waitUntil: 'domcontentloaded',
+		})
 		await dismissOverlays(page)
-		await expect(page.getByTestId('cn-index-page')).toBeVisible({ timeout: 15_000 })
-		await expect(page.getByTestId('cn-object-list-table')).toBeVisible({ timeout: 15_000 })
+		await expect(page.getByTestId('cn-index-page')).toBeVisible({
+			timeout: 15_000,
+		})
+		await expect(page.getByTestId('cn-object-list-table')).toBeVisible({
+			timeout: 15_000,
+		})
 
 		// The detail page's Preview tab draws the house style.
-		await page.goto(`${APP}/sales/invoice-layouts/${layoutId}`, { waitUntil: 'domcontentloaded' })
+		await page.goto(`${APP}/sales/invoice-layouts/${layoutId}`, {
+			waitUntil: 'domcontentloaded',
+		})
 		await dismissOverlays(page)
-		await expect(page.getByTestId('cn-detail-page')).toBeVisible({ timeout: 15_000 })
+		await expect(page.getByTestId('cn-detail-page')).toBeVisible({
+			timeout: 15_000,
+		})
 		const tab = page.getByTestId('cn-object-sidebar-tab-preview')
 		await expect(tab).toBeAttached({ timeout: 15_000 })
-		if (await tab.isVisible() === false) {
+		if ((await tab.isVisible()) === false) {
 			// The detail page opens with its sidebar closed; More opens it.
 			await page.getByRole('button', { name: 'More' }).click()
 			await page.getByRole('menuitem', { name: 'Open sidebar' }).click()
@@ -393,7 +458,9 @@ test.describe('sales-invoice-document: the invoice document', () => {
 		await expect(preview).toBeVisible({ timeout: 15_000 })
 		const sample = preview.getByTestId('invoice-layout-preview-page')
 		await expect(sample).toHaveClass(/ilp__page--modern/)
-		const primary = await sample.evaluate((el) => (el as HTMLElement).style.getPropertyValue('--ilp-primary').trim())
+		const primary = await sample.evaluate((el) =>
+			(el as HTMLElement).style.getPropertyValue('--ilp-primary').trim(),
+		)
 		expect(primary.toUpperCase()).toBe('#1B4F72')
 		await expect(preview).toContainText(/Variant: Modern/)
 		await expect(preview).toContainText(house.footerText)
@@ -410,29 +477,52 @@ test.describe('sales-invoice-document: the invoice document', () => {
 	})
 
 	test('without docudesk the invoice PDF says it is needed @spec REQ-SID-002', async () => {
-		test.skip(docudesk, 'docudesk is installed here; its absence cannot be shown')
+		test.skip(
+			docudesk,
+			'docudesk is installed here; its absence cannot be shown',
+		)
 		const missing = await fx.missingSchema(['BillableInvoice'])
 		test.skip(missing !== null, `the shillinq register lacks ${missing}`)
-		test.skip(administrationId === '', 'the administrator has no active administration; the PDF route answers 403')
+		test.skip(
+			administrationId === '',
+			'the administrator has no active administration; the PDF route answers 403',
+		)
 
 		const { id } = await seedInvoice('NODD', 'EUR', 'nl', 1000)
 		const served = await fetchPdf(api, id)
 		expect(served.status, served.bytes.toString('utf8')).toBe(503)
 		// A JSON error body on the versioned API is problem details (RFC 9457); it keeps `error` and `message`.
 		expect(served.contentType).toMatch(/^application\/(problem\+)?json/)
-		const body = JSON.parse(served.bytes.toString('utf8')) as { error?: string, message?: string }
+		const body = JSON.parse(served.bytes.toString('utf8')) as {
+			error?: string
+			message?: string
+		}
 		expect(body.error).toBe('docudesk-unavailable')
 		expect(body.message).toBe(DOCUDESK_NEEDED)
-		expect(served.bytes.subarray(0, 4).toString('latin1'), 'no file is served').not.toBe('%PDF')
+		expect(
+			served.bytes.subarray(0, 4).toString('latin1'),
+			'no file is served',
+		).not.toBe('%PDF')
 	})
 
 	test('an English customer gets an English pound invoice @spec REQ-SID-003 @spec REQ-SID-004', async () => {
-		test.skip(!docudesk, 'docudesk is not installed; the invoice PDF is rendered by docudesk')
+		test.skip(
+			!docudesk,
+			'docudesk is not installed; the invoice PDF is rendered by docudesk',
+		)
 		const missing = await fx.missingSchema(['BillableInvoice'])
 		test.skip(missing !== null, `the shillinq register lacks ${missing}`)
-		test.skip(administrationId === '', 'the administrator has no active administration; the PDF route answers 403')
+		test.skip(
+			administrationId === '',
+			'the administrator has no active administration; the PDF route answers 403',
+		)
 
-		const { id, invoiceNumber, stored } = await seedInvoice('GB', 'GBP', 'en', 4000)
+		const { id, invoiceNumber, stored } = await seedInvoice(
+			'GB',
+			'GBP',
+			'en',
+			4000,
+		)
 		test.fixme(
 			stored.documentLanguage !== 'en',
 			'this instance drops BillableInvoice.documentLanguage (not in the schema), and InvoiceApiController::renderPdf passes no customer or language, so no route reaches an English document',
@@ -445,7 +535,12 @@ test.describe('sales-invoice-document: the invoice document', () => {
 		expect(served.bytes.subarray(0, 4).toString('latin1')).toBe('%PDF')
 
 		const text = pdfText(served.bytes)
-		for (const label of ['Invoice number', 'Due date', 'Total excluding VAT', 'Amount due']) {
+		for (const label of [
+			'Invoice number',
+			'Due date',
+			'Total excluding VAT',
+			'Amount due',
+		]) {
 			expect(text, `the English label "${label}"`).toContain(label)
 		}
 		for (const dutch of ['Factuurnummer', 'Vervaldatum', 'Openstaand bedrag']) {
@@ -457,10 +552,16 @@ test.describe('sales-invoice-document: the invoice document', () => {
 	})
 
 	test('a Dutch EUR invoice is served as a Dutch PDF in euros @spec REQ-SID-005', async () => {
-		test.skip(!docudesk, 'docudesk is not installed; the invoice PDF is rendered by docudesk')
+		test.skip(
+			!docudesk,
+			'docudesk is not installed; the invoice PDF is rendered by docudesk',
+		)
 		const missing = await fx.missingSchema(['BillableInvoice'])
 		test.skip(missing !== null, `the shillinq register lacks ${missing}`)
-		test.skip(administrationId === '', 'the administrator has no active administration; the PDF route answers 403')
+		test.skip(
+			administrationId === '',
+			'the administrator has no active administration; the PDF route answers 403',
+		)
 
 		const { id, invoiceNumber } = await seedInvoice('NL', 'EUR', 'nl', 20000)
 		const served = await fetchPdf(api, id)

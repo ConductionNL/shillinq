@@ -1,0 +1,1379 @@
+{
+	"info": {
+		"name": "Shillinq API success paths 2",
+		"description": "Second set of report and register-read endpoints answered for a member of the administration (budget grid, KOR monitor, GR/IR saldo, ICP ledger/periodicity/reconcile, BCF compensation, payroll remittance and journal entry, inventory valuation, innovation box scenario/export/doorsnijdingsverbod, lease disclosure): status, body shape and echoes on an empty administration, plus refusals of a bad parameter and of an administration the caller is not a member of. Seeds its own AdministrationMembership on a fresh administration id and removes it again; depends on no demo data.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:8080"
+		},
+		{
+			"key": "admin_user",
+			"value": "admin"
+		},
+		{
+			"key": "admin_password",
+			"value": "admin"
+		},
+		{
+			"key": "admin_token",
+			"value": ""
+		},
+		{
+			"key": "administration_id",
+			"value": ""
+		},
+		{
+			"key": "membership_id",
+			"value": ""
+		}
+	],
+	"item": [
+		{
+			"name": "Setup",
+			"item": [
+				{
+					"name": "app password for {{admin_user}}",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/ocs/v2.php/core/getapppassword?format=json",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('an app password is issued', function () { pm.response.to.have.status(200); });",
+									"pm.collectionVariables.set('admin_token', pm.response.json().ocs.data.apppassword);"
+								]
+							}
+						},
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.request.auth.update([{key:'username',value:pm.collectionVariables.get('admin_user')},{key:'password',value:pm.collectionVariables.get('admin_password')}], 'basic');",
+									"pm.collectionVariables.set('administration_id', 'newman-success2-' + Date.now());"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST AdministrationMembership for {{admin_user}}",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/AdministrationMembership",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"userId\": \"{{admin_user}}\", \"administrationId\": \"{{administration_id}}\", \"role\": \"eigenaar\", \"mayPostJournalEntries\": true, \"mayCloseFiscalYear\": true}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('the membership is created', function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+									"const b = pm.response.json();",
+									"pm.collectionVariables.set('membership_id', b.id || (b['@self'] && b['@self'].id) || '');",
+									"pm.test('the membership has an id', function () { pm.expect(pm.collectionVariables.get('membership_id')).to.be.a('string').and.not.empty; });"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Budget grid",
+			"item": [
+				{
+					"name": "GET budget-grid for a member",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('200 for a member', function () { pm.response.to.have.status(200); });",
+									"const b = pm.response.json();",
+									"pm.test(\"one column per month plus the total\", function () { pm.expect(b.columns.map(c => c.key)).to.eql(['2025-01', '2025-02', '2025-03', 'TOTAAL']); });",
+									"pm.test(\"only the total column is a total\", function () { pm.expect(b.columns.filter(c => c.isTotal).length).to.eql(1); pm.expect(b.columns[3].granularity).to.eql('total'); });",
+									"pm.test(\"rows is an empty list for a fresh administration\", function () { pm.expect(b.rows).to.be.an('array').that.is.empty; });"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/budget-grid?administrationId={{administration_id}}&startPeriod=2025-01&endPeriod=2025-03",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "GET budget-grid with an unknown granularity",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('an unknown granularity answers 400', function () { pm.response.to.have.status(400); });",
+									"pm.test('the refusal names an error', function () { pm.expect(pm.response.json()).to.have.property('error'); });"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/budget-grid?administrationId={{administration_id}}&startPeriod=2025-01&endPeriod=2025-03&granularity=week",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "GET budget-grid for a non-member administration",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('a non-member administration answers 404', function () { pm.response.to.have.status(404); });",
+									"pm.test('the refusal names an error', function () { pm.expect(pm.response.json()).to.have.property('error'); });"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/budget-grid?administrationId=newman-not-a-member-{{administration_id}}&startPeriod=2025-01&endPeriod=2025-03",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "KOR and GR/IR",
+			"item": [
+				{
+					"name": "GET kor/monitor for a member",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('200 for a member', function () { pm.response.to.have.status(200); });",
+									"const b = pm.response.json();",
+									"pm.test(\"echoes the administration\", function () { pm.expect(b.administrationId).to.eql(pm.collectionVariables.get('administration_id')); });",
+									"pm.test(\"the KOR threshold is 20000 and nothing is used\", function () { pm.expect(b.threshold).to.eql(20000); pm.expect(b.currentRevenue).to.eql(0); pm.expect(b.thresholdUtilisation).to.eql(0); });",
+									"pm.test(\"no revenue reads as under the threshold\", function () { pm.expect(b.prognoseStatus).to.eql('UNDER_THRESHOLD'); pm.expect(b.perMonth).to.be.an('array'); });"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/kor/monitor?administrationId={{administration_id}}&administration_id={{administration_id}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "GET kor/monitor for a non-member administration",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('a non-member administration answers 404', function () { pm.response.to.have.status(404); });",
+									"pm.test('the refusal names an error', function () { pm.expect(pm.response.json()).to.have.property('error'); });"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/kor/monitor?administrationId=newman-not-a-member-{{administration_id}}&administration_id=newman-not-a-member-{{administration_id}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "GET gr-ir/saldo for a member",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('200 for a member', function () { pm.response.to.have.status(200); });",
+									"const b = pm.response.json();",
+									"pm.test(\"echoes the period on clearing account 2910\", function () { pm.expect(b.periodId).to.eql('2025-06'); pm.expect(b.clearingAccount).to.eql('2910'); });",
+									"pm.test(\"an empty period is balanced at zero\", function () { pm.expect(b.debitCents).to.eql(0); pm.expect(b.creditCents).to.eql(0); pm.expect(b.saldoCents).to.eql(0); pm.expect(b.balanced).to.eql(true); });"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/gr-ir/saldo?administrationId={{administration_id}}&periodId=2025-06",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "GET gr-ir/saldo without a period",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('a missing periodId answers 400', function () { pm.response.to.have.status(400); });",
+									"pm.test('the refusal names an error', function () { pm.expect(pm.response.json()).to.have.property('error'); });"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/gr-ir/saldo?administrationId={{administration_id}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "GET gr-ir/saldo for a non-member administration",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('a non-member administration answers 404', function () { pm.response.to.have.status(404); });",
+									"pm.test('the refusal names an error', function () { pm.expect(pm.response.json()).to.have.property('error'); });"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/gr-ir/saldo?administrationId=newman-not-a-member-{{administration_id}}&periodId=2025-06",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "ICP",
+			"item": [
+				{
+					"name": "GET icp/ledger for a member",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('200 for a member', function () { pm.response.to.have.status(200); });",
+									"const b = pm.response.json();",
+									"pm.test(\"echoes the period\", function () { pm.expect(b.period).to.eql('2025-Q2'); });",
+									"pm.test(\"an empty ledger has no lines and zero totals\", function () { pm.expect(b.lines).to.be.an('array').that.is.empty; pm.expect(b.supplyCount).to.eql(0); pm.expect(b.total).to.eql(0); pm.expect(b.totalGoods).to.eql(0); pm.expect(b.totalServices).to.eql(0); pm.expect(b.totalTriangulation).to.eql(0); });"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/icp/ledger?administration_id={{administration_id}}&period_id=2025-Q2",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "GET icp/periodicity for a member",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('200 for a member', function () { pm.response.to.have.status(200); });",
+									"const b = pm.response.json();",
+									"pm.test(\"no goods means no monthly-filing breach\", function () { pm.expect(b.quarter).to.eql('2025-Q2'); pm.expect(b.breached).to.eql(false); pm.expect(b.goodsCumulative).to.eql(0); });"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/icp/periodicity?administration_id={{administration_id}}&quarter=2025-Q2",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "GET icp/reconcile for a member",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('200 for a member', function () { pm.response.to.have.status(200); });",
+									"const b = pm.response.json();",
+									"pm.test(\"without a VAT return rubriek 3b is missing\", function () { pm.expect(b.period).to.eql('2025-Q2'); pm.expect(b.rubriek3b).to.eql(null); pm.expect(b.missing).to.eql(true); pm.expect(b.matches).to.eql(false); pm.expect(b.difference).to.eql(0); });"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/icp/reconcile?administration_id={{administration_id}}&period_id=2025-Q2",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "GET icp/ledger for a non-member administration",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('a non-member administration answers 404', function () { pm.response.to.have.status(404); });",
+									"pm.test('the refusal names an error', function () { pm.expect(pm.response.json()).to.have.property('error'); });"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/icp/ledger?administration_id=newman-not-a-member-{{administration_id}}&period_id=2025-Q2",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "BCF and payroll",
+			"item": [
+				{
+					"name": "GET bcf/compensation for a member",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('200 for a member', function () { pm.response.to.have.status(200); });",
+									"const b = pm.response.json();",
+									"pm.test(\"echoes administration and quarter\", function () { pm.expect(b.administrationId).to.eql(pm.collectionVariables.get('administration_id')); pm.expect(b.claimQuarter).to.eql('2025-Q2'); });",
+									"pm.test(\"nothing to compensate\", function () { pm.expect(b.totalCompensableAmount).to.eql(0); pm.expect(b.breakdown).to.be.an('array').that.is.empty; });"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/bcf/compensation?administration_id={{administration_id}}&claim_quarter=2025-Q2",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "GET bcf/compensation for a non-member administration",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('a non-member administration answers 403', function () { pm.response.to.have.status(403); });",
+									"pm.test('the refusal names an error', function () { pm.expect(pm.response.json()).to.have.property('error'); });"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/bcf/compensation?administration_id=newman-not-a-member-{{administration_id}}&claim_quarter=2025-Q2",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "GET payroll/lh-afdracht for a member",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('200 for a member', function () { pm.response.to.have.status(200); });",
+									"const b = pm.response.json();",
+									"pm.test(\"echoes the period and administration\", function () { pm.expect(b.periodId).to.eql('2025-06'); pm.expect(b.administrationId).to.eql(pm.collectionVariables.get('administration_id')); });",
+									"pm.test(\"an empty period is prepared at zero\", function () { pm.expect(b.status).to.eql('VOORBEREID'); pm.expect(b.totalRemittance).to.eql(0); pm.expect(b.totalPayrollTax).to.eql(0); });"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/payroll/lh-afdracht?administration_id={{administration_id}}&periode_id=2025-06",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "GET payroll/journaalpost for a member",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('200 for a member', function () { pm.response.to.have.status(200); });",
+									"const b = pm.response.json();",
+									"pm.test(\"the journal entry lists the payroll accounts\", function () { const r = b.rules.map(x => x.rekening); pm.expect(r).to.include.members(['4001', '1610', '1620']); });",
+									"pm.test(\"every rule is zero and the entry is balanced\", function () { b.rules.forEach(x => { pm.expect(x.debet).to.eql(0); pm.expect(x.credit).to.eql(0); }); pm.expect(b.balanced).to.eql(true); pm.expect(b.periodId).to.eql('2025-06'); });"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/payroll/journaalpost?administration_id={{administration_id}}&periode_id=2025-06",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "GET payroll/lh-afdracht for a non-member administration",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('a non-member administration answers 404', function () { pm.response.to.have.status(404); });",
+									"pm.test('the refusal names an error', function () { pm.expect(pm.response.json()).to.have.property('error'); });"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/payroll/lh-afdracht?administration_id=newman-not-a-member-{{administration_id}}&periode_id=2025-06",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Inventory, innovation box and leases",
+			"item": [
+				{
+					"name": "GET inventory/valuation-report for a member",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('200 for a member', function () { pm.response.to.have.status(200); });",
+									"const b = pm.response.json();",
+									"pm.test(\"valued at the end of the as-of day\", function () { pm.expect(b.valuation.asOfDate).to.eql('2025-12-31T23:59:59Z'); });",
+									"pm.test(\"no stock means no value\", function () { pm.expect(b.valuation.lines).to.be.an('array').that.is.empty; pm.expect(b.valuation.totalValue).to.eql(0); pm.expect(b.valuation.totalQuantity).to.eql(0); });"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/inventory/valuation-report?administration_id={{administration_id}}&as_of=2025-12-31",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "GET inventory/valuation-report for a non-member administration",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('a non-member administration answers 404', function () { pm.response.to.have.status(404); });",
+									"pm.test('the refusal names an error', function () { pm.expect(pm.response.json()).to.have.property('error'); });"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/inventory/valuation-report?administration_id=newman-not-a-member-{{administration_id}}&as_of=2025-12-31",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "GET innovatiebox/scenario with related-party outsourcing",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('200 for a member', function () { pm.response.to.have.status(200); });",
+									"const b = pm.response.json();",
+									"pm.test(\"the 30% uplift is applied to own cost\", function () { pm.expect(b.numeratorBeforeUplift).to.eql(100); pm.expect(b.numeratorAfterUplift).to.eql(130); });",
+									"pm.test(\"the nexus fraction is 130/200\", function () { pm.expect(b.denominator).to.eql(200); pm.expect(b.totalRdCost).to.eql(200); pm.expect(b.nexusFractionUncapped).to.be.closeTo(0.65, 1e-9); pm.expect(b.nexusFractionApplied).to.be.closeTo(0.65, 1e-9); });"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/innovatiebox/scenario?own_rd_cost=100&uitbesteed_derden=0&uitbesteed_verbonden=100",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "GET innovatiebox/scenario caps the fraction at 1",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('200 for a member', function () { pm.response.to.have.status(200); });",
+									"const b = pm.response.json();",
+									"pm.test(\"own and third-party cost only give fraction 1\", function () { pm.expect(b.denominator).to.eql(150); pm.expect(b.nexusFractionApplied).to.eql(1); });"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/innovatiebox/scenario?own_rd_cost=100&uitbesteed_derden=50&uitbesteed_verbonden=0",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "GET innovatiebox/scenario with a negative cost",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('a negative cost answers 400', function () { pm.response.to.have.status(400); });",
+									"pm.test('the refusal names an error', function () { pm.expect(pm.response.json()).to.have.property('error'); });"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/innovatiebox/scenario?own_rd_cost=-1&uitbesteed_derden=0&uitbesteed_verbonden=0",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "GET innovatiebox/doorsnijdingsverbod for a member",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('200 for a member', function () { pm.response.to.have.status(200); });",
+									"const b = pm.response.json();",
+									"pm.test(\"no assets means no blocking finding\", function () { pm.expect(b.findings).to.be.an('array').that.is.empty; pm.expect(b.blocking).to.eql(false); pm.expect(b.total).to.eql(0); });"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/innovatiebox/doorsnijdingsverbod?administration_id={{administration_id}}&financialYear=2025",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "GET innovatiebox/export for a member",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('200 for a member', function () { pm.response.to.have.status(200); });",
+									"const b = pm.response.json();",
+									"pm.test(\"the SBR part is ready for the year\", function () { pm.expect(b.sbr.status).to.eql('READY_FOR_SBR'); pm.expect(b.sbr.identificerendePeriode).to.eql('2025'); pm.expect(b.sbr.administration).to.eql(pm.collectionVariables.get('administration_id')); pm.expect(b.sbr.gekozenMethode).to.eql('per_asset_afpelmethode'); });",
+									"pm.test(\"the PDF part carries the same instance and zero totals\", function () { pm.expect(b.pdf.instanceRef).to.eql(b.sbr.instanceRef); pm.expect(b.pdf.financialYear).to.eql(2025); pm.expect(b.pdf.totals.voordeel).to.eql(0); });"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/innovatiebox/export?administration_id={{administration_id}}&financialYear=2025",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "GET innovatiebox/aggregation without a year",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('a missing financialYear answers 400', function () { pm.response.to.have.status(400); });",
+									"pm.test('the refusal names an error', function () { pm.expect(pm.response.json()).to.have.property('error'); });"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/innovatiebox/aggregation?administration_id={{administration_id}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "GET leases/disclosure for a member",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('200 for a member', function () { pm.response.to.have.status(200); });",
+									"const b = pm.response.json();",
+									"pm.test(\"echoes period and administration\", function () { pm.expect(b.fiscalPeriod).to.eql('2025'); pm.expect(b.administrationId).to.eql(pm.collectionVariables.get('administration_id')); });",
+									"pm.test(\"the maturity analysis has all six buckets at zero\", function () { pm.expect(Object.keys(b.maturityAnalysis)).to.have.members(['lt1y','y1to2','y2to3','y3to4','y4to5','gt5y']); Object.values(b.maturityAnalysis).forEach(v => pm.expect(v).to.eql(0)); });",
+									"pm.test(\"ROU assets per class are zero\", function () { pm.expect(b.totalRouAssetByClass).to.have.all.keys('vehicle','real-estate','IT-hardware','machinery','other'); pm.expect(b.qualitativeNarrative).to.be.a('string').and.include('IFRS 16'); });"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/leases/disclosure?administration_id={{administration_id}}&fiscal_period=2025",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "GET leases/disclosure with an unknown format",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('an unknown format answers 400', function () { pm.response.to.have.status(400); });",
+									"pm.test('the refusal names an error', function () { pm.expect(pm.response.json()).to.have.property('error'); });"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/leases/disclosure?administration_id={{administration_id}}&fiscal_period=2025&format=xls",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Teardown",
+			"item": [
+				{
+					"name": "DELETE the AdministrationMembership",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/AdministrationMembership/{{membership_id}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"if (!pm.collectionVariables.get('membership_id')) { return; }",
+									"pm.test('the membership is removed', function () { pm.expect(pm.response.code).to.be.oneOf([200, 204]); });"
+								]
+							}
+						}
+					]
+				}
+			]
+		}
+	]
+}

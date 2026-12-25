@@ -60,7 +60,7 @@ final class GuardRegistrar {
 		$this->bindBcfSubmissionGuard(context: $context);
 		$this->bindSubsidieRepaymentGuard(context: $context);
 		$this->bindRateScheduleOverlapGuard(context: $context);
-		$this->bindOssPaymentReconciliation(context: $context);
+		$this->bindOssGuards(context: $context);
 		$this->bindIntercompanyEliminationGuard(context: $context);
 		$this->bindBudgetScenarioModifierGuard(context: $context);
 		$this->bindXbrlInstanceValidationGuard(context: $context);
@@ -299,6 +299,21 @@ final class GuardRegistrar {
 	}//end bindRateScheduleOverlapGuard()
 
 	/**
+	 * Bind the lifecycle guard tags of the OSS return, payment and registration.
+	 *
+	 * @param IRegistrationContext $context The registration context
+	 *
+	 * @return void
+	 *
+	 * @spec exclude Structural composition root, no functional requirement.
+	 */
+	private function bindOssGuards(IRegistrationContext $context): void {
+		$this->bindOssPaymentReconciliation(context: $context);
+		$this->bindOssRegistrationGuard(context: $context);
+		$this->bindOssReturnGuard(context: $context);
+	}//end bindOssGuards()
+
+	/**
 	 * Bind the `OCA\Shillinq\Service\OssPaymentReconciliation::canMarkPaid` lifecycle guard tag.
 	 *
 	 * @param IRegistrationContext $context The registration context
@@ -333,6 +348,63 @@ final class GuardRegistrar {
 			}
 		);
 	}//end bindOssPaymentReconciliation()
+
+	/**
+	 * Bind the `OssThresholdGuard::canEnableVoluntary` and `::canDeregister` lifecycle guard tags.
+	 *
+	 * @param IRegistrationContext $context The registration context
+	 *
+	 * @return void
+	 *
+	 * @spec exclude Structural composition root, no functional requirement.
+	 */
+	private function bindOssRegistrationGuard(IRegistrationContext $context): void {
+		// The OssRegistration.optInVoluntary and .deregister transitions name
+		// these exact literal tags; unregistered, saving them answered HTTP 500.
+		// OssRegistrationGuard is the single-array form over OssThresholdGuard.
+		$messages = [
+			'canEnableVoluntary' => 'A voluntary OSS registration needs an OSS identifier and an effective date.',
+			'canDeregister'      => 'A voluntary OSS registration cannot be deregistered before its lock-in period has ended.',
+		];
+		foreach ($messages as $method => $denyMessage) {
+			$context->registerService(
+				'OCA\\Shillinq\\Guard\\OssThresholdGuard::'.$method,
+				static function ($c) use ($method, $denyMessage): RegisterRequiresGuardAdapter {
+					return new RegisterRequiresGuardAdapter(
+						guard: $c->get(OssRegistrationGuard::class),
+						method: $method,
+						denyMessage: $denyMessage,
+						logger: $c->get(LoggerInterface::class),
+					);
+				}
+			);
+		}
+	}//end bindOssRegistrationGuard()
+
+	/**
+	 * Bind the `OCA\Shillinq\Service\OssReturnFormatter::canFinalize` lifecycle guard tag.
+	 *
+	 * @param IRegistrationContext $context The registration context
+	 *
+	 * @return void
+	 *
+	 * @spec exclude Structural composition root, no functional requirement.
+	 */
+	private function bindOssReturnGuard(IRegistrationContext $context): void {
+		// The OssReturn.submit transition names this exact literal tag; unregistered,
+		// submitting a return answered HTTP 500. OssReturnGuard is the single-array adapter.
+		$context->registerService(
+			'OCA\\Shillinq\\Service\\OssReturnFormatter::canFinalize',
+			static function ($c): RegisterRequiresGuardAdapter {
+				return new RegisterRequiresGuardAdapter(
+					guard: $c->get(OssReturnGuard::class),
+					method: 'canFinalize',
+					denyMessage: 'oss.registration.invalid: an OSS return can only be submitted with a valid, active OSS registration.',
+					logger: $c->get(LoggerInterface::class),
+				);
+			}
+		);
+	}//end bindOssReturnGuard()
 
 	/**
 	 * Bind the `OCA\Shillinq\Guard\IntercompanyEliminationGuard::requireReconciledPair` lifecycle guard tag.

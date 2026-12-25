@@ -43,6 +43,7 @@ use OCA\Shillinq\Service\UsageRatingCalculator;
 use OCA\Shillinq\Service\VATCalculationService;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
 use OCA\Shillinq\Tests\Unit\Service\Support\SeededVatTariffs;
+use OCA\Shillinq\Tests\Support\BacksObjectService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -55,6 +56,8 @@ use RuntimeException;
  * Recharged pass-through items on a drafted and posted invoice.
  */
 final class InvoiceGenerationRechargeTest extends TestCase {
+	use BacksObjectService;
+
 	use SeededVatTariffs;
 
 
@@ -121,8 +124,8 @@ final class InvoiceGenerationRechargeTest extends TestCase {
 		$this->service = new InvoiceGenerationService(
 			$appConfig,
 			$logger,
-			new RateCardResolver($container, $appConfig, $logger),
-			new RetainerResolver($container, $appConfig, $logger),
+			new RateCardResolver($this->objectServiceBackedBy($container), $appConfig, $logger),
+			new RetainerResolver($this->objectServiceBackedBy($container), $appConfig, $logger),
 			new BillingModelEngine(),
 			new InvoiceDeduplicationService($container, $appConfig, $logger),
 			$this->seededVat(),

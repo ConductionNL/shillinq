@@ -65,12 +65,13 @@ use OCA\Shillinq\Kernel\Contracts\CogsPosterServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\CommitmentCarryOverServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\CommitmentInvoicingInterface;
 use OCA\Shillinq\Kernel\Contracts\CommitmentLedgerInterface;
-use OCA\Shillinq\Kernel\Contracts\CommitmentMaterialisationServiceInterface;
-use OCA\Shillinq\Kernel\Contracts\ComplianceDeadlineCalendarServiceInterface;
+use OCA\Shillinq\Kernel\Contracts\CommitmentMaterialisationInterface;
+use OCA\Shillinq\Kernel\Contracts\ComplianceDeadlineCalendarInterface;
 use OCA\Shillinq\Kernel\Contracts\ComplianceExportServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\ComplianceServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\ConfirmationTokenServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\TokenConfirmationRunnerInterface;
+use OCA\Shillinq\Kernel\Contracts\TransactionSampleServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\ConflictDetectionServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\ConnectionReportServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\ContactCustomerResolverInterface;
@@ -96,6 +97,7 @@ use OCA\Shillinq\Kernel\Contracts\SisaAppendixInterface;
 use OCA\Shillinq\Kernel\Contracts\SmsReminderRunnerInterface;
 use OCA\Shillinq\Kernel\Contracts\SubscriptionCancellationServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\ContributionRaiseServiceInterface;
+use OCA\Shillinq\Kernel\Contracts\CouncilExportServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\CommercialActivityCostScanInterface;
 use OCA\Shillinq\Kernel\Contracts\CustomerBridgeMetricsServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\DBAVbarMonitorServiceInterface;
@@ -128,8 +130,8 @@ use OCA\Shillinq\Kernel\Contracts\FixedAssetDepreciationInterface;
 use OCA\Shillinq\Kernel\Contracts\FixedAssetDisposalServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\FluxServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\GlAccountSuggestionClientInterface;
-use OCA\Shillinq\Kernel\Contracts\GlLineAdministrationBackfillMigratorInterface;
-use OCA\Shillinq\Kernel\Contracts\GlLineFiscalYearBackfillMigratorInterface;
+use OCA\Shillinq\Kernel\Contracts\GlLineAdministrationBackfillInterface;
+use OCA\Shillinq\Kernel\Contracts\GlLineFiscalYearBackfillInterface;
 use OCA\Shillinq\Kernel\Contracts\GlLineResultStampsInterface;
 use OCA\Shillinq\Kernel\Contracts\GoodsReceiptNoteServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\GRIRClearingServiceInterface;
@@ -426,18 +428,20 @@ final class ContractRegistrar {
 		CommitmentCarryOverServiceInterface::class => CommitmentCarryOverService::class,
 		CommitmentInvoicingInterface::class => CommitmentInvoicing::class,
 		CommitmentLedgerInterface::class => CommitmentLedger::class,
-		CommitmentMaterialisationServiceInterface::class => CommitmentMaterialisationService::class,
-		ComplianceDeadlineCalendarServiceInterface::class => ComplianceDeadlineCalendarService::class,
+		CommitmentMaterialisationInterface::class => CommitmentMaterialisationService::class,
+		ComplianceDeadlineCalendarInterface::class => ComplianceDeadlineCalendarService::class,
 		ComplianceExportServiceInterface::class => ComplianceExportService::class,
 		ComplianceServiceInterface::class => ComplianceService::class,
 		ConfirmationTokenServiceInterface::class => ConfirmationTokenService::class,
 		TokenConfirmationRunnerInterface::class => TokenConfirmationRunner::class,
+		TransactionSampleServiceInterface::class => TransactionSampleService::class,
 		ConflictDetectionServiceInterface::class => ConflictDetectionService::class,
 		ConnectionReportServiceInterface::class => ConnectionReportService::class,
 		ContactCustomerResolverInterface::class => ContactCustomerResolver::class,
 		ContractCostRollupServiceInterface::class => ContractCostRollupService::class,
 		ContributionDeclineServiceInterface::class => ContributionDeclineService::class,
 		ContributionRaiseServiceInterface::class => ContributionRaiseService::class,
+		CouncilExportServiceInterface::class => CouncilExportService::class,
 		CommercialActivityCostScanInterface::class => CommercialActivityCostScan::class,
 		CustomerBridgeMetricsServiceInterface::class => CustomerBridgeMetricsService::class,
 		DBAVbarMonitorServiceInterface::class => DBAVbarMonitorService::class,
@@ -476,8 +480,8 @@ final class ContractRegistrar {
 		FluxServiceInterface::class => FluxService::class,
 		FxRateFeedStatusInterface::class => FxRateFeedStatus::class,
 		GlAccountSuggestionClientInterface::class => GlAccountSuggestionClient::class,
-		GlLineAdministrationBackfillMigratorInterface::class => GlLineAdministrationBackfillMigrator::class,
-		GlLineFiscalYearBackfillMigratorInterface::class => GlLineFiscalYearBackfillMigrator::class,
+		GlLineAdministrationBackfillInterface::class => GlLineAdministrationBackfillMigrator::class,
+		GlLineFiscalYearBackfillInterface::class => GlLineFiscalYearBackfillMigrator::class,
 		GlLineResultStampsInterface::class => GlLineResultStamps::class,
 		GoodsReceiptNoteServiceInterface::class => GoodsReceiptNoteService::class,
 		GrantSettlementInterface::class => GrantSettlement::class,

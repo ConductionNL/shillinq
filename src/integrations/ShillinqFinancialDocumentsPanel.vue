@@ -36,7 +36,11 @@
 				</NcButton>
 			</div>
 
-			<p v-if="raiseNotice" class="shillinq-leaf__notice" role="status" data-testid="shillinq-raise-leges-notice">
+			<p
+				v-if="raiseNotice"
+				class="shillinq-leaf__notice"
+				role="status"
+				data-testid="shillinq-raise-leges-notice">
 				{{ raiseNotice }}
 			</p>
 
@@ -127,7 +131,9 @@
 						:data-testid="`shillinq-financial-document-description-${row.id}`">
 						{{ row.description }}
 					</p>
-					<p v-if="!row.restricted && dueLine(row)" class="shillinq-leaf__due">
+					<p
+						v-if="!row.restricted && dueLine(row)"
+						class="shillinq-leaf__due">
 						{{ dueLine(row) }}
 					</p>
 
@@ -288,9 +294,24 @@ export const ALL_ACTIONS = [
  * states they apply to, and the grant that must be exactly true.
  */
 const ROW_ACTS = [
-	{ kind: 'invoice', states: ['outstanding'], grant: 'requestPayment', acts: ['request-payment'] },
-	{ kind: 'invoice', states: ['outstanding', 'paid'], grant: 'creditInvoice', acts: ['credit-invoice'] },
-	{ kind: 'payment-request', states: ['outstanding'], grant: 'administerPayments', acts: ['send-link', 'record-payment'] },
+	{
+		kind: 'invoice',
+		states: ['outstanding'],
+		grant: 'requestPayment',
+		acts: ['request-payment'],
+	},
+	{
+		kind: 'invoice',
+		states: ['outstanding', 'paid'],
+		grant: 'creditInvoice',
+		acts: ['credit-invoice'],
+	},
+	{
+		kind: 'payment-request',
+		states: ['outstanding'],
+		grant: 'administerPayments',
+		acts: ['send-link', 'record-payment'],
+	},
 ]
 
 /**
@@ -308,10 +329,12 @@ export function actsForRow(row, acts, allowed) {
 	if (!row || row.restricted === true) {
 		return []
 	}
-	return ROW_ACTS
-		.filter((rule) => rule.kind === row.kind
+	return ROW_ACTS.filter(
+		(rule) =>
+			rule.kind === row.kind
 			&& rule.states.includes(row.paymentState)
-			&& acts[rule.grant] === true)
+			&& acts[rule.grant] === true,
+	)
 		.flatMap((rule) => rule.acts)
 		.filter((act) => allowed.includes(act))
 }
@@ -426,11 +449,15 @@ export default {
 			if (this.legesAmount === '') {
 				return false
 			}
-			return this.rows.some((row) => row.kind === 'payment-request'
-				&& row.requestType === 'leges'
-				&& row.paymentState === 'outstanding') === false
+			return (
+				this.rows.some(
+					(row) =>
+						row.kind === 'payment-request'
+						&& row.requestType === 'leges'
+						&& row.paymentState === 'outstanding',
+				) === false
+			)
 		},
-
 
 		/** @spec openspec/changes/archive/2026-11-24-financial-documents-on-any-object/specs/financial-documents-on-any-object/spec.md (REQ-FDO-003) */
 		newQuoteLabel() {
@@ -579,10 +606,8 @@ export default {
 					this.acts = { ...this.acts, ...(envelope.acts || {}) }
 					this.fee = envelope.fee || null
 				},
-				failedText: () => t(
-					'shillinq',
-					'The financial documents could not be read.',
-				),
+				failedText: () =>
+					t('shillinq', 'The financial documents could not be read.'),
 			})
 		},
 
@@ -892,7 +917,6 @@ export default {
 				this.busyId = ''
 			}
 		},
-
 	},
 }
 </script>

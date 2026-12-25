@@ -1,6 +1,20 @@
 OC.L10N.register(
     "shillinq",
     {
+        "Date field for the period": "Dátummező az időszakhoz",
+        "None: the widget does not follow the period": "Nincs: a widget nem követi az időszakot",
+        "Report a bug": "Hiba bejelentése",
+        "Edit": "Szerkesztés",
+        "Copy": "Másolás",
+        "The administrator has not set a start date field.": "A rendszergazda nem állított be kezdési dátum mezőt.",
+        "Starts {weekday}": "Kezd: {weekday}",
+        "Selection": "Kiválasztás",
+        "People by filter": "Személyek szűrő szerint",
+        "New colleagues": "Új kollégák",
+        "Started in the last (days, 1–90)": "Az elmúlt (nap, 1–90) során kezdtek",
+        "Starts within (days, 0–30)": "A következő (nap, 0–30) során kezdenek",
+        "Must be between {min} and {max}": "{min} és {max} között kell lennie",
+        "__nextcloud-vue-l10n__": "1",
         "Action": "Művelet",
         "Created": "Létrehozva",
         "Date": "Dátum",
@@ -1594,7 +1608,18 @@ OC.L10N.register(
         "_{date} {person}: {hours} hour_::_{date} {person}: {hours} hours_": ["{date} {person}: {hours} óra","{date} {person}: {hours} óra"],
         "_{date} {person}: {hours} hour at EUR {rate}, EUR {amount}_::_{date} {person}: {hours} hours at EUR {rate}, EUR {amount}_": ["{date} {person}: {hours} óra EUR {rate} áron, EUR {amount}","{date} {person}: {hours} óra EUR {rate} áron, EUR {amount}"],
         "Accepted lines": "Elfogadott sorok",
-        "Accrual Amount": "Elhatárolt összeg"
+        "Accrual Amount": "Elhatárolt összeg",
+        "The return is submitted.": "A bevallás benyújtva.",
+        "The return is a draft again.": "A bevallás ismét piszkozat.",
+        "The confirmation is recorded.": "A visszaigazolás rögzítve.",
+        "The return is final.": "A bevallás végleges.",
+        "Submit": "Benyújtás",
+        "Record confirmation": "Visszaigazolás rögzítése",
+        "Finalize": "Véglegesítés",
+        "Run the checks and file the return. A failing check or a missing filing connection is named and the return stays a draft.": "Futtassa az ellenőrzéseket, és nyújtsa be a bevallást. A sikertelen ellenőrzés vagy a hiányzó beküldési kapcsolat meg van nevezve, és a bevallás piszkozat marad.",
+        "Make the submitted return a draft again and rebuild its lines from the books.": "Tegye a benyújtott bevallást ismét piszkozattá, és építse újra a sorait a könyvelésből.",
+        "Record that the Belastingdienst confirmed receipt.": "Rögzítse, hogy a Belastingdienst visszaigazolta az átvételt.",
+        "Make the confirmed return final; it can no longer be changed.": "Véglegesítse a visszaigazolt bevallást; ezután már nem módosítható."
     },
     "nplurals=2; plural=(n != 1);"
 )

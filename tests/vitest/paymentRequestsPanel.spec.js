@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * Copyright (C) 2026 Conduction B.V.
  *
@@ -27,7 +27,12 @@ const HOST = { register: 'dossiq', schema: 'case', objectId: 'c-1' }
  */
 function panel(props = HOST) {
 	const component = ShillinqPaymentRequestsPanel
-	const vm = { $props: { integrationContext: {}, ...props }, ...props, onHeader: null, onSummary: null }
+	const vm = {
+		$props: { integrationContext: {}, ...props },
+		...props,
+		onHeader: null,
+		onSummary: null,
+	}
 	Object.assign(vm, component.data.call(vm))
 	const parts = [...component.mixins, component]
 	for (const part of parts) {
@@ -35,13 +40,23 @@ function panel(props = HOST) {
 			vm[name] = fn.bind(vm)
 		}
 		for (const [name, getter] of Object.entries(part.computed || {})) {
-			Object.defineProperty(vm, name, { get: () => getter.call(vm), configurable: true })
+			Object.defineProperty(vm, name, {
+				get: () => getter.call(vm),
+				configurable: true,
+			})
 		}
 	}
 	return vm
 }
 
-const requestP1 = { id: 'p-1', amount: 85, currency: 'EUR', state: 'outstanding', dueAt: '2026-12-01T00:00:00Z', description: 'Leges' }
+const requestP1 = {
+	id: 'p-1',
+	amount: 85,
+	currency: 'EUR',
+	state: 'outstanding',
+	dueAt: '2026-12-01T00:00:00Z',
+	description: 'Leges',
+}
 
 describe('payment requests panel', () => {
 	beforeEach(() => {
@@ -49,16 +64,22 @@ describe('payment requests panel', () => {
 	})
 
 	it('reads the requests and the published fee off the host object', async () => {
-		const get = vi.spyOn(axios, 'get').mockResolvedValue({ data: { items: [requestP1], fee: { amount: 25, currency: 'EUR' } } })
+		const get = vi.spyOn(axios, 'get').mockResolvedValue({
+			data: { items: [requestP1], fee: { amount: 25, currency: 'EUR' } },
+		})
 		const vm = panel()
 
 		await vm.load()
 
-		expect(get).toHaveBeenCalledWith('/index.php/apps/openregister/api/objects/dossiq/case/c-1/integrations/shillinq-payment-requests')
+		expect(get).toHaveBeenCalledWith(
+			'/index.php/apps/openregister/api/objects/dossiq/case/c-1/integrations/shillinq-payment-requests',
+		)
 		expect(vm.requests).toEqual([requestP1])
 		expect(vm.loading).toBe(false)
 		expect(vm.error).toBe('')
-		expect(vm.feeLine).toBe(`Published fee for this record: ${formatAmount(25, 'EUR')}`)
+		expect(vm.feeLine).toBe(
+			`Published fee for this record: ${formatAmount(25, 'EUR')}`,
+		)
 	})
 
 	it('treats an envelope without items as no requests and no fee', async () => {
@@ -103,8 +124,12 @@ describe('payment requests panel', () => {
 	it('reports the counted-in state over the stored one, and the due date', () => {
 		const vm = panel()
 
-		expect(vm.stateOf({ state: 'outstanding', reported: { state: 'paid' } })).toBe('paid')
-		expect(vm.stateOf({ state: 'outstanding', reported: {} })).toBe('outstanding')
+		expect(
+			vm.stateOf({ state: 'outstanding', reported: { state: 'paid' } }),
+		).toBe('paid')
+		expect(vm.stateOf({ state: 'outstanding', reported: {} })).toBe(
+			'outstanding',
+		)
 		expect(vm.stateOf({})).toBe('')
 		expect(vm.dueLine(requestP1)).toBe('Due 2026-12-01')
 		expect(vm.dueLine({})).toBe('')
@@ -118,26 +143,38 @@ describe('payment requests panel', () => {
 		const report = vm.leafReport
 
 		expect(report.count).toBe(2)
-		expect(report.emptyLabel).toBe('Nobody has been asked to pay anything on this record yet.')
+		expect(report.emptyLabel).toBe(
+			'Nobody has been asked to pay anything on this record yet.',
+		)
 		expect(report.rows).toEqual([
-			{ label: `${formatAmount(85, 'EUR')} · outstanding`, icon: 'CashMultiple' },
+			{
+				label: `${formatAmount(85, 'EUR')} · outstanding`,
+				icon: 'CashMultiple',
+			},
 			{ label: 'cancelled', icon: 'CashMultiple' },
 		])
 	})
 
 	it('sends the payment link and says it went out', async () => {
-		const post = vi.spyOn(axios, 'post').mockResolvedValue({ data: { sent: true } })
+		const post = vi
+			.spyOn(axios, 'post')
+			.mockResolvedValue({ data: { sent: true } })
 		const vm = panel()
 
 		await vm.send(requestP1)
 
-		expect(post).toHaveBeenCalledWith('/index.php/apps/shillinq/api/payment-requests/p-1/send', {})
+		expect(post).toHaveBeenCalledWith(
+			'/index.php/apps/shillinq/api/payment-requests/p-1/send',
+			{},
+		)
 		expect(vm.notices['p-1']).toBe('The payment link went out to the debtor.')
 		expect(vm.busyId).toBe('')
 	})
 
-	it('shows the server\'s words when sending is refused', async () => {
-		vi.spyOn(axios, 'post').mockRejectedValue({ response: { data: { error: 'You may not administer payments.' } } })
+	it("shows the server's words when sending is refused", async () => {
+		vi.spyOn(axios, 'post').mockRejectedValue({
+			response: { data: { error: 'You may not administer payments.' } },
+		})
 		const vm = panel()
 
 		await vm.send(requestP1)
@@ -152,7 +189,11 @@ describe('payment requests panel', () => {
 
 		vm.openSettle(requestP1)
 		expect(vm.settleFor).toBe('p-1')
-		expect(vm.settleForm).toEqual({ method: 'pin', settlementReference: '', reason: '' })
+		expect(vm.settleForm).toEqual({
+			method: 'pin',
+			settlementReference: '',
+			reason: '',
+		})
 
 		vm.closeSettle()
 		expect(vm.settleFor).toBe('')
@@ -160,7 +201,9 @@ describe('payment requests panel', () => {
 
 	it('records the payment for the whole request, closes the form and reads again', async () => {
 		const post = vi.spyOn(axios, 'post').mockResolvedValue({ data: {} })
-		const get = vi.spyOn(axios, 'get').mockResolvedValue({ data: { items: [{ ...requestP1, state: 'paid' }] } })
+		const get = vi.spyOn(axios, 'get').mockResolvedValue({
+			data: { items: [{ ...requestP1, state: 'paid' }] },
+		})
 		const vm = panel()
 		vm.openSettle(requestP1)
 		vm.settleForm.method = 'waived'
@@ -168,12 +211,15 @@ describe('payment requests panel', () => {
 
 		await vm.settle(requestP1)
 
-		expect(post).toHaveBeenCalledWith('/index.php/apps/shillinq/api/payment-requests/p-1/settle', {
-			method: 'waived',
-			settlementReference: '',
-			amount: 0,
-			reason: 'Hardheidsclausule',
-		})
+		expect(post).toHaveBeenCalledWith(
+			'/index.php/apps/shillinq/api/payment-requests/p-1/settle',
+			{
+				method: 'waived',
+				settlementReference: '',
+				amount: 0,
+				reason: 'Hardheidsclausule',
+			},
+		)
 		expect(vm.settleFor).toBe('')
 		expect(vm.notices['p-1']).toBe('The payment is on the record.')
 		expect(get).toHaveBeenCalledTimes(1)
@@ -196,6 +242,12 @@ describe('payment requests panel', () => {
 	})
 
 	it('offers the five ways money can arrive, pin first', () => {
-		expect(panel().settlementMethods.map((option) => option.value)).toEqual(['pin', 'cash', 'bank-transfer', 'waived', 'other'])
+		expect(panel().settlementMethods.map((option) => option.value)).toEqual([
+			'pin',
+			'cash',
+			'bank-transfer',
+			'waived',
+			'other',
+		])
 	})
 })

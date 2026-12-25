@@ -14,7 +14,6 @@ This specification defines the requirements for bookkeeping accounts payable cor
 
 ## Requirements
 
-@e2e exclude pure backend/schema: AP register declarations, schema constraints, SEPA XML generation — not browser-testable
 
 ### REQ-AP-001: Accounts payable SHALL be declared as `Payee` + `APTransaction` + `DunningNotice` registers, not duplicates of GL
 
@@ -39,6 +38,7 @@ capability ships internal AP posting + dunning + aging. Manual vendor invoice
 upload (PDF/attachment) is the T2 intake path.
 
 #### Scenario: Reviewer confirms no parallel AP table
+@e2e exclude a static register/schema or code-shape rule with no runtime behaviour in the page
 
 - **GIVEN** the shillinq codebase
 - **WHEN** scanned for `lib/Db/` Mapper classes naming `ap_transaction`,
@@ -46,6 +46,7 @@ upload (PDF/attachment) is the T2 intake path.
 - **THEN** no such classes SHALL exist.
 
 #### Scenario: GLLine sub-ledger ref resolves to a real APTransaction
+@e2e exclude a static register/schema or code-shape rule with no runtime behaviour in the page
 
 - **GIVEN** T2 is live and `APTransaction INV-V-2026-0001` is posted
 - **WHEN** the materialised `GLLine` is inspected
@@ -83,6 +84,8 @@ Schema.org annotation: `schema:Organization`.
 - **GIVEN** the schema
 - **WHEN** `{vendorNumber:"V-001", name:"Leverancier BV", paymentTermDays:30, administrationId:"adm-1", lifecycleState:"active"}` is saved
 - **THEN** validation MUST pass.
+
+@e2e exclude covered by tests/Unit/Scenario/BookkeepingSchemaScenariosTest.php::testMinimalVendorIsAccepted (phpunit)
 
 #### Scenario: Vendor IBAN is validated for Dutch format
 
@@ -127,6 +130,8 @@ Schema.org annotation: `schema:Invoice`.
   in the same administration
 - **THEN** the save MUST fail with a "duplicate invoice number" uniqueness error.
 
+@e2e exclude covered by tests/Unit/Lifecycle/APGuardTest.php::testReceiveDeniedOnDuplicateInvoiceNumber (phpunit)
+
 ### REQ-AP-004: `APTransaction` SHALL declare a declarative draft → issued → paid lifecycle with dunning-driven overdue branch
 
 `APTransaction` MUST declare an `x-openregister-lifecycle` block with:
@@ -160,6 +165,7 @@ not a shillinq `*Job` PHP class).
   transaction.
 
 #### Scenario: Overdue transition fires automatically
+@e2e exclude a background job, listener or scheduled run with no screen of its own
 
 - **GIVEN** an `issued` AP invoice with `dueDate: 2026-04-30` and no payment
   match
@@ -168,6 +174,7 @@ not a shillinq `*Job` PHP class).
   dunning schedule MUST start.
 
 #### Scenario: Write-off materialises a compensating GL posting
+@e2e exclude covered by tests/Unit/Service/DunningRunServiceTest.php::testWriteOffMaterialisesBalancedGlPosting (phpunit)
 
 - **GIVEN** an `overdue` invoice for €1 000 declared uncollectible/abated
 - **WHEN** an actor in role `controller` transitions to `written-off`
@@ -201,6 +208,7 @@ ADR-031's exception path applies: a single-method `OCA\Shillinq\Lifecycle\APGuar
 MAY ship, documented as a temporary fallback pending OR's extension stabilisation.
 
 #### Scenario: Dunning schedule follows OR policy configuration
+@e2e exclude a background job, listener or scheduled run with no screen of its own
 
 - **GIVEN** an `overdue` AP invoice and an OR dunning-workflow policy configured
   for reminder-1 at +14 days
@@ -365,6 +373,7 @@ Seed data is idempotent — re-importing via `ConfigurationService::importFromAp
 with `force: false` MUST skip existing objects matched by slug.
 
 #### Scenario: Seed data loads on app install
+@e2e exclude a repair step or migration run at install/upgrade, no screen
 
 - **GIVEN** a fresh Nextcloud instance with shillinq installed
 - **WHEN** the repair step runs `ConfigurationService::importFromApp('shillinq', ...)`
@@ -395,12 +404,16 @@ intermediary/correspondent banks) are out of scope — a future capability; the
 - **WHEN** `{vendorNumber:"V-010", name:"Jan de Vries", payeeType:"freelancer", paymentTermDays:14, administrationId:"adm-1", lifecycleState:"active"}` is saved
 - **THEN** validation MUST pass.
 
+@e2e exclude covered by tests/Unit/Scenario/SchemaAcceptanceScenariosTest.php::testAFreelancerPayeeValidates (phpunit)
+
 #### Scenario: bankAccount object and folded financial fields validate
 
 - **GIVEN** a `Payee` with `bankAccount:{iban:"NL00BANK0123456789", bic:"<BANKNL2A>", accountHolderName:"Jan de Vries"}`, top-level `creditLimit:5000` and `apBalance:1250`
 - **WHEN** the record is saved
 - **THEN** validation MUST pass and the `bankAccount` object plus both top-level financial fields persist
 - **AND** no separate top-level `iban`, `bic`, or `swift` field is required or present.
+
+@e2e exclude covered by tests/Unit/Scenario/SchemaAcceptanceScenariosTest.php::testAPayeeBankAccountObjectAndFoldedFinancialFieldsValidate (phpunit)
 
 ### Requirement: REQ-AP-013: A `PaymentRun` schema SHALL declare a batch of approved Payee payments with a declarative lifecycle
 
@@ -415,6 +428,7 @@ ADR-031). It SHALL carry `runNumber`, `administrationId`, `executionDate`,
 `schema:PaymentService`.
 
 #### Scenario: PaymentRun lifecycle enforces approval before export
+@e2e exclude covered by tests/Unit/Scenario/SchemaShapeScenariosTest.php::testAPaymentRunIsApprovedBeforeItCanBeExported (phpunit)
 
 - **GIVEN** a `PaymentRun` in state `draft`
 - **WHEN** a `draft → exported` transition is attempted
@@ -441,6 +455,7 @@ the consolidated module's own pages replace them. This uses the
 per-leaf route registration is added.
 
 #### Scenario: Single AP group with clean labels
+@e2e exclude covered by tests/Unit/Scenario/AccountsPayableNavigationScenariosTest.php::testNavigationShowsOneApGroupWithCleanLabelsAndNoLegacyLeaves (phpunit)
 
 - **WHEN** an operator opens the Bookkeeping menu
 - **THEN** exactly one "Accounts Payable" group is shown (no "(T2)" suffix)
@@ -448,6 +463,7 @@ per-leaf route registration is added.
 - **AND** no legacy `Vendors` / `AccountsPayable` / `APAging` / `PaymentRuns` base leaves appear.
 
 #### Scenario: Orphaned legacy AP page definitions removed
+@e2e exclude a static register/schema or code-shape rule with no runtime behaviour in the page
 
 - **WHEN** `src/manifest.json` is inspected after this change
 - **THEN** the legacy `Vendors`, `AccountsPayable`, `APAging`, and `PaymentRuns` page definitions are absent
@@ -508,6 +524,7 @@ No existing notification rule SHALL be clobbered (the schema declared none befor
   notification in the background, and a click opens the resolved AP invoice deeplink
 
 #### Scenario: Overdue sweep notifies on unpaid past-due invoices
+@e2e exclude a background job, listener or scheduled run with no screen of its own
 
 - **WHEN** the daily `overdue` scheduled rule (`intervalSec 86400`) runs and an `APTransaction`
   has `dueDate` before now and `state` not in `[paid, written-off, voided]`

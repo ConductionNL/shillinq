@@ -46,9 +46,9 @@ class PaymentRunProposalServiceTest extends TestCase {
 	 *
 	 * @return PaymentRunProposalService
 	 */
-	private function service(): PaymentRunProposalService {
+	private function service(?array $records=null): PaymentRunProposalService {
 		$this->saved = [];
-		$store = new InMemoryObjectServiceStub(PaymentRunFixture::records(), $this->saved);
+		$store = new InMemoryObjectServiceStub($records ?? PaymentRunFixture::records(), $this->saved);
 		$settings = $this->createMock(RegisterLocation::class);
 		$settings->method('getRegisterSlug')->willReturn('shillinq');
 
@@ -82,10 +82,12 @@ class PaymentRunProposalServiceTest extends TestCase {
 	public function testAProposalPaysWhatIsDueAndNamesWhatItLeftOut(): void {
 		$result = $this->service()->propose(
 			administrationId: PaymentRunFixture::ADMIN,
-			dueOnOrBefore: '2026-10-01',
-			debtorAccountIban: 'NL91ABNA0417164300',
-			executionDate: '2026-09-30',
-			lineDates: PaymentRunProposalService::DATES_RUN
+			terms: [
+				'dueOnOrBefore' => '2026-10-01',
+				'debtorAccountIban' => 'NL91ABNA0417164300',
+				'executionDate' => '2026-09-30',
+				'lineDates' => PaymentRunProposalService::DATES_RUN,
+			]
 		);
 
 		$run = $result['paymentRun'];
@@ -118,6 +120,38 @@ class PaymentRunProposalServiceTest extends TestCase {
 	}//end testAProposalPaysWhatIsDueAndNamesWhatItLeftOut()
 
 	/**
+	 * An invoice an exported run already paid in full is skipped, not proposed again as a line of nothing.
+	 *
+	 * @return void
+	 */
+	public function testAnInvoicePaidOutInFullIsSkippedNotProposedAtZero(): void {
+		$records = PaymentRunFixture::records();
+		$records['PaymentRun'][] = [
+			'id' => 'pr-exported', 'runNumber' => 'PR-2026-002', 'administrationId' => PaymentRunFixture::ADMIN, 'executionDate' => '2026-09-26',
+			'debtorAccountIban' => 'NL91ABNA0417164300', 'status' => 'exported', 'lifecycleState' => 'exported', 'totalAmount' => 1815.0,
+			'paymentLines' => [
+				['payeeId' => 'payee-drukkerij', 'creditorIban' => 'NL20INGB0001234567', 'amount' => 1815.0, 'apTransactionRef' => 'ap-0412'],
+			],
+		];
+
+		$result = $this->service($records)->propose(
+			administrationId: PaymentRunFixture::ADMIN,
+			terms: [
+				'dueOnOrBefore' => '2026-10-01',
+				'debtorAccountIban' => 'NL91ABNA0417164300',
+				'executionDate' => '2026-09-30',
+				'lineDates' => PaymentRunProposalService::DATES_RUN,
+			]
+		);
+
+		$refs = array_column($result['paymentRun']['paymentLines'], 'apTransactionRef');
+		$this->assertSame(['ap-part'], $refs);
+		$this->assertSame(600.0, $result['paymentRun']['totalAmount']);
+		$this->assertSame('already-on-run', $this->skippedReasons($result)['2026-0412']);
+
+	}//end testAnInvoicePaidOutInFullIsSkippedNotProposedAtZero()
+
+	/**
 	 * The written run is what the register accepts.
 	 *
 	 * @return void
@@ -125,10 +159,12 @@ class PaymentRunProposalServiceTest extends TestCase {
 	public function testTheProposedRunValidatesAgainstTheRegister(): void {
 		$result = $this->service()->propose(
 			administrationId: PaymentRunFixture::ADMIN,
-			dueOnOrBefore: '2026-10-01',
-			debtorAccountIban: 'NL91ABNA0417164300',
-			executionDate: '2026-09-30',
-			lineDates: PaymentRunProposalService::DATES_DUE
+			terms: [
+				'dueOnOrBefore' => '2026-10-01',
+				'debtorAccountIban' => 'NL91ABNA0417164300',
+				'executionDate' => '2026-09-30',
+				'lineDates' => PaymentRunProposalService::DATES_DUE,
+			]
 		);
 
 		$this->assertCount(1, $this->saved);
@@ -148,10 +184,12 @@ class PaymentRunProposalServiceTest extends TestCase {
 	public function testPayOnTheDueDateSetsEachLinesDate(): void {
 		$result = $this->service()->propose(
 			administrationId: PaymentRunFixture::ADMIN,
-			dueOnOrBefore: '2026-10-01',
-			debtorAccountIban: 'NL91ABNA0417164300',
-			executionDate: '2026-09-30',
-			lineDates: PaymentRunProposalService::DATES_DUE
+			terms: [
+				'dueOnOrBefore' => '2026-10-01',
+				'debtorAccountIban' => 'NL91ABNA0417164300',
+				'executionDate' => '2026-09-30',
+				'lineDates' => PaymentRunProposalService::DATES_DUE,
+			]
 		);
 
 		$byRef = array_column($result['paymentRun']['paymentLines'], null, 'apTransactionRef');
@@ -168,10 +206,12 @@ class PaymentRunProposalServiceTest extends TestCase {
 	public function testNothingDueWritesNoRun(): void {
 		$result = $this->service()->propose(
 			administrationId: PaymentRunFixture::ADMIN,
-			dueOnOrBefore: '2026-08-01',
-			debtorAccountIban: 'NL91ABNA0417164300',
-			executionDate: '2026-08-01',
-			lineDates: PaymentRunProposalService::DATES_RUN
+			terms: [
+				'dueOnOrBefore' => '2026-08-01',
+				'debtorAccountIban' => 'NL91ABNA0417164300',
+				'executionDate' => '2026-08-01',
+				'lineDates' => PaymentRunProposalService::DATES_RUN,
+			]
 		);
 
 		$this->assertNull($result['paymentRun']);
@@ -197,10 +237,12 @@ class PaymentRunProposalServiceTest extends TestCase {
 		foreach ($cases as [$due, $execution, $dates]) {
 			$result = $this->service()->propose(
 				administrationId: PaymentRunFixture::ADMIN,
-				dueOnOrBefore: $due,
-				debtorAccountIban: 'NL91ABNA0417164300',
-				executionDate: $execution,
-				lineDates: $dates
+				terms: [
+					'dueOnOrBefore' => $due,
+					'debtorAccountIban' => 'NL91ABNA0417164300',
+					'executionDate' => $execution,
+					'lineDates' => $dates,
+				]
 			);
 			$actual[$due.'|'.$execution.'|'.$dates] = ['result' => $result, 'saved' => $this->saved];
 		}

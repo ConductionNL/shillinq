@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * Copyright (C) 2026 Conduction B.V.
  *
@@ -31,7 +31,11 @@ export async function fetchAdministrationContext() {
  * @return {string}
  */
 export function administrationLabel(administration) {
-	return administration.name || administration.administrationCode || administration.administrationId
+	return (
+		administration.name
+		|| administration.administrationCode
+		|| administration.administrationId
+	)
 }
 
 /**

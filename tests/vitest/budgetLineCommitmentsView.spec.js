@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * Copyright (C) 2026 Conduction B.V.
  *
@@ -26,11 +26,10 @@ vi.mock('@nextcloud/vue', () => {
 		name,
 		props: ['name', 'description', 'size'],
 		render() {
-			return h(
-				tag,
-				{ 'data-stub': name, 'data-name': this.name },
-				[this.description, this.$slots.default?.()],
-			)
+			return h(tag, { 'data-stub': name, 'data-name': this.name }, [
+				this.description,
+				this.$slots.default?.(),
+			])
 		},
 	})
 	return {
@@ -40,9 +39,8 @@ vi.mock('@nextcloud/vue', () => {
 	}
 })
 
-const { default: Commitments } = await import(
-	'../../src/views/BudgetLineCommitments.vue'
-)
+const { default: Commitments } =
+	await import('../../src/views/BudgetLineCommitments.vue')
 
 const t = (app, text) => text
 
@@ -126,7 +124,15 @@ describe('BudgetLineCommitments rendering', () => {
 	it('renders a dash for every missing coding dimension', async () => {
 		const html = await render({
 			loading: false,
-			rows: [{ key: 'k', programme: '', cost_centre: '', financial_year: null, general_ledger_account: '' }],
+			rows: [
+				{
+					key: 'k',
+					programme: '',
+					cost_centre: '',
+					financial_year: null,
+					general_ledger_account: '',
+				},
+			],
 		})
 
 		expect(html.match(/—/g).length).toBeGreaterThanOrEqual(4)
@@ -145,7 +151,11 @@ describe('BudgetLineCommitments rendering', () => {
 			expandedKey: ROW.key,
 			drilldownLoading: true,
 		})
-		const empty = await render({ loading: false, rows: [ROW], expandedKey: ROW.key })
+		const empty = await render({
+			loading: false,
+			rows: [ROW],
+			expandedKey: ROW.key,
+		})
 		const filled = await render({
 			loading: false,
 			rows: [ROW],
@@ -155,10 +165,16 @@ describe('BudgetLineCommitments rendering', () => {
 				{ id: 'c2', commitment: 'PO-2', amount_excl_vat: 15000 },
 			],
 		})
-		const collapsed = await render({ loading: false, rows: [ROW], drilldownItems: [{ id: 'c1' }] })
+		const collapsed = await render({
+			loading: false,
+			rows: [ROW],
+			drilldownItems: [{ id: 'c1' }],
+		})
 
 		expect(loading).toContain('budget-line-commitments__drilldown-row')
-		expect(loading).not.toContain('No underlying commitments found for this line.')
+		expect(loading).not.toContain(
+			'No underlying commitments found for this line.',
+		)
 		expect(empty).toContain('No underlying commitments found for this line.')
 		expect(filled).toContain('data-testid="budget-line-drilldown"')
 		expect(filled).toContain('PO-1')
@@ -179,7 +195,7 @@ describe('BudgetLineCommitments rendering', () => {
 })
 
 describe('BudgetLineCommitments administration', () => {
-	it('asks the server for the active administration\'s lines, naming none itself', async () => {
+	it("asks the server for the active administration's lines, naming none itself", async () => {
 		http.get.mockResolvedValue({ data: [] })
 
 		await context().loadRows()

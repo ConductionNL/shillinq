@@ -157,20 +157,23 @@ class StatementCalculator {
 	 * @spec openspec/changes/archive/2026-11-24-reporting-financial-statements
 	 */
 	public function resultsBetween(string $administrationId, string $from, string $to): array {
-		$sums = $this->sumPerAccount(administrationId: $administrationId, class: 'pnl', from: $from, to: $to);
+		$sums = $this->sumPerAccount(administrationId: $administrationId, window: ['class' => 'pnl', 'from' => $from, 'to' => $to]);
 
 		$sections = ['revenue' => [], 'expense' => []];
 		foreach ($sums as $number => $signed) {
 			// Numeric account numbers come back from array keys as int.
 			$account = (string)$number;
 			$type = $this->accountType(administrationId: $administrationId, account: $account);
-			$section = $this->section(types: self::PNL_TYPES, type: $type, bySign: ['revenue', 'expense'], signed: $signed);
+			$section = $this->section(
+				layout: ['types' => self::PNL_TYPES, 'bySign' => ['revenue', 'expense']],
+				account: ['type' => $type, 'signed' => $signed]
+			);
 			$amount = $signed;
 			if ($section === 'expense') {
 				$amount = -$signed;
 			}
 
-			$sections[$section][] = $this->row(administrationId: $administrationId, account: $account, amount: $amount, from: $from, to: $to);
+			$sections[$section][] = $this->row(administrationId: $administrationId, account: $account, amount: $amount, range: ['from' => $from, 'to' => $to]);
 		}
 
 		$revenue = $this->total(rows: $sections['revenue']);
@@ -210,21 +213,7 @@ class StatementCalculator {
 	 */
 	public function balancesAsOf(string $administrationId, string $asOf): array {
 		$yearStart = $this->fiscalYearStart(administrationId: $administrationId, asOf: $asOf);
-		$sums = $this->sumPerAccount(administrationId: $administrationId, class: 'balance', from: '', to: $asOf);
-
-		$sections = ['assets' => [], 'liabilities' => [], 'equity' => []];
-		foreach ($sums as $number => $signed) {
-			// Numeric account numbers come back from array keys as int.
-			$account = (string)$number;
-			$type = $this->accountType(administrationId: $administrationId, account: $account);
-			$section = $this->section(types: self::BALANCE_TYPES, type: $type, bySign: ['liabilities', 'assets'], signed: $signed);
-			$amount = $signed;
-			if ($section === 'assets') {
-				$amount = -$signed;
-			}
-
-			$sections[$section][] = $this->row(administrationId: $administrationId, account: $account, amount: $amount, from: $yearStart, to: $asOf);
-		}
+		$sections = $this->balanceSheetSections(administrationId: $administrationId, range: ['from' => $yearStart, 'to' => $asOf]);
 
 		$yearClosed = $this->yearClosed(administrationId: $administrationId, asOf: $asOf);
 		$earlier = $this->resultTotal(administrationId: $administrationId, from: '', to: self::dayBefore(date: $yearStart));
@@ -264,6 +253,45 @@ class StatementCalculator {
 			],
 		];
 	}//end balancesAsOf()
+
+	/**
+	 * The balance accounts placed in the assets, liabilities and equity
+	 * sections, each with its counting lines up to and including the date.
+	 *
+	 * @param string                $administrationId The administration, already checked for access.
+	 * @param array<string, string> $range            from (the fiscal year start) and to (the date).
+	 *
+	 * @return array<string, list<array<string, mixed>>> assets, liabilities and equity rows.
+	 *
+	 * @spec openspec/changes/archive/2026-11-24-reporting-financial-statements
+	 */
+	private function balanceSheetSections(string $administrationId, array $range): array {
+		$sums = $this->sumPerAccount(administrationId: $administrationId, window: ['class' => 'balance', 'from' => '', 'to' => $range['to']]);
+
+		$sections = ['assets' => [], 'liabilities' => [], 'equity' => []];
+		foreach ($sums as $number => $signed) {
+			// Numeric account numbers come back from array keys as int.
+			$account = (string)$number;
+			$type = $this->accountType(administrationId: $administrationId, account: $account);
+			$section = $this->section(
+				layout: ['types' => self::BALANCE_TYPES, 'bySign' => ['liabilities', 'assets']],
+				account: ['type' => $type, 'signed' => $signed]
+			);
+			$amount = $signed;
+			if ($section === 'assets') {
+				$amount = -$signed;
+			}
+
+			$sections[$section][] = $this->row(
+				administrationId: $administrationId,
+				account: $account,
+				amount: $amount,
+				range: $range
+			);
+		}
+
+		return $sections;
+	}//end balanceSheetSections()
 
 	/**
 	 * The first day of the fiscal year the date falls in.
@@ -314,14 +342,12 @@ class StatementCalculator {
 	 * @return array{result: float, accounts: array<string, array{net: float, credit: float, debit: float}>}
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-reporting-cash-flow-statement/tasks.md#task-2.1
-	 *
-	 * @SuppressWarnings(PHPMD.ElseExpression) Each branch is one kind of movement.
 	 */
 	public function cashFlowMovements(string $administrationId, string $from, string $to): array {
 		$result = 0.0;
 		$accounts = [];
 		foreach ($this->countingLines(administrationId: $administrationId) as $line) {
-			if ($line['closing'] === true || $line['date'] > $to || ($from !== '' && $line['date'] < $from)) {
+			if (self::outsideMovementWindow(line: $line, from: $from, to: $to) === true) {
 				continue;
 			}
 
@@ -330,15 +356,7 @@ class StatementCalculator {
 				continue;
 			}
 
-			$movement = ($accounts[$line['account']] ?? ['net' => 0.0, 'credit' => 0.0, 'debit' => 0.0]);
-			$movement['net'] += $line['amount'];
-			if ($line['amount'] >= 0.0) {
-				$movement['credit'] += $line['amount'];
-			} else {
-				$movement['debit'] -= $line['amount'];
-			}
-
-			$accounts[$line['account']] = $movement;
+			$accounts[$line['account']] = self::withMovement(movement: ($accounts[$line['account']] ?? null), amount: $line['amount']);
 		}
 
 		ksort($accounts, SORT_STRING);
@@ -355,6 +373,39 @@ class StatementCalculator {
 	}//end cashFlowMovements()
 
 	/**
+	 * Whether a ledger line is a closing entry or falls outside the from/to window.
+	 *
+	 * @param array{closing: bool, date: string} $line The ledger line.
+	 * @param string                             $from First posting date; empty for no lower bound.
+	 * @param string                             $to   Last posting date.
+	 *
+	 * @return bool True when the line is left out of a cash flow movement.
+	 */
+	private static function outsideMovementWindow(array $line, string $from, string $to): bool {
+		return $line['closing'] === true || $line['date'] > $to || ($from !== '' && $line['date'] < $from);
+	}//end outsideMovementWindow()
+
+	/**
+	 * An account's movement with one more line added: net, and credit or debit by sign.
+	 *
+	 * @param array{net: float, credit: float, debit: float}|null $movement The movement so far, null for a first line.
+	 * @param float                                               $amount   The line amount, credit positive.
+	 *
+	 * @return array{net: float, credit: float, debit: float}
+	 */
+	private static function withMovement(?array $movement, float $amount): array {
+		$movement ??= ['net' => 0.0, 'credit' => 0.0, 'debit' => 0.0];
+		$movement['net'] += $amount;
+		$side = 'debit';
+		if ($amount >= 0.0) {
+			$side = 'credit';
+		}
+
+		$movement[$side] += abs($amount);
+		return $movement;
+	}//end withMovement()
+
+	/**
 	 * The posted ledger lines behind one statement figure.
 	 *
 	 * The same lines the figures are summed from: posted, counting, not part
@@ -365,26 +416,21 @@ class StatementCalculator {
 	 * @param string       $administrationId The administration, already checked for access.
 	 * @param list<string> $accounts         Account numbers; empty for every account of the class.
 	 * @param string       $class            `pnl`, `balance`, or empty for both.
-	 * @param string       $from             First posting date, YYYY-MM-DD; empty for no lower bound.
-	 * @param string       $to               Last posting date, YYYY-MM-DD.
+	 * @param array{from: string, to: string} $period First posting date, YYYY-MM-DD (empty for no lower bound),
+	 *                                               and last posting date, YYYY-MM-DD.
 	 *
 	 * @return array{lines: list<array<string, mixed>>, total: float} Lines in date and account order, and their credit-positive sum.
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-reporting-cash-flow-statement/tasks.md#task-3.1
 	 */
-	public function linesBetween(string $administrationId, array $accounts, string $class, string $from, string $to): array {
+	public function linesBetween(string $administrationId, array $accounts, string $class, array $period): array {
 		$wanted = array_fill_keys(array_map('strval', $accounts), true);
 		$names = $this->accountRows(administrationId: $administrationId);
 		$lines = [];
 		$total = 0.0;
 		foreach ($this->countingLines(administrationId: $administrationId) as $line) {
-			if ($line['closing'] === true || $line['date'] > $to || ($from !== '' && $line['date'] < $from)) {
-				continue;
-			}
-
-			if (($wanted !== [] && isset($wanted[$line['account']]) === false)
-				|| ($class !== '' && $line['class'] !== $class)
-			) {
+			$scope = ['wanted' => $wanted, 'class' => $class];
+			if (self::inPeriod(line: $line, period: $period) === false || self::inScope(line: $line, scope: $scope) === false) {
 				continue;
 			}
 
@@ -401,6 +447,35 @@ class StatementCalculator {
 
 		return ['lines' => $lines, 'total' => self::round(value: $total)];
 	}//end linesBetween()
+
+	/**
+	 * Whether a counting line falls inside the period and is not a closing line.
+	 *
+	 * @param array<string, mixed> $line   The counting line.
+	 * @param array<string, mixed> $period Keys from, to (YYYY-MM-DD; an empty from is open).
+	 *
+	 * @return bool
+	 */
+	private static function inPeriod(array $line, array $period): bool {
+		$from = (string)$period['from'];
+		return $line['closing'] !== true && $line['date'] <= (string)$period['to'] && ($from === '' || $line['date'] >= $from);
+	}//end inPeriod()
+
+	/**
+	 * Whether a counting line is on a wanted account (none given: any) and of the wanted class (empty: any).
+	 *
+	 * @param array<string, mixed> $line  The counting line.
+	 * @param array<string, mixed> $scope Keys wanted (account numbers as keys) and class.
+	 *
+	 * @return bool
+	 */
+	private static function inScope(array $line, array $scope): bool {
+		if ($scope['wanted'] !== [] && isset($scope['wanted'][$line['account']]) === false) {
+			return false;
+		}
+
+		return $scope['class'] === '' || $line['class'] === $scope['class'];
+	}//end inScope()
 
 	/**
 	 * The key that opens the posted lines behind one account figure.
@@ -439,7 +514,7 @@ class StatementCalculator {
 		if (preg_match(self::ACCOUNT_LINES_KEY, $key, $match) === 1) {
 			[, $account, $from, $to] = $match;
 			StatementPeriods::assertRange(from: $from, to: $to);
-			$found = $this->linesBetween(administrationId: $administrationId, accounts: [$account], class: '', from: $from, to: $to);
+			$found = $this->linesBetween(administrationId: $administrationId, accounts: [$account], class: '', period: ['from' => $from, 'to' => $to]);
 			$lines = $found['lines'];
 			if ($this->shownDebitPositive(administrationId: $administrationId, account: $account, signed: $found['total']) === true) {
 				$lines = self::flipped(lines: $lines);
@@ -476,6 +551,33 @@ class StatementCalculator {
 	 * @spec openspec/changes/archive/2026-11-24-reporting-financial-statements/tasks.md#task-2.3
 	 */
 	private function trialBalanceLineLines(string $administrationId, string $lineId): array {
+		$target = $this->trialBalanceLineTarget(administrationId: $administrationId, lineId: $lineId);
+		$lines  = $this->periodAccountLines(administrationId: $administrationId, target: $target);
+
+		return [
+			'administrationId' => $administrationId,
+			'accountNumber' => $target['account'],
+			'from' => null,
+			'to' => null,
+			'periodId' => $target['period'],
+			'lines' => $lines,
+			'total' => self::round(value: array_sum(array_column($lines, 'amount'))),
+		];
+	}//end trialBalanceLineLines()
+
+	/**
+	 * The account and period of one of the administration's trial balance lines.
+	 *
+	 * @param string $administrationId The administration, already checked for access.
+	 * @param string $lineId           The trial balance line's id.
+	 *
+	 * @return array{account: string, period: string} The line's account number and period id.
+	 *
+	 * @throws InvalidArgumentException When the administration has no such trial balance line.
+	 *
+	 * @spec openspec/changes/archive/2026-11-24-reporting-financial-statements/tasks.md#task-2.3
+	 */
+	private function trialBalanceLineTarget(string $administrationId, string $lineId): array {
 		$account = '';
 		$period = '';
 		foreach ($this->read(schema: 'TrialBalanceLine', filters: ['administrationId' => $administrationId]) as $row) {
@@ -490,10 +592,24 @@ class StatementCalculator {
 			throw new InvalidArgumentException('No such trial balance line.');
 		}
 
+		return ['account' => $account, 'period' => $period];
+	}//end trialBalanceLineTarget()
+
+	/**
+	 * The listed counting lines of one account in one period, debit positive, by date.
+	 *
+	 * @param string                                  $administrationId The administration, already checked for access.
+	 * @param array{account: string, period: string} $target           The account number and period id.
+	 *
+	 * @return list<array<string, mixed>> The listed lines.
+	 *
+	 * @spec openspec/changes/archive/2026-11-24-reporting-financial-statements/tasks.md#task-2.3
+	 */
+	private function periodAccountLines(string $administrationId, array $target): array {
 		$names = $this->accountRows(administrationId: $administrationId);
 		$lines = [];
 		foreach ($this->countingLines(administrationId: $administrationId) as $line) {
-			if ($line['account'] !== $account || $line['period'] !== $period) {
+			if ($line['account'] !== $target['account'] || $line['period'] !== $target['period']) {
 				continue;
 			}
 
@@ -507,16 +623,8 @@ class StatementCalculator {
 			}
 		);
 
-		return [
-			'administrationId' => $administrationId,
-			'accountNumber' => $account,
-			'from' => null,
-			'to' => null,
-			'periodId' => $period,
-			'lines' => $lines,
-			'total' => self::round(value: array_sum(array_column($lines, 'amount'))),
-		];
-	}//end trialBalanceLineLines()
+		return $lines;
+	}//end periodAccountLines()
 
 	/**
 	 * One listed ledger line.
@@ -599,15 +707,16 @@ class StatementCalculator {
 	/**
 	 * The signed sum per account of one class within a range.
 	 *
-	 * @param string $administrationId The administration.
-	 * @param string $class            pnl or balance.
-	 * @param string $from             First date, inclusive; empty for no lower bound.
-	 * @param string $to               Last date, inclusive.
+	 * @param string               $administrationId The administration.
+	 * @param array<string, string> $window           Keys: class (pnl or balance), from (first date, inclusive; empty: no lower bound), to (last date).
 	 *
 	 * @return array<string, float> accountNumber => signed sum, sorted by account number.
 	 */
-	private function sumPerAccount(string $administrationId, string $class, string $from, string $to): array {
-		$sums = [];
+	private function sumPerAccount(string $administrationId, array $window): array {
+		$class = (string)$window['class'];
+		$from  = (string)$window['from'];
+		$to    = (string)$window['to'];
+		$sums  = [];
 		foreach ($this->countingLines(administrationId: $administrationId) as $line) {
 			if ($line['class'] !== $class || $line['date'] > $to || ($from !== '' && $line['date'] < $from)) {
 				continue;
@@ -631,7 +740,9 @@ class StatementCalculator {
 	 * @return float The result.
 	 */
 	private function resultTotal(string $administrationId, string $from, string $to): float {
-		return self::round(value: array_sum($this->sumPerAccount(administrationId: $administrationId, class: 'pnl', from: $from, to: $to)));
+		$window = ['class' => 'pnl', 'from' => $from, 'to' => $to];
+
+		return self::round(value: array_sum($this->sumPerAccount(administrationId: $administrationId, window: $window)));
 	}//end resultTotal()
 
 	/**
@@ -743,14 +854,16 @@ class StatementCalculator {
 	/**
 	 * The statement section of an account: by its type, else by its sign.
 	 *
-	 * @param array<string, string>      $types  Account type => section.
-	 * @param string                     $type   The account's type.
-	 * @param array{0: string, 1: string} $bySign Section for a credit balance, for a debit balance.
-	 * @param float                      $signed The account's signed sum.
+	 * @param array<string, mixed> $layout  Keys: types (account type => section), bySign (section for a credit balance, for a debit balance).
+	 * @param array<string, mixed> $account Keys: type (the account's type), signed (the account's signed sum).
 	 *
 	 * @return string The section.
 	 */
-	private function section(array $types, string $type, array $bySign, float $signed): string {
+	private function section(array $layout, array $account): string {
+		$types  = $layout['types'];
+		$bySign = $layout['bySign'];
+		$type   = (string)$account['type'];
+		$signed = (float)$account['signed'];
 		if (isset($types[$type]) === true) {
 			return $types[$type];
 		}
@@ -792,12 +905,13 @@ class StatementCalculator {
 	 * @param string $administrationId The administration.
 	 * @param string $account          The account number.
 	 * @param float  $amount           The amount as shown.
-	 * @param string $from             Start of the range behind the figure.
-	 * @param string $to               End of the range behind the figure.
+	 * @param array{from: string, to: string} $range Start and end of the range behind the figure.
 	 *
 	 * @return array<string, mixed> accountNumber, label, amount, from, to.
 	 */
-	private function row(string $administrationId, string $account, float $amount, string $from, string $to): array {
+	private function row(string $administrationId, string $account, float $amount, array $range): array {
+		$from = $range['from'];
+		$to   = $range['to'];
 		$name = trim((string)($this->accountRows(administrationId: $administrationId)[$account]['name'] ?? ''));
 
 		return [
@@ -894,7 +1008,8 @@ class StatementCalculator {
 			}
 
 			$offset += self::PAGE_SIZE;
-		} while (count($page) >= self::PAGE_SIZE);
+			$fetched = count($page);
+		} while ($fetched >= self::PAGE_SIZE);
 
 		return $rows;
 	}//end read()

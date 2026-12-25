@@ -36,6 +36,7 @@ use OCA\Shillinq\Tests\Unit\Service\Cbcr\CbcXsdSetTest;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
 use OCA\Shillinq\Util\ObjectIdentifier;
 use OCP\IL10N;
+use OCA\Shillinq\Service\Cbcr\EntityResidence;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -45,6 +46,7 @@ use RuntimeException;
  * The CbC file: refused on a blocking check, stored only when valid, corrections send the changes.
  */
 #[CoversClass(CbcXmlGenerator::class)]
+#[UsesClass(EntityResidence::class)]
 #[UsesClass(CbcXmlDocument::class)]
 #[UsesClass(CbcXsdSet::class)]
 #[UsesClass(ObjectIdentifier::class)]

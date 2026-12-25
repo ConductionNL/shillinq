@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  */
@@ -15,7 +15,8 @@ const jsQR = vi.fn()
 
 vi.mock('jsqr', () => ({ default: (...args) => jsQR(...args) }))
 
-const { decodeWithJsQrFallback } = await import('../../src/composables/useBarcodeScanner.js')
+const { decodeWithJsQrFallback } =
+	await import('../../src/composables/useBarcodeScanner.js')
 
 const imageData = () => ({ data: new Uint8ClampedArray(4), width: 1, height: 1 })
 
@@ -23,7 +24,10 @@ describe('decodeWithJsQrFallback with the library present', () => {
 	it('returns the decoded QR value as a qr_code result', async () => {
 		jsQR.mockReturnValue({ data: 'LOC-42' })
 
-		expect(await decodeWithJsQrFallback(imageData())).toEqual({ rawValue: 'LOC-42', format: 'qr_code' })
+		expect(await decodeWithJsQrFallback(imageData())).toEqual({
+			rawValue: 'LOC-42',
+			format: 'qr_code',
+		})
 		expect(jsQR).toHaveBeenCalledWith(expect.any(Uint8ClampedArray), 1, 1)
 	})
 

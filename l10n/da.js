@@ -1,6 +1,20 @@
 OC.L10N.register(
     "shillinq",
     {
+        "Date field for the period": "Datofelt for perioden",
+        "None: the widget does not follow the period": "Ingen: widgetten følger ikke perioden",
+        "Report a bug": "Rapportér en fejl",
+        "Edit": "Rediger",
+        "Copy": "Kopiér",
+        "The administrator has not set a start date field.": "Administratoren har ikke angivet et felt til startdato.",
+        "Starts {weekday}": "Starter {weekday}",
+        "Selection": "Udvalg",
+        "People by filter": "Personer efter filter",
+        "New colleagues": "Nye kolleger",
+        "Started in the last (days, 1–90)": "Startet inden for de sidste (dage, 1–90)",
+        "Starts within (days, 0–30)": "Starter inden for de næste (dage, 0–30)",
+        "Must be between {min} and {max}": "Skal være mellem {min} og {max}",
+        "__nextcloud-vue-l10n__": "1",
         "Action": "Handling",
         "Created": "Oprettet",
         "Date": "Dato",
@@ -1594,7 +1608,18 @@ OC.L10N.register(
         "_{date} {person}: {hours} hour_::_{date} {person}: {hours} hours_": ["{date} {person}: {hours} time","{date} {person}: {hours} timer"],
         "_{date} {person}: {hours} hour at EUR {rate}, EUR {amount}_::_{date} {person}: {hours} hours at EUR {rate}, EUR {amount}_": ["{date} {person}: {hours} time à EUR {rate}, EUR {amount}","{date} {person}: {hours} timer à EUR {rate}, EUR {amount}"],
         "Accepted lines": "Accepterede linjer",
-        "Accrual Amount": "Periodiseret beløb"
+        "Accrual Amount": "Periodiseret beløb",
+        "The return is submitted.": "Angivelsen er indsendt.",
+        "The return is a draft again.": "Angivelsen er en kladde igen.",
+        "The confirmation is recorded.": "Bekræftelsen er registreret.",
+        "The return is final.": "Angivelsen er endelig.",
+        "Submit": "Indsend",
+        "Record confirmation": "Registrer bekræftelse",
+        "Finalize": "Gør endelig",
+        "Run the checks and file the return. A failing check or a missing filing connection is named and the return stays a draft.": "Kør kontrollerne og indsend angivelsen. En mislykket kontrol eller en manglende indsendelsesforbindelse nævnes, og angivelsen forbliver en kladde.",
+        "Make the submitted return a draft again and rebuild its lines from the books.": "Gør den indsendte angivelse til en kladde igen, og genopbyg dens linjer fra bogføringen.",
+        "Record that the Belastingdienst confirmed receipt.": "Registrer, at Belastingdienst har bekræftet modtagelsen.",
+        "Make the confirmed return final; it can no longer be changed.": "Gør den bekræftede angivelse endelig; den kan derefter ikke længere ændres."
     },
     "nplurals=2; plural=(n != 1);"
 )

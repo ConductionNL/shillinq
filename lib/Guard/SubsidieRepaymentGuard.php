@@ -38,9 +38,9 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Guard;
 
+use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Support\RegisterSlug;
 use OCP\IAppConfig;
-use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use OCA\Shillinq\Support\Cents;
 
@@ -57,12 +57,12 @@ class SubsidieRepaymentGuard {
 	/**
 	 * Construct the guard with DI dependencies.
 	 *
-	 * @param ContainerInterface $container DI container for lazy ObjectService resolution.
+	 * @param ObjectServiceInterface $objectService OpenRegister's object service, injected per ADR-083.
 	 * @param IAppConfig $appConfig App config for register slug resolution.
 	 * @param LoggerInterface $logger Logger for fail-closed diagnostics.
 	 */
 	public function __construct(
-		private readonly ContainerInterface $container,
+		private readonly ObjectServiceInterface $objectService,
 		private readonly IAppConfig $appConfig,
 		private readonly LoggerInterface $logger,
 	) {
@@ -117,21 +117,18 @@ class SubsidieRepaymentGuard {
 	}//end nothingOutstanding()
 
 	/**
-	 * The subsidy's RepaymentInstallment rows ([] for a non-array answer).
+	 * The subsidy's RepaymentInstallment rows.
 	 *
 	 * @param mixed $subsidyId The Subsidie id.
 	 *
 	 * @return array<int, mixed>
 	 */
 	private function installments(mixed $subsidyId): array {
-		$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
+		$objectService = $this->objectService;
 		$installments = $objectService
 			->setRegister($this->register())
 			->setSchema('RepaymentInstallment')
 			->findAll(['filters' => ['subsidyId' => $subsidyId]]);
-		if (is_array($installments) === false) {
-			return [];
-		}
 
 		return $installments;
 	}//end installments()
@@ -147,7 +144,7 @@ class SubsidieRepaymentGuard {
 		$outstandingCents = 0;
 		foreach ($installments as $installment) {
 			if ((string)($installment['state'] ?? '') !== 'paid') {
-				$outstandingCents += Cents::of(amount: ($installment['amount'] ?? 0));
+				$outstandingCents += Cents::fromEuros(amount: ($installment['amount'] ?? 0));
 			}
 		}
 
@@ -160,6 +157,6 @@ class SubsidieRepaymentGuard {
 	 * @return string The register slug.
 	 */
 	private function register(): string {
-		return RegisterSlug::of(config: $this->appConfig);
+		return RegisterSlug::fromConfig(config: $this->appConfig);
 	}//end register()
 }//end class

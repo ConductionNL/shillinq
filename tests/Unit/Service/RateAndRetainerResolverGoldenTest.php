@@ -22,6 +22,7 @@ namespace OCA\Shillinq\Tests\Unit\Service;
 
 use OCA\Shillinq\Service\RateCardResolver;
 use OCA\Shillinq\Service\RetainerResolver;
+use OCA\Shillinq\Tests\Support\BacksObjectService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -31,6 +32,8 @@ use Psr\Log\LoggerInterface;
  * Pins queries, log lines and results, including the tenant refusals.
  */
 final class RateAndRetainerResolverGoldenTest extends TestCase {
+	use BacksObjectService;
+
 
 	/**
 	 * Recorded queries and log lines.
@@ -138,7 +141,7 @@ final class RateAndRetainerResolverGoldenTest extends TestCase {
 				['scheduleId' => 'card-s', 'administrationId' => 'a2', 'defaultHourlyRate' => 1],
 			],
 		];
-		$build = static fn (ContainerInterface $c, IAppConfig $a, LoggerInterface $l): RateCardResolver => new RateCardResolver($c, $a, $l);
+		$build = fn (ContainerInterface $c, IAppConfig $a, LoggerInterface $l): RateCardResolver => new RateCardResolver($this->objectServiceBackedBy($c), $a, $l);
 		$actual = $this->resolveAll(
 			$build,
 			$rows,
@@ -177,7 +180,7 @@ final class RateAndRetainerResolverGoldenTest extends TestCase {
 				['scheduleId' => 's', 'administrationId' => 'a2', 'monthlyAmount' => 9],
 			],
 		];
-		$build = static fn (ContainerInterface $c, IAppConfig $a, LoggerInterface $l): RetainerResolver => new RetainerResolver($c, $a, $l);
+		$build = fn (ContainerInterface $c, IAppConfig $a, LoggerInterface $l): RetainerResolver => new RetainerResolver($this->objectServiceBackedBy($c), $a, $l);
 		$actual = $this->resolveAll(
 			$build,
 			$rows,

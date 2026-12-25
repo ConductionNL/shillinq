@@ -378,6 +378,8 @@ class BankRuleControllerGoldenTest extends TestCase {
 		$params = ['ruleName' => ' R1 ', 'predicates' => ['x' => ['p']], 'targetGlAccount' => ' 4000 ', 'priority' => '7x'];
 		$payload = [
 			'ruleName' => 'R1',
+			'name' => 'R1',
+			'isActive' => true,
 			'priority' => 7,
 			'targetType' => 'gl-transaction',
 			'predicates' => [['p']],
@@ -387,7 +389,13 @@ class BankRuleControllerGoldenTest extends TestCase {
 			'targetGlAccount' => '4000',
 		];
 		$actual = self::answer($this->controller(setup: ['params' => $params])->acceptSuggestion());
-		self::assertSame(expected: [201, $payload + ['id' => 'new-rule']], actual: $actual);
+		// The register requires a rule id and a name; the id is generated, so it is checked by shape.
+		self::assertMatchesRegularExpression(pattern: '/^RULE-[0-9a-f]{12}$/', string: $actual[1]['ruleId']);
+		$withoutRuleId = $actual[1];
+		unset($withoutRuleId['ruleId']);
+		self::assertSame(expected: [201, $payload + ['id' => 'new-rule']], actual: [$actual[0], $withoutRuleId]);
+		$recorded = $this->only(kinds: ['getParam', 'buildContext', 'setRegister', 'saveObject']);
+		unset($recorded[7][2]['ruleId']);
 		self::assertSame(
 			expected: [
 				['getParam', 'ruleName'],
@@ -399,14 +407,18 @@ class BankRuleControllerGoldenTest extends TestCase {
 				['setRegister', 'shillinq'],
 				['saveObject', 'MatchingRule', $payload],
 			],
-			actual: $this->only(kinds: ['getParam', 'buildContext', 'setRegister', 'saveObject'])
+			actual: $recorded
 		);
 		$this->calls = [];
 		$minimal = ['params' => ['ruleName' => 'R', 'predicates' => ['p'], 'targetType' => ' iban '], 'context' => ['activeAdministrationId' => '']];
 		$this->controller(setup: $minimal)->acceptSuggestion();
+		$saved = $this->only(kinds: ['saveObject'])[0][2];
+		unset($saved['ruleId']);
 		self::assertSame(
 			expected: [
 				'ruleName' => 'R',
+				'name' => 'R',
+				'isActive' => true,
 				'priority' => 100,
 				'targetType' => 'iban',
 				'predicates' => ['p'],
@@ -414,7 +426,7 @@ class BankRuleControllerGoldenTest extends TestCase {
 				'administrationId' => 'default',
 				'lifecycleState' => 'active',
 			],
-			actual: $this->only(kinds: ['saveObject'])[0][2]
+			actual: $saved
 		);
 		$failed = ['params' => ['ruleName' => 'R', 'predicates' => ['p']], 'saveFails' => new \RuntimeException('s1')];
 		$actual = self::answer($this->controller(setup: $failed)->acceptSuggestion());

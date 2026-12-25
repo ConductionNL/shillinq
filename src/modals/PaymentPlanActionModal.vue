@@ -172,7 +172,10 @@ export default {
 				emit('cn:page:refresh', {})
 				this.$emit('close', result)
 			} catch (error) {
-				this.error = errorMessage(error, t('shillinq', 'The payment plan could not be updated.'))
+				this.error = errorMessage(
+					error,
+					t('shillinq', 'The payment plan could not be updated.'),
+				)
 			} finally {
 				this.submitting = false
 			}

@@ -50,6 +50,8 @@ and `GLLine.frameworkJournalEntry` FK link the dual entries.
   or `parallel_posting_*`
 - **THEN** no such classes SHALL exist (dual posting is declarative per T1 extension).
 
+@e2e exclude covered by tests/Unit/Scenario/NoParallelStorageScenariosTest.php::testTheAppOwnsNoDatabaseLayerForAnyDomain (phpunit)
+
 #### Scenario: GL posting materialises to both ledgers
 
 - **GIVEN** an invoice for a 5-year lease (€24,300 purchase, €450/month payment)

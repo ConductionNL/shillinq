@@ -25,6 +25,7 @@ namespace OCA\Shillinq\Tests\Unit\Controller;
 use OCA\Shillinq\Controller\ThreeWayMatchAuditController;
 use OCA\Shillinq\Service\AdministrationContextService;
 use OCA\Shillinq\Service\AuditExportService;
+use OCA\Shillinq\Tests\Support\BacksObjectService;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
@@ -45,6 +46,8 @@ use Psr\Log\LoggerInterface;
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
 final class ThreeWayMatchAuditControllerTest extends TestCase {
+	use BacksObjectService;
+
 
 	/**
 	 * Mock IRequest.
@@ -131,7 +134,7 @@ final class ThreeWayMatchAuditControllerTest extends TestCase {
 			auditExportService: $this->auditExportService,
 			administrationContext: $this->administrationContext,
 			userSession: $this->userSession,
-			container: $this->container,
+			objectService: $this->objectServiceBackedBy($this->container),
 			logger: $this->logger,
 		);
 

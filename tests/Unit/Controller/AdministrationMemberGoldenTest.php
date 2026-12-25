@@ -82,7 +82,10 @@ final class AdministrationMemberGoldenTest extends TestCase {
 		);
 		$memberships = $this->createMock(AdministrationMembershipService::class);
 		$memberships->method('addMember')->willReturnCallback(
-			function (string $administrationId, string $userId, string $role, string $grantedBy, array $options) use ($outcome): array {
+			function (string $administrationId, string $userId, array $grant) use ($outcome): array {
+				$role      = $grant['role'];
+				$grantedBy = $grant['grantedBy'];
+				$options   = array_diff_key($grant, ['role' => true, 'grantedBy' => true]);
 				$this->calls[] = 'add:' . json_encode([$administrationId, $userId, $role, $grantedBy, $options]);
 				if ($outcome instanceof \Throwable) {
 					throw $outcome;

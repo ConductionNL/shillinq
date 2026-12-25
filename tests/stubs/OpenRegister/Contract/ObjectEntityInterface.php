@@ -46,7 +46,7 @@ interface ObjectEntityInterface extends \JsonSerializable {
 	/**
 	 * Return the decoded object payload.
 	 *
-	 * @return array<string,mixed>
+	 * @return array<array-key, mixed>
 	 */
 	public function getObject(): array;
 

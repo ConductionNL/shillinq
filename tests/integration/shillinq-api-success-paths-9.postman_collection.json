@@ -1,0 +1,993 @@
+{
+	"info": {
+		"name": "shillinq-api-success-paths-9",
+		"description": "Success path with depth for POST /api/ar-invoices/quick-drafts: server numbering, totals, VAT breakdown, the paymentTermDays of the customer as due date, a kept due date, the clientId resend, and the refusals (customer of another administration, no usable line, VAT rate out of range, invalid date, non-member administration, anonymous). Seeds a membership and two customers and removes what it creates.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Setup",
+			"item": [
+				{
+					"name": "app password for {{admin_user}}",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/ocs/v2.php/core/getapppassword?format=json",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('an app password is issued', function () { pm.response.to.have.status(200); });",
+									"pm.collectionVariables.set('admin_token', pm.response.json().ocs.data.apppassword);"
+								]
+							}
+						},
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.request.auth.update([{key:'username',value:pm.collectionVariables.get('admin_user')},{key:'password',value:pm.collectionVariables.get('admin_password')}], 'basic');",
+									"pm.collectionVariables.set('administration_id', 'newman-success9-' + Date.now());",
+									"pm.collectionVariables.set('invoice_id', 'newman-success9-inv-' + Date.now());"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "membership of {{admin_user}} in the administration",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/AdministrationMembership",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"userId\": \"{{admin_user}}\", \"administrationId\": \"{{administration_id}}\", \"role\": \"eigenaar\", \"mayPostJournalEntries\": true}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('the membership is created', function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+									"const b = pm.response.json();",
+									"pm.collectionVariables.set('membership_id', b.id || (b['@self'] && b['@self'].id) || '');",
+									"pm.test('the membership has an id', function () { pm.expect(pm.collectionVariables.get('membership_id')).to.be.a('string').and.not.empty; });"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Quick draft invoices",
+			"item": [
+				{
+					"name": "customer: seeded in the administration with a 14-day term",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/CustomerMaster",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administrationId\": \"{{administration_id}}\", \"customerId\": \"K-NEWMAN9\", \"legalName\": \"Newman Klant BV\", \"email\": \"klant@example.nl\", \"paymentTermDays\": 14}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('the customer is created', function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+									"const b = pm.response.json();",
+									"pm.collectionVariables.set('customer_id', b.id || (b['@self'] && b['@self'].id) || '');"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "customer: one in another administration",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/CustomerMaster",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administrationId\": \"newman-success9-other\", \"customerId\": \"K-NEWMAN9-X\", \"legalName\": \"Andere Klant BV\", \"email\": \"ander@example.nl\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('the other customer is created', function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+									"const b = pm.response.json();",
+									"pm.collectionVariables.set('other_customer_id', b.id || (b['@self'] && b['@self'].id) || '');"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "quick draft: the server numbers, totals and dates the draft",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/ar-invoices/quick-drafts",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administrationId\": \"{{administration_id}}\", \"customerId\": \"{{customer_id}}\", \"invoiceDate\": \"2026-12-01\", \"reference\": \"PO-77\", \"lines\": [{\"description\": \"Advies\", \"quantity\": 2, \"unitPrice\": 100, \"vatRate\": 21}, {\"description\": \"Boek\", \"quantity\": 1, \"unitPrice\": 50, \"vatRate\": 9}, {\"description\": \"\", \"quantity\": 1, \"unitPrice\": 0, \"vatRate\": 21}], \"clientId\": \"{{client_id}}\", \"netAmount\": 1, \"lifecycleState\": \"sent\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('the draft is created', function () { pm.response.to.have.status(201); });",
+									"const b = pm.response.json();",
+									"pm.collectionVariables.set('draft_id', b.id);",
+									"pm.test('the draft is a provisional draft in the administration', function () { pm.expect(b.lifecycleState).to.eql('draft'); pm.expect(b.invoiceNumber).to.match(/^DRAFT-20261201-/); pm.expect(b.administrationId).to.eql(pm.collectionVariables.get('administration_id')); pm.expect(b.periodId).to.eql('2026-12'); pm.expect(b.customerId).to.eql(pm.collectionVariables.get('customer_id')); pm.expect(b.customerReference).to.eql('PO-77'); });",
+									"pm.test('empty lines are dropped and the totals are computed by the server', function () { pm.expect(b.invoiceLines.map(l => l.itemName)).to.eql(['Advies', 'Boek']); pm.expect(b.netAmount).to.eql(250); pm.expect(b.vatAmount).to.eql(46.5); pm.expect(b.grossAmount).to.eql(296.5); });",
+									"pm.test('the VAT breakdown has one row per rate', function () { pm.expect(b.vatBreakdown.map(r => [r.rate, r.taxableAmount, r.taxAmount])).to.eql([[21, 200, 42], [9, 50, 4.5]]); });",
+									"pm.test('without a due date the 14-day customer term sets it', function () { pm.expect(b.dueDate).to.eql('2026-12-15'); });",
+									"pm.test('the buyer is the customer', function () { pm.expect(b.buyerName).to.eql('Newman Klant BV'); });"
+								]
+							}
+						},
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.collectionVariables.set('client_id', pm.variables.replaceIn('{{$guid}}'));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "quick draft: a resend with the same client id returns the same draft",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/ar-invoices/quick-drafts",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administrationId\": \"{{administration_id}}\", \"customerId\": \"{{customer_id}}\", \"invoiceDate\": \"2026-12-01\", \"lines\": [{\"description\": \"Advies\", \"quantity\": 2, \"unitPrice\": 100, \"vatRate\": 21}, {\"description\": \"Boek\", \"quantity\": 1, \"unitPrice\": 50, \"vatRate\": 9}, {\"description\": \"\", \"quantity\": 1, \"unitPrice\": 0, \"vatRate\": 21}], \"clientId\": \"{{client_id}}\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('the resend answers 201', function () { pm.response.to.have.status(201); });",
+									"pm.test('no second draft is made', function () { pm.expect(pm.response.json().id).to.eql(pm.collectionVariables.get('draft_id')); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "quick draft: a given due date is kept",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/ar-invoices/quick-drafts",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administrationId\": \"{{administration_id}}\", \"customerId\": \"{{customer_id}}\", \"invoiceDate\": \"2026-12-01\", \"dueDate\": \"2027-01-10\", \"lines\": [{\"description\": \"Advies\", \"quantity\": 2, \"unitPrice\": 100, \"vatRate\": 21}, {\"description\": \"Boek\", \"quantity\": 1, \"unitPrice\": 50, \"vatRate\": 9}, {\"description\": \"\", \"quantity\": 1, \"unitPrice\": 0, \"vatRate\": 21}]}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('the draft is created', function () { pm.response.to.have.status(201); });",
+									"const b = pm.response.json();",
+									"pm.collectionVariables.set('draft2_id', b.id);",
+									"pm.test('the due date sent is kept', function () { pm.expect(b.dueDate).to.eql('2027-01-10'); pm.expect(b.id).to.not.eql(pm.collectionVariables.get('draft_id')); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "quick draft: a customer of another administration is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/ar-invoices/quick-drafts",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administrationId\": \"{{administration_id}}\", \"customerId\": \"{{other_customer_id}}\", \"invoiceDate\": \"2026-12-01\", \"lines\": [{\"description\": \"Advies\", \"quantity\": 2, \"unitPrice\": 100, \"vatRate\": 21}, {\"description\": \"Boek\", \"quantity\": 1, \"unitPrice\": 50, \"vatRate\": 9}, {\"description\": \"\", \"quantity\": 1, \"unitPrice\": 0, \"vatRate\": 21}]}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('a customer of another administration answers 422', function () { pm.response.to.have.status(422); });",
+									"pm.test('the refusal says so', function () { pm.expect(pm.response.json().message).to.eql('This customer is not part of your administration.'); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "quick draft: lines are required",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/ar-invoices/quick-drafts",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administrationId\": \"{{administration_id}}\", \"customerId\": \"{{customer_id}}\", \"invoiceDate\": \"2026-12-01\", \"lines\": [{\"description\": \"\", \"quantity\": 1, \"unitPrice\": 0, \"vatRate\": 21}]}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('no usable line answers 422', function () { pm.response.to.have.status(422); });",
+									"pm.test('the refusal names the lines', function () { pm.expect(pm.response.json().message).to.include('at least one line'); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "quick draft: a VAT rate over 100 is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/ar-invoices/quick-drafts",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administrationId\": \"{{administration_id}}\", \"customerId\": \"{{customer_id}}\", \"invoiceDate\": \"2026-12-01\", \"lines\": [{\"description\": \"Advies\", \"quantity\": 1, \"unitPrice\": 10, \"vatRate\": 121}]}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('an out-of-range rate answers 422', function () { pm.response.to.have.status(422); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "quick draft: an invalid invoice date is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/ar-invoices/quick-drafts",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administrationId\": \"{{administration_id}}\", \"customerId\": \"{{customer_id}}\", \"invoiceDate\": \"01-12-2026\", \"lines\": [{\"description\": \"Advies\", \"quantity\": 2, \"unitPrice\": 100, \"vatRate\": 21}, {\"description\": \"Boek\", \"quantity\": 1, \"unitPrice\": 50, \"vatRate\": 9}, {\"description\": \"\", \"quantity\": 1, \"unitPrice\": 0, \"vatRate\": 21}]}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('a non-ISO date answers 422', function () { pm.response.to.have.status(422); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "quick draft: an administration outside the caller is forbidden",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/ar-invoices/quick-drafts",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administrationId\": \"newman-success9-nobody\", \"customerId\": \"{{customer_id}}\", \"invoiceDate\": \"2026-12-01\", \"lines\": [{\"description\": \"Advies\", \"quantity\": 2, \"unitPrice\": 100, \"vatRate\": 21}, {\"description\": \"Boek\", \"quantity\": 1, \"unitPrice\": 50, \"vatRate\": 9}, {\"description\": \"\", \"quantity\": 1, \"unitPrice\": 0, \"vatRate\": 21}]}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('a non-member administration answers 403', function () { pm.response.to.have.status(403); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "quick draft: anonymous is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/ar-invoices/quick-drafts",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administrationId\": \"{{administration_id}}\", \"customerId\": \"{{customer_id}}\", \"invoiceDate\": \"2026-12-01\", \"lines\": [{\"description\": \"Advies\", \"quantity\": 2, \"unitPrice\": 100, \"vatRate\": 21}, {\"description\": \"Boek\", \"quantity\": 1, \"unitPrice\": 50, \"vatRate\": 9}, {\"description\": \"\", \"quantity\": 1, \"unitPrice\": 0, \"vatRate\": 21}]}"
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('an anonymous draft answers 401', function () { pm.response.to.have.status(401); });"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Teardown",
+			"item": [
+				{
+					"name": "delete draft",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/ARInvoice/{{draft_id}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('removed', function () { pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "delete second draft",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/ARInvoice/{{draft2_id}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('removed', function () { pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "delete customer",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/CustomerMaster/{{customer_id}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('removed', function () { pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "delete other customer",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/CustomerMaster/{{other_customer_id}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('removed', function () { pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "delete membership",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/AdministrationMembership/{{membership_id}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('removed', function () { pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]); });"
+								]
+							}
+						}
+					]
+				}
+			]
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:8080"
+		},
+		{
+			"key": "admin_user",
+			"value": "admin"
+		},
+		{
+			"key": "admin_password",
+			"value": "admin"
+		},
+		{
+			"key": "admin_token",
+			"value": ""
+		},
+		{
+			"key": "administration_id",
+			"value": ""
+		},
+		{
+			"key": "invoice_id",
+			"value": ""
+		},
+		{
+			"key": "membership_id",
+			"value": ""
+		},
+		{
+			"key": "customer_id",
+			"value": ""
+		},
+		{
+			"key": "other_customer_id",
+			"value": ""
+		},
+		{
+			"key": "client_id",
+			"value": ""
+		},
+		{
+			"key": "draft_id",
+			"value": ""
+		},
+		{
+			"key": "draft2_id",
+			"value": ""
+		}
+	]
+}

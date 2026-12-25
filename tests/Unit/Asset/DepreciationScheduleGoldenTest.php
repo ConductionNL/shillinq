@@ -122,11 +122,11 @@ class DepreciationScheduleGoldenTest extends TestCase {
 		$out['postMonth'] = $this->schedules->postMonth('2026-02');
 		$out['missed'] = array_map(static fn (array $row): array => array_diff_key($row, ['lineId' => 0]), $this->schedules->missed($this->asset(self::PRESS), '2026-03'));
 		$out['postMissed'] = count($this->schedules->postMissed($this->asset(self::PRESS), '2026-03'));
-		$out['revise'] = $this->schedules->revise($this->asset(self::KIOSK), '2026-06-15', 'degressive', 18, 'langer gebruik');
+		$out['revise'] = $this->schedules->revise($this->asset(self::KIOSK), '2026-06-15', ['method' => 'degressive', 'months' => 18, 'reason' => 'langer gebruik']);
 		$out['extra'] = array_diff_key($this->schedules->extra($this->asset(self::KIOSK), 150.0, '2026-08-20', 'schade'), ['journalId' => 0]);
 		$out['extra']['line'] = array_diff_key($out['extra']['line'], ['id' => 0, 'uuid' => 0, '@self' => 0, 'assetRef' => 0, 'glTransactionRef' => 0]);
 		$out['refusals'] = [];
-		foreach ([fn () => $this->schedules->revise($this->asset(self::KIOSK), '2026-02-01', 'linear', 12, 'x'), fn () => $this->schedules->revise($this->asset(self::KIOSK), '2026-09-01', 'sum-of-years', 12, 'x'), fn () => $this->schedules->revise($this->asset(self::KIOSK), '2027-09-01', 'linear', 12, 'x'), fn () => $this->schedules->extra($this->asset(self::KIOSK), 0.0, '2026-09-01', 'x'), fn () => $this->schedules->extra($this->asset(self::KIOSK), 5.0, '2026-09-01', ' '), fn () => $this->schedules->extra($this->asset(self::KIOSK), 5000.0, '2026-09-01', 'x')] as $call) {
+		foreach ([fn () => $this->schedules->revise($this->asset(self::KIOSK), '2026-02-01', ['method' => 'linear', 'months' => 12, 'reason' => 'x']), fn () => $this->schedules->revise($this->asset(self::KIOSK), '2026-09-01', ['method' => 'sum-of-years', 'months' => 12, 'reason' => 'x']), fn () => $this->schedules->revise($this->asset(self::KIOSK), '2027-09-01', ['method' => 'linear', 'months' => 12, 'reason' => 'x']), fn () => $this->schedules->extra($this->asset(self::KIOSK), 0.0, '2026-09-01', 'x'), fn () => $this->schedules->extra($this->asset(self::KIOSK), 5.0, '2026-09-01', ' '), fn () => $this->schedules->extra($this->asset(self::KIOSK), 5000.0, '2026-09-01', 'x')] as $call) {
 			try {
 				$call();
 				$out['refusals'][] = 'none';

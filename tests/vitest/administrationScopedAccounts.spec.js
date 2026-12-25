@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * Copyright (C) 2026 Conduction B.V.
  *
@@ -20,12 +20,10 @@ vi.mock('../../src/store/modules/budgetBBVMappingStore.js', () => ({
 	useBudgetBBVMappingStore: () => ({}),
 }))
 
-const { default: GlAccountPicker } = await import(
-	'../../src/components/BudgetBBVMapping/GlAccountPicker.vue'
-)
-const { default: BudgetBBVMappingIndex } = await import(
-	'../../src/components/BudgetBBVMapping/BudgetBBVMappingIndex.vue'
-)
+const { default: GlAccountPicker } =
+	await import('../../src/components/BudgetBBVMapping/GlAccountPicker.vue')
+const { default: BudgetBBVMappingIndex } =
+	await import('../../src/components/BudgetBBVMapping/BudgetBBVMappingIndex.vue')
 
 /**
  * A picker instance stand-in for calling its methods.
@@ -65,15 +63,19 @@ describe('administration-scoped account picker', () => {
 	})
 
 	it('falls back to the active administration on a new mapping', async () => {
-		axiosMock.get.mockImplementation((url) => Promise.resolve(
-			url.endsWith('/api/administrations/context')
-				? { data: { activeAdministrationId: 'adm-1' } }
-				: { data: { results: [{ accountNumber: '4000' }] } },
-		))
+		axiosMock.get.mockImplementation((url) =>
+			Promise.resolve(
+				url.endsWith('/api/administrations/context')
+					? { data: { activeAdministrationId: 'adm-1' } }
+					: { data: { results: [{ accountNumber: '4000' }] } },
+			),
+		)
 		const instance = picker('')
 		await GlAccountPicker.methods.fetchAccounts.call(instance)
 
-		const accountCall = axiosMock.get.mock.calls.find(([url]) => url.includes('/Account'))
+		const accountCall = axiosMock.get.mock.calls.find(([url]) =>
+			url.includes('/Account'),
+		)
 		expect(accountCall[1].params.administrationId).toBe('adm-1')
 		expect(instance.accounts).toHaveLength(1)
 	})
@@ -83,7 +85,9 @@ describe('administration-scoped account picker', () => {
 		const instance = picker('')
 		await GlAccountPicker.methods.fetchAccounts.call(instance)
 
-		expect(axiosMock.get.mock.calls.some(([url]) => url.includes('/Account'))).toBe(false)
+		expect(
+			axiosMock.get.mock.calls.some(([url]) => url.includes('/Account')),
+		).toBe(false)
 		expect(instance.accounts).toEqual([])
 		expect(instance.fetchError).not.toBe('')
 	})
@@ -91,8 +95,16 @@ describe('administration-scoped account picker', () => {
 
 describe('administration-scoped allocation index', () => {
 	it('fetches the allocations of the scoped administration only', async () => {
-		const store = { fetchCollection: vi.fn().mockResolvedValue({ results: [] }), pagination: {}, errors: {} }
-		const instance = { store, scope: { administrationId: 'adm-1' }, t: (app, text) => text }
+		const store = {
+			fetchCollection: vi.fn().mockResolvedValue({ results: [] }),
+			pagination: {},
+			errors: {},
+		}
+		const instance = {
+			store,
+			scope: { administrationId: 'adm-1' },
+			t: (app, text) => text,
+		}
 		await BudgetBBVMappingIndex.methods.loadMappings.call(instance)
 
 		expect(store.fetchCollection.mock.calls[0][1].administrationId).toBe('adm-1')
@@ -100,7 +112,11 @@ describe('administration-scoped allocation index', () => {
 
 	it('fetches nothing without an administration', async () => {
 		const store = { fetchCollection: vi.fn(), pagination: {}, errors: {} }
-		const instance = { store, scope: { administrationId: null }, t: (app, text) => text }
+		const instance = {
+			store,
+			scope: { administrationId: null },
+			t: (app, text) => text,
+		}
 		await BudgetBBVMappingIndex.methods.loadMappings.call(instance)
 		await BudgetBBVMappingIndex.methods.onPageChange.call(instance, 2)
 

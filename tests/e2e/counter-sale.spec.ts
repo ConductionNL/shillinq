@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -46,42 +46,82 @@ test.describe('receivables-provider-payouts — counter sale', () => {
 		await page.getByTestId('counter-sale-price-0').fill('12.50')
 		await page.getByTestId('counter-sale-vat-0').selectOption('21')
 
-		await expect(page.getByTestId('counter-sale-total')).toContainText(/12[.,]50/)
+		await expect(page.getByTestId('counter-sale-total')).toContainText(
+			/12[.,]50/,
+		)
 
-		const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
-		expect(overflow, 'the page scrolls sideways on a phone').toBeLessThanOrEqual(0)
+		const overflow = await page.evaluate(
+			() => document.documentElement.scrollWidth - window.innerWidth,
+		)
+		expect(overflow, 'the page scrolls sideways on a phone').toBeLessThanOrEqual(
+			0,
+		)
 	})
 
-	test('both routes are registered and refuse a sale without lines', async ({ request }) => {
-		const missing = await request.post(SALES, { headers: HEADERS, data: { administrationId: 'e2e-none' } })
+	test('both routes are registered and refuse a sale without lines', async ({
+		request,
+	}) => {
+		const missing = await request.post(SALES, {
+			headers: HEADERS,
+			data: { administrationId: 'e2e-none' },
+		})
 		expect(missing.headers()['content-type'] ?? '').toContain('application/json')
 		expect(missing.status()).toBe(400)
 
-		const cancel = await request.post(`${SALES}/inv-e2e-${Date.now()}/cancel`, { headers: HEADERS })
+		const cancel = await request.post(`${SALES}/inv-e2e-${Date.now()}/cancel`, {
+			headers: HEADERS,
+		})
 		expect(cancel.headers()['content-type'] ?? '').toContain('application/json')
 		expect([403, 404, 409]).toContain(cancel.status())
 	})
 
 	test('a caller with no account cannot record a sale', async ({ playwright }) => {
-		const anonymous = await playwright.request.newContext({ baseURL: resolveBaseURL(), storageState: { cookies: [], origins: [] } })
+		const anonymous = await playwright.request.newContext({
+			baseURL: resolveBaseURL(),
+			storageState: { cookies: [], origins: [] },
+		})
 
 		const response = await anonymous.post(SALES, {
 			headers: HEADERS,
-			data: { administrationId: 'e2e-none', lines: [{ description: 'Theeblik groot', unitPrice: 12.5, vatRate: 21 }] },
+			data: {
+				administrationId: 'e2e-none',
+				lines: [
+					{ description: 'Theeblik groot', unitPrice: 12.5, vatRate: 21 },
+				],
+			},
 		})
 
 		expect(response.status()).not.toBe(201)
 		await anonymous.dispose()
 	})
 
-	test('the tea tin becomes a draft simplified invoice, cancelled when the customer walks away', async ({ request }) => {
-		const context = await request.get(APP + '/api/administrations/context', { headers: HEADERS })
-		const administrationId = String((await context.json())?.activeAdministrationId ?? '')
-		test.skip(administrationId === '', 'The e2e user works in no administration on this stack.')
+	test('the tea tin becomes a draft simplified invoice, cancelled when the customer walks away', async ({
+		request,
+	}) => {
+		const context = await request.get(APP + '/api/administrations/context', {
+			headers: HEADERS,
+		})
+		const administrationId = String(
+			(await context.json())?.activeAdministrationId ?? '',
+		)
+		test.skip(
+			administrationId === '',
+			'The e2e user works in no administration on this stack.',
+		)
 
 		const sale = await request.post(SALES, {
 			headers: HEADERS,
-			data: { administrationId, lines: [{ description: 'Theeblik groot', quantity: 1, unitPrice: 12.5, vatRate: 21 }] },
+			data: {
+				administrationId,
+				lines: [
+					{
+						description: 'Theeblik groot',
+						quantity: 1,
+						unitPrice: 12.5,
+						vatRate: 21,
+					},
+				],
+			},
 		})
 		const body = await sale.json()
 		test.skip(
@@ -90,10 +130,18 @@ test.describe('receivables-provider-payouts — counter sale', () => {
 		)
 
 		expect(sale.status()).toBe(201)
-		expect(body.invoice).toMatchObject({ lifecycleState: 'draft', simplifiedInvoice: true, counterSale: true, grossAmount: 12.5 })
+		expect(body.invoice).toMatchObject({
+			lifecycleState: 'draft',
+			simplifiedInvoice: true,
+			counterSale: true,
+			grossAmount: 12.5,
+		})
 		expect(['device', 'qr']).toContain(body.mode)
 
-		const cancelled = await request.post(`${SALES}/${encodeURIComponent(body.invoice.id)}/cancel`, { headers: HEADERS })
+		const cancelled = await request.post(
+			`${SALES}/${encodeURIComponent(body.invoice.id)}/cancel`,
+			{ headers: HEADERS },
+		)
 		expect(cancelled.status()).toBe(200)
 		expect((await cancelled.json()).invoice.lifecycleState).toBe('cancelled')
 	})

@@ -16,6 +16,8 @@ with a registered executable check SHALL be evaluated.
 - **WHEN** `RuleEngine::evaluate("ARInvoice", invoice)` runs on an invoice missing its number and whose total-with-VAT ≠ net + VAT
 - **THEN** it returns violations including `en16931-br-02` and `en16931-br-co-15`, whereas a complete, arithmetically-consistent invoice returns no violations
 
+@e2e exclude covered by tests/Unit/Standards/RuleEngineTest.php::testBadInvoiceYieldsMandatoryViolations, ::testCompliantInvoiceHasNoViolations (phpunit)
+
 ### Requirement: REQ-RE-002 — Applicability scoped by jurisdiction
 
 The engine SHALL only evaluate a rule when it applies to the context jurisdiction:
@@ -26,6 +28,8 @@ rules everywhere. Rules SHALL be skipped for jurisdictions they do not bind.
 
 - **WHEN** the same non-compliant invoice is evaluated with `jurisdiction: "US"`
 - **THEN** EU-scoped EN 16931 rules (e.g. `en16931-br-02`) are not returned, while they are returned for `jurisdiction: "NL"`
+
+@e2e exclude covered by tests/Unit/Standards/RuleEngineTest.php::testEuRulesDoNotApplyToUs (phpunit)
 
 ### Requirement: REQ-RE-003 — Lifecycle enforcement on issue/post
 
@@ -47,6 +51,7 @@ The guard SHALL deny the transition when the object cannot be loaded or any erro
 occurs during evaluation, never allowing a transition it could not verify.
 
 #### Scenario: evaluation error denies the transition
+@e2e exclude covered by tests/Unit/Lifecycle/RuleComplianceGuardFailClosedTest.php::testInvoiceLoadFailureDeniesIssue and tests/Unit/Lifecycle/RuleComplianceGuardFailClosedTest.php::testTransactionLoadFailureDeniesPost (phpunit)
 
 - **WHEN** the object cannot be loaded or an exception is thrown during evaluation
 - **THEN** the guard returns false (the transition is denied) and the error is logged

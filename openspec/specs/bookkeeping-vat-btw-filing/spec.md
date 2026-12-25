@@ -41,6 +41,8 @@ Statutory basis: Wet OB 1968 (Wet op de omzetbelasting) art. 14 +
 - **THEN** no such classes SHALL exist; all VAT data flows through
   the OR object API.
 
+@e2e exclude covered by tests/Unit/Scenario/NoParallelStorageScenariosTest.php::testTheAppOwnsNoDatabaseLayerForAnyDomain (phpunit)
+
 #### Scenario: A BTW return is created via OR's generic API
 
 - **GIVEN** shillinq is installed and the `VatReturn` schema is loaded
@@ -145,11 +147,15 @@ The mapping from tariff to box is the tariff's `section` in the
 - THEN box 1b shows EUR 10,000 and EUR 900, box 5b shows EUR 1,020, and the amount payable is EUR -120
 - AND the generated return file shows the same figures
 
+@e2e exclude covered by tests/Unit/Reporting/VatReturnReportGeneratorTest.php::testTheFileShowsThePreparedReturnPerBox (phpunit)
+
 #### Scenario: A correction return references the prior period
 
 - GIVEN a Q1 return was filed and a EUR 500 sale at the high tariff was posted into Q1 afterwards
 - WHEN the controller creates a correction that points at the filed Q1 return
 - THEN the correction reads the ledger as it stands now and shows a delta of EUR 500 base and EUR 105 VAT in box 1a against the stored snapshot
+
+@e2e exclude covered by tests/Unit/Service/VatSuppletieDetectionServiceTest.php::testALateSaleShowsItsDeltaInItsBox (phpunit)
 
 ### Requirement: REQ-VBTW-005 — The `VatReturn` lifecycle SHALL be declarative per ADR-031
 
@@ -354,6 +360,8 @@ for the implementing cycle's first end-to-end test.
   URLs in `lib/`
 - **THEN** no matches SHALL exist (the workflow is the only path).
 
+@e2e exclude covered by tests/Unit/Scenario/SourceInvariantScenariosTest.php::testLibHasNoDirectHttpToTheTaxAuthorities (phpunit)
+
 ### Requirement: REQ-VBTW-011 — BTW filing SHALL be reachable through the shillinq manifest navigation
 
 `src/manifest.json` MUST declare a navigation entry `Belastingen >
@@ -434,6 +442,8 @@ without creating a `VatCorrection`.
 - **AND** the original `VATReturn`'s `VATDeclaration` rows MUST remain
   unchanged.
 
+@e2e exclude covered by tests/Unit/Service/VatSuppletieDetectionServiceTest.php::testALateSaleShowsItsDeltaInItsBox (phpunit)
+
 #### Scenario: No drift produces no correction
 
 - **GIVEN** a filed `VATReturn` whose GL data has not changed since filing
@@ -468,6 +478,8 @@ whether and when to file, per REQ-VBTW-009's existing non-auto-decide rule.
 - **AND** a `draft` `GLTransaction` MUST exist with balanced `GLLine`s
   summing to €1.450,00.
 
+@e2e exclude covered by tests/Unit/Service/VatSuppletieDetectionServiceTest.php::testScenarioAboveGrensCorrectionOfOneThousandFourHundredFifty (phpunit)
+
 #### Scenario: Below-grens correction is flagged as next-return-eligible
 
 - **GIVEN** a `detected` `VatCorrection` whose recomputed delta nets to
@@ -477,6 +489,8 @@ whether and when to file, per REQ-VBTW-009's existing non-auto-decide rule.
 - **AND** the `VatCorrection` MUST still be fully compiled (deltas, GL
   posting) so the operator can choose to file anyway or fold it into the
   next return.
+
+@e2e exclude covered by tests/Unit/Service/VatSuppletieDetectionServiceTest.php::testScenarioBelowGrensCorrectionOfThreeHundredTwenty (phpunit)
 
 #### Scenario: The audit trail preserves the original filed figures
 
@@ -549,6 +563,8 @@ name the unity.
 - THEN the return shows subtotals for the holding and both members and one total
 - AND preparing a Q3 2026 return in Voorbeeld Bouw B.V. is refused naming the unity
 
+@e2e exclude covered by tests/Unit/Service/VATReturnServiceTest.php::testTheRepresentativesReturnIncludesEveryMemberWithASubtotalEach and ::testAMemberCannotPrepareItsOwnReturnWhileTheUnityRuns (phpunit)
+
 ### Requirement: The VAT position of the open period is shown per box (REQ-VPS-001)
 
 The VAT reports page SHALL show, for the open period, the base and VAT per
@@ -592,6 +608,157 @@ period of that year is closed.
 - GIVEN the late June invoice above
 - WHEN the bookkeeper closes September 2026
 - THEN the corrections page lists the Q2 correction without anyone running a check
+
+### Requirement: REQ-VAT-001 — The system SHALL create and register a VAT return for a specific fiscal period and regime
+
+A `BtwAangifte` (the archived change's `VATReturn`, register fragment
+`lib/Settings/register.d/bookkeeping-vat-btw-filing.json`) MUST be created
+through `POST /api/vat-returns` (`VATReturnService::createReturn`) for one
+administration, a period unit (`period`: `quarter`, `month` or `year`),
+`periodYear`, `periodNumber`, `startDate`, `endDate` and a `regime`. A new
+return MUST start in `statusCode: draft`.
+
+#### Scenario: A Q1 return is registered as a draft
+
+- GIVEN an administration filing quarterly
+- WHEN the bookkeeper creates a return for quarter 1 of 2026 with regime `standard`
+- THEN a `BtwAangifte` is stored with `period: quarter`, `periodYear: 2026`, `periodNumber: 1` and `statusCode: draft`
+
+### Requirement: REQ-VAT-003 — The system SHALL track VAT at multiple rates (21%, 9%, 0%) and reverse-charge scenarios in one return
+
+A return MUST group its derived `VATLine` rows into `VATDeclaration`
+records, one per return box, each carrying a `type` (`collected`, `paid`
+or `reverse-charge`) and a `taxRate`. Lines at 21%, 9% and 0% and
+reverse-charge lines MUST be able to sit in the same return.
+
+#### Scenario: One return holds every rate
+
+- GIVEN a quarter with sales at 21% and 9%, a zero-rated export and an intra-EU purchase
+- WHEN the return's lines are derived
+- THEN the return has declarations of type `collected` for each rate and one of type `reverse-charge`
+
+### Requirement: REQ-VAT-004 — The system SHALL support VAT regime selection (standard, reduced rates, KOR small-business exemption, reverse-charge)
+
+`BtwAangifte.regime` MUST be one of `standard`, `kor` or
+`reverse-charge`. A `kor` return (kleineondernemersregeling) MUST be
+written with zero totals and no VAT lines (`VATReturnService::deriveVATLines`
+short-circuits it); the reduced rates are tariffs within the `standard`
+regime.
+
+#### Scenario: A KOR return has zero totals
+
+- GIVEN a return with regime `kor`
+- WHEN its lines are derived
+- THEN `totalVATCollected`, `totalVATPaid` and `vatBalance` are 0 and no `VATLine` is written
+
+### Requirement: REQ-VAT-005 — The system SHALL manage VAT return state transitions through draft → submitted → verified → filed
+
+`BtwAangifte` MUST declare the `x-openregister-lifecycle` on `statusCode`
+with the states `draft`, `submitted`, `verified` and `filed` and the
+transitions `submit` (draft to submitted, guarded by
+`VatReturnChecksGuard::canSubmit`), `verify` (submitted to verified),
+`file` (verified to filed) and `rebase` (submitted to draft). Submission
+MUST go through OpenRegister's transition engine: only a draft return with
+non-negative totals is submitted, and a direct write of
+`statusCode: submitted` is refused.
+
+#### Scenario: A submitted return is verified and filed
+
+- GIVEN a submitted return
+- WHEN the authority's receipt and final acceptance are recorded
+- THEN the return moves to `verified` and then to `filed`
+
+#### Scenario: Only a draft can be submitted
+
+- GIVEN a return in `verified`
+- WHEN `POST /api/vat-returns/{returnId}/submit` is called
+- THEN the request is refused because only draft returns can be submitted
+
+### Requirement: REQ-VAT-006 — The system SHALL calculate the VAT balance (refund vs. payment) for a return
+
+The return MUST carry `totalVATCollected`, `totalVATPaid`,
+`totalTaxableAmount` and `vatBalance`, rolled up from its `VATLine` rows:
+collected lines sum to `totalVATCollected`, paid and reverse-charge lines
+to `totalVATPaid`, and `vatBalance = totalVATPaid - totalVATCollected`
+(negative: payment due; positive: refund).
+
+#### Scenario: Collected VAT exceeds paid VAT
+
+- GIVEN a return with 2,100.00 VAT collected and 600.00 VAT paid
+- WHEN the totals are rolled up
+- THEN `vatBalance` is -1,500.00, an amount to pay
+
+### Requirement: REQ-VAT-007 — The system SHALL provide a VAT report dashboard showing VAT by period, regime and balance status
+
+The manifest MUST declare the `VATReturns` index (`/vat-returns`) with the
+columns return number, period, period year, period number, regime,
+VAT collected, VAT paid, balance and status, and a `VATReports` dashboard
+(`/vat-reports`), both from the fragment
+`src/manifest.d/bookkeeping-vat-btw-filing.json`.
+
+#### Scenario: The bookkeeper compares periods
+
+- GIVEN returns for Q1 and Q2 2026
+- WHEN the bookkeeper opens the BTW return list
+- THEN each row shows its period, regime, collected and paid VAT, balance and status
+
+### Requirement: REQ-VAT-008 — The system SHALL prevent modification of VAT returns after submission (rebase required to edit)
+
+Editing a return (`PUT /api/vat-returns/{returnId}`) MUST be refused with
+409 unless the return is in `draft`. To change a submitted return the
+bookkeeper MUST rebase it (`POST /api/vat-returns/{returnId}/rebase`,
+`VATReturnService::rebaseReturn`): only a submitted return can be rebased;
+rebasing sets it back to draft, clears `submissionDate`,
+`verificationDate` and `filingReference`, deletes its `VATDeclaration`
+and `VATLine` rows and derives them again from the books.
+
+#### Scenario: Editing a submitted return needs a rebase
+
+- GIVEN a submitted return
+- WHEN the bookkeeper saves changed notes on it
+- THEN the save is refused with 409 "Only draft returns can be edited; rebase first"
+- WHEN the bookkeeper rebases the return
+- THEN it is a draft again with freshly derived lines and no submission date
+
+### Requirement: REQ-VAT-010 — The system SHALL track reverse-charge VAT (intra-EU purchases, imports, cross-border services) separately
+
+Reverse-charge lines MUST be stored as `VATLine` rows of type
+`reverse-charge` (with `reverseChargeApplicable`), grouped in their own
+`VATDeclaration` of that type, and counted in `totalVATPaid` with the
+operator-liable sign convention, so they never mix into collected VAT.
+
+#### Scenario: An intra-EU purchase is reverse-charged
+
+- GIVEN a purchase of services from a German supplier booked in the quarter
+- WHEN the return's lines are derived
+- THEN the purchase appears as a `reverse-charge` line in a `reverse-charge` declaration
+
+### Requirement: REQ-VAT-011 — The system SHALL use aggregation queries to derive return totals reliably
+
+`BtwAangifte` MUST declare the `totalsByReturn` aggregation and
+`VATDeclaration` the `linesByDeclaration` aggregation
+(`x-openregister-aggregations`), describing the sums that
+`VATReturnService` composes when it rolls the totals up.
+
+#### Scenario: Declaration totals match their lines
+
+- GIVEN a declaration with three lines of 21.00, 42.00 and 63.00 VAT
+- WHEN its totals are computed
+- THEN `totalVATAmount` is 126.00 and `lineCount` is 3
+
+### Requirement: REQ-VAT-012 — The system SHALL provide manifest navigation entries for VAT Returns list, detail and Reports dashboard
+
+The fragment `src/manifest.d/bookkeeping-vat-btw-filing.json` MUST
+declare the menu entries "BTW return" (`VATReturns`) and "BTW report"
+(`VATReports`) and the pages `VATReturns` (index), `VATReturnDetail`
+(detail, `/vat-returns/:id`, listing the return's declarations and lines)
+and `VATReports` (dashboard), merged into `src/manifest.d.shell.json`.
+
+#### Scenario: From list to detail
+
+- GIVEN a return in the list
+- WHEN the bookkeeper opens it
+- THEN the detail page shows its declarations and VAT lines
 
 ## Notes
 
@@ -650,11 +817,15 @@ high, low, zero and reverse-charge tariffs.
 - WHEN the bookkeeper generates the invoice
 - THEN the invoice shows VAT EUR 210.00 on the hours and EUR 4.50 on the book
 
+@e2e exclude covered by tests/Unit/Service/BillableInvoiceVatTariffTest.php::testAMixedRateInvoiceIsTaxedPerTariff (phpunit)
+
 #### Scenario: A retired rate is refused
 
 - GIVEN a line with a tariff whose effective period ended on 2018-12-31
 - WHEN an invoice dated 2026-10-05 is generated with it
 - THEN generation is refused with a message naming the tariff and the date
+
+@e2e exclude covered by tests/Unit/Service/BillableInvoiceVatTariffTest.php::testARetiredTariffIsRefused (phpunit)
 
 ### Requirement: A VAT return is filed through its XBRL instance (REQ-TDF-001)
 

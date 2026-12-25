@@ -499,9 +499,11 @@ class BudgetGridController extends Controller {
 				ledgerGroupKey: $ledgerGroupKey,
 				column: $column,
 				isPast: $column['isPast'],
-				bvaContext: $run->bvaContext,
-				budgetLinesByFiscalYear: $run->budgetLinesByFiscalYear,
-				accountTypeByNumber: $run->accountTypeByNumber
+				sources: [
+					'bvaContext' => $run->bvaContext,
+					'budgetLinesByFiscalYear' => $run->budgetLinesByFiscalYear,
+					'accountTypeByNumber' => $run->accountTypeByNumber,
+				]
 			);
 		}
 
@@ -522,9 +524,11 @@ class BudgetGridController extends Controller {
 		return $this->calculator->cumulative(
 			ledgerGroupKey: $ledgerGroupKey,
 			columns: $run->columns,
-			bvaContext: $run->bvaContext,
-			budgetLinesByFiscalYear: $run->budgetLinesByFiscalYear,
-			accountTypeByNumber: $run->accountTypeByNumber
+			sources: [
+				'bvaContext' => $run->bvaContext,
+				'budgetLinesByFiscalYear' => $run->budgetLinesByFiscalYear,
+				'accountTypeByNumber' => $run->accountTypeByNumber,
+			]
 		);
 
 	}//end totalCell()

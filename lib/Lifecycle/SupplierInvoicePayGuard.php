@@ -78,6 +78,7 @@ final class SupplierInvoicePayGuard implements LifecycleGuardInterface {
 	 * @return GuardResult
 	 *
 	 * @spec openspec/changes/enforced-schema-authorization/tasks.md#task-2.5
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter)
 	 */
 	public function check(array $object, string $action, string $userId): GuardResult {
 		$apTransactionId = trim((string)($object['apTransactionId'] ?? ''));

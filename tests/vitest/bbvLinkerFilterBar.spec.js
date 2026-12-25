@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * Copyright (C) 2026 Conduction B.V.
  *
@@ -369,20 +369,72 @@ describe('BbvLinkerFilterBar — onSelect edge cases', () => {
 	function written(query, key, option) {
 		const ctx = context(query)
 		const pushes = []
-		ctx.$router = { replace: (to) => { pushes.push(to); return Promise.resolve() } }
+		ctx.$router = {
+			replace: (to) => {
+				pushes.push(to)
+				return Promise.resolve()
+			},
+		}
 		ctx.onSelect({ key }, option)
 		expect(pushes).toHaveLength(1)
 		return pushes[0].query
 	}
 
 	it.each([
-		['a primitive option', {}, 'accountType', 'assets', { accountNumber: ['0100', '0200'] }],
-		['a null option clears the facet', { accountNumber: ['0100', '0200'] }, 'accountType', null, {}],
-		['an option without a value clears it', { programmeStructure: 'water' }, 'programmeStructure', { value: null }, {}],
-		['an account type without numbers', {}, 'accountType', { value: 'revenue' }, {}],
-		['other query keys are kept, in order', { page: 2, programmeStructure: 'water', sort: 'asc' }, 'accountType', { value: 'expenses' }, { page: 2, sort: 'asc', accountNumber: ['4100', '4110'], programmeStructure: 'water' }],
-		['an unknown facet keeps the owned ones', { programmeStructure: 'water', accountNumber: ['4100', '4110'] }, 'somethingElse', { value: 'x' }, { accountNumber: ['4100', '4110'], programmeStructure: 'water' }],
-		['clearing the assignment status keeps the programme', { programmeStructure: 'water' }, 'assignmentStatus', { value: '' }, { programmeStructure: 'water' }],
+		[
+			'a primitive option',
+			{},
+			'accountType',
+			'assets',
+			{ accountNumber: ['0100', '0200'] },
+		],
+		[
+			'a null option clears the facet',
+			{ accountNumber: ['0100', '0200'] },
+			'accountType',
+			null,
+			{},
+		],
+		[
+			'an option without a value clears it',
+			{ programmeStructure: 'water' },
+			'programmeStructure',
+			{ value: null },
+			{},
+		],
+		[
+			'an account type without numbers',
+			{},
+			'accountType',
+			{ value: 'revenue' },
+			{},
+		],
+		[
+			'other query keys are kept, in order',
+			{ page: 2, programmeStructure: 'water', sort: 'asc' },
+			'accountType',
+			{ value: 'expenses' },
+			{
+				page: 2,
+				sort: 'asc',
+				accountNumber: ['4100', '4110'],
+				programmeStructure: 'water',
+			},
+		],
+		[
+			'an unknown facet keeps the owned ones',
+			{ programmeStructure: 'water', accountNumber: ['4100', '4110'] },
+			'somethingElse',
+			{ value: 'x' },
+			{ accountNumber: ['4100', '4110'], programmeStructure: 'water' },
+		],
+		[
+			'clearing the assignment status keeps the programme',
+			{ programmeStructure: 'water' },
+			'assignmentStatus',
+			{ value: '' },
+			{ programmeStructure: 'water' },
+		],
 	])('%s', (name, query, key, option, expected) => {
 		const result = written(query, key, option)
 		expect(result).toEqual(expected)

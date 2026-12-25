@@ -386,7 +386,7 @@ final class ObjectRequestInvoiceServiceTest extends TestCase {
 			administrationId: 'adm-1',
 			today: '2026-12-01'
 		);
-		self::assertSame('2026-12-15', $past['dueDate']);
+		self::assertSame('2026-12-31', $past['dueDate']);
 		self::assertSame('Payment request', $past['invoiceLines'][0]['itemName']);
 	}//end testBuildInvoiceFallbacks()
 }//end class

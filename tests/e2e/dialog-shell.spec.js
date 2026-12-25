@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -66,15 +66,23 @@ async function footerEnds(dialog) {
 }
 
 test.describe('dialog shell: a form dialog and a confirm dialog in shillinq', () => {
-	test('the create form and the delete confirm are drawn by the shell', async ({ page }) => {
+	test('the create form and the delete confirm are drawn by the shell', async ({
+		page,
+	}) => {
 		test.setTimeout(120_000)
 		await page.setViewportSize({ width: 1440, height: 1000 })
-		const listed = page.waitForRequest((req) => /\/objects\/shillinq\/InventoryLot\?/.test(req.url()))
+		const listed = page.waitForRequest((req) =>
+			/\/objects\/shillinq\/InventoryLot\?/.test(req.url()),
+		)
 		await page.goto('/index.php/apps/shillinq/inventory/lots')
-		const administration = new URL((await listed).url()).searchParams.get('administrationId') ?? ''
+		const administration =
+			new URL((await listed).url()).searchParams.get('administrationId') ?? ''
 
 		// Form dialog: a new inventory lot.
-		await page.locator('#content-vue').getByRole('button', { name: 'Add Inventory Lot' }).click()
+		await page
+			.locator('#content-vue')
+			.getByRole('button', { name: 'Add Inventory Lot' })
+			.click()
 		let dialog = await openDialog(page)
 		await expectShell(dialog, 'Create Inventory Lot')
 		expect(await footerEnds(dialog)).toEqual(['Cancel', 'Create'])
@@ -82,20 +90,31 @@ test.describe('dialog shell: a form dialog and a confirm dialog in shillinq', ()
 		await dialog.getByLabel('Product ID').first().fill('dialog-shell-product')
 		await dialog.getByLabel('Quantity').first().fill('5')
 		if (administration !== '') {
-			await dialog.getByLabel(/^Administration ID/).first().fill(administration)
+			await dialog
+				.getByLabel(/^Administration ID/)
+				.first()
+				.fill(administration)
 		}
-		await dialog.locator('.dialog__actions button').filter({ hasText: 'Create' }).click()
+		await dialog
+			.locator('.dialog__actions button')
+			.filter({ hasText: 'Create' })
+			.click()
 		await expect(dialog).toBeHidden({ timeout: 20_000 })
 		const row = page.locator('tbody tr').filter({ hasText: LOT })
 		await expect(row).toHaveCount(1, { timeout: 20_000 })
 
 		// Confirm dialog: delete it.
-		await row.getByRole('button', { name: /^Actions/ }).first().click()
+		await row
+			.getByRole('button', { name: /^Actions/ })
+			.first()
+			.click()
 		await page.getByRole('menuitem', { name: 'Delete' }).click()
 		dialog = await openDialog(page)
 		await expectShell(dialog, 'Delete item')
 		expect(await footerEnds(dialog)).toEqual(['Cancel', 'Delete'])
-		const confirm = dialog.locator('.dialog__actions button').filter({ hasText: 'Delete' })
+		const confirm = dialog
+			.locator('.dialog__actions button')
+			.filter({ hasText: 'Delete' })
 		await expect(confirm).toHaveClass(/button-vue--(error|danger)/)
 		await confirm.click()
 		await expect(row).toHaveCount(0, { timeout: 20_000 })

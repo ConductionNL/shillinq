@@ -35,11 +35,13 @@ concern, not record-list widgets, and MUST NOT be forced onto CnDataTable.
 - @e2e The invoice list is browser-observable — a Playwright test SHALL assert the CnDataTable renders rows and the status filter narrows them
 
 #### Scenario: All five named views use CnDataTable
+@e2e exclude covered by tests/Unit/Scenario/ListViewsCnDataTableScenariosTest.php::testAllFiveNamedViewsUseCnDataTable (phpunit)
 
 - **WHEN** each of the five migrated views renders
 - **THEN** none contains a hand-rolled `<table><thead><tbody>` record list, and each renders through `CnDataTable`
 
 #### Scenario: Detail/line-item tables are left unchanged
+@e2e exclude covered by tests/Unit/Scenario/ListViewsCnDataTableScenariosTest.php::testDetailLineItemTablesAreLeftUnchanged (phpunit)
 
 - **WHEN** a single-record detail view with a fixed-shape line-item table renders (e.g. `PurchaseOrderDetail.vue`)
 - **THEN** its embedded table is unchanged and is NOT converted to CnDataTable

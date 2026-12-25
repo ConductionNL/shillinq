@@ -35,6 +35,7 @@ use OCA\Shillinq\Service\Payment\PortalPaymentSessionService;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -101,10 +102,11 @@ final class PortalPaymentInitiationControllerTest extends TestCase {
 	 *
 	 * @param string $secret The HMAC signing secret.
 	 * @param array $overrides Claim overrides (null removes a claim).
+	 * @param string $alg The header algorithm to stamp.
 	 *
 	 * @return string Compact JWT.
 	 */
-	private function mintAssertion(string $secret, array $overrides = []): string {
+	private function mintAssertion(string $secret, array $overrides = [], string $alg = 'HS256'): string {
 		$iat = time();
 		$claims = [
 			'sub' => self::SUBJECT,
@@ -128,7 +130,7 @@ final class PortalPaymentInitiationControllerTest extends TestCase {
 		}
 
 		$b64 = static fn (string $bytes): string => rtrim(strtr(base64_encode($bytes), '+/', '-_'), '=');
-		$hPart = $b64((string)json_encode(['alg' => 'HS256', 'typ' => 'JWT'], JSON_UNESCAPED_SLASHES));
+		$hPart = $b64((string)json_encode(['alg' => $alg, 'typ' => 'JWT'], JSON_UNESCAPED_SLASHES));
 		$cPart = $b64((string)json_encode($claims, JSON_UNESCAPED_SLASHES));
 
 		return $hPart . '.' . $cPart . '.' . $b64(hash_hmac('sha256', $hPart . '.' . $cPart, $secret, true));
@@ -189,6 +191,64 @@ final class PortalPaymentInitiationControllerTest extends TestCase {
 		self::assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
 		self::assertSame(['error' => 'unauthorized'], $response->getData());
 	}//end testMissingOrInvalidAssertionIs401()
+
+	/**
+	 * Every malformed assertion the scenario lists: a 401 and no work at all.
+	 *
+	 * @return array<string, array{0: array<string, mixed>, 1: string, 2: string}>
+	 */
+	public static function invalidAssertions(): array {
+		return [
+			'algorithm other than HS256' => [[], self::SECRET, 'HS512'],
+			'algorithm none' => [[], self::SECRET, 'none'],
+			'issuer other than portaliq' => [['iss' => 'someone-else'], self::SECRET, 'HS256'],
+			'use other than assertion' => [['use' => 'session'], self::SECRET, 'HS256'],
+			'signature over another secret' => [[], 'another-secret-0123456789abcdef', 'HS256'],
+		];
+	}//end invalidAssertions()
+
+	/**
+	 * A wrong alg, iss, use or signature is refused with 401 before the
+	 * session service (the only path to OpenRegister, PaymentRequest and the
+	 * PSP) is called.
+	 *
+	 * @param array<string, mixed> $overrides Claim overrides.
+	 * @param string $secret The secret the assertion is signed with.
+	 * @param string $alg The header algorithm.
+	 *
+	 * @return void
+	 */
+	#[DataProvider('invalidAssertions')]
+	public function testAnInvalidAssertionIsRejectedBeforeAnyWork(array $overrides, string $secret, string $alg): void {
+		$this->sessionService->expects($this->never())->method('initiate');
+		$this->wireRequest(
+			header: $this->mintAssertion(secret: $secret, overrides: $overrides, alg: $alg),
+			invoiceId: self::INVOICE_ID
+		);
+
+		$response = $this->controller->initiate();
+		self::assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
+		self::assertSame(['error' => 'unauthorized'], $response->getData());
+	}//end testAnInvalidAssertionIsRejectedBeforeAnyWork()
+
+	/**
+	 * With no shared secret configured even a well-formed assertion is a 401.
+	 *
+	 * @return void
+	 */
+	public function testNoConfiguredSecretIs401BeforeAnyWork(): void {
+		$this->sessionService->expects($this->never())->method('initiate');
+		$controller = new PortalPaymentInitiationController(
+			request: $this->request,
+			verifier: new PortalAssertionVerifier(secretOverride: ''),
+			sessionService: $this->sessionService,
+			logger: $this->createMock(LoggerInterface::class),
+		);
+		// Signed with the same empty secret, so only the missing-secret check can refuse it.
+		$this->wireRequest(header: $this->mintAssertion(secret: ''), invoiceId: self::INVOICE_ID);
+
+		self::assertSame(Http::STATUS_UNAUTHORIZED, $controller->initiate()->getStatus());
+	}//end testNoConfiguredSecretIs401BeforeAnyWork()
 
 	/**
 	 * An expired assertion is the same 401, no session-service call.
@@ -390,6 +450,33 @@ final class PortalPaymentInitiationControllerTest extends TestCase {
 		self::assertSame(Http::STATUS_OK, $response->getStatus());
 		self::assertSame(['checkoutUrl' => 'https://mollie.example/checkout/tr_r'], $response->getData());
 	}//end testAPaymentRequestIdTakesTheRequestPath()
+
+	/**
+	 * A resident or business pays only a payment request: an invoice id is a 403 before any session starts.
+	 *
+	 * @return void
+	 */
+	public function testAnApplicantNamingAnInvoiceIs403(): void {
+		$this->wireParams(header: $this->mintAssertion(secret: self::SECRET, overrides: ['audience' => 'citizen']), params: ['invoiceId' => 'inv-1']);
+		$this->sessionService->expects($this->never())->method('initiate');
+		$this->sessionService->expects($this->never())->method('initiateForRequest');
+
+		self::assertSame(Http::STATUS_FORBIDDEN, $this->controller->initiate()->getStatus());
+	}//end testAnApplicantNamingAnInvoiceIs403()
+
+	/**
+	 * A resident or business naming a payment request gets its checkout.
+	 *
+	 * @return void
+	 */
+	public function testAnApplicantNamingAPaymentRequestPasses(): void {
+		$this->wireParams(header: $this->mintAssertion(secret: self::SECRET, overrides: ['audience' => 'citizen']), params: ['paymentRequestId' => 'pr-own']);
+		$this->sessionService->expects($this->once())
+			->method('initiateForRequest')
+			->willReturn(PortalPaymentSessionResult::success(checkoutUrl: 'https://mollie.example/checkout/tr_c'));
+
+		self::assertSame(Http::STATUS_OK, $this->controller->initiate()->getStatus());
+	}//end testAnApplicantNamingAPaymentRequestPasses()
 
 	/**
 	 * An invoice id wins when both are sent, so an invoice row keeps its

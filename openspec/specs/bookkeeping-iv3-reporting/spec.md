@@ -172,6 +172,7 @@ October), operator-configurable. shillinq MUST NOT author a
   administration that has the prior quarter closed.
 
 #### Scenario: Reviewer scans for forbidden HTTP
+@e2e exclude covered by tests/Unit/Scenario/CodebaseScanScenariosTest.php::testNoPhpCodeCallsCbsDirectly (phpunit)
 
 - **GIVEN** the shillinq codebase post-implementation
 - **WHEN** scanned for direct `cbs.nl` / `informatievoorderden.cbs.nl`
@@ -246,7 +247,10 @@ For a quarter the Iv3 report SHALL show, per taakveld, the cost of the hours boo
 - WHEN the Iv3 report for the quarter is generated
 - THEN the case is listed as incomplete with its hours and adds nothing to the 8.3 cost
 
+@e2e exclude covered by tests/Unit/Service/SubjectCostAggregatorTest.php::testAnyUnpricedPersonWithholdsTheEntireCost (phpunit)
+
 #### Scenario: Case costs do not change the ledger totals
+@e2e exclude covered by tests/Unit/Reporting/Iv3ReportGeneratorTest.php::testCaseCostsDoNotChangeTheLedgerTotals (phpunit)
 
 - GIVEN a quarter with GL lines and case costs
 - WHEN the report is generated with and without the dossiq source
@@ -278,6 +282,8 @@ Shillinq SHALL offer a report "Zaakkosten per zaaktype" that groups the cost of 
 - GIVEN in Q3 a case of type "Bezwaar" with hours by a person who has no cost rate, next to a case of the same type costing EUR 400.00
 - WHEN the report for Q3 is generated
 - THEN the row "Bezwaar" shows EUR 400.00, counts the hours of both cases and lists the first case as incomplete
+
+@e2e exclude covered by tests/Unit/Reporting/CostSource/ClassifiedSubjectCostSourceTest.php::testAnIncompleteCostCountsHoursAndIsListedNotSummed (phpunit)
 
 #### Scenario: A missing app is named, not shown as zero
 

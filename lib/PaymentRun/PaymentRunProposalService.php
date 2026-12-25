@@ -89,22 +89,20 @@ class PaymentRunProposalService implements PaymentRunProposalServiceInterface {
 	 * Draft a run of every payable invoice due on or before a date.
 	 *
 	 * @param string $administrationId  The administration.
-	 * @param string $dueOnOrBefore     The last due date to include (Y-m-d).
-	 * @param string $debtorAccountIban The account the money leaves from.
-	 * @param string $executionDate     The run's execution date (Y-m-d).
-	 * @param string $lineDates         DATES_RUN, or DATES_DUE to give each line the later of its due date and the run date.
+	 * @param array<string, string> $terms Keys: dueOnOrBefore (the last due date to include, Y-m-d),
+	 *        debtorAccountIban (the account the money leaves from), executionDate (the run's execution date, Y-m-d)
+	 *        and lineDates (DATES_RUN, the default, or DATES_DUE to give each line the later of its due date and the
+	 *        run date).
 	 *
 	 * @return array{paymentRun: array<string, mixed>|null, skipped: list<array<string, string>>} Draft run or null, and what was left out.
 	 *
 	 * @spec openspec/changes/archive/2026-09-29-banking-payment-run/tasks.md#task-3.1
 	 */
-	public function propose(
-		string $administrationId,
-		string $dueOnOrBefore,
-		string $debtorAccountIban,
-		string $executionDate,
-		string $lineDates=self::DATES_RUN
-	): array {
+	public function propose(string $administrationId, array $terms): array {
+		$dueOnOrBefore     = (string)$terms['dueOnOrBefore'];
+		$debtorAccountIban = (string)$terms['debtorAccountIban'];
+		$executionDate     = (string)$terms['executionDate'];
+		$lineDates         = (string)($terms['lineDates'] ?? self::DATES_RUN);
 		$request = new PaymentProposalRequest(
 			administrationId: $administrationId,
 			dueOnOrBefore: $dueOnOrBefore,
@@ -230,6 +228,9 @@ class PaymentRunProposalService implements PaymentRunProposalServiceInterface {
 		}
 
 		$amount = round((float)($invoice['totalAmount'] ?? 0) - ($paidOut[$ref] ?? 0.0), 2);
+		if ($amount <= 0.0) {
+			return ['reason' => self::REASON_ALREADY_ON_RUN] + $skip;
+		}
 
 		return [
 			'payeeId' => (string)($payee['id'] ?? ($invoice['vendorId'] ?? '')),

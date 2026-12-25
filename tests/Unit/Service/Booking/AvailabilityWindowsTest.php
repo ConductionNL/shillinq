@@ -164,21 +164,21 @@ final class AvailabilityWindowsTest extends TestCase {
 		$none = ['minHours' => 0, 'minDays' => 0, 'maxDays' => null];
 
 		[$start, $end] = $slot('2026-12-03T11:45:00Z', 30);
-		self::assertFalse($this->windows->admits($start, $end, $breaks, $none, $now));
+		self::assertFalse($this->windows->admits(['start' => $start, 'end' => $end], $breaks, $none, $now));
 		[$start, $end] = $slot('2026-12-03T11:30:00Z', 30);
-		self::assertTrue($this->windows->admits($start, $end, $breaks, $none, $now));
-		self::assertFalse($this->windows->admits($start, $end, [], ['minHours' => 2] + $none, $now));
+		self::assertTrue($this->windows->admits(['start' => $start, 'end' => $end], $breaks, $none, $now));
+		self::assertFalse($this->windows->admits(['start' => $start, 'end' => $end], [], ['minHours' => 2] + $none, $now));
 		[$start, $end] = $slot('2026-12-03T12:15:00Z', 30);
-		self::assertTrue($this->windows->admits($start, $end, [], ['minHours' => 2] + $none, $now));
+		self::assertTrue($this->windows->admits(['start' => $start, 'end' => $end], [], ['minHours' => 2] + $none, $now));
 
 		[$start, $end] = $slot('2026-12-03T15:00:00Z', 30);
-		self::assertFalse($this->windows->admits($start, $end, [], ['minDays' => 1] + $none, $now));
+		self::assertFalse($this->windows->admits(['start' => $start, 'end' => $end], [], ['minDays' => 1] + $none, $now));
 		[$start, $end] = $slot('2026-12-04T09:00:00Z', 30);
-		self::assertTrue($this->windows->admits($start, $end, [], ['minDays' => 1] + $none, $now));
+		self::assertTrue($this->windows->admits(['start' => $start, 'end' => $end], [], ['minDays' => 1] + $none, $now));
 
 		[$start, $end] = $slot('2026-12-10T09:00:00Z', 30);
-		self::assertTrue($this->windows->admits($start, $end, [], ['maxDays' => 7] + $none, $now));
+		self::assertTrue($this->windows->admits(['start' => $start, 'end' => $end], [], ['maxDays' => 7] + $none, $now));
 		[$start, $end] = $slot('2026-12-11T09:00:00Z', 30);
-		self::assertFalse($this->windows->admits($start, $end, [], ['maxDays' => 7] + $none, $now));
+		self::assertFalse($this->windows->admits(['start' => $start, 'end' => $end], [], ['maxDays' => 7] + $none, $now));
 	}//end testWhetherASlotIsAdmitted()
 }//end class

@@ -54,7 +54,7 @@
 						"description": "Connect a bank account in integriq so its transactions arrive here on their own."
 					}
 				],
-				"defaultSort": "accountName",
+				"defaultSort": [{"field": "accountName", "order": "asc"}],
 				"detailRoute": "BankAccountDetail"
 			}
 		},
@@ -206,7 +206,7 @@
 					{"key": "accountId", "label": "Account", "type": "text"},
 					{"key": "currency", "label": "Currency", "type": "select", "options": ["EUR", "USD", "GBP"]}
 				],
-				"defaultSort": "lastUpdated",
+				"defaultSort": [{"field": "lastUpdated", "order": "asc"}],
 				"detailRoute": "CurrencyBalanceDetail"
 			}
 		},

@@ -61,7 +61,7 @@ final class BudgetMonthFields {
 	 *
 	 * @spec openspec/changes/budget-core-schema/specs/budget-core-schema/spec.md#req-bcs-008
 	 */
-	public static function of(int $monthNumber): string {
+	public static function forMonth(int $monthNumber): string {
 		$index = ($monthNumber - 1);
 		if ($index < 0 || $index > 11) {
 			return self::FIELDS[0];
@@ -69,5 +69,5 @@ final class BudgetMonthFields {
 
 		return self::FIELDS[$index];
 
-	}//end of()
+	}//end forMonth()
 }//end class

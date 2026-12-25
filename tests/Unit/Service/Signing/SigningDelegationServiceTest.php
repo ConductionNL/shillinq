@@ -176,7 +176,9 @@ final class SigningDelegationServiceTest extends TestCase {
 
 		$result = $this->svc->requestSignature(
 			financeObject: ['id' => 'acm-1', 'administrationId' => 'adm-1'],
-			subjectSchema: 'ACMReport',
+			request: [
+				'subjectSchema' => 'ACMReport',
+			],
 		);
 
 		self::assertSame('ds-req-001', $result['signingRequestRef']);
@@ -194,7 +196,9 @@ final class SigningDelegationServiceTest extends TestCase {
 
 		$result = $this->svc->requestSignature(
 			financeObject: $obj,
-			subjectSchema: 'ACMReport',
+			request: [
+				'subjectSchema' => 'ACMReport',
+			],
 		);
 
 		self::assertSame('existing-ref', $result['signingRequestRef']);
@@ -221,7 +225,9 @@ final class SigningDelegationServiceTest extends TestCase {
 
 		$this->svc->requestSignature(
 			financeObject: ['id' => 'acm-3'],
-			subjectSchema: 'ACMReport',
+			request: [
+				'subjectSchema' => 'ACMReport',
+			],
 		);
 
 	}//end testRequestSignatureFailsClosedWhenNotHandled()
@@ -235,15 +241,17 @@ final class SigningDelegationServiceTest extends TestCase {
 
 		$result = $this->svc->onSigningCallback(
 			financeObject: ['id' => 'acm-4', 'signingStatus' => 'requested'],
-			outcome: 'signed',
-			signingRequestRef: 'ds-req-004',
-			signingProvider: 'evidos',
-			signingLevel: 'advanced',
-			signedDocumentRef: '/NC/files/signed-acm-4.pdf',
-			consequenceCallback: function (array $obj) use (&$fired, &$firedWith): void {
+			conclusion: [
+				'outcome' => 'signed',
+				'signingRequestRef' => 'ds-req-004',
+				'signingProvider' => 'evidos',
+				'signingLevel' => 'advanced',
+				'signedDocumentRef' => '/NC/files/signed-acm-4.pdf',
+				'consequenceCallback' => function (array $obj) use (&$fired, &$firedWith): void {
 				$fired = true;
 				$firedWith = $obj;
 			},
+			],
 		);
 
 		self::assertSame('signed', $result['signingStatus']);
@@ -264,11 +272,13 @@ final class SigningDelegationServiceTest extends TestCase {
 
 		$result = $this->svc->onSigningCallback(
 			financeObject: ['id' => 'acm-5', 'signingStatus' => 'requested'],
-			outcome: 'declined',
-			signingRequestRef: 'ds-req-005',
-			consequenceCallback: function (array $obj) use (&$fired): void {
+			conclusion: [
+				'outcome' => 'declined',
+				'signingRequestRef' => 'ds-req-005',
+				'consequenceCallback' => function (array $obj) use (&$fired): void {
 				$fired = true;
 			},
+			],
 		);
 
 		self::assertSame('declined', $result['signingStatus']);
@@ -284,11 +294,13 @@ final class SigningDelegationServiceTest extends TestCase {
 
 		$result = $this->svc->onSigningCallback(
 			financeObject: ['id' => 'acm-6', 'signingStatus' => 'signed', 'signingRequestRef' => 'ds-req-006'],
-			outcome: 'signed',
-			signingRequestRef: 'ds-req-006',
-			consequenceCallback: function (array $obj) use (&$fired): void {
+			conclusion: [
+				'outcome' => 'signed',
+				'signingRequestRef' => 'ds-req-006',
+				'consequenceCallback' => function (array $obj) use (&$fired): void {
 				$fired = true;
 			},
+			],
 		);
 
 		self::assertSame('signed', $result['signingStatus']);
@@ -305,8 +317,10 @@ final class SigningDelegationServiceTest extends TestCase {
 
 		$this->svc->onSigningCallback(
 			financeObject: ['id' => 'acm-7'],
-			outcome: 'bogus',
-			signingRequestRef: 'ds-req-007',
+			conclusion: [
+				'outcome' => 'bogus',
+				'signingRequestRef' => 'ds-req-007',
+			],
 		);
 
 	}//end testOnSigningCallbackRejectsUnknownOutcome()
@@ -317,8 +331,10 @@ final class SigningDelegationServiceTest extends TestCase {
 	public function testOnSigningCallbackNullCallbackSignedNoError(): void {
 		$result = $this->svc->onSigningCallback(
 			financeObject: ['id' => 'acm-8', 'signingStatus' => 'requested'],
-			outcome: 'signed',
-			signingRequestRef: 'ds-req-008',
+			conclusion: [
+				'outcome' => 'signed',
+				'signingRequestRef' => 'ds-req-008',
+			],
 		);
 
 		self::assertSame('signed', $result['signingStatus']);

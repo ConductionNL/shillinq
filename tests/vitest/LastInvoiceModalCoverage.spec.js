@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * Copyright (C) 2026 Conduction B.V.
  *
@@ -19,15 +19,26 @@ import { session } from './ssrCapture.js'
 vi.mock('@nextcloud/axios', () => ({ default: { get: vi.fn(), post: vi.fn() } }))
 vi.mock('@nextcloud/l10n', () => ({
 	translate: (app, text, vars) =>
-		text.replace(/\{(\w+)\}/g, (m, key) => (vars && key in vars ? String(vars[key]) : m)),
+		text.replace(/\{(\w+)\}/g, (m, key) =>
+			vars && key in vars ? String(vars[key]) : m,
+		),
 }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (url) => '/index.php' + url }))
-vi.mock('@conduction/nextcloud-vue', async () => ({ CnDialog: (await import('@nextcloud/vue')).CnDialog }))
-vi.mock('@nextcloud/vue', () => ({ NcButton: {}, CnDialog: {}, NcSelect: {}, NcTextField: {} }))
+vi.mock('@conduction/nextcloud-vue', async () => ({
+	CnDialog: (await import('@nextcloud/vue')).CnDialog,
+}))
+vi.mock('@nextcloud/vue', () => ({
+	NcButton: {},
+	CnDialog: {},
+	NcSelect: {},
+	NcTextField: {},
+}))
 
-const { default: LastInvoiceModal } = await import('../../src/modals/LastInvoiceModal.vue')
+const { default: LastInvoiceModal } =
+	await import('../../src/modals/LastInvoiceModal.vue')
 
-const LAST_INVOICE = '/index.php/apps/shillinq/api/v1/supplier-invoices/si-1/last-invoice'
+const LAST_INVOICE =
+	'/index.php/apps/shillinq/api/v1/supplier-invoices/si-1/last-invoice'
 
 /**
  * An CnDialog stand-in: records its attributes and streams the body and the
@@ -42,7 +53,9 @@ function dialogStub(record) {
 		inheritAttrs: false,
 		ssrRender(ctx, push, parent) {
 			record.dialog = ctx.$attrs
-			push(`<section${ssrRenderAttrs({ 'data-stub': 'CnDialog', title: ctx.$attrs.name })}>`)
+			push(
+				`<section${ssrRenderAttrs({ 'data-stub': 'CnDialog', title: ctx.$attrs.name })}>`,
+			)
 			ssrRenderSlot(ctx.$slots, 'default', {}, null, push, parent)
 			push('<footer>')
 			ssrRenderSlot(ctx.$slots, 'actions', {}, null, push, parent)
@@ -67,9 +80,15 @@ async function modal(state = {}) {
 			administrationId: { type: String, default: 'adm' },
 		},
 	}
-	const html = await view.render(withProps, state, {}, ['NcButton', ['CnDialog', dialogStub(view)]])
+	const html = await view.render(withProps, state, {}, [
+		'NcButton',
+		['CnDialog', dialogStub(view)],
+	])
 	view.vm.$.emit = vi.fn()
-	return { html: html.replace(/<!--[[\]]-->/g, '').replace(/ data-v-[0-9a-f]+/g, ''), view }
+	return {
+		html: html.replace(/<!--[[\]]-->/g, '').replace(/ data-v-[0-9a-f]+/g, ''),
+		view,
+	}
 }
 
 beforeEach(() => {
@@ -79,32 +98,51 @@ beforeEach(() => {
 
 describe('LastInvoiceModal rendering', () => {
 	it('shows what is released and offers to release and close', async () => {
-		const { html, view } = await modal({ preview: { commitmentNumber: 'C-7', release: 123456 } })
+		const { html, view } = await modal({
+			preview: { commitmentNumber: 'C-7', release: 123456 },
+		})
 
 		expect(view.dialog.name).toBe('Mark as last invoice')
 		expect(html).toMatch(
 			/data-testid="last-invoice-release"[^>]*>\s*This closes commitment C-7 and releases EUR 1,234\.56 back to the budget\.\s*</,
 		)
 		expect(html).not.toContain('last-invoice-done')
-		expect(view.attrsOf('NcButton').map((attrs) => attrs.disabled)).toEqual([undefined, false])
+		expect(view.attrsOf('NcButton').map((attrs) => attrs.disabled)).toEqual([
+			undefined,
+			false,
+		])
 		expect(view.labelled('NcButton', 'Cancel')).toBeDefined()
-		expect(view.labelled('NcButton', 'Release and close').variant).toBe('primary')
+		expect(view.labelled('NcButton', 'Release and close').variant).toBe(
+			'primary',
+		)
 	})
 
 	it('keeps confirm disabled without a preview, and while submitting', async () => {
 		const empty = await modal({ error: 'Could not load' })
 		expect(empty.html).not.toContain('last-invoice-release')
 		expect(empty.html).toMatch(/role="alert"[^>]*>\s*Could not load\s*</)
-		expect(empty.view.labelled('NcButton', 'Release and close').disabled).toBe(true)
+		expect(empty.view.labelled('NcButton', 'Release and close').disabled).toBe(
+			true,
+		)
 
-		const busy = await modal({ preview: { commitmentNumber: 'C-7', release: 1 }, submitting: true })
-		expect(busy.view.labelled('NcButton', 'Release and close').disabled).toBe(true)
+		const busy = await modal({
+			preview: { commitmentNumber: 'C-7', release: 1 },
+			submitting: true,
+		})
+		expect(busy.view.labelled('NcButton', 'Release and close').disabled).toBe(
+			true,
+		)
 	})
 
 	it('says the commitment is closed once done, with only a Close button', async () => {
-		const { html, view } = await modal({ preview: { commitmentNumber: 'C-7', released: 5000 }, done: true })
+		const { html, view } = await modal({
+			preview: { commitmentNumber: 'C-7', released: 5000 },
+			done: true,
+		})
 
-		expect(html).toMatch(/data-testid="last-invoice-done"[^>]*>\s*Commitment C-7 is closed\.\s*</)
+		expect(html).toMatch(
+			/data-testid="last-invoice-done"[^>]*>\s*Commitment C-7 is closed\.\s*</,
+		)
 		expect(html).not.toContain('last-invoice-release')
 		expect(view.attrsOf('NcButton')).toHaveLength(1)
 		expect(view.labelled('NcButton', 'Close')).toBeDefined()
@@ -114,12 +152,18 @@ describe('LastInvoiceModal rendering', () => {
 
 describe('LastInvoiceModal handlers', () => {
 	it('releases through the confirm button, then closes reporting it done', async () => {
-		axios.post.mockResolvedValue({ data: { commitmentNumber: 'C-7', released: 5000 } })
-		const { view } = await modal({ preview: { commitmentNumber: 'C-7', release: 5000 } })
+		axios.post.mockResolvedValue({
+			data: { commitmentNumber: 'C-7', released: 5000 },
+		})
+		const { view } = await modal({
+			preview: { commitmentNumber: 'C-7', release: 5000 },
+		})
 
 		await view.labelled('NcButton', 'Release and close').onClick()
 
-		expect(axios.post).toHaveBeenCalledWith(LAST_INVOICE, { administrationId: 'adm' })
+		expect(axios.post).toHaveBeenCalledWith(LAST_INVOICE, {
+			administrationId: 'adm',
+		})
 		expect([view.vm.done, view.vm.submitting, view.vm.preview]).toEqual([
 			true,
 			false,
@@ -130,7 +174,9 @@ describe('LastInvoiceModal handlers', () => {
 	})
 
 	it('closes not done from the dialog closing', async () => {
-		const { view } = await modal({ preview: { commitmentNumber: 'C-7', release: 1 } })
+		const { view } = await modal({
+			preview: { commitmentNumber: 'C-7', release: 1 },
+		})
 		view.dialog.onClosing()
 		expect(view.vm.$.emit).toHaveBeenCalledWith('close', false)
 		expect(axios.post).not.toHaveBeenCalled()
@@ -138,7 +184,9 @@ describe('LastInvoiceModal handlers', () => {
 
 	it('falls back to its own sentence when closing fails without a message', async () => {
 		axios.post.mockRejectedValue(new Error('down'))
-		const { view } = await modal({ preview: { commitmentNumber: 'C-7', release: 1 } })
+		const { view } = await modal({
+			preview: { commitmentNumber: 'C-7', release: 1 },
+		})
 
 		await view.labelled('NcButton', 'Release and close').onClick()
 

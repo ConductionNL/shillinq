@@ -104,6 +104,8 @@ Shillinq SHALL support a `Booking` entity representing a scheduled appointment o
 - WHEN the API endpoint `GET /api/v2/calendars/cal-001/bookings?start=2026-05-21&end=2026-05-31` is called
 - THEN all bookings in that date range are returned in order by startTime
 
+@e2e exclude covered by tests/Unit/Controller/CalendarControllerTest.php::testListBookingsAppliesDateRange (phpunit)
+
 ### Requirement: REQ-004: Conflict detection for double-booking prevention
 
 Shillinq SHALL implement automated conflict detection that prevents double-booking of the same resource.
@@ -116,6 +118,7 @@ Shillinq SHALL implement automated conflict detection that prevents double-booki
 | Resource lock | During the conflict check | Database transaction acquires a lock on the resource row to prevent race conditions |
 
 #### Scenario: Detect overlap on same resource
+@e2e exclude covered by tests/Unit/Service/ConflictDetectionServiceTest.php::testDetectsOverlapOnSameResource (phpunit)
 
 - GIVEN two bookings on calendar "cal-001" (resource "Jan Peeters"):
   - Booking A: 10:00-10:30
@@ -124,6 +127,7 @@ Shillinq SHALL implement automated conflict detection that prevents double-booki
 - THEN the system detects the overlap and returns HTTP 409 with a message listing booking A as the conflict
 
 #### Scenario: No conflict on different resources
+@e2e exclude covered by tests/Unit/Service/ConflictDetectionServiceTest.php::testNoConflictOnDifferentResources (phpunit)
 
 - GIVEN two bookings on different calendars (resources "Jan Peeters" and "Marie Dubois"):
   - Booking A on Jan's calendar: 10:00-10:30
@@ -293,6 +297,7 @@ Shillinq SHALL provide a form component that allows users to create and edit boo
 - THEN the booking is created with status `pending`; form closes; calendar updates
 
 #### Scenario: Attempt to create a booking with a conflict
+@e2e exclude covered by tests/Unit/Controller/CalendarControllerTest.php::testCreateBookingReturns409OnConflict (phpunit)
 
 - GIVEN the booking form is open for calendar "cal-001"
 - AND an existing booking from 11:00-11:45 is present

@@ -355,7 +355,7 @@ class BudgetGridReader implements BudgetGridReaderInterface {
 	}//end rowsFor()
 
 	/**
-	 * The flat entries of the LedgerGroup rows and the id/slug => index map.
+	 * The flat entries of the LedgerGroup rows and the id/slug/code => index map.
 	 *
 	 * @param array<int,array<string,mixed>> $rows The LedgerGroup rows.
 	 *
@@ -374,6 +374,17 @@ class BudgetGridReader implements BudgetGridReaderInterface {
 
 			if ($entry['slug'] !== '' && $entry['slug'] !== $entry['id']) {
 				$keyToIndex[$entry['slug']] = $index;
+			}
+		}
+
+		// The schema documents parentLedgerGroupId as the parent's `code` (a
+		// business key, like Account.parentAccountNumber), and the budget editor
+		// resolves it that way. Without the code here every child group whose
+		// parent is named by code rendered as a root of the grid. An id or slug
+		// wins over an equal code.
+		foreach ($entries as $index => $entry) {
+			if ($entry['code'] !== '' && isset($keyToIndex[$entry['code']]) === false) {
+				$keyToIndex[$entry['code']] = $index;
 			}
 		}
 

@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * Copyright (C) 2026 Conduction B.V.
  *
@@ -18,14 +18,25 @@ const ROOT = path.resolve(__dirname, '../..')
 const FRAGMENTS = path.join(ROOT, 'src/manifest.d')
 
 const sources = [
-	['src/manifest.json', JSON.parse(fs.readFileSync(path.join(ROOT, 'src/manifest.json'), 'utf8'))],
-	...fs.readdirSync(FRAGMENTS)
+	[
+		'src/manifest.json',
+		JSON.parse(fs.readFileSync(path.join(ROOT, 'src/manifest.json'), 'utf8')),
+	],
+	...fs
+		.readdirSync(FRAGMENTS)
 		.filter((name) => name.endsWith('.json'))
 		.sort()
-		.map((name) => [`src/manifest.d/${name}`, JSON.parse(fs.readFileSync(path.join(FRAGMENTS, name), 'utf8'))]),
+		.map((name) => [
+			`src/manifest.d/${name}`,
+			JSON.parse(fs.readFileSync(path.join(FRAGMENTS, name), 'utf8')),
+		]),
 ]
 
-const pageIds = new Set(sources.flatMap(([, manifest]) => (manifest.pages ?? []).map((page) => page?.id)))
+const pageIds = new Set(
+	sources.flatMap(([, manifest]) =>
+		(manifest.pages ?? []).map((page) => page?.id),
+	),
+)
 
 /**
  * Collects every object whose type is `open-page`, with the file it sits in.
@@ -42,18 +53,25 @@ function collectOpenPageActions(node, file, found) {
 		if (node.type === 'open-page') {
 			found.push([file, node])
 		}
-		Object.values(node).forEach((child) => collectOpenPageActions(child, file, found))
+		Object.values(node).forEach((child) =>
+			collectOpenPageActions(child, file, found),
+		)
 	}
 	return found
 }
 
-const actions = sources.flatMap(([file, manifest]) => collectOpenPageActions(manifest, file, []))
+const actions = sources.flatMap(([file, manifest]) =>
+	collectOpenPageActions(manifest, file, []),
+)
 
 describe('open-page actions', () => {
 	it('name their page in target, never in route alone', () => {
 		const wrong = actions
 			.filter(([, action]) => typeof action.target !== 'string')
-			.map(([file, action]) => `${file}: ${action.id ?? action.label} has no target`)
+			.map(
+				([file, action]) =>
+					`${file}: ${action.id ?? action.label} has no target`,
+			)
 
 		expect(actions.length).toBeGreaterThan(0)
 		expect(wrong).toEqual([])
@@ -61,8 +79,14 @@ describe('open-page actions', () => {
 
 	it('open a page the manifest declares', () => {
 		const missing = actions
-			.filter(([, action]) => typeof action.target === 'string' && !pageIds.has(action.target))
-			.map(([file, action]) => `${file}: ${action.id ?? action.label} opens unknown page ${action.target}`)
+			.filter(
+				([, action]) =>
+					typeof action.target === 'string' && !pageIds.has(action.target),
+			)
+			.map(
+				([file, action]) =>
+					`${file}: ${action.id ?? action.label} opens unknown page ${action.target}`,
+			)
 
 		expect(missing).toEqual([])
 	})

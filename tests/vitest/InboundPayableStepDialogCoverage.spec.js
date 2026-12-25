@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * Copyright (C) 2026 Conduction B.V.
  *
@@ -23,15 +23,21 @@ vi.mock('@nextcloud/dialogs', () => ({ showSuccess: vi.fn() }))
 vi.mock('@nextcloud/event-bus', () => ({ emit: vi.fn() }))
 vi.mock('@nextcloud/l10n', () => ({
 	translate: (app, text, vars) =>
-		text.replace(/\{(\w+)\}/g, (m, key) => (vars && key in vars ? String(vars[key]) : m)),
+		text.replace(/\{(\w+)\}/g, (m, key) =>
+			vars && key in vars ? String(vars[key]) : m,
+		),
 }))
 vi.mock('@nextcloud/router', () => ({
-	generateUrl: (url, params = {}) => '/index.php' + url.replace(/\{(\w+)\}/g, (_, key) => params[key]),
+	generateUrl: (url, params = {}) =>
+		'/index.php' + url.replace(/\{(\w+)\}/g, (_, key) => params[key]),
 }))
-vi.mock('@conduction/nextcloud-vue', async () => ({ CnDialog: (await import('@nextcloud/vue')).CnDialog }))
+vi.mock('@conduction/nextcloud-vue', async () => ({
+	CnDialog: (await import('@nextcloud/vue')).CnDialog,
+}))
 vi.mock('@nextcloud/vue', () => ({ NcButton: {}, CnDialog: {}, NcTextField: {} }))
 
-const { default: InboundPayableStepDialog } = await import('../../src/modals/InboundPayableStepDialog.vue')
+const { default: InboundPayableStepDialog } =
+	await import('../../src/modals/InboundPayableStepDialog.vue')
 
 /**
  * An CnDialog stand-in: records its attributes and its body as vnodes, and
@@ -47,7 +53,9 @@ function dialogStub(record) {
 		ssrRender(ctx, push, parent) {
 			record.dialog = ctx.$attrs
 			record.body = [].concat(ctx.$slots.default?.() || [])
-			push(`<section${ssrRenderAttrs({ 'data-stub': 'CnDialog', title: ctx.$attrs.name })}>`)
+			push(
+				`<section${ssrRenderAttrs({ 'data-stub': 'CnDialog', title: ctx.$attrs.name })}>`,
+			)
 			ssrRenderSlot(ctx.$slots, 'default', {}, null, push, parent)
 			push('<footer>')
 			ssrRenderSlot(ctx.$slots, 'actions', {}, null, push, parent)
@@ -74,12 +82,21 @@ async function dialog(props, state = {}) {
 			]),
 		),
 	}
-	const html = await view.render(withProps, state, {}, ['NcButton', 'NcTextField', ['CnDialog', dialogStub(view)]])
+	const html = await view.render(withProps, state, {}, [
+		'NcButton',
+		'NcTextField',
+		['CnDialog', dialogStub(view)],
+	])
 	view.vm.$.emit = vi.fn()
-	return { html: html.replace(/<!--[[\]]-->/g, '').replace(/ data-v-[0-9a-f]+/g, ''), view }
+	return {
+		html: html.replace(/<!--[[\]]-->/g, '').replace(/ data-v-[0-9a-f]+/g, ''),
+		view,
+	}
 }
 
-const field = (view, label) => view.attrsOf('NcTextField').find((attrs) => attrs.label === label)
+function field(view, label) {
+	return view.attrsOf('NcTextField').find((attrs) => attrs.label === label)
+}
 
 beforeEach(() => {
 	axios.post.mockReset()
@@ -95,7 +112,9 @@ describe('InboundPayableStepDialog rendering', () => {
 			payable: { payee: { name: 'Acme' }, amount: 12.5, currency: 'USD' },
 		})
 		expect(view.dialog.name).toBe('Approve payout')
-		expect(html).toMatch(/data-testid="inbound-payable-step-summary"[^>]*>\s*USD 12\.50 to Acme\s*</)
+		expect(html).toMatch(
+			/data-testid="inbound-payable-step-summary"[^>]*>\s*USD 12\.50 to Acme\s*</,
+		)
 		expect(view.attrsOf('NcTextField')).toEqual([])
 		expect(view.labelled('NcButton', 'Approve')).toEqual(
 			expect.objectContaining({ variant: 'primary', disabled: false }),
@@ -105,7 +124,11 @@ describe('InboundPayableStepDialog rendering', () => {
 
 	it('asks the bank reference, account and date when marking paid, defaulting to EUR', async () => {
 		const { html, view } = await dialog(
-			{ payableId: 'p-1', step: 'paid', payable: { payee: { name: 'Acme' }, amount: 3 } },
+			{
+				payableId: 'p-1',
+				step: 'paid',
+				payable: { payee: { name: 'Acme' }, amount: 3 },
+			},
 			{ bankReference: 'B-9', paidOn: '2026-01-02' },
 		)
 		expect(view.dialog.name).toBe('Mark payout paid')
@@ -117,7 +140,11 @@ describe('InboundPayableStepDialog rendering', () => {
 		])
 		expect(field(view, 'Bank reference').modelValue).toBe('B-9')
 		expect(field(view, 'Paid on')).toEqual(
-			expect.objectContaining({ type: 'date', modelValue: '2026-01-02', helperText: 'Leave empty for today.' }),
+			expect.objectContaining({
+				type: 'date',
+				modelValue: '2026-01-02',
+				helperText: 'Leave empty for today.',
+			}),
 		)
 		expect(view.labelled('NcButton', 'Mark paid').variant).toBe('primary')
 	})
@@ -129,7 +156,9 @@ describe('InboundPayableStepDialog rendering', () => {
 		)
 		expect(view.dialog.name).toBe('Reject payout')
 		expect(html).not.toContain('inbound-payable-step-summary')
-		expect(view.attrsOf('NcTextField').map((attrs) => attrs.label)).toEqual(['Reason'])
+		expect(view.attrsOf('NcTextField').map((attrs) => attrs.label)).toEqual([
+			'Reason',
+		])
 		expect(view.labelled('NcButton', 'Reject')).toEqual(
 			expect.objectContaining({ variant: 'error', disabled: true }),
 		)
@@ -137,7 +166,11 @@ describe('InboundPayableStepDialog rendering', () => {
 	})
 
 	it('falls back to a generic title and label for an unknown step, without a summary when the amount is absent', async () => {
-		const { html, view } = await dialog({ payableId: 'p-1', step: 'other', payable: { payee: { name: 'Acme' } } })
+		const { html, view } = await dialog({
+			payableId: 'p-1',
+			step: 'other',
+			payable: { payee: { name: 'Acme' } },
+		})
 		expect(view.dialog.name).toBe('Payout')
 		expect(view.labelled('NcButton', 'Confirm')).toBeDefined()
 		expect(html).not.toContain('inbound-payable-step-summary')
@@ -154,28 +187,47 @@ describe('InboundPayableStepDialog handlers', () => {
 		field(view, 'Paid on')['onUpdate:modelValue']('2026-03-04')
 		await view.labelled('NcButton', 'Mark paid').onClick()
 
-		expect(axios.post).toHaveBeenCalledWith('/index.php/apps/shillinq/api/inbound-payables/p-1/paid', {
-			bankReference: 'B-1',
-			bankAccount: '1100',
-			paidOn: '2026-03-04',
-		})
+		expect(axios.post).toHaveBeenCalledWith(
+			'/index.php/apps/shillinq/api/inbound-payables/p-1/paid',
+			{
+				bankReference: 'B-1',
+				bankAccount: '1100',
+				paidOn: '2026-03-04',
+			},
+		)
 		expect(showSuccess).toHaveBeenCalledWith('Payout updated.')
 		expect(emit).toHaveBeenCalledWith('cn:page:refresh', {})
-		expect(view.vm.$.emit).toHaveBeenCalledWith('close', { id: 'p-1', state: 'paid' })
+		expect(view.vm.$.emit).toHaveBeenCalledWith('close', {
+			id: 'p-1',
+			state: 'paid',
+		})
 		expect([view.vm.error, view.vm.submitting]).toEqual(['', false])
 	})
 
 	it('binds the same fields when the body renders as vnodes', async () => {
 		const { view } = await dialog({ payableId: 'p-1', step: 'paid' })
-		const fields = view.body.flatMap((vnode) => (Array.isArray(vnode.children) ? vnode.children : [vnode]))
+		const fields = view.body
+			.flatMap((vnode) =>
+				Array.isArray(vnode.children) ? vnode.children : [vnode],
+			)
 			.filter((vnode) => vnode.type?.name === 'NcTextField')
-		expect(fields.map((vnode) => vnode.props.label)).toEqual(['Bank reference', 'Bank ledger account', 'Paid on'])
+		expect(fields.map((vnode) => vnode.props.label)).toEqual([
+			'Bank reference',
+			'Bank ledger account',
+			'Paid on',
+		])
 
-		fields.forEach((vnode, index) => vnode.props['onUpdate:modelValue'](['R', 'A', '2026-01-01'][index]))
-		expect([view.vm.bankReference, view.vm.bankAccount, view.vm.paidOn]).toEqual(['R', 'A', '2026-01-01'])
+		fields.forEach((vnode, index) =>
+			vnode.props['onUpdate:modelValue'](['R', 'A', '2026-01-01'][index]),
+		)
+		expect([view.vm.bankReference, view.vm.bankAccount, view.vm.paidOn]).toEqual(
+			['R', 'A', '2026-01-01'],
+		)
 
 		const reject = await dialog({ payableId: 'p-1', step: 'reject' })
-		const [reason] = reject.view.body.filter((vnode) => vnode.type?.name === 'NcTextField')
+		const [reason] = reject.view.body.filter(
+			(vnode) => vnode.type?.name === 'NcTextField',
+		)
 		reason.props['onUpdate:modelValue']('Late')
 		expect(reason.props.label).toBe('Reason')
 		expect(reject.view.vm.reason).toBe('Late')
@@ -191,18 +243,26 @@ describe('InboundPayableStepDialog handlers', () => {
 
 		field(view, 'Reason')['onUpdate:modelValue']('  Duplicate  ')
 		await view.labelled('NcButton', 'Reject').onClick()
-		expect(axios.post).toHaveBeenCalledWith('/index.php/apps/shillinq/api/inbound-payables/p-2/reject', { reason: 'Duplicate' })
+		expect(axios.post).toHaveBeenCalledWith(
+			'/index.php/apps/shillinq/api/inbound-payables/p-2/reject',
+			{ reason: 'Duplicate' },
+		)
 		expect(view.vm.error).toBe('')
 	})
 
 	it('names each missing paid value', async () => {
-		const { view } = await dialog({ payableId: 'p-1', step: 'paid' }, { bankReference: 'B', bankAccount: '1100', paidOn: '04-03-2026' })
+		const { view } = await dialog(
+			{ payableId: 'p-1', step: 'paid' },
+			{ bankReference: 'B', bankAccount: '1100', paidOn: '04-03-2026' },
+		)
 		await view.labelled('NcButton', 'Mark paid').onClick()
 		expect(view.vm.error).toBe('The paid date must read YYYY-MM-DD.')
 
 		view.vm.bankAccount = ''
 		await view.labelled('NcButton', 'Mark paid').onClick()
-		expect(view.vm.error).toBe('Fill in the bank reference and the bank ledger account.')
+		expect(view.vm.error).toBe(
+			'Fill in the bank reference and the bank ledger account.',
+		)
 		expect(axios.post).not.toHaveBeenCalled()
 	})
 
@@ -216,9 +276,16 @@ describe('InboundPayableStepDialog handlers', () => {
 	it('shows the server refusal, or the generic sentence, and stays open', async () => {
 		const { view } = await dialog({ payableId: 'p-1', step: 'approve' })
 
-		axios.post.mockRejectedValueOnce(Object.assign(new Error('x'), { response: { data: { error: 'Not allowed' } } }))
+		axios.post.mockRejectedValueOnce(
+			Object.assign(new Error('x'), {
+				response: { data: { error: 'Not allowed' } },
+			}),
+		)
 		await view.labelled('NcButton', 'Approve').onClick()
-		expect(axios.post).toHaveBeenCalledWith('/index.php/apps/shillinq/api/inbound-payables/p-1/approve', {})
+		expect(axios.post).toHaveBeenCalledWith(
+			'/index.php/apps/shillinq/api/inbound-payables/p-1/approve',
+			{},
+		)
 		expect([view.vm.error, view.vm.submitting]).toEqual(['Not allowed', false])
 
 		axios.post.mockRejectedValueOnce(new Error('down'))
@@ -232,7 +299,10 @@ describe('InboundPayableStepDialog handlers', () => {
 		const { view } = await dialog({ payableId: 'p-1', step: 'approve' })
 		view.labelled('NcButton', 'Cancel').onClick()
 		view.dialog.onClosing()
-		expect(view.vm.$.emit.mock.calls).toEqual([['close', null], ['close', null]])
+		expect(view.vm.$.emit.mock.calls).toEqual([
+			['close', null],
+			['close', null],
+		])
 		expect(axios.post).not.toHaveBeenCalled()
 	})
 })

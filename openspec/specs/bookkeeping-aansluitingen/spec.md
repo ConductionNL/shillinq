@@ -73,6 +73,7 @@ Additional aansluitingen (year-end balance pack, ICP<->rubriek-3b,
 XAF/auditfile completeness) are out of scope and named as follow-up work.
 
 #### Scenario: Unsupported aansluitingType fails loudly
+@e2e exclude covered by tests/Unit/Service/AansluitingServiceTest.php::testComputeRejectsAnUnsupportedType (phpunit)
 
 - **GIVEN** an `Aansluiting` definition with `aansluitingType: "year-end-pack"`
   (not yet implemented)
@@ -97,6 +98,8 @@ A result is `withinTolerance` when `abs(differenceCents) <= toleranceCents`.
 - **WHEN** the difference is computed
 - **THEN** `differenceCents` MUST be `-25000`.
 
+@e2e exclude covered by tests/Unit/Service/AansluitingCalculatorTest.php::testDifferenceCentsEqualRelationship (phpunit)
+
 #### Scenario: Sign-flip relationship nets a balanced position to zero
 
 - **GIVEN** sourceATotal €-9,200.00 (a liability control account) and
@@ -105,6 +108,8 @@ A result is `withinTolerance` when `abs(differenceCents) <= toleranceCents`.
 - **WHEN** the difference is computed
 - **THEN** `differenceCents` MUST be `0` and the result MUST be
   `withinTolerance`.
+
+@e2e exclude covered by tests/Unit/Service/AansluitingCalculatorTest.php::testDifferenceCentsSignFlipRelationship (phpunit)
 
 ### Requirement: REQ-AANS-004: `compute()` SHALL persist an `AansluitingResult` and auto-resolve within-tolerance differences
 
@@ -123,6 +128,7 @@ operator's explanation is never silently overwritten; the caller must
 `reopen()` it first.
 
 #### Scenario: Within-tolerance compute auto-resolves
+@e2e exclude covered by tests/Unit/Service/AansluitingServiceTest.php::testComputeSubledgerGlControlArWithinTolerance (phpunit)
 
 - **GIVEN** an `Aansluiting` whose sourceA and sourceB totals differ by
   €0.50 and `toleranceCents: 100`
@@ -138,6 +144,8 @@ operator's explanation is never silently overwritten; the caller must
   periodId)`
 - **THEN** the existing record MUST be returned unchanged; no new totals
   MUST be written.
+
+@e2e exclude covered by tests/Unit/Service/AansluitingServiceTest.php::testComputeSkipsRecomputeOfExplainedResult (phpunit)
 
 ### Requirement: REQ-AANS-005: The `subledger-gl-control` resolver SHALL compare a GL control account's cumulative balance to its open subledger total
 
@@ -169,6 +177,8 @@ detectOpenSubLedger()` never makes — that method only counts draft/unposted
   €18,500.00 (the paid invoice excluded), `differenceCents` MUST be `0`,
   and `status` MUST be `resolved`.
 
+@e2e exclude covered by tests/Unit/Service/AansluitingServiceTest.php::testComputeSubledgerGlControlArWithinTolerance (phpunit)
+
 #### Scenario: AP drift reports an itemized drill-down row
 
 - **GIVEN** GL account 1600 (Crediteuren) carries a cumulative credit
@@ -178,6 +188,8 @@ detectOpenSubLedger()` never makes — that method only counts draft/unposted
 - **THEN** `differenceCents` MUST be `15000` (€150.00), `status` MUST be
   `open`, and `lineDeltas` MUST include a row keyed by the open
   `APTransaction`'s id with `sourceBAmount: 9350.0`.
+
+@e2e exclude covered by tests/Unit/Service/AansluitingServiceTest.php::testComputeSubledgerGlControlApSignFlipReportsOpenDrift (phpunit)
 
 ### Requirement: REQ-AANS-006: `AansluitingResult` SHALL support an audit-trailed `open -> explained -> resolved` lifecycle
 
@@ -204,6 +216,8 @@ timestamp) via `x-openregister-audit-trail`.
 - **WHEN** an operator calls `explain()` with a blank `reasonText`
 - **THEN** the call MUST throw and `status` MUST remain `open`.
 
+@e2e exclude covered by tests/Unit/Service/AansluitingServiceTest.php::testExplainRejectsBlankReasonText (phpunit)
+
 #### Scenario: Resolve is denied without an explanation
 
 - **GIVEN** an `AansluitingResult` in status `open` (never explained)
@@ -211,12 +225,16 @@ timestamp) via `x-openregister-audit-trail`.
 - **THEN** the call MUST throw; `AansluitingResolutionGuard::canResolve()`
   MUST return false for a non-`explained` status.
 
+@e2e exclude covered by tests/Unit/Service/AansluitingServiceTest.php::testResolveRejectsNonExplainedResult and tests/Unit/Lifecycle/AansluitingResolutionGuardTest.php::testDeniesResolveWhenNotExplained (phpunit)
+
 #### Scenario: Reopen clears the resolution stamp
 
 - **GIVEN** a `resolved` `AansluitingResult`
 - **WHEN** an operator calls `reopen()` with a reason
 - **THEN** `status` MUST become `open`, `resolvedBy`/`resolvedAt` MUST be
   cleared, and the reason MUST be audit-trailed.
+
+@e2e exclude covered by tests/Unit/Service/AansluitingServiceTest.php::testReopenTransitionsResolvedToOpen (phpunit)
 
 ### Requirement: REQ-AANS-007: The `btw-ledger-aangifte` resolver SHALL cross-reference an existing `VatCorrection` rather than duplicating it
 
@@ -252,6 +270,8 @@ existing suppletie-detection write path.
 - **THEN** the resulting `AansluitingResult.relatedVatCorrectionId` MUST
   equal that `VatCorrection`'s id; no second `VatCorrection` MUST be
   created.
+
+@e2e exclude covered by tests/Unit/Service/AansluitingServiceTest.php::testComputeBtwLedgerAangifteLinksExistingVatCorrection (phpunit)
 
 ### Requirement: REQ-AANS-008: Aansluitingen SHALL be reachable through the shillinq manifest navigation
 

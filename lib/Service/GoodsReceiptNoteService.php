@@ -269,9 +269,7 @@ class GoodsReceiptNoteService implements GoodsReceiptNoteServiceInterface {
 		$batchReference = trim((string)($payload['batchReference'] ?? $payload['batch_ref'] ?? ''));
 
 		$rejectedThousandths = $this->validateGrnLineQuantities(
-			quantityReceived: $quantityReceived,
-			quantityAccepted: $quantityAccepted,
-			quantityRejected: $quantityRejected,
+			quantities: ['received' => $quantityReceived, 'accepted' => $quantityAccepted, 'rejected' => $quantityRejected],
 			rejectionReason: $rejectionReason
 		);
 
@@ -374,10 +372,8 @@ class GoodsReceiptNoteService implements GoodsReceiptNoteServiceInterface {
 	/**
 	 * Validate the received/accepted/rejected quantities of a GRN line.
 	 *
-	 * @param float $quantityReceived Quantity received.
-	 * @param float $quantityAccepted Quantity accepted.
-	 * @param float $quantityRejected Quantity rejected.
-	 * @param string $rejectionReason Rejection reason.
+	 * @param array{received: float, accepted: float, rejected: float} $quantities      Quantities received, accepted and rejected.
+	 * @param string                                                   $rejectionReason Rejection reason.
 	 *
 	 * @return int The rejected quantity in thousandths.
 	 *
@@ -385,21 +381,16 @@ class GoodsReceiptNoteService implements GoodsReceiptNoteServiceInterface {
 	 *
 	 * @spec openspec/specs/bookkeeping-purchase-order-3way/spec.md#req-po3w-003
 	 */
-	private function validateGrnLineQuantities(
-		float $quantityReceived,
-		float $quantityAccepted,
-		float $quantityRejected,
-		string $rejectionReason
-	): int {
-		if ($quantityReceived <= 0.0) {
+	private function validateGrnLineQuantities(array $quantities, string $rejectionReason): int {
+		if ($quantities['received'] <= 0.0) {
 			throw new RuntimeException('quantityReceived must be positive');
 		}
 
 		// Accepted + rejected may NOT exceed received (integer-thousandths
 		// arithmetic so rounding noise never creeps in).
-		$receivedThousandths = $this->thousandths(value: $quantityReceived);
-		$acceptedThousandths = $this->thousandths(value: $quantityAccepted);
-		$rejectedThousandths = $this->thousandths(value: $quantityRejected);
+		$receivedThousandths = $this->thousandths(value: $quantities['received']);
+		$acceptedThousandths = $this->thousandths(value: $quantities['accepted']);
+		$rejectedThousandths = $this->thousandths(value: $quantities['rejected']);
 		if (($acceptedThousandths + $rejectedThousandths) > $receivedThousandths) {
 			throw new RuntimeException('quantityAccepted + quantityRejected may not exceed quantityReceived');
 		}

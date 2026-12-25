@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * Copyright (C) 2026 Conduction B.V.
  *
@@ -27,11 +27,10 @@ vi.mock('@nextcloud/vue', () => {
 		name,
 		props: ['name', 'description', 'size'],
 		render() {
-			return h(
-				tag,
-				{ 'data-stub': name, 'data-name': this.name },
-				[this.description, this.$slots.default?.()],
-			)
+			return h(tag, { 'data-stub': name, 'data-name': this.name }, [
+				this.description,
+				this.$slots.default?.(),
+			])
 		},
 	})
 	return {
@@ -41,9 +40,8 @@ vi.mock('@nextcloud/vue', () => {
 	}
 })
 
-const { default: Comparison } = await import(
-	'../../src/views/BudgetScenarioComparison.vue'
-)
+const { default: Comparison } =
+	await import('../../src/views/BudgetScenarioComparison.vue')
 
 /**
  * A `t()` that returns the English source with its placeholders filled in.
@@ -95,7 +93,13 @@ function context(state = {}) {
 }
 
 const CELLS = [
-	{ ledgerGroupId: 'g2', month: '2026-01', base: 10000, scenario: 12000, delta: 2000 },
+	{
+		ledgerGroupId: 'g2',
+		month: '2026-01',
+		base: 10000,
+		scenario: 12000,
+		delta: 2000,
+	},
 	{ ledgerGroupId: 'g1', month: '2026-12', base: 500, scenario: 400, delta: -100 },
 ]
 
@@ -122,7 +126,10 @@ describe('BudgetScenarioComparison rendering', () => {
 	})
 
 	it('asks for a scenario when none is selected', async () => {
-		const html = await render({ loading: false, scenarios: [{ id: 's1', name: 'Krimp' }] })
+		const html = await render({
+			loading: false,
+			scenarios: [{ id: 's1', name: 'Krimp' }],
+		})
 
 		expect(html).toContain('Select a scenario to compare')
 		expect(html).not.toContain('data-testid="budget-scenario-comparison-table"')
@@ -185,8 +192,18 @@ describe('BudgetScenarioComparison rendering', () => {
 describe('BudgetScenarioComparison derived state', () => {
 	it('labels the twelve months in calendar order', () => {
 		expect(context().monthLabels).toEqual([
-			'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-			'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+			'Jan',
+			'Feb',
+			'Mar',
+			'Apr',
+			'May',
+			'Jun',
+			'Jul',
+			'Aug',
+			'Sep',
+			'Oct',
+			'Nov',
+			'Dec',
 		])
 	})
 
@@ -212,7 +229,15 @@ describe('BudgetScenarioComparison derived state', () => {
 
 	it('ignores a cell whose month is outside the year', () => {
 		const rows = context({
-			cells: [{ ledgerGroupId: 'g1', month: '2026-13', base: 9, scenario: 9, delta: 0 }],
+			cells: [
+				{
+					ledgerGroupId: 'g1',
+					month: '2026-13',
+					base: 9,
+					scenario: 9,
+					delta: 0,
+				},
+			],
 		}).groupedRows
 
 		expect(rows).toHaveLength(1)
@@ -222,11 +247,16 @@ describe('BudgetScenarioComparison derived state', () => {
 	it('words the row and scenario labels and formats cents as euros', () => {
 		const vm = context()
 
-		expect([vm.rowLabel('base'), vm.rowLabel('scenario'), vm.rowLabel('delta')])
-			.toEqual(['Base', 'Scenario', 'Delta'])
+		expect([
+			vm.rowLabel('base'),
+			vm.rowLabel('scenario'),
+			vm.rowLabel('delta'),
+		]).toEqual(['Base', 'Scenario', 'Delta'])
 		expect(vm.scenarioLabel({ name: 'Krimp' })).toBe('Krimp')
 		expect(vm.scenarioLabel({ id: 's9' })).toBe('s9')
-		expect(vm.scenarioLabel({ name: 'Basis', isDefault: true })).toBe('Basis (default)')
+		expect(vm.scenarioLabel({ name: 'Basis', isDefault: true })).toBe(
+			'Basis (default)',
+		)
 		expect(vm.formatCents(123456)).toContain('1,234.56')
 		expect(vm.formatCents(null)).toContain('0.00')
 	})
@@ -327,8 +357,13 @@ describe('BudgetScenarioComparison scenarios', () => {
 		http.get.mockImplementation((url) =>
 			url.endsWith('/BudgetScenario')
 				? Promise.resolve({
-					data: { results: [{ id: 's1', name: 'Basis' }, { id: 's2', isDefault: true }] },
-				})
+						data: {
+							results: [
+								{ id: 's1', name: 'Basis' },
+								{ id: 's2', isDefault: true },
+							],
+						},
+					})
 				: Promise.resolve({ data: { data: { cells: CELLS } } }),
 		)
 		const vm = context({ administrationId: 'adm-1' })
@@ -365,7 +400,10 @@ describe('BudgetScenarioComparison scenarios', () => {
 
 	it('words a failed scenario list and keeps none', async () => {
 		http.get.mockRejectedValue(new Error('down'))
-		const vm = context({ administrationId: 'adm-1', scenarios: [{ id: 'stale' }] })
+		const vm = context({
+			administrationId: 'adm-1',
+			scenarios: [{ id: 'stale' }],
+		})
 
 		await vm.loadScenarios()
 

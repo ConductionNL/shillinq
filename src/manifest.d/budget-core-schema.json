@@ -28,7 +28,7 @@
 					{"key": "isDefault", "label": "Default", "sortable": true},
 					{"key": "state", "label": "State", "sortable": true}
 				],
-				"defaultSort": "fiscalYear",
+				"defaultSort": [{"field": "fiscalYear", "order": "asc"}],
 				"detailRoute": "AnnualBudgetDetail"
 			}
 		},
@@ -122,7 +122,7 @@
 					{"key": "order", "label": "Order", "sortable": true},
 					{"key": "parentLedgerGroupId", "label": "Parent", "sortable": true}
 				],
-				"defaultSort": "order",
+				"defaultSort": [{"field": "order", "order": "asc"}],
 				"detailRoute": "LedgerGroupDetail"
 			}
 		},
@@ -241,7 +241,7 @@
 					{"key": "source", "label": "Source", "sortable": true},
 					{"key": "month01Amount", "label": "Jan", "sortable": true}
 				],
-				"defaultSort": "ledgerGroupId",
+				"defaultSort": [{"field": "ledgerGroupId", "order": "asc"}],
 				"detailRoute": "BudgetLineDetail"
 			}
 		},

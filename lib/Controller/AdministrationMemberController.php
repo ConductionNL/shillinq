@@ -170,9 +170,7 @@ class AdministrationMemberController extends Controller {
 		return $this->memberships->addMember(
 			administrationId: $grant->administrationId,
 			userId: $grant->userId,
-			role: trim((string)$this->request->getParam('role', '')),
-			grantedBy: $grant->grantedBy,
-			options: $this->membershipOptions(),
+			grant: ['role' => trim((string)$this->request->getParam('role', '')), 'grantedBy' => $grant->grantedBy] + $this->membershipOptions(),
 		);
 	}//end addedMembership()
 

@@ -38,6 +38,8 @@ verzuim-marker for B2B). Per-klant `KlantLadderOverride` allows Aangepaste escal
 - **WHEN** scanned for `lib/Db/` Mapper classes naming `dunning_ladder*`, `dunning_policy*`
 - **THEN** no such classes SHALL exist (dunning config is in openregister registers).
 
+@e2e exclude covered by tests/Unit/Scenario/NoParallelStorageScenariosTest.php::testTheAppOwnsNoDatabaseLayerForAnyDomain (phpunit)
+
 #### Scenario: Overheid klant gets extended-term ladder via override
 
 - **GIVEN** klant Gemeente Amsterdam with `partyType: GOVERNMENT`
@@ -132,12 +134,16 @@ collection service (`btwVerrekenbaar = false`) and declares this, the fee is inc
 - **THEN** `berekening.totaal` MUST be €11.775 but `berekening.toegepast` MUST be €6.775; a
   €1.000.000 hoofdsom MUST likewise yield `toegepast` €6.775 (the cap is reached exactly).
 
+@e2e exclude covered by tests/Unit/Scenario/BookkeepingCreditControlDunningScenariosTest.php::testStatutoryMaximumCapsIncassokostenOnLargeClaims (phpunit)
+
 #### Scenario: B2C rente splits across a statutory rate boundary
 
 - **GIVEN** invoice €10.000, partyType=B2C, rente accruing 2025-12-17 → 2026-01-16 (6% → 4% at 1-1-2026)
 - **WHEN** wettelijkeRente is calculated with no override
 - **THEN** `perioden` MUST contain 15 days @ 6% (€24.66) + 15 days @ 4% (€16.44) and `bedrag` MUST be
   €41.10; `tarief` MUST be 0.04.
+
+@e2e exclude covered by tests/Unit/Scenario/BookkeepingCreditControlDunningScenariosTest.php::testB2cRenteSplitsAcrossStatutoryRateBoundary (phpunit)
 
 #### Scenario: BTW-over-incassokosten added when creditor cannot offset VAT
 
@@ -146,12 +152,16 @@ collection service (`btwVerrekenbaar = false`) and declares this, the fee is inc
 - **THEN** `btwBedrag` MUST be €166.95 and `toegepastInclBtw` €961.95; with the default
   `btwVerrekenbaar=true` `btwBedrag` MUST be €0.
 
+@e2e exclude covered by tests/Unit/Scenario/BookkeepingCreditControlDunningScenariosTest.php::testBtwOverIncassokostenAddedWhenCreditorCannotOffsetVat (phpunit)
+
 #### Scenario: B2B incassokostenstaffel calculated correctly on €8.400
 
 - **GIVEN** invoice €8.400, partyType=B2B, stage 3 entered on day 30
 - **WHEN** IncassoKostenBerekening is evaluated
 - **THEN** staffel-berekening MUST yield: 15% × €2.500 (€375) + 10% × €2.500 (€250)
   + 5% × €3.400 (€170) = €795 total.
+
+@e2e exclude covered by tests/Unit/Scenario/BookkeepingCreditControlDunningScenariosTest.php::testB2bIncassokostenstaffelOnEightThousandFourHundred (phpunit)
 
 #### Scenario: B2B handelsrente calculated per art. 6:119a BW (10.15% per 1-1-2026)
 
@@ -168,6 +178,7 @@ collection service (`btwVerrekenbaar = false`) and declares this, the fee is inc
   type MUST be WETTELIJKE_RENTE_B2C_6_119_BW.
 
 #### Scenario: B2C incassokostenstaffel NOT calculated before day 44
+@e2e exclude covered by tests/Unit/Scenario/BookkeepingCreditControlDunningScenariosTest.php::testB2cIncassokostenstaffelIsBlockedBeforeDayFortyFour (phpunit)
 
 - **GIVEN** invoice €820, partyType=B2C, stage 3 on day 30
 - **WHEN** IncassoKostenBerekening is triggered at day 35 (within 14-day period)
@@ -270,6 +281,7 @@ For B2C invoices, stage 3 (aanmaning) MUST include wettelijke 14-dagen-brief tex
   DunningRun MUST capture kanaal=EMAIL+POSTREGISTRATIE for proof-of-receipt.
 
 #### Scenario: B2C incassokostenstaffel blocked before 14-day termijn expires
+@e2e exclude covered by tests/Unit/Scenario/BookkeepingCreditControlDunningScenariosTest.php::testB2cIncassokostenstaffelIsBlockedBeforeDayFortyFour (phpunit)
 
 - **GIVEN** invoice partyType=B2C, stage 3 on day 30, 14-day termijn expires day 44
 - **WHEN** IncassoKostenBerekening is queried on day 40 (within 14-day period)
@@ -507,12 +519,14 @@ template, `DunningRunService::executeStage()` SHALL record the template id
 `dunning.template.stage_N` app config override. A named template SHALL win.
 
 #### Scenario: A stage without a template gets the registry default
+@e2e exclude covered by tests/Unit/Service/DunningRunServiceTest.php::testAStageWithoutATemplateGetsTheRegistryDefault (phpunit)
 
 - GIVEN a stage 2 run with no template id anywhere
 - WHEN the stage is executed
 - THEN the run records `tpl-stage2-herinnering-nl`
 
 #### Scenario: A named template wins
+@e2e exclude covered by tests/Unit/Service/DunningRunServiceTest.php::testANamedTemplateWinsOverTheRegistry (phpunit)
 
 - GIVEN a run whose caller names template `tpl-custom`
 - WHEN the stage is executed
@@ -528,6 +542,7 @@ the channel dispatch and the save. The run count SHALL only be read for a
 voluntary or declined contribution. Behaviour SHALL be unchanged.
 
 #### Scenario: An ordinary invoice passes through without counting runs
+@e2e exclude covered by tests/Unit/Service/Dunning/DunningLetterComposerTest.php::testAnOrdinaryInvoicePassesThroughWithoutCountingRuns (phpunit)
 
 - GIVEN an ordinary invoice
 - WHEN its run is prepared
@@ -535,11 +550,14 @@ voluntary or declined contribution. Behaviour SHALL be unchanged.
 
 #### Scenario: A voluntary contribution gets its own letter once
 
+@e2e exclude covered by tests/Unit/Service/Dunning/DunningLetterComposerTest.php::testAVoluntaryContributionGetsItsOwnLetterWithoutCosts (phpunit)
+
 - GIVEN a voluntary contribution with no earlier run
 - WHEN its run is prepared
 - THEN the costs are cleared and the letter's template and body are set, and a second run is refused
 
 #### Scenario: The record falls back to the registry template
+@e2e exclude covered by tests/Unit/Service/Dunning/DunningLetterComposerTest.php::testTheRecordFallsBackToTheRegistryTemplate (phpunit)
 
 - GIVEN runs with a named template, with none at stage 2, and with an empty one at stage 3 under an app config override
 - WHEN their records are composed
@@ -598,6 +616,7 @@ server accepted the message, and as failed with the reason otherwise; a failed
 stage SHALL be tried again on the next daily run.
 
 #### Scenario: The third stage announces collection costs
+@e2e exclude covered by tests/Unit/Service/Dunning/DunningStageRendererTest.php::testTheThirdStageAnnouncesCollectionCosts (phpunit)
 
 - GIVEN invoice 2026-0412 at stage 3 of ladder Standaard
 - WHEN the job sends it
@@ -649,6 +668,7 @@ a stage with statutory effect `14_DAYS_BRIEF_BIK` was delivered at least 15 days
 before; otherwise the stage SHALL be sent without the costs.
 
 #### Scenario: Costs are held back until the period has passed
+@e2e exclude covered by tests/Unit/Scenario/BookkeepingCreditControlDunningScenariosTest.php::testCostsAreHeldBackUntilThePeriodHasPassed (phpunit)
 
 - GIVEN a consumer invoice whose 14-day letter was delivered 10 days ago
 - WHEN a later stage with collection costs becomes due

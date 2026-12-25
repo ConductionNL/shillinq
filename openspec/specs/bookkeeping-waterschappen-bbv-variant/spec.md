@@ -15,7 +15,6 @@ This specification defines the requirements for bookkeeping waterschappen bbv va
 
 ## Requirements
 
-@e2e exclude pure backend/compliance: waterschappen BBV variant — not browser-testable
 
 
 ### REQ-WSB-001: The system SHALL support a `bbvVariant: 'waterschap'` overlay on the existing BBV-compliance register
@@ -41,6 +40,7 @@ regulatory framework. Variants MUST be schema overlays per ADR-031
   gemeente-seeded records in the same install MUST remain unaffected.
 
 #### Scenario: An unknown bbvVariant is rejected
+@e2e exclude covered by tests/Unit/Scenario/SchemaShapeScenariosTest.php::testAnAccountWithAnUnknownBbvVariantFailsOnTheEnum (phpunit)
 
 - **GIVEN** the schema is loaded
 - **WHEN** an `Account` with `bbvVariant: 'rijksoverheid'` is saved
@@ -81,6 +81,7 @@ muskusratbestrijding, etc.). Seed loading MUST be idempotent on
 repair-step re-run per the T1 pattern (REQ-CoA-007).
 
 #### Scenario: Seed file validates and seeds idempotently
+@e2e exclude a repair step or migration run at install/upgrade, no screen
 
 - **GIVEN** a fresh waterschap install
 - **WHEN** the repair step runs
@@ -157,3 +158,291 @@ rendering uses generic `CnIndexPage` / `CnDetailPage`.
 - **THEN** the Waterschapsbelastingen menu entry MUST NOT render.
 - **WHEN** the flag is ON
 - **THEN** the entry MUST appear under Bookkeeping.
+
+**Programme compliance (BBVProgramme / BudgetBBVMapping).**
+
+Written from the code for the twelve archived
+`bookkeeping-waterschappen-bbv-variant-NN` slices (archived 2026-06-14). These slices built a
+programme-budget compliance layer next to the `bbvVariant` overlay above:
+register fragments `bookkeeping-waterschappen-bbv-variant-01/02/03`,
+`BbvAllocationValidationListener`, `ComplianceService`,
+`BBVDashboardController`, `BudgetBBVMappingController`, the manifest
+fragments `-04-manifest-routes` and `-07-mapping-detail`, and
+`src/components/{Dashboard/BBVComplianceDashboard,BudgetBBVMapping/*}.vue`.
+
+### Requirement: The system SHALL declare a BBVProgramme register
+
+`BBVProgramme` MUST hold `programmeCode`, `programmeName`, `description`,
+`fiscalYear`, `status` and `administrationId`, all but `description`
+required: one record per programme per fiscal year and administration.
+
+#### Scenario: A programme is registered
+
+- GIVEN administration `ws-1`
+- WHEN programme `1.1` "Watersysteem" is saved for fiscal year 2026
+- THEN it is stored as an active `BBVProgramme` of `ws-1`
+
+### Requirement: The system SHALL declare a BudgetBBVMapping register
+
+`BudgetBBVMapping` MUST allocate a GL account to a programme:
+`glAccountNumber`, `glAccountBudgetCents`, `programmeCode`,
+`allocationPercentage`, `fiscalYear`, `effectiveFrom`, `effectiveTo` and
+`administrationId` (all but the budget and `effectiveTo` required).
+
+#### Scenario: One account split over two programmes
+
+- GIVEN GL account 4100
+- WHEN 60% is mapped to programme 1.1 and 40% to programme 1.2
+- THEN both mappings are stored for that account and year
+
+### Requirement: The system SHALL provide demo seed data for BBV programmes and mappings
+
+`BbvAdministrationSeedService` MUST seed an administration's demo
+programmes and budget mappings, and its RGS-to-BBV account mapping, from
+`lib/Settings/seeds/`.
+
+#### Scenario: A new administration starts with examples
+
+- GIVEN a new administration with the BBV seeds enabled
+- WHEN the seeds run
+- THEN its demo programmes and mappings exist
+
+### Requirement: The system SHALL compute BBV compliance status via a declarative aggregation
+
+`BBVProgramme` MUST declare the aggregations `totalBudget` (sum of mapped
+account budget × allocation%), `ytdSpend` (mapped GL spend from the start
+of the fiscal year to today × allocation%), `utilization` (ytdSpend /
+totalBudget) and `complianceStatus`: `unconfigured` without a mapped
+budget, `on-track` up to 75%, `at-risk` above 75% up to 90%, and
+`non-compliant` above 90%. The status is computed at query time and never
+stored.
+
+#### Scenario: Exactly 90% is at risk
+
+- GIVEN a programme with a budget of 100,000 and 90,000 spent this year
+- WHEN its compliance is read
+- THEN `utilization` is 0.90 and `complianceStatus` is `at-risk`
+
+### Requirement: Compliance status SHALL update as GL transactions are recorded
+
+`ComplianceService` MUST cache a programme's `{utilization, status,
+budget, ytdSpend}` for one hour, and the cache MUST be invalidated when a
+GL transaction or GL line is created or updated
+(`GLTransactionComplianceCacheListener`).
+
+#### Scenario: A new posting shows at once
+
+- GIVEN a cached on-track programme
+- WHEN a posting on a mapped account pushes it over 75%
+- THEN the next dashboard read shows `at-risk`
+
+### Requirement: The system SHALL validate BBV programme data at the schema level
+
+`programmeCode` MUST match `^\d+\.\d+(\.\d+)?$` (at most 32 characters),
+`programmeName` MUST be 1 to 255 characters, and `fiscalYear` MUST be
+between 1900 and 2100. A programme code MUST be unique per administration
+and fiscal year (`BbvAllocationValidationListener`, on every save path).
+
+#### Scenario: A duplicate code is refused
+
+- GIVEN programme 1.1 for 2026 in `ws-1`
+- WHEN a second programme 1.1 for 2026 is saved in `ws-1`
+- THEN the save is refused
+
+@e2e exclude covered by tests/Unit/Security/BbvAllocationValidationListenerTest.php::testDuplicateProgrammeCodeIsRefused (phpunit)
+
+### Requirement: The system SHALL validate BudgetBBVMapping data at the schema level
+
+`glAccountNumber` MUST be non-empty, `allocationPercentage` MUST be
+between 0 and 100 in steps of 0.01, and `effectiveFrom` / `effectiveTo`
+MUST be `YYYY-MM-DD` dates. The mapped account MUST belong to the
+mapping's administration.
+
+#### Scenario: An account of another administration
+
+- GIVEN account 4100 exists only in administration `ws-2`
+- WHEN a mapping for `ws-1` names account 4100
+- THEN the save is refused
+
+### Requirement: The system SHALL enforce that per-account allocation does not exceed 100%
+
+The allocations of one GL account in one fiscal year MUST add up to at
+most 100% (0.1% rounding room), checked on save by
+`BbvAllocationValidationListener`.
+
+#### Scenario: Over-allocation
+@e2e exclude covered by tests/Unit/Security/BbvAllocationValidationListenerTest.php::testOverAllocationIsRefused (phpunit)
+
+- GIVEN account 4100 mapped 60% and 40% for 2026
+- WHEN a third mapping of 5% for 2026 is saved
+- THEN the save is refused
+
+### Requirement: The system SHALL expose BBV navigation entries via the manifest
+
+The manifest MUST declare the "BBV" menu entry with the page
+`BBVComplianceDashboard` (`/bbv-dashboard`), the Budget Mapping index
+`BudgetBBVMappings` (`/budget-mappings`) and the detail
+`BudgetBBVMappingDetail` (`/budget-mappings/:id`, plus
+`/budget-mappings/by-programme/:id`).
+
+#### Scenario: Opening the dashboard from the menu
+
+- GIVEN a bookkeeper of a water board
+- WHEN they click BBV
+- THEN the BBV compliance dashboard opens in the app shell
+
+### Requirement: The system SHALL register BBV page routes with explicit auth
+
+The data endpoints MUST live under `/api/` (`GET /api/bbv-dashboard`,
+`GET /api/budget-mappings`, `GET /api/budget-mappings/{id}`), each
+`#[NoAdminRequired]`, so that the page routes stay with the SPA; mapping
+writes go through OpenRegister's object endpoints.
+
+#### Scenario: The page route is not swallowed by JSON
+
+- GIVEN a browser navigating to `/apps/shillinq/bbv-dashboard`
+- WHEN the page loads
+- THEN the app shell renders and fetches `/api/bbv-dashboard`
+
+### Requirement: The system SHALL render the BBV Compliance Dashboard with four widgets
+
+The dashboard MUST show key compliance metrics, the compliance status
+distribution, YTD cumulative spend per programme and programme
+utilization (and realisation per task field), scoped by administration
+and fiscal year.
+
+#### Scenario: A water board's year at a glance
+
+- GIVEN three programmes with mappings
+- WHEN the dashboard opens for FY 2026
+- THEN the metrics, status distribution, spend trend and utilization table show those programmes
+
+### Requirement: The programme table SHALL link rows to programme detail
+
+Clicking a row of the programme utilization table MUST open that
+programme's budget mappings (`BudgetBBVMappingDetail`) and emit
+`row-click` for embedding pages.
+
+#### Scenario: Drill down
+
+- GIVEN the programme table
+- WHEN the bookkeeper clicks programme 1.1
+- THEN its budget mappings open
+
+### Requirement: The system SHALL provide a Budget Mapping index page
+
+`BudgetBBVMappingIndex` MUST list the budget mappings of the active
+administration.
+
+#### Scenario: All mappings in one list
+
+- GIVEN five mappings
+- WHEN the Budget Mappings page opens
+- THEN all five are listed
+
+### Requirement: The index SHALL navigate to create and detail flows
+
+The index's Add button MUST open the detail with `id=new`, and a row
+click MUST open that mapping's detail.
+
+#### Scenario: Adding a mapping
+
+- GIVEN the Budget Mappings page
+- WHEN the bookkeeper presses Add
+- THEN an empty "New Budget Mapping" form opens
+
+### Requirement: The system SHALL provide a Budget Mapping detail page with CRUD
+
+`BudgetBBVMappingDetail` MUST create, edit and delete a mapping (account,
+programme, allocation %, effective from/to, status active or archived),
+confirm each with "Mapping created.", "Mapping saved." or "Mapping
+deleted.", and show the mapping's audit trail.
+
+#### Scenario: Editing an allocation
+
+- GIVEN a mapping of 60%
+- WHEN the bookkeeper changes it to 55% and saves
+- THEN "Mapping saved." is shown and the audit trail lists the change
+
+### Requirement: The system SHALL expose a compliance service that reads the declarative aggregation
+
+`ComplianceService::computeComplianceStatus` MUST read `totalBudget`,
+`ytdSpend`, `utilization` and `complianceStatus` from the programme's
+aggregation and never recompute the formulas.
+
+#### Scenario: The service mirrors the aggregation
+
+- GIVEN a programme whose aggregation reports `non-compliant`
+- WHEN the service is asked for its status
+- THEN it returns `non-compliant` with the same utilization
+
+### Requirement: The dashboard controller SHALL return the widget-data envelope
+
+`GET /api/bbv-dashboard` MUST return the widget envelope built by
+`BBVComplianceWidget` from the service, with a translated refusal for an
+anonymous caller.
+
+#### Scenario: The dashboard reads one envelope
+
+- GIVEN a signed-in bookkeeper
+- WHEN the dashboard loads
+- THEN one request to `/api/bbv-dashboard` returns all widget data
+
+### Requirement: BBV queries and views SHALL be scoped to the active fiscal year
+
+The dashboard MUST use the active fiscal year
+(`FiscalYearContextService`) unless a `fiscalYear` is given, and show it
+as "FY {year}".
+
+#### Scenario: Last year
+
+- GIVEN the active fiscal year 2026
+- WHEN the dashboard is asked for 2025
+- THEN it shows FY 2025 figures
+
+### Requirement: All BBV user-facing strings SHALL be translated in English and Dutch
+
+Every string of the dashboard, the mapping pages and the controller
+refusals MUST be wrapped in `t('shillinq', …)` and present in the English
+and Dutch catalogues.
+
+#### Scenario: A Dutch user
+
+- GIVEN a user with language `nl`
+- WHEN the BBV dashboard opens
+- THEN its titles are Dutch
+
+### Requirement: The BBV capability SHALL be covered by unit and integration tests
+
+Unit tests MUST cover the allocation listener, the compliance status
+thresholds and the BBV seeds (`BbvAllocationValidationListener*Test`,
+`ComplianceStatusGoldenTest`, `SettingsServiceBbvSeedGoldenTest`).
+
+#### Scenario: The 90% boundary is pinned
+
+- GIVEN the compliance status golden test
+- WHEN it runs
+- THEN 0.75 is on-track, 0.90 at-risk and above 0.90 non-compliant
+
+### Requirement: The BBV UI flows SHALL be covered by browser and smoke tests
+
+`tests/e2e/waterschappen-bbv-variant.spec.ts` MUST cover the UI flows and
+`tests/e2e/waterschappen-bbv-routes-smoke.spec.ts` MUST assert 200 on the
+data endpoints and navigate the three page routes.
+
+#### Scenario: The smoke test catches a swallowed page
+
+- GIVEN a page route served as JSON
+- WHEN the smoke spec navigates it
+- THEN the spec fails
+
+### Requirement: The BBV capability SHALL be documented and deduplicated
+
+`docs/Technical/waterschappen-bbv-variant.md` MUST describe the registers,
+aggregation, validation and pages.
+
+#### Scenario: A developer finds the thresholds
+
+- GIVEN the technical doc
+- WHEN a developer looks up the compliance buckets
+- THEN the 75% and 90% thresholds are there

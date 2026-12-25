@@ -31,6 +31,7 @@ use OCA\Shillinq\Kernel\Contracts\AdministrationContextServiceInterface;
 use OCA\Shillinq\Service\Cbcr\CbcrCheckRunner;
 use OCA\Shillinq\Service\Cbcr\CbcrCorrectionService;
 use OCA\Shillinq\Service\Cbcr\CbcrFiguresService;
+use OCA\Shillinq\Service\Cbcr\GroupEntityRecords;
 use OCA\Shillinq\Service\Cbcr\GroupScopeService;
 use OCA\Shillinq\Service\Cbcr\Pillar2SafeHarbourService;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
@@ -54,6 +55,7 @@ use RuntimeException;
 #[CoversClass(CbcrController::class)]
 #[UsesClass(ObjectIdentifier::class)]
 #[UsesClass(CbcrCheckRunner::class)]
+#[UsesClass(GroupEntityRecords::class)]
 final class CbcrControllerTest extends TestCase {
 	/**
 	 * The scope service.
@@ -160,10 +162,8 @@ final class CbcrControllerTest extends TestCase {
 			$this->safeHarbour,
 			$this->checks,
 			$this->corrections,
-			($objects ?? $store),
-			$context,
+			new GroupEntityRecords(($objects ?? $store), $context, $appConfig),
 			$session,
-			$appConfig,
 			$l10n,
 			$this->logger
 		);
@@ -190,7 +190,7 @@ final class CbcrControllerTest extends TestCase {
 	 */
 	public function testAssessScopeRunsAsTheCaller(): void {
 		$this->scope->expects($this->once())->method('assess')
-			->with('ge-holding', 2026, [2025 => 805000000.0], 'tax.director')
+			->with('ge-holding', 2026, ['entered' => [2025 => 805000000.0], 'actor' => 'tax.director'])
 			->willReturn(['id' => 'gsa-2026', 'cbcrInScope' => true]);
 
 		$response = $this->controller(['fiscalYear' => '2026', 'enteredRevenue' => ['2025' => '805000000', 'x' => '1']])->assessScope('ge-holding');

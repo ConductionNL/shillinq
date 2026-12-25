@@ -44,6 +44,7 @@ that reads as authoritative.
 Hours SHALL be returned whether or not a cost could be computed.
 
 #### Scenario: One unpriced person withholds the whole total
+@e2e exclude covered by tests/Unit/Service/SubjectCostServiceTest.php::testAnUnpricedPersonWithholdsTheTotal (phpunit)
 - **GIVEN** hours booked by two people and a rate for only one of them
 - **WHEN** the subject is aggregated
 - **THEN** the cost is null, `complete` is false, the unpriced person is named,
@@ -59,6 +60,7 @@ per row. Three rows of one-third hour at €10.00 is 1000 cents when summed per
 person and 999 when each row is rounded first.
 
 #### Scenario: Per-row rounding does not leak into the total
+@e2e exclude covered by tests/Unit/Service/SubjectCostAggregatorTest.php::testRoundingIsPerPersonNotPerRow (phpunit)
 - **GIVEN** three rows of one-third hour for the same person at 1000 cents/hour
 - **WHEN** the subject is aggregated
 - **THEN** the cost is exactly 1000 cents
@@ -75,6 +77,7 @@ reserved key, but can never be priced: the effort happened even though nobody
 owns it.
 
 #### Scenario: Junk rows neither count nor invent people
+@e2e exclude covered by tests/Unit/Service/SubjectCostAggregatorTest.php::testNonNumericHoursAreRejectedNotCastToZero (phpunit)
 - **GIVEN** an hour set containing non-numeric hours for people who have no
   other rows, plus one valid priced row
 - **WHEN** the subject is aggregated
@@ -112,12 +115,14 @@ admins hold no `AdministrationMembership` of their own, so without the bypass
 the endpoint refuses its own operator.
 
 #### Scenario: The endpoint answers for a subject with booked hours
+@e2e exclude covered by tests/Unit/Controller/SubjectCostControllerTest.php::testAMemberGetsTheAggregate (phpunit)
 - **GIVEN** hours booked against a domain object, in an administration the
   caller belongs to
 - **WHEN** the caller requests `GET /api/subject-cost` for that subject
 - **THEN** the response is 200 and reports the subject's total hours
 
 #### Scenario: A request without a subject is refused
+@e2e exclude covered by tests/Unit/Controller/SubjectCostControllerTest.php::testAMissingSubjectIsRefused (phpunit)
 - **GIVEN** an authenticated caller
 - **WHEN** `subjectApp` or `subjectId` is missing
 - **THEN** the response is 400 and no aggregate is returned
@@ -142,8 +147,10 @@ as one that is not there.
 - **GIVEN** an hour set for one subject in which one row has no administration
 - **WHEN** the subject is aggregated
 - **THEN** that row is absent from the total and `unscopedRowsExcluded` is 1
+@e2e exclude an aggregation with no screen of its own; proven by tests/Unit/Service/SubjectCostServiceTest.php (testUnattributableRowsAreExcludedAndCounted: rows without an administration are left out of the hours and counted in unscopedRowsExcluded) (phpunit)
 
 #### Scenario: An administration the caller cannot reach is masked
+@e2e exclude covered by tests/Unit/Controller/SubjectCostControllerTest.php::testAnUnreachableAdministrationIsMaskedNotWidened (phpunit)
 - **GIVEN** an authenticated caller and an administration they do not belong to
 - **WHEN** they request that administration by id
 - **THEN** the response is 404

@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * Copyright (C) 2026 Conduction B.V.
  *
@@ -89,7 +89,10 @@ describe('the Rate bulk action', () => {
 
 		await rateMeterReadings({ selectedIds: ['r-1'] })
 
-		expect(changedMock).toHaveBeenCalledWith({ register: 'shillinq', schema: 'MeterReading' })
+		expect(changedMock).toHaveBeenCalledWith({
+			register: 'shillinq',
+			schema: 'MeterReading',
+		})
 	})
 
 	it('leaves the rows alone when nothing was rated', async () => {

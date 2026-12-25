@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Tests\Unit\Standards\Checks;
 
+use OCA\Shillinq\Standards\Checks\VatChargeAndRateChecks;
 use OCA\Shillinq\Standards\Checks\VatChecks;
 use PHPUnit\Framework\TestCase;
 
@@ -18,6 +19,9 @@ use PHPUnit\Framework\TestCase;
  * E threw), and the seed data itself.
  *
  * @covers \OCA\Shillinq\Standards\Checks\VatChecks
+ * @covers \OCA\Shillinq\Standards\Checks\VatChargeAndRateChecks
+ * @uses \OCA\Shillinq\Standards\Checks\TailCheckValues
+ * @uses \OCA\Shillinq\Standards\Checks\VatBreakdown
  *
  * @spec openspec/specs/bookkeeping-rule-engine/spec.md
  */
@@ -57,7 +61,14 @@ final class VatChecksRegistryTest extends TestCase {
 	 */
 	public function testRegistryMatchesThePinnedVerdicts(): void {
 		$actual = [];
-		foreach (VatChecks::checks() as $type => $rules) {
+		$all = [];
+		foreach ([VatChargeAndRateChecks::checks(), VatChecks::checks()] as $provided) {
+			foreach ($provided as $type => $rules) {
+				$all[$type] = array_merge(($all[$type] ?? []), $rules);
+			}
+		}
+
+		foreach ($all as $type => $rules) {
 			foreach ($rules as $ruleId => $check) {
 				$actual[$type][$ruleId] = self::verdicts($check, self::samples($type));
 			}

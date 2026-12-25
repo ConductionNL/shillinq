@@ -76,7 +76,7 @@ class FileVatReturnAction implements LifecycleActionInterface {
 		$objectData = $context->objectData;
 
 		if ($this->adapter->isDormant() === true) {
-			throw new FilingNotConfiguredException(HandToDigipoortAction::NOT_CONFIGURED);
+			throw new FilingNotConfiguredException(message: HandToDigipoortAction::NOT_CONFIGURED);
 		}
 
 		$instance = $this->builder->instanceFor(vatReturn: $objectData);

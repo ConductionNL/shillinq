@@ -294,6 +294,26 @@ final class AssignmentRateListenerTest extends TestCase {
 	}//end testAnotherCardsVersionChangesNothing()
 
 	/**
+	 * A version that was already active before the update is not refreshed again, and one that
+	 * becomes active is.
+	 *
+	 * @return void
+	 */
+	public function testAVersionThatWasAlreadyActiveIsNotRefreshedAgain(): void {
+		$active = ['id' => 'rcv-std', 'templateId' => 'RCT-STD', 'status' => 'active', 'administrationId' => self::ADMIN];
+		$draft  = array_merge($active, ['status' => 'draft']);
+		$refresher = $this->createMock(AssignmentRateRefresher::class);
+		$refresher->expects($this->once())->method('refreshForVersion')
+			->with($this->callback(static fn (array $version): bool => $version['id'] === 'rcv-std'));
+		$resolver = $this->createStub(ListenerSchemaResolver::class);
+		$resolver->method('schemaSlug')->willReturn('RateCardVersion');
+		$listener = new AssignmentRateListener($refresher, $resolver, $this->createStub(LoggerInterface::class));
+
+		$listener->handle(new ObjectUpdatedEvent($this->entity('RateCardVersion', $active), $this->entity('RateCardVersion', $active)));
+		$listener->handle(new ObjectUpdatedEvent($this->entity('RateCardVersion', $active), $this->entity('RateCardVersion', $draft)));
+	}//end testAVersionThatWasAlreadyActiveIsNotRefreshedAgain()
+
+	/**
 	 * A refresher that finds no rate is logged with its reason; an update
 	 * without a stored old version counts as a change.
 	 *

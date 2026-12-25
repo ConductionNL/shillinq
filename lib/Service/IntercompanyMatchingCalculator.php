@@ -49,7 +49,7 @@ class IntercompanyMatchingCalculator {
 	 * @spec openspec/changes/bookkeeping-intercompany-elimination/tasks.md#task-12
 	 */
 	public function toCents(float $amount): int {
-		return Cents::of(amount: $amount);
+		return Cents::fromEuros(amount: $amount);
 	}//end toCents()
 
 	/**
@@ -129,10 +129,8 @@ class IntercompanyMatchingCalculator {
 	/**
 	 * Determine whether a mismatch falls within the supplied tolerance (REQ-ICE-004).
 	 *
-	 * @param int $mismatchCents The mismatch in cents (sign-insensitive).
-	 * @param float $mismatchPercentage The relative mismatch in percent.
-	 * @param float $toleranceAbsolute Absolute threshold in major units.
-	 * @param float $toleranceRelative Relative threshold in percent.
+	 * @param array{cents: int, percentage: float} $mismatch The mismatch in cents (sign-insensitive) and in percent.
+	 * @param array{absolute: float, relative: float} $tolerance The absolute threshold in major units and the relative one in percent.
 	 * @param string $method max-of-absolute-relative | min-of-absolute-relative | absolute-only.
 	 *
 	 * @return bool True when the mismatch is within tolerance.
@@ -140,12 +138,14 @@ class IntercompanyMatchingCalculator {
 	 * @spec openspec/changes/bookkeeping-intercompany-elimination/tasks.md#task-13
 	 */
 	public function isWithinTolerance(
-		int $mismatchCents,
-		float $mismatchPercentage,
-		float $toleranceAbsolute,
-		float $toleranceRelative,
+		array $mismatch,
+		array $tolerance,
 		string $method,
 	): bool {
+		$mismatchCents      = (int)$mismatch['cents'];
+		$mismatchPercentage = (float)$mismatch['percentage'];
+		$toleranceAbsolute  = (float)$tolerance['absolute'];
+		$toleranceRelative  = (float)$tolerance['relative'];
 		$absolutePass = abs($mismatchCents) <= $this->toCents(amount: $toleranceAbsolute);
 		$relativePass = $mismatchPercentage <= $toleranceRelative;
 
@@ -218,8 +218,7 @@ class IntercompanyMatchingCalculator {
 	 *
 	 * @param int $totalACents Side A net total in cents.
 	 * @param int $totalBCents Side B net total in cents.
-	 * @param string $accountA GL account on side A.
-	 * @param string $accountB GL account on side B.
+	 * @param array{a: string, b: string} $accounts The GL account on side A and on side B.
 	 * @param string $description Line description.
 	 *
 	 * @return array{lines: array<int,array<string,mixed>>, totalDebit: float, totalCredit: float}
@@ -229,10 +228,11 @@ class IntercompanyMatchingCalculator {
 	public function buildEliminationLines(
 		int $totalACents,
 		int $totalBCents,
-		string $accountA,
-		string $accountB,
+		array $accounts,
 		string $description,
 	): array {
+		$accountA = $accounts['a'];
+		$accountB = $accounts['b'];
 		$commonCents = min(abs($totalACents), abs($totalBCents));
 		$amount = $this->fromCents(cents: $commonCents);
 

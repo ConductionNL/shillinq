@@ -58,7 +58,6 @@ user OR to a `Detachering` record from REQ-DPA-002), `weekISO`
 ADR-022 on the `goedgekeurd` transition.
 
 #### Scenario: An uren-staat must be goedgekeurd before being afgesloten
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** an `SoUrenStaat` in `state: 'draft'`
 - **WHEN** an operator attempts the `afgesloten` transition
@@ -115,7 +114,6 @@ docudesk template output-channel declaration. No
 `lib/Service/RvoSubmissieClient.php`.
 
 #### Scenario: Mededeling upload flows via openconnector
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a generated docudesk mededeling document
 - **WHEN** the operator triggers the upload
@@ -135,7 +133,6 @@ for regular S&O and 40% for starters). The afdracht is a
 show both values for reconciliation.
 
 #### Scenario: Projected and RvO mededeling appear side by side in the hours detail view
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a Q1 with €40 000 projected afdracht and an RvO
   mededeling returning €38 500

@@ -36,7 +36,7 @@ final class PaymentPlanScheduleTest extends TestCase {
 	 * @return void
 	 */
 	public function testSixMonthlyInstalmentsLeaveTheDifferenceOnTheLast(): void {
-		$rows = (new PaymentPlanSchedule())->build(2420.00, 'monthly', '2026-11-01', 6, null);
+		$rows = (new PaymentPlanSchedule())->build(2420.00, ['frequency' => 'monthly', 'firstDueDate' => '2026-11-01', 'count' => 6, 'amount' => null]);
 
 		$this->assertSame([403.33, 403.33, 403.33, 403.33, 403.33, 403.35], array_column($rows, 'amount'));
 		$this->assertSame(['2026-11-01', '2026-12-01', '2027-01-01', '2027-02-01', '2027-03-01', '2027-04-01'], array_column($rows, 'dueDate'));
@@ -49,7 +49,7 @@ final class PaymentPlanScheduleTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnInstalmentAmountSetsTheCountAndTheRemainder(): void {
-		$rows = (new PaymentPlanSchedule())->build(2420.00, 'weekly', '2026-11-02', null, 500.00);
+		$rows = (new PaymentPlanSchedule())->build(2420.00, ['frequency' => 'weekly', 'firstDueDate' => '2026-11-02', 'count' => null, 'amount' => 500.00]);
 
 		$this->assertSame([500.0, 500.0, 500.0, 500.0, 420.0], array_column($rows, 'amount'));
 		$this->assertSame('2026-11-30', $rows[4]['dueDate']);
@@ -61,7 +61,7 @@ final class PaymentPlanScheduleTest extends TestCase {
 	 * @return void
 	 */
 	public function testMonthEndDatesStayInTheirMonth(): void {
-		$rows = (new PaymentPlanSchedule())->build(300.00, 'monthly', '2027-01-31', 3, null);
+		$rows = (new PaymentPlanSchedule())->build(300.00, ['frequency' => 'monthly', 'firstDueDate' => '2027-01-31', 'count' => 3, 'amount' => null]);
 
 		$this->assertSame(['2027-01-31', '2027-02-28', '2027-03-31'], array_column($rows, 'dueDate'));
 	}//end testMonthEndDatesStayInTheirMonth()
@@ -86,6 +86,6 @@ final class PaymentPlanScheduleTest extends TestCase {
 	 */
 	public function testNoCountAndNoAmountIsRefused(): void {
 		$this->expectException(InvalidArgumentException::class);
-		(new PaymentPlanSchedule())->build(2420.00, 'monthly', '2026-11-01', null, null);
+		(new PaymentPlanSchedule())->build(2420.00, ['frequency' => 'monthly', 'firstDueDate' => '2026-11-01', 'count' => null, 'amount' => null]);
 	}//end testNoCountAndNoAmountIsRefused()
 }//end class

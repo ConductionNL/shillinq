@@ -99,7 +99,7 @@ final class LedgerPivotGroupsAndLimitsTest extends TestCase {
 		];
 
 		$pivot = (new LedgerPivotService(new InMemoryObjectServiceStub($data), $this->location()))
-			->pivot(self::ADM, 'accountGroup', 'period', '2026-01-01', '2026-12-31');
+			->pivot(self::ADM, ['rowAxis' => 'accountGroup', 'columnAxis' => 'period', 'from' => '2026-01-01', 'to' => '2026-12-31']);
 
 		$labels = array_column($pivot['rows'], 'label', 'key');
 		self::assertSame('Omzet', $labels['80']);
@@ -129,7 +129,7 @@ final class LedgerPivotGroupsAndLimitsTest extends TestCase {
 		];
 
 		$pivot = (new LedgerPivotService(new InMemoryObjectServiceStub($data), $this->location()))
-			->pivot(self::ADM, 'customer', 'period', '2026-01-01', '2026-12-31');
+			->pivot(self::ADM, ['rowAxis' => 'customer', 'columnAxis' => 'period', 'from' => '2026-01-01', 'to' => '2026-12-31']);
 
 		self::assertSame([['key' => 'cust-1', 'label' => 'De Korenbloem']], $pivot['rows']);
 		self::assertSame(75.0, $pivot['rowTotals']['cust-1']);
@@ -184,7 +184,7 @@ final class LedgerPivotGroupsAndLimitsTest extends TestCase {
 			}
 		);
 
-		$pivot = (new LedgerPivotService($objects, $this->location()))->pivot(self::ADM, 'account', 'period', '2026-01-01', '2026-12-31');
+		$pivot = (new LedgerPivotService($objects, $this->location()))->pivot(self::ADM, ['rowAxis' => 'account', 'columnAxis' => 'period', 'from' => '2026-01-01', 'to' => '2026-12-31']);
 
 		self::assertTrue($pivot['truncated']);
 		self::assertSame(LedgerPivotService::MAX_LINES / 500, $pages);

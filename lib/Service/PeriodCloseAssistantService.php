@@ -176,7 +176,7 @@ class PeriodCloseAssistantService implements PeriodCloseAssistantServiceInterfac
 			$transactionId = (string)($line['transactionId'] ?? '');
 			if (isset($draftIds[$transactionId]) === true) {
 				$matchedTransactions[$transactionId] = true;
-				$totalCents += Cents::of(amount: ($line['amount'] ?? 0));
+				$totalCents += Cents::fromEuros(amount: ($line['amount'] ?? 0));
 			}
 		}
 
@@ -286,7 +286,7 @@ class PeriodCloseAssistantService implements PeriodCloseAssistantServiceInterfac
 		foreach ($claims as $claim) {
 			$claim = (array)$claim;
 			$count++;
-			$totalCents += Cents::of(amount: ($claim['totalAmount'] ?? 0));
+			$totalCents += Cents::fromEuros(amount: ($claim['totalAmount'] ?? 0));
 		}
 
 		return ['count' => $count, 'total' => ((float)$totalCents / 100)];
@@ -399,7 +399,7 @@ class PeriodCloseAssistantService implements PeriodCloseAssistantServiceInterfac
 	 * @return string The register slug.
 	 */
 	private function register(): string {
-		return RegisterSlug::of(config: $this->appConfig);
+		return RegisterSlug::fromConfig(config: $this->appConfig);
 	}//end register()
 
 	/**

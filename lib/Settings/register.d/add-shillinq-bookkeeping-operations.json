@@ -1094,8 +1094,8 @@
             "guard": "OCA\\Shillinq\\Guard\\UrencriteriumGuard::currentYtdHours"
           },
           "totalAllowableDeduction": {
-            "description": "zelfstandigenaftrek + (startersaftrek if qualifiesStarters) + mkbWinstvrijstelling.",
-            "expr": "@self.zelfstandigenaftrek + (@self.qualifiesStarters ? @self.startersaftrek : 0) + @self.mkbWinstvrijstelling"
+            "description": "selfEmployedDeduction (zelfstandigenaftrek) + (starterDeduction (startersaftrek) if qualifiesStarters) + mkbProfitExemption (MKB-winstvrijstelling).",
+            "expr": "@self.selfEmployedDeduction + (@self.qualifiesStarters ? @self.starterDeduction : 0) + @self.mkbProfitExemption"
           }
         }
       },

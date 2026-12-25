@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * Copyright (C) 2026 Conduction B.V.
  *
@@ -22,15 +22,23 @@ vi.mock('@conduction/nextcloud-vue', () => ({
 }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (path) => '/index.php' + path }))
 
-const { REGISTER_SLUG, SCHEMA_SLUG, TYPE_SLUG, useBudgetBBVMappingStore } = await import('../../src/store/modules/budgetBBVMappingStore.js')
+const { REGISTER_SLUG, SCHEMA_SLUG, TYPE_SLUG, useBudgetBBVMappingStore } =
+	await import('../../src/store/modules/budgetBBVMappingStore.js')
 
 describe('useBudgetBBVMappingStore', () => {
 	it('builds the store on the OpenRegister objects endpoint with relations and audit trails', () => {
 		expect(lib.created).toEqual({
 			id: 'budget-bbv-mapping',
-			options: { plugins: ['relations', 'audit-trails'], baseUrl: '/index.php/apps/openregister/api/objects' },
+			options: {
+				plugins: ['relations', 'audit-trails'],
+				baseUrl: '/index.php/apps/openregister/api/objects',
+			},
 		})
-		expect([TYPE_SLUG, SCHEMA_SLUG, REGISTER_SLUG]).toEqual(['budgetBBVMapping', 'BudgetBBVMapping', 'shillinq'])
+		expect([TYPE_SLUG, SCHEMA_SLUG, REGISTER_SLUG]).toEqual([
+			'budgetBBVMapping',
+			'BudgetBBVMapping',
+			'shillinq',
+		])
 	})
 
 	it('registers the object type once', () => {
@@ -46,10 +54,15 @@ describe('useBudgetBBVMappingStore', () => {
 		useBudgetBBVMappingStore()
 
 		expect(lib.store.registerObjectType).toHaveBeenCalledTimes(1)
-		expect(lib.store.registerObjectType).toHaveBeenCalledWith('budgetBBVMapping', 'BudgetBBVMapping', 'shillinq', {
-			registerSlug: 'shillinq',
-			schemaSlug: 'BudgetBBVMapping',
-		})
+		expect(lib.store.registerObjectType).toHaveBeenCalledWith(
+			'budgetBBVMapping',
+			'BudgetBBVMapping',
+			'shillinq',
+			{
+				registerSlug: 'shillinq',
+				schemaSlug: 'BudgetBBVMapping',
+			},
+		)
 	})
 
 	it('leaves a store without type registration alone', () => {

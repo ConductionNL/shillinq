@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * Copyright (C) 2026 Conduction B.V.
  */
@@ -22,14 +22,26 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 const axiosMock = { get: vi.fn() }
 vi.mock('@nextcloud/axios', () => ({ default: axiosMock }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (url) => '/index.php' + url }))
-vi.mock('@conduction/nextcloud-vue', () => ({ defaultPageTypes: { index: { name: 'LibraryIndexPage' } } }))
+vi.mock('@conduction/nextcloud-vue', () => ({
+	defaultPageTypes: { index: { name: 'LibraryIndexPage' } },
+}))
 
 const ROOT = path.resolve(__dirname, '../..')
 const require = createRequire(import.meta.url)
-const { buildScopedPages, serialize } = require('../../scripts/generate-administration-scoped-pages.js')
-const scopedPages = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/administrationScopedPages.json'), 'utf8'))
+const {
+	buildScopedPages,
+	serialize,
+} = require('../../scripts/generate-administration-scoped-pages.js')
+const scopedPages = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'src/administrationScopedPages.json'), 'utf8'),
+)
 const ScopedIndex = await import('../../src/views/AdministrationScopedIndex.vue')
-const { isScopedSchema, loadActiveAdministrationId, resetActiveAdministration, scopedProps } = ScopedIndex
+const {
+	isScopedSchema,
+	loadActiveAdministrationId,
+	resetActiveAdministration,
+	scopedProps,
+} = ScopedIndex
 const Component = ScopedIndex.default
 
 const SCOPED = scopedPages.schemas[0]
@@ -60,7 +72,10 @@ beforeEach(() => {
 
 describe('the generated list of scoped pages', () => {
 	it('is what the generator derives from the schemas and the manifest', () => {
-		const text = fs.readFileSync(path.join(ROOT, 'src/administrationScopedPages.json'), 'utf8')
+		const text = fs.readFileSync(
+			path.join(ROOT, 'src/administrationScopedPages.json'),
+			'utf8',
+		)
 		expect(text).toBe(serialize(buildScopedPages(ROOT)))
 	})
 
@@ -76,7 +91,12 @@ describe('the generated list of scoped pages', () => {
 
 describe('scopedProps', () => {
 	it('adds the administration to the fixed filter of a scoped page, keeping its own filter', () => {
-		const attrs = { register: 'shillinq', schema: SCOPED, filter: { status: 'open' }, columns: ['a'] }
+		const attrs = {
+			register: 'shillinq',
+			schema: SCOPED,
+			filter: { status: 'open' },
+			columns: ['a'],
+		}
 
 		expect(scopedProps(attrs, 'adm-2')).toEqual({
 			register: 'shillinq',
@@ -88,16 +108,29 @@ describe('scopedProps', () => {
 		expect(attrs.filter).toEqual({ status: 'open' })
 	})
 
-	it('gives a new record the active administration, keeping the page\'s own defaults', () => {
-		const attrs = { schema: SCOPED, createDefaults: { status: 'draft', administrationId: 'adm-1' } }
+	it("gives a new record the active administration, keeping the page's own defaults", () => {
+		const attrs = {
+			schema: SCOPED,
+			createDefaults: { status: 'draft', administrationId: 'adm-1' },
+		}
 
-		expect(scopedProps(attrs, 'adm-2').createDefaults).toEqual({ status: 'draft', administrationId: 'adm-2' })
-		expect(attrs.createDefaults).toEqual({ status: 'draft', administrationId: 'adm-1' })
+		expect(scopedProps(attrs, 'adm-2').createDefaults).toEqual({
+			status: 'draft',
+			administrationId: 'adm-2',
+		})
+		expect(attrs.createDefaults).toEqual({
+			status: 'draft',
+			administrationId: 'adm-1',
+		})
 	})
 
 	it('overrides an administrationId the page config names itself', () => {
-		expect(scopedProps({ schema: SCOPED, filter: { administrationId: 'adm-1' } }, 'adm-2').filter)
-			.toEqual({ administrationId: 'adm-2' })
+		expect(
+			scopedProps(
+				{ schema: SCOPED, filter: { administrationId: 'adm-1' } },
+				'adm-2',
+			).filter,
+		).toEqual({ administrationId: 'adm-2' })
 	})
 
 	it('passes an unscoped page, and a scoped page without an active administration, unchanged', () => {
@@ -111,17 +144,23 @@ describe('scopedProps', () => {
 
 describe('loadActiveAdministrationId', () => {
 	it('reads the context endpoint once per page load', async () => {
-		axiosMock.get.mockResolvedValue({ data: { activeAdministrationId: 'adm-2' } })
+		axiosMock.get.mockResolvedValue({
+			data: { activeAdministrationId: 'adm-2' },
+		})
 
 		expect(await loadActiveAdministrationId()).toBe('adm-2')
 		expect(await loadActiveAdministrationId()).toBe('adm-2')
 		expect(axiosMock.get).toHaveBeenCalledTimes(1)
-		expect(axiosMock.get).toHaveBeenCalledWith('/index.php/apps/shillinq/api/administrations/context')
+		expect(axiosMock.get).toHaveBeenCalledWith(
+			'/index.php/apps/shillinq/api/administrations/context',
+		)
 	})
 
 	it('answers empty on a failed read and reads again next time', async () => {
 		axiosMock.get.mockRejectedValueOnce(new Error('offline'))
-		axiosMock.get.mockResolvedValueOnce({ data: { activeAdministrationId: 'adm-1' } })
+		axiosMock.get.mockResolvedValueOnce({
+			data: { activeAdministrationId: 'adm-1' },
+		})
 
 		expect(await loadActiveAdministrationId()).toBe('')
 		expect(await loadActiveAdministrationId()).toBe('adm-1')
@@ -130,12 +169,16 @@ describe('loadActiveAdministrationId', () => {
 
 describe('AdministrationScopedIndex', () => {
 	it('renders the library index page with the attributes it receives', () => {
-		expect(Component.components.ScopedIndexPage).toEqual({ name: 'LibraryIndexPage' })
+		expect(Component.components.ScopedIndexPage).toEqual({
+			name: 'LibraryIndexPage',
+		})
 		expect(Component.inheritAttrs).toBe(false)
 	})
 
 	it('waits for the administration on a scoped page, then lists that administration only', async () => {
-		axiosMock.get.mockResolvedValue({ data: { activeAdministrationId: 'adm-2' } })
+		axiosMock.get.mockResolvedValue({
+			data: { activeAdministrationId: 'adm-2' },
+		})
 		const vm = page({ schema: SCOPED })
 
 		expect(vm.ready).toBe(false)

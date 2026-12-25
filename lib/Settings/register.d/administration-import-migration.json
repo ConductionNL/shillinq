@@ -83,6 +83,40 @@
             },
             "title": "Source Files"
           },
+          "sourceKind": {
+            "type": "string",
+            "enum": [
+              "file",
+              "accounting-source"
+            ],
+            "default": "file",
+            "description": "Where the staged structure comes from: an uploaded auditfile (file) or a live read-only accounting source in integriq (accounting-source).",
+            "example": "file",
+            "title": "Source Kind"
+          },
+          "sourceConnection": {
+            "type": "string",
+            "nullable": true,
+            "description": "Slug of the integriq connection the accounting source is read through, such as eboekhouden. Only for an accounting source.",
+            "example": "eboekhouden",
+            "title": "Source Connection"
+          },
+          "periodFrom": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "First day of the period pulled from the accounting source.",
+            "example": "2026-11-01",
+            "title": "Period From"
+          },
+          "periodTo": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "Last day, inclusive, of the period pulled from the accounting source.",
+            "example": "2026-11-30",
+            "title": "Period To"
+          },
           "migrationDate": {
             "type": "string",
             "format": "date",

@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * Copyright (C) 2026 Conduction B.V.
  *
@@ -17,7 +17,9 @@ import { initializeStores } from '../../src/store/store.js'
 
 const captured = vi.hoisted(() => ({ list: [], sidebarProps: {} }))
 
-vi.mock('../../src/store/store.js', () => ({ initializeStores: vi.fn(async () => {}) }))
+vi.mock('../../src/store/store.js', () => ({
+	initializeStores: vi.fn(async () => {}),
+}))
 
 const sidebarStub = vi.hoisted(() => ({
 	name: 'CnObjectSidebar',
@@ -29,7 +31,10 @@ const sidebarStub = vi.hoisted(() => ({
 }))
 
 // App.vue loads the sidebar on demand from the library's own module.
-vi.mock('@conduction/nextcloud-vue/dist/esm/components/CnObjectSidebar/CnObjectSidebar.vue.js', () => ({ default: sidebarStub }))
+vi.mock(
+	'@conduction/nextcloud-vue/dist/esm/components/CnObjectSidebar/CnObjectSidebar.vue.js',
+	() => ({ default: sidebarStub }),
+)
 
 vi.mock('@conduction/nextcloud-vue', async () => {
 	const { ssrRenderSlot } = await import('vue/server-renderer')
@@ -40,7 +45,14 @@ vi.mock('@conduction/nextcloud-vue', async () => {
 			ssrRender(ctx, push, parent) {
 				captured.list.push({ name: 'CnAppRoot', attrs: { ...ctx.$attrs } })
 				push('<main data-stub="CnAppRoot">')
-				ssrRenderSlot(ctx.$slots, 'sidebar', captured.sidebarProps, null, push, parent)
+				ssrRenderSlot(
+					ctx.$slots,
+					'sidebar',
+					captured.sidebarProps,
+					null,
+					push,
+					parent,
+				)
 				push('</main>')
 			},
 		},
@@ -85,7 +97,9 @@ describe('App shell', () => {
 		captured.list.length = 0
 		captured.sidebarProps = {}
 		vi.mocked(initializeStores).mockClear()
-		globalThis.window = { OC: { currentUser: { permissions: ['read', 'update'] } } }
+		globalThis.window = {
+			OC: { currentUser: { permissions: ['read', 'update'] } },
+		}
 	})
 
 	afterEach(() => {
@@ -107,10 +121,15 @@ describe('App shell', () => {
 	it('orders the personal settings sections as the board does', async () => {
 		await render()
 
-		expect(named('CnAppRoot')[0].attrs.userSettingsSections).toEqual(['notifications', 'credentials', 'integrations', 'walkthrough'])
+		expect(named('CnAppRoot')[0].attrs.userSettingsSections).toEqual([
+			'notifications',
+			'credentials',
+			'integrations',
+			'walkthrough',
+		])
 	})
 
-	it('passes the current user\'s permissions, or none without a user', async () => {
+	it("passes the current user's permissions, or none without a user", async () => {
 		await render()
 		expect(named('CnAppRoot')[0].attrs.permissions).toEqual(['read', 'update'])
 
@@ -131,7 +150,9 @@ describe('App shell', () => {
 	it('translates for the library under its own app id', async () => {
 		await render()
 
-		expect(named('CnAppRoot')[0].attrs.translate('Approval needed')).toBe('Approval needed')
+		expect(named('CnAppRoot')[0].attrs.translate('Approval needed')).toBe(
+			'Approval needed',
+		)
 	})
 
 	it('brings up the stores when it is created', async () => {
@@ -169,9 +190,13 @@ describe('App shell', () => {
 		})
 	})
 
-	it('renders the page\'s own sidebar component beside it', async () => {
+	it("renders the page's own sidebar component beside it", async () => {
 		captured.sidebarProps = {
-			pageSidebarComponent: { name: 'FlowSidebar', ssrRender: (ctx, push) => push('<nav data-stub="FlowSidebar"></nav>') },
+			pageSidebarComponent: {
+				name: 'FlowSidebar',
+				ssrRender: (ctx, push) =>
+					push('<nav data-stub="FlowSidebar"></nav>'),
+			},
 		}
 		const { html } = await render()
 
@@ -182,6 +207,11 @@ describe('App shell', () => {
 		const { vm } = await render()
 
 		expect(App.provide.call(vm).objectSidebarState).toBe(vm.objectSidebarState)
-		expect(vm.objectSidebarState).toMatchObject({ active: false, open: true, searchValue: '', activeFilters: {} })
+		expect(vm.objectSidebarState).toMatchObject({
+			active: false,
+			open: true,
+			searchValue: '',
+			activeFilters: {},
+		})
 	})
 })

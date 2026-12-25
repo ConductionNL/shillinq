@@ -83,6 +83,14 @@ final class LeaseRecognitionServiceTest extends TestCase {
 		self::assertSame('rou-vehicles', $payload['journalLines'][0]['leaseAccountSubtype']);
 		self::assertSame('lease-liability-noncurrent', $payload['journalLines'][1]['leaseAccountSubtype']);
 
+		// Each line carries its own side, amount and narrative.
+		self::assertSame('debit', $payload['journalLines'][0]['side']);
+		self::assertSame('credit', $payload['journalLines'][1]['side']);
+		self::assertEqualsWithDelta($payload['rouAsset'], $payload['journalLines'][0]['amount'], 0.01);
+		self::assertEqualsWithDelta($payload['rouAsset'], (float)$payload['journalLines'][1]['amount'], 0.01);
+		self::assertSame('IFRS 16 RoU asset recognition at commencement', $payload['journalLines'][0]['narrative']);
+		self::assertSame('IFRS 16 lease liability recognition at commencement', $payload['journalLines'][1]['narrative']);
+
 	}//end testRecogniseBalances()
 
 	/**

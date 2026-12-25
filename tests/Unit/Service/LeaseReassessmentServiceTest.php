@@ -238,8 +238,7 @@ final class LeaseReassessmentServiceTest extends TestCase {
 			leaseContractId: 'lease-v',
 			administrationId: 'adm-1',
 			newPaymentAmount: 1021.0,
-			triggerDescription: 'CPI +2.1%',
-			approver: 'person-1',
+			trigger: ['description' => 'CPI +2.1%', 'approver' => 'person-1'],
 		);
 
 		self::assertIsArray($event);
@@ -247,6 +246,7 @@ final class LeaseReassessmentServiceTest extends TestCase {
 		self::assertSame('catch-up-adjustment', $event['remeasurementApproach']);
 		self::assertSame('VH-2024-001-reassess-001', $event['reassessmentNumber']);
 		self::assertSame('lease-v', $event['sourceLease']);
+		self::assertSame('lease-v', $event['leaseContract'], 'the schema requires leaseContract: without it the event is never saved');
 		self::assertSame(1000.0, $event['oldContractSnapshot']['basePaymentAmount']);
 		self::assertSame(1021.0, $event['newContractSnapshot']['basePaymentAmount']);
 		self::assertGreaterThan($event['preEventLeaseLiability'], $event['postEventLeaseLiability']);
@@ -298,8 +298,7 @@ final class LeaseReassessmentServiceTest extends TestCase {
 			leaseContractId: 'lease-v',
 			administrationId: 'adm-1',
 			newPaymentAmount: 1021.0,
-			triggerDescription: 'CPI +2.1%',
-			approver: 'person-1',
+			trigger: ['description' => 'CPI +2.1%', 'approver' => 'person-1'],
 		);
 
 		self::assertSame('VH-2024-001-reassess-001', $event['reassessmentNumber']);
@@ -320,8 +319,7 @@ final class LeaseReassessmentServiceTest extends TestCase {
 			updatedExtensionOptions: [
 				['months' => 24, 'exerciseLikelihood' => 'reasonably-certain'],
 			],
-			triggerDescription: 'Board decision: renew',
-			approver: 'person-2',
+			trigger: ['description' => 'Board decision: renew', 'approver' => 'person-2'],
 		);
 
 		self::assertIsArray($event);
@@ -348,8 +346,7 @@ final class LeaseReassessmentServiceTest extends TestCase {
 			leaseContractId: 'lease-v',
 			administrationId: 'adm-1',
 			newTerms: ['basePaymentAmount' => 1200.0],
-			approach: 'catch-up-adjustment',
-			triggerDescription: 'Renegotiated payment',
+			trigger: ['approach' => 'catch-up-adjustment', 'description' => 'Renegotiated payment'],
 		);
 
 		self::assertIsArray($event);
@@ -408,8 +405,7 @@ final class LeaseReassessmentServiceTest extends TestCase {
 			leaseContractId: 'lease-v',
 			administrationId: 'adm-1',
 			recoverableValue: 5000.0,
-			triggerDescription: 'Vehicle damage',
-			approver: 'person-3',
+			trigger: ['description' => 'Vehicle damage', 'approver' => 'person-3'],
 		);
 
 		self::assertIsArray($event);
@@ -515,26 +511,25 @@ final class LeaseReassessmentServiceTest extends TestCase {
 				leaseContractId: 'lease-v',
 				administrationId: $adm,
 				newPaymentAmount: 1030.0,
-				approver: 'p-1'
+				trigger: ['approver' => 'p-1']
 			),
 			static fn (LeaseReassessmentService $s, string $adm): ?array => $s->recordExtensionOptionReassessment(
 				leaseContractId: 'lease-v',
 				administrationId: $adm,
 				updatedExtensionOptions: [['termMonths' => 12, 'exerciseLikelihood' => 'reasonably-certain']],
-				triggerDescription: 'Optie zeker'
+				trigger: ['description' => 'Optie zeker']
 			),
 			static fn (LeaseReassessmentService $s, string $adm): ?array => $s->recordModification(
 				leaseContractId: 'lease-v',
 				administrationId: $adm,
 				newTerms: ['basePaymentAmount' => 900.0, 'newField' => 'x'],
-				approach: 'bogus'
+				trigger: ['approach' => 'bogus']
 			),
 			static fn (LeaseReassessmentService $s, string $adm): ?array => $s->recordModification(
 				leaseContractId: 'lease-v',
 				administrationId: $adm,
 				newTerms: ['nonCancellableTermMonths' => 48],
-				approach: 'prospective',
-				approver: 'p-2'
+				trigger: ['approach' => 'prospective', 'approver' => 'p-2']
 			),
 			static fn (LeaseReassessmentService $s, string $adm): ?array => $s->recordImpairment(
 				leaseContractId: 'lease-v',
@@ -560,7 +555,7 @@ final class LeaseReassessmentServiceTest extends TestCase {
 			[
 				'eventType', 'remeasurementApproach', 'oldContractSnapshot', 'newContractSnapshot', 'preEventLeaseLiability',
 				'postEventLeaseLiability', 'rouAssetAdjustment', 'plImpact', 'triggerDescription', 'approver', 'glLines',
-				'reassessmentNumber', 'sourceLease', 'lease', 'administrationId', 'status', 'postedToGl', 'approvalDate',
+				'reassessmentNumber', 'sourceLease', 'lease', 'leaseContract', 'administrationId', 'status', 'postedToGl', 'approvalDate',
 			],
 			array_keys($rows[0])
 		);
@@ -590,7 +585,7 @@ final class LeaseReassessmentServiceTest extends TestCase {
 
 		$golden = json_encode($rows, JSON_THROW_ON_ERROR);
 		self::assertSame(
-			'12c0667d',
+			'6f2e7dc7',
 			substr(hash('sha256', $golden), 0, 8),
 			'Saved event rows changed: ' . $golden
 		);
@@ -610,7 +605,7 @@ final class LeaseReassessmentServiceTest extends TestCase {
 			leaseContractId: 'lease-v',
 			administrationId: 'adm-1',
 			newTerms: ['basePaymentAmount' => 1100.0],
-			approach: 'prospective',
+			trigger: ['approach' => 'prospective'],
 		);
 
 		self::assertIsArray($event);

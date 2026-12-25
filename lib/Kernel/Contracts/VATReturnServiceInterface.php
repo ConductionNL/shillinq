@@ -41,9 +41,9 @@ interface VATReturnServiceInterface {
 	 * Create a new VAT return for a period + regime and derive its lines (REQ-VAT-001).
 	 *
 	 * @param string $administrationId Server-resolved administration scope.
-	 * @param string $period One of quarter | month | year.
-	 * @param int $periodYear Fiscal year (e.g. 2026).
-	 * @param int $periodNumber Period within year (Q: 1-4, M: 1-12, Y: 1).
+	 * @param array{period: string, periodYear: int, periodNumber: int} $span The filing period: period is one of
+	 *                                quarter | month | year, periodYear the fiscal year (e.g. 2026) and
+	 *                                periodNumber the period within the year (Q: 1-4, M: 1-12, Y: 1).
 	 * @param string $regime One of standard | kor | reverse-charge.
 	 *
 	 * @return array<string,mixed> The created VATReturn record (incl. id).
@@ -52,9 +52,7 @@ interface VATReturnServiceInterface {
 	 */
 	public function createReturn(
 		string $administrationId,
-		string $period,
-		int $periodYear,
-		int $periodNumber,
+		array $span,
 		string $regime,
 	): array;
 
@@ -103,4 +101,16 @@ interface VATReturnServiceInterface {
 	 * @spec openspec/specs/bookkeeping-vat-btw-filing/spec.md
 	 */
 	public function submitReturn(string $returnId, string $userId): array;
+
+	/**
+	 * Delete a VAT return. The caller checks first that it is a draft the
+	 * caller may reach.
+	 *
+	 * @param string $returnId The VATReturn id.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-vat-btw-filing/spec.md
+	 */
+	public function deleteReturn(string $returnId): void;
 }//end interface

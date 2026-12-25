@@ -259,7 +259,7 @@ class RealisedFxSettlementService {
 		// the payment-date rate minus the same amount valued at the invoice-date
 		// rate. Positive = gain (foreign currency strengthened), negative = loss.
 		$realisedDiff = ($run->grossAmount * ($run->paymentRate - $run->invoiceRate));
-		$run->diffCents = Cents::of(amount: $realisedDiff);
+		$run->diffCents = Cents::fromEuros(amount: $realisedDiff);
 		if ($run->diffCents === 0) {
 			return 'no-fx-movement';
 		}
@@ -801,26 +801,35 @@ class RealisedFxSettlementService {
 			return $row;
 		}
 
-		if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
-			$out = $row->jsonSerialize();
-			if (is_array($out) === true) {
-				return $out;
-			}
-
-			return [];
-		}
-
-		if (is_object($row) === true && method_exists($row, 'getObject') === true) {
-			$out = $row->getObject();
-			if (is_array($out) === true) {
-				return $out;
-			}
-
-			return [];
+		if (is_object($row) === true) {
+			return $this->objectAsArray(row: $row);
 		}
 
 		return [];
 	}//end asArray()
+
+	/**
+	 * An object row as an array, read through jsonSerialize() or getObject().
+	 *
+	 * @param object $row The object row.
+	 *
+	 * @return array<string,mixed> The array (empty when the object offers neither reader).
+	 */
+	private function objectAsArray(object $row): array {
+		foreach (['jsonSerialize', 'getObject'] as $reader) {
+			if (method_exists($row, $reader) === true) {
+				$out = $row->$reader();
+
+				if (is_array($out) === true) {
+					return $out;
+				}
+
+				return [];
+			}
+		}
+
+		return [];
+	}//end objectAsArray()
 
 	/**
 	 * Resolve the configured OpenRegister register slug, defaulting to 'shillinq'.
@@ -828,6 +837,6 @@ class RealisedFxSettlementService {
 	 * @return string The register slug.
 	 */
 	private function register(): string {
-		return RegisterSlug::of(config: $this->appConfig);
+		return RegisterSlug::fromConfig(config: $this->appConfig);
 	}//end register()
 }//end class

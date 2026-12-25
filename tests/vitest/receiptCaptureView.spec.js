@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * Copyright (C) 2026 Conduction B.V.
  *
@@ -76,9 +76,8 @@ vi.mock('../../src/components/BudgetBBVMapping/GlAccountPicker.vue', () => ({
 	},
 }))
 
-const { default: ReceiptCapture } = await import(
-	'../../src/views/ReceiptCapture.vue'
-)
+const { default: ReceiptCapture } =
+	await import('../../src/views/ReceiptCapture.vue')
 
 const DRAFT = {
 	id: 'rec-1',
@@ -214,12 +213,18 @@ describe('ReceiptCapture rendering', () => {
 
 	it('keeps the photo read-only on a draft, whose confirm keeps the source document, and editable on a plain receipt', async () => {
 		const photo = /<input[^>]*id="rc-photo-uri"[^>]*>/
-		const draft = (await render({ loading: false, record: DRAFT })).match(photo)[0]
+		const draft = (await render({ loading: false, record: DRAFT })).match(
+			photo,
+		)[0]
 		const plain = (
 			await render({
 				loading: false,
 				record: { id: 'rec-1', amount: 10 },
-				form: { ...ReceiptCapture.data().form, amount: 10, category: 'Food' },
+				form: {
+					...ReceiptCapture.data().form,
+					amount: 10,
+					category: 'Food',
+				},
 			})
 		).match(photo)[0]
 
@@ -312,7 +317,16 @@ describe('ReceiptCapture state', () => {
 			vm.confidenceFor('currency'),
 			vm.isCorrected('receiptDate'),
 			vm.isCorrected('amount'),
-		]).toEqual([true, true, true, 'files://receipt.pdf', 0.91, null, true, false])
+		]).toEqual([
+			true,
+			true,
+			true,
+			'files://receipt.pdf',
+			0.91,
+			null,
+			true,
+			false,
+		])
 	})
 
 	it('treats a confirmed record as no draft and offers no re-request', () => {
@@ -416,7 +430,10 @@ describe('ReceiptCapture loading', () => {
 	})
 
 	it('asks for no suggestion without a known extraction id', async () => {
-		const vm = context({ record: { ...DRAFT, docudeskExtractionId: '  ' }, glSuggestion: 'stale' })
+		const vm = context({
+			record: { ...DRAFT, docudeskExtractionId: '  ' },
+			glSuggestion: 'stale',
+		})
 
 		await vm.fetchGlSuggestion()
 
@@ -464,7 +481,11 @@ describe('ReceiptCapture saving', () => {
 	}
 
 	it('commits a draft correction through the confirm proxy', async () => {
-		http.put.mockResolvedValue({ data: { record: { ...DRAFT, amount: 12.5, extractionStatus: 'confirmed' } } })
+		http.put.mockResolvedValue({
+			data: {
+				record: { ...DRAFT, amount: 12.5, extractionStatus: 'confirmed' },
+			},
+		})
 		const vm = context({ record: DRAFT, form })
 
 		await vm.onSave()
@@ -489,8 +510,13 @@ describe('ReceiptCapture saving', () => {
 	})
 
 	it('updates a confirmed receipt through the confirm endpoint too, sending only the correctable fields', async () => {
-		http.put.mockResolvedValue({ data: { record: { id: 'rec-1', amount: 12.5 } } })
-		const vm = context({ record: { id: 'rec-1', amount: 1, vendorName: 'Taxi' }, form })
+		http.put.mockResolvedValue({
+			data: { record: { id: 'rec-1', amount: 12.5 } },
+		})
+		const vm = context({
+			record: { id: 'rec-1', amount: 1, vendorName: 'Taxi' },
+			form,
+		})
 
 		await vm.onSave()
 
@@ -513,7 +539,9 @@ describe('ReceiptCapture saving', () => {
 	})
 
 	it('reports a failed save inline and as a toast, and frees the button', async () => {
-		http.put.mockRejectedValue({ response: { data: { message: 'Schema refused' } } })
+		http.put.mockRejectedValue({
+			response: { data: { message: 'Schema refused' } },
+		})
 		const vm = context({ record: { id: 'rec-1' }, form })
 
 		await vm.onSave()
@@ -560,7 +588,9 @@ describe('ReceiptCapture re-request', () => {
 
 	it('sends nothing while busy or without a source document', async () => {
 		await context({ record: DRAFT, busy: true }).onRerequest()
-		await context({ record: { extractionStatus: 'pending-review' } }).onRerequest()
+		await context({
+			record: { extractionStatus: 'pending-review' },
+		}).onRerequest()
 
 		expect(http.post).not.toHaveBeenCalled()
 	})

@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Shillinq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -42,7 +42,9 @@ const RUN = `${Date.now()}`
  * @return The administration id, or '' when none is configured.
  */
 async function administration(request: APIRequestContext): Promise<string> {
-	const response = await request.get('/index.php/apps/shillinq/api/settings', { headers: HEADERS })
+	const response = await request.get('/index.php/apps/shillinq/api/settings', {
+		headers: HEADERS,
+	})
 	if (!response.ok()) {
 		return ''
 	}
@@ -57,8 +59,15 @@ async function administration(request: APIRequestContext): Promise<string> {
  * @param data    The object.
  * @return The saved object.
  */
-async function create(request: APIRequestContext, schema: string, data: object): Promise<Record<string, unknown>> {
-	const response = await request.post(`${OBJECTS}/shillinq/${schema}`, { headers: HEADERS, data })
+async function create(
+	request: APIRequestContext,
+	schema: string,
+	data: object,
+): Promise<Record<string, unknown>> {
+	const response = await request.post(`${OBJECTS}/shillinq/${schema}`, {
+		headers: HEADERS,
+		data,
+	})
 	expect(response.ok(), `create ${schema}: ${await response.text()}`).toBeTruthy()
 	return response.json()
 }
@@ -83,7 +92,12 @@ function idOf(object: Record<string, unknown>): string {
  * @param typed            An optional typed rate and reason on both lines.
  * @return The entry.
  */
-function entry(administrationId: string, currency: string, amount: number, typed: { fxRate?: number, fxRateReason?: string } = {}): object {
+function entry(
+	administrationId: string,
+	currency: string,
+	amount: number,
+	typed: { fxRate?: number; fxRateReason?: string } = {},
+): object {
 	return {
 		journalNumber: `E2E-FX-${currency}-${RUN}-${amount}`,
 		entryDate: '2026-09-27',
@@ -108,7 +122,10 @@ function entry(administrationId: string, currency: string, amount: number, typed
  * @return The transition answer.
  */
 async function post(request: APIRequestContext, id: string) {
-	return request.post(`${OBJECTS}/${id}/transition`, { headers: HEADERS, data: { action: 'postDirect' } })
+	return request.post(`${OBJECTS}/${id}/transition`, {
+		headers: HEADERS,
+		data: { action: 'postDirect' },
+	})
 }
 
 /**
@@ -118,11 +135,21 @@ async function post(request: APIRequestContext, id: string) {
  * @param entryId The entry id.
  * @return The lines.
  */
-async function glLines(request: APIRequestContext, entryId: string): Promise<Array<Record<string, unknown>>> {
-	const saved = await (await request.get(`${OBJECTS}/shillinq/JournalEntry/${entryId}`, { headers: HEADERS })).json()
+async function glLines(
+	request: APIRequestContext,
+	entryId: string,
+): Promise<Array<Record<string, unknown>>> {
+	const saved = await (
+		await request.get(`${OBJECTS}/shillinq/JournalEntry/${entryId}`, {
+			headers: HEADERS,
+		})
+	).json()
 	const transactionId = String(saved.glTransactionId ?? '')
 	expect(transactionId, 'the posted entry names its GL transaction').not.toBe('')
-	const response = await request.get(`${OBJECTS}/shillinq/GLLine?transactionId=${encodeURIComponent(transactionId)}&_limit=20`, { headers: HEADERS })
+	const response = await request.get(
+		`${OBJECTS}/shillinq/GLLine?transactionId=${encodeURIComponent(transactionId)}&_limit=20`,
+		{ headers: HEADERS },
+	)
 	const body = await response.json()
 	return (body.results ?? body.items ?? []) as Array<Record<string, unknown>>
 }
@@ -135,18 +162,43 @@ test.describe('banking-fx-at-booking — posting at the rate of the booking date
 		if (administrationId === '') {
 			return
 		}
-		await create(request, 'FxRate', { transactionCurrency: 'USD', baseCurrency: 'EUR', date: '2026-09-25', source: 'manual', rate: 0.915, manualOverrideReason: `e2e ${RUN}`, administrationId })
-		await create(request, 'FxRate', { transactionCurrency: 'GBP', baseCurrency: 'EUR', date: '2026-09-18', source: 'manual', rate: 1.152, manualOverrideReason: `e2e ${RUN}`, administrationId })
+		await create(request, 'FxRate', {
+			transactionCurrency: 'USD',
+			baseCurrency: 'EUR',
+			date: '2026-09-25',
+			source: 'manual',
+			rate: 0.915,
+			manualOverrideReason: `e2e ${RUN}`,
+			administrationId,
+		})
+		await create(request, 'FxRate', {
+			transactionCurrency: 'GBP',
+			baseCurrency: 'EUR',
+			date: '2026-09-18',
+			source: 'manual',
+			rate: 1.152,
+			manualOverrideReason: `e2e ${RUN}`,
+			administrationId,
+		})
 	})
 
-	test('a Sunday USD entry books at Friday\'s rate', async ({ request }) => {
-		test.skip(administrationId === '', 'no administration is configured for the admin')
-		const saved = await create(request, 'JournalEntry', entry(administrationId, 'USD', 1000))
+	test("a Sunday USD entry books at Friday's rate", async ({ request }) => {
+		test.skip(
+			administrationId === '',
+			'no administration is configured for the admin',
+		)
+		const saved = await create(
+			request,
+			'JournalEntry',
+			entry(administrationId, 'USD', 1000),
+		)
 
 		const response = await post(request, idOf(saved))
 		expect(response.ok(), await response.text()).toBeTruthy()
 
-		const debit = (await glLines(request, idOf(saved))).find((line) => line.side === 'debit')
+		const debit = (await glLines(request, idOf(saved))).find(
+			(line) => line.side === 'debit',
+		)
 		expect(debit, 'a debit GL line').toBeTruthy()
 		expect(Number(debit!.amount)).toBeCloseTo(915, 2)
 		expect(Number(debit!.fxRate)).toBeCloseTo(0.915, 4)
@@ -154,9 +206,18 @@ test.describe('banking-fx-at-booking — posting at the rate of the booking date
 		expect(String(debit!.fxRateDate).slice(0, 10)).toBe('2026-09-25')
 	})
 
-	test('a GBP entry with only a stale rate is refused and stays a draft', async ({ request }) => {
-		test.skip(administrationId === '', 'no administration is configured for the admin')
-		const saved = await create(request, 'JournalEntry', entry(administrationId, 'GBP', 500))
+	test('a GBP entry with only a stale rate is refused and stays a draft', async ({
+		request,
+	}) => {
+		test.skip(
+			administrationId === '',
+			'no administration is configured for the admin',
+		)
+		const saved = await create(
+			request,
+			'JournalEntry',
+			entry(administrationId, 'GBP', 500),
+		)
 
 		const response = await post(request, idOf(saved))
 		expect(response.ok(), 'the post must be refused').toBeFalsy()
@@ -164,19 +225,35 @@ test.describe('banking-fx-at-booking — posting at the rate of the booking date
 		expect(message).toContain('GBP')
 		expect(message).toContain('2026-09-27')
 
-		const after = await (await request.get(`${OBJECTS}/shillinq/JournalEntry/${idOf(saved)}`, { headers: HEADERS })).json()
+		const after = await (
+			await request.get(`${OBJECTS}/shillinq/JournalEntry/${idOf(saved)}`, {
+				headers: HEADERS,
+			})
+		).json()
 		expect(after.state).toBe('draft')
 		expect(after.glTransactionId ?? null).toBeFalsy()
 	})
 
 	test('a typed rate wins and is recorded as manual', async ({ request }) => {
-		test.skip(administrationId === '', 'no administration is configured for the admin')
-		const saved = await create(request, 'JournalEntry', entry(administrationId, 'USD', 20000, { fxRate: 0.9102, fxRateReason: 'Termijncontract ING 2026-114' }))
+		test.skip(
+			administrationId === '',
+			'no administration is configured for the admin',
+		)
+		const saved = await create(
+			request,
+			'JournalEntry',
+			entry(administrationId, 'USD', 20000, {
+				fxRate: 0.9102,
+				fxRateReason: 'Termijncontract ING 2026-114',
+			}),
+		)
 
 		const response = await post(request, idOf(saved))
 		expect(response.ok(), await response.text()).toBeTruthy()
 
-		const debit = (await glLines(request, idOf(saved))).find((line) => line.side === 'debit')
+		const debit = (await glLines(request, idOf(saved))).find(
+			(line) => line.side === 'debit',
+		)
 		expect(Number(debit!.amount)).toBeCloseTo(18204, 2)
 		expect(Number(debit!.fxRate)).toBeCloseTo(0.9102, 4)
 		expect(debit!.fxRateSource).toBe('manual')

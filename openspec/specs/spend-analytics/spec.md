@@ -50,10 +50,14 @@ where `total` equals the sum of `groups[*].amount`.
 - **WHEN** the supplier view is computed
 - **THEN** the groups SHALL be V1 = 150 and V2 = 200 (draft and voided excluded), and `total` SHALL be 350
 
+@e2e exclude covered by tests/Unit/Service/SpendAnalyticsServiceTest.php::testSpendBySupplierCorrectTotals (phpunit)
+
 #### Scenario: Spend-by-category sums debit AP expense postings per GL account
 - **GIVEN** GLLines: 4000 debit ap {60, 40}, 4100 debit ap {25}, 1600 credit ap {125}, 4000 debit ar {500}
 - **WHEN** the category view is computed
 - **THEN** the groups SHALL be 4000 = 100 and 4100 = 25 (the credit line and the AR-sub-ledger line excluded), and `total` SHALL be 125
+
+@e2e exclude covered by tests/Unit/Service/SpendAnalyticsServiceTest.php::testSpendByCategoryCorrectTotals (phpunit)
 
 ### Requirement: REQ-SPA-003 — The system SHALL expose the spend views over a validated read-only REST endpoint
 

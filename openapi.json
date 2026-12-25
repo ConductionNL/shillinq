@@ -2,7 +2,7 @@
     "openapi": "3.0.3",
     "info": {
         "title": "Shillinq",
-        "version": "0.6.0-dev.0",
+        "version": "0.6.0-beta.2",
         "description": "The JSON API of Shillinq, the finance app for Nextcloud: administrations and their ledgers, invoices, payables and dunning, bank statements and reconciliation, budgets, VAT and other tax returns, assets, inventory and the settings behind them. The financial records themselves are stored in OpenRegister and read and written through its API; this document covers the endpoints Shillinq adds on top.\n\nEvery path is served under `/api/v1/`, the version this document describes. The unversioned `/api/` paths keep working, are deprecated, and name their `/api/v1/` successor in a `Link` header next to a `Deprecation` header. Errors are RFC 9457 problem details (`application/problem+json`), and every response carries an `API-Version` header. Paths that implement an external standard keep the formats of that standard and are not described here.",
         "contact": {
             "name": "Conduction B.V.",
@@ -582,6 +582,10 @@
         {
             "name": "ledger-seal",
             "description": "The seal chain of the general ledger: check that no posted transaction changed since posting."
+        },
+        {
+            "name": "accounting-source-reconciliation",
+            "description": "Reconciliation of an accounting source against the trial balance."
         }
     ],
     "paths": {
@@ -2529,6 +2533,132 @@
                     },
                     "500": {
                         "$ref": "#/components/responses/Problem500"
+                    }
+                }
+            }
+        },
+        "/audit/sample": {
+            "get": {
+                "operationId": "transaction-sample-index",
+                "summary": "A reproducible sample of posted GL transactions",
+                "description": "The steekproef of the rekenkamer audit pack: the posted GL transactions of one period ranked by the SHA-256 of the seed and their id, the lowest `sampleSize` returned in order with their position, number, posting date, description, journal entry and lines, plus the population size and a seed hash. The same seed over the same postings draws the same sample. An administration the caller may not read answers 404. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "compliance-export"
+                ],
+                "parameters": [
+                    {
+                        "name": "periodId",
+                        "in": "query",
+                        "required": true,
+                        "description": "The fiscal period id.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "sampleSize",
+                        "in": "query",
+                        "required": true,
+                        "description": "How many transactions to draw, 1 to 500.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "seed",
+                        "in": "query",
+                        "required": true,
+                        "description": "The seed, 1 to 128 characters; the same seed draws the same sample.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "administrationId",
+                        "in": "query",
+                        "required": false,
+                        "description": "The administration id; without it, the caller's active administration.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    }
+                }
+            }
+        },
+        "/audit/council-export": {
+            "get": {
+                "operationId": "council-export-index",
+                "summary": "A period's posted transactions for council members, personal details redacted",
+                "description": "The ledenraadpleging export of the rekenkamer audit pack: the posted GL transactions of one period with their lines, where free-text descriptions are replaced by a stable `sha256:` hash and sub-ledger references by `[REDACTED]`; amounts, account numbers, dates and the debit and credit totals per account stay as they are. An administration the caller may not read answers 404. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "compliance-export"
+                ],
+                "parameters": [
+                    {
+                        "name": "periodId",
+                        "in": "query",
+                        "required": true,
+                        "description": "The fiscal period id.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "administrationId",
+                        "in": "query",
+                        "required": false,
+                        "description": "The administration id; without it, the caller's active administration.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
                     }
                 }
             }
@@ -5280,7 +5410,7 @@
                 }
             }
         },
-        "/dba/audit-report/{opdrachtId}": {
+        "/dba/audit-report/{assignmentId}": {
             "get": {
                 "operationId": "d-ba-audit-report",
                 "summary": "Generate an audit-rapport PDF stub for an opdracht (REQ-DBA-008, T23)",
@@ -5290,7 +5420,7 @@
                 ],
                 "parameters": [
                     {
-                        "name": "opdrachtId",
+                        "name": "assignmentId",
                         "in": "path",
                         "required": true,
                         "description": "The opdracht id.",
@@ -16846,6 +16976,93 @@
                     },
                     "500": {
                         "$ref": "#/components/responses/Problem500"
+                    }
+                }
+            }
+        },
+        "/administrations/{administrationId}/accounting-source-reconciliation": {
+            "get": {
+                "operationId": "accounting-source-reconciliation-show",
+                "summary": "The period's reconciliation: rows, whether it is reconciled, and the source's findings",
+                "description": "The trial balance of one period, the accounting source (read through integriq) next to shillinq. Members of the administration only; anyone else gets a 404. A source that cannot be read answers 502. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "accounting-source-reconciliation"
+                ],
+                "parameters": [
+                    {
+                        "name": "administrationId",
+                        "in": "path",
+                        "required": true,
+                        "description": "The administration.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "periodId",
+                        "in": "query",
+                        "required": true,
+                        "description": "The fiscal period.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "periodFrom",
+                        "in": "query",
+                        "required": true,
+                        "description": "First day of the period, YYYY-MM-DD.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "periodTo",
+                        "in": "query",
+                        "required": true,
+                        "description": "Last day of the period, YYYY-MM-DD.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "connection",
+                        "in": "query",
+                        "required": false,
+                        "description": "The connection key; eboekhouden when left out.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Problem500"
+                    },
+                    "502": {
+                        "description": "The accounting source could not be read."
                     }
                 }
             }

@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -22,6 +22,7 @@
  *
  * @spec openspec/changes/archive/2026-11-24-platform-mobile-pwa/specs/shillinq-mobile/spec.md
  */
+
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
@@ -96,9 +97,15 @@ async function api(
  * @param route   The route below /apps/shillinq.
  * @param heading The screen's h1.
  */
-async function openScreen(page: Page, route: string, heading: string): Promise<void> {
+async function openScreen(
+	page: Page,
+	route: string,
+	heading: string,
+): Promise<void> {
 	await page.goto(APP + route, { waitUntil: 'domcontentloaded', timeout: 45_000 })
-	await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible({ timeout: 20_000 })
+	await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible(
+		{ timeout: 20_000 },
+	)
 }
 
 /**
@@ -109,7 +116,10 @@ async function openScreen(page: Page, route: string, heading: string): Promise<v
  *
  * @return The matching objects.
  */
-async function stamped(page: Page, schema: string): Promise<Array<Record<string, unknown>>> {
+async function stamped(
+	page: Page,
+	schema: string,
+): Promise<Array<Record<string, unknown>>> {
 	const res = await api(
 		page,
 		'GET',
@@ -144,31 +154,46 @@ test.describe('Shillinq Mobile at phone width', () => {
 		await expect(page.getByRole('status')).toHaveText('Offline')
 
 		await page.getByRole('link', { name: 'Capture a receipt' }).click()
-		await expect(page.getByRole('heading', { level: 1, name: 'Capture a receipt' })).toBeVisible()
+		await expect(
+			page.getByRole('heading', { level: 1, name: 'Capture a receipt' }),
+		).toBeVisible()
 		await page.getByTestId('mobile-receipt-photo').setInputFiles({
 			name: 'receipt.png',
 			mimeType: 'image/png',
 			buffer: PHOTO,
 		})
 		await page.getByTestId('mobile-receipt-amount').fill('24.20')
-		await page.getByTestId('mobile-receipt-date').fill(new Date().toISOString().slice(0, 10))
+		await page
+			.getByTestId('mobile-receipt-date')
+			.fill(new Date().toISOString().slice(0, 10))
 		await page.getByTestId('mobile-receipt-category').selectOption('meals')
 		await page.getByTestId('mobile-receipt-description').fill(STAMP)
 		await page.getByTestId('mobile-receipt-save').click()
-		await expect(page.getByRole('heading', { level: 1, name: 'Shillinq Mobile' })).toBeVisible()
+		await expect(
+			page.getByRole('heading', { level: 1, name: 'Shillinq Mobile' }),
+		).toBeVisible()
 
 		await page.getByRole('link', { name: 'Draft an invoice' }).click()
-		await expect(page.getByRole('heading', { level: 1, name: 'Draft an invoice' })).toBeVisible()
-		const firstCustomer = await customer.locator('option[value]:not([value=""])').first().getAttribute('value')
+		await expect(
+			page.getByRole('heading', { level: 1, name: 'Draft an invoice' }),
+		).toBeVisible()
+		const firstCustomer = await customer
+			.locator('option[value]:not([value=""])')
+			.first()
+			.getAttribute('value')
 		await customer.selectOption(firstCustomer as string)
-		await page.getByTestId('mobile-invoice-date').fill(new Date().toISOString().slice(0, 10))
+		await page
+			.getByTestId('mobile-invoice-date')
+			.fill(new Date().toISOString().slice(0, 10))
 		await page.getByTestId('mobile-invoice-reference').fill(STAMP)
 		const line = page.locator('fieldset').first()
 		await line.getByLabel('Description').fill(`Line ${STAMP}`)
 		await line.getByLabel('Quantity').fill('1')
 		await line.getByLabel('Price excluding VAT (EUR)').fill('20')
 		await page.getByTestId('mobile-invoice-save').click()
-		await expect(page.getByRole('heading', { level: 1, name: 'Shillinq Mobile' })).toBeVisible()
+		await expect(
+			page.getByRole('heading', { level: 1, name: 'Shillinq Mobile' }),
+		).toBeVisible()
 
 		// Both wait on the phone.
 		const items = page.locator('.mobile-home__item')
@@ -181,13 +206,25 @@ test.describe('Shillinq Mobile at phone width', () => {
 		await context.setOffline(false)
 		await expect(page.getByRole('status')).toHaveText('Online')
 		await expect(receipt.first()).toContainText('Synced', { timeout: 60_000 })
-		await expect(draft.first()).toContainText(/Synced|Issue/, { timeout: 60_000 })
+		await expect(draft.first()).toContainText(/Synced|Issue/, {
+			timeout: 60_000,
+		})
 
-		await expect.poll(async () => (await stamped(page, 'Receipt')).length, { timeout: 20_000 }).toBe(1)
-		await expect.poll(async () => (await stamped(page, 'ARInvoice')).length, { timeout: 20_000 }).toBe(1)
+		await expect
+			.poll(async () => (await stamped(page, 'Receipt')).length, {
+				timeout: 20_000,
+			})
+			.toBe(1)
+		await expect
+			.poll(async () => (await stamped(page, 'ARInvoice')).length, {
+				timeout: 20_000,
+			})
+			.toBe(1)
 	})
 
-	test('the three screens pass axe at phone width, with touch-sized targets', async ({ page }) => {
+	test('the three screens pass axe at phone width, with touch-sized targets', async ({
+		page,
+	}) => {
 		for (const [route, heading] of [
 			['/mobile', 'Shillinq Mobile'],
 			['/mobile/receipt', 'Capture a receipt'],
@@ -197,23 +234,39 @@ test.describe('Shillinq Mobile at phone width', () => {
 			await page.addScriptTag({ path: AXE })
 			const violations = await page.evaluate(async () => {
 				// @ts-expect-error axe is injected above
-				const result = await window.axe.run(document.querySelector('.mobile-home, .mobile-form') ?? document, {
-					runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] },
-				})
-				return result.violations.map((v: { id: string; nodes: unknown[] }) => `${v.id} (${v.nodes.length})`)
+				const result = await window.axe.run(
+					document.querySelector('.mobile-home, .mobile-form') ?? document,
+					{
+						runOnly: {
+							type: 'tag',
+							values: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'],
+						},
+					},
+				)
+				return result.violations.map(
+					(v: { id: string; nodes: unknown[] }) =>
+						`${v.id} (${v.nodes.length})`,
+				)
 			})
 			expect(violations, `axe on ${route}`).toEqual([])
 
 			// WCAG 2.2 2.5.8: every control on the screen is at least 24px, and the
 			// change's own promise is 44px for the inputs and the main actions.
 			const small = await page.evaluate(() => {
-				const root = document.querySelector('.mobile-home, .mobile-form') ?? document.body
-				return Array.from(root.querySelectorAll('a[href], button, input, select'))
+				const root =
+					document.querySelector('.mobile-home, .mobile-form')
+					?? document.body
+				return Array.from(
+					root.querySelectorAll('a[href], button, input, select'),
+				)
 					.filter((el) => (el as HTMLElement).offsetParent !== null)
 					.filter((el) => (el as HTMLInputElement).type !== 'file')
 					.map((el) => ({ el, box: el.getBoundingClientRect() }))
 					.filter(({ box }) => box.height < 44 && box.width > 0)
-					.map(({ el, box }) => `${el.tagName.toLowerCase()} ${Math.round(box.width)}x${Math.round(box.height)}`)
+					.map(
+						({ el, box }) =>
+							`${el.tagName.toLowerCase()} ${Math.round(box.width)}x${Math.round(box.height)}`,
+					)
 			})
 			expect(small, `controls under 44px high on ${route}`).toEqual([])
 		}

@@ -42,6 +42,7 @@ namespace OCA\Shillinq\Service;
 
 use DateTimeImmutable;
 use DOMDocument;
+use DOMElement;
 
 /**
  * Renders ENSIAJaarcyclus records into ENSIA-XSD-compliant XML for the
@@ -94,91 +95,18 @@ class ENSIAXmlExporter {
 
 		$root = $doc->createElementNS(self::NS, 'ensiaZelfevaluatie');
 		$doc->appendChild($root);
-
-		// Organisation.
-		$org = $cyclus['organisation'] ?? [];
-		$orgEl = $doc->createElement('organisation');
-		$orgEl->appendChild($doc->createElement('kvk', (string)($org['kvk'] ?? '')));
-		$orgEl->appendChild($doc->createElement('name', (string)($org['name'] ?? '')));
-		$root->appendChild($orgEl);
-
-		// Cycle metadata.
-		$root->appendChild($doc->createElement('year', (string)($cyclus['year'] ?? '')));
-		$root->appendChild($doc->createElement('status', (string)($cyclus['status'] ?? '')));
-		$root->appendChild($doc->createElement('questionSetVersion', (string)($cyclus['questionSetVersion'] ?? '')));
-		$root->appendChild($doc->createElement('declarationFile', (string)($cyclus['declarationFile'] ?? '')));
-		$root->appendChild(
-			$doc->createElement('submittedAt', $submittedAt ?? (new DateTimeImmutable('now'))->format(DATE_ATOM))
-		);
-
-		// Group questions per domein.
-		$byDomein = [];
-		foreach ($vragen as $v) {
-			$domain = (string)($v['domain'] ?? 'BIO');
-			if (isset($byDomein[$domain]) === false) {
-				$byDomein[$domain] = [];
-			}
-
-			$byDomein[$domain][] = $v;
-		}
+		$this->appendCycleHeader(root: $root, cyclus: $cyclus, submittedAt: $submittedAt);
 
 		$domeinenEl = $doc->createElement('accountabilityDomains');
-		foreach ($byDomein as $domain => $domeinVragen) {
+		foreach (self::byDomain(vragen: $vragen) as $domain => $domeinVragen) {
 			$domeinEl = $doc->createElement('domain');
-			$domeinEl->setAttribute('code', $domain);
-
+			$domeinEl->setAttribute('code', (string)$domain);
 			foreach ($domeinVragen as $v) {
-				$questionEl = $doc->createElement('vraag');
-				$questionEl->setAttribute('code', (string)($v['questionCode'] ?? ''));
-				$questionEl->appendChild($doc->createElement('answerType', (string)($v['answerType'] ?? '')));
-
-				$answer = $v['answer'] ?? null;
-				if ($answer !== null) {
-					$questionEl->appendChild($doc->createElement('answer', (string)$answer));
-				}
-
-				$score = $v['maturityScore'] ?? null;
-				if ($score !== null) {
-					$questionEl->appendChild($doc->createElement('maturityScore', (string)$score));
-				}
-
-				$notes = (string)($v['notes'] ?? '');
-				if ($notes !== '') {
-					$questionEl->appendChild($doc->createElement('notes', $notes));
-				}
-
-				$peerReviewStatus = (string)($v['peerReviewStatus'] ?? '');
-				if ($peerReviewStatus !== '') {
-					$questionEl->appendChild($doc->createElement('peerReviewStatus', $peerReviewStatus));
-				}
-
-				$supportingDocuments = $v['supportingDocuments'] ?? [];
-				if (is_array($supportingDocuments) === true && count($supportingDocuments) > 0) {
-					$evidenceEl = $doc->createElement('supportingDocuments');
-					foreach ($supportingDocuments as $bw) {
-						$bewijsstukEl = $doc->createElement('bewijsstuk');
-						$bewijsstukEl->appendChild(
-							$doc->createElement('fileRef', (string)($bw['fileRef'] ?? ''))
-						);
-						$bewijsstukEl->appendChild(
-							$doc->createElement('description', (string)($bw['description'] ?? ''))
-						);
-						$sha = (string)($bw['sha256'] ?? '');
-						if ($sha !== '') {
-							$bewijsstukEl->appendChild($doc->createElement('sha256', $sha));
-						}
-
-						$evidenceEl->appendChild($bewijsstukEl);
-					}
-
-					$questionEl->appendChild($evidenceEl);
-				}
-
-				$domeinEl->appendChild($questionEl);
-			}//end foreach
+				$domeinEl->appendChild($this->questionElement(doc: $doc, vraag: $v));
+			}
 
 			$domeinenEl->appendChild($domeinEl);
-		}//end foreach
+		}
 
 		$root->appendChild($domeinenEl);
 
@@ -191,4 +119,105 @@ class ENSIAXmlExporter {
 
 		return $xml;
 	}//end render()
+
+	/**
+	 * Append the organisation and the cycle metadata to the root element.
+	 *
+	 * @param DOMElement          $root        The ensiaZelfevaluatie element.
+	 * @param array<string,mixed> $cyclus      ENSIAJaarcyclus record.
+	 * @param string|null         $submittedAt Submission timestamp override; defaults to now.
+	 *
+	 * @return void
+	 */
+	private function appendCycleHeader(DOMElement $root, array $cyclus, ?string $submittedAt): void {
+		$doc = $root->ownerDocument;
+		$org = $cyclus['organisation'] ?? [];
+		$orgEl = $doc->createElement('organisation');
+		$orgEl->appendChild($doc->createElement('kvk', (string)($org['kvk'] ?? '')));
+		$orgEl->appendChild($doc->createElement('name', (string)($org['name'] ?? '')));
+		$root->appendChild($orgEl);
+
+		$root->appendChild($doc->createElement('year', (string)($cyclus['year'] ?? '')));
+		$root->appendChild($doc->createElement('status', (string)($cyclus['status'] ?? '')));
+		$root->appendChild($doc->createElement('questionSetVersion', (string)($cyclus['questionSetVersion'] ?? '')));
+		$root->appendChild($doc->createElement('declarationFile', (string)($cyclus['declarationFile'] ?? '')));
+		$root->appendChild(
+			$doc->createElement('submittedAt', $submittedAt ?? (new DateTimeImmutable('now'))->format(DATE_ATOM))
+		);
+	}//end appendCycleHeader()
+
+	/**
+	 * The questions grouped per accountability domain, in first-seen order (BIO when none is given).
+	 *
+	 * @param array<int,array<string,mixed>> $vragen The Evaluatievraag records.
+	 *
+	 * @return array<string,list<array<string,mixed>>>
+	 */
+	private static function byDomain(array $vragen): array {
+		$byDomein = [];
+		foreach ($vragen as $v) {
+			$byDomein[(string)($v['domain'] ?? 'BIO')][] = $v;
+		}
+
+		return $byDomein;
+	}//end byDomain()
+
+	/**
+	 * One vraag element: its code and answer type, the filled optional fields and its evidence.
+	 *
+	 * @param DOMDocument         $doc   The document.
+	 * @param array<string,mixed> $vraag The Evaluatievraag record.
+	 *
+	 * @return DOMElement
+	 */
+	private function questionElement(DOMDocument $doc, array $vraag): DOMElement {
+		$questionEl = $doc->createElement('vraag');
+		$questionEl->setAttribute('code', (string)($vraag['questionCode'] ?? ''));
+		$questionEl->appendChild($doc->createElement('answerType', (string)($vraag['answerType'] ?? '')));
+
+		foreach (['answer', 'maturityScore'] as $field) {
+			if (($vraag[$field] ?? null) !== null) {
+				$questionEl->appendChild($doc->createElement($field, (string)$vraag[$field]));
+			}
+		}
+
+		foreach (['notes', 'peerReviewStatus'] as $field) {
+			$value = (string)($vraag[$field] ?? '');
+			if ($value !== '') {
+				$questionEl->appendChild($doc->createElement($field, $value));
+			}
+		}
+
+		$supportingDocuments = $vraag['supportingDocuments'] ?? [];
+		if (is_array($supportingDocuments) === true && count($supportingDocuments) > 0) {
+			$questionEl->appendChild($this->evidenceElement(doc: $doc, documents: $supportingDocuments));
+		}
+
+		return $questionEl;
+	}//end questionElement()
+
+	/**
+	 * The supportingDocuments element: one bewijsstuk per document, with its hash when known.
+	 *
+	 * @param DOMDocument                    $doc       The document.
+	 * @param array<int,array<string,mixed>> $documents The supporting documents.
+	 *
+	 * @return DOMElement
+	 */
+	private function evidenceElement(DOMDocument $doc, array $documents): DOMElement {
+		$evidenceEl = $doc->createElement('supportingDocuments');
+		foreach ($documents as $bw) {
+			$bewijsstukEl = $doc->createElement('bewijsstuk');
+			$bewijsstukEl->appendChild($doc->createElement('fileRef', (string)($bw['fileRef'] ?? '')));
+			$bewijsstukEl->appendChild($doc->createElement('description', (string)($bw['description'] ?? '')));
+			$sha = (string)($bw['sha256'] ?? '');
+			if ($sha !== '') {
+				$bewijsstukEl->appendChild($doc->createElement('sha256', $sha));
+			}
+
+			$evidenceEl->appendChild($bewijsstukEl);
+		}
+
+		return $evidenceEl;
+	}//end evidenceElement()
 }//end class

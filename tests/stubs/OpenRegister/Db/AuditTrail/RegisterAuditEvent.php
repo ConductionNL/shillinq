@@ -26,7 +26,7 @@ final class RegisterAuditEvent {
 	 *
 	 * @param int                  $register The register id the event is about.
 	 * @param string               $action   The namespaced action, `<area>.<verb>`.
-	 * @param array<string, mixed> $details  What the event records.
+	 * @param array<array-key, mixed> $details  What the event records.
 	 * @param NamedActor           $actor    The acting principal.
 	 *
 	 * @throws InvalidArgumentException When the register id is not positive or the action is not namespaced.

@@ -164,70 +164,145 @@ class SisaAppendix implements SisaAppendixInterface {
 	 */
 	private function grantRows(array $grant, int $fiscalYear, array $inYear): array {
 		$grantId = (string)($grant['id'] ?? '');
+		$entered = $this->rows(schema: 'SisaIndicator', filters: ['grantId' => $grantId, 'fiscalYear' => $fiscalYear]);
+		$totals  = $this->bookTotals(grantId: $grantId, inYear: $inYear);
+
+		return array_merge(
+			$this->computedRows(grant: $grant, figures: ['totals' => $totals, 'entered' => $entered]),
+			$this->outputRows(grant: $grant, entered: $entered)
+		);
+	}//end grantRows()
+
+	/**
+	 * The cents a grant spent and earned in the year, from the books' profit and loss lines.
+	 *
+	 * @param string             $grantId The grant id.
+	 * @param array<string,true> $inYear  References of the transactions posted in the year.
+	 *
+	 * @return array{spending: int, income: int}
+	 */
+	private function bookTotals(string $grantId, array $inYear): array {
 		$totals = ['spending' => 0, 'income' => 0];
 		foreach ($this->rows(schema: 'GLLine', filters: ['subsidieId' => $grantId]) as $line) {
-			if (isset($inYear[(string)($line['transactionId'] ?? '')]) === false || (string)($line['accountClass'] ?? 'pnl') === 'balance') {
-				continue;
+			if ($this->isCounted(line: $line, inYear: $inYear) === true) {
+				$totals[$this->kindOf(line: $line)] += Cents::fromEuros(amount: ($line['amount'] ?? 0));
 			}
-
-			$kind = 'spending';
-			if ((string)($line['side'] ?? 'debit') === 'credit') {
-				$kind = 'income';
-			}
-
-			$totals[$kind] += Cents::of(amount: ($line['amount'] ?? 0));
 		}
 
-		$entered = $this->rows(schema: 'SisaIndicator', filters: ['grantId' => $grantId, 'fiscalYear' => $fiscalYear]);
-		$rows = [];
-		foreach ($totals as $kind => $cents) {
-			$code = self::COMPUTED[$kind];
-			$description = self::COMPUTED[$kind];
-			foreach ($entered as $indicator) {
-				if ((string)($indicator['kind'] ?? '') === $kind) {
-					$code = (string)($indicator['indicatorCode'] ?? $code);
-					$description = (string)($indicator['description'] ?? $description);
-				}
-			}
+		return $totals;
+	}//end bookTotals()
 
+	/**
+	 * Whether a ledger line is on a transaction posted in the year and not on a balance account.
+	 *
+	 * @param array<string,mixed> $line   The GL line.
+	 * @param array<string,true>  $inYear References of the transactions posted in the year.
+	 *
+	 * @return bool
+	 */
+	private function isCounted(array $line, array $inYear): bool {
+		return isset($inYear[(string)($line['transactionId'] ?? '')]) === true && (string)($line['accountClass'] ?? 'pnl') !== 'balance';
+	}//end isCounted()
+
+	/**
+	 * Whether a ledger line is spending (a debit) or income (a credit).
+	 *
+	 * @param array<string,mixed> $line The GL line.
+	 *
+	 * @return string `spending` or `income`.
+	 */
+	private function kindOf(array $line): string {
+		if ((string)($line['side'] ?? 'debit') === 'credit') {
+			return 'income';
+		}
+
+		return 'spending';
+	}//end kindOf()
+
+	/**
+	 * The computed spending and income rows, named after the grant's own indicators when it has them.
+	 *
+	 * @param array<string,mixed> $grant   The specific grant.
+	 * @param array<string,mixed> $figures The `totals` in cents and the `entered` indicators.
+	 *
+	 * @return list<array<string,mixed>>
+	 */
+	private function computedRows(array $grant, array $figures): array {
+		$rows = [];
+		foreach ($figures['totals'] as $kind => $cents) {
+			$labels = $this->labelsOf(entered: $figures['entered'], kind: $kind);
 			$rows[] = self::row(
 				grant: $grant,
-				indicator: ['indicatorCode' => $code, 'description' => $description, 'unit' => 'EUR'],
-				kind: $kind,
-				value: round($cents / 100, 2),
-				source: 'books'
+				indicator: ['indicatorCode' => $labels['code'], 'description' => $labels['description'], 'unit' => 'EUR'],
+				figure: ['kind' => $kind, 'value' => round($cents / 100, 2), 'source' => 'books']
 			);
 		}
 
+		return $rows;
+	}//end computedRows()
+
+	/**
+	 * The code and description of a computed row: the last entered indicator of its kind, else the default.
+	 *
+	 * @param list<array<string,mixed>> $entered The entered indicators.
+	 * @param string                    $kind    `spending` or `income`.
+	 *
+	 * @return array{code: string, description: string}
+	 */
+	private function labelsOf(array $entered, string $kind): array {
+		$labels = ['code' => self::COMPUTED[$kind], 'description' => self::COMPUTED[$kind]];
 		foreach ($entered as $indicator) {
-			if ((string)($indicator['kind'] ?? '') !== 'output') {
-				continue;
+			if ((string)($indicator['kind'] ?? '') === $kind) {
+				$labels = [
+					'code'        => (string)($indicator['indicatorCode'] ?? $labels['code']),
+					'description' => (string)($indicator['description'] ?? $labels['description']),
+				];
 			}
+		}
 
-			$value = null;
-			if (is_numeric($indicator['value'] ?? null) === true) {
-				$value = (float)$indicator['value'];
+		return $labels;
+	}//end labelsOf()
+
+	/**
+	 * The rows of the entered output indicators.
+	 *
+	 * @param array<string,mixed>       $grant   The specific grant.
+	 * @param list<array<string,mixed>> $entered The entered indicators.
+	 *
+	 * @return list<array<string,mixed>>
+	 */
+	private function outputRows(array $grant, array $entered): array {
+		$rows = [];
+		foreach ($entered as $indicator) {
+			if ((string)($indicator['kind'] ?? '') === 'output') {
+				$value = null;
+				if (is_numeric($indicator['value'] ?? null) === true) {
+					$value = (float)$indicator['value'];
+				}
+
+				$rows[] = self::row(grant: $grant, indicator: $indicator, figure: ['kind' => 'output', 'value' => $value, 'source' => 'entered']);
 			}
-
-			$rows[] = self::row(grant: $grant, indicator: $indicator, kind: 'output', value: $value, source: 'entered');
 		}
 
 		return $rows;
-
-	}//end grantRows()
+	}//end outputRows()
 
 	/**
 	 * One appendix row.
 	 *
-	 * @param array<string,mixed> $grant     The grant.
-	 * @param array<string,mixed> $indicator The indicator's code, description and unit.
-	 * @param string              $kind      spending, income or output.
-	 * @param float|null          $value     The value, null when it is missing.
-	 * @param string              $source    books or entered.
+	 * @param array<string,mixed>                                     $grant     The grant.
+	 * @param array<string,mixed>                                     $indicator The indicator's code, description and unit.
+	 * @param array{kind: string, value: float|null, source: string} $figure    The kind (spending, income or output),
+	 *                                                                          the value (null when it is missing) and
+	 *                                                                          its source (books or entered).
 	 *
 	 * @return array<string,mixed>
 	 */
-	private static function row(array $grant, array $indicator, string $kind, ?float $value, string $source): array {
+	private static function row(array $grant, array $indicator, array $figure): array {
+		$kind   = $figure['kind'];
+		$value  = $figure['value'];
+		$source = $figure['source'];
+
 		return [
 			'grantId'        => (string)($grant['id'] ?? ''),
 			'regulationCode' => trim((string)$grant['sisaRegulationCode']),
@@ -313,7 +388,8 @@ class SisaAppendix implements SisaAppendixInterface {
 	 * @return list<array<string,mixed>>
 	 */
 	private function rows(string $schema, array $filters): array {
-		$found = $this->objectService->setRegister(RegisterSlug::of(config: $this->appConfig))->setSchema($schema)->findAll(['filters' => $filters]);
+		$register = RegisterSlug::fromConfig(config: $this->appConfig);
+		$found = $this->objectService->setRegister($register)->setSchema($schema)->findAll(['filters' => $filters]);
 		$rows = [];
 		foreach ($found as $row) {
 			if (is_array($row) === false) {

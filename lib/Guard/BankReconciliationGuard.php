@@ -80,7 +80,7 @@ class BankReconciliationGuard {
 	 * @return string
 	 */
 	private function getRegisterSlug(): string {
-		return RegisterSlug::of(config: $this->appConfig);
+		return RegisterSlug::fromConfig(config: $this->appConfig);
 	}//end getRegisterSlug()
 
 	/**
@@ -414,7 +414,7 @@ class BankReconciliationGuard {
 	 * @return int
 	 */
 	private static function cents(mixed $amount): int {
-		return Cents::of(amount: $amount);
+		return Cents::fromEuros(amount: $amount);
 	}//end cents()
 
 	/**
@@ -432,7 +432,8 @@ class BankReconciliationGuard {
 			$batch = $this->matchPage(reconciliationId: $reconciliationId, page: $page);
 			$matches = array_merge($matches, $batch);
 			$page++;
-		} while (count($batch) === self::MATCH_PAGE_SIZE);
+			$fetched = count($batch);
+		} while ($fetched === self::MATCH_PAGE_SIZE);
 
 		return $matches;
 	}//end findMatches()

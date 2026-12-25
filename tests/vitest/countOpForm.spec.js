@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * Copyright (C) 2026 Conduction B.V.
  *
@@ -16,15 +16,27 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { readStockQuantity } from '../../src/composables/useInventoryDb.js'
 
 vi.mock('@nextcloud/l10n', () => ({ translate: (app, text) => text }))
-vi.mock('../../src/composables/useInventoryDb.js', () => ({ readStockQuantity: vi.fn() }))
-vi.mock('../../src/store/modules/inventoryMobileScanner.js', () => ({
-	useInventoryMobileScannerStore: () => ({ db: { name: 'db' }, submitOperation: vi.fn() }),
+vi.mock('../../src/composables/useInventoryDb.js', () => ({
+	readStockQuantity: vi.fn(),
 }))
-vi.mock('../../src/components/inventory/InventoryLocationField.vue', () => ({ default: {} }))
-vi.mock('../../src/components/inventory/InventoryOperationForm.vue', () => ({ default: {} }))
-vi.mock('../../src/components/inventory/InventorySkuField.vue', () => ({ default: {} }))
+vi.mock('../../src/store/modules/inventoryMobileScanner.js', () => ({
+	useInventoryMobileScannerStore: () => ({
+		db: { name: 'db' },
+		submitOperation: vi.fn(),
+	}),
+}))
+vi.mock('../../src/components/inventory/InventoryLocationField.vue', () => ({
+	default: {},
+}))
+vi.mock('../../src/components/inventory/InventoryOperationForm.vue', () => ({
+	default: {},
+}))
+vi.mock('../../src/components/inventory/InventorySkuField.vue', () => ({
+	default: {},
+}))
 
-const { default: CountOp } = await import('../../src/components/inventory/CountOp.vue')
+const { default: CountOp } =
+	await import('../../src/components/inventory/CountOp.vue')
 
 const T = (app, text, vars) => (vars ? `${text}|${JSON.stringify(vars)}` : text)
 
@@ -62,7 +74,9 @@ describe('CountOp variance', () => {
 })
 
 describe('CountOp recomputeVariance', () => {
-	beforeEach(() => { readStockQuantity.mockReset() })
+	beforeEach(() => {
+		readStockQuantity.mockReset()
+	})
 
 	it('clears the system quantity when the db, the SKU or the location is missing', async () => {
 		const vm = op({ sku: '', location: 'A', systemQuantity: 4 })
@@ -75,7 +89,11 @@ describe('CountOp recomputeVariance', () => {
 		readStockQuantity.mockResolvedValueOnce(12)
 		const vm = op({ sku: 'SKU-1', location: 'A-1' })
 		await vm.recomputeVariance()
-		expect(readStockQuantity).toHaveBeenCalledWith({ name: 'db' }, 'SKU-1', 'A-1')
+		expect(readStockQuantity).toHaveBeenCalledWith(
+			{ name: 'db' },
+			'SKU-1',
+			'A-1',
+		)
 		expect(vm.systemQuantity).toBe(12)
 	})
 
@@ -89,17 +107,41 @@ describe('CountOp recomputeVariance', () => {
 
 describe('CountOp form', () => {
 	it('reports the fields missing until location, SKU and a non-negative count are present', () => {
-		expect(op({ location: '', sku: 'S', physicalQuantity: 1 }).countFieldsMissing()).toBe(true)
-		expect(op({ location: 'A', sku: '', physicalQuantity: 1 }).countFieldsMissing()).toBe(true)
-		expect(op({ location: 'A', sku: 'S', physicalQuantity: null }).countFieldsMissing()).toBe(true)
-		expect(op({ location: 'A', sku: 'S', physicalQuantity: -1 }).countFieldsMissing()).toBe(true)
-		expect(op({ location: 'A', sku: 'S', physicalQuantity: 0 }).countFieldsMissing()).toBe(false)
+		expect(
+			op({ location: '', sku: 'S', physicalQuantity: 1 }).countFieldsMissing(),
+		).toBe(true)
+		expect(
+			op({ location: 'A', sku: '', physicalQuantity: 1 }).countFieldsMissing(),
+		).toBe(true)
+		expect(
+			op({
+				location: 'A',
+				sku: 'S',
+				physicalQuantity: null,
+			}).countFieldsMissing(),
+		).toBe(true)
+		expect(
+			op({
+				location: 'A',
+				sku: 'S',
+				physicalQuantity: -1,
+			}).countFieldsMissing(),
+		).toBe(true)
+		expect(
+			op({
+				location: 'A',
+				sku: 'S',
+				physicalQuantity: 0,
+			}).countFieldsMissing(),
+		).toBe(false)
 	})
 
 	it('sets the error and returns false when a field is missing', () => {
 		const vm = op({ location: '', sku: 'S', physicalQuantity: 1 })
 		expect(vm.countFieldsPresent()).toBe(false)
-		expect(vm.error).toBe('Location, SKU and a non-negative physical count are required.')
+		expect(vm.error).toBe(
+			'Location, SKU and a non-negative physical count are required.',
+		)
 	})
 
 	it('returns true and leaves no error when the fields are present', () => {
@@ -109,14 +151,29 @@ describe('CountOp form', () => {
 	})
 
 	it('shapes the pending count operation from the form', () => {
-		const vm = op({ sku: 'S', location: 'A', physicalQuantity: 7, reconcile: true })
+		const vm = op({
+			sku: 'S',
+			location: 'A',
+			physicalQuantity: 7,
+			reconcile: true,
+		})
 		expect(vm.countOperation()).toEqual({
-			type: 'count', sku: 'S', location: 'A', physicalQuantity: 7, reconcile: true,
+			type: 'count',
+			sku: 'S',
+			location: 'A',
+			physicalQuantity: 7,
+			reconcile: true,
 		})
 	})
 
 	it('empties the form but keeps the location after a count', () => {
-		const vm = op({ sku: 'S', location: 'A', physicalQuantity: 7, systemQuantity: 5, reconcile: true })
+		const vm = op({
+			sku: 'S',
+			location: 'A',
+			physicalQuantity: 7,
+			systemQuantity: 5,
+			reconcile: true,
+		})
 		vm.clearCount()
 		expect(vm.sku).toBe('')
 		expect(vm.physicalQuantity).toBeNull()

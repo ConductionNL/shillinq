@@ -25,6 +25,7 @@ namespace OCA\Shillinq\Tests\Unit\Lifecycle;
 use OCA\Shillinq\Lifecycle\ExpenseClaimGuard;
 use OCA\Shillinq\Lifecycle\ExpenseClaimRegistration;
 use OCA\Shillinq\Lifecycle\ExpenseReimbursementGuard;
+use OCA\Shillinq\Lifecycle\FirstDenyingGuard;
 use OCA\Shillinq\Lifecycle\RegisterRequiresGuardAdapter;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -41,6 +42,7 @@ use Psr\Log\LoggerInterface;
  */
 #[CoversClass(ExpenseClaimRegistration::class)]
 #[UsesClass(RegisterRequiresGuardAdapter::class)]
+#[UsesClass(FirstDenyingGuard::class)]
 final class ExpenseClaimRegistrationTest extends TestCase {
 	/**
 	 * Every tag declared in the register, and only those, is registered.
@@ -91,6 +93,45 @@ final class ExpenseClaimRegistrationTest extends TestCase {
 		);
 		$this->assertTrue($adapter->check(['id' => 'claim-1'], 'approve', 'alice')->isAllowed());
 	}//end testTheMarkupThresholdTagReachesItsGuard()
+
+	/**
+	 * The submit tag the fragment declares runs the base declaration's
+	 * cost centre and line check first: an empty claim, or one with a line
+	 * without a cost centre, is refused with that message before the
+	 * settlement mode is looked at (expense-capture-core REQ-EC-005/007).
+	 *
+	 * @return void
+	 */
+	public function testTheSubmitTagChecksLinesAndCostCentresFirst(): void {
+		$claimGuard = $this->createMock(ExpenseClaimGuard::class);
+		$claimGuard->expects($this->exactly(2))->method('requireCostCentresAndItems')
+			->with(['id' => 'claim-1'])
+			->willReturnOnConsecutiveCalls(false, true);
+		$modeGuard = $this->createMock(ExpenseReimbursementGuard::class);
+		$modeGuard->expects($this->once())->method('requireSettlementModeConsistency')
+			->with(['id' => 'claim-1'])
+			->willReturn(true);
+
+		$logger = $this->createMock(LoggerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturnCallback(
+			static fn (string $id): object => match ($id) {
+				ExpenseClaimGuard::class => $claimGuard,
+				ExpenseReimbursementGuard::class => $modeGuard,
+				LoggerInterface::class => $logger,
+			}
+		);
+
+		$guard = $this->factories()['OCA\Shillinq\Lifecycle\ExpenseReimbursementGuard::requireSettlementModeConsistency']($container);
+
+		$denied = $guard->check(['id' => 'claim-1'], 'submit', 'alice');
+		$this->assertFalse($denied->isAllowed());
+		$this->assertSame(
+			'The claim cannot be submitted: it needs at least one line and every line needs a cost centre.',
+			$denied->getMessage()
+		);
+		$this->assertTrue($guard->check(['id' => 'claim-1'], 'submit', 'alice')->isAllowed());
+	}//end testTheSubmitTagChecksLinesAndCostCentresFirst()
 
 	/**
 	 * The post tag reaches ExpenseClaimGuard.

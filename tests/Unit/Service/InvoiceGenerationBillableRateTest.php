@@ -42,6 +42,7 @@ use OCA\Shillinq\Service\UsageRatingCalculator;
 use OCA\Shillinq\Service\VATCalculationService;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
 use OCA\Shillinq\Tests\Unit\Service\Support\SeededVatTariffs;
+use OCA\Shillinq\Tests\Support\BacksObjectService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -63,6 +64,7 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\Shillinq\Request\InvoiceGenerationRequest
  * @uses   \OCA\Shillinq\Service\BillableInvoiceRecords
  * @uses   \OCA\Shillinq\Service\InvoiceDraft
+ * @uses   \OCA\Shillinq\Service\PaymentTerm
  * @uses   \OCA\Shillinq\Service\RegisterRecordFinder
  * @uses   \OCA\Shillinq\Service\RateQuery
  * @uses   \OCA\Shillinq\Service\EffectiveVersionPicker
@@ -73,6 +75,8 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\Shillinq\Support\Cents
  */
 final class InvoiceGenerationBillableRateTest extends TestCase {
+	use BacksObjectService;
+
 	use SeededVatTariffs;
 
 	/**
@@ -152,8 +156,8 @@ final class InvoiceGenerationBillableRateTest extends TestCase {
 		return new InvoiceGenerationService(
 			$appConfig,
 			$logger,
-			new RateCardResolver($container, $appConfig, $logger),
-			new RetainerResolver($container, $appConfig, $logger),
+			new RateCardResolver($this->objectServiceBackedBy($container), $appConfig, $logger),
+			new RetainerResolver($this->objectServiceBackedBy($container), $appConfig, $logger),
 			new BillingModelEngine(),
 			new InvoiceDeduplicationService($container, $appConfig, $logger),
 			$this->seededVat(),
@@ -327,4 +331,38 @@ final class InvoiceGenerationBillableRateTest extends TestCase {
 		self::assertSame(12000, $line['rateApplied']['rateCents']);
 		self::assertSame(720.0, $invoice['netAmount']);
 	}//end testADailyRateIsSpreadOverTheHours()
+
+	/**
+	 * 12.5 approved hours of a person without a role or user rate are billed at the
+	 * customer's rate of EUR 95: EUR 1,187.50 on one invoice line.
+	 *
+	 * @return void
+	 */
+	public function testAMonthOfHoursIsBilledAtTheCustomerRateOnOneLine(): void {
+		$service = $this->service();
+		$this->store->setSchema('UrenRegistratie');
+		$this->store->saveObject(
+			[
+				'id' => 'te-month', 'administrationId' => self::ADMIN, 'personId' => 'user-carl',
+				'projectId' => self::PROJECT, 'hours' => 12.5, 'date' => '2026-10-14',
+			]
+		);
+		$this->store->setSchema('ProjectAssignment');
+		$this->store->saveObject(
+			[
+				'id' => 'pa-user-carl', 'administrationId' => self::ADMIN, 'personId' => 'user-carl', 'projectId' => self::PROJECT,
+				'rateCardId' => 'RCT-STD', 'billingRoleId' => null, 'startDate' => '2026-09-01',
+			]
+		);
+		$this->store->saved = [];
+
+		$invoice = $service->draftInvoice(self::request(['te-month']));
+
+		self::assertSame(1187.5, $invoice['netAmount']);
+		$lines = $this->lines();
+		self::assertCount(1, $lines);
+		self::assertSame(9500, $lines[0]['rateApplied']['rateCents']);
+		self::assertSame('client', $lines[0]['rateApplied']['tier']);
+		self::assertSame(12.5, (float)$lines[0]['billableUnits']);
+	}//end testAMonthOfHoursIsBilledAtTheCustomerRateOnOneLine()
 }//end class

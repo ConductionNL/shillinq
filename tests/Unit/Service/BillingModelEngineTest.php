@@ -135,10 +135,8 @@ final class BillingModelEngineTest extends TestCase {
 				'effectiveDate' => '2026-01-01',
 				'label' => 'Mixed',
 			],
-			retainerMonth: '2026-05',
-			hoursLogged: 60.0,
-			setupFeeCents: 100000,
-			setupFeeDescription: 'Setup',
+			usage: ['month' => '2026-05', 'hours' => 60.0],
+			setupFee: ['cents' => 100000, 'description' => 'Setup'],
 			expenses: [['expenseId' => 'e1', 'description' => 'Travel', 'costAmountCents' => 30000]],
 		);
 

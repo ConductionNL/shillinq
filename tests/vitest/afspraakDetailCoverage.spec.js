@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * Copyright (C) 2026 Conduction B.V.
  *
@@ -34,13 +34,17 @@ vi.mock('../../src/components/pipelinq/KlantbeeldTimeline.vue', () => ({
 		name: 'KlantbeeldTimeline',
 		props: ['payload', 'hasMore', 'loading'],
 		ssrRender(ctx, push) {
-			captured.timeline.push({ props: { ...ctx.$props }, onLoadMore: ctx.$attrs.onLoadMore })
+			captured.timeline.push({
+				props: { ...ctx.$props },
+				onLoadMore: ctx.$attrs.onLoadMore,
+			})
 			push('<ol data-stub="KlantbeeldTimeline"></ol>')
 		},
 	},
 }))
 
-const { default: AfspraakDetail } = await import('../../src/views/bookings/AfspraakDetail.vue')
+const { default: AfspraakDetail } =
+	await import('../../src/views/bookings/AfspraakDetail.vue')
 
 const RouterLink = {
 	name: 'RouterLink',
@@ -60,7 +64,13 @@ const RouterLink = {
  * @return {Promise<string>} The HTML.
  */
 function render(state, { id = 'b-1', routes = [{ name: 'Afspraken' }] } = {}) {
-	const app = createSSRApp({ ...AfspraakDetail, data: () => ({ ...AfspraakDetail.data.call({}), ...state }) }, { id })
+	const app = createSSRApp(
+		{
+			...AfspraakDetail,
+			data: () => ({ ...AfspraakDetail.data.call({}), ...state }),
+		},
+		{ id },
+	)
 	app.component('router-link', RouterLink)
 	app.config.globalProperties.$router = { options: { routes } }
 	return renderToString(app)
@@ -94,7 +104,9 @@ describe('AfspraakDetail render', () => {
 	it('shows the back link, the reference and the loading text while loading', async () => {
 		const html = await render({ loading: true })
 
-		expect(html).toMatch(/<a data-to="Afspraken"><!--\[--> ← Back to bookings<!--\]--><\/a>/)
+		expect(html).toMatch(
+			/<a data-to="Afspraken"><!--\[--> ← Back to bookings<!--\]--><\/a>/,
+		)
 		expect(html).toMatch(/class="afspraak-detail__reference"[^>]*>\s*b-1\s*</)
 		expect(html).toContain('data-testid="afspraak-detail-loading"')
 		expect(html).toContain('Loading booking...')
@@ -111,16 +123,27 @@ describe('AfspraakDetail render', () => {
 	})
 
 	it('shows a failed load with a retry button', async () => {
-		const html = await render({ loading: false, loadError: 'Booking not found', payload: { booking: {} } })
+		const html = await render({
+			loading: false,
+			loadError: 'Booking not found',
+			payload: { booking: {} },
+		})
 
-		expect(html).toMatch(/data-testid="afspraak-detail-error"[^>]*><p[^>]*>Booking not found<\/p>/)
-		expect(html).toMatch(/data-testid="afspraak-detail-retry"[^>]*>\s*Retry\s*<\/button>/)
+		expect(html).toMatch(
+			/data-testid="afspraak-detail-error"[^>]*><p[^>]*>Booking not found<\/p>/,
+		)
+		expect(html).toMatch(
+			/data-testid="afspraak-detail-retry"[^>]*>\s*Retry\s*<\/button>/,
+		)
 		expect(html).not.toContain('afspraak-detail-summary')
 		expect(captured.card).toEqual([])
 	})
 
 	it('renders the summary, the profile card and the timeline of a loaded booking', async () => {
-		const payload = { booking: { appointmentId: 'a-9', status: 'confirmed' }, klantbeeld: { limit: 1, transactions: [{ id: 1 }] } }
+		const payload = {
+			booking: { appointmentId: 'a-9', status: 'confirmed' },
+			klantbeeld: { limit: 1, transactions: [{ id: 1 }] },
+		}
 		const html = await render({
 			loading: false,
 			payload,
@@ -130,16 +153,27 @@ describe('AfspraakDetail render', () => {
 			pagingError: 'Nope',
 		})
 
-		expect(html).toMatch(/<dt[^>]*>\s*Reference\s*<\/dt><dd data-testid="afspraak-detail-appointmentId"[^>]*>\s*a-9\s*<\/dd>/)
-		expect(html).toMatch(/data-testid="afspraak-detail-status"[^>]*>\s*confirmed\s*</)
+		expect(html).toMatch(
+			/<dt[^>]*>\s*Reference\s*<\/dt><dd data-testid="afspraak-detail-appointmentId"[^>]*>\s*a-9\s*<\/dd>/,
+		)
+		expect(html).toMatch(
+			/data-testid="afspraak-detail-status"[^>]*>\s*confirmed\s*</,
+		)
 		expect(html).toMatch(/data-testid="afspraak-detail-notes"[^>]*>\s*—\s*</)
 		expect(html).toMatch(/class="afspraak-detail__reference"[^>]*>\s*a-9\s*</)
-		expect(html).toMatch(/data-testid="afspraak-detail-paging-error"[^>]*>\s*Nope\s*</)
+		expect(html).toMatch(
+			/data-testid="afspraak-detail-paging-error"[^>]*>\s*Nope\s*</,
+		)
 
-		expect(captured.card).toEqual([{ payload, booking: payload.booking, pipelinqBaseUrl: 'https://p' }])
+		expect(captured.card).toEqual([
+			{ payload, booking: payload.booking, pipelinqBaseUrl: 'https://p' },
+		])
 		const [timeline] = captured.timeline
 		expect(timeline.props).toEqual({
-			payload: { ...payload, klantbeeld: { limit: 1, transactions: [{ id: 1 }], empty: false } },
+			payload: {
+				...payload,
+				klantbeeld: { limit: 1, transactions: [{ id: 1 }], empty: false },
+			},
 			hasMore: true,
 			loading: true,
 		})
@@ -150,17 +184,31 @@ describe('AfspraakDetail render', () => {
 		const html = await render({ loading: false, payload: { id: 'x' } })
 
 		expect(captured.card[0].booking).toEqual({})
-		expect(captured.timeline[0].props).toEqual({ payload: { id: 'x' }, hasMore: false, loading: false })
+		expect(captured.timeline[0].props).toEqual({
+			payload: { id: 'x' },
+			hasMore: false,
+			loading: false,
+		})
 		expect(html).not.toContain('afspraak-detail-paging-error')
 	})
 
-	it('loads more transactions through the timeline\'s load-more event', async () => {
-		await render({ loading: false, payload: { klantbeeld: { limit: 1, transactions: [] } } }, { id: 'b/1' })
-		axios.get.mockReset().mockResolvedValue({ data: { klantbeeld: { transactions: [] } } })
+	it("loads more transactions through the timeline's load-more event", async () => {
+		await render(
+			{
+				loading: false,
+				payload: { klantbeeld: { limit: 1, transactions: [] } },
+			},
+			{ id: 'b/1' },
+		)
+		axios.get
+			.mockReset()
+			.mockResolvedValue({ data: { klantbeeld: { transactions: [] } } })
 
 		await captured.timeline[0].onLoadMore({ limit: 1, offset: 1 })
 
-		expect(axios.get).toHaveBeenCalledWith(BOOKING, { params: { limit: 1, offset: 1 } })
+		expect(axios.get).toHaveBeenCalledWith(BOOKING, {
+			params: { limit: 1, offset: 1 },
+		})
 	})
 })
 
@@ -182,12 +230,21 @@ describe('AfspraakDetail lifecycle', () => {
 		await AfspraakDetail.created.call(vm)
 
 		expect(axios.get.mock.calls).toEqual([[SETTINGS], [BOOKING]])
-		expect([vm.pipelinqBaseUrl, vm.payload, vm.loading]).toEqual(['https://pipelinq', { booking: { appointmentId: 'a-1' } }, false])
+		expect([vm.pipelinqBaseUrl, vm.payload, vm.loading]).toEqual([
+			'https://pipelinq',
+			{ booking: { appointmentId: 'a-1' } },
+			false,
+		])
 	})
 
 	it('reads the link from either field, and drops a non-string or failed one', async () => {
 		const links = []
-		for (const outcome of [{ data: { pipelinqBaseUrl: 'https://legacy' } }, { data: { baseUrl: 42 } }, { data: null }, new Error('403')]) {
+		for (const outcome of [
+			{ data: { pipelinqBaseUrl: 'https://legacy' } },
+			{ data: { baseUrl: 42 } },
+			{ data: null },
+			new Error('403'),
+		]) {
 			if (outcome instanceof Error) {
 				axios.get.mockRejectedValueOnce(outcome)
 			} else {

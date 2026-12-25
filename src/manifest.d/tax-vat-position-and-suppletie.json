@@ -145,7 +145,7 @@
 				},
 				"documentationUrl": "https://shillinq.conduction.nl/user-guide/tax/btw-vat",
 				"sections": [],
-				"actions": [
+				"headerActions": [
 					{
 						"id": "prepare-suppletie",
 						"label": "Prepare supplementary return",

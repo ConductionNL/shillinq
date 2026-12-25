@@ -68,7 +68,7 @@
 						"sortable": true
 					}
 				],
-				"defaultSort": "schema",
+				"defaultSort": [{"field": "schema", "order": "asc"}],
 				"detailRoute": "RequiredFieldDetail"
 			}
 		},

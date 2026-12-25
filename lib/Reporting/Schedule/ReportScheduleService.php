@@ -156,40 +156,14 @@ class ReportScheduleService implements ReportScheduleServiceInterface {
 	 * @spec openspec/changes/archive/2026-11-24-reporting-data-delivery/specs/report-delivery/spec.md
 	 */
 	public function update(string $ownerId, string $scheduleId, array $input, DateTimeImmutable $now): array {
-		$found = null;
-		try {
-			$found = ObjectIdentifier::findScoped(
-				scoped: $this->objectService->setRegister($this->settings->getRegisterSlug())->setSchema(self::SCHEMA),
-				id: $scheduleId,
-				named: ['_rbac' => false, '_multitenancy' => false]
-			);
-		} catch (Throwable) {
-			$found = null;
-		}
-
-		if ($found === null || (string)($found->getOwner() ?? '') !== $ownerId) {
-			throw new OutOfBoundsException('Schedule not found');
-		}
-
-		$current          = $found->getObject();
+		$current = $this->ownedSchedule(ownerId: $ownerId, scheduleId: $scheduleId);
 		$administrationId = (string)($current['administrationId'] ?? '');
-		if ($this->administrations->canUserAccess(userId: $ownerId, administrationId: $administrationId) === false) {
-			throw new OutOfBoundsException('Schedule not found');
-		}
-
 		$report = ReportCatalogue::byId((string)($current['reportType'] ?? ''));
 		if ($report === null) {
 			throw new InvalidArgumentException($this->l10n->t('Unknown report type'));
 		}
 
-		$fields = [];
-		foreach (self::CHANGEABLE as $field) {
-			$fields[$field] = ($current[$field] ?? null);
-			if (array_key_exists($field, $input) === true) {
-				$fields[$field] = $input[$field];
-			}
-		}
-
+		$fields = self::mergedFields(current: $current, input: $input);
 		$patch = $this->validated(ownerId: $ownerId, administrationId: $administrationId, report: $report, fields: $fields);
 		if ($patch['frequency'] !== ($current['frequency'] ?? null) || $patch['runDay'] !== (int)($current['runDay'] ?? 0)) {
 			$patch['nextRunAt'] = $this->nextRun(schedule: $patch, now: $now);
@@ -210,6 +184,69 @@ class ReportScheduleService implements ReportScheduleServiceInterface {
 	}//end update()
 
 	/**
+	 * The stored schedule of an owner, refused as not found when it is missing, not theirs, or in an administration they cannot reach.
+	 *
+	 * @param string $ownerId    The owner.
+	 * @param string $scheduleId The schedule id.
+	 *
+	 * @return array<string, mixed> The stored schedule data.
+	 *
+	 * @throws OutOfBoundsException When the schedule does not exist or the caller does not own it.
+	 */
+	private function ownedSchedule(string $ownerId, string $scheduleId): array {
+		$found = $this->storedSchedule(scheduleId: $scheduleId);
+		if ($found === null || (string)($found->getOwner() ?? '') !== $ownerId) {
+			throw new OutOfBoundsException('Schedule not found');
+		}
+
+		$current = $found->getObject();
+		if ($this->administrations->canUserAccess(userId: $ownerId, administrationId: (string)($current['administrationId'] ?? '')) === false) {
+			throw new OutOfBoundsException('Schedule not found');
+		}
+
+		return $current;
+	}//end ownedSchedule()
+
+	/**
+	 * The stored schedule object, or null when it cannot be read.
+	 *
+	 * @param string $scheduleId The schedule id.
+	 *
+	 * @return object|null
+	 */
+	private function storedSchedule(string $scheduleId): ?object {
+		try {
+			return ObjectIdentifier::findScoped(
+				scoped: $this->objectService->setRegister($this->settings->getRegisterSlug())->setSchema(self::SCHEMA),
+				id: $scheduleId,
+				named: ['_rbac' => false, '_multitenancy' => false]
+			);
+		} catch (Throwable) {
+			return null;
+		}
+	}//end storedSchedule()
+
+	/**
+	 * The CHANGEABLE fields: the input where given, else the stored value.
+	 *
+	 * @param array<string, mixed> $current The stored schedule.
+	 * @param array<string, mixed> $input   The changes.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function mergedFields(array $current, array $input): array {
+		$fields = [];
+		foreach (self::CHANGEABLE as $field) {
+			$fields[$field] = ($current[$field] ?? null);
+			if (array_key_exists($field, $input) === true) {
+				$fields[$field] = $input[$field];
+			}
+		}
+
+		return $fields;
+	}//end mergedFields()
+
+	/**
 	 * Check and normalise the changeable fields.
 	 *
 	 * @param string               $ownerId          The owner.
@@ -222,35 +259,27 @@ class ReportScheduleService implements ReportScheduleServiceInterface {
 	 * @throws InvalidArgumentException When a field is refused.
 	 */
 	private function validated(string $ownerId, string $administrationId, array $report, array $fields): array {
-		$format = (string)$fields['format'];
-		if (in_array($format, (array)$report['formats'], true) === false) {
-			throw new InvalidArgumentException($this->l10n->t('This report is not available in that format'));
-		}
-
-		$frequency = (string)$fields['frequency'];
-		if (in_array($frequency, ['weekly', 'monthly', 'quarterly'], true) === false) {
-			throw new InvalidArgumentException($this->l10n->t('Choose weekly, monthly or quarterly'));
-		}
-
-		$runDay  = (int)$fields['runDay'];
-		$lastDay = 28;
-		if ($frequency === 'weekly') {
-			$lastDay = 7;
-		}
-
-		if ($runDay < 1 || $runDay > $lastDay) {
-			throw new InvalidArgumentException($this->l10n->t('The run day is out of range'));
-		}
-
-		$periodRule = (string)$fields['periodRule'];
-		if (in_array($periodRule, ['previous-period', 'year-to-date'], true) === false) {
-			throw new InvalidArgumentException($this->l10n->t('Choose the previous period or the year to date'));
-		}
-
-		$status = (string)$fields['status'];
-		if (in_array($status, ['active', 'paused'], true) === false) {
-			throw new InvalidArgumentException($this->l10n->t('Choose active or paused'));
-		}
+		$format = $this->choice(
+			value: (string)$fields['format'],
+			allowed: (array)$report['formats'],
+			refusal: $this->l10n->t('This report is not available in that format')
+		);
+		$frequency = $this->choice(
+			value: (string)$fields['frequency'],
+			allowed: ['weekly', 'monthly', 'quarterly'],
+			refusal: $this->l10n->t('Choose weekly, monthly or quarterly')
+		);
+		$runDay = $this->runDay(frequency: $frequency, runDay: (int)$fields['runDay']);
+		$periodRule = $this->choice(
+			value: (string)$fields['periodRule'],
+			allowed: ['previous-period', 'year-to-date'],
+			refusal: $this->l10n->t('Choose the previous period or the year to date')
+		);
+		$status = $this->choice(
+			value: (string)$fields['status'],
+			allowed: ['active', 'paused'],
+			refusal: $this->l10n->t('Choose active or paused')
+		);
 
 		$recipients = array_values(array_unique(array_map('strval', (array)$fields['recipients'])));
 		$refused    = $this->recipients->refused(ownerId: $ownerId, administrationId: $administrationId, recipients: $recipients);
@@ -275,6 +304,49 @@ class ReportScheduleService implements ReportScheduleServiceInterface {
 		];
 
 	}//end validated()
+
+
+	/**
+	 * The value when it is one of the allowed ones.
+	 *
+	 * @param string            $value   The value given.
+	 * @param array<int, mixed> $allowed The allowed values.
+	 * @param string            $refusal The translated refusal.
+	 *
+	 * @return string The value.
+	 *
+	 * @throws InvalidArgumentException When the value is not allowed.
+	 */
+	private function choice(string $value, array $allowed, string $refusal): string {
+		if (in_array($value, $allowed, true) === false) {
+			throw new InvalidArgumentException($refusal);
+		}
+
+		return $value;
+	}//end choice()
+
+	/**
+	 * The run day when it falls in the frequency's range: 1-7 weekly, else 1-28.
+	 *
+	 * @param string $frequency The checked frequency.
+	 * @param int    $runDay    The run day given.
+	 *
+	 * @return int The run day.
+	 *
+	 * @throws InvalidArgumentException When the run day is out of range.
+	 */
+	private function runDay(string $frequency, int $runDay): int {
+		$lastDay = 28;
+		if ($frequency === 'weekly') {
+			$lastDay = 7;
+		}
+
+		if ($runDay < 1 || $runDay > $lastDay) {
+			throw new InvalidArgumentException($this->l10n->t('The run day is out of range'));
+		}
+
+		return $runDay;
+	}//end runDay()
 
 	/**
 	 * The first run of a schedule after a moment.

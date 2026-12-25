@@ -40,6 +40,8 @@ match, no data migration.
 - **THEN** no such classes or declarations SHALL exist; periods
   live in the `FiscalPeriod` register per ADR-022.
 
+@e2e exclude covered by tests/Unit/Scenario/NoParallelStorageScenariosTest.php::testTheAppOwnsNoDatabaseLayerForAnyDomain (phpunit)
+
 #### Scenario: T1's GLLine.periodId resolves against the new register
 
 - **GIVEN** T2 is live and `FiscalPeriod` has records `2026-Q1`,
@@ -154,6 +156,7 @@ values that don't resolve to a `FiscalPeriod` MUST be treated as
 becomes effective.
 
 #### Scenario: Posting against a closed period fails
+@e2e exclude covered by tests/Unit/Lifecycle/PeriodCloseGuardTest.php::testPostingRejectedAgainstClosedPeriod (phpunit)
 
 - **GIVEN** `FiscalPeriod 2026-Q1` in state `closed`
 - **WHEN** an operator posts a `GLTransaction` with `periodId: "2026-Q1"`
@@ -161,6 +164,7 @@ becomes effective.
   closed; reopen first" error.
 
 #### Scenario: Posting against an audit-locked period fails
+@e2e exclude covered by tests/Unit/Lifecycle/PeriodCloseGuardTest.php::testPostingRejectedAgainstAuditLockedPeriod (phpunit)
 
 - **GIVEN** `FiscalPeriod 2025-Q4` in state `audit-locked`
 - **WHEN** an operator posts a `GLTransaction` with `periodId: "2025-Q4"`
@@ -169,6 +173,7 @@ becomes effective.
   posting in an open period" error.
 
 #### Scenario: Posting against an open period succeeds
+@e2e exclude covered by tests/Unit/Lifecycle/PeriodCloseGuardTest.php::testPostingAllowedAgainstOpenPeriod (phpunit)
 
 - **GIVEN** `FiscalPeriod 2026-Q2` in state `open`
 - **WHEN** an operator posts a balanced `GLTransaction` with
@@ -235,6 +240,8 @@ in state `audit-locked` MUST NOT be reopenable.
 - **THEN** the transition MUST fail with a "reopen reason
   required" validation error.
 
+@e2e exclude covered by tests/Unit/Service/PeriodCloseServiceTest.php::testReopenRequiresCloseReason (phpunit)
+
 #### Scenario: Reopen by non-elevated role fails
 
 - **GIVEN** a `closed` period
@@ -258,6 +265,8 @@ in state `audit-locked` MUST NOT be reopenable.
 - **WHEN** an administrator attempts to reopen
 - **THEN** the transition MUST be rejected per REQ-PC-003 — the
   audit lock is irreversible.
+
+@e2e exclude covered by tests/Unit/Service/PeriodCloseServiceTest.php::testAnAuditLockedPeriodCannotBeReopenedOrClosed (phpunit)
 
 ### REQ-PC-007: Period close SHALL be reachable through the shillinq manifest navigation
 

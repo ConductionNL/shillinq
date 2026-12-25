@@ -37,11 +37,12 @@ final class StoredLookupsStayInTheirSchemaTest extends TestCase {
 	private const OTHER = 'c0ffee00-0000-4000-8000-0000000000aa';
 
 	/**
-	 * Files allowed to call find() directly: the helper itself, the pay guard
-	 * (which checks the register and schema of the answer through
-	 * ListenerSchemaResolver) and the mapper lookups (ids of the mapper's own table).
+	 * Files allowed to call find() directly: the helper itself, the pay guard and
+	 * the invoice source listener (which check the register and schema of the
+	 * answer through ListenerSchemaResolver) and the mapper lookups (ids of the
+	 * mapper's own table).
 	 */
-	private const ALLOWED = ['Util/ObjectIdentifier.php', 'Lifecycle/SupplierInvoicePayGuard.php', 'Service/ListenerSchemaResolver.php', 'Service/Platform/SchemaDefinitions.php'];
+	private const ALLOWED = ['Util/ObjectIdentifier.php', 'Lifecycle/SupplierInvoicePayGuard.php', 'Listener/InvoiceSourceReferenceListener.php', 'Service/ListenerSchemaResolver.php', 'Service/Platform/SchemaDefinitions.php'];
 
 	private const DIRECT_FIND = '/(?:->setSchema\([^;]*?\)\s*->find\(|\$(?:this->)?objectService(?:\(\))?\s*->find\(|\$this->objects\(\)\s*->find\(|\$scoped\s*->find\(|\$this->scoped\([^;]*?\)\s*->find\(|\$service\s*->find\(|ObjectService\'\)\s*->find\()/';
 

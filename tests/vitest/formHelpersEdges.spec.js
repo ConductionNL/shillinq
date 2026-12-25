@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * Copyright (C) 2026 Conduction B.V.
  *
@@ -24,22 +24,24 @@ vi.mock('@nextcloud/vue', () => ({ NcSelect: {} }))
 
 describe('reviewFormFromReceipt edges', () => {
 	it('coerces every field of a full record', () => {
-		expect(reviewFormFromReceipt({
-			receiptNumber: 7,
-			photoUri: null,
-			amount: '12.50',
-			currency: null,
-			amountInBaseCurrency: 'x',
-			exchangeRate: '1.1',
-			receiptDate: '2026-01-02',
-			category: 'meals',
-			extractedText: undefined,
-			vendorName: 'V',
-			description: 0,
-			costCentreCode: 'CC',
-			claimId: 'C-1',
-			glAccount: 4400,
-		})).toStrictEqual({
+		expect(
+			reviewFormFromReceipt({
+				receiptNumber: 7,
+				photoUri: null,
+				amount: '12.50',
+				currency: null,
+				amountInBaseCurrency: 'x',
+				exchangeRate: '1.1',
+				receiptDate: '2026-01-02',
+				category: 'meals',
+				extractedText: undefined,
+				vendorName: 'V',
+				description: 0,
+				costCentreCode: 'CC',
+				claimId: 'C-1',
+				glAccount: 4400,
+			}),
+		).toStrictEqual({
 			receiptNumber: '7',
 			photoUri: '',
 			amount: 12.5,
@@ -66,7 +68,22 @@ describe('reviewFormFromReceipt edges', () => {
 		const form = reviewFormFromReceipt(record)
 		expect(form.amount).toBe(amount)
 		expect(form.exchangeRate).toBe(rate)
-		expect(Object.keys(form)).toEqual(['receiptNumber', 'photoUri', 'amount', 'currency', 'amountInBaseCurrency', 'exchangeRate', 'receiptDate', 'category', 'extractedText', 'vendorName', 'description', 'costCentreCode', 'claimId', 'glAccount'])
+		expect(Object.keys(form)).toEqual([
+			'receiptNumber',
+			'photoUri',
+			'amount',
+			'currency',
+			'amountInBaseCurrency',
+			'exchangeRate',
+			'receiptDate',
+			'category',
+			'extractedText',
+			'vendorName',
+			'description',
+			'costCentreCode',
+			'claimId',
+			'glAccount',
+		])
 	})
 })
 
@@ -74,7 +91,13 @@ describe('billableReadings edges', () => {
 	const readings = [
 		{ id: 'late', status: 'rated', customerId: 'c-1', periodEnd: '2026-10-01' },
 		{ id: 'b', status: 'rated', customerId: 'c-1', periodEnd: '2026-09-30' },
-		{ id: 'billed', status: 'rated', customerId: 'c-1', periodEnd: '2026-09-15', invoiceId: 'i-1' },
+		{
+			id: 'billed',
+			status: 'rated',
+			customerId: 'c-1',
+			periodEnd: '2026-09-15',
+			invoiceId: 'i-1',
+		},
 		{ id: 'raw', status: 'raw', customerId: 'c-1', periodEnd: '2026-09-15' },
 		{ id: 'other', status: 'rated', customerId: 'c-2', periodEnd: '2026-09-15' },
 		null,
@@ -90,7 +113,9 @@ describe('billableReadings edges', () => {
 		['c-1', '2026-09-01', '', []],
 		[undefined, '', 'z', []],
 	])('customer %j from %j to %j', (customer, from, to, expected) => {
-		expect(billableReadings(readings, customer, from, to).map((r) => r.id)).toEqual(expected)
+		expect(
+			billableReadings(readings, customer, from, to).map((r) => r.id),
+		).toEqual(expected)
 	})
 
 	it('accepts no readings', () => {
@@ -139,10 +164,24 @@ describe('GlAccountPicker formatDisplay edges', () => {
 	const formatDisplay = (account) => vm.formatDisplay(account)
 
 	it.each([
-		[{ accountNumber: '4000', accountName: 'Rent', accountType: 'expense', balance: 1250 }, '4000 · Rent · expense · EUR 1250'],
-		[{ id: 'a-1', name: 'Rent', type: 'expense', balanceCents: '99' }, 'a-1 · Rent · expense · EUR 99'],
+		[
+			{
+				accountNumber: '4000',
+				accountName: 'Rent',
+				accountType: 'expense',
+				balance: 1250,
+			},
+			'4000 · Rent · expense · EUR 1250',
+		],
+		[
+			{ id: 'a-1', name: 'Rent', type: 'expense', balanceCents: '99' },
+			'a-1 · Rent · expense · EUR 99',
+		],
 		[{ title: 'Only title', balance: 'n/a' }, 'Only title'],
-		[{ accountNumber: '', id: 0, accountName: '', title: 'T', balance: 0 }, 'T · EUR 0'],
+		[
+			{ accountNumber: '', id: 0, accountName: '', title: 'T', balance: 0 },
+			'T · EUR 0',
+		],
 		[{ balance: null, balanceCents: 5 }, 'EUR 5'],
 		[{}, ''],
 		[undefined, ''],

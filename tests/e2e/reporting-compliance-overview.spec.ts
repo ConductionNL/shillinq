@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -64,11 +64,11 @@
  * `getByRole('link', { name: 'Scenarios' })` has already matched
  * cashflow-13wk's own nav leaf in this repo and reported a false PASS.
  *
- * @e2e reporting-compliance-consolidation::overview-route-renders-report-catalogue
- * @e2e reporting-compliance-consolidation::overview-reachable-through-navigation
- * @e2e reporting-compliance-consolidation::overview-cluster-links-navigate
- * @e2e reporting-compliance-consolidation::overview-generated-reports-link-resolves
- * @e2e reporting-compliance-consolidation::overview-category-filter-narrows-groups
+ * @e2e reporting-report-library::the-overview-shows-the-catalogue-grouped-by-category
+ * @e2e reporting-report-library::the-overview-opens-from-the-cluster-entry
+ * @e2e reporting-report-library::a-report-card-opens-its-report
+ * @e2e reporting-report-library::the-generated-reports-link-opens-the-generated-reports-list
+ * @e2e reporting-report-library::a-category-filter-narrows-the-overview
  */
 
 import type { Page } from '@playwright/test'
@@ -170,7 +170,7 @@ test.describe('reporting-compliance-consolidation — the ReportingComplianceOve
 	})
 
 	/**
-	 * @e2e reporting-compliance-consolidation::overview-route-renders-report-catalogue
+	 * @e2e reporting-report-library::the-overview-shows-the-catalogue-grouped-by-category
 	 *
 	 * The route resolves, the custom page mounts, and it renders the
 	 * category-grouped catalogue — not just its own shell. The KPI's
@@ -215,7 +215,7 @@ test.describe('reporting-compliance-consolidation — the ReportingComplianceOve
 	})
 
 	/**
-	 * @e2e reporting-compliance-consolidation::overview-reachable-through-navigation
+	 * @e2e reporting-report-library::the-overview-opens-from-the-cluster-entry
 	 *
 	 * `reporting-compliance.json`'s `menu` fragment sets the top-level
 	 * `ReportingCompliance` group's `route` to this page, making the cluster
@@ -265,7 +265,7 @@ test.describe('reporting-compliance-consolidation — the ReportingComplianceOve
 	})
 
 	/**
-	 * @e2e reporting-compliance-consolidation::overview-cluster-links-navigate
+	 * @e2e reporting-report-library::a-report-card-opens-its-report
 	 *
 	 * The cluster's cards are `router-link`s to the report's own page. A card
 	 * that renders but does not navigate is a picture of a feature, so click
@@ -297,7 +297,7 @@ test.describe('reporting-compliance-consolidation — the ReportingComplianceOve
 	})
 
 	/**
-	 * @e2e reporting-compliance-consolidation::overview-generated-reports-link-resolves
+	 * @e2e reporting-report-library::the-generated-reports-link-opens-the-generated-reports-list
 	 *
 	 * The overview is the only entry point to `GeneratedReportsIndex` — the
 	 * fragment's `_menu_note` records that the former "Generated reports" menu
@@ -328,7 +328,7 @@ test.describe('reporting-compliance-consolidation — the ReportingComplianceOve
 	})
 
 	/**
-	 * @e2e reporting-compliance-consolidation::overview-category-filter-narrows-groups
+	 * @e2e reporting-report-library::a-category-filter-narrows-the-overview
 	 *
 	 * The category `<select>` is a plain native select (not `NcSelect`), so it
 	 * is driven with `selectOption`. Choosing one category must leave exactly

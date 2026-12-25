@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * Copyright (C) 2026 Conduction B.V.
  *
@@ -21,7 +21,10 @@ import BudgetScenarioComparison from '../../src/views/BudgetScenarioComparison.v
 
 vi.mock('@nextcloud/router', () => ({ generateUrl: (url) => url }))
 vi.mock('@nextcloud/dialogs', () => ({ showError: vi.fn(), showSuccess: vi.fn() }))
-vi.mock('@nextcloud/l10n', () => ({ translate: (app, text) => text, translatePlural: (app, s) => s }))
+vi.mock('@nextcloud/l10n', () => ({
+	translate: (app, text) => text,
+	translatePlural: (app, s) => s,
+}))
 
 const originalGet = axios.get
 
@@ -46,7 +49,14 @@ const CONTEXT = {
  * @return {object}
  */
 function vm(component, state = {}) {
-	const ctx = { error: '', errorMessage: '', loading: false, administrationId: 'old', administrationOptions: ['old'], ...state }
+	const ctx = {
+		error: '',
+		errorMessage: '',
+		loading: false,
+		administrationId: 'old',
+		administrationOptions: ['old'],
+		...state,
+	}
 	for (const layer of [...(component.mixins || []), component]) {
 		for (const [name, fn] of Object.entries(layer.methods || {})) {
 			ctx[name] = fn.bind(ctx)
@@ -89,14 +99,18 @@ describe.each([
 		const ctx = vm(component)
 		await ctx.loadAdministrationContext()
 		expect(urls).toEqual(['/apps/shillinq/api/administrations/context'])
-		expect([ctx.administrationOptions, ctx.administrationId, ctx.error]).toEqual([OPTIONS, 'a-2', ''])
+		expect([ctx.administrationOptions, ctx.administrationId, ctx.error]).toEqual(
+			[OPTIONS, 'a-2', ''],
+		)
 	})
 
 	it('keeps the administration without an active one, and lists none without data', async () => {
 		answerWith(async () => ({}))
 		const ctx = vm(component)
 		await ctx.loadAdministrationContext()
-		expect([ctx.administrationOptions, ctx.administrationId, ctx.error]).toEqual([[], 'old', ''])
+		expect([ctx.administrationOptions, ctx.administrationId, ctx.error]).toEqual(
+			[[], 'old', ''],
+		)
 	})
 
 	it('reports a failed read', async () => {
@@ -105,25 +119,37 @@ describe.each([
 		})
 		const ctx = vm(component)
 		await ctx.loadAdministrationContext()
-		expect([ctx.administrationOptions, ctx.administrationId, ctx.error]).toEqual([['old'], 'old', 'Failed to load administration context'])
+		expect([ctx.administrationOptions, ctx.administrationId, ctx.error]).toEqual(
+			[['old'], 'old', 'Failed to load administration context'],
+		)
 	})
 })
 
 describe('ReportingComplianceOverview loadAdministrationContext()', () => {
 	it('builds the options and takes the active administration', async () => {
 		answerWith(async () => ({ data: CONTEXT }))
-		const ctx = vm(ReportingComplianceOverview, { activeAdministrationId: 'old' })
+		const ctx = vm(ReportingComplianceOverview, {
+			activeAdministrationId: 'old',
+		})
 		await ctx.loadAdministrationContext()
-		expect([ctx.administrationOptions, ctx.activeAdministrationId]).toEqual([OPTIONS, 'a-2'])
+		expect([ctx.administrationOptions, ctx.activeAdministrationId]).toEqual([
+			OPTIONS,
+			'a-2',
+		])
 	})
 
 	it('empties the options on a failed read', async () => {
 		answerWith(async () => {
 			throw new Error('down')
 		})
-		const ctx = vm(ReportingComplianceOverview, { activeAdministrationId: 'old' })
+		const ctx = vm(ReportingComplianceOverview, {
+			activeAdministrationId: 'old',
+		})
 		await ctx.loadAdministrationContext()
-		expect([ctx.administrationOptions, ctx.activeAdministrationId]).toEqual([[], 'old'])
+		expect([ctx.administrationOptions, ctx.activeAdministrationId]).toEqual([
+			[],
+			'old',
+		])
 	})
 })
 
@@ -132,7 +158,11 @@ describe('GeneratedReportsIndex loadAdministrationContext()', () => {
 		answerWith(async () => ({ data: CONTEXT }))
 		const ctx = vm(GeneratedReportsIndex, { administrationNames: { x: 'y' } })
 		await ctx.loadAdministrationContext()
-		expect(ctx.administrationNames).toEqual({ 'a-1': 'One', 'a-2': 'C2', 'a-3': 'a-3' })
+		expect(ctx.administrationNames).toEqual({
+			'a-1': 'One',
+			'a-2': 'C2',
+			'a-3': 'a-3',
+		})
 	})
 
 	it('names none on a failed read', async () => {
@@ -148,13 +178,23 @@ describe('GeneratedReportsIndex loadAdministrationContext()', () => {
 describe('BudgetScenarioComparison loadAdministrationContext()', () => {
 	it.each([
 		['the active administration', CONTEXT, 'a-2', true],
-		['the first option without an active one', { administrations: CONTEXT.administrations }, 'a-1', true],
+		[
+			'the first option without an active one',
+			{ administrations: CONTEXT.administrations },
+			'a-1',
+			true,
+		],
 		['nothing without administrations', {}, '', false],
 	])('takes %s', async (name, data, expected, loadsMore) => {
 		answerWith(async () => ({ data }))
 		const ctx = vm(BudgetScenarioComparison)
 		await ctx.loadAdministrationContext()
-		expect([ctx.administrationId, ctx.loading, ctx.loadScenarios.mock.calls.length, ctx.loadLedgerGroupNames.mock.calls.length]).toEqual([expected, false, loadsMore ? 1 : 0, loadsMore ? 1 : 0])
+		expect([
+			ctx.administrationId,
+			ctx.loading,
+			ctx.loadScenarios.mock.calls.length,
+			ctx.loadLedgerGroupNames.mock.calls.length,
+		]).toEqual([expected, false, loadsMore ? 1 : 0, loadsMore ? 1 : 0])
 	})
 
 	it('reports a failed read and keeps the old administration', async () => {
@@ -163,6 +203,11 @@ describe('BudgetScenarioComparison loadAdministrationContext()', () => {
 		})
 		const ctx = vm(BudgetScenarioComparison)
 		await ctx.loadAdministrationContext()
-		expect([ctx.errorMessage, ctx.administrationId, ctx.loading, ctx.loadScenarios.mock.calls.length]).toEqual(['Failed to load administration context', 'old', false, 1])
+		expect([
+			ctx.errorMessage,
+			ctx.administrationId,
+			ctx.loading,
+			ctx.loadScenarios.mock.calls.length,
+		]).toEqual(['Failed to load administration context', 'old', false, 1])
 	})
 })

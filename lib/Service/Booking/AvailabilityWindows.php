@@ -170,8 +170,7 @@ final class AvailabilityWindows {
 	/**
 	 * Whether a slot may be offered: outside every break and inside the notice limits.
 	 *
-	 * @param DateTimeImmutable                   $start  The slot start.
-	 * @param DateTimeImmutable                   $end    The slot end.
+	 * @param array{start:DateTimeImmutable,end:DateTimeImmutable} $slot The slot's start and end.
 	 * @param array<int,array{0:string,1:string}> $breaks The breaks of the slot's date.
 	 * @param array{minHours:int,minDays:int,maxDays:int|null} $limits The notice limits.
 	 * @param DateTimeImmutable                   $now    The current moment.
@@ -180,7 +179,9 @@ final class AvailabilityWindows {
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-bookings-slots-follow-availability/tasks.md#task-1.2
 	 */
-	public function admits(DateTimeImmutable $start, DateTimeImmutable $end, array $breaks, array $limits, DateTimeImmutable $now): bool {
+	public function admits(array $slot, array $breaks, array $limits, DateTimeImmutable $now): bool {
+		$start = $slot['start'];
+		$end   = $slot['end'];
 		$date = $start->format('Y-m-d');
 		$zone = $start->getTimezone();
 		foreach ($breaks as [$from, $until]) {

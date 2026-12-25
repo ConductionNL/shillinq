@@ -108,7 +108,7 @@ class BankfeedIntakeService implements BankfeedIntakeServiceInterface {
 			return ['result' => 'batch-not-found'] + $empty;
 		}
 
-		return $this->ingestBatch(data: $data, account: $account, iban: $iban, batch: $batch);
+		return $this->ingestBatch(data: $data, account: $account, feed: ['iban' => $iban, 'batch' => $batch]);
 
 	}//end ingestSynced()
 
@@ -117,24 +117,23 @@ class BankfeedIntakeService implements BankfeedIntakeServiceInterface {
 	 *
 	 * @param array<string,mixed> $data The CloudEvent `data`.
 	 * @param array<string,mixed> $account The shillinq BankAccount.
-	 * @param string $iban The normalised IBAN.
-	 * @param array<string,mixed> $batch The integriq transaction batch.
+	 * @param array{iban:string,batch:array<string,mixed>} $feed The normalised IBAN and the integriq transaction batch.
 	 *
 	 * @return array{result:string,statementId:string,lines:int,booked:int}
 	 *
 	 * @spec openspec/specs/bookkeeping-bank-connectors/spec.md
 	 */
-	private function ingestBatch(array $data, array $account, string $iban, array $batch): array {
+	private function ingestBatch(array $data, array $account, array $feed): array {
 		$batchUri = trim((string)($data['batchUri'] ?? ''));
 		$empty = ['statementId' => '', 'lines' => 0, 'booked' => 0];
 		$lines = array_map(
 			static fn (array $row): array => self::normaliseTransaction(row: $row),
-			array_values(array_filter((array)($batch['transactions'] ?? []), 'is_array'))
+			array_values(array_filter((array)($feed['batch']['transactions'] ?? []), 'is_array'))
 		);
 		$administrationId = (string)($account['administrationId'] ?? '');
 		$result = $this->intake->ingest(
 			administrationId: $administrationId,
-			iban: $iban,
+			iban: $feed['iban'],
 			lines: $lines,
 			meta: [
 				'source' => 'feed',

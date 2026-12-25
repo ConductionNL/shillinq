@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Shillinq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -65,7 +65,10 @@ test.describe('case-payment-requests — the payment-request leaf', () => {
 		})
 
 		const response = await anonymous.post(
-			leafRoute({ register: 'dossiq', schema: 'Zaak', objectId: HOST_ID }, LEAF_ID),
+			leafRoute(
+				{ register: 'dossiq', schema: 'Zaak', objectId: HOST_ID },
+				LEAF_ID,
+			),
 			{
 				headers: HEADERS,
 				data: { requestType: 'dwangsom', amount: 250 },

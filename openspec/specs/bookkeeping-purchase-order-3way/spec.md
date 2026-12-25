@@ -474,6 +474,8 @@ one.
 - WHEN a bookkeeper imports UBL invoice 2026-0455 whose supplier party carries KvK 12345678
 - THEN the supplier invoice page shows Drukkerij Van der Meer B.V. as supplier and IBAN NL20INGB0001234567 from the invoice
 
+@e2e exclude covered by tests/Unit/Service/SupplierInvoiceServiceTest.php::testAUblInvoiceFindsItsSupplierByKvk (phpunit)
+
 ### Requirement: An invoice without an order is booked through accounts payable (REQ-PSII-002)
 
 A received `SupplierInvoice` SHALL offer "Book without order". The transition SHALL require a resolved payee,
@@ -491,7 +493,6 @@ MUST be refused for an invoice with a line linked to a purchase order.
 - AND the general ledger shows 4300 debit EUR 1,000.00, input VAT debit EUR 210.00 and the creditor credit EUR 1,210.00
 
 #### Scenario: An order-backed invoice keeps the three-way match
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - GIVEN a received invoice whose line links to purchase order PO-2026-031
 - WHEN the bookkeeper presses Book without order
@@ -547,6 +548,7 @@ Peppol participant, the order SHALL be offered for email instead.
 - AND after integriq reports the delivery as sent the order shows state sent with the time
 
 #### Scenario: A failed Peppol delivery is shown, not hidden
+@e2e exclude covered by tests/Unit/Service/PurchaseOrderPeppolTransmissionTest.php::testAFailedPeppolDeliveryIsShownNotHidden (phpunit)
 
 - GIVEN a pending Peppol dispatch
 - WHEN integriq reports the delivery as failed with reason receiver unreachable
@@ -568,12 +570,13 @@ button MUST say so and the order MUST NOT be marked sent.
 - THEN the order shows state sent by email to inkoop@example.nl
 
 #### Scenario: Without a mail channel nothing is claimed
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - GIVEN an instance without integriq
 - WHEN the buyer opens an approved order
 - THEN Send by email is disabled with the text that email sending is not configured
 - AND the order stays approved
+
+@e2e exclude covered by tests/Unit/Service/PurchaseOrderPeppolTransmissionTest.php::testWithoutAMailChannelNothingIsClaimed (phpunit)
 
 ### Requirement: The purchase order state follows its declared lifecycle (REQ-PODR-003)
 
@@ -639,7 +642,6 @@ when its amount reaches a tier of that chain. Below the lowest tier the
 match itself approves it. A payment run SHALL only take approved invoices.
 
 #### Scenario: A large matched invoice waits for the controller
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - GIVEN a supplier invoice of EUR 18,547 matched within tolerance and a chain with a controller tier from EUR 10,000
 - WHEN the match completes

@@ -85,10 +85,12 @@ class BillableWorkController extends Controller {
 				$this->work->billableWork(
 					administrationId: $administrationId,
 					customerId: $this->param(name: 'customerId'),
-					projectId: $this->param(name: 'projectId'),
-					from: $this->param(name: 'from'),
-					to: $this->param(name: 'to'),
-					rateCardId: $this->param(name: 'rateCardId')
+					query: [
+						'projectId'  => $this->param(name: 'projectId'),
+						'from'       => $this->param(name: 'from'),
+						'to'         => $this->param(name: 'to'),
+						'rateCardId' => $this->param(name: 'rateCardId'),
+					]
 				)
 			);
 		} catch (Throwable $e) {

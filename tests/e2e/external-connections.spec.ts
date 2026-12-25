@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * Copyright (C) 2026 Conduction B.V.
  *
@@ -23,6 +23,7 @@
  *
  * @spec openspec/changes/archive/2026-11-24-adopt-connection-registry/specs/external-connections/spec.md
  */
+
 import type { APIRequestContext, Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
@@ -177,7 +178,9 @@ test.describe('Shillinq: External Connections', () => {
 		}
 
 		const treasury = page.getByRole('row', { name: /Treasury rates/i })
-		await expect(treasury.locator('a[href$="multi-currency/fx-rates"]')).toHaveCount(1)
+		await expect(
+			treasury.locator('a[href$="multi-currency/fx-rates"]'),
+		).toHaveCount(1)
 	})
 
 	/**

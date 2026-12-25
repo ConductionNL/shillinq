@@ -1,6 +1,20 @@
 OC.L10N.register(
     "shillinq",
     {
+        "Date field for the period": "Campo de fecha para el período",
+        "None: the widget does not follow the period": "Ninguno: el widget no sigue el período",
+        "Report a bug": "Informar de un error",
+        "Edit": "Editar",
+        "Copy": "Copiar",
+        "The administrator has not set a start date field.": "El administrador no ha definido un campo de fecha de incorporación.",
+        "Starts {weekday}": "Empieza el {weekday}",
+        "Selection": "Selección",
+        "People by filter": "Personas por filtro",
+        "New colleagues": "Nuevos compañeros",
+        "Started in the last (days, 1–90)": "Incorporados en los últimos (días, 1–90)",
+        "Starts within (days, 0–30)": "Se incorporan en los próximos (días, 0–30)",
+        "Must be between {min} and {max}": "Debe estar entre {min} y {max}",
+        "__nextcloud-vue-l10n__": "1",
         "Action": "Acción",
         "Created": "Creado",
         "Date": "Fecha",
@@ -1595,7 +1609,18 @@ OC.L10N.register(
         "_{date} {person}: {hours} hour_::_{date} {person}: {hours} hours_": ["{date} {person}: {hours} hora","{date} {person}: {hours} horas"],
         "_{date} {person}: {hours} hour at EUR {rate}, EUR {amount}_::_{date} {person}: {hours} hours at EUR {rate}, EUR {amount}_": ["{date} {person}: {hours} hora a EUR {rate}, EUR {amount}","{date} {person}: {hours} horas a EUR {rate}, EUR {amount}"],
         "Accepted lines": "Líneas aceptadas",
-        "Accrual Amount": "Importe devengado"
+        "Accrual Amount": "Importe devengado",
+        "The return is submitted.": "La declaración se ha presentado.",
+        "The return is a draft again.": "La declaración vuelve a ser un borrador.",
+        "The confirmation is recorded.": "La confirmación está registrada.",
+        "The return is final.": "La declaración es definitiva.",
+        "Submit": "Presentar",
+        "Record confirmation": "Registrar confirmación",
+        "Finalize": "Finalizar",
+        "Run the checks and file the return. A failing check or a missing filing connection is named and the return stays a draft.": "Ejecute las comprobaciones y presente la declaración. Se indica una comprobación fallida o una conexión de presentación que falta, y la declaración sigue siendo un borrador.",
+        "Make the submitted return a draft again and rebuild its lines from the books.": "Vuelva a convertir la declaración presentada en un borrador y reconstruya sus líneas a partir de la contabilidad.",
+        "Record that the Belastingdienst confirmed receipt.": "Registre que la Belastingdienst confirmó la recepción.",
+        "Make the confirmed return final; it can no longer be changed.": "Haga definitiva la declaración confirmada; ya no se podrá modificar."
     },
     "nplurals=2; plural=(n != 1);"
 )

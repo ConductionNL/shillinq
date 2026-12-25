@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Standards\Checks;
 
 use OCA\Shillinq\Standards\Checks\RemainingVatChecks;
+use OCA\Shillinq\Standards\Checks\RemainingVatReturnFilingChecks;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -18,6 +19,8 @@ use PHPUnit\Framework\TestCase;
  * deduction and return branches of the remaining VAT Directive checks.
  *
  * @covers \OCA\Shillinq\Standards\Checks\RemainingVatChecks
+ * @covers \OCA\Shillinq\Standards\Checks\RemainingVatReturnFilingChecks
+ * @uses \OCA\Shillinq\Standards\Support\VatIdShape
  *
  * @spec openspec/specs/bookkeeping-rule-engine/spec.md
  */
@@ -152,7 +155,7 @@ final class RemainingVatChecksBehaviourTest extends TestCase {
 	 */
 	#[DataProvider('cases')]
 	public function testVerdict(string $type, string $ruleId, array $object, bool $expected): void {
-		$check = RemainingVatChecks::checks()[$type][$ruleId];
+		$check = (RemainingVatChecks::checks() + RemainingVatReturnFilingChecks::checks())[$type][$ruleId];
 		$this->assertSame($expected, $check($object, ['jurisdiction' => 'NL']));
 
 	}//end testVerdict()

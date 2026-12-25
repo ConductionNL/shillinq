@@ -81,4 +81,24 @@ class DisputeFiling {
 	 * @var array{resolutionAction:string,resolutionNotes:string,resolvedBy:string,resolvedAt:string}
 	 */
 	public array $stamp = ['resolutionAction' => '', 'resolutionNotes' => '', 'resolvedBy' => '', 'resolvedAt' => ''];
+
+	/**
+	 * The dispute reason, suffixed with the credit-note dispatch id when the
+	 * adapter returned one.
+	 *
+	 * @param array{accepted:bool,dispatchId:?string,error:?string} $dispatch Adapter outcome.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/specs/bookkeeping-purchase-order-3way/spec.md#req-po3w-005
+	 */
+	public function notesWith(array $dispatch): string {
+		$dispatchId = ($dispatch['dispatchId'] ?? null);
+		if (is_string($dispatchId) === true && $dispatchId !== '') {
+			return $this->reason . ' [creditNoteDispatchId=' . $dispatchId . ']';
+		}
+
+		return $this->reason;
+
+	}//end notesWith()
 }//end class

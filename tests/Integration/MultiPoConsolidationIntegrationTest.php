@@ -403,8 +403,7 @@ final class MultiPoConsolidationIntegrationTest extends TestCase {
 			administrationId: 'adm-1',
 			invoiceId: 'inv-maand-07',
 			invoiceLineNumber: 1,
-			chosenPoLineId: 'pol-2',
-			chosenGrnLineId: 'grl-2'
+			chosen: ['poLineId' => 'pol-2', 'grnLineId' => 'grl-2']
 		);
 
 		self::assertSame('inv-maand-07', $resolved['invoiceId']);

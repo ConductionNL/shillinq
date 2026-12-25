@@ -440,7 +440,12 @@ final class RequisitionConversionServiceTest extends TestCase {
 		$this->expectException(\RuntimeException::class);
 		$this->expectExceptionMessage('Requisition has no preferred supplier; assign one before converting to a purchase order');
 
-		$service->convertToPurchaseOrder(administrationId: 'adm-1', requisitionId: 'req-1');
+		try {
+			$service->convertToPurchaseOrder(administrationId: 'adm-1', requisitionId: 'req-1');
+		} finally {
+			$schemas = array_column(array: $saved, column_key: 'schema');
+			self::assertNotContains('PurchaseOrder', $schemas, 'no purchase order is created before the refusal');
+		}//end try
 
 	}//end testConvertRefusesWhenNoPreferredSupplier()
 

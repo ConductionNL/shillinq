@@ -159,7 +159,7 @@ class JournalEntryGuard {
 			return null;
 		}
 
-		$cents = Cents::of(amount: ($line['amount'] ?? 0));
+		$cents = Cents::fromEuros(amount: ($line['amount'] ?? 0));
 		if ($cents < 0 || in_array(($line['side'] ?? ''), ['debit', 'credit'], true) === false) {
 			return null;
 		}
@@ -304,29 +304,52 @@ class JournalEntryGuard {
 	 * @return array<int,mixed> The embedded line rows (possibly empty).
 	 */
 	private function resolveLines(string $journalEntryId, ?array $object): array {
-		if ($object !== null && isset($object['lines']) === true && is_array($object['lines']) === true) {
-			return array_values($object['lines']);
+		$given = $this->embeddedLines(row: (array)$object);
+		if ($given !== null) {
+			return $given;
 		}
 
+		return $this->storedLines(journalEntryId: $journalEntryId);
+	}//end resolveLines()
+
+	/**
+	 * The embedded `lines` of a journal entry row, or null when it carries none.
+	 *
+	 * @param array<string,mixed> $row The journal entry row.
+	 *
+	 * @return array<int,mixed>|null
+	 */
+	private function embeddedLines(array $row): ?array {
+		if (isset($row['lines']) === true && is_array($row['lines']) === true) {
+			return array_values($row['lines']);
+		}
+
+		return null;
+	}//end embeddedLines()
+
+	/**
+	 * The embedded `lines` of the stored journal entry, an empty list when there is none.
+	 *
+	 * @param string $journalEntryId The JournalEntry.id to look up.
+	 *
+	 * @return array<int,mixed>
+	 */
+	private function storedLines(string $journalEntryId): array {
 		if ($journalEntryId === '') {
 			return [];
 		}
 
-		$register = $this->resolveRegister();
-
-		$entries = ObjectRows::all(rows: $this->objectService
-			->setRegister($register)
-			->setSchema('JournalEntry')
-			->findAll(['filters' => ['id' => $journalEntryId]]));
-
+		$scoped  = $this->objectService->setRegister($this->resolveRegister())->setSchema('JournalEntry');
+		$entries = ObjectRows::all(rows: $scoped->findAll(['filters' => ['id' => $journalEntryId]]));
 		foreach ($entries as $entry) {
-			if (is_array($entry) === true && isset($entry['lines']) === true && is_array($entry['lines']) === true) {
-				return array_values($entry['lines']);
+			$lines = $this->embeddedLines(row: (array)$entry);
+			if ($lines !== null) {
+				return $lines;
 			}
 		}
 
 		return [];
-	}//end resolveLines()
+	}//end storedLines()
 
 	/**
 	 * Resolve the configured OpenRegister register slug, defaulting to `shillinq`.
@@ -334,6 +357,6 @@ class JournalEntryGuard {
 	 * @return string The register slug.
 	 */
 	private function resolveRegister(): string {
-		return RegisterSlug::of(config: $this->appConfig);
+		return RegisterSlug::fromConfig(config: $this->appConfig);
 	}//end resolveRegister()
 }//end class

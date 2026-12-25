@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Shillinq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -39,9 +39,17 @@ const COUNTERPARTY = 'contacts://shillinq/principals-users-admin/acme-bv'
  */
 async function dismissDialogs(page: Page): Promise<void> {
 	const dialog = page.getByRole('dialog')
-	if (await dialog.first().isVisible().catch(() => false)) {
+	if (
+		await dialog
+			.first()
+			.isVisible()
+			.catch(() => false)
+	) {
 		await page.keyboard.press('Escape').catch(() => {})
-		await dialog.first().waitFor({ state: 'hidden', timeout: 4_000 }).catch(() => {})
+		await dialog
+			.first()
+			.waitFor({ state: 'hidden', timeout: 4_000 })
+			.catch(() => {})
 	}
 }
 
@@ -95,7 +103,9 @@ test.describe('contract-lifecycle-management: activate, renew and the decision w
 	})
 
 	// @e2e contract-lifecycle-management::activation-requires-the-mandatory-fields
-	test('activating a draft without an owner is refused, names the owner, and it stays a draft', async ({ page }) => {
+	test('activating a draft without an owner is refused, names the owner, and it stays a draft', async ({
+		page,
+	}) => {
 		const title = `Ownerless contract ${UNIQUE_PREFIX}`
 		const { id } = await or.create('Contract', {
 			contractNumber: `C-${UNIQUE_PREFIX}-A`,
@@ -112,20 +122,37 @@ test.describe('contract-lifecycle-management: activate, renew and the decision w
 
 		await page.goto(`${APP}/contracts/${id}`)
 		await dismissDialogs(page)
-		await expect(page.getByRole('heading', { name: title })).toBeVisible({ timeout: 30_000 })
+		await expect(page.getByRole('heading', { name: title })).toBeVisible({
+			timeout: 30_000,
+		})
 
-		const refused = page.waitForResponse((res) => res.request().method() === 'POST' && res.url().includes(`/objects/${id}/transition`))
+		const refused = page.waitForResponse(
+			(res) =>
+				res.request().method() === 'POST'
+				&& res.url().includes(`/objects/${id}/transition`),
+		)
 		await page.getByRole('button', { name: 'More' }).click()
 		await page.getByRole('menuitem', { name: 'Activate contract' }).click()
 		const response = await refused
 		expect(response.status(), 'the step is refused').toBeGreaterThanOrEqual(400)
-		await expect(page.getByText('The contract cannot be activated: fill in the contract owner first.').first()).toBeVisible()
+		await expect(
+			page
+				.getByText(
+					'The contract cannot be activated: fill in the contract owner first.',
+				)
+				.first(),
+		).toBeVisible()
 
-		expect((await or.get('Contract', id)).status, 'no state change is persisted').toBe('draft')
+		expect(
+			(await or.get('Contract', id)).status,
+			'no state change is persisted',
+		).toBe('draft')
 	})
 
 	// @e2e contract-lifecycle-management::renewal-creates-a-linked-successor-draft
-	test('renewing an expiring contract marks it renewed and opens a linked successor draft', async ({ page }) => {
+	test('renewing an expiring contract marks it renewed and opens a linked successor draft', async ({
+		page,
+	}) => {
 		const title = `Renewable contract ${UNIQUE_PREFIX}`
 		const number = `C-${UNIQUE_PREFIX}-R`
 		const { id } = await or.create('Contract', {
@@ -136,7 +163,11 @@ test.describe('contract-lifecycle-management: activate, renew and the decision w
 			status: 'draft',
 			startDate: '2026-01-01',
 			endDate: '2026-12-31',
-			renewalTerms: { renewalType: 'manual', renewalTermMonths: 12, noticePeriodDays: 90 },
+			renewalTerms: {
+				renewalType: 'manual',
+				renewalTermMonths: 12,
+				noticePeriodDays: 90,
+			},
 			counterpartyReference: COUNTERPARTY,
 			contractOwner: 'admin',
 			currency: 'EUR',
@@ -150,9 +181,15 @@ test.describe('contract-lifecycle-management: activate, renew and the decision w
 
 		await page.goto(`${APP}/contracts/${id}`)
 		await dismissDialogs(page)
-		await expect(page.getByRole('heading', { name: title })).toBeVisible({ timeout: 30_000 })
+		await expect(page.getByRole('heading', { name: title })).toBeVisible({
+			timeout: 30_000,
+		})
 
-		const renewed = page.waitForResponse((res) => res.request().method() === 'POST' && res.url().includes(`/objects/${id}/transition`))
+		const renewed = page.waitForResponse(
+			(res) =>
+				res.request().method() === 'POST'
+				&& res.url().includes(`/objects/${id}/transition`),
+		)
 		await page.getByRole('button', { name: 'More' }).click()
 		await page.getByRole('menuitem', { name: 'Renew contract' }).click()
 		const response = await renewed
@@ -176,14 +213,23 @@ test.describe('contract-lifecycle-management: activate, renew and the decision w
 			// The renewed contract shows its new state on screen.
 			await page.reload()
 			await dismissDialogs(page)
-			await expect(page.getByRole('heading', { name: title })).toBeVisible({ timeout: 30_000 })
-			await expect(field(page, 'Status')).toContainText('renewed', { timeout: 30_000 })
-			await expect(field(page, 'Successor Contract')).toContainText(successorId)
+			await expect(page.getByRole('heading', { name: title })).toBeVisible({
+				timeout: 30_000,
+			})
+			await expect(field(page, 'Status')).toContainText('renewed', {
+				timeout: 30_000,
+			})
+			await expect(field(page, 'Successor Contract')).toContainText(
+				successorId,
+			)
 
 			// The successor opens as a draft contract of its own.
 			await page.goto(`${APP}/contracts/${successorId}`)
 			await dismissDialogs(page)
-			await expect(field(page, 'Contract Number')).toContainText(`${number}-R1`, { timeout: 30_000 })
+			await expect(field(page, 'Contract Number')).toContainText(
+				`${number}-R1`,
+				{ timeout: 30_000 },
+			)
 			await expect(field(page, 'Status')).toContainText('draft')
 			await expect(field(page, 'Start Date')).toContainText('01/01/2027')
 			await expect(field(page, 'Predecessor Contract')).toContainText(id)
@@ -193,7 +239,9 @@ test.describe('contract-lifecycle-management: activate, renew and the decision w
 	})
 
 	// @e2e contract-lifecycle-management::renewal-decision-date-is-computed-not-hand-maintained
-	test('the detail page shows the renewal decision date computed from the end date and notice period', async ({ page }) => {
+	test('the detail page shows the renewal decision date computed from the end date and notice period', async ({
+		page,
+	}) => {
 		const title = `Notice period contract ${UNIQUE_PREFIX}`
 		const { id } = await or.create('Contract', {
 			contractNumber: `C-${UNIQUE_PREFIX}-D`,
@@ -203,27 +251,45 @@ test.describe('contract-lifecycle-management: activate, renew and the decision w
 			status: 'draft',
 			startDate: '2026-01-01',
 			endDate: '2026-12-31',
-			renewalTerms: { renewalType: 'manual', renewalTermMonths: 12, noticePeriodDays: 90 },
+			renewalTerms: {
+				renewalType: 'manual',
+				renewalTermMonths: 12,
+				noticePeriodDays: 90,
+			},
 			counterpartyReference: COUNTERPARTY,
 			contractOwner: 'admin',
 			currency: 'EUR',
 			administrationId: ADMINISTRATION,
 		})
 		const stored = await or.get('Contract', id)
-		expect(String(stored.renewalDecisionDate).slice(0, 10), 'the register computed it').toBe('2026-10-02')
+		expect(
+			String(stored.renewalDecisionDate).slice(0, 10),
+			'the register computed it',
+		).toBe('2026-10-02')
 
 		await page.goto(`${APP}/contracts/${id}`)
 		await dismissDialogs(page)
-		await expect(page.getByRole('heading', { name: title })).toBeVisible({ timeout: 30_000 })
-		await expect(field(page, 'End Date')).toContainText('12/31/2026', { timeout: 30_000 })
-		await expect(field(page, 'Renewal Decision Date')).toContainText('10/02/2026')
+		await expect(page.getByRole('heading', { name: title })).toBeVisible({
+			timeout: 30_000,
+		})
+		await expect(field(page, 'End Date')).toContainText('12/31/2026', {
+			timeout: 30_000,
+		})
+		await expect(field(page, 'Renewal Decision Date')).toContainText(
+			'10/02/2026',
+		)
 	})
 
 	// @e2e contract-lifecycle-management::expiring-soon-filter-surfaces-contracts-in-the-decision-window
-	test('the Expiring soon filter keeps the contract inside the decision window and drops the far one', async ({ page }) => {
+	test('the Expiring soon filter keeps the contract inside the decision window and drops the far one', async ({
+		page,
+	}) => {
 		const soon = `Decide soon ${UNIQUE_PREFIX}`
 		const later = `Decide later ${UNIQUE_PREFIX}`
-		for (const [title, days, suffix] of [[soon, 10, 'S'], [later, 200, 'L']] as const) {
+		for (const [title, days, suffix] of [
+			[soon, 10, 'S'],
+			[later, 200, 'L'],
+		] as const) {
 			const { id } = await or.create('Contract', {
 				contractNumber: `C-${UNIQUE_PREFIX}-${suffix}`,
 				title,
@@ -232,7 +298,11 @@ test.describe('contract-lifecycle-management: activate, renew and the decision w
 				status: 'draft',
 				startDate: '2026-01-01',
 				endDate: isoInDays(days),
-				renewalTerms: { renewalType: 'manual', renewalTermMonths: 12, noticePeriodDays: 0 },
+				renewalTerms: {
+					renewalType: 'manual',
+					renewalTermMonths: 12,
+					noticePeriodDays: 0,
+				},
 				counterpartyReference: COUNTERPARTY,
 				contractOwner: 'admin',
 				currency: 'EUR',
@@ -247,11 +317,15 @@ test.describe('contract-lifecycle-management: activate, renew and the decision w
 		const search = page.getByRole('searchbox', { name: 'Search in this list' })
 		await expect(search).toBeVisible({ timeout: 30_000 })
 		await search.fill(UNIQUE_PREFIX)
-		await expect(page.getByText(soon, { exact: true })).toBeVisible({ timeout: 30_000 })
+		await expect(page.getByText(soon, { exact: true })).toBeVisible({
+			timeout: 30_000,
+		})
 		await expect(page.getByText(later, { exact: true })).toBeVisible()
 
 		await page.getByRole('button', { name: 'Expiring soon' }).click()
-		await expect(page.getByText(later, { exact: true })).toHaveCount(0, { timeout: 30_000 })
+		await expect(page.getByText(later, { exact: true })).toHaveCount(0, {
+			timeout: 30_000,
+		})
 		await expect(page.getByText(soon, { exact: true })).toBeVisible()
 	})
 })

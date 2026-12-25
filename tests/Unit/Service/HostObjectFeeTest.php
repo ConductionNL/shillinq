@@ -81,7 +81,7 @@ final class HostObjectFeeTest extends TestCase {
 		$schedules = $this->createMock(originalClassName: FeeScheduleServiceInterface::class);
 		$schedules->expects(self::once())
 			->method('resolveForObject')
-			->with('dossiq', 'case', $case, 'desk')
+			->with('dossiq', 'case', $case, ['intakeChannel' => 'desk'])
 			->willReturn(self::FEE);
 
 		$hostFee = new HostObjectFee(objectService: $this->objectService(found: $this->entity(data: $case)), feeSchedules: $schedules);
@@ -101,7 +101,7 @@ final class HostObjectFeeTest extends TestCase {
 		$schedules = $this->createMock(originalClassName: FeeScheduleServiceInterface::class);
 		$schedules->expects(self::once())
 			->method('resolveForObject')
-			->with('dossiq', 'case', $case, 'portal')
+			->with('dossiq', 'case', $case, ['intakeChannel' => 'portal'])
 			->willReturn(self::FEE);
 
 		$hostFee = new HostObjectFee(objectService: $this->objectService(found: $this->entity(data: $case)), feeSchedules: $schedules);

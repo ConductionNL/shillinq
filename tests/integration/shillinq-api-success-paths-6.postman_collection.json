@@ -1,0 +1,1038 @@
+{
+	"info": {
+		"name": "Shillinq API success paths 6",
+		"description": "Export and configuration endpoints answered for a member of the administration: the XAF auditfile export, the council export, the compliance (audit) export in csv and json, saving an administration template and setting the DBA compliance mode, with their answers asserted plus refusals of bad input and of a non-member administration. Seeds its own AdministrationMembership on a fresh administration id and removes it (and the template it saves) again; depends on no demo data.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:8080"
+		},
+		{
+			"key": "admin_user",
+			"value": "admin"
+		},
+		{
+			"key": "admin_password",
+			"value": "admin"
+		},
+		{
+			"key": "admin_token",
+			"value": ""
+		},
+		{
+			"key": "administration_id",
+			"value": ""
+		},
+		{
+			"key": "membership_id",
+			"value": ""
+		},
+		{
+			"key": "template_id",
+			"value": ""
+		}
+	],
+	"item": [
+		{
+			"name": "Setup",
+			"item": [
+				{
+					"name": "app password for {{admin_user}}",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/ocs/v2.php/core/getapppassword?format=json",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('an app password is issued', function () { pm.response.to.have.status(200); });",
+									"pm.collectionVariables.set('admin_token', pm.response.json().ocs.data.apppassword);"
+								]
+							}
+						},
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.request.auth.update([{key:'username',value:pm.collectionVariables.get('admin_user')},{key:'password',value:pm.collectionVariables.get('admin_password')}], 'basic');",
+									"pm.collectionVariables.set('administration_id', 'newman-success6-' + Date.now());"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST AdministrationMembership for {{admin_user}}",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "*/*"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/AdministrationMembership",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"userId\": \"{{admin_user}}\", \"administrationId\": \"{{administration_id}}\", \"role\": \"eigenaar\", \"mayPostJournalEntries\": true, \"mayCloseFiscalYear\": true}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('the membership is created', function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+									"const b = pm.response.json();",
+									"pm.collectionVariables.set('membership_id', b.id || (b['@self'] && b['@self'].id) || '');",
+									"pm.test('the membership has an id', function () { pm.expect(pm.collectionVariables.get('membership_id')).to.be.a('string').and.not.empty; });"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "XAF export",
+			"item": [
+				{
+					"name": "GET administrations/{id}/export for a member",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "*/*"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/administrations/{{administration_id}}/export",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('200 for a member', function () { pm.response.to.have.status(200); });",
+									"pm.test('the answer is the XAF auditfile', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('xml'); const t = pm.response.text(); pm.expect(t).to.include('<auditfile xmlns=\"http://www.auditfiles.nl/XAF/3.2\">'); pm.expect(t).to.include('<softwareDesc>Shillinq</softwareDesc>'); pm.expect(t).to.include('<curCode>EUR</curCode>'); });",
+									"pm.test('the company is the administration', function () { const t = pm.response.text(); const id = pm.collectionVariables.get('administration_id'); pm.expect(t).to.include('<companyName>' + id + '</companyName>'); pm.expect(t).to.include('<companyIdent>' + id + '</companyIdent>'); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET administrations/{id}/export for a non-member administration",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "*/*"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/administrations/newman-success6-nobody/export",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('404 for a non-member administration', function () { pm.response.to.have.status(404); });",
+									"pm.test('the refusal does not confirm it exists', function () { pm.expect(pm.response.json().error).to.eql('Administration not found'); });"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Council export",
+			"item": [
+				{
+					"name": "GET audit/council-export for a member",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "*/*"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/audit/council-export?administrationId={{administration_id}}&periodId=p2026",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('200 for a member', function () { pm.response.to.have.status(200); });",
+									"const b = pm.response.json();",
+									"pm.test('the export names the administration and period', function () { pm.expect(b.administrationId).to.eql(pm.collectionVariables.get('administration_id')); pm.expect(b.periodId).to.eql('p2026'); });",
+									"pm.test('an empty period has empty lists, no personal details', function () { pm.expect(b.transactions).to.eql([]); pm.expect(b.accountTotals).to.eql([]); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET audit/council-export without a period",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "*/*"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/audit/council-export?administrationId={{administration_id}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('400 without a period', function () { pm.response.to.have.status(400); });",
+									"pm.test('says which parameter', function () { pm.expect(pm.response.json().error).to.eql('periodId must be a valid identifier'); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET audit/council-export with an unsafe administration id",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "*/*"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/audit/council-export?administrationId=a%20b%3Bc&periodId=p2026",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('400 for an unsafe administration id', function () { pm.response.to.have.status(400); });",
+									"pm.test('says which parameter', function () { pm.expect(pm.response.json().error).to.eql('administrationId must be a valid identifier'); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET audit/council-export for a non-member administration",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "*/*"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/audit/council-export?administrationId=newman-success6-nobody&periodId=p2026",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('404 for a non-member administration', function () { pm.response.to.have.status(404); });",
+									"pm.test('the refusal does not confirm it exists', function () { pm.expect(pm.response.json().error).to.eql('Administration not found'); });"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Compliance export",
+			"item": [
+				{
+					"name": "GET audit/export as csv (default)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "*/*"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/audit/export?from=2026-01-01&to=2026-12-31",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('200 for an admin', function () { pm.response.to.have.status(200); });",
+									"pm.test('csv with the fixed header row', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('text/csv'); pm.expect(pm.response.text().split('\\n')[0].trim()).to.eql('timestamp,objectType,objectId,action,actor,fields_changed,beforeValue,afterValue'); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET audit/export as json",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "*/*"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/audit/export?from=2026-01-01&to=2026-12-31&format=json&scope=all",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('200 for an admin', function () { pm.response.to.have.status(200); });",
+									"const b = pm.response.json();",
+									"pm.test('the envelope echoes the request', function () { pm.expect(b.from).to.eql('2026-01-01'); pm.expect(b.to).to.eql('2026-12-31'); pm.expect(b.scope).to.eql('all'); pm.expect(b.format).to.eql('json'); pm.expect(b.generatedBy).to.eql(pm.collectionVariables.get('admin_user')); });",
+									"pm.test('the rows match the count and the header', function () { pm.expect(b.rows.length).to.eql(b.eventCount); pm.expect(b.headers).to.eql(['timestamp','objectType','objectId','action','actor','fields_changed','beforeValue','afterValue']); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET audit/export with the period reversed",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "*/*"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/audit/export?from=2026-12-31&to=2026-01-01",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('400 for a reversed period', function () { pm.response.to.have.status(400); });",
+									"pm.test('names the refusal', function () { pm.expect(pm.response.json().error).to.eql('compliance-export-invalid-request'); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET audit/export with an unknown scope",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "*/*"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/audit/export?from=2026-01-01&to=2026-12-31&scope=bogus",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('400 for an unknown scope', function () { pm.response.to.have.status(400); });",
+									"pm.test('names the refusal', function () { pm.expect(pm.response.json().error).to.eql('compliance-export-invalid-request'); });"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Administration template",
+			"item": [
+				{
+					"name": "POST administrations/{id}/template saves a template",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "*/*"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/administrations/{{administration_id}}/template",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"name\":\"Newman template\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('201 created', function () { pm.response.to.have.status(201); });",
+									"const b = pm.response.json();",
+									"pm.collectionVariables.set('template_id', b.id || '');",
+									"pm.test('the template records its source, name and first version', function () { pm.expect(b.name).to.eql('Newman template'); pm.expect(b.sourceAdministrationId).to.eql(pm.collectionVariables.get('administration_id')); pm.expect(b.version).to.eql(1); pm.expect(b.lifecycleState).to.eql('active'); });",
+									"pm.test('an empty administration has no accounts or dimensions', function () { pm.expect(b.accounts).to.eql([]); pm.expect(b.dimensions).to.eql([]); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST administrations/{id}/template without a name",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "*/*"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/administrations/{{administration_id}}/template",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('400 without a name', function () { pm.response.to.have.status(400); });",
+									"pm.test('says what a template needs', function () { pm.expect(pm.response.json().error).to.eql('A template needs an administration and a name of at most 200 characters.'); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST administrations/{id}/template for a non-member administration",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "*/*"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/administrations/newman-success6-nobody/template",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"name\":\"Nope\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('404 for a non-member administration', function () { pm.response.to.have.status(404); });",
+									"pm.test('the refusal does not confirm it exists', function () { pm.expect(pm.response.json().error).to.eql('Administration not found'); });"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "DBA compliance mode",
+			"item": [
+				{
+					"name": "POST dba/mode sets soft",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "*/*"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/dba/mode",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administrationId\":\"{{administration_id}}\",\"mode\":\"soft\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('200 for soft', function () { pm.response.to.have.status(200); });",
+									"pm.test('the answer echoes the mode and administration', function () { const b = pm.response.json(); pm.expect(b.mode).to.eql('soft'); pm.expect(b.administrationId).to.eql(pm.collectionVariables.get('administration_id')); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST dba/mode sets hard",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "*/*"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/dba/mode",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administrationId\":\"{{administration_id}}\",\"mode\":\"hard\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('200 for hard', function () { pm.response.to.have.status(200); });",
+									"pm.test('the answer echoes the mode and administration', function () { const b = pm.response.json(); pm.expect(b.mode).to.eql('hard'); pm.expect(b.administrationId).to.eql(pm.collectionVariables.get('administration_id')); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST dba/mode sets intermediair",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "*/*"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/dba/mode",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administrationId\":\"{{administration_id}}\",\"mode\":\"intermediair\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('200 for intermediair', function () { pm.response.to.have.status(200); });",
+									"pm.test('the answer echoes the mode and administration', function () { const b = pm.response.json(); pm.expect(b.mode).to.eql('intermediair'); pm.expect(b.administrationId).to.eql(pm.collectionVariables.get('administration_id')); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST dba/mode with an unknown mode",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "*/*"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/dba/mode",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administrationId\":\"{{administration_id}}\",\"mode\":\"strict\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('400 for an unknown mode', function () { pm.response.to.have.status(400); });",
+									"pm.test('says why', function () { pm.expect(pm.response.json().error).to.eql('Ongeldige compliance-mode'); });"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Teardown",
+			"item": [
+				{
+					"name": "DELETE the saved template",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "*/*"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/AdministrationTemplate/{{template_id}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('the template is removed', function () { pm.expect(pm.response.code).to.be.oneOf([200, 204]); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "DELETE the AdministrationMembership",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "*/*"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/AdministrationMembership/{{membership_id}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('the membership is removed', function () { pm.expect(pm.response.code).to.be.oneOf([200, 204]); });"
+								]
+							}
+						}
+					]
+				}
+			]
+		}
+	]
+}

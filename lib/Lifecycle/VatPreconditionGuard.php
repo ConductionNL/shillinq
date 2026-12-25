@@ -4,8 +4,8 @@
  * VAT Precondition Guard
  *
  * ADR-031 lifecycle guard for ARInvoice.issue VAT precondition checks. This guard
- * validates service-category/vatRate compatibility (REQ-VAT-002) and confirms VAT
- * GL accounts are configured (REQ-VAT-006) before allowing invoice issuance. Referenced
+ * validates service-category/vatRate compatibility (REQ-VAT-002) and warns when the VAT
+ * GL accounts are not configured (REQ-VAT-006) before allowing invoice issuance. Referenced
  * from ARInvoice.x-openregister-lifecycle.transitions.issue.requires.
  *
  * ADR-031 exception reason: the precondition checks require cross-schema lookups
@@ -41,12 +41,13 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 /**
  * Lifecycle precondition guard for ARInvoice VAT validation on the issue transition.
  *
- * Checks REQ-VAT-002 (service-category permits vatRate) and REQ-VAT-006 (VAT GL
- * accounts configured) before allowing ARInvoice to transition from draft to issued.
+ * Checks REQ-VAT-002 (service-category permits vatRate) before allowing ARInvoice to
+ * transition from draft to issued; missing VAT GL accounts (REQ-VAT-006) are logged as a
+ * warning until administrations are seeded (coordinator decision 13 Dec 2026).
  * Fail-closed: any exception returns false (denies issuance) per CWE-863 / ADR-005.
  *
  * Permitted vatRate values per serviceCategory (REQ-VAT-002):
- * - product: {0, 6, 21}
+ * - product: {0, 9, 21}  (the reduced rate is 9% since 1 January 2019; 6% is gone)
  * - service: {0, 9, 21}
  * - exempt: {0}
  *
@@ -60,7 +61,7 @@ class VatPreconditionGuard {
 	 * @var array<string, array<int>>
 	 */
 	private const PERMITTED_RATES = [
-		'product' => [0, 6, 21],
+		'product' => [0, 9, 21],
 		'service' => [0, 9, 21],
 		'exempt' => [0],
 	];
@@ -119,7 +120,7 @@ class VatPreconditionGuard {
 	}//end validate()
 
 	/**
-	 * GL accounts configured, then every invoice line at a permitted rate.
+	 * Every invoice line at a permitted rate; missing VAT GL accounts only warn.
 	 *
 	 * @param VatPreconditionRun $run The validate request.
 	 *
@@ -132,11 +133,12 @@ class VatPreconditionGuard {
 			administrationId: $run->administrationId
 		) === true
 		) {
+			// Coordinator decision 13 Dec 2026: until administrations are seeded with
+			// their VAT GL accounts, a missing row is a warning, not a refusal (REQ-VAT-006).
 			$this->logger->warning(
-				'VatPreconditionGuard: VAT GL accounts not configured — blocking issuance',
+				'VatPreconditionGuard: VAT GL accounts not configured — issuance allowed until the administration is seeded',
 				['administrationId' => $run->administrationId, 'invoiceId' => $run->invoiceId]
 			);
-			return false;
 		}
 
 		$lines = $this->objectService
@@ -204,7 +206,7 @@ class VatPreconditionGuard {
 	 * @param string $register Register slug.
 	 * @param string $administrationId Administration FK.
 	 *
-	 * @return bool True when accounts are NOT configured (blocking condition).
+	 * @return bool True when accounts are NOT configured (logged as a warning).
 	 */
 	private function vatGlAccountsMissing(
 		object $objectService,

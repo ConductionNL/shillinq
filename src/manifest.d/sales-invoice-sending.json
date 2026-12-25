@@ -29,7 +29,7 @@
 					{ "key": "state", "label": "State", "sortable": true },
 					{ "key": "requestedBy", "label": "Requested by", "sortable": true }
 				],
-				"defaultSort": "batchId",
+				"defaultSort": [{"field": "batchId", "order": "asc"}],
 				"detailRoute": "InvoiceBatchDetail",
 				"showAdd": false,
 				"description": "One invoice per customer from one set of lines, or a send of selected invoices; each batch lists how every invoice went.",

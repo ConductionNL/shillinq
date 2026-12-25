@@ -58,7 +58,7 @@ class TrialBalanceCalculator {
 	 * name; the archived REQ-TB-008 that mandates it was never canonical.
 	 */
 	public function toCents(mixed $amount): int {
-		return Cents::of(amount: $amount);
+		return Cents::fromEuros(amount: $amount);
 	}//end toCents()
 
 	/**

@@ -171,10 +171,6 @@ granularity" fallback exists.
 - **THEN** it shows the budget amount, not an actual amount, even though
   the period's calendar span may already be in the past relative to today
 
-@e2e exclude past/present boundary rule verified against seed state, not
-today's date — covered by `budget-grid-view::past-column-shows-actuals-and-deviation`'s
-own negative case in the same Playwright spec
-
 #### Scenario: A month contained within a closed quarterly `FiscalPeriod` shows actuals for exactly that month, not the quarter
 
 - **GIVEN** an administration whose only `FiscalPeriod` for Q1 2026 is
@@ -214,6 +210,8 @@ applied to a mixed-type sum (`design.md` §2d).
 task brief's own explicit "getting this wrong inverts the whole screen"
 warning)
 
+@e2e exclude covered by tests/Unit/Service/BudgetGridCalculatorTest.php::testTheSameOverrunIsUnfavorableForExpensesAndFavorableForRevenue (phpunit)
+
 #### Scenario: Deviation is displayed as text, not colour alone
 
 - **GIVEN** a rendered deviation cell, favorable or unfavorable
@@ -243,6 +241,8 @@ convention (`design.md` §3).
   amounts, and the werkelijk cumulative value sums only January and
   February's actuals — March through June contribute nothing to the
   werkelijk cumulative
+
+@e2e exclude covered by tests/Unit/Service/BudgetGridCalculatorTest.php::testCumulativeWerkelijkExcludesFutureColumns (phpunit)
 
 `BudgetGridCalculator` (`design.md` §3); the column's presence and
 non-emptiness is covered by `budget-grid-view::grid-renders-rows-and-columns`
@@ -314,6 +314,8 @@ test against the formula evaluator (`design.md` §4), not a browser
 assertion of arithmetic correctness; the rows' presence is covered by
 `budget-grid-view::grid-renders-rows-and-columns`
 
+@e2e exclude covered by tests/Unit/Service/BudgetGridCalculatorTest.php::testComputedRowWaterfallResolvesBedrijfsresultaat (phpunit)
+
 #### Scenario: The full waterfall from Bruto Marge to Nettoresultaat is representable
 
 - **GIVEN** the six computed rows in `design.md` §4
@@ -327,6 +329,8 @@ assertion of arithmetic correctness; the rows' presence is covered by
   that same column
 
 test against the formula evaluator
+
+@e2e exclude covered by tests/Unit/Service/BudgetGridCalculatorTest.php::testComputedRowWaterfallResolvesBedrijfsresultaat (phpunit)
 
 ### Requirement: REQ-BGV-009 — Query budget: a grid render MUST cost a bounded, flat number of reads, never one per row or one per column
 
@@ -353,6 +357,8 @@ column).
 `BudgetGridReader` with a call-counting mock/spy (`design.md` §1c), per the
 fleet's own recorded facet-composition query-multiplication incident this
 requirement exists to avoid repeating
+
+@e2e exclude covered by tests/Unit/Service/BudgetGridReaderTest.php::testFiftyRowsOverTwelveColumnsCostTheSameAsFiveRowsOverThree (phpunit)
 
 ### Requirement: REQ-BGV-010 — Non-goals
 

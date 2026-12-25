@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -60,6 +60,8 @@ test.describe('reporting-segment-results', () => {
 		await expect(row).toContainText('40,000')
 		await expect(row).toContainText('28,000')
 		await expect(row).toContainText('12,000')
-		await expect.poll(() => queries.some((url) => url.includes('periodId=2026-M09'))).toBe(true)
+		await expect
+			.poll(() => queries.some((url) => url.includes('periodId=2026-M09')))
+			.toBe(true)
 	})
 })

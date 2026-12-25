@@ -184,7 +184,10 @@
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 import { NcAppContent, NcEmptyContent, NcLoadingIcon } from '@nextcloud/vue'
-import { administrationOptions, fetchAdministrationContext } from '../utils/administrationContext.js'
+import {
+	administrationOptions,
+	fetchAdministrationContext,
+} from '../utils/administrationContext.js'
 
 const REGISTER_SLUG = 'shillinq'
 

@@ -1,6 +1,20 @@
 OC.L10N.register(
     "shillinq",
     {
+        "Date field for the period": "Réimse dáta don tréimhse",
+        "None: the widget does not follow the period": "Dada: ní leanann an giuirléid an tréimhse",
+        "Report a bug": "Tuairiscigh fabht",
+        "Edit": "Cuir in eagar",
+        "Copy": "Cóipeáil",
+        "The administrator has not set a start date field.": "Níor shocraigh an riarthóir réimse dáta tosaithe.",
+        "Starts {weekday}": "Tosaíonn {weekday}",
+        "Selection": "Roghnú",
+        "People by filter": "Daoine de réir scagaire",
+        "New colleagues": "Comhghleacaithe nua",
+        "Started in the last (days, 1–90)": "Thosaigh le (laethanta, 1–90) anuas",
+        "Starts within (days, 0–30)": "Tosóidh sna (laethanta, 0–30) atá romhainn",
+        "Must be between {min} and {max}": "Caithfidh sé a bheith idir {min} agus {max}",
+        "__nextcloud-vue-l10n__": "1",
         "Action": "Gníomh",
         "Created": "Cruthaithe",
         "Date": "Dáta",
@@ -1574,7 +1588,18 @@ OC.L10N.register(
         "Marketplace": "Siopa",
         "Install finance configurations that other organisations have published: a chart of accounts, a reporting layout, or the flows behind them.": "Suiteáil cláir, scéimeanna agus sruthanna a d'fhoilsigh eagraíochtaí eile.",
         "Accepted lines": "Línte glactha",
-        "Accrual Amount": "Méid fabhraithe"
+        "Accrual Amount": "Méid fabhraithe",
+        "The return is submitted.": "Tá an tuairisceán curtha isteach.",
+        "The return is a draft again.": "Is dréacht arís é an tuairisceán.",
+        "The confirmation is recorded.": "Tá an deimhniú taifeadta.",
+        "The return is final.": "Tá an tuairisceán críochnaitheach.",
+        "Submit": "Cuir isteach",
+        "Record confirmation": "Taifead deimhniú",
+        "Finalize": "Críochnaigh",
+        "Run the checks and file the return. A failing check or a missing filing connection is named and the return stays a draft.": "Rith na seiceálacha agus comhdaigh an tuairisceán. Ainmnítear seiceáil a theip nó nasc comhdaithe atá in easnamh, agus fanann an tuairisceán ina dhréacht.",
+        "Make the submitted return a draft again and rebuild its lines from the books.": "Déan dréacht arís den tuairisceán a cuireadh isteach agus atóg a línte ó na leabhair.",
+        "Record that the Belastingdienst confirmed receipt.": "Taifead gur dheimhnigh an Belastingdienst go bhfuarthas é.",
+        "Make the confirmed return final; it can no longer be changed.": "Déan an tuairisceán deimhnithe críochnaitheach; ní féidir é a athrú ina dhiaidh sin."
     },
     "nplurals=2; plural=(n != 1);"
 )

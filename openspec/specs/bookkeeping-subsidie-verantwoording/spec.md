@@ -29,7 +29,7 @@ Statutory basis: Algemene wet bestuursrecht (Awb) afdeling 4.2
 (subsidies) + VNG ASV-model 2022.
 
 #### Scenario: Reviewer confirms no parallel storage
-@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
+@e2e exclude a static register/schema or code-shape rule with no runtime behaviour in the page
 
 - **GIVEN** the shillinq codebase
 - **WHEN** scanned for `lib/Db/` Mapper classes naming `subsidie_`,
@@ -93,7 +93,6 @@ Per ADR-031 anti-pattern list, shillinq MUST NOT author a
 `SubsidieLifecycleService`.
 
 #### Scenario: A direct `aanvraag → uitbetaald` skip fails
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a `Subsidie` in `state: "aanvraag"`
 - **WHEN** the operator attempts to transition directly to
@@ -245,7 +244,7 @@ lifecycle engine using `vaststellingDate` (or `paidDate` of the
 last instalment if a repayment plan applies).
 
 #### Scenario: A historical subsidie remains queryable for 10 years
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a retention or timing property not observable in the page
 
 - **GIVEN** a subsidie vastgesteld in 2015 with no terugvordering
 - **WHEN** queried in 2024 (within 10-year retention)
@@ -418,7 +417,6 @@ The app SHALL, when a grant is determined, record the determined amount, compute
 The app SHALL generate the accountability report of a grant from its page and SHALL ask for an auditor statement when the granted amount requires one.
 
 #### Scenario: A grants officer generates the report
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - GIVEN a grant of EUR 150,000
 - WHEN the grants officer chooses generate report

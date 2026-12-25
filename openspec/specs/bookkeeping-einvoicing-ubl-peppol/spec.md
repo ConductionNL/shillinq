@@ -69,6 +69,7 @@ the CBC/CAC vocabulary already parsed by
 invoice currency (cents ÷ 100), inverse to the parser's `toCents`.
 
 #### Scenario: Issued invoice renders conformant NLCIUS XML
+@e2e exclude covered by tests/Unit/Service/EInvoice/ArInvoiceUblMapperTest.php::testIssuedInvoiceRendersConformantNlciusXml (phpunit)
 
 - GIVEN an `ARInvoice` `2026-0042` in `lifecycleState: issued` with two lines,
   `grossAmount: 1210`, `vatAmount: 210`, `netAmount: 1000`, `currency: EUR`
@@ -84,6 +85,8 @@ invoice currency (cents ÷ 100), inverse to the parser's `toCents`.
 - WHEN e-invoice generation is requested
 - THEN the system MUST refuse with a validation error naming the required
   `issued` state, and no XML is produced
+
+@e2e exclude covered by tests/Unit/Service/EInvoice/ArInvoiceUblMapperTest.php::testDraftInvoiceRefusesToRender (phpunit)
 
 ### Requirement: REQ-EINV-002 — The system SHALL embed the UBL XML into a PDF as an Associated File, honestly labelled
 
@@ -114,6 +117,8 @@ The artefact MUST NOT claim conformance it does not meet:
 - AND the PDF's XMP metadata MUST NOT contain a `pdfaid:part` or
   `pdfaid:conformance` assertion
 
+@e2e exclude covered by tests/Unit/Service/InvoicePdfGeneratorTest.php::testHybridExportEmbedsXmlAsAlternativeAssociatedFile (phpunit)
+
 #### Scenario: Plain PDF path is unaffected
 
 - GIVEN the existing `generatePdf(invoice, lines, creditor, recipient)` call
@@ -138,7 +143,10 @@ resolvable via the openconnector lookup contract
 - THEN validation MUST fail with a message naming the BTW-nummer format, and no
   outbound event is emitted
 
+@e2e exclude covered by tests/Unit/Service/EInvoice/EInvoiceServiceTest.php::testValidationFailureBlocksSendWithNoEvent (phpunit)
+
 #### Scenario: Unknown Peppol participant falls back to PDF + email
+@e2e exclude covered by tests/Unit/Service/EInvoice/EInvoiceServiceTest.php::testUnknownParticipantFallsBackWithoutEmitting (phpunit)
 
 - GIVEN a debtor whose Peppol participant lookup returns `{exists: false}`
 - WHEN the operator triggers Send e-invoice
@@ -147,6 +155,7 @@ resolvable via the openconnector lookup contract
   fallback), setting `deliveryStatus: not-sent`
 
 #### Scenario: VIES outage degrades to a warning
+@e2e exclude covered by tests/Unit/Service/EInvoice/EInvoiceValidationServiceTest.php::testViesOutageDegradesToWarning (phpunit)
 
 - GIVEN the VIES service is unavailable
 - WHEN BTW-nummer validation runs on a syntactically valid number
@@ -200,6 +209,8 @@ use the openconnector cloud-events dialect; cross-app coupling is event-only
   carrying `objectType: 'ar-invoice'` and `documentType: 'ubl-invoice-2.1'`
 - AND `ARInvoice.deliveryStatus` MUST advance to `queued`
 
+@e2e exclude covered by tests/Unit/Service/EInvoice/EInvoiceServiceTest.php::testTheQueuedEnvelopeAndTheHandOff (phpunit)
+
 #### Scenario: Delivery-status event advances the sub-lifecycle
 
 - GIVEN an `ARInvoice` with `deliveryStatus: sent` and a known `transmissionId`
@@ -208,12 +219,16 @@ use the openconnector cloud-events dialect; cross-app coupling is event-only
 - THEN `ARInvoice.deliveryStatus` MUST become `delivered` and the event `detail`
   MUST be recorded on the invoice
 
+@e2e exclude covered by tests/Unit/Listener/PeppolDeliveryStatusListenerTest.php::testSentToDeliveredAdvancesAndPersistsDetail (phpunit)
+
 #### Scenario: Rejected delivery is surfaced, not silent
 
 - GIVEN an in-flight e-invoice
 - WHEN a delivery-status event arrives with `status: rejected`
 - THEN `deliveryStatus` MUST become `rejected`, the `detail` MUST be persisted,
   and the finance operator MUST be notified (ADR-031 notification dialect)
+
+@e2e exclude covered by tests/Unit/Listener/PeppolDeliveryStatusListenerTest.php::testInFlightRejectedNotifiesFinanceOperators (phpunit)
 
 ### Requirement: REQ-EINV-006 — B2G invoices SHALL be sendable and the send path SHALL record provenance
 
@@ -432,7 +447,10 @@ reason. Any other inbound invoice SHALL go to the supplier invoice intake.
 - WHEN De Kuil sends self-billed invoice SB-2026-00042 over Peppol for 30,000 kg at EUR 6,000 plus 9 percent VAT
 - THEN the Accounts Receivable page lists a draft invoice of EUR 6,540 for De Kuil marked as issued by the customer, with number SB-2026-00042
 
+@e2e exclude covered by tests/Unit/Service/EInvoice/SelfBilledInvoiceIntakeTest.php::testASelfBilledInvoiceFromACustomerWithAnAgreementBecomesADraft (phpunit)
+
 #### Scenario: A self-billed invoice without an agreement is refused
+@e2e exclude covered by tests/Unit/Service/EInvoice/SelfBilledInvoiceIntakeTest.php::testWithoutAnAgreementTheInvoiceIsRefusedOnce (phpunit)
 
 - GIVEN a customer without a self-billing agreement
 - WHEN a self-billed invoice from that customer arrives

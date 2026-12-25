@@ -48,7 +48,7 @@
           { "key": "accountType", "label": "Type", "sortable": true },
           { "key": "administrationId", "label": "Administration", "sortable": true }
         ],
-        "defaultSort": "accountNumber",
+        "defaultSort": [{"field": "accountNumber", "order": "asc"}],
         "rowRoute": "OpenItemAccount",
         "description": "Balance accounts kept by open item, such as kruisposten or a tussenrekening. Open one to clear its lines and see what does not net to zero.",
         "emptyText": "No account is kept by open item yet. Switch on Kept by open item on a balance account in the chart of accounts."
@@ -157,7 +157,7 @@
           { "key": "amount", "label": "Amount (EUR)", "sortable": true },
           { "key": "periodId", "label": "Period", "sortable": true }
         ],
-        "defaultSort": "accountNumber",
+        "defaultSort": [{"field": "accountNumber", "order": "asc"}],
         "bulkActions": [
           {
             "id": "clear-selected",

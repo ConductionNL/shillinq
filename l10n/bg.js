@@ -1,6 +1,20 @@
 OC.L10N.register(
     "shillinq",
     {
+        "Date field for the period": "Поле за дата за периода",
+        "None: the widget does not follow the period": "Няма: джаджата не следва периода",
+        "Report a bug": "Докладване на грешка",
+        "Edit": "Редактиране",
+        "Copy": "Копиране",
+        "The administrator has not set a start date field.": "Администраторът не е задал поле за начална дата.",
+        "Starts {weekday}": "Започва {weekday}",
+        "Selection": "Избор",
+        "People by filter": "Хора по филтър",
+        "New colleagues": "Нови колеги",
+        "Started in the last (days, 1–90)": "Започнали през последните (дни, 1–90)",
+        "Starts within (days, 0–30)": "Започват през следващите (дни, 0–30)",
+        "Must be between {min} and {max}": "Трябва да е между {min} и {max}",
+        "__nextcloud-vue-l10n__": "1",
         "Action": "Действие",
         "Created": "Създадено",
         "Date": "Дата",
@@ -1594,7 +1608,18 @@ OC.L10N.register(
         "_{date} {person}: {hours} hour_::_{date} {person}: {hours} hours_": ["{date} {person}: {hours} час","{date} {person}: {hours} часа"],
         "_{date} {person}: {hours} hour at EUR {rate}, EUR {amount}_::_{date} {person}: {hours} hours at EUR {rate}, EUR {amount}_": ["{date} {person}: {hours} час по EUR {rate}, EUR {amount}","{date} {person}: {hours} часа по EUR {rate}, EUR {amount}"],
         "Accepted lines": "Приети редове",
-        "Accrual Amount": "Начислена сума"
+        "Accrual Amount": "Начислена сума",
+        "The return is submitted.": "Декларацията е подадена.",
+        "The return is a draft again.": "Декларацията отново е чернова.",
+        "The confirmation is recorded.": "Потвърждението е записано.",
+        "The return is final.": "Декларацията е окончателна.",
+        "Submit": "Подаване",
+        "Record confirmation": "Записване на потвърждение",
+        "Finalize": "Приключване",
+        "Run the checks and file the return. A failing check or a missing filing connection is named and the return stays a draft.": "Изпълнете проверките и подайте декларацията. Неуспешна проверка или липсваща връзка за подаване се посочва и декларацията остава чернова.",
+        "Make the submitted return a draft again and rebuild its lines from the books.": "Върнете подадената декларация в чернова и изградете отново редовете ѝ от счетоводството.",
+        "Record that the Belastingdienst confirmed receipt.": "Запишете, че Belastingdienst е потвърдила получаването.",
+        "Make the confirmed return final; it can no longer be changed.": "Направете потвърдената декларация окончателна; след това тя не може да бъде променяна."
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -102,15 +102,10 @@ class FidoQuarter implements FidoQuarterInterface {
 		$budgetCents = $this->cents(value: $limit['baseBudget'] ?? 0);
 		$loans = $this->loans(organisationId: $organisationId);
 
-		$cashStatus = $this->cashStatus(
-			limit: $limit,
-			budgetCents: $budgetCents,
-			loans: $loans,
-			organisationId: $organisationId,
-			auditYear: $auditYear,
-			quarter: $quarter
-		);
-		$riskStatus = $this->riskStatus(budgetCents: $budgetCents, loans: $loans, organisationId: $organisationId, auditYear: $auditYear);
+		$scope = ['budgetCents' => $budgetCents, 'loans' => $loans, 'organisationId' => $organisationId, 'auditYear' => $auditYear];
+
+		$cashStatus = $this->cashStatus(limit: $limit, scope: $scope, quarter: $quarter);
+		$riskStatus = $this->riskStatus(scope: $scope);
 
 		return ['cashStatus' => $cashStatus, 'renteRiskStatus' => $riskStatus];
 
@@ -120,15 +115,16 @@ class FidoQuarter implements FidoQuarterInterface {
 	 * Compute, keep and return the cash limit snapshot.
 	 *
 	 * @param array<string,mixed>            $limit          The KasgeldLimiet record.
-	 * @param int                            $budgetCents    The budget total in cents.
-	 * @param list<array<string,mixed>>      $loans          The organisation's counted loans.
-	 * @param string                         $organisationId The organisation.
-	 * @param int                            $auditYear      The year.
+	 * @param array<string,mixed>            $scope          The budget total in cents, the organisation's counted loans, the organisation and the year.
 	 * @param int                            $quarter        The quarter.
 	 *
 	 * @return array{ceiling: float, exposure: float, headroom: float, status: string}
 	 */
-	private function cashStatus(array $limit, int $budgetCents, array $loans, string $organisationId, int $auditYear, int $quarter): array {
+	private function cashStatus(array $limit, array $scope, int $quarter): array {
+		$budgetCents    = (int)$scope['budgetCents'];
+		$loans          = (array)$scope['loans'];
+		$organisationId = (string)$scope['organisationId'];
+		$auditYear      = (int)$scope['auditYear'];
 		$ceilingCents = (int)round($budgetCents * ((float)($limit['percentage'] ?? 0)) / 100);
 
 		$monthEnds = [];
@@ -170,14 +166,15 @@ class FidoQuarter implements FidoQuarterInterface {
 	 * Compute, keep and return the interest risk norm snapshot for the year,
 	 * with the three years after it on RenteRisicoNorm.
 	 *
-	 * @param int                       $budgetCents    The budget total in cents.
-	 * @param list<array<string,mixed>> $loans          The organisation's counted loans.
-	 * @param string                    $organisationId The organisation.
-	 * @param int                       $auditYear      The year.
+	 * @param array<string,mixed> $scope The budget total in cents, the organisation's counted loans, the organisation and the year.
 	 *
 	 * @return array{ceiling: float, exposure: float, headroom: float, status: string}
 	 */
-	private function riskStatus(int $budgetCents, array $loans, string $organisationId, int $auditYear): array {
+	private function riskStatus(array $scope): array {
+		$budgetCents    = (int)$scope['budgetCents'];
+		$loans          = (array)$scope['loans'];
+		$organisationId = (string)$scope['organisationId'];
+		$auditYear      = (int)$scope['auditYear'];
 		$norm = $this->first(schema: 'RenteRisicoNorm', filters: ['organisationId' => $organisationId, 'auditYear' => $auditYear]);
 		$percentage = (float)($norm['percentage'] ?? self::DEFAULT_RISK_PERCENTAGE);
 		$ceilingCents = (int)round($budgetCents * $percentage / 100);
@@ -369,11 +366,7 @@ class FidoQuarter implements FidoQuarterInterface {
 				continue;
 			}
 
-			$cents = $this->cents(value: $line['amount'] ?? 0);
-			if ((string)($line['side'] ?? 'debit') === 'credit') {
-				$cents = -$cents;
-			}
-
+			$cents = $this->signedCents(line: $line);
 			foreach ($dates as $until) {
 				if ($date <= $until) {
 					$balances[$until] += $cents;
@@ -384,6 +377,22 @@ class FidoQuarter implements FidoQuarterInterface {
 		return $balances;
 
 	}//end cashBalances()
+
+	/**
+	 * The line amount in cents, negative on the credit side.
+	 *
+	 * @param array<string,mixed> $line The GLLine row.
+	 *
+	 * @return int The signed cents.
+	 */
+	private function signedCents(array $line): int {
+		$cents = $this->cents(value: $line['amount'] ?? 0);
+		if ((string)($line['side'] ?? 'debit') === 'credit') {
+			return -$cents;
+		}
+
+		return $cents;
+	}//end signedCents()
 
 	/**
 	 * The organisation's bank and cash account numbers.
@@ -498,7 +507,7 @@ class FidoQuarter implements FidoQuarterInterface {
 	 * @return int
 	 */
 	private function cents(mixed $value): int {
-		return Cents::of(amount: $value);
+		return Cents::fromEuros(amount: $value);
 
 	}//end cents()
 
@@ -520,7 +529,7 @@ class FidoQuarter implements FidoQuarterInterface {
 	 * @return string
 	 */
 	private function register(): string {
-		return RegisterSlug::of(config: $this->appConfig);
+		return RegisterSlug::fromConfig(config: $this->appConfig);
 
 	}//end register()
 }//end class

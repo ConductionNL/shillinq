@@ -81,13 +81,13 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Service\Migration;
 
-use OCA\Shillinq\Kernel\Contracts\GlLineAdministrationBackfillMigratorInterface;
+use OCA\Shillinq\Kernel\Contracts\GlLineAdministrationBackfillInterface;
 use RuntimeException;
 
 /**
  * Pure, unit-testable migration core for the `GLLine.administrationId` backfill.
  */
-final class GlLineAdministrationBackfillMigrator implements GlLineAdministrationBackfillMigratorInterface {
+final class GlLineAdministrationBackfillMigrator implements GlLineAdministrationBackfillInterface {
 
 	/**
 	 * The denormalised scope property added by

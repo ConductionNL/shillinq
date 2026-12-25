@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * Copyright (C) 2026 Conduction B.V.
  *
@@ -26,7 +26,18 @@ function instance(state = {}) {
 		requiredFieldCount: null,
 		...state,
 	}
-	for (const name of ['pageSections', 'tabs', 'breadcrumbs', 'configurationFields', 'settingsUrl', 'pipelinqFields', 'pipelinqSettingsUrl', 'fxImportStatusFields', 'fxImportStatusUrl', 'vpbFields']) {
+	for (const name of [
+		'pageSections',
+		'tabs',
+		'breadcrumbs',
+		'configurationFields',
+		'settingsUrl',
+		'pipelinqFields',
+		'pipelinqSettingsUrl',
+		'fxImportStatusFields',
+		'fxImportStatusUrl',
+		'vpbFields',
+	]) {
 		Object.defineProperty(vm, name, {
 			get: () => AdminRoot.computed[name].call(vm),
 		})
@@ -53,8 +64,12 @@ describe('admin settings tabs', () => {
 		const [days] = instance().vpbFields
 		expect(days).toMatchObject({ key: 'vpb_reminder_days', type: 'text' })
 		const pattern = new RegExp(days.pattern)
-		expect(['7,1', ' 14, 7 ,1 ', '30'].every((value) => pattern.test(value))).toBe(true)
-		expect(['7,', 'a', '1.5', '7;1'].some((value) => pattern.test(value))).toBe(false)
+		expect(
+			['7,1', ' 14, 7 ,1 ', '30'].every((value) => pattern.test(value)),
+		).toBe(true)
+		expect(['7,', 'a', '1.5', '7;1'].some((value) => pattern.test(value))).toBe(
+			false,
+		)
 	})
 
 	it('counts the required fields once they are read', () => {
@@ -67,27 +82,44 @@ describe('admin settings tabs', () => {
 
 	it('chooses the register from OpenRegister and checks the return address', () => {
 		const [register, returnAddress] = instance().configurationFields
-		expect(register).toMatchObject({ key: 'register', type: 'select', optionsPath: 'results', optionValue: 'slug' })
+		expect(register).toMatchObject({
+			key: 'register',
+			type: 'select',
+			optionsPath: 'results',
+			optionValue: 'slug',
+		})
 		expect(register.optionsUrl).toContain('/apps/openregister/api/registers')
-		expect(new RegExp(returnAddress.pattern).test('https://portal.example.nl')).toBe(true)
-		expect(new RegExp(returnAddress.pattern).test('http://portal.example.nl')).toBe(false)
+		expect(
+			new RegExp(returnAddress.pattern).test('https://portal.example.nl'),
+		).toBe(true)
+		expect(
+			new RegExp(returnAddress.pattern).test('http://portal.example.nl'),
+		).toBe(false)
 		expect(instance().settingsUrl).toContain('/apps/shillinq/api/settings')
 	})
 
 	it('declares the Pipelinq connection as fields: address, a secret token and a test', () => {
 		const fields = instance().pipelinqFields
-		expect(fields.map((f) => [f.key, f.type])).toEqual([['endpoint', 'text'], ['token', 'secret'], ['test', 'action']])
+		expect(fields.map((f) => [f.key, f.type])).toEqual([
+			['endpoint', 'text'],
+			['token', 'secret'],
+			['test', 'action'],
+		])
 		expect(fields[1].setKey).toBe('hasToken')
 		expect(fields[2].url).toContain('/apps/shillinq/api/pipelinq/settings/test')
 		expect(fields[2].okPath).toBe('success')
-		expect(instance().pipelinqSettingsUrl).toContain('/apps/shillinq/api/pipelinq/settings')
+		expect(instance().pipelinqSettingsUrl).toContain(
+			'/apps/shillinq/api/pipelinq/settings',
+		)
 	})
 
 	it('reads the exchange-rate import state on its own tab, without a Save', () => {
 		const fields = instance().fxImportStatusFields
 		expect(fields.map((f) => f.type)).toEqual(['status', 'status'])
 		expect(fields[0].textMap.dormant).toBeTruthy()
-		expect(instance().fxImportStatusUrl).toContain('/apps/shillinq/api/admin/fx-rate-import-status')
+		expect(instance().fxImportStatusUrl).toContain(
+			'/apps/shillinq/api/admin/fx-rate-import-status',
+		)
 	})
 
 	it('draws a switch per required field on the Required fields tab', () => {

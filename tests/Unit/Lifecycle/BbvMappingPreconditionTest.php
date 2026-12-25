@@ -25,7 +25,7 @@ namespace OCA\Shillinq\Tests\Unit\Lifecycle;
 use OCA\Shillinq\Lifecycle\BbvComplianceGuard;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
-use Psr\Container\ContainerInterface;
+use OCA\Shillinq\Tests\Support\DelegatesObjectService;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
@@ -35,6 +35,8 @@ use RuntimeException;
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
 final class BbvMappingPreconditionTest extends TestCase {
+	use DelegatesObjectService;
+
 
 	/**
 	 * findAll() calls, as [schema, filters].
@@ -109,8 +111,7 @@ final class BbvMappingPreconditionTest extends TestCase {
 			}
 		};
 
-		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->willReturn($service);
+		$objectService = $this->objectServiceOver($service);
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default): string => ($key === 'bbv_gate_install_date' ? $gateDate : 'shillinq')
@@ -124,7 +125,7 @@ final class BbvMappingPreconditionTest extends TestCase {
 			);
 		}
 
-		return new BbvComplianceGuard($container, $appConfig, $logger);
+		return new BbvComplianceGuard($objectService, $appConfig, $logger);
 
 	}//end guard()
 

@@ -19,7 +19,6 @@ SMS dispatch on booking lifecycle events.
 
 ## Data Model
 
-@e2e exclude unbuilt UI: SMS reminder channel management pages not yet implemented
 
 
 ### BookingSmsReminderChannel
@@ -114,6 +113,7 @@ rejected if template is too long.
 The system SHALL satisfy this requirement: Phone number validation per locale.
 
 #### Scenario: Validate fallback phone number
+@e2e exclude covered by tests/Unit/Service/BookingSmsReminderChannelFragmentTest.php::testFallbackPhonePatternAcceptsNlAndE164 (phpunit)
 
 **GIVEN** an operator setting fallback phone number,
 **WHEN** the operator enters "+31612345678",
@@ -163,6 +163,7 @@ channel.
 The system SHALL satisfy this requirement: Retry logic for failed SMS sends.
 
 #### Scenario: Retry on SMS delivery failure
+@e2e exclude depends on an external system (tax authority, rate feed, gateway or portal) the browser rig cannot run
 
 **GIVEN** a channel with `retryCount: 3` and `retryIntervalSeconds: 300`,
 **WHEN** SMS dispatch fails (provider API error, network timeout),
@@ -183,6 +184,8 @@ The system SHALL satisfy this requirement: Message variable substitution.
 **THEN** the system substitutes variables and renders:
 "Hallo Jan Jansen, boeking BK001 op 21 mei om 14:30". SMS is sent with
 substituted message.
+
+@e2e exclude covered by tests/Unit/Service/Sms/SmsReminderDispatcherTest.php::testTheSpecTemplateIsRenderedAndHandedToTheProvider (phpunit)
 
 ### Requirement: REQ-SMS-010: Long variable truncation for SMS character limit
 
@@ -305,6 +308,8 @@ The system SHALL satisfy this requirement: SMS cost logging for billing integrat
 message length (single SMS or multi-part), cost (if available from
 provider). Log available for future billing integration (T3).
 
+@e2e exclude covered by tests/Unit/Service/Sms/LogSmsProviderAdapterTest.php::testSendLogsMaskedAndReturnsPending (phpunit)
+
 ### Requirement: REQ-SMS-020: Permissions and access control
 
 The system SHALL satisfy this requirement: Permissions and access control.
@@ -327,6 +332,7 @@ Unauthorized users see permission denied message.
 A scheduled job SHALL hand each due SMS reminder to the provider configured on the channel. With no provider configured the channel SHALL show that it is not connected instead of reporting a send.
 
 #### Scenario: A reminder SMS is handed to the provider
+@e2e exclude a background job, listener or scheduled run with no screen of its own
 
 - **GIVEN** an SMS channel with a configured provider and an appointment whose reminder is due
 - **WHEN** the job runs

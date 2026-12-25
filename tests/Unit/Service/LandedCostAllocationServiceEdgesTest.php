@@ -122,13 +122,13 @@ final class LandedCostAllocationServiceEdgesTest extends TestCase {
 		$os->expects($this->never())->method('findAll');
 		$service = $this->makeService(objectService: $os);
 
-		$result = $service->allocate(administrationId: '', receiptReference: 'R-1', landedCostCents: 100);
+		$result = $service->allocate(administrationId: '', receiptReference: 'R-1', cost: ['landedCostCents' => 100]);
 		self::assertSame(
 			['allocated' => false, 'message' => 'administrationId and receiptReference are required'],
 			$result
 		);
 
-		$result = $service->allocate(administrationId: 'adm-1', receiptReference: '', landedCostCents: 100);
+		$result = $service->allocate(administrationId: 'adm-1', receiptReference: '', cost: ['landedCostCents' => 100]);
 		self::assertFalse($result['allocated']);
 
 	}//end testMissingIdentifiersAreRefused()
@@ -141,7 +141,7 @@ final class LandedCostAllocationServiceEdgesTest extends TestCase {
 	public function testNonPositiveLandedCostIsRefused(): void {
 		$service = $this->makeService(objectService: new InMemoryObjectServiceStub());
 
-		$result = $service->allocate(administrationId: 'adm-1', receiptReference: 'R-1', landedCostCents: 0);
+		$result = $service->allocate(administrationId: 'adm-1', receiptReference: 'R-1', cost: ['landedCostCents' => 0]);
 
 		self::assertSame(
 			['allocated' => false, 'message' => 'landedCostCents non-positive — nothing to allocate'],
@@ -159,7 +159,7 @@ final class LandedCostAllocationServiceEdgesTest extends TestCase {
 		$os = new InMemoryObjectServiceStub();
 		$service = $this->makeService(objectService: $os);
 
-		$result = $service->allocate(administrationId: 'adm-1', receiptReference: 'R-404', landedCostCents: 500);
+		$result = $service->allocate(administrationId: 'adm-1', receiptReference: 'R-404', cost: ['landedCostCents' => 500]);
 
 		self::assertSame(
 			['allocated' => false, 'message' => 'no receipt lines found for reference R-404'],
@@ -199,9 +199,7 @@ final class LandedCostAllocationServiceEdgesTest extends TestCase {
 		$result = $service->allocate(
 			administrationId: 'adm-1',
 			receiptReference: 'R-9',
-			landedCostCents: 400,
-			basis: 'quantity',
-			postingDate: '2026-05-20T10:00:00Z'
+			cost: ['landedCostCents' => 400, 'basis' => 'quantity', 'postingDate' => '2026-05-20T10:00:00Z']
 		);
 
 		self::assertTrue($result['allocated']);
@@ -249,8 +247,7 @@ final class LandedCostAllocationServiceEdgesTest extends TestCase {
 		$result = $service->allocate(
 			administrationId: 'adm-1',
 			receiptReference: 'R-9',
-			landedCostCents: 101,
-			basis: 'bogus'
+			cost: ['landedCostCents' => 101, 'basis' => 'bogus']
 		);
 
 		self::assertSame('value', $result['basis']);
@@ -284,8 +281,7 @@ final class LandedCostAllocationServiceEdgesTest extends TestCase {
 			$result = $service->allocate(
 				administrationId: 'adm-1',
 				receiptReference: 'R-9',
-				landedCostCents: 100,
-				postingDate: $postingDate
+				cost: ['landedCostCents' => 100, 'postingDate' => $postingDate]
 			);
 
 			self::assertFalse($result['allocated'], $postingDate);
@@ -310,7 +306,7 @@ final class LandedCostAllocationServiceEdgesTest extends TestCase {
 		$result = $this->makeService(objectService: $os)->allocate(
 			administrationId: 'adm-1',
 			receiptReference: 'R-9',
-			landedCostCents: 100
+			cost: ['landedCostCents' => 100]
 		);
 
 		self::assertSame('2026-08-14', $result['posting']['transaction']['postingDate']);
@@ -340,8 +336,7 @@ final class LandedCostAllocationServiceEdgesTest extends TestCase {
 		$result = $service->allocate(
 			administrationId: 'adm-1',
 			receiptReference: 'R-9',
-			landedCostCents: 200,
-			postingDate: '2026-02-01'
+			cost: ['landedCostCents' => 200, 'postingDate' => '2026-02-01']
 		);
 
 		self::assertSame('mv-1', $result['lines'][0]['moveId']);
@@ -403,7 +398,7 @@ final class LandedCostAllocationServiceEdgesTest extends TestCase {
 		);
 
 		$service = $this->makeService(objectService: $os, logger: $logger);
-		$result = $service->allocate(administrationId: 'adm-1', receiptReference: 'R-9', landedCostCents: 50);
+		$result = $service->allocate(administrationId: 'adm-1', receiptReference: 'R-9', cost: ['landedCostCents' => 50]);
 
 		self::assertTrue($result['allocated']);
 		self::assertSame('mv-g', $result['lines'][0]['moveId']);
@@ -428,7 +423,7 @@ final class LandedCostAllocationServiceEdgesTest extends TestCase {
 
 		$this->expectException(RuntimeException::class);
 		$this->expectExceptionMessage('unsupported row type from ObjectService');
-		$service->allocate(administrationId: 'adm-1', receiptReference: 'R-9', landedCostCents: 50);
+		$service->allocate(administrationId: 'adm-1', receiptReference: 'R-9', cost: ['landedCostCents' => 50]);
 
 	}//end testUnsupportedRowTypeThrows()
 
@@ -463,8 +458,7 @@ final class LandedCostAllocationServiceEdgesTest extends TestCase {
 		$result = $service->allocate(
 			administrationId: 'adm-1',
 			receiptReference: 'R-9',
-			landedCostCents: 10,
-			postingDate: '2026-03-03'
+			cost: ['landedCostCents' => 10, 'postingDate' => '2026-03-03']
 		);
 
 		self::assertSame('', $result['lines'][0]['moveId']);

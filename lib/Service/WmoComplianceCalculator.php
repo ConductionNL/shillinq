@@ -89,7 +89,7 @@ class WmoComplianceCalculator {
 	 * @spec openspec/specs/bookkeeping-market-government-separation/spec.md
 	 */
 	public function toCents(mixed $amount): int {
-		return Cents::of(amount: $amount);
+		return Cents::fromEuros(amount: $amount);
 	}//end toCents()
 
 	/**

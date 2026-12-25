@@ -122,9 +122,7 @@ final class BudgetScenarioEvaluatorTest extends TestCase {
 		];
 
 		$result = $evaluator->evaluate(
-			baseBudgetLines: $baseBudgetLines,
-			ledgerGroups: $this->ledgerGroups(),
-			cashflowRecurringRows: [$this->recurringRow()],
+			actuals: ['baseBudgetLines' => $baseBudgetLines, 'ledgerGroups' => $this->ledgerGroups(), 'cashflowRecurringRows' => [$this->recurringRow()]],
 			modifiers: [],
 			fiscalYear: 2027
 		);
@@ -161,9 +159,7 @@ final class BudgetScenarioEvaluatorTest extends TestCase {
 		];
 
 		$result = $evaluator->evaluate(
-			baseBudgetLines: $baseBudgetLines,
-			ledgerGroups: $this->ledgerGroups(),
-			cashflowRecurringRows: [],
+			actuals: ['baseBudgetLines' => $baseBudgetLines, 'ledgerGroups' => $this->ledgerGroups(), 'cashflowRecurringRows' => []],
 			modifiers: $modifiers,
 			fiscalYear: 2027
 		);
@@ -193,9 +189,7 @@ final class BudgetScenarioEvaluatorTest extends TestCase {
 		];
 
 		$result = $evaluator->evaluate(
-			baseBudgetLines: [],
-			ledgerGroups: $this->ledgerGroups(),
-			cashflowRecurringRows: [],
+			actuals: ['baseBudgetLines' => [], 'ledgerGroups' => $this->ledgerGroups(), 'cashflowRecurringRows' => []],
 			modifiers: $modifiers,
 			fiscalYear: 2027
 		);
@@ -222,9 +216,7 @@ final class BudgetScenarioEvaluatorTest extends TestCase {
 		];
 
 		$result = $evaluator->evaluate(
-			baseBudgetLines: [],
-			ledgerGroups: $this->ledgerGroups(),
-			cashflowRecurringRows: [$this->recurringRow()],
+			actuals: ['baseBudgetLines' => [], 'ledgerGroups' => $this->ledgerGroups(), 'cashflowRecurringRows' => [$this->recurringRow()]],
 			modifiers: $modifiers,
 			fiscalYear: 2027
 		);
@@ -262,9 +254,7 @@ final class BudgetScenarioEvaluatorTest extends TestCase {
 		];
 
 		$result = $evaluator->evaluate(
-			baseBudgetLines: [],
-			ledgerGroups: $this->ledgerGroups(),
-			cashflowRecurringRows: [$this->recurringRow()],
+			actuals: ['baseBudgetLines' => [], 'ledgerGroups' => $this->ledgerGroups(), 'cashflowRecurringRows' => [$this->recurringRow()]],
 			modifiers: $modifiers,
 			fiscalYear: 2027
 		);
@@ -305,8 +295,8 @@ final class BudgetScenarioEvaluatorTest extends TestCase {
 		];
 		$modifiersReversed = array_reverse($modifiersInOneOrder);
 
-		$resultA = $evaluator->evaluate([], $ledgerGroups, [$this->recurringRow()], $modifiersInOneOrder, 2027);
-		$resultB = $evaluator->evaluate([], $ledgerGroups, [$this->recurringRow()], $modifiersReversed, 2027);
+		$resultA = $evaluator->evaluate(['baseBudgetLines' => [], 'ledgerGroups' => $ledgerGroups, 'cashflowRecurringRows' => [$this->recurringRow()]], $modifiersInOneOrder, 2027);
+		$resultB = $evaluator->evaluate(['baseBudgetLines' => [], 'ledgerGroups' => $ledgerGroups, 'cashflowRecurringRows' => [$this->recurringRow()]], $modifiersReversed, 2027);
 
 		$this->assertSame($resultA, $resultB);
 		$this->assertSame(-25000, $resultA['lg-hosting:2027-07']['delta']);
@@ -330,9 +320,7 @@ final class BudgetScenarioEvaluatorTest extends TestCase {
 		];
 
 		$result = $evaluator->evaluate(
-			baseBudgetLines: [],
-			ledgerGroups: $this->nestedLedgerGroups(),
-			cashflowRecurringRows: [$this->recurringRow()],
+			actuals: ['baseBudgetLines' => [], 'ledgerGroups' => $this->nestedLedgerGroups(), 'cashflowRecurringRows' => [$this->recurringRow()]],
 			modifiers: $modifiers,
 			fiscalYear: 2027
 		);
@@ -365,7 +353,7 @@ final class BudgetScenarioEvaluatorTest extends TestCase {
 			['modifierType' => 'RECURRING_END', 'targetRecurId' => 'rec-hosting', 'effectiveDate' => '2027-06-30'],
 		];
 
-		$evaluator->evaluate([], $this->ledgerGroups(), [$this->recurringRow()], $modifiers, 2027);
+		$evaluator->evaluate(['baseBudgetLines' => [], 'ledgerGroups' => $this->ledgerGroups(), 'cashflowRecurringRows' => [$this->recurringRow()]], $modifiers, 2027);
 
 		// Exactly 2 calls: the real (unmodified) row, and the hypothetical
 		// (capped) row — no third, independent computation.
@@ -400,7 +388,7 @@ final class BudgetScenarioEvaluatorTest extends TestCase {
 		$baseBudgetLinesBefore = var_export($baseBudgetLines, true);
 		$cashflowRecurringRowsBefore = var_export($cashflowRecurringRows, true);
 
-		$evaluator->evaluate($baseBudgetLines, $ledgerGroups, $cashflowRecurringRows, $modifiers, 2027);
+		$evaluator->evaluate(['baseBudgetLines' => $baseBudgetLines, 'ledgerGroups' => $ledgerGroups, 'cashflowRecurringRows' => $cashflowRecurringRows], $modifiers, 2027);
 
 		$this->assertSame($baseBudgetLinesBefore, var_export($baseBudgetLines, true));
 		$this->assertSame($cashflowRecurringRowsBefore, var_export($cashflowRecurringRows, true));
@@ -441,7 +429,7 @@ final class BudgetScenarioEvaluatorTest extends TestCase {
 			['modifierType' => 'RECURRING_END', 'targetRecurId' => 'rec-hosting', 'effectiveDate' => '2027-06-30'],
 		];
 
-		$result = $evaluator->evaluate([], $this->ledgerGroups(), [$this->recurringRow()], $modifiers, 2027);
+		$result = $evaluator->evaluate(['baseBudgetLines' => [], 'ledgerGroups' => $this->ledgerGroups(), 'cashflowRecurringRows' => [$this->recurringRow()]], $modifiers, 2027);
 
 		// June is still inside the capped window — unchanged.
 		$this->assertSame(0, $result['lg-hosting:2027-06']['delta']);
@@ -476,7 +464,7 @@ final class BudgetScenarioEvaluatorTest extends TestCase {
 			['modifierType' => 'RECURRING_END', 'targetRecurId' => 'rec-hosting', 'effectiveDate' => '2027-06-30'],
 		];
 
-		$result = $evaluator->evaluate([], $this->ledgerGroups(), [$cpiRow], $modifiers, 2027);
+		$result = $evaluator->evaluate(['baseBudgetLines' => [], 'ledgerGroups' => $this->ledgerGroups(), 'cashflowRecurringRows' => [$cpiRow]], $modifiers, 2027);
 
 		foreach (['2027-06', '2027-07', '2027-12'] as $month) {
 			$this->assertSame(

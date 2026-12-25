@@ -30,6 +30,7 @@ namespace OCA\Shillinq\Service\Sales;
 use DateTimeImmutable;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\QuickDraftInvoiceServiceInterface;
+use OCA\Shillinq\Service\PaymentTerm;
 use OCA\Shillinq\Service\RegisterLocation;
 use OCA\Shillinq\Util\ObjectIdentifier;
 use OCP\Security\ISecureRandom;
@@ -52,13 +53,6 @@ class QuickDraftInvoiceService implements QuickDraftInvoiceServiceInterface {
 	private const NUMBER_ATTEMPTS = 5;
 
 	/**
-	 * Payment term in days when the customer has none.
-	 *
-	 * @var int
-	 */
-	private const DEFAULT_TERM_DAYS = 30;
-
-	/**
 	 * Invoice type code (BT-3, UNTDID 1001): a commercial invoice.
 	 *
 	 * @var string
@@ -79,12 +73,14 @@ class QuickDraftInvoiceService implements QuickDraftInvoiceServiceInterface {
 	 * @param RegisterLocation        $registerLocation Where the register lives (slug + OpenRegister availability).
 	 * @param ISecureRandom          $random        The provisional number's suffix.
 	 * @param InvoiceParties         $parties       The seller and buyer fields an issued invoice states.
+	 * @param PaymentTerm            $paymentTerm   The default payment term for a customer without one.
 	 */
 	public function __construct(
 		private readonly ObjectServiceInterface $objectService,
 		private readonly RegisterLocation $registerLocation,
 		private readonly ISecureRandom $random,
 		private readonly InvoiceParties $parties,
+		private readonly PaymentTerm $paymentTerm,
 	) {
 	}//end __construct()
 
@@ -115,7 +111,7 @@ class QuickDraftInvoiceService implements QuickDraftInvoiceServiceInterface {
 		$customer    = $this->draftCustomer(administrationId: $administrationId, request: $request);
 		$invoiceDate = self::requiredInvoiceDate(request: $request);
 		$lines       = self::requiredLines(request: $request);
-		$dueDate     = self::dueDateFor(request: $request, invoiceDate: $invoiceDate, customer: $customer);
+		$dueDate     = $this->dueDateFor(request: $request, invoiceDate: $invoiceDate, customer: $customer);
 
 		$invoice = array_merge(
 			[
@@ -218,14 +214,32 @@ class QuickDraftInvoiceService implements QuickDraftInvoiceServiceInterface {
 	 *
 	 * @return string
 	 */
-	private static function dueDateFor(array $request, string $invoiceDate, array $customer): string {
+	private function dueDateFor(array $request, string $invoiceDate, array $customer): string {
 		$dueDate = trim((string)($request['dueDate'] ?? ''));
 		if (self::isDate(value: $dueDate) === false || $dueDate < $invoiceDate) {
-			$dueDate = self::addDays(date: $invoiceDate, days: self::termDays(terms: (string)($customer['paymentTerms'] ?? '')));
+			$dueDate = self::addDays(date: $invoiceDate, days: $this->customerTermDays(customer: $customer));
 		}
 
 		return $dueDate;
 	}//end dueDateFor()
+
+	/**
+	 * The customer's payment term in days: CustomerMaster.paymentTermDays (0 to
+	 * 365, as InvoiceGenerationService and InvoiceBatchService read it), else
+	 * the days in a free-form paymentTerms such as `net14`, else the default.
+	 *
+	 * @param array<string,mixed> $customer The customer.
+	 *
+	 * @return int
+	 */
+	private function customerTermDays(array $customer): int {
+		$days = $this->paymentTerm->validDays(value: ($customer['paymentTermDays'] ?? null));
+		if ($days !== null) {
+			return $days;
+		}
+
+		return $this->termDays(terms: (string)($customer['paymentTerms'] ?? ''));
+	}//end customerTermDays()
 
 	/**
 	 * The customer, by business key or id, only when it is the administration's.
@@ -466,7 +480,7 @@ class QuickDraftInvoiceService implements QuickDraftInvoiceServiceInterface {
 		$netCentsPerRate = [];
 		foreach ($lines as $line) {
 			$key = (string)$line['vatRate'];
-			$netCentsPerRate[$key] = (($netCentsPerRate[$key] ?? 0) + Cents::of(amount: $line['netAmount']));
+			$netCentsPerRate[$key] = (($netCentsPerRate[$key] ?? 0) + Cents::fromEuros(amount: $line['netAmount']));
 		}
 
 		$netCents = 0;
@@ -526,12 +540,12 @@ class QuickDraftInvoiceService implements QuickDraftInvoiceServiceInterface {
 	 *
 	 * @return int
 	 */
-	private static function termDays(string $terms): int {
+	private function termDays(string $terms): int {
 		if (preg_match('/(\d+)/', $terms, $match) === 1) {
 			return (int)$match[1];
 		}
 
-		return self::DEFAULT_TERM_DAYS;
+		return $this->paymentTerm->defaultDays();
 	}//end termDays()
 
 	/**

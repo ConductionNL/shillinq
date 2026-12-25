@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * Copyright (C) 2026 Conduction B.V.
  *
@@ -74,7 +74,9 @@ describe('BudgetLinesEditor loading', () => {
 
 	it('shows the refusal when the budgets cannot be loaded', async () => {
 		const vm = editor()
-		loadMultiYear.mockRejectedValueOnce({ response: { data: { message: 'denied' } } })
+		loadMultiYear.mockRejectedValueOnce({
+			response: { data: { message: 'denied' } },
+		})
 		await vm.loadBudgets()
 		expect(vm.message).toBe('denied')
 
@@ -84,7 +86,11 @@ describe('BudgetLinesEditor loading', () => {
 	})
 
 	it('clears the drafts and rows and reads nothing without a chosen budget', async () => {
-		const vm = editor({ annualBudgetId: '', drafts: { '0-0': '1' }, rows: [{ x: 1 }] })
+		const vm = editor({
+			annualBudgetId: '',
+			drafts: { '0-0': '1' },
+			rows: [{ x: 1 }],
+		})
 		await vm.load()
 		expect(loadBudgetLines).not.toHaveBeenCalled()
 		expect(vm.drafts).toEqual({})
@@ -106,7 +112,9 @@ describe('BudgetLinesEditor loading', () => {
 
 	it('shows the refusal when the budget rows cannot be loaded', async () => {
 		const vm = editor()
-		loadBudgetLines.mockRejectedValueOnce({ response: { data: { message: 'gone' } } })
+		loadBudgetLines.mockRejectedValueOnce({
+			response: { data: { message: 'gone' } },
+		})
 		await vm.load()
 		expect(vm.message).toBe('gone')
 
@@ -151,7 +159,11 @@ describe('BudgetLinesEditor keyboard navigation', () => {
 		const focus = vi.fn()
 		const vm = editor({ rows: [{ months: [0, 0, 0] }] })
 		vm.$refs = { 'cell-0-1': [{ focus }] }
-		const event = keyEvent('ArrowRight', { selectionStart: 1, selectionEnd: 1, value: '9' })
+		const event = keyEvent('ArrowRight', {
+			selectionStart: 1,
+			selectionEnd: 1,
+			value: '9',
+		})
 		await vm.onKey(event, 0, 0)
 		expect(event.preventDefault).toHaveBeenCalled()
 		expect(focus).toHaveBeenCalled()
@@ -187,7 +199,9 @@ describe('BudgetLinesEditor helpers', () => {
 		const vm = editor()
 		const labels = BudgetLinesEditor.computed.monthLabels.call(vm)
 		expect(labels).toHaveLength(12)
-		expect(labels.every((label) => typeof label === 'string' && label.length > 0)).toBe(true)
+		expect(
+			labels.every((label) => typeof label === 'string' && label.length > 0),
+		).toBe(true)
 	})
 
 	it('opens the spread form with the row total as euros', () => {
