@@ -370,4 +370,24 @@ final class PostingPathDeclarationsTest extends TestCase {
 
 		return false;
 	}//end acceptsArray()
+
+	/**
+	 * The invoice postings take the booking journal: an issued ARInvoice
+	 * (task 8.3c3d2) and a posted APInvoice (task 8.4b2).
+	 *
+	 * @return void
+	 */
+	public function testInvoicePostingsBookThroughTheJournal(): void {
+		$transitions = $this->transitions();
+		$paths       = [];
+		foreach (['APInvoice.post', 'ARInvoice.issue'] as $key) {
+			foreach ($this->actions($transitions[$key]) as $action) {
+				if (str_ends_with((string)($action['action'] ?? ''), 'MaterialiseGlTransactionAction') === true) {
+					$paths[$key] = (string)($action['actionParameters']['booking'] ?? '');
+				}
+			}
+		}
+
+		self::assertSame(['APInvoice.post' => 'journal', 'ARInvoice.issue' => 'journal'], $paths);
+	}//end testInvoicePostingsBookThroughTheJournal()
 }//end class
