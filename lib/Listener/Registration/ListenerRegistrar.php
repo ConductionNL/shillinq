@@ -294,8 +294,10 @@ final class ListenerRegistrar {
 	 */
 	public function register(IRegistrationContext $context): void {
 		$this->registerSearchAndTemplateListeners(context: $context);
+		$this->registerPairedAndControlListeners(context: $context);
 		$this->registerPageAndInvoiceListeners(context: $context);
 		$this->registerPaymentAndPipelinqListeners(context: $context);
+		$this->registerPosAndCommitmentListeners(context: $context);
 		$this->registerContractAndGuardListeners(context: $context);
 	}//end register()
 
@@ -335,7 +337,16 @@ final class ListenerRegistrar {
 			event: OfferHelperAgentTemplate::EVENT,
 			listener: OfferHelperAgentTemplate::class
 		);
+	}//end registerSearchAndTemplateListeners()
 
+	/**
+	 * Register the paired listeners, the control registrations and the invoice lock listeners.
+	 *
+	 * @param IRegistrationContext $context The registration context
+	 *
+	 * @return void
+	 */
+	private function registerPairedAndControlListeners(IRegistrationContext $context): void {
 		self::registerPairs(context: $context, pairs: self::INVENTORY_AND_MATCHING);
 
 		self::registerPairs(context: $context, pairs: self::LEDGER_AND_INTEGRIQ);
@@ -360,7 +371,7 @@ final class ListenerRegistrar {
 		(new PaymentControlsRegistration())->register(context: $context);
 
 		(new ReportingRegistration())->register(context: $context);
-	}//end registerSearchAndTemplateListeners()
+	}//end registerPairedAndControlListeners()
 
 	/**
 	 * Register the page preference and invoice source listeners.
@@ -390,17 +401,29 @@ final class ListenerRegistrar {
 		// An approved payment run is immutable; approval stamps the digest the export checks.
 		(new PaymentRunLockRegistration())->register(context: $context);
 
-		// REQ-ECM-001: an expense category is refused on save when its account
-		// is not an expense account of its administration's chart. Categories
-		// are written straight into OpenRegister, so the pre-save veto is the
-		// only place the rule can run.
+		$this->registerExpenseCategoryVeto(context: $context);
+	}//end registerPageAndInvoiceListeners()
+
+	/**
+	 * Register the expense category account veto on both pre-save events.
+	 *
+	 * REQ-ECM-001: an expense category is refused on save when its account
+	 * is not an expense account of its administration's chart. Categories
+	 * are written straight into OpenRegister, so the pre-save veto is the
+	 * only place the rule can run.
+	 *
+	 * @param IRegistrationContext $context The registration context
+	 *
+	 * @return void
+	 */
+	private function registerExpenseCategoryVeto(IRegistrationContext $context): void {
 		foreach (['OCA\\OpenRegister\\Event\\ObjectCreatingEvent', 'OCA\\OpenRegister\\Event\\ObjectUpdatingEvent'] as $preSaveEvent) {
 			$context->registerEventListener(
 				event: $preSaveEvent,
 				listener: ExpenseCategoryAccountListener::class
 			);
 		}
-	}//end registerPageAndInvoiceListeners()
+	}//end registerExpenseCategoryVeto()
 
 	/**
 	 * Register the payment block and pipelinq-dispatched listeners.
@@ -446,6 +469,16 @@ final class ListenerRegistrar {
 			);
 		}
 
+	}//end registerPaymentAndPipelinqListeners()
+
+	/**
+	 * Register the pipelinq POS stock listener and the commitment materialisation listener.
+	 *
+	 * @param IRegistrationContext $context The registration context
+	 *
+	 * @return void
+	 */
+	private function registerPosAndCommitmentListeners(IRegistrationContext $context): void {
 		// Change inventory-pos-decrement (shillinq#504) — consume pipelinq's
 		// cross-app OCA\Pipelinq\Event\PosStockMovedEvent (nl.pipelinq.pos.stock.moved),
 		// the companion producer event pipelinq emits from its POS-sale settle
@@ -482,7 +515,7 @@ final class ListenerRegistrar {
 			event: ObjectCreatedEvent::class,
 			listener: CommitmentMaterialisationListener::class
 		);
-	}//end registerPaymentAndPipelinqListeners()
+	}//end registerPosAndCommitmentListeners()
 
 	/**
 	 * Register the contract listeners and the guard-tag and validation registrations.

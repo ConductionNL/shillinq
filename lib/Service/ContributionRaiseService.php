@@ -224,10 +224,12 @@ final class ContributionRaiseService implements ContributionRaiseServiceInterfac
 			$this->validator->validate(request: $probe, existing: $run['existing']);
 
 			$written = $this->writeRaised(
-				charge: $charge,
-				party: ['customerMasterId' => $customerId, 'beneficiary' => $beneficiary, 'key' => $key],
-				pair: ['amount' => $amount, 'probe' => $probe],
-				state: ['run' => &$run, 'invoiceId' => &$invoiceId],
+				job: [
+					'charge' => $charge,
+					'party' => ['customerMasterId' => $customerId, 'beneficiary' => $beneficiary, 'key' => $key],
+					'pair' => ['amount' => $amount, 'probe' => $probe],
+					'state' => ['run' => &$run, 'invoiceId' => &$invoiceId],
+				],
 			);
 			$invoice   = $written['invoice'];
 			$requestId = $written['requestId'];
@@ -251,38 +253,56 @@ final class ContributionRaiseService implements ContributionRaiseServiceInterfac
 	/**
 	 * Write the invoice and the payment request for one checked recipient.
 	 *
-	 * @param array<string, mixed> $charge The normalised charge.
-	 * @param array<string, mixed> $party The customerMasterId, beneficiary and beneficiary key.
-	 * @param array<string, mixed> $pair The net amount and the already validated request.
-	 * @param array<string, mixed> $state The run state and the invoice id; both are grown here, so a failure still names the invoice.
+	 * @param array<string, mixed> $job The charge, the party (customerMasterId, beneficiary and key), the pair (net amount and validated request) and the state (run and invoice id; both are grown here, so a failure still names the invoice).
 	 *
 	 * @return array<string, mixed> The written invoice and the request id.
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-contribution-vat-rate/specs/school-contributions/spec.md (REQ-SCON-015)
 	 */
-	private function writeRaised(array $charge, array $party, array $pair, array $state): array {
-		$run = &$state['run'];
-		$recipient = ['customerMasterId' => $party['customerMasterId'], 'beneficiary' => $party['beneficiary']];
-
-		$run['sequence']++;
-		$invoice = $this->builder->buildInvoice(
-			charge: $charge,
-			amount: $pair['amount'],
-			recipient: $recipient,
-			batch: ['id' => (string)$run['batchId'], 'sequence' => $run['sequence']],
-		);
-		$state['invoiceId'] = $this->save(object: $invoice, schema: 'ARInvoice');
-
-		$request = $pair['probe'];
-		$request['invoiceReference'] = $state['invoiceId'];
-		$requestId = $this->save(object: $request, schema: 'PaymentRequest');
-		$this->storePaymentLink(request: $request, requestId: $requestId);
-
-		$run['taken'][$party['key']] = $requestId;
-		$run['existing'][] = $request + ['id' => $requestId];
+	private function writeRaised(array $job): array {
+		$invoice   = $this->writeInvoice(job: $job);
+		$requestId = $this->writeRequest(job: $job);
 
 		return ['invoice' => $invoice, 'requestId' => $requestId];
 	}//end writeRaised()
+
+	/**
+	 * Write the invoice of a checked recipient and remember its id in the state.
+	 *
+	 * @param array<string, mixed> $job The job described on writeRaised().
+	 *
+	 * @return array<string, mixed> The written invoice.
+	 */
+	private function writeInvoice(array $job): array {
+		$run       = &$job['state']['run'];
+		$recipient = ['customerMasterId' => $job['party']['customerMasterId'], 'beneficiary' => $job['party']['beneficiary']];
+		$batch     = ['id' => (string)$run['batchId'], 'sequence' => ++$run['sequence']];
+
+		$invoice = $this->builder->buildInvoice(charge: $job['charge'], amount: $job['pair']['amount'], recipient: $recipient, batch: $batch);
+		$job['state']['invoiceId'] = $this->save(object: $invoice, schema: 'ARInvoice');
+
+		return $invoice;
+	}//end writeInvoice()
+
+	/**
+	 * Write the payment request of the invoice just written and record it in the run.
+	 *
+	 * @param array<string, mixed> $job The job described on writeRaised().
+	 *
+	 * @return string The request id.
+	 */
+	private function writeRequest(array $job): string {
+		$run     = &$job['state']['run'];
+		$request = $job['pair']['probe'];
+		$request['invoiceReference'] = $job['state']['invoiceId'];
+		$requestId = $this->save(object: $request, schema: 'PaymentRequest');
+		$this->storePaymentLink(request: $request, requestId: $requestId);
+
+		$run['taken'][$job['party']['key']] = $requestId;
+		$run['existing'][] = $request + ['id' => $requestId];
+
+		return $requestId;
+	}//end writeRequest()
 
 	/**
 	 * A failed result, naming the invoice when one was already written so an

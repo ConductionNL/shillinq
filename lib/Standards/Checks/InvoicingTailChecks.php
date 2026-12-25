@@ -144,13 +144,22 @@ final class InvoicingTailChecks implements CheckProvider {
 		return [
 			'ARInvoice' => array_merge(
 				self::headerPresenceChecks(),
+				self::headerPartyChecks(),
 				self::linePresenceChecks(),
 				self::breakdownPresenceChecks(),
 				self::documentTotalChecks(),
+				self::documentAllowanceChecks(),
+				self::documentPaymentChecks(),
 				self::decimalFormatChecks(),
+				self::itemDecimalFormatChecks(),
 				self::codingChecks(),
 				self::vatCategoryChecks(),
+				self::vatZeroRatedChecks(),
+				self::vatExemptChecks(),
 				self::vatSpecialCategoryChecks(),
+				self::vatIntraCommunityChecks(),
+				self::vatExportChecks(),
+				self::vatNotSubjectChecks(),
 				self::vatDirectiveChecks()
 			),
 		];
@@ -178,6 +187,16 @@ final class InvoicingTailChecks implements CheckProvider {
 			'en16931-br-06' => static fn (array $o): bool => self::present($o, 'sellerName'),
 			// BR-07: Buyer name (BT-44).
 			'en16931-br-07' => static fn (array $o): bool => self::present($o, 'buyerName'),
+		];
+	}//end headerPresenceChecks()
+
+	/**
+	 * EN 16931 invoice header seller and buyer address and amount presence (BR-08..10/12..14/16).
+	 *
+	 * @return array<string, callable>
+	 */
+	private static function headerPartyChecks(): array {
+		return [
 			// BR-08: Seller postal address (BG-5).
 			'en16931-br-08' => static fn (array $o): bool => self::present($o, 'sellerAddress'),
 			// BR-09: Seller country code (BT-40) within the seller address.
@@ -193,7 +212,7 @@ final class InvoicingTailChecks implements CheckProvider {
 			// BR-16: at least one Invoice line (BG-25).
 			'en16931-br-16' => static fn (array $o): bool => self::lines($o) !== [],
 		];
-	}//end headerPresenceChecks()
+	}//end headerPartyChecks()
 
 	/**
 	 * EN 16931 invoice-line BT-level presence (BR-21..26).
@@ -240,6 +259,16 @@ final class InvoicingTailChecks implements CheckProvider {
 				self::numericVal($o, 'chargesTotal'),
 				self::sumItems(self::items($o, 'charges'), 'amount')
 			),
+		];
+	}//end documentTotalChecks()
+
+	/**
+	 * EN 16931 document net and VAT total calculation rules (BR-CO-13/14/17/18).
+	 *
+	 * @return array<string, callable>
+	 */
+	private static function documentAllowanceChecks(): array {
+		return [
 			// BR-CO-13: total without VAT = Σ lines - allowances + charges.
 			'en16931-br-co-13' => static fn (array $o): bool => self::centsEqual(
 				self::numericVal($o, 'netAmount'),
@@ -254,6 +283,16 @@ final class InvoicingTailChecks implements CheckProvider {
 			'en16931-br-co-17' => static fn (array $o): bool => self::allBreakdownTaxComputed($o),
 			// BR-CO-18: at least one VAT breakdown group (BG-23).
 			'en16931-br-co-18' => static fn (array $o): bool => self::vatBreakdown($o) !== [],
+		];
+	}//end documentAllowanceChecks()
+
+	/**
+	 * EN 16931 payment due and seller identification rules (BR-CO-25/26).
+	 *
+	 * @return array<string, callable>
+	 */
+	private static function documentPaymentChecks(): array {
+		return [
 			// (BR-CO-19 / BR-CO-20 dropped: their predicates reduced to tautologies
 			// — !A || A and an unconditional return true — flagged structurally
 			// vacuous by the workflow verify stage.)
@@ -264,7 +303,7 @@ final class InvoicingTailChecks implements CheckProvider {
 			'en16931-br-co-26' => static fn (array $o): bool => (self::present($o, 'sellerIdentifier')
 				|| self::present($o, 'sellerTaxRegId') || self::present($o, 'sellerVatId')),
 		];
-	}//end documentTotalChecks()
+	}//end documentPaymentChecks()
 
 	/**
 	 * EN 16931 two-decimal money format rules (BR-DEC-*).
@@ -280,6 +319,16 @@ final class InvoicingTailChecks implements CheckProvider {
 			'en16931-br-dec-12' => static fn (array $o): bool => self::maxDecimals($o['netAmount'] ?? null, 2),
 			'en16931-br-dec-13' => static fn (array $o): bool => self::maxDecimals($o['vatAmount'] ?? null, 2),
 			'en16931-br-dec-14' => static fn (array $o): bool => self::maxDecimals($o['grossAmount'] ?? null, 2),
+		];
+	}//end decimalFormatChecks()
+
+	/**
+	 * EN 16931 allowance, charge, breakdown and line two-decimal rules (BR-DEC-01..28).
+	 *
+	 * @return array<string, callable>
+	 */
+	private static function itemDecimalFormatChecks(): array {
+		return [
 			'en16931-br-dec-01' => static fn (array $o): bool => self::itemsMaxDecimals(self::items($o, 'allowances'), 'amount'),
 			'en16931-br-dec-02' => static fn (array $o): bool => self::itemsMaxDecimals(self::items($o, 'allowances'), 'baseAmount'),
 			'en16931-br-dec-05' => static fn (array $o): bool => self::itemsMaxDecimals(self::items($o, 'charges'), 'amount'),
@@ -292,7 +341,7 @@ final class InvoicingTailChecks implements CheckProvider {
 			'en16931-br-dec-27' => static fn (array $o): bool => self::lineItemsMaxDecimals($o, 'lineCharges', 'amount'),
 			'en16931-br-dec-28' => static fn (array $o): bool => self::lineItemsMaxDecimals($o, 'lineCharges', 'baseAmount'),
 		];
-	}//end decimalFormatChecks()
+	}//end itemDecimalFormatChecks()
 
 	/**
 	 * EN 16931 card security, item identifier scheme and currency coding rules.
@@ -335,7 +384,16 @@ final class InvoicingTailChecks implements CheckProvider {
 			'en16931-br-s-08' => static fn (array $o): bool => self::breakdownTaxableReconciles($o, 'S'),
 			'en16931-br-s-09' => static fn (array $o): bool => self::breakdownTaxByRate($o, 'S'),
 			'en16931-br-s-10' => static fn (array $o): bool => self::breakdownNoExemptionReason($o, 'S'),
+		];
+	}//end vatCategoryChecks()
 
+	/**
+	 * EN 16931 zero rated ('Z') VAT category rules.
+	 *
+	 * @return array<string, callable>
+	 */
+	private static function vatZeroRatedChecks(): array {
+		return [
 			// Zero rated ('Z').
 			'en16931-br-z-02' => static fn (array $o): bool => self::sellerVatWhenCategory($o, 'Z'),
 			'en16931-br-z-03' => static fn (array $o): bool => self::sellerVatWhenUsed($o, self::anyCollectionCategory(self::items($o, 'allowances'), 'Z')),
@@ -346,7 +404,16 @@ final class InvoicingTailChecks implements CheckProvider {
 			'en16931-br-z-08' => static fn (array $o): bool => self::breakdownTaxableReconciles($o, 'Z'),
 			'en16931-br-z-09' => static fn (array $o): bool => self::breakdownTaxZero($o, 'Z'),
 			'en16931-br-z-10' => static fn (array $o): bool => self::breakdownNoExemptionReason($o, 'Z'),
+		];
+	}//end vatZeroRatedChecks()
 
+	/**
+	 * EN 16931 exempt ('E') VAT category rules.
+	 *
+	 * @return array<string, callable>
+	 */
+	private static function vatExemptChecks(): array {
+		return [
 			// Exempt from VAT ('E').
 			'en16931-br-e-02' => static fn (array $o): bool => self::sellerVatWhenCategory($o, 'E'),
 			'en16931-br-e-03' => static fn (array $o): bool => self::sellerVatWhenUsed($o, self::anyCollectionCategory(self::items($o, 'allowances'), 'E')),
@@ -358,7 +425,7 @@ final class InvoicingTailChecks implements CheckProvider {
 			'en16931-br-e-09' => static fn (array $o): bool => self::breakdownTaxZero($o, 'E'),
 			'en16931-br-e-10' => static fn (array $o): bool => self::breakdownHasExemptionReason($o, 'E'),
 		];
-	}//end vatCategoryChecks()
+	}//end vatExemptChecks()
 
 	/**
 	 * EN 16931 reverse charge, intra-community, export and other-category rules.
@@ -377,7 +444,16 @@ final class InvoicingTailChecks implements CheckProvider {
 			'en16931-br-ae-08' => static fn (array $o): bool => self::breakdownTaxableReconciles($o, 'AE'),
 			'en16931-br-ae-09' => static fn (array $o): bool => self::breakdownTaxZero($o, 'AE'),
 			'en16931-br-ae-10' => static fn (array $o): bool => self::breakdownHasExemptionReason($o, 'AE'),
+		];
+	}//end vatSpecialCategoryChecks()
 
+	/**
+	 * EN 16931 intra-community supply ('K') rules.
+	 *
+	 * @return array<string, callable>
+	 */
+	private static function vatIntraCommunityChecks(): array {
+		return [
 			// Intra-community supply ('K').
 			'en16931-br-ic-02' => static fn (array $o): bool => self::intraCommunityPartiesIdentified($o),
 			'en16931-br-ic-03' => static fn (array $o): bool => self::sellerVatWhenUsed($o, self::anyCollectionCategory(self::items($o, 'allowances'), 'K')),
@@ -388,7 +464,16 @@ final class InvoicingTailChecks implements CheckProvider {
 			'en16931-br-ic-08' => static fn (array $o): bool => self::breakdownTaxableReconciles($o, 'K'),
 			'en16931-br-ic-09' => static fn (array $o): bool => self::breakdownTaxZero($o, 'K'),
 			'en16931-br-ic-10' => static fn (array $o): bool => self::breakdownHasExemptionReason($o, 'K'),
+		];
+	}//end vatIntraCommunityChecks()
 
+	/**
+	 * EN 16931 export outside the EU ('G') rules.
+	 *
+	 * @return array<string, callable>
+	 */
+	private static function vatExportChecks(): array {
+		return [
 			// Export outside the EU ('G').
 			'en16931-br-g-02' => static fn (array $o): bool => self::sellerVatWhenCategory($o, 'G'),
 			'en16931-br-g-03' => static fn (array $o): bool => self::sellerVatWhenUsed($o, self::anyCollectionCategory(self::items($o, 'allowances'), 'G')),
@@ -399,7 +484,16 @@ final class InvoicingTailChecks implements CheckProvider {
 			'en16931-br-g-08' => static fn (array $o): bool => self::breakdownTaxableReconciles($o, 'G'),
 			'en16931-br-g-09' => static fn (array $o): bool => self::breakdownTaxZero($o, 'G'),
 			'en16931-br-g-10' => static fn (array $o): bool => self::breakdownHasExemptionReason($o, 'G'),
+		];
+	}//end vatExportChecks()
 
+	/**
+	 * EN 16931 not subject to VAT ('O') rules.
+	 *
+	 * @return array<string, callable>
+	 */
+	private static function vatNotSubjectChecks(): array {
+		return [
 			// Not subject to VAT ('O').
 			'en16931-br-o-02' => static fn (array $o): bool => self::sellerVatAbsentWhenCategory($o, 'O'),
 			'en16931-br-o-03' => static fn (array $o): bool => self::sellerVatAbsentWhenUsed($o, self::anyCollectionCategory(self::items($o, 'allowances'), 'O')),
@@ -411,7 +505,7 @@ final class InvoicingTailChecks implements CheckProvider {
 			'en16931-br-o-09' => static fn (array $o): bool => self::breakdownTaxZero($o, 'O'),
 			'en16931-br-o-10' => static fn (array $o): bool => self::breakdownHasExemptionReason($o, 'O'),
 		];
-	}//end vatSpecialCategoryChecks()
+	}//end vatNotSubjectChecks()
 
 	/**
 	 * EN 16931 VAT breakdown presence and first structural predicates (BR-45..48, BR-CO-03/04/09).

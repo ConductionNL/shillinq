@@ -365,22 +365,10 @@ class InventoryMobileScannerService implements InventoryMobileScannerServiceInte
 
 		try {
 			$this->applyMutation(scope: $scope, op: $op);
-
-			$this->recordSyncBatch(
-				scope: $scope,
-				entry: ['op' => $op, 'status' => 'accepted', 'rejectionReason' => null],
-			);
+			$this->recordSyncBatch(scope: $scope, entry: ['op' => $op, 'status' => 'accepted', 'rejectionReason' => null]);
 		} catch (\Throwable $e) {
-			$this->logger->error(
-				'Shillinq mobile scanner: mutation failed',
-				['exception' => $e->getMessage(), 'transactionId' => $transactionId]
-			);
-			return [
-				'transactionId' => $transactionId,
-				'status' => 'rejected_validation',
-				'reason' => 'mutation failed: ' . $e->getMessage(),
-			];
-		}//end try
+			return $this->mutationFailed(transactionId: $transactionId, error: $e);
+		}
 
 		return [
 			'transactionId' => $transactionId,
@@ -388,6 +376,26 @@ class InventoryMobileScannerService implements InventoryMobileScannerServiceInte
 			'serverAckedAt' => $scope->serverTimestamp,
 		];
 	}//end acceptOperation()
+
+	/**
+	 * Log a failed mutation and answer the rejected ACK.
+	 *
+	 * @param string     $transactionId The client transaction id.
+	 * @param \Throwable $error         What went wrong.
+	 *
+	 * @return array<string,mixed> The rejected ACK.
+	 */
+	private function mutationFailed(string $transactionId, \Throwable $error): array {
+		$this->logger->error(
+			'Shillinq mobile scanner: mutation failed',
+			['exception' => $error->getMessage(), 'transactionId' => $transactionId]
+		);
+		return [
+			'transactionId' => $transactionId,
+			'status' => 'rejected_validation',
+			'reason' => 'mutation failed: ' . $error->getMessage(),
+		];
+	}//end mutationFailed()
 
 	/**
 	 * Validate the shape of a single client operation.
