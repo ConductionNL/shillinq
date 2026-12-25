@@ -173,6 +173,31 @@ final class VatCodeTableTest extends TestCase {
 	}
 
 	/**
+	 * A tariff whose code exists but is not linked yet is refused, naming that code.
+	 *
+	 * @return void
+	 */
+	public function testAnUnlinkedTariffIsRefusedNamingTheUnlinkedCode(): void {
+		$table = VatCodeTable::fromObjects(self::seeded());
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('No linked VAT code applies tariff "high" for output: VAT code high-sales is not linked to a VAT ledger yet.');
+
+		VatCodeTable::codeFor($table['codes'], ['tariffCode' => 'high', 'direction' => 'output'], $table['pending']);
+	}
+
+	/**
+	 * The unlinked codes are listed with their tariff and direction.
+	 *
+	 * @return void
+	 */
+	public function testPendingCodesCarryTheirTariffAndDirection(): void {
+		$pending = VatCodeTable::fromObjects(self::seeded())['pending'];
+
+		$this->assertSame(['tariffCode' => 'high', 'direction' => 'output'], $pending['high-sales']);
+	}
+
+	/**
 	 * A tariff with two codes in one direction is refused, naming both.
 	 *
 	 * @return void

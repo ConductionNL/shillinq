@@ -41,9 +41,11 @@ final class VatCodeTable {
 	/**
 	 * Build the table from VatCode objects.
 	 *
+	 * The answer holds the bookable codes, the unlinked ones, and the tariff and direction of each unlinked one.
+	 *
 	 * @param array<int,array<string,mixed>> $objects VatCode objects, defaults first.
 	 *
-	 * @return array{codes:array<string,array<string,mixed>>,unlinked:list<string>} The bookable codes and the unlinked ones.
+	 * @return array{codes:array<string,array<string,mixed>>,unlinked:list<string>,pending:array<string,array{tariffCode:string,direction:string}>}
 	 *
 	 * @spec openspec/changes/ledger-booking-types/specs/bookkeeping-journal-entries/spec.md
 	 */
@@ -53,7 +55,7 @@ final class VatCodeTable {
 			$table = self::add(table: $table, object: $object);
 		}
 
-		return ['codes' => $table['codes'], 'unlinked' => array_keys(array: $table['unlinked'])];
+		return ['codes' => $table['codes'], 'unlinked' => array_keys(array: $table['unlinked']), 'pending' => $table['unlinked']];
 	}//end fromObjects()
 
 	/**
@@ -61,8 +63,9 @@ final class VatCodeTable {
 	 *
 	 * A code with direction `none` books no VAT and applies in either direction.
 	 *
-	 * @param array<string,array<string,mixed>>          $codes The linked codes, as fromObjects answers them under `codes`.
-	 * @param array{tariffCode:string,direction:string} $use   The tariff and `output` (sales) or `input` (purchases).
+	 * @param array<string,array<string,mixed>>          $codes   The linked codes, as fromObjects answers them under `codes`.
+	 * @param array{tariffCode:string,direction:string} $use     The tariff and `output` (sales) or `input` (purchases).
+	 * @param array<string,array<string,mixed>>          $pending The unlinked codes, as fromObjects answers them under `pending`.
 	 *
 	 * @return string The VAT code.
 	 *
@@ -70,20 +73,39 @@ final class VatCodeTable {
 	 *
 	 * @spec openspec/changes/ledger-booking-types/specs/bookkeeping-journal-entries/spec.md
 	 */
-	public static function codeFor(array $codes, array $use): string {
+	public static function codeFor(array $codes, array $use, array $pending = []): string {
 		$matching = array_keys(array: array_filter(array: $codes, callback: static fn (array $entry): bool => self::applies(entry: $entry, use: $use)));
 		if (count($matching) === 1) {
 			return (string) $matching[0];
 		}
 
 		if ($matching === []) {
-			throw new InvalidArgumentException(message: sprintf('No linked VAT code applies tariff "%s" for %s.', $use['tariffCode'], $use['direction']));
+			throw new InvalidArgumentException(message: self::noLinkedCode(use: $use, pending: $pending));
 		}
 
 		$listed  = implode(separator: ', ', array: $matching);
 		$message = sprintf('Tariff "%s" has more than one %s VAT code (%s): name the code on the line.', $use['tariffCode'], $use['direction'], $listed);
 		throw new InvalidArgumentException(message: $message);
 	}//end codeFor()
+
+	/**
+	 * The refusal for a tariff no linked code applies: it names the code that would apply once linked, when there is one.
+	 *
+	 * @param array{tariffCode:string,direction:string} $use     The tariff and direction.
+	 * @param array<string,array<string,mixed>>          $pending The unlinked codes with their tariff and direction.
+	 *
+	 * @return string The message.
+	 */
+	private static function noLinkedCode(array $use, array $pending): string {
+		$unlinked = array_keys(array: array_filter(array: $pending, callback: static fn (array $entry): bool => self::applies(entry: $entry, use: $use)));
+		if ($unlinked === []) {
+			return sprintf('No linked VAT code applies tariff "%s" for %s.', $use['tariffCode'], $use['direction']);
+		}
+
+		$listed = implode(separator: ', ', array: $unlinked);
+		$format = 'No linked VAT code applies tariff "%s" for %s: VAT code %s is not linked to a VAT ledger yet.';
+		return sprintf($format, $use['tariffCode'], $use['direction'], $listed);
+	}//end noLinkedCode()
 
 	/**
 	 * Whether a code applies a tariff in a direction.
@@ -114,7 +136,7 @@ final class VatCodeTable {
 		}
 
 		if (self::isLinked(object: $object) === false) {
-			$table['unlinked'][$code] = true;
+			$table['unlinked'][$code] = ['tariffCode' => (string) ($object['tariffCode'] ?? ''), 'direction' => (string) ($object['direction'] ?? 'none')];
 			return $table;
 		}
 

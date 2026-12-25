@@ -244,7 +244,8 @@ final class SalesInvoiceBooking {
 			return [];
 		}
 
-		$code = VatCodeTable::codeFor(codes: (array) $this->context['codes'], use: ['tariffCode' => $tariff, 'direction' => 'output']);
+		$use  = ['tariffCode' => $tariff, 'direction' => 'output'];
+		$code = VatCodeTable::codeFor(codes: (array) $this->context['codes'], use: $use, pending: (array) ($this->context['pending'] ?? []));
 
 		return ['vatCode' => $code, 'tariff' => $tariff, 'vatRate' => $rate];
 	}//end codeOf()
