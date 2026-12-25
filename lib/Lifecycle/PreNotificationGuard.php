@@ -88,8 +88,7 @@ class PreNotificationGuard {
 			}
 
 			return $this->leadSufficient(
-				collection: $collection,
-				preNotification: $preNotification,
+				records: ['collection' => $collection, 'preNotification' => $preNotification],
 				required: $this->requiredDays(preNotification: $preNotification, override: $requiredDays)
 			);
 		} catch (\Throwable $e) {
@@ -108,13 +107,14 @@ class PreNotificationGuard {
 	 * only as an invoice line: the invoice issue date governs the contractual
 	 * lead (REQ-SDD-003 scenario 2).
 	 *
-	 * @param array<string,mixed> $collection      The collection.
-	 * @param array<string,mixed> $preNotification The pre-notification.
-	 * @param int                 $required        Required lead days.
+	 * @param array{collection: array<string,mixed>, preNotification: array<string,mixed>} $records The collection and its pre-notification.
+	 * @param int                                                                           $required Required lead days.
 	 *
 	 * @return bool True when the lead time suffices.
 	 */
-	private function leadSufficient(array $collection, array $preNotification, int $required): bool {
+	private function leadSufficient(array $records, int $required): bool {
+		$collection      = $records['collection'];
+		$preNotification = $records['preNotification'];
 		$sentAt = (string)($preNotification['sentAt'] ?? '');
 		$dueRaw = (string)($collection['requestedCollectionDate'] ?? '');
 		if ($dueRaw === '' || $sentAt === '') {

@@ -758,21 +758,13 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 	 * @return array<string,mixed> The lines, VAT groups, reverse-charge totals, private VAT, input VAT and stamper.
 	 */
 	private function apInvoiceRows(array $invoice, string $label): array {
-		$vat  = $this->vatStamper();
-		$rows = (new PurchaseCostRows(
-			vat: $vat,
-			shares: new DeductibleShareSplitter(
-				objectService: $this->objectService,
-				register: $this->register(),
-				administrationId: (string)($invoice['administrationId'] ?? '')
-			)
-		))->collect(invoiceLines: (array)($invoice['lines'] ?? []), label: $label);
+		$vat    = $this->vatStamper();
+		$admin  = (string)($invoice['administrationId'] ?? '');
+		$shares = new DeductibleShareSplitter(objectService: $this->objectService, register: $this->register(), administrationId: $admin);
+		$rows   = (new PurchaseCostRows(vat: $vat, shares: $shares))->collect(invoiceLines: (array)($invoice['lines'] ?? []), label: $label);
 
 		// Input VAT per tariff, in box 5b (REQ-VBTW-004), less the VAT booked on private shares.
-		return [
-			'lines' => $rows['lines'],
-			'groups' => $rows['groups'],
-			'reverse' => $rows['reverse'],
+		return array_diff_key($rows, ['privateVat' => true]) + [
 			'inputVat' => ($this->cents(amount: ($invoice['taxAmount'] ?? 0)) - $rows['privateVat']),
 			'vat' => $vat,
 		];
