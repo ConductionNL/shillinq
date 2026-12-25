@@ -56,12 +56,12 @@ final class SignedContractBillingJobTest extends TestCase {
 		);
 
 		$job = new SignedContractBillingJob(
+			$biller,
 			$this->createMock(ITimeFactory::class),
 			$this->createMock(IUserSession::class),
 			$this->createMock(IUserManager::class),
 			$this->createMock(OrganisationService::class),
-			new NullLogger(),
-			$biller
+			new NullLogger()
 		);
 		$job->runForTest(new DeferredListenerContext(userId: 'alice', orgUuid: null, entries: [['uuid' => 'a'], ['uuid' => 'b'], []]));
 

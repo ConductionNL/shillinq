@@ -21,7 +21,7 @@
  * listener defers the contract uuid through OpenRegister's
  * ListenerDeferralService to SignedContractBillingJob, which re-reads the
  * contract and bills it through ContractSigningBiller. Only when deferral is
- * unavailable, switched off or the contract has no uuid does it bill inline,
+ * switched off or the contract has no uuid does it bill inline,
  * so a signed contract is never left unbilled.
  *
  * Idempotent through ContractInvoiceWriter: a number already written answers
@@ -52,7 +52,6 @@ use OCA\Shillinq\Service\Billing\ContractCustomers;
 use OCA\Shillinq\Service\Billing\ContractSigningBiller;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
-use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -93,7 +92,7 @@ class SignedContractBillingListener implements IEventListener {
 	 *
 	 * @param ListenerSchemaResolverInterface $schemaResolver Resolves the entity's register and schema.
 	 * @param ContractSigningBiller           $biller         Bills a contract (inline fallback).
-	 * @param ContainerInterface              $container      Resolves the deferral service lazily.
+	 * @param ListenerDeferralService         $deferral       OpenRegister's deferral service.
 	 * @param LoggerInterface                 $logger         Logger.
 	 *
 	 * @return void
@@ -101,7 +100,7 @@ class SignedContractBillingListener implements IEventListener {
 	public function __construct(
 		private readonly ListenerSchemaResolverInterface $schemaResolver,
 		private readonly ContractSigningBiller $biller,
-		private readonly ContainerInterface $container,
+		private readonly ListenerDeferralService $deferral,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -158,14 +157,13 @@ class SignedContractBillingListener implements IEventListener {
 			return;
 		}
 
-		$uuid     = self::uuidOf(entity: $entity);
-		$deferral = $this->resolveDeferral();
-		if ($deferral === null || $uuid === '' || $deferral->isDeferralEnabled() === false) {
+		$uuid = self::uuidOf(entity: $entity);
+		if ($uuid === '' || $this->deferral->isDeferralEnabled() === false) {
 			$this->biller->bill(row: $entity);
 			return;
 		}
 
-		$deferral->defer(jobClass: SignedContractBillingJob::class, entry: ['uuid' => $uuid], dedupeKey: self::HANDLER_KEY.'|'.$uuid);
+		$this->deferral->defer(jobClass: SignedContractBillingJob::class, entry: ['uuid' => $uuid], dedupeKey: self::HANDLER_KEY.'|'.$uuid);
 	}//end dispatch()
 
 	/**
@@ -182,23 +180,4 @@ class SignedContractBillingListener implements IEventListener {
 
 		return (string) $entity->getUuid();
 	}//end uuidOf()
-
-	/**
-	 * OpenRegister's deferral service, or null when it cannot be resolved.
-	 *
-	 * @return ListenerDeferralService|null
-	 */
-	private function resolveDeferral(): ?ListenerDeferralService {
-		try {
-			$deferral = $this->container->get(ListenerDeferralService::class);
-		} catch (Throwable $e) {
-			return null;
-		}
-
-		if (($deferral instanceof ListenerDeferralService) === false) {
-			return null;
-		}
-
-		return $deferral;
-	}//end resolveDeferral()
 }//end class

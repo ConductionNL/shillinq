@@ -49,28 +49,22 @@ class SignedContractBillingJob extends ActorForwardedJob {
 	/**
 	 * Constructor.
 	 *
+	 * @param ContractSigningBiller $biller       Bills one contract by uuid.
 	 * @param ITimeFactory          $time         Time factory.
 	 * @param IUserSession          $userSession  Restores the acting user.
 	 * @param IUserManager          $userManager  Looks the acting user up.
 	 * @param OrganisationService   $organisation Restores the acting organisation.
 	 * @param LoggerInterface       $logger       Logger.
-	 * @param ContractSigningBiller $biller       Bills one contract by uuid.
 	 */
 	public function __construct(
+		private readonly ContractSigningBiller $biller,
 		ITimeFactory $time,
 		IUserSession $userSession,
 		IUserManager $userManager,
 		OrganisationService $organisation,
 		LoggerInterface $logger,
-		private readonly ContractSigningBiller $biller,
 	) {
-		parent::__construct(
-			time: $time,
-			userSession: $userSession,
-			userManager: $userManager,
-			organisation: $organisation,
-			logger: $logger
-		);
+		parent::__construct(time: $time, userSession: $userSession, userManager: $userManager, organisation: $organisation, logger: $logger);
 	}//end __construct()
 
 	/**

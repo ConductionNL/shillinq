@@ -31,8 +31,6 @@ use OCA\Shillinq\Service\Billing\ContractInvoiceWriter;
 use OCA\Shillinq\Service\Billing\ContractSigningBiller;
 use OCA\OpenRegister\Service\Deferral\ListenerDeferralService;
 use OCA\Shillinq\BackgroundJob\SignedContractBillingJob;
-use Psr\Container\ContainerInterface;
-use RuntimeException;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -153,7 +151,7 @@ final class SignedContractBillingListenerTest extends TestCase {
 	 * @param ContractInvoiceWriter      $writer    The writer double.
 	 * @param list<array<string, mixed>> $customers The CustomerMaster rows the lookup finds.
 	 * @param bool                       $matches   Whether the entity is a pipelinq salesContract.
-	 * @param ListenerDeferralService|null $deferral The deferral service; null bills inline.
+	 * @param ListenerDeferralService|null $deferral The deferral service; null means deferral is switched off.
 	 *
 	 * @return SignedContractBillingListener
 	 */
@@ -183,17 +181,15 @@ final class SignedContractBillingListenerTest extends TestCase {
 			logger: $logger,
 		);
 
-		$container = $this->createMock(ContainerInterface::class);
 		if ($deferral === null) {
-			$container->method('get')->willThrowException(new RuntimeException('no deferral'));
-		} else {
-			$container->method('get')->willReturn($deferral);
+			$deferral = $this->createMock(ListenerDeferralService::class);
+			$deferral->method('isDeferralEnabled')->willReturn(false);
 		}
 
 		return new SignedContractBillingListener(
 			schemaResolver: $resolver,
 			biller: $biller,
-			container: $container,
+			deferral: $deferral,
 			logger: $logger,
 		);
 	}//end listener()
