@@ -357,7 +357,7 @@ class VatSuppletieDetectionService implements VatSuppletieDetectionServiceInterf
 	private function netCorrection(array $deltas): float {
 		$netCorrectionCt = 0;
 		foreach ($deltas as $delta) {
-			$deltaCt = Cents::of(amount: $delta['deltaVATAmount']);
+			$deltaCt = Cents::fromEuros(amount: $delta['deltaVATAmount']);
 			if ($this->isOwed(delta: $delta) === true) {
 				$netCorrectionCt += $deltaCt;
 			} else {
@@ -765,7 +765,7 @@ class VatSuppletieDetectionService implements VatSuppletieDetectionServiceInterf
 	 * @return void
 	 */
 	private function postDeltaLine(VatCorrectionPostingRun $run, array $delta): void {
-		$amountCt = Cents::of(amount: abs((float)$delta['deltaVATAmount']));
+		$amountCt = Cents::fromEuros(amount: abs((float)$delta['deltaVATAmount']));
 		if ($amountCt <= 0) {
 			return;
 		}
@@ -1007,6 +1007,6 @@ class VatSuppletieDetectionService implements VatSuppletieDetectionServiceInterf
 	 * @return string The register slug.
 	 */
 	private function register(): string {
-		return RegisterSlug::of(config: $this->appConfig);
+		return RegisterSlug::fromConfig(config: $this->appConfig);
 	}//end register()
 }//end class

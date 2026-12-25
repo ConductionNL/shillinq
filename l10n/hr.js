@@ -1,6 +1,20 @@
 OC.L10N.register(
     "shillinq",
     {
+        "Date field for the period": "Polje datuma za razdoblje",
+        "None: the widget does not follow the period": "Nijedno: widget ne prati razdoblje",
+        "Report a bug": "Prijavi grešku",
+        "Edit": "Uredi",
+        "Copy": "Kopiraj",
+        "The administrator has not set a start date field.": "Administrator nije postavio polje za datum početka rada.",
+        "Starts {weekday}": "Počinje {weekday}",
+        "Selection": "Odabir",
+        "People by filter": "Osobe prema filtru",
+        "New colleagues": "Novi kolege",
+        "Started in the last (days, 1–90)": "Počeli u zadnjih (dana, 1–90)",
+        "Starts within (days, 0–30)": "Počinju u sljedećih (dana, 0–30)",
+        "Must be between {min} and {max}": "Mora biti između {min} i {max}",
+        "__nextcloud-vue-l10n__": "1",
         "Action": "Radnja",
         "Created": "Stvoreno",
         "Date": "Datum",
@@ -1594,7 +1608,18 @@ OC.L10N.register(
         "_{date} {person}: {hours} hour_::_{date} {person}: {hours} hours_": ["{date} {person}: {hours} sat","{date} {person}: {hours} sata","{date} {person}: {hours} sati"],
         "_{date} {person}: {hours} hour at EUR {rate}, EUR {amount}_::_{date} {person}: {hours} hours at EUR {rate}, EUR {amount}_": ["{date} {person}: {hours} sat po EUR {rate}, EUR {amount}","{date} {person}: {hours} sata po EUR {rate}, EUR {amount}","{date} {person}: {hours} sati po EUR {rate}, EUR {amount}"],
         "Accepted lines": "Prihvaćeni retci",
-        "Accrual Amount": "Iznos razgraničenja"
+        "Accrual Amount": "Iznos razgraničenja",
+        "The return is submitted.": "Prijava je podnesena.",
+        "The return is a draft again.": "Prijava je ponovno nacrt.",
+        "The confirmation is recorded.": "Potvrda je zabilježena.",
+        "The return is final.": "Prijava je konačna.",
+        "Submit": "Podnesi",
+        "Record confirmation": "Zabilježi potvrdu",
+        "Finalize": "Zaključi",
+        "Run the checks and file the return. A failing check or a missing filing connection is named and the return stays a draft.": "Pokrenite provjere i podnesite prijavu. Neuspjela provjera ili nedostajuća veza za podnošenje se navodi i prijava ostaje nacrt.",
+        "Make the submitted return a draft again and rebuild its lines from the books.": "Vratite podnesenu prijavu u nacrt i ponovno izgradite njezine retke iz knjiga.",
+        "Record that the Belastingdienst confirmed receipt.": "Zabilježite da je Belastingdienst potvrdio primitak.",
+        "Make the confirmed return final; it can no longer be changed.": "Učinite potvrđenu prijavu konačnom; nakon toga se više ne može mijenjati."
     },
     "nplurals=3; plural=n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2;"
 )

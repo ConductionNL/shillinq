@@ -1,6 +1,20 @@
 OC.L10N.register(
     "shillinq",
     {
+        "Date field for the period": "Поле даты для периода",
+        "None: the widget does not follow the period": "Нет: виджет не следует периоду",
+        "Report a bug": "Сообщить об ошибке",
+        "Edit": "Редактировать",
+        "Copy": "Копировать",
+        "The administrator has not set a start date field.": "Администратор не задал поле даты начала работы.",
+        "Starts {weekday}": "Начинает: {weekday}",
+        "Selection": "Выбор",
+        "People by filter": "Люди по фильтру",
+        "New colleagues": "Новые коллеги",
+        "Started in the last (days, 1–90)": "Начали за последние (дней, 1–90)",
+        "Starts within (days, 0–30)": "Начнут в ближайшие (дней, 0–30)",
+        "Must be between {min} and {max}": "Должно быть от {min} до {max}",
+        "__nextcloud-vue-l10n__": "1",
         "Action": "Действие",
         "Created": "Создано",
         "Date": "Дата",
@@ -1594,7 +1608,18 @@ OC.L10N.register(
         "_{date} {person}: {hours} hour_::_{date} {person}: {hours} hours_": ["{date} {person}: {hours} час","{date} {person}: {hours} часа","{date} {person}: {hours} часов"],
         "_{date} {person}: {hours} hour at EUR {rate}, EUR {amount}_::_{date} {person}: {hours} hours at EUR {rate}, EUR {amount}_": ["{date} {person}: {hours} час по EUR {rate}, EUR {amount}","{date} {person}: {hours} часа по EUR {rate}, EUR {amount}","{date} {person}: {hours} часов по EUR {rate}, EUR {amount}"],
         "Accepted lines": "Принятые строки",
-        "Accrual Amount": "Начисленная сумма"
+        "Accrual Amount": "Начисленная сумма",
+        "The return is submitted.": "Декларация подана.",
+        "The return is a draft again.": "Декларация снова является черновиком.",
+        "The confirmation is recorded.": "Подтверждение записано.",
+        "The return is final.": "Декларация окончательная.",
+        "Submit": "Подать",
+        "Record confirmation": "Записать подтверждение",
+        "Finalize": "Завершить",
+        "Run the checks and file the return. A failing check or a missing filing connection is named and the return stays a draft.": "Выполните проверки и подайте декларацию. Неудачная проверка или отсутствующее подключение для подачи будет указано, и декларация останется черновиком.",
+        "Make the submitted return a draft again and rebuild its lines from the books.": "Верните поданную декларацию в черновик и заново постройте её строки по данным учёта.",
+        "Record that the Belastingdienst confirmed receipt.": "Запишите, что Belastingdienst подтвердила получение.",
+        "Make the confirmed return final; it can no longer be changed.": "Сделайте подтверждённую декларацию окончательной; после этого её нельзя изменить."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

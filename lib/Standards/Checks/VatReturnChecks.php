@@ -258,33 +258,22 @@ final class VatReturnChecks implements CheckProvider {
 	 */
 	private static function previousNotFiled(array $facts): array {
 		$previous = (array)($facts['previousPeriod'] ?? []);
-		$start = (string)($facts['period']['start'] ?? '');
-		$earlier = false;
-		$filed = false;
-		$draft = '';
-		foreach ((array)($facts['returns'] ?? []) as $other) {
-			if ((string)($other['startDate'] ?? '') === '' || (string)$other['startDate'] >= $start) {
-				continue;
-			}
+		$earlier = self::earlierReturns(facts: $facts);
+		if ($earlier === []) {
+			return [];
+		}
 
-			$earlier = true;
-			if ((string)($other['period'] ?? '') !== (string)($previous['kind'] ?? '')
-				|| (int)($other['periodYear'] ?? 0) !== (int)($previous['year'] ?? 0)
-				|| (int)($other['periodNumber'] ?? 0) !== (int)($previous['number'] ?? 0)
-			) {
+		$draft = '';
+		foreach ($earlier as $other) {
+			if (self::isPeriod(other: $other, period: $previous) === false) {
 				continue;
 			}
 
 			if ((string)($other['statusCode'] ?? 'draft') !== 'draft') {
-				$filed = true;
-				continue;
+				return [];
 			}
 
 			$draft = (string)($other['returnNumber'] ?? '');
-		}//end foreach
-
-		if ($earlier === false || $filed === true) {
-			return [];
 		}
 
 		if ($draft !== '') {
@@ -293,6 +282,39 @@ final class VatReturnChecks implements CheckProvider {
 
 		return ['No return for ' . (string)($previous['label'] ?? 'the previous period')];
 	}//end previousNotFiled()
+
+	/**
+	 * The returns that start before the checked period.
+	 *
+	 * @param array<string,mixed> $facts The facts.
+	 *
+	 * @return list<array<string,mixed>>
+	 */
+	private static function earlierReturns(array $facts): array {
+		$start = (string)($facts['period']['start'] ?? '');
+		$earlier = [];
+		foreach ((array)($facts['returns'] ?? []) as $other) {
+			if ((string)($other['startDate'] ?? '') !== '' && (string)$other['startDate'] < $start) {
+				$earlier[] = $other;
+			}
+		}
+
+		return $earlier;
+	}//end earlierReturns()
+
+	/**
+	 * Whether a return is for the given period (kind, year and number).
+	 *
+	 * @param array<string,mixed> $other  The return.
+	 * @param array<string,mixed> $period The period: kind, year, number.
+	 *
+	 * @return bool
+	 */
+	private static function isPeriod(array $other, array $period): bool {
+		return (string)($other['period'] ?? '') === (string)($period['kind'] ?? '')
+			&& (int)($other['periodYear'] ?? 0) === (int)($period['year'] ?? 0)
+			&& (int)($other['periodNumber'] ?? 0) === (int)($period['number'] ?? 0);
+	}//end isPeriod()
 
 	/**
 	 * Transactions with a reverse-charged base whose VAT is not both owed in
@@ -312,19 +334,7 @@ final class VatReturnChecks implements CheckProvider {
 			}
 
 			$name = self::transactionName(facts: $facts, line: $line);
-			$pairs[$name] ??= ['base' => false, 'owed' => 0, 'deducted' => 0];
-			$cents = abs(self::cents(amount: ($line['amount'] ?? 0)));
-			if (($line['vatAmountKind'] ?? null) === 'base') {
-				$pairs[$name]['base'] = true;
-				continue;
-			}
-
-			if (($line['vatReturnBox'] ?? null) === self::INPUT_VAT_BOX) {
-				$pairs[$name]['deducted'] += $cents;
-				continue;
-			}
-
-			$pairs[$name]['owed'] += $cents;
+			$pairs[$name] = self::addPairLine(pair: ($pairs[$name] ?? ['base' => false, 'owed' => 0, 'deducted' => 0]), line: $line);
 		}//end foreach
 
 		$found = [];
@@ -336,6 +346,30 @@ final class VatReturnChecks implements CheckProvider {
 
 		return $found;
 	}//end reverseChargeUnpaired()
+
+	/**
+	 * Add one reverse-charge line to its transaction's base / owed / deducted tally.
+	 *
+	 * @param array<string, mixed> $pair The tally so far.
+	 * @param array<string, mixed> $line The ledger line.
+	 *
+	 * @return array<string, mixed> The updated tally.
+	 */
+	private static function addPairLine(array $pair, array $line): array {
+		if (($line['vatAmountKind'] ?? null) === 'base') {
+			$pair['base'] = true;
+			return $pair;
+		}
+
+		$cents = abs(self::cents(amount: ($line['amount'] ?? 0)));
+		$key   = 'owed';
+		if (($line['vatReturnBox'] ?? null) === self::INPUT_VAT_BOX) {
+			$key = 'deducted';
+		}
+
+		$pair[$key] += $cents;
+		return $pair;
+	}//end addPairLine()
 
 	/**
 	 * The ledger lines of the period's booked transactions.
@@ -374,7 +408,7 @@ final class VatReturnChecks implements CheckProvider {
 	 * @return int
 	 */
 	private static function cents(mixed $amount): int {
-		return Cents::of(amount: $amount);
+		return Cents::fromEuros(amount: $amount);
 	}//end cents()
 
 	/**

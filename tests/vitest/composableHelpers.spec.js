@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  */
@@ -46,11 +46,15 @@ afterEach(() => {
 
 describe('formatTransactionAmount', () => {
 	it('renders the currency and two decimals', () => {
-		expect(formatTransactionAmount({ currency: 'USD', amount: '12.5' })).toBe('USD 12.50')
+		expect(formatTransactionAmount({ currency: 'USD', amount: '12.5' })).toBe(
+			'USD 12.50',
+		)
 	})
 
 	it('falls back to EUR and zero for a partial row', () => {
-		expect(formatTransactionAmount({ currency: '  ', amount: 'abc' })).toBe('EUR 0.00')
+		expect(formatTransactionAmount({ currency: '  ', amount: 'abc' })).toBe(
+			'EUR 0.00',
+		)
 		expect(formatTransactionAmount(null)).toBe('EUR 0.00')
 	})
 })
@@ -69,24 +73,33 @@ describe('formatTransactionDate', () => {
 
 describe('nextPageParams', () => {
 	it('advances the offset by the limit', () => {
-		expect(nextPageParams({ limit: 10, offset: 20 })).toEqual({ limit: 10, offset: 30 })
+		expect(nextPageParams({ limit: 10, offset: 20 })).toEqual({
+			limit: 10,
+			offset: 30,
+		})
 	})
 
 	it('uses the default limit and zero offset when the envelope lacks them', () => {
-		expect(nextPageParams({ limit: 'x', offset: 'y' }, 7)).toEqual({ limit: 7, offset: 7 })
+		expect(nextPageParams({ limit: 'x', offset: 'y' }, 7)).toEqual({
+			limit: 7,
+			offset: 7,
+		})
 		expect(nextPageParams(undefined)).toEqual({ limit: 5, offset: 5 })
 	})
 
 	it('clamps the limit to at least one and the offset to at least zero', () => {
-		expect(nextPageParams({ limit: 0, offset: -4 })).toEqual({ limit: 1, offset: 1 })
+		expect(nextPageParams({ limit: 0, offset: -4 })).toEqual({
+			limit: 1,
+			offset: 1,
+		})
 	})
 })
 
 describe('buildPipelinqLink', () => {
 	it('joins the base without trailing slashes and the encoded id', () => {
-		expect(buildPipelinqLink('https://crm.example/apps/pipelinq//', 'c 1/2')).toBe(
-			'https://crm.example/apps/pipelinq/contacts/c%201%2F2',
-		)
+		expect(
+			buildPipelinqLink('https://crm.example/apps/pipelinq//', 'c 1/2'),
+		).toBe('https://crm.example/apps/pipelinq/contacts/c%201%2F2')
 	})
 
 	it('is null without a base or an id', () => {
@@ -98,7 +111,10 @@ describe('buildPipelinqLink', () => {
 describe('syncDownload', () => {
 	it('sends the cursor and counts applied and kept rows', async () => {
 		axios.get.mockResolvedValue({
-			data: { deltas: [{ sku: 'A' }, { sku: 'B' }, { sku: 'C' }], serverTimestamp: 'T2' },
+			data: {
+				deltas: [{ sku: 'A' }, { sku: 'B' }, { sku: 'C' }],
+				serverTimestamp: 'T2',
+			},
 		})
 		mergeServerDelta
 			.mockResolvedValueOnce('applied-server')
@@ -119,7 +135,9 @@ describe('fetchLocations', () => {
 		axios.get.mockResolvedValue({ data: { locations: [{ code: 'A1' }] } })
 
 		expect(await fetchLocations()).toEqual([{ code: 'A1' }])
-		expect(axios.get).toHaveBeenCalledWith('/index.php/apps/shillinq/api/v1/inventory/locations')
+		expect(axios.get).toHaveBeenCalledWith(
+			'/index.php/apps/shillinq/api/v1/inventory/locations',
+		)
 	})
 
 	it('answers no locations for an odd response', async () => {
@@ -168,6 +186,8 @@ describe('newTransactionId', () => {
 	it('falls back to a v4-shaped id without Web Crypto', () => {
 		vi.stubGlobal('crypto', undefined)
 		const id = newTransactionId()
-		expect(id).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/)
+		expect(id).toMatch(
+			/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/,
+		)
 	})
 })

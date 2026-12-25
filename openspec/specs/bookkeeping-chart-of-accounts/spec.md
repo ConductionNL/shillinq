@@ -250,8 +250,6 @@ purpose" convention).
 
 #### Scenario: The index page lists accounts
 
-@e2e exclude unbuilt UI: ChartOfAccounts page not present in v0.1.0 manifest (Dashboard + Settings only) — pending ChartOfAccounts manifest entry and build
-
 - **GIVEN** the manifest declares the Chart of Accounts pages
 - **WHEN** an operator opens `/index.php/apps/shillinq/chart-of-accounts`
 - **THEN** the page MUST render via `CnIndexPage` showing the
@@ -328,7 +326,11 @@ by a sub-ledger SHALL NOT be refused by this check.
 - THEN the post is refused with a message naming 1100 Debiteuren as the receivables control account
 - AND the entry stays in draft
 
+@e2e exclude covered by tests/Unit/Lifecycle/PostingGuardsThroughAdapterTest.php::testAManualJournalEntryOnAControlAccountIsRefusedNamingIt (phpunit)
+
 #### Scenario: A posted sales invoice still books receivables
+
+@e2e exclude covered by tests/Unit/Lifecycle/Action/MaterialiseGlTransactionActionTest.php::testAnIssuedSalesInvoiceBooksReceivablesRevenueAndVat (phpunit)
 
 - GIVEN an issued sales invoice whose posting materialises a debit on 1100 Debiteuren
 - WHEN the invoice is posted

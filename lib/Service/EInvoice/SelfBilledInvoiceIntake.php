@@ -145,7 +145,7 @@ class SelfBilledInvoiceIntake implements SelfBilledInvoiceIntakeInterface {
 
 		$xml = $this->readPayload(reference: $received->payloadReference);
 		if ($xml === null) {
-			return $this->refuse(received: $received, document: [], reason: 'unreadable');
+			return $this->refuse(received: $received, cause: ['document' => [], 'reason' => 'unreadable']);
 		}
 
 		try {
@@ -159,7 +159,7 @@ class SelfBilledInvoiceIntake implements SelfBilledInvoiceIntakeInterface {
 			$document = $this->supplierInvoices->parseUblInvoice(ublXml: $xml) + $parties;
 		} catch (Throwable $e) {
 			$this->logger->info('SelfBilledInvoiceIntake: the received document is not a UBL invoice', ['exception' => $e->getMessage()]);
-			return $this->refuse(received: $received, document: [], reason: 'unreadable');
+			return $this->refuse(received: $received, cause: ['document' => [], 'reason' => 'unreadable']);
 		}
 
 		if ($document['selfBilled'] === false) {
@@ -180,22 +180,45 @@ class SelfBilledInvoiceIntake implements SelfBilledInvoiceIntakeInterface {
 	 * @spec openspec/changes/archive/2026-11-24-sales-einvoice-exchange/tasks.md#task-3.2
 	 */
 	public static function agreementGap(mixed $agreement, string $date): ?string {
-		if (is_array($agreement) === false) {
-			return 'agreement';
+		$agreedOn = '';
+		if (is_array($agreement) === true) {
+			$agreedOn = self::dayOf(value: $agreement['agreedOn'] ?? '');
 		}
 
-		$agreedOn = substr(trim((string)($agreement['agreedOn'] ?? '')), 0, 10);
 		if ($agreedOn === '') {
 			return 'agreement';
 		}
 
-		$validUntil = substr(trim((string)($agreement['validUntil'] ?? '')), 0, 10);
-		if ($date === '' || $date < $agreedOn || ($validUntil !== '' && $date > $validUntil)) {
+		if (self::coversDate(from: $agreedOn, until: self::dayOf(value: $agreement['validUntil'] ?? ''), date: $date) === false) {
 			return 'expired';
 		}
 
 		return null;
 	}//end agreementGap()
+
+	/**
+	 * Whether the date lies within the agreement window (an empty end is open).
+	 *
+	 * @param string $from  First day of the agreement.
+	 * @param string $until Last day of the agreement, empty when open.
+	 * @param string $date  The invoice date.
+	 *
+	 * @return bool True when the date is covered.
+	 */
+	private static function coversDate(string $from, string $until, string $date): bool {
+		return $date !== '' && $date >= $from && ($until === '' || $date <= $until);
+	}//end coversDate()
+
+	/**
+	 * The first ten characters (Y-m-d) of a trimmed date value.
+	 *
+	 * @param mixed $value The date value.
+	 *
+	 * @return string The day, empty when there is none.
+	 */
+	private static function dayOf(mixed $value): string {
+		return substr(trim((string)$value), 0, 10);
+	}//end dayOf()
 
 	/**
 	 * Match the parties and the agreement, then write the draft or a refusal.
@@ -208,28 +231,32 @@ class SelfBilledInvoiceIntake implements SelfBilledInvoiceIntakeInterface {
 	private function selfBilled(InboundDocument $received, array $document): array {
 		$administration = $this->administrationFor(party: $document['seller']);
 		if ($administration === null) {
-			return $this->refuse(received: $received, document: $document, reason: 'administration');
+			return $this->refuse(received: $received, cause: ['document' => $document, 'reason' => 'administration']);
 		}
 
 		$administrationId = (string)($administration['id'] ?? '');
 		$customer         = $this->customerFor(administrationId: $administrationId, party: $document['buyer']);
 		if ($customer === null) {
-			return $this->refuse(received: $received, document: $document, reason: 'customer', administrationId: $administrationId);
+			return $this->refuse(received: $received, cause: ['document' => $document, 'reason' => 'customer', 'administrationId' => $administrationId]);
 		}
 
 		$gap = self::agreementGap(agreement: ($customer['selfBillingAgreement'] ?? null), date: (string)$document['invoiceDate']);
 		if ($gap !== null) {
-			return $this->refuse(received: $received, document: $document, reason: $gap, administrationId: $administrationId);
+			return $this->refuse(received: $received, cause: ['document' => $document, 'reason' => $gap, 'administrationId' => $administrationId]);
 		}
 
-		$existing = $this->existingDraft(administrationId: $administrationId, customer: $customer, document: $document, received: $received);
+		$existing = $this->existingDraft(received: $received, match: [
+			'administrationId' => $administrationId,
+			'customer' => $customer,
+			'document' => $document,
+		]);
 		if ($existing !== null) {
 			return ['result' => 'duplicate', 'id' => (string)($existing['id'] ?? '')];
 		}
 
 		$saved = $this->save(
 			schema: 'ARInvoice',
-			object: $this->draftInvoice(administrationId: $administrationId, customer: $customer, document: $document, received: $received)
+			object: $this->draftInvoice(match: ['administrationId' => $administrationId, 'customer' => $customer], document: $document, received: $received)
 		);
 
 		return ['result' => 'drafted', 'id' => ObjectIdentifier::resolve(saved: $saved)];
@@ -238,14 +265,15 @@ class SelfBilledInvoiceIntake implements SelfBilledInvoiceIntakeInterface {
 	/**
 	 * The draft ARInvoice for a matched self-billed invoice.
 	 *
-	 * @param string              $administrationId The administration.
-	 * @param array<string,mixed> $customer         The matched CustomerMaster.
-	 * @param array<string,mixed> $document         The parsed document.
-	 * @param InboundDocument     $received         The delivery.
+	 * @param array{administrationId:string,customer:array<string,mixed>} $match    The administration and the matched CustomerMaster.
+	 * @param array<string,mixed>                                         $document The parsed document.
+	 * @param InboundDocument                                             $received The delivery.
 	 *
 	 * @return array<string,mixed>
 	 */
-	private function draftInvoice(string $administrationId, array $customer, array $document, InboundDocument $received): array {
+	private function draftInvoice(array $match, array $document, InboundDocument $received): array {
+		$administrationId = $match['administrationId'];
+		$customer         = $match['customer'];
 		$invoiceDate = (string)$document['invoiceDate'];
 		$dueDate     = (string)$document['dueDate'];
 		if ($dueDate === '') {
@@ -342,14 +370,15 @@ class SelfBilledInvoiceIntake implements SelfBilledInvoiceIntakeInterface {
 	/**
 	 * An earlier draft of the same self-billed invoice from the same sender.
 	 *
-	 * @param string              $administrationId The administration.
-	 * @param array<string,mixed> $customer         The matched customer.
-	 * @param array<string,mixed> $document         The parsed document.
-	 * @param InboundDocument     $received         The delivery.
+	 * @param InboundDocument     $received The delivery.
+	 * @param array<string,mixed> $match    Keys: administrationId (the administration), customer (the matched customer), document (the parsed document).
 	 *
 	 * @return array<string,mixed>|null
 	 */
-	private function existingDraft(string $administrationId, array $customer, array $document, InboundDocument $received): ?array {
+	private function existingDraft(InboundDocument $received, array $match): ?array {
+		$administrationId = (string)$match['administrationId'];
+		$customer         = $match['customer'];
+		$document         = $match['document'];
 		$rows = $this->findAll(
 			schema: 'ARInvoice',
 			filters: [
@@ -406,14 +435,16 @@ class SelfBilledInvoiceIntake implements SelfBilledInvoiceIntakeInterface {
 	 *
 	 * A repeated delivery of the same refused document is recorded once.
 	 *
-	 * @param InboundDocument     $received         The delivery.
-	 * @param array<string,mixed> $document         The parsed document, empty when unreadable.
-	 * @param string              $reason           Key into {@see self::REASONS}.
-	 * @param string              $administrationId The administration, when one matched.
+	 * @param InboundDocument     $received The delivery.
+	 * @param array<string,mixed> $cause    Keys: document (the parsed document, empty when unreadable), reason (key into {@see self::REASONS}),
+	 *                                      administrationId (the administration, when one matched; optional).
 	 *
 	 * @return array{result:string,reason:string,id?:string}
 	 */
-	private function refuse(InboundDocument $received, array $document, string $reason, string $administrationId = ''): array {
+	private function refuse(InboundDocument $received, array $cause): array {
+		$document         = $cause['document'];
+		$reason           = (string)$cause['reason'];
+		$administrationId = (string)($cause['administrationId'] ?? '');
 		$refusal = [
 			'receivedAt' => $received->receivedAt,
 			'senderPeppolId' => $received->senderPeppolId,

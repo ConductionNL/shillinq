@@ -29,6 +29,7 @@ use OCA\OpenRegister\Service\Lifecycle\TransitionMove;
 use OCA\Shillinq\Lifecycle\CommitmentGuardServices;
 use OCA\Shillinq\Kernel\Contracts\CommitmentLedgerInterface;
 use OCA\Shillinq\Service\Commitment\CommitmentLedger;
+use OCA\Shillinq\Tests\Support\BacksObjectService;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
 use OCA\Shillinq\Lifecycle\BudgetBlocker;
@@ -50,6 +51,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
  * Entering, invoicing, closing and carrying commitments (REQ-PCYE-001 to REQ-PCYE-004).
  */
 final class CommitmentYearEndTest extends TestCase {
+	use BacksObjectService;
+
 	use CommitmentYearEndFixture;
 
 	/**
@@ -75,10 +78,10 @@ final class CommitmentYearEndTest extends TestCase {
 		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(static fn (string $app, string $key, string $default = ''): string => $default);
 		$logger = $this->createMock(LoggerInterface::class);
-		$mandate = new MandateEnforcer($container, $config, $logger);
+		$mandate = new MandateEnforcer($this->objectServiceBackedBy($container), $config, $logger);
 		$guard = $mandate;
 		if ($method === 'canCommit') {
-			$guard = new BudgetBlocker($container, $config, $logger, $mandate);
+			$guard = new BudgetBlocker($this->objectServiceBackedBy($container), $config, $logger, $mandate);
 		}
 
 		return new CommitmentGuardAdapter($guard, $method, 'Refused.', $this->ledger(), $logger);
@@ -201,7 +204,7 @@ final class CommitmentYearEndTest extends TestCase {
 		$config->method('getValueString')->willReturnCallback(static fn (string $app, string $key, string $default = ''): string => $default);
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects(self::once())->method('error')->with('CommitmentGuardAdapter: guard threw, transition refused', self::callback(static fn (array $context): bool => $context['method'] === 'noSuchCheck' && $context['action'] === 'aangaan'));
-		$adapter = new CommitmentGuardAdapter(new MandateEnforcer($container, $config, $logger), 'noSuchCheck', 'Refused.', $this->ledger(), $logger);
+		$adapter = new CommitmentGuardAdapter(new MandateEnforcer($this->objectServiceBackedBy($container), $config, $logger), 'noSuchCheck', 'Refused.', $this->ledger(), $logger);
 
 		$refused = $adapter->check($this->get('Commitment', $this->ids['v0114']), 'aangaan', 'm.jansen');
 
@@ -348,8 +351,8 @@ final class CommitmentYearEndTest extends TestCase {
 		$services[CommitmentLedgerInterface::class] = $services[CommitmentLedger::class];
 		$inner = $this->createMock(ContainerInterface::class);
 		$inner->method('get')->willReturn($store);
-		$services[MandateEnforcer::class] = new MandateEnforcer($inner, $config, $logger);
-		$services[BudgetBlocker::class] = new BudgetBlocker($inner, $config, $logger, $services[MandateEnforcer::class]);
+		$services[MandateEnforcer::class] = new MandateEnforcer($this->objectServiceBackedBy($inner), $config, $logger);
+		$services[BudgetBlocker::class] = new BudgetBlocker($this->objectServiceBackedBy($inner), $config, $logger, $services[MandateEnforcer::class]);
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(static fn (string $id): object => $services[$id]);
 

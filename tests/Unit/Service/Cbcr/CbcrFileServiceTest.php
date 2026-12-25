@@ -175,6 +175,27 @@ final class CbcrFileServiceTest extends TestCase {
 	}//end testARefusalWithoutALinkWritesNothing()
 
 	/**
+	 * A GloBE file the pipeline answers without an id or a reason is refused with the GloBE wording.
+	 *
+	 * @spec openspec/changes/tax-cbcr-and-pillar2-returns/tasks.md#task-4.3
+	 *
+	 * @return void
+	 */
+	public function testAGirRefusalWithoutAReasonNamesTheGirFile(): void {
+		$return  = ['id' => 'gir-2026', 'ultimateParent' => 'ge-holding', 'period' => 'FY2026'];
+		$service = $this->service(['reportType' => 'globe-information-return'], [], [$return]);
+
+		try {
+			$service->generateGir('gir-2026');
+			self::fail('A file without an id was linked.');
+		} catch (RuntimeException $refused) {
+			self::assertSame('The GloBE information return could not be stored.', $refused->getMessage());
+		}
+
+		self::assertSame([], $this->store->saved);
+	}//end testAGirRefusalWithoutAReasonNamesTheGirFile()
+
+	/**
 	 * A filed report keeps its file; a correction carries changed figures.
 	 *
 	 * @return void

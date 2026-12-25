@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -40,13 +40,23 @@ test.describe('sales-usage-billing', () => {
 	// a flat 12 cents per GB, which prices 250 GB at EUR 30.00.
 	test.beforeAll(async ({ request }) => {
 		const headers = { 'OCS-APIRequest': 'true' }
-		const context = await request.get('/index.php/apps/shillinq/api/administrations/context', { headers })
+		const context = await request.get(
+			'/index.php/apps/shillinq/api/administrations/context',
+			{ headers },
+		)
 		expect(context.status()).toBe(200)
 		const body = await context.json()
-		const administrationId = String(body?.activeAdministrationId ?? body?.administrations?.[0]?.administrationId ?? '')
+		const administrationId = String(
+			body?.activeAdministrationId
+				?? body?.administrations?.[0]?.administrationId
+				?? '',
+		)
 		expect(administrationId).not.toBe('')
 
-		const existing = await request.get(`${PLANS}?administrationId=${encodeURIComponent(administrationId)}&resourceType=storage_gb`, { headers })
+		const existing = await request.get(
+			`${PLANS}?administrationId=${encodeURIComponent(administrationId)}&resourceType=storage_gb`,
+			{ headers },
+		)
 		if (((await existing.json())?.results ?? []).length > 0) {
 			return
 		}
@@ -73,7 +83,10 @@ test.describe('sales-usage-billing', () => {
 	 */
 	test('importing readings names the refused row', async ({ page }) => {
 		await page.goto('/index.php/apps/shillinq/sales/meter-readings')
-		await page.getByTestId('cn-actions-bar').getByRole('button', { name: 'Actions' }).click()
+		await page
+			.getByTestId('cn-actions-bar')
+			.getByRole('button', { name: 'Actions' })
+			.click()
 		await page.getByRole('menuitem', { name: 'Import readings' }).click()
 		await page.getByTestId('meter-reading-file').setInputFiles({
 			name: 'september.csv',
@@ -96,7 +109,11 @@ test.describe('sales-usage-billing', () => {
 	test('rating a 250 GB reading shows EUR 30.00', async ({ page }) => {
 		await page.goto('/index.php/apps/shillinq/sales/meter-readings')
 		// The row checkbox's own label covers the input, so click the label as a user does.
-		const reading = page.getByRole('row').filter({ hasText: CUSTOMER }).filter({ hasText: /250/ }).first()
+		const reading = page
+			.getByRole('row')
+			.filter({ hasText: CUSTOMER })
+			.filter({ hasText: /250/ })
+			.first()
 		await reading.locator('.checkbox-radio-switch__content').first().click()
 		await expect(reading.getByRole('checkbox').first()).toBeChecked()
 		await page.getByRole('button', { name: 'Rate readings' }).click()

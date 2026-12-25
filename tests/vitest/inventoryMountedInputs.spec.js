@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * Copyright (C) 2026 Conduction B.V.
  *
@@ -26,17 +26,26 @@ const store = {
 }
 
 vi.mock('@nextcloud/l10n', () => ({ translate: (app, text) => text }))
-vi.mock('../../src/composables/useInventoryDb.js', () => ({ readStockQuantity: vi.fn() }))
+vi.mock('../../src/composables/useInventoryDb.js', () => ({
+	readStockQuantity: vi.fn(),
+}))
 vi.mock('../../src/store/modules/inventoryMobileScanner.js', () => ({
 	useInventoryMobileScannerStore: () => store,
 }))
 vi.mock('@conduction/nextcloud-vue', () => ({ CnDataTable: {} }))
 
-const { default: CountOp } = await import('../../src/components/inventory/CountOp.vue')
+const { default: CountOp } =
+	await import('../../src/components/inventory/CountOp.vue')
 const { default: PickOp } = await import('../../src/components/inventory/PickOp.vue')
-const { default: SyncStatusBadge } = await import('../../src/components/inventory/SyncStatusBadge.vue')
+const { default: SyncStatusBadge } =
+	await import('../../src/components/inventory/SyncStatusBadge.vue')
 
-const FIELDS = ['InventoryOperationForm', 'InventoryLocationField', 'InventorySkuField', 'InventoryQuantityField']
+const FIELDS = [
+	'InventoryOperationForm',
+	'InventoryLocationField',
+	'InventorySkuField',
+	'InventoryQuantityField',
+]
 
 /**
  * The first native input inside the operation form's slot matching a predicate.
@@ -46,7 +55,10 @@ const FIELDS = ['InventoryOperationForm', 'InventoryLocationField', 'InventorySk
  * @return {object} The input vnode.
  */
 function formInput(seen, match) {
-	return findVnodes(seen['InventoryOperationForm:vnodes'], (v) => v.type === 'input' && match(v.props || {}))[0]
+	return findVnodes(
+		seen['InventoryOperationForm:vnodes'],
+		(v) => v.type === 'input' && match(v.props || {}),
+	)[0]
 }
 
 beforeEach(() => {
@@ -55,27 +67,48 @@ beforeEach(() => {
 })
 
 describe('CountOp', () => {
-	it.each(['ssr', 'vnode'])('shows the system quantity and the variance once it is known (%s slot)', async (slotMode) => {
-		const known = await renderSsr(CountOp, { standIns: FIELDS, slotMode, data: { systemQuantity: 7, physicalQuantity: 10 } })
-		const unknown = await renderSsr(CountOp, { standIns: FIELDS, slotMode, data: { systemQuantity: null, physicalQuantity: 10 } })
+	it.each(['ssr', 'vnode'])(
+		'shows the system quantity and the variance once it is known (%s slot)',
+		async (slotMode) => {
+			const known = await renderSsr(CountOp, {
+				standIns: FIELDS,
+				slotMode,
+				data: { systemQuantity: 7, physicalQuantity: 10 },
+			})
+			const unknown = await renderSsr(CountOp, {
+				standIns: FIELDS,
+				slotMode,
+				data: { systemQuantity: null, physicalQuantity: 10 },
+			})
 
-		expect(known.html).toContain('System qty: 7')
-		expect(known.html).toContain('Variance: 3')
-		expect(unknown.html).not.toContain('System qty')
-	})
+			expect(known.html).toContain('System qty: 7')
+			expect(known.html).toContain('Variance: 3')
+			expect(unknown.html).not.toContain('System qty')
+		},
+	)
 
-	it.each(['ssr', 'vnode'])('opens the scanner when the SKU field asks for a scan (%s slot)', async (slotMode) => {
-		const { vm, seen } = await renderSsr(CountOp, { standIns: FIELDS, slotMode })
+	it.each(['ssr', 'vnode'])(
+		'opens the scanner when the SKU field asks for a scan (%s slot)',
+		async (slotMode) => {
+			const { vm, seen } = await renderSsr(CountOp, {
+				standIns: FIELDS,
+				slotMode,
+			})
 
-		expect(vm.scanning).toBe(false)
-		seen.InventorySkuField.onScan()
+			expect(vm.scanning).toBe(false)
+			seen.InventorySkuField.onScan()
 
-		expect(vm.scanning).toBe(true)
-	})
+			expect(vm.scanning).toBe(true)
+		},
+	)
 
 	it('writes the physical count and re-reads the system quantity on input', async () => {
 		readStockQuantity.mockResolvedValue(4)
-		const { vm, seen } = await renderSsr(CountOp, { standIns: FIELDS, slotMode: 'vnode', data: { sku: 'SKU-1', location: 'A-01' } })
+		const { vm, seen } = await renderSsr(CountOp, {
+			standIns: FIELDS,
+			slotMode: 'vnode',
+			data: { sku: 'SKU-1', location: 'A-01' },
+		})
 		const count = formInput(seen, (p) => p.type === 'number')
 
 		count.props['onUpdate:modelValue'](12)
@@ -88,9 +121,14 @@ describe('CountOp', () => {
 	})
 
 	it('sets the reconcile flag from its checkbox', async () => {
-		const { vm, seen } = await renderSsr(CountOp, { standIns: FIELDS, slotMode: 'vnode' })
+		const { vm, seen } = await renderSsr(CountOp, {
+			standIns: FIELDS,
+			slotMode: 'vnode',
+		})
 
-		formInput(seen, (p) => p.type === 'checkbox').props['onUpdate:modelValue'](true)
+		formInput(seen, (p) => p.type === 'checkbox').props['onUpdate:modelValue'](
+			true,
+		)
 
 		expect(vm.reconcile).toBe(true)
 	})
@@ -107,9 +145,14 @@ describe('CountOp', () => {
 
 describe('PickOp', () => {
 	it('writes the optional order line id from its input', async () => {
-		const { vm, seen } = await renderSsr(PickOp, { standIns: FIELDS, slotMode: 'vnode' })
+		const { vm, seen } = await renderSsr(PickOp, {
+			standIns: FIELDS,
+			slotMode: 'vnode',
+		})
 
-		formInput(seen, (p) => p['aria-label'] === 'Order line id').props['onUpdate:modelValue']('OL-42')
+		formInput(seen, (p) => p['aria-label'] === 'Order line id').props[
+			'onUpdate:modelValue'
+		]('OL-42')
 
 		expect(vm.orderLineId).toBe('OL-42')
 	})
@@ -125,4 +168,3 @@ describe('SyncStatusBadge', () => {
 		expect(store.triggerSyncNow).toHaveBeenCalledTimes(1)
 	})
 })
-

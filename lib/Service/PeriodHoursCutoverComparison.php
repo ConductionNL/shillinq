@@ -62,8 +62,8 @@ class PeriodHoursCutoverComparison {
 	 * @spec openspec/changes/hours-to-humaniq/specs/hours-to-humaniq/spec.md#requirement-req-h2h-003--statutory-hour-counts-are-proven-before-cutover
 	 */
 	public function perPerson(array $registered, array $humaniq, string $from, string $until): array {
-		$old = $this->totals(records: $registered, from: $from, until: $until);
-		$new = $this->totals(records: $humaniq, from: $from, until: $until, counts: $this->humaniqCounts(...));
+		$old = $this->totals(records: $registered, period: ['from' => $from, 'until' => $until]);
+		$new = $this->totals(records: $humaniq, period: ['from' => $from, 'until' => $until], counts: $this->humaniqCounts(...));
 
 		$people = array_unique(array_merge(array_keys($old), array_keys($new)));
 		sort($people, SORT_STRING);
@@ -106,15 +106,16 @@ class PeriodHoursCutoverComparison {
 	 * Entries and hours per person, for the records in the period that count.
 	 *
 	 * @param array<int|string, array<string, mixed>> $records The hour records.
-	 * @param string                                  $from    The first day of the period.
-	 * @param string                                  $until   The last day of the period.
+	 * @param array{from: string, until: string}      $period  The first and the last day of the period.
 	 * @param (callable(array<string, mixed>): bool)|null $counts Whether a record counts; null counts every record.
 	 *
 	 * @return array<string, array{entries: int, hours: float}>
 	 *
 	 * @spec openspec/changes/hours-to-humaniq/specs/hours-to-humaniq/spec.md#requirement-req-h2h-003--statutory-hour-counts-are-proven-before-cutover
 	 */
-	private function totals(array $records, string $from, string $until, ?callable $counts = null): array {
+	private function totals(array $records, array $period, ?callable $counts = null): array {
+		$from = $period['from'];
+		$until = $period['until'];
 		$totals = [];
 		foreach ($records as $record) {
 			$person = (string)($record['personId'] ?? '');

@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * Copyright (C) 2026 Conduction B.V.
  *
@@ -74,19 +74,35 @@ describe('invoiceQuickDraft — payment terms + due date', () => {
 })
 
 // sales-invoice-sending REQ-SIS-005: the quick draft takes the customer's own payment term.
-describe('invoiceQuickDraft — the customer\'s payment term', () => {
-	it('dates a 14-day customer\'s draft 14 days on', () => {
-		const customer = { legalName: 'Bakkerij De Korenaar B.V.', paymentTermDays: 14 }
+describe("invoiceQuickDraft — the customer's payment term", () => {
+	it("dates a 14-day customer's draft 14 days on", () => {
+		const customer = {
+			legalName: 'Bakkerij De Korenaar B.V.',
+			paymentTermDays: 14,
+		}
 		expect(customerTerms(customer)).toBe('net14')
-		expect(dueDateFromTerms('2026-10-01', customerTerms(customer))).toBe('2026-10-15')
+		expect(dueDateFromTerms('2026-10-01', customerTerms(customer))).toBe(
+			'2026-10-15',
+		)
 	})
 
 	it('keeps a term of zero days as due on the invoice date', () => {
-		expect(dueDateFromTerms('2026-10-01', customerTerms({ paymentTermDays: 0 }))).toBe('2026-10-01')
+		expect(
+			dueDateFromTerms('2026-10-01', customerTerms({ paymentTermDays: 0 })),
+		).toBe('2026-10-01')
 	})
 
-	it('falls back to 30 days without a usable term', () => {
-		for (const customer of [null, undefined, {}, { paymentTermDays: null }, { paymentTermDays: '' }, { paymentTermDays: 400 }, { paymentTermDays: -1 }, { paymentTermDays: 7.5 }, { paymentTerms: 'net14' }]) {
+	it('falls back to the 30-day default without a usable term', () => {
+		for (const customer of [
+			null,
+			undefined,
+			{},
+			{ paymentTermDays: null },
+			{ paymentTermDays: '' },
+			{ paymentTermDays: 400 },
+			{ paymentTermDays: -1 },
+			{ paymentTermDays: 7.5 },
+		]) {
 			expect(customerTerms(customer)).toBe('net30')
 		}
 		expect(customerTerms({ paymentTermDays: '21' })).toBe('net21')

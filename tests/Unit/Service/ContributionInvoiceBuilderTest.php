@@ -111,8 +111,8 @@ final class ContributionInvoiceBuilderTest extends TestCase {
 		$charge = $this->builder->normaliseCharge($this->call(), '2026-09-27');
 		$beneficiary = ['type' => 'learner', 'id' => 'child-a'];
 
-		$invoice = $this->builder->buildInvoice($charge, 60.0, 'cm-1', $beneficiary, 'ctb-20261001-1a2b3c4d', 1);
-		$request = $this->builder->buildRequest($charge, 60.0, 'cm-1', $beneficiary, 'inv-1', 'ctb-20261001-1a2b3c4d');
+		$invoice = $this->builder->buildInvoice($charge, 60.0, ['customerMasterId' => 'cm-1', 'beneficiary' => $beneficiary], ['id' => 'ctb-20261001-1a2b3c4d', 'sequence' => 1]);
+		$request = $this->builder->buildRequest($charge, 60.0, ['customerMasterId' => 'cm-1', 'beneficiary' => $beneficiary], ['invoiceId' => 'inv-1', 'batchId' => 'ctb-20261001-1a2b3c4d']);
 
 		self::assertSame('Deze bijdrage is vrijwillig. Uw kind doet mee, of u nu betaalt of niet.', $invoice['invoiceNote']);
 		self::assertSame('Ouderbijdrage 2026-2027 (vrijwillig)', $invoice['invoiceLines'][0]['itemName']);
@@ -134,11 +134,11 @@ final class ContributionInvoiceBuilderTest extends TestCase {
 		$beneficiary = ['type' => 'learner', 'id' => 'child-a'];
 
 		$english = $this->builder->normaliseCharge($this->call(['language' => 'en']), '2026-09-27');
-		$invoice = $this->builder->buildInvoice($english, 60.0, 'cm-1', $beneficiary, 'ctb-20261001-1a2b3c4d', 1);
+		$invoice = $this->builder->buildInvoice($english, 60.0, ['customerMasterId' => 'cm-1', 'beneficiary' => $beneficiary], ['id' => 'ctb-20261001-1a2b3c4d', 'sequence' => 1]);
 		self::assertSame('en', $invoice['contribution']['language']);
 
 		$default = $this->builder->normaliseCharge($this->call(), '2026-09-27');
-		$invoice = $this->builder->buildInvoice($default, 60.0, 'cm-1', $beneficiary, 'ctb-20261001-1a2b3c4d', 1);
+		$invoice = $this->builder->buildInvoice($default, 60.0, ['customerMasterId' => 'cm-1', 'beneficiary' => $beneficiary], ['id' => 'ctb-20261001-1a2b3c4d', 'sequence' => 1]);
 		self::assertSame('nl', $invoice['contribution']['language']);
 	}//end testTheInvoiceRecordsItsLanguage()
 
@@ -153,7 +153,7 @@ final class ContributionInvoiceBuilderTest extends TestCase {
 	public function testACompulsoryChargeCarriesNoNotice(): void {
 		$charge = $this->builder->normaliseCharge($this->call(['voluntary' => false, 'kind' => 'lunch-supervision']), '2026-09-27');
 
-		$invoice = $this->builder->buildInvoice($charge, 60.0, 'cm-1', ['type' => 'learner', 'id' => 'child-a'], 'ctb-20261001-1a2b3c4d', 1);
+		$invoice = $this->builder->buildInvoice($charge, 60.0, ['customerMasterId' => 'cm-1', 'beneficiary' => ['type' => 'learner', 'id' => 'child-a']], ['id' => 'ctb-20261001-1a2b3c4d', 'sequence' => 1]);
 
 		self::assertArrayNotHasKey('invoiceNote', $invoice);
 		self::assertSame('Ouderbijdrage 2026-2027', $invoice['invoiceLines'][0]['itemName']);
@@ -174,7 +174,7 @@ final class ContributionInvoiceBuilderTest extends TestCase {
 	public function testTheInvoiceIsIssuedWithOneLineAndNoOrder(): void {
 		$charge = $this->builder->normaliseCharge($this->call(['revenueAccount' => '8400']), '2026-09-27');
 
-		$invoice = $this->builder->buildInvoice($charge, 60.0, 'cm-1', ['type' => 'learner', 'id' => 'child-a'], 'ctb-20261001-1a2b3c4d', 7);
+		$invoice = $this->builder->buildInvoice($charge, 60.0, ['customerMasterId' => 'cm-1', 'beneficiary' => ['type' => 'learner', 'id' => 'child-a']], ['id' => 'ctb-20261001-1a2b3c4d', 'sequence' => 7]);
 
 		self::assertSame('issued', $invoice['lifecycleState']);
 		self::assertSame('cm-1', $invoice['customerId']);
@@ -223,10 +223,8 @@ final class ContributionInvoiceBuilderTest extends TestCase {
 		$invoice = $this->builder->buildInvoice(
 			charge: $charge,
 			amount: 60.0,
-			customerMasterId: 'cm-1',
-			beneficiary: ['type' => 'learner', 'id' => 'child-a'],
-			batchId: 'ctb-20261001-1a2b3c4d',
-			sequence: 1
+			recipient: ['customerMasterId' => 'cm-1', 'beneficiary' => ['type' => 'learner', 'id' => 'child-a']],
+			batch: ['id' => 'ctb-20261001-1a2b3c4d', 'sequence' => 1]
 		);
 
 		self::assertSame(expected: 0.0, actual: $charge['vatRate']);
@@ -263,10 +261,8 @@ final class ContributionInvoiceBuilderTest extends TestCase {
 		$invoice = $this->builder->buildInvoice(
 			charge: $charge,
 			amount: 450.0,
-			customerMasterId: 'cm-1',
-			beneficiary: ['type' => 'customer', 'id' => 'cm-1'],
-			batchId: 'ctb-20261129-1a2b3c4d',
-			sequence: 1
+			recipient: ['customerMasterId' => 'cm-1', 'beneficiary' => ['type' => 'customer', 'id' => 'cm-1']],
+			batch: ['id' => 'ctb-20261129-1a2b3c4d', 'sequence' => 1]
 		);
 
 		self::assertSame(expected: 21.0, actual: $charge['vatRate']);
@@ -322,8 +318,8 @@ final class ContributionInvoiceBuilderTest extends TestCase {
 			'shillinq'
 		);
 
-		$request = $this->builder->buildRequest($charge, 25.0, 'cm-2', $beneficiary, 'inv-9', 'ctb-20261001-1a2b3c4d');
-		$invoice = $this->builder->buildInvoice($charge, 25.0, 'cm-2', $beneficiary, 'ctb-20261001-1a2b3c4d', 1);
+		$request = $this->builder->buildRequest($charge, 25.0, ['customerMasterId' => 'cm-2', 'beneficiary' => $beneficiary], ['invoiceId' => 'inv-9', 'batchId' => 'ctb-20261001-1a2b3c4d']);
+		$invoice = $this->builder->buildInvoice($charge, 25.0, ['customerMasterId' => 'cm-2', 'beneficiary' => $beneficiary], ['id' => 'ctb-20261001-1a2b3c4d', 'sequence' => 1]);
 
 		$expected = ['app' => 'portaliq', 'type' => 'activity-offer', 'register' => 'portaliq', 'schema' => 'activityOffer', 'id' => 'act-9'];
 		self::assertSame($expected, $request['subject']);
@@ -331,6 +327,8 @@ final class ContributionInvoiceBuilderTest extends TestCase {
 		self::assertSame('object', $request['subjectKind']);
 		self::assertSame('contribution', $request['requestType']);
 		self::assertSame('inv-9', $request['invoiceReference']);
+		self::assertSame('ctb-20261001-1a2b3c4d', $request['raiseBatchId']);
+		self::assertSame(['customerMasterId' => 'cm-2'], $request['debtor']);
 		self::assertSame(['type' => 'child', 'id' => 'child-b'], $request['beneficiary']);
 		self::assertSame(['customerMasterId' => 'cm-2'], $request['debtor']);
 		self::assertSame('pending', $request['state']);

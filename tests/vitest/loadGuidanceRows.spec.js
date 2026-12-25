@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * Copyright (C) 2026 Conduction B.V.
  *
@@ -17,7 +17,10 @@ vi.mock('@nextcloud/axios', () => ({ default: { get: vi.fn() } }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (path) => `/index.php${path}` }))
 
 const accountsBy = {
-	1000: [{ accountNumber: '1000', name: 'Kas', guidance: 'cash' }, { accountNumber: '1000', name: 'second' }],
+	1000: [
+		{ accountNumber: '1000', name: 'Kas', guidance: 'cash' },
+		{ accountNumber: '1000', name: 'second' },
+	],
 	8000: [{ accountNumber: '8000', name: 'Omzet' }],
 }
 
@@ -45,7 +48,7 @@ describe('loadGuidanceRows', () => {
 		axios.get.mockReset()
 	})
 
-	it('reads a journal entry\'s own lines and one account per distinct number', async () => {
+	it("reads a journal entry's own lines and one account per distinct number", async () => {
 		const lines = [
 			{ accountNumber: '1000', side: 'debit', amount: 10 },
 			{ accountNumber: 1000, side: 'credit', amount: 4 },
@@ -61,10 +64,12 @@ describe('loadGuidanceRows', () => {
 			'/index.php/apps/openregister/api/objects/shillinq/Account?administrationId=adm-1&accountNumber=1000&_limit=200',
 			'/index.php/apps/openregister/api/objects/shillinq/Account?administrationId=adm-1&accountNumber=8000&_limit=200',
 		])
-		expect(rows).toEqual(guidanceRows(lines, [accountsBy[1000][0], accountsBy[8000][0]]))
+		expect(rows).toEqual(
+			guidanceRows(lines, [accountsBy[1000][0], accountsBy[8000][0]]),
+		)
 	})
 
-	it('reads a ledger transaction\'s GL lines in line order', async () => {
+	it("reads a ledger transaction's GL lines in line order", async () => {
 		answer({ administrationId: '', lines: [{ accountNumber: '9999' }] }, [
 			{ lineNumber: 2, accountNumber: '8000' },
 			{ accountNumber: '1000' },
@@ -79,10 +84,16 @@ describe('loadGuidanceRows', () => {
 			'/index.php/apps/openregister/api/objects/shillinq/Account?accountNumber=1000&_limit=200',
 			'/index.php/apps/openregister/api/objects/shillinq/Account?accountNumber=8000&_limit=200',
 		])
-		expect(rows).toEqual(guidanceRows(
-			[{ accountNumber: '1000' }, { lineNumber: 1, accountNumber: '1000' }, { lineNumber: 2, accountNumber: '8000' }],
-			[accountsBy[1000][0], accountsBy[8000][0]],
-		))
+		expect(rows).toEqual(
+			guidanceRows(
+				[
+					{ accountNumber: '1000' },
+					{ lineNumber: 1, accountNumber: '1000' },
+					{ lineNumber: 2, accountNumber: '8000' },
+				],
+				[accountsBy[1000][0], accountsBy[8000][0]],
+			),
+		)
 	})
 
 	it('has no rows for an object without lines', async () => {
@@ -95,8 +106,16 @@ describe('loadGuidanceRows', () => {
 describe('computeKpis key order', () => {
 	it('lists the KPI-strip metrics in their order', () => {
 		expect(Object.keys(computeKpis({}, new Date(2026, 2, 3, 12)))).toEqual([
-			'turnoverYtd', 'marginYtd', 'marginPctYtd', 'openArAmount', 'openArCount',
-			'openApAmount', 'openApCount', 'billableHours', 'billablePct', 'cashPosition',
+			'turnoverYtd',
+			'marginYtd',
+			'marginPctYtd',
+			'openArAmount',
+			'openArCount',
+			'openApAmount',
+			'openApCount',
+			'billableHours',
+			'billablePct',
+			'cashPosition',
 		])
 	})
 })

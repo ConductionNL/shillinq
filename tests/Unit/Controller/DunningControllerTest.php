@@ -478,13 +478,9 @@ final class DunningControllerTest extends TestCase {
 			static function (
 				string $invoiceId,
 				string $administrationId,
-				string $partyType,
-				float $principal,
-				\DateTimeImmutable $effectiveDate,
-				\DateTimeImmutable $calculatedOn,
-				?float $rateB2B = null
+				array $accrual
 			) use (&$seenRateB2B, $calculation): array {
-				$seenRateB2B = $rateB2B;
+				$seenRateB2B = $accrual['rateB2B'];
 				return $calculation;
 			}
 		);

@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * Copyright (C) 2026 Conduction B.V.
  *
@@ -29,7 +29,12 @@ export const RATE_CARD_MODELS = Object.freeze(['mixed'])
  */
 export function euro(value) {
 	const amount = Number(value)
-	if (value === null || value === undefined || value === '' || !Number.isFinite(amount)) {
+	if (
+		value === null
+		|| value === undefined
+		|| value === ''
+		|| !Number.isFinite(amount)
+	) {
 		return '—'
 	}
 	return amount.toLocaleString(undefined, { style: 'currency', currency: 'EUR' })
@@ -68,9 +73,10 @@ export function rateLabel(resolution) {
 	if (resolution.status !== 'rated') {
 		return t('shillinq', 'No rate')
 	}
-	const per = resolution.unit === 'daily'
-		? t('shillinq', '{amount} per day', { amount: euro(resolution.rate) })
-		: t('shillinq', '{amount} per hour', { amount: euro(resolution.rate) })
+	const per =
+		resolution.unit === 'daily'
+			? t('shillinq', '{amount} per day', { amount: euro(resolution.rate) })
+			: t('shillinq', '{amount} per hour', { amount: euro(resolution.rate) })
 	return [per, tierLabel(resolution.tier)].filter(Boolean).join(' · ')
 }
 
@@ -83,7 +89,9 @@ export function rateLabel(resolution) {
  */
 export function billedLabel(row) {
 	if (row && row.billed === true) {
-		return t('shillinq', 'Billed on {invoice}', { invoice: String(row.invoiceNumber || '') })
+		return t('shillinq', 'Billed on {invoice}', {
+			invoice: String(row.invoiceNumber || ''),
+		})
 	}
 	return t('shillinq', 'Not billed')
 }
@@ -96,7 +104,10 @@ export function billedLabel(row) {
  * @spec openspec/changes/archive/2026-11-24-sales-billable-rate-per-hour/tasks.md#task-4.2
  */
 export function hoursText(value) {
-	return Number(value || 0).toLocaleString(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 2 })
+	return Number(value || 0).toLocaleString(undefined, {
+		minimumFractionDigits: 1,
+		maximumFractionDigits: 2,
+	})
 }
 
 /**
@@ -119,7 +130,9 @@ export function monthOf(date) {
  * @spec openspec/changes/archive/2026-11-24-sales-billable-rate-per-hour/tasks.md#task-4.2
  */
 export async function loadProjectBillableHours(projectId, month) {
-	const url = generateUrl('/apps/shillinq/api/v1/projects/{id}/billable-hours', { id: projectId })
+	const url = generateUrl('/apps/shillinq/api/v1/projects/{id}/billable-hours', {
+		id: projectId,
+	})
 	const response = await axios.get(url, { params: { month } })
 	return response.data || {}
 }

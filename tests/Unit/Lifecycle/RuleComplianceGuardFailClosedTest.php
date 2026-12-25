@@ -68,10 +68,14 @@ use RuntimeException;
  * @uses \OCA\Shillinq\Standards\Checks\SustainabilityChecks
  * @uses \OCA\Shillinq\Standards\Checks\VatBbvLedgerTailChecks
  * @uses \OCA\Shillinq\Standards\Checks\VatChecks
+ * @uses \OCA\Shillinq\Standards\Checks\VatChargeAndRateChecks
  * @uses \OCA\Shillinq\Standards\Checks\VatReturnChecks
  * @uses \OCA\Shillinq\Standards\RuleCatalogue
  * @uses \OCA\Shillinq\Standards\Violation
  * @uses   \OCA\Shillinq\Support\Cents
+ * @uses \OCA\Shillinq\Standards\Checks\RemainingVatReturnFilingChecks
+ * @uses \OCA\Shillinq\Standards\Checks\TailCheckValues
+ * @uses \OCA\Shillinq\Standards\Checks\VatBreakdown
  */
 // phpcs:disable CustomSniffs.Functions.NamedParameters
 final class RuleComplianceGuardFailClosedTest extends TestCase {

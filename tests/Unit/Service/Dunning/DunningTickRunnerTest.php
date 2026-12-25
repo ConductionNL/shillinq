@@ -41,6 +41,7 @@ use OCA\Shillinq\Service\Dunning\DunningStageDefaultTexts;
 use OCA\Shillinq\Service\Dunning\DunningStageDispatcher;
 use OCA\Shillinq\Service\Dunning\DunningTickRunner;
 use OCA\Shillinq\Service\Dunning\MailDunningChannelAdapter;
+use OCA\Shillinq\Service\Dunning\DunningRecords;
 use OCA\Shillinq\Service\DunningRunService;
 use OCA\Shillinq\Service\EInvoice\ArInvoiceUblMapper;
 use OCA\Shillinq\Service\InvoicePdfGenerator;
@@ -351,7 +352,7 @@ final class DunningTickRunnerTest extends TestCase {
 		);
 
 		$appConfig = $this->appConfig();
-		$dunning   = new DunningRunService(container: $container, appConfig: $appConfig, logger: new NullLogger(), objectService: $store);
+		$dunning   = new DunningRunService(container: $container, appConfig: $appConfig, logger: new NullLogger(), records: new DunningRecords($store, $appConfig, new NullLogger()));
 
 		$faithful = new LifecycleFaithfulTransitionEngine(store: $store, schemas: ['ARInvoice']);
 		$refuses  = &$this->engineRefuses;
@@ -465,20 +466,22 @@ final class DunningTickRunnerTest extends TestCase {
 	}//end testTheFirstReminderGoesOutWithoutAnyoneActing()
 
 	/**
-	 * An administration with dunning off is not touched: its overdue invoice
-	 * stays issued and gets no reminder.
+	 * An administration with dunning off sends nothing, but its late invoice
+	 * is still marked overdue: late is a state for every administration
+	 * (commercial-invoice-facts design D1). It gets no run report either.
 	 *
 	 * @return void
 	 */
-	public function testAnAdministrationWithDunningOffIsLeftAlone(): void {
-		$this->runner()->runAll(now: new DateTimeImmutable(self::TODAY));
+	public function testAnAdministrationWithDunningOffOnlyMarksItsLateInvoices(): void {
+		$reports = $this->runner()->runAll(now: new DateTimeImmutable(self::TODAY));
 
-		self::assertSame('issued', $this->stored('ARInvoice', 'inv-loods')['lifecycleState']);
+		self::assertSame('overdue', $this->stored('ARInvoice', 'inv-loods')['lifecycleState']);
+		self::assertSame(['ADM-KADE'], array_column($reports, 'administrationId'));
 		self::assertSame([], $this->runs('inv-loods'));
 		foreach ($this->mails as $mail) {
 			self::assertArrayNotHasKey('info@garagevandijk.nl', $mail['to']);
 		}
-	}//end testAnAdministrationWithDunningOffIsLeftAlone()
+	}//end testAnAdministrationWithDunningOffOnlyMarksItsLateInvoices()
 
 	/**
 	 * One invoice the mailer refuses and one the engine refuses to move do not
@@ -544,16 +547,34 @@ final class DunningTickRunnerTest extends TestCase {
 	}//end testAnAdministrationAnotherRunHoldsIsSkipped()
 
 	/**
-	 * The lock is taken per administration and released after the run.
+	 * The lock is taken per administration and released after the run; an
+	 * administration with dunning off is locked too, for its overdue marking.
 	 *
 	 * @return void
 	 */
 	public function testTheLockIsReleasedAfterTheRun(): void {
-		$locks = $this->createMock(ILockingProvider::class);
-		$locks->expects(self::once())->method('acquireLock')->with('shillinq/dunning-tick/ADM-KADE', ILockingProvider::LOCK_EXCLUSIVE);
-		$locks->expects(self::once())->method('releaseLock')->with('shillinq/dunning-tick/ADM-KADE', ILockingProvider::LOCK_EXCLUSIVE);
+		$taken    = [];
+		$released = [];
+		$locks    = $this->createMock(ILockingProvider::class);
+		$locks->method('acquireLock')->willReturnCallback(
+			static function (string $path, int $type) use (&$taken): void {
+				$taken[] = [$path, $type];
+			}
+		);
+		$locks->method('releaseLock')->willReturnCallback(
+			static function (string $path, int $type) use (&$released): void {
+				$released[] = [$path, $type];
+			}
+		);
 
 		$this->runner(locks: $locks)->runAll(now: new DateTimeImmutable(self::TODAY));
+
+		$expected = [
+			['shillinq/dunning-tick/ADM-KADE', ILockingProvider::LOCK_EXCLUSIVE],
+			['shillinq/dunning-tick/ADM-LOODS', ILockingProvider::LOCK_EXCLUSIVE],
+		];
+		self::assertSame($expected, $taken);
+		self::assertSame($expected, $released);
 	}//end testTheLockIsReleasedAfterTheRun()
 
 	/**

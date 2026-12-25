@@ -1,6 +1,20 @@
 OC.L10N.register(
     "shillinq",
     {
+        "Date field for the period": "Fusha e datës për periudhën",
+        "None: the widget does not follow the period": "Asnjë: widget-i nuk ndjek periudhën",
+        "Report a bug": "Raporto një gabim",
+        "Edit": "Përpuno",
+        "Copy": "Kopjo",
+        "The administrator has not set a start date field.": "Administratori nuk ka caktuar një fushë për datën e fillimit.",
+        "Starts {weekday}": "Fillon {weekday}",
+        "Selection": "Përzgjedhja",
+        "People by filter": "Njerëz sipas filtrit",
+        "New colleagues": "Kolegë të rinj",
+        "Started in the last (days, 1–90)": "Filluan gjatë (ditëve, 1–90) të fundit",
+        "Starts within (days, 0–30)": "Fillojnë gjatë (ditëve, 0–30) të ardhshme",
+        "Must be between {min} and {max}": "Duhet të jetë ndërmjet {min} dhe {max}",
+        "__nextcloud-vue-l10n__": "1",
         "Action": "Veprim",
         "Created": "Krijuar",
         "Date": "Data",
@@ -1594,7 +1608,18 @@ OC.L10N.register(
         "_{date} {person}: {hours} hour_::_{date} {person}: {hours} hours_": ["{date} {person}: {hours} orë","{date} {person}: {hours} orë"],
         "_{date} {person}: {hours} hour at EUR {rate}, EUR {amount}_::_{date} {person}: {hours} hours at EUR {rate}, EUR {amount}_": ["{date} {person}: {hours} orë me EUR {rate}, EUR {amount}","{date} {person}: {hours} orë me EUR {rate}, EUR {amount}"],
         "Accepted lines": "Rreshtat e pranuar",
-        "Accrual Amount": "Shuma e përllogaritur"
+        "Accrual Amount": "Shuma e përllogaritur",
+        "The return is submitted.": "Deklarata u dorëzua.",
+        "The return is a draft again.": "Deklarata është përsëri draft.",
+        "The confirmation is recorded.": "Konfirmimi u regjistrua.",
+        "The return is final.": "Deklarata është përfundimtare.",
+        "Submit": "Dorëzo",
+        "Record confirmation": "Regjistro konfirmimin",
+        "Finalize": "Përfundo",
+        "Run the checks and file the return. A failing check or a missing filing connection is named and the return stays a draft.": "Ekzekuto kontrollet dhe dorëzo deklaratën. Një kontroll i dështuar ose një lidhje dorëzimi që mungon emërtohet dhe deklarata mbetet draft.",
+        "Make the submitted return a draft again and rebuild its lines from the books.": "Ktheje deklaratën e dorëzuar përsëri në draft dhe rindërto rreshtat e saj nga librat.",
+        "Record that the Belastingdienst confirmed receipt.": "Regjistro që Belastingdienst konfirmoi marrjen.",
+        "Make the confirmed return final; it can no longer be changed.": "Bëje përfundimtare deklaratën e konfirmuar; ajo nuk mund të ndryshohet më."
     },
     "nplurals=2; plural=(n != 1);"
 )

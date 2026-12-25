@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * Copyright (C) 2026 Conduction B.V.
  *
@@ -9,14 +9,22 @@
 
 import { describe, expect, it } from 'vitest'
 
-const manifest = (await import('../../src/manifest.d/bookkeeping-purchase-order-3way-04-goods-receipt-note.json')).default
-const registry = (await import('node:fs')).readFileSync(new URL('../../src/registry.js', import.meta.url), 'utf8')
+const manifest = (
+	await import('../../src/manifest.d/bookkeeping-purchase-order-3way-04-goods-receipt-note.json')
+).default
+const registry = (await import('node:fs')).readFileSync(
+	new URL('../../src/registry.js', import.meta.url),
+	'utf8',
+)
 const page = manifest.pages.find((p) => p.id === 'GoodsReceiptNoteDetail')
 
 describe('GoodsReceiptNoteDetail', () => {
 	it('is a built-in detail page on GoodsReceiptNote, with no custom component left', () => {
 		expect(page.type).toBe('detail')
-		expect(page.config).toMatchObject({ register: 'shillinq', schema: 'GoodsReceiptNote' })
+		expect(page.config).toMatchObject({
+			register: 'shillinq',
+			schema: 'GoodsReceiptNote',
+		})
 		expect(page.component).toBeUndefined()
 		expect(registry).not.toContain('GoodsReceiptNoteDetail')
 	})
@@ -34,10 +42,28 @@ describe('GoodsReceiptNoteDetail', () => {
 
 	it('runs quality check and accept on the server, each only in its states', () => {
 		const [check, accept] = page.config.headerActions
-		expect(check).toMatchObject({ type: 'api-call', method: 'POST', url: '/apps/shillinq/api/goods-receipt-notes/@objectId/quality-check', visibleWhen: { field: 'statusCode', op: 'eq', value: 'received' } })
-		expect(accept).toMatchObject({ type: 'api-call', method: 'POST', url: '/apps/shillinq/api/goods-receipt-notes/@objectId/accept', visibleWhen: { field: 'statusCode', op: 'in', value: ['received', 'quality_checked'] } })
+		expect(check).toMatchObject({
+			type: 'api-call',
+			method: 'POST',
+			url: '/apps/shillinq/api/goods-receipt-notes/@objectId/quality-check',
+			visibleWhen: { field: 'statusCode', op: 'eq', value: 'received' },
+		})
+		expect(accept).toMatchObject({
+			type: 'api-call',
+			method: 'POST',
+			url: '/apps/shillinq/api/goods-receipt-notes/@objectId/accept',
+			visibleWhen: {
+				field: 'statusCode',
+				op: 'in',
+				value: ['received', 'quality_checked'],
+			},
+		})
 		// Both endpoints read the administration from the body (ReceiptRequestScope) and answer 400 without it.
-		expect(check.payload).toEqual({ administrationId: '@object.administrationId' })
-		expect(accept.payload).toEqual({ administrationId: '@object.administrationId' })
+		expect(check.payload).toEqual({
+			administrationId: '@object.administrationId',
+		})
+		expect(accept.payload).toEqual({
+			administrationId: '@object.administrationId',
+		})
 	})
 })

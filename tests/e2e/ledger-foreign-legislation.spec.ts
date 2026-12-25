@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -129,8 +129,15 @@ async function list<T>(request: APIRequestContext, url: string): Promise<T[]> {
  * @param data    The object.
  * @return The saved object.
  */
-async function seed(request: APIRequestContext, schema: string, data: Record<string, unknown>): Promise<RegisterObject> {
-	const res = await request.post(`${OBJECTS}/${schema}`, { headers: HEADERS, data })
+async function seed(
+	request: APIRequestContext,
+	schema: string,
+	data: Record<string, unknown>,
+): Promise<RegisterObject> {
+	const res = await request.post(`${OBJECTS}/${schema}`, {
+		headers: HEADERS,
+		data,
+	})
 	expect(res.ok(), `could not seed ${schema}: ${await res.text()}`).toBe(true)
 	const saved = (await res.json()) as RegisterObject
 	created.push({ url: `${OBJECTS}/${schema}/${idOf(saved)}` })
@@ -139,7 +146,11 @@ async function seed(request: APIRequestContext, schema: string, data: Record<str
 
 /** ISO jurisdiction, NL when the field is empty (the schema's default). */
 function jurisdictionOf(administration: Administration): string {
-	return String(administration.jurisdiction ?? '').trim().toUpperCase() || 'NL'
+	return (
+		String(administration.jurisdiction ?? '')
+			.trim()
+			.toUpperCase() || 'NL'
+	)
 }
 
 async function dismissOverlays(page: Page): Promise<void> {
@@ -157,14 +168,26 @@ test.describe('ledger-foreign-legislation: a Belgian administration', () => {
 		}
 	})
 
-	test('the setup wizard offers the Belgian legislation pack for a Belgian organisation @spec REQ-LFL-001', async ({ request }) => {
+	test('the setup wizard offers the Belgian legislation pack for a Belgian organisation @spec REQ-LFL-001', async ({
+		request,
+	}) => {
 		const res = await request.get(`${API}/setup/status`, { headers: HEADERS })
 		expect(res.status(), await res.text()).toBe(200)
-		const status = (await res.json()) as { chartTemplates: Array<{ value: string, label: string }> }
-		expect(status.chartTemplates.map((choice) => choice.value), 'the chart step offers the BE pack').toContain('legislation-be')
+		const status = (await res.json()) as {
+			chartTemplates: Array<{ value: string; label: string }>
+		}
+		expect(
+			status.chartTemplates.map((choice) => choice.value),
+			'the chart step offers the BE pack',
+		).toContain('legislation-be')
 
 		// The wizard suggests the pack from the organisation type picked under BE.
-		const manifest = JSON.parse(readFileSync(join(__dirname, '..', '..', 'src', 'manifest.json'), 'utf8')) as {
+		const manifest = JSON.parse(
+			readFileSync(
+				join(__dirname, '..', '..', 'src', 'manifest.json'),
+				'utf8',
+			),
+		) as {
 			setup?: { steps?: WizardStep[] }
 		}
 		const steps = manifest.setup?.steps ?? []
@@ -175,61 +198,110 @@ test.describe('ledger-foreign-legislation: a Belgian administration', () => {
 		const belgian = organisation!.optionsByParent?.be ?? []
 		expect(belgian.length, 'Belgian organisation types').toBeGreaterThan(0)
 		for (const option of belgian) {
-			expect(chart!.suggestMap?.[option.value], `${option.value} suggests the BE pack`).toBe('legislation-be')
+			expect(
+				chart!.suggestMap?.[option.value],
+				`${option.value} suggests the BE pack`,
+			).toBe('legislation-be')
 		}
 	})
 
-	test('the jurisdiction of an administration with a posted transaction cannot change @spec REQ-LFL-001', async ({ request }) => {
-		const [posted] = await list<{ administrationId?: string }>(request, `${OBJECTS}/GLTransaction?state=posted&_limit=1`)
+	test('the jurisdiction of an administration with a posted transaction cannot change @spec REQ-LFL-001', async ({
+		request,
+	}) => {
+		const [posted] = await list<{ administrationId?: string }>(
+			request,
+			`${OBJECTS}/GLTransaction?state=posted&_limit=1`,
+		)
 		const reference = String(posted?.administrationId ?? '')
 		test.skip(reference === '', 'the instance holds no posted transaction')
 
 		// Transactions carry the administrationCode, older ones the uuid.
 		let administration: Administration | undefined
-		const direct = await request.get(`${OBJECTS}/Administration/${encodeURIComponent(reference)}`, { headers: HEADERS })
+		const direct = await request.get(
+			`${OBJECTS}/Administration/${encodeURIComponent(reference)}`,
+			{ headers: HEADERS },
+		)
 		if (direct.ok()) {
 			administration = (await direct.json()) as Administration
 		} else {
-			[administration] = await list<Administration>(request, `${OBJECTS}/Administration?administrationCode=${encodeURIComponent(reference)}&_limit=1`)
+			;[administration] = await list<Administration>(
+				request,
+				`${OBJECTS}/Administration?administrationCode=${encodeURIComponent(reference)}&_limit=1`,
+			)
 		}
-		test.skip(administration === undefined, `the administration of the posted transaction (${reference}) is not readable`)
+		test.skip(
+			administration === undefined,
+			`the administration of the posted transaction (${reference}) is not readable`,
+		)
 
 		const id = idOf(administration!)
 		const before = jurisdictionOf(administration!)
 		const other = before === 'NL' ? 'BE' : 'NL'
-		const res = await request.patch(`${OBJECTS}/Administration/${id}`, { headers: HEADERS, data: { jurisdiction: other } })
+		const res = await request.patch(`${OBJECTS}/Administration/${id}`, {
+			headers: HEADERS,
+			data: { jurisdiction: other },
+		})
 		const body = await res.text()
 		if (res.ok()) {
-			await request.patch(`${OBJECTS}/Administration/${id}`, { headers: HEADERS, data: { jurisdiction: before } })
+			await request.patch(`${OBJECTS}/Administration/${id}`, {
+				headers: HEADERS,
+				data: { jurisdiction: before },
+			})
 		}
 		expect(res.ok(), 'the change must be refused').toBe(false)
 		expect(body).toMatch(/posted transactions/i)
 
-		const after = (await (await request.get(`${OBJECTS}/Administration/${id}`, { headers: HEADERS })).json()) as Administration
+		const after = (await (
+			await request.get(`${OBJECTS}/Administration/${id}`, {
+				headers: HEADERS,
+			})
+		).json()) as Administration
 		expect(jurisdictionOf(after)).toBe(before)
 	})
 
 	// Missing: a page or endpoint that reports which rules a check ran; RuleComplianceGuard's selection is covered by PHPUnit only.
 	test.fixme('a Belgian invoice is checked against the BE, EU and global rules and no NL-only rule @spec REQ-LFL-002', async () => {})
 
-	test('the Belgian VAT rates are 0, 6, 12 and 21 percent @spec REQ-LFL-003', async ({ request }) => {
-		const tariffs = await list<VatTariff>(request, `${OBJECTS}/VatTariff?jurisdiction=BE&_limit=50`)
-		test.skip(tariffs.length === 0, 'no Belgian legislation pack has been seeded on this instance')
+	test('the Belgian VAT rates are 0, 6, 12 and 21 percent @spec REQ-LFL-003', async ({
+		request,
+	}) => {
+		const tariffs = await list<VatTariff>(
+			request,
+			`${OBJECTS}/VatTariff?jurisdiction=BE&_limit=50`,
+		)
+		test.skip(
+			tariffs.length === 0,
+			'no Belgian legislation pack has been seeded on this instance',
+		)
 
 		for (const tariff of tariffs) {
 			expect(tariff.jurisdiction).toBe('BE')
 		}
-		const rates = [...new Set(tariffs.map((tariff) => Number(tariff.ratePercentage)))].sort((a, b) => a - b)
+		const rates = [
+			...new Set(tariffs.map((tariff) => Number(tariff.ratePercentage))),
+		].sort((a, b) => a - b)
 		expect(rates).toEqual([0, 6, 12, 21])
 	})
 
-	test('a Belgian administration\'s chart lists 400000 Handelsdebiteuren and 451000 Te betalen btw @spec REQ-LFL-003', async ({ page, request }) => {
-		const belgian = await list<Administration>(request, `${OBJECTS}/Administration?jurisdiction=BE&_limit=20`)
+	test("a Belgian administration's chart lists 400000 Handelsdebiteuren and 451000 Te betalen btw @spec REQ-LFL-003", async ({
+		page,
+		request,
+	}) => {
+		const belgian = await list<Administration>(
+			request,
+			`${OBJECTS}/Administration?jurisdiction=BE&_limit=20`,
+		)
 		let chart: Account[] = []
 		let owner: Administration | undefined
 		for (const administration of belgian) {
-			for (const key of [idOf(administration), String(administration.administrationCode ?? '')].filter((value) => value !== '')) {
-				const accounts = await list<Account>(request, `${OBJECTS}/Account?administrationId=${encodeURIComponent(key)}&_limit=500`)
+			for (const key of [
+				idOf(administration),
+				String(administration.administrationCode ?? ''),
+			].filter((value) => value !== '')) {
+				const accounts = await list<Account>(
+					request,
+					`${OBJECTS}/Account?administrationId=${encodeURIComponent(key)}&_limit=500`,
+				)
 				if (accounts.some((account) => account.accountNumber === '400000')) {
 					chart = accounts
 					owner = administration
@@ -240,27 +312,52 @@ test.describe('ledger-foreign-legislation: a Belgian administration', () => {
 				break
 			}
 		}
-		test.skip(owner === undefined, 'no BE administration seeded from the Belgian pack on this instance')
+		test.skip(
+			owner === undefined,
+			'no BE administration seeded from the Belgian pack on this instance',
+		)
 
-		const byNumber = new Map(chart.map((account) => [account.accountNumber, account.name]))
+		const byNumber = new Map(
+			chart.map((account) => [account.accountNumber, account.name]),
+		)
 		expect(byNumber.get('400000')).toBe('Handelsdebiteuren')
 		expect(byNumber.get('451000')).toBe('Te betalen btw')
 
 		// The chart of accounts page lists the active administration's chart.
-		const context = await request.get(`${API}/administrations/context`, { headers: HEADERS })
-		const active = String(((await context.json()) as { activeAdministrationId?: string | null }).activeAdministrationId ?? '')
-		test.skip(![idOf(owner!), String(owner!.administrationCode ?? '')].includes(active), 'the Belgian administration is not the caller\'s active one')
+		const context = await request.get(`${API}/administrations/context`, {
+			headers: HEADERS,
+		})
+		const active = String(
+			((await context.json()) as { activeAdministrationId?: string | null })
+				.activeAdministrationId ?? '',
+		)
+		test.skip(
+			![idOf(owner!), String(owner!.administrationCode ?? '')].includes(
+				active,
+			),
+			"the Belgian administration is not the caller's active one",
+		)
 		await page.goto(`${APP}/chart-of-accounts`)
 		await page.waitForLoadState('domcontentloaded')
 		await dismissOverlays(page)
-		await expect(page.getByRole('row', { name: /400000/ }).first()).toContainText(/Handelsdebiteuren/, { timeout: 20_000 })
-		await expect(page.getByRole('row', { name: /451000/ }).first()).toContainText(/Te betalen btw/, { timeout: 20_000 })
+		await expect(
+			page.getByRole('row', { name: /400000/ }).first(),
+		).toContainText(/Handelsdebiteuren/, { timeout: 20_000 })
+		await expect(
+			page.getByRole('row', { name: /451000/ }).first(),
+		).toContainText(/Te betalen btw/, { timeout: 20_000 })
 	})
 
-	test('a Dutch VAT return is refused for a Belgian administration, naming its jurisdiction @spec REQ-LFL-004', async ({ request }) => {
-		const context = await request.get(`${API}/administrations/context`, { headers: HEADERS })
+	test('a Dutch VAT return is refused for a Belgian administration, naming its jurisdiction @spec REQ-LFL-004', async ({
+		request,
+	}) => {
+		const context = await request.get(`${API}/administrations/context`, {
+			headers: HEADERS,
+		})
 		expect(context.status(), await context.text()).toBe(200)
-		const userId = String(((await context.json()) as { userId?: string }).userId ?? '')
+		const userId = String(
+			((await context.json()) as { userId?: string }).userId ?? '',
+		)
 		test.skip(userId === '', 'the administration context names no user')
 
 		const administration = await seed(request, 'Administration', {
@@ -271,17 +368,29 @@ test.describe('ledger-foreign-legislation: a Belgian administration', () => {
 			jurisdiction: 'BE',
 		})
 		const administrationId = idOf(administration)
-		await seed(request, 'AdministrationMembership', { userId, administrationId, role: 'eigenaar' })
+		await seed(request, 'AdministrationMembership', {
+			userId,
+			administrationId,
+			role: 'eigenaar',
+		})
 
 		const res = await request.post(`${API}/vat-returns`, {
 			headers: HEADERS,
-			data: { administrationId, period: 'quarter', periodYear: 2026, periodNumber: 3, regime: 'standard' },
+			data: {
+				administrationId,
+				period: 'quarter',
+				periodYear: 2026,
+				periodNumber: 3,
+				regime: 'standard',
+			},
 		})
 		const text = await res.text()
 		if (res.ok()) {
 			const id = idOf(JSON.parse(text) as RegisterObject)
 			if (id !== '') {
-				await request.delete(`${API}/vat-returns/${id}`, { headers: HEADERS })
+				await request.delete(`${API}/vat-returns/${id}`, {
+					headers: HEADERS,
+				})
 			}
 		}
 		expect(res.status(), text).toBe(422)

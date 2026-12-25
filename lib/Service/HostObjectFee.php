@@ -86,7 +86,7 @@ final class HostObjectFee {
 				register: $register,
 				schema: $schema,
 				object: $object,
-				intakeChannel: $intakeChannel,
+				context: ['intakeChannel' => $intakeChannel],
 			);
 		} catch (\Throwable $e) {
 			return null;

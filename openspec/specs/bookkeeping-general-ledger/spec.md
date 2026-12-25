@@ -41,6 +41,8 @@ OpenRegister-managed objects per ADR-022 / ADR-024.
 - **THEN** no such classes SHALL exist; all GL data flows through
   the OR object API.
 
+@e2e exclude covered by tests/Unit/Scenario/NoParallelStorageScenariosTest.php::testTheAppOwnsNoDatabaseLayerForAnyDomain (phpunit)
+
 ### REQ-GL-002: The `GLTransaction` schema SHALL declare a fixed minimum field set
 
 The `GLTransaction` schema MUST carry the Schema.org annotation
@@ -113,6 +115,7 @@ runs the auto-resolution first, then the equality check is the gate
 that lets the transition succeed.
 
 #### Scenario: Negative amounts are rejected
+@e2e exclude covered by tests/Unit/Scenario/RequiredFieldRefusalScenariosTest.php::testAGeneralLedgerLineWithANegativeAmountIsRefused (phpunit)
 
 - **GIVEN** the schema
 - **WHEN** a `GLLine` with `amount: -100` is saved
@@ -128,6 +131,7 @@ that lets the transition succeed.
   transaction" error.
 
 #### Scenario: Draft line with mismatched periodId is accepted
+@e2e exclude covered by tests/Unit/Scenario/GeneralLedgerSchemaScenariosTest.php::testDraftLineWithMismatchedPeriodIdIsAccepted (phpunit)
 
 - **GIVEN** a parent transaction with `periodId: "2026-Q1"` in
   `state: draft`
@@ -251,6 +255,7 @@ stamping is the single mechanism by which T3's trial-balance
 aggregation operates.
 
 #### Scenario: Draft lines accept any periodId (or none)
+@e2e exclude covered by tests/Unit/Scenario/GeneralLedgerSchemaScenariosTest.php::testDraftLinesAcceptAnyPeriodIdOrNone (phpunit)
 
 - **GIVEN** a parent transaction with `periodId: "2026-Q1"` in
   `state: draft`
@@ -484,6 +489,13 @@ A `JournalEntry` line SHALL accept `costCenterCode`, `costCarrierCode` and `proj
 - WHEN a bookkeeper posts it
 - THEN the ledger holds two gross lines with `costCenterCode` CC-100 and CC-200
 - AND the cost centre report shows 6,000.00 and 4,000.00
+
+#### Scenario: A bookkeeper books a line on cost centre CC-100
+
+- GIVEN a draft journal entry and an active cost centre CC-100 in the administration
+- WHEN a bookkeeper edits the entry, opens a line and chooses CC-100 in its Cost centre field
+- THEN the lines table shows CC-100 on that line, next to the Cost Carrier Code and Project columns
+- AND after Save the stored line carries `costCenterCode` CC-100
 
 ### Requirement: Posting refuses an unknown or inactive code (REQ-LJD-002)
 

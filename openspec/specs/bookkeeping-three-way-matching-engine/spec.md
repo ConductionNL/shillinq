@@ -57,6 +57,7 @@ When the lines give more than one outcome, the match MUST take the first status 
 **Files**: `shillinq/lib/Service/ThreeWayMatchingEngine.php`, `shillinq/lib/Service/ToleranceProfileService.php`
 
 #### Scenario: A late delivery beyond the tolerance is an exception (REQ-TWM-003-01)
+@e2e exclude covered by tests/Unit/Service/ThreeWayMatchingEngineDeliveryDateTest.php::testALateDeliveryBeyondTheToleranceIsAnException (phpunit)
 
 - GIVEN an order line with expected_delivery_date 2026-06-01
 - AND a tolerance profile with date_tolerance_days 3
@@ -68,6 +69,7 @@ When the lines give more than one outcome, the match MUST take the first status 
 - AND the match MUST route to the exception workflow
 
 #### Scenario: An early delivery beyond the tolerance is an exception (REQ-TWM-003-02)
+@e2e exclude covered by tests/Unit/Service/ThreeWayMatchingEngineDeliveryDateTest.php::testAnEarlyDeliveryBeyondTheToleranceIsAnException (phpunit)
 
 - GIVEN an order line with expected_delivery_date 2026-06-10
 - AND a tolerance profile with date_tolerance_days 3
@@ -76,6 +78,7 @@ When the lines give more than one outcome, the match MUST take the first status 
 - THEN the match_status MUST be "exception_date" with a date_delta of -8
 
 #### Scenario: A delivery within the tolerance keeps its status (REQ-TWM-003-03)
+@e2e exclude covered by tests/Unit/Service/ThreeWayMatchingEngineDeliveryDateTest.php::testADeliveryWithinTheToleranceKeepsItsStatus (phpunit)
 
 - GIVEN an order line with expected_delivery_date 2026-06-01
 - AND a tolerance profile with date_tolerance_days 3
@@ -85,6 +88,7 @@ When the lines give more than one outcome, the match MUST take the first status 
 - THEN the match_status MUST be "auto_approved"
 
 #### Scenario: A line without an expected date is not date checked (REQ-TWM-003-04)
+@e2e exclude covered by tests/Unit/Service/ThreeWayMatchingEngineDeliveryDateTest.php::testALineWithoutAnExpectedDateIsNotDateChecked (phpunit)
 
 - GIVEN an order and order line without expected_delivery_date
 - AND the matched goods receipt has received_at 2026-06-30
@@ -93,6 +97,7 @@ When the lines give more than one outcome, the match MUST take the first status 
 - AND the divergence details MUST hold no deliveryDate entry
 
 #### Scenario: The order's date applies when the line has none (REQ-TWM-003-05)
+@e2e exclude covered by tests/Unit/Service/ThreeWayMatchingEngineDeliveryDateTest.php::testTheOrdersDateAppliesWhenTheLineHasNone (phpunit)
 
 - GIVEN an order with expected_delivery_date 2026-06-01 and an order line without one
 - AND a tolerance profile with date_tolerance_days 3
@@ -101,6 +106,7 @@ When the lines give more than one outcome, the match MUST take the first status 
 - THEN the match_status MUST be "exception_date"
 
 #### Scenario: A price breach outranks a date breach (REQ-TWM-003-06)
+@e2e exclude covered by tests/Unit/Service/ThreeWayMatchingEngineDeliveryDateTest.php::testAPriceBreachOutranksADateBreachWhichIsStillRecorded (phpunit)
 
 - GIVEN one invoice line whose price is beyond the price tolerance
 - AND another invoice line delivered 7 days late against a date_tolerance_days of 3

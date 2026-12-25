@@ -167,7 +167,7 @@ class MovingAverageValuationService implements MovingAverageValuationServiceInte
 	 */
 	private function processIssue(StockMoveValuationKey $key, array $valuation): array {
 		$curCost = (float)($valuation['unitCost'] ?? 0);
-		$cogsCents = Cents::of(amount: (float)($key->move['quantity'] ?? 0) * $curCost);
+		$cogsCents = Cents::fromEuros(amount: (float)($key->move['quantity'] ?? 0) * $curCost);
 		$position = new AveragePosition(quantity: $this->remainingQuantity(key: $key, valuation: $valuation), unitCost: $curCost);
 
 		return [
@@ -247,6 +247,6 @@ class MovingAverageValuationService implements MovingAverageValuationServiceInte
 	 * @return string
 	 */
 	private function register(): string {
-		return RegisterSlug::of(config: $this->appConfig);
+		return RegisterSlug::fromConfig(config: $this->appConfig);
 	}//end register()
 }//end class

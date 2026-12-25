@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * Copyright (C) 2026 Conduction B.V.
  *
@@ -27,7 +27,8 @@ vi.mock('../../src/composables/useInventoryDb.js', () => ({
 		io.calls.push('initDB')
 		return io.db
 	},
-	replaceLocations: async (db, locations) => io.calls.push(['replaceLocations', db, locations]),
+	replaceLocations: async (db, locations) =>
+		io.calls.push(['replaceLocations', db, locations]),
 	readUnsyncedOps: async () => io.pending,
 	purgeOldPendingOps: async (db, windowMs) => {
 		io.calls.push(['purge', db, windowMs])
@@ -57,7 +58,8 @@ vi.mock('../../src/composables/useInventorySync.js', () => ({
 	newTransactionId: () => 'tx-1',
 }))
 
-const { useInventoryMobileScannerStore } = await import('../../src/store/modules/inventoryMobileScanner.js')
+const { useInventoryMobileScannerStore } =
+	await import('../../src/store/modules/inventoryMobileScanner.js')
 
 describe('inventory scanner lifecycle', () => {
 	beforeEach(() => {
@@ -74,7 +76,11 @@ describe('inventory scanner lifecycle', () => {
 
 		await store.bootstrap()
 
-		expect(io.calls).toEqual(['initDB', ['replaceLocations', io.db, io.locations], ['createSyncScheduler', io.db]])
+		expect(io.calls).toEqual([
+			'initDB',
+			['replaceLocations', io.db, io.locations],
+			['createSyncScheduler', io.db],
+		])
 		expect(store.db).toEqual(io.db)
 		expect(store.locations).toEqual(io.locations)
 		expect(io.scheduler.start).toHaveBeenCalledTimes(1)
@@ -164,9 +170,15 @@ describe('inventory scanner lifecycle', () => {
 		const store = useInventoryMobileScannerStore()
 		const original = Object.getOwnPropertyDescriptor(globalThis, 'navigator')
 		try {
-			Object.defineProperty(globalThis, 'navigator', { value: { onLine: false }, configurable: true })
+			Object.defineProperty(globalThis, 'navigator', {
+				value: { onLine: false },
+				configurable: true,
+			})
 			expect(store.isOnline).toBe(false)
-			Object.defineProperty(globalThis, 'navigator', { value: { onLine: true }, configurable: true })
+			Object.defineProperty(globalThis, 'navigator', {
+				value: { onLine: true },
+				configurable: true,
+			})
 			setActivePinia(createPinia())
 			expect(useInventoryMobileScannerStore().isOnline).toBe(true)
 		} finally {

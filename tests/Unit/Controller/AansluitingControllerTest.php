@@ -136,7 +136,7 @@ final class AansluitingControllerTest extends TestCase {
 			logger: $this->logger,
 		);
 
-		$response = $this->controller->compute(reconciliationId: 'aansl-1');
+		$response = $this->controller->compute(aansluitingId: 'aansl-1');
 
 		self::assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
 
@@ -149,7 +149,7 @@ final class AansluitingControllerTest extends TestCase {
 	 */
 	public function testComputeMissingPeriodReturns400(): void {
 		$this->withParams([]);
-		$response = $this->controller->compute(reconciliationId: 'aansl-1');
+		$response = $this->controller->compute(aansluitingId: 'aansl-1');
 
 		self::assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
 
@@ -162,7 +162,7 @@ final class AansluitingControllerTest extends TestCase {
 	 */
 	public function testComputeMalformedAansluitingIdReturns400(): void {
 		$this->withParams(['period_id' => '2026-Q2']);
-		$response = $this->controller->compute(reconciliationId: '../../etc');
+		$response = $this->controller->compute(aansluitingId: '../../etc');
 
 		self::assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
 
@@ -181,7 +181,7 @@ final class AansluitingControllerTest extends TestCase {
 			->with('aansl-1', '2026-Q2')
 			->willReturn($payload);
 
-		$response = $this->controller->compute(reconciliationId: 'aansl-1');
+		$response = $this->controller->compute(aansluitingId: 'aansl-1');
 
 		self::assertSame(Http::STATUS_OK, $response->getStatus());
 		self::assertSame($payload, $response->getData());
@@ -198,7 +198,7 @@ final class AansluitingControllerTest extends TestCase {
 		$this->service->method('compute')->willThrowException(new RuntimeException('No filed VATReturn found — internal detail'));
 		$this->logger->expects($this->once())->method('error');
 
-		$response = $this->controller->compute(reconciliationId: 'aansl-1');
+		$response = $this->controller->compute(aansluitingId: 'aansl-1');
 
 		self::assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $response->getStatus());
 		self::assertStringNotContainsString('internal detail', (string)json_encode($response->getData()));

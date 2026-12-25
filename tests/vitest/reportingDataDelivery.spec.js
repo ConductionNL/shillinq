@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * Copyright (C) 2026 Conduction B.V.
  *
@@ -12,10 +12,7 @@
 import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
-import {
-	parseRecipients,
-	schedulePayload,
-} from '../../src/utils/reportSchedule.js'
+import { parseRecipients, schedulePayload } from '../../src/utils/reportSchedule.js'
 
 const dialog = fs.readFileSync(
 	path.resolve(__dirname, '../../src/modals/GenerateReportDialog.vue'),

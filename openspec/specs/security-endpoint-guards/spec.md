@@ -23,6 +23,7 @@ not actually deny unauthorized callers does NOT satisfy this requirement — the
 MUST enforce, not merely exist.
 
 #### Scenario: A user cannot delete another organization's CBS submission
+@e2e exclude covered by tests/Unit/Controller/CBSSubmissionControllerTest.php::testDestroyByNonMemberIsForbidden (phpunit)
 
 - **GIVEN** two authenticated users, A and B, in different administrations, and a
   `CBSSubmission` object in `draft` status owned by administration A
@@ -31,6 +32,7 @@ MUST enforce, not merely exist.
 - **THEN** the response is 403 Forbidden and the submission is NOT deleted
 
 #### Scenario: A user can delete their own administration's draft CBS submission
+@e2e exclude covered by tests/Unit/Controller/CBSSubmissionControllerTest.php::testDestroyByOwnAdministrationMemberSucceeds (phpunit)
 
 - **GIVEN** an authenticated user A who is a member of administration A, and a
   `CBSSubmission` object in `draft` status owned by administration A

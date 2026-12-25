@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  */
@@ -30,7 +30,9 @@ function detectorClass({ supported = ['qr_code'], answers = [[]], log = [] } = {
 	let call = 0
 	return class {
 		static getSupportedFormats() {
-			return typeof supported === 'function' ? supported() : Promise.resolve(supported)
+			return typeof supported === 'function'
+				? supported()
+				: Promise.resolve(supported)
 		}
 
 		constructor(options) {
@@ -40,7 +42,9 @@ function detectorClass({ supported = ['qr_code'], answers = [[]], log = [] } = {
 		detect(source) {
 			const answer = answers[Math.min(call, answers.length - 1)]
 			call += 1
-			return typeof answer === 'function' ? answer(source) : Promise.resolve(answer)
+			return typeof answer === 'function'
+				? answer(source)
+				: Promise.resolve(answer)
 		}
 	}
 }
@@ -58,15 +62,23 @@ describe('nativeDetectorAvailable', () => {
 	})
 
 	it('is true when one wanted format is supported', async () => {
-		vi.stubGlobal('window', { BarcodeDetector: detectorClass({ supported: ['aztec', 'ean_13'] }) })
+		vi.stubGlobal('window', {
+			BarcodeDetector: detectorClass({ supported: ['aztec', 'ean_13'] }),
+		})
 		expect(await nativeDetectorAvailable()).toBe(true)
 		expect(await nativeDetectorAvailable(['qr_code'])).toBe(false)
 	})
 
 	it('is false for no supported formats or a failing query', async () => {
-		vi.stubGlobal('window', { BarcodeDetector: detectorClass({ supported: [] }) })
+		vi.stubGlobal('window', {
+			BarcodeDetector: detectorClass({ supported: [] }),
+		})
 		expect(await nativeDetectorAvailable()).toBe(false)
-		vi.stubGlobal('window', { BarcodeDetector: detectorClass({ supported: () => Promise.reject(new Error('no')) }) })
+		vi.stubGlobal('window', {
+			BarcodeDetector: detectorClass({
+				supported: () => Promise.reject(new Error('no')),
+			}),
+		})
 		expect(await nativeDetectorAvailable()).toBe(false)
 	})
 })
@@ -85,7 +97,9 @@ describe('requestCameraStream', () => {
 
 	it('refuses when the browser has no camera API', async () => {
 		vi.stubGlobal('navigator', {})
-		await expect(requestCameraStream()).rejects.toThrow('Camera not supported by this browser')
+		await expect(requestCameraStream()).rejects.toThrow(
+			'Camera not supported by this browser',
+		)
 	})
 })
 
@@ -99,7 +113,13 @@ describe('releaseStream', () => {
 
 	it('ignores a missing or already released stream', () => {
 		expect(() => releaseStream(null)).not.toThrow()
-		expect(() => releaseStream({ getTracks: () => { throw new Error('gone') } })).not.toThrow()
+		expect(() =>
+			releaseStream({
+				getTracks: () => {
+					throw new Error('gone')
+				},
+			}),
+		).not.toThrow()
 	})
 })
 
@@ -111,21 +131,40 @@ describe('decodeFrame', () => {
 	it('answers the first code and builds the detector with the formats', async () => {
 		const log = []
 		vi.stubGlobal('window', {
-			BarcodeDetector: detectorClass({ answers: [[{ rawValue: 'SKU-1', format: 'ean_13' }, { rawValue: 'x' }]], log }),
+			BarcodeDetector: detectorClass({
+				answers: [
+					[{ rawValue: 'SKU-1', format: 'ean_13' }, { rawValue: 'x' }],
+				],
+				log,
+			}),
 		})
 
-		expect(await decodeFrame('frame', ['ean_13'])).toEqual({ rawValue: 'SKU-1', format: 'ean_13' })
+		expect(await decodeFrame('frame', ['ean_13'])).toEqual({
+			rawValue: 'SKU-1',
+			format: 'ean_13',
+		})
 		expect(log).toEqual([{ formats: ['ean_13'] }])
 	})
 
 	it('names an unknown format and answers null for no codes or a failing detect', async () => {
-		vi.stubGlobal('window', { BarcodeDetector: detectorClass({ answers: [[{ rawValue: 'A' }]] }) })
-		expect(await decodeFrame('frame')).toEqual({ rawValue: 'A', format: 'unknown' })
+		vi.stubGlobal('window', {
+			BarcodeDetector: detectorClass({ answers: [[{ rawValue: 'A' }]] }),
+		})
+		expect(await decodeFrame('frame')).toEqual({
+			rawValue: 'A',
+			format: 'unknown',
+		})
 
-		vi.stubGlobal('window', { BarcodeDetector: detectorClass({ answers: [[]] }) })
+		vi.stubGlobal('window', {
+			BarcodeDetector: detectorClass({ answers: [[]] }),
+		})
 		expect(await decodeFrame('frame')).toBeNull()
 
-		vi.stubGlobal('window', { BarcodeDetector: detectorClass({ answers: [() => Promise.reject(new Error('busy'))] }) })
+		vi.stubGlobal('window', {
+			BarcodeDetector: detectorClass({
+				answers: [() => Promise.reject(new Error('busy'))],
+			}),
+		})
 		expect(await decodeFrame('frame')).toBeNull()
 	})
 })
@@ -137,7 +176,13 @@ describe('decodeWithJsQrFallback', () => {
 	})
 
 	it('is null when the jsQR library is not installed', async () => {
-		expect(await decodeWithJsQrFallback({ data: new Uint8ClampedArray(4), width: 1, height: 1 })).toBeNull()
+		expect(
+			await decodeWithJsQrFallback({
+				data: new Uint8ClampedArray(4),
+				width: 1,
+				height: 1,
+			}),
+		).toBeNull()
 	})
 })
 
@@ -145,7 +190,9 @@ describe('startScanLoop', () => {
 	it('resolves with the first decoded code', async () => {
 		vi.useFakeTimers()
 		vi.stubGlobal('window', {
-			BarcodeDetector: detectorClass({ answers: [[], [{ rawValue: 'LOC-7', format: 'qr_code' }]] }),
+			BarcodeDetector: detectorClass({
+				answers: [[], [{ rawValue: 'LOC-7', format: 'qr_code' }]],
+			}),
 		})
 
 		const loop = startScanLoop('video', { intervalMs: 100 })
@@ -156,7 +203,9 @@ describe('startScanLoop', () => {
 
 	it('resolves null after the timeout', async () => {
 		vi.useFakeTimers()
-		vi.stubGlobal('window', { BarcodeDetector: detectorClass({ answers: [[]] }) })
+		vi.stubGlobal('window', {
+			BarcodeDetector: detectorClass({ answers: [[]] }),
+		})
 
 		const loop = startScanLoop('video', { intervalMs: 100, timeoutMs: 250 })
 		await vi.advanceTimersByTimeAsync(400)
@@ -187,6 +236,12 @@ describe('startScanLoop', () => {
 
 describe('SCANNER_DEFAULTS', () => {
 	it('lists the default formats', () => {
-		expect(SCANNER_DEFAULTS.FORMATS).toEqual(['qr_code', 'ean_13', 'code_128', 'code_39', 'code_93'])
+		expect(SCANNER_DEFAULTS.FORMATS).toEqual([
+			'qr_code',
+			'ean_13',
+			'code_128',
+			'code_39',
+			'code_93',
+		])
 	})
 })

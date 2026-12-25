@@ -69,6 +69,7 @@ class RuleComplianceGuard {
 	 * @param ObjectServiceInterface $objectService OpenRegister's object service.
 	 * @param PostingRestrictionGuard $restrictions The booking rules (ledger-booking-rules).
 	 * @param SalesInvoiceApprovalGuard|null $approvals The approval threshold of an issue (REQ-SIIC-003).
+	 * @param VatPreconditionGuard|null $vat The VAT rate per service category check of an issue (REQ-VAT-002).
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
@@ -77,6 +78,7 @@ class RuleComplianceGuard {
 		private readonly ObjectServiceInterface $objectService,
 		private readonly PostingRestrictionGuard $restrictions,
 		private readonly ?SalesInvoiceApprovalGuard $approvals = null,
+		private readonly ?VatPreconditionGuard $vat = null,
 	) {
 
 	}//end __construct()
@@ -111,20 +113,11 @@ class RuleComplianceGuard {
 				return false;
 			}
 
-			// Above the administration's threshold a draft is approved first
-			// (sales-invoice-issue-controls REQ-SIIC-003): issue takes one
-			// `requires`, so the approval check is delegated from here.
-			if ($this->approvals !== null && $this->approvals->canIssue(invoice: $invoice) === false) {
+			if ($this->delegatesAllow(invoice: $invoice, id: $id) === false) {
 				return false;
 			}
 
-			// A reverse-charged invoice without the buyer's VAT number is refused by
-			// name (tax-icp-and-reverse-charge REQ-ICR-001): issue's one `requires`
-			// runs before ReverseChargeIssueGuard, and the rules below would refuse
-			// the same gap only as "breaks a mandatory invoice rule".
-			if ((new ReverseChargeNotice())->lacksBuyerVatNumber(invoice: $invoice) === true) {
-				throw new PostingRefusedException(ReverseChargeNotice::MISSING_VAT_NUMBER);
-			}
+			$this->assertBuyerVatNumber(invoice: $invoice);
 
 			$violations = RuleEngine::evaluate('ARInvoice', $this->asNumbered(invoice: $invoice), $this->context($invoice));
 			$this->logViolations('ARInvoice', $id, $violations);
@@ -141,6 +134,53 @@ class RuleComplianceGuard {
 		}//end try
 
 	}//end validateInvoice()
+
+	/**
+	 * Whether the delegated issue checks (approval and VAT rates) let the invoice through.
+	 *
+	 * @param array<string, mixed> $invoice The invoice.
+	 * @param string               $id      The invoice id.
+	 *
+	 * @return bool
+	 */
+	private function delegatesAllow(array $invoice, string $id): bool {
+		// Above the administration's threshold a draft is approved first
+		// (sales-invoice-issue-controls REQ-SIIC-003): issue takes one
+		// `requires`, so the approval check is delegated from here.
+		if ($this->approvals !== null && $this->approvals->canIssue(invoice: $invoice) === false) {
+			return false;
+		}
+
+		// Every line at a rate its service category permits (bookings-nl-btw-invoice
+		// REQ-VAT-002): issue takes one `requires`, so VatPreconditionGuard is
+		// delegated from here. Missing VAT GL accounts only warn (REQ-VAT-006).
+		if ($this->vat !== null
+			&& $this->vat->validate(invoiceId: $id, administrationId: (string)($invoice['administrationId'] ?? '')) === false
+		) {
+			return false;
+		}
+
+		return true;
+	}//end delegatesAllow()
+
+	/**
+	 * Refuse a reverse-charged invoice that lacks the buyer's VAT number.
+	 *
+	 * @param array<string, mixed> $invoice The invoice.
+	 *
+	 * @return void
+	 *
+	 * @throws PostingRefusedException When the buyer's VAT number is missing.
+	 */
+	private function assertBuyerVatNumber(array $invoice): void {
+		// A reverse-charged invoice without the buyer's VAT number is refused by
+		// name (tax-icp-and-reverse-charge REQ-ICR-001): issue's one `requires`
+		// runs before ReverseChargeIssueGuard, and the rules below would refuse
+		// the same gap only as "breaks a mandatory invoice rule".
+		if ((new ReverseChargeNotice())->lacksBuyerVatNumber(invoice: $invoice) === true) {
+			throw new PostingRefusedException(ReverseChargeNotice::MISSING_VAT_NUMBER);
+		}
+	}//end assertBuyerVatNumber()
 
 	/**
 	 * Allow GLTransaction.post only when balanced and no mandatory ledger rule is

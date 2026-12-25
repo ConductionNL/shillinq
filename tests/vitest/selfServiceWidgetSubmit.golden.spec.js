@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * Copyright (C) 2026 Conduction B.V.
  *
@@ -16,7 +16,7 @@
 import fs from 'fs'
 import path from 'path'
 import { afterAll, afterEach, beforeEach, describe, expect, it } from 'vitest'
-import SelfServiceWidget from '../../src/components/widget/SelfServiceWidget.vue'
+import SelfServiceWidget from '../../widget/src/SelfServiceWidget.vue'
 
 const GOLDEN = path.join(__dirname, 'fixtures/selfServiceWidgetSubmit.golden.json')
 const RECORD = process.env.SHILLINQ_GOLDEN_RECORD === '1'

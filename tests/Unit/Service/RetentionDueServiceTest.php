@@ -63,11 +63,9 @@ final class RetentionDueServiceTest extends TestCase {
 	public function testAPostedTransactionFrom2018IsDue(): void {
 		$due = RetentionDueService::due(
 			records: [['id' => 'tx-2018', 'postingDate' => '2018-03-15']],
-			schema: 'GLTransaction',
-			dateField: 'postingDate',
+			source: ['schema' => 'GLTransaction', 'dateField' => 'postingDate'],
 			rule: self::RULE,
-			heldIds: [],
-			today: self::today()
+			scope: ['heldIds' => [], 'today' => self::today()]
 		);
 
 		$this->assertSame(
@@ -84,11 +82,9 @@ final class RetentionDueServiceTest extends TestCase {
 	public function testARecentTransactionStaysOffTheList(): void {
 		$due = RetentionDueService::due(
 			records: [['id' => 'tx-2022', 'postingDate' => '2022-02-01'], ['id' => 'tx-today', 'postingDate' => '2019-11-12']],
-			schema: 'GLTransaction',
-			dateField: 'postingDate',
+			source: ['schema' => 'GLTransaction', 'dateField' => 'postingDate'],
 			rule: self::RULE,
-			heldIds: [],
-			today: self::today()
+			scope: ['heldIds' => [], 'today' => self::today()]
 		);
 
 		$this->assertSame([], $due);
@@ -106,11 +102,9 @@ final class RetentionDueServiceTest extends TestCase {
 				['id' => 'inv-doc-held', 'invoiceDate' => '2017-01-10'],
 				['id' => 'inv-free', 'invoiceDate' => '2017-01-10'],
 			],
-			schema: 'APInvoice',
-			dateField: 'invoiceDate',
+			source: ['schema' => 'APInvoice', 'dateField' => 'invoiceDate'],
 			rule: self::RULE,
-			heldIds: ['inv-doc-held'],
-			today: self::today()
+			scope: ['heldIds' => ['inv-doc-held'], 'today' => self::today()]
 		);
 
 		$this->assertSame(['inv-free'], array_column($due, 'recordId'));
@@ -124,20 +118,18 @@ final class RetentionDueServiceTest extends TestCase {
 	public function testWhatCannotBeComputedIsNeverDue(): void {
 		$old = [['id' => 'a', 'postingDate' => '2010-01-01'], ['id' => 'b', 'postingDate' => 'not a date'], ['postingDate' => '2010-01-01'], ['id' => 'c']];
 
-		$listed = RetentionDueService::due($old, 'GLTransaction', 'postingDate', self::RULE, [], self::today());
+		$listed = RetentionDueService::due($old, ['schema' => 'GLTransaction', 'dateField' => 'postingDate'], self::RULE, ['heldIds' => [], 'today' => self::today()]);
 		$this->assertSame(['a'], array_column($listed, 'recordId'));
 		$byTrigger = ['retentionTrigger' => '10 years after x', 'disposition' => 'destroy'];
 		$forever   = ['retentionYears' => 7, 'disposition' => 'keep_indefinite'];
-		$this->assertSame([], RetentionDueService::due($old, 'GLTransaction', 'postingDate', $byTrigger, [], self::today()));
-		$this->assertSame([], RetentionDueService::due($old, 'GLTransaction', 'postingDate', $forever, [], self::today()));
+		$this->assertSame([], RetentionDueService::due($old, ['schema' => 'GLTransaction', 'dateField' => 'postingDate'], $byTrigger, ['heldIds' => [], 'today' => self::today()]));
+		$this->assertSame([], RetentionDueService::due($old, ['schema' => 'GLTransaction', 'dateField' => 'postingDate'], $forever, ['heldIds' => [], 'today' => self::today()]));
 
 		$extended = RetentionDueService::due(
 			[['id' => 'tx-2018', 'postingDate' => '2018-03-15']],
-			'GLTransaction',
-			'postingDate',
+			['schema' => 'GLTransaction', 'dateField' => 'postingDate'],
 			self::RULE + ['customRetentionYears' => 10],
-			[],
-			self::today()
+			['heldIds' => [], 'today' => self::today()]
 		);
 		$this->assertSame([], $extended, 'an operator period of ten years keeps a 2018 posting until 2028');
 	}//end testWhatCannotBeComputedIsNeverDue()

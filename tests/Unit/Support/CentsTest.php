@@ -36,11 +36,11 @@ final class CentsTest extends TestCase {
 	 * @return void
 	 */
 	public function testHalfACentRoundsAwayFromZeroOnEveryPhpVersion(): void {
-		self::assertSame(101, Cents::of(amount: 1.005));
-		self::assertSame(-101, Cents::of(amount: -1.005));
-		self::assertSame(1234568, Cents::of(amount: '12345.675'));
-		self::assertSame(29, Cents::of(amount: 0.285));
-		self::assertSame(100, Cents::of(amount: 1));
+		self::assertSame(101, Cents::fromEuros(amount: 1.005));
+		self::assertSame(-101, Cents::fromEuros(amount: -1.005));
+		self::assertSame(1234568, Cents::fromEuros(amount: '12345.675'));
+		self::assertSame(29, Cents::fromEuros(amount: 0.285));
+		self::assertSame(100, Cents::fromEuros(amount: 1));
 
 	}//end testHalfACentRoundsAwayFromZeroOnEveryPhpVersion()
 
@@ -50,8 +50,8 @@ final class CentsTest extends TestCase {
 	 * @return void
 	 */
 	public function testNullAndNonNumericAreZero(): void {
-		self::assertSame(0, Cents::of(amount: null));
-		self::assertSame(0, Cents::of(amount: 'n/a'));
+		self::assertSame(0, Cents::fromEuros(amount: null));
+		self::assertSame(0, Cents::fromEuros(amount: 'n/a'));
 
 	}//end testNullAndNonNumericAreZero()
 }//end class

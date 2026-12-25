@@ -1,6 +1,20 @@
 OC.L10N.register(
     "shillinq",
     {
+        "Date field for the period": "Dönem için tarih alanı",
+        "None: the widget does not follow the period": "Yok: pencere öğesi dönemi izlemez",
+        "Report a bug": "Hata bildir",
+        "Edit": "Düzenle",
+        "Copy": "Kopyala",
+        "The administrator has not set a start date field.": "Yönetici bir başlangıç tarihi alanı belirlemedi.",
+        "Starts {weekday}": "{weekday} başlıyor",
+        "Selection": "Seçim",
+        "People by filter": "Filtreye göre kişiler",
+        "New colleagues": "Yeni çalışma arkadaşları",
+        "Started in the last (days, 1–90)": "Son (gün, 1–90) içinde başlayanlar",
+        "Starts within (days, 0–30)": "Önümüzdeki (gün, 0–30) içinde başlayacaklar",
+        "Must be between {min} and {max}": "{min} ile {max} arasında olmalıdır",
+        "__nextcloud-vue-l10n__": "1",
         "Action": "İşlem",
         "Created": "Oluşturuldu",
         "Date": "Tarih",
@@ -1594,7 +1608,18 @@ OC.L10N.register(
         "_{date} {person}: {hours} hour_::_{date} {person}: {hours} hours_": ["{date} {person}: {hours} saat","{date} {person}: {hours} saat"],
         "_{date} {person}: {hours} hour at EUR {rate}, EUR {amount}_::_{date} {person}: {hours} hours at EUR {rate}, EUR {amount}_": ["{date} {person}: EUR {rate} ücretle {hours} saat, EUR {amount}","{date} {person}: EUR {rate} ücretle {hours} saat, EUR {amount}"],
         "Accepted lines": "Kabul edilen satırlar",
-        "Accrual Amount": "Tahakkuk tutarı"
+        "Accrual Amount": "Tahakkuk tutarı",
+        "The return is submitted.": "Beyanname gönderildi.",
+        "The return is a draft again.": "Beyanname yeniden taslak.",
+        "The confirmation is recorded.": "Onay kaydedildi.",
+        "The return is final.": "Beyanname kesinleşti.",
+        "Submit": "Gönder",
+        "Record confirmation": "Onayı kaydet",
+        "Finalize": "Kesinleştir",
+        "Run the checks and file the return. A failing check or a missing filing connection is named and the return stays a draft.": "Kontrolleri çalıştırın ve beyannameyi gönderin. Başarısız bir kontrol veya eksik bir gönderim bağlantısı belirtilir ve beyanname taslak olarak kalır.",
+        "Make the submitted return a draft again and rebuild its lines from the books.": "Gönderilen beyannameyi yeniden taslak yapın ve satırlarını defterlerden yeniden oluşturun.",
+        "Record that the Belastingdienst confirmed receipt.": "Belastingdienst'in alındığını onayladığını kaydedin.",
+        "Make the confirmed return final; it can no longer be changed.": "Onaylanan beyannameyi kesinleştirin; artık değiştirilemez."
     },
     "nplurals=2; plural=(n != 1);"
 )

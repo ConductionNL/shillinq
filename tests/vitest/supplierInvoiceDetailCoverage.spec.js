@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * Copyright (C) 2026 Conduction B.V.
  *
@@ -20,8 +20,12 @@ import { renderToString, ssrRenderSlot } from 'vue/server-renderer'
 vi.mock('@nextcloud/axios', () => ({ default: { get: vi.fn() } }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (url) => '/index.php' + url }))
 vi.mock('@nextcloud/vue/functions/dialog', () => ({ spawnDialog: vi.fn() }))
-vi.mock('../../src/modals/LastInvoiceModal.vue', () => ({ default: { name: 'LastInvoiceModal' } }))
-vi.mock('../../src/modals/SpreadOverPeriodsModal.vue', () => ({ default: { name: 'SpreadOverPeriodsModal' } }))
+vi.mock('../../src/modals/LastInvoiceModal.vue', () => ({
+	default: { name: 'LastInvoiceModal' },
+}))
+vi.mock('../../src/modals/SpreadOverPeriodsModal.vue', () => ({
+	default: { name: 'SpreadOverPeriodsModal' },
+}))
 vi.mock('@nextcloud/vue', () => ({
 	NcButton: {
 		name: 'NcButton',
@@ -33,9 +37,14 @@ vi.mock('@nextcloud/vue', () => ({
 	},
 }))
 
-const { default: SupplierInvoiceDetail } = await import('../../src/components/supplier-invoice/SupplierInvoiceDetail.vue')
+const { default: SupplierInvoiceDetail } =
+	await import('../../src/components/supplier-invoice/SupplierInvoiceDetail.vue')
 
-const t = (app, text, vars) => text.replace(/\{(\w+)\}/g, (m, key) => (vars && key in vars ? String(vars[key]) : m))
+function t(app, text, vars) {
+	return text.replace(/\{(\w+)\}/g, (m, key) =>
+		vars && key in vars ? String(vars[key]) : m,
+	)
+}
 
 const OBJECTS = '/index.php/apps/openregister/api/objects/shillinq'
 
@@ -50,7 +59,13 @@ async function render(state = null) {
 	const app = createSSRApp(
 		{
 			...SupplierInvoiceDetail,
-			mixins: [{ created() { vm = this } }],
+			mixins: [
+				{
+					created() {
+						vm = this
+					},
+				},
+			],
 		},
 		{ id: 'si-1' },
 	)
@@ -69,13 +84,22 @@ async function render(state = null) {
 		// Let the reads the creation started settle before rendering again.
 		await new Promise((resolve) => setTimeout(resolve, 0))
 		Object.assign(vm.$data, state)
-		html = await renderToString(createSSRApp({ ...SupplierInvoiceDetail, data: () => ({ ...vm.$data }), created() {} }, { id: 'si-1' }).use({
-			install(next) {
-				next.config.globalProperties.t = t
-				next.config.warnHandler = () => {}
-				next.component('RouterLink', app.component('RouterLink'))
-			},
-		}))
+		html = await renderToString(
+			createSSRApp(
+				{
+					...SupplierInvoiceDetail,
+					data: () => ({ ...vm.$data }),
+					created() {},
+				},
+				{ id: 'si-1' },
+			).use({
+				install(next) {
+					next.config.globalProperties.t = t
+					next.config.warnHandler = () => {}
+					next.component('RouterLink', app.component('RouterLink'))
+				},
+			}),
+		)
 	}
 	return { html, vm }
 }
@@ -114,7 +138,16 @@ const invoice = {
 	ublSourceUri: 'ubl://x',
 	matchedPoIds: ['po-1'],
 	isLastInvoice: false,
-	lines: [{ lineNumber: 1, description: 'Paper', quantity: 2, unitPrice: 500, vatRate: 0.21, lineTotal: 1000 }],
+	lines: [
+		{
+			lineNumber: 1,
+			description: 'Paper',
+			quantity: 2,
+			unitPrice: 500,
+			vatRate: 0.21,
+			lineTotal: 1000,
+		},
+	],
 }
 
 beforeEach(() => {
@@ -124,16 +157,31 @@ beforeEach(() => {
 
 describe('SupplierInvoiceDetail loading', () => {
 	it('loads the invoice and its matches on creation and renders them', async () => {
-		axios.get.mockImplementation((url) => Promise.resolve(
-			url.endsWith('/ThreeWayMatch')
-				? { data: { results: [{ id: 'm1', matchReference: 'TWM-1', matchStatus: 'matched' }, { id: 'm2' }] } }
-				: { data: invoice },
-		))
+		axios.get.mockImplementation((url) =>
+			Promise.resolve(
+				url.endsWith('/ThreeWayMatch')
+					? {
+							data: {
+								results: [
+									{
+										id: 'm1',
+										matchReference: 'TWM-1',
+										matchStatus: 'matched',
+									},
+									{ id: 'm2' },
+								],
+							},
+						}
+					: { data: invoice },
+			),
+		)
 
 		const { vm, html } = await render({})
 
 		expect(axios.get).toHaveBeenCalledWith(`${OBJECTS}/SupplierInvoice/si-1`)
-		expect(axios.get).toHaveBeenCalledWith(`${OBJECTS}/ThreeWayMatch`, { params: { filter: { invoiceId: 'si-1' } } })
+		expect(axios.get).toHaveBeenCalledWith(`${OBJECTS}/ThreeWayMatch`, {
+			params: { filter: { invoiceId: 'si-1' } },
+		})
 		expect(vm.loading).toBe(false)
 		expect(vm.matches).toHaveLength(2)
 		expect(html).toContain('F-100')
@@ -155,11 +203,21 @@ describe('SupplierInvoiceDetail loading', () => {
 		const { html } = await render({
 			loading: false,
 			matches: [],
-			invoice: { ...invoice, lines: [], isLastInvoice: true, sourceFormat: 'other', ocrConfidenceScore: null, ublSourceUri: '', totalExclVat: null },
+			invoice: {
+				...invoice,
+				lines: [],
+				isLastInvoice: true,
+				sourceFormat: 'other',
+				ocrConfidenceScore: null,
+				ublSourceUri: '',
+				totalExclVat: null,
+			},
 		})
 
 		expect(html).toContain('No match yet: awaiting the matching engine.')
-		expect(html).toContain('Marked as the last invoice of its order. The commitment is closed.')
+		expect(html).toContain(
+			'Marked as the last invoice of its order. The commitment is closed.',
+		)
 		expect(html).not.toContain('data-testid="si-detail-ocr"')
 		expect(html).not.toContain('data-testid="si-detail-provenance"')
 		expect(html).not.toContain('Mark as last invoice')
@@ -179,7 +237,9 @@ describe('SupplierInvoiceDetail loading', () => {
 	it('names the server error of a failed load, or a default', async () => {
 		const ctx = { ...context(null), loading: true, error: '', matches: [] }
 		ctx.loadInvoice = SupplierInvoiceDetail.methods.loadInvoice.bind(ctx)
-		axios.get.mockRejectedValueOnce({ response: { data: { error: 'No access' } } })
+		axios.get.mockRejectedValueOnce({
+			response: { data: { error: 'No access' } },
+		})
 		axios.get.mockRejectedValueOnce(new Error('network'))
 
 		await ctx.loadInvoice()
@@ -222,7 +282,10 @@ describe('SupplierInvoiceDetail last invoice', () => {
 		spawnDialog.mockResolvedValueOnce(true).mockResolvedValueOnce(false)
 
 		await ctx.openLastInvoice()
-		expect(spawnDialog).toHaveBeenCalledWith({ name: 'LastInvoiceModal' }, { invoiceId: 'si-1', administrationId: '7' })
+		expect(spawnDialog).toHaveBeenCalledWith(
+			{ name: 'LastInvoiceModal' },
+			{ invoiceId: 'si-1', administrationId: '7' },
+		)
 		expect(ctx.loadInvoice).toHaveBeenCalledTimes(1)
 
 		ctx.invoice = {}
@@ -237,10 +300,24 @@ describe('SupplierInvoiceDetail wording', () => {
 		const at = '2026-02-03T10:00:00Z'
 		const day = new Date(at).toLocaleDateString()
 
-		expect(context({ sellerVatIdValidationStatus: 'valid', sellerVatIdValidatedAt: at }).sellerVatCheck).toBe(`valid, checked on ${day}`)
-		expect(context({ sellerVatIdValidationStatus: 'vies_outage', sellerVatIdValidatedAt: at }).sellerVatCheck).toBe(`VIES not reachable, last valid on ${day}`)
-		expect(context({ sellerVatIdValidationStatus: 'vies_outage' }).sellerVatCheck).toBe('VIES not reachable')
-		expect(context({ sellerVatIdValidationStatus: 'unchecked' }).sellerVatCheck).toBe('')
+		expect(
+			context({
+				sellerVatIdValidationStatus: 'valid',
+				sellerVatIdValidatedAt: at,
+			}).sellerVatCheck,
+		).toBe(`valid, checked on ${day}`)
+		expect(
+			context({
+				sellerVatIdValidationStatus: 'vies_outage',
+				sellerVatIdValidatedAt: at,
+			}).sellerVatCheck,
+		).toBe(`VIES not reachable, last valid on ${day}`)
+		expect(
+			context({ sellerVatIdValidationStatus: 'vies_outage' }).sellerVatCheck,
+		).toBe('VIES not reachable')
+		expect(
+			context({ sellerVatIdValidationStatus: 'unchecked' }).sellerVatCheck,
+		).toBe('')
 		expect(context(null).sellerVatCheck).toBe('')
 	})
 
@@ -258,13 +335,25 @@ describe('SupplierInvoiceDetail wording', () => {
 
 	it('grades the OCR confidence', () => {
 		const high = context({ ocrConfidenceScore: 0.9 })
-		expect([high.ocrPercent, high.ocrConfidenceTier, high.ocrConfidenceTierLabel, high.isLowConfidence]).toEqual(['90%', 'high', 'High', false])
+		expect([
+			high.ocrPercent,
+			high.ocrConfidenceTier,
+			high.ocrConfidenceTierLabel,
+			high.isLowConfidence,
+		]).toEqual(['90%', 'high', 'High', false])
 
 		const medium = context({ ocrConfidenceScore: '0.7' })
-		expect([medium.ocrConfidenceTier, medium.ocrConfidenceTierLabel]).toEqual(['medium', 'Medium'])
+		expect([medium.ocrConfidenceTier, medium.ocrConfidenceTierLabel]).toEqual([
+			'medium',
+			'Medium',
+		])
 
 		const low = context({ ocrConfidenceScore: 0.699 })
-		expect([low.ocrPercent, low.ocrConfidenceTierLabel, low.isLowConfidence]).toEqual(['70%', 'Low', true])
+		expect([
+			low.ocrPercent,
+			low.ocrConfidenceTierLabel,
+			low.isLowConfidence,
+		]).toEqual(['70%', 'Low', true])
 
 		expect(context(null).ocrPercent).toBe('0%')
 	})
@@ -282,8 +371,12 @@ describe('SupplierInvoiceDetail wording', () => {
 		expect(ctx.formatPct(0.09)).toBe('9.00%')
 		expect(ctx.formatPct(null)).toBe('0.00%')
 		expect(ctx.formatDate('')).toBe('—')
-		expect(ctx.formatDate('2026-05-06')).toBe(new Date('2026-05-06').toLocaleDateString())
+		expect(ctx.formatDate('2026-05-06')).toBe(
+			new Date('2026-05-06').toLocaleDateString(),
+		)
 		expect(ctx.formatTimestamp(null)).toBe('—')
-		expect(ctx.formatTimestamp('2026-05-06T08:09:00Z')).toBe(new Date('2026-05-06T08:09:00Z').toLocaleString())
+		expect(ctx.formatTimestamp('2026-05-06T08:09:00Z')).toBe(
+			new Date('2026-05-06T08:09:00Z').toLocaleString(),
+		)
 	})
 })

@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Shillinq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -21,29 +21,52 @@ const APP = '/index.php/apps/shillinq'
 
 test.describe('Cashflow Forecast buffer status', () => {
 	// @e2e shillinq-nav-ia-cleanup::cashflow-buffer-status-kpi-has-single-card-chrome
-	test('the buffer-status figure renders as a single bordered card', async ({ page }) => {
+	test('the buffer-status figure renders as a single bordered card', async ({
+		page,
+	}) => {
 		await page.goto(`${APP}/cashflow/dashboard`)
 		const cell = page.locator('.grid-stack-item[gs-id="layout-buffer"]')
 		await expect(cell).toBeVisible({ timeout: 60_000 })
-		await expect(cell.getByText('Buffer Status')).toBeVisible({ timeout: 30_000 })
+		await expect(cell.getByText('Buffer Status')).toBeVisible({
+			timeout: 30_000,
+		})
 		await expect(cell.getByText('weeks under buffer')).toBeVisible()
 
 		const cards = await cell.evaluate((root) => {
 			const bordered = (el: Element) => {
 				const style = getComputedStyle(el)
 				return ['Top', 'Right', 'Bottom', 'Left'].every((side) => {
-					const width = parseFloat(style.getPropertyValue(`border-${side.toLowerCase()}-width`))
-					const kind = style.getPropertyValue(`border-${side.toLowerCase()}-style`)
-					const colour = style.getPropertyValue(`border-${side.toLowerCase()}-color`)
-					const transparent = colour === 'transparent' || /rgba\([^)]*,\s*0\)$/.test(colour)
-					return width > 0 && kind !== 'none' && kind !== 'hidden' && !transparent
+					const width = parseFloat(
+						style.getPropertyValue(`border-${side.toLowerCase()}-width`),
+					)
+					const kind = style.getPropertyValue(
+						`border-${side.toLowerCase()}-style`,
+					)
+					const colour = style.getPropertyValue(
+						`border-${side.toLowerCase()}-color`,
+					)
+					const transparent =
+						colour === 'transparent'
+						|| /rgba\([^)]*,\s*0\)$/.test(colour)
+					return (
+						width > 0
+						&& kind !== 'none'
+						&& kind !== 'hidden'
+						&& !transparent
+					)
 				})
 			}
 			return [root, ...root.querySelectorAll('*')]
 				.filter((el) => bordered(el) && el.getBoundingClientRect().width > 0)
-				.map((el) => ({ holdsFigure: (el.textContent ?? '').includes('Buffer Status'), tag: el.tagName }))
+				.map((el) => ({
+					holdsFigure: (el.textContent ?? '').includes('Buffer Status'),
+					tag: el.tagName,
+				}))
 				.filter((card) => card.holdsFigure)
 		})
-		expect(cards, 'exactly one bordered box holds the buffer status').toHaveLength(1)
+		expect(
+			cards,
+			'exactly one bordered box holds the buffer status',
+		).toHaveLength(1)
 	})
 })

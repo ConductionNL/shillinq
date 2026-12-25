@@ -42,6 +42,7 @@ openregister bio-nen7510 (or configured external API) and generate
   `Evaluatievraag` records for each question with `status: "nog-niet-beantwoord"`.
 
 #### Scenario: Question set version is recorded for audit trail
+@e2e exclude covered by tests/Unit/Service/ENSIAQuestionSetLoaderTest.php::testLoadRecordsQuestionSetVersionForAuditTrail (phpunit)
 
 - **GIVEN** the cycle initialisation in REQ-ENSIA-001
 - **WHEN** questions are fetched from openregister
@@ -192,6 +193,7 @@ able to view the change history per question.
   user, old value, new value. No reason required at this stage.
 
 #### Scenario: Answer edit after peer-review requires reason
+@e2e exclude covered by tests/Unit/Lifecycle/ENSIAValidationGuardTest.php::testPostPeerReviewEditWithoutRedenBlocks and tests/Unit/Lifecycle/ENSIAValidationGuardTest.php::testWhitespaceOnlyRedenIsRejected (phpunit)
 
 - **GIVEN** a question that has completed peer-review
 - **WHEN** the beantwoorder attempts to change `antwoord` after peer-review

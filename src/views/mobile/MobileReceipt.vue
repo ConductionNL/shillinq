@@ -23,13 +23,13 @@
 					capture="environment"
 					required
 					data-testid="mobile-receipt-photo"
-					@change="onPhoto">
+					@change="onPhoto" />
 			</label>
 			<img
 				v-if="preview"
 				class="mobile-form__preview"
 				:src="preview"
-				:alt="t('shillinq', 'The photographed receipt')">
+				:alt="t('shillinq', 'The photographed receipt')" />
 
 			<label class="mobile-form__field">
 				<span>{{ t('shillinq', 'Amount (EUR)') }}</span>
@@ -40,7 +40,7 @@
 					min="0"
 					step="0.01"
 					required
-					data-testid="mobile-receipt-amount">
+					data-testid="mobile-receipt-amount" />
 			</label>
 
 			<label class="mobile-form__field">
@@ -49,12 +49,15 @@
 					v-model="form.receiptDate"
 					type="date"
 					required
-					data-testid="mobile-receipt-date">
+					data-testid="mobile-receipt-date" />
 			</label>
 
 			<label class="mobile-form__field">
 				<span>{{ t('shillinq', 'Category') }}</span>
-				<select v-model="form.category" required data-testid="mobile-receipt-category">
+				<select
+					v-model="form.category"
+					required
+					data-testid="mobile-receipt-category">
 					<option
 						v-for="option in categoryOptions"
 						:key="option.value"
@@ -66,7 +69,10 @@
 
 			<label class="mobile-form__field">
 				<span>{{ t('shillinq', 'Description (optional)') }}</span>
-				<input v-model="form.description" type="text" data-testid="mobile-receipt-description">
+				<input
+					v-model="form.description"
+					type="text"
+					data-testid="mobile-receipt-description" />
 			</label>
 
 			<div class="mobile-form__buttons">
@@ -88,7 +94,12 @@
 <script>
 import { translate as t } from '@nextcloud/l10n'
 import { NcButton } from '@nextcloud/vue'
-import { enqueue, isOnline, QUEUE_KINDS, syncQueue } from '../../composables/useOfflineQueue.js'
+import {
+	enqueue,
+	isOnline,
+	QUEUE_KINDS,
+	syncQueue,
+} from '../../composables/useOfflineQueue.js'
 import {
 	buildReceiptPayload,
 	mobileQueue,
@@ -104,7 +115,13 @@ export default {
 
 	data() {
 		return {
-			form: { amount: '', receiptDate: today(), category: 'travel', description: '' },
+			form: {
+				amount: '',
+				receiptDate: today(),
+				category: 'travel',
+				description: '',
+			},
+
 			photo: null,
 			preview: '',
 			saving: false,
@@ -124,7 +141,10 @@ export default {
 				accommodation: t('shillinq', 'Accommodation'),
 				other: t('shillinq', 'Other'),
 			}
-			return RECEIPT_CATEGORIES.map((value) => ({ value, label: labels[value] }))
+			return RECEIPT_CATEGORIES.map((value) => ({
+				value,
+				label: labels[value],
+			}))
 		},
 	},
 

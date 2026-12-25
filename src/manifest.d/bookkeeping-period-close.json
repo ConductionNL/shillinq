@@ -76,7 +76,7 @@
 						"sortable": true
 					}
 				],
-				"defaultSort": "periodId",
+				"defaultSort": [{"field": "periodId", "order": "asc"}],
 				"detailRoute": "PeriodCloseDetail",
 				"_note_rowRoute": "`detailRoute` is inert — the library never reads it. PeriodCloseDetail is a `type:\"custom\"` page, so CnPageRenderer's register+schema detail lookup finds nothing and rows do not open without `rowRoute`.",
 				"rowRoute": "PeriodCloseDetail"
@@ -259,7 +259,7 @@
 						"sortable": true
 					}
 				],
-				"defaultSort": "templateName",
+				"defaultSort": [{"field": "templateName", "order": "asc"}],
 				"detailRoute": "CloseChecklistTemplateDetail"
 			}
 		},

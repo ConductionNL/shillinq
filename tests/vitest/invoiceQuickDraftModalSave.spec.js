@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * Copyright (C) 2026 Conduction B.V.
  *
@@ -21,7 +21,10 @@ import { saveQuickDraftPrefs } from '../../src/modals/invoiceQuickDraft.js'
 vi.mock('@nextcloud/axios', () => ({ default: { get: vi.fn(), post: vi.fn() } }))
 vi.mock('@nextcloud/dialogs', () => ({ showError: vi.fn(), showSuccess: vi.fn() }))
 vi.mock('@nextcloud/event-bus', () => ({ emit: vi.fn() }))
-vi.mock('@nextcloud/l10n', () => ({ translate: (app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (m, key) => String(vars[key])) }))
+vi.mock('@nextcloud/l10n', () => ({
+	translate: (app, text, vars = {}) =>
+		text.replace(/\{(\w+)\}/g, (m, key) => String(vars[key])),
+}))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (url) => '/index.php' + url }))
 vi.mock('../../src/modals/invoiceQuickDraft.js', async (importOriginal) => ({
 	...(await importOriginal()),
@@ -59,7 +62,14 @@ function filled() {
 		dueDate: '2026-05-31',
 		reference: 'PO-7',
 		glAccount: '8000',
-		lines: [{ description: ' Consultancy ', quantity: 1, unitPrice: 100, vatRate: 21 }],
+		lines: [
+			{
+				description: ' Consultancy ',
+				quantity: 1,
+				unitPrice: 100,
+				vatRate: 21,
+			},
+		],
 	}
 	return vm
 }
@@ -80,8 +90,16 @@ describe('InvoiceQuickDraftModal opening', () => {
 		await vi.waitFor(() => expect(vm.loadingCustomers).toBe(false))
 
 		expect(InvoiceQuickDraftModal.watch.open.immediate).toBe(true)
-		expect([vm.error, vm.selectedCustomer, vm.form.reference, vm.form.lines.length]).toEqual(['', null, '', 1])
-		expect(axios.get).toHaveBeenCalledWith('/index.php/apps/openregister/api/objects/shillinq/CustomerMaster', { params: { _limit: 500 } })
+		expect([
+			vm.error,
+			vm.selectedCustomer,
+			vm.form.reference,
+			vm.form.lines.length,
+		]).toEqual(['', null, '', 1])
+		expect(axios.get).toHaveBeenCalledWith(
+			'/index.php/apps/openregister/api/objects/shillinq/CustomerMaster',
+			{ params: { _limit: 500 } },
+		)
 		expect(vm.customers).toEqual([{ customerId: 'C-1' }])
 	})
 
@@ -124,7 +142,9 @@ describe('InvoiceQuickDraftModal form', () => {
 			{},
 		]
 
-		expect(vm.customerOptions.map(({ value, display }) => [value, display])).toEqual([
+		expect(
+			vm.customerOptions.map(({ value, display }) => [value, display]),
+		).toEqual([
 			['C-1', 'Acme BV'],
 			['c-2', 'Beta'],
 			['C-3', 'C-3'],
@@ -134,9 +154,14 @@ describe('InvoiceQuickDraftModal form', () => {
 
 	it('totals the lines', () => {
 		const vm = modal()
-		vm.form.lines = [{ quantity: 2, unitPrice: 50, vatRate: 21 }, { quantity: 1, unitPrice: 10, vatRate: 9 }]
+		vm.form.lines = [
+			{ quantity: 2, unitPrice: 50, vatRate: 21 },
+			{ quantity: 1, unitPrice: 10, vatRate: 9 },
+		]
 
-		expect([vm.netAmount, vm.vatAmount, vm.grossAmount]).toEqual([110, 21.9, 131.9])
+		expect([vm.netAmount, vm.vatAmount, vm.grossAmount]).toEqual([
+			110, 21.9, 131.9,
+		])
 	})
 
 	it('allows saving only with a customer and a priced, described line, and not while saving', () => {
@@ -147,7 +172,10 @@ describe('InvoiceQuickDraftModal form', () => {
 		expect(vm.canSave).toBe(false)
 		vm.saving = false
 
-		vm.form.lines = [{ description: '  ', unitPrice: 10 }, { description: 'x', unitPrice: 0 }]
+		vm.form.lines = [
+			{ description: '  ', unitPrice: 10 },
+			{ description: 'x', unitPrice: 0 },
+		]
 		expect(vm.canSave).toBe(false)
 
 		vm.form.lines = [{ description: 'x', unitPrice: 1 }]
@@ -159,8 +187,14 @@ describe('InvoiceQuickDraftModal form', () => {
 
 	it('picks the VAT option of a line, defaulting to 21%', () => {
 		const vm = modal()
-		expect(vm.vatOptionFor({ vatRate: '9' })).toEqual({ value: 9, display: '9%' })
-		expect(vm.vatOptionFor({ vatRate: 6 })).toEqual({ value: 21, display: '21%' })
+		expect(vm.vatOptionFor({ vatRate: '9' })).toEqual({
+			value: 9,
+			display: '9%',
+		})
+		expect(vm.vatOptionFor({ vatRate: 6 })).toEqual({
+			value: 21,
+			display: '21%',
+		})
 
 		const line = { vatRate: 21 }
 		vm.onVatSelected(line, { value: '0' })
@@ -181,7 +215,7 @@ describe('InvoiceQuickDraftModal form', () => {
 		expect(vm.form.lines.length).toBe(1)
 	})
 
-	it('recomputes the due date from the selected customer or net30', () => {
+	it('recomputes the due date from the selected customer or the 30-day default', () => {
 		const vm = modal()
 		vm.form.invoiceDate = '2026-05-01'
 
@@ -193,6 +227,7 @@ describe('InvoiceQuickDraftModal form', () => {
 		vm.recomputeDueDate('change-event')
 		expect(vm.form.dueDate).toBe('2026-05-08')
 
+		// Without a customer term the default applies (DEFAULT_PAYMENT_TERM_DAYS).
 		vm.selectedCustomer = null
 		vm.recomputeDueDate()
 		expect(vm.form.dueDate).toBe('2026-05-31')
@@ -227,23 +262,47 @@ describe('InvoiceQuickDraftModal save', () => {
 	})
 
 	it('posts the draft, stores the preferences, toasts, refreshes and closes', async () => {
-		axios.post.mockResolvedValue({ data: { id: 'inv-1', invoiceNumber: 'F-2026-0007' } })
+		axios.post.mockResolvedValue({
+			data: { id: 'inv-1', invoiceNumber: 'F-2026-0007' },
+		})
 		const vm = filled()
 
 		await vm.onSave()
 
-		expect(axios.post).toHaveBeenCalledWith('/index.php/apps/shillinq/api/ar-invoices/quick-drafts', {
-			customerId: 'C-1',
-			invoiceDate: '2026-05-01',
-			dueDate: '2026-05-31',
-			reference: 'PO-7',
+		expect(axios.post).toHaveBeenCalledWith(
+			'/index.php/apps/shillinq/api/ar-invoices/quick-drafts',
+			{
+				customerId: 'C-1',
+				invoiceDate: '2026-05-01',
+				dueDate: '2026-05-31',
+				reference: 'PO-7',
+				glAccount: '8000',
+				lines: [
+					{
+						description: 'Consultancy',
+						quantity: 1,
+						unitPrice: 100,
+						vatRate: 21,
+					},
+				],
+			},
+		)
+		expect(saveQuickDraftPrefs).toHaveBeenCalledWith('C-1', {
 			glAccount: '8000',
-			lines: [{ description: 'Consultancy', quantity: 1, unitPrice: 100, vatRate: 21 }],
+			vatCode: 21,
+			description: ' Consultancy ',
+			unitPrice: 100,
 		})
-		expect(saveQuickDraftPrefs).toHaveBeenCalledWith('C-1', { glAccount: '8000', vatCode: 21, description: ' Consultancy ', unitPrice: 100 })
-		expect(showSuccess).toHaveBeenCalledWith('Draft invoice F-2026-0007 created.')
-		expect(emit).toHaveBeenCalledWith('cn:widget:refresh', { widget: 'widget-open-debtors' })
-		expect([vm.emitted, vm.saving]).toEqual([[['created', { id: 'inv-1', invoiceNumber: 'F-2026-0007' }], ['close']], false])
+		expect(showSuccess).toHaveBeenCalledWith(
+			'Draft invoice F-2026-0007 created.',
+		)
+		expect(emit).toHaveBeenCalledWith('cn:widget:refresh', {
+			widget: 'widget-open-debtors',
+		})
+		expect([vm.emitted, vm.saving]).toEqual([
+			[['created', { id: 'inv-1', invoiceNumber: 'F-2026-0007' }], ['close']],
+			false,
+		])
 	})
 
 	it('names the draft by id when the server gives no number', async () => {
@@ -253,7 +312,10 @@ describe('InvoiceQuickDraftModal save', () => {
 		await vm.onSave()
 
 		expect(showSuccess).toHaveBeenCalledWith('Draft invoice inv-2 created.')
-		expect(vm.emitted[0]).toEqual(['created', { id: 'inv-2', invoiceNumber: '' }])
+		expect(vm.emitted[0]).toEqual([
+			'created',
+			{ id: 'inv-2', invoiceNumber: '' },
+		])
 	})
 
 	it('does not post when it cannot save', async () => {
@@ -266,7 +328,11 @@ describe('InvoiceQuickDraftModal save', () => {
 
 	it('shows the server message, the error message or the generic one and stays open', async () => {
 		const shown = []
-		for (const failure of [{ response: { data: { message: 'Customer blocked' } } }, new Error('Network Error'), {}]) {
+		for (const failure of [
+			{ response: { data: { message: 'Customer blocked' } } },
+			new Error('Network Error'),
+			{},
+		]) {
 			axios.post.mockRejectedValueOnce(failure)
 			const vm = filled()
 

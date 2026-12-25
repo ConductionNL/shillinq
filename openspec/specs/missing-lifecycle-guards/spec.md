@@ -40,6 +40,8 @@ Each of the 15 newly-implemented guard classes and the one new method on PeriodC
 - THEN `APGuard::isInvoiceNumberUnique()` returns `false` and the transition is denied
 - AND WHEN an `APTransaction` with a different `invoiceNumber` attempts `receive` THEN it returns `true` and the transition proceeds
 
+@e2e exclude covered by tests/Unit/Lifecycle/APGuardTest.php::testReceiveDeniedOnDuplicateInvoiceNumber, ::testReceiveAllowedWhenInvoiceNumberUnique (phpunit)
+
 #### Scenario: Fiscal-year close guard rejects while any FiscalPeriod in the year remains open
 - GIVEN a FiscalYear with two FiscalPeriod records, one `closed` and one `open`
 - WHEN the FiscalYear attempts the `beginClose` transition
@@ -57,11 +59,14 @@ The `requires` value on Subsidie's `afhandelenVanuitTeruggevorderd` transition M
 - THEN `SubsidieRepaymentGuard::requireZeroRepaymentBalance()` returns `false`
 - AND WHEN every RepaymentInstallment for that Subsidie is `paid` THEN it returns `true`
 
+@e2e exclude covered by tests/Unit/Guard/SubsidieRepaymentGuardTest.php::testCloseDeniedWithOutstandingInstallment, ::testCloseAllowedWhenAllInstallmentsPaid (phpunit)
+
 
 ### Requirement: REQ-LCG-004: Two false guard declarations that referenced dead, unconsumed JSON keys MUST be removed rather than implemented
 The system MUST remove the `RateResolutionGuard::resolveByTierPrecedence` (declared under `x-openregister-aggregations.resolveRate.fallbackGuard`) and `SteekproefSampler::computeDeterministicSample` (declared under `x-openregister-aggregations.steekproef.guard`) declarations from the register.d/monolith source rather than implement them, because both reference JSON keys OpenRegister's aggregation engine (AggregationRunner) never reads under any circumstance — implementing them would produce dead code that still could never be invoked.
 
 #### Scenario: The dead fallbackGuard/guard keys no longer appear in the register source
+@e2e exclude covered by tests/Unit/Scenario/SourceInvariantScenariosTest.php::testTheDeadGuardKeysAreGoneFromTheTwoAggregations (phpunit)
 - GIVEN `lib/Settings/shillinq_register.json`'s `RateSchedule.resolveRate` aggregation
 - WHEN the aggregation's JSON is inspected
 - THEN no `fallbackGuard` key is present

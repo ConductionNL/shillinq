@@ -214,6 +214,7 @@ final class ActivityCostPriceCalculationTest extends TestCase {
 		);
 		$this->assertEquals(118450.0, $price['totalCost']);
 		$this->assertSame(379.6474, $price['costPricePerUnit']);
+		$this->assertSame('dagdeel', $price['unitLabel']);
 		$this->assertEquals(280.0, $price['appliedRate']);
 		$this->assertFalse($price['compliant'], 'EUR 280 per unit does not cover EUR 379.65');
 		$this->assertSame([], RegisterSchema::errors('IntegralCostPrice', array_diff_key($price, ['id' => true])));
@@ -316,6 +317,7 @@ final class ActivityCostPriceCalculationTest extends TestCase {
 		$where = 'Enter the administration, the cost centre and the cost object of the activity before calculating.';
 		return [
 			'no year'           => [['costPriceYear' => null], 'Enter the year to calculate the cost price for.'],
+			'year past 9999'    => [['costPriceYear' => 10000], 'Enter the year to calculate the cost price for.'],
 			'no cost centre'    => [['costCentreCode' => ' '], $where],
 			'no cost object'    => [['costObjectCode' => ''], $where],
 			'no administration' => [['administrationId' => ''], $where],

@@ -263,6 +263,71 @@ class ConnectionReportServiceTest extends TestCase {
 	}//end testWithoutIntegriqNothingIsSentOrLogged()
 
 	/**
+	 * An integriq that ships the event under the contract name but not as a
+	 * Nextcloud event (an incompatible version) gets nothing dispatched, and
+	 * no family is reported as sent.
+	 *
+	 * @return void
+	 */
+	public function testAnEventThatIsNotANextcloudEventIsNotDispatched(): void {
+		$this->dispatcher->expects($this->never())->method('dispatchTyped');
+		$this->logger->expects($this->never())->method('warning');
+
+		$notAnEvent = new class () {
+
+			/**
+			 * Accepts the contract's constructor arguments.
+			 *
+			 * @param string $app     The app.
+			 * @param string $key     The connection key.
+			 * @param string $status  The status.
+			 * @param string $message The message.
+			 */
+			public function __construct(
+				public string $app='',
+				public string $key='',
+				public string $status='',
+				public string $message='',
+			) {
+			}//end __construct()
+		};
+
+		$container = $this->container(bindings: $this->shippedBindings());
+		$service = new class($container, $this->dispatcher, $this->logger, get_class($notAnEvent)) extends ConnectionReportService {
+
+			/**
+			 * The service with a fixed event class.
+			 *
+			 * @param ContainerInterface $container  The container.
+			 * @param IEventDispatcher   $dispatcher The dispatcher.
+			 * @param LoggerInterface    $logger     The logger.
+			 * @param string             $shipped    The class integriq ships.
+			 */
+			public function __construct(
+				ContainerInterface $container,
+				IEventDispatcher $dispatcher,
+				LoggerInterface $logger,
+				private readonly string $shipped,
+			) {
+				parent::__construct(container: $container, eventDispatcher: $dispatcher, logger: $logger);
+			}//end __construct()
+
+			/**
+			 * Integriq ships a class that is not an OCP event.
+			 *
+			 * @param string $eventClass The class name asked for.
+			 *
+			 * @return string|null The shipped class.
+			 */
+			protected function resolveEventClass(string $eventClass): ?string {
+				return $this->shipped;
+			}//end resolveEventClass()
+		};
+
+		$this->assertSame(expected: [], actual: $service->reportAdapterBindings());
+	}//end testAnEventThatIsNotANextcloudEventIsNotDispatched()
+
+	/**
 	 * The class lookup answers null for a class nobody ships, and the class for the stub.
 	 *
 	 * This is the real guard, not the test double above.

@@ -39,6 +39,7 @@ use OCA\Shillinq\Service\Dunning\DunningStageSelector;
 use OCA\Shillinq\Service\Dunning\IncassoBureauAdapterInterface;
 use OCA\Shillinq\Service\Dunning\LogDunningChannelAdapter;
 use OCA\Shillinq\Service\Dunning\PostNLAdapterInterface;
+use OCA\Shillinq\Service\Dunning\DunningRecords;
 use OCA\Shillinq\Service\DunningRunService;
 use OCA\Shillinq\Tests\Unit\Service\Support\DuckObjectServiceAdapter;
 use OCA\Shillinq\Tests\Unit\Service\Support\OpenRegisterFaithfulObjectService;
@@ -123,7 +124,7 @@ final class DunningRunServiceTest extends TestCase {
 			container: $container,
 			appConfig: $appConfig,
 			logger: new NullLogger(),
-			objectService: new DuckObjectServiceAdapter($os),
+			records: new DunningRecords(new DuckObjectServiceAdapter($os), $appConfig, new NullLogger()),
 		);
 
 	}//end makeService()
@@ -474,17 +475,36 @@ final class DunningRunServiceTest extends TestCase {
 		$pause = $service->pause(
 			administrationId: 'adm-1',
 			invoiceId: 'inv-1',
-			reason: 'DISPUTED',
-			details: 'Klant betwist',
-			pausedBy: 'user-1',
+			dispute: ['reason' => 'DISPUTED', 'details' => 'Klant betwist', 'pausedBy' => 'user-1'],
 		);
 
 		self::assertSame('active', $pause['lifecycleState']);
+		self::assertSame(['DISPUTED', 'Klant betwist', 'user-1'], [$pause['reason'], $pause['details'], $pause['pausedBy']]);
 		$start = new \DateTimeImmutable((string)$pause['pauseStart']);
 		$deadline = new \DateTimeImmutable((string)$pause['hardDeadlineEindigt']);
 		self::assertSame(60, (int)$start->diff($deadline)->days);
 
 	}//end testPauseSetsSixtyDayHardDeadline()
+
+	/**
+	 * A payment plan hands its own hard deadline; it replaces the configured 60 days.
+	 *
+	 * @return void
+	 */
+	public function testPauseKeepsAGivenHardDeadline(): void {
+		$os = new OpenRegisterFaithfulObjectService();
+		$service = $this->makeService(os: $os);
+
+		$pause = $service->pause(
+			administrationId: 'adm-1',
+			invoiceId: 'inv-1',
+			dispute: ['reason' => 'PAYMENT_PLAN', 'pausedBy' => 'user-1', 'hardDeadline' => new \DateTimeImmutable('2027-04-15T00:00:00+00:00')],
+		);
+
+		self::assertSame('2027-04-15', substr((string)$pause['hardDeadlineEindigt'], 0, 10));
+		self::assertSame('', $pause['details']);
+
+	}//end testPauseKeepsAGivenHardDeadline()
 
 	/**
 	 * REQ-CCD-004: resumePause flips lifecycleState (resolve / expire).
@@ -635,8 +655,7 @@ final class DunningRunServiceTest extends TestCase {
 		$run = $service->tickInvoice(
 			administrationId: 'adm-1',
 			invoice: $invoice,
-			baseLadderId: 'ladder-1',
-			params: [],
+			baseLadderId: 'ladder-1', params: [],
 			now: $now
 		);
 
@@ -649,6 +668,31 @@ final class DunningRunServiceTest extends TestCase {
 		self::assertSame('executed', $run['lifecycleState']);
 
 	}//end testTickInvoiceEmitsRunForApplicableStage()
+
+	/**
+	 * The dispatch overrides passed to tickInvoice() reach the run it writes.
+	 *
+	 * @return void
+	 */
+	public function testTickInvoiceCarriesTheDispatchOverrides(): void {
+		$os = new OpenRegisterFaithfulObjectService();
+		$os->seed(schema: 'DunningLadder', rows: [
+			['id' => 'ladder-1', 'stages' => [['nr' => 1, 'daysAfterExpiryDate' => 0, 'channel' => 'EMAIL', 'templateId' => 'tpl-1']]],
+		]);
+		$service = $this->makeService(os: $os);
+
+		$run = $service->tickInvoice(
+			administrationId: 'adm-1',
+			invoice: ['id' => 'inv-1', 'dueDate' => '2026-05-20', 'grossAmount' => 8400.00, 'customerReference' => 'klant-1'],
+			baseLadderId: 'ladder-1', params: ['renderedSubject' => 'S-OVR', 'renderedBody' => 'B-OVR'],
+			now: new \DateTimeImmutable('2026-06-09T12:00:00Z')
+		);
+
+		self::assertNotNull($run);
+		self::assertSame('S-OVR', $run['renderedSubject']);
+		self::assertSame('B-OVR', $run['renderedBody']);
+
+	}//end testTickInvoiceCarriesTheDispatchOverrides()
 
 	/**
 	 * Characterisation: previewInvoice() returns the chosen stage with the
@@ -702,8 +746,7 @@ final class DunningRunServiceTest extends TestCase {
 		$result = $service->tickInvoice(
 			administrationId: 'adm-1',
 			invoice: ['id' => 'inv-1', 'dueDate' => '2026-05-20', 'grossAmount' => 100.0],
-			baseLadderId: 'ladder-1',
-			params: [],
+			baseLadderId: 'ladder-1', params: [],
 			now: new \DateTimeImmutable('2026-06-09T12:00:00Z')
 		);
 
@@ -734,14 +777,41 @@ final class DunningRunServiceTest extends TestCase {
 		$result = $service->tickInvoice(
 			administrationId: 'adm-1',
 			invoice: ['id' => 'inv-1', 'dueDate' => '2026-05-20', 'grossAmount' => 100.0],
-			baseLadderId: 'ladder-1',
-			params: [],
+			baseLadderId: 'ladder-1', params: [],
 			now: new \DateTimeImmutable('2026-06-09T12:00:00Z')
 		);
 
 		self::assertNull($result);
 
 	}//end testTickInvoiceIsIdempotentPerStage()
+
+	/**
+	 * Idempotency holds for a ladder whose stage carries no number: the
+	 * selector reads it as stage 0, the run reads it as stage 1, and a
+	 * stage 1 that already went out is not proposed again.
+	 *
+	 * @return void
+	 */
+	public function testAnUnnumberedStageThatAlreadyWentOutIsNotProposedAgain(): void {
+		$os = new OpenRegisterFaithfulObjectService();
+		$os->seed(schema: 'DunningLadder', rows: [
+			['id' => 'ladder-1', 'stages' => [['daysAfterExpiryDate' => 0, 'channel' => 'EMAIL', 'templateId' => 'tpl-1']]],
+		]);
+		$service = $this->makeService(os: $os);
+		$now = new \DateTimeImmutable('2026-06-09T12:00:00Z');
+		$invoice = ['id' => 'inv-1', 'dueDate' => '2026-05-20', 'grossAmount' => 100.0];
+
+		$before = $service->previewInvoice(administrationId: 'adm-1', invoice: $invoice, baseLadderId: 'ladder-1', now: $now);
+		self::assertNotNull($before);
+		self::assertSame(1, $before['stageNr']);
+
+		$os->seed(schema: 'DunningRun', rows: [
+			['administrationId' => 'adm-1', 'invoiceId' => 'inv-1', 'stageNr' => 1, 'lifecycleState' => 'executed', 'executedOn' => '2026-06-01'],
+		]);
+
+		self::assertNull($service->previewInvoice(administrationId: 'adm-1', invoice: $invoice, baseLadderId: 'ladder-1', now: $now));
+
+	}//end testAnUnnumberedStageThatAlreadyWentOutIsNotProposedAgain()
 
 	/**
 	 * Task-12: tickInvoice is a no-op when the invoice is still within terms.
@@ -758,8 +828,7 @@ final class DunningRunServiceTest extends TestCase {
 		$result = $service->tickInvoice(
 			administrationId: 'adm-1',
 			invoice: ['id' => 'inv-1', 'dueDate' => '2026-07-01', 'grossAmount' => 100.0],
-			baseLadderId: 'ladder-1',
-			params: [],
+			baseLadderId: 'ladder-1', params: [],
 			now: new \DateTimeImmutable('2026-06-09T12:00:00Z')
 		);
 
@@ -1039,6 +1108,7 @@ final class DunningRunServiceTest extends TestCase {
 		// boekingId on the OninbaarAfschrijving points at the GL transaction.
 		self::assertSame($journal['id'], $persisted['entryId']);
 		self::assertSame('inv-1', $journal['sourceReference']);
+		self::assertSame('adm-1', $journal['administrationId']);
 		self::assertSame('posted', $journal['state']);
 		self::assertTrue((bool)$journal['isBalanced']);
 
@@ -1083,6 +1153,10 @@ final class DunningRunServiceTest extends TestCase {
 		self::assertSame(-882.0, (float)$line['vatAmount']);
 		self::assertSame($persisted['id'], $line['sourceOninbaarRef']);
 		self::assertSame('inv-1', $line['sourceInvoiceRef']);
+		self::assertSame('adm-1', $line['administrationId']);
+		// The correction links the materialised write-off posting.
+		self::assertNotNull($persisted['entryId']);
+		self::assertSame($persisted['entryId'], $line['glTransactionId']);
 
 	}//end testWriteOffQueuesArt29ObCorrectionVatLine()
 
@@ -1442,10 +1516,7 @@ final class DunningRunServiceTest extends TestCase {
 		$service->pause(
 			administrationId: 'adm-1',
 			invoiceId: 'inv-1',
-			reason: 'DISPUTED',
-			details: 'Klant betwist',
-			pausedBy: 'user-1',
-			evidenceRefs: ['s3://my-bucket/evidence.pdf']
+			dispute: ['reason' => 'DISPUTED', 'details' => 'Klant betwist', 'pausedBy' => 'user-1', 'evidenceRefs' => ['s3://my-bucket/evidence.pdf']]
 		);
 
 	}//end testPauseRejectsMalformedEvidenceUri()
@@ -1462,10 +1533,7 @@ final class DunningRunServiceTest extends TestCase {
 		$pause = $service->pause(
 			administrationId: 'adm-1',
 			invoiceId: 'inv-1',
-			reason: 'DISPUTED',
-			details: 'Klant betwist',
-			pausedBy: 'user-1',
-			evidenceRefs: ['docudesk:files/dispute/email-2026-06-02-disputereactie.eml']
+			dispute: ['reason' => 'DISPUTED', 'details' => 'Klant betwist', 'pausedBy' => 'user-1', 'evidenceRefs' => ['docudesk:files/dispute/email-2026-06-02-disputereactie.eml']]
 		);
 
 		self::assertSame('active', $pause['lifecycleState']);
@@ -1530,8 +1598,7 @@ final class DunningRunServiceTest extends TestCase {
 		$first = $service->tickInvoice(
 			administrationId: 'adm-1',
 			invoice: $this->voluntaryInvoice(),
-			baseLadderId: 'ladder-1',
-			params: ['collectionCostAmount' => 40.0, 'interestAmount' => 1.5],
+			baseLadderId: 'ladder-1', params: ['collectionCostAmount' => 40.0, 'interestAmount' => 1.5],
 			now: $now
 		);
 
@@ -1546,8 +1613,7 @@ final class DunningRunServiceTest extends TestCase {
 		$second = $service->tickInvoice(
 			administrationId: 'adm-1',
 			invoice: $this->voluntaryInvoice(),
-			baseLadderId: 'ladder-1',
-			params: [],
+			baseLadderId: 'ladder-1', params: [],
 			now: $now->modify('+30 days')
 		);
 		self::assertNull($second);
@@ -1568,8 +1634,7 @@ final class DunningRunServiceTest extends TestCase {
 		$run = $service->tickInvoice(
 			administrationId: 'adm-1',
 			invoice: $compulsory,
-			baseLadderId: 'ladder-1',
-			params: [],
+			baseLadderId: 'ladder-1', params: [],
 			now: $now
 		);
 		// Dunned as before: stage 1 first, as every invoice (REQ-RAD-002), and
@@ -1578,8 +1643,7 @@ final class DunningRunServiceTest extends TestCase {
 		$next = $service->tickInvoice(
 			administrationId: 'adm-1',
 			invoice: $compulsory,
-			baseLadderId: 'ladder-1',
-			params: [],
+			baseLadderId: 'ladder-1', params: [],
 			now: $now->modify('+14 days')
 		);
 		self::assertSame(2, (int)$next['stageNr']);
@@ -1714,8 +1778,7 @@ final class DunningRunServiceTest extends TestCase {
 		$tick = $service->tickInvoice(
 			administrationId: 'adm-1',
 			invoice: array_merge($declined, ['id' => 'inv-declined']),
-			baseLadderId: 'ladder-1',
-			params: [],
+			baseLadderId: 'ladder-1', params: [],
 			now: new \DateTimeImmutable('2026-12-31T12:00:00Z')
 		);
 		self::assertNull($tick);

@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -129,7 +129,9 @@ test.describe('reporting-relation-both-sides', () => {
 		)
 		await page.goto('/index.php/apps/shillinq/bookkeeping/customers/c-zuid')
 		// Both sides live on the customer page's "Also a supplier" tab.
-		await page.getByRole('tab', { name: /Also a supplier|Ook leverancier/ }).click()
+		await page
+			.getByRole('tab', { name: /Also a supplier|Ook leverancier/ })
+			.click()
 
 		await expect(page.getByText('INK-2026-118')).toBeVisible()
 		await expect(page.getByText('2026-0355')).toBeVisible()

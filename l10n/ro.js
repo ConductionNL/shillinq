@@ -1,6 +1,20 @@
 OC.L10N.register(
     "shillinq",
     {
+        "Date field for the period": "Câmp de dată pentru perioadă",
+        "None: the widget does not follow the period": "Niciunul: widgetul nu urmează perioada",
+        "Report a bug": "Raportează o eroare",
+        "Edit": "Editare",
+        "Copy": "Copiere",
+        "The administrator has not set a start date field.": "Administratorul nu a setat un câmp pentru data angajării.",
+        "Starts {weekday}": "Începe {weekday}",
+        "Selection": "Selecție",
+        "People by filter": "Persoane după filtru",
+        "New colleagues": "Colegi noi",
+        "Started in the last (days, 1–90)": "Au început în ultimele (zile, 1–90)",
+        "Starts within (days, 0–30)": "Încep în următoarele (zile, 0–30)",
+        "Must be between {min} and {max}": "Trebuie să fie între {min} și {max}",
+        "__nextcloud-vue-l10n__": "1",
         "Action": "Acțiune",
         "Created": "Creat",
         "Date": "Dată",
@@ -1594,7 +1608,18 @@ OC.L10N.register(
         "_{date} {person}: {hours} hour_::_{date} {person}: {hours} hours_": ["{date} {person}: {hours} oră","{date} {person}: {hours} ore","{date} {person}: {hours} de ore"],
         "_{date} {person}: {hours} hour at EUR {rate}, EUR {amount}_::_{date} {person}: {hours} hours at EUR {rate}, EUR {amount}_": ["{date} {person}: {hours} oră la EUR {rate}, EUR {amount}","{date} {person}: {hours} ore la EUR {rate}, EUR {amount}","{date} {person}: {hours} de ore la EUR {rate}, EUR {amount}"],
         "Accepted lines": "Linii acceptate",
-        "Accrual Amount": "Suma angajamentului"
+        "Accrual Amount": "Suma angajamentului",
+        "The return is submitted.": "Declarația a fost depusă.",
+        "The return is a draft again.": "Declarația este din nou o ciornă.",
+        "The confirmation is recorded.": "Confirmarea este înregistrată.",
+        "The return is final.": "Declarația este definitivă.",
+        "Submit": "Depune",
+        "Record confirmation": "Înregistrează confirmarea",
+        "Finalize": "Finalizează",
+        "Run the checks and file the return. A failing check or a missing filing connection is named and the return stays a draft.": "Rulează verificările și depune declarația. O verificare eșuată sau o conexiune de depunere lipsă este numită, iar declarația rămâne o ciornă.",
+        "Make the submitted return a draft again and rebuild its lines from the books.": "Readu declarația depusă la stadiul de ciornă și reconstruiește-i liniile din contabilitate.",
+        "Record that the Belastingdienst confirmed receipt.": "Înregistrează faptul că Belastingdienst a confirmat primirea.",
+        "Make the confirmed return final; it can no longer be changed.": "Fă definitivă declarația confirmată; nu mai poate fi modificată."
     },
     "nplurals=3; plural=(n==1?0:(((n%100>19)||((n%100==0)&&(n!=0)))?2:1));"
 )

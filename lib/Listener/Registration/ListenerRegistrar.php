@@ -24,9 +24,11 @@ namespace OCA\Shillinq\Listener\Registration;
 
 use OCA\OpenRegister\Event\DeepLinkRegistrationEvent;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
+use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
+use OCA\Shillinq\Listener\SetupStatusStateListener;
 use OCA\Shillinq\Listener\WalkthroughStateListener;
 use OCA\Shillinq\Listener\AppointmentCreatedListener;
 use OCA\Shillinq\Listener\BankfeedSyncedListener;
@@ -57,6 +59,7 @@ use OCA\Shillinq\Listener\InvestmentAssetListener;
 use OCA\Shillinq\Listener\InvoiceCommitmentListener;
 use OCA\Shillinq\Listener\ChartTemplateVersionListener;
 use OCA\Shillinq\Listener\InvoiceNumberLockListener;
+use OCA\Shillinq\Listener\InvoiceSourceReferenceListener;
 use OCA\Shillinq\Listener\LeaseActivationListener;
 use OCA\Shillinq\Listener\WebshopOrderListener;
 use OCA\Shillinq\Listener\OfferHelperAgentTemplate;
@@ -78,6 +81,7 @@ use OCA\Shillinq\PaymentRun\PaymentRunLockRegistration;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\AppFramework\Http\Events\BeforeTemplateRenderedEvent;
 use OCP\EventDispatcher\IEventDispatcher;
+use Psr\Log\LoggerInterface;
 
 /**
  * Event listener registrations of the Listener component.
@@ -356,6 +360,10 @@ final class ListenerRegistrar {
 
 		// An assigned AR invoice number cannot be changed (sales-invoice-issue-controls REQ-SIIC-002).
 		$context->registerEventListener(event: ObjectUpdatingEvent::class, listener: InvoiceNumberLockListener::class);
+		// An invoice's string source reference fills its typed sourceLead / sourceContract (commercial-invoice-facts D3).
+		foreach ([ObjectCreatingEvent::class, ObjectUpdatingEvent::class] as $event) {
+			$context->registerEventListener(event: $event, listener: InvoiceSourceReferenceListener::class);
+		}
 
 		(new PaymentControlsRegistration())->register(context: $context);
 
@@ -365,6 +373,11 @@ final class ListenerRegistrar {
 		$context->registerEventListener(
 			event: BeforeTemplateRenderedEvent::class,
 			listener: WalkthroughStateListener::class
+		);
+		// Speed: an administrator's page carries the setup status the shell would request (opencatalogi#3154).
+		$context->registerEventListener(
+			event: BeforeTemplateRenderedEvent::class,
+			listener: SetupStatusStateListener::class
 		);
 
 		(new FieldRequirementRegistration())->register(context: $context);
@@ -564,13 +577,16 @@ final class ListenerRegistrar {
 	/**
 	 * Subscribe the listeners that only hear objects of some schemas.
 	 *
-	 * @param IEventDispatcher $dispatcher The live event dispatcher
+	 * @param IEventDispatcher     $dispatcher The live event dispatcher
+	 * @param LoggerInterface|null $logger     Logs a listener that falls back to an unfiltered registration
 	 *
 	 * @return void
 	 *
 	 * @spec exclude Structural composition root, no functional requirement.
 	 */
-	public function subscribe(IEventDispatcher $dispatcher): void {
+	public function subscribe(IEventDispatcher $dispatcher, ?LoggerInterface $logger = null): void {
+		$this->fallbackLogger = $logger;
+
 		// Bookings-confirm-flow REQ-BCF-001/010 — issue a ConfirmationToken
 		// + dispatch the confirmation email when a new Appointment record is
 		// created with status `pending_confirmation` (customer self-service).

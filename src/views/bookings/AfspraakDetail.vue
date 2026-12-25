@@ -356,8 +356,9 @@ export default {
 		 * @param {{limit: number, offset: number}} requested The window asked for.
 		 */
 		appendPage(next, requested) {
-			this.accumulatedTransactions =
-				this.accumulatedTransactions.concat(next.transactions)
+			this.accumulatedTransactions = this.accumulatedTransactions.concat(
+				next.transactions,
+			)
 			this._lastBatchSize = next.transactions.length
 			this.payload = {
 				...this.payload,

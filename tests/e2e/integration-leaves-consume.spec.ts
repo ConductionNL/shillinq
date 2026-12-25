@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -77,7 +77,8 @@ const OR_API = '/index.php/apps/openregister/api'
 const OBJECTS = `${OR_API}/objects/shillinq`
 const ADMIN_USER = process.env.NC_ADMIN_USER ?? 'admin'
 const ADMINISTRATION_ID = `${UNIQUE_PREFIX}-leaves`
-const PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='
+const PNG =
+	'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='
 const ADDRESS_BOOK = `/remote.php/dav/addressbooks/users/${ADMIN_USER}/contacts`
 
 /** A row of an object's files as the files leaf answers it. */
@@ -123,7 +124,11 @@ test.describe('integration-leaves-consume: files, calendar, contacts and talk on
 	 * @return The headers.
 	 */
 	async function writeHeaders(): Promise<Record<string, string>> {
-		return { requesttoken: await requestToken(), 'OCS-APIRequest': 'true', 'Content-Type': 'application/json' }
+		return {
+			requesttoken: await requestToken(),
+			'OCS-APIRequest': 'true',
+			'Content-Type': 'application/json',
+		}
 	}
 
 	/**
@@ -135,7 +140,10 @@ test.describe('integration-leaves-consume: files, calendar, contacts and talk on
 	 */
 	async function appEnabled(app: string): Promise<boolean> {
 		if (enabled === null) {
-			const res = await api.get('/ocs/v2.php/cloud/apps?filter=enabled&format=json', { headers: { 'OCS-APIRequest': 'true' } })
+			const res = await api.get(
+				'/ocs/v2.php/cloud/apps?filter=enabled&format=json',
+				{ headers: { 'OCS-APIRequest': 'true' } },
+			)
 			if (res.ok()) {
 				const body = await res.json().catch(() => ({}))
 				enabled = new Set<string>((body?.ocs?.data?.apps ?? []) as string[])
@@ -157,7 +165,10 @@ test.describe('integration-leaves-consume: files, calendar, contacts and talk on
 	 */
 	async function needApps(apps: string[]): Promise<void> {
 		for (const app of apps) {
-			test.skip(!(await appEnabled(app)), `the Nextcloud app "${app}" is not enabled on this instance`)
+			test.skip(
+				!(await appEnabled(app)),
+				`the Nextcloud app "${app}" is not enabled on this instance`,
+			)
 		}
 	}
 
@@ -194,7 +205,11 @@ test.describe('integration-leaves-consume: files, calendar, contacts and talk on
 	 * @param id      The object id.
 	 * @param changes The fields to set.
 	 */
-	async function patch(schema: string, id: string, changes: Record<string, unknown>): Promise<void> {
+	async function patch(
+		schema: string,
+		id: string,
+		changes: Record<string, unknown>,
+	): Promise<void> {
 		const stored = { ...(await fx.get(schema, id)) }
 		delete stored['@self']
 		await fx.update(schema, id, { ...stored, ...changes })
@@ -213,17 +228,29 @@ test.describe('integration-leaves-consume: files, calendar, contacts and talk on
 	 *         endpoint (`files/{fileId}`, which checks read on the object), the
 	 *         URL nextcloud-vue's files browser opens it at.
 	 */
-	async function attach(schema: string, id: string, name: string, mime: string, base64: string): Promise<FileRow> {
+	async function attach(
+		schema: string,
+		id: string,
+		name: string,
+		mime: string,
+		base64: string,
+	): Promise<FileRow> {
 		const res = await api.post(`${OBJECTS}/${schema}/${id}/files`, {
 			headers: await writeHeaders(),
 			data: { name, content: `data:${mime};base64,${base64}` },
 		})
-		expect(res.ok(), `upload ${name} to ${schema}: HTTP ${res.status()} ${await res.text()}`).toBeTruthy()
+		expect(
+			res.ok(),
+			`upload ${name} to ${schema}: HTTP ${res.status()} ${await res.text()}`,
+		).toBeTruthy()
 		const row = (await files(schema, id)).find((file) => fileName(file) === name)
 		expect(row, `${name} is listed on the ${schema}`).toBeTruthy()
 		const listed = row as FileRow
 		if (fileUrl(listed) === '') {
-			return { ...listed, url: `${OBJECTS}/${schema}/${id}/files/${String(listed.id)}` }
+			return {
+				...listed,
+				url: `${OBJECTS}/${schema}/${id}/files/${String(listed.id)}`,
+			}
 		}
 		return listed
 	}
@@ -236,10 +263,18 @@ test.describe('integration-leaves-consume: files, calendar, contacts and talk on
 	 * @return The rows.
 	 */
 	async function files(schema: string, id: string): Promise<FileRow[]> {
-		const res = await api.get(`${OBJECTS}/${schema}/${id}/files?limit=50&_page=1`, { headers: { 'OCS-APIRequest': 'true' } })
-		expect(res.ok(), `files of ${schema}/${id}: HTTP ${res.status()}`).toBeTruthy()
+		const res = await api.get(
+			`${OBJECTS}/${schema}/${id}/files?limit=50&_page=1`,
+			{ headers: { 'OCS-APIRequest': 'true' } },
+		)
+		expect(
+			res.ok(),
+			`files of ${schema}/${id}: HTTP ${res.status()}`,
+		).toBeTruthy()
 		const body = await res.json()
-		return (body.results ?? body.items ?? (Array.isArray(body) ? body : [])) as FileRow[]
+		return (body.results
+			?? body.items
+			?? (Array.isArray(body) ? body : [])) as FileRow[]
 	}
 
 	/**
@@ -298,13 +333,19 @@ test.describe('integration-leaves-consume: files, calendar, contacts and talk on
 		// A cookie session reaches DAV only with its request token; without it DAV answers 401.
 		const res = await api.fetch(`/remote.php/dav/calendars/${ADMIN_USER}/`, {
 			method: 'PROPFIND',
-			headers: { Depth: '1', 'Content-Type': 'application/xml; charset=utf-8', requesttoken: await requestToken() },
+			headers: {
+				Depth: '1',
+				'Content-Type': 'application/xml; charset=utf-8',
+				requesttoken: await requestToken(),
+			},
 			data: '<?xml version="1.0"?><d:propfind xmlns:d="DAV:"><d:prop><d:resourcetype/></d:prop></d:propfind>',
 		})
 		expect(res.status(), 'PROPFIND of the calendar home').toBe(207)
 		const xml = await res.text()
 		const hrefs: string[] = []
-		for (const [, block] of xml.matchAll(/<(?:\w+:)?response>([\s\S]*?)<\/(?:\w+:)?response>/g)) {
+		for (const [, block] of xml.matchAll(
+			/<(?:\w+:)?response>([\s\S]*?)<\/(?:\w+:)?response>/g,
+		)) {
 			const href = block.match(/<(?:\w+:)?href>([^<]+)</)?.[1] ?? ''
 			if (/<(?:\w+:)?calendar\s*\/>/.test(block) && href !== '') {
 				hrefs.push(href)
@@ -324,8 +365,13 @@ test.describe('integration-leaves-consume: files, calendar, contacts and talk on
 		for (const href of await calendars()) {
 			const res = await api.fetch(href, {
 				method: 'REPORT',
-				headers: { Depth: '1', 'Content-Type': 'application/xml; charset=utf-8', requesttoken: await requestToken() },
-				data: '<?xml version="1.0"?><c:calendar-query xmlns:d="DAV:" xmlns:c="urn:ietf:params:xml:ns:caldav">'
+				headers: {
+					Depth: '1',
+					'Content-Type': 'application/xml; charset=utf-8',
+					requesttoken: await requestToken(),
+				},
+				data:
+					'<?xml version="1.0"?><c:calendar-query xmlns:d="DAV:" xmlns:c="urn:ietf:params:xml:ns:caldav">'
 					+ '<d:prop><c:calendar-data/></d:prop><c:filter><c:comp-filter name="VCALENDAR"><c:comp-filter name="VEVENT">'
 					+ `<c:prop-filter name="UID"><c:text-match collation="i;octet" match-type="equals">${uid}</c:text-match></c:prop-filter>`
 					+ '</c:comp-filter></c:comp-filter></c:filter></c:calendar-query>',
@@ -334,10 +380,18 @@ test.describe('integration-leaves-consume: files, calendar, contacts and talk on
 				continue
 			}
 			const xml = await res.text()
-			for (const [, block] of xml.matchAll(/<(?:\w+:)?response>([\s\S]*?)<\/(?:\w+:)?response>/g)) {
+			for (const [, block] of xml.matchAll(
+				/<(?:\w+:)?response>([\s\S]*?)<\/(?:\w+:)?response>/g,
+			)) {
 				const eventHref = block.match(/<(?:\w+:)?href>([^<]+)</)?.[1] ?? ''
-				if (block.includes(`UID:${uid}`) && !block.includes('STATUS:CANCELLED')) {
-					found.push({ calendarUri: href.replace(/\/$/, '').split('/').pop() ?? '', href: eventHref })
+				if (
+					block.includes(`UID:${uid}`)
+					&& !block.includes('STATUS:CANCELLED')
+				) {
+					found.push({
+						calendarUri: href.replace(/\/$/, '').split('/').pop() ?? '',
+						href: eventHref,
+					})
 				}
 			}
 		}
@@ -351,11 +405,22 @@ test.describe('integration-leaves-consume: files, calendar, contacts and talk on
 	 * @param id     The object id.
 	 * @return The rows.
 	 */
-	async function linkedEvents(schema: string, id: string): Promise<Array<Record<string, unknown>>> {
-		const res = await api.get(`${OBJECTS}/${schema}/${id}/integrations/calendar`, { headers: { 'OCS-APIRequest': 'true' } })
-		expect(res.ok(), `calendar leaf of ${schema}/${id}: HTTP ${res.status()}`).toBeTruthy()
+	async function linkedEvents(
+		schema: string,
+		id: string,
+	): Promise<Array<Record<string, unknown>>> {
+		const res = await api.get(
+			`${OBJECTS}/${schema}/${id}/integrations/calendar`,
+			{ headers: { 'OCS-APIRequest': 'true' } },
+		)
+		expect(
+			res.ok(),
+			`calendar leaf of ${schema}/${id}: HTTP ${res.status()}`,
+		).toBeTruthy()
 		const body = await res.json()
-		return (body.results ?? body.items ?? (Array.isArray(body) ? body : [])) as Array<Record<string, unknown>>
+		return (body.results
+			?? body.items
+			?? (Array.isArray(body) ? body : [])) as Array<Record<string, unknown>>
 	}
 
 	/**
@@ -367,8 +432,14 @@ test.describe('integration-leaves-consume: files, calendar, contacts and talk on
 	 * @param uid    The VEVENT UID.
 	 * @return The leaf's rows for that UID.
 	 */
-	async function leafEvents(schema: string, id: string, uid: string): Promise<Array<Record<string, unknown>>> {
-		return (await linkedEvents(schema, id)).filter((row) => String(row.uid ?? row.eventUid ?? '') === uid)
+	async function leafEvents(
+		schema: string,
+		id: string,
+		uid: string,
+	): Promise<Array<Record<string, unknown>>> {
+		return (await linkedEvents(schema, id)).filter(
+			(row) => String(row.uid ?? row.eventUid ?? '') === uid,
+		)
 	}
 
 	/**
@@ -379,8 +450,15 @@ test.describe('integration-leaves-consume: files, calendar, contacts and talk on
 	 * @param id     The object id.
 	 * @return `{source}:{slug or id}` (REQ-CDC-001).
 	 */
-	async function deadlineUid(source: string, schema: string, id: string): Promise<string> {
-		const self = ((await fx.get(schema, id))['@self'] ?? {}) as Record<string, unknown>
+	async function deadlineUid(
+		source: string,
+		schema: string,
+		id: string,
+	): Promise<string> {
+		const self = ((await fx.get(schema, id))['@self'] ?? {}) as Record<
+			string,
+			unknown
+		>
 		return `${source}:${String(self.slug ?? self.id ?? id)}`
 	}
 
@@ -391,11 +469,21 @@ test.describe('integration-leaves-consume: files, calendar, contacts and talk on
 	 * @param id     The object id.
 	 * @return The rows.
 	 */
-	async function contacts(schema: string, id: string): Promise<Array<Record<string, unknown>>> {
-		const res = await api.get(`${OBJECTS}/${schema}/${id}/contacts`, { headers: { 'OCS-APIRequest': 'true' } })
-		expect(res.ok(), `contacts of ${schema}/${id}: HTTP ${res.status()}`).toBeTruthy()
+	async function contacts(
+		schema: string,
+		id: string,
+	): Promise<Array<Record<string, unknown>>> {
+		const res = await api.get(`${OBJECTS}/${schema}/${id}/contacts`, {
+			headers: { 'OCS-APIRequest': 'true' },
+		})
+		expect(
+			res.ok(),
+			`contacts of ${schema}/${id}: HTTP ${res.status()}`,
+		).toBeTruthy()
 		const body = await res.json()
-		return (body.results ?? body.items ?? (Array.isArray(body) ? body : [])) as Array<Record<string, unknown>>
+		return (body.results
+			?? body.items
+			?? (Array.isArray(body) ? body : [])) as Array<Record<string, unknown>>
 	}
 
 	/**
@@ -404,11 +492,18 @@ test.describe('integration-leaves-consume: files, calendar, contacts and talk on
 	 * @param term The search term.
 	 * @return The rows.
 	 */
-	async function searchContacts(term: string): Promise<Array<Record<string, unknown>>> {
-		const res = await api.get(`${OR_API}/contacts/search?q=${encodeURIComponent(term)}`, { headers: { 'OCS-APIRequest': 'true' } })
+	async function searchContacts(
+		term: string,
+	): Promise<Array<Record<string, unknown>>> {
+		const res = await api.get(
+			`${OR_API}/contacts/search?q=${encodeURIComponent(term)}`,
+			{ headers: { 'OCS-APIRequest': 'true' } },
+		)
 		expect(res.ok(), `contact search: HTTP ${res.status()}`).toBeTruthy()
 		const body = await res.json()
-		return (body.results ?? body.items ?? (Array.isArray(body) ? body : [])) as Array<Record<string, unknown>>
+		return (body.results
+			?? body.items
+			?? (Array.isArray(body) ? body : [])) as Array<Record<string, unknown>>
 	}
 
 	/**
@@ -419,10 +514,17 @@ test.describe('integration-leaves-consume: files, calendar, contacts and talk on
 	 * @return The conversation tokens.
 	 */
 	async function conversations(schema: string, id: string): Promise<string[]> {
-		const res = await api.get(`${OBJECTS}/${schema}/${id}/talk`, { headers: { 'OCS-APIRequest': 'true' } })
-		expect(res.ok(), `talk of ${schema}/${id}: HTTP ${res.status()}`).toBeTruthy()
+		const res = await api.get(`${OBJECTS}/${schema}/${id}/talk`, {
+			headers: { 'OCS-APIRequest': 'true' },
+		})
+		expect(
+			res.ok(),
+			`talk of ${schema}/${id}: HTTP ${res.status()}`,
+		).toBeTruthy()
 		const body = await res.json()
-		const rows = (body.results ?? body.items ?? (Array.isArray(body) ? body : [])) as Array<Record<string, unknown>>
+		const rows = (body.results
+			?? body.items
+			?? (Array.isArray(body) ? body : [])) as Array<Record<string, unknown>>
 		return rows.map((row) => String(row.roomToken ?? row.token ?? row.id ?? ''))
 	}
 
@@ -432,7 +534,9 @@ test.describe('integration-leaves-consume: files, calendar, contacts and talk on
 	 * @param suffix Makes the receipt unique within the run.
 	 * @return The receipt id, the image's name and its URL.
 	 */
-	async function receipt(suffix: string): Promise<{ id: string, name: string, url: string }> {
+	async function receipt(
+		suffix: string,
+	): Promise<{ id: string; name: string; url: string }> {
 		const { id } = await fx.create('Receipt', {
 			receiptNumber: `${UNIQUE_PREFIX}-R${suffix}`,
 			photoUri: 'pending',
@@ -451,7 +555,10 @@ test.describe('integration-leaves-consume: files, calendar, contacts and talk on
 	}
 
 	test.beforeAll(async ({ baseURL }) => {
-		api = await pwRequest.newContext({ baseURL, storageState: 'tests/e2e/.auth/admin.json' })
+		api = await pwRequest.newContext({
+			baseURL,
+			storageState: 'tests/e2e/.auth/admin.json',
+		})
 		fx = new OrFixtures(api)
 	})
 
@@ -461,7 +568,12 @@ test.describe('integration-leaves-consume: files, calendar, contacts and talk on
 			await api?.delete(url, { headers }).catch(() => undefined)
 		}
 		for (const room of rooms) {
-			await api?.delete(`/ocs/v2.php/apps/spreed/api/v4/room/${encodeURIComponent(room)}`, { headers }).catch(() => undefined)
+			await api
+				?.delete(
+					`/ocs/v2.php/apps/spreed/api/v4/room/${encodeURIComponent(room)}`,
+					{ headers },
+				)
+				.catch(() => undefined)
 		}
 		for (const card of cards) {
 			await api?.delete(card).catch(() => undefined)
@@ -470,14 +582,26 @@ test.describe('integration-leaves-consume: files, calendar, contacts and talk on
 		if (deadlineSettings !== null) {
 			// Restoring the settings re-publishes, which cancels the VEVENTs of the
 			// objects removed above.
-			await api?.post(`${APP}/api/deadline-calendar/settings`, { headers, data: { categories: deadlineSettings } }).catch(() => undefined)
+			await api
+				?.post(`${APP}/api/deadline-calendar/settings`, {
+					headers,
+					data: { categories: deadlineSettings },
+				})
+				.catch(() => undefined)
 		}
 		await api?.dispose()
 	})
 
-	test('a receipt image is listed on ReceiptDetail and both receipts\' images on ExpenseClaimDetail @spec REQ-CPA-005', async ({ page }) => {
+	test("a receipt image is listed on ReceiptDetail and both receipts' images on ExpenseClaimDetail @spec REQ-CPA-005", async ({
+		page,
+	}) => {
 		await needApps(['openregister', 'files'])
-		const missing = await fx.missingSchema(['Administration', 'AdministrationMembership', 'Receipt', 'ExpenseClaimEntry'])
+		const missing = await fx.missingSchema([
+			'Administration',
+			'AdministrationMembership',
+			'Receipt',
+			'ExpenseClaimEntry',
+		])
 		test.skip(missing !== null, `the shillinq register lacks ${missing}`)
 		await administration()
 
@@ -487,7 +611,9 @@ test.describe('integration-leaves-consume: files, calendar, contacts and talk on
 		// ReceiptDetail is the ReceiptCapture component: its Photo field names the
 		// stored image, and the image opens.
 		await page.goto(`${APP}/inkoop/receipts/${first.id}`)
-		await expect(page.getByTestId('rc-photo-uri')).toHaveValue(first.url, { timeout: 20_000 })
+		await expect(page.getByTestId('rc-photo-uri')).toHaveValue(first.url, {
+			timeout: 20_000,
+		})
 		await expectServed(first.url, /^image\/png/)
 
 		// The claim names both receipts; its page shows both images.
@@ -508,14 +634,24 @@ test.describe('integration-leaves-consume: files, calendar, contacts and talk on
 		const evidence = page.getByRole('group', { name: 'claim-receipt-files' })
 		await expect(evidence).toBeAttached({ timeout: 20_000 })
 		await evidence.scrollIntoViewIfNeeded()
-		await expect(page.getByText(first.name).first()).toBeVisible({ timeout: 20_000 })
+		await expect(page.getByText(first.name).first()).toBeVisible({
+			timeout: 20_000,
+		})
 		await expect(page.getByText(second.name).first()).toBeVisible()
 		await expectServed(second.url, /^image\/png/)
 	})
 
-	test('imported statements list on BankConnectionDetail and the filed VAT attachment on BtwAangifteDetail @spec REQ-CPA-005', async ({ page }) => {
+	test('imported statements list on BankConnectionDetail and the filed VAT attachment on BtwAangifteDetail @spec REQ-CPA-005', async ({
+		page,
+	}) => {
 		await needApps(['openregister', 'files'])
-		const missing = await fx.missingSchema(['Administration', 'AdministrationMembership', 'BankConnection', 'BankStatement', 'VatReturn'])
+		const missing = await fx.missingSchema([
+			'Administration',
+			'AdministrationMembership',
+			'BankConnection',
+			'BankStatement',
+			'VatReturn',
+		])
 		test.skip(missing !== null, `the shillinq register lacks ${missing}`)
 		await administration()
 
@@ -536,8 +672,16 @@ test.describe('integration-leaves-consume: files, calendar, contacts and talk on
 		const statementNames: string[] = []
 		for (const day of ['2026-11-01', '2026-11-02']) {
 			const name = `${UNIQUE_PREFIX}-camt053-${day}.xml`
-			const xml = Buffer.from(`<?xml version="1.0"?><Document><BkToCstmrStmt><Stmt><Id>${UNIQUE_PREFIX}-${day}</Id></Stmt></BkToCstmrStmt></Document>`).toString('base64')
-			const file = await attach('BankConnection', connectionId, name, 'application/xml', xml)
+			const xml = Buffer.from(
+				`<?xml version="1.0"?><Document><BkToCstmrStmt><Stmt><Id>${UNIQUE_PREFIX}-${day}</Id></Stmt></BkToCstmrStmt></Document>`,
+			).toString('base64')
+			const file = await attach(
+				'BankConnection',
+				connectionId,
+				name,
+				'application/xml',
+				xml,
+			)
 			await fx.create('BankStatement', {
 				bankConnectionId: connectionId,
 				statementFormat: 'camt.053.001.08',
@@ -550,7 +694,9 @@ test.describe('integration-leaves-consume: files, calendar, contacts and talk on
 		}
 		await page.goto(`${APP}/bank-connections/${connectionId}`)
 		for (const name of statementNames) {
-			await expect(page.getByText(name).first()).toBeVisible({ timeout: 20_000 })
+			await expect(page.getByText(name).first()).toBeVisible({
+				timeout: 20_000,
+			})
 		}
 
 		// A submitted return with its filed attachment.
@@ -569,17 +715,33 @@ test.describe('integration-leaves-consume: files, calendar, contacts and talk on
 			submittedAt: '2026-10-28T10:00:00+00:00',
 		})
 		const attachmentName = `${UNIQUE_PREFIX}-btw-2026-Q3.xml`
-		const attachment = await attach('VatReturn', returnId, attachmentName, 'application/xml', Buffer.from('<?xml version="1.0"?><aangifte/>').toString('base64'))
+		const attachment = await attach(
+			'VatReturn',
+			returnId,
+			attachmentName,
+			'application/xml',
+			Buffer.from('<?xml version="1.0"?><aangifte/>').toString('base64'),
+		)
 		await patch('VatReturn', returnId, { attachmentUri: fileUrl(attachment) })
 		expect(String((await fx.get('VatReturn', returnId)).state)).toBe('submitted')
 		await page.goto(`${APP}/belastingen/btw-aangiften/${returnId}`)
-		await expect(page.getByText(attachmentName).first()).toBeVisible({ timeout: 20_000 })
+		await expect(page.getByText(attachmentName).first()).toBeVisible({
+			timeout: 20_000,
+		})
 		await expectServed(fileUrl(attachment), /xml/)
 	})
 
-	test('the published Q2 BTW deadline and an AR due date show on their pages, once each @spec REQ-CPA-006', async ({ page }) => {
+	test('the published Q2 BTW deadline and an AR due date show on their pages, once each @spec REQ-CPA-006', async ({
+		page,
+	}) => {
 		await needApps(['openregister', 'calendar'])
-		const missing = await fx.missingSchema(['Administration', 'AdministrationMembership', 'VatReturn', 'CustomerMaster', 'ARInvoice'])
+		const missing = await fx.missingSchema([
+			'Administration',
+			'AdministrationMembership',
+			'VatReturn',
+			'CustomerMaster',
+			'ARInvoice',
+		])
 		test.skip(missing !== null, `the shillinq register lacks ${missing}`)
 		await administration()
 
@@ -620,17 +782,28 @@ test.describe('integration-leaves-consume: files, calendar, contacts and talk on
 			lifecycleState: 'issued',
 		})
 		test.skip(
-			String((await fx.get('ARInvoice', invoiceId)).lifecycleState) !== 'issued',
+			String((await fx.get('ARInvoice', invoiceId)).lifecycleState)
+				!== 'issued',
 			'the instance keeps a seeded ARInvoice in draft; only an issued invoice has a due-date deadline (REQ-CDC-004)',
 		)
 
 		// Publish with the filing and the AR due-date categories on (the REQ-CDC-004 opt-in).
-		const before = await api.get(`${APP}/api/deadline-calendar/settings`, { headers: { 'OCS-APIRequest': 'true' } })
+		const before = await api.get(`${APP}/api/deadline-calendar/settings`, {
+			headers: { 'OCS-APIRequest': 'true' },
+		})
 		expect(before.status()).toBe(200)
-		deadlineSettings = (await before.json()).categories as Record<string, unknown>
+		deadlineSettings = (await before.json()).categories as Record<
+			string,
+			unknown
+		>
 		const published = await api.post(`${APP}/api/deadline-calendar/settings`, {
 			headers: await writeHeaders(),
-			data: { categories: { filing: { enabled: true }, 'ar-due': { enabled: true } } },
+			data: {
+				categories: {
+					filing: { enabled: true },
+					'ar-due': { enabled: true },
+				},
+			},
 		})
 		expect(published.status(), await published.text()).toBe(200)
 		expect((await published.json()).publication).toBe('ok')
@@ -644,8 +817,13 @@ test.describe('integration-leaves-consume: files, calendar, contacts and talk on
 		expect(String(onReturn[0].summary ?? '')).toBe('BTW-aangifte 2026-Q2')
 		await page.goto(`${APP}/belastingen/btw-aangiften/${returnId}`)
 		await openTab(page, /meeting|calendar|agenda|afspra|vergader/i)
-		await expect(page.getByText('BTW-aangifte 2026-Q2').first()).toBeVisible({ timeout: 20_000 })
-		expect(await events(btwUid), 'rendering the page wrote no second VEVENT').toHaveLength(1)
+		await expect(page.getByText('BTW-aangifte 2026-Q2').first()).toBeVisible({
+			timeout: 20_000,
+		})
+		expect(
+			await events(btwUid),
+			'rendering the page wrote no second VEVENT',
+		).toHaveLength(1)
 
 		// The AR due date: the same on ARInvoiceDetail.
 		const arUid = await deadlineUid('ar-invoice', 'ARInvoice', invoiceId)
@@ -658,13 +836,25 @@ test.describe('integration-leaves-consume: files, calendar, contacts and talk on
 		expect(String(onInvoice[0].dtstart ?? '')).toContain('2027')
 		await page.goto(`${APP}/bookkeeping/accounts-receivable/${invoiceId}`)
 		await openTab(page, /meeting|calendar|agenda|afspra|vergader/i)
-		await expect(page.getByText(summary).first()).toBeVisible({ timeout: 20_000 })
-		expect(await events(arUid), 'rendering the page wrote no second VEVENT').toHaveLength(1)
+		await expect(page.getByText(summary).first()).toBeVisible({
+			timeout: 20_000,
+		})
+		expect(
+			await events(arUid),
+			'rendering the page wrote no second VEVENT',
+		).toHaveLength(1)
 	})
 
-	test('a debtor is linked to its address-book card and a creditor gets one created, both kept over a reload @spec REQ-CPA-007', async ({ page }) => {
+	test('a debtor is linked to its address-book card and a creditor gets one created, both kept over a reload @spec REQ-CPA-007', async ({
+		page,
+	}) => {
 		await needApps(['openregister', 'contacts'])
-		const missing = await fx.missingSchema(['Administration', 'AdministrationMembership', 'CustomerMaster', 'Payee'])
+		const missing = await fx.missingSchema([
+			'Administration',
+			'AdministrationMembership',
+			'CustomerMaster',
+			'Payee',
+		])
 		test.skip(missing !== null, `the shillinq register lacks ${missing}`)
 		await administration()
 
@@ -675,7 +865,15 @@ test.describe('integration-leaves-consume: files, calendar, contacts and talk on
 		const card = `${ADDRESS_BOOK}/${cardUid}.vcf`
 		const put = await api.put(card, {
 			headers: { 'Content-Type': 'text/vcard; charset=utf-8' },
-			data: ['BEGIN:VCARD', 'VERSION:3.0', `UID:${cardUid}`, `FN:${debtorName}`, `EMAIL:${debtorEmail}`, 'END:VCARD', ''].join('\r\n'),
+			data: [
+				'BEGIN:VCARD',
+				'VERSION:3.0',
+				`UID:${cardUid}`,
+				`FN:${debtorName}`,
+				`EMAIL:${debtorEmail}`,
+				'END:VCARD',
+				'',
+			].join('\r\n'),
 		})
 		expect([201, 204], `PUT ${card}`).toContain(put.status())
 		cards.push(card)
@@ -688,28 +886,44 @@ test.describe('integration-leaves-consume: files, calendar, contacts and talk on
 			administrationId: ADMINISTRATION_ID,
 			lifecycleState: 'active',
 		})
-		const [match] = (await searchContacts(debtorEmail)).filter((row) => String(row.email ?? '') === debtorEmail || String(row.contactUid ?? '') === cardUid)
-		expect(match, 'the leaf matches the card on the debtor\'s email').toBeTruthy()
-		const linked = await api.post(`${OBJECTS}/CustomerMaster/${customerId}/contacts`, {
-			headers: await writeHeaders(),
-			data: {
-				kind: 'contact',
-				contactUid: match.contactUid,
-				addressbookId: match.addressbookId,
-				contactUri: match.contactUri,
-				displayName: debtorName,
-				email: debtorEmail,
-				role: null,
+		const [match] = (await searchContacts(debtorEmail)).filter(
+			(row) =>
+				String(row.email ?? '') === debtorEmail
+				|| String(row.contactUid ?? '') === cardUid,
+		)
+		expect(match, "the leaf matches the card on the debtor's email").toBeTruthy()
+		const linked = await api.post(
+			`${OBJECTS}/CustomerMaster/${customerId}/contacts`,
+			{
+				headers: await writeHeaders(),
+				data: {
+					kind: 'contact',
+					contactUid: match.contactUid,
+					addressbookId: match.addressbookId,
+					contactUri: match.contactUri,
+					displayName: debtorName,
+					email: debtorEmail,
+					role: null,
+				},
 			},
-		})
-		expect(linked.ok(), `link the card: HTTP ${linked.status()} ${await linked.text()}`).toBeTruthy()
-		unlinks.push(`${OBJECTS}/CustomerMaster/${customerId}/contacts/${encodeURIComponent(String(match.contactUid))}`)
+		)
+		expect(
+			linked.ok(),
+			`link the card: HTTP ${linked.status()} ${await linked.text()}`,
+		).toBeTruthy()
+		unlinks.push(
+			`${OBJECTS}/CustomerMaster/${customerId}/contacts/${encodeURIComponent(String(match.contactUid))}`,
+		)
 		await page.goto(`${APP}/bookkeeping/customers/${customerId}`)
 		await page.reload()
 		await openTab(page, /contact/i)
-		await expect(page.getByText(debtorName).first()).toBeVisible({ timeout: 20_000 })
+		await expect(page.getByText(debtorName).first()).toBeVisible({
+			timeout: 20_000,
+		})
 		const debtorLinks = await contacts('CustomerMaster', customerId)
-		expect(debtorLinks.map((row) => String(row.contactUid ?? ''))).toEqual([String(match.contactUid)])
+		expect(debtorLinks.map((row) => String(row.contactUid ?? ''))).toEqual([
+			String(match.contactUid),
+		])
 
 		// The creditor: nothing matches, so the leaf creates the card and links it.
 		const creditorEmail = `crediteur-${UNIQUE_PREFIX}@example.org`
@@ -724,24 +938,44 @@ test.describe('integration-leaves-consume: files, calendar, contacts and talk on
 		})
 		const payeeBefore = { ...(await fx.get('Payee', payeeId)) }
 		delete payeeBefore['@self']
-		expect(await searchContacts(creditorEmail), 'no card carries the creditor\'s email yet').toHaveLength(0)
+		expect(
+			await searchContacts(creditorEmail),
+			"no card carries the creditor's email yet",
+		).toHaveLength(0)
 		const created = await api.post(`${OBJECTS}/Payee/${payeeId}/contacts/new`, {
 			headers: await writeHeaders(),
-			data: { displayName: creditorName, email: creditorEmail, phone: null, org: null, role: null },
+			data: {
+				displayName: creditorName,
+				email: creditorEmail,
+				phone: null,
+				org: null,
+				role: null,
+			},
 		})
-		expect(created.ok(), `create and link a card: HTTP ${created.status()} ${await created.text()}`).toBeTruthy()
+		expect(
+			created.ok(),
+			`create and link a card: HTTP ${created.status()} ${await created.text()}`,
+		).toBeTruthy()
 		const creditorLinks = await contacts('Payee', payeeId)
 		expect(creditorLinks, 'one card linked to the creditor').toHaveLength(1)
 		const creditorCard = creditorLinks[0]
-		unlinks.push(`${OBJECTS}/Payee/${payeeId}/contacts/${encodeURIComponent(String(creditorCard.contactUid ?? ''))}`)
+		unlinks.push(
+			`${OBJECTS}/Payee/${payeeId}/contacts/${encodeURIComponent(String(creditorCard.contactUid ?? ''))}`,
+		)
 		if (String(creditorCard.contactUri ?? '') !== '') {
 			cards.push(`${ADDRESS_BOOK}/${String(creditorCard.contactUri)}`)
 		}
 		await page.goto(`${APP}/bookkeeping/payees/${payeeId}`)
 		await page.reload()
 		await openTab(page, /contact/i)
-		await expect(page.getByText(creditorName).first()).toBeVisible({ timeout: 20_000 })
-		expect((await contacts('Payee', payeeId)).map((row) => String(row.contactUid ?? ''))).toEqual([String(creditorCard.contactUid)])
+		await expect(page.getByText(creditorName).first()).toBeVisible({
+			timeout: 20_000,
+		})
+		expect(
+			(await contacts('Payee', payeeId)).map((row) =>
+				String(row.contactUid ?? ''),
+			),
+		).toEqual([String(creditorCard.contactUid)])
 
 		// The link lives beside the Payee: the object itself is as it was.
 		const payeeAfter = { ...(await fx.get('Payee', payeeId)) }
@@ -749,9 +983,15 @@ test.describe('integration-leaves-consume: files, calendar, contacts and talk on
 		expect(payeeAfter).toEqual(payeeBefore)
 	})
 
-	test('an approval conversation started on an expense claim is the same one when the claim is reopened @spec REQ-CPA-008', async ({ page }) => {
+	test('an approval conversation started on an expense claim is the same one when the claim is reopened @spec REQ-CPA-008', async ({
+		page,
+	}) => {
 		await needApps(['openregister', 'spreed'])
-		const missing = await fx.missingSchema(['Administration', 'AdministrationMembership', 'ExpenseClaimEntry'])
+		const missing = await fx.missingSchema([
+			'Administration',
+			'AdministrationMembership',
+			'ExpenseClaimEntry',
+		])
 		test.skip(missing !== null, `the shillinq register lacks ${missing}`)
 		await administration()
 
@@ -766,28 +1006,50 @@ test.describe('integration-leaves-consume: files, calendar, contacts and talk on
 			state: 'submitted',
 			administrationId: ADMINISTRATION_ID,
 		})
-		expect(await conversations('ExpenseClaimEntry', claimId), 'no conversation yet').toHaveLength(0)
+		expect(
+			await conversations('ExpenseClaimEntry', claimId),
+			'no conversation yet',
+		).toHaveLength(0)
 
 		// Start the approval conversation through the talk leaf, as its "new" form does.
 		const roomName = `Approval ${UNIQUE_PREFIX}`
-		const started = await api.post(`${OBJECTS}/ExpenseClaimEntry/${claimId}/talk/new`, {
-			headers: await writeHeaders(),
-			data: { name: roomName, description: `Approval of ${UNIQUE_PREFIX}-EC-TALK`, type: 2 },
-		})
-		expect(started.ok(), `start the conversation: HTTP ${started.status()} ${await started.text()}`).toBeTruthy()
+		const started = await api.post(
+			`${OBJECTS}/ExpenseClaimEntry/${claimId}/talk/new`,
+			{
+				headers: await writeHeaders(),
+				data: {
+					name: roomName,
+					description: `Approval of ${UNIQUE_PREFIX}-EC-TALK`,
+					type: 2,
+				},
+			},
+		)
+		expect(
+			started.ok(),
+			`start the conversation: HTTP ${started.status()} ${await started.text()}`,
+		).toBeTruthy()
 		const first = await conversations('ExpenseClaimEntry', claimId)
 		expect(first, 'one conversation bound to the claim').toHaveLength(1)
 		rooms.push(first[0])
-		unlinks.push(`${OBJECTS}/ExpenseClaimEntry/${claimId}/talk/${encodeURIComponent(first[0])}`)
+		unlinks.push(
+			`${OBJECTS}/ExpenseClaimEntry/${claimId}/talk/${encodeURIComponent(first[0])}`,
+		)
 
 		// Open the claim, then reopen it: the Chat tab shows the same conversation.
 		await page.goto(`${APP}/inkoop/expense-claims/${claimId}`)
 		await openTab(page, /chat|gesprek/i)
-		await expect(page.getByText(roomName).first()).toBeVisible({ timeout: 20_000 })
+		await expect(page.getByText(roomName).first()).toBeVisible({
+			timeout: 20_000,
+		})
 		await page.goto(`${APP}/inkoop/expense-claims`)
 		await page.goto(`${APP}/inkoop/expense-claims/${claimId}`)
 		await openTab(page, /chat|gesprek/i)
-		await expect(page.getByText(roomName).first()).toBeVisible({ timeout: 20_000 })
-		expect(await conversations('ExpenseClaimEntry', claimId), 'reopening bound no new conversation').toEqual(first)
+		await expect(page.getByText(roomName).first()).toBeVisible({
+			timeout: 20_000,
+		})
+		expect(
+			await conversations('ExpenseClaimEntry', claimId),
+			'reopening bound no new conversation',
+		).toEqual(first)
 	})
 })

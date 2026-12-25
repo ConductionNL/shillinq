@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * Copyright (C) 2026 Conduction B.V.
  *
@@ -18,12 +18,21 @@ import { classifyUnmatchedItems } from '../../src/utils/bankMatchApi.js'
 vi.mock('@nextcloud/dialogs', () => ({ showError: vi.fn(), showSuccess: vi.fn() }))
 vi.mock('@nextcloud/event-bus', () => ({ emit: vi.fn() }))
 vi.mock('@nextcloud/l10n', () => {
-	const translate = (app, text, vars = {}) => `${app}:` + text.replace(/\{(\w+)\}/g, (m, key) => String(vars[key]))
-	return { translate, translatePlural: (app, one, many, count, vars) => translate(app, count === 1 ? one : many, vars) }
+	const translate = (app, text, vars = {}) =>
+		`${app}:` + text.replace(/\{(\w+)\}/g, (m, key) => String(vars[key]))
+	return {
+		translate,
+		translatePlural: (app, one, many, count, vars) =>
+			translate(app, count === 1 ? one : many, vars),
+	}
 })
-vi.mock('@conduction/nextcloud-vue', async () => ({ CnDialog: (await import('@nextcloud/vue')).CnDialog }))
+vi.mock('@conduction/nextcloud-vue', async () => ({
+	CnDialog: (await import('@nextcloud/vue')).CnDialog,
+}))
 vi.mock('@nextcloud/vue', () => ({ NcButton: {}, CnDialog: {}, NcTextField: {} }))
-vi.mock('../../src/utils/bankMatchApi.js', () => ({ classifyUnmatchedItems: vi.fn() }))
+vi.mock('../../src/utils/bankMatchApi.js', () => ({
+	classifyUnmatchedItems: vi.fn(),
+}))
 
 /**
  * A fake dialog for three selected items.
@@ -31,7 +40,11 @@ vi.mock('../../src/utils/bankMatchApi.js', () => ({ classifyUnmatchedItems: vi.f
  * @return {object}
  */
 function dialog() {
-	const self = { ...UnmatchedClassifyDialog.data.call({}), selectedIds: ['m1', 'm2', 'm3'], closed: [] }
+	const self = {
+		...UnmatchedClassifyDialog.data.call({}),
+		selectedIds: ['m1', 'm2', 'm3'],
+		closed: [],
+	}
 	for (const [name, method] of Object.entries(UnmatchedClassifyDialog.methods)) {
 		self[name] = method.bind(self)
 	}
@@ -55,10 +68,18 @@ describe('UnmatchedClassifyDialog confirm', () => {
 
 		await vm.confirm()
 
-		expect(classifyUnmatchedItems).toHaveBeenCalledWith(['m1', 'm2', 'm3'], 'timing', 'next month')
+		expect(classifyUnmatchedItems).toHaveBeenCalledWith(
+			['m1', 'm2', 'm3'],
+			'timing',
+			'next month',
+		)
 		expect(showSuccess).toHaveBeenCalledWith('shillinq:3 items classified.')
 		expect(emit).toHaveBeenCalledWith('cn:page:refresh', {})
-		expect([vm.closed, vm.submitting, vm.error]).toEqual([[['close', { applied: 3, failed: 0 }]], false, ''])
+		expect([vm.closed, vm.submitting, vm.error]).toEqual([
+			[['close', { applied: 3, failed: 0 }]],
+			false,
+			'',
+		])
 	})
 
 	it('toasts a partial failure, and still refreshes and closes', async () => {
@@ -67,21 +88,29 @@ describe('UnmatchedClassifyDialog confirm', () => {
 
 		await vm.confirm()
 
-		expect(showError).toHaveBeenCalledWith('shillinq:2 of 3 items could not be classified.')
+		expect(showError).toHaveBeenCalledWith(
+			'shillinq:2 of 3 items could not be classified.',
+		)
 		expect(showSuccess).not.toHaveBeenCalled()
 		expect(vm.closed).toHaveLength(1)
 	})
 
 	it('shows the server error, or the generic one, and stays open', async () => {
 		const errors = []
-		for (const failure of [{ response: { data: { error: 'Locked period' } } }, new Error('x')]) {
+		for (const failure of [
+			{ response: { data: { error: 'Locked period' } } },
+			new Error('x'),
+		]) {
 			classifyUnmatchedItems.mockRejectedValueOnce(failure)
 			const vm = dialog()
 			await vm.confirm()
 			errors.push([vm.error, vm.closed.length, vm.submitting])
 		}
 
-		expect(errors).toEqual([['Locked period', 0, false], ['shillinq:The items could not be classified.', 0, false]])
+		expect(errors).toEqual([
+			['Locked period', 0, false],
+			['shillinq:The items could not be classified.', 0, false],
+		])
 		expect(emit).not.toHaveBeenCalled()
 	})
 })

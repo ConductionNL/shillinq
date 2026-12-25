@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * Copyright (C) 2026 Conduction B.V.
  *
@@ -59,7 +59,11 @@ describe('Fido quarter on the treasury dashboard', () => {
 		expect(w.props).toBeUndefined()
 		expect(w.content.source).toMatchObject({ schema, metric })
 		if (w.content.source.field) {
-			expect(register.components.schemas[schema].properties[w.content.source.field]).toBeDefined()
+			expect(
+				register.components.schemas[schema].properties[
+					w.content.source.field
+				],
+			).toBeDefined()
 		}
 	})
 

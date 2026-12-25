@@ -79,6 +79,18 @@ class EuExpenditureGuard {
 	];
 
 	/**
+	 * EligibilityRule threshold field per EuProject.beneficiaryType (REQ-EUF-005).
+	 * Private parties are absent: their procurement duty follows the flag.
+	 *
+	 * @var array<string,string>
+	 */
+	private const THRESHOLD_FIELD_BY_BENEFICIARY = [
+		'centrale_overheid' => 'procurementThresholdCentral',
+		'decentrale_overheid' => 'procurementThresholdDecentral',
+		'onderwijsinstelling' => 'procurementThresholdDecentral',
+	];
+
+	/**
 	 * Construct the guard with DI dependencies.
 	 *
 	 * @param IAppConfig $appConfig App config for the register slug.
@@ -163,7 +175,8 @@ class EuExpenditureGuard {
 	 *
 	 * REQ-EUF-004: every verplicht bewijsstuk document-type for the
 	 * cost_category must be present as a linked SupportingDocument.
-	 * REQ-EUF-005: when procurementRequired is set, an aanbestedingsdossier
+	 * REQ-EUF-005: when procurementRequired is set, or the gross amount reaches
+	 * the fund's procurement threshold for the beneficiary type, an aanbestedingsdossier
 	 * SupportingDocument must additionally be present.
 	 *
 	 * Fail-closed: returns false on any exception (REQ-EUF-004 / CWE-863).
@@ -209,8 +222,14 @@ class EuExpenditureGuard {
 	private function evidenceComplete(array $expenditure, string $expenditureId): bool {
 		$presentTypes = $this->resolvePresentDocumentTypes(euExpenditureId: $expenditureId);
 
+		$project = $this->resolveProject(euProjectId: (string)($expenditure['euProjectId'] ?? ''));
+		$fonds   = null;
+		if ($project !== null && isset($project['fonds']) === true) {
+			$fonds = (string)$project['fonds'];
+		}
+
 		$required = $this->resolveRequiredEvidence(
-			fonds: $this->resolveProjectFonds(euProjectId: (string)($expenditure['euProjectId'] ?? '')),
+			fonds: $fonds,
 			costCategory: (string)($expenditure['costCategory'] ?? '')
 		);
 		if ($this->allPresent(required: $required, presentTypes: $presentTypes) === false) {
@@ -218,10 +237,102 @@ class EuExpenditureGuard {
 		}
 
 		// REQ-EUF-005: aanbestedingsplichtige uitgave vereist een aanbestedingsdossier.
-		return ($expenditure['procurementRequired'] ?? false) !== true
-			|| in_array('aanbestedingsdossier', $presentTypes, true) === true;
+		if ($this->isProcurementBound(expenditure: $expenditure, project: $project, fonds: $fonds) === false) {
+			return true;
+		}
+
+		return in_array('aanbestedingsdossier', $presentTypes, true) === true;
 
 	}//end evidenceComplete()
+
+	/**
+	 * Whether the expenditure is aanbestedingsplichtig (REQ-EUF-005).
+	 *
+	 * True when procurementRequired is set, and also when the gross amount
+	 * reaches the procurement threshold that an active EligibilityRule of the
+	 * project's fund carries for the beneficiary type (central government:
+	 * procurementThresholdCentral; decentral government and educational
+	 * institutions: procurementThresholdDecentral). A flag left unset cannot
+	 * waive the dossier for an amount at or above the threshold. When several
+	 * active rules carry a threshold, the lowest one applies. Private parties,
+	 * an unknown beneficiary type or a fund without thresholds leave the
+	 * decision to the flag.
+	 *
+	 * @param array<string,mixed> $expenditure The EuExpenditure.
+	 * @param array<string,mixed>|null $project The expenditure's EuProject, if resolved.
+	 * @param string|null $fonds The project's fonds, if known.
+	 *
+	 * @return bool True when an aanbestedingsdossier is required.
+	 *
+	 * @spec openspec/specs/bookkeeping-single-audit-eu-fondsen/spec.md#requirement-a-procurement-bound-expenditure-needs-its-procurement-dossier-req-euf-005
+	 */
+	private function isProcurementBound(array $expenditure, ?array $project, ?string $fonds): bool {
+		if (($expenditure['procurementRequired'] ?? false) === true) {
+			return true;
+		}
+
+		return $this->grossReachesThreshold(
+			grossAmount: ($expenditure['grossAmount'] ?? null),
+			beneficiaryType: (string)($project['beneficiaryType'] ?? ''),
+			fonds: $fonds
+		);
+
+	}//end isProcurementBound()
+
+	/**
+	 * Whether a positive gross amount reaches the lowest procurement threshold of the fund for the beneficiary type.
+	 *
+	 * @param mixed       $grossAmount     The expenditure's gross amount.
+	 * @param string      $beneficiaryType The project's beneficiary type.
+	 * @param string|null $fonds           The project's fonds, if known.
+	 *
+	 * @return bool
+	 */
+	private function grossReachesThreshold(mixed $grossAmount, string $beneficiaryType, ?string $fonds): bool {
+		if ($fonds === null || is_numeric($grossAmount) === false || (float)$grossAmount <= 0.0) {
+			return false;
+		}
+
+		$thresholdField = (self::THRESHOLD_FIELD_BY_BENEFICIARY[$beneficiaryType] ?? null);
+		if ($thresholdField === null) {
+			return false;
+		}
+
+		$threshold = $this->lowestThreshold(fonds: $fonds, thresholdField: $thresholdField);
+
+		return $threshold !== null && (float)$grossAmount >= $threshold;
+
+	}//end grossReachesThreshold()
+
+	/**
+	 * The lowest positive procurement threshold among the fund's active rules.
+	 *
+	 * @param string $fonds The fonds enum value.
+	 * @param string $thresholdField procurementThresholdCentral or procurementThresholdDecentral.
+	 *
+	 * @return float|null The threshold in EUR, or null when no active rule carries one.
+	 */
+	private function lowestThreshold(string $fonds, string $thresholdField): ?float {
+		$rules = ObjectRows::all(rows: $this->objectService
+			->setRegister($this->resolveRegister())
+			->setSchema('EligibilityRule')
+			->findAll(['filters' => ['fonds' => $fonds, 'state' => 'active']]));
+
+		$lowest = null;
+		foreach ($rules as $rule) {
+			if (is_array($rule) === false || is_numeric($rule[$thresholdField] ?? null) === false) {
+				continue;
+			}
+
+			$value = (float)$rule[$thresholdField];
+			if ($value > 0.0 && ($lowest === null || $value < $lowest)) {
+				$lowest = $value;
+			}
+		}
+
+		return $lowest;
+
+	}//end lowestThreshold()
 
 	/**
 	 * Whether every required document type is among the present ones.
@@ -299,6 +410,35 @@ class EuExpenditureGuard {
 
 		return null;
 	}//end resolveProjectFonds()
+
+	/**
+	 * Resolve the first EuProject row with a fonds for an id.
+	 *
+	 * Same lookup as resolveProjectFonds(), returning the whole row so the
+	 * submit path can read the beneficiary type too.
+	 *
+	 * @param string $euProjectId The EuProject.id.
+	 *
+	 * @return array<string,mixed>|null The project, or null when unresolved.
+	 */
+	private function resolveProject(string $euProjectId): ?array {
+		if ($euProjectId === '') {
+			return null;
+		}
+
+		$projects = ObjectRows::all(rows: $this->objectService
+			->setRegister($this->resolveRegister())
+			->setSchema('EuProject')
+			->findAll(['filters' => ['id' => $euProjectId], 'limit' => 1]));
+
+		foreach ($projects as $project) {
+			if (is_array($project) === true && isset($project['fonds']) === true) {
+				return $project;
+			}
+		}
+
+		return null;
+	}//end resolveProject()
 
 	/**
 	 * Whether the cost-category is eligible for the fonds per an active rule.
@@ -392,6 +532,6 @@ class EuExpenditureGuard {
 	 * @return string The register slug.
 	 */
 	private function resolveRegister(): string {
-		return RegisterSlug::of(config: $this->appConfig);
+		return RegisterSlug::fromConfig(config: $this->appConfig);
 	}//end resolveRegister()
 }//end class

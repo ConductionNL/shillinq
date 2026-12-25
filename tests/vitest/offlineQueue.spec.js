@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  */
@@ -48,7 +48,11 @@ describe('queueing', () => {
 	it('keeps an item queued under a fresh client id, with its photo', async () => {
 		const store = memoryQueueStore()
 		const image = new Blob(['jpeg'], { type: 'image/jpeg' })
-		const item = await enqueue(store, { kind: QUEUE_KINDS.RECEIPT, payload: { amount: 24.2 }, image }, clock())
+		const item = await enqueue(
+			store,
+			{ kind: QUEUE_KINDS.RECEIPT, payload: { amount: 24.2 }, image },
+			clock(),
+		)
 
 		expect(item.clientId).toMatch(UUID)
 		expect(item.state).toBe(QUEUE_STATES.QUEUED)
@@ -56,7 +60,9 @@ describe('queueing', () => {
 	})
 
 	it('refuses an unknown kind', async () => {
-		await expect(enqueue(memoryQueueStore(), { kind: 'payment', payload: {} })).rejects.toThrow('Unknown queue kind: payment')
+		await expect(
+			enqueue(memoryQueueStore(), { kind: 'payment', payload: {} }),
+		).rejects.toThrow('Unknown queue kind: payment')
 	})
 
 	it('lists the items oldest first', async () => {
@@ -64,7 +70,10 @@ describe('queueing', () => {
 			{ clientId: 'b', createdAt: '2026-11-13T09:02:00.000Z' },
 			{ clientId: 'a', createdAt: '2026-11-13T09:01:00.000Z' },
 		])
-		expect((await listQueue(store)).map((item) => item.clientId)).toEqual(['a', 'b'])
+		expect((await listQueue(store)).map((item) => item.clientId)).toEqual([
+			'a',
+			'b',
+		])
 	})
 
 	it('falls back to a random v4 id without crypto.randomUUID', () => {
@@ -81,9 +90,27 @@ describe('syncing', () => {
 	it('sends queued and failed items in order, the receipt photo first, and keeps the record ids', async () => {
 		const now = clock()
 		const store = memoryQueueStore()
-		const receipt = await enqueue(store, { kind: QUEUE_KINDS.RECEIPT, payload: { amount: 24.2 }, image: new Blob(['x'], { type: 'image/jpeg' }) }, now)
-		const draft = await enqueue(store, { kind: QUEUE_KINDS.INVOICE_DRAFT, payload: { customerId: 'c1' } }, now)
-		await store.put({ clientId: 'old', kind: QUEUE_KINDS.RECEIPT, payload: {}, state: QUEUE_STATES.SYNCED, createdAt: '2026-01-01' })
+		const receipt = await enqueue(
+			store,
+			{
+				kind: QUEUE_KINDS.RECEIPT,
+				payload: { amount: 24.2 },
+				image: new Blob(['x'], { type: 'image/jpeg' }),
+			},
+			now,
+		)
+		const draft = await enqueue(
+			store,
+			{ kind: QUEUE_KINDS.INVOICE_DRAFT, payload: { customerId: 'c1' } },
+			now,
+		)
+		await store.put({
+			clientId: 'old',
+			kind: QUEUE_KINDS.RECEIPT,
+			payload: {},
+			state: QUEUE_STATES.SYNCED,
+			createdAt: '2026-01-01',
+		})
 		const calls = []
 		const transport = {
 			uploadImage: vi.fn(async (item) => {
@@ -100,56 +127,116 @@ describe('syncing', () => {
 
 		expect(calls).toEqual([
 			['upload', receipt.clientId],
-			['send', receipt.clientId, { amount: 24.2, photoUri: `Shillinq/Receipts/${receipt.clientId}.jpeg` }],
+			[
+				'send',
+				receipt.clientId,
+				{
+					amount: 24.2,
+					photoUri: `Shillinq/Receipts/${receipt.clientId}.jpeg`,
+				},
+			],
 			['send', draft.clientId, { customerId: 'c1' }],
 		])
 		const stored = await store.get(receipt.clientId)
-		expect([stored.state, stored.recordId, stored.image]).toEqual([QUEUE_STATES.SYNCED, 'rec-2', undefined])
+		expect([stored.state, stored.recordId, stored.image]).toEqual([
+			QUEUE_STATES.SYNCED,
+			'rec-2',
+			undefined,
+		])
 		expect((await store.get(draft.clientId)).recordId).toBe('rec-3')
 	})
 
 	it('marks a failed item with the reason and still sends the next one', async () => {
 		const now = clock()
 		const store = memoryQueueStore()
-		const first = await enqueue(store, { kind: QUEUE_KINDS.INVOICE_DRAFT, payload: { n: 1 } }, now)
-		const second = await enqueue(store, { kind: QUEUE_KINDS.INVOICE_DRAFT, payload: { n: 2 } }, now)
+		const first = await enqueue(
+			store,
+			{ kind: QUEUE_KINDS.INVOICE_DRAFT, payload: { n: 1 } },
+			now,
+		)
+		const second = await enqueue(
+			store,
+			{ kind: QUEUE_KINDS.INVOICE_DRAFT, payload: { n: 2 } },
+			now,
+		)
 		const transport = {
 			uploadImage: vi.fn(),
-			send: vi.fn()
-				.mockRejectedValueOnce({ response: { data: { message: 'This customer is not part of your administration.' } } })
+			send: vi
+				.fn()
+				.mockRejectedValueOnce({
+					response: {
+						data: {
+							message:
+								'This customer is not part of your administration.',
+						},
+					},
+				})
 				.mockResolvedValueOnce({ id: 'inv-2' }),
 		}
 
 		expect(await syncQueue(store, transport)).toEqual({ synced: 1, failed: 1 })
-		expect(await store.get(first.clientId)).toMatchObject({ state: QUEUE_STATES.FAILED, error: 'This customer is not part of your administration.' })
-		expect(await store.get(second.clientId)).toMatchObject({ state: QUEUE_STATES.SYNCED, recordId: 'inv-2' })
+		expect(await store.get(first.clientId)).toMatchObject({
+			state: QUEUE_STATES.FAILED,
+			error: 'This customer is not part of your administration.',
+		})
+		expect(await store.get(second.clientId)).toMatchObject({
+			state: QUEUE_STATES.SYNCED,
+			recordId: 'inv-2',
+		})
 
 		transport.send.mockResolvedValueOnce({ id: 'inv-1' })
 		expect(await syncQueue(store, transport)).toEqual({ synced: 1, failed: 0 })
 		const retried = await store.get(first.clientId)
-		expect([retried.state, retried.error, retried.recordId]).toEqual([QUEUE_STATES.SYNCED, undefined, 'inv-1'])
+		expect([retried.state, retried.error, retried.recordId]).toEqual([
+			QUEUE_STATES.SYNCED,
+			undefined,
+			'inv-1',
+		])
 	})
 
 	it('keeps an uploaded photo path when the send fails, and does not upload it again', async () => {
 		const store = memoryQueueStore()
-		const receipt = await enqueue(store, { kind: QUEUE_KINDS.RECEIPT, payload: {}, image: new Blob(['x']) })
+		const receipt = await enqueue(store, {
+			kind: QUEUE_KINDS.RECEIPT,
+			payload: {},
+			image: new Blob(['x']),
+		})
 		const transport = {
 			uploadImage: vi.fn(async () => 'Shillinq/Receipts/r.jpg'),
-			send: vi.fn().mockRejectedValueOnce(new Error('offline')).mockResolvedValueOnce({ id: 'rec-1' }),
+			send: vi
+				.fn()
+				.mockRejectedValueOnce(new Error('offline'))
+				.mockResolvedValueOnce({ id: 'rec-1' }),
 		}
 
 		await syncQueue(store, transport)
-		expect(await store.get(receipt.clientId)).toMatchObject({ state: QUEUE_STATES.FAILED, error: 'offline', payload: { photoUri: 'Shillinq/Receipts/r.jpg' } })
+		expect(await store.get(receipt.clientId)).toMatchObject({
+			state: QUEUE_STATES.FAILED,
+			error: 'offline',
+			payload: { photoUri: 'Shillinq/Receipts/r.jpg' },
+		})
 		await syncQueue(store, transport)
 		expect(transport.uploadImage).toHaveBeenCalledTimes(1)
-		expect(transport.send).toHaveBeenLastCalledWith(expect.objectContaining({ payload: { photoUri: 'Shillinq/Receipts/r.jpg' } }))
+		expect(transport.send).toHaveBeenLastCalledWith(
+			expect.objectContaining({
+				payload: { photoUri: 'Shillinq/Receipts/r.jpg' },
+			}),
+		)
 	})
 
 	it('does not start a second run on the same store while one runs', async () => {
 		const store = memoryQueueStore()
 		await enqueue(store, { kind: QUEUE_KINDS.INVOICE_DRAFT, payload: {} })
 		let finish
-		const transport = { uploadImage: vi.fn(), send: vi.fn(() => new Promise((resolve) => { finish = resolve })) }
+		const transport = {
+			uploadImage: vi.fn(),
+			send: vi.fn(
+				() =>
+					new Promise((resolve) => {
+						finish = resolve
+					}),
+			),
+		}
 
 		const first = syncQueue(store, transport)
 		await vi.waitFor(() => expect(transport.send).toHaveBeenCalled())
@@ -160,8 +247,14 @@ describe('syncing', () => {
 
 	it('falls back to a generic reason for a failure without a message', async () => {
 		const store = memoryQueueStore()
-		const item = await enqueue(store, { kind: QUEUE_KINDS.INVOICE_DRAFT, payload: {} })
-		await syncQueue(store, { uploadImage: vi.fn(), send: vi.fn().mockRejectedValue({}) })
+		const item = await enqueue(store, {
+			kind: QUEUE_KINDS.INVOICE_DRAFT,
+			payload: {},
+		})
+		await syncQueue(store, {
+			uploadImage: vi.fn(),
+			send: vi.fn().mockRejectedValue({}),
+		})
 		expect((await store.get(item.clientId)).error).toBe('Sync failed')
 	})
 })
@@ -213,7 +306,8 @@ describe('the IndexedDB store', () => {
 		}
 		const db = {
 			objectStoreNames: { contains: (name) => created.includes(name) },
-			createObjectStore: (name, options) => created.push(name, options.keyPath),
+			createObjectStore: (name, options) =>
+				created.push(name, options.keyPath),
 			transaction: () => ({ objectStore: () => objectStore }),
 		}
 		return {
@@ -234,7 +328,10 @@ describe('the IndexedDB store', () => {
 		const store = await openQueueStore(factory)
 		expect(factory.created).toEqual(['queue', 'clientId'])
 
-		const item = await enqueue(store, { kind: QUEUE_KINDS.INVOICE_DRAFT, payload: { customerId: 'c1' } })
+		const item = await enqueue(store, {
+			kind: QUEUE_KINDS.INVOICE_DRAFT,
+			payload: { customerId: 'c1' },
+		})
 		expect(await store.get(item.clientId)).toEqual(item)
 		expect(await store.all()).toEqual([item])
 	})
@@ -247,44 +344,83 @@ describe('the IndexedDB store', () => {
 describe('the Nextcloud transport', () => {
 	it('sends an invoice draft to the quick-draft endpoint with its client id', async () => {
 		const http = { post: vi.fn(async () => ({ data: { id: 'inv-1' } })) }
-		const record = await nextcloudTransport({ userId: 'ann', http }).send({ kind: QUEUE_KINDS.INVOICE_DRAFT, clientId: 'c-1', payload: { customerId: 'k1' } })
+		const record = await nextcloudTransport({ userId: 'ann', http }).send({
+			kind: QUEUE_KINDS.INVOICE_DRAFT,
+			clientId: 'c-1',
+			payload: { customerId: 'k1' },
+		})
 
 		expect(record).toEqual({ id: 'inv-1' })
-		expect(http.post).toHaveBeenCalledWith('/index.php/apps/shillinq/api/ar-invoices/quick-drafts', { customerId: 'k1', clientId: 'c-1' })
+		expect(http.post).toHaveBeenCalledWith(
+			'/index.php/apps/shillinq/api/ar-invoices/quick-drafts',
+			{ customerId: 'k1', clientId: 'c-1' },
+		)
 	})
 
 	it('answers a receipt whose client id is already stored with that receipt', async () => {
-		const http = { get: vi.fn(async () => ({ data: { results: [{ id: 'rec-1' }] } })), post: vi.fn() }
-		const record = await nextcloudTransport({ userId: 'ann', http }).send({ kind: QUEUE_KINDS.RECEIPT, clientId: 'c-1', payload: { amount: 1 } })
+		const http = {
+			get: vi.fn(async () => ({ data: { results: [{ id: 'rec-1' }] } })),
+			post: vi.fn(),
+		}
+		const record = await nextcloudTransport({ userId: 'ann', http }).send({
+			kind: QUEUE_KINDS.RECEIPT,
+			clientId: 'c-1',
+			payload: { amount: 1 },
+		})
 
 		expect(record).toEqual({ id: 'rec-1' })
-		expect(http.get).toHaveBeenCalledWith('/index.php/apps/openregister/api/objects/shillinq/Receipt', { params: { clientId: 'c-1', _limit: 1 } })
+		expect(http.get).toHaveBeenCalledWith(
+			'/index.php/apps/openregister/api/objects/shillinq/Receipt',
+			{ params: { clientId: 'c-1', _limit: 1 } },
+		)
 		expect(http.post).not.toHaveBeenCalled()
 	})
 
 	it('creates a new receipt in the active administration', async () => {
 		const http = {
-			get: vi.fn()
+			get: vi
+				.fn()
 				.mockResolvedValueOnce({ data: { results: [] } })
-				.mockResolvedValueOnce({ data: { activeAdministrationId: 'adm-1' } }),
+				.mockResolvedValueOnce({
+					data: { activeAdministrationId: 'adm-1' },
+				}),
 			post: vi.fn(async () => ({ data: { id: 'rec-2' } })),
 		}
-		const record = await nextcloudTransport({ userId: 'ann', http }).send({ kind: QUEUE_KINDS.RECEIPT, clientId: 'c-2', payload: { amount: 24.2 } })
+		const record = await nextcloudTransport({ userId: 'ann', http }).send({
+			kind: QUEUE_KINDS.RECEIPT,
+			clientId: 'c-2',
+			payload: { amount: 24.2 },
+		})
 
 		expect(record).toEqual({ id: 'rec-2' })
-		expect(http.post).toHaveBeenCalledWith('/index.php/apps/openregister/api/objects/shillinq/Receipt', { amount: 24.2, administrationId: 'adm-1', clientId: 'c-2' })
+		expect(http.post).toHaveBeenCalledWith(
+			'/index.php/apps/openregister/api/objects/shillinq/Receipt',
+			{ amount: 24.2, administrationId: 'adm-1', clientId: 'c-2' },
+		)
 	})
 
 	it('puts the photo in the receipts folder, creating the folders first', async () => {
-		const http = { request: vi.fn().mockResolvedValueOnce({}).mockRejectedValueOnce({ response: { status: 405 } }), put: vi.fn(async () => ({})) }
+		const http = {
+			request: vi
+				.fn()
+				.mockResolvedValueOnce({})
+				.mockRejectedValueOnce({ response: { status: 405 } }),
+			put: vi.fn(async () => ({})),
+		}
 		const image = new Blob(['x'], { type: 'image/png' })
-		const path = await nextcloudTransport({ userId: 'ann b', http }).uploadImage({ clientId: 'c-3', image })
+		const path = await nextcloudTransport({ userId: 'ann b', http }).uploadImage(
+			{ clientId: 'c-3', image },
+		)
 
 		expect(path).toBe('Shillinq/Receipts/c-3.png')
 		expect(http.request.mock.calls.map(([call]) => call.url)).toEqual([
 			'http://localhost/remote.php/dav/files/ann%20b/Shillinq',
 			'http://localhost/remote.php/dav/files/ann%20b/Shillinq/Receipts',
 		])
-		expect(http.put).toHaveBeenCalledWith('http://localhost/remote.php/dav/files/ann%20b/Shillinq/Receipts/c-3.png', image, { headers: { 'Content-Type': 'image/png' } })
+		expect(http.put).toHaveBeenCalledWith(
+			'http://localhost/remote.php/dav/files/ann%20b/Shillinq/Receipts/c-3.png',
+			image,
+			{ headers: { 'Content-Type': 'image/png' } },
+		)
 	})
 })

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/**
+/*!
  * l10n extraction / drift check.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
@@ -74,7 +74,7 @@ const translations = readJson(enFile).translations || {}
 // Collect all .vue/.js/.ts/.mjs files under the source dir.
 const exts = new Set(['.vue', '.js', '.ts', '.mjs', '.jsx', '.tsx'])
 const files = []
-;(function walk (dir) {
+function walk (dir) {
 	for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
 		if (entry.name === 'node_modules' || entry.name.startsWith('.')) {
 			continue
@@ -86,7 +86,14 @@ const files = []
 			files.push(full)
 		}
 	}
-})(srcDir)
+}
+walk(srcDir)
+// The booking widget's npm package keeps its own source (widget/src); its
+// strings are the app's strings, so they are checked with src/.
+const widgetSrcDir = path.join(ROOT, 'widget', 'src')
+if (!process.env.L10N_SRC_DIR && fs.existsSync(widgetSrcDir)) {
+	walk(widgetSrcDir)
+}
 
 /**
  * Match t('<app>', '<key>') and n('<app>', '<singular>', '<plural>', ...),

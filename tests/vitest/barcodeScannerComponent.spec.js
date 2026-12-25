@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * Copyright (C) 2026 Conduction B.V.
  *
@@ -56,7 +56,9 @@ let stream
 beforeEach(() => {
 	track = { stop: vi.fn() }
 	stream = { getTracks: () => [track] }
-	vi.stubGlobal('navigator', { mediaDevices: { getUserMedia: vi.fn(() => Promise.resolve(stream)) } })
+	vi.stubGlobal('navigator', {
+		mediaDevices: { getUserMedia: vi.fn(() => Promise.resolve(stream)) },
+	})
 })
 
 afterEach(() => {
@@ -67,7 +69,9 @@ describe('BarcodeScanner mount', () => {
 	it('offers manual entry when the browser has no decoder', async () => {
 		const self = instance()
 		await Scanner.mounted.call(self)
-		expect(self.cameraError).toBe('No barcode decoder available; use manual entry.')
+		expect(self.cameraError).toBe(
+			'No barcode decoder available; use manual entry.',
+		)
 		expect(navigator.mediaDevices.getUserMedia).not.toHaveBeenCalled()
 	})
 
@@ -75,7 +79,9 @@ describe('BarcodeScanner mount', () => {
 		detector(['aztec'])
 		const self = instance()
 		await Scanner.mounted.call(self)
-		expect(self.cameraError).toBe('No barcode decoder available; use manual entry.')
+		expect(self.cameraError).toBe(
+			'No barcode decoder available; use manual entry.',
+		)
 	})
 
 	it('opens the rear camera, shows it and emits the first code read', async () => {
@@ -114,7 +120,9 @@ describe('BarcodeScanner mount', () => {
 
 	it('falls back to manual entry when the camera is refused', async () => {
 		detector(['qr_code'])
-		navigator.mediaDevices.getUserMedia.mockRejectedValue(new Error('NotAllowedError'))
+		navigator.mediaDevices.getUserMedia.mockRejectedValue(
+			new Error('NotAllowedError'),
+		)
 		const self = instance()
 		await Scanner.mounted.call(self)
 		expect(self.cameraError).toBe('Camera unavailable; use manual entry.')
@@ -159,6 +167,12 @@ describe('BarcodeScanner teardown and manual entry', () => {
 	})
 
 	it('scans the common retail and QR formats by default', () => {
-		expect(FORMATS).toEqual(['qr_code', 'ean_13', 'code_128', 'code_39', 'code_93'])
+		expect(FORMATS).toEqual([
+			'qr_code',
+			'ean_13',
+			'code_128',
+			'code_39',
+			'code_93',
+		])
 	})
 })

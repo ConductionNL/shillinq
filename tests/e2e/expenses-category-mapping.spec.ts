@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Shillinq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -64,28 +64,39 @@ async function answer(page: Page, schema: string, rows: object[]): Promise<void>
 		const path = new URL(request.url()).pathname
 		const id = path.split(`/${schema}/`)[1]?.split('/')[0]
 		if (id) {
-			const row = rows.find((candidate) => (candidate as { id: string }).id === id)
-			return row ? route.fulfill({ json: row }) : route.fulfill({ status: 404, json: { message: 'Not found' } })
+			const row = rows.find(
+				(candidate) => (candidate as { id: string }).id === id,
+			)
+			return row
+				? route.fulfill({ json: row })
+				: route.fulfill({ status: 404, json: { message: 'Not found' } })
 		}
 		return route.fulfill({ json: { results: rows, total: rows.length } })
 	})
 }
 
 test.describe('expenses-category-mapping — the Expense categories page', () => {
-	test('a category shows its account number with the account name', async ({ page }) => {
+	test('a category shows its account number with the account name', async ({
+		page,
+	}) => {
 		await answer(page, 'ExpenseCategory', [SOFTWARE])
 		await answer(page, 'Account', [ACCOUNT_4340])
 
 		await page.goto('/index.php/apps/shillinq/expense-categories')
 
-		const row = page.getByRole('row').filter({ hasText: 'Software en abonnementen' }).first()
+		const row = page
+			.getByRole('row')
+			.filter({ hasText: 'Software en abonnementen' })
+			.first()
 		await expect(row).toBeVisible({ timeout: 20_000 })
 		await expect(row).toContainText('4340 Software en SaaS-abonnementen')
 	})
 })
 
 test.describe('expenses-category-mapping — the account a receipt posts to', () => {
-	test('a differing docudesk suggestion stays beside the category account', async ({ page }) => {
+	test('a differing docudesk suggestion stays beside the category account', async ({
+		page,
+	}) => {
 		const claim = {
 			id: 'claim-e2e',
 			claimNumber: 'EC-E2E-1',
@@ -113,7 +124,9 @@ test.describe('expenses-category-mapping — the account a receipt posts to', ()
 		await expect(cell).toBeAttached({ timeout: 20_000 })
 		await cell.scrollIntoViewIfNeeded()
 
-		const row = page.getByTestId('claim-receipt-accounts-row').filter({ hasText: 'R-E2E-1' })
+		const row = page
+			.getByTestId('claim-receipt-accounts-row')
+			.filter({ hasText: 'R-E2E-1' })
 		await expect(row).toBeVisible({ timeout: 20_000 })
 		// Posts to the category's account, not to the suggestion.
 		await expect(row.locator('td').nth(1)).toContainText('4340')

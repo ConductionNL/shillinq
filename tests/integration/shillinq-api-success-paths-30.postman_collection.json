@@ -1,0 +1,2878 @@
+{
+	"info": {
+		"name": "shillinq-api-success-paths-30",
+		"description": "Success path with depth for the payment plan routes: POST v1/payment-plans (schedule by instalment count or amount, monthly and weekly, charges only when the plan includes them, plan number and payment reference, and 422 for a missing customer or invoice, an unknown invoice, another customer's invoice, an invoice not yet overdue, missing terms, a bad frequency or first due date, too many instalments), activate (draft to active, dunning pause kept, invoice linked, refusals), settle (allocation per instalment, partial and overpayment, completion with its end reason, refusals on a draft or completed plan, 422 for missing date or amount) and cancel (reason and date kept, refusals), and per route 403 for an administration the caller is not in, 404 for an unknown plan, 401 anonymous. Seeds a membership and five invoices, removes what it creates.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{
+			"key": "admin_token",
+			"value": ""
+		},
+		{
+			"key": "administration_id",
+			"value": ""
+		},
+		{
+			"key": "run",
+			"value": ""
+		},
+		{
+			"key": "membership_id",
+			"value": ""
+		},
+		{
+			"key": "inv_a",
+			"value": ""
+		},
+		{
+			"key": "inv_b",
+			"value": ""
+		},
+		{
+			"key": "inv_c",
+			"value": ""
+		},
+		{
+			"key": "inv_x",
+			"value": ""
+		},
+		{
+			"key": "inv_n",
+			"value": ""
+		},
+		{
+			"key": "plan_a",
+			"value": ""
+		},
+		{
+			"key": "plan_b",
+			"value": ""
+		},
+		{
+			"key": "plan_c",
+			"value": ""
+		},
+		{
+			"key": "plan_d",
+			"value": ""
+		},
+		{
+			"key": "plan_a_number",
+			"value": ""
+		},
+		{
+			"key": "base_url",
+			"value": "http://localhost:8080"
+		},
+		{
+			"key": "admin_user",
+			"value": "admin"
+		},
+		{
+			"key": "admin_password",
+			"value": "admin"
+		}
+	],
+	"item": [
+		{
+			"name": "Setup",
+			"item": [
+				{
+					"name": "app password for {{admin_user}}",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/ocs/v2.php/core/getapppassword?format=json",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"an app password is issued\", function () { pm.response.to.have.status(200); });",
+									"pm.collectionVariables.set(\"admin_token\", pm.response.json().ocs.data.apppassword);"
+								]
+							}
+						},
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.request.auth.update([{key:'username',value:pm.collectionVariables.get('admin_user')},{key:'password',value:pm.collectionVariables.get('admin_password')}], 'basic');",
+									"const t = Date.now();",
+									"pm.collectionVariables.set('run', String(t));",
+									"pm.collectionVariables.set('administration_id', 'newman-ppl-' + t);"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "membership of {{admin_user}}",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/AdministrationMembership",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"userId\": \"{{admin_user}}\", \"administrationId\": \"{{administration_id}}\", \"role\": \"eigenaar\", \"mayPostJournalEntries\": true}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"created\", function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+									"pm.collectionVariables.set(\"membership_id\", pm.response.json().id);"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "overdue invoice of 121 (three-instalment plan)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/ARInvoice",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administrationId\": \"{{administration_id}}\", \"invoiceNumber\": \"PPA-{{run}}\", \"lifecycleState\": \"overdue\", \"customerId\": \"11111111-1111-4111-8111-111111111111\", \"invoiceDate\": \"2026-01-10\", \"dueDate\": \"2026-02-10\", \"grossAmount\": 121, \"netAmount\": 121, \"amountDue\": 121, \"periodId\": \"11111111-1111-4111-8111-111111111111\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"created\", function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+									"pm.collectionVariables.set(\"inv_a\", pm.response.json().id);"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "overdue invoice of 200 (weekly plan with charges)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/ARInvoice",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administrationId\": \"{{administration_id}}\", \"invoiceNumber\": \"PPB-{{run}}\", \"lifecycleState\": \"overdue\", \"customerId\": \"11111111-1111-4111-8111-111111111111\", \"invoiceDate\": \"2026-01-10\", \"dueDate\": \"2026-02-10\", \"grossAmount\": 200, \"netAmount\": 200, \"amountDue\": 200, \"periodId\": \"11111111-1111-4111-8111-111111111111\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"created\", function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+									"pm.collectionVariables.set(\"inv_b\", pm.response.json().id);"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "overdue invoice of 90 (charges switched off)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/ARInvoice",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administrationId\": \"{{administration_id}}\", \"invoiceNumber\": \"PPC-{{run}}\", \"lifecycleState\": \"overdue\", \"customerId\": \"11111111-1111-4111-8111-111111111111\", \"invoiceDate\": \"2026-01-10\", \"dueDate\": \"2026-02-10\", \"grossAmount\": 90, \"netAmount\": 90, \"amountDue\": 90, \"periodId\": \"11111111-1111-4111-8111-111111111111\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"created\", function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+									"pm.collectionVariables.set(\"inv_c\", pm.response.json().id);"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "overdue invoice of another customer",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/ARInvoice",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administrationId\": \"{{administration_id}}\", \"invoiceNumber\": \"PPX-{{run}}\", \"lifecycleState\": \"overdue\", \"customerId\": \"22222222-2222-4222-8222-222222222222\", \"invoiceDate\": \"2026-01-10\", \"dueDate\": \"2026-02-10\", \"grossAmount\": 50, \"netAmount\": 50, \"amountDue\": 50, \"periodId\": \"11111111-1111-4111-8111-111111111111\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"created\", function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+									"pm.collectionVariables.set(\"inv_x\", pm.response.json().id);"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "issued invoice that is not yet due",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/ARInvoice",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administrationId\": \"{{administration_id}}\", \"invoiceNumber\": \"PPN-{{run}}\", \"lifecycleState\": \"issued\", \"customerId\": \"11111111-1111-4111-8111-111111111111\", \"invoiceDate\": \"2026-01-10\", \"dueDate\": \"2099-01-01\", \"grossAmount\": 75, \"netAmount\": 75, \"amountDue\": 75, \"periodId\": \"11111111-1111-4111-8111-111111111111\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"created\", function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+									"pm.collectionVariables.set(\"inv_n\", pm.response.json().id);"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Payment plan routes",
+			"item": [
+				{
+					"name": "draw up a three-instalment plan: monthly schedule, amounts add up, draft",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/v1/payment-plans",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administrationId\": \"{{administration_id}}\", \"customerId\": \"11111111-1111-4111-8111-111111111111\", \"frequency\": \"monthly\", \"firstDueDate\": \"2027-01-15\", \"invoiceIds\": [\"{{inv_a}}\"], \"instalmentCount\": 3, \"agreedWith\": \"J. Jansen\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 201\", function () { pm.response.to.have.status(201); });",
+									"const b = pm.response.json(), p = b.plan, i = b.instalments;",
+									"pm.test(\"a draft plan for the whole open amount\", function () { pm.expect(p.lifecycleState).to.eql(\"draft\"); pm.expect(p.totalAmount).to.eql(121); pm.expect(p.chargesAmount).to.eql(0); pm.expect(p.paidAmount).to.eql(0); pm.expect(p.instalmentCount).to.eql(3); pm.expect(p.graceDays).to.eql(14); pm.expect(p.agreedWith).to.eql(\"J. Jansen\"); pm.expect(p.administrationId).to.eql(pm.collectionVariables.get(\"administration_id\")); });",
+									"pm.test(\"the plan number doubles as the payment reference\", function () { pm.expect(p.planNumber).to.match(/^RGL-\\d{4}-\\d{4}$/); pm.expect(p.paymentReference).to.eql(p.planNumber); pm.expect(p.invoiceNumbers).to.eql([\"PPA-\" + pm.collectionVariables.get(\"run\")]); });",
+									"pm.test(\"three monthly instalments, the last one takes the cent\", function () { pm.expect(i.map(x => x.dueDate)).to.eql([\"2027-01-15\", \"2027-02-15\", \"2027-03-15\"]); pm.expect(i.map(x => x.amount)).to.eql([40.33, 40.33, 40.34]); pm.expect(i.map(x => x.state)).to.eql([\"pending\", \"pending\", \"pending\"]); pm.expect(p.nextDueDate).to.eql(\"2027-01-15\"); pm.expect(p.nextDueAmount).to.eql(40.33); pm.expect(p.lastDueDate).to.eql(\"2027-03-15\"); });",
+									"pm.collectionVariables.set(\"plan_a\", p.id);",
+									"pm.collectionVariables.set(\"plan_a_number\", p.planNumber);"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "draw up a weekly plan by instalment amount with charges added",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/v1/payment-plans",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administrationId\": \"{{administration_id}}\", \"customerId\": \"11111111-1111-4111-8111-111111111111\", \"frequency\": \"weekly\", \"firstDueDate\": \"2027-01-15\", \"invoiceIds\": [\"{{inv_b}}\"], \"instalmentAmount\": 50, \"includesCharges\": true, \"chargesAmount\": 20}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 201\", function () { pm.response.to.have.status(201); });",
+									"const b = pm.response.json(), p = b.plan, i = b.instalments;",
+									"pm.test(\"charges are part of the total\", function () { pm.expect(p.includesCharges).to.eql(true); pm.expect(p.chargesAmount).to.eql(20); pm.expect(p.totalAmount).to.eql(220); });",
+									"pm.test(\"the instalments are a week apart and add up to the total\", function () { pm.expect(p.frequency).to.eql(\"weekly\"); pm.expect(i.length).to.be.above(1); const sum = Math.round(i.reduce((a, x) => a + x.amount, 0) * 100) / 100; pm.expect(sum).to.eql(220); pm.expect(i[0].amount).to.eql(50); for (let k = 1; k < i.length; k++) { pm.expect((new Date(i[k].dueDate) - new Date(i[k-1].dueDate)) / 86400000).to.eql(7); } });",
+									"pm.test(\"a second plan gets the next number\", function () { pm.expect(p.planNumber).to.not.eql(pm.collectionVariables.get(\"plan_a_number\")); });",
+									"pm.collectionVariables.set(\"plan_b\", p.id);"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "charges are ignored when the plan does not include them",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/v1/payment-plans",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administrationId\": \"{{administration_id}}\", \"customerId\": \"11111111-1111-4111-8111-111111111111\", \"frequency\": \"monthly\", \"firstDueDate\": \"2027-01-15\", \"invoiceIds\": [\"{{inv_c}}\"], \"instalmentCount\": 2, \"includesCharges\": false, \"chargesAmount\": 50}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 201\", function () { pm.response.to.have.status(201); });",
+									"const p = pm.response.json().plan;",
+									"pm.test(\"the total is the open amount only\", function () { pm.expect(p.chargesAmount).to.eql(0); pm.expect(p.totalAmount).to.eql(90); pm.expect(p.instalmentCount).to.eql(2); });",
+									"pm.collectionVariables.set(\"plan_c\", p.id);"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "a plan without invoices is 422",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/v1/payment-plans",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administrationId\": \"{{administration_id}}\", \"customerId\": \"11111111-1111-4111-8111-111111111111\", \"frequency\": \"monthly\", \"firstDueDate\": \"2027-01-15\", \"instalmentCount\": 3}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 422\", function () { pm.response.to.have.status(422); });",
+									"pm.test(\"the refusal says why\", function () { pm.expect(pm.response.json().message).to.contain(\"Choose the customer and at least one overdue invoice\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "a plan without a customer is 422",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/v1/payment-plans",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administrationId\": \"{{administration_id}}\", \"customerId\": \"\", \"frequency\": \"monthly\", \"firstDueDate\": \"2027-01-15\", \"invoiceIds\": [\"{{inv_c}}\"], \"instalmentCount\": 3}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 422\", function () { pm.response.to.have.status(422); });",
+									"pm.test(\"the refusal says why\", function () { pm.expect(pm.response.json().message).to.contain(\"Choose the customer\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "an unknown invoice is 422",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/v1/payment-plans",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administrationId\": \"{{administration_id}}\", \"customerId\": \"11111111-1111-4111-8111-111111111111\", \"frequency\": \"monthly\", \"firstDueDate\": \"2027-01-15\", \"invoiceIds\": [\"00000000-0000-4000-8000-000000000000\"], \"instalmentCount\": 3}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 422\", function () { pm.response.to.have.status(422); });",
+									"pm.test(\"the refusal says why\", function () { pm.expect(pm.response.json().message).to.contain(\"could not be found\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "an invoice of another customer is 422",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/v1/payment-plans",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administrationId\": \"{{administration_id}}\", \"customerId\": \"11111111-1111-4111-8111-111111111111\", \"frequency\": \"monthly\", \"firstDueDate\": \"2027-01-15\", \"invoiceIds\": [\"{{inv_x}}\"], \"instalmentCount\": 3}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 422\", function () { pm.response.to.have.status(422); });",
+									"pm.test(\"the refusal says why\", function () { pm.expect(pm.response.json().message).to.contain(\"belongs to another customer\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "an invoice that is not overdue is 422",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/v1/payment-plans",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administrationId\": \"{{administration_id}}\", \"customerId\": \"11111111-1111-4111-8111-111111111111\", \"frequency\": \"monthly\", \"firstDueDate\": \"2027-01-15\", \"invoiceIds\": [\"{{inv_n}}\"], \"instalmentCount\": 3}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 422\", function () { pm.response.to.have.status(422); });",
+									"pm.test(\"the refusal says why\", function () { pm.expect(pm.response.json().message).to.contain(\"is not overdue with an amount due\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "a plan without a number of instalments or an amount is 422",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/v1/payment-plans",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administrationId\": \"{{administration_id}}\", \"customerId\": \"11111111-1111-4111-8111-111111111111\", \"frequency\": \"monthly\", \"firstDueDate\": \"2027-01-15\", \"invoiceIds\": [\"{{inv_c}}\"]}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 422\", function () { pm.response.to.have.status(422); });",
+									"pm.test(\"the refusal says why\", function () { pm.expect(pm.response.json().message).to.contain(\"Choose a number of instalments or an instalment amount\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "a plan without a first due date is 422",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/v1/payment-plans",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administrationId\": \"{{administration_id}}\", \"customerId\": \"11111111-1111-4111-8111-111111111111\", \"frequency\": \"monthly\", \"firstDueDate\": \"\", \"invoiceIds\": [\"{{inv_c}}\"], \"instalmentCount\": 3}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 422\", function () { pm.response.to.have.status(422); });",
+									"pm.test(\"the refusal says why\", function () { pm.expect(pm.response.json().message).to.contain(\"Choose a first due date\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "a plan with a frequency that is neither weekly nor monthly is 422",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/v1/payment-plans",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administrationId\": \"{{administration_id}}\", \"customerId\": \"11111111-1111-4111-8111-111111111111\", \"frequency\": \"daily\", \"firstDueDate\": \"2027-01-15\", \"invoiceIds\": [\"{{inv_c}}\"], \"instalmentCount\": 3}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 422\", function () { pm.response.to.have.status(422); });",
+									"pm.test(\"the refusal says why\", function () { pm.expect(pm.response.json().message).to.contain(\"weekly or monthly\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "a plan with too many instalments is 422",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/v1/payment-plans",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administrationId\": \"{{administration_id}}\", \"customerId\": \"11111111-1111-4111-8111-111111111111\", \"frequency\": \"monthly\", \"firstDueDate\": \"2027-01-15\", \"invoiceIds\": [\"{{inv_c}}\"], \"instalmentCount\": 100000}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 422\", function () { pm.response.to.have.status(422); });",
+									"pm.test(\"the refusal says why\", function () { pm.expect(pm.response.json().message).to.contain(\"at most\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "a plan for an administration the caller is not in is 403",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/v1/payment-plans",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administrationId\": \"{{administration_id}}-other\", \"customerId\": \"11111111-1111-4111-8111-111111111111\", \"frequency\": \"monthly\", \"firstDueDate\": \"2027-01-15\", \"invoiceIds\": [\"{{inv_c}}\"], \"instalmentCount\": 3}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 403\", function () { pm.response.to.have.status(403); });",
+									"pm.test(\"says so\", function () { pm.expect(pm.response.json().message).to.eql(\"Not allowed for this administration\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "a plan anonymous is 401",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/v1/payment-plans",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administrationId\": \"{{administration_id}}\", \"customerId\": \"11111111-1111-4111-8111-111111111111\", \"frequency\": \"monthly\", \"firstDueDate\": \"2027-01-15\", \"invoiceIds\": [\"{{inv_c}}\"], \"instalmentCount\": 3}"
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 401\", function () { pm.response.to.have.status(401); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "settling a draft plan is 422: payments are only taken on an active plan",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/v1/payment-plans/{{plan_b}}/settle",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"paidDate\": \"2027-01-16\", \"amount\": 50}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 422\", function () { pm.response.to.have.status(422); });",
+									"pm.test(\"says so\", function () { pm.expect(pm.response.json().message).to.eql(\"Payments are only taken on an active plan.\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "activate the plan: active, dunning paused for its invoice",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/v1/payment-plans/{{plan_a}}/activate",
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () { pm.response.to.have.status(200); });",
+									"const p = pm.response.json();",
+									"pm.test(\"the plan is active and keeps its pause\", function () { pm.expect(p.lifecycleState).to.eql(\"active\"); pm.expect(p.pauseIds.length).to.eql(1); pm.expect(p.pauseIds[0]).to.be.a(\"string\").and.not.eql(\"\"); pm.expect(p.id).to.eql(pm.collectionVariables.get(\"plan_a\")); pm.expect(p.totalAmount).to.eql(121); });",
+									"pm.test(\"no mail went out without a customer address\", function () { pm.expect(p.confirmationSentAt).to.eql(null); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "the invoice now points at its plan",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/ARInvoice/{{inv_a}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () { pm.response.to.have.status(200); });",
+									"pm.test(\"paymentPlanId is the plan\", function () { pm.expect(pm.response.json().paymentPlanId).to.eql(pm.collectionVariables.get(\"plan_a\")); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "activate an active plan is 422",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/v1/payment-plans/{{plan_a}}/activate",
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 422\", function () { pm.response.to.have.status(422); });",
+									"pm.test(\"says so\", function () { pm.expect(pm.response.json().message).to.eql(\"Only a draft plan can be activated.\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "a second plan for an invoice that is in an open plan is 422",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/v1/payment-plans",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administrationId\": \"{{administration_id}}\", \"customerId\": \"11111111-1111-4111-8111-111111111111\", \"frequency\": \"monthly\", \"firstDueDate\": \"2027-01-15\", \"invoiceIds\": [\"{{inv_a}}\"], \"instalmentCount\": 3}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 422\", function () { pm.response.to.have.status(422); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "activate an unknown plan is 404",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/v1/payment-plans/00000000-0000-4000-8000-000000000000/activate",
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 404\", function () { pm.response.to.have.status(404); });",
+									"pm.test(\"says so\", function () { pm.expect(pm.response.json().message).to.eql(\"This payment plan does not exist.\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "activate anonymous is 401",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/v1/payment-plans/{{plan_a}}/activate",
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 401\", function () { pm.response.to.have.status(401); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "settle without a date is 422",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/v1/payment-plans/{{plan_a}}/settle",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"amount\": 40.33}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 422\", function () { pm.response.to.have.status(422); });",
+									"pm.test(\"asks for the date\", function () { pm.expect(pm.response.json().message).to.eql(\"Enter the date the payment arrived.\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "settle with a malformed date is 422",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/v1/payment-plans/{{plan_a}}/settle",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"paidDate\": \"16-01-2027\", \"amount\": 40.33}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 422\", function () { pm.response.to.have.status(422); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "settle without an amount is 422",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/v1/payment-plans/{{plan_a}}/settle",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"paidDate\": \"2027-01-16\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 422\", function () { pm.response.to.have.status(422); });",
+									"pm.test(\"asks for an amount\", function () { pm.expect(pm.response.json().message).to.eql(\"Enter an amount above zero.\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "settle with a negative amount is 422",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/v1/payment-plans/{{plan_a}}/settle",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"paidDate\": \"2027-01-16\", \"amount\": -5}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 422\", function () { pm.response.to.have.status(422); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "settle the first instalment: allocated to instalment 1 and the invoice, plan moves on",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/v1/payment-plans/{{plan_a}}/settle",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"paidDate\": \"2027-01-16\", \"amount\": 40.33}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () { pm.response.to.have.status(200); });",
+									"const b = pm.response.json();",
+									"pm.test(\"the amount is allocated in full to instalment 1\", function () { pm.expect(b.allocated).to.eql(40.33); pm.expect(b.unallocated).to.eql(0); pm.expect(b.instalmentsPaid).to.eql([1]); pm.expect(b.allPaid).to.eql(false); pm.expect(b.invoices[pm.collectionVariables.get(\"inv_a\")]).to.eql(40.33); });",
+									"pm.test(\"the plan shows the payment and the next instalment\", function () { pm.expect(b.plan.paidAmount).to.eql(40.33); pm.expect(b.plan.nextDueDate).to.eql(\"2027-02-15\"); pm.expect(b.plan.nextDueAmount).to.eql(40.33); pm.expect(b.plan.lifecycleState).to.eql(\"active\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "settle more than is left: the rest stays unallocated and the plan completes",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/v1/payment-plans/{{plan_a}}/settle",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"paidDate\": \"2027-01-17\", \"amount\": 100}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () { pm.response.to.have.status(200); });",
+									"const b = pm.response.json();",
+									"pm.test(\"instalments 2 and 3 are paid, 19.33 is left over\", function () { pm.expect(b.allocated).to.eql(80.67); pm.expect(b.unallocated).to.eql(19.33); pm.expect(b.instalmentsPaid).to.eql([2, 3]); pm.expect(b.allPaid).to.eql(true); });",
+									"pm.test(\"the plan is completed and says why\", function () { pm.expect(b.plan.lifecycleState).to.eql(\"completed\"); pm.expect(b.plan.paidAmount).to.eql(121); pm.expect(b.plan.nextDueDate).to.eql(null); pm.expect(b.plan.endReason).to.eql(\"Every instalment is paid.\"); pm.expect(b.plan.endedOn).to.be.a(\"string\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "settle a completed plan is 422",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/v1/payment-plans/{{plan_a}}/settle",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"paidDate\": \"2027-01-18\", \"amount\": 10}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 422\", function () { pm.response.to.have.status(422); });",
+									"pm.test(\"says so\", function () { pm.expect(pm.response.json().message).to.eql(\"Payments are only taken on an active plan.\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "settle an unknown plan is 404",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/v1/payment-plans/00000000-0000-4000-8000-000000000000/settle",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"paidDate\": \"2027-01-16\", \"amount\": 10}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 404\", function () { pm.response.to.have.status(404); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "settle anonymous is 401",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/v1/payment-plans/{{plan_a}}/settle",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"paidDate\": \"2027-01-16\", \"amount\": 10}"
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 401\", function () { pm.response.to.have.status(401); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "activate the weekly plan",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/v1/payment-plans/{{plan_b}}/activate",
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () { pm.response.to.have.status(200); });",
+									"pm.test(\"active\", function () { pm.expect(pm.response.json().lifecycleState).to.eql(\"active\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "cancel an active plan with a reason: cancelled, reason and date kept",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/v1/payment-plans/{{plan_b}}/cancel",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"reason\": \"customer paid the invoice in full\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () { pm.response.to.have.status(200); });",
+									"const p = pm.response.json();",
+									"pm.test(\"the plan is cancelled with the reason\", function () { pm.expect(p.lifecycleState).to.eql(\"cancelled\"); pm.expect(p.endReason).to.eql(\"customer paid the invoice in full\"); pm.expect(p.endedOn).to.be.a(\"string\"); pm.expect(p.id).to.eql(pm.collectionVariables.get(\"plan_b\")); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "cancel a plan that is already cancelled is 422",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/v1/payment-plans/{{plan_b}}/cancel",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"reason\": \"again\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 422\", function () { pm.response.to.have.status(422); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "cancel a completed plan is 422",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/v1/payment-plans/{{plan_a}}/cancel",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"reason\": \"too late\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 422\", function () { pm.response.to.have.status(422); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "cancel an unknown plan is 404",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/v1/payment-plans/00000000-0000-4000-8000-000000000000/cancel",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"reason\": \"x\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 404\", function () { pm.response.to.have.status(404); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "cancel anonymous is 401",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/v1/payment-plans/{{plan_c}}/cancel",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"reason\": \"x\"}"
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 401\", function () { pm.response.to.have.status(401); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "the invoice of a cancelled plan can be planned again",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/v1/payment-plans",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administrationId\": \"{{administration_id}}\", \"customerId\": \"11111111-1111-4111-8111-111111111111\", \"frequency\": \"monthly\", \"firstDueDate\": \"2027-01-15\", \"invoiceIds\": [\"{{inv_b}}\"], \"instalmentCount\": 2}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 201\", function () { pm.response.to.have.status(201); });",
+									"pm.test(\"a new draft\", function () { pm.expect(pm.response.json().plan.lifecycleState).to.eql(\"draft\"); });",
+									"pm.collectionVariables.set(\"plan_d\", pm.response.json().plan.id);"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Cleanup",
+			"item": [
+				{
+					"name": "delete plan a",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/PaymentPlan/{{plan_a}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"removed\", function () { pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "delete plan b",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/PaymentPlan/{{plan_b}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"removed\", function () { pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "delete plan c",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/PaymentPlan/{{plan_c}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"removed\", function () { pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "delete plan d",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/PaymentPlan/{{plan_d}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"removed\", function () { pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "delete invoice a",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/ARInvoice/{{inv_a}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"removed\", function () { pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "delete invoice b",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/ARInvoice/{{inv_b}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"removed\", function () { pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "delete invoice c",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/ARInvoice/{{inv_c}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"removed\", function () { pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "delete invoice x",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/ARInvoice/{{inv_x}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"removed\", function () { pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "delete invoice n",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/ARInvoice/{{inv_n}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"removed\", function () { pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "delete membership",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/AdministrationMembership/{{membership_id}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"removed\", function () { pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]); });"
+								]
+							}
+						}
+					]
+				}
+			]
+		}
+	]
+}

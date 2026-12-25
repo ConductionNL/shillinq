@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * Copyright (C) 2026 Conduction B.V.
  *
@@ -105,7 +105,10 @@ describe('classifyUnmatchedItems', () => {
 
 	it('posts the selected matches and the reason in one call, reading nothing first', async () => {
 		axiosMock.post.mockResolvedValue({
-			data: { applied: 2, failed: { c: 'Unable to find the reconciliation match' } },
+			data: {
+				applied: 2,
+				failed: { c: 'Unable to find the reconciliation match' },
+			},
 		})
 
 		const { classifyUnmatchedItems } =

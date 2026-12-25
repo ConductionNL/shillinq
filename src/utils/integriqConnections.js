@@ -54,8 +54,13 @@ export const INTEGRIQ_STORE_PATH = '/apps/integriq/store'
  * @spec openspec/changes/archive/2026-11-24-platform-integration-catalogue/specs/integration-catalogue/spec.md
  */
 export function openIntegriqStore(payload = {}) {
-	const row = (payload && typeof payload.item === 'object' && payload.item !== null) ? payload.item : (payload || {})
+	const row =
+		payload && typeof payload.item === 'object' && payload.item !== null
+			? payload.item
+			: payload || {}
 	const name = typeof row.name === 'string' ? row.name.trim() : ''
 	const url = generateUrl(INTEGRIQ_STORE_PATH)
-	window.location.assign(name === '' ? url : `${url}?_search=${encodeURIComponent(name)}`)
+	window.location.assign(
+		name === '' ? url : `${url}?_search=${encodeURIComponent(name)}`,
+	)
 }

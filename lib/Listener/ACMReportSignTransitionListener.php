@@ -180,8 +180,7 @@ class ACMReportSignTransitionListener implements IEventListener {
 	private function raiseRequest(array $financeObject): void {
 		$updated = $this->signingService->requestSignature(
 			financeObject: $financeObject,
-			subjectSchema: self::SCHEMA,
-			documentClass: 'acm-report'
+			request: ['subjectSchema' => self::SCHEMA, 'documentClass' => 'acm-report']
 		);
 
 		$updates = $this->signingUpdates(updated: $updated);

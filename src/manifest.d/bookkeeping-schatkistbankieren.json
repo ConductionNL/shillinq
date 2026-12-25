@@ -55,7 +55,7 @@
 					{ "key": "lifecycleState", "label": "Lifecycle state", "sortable": true },
 					{ "key": "administrationId", "label": "Administration", "sortable": true }
 				],
-				"defaultSort": "accountNumber",
+				"defaultSort": [{"field": "accountNumber", "order": "asc"}],
 				"detailRoute": "TreasuryAccountDetail"
 			}
 		},
@@ -233,7 +233,7 @@
 					{ "key": "isActive", "label": "Active", "sortable": true },
 					{ "key": "administrationId", "label": "Administration", "sortable": true }
 				],
-				"defaultSort": "ruleNumber",
+				"defaultSort": [{"field": "ruleNumber", "order": "asc"}],
 				"detailRoute": "BankingRuleDetail"
 			}
 		},
@@ -349,7 +349,7 @@
 					{ "key": "status", "label": "Status", "sortable": true },
 					{ "key": "generatedAt", "label": "Generated", "sortable": true }
 				],
-				"defaultSort": "generatedAt",
+				"defaultSort": [{"field": "generatedAt", "order": "asc"}],
 				"detailRoute": "ComplianceReportDetail"
 			}
 		},

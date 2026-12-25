@@ -1,6 +1,20 @@
 OC.L10N.register(
     "shillinq",
     {
+        "Date field for the period": "Qasam tad-data għall-perjodu",
+        "None: the widget does not follow the period": "Xejn: il-widget ma jsegwix il-perjodu",
+        "Report a bug": "Irrapporta bug",
+        "Edit": "Editja",
+        "Copy": "Ikkopja",
+        "The administrator has not set a start date field.": "L-amministratur ma ssettjax qasam għad-data tal-bidu.",
+        "Starts {weekday}": "Jibda {weekday}",
+        "Selection": "Għażla",
+        "People by filter": "Nies skont il-filtru",
+        "New colleagues": "Kollegi ġodda",
+        "Started in the last (days, 1–90)": "Bdew fl-aħħar (jiem, 1–90)",
+        "Starts within (days, 0–30)": "Jibdew fil-(jiem, 0–30) li ġejjin",
+        "Must be between {min} and {max}": "Għandu jkun bejn {min} u {max}",
+        "__nextcloud-vue-l10n__": "1",
         "Action": "Azzjoni",
         "Created": "Maħluq",
         "Date": "Data",
@@ -1574,7 +1588,18 @@ OC.L10N.register(
         "Marketplace": "Ħanut",
         "Install finance configurations that other organisations have published: a chart of accounts, a reporting layout, or the flows behind them.": "Installa reġistri, skemi u flussi ppubblikati minn organizzazzjonijiet oħra.",
         "Accepted lines": "Linji aċċettati",
-        "Accrual Amount": "Ammont akkumulat"
+        "Accrual Amount": "Ammont akkumulat",
+        "The return is submitted.": "Id-dikjarazzjoni ġiet sottomessa.",
+        "The return is a draft again.": "Id-dikjarazzjoni hija abbozz għal darb'oħra.",
+        "The confirmation is recorded.": "Il-konferma ġiet irreġistrata.",
+        "The return is final.": "Id-dikjarazzjoni hija finali.",
+        "Submit": "Issottometti",
+        "Record confirmation": "Irreġistra l-konferma",
+        "Finalize": "Iffinalizza",
+        "Run the checks and file the return. A failing check or a missing filing connection is named and the return stays a draft.": "Ħaddem il-kontrolli u ssottometti d-dikjarazzjoni. Kontroll li falla jew konnessjoni ta' sottomissjoni nieqsa tissemma u d-dikjarazzjoni tibqa' abbozz.",
+        "Make the submitted return a draft again and rebuild its lines from the books.": "Erġa' agħmel id-dikjarazzjoni sottomessa abbozz u erġa' ibni l-linji tagħha mill-kotba.",
+        "Record that the Belastingdienst confirmed receipt.": "Irreġistra li l-Belastingdienst ikkonferma li rċieva.",
+        "Make the confirmed return final; it can no longer be changed.": "Agħmel id-dikjarazzjoni kkonfermata finali; ma tistax tinbidel aktar."
     },
     "nplurals=2; plural=(n != 1);"
 )

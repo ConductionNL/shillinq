@@ -95,7 +95,7 @@ class BalanceGuard {
 			$creditCents = 0;
 			foreach ($lines as $row) {
 				$line = self::lineOf(row: $row);
-				$cents = Cents::of(amount: ($line['amount'] ?? 0));
+				$cents = Cents::fromEuros(amount: ($line['amount'] ?? 0));
 				if (($line['side'] ?? '') === 'debit') {
 					$debitCents += $cents;
 					continue;
@@ -163,8 +163,8 @@ class BalanceGuard {
 			return false;
 		}
 
-		$taxCents = Cents::of(amount: ($object['taxAmount'] ?? 0));
-		$totalCents = Cents::of(amount: ($object['totalAmount'] ?? 0));
+		$taxCents = Cents::fromEuros(amount: ($object['taxAmount'] ?? 0));
+		$totalCents = Cents::fromEuros(amount: ($object['totalAmount'] ?? 0));
 
 		if (($lineCents + $taxCents) === $totalCents) {
 			return true;
@@ -199,7 +199,7 @@ class BalanceGuard {
 				return null;
 			}
 
-			$lineCents += Cents::of(amount: $line['amount']);
+			$lineCents += Cents::fromEuros(amount: $line['amount']);
 		}
 
 		return $lineCents;

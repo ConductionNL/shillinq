@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -60,7 +60,12 @@ const HEADERS = { 'OCS-APIRequest': 'true' }
 // bcfCompensable (lib/Settings/shillinq_register.json). These fixtures only care
 // about the task field (and, for BCF, the compensable share), so the rest carry
 // neutral valid values; without them OpenRegister answers 400 before any step runs.
-const MAPPING_REQUIRED = { programmeCode: '00-Bestuur', autorisatieniveau: 'programme', iv3Bucket: 'expenses', bcfCompensable: false } as const
+const MAPPING_REQUIRED = {
+	programmeCode: '00-Bestuur',
+	autorisatieniveau: 'programme',
+	iv3Bucket: 'expenses',
+	bcfCompensable: false,
+} as const
 const BCF_ADMINISTRATION = `${UNIQUE_PREFIX}-BCF`
 const FIDO_ORGANISATION = `${UNIQUE_PREFIX}-FIDO`
 const CLAIM_QUARTER = '2026-Q3'
@@ -95,9 +100,14 @@ test.describe('public-sector-quarterly-returns: the BCF claim and the Fido quart
 	 * @param query  Field filters.
 	 * @return The matching objects.
 	 */
-	async function list(schema: string, query: Record<string, string>): Promise<Record<string, unknown>[]> {
+	async function list(
+		schema: string,
+		query: Record<string, string>,
+	): Promise<Record<string, unknown>[]> {
 		const params = new URLSearchParams({ ...query, _limit: '1000' })
-		const res = await api.get(`${OBJECTS}/${schema}?${params.toString()}`, { headers: HEADERS })
+		const res = await api.get(`${OBJECTS}/${schema}?${params.toString()}`, {
+			headers: HEADERS,
+		})
 		expect(res.ok(), `list ${schema}: HTTP ${res.status()}`).toBeTruthy()
 		const body = await res.json()
 		return (body.results ?? body ?? []) as Record<string, unknown>[]
@@ -111,11 +121,17 @@ test.describe('public-sector-quarterly-returns: the BCF claim and the Fido quart
 	 */
 	async function transition(id: string, action: string): Promise<void> {
 		const res = await fx.transition(id, action)
-		expect(res.ok(), `${action} on ${id}: HTTP ${res.status()} ${await res.text()}`).toBeTruthy()
+		expect(
+			res.ok(),
+			`${action} on ${id}: HTTP ${res.status()} ${await res.text()}`,
+		).toBeTruthy()
 	}
 
 	test.beforeAll(async ({ baseURL }) => {
-		api = await pwRequest.newContext({ baseURL, storageState: 'tests/e2e/.auth/admin.json' })
+		api = await pwRequest.newContext({
+			baseURL,
+			storageState: 'tests/e2e/.auth/admin.json',
+		})
 		fx = new OrFixtures(api)
 	})
 
@@ -124,11 +140,21 @@ test.describe('public-sector-quarterly-returns: the BCF claim and the Fido quart
 		await api?.dispose()
 	})
 
-	test('compute on the 2026-Q3 claim keeps EUR 23,100 compensable with both accounts in the breakdown @spec REQ-BCF-010', async ({ page }) => {
-		const missing = await fx.missingSchema(['BcfClaim', 'BbvAccountMapping', 'GLTransaction', 'GLLine'])
+	test('compute on the 2026-Q3 claim keeps EUR 23,100 compensable with both accounts in the breakdown @spec REQ-BCF-010', async ({
+		page,
+	}) => {
+		const missing = await fx.missingSchema([
+			'BcfClaim',
+			'BbvAccountMapping',
+			'GLTransaction',
+			'GLLine',
+		])
 		test.skip(missing !== null, `the shillinq register lacks ${missing}`)
 
-		for (const [accountNumber, compensablePercentage] of [['4300', 100], ['4310', 50]] as const) {
+		for (const [accountNumber, compensablePercentage] of [
+			['4300', 100],
+			['4310', 50],
+		] as const) {
 			await fx.create('BbvAccountMapping', {
 				administrationId: BCF_ADMINISTRATION,
 				accountNumber,
@@ -181,11 +207,18 @@ test.describe('public-sector-quarterly-returns: the BCF claim and the Fido quart
 		const claim = await fx.get('BcfClaim', claimId)
 		expect(claim.state, 'compute keeps the claim a draft').toBe('draft')
 		expect(Number(claim.totalCompensableAmount)).toBe(23100)
-		expect(Number(claim.totalClaimAmount), 'the threshold guard reads the same total').toBe(23100)
+		expect(
+			Number(claim.totalClaimAmount),
+			'the threshold guard reads the same total',
+		).toBe(23100)
 		const breakdown = (claim.breakdown ?? []) as BreakdownLine[]
 		expect(breakdown.map((line) => line.accountNumber)).toEqual(['4300', '4310'])
-		expect(breakdown.map((line) => Number(line.compensableAmount))).toEqual([21000, 2100])
-		expect(breakdown.map((line) => Number(line.compensablePercentage))).toEqual([100, 50])
+		expect(breakdown.map((line) => Number(line.compensableAmount))).toEqual([
+			21000, 2100,
+		])
+		expect(breakdown.map((line) => Number(line.compensablePercentage))).toEqual([
+			100, 50,
+		])
 
 		// The claim page shows the quarter, the total and the breakdown per account.
 		await page.goto(`${APP}/overheid/bcf-claims/${claimId}`)
@@ -198,21 +231,30 @@ test.describe('public-sector-quarterly-returns: the BCF claim and the Fido quart
 	})
 
 	test('compute on the 2026-Q3 report gives a cash limit of EUR 8,500,000 and EUR 2,500,000 headroom, and EUR 8,000,000 of interest risk room @spec REQ-FDO-010 @spec REQ-FDO-011', async () => {
-		const missing = await fx.missingSchema(['KasgeldLimiet', 'RenteRisicoNorm', 'Lening', 'QuartaalrapportageFido'])
+		const missing = await fx.missingSchema([
+			'KasgeldLimiet',
+			'RenteRisicoNorm',
+			'Lening',
+			'QuartaalrapportageFido',
+		])
 		test.skip(missing !== null, `the shillinq register lacks ${missing}`)
 
-		kasgeldId = (await fx.create('KasgeldLimiet', {
-			organisationId: FIDO_ORGANISATION,
-			auditYear: AUDIT_YEAR,
-			baseBudget: 100000000,
-			percentage: 8.5,
-		})).id
-		normId = (await fx.create('RenteRisicoNorm', {
-			organisationId: FIDO_ORGANISATION,
-			auditYear: AUDIT_YEAR,
-			baseFixedDebt: 100000000,
-			percentage: 20,
-		})).id
+		kasgeldId = (
+			await fx.create('KasgeldLimiet', {
+				organisationId: FIDO_ORGANISATION,
+				auditYear: AUDIT_YEAR,
+				baseBudget: 100000000,
+				percentage: 8.5,
+			})
+		).id
+		normId = (
+			await fx.create('RenteRisicoNorm', {
+				organisationId: FIDO_ORGANISATION,
+				auditYear: AUDIT_YEAR,
+				baseFixedDebt: 100000000,
+				percentage: 20,
+			})
+		).id
 
 		// Short-term: runs under a year and is outstanding at every month end of Q3.
 		const { id: shortId } = await fx.create('Lening', {
@@ -242,7 +284,10 @@ test.describe('public-sector-quarterly-returns: the BCF claim and the Fido quart
 			repaymentSchedule: 'bullet',
 			status: 'recorded',
 		})
-		const states = [String((await fx.get('Lening', shortId)).status ?? ''), String((await fx.get('Lening', longId)).status ?? '')]
+		const states = [
+			String((await fx.get('Lening', shortId)).status ?? ''),
+			String((await fx.get('Lening', longId)).status ?? ''),
+		]
 		test.skip(
 			states.some((state) => state !== 'recorded'),
 			'the instance keeps a seeded loan in its initial draft state; recording one needs an adopted Treasurystatuut signing mandate (FidoTreasuryGuard), which belongs to the Fido treasury suites',
@@ -261,7 +306,10 @@ test.describe('public-sector-quarterly-returns: the BCF claim and the Fido quart
 		expect(report.status, 'compute keeps the report a draft').toBe('draft')
 		const cash = report.cashStatus as FidoSnapshot
 		expect(Number(cash.ceiling)).toBe(8500000)
-		expect(Number(cash.exposure), 'the average month-end net floating debt').toBe(6000000)
+		expect(
+			Number(cash.exposure),
+			'the average month-end net floating debt',
+		).toBe(6000000)
 		expect(Number(cash.headroom)).toBe(2500000)
 		expect(cash.status).toBe('binnen-norm')
 		const risk = report.renteRiskStatus as FidoSnapshot
@@ -278,12 +326,19 @@ test.describe('public-sector-quarterly-returns: the BCF claim and the Fido quart
 		expect(limit.status).toBe('binnen-norm')
 		const norm = await fx.get('RenteRisicoNorm', normId)
 		expect(Number(norm.calculatedCeiling)).toBe(20000000)
-		expect(((norm.headroomPerYear ?? []) as number[]).map(Number)).toEqual([8000000, 20000000, 20000000, 20000000])
+		expect(((norm.headroomPerYear ?? []) as number[]).map(Number)).toEqual([
+			8000000, 20000000, 20000000, 20000000,
+		])
 		expect(norm.status).toBe('binnen-norm')
 	})
 
-	test('the treasury dashboard shows the cash limit headroom and the interest risk norm room @spec REQ-FDO-011', async ({ page }) => {
-		test.skip(kasgeldId === '' || normId === '', 'the Fido quarter was not computed in this run (see the test above)')
+	test('the treasury dashboard shows the cash limit headroom and the interest risk norm room @spec REQ-FDO-011', async ({
+		page,
+	}) => {
+		test.skip(
+			kasgeldId === '' || normId === '',
+			'the Fido quarter was not computed in this run (see the test above)',
+		)
 
 		/**
 		 * Whether this run's record is the only one with the highest audit year.
@@ -296,12 +351,18 @@ test.describe('public-sector-quarterly-returns: the BCF claim and the Fido quart
 			const rows = await list(schema, {})
 			const top = Math.max(...rows.map((row) => Number(row.auditYear ?? 0)))
 			const latest = rows.filter((row) => Number(row.auditYear ?? 0) === top)
-			const rowId = (row: Record<string, unknown>) => String((row['@self'] as { id?: string } | undefined)?.id ?? row.id ?? '')
+			const rowId = (row: Record<string, unknown>) =>
+				String(
+					(row['@self'] as { id?: string } | undefined)?.id
+						?? row.id
+						?? '',
+				)
 			return latest.length === 1 && rowId(latest[0]) === id
 		}
 		test.skip(
-			!(await isLatest('KasgeldLimiet', kasgeldId)) || !(await isLatest('RenteRisicoNorm', normId)),
-			'the instance holds another KasgeldLimiet or RenteRisicoNorm for 2026 or a later year, so the dashboard tiles (latest audit year) do not show this run\'s records',
+			!(await isLatest('KasgeldLimiet', kasgeldId))
+				|| !(await isLatest('RenteRisicoNorm', normId)),
+			"the instance holds another KasgeldLimiet or RenteRisicoNorm for 2026 or a later year, so the dashboard tiles (latest audit year) do not show this run's records",
 		)
 
 		await page.goto(`${APP}/treasury/dashboard`)

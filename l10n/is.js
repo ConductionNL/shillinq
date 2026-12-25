@@ -1,6 +1,20 @@
 OC.L10N.register(
     "shillinq",
     {
+        "Date field for the period": "Dagsetningarreitur fyrir tímabilið",
+        "None: the widget does not follow the period": "Ekkert: græjan fylgir ekki tímabilinu",
+        "Report a bug": "Tilkynna villu",
+        "Edit": "Breyta",
+        "Copy": "Afrita",
+        "The administrator has not set a start date field.": "Stjórnandi hefur ekki skilgreint reit fyrir upphafsdag.",
+        "Starts {weekday}": "Byrjar {weekday}",
+        "Selection": "Val",
+        "People by filter": "Fólk eftir síu",
+        "New colleagues": "Nýir samstarfsmenn",
+        "Started in the last (days, 1–90)": "Byrjuðu á síðustu (dögum, 1–90)",
+        "Starts within (days, 0–30)": "Byrja á næstu (dögum, 0–30)",
+        "Must be between {min} and {max}": "Verður að vera á milli {min} og {max}",
+        "__nextcloud-vue-l10n__": "1",
         "Action": "Aðgerð",
         "Created": "Búið til",
         "Date": "Dagsetning",
@@ -1594,7 +1608,18 @@ OC.L10N.register(
         "_{date} {person}: {hours} hour_::_{date} {person}: {hours} hours_": ["{date} {person}: {hours} klukkustund","{date} {person}: {hours} klukkustundir"],
         "_{date} {person}: {hours} hour at EUR {rate}, EUR {amount}_::_{date} {person}: {hours} hours at EUR {rate}, EUR {amount}_": ["{date} {person}: {hours} klukkustund á EUR {rate}, EUR {amount}","{date} {person}: {hours} klukkustundir á EUR {rate}, EUR {amount}"],
         "Accepted lines": "Samþykktar línur",
-        "Accrual Amount": "Áfallin fjárhæð"
+        "Accrual Amount": "Áfallin fjárhæð",
+        "The return is submitted.": "Skýrslan hefur verið send inn.",
+        "The return is a draft again.": "Skýrslan er aftur drög.",
+        "The confirmation is recorded.": "Staðfestingin er skráð.",
+        "The return is final.": "Skýrslan er endanleg.",
+        "Submit": "Senda inn",
+        "Record confirmation": "Skrá staðfestingu",
+        "Finalize": "Ljúka",
+        "Run the checks and file the return. A failing check or a missing filing connection is named and the return stays a draft.": "Keyrðu prófanirnar og sendu skýrsluna inn. Misheppnuð prófun eða skortur á innsendingartengingu er nefnd og skýrslan verður áfram drög.",
+        "Make the submitted return a draft again and rebuild its lines from the books.": "Gerðu innsendu skýrsluna aftur að drögum og byggðu línur hennar upp á nýtt úr bókhaldinu.",
+        "Record that the Belastingdienst confirmed receipt.": "Skráðu að Belastingdienst hafi staðfest móttöku.",
+        "Make the confirmed return final; it can no longer be changed.": "Gerðu staðfestu skýrsluna endanlega; þá er ekki lengur hægt að breyta henni."
     },
     "nplurals=2; plural=(n != 1);"
 )

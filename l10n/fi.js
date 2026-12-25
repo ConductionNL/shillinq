@@ -1,6 +1,20 @@
 OC.L10N.register(
     "shillinq",
     {
+        "Date field for the period": "Jakson päivämääräkenttä",
+        "None: the widget does not follow the period": "Ei mitään: pienoisohjelma ei seuraa jaksoa",
+        "Report a bug": "Ilmoita virheestä",
+        "Edit": "Muokkaa",
+        "Copy": "Kopioi",
+        "The administrator has not set a start date field.": "Ylläpitäjä ei ole määrittänyt aloituspäivän kenttää.",
+        "Starts {weekday}": "Aloittaa {weekday}",
+        "Selection": "Valinta",
+        "People by filter": "Henkilöt suodattimen mukaan",
+        "New colleagues": "Uudet kollegat",
+        "Started in the last (days, 1–90)": "Aloittaneet viimeisten (päivää, 1–90) aikana",
+        "Starts within (days, 0–30)": "Aloittavat seuraavien (päivää, 0–30) aikana",
+        "Must be between {min} and {max}": "On oltava välillä {min}–{max}",
+        "__nextcloud-vue-l10n__": "1",
         "Action": "Toiminto",
         "Created": "Luotu",
         "Date": "Päivämäärä",
@@ -1594,7 +1608,18 @@ OC.L10N.register(
         "_{date} {person}: {hours} hour_::_{date} {person}: {hours} hours_": ["{date} {person}: {hours} tunti","{date} {person}: {hours} tuntia"],
         "_{date} {person}: {hours} hour at EUR {rate}, EUR {amount}_::_{date} {person}: {hours} hours at EUR {rate}, EUR {amount}_": ["{date} {person}: {hours} tunti hintaan EUR {rate}, EUR {amount}","{date} {person}: {hours} tuntia hintaan EUR {rate}, EUR {amount}"],
         "Accepted lines": "Hyväksytyt rivit",
-        "Accrual Amount": "Jaksotettu summa"
+        "Accrual Amount": "Jaksotettu summa",
+        "The return is submitted.": "Ilmoitus on lähetetty.",
+        "The return is a draft again.": "Ilmoitus on taas luonnos.",
+        "The confirmation is recorded.": "Vahvistus on kirjattu.",
+        "The return is final.": "Ilmoitus on lopullinen.",
+        "Submit": "Lähetä",
+        "Record confirmation": "Kirjaa vahvistus",
+        "Finalize": "Viimeistele",
+        "Run the checks and file the return. A failing check or a missing filing connection is named and the return stays a draft.": "Suorita tarkistukset ja lähetä ilmoitus. Epäonnistunut tarkistus tai puuttuva lähetysyhteys mainitaan, ja ilmoitus pysyy luonnoksena.",
+        "Make the submitted return a draft again and rebuild its lines from the books.": "Palauta lähetetty ilmoitus luonnokseksi ja muodosta sen rivit uudelleen kirjanpidosta.",
+        "Record that the Belastingdienst confirmed receipt.": "Kirjaa, että Belastingdienst on vahvistanut vastaanoton.",
+        "Make the confirmed return final; it can no longer be changed.": "Tee vahvistetusta ilmoituksesta lopullinen; sitä ei voi enää muuttaa."
     },
     "nplurals=2; plural=(n != 1);"
 )

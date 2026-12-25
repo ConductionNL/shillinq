@@ -31,7 +31,7 @@
 					{"key": "awfRate", "label": "AWF", "sortable": true},
 					{"key": "zvwRate", "label": "ZVW", "sortable": true}
 				],
-				"defaultSort": "name",
+				"defaultSort": [{"field": "name", "order": "asc"}],
 				"detailRoute": "WerkgeverDetail"
 			}
 		},
@@ -203,7 +203,7 @@
 					{"key": "contractType", "label": "Contract", "sortable": true},
 					{"key": "is_dga", "label": "DGA", "sortable": true}
 				],
-				"defaultSort": "lastName",
+				"defaultSort": [{"field": "lastName", "order": "asc"}],
 				"detailRoute": "WerknemerDetail"
 			}
 		},
@@ -377,7 +377,7 @@
 					{"key": "status", "label": "Status", "sortable": true},
 					{"key": "totalGrossPay", "label": "Total gross", "sortable": true}
 				],
-				"defaultSort": "periodNr",
+				"defaultSort": [{"field": "periodNr", "order": "asc"}],
 				"detailRoute": "LoonperiodeDetail"
 			}
 		},
@@ -569,7 +569,7 @@
 					{"key": "payrollTax", "label": "Payroll tax", "sortable": true},
 					{"key": "netPaid", "label": "Net", "sortable": true}
 				],
-				"defaultSort": "employeeId",
+				"defaultSort": [{"field": "employeeId", "order": "asc"}],
 				"detailRoute": "LoonstrookDetail"
 			}
 		},
@@ -674,7 +674,7 @@
 					{"key": "totalRemittance", "label": "Total remittance", "sortable": true},
 					{"key": "status", "label": "Status", "sortable": true}
 				],
-				"defaultSort": "periodId",
+				"defaultSort": [{"field": "periodId", "order": "asc"}],
 				"detailRoute": "LHAfdrachtDetail"
 			}
 		},
@@ -787,7 +787,7 @@
 					{"key": "date", "label": "Date", "sortable": true},
 					{"key": "balanced", "label": "Balanced", "sortable": true}
 				],
-				"defaultSort": "date",
+				"defaultSort": [{"field": "date", "order": "asc"}],
 				"detailRoute": "LoonjournaalpostDetail"
 			}
 		},

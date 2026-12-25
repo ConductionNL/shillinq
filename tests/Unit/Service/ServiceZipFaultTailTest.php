@@ -278,7 +278,7 @@ final class ServiceZipFaultTailTest extends TestCase {
 		// "<tmp>/<package>.zip" is a directory: open fails.
 		mkdir($this->dir . '.zip');
 		try {
-			$writeZip->invoke($service, $package, [], [], '', $bundle);
+			$writeZip->invoke($service, ['packageId' => $package, 'manifest' => [], 'ledger' => [], 'summaryHtml' => ''], $bundle);
 		} catch (RuntimeException $e) {
 			$messages[] = $e->getMessage();
 		} finally {
@@ -288,7 +288,11 @@ final class ServiceZipFaultTailTest extends TestCase {
 		// "<tmp>/<package>/missing/x.zip" opens, but close cannot create the file.
 		set_error_handler(static fn (): bool => true, E_WARNING);
 		try {
-			$writeZip->invoke($service, $package . '/missing/x', [], [], '', $bundle);
+			$writeZip->invoke(
+				$service,
+				['packageId' => $package . '/missing/x', 'manifest' => [], 'ledger' => [], 'summaryHtml' => ''],
+				$bundle
+			);
 		} catch (RuntimeException $e) {
 			$messages[] = $e->getMessage();
 		} finally {

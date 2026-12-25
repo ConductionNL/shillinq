@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Shillinq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -42,14 +42,17 @@ export function catalogueIds(body: Record<string, unknown>): string[] {
  * @param request An authenticated request context.
  * @return The leaf ids, panels included.
  */
-export async function capabilityLeafIds(request: APIRequestContext): Promise<string[]> {
+export async function capabilityLeafIds(
+	request: APIRequestContext,
+): Promise<string[]> {
 	const response = await request.get(CAPABILITIES, { headers: OCS_HEADERS })
 	if (response.ok() === false) {
 		throw new Error(`capabilities answered ${response.status()}`)
 	}
 
 	const body = await response.json()
-	const leaves = (body?.ocs?.data?.capabilities?.openregister?.integrations?.leaves ?? []) as Array<Record<string, unknown>>
+	const leaves = (body?.ocs?.data?.capabilities?.openregister?.integrations?.leaves
+		?? []) as Array<Record<string, unknown>>
 
 	return leaves.map((leaf) => String(leaf.id ?? ''))
 }
@@ -64,6 +67,9 @@ export async function capabilityLeafIds(request: APIRequestContext): Promise<str
  * @param leafId The leaf.
  * @return The path.
  */
-export function leafRoute(host: { register: string, schema: string, objectId: string }, leafId: string): string {
+export function leafRoute(
+	host: { register: string; schema: string; objectId: string },
+	leafId: string,
+): string {
 	return `/index.php/apps/openregister/api/objects/${host.register}/${host.schema}/${host.objectId}/integrations/${leafId}`
 }

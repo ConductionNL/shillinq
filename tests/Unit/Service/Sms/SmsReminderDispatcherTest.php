@@ -310,4 +310,24 @@ final class SmsReminderDispatcherTest extends TestCase {
 
 	}//end testEveryOutcomeCarriesItsReason()
 
+	/**
+	 * Scenario "Render SMS with booking variables": the spec's template and
+	 * booking render to the spec's text and that text is what the provider gets.
+	 *
+	 * @return void
+	 */
+	public function testTheSpecTemplateIsRenderedAndHandedToTheProvider(): void {
+		$channel = $this->channel();
+		$channel['messageTemplate'] = 'Hallo {{customerName}}, boeking {{bookingRef}} op {{bookingDate}} om {{bookingTime}}';
+
+		$result = $this->dispatcher->dispatch(
+			$channel,
+			['phone' => '0612345678', 'smsOptOut' => false],
+			['customerName' => 'Jan Jansen', 'bookingRef' => 'BK001', 'bookingDate' => '21 mei', 'bookingTime' => '14:30']
+		);
+
+		self::assertTrue(condition: $result->isDelivered());
+		self::assertSame(expected: 'Hallo Jan Jansen, boeking BK001 op 21 mei om 14:30', actual: $this->lastSend['body']);
+
+	}//end testTheSpecTemplateIsRenderedAndHandedToTheProvider()
 }//end class

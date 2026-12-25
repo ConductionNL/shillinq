@@ -4,7 +4,7 @@
 		"spdx-copyright": "2026 Conduction B.V.",
 		"change": "bookkeeping-vat-btw-filing",
 		"adr": "ADR-037 modular manifest fragment — never edit src/manifest.json",
-		"description": "Tier-3 BTW-aangifte UI: two top-level navigation entries (VAT Returns, VAT Reports), an index + detail page for VATReturn, and a dashboard page for the report overview. Index columns reflect the return summary; detail shows declarations + lines + the lifecycle action buttons (Submit, Rebase) driven by VATReturn.statusCode."
+		"description": "Tier-3 BTW-aangifte UI: two top-level navigation entries (VAT Returns, VAT Reports), an index + detail page for VATReturn, and a dashboard page for the report overview. Index columns reflect the return summary; detail shows declarations + lines + the lifecycle action buttons (Submit, Reopen, Record confirmation, Finalize): OpenRegister transitions offered by its available actions, Reopen through the rebase route."
 	},
 	"menu": [
 		{
@@ -47,7 +47,7 @@
 					{"key": "regime", "label": "Regime", "type": "select", "options": ["standard", "kor", "reverse-charge"]},
 					{"key": "statusCode", "label": "Status", "type": "select", "options": ["draft", "submitted", "verified", "filed"]}
 				],
-				"defaultSort": "periodYear",
+				"defaultSort": [{"field": "periodYear", "order": "asc"}],
 				"detailRoute": "VATReturnDetail",
 				"headerActions": [
 					{"id": "prepare-vat-return", "label": "Prepare return", "icon": "PercentOutline", "handler": "openPrepareVatReturn", "description": "Add up the booked ledger lines of a period per box and save them as a draft return."}
@@ -283,11 +283,11 @@
 						]
 					}
 				],
-				"actions": [
-					{"id": "submit", "label": "Submit", "type": "lifecycle", "transition": "submit", "enabledWhen": "statusCode === 'draft'"},
-					{"id": "rebase", "label": "Reopen", "type": "lifecycle", "transition": "rebase", "enabledWhen": "statusCode === 'submitted'"},
-					{"id": "verify", "label": "Record confirmation", "type": "lifecycle", "transition": "verify", "enabledWhen": "statusCode === 'submitted'"},
-					{"id": "file", "label": "Finalize", "type": "lifecycle", "transition": "file", "enabledWhen": "statusCode === 'verified'"},
+				"headerActions": [
+					{"id": "submit", "label": "Submit", "type": "transition", "transition": "submit", "icon": "Send", "successMessage": "The return is submitted.", "description": "Run the checks and file the return. A failing check or a missing filing connection is named and the return stays a draft."},
+					{"id": "rebase", "label": "Reopen", "type": "api-call", "url": "/apps/shillinq/api/vat-returns/@objectId/rebase", "method": "POST", "icon": "UndoVariant", "visibleWhen": {"field": "statusCode", "op": "eq", "value": "submitted"}, "successMessage": "The return is a draft again.", "errorMessage": "Unable to rebase VAT return", "description": "Make the submitted return a draft again and rebuild its lines from the books."},
+					{"id": "verify", "label": "Record confirmation", "type": "transition", "transition": "verify", "icon": "CheckCircleOutline", "successMessage": "The confirmation is recorded.", "description": "Record that the Belastingdienst confirmed receipt."},
+					{"id": "file", "label": "Finalize", "type": "transition", "transition": "file", "icon": "LockOutline", "successMessage": "The return is final.", "description": "Make the confirmed return final; it can no longer be changed."},
 					{"id": "check-corrections", "label": "Check for corrections", "type": "handler", "handler": "checkVatReturnForCorrections", "icon": "FileSearchOutline", "visibleWhen": {"field": "statusCode", "op": "in", "value": ["submitted", "verified", "filed"]}, "description": "Compare this filed return with the books. When they differ, a correction is written to the corrections page."}
 				],
 				"bodyWidgets": [
@@ -312,7 +312,8 @@
 					}
 				],
 				"auditTrail": true,
-				"sidebarProps": {
+				"sidebar": {
+					"enabled": true,
 					"tabs": [
 						{"id": "checks", "label": "Checks", "icon": "ShieldCheckOutline", "order": 70, "widgets": [
 							{"type": "VatReturnChecksPanel"}

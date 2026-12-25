@@ -55,10 +55,9 @@ trait AdministrationScopedListing {
 	 * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-12
 	 */
 	private function scopedRows(string $schema, array $filter): array {
-		$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
 		$rows = [];
 		foreach ($this->context->accessibleAdministrationIds() as $administrationId) {
-			$found = $objectService
+			$found = $this->objectService
 				->setRegister(register: 'shillinq')
 				->setSchema(schema: $schema)
 				->findAll(['filters' => $filter + ['administrationId' => $administrationId]]);

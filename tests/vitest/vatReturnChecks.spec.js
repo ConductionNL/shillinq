@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * Copyright (C) 2026 Conduction B.V.
  *
@@ -47,7 +47,7 @@ describe('Checks tab on a BTW return', () => {
 
 	it('is a sidebar tab on the return page that renders a registered widget', () => {
 		const detail = fragment.pages.find((p) => p.id === 'VATReturnDetail')
-		const tab = detail.config.sidebarProps.tabs.find((x) => x.id === 'checks')
+		const tab = detail.config.sidebar.tabs.find((x) => x.id === 'checks')
 		expect(tab).toBeDefined()
 		expect(tab.label).toBe('Checks')
 		expect(tab.widgets[0].type).toBe('VatReturnChecksPanel')

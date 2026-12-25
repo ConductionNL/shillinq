@@ -15139,8 +15139,8 @@
             "divergenceDetails": [
                 {
                     "field": "multi_po",
-                    "expected": 1,
-                    "actual": 2
+                    "expected": "1",
+                    "actual": "2"
                 }
             ],
             "costCenter": "INV-CC",
@@ -15210,8 +15210,8 @@
                     "divergenceDetails": [
                         {
                             "field": "multi_po",
-                            "expected": 1,
-                            "actual": 2
+                            "expected": "1",
+                            "actual": "2"
                         }
                     ],
                     "costCenter": "INV-CC",

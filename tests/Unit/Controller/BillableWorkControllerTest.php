@@ -85,7 +85,7 @@ final class BillableWorkControllerTest extends TestCase {
 	public function testTheActiveAdministrationsWorkIsListed(): void {
 		$listed = ['hours' => ['available' => true, 'reason' => '', 'entries' => []], 'expenses' => [['id' => 'r-train']]];
 		$this->work->expects($this->once())->method('billableWork')
-			->with('adm-1', 'anker', 'p-kade', '2026-10-01', '2026-10-31', 'rc-2026')
+			->with('adm-1', 'anker', ['projectId' => 'p-kade', 'from' => '2026-10-01', 'to' => '2026-10-31', 'rateCardId' => 'rc-2026'])
 			->willReturn($listed);
 
 		$response = $this->controller(params: ['customerId' => ' anker ', 'projectId' => 'p-kade', 'from' => '2026-10-01', 'to' => '2026-10-31', 'rateCardId' => 'rc-2026'])->index();

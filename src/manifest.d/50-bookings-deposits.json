@@ -49,7 +49,7 @@
 						]
 					}
 				],
-				"defaultSort": "dueDate",
+				"defaultSort": [{"field": "dueDate", "order": "asc"}],
 				"detailRoute": "DepositDetail"
 			}
 		},

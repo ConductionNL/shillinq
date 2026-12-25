@@ -379,7 +379,11 @@ export default {
 			}
 			this.dropDraft(key)
 			if (amount === current.months[col]) return
-			await this.storeCell(row, { month: col + 1, amount, expected: current.months[col] })
+			await this.storeCell(row, {
+				month: col + 1,
+				amount,
+				expected: current.months[col],
+			})
 		},
 
 		/**
@@ -403,7 +407,11 @@ export default {
 		async storeCell(row, change) {
 			const current = this.rows[row]
 			try {
-				const saved = await saveBudgetCell({ ...this.budgetScope(), ledgerGroupId: current.ledgerGroupId, ...change })
+				const saved = await saveBudgetCell({
+					...this.budgetScope(),
+					ledgerGroupId: current.ledgerGroupId,
+					...change,
+				})
 				this.rows.splice(row, 1, { ...current, ...saved })
 				this.message = ''
 			} catch (error) {
@@ -483,7 +491,12 @@ export default {
 		async storeSpread(row, yearly) {
 			const current = this.rows[row]
 			try {
-				const saved = await spreadBudgetRow({ ...this.budgetScope(), ledgerGroupId: current.ledgerGroupId, yearly, expected: current.months })
+				const saved = await spreadBudgetRow({
+					...this.budgetScope(),
+					ledgerGroupId: current.ledgerGroupId,
+					yearly,
+					expected: current.months,
+				})
 				this.rows.splice(row, 1, { ...current, ...saved })
 				this.spreadRow = null
 				this.message = ''

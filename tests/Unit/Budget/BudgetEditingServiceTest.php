@@ -63,7 +63,7 @@ final class BudgetEditingServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testTypingACellCreatesAManualLine(): void {
-		$row = $this->service()->saveCell('adm-voorbeeld', $this->ids['budget-2026'], $this->ids['lg-lasten'], 1, 20600000, 0);
+		$row = $this->service()->saveCell(['administrationId' => 'adm-voorbeeld', 'annualBudgetId' => $this->ids['budget-2026'], 'ledgerGroupId' => $this->ids['lg-lasten']], ['month' => 1, 'amount' => 20600000, 'expected' => 0]);
 
 		$this->assertSame(20600000, $row['months'][0]);
 		$created = array_values(array_filter($this->all('BudgetLine'), fn (array $l): bool => $l['ledgerGroupId'] === $this->ids['lg-lasten']));
@@ -78,7 +78,7 @@ final class BudgetEditingServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testTypingOverAStoredMonth(): void {
-		$this->service()->saveCell('adm-voorbeeld', $this->ids['budget-2026'], $this->ids['lg-personeel'], 1, 20600000, 20000000);
+		$this->service()->saveCell(['administrationId' => 'adm-voorbeeld', 'annualBudgetId' => $this->ids['budget-2026'], 'ledgerGroupId' => $this->ids['lg-personeel']], ['month' => 1, 'amount' => 20600000, 'expected' => 20000000]);
 
 		$line = $this->store->setSchema('BudgetLine')->find($this->ids['line-pers'])->getObject();
 		$this->assertSame(20600000, $line['month01Amount']);
@@ -93,7 +93,7 @@ final class BudgetEditingServiceTest extends TestCase {
 	 */
 	public function testAStaleSaveIsRefused(): void {
 		try {
-			$this->service()->saveCell('adm-voorbeeld', $this->ids['budget-2026'], $this->ids['lg-personeel'], 1, 1, 19000000);
+			$this->service()->saveCell(['administrationId' => 'adm-voorbeeld', 'annualBudgetId' => $this->ids['budget-2026'], 'ledgerGroupId' => $this->ids['lg-personeel']], ['month' => 1, 'amount' => 1, 'expected' => 19000000]);
 			$this->fail('A stale save was accepted.');
 		} catch (BudgetEditRefusedException $e) {
 			$this->assertSame('Someone else changed this amount to EUR 200.000,00. The cell now shows their value.', $e->getMessage());
@@ -109,7 +109,7 @@ final class BudgetEditingServiceTest extends TestCase {
 	 */
 	public function testDerivedRowsAndClosedBudgetsAreRefused(): void {
 		$this->expectExceptionMessage('This row comes from projected and cannot be typed over.');
-		$this->service()->saveCell('adm-voorbeeld', $this->ids['budget-2026'], $this->ids['lg-afschr'], 1, 1, 500000);
+		$this->service()->saveCell(['administrationId' => 'adm-voorbeeld', 'annualBudgetId' => $this->ids['budget-2026'], 'ledgerGroupId' => $this->ids['lg-afschr']], ['month' => 1, 'amount' => 1, 'expected' => 500000]);
 	}//end testDerivedRowsAndClosedBudgetsAreRefused()
 
 	/**
@@ -122,7 +122,7 @@ final class BudgetEditingServiceTest extends TestCase {
 
 		$this->assertFalse($this->service()->lines('adm-voorbeeld', $this->ids['budget-2026'])['rows'][1]['editable']);
 		$this->expectExceptionMessage('This budget is closed. Its amounts can no longer change.');
-		$this->service()->saveCell('adm-voorbeeld', $this->ids['budget-2026'], $this->ids['lg-personeel'], 1, 1, 20000000);
+		$this->service()->saveCell(['administrationId' => 'adm-voorbeeld', 'annualBudgetId' => $this->ids['budget-2026'], 'ledgerGroupId' => $this->ids['lg-personeel']], ['month' => 1, 'amount' => 1, 'expected' => 20000000]);
 	}//end testAClosedBudgetIsRefused()
 
 	/**
@@ -141,14 +141,14 @@ final class BudgetEditingServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testSpreadingAYear(): void {
-		$row = $this->service()->spread('adm-voorbeeld', $this->ids['budget-2026'], $this->ids['lg-personeel'], 247200000, array_fill(0, 12, 20000000));
+		$row = $this->service()->spread(['administrationId' => 'adm-voorbeeld', 'annualBudgetId' => $this->ids['budget-2026'], 'ledgerGroupId' => $this->ids['lg-personeel']], 247200000, array_fill(0, 12, 20000000));
 
 		$this->assertSame(array_fill(0, 12, 20600000), $row['months']);
 		$this->assertSame(array_merge(array_fill(0, 11, 8), [12]), BudgetEditingService::spreadAmounts(100));
 		$this->assertSame(100, array_sum(BudgetEditingService::spreadAmounts(100)));
 
 		$this->expectExceptionMessage('Someone else changed this row. It now shows their values.');
-		$this->service()->spread('adm-voorbeeld', $this->ids['budget-2026'], $this->ids['lg-personeel'], 1200, array_fill(0, 12, 20000000));
+		$this->service()->spread(['administrationId' => 'adm-voorbeeld', 'annualBudgetId' => $this->ids['budget-2026'], 'ledgerGroupId' => $this->ids['lg-personeel']], 1200, array_fill(0, 12, 20000000));
 	}//end testSpreadingAYear()
 
 	/**

@@ -18,6 +18,11 @@ use PHPUnit\Framework\TestCase;
  * and GASB public-sector checks.
  *
  * @covers \OCA\Shillinq\Standards\Checks\PublicSectorIpsasGasbChecks
+ * @covers \OCA\Shillinq\Standards\Checks\IpsasConditions
+ * @covers \OCA\Shillinq\Standards\Checks\GasbConditions
+ * @covers \OCA\Shillinq\Standards\Checks\PublicSectorRows
+ * @covers \OCA\Shillinq\Standards\Checks\StatementFields
+ * @uses \OCA\Shillinq\Standards\Checks\CheckFields
  *
  * @spec openspec/specs/bookkeeping-rule-engine/spec.md
  */

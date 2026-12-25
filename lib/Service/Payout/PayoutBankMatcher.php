@@ -80,29 +80,14 @@ class PayoutBankMatcher {
 	 * @spec openspec/changes/archive/2026-11-24-receivables-provider-payouts/tasks.md#task-2.5
 	 */
 	public function find(array $line): ?array {
-		$cents = Cents::of(amount: ($line['amount'] ?? 0));
-		$text = mb_strtolower(
-			implode(' ', [(string)($line['remittanceInfo'] ?? ''), (string)($line['endToEndRef'] ?? ''), (string)($line['reference'] ?? '')])
-		);
+		$cents = Cents::fromEuros(amount: ($line['amount'] ?? 0));
+		$text  = $this->searchText(line: $line);
 		if ($cents <= 0 || trim($text) === '') {
 			return null;
 		}
 
-		$administrationId = trim((string)($line['administrationId'] ?? ''));
-		$found = [];
-		foreach ($this->bookedPayouts() as $payout) {
-			if (Cents::of(amount: ($payout['amountNet'] ?? 0)) !== $cents) {
-				continue;
-			}
-
-			if ($administrationId !== '' && trim((string)($payout['administrationId'] ?? '')) !== $administrationId) {
-				continue;
-			}
-
-			if ($this->quotes(text: $text, reference: (string)($payout['settlementReference'] ?? '')) === true) {
-				$found[] = $payout;
-			}
-		}
+		$query = ['cents' => $cents, 'text' => $text, 'administrationId' => trim((string)($line['administrationId'] ?? ''))];
+		$found = $this->candidates(query: $query);
 
 		// Two payouts with the same net and reference cannot be told apart: leave the line to the bookkeeper.
 		if (count($found) !== 1) {
@@ -111,6 +96,62 @@ class PayoutBankMatcher {
 
 		return $found[0];
 	}//end find()
+
+	/**
+	 * The lower-cased text of a bank line a settlement reference may be quoted in.
+	 *
+	 * @param array<string, mixed> $line The bank statement line.
+	 *
+	 * @return string
+	 */
+	private function searchText(array $line): string {
+		$parts = [(string)($line['remittanceInfo'] ?? ''), (string)($line['endToEndRef'] ?? ''), (string)($line['reference'] ?? '')];
+		return mb_strtolower(implode(' ', $parts));
+	}//end searchText()
+
+	/**
+	 * The booked payouts a bank line may have brought in.
+	 *
+	 * @param array<string, mixed> $query The line's `cents`, its lower-cased `text` and its `administrationId` (or '').
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private function candidates(array $query): array {
+		$found = [];
+		foreach ($this->bookedPayouts() as $payout) {
+			if ($this->matches(payout: $payout, query: $query) === true) {
+				$found[] = $payout;
+			}
+		}
+
+		return $found;
+	}//end candidates()
+
+	/**
+	 * Whether a payout has the line's net amount, the line's administration and a reference the line quotes.
+	 *
+	 * @param array<string, mixed> $payout The payout.
+	 * @param array<string, mixed> $query  The line's `cents`, `text` and `administrationId`.
+	 *
+	 * @return bool
+	 */
+	private function matches(array $payout, array $query): bool {
+		return Cents::fromEuros(amount: ($payout['amountNet'] ?? 0)) === $query['cents']
+			&& $this->isOfAdministration(payout: $payout, administrationId: $query['administrationId']) === true
+			&& $this->quotes(text: $query['text'], reference: (string)($payout['settlementReference'] ?? '')) === true;
+	}//end matches()
+
+	/**
+	 * Whether a payout is the administration's; any payout is when the line names none.
+	 *
+	 * @param array<string, mixed> $payout           The payout.
+	 * @param string               $administrationId The line's administration, or ''.
+	 *
+	 * @return bool
+	 */
+	private function isOfAdministration(array $payout, string $administrationId): bool {
+		return $administrationId === '' || trim((string)($payout['administrationId'] ?? '')) === $administrationId;
+	}//end isOfAdministration()
 
 	/**
 	 * Match a new bank line to its payout, if it brought one in.

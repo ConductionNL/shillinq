@@ -80,10 +80,7 @@ class RelationRecords {
 		$rows   = [];
 		$offset = 0;
 		do {
-			$page = $this->objectService
-				->setRegister($this->settings->getRegisterSlug())
-				->setSchema($schema)
-				->findAll(['limit' => self::PAGE_SIZE, 'offset' => $offset, 'filters' => $filters]);
+			$page = $this->page(schema: $schema, filters: $filters, offset: $offset);
 			foreach ($page as $row) {
 				$rows[] = $this->payload(row: $row);
 			}
@@ -95,6 +92,22 @@ class RelationRecords {
 		return $rows;
 
 	}//end rows()
+
+	/**
+	 * One page of a schema's objects.
+	 *
+	 * @param string               $schema  The schema slug.
+	 * @param array<string, mixed> $filters The equality filters.
+	 * @param int                  $offset  The first object of the page.
+	 *
+	 * @return array<int, mixed> The page.
+	 */
+	private function page(string $schema, array $filters, int $offset): array {
+		return $this->objectService
+			->setRegister($this->settings->getRegisterSlug())
+			->setSchema($schema)
+			->findAll(['limit' => self::PAGE_SIZE, 'offset' => $offset, 'filters' => $filters]);
+	}//end page()
 
 	/**
 	 * One row of a schema, only when it belongs to the administration.

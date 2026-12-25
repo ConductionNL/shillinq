@@ -31,7 +31,7 @@ PHP layer (per ADR-022 — consume OR's register abstraction rather
 than write a parallel dimension table).
 
 #### Scenario: Reviewer confirms no parallel dimension table
-@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
+@e2e exclude a static register/schema or code-shape rule with no runtime behaviour in the page
 
 - **GIVEN** the shillinq codebase
 - **WHEN** scanned for `lib/Db/` Mapper classes naming
@@ -137,7 +137,7 @@ an OR `ScheduledWorkflow` evaluates the rule on its cadence (per
 ADR-031). No PHP `AllocationService.allocate()` ever runs the rule.
 
 #### Scenario: Reviewer confirms no allocation service
-@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
+@e2e exclude a static register/schema or code-shape rule with no runtime behaviour in the page
 
 - **GIVEN** the shillinq codebase
 - **WHEN** scanned for `lib/Service/` classes with method names
@@ -261,7 +261,6 @@ on the posting date. The refusal SHALL name the restriction's reason.
 
 
 #### Scenario: A bookkeeper books a sports subsidy on the wrong cost centre
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - GIVEN the active restriction for 4600, KP-100 and P-2026-014
 - WHEN a bookkeeper posts a journal entry with a line on 4600 for cost centre KP-100 and project P-2026-014
@@ -315,3 +314,103 @@ period, the revenue, the costs and the result.
 - GIVEN a manager on the segment P&L dashboard with segment type cost centre and period September 2026
 - WHEN the table loads
 - THEN the row for KP-300 Sociaal Domein shows revenue EUR 40,000, costs EUR 28,000 and result EUR 12,000
+
+### Requirement: REQ-ADIM-001 — The system SHALL provide ONE canonical analytical-dimension register discriminated by a `dimensionType` enum
+
+Cost centers, cost objects, custom dimensions and projects MUST all be
+`AnalyticalDimension` objects (register fragment
+`bookkeeping-cost-centers-dimensions.json`), told apart by `dimensionType`:
+`cost-center`, `cost-object`, `custom` or `project`. `CostCenter` and
+`KostenDrager` are no longer declared. `code` MUST be unique per
+`(administrationId, dimensionType)`.
+
+#### Scenario: A cost object is a dimension
+
+- GIVEN a bookkeeper who adds kostendrager "Product A"
+- WHEN it is saved
+- THEN it is an `AnalyticalDimension` with `dimensionType: cost-object`
+
+### Requirement: REQ-ADIM-002 — The unified register SHALL preserve Dutch cost-accounting semantics as values of `dimensionType`, not as separate registers
+
+Kostenplaats MUST be `cost-center` (with budget, `spentToDate`,
+`allocatedBudget`, `organizationId`, `responsibleUser`,
+`enterpriseActivity`), kostendrager MUST be `cost-object` (hierarchy
+without budget), and an operator-defined dimension MUST be `custom` (with
+`dataType`, `isHierarchical`, `referenceRegister` / `referenceSchema`).
+The former CostProject fields (`projectNumber`, `startDate`, `endDate`,
+`totalBudget`, `totalEstimatedCosts`, `externalProjectRef`) MUST be
+carried by `project`.
+
+#### Scenario: A custom dimension with a reference list
+
+- GIVEN an operator who adds dimension "Region" with `dataType` reference
+- WHEN it is saved
+- THEN it is a `custom` dimension that names the schema its values come from
+
+### Requirement: REQ-ADIM-003 — Hierarchy SHALL be preserved across all dimension types via the `parentCode` self-relation
+
+`parentCode` MUST point at the `code` of a parent `AnalyticalDimension`
+with the same `dimensionType` and `administrationId`, for every type.
+
+#### Scenario: A sub cost center
+
+- GIVEN cost center `100` "Operations"
+- WHEN cost center `110` is saved with `parentCode: 100`
+- THEN `110` sits under `100` in the hierarchy
+
+### Requirement: REQ-ADIM-004 — Segment-P&L and budget aggregations SHALL be re-homed onto the unified register, scoped by `dimensionType`
+
+`AnalyticalDimension` MUST declare `segmentPnl` (non-eliminated GLLine
+debit/credit per `costCenterCode`, period and account), `segmentPnlByCostObject`
+(the same per `costCarrierCode`, replacing the retired
+`KostenDrager.segmentPnl`) and `spentToDate` (GL debits tagged to a
+cost center, recursive over its descendants, scoped to
+`dimensionType: cost-center`).
+
+#### Scenario: Spend rolls up
+
+- GIVEN cost center `110` under `100`, with 500 posted on `110` and 300 on `100`
+- WHEN `spentToDate` of `100` is read
+- THEN it is 800
+
+### Requirement: REQ-ADIM-005 — The `ondernemingsActiviteit` flag SHALL stay addressable by `VpbBalansLink`
+
+A cost-center dimension MUST carry the ondernemingsactiviteit flag (now
+`enterpriseActivity`; Wet modernisering Vpb-plicht), default false, and
+`VpbBalansLink.costCenterId` MUST reference the `code` of such a
+dimension.
+
+#### Scenario: A Vpb-liable activity
+
+- GIVEN cost center `200` with the enterprise-activity flag set
+- WHEN a `VpbBalansLink` names `200`
+- THEN the Vpb-balans aggregation groups that activity's accounts under `200`
+
+### Requirement: REQ-ADIM-006 — An idempotent migration SHALL fold existing `CostCenter` and `KostenDrager` objects into the unified register before any register is removed
+
+The repair step `OCA\Shillinq\Repair\UnifyAnalyticalDimensions` (in
+`appinfo/info.xml`) MUST copy every `CostCenter` object to
+`AnalyticalDimension` as `cost-center` and every `KostenDrager` object as
+`cost-object`, matching on `(administrationId, code, dimensionType)`. It
+MUST skip records already migrated, leave the source objects in place,
+log and continue on a failing record, and report a missing OpenRegister
+as a warning without blocking the upgrade.
+
+#### Scenario: Running the migration twice
+
+- GIVEN an instance already migrated
+- WHEN the repair step runs again
+- THEN no dimension is created or changed
+
+### Requirement: REQ-ADIM-007 — FK references to dimensions by `code` SHALL remain stable across the migration
+
+The migration MUST copy `code` byte-for-byte, so `GLLine.costCenterCode`,
+`GLLine.costCarrierCode`, `GLLine.dimensions` and
+`VpbBalansLink.costCenterId` keep resolving. A cost center and a cost
+object sharing a `code` in one administration MUST both survive.
+
+#### Scenario: Same code, two types
+
+- GIVEN cost center `A1` and kostendrager `A1` in one administration
+- WHEN they are migrated
+- THEN two dimensions `A1` exist, one `cost-center` and one `cost-object`

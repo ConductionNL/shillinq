@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * Copyright (C) 2026 Conduction B.V.
  *
@@ -41,7 +41,8 @@ const ROOT = path.resolve(__dirname, '../..')
 const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8')
 
 const LIB = 'node_modules/@conduction/nextcloud-vue/dist/esm'
-const { dispatchAction } = await import('@conduction/nextcloud-vue/dist/esm/utils/actionsDispatcher.js')
+const { dispatchAction } =
+	await import('@conduction/nextcloud-vue/dist/esm/utils/actionsDispatcher.js')
 
 /**
  * The navigation's primary action of the bundled manifest.
@@ -79,8 +80,17 @@ function dispatchEntry(action) {
  */
 async function clickOnPurchaseInvoices(action) {
 	const openModal = vi.fn()
-	const route = { name: 'PurchaseInvoices', path: '/purchase-invoices', params: {}, query: {} }
-	const router = { currentRoute: { value: route }, push: vi.fn(), replace: vi.fn() }
+	const route = {
+		name: 'PurchaseInvoices',
+		path: '/purchase-invoices',
+		params: {},
+		query: {},
+	}
+	const router = {
+		currentRoute: { value: route },
+		push: vi.fn(),
+		replace: vi.fn(),
+	}
 	await dispatchAction(action, {
 		router,
 		registry: { InvoiceQuickDraftModal: { kind: 'modal', component: {} } },
@@ -110,7 +120,9 @@ describe('Create invoice in the navigation (REQ-IQD-009)', () => {
 	})
 
 	it('names a modal the registry knows', () => {
-		expect(read('src/registry.js')).toMatch(/InvoiceQuickDraftModal: \{ kind: 'modal', component: InvoiceQuickDraftModal \}/)
+		expect(read('src/registry.js')).toMatch(
+			/InvoiceQuickDraftModal: \{ kind: 'modal', component: InvoiceQuickDraftModal \}/,
+		)
 	})
 
 	it('opens the quick draft over the purchase invoices page and leaves the route as it was', async () => {
@@ -118,7 +130,9 @@ describe('Create invoice in the navigation (REQ-IQD-009)', () => {
 		const { openModal, router, route } = await clickOnPurchaseInvoices(child)
 
 		expect(openModal).toHaveBeenCalledTimes(1)
-		expect(openModal).toHaveBeenCalledWith('InvoiceQuickDraftModal', { open: true })
+		expect(openModal).toHaveBeenCalledWith('InvoiceQuickDraftModal', {
+			open: true,
+		})
 		expect(router.push).not.toHaveBeenCalled()
 		expect(router.replace).not.toHaveBeenCalled()
 		expect(router.currentRoute.value).toBe(route)
@@ -126,14 +140,21 @@ describe('Create invoice in the navigation (REQ-IQD-009)', () => {
 
 	it('builds the entry CnAppNav hands to CnActionButtons with the sub-action kept', () => {
 		const entry = dispatchEntry(primaryAction())
-		expect(entry).toMatchObject({ id: 'new-booking', label: 'New Booking', variant: 'primary', type: 'open-form' })
+		expect(entry).toMatchObject({
+			id: 'new-booking',
+			label: 'New Booking',
+			variant: 'primary',
+			type: 'open-form',
+		})
 		expect(entry.children.map((child) => child.id)).toEqual(['create-invoice'])
 	})
 
 	it('relies on an installed library whose navigation action opens a registered modal outside a page', () => {
 		const nav = read(LIB + '/components/CnAppNav/CnAppNav2.vue.js')
 		expect(nav).toMatch(/primaryDispatchEntry/)
-		const buttons = read(LIB + '/components/CnActionButtons/CnActionButtons2.vue.js')
+		const buttons = read(
+			LIB + '/components/CnActionButtons/CnActionButtons2.vue.js',
+		)
 		expect(buttons).toMatch(/cnOpenModal/)
 		expect(buttons).toMatch(/openModal: typeof this\.cnOpenModal === 'function'/)
 	})

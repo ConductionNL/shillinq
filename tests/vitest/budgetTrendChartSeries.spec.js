@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * Copyright (C) 2026 Conduction B.V.
  *
@@ -31,7 +31,11 @@ const FIXTURE = {
 			},
 			cumulative: { '2027-01': 10000, '2027-02': 10000, '2027-03': 22000 },
 			budgeted: { '2027-01': 9000, '2027-02': 9000, '2027-03': 9000 },
-			budgetedCumulative: { '2027-01': 9000, '2027-02': 18000, '2027-03': 27000 },
+			budgetedCumulative: {
+				'2027-01': 9000,
+				'2027-02': 18000,
+				'2027-03': 27000,
+			},
 		},
 	],
 	ledgerGroups: [],
@@ -73,7 +77,10 @@ function context(props = {}) {
 		...props,
 	}
 	for (const [name, fn] of Object.entries(BudgetTrendChart.computed)) {
-		Object.defineProperty(ctx, name, { get: () => fn.call(ctx), configurable: true })
+		Object.defineProperty(ctx, name, {
+			get: () => fn.call(ctx),
+			configurable: true,
+		})
 	}
 	for (const [name, fn] of Object.entries(BudgetTrendChart.methods)) {
 		ctx[name] = fn.bind(ctx)
@@ -127,10 +134,16 @@ describe('BudgetTrendChart options', () => {
 
 	it('reads an unprojectable projected tooltip as "Cannot project yet", else euro cents or a dash', () => {
 		const formatter = context().chartOptions.tooltip.y.formatter
-		expect(formatter(0, { seriesIndex: 1, dataPointIndex: 1 })).toBe('Cannot project yet')
-		expect(formatter(100, { seriesIndex: 0, dataPointIndex: 0 })).toBe(formatEurCents(10000))
+		expect(formatter(0, { seriesIndex: 1, dataPointIndex: 1 })).toBe(
+			'Cannot project yet',
+		)
+		expect(formatter(100, { seriesIndex: 0, dataPointIndex: 0 })).toBe(
+			formatEurCents(10000),
+		)
 		expect(formatter(null, { seriesIndex: 0, dataPointIndex: 0 })).toBe('—')
-		expect(formatter(120, { seriesIndex: 1, dataPointIndex: 2 })).toBe(formatEurCents(12000))
+		expect(formatter(120, { seriesIndex: 1, dataPointIndex: 2 })).toBe(
+			formatEurCents(12000),
+		)
 	})
 
 	it('annotates each unprojectable month with a dash marker', () => {

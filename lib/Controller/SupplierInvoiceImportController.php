@@ -46,7 +46,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Controller;
 
-use OCA\Shillinq\Support\Cents;
+use OCA\Shillinq\Support\InvoiceUploadText;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
@@ -168,6 +168,36 @@ class SupplierInvoiceImportController extends Controller {
 			return new JSONResponse(['error' => 'Not logged in'], Http::STATUS_UNAUTHORIZED);
 		}
 
+		$refusal = $this->discardRefusal(id: $id, userId: $user->getUID());
+		if ($refusal !== null) {
+			return $refusal;
+		}
+
+		try {
+			$this->objectService->deleteObject(
+				deletion: new ObjectDeletion(
+					uuid: $id,
+					target: new ObjectFindTarget(register: self::REGISTER_SLUG, schema: self::SUPPLIER_INVOICE_SCHEMA)
+				)
+			);
+		} catch (\Throwable $e) {
+			$this->logger->error('SupplierInvoiceImportController.discard failed: ' . $e->getMessage());
+			return new JSONResponse(['error' => 'The import could not be discarded.'], Http::STATUS_INTERNAL_SERVER_ERROR);
+		}
+
+		return new JSONResponse([], Http::STATUS_NO_CONTENT);
+
+	}//end discard()
+
+	/**
+	 * The refusal for discarding this import, or null when the person may discard it.
+	 *
+	 * @param string $id     The supplier invoice id.
+	 * @param string $userId The signed-in user's UID.
+	 *
+	 * @return JSONResponse|null 404 for an unknown invoice, 409 for one that is not the person's own unconfirmed import.
+	 */
+	private function discardRefusal(string $id, string $userId): ?JSONResponse {
 		try {
 			$entity = ObjectIdentifier::findScopedOrThrow(
 				scoped: $this->objectService->setRegister(self::REGISTER_SLUG)->setSchema(self::SUPPLIER_INVOICE_SCHEMA),
@@ -187,26 +217,13 @@ class SupplierInvoiceImportController extends Controller {
 		$owner = (string)($entity->getOwner() ?? '');
 		if (($invoice['extractionStatus'] ?? '') !== ExtractionPrefillService::STATUS_PENDING_REVIEW
 			|| $owner === ''
-			|| $owner !== $user->getUID()
+			|| $owner !== $userId
 		) {
 			return new JSONResponse(['error' => 'Only your own unconfirmed import can be discarded.'], Http::STATUS_CONFLICT);
 		}
 
-		try {
-			$this->objectService->deleteObject(
-				deletion: new ObjectDeletion(
-					uuid: $id,
-					target: new ObjectFindTarget(register: self::REGISTER_SLUG, schema: self::SUPPLIER_INVOICE_SCHEMA)
-				)
-			);
-		} catch (\Throwable $e) {
-			$this->logger->error('SupplierInvoiceImportController.discard failed: ' . $e->getMessage());
-			return new JSONResponse(['error' => 'The import could not be discarded.'], Http::STATUS_INTERNAL_SERVER_ERROR);
-		}
-
-		return new JSONResponse([], Http::STATUS_NO_CONTENT);
-
-	}//end discard()
+		return null;
+	}//end discardRefusal()
 
 	/**
 	 * Read the upload and import it by its format; empty contents are a 422.
@@ -314,7 +331,7 @@ class SupplierInvoiceImportController extends Controller {
 			return new JSONResponse(['error' => 'Administration not found'], Http::STATUS_FORBIDDEN);
 		}
 
-		$rows = $this->parseCsv($csv);
+		$rows = InvoiceUploadText::csvRows(csv: $csv);
 		if ($rows === []) {
 			return new JSONResponse(['error' => 'CSV did not contain any data rows'], Http::STATUS_UNPROCESSABLE_ENTITY);
 		}
@@ -385,8 +402,8 @@ class SupplierInvoiceImportController extends Controller {
 	private static function csvRecord(array $base, array $row, bool $review): array {
 		$record = $base + [
 			'invoiceDate' => trim((string)($row['invoiceDate'] ?? '')),
-			'totalInclVat' => self::toCents($row['amount'] ?? null),
-			'totalVat' => self::toCents($row['vatAmount'] ?? null),
+			'totalInclVat' => InvoiceUploadText::cents($row['amount'] ?? null),
+			'totalVat' => InvoiceUploadText::cents($row['vatAmount'] ?? null),
 			'currency' => 'EUR',
 			'sourceFormat' => 'csv',
 			'statusCode' => SupplierInvoiceServiceInterface::STATUS_RECEIVED,
@@ -537,7 +554,7 @@ class SupplierInvoiceImportController extends Controller {
 			return [$contents, $explicitFormat];
 		}
 
-		return [$contents, $this->inferFormat((string)($file['name'] ?? ''), $contents)];
+		return [$contents, InvoiceUploadText::format((string)($file['name'] ?? ''), $contents)];
 	}//end fileUpload()
 
 	/**
@@ -567,130 +584,11 @@ class SupplierInvoiceImportController extends Controller {
 		}
 
 		if ($format === '' && $contents !== '') {
-			$format = $this->inferFormat((string)($body['filename'] ?? ''), $contents);
+			$format = InvoiceUploadText::format((string)($body['filename'] ?? ''), $contents);
 		}
 
 		return [$contents, $format];
 	}//end bodyUpload()
-
-	/**
-	 * Infer the import format from a file name extension, falling back to a
-	 * content sniff (a leading `<` implies XML/UBL).
-	 *
-	 * @param string $fileName File name (may be empty).
-	 * @param string $contents Raw contents (for the sniff fallback).
-	 *
-	 * @return string One of ubl|csv|pdf|'' (unknown).
-	 *
-	 * @spec openspec/specs/shillinq-bill-import-modal/spec.md
-	 */
-	private function inferFormat(string $fileName, string $contents): string {
-		$byExtension = match (strtolower((string)pathinfo($fileName, PATHINFO_EXTENSION))) {
-			'xml', 'ubl' => 'ubl',
-			'csv' => 'csv',
-			'pdf' => 'pdf',
-			default => '',
-		};
-		if ($byExtension !== '') {
-			return $byExtension;
-		}
-
-		return self::sniffFormat(contents: $contents);
-	}//end inferFormat()
-
-	/**
-	 * The format a file's contents suggest: `%PDF` → pdf, a leading `<` → ubl, a comma → csv.
-	 *
-	 * @param string $contents Raw contents.
-	 *
-	 * @return string One of ubl|csv|pdf|'' (unknown).
-	 */
-	private static function sniffFormat(string $contents): string {
-		$trimmed = ltrim($contents);
-		if (str_starts_with($trimmed, '%PDF') === true) {
-			return 'pdf';
-		}
-
-		if (str_starts_with($trimmed, '<') === true) {
-			return 'ubl';
-		}
-
-		if ($trimmed !== '' && str_contains($trimmed, ',') === true) {
-			return 'csv';
-		}
-
-		return '';
-	}//end sniffFormat()
-
-	/**
-	 * Parse the documented CSV (header
-	 * supplier,invoiceNumber,invoiceDate,amount,vatAmount) into a list of
-	 * associative rows keyed by header column.
-	 *
-	 * @param string $csv Raw CSV text.
-	 *
-	 * @return array<int,array<string,string>>
-	 *
-	 * @spec openspec/specs/shillinq-bill-import-modal/spec.md
-	 */
-	private function parseCsv(string $csv): array {
-		$lines = preg_split('/\r\n|\r|\n/', trim($csv));
-		if (is_array($lines) === false || count($lines) < 2) {
-			return [];
-		}
-
-		$header = array_map(static fn ($h): string => trim((string)$h), str_getcsv((string)array_shift($lines), escape: '\\'));
-		$rows = [];
-		foreach ($lines as $line) {
-			if (trim((string)$line) !== '') {
-				$rows[] = self::csvRow(header: $header, line: (string)$line);
-			}
-		}
-
-		return $rows;
-	}//end parseCsv()
-
-	/**
-	 * One data line keyed by the header; blank header columns are dropped, missing cells are ''.
-	 *
-	 * @param array<int,string> $header The trimmed header columns.
-	 * @param string            $line   The data line.
-	 *
-	 * @return array<string,string>
-	 */
-	private static function csvRow(array $header, string $line): array {
-		$cells = str_getcsv($line, escape: '\\');
-		$row = [];
-		foreach ($header as $index => $key) {
-			if ($key !== '') {
-				$row[$key] = trim((string)($cells[$index] ?? ''));
-			}
-		}
-
-		return $row;
-	}//end csvRow()
-
-	/**
-	 * Convert a decimal amount string to integer euro cents (half-up).
-	 *
-	 * @param mixed $value Raw amount (string/number/null).
-	 *
-	 * @return int|null Cents, or null when no usable value.
-	 *
-	 * @spec openspec/specs/shillinq-bill-import-modal/spec.md
-	 */
-	private static function toCents(mixed $value): ?int {
-		if ($value === null || $value === '') {
-			return null;
-		}
-
-		$normalised = str_replace(',', '.', (string)$value);
-		if (is_numeric($normalised) === false) {
-			return null;
-		}
-
-		return Cents::of(amount: (float)$normalised);
-	}//end toCents()
 
 	/**
 	 * Decode the JSON request body, falling back to POST/GET params.

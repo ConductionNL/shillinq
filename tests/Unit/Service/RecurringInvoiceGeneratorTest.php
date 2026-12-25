@@ -140,17 +140,17 @@ final class RecurringInvoiceGeneratorTest extends TestCase {
 		// 2027-02-28.
 		$this->assertSame(
 			'2027-02-28',
-			RecurringInvoiceGenerator::nextRunDate('monthly', 1, 31, '2027-01-01', '2027-01')
+			RecurringInvoiceGenerator::nextRunDate(['frequency' => 'monthly', 'interval' => 1, 'invoiceDay' => 31], '2027-01-01', '2027-01')
 		);
 		// After Feb the clamp must not stick: Feb 2027 → 2027-03-31.
 		$this->assertSame(
 			'2027-03-31',
-			RecurringInvoiceGenerator::nextRunDate('monthly', 1, 31, '2027-01-01', '2027-02')
+			RecurringInvoiceGenerator::nextRunDate(['frequency' => 'monthly', 'interval' => 1, 'invoiceDay' => 31], '2027-01-01', '2027-02')
 		);
 		// April is 30 days → clamp to 2027-04-30.
 		$this->assertSame(
 			'2027-04-30',
-			RecurringInvoiceGenerator::nextRunDate('monthly', 1, 31, '2027-01-01', '2027-03')
+			RecurringInvoiceGenerator::nextRunDate(['frequency' => 'monthly', 'interval' => 1, 'invoiceDay' => 31], '2027-01-01', '2027-03')
 		);
 
 	}//end testNextRunDateClampsAndDoesNotStick()
@@ -163,23 +163,23 @@ final class RecurringInvoiceGeneratorTest extends TestCase {
 	public function testNextRunDateCadences(): void {
 		$this->assertSame(
 			'2027-04-01',
-			RecurringInvoiceGenerator::nextRunDate('quarterly', 1, 1, '2027-01-01', '2027-01')
+			RecurringInvoiceGenerator::nextRunDate(['frequency' => 'quarterly', 'interval' => 1, 'invoiceDay' => 1], '2027-01-01', '2027-01')
 		);
 		$this->assertSame(
 			'2027-07-01',
-			RecurringInvoiceGenerator::nextRunDate('semi-annually', 1, 1, '2027-01-01', '2027-01')
+			RecurringInvoiceGenerator::nextRunDate(['frequency' => 'semi-annually', 'interval' => 1, 'invoiceDay' => 1], '2027-01-01', '2027-01')
 		);
 		$this->assertSame(
 			'2028-01-01',
-			RecurringInvoiceGenerator::nextRunDate('annually', 1, 1, '2027-01-01', '2027-01')
+			RecurringInvoiceGenerator::nextRunDate(['frequency' => 'annually', 'interval' => 1, 'invoiceDay' => 1], '2027-01-01', '2027-01')
 		);
 		$this->assertSame(
 			'2027-03-01',
-			RecurringInvoiceGenerator::nextRunDate('monthly', 2, 1, '2027-01-01', '2027-01')
+			RecurringInvoiceGenerator::nextRunDate(['frequency' => 'monthly', 'interval' => 2, 'invoiceDay' => 1], '2027-01-01', '2027-01')
 		);
 		$this->assertSame(
 			'2027-01-15',
-			RecurringInvoiceGenerator::nextRunDate('weekly', 2, 1, '2027-01-01', '2027-01')
+			RecurringInvoiceGenerator::nextRunDate(['frequency' => 'weekly', 'interval' => 2, 'invoiceDay' => 1], '2027-01-01', '2027-01')
 		);
 
 	}//end testNextRunDateCadences()
@@ -231,11 +231,13 @@ final class RecurringInvoiceGeneratorTest extends TestCase {
 		$payload = static fn (array $profile): array => RecurringInvoiceGenerator::buildArInvoicePayload(
 			profile: $profile,
 			profileId: 'prof-1',
-			billingPeriod: '2026-10',
-			periodStart: '2026-10-01',
-			issueDate: '2026-10-01',
-			dueDate: '2026-10-31',
-			language: 'nl'
+			dates: [
+				'billingPeriod' => '2026-10',
+				'periodStart' => '2026-10-01',
+				'issueDate' => '2026-10-01',
+				'dueDate' => '2026-10-31',
+				'language' => 'nl',
+			]
 		);
 
 		$this->assertSame('cm-42', $payload($this->profile(['customerMasterId' => ' cm-42 ']))['customerId']);
@@ -263,14 +265,17 @@ final class RecurringInvoiceGeneratorTest extends TestCase {
 				]
 			),
 			profileId: 'prof-1',
-			billingPeriod: '2026-10',
-			periodStart: '2026-10-01',
-			issueDate: '2026-10-01',
-			dueDate: '2026-10-31',
-			language: 'nl'
+			dates: [
+				'billingPeriod' => '2026-10',
+				'periodStart' => '2026-10-01',
+				'issueDate' => '2026-10-01',
+				'dueDate' => '2026-10-31',
+				'language' => 'nl',
+			]
 		);
 
 		$this->assertArrayNotHasKey('lines', $payload);
+		$this->assertSame('2026-10-31', $payload['dueDate']);
 		$this->assertSame(
 			[
 				'lineId' => '1',
@@ -292,6 +297,43 @@ final class RecurringInvoiceGeneratorTest extends TestCase {
 		$this->assertSame(105.0, $payload['vatAmount']);
 		$this->assertSame(630.0, $payload['grossAmount']);
 	}//end testTheGeneratedInvoiceCarriesItsLinesAsInvoiceLines()
+
+	/**
+	 * Scenario "A monthly retainer invoice keeps its line": one retainer line in Dutch for 2026-10.
+	 *
+	 * @return void
+	 */
+	public function testAMonthlyRetainerInvoiceKeepsItsLine(): void {
+		$payload = RecurringInvoiceGenerator::buildArInvoicePayload(
+			profile: $this->profile(
+				[
+					'lines' => [
+						['description' => 'Retainer {month}', 'quantity' => 1, 'unitPrice' => 500.0, 'vatCode' => 21],
+					],
+				]
+			),
+			profileId: 'prof-1',
+			dates: [
+				'billingPeriod' => '2026-10',
+				'periodStart' => '2026-10-01',
+				'issueDate' => '2026-10-01',
+				'dueDate' => '2026-10-31',
+				'language' => 'nl',
+			]
+		);
+
+		$this->assertArrayNotHasKey('lines', $payload);
+		$this->assertCount(1, $payload['invoiceLines']);
+		$line = $payload['invoiceLines'][0];
+		$this->assertSame('Retainer oktober', $line['itemName']);
+		$this->assertSame(500.0, $line['netPrice']);
+		$this->assertSame(500.0, $line['netAmount']);
+		$this->assertSame(21, $line['vatRate']);
+		$this->assertSame('S', $line['vatCategory']);
+		$this->assertSame(500.0, $payload['netAmount']);
+		$this->assertSame(105.0, $payload['vatAmount']);
+		$this->assertSame(605.0, $payload['grossAmount']);
+	}//end testAMonthlyRetainerInvoiceKeepsItsLine()
 
 	/**
 	 * Auto-issue profiles produce an issued (not draft) invoice.
@@ -491,19 +533,19 @@ final class RecurringInvoiceGeneratorTest extends TestCase {
 	 */
 	public function testNextRunDateFirstRunWeeklyAndMalformed(): void {
 		// No period generated: the start period's clamped invoice day.
-		$this->assertSame('2027-02-28', RecurringInvoiceGenerator::nextRunDate('monthly', 1, 31, '2027-02-10', ''));
+		$this->assertSame('2027-02-28', RecurringInvoiceGenerator::nextRunDate(['frequency' => 'monthly', 'interval' => 1, 'invoiceDay' => 31], '2027-02-10', ''));
 		// Weekly first run: the literal start date.
-		$this->assertSame('2027-02-10', RecurringInvoiceGenerator::nextRunDate('weekly', 1, 31, '2027-02-10', ''));
+		$this->assertSame('2027-02-10', RecurringInvoiceGenerator::nextRunDate(['frequency' => 'weekly', 'interval' => 1, 'invoiceDay' => 31], '2027-02-10', ''));
 		// Unparseable start date: no run date.
-		$this->assertSame('', RecurringInvoiceGenerator::nextRunDate('monthly', 1, 1, 'nope', ''));
+		$this->assertSame('', RecurringInvoiceGenerator::nextRunDate(['frequency' => 'monthly', 'interval' => 1, 'invoiceDay' => 1], 'nope', ''));
 		// Weekly with a day-shaped last period advances from that day.
-		$this->assertSame('2027-03-15', RecurringInvoiceGenerator::nextRunDate('weekly', 2, 1, '2027-01-01', '2027-03-01'));
+		$this->assertSame('2027-03-15', RecurringInvoiceGenerator::nextRunDate(['frequency' => 'weekly', 'interval' => 2, 'invoiceDay' => 1], '2027-01-01', '2027-03-01'));
 		// Weekly with neither a parseable start nor a day-shaped key.
-		$this->assertSame('', RecurringInvoiceGenerator::nextRunDate('weekly', 1, 1, 'nope', '2027-03'));
+		$this->assertSame('', RecurringInvoiceGenerator::nextRunDate(['frequency' => 'weekly', 'interval' => 1, 'invoiceDay' => 1], 'nope', '2027-03'));
 		// Month-based with an unparseable last period.
-		$this->assertSame('', RecurringInvoiceGenerator::nextRunDate('monthly', 1, 1, '2027-01-01', 'garbled'));
+		$this->assertSame('', RecurringInvoiceGenerator::nextRunDate(['frequency' => 'monthly', 'interval' => 1, 'invoiceDay' => 1], '2027-01-01', 'garbled'));
 		// An unknown cadence steps one month per interval.
-		$this->assertSame('2027-03-01', RecurringInvoiceGenerator::nextRunDate('fortnightly', 2, 1, '2027-01-01', '2027-01'));
+		$this->assertSame('2027-03-01', RecurringInvoiceGenerator::nextRunDate(['frequency' => 'fortnightly', 'interval' => 2, 'invoiceDay' => 1], '2027-01-01', '2027-01'));
 
 	}//end testNextRunDateFirstRunWeeklyAndMalformed()
 

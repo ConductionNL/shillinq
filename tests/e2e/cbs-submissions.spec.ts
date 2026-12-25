@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -110,11 +110,19 @@ async function seedDraft(
  * there.
  */
 async function activeAdministration(request: APIRequestContext): Promise<string> {
-	const context = await request.get('/index.php/apps/shillinq/api/administrations/context', {
-		headers: { 'OCS-APIRequest': 'true' },
-	})
-	const administrationId = String((await context.json())?.activeAdministrationId ?? '')
-	test.skip(administrationId === '', 'The e2e user works in no administration on this stack.')
+	const context = await request.get(
+		'/index.php/apps/shillinq/api/administrations/context',
+		{
+			headers: { 'OCS-APIRequest': 'true' },
+		},
+	)
+	const administrationId = String(
+		(await context.json())?.activeAdministrationId ?? '',
+	)
+	test.skip(
+		administrationId === '',
+		'The e2e user works in no administration on this stack.',
+	)
 
 	return administrationId
 }

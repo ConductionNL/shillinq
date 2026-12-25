@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * Copyright (C) 2026 Conduction B.V.
  *
@@ -22,7 +22,10 @@ vi.mock('@nextcloud/router', () => ({ generateUrl: (url) => '/index.php' + url }
  * @return {object}
  */
 function view() {
-	const self = { ...BudgetLineCommitments.data.call({}), t: (app, text) => `${app}:${text}` }
+	const self = {
+		...BudgetLineCommitments.data.call({}),
+		t: (app, text) => `${app}:${text}`,
+	}
 	for (const [name, method] of Object.entries(BudgetLineCommitments.methods)) {
 		self[name] = method.bind(self)
 	}
@@ -40,7 +43,9 @@ describe('BudgetLineCommitments loadRows', () => {
 
 		await vm.loadRows()
 
-		expect(axios.get.mock.calls).toEqual([['/index.php/apps/shillinq/api/v1/budget-line-commitments']])
+		expect(axios.get.mock.calls).toEqual([
+			['/index.php/apps/shillinq/api/v1/budget-line-commitments'],
+		])
 		expect([vm.loading, vm.errorMessage]).toEqual([false, ''])
 	})
 
@@ -51,7 +56,11 @@ describe('BudgetLineCommitments loadRows', () => {
 		await vm.loadRows()
 
 		expect(axios.get).toHaveBeenCalledOnce()
-		expect([vm.loading, vm.errorMessage, vm.rows]).toEqual([false, 'shillinq:No active administration, so the budget lines cannot be shown.', []])
+		expect([vm.loading, vm.errorMessage, vm.rows]).toEqual([
+			false,
+			'shillinq:No active administration, so the budget lines cannot be shown.',
+			[],
+		])
 	})
 
 	it('words each failure', async () => {

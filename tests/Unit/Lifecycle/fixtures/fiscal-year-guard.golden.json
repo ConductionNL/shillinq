@@ -20,22 +20,6 @@
             }
         ]
     },
-    "nonArray": {
-        "result": true,
-        "logs": [],
-        "calls": [
-            "register:shillinq",
-            "schema:FiscalPeriod",
-            {
-                "findAll": {
-                    "filters": {
-                        "fiscalYear": 2026,
-                        "administrationId": "adm-1"
-                    }
-                }
-            }
-        ]
-    },
     "allClosed": {
         "result": true,
         "logs": [],

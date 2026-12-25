@@ -85,9 +85,7 @@ final class BudgetGridCalculatorTailTest extends TestCase {
 			'personeel',
 			['monthKeys' => ['2027-01'], 'fiscalYears' => [2027]],
 			true,
-			$context,
-			[2027 => [$line]],
-			['4000' => 'expenses']
+			['bvaContext' => $context, 'budgetLinesByFiscalYear' => [2027 => [$line]], 'accountTypeByNumber' => ['4000' => 'expenses']]
 		);
 
 		$this->assertSame(250000, $result['actual']);

@@ -61,16 +61,22 @@ sufficiency — a `Requisition` never auto-skips to `approved`.
 - **WHEN** `approveRequisition()` runs
 - **THEN** it returns the Requisition with `statusCode='approved'`, `approvedBy` and `approvedAt` set
 
+@e2e exclude covered by tests/Unit/Service/RequisitionServiceTest.php::testApproveRequisitionWithinBudgetApproves (phpunit)
+
 #### Scenario: A requisition exceeding the matching CommitmentBudget's free room is blocked
 - **GIVEN** a submitted Requisition requesting more than the matching CommitmentBudget's free room
 - **WHEN** `approveRequisition()` runs
 - **THEN** it throws "Requisition exceeds available budget"
 - **AND** the Requisition's `statusCode` remains `submitted` (never silently approved)
 
+@e2e exclude covered by tests/Unit/Service/RequisitionServiceTest.php::testApproveRequisitionOverBudgetIsBlocked (phpunit)
+
 #### Scenario: A blank rejection reason is refused
 - **GIVEN** a submitted Requisition
 - **WHEN** `rejectRequisition()` runs with a blank/whitespace-only reason
 - **THEN** it throws "rejectionReason is required" and the Requisition is not mutated
+
+@e2e exclude covered by tests/Unit/Service/RequisitionServiceTest.php::testRejectRequisitionRequiresReason (phpunit)
 
 
 ### Requirement: REQ-REQ-003: Converting an approved Requisition to a PurchaseOrder MUST be fail-closed and MUST reuse PurchaseOrderService unmodified
@@ -85,6 +91,7 @@ new PurchaseOrder's id back onto the Requisition as
 Requisition's id as `requisitionId` (link intact both ways).
 
 #### Scenario: An unapproved requisition cannot convert
+@e2e exclude covered by tests/Unit/Service/RequisitionConversionServiceTest.php::testUnapprovedRequisitionCannotConvert (phpunit)
 - **GIVEN** a Requisition with `statusCode` in `draft`, `submitted`, `rejected`, or `converted`
 - **WHEN** `convertToPurchaseOrder()` runs
 - **THEN** it throws "Requisition must be approved before it can be converted to a purchase order"
@@ -96,11 +103,14 @@ Requisition's id as `requisitionId` (link intact both ways).
 - **THEN** the returned PurchaseOrder's `requisitionId` equals the Requisition's id
 - **AND** the returned Requisition has `statusCode='converted'`, `convertedPurchaseOrderId` equal to the new PurchaseOrder's id, and `convertedAt` set
 
+@e2e exclude covered by tests/Unit/Service/RequisitionConversionServiceTest.php::testApprovedRequisitionConvertsToLinkedPurchaseOrder (phpunit)
+
 #### Scenario: An approved requisition with no preferred supplier cannot convert
 - **GIVEN** an approved Requisition with a blank `preferredSupplierId`
 - **WHEN** `convertToPurchaseOrder()` runs
 - **THEN** it throws before calling `PurchaseOrderService::createPurchaseOrder()`
 
+@e2e exclude covered by tests/Unit/Service/RequisitionConversionServiceTest.php::testConvertRefusesWhenNoPreferredSupplier (phpunit)
 
 ### Requirement: REQ-REQ-004: PurchaseOrderService MAY optionally require an approved Requisition, gated by a default-OFF policy flag
 
@@ -151,3 +161,22 @@ OR's generic transition engine, because the generic engine can only flip
 - **WHEN** the `RequisitionDetail` page's `actions` array is inspected
 - **THEN** the `convert-to-purchase-order` action has `type: "api-call"` with `url` pointing at the dedicated controller endpoint, not `type: "lifecycle-transition"`
 
+
+### Requirement: REQ-REQ-007: The Requisitions pages MUST be reachable and render as the manifest declares them
+
+The `Requisitions` index and `RequisitionDetail` pages MUST resolve to the generic typed pages (`cn-index-page`, `cn-detail-page`) declared in `src/manifest.json`. The index MUST show the manifest's columns and MUST be reachable from the Purchasing navigation cluster, not only by URL. A row MUST open that requisition's detail page.
+
+#### Scenario: Requisitions index resolves and renders columns
+- **GIVEN** an authenticated user
+- **WHEN** they open the Requisitions route
+- **THEN** the typed index page titled "Requisitions" renders with the columns Requisition #, Requester, Cost Centre, Fiscal Year, Needed By, Amount (excl. VAT) and Status
+
+#### Scenario: Requisitions reachable through navigation
+- **GIVEN** the Purchasing navigation cluster collapsed
+- **WHEN** the user expands Purchasing and clicks Requisitions
+- **THEN** the Requisitions index page opens
+
+#### Scenario: Requisition row opens its detail page
+- **GIVEN** a requisition in the user's administration
+- **WHEN** the user clicks its row on the Requisitions index
+- **THEN** RequisitionDetail opens for that requisition

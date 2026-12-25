@@ -225,7 +225,7 @@ class SuspenseAgeingService implements SuspenseAgeingServiceInterface {
 		$totalCents = 0;
 		foreach ($items as $item) {
 			$oldest = max($oldest, $item['daysOutstanding']);
-			$totalCents += abs(Cents::of(amount: $item['amount']));
+			$totalCents += abs(Cents::fromEuros(amount: $item['amount']));
 		}
 
 		return [
@@ -356,6 +356,6 @@ class SuspenseAgeingService implements SuspenseAgeingServiceInterface {
 	 * @return string The register slug.
 	 */
 	private function register(): string {
-		return RegisterSlug::of(config: $this->appConfig);
+		return RegisterSlug::fromConfig(config: $this->appConfig);
 	}//end register()
 }//end class

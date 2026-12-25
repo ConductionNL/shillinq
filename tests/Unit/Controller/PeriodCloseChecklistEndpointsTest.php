@@ -134,7 +134,7 @@ final class PeriodCloseChecklistEndpointsTest extends TestCase {
 
 	public function testAddPassesTheCategoryAndDescriptionFromTheBody(): void {
 		$this->checklist->expects($this->once())->method('addItem')
-			->with('2026-09', 'ADM-001', 'other', 'loonjournaal geboekt', 'alice')
+			->with(['periodId' => '2026-09', 'administrationId' => 'ADM-001'], ['category' => 'other', 'description' => 'loonjournaal geboekt'], 'alice')
 			->willReturn(['periodId' => '2026-09']);
 
 		$response = $this->controller(['administration_id' => 'ADM-001', 'category' => 'other', 'description' => 'loonjournaal geboekt'])->addItem('2026-09');

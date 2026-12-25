@@ -43,6 +43,15 @@ class OpenRegisterAutoloaderTest extends TestCase {
 	private string $appPath;
 
 	/**
+	 * Short name of this test's probe class, unique per test: a class PHP has
+	 * loaded once stays loaded for the whole run, so a shared name would let
+	 * one test's registration answer another test's class_exists().
+	 *
+	 * @var string
+	 */
+	private string $probe;
+
+	/**
 	 * Create a fake openregister app with one class under lib/.
 	 *
 	 * @return void
@@ -50,10 +59,11 @@ class OpenRegisterAutoloaderTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		$this->appPath = sys_get_temp_dir().'/shillinq-or-'.bin2hex(random_bytes(4));
+		$this->probe   = 'Probe'.bin2hex(random_bytes(4));
 		mkdir($this->appPath.'/lib/Fake', 0777, true);
 		file_put_contents(
-			$this->appPath.'/lib/Fake/Probe.php',
-			"<?php\nnamespace OCA\\OpenRegister\\Fake;\nfinal class Probe {}\n"
+			$this->appPath.'/lib/Fake/'.$this->probe.'.php',
+			"<?php\nnamespace OCA\\OpenRegister\\Fake;\nfinal class {$this->probe} {}\n"
 		);
 
 	}//end setUp()
@@ -65,7 +75,7 @@ class OpenRegisterAutoloaderTest extends TestCase {
 	 */
 	protected function tearDown(): void {
 		OpenRegisterAutoloader::unregister();
-		@unlink($this->appPath.'/lib/Fake/Probe.php');
+		@unlink($this->appPath.'/lib/Fake/'.$this->probe.'.php');
 		@rmdir($this->appPath.'/lib/Fake');
 		@rmdir($this->appPath.'/lib');
 		@rmdir($this->appPath);
@@ -97,7 +107,7 @@ class OpenRegisterAutoloaderTest extends TestCase {
 
 		$this->assertTrue(condition: OpenRegisterAutoloader::register(appManager: $appManager));
 		$this->assertTrue(condition: OpenRegisterAutoloader::register(appManager: $appManager));
-		$this->assertTrue(condition: class_exists('OCA\\OpenRegister\\Fake\\Probe'));
+		$this->assertTrue(condition: class_exists('OCA\\OpenRegister\\Fake\\'.$this->probe));
 
 	}//end testRegistersPsr4PrefixWhenEnabled()
 
@@ -127,7 +137,7 @@ class OpenRegisterAutoloaderTest extends TestCase {
 		$appManager->expects($this->once())->method('getAppPath')->with('openregister')->willReturn($this->appPath.'/lib/Fake/');
 
 		$this->assertFalse(condition: OpenRegisterAutoloader::register(appManager: $appManager));
-		$this->assertFalse(condition: class_exists('OCA\\OpenRegister\\Fake\\Probe'));
+		$this->assertFalse(condition: class_exists('OCA\\OpenRegister\\Fake\\'.$this->probe));
 
 	}//end testReturnsFalseWhenAppPathHasNoLib()
 

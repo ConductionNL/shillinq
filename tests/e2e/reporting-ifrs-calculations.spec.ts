@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -100,7 +100,9 @@ function idOf(row: Record<string, unknown>): string {
  * @return The total in cents.
  */
 function sideCents(lines: JournalLine[], side: 'debit' | 'credit'): number {
-	return lines.filter((line) => line.side === side).reduce((sum, line) => sum + Math.round(Number(line.amount) * 100), 0)
+	return lines
+		.filter((line) => line.side === side)
+		.reduce((sum, line) => sum + Math.round(Number(line.amount) * 100), 0)
 }
 
 test.describe('reporting-ifrs-calculations: close a year and read the three outputs', () => {
@@ -108,7 +110,7 @@ test.describe('reporting-ifrs-calculations: close a year and read the three outp
 	let fx: OrFixtures
 	let token = ''
 	let periodSeeded = false
-	const written: Array<{ schema: string, id: string }> = []
+	const written: Array<{ schema: string; id: string }> = []
 
 	/**
 	 * The CSRF token shillinq's own write routes need beside the session cookie.
@@ -130,9 +132,14 @@ test.describe('reporting-ifrs-calculations: close a year and read the three outp
 	 * @param query  Field filters.
 	 * @return The matching objects.
 	 */
-	async function list(schema: string, query: Record<string, string>): Promise<Record<string, unknown>[]> {
+	async function list(
+		schema: string,
+		query: Record<string, string>,
+	): Promise<Record<string, unknown>[]> {
 		const params = new URLSearchParams({ ...query, _limit: '1000' })
-		const res = await api.get(`${OBJECTS}/${schema}?${params.toString()}`, { headers: HEADERS })
+		const res = await api.get(`${OBJECTS}/${schema}?${params.toString()}`, {
+			headers: HEADERS,
+		})
 		expect(res.ok(), `list ${schema}: HTTP ${res.status()}`).toBeTruthy()
 		const body = await res.json()
 		return (body.results ?? body ?? []) as Record<string, unknown>[]
@@ -147,12 +154,21 @@ test.describe('reporting-ifrs-calculations: close a year and read the three outp
 	 * @param match  Keeps only the rows of this run (OpenRegister may ignore an unknown filter).
 	 * @return The rows.
 	 */
-	async function listenerRows(schema: string, query: Record<string, string>, match: (row: Record<string, unknown>) => boolean): Promise<Record<string, unknown>[]> {
+	async function listenerRows(
+		schema: string,
+		query: Record<string, string>,
+		match: (row: Record<string, unknown>) => boolean,
+	): Promise<Record<string, unknown>[]> {
 		let rows: Record<string, unknown>[] = []
-		await expect.poll(async () => {
-			rows = (await list(schema, query)).filter(match)
-			return rows.length
-		}, { message: `the ${schema} the listener writes`, timeout: 15_000 }).toBeGreaterThan(0)
+		await expect
+			.poll(
+				async () => {
+					rows = (await list(schema, query)).filter(match)
+					return rows.length
+				},
+				{ message: `the ${schema} the listener writes`, timeout: 15_000 },
+			)
+			.toBeGreaterThan(0)
 		for (const row of rows) {
 			if (!written.some((entry) => entry.id === idOf(row))) {
 				written.push({ schema, id: idOf(row) })
@@ -169,7 +185,10 @@ test.describe('reporting-ifrs-calculations: close a year and read the three outp
 	 */
 	async function transition(id: string, action: string): Promise<void> {
 		const res = await fx.transition(id, action)
-		expect(res.ok(), `${action} on ${id}: HTTP ${res.status()} ${await res.text()}`).toBeTruthy()
+		expect(
+			res.ok(),
+			`${action} on ${id}: HTTP ${res.status()} ${await res.text()}`,
+		).toBeTruthy()
 	}
 
 	/** The open 2026 period of this run, seeded once. */
@@ -190,7 +209,10 @@ test.describe('reporting-ifrs-calculations: close a year and read the three outp
 	}
 
 	test.beforeAll(async ({ baseURL }) => {
-		api = await pwRequest.newContext({ baseURL, storageState: 'tests/e2e/.auth/admin.json' })
+		api = await pwRequest.newContext({
+			baseURL,
+			storageState: 'tests/e2e/.auth/admin.json',
+		})
 		fx = new OrFixtures(api)
 	})
 
@@ -203,19 +225,29 @@ test.describe('reporting-ifrs-calculations: close a year and read the three outp
 	})
 
 	test('posting a EUR 4,000 provision with an IFRS 9 rule of EUR 5,200 derives the IFRS entry and a EUR 1,200 bridge line @spec REQ-DGAAP-011', async () => {
-		const missing = await fx.missingSchema(['FiscalPeriod', 'GLTransaction', 'GLLine', 'StandardSpecificCalculation', 'DualTransaction', 'ReconciliationBridge'])
+		const missing = await fx.missingSchema([
+			'FiscalPeriod',
+			'GLTransaction',
+			'GLLine',
+			'StandardSpecificCalculation',
+			'DualTransaction',
+			'ReconciliationBridge',
+		])
 		test.skip(missing !== null, `the shillinq register lacks ${missing}`)
 		await seedPeriod()
 
-		const { id: calculationId } = await fx.create('StandardSpecificCalculation', {
-			administrationId: ADMINISTRATION_ID,
-			standardCode: 'IFRS-9',
-			calculationMethod: 'expected_credit_loss_stages',
-			contractOrPositionReference: `${UNIQUE_PREFIX} trade receivables`,
-			inputs: { grossReceivables: 80000 },
-			outputs: { rjAmount: 4000, ifrsAmount: 5200 },
-			revaluationFrequency: 'annual',
-		})
+		const { id: calculationId } = await fx.create(
+			'StandardSpecificCalculation',
+			{
+				administrationId: ADMINISTRATION_ID,
+				standardCode: 'IFRS-9',
+				calculationMethod: 'expected_credit_loss_stages',
+				contractOrPositionReference: `${UNIQUE_PREFIX} trade receivables`,
+				inputs: { grossReceivables: 80000 },
+				outputs: { rjAmount: 4000, ifrsAmount: 5200 },
+				revaluationFrequency: 'annual',
+			},
+		)
 		const { id: transactionId } = await fx.create('GLTransaction', {
 			administrationId: ADMINISTRATION_ID,
 			periodId: PERIOD_ID,
@@ -230,7 +262,12 @@ test.describe('reporting-ifrs-calculations: close a year and read the three outp
 			divergenceReasonCode: 'ECL_IFRS9',
 			adjustmentCalculationId: calculationId,
 		})
-		for (const [index, [accountNumber, side]] of ([['4910', 'debit'], ['1390', 'credit']] as const).entries()) {
+		for (const [index, [accountNumber, side]] of (
+			[
+				['4910', 'debit'],
+				['1390', 'credit'],
+			] as const
+		).entries()) {
 			await fx.create('GLLine', {
 				transactionId,
 				administrationId: ADMINISTRATION_ID,
@@ -247,7 +284,11 @@ test.describe('reporting-ifrs-calculations: close a year and read the three outp
 		expect((await fx.get('GLTransaction', transactionId)).state).toBe('posted')
 
 		// The IFRS entry is derived once, on one DualTransaction.
-		const duals = await listenerRows('DualTransaction', { baseTransactionId: transactionId }, (row) => row.baseTransactionId === transactionId)
+		const duals = await listenerRows(
+			'DualTransaction',
+			{ baseTransactionId: transactionId },
+			(row) => row.baseTransactionId === transactionId,
+		)
 		expect(duals, 'derived once').toHaveLength(1)
 		const dual = duals[0]
 		expect(dual.state).toBe('open')
@@ -263,14 +304,18 @@ test.describe('reporting-ifrs-calculations: close a year and read the three outp
 		const bridges = await listenerRows(
 			'ReconciliationBridge',
 			{ administrationId: ADMINISTRATION_ID, period: PERIOD_ID },
-			(row) => row.period === PERIOD_ID && row.administrationId === ADMINISTRATION_ID,
+			(row) =>
+				row.period === PERIOD_ID
+				&& row.administrationId === ADMINISTRATION_ID,
 		)
 		expect(bridges).toHaveLength(1)
 		const bridge = bridges[0]
 		expect(bridge.metric).toBe('net_result')
 		expect(bridge.fromFramework).toBe('NL-GAAP-RJ')
 		expect(bridge.toFramework).toBe('IFRS-EU')
-		const line = ((bridge.adjustments ?? []) as BridgeAdjustment[]).find((row) => row.sourceTransactionId === transactionId)
+		const line = ((bridge.adjustments ?? []) as BridgeAdjustment[]).find(
+			(row) => row.sourceTransactionId === transactionId,
+		)
 		expect(line, 'a bridge line for the provision').toBeTruthy()
 		expect(Number(line?.amount)).toBe(1200)
 		expect(line?.dualTransactionId).toBe(idOf(dual))
@@ -278,7 +323,12 @@ test.describe('reporting-ifrs-calculations: close a year and read the three outp
 	})
 
 	test('approving the 2026 valuation books EUR 92,000 to the profit and loss and EUR 30,000 to OCI in one balanced entry @spec REQ-PEN-011', async () => {
-		const missing = await fx.missingSchema(['ActuarialValuation', 'PensionMovement', 'GLTransaction', 'GLLine'])
+		const missing = await fx.missingSchema([
+			'ActuarialValuation',
+			'PensionMovement',
+			'GLTransaction',
+			'GLLine',
+		])
 		test.skip(missing !== null, `the shillinq register lacks ${missing}`)
 
 		const plan = `${UNIQUE_PREFIX}-PLAN`
@@ -327,16 +377,42 @@ test.describe('reporting-ifrs-calculations: close a year and read the three outp
 		})
 
 		await transition(valuationId, 'approve')
-		expect((await fx.get('ActuarialValuation', valuationId)).approvalStatus).toBe('approved')
+		expect(
+			(await fx.get('ActuarialValuation', valuationId)).approvalStatus,
+		).toBe('approved')
 
-		const entries = await listenerRows('GLTransaction', { sourceReference: valuationId }, (row) => row.sourceReference === valuationId)
+		const entries = await listenerRows(
+			'GLTransaction',
+			{ sourceReference: valuationId },
+			(row) => row.sourceReference === valuationId,
+		)
 		expect(entries, 'one journal entry for the valuation').toHaveLength(1)
 		const entryId = idOf(entries[0])
-		test.info().annotations.push({ type: 'pension entry state', description: String(entries[0].state ?? '') })
-		const lines = (await listenerRows('GLLine', { transactionId: entryId }, (row) => row.transactionId === entryId)) as unknown as JournalLine[]
-		expect(lines.filter((row) => row.side === 'debit').map((row) => Number(row.amount)).sort((a, b) => a - b), 'EUR 30,000 OCI and EUR 92,000 P&L').toEqual([30000, 92000])
-		expect(lines.filter((row) => row.side === 'credit').map((row) => Number(row.amount)), 'against the net pension liability').toEqual([122000])
-		expect(sideCents(lines, 'debit'), 'the entry balances').toBe(sideCents(lines, 'credit'))
+		test.info().annotations.push({
+			type: 'pension entry state',
+			description: String(entries[0].state ?? ''),
+		})
+		const lines = (await listenerRows(
+			'GLLine',
+			{ transactionId: entryId },
+			(row) => row.transactionId === entryId,
+		)) as unknown as JournalLine[]
+		expect(
+			lines
+				.filter((row) => row.side === 'debit')
+				.map((row) => Number(row.amount))
+				.sort((a, b) => a - b),
+			'EUR 30,000 OCI and EUR 92,000 P&L',
+		).toEqual([30000, 92000])
+		expect(
+			lines
+				.filter((row) => row.side === 'credit')
+				.map((row) => Number(row.amount)),
+			'against the net pension liability',
+		).toEqual([122000])
+		expect(sideCents(lines, 'debit'), 'the entry balances').toBe(
+			sideCents(lines, 'credit'),
+		)
 
 		const movement = await fx.get('PensionMovement', movementId)
 		expect(Number(movement.netPensionMovementPL)).toBe(92000)
@@ -344,13 +420,24 @@ test.describe('reporting-ifrs-calculations: close a year and read the three outp
 		expect((movement.linkedJournalEntries ?? []) as string[]).toContain(entryId)
 	})
 
-	test('closing 2026 stores the lease disclosure table with the maturity analysis of three leases, and the disclosures page lists it @spec REQ-LD-008', async ({ page }) => {
-		const missing = await fx.missingSchema(['FiscalPeriod', 'LeaseContract', 'LeaseDisclosureTable'])
+	test('closing 2026 stores the lease disclosure table with the maturity analysis of three leases, and the disclosures page lists it @spec REQ-LD-008', async ({
+		page,
+	}) => {
+		const missing = await fx.missingSchema([
+			'FiscalPeriod',
+			'LeaseContract',
+			'LeaseDisclosureTable',
+		])
 		test.skip(missing !== null, `the shillinq register lacks ${missing}`)
 		await seedPeriod()
 
-		const before = (await list('LeaseContract', { administrationId: ADMINISTRATION_ID }))
-			.filter((lease) => lease.administrationId === ADMINISTRATION_ID && ['active', 'modified'].includes(String(lease.status ?? '')))
+		const before = (
+			await list('LeaseContract', { administrationId: ADMINISTRATION_ID })
+		).filter(
+			(lease) =>
+				lease.administrationId === ADMINISTRATION_ID
+				&& ['active', 'modified'].includes(String(lease.status ?? '')),
+		)
 		const leaseIds: string[] = []
 		for (const n of [1, 2, 3]) {
 			const lease = {
@@ -378,49 +465,103 @@ test.describe('reporting-ifrs-calculations: close a year and read the three outp
 			await fx.update('LeaseContract', id, { ...lease, status: 'active' })
 			leaseIds.push(id)
 		}
-		const states = await Promise.all(leaseIds.map(async (id) => String((await fx.get('LeaseContract', id)).status ?? '')))
-		test.skip(states.some((state) => state !== 'active'), 'the instance keeps a seeded lease in its initial draft state; activation goes through LeaseContractGuard in the lease suites')
+		const states = await Promise.all(
+			leaseIds.map(async (id) =>
+				String((await fx.get('LeaseContract', id)).status ?? ''),
+			),
+		)
+		test.skip(
+			states.some((state) => state !== 'active'),
+			'the instance keeps a seeded lease in its initial draft state; activation goes through LeaseContractGuard in the lease suites',
+		)
 
 		// The close is guided (REQ-PC-002): start-close moves the period open -> closing,
 		// close moves it closing -> closed. Closing an open period directly is refused.
-		const started = await api.post(`${APP}/api/period-close/${encodeURIComponent(PERIOD_ID)}/start-close`, {
-			headers: { requesttoken: await requestToken(), 'OCS-APIRequest': 'true', 'Content-Type': 'application/json' },
-			data: { administration_id: ADMINISTRATION_ID },
-		})
-		test.skip(started.status() === 404, `the administrator holds no membership of ${ADMINISTRATION_ID}; set E2E_ADMINISTRATION_ID`)
+		const started = await api.post(
+			`${APP}/api/period-close/${encodeURIComponent(PERIOD_ID)}/start-close`,
+			{
+				headers: {
+					requesttoken: await requestToken(),
+					'OCS-APIRequest': 'true',
+					'Content-Type': 'application/json',
+				},
+				data: { administration_id: ADMINISTRATION_ID },
+			},
+		)
+		test.skip(
+			started.status() === 404,
+			`the administrator holds no membership of ${ADMINISTRATION_ID}; set E2E_ADMINISTRATION_ID`,
+		)
 		expect(started.status(), await started.text()).toBe(200)
 
-		const closed = await api.post(`${APP}/api/period-close/${encodeURIComponent(PERIOD_ID)}/close`, {
-			headers: { requesttoken: await requestToken(), 'OCS-APIRequest': 'true', 'Content-Type': 'application/json' },
-			data: { administration_id: ADMINISTRATION_ID },
-		})
-		test.skip(closed.status() === 404, `the administrator holds no membership of ${ADMINISTRATION_ID}; set E2E_ADMINISTRATION_ID`)
+		const closed = await api.post(
+			`${APP}/api/period-close/${encodeURIComponent(PERIOD_ID)}/close`,
+			{
+				headers: {
+					requesttoken: await requestToken(),
+					'OCS-APIRequest': 'true',
+					'Content-Type': 'application/json',
+				},
+				data: { administration_id: ADMINISTRATION_ID },
+			},
+		)
+		test.skip(
+			closed.status() === 404,
+			`the administrator holds no membership of ${ADMINISTRATION_ID}; set E2E_ADMINISTRATION_ID`,
+		)
 		const closedText = await closed.text()
-		test.skip(closed.status() === 422 && closedText.includes('suspense'), `${ADMINISTRATION_ID} has unmatched bank suspense items, so no period of it closes: ${closedText}`)
+		test.skip(
+			closed.status() === 422 && closedText.includes('suspense'),
+			`${ADMINISTRATION_ID} has unmatched bank suspense items, so no period of it closes: ${closedText}`,
+		)
 		expect(closed.status(), closedText).toBe(200)
 		expect(JSON.parse(closedText).data.state).toBe('closed')
 
 		const tables = await listenerRows(
 			'LeaseDisclosureTable',
 			{ administrationId: ADMINISTRATION_ID, fiscalPeriod: PERIOD_ID },
-			(row) => row.fiscalPeriod === PERIOD_ID && row.administrationId === ADMINISTRATION_ID,
+			(row) =>
+				row.fiscalPeriod === PERIOD_ID
+				&& row.administrationId === ADMINISTRATION_ID,
 		)
-		expect(tables, 'one table for the administration and the year').toHaveLength(1)
+		expect(tables, 'one table for the administration and the year').toHaveLength(
+			1,
+		)
 		const table = tables[0]
 		expect(table.materializedAtPeriodClose).toBe(true)
 		const maturity = table.maturityAnalysis as Record<string, number>
-		expect(Object.keys(maturity).sort()).toEqual(['gt5y', 'lt1y', 'y1to2', 'y2to3', 'y3to4', 'y4to5'])
+		expect(Object.keys(maturity).sort()).toEqual([
+			'gt5y',
+			'lt1y',
+			'y1to2',
+			'y2to3',
+			'y3to4',
+			'y4to5',
+		])
 		// Three leases of 36 payments of EUR 1,000: EUR 36,000 in each of the first three years.
 		for (const bucket of ['lt1y', 'y1to2', 'y2to3']) {
 			if (before.length === 0) {
-				expect(Number(maturity[bucket]), `maturity ${bucket}`).toBeCloseTo(36000, -1)
+				expect(Number(maturity[bucket]), `maturity ${bucket}`).toBeCloseTo(
+					36000,
+					-1,
+				)
 			} else {
-				expect(Number(maturity[bucket]), `maturity ${bucket}, with ${before.length} other active lease(s)`).toBeGreaterThanOrEqual(35990)
+				expect(
+					Number(maturity[bucket]),
+					`maturity ${bucket}, with ${before.length} other active lease(s)`,
+				).toBeGreaterThanOrEqual(35990)
 			}
 		}
 		if (before.length === 0) {
-			expect(Number(maturity.y3to4) + Number(maturity.y4to5) + Number(maturity.gt5y)).toBe(0)
-			expect(Number(table.totalLeaseLiabilityCurrent) + Number(table.totalLeaseLiabilityNoncurrent)).toBeGreaterThan(0)
+			expect(
+				Number(maturity.y3to4)
+					+ Number(maturity.y4to5)
+					+ Number(maturity.gt5y),
+			).toBe(0)
+			expect(
+				Number(table.totalLeaseLiabilityCurrent)
+					+ Number(table.totalLeaseLiabilityNoncurrent),
+			).toBeGreaterThan(0)
 		}
 
 		// The IFRS 16 disclosures page lists the closed year (on its first page when the register is small).
@@ -431,7 +572,10 @@ test.describe('reporting-ifrs-calculations: close a year and read the three outp
 		if (all.length <= 20) {
 			await expect(body).toContainText(PERIOD_ID)
 		} else {
-			test.info().annotations.push({ type: 'not checked', description: `${all.length} disclosure rows; this run's row may be on a later page` })
+			test.info().annotations.push({
+				type: 'not checked',
+				description: `${all.length} disclosure rows; this run's row may be on a later page`,
+			})
 		}
 	})
 })

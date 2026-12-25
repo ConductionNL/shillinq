@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -68,14 +68,20 @@ interface PaymentRequest {
 	id?: string
 	state: string
 	subjectKind?: 'invoice' | 'object'
-	subject?: { app?: string, type?: string, register?: string, schema?: string, id?: string }
+	subject?: {
+		app?: string
+		type?: string
+		register?: string
+		schema?: string
+		id?: string
+	}
 	requestType?: string
 	description?: string
 	amount: number
 	currency?: string
 	paymentGateway?: 'mollie' | 'stripe'
 	paymentReference?: string
-	debtor?: { customerMasterId?: string, name?: string, email?: string }
+	debtor?: { customerMasterId?: string; name?: string; email?: string }
 	administrationId?: string
 	revenueAccount?: string | null
 	invoiceRequested?: boolean
@@ -133,7 +139,7 @@ interface AdministrationContext {
  * @param object The object.
  * @return Its id.
  */
-function idOf(object: { id?: string, '@self'?: { id?: string } }): string {
+function idOf(object: { id?: string; '@self'?: { id?: string } }): string {
 	return String(object.id ?? object['@self']?.id ?? '')
 }
 
@@ -145,11 +151,21 @@ function idOf(object: { id?: string, '@self'?: { id?: string } }): string {
  * @param filters Field filters.
  * @return The objects.
  */
-async function listAll<T>(request: APIRequestContext, schema: string, filters: Record<string, string> = {}): Promise<T[]> {
+async function listAll<T>(
+	request: APIRequestContext,
+	schema: string,
+	filters: Record<string, string> = {},
+): Promise<T[]> {
 	const all: T[] = []
 	for (let page = 1; page <= 20; page++) {
-		const query = new URLSearchParams({ ...filters, _limit: '200', _page: String(page) })
-		const res = await request.get(`${OBJECTS}/${schema}?${query.toString()}`, { headers: HEADERS })
+		const query = new URLSearchParams({
+			...filters,
+			_limit: '200',
+			_page: String(page),
+		})
+		const res = await request.get(`${OBJECTS}/${schema}?${query.toString()}`, {
+			headers: HEADERS,
+		})
 		expect(res.ok(), `list ${schema}: ${await res.text()}`).toBe(true)
 		const rows = ((await res.json()) as { results?: T[] }).results ?? []
 		all.push(...rows)
@@ -168,8 +184,14 @@ async function listAll<T>(request: APIRequestContext, schema: string, filters: R
  * @param id      The id.
  * @return The object.
  */
-async function getObject<T>(request: APIRequestContext, schema: string, id: string): Promise<T> {
-	const res = await request.get(`${OBJECTS}/${schema}/${encodeURIComponent(id)}`, { headers: HEADERS })
+async function getObject<T>(
+	request: APIRequestContext,
+	schema: string,
+	id: string,
+): Promise<T> {
+	const res = await request.get(`${OBJECTS}/${schema}/${encodeURIComponent(id)}`, {
+		headers: HEADERS,
+	})
 	expect(res.ok(), `read ${schema} ${id}: ${await res.text()}`).toBe(true)
 	return (await res.json()) as T
 }
@@ -181,11 +203,15 @@ async function getObject<T>(request: APIRequestContext, schema: string, id: stri
  * @return Its id, or '' without one.
  */
 async function activeAdministration(request: APIRequestContext): Promise<string> {
-	const res = await request.get(`${API}/administrations/context`, { headers: HEADERS })
+	const res = await request.get(`${API}/administrations/context`, {
+		headers: HEADERS,
+	})
 	if (!res.ok()) {
 		return ''
 	}
-	return String(((await res.json()) as AdministrationContext).activeAdministrationId ?? '')
+	return String(
+		((await res.json()) as AdministrationContext).activeAdministrationId ?? '',
+	)
 }
 
 /**
@@ -196,10 +222,20 @@ async function activeAdministration(request: APIRequestContext): Promise<string>
  * @param reference        The transfer reference.
  * @return The stored request's id.
  */
-async function pendingRequest(request: APIRequestContext, administrationId: string, reference: string): Promise<string> {
+async function pendingRequest(
+	request: APIRequestContext,
+	administrationId: string,
+	reference: string,
+): Promise<string> {
 	const data: PaymentRequest = {
 		subjectKind: 'object',
-		subject: { app: 'shillinq-e2e', type: 'registration', register: 'e2e', schema: 'Registration', id: `reg-${reference}` },
+		subject: {
+			app: 'shillinq-e2e',
+			type: 'registration',
+			register: 'e2e',
+			schema: 'Registration',
+			id: `reg-${reference}`,
+		},
 		requestType: 'event-fee',
 		description: `e2e Winter Court 2026 ${reference}`,
 		amount: 85,
@@ -210,7 +246,10 @@ async function pendingRequest(request: APIRequestContext, administrationId: stri
 		administrationId,
 		state: 'pending',
 	}
-	const res = await request.post(`${OBJECTS}/PaymentRequest`, { headers: HEADERS, data })
+	const res = await request.post(`${OBJECTS}/PaymentRequest`, {
+		headers: HEADERS,
+		data,
+	})
 	expect(res.ok(), `create the request: ${await res.text()}`).toBe(true)
 	return idOf((await res.json()) as PaymentRequest)
 }
@@ -223,15 +262,23 @@ async function pendingRequest(request: APIRequestContext, administrationId: stri
  * @param remittance The unstructured remittance text.
  * @return The import answer.
  */
-async function importCamt(request: APIRequestContext, amount: string, remittance: string): Promise<ImportAnswer> {
-	const contents = '<?xml version="1.0" encoding="UTF-8"?>'
+async function importCamt(
+	request: APIRequestContext,
+	amount: string,
+	remittance: string,
+): Promise<ImportAnswer> {
+	const contents =
+		'<?xml version="1.0" encoding="UTF-8"?>'
 		+ '<Document xmlns="urn:iso:std:iso:20022:tech:xsd:camt.053.001.02"><BkToCstmrStmt><Stmt>'
 		+ `<Id>E2E-${RUN}-${amount}</Id>`
 		+ `<Ntry><Amt Ccy="EUR">${amount}</Amt><CdtDbtInd>CRDT</CdtDbtInd><ValDt><Dt>2026-10-03</Dt></ValDt>`
 		+ `<NtryDtls><TxDtls><Refs><EndToEndId>E2E-${RUN}-${amount}</EndToEndId></Refs>`
 		+ `<RmtInf><Ustrd>${remittance}</Ustrd></RmtInf></TxDtls></NtryDtls></Ntry>`
 		+ '</Stmt></BkToCstmrStmt></Document>'
-	const res = await request.post(`${API}/v1/bank-statements/import`, { headers: HEADERS, data: { format: 'camt053', contents } })
+	const res = await request.post(`${API}/v1/bank-statements/import`, {
+		headers: HEADERS,
+		data: { format: 'camt053', contents },
+	})
 	expect(res.status(), await res.text()).toBe(200)
 	const answer = (await res.json()) as ImportAnswer
 	expect(answer.transactionCount, 'one line imported').toBe(1)
@@ -245,16 +292,31 @@ async function importCamt(request: APIRequestContext, amount: string, remittance
  * @param statementId The statement.
  * @return The line and its matches.
  */
-async function matchesOf(request: APIRequestContext, statementId: string): Promise<{ line: BankLine, matches: ReconciliationMatch[] }> {
-	const lines = await listAll<BankLine>(request, 'BankStatementLine', { statementId })
+async function matchesOf(
+	request: APIRequestContext,
+	statementId: string,
+): Promise<{ line: BankLine; matches: ReconciliationMatch[] }> {
+	const lines = await listAll<BankLine>(request, 'BankStatementLine', {
+		statementId,
+	})
 	expect(lines, 'the statement has its line').toHaveLength(1)
 	const lineId = idOf(lines[0])
 	let matches: ReconciliationMatch[] = []
-	await expect.poll(async () => {
-		matches = (await listAll<ReconciliationMatch>(request, 'ReconciliationMatch', { bankStatementLineId: lineId }))
-			.filter((match) => match.matchType === 'payment-request')
-		return matches.length
-	}, { timeout: 20_000 }).toBeGreaterThan(0)
+	await expect
+		.poll(
+			async () => {
+				matches = (
+					await listAll<ReconciliationMatch>(
+						request,
+						'ReconciliationMatch',
+						{ bankStatementLineId: lineId },
+					)
+				).filter((match) => match.matchType === 'payment-request')
+				return matches.length
+			},
+			{ timeout: 20_000 },
+		)
+		.toBeGreaterThan(0)
 	return { line: lines[0], matches }
 }
 
@@ -264,10 +326,17 @@ async function matchesOf(request: APIRequestContext, statementId: string): Promi
  * @param request The request context.
  * @param objects Schema and id pairs, removed in order.
  */
-async function remove(request: APIRequestContext, objects: Array<{ schema: string, id: string }>): Promise<void> {
+async function remove(
+	request: APIRequestContext,
+	objects: Array<{ schema: string; id: string }>,
+): Promise<void> {
 	for (const { schema, id } of objects) {
 		if (id !== '') {
-			await request.delete(`${OBJECTS}/${schema}/${encodeURIComponent(id)}`, { headers: HEADERS }).catch(() => undefined)
+			await request
+				.delete(`${OBJECTS}/${schema}/${encodeURIComponent(id)}`, {
+					headers: HEADERS,
+				})
+				.catch(() => undefined)
 		}
 	}
 }
@@ -283,43 +352,85 @@ function cents(value: number): number {
 }
 
 test.describe('receivables-object-request-settlement: request type and reference', () => {
-	test('an event fee books on the account its type maps to @spec REQ-ORS-001', async ({ request }) => {
-		const res = await request.get(`${API}/settings/payment-revenue-accounts`, { headers: HEADERS })
+	test('an event fee books on the account its type maps to @spec REQ-ORS-001', async ({
+		request,
+	}) => {
+		const res = await request.get(`${API}/settings/payment-revenue-accounts`, {
+			headers: HEADERS,
+		})
 		expect(res.status(), await res.text()).toBe(200)
 		const mapping = (await res.json()) as Record<string, string>
-		expect(Object.keys(mapping), 'the mapping offers event-fee').toContain('event-fee')
+		expect(Object.keys(mapping), 'the mapping offers event-fee').toContain(
+			'event-fee',
+		)
 
-		const settled = (await listAll<PaymentRequest>(request, 'PaymentRequest', { requestType: 'event-fee', subjectKind: 'object' }))
-			.filter((candidate) => candidate.settledAt && candidate.revenueAccount && !candidate.invoiceReference)
-		test.skip(mapping['event-fee'] === '' || settled.length === 0, 'no event fee was booked against a mapped account')
+		const settled = (
+			await listAll<PaymentRequest>(request, 'PaymentRequest', {
+				requestType: 'event-fee',
+				subjectKind: 'object',
+			})
+		).filter(
+			(candidate) =>
+				candidate.settledAt
+				&& candidate.revenueAccount
+				&& !candidate.invoiceReference,
+		)
+		test.skip(
+			mapping['event-fee'] === '' || settled.length === 0,
+			'no event fee was booked against a mapped account',
+		)
 		for (const paymentRequest of settled) {
-			expect(paymentRequest.revenueAccount, `${idOf(paymentRequest)} booked on the mapped account`).toBe(mapping['event-fee'])
+			expect(
+				paymentRequest.revenueAccount,
+				`${idOf(paymentRequest)} booked on the mapped account`,
+			).toBe(mapping['event-fee'])
 		}
 	})
 
-	test('no two open requests carry the same reference @spec REQ-ORS-002', async ({ request }) => {
-		const open = (await listAll<PaymentRequest>(request, 'PaymentRequest', { subjectKind: 'object' }))
-			.filter((candidate) => ['pending', 'authorized'].includes(candidate.state) && (candidate.paymentReference ?? '') !== '')
+	test('no two open requests carry the same reference @spec REQ-ORS-002', async ({
+		request,
+	}) => {
+		const open = (
+			await listAll<PaymentRequest>(request, 'PaymentRequest', {
+				subjectKind: 'object',
+			})
+		).filter(
+			(candidate) =>
+				['pending', 'authorized'].includes(candidate.state)
+				&& (candidate.paymentReference ?? '') !== '',
+		)
 		test.skip(open.length === 0, 'no open request carries a reference')
 
 		const seen = new Map<string, string>()
 		for (const paymentRequest of open) {
 			const reference = String(paymentRequest.paymentReference).trim()
-			expect(reference.length, `${reference} has at least six characters`).toBeGreaterThanOrEqual(6)
-			expect(seen.get(reference.toLowerCase()), `${reference} is carried once`).toBeUndefined()
+			expect(
+				reference.length,
+				`${reference} has at least six characters`,
+			).toBeGreaterThanOrEqual(6)
+			expect(
+				seen.get(reference.toLowerCase()),
+				`${reference} is carried once`,
+			).toBeUndefined()
 			seen.set(reference.toLowerCase(), idOf(paymentRequest))
 		}
 	})
 })
 
 test.describe('receivables-object-request-settlement: bank match', () => {
-	test('a quoted reference settles the request @spec REQ-ORS-003 @spec REQ-ORS-004', async ({ request }) => {
+	test('a quoted reference settles the request @spec REQ-ORS-003 @spec REQ-ORS-004', async ({
+		request,
+	}) => {
 		const administrationId = await activeAdministration(request)
 		test.skip(administrationId === '', 'the caller has no active administration')
 		const reference = `WC26-E2E${RUN.slice(-6)}`
 		const requestId = await pendingRequest(request, administrationId, reference)
 
-		const imported = await importCamt(request, '85.00', `Winter Court ${reference} Anna`)
+		const imported = await importCamt(
+			request,
+			'85.00',
+			`Winter Court ${reference} Anna`,
+		)
 		const { line, matches } = await matchesOf(request, imported.statementId)
 		expect(matches, 'one payment-request match').toHaveLength(1)
 		expect(matches[0].targetType).toBe('payment-request')
@@ -328,36 +439,78 @@ test.describe('receivables-object-request-settlement: bank match', () => {
 		expect(matches[0].state).toBe('confirmed')
 		expect(cents(matches[0].matchedAmount)).toBe(8500)
 
-		await expect.poll(async () => (await getObject<PaymentRequest>(request, 'PaymentRequest', requestId)).settledVia, { timeout: 20_000 }).toBe('bank-transfer')
-		const settled = await getObject<PaymentRequest>(request, 'PaymentRequest', requestId)
+		await expect
+			.poll(
+				async () =>
+					(
+						await getObject<PaymentRequest>(
+							request,
+							'PaymentRequest',
+							requestId,
+						)
+					).settledVia,
+				{ timeout: 20_000 },
+			)
+			.toBe('bank-transfer')
+		const settled = await getObject<PaymentRequest>(
+			request,
+			'PaymentRequest',
+			requestId,
+		)
 		expect(settled.settledAt, 'settledAt is stamped').toBeTruthy()
-		const transfers = (settled.settlements ?? []).filter((settlement) => settlement.method === 'bank-transfer')
+		const transfers = (settled.settlements ?? []).filter(
+			(settlement) => settlement.method === 'bank-transfer',
+		)
 		expect(transfers, 'settled once').toHaveLength(1)
 		expect(cents(transfers[0].amount)).toBe(8500)
-		expect((await getObject<BankLine>(request, 'BankStatementLine', idOf(line))).matchState).toBe('confirmed')
+		expect(
+			(await getObject<BankLine>(request, 'BankStatementLine', idOf(line)))
+				.matchState,
+		).toBe('confirmed')
 	})
 
-	test('a partial amount waits for the bookkeeper @spec REQ-ORS-003', async ({ request }) => {
+	test('a partial amount waits for the bookkeeper @spec REQ-ORS-003', async ({
+		request,
+	}) => {
 		const administrationId = await activeAdministration(request)
 		test.skip(administrationId === '', 'the caller has no active administration')
 		const reference = `WC26-P2E${RUN.slice(-6)}`
-		const made: Array<{ schema: string, id: string }> = []
+		const made: Array<{ schema: string; id: string }> = []
 		try {
-			const requestId = await pendingRequest(request, administrationId, reference)
+			const requestId = await pendingRequest(
+				request,
+				administrationId,
+				reference,
+			)
 			made.push({ schema: 'PaymentRequest', id: requestId })
 
-			const imported = await importCamt(request, '50.00', `Winter Court ${reference} Anna`)
+			const imported = await importCamt(
+				request,
+				'50.00',
+				`Winter Court ${reference} Anna`,
+			)
 			made.unshift({ schema: 'BankStatement', id: imported.statementId })
 			const { line, matches } = await matchesOf(request, imported.statementId)
 			made.unshift({ schema: 'BankStatementLine', id: idOf(line) })
-			made.unshift(...matches.map((match) => ({ schema: 'ReconciliationMatch', id: idOf(match) })))
+			made.unshift(
+				...matches.map((match) => ({
+					schema: 'ReconciliationMatch',
+					id: idOf(match),
+				})),
+			)
 
 			expect(matches, 'one candidate').toHaveLength(1)
 			expect(matches[0].targetRefs).toEqual([requestId])
-			expect(matches[0].status, 'a candidate is a pending match').toBe('pending')
+			expect(matches[0].status, 'a candidate is a pending match').toBe(
+				'pending',
+			)
 			expect(matches[0].state).toBe('candidate')
 
-			const untouched = await getObject<PaymentRequest>(request, 'PaymentRequest', requestId)
+			const untouched = await getObject<PaymentRequest>(
+				request,
+				'PaymentRequest',
+				requestId,
+			)
 			expect(untouched.state).toBe('pending')
 			expect(untouched.settledAt ?? null).toBeNull()
 			expect(untouched.settlements ?? []).toHaveLength(0)
@@ -372,16 +525,29 @@ test.describe('receivables-object-request-settlement: bank match', () => {
 })
 
 test.describe('receivables-object-request-settlement: receipt and invoice', () => {
-	test('a receipt went only to a settled request with an email address @spec REQ-ORS-005', async ({ request }) => {
-		const mailed = (await listAll<PaymentRequest>(request, 'PaymentRequest', { subjectKind: 'object' }))
-			.filter((candidate) => candidate.receiptSentAt)
+	test('a receipt went only to a settled request with an email address @spec REQ-ORS-005', async ({
+		request,
+	}) => {
+		const mailed = (
+			await listAll<PaymentRequest>(request, 'PaymentRequest', {
+				subjectKind: 'object',
+			})
+		).filter((candidate) => candidate.receiptSentAt)
 		test.skip(mailed.length === 0, 'no receipt was mailed on this instance')
 
 		for (const paymentRequest of mailed) {
 			const label = idOf(paymentRequest)
 			expect(paymentRequest.settledAt, `${label} was settled`).toBeTruthy()
-			expect(paymentRequest.debtor?.email ?? '', `${label} had an address`).toMatch(/@/)
-			expect(Date.parse(String(paymentRequest.receiptSentAt)), `${label} was mailed after it settled`).toBeGreaterThanOrEqual(Date.parse(String(paymentRequest.settledAt)) - 1000)
+			expect(
+				paymentRequest.debtor?.email ?? '',
+				`${label} had an address`,
+			).toMatch(/@/)
+			expect(
+				Date.parse(String(paymentRequest.receiptSentAt)),
+				`${label} was mailed after it settled`,
+			).toBeGreaterThanOrEqual(
+				Date.parse(String(paymentRequest.settledAt)) - 1000,
+			)
 		}
 	})
 
@@ -389,18 +555,39 @@ test.describe('receivables-object-request-settlement: receipt and invoice', () =
 		// Missing: a provider capture reaches shillinq only as a signed webhook, and the suite has no mailbox to count mails in.
 	})
 
-	test('a request that asked for an invoice names an issued invoice for its amount @spec REQ-ORS-006', async ({ request }) => {
-		const asked = (await listAll<PaymentRequest>(request, 'PaymentRequest', { subjectKind: 'object' }))
-			.filter((candidate) => candidate.invoiceRequested === true)
+	test('a request that asked for an invoice names an issued invoice for its amount @spec REQ-ORS-006', async ({
+		request,
+	}) => {
+		const asked = (
+			await listAll<PaymentRequest>(request, 'PaymentRequest', {
+				subjectKind: 'object',
+			})
+		).filter((candidate) => candidate.invoiceRequested === true)
 		test.skip(asked.length === 0, 'no request asked for an invoice')
 
 		for (const paymentRequest of asked) {
 			const label = idOf(paymentRequest)
-			expect(paymentRequest.invoiceReference, `${label} names its invoice`).toBeTruthy()
-			expect(paymentRequest.administrationId, `${label} names the administration that bills it`).toBeTruthy()
-			const invoice = await getObject<ARInvoice>(request, 'ARInvoice', String(paymentRequest.invoiceReference))
-			expect(cents(invoice.grossAmount), `${label}: the invoice is for the amount`).toBe(cents(paymentRequest.amount))
-			expect(invoice.lifecycleState, `${label}: the invoice was issued`).not.toBe('draft')
+			expect(
+				paymentRequest.invoiceReference,
+				`${label} names its invoice`,
+			).toBeTruthy()
+			expect(
+				paymentRequest.administrationId,
+				`${label} names the administration that bills it`,
+			).toBeTruthy()
+			const invoice = await getObject<ARInvoice>(
+				request,
+				'ARInvoice',
+				String(paymentRequest.invoiceReference),
+			)
+			expect(
+				cents(invoice.grossAmount),
+				`${label}: the invoice is for the amount`,
+			).toBe(cents(paymentRequest.amount))
+			expect(
+				invoice.lifecycleState,
+				`${label}: the invoice was issued`,
+			).not.toBe('draft')
 		}
 	})
 })

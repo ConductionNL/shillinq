@@ -87,10 +87,8 @@ class DualGaapDerivationService implements DualGaapDerivationServiceInterface {
 	 * @spec openspec/changes/archive/2026-11-24-reporting-ifrs-calculations/tasks.md#task-1.1
 	 */
 	public function deriveOnPost(array $transaction): array {
-		$transactionId = (string)($transaction['id'] ?? ($transaction['@self']['id'] ?? ''));
-		$reason = (string)($transaction['divergenceReasonCode'] ?? '');
-		$calculationId = (string)($transaction['adjustmentCalculationId'] ?? '');
-		if ($transactionId === '' || $reason === '' || $reason === 'NONE' || $calculationId === '') {
+		$transactionId = $this->transactionIdOf(transaction: $transaction);
+		if ($this->isDivergent(transaction: $transaction, transactionId: $transactionId) === false) {
 			return ['derived' => false, 'message' => 'The transaction is not marked as divergent.'];
 		}
 
@@ -98,11 +96,51 @@ class DualGaapDerivationService implements DualGaapDerivationServiceInterface {
 			return ['derived' => false, 'message' => 'This transaction is already derived.'];
 		}
 
-		$calculation = $this->find(schema: 'StandardSpecificCalculation', id: $calculationId);
+		$calculation = $this->find(schema: 'StandardSpecificCalculation', id: (string)$transaction['adjustmentCalculationId']);
 		if ($calculation === null) {
 			return ['derived' => false, 'message' => 'The adjustment calculation does not exist.'];
 		}
 
+		return $this->deriveFrom(transaction: $transaction, transactionId: $transactionId, calculation: $calculation);
+	}//end deriveOnPost()
+
+	/**
+	 * The transaction's id, from the row or its metadata block.
+	 *
+	 * @param array<string, mixed> $transaction The transaction.
+	 *
+	 * @return string
+	 */
+	private function transactionIdOf(array $transaction): string {
+		return (string)($transaction['id'] ?? ($transaction['@self']['id'] ?? ''));
+
+	}//end transactionIdOf()
+
+	/**
+	 * Whether the transaction carries a divergence reason and an adjustment calculation.
+	 *
+	 * @param array<string, mixed> $transaction   The transaction.
+	 * @param string               $transactionId Its id.
+	 *
+	 * @return bool
+	 */
+	private function isDivergent(array $transaction, string $transactionId): bool {
+		$reason = (string)($transaction['divergenceReasonCode'] ?? '');
+		$calculationId = (string)($transaction['adjustmentCalculationId'] ?? '');
+		return $transactionId !== '' && $calculationId !== '' && in_array($reason, ['', 'NONE'], true) === false;
+
+	}//end isDivergent()
+
+	/**
+	 * Derive and write the other framework's entry once the calculation is known.
+	 *
+	 * @param array<string, mixed> $transaction   The posted transaction.
+	 * @param string               $transactionId Its id.
+	 * @param array<string, mixed> $calculation   The adjustment calculation.
+	 *
+	 * @return array{derived: bool, message: string, differenceCents?: int, dualTransaction?: array<string, mixed>, bridge?: array<string, mixed>}
+	 */
+	private function deriveFrom(array $transaction, string $transactionId, array $calculation): array {
 		$framework = self::frameworkOf(transaction: $transaction);
 		$otherCents = self::otherAmountCents(calculation: $calculation, postedFramework: $framework);
 		if ($otherCents === null) {
@@ -117,11 +155,14 @@ class DualGaapDerivationService implements DualGaapDerivationServiceInterface {
 
 		return $this->write(
 			transaction: $transaction,
-			calculation: $calculation,
-			lines: $lines,
-			amounts: ['posted' => $postedCents, 'other' => $otherCents, 'framework' => $framework]
+			derivation: [
+				'calculation' => $calculation,
+				'lines' => $lines,
+				'amounts' => ['posted' => $postedCents, 'other' => $otherCents, 'framework' => $framework],
+			],
 		);
-	}//end deriveOnPost()
+
+	}//end deriveFrom()
 
 	/**
 	 * The framework a transaction is booked under; absent means Dutch GAAP.
@@ -162,7 +203,7 @@ class DualGaapDerivationService implements DualGaapDerivationServiceInterface {
 			return null;
 		}
 
-		return Cents::of(amount: abs((float)$value));
+		return Cents::fromEuros(amount: abs((float)$value));
 	}//end otherAmountCents()
 
 	/**
@@ -178,7 +219,7 @@ class DualGaapDerivationService implements DualGaapDerivationServiceInterface {
 		$total = 0;
 		foreach ($lines as $line) {
 			if ((string)($line['side'] ?? '') === 'debit') {
-				$total += Cents::of(amount: abs((float)($line['amount'] ?? 0)));
+				$total += Cents::fromEuros(amount: abs((float)($line['amount'] ?? 0)));
 			}
 		}
 
@@ -209,7 +250,7 @@ class DualGaapDerivationService implements DualGaapDerivationServiceInterface {
 				continue;
 			}
 
-			$lineCents = Cents::of(amount: abs((float)($line['amount'] ?? 0)));
+			$lineCents = Cents::fromEuros(amount: abs((float)($line['amount'] ?? 0)));
 			$cents = (int)round($lineCents * $targetCents / $fromCents);
 			$scaled[$index] = ['accountNumber' => (string)($line['accountNumber'] ?? ''), 'side' => $side, 'cents' => $cents];
 			$sums[$side] += $cents;
@@ -247,9 +288,9 @@ class DualGaapDerivationService implements DualGaapDerivationServiceInterface {
 	public static function withAdjustment(array $bridge, array $adjustment): array {
 		$adjustments = array_values((array)($bridge['adjustments'] ?? []));
 		$adjustments[] = $adjustment;
-		$cents = Cents::of(amount: ($bridge['openingBalanceRj'] ?? 0));
+		$cents = Cents::fromEuros(amount: ($bridge['openingBalanceRj'] ?? 0));
 		foreach ($adjustments as $row) {
-			$cents += Cents::of(amount: (float)((array)$row)['amount']);
+			$cents += Cents::fromEuros(amount: (float)((array)$row)['amount']);
 		}
 
 		$bridge['adjustments'] = $adjustments;
@@ -291,13 +332,14 @@ class DualGaapDerivationService implements DualGaapDerivationServiceInterface {
 	 * Store the DualTransaction and the bridge line.
 	 *
 	 * @param array<string, mixed>                                    $transaction The posted transaction.
-	 * @param array<string, mixed>                                    $calculation The adjustment calculation.
-	 * @param array<int, array<string, mixed>>                        $lines       The posted lines.
-	 * @param array{posted: int, other: int, framework: string}       $amounts     Debit totals in cents and the posted framework.
+	 * @param array{calculation: array, lines: array, amounts: array} $derivation The adjustment calculation, posted lines and debit totals.
 	 *
 	 * @return array{derived: bool, message: string, differenceCents?: int, dualTransaction?: array<string, mixed>, bridge?: array<string, mixed>}
 	 */
-	private function write(array $transaction, array $calculation, array $lines, array $amounts): array {
+	private function write(array $transaction, array $derivation): array {
+		$calculation = $derivation['calculation'];
+		$lines = $derivation['lines'];
+		$amounts = $derivation['amounts'];
 		$transactionId = (string)($transaction['id'] ?? ($transaction['@self']['id'] ?? ''));
 		$administrationId = (string)($transaction['administrationId'] ?? '');
 		$entries = self::entriesByFramework(lines: $lines, amounts: $amounts);

@@ -73,10 +73,9 @@ class ReconciliationResolutionService implements ReconciliationResolutionService
 	 *
 	 * @param string $reconId The parent BankReconciliation id.
 	 * @param string $matchId The ReconciliationMatch id.
-	 * @param string $resolutionStatus One of matched/timing/pending/adjustment
-	 *                                 (validated by the caller).
-	 * @param string $resolutionReason Operator-supplied reason text
-	 *                                 (audit-trailed).
+	 * @param array{status: string, reason: string} $decision The classification: status is one of
+	 *                                 matched/timing/pending/adjustment (validated by the caller),
+	 *                                 reason is the operator-supplied text (audit-trailed).
 	 * @param string $actor Nextcloud UID of the operator.
 	 *
 	 * @return array<string,mixed> The updated ReconciliationMatch as
@@ -92,10 +91,11 @@ class ReconciliationResolutionService implements ReconciliationResolutionService
 	public function resolveMatch(
 		string $reconId,
 		string $matchId,
-		string $resolutionStatus,
-		string $resolutionReason,
+		array $decision,
 		string $actor,
 	): array {
+		$resolutionStatus = $decision['status'];
+		$resolutionReason = $decision['reason'];
 		$register = $this->getRegisterSlug();
 
 		// Load + validate the parent reconciliation.
@@ -159,8 +159,7 @@ class ReconciliationResolutionService implements ReconciliationResolutionService
 				$this->resolveMatch(
 					reconId: $this->reconIdOf(matchId: $matchId),
 					matchId: $matchId,
-					resolutionStatus: $resolutionStatus,
-					resolutionReason: $resolutionReason,
+					decision: ['status' => $resolutionStatus, 'reason' => $resolutionReason],
 					actor: $actor,
 				);
 				$applied++;
@@ -296,7 +295,7 @@ class ReconciliationResolutionService implements ReconciliationResolutionService
 	 * @return string The register slug.
 	 */
 	private function getRegisterSlug(): string {
-		return RegisterSlug::of(config: $this->appConfig);
+		return RegisterSlug::fromConfig(config: $this->appConfig);
 	}//end getRegisterSlug()
 
 	/**

@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -33,9 +33,9 @@
  *   - A fresh import ships day-one, P&L-shaped LedgerGroup data
  *   - A manually entered budget line persists its 12 monthly amounts
  *
- * @e2e budget-core-schema::budgets-nav-group-reachable
- * @e2e budget-core-schema::ledger-group-seeded-on-import
- * @e2e budget-core-schema::budget-line-monthly-columns-editable
+ * @e2e budget-core-schema::the-budgets-navigation-group-and-its-pages-are-reachable
+ * @e2e budget-core-schema::a-fresh-import-ships-day-one-pl-shaped-ledgergroup-data
+ * @e2e budget-core-schema::a-manually-entered-budget-line-persists-its-12-monthly-amounts
  *
  * Fixtures (30 Nov 2026 live pass): every index here is scoped to the
  * active administration (`AdministrationScopedIndex.vue`, REQ-LMA-002), and
@@ -67,10 +67,16 @@ const OCS = { 'OCS-APIRequest': 'true' }
 const SEED_ADMINISTRATION = 'template'
 
 const FIXTURE_BUDGET_NAME = `${UNIQUE_PREFIX} begroting`
-const FIXTURE_PARENT = { code: `${UNIQUE_PREFIX}-PERS`, name: `${UNIQUE_PREFIX} Personeel` }
+const FIXTURE_PARENT = {
+	code: `${UNIQUE_PREFIX}-PERS`,
+	name: `${UNIQUE_PREFIX} Personeel`,
+}
 const FIXTURE_CHILDREN = [
 	{ code: `${UNIQUE_PREFIX}-LONE`, name: `${UNIQUE_PREFIX} Lonen en salarissen` },
-	{ code: `${UNIQUE_PREFIX}-SOCL`, name: `${UNIQUE_PREFIX} Sociale lasten en pensioenlasten` },
+	{
+		code: `${UNIQUE_PREFIX}-SOCL`,
+		name: `${UNIQUE_PREFIX} Sociale lasten en pensioenlasten`,
+	},
 ]
 
 let api: APIRequestContext | undefined
@@ -80,12 +86,23 @@ let administrationId = ''
 const createdLines: string[] = []
 
 test.beforeAll(async ({ baseURL }) => {
-	api = await pwRequest.newContext({ baseURL, storageState: 'tests/e2e/.auth/admin.json' })
+	api = await pwRequest.newContext({
+		baseURL,
+		storageState: 'tests/e2e/.auth/admin.json',
+	})
 	fx = new OrFixtures(api)
-	const context = await api.get(`/index.php${APP}/api/administrations/context`, { headers: OCS })
-	expect(context.ok(), `administration context: HTTP ${context.status()}`).toBeTruthy()
+	const context = await api.get(`/index.php${APP}/api/administrations/context`, {
+		headers: OCS,
+	})
+	expect(
+		context.ok(),
+		`administration context: HTTP ${context.status()}`,
+	).toBeTruthy()
 	administrationId = String((await context.json())?.activeAdministrationId ?? '')
-	expect(administrationId, 'an active administration exists (the setup wizard or ci-seed.sh creates one)').not.toEqual('')
+	expect(
+		administrationId,
+		'an active administration exists (the setup wizard or ci-seed.sh creates one)',
+	).not.toEqual('')
 
 	await fx.create('AnnualBudget', {
 		administrationId,
@@ -168,7 +185,7 @@ test.describe('budget-core-schema — Budgets nav group + index pages (REQ-BCS-0
 	})
 
 	/**
-	 * @e2e budget-core-schema::budgets-nav-group-reachable
+	 * @e2e budget-core-schema::the-budgets-navigation-group-and-its-pages-are-reachable
 	 *
 	 * The `Budgets` top-level group (`src/manifest.d/budget-core-schema.json`)
 	 * is relocated into the Cluster-4 `Banking & Cashflow` group via
@@ -212,7 +229,7 @@ test.describe('budget-core-schema — Budgets nav group + index pages (REQ-BCS-0
 	})
 
 	/**
-	 * @e2e budget-core-schema::budgets-nav-group-reachable
+	 * @e2e budget-core-schema::the-budgets-navigation-group-and-its-pages-are-reachable
 	 */
 	test('AnnualBudgets index resolves and its row navigates to a working detail page', async ({
 		page,
@@ -221,8 +238,13 @@ test.describe('budget-core-schema — Budgets nav group + index pages (REQ-BCS-0
 		const index = page.getByTestId('cn-index-page')
 		await expect(index).toBeVisible({ timeout: 15_000 })
 
-		const row = index.locator('table tbody tr').filter({ hasText: FIXTURE_BUDGET_NAME })
-		await expect(row, 'the fixture AnnualBudget of the active administration is listed').toBeVisible({
+		const row = index
+			.locator('table tbody tr')
+			.filter({ hasText: FIXTURE_BUDGET_NAME })
+		await expect(
+			row,
+			'the fixture AnnualBudget of the active administration is listed',
+		).toBeVisible({
 			timeout: 15_000,
 		})
 
@@ -233,7 +255,7 @@ test.describe('budget-core-schema — Budgets nav group + index pages (REQ-BCS-0
 	})
 
 	/**
-	 * @e2e budget-core-schema::budgets-nav-group-reachable
+	 * @e2e budget-core-schema::the-budgets-navigation-group-and-its-pages-are-reachable
 	 */
 	test('LedgerGroups index resolves and its row navigates to a working detail page', async ({
 		page,
@@ -242,8 +264,13 @@ test.describe('budget-core-schema — Budgets nav group + index pages (REQ-BCS-0
 		const index = page.getByTestId('cn-index-page')
 		await expect(index).toBeVisible({ timeout: 15_000 })
 
-		const row = index.locator('table tbody tr').filter({ hasText: FIXTURE_PARENT.name })
-		await expect(row, 'the fixture LedgerGroup of the active administration is listed').toBeVisible({
+		const row = index
+			.locator('table tbody tr')
+			.filter({ hasText: FIXTURE_PARENT.name })
+		await expect(
+			row,
+			'the fixture LedgerGroup of the active administration is listed',
+		).toBeVisible({
 			timeout: 15_000,
 		})
 
@@ -254,7 +281,7 @@ test.describe('budget-core-schema — Budgets nav group + index pages (REQ-BCS-0
 	})
 
 	/**
-	 * @e2e budget-core-schema::budgets-nav-group-reachable
+	 * @e2e budget-core-schema::the-budgets-navigation-group-and-its-pages-are-reachable
 	 */
 	test('BudgetLines index resolves', async ({ page }) => {
 		await gotoRoute(page, BUDGET_LINES_ROUTE)
@@ -270,7 +297,7 @@ test.describe('budget-core-schema — LedgerGroup seeded data (REQ-BCS-005)', ()
 	})
 
 	/**
-	 * @e2e budget-core-schema::ledger-group-seeded-on-import
+	 * @e2e budget-core-schema::a-fresh-import-ships-day-one-pl-shaped-ledgergroup-data
 	 *
 	 * design.md §3c: the seed is P&L-shaped (sourced from `rj270-pl.json`),
 	 * shipped in the `template` administration. Read through the objects API,
@@ -278,8 +305,17 @@ test.describe('budget-core-schema — LedgerGroup seeded data (REQ-BCS-005)', ()
 	 */
 	test('P&L-shaped LedgerGroup rows are seeded, and no balance-sheet row is', async () => {
 		const names = await ledgerGroupNames(SEED_ADMINISTRATION)
-		for (const label of ['Omzet', 'Personeel', 'Huisvestingskosten', 'Lonen en salarissen', 'Sociale lasten en pensioenlasten']) {
-			expect(names, `seeded LedgerGroup "${label}" ships with the import`).toContain(label)
+		for (const label of [
+			'Omzet',
+			'Personeel',
+			'Huisvestingskosten',
+			'Lonen en salarissen',
+			'Sociale lasten en pensioenlasten',
+		]) {
+			expect(
+				names,
+				`seeded LedgerGroup "${label}" ships with the import`,
+			).toContain(label)
 		}
 
 		// "Liquide middelen" (cash) is deliberately NOT asserted absent:
@@ -295,7 +331,7 @@ test.describe('budget-core-schema — LedgerGroup seeded data (REQ-BCS-005)', ()
 	})
 
 	/**
-	 * @e2e budget-core-schema::ledger-group-seeded-on-import
+	 * @e2e budget-core-schema::a-fresh-import-ships-day-one-pl-shaped-ledgergroup-data
 	 *
 	 * REQ-BCS-004 scenario: a nested LedgerGroup is reachable from its
 	 * parent's detail page through the `children` relatedCollection
@@ -309,7 +345,9 @@ test.describe('budget-core-schema — LedgerGroup seeded data (REQ-BCS-005)', ()
 		const index = page.getByTestId('cn-index-page')
 		await expect(index).toBeVisible({ timeout: 15_000 })
 
-		const parentRow = index.locator('table tbody tr').filter({ hasText: FIXTURE_PARENT.name })
+		const parentRow = index
+			.locator('table tbody tr')
+			.filter({ hasText: FIXTURE_PARENT.name })
 		await expect(parentRow).toBeVisible({ timeout: 15_000 })
 		await parentRow.getByRole('link').first().click()
 
@@ -330,7 +368,7 @@ test.describe('budget-core-schema — BudgetLine 12 monthly columns (REQ-BCS-007
 	})
 
 	/**
-	 * @e2e budget-core-schema::budget-line-monthly-columns-editable
+	 * @e2e budget-core-schema::a-manually-entered-budget-line-persists-its-12-monthly-amounts
 	 *
 	 * REQ-BCS-007 scenario: an operator creates a BudgetLine on the fixture
 	 * budget and ledger group, enters a value for each of the 12 monthly
@@ -356,24 +394,44 @@ test.describe('budget-core-schema — BudgetLine 12 monthly columns (REQ-BCS-007
 		await ledgerGroup.fill(FIXTURE_PARENT.name)
 		await page.getByRole('option', { name: FIXTURE_PARENT.name }).first().click()
 
-		const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+		const months = [
+			'January',
+			'February',
+			'March',
+			'April',
+			'May',
+			'June',
+			'July',
+			'August',
+			'September',
+			'October',
+			'November',
+			'December',
+		]
 		const amounts = months.map((_, i) => String((i + 1) * 10000 + 7))
 		for (const [i, month] of months.entries()) {
 			await dialog.getByLabel(new RegExp(`^${month} Amount`)).fill(amounts[i])
 		}
 
 		const created = page.waitForResponse(
-			(response) => response.request().method() === 'POST' && /\/api\/(v1\/)?objects\//.test(response.url()),
+			(response) =>
+				response.request().method() === 'POST'
+				&& /\/api\/(v1\/)?objects\//.test(response.url()),
 		)
 		await dialog.getByRole('button', { name: /^create$/i }).click()
 		const response = await created
-		expect(response.ok(), `BudgetLine create: HTTP ${response.status()}`).toBeTruthy()
+		expect(
+			response.ok(),
+			`BudgetLine create: HTTP ${response.status()}`,
+		).toBeTruthy()
 		const body = await response.json()
 		const id = String(body?.['@self']?.id ?? body?.id ?? '')
 		expect(id, 'the create answer names the new BudgetLine').not.toEqual('')
 		createdLines.push(id)
 
-		await page.goto(`${APP}${BUDGET_LINES_ROUTE}/${id}`, { waitUntil: 'domcontentloaded' })
+		await page.goto(`${APP}${BUDGET_LINES_ROUTE}/${id}`, {
+			waitUntil: 'domcontentloaded',
+		})
 		await page.reload()
 		const detail = page.getByTestId('cn-detail-page')
 		await expect(detail).toBeVisible({ timeout: 15_000 })
@@ -382,17 +440,26 @@ test.describe('budget-core-schema — BudgetLine 12 monthly columns (REQ-BCS-007
 		for (const [i, month] of months.entries()) {
 			const shown = Number(amounts[i]).toLocaleString('en-US')
 			await expect(
-				detail.getByRole('button', { name: `${shown} Edit ${month.slice(0, 3)}`, exact: true }),
+				detail.getByRole('button', {
+					name: `${shown} Edit ${month.slice(0, 3)}`,
+					exact: true,
+				}),
 				`the detail page shows ${month} as ${shown} after a reload`,
 			).toBeVisible({ timeout: 10_000 })
 		}
-		await expect(detail.getByRole('button', { name: 'manual Edit Source' })).toBeVisible()
+		await expect(
+			detail.getByRole('button', { name: 'manual Edit Source' }),
+		).toBeVisible()
 
 		const stored = await fx!.get('BudgetLine', id)
-		expect(stored.source, 'a line typed in by hand is marked manual').toBe('manual')
+		expect(stored.source, 'a line typed in by hand is marked manual').toBe(
+			'manual',
+		)
 		for (const [i, month] of months.entries()) {
 			const key = `month${String(i + 1).padStart(2, '0')}Amount`
-			expect(Number(stored[key]), `${month} keeps ${amounts[i]}`).toBe(Number(amounts[i]))
+			expect(Number(stored[key]), `${month} keeps ${amounts[i]}`).toBe(
+				Number(amounts[i]),
+			)
 		}
 	})
 })

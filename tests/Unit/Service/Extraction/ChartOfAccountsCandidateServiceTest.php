@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Service\Extraction;
 
 use OCA\Shillinq\Service\Extraction\ChartOfAccountsCandidateService;
+use OCA\Shillinq\Tests\Support\BacksObjectService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -37,6 +38,8 @@ use Psr\Log\LoggerInterface;
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
 final class ChartOfAccountsCandidateServiceTest extends TestCase {
+	use BacksObjectService;
+
 
 	/**
 	 * Mock ContainerInterface.
@@ -143,7 +146,7 @@ final class ChartOfAccountsCandidateServiceTest extends TestCase {
 		$this->container->method('get')->willReturn($stub);
 
 		return new ChartOfAccountsCandidateService(
-			container: $this->container,
+			objectService: $this->objectServiceBackedBy($this->container),
 			appConfig: $this->appConfig,
 			logger: $this->createMock(LoggerInterface::class),
 		);
@@ -220,7 +223,7 @@ final class ChartOfAccountsCandidateServiceTest extends TestCase {
 		$this->container->method('get')->willThrowException(new \RuntimeException('OpenRegister not installed'));
 
 		$service = new ChartOfAccountsCandidateService(
-			container: $this->container,
+			objectService: $this->objectServiceBackedBy($this->container),
 			appConfig: $this->appConfig,
 			logger: $this->createMock(LoggerInterface::class),
 		);
@@ -260,7 +263,7 @@ final class ChartOfAccountsCandidateServiceTest extends TestCase {
 		$container->method('get')->willReturn($store);
 		$config = $this->createMock(\OCP\IAppConfig::class);
 		$config->method('getValueString')->willReturn('');
-		$service = new ChartOfAccountsCandidateService($container, $config, $this->createMock(\Psr\Log\LoggerInterface::class));
+		$service = new ChartOfAccountsCandidateService($this->objectServiceBackedBy($container), $config, $this->createMock(\Psr\Log\LoggerInterface::class));
 
 		self::assertSame([], $service->activeCandidates(''));
 		self::assertSame([], $queries);
@@ -318,7 +321,7 @@ final class ChartOfAccountsCandidateServiceTest extends TestCase {
 		$this->container->method('get')->willReturn($stub);
 
 		$service = new ChartOfAccountsCandidateService(
-			container: $this->container,
+			objectService: $this->objectServiceBackedBy($this->container),
 			appConfig: $this->appConfig,
 			logger: $this->createMock(LoggerInterface::class),
 		);

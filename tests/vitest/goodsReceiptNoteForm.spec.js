@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * Copyright (C) 2026 Conduction B.V.
  *
@@ -54,7 +54,14 @@ function stub(name) {
 		name,
 		props: ['label', 'inputLabel', 'disabled'],
 		render() {
-			return h(`x-${name}`, { label: this.label || this.inputLabel, 'data-disabled': this.disabled ? 'yes' : 'no' }, this.$slots.default?.())
+			return h(
+				`x-${name}`,
+				{
+					label: this.label || this.inputLabel,
+					'data-disabled': this.disabled ? 'yes' : 'no',
+				},
+				this.$slots.default?.(),
+			)
 		},
 	}
 }
@@ -69,7 +76,12 @@ function render(state) {
 	http.get.mockResolvedValue({ data: {} })
 	const component = {
 		...Form,
-		components: { NcButton: stub('NcButton'), NcTextField: stub('NcTextField'), NcInputField: stub('NcInputField'), NcSelect: stub('NcSelect') },
+		components: {
+			NcButton: stub('NcButton'),
+			NcTextField: stub('NcTextField'),
+			NcInputField: stub('NcInputField'),
+			NcSelect: stub('NcSelect'),
+		},
 		data: () => ({ ...Form.data(), ...state }),
 	}
 	const app = createSSRApp(component)
@@ -84,13 +96,25 @@ function render(state) {
  */
 function answer(answers) {
 	http.get.mockImplementation((url, options) => {
-		const key = options?.params?.filter?.poId ? `${url}?${options.params.filter.poId}` : url
+		const key = options?.params?.filter?.poId
+			? `${url}?${options.params.filter.poId}`
+			: url
 		const value = answers[key]
-		return value instanceof Error ? Promise.reject(value) : Promise.resolve({ data: value })
+		return value instanceof Error
+			? Promise.reject(value)
+			: Promise.resolve({ data: value })
 	})
 }
 
-const LINE = (id, received = 0) => ({ quantityReceived: received, quantityAccepted: 0, quantityRejected: 0, rejectionReason: '', batchReference: '' })
+function LINE(id, received = 0) {
+	return {
+		quantityReceived: received,
+		quantityAccepted: 0,
+		quantityRejected: 0,
+		rejectionReason: '',
+		batchReference: '',
+	}
+}
 
 beforeEach(() => {
 	http.get.mockReset()
@@ -142,7 +166,10 @@ describe('what the form offers', () => {
 
 	it('says when the administrations cannot be read, and offers no orders when those cannot', async () => {
 		http.get.mockRejectedValue(new Error('down'))
-		const self = instance({ poOptions: [{ value: 'x' }], openPurchaseOrders: { x: {} } })
+		const self = instance({
+			poOptions: [{ value: 'x' }],
+			openPurchaseOrders: { x: {} },
+		})
 		await self.loadAdministrationContext()
 		await self.loadOpenPurchaseOrders()
 		expect(self.error).toBe('Failed to load administration context')
@@ -152,7 +179,12 @@ describe('what the form offers', () => {
 
 	it('offers the six rejection reasons', () => {
 		expect(instance().rejectionReasonOptions.map((o) => o.value)).toEqual([
-			'schade', 'verkeerd_product', 'expired', 'niet_besteld', 'short_shipped', 'other',
+			'schade',
+			'verkeerd_product',
+			'expired',
+			'niet_besteld',
+			'short_shipped',
+			'other',
 		])
 	})
 })
@@ -160,12 +192,17 @@ describe('what the form offers', () => {
 describe('lines per chosen purchase order', () => {
 	it('loads the lines of every chosen order and keeps entered quantities', async () => {
 		answer({
-			[`${OBJECTS}/PurchaseOrderLine?po-1`]: { results: [{ id: 'l1' }, { id: 'l2' }] },
+			[`${OBJECTS}/PurchaseOrderLine?po-1`]: {
+				results: [{ id: 'l1' }, { id: 'l2' }],
+			},
 			[`${OBJECTS}/PurchaseOrderLine?po-2`]: new Error('gone'),
 			[`${OBJECTS}/PurchaseOrderLine?po-3`]: [{ id: 'l3' }],
 		})
 		const kept = LINE('l1', 4)
-		const self = instance({ selectedPoIds: ['po-1', 'po-2', 'po-3'], lineState: { l1: kept, stale: LINE('stale') } })
+		const self = instance({
+			selectedPoIds: ['po-1', 'po-2', 'po-3'],
+			lineState: { l1: kept, stale: LINE('stale') },
+		})
 		await self.refreshLines()
 		expect(self.availableLines.map((l) => l.id)).toEqual(['l1', 'l2', 'l3'])
 		expect(self.lineState.l1).toBe(kept)
@@ -174,7 +211,10 @@ describe('lines per chosen purchase order', () => {
 	})
 
 	it('clears the lines when no order is chosen', async () => {
-		const self = instance({ availableLines: [{ id: 'l1' }], lineState: { l1: LINE('l1') } })
+		const self = instance({
+			availableLines: [{ id: 'l1' }],
+			lineState: { l1: LINE('l1') },
+		})
 		await self.refreshLines()
 		expect(self.availableLines).toEqual([])
 		expect(self.lineState).toEqual({})
@@ -192,35 +232,48 @@ describe('lines per chosen purchase order', () => {
 
 describe('when the form may be saved', () => {
 	it('needs an administration, an order and a received quantity', () => {
-		const ready = { administrationId: 'a1', selectedPoIds: ['po-1'], lineState: { l1: LINE('l1', 1) } }
+		const ready = {
+			administrationId: 'a1',
+			selectedPoIds: ['po-1'],
+			lineState: { l1: LINE('l1', 1) },
+		}
 		expect(instance(ready).canSubmit).toBe(true)
 		expect(instance({ ...ready, administrationId: '' }).canSubmit).toBe(false)
 		expect(instance({ ...ready, selectedPoIds: [] }).canSubmit).toBe(false)
-		expect(instance({ ...ready, lineState: { l1: LINE('l1', 0) } }).canSubmit).toBe(false)
+		expect(
+			instance({ ...ready, lineState: { l1: LINE('l1', 0) } }).canSubmit,
+		).toBe(false)
 	})
 
 	it('refuses to save an incomplete form and says what is missing', async () => {
 		const self = instance()
 		await self.onSubmit()
-		expect(self.error).toBe('Pick at least one PO and one line with a received quantity')
+		expect(self.error).toBe(
+			'Pick at least one PO and one line with a received quantity',
+		)
 		expect(http.post).not.toHaveBeenCalled()
 	})
 })
 
 describe('saving', () => {
 	it('uploads the photos, creates the note, posts the received lines and opens the note', async () => {
-		vi.stubGlobal('FormData', class {
-			constructor() {
-				this.entries = []
-			}
+		vi.stubGlobal(
+			'FormData',
+			class {
+				constructor() {
+					this.entries = []
+				}
 
-			append(key, value) {
-				this.entries.push([key, value])
-			}
-		})
+				append(key, value) {
+					this.entries.push([key, value])
+				}
+			},
+		)
 		http.post.mockImplementation((url) => {
-			if (url.endsWith('/docudesk/upload')) return Promise.resolve({ data: { fileId: 77 } })
-			if (url === GRN) return Promise.resolve({ data: { '@self': { id: 'grn-9' } } })
+			if (url.endsWith('/docudesk/upload'))
+				return Promise.resolve({ data: { fileId: 77 } })
+			if (url === GRN)
+				return Promise.resolve({ data: { '@self': { id: 'grn-9' } } })
 			return Promise.resolve({ data: {} })
 		})
 		const self = instance({
@@ -230,7 +283,12 @@ describe('saving', () => {
 			deliveryNoteReference: 'PB-1',
 			availableLines: [{ id: 'l1' }, { id: 'l2' }, { id: 'l3' }],
 			lineState: {
-				l1: { ...LINE('l1', 5), quantityRejected: 1, rejectionReason: 'schade', batchReference: 'B7' },
+				l1: {
+					...LINE('l1', 5),
+					quantityRejected: 1,
+					rejectionReason: 'schade',
+					batchReference: 'B7',
+				},
 				l2: LINE('l2', 0),
 			},
 		})
@@ -239,26 +297,53 @@ describe('saving', () => {
 
 		const calls = http.post.mock.calls
 		expect(calls[0][0]).toBe('/index.php/apps/shillinq/api/docudesk/upload')
-		expect(calls[0][1].entries).toEqual([['file', { name: 'dock.jpg', size: 10 }], ['administrationId', 'a1']])
-		expect(calls[1]).toEqual([GRN, {
-			administrationId: 'a1', poIds: ['po-1'], carrier: 'PostNL', deliveryNoteReference: 'PB-1', photos: ['77'],
-		}])
-		expect(calls[2]).toEqual([`${GRN}/grn-9/lines`, {
-			administrationId: 'a1', poLineId: 'l1', quantityReceived: 5, quantityAccepted: 5,
-			quantityRejected: 1, rejectionReason: 'schade', batchReference: 'B7',
-		}])
+		expect(calls[0][1].entries).toEqual([
+			['file', { name: 'dock.jpg', size: 10 }],
+			['administrationId', 'a1'],
+		])
+		expect(calls[1]).toEqual([
+			GRN,
+			{
+				administrationId: 'a1',
+				poIds: ['po-1'],
+				carrier: 'PostNL',
+				deliveryNoteReference: 'PB-1',
+				photos: ['77'],
+			},
+		])
+		expect(calls[2]).toEqual([
+			`${GRN}/grn-9/lines`,
+			{
+				administrationId: 'a1',
+				poLineId: 'l1',
+				quantityReceived: 5,
+				quantityAccepted: 5,
+				quantityRejected: 1,
+				rejectionReason: 'schade',
+				batchReference: 'B7',
+			},
+		])
 		expect(calls).toHaveLength(3)
-		expect(self.$router.push).toHaveBeenCalledWith({ name: 'GoodsReceiptNoteDetail', params: { id: 'grn-9' } })
+		expect(self.$router.push).toHaveBeenCalledWith({
+			name: 'GoodsReceiptNoteDetail',
+			params: { id: 'grn-9' },
+		})
 		expect(self.submitting).toBe(false)
 		expect(self.error).toBe('')
 		vi.unstubAllGlobals()
 	})
 
 	it('skips a photo that cannot be uploaded and one without an id', async () => {
-		vi.stubGlobal('FormData', class {
-			append() {}
-		})
-		http.post.mockRejectedValueOnce(new Error('too big')).mockResolvedValueOnce({ data: {} }).mockResolvedValueOnce({ data: { id: 5 } })
+		vi.stubGlobal(
+			'FormData',
+			class {
+				append() {}
+			},
+		)
+		http.post
+			.mockRejectedValueOnce(new Error('too big'))
+			.mockResolvedValueOnce({ data: {} })
+			.mockResolvedValueOnce({ data: { id: 5 } })
 		const self = instance({ photos: [{ file: {} }, { file: {} }, { file: {} }] })
 		await expect(self.uploadPhotosToDocudesk()).resolves.toEqual(['5'])
 		vi.unstubAllGlobals()
@@ -270,14 +355,20 @@ describe('saving', () => {
 	})
 
 	it('refuses a created note without an id, and shows the server error', async () => {
-		const ready = { administrationId: 'a1', selectedPoIds: ['po-1'], lineState: { l1: LINE('l1', 1) } }
+		const ready = {
+			administrationId: 'a1',
+			selectedPoIds: ['po-1'],
+			lineState: { l1: LINE('l1', 1) },
+		}
 		http.post.mockResolvedValueOnce({ data: {} })
 		const self = instance(ready)
 		await self.onSubmit()
 		expect(self.error).toBe('Failed to save goods receipt')
 		expect(self.$router.push).not.toHaveBeenCalled()
 
-		http.post.mockRejectedValueOnce({ response: { data: { error: 'PO closed' } } })
+		http.post.mockRejectedValueOnce({
+			response: { data: { error: 'PO closed' } },
+		})
 		await self.onSubmit()
 		expect(self.error).toBe('PO closed')
 		expect(self.submitting).toBe(false)
@@ -285,14 +376,26 @@ describe('saving', () => {
 
 	it('takes the note number when the response has no id', async () => {
 		http.post.mockResolvedValue({ data: { grnNumber: 'GRN-2026-1' } })
-		await expect(instance().createGoodsReceiptNote([])).resolves.toBe('GRN-2026-1')
+		await expect(instance().createGoodsReceiptNote([])).resolves.toBe(
+			'GRN-2026-1',
+		)
 	})
 
 	it('lists picked photos by name', () => {
 		const self = instance()
-		self.onPhotoSelected({ target: { files: [{ name: 'a.jpg', size: 1 }, { name: 'b.jpg', size: 2 }] } })
+		self.onPhotoSelected({
+			target: {
+				files: [
+					{ name: 'a.jpg', size: 1 },
+					{ name: 'b.jpg', size: 2 },
+				],
+			},
+		})
 		self.onPhotoSelected({ target: {} })
-		expect(self.photos.map((p) => [p.id, p.name])).toEqual([['a.jpg-1', 'a.jpg'], ['b.jpg-2', 'b.jpg']])
+		expect(self.photos.map((p) => [p.id, p.name])).toEqual([
+			['a.jpg-1', 'a.jpg'],
+			['b.jpg-2', 'b.jpg'],
+		])
 		expect(self.formatQty('2.5')).toBe('2.500')
 		expect(self.formatQty(undefined)).toBe('0.000')
 	})
@@ -303,18 +406,29 @@ describe('what the form shows', () => {
 		const html = await render({})
 		expect(html).toContain('Pick at least one purchase order to load lines.')
 		expect(html).toContain('No photos attached yet.')
-		expect(html).toMatch(/<x-NcButton[^>]*data-disabled="yes"[^>]*>\s*Save goods receipt/)
+		expect(html).toMatch(
+			/<x-NcButton[^>]*data-disabled="yes"[^>]*>\s*Save goods receipt/,
+		)
 		expect(html).not.toContain('grn-form__error')
 	})
 
 	it('shows each line with its ordered quantity and a reason field only when something is rejected', async () => {
 		const html = await render({
 			availableLines: [
-				{ id: 'l1', description: 'Pallet bricks', quantityOrdered: 12, unitOfMeasure: 'pcs' },
+				{
+					id: 'l1',
+					description: 'Pallet bricks',
+					quantityOrdered: 12,
+					unitOfMeasure: 'pcs',
+				},
 				{ id: 'l2', productOrServiceCode: 'SKU-2', quantityOrdered: 1 },
 				{ id: 'l3' },
 			],
-			lineState: { l1: { ...LINE('l1', 12), quantityRejected: 2 }, l2: LINE('l2'), l3: LINE('l3') },
+			lineState: {
+				l1: { ...LINE('l1', 12), quantityRejected: 2 },
+				l2: LINE('l2'),
+				l3: LINE('l3'),
+			},
 			photos: [{ id: 'p', name: 'dock.jpg' }],
 			error: 'PO closed',
 			administrationId: 'a1',
@@ -328,7 +442,9 @@ describe('what the form shows', () => {
 		expect(html.match(/label="Rejection reason"/g)).toHaveLength(1)
 		expect(html).toContain('dock.jpg')
 		expect(html).toContain('PO closed')
-		expect(html).toMatch(/<x-NcButton[^>]*data-disabled="no"[^>]*>\s*Save goods receipt/)
+		expect(html).toMatch(
+			/<x-NcButton[^>]*data-disabled="no"[^>]*>\s*Save goods receipt/,
+		)
 	})
 
 	it('says it is saving while it saves', async () => {

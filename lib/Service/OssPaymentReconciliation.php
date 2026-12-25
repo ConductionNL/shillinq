@@ -50,7 +50,7 @@ class OssPaymentReconciliation implements OssPaymentReconciliationInterface {
 	 * @return int Whole cents.
 	 */
 	private function toCents(mixed $amount): int {
-		return Cents::of(amount: $amount);
+		return Cents::fromEuros(amount: $amount);
 	}//end toCents()
 
 	/**

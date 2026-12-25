@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Lifecycle;
 
 use OCA\Shillinq\Lifecycle\MandateEnforcer;
+use OCA\Shillinq\Tests\Support\BacksObjectService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -35,6 +36,8 @@ use Psr\Log\LoggerInterface;
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
 class MandateEnforcerTest extends TestCase {
+	use BacksObjectService;
+
 
 	/**
 	 * Mock ContainerInterface.
@@ -79,7 +82,7 @@ class MandateEnforcerTest extends TestCase {
 		$this->appConfig->method('getValueString')->willReturn('shillinq');
 
 		$this->guard = new MandateEnforcer(
-			container: $this->container,
+			objectService: $this->objectServiceBackedBy($this->container),
 			appConfig: $this->appConfig,
 			logger: $this->logger,
 		);

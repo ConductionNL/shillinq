@@ -1,6 +1,20 @@
 OC.L10N.register(
     "shillinq",
     {
+        "Date field for the period": "Laikotarpio datos laukas",
+        "None: the widget does not follow the period": "Nėra: valdiklis neseka laikotarpio",
+        "Report a bug": "Pranešti apie klaidą",
+        "Edit": "Redaguoti",
+        "Copy": "Kopijuoti",
+        "The administrator has not set a start date field.": "Administratorius nenustatė pradžios datos lauko.",
+        "Starts {weekday}": "Pradeda {weekday}",
+        "Selection": "Pasirinkimas",
+        "People by filter": "Žmonės pagal filtrą",
+        "New colleagues": "Nauji kolegos",
+        "Started in the last (days, 1–90)": "Pradėjo per paskutines (dienos, 1–90)",
+        "Starts within (days, 0–30)": "Pradės per artimiausias (dienos, 0–30)",
+        "Must be between {min} and {max}": "Turi būti tarp {min} ir {max}",
+        "__nextcloud-vue-l10n__": "1",
         "Action": "Veiksmas",
         "Created": "Sukurta",
         "Date": "Data",
@@ -1594,7 +1608,18 @@ OC.L10N.register(
         "_{date} {person}: {hours} hour_::_{date} {person}: {hours} hours_": ["{date} {person}: {hours} valanda","{date} {person}: {hours} valandos","{date} {person}: {hours} valandų"],
         "_{date} {person}: {hours} hour at EUR {rate}, EUR {amount}_::_{date} {person}: {hours} hours at EUR {rate}, EUR {amount}_": ["{date} {person}: {hours} valanda po EUR {rate}, EUR {amount}","{date} {person}: {hours} valandos po EUR {rate}, EUR {amount}","{date} {person}: {hours} valandų po EUR {rate}, EUR {amount}"],
         "Accepted lines": "Priimtos eilutės",
-        "Accrual Amount": "Kaupimo suma"
+        "Accrual Amount": "Kaupimo suma",
+        "The return is submitted.": "Deklaracija pateikta.",
+        "The return is a draft again.": "Deklaracija vėl yra juodraštis.",
+        "The confirmation is recorded.": "Patvirtinimas užregistruotas.",
+        "The return is final.": "Deklaracija galutinė.",
+        "Submit": "Pateikti",
+        "Record confirmation": "Užregistruoti patvirtinimą",
+        "Finalize": "Užbaigti",
+        "Run the checks and file the return. A failing check or a missing filing connection is named and the return stays a draft.": "Paleiskite patikras ir pateikite deklaraciją. Nepavykusi patikra ar trūkstamas pateikimo ryšys įvardijamas, o deklaracija lieka juodraštis.",
+        "Make the submitted return a draft again and rebuild its lines from the books.": "Paverskite pateiktą deklaraciją vėl juodraščiu ir iš naujo sudarykite jos eilutes iš apskaitos.",
+        "Record that the Belastingdienst confirmed receipt.": "Užregistruokite, kad Belastingdienst patvirtino gavimą.",
+        "Make the confirmed return final; it can no longer be changed.": "Padarykite patvirtintą deklaraciją galutine; jos nebegalima keisti."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

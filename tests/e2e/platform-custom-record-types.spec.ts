@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -85,13 +85,17 @@ async function addOwnSchema(page: Page): Promise<void> {
 			required: ['nummer'],
 		},
 	})
-	expect(schema.ok(), `create schema ${SCHEMA_SLUG}: ${schema.status()}`).toBe(true)
+	expect(schema.ok(), `create schema ${SCHEMA_SLUG}: ${schema.status()}`).toBe(
+		true,
+	)
 	created.schemaId = (await schema.json()).id
 
 	const registers = await page.request.get(`${OR_API}/registers?_limit=2000`)
 	expect(registers.ok(), 'list registers').toBe(true)
 	const list = (await registers.json()).results ?? []
-	const register = list.find((entry: any) => String(entry.slug).toLowerCase() === 'shillinq')
+	const register = list.find(
+		(entry: any) => String(entry.slug).toLowerCase() === 'shillinq',
+	)
 	expect(register, 'the shillinq register is installed').toBeTruthy()
 
 	created.registerId = register.id
@@ -100,7 +104,9 @@ async function addOwnSchema(page: Page): Promise<void> {
 		headers,
 		data: { schemas: [...created.registerSchemas, created.schemaId] },
 	})
-	expect(patched.ok(), `add the schema to the register: ${patched.status()}`).toBe(true)
+	expect(patched.ok(), `add the schema to the register: ${patched.status()}`).toBe(
+		true,
+	)
 }
 
 /**
@@ -128,7 +134,9 @@ test.describe('platform-custom-record-types', () => {
 	test.describe.configure({ mode: 'serial' })
 
 	test.beforeAll(async ({ browser }) => {
-		const page = await browser.newPage({ storageState: 'tests/e2e/.auth/admin.json' })
+		const page = await browser.newPage({
+			storageState: 'tests/e2e/.auth/admin.json',
+		})
 		await addOwnSchema(page)
 
 		const headers = await writeHeaders(page)
@@ -142,26 +150,38 @@ test.describe('platform-custom-record-types', () => {
 	})
 
 	test.afterAll(async ({ browser }) => {
-		const page = await browser.newPage({ storageState: 'tests/e2e/.auth/admin.json' })
+		const page = await browser.newPage({
+			storageState: 'tests/e2e/.auth/admin.json',
+		})
 		const headers = await writeHeaders(page)
-		await page.request.patch(`${APP_API}/custom-record-types`, {
-			headers,
-			data: { slug: SCHEMA_SLUG, shown: false },
-		}).catch(() => undefined)
-		if (created.registerId !== undefined && created.registerSchemas !== undefined) {
-			await page.request.patch(`${OR_API}/registers/${created.registerId}`, {
+		await page.request
+			.patch(`${APP_API}/custom-record-types`, {
 				headers,
-				data: { schemas: created.registerSchemas },
-			}).catch(() => undefined)
+				data: { slug: SCHEMA_SLUG, shown: false },
+			})
+			.catch(() => undefined)
+		if (
+			created.registerId !== undefined
+			&& created.registerSchemas !== undefined
+		) {
+			await page.request
+				.patch(`${OR_API}/registers/${created.registerId}`, {
+					headers,
+					data: { schemas: created.registerSchemas },
+				})
+				.catch(() => undefined)
 		}
 		if (created.schemaId !== undefined) {
-			await page.request.delete(`${OR_API}/schemas/${created.schemaId}`, { headers })
+			await page.request
+				.delete(`${OR_API}/schemas/${created.schemaId}`, { headers })
 				.catch(() => undefined)
 		}
 		if (created.user === true) {
-			await page.request.delete(`/ocs/v2.php/cloud/users/${BOOKKEEPER}`, {
-				headers: { ...headers, 'OCS-APIRequest': 'true' },
-			}).catch(() => undefined)
+			await page.request
+				.delete(`/ocs/v2.php/cloud/users/${BOOKKEEPER}`, {
+					headers: { ...headers, 'OCS-APIRequest': 'true' },
+				})
+				.catch(() => undefined)
 		}
 		await page.close()
 	})
@@ -169,32 +189,55 @@ test.describe('platform-custom-record-types', () => {
 	/**
 	 * @e2e app-administration::an-administrator-shows-a-parking-space-register
 	 */
-	test('the admin settings list the own schema and not a shipped one', async ({ page }) => {
-		const available = await page.request.get(`${APP_API}/custom-record-types/available`, { headers: OCS })
+	test('the admin settings list the own schema and not a shipped one', async ({
+		page,
+	}) => {
+		const available = await page.request.get(
+			`${APP_API}/custom-record-types/available`,
+			{ headers: OCS },
+		)
 		expect(available.ok()).toBe(true)
-		const slugs = ((await available.json()).types ?? []).map((type: any) => String(type.slug).toLowerCase())
+		const slugs = ((await available.json()).types ?? []).map((type: any) =>
+			String(type.slug).toLowerCase(),
+		)
 		expect(slugs).toContain(SCHEMA_SLUG)
 		expect(slugs).not.toContain('invoice')
 
 		await page.goto('/index.php/settings/admin/shillinq')
 		// The admin page is tabbed (admin-settings-tabs); the record types sit under Own records.
-		await page.getByRole('tab', { name: /^(Own records|Eigen registraties|Eigen records)$/i }).click()
+		await page
+			.getByRole('tab', {
+				name: /^(Own records|Eigen registraties|Eigen records)$/i,
+			})
+			.click()
 		const row = page.getByRole('row', { name: new RegExp(SCHEMA_TITLE) })
 		await expect(row).toBeVisible({ timeout: 30_000 })
 		await expect(page.getByRole('row', { name: /^Invoice\b/ })).toHaveCount(0)
 
 		// The switch's input is visually hidden under its label; click the label as a user does.
 		await row.locator('.checkbox-radio-switch__content').first().click()
-		await expect.poll(async () => {
-			const shown = await page.request.get(`${APP_API}/custom-record-types`, { headers: OCS })
-			return ((await shown.json()).types ?? []).map((type: any) => type.slug)
-		}, { timeout: 15_000 }).toContain(SCHEMA_SLUG)
+		await expect
+			.poll(
+				async () => {
+					const shown = await page.request.get(
+						`${APP_API}/custom-record-types`,
+						{ headers: OCS },
+					)
+					return ((await shown.json()).types ?? []).map(
+						(type: any) => type.slug,
+					)
+				},
+				{ timeout: 15_000 },
+			)
+			.toContain(SCHEMA_SLUG)
 	})
 
 	/**
 	 * @e2e app-administration::a-user-adds-a-parking-space
 	 */
-	test('a user opens the card, adds a parking space and opens it', async ({ page }) => {
+	test('a user opens the card, adds a parking space and opens it', async ({
+		page,
+	}) => {
 		await page.goto('/index.php/apps/shillinq/records')
 		await expect(page.getByTestId('custom-record-types')).toBeVisible()
 		await page.getByText(SCHEMA_TITLE, { exact: true }).click()
@@ -202,25 +245,41 @@ test.describe('platform-custom-record-types', () => {
 
 		// The page's own add button names the record type; the navigation's
 		// primary button (New Booking) opens a journal entry.
-		await page.getByRole('button', { name: new RegExp(`^(Add|New|Toevoegen|Nieuw)\\b.*${SCHEMA_TITLE}`, 'i') }).first().click()
+		await page
+			.getByRole('button', {
+				name: new RegExp(
+					`^(Add|New|Toevoegen|Nieuw)\\b.*${SCHEMA_TITLE}`,
+					'i',
+				),
+			})
+			.first()
+			.click()
 		const dialog = page.getByRole('dialog')
 		await dialog.getByLabel(/Nummer/i).fill('P-12')
 		await dialog.getByLabel(/Huurder/i).fill('Jansen Bouw')
-		await dialog.getByRole('button', { name: /^(Save|Create|Add|Opslaan|Aanmaken)/i }).click()
+		await dialog
+			.getByRole('button', { name: /^(Save|Create|Add|Opslaan|Aanmaken)/i })
+			.click()
 
 		const record = page.getByRole('row', { name: /P-12/ })
 		await expect(record).toBeVisible({ timeout: 20_000 })
 		await record.click()
-		await expect(page).toHaveURL(new RegExp(`/records/${SCHEMA_SLUG}/[^/]+$`, 'i'))
+		await expect(page).toHaveURL(
+			new RegExp(`/records/${SCHEMA_SLUG}/[^/]+$`, 'i'),
+		)
 		await expect(page.getByText('Jansen Bouw')).toBeVisible()
 	})
 
 	/**
 	 * @e2e app-administration::a-typed-url-for-a-shipped-schema
 	 */
-	test('a typed URL for a shipped schema shows the not-available state', async ({ page }) => {
+	test('a typed URL for a shipped schema shows the not-available state', async ({
+		page,
+	}) => {
 		await page.goto('/index.php/apps/shillinq/records/Invoice')
-		await expect(page.getByTestId('custom-record-types-unavailable')).toContainText('Invoice')
+		await expect(
+			page.getByTestId('custom-record-types-unavailable'),
+		).toContainText('Invoice')
 		await expect(page).toHaveURL(/\/records(\?|$)/)
 	})
 

@@ -146,7 +146,7 @@ final class SeamsDocumentReportGenerator extends AbstractDocumentReportGenerator
 	}//end documentTitle()
 
 	protected function build(ReportSection $section, array $context): void {
-		$this->addAmountTable($section, 'Rekening', 'Saldo', []);
+		$this->addAmountTable(section: $section, heads: ['Rekening', 'Saldo'], lines: []);
 	}//end build()
 
 	protected function docudeskAvailable(): bool {

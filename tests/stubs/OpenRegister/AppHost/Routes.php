@@ -99,9 +99,9 @@ class Routes {
 	 * is about what the app HAS, not about a setting, and a call site reads
 	 * better saying which table it wants than passing `true`.
 	 *
-	 * @param array<int, array<string, mixed>> $extra App-specific routes.
+	 * @param array<int, array<array-key, mixed>> $extra App-specific routes.
 	 *
-	 * @return array{routes: array<int, array<string, mixed>>}
+	 * @return array{routes: array<int, array<array-key, mixed>>}
 	 *
 	 * @throws \InvalidArgumentException When `$extra` contains duplicate route names.
 	 *
@@ -121,9 +121,9 @@ class Routes {
 	 * serves is still decided per page by the app's manifest, so calling this
 	 * opens nothing by itself.
 	 *
-	 * @param array<int, array<string, mixed>> $extra App-specific routes.
+	 * @param array<int, array<array-key, mixed>> $extra App-specific routes.
 	 *
-	 * @return array{routes: array<int, array<string, mixed>>}
+	 * @return array{routes: array<int, array<array-key, mixed>>}
 	 *
 	 * @throws \InvalidArgumentException When `$extra` contains duplicate route names.
 	 *
@@ -135,10 +135,10 @@ class Routes {
 	/**
 	 * Build the merged table, with or without the public-page route.
 	 *
-	 * @param array<int, array<string, mixed>> $extra       App-specific routes.
+	 * @param array<int, array<array-key, mixed>> $extra       App-specific routes.
 	 * @param boolean                          $publicPages Whether to append the public-page route.
 	 *
-	 * @return array{routes: array<int, array<string, mixed>>}
+	 * @return array{routes: array<int, array<array-key, mixed>>}
 	 *
 	 * @throws \InvalidArgumentException When `$extra` contains duplicate route names.
 	 *
@@ -192,7 +192,7 @@ class Routes {
 	 * rather than the authenticated one, and after `$extra` so an app's own
 	 * route on a `/public/…` address still wins.
 	 *
-	 * @return array<string, mixed> The route.
+	 * @return array<array-key, mixed> The route.
 	 *
 	 */
 	public static function publicPageRoute(): array {
@@ -208,7 +208,7 @@ class Routes {
 	/**
 	 * The canonical AppHost routes (everything except the SPA catch-all).
 	 *
-	 * @return array<int, array<string, mixed>>
+	 * @return array<int, array<array-key, mixed>>
 	 */
 	private static function canonicalRoutes(): array {
 		return [
@@ -266,7 +266,7 @@ class Routes {
 	 * The SPA catch-all route — same controller as `dashboard#page`, distinct
 	 * name so it does not replace the index route in Symfony's router.
 	 *
-	 * @return array<string, mixed>
+	 * @return array<array-key, mixed>
 	 */
 	private static function catchAllRoute(): array {
 		return [
@@ -299,7 +299,7 @@ class Routes {
 	 * controller action are one route unless a `postfix` separates them, and
 	 * the last one declared is the one that exists.
 	 *
-	 * @param array<string, mixed> $route One route entry.
+	 * @param array<array-key, mixed> $route One route entry.
 	 *
 	 * @return string The registration key.
 	 */
@@ -315,7 +315,7 @@ class Routes {
 	 * controller action its own name. Comparing names alone refused that
 	 * legitimate pair and so blocked the one available remedy.
 	 *
-	 * @param array<int, array<string, mixed>> $extra App-specific routes.
+	 * @param array<int, array<array-key, mixed>> $extra App-specific routes.
 	 *
 	 * @return void
 	 *
@@ -345,7 +345,7 @@ class Routes {
 	/**
 	 * Every entry in the merged table must survive registration.
 	 *
-	 * @param array<int, array<string, mixed>> $routes The merged route table.
+	 * @param array<int, array<array-key, mixed>> $routes The merged route table.
 	 *
 	 * @return void
 	 *

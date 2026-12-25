@@ -243,6 +243,7 @@ final class AccrualBookingTest extends TestCase {
 		$this->assertSame(['4010', '1920', 350.0], self::movement($journals[0]));
 		$this->assertSame('2026-09-30', $journals[0]['entryDate']);
 		$this->assertSame('je-2026-09-30-energie', $journals[0]['journalNumber']);
+		$this->assertSame('Accrual Energie 2026-09', $journals[0]['description']);
 		$this->assertSame('adm-consultancy-nl', $journals[0]['administrationId']);
 		$this->assertSame('posted', $journals[0]['state']);
 		$this->assertSame([$journals[0]['id']], $this->posted);
@@ -259,6 +260,7 @@ final class AccrualBookingTest extends TestCase {
 		$this->assertSame(['1920', '4010', 350.0], self::movement($journals[1]), 'the mirror entry');
 		$this->assertSame('2026-10-01', $journals[1]['entryDate']);
 		$this->assertSame('je-2026-09-30-energie-rev', $journals[1]['journalNumber']);
+		$this->assertSame('Reversal of accrual Energie 2026-09', $journals[1]['description']);
 		$this->assertSame(['4010', '1920', 350.0], self::movement($journals[2]), "October's accrual");
 
 		$september = $this->rows['AutoAccrualPosting'][$postings[0]['id']];
@@ -290,9 +292,9 @@ final class AccrualBookingTest extends TestCase {
 	public function testAPastPeriodsAccrualIsDatedOnItsLastDay(): void {
 		$booking = new AccrualBooking($this->store(), $this->transitions(), $this->createConfiguredMock(RegisterLocation::class, ['getRegisterSlug' => 'shillinq']));
 
-		$this->assertTrue($booking->book(self::ENERGIE, '2026-08', 35000, new DateTimeImmutable('2026-09-02'), 'je-x'));
-		$this->assertFalse($booking->book(self::ENERGIE, '2026-08', 35000, new DateTimeImmutable('2026-09-03'), 'je-y'));
-		$this->assertFalse($booking->book(self::ENERGIE, '2026-09', 0, new DateTimeImmutable('2026-09-03'), 'je-z'));
+		$this->assertTrue($booking->book(self::ENERGIE, '2026-08', ['amountCents' => 35000, 'asOf' => new DateTimeImmutable('2026-09-02'), 'journalNumber' => 'je-x']));
+		$this->assertFalse($booking->book(self::ENERGIE, '2026-08', ['amountCents' => 35000, 'asOf' => new DateTimeImmutable('2026-09-03'), 'journalNumber' => 'je-y']));
+		$this->assertFalse($booking->book(self::ENERGIE, '2026-09', ['amountCents' => 0, 'asOf' => new DateTimeImmutable('2026-09-03'), 'journalNumber' => 'je-z']));
 
 		$this->assertSame(['2026-08-31'], array_column($this->journals(), 'entryDate'));
 
@@ -301,7 +303,7 @@ final class AccrualBookingTest extends TestCase {
 	public function testAPeriodThatIsNotAMonthIsDatedOnTheRunDate(): void {
 		$booking = new AccrualBooking($this->store(), $this->transitions(), $this->createConfiguredMock(RegisterLocation::class, ['getRegisterSlug' => 'shillinq']));
 
-		$this->assertTrue($booking->book(self::ENERGIE, '2026-Q3', 35000, new DateTimeImmutable('2026-09-02T08:00:00+00:00'), 'je-q'));
+		$this->assertTrue($booking->book(self::ENERGIE, '2026-Q3', ['amountCents' => 35000, 'asOf' => new DateTimeImmutable('2026-09-02T08:00:00+00:00'), 'journalNumber' => 'je-q']));
 
 		$this->assertSame(['2026-09-02'], array_column($this->journals(), 'entryDate'));
 

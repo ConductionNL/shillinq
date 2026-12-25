@@ -186,6 +186,11 @@ return \OCA\Shillinq\Middleware\Support\ApiPathAliases::withVersionedAliases(\OC
             // Records whose retention period has ended (ledger-retention-due-records, REQ-RET-015).
             // #[NoAdminRequired] with a per-administration canAccess() guard in the controller (ADR-005).
             ['name' => 'retentionDue#index', 'url' => '/api/retention/due', 'verb' => 'GET'],
+            // Rekenkamer audit pack steekproef (REQ-REK-002): a reproducible sample of posted GL transactions.
+            // #[NoAdminRequired] with a per-administration canAccess() guard in the controller (ADR-005).
+            ['name' => 'transactionSample#index', 'url' => '/api/audit/sample', 'verb' => 'GET'],
+            // Rekenkamer audit pack ledenraadpleging export (REQ-REK-003): a period's posted transactions, personal details redacted.
+            ['name' => 'councilExport#index', 'url' => '/api/audit/council-export', 'verb' => 'GET'],
 
         // OSS (One-Stop-Shop, Tier 2): destination-country rate resolution + quarterly return generation.
             ['name' => 'oss#resolveRate', 'url' => '/api/oss/rate', 'verb' => 'GET'],
@@ -206,6 +211,7 @@ return \OCA\Shillinq\Middleware\Support\ApiPathAliases::withVersionedAliases(\OC
             ['name' => 'standardsPolicy#update', 'url' => '/api/administrations/{administrationId}/standards-policy', 'verb' => 'PUT'],
             ['name' => 'administrationMember#create', 'url' => '/api/administrations/{administrationId}/members', 'verb' => 'POST'],
             ['name' => 'importBatch#confirmSuggestions', 'url' => '/api/import-batches/{id}/confirm-suggestions', 'verb' => 'POST'],
+            ['name' => 'accountingSourceReconciliation#show', 'url' => '/api/administrations/{administrationId}/accounting-source-reconciliation', 'verb' => 'GET'],
 
         // Payroll engine (NL loonadministratie): read-only compute endpoints.
             ['name' => 'payroll#loonstrook', 'url' => '/api/payroll/loonstrook', 'verb' => 'GET'],
@@ -815,7 +821,7 @@ return \OCA\Shillinq\Middleware\Support\ApiPathAliases::withVersionedAliases(\OC
             ['name' => 'dBA#setTussenkomstMode', 'url' => '/api/dba/tussenkomst', 'verb' => 'POST'],
             ['name' => 'dBA#evidenceConsent', 'url' => '/api/dba/evidence/consent', 'verb' => 'POST'],
             ['name' => 'dBA#inhuurIntake', 'url' => '/api/dba/inhuur-intake', 'verb' => 'POST'],
-            ['name' => 'dBA#auditReport', 'url' => '/api/dba/audit-report/{opdrachtId}', 'verb' => 'GET'],
+            ['name' => 'dBA#auditReport', 'url' => '/api/dba/audit-report/{assignmentId}', 'verb' => 'GET'],
 
             // Supplier invoice import modal (shillinq-bill-import-modal,
             // REQ-BIM-001 / REQ-BIM-004). Accepts a multipart `file` upload

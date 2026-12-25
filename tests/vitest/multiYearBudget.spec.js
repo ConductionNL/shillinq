@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * Copyright (C) 2026 Conduction B.V.
  *
@@ -13,9 +13,14 @@ import MultiYearBudget from '../../src/components/MultiYearBudget.vue'
 import { loadMultiYear, startNextYear } from '../../src/utils/budgetEditingApi.js'
 
 vi.mock('@nextcloud/l10n', () => ({
-	translate: (app, text, vars = {}) => text.replace(/{(\w+)}/g, (m, key) => (key in vars ? vars[key] : m)),
+	translate: (app, text, vars = {}) =>
+		text.replace(/{(\w+)}/g, (m, key) => (key in vars ? vars[key] : m)),
 }))
-vi.mock('@nextcloud/vue', () => ({ NcButton: {}, NcEmptyContent: {}, NcLoadingIcon: {} }))
+vi.mock('@nextcloud/vue', () => ({
+	NcButton: {},
+	NcEmptyContent: {},
+	NcLoadingIcon: {},
+}))
 vi.mock('../../src/utils/budgetEditingApi.js', () => ({
 	loadMultiYear: vi.fn(),
 	startNextYear: vi.fn(),
@@ -29,7 +34,11 @@ vi.mock('../../src/utils/budgetEditingApi.js', () => ({
  * @return {object} The instance.
  */
 function view(state = {}) {
-	const vm = { ...MultiYearBudget.data.call({}), administrationId: 'adm-1', ...state }
+	const vm = {
+		...MultiYearBudget.data.call({}),
+		administrationId: 'adm-1',
+		...state,
+	}
 	for (const [name, method] of Object.entries(MultiYearBudget.methods)) {
 		vm[name] = method.bind(vm)
 	}
@@ -53,7 +62,11 @@ describe('multi-year budget', () => {
 		const vm = view({ loading: false })
 		loadMultiYear.mockImplementation(async () => {
 			expect(vm.loading).toBe(true)
-			return { years: [2025, 2026], rows: [{ id: 'r' }], budgets: [{ annualBudgetId: 'b-1' }, { annualBudgetId: 'b-2' }] }
+			return {
+				years: [2025, 2026],
+				rows: [{ id: 'r' }],
+				budgets: [{ annualBudgetId: 'b-1' }, { annualBudgetId: 'b-2' }],
+			}
 		})
 		await vm.load()
 		expect(loadMultiYear).toHaveBeenCalledWith('adm-1', new Date().getFullYear())

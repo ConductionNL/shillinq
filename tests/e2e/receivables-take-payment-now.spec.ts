@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -70,32 +70,53 @@ async function openAnOpenInvoice(page: Page): Promise<boolean> {
 }
 
 test.describe('receivables-provider-payouts — Take payment now (REQ-RPPO-005)', () => {
-	test('an open invoice\'s payment goes to the phone or falls back to a QR code @spec REQ-RPPO-005', async ({ page }) => {
+	test("an open invoice's payment goes to the phone or falls back to a QR code @spec REQ-RPPO-005", async ({
+		page,
+	}) => {
 		page.setViewportSize({ width: 1600, height: 1200 })
 		const opened = await openAnOpenInvoice(page)
-		test.skip(!opened, 'no issued, overdue or partially paid ARInvoice in this administration')
+		test.skip(
+			!opened,
+			'no issued, overdue or partially paid ARInvoice in this administration',
+		)
 
 		await page.getByRole('button', { name: 'Take payment now' }).first().click()
 		const dialog = page.getByTestId('take-payment-modal')
 		await expect(dialog).toBeVisible()
-		await expect(dialog).toContainText('The open amount of this invoice goes to the payment app on your registered phone.')
+		await expect(dialog).toContainText(
+			'The open amount of this invoice goes to the payment app on your registered phone.',
+		)
 
 		await dialog.getByTestId('take-payment-start').click()
-		const outcome = dialog.locator(
-			'[data-testid="take-payment-on-device"], [data-testid="take-payment-qr-intro"], [data-testid="take-payment-error"]',
-		).first()
+		const outcome = dialog
+			.locator(
+				'[data-testid="take-payment-on-device"], [data-testid="take-payment-qr-intro"], [data-testid="take-payment-error"]',
+			)
+			.first()
 		await expect(outcome).toBeVisible({ timeout: 20_000 })
 
 		const error = dialog.getByTestId('take-payment-error')
 		if (await error.isVisible().catch(() => false)) {
-			test.skip(true, `the instance refused the payment: ${(await error.textContent())?.trim()}`)
+			test.skip(
+				true,
+				`the instance refused the payment: ${(await error.textContent())?.trim()}`,
+			)
 		}
 
-		if (await dialog.getByTestId('take-payment-qr-intro').isVisible().catch(() => false)) {
+		if (
+			await dialog
+				.getByTestId('take-payment-qr-intro')
+				.isVisible()
+				.catch(() => false)
+		) {
 			await expect(dialog.getByTestId('take-payment-qr')).toBeVisible()
-			await expect(dialog.getByTestId('take-payment-checkout-link')).toHaveAttribute('href', /^https:\/\//)
+			await expect(
+				dialog.getByTestId('take-payment-checkout-link'),
+			).toHaveAttribute('href', /^https:\/\//)
 		} else {
-			await expect(dialog.getByTestId('take-payment-on-device')).toContainText('The payment is on your phone.')
+			await expect(dialog.getByTestId('take-payment-on-device')).toContainText(
+				'The payment is on your phone.',
+			)
 		}
 
 		await dialog.getByTestId('take-payment-close').click()

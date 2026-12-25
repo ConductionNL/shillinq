@@ -435,13 +435,15 @@ final class TaxCalculationHelperTest extends TestCase {
 		$oci = 0;
 
 		$closing = $this->helper->computeMovementClosingBalance(
-			$opening,
-			$originated,
-			$reversed,
-			$rateChange,
-			$mAndA,
-			$fx,
-			$oci
+			[
+				'openingBalance' => $opening,
+				'originatedInPeriod' => $originated,
+				'reversedInPeriod' => $reversed,
+				'rateChangeAdjustment' => $rateChange,
+				'acquiredViaBusinessCombination' => $mAndA,
+				'translationAdjustment' => $fx,
+				'recognisedInOCI' => $oci,
+			]
 		);
 		self::assertSame(44100000, $closing);
 		// EUR 441,000.
@@ -468,10 +470,32 @@ final class TaxCalculationHelperTest extends TestCase {
 	 * @return void
 	 */
 	public function testMovementAllZeroInputs(): void {
-		$closing = $this->helper->computeMovementClosingBalance(0, 0, 0, 0, 0, 0, 0);
+		$closing = $this->helper->computeMovementClosingBalance([]);
 		self::assertSame(0, $closing);
 
 	}//end testMovementAllZeroInputs()
+
+	/**
+	 * REQ-DT-009: each of the seven roll-forward figures counts towards the closing balance once.
+	 *
+	 * @return void
+	 */
+	public function testMovementEveryFigureCountsOnce(): void {
+		$closing = $this->helper->computeMovementClosingBalance(
+			[
+				'openingBalance' => 1,
+				'originatedInPeriod' => 10,
+				'reversedInPeriod' => 100,
+				'rateChangeAdjustment' => 1000,
+				'acquiredViaBusinessCombination' => 10000,
+				'translationAdjustment' => 100000,
+				'recognisedInOCI' => 1000000,
+				'recognisedInPL' => 5,
+			]
+		);
+		self::assertSame(1111111, $closing);
+
+	}//end testMovementEveryFigureCountsOnce()
 
 	// -------------------------------------------------------------------------
 	// REQ-DT-007: jurisdiction isolation (no cross-jurisdiction netting)
@@ -511,4 +535,27 @@ final class TaxCalculationHelperTest extends TestCase {
 		self::assertSame(150000000, $utilisable);
 
 	}//end testApplyFiftyCentCapLossCapped()
+
+	/**
+	 * The figure-array forms read the same roll-forward as the scalar ones:
+	 * opening 380,000 + originated 95,000 - reversed 42,000 + rate change 8,000
+	 * + OCI 1,000 closes at 442,000, and only the first four reach P&L.
+	 *
+	 * @return void
+	 */
+	public function testMovementFiguresRollForward(): void {
+		$figures = [
+			'openingBalance' => 38000000,
+			'originatedInPeriod' => 9500000,
+			'reversedInPeriod' => -4200000,
+			'rateChangeAdjustment' => 800000,
+			'acquiredViaBusinessCombination' => 0,
+			'translationAdjustment' => 0,
+			'recognisedInOCI' => 100000,
+		];
+
+		self::assertSame(6100000, $this->helper->movementRecognisedInPl(figures: $figures));
+		self::assertSame(44200000, $this->helper->movementClosingBalance(figures: $figures));
+
+	}//end testMovementFiguresRollForward()
 }//end class

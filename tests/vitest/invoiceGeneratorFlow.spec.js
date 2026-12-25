@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * Copyright (C) 2026 Conduction B.V.
  *
@@ -28,7 +28,12 @@ const API = '/index.php/apps/shillinq/api/v1/invoices'
  */
 function instance(fields = {}) {
 	const base = Generator.data()
-	const self = { $emit: vi.fn(), ...base, ...fields, form: { ...base.form, ...(fields.form || {}) } }
+	const self = {
+		$emit: vi.fn(),
+		...base,
+		...fields,
+		form: { ...base.form, ...(fields.form || {}) },
+	}
 	for (const [name, fn] of Object.entries(Generator.methods)) {
 		self[name] = fn.bind(self)
 	}
@@ -50,7 +55,11 @@ function render(state, props = {}) {
 		...Generator,
 		data() {
 			const base = Generator.data()
-			return { ...base, ...state, form: { ...base.form, ...(state.form || {}) } }
+			return {
+				...base,
+				...state,
+				form: { ...base.form, ...(state.form || {}) },
+			}
 		},
 	}
 	return renderToString(createSSRApp(component, props))
@@ -67,20 +76,79 @@ afterEach(() => {
 
 describe('what each billing model asks for', () => {
 	it.each([
-		['t_and_m', { needsRateCard: false, needsRetainer: false, needsFixedFee: false, needsMilestone: false, needsUsage: false }],
-		['retainer', { needsRateCard: false, needsRetainer: true, needsFixedFee: false, needsMilestone: false, needsUsage: false }],
-		['fixed_fee', { needsRateCard: false, needsRetainer: false, needsFixedFee: true, needsMilestone: false, needsUsage: false }],
-		['milestone', { needsRateCard: false, needsRetainer: false, needsFixedFee: false, needsMilestone: true, needsUsage: false }],
-		['usage', { needsRateCard: false, needsRetainer: false, needsFixedFee: false, needsMilestone: false, needsUsage: true }],
-		['mixed', { needsRateCard: true, needsRetainer: true, needsFixedFee: true, needsMilestone: false, needsUsage: false }],
+		[
+			't_and_m',
+			{
+				needsRateCard: false,
+				needsRetainer: false,
+				needsFixedFee: false,
+				needsMilestone: false,
+				needsUsage: false,
+			},
+		],
+		[
+			'retainer',
+			{
+				needsRateCard: false,
+				needsRetainer: true,
+				needsFixedFee: false,
+				needsMilestone: false,
+				needsUsage: false,
+			},
+		],
+		[
+			'fixed_fee',
+			{
+				needsRateCard: false,
+				needsRetainer: false,
+				needsFixedFee: true,
+				needsMilestone: false,
+				needsUsage: false,
+			},
+		],
+		[
+			'milestone',
+			{
+				needsRateCard: false,
+				needsRetainer: false,
+				needsFixedFee: false,
+				needsMilestone: true,
+				needsUsage: false,
+			},
+		],
+		[
+			'usage',
+			{
+				needsRateCard: false,
+				needsRetainer: false,
+				needsFixedFee: false,
+				needsMilestone: false,
+				needsUsage: true,
+			},
+		],
+		[
+			'mixed',
+			{
+				needsRateCard: true,
+				needsRetainer: true,
+				needsFixedFee: true,
+				needsMilestone: false,
+				needsUsage: false,
+			},
+		],
 	])('%s', (billingModel, expected) => {
 		const self = instance({ form: { billingModel } })
-		const actual = Object.fromEntries(Object.keys(expected).map((key) => [key, self[key]]))
+		const actual = Object.fromEntries(
+			Object.keys(expected).map((key) => [key, self[key]]),
+		)
 		expect(actual).toEqual(expected)
 	})
 
 	it('renders the hours and expense lists but no rate card and no id fields for time and materials', async () => {
-		const html = await render({}, { rateCards: [{ id: 'rc-1', name: 'Standard' }] })
+		const html = await render(
+			{},
+			{ rateCards: [{ id: 'rc-1', name: 'Standard' }] },
+		)
 		// Each hour is priced by its own rate (sales-billable-rate-per-hour REQ-BRPH-005).
 		expect(html).not.toContain('rc-1')
 		// Only the notes field is a textarea: hours and expenses are ticked, never typed.
@@ -91,9 +159,14 @@ describe('what each billing model asks for', () => {
 	})
 
 	it('renders the retainer schedules, fixed fee and milestone fields only when asked', async () => {
-		const mixed = await render({ form: { billingModel: 'mixed' } }, { retainers: [{ id: 'rs-9', name: 'Q1' }] })
+		const mixed = await render(
+			{ form: { billingModel: 'mixed' } },
+			{ retainers: [{ id: 'rs-9', name: 'Q1' }] },
+		)
 		expect(mixed).toContain('rs-9')
-		const milestone = await render({ form: { billingModel: 'milestone', milestoneId: 'ms-3' } })
+		const milestone = await render({
+			form: { billingModel: 'milestone', milestoneId: 'ms-3' },
+		})
 		expect(milestone).toContain('ms-3')
 		expect(milestone).not.toContain('rs-9')
 	})
@@ -101,7 +174,16 @@ describe('what each billing model asks for', () => {
 	it('renders the readings and their load error for usage billing, without the id lists', async () => {
 		const html = await render({
 			form: { billingModel: 'usage' },
-			readings: [{ id: 'r1', periodStart: '2026-01-01', periodEnd: '2026-01-31', quantity: 12, unit: 'kWh', ratedAmount: 3.5 }],
+			readings: [
+				{
+					id: 'r1',
+					periodStart: '2026-01-01',
+					periodEnd: '2026-01-31',
+					quantity: 12,
+					unit: 'kWh',
+					ratedAmount: 3.5,
+				},
+			],
 			meterReadingIds: ['r1'],
 			readingsError: 'The readings could not be loaded.',
 		})
@@ -150,17 +232,26 @@ describe('the request', () => {
 		self.loadReadings = vi.fn()
 		Generator.watch.usageQuery.call(self)
 		expect(self.loadReadings).toHaveBeenCalledTimes(1)
-		expect(instance({ form: { customerId: 'c', fromDate: 'a', toDate: 'b' } }).usageQuery).toBe('t_and_m|c|a|b')
+		expect(
+			instance({ form: { customerId: 'c', fromDate: 'a', toDate: 'b' } })
+				.usageQuery,
+		).toBe('t_and_m|c|a|b')
 	})
 })
 
 describe('the actions', () => {
 	it('drafts the invoice, keeps its id and summary and announces it', async () => {
-		const result = { id: 'inv-1', summary: { netAmount: 1, vatAmount: 0.21, grossAmount: 1.21 } }
+		const result = {
+			id: 'inv-1',
+			summary: { netAmount: 1, vatAmount: 0.21, grossAmount: 1.21 },
+		}
 		http.post.mockResolvedValue({ data: result })
 		const self = instance({ form: { customerId: 'c1' } })
 		await self.onSaveDraft()
-		expect(http.post).toHaveBeenCalledWith(`${API}/generate`, expect.objectContaining({ customerId: 'c1' }))
+		expect(http.post).toHaveBeenCalledWith(
+			`${API}/generate`,
+			expect.objectContaining({ customerId: 'c1' }),
+		)
 		expect(self.draftId).toBe('inv-1')
 		expect(self.totals).toEqual(result.summary)
 		expect(self.$emit).toHaveBeenCalledWith('draft-created', result)
@@ -168,7 +259,9 @@ describe('the actions', () => {
 	})
 
 	it('takes the invoice id and flat totals when there is no summary', async () => {
-		http.post.mockResolvedValue({ data: { invoiceId: 'inv-2', netAmount: 5, vatAmount: 1, grossAmount: 6 } })
+		http.post.mockResolvedValue({
+			data: { invoiceId: 'inv-2', netAmount: 5, vatAmount: 1, grossAmount: 6 },
+		})
 		const self = instance()
 		await self.onSaveDraft()
 		expect(self.draftId).toBe('inv-2')
@@ -201,7 +294,10 @@ describe('the actions', () => {
 		http.post.mockRejectedValue(new Error('no'))
 		const self = instance()
 		await self.onPreviewPdf()
-		expect(self.$emit).not.toHaveBeenCalledWith('pdf-previewed', expect.anything())
+		expect(self.$emit).not.toHaveBeenCalledWith(
+			'pdf-previewed',
+			expect.anything(),
+		)
 	})
 
 	it('posts a draft to accounts receivable and announces it', async () => {

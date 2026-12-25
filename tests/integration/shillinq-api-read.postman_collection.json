@@ -24800,7 +24800,7 @@
 			"name": "dBA",
 			"item": [
 				{
-					"name": "GET /api/dba/audit-report/{opdrachtId} (admin)",
+					"name": "GET /api/dba/audit-report/{assignmentId} (admin)",
 					"protocolProfileBehavior": {
 						"disableCookies": true
 					},
@@ -24853,8 +24853,16 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test(\"GET /api/dba/audit-report/{opdrachtId} as admin answers 400\", function () {",
-									"    pm.response.to.have.status(400);",
+									"// Recorded on NC34 + PG16 + OpenRegister main with a body that carries every required parameter,",
+									"// so the controller runs (an empty body is refused by the framework with a bare 400 first).",
+									"pm.test(\"GET /api/dba/audit-report/{assignmentId} (admin) answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test(\"the answer is the controller's JSON, with the recorded keys\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(Object.keys(b)).to.include.members([\"error\"]);",
+									"    pm.expect(b.error).to.eql(\"Opdracht niet gevonden\");",
 									"});"
 								]
 							}
@@ -24862,7 +24870,7 @@
 					]
 				},
 				{
-					"name": "GET /api/dba/audit-report/{opdrachtId} (non-admin)",
+					"name": "GET /api/dba/audit-report/{assignmentId} (non-admin)",
 					"protocolProfileBehavior": {
 						"disableCookies": true
 					},
@@ -24915,8 +24923,16 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test(\"GET /api/dba/audit-report/{opdrachtId} as non-admin answers 400\", function () {",
-									"    pm.response.to.have.status(400);",
+									"// Recorded on NC34 + PG16 + OpenRegister main with a body that carries every required parameter,",
+									"// so the controller runs (an empty body is refused by the framework with a bare 400 first).",
+									"pm.test(\"GET /api/dba/audit-report/{assignmentId} (non-admin) answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test(\"the answer is the controller's JSON, with the recorded keys\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(Object.keys(b)).to.include.members([\"error\"]);",
+									"    pm.expect(b.error).to.eql(\"Opdracht niet gevonden\");",
 									"});"
 								]
 							}
@@ -24924,7 +24940,7 @@
 					]
 				},
 				{
-					"name": "GET /api/dba/audit-report/{opdrachtId} (anonymous)",
+					"name": "GET /api/dba/audit-report/{assignmentId} (anonymous)",
 					"protocolProfileBehavior": {
 						"disableCookies": true
 					},
@@ -24965,7 +24981,7 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test(\"GET /api/dba/audit-report/{opdrachtId} as anonymous is refused (401 or 403)\", function () {",
+									"pm.test(\"GET /api/dba/audit-report/{assignmentId} as anonymous is refused (401 or 403)\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([401, 403]);",
 									"});",
 									"pm.test('no data is returned', function () {",
@@ -31610,6 +31626,15 @@
 								"exec": [
 									"pm.test('the app password is revoked', function () {",
 									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 200) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.ocs.meta).to.be.an('object');",
+									"    pm.expect(b.ocs.meta.status).to.eql(\"ok\");",
+									"    pm.expect(b.ocs.meta.statuscode).to.eql(200);",
+									"    pm.expect(b.ocs.meta.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b.ocs.data).to.be.an(\"array\");",
 									"});"
 								]
 							}
@@ -31675,6 +31700,15 @@
 								"exec": [
 									"pm.test('the app password is revoked', function () {",
 									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 200) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.ocs.meta).to.be.an('object');",
+									"    pm.expect(b.ocs.meta.status).to.eql(\"ok\");",
+									"    pm.expect(b.ocs.meta.statuscode).to.eql(200);",
+									"    pm.expect(b.ocs.meta.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b.ocs.data).to.be.an(\"array\");",
 									"});"
 								]
 							}

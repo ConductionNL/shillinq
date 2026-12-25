@@ -117,12 +117,12 @@ class BudgetEditingController extends Controller {
 	 */
 	private function savedCell(): array {
 		return $this->budgets->saveCell(
-			administrationId: $this->param(name: 'administrationId'),
-			annualBudgetId: $this->param(name: 'annualBudgetId'),
-			ledgerGroupId: $this->param(name: 'ledgerGroupId'),
-			month: (int)$this->request->getParam('month', 0),
-			amount: (int)$this->request->getParam('amount', 0),
-			expected: (int)$this->request->getParam('expected', 0)
+			row: $this->rowParams(),
+			cell: [
+				'month' => (int)$this->request->getParam('month', 0),
+				'amount' => (int)$this->request->getParam('amount', 0),
+				'expected' => (int)$this->request->getParam('expected', 0),
+			]
 		);
 	}//end savedCell()
 
@@ -157,13 +157,24 @@ class BudgetEditingController extends Controller {
 	 */
 	private function spreadRow(array $expected): array {
 		return $this->budgets->spread(
-			administrationId: $this->param(name: 'administrationId'),
-			annualBudgetId: $this->param(name: 'annualBudgetId'),
-			ledgerGroupId: $this->param(name: 'ledgerGroupId'),
+			row: $this->rowParams(),
 			yearly: (int)$this->request->getParam('yearly', 0),
 			expected: array_map('intval', array_values($expected))
 		);
 	}//end spreadRow()
+
+	/**
+	 * The administration, budget and ledger group the call names.
+	 *
+	 * @return array{administrationId: string, annualBudgetId: string, ledgerGroupId: string}
+	 */
+	private function rowParams(): array {
+		return [
+			'administrationId' => $this->param(name: 'administrationId'),
+			'annualBudgetId' => $this->param(name: 'annualBudgetId'),
+			'ledgerGroupId' => $this->param(name: 'ledgerGroupId'),
+		];
+	}//end rowParams()
 
 	/**
 	 * Ledger groups against the fiscal years that have a budget.

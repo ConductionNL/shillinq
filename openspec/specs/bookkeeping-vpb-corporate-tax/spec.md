@@ -15,7 +15,6 @@ This specification defines the requirements for bookkeeping vpb corporate tax in
 
 ## Requirements
 
-@e2e exclude pure backend/compliance: VPB corporate tax — not browser-testable
 
 
 ### REQ-VPB-001: The system SHALL declare a `vpbPligtig` flag on `Account` distinguishing Vpb-pligtig accounts

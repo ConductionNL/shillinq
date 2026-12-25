@@ -1,6 +1,20 @@
 OC.L10N.register(
     "shillinq",
     {
+        "Date field for the period": "Pole daty dla okresu",
+        "None: the widget does not follow the period": "Brak: widżet nie podąża za okresem",
+        "Report a bug": "Zgłoś błąd",
+        "Edit": "Edytuj",
+        "Copy": "Kopiuj",
+        "The administrator has not set a start date field.": "Administrator nie ustawił pola daty rozpoczęcia pracy.",
+        "Starts {weekday}": "Zaczyna: {weekday}",
+        "Selection": "Wybór",
+        "People by filter": "Osoby według filtra",
+        "New colleagues": "Nowi współpracownicy",
+        "Started in the last (days, 1–90)": "Zaczęli w ciągu ostatnich (dni, 1–90)",
+        "Starts within (days, 0–30)": "Zaczynają w ciągu najbliższych (dni, 0–30)",
+        "Must be between {min} and {max}": "Musi być między {min} a {max}",
+        "__nextcloud-vue-l10n__": "1",
         "Action": "Akcja",
         "Created": "Utworzono",
         "Date": "Data",
@@ -1594,7 +1608,18 @@ OC.L10N.register(
         "_{date} {person}: {hours} hour_::_{date} {person}: {hours} hours_": ["{date} {person}: {hours} godzina","{date} {person}: {hours} godziny","{date} {person}: {hours} godzin"],
         "_{date} {person}: {hours} hour at EUR {rate}, EUR {amount}_::_{date} {person}: {hours} hours at EUR {rate}, EUR {amount}_": ["{date} {person}: {hours} godzina po EUR {rate}, EUR {amount}","{date} {person}: {hours} godziny po EUR {rate}, EUR {amount}","{date} {person}: {hours} godzin po EUR {rate}, EUR {amount}"],
         "Accepted lines": "Zaakceptowane pozycje",
-        "Accrual Amount": "Kwota rozliczenia międzyokresowego"
+        "Accrual Amount": "Kwota rozliczenia międzyokresowego",
+        "The return is submitted.": "Deklaracja została złożona.",
+        "The return is a draft again.": "Deklaracja jest ponownie wersją roboczą.",
+        "The confirmation is recorded.": "Potwierdzenie zostało zapisane.",
+        "The return is final.": "Deklaracja jest ostateczna.",
+        "Submit": "Złóż",
+        "Record confirmation": "Zapisz potwierdzenie",
+        "Finalize": "Zatwierdź ostatecznie",
+        "Run the checks and file the return. A failing check or a missing filing connection is named and the return stays a draft.": "Uruchom kontrole i złóż deklarację. Nieudana kontrola lub brak połączenia do składania zostaje wskazany, a deklaracja pozostaje wersją roboczą.",
+        "Make the submitted return a draft again and rebuild its lines from the books.": "Przywróć złożoną deklarację do wersji roboczej i odtwórz jej pozycje z ksiąg.",
+        "Record that the Belastingdienst confirmed receipt.": "Zapisz, że Belastingdienst potwierdził odbiór.",
+        "Make the confirmed return final; it can no longer be changed.": "Zatwierdź potwierdzoną deklarację jako ostateczną; nie można jej już zmienić."
     },
     "nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

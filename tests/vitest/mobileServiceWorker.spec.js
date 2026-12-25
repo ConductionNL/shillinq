@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  */
@@ -32,7 +32,10 @@ describe('registerMobileServiceWorker', () => {
 		vi.stubGlobal('navigator', { serviceWorker: { register } })
 
 		expect(await registerMobileServiceWorker()).toBe('registration')
-		expect(register).toHaveBeenCalledWith('/apps/shillinq/public/mobileServiceWorker.js', { scope: '/apps/shillinq/mobile/' })
+		expect(register).toHaveBeenCalledWith(
+			'/apps/shillinq/public/mobileServiceWorker.js',
+			{ scope: '/apps/shillinq/mobile/' },
+		)
 		expect(MOBILE_SERVICE_WORKER_META.SCOPE).not.toBe(SERVICE_WORKER_META.SCOPE)
 	})
 
@@ -41,9 +44,18 @@ describe('registerMobileServiceWorker', () => {
 		expect(await registerMobileServiceWorker()).toBeNull()
 
 		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
-		vi.stubGlobal('navigator', { serviceWorker: { register: vi.fn(async () => { throw new Error('insecure') }) } })
+		vi.stubGlobal('navigator', {
+			serviceWorker: {
+				register: vi.fn(async () => {
+					throw new Error('insecure')
+				}),
+			},
+		})
 		expect(await registerMobileServiceWorker()).toBeNull()
-		expect(warn).toHaveBeenCalledWith('[shillinq] mobile service worker registration failed', expect.any(Error))
+		expect(warn).toHaveBeenCalledWith(
+			'[shillinq] mobile service worker registration failed',
+			expect.any(Error),
+		)
 	})
 })
 
@@ -63,14 +75,19 @@ describe('supportsOfflineMobile', () => {
 })
 
 describe('mobile.webmanifest', () => {
-	const manifest = JSON.parse(readFileSync(resolve(__dirname, '../../public/mobile.webmanifest'), 'utf8'))
+	const manifest = JSON.parse(
+		readFileSync(resolve(__dirname, '../../public/mobile.webmanifest'), 'utf8'),
+	)
 
 	it('installs "Shillinq Mobile" standalone on the mobile scope', () => {
 		expect(manifest.name).toBe('Shillinq Mobile')
 		expect(manifest.display).toBe('standalone')
 		expect(manifest.start_url).toBe('/apps/shillinq/mobile')
 		expect(manifest.scope).toBe(MOBILE_SERVICE_WORKER_META.SCOPE)
-		expect(manifest.icons.map((icon) => icon.sizes)).toEqual(['192x192', '512x512'])
+		expect(manifest.icons.map((icon) => icon.sizes)).toEqual([
+			'192x192',
+			'512x512',
+		])
 		for (const shortcut of manifest.shortcuts) {
 			expect(shortcut.url.startsWith(manifest.scope)).toBe(true)
 		}

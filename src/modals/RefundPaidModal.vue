@@ -169,7 +169,10 @@ export default {
 			try {
 				await this.postPaid(fields)
 			} catch (error) {
-				this.error = refundError(error, t('shillinq', 'The refund could not be marked paid.'))
+				this.error = refundError(
+					error,
+					t('shillinq', 'The refund could not be marked paid.'),
+				)
 			} finally {
 				this.submitting = false
 			}
@@ -200,7 +203,10 @@ export default {
 		 * @return {Promise<void>}
 		 */
 		async postPaid(fields) {
-			const response = await axios.post(refundStepUrl(this.paymentRequest.id, 'paid'), fields)
+			const response = await axios.post(
+				refundStepUrl(this.paymentRequest.id, 'paid'),
+				fields,
+			)
 			showSuccess(t('shillinq', 'Refund marked paid.'))
 			this.$emit('close', response.data)
 		},

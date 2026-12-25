@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -49,22 +49,19 @@ test.describe('reporting-data-delivery', () => {
 				},
 			}),
 		)
-		await page.route(
-			'**/apps/shillinq/api/report-schedules',
-			(route) => {
-				const body = route.request().postDataJSON()
-				posted.push(body)
-				return route.fulfill({
-					status: 201,
-					json: {
-						id: 'sched-1',
-						...body,
-						status: 'active',
-						nextRunAt: '2026-10-05T00:00:00+00:00',
-					},
-				})
-			},
-		)
+		await page.route('**/apps/shillinq/api/report-schedules', (route) => {
+			const body = route.request().postDataJSON()
+			posted.push(body)
+			return route.fulfill({
+				status: 201,
+				json: {
+					id: 'sched-1',
+					...body,
+					status: 'active',
+					nextRunAt: '2026-10-05T00:00:00+00:00',
+				},
+			})
+		})
 
 		await page.goto('/index.php/apps/shillinq/reporting-compliance')
 		await page.getByTestId('reporting-generate-budget-vs-actual').click()
@@ -89,6 +86,8 @@ test.describe('reporting-data-delivery', () => {
 		})
 		expect(posted[0]).not.toHaveProperty('status')
 		expect(posted[0]).not.toHaveProperty('nextRunAt')
-		await expect(page.getByTestId('generate-report-scheduled')).toContainText('2026-10-05')
+		await expect(page.getByTestId('generate-report-scheduled')).toContainText(
+			'2026-10-05',
+		)
 	})
 })

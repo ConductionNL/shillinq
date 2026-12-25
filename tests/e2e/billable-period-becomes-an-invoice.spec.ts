@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -69,11 +69,22 @@ test.describe('billable-period-becomes-an-invoice: a dossiq tenant month becomes
 	 * @return True when one of them is enabled.
 	 */
 	async function appEnabled(ids: string[]): Promise<boolean> {
-		const res = await api.get('/ocs/v2.php/cloud/apps?filter=enabled&format=json', { headers: { 'OCS-APIRequest': 'true' } })
+		const res = await api.get(
+			'/ocs/v2.php/cloud/apps?filter=enabled&format=json',
+			{ headers: { 'OCS-APIRequest': 'true' } },
+		)
 		const body = res.ok() ? await res.json().catch(() => ({})) : {}
 		const enabled = new Set<string>((body?.ocs?.data?.apps ?? []) as string[])
 		for (const id of ids) {
-			if (enabled.size > 0 ? enabled.has(id) : (await api.get(`/index.php/apps/${id}/`, { maxRedirects: 0 })).status() === 200) {
+			if (
+				enabled.size > 0
+					? enabled.has(id)
+					: (
+							await api.get(`/index.php/apps/${id}/`, {
+								maxRedirects: 0,
+							})
+						).status() === 200
+			) {
 				return true
 			}
 		}
@@ -87,18 +98,32 @@ test.describe('billable-period-becomes-an-invoice: a dossiq tenant month becomes
 	 * @param filters Field filters.
 	 * @return The objects.
 	 */
-	async function list(schema: string, filters: Record<string, string>): Promise<Array<Record<string, unknown>>> {
+	async function list(
+		schema: string,
+		filters: Record<string, string>,
+	): Promise<Array<Record<string, unknown>>> {
 		const query = new URLSearchParams({ ...filters, _limit: '50' })
-		const res = await api.get(`${OBJECTS}/${schema}?${query.toString()}`, { headers: { 'OCS-APIRequest': 'true' } })
+		const res = await api.get(`${OBJECTS}/${schema}?${query.toString()}`, {
+			headers: { 'OCS-APIRequest': 'true' },
+		})
 		expect(res.ok(), `list ${schema}: HTTP ${res.status()}`).toBeTruthy()
 		const body = await res.json()
-		const rows = (body.results ?? body.items ?? []) as Array<Record<string, unknown>>
+		const rows = (body.results ?? body.items ?? []) as Array<
+			Record<string, unknown>
+		>
 		// Keep only exact matches, whatever the list route does with an unknown filter.
-		return rows.filter((row) => Object.entries(filters).every(([field, value]) => String(row[field] ?? '') === value))
+		return rows.filter((row) =>
+			Object.entries(filters).every(
+				([field, value]) => String(row[field] ?? '') === value,
+			),
+		)
 	}
 
 	test.beforeAll(async ({ baseURL }) => {
-		api = await pwRequest.newContext({ baseURL, storageState: 'tests/e2e/.auth/admin.json' })
+		api = await pwRequest.newContext({
+			baseURL,
+			storageState: 'tests/e2e/.auth/admin.json',
+		})
 		fx = new OrFixtures(api)
 	})
 
@@ -108,11 +133,22 @@ test.describe('billable-period-becomes-an-invoice: a dossiq tenant month becomes
 	})
 
 	test('a customer carrying the dossiq tenant id is the one the closed month is drafted for @spec REQ-UMB-005', async () => {
-		test.skip(!(await appEnabled(['dossiq', 'procest'])), 'dossiq is not enabled on this instance; it is the app that raises BillablePeriodClosedEvent')
-		const missing = await fx.missingSchema(['AdministrationMembership', 'CustomerMaster', 'BillableInvoice', 'MeterReading', 'UsageRatePlan', 'TimeIntakeBatch'])
+		test.skip(
+			!(await appEnabled(['dossiq', 'procest'])),
+			'dossiq is not enabled on this instance; it is the app that raises BillablePeriodClosedEvent',
+		)
+		const missing = await fx.missingSchema([
+			'AdministrationMembership',
+			'CustomerMaster',
+			'BillableInvoice',
+			'MeterReading',
+			'UsageRatePlan',
+			'TimeIntakeBatch',
+		])
 		test.skip(missing !== null, `the shillinq register lacks ${missing}`)
 		test.skip(
-			(await list('CustomerMaster', { externalReference: TENANT_ID })).length > 0,
+			(await list('CustomerMaster', { externalReference: TENANT_ID })).length
+				> 0,
 			`a customer of this instance already carries ${TENANT_ID}; the listener would refuse a second one`,
 		)
 
@@ -134,58 +170,123 @@ test.describe('billable-period-becomes-an-invoice: a dossiq tenant month becomes
 			lifecycleState: 'active',
 			externalReference: TENANT_ID,
 		})
-		const carriers = await list('CustomerMaster', { externalReference: TENANT_ID })
-		expect(carriers, 'exactly one customer carries the tenant id').toHaveLength(1)
-		expect(String((carriers[0]['@self'] as Record<string, unknown> | undefined)?.id ?? carriers[0].id)).toBe(customerId)
+		const carriers = await list('CustomerMaster', {
+			externalReference: TENANT_ID,
+		})
+		expect(carriers, 'exactly one customer carries the tenant id').toHaveLength(
+			1,
+		)
+		expect(
+			String(
+				(carriers[0]['@self'] as Record<string, unknown> | undefined)?.id
+					?? carriers[0].id,
+			),
+		).toBe(customerId)
 		expect(carriers[0].administrationId).toBe(ADMINISTRATION_ID)
 		expect(carriers[0].customerId).toBe(customerNumber)
 
 		// 2. Nothing is drafted for the month yet.
-		expect(await list('TimeIntakeBatch', { administrationId: ADMINISTRATION_ID, batchId: `dossiq:${TENANT_ID}:${PERIOD}` })).toHaveLength(0)
-		expect(await list('BillableInvoice', { customerId: customerNumber })).toHaveLength(0)
-		expect(await list('MeterReading', { meterId: `dossiq:${TENANT_ID}` })).toHaveLength(0)
+		expect(
+			await list('TimeIntakeBatch', {
+				administrationId: ADMINISTRATION_ID,
+				batchId: `dossiq:${TENANT_ID}:${PERIOD}`,
+			}),
+		).toHaveLength(0)
+		expect(
+			await list('BillableInvoice', { customerId: customerNumber }),
+		).toHaveLength(0)
+		expect(
+			await list('MeterReading', { meterId: `dossiq:${TENANT_ID}` }),
+		).toHaveLength(0)
 
 		// 3. Three billable events of the tenant in the month, and dossiq's run.
 		const eventIds: string[] = []
-		const drafted: Array<{ schema: string, id: string }> = []
-		const run = async () => await api.post(`/index.php/apps/dossiq/api/saas/tenants/${TENANT_ID}/billing/${PERIOD}/run`, { headers: JSON_HEADERS })
+		const drafted: Array<{ schema: string; id: string }> = []
+		const run = async () =>
+			await api.post(
+				`/index.php/apps/dossiq/api/saas/tenants/${TENANT_ID}/billing/${PERIOD}/run`,
+				{ headers: JSON_HEADERS },
+			)
 		const unstamp = async () => {
 			for (const id of eventIds) {
-				const res = await api.patch(`${DOSSIQ_OBJECTS}/tenantBillingEvent/${id}`, { headers: JSON_HEADERS, data: { invoiceRef: null } })
+				const res = await api.patch(
+					`${DOSSIQ_OBJECTS}/tenantBillingEvent/${id}`,
+					{ headers: JSON_HEADERS, data: { invoiceRef: null } },
+				)
 				expect(res.ok(), `un-stamp ${id}: HTTP ${res.status()}`).toBeTruthy()
 			}
 		}
 		try {
-			for (const eventType of ['case_created', 'case_created', 'case_closed']) {
+			for (const eventType of [
+				'case_created',
+				'case_created',
+				'case_closed',
+			]) {
 				const res = await api.post(`${DOSSIQ_OBJECTS}/tenantBillingEvent`, {
 					headers: JSON_HEADERS,
-					data: { tenantRef: TENANT_ID, eventType, quantity: 1, unitPrice: 2.5, currency: 'EUR', occurredAt: `${PERIOD}-15T10:00:00+00:00`, invoiceRef: null },
+					data: {
+						tenantRef: TENANT_ID,
+						eventType,
+						quantity: 1,
+						unitPrice: 2.5,
+						currency: 'EUR',
+						occurredAt: `${PERIOD}-15T10:00:00+00:00`,
+						invoiceRef: null,
+					},
 				})
-				test.skip(!res.ok(), `dossiq's tenantBillingEvent cannot be written here: HTTP ${res.status()}`)
+				test.skip(
+					!res.ok(),
+					`dossiq's tenantBillingEvent cannot be written here: HTTP ${res.status()}`,
+				)
 				eventIds.push(String((await res.json()).id))
 			}
 
 			const first = await run()
 			const firstBody = await first.text()
 			expect(first.status(), firstBody).toBe(200)
-			const invoiceRef = String(JSON.parse(firstBody).invoice?.invoiceRef ?? '')
-			expect(invoiceRef, 'dossiq records the invoice shillinq drafted').not.toBe('')
+			const invoiceRef = String(
+				JSON.parse(firstBody).invoice?.invoiceRef ?? '',
+			)
+			expect(
+				invoiceRef,
+				'dossiq records the invoice shillinq drafted',
+			).not.toBe('')
 
-			const invoices = await list('BillableInvoice', { customerId: customerNumber })
+			const invoices = await list('BillableInvoice', {
+				customerId: customerNumber,
+			})
 			expect(invoices, 'one draft invoice for the customer').toHaveLength(1)
 			const invoice = invoices[0]
 			drafted.push({ schema: 'BillableInvoice', id: String(invoice.id) })
 			expect(String(invoice.id)).toBe(invoiceRef)
 			expect(invoice.status).toBe('draft')
 			expect(invoice.billingModel).toBe('usage')
-			expect((invoice.lineItemsByModel as Record<string, { count: number, totalCents: number }>).usage, 'one usage line per billable event').toEqual({ count: 3, totalCents: 750 })
-			const batches = await list('TimeIntakeBatch', { administrationId: ADMINISTRATION_ID, batchId: `dossiq:${TENANT_ID}:${PERIOD}` })
+			expect(
+				(
+					invoice.lineItemsByModel as Record<
+						string,
+						{ count: number; totalCents: number }
+					>
+				).usage,
+				'one usage line per billable event',
+			).toEqual({ count: 3, totalCents: 750 })
+			const batches = await list('TimeIntakeBatch', {
+				administrationId: ADMINISTRATION_ID,
+				batchId: `dossiq:${TENANT_ID}:${PERIOD}`,
+			})
 			expect(batches).toHaveLength(1)
 			drafted.push({ schema: 'TimeIntakeBatch', id: String(batches[0].id) })
 			expect(batches[0].status).toBe('invoiced')
 			expect(batches[0].invoiceId).toBe(invoiceRef)
-			const readings = await list('MeterReading', { meterId: `dossiq:${TENANT_ID}` })
-			drafted.push(...readings.map((reading) => ({ schema: 'MeterReading', id: String(reading.id) })))
+			const readings = await list('MeterReading', {
+				meterId: `dossiq:${TENANT_ID}`,
+			})
+			drafted.push(
+				...readings.map((reading) => ({
+					schema: 'MeterReading',
+					id: String(reading.id),
+				})),
+			)
 			expect(readings, 'one meter reading per event').toHaveLength(3)
 
 			// 4. The same month again: dossiq stamped the events, so they are
@@ -195,25 +296,42 @@ test.describe('billable-period-becomes-an-invoice: a dossiq tenant month becomes
 			const again = await run()
 			const againBody = await again.text()
 			expect(again.status(), againBody).toBe(200)
-			expect(JSON.parse(againBody).invoice?.invoiceRef, 'the same invoice').toBe(invoiceRef)
-			expect(await list('BillableInvoice', { customerId: customerNumber }), 'still one invoice').toHaveLength(1)
+			expect(
+				JSON.parse(againBody).invoice?.invoiceRef,
+				'the same invoice',
+			).toBe(invoiceRef)
+			expect(
+				await list('BillableInvoice', { customerId: customerNumber }),
+				'still one invoice',
+			).toHaveLength(1)
 
 			// 5. No customer carries the tenant any more: shillinq refuses, dossiq
 			// says so and leaves the month unbilled.
-			const removed = await api.patch(`${OBJECTS}/CustomerMaster/${customerId}`, { headers: JSON_HEADERS, data: { externalReference: null } })
-			expect(removed.ok(), `remove the reference: HTTP ${removed.status()}`).toBeTruthy()
+			const removed = await api.patch(
+				`${OBJECTS}/CustomerMaster/${customerId}`,
+				{ headers: JSON_HEADERS, data: { externalReference: null } },
+			)
+			expect(
+				removed.ok(),
+				`remove the reference: HTTP ${removed.status()}`,
+			).toBeTruthy()
 			await unstamp()
 			const refused = await run()
 			const refusedBody = await refused.text()
 			expect(refused.status(), refusedBody).toBe(409)
-			expect(String(JSON.parse(refusedBody).error), 'the refusal names the tenant').toContain(TENANT_ID)
+			expect(
+				String(JSON.parse(refusedBody).error),
+				'the refusal names the tenant',
+			).toContain(TENANT_ID)
 			expect(JSON.parse(refusedBody).invoice?.exported).toBe(false)
 		} finally {
 			for (const { schema, id } of drafted.reverse()) {
 				await fx.remove(schema, id)
 			}
 			for (const id of eventIds) {
-				await api.delete(`${DOSSIQ_OBJECTS}/tenantBillingEvent/${id}`, { headers: { 'OCS-APIRequest': 'true' } })
+				await api.delete(`${DOSSIQ_OBJECTS}/tenantBillingEvent/${id}`, {
+					headers: { 'OCS-APIRequest': 'true' },
+				})
 			}
 		}
 	})

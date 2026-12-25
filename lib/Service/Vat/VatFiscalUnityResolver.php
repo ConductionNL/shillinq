@@ -90,11 +90,11 @@ class VatFiscalUnityResolver {
 		}
 
 		$asMember = null;
-		foreach ($this->unities() as $unity) {
-			if ($this->covers(unity: $unity, startDate: $startDate, endDate: $endDate) === false) {
-				continue;
-			}
-
+		$covering = array_filter(
+			$this->unities(),
+			fn (array $unity): bool => $this->covers(unity: $unity, startDate: $startDate, endDate: $endDate) === true
+		);
+		foreach ($covering as $unity) {
 			$representative = (string)($unity['administrationId'] ?? '');
 			$members        = $this->members(unity: $unity);
 			if ($representative === $administrationId) {

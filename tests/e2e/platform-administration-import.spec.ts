@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -34,15 +34,23 @@ async function putAuditfile(page, name: string, body: string): Promise<void> {
 	await page.goto('/index.php/apps/shillinq/')
 	const requesttoken = await page.evaluate(() => (window as any).OC.requestToken)
 	const headers = { requesttoken }
-	const folder = await page.request.fetch('/remote.php/dav/files/admin/Migrations', {
-		method: 'MKCOL',
-		headers,
-	})
-	expect([201, 405], 'create the Migrations folder (405: it exists)').toContain(folder.status())
-	const file = await page.request.put(`/remote.php/dav/files/admin/Migrations/${name}`, {
-		headers,
-		data: body,
-	})
+	const folder = await page.request.fetch(
+		'/remote.php/dav/files/admin/Migrations',
+		{
+			method: 'MKCOL',
+			headers,
+		},
+	)
+	expect([201, 405], 'create the Migrations folder (405: it exists)').toContain(
+		folder.status(),
+	)
+	const file = await page.request.put(
+		`/remote.php/dav/files/admin/Migrations/${name}`,
+		{
+			headers,
+			data: body,
+		},
+	)
 	expect([201, 204], `upload ${name}`).toContain(file.status())
 }
 
@@ -83,22 +91,41 @@ const TARGET_ACCOUNTS = [
  */
 async function ensureTargetChart(page): Promise<void> {
 	const headers = { 'OCS-APIRequest': 'true' }
-	const context = await page.request.get('/index.php/apps/shillinq/api/administrations/context', { headers })
+	const context = await page.request.get(
+		'/index.php/apps/shillinq/api/administrations/context',
+		{ headers },
+	)
 	expect(context.ok(), 'the administrator works in an administration').toBe(true)
-	const administrationId = String((await context.json()).activeAdministrationId ?? '')
+	const administrationId = String(
+		(await context.json()).activeAdministrationId ?? '',
+	)
 	expect(administrationId, 'an active administration').not.toBe('')
 	const objects = '/index.php/apps/openregister/api/objects/shillinq/Account'
 	for (const account of TARGET_ACCOUNTS) {
-		const query = new URLSearchParams({ administrationId, accountNumber: account.accountNumber, _limit: '1' })
-		const found = await page.request.get(`${objects}?${query.toString()}`, { headers })
+		const query = new URLSearchParams({
+			administrationId,
+			accountNumber: account.accountNumber,
+			_limit: '1',
+		})
+		const found = await page.request.get(`${objects}?${query.toString()}`, {
+			headers,
+		})
 		if (((await found.json()).results ?? []).length > 0) {
 			continue
 		}
 		const created = await page.request.post(objects, {
 			headers,
-			data: { ...account, currency: 'EUR', administrationId, lifecycleState: 'active' },
+			data: {
+				...account,
+				currency: 'EUR',
+				administrationId,
+				lifecycleState: 'active',
+			},
 		})
-		expect(created.ok(), `add account ${account.accountNumber}: ${await created.text()}`).toBe(true)
+		expect(
+			created.ok(),
+			`add account ${account.accountNumber}: ${await created.text()}`,
+		).toBe(true)
 	}
 }
 

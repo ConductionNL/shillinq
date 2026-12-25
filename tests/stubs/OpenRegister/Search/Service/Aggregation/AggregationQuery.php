@@ -26,8 +26,8 @@ class AggregationQuery {
 	 *
 	 * @param string $metric Aggregation metric.
 	 * @param string|null $field Numeric field (null for count).
-	 * @param array<string,mixed> $filter Filter map.
-	 * @param array<string,mixed>|null $groupBy Optional single-field groupBy spec {field: <name>}.
+	 * @param array<array-key, mixed> $filter Filter map.
+	 * @param array<array-key, mixed>|null $groupBy Optional single-field groupBy spec {field: <name>}.
 	 */
 	private function __construct(
 		public readonly string $metric,
@@ -38,12 +38,12 @@ class AggregationQuery {
 	}//end __construct()
 
 	/**
-	 * Factory mirroring OR's real signature (dateBucket omitted — unused here).
+	 * Factory mirroring OR's real signature: create() takes no groupBy (OR moved
+	 * grouping into its layout); a grouping caller uses grouped().
 	 *
 	 * @param string $metric One of count/sum/avg/min/max.
 	 * @param string|null $field Field for non-count metrics.
-	 * @param array<string,mixed> $filter Filter map.
-	 * @param array<string,mixed>|null $groupBy Optional {field: <name>}.
+	 * @param array<array-key, mixed> $filter Filter map.
 	 *
 	 * @return self
 	 */
@@ -51,10 +51,28 @@ class AggregationQuery {
 		string $metric,
 		?string $field = null,
 		array $filter = [],
+	): self {
+		return new self(metric: $metric, field: $field, filter: $filter, groupBy: null);
+	}//end create()
+
+	/**
+	 * A query grouped by the given groupBy only, mirroring OR's AggregationQuery::grouped().
+	 *
+	 * @param string $metric One of count/sum/avg/min/max.
+	 * @param string|null $field Field for non-count metrics.
+	 * @param array<array-key, mixed> $filter Filter map.
+	 * @param array<array-key, mixed>|null $groupBy Optional {field: <name>}.
+	 *
+	 * @return self
+	 */
+	public static function grouped(
+		string $metric,
+		?string $field = null,
+		array $filter = [],
 		?array $groupBy = null,
 	): self {
 		return new self(metric: $metric, field: $field, filter: $filter, groupBy: $groupBy);
-	}//end create()
+	}//end grouped()
 
 	/**
 	 * Single groupBy field or null — the ONLY grouping shape OR honours.

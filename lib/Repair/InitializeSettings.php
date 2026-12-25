@@ -388,97 +388,203 @@ class InitializeSettings implements IRepairStep {
 	 * @spec openspec/changes/contracts-single-home/specs/contracts-single-home/spec.md
 	 */
 	private function migrateRevenueContractObjects(IOutput $output): void {
+		$context = $this->contractMigrationContext(output: $output);
+		if ($context === null) {
+			return;
+		}
+
+		$sourceRows = $this->contractSourceRows(context: $context);
+		if ($sourceRows === null) {
+			return;
+		}
+
+		$migratedRows = $this->migratedContractRows(context: $context, sourceRows: $sourceRows);
+		if ($migratedRows === null) {
+			return;
+		}
+
+		$moved = $this->moveContractRows(context: $context, batch: ['source' => $sourceRows, 'migrated' => $migratedRows]);
+		$output->info(
+			'Shillinq: RevenueContract migration complete: ' . $moved['migrated'] . ' migrated, ' . $moved['skipped'] . ' left as Contract (CLM-shaped).'
+		);
+	}//end migrateRevenueContractObjects()
+
+	/**
+	 * The object service, the register slug and the schema rename of the Contract migration; null when the object service is unavailable.
+	 *
+	 * @param IOutput $output The output interface for progress reporting.
+	 *
+	 * @return array{output: IOutput, objectService: mixed, registerSlug: string, rename: array<string, string>}|null
+	 */
+	private function contractMigrationContext(IOutput $output): ?array {
 		try {
 			$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
 			$registerSlug = $this->settingsService->getRegisterSlug();
 		} catch (\Throwable $e) {
 			$output->info('Shillinq: ObjectService unavailable, skipping RevenueContract migration');
-			return;
+			return null;
 		}
 
-		$rename = $this->revenueContractMigrator->revenueContractRename();
+		return [
+			'output' => $output,
+			'objectService' => $objectService,
+			'registerSlug' => $registerSlug,
+			'rename' => $this->revenueContractMigrator->revenueContractRename(),
+		];
+	}//end contractMigrationContext()
 
-		try {
-			$sourceObjects = $objectService
-				->setRegister($registerSlug)
-				->setSchema($rename['from'])
-				->findAll(['limit' => 1000]);
-		} catch (\Throwable $e) {
-			$output->info('Shillinq: Contract register not yet present, skipping RevenueContract migration');
-			return;
+	/**
+	 * The stored Contract objects as rows; null when the schema is absent or holds none.
+	 *
+	 * @param array<string, mixed> $context The context from contractMigrationContext().
+	 *
+	 * @return list<array<string, mixed>>|null
+	 */
+	private function contractSourceRows(array $context): ?array {
+		$sourceObjects = $this->readContractObjects(context: $context);
+		if ($sourceObjects === null) {
+			return null;
 		}
 
 		if (empty($sourceObjects) === true) {
-			$output->info('Shillinq: no Contract objects found, RevenueContract migration is a no-op');
-			return;
+			$context['output']->info('Shillinq: no Contract objects found, RevenueContract migration is a no-op');
+			return null;
 		}
 
-		$sourceRows = [];
-		foreach ($sourceObjects as $sourceObject) {
-			$sourceRows[] = $this->asArray(row: $sourceObject);
-		}
+		return array_map(fn (mixed $sourceObject): array => $this->asArray(row: $sourceObject), array_values((array)$sourceObjects));
+	}//end contractSourceRows()
 
+	/**
+	 * The stored Contract objects; null when the Contract schema is not present yet.
+	 *
+	 * @param array<string, mixed> $context The context from contractMigrationContext().
+	 *
+	 * @return iterable<mixed>|null
+	 */
+	private function readContractObjects(array $context): ?iterable {
 		try {
-			$migratedRows = $this->revenueContractMigrator->migrateBatch(
+			return $context['objectService']
+				->setRegister($context['registerSlug'])
+				->setSchema($context['rename']['from'])
+				->findAll(['limit' => 1000]);
+		} catch (\Throwable $e) {
+			$context['output']->info('Shillinq: Contract register not yet present, skipping RevenueContract migration');
+			return null;
+		}
+	}//end readContractObjects()
+
+	/**
+	 * The rows as the migrator moves them; null when its count guard aborts the run.
+	 *
+	 * @param array<string, mixed>       $context    The context from contractMigrationContext().
+	 * @param list<array<string, mixed>> $sourceRows The stored Contract rows.
+	 *
+	 * @return array<int, array<string, mixed>>|null
+	 */
+	private function migratedContractRows(array $context, array $sourceRows): ?array {
+		try {
+			return $this->revenueContractMigrator->migrateBatch(
 				sourceObjects: $sourceRows,
-				from: $rename['from'],
-				to: $rename['to']
+				from: $context['rename']['from'],
+				to: $context['rename']['to']
 			);
 		} catch (\Throwable $e) {
 			// AssertCountsMatch() throws on a count mismatch (no-row-loss guard);
 			// the source Contract objects are left untouched — abort quietly.
-			$output->warning('Shillinq: RevenueContract migration aborted: ' . $e->getMessage());
-			$this->logger->warning(
-				'Shillinq: RevenueContract migration aborted',
-				['exception' => $e->getMessage()]
-			);
-			return;
+			$context['output']->warning('Shillinq: RevenueContract migration aborted: ' . $e->getMessage());
+			$this->logger->warning('Shillinq: RevenueContract migration aborted', ['exception' => $e->getMessage()]);
+			return null;
 		}
+	}//end migratedContractRows()
 
+	/**
+	 * Move every IFRS-15-shaped row under RevenueContract and count the moved and the skipped ones.
+	 *
+	 * @param array<string, mixed> $context The context from contractMigrationContext().
+	 * @param array<string, mixed> $batch   Keys source (the stored rows) and migrated (the rows after the migrator).
+	 *
+	 * @return array{migrated: int, skipped: int}
+	 */
+	private function moveContractRows(array $context, array $batch): array {
 		$migrated = 0;
 		$skipped = 0;
-		foreach ($migratedRows as $index => $row) {
-			$newSchema = ($row['@self']['schema'] ?? $rename['from']);
-			if ($newSchema !== $rename['to']) {
-				// CLM-shaped object; the discriminator left it under Contract.
-				$skipped++;
-				continue;
-			}
+		foreach ($batch['migrated'] as $index => $row) {
+			$outcome = $this->moveContractRow(context: $context, item: ['row' => $row, 'source' => $batch['source'][$index]]);
+			$migrated += (int)($outcome === 'migrated');
+			$skipped += (int)($outcome === 'skipped');
+		}
 
-			$objectId = (string)($sourceRows[$index]['@self']['id'] ?? $sourceRows[$index]['id'] ?? '');
-			if ($objectId === '') {
-				$output->warning('Shillinq: RevenueContract migration skipped a row with no object id');
-				continue;
-			}
+		return ['migrated' => $migrated, 'skipped' => $skipped];
+	}//end moveContractRows()
 
-			unset($row['@self']);
+	/**
+	 * Move one row: 'skipped' when the discriminator left it as a Contract, 'migrated' when saved and deleted, else 'failed'.
+	 *
+	 * @param array<string, mixed> $context The context from contractMigrationContext().
+	 * @param array<string, mixed> $item    Keys row (the migrated row) and source (the stored row).
+	 *
+	 * @return string
+	 */
+	private function moveContractRow(array $context, array $item): string {
+		$rename = $context['rename'];
+		$row = $item['row'];
+		if (($row['@self']['schema'] ?? $rename['from']) !== $rename['to']) {
+			// CLM-shaped object; the discriminator left it under Contract.
+			return 'skipped';
+		}
 
-			try {
-				$objectService->saveObject(
-					object: $row,
-					options: new ObjectSaveOptions(
-						target: new ObjectFindTarget(register: $registerSlug, schema: $rename['to']),
-						uuid: $objectId
-					),
-					_rbac: false
-				);
-				$objectService
-					->setRegister($registerSlug)
-					->setSchema($rename['from'])
-					->deleteObject(new ObjectDeletion(uuid: $objectId));
-				$migrated++;
-			} catch (\Throwable $e) {
-				$output->warning(
-					'Shillinq: RevenueContract migration failed for object ' . $objectId . ': ' . $e->getMessage()
-				);
-			}
-		}//end foreach
+		$objectId = (string)($item['source']['@self']['id'] ?? $item['source']['id'] ?? '');
+		if ($objectId === '') {
+			$context['output']->warning('Shillinq: RevenueContract migration skipped a row with no object id');
+			return 'failed';
+		}
 
-		$output->info(
-			'Shillinq: RevenueContract migration complete: ' . $migrated . ' migrated, ' . $skipped . ' left as Contract (CLM-shaped).'
+		unset($row['@self']);
+		return $this->saveContractMove(context: $context, move: ['row' => $row, 'objectId' => $objectId]);
+	}//end moveContractRow()
+
+	/**
+	 * Save and delete one Contract row: 'migrated' when both worked, else 'failed' with a warning.
+	 *
+	 * @param array<string, mixed> $context The context from contractMigrationContext().
+	 * @param array<string, mixed> $move    Keys row (without @self) and objectId.
+	 *
+	 * @return string
+	 */
+	private function saveContractMove(array $context, array $move): string {
+		try {
+			$this->saveAndDeleteContract(context: $context, move: $move);
+		} catch (\Throwable $e) {
+			$context['output']->warning('Shillinq: RevenueContract migration failed for object ' . $move['objectId'] . ': ' . $e->getMessage());
+			return 'failed';
+		}
+
+		return 'migrated';
+	}//end saveContractMove()
+
+	/**
+	 * Save the row under RevenueContract and delete the Contract it came from.
+	 *
+	 * @param array<string, mixed> $context The context from contractMigrationContext().
+	 * @param array<string, mixed> $move    Keys row (without @self) and objectId.
+	 *
+	 * @return void
+	 */
+	private function saveAndDeleteContract(array $context, array $move): void {
+		$objectService = $context['objectService'];
+		$objectService->saveObject(
+			object: $move['row'],
+			options: new ObjectSaveOptions(
+				target: new ObjectFindTarget(register: $context['registerSlug'], schema: $context['rename']['to']),
+				uuid: $move['objectId']
+			),
+			_rbac: false
 		);
-
-	}//end migrateRevenueContractObjects()
+		$objectService
+			->setRegister($context['registerSlug'])
+			->setSchema($context['rename']['from'])
+			->deleteObject(new ObjectDeletion(uuid: $move['objectId']));
+	}//end saveAndDeleteContract()
 
 	/**
 	 * Seed project accounting data (RJ-270 stages and rate-card templates), idempotently.
@@ -495,7 +601,7 @@ class InitializeSettings implements IRepairStep {
 	private function seedProjectData(IOutput $output): void {
 		$output->info('Seeding RJ-270 stages...');
 		$rj270Result = $this->settingsService->seedRj270Stages();
-		$this->reportProjectSeedResult(output: $output, result: $rj270Result, label: 'RJ-270 stages');
+		$this->reportProjectSeedResult(output: $output, seeded: ['label' => 'RJ-270 stages', 'result' => $rj270Result]);
 
 		$settings = $this->settingsService->getSettings();
 		$administrationId = ($settings['administration_id'] ?? '');
@@ -524,15 +630,15 @@ class InitializeSettings implements IRepairStep {
 	/**
 	 * Report a project-data seed result whose success flag may be absent: the counts on success, the message otherwise.
 	 *
-	 * @param IOutput             $output The output interface for progress reporting.
-	 * @param array<string,mixed> $result The seed result.
-	 * @param string              $label  What was seeded.
+	 * @param IOutput                                          $output The output interface for progress reporting.
+	 * @param array{label: string, result: array<string,mixed>} $seeded What was seeded, and the seed result.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/add-shillinq-consultancy-project-accounting/tasks.md#task-15
 	 */
-	private function reportProjectSeedResult(IOutput $output, array $result, string $label): void {
+	private function reportProjectSeedResult(IOutput $output, array $seeded): void {
+		['label' => $label, 'result' => $result] = $seeded;
 		if (($result['success'] ?? false) === true) {
 			$output->info(
 				$label . ' seeded: ' . ($result['seeded'] ?? 0) . ' created, ' . ($result['skipped'] ?? 0) . ' skipped.'
@@ -582,18 +688,14 @@ class InitializeSettings implements IRepairStep {
 			return;
 		}
 
-		$this->seedConsultancyProjectTemplates(
-			output: $output,
-			objectService: $objectService,
-			registerSlug: $registerSlug,
-			administrationId: $administrationId
-		);
-		$this->seedConsultancyCostCenterTemplates(
-			output: $output,
-			objectService: $objectService,
-			registerSlug: $registerSlug,
-			administrationId: $administrationId
-		);
+		$target = [
+			'output' => $output,
+			'objectService' => $objectService,
+			'registerSlug' => $registerSlug,
+			'administrationId' => $administrationId,
+		];
+		$this->seedConsultancyProjectTemplates(target: $target);
+		$this->seedConsultancyCostCenterTemplates(target: $target);
 
 	}//end seedConsultancyProjectAccountingTemplates()
 
@@ -605,23 +707,20 @@ class InitializeSettings implements IRepairStep {
 	 * (dimensionType=project) by retire-cost-project per REQ-RCP-003.
 	 * Deduplication key: projectNumber + administrationId on AnalyticalDimension.
 	 *
-	 * @param IOutput $output The output interface for progress reporting.
-	 * @param object $objectService The OR ObjectService instance.
-	 * @param string $registerSlug The shillinq register slug.
-	 * @param string $administrationId The configured administration id.
+	 * @param array<string,mixed> $target The progress output, the OR ObjectService, the shillinq register slug and the configured administration
+	 *                                    id.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/bookkeeping-consultancy-project-accounting/spec.md (REQ-CPA-110)
 	 * @spec openspec/changes/retire-cost-project/specs/retire-cost-project/spec.md (REQ-RCP-003)
 	 */
-	private function seedConsultancyProjectTemplates(
-		IOutput $output,
-		object $objectService,
-		string $registerSlug,
-		string $administrationId,
-	): void {
-		$projects = $this->readSeedRows(output: $output, fileName: 'project-templates.json', label: 'project template', key: 'projects');
+	private function seedConsultancyProjectTemplates(array $target): void {
+		$output = $target['output'];
+		$projects = $this->readSeedRows(
+			output: $target['output'],
+			seed: ['file' => 'project-templates.json', 'label' => 'project template', 'key' => 'projects']
+		);
 		if ($projects === null) {
 			return;
 		}
@@ -634,8 +733,8 @@ class InitializeSettings implements IRepairStep {
 		$counts = ['seeded' => 0, 'skipped' => 0, 'ignored' => 0];
 
 		foreach ($projects as $project) {
-			$project['administrationId'] = $administrationId;
-			$outcome = $this->seedProjectTemplate(output: $output, objectService: $objectService, registerSlug: $registerSlug, project: $project);
+			$project['administrationId'] = $target['administrationId'];
+			$outcome = $this->seedProjectTemplate(target: $target, project: $project);
 			$counts[$outcome]++;
 		}
 
@@ -649,16 +748,15 @@ class InitializeSettings implements IRepairStep {
 	/**
 	 * Seed one project-flavoured AnalyticalDimension unless its projectNumber already exists.
 	 *
-	 * @param IOutput             $output        The output interface for progress reporting.
-	 * @param object              $objectService The OR ObjectService instance.
-	 * @param string              $registerSlug  The shillinq register slug.
-	 * @param array<string,mixed> $project       The seed row, stamped with the configured administrationId.
+	 * @param array{output: IOutput, objectService: object, registerSlug: string} $target The progress output, the OR ObjectService and the shillinq
+	 *                                                                                    register slug.
+	 * @param array<string,mixed>                                                 $project The seed row, stamped with the configured administrationId.
 	 *
 	 * @return string One of `seeded`, `skipped` or `ignored` (no projectNumber, or a reported failure).
 	 *
 	 * @spec openspec/specs/bookkeeping-consultancy-project-accounting/spec.md (REQ-CPA-110)
 	 */
-	private function seedProjectTemplate(IOutput $output, object $objectService, string $registerSlug, array $project): string {
+	private function seedProjectTemplate(array $target, array $project): string {
 		$projectNumber = ($project['projectNumber'] ?? null);
 		if ($projectNumber === null) {
 			return 'ignored';
@@ -668,9 +766,9 @@ class InitializeSettings implements IRepairStep {
 			// Deduplication: check by projectNumber + administrationId on AnalyticalDimension
 			// (dimensionType=project) — formerly checked CostProject (retired per REQ-RCP-003).
 			$filters = ['projectNumber' => $projectNumber, 'administrationId' => $project['administrationId'], 'dimensionType' => 'project'];
-			$existing = $this->findOneRecord(objectService: $objectService, registerSlug: $registerSlug, schema: 'AnalyticalDimension', filters: $filters);
+			$existing = $this->findOneRecord(where: $this->analyticalDimensionIn(target: $target), filters: $filters);
 		} catch (\Throwable $e) {
-			$output->warning('Shillinq: project template lookup failed for ' . $projectNumber . ': ' . $e->getMessage());
+			$target['output']->warning('Shillinq: project template lookup failed for ' . $projectNumber . ': ' . $e->getMessage());
 			return 'ignored';
 		}
 
@@ -683,14 +781,14 @@ class InitializeSettings implements IRepairStep {
 		unset($project['@self'], $project['_meta']);
 
 		try {
-			$objectService->saveObject(
+			$target['objectService']->saveObject(
 				object: $project,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $registerSlug, schema: 'AnalyticalDimension')),
+				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $target['registerSlug'], schema: 'AnalyticalDimension')),
 				_rbac: false
 			);
 			return 'seeded';
 		} catch (\Throwable $e) {
-			$output->warning('Shillinq: project template save failed for ' . $projectNumber . ': ' . $e->getMessage());
+			$target['output']->warning('Shillinq: project template save failed for ' . $projectNumber . ': ' . $e->getMessage());
 			return 'ignored';
 		}
 	}//end seedProjectTemplate()
@@ -698,22 +796,19 @@ class InitializeSettings implements IRepairStep {
 	/**
 	 * Import CostCenter seed records from cost-center-templates.json idempotently.
 	 *
-	 * @param IOutput $output The output interface for progress reporting.
-	 * @param object $objectService The OR ObjectService instance.
-	 * @param string $registerSlug The shillinq register slug.
-	 * @param string $administrationId The configured administration id.
+	 * @param array<string,mixed> $target The progress output, the OR ObjectService, the shillinq register slug and the configured administration
+	 *                                    id.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/bookkeeping-consultancy-project-accounting/spec.md (REQ-CPA-111)
 	 */
-	private function seedConsultancyCostCenterTemplates(
-		IOutput $output,
-		object $objectService,
-		string $registerSlug,
-		string $administrationId,
-	): void {
-		$costCenters = $this->readSeedRows(output: $output, fileName: 'cost-center-templates.json', label: 'CostCenter', key: 'costCenters');
+	private function seedConsultancyCostCenterTemplates(array $target): void {
+		$output = $target['output'];
+		$costCenters = $this->readSeedRows(
+			output: $target['output'],
+			seed: ['file' => 'cost-center-templates.json', 'label' => 'CostCenter', 'key' => 'costCenters']
+		);
 		if ($costCenters === null) {
 			return;
 		}
@@ -726,8 +821,8 @@ class InitializeSettings implements IRepairStep {
 		$counts = ['seeded' => 0, 'skipped' => 0, 'ignored' => 0];
 
 		foreach ($costCenters as $costCenter) {
-			$costCenter['administrationId'] = $administrationId;
-			$outcome = $this->seedCostCenterTemplate(output: $output, objectService: $objectService, registerSlug: $registerSlug, costCenter: $costCenter);
+			$costCenter['administrationId'] = $target['administrationId'];
+			$outcome = $this->seedCostCenterTemplate(target: $target, costCenter: $costCenter);
 			$counts[$outcome]++;
 		}
 
@@ -740,16 +835,16 @@ class InitializeSettings implements IRepairStep {
 	/**
 	 * Seed one cost-center AnalyticalDimension unless its code already exists.
 	 *
-	 * @param IOutput             $output        The output interface for progress reporting.
-	 * @param object              $objectService The OR ObjectService instance.
-	 * @param string              $registerSlug  The shillinq register slug.
-	 * @param array<string,mixed> $costCenter    The seed row, stamped with the configured administrationId.
+	 * @param array{output: IOutput, objectService: object, registerSlug: string} $target The progress output, the OR ObjectService and the shillinq
+	 *                                                                                    register slug.
+	 * @param array<string,mixed>                                                 $costCenter The seed row, stamped with the configured
+	 *                                                                                        administrationId.
 	 *
 	 * @return string One of `seeded`, `skipped` or `ignored` (no code, or a reported failure).
 	 *
 	 * @spec openspec/specs/bookkeeping-consultancy-project-accounting/spec.md (REQ-CPA-111)
 	 */
-	private function seedCostCenterTemplate(IOutput $output, object $objectService, string $registerSlug, array $costCenter): string {
+	private function seedCostCenterTemplate(array $target, array $costCenter): string {
 		$code = ($costCenter['code'] ?? null);
 		if ($code === null) {
 			return 'ignored';
@@ -757,9 +852,9 @@ class InitializeSettings implements IRepairStep {
 
 		try {
 			$filters = ['code' => $code, 'administrationId' => $costCenter['administrationId'], 'dimensionType' => 'cost-center'];
-			$existing = $this->findOneRecord(objectService: $objectService, registerSlug: $registerSlug, schema: 'AnalyticalDimension', filters: $filters);
+			$existing = $this->findOneRecord(where: $this->analyticalDimensionIn(target: $target), filters: $filters);
 		} catch (\Throwable $e) {
-			$output->warning('Shillinq: CostCenter lookup failed for ' . $code . ': ' . $e->getMessage());
+			$target['output']->warning('Shillinq: CostCenter lookup failed for ' . $code . ': ' . $e->getMessage());
 			return 'ignored';
 		}
 
@@ -771,14 +866,14 @@ class InitializeSettings implements IRepairStep {
 		unset($costCenter['@self']);
 
 		try {
-			$objectService->saveObject(
+			$target['objectService']->saveObject(
 				object: $costCenter,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $registerSlug, schema: 'AnalyticalDimension')),
+				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $target['registerSlug'], schema: 'AnalyticalDimension')),
 				_rbac: false
 			);
 			return 'seeded';
 		} catch (\Throwable $e) {
-			$output->warning('Shillinq: CostCenter save failed for ' . $code . ': ' . $e->getMessage());
+			$target['output']->warning('Shillinq: CostCenter save failed for ' . $code . ': ' . $e->getMessage());
 			return 'ignored';
 		}
 	}//end seedCostCenterTemplate()
@@ -786,53 +881,63 @@ class InitializeSettings implements IRepairStep {
 	/**
 	 * Read a seed file under Settings/seeds/ and return the rows under one key, or null (reported) when unusable.
 	 *
-	 * @param IOutput $output   The output interface for progress reporting.
-	 * @param string  $fileName The seed file name.
-	 * @param string  $label    The seed's name in the warnings.
-	 * @param string  $key      The key that holds the rows.
+	 * @param IOutput                                    $output The output interface for progress reporting.
+	 * @param array{file: string, label: string, key: string} $seed   The seed file name, its name in the warnings and the key that holds the rows.
 	 *
 	 * @return mixed The rows (`[]` when the key is absent), or null when the file is missing, unreadable or invalid JSON.
 	 *
 	 * @spec openspec/specs/bookkeeping-consultancy-project-accounting/spec.md (REQ-CPA-111)
 	 */
-	private function readSeedRows(IOutput $output, string $fileName, string $label, string $key): mixed {
-		$seedPath = __DIR__ . '/../Settings/seeds/' . $fileName;
+	private function readSeedRows(IOutput $output, array $seed): mixed {
+		$seedPath = __DIR__ . '/../Settings/seeds/' . $seed['file'];
 		if (file_exists($seedPath) === false) {
-			$output->warning('Shillinq: ' . $label . ' seed file not found, skipping');
+			$output->warning('Shillinq: ' . $seed['label'] . ' seed file not found, skipping');
 			return null;
 		}
 
 		$content = file_get_contents($seedPath);
 		if ($content === false) {
-			$output->warning('Shillinq: failed to read ' . $label . ' seed file, skipping');
+			$output->warning('Shillinq: failed to read ' . $seed['label'] . ' seed file, skipping');
 			return null;
 		}
 
 		$data = json_decode($content, true);
 		if (json_last_error() !== JSON_ERROR_NONE) {
-			$output->warning('Shillinq: failed to parse ' . $label . ' seed file: ' . json_last_error_msg());
+			$output->warning('Shillinq: failed to parse ' . $seed['label'] . ' seed file: ' . json_last_error_msg());
 			return null;
 		}
 
-		return ($data[$key] ?? []);
+		return ($data[$seed['key']] ?? []);
 	}//end readSeedRows()
+
+	/**
+	 * Where the consultancy templates live: the AnalyticalDimension schema of the seed target's register.
+	 *
+	 * @param array{objectService: object, registerSlug: string} $target The OR ObjectService and the shillinq register slug.
+	 *
+	 * @return array{objectService: object, registerSlug: string, schema: string} The lookup target.
+	 *
+	 * @spec openspec/specs/bookkeeping-consultancy-project-accounting/spec.md (REQ-CPA-110)
+	 */
+	private function analyticalDimensionIn(array $target): array {
+		return ['objectService' => $target['objectService'], 'registerSlug' => $target['registerSlug'], 'schema' => 'AnalyticalDimension'];
+	}//end analyticalDimensionIn()
 
 	/**
 	 * Find the one record of a schema that matches the given filters.
 	 *
-	 * @param mixed               $objectService OpenRegister's ObjectService.
-	 * @param string              $registerSlug  The register to search.
-	 * @param string              $schema        The schema to search.
-	 * @param array<string,mixed> $filters       The deduplication filters.
+	 * @param array{objectService: mixed, registerSlug: string, schema: string} $where OpenRegister's ObjectService, the register and the schema to
+	 *                                                                                 search.
+	 * @param array<string,mixed>                                               $filters The deduplication filters.
 	 *
 	 * @return mixed The findAll result, at most one row.
 	 *
 	 * @spec openspec/specs/bookkeeping-consultancy-project-accounting/spec.md (REQ-CPA-111)
 	 */
-	private function findOneRecord(mixed $objectService, string $registerSlug, string $schema, array $filters): mixed {
-		return $objectService
-			->setRegister($registerSlug)
-			->setSchema($schema)
+	private function findOneRecord(array $where, array $filters): mixed {
+		return $where['objectService']
+			->setRegister($where['registerSlug'])
+			->setSchema($where['schema'])
 			->findAll(['filters' => $filters, 'limit' => 1]);
 	}//end findOneRecord()
 
@@ -1081,33 +1186,33 @@ class InitializeSettings implements IRepairStep {
 			administrationType: $administrationType
 		);
 
-		return $this->reportBbvSeedResult(output: $output, administrationId: $administrationId, result: $result);
+		return $this->reportBbvSeedResult(output: $output, seeded: ['administrationId' => $administrationId, 'result' => $result]);
 	}//end seedBbvForAdministration()
 
 	/**
 	 * Report one administration's BBV mapping seed result and return its counts.
 	 *
-	 * @param IOutput             $output           The output interface for progress reporting.
-	 * @param string              $administrationId The administration that was seeded.
-	 * @param array<string,mixed> $result           The seedBbvAccountMappings() result.
+	 * @param IOutput                                                     $output The output interface for progress reporting.
+	 * @param array{administrationId: string, result: array<string,mixed>} $seeded The administration that was seeded, and the
+	 *                                                                             seedBbvAccountMappings() result.
 	 *
 	 * @return array{seeded: int, skipped: int} The counts on success, zero on failure.
 	 *
 	 * @spec openspec/specs/bookkeeping-bbv-compliance/spec.md (REQ-BBV-006)
 	 */
-	private function reportBbvSeedResult(IOutput $output, string $administrationId, array $result): array {
-		if (($result['success'] ?? false) === true) {
+	private function reportBbvSeedResult(IOutput $output, array $seeded): array {
+		if (($seeded['result']['success'] ?? false) === true) {
 			$output->info(
-				'BBV mappings seeded for ' . $administrationId . ': '
-				. ($result['seeded'] ?? 0) . ' created, '
-				. ($result['skipped'] ?? 0) . ' skipped.'
+				'BBV mappings seeded for ' . $seeded['administrationId'] . ': '
+				. ($seeded['result']['seeded'] ?? 0) . ' created, '
+				. ($seeded['result']['skipped'] ?? 0) . ' skipped.'
 			);
-			return ['seeded' => (int)($result['seeded'] ?? 0), 'skipped' => (int)($result['skipped'] ?? 0)];
+			return ['seeded' => (int)($seeded['result']['seeded'] ?? 0), 'skipped' => (int)($seeded['result']['skipped'] ?? 0)];
 		}
 
 		$output->warning(
-			'BBV mapping seed failed for ' . $administrationId . ': '
-			. ($result['message'] ?? 'unknown error')
+			'BBV mapping seed failed for ' . $seeded['administrationId'] . ': '
+			. ($seeded['result']['message'] ?? 'unknown error')
 		);
 
 		return ['seeded' => 0, 'skipped' => 0];
@@ -1167,7 +1272,7 @@ class InitializeSettings implements IRepairStep {
 	 * @spec openspec/changes/add-shillinq-kor-kleine-ondernemersregeling/tasks.md#task-12
 	 */
 	private function seedKorThresholds(IOutput $output): void {
-		$thresholds = $this->readSeedRows(output: $output, fileName: 'kor-thresholds-2026.json', label: 'KOR threshold', key: 'thresholds');
+		$thresholds = $this->readSeedRows(output: $output, seed: ['file' => 'kor-thresholds-2026.json', 'label' => 'KOR threshold', 'key' => 'thresholds']);
 		if ($thresholds === null) {
 			return;
 		}
@@ -1214,9 +1319,7 @@ class InitializeSettings implements IRepairStep {
 			}
 
 			$existing = $this->findOneRecord(
-				objectService: $objectService,
-				registerSlug: $registerSlug,
-				schema: 'KorThreshold',
+				where: ['objectService' => $objectService, 'registerSlug' => $registerSlug, 'schema' => 'KorThreshold'],
 				filters: ['fiscalYear' => $fiscalYear]
 			);
 
@@ -1508,11 +1611,11 @@ class InitializeSettings implements IRepairStep {
 			administrationId: $administrationId
 		);
 
-		$this->reportSeedResult(output: $output, result: $seedResult, seededLabel: 'Chart of accounts', issueLabel: 'Chart of accounts');
+		$this->reportSeedResult(output: $output, seed: ['result' => $seedResult, 'seeded' => 'Chart of accounts', 'issue' => 'Chart of accounts']);
 
 		$allocationResult = $this->settingsService->seedAllocationRules(administrationId: $administrationId);
 
-		$this->reportSeedResult(output: $output, result: $allocationResult, seededLabel: 'AllocationRule examples', issueLabel: 'AllocationRule');
+		$this->reportSeedResult(output: $output, seed: ['result' => $allocationResult, 'seeded' => 'AllocationRule examples', 'issue' => 'AllocationRule']);
 
 	}//end seedChartOfAccounts()
 
@@ -1536,14 +1639,14 @@ class InitializeSettings implements IRepairStep {
 	/**
 	 * Report a seed result: the counts on success, the message otherwise.
 	 *
-	 * @param IOutput             $output      The output interface for progress reporting.
-	 * @param array<string,mixed> $result      The seed result with success flag and counts.
-	 * @param string              $seededLabel What was seeded, in the success line.
-	 * @param string              $issueLabel  What was seeded, in the issue line.
+	 * @param IOutput                                                       $output The output interface for progress reporting.
+	 * @param array{result: array<string,mixed>, seeded: string, issue: string} $seed The seed result with success flag and counts, and what was
+	 *                                                                                seeded in the success line and in the issue line.
 	 *
 	 * @return void
 	 */
-	private function reportSeedResult(IOutput $output, array $result, string $seededLabel, string $issueLabel): void {
+	private function reportSeedResult(IOutput $output, array $seed): void {
+		['result' => $result, 'seeded' => $seededLabel, 'issue' => $issueLabel] = $seed;
 		if ($result['success'] === true) {
 			$seeded = ($result['seeded'] ?? 0);
 			$skipped = ($result['skipped'] ?? 0);
@@ -1576,9 +1679,7 @@ class InitializeSettings implements IRepairStep {
 	private function seedReimbursementPolicies(IOutput $output): void {
 		$policies = $this->readSeedRows(
 			output: $output,
-			fileName: 'reimbursement-policies-2026.json',
-			label: 'ReimbursementPolicy',
-			key: 'policies'
+			seed: ['file' => 'reimbursement-policies-2026.json', 'label' => 'ReimbursementPolicy', 'key' => 'policies']
 		);
 		if ($policies === null) {
 			return;
@@ -1589,7 +1690,7 @@ class InitializeSettings implements IRepairStep {
 			return;
 		}
 
-		$this->seedAdministrationRecords(output: $output, schema: 'ReimbursementPolicy', keyField: 'policyId', rows: $policies);
+		$this->seedAdministrationRecords(output: $output, records: ['schema' => 'ReimbursementPolicy', 'keyField' => 'policyId', 'rows' => $policies]);
 
 	}//end seedReimbursementPolicies()
 
@@ -1612,9 +1713,7 @@ class InitializeSettings implements IRepairStep {
 	private function seedPassThroughMarkupRules(IOutput $output): void {
 		$rules = $this->readSeedRows(
 			output: $output,
-			fileName: 'passthrough-markup-rules-2026.json',
-			label: 'PassThroughMarkupRule',
-			key: 'rules'
+			seed: ['file' => 'passthrough-markup-rules-2026.json', 'label' => 'PassThroughMarkupRule', 'key' => 'rules']
 		);
 		if ($rules === null) {
 			return;
@@ -1625,25 +1724,26 @@ class InitializeSettings implements IRepairStep {
 			return;
 		}
 
-		$this->seedAdministrationRecords(output: $output, schema: 'PassThroughMarkupRule', keyField: 'ruleId', rows: $rules);
+		$this->seedAdministrationRecords(output: $output, records: ['schema' => 'PassThroughMarkupRule', 'keyField' => 'ruleId', 'rows' => $rules]);
 
 	}//end seedPassThroughMarkupRules()
 
 	/**
 	 * Seed master-data rows of one schema under the configured administration; failures are reported, never thrown.
 	 *
-	 * @param IOutput      $output   The output interface for progress reporting.
-	 * @param string       $schema   The schema to seed, also its name in messages.
-	 * @param string       $keyField The row field that, with administrationId, is the deduplication key.
-	 * @param array<mixed> $rows     The seed rows.
+	 * @param IOutput                                                $output  The output interface for progress reporting.
+	 * @param array{schema: string, keyField: string, rows: array<mixed>} $records The schema to seed (also its name in messages), the row field
+	 *                                                                             that with administrationId is the deduplication key, and the seed
+	 *                                                                             rows.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/expense-reimbursement-or-passthrough/tasks.md#task-18
 	 */
-	private function seedAdministrationRecords(IOutput $output, string $schema, string $keyField, array $rows): void {
+	private function seedAdministrationRecords(IOutput $output, array $records): void {
+		$schema = $records['schema'];
 		try {
-			$this->writeAdministrationRecords(output: $output, schema: $schema, keyField: $keyField, rows: $rows);
+			$this->writeAdministrationRecords(output: $output, records: $records);
 		} catch (\Throwable $e) {
 			$output->warning('Shillinq: ' . $schema . ' seeding failed: ' . $e->getMessage());
 			$this->logger->warning(
@@ -1656,10 +1756,10 @@ class InitializeSettings implements IRepairStep {
 	/**
 	 * Save every row not yet seeded under the configured administration, then report the counts.
 	 *
-	 * @param IOutput      $output   The output interface for progress reporting.
-	 * @param string       $schema   The schema to seed, also its name in messages.
-	 * @param string       $keyField The row field that, with administrationId, is the deduplication key.
-	 * @param array<mixed> $rows     The seed rows.
+	 * @param IOutput                                                $output  The output interface for progress reporting.
+	 * @param array{schema: string, keyField: string, rows: array<mixed>} $records The schema to seed (also its name in messages), the row field
+	 *                                                                             that with administrationId is the deduplication key, and the seed
+	 *                                                                             rows.
 	 *
 	 * @return void
 	 *
@@ -1667,9 +1767,10 @@ class InitializeSettings implements IRepairStep {
 	 *
 	 * @spec openspec/changes/expense-reimbursement-or-passthrough/tasks.md#task-18
 	 */
-	private function writeAdministrationRecords(IOutput $output, string $schema, string $keyField, array $rows): void {
+	private function writeAdministrationRecords(IOutput $output, array $records): void {
+		['schema' => $schema, 'keyField' => $keyField, 'rows' => $rows] = $records;
 		$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
-		$registerSlug = $this->settingsService->getRegisterSlug();
+		$where = ['objectService' => $objectService, 'registerSlug' => $this->settingsService->getRegisterSlug(), 'schema' => $schema];
 		$settings = $this->settingsService->getSettings();
 		$administrationId = ($settings['administration_id'] ?? '');
 		$seeded = 0;
@@ -1686,8 +1787,7 @@ class InitializeSettings implements IRepairStep {
 				continue;
 			}
 
-			$filters = [$keyField => $keyValue, 'administrationId' => $administrationId];
-			$existing = $this->findOneRecord(objectService: $objectService, registerSlug: $registerSlug, schema: $schema, filters: $filters);
+			$existing = $this->findOneRecord(where: $where, filters: [$keyField => $keyValue, 'administrationId' => $administrationId]);
 
 			if (empty($existing) === false) {
 				$skipped++;
@@ -1697,7 +1797,7 @@ class InitializeSettings implements IRepairStep {
 			$row['administrationId'] = $administrationId;
 			$objectService->saveObject(
 				object: $row,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $registerSlug, schema: $schema)),
+				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $where['registerSlug'], schema: $schema)),
 				_rbac: false
 			);
 			$seeded++;
@@ -1938,7 +2038,7 @@ class InitializeSettings implements IRepairStep {
 				continue;
 			}
 
-			$outcome = $this->importSbrMapping(output: $output, mappingMapper: $mappingMapper, file: $file, mapping: $mapping);
+			$outcome = $this->importSbrMapping(output: $output, seed: ['mapper' => $mappingMapper, 'file' => $file, 'mapping' => $mapping]);
 			$counts[$outcome]++;
 		}
 
@@ -2011,49 +2111,48 @@ class InitializeSettings implements IRepairStep {
 	/**
 	 * Create one SBR mapping through the MappingMapper unless its slug already exists.
 	 *
-	 * @param IOutput             $output        The output interface for progress reporting.
-	 * @param mixed               $mappingMapper OpenRegister's MappingMapper.
-	 * @param string              $file          The seed file path, for messages.
-	 * @param array<string,mixed> $mapping       The seed file's `mapping` block.
+	 * @param IOutput                                                       $output The output interface for progress reporting.
+	 * @param array{mapper: mixed, file: string, mapping: array<string,mixed>} $seed OpenRegister's MappingMapper, the seed file path (for messages)
+	 *                                                                               and the seed file's `mapping` block.
 	 *
 	 * @return string One of `seeded`, `skipped` or `failed`.
 	 *
 	 * @spec openspec/changes/add-shillinq-sbr-xbrl-reporting/tasks.md#task-8
 	 */
-	private function importSbrMapping(IOutput $output, mixed $mappingMapper, string $file, array $mapping): string {
-		$slug = ($mapping['slug'] ?? null);
+	private function importSbrMapping(IOutput $output, array $seed): string {
+		$slug = ($seed['mapping']['slug'] ?? null);
 		if ($slug === null || $slug === '') {
-			$output->warning('Shillinq: SBR mapping seed ' . basename($file) . ' has no slug, skipping');
+			$output->warning('Shillinq: SBR mapping seed ' . basename($seed['file']) . ' has no slug, skipping');
 			return 'failed';
 		}
 
 		try {
 			// Dedupe on the slug/reference — operator-edited mappings persist.
-			$existing = $mappingMapper->findByRef($slug);
+			$existing = $seed['mapper']->findByRef($slug);
 			if (empty($existing) === false) {
 				return 'skipped';
 			}
 
-			$mappingMapper->createFromArray(
+			$seed['mapper']->createFromArray(
 				[
 					'reference' => $slug,
-					'name' => ($mapping['name'] ?? $slug),
+					'name' => ($seed['mapping']['name'] ?? $slug),
 					'description' => 'SBR/XBRL line→concept mapping seeded by '
 						. 'add-shillinq-sbr-xbrl-reporting for entry point '
-						. ($mapping['entryPoint'] ?? 'unknown') . ' taxonomy '
-						. ($mapping['taxonomyVersion'] ?? 'unknown') . '.',
-					'mapping' => ($mapping['records'] ?? []),
+						. ($seed['mapping']['entryPoint'] ?? 'unknown') . ' taxonomy '
+						. ($seed['mapping']['taxonomyVersion'] ?? 'unknown') . '.',
+					'mapping' => ($seed['mapping']['records'] ?? []),
 				]
 			);
 			return 'seeded';
 		} catch (\Throwable $e) {
 			$output->warning(
-				'Shillinq: SBR mapping seed ' . basename($file) . ' import failed: ' . $e->getMessage()
+				'Shillinq: SBR mapping seed ' . basename($seed['file']) . ' import failed: ' . $e->getMessage()
 			);
 			$this->logger->warning(
 				'Shillinq: SBR mapping seed import failed',
 				[
-					'file' => basename($file),
+					'file' => basename($seed['file']),
 					'exception' => $e->getMessage(),
 				]
 			);

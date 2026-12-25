@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * Copyright (C) 2026 Conduction B.V.
  *
@@ -10,7 +10,10 @@
 import { describe, expect, it, vi } from 'vitest'
 import BBVTrendChart from '../../src/components/Dashboard/BBVTrendChart.vue'
 
-vi.mock('@nextcloud/l10n', () => ({ translate: (app, text) => text, translatePlural: (app, s) => s }))
+vi.mock('@nextcloud/l10n', () => ({
+	translate: (app, text) => text,
+	translatePlural: (app, s) => s,
+}))
 
 /**
  * The series computed on a fake instance.
@@ -67,17 +70,23 @@ describe('BBVTrendChart — series from the timeline', () => {
 	})
 
 	it('puts a row without a month in January and a non-numeric month on its own key', () => {
-		const [p] = series([{ programmeCode: 'P1' }], [
-			{ programmeCode: 'P1', cumulativeSpendCents: 200 },
-			{ programmeCode: 'P1', month: 'x', cumulativeSpendCents: 300 },
-		])
+		const [p] = series(
+			[{ programmeCode: 'P1' }],
+			[
+				{ programmeCode: 'P1', cumulativeSpendCents: 200 },
+				{ programmeCode: 'P1', month: 'x', cumulativeSpendCents: 300 },
+			],
+		)
 		expect(p.data[0]).toBe(2)
 		expect(p.data.NaN).toBe(3)
 		expect(p.data.length).toBe(12)
 	})
 
 	it('falls back to the year-to-date line without a timeline', () => {
-		const out = series([{ programmeCode: 'P1', programmeName: 'Youth', ytdSpend: 1200 }], [])
+		const out = series(
+			[{ programmeCode: 'P1', programmeName: 'Youth', ytdSpend: 1200 }],
+			[],
+		)
 		expect(out).toHaveLength(1)
 		expect(out[0].name).toBe('P1 — Youth')
 		const m = new Date().getMonth()

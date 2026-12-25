@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -59,7 +59,7 @@ test.describe('purchasing-call-offs-and-reorder-proposals: call-offs and reorder
 	let api: APIRequestContext
 	let fx: OrFixtures
 	let token = ''
-	const written: Array<{ schema: string, id: string }> = []
+	const written: Array<{ schema: string; id: string }> = []
 
 	/**
 	 * The CSRF token shillinq's own write routes need beside the session cookie.
@@ -86,7 +86,10 @@ test.describe('purchasing-call-offs-and-reorder-proposals: call-offs and reorder
 	}
 
 	test.beforeAll(async ({ baseURL }) => {
-		api = await pwRequest.newContext({ baseURL, storageState: 'tests/e2e/.auth/admin.json' })
+		api = await pwRequest.newContext({
+			baseURL,
+			storageState: 'tests/e2e/.auth/admin.json',
+		})
 		fx = new OrFixtures(api)
 	})
 
@@ -99,7 +102,11 @@ test.describe('purchasing-call-offs-and-reorder-proposals: call-offs and reorder
 	})
 
 	test('a call-off of 20 boxes takes the agreed EUR 42 and leaves EUR 9,160 under the ceiling @spec REQ-PG-005', async () => {
-		const missing = await fx.missingSchema(['AdministrationMembership', 'FrameworkAgreement', 'PurchaseOrder'])
+		const missing = await fx.missingSchema([
+			'AdministrationMembership',
+			'FrameworkAgreement',
+			'PurchaseOrder',
+		])
 		test.skip(missing !== null, `the shillinq register lacks ${missing}`)
 
 		const administrationId = `${UNIQUE_PREFIX}-po`
@@ -124,21 +131,42 @@ test.describe('purchasing-call-offs-and-reorder-proposals: call-offs and reorder
 			validUntil: '2030-12-31',
 			statusCode: 'active',
 			administrationId,
-			agreedPrices: [{ productCode: PAPER, description: 'Box of A4 paper', unitAmount: 4200 }],
+			agreedPrices: [
+				{
+					productCode: PAPER,
+					description: 'Box of A4 paper',
+					unitAmount: 4200,
+				},
+			],
 		})
 
 		const res = await api.post(`${APP_API}/purchase-orders`, {
-			headers: { requesttoken: await requestToken(), 'OCS-APIRequest': 'true', 'Content-Type': 'application/json' },
+			headers: {
+				requesttoken: await requestToken(),
+				'OCS-APIRequest': 'true',
+				'Content-Type': 'application/json',
+			},
 			data: {
 				administrationId,
 				supplierId,
 				costCenter: `${UNIQUE_PREFIX}-CC`,
 				currency: 'EUR',
 				frameworkAgreementId: agreementNumber,
-				lines: [{ productCode: PAPER, quantity: 20, unitPrice: 50, vatRate: 0.21, glAccount: '4500' }],
+				lines: [
+					{
+						productCode: PAPER,
+						quantity: 20,
+						unitPrice: 50,
+						vatRate: 0.21,
+						glAccount: '4500',
+					},
+				],
 			},
 		})
-		test.skip(res.status() === 404, `the administrator's membership of ${administrationId} is not resolved; the order route masks the administration`)
+		test.skip(
+			res.status() === 404,
+			`the administrator's membership of ${administrationId} is not resolved; the order route masks the administration`,
+		)
 		const body = await res.text()
 		expect(res.status(), body).toBe(201)
 		const order = JSON.parse(body) as Record<string, unknown>
@@ -148,7 +176,10 @@ test.describe('purchasing-call-offs-and-reorder-proposals: call-offs and reorder
 
 		// The line takes the agreed price, whatever the buyer typed.
 		const stored = await fx.get('PurchaseOrder', orderId)
-		expect(stored.frameworkAgreementId, 'the order names the agreement it calls off').toBe(agreementNumber)
+		expect(
+			stored.frameworkAgreementId,
+			'the order names the agreement it calls off',
+		).toBe(agreementNumber)
 		const line = (stored.lines as OrderLine[])[0]
 		expect(money(line.unitPrice), 'the line price is the agreed EUR 42').toBe(42)
 		expect(line.agreedPrice).toBe(true)
@@ -158,7 +189,10 @@ test.describe('purchasing-call-offs-and-reorder-proposals: call-offs and reorder
 		// The order counts against the ceiling: EUR 9,160 left.
 		const agreement = await fx.get('FrameworkAgreement', agreementId)
 		expect(Number(agreement.drawnAmount), 'EUR 840 drawn, in cents').toBe(84_000)
-		expect((Number(agreement.ceilingAmount) - Number(agreement.drawnAmount)) / 100, 'left under the ceiling').toBe(9_160)
+		expect(
+			(Number(agreement.ceilingAmount) - Number(agreement.drawnAmount)) / 100,
+			'left under the ceiling',
+		).toBe(9_160)
 	})
 
 	test.fixme('stock of 8 under a reorder point of 10 proposes a draft order of 50 units @spec REQ-IRA-011', async () => {

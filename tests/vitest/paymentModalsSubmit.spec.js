@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * Copyright (C) 2026 Conduction B.V.
  *
@@ -12,15 +12,26 @@ import { emit } from '@nextcloud/event-bus'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import PaymentPlanActionModal from '../../src/modals/PaymentPlanActionModal.vue'
 import RefundPaidModal from '../../src/modals/RefundPaidModal.vue'
-import { activatePlan, cancelPlan, settlePlan } from '../../src/utils/paymentPlanApi.js'
+import {
+	activatePlan,
+	cancelPlan,
+	settlePlan,
+} from '../../src/utils/paymentPlanApi.js'
 
 vi.mock('@nextcloud/axios', () => ({ default: { get: vi.fn(), post: vi.fn() } }))
 vi.mock('@nextcloud/dialogs', () => ({ showSuccess: vi.fn() }))
 vi.mock('@nextcloud/event-bus', () => ({ emit: vi.fn() }))
 vi.mock('@nextcloud/l10n', () => ({ translate: (app, text) => text }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (path) => `/index.php${path}` }))
-vi.mock('@conduction/nextcloud-vue', async () => ({ CnDialog: (await import('@nextcloud/vue')).CnDialog }))
-vi.mock('@nextcloud/vue', () => ({ NcButton: {}, CnDialog: {}, NcSelect: {}, NcTextField: {} }))
+vi.mock('@conduction/nextcloud-vue', async () => ({
+	CnDialog: (await import('@nextcloud/vue')).CnDialog,
+}))
+vi.mock('@nextcloud/vue', () => ({
+	NcButton: {},
+	CnDialog: {},
+	NcSelect: {},
+	NcTextField: {},
+}))
 vi.mock('../../src/utils/refundApi.js', () => ({
 	refundStepUrl: (id, step) => `/refund/${id}/${step}`,
 	refundError: (error, fallback) => `${error.message}|${fallback}`,
@@ -57,32 +68,57 @@ describe('RefundPaidModal submit', () => {
 	})
 
 	it('refuses a missing bank reference or account', async () => {
-		for (const state of [{ bankReference: '  ', bankAccount: { value: 'NL01' } }, { bankReference: 'R1', bankAccount: null }, { bankReference: 'R1', bankAccount: { value: '' } }]) {
-			const vm = modal(RefundPaidModal, { ...state, paymentRequest: { id: 'pr-1' }, error: 'old' })
+		for (const state of [
+			{ bankReference: '  ', bankAccount: { value: 'NL01' } },
+			{ bankReference: 'R1', bankAccount: null },
+			{ bankReference: 'R1', bankAccount: { value: '' } },
+		]) {
+			const vm = modal(RefundPaidModal, {
+				...state,
+				paymentRequest: { id: 'pr-1' },
+				error: 'old',
+			})
 			await vm.submit()
-			expect(vm.error).toBe('Fill in the bank reference and choose the bank account.')
+			expect(vm.error).toBe(
+				'Fill in the bank reference and choose the bank account.',
+			)
 			expect(vm.submitting).toBe(false)
 		}
 		expect(axios.post).not.toHaveBeenCalled()
 	})
 
 	it('marks the refund paid and closes with the answer', async () => {
-		const vm = modal(RefundPaidModal, { bankReference: ' R1 ', bankAccount: { value: 'NL01' }, paymentRequest: { id: 'pr-1' }, error: 'old' })
+		const vm = modal(RefundPaidModal, {
+			bankReference: ' R1 ',
+			bankAccount: { value: 'NL01' },
+			paymentRequest: { id: 'pr-1' },
+			error: 'old',
+		})
 		axios.post.mockImplementationOnce(async () => {
 			expect(vm.submitting).toBe(true)
 			expect(vm.error).toBe('')
 			return { data: { id: 'pr-1', state: 'paid' } }
 		})
 		await vm.submit()
-		expect(axios.post).toHaveBeenCalledWith('/refund/pr-1/paid', { bankReference: 'R1', bankAccount: 'NL01' })
-		expect(Object.keys(axios.post.mock.calls[0][1])).toEqual(['bankReference', 'bankAccount'])
+		expect(axios.post).toHaveBeenCalledWith('/refund/pr-1/paid', {
+			bankReference: 'R1',
+			bankAccount: 'NL01',
+		})
+		expect(Object.keys(axios.post.mock.calls[0][1])).toEqual([
+			'bankReference',
+			'bankAccount',
+		])
 		expect(showSuccess).toHaveBeenCalledWith('Refund marked paid.')
 		expect(vm.emitted).toEqual([['close', { id: 'pr-1', state: 'paid' }]])
 		expect(vm.submitting).toBe(false)
 	})
 
 	it('shows the refusal and stays open', async () => {
-		const vm = modal(RefundPaidModal, { bankReference: 'R1', bankAccount: { value: 'NL01' }, paymentRequest: { id: 'pr-1' } })
+		const vm = modal(RefundPaidModal, {
+			bankReference: 'R1',
+			bankAccount: { value: 'NL01' },
+			paymentRequest: { id: 'pr-1' },
+		})
 		axios.post.mockRejectedValueOnce(new Error('locked'))
 		await vm.submit()
 		expect(vm.error).toBe('locked|The refund could not be marked paid.')
@@ -114,7 +150,15 @@ describe('PaymentPlanActionModal submit', () => {
 		for (const [mode, toast, result] of runs) {
 			showSuccess.mockReset()
 			emit.mockReset()
-			const vm = modal(PaymentPlanActionModal, { mode, effectiveId: 'pp-1', reason: 'why', amount: '10', paidDate: '2026-01-02', reference: 'ref', error: 'old' })
+			const vm = modal(PaymentPlanActionModal, {
+				mode,
+				effectiveId: 'pp-1',
+				reason: 'why',
+				amount: '10',
+				paidDate: '2026-01-02',
+				reference: 'ref',
+				error: 'old',
+			})
 			await vm.submit()
 			expect(showSuccess).toHaveBeenCalledWith(toast)
 			expect(emit).toHaveBeenCalledWith('cn:page:refresh', {})
@@ -124,12 +168,19 @@ describe('PaymentPlanActionModal submit', () => {
 		}
 		expect(activatePlan).toHaveBeenCalledWith('pp-1')
 		expect(cancelPlan).toHaveBeenCalledWith('pp-1', 'why')
-		expect(settlePlan).toHaveBeenCalledWith('pp-1', { amount: '10', paidDate: '2026-01-02', reference: 'ref' })
+		expect(settlePlan).toHaveBeenCalledWith('pp-1', {
+			amount: '10',
+			paidDate: '2026-01-02',
+			reference: 'ref',
+		})
 		expect(settlePlan).toHaveBeenCalledTimes(2)
 	})
 
 	it('shows the refusal without a toast, refresh or close', async () => {
-		const vm = modal(PaymentPlanActionModal, { mode: 'cancel', effectiveId: 'pp-1' })
+		const vm = modal(PaymentPlanActionModal, {
+			mode: 'cancel',
+			effectiveId: 'pp-1',
+		})
 		cancelPlan.mockImplementationOnce(async () => {
 			expect(vm.submitting).toBe(true)
 			throw new Error('gone')

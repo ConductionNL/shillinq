@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -85,12 +85,25 @@ let fx: OrFixtures | undefined
 let fixtureId = ''
 
 test.beforeAll(async ({ baseURL }) => {
-	api = await pwRequest.newContext({ baseURL, storageState: 'tests/e2e/.auth/admin.json' })
+	api = await pwRequest.newContext({
+		baseURL,
+		storageState: 'tests/e2e/.auth/admin.json',
+	})
 	fx = new OrFixtures(api)
-	const context = await api.get(`/index.php${APP}/api/administrations/context`, { headers: OCS })
-	expect(context.ok(), `administration context: HTTP ${context.status()}`).toBeTruthy()
-	const administrationId = String((await context.json())?.activeAdministrationId ?? '')
-	expect(administrationId, 'an active administration exists (the setup wizard or ci-seed.sh creates one)').not.toEqual('')
+	const context = await api.get(`/index.php${APP}/api/administrations/context`, {
+		headers: OCS,
+	})
+	expect(
+		context.ok(),
+		`administration context: HTTP ${context.status()}`,
+	).toBeTruthy()
+	const administrationId = String(
+		(await context.json())?.activeAdministrationId ?? '',
+	)
+	expect(
+		administrationId,
+		'an active administration exists (the setup wizard or ci-seed.sh creates one)',
+	).not.toEqual('')
 	const created = await fx.create('Requisition', {
 		administrationId,
 		requisitionNumber: FIXTURE_REQUISITION_NUMBER,

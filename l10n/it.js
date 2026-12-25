@@ -1,6 +1,20 @@
 OC.L10N.register(
     "shillinq",
     {
+        "Date field for the period": "Campo data per il periodo",
+        "None: the widget does not follow the period": "Nessuno: il widget non segue il periodo",
+        "Report a bug": "Segnala un bug",
+        "Edit": "Modifica",
+        "Copy": "Copia",
+        "The administrator has not set a start date field.": "L'amministratore non ha impostato un campo per la data di inizio.",
+        "Starts {weekday}": "Inizia {weekday}",
+        "Selection": "Selezione",
+        "People by filter": "Persone per filtro",
+        "New colleagues": "Nuovi colleghi",
+        "Started in the last (days, 1–90)": "Iniziato negli ultimi (giorni, 1–90)",
+        "Starts within (days, 0–30)": "Inizia nei prossimi (giorni, 0–30)",
+        "Must be between {min} and {max}": "Deve essere tra {min} e {max}",
+        "__nextcloud-vue-l10n__": "1",
         "Action": "Azione",
         "Created": "Creato",
         "Date": "Data",
@@ -1595,7 +1609,18 @@ OC.L10N.register(
         "_{date} {person}: {hours} hour_::_{date} {person}: {hours} hours_": ["{date} {person}: {hours} ora","{date} {person}: {hours} ore"],
         "_{date} {person}: {hours} hour at EUR {rate}, EUR {amount}_::_{date} {person}: {hours} hours at EUR {rate}, EUR {amount}_": ["{date} {person}: {hours} ora a EUR {rate}, EUR {amount}","{date} {person}: {hours} ore a EUR {rate}, EUR {amount}"],
         "Accepted lines": "Righe accettate",
-        "Accrual Amount": "Importo di competenza"
+        "Accrual Amount": "Importo di competenza",
+        "The return is submitted.": "La dichiarazione è stata presentata.",
+        "The return is a draft again.": "La dichiarazione è di nuovo una bozza.",
+        "The confirmation is recorded.": "La conferma è registrata.",
+        "The return is final.": "La dichiarazione è definitiva.",
+        "Submit": "Presenta",
+        "Record confirmation": "Registra conferma",
+        "Finalize": "Finalizza",
+        "Run the checks and file the return. A failing check or a missing filing connection is named and the return stays a draft.": "Esegui i controlli e presenta la dichiarazione. Un controllo non superato o una connessione di invio mancante viene indicato e la dichiarazione resta una bozza.",
+        "Make the submitted return a draft again and rebuild its lines from the books.": "Riporta la dichiarazione presentata a bozza e ricostruisci le sue righe dalla contabilità.",
+        "Record that the Belastingdienst confirmed receipt.": "Registra che la Belastingdienst ha confermato la ricezione.",
+        "Make the confirmed return final; it can no longer be changed.": "Rendi definitiva la dichiarazione confermata; non potrà più essere modificata."
     },
     "nplurals=2; plural=(n != 1);"
 )

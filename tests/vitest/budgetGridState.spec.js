@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * Copyright (C) 2026 Conduction B.V.
  *
@@ -13,13 +13,23 @@
 
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { fetchAdministrationContext } from '../../src/api/administrationApi.js'
-import { flattenVisibleRows, trendChartProps } from '../../src/views/budgetGridHelpers.js'
+import {
+	flattenVisibleRows,
+	trendChartProps,
+} from '../../src/views/budgetGridHelpers.js'
 
 vi.mock('@nextcloud/axios', () => ({ default: { get: vi.fn() } }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (url) => '/index.php' + url }))
-vi.mock('@nextcloud/l10n', () => ({ translate: (app, text) => text, translatePlural: (app, s) => s }))
-vi.mock('../../src/api/administrationApi.js', () => ({ fetchAdministrationContext: vi.fn() }))
-vi.mock('../../src/components/budget-charts/BudgetTrendChart.vue', () => ({ default: {} }))
+vi.mock('@nextcloud/l10n', () => ({
+	translate: (app, text) => text,
+	translatePlural: (app, s) => s,
+}))
+vi.mock('../../src/api/administrationApi.js', () => ({
+	fetchAdministrationContext: vi.fn(),
+}))
+vi.mock('../../src/components/budget-charts/BudgetTrendChart.vue', () => ({
+	default: {},
+}))
 vi.mock('../../src/components/BudgetLinesEditor.vue', () => ({ default: {} }))
 vi.mock('../../src/components/MultiYearBudget.vue', () => ({ default: {} }))
 
@@ -45,7 +55,9 @@ beforeEach(() => {
 
 describe('BudgetGrid administration', () => {
 	it('takes the active administration from the context', async () => {
-		fetchAdministrationContext.mockResolvedValueOnce({ activeAdministrationId: 'adm-1' })
+		fetchAdministrationContext.mockResolvedValueOnce({
+			activeAdministrationId: 'adm-1',
+		})
 		const vm = grid()
 		await vm.resolveAdministration()
 		expect(vm.administrationId).toBe('adm-1')
@@ -76,7 +88,11 @@ describe('BudgetGrid administration', () => {
 describe('BudgetGrid payload', () => {
 	it('takes the columns and rows and resets the expand and chart state', () => {
 		const vm = grid({ expandedIds: new Set(['x']), openChartRowId: 'x' })
-		vm.applyGrid({ columns: ['2026-01'], rows: [{ id: 'r' }], computedRows: [{ id: 'c' }] })
+		vm.applyGrid({
+			columns: ['2026-01'],
+			rows: [{ id: 'r' }],
+			computedRows: [{ id: 'c' }],
+		})
 		expect(vm.columns).toEqual(['2026-01'])
 		expect(vm.rows).toEqual([{ id: 'r' }])
 		expect(vm.computedRows).toEqual([{ id: 'c' }])
@@ -123,17 +139,25 @@ describe('BudgetGrid rows and charts', () => {
 	})
 
 	it('scopes the trend chart props to the administration and range', () => {
-		const vm = grid({ administrationId: 'adm-1', startPeriod: '2026-01', endPeriod: '2026-12' })
+		const vm = grid({
+			administrationId: 'adm-1',
+			startPeriod: '2026-01',
+			endPeriod: '2026-12',
+		})
 		const row = { id: 'g1', type: 'ledgerGroup', name: 'Omzet' }
 		expect(vm.trendChartProps(row)).toEqual(
-			trendChartProps(row, 'adm-1', { startPeriod: '2026-01', endPeriod: '2026-12' }),
+			trendChartProps(row, 'adm-1', {
+				startPeriod: '2026-01',
+				endPeriod: '2026-12',
+			}),
 		)
 	})
 
 	it('shows the rows the expanded set opens', () => {
 		const rows = [{ id: 'g1', children: [{ id: 'a1' }] }]
 		const expandedIds = new Set(['g1'])
-		expect(BudgetGrid.computed.visibleRows.call({ rows, expandedIds }))
-			.toEqual(flattenVisibleRows(rows, expandedIds))
+		expect(BudgetGrid.computed.visibleRows.call({ rows, expandedIds })).toEqual(
+			flattenVisibleRows(rows, expandedIds),
+		)
 	})
 })

@@ -46,7 +46,6 @@ Het systeem MOET een gebruiker (consolidatie-controller of accountant) in staat 
 Schema.org annotation: `schema:FinancialProduct` (IC-relatie als transactie-type).
 
 #### Scenario: IC-relatie aanmaken en koppelen
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** consolidatie-groep "Acme Group" met entiteiten Holding BV, Werk BV, Vastgoed BV
 - **WHEN** ik IntercompanyRelation aanmaak "Werk BV verkoopt diensten aan Holding BV" met type "sales-of-services", defaultAccountA = "8200 (Werk BV IC-omzet)", defaultAccountB = "4400 (Holding BV IC-inkopen)", toleranceAbsolute = €10, toleranceRelative = 0.5%
@@ -322,7 +321,6 @@ Het systeem MOET per intercompany-paartje (twee groepsentiteiten) per consolidat
 Schema.org annotation: `schema:FinancialProduct` (balance-view).
 
 #### Scenario: Counterparty-view openen
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** consolidatie-groep Acme Group met IC-relaties Werk BV ↔ Holding BV, Vastgoed BV ↔ Holding BV
 - **WHEN** ik de "Counterparty View" voor Werk BV ↔ Holding BV open

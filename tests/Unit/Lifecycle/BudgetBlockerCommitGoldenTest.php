@@ -22,6 +22,7 @@ namespace OCA\Shillinq\Tests\Unit\Lifecycle;
 
 use OCA\Shillinq\Lifecycle\BudgetBlocker;
 use OCA\Shillinq\Lifecycle\MandateEnforcer;
+use OCA\Shillinq\Tests\Support\BacksObjectService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -33,6 +34,8 @@ use Psr\Log\AbstractLogger;
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
 final class BudgetBlockerCommitGoldenTest extends TestCase {
+	use BacksObjectService;
+
 
 	/**
 	 * Recorded reads and log lines of the current scenario.
@@ -122,10 +125,10 @@ final class BudgetBlockerCommitGoldenTest extends TestCase {
 
 		$logger = $this->logger();
 		return new BudgetBlocker(
-			container: $container,
+			objectService: $this->objectServiceBackedBy($container),
 			appConfig: $appConfig,
 			logger: $logger,
-			mandate: new MandateEnforcer(container: $container, appConfig: $appConfig, logger: $logger),
+			mandate: new MandateEnforcer(objectService: $this->objectServiceBackedBy($container), appConfig: $appConfig, logger: $logger),
 		);
 
 	}//end guard()

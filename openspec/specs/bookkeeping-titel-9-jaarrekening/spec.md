@@ -17,7 +17,6 @@ This specification defines the requirements for bookkeeping titel 9 jaarrekening
 
 ## Requirements
 
-@e2e exclude pure backend/compliance: Titel 9 jaarrekening — not browser-testable
 
 ### Requirement: REQ-T9-001: The system SHALL automatically determine groottecategorie per art. 2:395a–398 BW
 
@@ -131,6 +130,8 @@ CashFlowStatement is mandatory only for middelgrote en grote rechtspersonen (mid
 - **WHEN** kasstroomoverzicht (indirect method) is generated
 - **THEN** the system produces: **Operationele kasstroom** = nettoresultaat €266k + afschrijvingen €80k − vorderingen-toename €30k − voorraad-toename €15k − crediteuren-afname €20k = €281k. **Investeringskasstroom** = − investeringen €120k = €(120k). **Financieringskasstroom** = − aflossing €50k − dividend €100k = €(150k). **Netto-mutatie geldmiddelen** = €281k − €120k − €150k = €11k. This matches the balans-liquide-middelen change from 2024 (€85k) to 2025 (€95k) = €10k (within rounding).
 
+@e2e exclude covered by tests/Unit/Scenario/Titel9CashFlowScenariosTest.php::testIndirectCashFlowForAMiddelgroteBv (phpunit)
+
 #### Scenario: One-off transaction (asset disposal) elimination in cash flow
 
 - **GIVEN** administratie has one-off boekwinst from asset sale: proceeds €200k, boekwaarde €150k, boekwinst €50k
@@ -214,6 +215,7 @@ The jaarrekening, once `vastgesteld` (approved by AV assembly) and ready for `ge
 - **THEN** the system generates XBRL-instance-document conforming to NT16-Klein-KVK entry-point, validates all mandatory contexts (balans date 2025-12-31, business-unit identifier, KVK-number), checks arithmetic (balans totals match), and displays a preview with line-item mapping (GL account → XBRL tag). System confirms "Ready for submission."
 
 #### Scenario: Digipoort submission with status tracking
+@e2e exclude an HTTP contract (the WHEN step is an API call) with no screen of its own
 
 - **GIVEN** preview is approved and deponering is initiated
 - **WHEN** system submits XBRL via Digipoort API

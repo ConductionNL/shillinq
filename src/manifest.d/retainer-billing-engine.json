@@ -60,7 +60,7 @@
 					{"key": "clientId", "label": "Client", "type": "string"},
 					{"key": "periodStart", "label": "Period", "type": "date"}
 				],
-				"defaultSort": "periodStart",
+				"defaultSort": [{"field": "periodStart", "order": "asc"}],
 				"detailRoute": "RetainerPoolDetail"
 			}
 		},
@@ -251,7 +251,7 @@
 					{"key": "status", "label": "Status", "type": "select", "options": ["pending", "materialized", "reversed", "adjusted"]},
 					{"key": "drawdownDate", "label": "Date", "type": "date"}
 				],
-				"defaultSort": "drawdownDate",
+				"defaultSort": [{"field": "drawdownDate", "order": "asc"}],
 				"detailRoute": "RetainerDrawdownDetail"
 			}
 		},
@@ -372,7 +372,7 @@
 					{"key": "status", "label": "Status", "type": "select", "options": ["planned", "executed", "adjusted", "archived"]},
 					{"key": "resetBalance", "label": "Reset balance", "type": "boolean"}
 				],
-				"defaultSort": "rolloverId",
+				"defaultSort": [{"field": "rolloverId", "order": "asc"}],
 				"detailRoute": "RetainerRolloverDetail"
 			}
 		},
@@ -493,7 +493,7 @@
 					{"key": "status", "label": "Status", "type": "select", "options": ["generated", "pending-approval", "approved", "invoiced", "settled", "reversed"]},
 					{"key": "poolId", "label": "Pool", "type": "string"}
 				],
-				"defaultSort": "generatedAt",
+				"defaultSort": [{"field": "generatedAt", "order": "asc"}],
 				"detailRoute": "RetainerTrueUpDetail"
 			}
 		},

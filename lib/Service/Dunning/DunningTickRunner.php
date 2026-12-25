@@ -90,7 +90,7 @@ class DunningTickRunner implements DunningTickRunnerInterface {
 	 *
 	 * @param DateTimeImmutable $now The moment of the run.
 	 *
-	 * @return array<int,array<string,mixed>> One report per administration that was enabled.
+	 * @return array<int,array<string,mixed>> One report per administration that was enabled; the others are only marked.
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-receivables-automatic-dunning/tasks.md#task-3.1
 	 */
@@ -100,6 +100,10 @@ class DunningTickRunner implements DunningTickRunnerInterface {
 				$reports = [];
 				foreach ($this->page(schema: 'Administration', filters: []) as $administration) {
 					if (($administration[self::ENABLED_PROPERTY] ?? false) !== true) {
+						// Late is a state for every administration, not only those
+						// that send reminders (commercial-invoice-facts D1): mark,
+						// send nothing, report nothing.
+						$this->markAdministration(administration: $administration, now: $now);
 						continue;
 					}
 
@@ -125,6 +129,48 @@ class DunningTickRunner implements DunningTickRunnerInterface {
 	 * @spec openspec/changes/archive/2026-11-24-receivables-automatic-dunning/tasks.md#task-3.1
 	 */
 	public function runAdministration(array $administration, DateTimeImmutable $now): array {
+		return $this->runLocked(
+			administration: $administration,
+			now: $now,
+			step: function (string $key, array &$report) use ($now): void {
+				$this->markOverdue(administrationId: $key, now: $now, report: $report);
+				$this->tickOverdue(administrationId: $key, now: $now, report: $report);
+			}
+		);
+	}//end runAdministration()
+
+	/**
+	 * Only mark one administration's late invoices overdue, under its lock; send no reminders.
+	 *
+	 * @param array<string,mixed> $administration The Administration record.
+	 * @param DateTimeImmutable   $now            The moment of the run.
+	 *
+	 * @return array<string,mixed> The run report: markedOverdue, sent, failed, manual, skipped, errors, locked.
+	 *
+	 * @spec openspec/changes/archive/2026-11-24-receivables-automatic-dunning/tasks.md#task-3.1
+	 */
+	public function markAdministration(array $administration, DateTimeImmutable $now): array {
+		return $this->runLocked(
+			administration: $administration,
+			now: $now,
+			step: function (string $key, array &$report) use ($now): void {
+				$this->markOverdue(administrationId: $key, now: $now, report: $report);
+			}
+		);
+	}//end markAdministration()
+
+	/**
+	 * Run one step per administration key under the administration's lock.
+	 *
+	 * @param array<string,mixed> $administration The Administration record.
+	 * @param DateTimeImmutable   $now            The moment of the run.
+	 * @param callable            $step           Called with each key and the report, by reference.
+	 *
+	 * @return array<string,mixed> The run report: markedOverdue, sent, failed, manual, skipped, errors, locked.
+	 *
+	 * @spec openspec/changes/archive/2026-11-24-receivables-automatic-dunning/tasks.md#task-3.1
+	 */
+	private function runLocked(array $administration, DateTimeImmutable $now, callable $step): array {
 		$keys   = $this->administrationKeys(administration: $administration);
 		$report = [
 			'administrationId' => ($keys[0] ?? ''),
@@ -151,8 +197,7 @@ class DunningTickRunner implements DunningTickRunnerInterface {
 
 		try {
 			foreach ($keys as $key) {
-				$this->markOverdue(administrationId: $key, now: $now, report: $report);
-				$this->tickOverdue(administrationId: $key, now: $now, report: $report);
+				$step($key, $report);
 			}
 		} finally {
 			$this->locks->releaseLock($lock, ILockingProvider::LOCK_EXCLUSIVE);
@@ -160,7 +205,7 @@ class DunningTickRunner implements DunningTickRunnerInterface {
 
 		$this->logger->info('Shillinq dunning: daily pass done', $report);
 		return $report;
-	}//end runAdministration()
+	}//end runLocked()
 
 	/**
 	 * The last stored run report per administration.
@@ -237,7 +282,7 @@ class DunningTickRunner implements DunningTickRunnerInterface {
 	private function previewRows(string $key, string $state, DateTimeImmutable $now): array {
 		$rows = [];
 		foreach ($this->page(schema: 'ARInvoice', filters: ['administrationId' => $key, 'lifecycleState' => $state]) as $invoice) {
-			$row = $this->previewRow(key: $key, state: $state, invoice: $invoice, now: $now);
+			$row = $this->previewRow(invoice: $invoice, context: ['key' => $key, 'state' => $state, 'now' => $now]);
 			if ($row !== null) {
 				$rows[] = $row;
 			}
@@ -249,16 +294,18 @@ class DunningTickRunner implements DunningTickRunnerInterface {
 	/**
 	 * The preview row of one invoice, or null when the next run would not chase it.
 	 *
-	 * @param string              $key     An administrationId value.
-	 * @param string              $state   `issued` or `overdue`.
 	 * @param array<string,mixed> $invoice The ARInvoice.
-	 * @param DateTimeImmutable   $now     The moment to judge by.
+	 * @param array<string,mixed> $context Keys: key (an administrationId value), state (`issued` or `overdue`), now
+	 *                                     (the DateTimeImmutable to judge by).
 	 *
 	 * @return array<string,mixed>|null
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-receivables-automatic-dunning/tasks.md#task-4.1
 	 */
-	private function previewRow(string $key, string $state, array $invoice, DateTimeImmutable $now): array|null {
+	private function previewRow(array $invoice, array $context): array|null {
+		$key   = (string)$context['key'];
+		$state = (string)$context['state'];
+		$now   = $context['now'];
 		$today = $now->format('Y-m-d');
 		$dueDate = substr((string)($invoice['dueDate'] ?? ''), 0, 10);
 		if ($state === 'issued' && ($dueDate === '' || $dueDate >= $today)) {
@@ -433,6 +480,6 @@ class DunningTickRunner implements DunningTickRunnerInterface {
 	 * @return string
 	 */
 	private function register(): string {
-		return RegisterSlug::of(config: $this->appConfig);
+		return RegisterSlug::fromConfig(config: $this->appConfig);
 	}//end register()
 }//end class

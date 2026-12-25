@@ -43,6 +43,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Controller;
 
+use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Kernel\AppIdentity;
 use OCA\Shillinq\Kernel\Contracts\AdministrationContextServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\MultiPoConsolidationServiceInterface;
@@ -67,9 +68,8 @@ class MultiPoConsolidationController extends Controller {
 	 *
 	 * @param IRequest $request The request object.
 	 * @param MultiPoConsolidationServiceInterface $consolidation Slice 07 server-authoritative service.
-	 * @param ContainerInterface $container DI container — OR's ObjectService for
-	 *                                      the candidate-list endpoint that loads
-	 *                                      the invoice header.
+	 * @param ContainerInterface $container DI container, for the app config.
+	 * @param ObjectServiceInterface $objectService OpenRegister's object service, injected per ADR-083.
 	 * @param AdministrationContextServiceInterface $administrationContext IDOR + tenant scope.
 	 * @param IUserSession $userSession User session guard.
 	 * @param LoggerInterface $logger Logger (no stack traces to client).
@@ -80,6 +80,7 @@ class MultiPoConsolidationController extends Controller {
 		IRequest $request,
 		private readonly MultiPoConsolidationServiceInterface $consolidation,
 		private readonly ContainerInterface $container,
+		private readonly ObjectServiceInterface $objectService,
 		private readonly AdministrationContextServiceInterface $administrationContext,
 		private readonly IUserSession $userSession,
 		private readonly LoggerInterface $logger,
@@ -343,8 +344,7 @@ class MultiPoConsolidationController extends Controller {
 			administrationId: $scope->administrationId,
 			invoiceId: $scope->invoiceId,
 			invoiceLineNumber: $scope->invoiceLineNumber,
-			chosenPoLineId: $choice->poLineId,
-			chosenGrnLineId: $choice->grnLineId
+			chosen: ['poLineId' => $choice->poLineId, 'grnLineId' => $choice->grnLineId]
 		);
 	}//end persistedMatch()
 
@@ -449,8 +449,7 @@ class MultiPoConsolidationController extends Controller {
 	 * @return iterable<mixed>
 	 */
 	private function invoiceRows(InvoiceLineScope $scope): iterable {
-		$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
-		return $objectService
+		return $this->objectService
 			->setRegister($this->register())
 			->setSchema('SupplierInvoice')
 			->findAll(

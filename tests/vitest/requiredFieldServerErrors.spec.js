@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * Copyright (C) 2026 Conduction B.V.
  *
@@ -40,13 +40,15 @@ const refusal = {
 	error: 'This administration requires: Cost centre.',
 	errors: {
 		message: 'This administration requires: Cost centre.',
-		costCentre: 'Cost centre is required in this administration: every purchase is booked on a cost centre',
+		costCentre:
+			'Cost centre is required in this administration: every purchase is booked on a cost centre',
 	},
 }
 
-describe('the server\'s required-field refusal in a form (REQ-PRF-002)', () => {
+describe("the server's required-field refusal in a form (REQ-PRF-002)", () => {
 	it('reads as a validation error, so the form stays open', async () => {
-		const { parseResponseError } = await import('../../node_modules/@conduction/nextcloud-vue/dist/esm/utils/errors.js')
+		const { parseResponseError } =
+			await import('../../node_modules/@conduction/nextcloud-vue/dist/esm/utils/errors.js')
 
 		const error = await parseResponseError(response(422, refusal), 'object')
 
@@ -55,7 +57,8 @@ describe('the server\'s required-field refusal in a form (REQ-PRF-002)', () => {
 	})
 
 	it('carries the message for each missing field, keyed by the field', async () => {
-		const { parseResponseError } = await import('../../node_modules/@conduction/nextcloud-vue/dist/esm/utils/errors.js')
+		const { parseResponseError } =
+			await import('../../node_modules/@conduction/nextcloud-vue/dist/esm/utils/errors.js')
 
 		const error = await parseResponseError(response(422, refusal), 'object')
 
@@ -65,17 +68,22 @@ describe('the server\'s required-field refusal in a form (REQ-PRF-002)', () => {
 	})
 
 	it('names what is required above the fields', async () => {
-		const { parseResponseError } = await import('../../node_modules/@conduction/nextcloud-vue/dist/esm/utils/errors.js')
+		const { parseResponseError } =
+			await import('../../node_modules/@conduction/nextcloud-vue/dist/esm/utils/errors.js')
 
 		const error = await parseResponseError(response(422, refusal), 'object')
 
 		expect(error.message).toContain('This administration requires: Cost centre.')
-		expect(error.message).toContain('Cost centre is required in this administration')
+		expect(error.message).toContain(
+			'Cost centre is required in this administration',
+		)
 	})
 
 	it('keeps the form of an index page open with the per-field map', async () => {
-		const { parseResponseError } = await import('../../node_modules/@conduction/nextcloud-vue/dist/esm/utils/errors.js')
-		const { createSelfModeActions } = await import('../../node_modules/@conduction/nextcloud-vue/dist/esm/components/CnIndexPage/selfModeActions.js')
+		const { parseResponseError } =
+			await import('../../node_modules/@conduction/nextcloud-vue/dist/esm/utils/errors.js')
+		const { createSelfModeActions } =
+			await import('../../node_modules/@conduction/nextcloud-vue/dist/esm/components/CnIndexPage/selfModeActions.js')
 		const error = await parseResponseError(response(422, refusal), 'object')
 		const store = {
 			saveObject: vi.fn(async () => null),
@@ -93,13 +101,17 @@ describe('the server\'s required-field refusal in a form (REQ-PRF-002)', () => {
 			list: () => null,
 		})
 
-		const handled = await actions.handleFormSave({ supplier: 'Bouwbedrijf Jansen' })
+		const handled = await actions.handleFormSave({
+			supplier: 'Bouwbedrijf Jansen',
+		})
 
 		expect(handled).toBe(true)
 		expect(form).not.toHaveBeenCalled()
 		expect(formValidation).toHaveBeenCalledTimes(1)
 		const [fields, message] = formValidation.mock.calls[0]
-		expect(fields.costCentre).toContain('Cost centre is required in this administration')
+		expect(fields.costCentre).toContain(
+			'Cost centre is required in this administration',
+		)
 		expect(message).toContain('This administration requires: Cost centre.')
 	})
 })

@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -60,11 +60,43 @@ test.describe('reporting-custom-analysis', () => {
 	 * @e2e financial-dashboard-graphs::a-large-pivot-is-capped-visibly
 	 */
 	test('a capped pivot says so', async ({ page }) => {
+		// 200 customers fill the table, the 201st and later are cut off.
+		const rows = Array.from({ length: 200 }, (_, i) => ({
+			key: `c${i}`,
+			label: `Klant ${String(i + 1).padStart(3, '0')}`,
+		}))
+		const cells: Record<string, Record<string, number>> = {}
+		const rowTotals: Record<string, number> = {}
+		for (const r of rows) {
+			cells[r.key] = { '2026-Q1': 100 }
+			rowTotals[r.key] = 100
+		}
+		const capped = {
+			...vanDijk,
+			rowAxis: 'customer',
+			columns: [{ key: '2026-Q1', label: '2026-Q1' }],
+			rows,
+			cells,
+			rowTotals,
+			columnTotals: { '2026-Q1': 25000 },
+			total: 25000,
+			capped: { rows: true, columns: false },
+		}
 		await page.route('**/apps/shillinq/api/analysis/pivot**', (route) =>
-			route.fulfill({ json: { ...vanDijk, capped: { rows: true, columns: false } } }),
+			route.fulfill({ json: capped }),
 		)
 		await page.goto('/index.php/apps/shillinq/reports/pivot')
 
-		await expect(page.getByTestId('financial-pivot-capped')).toBeVisible()
+		const notice = page.getByTestId('financial-pivot-capped')
+		await expect(notice).toBeVisible()
+		await expect(notice).toContainText('200 largest groups')
+		await expect(notice).toContainText('totals include every line')
+
+		// The table holds the 200 rows (plus its header and total rows), and the
+		// total is the full figure, not the sum of the rows shown.
+		const table = page.getByTestId('financial-pivot-table')
+		await expect(table.getByRole('row', { name: /Klant 200/ })).toBeVisible()
+		await expect(table.getByRole('row', { name: /Klant 201/ })).toHaveCount(0)
+		await expect(table.getByRole('row').last()).toContainText('25,000')
 	})
 })

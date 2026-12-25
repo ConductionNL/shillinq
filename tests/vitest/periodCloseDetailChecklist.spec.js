@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * Copyright (C) 2026 Conduction B.V.
  *
@@ -30,15 +30,34 @@ vi.mock('../../src/modals/ReopenPeriodDialog.vue', async () => {
 	return { default: standIn('ReopenPeriodDialog') }
 })
 
-const translate = (app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (all, key) => (key in vars ? String(vars[key]) : all))
+function translate(app, text, vars = {}) {
+	return text.replace(/\{(\w+)\}/g, (all, key) =>
+		key in vars ? String(vars[key]) : all,
+	)
+}
 globalThis.t = translate
 
 // The page loads its period on create; the specs hand it the period instead.
-const { default: Page } = await import('../../src/components/period-close/PeriodCloseDetail.vue')
+const { default: Page } =
+	await import('../../src/components/period-close/PeriodCloseDetail.vue')
 const PeriodCloseDetail = { ...Page, created() {} }
 
-const BANK = { id: 'bank', category: 'bank', description: 'bankmutaties volledig verwerkt', resolved: false, resolvedAt: null, resolvedBy: null }
-const AP = { id: 'ap', category: 'ap', description: 'inkoopfacturen geboekt', resolved: true, resolvedAt: '2026-10-01T09:00:00Z', resolvedBy: 'bob' }
+const BANK = {
+	id: 'bank',
+	category: 'bank',
+	description: 'bankmutaties volledig verwerkt',
+	resolved: false,
+	resolvedAt: null,
+	resolvedBy: null,
+}
+const AP = {
+	id: 'ap',
+	category: 'ap',
+	description: 'inkoopfacturen geboekt',
+	resolved: true,
+	resolvedAt: '2026-10-01T09:00:00Z',
+	resolvedBy: 'bob',
+}
 
 /**
  * The attributes of the stand-in carrying a test id.
@@ -86,7 +105,12 @@ function render(state, data = {}) {
 		globals: { t: translate },
 		data: {
 			loading: false,
-			period: { id: 'p-2026-09', periodId: '2026-09', state, taskChecklistItems: [BANK, AP] },
+			period: {
+				id: 'p-2026-09',
+				periodId: '2026-09',
+				state,
+				taskChecklistItems: [BANK, AP],
+			},
 			...data,
 		},
 	})
@@ -101,9 +125,13 @@ describe('PeriodCloseDetail checklist actions', () => {
 	it('offers Resolve on an open item and Reopen on a resolved one while closing', async () => {
 		const view = await render('closing')
 
-		expect(button(view, 'resolve-bank')['aria-label']).toBe('Resolve bankmutaties volledig verwerkt')
+		expect(button(view, 'resolve-bank')['aria-label']).toBe(
+			'Resolve bankmutaties volledig verwerkt',
+		)
 		expect(button(view, 'reopen-bank')).toBeUndefined()
-		expect(button(view, 'reopen-ap')['aria-label']).toBe('Reopen inkoopfacturen geboekt')
+		expect(button(view, 'reopen-ap')['aria-label']).toBe(
+			'Reopen inkoopfacturen geboekt',
+		)
 		expect(button(view, 'resolve-ap')).toBeUndefined()
 		expect(view.html).toContain('bob')
 		expect(view.html).toContain('Actions')
@@ -117,24 +145,37 @@ describe('PeriodCloseDetail checklist actions', () => {
 		expect(hasAddForm(view)).toBe(true)
 	})
 
-	it.each(['closed', 'audit-locked'])('offers no Resolve, Reopen or Add item on a %s period', async (state) => {
-		const view = await render(state)
+	it.each(['closed', 'audit-locked'])(
+		'offers no Resolve, Reopen or Add item on a %s period',
+		async (state) => {
+			const view = await render(state)
 
-		expect(button(view, 'resolve-bank')).toBeUndefined()
-		expect(button(view, 'reopen-ap')).toBeUndefined()
-		expect(hasAddForm(view)).toBe(false)
-		expect(view.html).not.toContain('Actions')
-		expect(view.html).toContain('bankmutaties volledig verwerkt')
-	})
+			expect(button(view, 'resolve-bank')).toBeUndefined()
+			expect(button(view, 'reopen-ap')).toBeUndefined()
+			expect(hasAddForm(view)).toBe(false)
+			expect(view.html).not.toContain('Actions')
+			expect(view.html).toContain('bankmutaties volledig verwerkt')
+		},
+	)
 
 	it('resolves an item and shows the period the server returns', async () => {
 		const view = await render('closing')
-		const resolved = { ...BANK, resolved: true, resolvedAt: '2026-10-02T10:00:00Z', resolvedBy: 'alice' }
-		http.post.mockResolvedValue({ data: { data: { taskChecklistItems: [resolved, AP] } } })
+		const resolved = {
+			...BANK,
+			resolved: true,
+			resolvedAt: '2026-10-02T10:00:00Z',
+			resolvedBy: 'alice',
+		}
+		http.post.mockResolvedValue({
+			data: { data: { taskChecklistItems: [resolved, AP] } },
+		})
 
 		await button(view, 'resolve-bank').onClick()
 
-		expect(http.post).toHaveBeenCalledWith('/index.php/apps/shillinq/api/period-close/p-2026-09/checklist/bank/resolve', {})
+		expect(http.post).toHaveBeenCalledWith(
+			'/index.php/apps/shillinq/api/period-close/p-2026-09/checklist/bank/resolve',
+			{},
+		)
 		expect(view.vm.period.taskChecklistItems[0]).toEqual(resolved)
 		expect(view.vm.period.state).toBe('closing')
 		expect(view.vm.checklistBusy).toBe(false)
@@ -145,21 +186,59 @@ describe('PeriodCloseDetail checklist actions', () => {
 
 	it('reopens a resolved item', async () => {
 		const view = await render('closing')
-		http.post.mockResolvedValue({ data: { data: { taskChecklistItems: [BANK, { ...AP, resolved: false, resolvedAt: null, resolvedBy: null }] } } })
+		http.post.mockResolvedValue({
+			data: {
+				data: {
+					taskChecklistItems: [
+						BANK,
+						{
+							...AP,
+							resolved: false,
+							resolvedAt: null,
+							resolvedBy: null,
+						},
+					],
+				},
+			},
+		})
 
 		await button(view, 'reopen-ap').onClick()
 
-		expect(http.post).toHaveBeenCalledWith('/index.php/apps/shillinq/api/period-close/p-2026-09/checklist/ap/reopen', {})
+		expect(http.post).toHaveBeenCalledWith(
+			'/index.php/apps/shillinq/api/period-close/p-2026-09/checklist/ap/reopen',
+			{},
+		)
 		expect(view.vm.period.taskChecklistItems[1].resolved).toBe(false)
 	})
 
 	it('adds the typed item in the chosen category and clears the form', async () => {
-		const view = await render('closing', { newItemDescription: '  loonjournaal geboekt ', newItemCategory: { value: 'other', label: 'Other' } })
-		http.post.mockResolvedValue({ data: { data: { taskChecklistItems: [BANK, AP, { id: 'item-3', category: 'other', description: 'loonjournaal geboekt', resolved: false }] } } })
+		const view = await render('closing', {
+			newItemDescription: '  loonjournaal geboekt ',
+			newItemCategory: { value: 'other', label: 'Other' },
+		})
+		http.post.mockResolvedValue({
+			data: {
+				data: {
+					taskChecklistItems: [
+						BANK,
+						AP,
+						{
+							id: 'item-3',
+							category: 'other',
+							description: 'loonjournaal geboekt',
+							resolved: false,
+						},
+					],
+				},
+			},
+		})
 
 		await view.vm.addItem()
 
-		expect(http.post).toHaveBeenCalledWith('/index.php/apps/shillinq/api/period-close/p-2026-09/checklist', { category: 'other', description: 'loonjournaal geboekt' })
+		expect(http.post).toHaveBeenCalledWith(
+			'/index.php/apps/shillinq/api/period-close/p-2026-09/checklist',
+			{ category: 'other', description: 'loonjournaal geboekt' },
+		)
 		expect(view.vm.period.taskChecklistItems).toHaveLength(3)
 		expect(view.vm.newItemDescription).toBe('')
 		expect(view.vm.newItemCategory).toBeNull()
@@ -173,16 +252,41 @@ describe('PeriodCloseDetail checklist actions', () => {
 		view.vm.newItemDescription = 'Memoriaal'
 		http.post.mockResolvedValue({ data: { data: { taskChecklistItems: [] } } })
 		await view.vm.addItem()
-		expect(http.post).toHaveBeenCalledWith('/index.php/apps/shillinq/api/period-close/p-2026-09/checklist', { category: 'other', description: 'Memoriaal' })
+		expect(http.post).toHaveBeenCalledWith(
+			'/index.php/apps/shillinq/api/period-close/p-2026-09/checklist',
+			{ category: 'other', description: 'Memoriaal' },
+		)
 	})
 
 	it('lists every category in the category picker', async () => {
 		const view = await render('closing')
 
-		const picker = view.standIns('NcSelect').find((attrs) => attrs['data-testid'] === 'period-close-detail-checklist-add-category')
+		const picker = view
+			.standIns('NcSelect')
+			.find(
+				(attrs) =>
+					attrs['data-testid']
+					=== 'period-close-detail-checklist-add-category',
+			)
 		expect(picker.inputLabel ?? picker['input-label']).toBe('Category')
-		expect(picker.options.map((option) => option.value)).toEqual(['ap', 'ar', 'bank', 'expense-claims', 'vat', 'accruals', 'other'])
-		expect(picker.options.map((option) => option.label)).toEqual(['Accounts payable', 'Accounts receivable', 'Bank reconciliation', 'Expense claims', 'VAT', 'Accruals', 'Other'])
+		expect(picker.options.map((option) => option.value)).toEqual([
+			'ap',
+			'ar',
+			'bank',
+			'expense-claims',
+			'vat',
+			'accruals',
+			'other',
+		])
+		expect(picker.options.map((option) => option.label)).toEqual([
+			'Accounts payable',
+			'Accounts receivable',
+			'Bank reconciliation',
+			'Expense claims',
+			'VAT',
+			'Accruals',
+			'Other',
+		])
 	})
 
 	it('keeps the form and shows a refusal when the change is not stored', async () => {
@@ -191,11 +295,15 @@ describe('PeriodCloseDetail checklist actions', () => {
 
 		await view.vm.addItem()
 
-		expect(view.vm.checklistError).toBe('You do not have permission to perform this action.')
+		expect(view.vm.checklistError).toBe(
+			'You do not have permission to perform this action.',
+		)
 		expect(view.vm.newItemDescription).toBe('BTW')
 		expect(view.vm.checklistBusy).toBe(false)
 		const after = await view.rerender()
-		expect(after.html).toMatch(/data-testid="period-close-detail-checklist-error"[^>]*>\s*You do not have permission to perform this action.\s*</)
+		expect(after.html).toMatch(
+			/data-testid="period-close-detail-checklist-error"[^>]*>\s*You do not have permission to perform this action.\s*</,
+		)
 
 		http.post.mockRejectedValue(new Error('network'))
 		await view.vm.resolveItem(BANK)

@@ -39,6 +39,8 @@ Document-kind reports (annual accounts, balance sheet, profit and loss, BBV jaar
 - **WHEN** `GET /api/reporting/types` is called without a user session
 - **THEN** the response SHALL be 401 with `error: not-logged-in`
 
+@e2e exclude covered by tests/Unit/Controller/ReportingControllerTest.php::testTypesRejectsAnonymousCaller (phpunit)
+
 ### Requirement: Generating a report SHALL run the report type's generator for one administration, period and format
 
 `POST /api/reporting/generate` MUST take `reportType`, `period`, `administrationId` and `format`. It MUST answer 400 when `reportType` is empty, and 404 when a named administration is not one the user may access (`AdministrationContextService::canAccess`). `ReportGenerationService::generate()` MUST answer `unknown-report-type` for an id the catalogue does not hold, and `no-generator` when no class in `lib/Reporting/Generator/` reports that type; the controller MUST turn both into 422. When the generator does not support the requested format, the service MUST use the generator's first supported format instead of failing. The `GenerateReportDialog` modal, opened from a card's generate button, MUST collect the administration, the period (year, quarter or month) and the format before it posts.
@@ -48,17 +50,21 @@ Document-kind reports (annual accounts, balance sheet, profit and loss, BBV jaar
 - **THEN** the response SHALL be 201 with the saved `GeneratedReport` record and a `downloadPath`
 
 #### Scenario: A catalogue entry without a generator fails visibly
+@e2e exclude covered by tests/Unit/Controller/ReportingControllerTest.php::testANoGeneratorEntryFailsVisiblyWith422 (phpunit)
 - **WHEN** a user generates `icp-opgaaf`, `ib-aangifte`, `vpb-aangifte`, `sbr-xbrl` or `audit-trail`
 - **THEN** the service SHALL log `no generator for report type`
 - **AND** the response SHALL be 422 with `error: no-generator`
 
 #### Scenario: An unsupported format falls back to the generator's own
+@e2e exclude covered by tests/Unit/Reporting/ReportGenerationServiceLookupTest.php::testAnUnsupportedFormatFallsBackAndNoUserStoresNoFile (phpunit)
 - **WHEN** a user asks for `trial-balance` as `pdf`, which the catalogue offers but `TrialBalanceReportGenerator` does not support
 - **THEN** the service SHALL generate it as `csv`, the generator's first supported format
 
 #### Scenario: Another tenant's administration is refused
 - **WHEN** a user posts an `administrationId` they have no access to
 - **THEN** the response SHALL be 404 with `error: not-found` and no generator SHALL run
+
+@e2e exclude covered by tests/Unit/Controller/ReportingControllerTest.php::testGenerateForForeignAdministrationIsForbidden (phpunit)
 
 ### Requirement: A generated report SHALL be stored as a file with tags and a GeneratedReport record
 
@@ -70,6 +76,7 @@ After a generator returns, the service MUST write the file to the user's folder 
 - **AND** it SHALL carry the four `shillinq-*` system tags
 
 #### Scenario: A document report without docudesk leaves a record
+@e2e exclude covered by tests/Unit/Reporting/ReportGenerationServiceTest.php::testDocudeskUnavailableRecordsVisibleStatusAndDistinctError and tests/Unit/Controller/ReportingControllerTest.php::testGenerateSurfacesServiceErrors (phpunit)
 - **WHEN** a user generates `balance-sheet` and docudesk is not installed
 - **THEN** a `GeneratedReport` with `status: unavailable` SHALL be saved
 - **AND** the response SHALL be 503 with `error: docudesk-unavailable`
@@ -86,6 +93,8 @@ After a generator returns, the service MUST write the file to the user's folder 
 - **WHEN** a user requests `/api/reporting/download/{id}` for a record of an administration they cannot access
 - **THEN** the response SHALL be 404 with `error: not-found`
 
+@e2e exclude covered by tests/Unit/Controller/ReportingControllerTest.php::testDownloadForeignRecordReturns404WithoutResolvingFile (phpunit)
+
 ### Requirement: The general ledger report SHALL give one card per account with a running balance
 
 `GeneralLedgerReportGenerator` (report type `general-ledger`, format `csv`) MUST load the `GLLine` objects filtered by `administrationId` and by `periodId` when a period is given, group them by `accountNumber` (lines without one under `(unassigned)`), sort the accounts by number and the lines within an account by line number and then transaction id. Each row MUST carry the account number and name, line number, transaction id, date (posting date, else value date), description, debit, credit and a running balance that starts at zero per account, adds debits and subtracts credits. The only filters are administration and period; the running balance does not include an opening balance from earlier periods.
@@ -94,9 +103,13 @@ After a generator returns, the service MUST write the file to the user's folder 
 - **WHEN** account 1100 has a debit of 100.00 and then a credit of 30.00 in the chosen period
 - **THEN** the card for 1100 SHALL show running balances 100.00 and 70.00
 
+@e2e exclude covered by tests/Unit/Scenario/GeneralLedgerScenariosTest.php::testRunningBalancePerAccount (phpunit)
+
 #### Scenario: Period filter narrows the lines
 - **WHEN** a user generates `general-ledger` for period `P2026-03`
 - **THEN** only `GLLine` objects with that `periodId` SHALL appear
+
+@e2e exclude covered by tests/Unit/Scenario/GeneralLedgerScenariosTest.php::testPeriodFilterNarrowsTheLines (phpunit)
 
 ### Requirement: Report output SHALL be offered as CSV, XML, or PDF through docudesk
 
@@ -109,3 +122,28 @@ Data reports MUST be written by shillinq's own generators in the formats they su
 #### Scenario: A PDF needs docudesk
 - **WHEN** a user generates `profit-loss` as `pdf` on an instance without docudesk
 - **THEN** no file SHALL be produced and the response SHALL be 503 with `error: docudesk-unavailable`
+
+### Requirement: The Reporting & Compliance overview MUST show the report catalogue and lead to each report
+
+The `ReportingComplianceOverview` page, the landing page of the Reporting & Compliance cluster, SHALL show the report catalogue grouped by category, one card per report, with a count that matches the cards on screen. It SHALL be reachable from the cluster's navigation entry. Each card's link SHALL open that report's own page, a "View generated reports" link SHALL open `GeneratedReportsIndex`, and a category filter SHALL narrow the page to that category's group.
+
+#### Scenario: The overview shows the catalogue grouped by category
+- **WHEN** a user opens the Reporting & Compliance overview
+- **THEN** the report cards show in one group per category
+- **AND** the count on the page equals the number of cards shown
+
+#### Scenario: The overview opens from the cluster entry
+- **WHEN** a user clicks the Reporting & Compliance entry in the navigation
+- **THEN** the overview page opens with its report cards
+
+#### Scenario: A report card opens its report
+- **WHEN** a user follows a report card's link on the overview
+- **THEN** that report's own page opens
+
+#### Scenario: The generated reports link opens the generated reports list
+- **WHEN** a user follows "View generated reports" on the overview
+- **THEN** `GeneratedReportsIndex` opens
+
+#### Scenario: A category filter narrows the overview
+- **WHEN** a user chooses one category in the overview's filter
+- **THEN** only that category's group remains on the page

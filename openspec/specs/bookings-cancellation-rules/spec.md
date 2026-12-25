@@ -95,7 +95,10 @@ The `Appointment` register (from `bookings-create-appointment`) MUST be extended
 - **AND** `cancelledReason` is set to the reason supplied
 - **AND** `cancelledAt = 2026-05-26T10:00:00Z`
 
+@e2e exclude covered by tests/Unit/Service/CancellationServiceTest.php::testACancellationWithinTheNoticePeriodSnapshotsAFullPendingRefund (phpunit)
+
 #### Scenario: Appointment is Cancelled After Notice Period
+@e2e exclude covered by tests/Unit/Service/CancellationServiceTest.php::testInitiateCancellationSnapshotsFields (phpunit)
 
 - **GIVEN** an `Appointment` with `appliedPolicy` containing brackets `[{daysBeforeStart: 2, fee: 0%}, {daysBeforeStart: 0, fee: 20%}]` and `startTime: 2026-05-28T14:00:00Z` and `appointmentCost: €100`
 - **WHEN** the appointment is cancelled on 2026-05-27T10:00:00Z (~28 hours before start)
@@ -115,12 +118,14 @@ A new `CancellationService.php` MUST be created with the following public method
 - `initiateCancellation(Appointment $appointment, string $reason): Appointment` — updates appointment with cancelledAt, cancelledReason, refundAmount, refundStatus; logs audit trail
 
 #### Scenario: Fee Calculation with Fixed-Amount Bracket
+@e2e exclude covered by tests/Unit/Service/CancellationServiceTest.php::testFixedFeeBracket (phpunit)
 
 - **GIVEN** a `CancellationPolicy` with bracket `{daysBeforeStart: 0, feeType: "fixed", feeAmount: 5000}` (€50)
 - **WHEN** `calculateRefund()` is called with an €100 appointment cancelled 6 hours before start
 - **THEN** the method returns €5000 (€50 refund; €50 fee deducted)
 
 #### Scenario: No Refund for Too-Late Cancellation
+@e2e exclude covered by tests/Unit/Service/CancellationServiceTest.php::testNoRefundForFullFeeBracket (phpunit)
 
 - **GIVEN** a `CancellationPolicy` with bracket `{daysBeforeStart: 0, feeType: "percentage", feeAmount: 100}` (100% fee)
 - **WHEN** `calculateRefund()` is called for an appointment cancelled 1 hour before start
@@ -382,6 +387,7 @@ with `noShowFeeAmount`, `noShowFeeStatus` (`none|pending|captured|failed|waived`
 -unenforceable `CancellationPolicy.noShowFee` field.
 
 #### Scenario: No-show charges the defined fee
+@e2e exclude covered by tests/Unit/Service/NoShowFeeCaptureServiceTest.php::testNoShowChargesFullDefinedFee (phpunit)
 
 - **GIVEN** an appointment with `appointmentCost = 10000` and `appliedPolicy.noShowFee = 100`
 - **WHEN** the no-show is recorded
@@ -395,6 +401,8 @@ with `noShowFeeAmount`, `noShowFeeStatus` (`none|pending|captured|failed|waived`
 - **THEN** no provider call is dispatched and `noShowFeeStatus = none`
 
 ---
+
+@e2e exclude covered by tests/Unit/Service/NoShowFeeCaptureServiceTest.php::testNoFeeDefinedDoesNotCharge (phpunit)
 
 ### Requirement: Shillinq decides whether a booking can still be withdrawn (REQ-SCX-005)
 
@@ -411,6 +419,7 @@ portal SHALL show that reason and the ordinary cancellation instead.
 - THEN the page says this booking cannot be withdrawn and why, and offers the ordinary cancellation under the cancellation policy
 
 #### Scenario: The withdrawal period has passed
+@e2e exclude covered by tests/Unit/Service/WithdrawalServiceTest.php::testTheWithdrawalPeriodHasPassed (phpunit)
 
 - GIVEN an appointment booked through the widget 15 days ago that has not started
 - WHEN the consumer opens it in the portal

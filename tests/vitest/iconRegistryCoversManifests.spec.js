@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * Copyright (C) 2026 Conduction B.V.
  *
@@ -37,16 +37,36 @@ function jsonFiles(dir) {
 }
 
 const iconsSource = fs.readFileSync(path.join(root, 'src', 'icons.js'), 'utf8')
-const imported = new Set([...iconsSource.matchAll(/^import (\w+) from 'vue-material-design-icons\/(\w+)\.vue'$/gm)]
-	.filter((m) => m[1] === m[2])
-	.map((m) => m[1]))
-const exported = new Set([...iconsSource.split('export default {')[1].matchAll(/^\t(\w+),$/gm)].map((m) => m[1]))
-const mdiNames = new Set(fs.readdirSync(mdiDir).filter((f) => f.endsWith('.vue')).map((f) => f.slice(0, -4)))
+const imported = new Set(
+	[
+		...iconsSource.matchAll(
+			/^import (\w+) from 'vue-material-design-icons\/(\w+)\.vue'$/gm,
+		),
+	]
+		.filter((m) => m[1] === m[2])
+		.map((m) => m[1]),
+)
+const exported = new Set(
+	[...iconsSource.split('export default {')[1].matchAll(/^\t(\w+),$/gm)].map(
+		(m) => m[1],
+	),
+)
+const mdiNames = new Set(
+	fs
+		.readdirSync(mdiDir)
+		.filter((f) => f.endsWith('.vue'))
+		.map((f) => f.slice(0, -4)),
+)
 
 const used = new Map()
-for (const file of [...jsonFiles(path.join(root, 'src')), ...jsonFiles(path.join(root, 'lib', 'Settings'))]) {
+for (const file of [
+	...jsonFiles(path.join(root, 'src')),
+	...jsonFiles(path.join(root, 'lib', 'Settings')),
+]) {
 	const text = fs.readFileSync(file, 'utf8')
-	for (const m of text.matchAll(/"[A-Za-z]*[Ii]con[A-Za-z]*"\s*:\s*"([A-Z][A-Za-z0-9]+)"/g)) {
+	for (const m of text.matchAll(
+		/"[A-Za-z]*[Ii]con[A-Za-z]*"\s*:\s*"([A-Z][A-Za-z0-9]+)"/g,
+	)) {
 		if (mdiNames.has(m[1]) && !used.has(m[1])) {
 			used.set(m[1], path.relative(root, file))
 		}

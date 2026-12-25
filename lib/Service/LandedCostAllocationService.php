@@ -109,9 +109,8 @@ class LandedCostAllocationService implements LandedCostAllocationServiceInterfac
 	 *
 	 * @param string $administrationId Tenant scope.
 	 * @param string $receiptReference Receipt document reference (StockMove.referenceDocumentUri).
-	 * @param int $landedCostCents Total landed cost in integer cents.
-	 * @param string $basis Allocation basis: 'value' (default) or 'quantity'.
-	 * @param string $postingDate ISO yyyy-mm-dd; empty defaults to today.
+	 * @param array<string, mixed> $cost Keys: landedCostCents (total landed cost in integer cents), basis
+	 *        ('value', the default, or 'quantity') and postingDate (ISO yyyy-mm-dd; empty or absent is today).
 	 *
 	 * @return array<string,mixed> Result envelope: 'allocated' bool, 'lines', 'posting', 'totalAllocatedCents'.
 	 *
@@ -120,10 +119,11 @@ class LandedCostAllocationService implements LandedCostAllocationServiceInterfac
 	public function allocate(
 		string $administrationId,
 		string $receiptReference,
-		int $landedCostCents,
-		string $basis = 'value',
-		string $postingDate = '',
+		array $cost,
 	): array {
+		$landedCostCents = (int)($cost['landedCostCents'] ?? 0);
+		$basis           = (string)($cost['basis'] ?? 'value');
+		$postingDate     = (string)($cost['postingDate'] ?? '');
 		$refusal = $this->allocationRefusal(administrationId: $administrationId, receiptReference: $receiptReference, landedCostCents: $landedCostCents);
 		if ($refusal !== null) {
 			return $refusal;
@@ -230,7 +230,7 @@ class LandedCostAllocationService implements LandedCostAllocationServiceInterfac
 	private function landedLine(array $move, int $shareCents): array {
 		$qty = (float)($move['quantity'] ?? 0);
 		$origUnit = (float)($move['unitCost'] ?? 0);
-		$origValCents = Cents::of(amount: $qty * $origUnit);
+		$origValCents = Cents::fromEuros(amount: $qty * $origUnit);
 
 		$landedUnit = $origUnit;
 		if ($qty > 0) {
@@ -305,7 +305,7 @@ class LandedCostAllocationService implements LandedCostAllocationServiceInterfac
 			}
 
 			$unit = (float)($move['unitCost'] ?? 0);
-			$weights[$index] = Cents::of(amount: $qty * $unit);
+			$weights[$index] = Cents::fromEuros(amount: $qty * $unit);
 		}
 
 		return $weights;
@@ -454,7 +454,7 @@ class LandedCostAllocationService implements LandedCostAllocationServiceInterfac
 		}
 
 		$qty = (float)($valuation['quantity'] ?? 0);
-		$totalCents = Cents::of(amount: ($valuation['totalValue'] ?? 0));
+		$totalCents = Cents::fromEuros(amount: ($valuation['totalValue'] ?? 0));
 		$newTotalCents = ($totalCents + $shareCents);
 		$valuation['totalValue'] = round(($newTotalCents / 100), 2);
 		if ($qty > 0) {
@@ -698,6 +698,6 @@ class LandedCostAllocationService implements LandedCostAllocationServiceInterfac
 	 * @return string
 	 */
 	private function register(): string {
-		return RegisterSlug::of(config: $this->appConfig);
+		return RegisterSlug::fromConfig(config: $this->appConfig);
 	}//end register()
 }//end class

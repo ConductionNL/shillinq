@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * Copyright (C) 2026 Conduction B.V.
  *
@@ -34,10 +34,12 @@ export function mappingCriteria(vm) {
  * @return {boolean}
  */
 export function mappingMatches(row, criteria) {
-	return matchesSearchTerm(row, criteria.term)
+	return (
+		matchesSearchTerm(row, criteria.term)
 		&& overlapsFiscalYear(row, criteria.yearFilter)
 		&& withinAllocation(row, criteria.allocation)
 		&& withinEffectiveWindow(row, criteria)
+	)
 }
 
 /**

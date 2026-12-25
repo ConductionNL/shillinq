@@ -41,7 +41,6 @@ minimum field set:
 Schema.org annotation: `schema:Plan` or `schema:Report`.
 
 #### Scenario: Programmabegroting tracks status from draft through vaststelling
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a gemeente with administration adm-1
 - **WHEN** the controller creates a Programmabegroting for begrotingsjaar 2027
@@ -256,7 +255,6 @@ The narrative MUST be non-empty before the begroting can transition to `vastgest
   and placeholder kerncijfers.
 
 #### Scenario: Vaststelling blocked if paragraaf narrative empty
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a Programmabegroting in status `in-behandeling` with one empty paragraaf narrative
 - **WHEN** the operator attempts to transition to status `vastgesteld`
@@ -333,7 +331,6 @@ begroting = `vastgestelde basis + Σ(vastgestelde wijzigingen)`. No mutaties may
 vastgestelde wijziging.
 
 #### Scenario: Wijziging blocks without raadsbesluit
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a vastgestelde Programmabegroting B1 and a draft Begrotingswijziging W1
 - **WHEN** the operator attempts to transition W1 from `draft` to `vastgesteld` without setting 

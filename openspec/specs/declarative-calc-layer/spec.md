@@ -60,6 +60,7 @@ register-schema collection, the `sum`/`count`/`avg` metric and metric field, and
 required to scope the fold.
 
 #### Scenario: KOR year-to-date revenue becomes an aggregation
+@e2e exclude covered by tests/Unit/Scenario/SchemaShapeScenariosTest.php::testKorYearToDateRevenueIsAnInvoiceSumAggregation (phpunit)
 
 - **GIVEN** `KorRegime.ytdRevenue` declared as the per-object expression `sum(Invoice.totalAmountExclVat)`
 - **WHEN** the register is rewritten per this change

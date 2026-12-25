@@ -57,6 +57,7 @@ calendar backend resolves, publication MUST log the concrete reason and return a
 source of truth; the VEVENT is a read-only surface.
 
 #### Scenario: Deadline is published as an idempotent VEVENT
+@e2e exclude covered by tests/Unit/Service/ComplianceDeadlineCalendarServiceTest.php::testDeadlineIsPublishedAsIdempotentVevent (phpunit)
 
 - GIVEN a resolvable calendar backend and a BTW filing deadline for period 2026-Q1
 - WHEN the calendar service publishes it twice
@@ -64,6 +65,7 @@ source of truth; the VEVENT is a read-only surface.
   carrying the derived due date
 
 #### Scenario: No calendar backend never blocks the source
+@e2e exclude covered by tests/Unit/Service/ComplianceDeadlineCalendarServiceTest.php::testNoCalendarBackendNeverBlocksTheSource (phpunit)
 
 - GIVEN no calendar backend resolves on the instance
 - WHEN a deadline publication is attempted
@@ -86,6 +88,7 @@ once the corresponding filing reaches a submitted/closed state.
   that due date
 
 #### Scenario: Submitted filing removes its deadline VEVENT
+@e2e exclude covered by tests/Unit/Service/ComplianceDeadlineCalendarServiceTest.php::testSubmittedFilingRemovesItsVevent (phpunit)
 
 - GIVEN a published BTW filing VEVENT for 2026-Q1
 - WHEN the 2026-Q1 BTW-aangifte reaches a submitted/closed state
@@ -103,6 +106,8 @@ removed once the run is executed or cancelled.
 - WHEN the calendar service runs
 - THEN a VEVENT identifying that payment run MUST be published on 2026-02-28
 
+@e2e exclude covered by tests/Unit/Service/ComplianceDeadlineCalendarServiceTest.php::testPaymentRunPublishedAndRemovedOnceExecuted (phpunit)
+
 ### Requirement: REQ-CDC-004 — AR invoice due dates SHALL be publishable per-user and default off
 
 The system SHALL publish a VEVENT per open `ARInvoice` due date **only when the
@@ -111,6 +116,7 @@ the `ARInvoice` `dueDate` and MUST remove the VEVENT once the invoice reaches
 `paid` or `written-off`.
 
 #### Scenario: AR due dates hidden by default
+@e2e exclude covered by tests/Unit/Service/ComplianceDeadlineCalendarServiceTest.php::testArDueDatesHiddenByDefault (phpunit)
 
 - GIVEN a user who has not enabled the AR-due-date category
 - WHEN the calendar service runs
@@ -123,6 +129,8 @@ the `ARInvoice` `dueDate` and MUST remove the VEVENT once the invoice reaches
 - WHEN the calendar service runs
 - THEN a VEVENT for that invoice's due date MUST be published, and it MUST be
   removed when the invoice becomes `paid`
+
+@e2e exclude covered by tests/Unit/Service/ComplianceDeadlineCalendarServiceTest.php::testEnablingArCategoryPublishesAndPaidRemoves (phpunit)
 
 ### Requirement: REQ-CDC-005 — Contract renewal / opzegtermijn alerts SHALL be published by extending ObligationTaskBridge, not duplicating it
 
@@ -170,6 +178,7 @@ the user's configured lead time, raises exactly one NC Notification
 toggles. Notifications are scheduled bulk work (ADR-031 imperative exception).
 
 #### Scenario: Reminder fires within the lead time
+@e2e exclude covered by tests/Unit/Service/ComplianceDeadlineCalendarServiceTest.php::testReminderFiresExactlyOnceWithinLeadTime (phpunit)
 
 - GIVEN a BTW filing deadline 7 days out and a user lead time of 10 days with the
   filing category enabled
@@ -182,6 +191,8 @@ toggles. Notifications are scheduled bulk work (ADR-031 imperative exception).
   days
 - WHEN the reminder job runs
 - THEN no reminder Notification MUST be raised for that invoice
+
+@e2e exclude covered by tests/Unit/Service/ComplianceDeadlineCalendarServiceTest.php::testDisabledCategorySuppressesReminder (phpunit)
 
 ## Notes
 

@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * Copyright (C) 2026 Conduction B.V.
  *
@@ -21,15 +21,18 @@ import { renderToString, ssrRenderAttrs, ssrRenderSlot } from 'vue/server-render
  */
 export function textOf(vnodes) {
 	const collect = (list) =>
-		[].concat(list || []).map((vnode) => {
-			if (typeof vnode === 'string') {
-				return vnode
-			}
-			if (typeof vnode?.children === 'string') {
-				return vnode.children
-			}
-			return Array.isArray(vnode?.children) ? collect(vnode.children) : ''
-		}).join(' ')
+		[]
+			.concat(list || [])
+			.map((vnode) => {
+				if (typeof vnode === 'string') {
+					return vnode
+				}
+				if (typeof vnode?.children === 'string') {
+					return vnode.children
+				}
+				return Array.isArray(vnode?.children) ? collect(vnode.children) : ''
+			})
+			.join(' ')
 	return collect(vnodes).replace(/\s+/g, ' ').trim()
 }
 
@@ -84,7 +87,8 @@ export function session() {
 			}
 			const plain = Object.fromEntries(
 				Object.entries(ctx.$attrs).filter(
-					([, value]) => typeof value !== 'function' && typeof value !== 'object',
+					([, value]) =>
+						typeof value !== 'function' && typeof value !== 'object',
 				),
 			)
 			push(`<${tag}${ssrRenderAttrs({ 'data-stub': name, ...plain })}>`)
@@ -140,7 +144,9 @@ export function session() {
 	 * @return {Array<object>}
 	 */
 	record.attrsOf = (name) =>
-		record.stubs.filter((entry) => entry.name === name).map((entry) => entry.attrs)
+		record.stubs
+			.filter((entry) => entry.name === name)
+			.map((entry) => entry.attrs)
 
 	/**
 	 * The attributes of the first stub of this name whose slot text contains `text`.
@@ -150,7 +156,9 @@ export function session() {
 	 * @return {object|undefined}
 	 */
 	record.labelled = (name, text) =>
-		record.stubs.find((entry) => entry.name === name && entry.text.includes(text))?.attrs
+		record.stubs.find(
+			(entry) => entry.name === name && entry.text.includes(text),
+		)?.attrs
 
 	/**
 	 * Every vnode in the recorded slots that matches.

@@ -298,6 +298,7 @@ survive that consolidation:
   resolving with no change on the produce side
 
 #### Scenario: No new Order-slug debt
+@e2e exclude covered by tests/Unit/Settings/SubsidieOrderConsolidationSchemaTest.php::testTheSemanticInvoiceFragmentAddsNoOrderSlugDebt (phpunit)
 
 - **GIVEN** the shipped fragment
 - **WHEN** it is inspected

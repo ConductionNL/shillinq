@@ -64,7 +64,7 @@ use DateTimeImmutable;
 use DateTimeZone;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\BudgetBlockerInterface;
-use OCA\Shillinq\Kernel\Contracts\CommitmentMaterialisationServiceInterface;
+use OCA\Shillinq\Kernel\Contracts\CommitmentMaterialisationInterface;
 use OCA\Shillinq\Kernel\Contracts\MandateEnforcerInterface;
 use OCA\Shillinq\Support\RegisterSlug;
 use OCP\EventDispatcher\GenericEvent;
@@ -82,7 +82,7 @@ use OCA\Shillinq\Support\Cents;
  *
  * @spec openspec/specs/bookkeeping-verplichtingenadministratie/spec.md
  */
-class CommitmentMaterialisationService implements CommitmentMaterialisationServiceInterface {
+class CommitmentMaterialisationService implements CommitmentMaterialisationInterface {
 	/**
 	 * CloudEvent name for the rechtmatigheid commitment-stage trigger (REQ-VPL-012).
 	 *
@@ -456,7 +456,7 @@ class CommitmentMaterialisationService implements CommitmentMaterialisationServi
 	private function buildRulesFromContract(array $contract): array {
 		$administrationId = (string)($contract['administrationId'] ?? '');
 		$costCentre = trim((string)($contract['costCenter'] ?? ''));
-		$totalCents = Cents::of(amount: ($contract['totalContractValue'] ?? 0));
+		$totalCents = Cents::fromEuros(amount: ($contract['totalContractValue'] ?? 0));
 
 		$years = $this->resolveFinancialYearSpan(
 			startDate: (string)($contract['startDate'] ?? ''),
@@ -772,7 +772,7 @@ class CommitmentMaterialisationService implements CommitmentMaterialisationServi
 	 * @return string
 	 */
 	private function getRegisterSlug(): string {
-		return RegisterSlug::of(config: $this->appConfig);
+		return RegisterSlug::fromConfig(config: $this->appConfig);
 	}//end getRegisterSlug()
 
 	/**

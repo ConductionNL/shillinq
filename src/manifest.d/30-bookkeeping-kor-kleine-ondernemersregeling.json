@@ -73,7 +73,7 @@
 					{ "key": "lockInEndDate", "label": "Lock-in end", "sortable": true },
 					{ "key": "thresholdYear", "label": "Threshold (EUR)" }
 				],
-				"defaultSort": "-ingangsDatum",
+				"defaultSort": [{"field": "ingangsDatum", "order": "desc"}],
 				"detailRoute": "KorDrempelMonitor",
 				"_note_rowRoute": "`detailRoute` is inert; the implicit fallback matches a `type:\"detail\"` page by register+schema and KorDrempelMonitor is bound to a different schema. The helpText below promises a click-through that did nothing without `rowRoute`.",
 				"rowRoute": "KorDrempelMonitor",

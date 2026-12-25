@@ -31,7 +31,7 @@
 					{"key": "startDate", "label": "Start date", "sortable": true},
 					{"key": "endDate", "label": "End date", "sortable": true}
 				],
-				"defaultSort": "startDate",
+				"defaultSort": [{"field": "startDate", "order": "asc"}],
 				"detailRoute": "VatFiscalUnityDetail"
 			}
 		},
@@ -256,7 +256,7 @@
 					]
 				},
 				"documentationUrl": "https://shillinq.conduction.nl/user-guide/bookkeeping/year-end",
-				"actions": [
+				"headerActions": [
 					{
 						"id": "check-fiscal-year-vat",
 						"label": "Check fiscal year",
@@ -309,7 +309,7 @@
 						"type": "money"
 					}
 				],
-				"defaultSort": "periodYear",
+				"defaultSort": [{"field": "periodYear", "order": "asc"}],
 				"detailRoute": "BtwCorrectieDetail",
 				"documentationUrl": "https://shillinq.conduction.nl/user-guide/tax/btw-vat",
 				"_note": "tax-vat-return-from-books REQ-TVRB-002 overlays this page: corrections found by Check fiscal year carry their fiscal year (2025/2026 for a broken year) and the year's total, and the folder sidebar groups the list by it.",

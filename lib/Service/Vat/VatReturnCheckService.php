@@ -130,66 +130,97 @@ class VatReturnCheckService {
 	 */
 	private function facts(array $vatReturn): array {
 		$administrationId = (string)($vatReturn['administrationId'] ?? '');
-		$start = substr((string)($vatReturn['startDate'] ?? ''), 0, 10);
-		$end = substr((string)($vatReturn['endDate'] ?? ''), 0, 10);
-		$filter = ['filters' => ['administrationId' => $administrationId]];
+		$start            = substr((string)($vatReturn['startDate'] ?? ''), 0, 10);
+		$end              = substr((string)($vatReturn['endDate'] ?? ''), 0, 10);
+		$filter           = ['filters' => ['administrationId' => $administrationId]];
+		$booked           = $this->periodTransactions(config: $filter, period: ['start' => $start, 'end' => $end]);
+		$tariffs          = $this->tariffFacts();
 
-		$transactions = [];
-		$drafts = [];
-		foreach ($this->rows(schema: 'GLTransaction', config: $filter) as $transaction) {
+		return [
+			'period' => ['start' => $start, 'end' => $end],
+			'previousPeriod' => $this->previousPeriod(vatReturn: $vatReturn),
+			'transactions' => $booked['transactions'],
+			'lines' => $this->linesOf(config: $filter, transactions: $booked['transactions']),
+			'vatAccounts' => $this->vatAccounts(),
+			'rates' => $tariffs['rates'],
+			'reverseChargeCodes' => $tariffs['reverse'],
+			'totals' => [
+				'collectedCents' => Cents::fromEuros(amount: ($vatReturn['totalVATCollected'] ?? 0)),
+				'paidCents' => Cents::fromEuros(amount: ($vatReturn['totalVATPaid'] ?? 0)),
+			],
+			'drafts' => array_merge($booked['drafts'], $this->draftDocuments(administrationId: $administrationId, start: $start, end: $end)),
+			'returns' => $this->rows(schema: 'BtwAangifte', config: $filter),
+		];
+	}//end facts()
+
+	/**
+	 * The period's posted and reversed transactions by id, and the names of its unbooked journal entries.
+	 *
+	 * @param array<string,mixed>  $config The read filter of the administration.
+	 * @param array<string,string> $period The `start` and `end` days.
+	 *
+	 * @return array{transactions: array<string,array<string,mixed>>, drafts: list<string>}
+	 */
+	private function periodTransactions(array $config, array $period): array {
+		$booked = ['transactions' => [], 'drafts' => []];
+		foreach ($this->rows(schema: 'GLTransaction', config: $config) as $transaction) {
 			$date = substr((string)($transaction['postingDate'] ?? ''), 0, 10);
-			if ($date < $start || $date > $end) {
+			if ($date < $period['start'] || $date > $period['end']) {
 				continue;
 			}
 
-			$state = (string)($transaction['state'] ?? '');
-			$name = (string)($transaction['transactionNumber'] ?? $this->idOf(row: $transaction));
-			if (in_array($state, ['posted', 'reversed'], true) === true) {
-				$transactions[$this->idOf(row: $transaction)] = $transaction;
+			if (in_array((string)($transaction['state'] ?? ''), ['posted', 'reversed'], true) === true) {
+				$booked['transactions'][$this->idOf(row: $transaction)] = $transaction;
 				continue;
 			}
 
-			$drafts[] = 'Journal entry ' . $name;
+			$booked['drafts'][] = 'Journal entry ' . (string)($transaction['transactionNumber'] ?? $this->idOf(row: $transaction));
 		}
 
+		return $booked;
+	}//end periodTransactions()
+
+	/**
+	 * The ledger lines of the booked transactions.
+	 *
+	 * @param array<string,mixed>                $config       The read filter of the administration.
+	 * @param array<string,array<string,mixed>> $transactions The booked transactions by id.
+	 *
+	 * @return list<array<string,mixed>>
+	 */
+	private function linesOf(array $config, array $transactions): array {
 		$lines = [];
-		foreach ($this->rows(schema: 'GLLine', config: $filter) as $line) {
+		foreach ($this->rows(schema: 'GLLine', config: $config) as $line) {
 			if (isset($transactions[(string)($line['transactionId'] ?? '')]) === true) {
 				$lines[] = $line;
 			}
 		}
 
-		$tariffs = new VatLineStamper(objectService: $this->objectService, register: $this->register());
-		$rates = [];
-		$reverse = [];
+		return $lines;
+	}//end linesOf()
+
+	/**
+	 * The rate percentage of every VAT tariff, and the codes that reverse the charge.
+	 *
+	 * @return array{rates: array<string,mixed>, reverse: list<string>}
+	 */
+	private function tariffFacts(): array {
+		$stamper = new VatLineStamper(objectService: $this->objectService, register: $this->register());
+		$facts   = ['rates' => [], 'reverse' => []];
 		foreach ($this->rows(schema: 'VatTariff', config: []) as $tariff) {
 			$code = (string)($tariff['code'] ?? '');
 			if ($code === '') {
 				continue;
 			}
 
-			$rates[$code] = $tariffs->ratePercentage(code: $code);
-			if ($tariffs->isReverseCharge(code: $code) === true) {
-				$reverse[] = $code;
+			$facts['rates'][$code] = $stamper->ratePercentage(code: $code);
+			if ($stamper->isReverseCharge(code: $code) === true) {
+				$facts['reverse'][] = $code;
 			}
 		}
 
-		return [
-			'period' => ['start' => $start, 'end' => $end],
-			'previousPeriod' => $this->previousPeriod(vatReturn: $vatReturn),
-			'transactions' => $transactions,
-			'lines' => $lines,
-			'vatAccounts' => $this->vatAccounts(),
-			'rates' => $rates,
-			'reverseChargeCodes' => $reverse,
-			'totals' => [
-				'collectedCents' => Cents::of(amount: ($vatReturn['totalVATCollected'] ?? 0)),
-				'paidCents' => Cents::of(amount: ($vatReturn['totalVATPaid'] ?? 0)),
-			],
-			'drafts' => array_merge($drafts, $this->draftDocuments(administrationId: $administrationId, start: $start, end: $end)),
-			'returns' => $this->rows(schema: 'BtwAangifte', config: $filter),
-		];
-	}//end facts()
+		return $facts;
+	}//end tariffFacts()
 
 	/**
 	 * Sales and purchase invoices dated in the period that are not booked yet.

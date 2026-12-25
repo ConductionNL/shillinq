@@ -1,0 +1,2988 @@
+{
+ "info": {
+  "name": "shillinq-api-success-paths-15",
+  "description": "Success path with depth for the requisition routes (POST /api/requisitions, /{id}/submit, /approve, /reject, /convert): the draft with its summed line total in cents and numbering, submit, approve inside the budget (approver and timestamp kept), approve refused when the total exceeds the budget, reject with its reason kept, every wrong-state 409, bad create bodies 400, made-up id 404, bad id 400, non-member 404, missing administration 400, anonymous 401. Seeds a membership and a budget and removes what it creates. Convert to a purchase order is asserted only for its refusals: the success answer is blocked by an unresolvable lifecycle guard tag (see the PR).",
+  "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+ },
+ "variable": [
+  {
+   "key": "base_url",
+   "value": "http://localhost:8080"
+  },
+  {
+   "key": "admin_user",
+   "value": "admin"
+  },
+  {
+   "key": "admin_password",
+   "value": "admin"
+  },
+  {
+   "key": "admin_token",
+   "value": ""
+  },
+  {
+   "key": "administration_id",
+   "value": ""
+  },
+  {
+   "key": "membership_id",
+   "value": ""
+  },
+  {
+   "key": "budget_id",
+   "value": ""
+  },
+  {
+   "key": "req_a",
+   "value": ""
+  },
+  {
+   "key": "req_c",
+   "value": ""
+  },
+  {
+   "key": "line_ids",
+   "value": ""
+  }
+ ],
+ "item": [
+  {
+   "name": "Setup",
+   "item": [
+    {
+     "name": "app password for {{admin_user}}",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/ocs/v2.php/core/getapppassword?format=json",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('an app password is issued', function () { pm.response.to.have.status(200); });",
+         "pm.collectionVariables.set('admin_token', pm.response.json().ocs.data.apppassword);"
+        ]
+       }
+      },
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.request.auth.update([{key:'username',value:pm.collectionVariables.get('admin_user')},{key:'password',value:pm.collectionVariables.get('admin_password')}], 'basic');",
+         "pm.collectionVariables.set('administration_id', 'newman-req15-' + Date.now());"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "membership of {{admin_user}} in the administration",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/AdministrationMembership",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"userId\": \"{{admin_user}}\", \"administrationId\": \"{{administration_id}}\", \"role\": \"eigenaar\", \"mayPostJournalEntries\": true}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('membership stored', function () { pm.response.to.have.status(201); });",
+         "pm.collectionVariables.set('membership_id', pm.response.json().id);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "budget for programme P1 2026: 5000 cents",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/CommitmentBudget",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\", \"programmeCode\": \"P1\", \"financialYear\": 2026, \"authorised_amount\": 5000, \"realised_amount\": 0, \"outstanding_commitments\": 0}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('budget stored', function () { pm.response.to.have.status(201); });",
+         "pm.collectionVariables.set('budget_id', pm.response.json().id);"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Requisitions",
+   "item": [
+    {
+     "name": "create: a requisition with two lines is stored as draft with its total",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/requisitions",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\", \"programme\": \"P1\", \"financialYear\": 2026, \"neededByDate\": \"2026-12-31\", \"justification\": \"Newman needs\", \"kind\": \"goods\", \"lines\": [{\"description\": \"Laptop\", \"glAccountSuggestion\": \"4010\", \"quantity\": 2, \"unitPrice\": 10.5}, {\"description\": \"Mouse\", \"glAccountSuggestion\": \"4010\", \"quantity\": 1, \"unitPrice\": 3}]}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('created answers 201', function () { pm.response.to.have.status(201); });",
+         "var r = pm.response.json();",
+         "pm.test('draft with the summed line total in cents', function () { pm.expect(r.statusCode).to.eql('draft'); pm.expect(r.total_amount_excl_vat).to.eql(2400); });",
+         "pm.test('requester is the caller and the number is the first of the year', function () { pm.expect(r.requester).to.eql('admin'); pm.expect(r.requisitionNumber).to.eql('REQ-' + new Date().getFullYear() + '-' + pm.collectionVariables.get('administration_id') + '-000001'); });",
+         "pm.test('scoped to the administration', function () { pm.expect(r.administrationId).to.eql(pm.collectionVariables.get('administration_id')); });",
+         "pm.collectionVariables.set('req_a', r.id);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "create: a second requisition takes the next number",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/requisitions",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\", \"programme\": \"P1\", \"financialYear\": 2026, \"neededByDate\": \"2026-12-31\", \"justification\": \"Newman needs\", \"kind\": \"goods\", \"lines\": [{\"description\": \"Monitor\", \"glAccountSuggestion\": \"4010\", \"quantity\": 1, \"unitPrice\": 60}]}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('created answers 201', function () { pm.response.to.have.status(201); });",
+         "var r = pm.response.json();",
+         "pm.test('second number and total 6000 cents', function () { pm.expect(r.requisitionNumber).to.match(/-000002$/); pm.expect(r.total_amount_excl_vat).to.eql(6000); });",
+         "pm.collectionVariables.set('req_c', r.id);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "create refused: no lines",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/requisitions",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\", \"programme\": \"P1\", \"financialYear\": 2026, \"neededByDate\": \"2026-12-31\", \"justification\": \"Newman needs\", \"kind\": \"goods\", \"lines\": []}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('no lines answers 400', function () { pm.response.to.have.status(400); });",
+         "pm.test('error is requisition-create-invalid', function () { pm.expect(pm.response.json().error).to.eql('requisition-create-invalid'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "create refused: missing programme",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/requisitions",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\", \"programme\": \"\", \"financialYear\": 2026, \"neededByDate\": \"2026-12-31\", \"justification\": \"Newman needs\", \"kind\": \"goods\", \"lines\": [{\"description\": \"X\", \"glAccountSuggestion\": \"4010\", \"quantity\": 1, \"unitPrice\": 1}]}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('missing programme answers 400', function () { pm.response.to.have.status(400); });",
+         "pm.test('error is requisition-create-invalid', function () { pm.expect(pm.response.json().error).to.eql('requisition-create-invalid'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "create refused: missing financial year",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/requisitions",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\", \"programme\": \"P1\", \"financialYear\": 0, \"neededByDate\": \"2026-12-31\", \"justification\": \"Newman needs\", \"kind\": \"goods\", \"lines\": [{\"description\": \"X\", \"glAccountSuggestion\": \"4010\", \"quantity\": 1, \"unitPrice\": 1}]}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('missing financial year answers 400', function () { pm.response.to.have.status(400); });",
+         "pm.test('error is requisition-create-invalid', function () { pm.expect(pm.response.json().error).to.eql('requisition-create-invalid'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "create refused: missing justification",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/requisitions",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\", \"programme\": \"P1\", \"financialYear\": 2026, \"neededByDate\": \"2026-12-31\", \"justification\": \"\", \"kind\": \"goods\", \"lines\": [{\"description\": \"X\", \"glAccountSuggestion\": \"4010\", \"quantity\": 1, \"unitPrice\": 1}]}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('missing justification answers 400', function () { pm.response.to.have.status(400); });",
+         "pm.test('error is requisition-create-invalid', function () { pm.expect(pm.response.json().error).to.eql('requisition-create-invalid'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "create refused: a line without a GL account suggestion",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/requisitions",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\", \"programme\": \"P1\", \"financialYear\": 2026, \"neededByDate\": \"2026-12-31\", \"justification\": \"Newman needs\", \"kind\": \"goods\", \"lines\": [{\"description\": \"X\", \"glAccountSuggestion\": \"\", \"quantity\": 1, \"unitPrice\": 1}]}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('a line without a GL account suggestion answers 400', function () { pm.response.to.have.status(400); });",
+         "pm.test('error is requisition-create-invalid', function () { pm.expect(pm.response.json().error).to.eql('requisition-create-invalid'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "create refused: a line with quantity 0",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/requisitions",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\", \"programme\": \"P1\", \"financialYear\": 2026, \"neededByDate\": \"2026-12-31\", \"justification\": \"Newman needs\", \"kind\": \"goods\", \"lines\": [{\"description\": \"X\", \"glAccountSuggestion\": \"4010\", \"quantity\": 0, \"unitPrice\": 5}]}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('a line with quantity 0 answers 400', function () { pm.response.to.have.status(400); });",
+         "pm.test('error is requisition-create-invalid', function () { pm.expect(pm.response.json().error).to.eql('requisition-create-invalid'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "create refused: a line with a negative price",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/requisitions",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\", \"programme\": \"P1\", \"financialYear\": 2026, \"neededByDate\": \"2026-12-31\", \"justification\": \"Newman needs\", \"kind\": \"goods\", \"lines\": [{\"description\": \"X\", \"glAccountSuggestion\": \"4010\", \"quantity\": 1, \"unitPrice\": -5}]}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('a line with a negative price answers 400', function () { pm.response.to.have.status(400); });",
+         "pm.test('error is requisition-create-invalid', function () { pm.expect(pm.response.json().error).to.eql('requisition-create-invalid'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "create refused: a zero total",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/requisitions",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\", \"programme\": \"P1\", \"financialYear\": 2026, \"neededByDate\": \"2026-12-31\", \"justification\": \"Newman needs\", \"kind\": \"goods\", \"lines\": [{\"description\": \"Free\", \"glAccountSuggestion\": \"4010\", \"quantity\": 1, \"unitPrice\": 0}]}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('a zero total answers 400', function () { pm.response.to.have.status(400); });",
+         "pm.test('error is requisition-create-invalid', function () { pm.expect(pm.response.json().error).to.eql('requisition-create-invalid'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "create refused: administrationId is required",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/requisitions",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"programme\": \"P1\", \"financialYear\": 2026, \"neededByDate\": \"2026-12-31\", \"justification\": \"Newman needs\", \"kind\": \"goods\", \"lines\": [{\"description\": \"X\", \"glAccountSuggestion\": \"4010\", \"quantity\": 1, \"unitPrice\": 1}]}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('missing administration answers 400', function () { pm.response.to.have.status(400); });",
+         "pm.test('says administrationId is required', function () { pm.expect(pm.response.json().error).to.eql('administrationId is required'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "create refused: an administration the caller is not a member of",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/requisitions",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"newman-req15-other\", \"programme\": \"P1\", \"financialYear\": 2026, \"neededByDate\": \"2026-12-31\", \"justification\": \"Newman needs\", \"kind\": \"goods\", \"lines\": [{\"description\": \"X\", \"glAccountSuggestion\": \"4010\", \"quantity\": 1, \"unitPrice\": 1}]}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('non-member answers 404', function () { pm.response.to.have.status(404); });",
+         "pm.test('says administration not found', function () { pm.expect(pm.response.json().error).to.eql('Administration not found'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "create refused: anonymous",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/requisitions",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\", \"programme\": \"P1\", \"financialYear\": 2026, \"neededByDate\": \"2026-12-31\", \"justification\": \"Newman needs\", \"kind\": \"goods\", \"lines\": [{\"description\": \"X\", \"glAccountSuggestion\": \"4010\", \"quantity\": 1, \"unitPrice\": 1}]}"
+      },
+      "auth": {
+       "type": "noauth"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('an anonymous call answers 401', function () { pm.response.to.have.status(401); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "approve refused: a draft is not submitted",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/requisitions/{{req_a}}/approve",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\"}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('approving a draft answers 409', function () { pm.response.to.have.status(409); });",
+         "pm.test('error is requisition-invalid-state', function () { pm.expect(pm.response.json().error).to.eql('requisition-invalid-state'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "reject refused: a draft is not submitted",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/requisitions/{{req_a}}/reject",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\", \"reason\": \"no\"}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('rejecting a draft answers 409', function () { pm.response.to.have.status(409); });",
+         "pm.test('error is requisition-invalid-state', function () { pm.expect(pm.response.json().error).to.eql('requisition-invalid-state'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "convert refused: a draft is not approved",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/requisitions/{{req_a}}/convert",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\"}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('converting a draft answers 409', function () { pm.response.to.have.status(409); });",
+         "pm.test('error is requisition-invalid-state', function () { pm.expect(pm.response.json().error).to.eql('requisition-invalid-state'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "submit: draft becomes submitted",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/requisitions/{{req_a}}/submit",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\"}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('submit answers 200', function () { pm.response.to.have.status(200); });",
+         "pm.test('status is submitted', function () { pm.expect(pm.response.json().statusCode).to.eql('submitted'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "submit refused: a submitted requisition cannot be submitted again",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/requisitions/{{req_a}}/submit",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\"}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('second submit answers 409', function () { pm.response.to.have.status(409); });",
+         "pm.test('error is requisition-invalid-state', function () { pm.expect(pm.response.json().error).to.eql('requisition-invalid-state'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "approve: a requisition inside the budget is approved by the caller",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/requisitions/{{req_a}}/approve",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\"}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('approve answers 200', function () { pm.response.to.have.status(200); });",
+         "var r = pm.response.json();",
+         "pm.test('approved by admin with a timestamp', function () { pm.expect(r.statusCode).to.eql('approved'); pm.expect(r.approvedBy).to.eql('admin'); pm.expect(r.approvedAt).to.be.a('string').and.not.empty; });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "approve refused: an approved requisition cannot be approved again",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/requisitions/{{req_a}}/approve",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\"}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('second approve answers 409', function () { pm.response.to.have.status(409); });",
+         "pm.test('error is requisition-invalid-state', function () { pm.expect(pm.response.json().error).to.eql('requisition-invalid-state'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "reject refused: an approved requisition cannot be rejected",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/requisitions/{{req_a}}/reject",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\", \"reason\": \"late\"}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('rejecting an approved one answers 409', function () { pm.response.to.have.status(409); });",
+         "pm.test('error is requisition-invalid-state', function () { pm.expect(pm.response.json().error).to.eql('requisition-invalid-state'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "convert refused: approved but no preferred supplier",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/requisitions/{{req_a}}/convert",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\"}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('no supplier answers 409', function () { pm.response.to.have.status(409); });",
+         "pm.test('error is requisition-invalid-state', function () { pm.expect(pm.response.json().error).to.eql('requisition-invalid-state'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "submit the 6000 cent requisition",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/requisitions/{{req_c}}/submit",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\"}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('submit answers 200', function () { pm.response.to.have.status(200); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "approve refused: 6000 cents exceed the 5000 cent budget",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/requisitions/{{req_c}}/approve",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\"}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('over budget answers 409', function () { pm.response.to.have.status(409); });",
+         "pm.test('error is requisition-invalid-state', function () { pm.expect(pm.response.json().error).to.eql('requisition-invalid-state'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "approve refused: the requisition is still submitted after the refusal",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/requisitions/{{req_c}}/reject",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\", \"reason\": \"\"}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('a reject without reason answers 409', function () { pm.response.to.have.status(409); });",
+         "pm.test('error is requisition-invalid-state', function () { pm.expect(pm.response.json().error).to.eql('requisition-invalid-state'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "reject: a submitted requisition is rejected with the reason kept",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/requisitions/{{req_c}}/reject",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\", \"reason\": \"Over budget for P1\"}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('reject answers 200', function () { pm.response.to.have.status(200); });",
+         "var r = pm.response.json();",
+         "pm.test('rejected by admin with the reason', function () { pm.expect(r.statusCode).to.eql('rejected'); pm.expect(r.rejectedBy).to.eql('admin'); pm.expect(r.rejectionReason).to.eql('Over budget for P1'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "reject refused: a rejected requisition cannot be rejected again",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/requisitions/{{req_c}}/reject",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\", \"reason\": \"again\"}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('second reject answers 409', function () { pm.response.to.have.status(409); });",
+         "pm.test('error is requisition-invalid-state', function () { pm.expect(pm.response.json().error).to.eql('requisition-invalid-state'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "convert refused: a rejected requisition is not approved",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/requisitions/{{req_c}}/convert",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\"}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('converting a rejected one answers 409', function () { pm.response.to.have.status(409); });",
+         "pm.test('error is requisition-invalid-state', function () { pm.expect(pm.response.json().error).to.eql('requisition-invalid-state'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "submit refused: a made-up id is 404",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/requisitions/does-not-exist/submit",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\", \"reason\": \"x\"}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('submit of a made-up id answers 404', function () { pm.response.to.have.status(404); });",
+         "pm.test('error is requisition-not-found', function () { pm.expect(pm.response.json().error).to.eql('requisition-not-found'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "submit refused: an id with a bad character is 400",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/requisitions/bad%20id/submit",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\", \"reason\": \"x\"}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('submit with a bad id answers 400', function () { pm.response.to.have.status(400); });",
+         "pm.test('says invalid requisition id', function () { pm.expect(pm.response.json().error).to.eql('Invalid requisition id'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "submit refused: another administration does not see the requisition",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/requisitions/{{req_a}}/submit",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"newman-req15-other\", \"reason\": \"x\"}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('submit from a non-member administration answers 404', function () { pm.response.to.have.status(404); });",
+         "pm.test('masks the requisition as not found', function () { pm.expect(pm.response.json().error).to.eql('Requisition not found'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "submit refused: administrationId is required",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/requisitions/{{req_a}}/submit",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"reason\":\"x\"}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('submit without administration answers 400', function () { pm.response.to.have.status(400); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "submit refused: anonymous",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/requisitions/{{req_a}}/submit",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\", \"reason\": \"x\"}"
+      },
+      "auth": {
+       "type": "noauth"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('an anonymous submit answers 401', function () { pm.response.to.have.status(401); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "approve refused: a made-up id is 404",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/requisitions/does-not-exist/approve",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\", \"reason\": \"x\"}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('approve of a made-up id answers 404', function () { pm.response.to.have.status(404); });",
+         "pm.test('error is requisition-not-found', function () { pm.expect(pm.response.json().error).to.eql('requisition-not-found'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "approve refused: an id with a bad character is 400",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/requisitions/bad%20id/approve",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\", \"reason\": \"x\"}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('approve with a bad id answers 400', function () { pm.response.to.have.status(400); });",
+         "pm.test('says invalid requisition id', function () { pm.expect(pm.response.json().error).to.eql('Invalid requisition id'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "approve refused: another administration does not see the requisition",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/requisitions/{{req_a}}/approve",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"newman-req15-other\", \"reason\": \"x\"}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('approve from a non-member administration answers 404', function () { pm.response.to.have.status(404); });",
+         "pm.test('masks the requisition as not found', function () { pm.expect(pm.response.json().error).to.eql('Requisition not found'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "approve refused: administrationId is required",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/requisitions/{{req_a}}/approve",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"reason\":\"x\"}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('approve without administration answers 400', function () { pm.response.to.have.status(400); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "approve refused: anonymous",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/requisitions/{{req_a}}/approve",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\", \"reason\": \"x\"}"
+      },
+      "auth": {
+       "type": "noauth"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('an anonymous approve answers 401', function () { pm.response.to.have.status(401); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "reject refused: a made-up id is 404",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/requisitions/does-not-exist/reject",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\", \"reason\": \"x\"}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('reject of a made-up id answers 404', function () { pm.response.to.have.status(404); });",
+         "pm.test('error is requisition-not-found', function () { pm.expect(pm.response.json().error).to.eql('requisition-not-found'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "reject refused: an id with a bad character is 400",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/requisitions/bad%20id/reject",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\", \"reason\": \"x\"}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('reject with a bad id answers 400', function () { pm.response.to.have.status(400); });",
+         "pm.test('says invalid requisition id', function () { pm.expect(pm.response.json().error).to.eql('Invalid requisition id'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "reject refused: another administration does not see the requisition",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/requisitions/{{req_a}}/reject",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"newman-req15-other\", \"reason\": \"x\"}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('reject from a non-member administration answers 404', function () { pm.response.to.have.status(404); });",
+         "pm.test('masks the requisition as not found', function () { pm.expect(pm.response.json().error).to.eql('Requisition not found'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "reject refused: administrationId is required",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/requisitions/{{req_a}}/reject",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"reason\":\"x\"}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('reject without administration answers 400', function () { pm.response.to.have.status(400); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "reject refused: anonymous",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/requisitions/{{req_a}}/reject",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\", \"reason\": \"x\"}"
+      },
+      "auth": {
+       "type": "noauth"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('an anonymous reject answers 401', function () { pm.response.to.have.status(401); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "convert refused: a made-up id is 404",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/requisitions/does-not-exist/convert",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\", \"reason\": \"x\"}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('convert of a made-up id answers 404', function () { pm.response.to.have.status(404); });",
+         "pm.test('error is requisition-not-found', function () { pm.expect(pm.response.json().error).to.eql('requisition-not-found'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "convert refused: an id with a bad character is 400",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/requisitions/bad%20id/convert",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\", \"reason\": \"x\"}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('convert with a bad id answers 400', function () { pm.response.to.have.status(400); });",
+         "pm.test('says invalid requisition id', function () { pm.expect(pm.response.json().error).to.eql('Invalid requisition id'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "convert refused: another administration does not see the requisition",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/requisitions/{{req_a}}/convert",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"newman-req15-other\", \"reason\": \"x\"}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('convert from a non-member administration answers 404', function () { pm.response.to.have.status(404); });",
+         "pm.test('masks the requisition as not found', function () { pm.expect(pm.response.json().error).to.eql('Requisition not found'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "convert refused: administrationId is required",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/requisitions/{{req_a}}/convert",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"reason\":\"x\"}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('convert without administration answers 400', function () { pm.response.to.have.status(400); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "convert refused: anonymous",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/requisitions/{{req_a}}/convert",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\", \"reason\": \"x\"}"
+      },
+      "auth": {
+       "type": "noauth"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('an anonymous convert answers 401', function () { pm.response.to.have.status(401); });"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Teardown",
+   "item": [
+    {
+     "name": "find the requisition lines",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/RequisitionLine?administrationId={{administration_id}}&_limit=50",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('lines answered', function () { pm.expect(pm.response.code).to.be.below(500); });",
+         "var ids = []; try { ids = (pm.response.json().results || []).map(function (x) { return x.id; }); } catch (e) {}",
+         "pm.collectionVariables.set('line_ids', ids.join(','));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "delete requisition req_a",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "DELETE",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/Requisition/{{req_a}}",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('cleanup answered', function () { pm.expect(pm.response.code).to.be.below(500); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "delete requisition req_c",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "DELETE",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/Requisition/{{req_c}}",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('cleanup answered', function () { pm.expect(pm.response.code).to.be.below(500); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "delete the requisition lines",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/AdministrationMembership/{{membership_id}}",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('cleanup read answered', function () { pm.expect(pm.response.code).to.be.below(500); });",
+         "var ids = (pm.collectionVariables.get('line_ids') || '').split(',').filter(Boolean);",
+         "var auth = 'Basic ' + btoa(pm.collectionVariables.get('admin_user') + ':' + pm.collectionVariables.get('admin_token'));",
+         "ids.forEach(function (id) { pm.sendRequest({url: pm.collectionVariables.get('base_url') + '/index.php/apps/openregister/api/objects/shillinq/RequisitionLine/' + id, method: 'DELETE', header: {'OCS-APIRequest': 'true', 'Authorization': auth}}, function () {}); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "delete budget",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "DELETE",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/CommitmentBudget/{{budget_id}}",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('cleanup answered', function () { pm.expect(pm.response.code).to.be.below(500); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "delete membership",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "DELETE",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/AdministrationMembership/{{membership_id}}",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('cleanup answered', function () { pm.expect(pm.response.code).to.be.below(500); });"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

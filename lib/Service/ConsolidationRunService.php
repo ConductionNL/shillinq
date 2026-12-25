@@ -117,23 +117,24 @@ class ConsolidationRunService {
 			entities: $this->rows(schema: 'GroupEntity', filters: ['consolidationGroupId' => $groupId])
 		);
 
-		$types = [];
-		$pre = $this->memberBalances(members: $members, parentId: $parentId, month: $month, asOf: $asOf, types: $types);
+		$balances = $this->memberBalances(
+			group: ['members' => $members, 'parentId' => $parentId],
+			when: ['month' => $month, 'asOf' => $asOf]
+		);
+		$pre      = $balances['sums'];
+		$types    = $balances['types'];
 		$eliminations = $this->eliminations(periodRecordId: $periodRecordId, month: $month, members: $members);
 		$adjustments = self::adjustments(eliminations: $eliminations);
 
-		$post = $pre;
-		foreach ($adjustments['cents'] as $account => $cents) {
-			$post[$account] = (($post[$account] ?? 0) + $cents);
-		}
+		$post = self::adjusted(balances: $pre, cents: $adjustments['cents']);
 
 		$totals = self::totals(balances: $post, types: $types);
 		$this->store(
-			periodRecordId: $periodRecordId,
-			groupId: $groupId,
-			reportDate: (string)$period['periodEnd'],
-			lines: self::lines(pre: $pre, post: $post, types: $types, sources: $adjustments['sources']),
-			totals: $totals
+			scope: ['periodRecordId' => $periodRecordId, 'groupId' => $groupId, 'reportDate' => (string)$period['periodEnd']],
+			figures: [
+				'lines'  => self::lines(balances: ['pre' => $pre, 'post' => $post, 'types' => $types], sources: $adjustments['sources']),
+				'totals' => $totals,
+			]
 		);
 
 		return $totals + [
@@ -226,8 +227,8 @@ class ConsolidationRunService {
 					continue;
 				}
 
-				$debit = Cents::of(amount: (float)($line['debit'] ?? ($line['debitAmount'] ?? 0)));
-				$credit = Cents::of(amount: (float)($line['credit'] ?? ($line['creditAmount'] ?? 0)));
+				$debit = Cents::fromEuros(amount: (float)($line['debit'] ?? ($line['debitAmount'] ?? 0)));
+				$credit = Cents::fromEuros(amount: (float)($line['credit'] ?? ($line['creditAmount'] ?? 0)));
 				$cents[$account] = (($cents[$account] ?? 0) + $debit - $credit);
 				$debitTotal += $debit;
 				if ($source !== '' && in_array($source, ($sources[$account] ?? []), true) === false) {
@@ -272,14 +273,16 @@ class ConsolidationRunService {
 	/**
 	 * The report lines per account, split into the balance sheet and the income statement.
 	 *
-	 * @param array<string,int>      $pre     Net cents per account before the eliminations.
-	 * @param array<string,int>      $post    Net cents per account after them.
-	 * @param array<string,string>   $types   Account type per account.
-	 * @param array<string,string[]> $sources Eliminations per account.
+	 * @param array<string,array>    $balances Keys: pre and post (net cents per account before and after the
+	 *                                         eliminations), types (account type per account).
+	 * @param array<string,string[]> $sources  Eliminations per account.
 	 *
 	 * @return array{balance: array<int,array<string,mixed>>, result: array<int,array<string,mixed>>}
 	 */
-	private static function lines(array $pre, array $post, array $types, array $sources): array {
+	private static function lines(array $balances, array $sources): array {
+		$pre   = $balances['pre'];
+		$post  = $balances['post'];
+		$types = $balances['types'];
 		$accounts = array_map('strval', array_keys($post));
 		sort($accounts);
 
@@ -312,49 +315,128 @@ class ConsolidationRunService {
 	/**
 	 * Sum every member's closing balance per account, mapped onto the parent's chart.
 	 *
-	 * @param array<string,float>  $members  Share per administration.
-	 * @param string               $parentId The parent administration.
-	 * @param string               $month    The yyyy-mm period.
-	 * @param DateTimeImmutable    $asOf     Picks the mapping in force.
-	 * @param array<string,string> $types    Filled with the account type per (mapped) account.
+	 * @param array<string,mixed> $group Keys: members (share per administration), parentId (the parent administration).
+	 * @param array<string,mixed> $when  Keys: month (the yyyy-mm period), asOf (the date that picks the mapping in force).
 	 *
-	 * @return array<string,int> Net cents per account.
+	 * @return array{sums: array<string,int>, types: array<string,string>} Net cents and account type per (mapped) account.
 	 */
-	private function memberBalances(array $members, string $parentId, string $month, DateTimeImmutable $asOf, array &$types): array {
-		$sums = [];
-		foreach ($members as $administrationId => $share) {
-			$administrationId = (string)$administrationId;
-			$mapping = null;
-			if ($administrationId !== $parentId) {
-				$mapping = $this->mapping->findActiveMapping(
-					sourceAdministrationId: $administrationId,
-					destinationAdministrationId: $parentId,
-					asOf: $asOf
-				);
-			}
-
-			$balance = $this->trialBalance->compute(administrationId: $administrationId, periodId: $month);
-			foreach ((array)($balance['data'] ?? []) as $row) {
-				$account = (string)($row['accountNumber'] ?? '');
-				if ($account === '') {
-					continue;
-				}
-
-				if ($mapping !== null) {
-					$account = $this->mapping->applyAccountRule(mapping: $mapping, sourceAccount: $account);
-				}
-
-				$cents = (int)round(((float)($row['closingBalance'] ?? 0)) * 100 * $share);
-				$sums[$account] = (($sums[$account] ?? 0) + $cents);
-				$type = (string)($row['accountType'] ?? '');
-				if ($type !== '' && (isset($types[$account]) === false || $administrationId === $parentId)) {
-					$types[$account] = $type;
-				}
-			}
+	private function memberBalances(array $group, array $when): array {
+		$context = ['parentId' => (string)$group['parentId'], 'month' => $when['month'], 'asOf' => $when['asOf']];
+		$totals  = ['sums' => [], 'types' => []];
+		foreach ((array)$group['members'] as $administrationId => $share) {
+			$totals = $this->addMemberBalance(
+				totals: $totals,
+				member: ['administrationId' => (string)$administrationId, 'share' => $share],
+				context: $context
+			);
 		}
 
-		return $sums;
+		return $totals;
 	}//end memberBalances()
+
+	/**
+	 * Add one member's closing balance per account, mapped onto the parent's chart, to the running totals.
+	 *
+	 * @param array{sums: array<string,int>, types: array<string,string>} $totals  The totals so far.
+	 * @param array<string,mixed>                                         $member  Keys: administrationId, share (the consolidated
+	 *                                                                             fraction).
+	 * @param array<string,mixed>                                         $context Keys: parentId, month (the yyyy-mm period), asOf
+	 *                                                                             (picks the mapping in force).
+	 *
+	 * @return array{sums: array<string,int>, types: array<string,string>} The totals with the member's balance added.
+	 */
+	private function addMemberBalance(array $totals, array $member, array $context): array {
+		$administrationId = (string)$member['administrationId'];
+		$isParent = ($administrationId === (string)$context['parentId']);
+		$mapping  = $this->mappingOf(administrationId: $administrationId, context: $context);
+		$balance  = $this->trialBalance->compute(administrationId: $administrationId, periodId: $context['month']);
+		foreach ((array)($balance['data'] ?? []) as $row) {
+			$account = $this->mappedAccount(account: (string)($row['accountNumber'] ?? ''), mapping: $mapping);
+			if ($account === '') {
+				continue;
+			}
+
+			$cents = (int)round(((float)($row['closingBalance'] ?? 0)) * 100 * $member['share']);
+			$totals['sums'][$account] = (($totals['sums'][$account] ?? 0) + $cents);
+			$totals['types'] = self::withAccountType(
+				types: $totals['types'],
+				account: $account,
+				source: ['type' => (string)($row['accountType'] ?? ''), 'fromParent' => $isParent]
+			);
+		}
+
+		return $totals;
+	}//end addMemberBalance()
+
+	/**
+	 * The account mapping in force from a subsidiary onto the parent; none for the parent itself.
+	 *
+	 * @param string              $administrationId The member administration.
+	 * @param array<string,mixed> $context          Keys: parentId, asOf (the date that picks the mapping in force).
+	 *
+	 * @return array<string,mixed>|null
+	 */
+	private function mappingOf(string $administrationId, array $context): ?array {
+		if ($administrationId === (string)$context['parentId']) {
+			return null;
+		}
+
+		return $this->mapping->findActiveMapping(
+			sourceAdministrationId: $administrationId,
+			destinationAdministrationId: (string)$context['parentId'],
+			asOf: $context['asOf']
+		);
+	}//end mappingOf()
+
+	/**
+	 * The account on the parent's chart: the member's account through its mapping, when it has one.
+	 *
+	 * @param string                   $account The member's account number; empty when the row names none.
+	 * @param array<string,mixed>|null $mapping The member's mapping, null for the parent.
+	 *
+	 * @return string The (mapped) account number, empty when the row names none.
+	 */
+	private function mappedAccount(string $account, ?array $mapping): string {
+		if ($account === '' || $mapping === null) {
+			return $account;
+		}
+
+		return $this->mapping->applyAccountRule(mapping: $mapping, sourceAccount: $account);
+	}//end mappedAccount()
+
+	/**
+	 * The account types with the row's type recorded: the first member to name it wins, the parent always does.
+	 *
+	 * @param array<string,string> $types   The account type per (mapped) account so far.
+	 * @param string               $account The (mapped) account.
+	 * @param array<string,mixed>  $source  Keys: type (the row's account type), fromParent (whether the row is the parent's).
+	 *
+	 * @return array<string,string>
+	 */
+	private static function withAccountType(array $types, string $account, array $source): array {
+		$type = (string)$source['type'];
+		if ($type !== '' && (isset($types[$account]) === false || $source['fromParent'] === true)) {
+			$types[$account] = $type;
+		}
+
+		return $types;
+	}//end withAccountType()
+
+	/**
+	 * The balances with the eliminations' adjustments added.
+	 *
+	 * @param array<string,int> $balances Net cents per account before the eliminations.
+	 * @param array<string,int> $cents    The adjustment in cents per account.
+	 *
+	 * @return array<string,int> Net cents per account after the eliminations.
+	 */
+	private static function adjusted(array $balances, array $cents): array {
+		foreach ($cents as $account => $amount) {
+			$balances[$account] = (($balances[$account] ?? 0) + $amount);
+		}
+
+		return $balances;
+	}//end adjusted()
 
 	/**
 	 * The eliminations of the period: its EliminationEntry rows that were not
@@ -387,17 +469,20 @@ class ConsolidationRunService {
 	/**
 	 * Write the outcome on the period's balance and income statement, replacing a draft.
 	 *
-	 * @param string                                                                         $periodRecordId The ConsolidationPeriod id.
-	 * @param string                                                                         $groupId        The group.
-	 * @param string                                                                         $reportDate     The period end.
-	 * @param array{balance: array<int,array<string,mixed>>, result: array<int,array<string,mixed>>} $lines          The report lines.
-	 * @param array<string,float>                                                            $totals         The totals.
+	 * @param array<string,string> $scope   Keys: periodRecordId (the ConsolidationPeriod id), groupId (the group), reportDate (the period end).
+	 * @param array<string,mixed>  $figures The report lines (lines: balance and result rows) and the totals
+	 *                                      (totals: amount per total).
 	 *
 	 * @return void
 	 *
 	 * @throws InvalidArgumentException When a report of the period is no longer a draft.
 	 */
-	private function store(string $periodRecordId, string $groupId, string $reportDate, array $lines, array $totals): void {
+	private function store(array $scope, array $figures): void {
+		$periodRecordId = (string)$scope['periodRecordId'];
+		$groupId        = (string)$scope['groupId'];
+		$reportDate     = (string)$scope['reportDate'];
+		$lines  = $figures['lines'];
+		$totals = $figures['totals'];
 		$base = ['consolidationGroupId' => $groupId, 'consolidationPeriodId' => $periodRecordId, 'reportDate' => $reportDate, 'state' => 'draft'];
 		$reports = [
 			'ConsolidatedBalance' => $base + [

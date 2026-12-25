@@ -9217,8 +9217,6 @@
           "toLocation",
           "distance",
           "vehicleType",
-          "ratePerKm",
-          "totalAmount",
           "administrationId"
         ],
         "properties": {
@@ -9393,8 +9391,6 @@
           "travelEndDate",
           "nightCount",
           "country",
-          "dailyRate",
-          "allowanceAmount",
           "administrationId"
         ],
         "properties": {
@@ -9487,14 +9483,14 @@
         "x-openregister-calculations": {
           "allowanceAmount": {
             "materialise": true,
-            "description": "Auto-calculated: nightCount × dailyRate. Recalculated on every save while parent claim is in draft state. JSON-AST: nightCount * dailyRate.",
+            "description": "Auto-calculated: nightCount × the looked-up daily rate. Reads @ref.rate.dailyRate, as MileageEntry.totalAmount reads @ref.rate.ratePerKm: the dailyRate calculation below runs after this one, so reading the dailyRate prop multiplied the value the caller sent, not the rate. Recalculated on every save while parent claim is in draft state. JSON-AST: nightCount * @ref.rate.dailyRate.",
             "expression": {
               "*": [
                 {
                   "prop": "nightCount"
                 },
                 {
-                  "prop": "dailyRate"
+                  "prop": "@ref.rate.dailyRate"
                 }
               ]
             },
@@ -9823,7 +9819,7 @@
                 {
                   "trigger": "x-openregister-lifecycle-action",
                   "action": "OCA\\Shillinq\\Lifecycle\\Action\\MaterialiseGlTransactionAction",
-                  "description": "Emit one balanced GLTransaction: debit per expense line (Receipt→expense account/CC, MileageEntry→mileage-reimbursement account/CC, PerDiem→per-diem account/CC), credit to the administration's expense payable account. Every account comes from ExpenseAccountResolver (expenses-category-mapping): a receipt takes its confirmed glAccount, else its category's account; mileage and per diem take the administration's settings. A line without an account refuses the post, naming the line. Sets glTransactionId back-reference.",
+                  "description": "Book the claim through the booking journal (booking: journal) as one balanced GLTransaction: debit per expense line (Receipt→expense account/CC, MileageEntry→mileage-reimbursement account/CC, PerDiem→per-diem account/CC), credit to the administration's expense payable account. Every account comes from ExpenseAccountResolver (expenses-category-mapping): a receipt takes its confirmed glAccount, else its category's account; mileage and per diem take the administration's settings. A line without an account refuses the post, naming the line. Sets glTransactionId back-reference.",
                   "actionParameters": {
                     "sourceSchema": "ExpenseClaimEntry",
                     "register": "shillinq",
@@ -9857,7 +9853,8 @@
                     },
                     "subLedgerType": "expense",
                     "subLedgerRefField": "id",
-                    "keepBalanced": true
+                    "keepBalanced": true,
+                    "booking": "journal"
                   }
                 }
               ]

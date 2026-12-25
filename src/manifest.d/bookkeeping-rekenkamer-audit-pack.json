@@ -1,0 +1,224 @@
+{
+	"_meta": {
+		"spdx-license": "EUPL-1.2",
+		"spdx-copyright": "2026 Conduction B.V.",
+		"change": "bookkeeping-rekenkamer-audit-pack",
+		"adr": "ADR-037 modular manifest fragment",
+		"description": "The rekenkamer audit pack (REQ-REK-005): Bookkeeping > Audit pack, shown only while the gov-rekenkamer feature is on (declared default-off in src/manifest.json and register.d, handed to the SPA by DashboardControllerFactory). The index lists fiscal periods; a period's page reads the council export (GET /api/audit/council-export, REQ-REK-003) and a reproducible sample (GET /api/audit/sample, REQ-REK-002) for that period. The sample's seed is the period's object id, so reopening the page draws the same sample, and the seed is shown with the sample for the working paper. Both endpoints check access to the administration themselves (ADR-005)."
+	},
+	"menu": [
+		{
+			"id": "Bookkeeping",
+			"label": "Bookkeeping",
+			"icon": "NotebookOutline",
+			"order": 20,
+			"children": [
+				{
+					"id": "AuditPack",
+					"label": "Audit pack",
+					"icon": "ClipboardCheckOutline",
+					"route": "AuditPack",
+					"order": 66,
+					"visibleIf": {
+						"feature": "gov-rekenkamer"
+					}
+				}
+			]
+		}
+	],
+	"pages": [
+		{
+			"id": "AuditPack",
+			"route": "/bookkeeping/audit-pack",
+			"type": "index",
+			"title": "Audit pack",
+			"config": {
+				"register": "shillinq",
+				"schema": "FiscalPeriod",
+				"showAdd": false,
+				"columns": [
+					{
+						"key": "periodId",
+						"label": "Period",
+						"sortable": true
+					},
+					{
+						"key": "name",
+						"label": "Name",
+						"sortable": true
+					},
+					{
+						"key": "administrationId",
+						"label": "Administration",
+						"sortable": true
+					},
+					{
+						"key": "fiscalYear",
+						"label": "Fiscal year",
+						"sortable": true
+					},
+					{
+						"key": "state",
+						"label": "State",
+						"sortable": true
+					}
+				],
+				"defaultSort": [{"field": "periodId", "order": "asc"}],
+				"rowRoute": "AuditPackPeriod"
+			}
+		},
+		{
+			"id": "AuditPackPeriod",
+			"route": "/bookkeeping/audit-pack/:id",
+			"type": "detail",
+			"title": "Audit pack",
+			"config": {
+				"register": "shillinq",
+				"schema": "FiscalPeriod",
+				"_note": "Read-only: the audit pack produces no records of its own (ADR-022, REQ-RAP-010). The tables read the two audit endpoints with the period's administrationId and periodId (the business key GLTransaction.periodId carries).",
+				"band": [
+					{
+						"widgetId": "sample-population",
+						"span": 4
+					},
+					{
+						"widgetId": "sample-seed",
+						"span": 8
+					}
+				],
+				"widgets": [
+					{
+						"id": "sample-population",
+						"type": "stat",
+						"title": "Posted transactions",
+						"content": {
+							"label": "Posted transactions",
+							"icon": "Sigma",
+							"endpointSource": {
+								"url": "/apps/shillinq/api/audit/sample?administrationId=@object.administrationId&periodId=@object.periodId&sampleSize=25&seed=@objectId"
+							},
+							"valueField": "population"
+						}
+					},
+					{
+						"id": "sample-seed",
+						"type": "stat",
+						"title": "Sample fingerprint",
+						"content": {
+							"label": "Sample fingerprint",
+							"icon": "Shuffle",
+							"endpointSource": {
+								"url": "/apps/shillinq/api/audit/sample?administrationId=@object.administrationId&periodId=@object.periodId&sampleSize=25&seed=@objectId"
+							},
+							"valueField": "seedHash"
+						}
+					},
+					{
+						"id": "sample",
+						"type": "object-table",
+						"title": "Sample of posted transactions",
+						"content": {
+							"endpointSource": {
+								"url": "/apps/shillinq/api/audit/sample?administrationId=@object.administrationId&periodId=@object.periodId&sampleSize=25&seed=@objectId",
+								"responsePath": "results"
+							},
+							"emptyText": "No posted transactions in this period.",
+							"columns": [
+								{
+									"key": "position",
+									"label": "#"
+								},
+								{
+									"key": "transactionNumber",
+									"label": "Transaction"
+								},
+								{
+									"key": "postingDate",
+									"label": "Posting date",
+									"formatter": "date"
+								},
+								{
+									"key": "description",
+									"label": "Description"
+								}
+							]
+						}
+					},
+					{
+						"id": "council-totals",
+						"type": "object-table",
+						"title": "Council export: totals per account",
+						"content": {
+							"endpointSource": {
+								"url": "/apps/shillinq/api/audit/council-export?administrationId=@object.administrationId&periodId=@object.periodId",
+								"responsePath": "accountTotals"
+							},
+							"emptyText": "No posted transactions in this period.",
+							"columns": [
+								{
+									"key": "accountNumber",
+									"label": "Account"
+								},
+								{
+									"key": "debit",
+									"label": "Debit",
+									"formatter": "currency",
+									"formatterOptions": {
+										"currency": "EUR",
+										"decimals": 2
+									}
+								},
+								{
+									"key": "credit",
+									"label": "Credit",
+									"formatter": "currency",
+									"formatterOptions": {
+										"currency": "EUR",
+										"decimals": 2
+									}
+								}
+							]
+						}
+					},
+					{
+						"id": "council-transactions",
+						"type": "object-table",
+						"title": "Council export: transactions without personal details",
+						"content": {
+							"endpointSource": {
+								"url": "/apps/shillinq/api/audit/council-export?administrationId=@object.administrationId&periodId=@object.periodId",
+								"responsePath": "transactions"
+							},
+							"emptyText": "No posted transactions in this period.",
+							"columns": [
+								{
+									"key": "transactionNumber",
+									"label": "Transaction"
+								},
+								{
+									"key": "postingDate",
+									"label": "Posting date",
+									"formatter": "date"
+								},
+								{
+									"key": "description",
+									"label": "Description (hashed)"
+								},
+								{
+									"key": "sourceReference",
+									"label": "Source reference"
+								}
+							]
+						}
+					}
+				],
+				"layout": [
+					{"id": "1", "widgetId": "sample", "gridX": 0, "gridY": 0, "gridWidth": 12, "gridHeight": 6},
+					{"id": "2", "widgetId": "council-totals", "gridX": 0, "gridY": 6, "gridWidth": 12, "gridHeight": 6},
+					{"id": "3", "widgetId": "council-transactions", "gridX": 0, "gridY": 12, "gridWidth": 12, "gridHeight": 6}
+				],
+				"indexRoute": "AuditPack"
+			}
+		}
+	]
+}

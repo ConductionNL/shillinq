@@ -127,9 +127,8 @@ class DBAVbarMonitorService implements DBAVbarMonitorServiceInterface {
 	 *
 	 * @param string $assignmentId FK to DBAOpdracht.
 	 * @param string $administrationId Administration scoping.
-	 * @param string $invoiceId The factuur that triggered the check.
-	 * @param int $hourlyRateCents The computed effective rate.
-	 * @param int $vbarGrensCents The threshold applied.
+	 * @param array{invoiceId: string, hourlyRateCents: int, vbarGrensCents: int} $check The factuur that
+	 *        triggered the check, the computed effective rate and the threshold applied.
 	 *
 	 * @return bool True when a flag record was written.
 	 *
@@ -138,19 +137,17 @@ class DBAVbarMonitorService implements DBAVbarMonitorServiceInterface {
 	public function emitFlag(
 		string $assignmentId,
 		string $administrationId,
-		string $invoiceId,
-		int $hourlyRateCents,
-		int $vbarGrensCents,
+		array $check,
 	): bool {
 		$objectService = $this->resolveObjectService();
 		if ($objectService === null) {
 			return false;
 		}
 
-		$flag = new VbarFlag(assignmentId: $assignmentId, invoiceId: $invoiceId);
+		$flag = new VbarFlag(assignmentId: $assignmentId, invoiceId: (string)$check['invoiceId']);
 		$flag->administrationId = $administrationId;
-		$flag->hourlyRateCents = $hourlyRateCents;
-		$flag->vbarGrensCents = $vbarGrensCents;
+		$flag->hourlyRateCents = (int)$check['hourlyRateCents'];
+		$flag->vbarGrensCents = (int)$check['vbarGrensCents'];
 		$flag->register = $this->registerSlug();
 		if ($this->openFlagExists(flag: $flag, objectService: $objectService) === true) {
 			return false;
@@ -183,7 +180,7 @@ class DBAVbarMonitorService implements DBAVbarMonitorServiceInterface {
 	 * @return string The register slug.
 	 */
 	private function registerSlug(): string {
-		return RegisterSlug::of(config: $this->appConfig);
+		return RegisterSlug::fromConfig(config: $this->appConfig);
 	}//end registerSlug()
 
 	/**

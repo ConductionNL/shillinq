@@ -343,9 +343,9 @@ final class FinancialDocumentLeafProvider implements RefIntegrationProvider, Fin
 
 		try {
 			return match ($act) {
-				'issueInvoice' => $this->actions->issueInvoice(register: $register, schema: $schema, objectId: $objectId, payload: $payload, appId: $appId),
-				'createQuote' => $this->authoring->createQuote(register: $register, schema: $schema, objectId: $objectId, payload: $payload, appId: $appId),
-				'raisePayout' => $this->authoring->raisePayout(register: $register, schema: $schema, objectId: $objectId, payload: $payload, appId: $appId),
+				'issueInvoice' => $this->actions->issueInvoice(host: $host, payload: $payload, appId: $appId),
+				'createQuote' => $this->authoring->createQuote(host: $host, payload: $payload, appId: $appId),
+				'raisePayout' => $this->authoring->raisePayout(host: $host, payload: $payload, appId: $appId),
 				'requestPayment' => $this->actions->requestPayment(
 					invoiceId: $this->invoiceOnObject(host: $host, payload: $payload, appId: $appId),
 					appId: $appId,

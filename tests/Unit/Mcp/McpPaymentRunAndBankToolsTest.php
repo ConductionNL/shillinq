@@ -244,8 +244,8 @@ class McpPaymentRunAndBankToolsTest extends TestCase {
 		$resolution = $this->createMock(ReconciliationResolutionServiceInterface::class);
 		$calls = [];
 		$resolution->method('resolveMatch')->willReturnCallback(
-			static function (string $reconId, string $matchId, string $status, string $reason, string $actor) use (&$calls): array {
-				$calls[] = [$reconId, $matchId, $status, $reason, $actor];
+			static function (string $reconId, string $matchId, array $decision, string $actor) use (&$calls): array {
+				$calls[] = [$reconId, $matchId, $decision['status'], $decision['reason'], $actor];
 				return match ($matchId) {
 					'm-2' => throw new OutOfBoundsException('match m-2 not found'),
 					'm-3' => throw new DomainException('reconciliation is closed'),

@@ -55,7 +55,7 @@ final class ReportTableCell {
 	 * @return self
 	 */
 	public function addText(string $text, string $style = 'value', array|string $options = []): self {
-		$this->table->fillCell($this->rowIndex, $this->cellIndex, $text, $style, $options);
+		$this->table->fillCell(['row' => $this->rowIndex, 'cell' => $this->cellIndex], $text, $style, $options);
 		return $this;
 	}//end addText()
 }//end class

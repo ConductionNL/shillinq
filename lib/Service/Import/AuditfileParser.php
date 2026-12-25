@@ -69,6 +69,20 @@ class AuditfileParser {
 	public const SEVERITY_WARNING = 'warning';
 
 	/**
+	 * The empty normalised structure every source starts from.
+	 *
+	 * @var array<string,array<mixed>>
+	 */
+	public const EMPTY_STRUCTURE = [
+		'company'         => [],
+		'ledgerAccounts'  => [],
+		'relations'       => [],
+		'openingBalances' => [],
+		'journals'        => [],
+		'findings'        => [],
+	];
+
+	/**
 	 * The message of every error finding, by its stable code.
 	 *
 	 * @var array<string,string>
@@ -620,14 +634,7 @@ class AuditfileParser {
 	 * @return array<string,mixed>
 	 */
 	private function emptyResult(): array {
-		return [
-			'company' => [],
-			'ledgerAccounts' => [],
-			'relations' => [],
-			'openingBalances' => [],
-			'journals' => [],
-			'findings' => [],
-		];
+		return self::EMPTY_STRUCTURE;
 
 	}//end emptyResult()
 }//end class

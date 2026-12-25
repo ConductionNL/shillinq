@@ -26,7 +26,8 @@ use OCA\Shillinq\Lifecycle\TenderNedProcurementGuard;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
-use Psr\Container\ContainerInterface;
+use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\Shillinq\Tests\Support\DelegatesObjectService;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -40,13 +41,15 @@ use Psr\Log\LoggerInterface;
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
 class TenderNedProcurementGuardTest extends TestCase {
+	use DelegatesObjectService;
+
 
 	/**
 	 * Mock ContainerInterface.
 	 *
-	 * @var ContainerInterface&MockObject
+	 * @var ObjectServiceInterface&MockObject
 	 */
-	private ContainerInterface&MockObject $container;
+	private ObjectServiceInterface&MockObject $objectService;
 
 	/**
 	 * Mock IAppConfig.
@@ -76,13 +79,13 @@ class TenderNedProcurementGuardTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->container = $this->createMock(ContainerInterface::class);
+		$this->objectService = $this->createMock(ObjectServiceInterface::class);
 		$this->appConfig = $this->createMock(IAppConfig::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->appConfig->method('getValueString')->willReturn('shillinq');
 
 		$this->guard = new TenderNedProcurementGuard(
-			container: $this->container,
+			objectService: $this->objectService,
 			appConfig: $this->appConfig,
 			logger: $this->logger,
 		);
@@ -210,7 +213,7 @@ class TenderNedProcurementGuardTest extends TestCase {
 		$stub = $this->buildObjectServiceStub(
 			[['deliveryType' => 'eindoplevering', 'status' => 'completed', 'approved' => true]]
 		);
-		$this->container->method('get')->willReturn($stub);
+		$this->delegateObjectService($this->objectService, $stub);
 
 		$this->assertTrue(
 			$this->guard->canAfronden(['tenderId' => 'TN-1', 'commitmentId' => 'vpl-1'])
@@ -225,7 +228,7 @@ class TenderNedProcurementGuardTest extends TestCase {
 	 */
 	public function testCanAfrondenDeniesWithoutEindoplevering(): void {
 		$stub = $this->buildObjectServiceStub([]);
-		$this->container->method('get')->willReturn($stub);
+		$this->delegateObjectService($this->objectService, $stub);
 
 		$this->assertFalse(
 			$this->guard->canAfronden(['tenderId' => 'TN-1', 'commitmentId' => 'vpl-1'])
@@ -242,7 +245,7 @@ class TenderNedProcurementGuardTest extends TestCase {
 		$stub = $this->buildObjectServiceStub(
 			[['deliveryType' => 'eindoplevering', 'status' => 'in-progress', 'approved' => false]]
 		);
-		$this->container->method('get')->willReturn($stub);
+		$this->delegateObjectService($this->objectService, $stub);
 
 		$this->assertFalse(
 			$this->guard->canAfronden(['tenderId' => 'TN-1', 'commitmentId' => 'vpl-1'])

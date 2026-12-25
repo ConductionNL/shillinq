@@ -258,10 +258,9 @@ class SignoffDecisionService implements SignoffDecisionServiceInterface {
 	 * @param array<string,mixed> $financeObject The finance object to update.
 	 * @param string $outcome 'approved' | 'rejected'.
 	 * @param string $decisionRef The decidesk Decision id.
-	 * @param callable|null $consequenceCallback Called on 'approved' to fire the GL consequence.
-	 * @param string $subjectSchema Finance schema slug of $financeObject, used as the
-	 *                              Activity object type for the REQ-RAP-006
-	 *                              `decision_made` event. Empty string skips the emit.
+	 * @param array<string, mixed> $handling Keys: consequence (callable called on 'approved' to fire the GL
+	 *        consequence) and subjectSchema (finance schema slug of $financeObject, used as the Activity object
+	 *        type for the REQ-RAP-006 `decision_made` event; empty or absent skips the emit).
 	 *
 	 * @return array<string,mixed> Updated finance object.
 	 *
@@ -271,12 +270,11 @@ class SignoffDecisionService implements SignoffDecisionServiceInterface {
 		array $financeObject,
 		string $outcome,
 		string $decisionRef,
-		?callable $consequenceCallback = null,
-		string $subjectSchema = '',
+		array $handling = [],
 	): array {
 		$conclusion = new DecisionConclusion(outcome: $outcome, decisionRef: $decisionRef);
-		$conclusion->consequence   = $consequenceCallback;
-		$conclusion->subjectSchema = $subjectSchema;
+		$conclusion->consequence   = ($handling['consequence'] ?? null);
+		$conclusion->subjectSchema = (string)($handling['subjectSchema'] ?? '');
 
 		return $this->applyDecision(financeObject: $financeObject, conclusion: $conclusion);
 	}//end onDecisionCallback()
@@ -355,8 +353,10 @@ class SignoffDecisionService implements SignoffDecisionServiceInterface {
 				objectType:  $conclusion->subjectSchema,
 				objectId:    (string)($financeObject['id'] ?? ''),
 				actorUid:    '',
-				newStatus:   $conclusion->outcome,
-				summaryHint: sprintf('%s %s', $conclusion->subjectSchema, (string)($financeObject['id'] ?? ''))
+				decision:    [
+					'status'      => $conclusion->outcome,
+					'summaryHint' => sprintf('%s %s', $conclusion->subjectSchema, (string)($financeObject['id'] ?? '')),
+				]
 			);
 		}
 

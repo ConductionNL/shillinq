@@ -25,9 +25,9 @@ final class LifecycleActionContext {
 	/**
 	 * Constructor.
 	 *
-	 * @param array<string, mixed> $objectData   The object payload after the lifecycle field moved to its target value.
-	 * @param array<string, mixed> $previousData The object payload before the transition.
-	 * @param array<string, mixed> $parameters   The declared `actionParameters` block (empty array when absent).
+	 * @param array<array-key, mixed> $objectData   The object payload after the lifecycle field moved to its target value.
+	 * @param array<array-key, mixed> $previousData The object payload before the transition.
+	 * @param array<array-key, mixed> $parameters   The declared `actionParameters` block (empty array when absent).
 	 * @param string               $actionName   The declared `action` name that resolved to the handler.
 	 */
 	public function __construct(

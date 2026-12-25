@@ -129,9 +129,7 @@ class VatFiscalYearCorrectionService {
 		foreach ($checked as $index => $row) {
 			$checked[$index]['correctionId'] = $this->stampFiscalYear(
 				correction: $row['correction'],
-				fiscalYearId: $fiscalYearId,
-				label: $label,
-				total: $total
+				fiscalYear: ['id' => $fiscalYearId, 'label' => $label, 'total' => $total]
 			);
 			unset($checked[$index]['correction']);
 		}
@@ -168,17 +166,19 @@ class VatFiscalYearCorrectionService {
 	/**
 	 * Write the fiscal year and its total onto a detected correction.
 	 *
-	 * @param array<string,mixed>|null $correction   The correction, null when the return still matches.
-	 * @param string                   $fiscalYearId The fiscal year.
-	 * @param string                   $label        Its name.
-	 * @param float                    $total        The year's correction total.
+	 * @param array<string,mixed>|null $correction The correction, null when the return still matches.
+	 * @param array<string,mixed>      $fiscalYear Keys: id (the fiscal year), label (its name), total (the year's correction total).
 	 *
 	 * @return string|null The correction id.
 	 */
-	private function stampFiscalYear(?array $correction, string $fiscalYearId, string $label, float $total): ?string {
+	private function stampFiscalYear(?array $correction, array $fiscalYear): ?string {
 		if ($correction === null) {
 			return null;
 		}
+
+		$fiscalYearId = (string)$fiscalYear['id'];
+		$label        = (string)$fiscalYear['label'];
+		$total        = (float)$fiscalYear['total'];
 
 		$correction['fiscalYearId']              = $fiscalYearId;
 		$correction['fiscalYearLabel']           = $label;

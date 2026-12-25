@@ -48,12 +48,8 @@ class DepreciationPlanner {
 	/**
 	 * The monthly lines from a month onward.
 	 *
-	 * @param string $fromMonth     The first month, YYYY-MM.
-	 * @param int    $bookCents     The book value at the start of that month.
-	 * @param int    $residualCents The residual value the plan stops at.
-	 * @param int    $months        The months left.
-	 * @param string $method        linear, degressive or units-of-production.
-	 * @param float  $rate          The annual degressive rate as a fraction (0.2 is 20 percent).
+	 * @param DepreciationPlanRun $run The first month, the book and residual values, the months left, the method
+	 *                                 and the annual degressive rate as a fraction (0.2 is 20 percent).
 	 *
 	 * @return list<array{month: string, start: string, end: string, cents: int, bookCents: int}> One line per month.
 	 *
@@ -61,19 +57,11 @@ class DepreciationPlanner {
 	 *
 	 * @spec openspec/specs/bookkeeping-fixed-assets-depreciation/spec.md
 	 */
-	public function plan(string $fromMonth, int $bookCents, int $residualCents, int $months, string $method, float $rate = 0.0): array {
-		$run = new DepreciationPlanRun(
-			fromMonth: $fromMonth,
-			bookCents: $bookCents,
-			residualCents: $residualCents,
-			months: $months,
-			method: $method,
-			rate: $rate
-		);
+	public function plan(DepreciationPlanRun $run): array {
 		$this->assertPlannable(run: $run);
-		$first = DateTimeImmutable::createFromFormat('!Y-m', $fromMonth);
+		$first = DateTimeImmutable::createFromFormat('!Y-m', $run->fromMonth);
 		if ($first === false) {
-			throw new DomainException(sprintf('%s is not a month.', $fromMonth));
+			throw new DomainException(sprintf('%s is not a month.', $run->fromMonth));
 		}
 
 		return $this->planLines(run: $run, first: $first);

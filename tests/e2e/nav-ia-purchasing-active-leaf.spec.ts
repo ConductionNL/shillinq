@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Shillinq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -37,7 +37,9 @@ const APP = '/index.php/apps/shillinq'
  */
 async function open(page: Page, path: string): Promise<void> {
 	await page.goto(`${APP}/${path}`)
-	await expect(page.locator('nav .app-navigation-entry').first()).toBeVisible({ timeout: 60_000 })
+	await expect(page.locator('nav .app-navigation-entry').first()).toBeVisible({
+		timeout: 60_000,
+	})
 }
 
 /**
@@ -55,39 +57,64 @@ async function activeLeaves(page: Page): Promise<string[]> {
 test.describe('shillinq-nav-ia-cleanup in the menu', () => {
 	// @e2e shillinq-nav-ia-cleanup::menu-shows-the-disambiguated-label
 	// @e2e shillinq-nav-ia-cleanup::e2e-verifies-the-ia-corrections
-	test('the JournalEntry leaf reads "Manual Journals", a distinct entry beside "General Ledger"', async ({ page }) => {
+	test('the JournalEntry leaf reads "Manual Journals", a distinct entry beside "General Ledger"', async ({
+		page,
+	}) => {
 		await open(page, 'journals')
 		const nav = page.locator('nav')
-		await expect(nav.getByText('Manual Journals', { exact: true }).first()).toBeAttached()
-		await expect(nav.getByText('General Ledger', { exact: true }).first()).toBeAttached()
+		await expect(
+			nav.getByText('Manual Journals', { exact: true }).first(),
+		).toBeAttached()
+		await expect(
+			nav.getByText('General Ledger', { exact: true }).first(),
+		).toBeAttached()
 		const leaves = await activeLeaves(page)
-		expect(new Set(leaves), 'the journals route lights up Manual Journals only').toEqual(new Set(['Manual Journals']))
+		expect(
+			new Set(leaves),
+			'the journals route lights up Manual Journals only',
+		).toEqual(new Set(['Manual Journals']))
 	})
 
 	// @e2e shillinq-nav-ia-cleanup::a-purchase-order-detail-lights-up-only-its-own-leaf
 	// @e2e shillinq-nav-ia-cleanup::e2e-verifies-the-ia-corrections
-	test('a purchase order detail lights up Purchase Orders and not Goods Receipts', async ({ page }) => {
+	test('a purchase order detail lights up Purchase Orders and not Goods Receipts', async ({
+		page,
+	}) => {
 		await open(page, 'inkoop/purchase-orders/e2e-nav-po')
 		const leaves = await activeLeaves(page)
 		expect(new Set(leaves)).toEqual(new Set(['Purchase Orders']))
-		await expect(page.locator('nav .app-navigation-entry.active', { hasText: 'Goods Receipts' })).toHaveCount(0)
+		await expect(
+			page.locator('nav .app-navigation-entry.active', {
+				hasText: 'Goods Receipts',
+			}),
+		).toHaveCount(0)
 	})
 
 	// @e2e shillinq-nav-ia-cleanup::a-goods-receipt-detail-lights-up-only-its-own-leaf
 	// @e2e shillinq-nav-ia-cleanup::e2e-verifies-the-ia-corrections
-	test('a goods receipt detail lights up Goods Receipts and not Purchase Orders', async ({ page }) => {
+	test('a goods receipt detail lights up Goods Receipts and not Purchase Orders', async ({
+		page,
+	}) => {
 		await open(page, 'inkoop/goods-receipts/e2e-nav-gr')
 		const leaves = await activeLeaves(page)
 		expect(new Set(leaves)).toEqual(new Set(['Goods Receipts']))
-		await expect(page.locator('nav .app-navigation-entry.active', { hasText: 'Purchase Orders' })).toHaveCount(0)
+		await expect(
+			page.locator('nav .app-navigation-entry.active', {
+				hasText: 'Purchase Orders',
+			}),
+		).toHaveCount(0)
 	})
 
 	// @e2e shillinq-nav-ia-cleanup::e2e-verifies-the-ia-corrections
-	test('a direct visit to the Projects route renders the Projects page', async ({ page }) => {
+	test('a direct visit to the Projects route renders the Projects page', async ({
+		page,
+	}) => {
 		await open(page, 'bookkeeping/dimensions/projects')
 		// The Projects index itself, not a not-found page: its own create action
 		// and its list of Project records.
-		await expect(page.getByRole('button', { name: 'Add Project' })).toBeVisible({ timeout: 30_000 })
+		await expect(page.getByRole('button', { name: 'Add Project' })).toBeVisible({
+			timeout: 30_000,
+		})
 		await expect(page.getByRole('columnheader', { name: /Code/ })).toBeVisible()
 		expect(await activeLeaves(page)).toContain('Projects')
 	})

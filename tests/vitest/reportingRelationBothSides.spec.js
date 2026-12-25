@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * Copyright (C) 2026 Conduction B.V.
  *
@@ -116,7 +116,9 @@ describe('relations both ways', () => {
 			{ customerId: 'c-noord', payeeId: 'p-noord', matchedOn: 'vat' },
 		)
 		expect(await dismissRelationSuggestion(pair)).toBe(true)
-		expect(await confirmRelationSuggestion({ customerName: 'No ids' })).toBe(false)
+		expect(await confirmRelationSuggestion({ customerName: 'No ids' })).toBe(
+			false,
+		)
 	})
 
 	it('dismisses the pair the row shows', async () => {

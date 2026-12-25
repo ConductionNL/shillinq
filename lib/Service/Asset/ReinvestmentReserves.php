@@ -259,9 +259,11 @@ class ReinvestmentReserves implements ReinvestmentReservesInterface {
 		$run->journalId = $this->records->postJournal(
 			journal: $this->journal(
 				administrationId: (string)$asset['administrationId'],
-				number: $this->applicationNumber(run: $run),
-				date: $run->date,
-				description: $run->text,
+				header: [
+					'number' => $this->applicationNumber(run: $run),
+					'date' => $run->date,
+					'description' => $run->text,
+				],
 				lines: $this->applicationLines(run: $run, assetAccount: $assetAccount)
 			)
 		);
@@ -377,9 +379,11 @@ class ReinvestmentReserves implements ReinvestmentReservesInterface {
 		return $this->records->postJournal(
 			journal: $this->journal(
 				administrationId: (string)($reserve['administrationId'] ?? ''),
-				number: sprintf('HIR-VRIJ-%s', substr(hash('sha256', (string)$reserve['id']), 0, 8)),
-				date: (string)$reserve['expiresOn'],
-				description: $text,
+				header: [
+					'number' => sprintf('HIR-VRIJ-%s', substr(hash('sha256', (string)$reserve['id']), 0, 8)),
+					'date' => (string)$reserve['expiresOn'],
+					'description' => $text,
+				],
 				lines: [
 					[
 						'accountNumber' => (string)($reserve['reserveAccountNumber'] ?? $this->reserveAccount()),
@@ -415,18 +419,17 @@ class ReinvestmentReserves implements ReinvestmentReservesInterface {
 	 * A draft journal entry posted without approval.
 	 *
 	 * @param string                          $administrationId The administration.
-	 * @param string                          $number           The journal number.
-	 * @param string                          $date             The entry date.
-	 * @param string                          $description      The description.
+	 * @param array{number: string, date: string, description: string} $header The journal number, the entry
+	 *                                                                    date and the description.
 	 * @param list<array<string,mixed>>       $lines            The lines.
 	 *
 	 * @return array<string,mixed> The payload.
 	 */
-	private function journal(string $administrationId, string $number, string $date, string $description, array $lines): array {
+	private function journal(string $administrationId, array $header, array $lines): array {
 		return [
-			'journalNumber'    => $number,
-			'entryDate'        => $date,
-			'description'      => $description,
+			'journalNumber'    => $header['number'],
+			'entryDate'        => $header['date'],
+			'description'      => $header['description'],
 			'lines'            => $lines,
 			'journalType'      => 'manual',
 			'approvalState'    => 'not-required',
@@ -444,7 +447,7 @@ class ReinvestmentReserves implements ReinvestmentReservesInterface {
 	 * @return int The cents.
 	 */
 	private static function cents(mixed $amount): int {
-		return Cents::of(amount: $amount);
+		return Cents::fromEuros(amount: $amount);
 
 	}//end cents()
 }//end class

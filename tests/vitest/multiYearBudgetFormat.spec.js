@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * Copyright (C) 2026 Conduction B.V.
  *
@@ -14,7 +14,11 @@ import { describe, expect, it, vi } from 'vitest'
 import MultiYearBudget from '../../src/components/MultiYearBudget.vue'
 
 vi.mock('@nextcloud/l10n', () => ({ translate: (app, text) => text }))
-vi.mock('@nextcloud/vue', () => ({ NcButton: {}, NcEmptyContent: {}, NcLoadingIcon: {} }))
+vi.mock('@nextcloud/vue', () => ({
+	NcButton: {},
+	NcEmptyContent: {},
+	NcLoadingIcon: {},
+}))
 vi.mock('../../src/utils/budgetEditingApi.js', () => ({
 	loadMultiYear: vi.fn(),
 	startNextYear: vi.fn(),
@@ -28,7 +32,11 @@ vi.mock('../../src/utils/budgetEditingApi.js', () => ({
  * @return {object} The instance.
  */
 function budget(state = {}) {
-	const vm = { ...MultiYearBudget.data.call({}), administrationId: 'adm-1', ...state }
+	const vm = {
+		...MultiYearBudget.data.call({}),
+		administrationId: 'adm-1',
+		...state,
+	}
 	for (const [name, method] of Object.entries(MultiYearBudget.methods)) {
 		vm[name] = method.bind(vm)
 	}
@@ -46,7 +54,9 @@ describe('MultiYearBudget applyView', () => {
 
 	it('picks the first budget as the source when none is chosen', () => {
 		const vm = budget({ sourceId: '' })
-		vm.applyView({ budgets: [{ annualBudgetId: 'b-1' }, { annualBudgetId: 'b-2' }] })
+		vm.applyView({
+			budgets: [{ annualBudgetId: 'b-1' }, { annualBudgetId: 'b-2' }],
+		})
 		expect(vm.sourceId).toBe('b-1')
 	})
 

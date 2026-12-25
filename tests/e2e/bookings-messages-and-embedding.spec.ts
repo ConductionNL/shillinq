@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -93,11 +93,14 @@ test.describe('bookings-messages-and-embedding: a booking from another website',
 		if (wanted !== '') {
 			return wanted
 		}
-		const res = await api.get(`${APP}/api/administrations/context`, { headers: OCS })
+		const res = await api.get(`${APP}/api/administrations/context`, {
+			headers: OCS,
+		})
 		if (res.status() !== 200) {
 			return ''
 		}
-		const first = ((await res.json())?.administrations ?? [])[0] as Record<string, unknown> | undefined
+		const first = ((await res.json())?.administrations ?? [])[0] as
+			Record<string, unknown> | undefined
 		return String(first?.administrationId ?? first?.id ?? '')
 	}
 
@@ -108,12 +111,17 @@ test.describe('bookings-messages-and-embedding: a booking from another website',
 	 */
 	async function firstOpenDate(): Promise<string> {
 		for (let d = 1; d <= DAYS_AHEAD; d++) {
-			const date = new Date(Date.now() + d * 86400000).toISOString().slice(0, 10)
+			const date = new Date(Date.now() + d * 86400000)
+				.toISOString()
+				.slice(0, 10)
 			const slots = await api.get(
 				`${APP}/api/widget/slots?businessId=${encodeURIComponent(BUSINESS_ID)}&serviceId=${encodeURIComponent(SERVICE_ID)}&resourceId=${encodeURIComponent(RESOURCE_ID)}&date=${date}`,
 				{ headers: { Authorization: `Bearer ${apiKey}` } },
 			)
-			if (slots.status() === 200 && ((await slots.json())?.slots ?? []).length > 0) {
+			if (
+				slots.status() === 200
+				&& ((await slots.json())?.slots ?? []).length > 0
+			) {
 				return date
 			}
 		}
@@ -126,8 +134,13 @@ test.describe('bookings-messages-and-embedding: a booking from another website',
 	 * @param appointmentId The id the booking answer named.
 	 * @return The appointment, or null.
 	 */
-	async function storedAppointment(appointmentId: string): Promise<StoredAppointment | null> {
-		const res = await api.get(`${OBJECTS}/Appointment?appointmentId=${encodeURIComponent(appointmentId)}&_limit=5`, { headers: OCS })
+	async function storedAppointment(
+		appointmentId: string,
+	): Promise<StoredAppointment | null> {
+		const res = await api.get(
+			`${OBJECTS}/Appointment?appointmentId=${encodeURIComponent(appointmentId)}&_limit=5`,
+			{ headers: OCS },
+		)
 		if (!res.ok()) {
 			return null
 		}
@@ -143,28 +156,40 @@ test.describe('bookings-messages-and-embedding: a booking from another website',
 	 * @return The answer.
 	 */
 	async function preflight(origin: string) {
-		return api.fetch(`${APP}/api/widget/appointments?businessId=${encodeURIComponent(BUSINESS_ID)}`, {
-			method: 'OPTIONS',
-			headers: {
-				Origin: origin,
-				'Access-Control-Request-Method': 'POST',
-				'Access-Control-Request-Headers': 'authorization,content-type',
+		return api.fetch(
+			`${APP}/api/widget/appointments?businessId=${encodeURIComponent(BUSINESS_ID)}`,
+			{
+				method: 'OPTIONS',
+				headers: {
+					Origin: origin,
+					'Access-Control-Request-Method': 'POST',
+					'Access-Control-Request-Headers': 'authorization,content-type',
+				},
 			},
-		})
+		)
 	}
 
 	test.beforeAll(async ({ baseURL }) => {
-		api = await pwRequest.newContext({ baseURL, storageState: 'tests/e2e/.auth/admin.json' })
+		api = await pwRequest.newContext({
+			baseURL,
+			storageState: 'tests/e2e/.auth/admin.json',
+		})
 		fx = new OrFixtures(api)
 
-		const missing = await fx.missingSchema(['Service', 'Resource', 'Appointment', 'WidgetAccessKey'])
+		const missing = await fx.missingSchema([
+			'Service',
+			'Resource',
+			'Appointment',
+			'WidgetAccessKey',
+		])
 		if (missing !== null) {
 			setupGap = `the shillinq register lacks ${missing}`
 			return
 		}
 		administrationId = await chooseAdministration()
 		if (administrationId === '') {
-			setupGap = 'the administrator holds no administration; set E2E_ADMINISTRATION_ID'
+			setupGap =
+				'the administrator holds no administration; set E2E_ADMINISTRATION_ID'
 			return
 		}
 
@@ -194,7 +219,10 @@ test.describe('bookings-messages-and-embedding: a booking from another website',
 			closingTime: '17:00',
 		})
 
-		const created = await api.post(`${ADMIN_KEYS}/create`, { headers: OCS, data: { businessId: BUSINESS_ID, administrationId } })
+		const created = await api.post(`${ADMIN_KEYS}/create`, {
+			headers: OCS,
+			data: { businessId: BUSINESS_ID, administrationId },
+		})
 		if (created.status() !== 200) {
 			setupGap = `the widget key could not be minted: ${created.status()} ${await created.text()}`
 			return
@@ -208,7 +236,12 @@ test.describe('bookings-messages-and-embedding: a booking from another website',
 			await fx?.remove('Appointment', id)
 		}
 		if (apiKey !== '') {
-			await api?.post(`${ADMIN_KEYS}/revoke`, { headers: OCS, data: { businessId: BUSINESS_ID } }).catch(() => undefined)
+			await api
+				?.post(`${ADMIN_KEYS}/revoke`, {
+					headers: OCS,
+					data: { businessId: BUSINESS_ID },
+				})
+				.catch(() => undefined)
 		}
 		await fx?.cleanup()
 		await api?.dispose()
@@ -217,33 +250,50 @@ test.describe('bookings-messages-and-embedding: a booking from another website',
 	test('the key allows the partner origin and the preflight refuses any other @spec REQ-WSW-011', async () => {
 		test.skip(setupGap !== '', setupGap)
 
-		const origins = await api.post(`${ADMIN_KEYS}/origins`, { headers: OCS, data: { businessId: BUSINESS_ID, allowedOrigins: [PARTNER_ORIGIN] } })
+		const origins = await api.post(`${ADMIN_KEYS}/origins`, {
+			headers: OCS,
+			data: { businessId: BUSINESS_ID, allowedOrigins: [PARTNER_ORIGIN] },
+		})
 		expect(origins.status(), await origins.text()).toBe(200)
 
 		const allowed = await preflight(PARTNER_ORIGIN)
 		expect(allowed.status()).toBe(204)
 		expect(allowed.headers()['access-control-allow-origin']).toBe(PARTNER_ORIGIN)
-		expect(allowed.headers()['access-control-allow-methods'] ?? '').toContain('POST')
-		expect((allowed.headers()['access-control-allow-headers'] ?? '').toLowerCase()).toContain('authorization')
+		expect(allowed.headers()['access-control-allow-methods'] ?? '').toContain(
+			'POST',
+		)
+		expect(
+			(allowed.headers()['access-control-allow-headers'] ?? '').toLowerCase(),
+		).toContain('authorization')
 
 		const refused = await preflight(OTHER_ORIGIN)
 		expect(refused.status()).toBe(403)
 		expect(refused.headers()['access-control-allow-origin']).toBeUndefined()
 	})
 
-	test('a visitor on the partner site books, sees the confirmation, and the request is recorded @spec REQ-WSW-011 @spec REQ-BCF-013', async ({ page, baseURL }) => {
+	test('a visitor on the partner site books, sees the confirmation, and the request is recorded @spec REQ-WSW-011 @spec REQ-BCF-013', async ({
+		page,
+		baseURL,
+	}) => {
 		test.skip(setupGap !== '', setupGap)
 		const date = await firstOpenDate()
-		test.skip(date === '', `the seeded resource has no open slot in the next ${DAYS_AHEAD} days`)
+		test.skip(
+			date === '',
+			`the seeded resource has no open slot in the next ${DAYS_AHEAD} days`,
+		)
 
-		const origins = await api.post(`${ADMIN_KEYS}/origins`, { headers: OCS, data: { businessId: BUSINESS_ID, allowedOrigins: [PARTNER_ORIGIN] } })
+		const origins = await api.post(`${ADMIN_KEYS}/origins`, {
+			headers: OCS,
+			data: { businessId: BUSINESS_ID, allowedOrigins: [PARTNER_ORIGIN] },
+		})
 		expect(origins.status(), await origins.text()).toBe(200)
 
 		const instance = new URL(baseURL ?? 'http://localhost:8080').origin
-		await page.route(`${PARTNER_ORIGIN}/**`, (route) => route.fulfill({
-			status: 200,
-			contentType: 'text/html',
-			body: `<!doctype html><html><head><meta charset="utf-8"><title>Kapsalon</title></head><body>
+		await page.route(`${PARTNER_ORIGIN}/**`, (route) =>
+			route.fulfill({
+				status: 200,
+				contentType: 'text/html',
+				body: `<!doctype html><html><head><meta charset="utf-8"><title>Kapsalon</title></head><body>
 <div id="booking-widget"></div>
 <script src="${instance}/apps/shillinq/js/widget.js"></script>
 <script>
@@ -256,7 +306,8 @@ BookingWidget.init({
 	lang: 'en',
 })
 </script></body></html>`,
-		}))
+			}),
+		)
 		await page.goto(`${PARTNER_ORIGIN}/afspraak`)
 
 		const widget = page.locator('#booking-widget')
@@ -272,7 +323,11 @@ BookingWidget.init({
 		await widget.getByLabel('Email address').fill(CUSTOMER_EMAIL)
 		await widget.getByRole('button', { name: 'Next' }).click()
 
-		const booked = page.waitForResponse((res) => res.url().includes('/api/widget/appointments') && res.request().method() === 'POST')
+		const booked = page.waitForResponse(
+			(res) =>
+				res.url().includes('/api/widget/appointments')
+				&& res.request().method() === 'POST',
+		)
 		await widget.getByRole('button', { name: 'Confirm booking' }).click()
 		const answer = await booked
 		expect(answer.status(), await answer.text()).toBe(201)
@@ -283,28 +338,42 @@ BookingWidget.init({
 		await expect(widget.getByRole('status')).toContainText('Booking confirmed')
 
 		// The appointment is stored and waits for the customer's confirmation.
-		await expect.poll(async () => {
-			appointment = await storedAppointment(appointmentId)
-			return appointment?.confirmationRequestStatus ?? ''
-		}, {
-			message: 'the confirmation request is recorded on the appointment',
-			timeout: 15_000,
-		}).not.toBe('')
+		await expect
+			.poll(
+				async () => {
+					appointment = await storedAppointment(appointmentId)
+					return appointment?.confirmationRequestStatus ?? ''
+				},
+				{
+					message:
+						'the confirmation request is recorded on the appointment',
+					timeout: 15_000,
+				},
+			)
+			.not.toBe('')
 		expect(appointment?.status).toBe('pending_confirmation')
 		expect(appointment?.source).toBe('widget')
 		expect(appointment?.customerEmail).toBe(CUSTOMER_EMAIL)
 		expect(String(appointment?.confirmationRequestAt ?? '')).not.toBe('')
 
 		const status = String(appointment?.confirmationRequestStatus)
-		test.info().annotations.push({ type: 'confirmation request', description: `${appointmentId}: ${status} at ${String(appointment?.confirmationRequestAt)}` })
+		test.info().annotations.push({
+			type: 'confirmation request',
+			description: `${appointmentId}: ${status} at ${String(appointment?.confirmationRequestAt)}`,
+		})
 		if (process.env.E2E_MAIL_CONFIGURED === '1') {
-			expect(status, 'the mail server accepted the confirmation request').toBe('sent')
+			expect(status, 'the mail server accepted the confirmation request').toBe(
+				'sent',
+			)
 		} else {
 			expect(['sent', 'failed']).toContain(status)
 		}
 	})
 
-	test('the confirmation mail arrives in the customer\'s mailbox @spec REQ-BCF-013', async () => {
-		test.fixme(true, 'the suite has no mail catcher, and `sent` only records that the mail server accepted the request; the arrival is checked by hand in the live pass')
+	test("the confirmation mail arrives in the customer's mailbox @spec REQ-BCF-013", async () => {
+		test.fixme(
+			true,
+			'the suite has no mail catcher, and `sent` only records that the mail server accepted the request; the arrival is checked by hand in the live pass',
+		)
 	})
 })

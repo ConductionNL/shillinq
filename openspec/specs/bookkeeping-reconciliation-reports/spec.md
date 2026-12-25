@@ -43,6 +43,8 @@ financial control artifact).
   `bank_match_*`, `statement_*`, or `variance_*`
 - **THEN** no such classes SHALL exist.
 
+@e2e exclude covered by tests/Unit/Scenario/NoParallelStorageScenariosTest.php::testTheAppOwnsNoDatabaseLayerForAnyDomain (phpunit)
+
 #### Scenario: Reconciliation matches reference both GL and bank line
 
 - **GIVEN** T4 is live and a `BankReconciliation` for account EUR-0001
@@ -389,6 +391,7 @@ SHALL export the list as CSV.
 
 
 #### Scenario: The controller exports the year
+@e2e exclude covered by tests/Unit/Service/Relation/RelationBothSidesServiceTest.php::testTheControllerExportsTheYear (phpunit)
 
 - GIVEN three linked relations in Drukkerij Van Wijk B.V.
 - WHEN the controller opens Relations both ways for 2026 and exports it

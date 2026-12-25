@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * Copyright (C) 2026 Conduction B.V.
  *
@@ -14,7 +14,11 @@ import DeliveryStatusChip from '../../src/components/DeliveryStatusChip.vue'
 import FieldConfidenceBadge from '../../src/components/FieldConfidenceBadge.vue'
 import InvoiceLineItemReview from '../../src/components/invoice/InvoiceLineItemReview.vue'
 
-const bus = vi.hoisted(() => ({ emit: vi.fn(), subscribe: vi.fn(), unsubscribe: vi.fn() }))
+const bus = vi.hoisted(() => ({
+	emit: vi.fn(),
+	subscribe: vi.fn(),
+	unsubscribe: vi.fn(),
+}))
 vi.mock('@nextcloud/event-bus', () => bus)
 vi.mock('../../src/modals/RecurringInvoiceProfileModal.vue', () => ({
 	default: { name: 'RecurringInvoiceProfileModal', render: () => null },
@@ -35,7 +39,10 @@ function computed(component, name, self) {
 	// Let computed properties read each other, as on a real instance.
 	for (const [key, fn] of Object.entries(component.computed || {})) {
 		if (!(key in ctx)) {
-			Object.defineProperty(ctx, key, { get: () => fn.call(ctx), configurable: true })
+			Object.defineProperty(ctx, key, {
+				get: () => fn.call(ctx),
+				configurable: true,
+			})
 		}
 	}
 	return component.computed[name].call(ctx)
@@ -54,23 +61,43 @@ describe('DeliveryStatusChip', () => {
 	})
 
 	it('shows an unknown status as it is and defaults to not sent', () => {
-		expect(computed(DeliveryStatusChip, 'label', { status: 'bounced' })).toBe('bounced')
+		expect(computed(DeliveryStatusChip, 'label', { status: 'bounced' })).toBe(
+			'bounced',
+		)
 		expect(DeliveryStatusChip.props.status.default).toBe('not-sent')
 	})
 })
 
 describe('BudgetGridCell', () => {
 	it('reads the favourable state of the cell', () => {
-		expect(computed(BudgetGridCell, 'deviationState', { cell: { favorable: 1 } })).toBe(true)
-		expect(computed(BudgetGridCell, 'deviationState', { cell: { favorable: 0 } })).toBe(false)
-		expect(computed(BudgetGridCell, 'deviationState', { cell: { favorable: null } })).toBeNull()
+		expect(
+			computed(BudgetGridCell, 'deviationState', { cell: { favorable: 1 } }),
+		).toBe(true)
+		expect(
+			computed(BudgetGridCell, 'deviationState', { cell: { favorable: 0 } }),
+		).toBe(false)
+		expect(
+			computed(BudgetGridCell, 'deviationState', {
+				cell: { favorable: null },
+			}),
+		).toBeNull()
 		expect(computed(BudgetGridCell, 'deviationState', { cell: null })).toBeNull()
 	})
 
 	it('labels only a favourable deviation as favourable', () => {
-		expect(computed(BudgetGridCell, 'deviationLabel', { cell: { favorable: true } })).toBe('Favorable:')
-		expect(computed(BudgetGridCell, 'deviationLabel', { cell: { favorable: false } })).toBe('Unfavorable:')
-		expect(computed(BudgetGridCell, 'deviationLabel', { cell: {} })).toBe('Unfavorable:')
+		expect(
+			computed(BudgetGridCell, 'deviationLabel', {
+				cell: { favorable: true },
+			}),
+		).toBe('Favorable:')
+		expect(
+			computed(BudgetGridCell, 'deviationLabel', {
+				cell: { favorable: false },
+			}),
+		).toBe('Unfavorable:')
+		expect(computed(BudgetGridCell, 'deviationLabel', { cell: {} })).toBe(
+			'Unfavorable:',
+		)
 	})
 
 	it('formats amounts in cents, a dash for none', () => {
@@ -82,30 +109,75 @@ describe('BudgetGridCell', () => {
 
 describe('FieldConfidenceBadge', () => {
 	const badge = (props) => ({
-		label: computed(FieldConfidenceBadge, 'label', { reviewThreshold: 0.8, corrected: false, field: '', ...props }),
-		badgeClass: computed(FieldConfidenceBadge, 'badgeClass', { reviewThreshold: 0.8, corrected: false, field: '', ...props }),
-		percent: computed(FieldConfidenceBadge, 'percentLabel', { reviewThreshold: 0.8, corrected: false, field: '', ...props }),
-		testId: computed(FieldConfidenceBadge, 'testId', { reviewThreshold: 0.8, corrected: false, field: '', ...props }),
+		label: computed(FieldConfidenceBadge, 'label', {
+			reviewThreshold: 0.8,
+			corrected: false,
+			field: '',
+			...props,
+		}),
+		badgeClass: computed(FieldConfidenceBadge, 'badgeClass', {
+			reviewThreshold: 0.8,
+			corrected: false,
+			field: '',
+			...props,
+		}),
+		percent: computed(FieldConfidenceBadge, 'percentLabel', {
+			reviewThreshold: 0.8,
+			corrected: false,
+			field: '',
+			...props,
+		}),
+		testId: computed(FieldConfidenceBadge, 'testId', {
+			reviewThreshold: 0.8,
+			corrected: false,
+			field: '',
+			...props,
+		}),
 	})
 
 	it('marks a confident extraction as extracted', () => {
-		expect(badge({ confidence: 0.93 })).toEqual({ label: 'Extracted', badgeClass: 'fcb--ok', percent: '93%', testId: 'fcb' })
+		expect(badge({ confidence: 0.93 })).toEqual({
+			label: 'Extracted',
+			badgeClass: 'fcb--ok',
+			percent: '93%',
+			testId: 'fcb',
+		})
 	})
 
 	it('asks for review below the threshold, but not at it', () => {
-		expect(badge({ confidence: 0.79 })).toMatchObject({ label: 'Needs review', badgeClass: 'fcb--review', percent: '79%' })
-		expect(badge({ confidence: 0.8 })).toMatchObject({ label: 'Extracted', badgeClass: 'fcb--ok' })
-		expect(badge({ confidence: 0.5, reviewThreshold: 0.4 }).label).toBe('Extracted')
+		expect(badge({ confidence: 0.79 })).toMatchObject({
+			label: 'Needs review',
+			badgeClass: 'fcb--review',
+			percent: '79%',
+		})
+		expect(badge({ confidence: 0.8 })).toMatchObject({
+			label: 'Extracted',
+			badgeClass: 'fcb--ok',
+		})
+		expect(badge({ confidence: 0.5, reviewThreshold: 0.4 }).label).toBe(
+			'Extracted',
+		)
 	})
 
 	it('treats a missing or non-finite confidence as manual entry', () => {
-		expect(badge({ confidence: null })).toMatchObject({ label: 'Manual', badgeClass: 'fcb--ok', percent: '—' })
-		expect(badge({ confidence: Number.NaN })).toMatchObject({ label: 'Manual', percent: '—' })
+		expect(badge({ confidence: null })).toMatchObject({
+			label: 'Manual',
+			badgeClass: 'fcb--ok',
+			percent: '—',
+		})
+		expect(badge({ confidence: Number.NaN })).toMatchObject({
+			label: 'Manual',
+			percent: '—',
+		})
 		expect(badge({ confidence: Infinity }).label).toBe('Manual')
 	})
 
 	it('lets a correction win over the confidence', () => {
-		expect(badge({ confidence: 0.1, corrected: true })).toMatchObject({ label: 'Corrected', badgeClass: 'fcb--corrected', percent: '10%' })
+		expect(badge({ confidence: 0.1, corrected: true })).toMatchObject({
+			label: 'Corrected',
+			badgeClass: 'fcb--corrected',
+			percent: '10%',
+		})
 	})
 
 	it('names its test id after the field', () => {
@@ -147,7 +219,11 @@ describe('InvoiceLineItemReview', () => {
 
 	it('defaults to no lines and a zero summary', () => {
 		expect(InvoiceLineItemReview.props.lines.default()).toEqual([])
-		expect(InvoiceLineItemReview.props.summary.default()).toEqual({ netAmount: 0, vatAmount: 0, grossAmount: 0 })
+		expect(InvoiceLineItemReview.props.summary.default()).toEqual({
+			netAmount: 0,
+			vatAmount: 0,
+			grossAmount: 0,
+		})
 	})
 })
 
@@ -156,7 +232,9 @@ describe('RecurringInvoiceProfileLauncher', () => {
 
 	beforeEach(async () => {
 		bus.emit.mockReset()
-		Launcher = (await import('../../src/components/invoice/RecurringInvoiceProfileLauncher.vue')).default
+		Launcher = (
+			await import('../../src/components/invoice/RecurringInvoiceProfileLauncher.vue')
+		).default
 	})
 
 	it('starts closed', () => {

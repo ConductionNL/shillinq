@@ -383,4 +383,27 @@ final class CancellationServiceTest extends TestCase {
 		self::assertSame(0, $this->service->calculateRefund($with('percentage', 150), $at));
 
 	}//end testFeeAmountsAreClamped()
+
+	/**
+	 * Scenario: an appointment cancelled more than the notice period before its start gets a full, pending refund with the reason and moment recorded.
+	 *
+	 * @return void
+	 */
+	public function testACancellationWithinTheNoticePeriodSnapshotsAFullPendingRefund(): void {
+		$cancelled = $this->service->initiateCancellation(
+			appointment: [
+				'appointmentCost' => 10000,
+				'startTime' => '2026-05-28T14:00:00Z',
+				'appliedPolicy' => $this->yogaPolicy(),
+			],
+			reason: 'schedule_conflict',
+			cancelledAt: $this->utc(iso: '2026-05-26T10:00:00Z')
+		);
+
+		self::assertSame(
+			expected: [10000, CancellationService::REFUND_STATUS_PENDING, 'schedule_conflict', '2026-05-26T10:00:00Z'],
+			actual: [$cancelled['refundAmount'], $cancelled['refundStatus'], $cancelled['cancelledReason'], $cancelled['cancelledAt']]
+		);
+
+	}//end testACancellationWithinTheNoticePeriodSnapshotsAFullPendingRefund()
 }//end class

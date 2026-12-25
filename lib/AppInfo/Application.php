@@ -360,11 +360,9 @@ class Application extends App implements IBootstrap {
 		$context->registerService(
 			'OCA\\Shillinq\\Controller\\DashboardController',
 			static function (ContainerInterface $c) use ($appId) {
-				$class = 'OCA\\OpenRegister\\AppHost\\Controller\\GenericDashboardController';
-				return new $class(
-					appName: $appId,
-					request: $c->get('OCP\\IRequest')
-				);
+				// With the settings plane, so an admin's feature toggles
+				// (gov-rekenkamer) reach the SPA as initial state `features`.
+				return (new DashboardControllerFactory())->build(c: $c, appId: $appId);
 			}
 		);
 
@@ -429,6 +427,9 @@ class Application extends App implements IBootstrap {
 		// nothing else; the panels load their data only once mounted.
 		Util::addInitScript(self::APP_ID, self::APP_ID.'-integration-init');
 
-		(new ListenerRegistrar())->subscribe(dispatcher: $dispatcher);
+		(new ListenerRegistrar())->subscribe(
+			dispatcher: $dispatcher,
+			logger: $context->getServerContainer()->get(LoggerInterface::class)
+		);
 	}//end boot()
 }//end class

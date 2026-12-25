@@ -194,7 +194,8 @@ class LoadDbaSeedsStep implements IRepairStep {
 		}
 
 		try {
-			return $this->saveUnlessExists(objectService: $objectService, registerSlug: $registerSlug, object: $object, slug: $slug);
+			$object['slug'] = $slug;
+			return $this->saveUnlessExists(objectService: $objectService, registerSlug: $registerSlug, object: $object);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'DBA seed: failed to save record',
@@ -231,12 +232,12 @@ class LoadDbaSeedsStep implements IRepairStep {
 	 *
 	 * @param object               $objectService OpenRegister's ObjectService.
 	 * @param string               $registerSlug  The register slug.
-	 * @param array<string, mixed> $object        The seed object.
-	 * @param string               $slug          Its slug.
+	 * @param array<string, mixed> $object        The seed object, its `slug` already set.
 	 *
 	 * @return string The outcome: seeded or skipped.
 	 */
-	private function saveUnlessExists(object $objectService, string $registerSlug, array $object, string $slug): string {
+	private function saveUnlessExists(object $objectService, string $registerSlug, array $object): string {
+		$slug = (string) $object['slug'];
 		$existing = $objectService
 			->setRegister($registerSlug)
 			->setSchema(self::DBA_SCHEMA)
@@ -247,7 +248,6 @@ class LoadDbaSeedsStep implements IRepairStep {
 
 		$payload = $object;
 		unset($payload['@self']);
-		$payload['slug'] = $slug;
 
 		// Runs in the installer/repair context where no web user is
 		// authenticated ('Anonymous'). Bypass RBAC + multi-tenancy so the
@@ -268,6 +268,6 @@ class LoadDbaSeedsStep implements IRepairStep {
 	 * @return string The register slug.
 	 */
 	private function register(): string {
-		return RegisterSlug::of(config: $this->appConfig);
+		return RegisterSlug::fromConfig(config: $this->appConfig);
 	}//end register()
 }//end class

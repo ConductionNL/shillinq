@@ -138,6 +138,17 @@ class AuditSampleControllerTest extends TestCase {
 	}//end testAnotherAdministrationsProtocolIsMaskedAsNotFound()
 
 	/**
+	 * The largest 32-bit seed is accepted.
+	 *
+	 * @return void
+	 */
+	public function testTheLargestSeedIsAccepted(): void {
+		$response = $this->controller(['protocol_id' => 'prot-1', 'size' => '5', 'seed' => '2147483647'])->draw();
+		$this->assertSame(Http::STATUS_CREATED, $response->getStatus());
+		$this->assertSame([['prot-1', ['size' => 5, 'seed' => 2147483647, 'accountPrefix' => '']]], $this->draws);
+	}//end testTheLargestSeedIsAccepted()
+
+	/**
 	 * Malformed requests answer 400 and no user answers 401, drawing nothing.
 	 *
 	 * @return void
@@ -150,6 +161,7 @@ class AuditSampleControllerTest extends TestCase {
 			['protocol_id' => 'prot-1', 'size' => 'ten'],
 			['protocol_id' => 'prot-1', 'size' => '5', 'seed' => '-3'],
 			['protocol_id' => 'prot-1', 'size' => '5', 'seed' => '9999999999'],
+			['protocol_id' => 'prot-1', 'size' => '5', 'seed' => '2147483648'],
 		];
 		foreach ($bad as $params) {
 			$this->assertSame(Http::STATUS_BAD_REQUEST, $this->controller($params)->draw()->getStatus(), json_encode($params));

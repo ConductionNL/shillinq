@@ -54,7 +54,7 @@
 					{ "key": "fiscalYear", "label": "Fiscal year" },
 					{ "key": "quarter", "label": "Quarter" }
 				],
-				"defaultSort": "deadlineDate",
+				"defaultSort": [{"field": "deadlineDate", "order": "asc"}],
 				"detailRoute": "VpbDeadlineDetail"
 			}
 		},
@@ -171,7 +171,7 @@
 					{ "key": "paymentType", "label": "Payment type" },
 					{ "key": "status", "label": "Status" }
 				],
-				"defaultSort": "paymentDate",
+				"defaultSort": [{"field": "paymentDate", "order": "asc"}],
 				"detailRoute": "VpbPaymentDetail"
 			}
 		},
@@ -307,7 +307,7 @@
 					{ "key": "netTaxableIncome", "label": "Net taxable income", "sortable": true },
 					{ "key": "untaggedCount", "label": "Untagged postings", "sortable": true }
 				],
-				"defaultSort": "fiscalYear"
+				"defaultSort": [{"field": "fiscalYear", "order": "asc"}]
 			}
 		}
 	]

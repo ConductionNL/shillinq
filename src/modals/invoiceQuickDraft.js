@@ -62,20 +62,29 @@ export function computeTotals(lines) {
 }
 
 /**
+ * Days an invoice is due after its date when the customer carries no term:
+ * the product default of the server (lib/Service/PaymentTerm.php), which an
+ * administrator can change with the default_payment_term_days setting.
+ *
+ * @type {number}
+ */
+export const DEFAULT_PAYMENT_TERM_DAYS = 30
+
+/**
  * Parse a payment-terms string (`net14` / `net 30` / `30` / ...) into a
- * day count. Falls back to 30 when nothing parseable is found.
+ * day count. Falls back to the default term when nothing parseable is found.
  *
  * @param {string} terms The payment-terms string.
  * @return {number} Net days.
  */
 export function paymentTermDays(terms) {
 	const match = String(terms || '').match(/(\d+)/)
-	return match ? parseInt(match[1], 10) : 30
+	return match ? parseInt(match[1], 10) : DEFAULT_PAYMENT_TERM_DAYS
 }
 
 /**
  * The payment terms of a customer as a terms string: its `paymentTermDays`
- * (0 to 365) when set, else 30 days (sales-invoice-sending REQ-SIS-005).
+ * (0 to 365) when set, else the default term (sales-invoice-sending REQ-SIS-005).
  *
  * @spec openspec/changes/sales-invoice-sending/specs/bookkeeping-accounts-receivable-core/spec.md#requirement-a-customer-carries-a-payment-term-and-a-delivery-method-req-sis-005
  * @param {object|null|undefined} customer The CustomerMaster record.
@@ -83,10 +92,16 @@ export function paymentTermDays(terms) {
  */
 export function customerTerms(customer) {
 	const days = Number(customer?.paymentTermDays)
-	if (customer?.paymentTermDays === null || customer?.paymentTermDays === undefined || customer?.paymentTermDays === '') {
-		return 'net30'
+	if (
+		customer?.paymentTermDays === null
+		|| customer?.paymentTermDays === undefined
+		|| customer?.paymentTermDays === ''
+	) {
+		return `net${DEFAULT_PAYMENT_TERM_DAYS}`
 	}
-	return Number.isInteger(days) && days >= 0 && days <= 365 ? `net${days}` : 'net30'
+	return Number.isInteger(days) && days >= 0 && days <= 365
+		? `net${days}`
+		: `net${DEFAULT_PAYMENT_TERM_DAYS}`
 }
 
 /**
@@ -248,7 +263,8 @@ export function applyQuickDraftPrefs(form, prefs) {
  */
 function applyLinePrefs(line, prefs) {
 	fillBlankLineFields(line, prefs)
-	if (prefs.vatCode !== undefined && prefs.vatCode !== null) line.vatRate = prefs.vatCode
+	if (prefs.vatCode !== undefined && prefs.vatCode !== null)
+		line.vatRate = prefs.vatCode
 }
 
 /**
@@ -283,8 +299,17 @@ export function startingCustomerOption(options, ref) {
 	return (
 		options.find((option) => {
 			const customer = option?.customer || {}
-			return [customer.id, customer['@self']?.id, customer.uuid, option?.value]
-				.some((candidate) => candidate !== undefined && candidate !== null && String(candidate) === wanted)
+			return [
+				customer.id,
+				customer['@self']?.id,
+				customer.uuid,
+				option?.value,
+			].some(
+				(candidate) =>
+					candidate !== undefined
+					&& candidate !== null
+					&& String(candidate) === wanted,
+			)
 		}) || null
 	)
 }
@@ -307,7 +332,9 @@ export function productOptions(envelope) {
 		.filter((product) => product && product.productId && product.name)
 		.map((product) => ({
 			value: String(product.productId),
-			display: product.sku ? `${product.name} (${product.sku})` : String(product.name),
+			display: product.sku
+				? `${product.name} (${product.sku})`
+				: String(product.name),
 			product,
 		}))
 }
@@ -324,7 +351,11 @@ export function variantOptions(product) {
 	const variants = Array.isArray(product?.variants) ? product.variants : []
 	return variants
 		.filter((variant) => variant && variant.sku)
-		.map((variant) => ({ value: String(variant.sku), display: String(variant.name || variant.sku), variant }))
+		.map((variant) => ({
+			value: String(variant.sku),
+			display: String(variant.name || variant.sku),
+			variant,
+		}))
 }
 
 /**
@@ -383,9 +414,10 @@ export function applyVariantToLine(line, product, variant) {
 	const productName = String(product?.name || '')
 	const variantName = String(variant.name || variant.sku)
 	line.sellersItemId = String(variant.sku)
-	line.description = productName === '' || variantName.startsWith(productName)
-		? variantName
-		: `${productName}, ${variantName}`
+	line.description =
+		productName === '' || variantName.startsWith(productName)
+			? variantName
+			: `${productName}, ${variantName}`
 	const price = isSet(variant.unitPrice) ? variant.unitPrice : product?.unitPrice
 	if (isSet(price)) {
 		line.unitPrice = Number(price) || 0
