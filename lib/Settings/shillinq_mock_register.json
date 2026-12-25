@@ -34426,7 +34426,7 @@
         "reverseCharge": false,
         "reverseChargeLedgerId": null,
         "tariffCode": "high",
-        "ledgerHint": "1512",
+        "ledgerHint": "2110",
         "declarationBox": "1a",
         "administrationId": null,
         "active": true
@@ -34445,7 +34445,7 @@
         "reverseCharge": false,
         "reverseChargeLedgerId": null,
         "tariffCode": "low",
-        "ledgerHint": "1520",
+        "ledgerHint": "1230",
         "declarationBox": "5b",
         "administrationId": null,
         "active": true
@@ -34464,7 +34464,7 @@
         "reverseCharge": true,
         "reverseChargeLedgerId": null,
         "tariffCode": "intra-eu-acquisition",
-        "ledgerHint": "1520",
+        "ledgerHint": "1230",
         "declarationBox": "4b",
         "administrationId": null,
         "active": true
