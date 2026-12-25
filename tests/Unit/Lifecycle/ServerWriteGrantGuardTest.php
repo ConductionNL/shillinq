@@ -105,12 +105,12 @@ final class ServerWriteGrantGuardTest extends TestCase {
 	}//end testReadsIdFromSelfBlockAndReleasesGrant()
 
 	/**
-	 * The default payment term is 14 days.
+	 * The default payment term is 30 days when nothing is configured.
 	 *
 	 * @return void
 	 */
 	public function testPaymentTermDefault(): void {
-		self::assertSame(14, PaymentTerm::DEFAULT_DAYS);
+		self::assertSame(30, PaymentTerm::DEFAULT_DAYS);
 
 	}//end testPaymentTermDefault()
 
