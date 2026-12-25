@@ -215,12 +215,9 @@
             "description": "Whether the fallback phone number is a valid E.164/NL number. Empty/null is treated as valid (number is optional)."
           }
         },
-        "x-openregister-notifications": {
+        "x-shillinq-sms-dispatch": {
           "onBookingReminderDue": {
             "trigger": "booking.reminder-due",
-            "channels": [
-              "sms"
-            ],
             "connector": "{{providerConfig.connectorId}}",
             "template": "{{messageTemplate}}",
             "sender": "{{senderId}}",
@@ -239,7 +236,7 @@
               "count": "{{retryCount}}",
               "intervalSeconds": "{{retryIntervalSeconds}}"
             },
-            "description": "Declarative SMS dispatch consumed from OR's notification engine (ADR-022). When a booking.reminder-due event fires, active channels render their template with booking variables and dispatch via the referenced openconnector connector: unless the recipient has opted out (skipWhen, respected when respectOptOut is true). Retries on transient provider error per retryCount/retryIntervalSeconds; failures are logged with a masked phone number. The pure-logic gating/rendering/normalization is implemented in Shillinq's SmsReminderDispatcher helper (provider-adapter interface), keeping the orchestration unit-tested while live dispatch stays in OR's engine."
+            "description": "Declarative SMS dispatch read by Shillinq's SmsReminderDispatcher, not by OR's notification engine: OR delivers on nc-notification, email, activity, webhook, talk and web-push only, so the SMS goes out through the referenced openconnector connector. When a booking.reminder-due event fires, active channels render their template with booking variables and dispatch via the referenced openconnector connector: unless the recipient has opted out (skipWhen, respected when respectOptOut is true). Retries on transient provider error per retryCount/retryIntervalSeconds; failures are logged with a masked phone number. The pure-logic gating/rendering/normalization is implemented in Shillinq's SmsReminderDispatcher helper (provider-adapter interface), keeping the orchestration unit-tested while the live send goes through the connector."
           }
         },
         "authorization": {
