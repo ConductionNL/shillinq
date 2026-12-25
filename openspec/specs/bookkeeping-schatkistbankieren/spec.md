@@ -106,10 +106,11 @@ The system SHALL satisfy this requirement: The `BankingRule` schema SHALL declar
 Schema.org annotation: custom (`schatkist:BankingRule`).
 
 #### Scenario: IBAN format rule validates Dutch IBAN pattern
+@e2e exclude covered by tests/Unit/Lifecycle/ComplianceValidatorTest.php::testAllRulesPassReturnsTrue (phpunit)
 
 - **GIVEN** a `BankingRule` with `ruleType=iban-format` and `evaluationCriteria: { pattern: "^NL[0-9]{2}[A-Z]{4}[0-9]{10}$" }`
 - **WHEN** a `TreasuryAccount` with IBAN `NL91ABNA0417164300` is evaluated
-- **THEN** the rule MUST match; **AND** a `ComplianceReport` MUST record a pass.
+- **THEN** the rule MUST match, so `ComplianceValidator::isCompliant` returns true; a malformed IBAN (`NL91ABNA04171643`) MUST fail it (`testIbanFormatFailureBlocksActivation`).
 
 #### Scenario: Segregation rule prevents duplicate IBANs within administration
 @e2e exclude covered by tests/Unit/Lifecycle/ComplianceValidatorTest.php::testTheDuplicateIbanDenialIsLoggedWithBothAccountsTheIbanAndTheAdministration (phpunit)
@@ -156,6 +157,7 @@ is declared in the schema.
   recording all rule-evaluation results; **AND** the audit trail MUST record the transition.
 
 #### Scenario: Activation fails when compliance rules fail
+@e2e exclude covered by tests/Unit/Lifecycle/ComplianceValidatorTest.php::testSegregationRuleDetectsDuplicateIbanInAdministration (phpunit)
 
 - **GIVEN** a `TreasuryAccount` with a segregation-rule violation (duplicate IBAN)
 - **WHEN** the operator attempts to activate

@@ -175,6 +175,7 @@ differs from supplier record". An invoice without an IBAN SHALL NOT be
 flagged.
 
 #### Scenario: A changed IBAN is caught before payment
+@e2e exclude covered by tests/Unit/Service/Purchasing/SupplierInvoiceChecksTest.php::testAnUnknownIbanIsAMismatch (phpunit)
 
 - GIVEN payee Drukkerij Van der Meer B.V. with IBAN NL20INGB0001234567
 - WHEN UBL invoice 2026-0456 from that payee naming IBAN NL02ABNA0123456789 is imported
@@ -182,6 +183,7 @@ flagged.
 - AND after booking with a reason, its AP transaction shows payment blocked with that reason
 
 #### Scenario: The same IBAN written with spaces is not a mismatch
+@e2e exclude covered by tests/Unit/Service/Purchasing/SupplierInvoiceChecksTest.php::testAKnownIbanIsNoMismatch (phpunit)
 
 - GIVEN the same payee
 - WHEN an invoice names IBAN NL20 INGB 0001 2345 67

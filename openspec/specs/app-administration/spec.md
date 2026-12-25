@@ -45,6 +45,7 @@ fails with a 500 (`ReflectionException`) rather than a 404.
 
 #### Scenario: Operator reads current settings
 
+@e2e exclude a JSON settings read, not browser behaviour; covered by PHPUnit SettingsServiceTest (testUnsetManagedKeysReadAsEmptyStringsNextToTheFlags).
 
 - **GIVEN** shillinq is installed
 - **WHEN** an authenticated user calls `GET /apps/shillinq/api/settings`
@@ -53,6 +54,7 @@ fails with a 500 (`ReflectionException`) rather than a 404.
 
 #### Scenario: Operator updates a managed key
 
+@e2e exclude a JSON settings write, not browser behaviour; covered by PHPUnit SettingsServiceTest (testAManagedKeyIsStoredAsAStringAndTheConfigIsRefreshed) and SettingsControllerWriteTest (testUpdatePersistsTheRequestParametersAndReturnsTheStoredConfig).
 
 - **GIVEN** an authenticated request to `POST /apps/shillinq/api/settings`
   with `{ "register": "shillinq" }`
