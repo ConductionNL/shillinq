@@ -3,8 +3,9 @@
 /**
  * Shillinq VatCodeLedgerLinks
  *
- * Which seeded sales and purchase VAT codes an administration can link to its VAT ledger by the code's
- * ledger hint, and which stay unlinked (design D7a of ledger-booking-types).
+ * Which seeded VAT codes an administration can link to its VAT ledger by the code's ledger
+ * hint, and which stay unlinked (design D7a of ledger-booking-types): the sales codes to the
+ * output-VAT ledger, the purchase codes to the input-VAT ledger.
  *
  * @category Service
  * @package  OCA\Shillinq\Service\Ledger\Booking
@@ -26,14 +27,16 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Service\Ledger\Booking;
 
 /**
- * Plans the administration's own copies of the seeded sales and purchase VAT codes, each linked to a ledger.
+ * Plans the administration's own copies of the seeded VAT codes, each linked to a ledger.
  *
  * A seeded code is shared and carries no ledger (D7). For an administration it is linked
  * only when exactly one of its accounts carries the code's ledger hint as account number
  * and is marked as a VAT control account, so a chart where that number means something
  * else is left alone. A code the administration already has its own copy of is never
  * touched, so a link a bookkeeper made is never overwritten and the plan is idempotent.
- * Every code that stays unlinked is listed with the reason.
+ * Every code that stays unlinked is listed with the reason. A reverse-charge code also needs
+ * the ledger its owed VAT posts to, which no hint names, so it is always listed for a
+ * bookkeeper to link.
  *
  * @spec openspec/changes/ledger-booking-types/specs/bookkeeping-journal-entries/spec.md
  */
@@ -56,7 +59,7 @@ final class VatCodeLedgerLinks {
 		$plan  = ['link' => [], 'unlinked' => []];
 		foreach ($codes['shared'] as $code) {
 			if (self::needsLink(code: $code) === true && in_array(needle: $code['code'], haystack: $owned, strict: true) === false) {
-				$plan = self::add(plan: $plan, link: ['code' => $code, 'ledger' => self::ledgerFor(code: $code, accounts: $accounts)]);
+				$plan = self::add(plan: $plan, link: ['code' => $code, 'ledger' => self::linkFor(code: $code, accounts: $accounts)]);
 			}
 		}
 
@@ -64,21 +67,35 @@ final class VatCodeLedgerLinks {
 	}//end plan()
 
 	/**
-	 * Whether a seeded code books VAT on one ledger and has no ledger yet: a sales or a
-	 * purchase code with a rate. A reverse-charge code also needs the ledger the owed VAT
-	 * goes to, which no hint names, so it is left for a bookkeeper.
+	 * Whether a seeded code is an active sales or purchase code that books VAT and has no ledger yet.
 	 *
 	 * @param array<string,mixed> $code The VatCode object.
 	 *
 	 * @return bool
 	 */
 	private static function needsLink(array $code): bool {
-		$unset  = trim(string: (string) ($code['ledgerId'] ?? '')) === '';
-		$books  = in_array(needle: ($code['direction'] ?? ''), haystack: ['output', 'input'], strict: true) && (float) ($code['rate'] ?? 0) > 0.0;
-		$single = ($code['reverseCharge'] ?? false) !== true;
+		$unset = trim(string: (string) ($code['ledgerId'] ?? '')) === '';
+		$books = in_array(needle: $code['direction'] ?? '', haystack: ['output', 'input'], strict: true) && (float) ($code['rate'] ?? 0) > 0.0;
 
-		return $unset && $books && $single && ($code['active'] ?? true) !== false;
+		return $unset && $books && ($code['active'] ?? true) !== false;
 	}//end needsLink()
+
+	/**
+	 * The ledger a code links to, or the reason it stays unlinked. A reverse-charge code also
+	 * needs the ledger its owed VAT posts to, which no hint names, so it is never linked here.
+	 *
+	 * @param array<string,mixed>       $code     The VatCode object.
+	 * @param list<array<string,mixed>> $accounts The administration's accounts.
+	 *
+	 * @return array{0: string, 1: string} The identity (empty when unlinked) and the reason.
+	 */
+	private static function linkFor(array $code, array $accounts): array {
+		if (($code['reverseCharge'] ?? false) === true) {
+			return ['', 'a reverse-charge code also needs the ledger its owed VAT posts to, which a bookkeeper links'];
+		}
+
+		return self::ledgerFor(code: $code, accounts: $accounts);
+	}//end linkFor()
 
 	/**
 	 * The ledger identity a code's hint names, or the reason there is none.
@@ -95,30 +112,30 @@ final class VatCodeLedgerLinks {
 		}
 
 		$isLedger = static fn (array $account): bool => self::isVatLedger(account: $account, hint: $hint);
-
-		return self::onlyLedger(matching: array_values(array: array_filter(array: $accounts, callback: $isLedger)), hint: $hint);
-	}//end ledgerFor()
-
-	/**
-	 * The identity of the one matching VAT ledger, or why there is none.
-	 *
-	 * @param list<array<string,mixed>> $matching The VAT ledgers carrying the hint.
-	 * @param string                    $hint     The ledger hint.
-	 *
-	 * @return array{0: string, 1: string} The identity (empty when unlinked) and the reason.
-	 */
-	private static function onlyLedger(array $matching, string $hint): array {
+		$matching = array_values(array: array_filter(array: $accounts, callback: $isLedger));
 		if (count(value: $matching) === 1) {
 			$identity = (string) ($matching[0]['id'] ?? ($matching[0]['uuid'] ?? ''));
 			return [$identity, 'the VAT ledger has no identity'];
 		}
 
+		return ['', self::noLedger(matching: $matching, hint: $hint)];
+	}//end ledgerFor()
+
+	/**
+	 * Why no single VAT ledger carries a hint.
+	 *
+	 * @param list<array<string,mixed>> $matching The VAT ledgers carrying the hint (none, or more than one).
+	 * @param string                    $hint     The ledger hint.
+	 *
+	 * @return string
+	 */
+	private static function noLedger(array $matching, string $hint): string {
 		if ($matching === []) {
-			return ['', sprintf('no VAT ledger carries account number %s', $hint)];
+			return sprintf('no VAT ledger carries account number %s', $hint);
 		}
 
-		return ['', sprintf('more than one VAT ledger carries account number %s', $hint)];
-	}//end onlyLedger()
+		return sprintf('more than one VAT ledger carries account number %s', $hint);
+	}//end noLedger()
 
 	/**
 	 * Whether an account carries the hint and is a VAT control account.
