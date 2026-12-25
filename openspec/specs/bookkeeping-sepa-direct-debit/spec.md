@@ -115,6 +115,8 @@ Schema.org annotation: `schema:PaymentMethod` or `schema:FinancialProduct`.
 - **WHEN** a new collection is scheduled
 - **THEN** the system MUST auto-set `sequenceType: RCUR`.
 
+@e2e exclude covered by tests/Unit/Service/Receivables/DirectDebitBatchServiceTest.php::testAMandateUsedByAnEarlierCollectionIsCollectedAsRecurring (phpunit)
+
 #### Scenario: One-off mandate allows only one collection
 
 - **GIVEN** a mandate with `type: oneoff` and one collection already in `succeeded` state
@@ -418,11 +420,15 @@ collection is rejected.
 
 #### Scenario: A successful collection pays the invoice
 
+@e2e exclude covered by tests/Unit/Lifecycle/Action/DirectDebitCollectionOutcomeActionsTest.php::testASucceededCollectionPaysItsInvoice (phpunit)
+
 - GIVEN a submitted collection of EUR 500.00 for invoice F-2026-118
 - WHEN the collection is marked succeeded
 - THEN invoice F-2026-118 shows paid
 
 #### Scenario: A rejected collection keeps the invoice open
+
+@e2e exclude covered by tests/Unit/Lifecycle/Action/DirectDebitCollectionOutcomeActionsTest.php::testARejectedCollectionKeepsItsReasonCode (phpunit)
 
 - GIVEN a submitted collection for invoice F-2026-119
 - WHEN it is rejected with reason AM04

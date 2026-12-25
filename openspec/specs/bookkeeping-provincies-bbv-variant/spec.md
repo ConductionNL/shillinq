@@ -62,6 +62,8 @@ containing:
   - Spent: €600,000
   - Remaining: €200,000 (20% — Green status)
 
+@e2e exclude covered by tests/Unit/Service/BbvProgrammeBudgetCalculatorTest.php::testKpiScenarioFromTheSpecProducesTheSpecsNumbers (phpunit)
+
 exclusion carried over from this spec's own file, unaffected by this delta)
 
 #### Scenario: Overspend triggers red status
@@ -71,6 +73,8 @@ exclusion carried over from this spec's own file, unaffected by this delta)
 - **WHEN** dashboard is rendered
 - **THEN** status MUST be 🔴 Red (50k overspend); Remaining field MUST
   display as negative (-€50,000).
+
+@e2e exclude covered by tests/Unit/Service/BbvProgrammeBudgetCalculatorTest.php::testOverspendScenarioFromTheSpecIsRedAndNegative (phpunit)
 
 
 ### Requirement: REQ-BBC-002 — Dashboard filters SHALL support programme, fiscal year, and compliance status

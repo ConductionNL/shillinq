@@ -230,10 +230,12 @@ class PaymentRunController extends Controller {
 		try {
 			$result = $this->proposalService->propose(
 				administrationId: $criteria->administrationId,
-				dueOnOrBefore: $criteria->dueOnOrBefore,
-				debtorAccountIban: $criteria->debtorIban,
-				executionDate: $criteria->executionDate,
-				lineDates: $this->lineDates()
+				terms: [
+					'dueOnOrBefore' => $criteria->dueOnOrBefore,
+					'debtorAccountIban' => $criteria->debtorIban,
+					'executionDate' => $criteria->executionDate,
+					'lineDates' => $this->lineDates(),
+				]
 			);
 		} catch (\Throwable $e) {
 			$this->logger->error('PaymentRunController: proposal failed', ['exception' => $e->getMessage()]);

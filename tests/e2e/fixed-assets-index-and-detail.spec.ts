@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -11,6 +11,7 @@
  * @spec openspec/specs/bookkeeping-fixed-assets-depreciation/spec.md#REQ-FA-010
  *
  * @e2e bookkeeping-fixed-assets-depreciation::asset-index-lists-fixed-assets
+ * @e2e bookkeeping-fixed-assets-depreciation::asset-detail-shows-depreciation-history
  */
 
 import type { APIRequestContext } from '@playwright/test'
@@ -139,6 +140,22 @@ test.describe('the Fixed Assets pages', () => {
 		await expect(page.locator('[id$="currentBookValue-value"]')).toContainText(
 			/24[.,]?000/,
 		)
+		// Asset details, method and life, cost and accumulated charge on the page.
+		await expect(page.locator('[id$="assetCategory-value"]')).toContainText(
+			'machinery',
+		)
+		await expect(page.locator('[id$="acquisitionCost-value"]')).toContainText(
+			/36[.,]?000/,
+		)
+		await expect(page.locator('[id$="acquisitionDate-value"]')).toContainText(
+			/2024|Jan 1/,
+		)
+		await expect(page.locator('[id$="depreciationMethod-value"]')).toContainText(
+			'linear',
+		)
+		await expect(page.locator('[id$="usefulLifeMonths-value"]')).toContainText(
+			'36',
+		)
 		await page.getByRole('tab', { name: /Depreciation schedule/i }).click()
 
 		for (const y of years) {
@@ -150,6 +167,15 @@ test.describe('the Fixed Assets pages', () => {
 			await expect(row).toContainText(String(y.charge))
 			await expect(row).toContainText(String(y.accumulated))
 			await expect(row).toContainText('completed')
+		}
+		for (const header of [
+			'Charge (EUR)',
+			'Accumulated (EUR)',
+			'Book value (EUR)',
+		]) {
+			await expect(
+				page.getByRole('columnheader', { name: header }).first(),
+			).toBeVisible()
 		}
 	})
 })

@@ -1,0 +1,991 @@
+{
+  "info": {
+    "name": "shillinq-api-success-paths-56",
+    "description": "Unknown-id and missing-parameter depth on twenty read and delete routes: the stable error code or message each answers, for CBS submissions, VAT returns, administrations, AR invoice down payments, BADO protocol aggregation, dunning ladders, innovatiebox, reporting downloads, SBR filings and relations.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "admin_user",
+      "value": "admin"
+    },
+    {
+      "key": "admin_password",
+      "value": "admin"
+    }
+  ],
+  "item": [
+    {
+      "name": "DELETE /api/cbs-submissions/{id}: 404 cbs-submission-not-found",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/cbs-submissions/zz-unknown-id",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('404 error', function () { pm.response.to.have.status(404); var j = pm.response.json(); pm.expect(j.error).to.eql('cbs-submission-not-found'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /api/cbs-submissions/{id}: 404 CBS submission not found",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/cbs-submissions/zz-unknown-id",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('404 message', function () { pm.response.to.have.status(404); var j = pm.response.json(); pm.expect(j.message).to.eql('CBS submission not found'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "DELETE /api/vat-returns/{id}: 404 VAT return not found",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/vat-returns/zz-unknown-id",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('404 error', function () { pm.response.to.have.status(404); var j = pm.response.json(); pm.expect(j.error).to.eql('VAT return not found'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /api/vat-returns/{id}: 404 VAT return not found",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/vat-returns/zz-unknown-id",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('404 error', function () { pm.response.to.have.status(404); var j = pm.response.json(); pm.expect(j.error).to.eql('VAT return not found'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /api/vat-returns/{id}/checks: 404 VAT return not found",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/vat-returns/zz-unknown-id/checks",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('404 error', function () { pm.response.to.have.status(404); var j = pm.response.json(); pm.expect(j.error).to.eql('VAT return not found'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /api/accountant/administrations/{id}/handover-pack: 404 Administration not found",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/accountant/administrations/zz-unknown-id/handover-pack",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('404 error', function () { pm.response.to.have.status(404); var j = pm.response.json(); pm.expect(j.error).to.eql('Administration not found'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /api/administrations/{id}/export: 404 Administration not found",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/administrations/zz-unknown-id/export",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('404 error', function () { pm.response.to.have.status(404); var j = pm.response.json(); pm.expect(j.error).to.eql('Administration not found'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /api/administrations/{id}/export-scope: 404 Administration not found",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/administrations/zz-unknown-id/export-scope",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('404 error', function () { pm.response.to.have.status(404); var j = pm.response.json(); pm.expect(j.error).to.eql('Administration not found'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /api/administrations/{id}/writable: 404 Administration not found",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/administrations/zz-unknown-id/writable",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('404 error', function () { pm.response.to.have.status(404); var j = pm.response.json(); pm.expect(j.error).to.eql('Administration not found'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "POST /api/administrations/{id}/seed-template: 404 Administration not found",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/administrations/zz-unknown-id/seed-template",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('404 error', function () { pm.response.to.have.status(404); var j = pm.response.json(); pm.expect(j.error).to.eql('Administration not found'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /api/ar-invoices/{id}/down-payments: 404 Invoice not found",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/ar-invoices/zz-unknown-id/down-payments",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('404 message', function () { pm.response.to.have.status(404); var j = pm.response.json(); pm.expect(j.message).to.eql('Invoice not found'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "POST /api/ar-invoices/{id}/down-payment-deductions: 404 Invoice not found",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/ar-invoices/zz-unknown-id/down-payment-deductions",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('404 message', function () { pm.response.to.have.status(404); var j = pm.response.json(); pm.expect(j.message).to.eql('Invoice not found'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /api/bado/controleprotocol/aggregation: 400 protocol_id is required",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/bado/controleprotocol/aggregation",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('400 error', function () { pm.response.to.have.status(400); var j = pm.response.json(); pm.expect(j.error).to.eql('protocol_id is required'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /api/bado/controleprotocol/accountantsdossier: 400 protocol_id is required",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/bado/controleprotocol/accountantsdossier",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('400 error', function () { pm.response.to.have.status(400); var j = pm.response.json(); pm.expect(j.error).to.eql('protocol_id is required'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /api/dunning/ladders/{id}/stages: 404 Ladder not found",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/dunning/ladders/zz-unknown-id/stages",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('404 error', function () { pm.response.to.have.status(404); var j = pm.response.json(); pm.expect(j.error).to.eql('Ladder not found'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /api/innovatiebox/aggregation: 400 administration_id is required",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/innovatiebox/aggregation",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('400 error', function () { pm.response.to.have.status(400); var j = pm.response.json(); pm.expect(j.error).to.eql('administration_id is required'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /api/reporting/download/{id}: 404 not-found",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/reporting/download/zz-unknown-id",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('404 error', function () { pm.response.to.have.status(404); var j = pm.response.json(); pm.expect(j.error).to.eql('not-found'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /api/sbr-filings/{id}/xbrl: 404 Filing not found",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/sbr-filings/zz-unknown-id/xbrl",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('404 error', function () { pm.response.to.have.status(404); var j = pm.response.json(); pm.expect(j.error).to.eql('Filing not found'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /api/relations/{id}/both-sides: 404 Not found",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/relations/zz-unknown-id/both-sides",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('404 error', function () { pm.response.to.have.status(404); var j = pm.response.json(); pm.expect(j.error).to.eql('Not found'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /api/cbcr/returns/{id}/checks: 404 Not found",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/cbcr/returns/zz-unknown-id/checks",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('404 error', function () { pm.response.to.have.status(404); var j = pm.response.json(); pm.expect(j.error).to.eql('Not found'); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

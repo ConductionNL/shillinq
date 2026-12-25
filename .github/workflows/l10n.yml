@@ -6,6 +6,7 @@ on:
     paths:
       - 'l10n/**'
       - 'src/**'
+      - 'widget/src/**'
       - 'lib/**'
       - 'templates/**'
       - 'appinfo/**'
@@ -19,6 +20,7 @@ on:
     paths:
       - 'l10n/**'
       - 'src/**'
+      - 'widget/src/**'
       - 'lib/**'
       - 'templates/**'
       - 'appinfo/**'

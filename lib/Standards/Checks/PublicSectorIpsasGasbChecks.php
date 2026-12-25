@@ -242,18 +242,6 @@ final class PublicSectorIpsasGasbChecks implements CheckProvider, SeedsObjects {
 	];
 
 	/**
-	 * The GASB 84 four fiduciary fund types.
-	 *
-	 * @var array<int, string>
-	 */
-	private const GASB84_FUND_TYPES = [
-		'pensionTrust',
-		'investmentTrust',
-		'privatePurposeTrust',
-		'custodial',
-	];
-
-	/**
 	 * Per-object-type, per-rule predicates for the public-sector IPSAS / GASB rules.
 	 *
 	 * @return array<string, array<string, callable>>
@@ -261,22 +249,19 @@ final class PublicSectorIpsasGasbChecks implements CheckProvider, SeedsObjects {
 	public static function checks(): array {
 		return [
 			'PublicSectorStatement' => [
-				...self::ipsasPresentationAndMeasurementChecks(),
-				...self::ipsasRevenueLeaseAndGroupChecks(),
-				...self::gasbReportingModelChecks(),
-				...self::gasbLeaseAndBudgetChecks(),
+				...self::ipsasChecks(),
+				...self::gasbChecks(),
 			],
 		];
 
 	}//end checks()
 
 	/**
-	 * The IPSAS presentation, measurement and impairment predicates, keyed by rule id, in registry
-	 * order.
+	 * The IPSAS predicates, keyed by rule id, in registry order.
 	 *
 	 * @return array<string, callable>
 	 */
-	private static function ipsasPresentationAndMeasurementChecks(): array {
+	private static function ipsasChecks(): array {
 		return [
 			// ===== IPSAS — IPSASB accrual framework. =====
 			'ipsas-1-21-complete-set' => self::ipsas121CompleteSet(...),
@@ -287,18 +272,6 @@ final class PublicSectorIpsasGasbChecks implements CheckProvider, SeedsObjects {
 			'ipsas-21-52-recognise-impairment' => self::ipsas2152RecogniseImpairment(...),
 			'ipsas-21-54-loss-in-surplus-deficit' => self::ipsas2154LossInSurplusDeficit(...),
 			'ipsas-23-44-condition-creates-liability' => self::ipsas2344ConditionCreatesLiability(...),
-		];
-
-	}//end ipsasPresentationAndMeasurementChecks()
-
-	/**
-	 * The IPSAS non-exchange revenue, budget, group, benefit, instrument and lease predicates, keyed by rule id, in registry
-	 * order.
-	 *
-	 * @return array<string, callable>
-	 */
-	private static function ipsasRevenueLeaseAndGroupChecks(): array {
-		return [
 			'ipsas-23-59-tax-on-taxable-event' => self::ipsas2359TaxOnTaxableEvent(...),
 			'ipsas-24-14-budget-comparison' => self::ipsas2414BudgetComparison(...),
 			'ipsas-35-40-eliminate-intragroup' => self::ipsas3540EliminateIntragroup(...),
@@ -309,15 +282,14 @@ final class PublicSectorIpsasGasbChecks implements CheckProvider, SeedsObjects {
 			'ipsas-47-36-taxes-on-taxable-event' => self::ipsas4736TaxesOnTaxableEvent(...),
 		];
 
-	}//end ipsasRevenueLeaseAndGroupChecks()
+	}//end ipsasChecks()
 
 	/**
-	 * The GASB reporting-model, fund-balance and fiduciary-fund predicates, keyed by rule id, in registry
-	 * order.
+	 * The GASB predicates, keyed by rule id, in registry order.
 	 *
 	 * @return array<string, callable>
 	 */
-	private static function gasbReportingModelChecks(): array {
+	private static function gasbChecks(): array {
 		return [
 			// ===== GASB — US state and local governments. =====
 			'gasb-34-dual-reporting-model' => self::gasb34DualReportingModel(...),
@@ -327,18 +299,6 @@ final class PublicSectorIpsasGasbChecks implements CheckProvider, SeedsObjects {
 			'gasb-34-major-fund-criteria' => self::gasb34MajorFundCriteria(...),
 			'gasb-54-five-classifications' => self::gasb54FiveClassifications(...),
 			'gasb-84-four-fund-types' => self::gasb84FourFundTypes(...),
-		];
-
-	}//end gasbReportingModelChecks()
-
-	/**
-	 * The GASB lease, subscription and budgetary-comparison predicates, keyed by rule id, in registry
-	 * order.
-	 *
-	 * @return array<string, callable>
-	 */
-	private static function gasbLeaseAndBudgetChecks(): array {
-		return [
 			'gasb-87-single-lease-model' => self::gasb87SingleLeaseModel(...),
 			'gasb-87-lessee-recognition' => self::gasb87LesseeRecognition(...),
 			'gasb-87-short-term-exception' => self::gasb87ShortTermException(...),
@@ -347,7 +307,7 @@ final class PublicSectorIpsasGasbChecks implements CheckProvider, SeedsObjects {
 			'gasb-103-budgetary-comparison-rsi' => self::gasb103BudgetaryComparisonRsi(...),
 		];
 
-	}//end gasbLeaseAndBudgetChecks()
+	}//end gasbChecks()
 
 	/**
 	 * IPSAS 1.21: a complete set comprises the statement of financial
@@ -361,9 +321,9 @@ final class PublicSectorIpsasGasbChecks implements CheckProvider, SeedsObjects {
 	 * @return bool
 	 */
 	private static function ipsas121CompleteSet(array $o): bool {
-		return self::frameworkNot($o, 'ipsas')
-			|| (self::hasAll($o, 'components', self::IPSAS_COMPONENTS)
-			&& (self::isFalse($o, 'budgetMadePublic') || self::contains($o, 'components', 'budgetComparison')));
+		return PublicSectorRows::frameworkNot($o, 'ipsas')
+			|| (PublicSectorRows::hasAll($o, 'components', self::IPSAS_COMPONENTS)
+			&& (CheckFields::isFalse($o, 'budgetMadePublic') || PublicSectorRows::contains($o, 'components', 'budgetComparison')));
 
 	}//end ipsas121CompleteSet()
 
@@ -376,8 +336,8 @@ final class PublicSectorIpsasGasbChecks implements CheckProvider, SeedsObjects {
 	 * @return bool
 	 */
 	private static function ipsas218ClassifyActivities(array $o): bool {
-		return self::frameworkNot($o, 'ipsas')
-			|| self::hasAll($o, 'cashFlowActivities', self::CASH_FLOW_ACTIVITIES);
+		return PublicSectorRows::frameworkNot($o, 'ipsas')
+			|| PublicSectorRows::hasAll($o, 'cashFlowActivities', self::CASH_FLOW_ACTIVITIES);
 
 	}//end ipsas218ClassifyActivities()
 
@@ -391,8 +351,8 @@ final class PublicSectorIpsasGasbChecks implements CheckProvider, SeedsObjects {
 	 * @return bool
 	 */
 	private static function ipsas1215LowerCostNrv(array $o): bool {
-		return self::frameworkNot($o, 'ipsas')
-			|| self::inventoriesValuedLowerOf($o, 'netRealizableValue', ['ordinary']);
+		return PublicSectorRows::frameworkNot($o, 'ipsas')
+			|| IpsasConditions::inventoriesValuedLowerOf($o, 'netRealizableValue', ['ordinary']);
 
 	}//end ipsas1215LowerCostNrv()
 
@@ -405,8 +365,8 @@ final class PublicSectorIpsasGasbChecks implements CheckProvider, SeedsObjects {
 	 * @return bool
 	 */
 	private static function ipsas1217DistributionReplacementCost(array $o): bool {
-		return self::frameworkNot($o, 'ipsas')
-			|| self::inventoriesValuedLowerOf($o, 'currentReplacementCost', ['distribution']);
+		return PublicSectorRows::frameworkNot($o, 'ipsas')
+			|| IpsasConditions::inventoriesValuedLowerOf($o, 'currentReplacementCost', ['distribution']);
 
 	}//end ipsas1217DistributionReplacementCost()
 
@@ -419,8 +379,8 @@ final class PublicSectorIpsasGasbChecks implements CheckProvider, SeedsObjects {
 	 * @return bool
 	 */
 	private static function ipsas1935NoContingentLiability(array $o): bool {
-		return self::frameworkNot($o, 'ipsas')
-			|| self::noneRecognized($o, 'contingentLiabilities');
+		return PublicSectorRows::frameworkNot($o, 'ipsas')
+			|| IpsasConditions::noneRecognized($o, 'contingentLiabilities');
 
 	}//end ipsas1935NoContingentLiability()
 
@@ -434,8 +394,8 @@ final class PublicSectorIpsasGasbChecks implements CheckProvider, SeedsObjects {
 	 * @return bool
 	 */
 	private static function ipsas2152RecogniseImpairment(array $o): bool {
-		return self::frameworkNot($o, 'ipsas')
-			|| self::impairmentsMeasured($o);
+		return PublicSectorRows::frameworkNot($o, 'ipsas')
+			|| IpsasConditions::impairmentsMeasured($o);
 
 	}//end ipsas2152RecogniseImpairment()
 
@@ -449,8 +409,8 @@ final class PublicSectorIpsasGasbChecks implements CheckProvider, SeedsObjects {
 	 * @return bool
 	 */
 	private static function ipsas2154LossInSurplusDeficit(array $o): bool {
-		return self::frameworkNot($o, 'ipsas')
-			|| self::impairmentLossDestinationValid($o);
+		return PublicSectorRows::frameworkNot($o, 'ipsas')
+			|| IpsasConditions::impairmentLossDestinationValid($o);
 
 	}//end ipsas2154LossInSurplusDeficit()
 
@@ -463,8 +423,8 @@ final class PublicSectorIpsasGasbChecks implements CheckProvider, SeedsObjects {
 	 * @return bool
 	 */
 	private static function ipsas2344ConditionCreatesLiability(array $o): bool {
-		return self::frameworkNot($o, 'ipsas')
-			|| self::nonExchangeConditionsSplit($o);
+		return PublicSectorRows::frameworkNot($o, 'ipsas')
+			|| IpsasConditions::nonExchangeConditionsSplit($o);
 
 	}//end ipsas2344ConditionCreatesLiability()
 
@@ -476,8 +436,8 @@ final class PublicSectorIpsasGasbChecks implements CheckProvider, SeedsObjects {
 	 * @return bool
 	 */
 	private static function ipsas2359TaxOnTaxableEvent(array $o): bool {
-		return self::frameworkNot($o, 'ipsas')
-			|| self::taxAssetsOnTaxableEvent($o);
+		return PublicSectorRows::frameworkNot($o, 'ipsas')
+			|| IpsasConditions::taxAssetsOnTaxableEvent($o);
 
 	}//end ipsas2359TaxOnTaxableEvent()
 
@@ -490,8 +450,8 @@ final class PublicSectorIpsasGasbChecks implements CheckProvider, SeedsObjects {
 	 * @return bool
 	 */
 	private static function ipsas2414BudgetComparison(array $o): bool {
-		return self::frameworkNot($o, 'ipsas')
-			|| self::budgetComparisonComplete($o);
+		return PublicSectorRows::frameworkNot($o, 'ipsas')
+			|| IpsasConditions::budgetComparisonComplete($o);
 
 	}//end ipsas2414BudgetComparison()
 
@@ -505,8 +465,8 @@ final class PublicSectorIpsasGasbChecks implements CheckProvider, SeedsObjects {
 	 * @return bool
 	 */
 	private static function ipsas3540EliminateIntragroup(array $o): bool {
-		return self::frameworkNot($o, 'ipsas')
-			|| self::intragroupEliminated($o);
+		return PublicSectorRows::frameworkNot($o, 'ipsas')
+			|| IpsasConditions::intragroupEliminated($o);
 
 	}//end ipsas3540EliminateIntragroup()
 
@@ -519,8 +479,8 @@ final class PublicSectorIpsasGasbChecks implements CheckProvider, SeedsObjects {
 	 * @return bool
 	 */
 	private static function ipsas3911ShortTermBenefits(array $o): bool {
-		return self::frameworkNot($o, 'ipsas')
-			|| self::shortTermBenefitsUndiscounted($o);
+		return PublicSectorRows::frameworkNot($o, 'ipsas')
+			|| IpsasConditions::shortTermBenefitsUndiscounted($o);
 
 	}//end ipsas3911ShortTermBenefits()
 
@@ -533,8 +493,8 @@ final class PublicSectorIpsasGasbChecks implements CheckProvider, SeedsObjects {
 	 * @return bool
 	 */
 	private static function ipsas4110RecogniseOnBecomingParty(array $o): bool {
-		return self::frameworkNot($o, 'ipsas')
-			|| self::financialInstrumentsRecognizedOnParty($o);
+		return PublicSectorRows::frameworkNot($o, 'ipsas')
+			|| IpsasConditions::financialInstrumentsRecognizedOnParty($o);
 
 	}//end ipsas4110RecogniseOnBecomingParty()
 
@@ -547,8 +507,8 @@ final class PublicSectorIpsasGasbChecks implements CheckProvider, SeedsObjects {
 	 * @return bool
 	 */
 	private static function ipsas4323RightOfUseModel(array $o): bool {
-		return self::frameworkNot($o, 'ipsas')
-			|| self::leasesHaveRouAndLiability($o);
+		return PublicSectorRows::frameworkNot($o, 'ipsas')
+			|| IpsasConditions::leasesHaveRouAndLiability($o);
 
 	}//end ipsas4323RightOfUseModel()
 
@@ -561,8 +521,8 @@ final class PublicSectorIpsasGasbChecks implements CheckProvider, SeedsObjects {
 	 * @return bool
 	 */
 	private static function ipsas4327LeaseLiabilityPv(array $o): bool {
-		return self::frameworkNot($o, 'ipsas')
-			|| self::leaseLiabilitiesAtPresentValue($o);
+		return PublicSectorRows::frameworkNot($o, 'ipsas')
+			|| IpsasConditions::leaseLiabilitiesAtPresentValue($o);
 
 	}//end ipsas4327LeaseLiabilityPv()
 
@@ -575,8 +535,8 @@ final class PublicSectorIpsasGasbChecks implements CheckProvider, SeedsObjects {
 	 * @return bool
 	 */
 	private static function ipsas4736TaxesOnTaxableEvent(array $o): bool {
-		return self::frameworkNot($o, 'ipsas')
-			|| self::taxAssetsOnTaxableEvent($o);
+		return PublicSectorRows::frameworkNot($o, 'ipsas')
+			|| IpsasConditions::taxAssetsOnTaxableEvent($o);
 
 	}//end ipsas4736TaxesOnTaxableEvent()
 
@@ -589,8 +549,8 @@ final class PublicSectorIpsasGasbChecks implements CheckProvider, SeedsObjects {
 	 * @return bool
 	 */
 	private static function gasb34DualReportingModel(array $o): bool {
-		return self::frameworkNot($o, 'gasb')
-			|| (self::isTrue($o, 'governmentWideStatements') && self::isTrue($o, 'fundStatements'));
+		return PublicSectorRows::frameworkNot($o, 'gasb')
+			|| (CheckFields::isTrue($o, 'governmentWideStatements') && CheckFields::isTrue($o, 'fundStatements'));
 
 	}//end gasb34DualReportingModel()
 
@@ -604,11 +564,11 @@ final class PublicSectorIpsasGasbChecks implements CheckProvider, SeedsObjects {
 	 * @return bool
 	 */
 	private static function gasb34GovwideEconomicResources(array $o): bool {
-		return self::frameworkNot($o, 'gasb')
-			|| (self::equalsField($o, 'govWideMeasurementFocus', 'economicResources')
-			&& self::equalsField($o, 'govWideBasis', 'accrual')
-			&& self::contains($o, 'govWideColumns', 'governmental')
-			&& self::contains($o, 'govWideColumns', 'businessType'));
+		return PublicSectorRows::frameworkNot($o, 'gasb')
+			|| (StatementFields::equalsField($o, 'govWideMeasurementFocus', 'economicResources')
+			&& StatementFields::equalsField($o, 'govWideBasis', 'accrual')
+			&& PublicSectorRows::contains($o, 'govWideColumns', 'governmental')
+			&& PublicSectorRows::contains($o, 'govWideColumns', 'businessType'));
 
 	}//end gasb34GovwideEconomicResources()
 
@@ -621,8 +581,8 @@ final class PublicSectorIpsasGasbChecks implements CheckProvider, SeedsObjects {
 	 * @return bool
 	 */
 	private static function gasb34MdaRequiredRsi(array $o): bool {
-		return self::frameworkNot($o, 'gasb')
-			|| (self::isTrue($o, 'mdaPresent') && self::equalsField($o, 'mdaPlacement', 'precedes'));
+		return PublicSectorRows::frameworkNot($o, 'gasb')
+			|| (CheckFields::isTrue($o, 'mdaPresent') && StatementFields::equalsField($o, 'mdaPlacement', 'precedes'));
 
 	}//end gasb34MdaRequiredRsi()
 
@@ -635,9 +595,9 @@ final class PublicSectorIpsasGasbChecks implements CheckProvider, SeedsObjects {
 	 * @return bool
 	 */
 	private static function gasb34ModifiedAccrualGovfunds(array $o): bool {
-		return self::frameworkNot($o, 'gasb')
-			|| (self::equalsField($o, 'govFundsMeasurementFocus', 'currentFinancialResources')
-			&& self::equalsField($o, 'govFundsBasis', 'modifiedAccrual'));
+		return PublicSectorRows::frameworkNot($o, 'gasb')
+			|| (StatementFields::equalsField($o, 'govFundsMeasurementFocus', 'currentFinancialResources')
+			&& StatementFields::equalsField($o, 'govFundsBasis', 'modifiedAccrual'));
 
 	}//end gasb34ModifiedAccrualGovfunds()
 
@@ -651,8 +611,8 @@ final class PublicSectorIpsasGasbChecks implements CheckProvider, SeedsObjects {
 	 * @return bool
 	 */
 	private static function gasb34MajorFundCriteria(array $o): bool {
-		return self::frameworkNot($o, 'gasb')
-			|| self::majorFundFlagsConsistent($o);
+		return PublicSectorRows::frameworkNot($o, 'gasb')
+			|| GasbConditions::majorFundFlagsConsistent($o);
 
 	}//end gasb34MajorFundCriteria()
 
@@ -665,8 +625,8 @@ final class PublicSectorIpsasGasbChecks implements CheckProvider, SeedsObjects {
 	 * @return bool
 	 */
 	private static function gasb54FiveClassifications(array $o): bool {
-		return self::frameworkNot($o, 'gasb')
-			|| self::hasAll($o, 'fundBalanceClassifications', self::GASB54_CLASSIFICATIONS);
+		return PublicSectorRows::frameworkNot($o, 'gasb')
+			|| PublicSectorRows::hasAll($o, 'fundBalanceClassifications', self::GASB54_CLASSIFICATIONS);
 
 	}//end gasb54FiveClassifications()
 
@@ -678,8 +638,8 @@ final class PublicSectorIpsasGasbChecks implements CheckProvider, SeedsObjects {
 	 * @return bool
 	 */
 	private static function gasb84FourFundTypes(array $o): bool {
-		return self::frameworkNot($o, 'gasb')
-			|| self::fiduciaryFundTypesValid($o);
+		return PublicSectorRows::frameworkNot($o, 'gasb')
+			|| GasbConditions::fiduciaryFundTypesValid($o);
 
 	}//end gasb84FourFundTypes()
 
@@ -692,8 +652,8 @@ final class PublicSectorIpsasGasbChecks implements CheckProvider, SeedsObjects {
 	 * @return bool
 	 */
 	private static function gasb87SingleLeaseModel(array $o): bool {
-		return self::frameworkNot($o, 'gasb')
-			|| self::singleLeaseModel($o);
+		return PublicSectorRows::frameworkNot($o, 'gasb')
+			|| GasbConditions::singleLeaseModel($o);
 
 	}//end gasb87SingleLeaseModel()
 
@@ -707,8 +667,8 @@ final class PublicSectorIpsasGasbChecks implements CheckProvider, SeedsObjects {
 	 * @return bool
 	 */
 	private static function gasb87LesseeRecognition(array $o): bool {
-		return self::frameworkNot($o, 'gasb')
-			|| self::gasbLessRecognition($o, 'leases');
+		return PublicSectorRows::frameworkNot($o, 'gasb')
+			|| GasbConditions::gasbLessRecognition($o, 'leases');
 
 	}//end gasb87LesseeRecognition()
 
@@ -721,8 +681,8 @@ final class PublicSectorIpsasGasbChecks implements CheckProvider, SeedsObjects {
 	 * @return bool
 	 */
 	private static function gasb87ShortTermException(array $o): bool {
-		return self::frameworkNot($o, 'gasb')
-			|| self::shortTermExceptionApplied($o, 'leases');
+		return PublicSectorRows::frameworkNot($o, 'gasb')
+			|| GasbConditions::shortTermExceptionApplied($o, 'leases');
 
 	}//end gasb87ShortTermException()
 
@@ -736,8 +696,8 @@ final class PublicSectorIpsasGasbChecks implements CheckProvider, SeedsObjects {
 	 * @return bool
 	 */
 	private static function gasb96SbitaRecognition(array $o): bool {
-		return self::frameworkNot($o, 'gasb')
-			|| self::gasbLessRecognition($o, 'sbitas');
+		return PublicSectorRows::frameworkNot($o, 'gasb')
+			|| GasbConditions::gasbLessRecognition($o, 'sbitas');
 
 	}//end gasb96SbitaRecognition()
 
@@ -750,8 +710,8 @@ final class PublicSectorIpsasGasbChecks implements CheckProvider, SeedsObjects {
 	 * @return bool
 	 */
 	private static function gasb96ShortTermException(array $o): bool {
-		return self::frameworkNot($o, 'gasb')
-			|| self::shortTermExceptionApplied($o, 'sbitas');
+		return PublicSectorRows::frameworkNot($o, 'gasb')
+			|| GasbConditions::shortTermExceptionApplied($o, 'sbitas');
 
 	}//end gasb96ShortTermException()
 
@@ -764,8 +724,8 @@ final class PublicSectorIpsasGasbChecks implements CheckProvider, SeedsObjects {
 	 * @return bool
 	 */
 	private static function gasb103BudgetaryComparisonRsi(array $o): bool {
-		return self::frameworkNot($o, 'gasb')
-			|| self::budgetaryComparisonRsi($o);
+		return PublicSectorRows::frameworkNot($o, 'gasb')
+			|| GasbConditions::budgetaryComparisonRsi($o);
 
 	}//end gasb103BudgetaryComparisonRsi()
 
@@ -795,755 +755,4 @@ final class PublicSectorIpsasGasbChecks implements CheckProvider, SeedsObjects {
 	}//end seedObjects()
 
 	// ===================== private helpers =====================
-
-	/**
-	 * A non-empty scalar value is present under $key.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 * @param string $key The field name.
-	 *
-	 * @return bool
-	 */
-	private static function present(array $o, string $key): bool {
-		return array_key_exists($key, $o) === true && trim((string)$o[$key]) !== '';
-	}//end present()
-
-	/**
-	 * The string value under $key equals $value (case-insensitive, trimmed).
-	 *
-	 * @param array<string, mixed> $o The object.
-	 * @param string $key The field name.
-	 * @param string $value The expected value.
-	 *
-	 * @return bool
-	 */
-	private static function equalsField(array $o, string $key, string $value): bool {
-		return self::present($o, $key) === true
-			&& strcasecmp(trim((string)$o[$key]), $value) === 0;
-
-	}//end equalsField()
-
-	/**
-	 * The statement's framework is NOT $framework (case-insensitive) — used to scope a
-	 * framework-specific rule out of a statement prepared under another framework.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 * @param string $framework The framework key to exclude (e.g. 'ipsas').
-	 *
-	 * @return bool
-	 */
-	private static function frameworkNot(array $o, string $framework): bool {
-		return self::present($o, 'framework') === true
-			&& strcasecmp(trim((string)$o['framework']), $framework) !== 0;
-
-	}//end frameworkNot()
-
-	/**
-	 * The field under $key is a boolean (or boolean-like) value at all.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 * @param string $key The field name.
-	 *
-	 * @return bool
-	 */
-	private static function isBool(array $o, string $key): bool {
-		return array_key_exists($key, $o) === true
-			&& (is_bool($o[$key]) === true || in_array($o[$key], [0, 1, '0', '1', 'true', 'false'], true) === true);
-
-	}//end isBool()
-
-	/**
-	 * The boolean field under $key is explicitly true.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 * @param string $key The field name.
-	 *
-	 * @return bool
-	 */
-	private static function isTrue(array $o, string $key): bool {
-		return self::isBool($o, $key) === true
-			&& in_array($o[$key], [true, 1, '1', 'true'], true) === true;
-
-	}//end isTrue()
-
-	/**
-	 * The boolean field under $key is explicitly false.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 * @param string $key The field name.
-	 *
-	 * @return bool
-	 */
-	private static function isFalse(array $o, string $key): bool {
-		return self::isBool($o, $key) === true
-			&& in_array($o[$key], [false, 0, '0', 'false'], true) === true;
-
-	}//end isFalse()
-
-	/**
-	 * The list field under $key contains $value (case-insensitive scalar membership).
-	 *
-	 * @param array<string, mixed> $o The object.
-	 * @param string $key The list field name.
-	 * @param string $value The value to find.
-	 *
-	 * @return bool
-	 */
-	private static function contains(array $o, string $key, string $value): bool {
-		$list = ($o[$key] ?? null);
-		if (is_array($list) === false) {
-			return false;
-		}
-
-		foreach ($list as $item) {
-			if (is_array($item) === false && strcasecmp(trim((string)$item), $value) === 0) {
-				return true;
-			}
-		}
-
-		return false;
-	}//end contains()
-
-	/**
-	 * The list field under $key contains every value in $required (each present).
-	 *
-	 * @param array<string, mixed> $o The object.
-	 * @param string $key The list field name.
-	 * @param array<int, string> $required The values that must all be present.
-	 *
-	 * @return bool
-	 */
-	private static function hasAll(array $o, string $key, array $required): bool {
-		foreach ($required as $value) {
-			if (self::contains($o, $key, $value) === false) {
-				return false;
-			}
-		}
-
-		return true;
-	}//end hasAll()
-
-	/**
-	 * The numeric value under $key (0.0 when absent / non-numeric).
-	 *
-	 * @param array<string, mixed> $row The row.
-	 * @param string $key The field name.
-	 *
-	 * @return float
-	 */
-	private static function num(array $row, string $key): float {
-		return is_numeric($row[$key] ?? null) === true ? (float)$row[$key] : 0.0;
-	}//end num()
-
-	/**
-	 * A list field under $key is a non-empty list of row arrays; returns it (or null).
-	 *
-	 * @param array<string, mixed> $o The object.
-	 * @param string $key The list field name.
-	 *
-	 * @return array<int, array<string, mixed>>|null
-	 */
-	private static function rows(array $o, string $key): ?array {
-		$list = ($o[$key] ?? null);
-		if (is_array($list) === false || $list === []) {
-			return null;
-		}
-
-		foreach ($list as $row) {
-			if (is_array($row) === false) {
-				return null;
-			}
-		}
-
-		return array_values($list);
-	}//end rows()
-
-	/**
-	 * Every inventory row in one of $categories is carried at the lower of its cost and
-	 * the $compareKey value (NRV or current replacement cost), at cent precision. Rows
-	 * in other categories are ignored. Requires at least one matching row.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 * @param string $compareKey The second measurement field to compare cost against.
-	 * @param array<int, string> $categories The inventory categories this rule governs.
-	 *
-	 * @return bool
-	 */
-	private static function inventoriesValuedLowerOf(array $o, string $compareKey, array $categories): bool {
-		$rows = self::rows($o, 'inventories');
-		if ($rows === null) {
-			return false;
-		}
-
-		$matched = 0;
-		foreach ($rows as $row) {
-			$category = strtolower(trim((string)($row['category'] ?? '')));
-			if (in_array($category, array_map('strtolower', $categories), true) === false) {
-				continue;
-			}
-
-			$matched++;
-			$lower = min(self::num($row, 'cost'), self::num($row, $compareKey));
-			if (abs(self::num($row, 'carryingAmount') - $lower) >= 0.005) {
-				return false;
-			}
-		}
-
-		return $matched > 0;
-	}//end inventoriesValuedLowerOf()
-
-	/**
-	 * Every row in the list under $key is NOT recognized (recognized flag explicitly
-	 * false). Requires at least one row.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 * @param string $key The list field name.
-	 *
-	 * @return bool
-	 */
-	private static function noneRecognized(array $o, string $key): bool {
-		$rows = self::rows($o, $key);
-		if ($rows === null) {
-			return false;
-		}
-
-		foreach ($rows as $row) {
-			if (self::isFalse($row, 'recognized') === false) {
-				return false;
-			}
-		}
-
-		return true;
-	}//end noneRecognized()
-
-	/**
-	 * Every impairment row reduces the carrying amount to the recoverable service amount
-	 * and records the loss as the difference (carryingBefore - recoverable), at cent
-	 * precision. Requires at least one row.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function impairmentsMeasured(array $o): bool {
-		$rows = self::rows($o, 'impairments');
-		if ($rows === null) {
-			return false;
-		}
-
-		foreach ($rows as $row) {
-			$before = self::num($row, 'carryingAmountBefore');
-			$recoverable = self::num($row, 'recoverableServiceAmount');
-			if (abs(self::num($row, 'carryingAmount') - $recoverable) >= 0.005) {
-				return false;
-			}
-
-			if (abs(self::num($row, 'impairmentLoss') - ($before - $recoverable)) >= 0.005) {
-				return false;
-			}
-		}
-
-		return true;
-	}//end impairmentsMeasured()
-
-	/**
-	 * Every impairment loss is recognized in surplus or deficit, unless the asset is
-	 * carried at a revalued amount (then it may hit the revaluation surplus). Requires
-	 * at least one row.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function impairmentLossDestinationValid(array $o): bool {
-		$rows = self::rows($o, 'impairments');
-		if ($rows === null) {
-			return false;
-		}
-
-		foreach ($rows as $row) {
-			if (self::isTrue($row, 'revalued') === true) {
-				if (self::present($row, 'recognizedIn') === false) {
-					return false;
-				}
-
-				continue;
-			}
-
-			if (strcasecmp(trim((string)($row['recognizedIn'] ?? '')), 'surplusOrDeficit') !== 0) {
-				return false;
-			}
-		}
-
-		return true;
-	}//end impairmentLossDestinationValid()
-
-	/**
-	 * Every non-exchange revenue row splits correctly: when it carries a condition a
-	 * liability portion is recognized and liability + revenue equals the inflow amount;
-	 * without a condition the full amount is revenue and no liability arises. Cent
-	 * precision; requires at least one row.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function nonExchangeConditionsSplit(array $o): bool {
-		$rows = self::rows($o, 'nonExchangeRevenues');
-		if ($rows === null) {
-			return false;
-		}
-
-		foreach ($rows as $row) {
-			$amount = self::num($row, 'amount');
-			$liability = self::num($row, 'liabilityRecognized');
-			$revenue = self::num($row, 'revenueRecognized');
-			if (abs(($liability + $revenue) - $amount) >= 0.005) {
-				return false;
-			}
-
-			if (self::isTrue($row, 'hasCondition') === true) {
-				if ($liability <= 0.0) {
-					return false;
-				}
-			} elseif ($liability !== 0.0) {
-				return false;
-			}
-		}
-
-		return true;
-	}//end nonExchangeConditionsSplit()
-
-	/**
-	 * Every tax-asset row is recognized only when its taxable event has occurred.
-	 * Requires at least one row.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function taxAssetsOnTaxableEvent(array $o): bool {
-		$rows = self::rows($o, 'taxAssets');
-		if ($rows === null) {
-			return false;
-		}
-
-		foreach ($rows as $row) {
-			if (self::isTrue($row, 'taxableEventOccurred') === false) {
-				return false;
-			}
-		}
-
-		return true;
-	}//end taxAssetsOnTaxableEvent()
-
-	/**
-	 * The budget comparison carries original + final budget and actuals as numbers on a
-	 * comparable basis, with a non-empty material-difference explanation.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function budgetComparisonComplete(array $o): bool {
-		$bc = ($o['budgetComparison'] ?? null);
-		if (is_array($bc) === false) {
-			return false;
-		}
-
-		if (is_numeric($bc['originalBudget'] ?? null) === false
-			|| is_numeric($bc['finalBudget'] ?? null) === false
-			|| is_numeric($bc['actualAmount'] ?? null) === false
-		) {
-			return false;
-		}
-
-		return strcasecmp(trim((string)($bc['basis'] ?? '')), 'comparable') === 0
-			&& trim((string)($bc['materialDifferenceNote'] ?? '')) !== '';
-
-	}//end budgetComparisonComplete()
-
-	/**
-	 * A consolidated statement eliminates the controlling entity's investment plus the
-	 * intragroup balances and transactions (all three elimination types present); a
-	 * non-consolidated statement is vacuously compliant.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function intragroupEliminated(array $o): bool {
-		if (self::isTrue($o, 'consolidated') === false) {
-			return true;
-		}
-
-		$rows = self::rows($o, 'intragroupEliminations');
-		if ($rows === null) {
-			return false;
-		}
-
-		$types = [];
-		foreach ($rows as $row) {
-			$types[strtolower(trim((string)($row['type'] ?? '')))] = true;
-		}
-
-		foreach (['investment', 'intragroupbalance', 'intragrouptransaction'] as $required) {
-			if (array_key_exists($required, $types) === false) {
-				return false;
-			}
-		}
-
-		return true;
-	}//end intragroupEliminated()
-
-	/**
-	 * Every short-term employee-benefit row is recognized at the undiscounted amount as
-	 * both a liability and an expense (liability == expense == undiscounted) for service
-	 * rendered, and is not discounted. Cent precision; requires at least one row.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function shortTermBenefitsUndiscounted(array $o): bool {
-		$rows = self::rows($o, 'shortTermEmployeeBenefits');
-		if ($rows === null) {
-			return false;
-		}
-
-		foreach ($rows as $row) {
-			if (self::isFalse($row, 'discounted') === false
-				|| self::isTrue($row, 'serviceRendered') === false
-			) {
-				return false;
-			}
-
-			$undiscounted = self::num($row, 'undiscountedAmount');
-			if (abs(self::num($row, 'liabilityRecognized') - $undiscounted) >= 0.005
-				|| abs(self::num($row, 'expenseRecognized') - $undiscounted) >= 0.005
-			) {
-				return false;
-			}
-		}
-
-		return true;
-	}//end shortTermBenefitsUndiscounted()
-
-	/**
-	 * Every financial-instrument row is recognized exactly when the entity is party to
-	 * the contract (recognized flag tracks the partyToContract flag). Requires at least
-	 * one row.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function financialInstrumentsRecognizedOnParty(array $o): bool {
-		$rows = self::rows($o, 'financialInstruments');
-		if ($rows === null) {
-			return false;
-		}
-
-		foreach ($rows as $row) {
-			if (self::isBool($row, 'partyToContract') === false
-				|| self::isBool($row, 'recognized') === false
-			) {
-				return false;
-			}
-
-			if (self::isTrue($row, 'partyToContract') !== self::isTrue($row, 'recognized')) {
-				return false;
-			}
-		}
-
-		return true;
-	}//end financialInstrumentsRecognizedOnParty()
-
-	/**
-	 * Every non-short-term lease row recognizes both a right-of-use asset and a lease
-	 * liability (both positive numbers); short-term leases are exempt. Requires at least
-	 * one row.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function leasesHaveRouAndLiability(array $o): bool {
-		$rows = self::rows($o, 'leases');
-		if ($rows === null) {
-			return false;
-		}
-
-		foreach ($rows as $row) {
-			if (self::isShortTerm($row) === true) {
-				continue;
-			}
-
-			if (self::num($row, 'rightOfUseAsset') <= 0.0 || self::num($row, 'leaseLiability') <= 0.0) {
-				return false;
-			}
-		}
-
-		return true;
-	}//end leasesHaveRouAndLiability()
-
-	/**
-	 * Every non-short-term lease's liability equals the present value of its level annual
-	 * payments discounted at its rate, within a one-currency-unit tolerance. Short-term
-	 * leases are exempt. Requires at least one row.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function leaseLiabilitiesAtPresentValue(array $o): bool {
-		$rows = self::rows($o, 'leases');
-		if ($rows === null) {
-			return false;
-		}
-
-		foreach ($rows as $row) {
-			if (self::isShortTerm($row) === true) {
-				continue;
-			}
-
-			$expected = self::presentValueAnnuity(
-				self::num($row, 'annualPayment'),
-				self::num($row, 'discountRate'),
-				(int)self::num($row, 'termYears')
-			);
-			if ($expected === null || abs(self::num($row, 'leaseLiability') - $expected) > 1.0) {
-				return false;
-			}
-		}
-
-		return true;
-	}//end leaseLiabilitiesAtPresentValue()
-
-	/**
-	 * Every fund's declared major flag is internally consistent with the GASB 34 test:
-	 * the general fund is always major; any other fund is major iff its element is at
-	 * least 10% of its category total AND at least 5% of the combined total. Requires
-	 * at least one fund row.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function majorFundFlagsConsistent(array $o): bool {
-		$rows = self::rows($o, 'funds');
-		if ($rows === null) {
-			return false;
-		}
-
-		foreach ($rows as $row) {
-			if (self::isTrue($row, 'isGeneralFund') === true) {
-				if (self::isTrue($row, 'major') === false) {
-					return false;
-				}
-
-				continue;
-			}
-
-			$shouldBeMajor = (self::num($row, 'categoryPercent') >= 10.0
-				&& self::num($row, 'combinedPercent') >= 5.0);
-			if (self::isTrue($row, 'major') !== $shouldBeMajor) {
-				return false;
-			}
-		}
-
-		return true;
-	}//end majorFundFlagsConsistent()
-
-	/**
-	 * Fiduciary funds are reported under the four GASB 84 fund types: every fiduciary
-	 * fund row carries one of the allowed types and all four types are represented.
-	 * Requires at least one row.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function fiduciaryFundTypesValid(array $o): bool {
-		$rows = self::rows($o, 'fiduciaryFunds');
-		if ($rows === null) {
-			return false;
-		}
-
-		$allowed = array_map('strtolower', self::GASB84_FUND_TYPES);
-		$seen = [];
-		foreach ($rows as $row) {
-			$type = strtolower(trim((string)($row['fundType'] ?? '')));
-			if (in_array($type, $allowed, true) === false) {
-				return false;
-			}
-
-			$seen[$type] = true;
-		}
-
-		return count($seen) === count($allowed);
-	}//end fiduciaryFundTypesValid()
-
-	/**
-	 * Every lease row is on the single (financing) lease model — no operating-vs-capital
-	 * distinction. Requires at least one lease row.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function singleLeaseModel(array $o): bool {
-		$rows = self::rows($o, 'leases');
-		if ($rows === null) {
-			return false;
-		}
-
-		foreach ($rows as $row) {
-			if (self::isTrue($row, 'singleModel') === false) {
-				return false;
-			}
-		}
-
-		return true;
-	}//end singleLeaseModel()
-
-	/**
-	 * Every non-short-term lease ('leases') / SBITA ('sbitas') row recognizes a liability
-	 * at present value and an intangible right-of-use asset; short-term ones are exempt.
-	 * The liability field differs per list (leaseLiability vs subscriptionLiability).
-	 * Requires at least one row.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 * @param string $key The list field name ('leases' or 'sbitas').
-	 *
-	 * @return bool
-	 */
-	private static function gasbLessRecognition(array $o, string $key): bool {
-		$rows = self::rows($o, $key);
-		if ($rows === null) {
-			return false;
-		}
-
-		$liabilityKey = ($key === 'sbitas') ? 'subscriptionLiability' : 'leaseLiability';
-
-		foreach ($rows as $row) {
-			if (self::isShortTerm($row) === true) {
-				continue;
-			}
-
-			$expected = self::presentValueAnnuity(
-				self::num($row, 'annualPayment'),
-				self::num($row, 'discountRate'),
-				(int)self::num($row, 'termYears')
-			);
-			if ($expected === null || abs(self::num($row, $liabilityKey) - $expected) > 1.0) {
-				return false;
-			}
-
-			if (self::num($row, 'rightOfUseAsset') <= 0.0
-				|| self::isTrue($row, 'intangibleRouAsset') === false
-			) {
-				return false;
-			}
-		}
-
-		return true;
-	}//end gasbLessRecognition()
-
-	/**
-	 * Every short-term row in the list under $key (max possible term of 12 months or
-	 * less) is excluded from recognition: no liability/asset is capitalised and it is
-	 * flagged short-term. Long-term rows are ignored. The exception is satisfied even
-	 * when no short-term row exists (vacuously). The liability field differs per list.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 * @param string $key The list field name ('leases' or 'sbitas').
-	 *
-	 * @return bool
-	 */
-	private static function shortTermExceptionApplied(array $o, string $key): bool {
-		$rows = self::rows($o, $key);
-		if ($rows === null) {
-			return false;
-		}
-
-		$liabilityKey = ($key === 'sbitas') ? 'subscriptionLiability' : 'leaseLiability';
-
-		foreach ($rows as $row) {
-			if (self::isShortTerm($row) === false) {
-				continue;
-			}
-
-			if (self::num($row, $liabilityKey) !== 0.0 || self::num($row, 'rightOfUseAsset') !== 0.0) {
-				return false;
-			}
-		}
-
-		return true;
-	}//end shortTermExceptionApplied()
-
-	/**
-	 * The budgetary comparison is presented as RSI with at least two variance columns and
-	 * a non-empty significant-variance note.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function budgetaryComparisonRsi(array $o): bool {
-		$bc = ($o['budgetaryComparison'] ?? null);
-		if (is_array($bc) === false) {
-			return false;
-		}
-
-		$columns = ($bc['varianceColumns'] ?? null);
-		if (is_array($columns) === false || count($columns) < 2) {
-			return false;
-		}
-
-		return self::isTrue($bc, 'presentedAsRsi') === true
-			&& trim((string)($bc['significantVarianceNote'] ?? '')) !== '';
-
-	}//end budgetaryComparisonRsi()
-
-	/**
-	 * A lease/SBITA row is short-term: it carries a maximum possible term of 12 months or
-	 * less, or is explicitly flagged short-term.
-	 *
-	 * @param array<string, mixed> $row The lease / SBITA row.
-	 *
-	 * @return bool
-	 */
-	private static function isShortTerm(array $row): bool {
-		if (self::isTrue($row, 'shortTerm') === true) {
-			return true;
-		}
-
-		return is_numeric($row['maxTermMonths'] ?? null) === true
-			&& (float)$row['maxTermMonths'] <= 12.0;
-
-	}//end isShortTerm()
-
-	/**
-	 * Present value of an ordinary annuity of $payment per period for $periods periods at
-	 * the per-period rate $rate. Returns null when the inputs are not a usable annuity
-	 * (non-positive payment or periods). A zero rate yields payment * periods.
-	 *
-	 * @param float $payment The level payment per period.
-	 * @param float $rate The per-period discount rate (e.g. 0.05).
-	 * @param int $periods The number of periods.
-	 *
-	 * @return float|null
-	 */
-	private static function presentValueAnnuity(float $payment, float $rate, int $periods): ?float {
-		if ($payment <= 0.0 || $periods <= 0) {
-			return null;
-		}
-
-		if ($rate === 0.0) {
-			return $payment * $periods;
-		}
-
-		return $payment * ((1.0 - (1.0 / ((1.0 + $rate) ** $periods))) / $rate);
-	}//end presentValueAnnuity()
 }//end class

@@ -86,8 +86,7 @@ class LedgerSampling {
 		$drawn = $this->drawer->draw(
 			protocolId: $protocolId,
 			population: $population,
-			size: (int)($request['size'] ?? 0),
-			seed: $seedValue,
+			selection: ['size' => (int)($request['size'] ?? 0), 'seed' => $seedValue],
 			description: $description
 		);
 
@@ -109,6 +108,23 @@ class LedgerSampling {
 			return [];
 		}
 
+		$refs = (new LedgerActuals())->postingMonths(transactions: $this->postedTransactions(administrationId: $administrationId, year: $year));
+		if ($refs === []) {
+			return [];
+		}
+
+		return $this->linesOn(refs: $refs, accountPrefix: $accountPrefix);
+	}//end postedLines()
+
+	/**
+	 * The posted transactions of an administration in one year.
+	 *
+	 * @param string $administrationId The administration.
+	 * @param string $year             The four-digit posting year.
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private function postedTransactions(string $administrationId, string $year): array {
 		$posted = [];
 		$filters = ['administrationId' => $administrationId, 'state' => 'posted'];
 		foreach ($this->records->records(schema: 'GLTransaction', filters: $filters) as $transaction) {
@@ -120,11 +136,18 @@ class LedgerSampling {
 			}
 		}
 
-		$refs = (new LedgerActuals())->postingMonths(transactions: $posted);
-		if ($refs === []) {
-			return [];
-		}
+		return $posted;
+	}//end postedTransactions()
 
+	/**
+	 * The ledger lines of the given transactions whose account starts with a prefix.
+	 *
+	 * @param array<string, mixed> $refs          The posting months keyed by transaction id.
+	 * @param string               $accountPrefix '' for every account, else the start of the account number.
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private function linesOn(array $refs, string $accountPrefix): array {
 		$lines = [];
 		foreach ($this->records->records(schema: 'GLLine', filters: []) as $line) {
 			if (isset($refs[(string)($line['transactionId'] ?? '')]) === true
@@ -135,5 +158,5 @@ class LedgerSampling {
 		}
 
 		return $lines;
-	}//end postedLines()
+	}//end linesOn()
 }//end class

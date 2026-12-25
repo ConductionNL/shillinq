@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -93,6 +93,9 @@ test.describe('shillinq — bookkeeping-vpb-corporate-tax quarterly statement SP
 		await expect(page.getByTestId('admin-section-vpb')).toBeVisible({
 			timeout: 30_000,
 		})
+		await expect(
+			page.getByTestId('admin-section-vpb').getByText('Deadline reminders'),
+		).toBeVisible()
 		await expect(
 			page.getByLabel('Reminder days before a deadline'),
 		).toBeVisible()

@@ -37,9 +37,9 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Lifecycle;
 
+use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\BudgetBlockerInterface;
 use OCP\IAppConfig;
-use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -54,13 +54,13 @@ class BudgetBlocker implements BudgetBlockerInterface {
 	/**
 	 * Construct the guard with DI dependencies.
 	 *
-	 * @param ContainerInterface $container DI container for lazy ObjectService resolution.
+	 * @param ObjectServiceInterface $objectService OpenRegister's object service, injected per ADR-083.
 	 * @param IAppConfig $appConfig App config for register slug resolution.
 	 * @param LoggerInterface $logger Logger for fail-closed diagnostics.
 	 * @param MandateEnforcer $mandate Mandate resolver for override-mandate detection.
 	 */
 	public function __construct(
-		private readonly ContainerInterface $container,
+		private readonly ObjectServiceInterface $objectService,
 		private readonly IAppConfig $appConfig,
 		private readonly LoggerInterface $logger,
 		private readonly MandateEnforcer $mandate,
@@ -357,6 +357,6 @@ class BudgetBlocker implements BudgetBlockerInterface {
 	 * @return RegisterRecordFinder The finder.
 	 */
 	private function records(): RegisterRecordFinder {
-		return new RegisterRecordFinder(container: $this->container, appConfig: $this->appConfig);
+		return new RegisterRecordFinder(objectService: $this->objectService, appConfig: $this->appConfig);
 	}//end records()
 }//end class

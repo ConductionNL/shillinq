@@ -21,15 +21,13 @@
 //   registered as a `kind:"page"` custom component so the manifest router
 //   still owns the URL → component mapping.
 
-import ArDownPaymentPanel from './components/ar-invoice/ArDownPaymentPanel.vue'
+import { lazyComponent } from '@conduction/nextcloud-vue'
 // add-invoice-pdf-export-with-ubl-peppol-support (REQ-EINV-007): the Send
 // e-invoice action + delivery-status indicator on the manifest-driven
 // ARInvoiceDetail page. Resolved as the page's `actionsComponent` (ADR-036 —
 // any registry kind is eligible for slot/actions resolution, only page
 // dispatch itself requires kind:"page"), mounted into CnDetailPage's actions
 // header slot with `{ object, objectId, schema, objectType, store }`.
-import AREInvoiceActions from './components/ar-invoice/AREInvoiceActions.vue'
-import BankingCashflowOverview from './components/banking-cashflow/BankingCashflowOverview.vue'
 // bookkeeping-provincies-bbv-variant (#866/#862, REQ-BBL-001): the
 // Budget-to-Programme Linker's three declared filter facets. The page stays a
 // built-in `type:"index"` — this is a SLOT component, mounted into
@@ -39,14 +37,12 @@ import BankingCashflowOverview from './components/banking-cashflow/BankingCashfl
 // fetched the right rows and offered no way to narrow them. It writes the
 // selection into `$route.query`, which CnIndexPage's own self-fetch merges
 // into `fixedFilters` and re-fetches on — so the list stays the library's.
-import BbvLinkerFilterBar from './components/bbv-provincie/BbvLinkerFilterBar.vue'
 // nav-six-clusters: ADR-097 Decision-4 cluster landing pages, one per
 // top-level cluster (design.md §3). Each is a thin wrapper around the shared
 // ClusterOverview card grid (src/components/cluster-overview/
 // ClusterOverview.vue) — kind:"page" custom components, same mechanism
 // ReportingComplianceOverview above already uses; Reporting & Compliance
 // itself reuses that existing page rather than getting a new one.
-import BookkeepingOverview from './components/bookkeeping/BookkeepingOverview.vue'
 // budget-charts (REQ-BCH-007): the shared actual/projected/begroot
 // trend+cumulative chart, registered ONCE and consumed from TWO placements —
 // BudgetGrid's per-row inline chart (a direct .vue import, no registry
@@ -60,7 +56,6 @@ import BookkeepingOverview from './components/bookkeeping/BookkeepingOverview.vu
 // CnObjectSidebar.vue's `resolveWidgetComponent()`/`resolveTabComponent()`
 // and main.js's `customComponentsProp` derivation — the budget-charts
 // design.md §1b spike's own finding, recorded there in full).
-import BudgetTrendChart from './components/budget-charts/BudgetTrendChart.vue'
 // bookkeeping-waterschappen-bbv-variant slice 07 (REQ-BBVW-004): the
 // Budget Mapping detail page composes two bespoke autocomplete pickers
 // (Chart of Accounts + BBVProgramme), a live per-account allocation
@@ -73,7 +68,6 @@ import BudgetTrendChart from './components/budget-charts/BudgetTrendChart.vue'
 // legacy id (`BudgetMappingDetail`) is wired to the same component so
 // the slice-05 BBVProgrammeTable row drill-through continues to
 // resolve.
-import BudgetBBVMappingDetail from './components/BudgetBBVMapping/BudgetBBVMappingDetail.vue'
 // bookkeeping-waterschappen-bbv-variant slice 06 (REQ-BBVW-004): the
 // Budget Mapping index page wraps CnIndexPage with bespoke filter
 // chrome (search by GL account or programme code, fiscal-year +
@@ -84,13 +78,11 @@ import BudgetBBVMappingDetail from './components/BudgetBBVMapping/BudgetBBVMappi
 // component. Slice 04's manifest fragment is updated in lock-step to
 // switch the BudgetBBVMappings page from type=index to
 // type=custom + component=BudgetBBVMappingIndex.
-import BudgetBBVMappingIndex from './components/BudgetBBVMapping/BudgetBBVMappingIndex.vue'
 // platform-custom-record-types (REQ-CRT-002/003): the own records page, one
 // card per own record type an administrator chose to show. Custom because its
 // cards come from a server list (GET /api/custom-record-types), not from fixed
 // menu children; the list and detail pages themselves stay built-in
 // `index` / `detail` pages over `@route.schema`.
-import CustomRecordTypes from './components/custom-records/CustomRecordTypes.vue'
 // bookkeeping-waterschappen-bbv-variant slice 05 (REQ-BBVW-003 /
 // REQ-BBVW-005): the BBV Compliance Dashboard composes four bespoke
 // widgets — KPI counts, a four-bucket compliance pie, a YTD cumulative
@@ -101,7 +93,6 @@ import CustomRecordTypes from './components/custom-records/CustomRecordTypes.vue
 // vocabulary or the emoji status badge palette, so the page is
 // registered as a kind:"page" custom component. Slice 04 registers the
 // route + manifest entry pointing at this component id.
-import BBVComplianceDashboard from './components/Dashboard/BBVComplianceDashboard.vue'
 // financial-dashboard-graphs (ADR-049 Phase-4 dissolution): the Financial
 // overview KPI strip, the turnover / margin / billable charts and the two
 // open-invoice tables are now DECLARATIVE built-in dashboard widgets —
@@ -116,8 +107,6 @@ import BBVComplianceDashboard from './components/Dashboard/BBVComplianceDashboar
 // (realized GL lines + the 13-week CashflowWeek forecast) into one chart
 // with dimmed projection columns — a genuinely custom two-source transform
 // (nextcloud-vue#91 Wave-4) that no single declarative endpoint expresses.
-import CashflowChartWidget from './components/dashboard/financial/CashflowChartWidget.vue'
-import ClaimReceiptAccounts from './components/expenses/ClaimReceiptAccounts.vue'
 // bookkeeping-purchase-order-3way slice 04 (REQ-GRN-001 / REQ-PO3W-003):
 // the GRN capture form is a mobile-optimised multi-PO line-by-line receipt
 // flow with rejection-reason picker + delivery-photo upload, and the detail
@@ -126,12 +115,10 @@ import ClaimReceiptAccounts from './components/expenses/ClaimReceiptAccounts.vue
 // lifecycle via the server-authoritative GoodsReceiptNoteService). Neither
 // fits a built-in `index` / `detail` page type, so both are kind:"page"
 // custom components.
-import GoodsReceiptNoteForm from './components/goods-receipt-note/GoodsReceiptNoteForm.vue'
 // invoice-from-time-and-expense (issue #111): drafting form + admin list
 // + detail page are imperative because the generator combines multi-source
 // dynamic look-ups (time entries + expenses + rate card + retainer) into
 // a single editable preview, which does not fit `index` / `detail`.
-import InvoiceGenerator from './components/invoice/InvoiceGenerator.vue'
 // recurring-invoicing (REQ-RIN-008, Task 15): the create/edit modal for a
 // RecurringInvoiceProfile is a bespoke multi-line form with period-token
 // preview and an inline next-invoice projection — none of which the
@@ -146,8 +133,318 @@ import InvoiceGenerator from './components/invoice/InvoiceGenerator.vue'
 // kind:"widget" so the page can declare it in CnPageRenderer's
 // `header-actions` widget slot, which CnWidgetGrid resolves against THIS
 // registry before its built-in widget table.
-import RecurringInvoiceProfileLauncher from './components/invoice/RecurringInvoiceProfileLauncher.vue'
 import LedgerLinesGuidancePanel from './components/ledger/LedgerLinesGuidancePanel.vue'
+
+// Every component below loads with the page, widget or dialog that uses it,
+// not with the app: the entry bundle holds the registry, not the components.
+const AccountantPortalDashboard = lazyComponent(
+	() => import('./views/AccountantPortalDashboard.vue'),
+	'AccountantPortalDashboard',
+)
+const AccountingSourceReconciliation = lazyComponent(
+	() => import('./views/import/AccountingSourceReconciliation.vue'),
+	'AccountingSourceReconciliation',
+)
+const AdminInvoiceDetail = lazyComponent(
+	() => import('./views/invoice/AdminInvoiceDetail.vue'),
+	'AdminInvoiceDetail',
+)
+const AdminInvoiceList = lazyComponent(
+	() => import('./views/invoice/AdminInvoiceList.vue'),
+	'AdminInvoiceList',
+)
+const AdministrationSwitcherPage = lazyComponent(
+	() => import('./views/AdministrationSwitcherPage.vue'),
+	'AdministrationSwitcherPage',
+)
+const AfspraakDetail = lazyComponent(
+	() => import('./views/bookings/AfspraakDetail.vue'),
+	'AfspraakDetail',
+)
+const AgreePaymentPlanModal = lazyComponent(
+	() => import('./modals/AgreePaymentPlanModal.vue'),
+	'AgreePaymentPlanModal',
+)
+const ArDownPaymentPanel = lazyComponent(
+	() => import('./components/ar-invoice/ArDownPaymentPanel.vue'),
+	'ArDownPaymentPanel',
+)
+const AREInvoiceActions = lazyComponent(
+	() => import('./components/ar-invoice/AREInvoiceActions.vue'),
+	'AREInvoiceActions',
+)
+const BankImportPage = lazyComponent(
+	() => import('./components/settings/BankImportPage.vue'),
+	'BankImportPage',
+)
+const BankingCashflowOverview = lazyComponent(
+	() => import('./components/banking-cashflow/BankingCashflowOverview.vue'),
+	'BankingCashflowOverview',
+)
+const BankStatementWizard = lazyComponent(
+	() => import('./modals/BankStatementWizard.vue'),
+	'BankStatementWizard',
+)
+const BBVComplianceDashboard = lazyComponent(
+	() => import('./components/Dashboard/BBVComplianceDashboard.vue'),
+	'BBVComplianceDashboard',
+)
+const BbvLinkerFilterBar = lazyComponent(
+	() => import('./components/bbv-provincie/BbvLinkerFilterBar.vue'),
+	'BbvLinkerFilterBar',
+)
+const BillImportModal = lazyComponent(
+	() => import('./modals/BillImportModal.vue'),
+	'BillImportModal',
+)
+const BookingForm = lazyComponent(
+	() => import('./views/bookings/BookingForm.vue'),
+	'BookingForm',
+)
+const BookingsConfirmationPortal = lazyComponent(
+	() => import('./views/bookings/ConfirmationPortal.vue'),
+	'BookingsConfirmationPortal',
+)
+const BookingWidgetKeys = lazyComponent(
+	() => import('./views/BookingWidgetKeys.vue'),
+	'BookingWidgetKeys',
+)
+const BookkeepingOverview = lazyComponent(
+	() => import('./components/bookkeeping/BookkeepingOverview.vue'),
+	'BookkeepingOverview',
+)
+const BudgetBBVMappingDetail = lazyComponent(
+	() => import('./components/BudgetBBVMapping/BudgetBBVMappingDetail.vue'),
+	'BudgetBBVMappingDetail',
+)
+const BudgetBBVMappingIndex = lazyComponent(
+	() => import('./components/BudgetBBVMapping/BudgetBBVMappingIndex.vue'),
+	'BudgetBBVMappingIndex',
+)
+const BudgetGrid = lazyComponent(
+	() => import('./views/BudgetGrid.vue'),
+	'BudgetGrid',
+)
+const BudgetLineCommitments = lazyComponent(
+	() => import('./views/BudgetLineCommitments.vue'),
+	'BudgetLineCommitments',
+)
+const BudgetScenarioComparison = lazyComponent(
+	() => import('./views/BudgetScenarioComparison.vue'),
+	'BudgetScenarioComparison',
+)
+const BudgetTrendChart = lazyComponent(
+	() => import('./components/budget-charts/BudgetTrendChart.vue'),
+	'BudgetTrendChart',
+)
+const CalendarPage = lazyComponent(
+	() => import('./views/bookings/CalendarPage.vue'),
+	'CalendarPage',
+)
+const CashflowChartWidget = lazyComponent(
+	() => import('./components/dashboard/financial/CashflowChartWidget.vue'),
+	'CashflowChartWidget',
+)
+const ClaimReceiptAccounts = lazyComponent(
+	() => import('./components/expenses/ClaimReceiptAccounts.vue'),
+	'ClaimReceiptAccounts',
+)
+const CounterSalePage = lazyComponent(
+	() => import('./views/CounterSalePage.vue'),
+	'CounterSalePage',
+)
+const CountPage = lazyComponent(
+	() => import('./views/inventory/CountPage.vue'),
+	'CountPage',
+)
+const CustomRecordTypes = lazyComponent(
+	() => import('./components/custom-records/CustomRecordTypes.vue'),
+	'CustomRecordTypes',
+)
+const DeadlineCalendarSettings = lazyComponent(
+	() => import('./views/DeadlineCalendarSettings.vue'),
+	'DeadlineCalendarSettings',
+)
+const FinancialPivot = lazyComponent(
+	() => import('./components/reporting/FinancialPivot.vue'),
+	'FinancialPivot',
+)
+const FiscalYearActionModal = lazyComponent(
+	() => import('./modals/FiscalYearActionModal.vue'),
+	'FiscalYearActionModal',
+)
+const FlowDetailSidebar = lazyComponent(
+	() => import('./views/flows/FlowDetailSidebar.vue'),
+	'FlowDetailSidebar',
+)
+const GeneratedReportsIndex = lazyComponent(
+	() => import('./components/reporting/GeneratedReportsIndex.vue'),
+	'GeneratedReportsIndex',
+)
+const GoodsReceiptNoteForm = lazyComponent(
+	() => import('./components/goods-receipt-note/GoodsReceiptNoteForm.vue'),
+	'GoodsReceiptNoteForm',
+)
+const ImportWizard = lazyComponent(
+	() => import('./views/import/ImportWizard.vue'),
+	'ImportWizard',
+)
+const InvoiceGenerator = lazyComponent(
+	() => import('./components/invoice/InvoiceGenerator.vue'),
+	'InvoiceGenerator',
+)
+const InvoiceLayoutPreview = lazyComponent(
+	() => import('./components/sales/InvoiceLayoutPreview.vue'),
+	'InvoiceLayoutPreview',
+)
+const InvoiceQuickDraftModal = lazyComponent(
+	() => import('./modals/InvoiceQuickDraftModal.vue'),
+	'InvoiceQuickDraftModal',
+)
+const MobileHome = lazyComponent(
+	() => import('./views/mobile/MobileHome.vue'),
+	'MobileHome',
+)
+const MobileInvoice = lazyComponent(
+	() => import('./views/mobile/MobileInvoice.vue'),
+	'MobileInvoice',
+)
+const MobileReceipt = lazyComponent(
+	() => import('./views/mobile/MobileReceipt.vue'),
+	'MobileReceipt',
+)
+const MobileScannerHome = lazyComponent(
+	() => import('./views/inventory/MobileScannerHome.vue'),
+	'MobileScannerHome',
+)
+const PaymentPlanActionModal = lazyComponent(
+	() => import('./modals/PaymentPlanActionModal.vue'),
+	'PaymentPlanActionModal',
+)
+const PaymentRunReconcileModal = lazyComponent(
+	() => import('./modals/PaymentRunReconcileModal.vue'),
+	'PaymentRunReconcileModal',
+)
+const PeriodCloseDetail = lazyComponent(
+	() => import('./components/period-close/PeriodCloseDetail.vue'),
+	'PeriodCloseDetail',
+)
+const PickPage = lazyComponent(
+	() => import('./views/inventory/PickPage.vue'),
+	'PickPage',
+)
+const ProjectBillableHoursCard = lazyComponent(
+	() => import('./components/project/ProjectBillableHoursCard.vue'),
+	'ProjectBillableHoursCard',
+)
+const PurchaseOrderDetail = lazyComponent(
+	() => import('./components/purchase-order/PurchaseOrderDetail.vue'),
+	'PurchaseOrderDetail',
+)
+const PurchaseOrderForm = lazyComponent(
+	() => import('./components/purchase-order/PurchaseOrderForm.vue'),
+	'PurchaseOrderForm',
+)
+const PurchasingOverview = lazyComponent(
+	() => import('./components/purchasing/PurchasingOverview.vue'),
+	'PurchasingOverview',
+)
+const ReceiptCapture = lazyComponent(
+	() => import('./views/ReceiptCapture.vue'),
+	'ReceiptCapture',
+)
+const ReceivePage = lazyComponent(
+	() => import('./views/inventory/ReceivePage.vue'),
+	'ReceivePage',
+)
+const RecurringInvoiceProfileLauncher = lazyComponent(
+	() => import('./components/invoice/RecurringInvoiceProfileLauncher.vue'),
+	'RecurringInvoiceProfileLauncher',
+)
+const RecurringInvoiceProfileModal = lazyComponent(
+	() => import('./modals/RecurringInvoiceProfileModal.vue'),
+	'RecurringInvoiceProfileModal',
+)
+const RelationLinkDialog = lazyComponent(
+	() => import('./modals/RelationLinkDialog.vue'),
+	'RelationLinkDialog',
+)
+const ReportingComplianceOverview = lazyComponent(
+	() => import('./components/reporting/ReportingComplianceOverview.vue'),
+	'ReportingComplianceOverview',
+)
+const SalesOverview = lazyComponent(
+	() => import('./components/sales/SalesOverview.vue'),
+	'SalesOverview',
+)
+const SegmentPnLDashboard = lazyComponent(
+	() => import('./views/bookkeeping/dimensions/SegmentPnLDashboard.vue'),
+	'SegmentPnLDashboard',
+)
+const ServiceReceiptForm = lazyComponent(
+	() => import('./components/service-receipt/ServiceReceiptForm.vue'),
+	'ServiceReceiptForm',
+)
+const SpendAnalyticsPanel = lazyComponent(
+	() => import('./components/spend-analytics/SpendAnalyticsPanel.vue'),
+	'SpendAnalyticsPanel',
+)
+const SpreadOverPeriodsModal = lazyComponent(
+	() => import('./modals/SpreadOverPeriodsModal.vue'),
+	'SpreadOverPeriodsModal',
+)
+const StandardsPolicyEditor = lazyComponent(
+	() => import('./views/settings/StandardsPolicyEditor.vue'),
+	'StandardsPolicyEditor',
+)
+const SupplierInvoiceDetail = lazyComponent(
+	() => import('./components/supplier-invoice/SupplierInvoiceDetail.vue'),
+	'SupplierInvoiceDetail',
+)
+const TakePaymentModal = lazyComponent(
+	() => import('./modals/TakePaymentModal.vue'),
+	'TakePaymentModal',
+)
+const TaxesOverview = lazyComponent(
+	() => import('./components/taxes/TaxesOverview.vue'),
+	'TaxesOverview',
+)
+const ThreeWayMatchExceptionPanel = lazyComponent(
+	() => import('./components/three-way-match/ThreeWayMatchExceptionPanel.vue'),
+	'ThreeWayMatchExceptionPanel',
+)
+const ThreeWayMatchIndex = lazyComponent(
+	() => import('./components/three-way-match/ThreeWayMatchIndex.vue'),
+	'ThreeWayMatchIndex',
+)
+const TransferPage = lazyComponent(
+	() => import('./views/inventory/TransferPage.vue'),
+	'TransferPage',
+)
+const VatReturnChecksPanel = lazyComponent(
+	() => import('./components/vat/VatReturnChecksPanel.vue'),
+	'VatReturnChecksPanel',
+)
+const VendorPerformanceDetail = lazyComponent(
+	() => import('./components/vendor-performance/VendorPerformanceDetail.vue'),
+	'VendorPerformanceDetail',
+)
+const VendorPerformanceIndex = lazyComponent(
+	() => import('./components/vendor-performance/VendorPerformanceIndex.vue'),
+	'VendorPerformanceIndex',
+)
+const WbsoChartOfAccountsView = lazyComponent(
+	() => import('./views/bookkeeping/ChartOfAccountsView.vue'),
+	'WbsoChartOfAccountsView',
+)
+const WbsoDocumentsView = lazyComponent(
+	() => import('./views/bookkeeping/DocumentsView.vue'),
+	'WbsoDocumentsView',
+)
+const WbsoTransactionsView = lazyComponent(
+	() => import('./views/bookkeeping/TransactionsView.vue'),
+	'WbsoTransactionsView',
+)
 // bookkeeping-period-close (REQ-PC-005, REQ-PC-006, REQ-PC-007 / Task 9 + 10):
 // the PeriodCloseDetail page composes the FiscalPeriod metadata header, the
 // close-task checklist (AP / AR / bank / expense claims) with inline
@@ -159,9 +456,6 @@ import LedgerLinesGuidancePanel from './components/ledger/LedgerLinesGuidancePan
 // pill renderer nor the reopen-history timeline fit the built-in
 // declarative `detail` page type — so the page is registered as a
 // kind:"page" custom component per ADR-024 / ADR-036.
-import PeriodCloseDetail from './components/period-close/PeriodCloseDetail.vue'
-import ProjectBillableHoursCard from './components/project/ProjectBillableHoursCard.vue'
-import PurchaseOrderDetail from './components/purchase-order/PurchaseOrderDetail.vue'
 // bookkeeping-purchase-order-3way slice 02 (REQ-PO3W-001): the create form
 // previews the server-determined approval chain as the line total changes
 // and POSTs the normalised payload to /api/purchase-orders; the detail
@@ -170,10 +464,6 @@ import PurchaseOrderDetail from './components/purchase-order/PurchaseOrderDetail
 // server-authoritative markSent guard. Neither view fits a
 // built-in `index` / `detail` page type, so both are kind:"page" custom
 // components.
-import PurchaseOrderForm from './components/purchase-order/PurchaseOrderForm.vue'
-import PurchasingOverview from './components/purchasing/PurchasingOverview.vue'
-import FinancialPivot from './components/reporting/FinancialPivot.vue'
-import GeneratedReportsIndex from './components/reporting/GeneratedReportsIndex.vue'
 // reporting-compliance-consolidation: the Reporting & Compliance section is
 // two custom pages. The overview renders the static ReportCatalogue
 // (lib/Reporting/ReportCatalogue.php) as category-grouped cards with a
@@ -184,28 +474,20 @@ import GeneratedReportsIndex from './components/reporting/GeneratedReportsIndex.
 // filter row that does not fit the built-in `index` page type. Both are
 // kind:"page" custom components per ADR-024 / ADR-036; the manifest
 // fragment src/manifest.d/reporting-compliance.json declares the routes.
-import ReportingComplianceOverview from './components/reporting/ReportingComplianceOverview.vue'
-import InvoiceLayoutPreview from './components/sales/InvoiceLayoutPreview.vue'
-import SalesOverview from './components/sales/SalesOverview.vue'
 // purchasing-order-dispatch-and-receipt task 4.2: three confirmation modes per line.
-import ServiceReceiptForm from './components/service-receipt/ServiceReceiptForm.vue'
 // Import bank statements lives under the Configuratie (settings) group as a
 // page that hosts BankStatementWizard — moved off the Financial overview
 // dashboard so it sits with the other one-time setup tasks. manifest fragment
 // src/manifest.d/bank-import-settings.json declares the route + menu entry.
-import BankImportPage from './components/settings/BankImportPage.vue'
 // spend-analytics-ui: the panel behind the SpendAnalytics dashboard page's
 // `widget-spend-analysis` slot — see the registry entry below for why the
 // declarative chart/stat widgets cannot render this endpoint's failure state.
-import SpendAnalyticsPanel from './components/spend-analytics/SpendAnalyticsPanel.vue'
 // bookkeeping-purchase-order-3way slice 05 (REQ-PO3W-004 / REQ-PO3W-007):
 // the supplier-invoice detail view renders the OCR-confidence indicator,
 // the Peppol/UBL provenance block and the link to the related
 // ThreeWayMatch. None of those concerns fit a built-in `detail` page
 // type (the OCR meter is a conditional bespoke block), so the view is
 // registered as a kind:"page" custom component.
-import SupplierInvoiceDetail from './components/supplier-invoice/SupplierInvoiceDetail.vue'
-import TaxesOverview from './components/taxes/TaxesOverview.vue'
 // bookkeeping-purchase-order-3way slice 08 (REQ-PO3W-005): the
 // ThreeWayMatchExceptionPanel renders the side-by-side PO ↔ GRN ↔
 // Invoice comparison, the human-readable divergence breakdown and the
@@ -214,16 +496,12 @@ import TaxesOverview from './components/taxes/TaxesOverview.vue'
 // inline resolution form fits the built-in `detail` page type, so the
 // panel is registered as a kind:"page" custom component overlaid onto
 // the ThreeWayMatchDetail manifest page slice 01 declares.
-import ThreeWayMatchExceptionPanel from './components/three-way-match/ThreeWayMatchExceptionPanel.vue'
 // bookkeeping-purchase-order-3way slice 06 (REQ-PO3W-004 / REQ-PO3W-006):
 // the three-way-match index renders per-row match-status pills and a
 // "Re-evaluate" quick-action button that calls back into the matching
 // engine endpoint. The bespoke status pill + retrigger button do not
 // fit the built-in `index` page type, so the view is registered as a
 // kind:"page" custom component.
-import ThreeWayMatchIndex from './components/three-way-match/ThreeWayMatchIndex.vue'
-import VatReturnChecksPanel from './components/vat/VatReturnChecksPanel.vue'
-import VendorPerformanceDetail from './components/vendor-performance/VendorPerformanceDetail.vue'
 // bookkeeping-purchase-order-3way slice 10 (REQ-PO3W-008 / REQ-VP-001 /
 // REQ-VP-005): the VendorPerformance index + detail render the monthly
 // scorecard with basis-point rate pills, the weighted overall score, the
@@ -231,24 +509,12 @@ import VendorPerformanceDetail from './components/vendor-performance/VendorPerfo
 // Neither view fits a built-in `index` or `detail` page type because the
 // rate pills, score colour band and trend indicator are bespoke, so both
 // are registered as kind:"page" custom components.
-import VendorPerformanceIndex from './components/vendor-performance/VendorPerformanceIndex.vue'
 // receivables-payment-plans: Agree a payment plan, and the plan page's actions.
-import AgreePaymentPlanModal from './modals/AgreePaymentPlanModal.vue'
-import BankStatementWizard from './modals/BankStatementWizard.vue'
-import BillImportModal from './modals/BillImportModal.vue'
-import FiscalYearActionModal from './modals/FiscalYearActionModal.vue'
 // ADR-049 Phase-4 dissolution: modals formerly launched by the imperative
 // FinancialDashboardActions / PaymentRunDetailActions widgets. Those action
 // ribbons are now declarative `config.headerActions[]` (type:"open-modal");
 // each modal is registered here as a kind:"modal" so the manifest action's
 // `target` resolves it. Modal-isolated under src/modals/ (hydra gate-13).
-import InvoiceQuickDraftModal from './modals/InvoiceQuickDraftModal.vue'
-import PaymentPlanActionModal from './modals/PaymentPlanActionModal.vue'
-import PaymentRunReconcileModal from './modals/PaymentRunReconcileModal.vue'
-import RecurringInvoiceProfileModal from './modals/RecurringInvoiceProfileModal.vue'
-import RelationLinkDialog from './modals/RelationLinkDialog.vue'
-import SpreadOverPeriodsModal from './modals/SpreadOverPeriodsModal.vue'
-import TakePaymentModal from './modals/TakePaymentModal.vue'
 // accountant-portal: the multi-client dashboard composes a per-card status
 // (period-close state, BTW filing + deadline, missing documents, open items
 // from PeriodCloseAssistantService) plus a per-card "Download handover pack"
@@ -258,7 +524,6 @@ import TakePaymentModal from './modals/TakePaymentModal.vue'
 // of which fits that vocabulary (mirrors the reporting-compliance-consolidation
 // precedent above). kind:"page" custom component per ADR-024 / ADR-036; the
 // manifest fragment src/manifest.d/accountant-portal.json declares the route.
-import AccountantPortalDashboard from './views/AccountantPortalDashboard.vue'
 // bookkeeping-multi-administratie (Task 13): the in-session administration
 // switcher is a custom page hosting the AdministratieSwitcher dropdown. It is
 // genuinely custom (NOT a declarative index/detail over a register) because it
@@ -266,7 +531,6 @@ import AccountantPortalDashboard from './views/AccountantPortalDashboard.vue'
 // and triggers a session-level reload — none of which is expressible in a
 // built-in page type. See AdministratieSwitcher docblock for the kind-page
 // justification per ADR-024 / ADR-036.
-import AdministrationSwitcherPage from './views/AdministrationSwitcherPage.vue'
 // bookings-pipelinq-customer-bridge slice 06 (profile-card-ui): the
 // AfspraakDetail page fans out to /api/v1/bookings/{id} which returns
 // the Appointment AND the linked pipelinq Contact + klantbeeld history
@@ -277,8 +541,6 @@ import AdministrationSwitcherPage from './views/AdministrationSwitcherPage.vue'
 // (single-object fetch from OR), so the page is registered as a
 // kind:"page" custom component with the same id (`AfspraakDetail`)
 // the manifest fragment now points at.
-import AfspraakDetail from './views/bookings/AfspraakDetail.vue'
-import BookingForm from './views/bookings/BookingForm.vue'
 // bookings-resource-calendar (#117, REQ-006/REQ-007): the multi-resource
 // CalendarView + BookingForm pages live under src/views/bookings/. They target
 // the /api/v2/calendars REST surface (Resource / Calendar / Booking schemas in
@@ -294,7 +556,6 @@ import BookingForm from './views/bookings/BookingForm.vue'
 // REQ-007 — click a free slot, fill the form, resolve a 409 conflict —
 // unreachable in the shipped app. The host restores that wiring without
 // restoring the removed `/verkoop/boekingen-kalender` nav entry.
-import CalendarPage from './views/bookings/CalendarPage.vue'
 // bookings-confirm-flow (REQ-BCF-007): the customer-facing confirmation
 // portal at /confirm/:appointmentId is an imperative Vue component — it
 // owns its own URL-parameter parsing (token + appointmentId), runs a
@@ -303,20 +564,17 @@ import CalendarPage from './views/bookings/CalendarPage.vue'
 // the customer's local timezone via Intl.DateTimeFormat. None of those
 // concerns fit any built-in index/detail/dashboard/settings page type,
 // so the portal is registered as a kind:"page" custom component.
-import BookingsConfirmationPortal from './views/bookings/ConfirmationPortal.vue'
 // bookings-self-service-widget (REQ-WSW-009): per-business widget API-key
 // admin view. The page is wired through src/manifest.d/30-bookings-self-service-widget.json
 // and gated by #[AuthorizedAdminSetting] on the WidgetSettingsController
 // — it cannot be exposed publicly via the in-app router unless the
 // server-side attribute is dropped. ADR-004 compliant.
-import BookingWidgetKeys from './views/BookingWidgetKeys.vue'
 // bookkeeping-wbso-sno-administratie (REQ-WBSO-006/002/003): the three
 // bookkeeping foundation views are imperative — the Chart of Accounts is a
 // hierarchical RGS tree (no built-in tree page type), and the Transactions /
 // Documents tables fan out to dedicated REST surfaces that filter by status,
 // type, and date range. Registered as kind:"page" custom components per
 // ADR-024 / ADR-036.
-import WbsoChartOfAccountsView from './views/bookkeeping/ChartOfAccountsView.vue'
 // bookkeeping-cost-centers-dimensions Task 14 (W6): the SegmentPnLDashboard
 // composes server-side aggregations declared on GLLine
 // (byCostCenter / byCostCenterHierarchy / byProject /
@@ -324,9 +582,6 @@ import WbsoChartOfAccountsView from './views/bookkeeping/ChartOfAccountsView.vue
 // dashboard owns segment selection, hierarchical roll-up rendering, and a
 // CSV export — none of which fit any built-in declarative page type, so
 // the page is registered as a kind:"page" custom component per ADR-024.
-import SegmentPnLDashboard from './views/bookkeeping/dimensions/SegmentPnLDashboard.vue'
-import WbsoDocumentsView from './views/bookkeeping/DocumentsView.vue'
-import WbsoTransactionsView from './views/bookkeeping/TransactionsView.vue'
 // budget-grid-view (REQ-BGV-001..009): the year-basis begroting grid —
 // verzamelpost rows (LedgerGroup tree, expandable to child groups or
 // resolved grootboek accounts), a caller-selected period range/granularity,
@@ -334,14 +589,12 @@ import WbsoTransactionsView from './views/bookkeeping/TransactionsView.vue'
 // None of that fits `index`/`detail`/`dashboard`, so it is registered as a
 // kind:"page" custom component per ADR-024 (same pattern as
 // BudgetLineCommitments/SegmentPnLDashboard above).
-import BudgetGrid from './views/BudgetGrid.vue'
 // verplichtingen-commitment-accounting Task 4 (REQ-VPL-011): the
 // BudgetLineCommitments drilldown composes the declarative
 // committedVsRealisedPerBudgetLine aggregation declared on
 // CommitmentLine into a per-budget-line report with a commitment
 // drilldown. Registered as a kind:"page" custom component per ADR-024
 // (same pattern as SegmentPnLDashboard).
-import BudgetLineCommitments from './views/BudgetLineCommitments.vue'
 // budget-scenarios (REQ-BSC-008, design.md §9): the standalone scenario
 // comparison page composes an administration/fiscal-year/scenario PICKER
 // with a bespoke base/scenario/delta table calling
@@ -349,32 +602,15 @@ import BudgetLineCommitments from './views/BudgetLineCommitments.vue'
 // (index/detail/dashboard) fit a picker-driven, non-register-bound table.
 // kind:"page" custom component; the manifest fragment
 // src/manifest.d/budget-scenarios.json declares the route.
-import BudgetScenarioComparison from './views/BudgetScenarioComparison.vue'
-import CounterSalePage from './views/CounterSalePage.vue'
 // compliance-deadline-calendar (REQ-CDC-006): per-user category toggles
 // + reminder lead times for the compliance deadline calendar. Talks to
 // the strictly current-user-scoped /api/deadline-calendar/settings
 // endpoints; registered as a kind:"page" custom component per ADR-024.
-import DeadlineCalendarSettings from './views/DeadlineCalendarSettings.vue'
-import FlowDetailSidebar from './views/flows/FlowDetailSidebar.vue'
-import ImportWizard from './views/import/ImportWizard.vue'
-import CountPage from './views/inventory/CountPage.vue'
-import MobileScannerHome from './views/inventory/MobileScannerHome.vue'
-import PickPage from './views/inventory/PickPage.vue'
-import ReceivePage from './views/inventory/ReceivePage.vue'
-import TransferPage from './views/inventory/TransferPage.vue'
-import AdminInvoiceDetail from './views/invoice/AdminInvoiceDetail.vue'
-import AdminInvoiceList from './views/invoice/AdminInvoiceList.vue'
-import MobileHome from './views/mobile/MobileHome.vue'
-import MobileInvoice from './views/mobile/MobileInvoice.vue'
-import MobileReceipt from './views/mobile/MobileReceipt.vue'
 // receipt-extraction-consume (REQ-RXC-003) — custom detail page for a single
 // Receipt record: prefills from a docudesk extraction draft with per-field
 // confidence + correction + re-request, none of which fits the built-in
 // `detail` page type. Registered kind:"page" for
 // src/manifest.d/receipt-extraction-consume.json's `type: "custom"` entry.
-import ReceiptCapture from './views/ReceiptCapture.vue'
-import StandardsPolicyEditor from './views/settings/StandardsPolicyEditor.vue'
 
 export default {
 	// --- Flows (ADR-110 Decision 4). Only the SIDEBAR is an app component;
@@ -642,4 +878,8 @@ export default {
 
 	// platform-administration-import: the six-step import wizard (REQ-AIW-002).
 	ImportWizard: { kind: 'page', component: ImportWizard },
+	AccountingSourceReconciliation: {
+		kind: 'page',
+		component: AccountingSourceReconciliation,
+	},
 }

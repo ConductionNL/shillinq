@@ -280,8 +280,8 @@ class NationalReportingTailChecks implements CheckProvider {
 	 * @return bool
 	 */
 	private static function bwArt365FixedAssetsClasses(array $o): bool {
-		return self::numericKeys($o, 'fixedAssetClasses', ['intangible', 'tangible', 'financial'])
-			&& self::sumReconciles($o, 'fixedAssetClasses', ['intangible', 'tangible', 'financial'], 'balanceSheet', 'fixedAssets');
+		return StatementFields::numericKeys($o, 'fixedAssetClasses', ['intangible', 'tangible', 'financial'])
+			&& StatementFields::sumReconciles($o, 'fixedAssetClasses', ['intangible', 'tangible', 'financial'], ['balanceSheet', 'fixedAssets']);
 
 	}//end bwArt365FixedAssetsClasses()
 
@@ -295,7 +295,7 @@ class NationalReportingTailChecks implements CheckProvider {
 	 * @return bool
 	 */
 	private static function bwArt3651Intangibles(array $o): bool {
-		return self::numericKeys($o, 'intangibleAssetClasses', ['development', 'concessions', 'goodwill', 'prepayments']);
+		return StatementFields::numericKeys($o, 'intangibleAssetClasses', ['development', 'concessions', 'goodwill', 'prepayments']);
 
 	}//end bwArt3651Intangibles()
 
@@ -309,7 +309,7 @@ class NationalReportingTailChecks implements CheckProvider {
 	 * @return bool
 	 */
 	private static function bwArt366TangibleAssets(array $o): bool {
-		return self::numericKeys($o, 'tangibleAssetClasses', ['landAndBuildings', 'plantAndMachinery', 'otherOperating', 'underConstruction']);
+		return StatementFields::numericKeys($o, 'tangibleAssetClasses', ['landAndBuildings', 'plantAndMachinery', 'otherOperating', 'underConstruction']);
 
 	}//end bwArt366TangibleAssets()
 
@@ -323,7 +323,7 @@ class NationalReportingTailChecks implements CheckProvider {
 	 * @return bool
 	 */
 	private static function bwArt367FinancialFixedAssets(array $o): bool {
-		return self::numericKeys($o, 'financialFixedAssetClasses', ['participations', 'groupReceivables', 'otherSecurities', 'otherReceivables']);
+		return StatementFields::numericKeys($o, 'financialFixedAssetClasses', ['participations', 'groupReceivables', 'otherSecurities', 'otherReceivables']);
 
 	}//end bwArt367FinancialFixedAssets()
 
@@ -337,8 +337,8 @@ class NationalReportingTailChecks implements CheckProvider {
 	 * @return bool
 	 */
 	private static function bwArt369CurrentAssets(array $o): bool {
-		return self::numericKeys($o, 'currentAssetClasses', ['inventories', 'receivables', 'securities', 'cash'])
-			&& self::sumReconciles($o, 'currentAssetClasses', ['inventories', 'receivables', 'securities', 'cash'], 'balanceSheet', 'currentAssets');
+		return StatementFields::numericKeys($o, 'currentAssetClasses', ['inventories', 'receivables', 'securities', 'cash'])
+			&& StatementFields::sumReconciles($o, 'currentAssetClasses', ['inventories', 'receivables', 'securities', 'cash'], ['balanceSheet', 'currentAssets']);
 
 	}//end bwArt369CurrentAssets()
 
@@ -352,8 +352,8 @@ class NationalReportingTailChecks implements CheckProvider {
 	 * @return bool
 	 */
 	private static function bwArt373EquityComponents(array $o): bool {
-		return self::numericKeys($o, 'equityComponents', ['issuedCapital', 'sharePremium', 'revaluationReserve', 'statutoryReserves', 'retainedResult'])
-			&& self::sumReconciles($o, 'equityComponents', ['issuedCapital', 'sharePremium', 'revaluationReserve', 'statutoryReserves', 'retainedResult'], 'balanceSheet', 'equity');
+		return StatementFields::numericKeys($o, 'equityComponents', ['issuedCapital', 'sharePremium', 'revaluationReserve', 'statutoryReserves', 'retainedResult'])
+			&& StatementFields::sumReconciles($o, 'equityComponents', ['issuedCapital', 'sharePremium', 'revaluationReserve', 'statutoryReserves', 'retainedResult'], ['balanceSheet', 'equity']);
 
 	}//end bwArt373EquityComponents()
 
@@ -368,7 +368,7 @@ class NationalReportingTailChecks implements CheckProvider {
 	 * @return bool
 	 */
 	private static function bwArt375DebtsMaturity(array $o): bool {
-		return self::debtsMaturityValid($o);
+		return NationalReportingConditions::debtsMaturityValid($o);
 
 	}//end bwArt375DebtsMaturity()
 
@@ -381,7 +381,7 @@ class NationalReportingTailChecks implements CheckProvider {
 	 * @return bool
 	 */
 	private static function rj210DevelopmentLegalReserve(array $o): bool {
-		return self::developmentLegalReserveValid($o);
+		return NationalReportingConditions::developmentLegalReserveValid($o);
 
 	}//end rj210DevelopmentLegalReserve()
 
@@ -394,7 +394,7 @@ class NationalReportingTailChecks implements CheckProvider {
 	 * @return bool
 	 */
 	private static function rj210IntangibleMaxLife(array $o): bool {
-		return self::intangibleLifeWithin($o, 20);
+		return NationalReportingConditions::intangibleLifeWithin($o, 20);
 
 	}//end rj210IntangibleMaxLife()
 
@@ -407,7 +407,7 @@ class NationalReportingTailChecks implements CheckProvider {
 	 * @return bool
 	 */
 	private static function rgsSbrFiling(array $o): bool {
-		return self::sbrFilingValid($o);
+		return NationalReportingConditions::sbrFilingValid($o);
 
 	}//end rgsSbrFiling()
 
@@ -420,7 +420,7 @@ class NationalReportingTailChecks implements CheckProvider {
 	 * @return bool
 	 */
 	private static function hgb266SmallAbridgedBalance(array $o): bool {
-		return self::abridgedBalanceAllowed($o);
+		return NationalReportingConditions::abridgedBalanceAllowed($o);
 
 	}//end hgb266SmallAbridgedBalance()
 
@@ -434,7 +434,7 @@ class NationalReportingTailChecks implements CheckProvider {
 	 * @return bool
 	 */
 	private static function hgb268EquityDetail(array $o): bool {
-		return self::numericKeys($o, 'equityComponentsHgb', ['subscribedCapital', 'capitalReserve', 'revenueReserves', 'retainedEarnings', 'netIncomeForYear']);
+		return StatementFields::numericKeys($o, 'equityComponentsHgb', ['subscribedCapital', 'capitalReserve', 'revenueReserves', 'retainedEarnings', 'netIncomeForYear']);
 
 	}//end hgb268EquityDetail()
 
@@ -449,7 +449,7 @@ class NationalReportingTailChecks implements CheckProvider {
 	 * @return bool
 	 */
 	private static function hgb275Gesamtkostenverfahren(array $o): bool {
-		return self::pnlMethodBreakdownValid($o, 'categorical', 'pnlNatureBreakdown', ['materialExpense', 'personnelExpense', 'depreciation', 'inventoryChange', 'ownWorkCapitalised']);
+		return NationalReportingConditions::pnlMethodBreakdownValid($o, 'categorical', 'pnlNatureBreakdown', ['materialExpense', 'personnelExpense', 'depreciation', 'inventoryChange', 'ownWorkCapitalised']);
 
 	}//end hgb275Gesamtkostenverfahren()
 
@@ -463,7 +463,7 @@ class NationalReportingTailChecks implements CheckProvider {
 	 * @return bool
 	 */
 	private static function hgb275Umsatzkostenverfahren(array $o): bool {
-		return self::pnlMethodBreakdownValid($o, 'functional', 'pnlFunctionBreakdown', ['costOfGoodsSold', 'distributionCosts', 'administrativeExpenses']);
+		return NationalReportingConditions::pnlMethodBreakdownValid($o, 'functional', 'pnlFunctionBreakdown', ['costOfGoodsSold', 'distributionCosts', 'administrativeExpenses']);
 
 	}//end hgb275Umsatzkostenverfahren()
 
@@ -477,8 +477,8 @@ class NationalReportingTailChecks implements CheckProvider {
 	 * @return bool
 	 */
 	private static function hgb257Retention(array $o): bool {
-		return self::numericAtLeast($o, 'retentionYearsAccounts', 10.0)
-			&& self::numericAtLeast($o, 'retentionYearsCorrespondence', 6.0);
+		return StatementFields::numericAtLeast($o, 'retentionYearsAccounts', 10.0)
+			&& StatementFields::numericAtLeast($o, 'retentionYearsCorrespondence', 6.0);
 
 	}//end hgb257Retention()
 
@@ -493,7 +493,7 @@ class NationalReportingTailChecks implements CheckProvider {
 	 */
 	private static function pcgBalanceTableForm(array $o): bool {
 		return self::balanceLayoutComplete($o)
-			&& self::equalsField($o, 'balancePresentation', 'table');
+			&& StatementFields::equalsField($o, 'balancePresentation', 'table');
 
 	}//end pcgBalanceTableForm()
 
@@ -506,8 +506,8 @@ class NationalReportingTailChecks implements CheckProvider {
 	 * @return bool
 	 */
 	private static function pcgIncomeStatementList(array $o): bool {
-		return self::numericKeys($o, 'pnlResultBreakdown', ['operatingResult', 'financialResult', 'exceptionalResult'])
-			&& self::equalsField($o, 'pnlPresentation', 'list');
+		return StatementFields::numericKeys($o, 'pnlResultBreakdown', ['operatingResult', 'financialResult', 'exceptionalResult'])
+			&& StatementFields::equalsField($o, 'pnlPresentation', 'list');
 
 	}//end pcgIncomeStatementList()
 
@@ -520,7 +520,7 @@ class NationalReportingTailChecks implements CheckProvider {
 	 * @return bool
 	 */
 	private static function pcgSystemeAbrege(array $o): bool {
-		return self::abridgedSystemAllowed($o);
+		return NationalReportingConditions::abridgedSystemAllowed($o);
 
 	}//end pcgSystemeAbrege()
 
@@ -533,7 +533,7 @@ class NationalReportingTailChecks implements CheckProvider {
 	 * @return bool
 	 */
 	private static function pcgSystemeBase(array $o): bool {
-		return self::baseSystemForLarge($o);
+		return NationalReportingConditions::baseSystemForLarge($o);
 
 	}//end pcgSystemeBase()
 
@@ -546,7 +546,7 @@ class NationalReportingTailChecks implements CheckProvider {
 	 * @return bool
 	 */
 	private static function frConfidentialityOption(array $o): bool {
-		return self::confidentialityAllowed($o);
+		return NationalReportingConditions::confidentialityAllowed($o);
 
 	}//end frConfidentialityOption()
 
@@ -559,7 +559,7 @@ class NationalReportingTailChecks implements CheckProvider {
 	 * @return bool
 	 */
 	private static function frRetentionPeriod(array $o): bool {
-		return self::numericAtLeast($o, 'retentionYearsAccounts', 10.0);
+		return StatementFields::numericAtLeast($o, 'retentionYearsAccounts', 10.0);
 
 	}//end frRetentionPeriod()
 
@@ -573,8 +573,8 @@ class NationalReportingTailChecks implements CheckProvider {
 	 * @return bool
 	 */
 	private static function fecMandatoryExport(array $o): bool {
-		return self::isTrue($o, 'fecExportAvailable')
-			&& self::hasEntries($o, 'fecEntries');
+		return CheckFields::isTrue($o, 'fecExportAvailable')
+			&& StatementFields::hasEntries($o, 'fecEntries');
 
 	}//end fecMandatoryExport()
 
@@ -589,7 +589,7 @@ class NationalReportingTailChecks implements CheckProvider {
 	 * @return bool
 	 */
 	private static function fecFieldStructure(array $o): bool {
-		return self::fecFieldStructureValid($o);
+		return NationalReportingConditions::fecFieldStructureValid($o);
 
 	}//end fecFieldStructure()
 
@@ -602,7 +602,7 @@ class NationalReportingTailChecks implements CheckProvider {
 	 * @return bool
 	 */
 	private static function esefBlockTaggingNotes(array $o): bool {
-		return self::notListedOr($o, static fn (array $object): bool => self::isTrue($object, 'notesBlockTagged'));
+		return StatementFields::notListedOr($o, static fn (array $object): bool => CheckFields::isTrue($object, 'notesBlockTagged'));
 
 	}//end esefBlockTaggingNotes()
 
@@ -616,7 +616,7 @@ class NationalReportingTailChecks implements CheckProvider {
 	 * @return bool
 	 */
 	private static function esefTaxonomyExtension(array $o): bool {
-		return self::notListedOr($o, static fn (array $object): bool => self::taxonomyExtensionValid($object));
+		return StatementFields::notListedOr($o, static fn (array $object): bool => NationalReportingConditions::taxonomyExtensionValid($object));
 
 	}//end esefTaxonomyExtension()
 
@@ -635,436 +635,4 @@ class NationalReportingTailChecks implements CheckProvider {
 	}//end seedSpec()
 
 	// ===================== private helpers =====================
-
-	/**
-	 * A non-empty scalar value is present under $key.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 * @param string $key The field name.
-	 *
-	 * @return bool
-	 */
-	private static function present(array $o, string $key): bool {
-		return array_key_exists($key, $o) === true && trim((string)$o[$key]) !== '';
-	}//end present()
-
-	/**
-	 * The string value under $key equals $value (case-insensitive, trimmed).
-	 *
-	 * @param array<string, mixed> $o The object.
-	 * @param string $key The field name.
-	 * @param string $value The expected value.
-	 *
-	 * @return bool
-	 */
-	private static function equalsField(array $o, string $key, string $value): bool {
-		return self::present($o, $key) === true
-			&& strcasecmp(trim((string)$o[$key]), $value) === 0;
-
-	}//end equalsField()
-
-	/**
-	 * The field under $key is a boolean (or boolean-like) value at all.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 * @param string $key The field name.
-	 *
-	 * @return bool
-	 */
-	private static function isBool(array $o, string $key): bool {
-		return array_key_exists($key, $o) === true
-			&& (is_bool($o[$key]) === true || in_array($o[$key], [0, 1, '0', '1', 'true', 'false'], true) === true);
-
-	}//end isBool()
-
-	/**
-	 * The boolean field under $key is explicitly true.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 * @param string $key The field name.
-	 *
-	 * @return bool
-	 */
-	private static function isTrue(array $o, string $key): bool {
-		return self::isBool($o, $key) === true
-			&& in_array($o[$key], [true, 1, '1', 'true'], true) === true;
-
-	}//end isTrue()
-
-	/**
-	 * The numeric value under $key (null when absent / non-numeric).
-	 *
-	 * @param array<string, mixed> $o The object.
-	 * @param string $key The field name.
-	 *
-	 * @return float|null
-	 */
-	private static function num(array $o, string $key): ?float {
-		return is_numeric($o[$key] ?? null) === true ? (float)$o[$key] : null;
-	}//end num()
-
-	/**
-	 * The numeric value under $key is present and at least $min.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 * @param string $key The field name.
-	 * @param float $min The inclusive minimum.
-	 *
-	 * @return bool
-	 */
-	private static function numericAtLeast(array $o, string $key, float $min): bool {
-		$val = self::num($o, $key);
-		return $val !== null && $val >= $min;
-	}//end numericAtLeast()
-
-	/**
-	 * The nested object under $group carries every listed $keys as a numeric value.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 * @param string $group The nested-object field name.
-	 * @param array<int, string> $keys The required numeric sub-keys.
-	 *
-	 * @return bool
-	 */
-	private static function numericKeys(array $o, string $group, array $keys): bool {
-		$sub = ($o[$group] ?? null);
-		if (is_array($sub) === false) {
-			return false;
-		}
-
-		foreach ($keys as $key) {
-			if (array_key_exists($key, $sub) === false || is_numeric($sub[$key]) === false) {
-				return false;
-			}
-		}
-
-		return true;
-	}//end numericKeys()
-
-	/**
-	 * The sum of the $keys in the nested $group reconciles (at cent precision) to the
-	 * value of $totalKey inside the nested $totalGroup. Requires both sides present.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 * @param string $group The breakdown nested-object field.
-	 * @param array<int, string> $keys The sub-keys to sum.
-	 * @param string $totalGroup The nested object holding the total.
-	 * @param string $totalKey The total sub-key.
-	 *
-	 * @return bool
-	 */
-	private static function sumReconciles(array $o, string $group, array $keys, string $totalGroup, string $totalKey): bool {
-		$sub = ($o[$group] ?? null);
-		if (is_array($sub) === false) {
-			return false;
-		}
-
-		$totals = ($o[$totalGroup] ?? null);
-		if (is_array($totals) === false || is_numeric($totals[$totalKey] ?? null) === false) {
-			return false;
-		}
-
-		$sum = 0.0;
-		foreach ($keys as $key) {
-			if (is_numeric($sub[$key] ?? null) === false) {
-				return false;
-			}
-
-			$sum += (float)$sub[$key];
-		}
-
-		return abs(round($sum, 2) - round((float)$totals[$totalKey], 2)) < 0.005;
-	}//end sumReconciles()
-
-	/**
-	 * The debt-maturity disclosure is valid: the short-term + long-term portions
-	 * reconcile to the balance-sheet liabilities total, and the over-five-years
-	 * portion is a non-negative subset of the long-term (over-one-year) portion.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function debtsMaturityValid(array $o): bool {
-		$m = ($o['liabilitiesMaturity'] ?? null);
-		if (is_array($m) === false) {
-			return false;
-		}
-
-		$short = self::num($m, 'shortTerm');
-		$long = self::num($m, 'longTerm');
-		$over5 = self::num($m, 'overFiveYears');
-		if ($short === null || $long === null || $over5 === null) {
-			return false;
-		}
-
-		if ($over5 < 0.0 || $over5 > $long) {
-			return false;
-		}
-
-		$bs = ($o['balanceSheet'] ?? null);
-		if (is_array($bs) === false || is_numeric($bs['liabilities'] ?? null) === false) {
-			return false;
-		}
-
-		return abs(round(($short + $long), 2) - round((float)$bs['liabilities'], 2)) < 0.005;
-	}//end debtsMaturityValid()
-
-	/**
-	 * The RJ 210 development legal reserve is valid: when development costs are
-	 * capitalised (> 0) a legal reserve at least equal to that unamortised amount is
-	 * maintained; when none are capitalised the rule is vacuously satisfied.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function developmentLegalReserveValid(array $o): bool {
-		$capitalised = self::num($o, 'capitalisedDevelopmentCosts');
-		if ($capitalised === null) {
-			return false;
-		}
-
-		if ($capitalised <= 0.0) {
-			return true;
-		}
-
-		$reserve = self::num($o, 'developmentLegalReserve');
-		return $reserve !== null && $reserve >= $capitalised;
-	}//end developmentLegalReserveValid()
-
-	/**
-	 * The intangible amortisation life is present and does not exceed $maxYears.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 * @param float $maxYears The statutory maximum life in years.
-	 *
-	 * @return bool
-	 */
-	private static function intangibleLifeWithin(array $o, float $maxYears): bool {
-		$years = self::num($o, 'intangibleAmortisationYears');
-		return $years !== null && $years > 0.0 && $years <= $maxYears;
-	}//end intangibleLifeWithin()
-
-	/**
-	 * The RGS/SBR deposit channel is valid: a micro or small entity's filing is done
-	 * via SBR (XBRL); a medium/large entity is out of the micro/small SBR scope and is
-	 * vacuously satisfied. Requires a declared size class.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function sbrFilingValid(array $o): bool {
-		$class = strtolower(trim((string)($o['sizeClass'] ?? '')));
-		if ($class === '') {
-			return false;
-		}
-
-		if ($class === 'micro' || $class === 'small') {
-			return self::isTrue($o, 'sbrFiled');
-		}
-
-		return true;
-	}//end sbrFilingValid()
-
-	/**
-	 * The abridged balance sheet (HGB 266) is only used where permitted: when the
-	 * declared detail level is 'abridged' the entity must be micro or small. A full
-	 * balance sheet is always permissible. Requires a declared detail level.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function abridgedBalanceAllowed(array $o): bool {
-		if (self::present($o, 'balanceDetailLevel') === false) {
-			return false;
-		}
-
-		$level = strtolower(trim((string)$o['balanceDetailLevel']));
-		if ($level !== 'abridged') {
-			return true;
-		}
-
-		$class = strtolower(trim((string)($o['sizeClass'] ?? '')));
-		return $class === 'micro' || $class === 'small';
-	}//end abridgedBalanceAllowed()
-
-	/**
-	 * The HGB 275 expense-method breakdown is valid: when the statement's P&L model
-	 * is $model the nested $group carries every listed $keys numerically; when a
-	 * different model is applied this method's rule is vacuously satisfied.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 * @param string $model The plPresentationModel this method governs.
-	 * @param string $group The nested breakdown field.
-	 * @param array<int, string> $keys The required numeric sub-keys.
-	 *
-	 * @return bool
-	 */
-	private static function pnlMethodBreakdownValid(array $o, string $model, string $group, array $keys): bool {
-		$declared = strtolower(trim((string)($o['plPresentationModel'] ?? '')));
-		if ($declared !== $model) {
-			return true;
-		}
-
-		return self::numericKeys($o, $group, $keys);
-	}//end pnlMethodBreakdownValid()
-
-	/**
-	 * The PCG abridged system (système abrégé) is only used where permitted: when the
-	 * accounting system is 'abrege' the entity must be micro or small. Any other
-	 * system is always permissible. Requires a declared accounting system.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function abridgedSystemAllowed(array $o): bool {
-		if (self::present($o, 'accountingSystem') === false) {
-			return false;
-		}
-
-		$system = strtolower(trim((string)$o['accountingSystem']));
-		if ($system !== 'abrege') {
-			return true;
-		}
-
-		$class = strtolower(trim((string)($o['sizeClass'] ?? '')));
-		return $class === 'micro' || $class === 'small';
-	}//end abridgedSystemAllowed()
-
-	/**
-	 * The PCG base system requirement holds: a medium/large entity (above the abridged
-	 * thresholds) applies the base system; a micro/small entity is not bound by this
-	 * rule. Requires a declared size class and accounting system.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function baseSystemForLarge(array $o): bool {
-		if (self::present($o, 'accountingSystem') === false) {
-			return false;
-		}
-
-		$class = strtolower(trim((string)($o['sizeClass'] ?? '')));
-		if ($class !== 'medium' && $class !== 'large') {
-			return true;
-		}
-
-		return strtolower(trim((string)$o['accountingSystem'])) === 'base';
-	}//end baseSystemForLarge()
-
-	/**
-	 * The FR confidentiality option is only exercised where permitted: when
-	 * confidential filing is requested the entity must be micro or small. Not
-	 * requesting it is always permissible.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function confidentialityAllowed(array $o): bool {
-		if (self::isBool($o, 'confidentialFiling') === false) {
-			return false;
-		}
-
-		if (self::isTrue($o, 'confidentialFiling') === false) {
-			return true;
-		}
-
-		$class = strtolower(trim((string)($o['sizeClass'] ?? '')));
-		return $class === 'micro' || $class === 'small';
-	}//end confidentialityAllowed()
-
-	/**
-	 * The nested list field under $key has at least one entry.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 * @param string $key The list field name.
-	 *
-	 * @return bool
-	 */
-	private static function hasEntries(array $o, string $key): bool {
-		$entries = ($o[$key] ?? null);
-		return is_array($entries) === true && $entries !== [];
-	}//end hasEntries()
-
-	/**
-	 * Every modelled FEC entry carries the prescribed structural fields: a journal
-	 * code, a sequential entry number, an entry date, an account number, a piece
-	 * reference and the debit/credit amounts. Requires at least one entry.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function fecFieldStructureValid(array $o): bool {
-		$entries = ($o['fecStructuredEntries'] ?? null);
-		if (is_array($entries) === false || $entries === []) {
-			return false;
-		}
-
-		foreach ($entries as $entry) {
-			if (is_array($entry) === false) {
-				return false;
-			}
-
-			foreach (['journalCode', 'entryNum', 'ecritureDate', 'compteNum', 'pieceRef'] as $field) {
-				if (self::present($entry, $field) === false) {
-					return false;
-				}
-			}
-
-			if (is_numeric($entry['debit'] ?? null) === false || is_numeric($entry['credit'] ?? null) === false) {
-				return false;
-			}
-		}
-
-		return true;
-	}//end fecFieldStructureValid()
-
-	/**
-	 * The ESEF taxonomy-extension rule is satisfied: when extension elements are used
-	 * they are anchored to standard taxonomy element(s); when none are used the rule
-	 * is vacuously satisfied. Requires the extensions-used flag to be decidable.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function taxonomyExtensionValid(array $o): bool {
-		if (self::isBool($o, 'taxonomyExtensionsUsed') === false) {
-			return false;
-		}
-
-		if (self::isTrue($o, 'taxonomyExtensionsUsed') === false) {
-			return true;
-		}
-
-		return self::isTrue($o, 'extensionsAnchored');
-	}//end taxonomyExtensionValid()
-
-	/**
-	 * The statement is not in ESEF scope (not listed), OR it satisfies $tagged.
-	 * Requires the listed flag to be present so scope is decidable.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 * @param callable $tagged Predicate `fn(array $o): bool` for a listed issuer.
-	 *
-	 * @return bool
-	 */
-	private static function notListedOr(array $o, callable $tagged): bool {
-		if (self::isBool($o, 'listedOnRegulatedMarket') === false) {
-			return false;
-		}
-
-		if (self::isTrue($o, 'listedOnRegulatedMarket') === false) {
-			return true;
-		}
-
-		return (bool)$tagged($o);
-	}//end notListedOr()
 }//end class

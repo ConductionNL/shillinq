@@ -128,8 +128,8 @@ class RenameDutchColumns implements IRepairStep {
 		foreach ($tables as $table) {
 			$columns = $this->columnsOf(table: $table);
 
-			foreach (self::COLUMN_MAP as $old => $new) {
-				$outcome = $this->migrateColumn(table: $table, columns: $columns, old: $old, new: $new);
+			foreach (array_keys(self::COLUMN_MAP) as $old) {
+				$outcome = $this->migrateColumn(table: $table, columns: $columns, old: $old);
 				$counts[$outcome]++;
 			}
 		}
@@ -146,17 +146,18 @@ class RenameDutchColumns implements IRepairStep {
 	 *
 	 * @param string             $table   The shard table.
 	 * @param array<int, string> $columns Column names present in the table.
-	 * @param string             $old     The Dutch source column.
-	 * @param string             $new     The English destination column.
+	 * @param string             $old     The Dutch source column; its destination is COLUMN_MAP[$old].
 	 *
 	 * @return string One of `renamed`, `copied`, `refused` or `none` (absent source, or a failed statement).
 	 *
 	 * @spec openspec/specs/bookkeeping-accounts-receivable-core/spec.md
 	 */
-	private function migrateColumn(string $table, array $columns, string $old, string $new): string {
+	private function migrateColumn(string $table, array $columns, string $old): string {
 		if (in_array($old, $columns, true) === false) {
 			return 'none';
 		}
+
+		$new = self::COLUMN_MAP[$old];
 
 		if ($this->hasCollision(columns: $columns, target: $new) === true) {
 			$this->logger->warning(

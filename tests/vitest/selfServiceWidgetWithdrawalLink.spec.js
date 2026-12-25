@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * Copyright (C) 2026 Conduction B.V.
  *
@@ -14,7 +14,7 @@
 import { describe, expect, it } from 'vitest'
 import { createSSRApp } from 'vue'
 import { renderToString } from 'vue/server-renderer'
-import SelfServiceWidget from '../../src/components/widget/SelfServiceWidget.vue'
+import SelfServiceWidget from '../../widget/src/SelfServiceWidget.vue'
 
 const PROPS = {
 	businessId: 'biz-1',

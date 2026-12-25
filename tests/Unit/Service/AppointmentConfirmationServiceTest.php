@@ -98,13 +98,21 @@ final class AppointmentConfirmationServiceTest extends TestCase {
 			private string $schema = '';
 
 			/**
-			 * Select the register (no-op for the fake).
+			 * Registers selected, in order.
+			 *
+			 * @var array<int,string>
+			 */
+			public array $registers = [];
+
+			/**
+			 * Select the register (recorded so a test can assert which one a read used).
 			 *
 			 * @param string $register Register slug.
 			 *
 			 * @return self
 			 */
 			public function setRegister(string $register): self {
+				$this->registers[] = $register;
 				return $this;
 			}
 
@@ -497,6 +505,21 @@ final class AppointmentConfirmationServiceTest extends TestCase {
 		$token = array_values($this->store->records['ConfirmationToken'])[0];
 		self::assertSame('active', $token['status']);
 	}//end testValidateTokenHasNoSideEffects()
+
+	/**
+	 * validateToken reads the appointment and its tokens from the configured register.
+	 *
+	 * @return void
+	 */
+	public function testValidateTokenReadsFromTheConfiguredRegister(): void {
+		$appt = $this->seedAppointment();
+		$raw = $this->service->issueConfirmation($appt);
+		$this->store->registers = [];
+
+		self::assertTrue($this->service->validateToken('apt-1', $raw)['valid']);
+		self::assertNotEmpty($this->store->registers);
+		self::assertSame(['shillinq'], array_values(array_unique($this->store->registers)));
+	}//end testValidateTokenReadsFromTheConfiguredRegister()
 
 	/**
 	 * Without an ObjectService every entry point degrades to its

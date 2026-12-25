@@ -82,10 +82,12 @@ class PaymentRunProposalServiceTest extends TestCase {
 	public function testAProposalPaysWhatIsDueAndNamesWhatItLeftOut(): void {
 		$result = $this->service()->propose(
 			administrationId: PaymentRunFixture::ADMIN,
-			dueOnOrBefore: '2026-10-01',
-			debtorAccountIban: 'NL91ABNA0417164300',
-			executionDate: '2026-09-30',
-			lineDates: PaymentRunProposalService::DATES_RUN
+			terms: [
+				'dueOnOrBefore' => '2026-10-01',
+				'debtorAccountIban' => 'NL91ABNA0417164300',
+				'executionDate' => '2026-09-30',
+				'lineDates' => PaymentRunProposalService::DATES_RUN,
+			]
 		);
 
 		$run = $result['paymentRun'];
@@ -134,10 +136,12 @@ class PaymentRunProposalServiceTest extends TestCase {
 
 		$result = $this->service($records)->propose(
 			administrationId: PaymentRunFixture::ADMIN,
-			dueOnOrBefore: '2026-10-01',
-			debtorAccountIban: 'NL91ABNA0417164300',
-			executionDate: '2026-09-30',
-			lineDates: PaymentRunProposalService::DATES_RUN
+			terms: [
+				'dueOnOrBefore' => '2026-10-01',
+				'debtorAccountIban' => 'NL91ABNA0417164300',
+				'executionDate' => '2026-09-30',
+				'lineDates' => PaymentRunProposalService::DATES_RUN,
+			]
 		);
 
 		$refs = array_column($result['paymentRun']['paymentLines'], 'apTransactionRef');
@@ -155,10 +159,12 @@ class PaymentRunProposalServiceTest extends TestCase {
 	public function testTheProposedRunValidatesAgainstTheRegister(): void {
 		$result = $this->service()->propose(
 			administrationId: PaymentRunFixture::ADMIN,
-			dueOnOrBefore: '2026-10-01',
-			debtorAccountIban: 'NL91ABNA0417164300',
-			executionDate: '2026-09-30',
-			lineDates: PaymentRunProposalService::DATES_DUE
+			terms: [
+				'dueOnOrBefore' => '2026-10-01',
+				'debtorAccountIban' => 'NL91ABNA0417164300',
+				'executionDate' => '2026-09-30',
+				'lineDates' => PaymentRunProposalService::DATES_DUE,
+			]
 		);
 
 		$this->assertCount(1, $this->saved);
@@ -178,10 +184,12 @@ class PaymentRunProposalServiceTest extends TestCase {
 	public function testPayOnTheDueDateSetsEachLinesDate(): void {
 		$result = $this->service()->propose(
 			administrationId: PaymentRunFixture::ADMIN,
-			dueOnOrBefore: '2026-10-01',
-			debtorAccountIban: 'NL91ABNA0417164300',
-			executionDate: '2026-09-30',
-			lineDates: PaymentRunProposalService::DATES_DUE
+			terms: [
+				'dueOnOrBefore' => '2026-10-01',
+				'debtorAccountIban' => 'NL91ABNA0417164300',
+				'executionDate' => '2026-09-30',
+				'lineDates' => PaymentRunProposalService::DATES_DUE,
+			]
 		);
 
 		$byRef = array_column($result['paymentRun']['paymentLines'], null, 'apTransactionRef');
@@ -198,10 +206,12 @@ class PaymentRunProposalServiceTest extends TestCase {
 	public function testNothingDueWritesNoRun(): void {
 		$result = $this->service()->propose(
 			administrationId: PaymentRunFixture::ADMIN,
-			dueOnOrBefore: '2026-08-01',
-			debtorAccountIban: 'NL91ABNA0417164300',
-			executionDate: '2026-08-01',
-			lineDates: PaymentRunProposalService::DATES_RUN
+			terms: [
+				'dueOnOrBefore' => '2026-08-01',
+				'debtorAccountIban' => 'NL91ABNA0417164300',
+				'executionDate' => '2026-08-01',
+				'lineDates' => PaymentRunProposalService::DATES_RUN,
+			]
 		);
 
 		$this->assertNull($result['paymentRun']);
@@ -227,10 +237,12 @@ class PaymentRunProposalServiceTest extends TestCase {
 		foreach ($cases as [$due, $execution, $dates]) {
 			$result = $this->service()->propose(
 				administrationId: PaymentRunFixture::ADMIN,
-				dueOnOrBefore: $due,
-				debtorAccountIban: 'NL91ABNA0417164300',
-				executionDate: $execution,
-				lineDates: $dates
+				terms: [
+					'dueOnOrBefore' => $due,
+					'debtorAccountIban' => 'NL91ABNA0417164300',
+					'executionDate' => $execution,
+					'lineDates' => $dates,
+				]
 			);
 			$actual[$due.'|'.$execution.'|'.$dates] = ['result' => $result, 'saved' => $this->saved];
 		}

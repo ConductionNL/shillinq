@@ -50,6 +50,7 @@ Annual freelance filing (inkomstenbelasting form 47).
 SHALL declare `OpdrachtgeversVerklaring` register for Wet DBA declarations with RBAC restricting read to bookkeeper/payroll-officer/auditor.
 
 #### Scenario: OpdrachtgeversVerklaring register enforces RBAC
+@e2e exclude covered by tests/Unit/Scenario/SchemaShapeScenariosTest.php::testOnlyAuthorisedRolesReadTheDeclarations (phpunit)
 
 - **GIVEN** the app is installed with the `OpdrachtgeversVerklaring` register declared
 - **WHEN** a user without bookkeeper/payroll-officer/auditor role attempts to read a declaration
@@ -60,6 +61,7 @@ SHALL declare `OpdrachtgeversVerklaring` register for Wet DBA declarations with 
 SHALL declare `IB47Record` register for annual freelance income reporting with RBAC restricting read to authorized roles.
 
 #### Scenario: IB47Record register enforces RBAC
+@e2e exclude covered by tests/Unit/Scenario/SchemaShapeScenariosTest.php::testOnlyAuthorisedRolesReadTheDeclarations (phpunit)
 
 - **GIVEN** the app is installed with the `IB47Record` register declared
 - **WHEN** a user without an authorized role attempts to read an annual freelance income record
@@ -148,6 +150,7 @@ does not move, and `HrmqCostRateAdapter` resolves it register-scoped.
 - **THEN** the query is filtered on this app's application id.
 
 #### Scenario: The renamed schema points at its owner
+@e2e exclude covered by tests/Unit/Scenario/SchemaShapeScenariosTest.php::testThePayrollEmployeeSchemaReplacesEmployeeAndPointsAtItsOwner (phpunit)
 
 - **WHEN** the merged fragment is read
 - **THEN** `payrollEmployee` is declared, `Employee` is not, and

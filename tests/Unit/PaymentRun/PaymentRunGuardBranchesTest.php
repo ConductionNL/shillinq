@@ -94,9 +94,11 @@ class PaymentRunGuardBranchesTest extends TestCase {
 	private function propose(PaymentRunProposalService $service): array {
 		return $service->propose(
 			administrationId: PaymentRunFixture::ADMIN,
-			dueOnOrBefore: '2026-10-01',
-			debtorAccountIban: 'NL91ABNA0417164300',
-			executionDate: '2026-09-30'
+			terms: [
+				'dueOnOrBefore' => '2026-10-01',
+				'debtorAccountIban' => 'NL91ABNA0417164300',
+				'executionDate' => '2026-09-30',
+			]
 		);
 
 	}//end propose()

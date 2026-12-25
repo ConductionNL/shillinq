@@ -185,6 +185,8 @@ Schema.org annotation: `schema:Offer`.
 - **WHEN** an operator applies Rule Y to 1 meal receipt
 - **THEN** final amount = cost + €2.50.
 
+@e2e exclude covered by tests/Unit/Service/PassThroughMarkupResolverTest.php::testAPercentageRuleGivesCostTimesTheRateAndAFixedRuleItsValue (phpunit)
+
 ### Requirement: REQ-ERP-006: Settlement approval policy MAY require markup sign-off if threshold exceeded
 
 The system SHALL satisfy this requirement: Settlement approval policy MAY require markup sign-off if threshold exceeded.
@@ -391,6 +393,8 @@ the item SHALL show that no markup rule applied.
 - GIVEN no markup rule covers category parking for Woningcorporatie Het Anker
 - WHEN the parking receipt of EUR 12.50 is billed
 - THEN the invoice line is EUR 12.50 and the receipt shows that no markup rule applied
+
+@e2e exclude covered by tests/Unit/Service/BillingModelEngineRechargeTest.php::testItemWithoutARuleIsBilledAtCost (phpunit)
 
 ## EXTENDED Lifecycle
 

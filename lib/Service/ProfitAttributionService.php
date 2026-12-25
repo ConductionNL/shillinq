@@ -81,8 +81,8 @@ class ProfitAttributionService {
 	 *
 	 * @param string $method One of per_asset_afpelmethode|forfaitair_25pct|cost_plus.
 	 * @param float $grossRevenue Gross revenue attributable to the asset.
-	 * @param float $directeCost Direct costs (material, subcontracting for production).
-	 * @param float $routineProfit Sum of arm's-length routine profits (mfg + distrib + marketing).
+	 * @param array{directCost?: float, routineProfit?: float} $deductions Direct costs (material, subcontracting for production) and the sum of
+	 *                                                                    arm's-length routine profits (mfg + distrib + marketing).
 	 * @param float $nexusBreak Applied nexusbreuk (0..1); used by afpelmethode only.
 	 *
 	 * @return array{
@@ -102,10 +102,11 @@ class ProfitAttributionService {
 	public function calculateKwalificerendeWinst(
 		string $method,
 		float $grossRevenue,
-		float $directeCost = 0.0,
-		float $routineProfit = 0.0,
+		array $deductions = [],
 		float $nexusBreak = 1.0,
 	): array {
+		$directeCost   = (float)($deductions['directCost'] ?? 0.0);
+		$routineProfit = (float)($deductions['routineProfit'] ?? 0.0);
 		if ($method === 'flat_rate_25pct') {
 			return $this->forfaitair(profit: $grossRevenue);
 		}

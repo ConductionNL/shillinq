@@ -216,8 +216,7 @@ final class ApprovalActivityEmitterTest extends TestCase {
 			objectType: 'ApprovalRequest',
 			objectId: 'uuid-1',
 			actorUid: 'finance-lead',
-			summaryHint: 'AP Invoice 12345',
-			comment: 'OK to pay'
+			details: ['summaryHint' => 'AP Invoice 12345', 'comment' => 'OK to pay']
 		);
 
 	}//end testEmitApprovalApprovedCarriesActorAndComment()
@@ -239,8 +238,7 @@ final class ApprovalActivityEmitterTest extends TestCase {
 			objectType: 'PurchaseOrder',
 			objectId: 'uuid-po-99',
 			actorUid: 'reviewer',
-			summaryHint: 'PO 99',
-			reason: 'budget overrun'
+			details: ['summaryHint' => 'PO 99', 'reason' => 'budget overrun']
 		);
 
 	}//end testEmitApprovalRejectedCarriesReason()
@@ -289,8 +287,7 @@ final class ApprovalActivityEmitterTest extends TestCase {
 			objectType: 'Decision',
 			objectId: 'uuid-dec-1',
 			actorUid: 'board',
-			newStatus: 'approved',
-			summaryHint: 'Budget Q3'
+			decision: ['status' => 'approved', 'summaryHint' => 'Budget Q3']
 		);
 
 	}//end testEmitDecisionMadeCarriesNewStatus()

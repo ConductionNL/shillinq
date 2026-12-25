@@ -58,6 +58,9 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Standards\Checks;
 
 use OCA\Shillinq\Support\Cents;
+use OCA\Shillinq\Standards\Support\AmlBankingRules1;
+use OCA\Shillinq\Standards\Support\AmlBankingRules2;
+use OCA\Shillinq\Standards\Support\AmlBankingRules3;
 
 /**
  * Executable AML / cash-handling / bank-integrity rule checks.
@@ -71,6 +74,9 @@ use OCA\Shillinq\Support\Cents;
  * Deferred to a follow-up.
  */
 final class AmlBankingChecks implements CheckProvider, SeedsObjects {
+	use AmlBankingRules1;
+	use AmlBankingRules2;
+	use AmlBankingRules3;
 	/**
 	 * The data seedSpec() returns; see there.
 	 *
@@ -478,520 +484,6 @@ final class AmlBankingChecks implements CheckProvider, SeedsObjects {
 	}//end bankReconciliationChecks()
 
 	/**
-	 * Every journal entry must balance: Σ debits = Σ credits (to the cent).
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function ledgerDoubleEntryBalance(array $o): bool {
-		return GlTransactionLines::balanced(transaction: $o);
-
-	}//end ledgerDoubleEntryBalance()
-
-	/**
-	 * An electronic payment posting must carry a matching bank / payment-service
-	 * record: a reference, a counterparty and a value date. Non-electronic
-	 * postings (no electronic payment method) are out of scope and pass.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function ledgerElectronicPaymentRecords(array $o): bool {
-		return self::electronicPaymentSupported($o);
-
-	}//end ledgerElectronicPaymentRecords()
-
-	/**
-	 * An entry must not be posted to a formally closed period: a posted/reversed
-	 * entry whose period is closed must evidence a controlled reopening.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function ledgerNoPostToClosedPeriod(array $o): bool {
-		return self::notInClosedPeriod($o);
-
-	}//end ledgerNoPostToClosedPeriod()
-
-	/**
-	 * NL: third-party client monies (derdengelden) sit in a separate, never
-	 * commingled foundation account. Only a trust/escrow account is in scope.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function nlDerdengeldenSegregation(array $o): bool {
-		return self::accountSegregated($o);
-
-	}//end nlDerdengeldenSegregation()
-
-	/**
-	 * US: client/third-party funds sit in a separate IOLTA/escrow trust account,
-	 * kept distinct from the firm's own property.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function usIoltaEscrowSegregation(array $o): bool {
-		return self::accountSegregated($o);
-
-	}//end usIoltaEscrowSegregation()
-
-	/**
-	 * EU: no professional cash payment may exceed EUR 10 000 (single or linked).
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function euCashLimit10000(array $o): bool {
-		return self::cashWithinLimit($o, 10000.0);
-
-	}//end euCashLimit10000()
-
-	/**
-	 * EU: a stricter national ceiling, where set, is applied — the effective
-	 * applied limit must not exceed the EUR 10 000 EU ceiling.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function euCashLimitMemberStateLower(array $o): bool {
-		return self::strictestLimitApplied($o, 10000.0);
-
-	}//end euCashLimitMemberStateLower()
-
-	/**
-	 * EU: the limit does not apply between non-professional natural persons —
-	 * either both parties are private (exempt) or the payment is within limit.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function euCashLimitPrivateExemption(array $o): bool {
-		return (self::isPrivateToPrivate($o) === true || self::cashWithinLimit($o, 10000.0) === true);
-
-	}//end euCashLimitPrivateExemption()
-
-	/**
-	 * EU: CDD on occasional cash transactions of EUR 3 000 or more.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function euCashLargeOccasionalCdd(array $o): bool {
-		return self::cddAtOrAbove($o, 3000.0);
-
-	}//end euCashLargeOccasionalCdd()
-
-	/**
-	 * DE: traders in goods perform CDD on cash of EUR 10 000 or more (incl. linked).
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function deCashDealerCdd10000(array $o): bool {
-		return self::cddAtOrAbove($o, 10000.0);
-
-	}//end deCashDealerCdd10000()
-
-	/**
-	 * DE: dealers in precious metals perform CDD on cash of EUR 2 000 or more.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function dePreciousMetalsCash2000(array $o): bool {
-		return self::preciousMetalsCdd($o, 2000.0);
-
-	}//end dePreciousMetalsCash2000()
-
-	/**
-	 * FR: a professional / French-domiciled debtor may not settle in cash above EUR 1 000.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function frCashLimit1000(array $o): bool {
-		return self::cashWithinLimit($o, 1000.0);
-
-	}//end frCashLimit1000()
-
-	/**
-	 * IT: cash transfers between different parties of EUR 5 000 or more are barred.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function itCashLimit5000(array $o): bool {
-		return self::cashBelow($o, 5000.0);
-
-	}//end itCashLimit5000()
-
-	/**
-	 * ES: professional cash payments of EUR 1 000 or more are prohibited.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function esCashLimit1000(array $o): bool {
-		return self::cashBelow($o, 1000.0);
-
-	}//end esCashLimit1000()
-
-	/**
-	 * US: a trade/business receiving more than USD 10 000 cash files Form 8300.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function usForm8300Cash(array $o): bool {
-		return self::form8300Filed($o, 10000.0);
-
-	}//end usForm8300Cash()
-
-	/**
-	 * US: related cash payments aggregating to more than USD 10 000 in 12 months
-	 * from the same payer are treated as related and reported on Form 8300.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function usForm8300RelatedTransactions(array $o): bool {
-		return self::form8300Aggregate($o, 10000.0);
-
-	}//end usForm8300RelatedTransactions()
-
-	/**
-	 * US: a CTR is filed for a currency transaction of more than USD 10 000.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function usCtr10000(array $o): bool {
-		return self::reportOverThreshold($o, 'CTR', 10000.0);
-
-	}//end usCtr10000()
-
-	/**
-	 * US: a CTR must be e-filed within 15 calendar days of the transaction.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function usCtr15DayEfile(array $o): bool {
-		return self::filedWithinDays($o, 'CTR', 'transactionDate', 15) && CheckFields::isTrue($o, 'eFiled');
-
-	}//end usCtr15DayEfile()
-
-	/**
-	 * US: same-day currency transactions by/for one person over USD 10 000 aggregate.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function usCtrAggregateSameDay(array $o): bool {
-		return self::ctrAggregate($o, 10000.0);
-
-	}//end usCtrAggregateSameDay()
-
-	/**
-	 * US: a SAR is filed no later than 30 days after initial detection.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function usSar30DayFiling(array $o): bool {
-		return self::filedWithinDays($o, 'SAR', 'detectionDate', 30);
-
-	}//end usSar30DayFiling()
-
-	/**
-	 * US: Form 8300 is filed by the 15th day after the cash payment.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function usForm830015DayFiling(array $o): bool {
-		return self::filedWithinDays($o, '8300', 'transactionDate', 15);
-
-	}//end usForm830015DayFiling()
-
-	/**
-	 * US: the filer furnishes a written payer statement by 31 Jan of the next year.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function usForm8300PayerStatement(array $o): bool {
-		return self::payerStatementByJan31($o);
-
-	}//end usForm8300PayerStatement()
-
-	/**
-	 * US: physical transport of currency over USD 10 000 in/out is reported on a CMIR.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function usCmir10000(array $o): bool {
-		return self::reportOverThreshold($o, 'CMIR', 10000.0);
-
-	}//end usCmir10000()
-
-	/**
-	 * US: foreign financial accounts over USD 10 000 aggregate are reported on an FBAR.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function usFbarForeignAccounts(array $o): bool {
-		return self::reportAtOrOver($o, 'FBAR', 10000.0);
-
-	}//end usFbarForeignAccounts()
-
-	/**
-	 * NL: traders report cash transactions of EUR 10 000 or more as unusual to FIU-NL.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function nlCashNoGeneralLimit(array $o): bool {
-		return self::unusualReportAtOrOver($o, 10000.0);
-
-	}//end nlCashNoGeneralLimit()
-
-	/**
-	 * NL: reported/considered-unusual-transaction data is retained five years.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function nlWwftReportRetention5yr(array $o): bool {
-		return self::retainsYearsFrom($o, 'filedDate', 5);
-
-	}//end nlWwftReportRetention5yr()
-
-	/**
-	 * EU: verify customer/UBO against targeted sanctions before the transaction.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function euAmlrTargetedSanctionsScreening(array $o): bool {
-		return self::screenedBeforeTransaction($o);
-
-	}//end euAmlrTargetedSanctionsScreening()
-
-	/**
-	 * NL: screen relations against EU and national lists; report matches without delay.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function nlWwftSanctionsSanctiewet(array $o): bool {
-		return self::screenedAndMatchReported($o);
-
-	}//end nlWwftSanctionsSanctiewet()
-
-	/**
-	 * US: screen against the OFAC SDN list; report blocked/rejected matches to OFAC.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function usOfacSanctionsScreening(array $o): bool {
-		return self::ofacScreened($o);
-
-	}//end usOfacSanctionsScreening()
-
-	/**
-	 * EU: CDD on occasional transactions of EUR 15 000 or more.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function euAmlrCddOccasional15000(array $o): bool {
-		return self::cddRecordPerformedAt($o, 15000.0);
-
-	}//end euAmlrCddOccasional15000()
-
-	/**
-	 * EU: a beneficial owner holds 25% or more of ownership/voting rights.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function euAmlrUbo25Percent(array $o): bool {
-		return self::uboThresholdRecorded($o, 25.0);
-
-	}//end euAmlrUbo25Percent()
-
-	/**
-	 * EU: CDD + transaction records retained five years after the relationship ends.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function euAmlrRecordKeeping5yr(array $o): bool {
-		return self::retainsYearsFrom($o, 'recordedDate', 5);
-
-	}//end euAmlrRecordKeeping5yr()
-
-	/**
-	 * NL: CDD data retained five years after the transaction / relationship end.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function nlWwftCddRetention5yr(array $o): bool {
-		return self::retainsYearsFrom($o, 'recordedDate', 5);
-
-	}//end nlWwftCddRetention5yr()
-
-	/**
-	 * DE: due-diligence records and documents retained five years.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function deGwgRecordRetention5yr(array $o): bool {
-		return self::retainsYearsFrom($o, 'recordedDate', 5);
-
-	}//end deGwgRecordRetention5yr()
-
-	/**
-	 * global (FATF R.11): records on transactions and CDD kept at least five years.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function fatfRec11RecordKeeping(array $o): bool {
-		return self::retainsYearsFrom($o, 'recordedDate', 5);
-
-	}//end fatfRec11RecordKeeping()
-
-	/**
-	 * global (FATF R.16): originator + beneficiary info accompanies the transfer.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function fatfRec16TravelRule(array $o): bool {
-		return self::travelRuleComplete($o);
-
-	}//end fatfRec16TravelRule()
-
-	/**
-	 * EU (TFR): payer + payee information accompanies the transfer of funds.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function euTfrTravelRule(array $o): bool {
-		return self::travelRuleComplete($o);
-
-	}//end euTfrTravelRule()
-
-	/**
-	 * global: an individual client's balance in a pooled trust/escrow account
-	 * must never go negative (no client funded with another client's money).
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function ledgerEscrowNoOverdraw(array $o): bool {
-		return self::noClientOverdraw($o);
-
-	}//end ledgerEscrowNoOverdraw()
-
-	/**
-	 * global: physical cash counted and reconciled to the cash-book balance.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function ledgerCashCountKasadministratie(array $o): bool {
-		return self::cashCountReconciled($o);
-
-	}//end ledgerCashCountKasadministratie()
-
-	/**
-	 * global: the running cash-account balance is never negative.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function ledgerCashBalanceNonNegative(array $o): bool {
-		return self::cashBalanceNonNegative($o);
-
-	}//end ledgerCashBalanceNonNegative()
-
-	/**
-	 * global: the daily Z-report total reconciles to the recorded cash takings.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function ledgerDailyZReport(array $o): bool {
-		return self::zReportReconciled($o);
-
-	}//end ledgerDailyZReport()
-
-	/**
-	 * global: each bank-account balance is periodically reconciled to the bank
-	 * statement, with reconciling items (variance) documented and cleared.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function ledgerBankReconciliation(array $o): bool {
-		return self::bankReconciled($o);
-
-	}//end ledgerBankReconciliation()
-
-	/**
 	 * Test-data field defaults this provider's checks expect on EXISTING object
 	 * types (backfilled onto seeded rows by RuleTestDataSeeder). The new object
 	 * types are supplied wholesale by seedObjects().
@@ -1030,7 +522,7 @@ final class AmlBankingChecks implements CheckProvider, SeedsObjects {
 	 *
 	 * @return bool
 	 */
-	private static function electronicPaymentSupported(array $o): bool {
+	protected static function electronicPaymentSupported(array $o): bool {
 		$method = strtolower(trim((string)($o['paymentMethod'] ?? '')));
 		$electronic = ['ideal', 'sepa', 'sepa-credit', 'sepa-direct-debit', 'card', 'creditcard', 'banktransfer', 'bank-transfer', 'wire', 'transfer', 'pin', 'directdebit'];
 		if (in_array($method, $electronic, true) === false) {
@@ -1052,7 +544,7 @@ final class AmlBankingChecks implements CheckProvider, SeedsObjects {
 	 *
 	 * @return bool
 	 */
-	private static function notInClosedPeriod(array $o): bool {
+	protected static function notInClosedPeriod(array $o): bool {
 		$state = strtolower((string)($o['state'] ?? ''));
 		if (in_array($state, ['posted', 'reversed'], true) === false) {
 			return true;
@@ -1086,7 +578,7 @@ final class AmlBankingChecks implements CheckProvider, SeedsObjects {
 	 *
 	 * @return bool
 	 */
-	private static function accountSegregated(array $o): bool {
+	protected static function accountSegregated(array $o): bool {
 		$type = strtolower(trim((string)($o['accountType'] ?? '')));
 		$isTrust = CheckFields::isTrue($o, 'isTrustAccount')
 			|| CheckFields::isTrue($o, 'isEscrowAccount')
@@ -1158,7 +650,7 @@ final class AmlBankingChecks implements CheckProvider, SeedsObjects {
 	 *
 	 * @return bool
 	 */
-	private static function cashWithinLimit(array $o, float $limit): bool {
+	protected static function cashWithinLimit(array $o, float $limit): bool {
 		if (self::isProfessionalCash($o) === false) {
 			return true;
 		}
@@ -1175,7 +667,7 @@ final class AmlBankingChecks implements CheckProvider, SeedsObjects {
 	 *
 	 * @return bool
 	 */
-	private static function cashBelow(array $o, float $threshold): bool {
+	protected static function cashBelow(array $o, float $threshold): bool {
 		if (self::isProfessionalCash($o) === false) {
 			return true;
 		}
@@ -1193,7 +685,7 @@ final class AmlBankingChecks implements CheckProvider, SeedsObjects {
 	 *
 	 * @return bool
 	 */
-	private static function strictestLimitApplied(array $o, float $euCeil): bool {
+	protected static function strictestLimitApplied(array $o, float $euCeil): bool {
 		if (self::numeric($o, 'appliedCashLimit') === false) {
 			return true;
 		}
@@ -1211,7 +703,7 @@ final class AmlBankingChecks implements CheckProvider, SeedsObjects {
 	 *
 	 * @return bool
 	 */
-	private static function cddAtOrAbove(array $o, float $threshold): bool {
+	protected static function cddAtOrAbove(array $o, float $threshold): bool {
 		if (self::cashAmount($o) < $threshold) {
 			return true;
 		}
@@ -1228,7 +720,7 @@ final class AmlBankingChecks implements CheckProvider, SeedsObjects {
 	 *
 	 * @return bool
 	 */
-	private static function preciousMetalsCdd(array $o, float $threshold): bool {
+	protected static function preciousMetalsCdd(array $o, float $threshold): bool {
 		if (strtolower(trim((string)($o['goodsCategory'] ?? ''))) !== 'precious-metals') {
 			return true;
 		}
@@ -1249,7 +741,7 @@ final class AmlBankingChecks implements CheckProvider, SeedsObjects {
 	 *
 	 * @return bool
 	 */
-	private static function form8300Filed(array $o, float $threshold): bool {
+	protected static function form8300Filed(array $o, float $threshold): bool {
 		if ((float)($o['amount'] ?? 0) <= $threshold) {
 			return true;
 		}
@@ -1266,7 +758,7 @@ final class AmlBankingChecks implements CheckProvider, SeedsObjects {
 	 *
 	 * @return bool
 	 */
-	private static function form8300Aggregate(array $o, float $threshold): bool {
+	protected static function form8300Aggregate(array $o, float $threshold): bool {
 		$aggregate = (float)($o['aggregate12mTotal'] ?? $o['amount'] ?? 0);
 		if ($aggregate <= $threshold) {
 			return true;
@@ -1291,7 +783,7 @@ final class AmlBankingChecks implements CheckProvider, SeedsObjects {
 	 *
 	 * @return bool
 	 */
-	private static function reportOverThreshold(array $o, string $type, float $threshold): bool {
+	protected static function reportOverThreshold(array $o, string $type, float $threshold): bool {
 		if (self::reportType($o) !== strtolower($type)) {
 			return true;
 		}
@@ -1309,7 +801,7 @@ final class AmlBankingChecks implements CheckProvider, SeedsObjects {
 	 *
 	 * @return bool
 	 */
-	private static function reportAtOrOver(array $o, string $type, float $threshold): bool {
+	protected static function reportAtOrOver(array $o, string $type, float $threshold): bool {
 		if (self::reportType($o) !== strtolower($type)) {
 			return true;
 		}
@@ -1326,7 +818,7 @@ final class AmlBankingChecks implements CheckProvider, SeedsObjects {
 	 *
 	 * @return bool
 	 */
-	private static function ctrAggregate(array $o, float $threshold): bool {
+	protected static function ctrAggregate(array $o, float $threshold): bool {
 		if (self::reportType($o) !== 'ctr') {
 			return true;
 		}
@@ -1345,7 +837,7 @@ final class AmlBankingChecks implements CheckProvider, SeedsObjects {
 	 *
 	 * @return bool
 	 */
-	private static function filedWithinDays(array $o, string $type, string $fromKey, int $days): bool {
+	protected static function filedWithinDays(array $o, string $type, string $fromKey, int $days): bool {
 		if (self::reportType($o) !== strtolower($type)) {
 			return true;
 		}
@@ -1369,7 +861,7 @@ final class AmlBankingChecks implements CheckProvider, SeedsObjects {
 	 *
 	 * @return bool
 	 */
-	private static function payerStatementByJan31(array $o): bool {
+	protected static function payerStatementByJan31(array $o): bool {
 		if (self::reportType($o) !== '8300') {
 			return true;
 		}
@@ -1403,7 +895,7 @@ final class AmlBankingChecks implements CheckProvider, SeedsObjects {
 	 *
 	 * @return bool
 	 */
-	private static function unusualReportAtOrOver(array $o, float $threshold): bool {
+	protected static function unusualReportAtOrOver(array $o, float $threshold): bool {
 		if (self::reportType($o) !== 'unusual') {
 			return true;
 		}
@@ -1436,7 +928,7 @@ final class AmlBankingChecks implements CheckProvider, SeedsObjects {
 	 *
 	 * @return bool
 	 */
-	private static function screenedBeforeTransaction(array $o): bool {
+	protected static function screenedBeforeTransaction(array $o): bool {
 		$screened = CheckFields::parseDate((string)($o['screenedDate'] ?? ''));
 		if ($screened === null) {
 			return false;
@@ -1458,7 +950,7 @@ final class AmlBankingChecks implements CheckProvider, SeedsObjects {
 	 *
 	 * @return bool
 	 */
-	private static function screenedAndMatchReported(array $o): bool {
+	protected static function screenedAndMatchReported(array $o): bool {
 		if (self::present($o, 'screenedDate') === false) {
 			return false;
 		}
@@ -1478,21 +970,16 @@ final class AmlBankingChecks implements CheckProvider, SeedsObjects {
 	 *
 	 * @return bool
 	 */
-	private static function ofacScreened(array $o): bool {
+	protected static function ofacScreened(array $o): bool {
 		$lists = ($o['listsScreened'] ?? []);
-		$listName = strtoupper((string)($o['listName'] ?? ''));
-		$screenedOfac = (strpos($listName, 'OFAC') !== false || strpos($listName, 'SDN') !== false);
-		if ($screenedOfac === false && is_array($lists) === true) {
+		$names = [(string)($o['listName'] ?? '')];
+		if (is_array($lists) === true) {
 			foreach ($lists as $list) {
-				$name = strtoupper((string)$list);
-				if (strpos($name, 'OFAC') !== false || strpos($name, 'SDN') !== false) {
-					$screenedOfac = true;
-					break;
-				}
+				$names[] = (string)$list;
 			}
 		}
 
-		if ($screenedOfac === false) {
+		if (self::namesOfacList(names: $names) === false) {
 			return false;
 		}
 
@@ -1502,6 +989,24 @@ final class AmlBankingChecks implements CheckProvider, SeedsObjects {
 
 		return true;
 	}//end ofacScreened()
+
+	/**
+	 * Whether any list name denotes the OFAC or SDN list.
+	 *
+	 * @param array<int,string> $names The list names.
+	 *
+	 * @return bool
+	 */
+	private static function namesOfacList(array $names): bool {
+		foreach ($names as $name) {
+			$upper = strtoupper($name);
+			if (strpos($upper, 'OFAC') !== false || strpos($upper, 'SDN') !== false) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end namesOfacList()
 
 	/*
 	 * ----------------------------------------------------------------------
@@ -1518,7 +1023,7 @@ final class AmlBankingChecks implements CheckProvider, SeedsObjects {
 	 *
 	 * @return bool
 	 */
-	private static function cddRecordPerformedAt(array $o, float $threshold): bool {
+	protected static function cddRecordPerformedAt(array $o, float $threshold): bool {
 		if ((float)($o['transactionAmount'] ?? 0) < $threshold) {
 			return true;
 		}
@@ -1536,7 +1041,7 @@ final class AmlBankingChecks implements CheckProvider, SeedsObjects {
 	 *
 	 * @return bool
 	 */
-	private static function uboThresholdRecorded(array $o, float $threshold): bool {
+	protected static function uboThresholdRecorded(array $o, float $threshold): bool {
 		if (self::numeric($o, 'uboOwnershipPct') === false) {
 			return false;
 		}
@@ -1562,7 +1067,7 @@ final class AmlBankingChecks implements CheckProvider, SeedsObjects {
 	 *
 	 * @return bool
 	 */
-	private static function travelRuleComplete(array $o): bool {
+	protected static function travelRuleComplete(array $o): bool {
 		return self::present($o, 'originatorName')
 			&& self::present($o, 'originatorAccount')
 			&& self::present($o, 'beneficiaryName')
@@ -1584,7 +1089,7 @@ final class AmlBankingChecks implements CheckProvider, SeedsObjects {
 	 *
 	 * @return bool
 	 */
-	private static function noClientOverdraw(array $o): bool {
+	protected static function noClientOverdraw(array $o): bool {
 		$balances = ($o['clientBalances'] ?? []);
 		if (is_array($balances) === false || $balances === []) {
 			return false;
@@ -1616,7 +1121,7 @@ final class AmlBankingChecks implements CheckProvider, SeedsObjects {
 	 *
 	 * @return bool
 	 */
-	private static function cashCountReconciled(array $o): bool {
+	protected static function cashCountReconciled(array $o): bool {
 		if (self::numeric($o, 'countedAmount') === false || self::numeric($o, 'bookBalance') === false) {
 			return false;
 		}
@@ -1631,7 +1136,7 @@ final class AmlBankingChecks implements CheckProvider, SeedsObjects {
 	 *
 	 * @return bool
 	 */
-	private static function cashBalanceNonNegative(array $o): bool {
+	protected static function cashBalanceNonNegative(array $o): bool {
 		if (self::numeric($o, 'runningBalance') === false) {
 			return false;
 		}
@@ -1646,7 +1151,7 @@ final class AmlBankingChecks implements CheckProvider, SeedsObjects {
 	 *
 	 * @return bool
 	 */
-	private static function zReportReconciled(array $o): bool {
+	protected static function zReportReconciled(array $o): bool {
 		if (self::numeric($o, 'zReportTotal') === false || self::numeric($o, 'recordedTakings') === false) {
 			return false;
 		}
@@ -1669,7 +1174,7 @@ final class AmlBankingChecks implements CheckProvider, SeedsObjects {
 	 *
 	 * @return bool
 	 */
-	private static function bankReconciled(array $o): bool {
+	protected static function bankReconciled(array $o): bool {
 		if (self::numeric($o, 'closingBalance') === false || self::numeric($o, 'reconciledBalance') === false) {
 			return false;
 		}
@@ -1722,7 +1227,7 @@ final class AmlBankingChecks implements CheckProvider, SeedsObjects {
 	 *
 	 * @return bool
 	 */
-	private static function retainsYearsFrom(array $o, string $fromKey, int $years): bool {
+	protected static function retainsYearsFrom(array $o, string $fromKey, int $years): bool {
 		$from = CheckFields::parseDate((string)($o[$fromKey] ?? ''));
 		$retention = CheckFields::parseDate((string)($o['retentionUntil'] ?? ''));
 		if ($from === null || $retention === null) {

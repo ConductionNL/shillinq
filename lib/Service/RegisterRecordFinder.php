@@ -27,9 +27,9 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Service;
 
+use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Support\RegisterSlug;
 use OCP\IAppConfig;
-use Psr\Container\ContainerInterface;
 
 /**
  * Filtered findAll() over the configured register.
@@ -41,18 +41,17 @@ class RegisterRecordFinder {
 	/**
 	 * Construct the finder.
 	 *
-	 * @param ContainerInterface $container DI container — OR's ObjectService is fetched lazily.
+	 * @param ObjectServiceInterface $objectService OpenRegister's object service, injected per ADR-083.
 	 * @param IAppConfig         $appConfig App config for the register slug.
 	 */
 	public function __construct(
-		private readonly ContainerInterface $container,
+		private readonly ObjectServiceInterface $objectService,
 		private readonly IAppConfig $appConfig,
 	) {
 	}//end __construct()
 
 	/**
-	 * Every record of a schema matching the filters; [] when the store answers
-	 * with something other than a list.
+	 * Every record of a schema matching the filters.
 	 *
 	 * @param string              $schema  Schema slug.
 	 * @param array<string,mixed> $filters Equality filters.
@@ -64,13 +63,7 @@ class RegisterRecordFinder {
 	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
 	 */
 	public function find(string $schema, array $filters): array {
-		$svc = $this->container->get('OCA\OpenRegister\Service\ObjectService');
-		$rs = $svc->setRegister($this->register())->setSchema($schema)->findAll(['filters' => $filters]);
-		if (is_array($rs) === true) {
-			return $rs;
-		}
-
-		return [];
+		return $this->objectService->setRegister($this->register())->setSchema($schema)->findAll(['filters' => $filters]);
 	}//end find()
 
 	/**

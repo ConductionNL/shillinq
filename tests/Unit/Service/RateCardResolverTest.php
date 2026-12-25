@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Service;
 
 use OCA\Shillinq\Service\RateCardResolver;
+use OCA\Shillinq\Tests\Support\BacksObjectService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -110,6 +111,8 @@ final class FakeRateObjectService {
  * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
  */
 final class RateCardResolverTest extends TestCase {
+	use BacksObjectService;
+
 
 	/**
 	 * The caller's own administration.
@@ -167,7 +170,7 @@ final class RateCardResolverTest extends TestCase {
 		$fake = new FakeRateObjectService($rows);
 		$this->container->method('get')->willReturn($fake);
 
-		return new RateCardResolver($this->container, $this->appConfig, $this->logger);
+		return new RateCardResolver($this->objectServiceBackedBy($this->container), $this->appConfig, $this->logger);
 	}//end svc()
 
 	/**
@@ -306,7 +309,7 @@ final class RateCardResolverTest extends TestCase {
 		$this->logger->expects(self::atLeastOnce())->method('error');
 		$this->logger->expects(self::atLeastOnce())->method('warning');
 
-		$svc = new RateCardResolver($this->container, $this->appConfig, $this->logger);
+		$svc = new RateCardResolver($this->objectServiceBackedBy($this->container), $this->appConfig, $this->logger);
 		$result = $svc->resolveRate('rc-1', 't', '2026-03-15', self::ADMIN_A);
 
 		self::assertNull($result);
@@ -360,7 +363,7 @@ final class RateCardResolverTest extends TestCase {
 		};
 
 		$this->container->method('get')->willReturn($fake);
-		$svc = new RateCardResolver($this->container, $this->appConfig, $this->logger);
+		$svc = new RateCardResolver($this->objectServiceBackedBy($this->container), $this->appConfig, $this->logger);
 
 		$result = $svc->resolveRate('rc-1', 't', '2026-03-15', self::ADMIN_A);
 

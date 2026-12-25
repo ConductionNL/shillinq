@@ -208,7 +208,10 @@ class ReportGenerationService implements ReportGenerationServiceInterface {
 		try {
 			$rendered = $generator->generate($context, $useFormat);
 		} catch (DocudeskUnavailableException $e) {
-			return $this->recordDocudeskUnavailable(exception: $e, prepared: $prepared, context: $context, userId: $userId);
+			return $this->recordDocudeskUnavailable(
+				exception: $e,
+				run: ['context' => $context, 'userId' => $userId, 'catalogue' => $prepared['catalogue'], 'format' => $useFormat]
+			);
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				'ReportGenerationService: generator failed',
@@ -217,7 +220,10 @@ class ReportGenerationService implements ReportGenerationServiceInterface {
 			return ['error' => 'generation-failed', 'reportType' => $reportType, 'message' => $e->getMessage()];
 		}
 
-		return $this->storeAndRecord(rendered: $rendered, catalogue: $prepared['catalogue'], context: $context, userId: $userId);
+		return $this->storeAndRecord(
+			rendered: $rendered,
+			run: ['context' => $context, 'userId' => $userId, 'catalogue' => $prepared['catalogue']]
+		);
 	}//end produce()
 
 	/**
@@ -278,14 +284,15 @@ class ReportGenerationService implements ReportGenerationServiceInterface {
 	 * Record an 'unavailable' GeneratedReport when docudesk is absent and return the error envelope.
 	 *
 	 * @param DocudeskUnavailableException $exception The generator's unavailability error.
-	 * @param array<string, mixed>         $prepared  The `{ catalogue, generator, format }` of this run.
-	 * @param array<string, string>        $context   The reportType, period and administrationId.
-	 * @param string                       $userId    The user the report is produced for.
+	 * @param array<string, mixed>         $run       The reportType, period and administrationId ('context'), the
+	 *                                                user the report is produced for ('userId'), the report's
+	 *                                                catalogue entry ('catalogue') and the format ('format').
 	 *
 	 * @return array<string, mixed> The `docudesk-unavailable` envelope with the recorded attempt.
 	 */
-	private function recordDocudeskUnavailable(DocudeskUnavailableException $exception, array $prepared, array $context, string $userId): array {
-		$catalogue = $prepared['catalogue'];
+	private function recordDocudeskUnavailable(DocudeskUnavailableException $exception, array $run): array {
+		$catalogue = (array)$run['catalogue'];
+		$context = (array)$run['context'];
 		$reportType = $context['reportType'];
 
 		// ADR-081 rule 7: a source app MUST degrade gracefully when the
@@ -305,10 +312,10 @@ class ReportGenerationService implements ReportGenerationServiceInterface {
 				'category' => (string)($catalogue['category'] ?? ''),
 				'period' => $context['period'],
 				'administrationId' => $context['administrationId'],
-				'format' => $prepared['format'],
+				'format' => $run['format'],
 				'status' => 'unavailable',
 				'generatedAt' => gmdate('Y-m-d\TH:i:s\Z'),
-				'generatedBy' => $userId,
+				'generatedBy' => (string)$run['userId'],
 			]
 		);
 
@@ -323,19 +330,21 @@ class ReportGenerationService implements ReportGenerationServiceInterface {
 	/**
 	 * Store and tag the rendered file, then record the ready GeneratedReport.
 	 *
-	 * @param GeneratedFile         $rendered  The rendered report.
-	 * @param array<string, mixed>  $catalogue The report's catalogue entry.
-	 * @param array<string, string> $context   The reportType, period and administrationId.
-	 * @param string                $userId    The user the report is produced for.
+	 * @param GeneratedFile        $rendered The rendered report.
+	 * @param array<string, mixed> $run      The reportType, period and administrationId ('context'), the user the
+	 *                                       report is produced for ('userId') and its catalogue entry ('catalogue').
 	 *
 	 * @return array<string, mixed> The recorded GeneratedReport incl. downloadPath.
 	 */
-	private function storeAndRecord(GeneratedFile $rendered, array $catalogue, array $context, string $userId): array {
+	private function storeAndRecord(GeneratedFile $rendered, array $run): array {
+		$catalogue = (array)$run['catalogue'];
+		$context = (array)$run['context'];
+		$userId = (string)$run['userId'];
 		$reportType = $context['reportType'];
 		$period = $context['period'];
 		$administrationId = $context['administrationId'];
 
-		$stored = $this->storeFile($administrationId, $rendered, $userId);
+		$stored = $this->files()->store(administrationId: $administrationId, rendered: $rendered, userId: $userId);
 
 		$category = (string)($catalogue['category'] ?? '');
 		$label = (string)($catalogue['label'] ?? $reportType);
@@ -348,7 +357,7 @@ class ReportGenerationService implements ReportGenerationServiceInterface {
 		];
 
 		if ($stored['fileId'] !== null) {
-			$this->fileStore()->applyTags(fileId: $stored['fileId'], tags: $tags);
+			$this->files()->applyTags(fileId: $stored['fileId'], tags: $tags);
 		}
 
 		$record = [
@@ -439,7 +448,7 @@ class ReportGenerationService implements ReportGenerationServiceInterface {
 	 * bytes" (ADR-005; see ReportingController::download()).
 	 *
 	 * Resolution order, tightest first:
-	 *  1. the CURRENT user's Files home — the same home storeFile() writes into
+	 *  1. the CURRENT user's Files home — the same home GeneratedReportFileStore::store() writes into
 	 *     (`:410 getUserFolder($userId)`), so this is the path a report's own
 	 *     author always takes;
 	 *  2. the instance-wide file cache, but only for a node whose path is exactly
@@ -532,7 +541,7 @@ class ReportGenerationService implements ReportGenerationServiceInterface {
 	 */
 	private function fileAtRecordedPath(mixed $fileId, string $path): File|null {
 		foreach ($this->rootFolder->getById((int)$fileId) as $node) {
-			// The recorded path is server-written by storeFile(); requiring an
+			// The recorded path is server-written by GeneratedReportFileStore::store(); requiring an
 			// exact match stops a stale or tampered fileId resolving to some
 			// unrelated node elsewhere on the instance.
 			if ($node instanceof File && $node->getPath() === $path) {
@@ -650,62 +659,18 @@ class ReportGenerationService implements ReportGenerationServiceInterface {
 	}//end isGeneratorClass()
 
 	/**
-	 * Write the rendered bytes to Nextcloud Files under the user's
-	 * /Shillinq/Reports/<administrationId>/ folder (folders created as needed).
+	 * The Files side of report generation: stores and tags the rendered bytes.
 	 *
-	 * @param string $administrationId Administration the file is scoped to.
-	 * @param GeneratedFile $rendered The rendered report payload.
-	 * @param string $userId The owning user id (storage home).
-	 *
-	 * @return array{filePath: string|null, fileId: int|null} The stored path + id (nulls on failure).
+	 * @return GeneratedReportFileStore
 	 */
-	private function storeFile(string $administrationId, GeneratedFile $rendered, string $userId): array {
-		if ($userId === '') {
-			$this->logger->warning('ReportGenerationService: no user session, cannot store report file');
-			return ['filePath' => null, 'fileId' => null];
-		}
-
-		try {
-			$userFolder = $this->rootFolder->getUserFolder($userId);
-
-			$segments = ['Shillinq', 'Reports'];
-			if (trim($administrationId) !== '') {
-				$segments[] = $administrationId;
-			}
-
-			$folder = $this->fileStore()->ensureFolder(base: $userFolder, segments: $segments);
-			if ($folder === null) {
-				return ['filePath' => null, 'fileId' => null];
-			}
-
-			$fileName = $this->fileStore()->uniqueName(folder: $folder, name: $rendered->fileName);
-
-			$file = $folder->newFile($fileName, $rendered->content);
-
-			return ['filePath' => $file->getPath(), 'fileId' => $file->getId()];
-		} catch (\Throwable $e) {
-			$this->logger->warning(
-				'ReportGenerationService: failed to store report file',
-				['administrationId' => $administrationId, 'exception' => $e->getMessage()]
-			);
-			return ['filePath' => null, 'fileId' => null];
-		}//end try
-
-	}//end storeFile()
-
-	/**
-	 * The store this service writes its files through, logging in its own words.
-	 *
-	 * @return TaggedFileStore
-	 */
-	private function fileStore(): TaggedFileStore {
-		$messages = new TaggedFileStoreMessages(
-			notFolder: 'ReportGenerationService: report path segment is not a folder',
-			tagFailed: 'ReportGenerationService: failed to apply system tag',
+	private function files(): GeneratedReportFileStore {
+		return new GeneratedReportFileStore(
+			rootFolder: $this->rootFolder,
+			tagManager: $this->tagManager,
+			tagMapper: $this->tagMapper,
+			logger: $this->logger
 		);
-		$tags = new SystemTagAssigner(tagManager: $this->tagManager, tagMapper: $this->tagMapper);
-		return new TaggedFileStore(tags: $tags, log: new TaggedFileStoreLog(logger: $this->logger, messages: $messages));
-	}//end fileStore()
+	}//end files()
 
 	/**
 	 * Persist a GeneratedReport record through OpenRegister, returning it as an

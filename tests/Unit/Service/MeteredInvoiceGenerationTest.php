@@ -26,6 +26,7 @@ namespace OCA\Shillinq\Tests\Unit\Service;
 
 use OCA\Shillinq\Service\BillableRateService;
 use OCA\Shillinq\Service\RegisterLocation;
+use OCA\Shillinq\Tests\Support\BacksObjectService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCA\Shillinq\Tests\Unit\Service\Support\SeededVatTariffs;
 use OCA\Shillinq\Request\InvoiceGenerationRequest;
@@ -50,6 +51,8 @@ use Psr\Log\NullLogger;
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
 final class MeteredInvoiceGenerationTest extends TestCase {
+	use BacksObjectService;
+
 	use SeededVatTariffs;
 
 
@@ -243,8 +246,8 @@ final class MeteredInvoiceGenerationTest extends TestCase {
 		$this->service = new InvoiceGenerationService(
 			$appConfig,
 			$logger,
-			new RateCardResolver($container, $appConfig, $logger),
-			new RetainerResolver($container, $appConfig, $logger),
+			new RateCardResolver($this->objectServiceBackedBy($container), $appConfig, $logger),
+			new RetainerResolver($this->objectServiceBackedBy($container), $appConfig, $logger),
 			new BillingModelEngine(),
 			new InvoiceDeduplicationService($container, $appConfig, $logger),
 			$this->seededVat(),

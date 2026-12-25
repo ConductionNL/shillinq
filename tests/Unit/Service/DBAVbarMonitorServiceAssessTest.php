@@ -126,6 +126,39 @@ final class DBAVbarMonitorServiceAssessTest extends TestCase {
 		$this->assertSame(DBAVbarMonitorService::RESULT_BLOCK, $result['result']);
 	}//end testARateBelowTheThresholdBlocksInHardMode()
 
+	/**
+	 * Scenario: Onder VBAR-grens. 40 hours at EUR 28 against a EUR 33 threshold
+	 * warns with the effective rate and the threshold, and blocks in hard mode.
+	 *
+	 * @return void
+	 */
+	public function testOnderVbarGrensWarnsAndBlocksInHardMode(): void {
+		$this->assertSame(
+			[
+				'result' => DBAVbarMonitorService::RESULT_WARN,
+				'uurtariefCents' => 2800,
+				'vbarGrensCents' => 3300,
+				'message' => 'Effectief uurtarief EUR 28.00 onder VBAR-rechtsvermoeden-grens EUR 33.00.',
+			],
+			$this->service(3300, 'soft')->assess(112000, 40.0, 'adm-1')
+		);
+
+		$this->assertSame(DBAVbarMonitorService::RESULT_BLOCK, $this->service(3300, 'hard')->assess(112000, 40.0, 'adm-1')['result']);
+	}//end testOnderVbarGrensWarnsAndBlocksInHardMode()
+
+	/**
+	 * Scenario: Boven grens with all-in vergoeding. EUR 12.000 for 280 hours is
+	 * EUR 42,86 an hour: no flag, and the rate is returned for the evidence.
+	 *
+	 * @return void
+	 */
+	public function testBovenGrensWithAllInVergoedingRaisesNoFlag(): void {
+		$result = $this->service(3300, 'hard')->assess(1200000, 280.0, 'adm-1');
+
+		$this->assertSame(DBAVbarMonitorService::RESULT_OK, $result['result']);
+		$this->assertSame(4286, $result['uurtariefCents']);
+	}//end testBovenGrensWithAllInVergoedingRaisesNoFlag()
+
 	public function testTheIntermediaryModeOnlyWarns(): void {
 		$result = $this->service(5000, 'intermediair')->assess(40000, 10.0, 'adm-1');
 

@@ -479,27 +479,23 @@ class DunningRunService implements DunningRunServiceInterface {
 	 *
 	 * @param string $administrationId Administration scope.
 	 * @param string $invoiceId Invoice FK.
-	 * @param string $reason One of DISPUTED / PAYMENT_PLAN / OTHER.
-	 * @param string $details Free-text details.
-	 * @param string $pausedBy Operator id.
-	 * @param array<int,string>|null $evidenceRefs Optional evidence refs.
-	 * @param DateTimeImmutable|null $hardDeadline Optional deadline; a payment plan sets its last due date plus grace
-	 *                                             (receivables-payment-plans design.md D2). Default: start plus the configured days.
+	 * @param array<string, mixed> $dispute Keys: reason, details?, pausedBy, evidenceRefs?, hardDeadline?.
+	 *        reason: one of DISPUTED / PAYMENT_PLAN / OTHER; details: free text; pausedBy: operator id;
+	 *        evidenceRefs: optional evidence refs; hardDeadline: optional deadline, a payment plan sets its
+	 *        last due date plus grace (receivables-payment-plans design.md D2). Default: start plus the
+	 *        configured days.
 	 *
 	 * @return array<string,mixed> The created pause record.
 	 *
 	 * @spec openspec/changes/bookkeeping-credit-control-dunning/tasks.md#task-17
 	 * @spec openspec/changes/archive/2026-09-29-receivables-payment-plans/tasks.md#task-2.1
 	 */
-	public function pause(
-		string $administrationId,
-		string $invoiceId,
-		string $reason,
-		string $details,
-		string $pausedBy,
-		?array $evidenceRefs = null,
-		?DateTimeImmutable $hardDeadline = null,
-	): array {
+	public function pause(string $administrationId, string $invoiceId, array $dispute): array {
+		$reason = (string)$dispute['reason'];
+		$details = (string)($dispute['details'] ?? '');
+		$pausedBy = (string)$dispute['pausedBy'];
+		$evidenceRefs = ($dispute['evidenceRefs'] ?? null);
+		$hardDeadline = ($dispute['hardDeadline'] ?? null);
 		$hardDeadlineDays = max(1, (int)$this->appConfig->getValueString(AppIdentity::APP_ID, self::CFG_DISPUTE_PAUSE_DAYS, '60'));
 		$pauseStart = new DateTimeImmutable();
 		$hardDeadline = ($hardDeadline ?? $pauseStart->modify('+' . $hardDeadlineDays . ' days'));
@@ -633,6 +629,7 @@ class DunningRunService implements DunningRunServiceInterface {
 		$vatAmount = ($params['vatAmount'] ?? null);
 		$period = (string)($params['vatTaxReturnPeriod'] ?? $this->nextVATPeriod());
 		$callerBoekId = (string)($params['entryId'] ?? '');
+		$writeOff = ['administrationId' => $administrationId, 'invoiceId' => $invoiceId, 'principal' => $principal, 'period' => $period];
 
 		// Materialise the GL posting first so we can carry its id onto the OninbaarAfschrijving record.
 		$entryId = $callerBoekId;
@@ -642,13 +639,7 @@ class DunningRunService implements DunningRunServiceInterface {
 				$vatCast = (float)$vatAmount;
 			}
 
-			$entryId = $this->materialiseWriteOffGl(
-				administrationId: $administrationId,
-				invoiceId: $invoiceId,
-				principal: $principal,
-				vatAmount: $vatCast,
-				period: $period
-			);
+			$entryId = $this->materialiseWriteOffGl(writeOff: ['vatAmount' => $vatCast] + $writeOff);
 		}
 
 		$entryIdValue = null;
@@ -673,12 +664,8 @@ class DunningRunService implements DunningRunServiceInterface {
 		// Queue the BTW art. 29 OB correction for the next aangifte.
 		if ($vatAmount !== null && (float)$vatAmount > 0.0) {
 			$this->queueVatRefund(
-				administrationId: $administrationId,
-				invoiceId: $invoiceId,
-				vatAmount: (float)$vatAmount,
-				period: $period,
-				entryId: $entryId,
-				oninbaarId: (string)($saved['id'] ?? ($saved['@self']['id'] ?? ''))
+				writeOff: ['vatAmount' => (float)$vatAmount] + $writeOff,
+				links: ['entryId' => $entryId, 'oninbaarId' => (string)($saved['id'] ?? ($saved['@self']['id'] ?? ''))]
 			);
 		}
 
@@ -694,24 +681,17 @@ class DunningRunService implements DunningRunServiceInterface {
 	 * by `InvoiceGenerationService` so write-off + invoice posting net to zero
 	 * on the AR control account when reconciled.
 	 *
-	 * @param string $administrationId Administration scope.
-	 * @param string $invoiceId Invoice FK (carried as sourceReference).
-	 * @param float $principal Principal written off (EUR).
-	 * @param float|null $vatAmount Output VAT recoverable per art. 29 OB.
-	 * @param string $period Target VAT period (e.g. `2026-Q2`).
+	 * @param array<string,mixed> $writeOff Administration scope, invoice FK (carried as sourceReference), principal written off (EUR), output VAT
+	 *                                      recoverable per art. 29 OB, and the target VAT period (e.g. `2026-Q2`).
 	 *
 	 * @return string The created GLTransaction id, or `''` when persistence failed.
 	 *
 	 * @spec openspec/changes/bookkeeping-credit-control-dunning/tasks.md#task-22
 	 * @spec openspec/changes/bookkeeping-credit-control-dunning/tasks.md#task-26
 	 */
-	private function materialiseWriteOffGl(
-		string $administrationId,
-		string $invoiceId,
-		float $principal,
-		?float $vatAmount,
-		string $period,
-	): string {
+	private function materialiseWriteOffGl(array $writeOff): string {
+		['administrationId' => $administrationId, 'invoiceId' => $invoiceId, 'vatAmount' => $vatAmount, 'period' => $period] = $writeOff;
+		$principal = $writeOff['principal'];
 		$principalCents = Cents::fromEuros(amount: $principal);
 		$vatCents = 0;
 		if ($vatAmount !== null) {
@@ -776,25 +756,17 @@ class DunningRunService implements DunningRunServiceInterface {
 	 * a typed correction line keyed to the target period so the return-prep
 	 * engine surfaces it on the next cycle.
 	 *
-	 * @param string $administrationId Administration scope.
-	 * @param string $invoiceId Invoice FK.
-	 * @param float $vatAmount VAT amount to refund (EUR).
-	 * @param string $period Target aangifte period.
-	 * @param string $entryId Linked GLTransaction id (optional).
-	 * @param string $oninbaarId Linked OninbaarAfschrijving id.
+	 * @param array<string,mixed> $writeOff Administration scope, invoice FK, VAT amount to refund (EUR) and the target aangifte period.
+	 * @param array{entryId: string, oninbaarId: string} $links The linked GLTransaction id (optional) and OninbaarAfschrijving id.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/bookkeeping-credit-control-dunning/tasks.md#task-27
 	 */
-	private function queueVatRefund(
-		string $administrationId,
-		string $invoiceId,
-		float $vatAmount,
-		string $period,
-		string $entryId,
-		string $oninbaarId,
-	): void {
+	private function queueVatRefund(array $writeOff, array $links): void {
+		['administrationId' => $administrationId, 'invoiceId' => $invoiceId, 'period' => $period] = $writeOff;
+		$vatAmount = (float)$writeOff['vatAmount'];
+		['entryId' => $entryId, 'oninbaarId' => $oninbaarId] = $links;
 		$glTxRef = null;
 		if ($entryId !== '') {
 			$glTxRef = $entryId;
@@ -874,11 +846,7 @@ class DunningRunService implements DunningRunServiceInterface {
 	 * @spec openspec/changes/bookkeeping-credit-control-dunning/tasks.md#task-23
 	 */
 	public function detectAdminError(string $administrationId, string $customerId, array $triggerContext): bool {
-		$bounce = (bool)($triggerContext['bounce'] ?? false);
-		$ibanInvalid = (bool)($triggerContext['ibanInvalid'] ?? false);
-		$paymentRefMissing = (bool)($triggerContext['paymentRefMissing'] ?? false);
-
-		if ($bounce === false && $ibanInvalid === false && $paymentRefMissing === false) {
+		if ($this->hasAdminErrorSignal(triggerContext: $triggerContext) === false) {
 			return false;
 		}
 
@@ -890,14 +858,45 @@ class DunningRunService implements DunningRunServiceInterface {
 		// DunningRun.DELIVERED heuristic only when the AR Invoice schema is
 		// absent (pre-bookkeeping-quote-order-invoice deployments).
 		if ($this->customerPaidInvoiceWithin(
-			administrationId: $administrationId,
-			customerId: $customerId,
+			customer: ['administrationId' => $administrationId, 'customerReference' => $customerId],
 			cutoff: $cutoff
 		) === true
 		) {
 			return true;
 		}
 
+		return $this->hasDeliveredRunSince(administrationId: $administrationId, cutoff: $cutoff);
+	}//end detectAdminError()
+
+	/**
+	 * Whether the trigger context carries one of the likely admin-error
+	 * signals: a bounced e-mail, an invalid IBAN or a missing payment reference.
+	 *
+	 * @param array<string,mixed> $triggerContext Context — keys: bounce, ibanInvalid,
+	 *                                            paymentRefMissing.
+	 *
+	 * @return bool True when at least one signal is set.
+	 */
+	private function hasAdminErrorSignal(array $triggerContext): bool {
+		$signals = [
+			(bool)($triggerContext['bounce'] ?? false),
+			(bool)($triggerContext['ibanInvalid'] ?? false),
+			(bool)($triggerContext['paymentRefMissing'] ?? false),
+		];
+
+		return in_array(true, $signals, true);
+	}//end hasAdminErrorSignal()
+
+	/**
+	 * Legacy "good customer" heuristic: any DELIVERED DunningRun in the
+	 * administration executed on or after the cutoff.
+	 *
+	 * @param string            $administrationId Administration scope.
+	 * @param DateTimeImmutable $cutoff           Earliest acceptable execution date.
+	 *
+	 * @return bool True when such a run exists.
+	 */
+	private function hasDeliveredRunSince(string $administrationId, DateTimeImmutable $cutoff): bool {
 		$paidRuns = $this->records->findAll(
 			schema: 'DunningRun',
 			filters: [
@@ -909,48 +908,52 @@ class DunningRunService implements DunningRunServiceInterface {
 		foreach ($paidRuns as $run) {
 			// Heuristic: any prior DELIVERED run with the same klant whose
 			// invoice transitioned to paid counts as "good customer".
-			$uitgevoerd = (string)($run['executedOn'] ?? '');
-			if ($uitgevoerd === '') {
-				continue;
-			}
-
-			try {
-				$when = new DateTimeImmutable($uitgevoerd);
-			} catch (\Throwable $e) {
-				continue;
-			}
-
-			if ($when >= $cutoff) {
+			$when = $this->parseOptionalDate(value: (string)($run['executedOn'] ?? ''));
+			if ($when !== null && $when >= $cutoff) {
 				return true;
 			}
 		}
 
 		return false;
-	}//end detectAdminError()
+	}//end hasDeliveredRunSince()
+
+	/**
+	 * Parse an ISO-8601 date string, treating empty or unparseable input as absent.
+	 *
+	 * @param string $value The date string.
+	 *
+	 * @return DateTimeImmutable|null The parsed date, or null.
+	 */
+	private function parseOptionalDate(string $value): ?DateTimeImmutable {
+		if ($value === '') {
+			return null;
+		}
+
+		try {
+			return new DateTimeImmutable($value);
+		} catch (\Throwable $e) {
+			return null;
+		}
+	}//end parseOptionalDate()
 
 	/**
 	 * Whether the klant has at least one `Invoice` that reached `paid` status
 	 * within the lookback window. Used by `detectAdminError()` as the primary
 	 * "good customer" signal (REQ-CCD-011 / task-23).
 	 *
-	 * @param string $administrationId Administration scope.
-	 * @param string $customerId Customer FK.
+	 * @param array{administrationId: string, customerReference: string} $customer Administration scope and customer FK.
 	 * @param DateTimeImmutable $cutoff Earliest acceptable paid-on date.
 	 *
 	 * @return bool
 	 *
 	 * @spec openspec/changes/bookkeeping-credit-control-dunning/tasks.md#task-23
 	 */
-	private function customerPaidInvoiceWithin(
-		string $administrationId,
-		string $customerId,
-		DateTimeImmutable $cutoff,
-	): bool {
+	private function customerPaidInvoiceWithin(array $customer, DateTimeImmutable $cutoff): bool {
 		$candidates = $this->records->findAll(
 			schema: 'Invoice',
 			filters: [
-				'administrationId' => $administrationId,
-				'customerReference' => $customerId,
+				'administrationId' => $customer['administrationId'],
+				'customerReference' => $customer['customerReference'],
 				'status' => 'paid',
 			]
 		);
@@ -1037,36 +1040,11 @@ class DunningRunService implements DunningRunServiceInterface {
 			return new DunningChannelSendResult(channel: self::INCASSO_CHANNEL, deliveryStatus: 'FAILED', errorMessage: VoluntaryContributionPolicy::REFUSAL);
 		}
 
-		// 1. Resolve the run BEFORE anything leaves the building. A dossier
-		// dispatched against a run this app cannot find is a dossier with no
-		// evidence trail and no re-dispatch guard, so absent = refuse.
-		$run = $this->records->fetchById(schema: 'DunningRun', id: $dunningRunId);
-		if ($run === null) {
-			$this->logger->error(
-				'Shillinq: transferToIncasso could not find DunningRun ' . $dunningRunId
-				. ' — dossier NOT dispatched'
-			);
-			return new DunningChannelSendResult(
-				channel: self::INCASSO_CHANNEL,
-				deliveryStatus: 'FAILED',
-				errorMessage: sprintf('DunningRun %s not found — dossier not dispatched.', $dunningRunId)
-			);
-		}
-
-		// 2. A sealed run has already been handed to the agency. Report the
-		// dossier that IS with them rather than sending a second one.
-		if ((string)($run['lifecycleState'] ?? '') === 'locked') {
-			$this->logger->warning(
-				'Shillinq: DunningRun ' . $dunningRunId . ' is already sealed — refusing to re-dispatch'
-			);
-			return new DunningChannelSendResult(
-				channel: self::INCASSO_CHANNEL,
-				deliveryStatus: 'DELIVERED',
-				extras: [
-					'dossierId' => (string)(((array)($run['postageStatus'] ?? []))['dossierId'] ?? ''),
-					'alreadyTransferred' => true,
-				]
-			);
+		// 1. Resolve the run BEFORE anything leaves the building, and 2. refuse
+		// a run that is absent or already sealed.
+		$run = $this->resolveDispatchableRun(dunningRunId: $dunningRunId);
+		if ($run instanceof DunningChannelSendResult) {
+			return $run;
 		}
 
 		// 3. Resolve the adapter BEFORE the seal is written. It is a pure
@@ -1080,18 +1058,9 @@ class DunningRunService implements DunningRunServiceInterface {
 		$sealed = $run;
 		$sealed['lifecycleState'] = 'locked';
 		$sealed['deliveryStatus'] = 'PENDING';
-		try {
-			$this->records->saveObject(schema: 'DunningRun', data: $sealed);
-		} catch (\Throwable $e) {
-			$this->logger->error(
-				'Shillinq: failed to seal DunningRun ' . $dunningRunId
-				. ' — dossier NOT dispatched: ' . $e->getMessage()
-			);
-			return new DunningChannelSendResult(
-				channel: self::INCASSO_CHANNEL,
-				deliveryStatus: 'FAILED',
-				errorMessage: sprintf('Could not seal DunningRun %s — dossier not dispatched.', $dunningRunId)
-			);
+		$sealFailure = $this->claimIncassoSeal(sealed: $sealed, dunningRunId: $dunningRunId);
+		if ($sealFailure !== null) {
+			return $sealFailure;
 		}
 
 		// 5. Dispatch.
@@ -1114,6 +1083,91 @@ class DunningRunService implements DunningRunServiceInterface {
 		}
 
 		// 6. Stamp the provider's evidence on the already-sealed run.
+		$this->stampIncassoEvidence(sealed: $sealed, result: $result, dunningRunId: $dunningRunId);
+
+		return $result;
+	}//end transferToIncasso()
+
+	/**
+	 * Resolve the run to dispatch BY IDENTITY, refusing one that cannot be
+	 * sealed: an absent run (no evidence trail, no re-dispatch guard) fails
+	 * closed, and a run already sealed `locked` reports the dossier that is
+	 * already with the agency instead of sending a second one.
+	 *
+	 * @param string $dunningRunId The run's identifier.
+	 *
+	 * @return array<string,mixed>|DunningChannelSendResult The run, or the refusal.
+	 */
+	private function resolveDispatchableRun(string $dunningRunId): array|DunningChannelSendResult {
+		$run = $this->records->fetchById(schema: 'DunningRun', id: $dunningRunId);
+		if ($run === null) {
+			$this->logger->error(
+				'Shillinq: transferToIncasso could not find DunningRun ' . $dunningRunId
+				. ' — dossier NOT dispatched'
+			);
+			return new DunningChannelSendResult(
+				channel: self::INCASSO_CHANNEL,
+				deliveryStatus: 'FAILED',
+				errorMessage: sprintf('DunningRun %s not found — dossier not dispatched.', $dunningRunId)
+			);
+		}
+
+		if ((string)($run['lifecycleState'] ?? '') === 'locked') {
+			$this->logger->warning(
+				'Shillinq: DunningRun ' . $dunningRunId . ' is already sealed — refusing to re-dispatch'
+			);
+			return new DunningChannelSendResult(
+				channel: self::INCASSO_CHANNEL,
+				deliveryStatus: 'DELIVERED',
+				extras: [
+					'dossierId' => (string)(((array)($run['postageStatus'] ?? []))['dossierId'] ?? ''),
+					'alreadyTransferred' => true,
+				]
+			);
+		}
+
+		return $run;
+	}//end resolveDispatchableRun()
+
+	/**
+	 * Persist the pre-dispatch seal on the run.
+	 *
+	 * @param array<string,mixed> $sealed       The run with the seal applied.
+	 * @param string              $dunningRunId The run's identifier, for logging.
+	 *
+	 * @return DunningChannelSendResult|null A FAILED result when the seal could not be written, otherwise null.
+	 */
+	private function claimIncassoSeal(array $sealed, string $dunningRunId): ?DunningChannelSendResult {
+		try {
+			$this->records->saveObject(schema: 'DunningRun', data: $sealed);
+		} catch (\Throwable $e) {
+			$this->logger->error(
+				'Shillinq: failed to seal DunningRun ' . $dunningRunId
+				. ' — dossier NOT dispatched: ' . $e->getMessage()
+			);
+			return new DunningChannelSendResult(
+				channel: self::INCASSO_CHANNEL,
+				deliveryStatus: 'FAILED',
+				errorMessage: sprintf('Could not seal DunningRun %s — dossier not dispatched.', $dunningRunId)
+			);
+		}
+
+		return null;
+	}//end claimIncassoSeal()
+
+	/**
+	 * Stamp the provider's evidence (delivery status and dossierId) on the
+	 * already-sealed run. A failed write is logged loudly: the seal itself is
+	 * persisted, so the run cannot be re-dispatched, but the evidence trail
+	 * now needs manual repair.
+	 *
+	 * @param array<string,mixed>      $sealed       The sealed run.
+	 * @param DunningChannelSendResult $result       The DELIVERED dispatch outcome.
+	 * @param string                   $dunningRunId The run's identifier, for logging.
+	 *
+	 * @return void
+	 */
+	private function stampIncassoEvidence(array $sealed, DunningChannelSendResult $result, string $dunningRunId): void {
 		$sealed['deliveryStatus'] = 'DELIVERED';
 		$existing = (array)($sealed['postageStatus'] ?? []);
 		$dossierId = (string)($result->extras['dossierId'] ?? '');
@@ -1128,17 +1182,12 @@ class DunningRunService implements DunningRunServiceInterface {
 		try {
 			$this->records->saveObject(schema: 'DunningRun', data: $sealed);
 		} catch (\Throwable $e) {
-			// The seal itself is already persisted, so the run cannot be
-			// re-dispatched; only the provider's dossierId is missing. Loud,
-			// because the evidence trail now needs manual repair.
 			$this->logger->error(
 				'Shillinq: DunningRun ' . $dunningRunId . ' was dispatched and sealed but its dossierId '
 				. 'could not be stamped: ' . $e->getMessage()
 			);
 		}
-
-		return $result;
-	}//end transferToIncasso()
+	}//end stampIncassoEvidence()
 
 	/**
 	 * Release the pre-dispatch seal after a non-DELIVERED outcome.

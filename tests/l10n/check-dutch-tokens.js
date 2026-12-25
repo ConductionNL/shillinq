@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/**
+/*!
  * ADR-057 D3 gate — Dutch-as-source-string hard fail.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
@@ -129,7 +129,7 @@ const srcDir = path.join(ROOT, process.env.L10N_SRC_DIR || 'src')
 const exts = new Set(['.vue', '.js', '.ts', '.mjs', '.jsx', '.tsx'])
 const srcFiles = []
 if (fs.existsSync(srcDir)) {
-	(function walk(dir) {
+	const walk = function walk(dir) {
 		for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
 			if (entry.name === 'node_modules' || entry.name.startsWith('.')) {
 				continue
@@ -141,7 +141,13 @@ if (fs.existsSync(srcDir)) {
 				srcFiles.push(full)
 			}
 		}
-	})(srcDir)
+	}
+	walk(srcDir)
+	// widget/src: the booking widget's npm package source, the app's strings too.
+	const widgetSrcDir = path.join(ROOT, 'widget', 'src')
+	if (!process.env.L10N_SRC_DIR && fs.existsSync(widgetSrcDir)) {
+		walk(widgetSrcDir)
+	}
 }
 
 const esc = appId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')

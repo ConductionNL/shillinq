@@ -31,6 +31,10 @@ use PHPUnit\Framework\TestCase;
  * malformed FEC entry or an unanchored ESEF extension.
  *
  * @covers \OCA\Shillinq\Standards\Checks\NationalReportingTailChecks
+ * @covers \OCA\Shillinq\Standards\Checks\NationalReportingConditions
+ * @covers \OCA\Shillinq\Standards\Checks\PublicSectorRows
+ * @covers \OCA\Shillinq\Standards\Checks\StatementFields
+ * @uses \OCA\Shillinq\Standards\Checks\CheckFields
  *
  * @spec openspec/specs/bookkeeping-rule-engine/spec.md
  */

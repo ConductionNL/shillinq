@@ -78,6 +78,8 @@ The `InvoiceLine` register MUST be extended with the following fields:
 - **THEN** InvoiceLine is created with sourceType=time_entry, billableUnits=40, rateApplied={15000 cents, EUR, v1, 2026-05-21}, costAmount=600000
 - **AND** rateApplied is snapshot'd; if RateCard changes later, this line item retains the original rate
 
+@e2e exclude covered by tests/Unit/Scenario/BillingModelLinesScenariosTest.php::testATimeLineCarriesTheRateSnapshotAndTheUnits (phpunit)
+
 #### Scenario: Expense Line Item
 
 - **GIVEN** an Expense with amount €150, category=Travel
@@ -85,12 +87,16 @@ The `InvoiceLine` register MUST be extended with the following fields:
 - **THEN** InvoiceLine is created with sourceType=expense, billableUnits=1, costAmount=15000
 - **AND** rateApplied is null (expenses are not rate-based)
 
+@e2e exclude covered by tests/Unit/Scenario/BillingModelLinesScenariosTest.php::testAnExpenseLineIsOneUnitWithoutARate (phpunit)
+
 #### Scenario: Retainer Charge Line Item
 
 - **GIVEN** a RetainerSchedule for €3,000/month, invoice month=May 2026
 - **WHEN** invoice is generated with billingModel=retainer
 - **THEN** InvoiceLine is created with sourceType=retainer_charge, billableUnits=1, costAmount=300000, modelSpecificFields={retainerMonth: "2026-05"}
 - **AND** this line item is mandatory for retainer model
+
+@e2e exclude covered by tests/Unit/Scenario/BillingModelLinesScenariosTest.php::testTheRetainerChargeLineIsMandatory (phpunit)
 
 ---
 
@@ -128,6 +134,8 @@ A new `InvoiceGenerationService.php` MUST provide the following methods:
 - **AND** an Obligation is created: obligationNumber=generated, amount=10000, creditor=ClientBV, dueDate=invoiceDate+30days
 - **AND** GL entries are posted: Debit AR (accounts receivable increase), Credit Revenue (revenue recognition by model type)
 
+@e2e exclude covered by tests/Unit/Scenario/InvoicePostingScenariosTest.php::testPostingADraftOpensAnObligationForTheGrossAmount (phpunit)
+
 ---
 
 ### Requirement: Billing Model Logic (T&M, Fixed-Fee, Milestone, Retainer, Mixed)
@@ -145,6 +153,8 @@ A new `BillingModelEngine.php` MUST implement billing model-specific calculation
 - **THEN** result = (40×150) + (20×100) + 200 = €8,200
 - **AND** line items are grouped by (rate, resource, date) for clarity
 
+@e2e exclude covered by tests/Unit/Scenario/BillingModelLinesScenariosTest.php::testMixedResourcesAreBilledPerResourceAndRate (phpunit)
+
 #### Fixed-Fee
 
 **Formula**: `invoiceAmount = flatFee + Σ(expenses)` (time entries are ignored for billing; shown only in audit trail)
@@ -156,6 +166,8 @@ A new `BillingModelEngine.php` MUST implement billing model-specific calculation
 - **THEN** line items show: [flatFee €50,000, expenses €1,000]; time entries do NOT appear as separate line items
 - **AND** invoice.lineItemsByModel shows time_entry count (200 hrs) but zero cost
 - **AND** invoice total = €51,000
+
+@e2e exclude covered by tests/Unit/Scenario/BillingModelLinesScenariosTest.php::testFixedFeeHidesTheTimeDetail (phpunit)
 
 #### Milestone
 
@@ -170,6 +182,8 @@ A new `BillingModelEngine.php` MUST implement billing model-specific calculation
 - **AND** invoice.lineItemsByModel shows time_entry count (100 hrs) in metadata but not as cost
 - **AND** invoice total = €25,000
 
+@e2e exclude covered by tests/Unit/Scenario/BillingModelLinesScenariosTest.php::testAMilestoneBillsItsBudgetOnCompletion (phpunit)
+
 #### Retainer
 
 **Formula**: `invoiceAmount = monthlyRetainer + Σ(timeEntryOverage × hourlyRate) + Σ(expenses)`
@@ -183,6 +197,8 @@ A new `BillingModelEngine.php` MUST implement billing model-specific calculation
 - **THEN** line items: [retainer €3,000, overage (20 hrs × €100) €2,000, expenses €500]
 - **AND** invoice total = €5,500
 
+@e2e exclude covered by tests/Unit/Scenario/BillingModelLinesScenariosTest.php::testARetainerBillsTheOverageOverTheThreshold (phpunit)
+
 #### Mixed
 
 **Formula**: `invoiceAmount = monthlyRetainer + Σ(timeEntryOverage) + flatFeeAmount + Σ(expenses)` (combines retainer base, T&M overage, optional fixed fee, and expenses)
@@ -195,6 +211,8 @@ A new `BillingModelEngine.php` MUST implement billing model-specific calculation
 - **WHEN** invoice is generated
 - **THEN** line items: [retainer €2,000, setup €1,000, overage (20 hrs × €120) €2,400, expenses €300]
 - **AND** invoice total = €5,700
+
+@e2e exclude covered by tests/Unit/Scenario/BillingModelLinesScenariosTest.php::testAMixedInvoiceAddsTheSetupFee (phpunit)
 
 ---
 
@@ -216,6 +234,8 @@ When an Invoice is posted (moved from draft to posted), GL entries MUST be creat
   - Credit 1150 (VAT Payable) €1,680
 - **AND** Journal Entry is created with isBalanced=true, audit trail logs GL posting
 
+@e2e exclude covered by tests/Unit/Scenario/InvoicePostingScenariosTest.php::testTheJournalDebitsReceivablesAndCreditsRevenueAndVat (phpunit)
+
 #### Scenario: GL Posting for Fixed-Fee Invoice
 
 - **GIVEN** Invoice with billingModel=fixed_fee, netAmount=€40,000, vatAmount=€8,400, grossAmount=€48,400
@@ -224,6 +244,8 @@ When an Invoice is posted (moved from draft to posted), GL entries MUST be creat
   - Debit 1130 (AR) €48,400
   - Credit 4200 (Fixed-Fee Revenue) €40,000
   - Credit 1150 (VAT Payable) €8,400
+
+@e2e exclude covered by tests/Unit/Scenario/InvoicePostingScenariosTest.php::testTheJournalDebitsReceivablesAndCreditsRevenueAndVat (phpunit)
 
 ---
 
@@ -332,6 +354,8 @@ Invoices MUST comply with Dutch VAT law:
 
 ---
 
+@e2e exclude covered by tests/Unit/Service/VATCalculationServiceTest.php::testAConsultantLineAt21AndBooksAt6TotalAndBreakDownPerRate (phpunit)
+
 ### Requirement: The generate page lists unbilled hours to tick (REQ-STEB-001)
 
 `BillableInvoiceGenerate` SHALL list the approved, billable hours on the chosen
@@ -389,11 +413,15 @@ mention "Verschotten, buiten de btw-grondslag".
 - WHEN the invoice is drafted
 - THEN the line shows EUR 47.08 at 21 percent VAT, with cost EUR 42.80 and markup EUR 4.28
 
+@e2e exclude covered by tests/Unit/Service/InvoiceGenerationRechargeTest.php::testTickedItemsAreRechargedWithMarkupAndTheirVatTreatment (phpunit)
+
 #### Scenario: A land registry extract is a disbursement
 
 - GIVEN a receipt of EUR 3.70 for a land registry extract, ticked as a disbursement
 - WHEN the invoice is drafted
 - THEN the line shows EUR 3.70 without VAT and the mention that it is outside the VAT base
+
+@e2e exclude covered by tests/Unit/Service/BillingModelEngineRechargeTest.php::testDisbursementIsBilledWithoutVatAndCarriesTheMention (phpunit)
 
 ## Cross-References
 

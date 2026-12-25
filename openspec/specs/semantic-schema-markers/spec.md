@@ -27,12 +27,14 @@ generic base `Payment` schema, which currently has none.
 - @e2e exclude static schema metadata, not browser-observable — verified by inspection / a lint over register.d
 
 #### Scenario: The IFRS 15 Contract is marked schema:Contract
+@e2e exclude covered by tests/Unit/Scenario/SchemaShapeScenariosTest.php::testTheIfrs15ContractIsMarkedSchemaContractLikeTheClmContract (phpunit)
 
 - **WHEN** the `Contract` schema in `bookkeeping-ifrs15-revenue.json` is inspected
 - **THEN** its `x-schema-org` is `schema:Contract`, not `schema:CreativeWork`
 - **AND** it is consistent with the CLM `Contract` marker
 
 #### Scenario: The generic Payment schema carries a marker
+@e2e exclude covered by tests/Unit/Scenario/SchemaShapeScenariosTest.php::testTheBasePaymentSchemaCarriesASchemaOrgMarker (phpunit)
 
 - **WHEN** the base `Payment` schema in `zz-order-base.json` is inspected
 - **THEN** it declares an `x-schema-org` marker that is a valid `schema:` CURIE (e.g. `schema:PayAction` or `schema:MoneyTransfer`)

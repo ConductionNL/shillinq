@@ -200,35 +200,63 @@ class CaptureBookingService {
 
 		$unbooked = [];
 		foreach ($rows as $row) {
-			$request = ObjectIdentifier::recordWithId(candidate: $row);
-			if ($request === null || (string)($request['state'] ?? '') !== 'captured') {
-				continue;
+			$entry = $this->unbookedEntry(registerSlug: $registerSlug, row: $row);
+			if ($entry !== null) {
+				$unbooked[] = $entry;
 			}
-
-			$invoiceReference = trim((string)($request['invoiceReference'] ?? ''));
-			$paymentId = $this->paymentId(request: $request);
-			$amount = round((float)($request['amount'] ?? 0), 2);
-			if ($invoiceReference === '' || $paymentId === '' || $amount <= 0.0) {
-				continue;
-			}
-
-			if ($this->bookedJournalId(registerSlug: $registerSlug, journalNumber: self::JOURNAL_PREFIX . $paymentId) !== null) {
-				continue;
-			}
-
-			$unbooked[] = [
-				'requestId' => (string)($request['id'] ?? ''),
-				'paymentId' => $paymentId,
-				'invoiceReference' => $invoiceReference,
-				'amount' => $amount,
-				'capturedAt' => substr((string)($request['capturedAt'] ?? ''), 0, 10),
-			];
 		}//end foreach
 
 		usort($unbooked, static fn (array $a, array $b): int => [$a['capturedAt'], $a['paymentId']] <=> [$b['capturedAt'], $b['paymentId']]);
 
 		return $unbooked;
 	}//end unbooked()
+
+	/**
+	 * One captured request as an unbooked entry, null when it is not captured, incomplete or already booked.
+	 *
+	 * @param string $registerSlug The register.
+	 * @param mixed  $row          The PaymentRequest row.
+	 *
+	 * @return array<string,mixed>|null The entry.
+	 */
+	private function unbookedEntry(string $registerSlug, mixed $row): ?array {
+		$request = ObjectIdentifier::recordWithId(candidate: $row);
+		if ($request === null || (string)($request['state'] ?? '') !== 'captured') {
+			return null;
+		}
+
+		$paymentId = $this->paymentId(request: $request);
+		$invoiceReference = trim((string)($request['invoiceReference'] ?? ''));
+		$amount = round((float)($request['amount'] ?? 0), 2);
+		if ($this->isComplete(invoiceReference: $invoiceReference, paymentId: $paymentId, amount: $amount) === false) {
+			return null;
+		}
+
+		if ($this->bookedJournalId(registerSlug: $registerSlug, journalNumber: self::JOURNAL_PREFIX . $paymentId) !== null) {
+			return null;
+		}
+
+		return [
+			'requestId' => (string)($request['id'] ?? ''),
+			'paymentId' => $paymentId,
+			'invoiceReference' => $invoiceReference,
+			'amount' => $amount,
+			'capturedAt' => substr((string)($request['capturedAt'] ?? ''), 0, 10),
+		];
+	}//end unbookedEntry()
+
+	/**
+	 * Whether a captured request names an invoice and a payment and has a positive amount.
+	 *
+	 * @param string $invoiceReference The invoice reference.
+	 * @param string $paymentId        The payment id.
+	 * @param float  $amount           The captured amount.
+	 *
+	 * @return bool True when it can be booked.
+	 */
+	private function isComplete(string $invoiceReference, string $paymentId, float $amount): bool {
+		return $invoiceReference !== '' && $paymentId !== '' && $amount > 0.0;
+	}//end isComplete()
 
 	/**
 	 * Book the capture of one listed request, reading the request and its invoice.

@@ -71,7 +71,7 @@ final class VatReturnChecksGuardTest extends TestCase {
 		$saved = [];
 		$store = new InMemoryObjectServiceStub($rows, $saved, true);
 		$prepared = (new VATReturnService(appConfig: $this->defaultsConfig(), logger: new NullLogger(), objectService: $store))
-			->createReturn(administrationId: 'adm-kb', period: 'quarter', periodYear: 2026, periodNumber: 3, regime: 'standard');
+			->createReturn(administrationId: 'adm-kb', span: ['period' => 'quarter', 'periodYear' => 2026, 'periodNumber' => 3], regime: 'standard');
 
 		$checks = new VatReturnCheckService(objectService: $store, appConfig: $this->defaultsConfig());
 		$adapter = new RegisterRequiresGuardAdapter(

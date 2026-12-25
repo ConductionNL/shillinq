@@ -1,0 +1,46 @@
+{
+  "_meta": {
+    "spdx-license": "EUPL-1.2",
+    "spdx-copyright": "2026 Conduction B.V.",
+    "change": "accounting-source-import",
+    "adr": "ADR-037 modular register fragment: never edit shillinq_register.json or other fragments.",
+    "description": "Keeps a staging run's outcome on the ImportBatch itself (REQ-AIM-015): the findings of the last staging and, for an accounting source, the cursor the read reached. Staging returned both but stored neither, so a run's outcome lived only in a log. Moves ImportBatch to 0.6.0.",
+    "spec": "openspec/specs/administration-import-migration/spec.md"
+  },
+  "components": {
+    "schemas": {
+      "ImportBatch": {
+        "version": "0.6.0",
+        "properties": {
+          "findings": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            },
+            "nullable": true,
+            "title": "Staging findings",
+            "description": "The findings of the batch's last staging: severity, code, message and context per finding.",
+            "example": [
+              {
+                "severity": "warning",
+                "code": "accounting-source-incomplete",
+                "message": "The source holds more mutations than this batch read.",
+                "context": {
+                  "nextCursor": 120345
+                }
+              }
+            ]
+          },
+          "sourceCursorReached": {
+            "type": "integer",
+            "minimum": 0,
+            "nullable": true,
+            "title": "Source cursor reached",
+            "description": "The highest accounting-source mutation id the batch's last staging read; a next batch starts after it. With sourceCursor it is the range the batch covers. Only for an accounting source.",
+            "example": 122345
+          }
+        }
+      }
+    }
+  }
+}

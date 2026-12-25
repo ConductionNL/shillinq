@@ -474,6 +474,8 @@ one.
 - WHEN a bookkeeper imports UBL invoice 2026-0455 whose supplier party carries KvK 12345678
 - THEN the supplier invoice page shows Drukkerij Van der Meer B.V. as supplier and IBAN NL20INGB0001234567 from the invoice
 
+@e2e exclude covered by tests/Unit/Service/SupplierInvoiceServiceTest.php::testAUblInvoiceFindsItsSupplierByKvk (phpunit)
+
 ### Requirement: An invoice without an order is booked through accounts payable (REQ-PSII-002)
 
 A received `SupplierInvoice` SHALL offer "Book without order". The transition SHALL require a resolved payee,
@@ -546,6 +548,7 @@ Peppol participant, the order SHALL be offered for email instead.
 - AND after integriq reports the delivery as sent the order shows state sent with the time
 
 #### Scenario: A failed Peppol delivery is shown, not hidden
+@e2e exclude covered by tests/Unit/Service/PurchaseOrderPeppolTransmissionTest.php::testAFailedPeppolDeliveryIsShownNotHidden (phpunit)
 
 - GIVEN a pending Peppol dispatch
 - WHEN integriq reports the delivery as failed with reason receiver unreachable
@@ -572,6 +575,8 @@ button MUST say so and the order MUST NOT be marked sent.
 - WHEN the buyer opens an approved order
 - THEN Send by email is disabled with the text that email sending is not configured
 - AND the order stays approved
+
+@e2e exclude covered by tests/Unit/Service/PurchaseOrderPeppolTransmissionTest.php::testWithoutAMailChannelNothingIsClaimed (phpunit)
 
 ### Requirement: The purchase order state follows its declared lifecycle (REQ-PODR-003)
 

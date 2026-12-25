@@ -9819,7 +9819,7 @@
                 {
                   "trigger": "x-openregister-lifecycle-action",
                   "action": "OCA\\Shillinq\\Lifecycle\\Action\\MaterialiseGlTransactionAction",
-                  "description": "Emit one balanced GLTransaction: debit per expense line (Receipt→expense account/CC, MileageEntry→mileage-reimbursement account/CC, PerDiem→per-diem account/CC), credit to the administration's expense payable account. Every account comes from ExpenseAccountResolver (expenses-category-mapping): a receipt takes its confirmed glAccount, else its category's account; mileage and per diem take the administration's settings. A line without an account refuses the post, naming the line. Sets glTransactionId back-reference.",
+                  "description": "Book the claim through the booking journal (booking: journal) as one balanced GLTransaction: debit per expense line (Receipt→expense account/CC, MileageEntry→mileage-reimbursement account/CC, PerDiem→per-diem account/CC), credit to the administration's expense payable account. Every account comes from ExpenseAccountResolver (expenses-category-mapping): a receipt takes its confirmed glAccount, else its category's account; mileage and per diem take the administration's settings. A line without an account refuses the post, naming the line. Sets glTransactionId back-reference.",
                   "actionParameters": {
                     "sourceSchema": "ExpenseClaimEntry",
                     "register": "shillinq",
@@ -9853,7 +9853,8 @@
                     },
                     "subLedgerType": "expense",
                     "subLedgerRefField": "id",
-                    "keepBalanced": true
+                    "keepBalanced": true,
+                    "booking": "journal"
                   }
                 }
               ]

@@ -90,6 +90,7 @@ cooldown it goes half-open and lets one request through; a success closes
 it. Every state change MUST be logged at WARNING.
 
 #### Scenario: The breaker opens after five failures
+@e2e exclude covered by tests/Unit/Service/Pipelinq/PipelinqContactAdapterTest.php::testCircuitBreakerOpensAfterFiveConsecutiveFailures (phpunit)
 
 - GIVEN five consecutive failed requests
 - WHEN a sixth request is made within five minutes
@@ -118,6 +119,8 @@ exhausted or breaker open) a still-valid cached contact MUST be served.
 - GIVEN a contact read one minute ago
 - WHEN it is read again
 - THEN the cached contact is returned without a request
+
+@e2e exclude covered by tests/Unit/Service/Pipelinq/PipelinqContactReadTest.php::testSecondLookupServesCachedContactWithoutHttpCall (phpunit)
 
 ### Requirement: The adapter SHALL load klantbeeld transaction history with pagination
 
@@ -226,6 +229,7 @@ present) and `booking.completed` when a linked appointment transitions to
 those states, with the same fail-soft handling.
 
 #### Scenario: A cancellation with a reason
+@e2e exclude covered by tests/Unit/Listener/BookingLifecycleTransitionListenerTest.php::testCancelledTransitionForwardsCancellationReason (phpunit)
 
 - GIVEN a linked appointment
 - WHEN it is cancelled with reason "Customer ill"

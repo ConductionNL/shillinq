@@ -36,6 +36,7 @@ use OCA\Shillinq\Service\Jurisdiction\JurisdictionRefusedException;
 use OCA\Shillinq\Service\Vat\VatFiscalUnityMemberException;
 use OCA\Shillinq\Service\Vat\VatReturnCheckService;
 use OCA\Shillinq\Service\VATReturnService;
+use OCA\Shillinq\Tests\Support\BacksObjectService;
 use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
@@ -59,6 +60,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 #[UsesClass(VatReturnChecksGuard::class)]
 #[UsesClass(JurisdictionRefusedException::class)]
 final class VATReturnControllerGapsTest extends TestCase {
+	use BacksObjectService;
+
 
 	/**
 	 * Mock service.
@@ -144,7 +147,7 @@ final class VATReturnControllerGapsTest extends TestCase {
 		return new VATReturnController(
 			request: $request,
 			service: $this->service,
-			container: $this->container,
+			objectService: $this->objectServiceBackedBy($this->container),
 			session: $session,
 			context: $this->context,
 			logger: $this->logger,
@@ -397,8 +400,8 @@ final class VATReturnControllerGapsTest extends TestCase {
 		$month = (int)gmdate('n');
 		$seen  = [];
 		$this->service->method('createReturn')->willReturnCallback(
-			static function (string $administrationId, string $period, int $periodYear, int $periodNumber, string $regime) use (&$seen): array {
-				$seen[] = [$period, $periodYear, $periodNumber];
+			static function (string $administrationId, array $span, string $regime) use (&$seen): array {
+				$seen[] = [$span['period'], $span['periodYear'], $span['periodNumber']];
 				return ['id' => 'new'];
 			}
 		);

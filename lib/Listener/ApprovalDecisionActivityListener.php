@@ -162,7 +162,7 @@ class ApprovalDecisionActivityListener implements IEventListener {
 			objectType: $target['objectType'],
 			objectId: $target['objectId'],
 			actorUid: self::text(value: $task->getCompletedBy()),
-			reason: self::text(value: $task->getComment())
+			details: ['reason' => self::text(value: $task->getComment())]
 		);
 	}//end publishRejected()
 

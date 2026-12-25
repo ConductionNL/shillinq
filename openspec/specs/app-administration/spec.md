@@ -72,6 +72,8 @@ fails with a 500 (`ReflectionException`) rather than a 404.
   value MUST be persisted, and the response MUST report `success: true` with
   the refreshed `config` — identical to the `POST` alias.
 
+@e2e exclude covered by tests/Unit/Controller/SettingsControllerWriteTest.php::testUpdatePersistsTheRequestParametersAndReturnsTheStoredConfig, ::testCreateDelegatesToUpdateAndStillWrites (phpunit)
+
 ### Requirement: REQ-Admin-002 The system SHALL support forced re-import of the register configuration
 
 Shillinq MUST offer an operator action that re-imports
@@ -174,6 +176,7 @@ tested against in CI (`nextcloud-test-refs` / `cicd.nextcloudRefs`), currently
 exercises. `max-version` is unchanged (`34`).
 
 #### Scenario: Licence element agrees with every other licence declaration
+@e2e exclude covered by tests/Unit/Scenario/AppMetadataScenariosTest.php::testTheLicenceElementAgreesWithEveryOtherLicenceDeclaration (phpunit)
 
 - **WHEN** the `<licence>` value in `appinfo/info.xml` is compared with the
   `LICENSE` file, `composer.json`, `publiccode.yml`, `app-config.json`, and the

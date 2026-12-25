@@ -52,6 +52,7 @@ use Psr\Log\LoggerInterface;
  */
 #[CoversClass(SettingsService::class)]
 #[UsesClass(RegisterLocation::class)]
+#[UsesClass(\OCA\Shillinq\Service\OpenRegisterAppImport::class)]
 #[UsesClass(SeedImporter::class)]
 #[UsesClass(SeedImport::class)]
 #[UsesClass(SeedMessages::class)]

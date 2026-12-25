@@ -218,3 +218,6 @@ shape-neutral on which.
   `lib/Controller/*Document*Proxy*.php`
 - **THEN** no such files SHALL exist; attachment serving is
   docudesk's responsibility.
+
+@e2e exclude covered by tests/Unit/Scenario/NoEmbeddedBankingCodeScenariosTest.php::testNoAttachmentOrDocumentProxyController (phpunit)
+

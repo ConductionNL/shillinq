@@ -78,6 +78,7 @@ De criteria Europees aanbesteden, staatssteun, voorwaarden en M&O moeten handmat
 **THEN** wordt automatisch een handmatige toets `criterium = staatssteun` aangemaakt. Een procest-task vraagt om de de-minimis-verklaring (of AGVV-artikel-referentie); het bewijsstuk wordt via `rechtmatigheidstoets.bewijsstukken[]` (file:uuid FK) geattacheerd. De toets kan pas op `uitkomst = voldoet` worden gezet als het bewijsstuk aangehecht is en door de Juridisch Medewerker is goedgekeurd.
 
 #### Scenario: Rejected toets requires 50-char minimum onderbouwing
+@e2e exclude covered by tests/Unit/Lifecycle/RechtmatigheidGuardTest.php::testCanFinaliseToetsDeniesShortOnderbouwing and tests/Unit/Lifecycle/RechtmatigheidGuardTest.php::testCanFinaliseToetsDeniesMissingBevinding and tests/Unit/Lifecycle/RechtmatigheidGuardTest.php::testCanFinaliseToetsPermitsWhenComplete (phpunit)
 
 **GIVEN** een afgewezen toets met `uitkomst = voldoet_niet`  
 **WHEN** de toets wordt opgeslagen  

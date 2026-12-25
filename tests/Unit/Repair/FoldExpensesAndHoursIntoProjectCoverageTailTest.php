@@ -42,6 +42,6 @@ final class FoldExpensesAndHoursIntoProjectCoverageTailTest extends TestCase {
 		$method  = new ReflectionMethod($subject, 'saveTouchedProjects');
 		$output = $this->createMock(\OCP\Migration\IOutput::class);
 		$output->expects($this->never())->method('warning');
-		$this->assertSame(0, $method->invoke($subject, 'shillinq', ['p-missing' => true], [], $output));
+		$this->assertSame(0, $method->invoke($subject, ['p-missing' => true], ['register' => 'shillinq', 'projects' => [], 'output' => $output]));
 	}
 }

@@ -139,9 +139,10 @@ class HorizonRollingJob extends TimedJob {
 		$register   = $this->getRegisterSlug();
 		$thisMonday = $this->currentIsoMonday();
 
+		$store  = ['objectService' => $objectService, 'register' => $register, 'monday' => $thisMonday];
 		$counts = ['rolled' => 0, 'skipped' => 0, 'errors' => 0];
 		foreach ($this->fetchActiveHorizons(objectService: $objectService, register: $register) as $horizon) {
-			$outcome = $this->rollOne(objectService: $objectService, register: $register, horizon: $horizon, monday: $thisMonday);
+			$outcome = $this->rollOne(store: $store, horizon: $horizon);
 			if ($outcome !== '') {
 				$counts[$outcome]++;
 			}
@@ -173,39 +174,38 @@ class HorizonRollingJob extends TimedJob {
 	/**
 	 * Roll one horizon unless it has no id or was already rolled to this Monday.
 	 *
-	 * @param object              $objectService The ObjectService instance.
-	 * @param string              $register      The register slug.
-	 * @param array<string,mixed> $horizon       The horizon object array.
-	 * @param string              $monday        ISO date of this week's Monday.
+	 * @param array<string, mixed> $store   The store. Keys: objectService, register (slug), monday (ISO date of this week's Monday).
+	 * @param array<string, mixed> $horizon The horizon object array.
 	 *
 	 * @return string The outcome: rolled, skipped, errors, or '' for a horizon without an id.
 	 */
-	private function rollOne(object $objectService, string $register, array $horizon, string $monday): string {
+	private function rollOne(array $store, array $horizon): string {
 		$uuid = ($horizon['id'] ?? $horizon['uuid'] ?? null);
 		if ($uuid === null || $uuid === '') {
 			return '';
 		}
 
 		// Idempotency: skip a horizon already rolled to this ISO Monday.
-		if ($this->alreadyRolled(horizon: $horizon, monday: $monday) === true) {
+		if ($this->alreadyRolled(horizon: $horizon, monday: $store['monday']) === true) {
 			return 'skipped';
 		}
 
-		return $this->rollHorizon(objectService: $objectService, register: $register, horizon: $horizon, monday: $monday);
+		return $this->rollHorizon(store: $store, horizon: $horizon);
 	}//end rollOne()
 
 	/**
 	 * Shift the horizon to this Monday and save it.
 	 *
-	 * @param object              $objectService The ObjectService instance.
-	 * @param string              $register      The register slug.
-	 * @param array<string,mixed> $horizon       The horizon object array, carrying its id.
-	 * @param string              $monday        ISO date of this week's Monday.
+	 * @param array<string, mixed> $store   The store. Keys: objectService, register (slug), monday (ISO date of this week's Monday).
+	 * @param array<string, mixed> $horizon The horizon object array, carrying its id.
 	 *
 	 * @return string The outcome: rolled, or errors when the save failed.
 	 */
-	private function rollHorizon(object $objectService, string $register, array $horizon, string $monday): string {
-		$uuid = ($horizon['id'] ?? $horizon['uuid'] ?? null);
+	private function rollHorizon(array $store, array $horizon): string {
+		$objectService = $store['objectService'];
+		$register      = $store['register'];
+		$monday        = $store['monday'];
+		$uuid          = ($horizon['id'] ?? $horizon['uuid'] ?? null);
 		try {
 			$rolledHorizon = $this->shiftHorizon(horizon: $horizon, monday: $monday);
 			$objectService->setRegister($register);

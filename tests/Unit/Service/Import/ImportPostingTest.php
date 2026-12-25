@@ -15,6 +15,7 @@
  * @link https://conduction.nl
  *
  * @spec openspec/changes/archive/2026-11-24-platform-administration-import/specs/administration-import-migration/spec.md
+ * @spec openspec/specs/administration-import-migration/spec.md#requirement-req-aim-012--re-pulls-shall-be-idempotent-on-the-source-reference
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -26,6 +27,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Tests\Unit\Service\Import;
 
+use OCA\Shillinq\Service\Import\ImportBookingEntries;
 use OCA\Shillinq\Service\Import\ImportPosting;
 use OCA\Shillinq\Service\Import\ImportPostingPayloads;
 use OCA\Shillinq\Service\Lifecycle\ObjectTransitionRunner;
@@ -34,6 +36,7 @@ use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
 use OCA\Shillinq\Tests\Unit\Service\Support\ObjectEntityStub;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -47,12 +50,30 @@ use OCA\OpenRegister\Contract\ObjectSaveOptions as PublishedObjectSaveOptions;
  * The refusals, warnings and unwinding of ImportPosting.
  *
  * @covers \OCA\Shillinq\Service\Import\ImportPosting
+ * @covers \OCA\Shillinq\Service\Import\ImportBookingEntries
+ * @covers \OCA\Shillinq\Service\Import\LedgerAccountIndex
  * @uses   \OCA\Shillinq\Service\Import\ImportPostingPayloads
+ * @uses   \OCA\Shillinq\Service\Import\SourceRefLedger
  * @uses   \OCA\Shillinq\Service\Lifecycle\ObjectTransitionRunner
  * @uses   \OCA\Shillinq\Util\ObjectIdentifier
  * @uses   \OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub
  * @uses   \OCA\Shillinq\Tests\Unit\Service\Support\ObjectEntityStub
+ * @uses   \OCA\Shillinq\Service\Ledger\Booking\BookingJournal
+ * @uses   \OCA\Shillinq\Service\Ledger\Booking\BookingType
+ * @uses   \OCA\Shillinq\Service\Ledger\Booking\JournalBalance
+ * @uses   \OCA\Shillinq\Service\Ledger\Booking\StagedBookings
+ * @uses   \OCA\Shillinq\Service\Ledger\Booking\VatCodeTable
+ * @uses   \OCA\Shillinq\Service\Ledger\Booking\VatSplit
  */
+#[UsesClass(\OCA\Shillinq\Service\Import\ImportBookingEntries::class)]
+#[UsesClass(\OCA\Shillinq\Service\Import\LedgerAccountIndex::class)]
+#[UsesClass(\OCA\Shillinq\Service\Ledger\Booking\BookingConfiguration::class)]
+#[UsesClass(\OCA\Shillinq\Service\Ledger\Booking\BookingJournal::class)]
+#[UsesClass(\OCA\Shillinq\Service\Ledger\Booking\BookingType::class)]
+#[UsesClass(\OCA\Shillinq\Service\Ledger\Booking\JournalBalance::class)]
+#[UsesClass(\OCA\Shillinq\Service\Ledger\Booking\StagedBookings::class)]
+#[UsesClass(\OCA\Shillinq\Service\Ledger\Booking\VatCodeTable::class)]
+#[UsesClass(\OCA\Shillinq\Service\Ledger\Booking\VatSplit::class)]
 final class ImportPostingTest extends TestCase {
 
 	/**
@@ -75,6 +96,13 @@ final class ImportPostingTest extends TestCase {
 	 * @var bool
 	 */
 	private bool $engineRefuses = false;
+
+	/**
+	 * Whether the posting books the staged bookings.
+	 *
+	 * @var bool
+	 */
+	private bool $books = false;
 
 	/**
 	 * The logger.
@@ -131,12 +159,19 @@ final class ImportPostingTest extends TestCase {
 		$location = $this->createMock(RegisterLocation::class);
 		$location->method('getRegisterSlug')->willReturn('shillinq');
 
+		$register = ($store ?? $this->store);
+		$bookings = null;
+		if ($this->books === true) {
+			$bookings = new ImportBookingEntries(objectService: $register, registerLocation: $location);
+		}
+
 		return new ImportPosting(
-			objectService: ($store ?? $this->store),
+			objectService: $register,
 			transitions: new ObjectTransitionRunner(container: $container),
 			payloads: new ImportPostingPayloads(),
 			registerLocation: $location,
-			logger: $this->logger
+			logger: $this->logger,
+			bookings: $bookings
 		);
 
 	}//end posting()
@@ -434,4 +469,285 @@ final class ImportPostingTest extends TestCase {
 		$this->assertSame([], $this->ran);
 
 	}//end testAnEntrySavedWithoutAnIdRefusesThePost()
+
+	/**
+	 * An accounting-source batch for 2026-11 with one customer.
+	 *
+	 * @param float $amount The opening amount at the source.
+	 *
+	 * @return array{0: array<string,mixed>, 1: array<string,mixed>} The batch and its dry run report.
+	 */
+	private function pulledBatch(float $amount = 500.0): array {
+		$relation = ['type' => 'C', 'name' => 'Mail BV', 'email' => 'info@example.org', 'code' => 'C-1', 'sourceRef' => 'eboekhouden:adm:relation:1042'];
+		[$batch, $report] = $this->batch([$relation]);
+		$batch = array_merge(
+			$batch,
+			['sourceKind' => 'accounting-source', 'sourceConnection' => 'eboekhouden', 'periodFrom' => '2026-11-01', 'periodTo' => '2026-11-30']
+		);
+		$report['openingJournal']['lines'][0]['debit']  = $amount;
+		$report['openingJournal']['lines'][1]['credit'] = $amount;
+
+		return [$batch, $report];
+
+	}//end pulledBatch()
+
+	/**
+	 * A pulled batch stamps what it writes with the source reference and hash.
+	 *
+	 * @return void
+	 */
+	public function testAPulledBatchStampsItsRecordsWithTheSourceReference(): void {
+		[$batch, $report] = $this->pulledBatch();
+
+		$result = $this->posting()->post($batch, $report);
+
+		$this->assertFalse($result['failed']);
+		$customer = $this->store->setSchema('CustomerMaster')->findAll()[0];
+		$entry    = $this->store->setSchema('JournalEntry')->findAll()[0];
+		$this->assertSame('eboekhouden:adm:relation:1042', $customer['sourceRef']);
+		$this->assertSame('eboekhouden:opening:2026-11-01', $entry['sourceRef']);
+		$this->assertSame(64, strlen($customer['sourceHash']));
+		$this->assertSame([], self::codes($result['findings']));
+
+	}//end testAPulledBatchStampsItsRecordsWithTheSourceReference()
+
+	/**
+	 * REQ-AIM-012: a re-run with unchanged source data books nothing new and says so.
+	 *
+	 * @return void
+	 */
+	public function testARerunBooksNothingNew(): void {
+		[$batch, $report] = $this->pulledBatch();
+		$this->assertFalse($this->posting()->post($batch, $report)['failed']);
+		$this->ran = [];
+
+		$batch['id'] = 'batch-2';
+		$result      = $this->posting()->post($batch, $report);
+
+		$this->assertFalse($result['failed']);
+		$this->assertCount(1, $this->store->setSchema('CustomerMaster')->findAll());
+		$this->assertCount(1, $this->store->setSchema('JournalEntry')->findAll());
+		$this->assertSame([], $this->ran);
+		$this->assertSame([], $result['postingRefs']['masterIds']);
+		$this->assertNull($result['postingRefs']['openingJournalId']);
+		$this->assertCount(2, $result['postingRefs']['alreadyBooked']);
+		$this->assertSame(['already-booked'], self::codes($result['findings']));
+		$this->assertSame('Every record of this pull was already booked; nothing was written.', $result['findings'][0]['message']);
+
+	}//end testARerunBooksNothingNew()
+
+	/**
+	 * REQ-AIM-012: a record whose amount changed at the source is reported, not overwritten.
+	 *
+	 * @return void
+	 */
+	public function testAnEditedSourceRecordIsReportedNotOverwritten(): void {
+		[$batch, $report] = $this->pulledBatch();
+		$this->assertFalse($this->posting()->post($batch, $report)['failed']);
+		$booked = $this->store->setSchema('JournalEntry')->findAll()[0];
+
+		[$batch, $report] = $this->pulledBatch(amount: 750.0);
+		$batch['id'] = 'batch-2';
+		$result      = $this->posting()->post($batch, $report);
+
+		$this->assertFalse($result['failed']);
+		$entries = $this->store->setSchema('JournalEntry')->findAll();
+		$this->assertCount(1, $entries);
+		$this->assertSame($booked, $entries[0]);
+		$this->assertSame(
+			[['schema' => 'JournalEntry', 'id' => $booked['id'], 'sourceRef' => 'eboekhouden:opening:2026-11-01']],
+			$result['postingRefs']['changedAtSource']
+		);
+		$this->assertSame(['changed-at-source', 'already-booked'], self::codes($result['findings']));
+		$this->assertSame(
+			'eboekhouden:opening:2026-11-01 changed at the source after it was booked; the booked JournalEntry was not overwritten.',
+			$result['findings'][0]['message']
+		);
+		$this->assertSame('One record was already booked from this source and was not written again.', $result['findings'][1]['message']);
+
+	}//end testAnEditedSourceRecordIsReportedNotOverwritten()
+
+	/**
+	 * Several records already booked beside a changed one are counted in the finding.
+	 *
+	 * @return void
+	 */
+	public function testSeveralAlreadyBookedRecordsAreCounted(): void {
+		$relations = [
+			['type' => 'C', 'name' => 'Mail BV', 'email' => 'info@example.org', 'code' => 'C-1', 'sourceRef' => 'eboekhouden:adm:relation:1042'],
+			['type' => 'C', 'name' => 'Post BV', 'email' => 'post@example.org', 'code' => 'C-2', 'sourceRef' => 'eboekhouden:adm:relation:1043'],
+		];
+		[$batch, $report] = $this->pulledBatch();
+		$batch['stagingPayload']['relations'] = $relations;
+		$this->assertFalse($this->posting()->post($batch, $report)['failed']);
+
+		[$batch, $report] = $this->pulledBatch(amount: 750.0);
+		$batch['stagingPayload']['relations'] = $relations;
+		$batch['id'] = 'batch-2';
+		$result      = $this->posting()->post($batch, $report);
+
+		$this->assertFalse($result['failed']);
+		$this->assertCount(2, $result['postingRefs']['alreadyBooked']);
+		$this->assertSame(['changed-at-source', 'already-booked'], self::codes($result['findings']));
+		$this->assertSame('2 records were already booked from this source and were not written again.', $result['findings'][1]['message']);
+
+	}//end testSeveralAlreadyBookedRecordsAreCounted()
+
+	/**
+	 * A file import is never stamped, so a second post of it behaves as before.
+	 *
+	 * @return void
+	 */
+	public function testAFileImportIsNotStamped(): void {
+		[$batch, $report] = $this->batch([['type' => 'C', 'name' => 'Mail BV', 'email' => 'info@example.org', 'code' => 'C-1']]);
+
+		$this->posting()->post($batch, $report);
+
+		$customer = $this->store->setSchema('CustomerMaster')->findAll()[0];
+		$this->assertArrayNotHasKey('sourceRef', $customer);
+		$this->assertArrayNotHasKey('sourceRef', $this->store->setSchema('JournalEntry')->findAll()[0]);
+
+	}//end testAFileImportIsNotStamped()
+
+	/**
+	 * A pulled batch whose one transaction carries an invoice-sent booking, and a linked sales VAT code.
+	 *
+	 * @return array{0: array<string,mixed>, 1: array<string,mixed>} The batch and its dry run report.
+	 */
+	private function bookedBatch(): array {
+		$this->books = true;
+		$this->store = new InMemoryObjectServiceStub(
+			[
+				'JournalEntry'   => [],
+				'CustomerMaster' => [],
+				'VatCode'        => [
+					['code' => 'high-sales', 'rate' => 21, 'direction' => 'output', 'ledgerId' => null],
+					['code' => 'high-sales', 'rate' => 21, 'direction' => 'output', 'ledgerId' => 'src:ledger:1500', 'administrationId' => 'adm-1'],
+				],
+			]
+		);
+		[$batch, $report] = $this->pulledBatch();
+		$batch['scope']   = ['openingBalance' => false, 'relations' => false];
+		$batch['mappings'] = [
+			['sourceCode' => '1300', 'targetAccount' => '1300'],
+			['sourceCode' => '8000', 'targetAccount' => '8000'],
+			['sourceCode' => '1500', 'targetAccount' => '1510'],
+		];
+		$batch['stagingPayload']['ledgerAccounts'] = [
+			['code' => '1300', 'sourceRef' => 'src:ledger:1300'],
+			['code' => '8000', 'sourceRef' => 'src:ledger:8000'],
+			['code' => '1500', 'sourceRef' => 'src:ledger:1500'],
+		];
+		$batch['stagingPayload']['journals'] = [[
+			'journalId'    => 'memo',
+			'transactions' => [[
+				'transactionId' => '42',
+				'date'          => '2026-11-03',
+				'description'   => 'Invoice 2026-001',
+				'sourceRef'     => 'src:adm:mutation:42',
+				'hash'          => str_repeat('a', 64),
+				'booking'       => [
+					'type'         => 2,
+					'mainLedgerId' => 'src:ledger:1300',
+					'inExVat'      => 'ex',
+					'lines'        => [['ledgerId' => 'src:ledger:8000', 'amount' => 10000, 'vatCode' => 'high-sales']],
+				],
+			]],
+		]];
+
+		return [$batch, $report];
+
+	}//end bookedBatch()
+
+	/**
+	 * REQ-LBT-007: a staged booking is posted as a balanced entry with its VAT line, stamped with its source reference.
+	 *
+	 * @return void
+	 */
+	public function testAStagedBookingIsPostedAsABalancedEntry(): void {
+		[$batch, $report] = $this->bookedBatch();
+
+		$result = $this->posting()->post($batch, $report);
+
+		$this->assertFalse($result['failed']);
+		$entries = $this->store->setSchema('JournalEntry')->findAll();
+		$this->assertCount(1, $entries);
+		$this->assertSame('src:adm:mutation:42', $entries[0]['sourceRef']);
+		$this->assertSame(['8000', '1510', '1300'], array_column($entries[0]['lines'], 'accountNumber'));
+		$this->assertSame([100.0, 21.0, 121.0], array_column($entries[0]['lines'], 'amount'));
+		$this->assertCount(1, $result['postingRefs']['bookingJournalIds']);
+		$this->assertSame([$result['postingRefs']['bookingJournalIds'][0] . ':postDirect'], $this->ran);
+
+	}//end testAStagedBookingIsPostedAsABalancedEntry()
+
+	/**
+	 * REQ-LBT-007: posting the same source mutation again books nothing new.
+	 *
+	 * @return void
+	 */
+	public function testAStagedBookingIsIdempotentPerSourceRef(): void {
+		[$batch, $report] = $this->bookedBatch();
+		$this->assertFalse($this->posting()->post($batch, $report)['failed']);
+
+		$batch['id'] = 'batch-2';
+		$result      = $this->posting()->post($batch, $report);
+
+		$this->assertCount(1, $this->store->setSchema('JournalEntry')->findAll());
+		$this->assertSame([], $result['postingRefs']['bookingJournalIds']);
+		$this->assertSame(['already-booked'], self::codes($result['findings']));
+
+	}//end testAStagedBookingIsIdempotentPerSourceRef()
+
+	/**
+	 * Transactions out of scope book nothing, even with a booking builder.
+	 *
+	 * @return void
+	 */
+	public function testTransactionsOutOfScopeBookNothing(): void {
+		[$batch, $report] = $this->bookedBatch();
+		$batch['scope']['transactions'] = false;
+
+		$result = $this->posting()->post($batch, $report);
+
+		$this->assertSame([], $this->store->setSchema('JournalEntry')->findAll());
+		$this->assertSame([], $result['postingRefs']['bookingJournalIds']);
+
+	}//end testTransactionsOutOfScopeBookNothing()
+
+	/**
+	 * Reversing a batch also reverses its booking entries, each with its own reversing entry.
+	 *
+	 * @return void
+	 */
+	public function testAReversalAlsoReversesTheBookingEntries(): void {
+		[$batch, $report] = $this->bookedBatch();
+		$posted = $this->posting()->post($batch, $report);
+		$batch['postingRefs'] = $posted['postingRefs'];
+
+		$result = $this->posting()->reverse($batch);
+
+		$this->assertSame([], $result['findings']);
+		$this->assertCount(1, $result['reversalRefs']['reversingBookingIds']);
+		$entries   = array_column($this->store->setSchema('JournalEntry')->findAll(), null, 'id');
+		$reversing = $entries[$result['reversalRefs']['reversingBookingIds'][0]];
+		$this->assertSame(['debit', 'debit', 'credit'], array_column($reversing['lines'], 'side'));
+		$this->assertStringStartsWith('IMP-R-', $reversing['journalNumber']);
+		$this->assertStringStartsWith('Reversal of IMP-', $reversing['lines'][0]['description']);
+
+	}//end testAReversalAlsoReversesTheBookingEntries()
+
+	/**
+	 * A reversal whose booking entry is gone names the missing entry.
+	 *
+	 * @return void
+	 */
+	public function testAReversalWithoutItsBookingEntryNamesIt(): void {
+		[$batch] = $this->batch();
+		$batch['postingRefs'] = ['openingJournalId' => null, 'bookingJournalIds' => ['je-gone'], 'masterIds' => []];
+
+		$result = $this->posting()->reverse($batch);
+
+		$this->assertSame('The import was not reversed: its booking entry je-gone cannot be found.', $result['findings'][0]['message']);
+
+	}//end testAReversalWithoutItsBookingEntryNamesIt()
 }//end class

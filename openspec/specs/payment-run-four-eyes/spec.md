@@ -29,17 +29,20 @@ object-save path so a direct save that changes `lifecycleState` is gated identic
 `/transition` endpoint.
 
 #### Scenario: The preparer cannot self-approve
+@e2e exclude covered by tests/Unit/Lifecycle/FourEyesPaymentRunGuardTest.php::testPreparerCannotSelfApprove (phpunit)
 
 - **WHEN** the same user who created (prepared) a `PaymentRun` attempts to `approve` it
 - **THEN** the transition is DENIED server-side with an actionable message stating self-approval
   is not permitted, and the batch remains in `draft`
 
 #### Scenario: A different authorised user can release the batch
+@e2e exclude covered by tests/Unit/Lifecycle/FourEyesPaymentRunGuardTest.php::testDifferentUserMayApprove (phpunit)
 
 - **WHEN** a controller who did not prepare or modify the batch approves a `draft` `PaymentRun`
 - **THEN** the transition is ALLOWED and the batch moves to `approved`
 
 #### Scenario: A user who modified the draft cannot approve it
+@e2e exclude covered by tests/Unit/Lifecycle/FourEyesPaymentRunGuardTest.php::testDraftModifierCannotApprove (phpunit)
 
 - **WHEN** a user who performed an `update` on the draft batch (not only its `create` actor)
   attempts to `approve` it
@@ -84,3 +87,4 @@ messages SHALL be available in English and Dutch (`l10n/en.json`, `l10n/nl.json`
 - **WHEN** a self-approval is denied
 - **THEN** the message tells the user a different authorised user must approve the batch, and an
   English and Dutch translation of that message exists
+@e2e exclude covered by tests/Unit/Lifecycle/FourEyesPaymentRunGuardTest.php::testSelfApprovalMessageIsActionableAndTranslated (phpunit)

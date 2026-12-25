@@ -45,6 +45,8 @@ shillinq adds no per-app endpoint for basic reads.
   naming `inventory_valuations`
 - **THEN** no such classes or declarations SHALL exist.
 
+@e2e exclude covered by tests/Unit/Scenario/NoParallelStorageScenariosTest.php::testTheAppOwnsNoDatabaseLayerForAnyDomain (phpunit)
+
 ### Requirement: REQ-INV-002: The `InventoryValuation` schema SHALL declare the ADR-000 minimum field set
 
 The `InventoryValuation` schema MUST declare the following fields,
@@ -81,6 +83,8 @@ per `adr-000-data-model.md` preamble.
 - **THEN** validation MUST fail with an enum-violation error naming the
   unsupported method.
 
+@e2e exclude covered by tests/Unit/Scenario/InventorySchemaScenariosTest.php::testInventoryValuationRefusesLifo (phpunit)
+
 ### Requirement: REQ-INV-003: The system SHALL compute FIFO valuation on each stock movement
 
 The system SHALL satisfy this requirement: The system SHALL compute FIFO valuation on each stock movement.
@@ -108,6 +112,8 @@ The `InventoryValuation` snapshot MUST be updated after every movement:
   EUR 360,00 total
 - **AND** the remaining `InventoryValuation` snapshot MUST show qty 15,
   unitCost EUR 12,00, totalValue EUR 180,00.
+
+@e2e exclude covered by tests/Unit/Service/FifoValuationServiceTest.php::testFifoTwoLotSplitCogsAndResidual (phpunit)
 
 #### Scenario: FIFO processing is idempotent on re-run
 
@@ -150,6 +156,7 @@ the current `unitCost` (no lot traversal required).
 - **AND** `totalValue` MUST be 300 × 3,8333 = EUR 1.150,00 (2 dp).
 
 #### Scenario: Moving-average outbound uses current average cost
+@e2e exclude covered by tests/Unit/Service/MovingAverageValuationServiceTest.php::testMovingAverageOutboundUsesCurrentAverage (phpunit)
 
 - **GIVEN** item `KP-A4-500` with `InventoryValuation.unitCost = EUR 3.8333`
 - **WHEN** an outbound movement of qty 50 is processed
@@ -235,6 +242,8 @@ silently skip the posting without marking the record.
 - **WHEN** an outbound `StockMovement` is processed
 - **THEN** `InventoryValuation.status` MUST be set to `adjusted` and a
   WARNING MUST be logged; no silent skip.
+
+@e2e exclude covered by tests/Unit/Service/CogsPosterServiceTest.php::testMissingAccountsAdjustsValuationAndWarns (phpunit)
 
 ### Requirement: REQ-INV-008: Inventory valuation SHALL be reachable through the shillinq manifest navigation
 

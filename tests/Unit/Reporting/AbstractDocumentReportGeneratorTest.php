@@ -182,12 +182,10 @@ final class FixtureDocumentReportGenerator extends AbstractDocumentReportGenerat
 		$this->addCover($section, 'Balans', 'Balans per peildatum', $context);
 		$this->addHeading($section, 'Activa');
 		$this->addAmountTable(
-			$section,
-			'Rekening',
-			'Saldo',
-			[['label' => '1300 Debiteuren', 'amount' => 1000.0]],
-			['label' => 'Totaal activa', 'amount' => 1000.0],
-			'EUR'
+			section: $section,
+			heads: ['Rekening', 'Saldo'],
+			lines: [['label' => '1300 Debiteuren', 'amount' => 1000.0]],
+			footer: ['total' => ['label' => 'Totaal activa', 'amount' => 1000.0], 'currency' => 'EUR']
 		);
 
 	}//end build()

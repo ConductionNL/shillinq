@@ -82,11 +82,50 @@ class ActivityCostPriceCalculation implements ActivityCostPriceCalculationInterf
 	 * @spec openspec/changes/archive/2026-11-24-public-sector-task-field-allocation/specs/bookkeeping-market-government-separation/spec.md
 	 */
 	public function calculate(array $activity): array {
+		$scope = self::scopeOf(activity: $activity);
+		$existing = $this->existing(activityId: $scope['activityId'], period: $scope['period']);
+		if ($existing !== null && (string)($existing['status'] ?? '') === 'final') {
+			throw new DomainException('The cost price of ' . $scope['year'] . ' is final and cannot be calculated again.');
+		}
+
+		$input = $this->costInput(scope: $scope) + $this->pricingTerms(activity: $activity) + self::volumeTerms(activity: $activity);
+		$record = array_filter($this->calculator->compose(input: $input), static fn (mixed $value): bool => $value !== null);
+		$activity['integralCostPriceId'] = $this->storeRecord(existing: $existing, record: $record);
+		return $activity;
+	}//end calculate()
+
+	/**
+	 * The year, the codes, the key and the period of the activity's cost price.
+	 *
+	 * @param array<string,mixed> $activity The commercial activity.
+	 *
+	 * @return array{year:int,costCentre:string,costObject:string,administrationId:string,activityId:string,period:string}
+	 *
+	 * @throws DomainException When the year, the cost centre, the cost object or the administration is missing.
+	 */
+	private static function scopeOf(array $activity): array {
 		$year = (int)($activity['costPriceYear'] ?? 0);
 		if ($year < 1900 || $year > 9999) {
 			throw new DomainException('Enter the year to calculate the cost price for.');
 		}
 
+		return self::codesOf(activity: $activity) + [
+			'year' => $year,
+			'activityId' => self::activityKey(activity: $activity),
+			'period' => $year . '-YTD',
+		];
+	}//end scopeOf()
+
+	/**
+	 * The cost centre, the cost object and the administration of the activity.
+	 *
+	 * @param array<string,mixed> $activity The commercial activity.
+	 *
+	 * @return array{costCentre:string,costObject:string,administrationId:string}
+	 *
+	 * @throws DomainException When one of them is missing.
+	 */
+	private static function codesOf(array $activity): array {
 		$costCentre = trim((string)($activity['costCentreCode'] ?? ''));
 		$costObject = trim((string)($activity['costObjectCode'] ?? ''));
 		$administrationId = (string)($activity['administrationId'] ?? '');
@@ -94,53 +133,109 @@ class ActivityCostPriceCalculation implements ActivityCostPriceCalculationInterf
 			throw new DomainException('Enter the administration, the cost centre and the cost object of the activity before calculating.');
 		}
 
-		// The cost prices, cost allocations and alerts of an activity name it by
-		// its `code` business key, as the seeds and the activity page do.
-		$activityId = trim((string)($activity['code'] ?? ''));
-		if ($activityId === '') {
-			$activityId = (string)($activity['id'] ?? '');
+		return ['costCentre' => $costCentre, 'costObject' => $costObject, 'administrationId' => $administrationId];
+	}//end codesOf()
+
+	/**
+	 * The activity's `code` business key, else its id: cost prices, allocations and alerts name an activity by it.
+	 *
+	 * @param array<string,mixed> $activity The commercial activity.
+	 *
+	 * @return string
+	 */
+	private static function activityKey(array $activity): string {
+		$key = trim((string)($activity['code'] ?? ''));
+		if ($key === '') {
+			return (string)($activity['id'] ?? '');
 		}
 
-		$period = $year . '-YTD';
-		$existing = $this->existing(activityId: $activityId, period: $period);
-		if ($existing !== null && (string)($existing['status'] ?? '') === 'final') {
-			throw new DomainException('The cost price of ' . $year . ' is final and cannot be calculated again.');
-		}
+		return $key;
+	}//end activityKey()
 
-		$start = sprintf('%04d-01-01', $year);
-		$end = sprintf('%04d-01-01', ($year + 1));
-		$ledger = $this->ledgerLines(administrationId: $administrationId, startDate: $start, endDate: $end);
-		$record = $this->calculator->compose(
-			input: [
-				'commercialActivityId'   => $activityId,
-				'period'                 => $period,
-				'administrationId'       => $administrationId,
-				'costCentre'             => $costCentre,
-				'costObject'             => $costObject,
-				'glLines'                => $ledger['lines'],
-				'omzetEur'               => $this->calculator->fromCents(cents: $ledger['revenueCents'][$costCentre . '|' . $costObject] ?? 0),
-				'corporateOverheadCents' => $this->overheadCents(administrationId: $administrationId, year: $year, start: $start, end: $end),
-				'overheadRule'           => ['ratios' => (array)($activity['overheadKey'] ?? [])],
-				'investedBookValueCents' => $this->calculator->toCents(amount: $activity['investedBookValue'] ?? 0),
-				'waccRate'               => self::rate(value: $activity['waccRate'] ?? null, default: IntegralCostPriceCalculator::DEFAULT_WACC),
-				'profitMarkupRate'       => $this->markupRate(activity: $activity),
-				'soldUnits'              => (float)($activity['soldUnits'] ?? 0),
-				'unitLabel'              => ($activity['unitLabel'] ?? null),
-				'appliedRate'            => ($activity['appliedRate'] ?? null),
-				'status'                 => 'voorlopig',
-			]
-		);
+	/**
+	 * The ledger-driven part of the cost price input for the year.
+	 *
+	 * @param array<string,mixed> $scope The scope from scopeOf().
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function costInput(array $scope): array {
+		return $this->ledgerTerms(scope: $scope) + [
+			'commercialActivityId' => $scope['activityId'],
+			'period'               => $scope['period'],
+			'administrationId'     => $scope['administrationId'],
+			'costCentre'           => $scope['costCentre'],
+			'costObject'           => $scope['costObject'],
+			'status'               => 'voorlopig',
+		];
+	}//end costInput()
 
-		$record = array_filter($record, static fn (mixed $value): bool => $value !== null);
+	/**
+	 * The ledger lines, the revenue and the corporate overhead of the activity's year.
+	 *
+	 * @param array<string,mixed> $scope The scope from scopeOf().
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function ledgerTerms(array $scope): array {
+		$start = sprintf('%04d-01-01', $scope['year']);
+		$end = sprintf('%04d-01-01', ($scope['year'] + 1));
+		$ledger = $this->ledgerLines(administrationId: $scope['administrationId'], startDate: $start, endDate: $end);
+		$revenueCents = ($ledger['revenueCents'][$scope['costCentre'] . '|' . $scope['costObject']] ?? 0);
+		$window = ['year' => $scope['year'], 'start' => $start, 'end' => $end];
+		return [
+			'glLines'                => $ledger['lines'],
+			'omzetEur'               => $this->calculator->fromCents(cents: $revenueCents),
+			'corporateOverheadCents' => $this->overheadCents(administrationId: $scope['administrationId'], window: $window),
+		];
+	}//end ledgerTerms()
+
+	/**
+	 * The overhead rule, invested capital, WACC and profit markup of the activity.
+	 *
+	 * @param array<string,mixed> $activity The commercial activity.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function pricingTerms(array $activity): array {
+		return [
+			'overheadRule'           => ['ratios' => (array)($activity['overheadKey'] ?? [])],
+			'investedBookValueCents' => $this->calculator->toCents(amount: $activity['investedBookValue'] ?? 0),
+			'waccRate'               => self::rate(value: $activity['waccRate'] ?? null, default: IntegralCostPriceCalculator::DEFAULT_WACC),
+			'profitMarkupRate'       => $this->markupRate(activity: $activity),
+		];
+	}//end pricingTerms()
+
+	/**
+	 * The sold units, their label and the applied rate of the activity.
+	 *
+	 * @param array<string,mixed> $activity The commercial activity.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private static function volumeTerms(array $activity): array {
+		return [
+			'soldUnits'   => (float)($activity['soldUnits'] ?? 0),
+			'unitLabel'   => ($activity['unitLabel'] ?? null),
+			'appliedRate' => ($activity['appliedRate'] ?? null),
+		];
+	}//end volumeTerms()
+
+	/**
+	 * Update the stored cost price, or create the first one; returns its id.
+	 *
+	 * @param array<string,mixed>|null $existing The stored cost price, if any.
+	 * @param array<string,mixed>      $record   The composed cost price.
+	 *
+	 * @return string The cost price id.
+	 */
+	private function storeRecord(?array $existing, array $record): string {
 		if ($existing !== null) {
-			$activity['integralCostPriceId'] = $this->records->update(schema: 'IntegralCostPrice', id: (string)$existing['id'], object: $record);
-			return $activity;
+			return $this->records->update(schema: 'IntegralCostPrice', id: (string)$existing['id'], object: $record);
 		}
 
-		$activity['integralCostPriceId'] = $this->records->create(schema: 'IntegralCostPrice', object: $record);
-		return $activity;
-
-	}//end calculate()
+		return $this->records->create(schema: 'IntegralCostPrice', object: $record);
+	}//end storeRecord()
 
 	/**
 	 * The stored cost price of the activity for the period, if any.
@@ -177,63 +272,103 @@ class ActivityCostPriceCalculation implements ActivityCostPriceCalculationInterf
 	 * @return array{lines: list<array<string,mixed>>, revenueCents: array<string,int>}
 	 */
 	private function ledgerLines(string $administrationId, string $startDate, string $endDate): array {
-		$result = ['lines' => [], 'revenueCents' => []];
-		$ledger = new LedgerActuals();
-		$posted = [];
-		$transactions = $this->records->records(schema: 'GLTransaction', filters: ['administrationId' => $administrationId, 'state' => 'posted']);
-		foreach ($transactions as $transaction) {
-			$day = substr((string)($transaction['postingDate'] ?? ''), 0, 10);
-			if ((string)($transaction['administrationId'] ?? '') === $administrationId
-				&& ($transaction['state'] ?? '') === 'posted'
-				&& $day !== ''
-				&& $day >= $startDate
-				&& $day < $endDate
-			) {
-				$posted[] = $transaction;
-			}
-		}
-
-		$monthByRef = $ledger->postingMonths(transactions: $posted);
+		$period     = ['administrationId' => $administrationId, 'from' => $startDate, 'to' => $endDate];
+		$monthByRef = (new LedgerActuals())->postingMonths(transactions: $this->postedIn(period: $period));
+		$result     = ['lines' => [], 'revenueCents' => []];
 		if ($monthByRef === []) {
 			return $result;
 		}
 
-		$rgsByAccount = $this->rgsByAccount(administrationId: $administrationId);
+		$context = ['months' => $monthByRef, 'rgsByAccount' => $this->rgsByAccount(administrationId: $administrationId)];
 		foreach ($this->records->records(schema: 'GLLine', filters: []) as $line) {
-			$accountNumber = (string)($line['accountNumber'] ?? '');
-			if (isset($monthByRef[(string)($line['transactionId'] ?? '')]) === false || $accountNumber === '') {
-				continue;
+			$entry = $this->classified(line: $line, context: $context);
+			if ($entry !== null) {
+				$result = $this->collect(result: $result, entry: $entry);
 			}
-
-			$kind = self::kind(rgsCode: ($rgsByAccount[$accountNumber] ?? ''), accountClass: (string)($line['accountClass'] ?? ''));
-			if ($kind === null) {
-				continue;
-			}
-
-			$costCentre = (string)($line['costCenterCode'] ?? $line['costCenter'] ?? '');
-			$costObject = (string)($line['costCarrierCode'] ?? '');
-			$cents = $this->calculator->toCents(amount: $line['amount'] ?? 0);
-			if ((string)($line['side'] ?? 'debit') === 'credit') {
-				$cents = -$cents;
-			}
-
-			if ($kind === 'revenue') {
-				$pair = $costCentre . '|' . $costObject;
-				$result['revenueCents'][$pair] = (($result['revenueCents'][$pair] ?? 0) - $cents);
-				continue;
-			}
-
-			$result['lines'][] = [
-				'costCentre'  => $costCentre,
-				'costObject'  => $costObject,
-				'accountKind' => $kind,
-				'amount'      => $this->calculator->fromCents(cents: $cents),
-			];
-		}//end foreach
+		}
 
 		return $result;
-
 	}//end ledgerLines()
+
+	/**
+	 * The administration's posted transactions inside a period.
+	 *
+	 * @param array<string,string> $period The `administrationId`, `from` (inclusive) and `to` (exclusive).
+	 *
+	 * @return list<array<string,mixed>>
+	 */
+	private function postedIn(array $period): array {
+		$transactions = $this->records->records(schema: 'GLTransaction', filters: ['administrationId' => $period['administrationId'], 'state' => 'posted']);
+		return (new LedgerActuals())->postedBetween(transactions: $transactions, scope: ($period + ['inclusive' => false]));
+	}//end postedIn()
+
+	/**
+	 * A ledger line of a posted transaction on a classified account, in cents, or null.
+	 *
+	 * @param array<string,mixed> $line    The GL line.
+	 * @param array<string,mixed> $context The posting `months` by transaction and the `rgsByAccount`.
+	 *
+	 * @return array{kind: string, costCentre: string, costObject: string, cents: int}|null
+	 */
+	private function classified(array $line, array $context): ?array {
+		$accountNumber = (string)($line['accountNumber'] ?? '');
+		if ($accountNumber === '' || isset($context['months'][(string)($line['transactionId'] ?? '')]) === false) {
+			return null;
+		}
+
+		$kind = self::kind(rgsCode: ($context['rgsByAccount'][$accountNumber] ?? ''), accountClass: (string)($line['accountClass'] ?? ''));
+		if ($kind === null) {
+			return null;
+		}
+
+		return $this->entryOf(line: $line, kind: $kind);
+	}//end classified()
+
+	/**
+	 * A line's cost centre, cost object and signed cents.
+	 *
+	 * @param array<string,mixed> $line The GL line.
+	 * @param string              $kind The account kind.
+	 *
+	 * @return array{kind: string, costCentre: string, costObject: string, cents: int}
+	 */
+	private function entryOf(array $line, string $kind): array {
+		$cents = $this->calculator->toCents(amount: $line['amount'] ?? 0);
+		if ((string)($line['side'] ?? 'debit') === 'credit') {
+			$cents = -$cents;
+		}
+
+		return [
+			'kind'       => $kind,
+			'costCentre' => (string)($line['costCenterCode'] ?? $line['costCenter'] ?? ''),
+			'costObject' => (string)($line['costCarrierCode'] ?? ''),
+			'cents'      => $cents,
+		];
+	}//end entryOf()
+
+	/**
+	 * Add a classified line to the cost lines, or its revenue to the cost centre and cost object.
+	 *
+	 * @param array{lines: list<array<string,mixed>>, revenueCents: array<string,int>}      $result The result so far.
+	 * @param array{kind: string, costCentre: string, costObject: string, cents: int}       $entry  The classified line.
+	 *
+	 * @return array{lines: list<array<string,mixed>>, revenueCents: array<string,int>}
+	 */
+	private function collect(array $result, array $entry): array {
+		if ($entry['kind'] === 'revenue') {
+			$pair = $entry['costCentre'] . '|' . $entry['costObject'];
+			$result['revenueCents'][$pair] = (($result['revenueCents'][$pair] ?? 0) - $entry['cents']);
+			return $result;
+		}
+
+		$result['lines'][] = [
+			'costCentre'  => $entry['costCentre'],
+			'costObject'  => $entry['costObject'],
+			'accountKind' => $entry['kind'],
+			'amount'      => $this->calculator->fromCents(cents: $entry['cents']),
+		];
+		return $result;
+	}//end collect()
 
 	/**
 	 * The RGS code of each account of the administration.
@@ -286,15 +421,18 @@ class ActivityCostPriceCalculation implements ActivityCostPriceCalculationInterf
 	/**
 	 * The year's overhead pool: the expenses on task field 0.4, in cents.
 	 *
-	 * @param string $administrationId The administration.
-	 * @param int    $year             The year.
-	 * @param string $start            The year's first day.
-	 * @param string $end              The day after the year.
+	 * @param string                   $administrationId The administration.
+	 * @param array<string,int|string> $window           The 'year', its first day 'start' and the day after, 'end'.
 	 *
 	 * @return int
 	 */
-	private function overheadCents(string $administrationId, int $year, string $start, string $end): int {
-		$realisation = $this->realisation->forYear(administrationId: $administrationId, fiscalYear: (string)$year, startDate: $start, endDate: $end);
+	private function overheadCents(string $administrationId, array $window): int {
+		$realisation = $this->realisation->forYear(
+			administrationId: $administrationId,
+			fiscalYear: (string)$window['year'],
+			startDate: (string)$window['start'],
+			endDate: (string)$window['end']
+		);
 		foreach ($realisation['taskFields'] as $field) {
 			if ($field['taskField'] === self::OVERHEAD_TASK_FIELD) {
 				return $this->calculator->toCents(amount: $field['expenses']);

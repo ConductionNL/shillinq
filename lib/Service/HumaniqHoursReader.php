@@ -88,7 +88,7 @@ class HumaniqHoursReader {
 	 */
 	public function entriesInPeriod(string $administrationId, string $from, string $until): ?array {
 		// An unscoped read would hand one administration's hours to another.
-		return $this->scopedEntries(field: 'administrationId', value: $administrationId, from: $from, until: $until);
+		return $this->scopedEntries(scope: ['field' => 'administrationId', 'value' => $administrationId], window: ['from' => $from, 'until' => $until]);
 	}//end entriesInPeriod()
 
 	/**
@@ -109,7 +109,7 @@ class HumaniqHoursReader {
 	 */
 	public function entriesForProject(string $projectId, string $from, string $until): ?array {
 		// An unscoped read would list every project's hours.
-		return $this->scopedEntries(field: 'projectId', value: $projectId, from: $from, until: $until);
+		return $this->scopedEntries(scope: ['field' => 'projectId', 'value' => $projectId], window: ['from' => $from, 'until' => $until]);
 	}//end entriesForProject()
 
 	/**
@@ -193,17 +193,18 @@ class HumaniqHoursReader {
 	 * when a register ignores a filter, because a row outside the scope must
 	 * never reach its ledger or invoice. An empty scope reads nothing.
 	 *
-	 * @param string $field The field that scopes the read: `administrationId` or `projectId`.
-	 * @param string $value Its value.
-	 * @param string $from  First day, `YYYY-MM-DD`, inclusive.
-	 * @param string $until Last day, `YYYY-MM-DD`, inclusive.
+	 * @param array{field: string, value: string} $scope The field that scopes the read (`administrationId` or `projectId`) and its value.
+	 * @param array{from: string, until: string} $window First and last day, `YYYY-MM-DD`, inclusive.
 	 *
 	 * @return array<string, array<string, mixed>>|null The entries, null when humaniq does not answer.
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-sales-time-and-expense-billing/tasks.md#task-2.3
 	 */
-	private function scopedEntries(string $field, string $value, string $from, string $until): ?array {
-		$value = trim($value);
+	private function scopedEntries(array $scope, array $window): ?array {
+		$field = $scope['field'];
+		$value = trim($scope['value']);
+		$from = $window['from'];
+		$until = $window['until'];
 		if ($value === '' || trim($from) === '' || trim($until) === '') {
 			return [];
 		}

@@ -212,6 +212,7 @@ final class DeferralServiceTest extends TestCase {
 		$this->assertCount(1, $journals);
 		$this->assertSame(['1900', '4300', 1200.0], self::movement($journals[0]), 'EUR 1,200 moved from 4300 to 1900');
 		$this->assertSame('2026-01-01', $journals[0]['entryDate']);
+		$this->assertMatchesRegularExpression('/^SPR-[0-9a-f]{10}$/', $journals[0]['journalNumber'], 'the opening entry is numbered SPR-');
 		$this->assertSame('adm-consultancy-nl', $journals[0]['administrationId']);
 		$this->assertSame(['manual', 'not-required', 'posted'], [$journals[0]['journalType'], $journals[0]['approvalState'], $journals[0]['state']]);
 		$this->assertSame('Jaarlicentie software (spread)', $journals[0]['description']);
@@ -290,6 +291,7 @@ final class DeferralServiceTest extends TestCase {
 		$this->assertCount(2, $journals);
 		$this->assertSame(['4300', '1900', 100.0], self::movement($journals[1]), 'EUR 100 moved from 1900 to 4300');
 		$this->assertSame('2026-01-31', $journals[1]['entryDate'], 'in period 2026-01');
+		$this->assertMatchesRegularExpression('/^VRV-[0-9a-f]{10}$/', $journals[1]['journalNumber'], 'a release is numbered VRV-');
 		$this->assertSame([[$journals[1]['id'], 'postDirect']], $this->ran);
 
 		$stored = $this->rows['DeferralSchedule']['deferralschedule-1'];

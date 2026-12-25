@@ -93,6 +93,7 @@ class ImportPipelineService {
 	 * @param AuditfileParser $parser Deterministic XAF parser.
 	 * @param ImportBatchGuardInterface $guard Fail-closed lifecycle guard.
 	 * @param ImportPosting $posting Writes and unwinds the opening entry and customers.
+	 * @param AccountingSourceReader|null $accountingSource Reads an accounting-source batch through integriq; null stages it empty with an error.
 	 */
 	public function __construct(
 		private readonly ContainerInterface $container,
@@ -100,6 +101,7 @@ class ImportPipelineService {
 		private readonly AuditfileParser $parser,
 		private readonly ImportBatchGuardInterface $guard,
 		private readonly ImportPosting $posting,
+		private readonly ?AccountingSourceReader $accountingSource=null,
 	) {
 	}//end __construct()
 
@@ -121,9 +123,56 @@ class ImportPipelineService {
 			'sourceFiles' => ($batch['sourceFiles'] ?? []),
 			'scope' => ($batch['scope'] ?? []),
 		];
+		if (($batch['sourceKind'] ?? 'file') === 'accounting-source') {
+			$payload['cursorRange'] = self::cursorRange(batch: $batch);
+		}
 
 		return hash('sha256', json_encode($payload, JSON_THROW_ON_ERROR));
 	}//end computeIdempotencyKey()
+
+	/**
+	 * The cursor range an accounting-source batch covers: from its start cursor to the cursor it reached.
+	 *
+	 * Every page of one administration shares administration, files and scope,
+	 * so without the range two different pages would share one key.
+	 *
+	 * @param array<string,mixed> $batch The ImportBatch data.
+	 *
+	 * @return array{from:int,to:int|null}
+	 *
+	 * @spec openspec/specs/administration-import-migration/spec.md
+	 */
+	private static function cursorRange(array $batch): array {
+		$range = ['from' => (int)($batch['sourceCursor'] ?? 0), 'to' => null];
+		if (($batch['sourceCursorReached'] ?? null) !== null) {
+			$range['to'] = (int)$batch['sourceCursorReached'];
+		}
+
+		return $range;
+	}//end cursorRange()
+
+	/**
+	 * Write a staging result's outcome onto the batch: its findings and, for an accounting source, the cursor it reached.
+	 *
+	 * The outcome then lives on the batch itself, not only in a log.
+	 *
+	 * @param array<string,mixed> $batch  The ImportBatch data.
+	 * @param array<string,mixed> $result The result of stageBatch().
+	 *
+	 * @return array<string,mixed> The batch with stagingPayload, stagedCounts, findings and sourceCursorReached.
+	 *
+	 * @spec openspec/specs/administration-import-migration/spec.md
+	 */
+	public function withStagedOutcome(array $batch, array $result): array {
+		$batch['stagingPayload'] = $result['stagingPayload'];
+		$batch['stagedCounts']   = $result['stagedCounts'];
+		$batch['findings']       = $result['findings'];
+		if (($result['nextCursor'] ?? null) !== null) {
+			$batch['sourceCursorReached'] = $result['nextCursor'];
+		}
+
+		return $batch;
+	}//end withStagedOutcome()
 
 	/**
 	 * Compute a stable hash of the staged payload + mappings (REQ-AIM-008).
@@ -173,9 +222,7 @@ class ImportPipelineService {
 
 		$result = $this->stageBatch(batch: $batch);
 
-		$batch['stagingPayload'] = $result['stagingPayload'];
-		$batch['stagedCounts'] = $result['stagedCounts'];
-		$this->persistBatch(batch: $batch);
+		$this->persistBatch(batch: $this->withStagedOutcome(batch: $batch, result: $result));
 
 		return $result;
 
@@ -189,7 +236,7 @@ class ImportPipelineService {
 	 *
 	 * @param array<string,mixed> $batch The ImportBatch data, with `sourceXaf` holding the file contents.
 	 *
-	 * @return array<string,mixed> 'stagedCounts', 'stagingPayload', 'findings'.
+	 * @return array<string,mixed> 'stagedCounts', 'stagingPayload', 'findings', 'nextCursor' (null for a file batch).
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-platform-administration-import/specs/administration-import-migration/spec.md
 	 */
@@ -197,25 +244,37 @@ class ImportPipelineService {
 		$profile = $this->profileFor(sourceSystem: (string)($batch['sourceSystem'] ?? 'xaf-generic'));
 		$findings = [];
 
-		$xml = $this->readSourceXaf(batch: $batch, findings: $findings);
-		if ($xml === null) {
-			$parsed = $this->emptyParse();
-		} else {
-			$parsed = $this->parser->parse($xml);
-		}
+		$parsed = $this->parsedSource(batch: $batch, findings: $findings);
 
 		$parsed = $profile->applyDialectQuirks($parsed);
 		$findings = array_merge($findings, ($parsed['findings'] ?? []));
 
-		$stagingPayload = $this->buildStagingPayload(parsed: $parsed, profile: $profile, batch: $batch, findings: $findings);
+		$stagingPayload = $this->buildStagingPayload(parsed: $parsed, source: ['profile' => $profile, 'batch' => $batch]);
 
 		return [
 			'stagedCounts' => $this->countStaged(stagingPayload: $stagingPayload),
 			'stagingPayload' => $stagingPayload,
 			'findings' => $findings,
+			'nextCursor' => self::reachedCursor(parsed: $parsed, batch: $batch),
 		];
 
 	}//end stageBatch()
+
+	/**
+	 * The cursor an accounting-source read reached; null for a file batch.
+	 *
+	 * @param array<string,mixed> $parsed The parsed structure.
+	 * @param array<string,mixed> $batch  Batch data.
+	 *
+	 * @return int|null
+	 */
+	private static function reachedCursor(array $parsed, array $batch): ?int {
+		if (($batch['sourceKind'] ?? 'file') !== 'accounting-source') {
+			return null;
+		}
+
+		return (int)($parsed['nextCursor'] ?? ($batch['sourceCursor'] ?? 0));
+	}//end reachedCursor()
 
 	/**
 	 * Resolve account mappings for the staged batch (REQ-AIM-004).
@@ -275,10 +334,12 @@ class ImportPipelineService {
 		foreach ($accounts as $account) {
 			$mappings[] = $this->resolveOne(
 				account: $account,
-				chart: $chart,
-				profileMap: $profileMap,
-				administrationId: (string)($batch['administrationId'] ?? ''),
-				batchId: $batchId
+				context: [
+					'chart' => $chart,
+					'profileMap' => $profileMap,
+					'administrationId' => (string)($batch['administrationId'] ?? ''),
+					'batchId' => $batchId,
+				]
 			);
 		}
 
@@ -295,21 +356,19 @@ class ImportPipelineService {
 	 * Resolve a single source account to a mapping row (REQ-AIM-004).
 	 *
 	 * @param array<string,mixed> $account Staged source account.
-	 * @param array{byRgs:array<string,string>,numbers:array<string,string>} $chart The target chart:
-	 *                                          RGS code → account number, and every account number.
-	 * @param array<string,string> $profileMap Source code → target code from a saved
-	 *                                         profile.
-	 * @param string $administrationId Owning administration.
-	 * @param string $batchId Owning batch.
+	 * @param array<string,mixed> $context The target chart, RGS code → account number and every account number
+	 *                                     ('chart'), source code → target code from a saved profile
+	 *                                     ('profileMap') and the owning administration ('administrationId') and
+	 *                                     batch ('batchId').
 	 *
 	 * @return array<string,mixed> The ImportMapping field map.
 	 *
 	 * @spec openspec/changes/administration-import-migration/tasks.md#task-9
 	 */
-	private function resolveOne(array $account, array $chart, array $profileMap, string $administrationId, string $batchId): array {
+	private function resolveOne(array $account, array $context): array {
 		return array_merge(
-			$this->mappingBase(account: $account, administrationId: $administrationId, batchId: $batchId),
-			$this->mappingTarget(account: $account, chart: $chart, profileMap: $profileMap)
+			$this->mappingBase(account: $account, administrationId: (string)$context['administrationId'], batchId: (string)$context['batchId']),
+			$this->mappingTarget(account: $account, chart: (array)$context['chart'], profileMap: (array)$context['profileMap'])
 		);
 	}//end resolveOne()
 
@@ -927,14 +986,14 @@ class ImportPipelineService {
 	 * Build the staged payload from the parsed structure + profile + companion CSVs.
 	 *
 	 * @param array<string,mixed> $parsed Parser output.
-	 * @param ImportProfileInterface $profile Source profile.
-	 * @param array<string,mixed> $batch Batch data.
-	 * @param array<int,mixed> $findings Findings accumulator (by reference).
+	 * @param array<string,mixed> $source The source profile ('profile', an ImportProfileInterface) and the batch
+	 *                                    data ('batch').
 	 *
 	 * @return array<string,mixed> Staged payload.
 	 */
-	private function buildStagingPayload(array $parsed, ImportProfileInterface $profile, array $batch, array &$findings): array {
-		unset($findings);
+	private function buildStagingPayload(array $parsed, array $source): array {
+		$profile = $source['profile'];
+		$batch   = (array)$source['batch'];
 		return [
 			'company' => ($parsed['company'] ?? []),
 			'ledgerAccounts' => $profile->normalizeLedgerAccounts($parsed),
@@ -1014,6 +1073,55 @@ class ImportPipelineService {
 		}
 
 	}//end profileFor()
+
+	/**
+	 * The parsed structure of the batch: from integriq's accounting source, or from the auditfile.
+	 *
+	 * @param array<string,mixed> $batch    Batch data.
+	 * @param array<int,mixed>    $findings Findings accumulator (by reference).
+	 *
+	 * @return array<string,mixed> The parser's structure.
+	 *
+	 * @spec openspec/specs/administration-import-migration/spec.md
+	 */
+	private function parsedSource(array $batch, array &$findings): array {
+		if (($batch['sourceKind'] ?? 'file') === 'accounting-source') {
+			return $this->pulledSource(batch: $batch);
+		}
+
+		$xml = $this->readSourceXaf(batch: $batch, findings: $findings);
+		if ($xml === null) {
+			return $this->emptyParse();
+		}
+
+		return $this->parser->parse($xml);
+
+	}//end parsedSource()
+
+	/**
+	 * The structure pulled from integriq's accounting source; an error finding when no reader is available.
+	 *
+	 * @param array<string,mixed> $batch Batch data.
+	 *
+	 * @return array<string,mixed>
+	 *
+	 * @spec openspec/specs/administration-import-migration/spec.md
+	 */
+	private function pulledSource(array $batch): array {
+		if ($this->accountingSource !== null) {
+			return $this->accountingSource->read(batch: $batch);
+		}
+
+		$parsed = $this->emptyParse();
+		$parsed['findings'][] = $this->finding(
+			severity: self::SEVERITY_ERROR,
+			code: 'accounting-source-absent',
+			message: 'No accounting-source reader is available in this context.',
+			context: []
+		);
+		return $parsed;
+
+	}//end pulledSource()
 
 	/**
 	 * Read the batch's XAF source contents (degrades gracefully).

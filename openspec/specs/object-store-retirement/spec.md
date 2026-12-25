@@ -22,6 +22,7 @@ OR-shaped object data need MUST route through `createObjectStore` from
   — there is no UI surface for "a deleted source file."
 
 #### Scenario: No source file defines `defineStore('object', ...)`
+@e2e exclude covered by tests/Unit/Scenario/SourceInvariantScenariosTest.php::testNoSourceFileDefinesTheRetiredObjectStore (phpunit)
 
 - **GIVEN** the shillinq frontend source tree
 - **WHEN** `grep -rn "defineStore('object'" src/` runs
@@ -38,6 +39,7 @@ instance (ADR-004, ADR-015 "API calls & CSRF"). Deleting the file MUST NOT
 be paired with re-adding an equivalent raw `fetch()` elsewhere in its place.
 
 #### Scenario: No raw `fetch()` remains in the object-store code path
+@e2e exclude covered by tests/Unit/Scenario/SourceInvariantScenariosTest.php::testTheStoreEntryHasNoRawFetch (phpunit)
 
 - **GIVEN** `src/store/store.js` after this change
 - **WHEN** `grep -n "fetch(" src/store/store.js` runs

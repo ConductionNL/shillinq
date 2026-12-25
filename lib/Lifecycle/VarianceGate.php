@@ -320,7 +320,7 @@ class VarianceGate implements VarianceGateInterface {
 			return self::withoutVariance(line: $line);
 		}
 
-		$line = $this->withVariances(line: $line, countedQty: $countedQty, expectedQty: $expectedQty, unitCost: $unitCost);
+		$line = $this->withVariances(line: $line, quantities: ['countedQty' => $countedQty, 'expectedQty' => $expectedQty, 'unitCost' => $unitCost]);
 		$line['requiresReason'] = $this->isFlagged(
 			line: $line,
 			qtyThresholdPct: ($qtyThresholdPct ?? self::DEFAULT_QTY_THRESHOLD_PCT),
@@ -368,15 +368,14 @@ class VarianceGate implements VarianceGateInterface {
 	 * The line with its countedValue, quantityVariance and valueVariance.
 	 *
 	 * @param array<string,mixed> $line        The InventoryCycleCountLine.
-	 * @param float               $countedQty  The counted quantity.
-	 * @param float               $expectedQty The expected quantity.
-	 * @param float               $unitCost    The unit cost.
+	 * @param array<string,float> $quantities  'countedQty', 'expectedQty' and 'unitCost'.
 	 *
 	 * @return array<string,mixed>
 	 *
 	 * @spec openspec/changes/inventory-cycle-count/tasks.md#task-9
 	 */
-	private function withVariances(array $line, float $countedQty, float $expectedQty, float $unitCost): array {
+	private function withVariances(array $line, array $quantities): array {
+		['countedQty' => $countedQty, 'expectedQty' => $expectedQty, 'unitCost' => $unitCost] = $quantities;
 		$line['countedValue'] = $this->fromCents(cents: $this->valueCents(quantity: $countedQty, unitCost: $unitCost));
 		$line['quantityVariance'] = $this->fromCents(cents: ($this->cents(value: $countedQty) - $this->cents(value: $expectedQty)));
 		$line['valueVariance'] = $this->fromCents(

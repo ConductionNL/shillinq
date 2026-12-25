@@ -210,6 +210,9 @@ final class AccountantPortalControllerTest extends TestCase {
 		$response = $this->controller(false, 'accountant-1')->handoverPack('BEHEER-secret');
 		self::assertInstanceOf(JSONResponse::class, $response);
 		self::assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+		self::assertNotSame(Http::STATUS_FORBIDDEN, $response->getStatus());
+		self::assertSame(['error' => 'Administration not found'], $response->getData(), 'a generic message');
+		self::assertStringNotContainsString('BEHEER-secret', (string)json_encode($response->getData()), 'never echoes the id');
 
 	}//end testHandoverPackMaskedForNonMember()
 

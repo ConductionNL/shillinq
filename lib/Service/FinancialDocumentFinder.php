@@ -120,8 +120,9 @@ final class FinancialDocumentFinder implements FinancialDocumentFinderInterface 
 
 		$found = [];
 		foreach (self::SCHEMAS as $documentSchema) {
-			$readable = array_column($this->linked(schema: $documentSchema, filters: $filters, key: $key, asSystem: false), 'id');
-			foreach ($this->linked(schema: $documentSchema, filters: $filters, key: $key, asSystem: true) as $document) {
+			$query = ['filters' => $filters, 'key' => $key];
+			$readable = array_column($this->linked(schema: $documentSchema, query: $query, asSystem: false), 'id');
+			foreach ($this->linked(schema: $documentSchema, query: $query, asSystem: true) as $document) {
 				$found[] = [
 					'schema' => $documentSchema,
 					'document' => $document,
@@ -137,8 +138,7 @@ final class FinancialDocumentFinder implements FinancialDocumentFinderInterface 
 	 * The documents of one schema whose list holds the object.
 	 *
 	 * @param string $schema The document schema.
-	 * @param array<string, mixed> $filters The narrowing filters.
-	 * @param string $key The object as `register|schema|id`.
+	 * @param array{filters: array<string, mixed>, key: string} $query The narrowing filters and the object as `register|schema|id`.
 	 * @param bool $asSystem True to read past the caller's rights.
 	 *
 	 * @return array<int, array<string, mixed>> The documents, each with its `id`.
@@ -146,20 +146,20 @@ final class FinancialDocumentFinder implements FinancialDocumentFinderInterface 
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Whose rights a read runs under
 	 * is data the caller decides, not a mode that changes what the method does.
 	 */
-	private function linked(string $schema, array $filters, string $key, bool $asSystem): array {
+	private function linked(string $schema, array $query, bool $asSystem): array {
 		$scoped = $this->objectService->setRegister($this->registerSlug())->setSchema($schema);
 
 		$kept = [];
 		for ($page = 0; $page < self::MAX_PAGES; $page++) {
 			$rows = $scoped->findAll(
-				['filters' => $filters, 'limit' => self::PAGE, 'offset' => ($page * self::PAGE)],
+				['filters' => $query['filters'], 'limit' => self::PAGE, 'offset' => ($page * self::PAGE)],
 				_rbac: ($asSystem === false),
 				_multitenancy: ($asSystem === false),
 			);
 
 			foreach ($rows as $row) {
 				$document = ObjectIdentifier::recordWithId(candidate: $row);
-				if ($document !== null && (string)($document['id'] ?? '') !== '' && $this->links(document: $document, key: $key) === true) {
+				if ($document !== null && (string)($document['id'] ?? '') !== '' && $this->links(document: $document, key: $query['key']) === true) {
 					$kept[] = $document;
 				}
 			}

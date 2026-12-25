@@ -41,17 +41,23 @@ array in and out.
 - WHEN the raise runs
 - THEN that recipient's invoice and request carry 30 euro
 
+@e2e exclude covered by tests/Unit/Service/ContributionRaiseServiceTest.php::testAReducedRecipientIsInvoicedAndAskedTheReducedAmount (phpunit)
+
 #### Scenario: One failing recipient does not stop the batch
 
 - GIVEN three recipients of which the second names a `customerMasterId` that does not exist
 - WHEN the raise runs
 - THEN the first and third are raised and the second is reported `failed` with a reason naming the missing customer
 
+@e2e exclude covered by tests/Unit/Service/ContributionRaiseServiceTest.php::testOneFailingRecipientDoesNotStopTheOthers (phpunit)
+
 #### Scenario: A malformed call is refused whole
 
 - GIVEN a call whose chargeable has no `id`, or with 201 recipients, or an amount of zero
 - WHEN the raise runs
 - THEN nothing is written and the endpoint answers 400 naming the problem
+
+@e2e exclude covered by tests/Unit/Service/ContributionInvoiceBuilderTest.php::testNormaliseRefusesAMalformedCall and tests/Unit/Service/ContributionRaiseServiceTest.php::testRefusesAMalformedCall and tests/Unit/Controller/ContributionControllerTest.php::testAMalformedCallAnswers400 (phpunit)
 
 ### Requirement: Only a user with the payment.request action raises (REQ-SCON-002)
 
@@ -66,6 +72,8 @@ when it refuses.
 - WHEN that user calls the raise
 - THEN the endpoint answers 403 and no invoice or request exists
 
+@e2e exclude covered by tests/Unit/Service/ContributionRaiseServiceTest.php::testRefusesACallerWithoutTheAction and tests/Unit/Controller/ContributionControllerTest.php::testRefusesACallerWithoutThePaymentRequestAction (phpunit)
+
 ### Requirement: The raise is idempotent per chargeable and child (REQ-SCON-003)
 
 Before writing, the raise SHALL skip a recipient for whom a `PaymentRequest` that
@@ -78,6 +86,7 @@ children are allowed and two for one child are refused. A recipient without a
 beneficiary SHALL use its debtor's `CustomerMaster` as the beneficiary.
 
 #### Scenario: A retried chunk bills nobody twice
+@e2e exclude covered by tests/Unit/Service/ContributionRaiseServiceTest.php::testARepeatedCallBillsNobodyTwice (phpunit)
 
 - GIVEN a raise that already billed the guardian of child A for a `FeeItem`
 - WHEN the same call is sent again
@@ -113,6 +122,8 @@ first 200, with `beneficiary`, `invoiceReference`, `voluntary`, `settledAt` and
 - WHEN the request is written
 - THEN `subject` reads `{app: portaliq, type: activity-offer, register: portaliq, schema: activityOffer, id}` and the invoice's `contribution.chargeable` reads the same
 
+@e2e exclude covered by tests/Unit/Service/ContributionInvoiceBuilderTest.php::testTheRequestReferencesTheChargeableAndTheChild (phpunit)
+
 ### Requirement: The debtor resolves to a customer the portal can scope (REQ-SCON-005)
 
 For each recipient the raise SHALL resolve one `CustomerMaster`: the given
@@ -131,11 +142,15 @@ bill, with `portalLinked: false`.
 - WHEN the raise runs
 - THEN one `CustomerMaster` is created with that name and email, the invoice's `customerId` is its id, and the claim event is dispatched for the account
 
+@e2e exclude covered by tests/Unit/Service/ContributionDebtorResolverTest.php::testCreatesACustomerAndLinksThePortalAccount and tests/Unit/Service/ContributionRaiseServiceTest.php::testRaisesOneInvoiceAndOneRequestPerRecipient (phpunit)
+
 #### Scenario: A guardian billed before is found again
 
 - GIVEN a customer with that email already exists in the administration
 - WHEN the raise runs for a recipient with that email
 - THEN no second customer is created and the existing one is billed
+
+@e2e exclude covered by tests/Unit/Service/ContributionDebtorResolverTest.php::testFindsTheCustomerByEmailBeforeCreatingOne (phpunit)
 
 ### Requirement: An invoice-backed payment request settles its invoice (REQ-SCON-006)
 
@@ -153,6 +168,8 @@ from `lifecycleState` (falling back to `state`) and SHALL write
 - WHEN the signed webhook reports the payment captured
 - THEN the invoice's `lifecycleState` is `paid`, the request is `captured`, and no `GLTransaction` is posted by the object branch
 
+@e2e exclude covered by tests/Unit/Service/PaymentReconciliationServiceTest.php::testAnInvoiceBackedObjectRequestSettlesItsInvoiceAndBooksNoReceipt (phpunit)
+
 ### Requirement: A voluntary contribution says so on the invoice (REQ-SCON-007)
 
 When the charge is voluntary, the invoice SHALL carry in `invoiceNote` that the
@@ -166,6 +183,8 @@ language (Dutch by default). A compulsory charge SHALL carry neither.
 - GIVEN a voluntary charge raised in Dutch
 - WHEN the invoice is built
 - THEN `invoiceNote` reads "Deze bijdrage is vrijwillig. Uw kind doet mee, of u nu betaalt of niet." and the line ends with "(vrijwillig)"
+
+@e2e exclude covered by tests/Unit/Service/ContributionInvoiceBuilderTest.php::testAVoluntaryChargeIsMarkedOnTheInvoice (phpunit)
 
 ### Requirement: A voluntary contribution is never dunned beyond one reminder (REQ-SCON-008)
 
@@ -189,6 +208,8 @@ every other invoice SHALL be dunned as before.
 - WHEN an operator asks for the incasso transfer
 - THEN the service refuses and no dossier is sent
 
+@e2e exclude covered by tests/Unit/Service/DunningRunServiceTest.php::testAVoluntaryContributionIsNeverHandedToACollectionAgency (phpunit)
+
 ### Requirement: Shillinq signals the moment a request is settled (REQ-SCON-009)
 
 The first time `PaymentSettlementService::report()` reports a request `paid` or
@@ -205,6 +226,8 @@ SHALL NOT call the owning app.
 - GIVEN a pending contribution request without `settledAt`
 - WHEN the webhook reports it captured, and then reports it captured again
 - THEN the first save carries `settledAt` and `settledVia = provider`, and the replay saves nothing
+
+@e2e exclude covered by tests/Unit/Service/PaymentReconciliationServiceTest.php::testACaptureStampsTheSettledEdgeOnce (phpunit)
 
 #### Scenario: Cash at the school desk settles it too
 
@@ -228,11 +251,15 @@ contribution reference onto it so the settled signal still names the owning app.
 - WHEN the parent activates pay in the portal
 - THEN a checkout URL is returned for exactly the invoice amount through the raised pending request
 
+@e2e exclude covered by tests/Unit/Service/Payment/PortalPaymentSessionServiceTest.php::testAParentPaysAnIssuedContributionInvoice (phpunit)
+
 #### Scenario: A retry after a failed payment keeps the reference
 
 - GIVEN a contribution invoice whose only request failed
 - WHEN the parent activates pay again
 - THEN the new request carries `subjectKind = object`, the chargeable as `subject`, the beneficiary and `requestType = contribution`
+
+@e2e exclude covered by tests/Unit/Service/Payment/PortalPaymentSessionServiceTest.php::testAFreshRequestForAContributionKeepsItsReference (phpunit)
 
 ### Requirement: The voluntary reminder has its own template in English and Dutch (REQ-SCON-011)
 
@@ -284,6 +311,8 @@ SHALL keep the stage template as before.
 - WHEN `executeStage()` is called with `templateId = tpl-dunning-stage1-nl` and a rendered body that names an IBAN
 - THEN the saved run carries the voluntary template id and its own body
 
+@e2e exclude covered by tests/Unit/Service/DunningRunServiceTest.php::testExecuteStageAlwaysUsesTheVoluntaryTemplate (phpunit)
+
 ### Requirement: A guardian can say they will not pay a voluntary contribution (REQ-SCON-013)
 
 The parent portal manifest SHALL declare an endpoint-forward action `decline`
@@ -305,17 +334,23 @@ The customer manifest SHALL NOT carry the action.
 - WHEN the guardian chooses "I will not pay"
 - THEN the invoice is `declined` with `contribution.declinedAt` set, the request is `voided`, and the answer is 200 `declined`
 
+@e2e exclude covered by tests/Unit/Service/ContributionDeclineServiceTest.php::testAGuardianDeclinesTheirOwnVoluntaryContribution and tests/Unit/Controller/PortalContributionDeclineControllerTest.php::testTheReceiverGatesTheAssertionAndTheAudience (phpunit)
+
 #### Scenario: A compulsory, foreign or paid invoice cannot be declined
 
 - GIVEN a compulsory contribution, another guardian's voluntary contribution, and a paid voluntary contribution
 - WHEN the guardian asks to decline each
 - THEN each answer is the same 403 and nothing is saved
 
+@e2e exclude covered by tests/Unit/Service/ContributionDeclineServiceTest.php::testEverythingButAnOpenOwnVoluntaryContributionIsForbidden (phpunit)
+
 #### Scenario: The receiver refuses a request without a verified parent assertion
 
 - GIVEN no assertion, and separately a supplier assertion
 - WHEN the decline endpoint is called
 - THEN the first answer is 401 and the second 403, before any read
+
+@e2e exclude covered by tests/Unit/Controller/PortalContributionDeclineControllerTest.php::testTheReceiverGatesTheAssertionAndTheAudience (phpunit)
 
 ### Requirement: A declined contribution is closed (REQ-SCON-014)
 
@@ -338,6 +373,8 @@ declined invoice SHALL NOT count as overdue. `tickInvoice()` SHALL run nothing f
 - GIVEN a voluntary and a compulsory contribution invoice
 - WHEN the `decline` transition asks the guard
 - THEN the guard admits the first and refuses the second
+
+@e2e exclude covered by tests/Unit/Lifecycle/VoluntaryDeclineGuardTest.php::testOnlyAVoluntaryContributionMayBeDeclined (phpunit)
 
 ### Requirement: A charge may carry a VAT rate (REQ-SCON-015)
 
@@ -363,3 +400,5 @@ The raise call SHALL accept an optional `vatRate`, a percentage from 0 to 100. W
 - GIVEN a raise call with `vatRate` 101
 - WHEN the raise runs
 - THEN nothing is written and the call is refused naming the vatRate
+
+@e2e exclude covered by tests/Unit/Service/ContributionInvoiceBuilderTest.php::testAMalformedRateIsRefused (phpunit)

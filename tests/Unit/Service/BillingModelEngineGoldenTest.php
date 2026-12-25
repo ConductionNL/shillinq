@@ -133,8 +133,8 @@ final class BillingModelEngineGoldenTest extends TestCase {
 			'retainerOver' => $engine->calculateRetainer($retainer, '2026-02', 12.75, $expenses),
 			'retainerNoThreshold' => $engine->calculateRetainer(['overageHoursThreshold' => null] + $retainer, '2026-02', 99.0),
 			'retainerNoRate' => $engine->calculateRetainer(['overageHourlyRateCents' => null] + $retainer, '2026-02', 99.0),
-			'mixed' => $engine->calculateMixed($retainer, '2026-03', 11.0, 7500, 'Setup', $expenses),
-			'mixedNoSetup' => $engine->calculateMixed($retainer, '2026-03', 1.0, 0, 'Setup', $expenses),
+			'mixed' => $engine->calculateMixed($retainer, ['month' => '2026-03', 'hours' => 11.0], ['cents' => 7500, 'description' => 'Setup'], $expenses),
+			'mixedNoSetup' => $engine->calculateMixed($retainer, ['month' => '2026-03', 'hours' => 1.0], ['cents' => 0, 'description' => 'Setup'], $expenses),
 			'usage' => $engine->calculateUsage($readings, $expenses),
 		];
 

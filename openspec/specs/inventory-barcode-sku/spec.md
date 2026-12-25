@@ -41,6 +41,8 @@ lookup endpoint for POS/scanning use cases.
   table declarations naming `barcodes` or `product_barcodes`
 - **THEN** no such classes or declarations SHALL exist.
 
+@e2e exclude covered by tests/Unit/Scenario/NoParallelStorageScenariosTest.php::testTheAppOwnsNoDatabaseLayerForAnyDomain (phpunit)
+
 ### REQ-SKU-002: The system SHALL support declarative SKU generation via templates
 
 SKU generation rules MUST be stored as JSON templates in
@@ -71,6 +73,8 @@ transformations (ADR-031 exception path applies).
 - **GIVEN** `lib/Settings/sku-templates.json` exists and is valid JSON
 - **WHEN** the file is parsed
 - **THEN** each template object SHALL contain `templateId`, `pattern`, and `rules` fields
+
+@e2e exclude covered by tests/Unit/Scenario/InventorySchemaScenariosTest.php::testSkuTemplateFileIsValidJsonWithTheRequiredFields (phpunit)
 
 ### REQ-SKU-003: The `Barcode` schema SHALL declare a fixed minimum field set
 
@@ -104,11 +108,15 @@ per `adr-000-data-model.md`'s top-of-file note.
 - **WHEN** an object with `barcodeType: "UNKNOWN"` is validated
 - **THEN** validation MUST fail with an enum-violation error.
 
+@e2e exclude covered by tests/Unit/Scenario/InventorySchemaScenariosTest.php::testBarcodeRefusesAnUnknownBarcodeType (phpunit)
+
 #### Scenario: Schema validator rejects negative or zero quantity
 
 - **GIVEN** the schema
 - **WHEN** an object with `quantity: 0` is validated
 - **THEN** validation MUST fail with a minimum-value error (quantity MUST be >= 1).
+
+@e2e exclude covered by tests/Unit/Scenario/InventorySchemaScenariosTest.php::testBarcodeRefusesAQuantityBelowOne (phpunit)
 
 ### REQ-SKU-004: The `Barcode` schema SHALL declare cross-schema relations via `x-openregister-relations`
 
@@ -150,12 +158,14 @@ This allows:
 - But NOT two different EAN-13 values for the same product and `EA`.
 
 #### Scenario: Two barcodes with same type and UoM are rejected
+@e2e exclude covered by tests/Unit/Scenario/SchemaShapeScenariosTest.php::testABarcodeIsUniquePerProductTypeAndUom (phpunit)
 
 - **GIVEN** a `Barcode` for `DV-KAT-SENIOR-2KG` with `barcodeType: "EAN"`, `uomCode: "EA"`, `barcode: "5410317126589"`
 - **WHEN** a second `Barcode` for the same product with `barcodeType: "EAN"`, `uomCode: "EA"`, `barcode: "5410317126999"` is created
 - **THEN** the second barcode MUST be rejected with a unique-constraint violation.
 
 #### Scenario: Same product, different UoMs, same barcode type (allowed)
+@e2e exclude covered by tests/Unit/Scenario/SchemaShapeScenariosTest.php::testABarcodeIsUniquePerProductTypeAndUom (phpunit)
 
 - **GIVEN** a `Barcode` for `DV-KAT-SENIOR-2KG` with `barcodeType: "EAN"`, `uomCode: "EA"`
 - **WHEN** a second `Barcode` for the same product with `barcodeType: "EAN"`, `uomCode: "CA"` is created
@@ -233,17 +243,23 @@ MUST be implemented to support POS terminal barcode scanning.
 - **WHEN** a POS terminal calls `GET /api/barcode/lookup/5410317126589` with a valid API key
 - **THEN** the response MUST include the barcode + expanded product data, HTTP 200
 
+@e2e exclude covered by tests/Unit/Controller/BarcodeLookupControllerTest.php::testAPosTerminalWithItsApiKeyGetsTheBarcodeAndItsProduct (phpunit)
+
 #### Scenario: POS terminal scans an invalid barcode
 
 - **GIVEN** a barcode `9999999999999` does NOT exist
 - **WHEN** a POS terminal calls `GET /api/barcode/lookup/9999999999999`
 - **THEN** the response MUST be HTTP 404 Not Found
 
+@e2e exclude covered by tests/Unit/Controller/BarcodeLookupControllerTest.php::testUnknownBarcodeReturns404 (phpunit)
+
 #### Scenario: Lookup endpoint filters by UoM if provided
 
 - **GIVEN** a product has two barcodes: EAN for `EA`, GTIN-14 for `CA`
 - **WHEN** a POS calls `GET /api/barcode/lookup/15410317126586?uomCode=CA`
 - **THEN** the response MUST return the GTIN-14 barcode for the carton.
+
+@e2e exclude covered by tests/Unit/Controller/BarcodeLookupControllerTest.php::testUomFilterSelectsCarton (phpunit)
 
 ### REQ-SKU-008: Inactive barcodes SHALL NOT be returned by the lookup endpoint
 
@@ -260,11 +276,15 @@ value matches.
 - **WHEN** a POS terminal calls the lookup endpoint with this barcode value
 - **THEN** the response MUST be HTTP 404 Not Found.
 
+@e2e exclude covered by tests/Unit/Controller/BarcodeLookupControllerTest.php::testInactiveBarcodeReturns404 (phpunit)
+
 #### Scenario: Reactivating a barcode makes it available for lookup
 
 - **GIVEN** an inactive barcode is updated to `isActive: true`
 - **WHEN** the lookup endpoint is called
 - **THEN** the barcode MUST now be returned successfully.
+
+@e2e exclude covered by tests/Unit/Controller/BarcodeLookupControllerTest.php::testAReactivatedBarcodeIsReturnedAgain (phpunit)
 
 ### REQ-SKU-009: Per-UoM quantity information SHALL be clearly presented in POS UI (design requirement for pipelinq)
 

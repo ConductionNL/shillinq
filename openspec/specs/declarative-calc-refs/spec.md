@@ -14,6 +14,7 @@ imperative-string `lookup(...)` / `relatedObject(...)` `formula` value SHALL NOT
 because the evaluator does not parse it and the field silently never computes.
 
 #### Scenario: An effective-dated rate lookup is converted to @ref mode lookup
+@e2e exclude covered by tests/Unit/Scenario/SchemaShapeScenariosTest.php::testPerDiemReadsItsDailyRateThroughALookupReference (phpunit)
 
 - **GIVEN** a calc `PerDiem.dailyRate` declared as the string
   `"lookup('PerDiemRate', {calendarYear: year(@self.travelStartDate), country: @self.country})"`
@@ -43,6 +44,7 @@ calc that produces a stable audit hash over an aggregated set SHALL use the `sha
 op over a `concat` of the contributing values.
 
 #### Scenario: A billable-vs-available ratio is converted to @aggregate
+@e2e exclude covered by tests/Unit/Scenario/SchemaShapeScenariosTest.php::testUtilizationReadsTwoPersonScopedHourSums (phpunit)
 
 - **GIVEN** a calc `UrenRegistratie.utilizationPercent` declared as the string
   `"min(100, max(0, ((@aggregate.billableHoursThisPeriod ?? 0) / max(1, (@aggregate.availableHoursThisPeriod ?? 1))) * 100))"`
@@ -54,6 +56,7 @@ op over a `concat` of the contributing values.
   `@aggregate.*` values
 
 #### Scenario: An audit hash is converted to @aggregate + sha256
+@e2e exclude covered by tests/Unit/Scenario/SchemaShapeScenariosTest.php::testTheEmuHashFoldsTheContributingGlLinesThroughAnAggregateRef (phpunit)
 
 - **GIVEN** a calc `Account.emuAggregationHash` declared as the string
   `"sha256(@aggregation.contributingIds + ':' + @self.esaClassifier + ':' + @params.emuInclusionRule)"`

@@ -105,6 +105,7 @@ have read access. No shillinq-side code is authored — the manifest
 entry points to OR's existing audit-log UI surface.
 
 #### Scenario: Audit Trail navigation entry exists in the manifest
+@e2e exclude covered by tests/Unit/Scenario/ManifestNavigationScenariosTest.php::testTheAuditTrailEntryOpensAPageFilteredToBookkeepingObjectTypes (phpunit)
 
 - **GIVEN** `src/manifest.json` is loaded
 - **WHEN** scanned for navigation entries

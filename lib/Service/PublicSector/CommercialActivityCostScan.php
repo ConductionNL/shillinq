@@ -87,10 +87,9 @@ class CommercialActivityCostScan implements CommercialActivityCostScanInterface 
 
 				$alert = $this->detector->composeAlert(
 					alertType: $type,
-					commercialActivityId: $code,
+					subject: ['commercialActivityId' => $code, 'administrationId' => (string)($activity['administrationId'] ?? '')],
 					severity: $signal['severity'],
-					administrationId: (string)($activity['administrationId'] ?? ''),
-					detectionContext: $signal['context']
+					options: ['detectionContext' => $signal['context']]
 				);
 				$this->records->create(schema: 'AlertLog', object: array_filter($alert, static fn (mixed $value): bool => $value !== null));
 				$counts['alerts']++;
@@ -111,67 +110,194 @@ class CommercialActivityCostScan implements CommercialActivityCostScanInterface 
 	 * @return array<string, array{severity: string, context: array<string,mixed>}>
 	 */
 	private function signals(array $activity, string $activityKey, string $today): array {
-		$signals = [];
 		$prices = $this->costPrices(activityKey: $activityKey);
-		$latest = ($prices[0] ?? null);
+		$latest = ($prices[0] ?? []);
+		$found  = [
+			'loss-financing'                     => $this->lossFinancing(prices: $prices),
+			'overhead-under-allocation'          => $this->overheadUnderAllocation(latest: $latest),
+			'potentiele-overhead-onderschatting' => $this->overheadUnderestimated(prices: $prices),
+			'abb-stale'                          => $this->abbStale(activity: $activity, today: $today),
+			'manual-override-accumulation'       => $this->manualOverrides(activityKey: $activityKey),
+			'bevoordeling-risk'                  => $this->bevoordelingRisk(latest: $latest, scope: ['activityKey' => $activityKey, 'today' => $today]),
+		];
 
+		return array_filter($found, static fn (?array $signal): bool => $signal !== null);
+	}//end signals()
+
+	/**
+	 * The loss-financing signal, or null.
+	 *
+	 * @param list<array<string,mixed>> $prices The cost prices, most recent first.
+	 *
+	 * @return array{severity: string, context: array<string,mixed>}|null
+	 */
+	private function lossFinancing(array $prices): ?array {
 		if ($this->detector->detectLossFinancing(ikpHistory: $prices) === true) {
-			$signals['loss-financing'] = ['severity' => 'HIGH', 'context' => ['periods' => array_column($prices, 'period')]];
+			return ['severity' => 'HIGH', 'context' => ['periods' => array_column($prices, 'period')]];
 		}
 
-		if ($latest !== null && $this->detector->detectOverheadUnderAllocation(ikp: $latest) === true) {
-			$signals['overhead-under-allocation'] = [
+		return null;
+	}//end lossFinancing()
+
+	/**
+	 * The overhead-under-allocation signal of the latest cost price, or null.
+	 *
+	 * @param array<string,mixed> $latest The latest cost price, empty when there is none.
+	 *
+	 * @return array{severity: string, context: array<string,mixed>}|null
+	 */
+	private function overheadUnderAllocation(array $latest): ?array {
+		if ($latest !== [] && $this->detector->detectOverheadUnderAllocation(ikp: $latest) === true) {
+			return [
 				'severity' => 'MEDIUM',
 				'context'  => ['period' => (string)($latest['period'] ?? ''), 'totalCost' => (float)($latest['totalCost'] ?? 0)],
 			];
 		}
 
-		$prior = ($prices[1] ?? null);
-		if ($latest !== null && $prior !== null
-			&& $this->detector->detectOverheadOnderschatting(
-				currentDirectCosts: self::directCosts(price: $latest),
-				priorDirectCosts: self::directCosts(price: $prior),
-				currentOverhead: self::overhead(price: $latest),
-				priorOverhead: self::overhead(price: $prior)
-			) === true
-		) {
-			$signals['potentiele-overhead-onderschatting'] = [
-				'severity' => 'MEDIUM',
-				'context'  => ['period' => (string)($latest['period'] ?? ''), 'priorPeriod' => (string)($prior['period'] ?? '')],
-			];
+		return null;
+	}//end overheadUnderAllocation()
+
+	/**
+	 * The signal that the overhead of the latest period fell against the one before, or null.
+	 *
+	 * @param list<array<string,mixed>> $prices The cost prices, most recent first.
+	 *
+	 * @return array{severity: string, context: array<string,mixed>}|null
+	 */
+	private function overheadUnderestimated(array $prices): ?array {
+		$pair = array_slice($prices, 0, 2);
+		if (count($pair) < 2) {
+			return null;
 		}
 
-		if (($activity['isExempted'] ?? false) === true) {
-			$decision = ($this->records->find(schema: 'AlgemeenBelangBesluit', id: (string)($activity['exemptionDecisionId'] ?? '')) ?? []);
-			if ($this->detector->detectAbbStale(activity: $activity, abb: $decision, today: $today) === true) {
-				$signals['abb-stale'] = ['severity' => 'MEDIUM', 'context' => ['nextEvaluation' => (string)($decision['nextEvaluation'] ?? '')]];
-			}
+		[$latest, $prior] = $pair;
+		if ($this->underestimated(latest: $latest, prior: $prior) === false) {
+			return null;
 		}
 
+		return [
+			'severity' => 'MEDIUM',
+			'context'  => ['period' => (string)($latest['period'] ?? ''), 'priorPeriod' => (string)($prior['period'] ?? '')],
+		];
+	}//end overheadUnderestimated()
+
+	/**
+	 * Whether the overhead of the latest period fell against the one before while the direct costs did not.
+	 *
+	 * @param array<string,mixed> $latest The latest cost price.
+	 * @param array<string,mixed> $prior  The cost price of the period before.
+	 *
+	 * @return bool
+	 */
+	private function underestimated(array $latest, array $prior): bool {
+		return $this->detector->detectOverheadOnderschatting(
+			directCosts: ['current' => self::directCosts(price: $latest), 'prior' => self::directCosts(price: $prior)],
+			overhead: ['current' => self::overhead(price: $latest), 'prior' => self::overhead(price: $prior)]
+		) === true;
+	}//end underestimated()
+
+	/**
+	 * The stale-decision signal of an exempted activity, or null.
+	 *
+	 * @param array<string,mixed> $activity The activity.
+	 * @param string              $today    Today's date.
+	 *
+	 * @return array{severity: string, context: array<string,mixed>}|null
+	 */
+	private function abbStale(array $activity, string $today): ?array {
+		if (($activity['isExempted'] ?? false) !== true) {
+			return null;
+		}
+
+		$decision = ($this->records->find(schema: 'AlgemeenBelangBesluit', id: (string)($activity['exemptionDecisionId'] ?? '')) ?? []);
+		if ($this->detector->detectAbbStale(activity: $activity, abb: $decision, today: $today) === true) {
+			return ['severity' => 'MEDIUM', 'context' => ['nextEvaluation' => (string)($decision['nextEvaluation'] ?? '')]];
+		}
+
+		return null;
+	}//end abbStale()
+
+	/**
+	 * The signal that manual overrides of the automatic allocation pile up, or null.
+	 *
+	 * @param string $activityKey The key its records name the activity by.
+	 *
+	 * @return array{severity: string, context: array<string,mixed>}|null
+	 */
+	private function manualOverrides(string $activityKey): ?array {
 		$allocations = $this->records->records(schema: 'ActivityCostAllocation', filters: ['commercialActivityId' => $activityKey]);
 		$allocations = array_values(
 			array_filter($allocations, static fn (array $row): bool => (string)($row['commercialActivityId'] ?? '') === $activityKey)
 		);
-		$manual = count(array_filter($allocations, static fn (array $row): bool => ($row['automaticApplied'] ?? true) === false));
+		$manual      = count(array_filter($allocations, static fn (array $row): bool => ($row['automaticApplied'] ?? true) === false));
 		if ($this->detector->detectManualOverrideAccumulation(manualOverrideCount: $manual, totalAllocations: count($allocations)) === true) {
-			$signals['manual-override-accumulation'] = ['severity' => 'LOW', 'context' => ['manual' => $manual, 'total' => count($allocations)]];
+			return ['severity' => 'LOW', 'context' => ['manual' => $manual, 'total' => count($allocations)]];
 		}
 
-		if ($latest !== null && is_numeric($latest['appliedRate'] ?? null) === true && is_numeric($latest['costPricePerUnit'] ?? null) === true) {
-			$benchmarks = $this->recentBenchmarks(activityKey: $activityKey, today: $today);
-			$rate = (float)$latest['appliedRate'];
-			$costPrice = (float)$latest['costPricePerUnit'];
-			if ($this->detector->detectBevoordelingRisk(appliedRate: $rate, costPricePerUnit: $costPrice, benchmarks: $benchmarks) === true) {
-				$signals['bevoordeling-risk'] = [
-					'severity' => 'HIGH',
-					'context'  => ['period' => (string)($latest['period'] ?? ''), 'appliedRate' => $rate, 'benchmarks' => count($benchmarks)],
-				];
-			}
+		return null;
+	}//end manualOverrides()
+
+	/**
+	 * The signal that the applied rate favours the activity over the benchmarks, or null.
+	 *
+	 * @param array<string,mixed>  $latest The latest cost price, empty when there is none.
+	 * @param array<string,string> $scope  The `activityKey` and `today`.
+	 *
+	 * @return array{severity: string, context: array<string,mixed>}|null
+	 */
+	private function bevoordelingRisk(array $latest, array $scope): ?array {
+		if ($this->hasRates(price: $latest) === false) {
+			return null;
 		}
 
-		return $signals;
+		$benchmarks = $this->recentBenchmarks(activityKey: $scope['activityKey'], today: $scope['today']);
+		if ($this->isFavoured(price: $latest, benchmarks: $benchmarks) === false) {
+			return null;
+		}
 
-	}//end signals()
+		return [
+			'severity' => 'HIGH',
+			'context'  => ['period' => $this->periodOf(price: $latest), 'appliedRate' => (float)$latest['appliedRate'], 'benchmarks' => count($benchmarks)],
+		];
+	}//end bevoordelingRisk()
+
+	/**
+	 * Whether the price's applied rate favours the activity against the benchmarks.
+	 *
+	 * @param array<string,mixed>       $price      The cost price, with a numeric applied rate and cost price per unit.
+	 * @param list<array<string,mixed>> $benchmarks The recent benchmarks.
+	 *
+	 * @return bool
+	 */
+	private function isFavoured(array $price, array $benchmarks): bool {
+		return $this->detector->detectBevoordelingRisk(
+			appliedRate: (float)$price['appliedRate'],
+			costPricePerUnit: (float)$price['costPricePerUnit'],
+			benchmarks: $benchmarks
+		) === true;
+	}//end isFavoured()
+
+	/**
+	 * The period a cost price is for, an empty string when it names none.
+	 *
+	 * @param array<string,mixed> $price The cost price.
+	 *
+	 * @return string
+	 */
+	private function periodOf(array $price): string {
+		return (string)($price['period'] ?? '');
+	}//end periodOf()
+
+	/**
+	 * Whether a cost price carries a numeric applied rate and cost price per unit.
+	 *
+	 * @param array<string,mixed> $price The cost price.
+	 *
+	 * @return bool
+	 */
+	private function hasRates(array $price): bool {
+		return is_numeric($price['appliedRate'] ?? null) === true && is_numeric($price['costPricePerUnit'] ?? null) === true;
+	}//end hasRates()
 
 	/**
 	 * The activity's cost prices, most recent period first.

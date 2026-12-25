@@ -52,6 +52,8 @@ downstream/OpenRegister failure without leaking internals.
 - WHEN the `X-Portal-Subject` header is absent, has `alg` other than `HS256`, has `iss` other than `portaliq`, has `use` other than `assertion`, is expired, or its signature does not match the shared secret, or no shared secret is configured
 - THEN the receiver responds `401` and performs no OpenRegister read, no PaymentRequest write and no PSP call
 
+@e2e exclude covered by tests/Unit/Controller/PortalPaymentInitiationControllerTest.php::testAnInvalidAssertionIsRejectedBeforeAnyWork, ::testNoConfiguredSecretIs401BeforeAnyWork, ::testExpiredAssertionIs401, ::testMissingOrInvalidAssertionIs401 (phpunit)
+
 #### Scenario: A verified owning subject receives a checkout URL
 
 - GIVEN a valid `customer` assertion carrying the subject's `customerMasterId` scope claim, and a body `invoiceId` naming an open AR invoice whose `customerId` equals that `customerMasterId`
@@ -85,6 +87,8 @@ oracle), and MUST NOT call the PSP. A body-supplied `customerId` / `amount` /
 - AND the PSP is never called and no `PaymentRequest` is written
 - AND an `invoiceId` value that is a full URL or contains a path is rejected before any lookup
 
+@e2e exclude covered by tests/Unit/Service/Payment/PortalPaymentSessionServiceTest.php::testForeignInvoiceIsForbiddenAndPspNeverCalled and ::testNonPayableInvoiceIsForbidden and ::testNonExistentInvoiceIsForbidden and ::testUrlShapedTargetIsRejectedBeforeAnyLookup (phpunit)
+
 ### Requirement: The charged amount is the server-side invoice amount (REQ-SPPI-004)
 
 The amount and currency sent to the PSP MUST be read from the server-resolved
@@ -99,6 +103,8 @@ server-side outstanding amount.
 - AND a request body that also carries a smaller `amount`
 - WHEN the receiver mints the payment session
 - THEN the `PaymentRequest.amount` and the PSP payload amount are A (the server invoice amount), and the body `amount` is ignored entirely
+
+@e2e exclude covered by tests/Unit/Service/Payment/PortalPaymentSessionServiceTest.php::testChargedAmountIsAlwaysServerInvoiceAmount (phpunit)
 
 ### Requirement: The signature-verified webhook settles idempotently and writes a subject confirmation (REQ-SPPI-005)
 
@@ -186,6 +192,8 @@ invoice and is `pending`; every other target SHALL get the same 403.
 - WHEN the subject activates pay on each
 - THEN each answer is forbidden and no provider session is opened
 
+@e2e exclude covered by tests/Unit/Service/Payment/PortalPaymentSessionServiceTest.php::testOnlyTheSubjectsOwnPendingRequestWithoutAnInvoiceIsPayable (phpunit)
+
 #### Scenario: The request carries its customer from the moment it is raised
 
 - GIVEN a leges request raised on a case with `debtor.customerMasterId`, and a contribution request with an invoice
@@ -215,6 +223,8 @@ because its row id is a payment request, not an invoice.
 - WHEN portaliq reads the `pay` action and the `salesInvoices` collection
 - THEN `pay` carries `rowField: invoiceId` and `rowWhen` on `lifecycleState` with issued, partially-paid and overdue, equal to the receiver's payable states
 - AND `salesInvoices` carries `noticeField: invoiceNote`, and `paymentRequests` names no row action
+
+@e2e exclude covered by tests/Unit/Portal/PortalContributionProviderTest.php::testThePayActionNamesItsRowKeyAndItsPayableRows (phpunit)
 
 ### Requirement: An operator sets where the checkout returns (REQ-SPPI-010)
 
@@ -253,6 +263,7 @@ error.
 - THEN a checkout URL is returned for the server amount
 
 #### Scenario: A customer pays an invoice addressed by its slug
+@e2e exclude covered by tests/Unit/Service/Payment/PortalPaymentSessionServiceTest.php::testAnInvoiceAddressedBySlugResolves (phpunit)
 
 - GIVEN the same invoice carrying slug `inv-2026-0001`
 - WHEN the customer initiates a payment for `inv-2026-0001`

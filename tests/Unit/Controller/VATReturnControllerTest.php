@@ -32,6 +32,7 @@ use OCA\Shillinq\Lifecycle\VatReturnChecksGuard;
 use OCA\Shillinq\Service\AdministrationContextService;
 use OCA\Shillinq\Service\Vat\VatReturnCheckService;
 use OCA\Shillinq\Service\VATReturnService;
+use OCA\Shillinq\Tests\Support\BacksObjectService;
 use OCP\AppFramework\Http;
 use OCP\IL10N;
 use OCP\IRequest;
@@ -49,6 +50,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
 final class VATReturnControllerTest extends TestCase {
+	use BacksObjectService;
+
 
 	/**
 	 * Mock request.
@@ -171,7 +174,7 @@ final class VATReturnControllerTest extends TestCase {
 		$this->controller = new VATReturnController(
 			request: $this->request,
 			service: $this->service,
-			container: $this->container,
+			objectService: $this->objectServiceBackedBy($this->container),
 			session: $this->session,
 			context: $this->context,
 			logger: $this->logger,
@@ -529,7 +532,7 @@ final class VATReturnControllerTest extends TestCase {
 		);
 		$this->service->expects($this->once())
 			->method('createReturn')
-			->with('adm-1', 'quarter', 2024, 1, 'standard')
+			->with('adm-1', ['period' => 'quarter', 'periodYear' => 2024, 'periodNumber' => 1], 'standard')
 			->willReturn(['id' => 'ret-new', 'statusCode' => 'draft']);
 
 		$response = $this->controller->create();

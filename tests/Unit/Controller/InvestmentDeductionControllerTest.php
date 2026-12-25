@@ -89,6 +89,15 @@ class InvestmentDeductionControllerTest extends TestCase {
 	}//end testTheYearIsCalculatedForAnAdministrationTheUserPostsIn()
 
 	/**
+	 * The year is accepted from 2000 to 2100 and refused outside it.
+	 *
+	 * @return void
+	 */
+	public function testTheYearRangeIsInclusive(): void {
+		self::assertSame([400, 400, 200, 200], [$this->controller()->calculate(year: 1999)->getStatus(), $this->controller()->calculate(year: 2101)->getStatus(), $this->controller()->calculate(year: 2000)->getStatus(), $this->controller()->calculate(year: 2100)->getStatus()]);
+	}//end testTheYearRangeIsInclusive()
+
+	/**
 	 * Another administration is a masked 404, anonymous 401, an odd year 400,
 	 * a year without tables 422 with its message; nothing is calculated.
 	 *

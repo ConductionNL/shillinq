@@ -24,11 +24,15 @@ body → 400.
 - **THEN** the reconciliation service is invoked exactly once with the extracted event and the
   response reflects its result (200 success or 202 idempotent no-op)
 
+@e2e exclude covered by tests/Unit/Controller/PaymentWebhookIntakeCharacterisationTest.php::testPaymentRequestEventNormalisation (phpunit)
+
 #### Scenario: Invalid signature rejects without touching reconciliation
 
 - **WHEN** `handle()` receives a raw body whose signature does not match the configured secret
 - **THEN** the response is 400 `invalid-signature` AND the reconciliation service receives no
   invocation
+
+@e2e exclude covered by tests/Unit/Controller/PaymentWebhookIntakeCharacterisationTest.php::testRefusedCallsAreRefusedByBothWebhooks (phpunit)
 
 #### Scenario: Unconfigured secret fails closed
 
@@ -36,11 +40,15 @@ body → 400.
 - **THEN** `handle()` rejects the request (fails closed) rather than treating the absence of a
   configured secret as "skip verification"
 
+@e2e exclude covered by tests/Unit/Controller/PaymentWebhookIntakeCharacterisationTest.php::testRefusedCallsAreRefusedByBothWebhooks (phpunit)
+
 #### Scenario: Unknown gateway short-circuits before signature processing
 
 - **WHEN** `{gateway}` is outside `['mollie', 'stripe']`
 - **THEN** `handle()` returns 404 `unknown-gateway` and never reads the configured secret or
   attempts signature verification
+
+@e2e exclude covered by tests/Unit/Controller/PaymentWebhookIntakeCharacterisationTest.php::testAnUnknownGatewayNeverReadsTheSecretOrTheSignature (phpunit)
 
 ### Requirement: A user takes an invoice's payment on the spot on their phone (REQ-RPPO-005)
 
@@ -74,6 +82,8 @@ abandoned payment SHALL leave a cancelled draft and nothing booked.
 - GIVEN the same counter sale
 - WHEN the payment is abandoned
 - THEN the draft is cancelled and no invoice is issued
+
+@e2e exclude covered by tests/Unit/Service/Payout/CounterSaleServiceTest.php::testAnAbandonedSaleIsCancelled (phpunit)
 
 ### Requirement: An administrator can hand out the sandbox checkout (REQ-RPL-007)
 
@@ -109,11 +119,15 @@ A payment request raised through the payment-request leaf MAY carry a `returnUrl
 - WHEN the resident completes the payment
 - THEN the provider sends the resident back to that page
 
+@e2e exclude covered by tests/Unit/Service/Payment/PaymentLinkCreatorTest.php::testAReturnAddressOnThisInstanceIsUsed (phpunit)
+
 #### Scenario: A foreign return address is ignored
 
 - GIVEN a request raised with a return address on another host
 - WHEN its payment link is created
 - THEN the session returns to the configured payer return URL, or to the instance root
+
+@e2e exclude covered by tests/Unit/Service/Payment/PaymentLinkCreatorTest.php::testAReturnAddressOnAnotherOriginIsIgnored (phpunit)
 
 ### Requirement: REQ-APL-001 — The system SHALL track invoice payment attempts as an OpenRegister-managed PaymentRequest schema that stores no PCI data
 

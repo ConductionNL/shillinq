@@ -258,7 +258,7 @@ class PaymentRunExportServiceTest extends TestCase {
 		$result = $service->export($this->approvedRun());
 
 		$this->assertArrayNotHasKey('error', $result);
-		$this->assertNotNull($result['exportedFileRef']);
+		$this->assertSame('/admin/files/Shillinq/PaymentRuns/adm-consultancy/PR-2026-001.pain001.xml', $result['exportedFileRef'], 'exportedFileRef points at the stored XML file');
 		$this->assertNotEmpty($result['exportedAt']);
 		$this->assertSame('exported', $result['lifecycleState']);
 

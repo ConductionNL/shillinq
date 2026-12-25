@@ -42,6 +42,8 @@ every register consumes OR's audit-trail-immutable and RBAC abstractions.
   or `schatkist_*`
 - **THEN** no such classes or declarations SHALL exist.
 
+@e2e exclude covered by tests/Unit/Scenario/NoParallelStorageScenariosTest.php::testTheAppOwnsNoDatabaseLayerForAnyDomain (phpunit)
+
 #### Scenario: Treasury account references chart-of-accounts entry
 
 - **GIVEN** T2 is live and a `TreasuryAccount` with IBAN `NL91ABNA0417164300` is created
@@ -76,11 +78,15 @@ Schema.org annotation: `schema:BankAccount` (per shillinq config.yaml `rules.spe
 - **WHEN** `{accountNumber:"TR-NL-001", iban:"NL91ABNA0417164300", accountName:"Schatkistrekening 2026", complianceClassification:"master-list", masterListStatus:"active", administrationId:"adm-1", lifecycleState:"draft"}` is saved
 - **THEN** validation MUST pass; IBAN format MUST be validated against Dutch IBAN regex.
 
+@e2e exclude covered by tests/Unit/Scenario/BookkeepingSchemaScenariosTest.php::testMinimalTreasuryAccountIsAccepted (phpunit)
+
 #### Scenario: Schema rejects invalid IBAN
 
 - **GIVEN** the schema
 - **WHEN** `{iban:"NL91ABNA04171643"}` (incomplete) is saved
 - **THEN** validation MUST fail with an "invalid IBAN format" error.
+
+@e2e exclude covered by tests/Unit/Scenario/BookkeepingSchemaScenariosTest.php::testIncompleteIbanIsRefused (phpunit)
 
 ### REQ-SCHATKIST-003: The `BankingRule` schema SHALL declare configurable compliance criteria
 
@@ -106,6 +112,7 @@ Schema.org annotation: custom (`schatkist:BankingRule`).
 - **THEN** the rule MUST match; **AND** a `ComplianceReport` MUST record a pass.
 
 #### Scenario: Segregation rule prevents duplicate IBANs within administration
+@e2e exclude covered by tests/Unit/Lifecycle/ComplianceValidatorTest.php::testTheDuplicateIbanDenialIsLoggedWithBothAccountsTheIbanAndTheAdministration (phpunit)
 
 - **GIVEN** a `BankingRule` with `ruleType=segregation` and `evaluationCriteria: { checkDuplicates: true }`
 - **AND** a `TreasuryAccount` with IBAN `NL91ABNA0417164300` already exists
@@ -118,6 +125,8 @@ Schema.org annotation: custom (`schatkist:BankingRule`).
 - **AND** a `TreasuryAccount` marked `requiresApproval: true`
 - **WHEN** an operator attempts to activate it without approval
 - **THEN** the activation MUST fail with an "approval required" error.
+
+@e2e exclude covered by tests/Unit/Lifecycle/ComplianceValidatorTest.php::testApprovalRequiredFailureBlocksActivation (phpunit)
 
 ### REQ-SCHATKIST-004: `TreasuryAccount` SHALL declare a declarative draft → configured → active → monitored → compliant lifecycle
 
@@ -170,6 +179,7 @@ the shape-neutral fallback per ADR-031 exception is a single-method
 the lifecycle engine.
 
 #### Scenario: Multi-criteria check passes on IBAN format + segregation
+@e2e exclude covered by tests/Unit/Lifecycle/ComplianceValidatorTest.php::testMultiCriteriaCheckPassesOnIbanFormatAndSegregation (phpunit)
 
 - **GIVEN** two active `BankingRule` records (IBAN format, segregation check)
 - **AND** a `TreasuryAccount` with valid Dutch IBAN not duplicated in the administration
@@ -177,6 +187,7 @@ the lifecycle engine.
 - **THEN** BOTH rules MUST be evaluated; the account MUST transition to `active`.
 
 #### Scenario: Multi-criteria check fails on segregation only
+@e2e exclude covered by tests/Unit/Lifecycle/ComplianceValidatorTest.php::testMultiCriteriaCheckFailsOnSegregationOnly (phpunit)
 
 - **GIVEN** two active rules (IBAN format, segregation)
 - **AND** a `TreasuryAccount` with valid IBAN but matching an existing account
@@ -389,6 +400,7 @@ default `false`). Read access SHALL be limited to the treasury officer, bookkeep
 groups.
 
 #### Scenario: A position without a business date is refused
+@e2e exclude covered by tests/Unit/Scenario/RequiredFieldRefusalScenariosTest.php::testATreasuryPositionWithoutABusinessDateIsRefused (phpunit)
 
 - **GIVEN** a treasury officer
 - **WHEN** they save a `SchatkistPosition` without `businessDate`
@@ -420,6 +432,8 @@ Regeling schatkistbankieren decentrale overheden.
 - **WHEN** it is read
 - **THEN** it SHALL list `small_municipality` at 0.75 and `large_municipality` at 0.5 percent of
   the begroting, with their legal citation.
+
+@e2e exclude covered by tests/Unit/Scenario/SeedFileScenariosTest.php::testTreasurySeedNamesBothMunicipalitySizesWithTheirCitation (phpunit)
 
 ### Requirement: REQ-SBK-008 — Threshold-crossing notification
 

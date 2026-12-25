@@ -180,9 +180,9 @@ class CashflowPdfRenderer {
 	 *
 	 * @param array<string,mixed> $horizon CashflowForecastHorizon as array.
 	 * @param list<array<string,mixed>> $weeks 13 CashflowWeek records ordered by weeknummer.
-	 * @param array<string,mixed>|null $scenario Optional CashflowScenario to overlay.
-	 * @param list<array<string,mixed>> $topCustomers Top-5 customers by AR balance with betalingsgedrag offsets.
-	 * @param list<array<string,mixed>> $recurringBreakdown CashflowRecurring rows expanded for the horizon.
+	 * @param array<string,mixed> $overlays Optional `scenario` (CashflowScenario to overlay), `topCustomers` (top-5 by
+	 *                                    AR balance with betalingsgedrag offsets) and `recurringBreakdown` (CashflowRecurring
+	 *                                    rows expanded for the horizon).
 	 *
 	 * @return array{filename:string,mimeType:string,payload:string}
 	 *
@@ -191,14 +191,12 @@ class CashflowPdfRenderer {
 	public function render(
 		array $horizon,
 		array $weeks,
-		?array $scenario = null,
-		array $topCustomers = [],
-		array $recurringBreakdown = [],
+		array $overlays = [],
 	): array {
 		$report = new CashflowReport(horizon: $horizon, weeks: $weeks);
-		$report->scenario = $scenario;
-		$report->topCustomers = $topCustomers;
-		$report->recurringBreakdown = $recurringBreakdown;
+		$report->scenario = $overlays['scenario'] ?? null;
+		$report->topCustomers = (array)($overlays['topCustomers'] ?? []);
+		$report->recurringBreakdown = (array)($overlays['recurringBreakdown'] ?? []);
 		return $this->renderText(report: $report);
 
 	}//end render()
@@ -385,9 +383,9 @@ class CashflowPdfRenderer {
 	 *
 	 * @param array<string,mixed> $horizon CashflowForecastHorizon as array.
 	 * @param list<array<string,mixed>> $weeks 13 CashflowWeek records ordered by weeknummer.
-	 * @param array<string,mixed>|null $scenario Optional CashflowScenario to overlay.
-	 * @param list<array<string,mixed>> $topCustomers Top-5 customers by AR balance with betalingsgedrag offsets.
-	 * @param list<array<string,mixed>> $recurringBreakdown CashflowRecurring rows expanded for the horizon.
+	 * @param array<string,mixed> $overlays Optional `scenario` (CashflowScenario to overlay), `topCustomers` (top-5 by
+	 *                                    AR balance with betalingsgedrag offsets) and `recurringBreakdown` (CashflowRecurring
+	 *                                    rows expanded for the horizon).
 	 *
 	 * @return array{filename:string,mimeType:string,payload:string} Filename, `application/pdf`, and the raw PDF bytes.
 	 *
@@ -396,16 +394,12 @@ class CashflowPdfRenderer {
 	public function renderPdf(
 		array $horizon,
 		array $weeks,
-		?array $scenario = null,
-		array $topCustomers = [],
-		array $recurringBreakdown = [],
+		array $overlays = [],
 	): array {
 		$report = $this->render(
 			horizon: $horizon,
 			weeks: $weeks,
-			scenario: $scenario,
-			topCustomers: $topCustomers,
-			recurringBreakdown: $recurringBreakdown
+			overlays: $overlays
 		);
 
 		$streams = [];

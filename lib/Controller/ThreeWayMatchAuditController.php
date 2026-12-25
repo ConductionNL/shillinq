@@ -44,6 +44,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Controller;
 
+use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Kernel\AppIdentity;
 use OCA\Shillinq\Kernel\Contracts\AdministrationContextServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\AuditExportServiceInterface;
@@ -54,7 +55,6 @@ use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUserSession;
-use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -107,10 +107,7 @@ class ThreeWayMatchAuditController extends Controller {
 	 * @param AuditExportServiceInterface $auditExportService The audit export service.
 	 * @param AdministrationContextServiceInterface $administrationContext IDOR + tenant scope.
 	 * @param IUserSession $userSession User-session guard.
-	 * @param ContainerInterface $container DI container — OR's
-	 *                                      ObjectService is fetched
-	 *                                      lazily for the ledger-only
-	 *                                      read path.
+	 * @param ObjectServiceInterface $objectService OpenRegister's object service, injected per ADR-083.
 	 * @param LoggerInterface $logger Logger (no stack traces to
 	 *                                client).
 	 *
@@ -121,7 +118,7 @@ class ThreeWayMatchAuditController extends Controller {
 		private readonly AuditExportServiceInterface $auditExportService,
 		private readonly AdministrationContextServiceInterface $administrationContext,
 		private readonly IUserSession $userSession,
-		private readonly ContainerInterface $container,
+		private readonly ObjectServiceInterface $objectService,
 		private readonly LoggerInterface $logger,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
@@ -525,8 +522,7 @@ class ThreeWayMatchAuditController extends Controller {
 	 * @return iterable<mixed>
 	 */
 	private function query(string $schema, array $filters): iterable {
-		$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
-		return $objectService
+		return $this->objectService
 			->setRegister('shillinq')
 			->setSchema($schema)
 			->findAll(['filters' => $filters]);

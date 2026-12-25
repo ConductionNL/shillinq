@@ -45,6 +45,8 @@ by OR's audit service, not by a bespoke app table.
   `sisa_*`, `audit_trail_*`, `compliance_*`, or `audit_event_*`
 - **THEN** no such classes SHALL exist.
 
+@e2e exclude covered by tests/Unit/Scenario/NoParallelStorageScenariosTest.php::testTheAppOwnsNoDatabaseLayerForAnyDomain (phpunit)
+
 #### Scenario: Audit event is captured when document is signed
 
 - **GIVEN** T2 is live and `APTransaction INV-S-2026-0001` is issued
@@ -125,6 +127,8 @@ No bespoke app-local event table.
 - **WHEN** an audit document with `{documentNumber:"DOC-2026-00001", documentType:"invoice", glTransactionId:"uuid-123", administrationId:"adm-1", signingUser:"user@example.com", signingTimestamp:"2026-06-15T10:30:00Z", state:"draft", lifecycleState:"active", currency:"EUR"}` is saved
 - **THEN** validation MUST pass; OR audit service captures the create event.
 
+@e2e exclude covered by tests/Unit/Scenario/MinimalSchemaPayloadScenariosTest.php::testTheScenarioPayloadPassesAndEachRequiredFieldIsNeeded (phpunit)
+
 #### Scenario: State change triggers audit event
 
 - **GIVEN** an AuditDocument in `draft` state
@@ -190,6 +194,7 @@ Schema.org annotation: `schema:Event`.
 - **THEN** the trail MUST save and mark the SisaReport's `criticalFindingsCount++`.
 
 #### Scenario: Overdue remediation triggers disclaimer opinion
+@e2e exclude covered by tests/Unit/Service/SisaReportingServiceTest.php::testCalculateAuditOpinionDisclaimerOverdue (phpunit)
 
 - **GIVEN** a SisaReport with one `major` finding marked overdue (remediationStatus: "overdue", remediationDueDate < today)
 - **WHEN** the report is finalized

@@ -108,6 +108,23 @@ final class FeeCalculationTest extends TestCase {
 	}//end testApplyToCalculations()
 
 	/**
+	 * The building-costs example of the spec: 2.35% of `bouwkosten` with a
+	 * minimum of 125.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/object-payment-requests/spec.md#scenario-building-costs
+	 */
+	public function testBuildingCostsArePercentagedWithAMinimum(): void {
+		$calc     = new FeeCalculation();
+		$schedule = ['calculation' => 'percentage', 'percentage' => 2.35, 'baseProperty' => 'bouwkosten', 'minimumAmount' => 125, 'amount' => 0];
+
+		self::assertSame(2350.0, $calc->applyTo(schedule: $schedule, object: ['bouwkosten' => 100000])['amount']);
+		self::assertSame(125.0, $calc->applyTo(schedule: $schedule, object: ['bouwkosten' => 1000])['amount']);
+
+	}//end testBuildingCostsArePercentagedWithAMinimum()
+
+	/**
 	 * ofKind splits refunds from charges and reindexes.
 	 *
 	 * @return void

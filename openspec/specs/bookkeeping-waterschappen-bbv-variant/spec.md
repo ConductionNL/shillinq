@@ -40,6 +40,7 @@ regulatory framework. Variants MUST be schema overlays per ADR-031
   gemeente-seeded records in the same install MUST remain unaffected.
 
 #### Scenario: An unknown bbvVariant is rejected
+@e2e exclude covered by tests/Unit/Scenario/SchemaShapeScenariosTest.php::testAnAccountWithAnUnknownBbvVariantFailsOnTheEnum (phpunit)
 
 - **GIVEN** the schema is loaded
 - **WHEN** an `Account` with `bbvVariant: 'rijksoverheid'` is saved
@@ -248,6 +249,8 @@ and fiscal year (`BbvAllocationValidationListener`, on every save path).
 - WHEN a second programme 1.1 for 2026 is saved in `ws-1`
 - THEN the save is refused
 
+@e2e exclude covered by tests/Unit/Security/BbvAllocationValidationListenerTest.php::testDuplicateProgrammeCodeIsRefused (phpunit)
+
 ### Requirement: The system SHALL validate BudgetBBVMapping data at the schema level
 
 `glAccountNumber` MUST be non-empty, `allocationPercentage` MUST be
@@ -268,6 +271,7 @@ most 100% (0.1% rounding room), checked on save by
 `BbvAllocationValidationListener`.
 
 #### Scenario: Over-allocation
+@e2e exclude covered by tests/Unit/Security/BbvAllocationValidationListenerTest.php::testOverAllocationIsRefused (phpunit)
 
 - GIVEN account 4100 mapped 60% and 40% for 2026
 - WHEN a third mapping of 5% for 2026 is saved

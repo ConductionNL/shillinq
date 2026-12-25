@@ -471,6 +471,12 @@ final class PortalPaymentSessionServiceTest extends TestCase {
 
 		self::assertNotNull($captured);
 		self::assertSame(125.5, $captured->amount, 'the invoice outstanding amount, never a client-supplied one');
+
+		$requests = array_values(array_filter($this->objectService->saved, static fn (array $s): bool => $s['schema'] === 'PaymentRequest'));
+		self::assertNotEmpty(actual: $requests);
+		foreach ($requests as $saved) {
+			self::assertEquals(expected: 125.5, actual: $saved['object']['amount'], message: 'the stored PaymentRequest carries the server invoice amount');
+		}
 	}//end testChargedAmountIsAlwaysServerInvoiceAmount()
 
 	/**
@@ -802,6 +808,7 @@ final class PortalPaymentSessionServiceTest extends TestCase {
 		$result = $this->makeService()->initiate(claims: $this->claims(['audience' => 'parent']), target: self::INVOICE_ID);
 
 		self::assertSame('ok', $result->status);
+		self::assertSame('https://mollie.example/checkout/tr_p', $result->checkoutUrl);
 		self::assertSame(35.0, $captured->amount);
 		self::assertSame('pr-raised-1', $captured->metadata['correlationId']);
 		$last = end($this->objectService->saved);

@@ -1046,7 +1046,10 @@ class GRIRClearingService implements GRIRClearingServiceInterface {
 		$debitCents = $this->assertBalanced(lines: $lines);
 
 		try {
-			return $this->persistPosting(administrationId: $administrationId, transaction: $transaction, lines: $lines, debitCents: $debitCents);
+			return $this->persistPosting(
+				posting: ['administrationId' => $administrationId, 'transaction' => $transaction, 'lines' => $lines],
+				debitCents: $debitCents,
+			);
 		} catch (RuntimeException $e) {
 			// Re-raise balance failure as-is.
 			throw $e;
@@ -1099,16 +1102,17 @@ class GRIRClearingService implements GRIRClearingServiceInterface {
 	/**
 	 * Save the balanced GLTransaction header and its GLLines.
 	 *
-	 * @param string              $administrationId Tenant scope.
-	 * @param array<string,mixed> $transaction      Header data.
-	 * @param array<int,array>    $lines            Per-line entries.
+	 * @param array{administrationId:string,transaction:array,lines:array} $posting Tenant scope, header and lines.
 	 * @param int                 $debitCents       The posting total in cents.
 	 *
 	 * @return array<string,mixed> Result envelope.
 	 *
 	 * @throws \Throwable When a save fails.
 	 */
-	private function persistPosting(string $administrationId, array $transaction, array $lines, int $debitCents): array {
+	private function persistPosting(array $posting, int $debitCents): array {
+		$administrationId = $posting['administrationId'];
+		$transaction = $posting['transaction'];
+		$lines = $posting['lines'];
 		$header = $this->saveOnSchema(schema: self::SCHEMA_GL_TXN, data: $transaction);
 		$headerId = (string)($header['id'] ?? ($header['@self']['id'] ?? ''));
 

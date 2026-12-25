@@ -232,6 +232,9 @@ final class PointOfSalePaymentServiceTest extends TestCase {
 		$this->assertSame('term_thv', $service->deviceOf(userId: 'anna', administrationId: 'THV')['deviceId']);
 		$this->assertSame('term_all', $service->deviceOf(userId: 'anna', administrationId: 'OTHER')['deviceId']);
 		$this->assertNull($this->service(devices: [self::device(deviceId: '')])->deviceOf(userId: 'anna', administrationId: 'THV'));
+		// The first general device wins over a later one.
+		$twoGeneral = $this->service(devices: [self::device(deviceId: 'first_all'), self::device(deviceId: 'second_all')]);
+		$this->assertSame('first_all', $twoGeneral->deviceOf(userId: 'anna', administrationId: 'OTHER')['deviceId']);
 	}//end testDeviceOfSkipsDevicesWithoutAnId()
 
 	/**

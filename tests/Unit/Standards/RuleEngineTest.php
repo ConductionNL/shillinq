@@ -51,6 +51,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Shillinq\Standards\Checks\SustainabilityChecks
  * @uses \OCA\Shillinq\Standards\Checks\VatBbvLedgerTailChecks
  * @uses \OCA\Shillinq\Standards\Checks\VatChecks
+ * @uses \OCA\Shillinq\Standards\Checks\VatChargeAndRateChecks
  * @uses \OCA\Shillinq\Standards\Checks\CheckFields
  * @uses \OCA\Shillinq\Standards\Checks\GlTransactionLines
  * @uses \OCA\Shillinq\Standards\Checks\InvoiceParts
@@ -58,6 +59,9 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Shillinq\Standards\Checks\CbcrChecks
  * @uses \OCA\Shillinq\Standards\Checks\GirChecks
  * @uses   \OCA\Shillinq\Support\Cents
+ * @uses \OCA\Shillinq\Standards\Checks\RemainingVatReturnFilingChecks
+ * @uses \OCA\Shillinq\Standards\Checks\TailCheckValues
+ * @uses \OCA\Shillinq\Standards\Checks\VatBreakdown
  */
 class RuleEngineTest extends TestCase {
 
