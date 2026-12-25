@@ -174,8 +174,6 @@ class InstantiateCloseChecklistAction implements LifecycleActionInterface {
 				'category' => self::categoryOf(task: $task),
 				'description' => $description,
 				'resolved' => false,
-				'resolvedAt' => null,
-				'resolvedBy' => null,
 			];
 		}
 

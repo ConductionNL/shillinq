@@ -116,8 +116,7 @@ final class CbcrEnteredFiguresServiceTest extends TestCase {
 			self::GMBH,
 			2026,
 			self::FIGURES + ['currency' => ' chf ', 'eligiblePayroll' => '8100000'],
-			'entered',
-			new DateTimeImmutable('2027-03-01T10:00:00+00:00')
+			['source' => 'entered', 'now' => new DateTimeImmutable('2027-03-01T10:00:00+00:00')]
 		);
 
 		self::assertSame('ge-gmbh', $stored['entity']);
@@ -149,7 +148,7 @@ final class CbcrEnteredFiguresServiceTest extends TestCase {
 			]
 		);
 
-		$stored = $service->enter(self::GMBH, 2026, self::FIGURES, 'imported');
+		$stored = $service->enter(self::GMBH, 2026, self::FIGURES, ['source' => 'imported']);
 
 		self::assertSame('fig-2026', $stored['id']);
 		self::assertSame('imported', $stored['source']);
@@ -214,7 +213,7 @@ final class CbcrEnteredFiguresServiceTest extends TestCase {
 		$service = $this->service();
 
 		try {
-			$service->enter($entity, 2026, $input, $source);
+			$service->enter($entity, 2026, $input, ['source' => $source]);
 			self::fail('Expected a refusal: ' . $message);
 		} catch (InvalidArgumentException $e) {
 			self::assertSame($message, $e->getMessage());
@@ -276,7 +275,7 @@ final class CbcrEnteredFiguresServiceTest extends TestCase {
 		}
 
 		$service = $this->service();
-		$stored  = $service->enter(self::GMBH, 2026, $service->parse(implode("\n", $lines)), 'imported');
+		$stored  = $service->enter(self::GMBH, 2026, $service->parse(implode("\n", $lines)), ['source' => 'imported']);
 
 		self::assertSame('imported', $stored['source']);
 		self::assertSame(31000000.0, $stored['tangibleAssetsOtherThanCash']);
@@ -314,8 +313,7 @@ final class CbcrEnteredFiguresServiceTest extends TestCase {
 			self::GMBH,
 			2026,
 			self::FIGURES + ['currency' => 'EUR'],
-			'entered',
-			new DateTimeImmutable('2027-03-01T10:00:00+00:00')
+			['source' => 'entered', 'now' => new DateTimeImmutable('2027-03-01T10:00:00+00:00')]
 		);
 
 		self::assertSame('ge-gmbh', $stored['entity']);

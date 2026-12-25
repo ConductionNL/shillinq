@@ -126,12 +126,7 @@ final class UrenAlertService {
 	 */
 	public function bouwKwartaalAlert(array $year, string $date): array {
 		$this->meldGeenKwartaalEinde(date: $date);
-		$alert = $this->seedAlert(
-			year: $year,
-			type: 'QUARTER_END',
-			urgency: 'INFO',
-			triggerDate: $date
-		);
+		$alert = $this->seedAlert(year: $year, alert: ['type' => 'QUARTER_END', 'urgency' => 'INFO', 'triggerDate' => $date]);
 
 		$alert['actionPerspective'] = $this->handelingsperspectief(year: $year);
 		$this->logKwartaalAlert(alert: $alert, year: $year);
@@ -319,21 +314,22 @@ final class UrenAlertService {
 			$urgency = 'CRITICAL';
 		}
 
-		return $this->seedAlert(year: $year, type: $type, urgency: $urgency, triggerDate: gmdate('Y-m-d'));
+		return $this->seedAlert(year: $year, alert: ['type' => $type, 'urgency' => $urgency, 'triggerDate' => gmdate('Y-m-d')]);
 
 	}//end omslagSeed()
 
 	/**
 	 * Build the canonical alert seed (type, urgentie, etc) shared across alert kinds.
 	 *
-	 * @param array<string, mixed> $year UrencriteriumYear record.
-	 * @param string $type Alert type enum.
-	 * @param string $urgency Alert urgency enum.
-	 * @param string $triggerDate Trigger date Y-m-d.
+	 * @param array<string, mixed> $year  UrencriteriumYear record.
+	 * @param array<string, mixed> $alert Keys: type (alert type enum), urgency (alert urgency enum), triggerDate (trigger date Y-m-d).
 	 *
 	 * @return array<string, mixed> Alert seed.
 	 */
-	private function seedAlert(array $year, string $type, string $urgency, string $triggerDate): array {
+	private function seedAlert(array $year, array $alert): array {
+		$type        = (string)$alert['type'];
+		$urgency     = (string)$alert['urgency'];
+		$triggerDate = (string)$alert['triggerDate'];
 		$norm = (int)($year['purposeNorm'] ?? 1225);
 		$prognose = (float)($year['forecastYearEnd'] ?? 0);
 		$deficit = max(0.0, ($norm - $prognose));

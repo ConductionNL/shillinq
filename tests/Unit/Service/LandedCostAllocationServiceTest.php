@@ -126,8 +126,7 @@ final class LandedCostAllocationServiceTest extends TestCase {
 		$result = $service->allocate(
 			administrationId: 'adm-1',
 			receiptReference: 'PO-2026-001',
-			landedCostCents: 5400,
-			basis: 'value'
+			cost: ['landedCostCents' => 5400, 'basis' => 'value']
 		);
 
 		self::assertTrue($result['allocated']);
@@ -216,8 +215,7 @@ final class LandedCostAllocationServiceTest extends TestCase {
 		$result = $service->allocate(
 			administrationId: 'adm-1',
 			receiptReference: 'R-1',
-			landedCostCents: 100,
-			basis: 'value'
+			cost: ['landedCostCents' => 100, 'basis' => 'value']
 		);
 
 		self::assertTrue($result['allocated']);
@@ -226,6 +224,9 @@ final class LandedCostAllocationServiceTest extends TestCase {
 			$sum += (int)$line['allocatedCents'];
 		}
 
+		$shares = array_map(static fn (array $line): int => (int)$line['allocatedCents'], $result['lines']);
+		rsort($shares);
+		self::assertSame([34, 33, 33], $shares);
 		self::assertSame(100, $sum);
 		self::assertSame(100, $result['totalAllocatedCents']);
 		self::assertSame(100, $result['posting']['debitCents']);

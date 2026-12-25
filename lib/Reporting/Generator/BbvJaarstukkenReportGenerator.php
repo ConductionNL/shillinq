@@ -169,7 +169,12 @@ final class BbvJaarstukkenReportGenerator extends AbstractDocumentReportGenerato
 		$this->addProgrammes(section: $section, programmes: ($plan['programmes'] ?? []));
 
 		$section->addTextBreak(1);
-		$this->addAmountTable($section, 'Algemene posten', 'Bedrag', $this->generalItems(plan: $plan), null, $currency);
+		$this->addAmountTable(
+			section: $section,
+			heads: ['Algemene posten', 'Bedrag'],
+			lines: $this->generalItems(plan: $plan),
+			footer: ['currency' => $currency]
+		);
 
 	}//end buildProgrammaplan()
 
@@ -394,12 +399,10 @@ final class BbvJaarstukkenReportGenerator extends AbstractDocumentReportGenerato
 		}
 
 		$this->addAmountTable(
-			$section,
-			'Vast actief',
-			'Verkrijgings-/vervaardigingsprijs',
-			$lines,
-			['label' => 'Totaal vaste activa', 'amount' => $total],
-			$currency
+			section: $section,
+			heads: ['Vast actief', 'Verkrijgings-/vervaardigingsprijs'],
+			lines: $lines,
+			footer: ['total' => ['label' => 'Totaal vaste activa', 'amount' => $total], 'currency' => $currency]
 		);
 
 	}//end buildFixedAssets()

@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * Copyright (C) 2026 Conduction B.V.
  *
@@ -23,8 +23,7 @@ const valid = {
 beforeEach(async () => {
 	vi.resetModules()
 	globalThis.window = {}
-	BookingWidget = (await import('../../src/components/widget/WidgetEmbed.js'))
-		.default
+	BookingWidget = (await import('../../widget/src/WidgetEmbed.js')).default
 	errors = vi.spyOn(console, 'error').mockImplementation(() => {})
 })
 

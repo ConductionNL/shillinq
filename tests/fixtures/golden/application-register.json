@@ -320,7 +320,7 @@
         "registerEventListener",
         [
             "'OCA\\\\OpenRegister\\\\Event\\\\TaskSequenceCompletedEvent'",
-            "'OCA\\\\Shillinq\\\\Listener\\\\ApprovalChainActivityListener'",
+            "'OCA\\\\Shillinq\\\\Listener\\\\ApprovalDecisionActivityListener'",
             "0"
         ]
     ],
@@ -328,7 +328,7 @@
         "registerEventListener",
         [
             "'OCA\\\\OpenRegister\\\\Event\\\\TaskSequenceRejectedEvent'",
-            "'OCA\\\\Shillinq\\\\Listener\\\\ApprovalChainActivityListener'",
+            "'OCA\\\\Shillinq\\\\Listener\\\\ApprovalDecisionActivityListener'",
             "0"
         ]
     ],
@@ -337,6 +337,22 @@
         [
             "'OCA\\\\OpenRegister\\\\Event\\\\ObjectUpdatingEvent'",
             "'OCA\\\\Shillinq\\\\Listener\\\\InvoiceNumberLockListener'",
+            "0"
+        ]
+    ],
+    [
+        "registerEventListener",
+        [
+            "'OCA\\\\OpenRegister\\\\Event\\\\ObjectCreatingEvent'",
+            "'OCA\\\\Shillinq\\\\Listener\\\\InvoiceSourceReferenceListener'",
+            "0"
+        ]
+    ],
+    [
+        "registerEventListener",
+        [
+            "'OCA\\\\OpenRegister\\\\Event\\\\ObjectUpdatingEvent'",
+            "'OCA\\\\Shillinq\\\\Listener\\\\InvoiceSourceReferenceListener'",
             "0"
         ]
     ],
@@ -541,6 +557,14 @@
         [
             "'OCP\\\\AppFramework\\\\Http\\\\Events\\\\BeforeTemplateRenderedEvent'",
             "'OCA\\\\Shillinq\\\\Listener\\\\WalkthroughStateListener'",
+            "0"
+        ]
+    ],
+    [
+        "registerEventListener",
+        [
+            "'OCP\\\\AppFramework\\\\Http\\\\Events\\\\BeforeTemplateRenderedEvent'",
+            "'OCA\\\\Shillinq\\\\Listener\\\\SetupStatusStateListener'",
             "0"
         ]
     ],
@@ -1174,14 +1198,14 @@
     [
         "registerServiceAlias",
         [
-            "'OCA\\\\Shillinq\\\\Kernel\\\\Contracts\\\\CommitmentMaterialisationServiceInterface'",
+            "'OCA\\\\Shillinq\\\\Kernel\\\\Contracts\\\\CommitmentMaterialisationInterface'",
             "'OCA\\\\Shillinq\\\\Service\\\\Commitment\\\\CommitmentMaterialisationService'"
         ]
     ],
     [
         "registerServiceAlias",
         [
-            "'OCA\\\\Shillinq\\\\Kernel\\\\Contracts\\\\ComplianceDeadlineCalendarServiceInterface'",
+            "'OCA\\\\Shillinq\\\\Kernel\\\\Contracts\\\\ComplianceDeadlineCalendarInterface'",
             "'OCA\\\\Shillinq\\\\Service\\\\ComplianceDeadlineCalendarService'"
         ]
     ],
@@ -1538,14 +1562,14 @@
     [
         "registerServiceAlias",
         [
-            "'OCA\\\\Shillinq\\\\Kernel\\\\Contracts\\\\GlLineAdministrationBackfillMigratorInterface'",
+            "'OCA\\\\Shillinq\\\\Kernel\\\\Contracts\\\\GlLineAdministrationBackfillInterface'",
             "'OCA\\\\Shillinq\\\\Service\\\\Migration\\\\GlLineAdministrationBackfillMigrator'"
         ]
     ],
     [
         "registerServiceAlias",
         [
-            "'OCA\\\\Shillinq\\\\Kernel\\\\Contracts\\\\GlLineFiscalYearBackfillMigratorInterface'",
+            "'OCA\\\\Shillinq\\\\Kernel\\\\Contracts\\\\GlLineFiscalYearBackfillInterface'",
             "'OCA\\\\Shillinq\\\\Service\\\\Migration\\\\GlLineFiscalYearBackfillMigrator'"
         ]
     ],
@@ -3977,6 +4001,14 @@
         "registerService",
         [
             "'OCA\\\\Shillinq\\\\Guard\\\\OssThresholdGuard::canDeregister'",
+            "Closure",
+            "true"
+        ]
+    ],
+    [
+        "registerService",
+        [
+            "'OCA\\\\Shillinq\\\\Service\\\\OssReturnFormatter::canFinalize'",
             "Closure",
             "true"
         ]

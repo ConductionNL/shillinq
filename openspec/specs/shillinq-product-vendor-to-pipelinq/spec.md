@@ -46,6 +46,7 @@ reference to pipelinq), and change `x-openregister-unique` from
 multi-tenant scope are UNCHANGED.
 
 #### Scenario: Uniqueness now keyed by productId
+@e2e exclude covered by tests/Unit/Scenario/SchemaShapeScenariosTest.php::testInventoryStockIsUniquePerProductIdLocationAndAdministration (phpunit)
 
 - **GIVEN** two stock rows for the same `productId` and `locationCode` within
   one `administrationId`
@@ -54,6 +55,7 @@ multi-tenant scope are UNCHANGED.
   `[productId, locationCode, administrationId]` unique constraint
 
 #### Scenario: Reservation guard still enforced after rewire
+@e2e exclude covered by tests/Unit/Lifecycle/StockReservationGuardInventoryStockTest.php::testRewiredRowReferencingAPipelinqProductIsStillRefused (phpunit)
 
 - **GIVEN** an `InventoryStock` row with `quantityOnHand = 10`
 - **WHEN** an update sets `quantityReserved = 12`
@@ -94,6 +96,7 @@ established pattern) and, where applicable, redirect to the pipelinq product
 master.
 
 #### Scenario: Product registers no longer present in shillinq
+@e2e exclude covered by tests/Unit/Scenario/SchemaShapeScenariosTest.php::testTheMergedRegisterDeclaresNoProductSchemas (phpunit)
 
 - **GIVEN** shillinq settings have been re-applied after this change
 - **WHEN** the OpenRegister schema list is inspected for register `shillinq`

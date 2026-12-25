@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -46,10 +46,21 @@ test.describe('bookkeeping-treasury-ihb', () => {
 		)
 		await page.goto('/index.php/apps/shillinq/treasury/group-liquidity')
 
-		await expect(page.getByText(/334[.,]300/).first()).toBeVisible({
-			timeout: 15_000,
-		})
-		await expect(page.getByText('NL91RABO0123456789')).toBeVisible()
+		// The headline figure sits in the Group cash position card.
+		const headline = page
+			.locator('div,section,article')
+			.filter({ has: page.getByText('Group cash position', { exact: true }) })
+			.filter({ hasText: /334[.,]300/ })
+			.last()
+		await expect(headline).toBeVisible({ timeout: 15_000 })
+
+		// Each bank account is its own row with its ledger figure and bank balance date.
+		const ing = page.getByRole('row').filter({ hasText: 'NL20INGB0001234567' })
+		await expect(ing).toContainText(/84[.,]300/)
+		await expect(ing).toContainText('2026-09-28')
+		const rabo = page.getByRole('row').filter({ hasText: 'NL91RABO0123456789' })
+		await expect(rabo).toContainText(/250[.,]000/)
+		await expect(rabo).not.toContainText('2026-09-28')
 	})
 })
 

@@ -243,12 +243,7 @@ class ENSIAVerklaringGenerator {
 
 			$counts[$domain]['total']++;
 
-			$score = $v['maturityScore'] ?? null;
-			$norm = $v['normniveau'] ?? null;
-			if (is_int($score) === true && is_int($norm) === true && $score >= $norm) {
-				$counts[$domain]['metNorm']++;
-			} elseif ($score === null && (string)($v['answer'] ?? '') === 'ja') {
-				// Ja-nee-nvt: count 'ja' as norm-met.
+			if ($this->meetsNorm(vraag: $v) === true) {
 				$counts[$domain]['metNorm']++;
 			}
 		}
@@ -265,4 +260,22 @@ class ENSIAVerklaringGenerator {
 
 		return $lines;
 	}//end summariseByDomein()
+
+	/**
+	 * Whether one question meets its norm: score at or above the norm level, or a plain 'ja' without a score.
+	 *
+	 * @param array<string,mixed> $vraag The Evaluatievraag.
+	 *
+	 * @return bool
+	 */
+	private function meetsNorm(array $vraag): bool {
+		$score = $vraag['maturityScore'] ?? null;
+		$norm = $vraag['normniveau'] ?? null;
+		if (is_int($score) === true && is_int($norm) === true && $score >= $norm) {
+			return true;
+		}
+
+		// Ja-nee-nvt: count 'ja' as norm-met.
+		return $score === null && (string)($vraag['answer'] ?? '') === 'ja';
+	}//end meetsNorm()
 }//end class

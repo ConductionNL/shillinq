@@ -71,11 +71,7 @@ class ReserveBalances implements ReserveBalancesInterface {
 	 * @spec openspec/specs/bookkeeping-programmabegroting/spec.md
 	 */
 	public function overview(string $administrationId, int $fromYear): array {
-		$mutations = [];
-		foreach ($this->records->records(schema: 'ReserveMutation', filters: ['administrationId' => $administrationId]) as $mutation) {
-			$mutations[(string)($mutation['reserveId'] ?? '')][] = $mutation;
-		}
-
+		$mutations = $this->mutationsByReserve(administrationId: $administrationId);
 		$rows = [];
 		foreach ($this->records->records(schema: 'Reserve', filters: ['administrationId' => $administrationId]) as $reserve) {
 			$own = [];
@@ -93,6 +89,22 @@ class ReserveBalances implements ReserveBalancesInterface {
 	}//end overview()
 
 	/**
+	 * The administration's reserve mutations, grouped by reserve key.
+	 *
+	 * @param string $administrationId The administration.
+	 *
+	 * @return array<string,list<array<string,mixed>>>
+	 */
+	private function mutationsByReserve(string $administrationId): array {
+		$mutations = [];
+		foreach ($this->records->records(schema: 'ReserveMutation', filters: ['administrationId' => $administrationId]) as $mutation) {
+			$mutations[(string)($mutation['reserveId'] ?? '')][] = $mutation;
+		}
+
+		return $mutations;
+	}//end mutationsByReserve()
+
+	/**
 	 * One reserve's years from the first year shown, opening to closing.
 	 *
 	 * @param array<string,mixed>       $reserve   The reserve.
@@ -105,23 +117,20 @@ class ReserveBalances implements ReserveBalancesInterface {
 	 */
 	public function chain(array $reserve, array $mutations, int $fromYear): array {
 		$opening = $this->opening(reserve: $reserve);
-		$startYear = min($opening['year'], $fromYear);
 		$balance = 0;
-		$lastYear = ($fromYear + self::OVERVIEW_YEARS - 1);
 		$rows = [];
-		for ($year = $startYear; $year <= $lastYear; $year++) {
+		for ($year = min($opening['year'], $fromYear); $year <= ($fromYear + self::OVERVIEW_YEARS - 1); $year++) {
 			// Before its opening year the reserve holds nothing; that year starts from its opening balance.
 			if ($year === $opening['year']) {
 				$balance = self::cents(amount: $opening['amount']);
 			}
 
 			$sums = self::sums(mutations: $mutations, year: $year, realisedOnly: false);
-			$closing = ($balance + $sums['additions'] - $sums['withdrawals']);
 			if ($year >= $fromYear) {
-				$rows[] = $this->yearRow(reserve: $reserve, year: $year, balance: $balance, sums: $sums);
+				$rows[] = $this->yearRow(reserve: $reserve, span: ['year' => $year, 'opening' => $balance], sums: $sums);
 			}
 
-			$balance = $closing;
+			$balance += ($sums['additions'] - $sums['withdrawals']);
 		}
 
 		return $rows;
@@ -132,15 +141,16 @@ class ReserveBalances implements ReserveBalancesInterface {
 	 * One reserve year, opening to closing, with its floor and ceiling signals.
 	 *
 	 * @param array<string,mixed> $reserve The reserve.
-	 * @param int                 $year    The year.
-	 * @param int                 $balance The opening balance in cents.
+	 * @param array<string,int>  $span    Keys: year, opening (the opening balance in cents).
 	 * @param array<string,mixed> $sums    The year's additions, withdrawals (cents) and planned flag.
 	 *
 	 * @return array<string,mixed>
 	 *
 	 * @spec openspec/specs/bookkeeping-programmabegroting/spec.md
 	 */
-	private function yearRow(array $reserve, int $year, int $balance, array $sums): array {
+	private function yearRow(array $reserve, array $span, array $sums): array {
+		$year    = $span['year'];
+		$balance = $span['opening'];
 		$closing = ($balance + $sums['additions'] - $sums['withdrawals']);
 
 		return [
@@ -413,20 +423,12 @@ class ReserveBalances implements ReserveBalancesInterface {
 	private static function sums(array $mutations, int $year, bool $realisedOnly): array {
 		$sums = ['additions' => 0, 'withdrawals' => 0, 'planned' => false];
 		foreach ($mutations as $mutation) {
-			if ((int)($mutation['year'] ?? 0) !== $year) {
-				continue;
-			}
-
 			$realised = (($mutation['status'] ?? 'planned') === 'realised');
-			if ($realisedOnly === true && $realised === false) {
+			if ((int)($mutation['year'] ?? 0) !== $year || ($realisedOnly === true && $realised === false)) {
 				continue;
 			}
 
-			$key = 'additions';
-			if (($mutation['kind'] ?? '') === 'withdrawal') {
-				$key = 'withdrawals';
-			}
-
+			$key = self::sumKey(mutation: $mutation);
 			$sums[$key] += self::cents(amount: (float)($mutation['amount'] ?? 0));
 			$sums['planned'] = ($sums['planned'] || $realised === false);
 		}
@@ -436,6 +438,21 @@ class ReserveBalances implements ReserveBalancesInterface {
 	}//end sums()
 
 	/**
+	 * The sums bucket a mutation counts into.
+	 *
+	 * @param array<string,mixed> $mutation The mutation.
+	 *
+	 * @return 'additions'|'withdrawals'
+	 */
+	private static function sumKey(array $mutation): string {
+		if (($mutation['kind'] ?? '') === 'withdrawal') {
+			return 'withdrawals';
+		}
+
+		return 'additions';
+	}//end sumKey()
+
+	/**
 	 * Euros to whole cents.
 	 *
 	 * @param float $amount Euros.
@@ -443,7 +460,7 @@ class ReserveBalances implements ReserveBalancesInterface {
 	 * @return int
 	 */
 	private static function cents(float $amount): int {
-		return Cents::of(amount: $amount);
+		return Cents::fromEuros(amount: $amount);
 
 	}//end cents()
 

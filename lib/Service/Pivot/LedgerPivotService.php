@@ -98,10 +98,8 @@ class LedgerPivotService implements LedgerPivotServiceInterface {
 	 * Pivot one administration's result lines.
 	 *
 	 * @param string $administrationId The administration, already checked for access.
-	 * @param string $rowAxis          One of AXES.
-	 * @param string $columnAxis       One of AXES, different from the row axis.
-	 * @param string $from             First posting date, YYYY-MM-DD.
-	 * @param string $to               Last posting date, YYYY-MM-DD.
+	 * @param array<string, string> $request Keys: rowAxis (one of AXES), columnAxis (one of AXES, different from
+	 *        the row axis), from and to (first and last posting date, YYYY-MM-DD).
 	 *
 	 * @return array<string, mixed> rows, columns, cells, rowTotals, columnTotals, total, capped, truncated.
 	 *
@@ -109,10 +107,10 @@ class LedgerPivotService implements LedgerPivotServiceInterface {
 	 *
 	 * @spec openspec/specs/financial-dashboard-graphs/spec.md
 	 */
-	public function pivot(string $administrationId, string $rowAxis, string $columnAxis, string $from, string $to): array {
-		$run       = new LedgerPivotRun(rowAxis: $rowAxis, columnAxis: $columnAxis);
-		$run->from = $from;
-		$run->to   = $to;
+	public function pivot(string $administrationId, array $request): array {
+		$run       = new LedgerPivotRun(rowAxis: (string)$request['rowAxis'], columnAxis: (string)$request['columnAxis']);
+		$run->from = (string)$request['from'];
+		$run->to   = (string)$request['to'];
 
 		$this->assertRequest(run: $run);
 		$this->truncated = false;

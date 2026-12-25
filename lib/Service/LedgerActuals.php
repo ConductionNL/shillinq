@@ -110,6 +110,59 @@ final class LedgerActuals {
 	}//end centsByAccountMonth()
 
 	/**
+	 * The administration's posted transactions dated inside a period.
+	 *
+	 * @param list<array<string,mixed>> $transactions The GL transactions read.
+	 * @param array<string,mixed>       $scope        The `administrationId`, the `from` day (inclusive), the `to` day and
+	 *                                                whether `to` is `inclusive` (a day after the period otherwise).
+	 *
+	 * @return list<array<string,mixed>>
+	 *
+	 * @spec openspec/specs/budget-projection-engine/spec.md#req-bpe-009
+	 */
+	public function postedBetween(array $transactions, array $scope): array {
+		$posted = [];
+		foreach ($transactions as $transaction) {
+			if ($this->isPostedBetween(transaction: $transaction, scope: $scope) === true) {
+				$posted[] = $transaction;
+			}
+		}
+
+		return $posted;
+	}//end postedBetween()
+
+	/**
+	 * Whether a transaction is the administration's, posted and dated inside the period.
+	 *
+	 * @param array<string,mixed> $transaction The GL transaction.
+	 * @param array<string,mixed> $scope       The period, see postedBetween().
+	 *
+	 * @return bool
+	 */
+	private function isPostedBetween(array $transaction, array $scope): bool {
+		$day = substr((string)($transaction['postingDate'] ?? ''), 0, 10);
+		return (string)($transaction['administrationId'] ?? '') === $scope['administrationId']
+			&& ($transaction['state'] ?? '') === 'posted'
+			&& $day !== '' && $day >= $scope['from'] && $this->isBeforeEnd(day: $day, scope: $scope) === true;
+	}//end isPostedBetween()
+
+	/**
+	 * Whether a day is before the end of the period: on or before `to` when it is inclusive, else before it.
+	 *
+	 * @param string              $day   The day (Y-m-d).
+	 * @param array<string,mixed> $scope The period, see postedBetween().
+	 *
+	 * @return bool
+	 */
+	private function isBeforeEnd(string $day, array $scope): bool {
+		if ($scope['inclusive'] === true) {
+			return $day <= $scope['to'];
+		}
+
+		return $day < $scope['to'];
+	}//end isBeforeEnd()
+
+	/**
 	 * A line's amount in cents, negative for a credit.
 	 *
 	 * @param array<string,mixed> $line The GL line.
@@ -117,7 +170,7 @@ final class LedgerActuals {
 	 * @return int The signed cents.
 	 */
 	private function signedCents(array $line): int {
-		$cents = Cents::of(amount: ($line['amount'] ?? 0));
+		$cents = Cents::fromEuros(amount: ($line['amount'] ?? 0));
 		if ((string)($line['side'] ?? 'debit') === 'credit') {
 			return -$cents;
 		}

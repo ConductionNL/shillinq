@@ -36,20 +36,17 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Controller;
 
 use InvalidArgumentException;
-use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Kernel\AppIdentity;
-use OCA\Shillinq\Kernel\Contracts\AdministrationContextServiceInterface;
 use OCA\Shillinq\Service\Cbcr\CbcrCheckRunner;
 use OCA\Shillinq\Service\Cbcr\CbcrCorrectionService;
 use OCA\Shillinq\Service\Cbcr\CbcrFiguresService;
+use OCA\Shillinq\Service\Cbcr\GroupEntityRecords;
 use OCA\Shillinq\Service\Cbcr\GroupScopeService;
 use OCA\Shillinq\Service\Cbcr\Pillar2SafeHarbourService;
-use OCA\Shillinq\Util\ObjectIdentifier;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
-use OCP\IAppConfig;
 use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUserSession;
@@ -72,10 +69,8 @@ class CbcrController extends Controller {
 	 * @param Pillar2SafeHarbourService             $safeHarbour Safe harbour tests and QDMTT.
 	 * @param CbcrCheckRunner                       $checks      The CbC and GIR checks.
 	 * @param CbcrCorrectionService                 $corrections Creates the correction of a submitted CbC report.
-	 * @param ObjectServiceInterface                $objects     OpenRegister's object service.
-	 * @param AdministrationContextServiceInterface $context     Which administrations the caller may use.
+	 * @param GroupEntityRecords                    $records     The group entities and returns, and who may use them.
 	 * @param IUserSession                          $session     The caller.
-	 * @param IAppConfig                            $appConfig   Names the register.
 	 * @param IL10N                                 $l10n        Translated refusals.
 	 * @param LoggerInterface                       $logger      Logger.
 	 */
@@ -86,10 +81,8 @@ class CbcrController extends Controller {
 		private readonly Pillar2SafeHarbourService $safeHarbour,
 		private readonly CbcrCheckRunner $checks,
 		private readonly CbcrCorrectionService $corrections,
-		private readonly ObjectServiceInterface $objects,
-		private readonly AdministrationContextServiceInterface $context,
+		private readonly GroupEntityRecords $records,
 		private readonly IUserSession $session,
-		private readonly IAppConfig $appConfig,
 		private readonly IL10N $l10n,
 		private readonly LoggerInterface $logger,
 	) {
@@ -107,8 +100,8 @@ class CbcrController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function assessScope(string $entityId): JSONResponse {
-		$entity = $this->entityFor(id: $entityId);
-		if ($entity === null || $this->canAccessBooks(entity: $entity) === false) {
+		$entity = $this->records->entityFor(id: $entityId);
+		if ($entity === null || $this->records->canAccessBooks(entity: $entity) === false) {
 			return $this->notFound();
 		}
 
@@ -123,8 +116,7 @@ class CbcrController extends Controller {
 			work: fn (int $year): array => $this->scope->assess(
 				upeId: $entityId,
 				fiscalYear: $year,
-				entered: $entered,
-				actor: (string)($this->session->getUser()?->getUID() ?? 'system')
+				run: ['entered' => $entered, 'actor' => (string)($this->session->getUser()?->getUID() ?? 'system')]
 			)
 		);
 	}//end assessScope()
@@ -140,8 +132,8 @@ class CbcrController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function readFigures(string $entityId): JSONResponse {
-		$entity = $this->entityFor(id: $entityId);
-		if ($entity === null || $this->canAccessBooks(entity: $entity) === false) {
+		$entity = $this->records->entityFor(id: $entityId);
+		if ($entity === null || $this->records->canAccessBooks(entity: $entity) === false) {
 			return $this->notFound();
 		}
 
@@ -160,8 +152,8 @@ class CbcrController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function prepare(string $entityId): JSONResponse {
-		$entity = $this->entityFor(id: $entityId);
-		if ($entity === null || $this->canAccessBooks(entity: $entity) === false) {
+		$entity = $this->records->entityFor(id: $entityId);
+		if ($entity === null || $this->records->canAccessBooks(entity: $entity) === false) {
 			return $this->notFound();
 		}
 
@@ -179,11 +171,11 @@ class CbcrController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function prepareReturn(string $returnId): JSONResponse {
-		$return = $this->record(schema: 'CbcrReturn', id: $returnId);
-		$entity = $this->entityFor(id: (string)($return['reportingEntity'] ?? ''));
-		$upe    = $this->upeOf(entity: ($entity ?? []));
+		$return = $this->records->record(schema: 'CbcrReturn', id: $returnId);
+		$entity = $this->records->entityFor(id: (string)($return['reportingEntity'] ?? ''));
+		$upe    = $this->records->upeOf(entity: ($entity ?? []));
 		$year   = self::yearOf(period: (string)($return['period'] ?? ''));
-		if ($return === null || $entity === null || $this->canAccessBooks(entity: $upe) === false) {
+		if ($return === null || $entity === null || $this->records->canAccessBooks(entity: $upe) === false) {
 			return $this->notFound();
 		}
 
@@ -201,10 +193,10 @@ class CbcrController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function safeHarbourReturn(string $returnId): JSONResponse {
-		$return = $this->record(schema: 'GlobeInformationReturn', id: $returnId);
+		$return = $this->records->record(schema: 'GlobeInformationReturn', id: $returnId);
 		$upeId  = (string)($return['ultimateParent'] ?? '');
-		$entity = $this->entityFor(id: $upeId);
-		if ($return === null || $entity === null || $this->canAccessBooks(entity: $entity) === false) {
+		$entity = $this->records->entityFor(id: $upeId);
+		if ($return === null || $entity === null || $this->records->canAccessBooks(entity: $entity) === false) {
 			return $this->notFound();
 		}
 
@@ -225,8 +217,8 @@ class CbcrController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function safeHarbour(string $entityId): JSONResponse {
-		$entity = $this->entityFor(id: $entityId);
-		if ($entity === null || $this->canAccessBooks(entity: $entity) === false) {
+		$entity = $this->records->entityFor(id: $entityId);
+		if ($entity === null || $this->records->canAccessBooks(entity: $entity) === false) {
 			return $this->notFound();
 		}
 
@@ -244,9 +236,9 @@ class CbcrController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function qdmtt(string $computationId): JSONResponse {
-		$computation = $this->record(schema: 'Pillar2JurisdictionComputation', id: $computationId);
-		$entity      = $this->entityFor(id: (string)($computation['ultimateParentEntity'] ?? ''));
-		if ($computation === null || $entity === null || $this->canAccessBooks(entity: $entity) === false) {
+		$computation = $this->records->record(schema: 'Pillar2JurisdictionComputation', id: $computationId);
+		$entity      = $this->records->entityFor(id: (string)($computation['ultimateParentEntity'] ?? ''));
+		if ($computation === null || $entity === null || $this->records->canAccessBooks(entity: $entity) === false) {
 			return $this->notFound();
 		}
 
@@ -268,9 +260,9 @@ class CbcrController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function cbcChecks(string $returnId): JSONResponse {
-		$return = $this->record(schema: 'CbcrReturn', id: $returnId);
-		$entity = $this->entityFor(id: (string)($return['reportingEntity'] ?? ''));
-		if ($return === null || $entity === null || $this->canAccessBooks(entity: $this->upeOf(entity: $entity)) === false) {
+		$return = $this->records->record(schema: 'CbcrReturn', id: $returnId);
+		$entity = $this->records->entityFor(id: (string)($return['reportingEntity'] ?? ''));
+		if ($return === null || $entity === null || $this->records->canAccessBooks(entity: $this->records->upeOf(entity: $entity)) === false) {
 			return $this->notFound();
 		}
 
@@ -288,9 +280,9 @@ class CbcrController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function girChecks(string $returnId): JSONResponse {
-		$return = $this->record(schema: 'GlobeInformationReturn', id: $returnId);
-		$entity = $this->entityFor(id: (string)($return['ultimateParent'] ?? ''));
-		if ($return === null || $entity === null || $this->canAccessBooks(entity: $entity) === false) {
+		$return = $this->records->record(schema: 'GlobeInformationReturn', id: $returnId);
+		$entity = $this->records->entityFor(id: (string)($return['ultimateParent'] ?? ''));
+		if ($return === null || $entity === null || $this->records->canAccessBooks(entity: $entity) === false) {
 			return $this->notFound();
 		}
 
@@ -311,9 +303,9 @@ class CbcrController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function createCorrection(string $returnId): JSONResponse {
-		$return = $this->record(schema: 'CbcrReturn', id: $returnId);
-		$entity = $this->entityFor(id: (string)($return['reportingEntity'] ?? ''));
-		if ($return === null || $entity === null || $this->canAccessBooks(entity: $this->upeOf(entity: $entity)) === false) {
+		$return = $this->records->record(schema: 'CbcrReturn', id: $returnId);
+		$entity = $this->records->entityFor(id: (string)($return['reportingEntity'] ?? ''));
+		if ($return === null || $entity === null || $this->records->canAccessBooks(entity: $this->records->upeOf(entity: $entity)) === false) {
 			return $this->notFound();
 		}
 
@@ -340,13 +332,13 @@ class CbcrController extends Controller {
 	 */
 	private function prepareYear(string $upeId, int $year): array {
 		$failed = [];
-		foreach ($this->groupEntities(upeId: $upeId) as $member) {
+		foreach ($this->records->groupEntities(upeId: $upeId) as $member) {
 			$id = (string)($member['id'] ?? '');
 			if (trim((string)($member['administrationId'] ?? '')) === '') {
 				continue;
 			}
 
-			if ($this->canAccessBooks(entity: $member) === false) {
+			if ($this->records->canAccessBooks(entity: $member) === false) {
 				$failed[$id] = $this->l10n->t('You have no access to this entity\'s administration.');
 				continue;
 			}
@@ -431,85 +423,6 @@ class CbcrController extends Controller {
 	}//end checksResponse()
 
 	/**
-	 * Whether the caller is a member of the entity's administration.
-	 *
-	 * @param array<string,mixed> $entity The entity.
-	 *
-	 * @return bool
-	 */
-	private function canAccessBooks(array $entity): bool {
-		$administrationId = trim((string)($entity['administrationId'] ?? ''));
-
-		return $administrationId !== '' && $this->context->canAccess(administrationId: $administrationId) === true;
-	}//end canAccessBooks()
-
-	/**
-	 * The ultimate parent of an entity, the entity itself when it names none.
-	 *
-	 * @param array<string,mixed> $entity The entity.
-	 *
-	 * @return array<string,mixed>
-	 */
-	private function upeOf(array $entity): array {
-		$upeId = trim((string)($entity['ultimateParentEntity'] ?? ''));
-		if ($upeId === '' || $upeId === (string)($entity['id'] ?? '')) {
-			return $entity;
-		}
-
-		return ($this->entityFor(id: $upeId) ?? []);
-	}//end upeOf()
-
-	/**
-	 * The entities of a group.
-	 *
-	 * @param string $upeId The ultimate parent.
-	 *
-	 * @return array<int,array<string,mixed>>
-	 */
-	private function groupEntities(string $upeId): array {
-		$members = [];
-		foreach ($this->objects->setRegister($this->register())->setSchema('GroupEntityRegistry')->findAll(['limit' => 10000]) as $row) {
-			$entity = ObjectIdentifier::recordWithId(candidate: $row);
-			if ($entity !== null && ((string)($entity['id'] ?? '') === $upeId || (string)($entity['ultimateParentEntity'] ?? '') === $upeId)) {
-				$members[] = $entity;
-			}
-		}
-
-		return $members;
-	}//end groupEntities()
-
-	/**
-	 * A group entity by id, null when absent.
-	 *
-	 * @param string $id The id.
-	 *
-	 * @return array<string,mixed>|null
-	 */
-	private function entityFor(string $id): ?array {
-		return $this->record(schema: 'GroupEntityRegistry', id: $id);
-	}//end entityFor()
-
-	/**
-	 * A record by id, null when absent or unreadable.
-	 *
-	 * @param string $schema The schema.
-	 * @param string $id     The id.
-	 *
-	 * @return array<string,mixed>|null
-	 */
-	private function record(string $schema, string $id): ?array {
-		if (preg_match('/^[A-Za-z0-9_.\-]{1,64}$/', $id) !== 1) {
-			return null;
-		}
-
-		try {
-			return ObjectIdentifier::findOne(scoped: $this->objects->setRegister($this->register())->setSchema($schema), id: $id);
-		} catch (Throwable) {
-			return null;
-		}
-	}//end record()
-
-	/**
 	 * The fiscal year in a period such as FY2026.
 	 *
 	 * @param string $period The period.
@@ -532,18 +445,4 @@ class CbcrController extends Controller {
 	private function notFound(): JSONResponse {
 		return new JSONResponse(['error' => $this->l10n->t('Not found')], Http::STATUS_NOT_FOUND);
 	}//end notFound()
-
-	/**
-	 * The register slug.
-	 *
-	 * @return string
-	 */
-	private function register(): string {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', 'shillinq');
-		if ($register === '') {
-			return 'shillinq';
-		}
-
-		return $register;
-	}//end register()
 }//end class

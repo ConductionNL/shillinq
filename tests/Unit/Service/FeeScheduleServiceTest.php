@@ -407,13 +407,31 @@ final class FeeScheduleServiceTest extends TestCase {
 			'dossiq',
 			'Zaak',
 			['id' => 'zaak-7', 'caseType' => 'bouwvergunning'],
-			'',
-			'2026-06-01'
+			['onDate' => '2026-06-01']
 		);
 
 		self::assertNotNull($resolved);
 		self::assertSame(245.0, $resolved['amount']);
 	}//end testResolveForObjectReadsTheTypeFromTheObject()
+
+	/**
+	 * The context's channel picks the channel amount and its date picks the window:
+	 * a day outside validFrom..validTo resolves nothing.
+	 *
+	 * @return void
+	 */
+	public function testResolveForObjectUsesTheContextChannelAndDate(): void {
+		$amounts = [
+			['intakeChannel' => '', 'amount' => 245.0, 'currency' => 'EUR'],
+			['intakeChannel' => 'portal', 'amount' => 199.0, 'currency' => 'EUR'],
+		];
+		$service = $this->service(['FeeSchedule' => [$this->schedule(['amounts' => $amounts])]]);
+		$object  = ['caseType' => 'bouwvergunning'];
+
+		$portal = $service->resolveForObject('dossiq', 'Zaak', $object, ['intakeChannel' => 'portal', 'onDate' => '2026-06-01']);
+		self::assertSame([199.0, 'portal'], [$portal['amount'] ?? null, $portal['amountChannel'] ?? null]);
+		self::assertNull($service->resolveForObject('dossiq', 'Zaak', $object, ['onDate' => '2025-06-01']));
+	}//end testResolveForObjectUsesTheContextChannelAndDate()
 
 	/**
 	 * An object whose type carries no schedule resolves to null through the same
@@ -425,7 +443,7 @@ final class FeeScheduleServiceTest extends TestCase {
 		$service = $this->service(['FeeSchedule' => [$this->schedule()]]);
 
 		self::assertNull(
-			$service->resolveForObject('dossiq', 'Zaak', ['id' => 'zaak-8', 'caseType' => 'melding'], '', '2026-06-01')
+			$service->resolveForObject('dossiq', 'Zaak', ['id' => 'zaak-8', 'caseType' => 'melding'], ['onDate' => '2026-06-01'])
 		);
 	}//end testResolveForObjectReturnsNullForAnUnpricedType()
 
@@ -437,9 +455,9 @@ final class FeeScheduleServiceTest extends TestCase {
 	public function testAPercentageFeeIsWorkedOutWithItsMinimum(): void {
 		$service = $this->service(['FeeSchedule' => [$this->schedule(['calculation' => 'percentage', 'percentage' => 2.35, 'minimumAmount' => 125, 'baseProperty' => 'bouwkosten'])]]);
 
-		$large = $service->resolveForObject('dossiq', 'Zaak', ['caseType' => 'bouwvergunning', 'bouwkosten' => 100000], '', '2026-06-01');
-		$small = $service->resolveForObject('dossiq', 'Zaak', ['caseType' => 'bouwvergunning', 'bouwkosten' => 1000], '', '2026-06-01');
-		$none  = $service->resolveForObject('dossiq', 'Zaak', ['caseType' => 'bouwvergunning'], '', '2026-06-01');
+		$large = $service->resolveForObject('dossiq', 'Zaak', ['caseType' => 'bouwvergunning', 'bouwkosten' => 100000], ['onDate' => '2026-06-01']);
+		$small = $service->resolveForObject('dossiq', 'Zaak', ['caseType' => 'bouwvergunning', 'bouwkosten' => 1000], ['onDate' => '2026-06-01']);
+		$none  = $service->resolveForObject('dossiq', 'Zaak', ['caseType' => 'bouwvergunning'], ['onDate' => '2026-06-01']);
 
 		self::assertSame(2350.0, $large['amount']);
 		self::assertSame(125.0, $small['amount']);
@@ -462,8 +480,8 @@ final class FeeScheduleServiceTest extends TestCase {
 			]
 		);
 
-		$kap  = $service->resolveForObject('dossiq', 'Zaak', ['caseType' => 'bouwvergunning', 'variant' => 'Kappen', 'aantalBomen' => 2], '', '2026-06-01');
-		$bouw = $service->resolveForObject('dossiq', 'Zaak', ['caseType' => 'bouwvergunning', 'variant' => 'Regulier'], '', '2026-06-01');
+		$kap  = $service->resolveForObject('dossiq', 'Zaak', ['caseType' => 'bouwvergunning', 'variant' => 'Kappen', 'aantalBomen' => 2], ['onDate' => '2026-06-01']);
+		$bouw = $service->resolveForObject('dossiq', 'Zaak', ['caseType' => 'bouwvergunning', 'variant' => 'Regulier'], ['onDate' => '2026-06-01']);
 
 		self::assertSame(['fs-kap', 164.8], [$kap['id'], $kap['amount']]);
 		self::assertSame(['fs-type', 245.0], [$bouw['id'], $bouw['amount']]);
@@ -492,7 +510,7 @@ final class FeeScheduleServiceTest extends TestCase {
 		$service = $this->service(['FeeSchedule' => [$this->schedule(), $refund]]);
 
 		$service->assertNoOverlap($refund, [$this->schedule()]);
-		$resolved = $service->resolveForObject('dossiq', 'Zaak', ['caseType' => 'bouwvergunning'], '', '2026-06-01');
+		$resolved = $service->resolveForObject('dossiq', 'Zaak', ['caseType' => 'bouwvergunning'], ['onDate' => '2026-06-01']);
 
 		self::assertSame('fs-1', $resolved['id']);
 	}//end testARefundRuleSitsBesideTheCharge()
@@ -589,8 +607,7 @@ final class FeeScheduleServiceTest extends TestCase {
 			register: 'dossiq',
 			schema: 'Zaak',
 			object: ['caseType' => 'bouwvergunning'],
-			intakeChannel: 'desk',
-			onDate: '2026-06-01'
+			context: ['intakeChannel' => 'desk', 'onDate' => '2026-06-01']
 		);
 
 		self::assertSame(expected: 'fs-1', actual: ($resolved['id'] ?? null));

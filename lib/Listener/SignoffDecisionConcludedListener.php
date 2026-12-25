@@ -193,20 +193,23 @@ final class SignoffDecisionConcludedListener implements IEventListener {
 	 */
 	private function applyOutcome(FoundSubject $found, array $conclusion): array {
 		$consequence = [];
-		$updated = $this->signoffService->onDecisionCallback(
+		$fire        = function (array $object) use ($found, $conclusion, &$consequence): array {
+			$object = $this->applyAccountingConsequence(schema: $found->ref->schema, object: $object, outcome: $conclusion['outcome']);
+			$consequence = $this->consequence()->delta(object: $object, outcome: $conclusion['outcome']);
+			return $object;
+		};
+		$updated     = $this->signoffService->onDecisionCallback(
 			$found->object,
 			$conclusion['outcome'],
 			$conclusion['decisionId'],
-			function (array $object) use ($found, $conclusion, &$consequence): array {
-				$object = $this->applyAccountingConsequence(schema: $found->ref->schema, object: $object, outcome: $conclusion['outcome']);
-				$consequence = $this->consequence()->delta(object: $object, outcome: $conclusion['outcome']);
-				return $object;
-			},
-			// Activity object type for the REQ-RAP-006 `decision_made`
-			// event raised inside onDecisionCallback(). This listener is the
-			// sole production caller, so omitting it here would leave that
-			// event permanently unemitted.
-			$found->ref->schema,
+			[
+				'consequence' => $fire,
+				// Activity object type for the REQ-RAP-006 `decision_made`
+				// event raised inside onDecisionCallback(). This listener is the
+				// sole production caller, so omitting it here would leave that
+				// event permanently unemitted.
+				'subjectSchema' => $found->ref->schema,
+			],
 		);
 
 		return [$updated, $consequence];

@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -15,6 +15,7 @@
  * @e2e bookkeeping-sepa-direct-debit::a-bookkeeper-proposes-the-october-collection
  * @e2e bookkeeping-sepa-direct-debit::a-bookkeeper-downloads-the-file-for-the-bank
  */
+
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'

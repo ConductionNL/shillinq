@@ -38,11 +38,11 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Lifecycle;
 
+use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use DateTimeImmutable;
 use DateTimeZone;
 use OCA\Shillinq\Kernel\Contracts\MandateEnforcerInterface;
 use OCP\IAppConfig;
-use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -58,12 +58,12 @@ class MandateEnforcer implements MandateEnforcerInterface {
 	/**
 	 * Construct the guard with DI dependencies.
 	 *
-	 * @param ContainerInterface $container DI container for lazy ObjectService resolution.
+	 * @param ObjectServiceInterface $objectService OpenRegister's object service, injected per ADR-083.
 	 * @param IAppConfig $appConfig App config for register slug resolution.
 	 * @param LoggerInterface $logger Logger for fail-closed diagnostics.
 	 */
 	public function __construct(
-		private readonly ContainerInterface $container,
+		private readonly ObjectServiceInterface $objectService,
 		private readonly IAppConfig $appConfig,
 		private readonly LoggerInterface $logger,
 	) {
@@ -295,6 +295,6 @@ class MandateEnforcer implements MandateEnforcerInterface {
 	 * @return RegisterRecordFinder The finder.
 	 */
 	private function records(): RegisterRecordFinder {
-		return new RegisterRecordFinder(container: $this->container, appConfig: $this->appConfig);
+		return new RegisterRecordFinder(objectService: $this->objectService, appConfig: $this->appConfig);
 	}//end records()
 }//end class

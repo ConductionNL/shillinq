@@ -142,16 +142,16 @@ class PayoutPostingRule {
 
 		$accounts = $this->accounts(provider: $provider);
 		$memo = sprintf('Payout %s %s', $provider, $reference);
-		$lines = [$this->line(account: $accounts['bank'], side: 'debit', cents: $net, description: $memo)];
+		$lines = [$this->line(leg: ['account' => $accounts['bank'], 'side' => 'debit', 'cents' => $net], description: $memo)];
 		if ($fees > 0) {
-			$lines[] = $this->line(account: $accounts['fees'], side: 'debit', cents: $fees, description: $memo . ' fees');
+			$lines[] = $this->line(leg: ['account' => $accounts['fees'], 'side' => 'debit', 'cents' => $fees], description: $memo . ' fees');
 		}
 
 		foreach ($returned as $line) {
-			$lines[] = $this->line(account: $accounts['debtors'], side: 'debit', cents: $line['cents'], description: $line['description']);
+			$lines[] = $this->line(leg: ['account' => $accounts['debtors'], 'side' => 'debit', 'cents' => $line['cents']], description: $line['description']);
 		}
 
-		$lines[] = $this->line(account: $accounts['clearing'], side: 'credit', cents: $gross, description: $memo);
+		$lines[] = $this->line(leg: ['account' => $accounts['clearing'], 'side' => 'credit', 'cents' => $gross], description: $memo);
 
 		return [
 			'journalNumber' => 'PO-' . $reference,
@@ -193,15 +193,13 @@ class PayoutPostingRule {
 	/**
 	 * One journal line.
 	 *
-	 * @param string $account     The account number.
-	 * @param string $side        `debit` or `credit`.
-	 * @param int    $cents       The amount in cents.
+	 * @param array{account: string, side: string, cents: int} $leg The account number, `debit` or `credit`, and the amount in cents.
 	 * @param string $description The line's description.
 	 *
 	 * @return array{accountNumber: string, side: string, amount: float, description: string}
 	 */
-	private function line(string $account, string $side, int $cents, string $description): array {
-		return ['accountNumber' => $account, 'side' => $side, 'amount' => round(($cents / 100), 2), 'description' => $description];
+	private function line(array $leg, string $description): array {
+		return ['accountNumber' => $leg['account'], 'side' => $leg['side'], 'amount' => round(($leg['cents'] / 100), 2), 'description' => $description];
 	}//end line()
 
 	/**
@@ -216,7 +214,7 @@ class PayoutPostingRule {
 			return 0;
 		}
 
-		return Cents::of(amount: $value);
+		return Cents::fromEuros(amount: $value);
 	}//end cents()
 
 	/**

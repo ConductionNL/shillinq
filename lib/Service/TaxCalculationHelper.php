@@ -52,6 +52,19 @@ use OCA\Shillinq\Support\Cents;
 class TaxCalculationHelper {
 
 	/**
+	 * The roll-forward figures that add up to a movement's closing balance (REQ-DT-009).
+	 */
+	private const CLOSING_BALANCE_FIGURES = [
+		'openingBalance',
+		'originatedInPeriod',
+		'reversedInPeriod',
+		'rateChangeAdjustment',
+		'acquiredViaBusinessCombination',
+		'translationAdjustment',
+		'recognisedInOCI',
+	];
+
+	/**
 	 * NL Vpb 2026 lower bracket ceiling in euro cents (EUR 200,000).
 	 *
 	 * @var int
@@ -89,7 +102,7 @@ class TaxCalculationHelper {
 	 * @spec openspec/specs/bookkeeping-deferred-tax/spec.md
 	 */
 	public function toCents(mixed $amount): int {
-		return Cents::of(amount: $amount);
+		return Cents::fromEuros(amount: $amount);
 	}//end toCents()
 
 	/**
@@ -288,13 +301,10 @@ class TaxCalculationHelper {
 	 *
 	 * All amounts in euro cents.
 	 *
-	 * @param int $openingBalance Opening deferred-tax balance in cents.
-	 * @param int $originatedInPeriod New positions in cents.
-	 * @param int $reversedInPeriod Reversals in cents (typically negative).
-	 * @param int $rateChangeAdjustment Rate-change effect in cents.
-	 * @param int $acquiredViaBusinessCombination M&A positions in cents.
-	 * @param int $translationAdjustment FX OCI effect in cents.
-	 * @param int $recognisedInOCI Other OCI deferred-tax in cents.
+	 * @param array<string,int> $figures The roll-forward figures in cents: openingBalance, originatedInPeriod,
+	 *                                   reversedInPeriod (typically negative), rateChangeAdjustment,
+	 *                                   acquiredViaBusinessCombination (M&A), translationAdjustment (FX OCI)
+	 *                                   and recognisedInOCI (other OCI). A missing figure counts as 0.
 	 *
 	 * @return int Closing deferred-tax balance in euro cents.
 	 *
@@ -302,18 +312,12 @@ class TaxCalculationHelper {
 	 *
 	 * @spec openspec/specs/bookkeeping-deferred-tax/spec.md
 	 */
-	public function computeMovementClosingBalance(
-		int $openingBalance,
-		int $originatedInPeriod,
-		int $reversedInPeriod,
-		int $rateChangeAdjustment,
-		int $acquiredViaBusinessCombination,
-		int $translationAdjustment,
-		int $recognisedInOCI,
-	): int {
-		$sum = $openingBalance + $originatedInPeriod + $reversedInPeriod;
-		$sum += $rateChangeAdjustment + $acquiredViaBusinessCombination;
-		$sum += $translationAdjustment + $recognisedInOCI;
+	public function computeMovementClosingBalance(array $figures): int {
+		$sum = 0;
+		foreach (self::CLOSING_BALANCE_FIGURES as $figure) {
+			$sum += (int)($figures[$figure] ?? 0);
+		}
+
 		return $sum;
 	}//end computeMovementClosingBalance()
 
@@ -344,4 +348,35 @@ class TaxCalculationHelper {
 	): int {
 		return ($originatedInPeriod + $reversedInPeriod + $rateChangeAdjustment + $acquiredViaBusinessCombination);
 	}//end computeMovementRecognisedInPL()
+
+	/**
+	 * The movement recognised in P&L.
+	 *
+	 * @param array<string,int> $figures The movement's roll-forward figures.
+	 *
+	 * @return int
+	 *
+	 * @spec openspec/specs/bookkeeping-deferred-tax/spec.md
+	 */
+	public function movementRecognisedInPl(array $figures): int {
+		return $this->computeMovementRecognisedInPL(
+			originatedInPeriod: $figures['originatedInPeriod'],
+			reversedInPeriod: $figures['reversedInPeriod'],
+			rateChangeAdjustment: $figures['rateChangeAdjustment'],
+			acquiredViaBusinessCombination: $figures['acquiredViaBusinessCombination']
+		);
+	}//end movementRecognisedInPl()
+
+	/**
+	 * The movement's closing balance.
+	 *
+	 * @param array<string,int> $figures The movement's roll-forward figures.
+	 *
+	 * @return int
+	 *
+	 * @spec openspec/specs/bookkeeping-deferred-tax/spec.md
+	 */
+	public function movementClosingBalance(array $figures): int {
+		return $this->computeMovementClosingBalance(figures: $figures);
+	}//end movementClosingBalance()
 }//end class

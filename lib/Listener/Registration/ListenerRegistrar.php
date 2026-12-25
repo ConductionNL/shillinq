@@ -28,6 +28,7 @@ use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
+use OCA\Shillinq\Listener\SetupStatusStateListener;
 use OCA\Shillinq\Listener\WalkthroughStateListener;
 use OCA\Shillinq\Listener\AppointmentCreatedListener;
 use OCA\Shillinq\Listener\BankfeedSyncedListener;
@@ -372,6 +373,11 @@ final class ListenerRegistrar {
 		$context->registerEventListener(
 			event: BeforeTemplateRenderedEvent::class,
 			listener: WalkthroughStateListener::class
+		);
+		// Speed: an administrator's page carries the setup status the shell would request (opencatalogi#3154).
+		$context->registerEventListener(
+			event: BeforeTemplateRenderedEvent::class,
+			listener: SetupStatusStateListener::class
 		);
 
 		(new FieldRequirementRegistration())->register(context: $context);

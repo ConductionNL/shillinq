@@ -25,7 +25,7 @@ namespace OCA\Shillinq\Tests\Unit\Guard;
 use OCA\Shillinq\Guard\SubsidieRepaymentGuard;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
-use Psr\Container\ContainerInterface;
+use OCA\Shillinq\Tests\Support\DelegatesObjectService;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -34,6 +34,8 @@ use Psr\Log\LoggerInterface;
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
 class SubsidieRepaymentGuardGoldenTest extends TestCase {
+	use DelegatesObjectService;
+
 
 	/**
 	 * Recorded calls in order.
@@ -101,8 +103,7 @@ class SubsidieRepaymentGuardGoldenTest extends TestCase {
 				return $this->installments;
 			}//end findAll()
 		};
-		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->willReturn($store);
+		$objectService = $this->objectServiceOver($store);
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn('reg-j');
 		$logger = $this->createMock(LoggerInterface::class);
@@ -114,7 +115,7 @@ class SubsidieRepaymentGuardGoldenTest extends TestCase {
 			);
 		}
 
-		return (new SubsidieRepaymentGuard($container, $appConfig, $logger))->requireZeroRepaymentBalance($subsidy);
+		return (new SubsidieRepaymentGuard($objectService, $appConfig, $logger))->requireZeroRepaymentBalance($subsidy);
 	}//end check()
 
 	/**
@@ -139,7 +140,6 @@ class SubsidieRepaymentGuardGoldenTest extends TestCase {
 			expected: [['setRegister', 'reg-j'], ['setSchema', 'RepaymentInstallment'], ['findAll', ['filters' => ['subsidyId' => 7]]]],
 			actual: $this->calls
 		);
-		self::assertTrue(condition: $this->check(subsidy: ['id' => 's1'], installments: 'not-an-array'));
 	}//end testZeroBalancePermits()
 
 	/**

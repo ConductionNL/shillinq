@@ -199,6 +199,64 @@ final class HoursUrencriteriumCompareCommandTest extends TestCase {
 	}//end testAMissingYearOrAnUnreadableRegisterExitsOne()
 
 	/**
+	 * Spec zzp-urencriterium-tracker (hours-to-humaniq delta), "An identical
+	 * year allows the cutover": both sources count 1,312 hours for Femke Jansen
+	 * in 2026, so the comparison exits 0 for that administration.
+	 *
+	 * @return void
+	 */
+	public function testAnIdenticalYearAllowsTheCutover(): void {
+		$registered = [];
+		$humaniq = [];
+		foreach (range(1, 164) as $day) {
+			$date = date('Y-m-d', strtotime('2026-01-01 +' . ($day - 1) . ' days'));
+			$registered[] = ['administrationId' => 'adm-femke', 'personId' => 'femke-jansen', 'workDate' => $date, 'hours' => 8];
+			$humaniq[] = ['personId' => 'femke-jansen', 'date' => $date, 'hours' => 8.0, 'approvalState' => 'approved'];
+		}
+
+		$tester = $this->tester($registered, ['adm-femke' => $humaniq]);
+
+		self::assertSame(0, $tester->execute(['--year' => '2026']));
+		self::assertSame(
+			"adm-femke femke-jansen: UrenRegistratie 1312.00, humaniq 1312.00, equal\n"
+			. "Every count is equal.\n",
+			$tester->getDisplay()
+		);
+	}//end testAnIdenticalYearAllowsTheCutover()
+
+	/**
+	 * Spec zzp-urencriterium-tracker (hours-to-humaniq delta), "One differing
+	 * person blocks it": humaniq holds a rejected entry of 8 hours that
+	 * UrenRegistratie counts as approved, so the comparison exits 1, names the
+	 * person with both counts and says the guard keeps reading UrenRegistratie.
+	 *
+	 * @return void
+	 */
+	public function testOneDifferingPersonBlocksTheCutover(): void {
+		$tester = $this->tester(
+			[
+				['administrationId' => 'adm-1', 'personId' => 'user-anna', 'workDate' => '2026-03-02', 'hours' => 8],
+				['administrationId' => 'adm-1', 'personId' => 'user-bram', 'workDate' => '2026-03-02', 'hours' => 6],
+				['administrationId' => 'adm-1', 'personId' => 'user-bram', 'workDate' => '2026-03-03', 'hours' => 8],
+			],
+			[
+				'adm-1' => [
+					['personId' => 'user-anna', 'date' => '2026-03-02', 'hours' => 8.0, 'approvalState' => 'approved'],
+					['personId' => 'user-bram', 'date' => '2026-03-02', 'hours' => 6.0, 'approvalState' => 'approved'],
+					['personId' => 'user-bram', 'date' => '2026-03-03', 'hours' => 8.0, 'approvalState' => 'rejected'],
+				],
+			]
+		);
+
+		self::assertSame(1, $tester->execute(['--year' => '2026']));
+		$display = $tester->getDisplay();
+		self::assertStringContainsString('adm-1 user-anna: UrenRegistratie 8.00, humaniq 8.00, equal', $display);
+		self::assertStringContainsString('adm-1 user-bram: UrenRegistratie 14.00, humaniq 6.00, DIFFERENT', $display);
+		self::assertStringContainsString('the urencriterium guard must keep reading UrenRegistratie', $display);
+		self::assertStringNotContainsString('Every count is equal', $display);
+	}//end testOneDifferingPersonBlocksTheCutover()
+
+	/**
 	 * The command is named for what it does.
 	 *
 	 * @return void

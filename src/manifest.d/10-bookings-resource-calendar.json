@@ -45,7 +45,7 @@
 					{ "key": "organization", "label": "Organization", "sortable": true },
 					{ "key": "status", "label": "Status", "sortable": true }
 				],
-				"defaultSort": "name",
+				"defaultSort": [{"field": "name", "order": "asc"}],
 				"detailRoute": "ResourceDetail"
 			}
 		},
@@ -154,7 +154,7 @@
 					{ "key": "organization", "label": "Organization", "sortable": true },
 					{ "key": "status", "label": "Status", "sortable": true }
 				],
-				"defaultSort": "resource",
+				"defaultSort": [{"field": "resource", "order": "asc"}],
 				"detailRoute": "CalendarDetail"
 			}
 		},
@@ -248,7 +248,7 @@
 					{ "key": "endTime", "label": "End", "sortable": true },
 					{ "key": "status", "label": "Status", "sortable": true }
 				],
-				"defaultSort": "startTime",
+				"defaultSort": [{"field": "startTime", "order": "asc"}],
 				"detailRoute": "BookingDetail"
 			}
 		},

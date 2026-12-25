@@ -25,7 +25,7 @@ namespace OCA\Shillinq\Tests\Unit\Guard;
 use OCA\Shillinq\Guard\InventoryScanGuard;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
-use Psr\Container\ContainerInterface;
+use OCA\Shillinq\Tests\Support\DelegatesObjectService;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -34,6 +34,8 @@ use Psr\Log\LoggerInterface;
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
 class InventoryScanGuardGoldenTest extends TestCase {
+	use DelegatesObjectService;
+
 
 	/**
 	 * Recorded calls in order.
@@ -101,8 +103,7 @@ class InventoryScanGuardGoldenTest extends TestCase {
 				return $this->stock;
 			}//end findAll()
 		};
-		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->willReturn($store);
+		$objectService = $this->objectServiceOver($store);
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn('');
 		$logger = $this->createMock(LoggerInterface::class);
@@ -114,7 +115,7 @@ class InventoryScanGuardGoldenTest extends TestCase {
 			);
 		}
 
-		return (new InventoryScanGuard($container, $appConfig, $logger))->validateOperation($operation);
+		return (new InventoryScanGuard($objectService, $appConfig, $logger))->validateOperation($operation);
 	}//end check()
 
 	/**

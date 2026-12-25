@@ -82,7 +82,8 @@
                     "ublRef",
                     "dunning",
                     "paymentAccountId",
-                    "paymentAccountName"
+                    "paymentAccountName",
+                    "paidAt"
                 ],
                 "columns": [
                     {
@@ -397,7 +398,9 @@
                     "frequency",
                     "startDate",
                     "nextRunDate",
-                    "currency"
+                    "currency",
+                    "contractedSeats",
+                    "contractedStorageBytes"
                 ],
                 "columns": [
                     {
@@ -424,7 +427,9 @@
                         "frequency",
                         "startDate",
                         "nextRunDate",
-                        "currency"
+                        "currency",
+                        "contractedSeats",
+                        "contractedStorageBytes"
                     ]
                 }
             },
@@ -1228,6 +1233,7 @@
                     "dunning",
                     "paymentAccountId",
                     "paymentAccountName",
+                    "paidAt",
                     "invoiceNote"
                 ],
                 "columns": [
@@ -1590,7 +1596,8 @@
                     "ublRef",
                     "dunning",
                     "paymentAccountId",
-                    "paymentAccountName"
+                    "paymentAccountName",
+                    "paidAt"
                 ],
                 "columns": [
                     {

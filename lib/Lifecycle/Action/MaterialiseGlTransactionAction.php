@@ -79,15 +79,13 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Lifecycle\Action;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Lifecycle\LifecycleActionContext;
 use OCA\OpenRegister\Lifecycle\LifecycleActionInterface;
 use OCA\Shillinq\Kernel\AppIdentity;
 use OCA\Shillinq\Kernel\Contracts\MaterialiseGlTransactionActionInterface;
 use OCA\Shillinq\Lifecycle\PostingStamps;
 use OCA\Shillinq\Service\ExpenseAccountResolver;
+use OCA\Shillinq\Service\Ledger\Booking\JournalPostings;
 use OCA\Shillinq\Service\Ledger\DeductibleShareSplitter;
 use OCA\Shillinq\Service\Treasury\FxAtBookingResolver;
 use OCA\Shillinq\Service\Vat\VatLineStamper;
@@ -131,6 +129,18 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 	public const CFG_ADVANCES_ACCOUNT = 'ledger_advances_account';
 
 	/**
+	 * The account key of each role a booking-journal posting reads (task 8).
+	 *
+	 * @var array<string, string>
+	 */
+	private const JOURNAL_ROLE_ACCOUNTS = [
+		'receivables' => self::CFG_AR_CONTROL_ACCOUNT,
+		'revenue' => self::CFG_REVENUE_ACCOUNT,
+		'advances' => self::CFG_ADVANCES_ACCOUNT,
+		'payables' => self::CFG_AP_CONTROL_ACCOUNT,
+	];
+
+	/**
 	 * Defaults for the account keys, taken from the shipped RGS 3.5 MKB chart
 	 * (lib/Settings/seeds/rgs-3.5-mkb.json).
 	 *
@@ -170,33 +180,11 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 	private const PASS_THROUGH = 'pass-through';
 
 	/**
-	 * The dimension codes a source line hands on to its GL line, under the GL line's own names.
-	 *
-	 * @var list<string>
-	 */
-	private const LINE_DIMENSIONS = ['costCenterCode', 'costCarrierCode', 'projectCode'];
-
-	/**
 	 * The tariff, box and VAT split, built on first use.
 	 *
 	 * @var VatLineStamper|null
 	 */
 	private ?VatLineStamper $vatStamper = null;
-
-	/**
-	 * The snapshot fields a foreign-currency line carries onto its GL line.
-	 *
-	 * @var array<int,string>
-	 */
-	private const FX_FIELDS = [
-		'transactionAmount',
-		'transactionCurrency',
-		'baseCurrencyAmount',
-		'baseCurrency',
-		'fxRate',
-		'fxRateSource',
-		'fxRateDate',
-	];
 
 	/**
 	 * The posting being booked at a rate: its currency, the administration's
@@ -235,22 +223,15 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 	}//end __construct()
 
 	/**
-	 * Book the transitioning source into the ledger.
+	 * The source schema named in the parameters, refused when no posting is defined for it.
 	 *
-	 * @param LifecycleActionContext $context The transition; its objectData is the source after its state moved. Its
-	 *                                        parameters are the declared actionParameters (`sourceSchema`,
-	 *                                        `keepBalanced`).
+	 * @param array<string,mixed> $parameters The action parameters.
 	 *
-	 * @return array<string,mixed> The source with `glTransactionId` set.
+	 * @return string The supported source schema.
 	 *
-	 * @throws RuntimeException When the source schema has no mapper, the posting does not balance, or a write fails.
-	 *
-	 * @spec openspec/specs/bookkeeping-journal-entries/spec.md
+	 * @throws RuntimeException When the source schema has no posting.
 	 */
-	public function execute(LifecycleActionContext $context): array {
-		$objectData = $context->objectData;
-		$parameters = $context->parameters;
-
+	private function supportedSource(array $parameters): string {
 		$sourceSchema = (string)($parameters['sourceSchema'] ?? '');
 		if (in_array($sourceSchema, self::SUPPORTED_SOURCES, true) === false) {
 			throw new RuntimeException(
@@ -262,36 +243,74 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 			);
 		}
 
+		return $sourceSchema;
+	}//end supportedSource()
+
+	/**
+	 * The id of the source object, refused when it has none.
+	 *
+	 * @param array<string,mixed> $source The source object.
+	 * @param string              $schema The source schema, for the message.
+	 *
+	 * @return string The source id.
+	 *
+	 * @throws RuntimeException When the source has no id.
+	 */
+	private function sourceIdOf(array $source, string $schema): string {
+		$sourceId = (string)($source['id'] ?? ($source['@self']['id'] ?? ''));
+		if ($sourceId === '') {
+			throw new RuntimeException(sprintf('Cannot post a %s without an id.', $schema));
+		}
+
+		return $sourceId;
+	}//end sourceIdOf()
+
+	/**
+	 * Book the transitioning source into the ledger.
+	 *
+	 * @param LifecycleActionContext $context The transition; its objectData is the source after its state moved. Its
+	 *                                        parameters are the declared actionParameters (`sourceSchema`,
+	 *                                        `keepBalanced`, and `booking`: `journal` posts an ARInvoice
+	 *                                        through the booking journal).
+	 *
+	 * @return array<string,mixed> The source with `glTransactionId` set.
+	 *
+	 * @throws RuntimeException When the source schema has no mapper, the posting does not balance, or a write fails.
+	 *
+	 * @spec openspec/specs/bookkeeping-journal-entries/spec.md
+	 */
+	public function execute(LifecycleActionContext $context): array {
+		$objectData = $context->objectData;
+		$parameters = $context->parameters;
+
+		$sourceSchema = $this->supportedSource(parameters: $parameters);
+
 		if ($sourceSchema === 'ExpenseClaimEntry' && $this->postsClaim(claim: $objectData, parameters: $parameters) === false) {
 			return $objectData;
 		}
 
 		if ((string)($objectData['glTransactionId'] ?? '') !== '') {
 			return $this->withBackReference(
-				schema: $sourceSchema,
 				source: $objectData,
-				parameters: $parameters,
-				transactionId: (string)$objectData['glTransactionId']
+				reference: ['schema' => $sourceSchema, 'parameters' => $parameters, 'transactionId' => (string)$objectData['glTransactionId']]
 			);
 		}
 
-		$sourceId = (string)($objectData['id'] ?? ($objectData['@self']['id'] ?? ''));
-		if ($sourceId === '') {
-			throw new RuntimeException(sprintf('Cannot post a %s without an id.', $sourceSchema));
-		}
-
+		$sourceId = $this->sourceIdOf(source: $objectData, schema: $sourceSchema);
 		$sourceReference = $sourceSchema . ':' . $sourceId;
-		$existing = $this->findExistingTransaction(sourceReference: $sourceReference);
+		$existing = $this->ledgerWriter()->find(sourceReference: $sourceReference);
 		if ($existing !== '') {
 			$objectData['glTransactionId'] = $existing;
-			return $this->withBackReference(schema: $sourceSchema, source: $objectData, parameters: $parameters, transactionId: $existing);
+			return $this->withBackReference(
+				source: $objectData,
+				reference: ['schema' => $sourceSchema, 'parameters' => $parameters, 'transactionId' => $existing]
+			);
 		}
 
-		$posting = match ($sourceSchema) {
+		$declared = ['schema' => $sourceSchema, 'sourceId' => $sourceId, 'booking' => ($parameters['booking'] ?? '')];
+		$posting  = match ($sourceSchema) {
 			'JournalEntry' => $this->mapJournalEntry(entry: $objectData, sourceId: $sourceId),
-			'ARInvoice' => $this->mapArInvoice(invoice: $objectData, sourceId: $sourceId),
-			'ExpenseClaimEntry' => $this->expenseClaimPosting()->map(claim: $objectData, sourceId: $sourceId),
-			default => $this->mapApInvoice(invoice: $objectData, sourceId: $sourceId),
+			default => $this->declaredPosting(source: $objectData, declared: $declared),
 		};
 		$lines = $this->normaliseLines(lines: $posting['lines']);
 		$keepBalanced = (($parameters['keepBalanced'] ?? true) !== false);
@@ -299,28 +318,45 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 			$this->assertBalanced(lines: $lines, label: $posting['header']['description']);
 		}
 
-		$header = $posting['header'];
-		$header['sourceReference'] = $sourceReference;
-		$header['state'] = 'posted';
-		$header['currency'] = (string)($objectData['currency'] ?? 'EUR');
-		$header['administrationId'] = (string)($objectData['administrationId'] ?? '');
-		if ($header['administrationId'] === '') {
-			throw new RuntimeException(sprintf('Cannot post %s: it has no administrationId.', $sourceReference));
-		}
+		$header = $this->postedHeader(header: $posting['header'], object: $objectData, sourceReference: $sourceReference);
 
-		$booked = $this->bookAtRate(
+		['lines' => $lines, 'header' => $header] = $this->bookAtRate(
 			booking: ['lines' => $lines, 'header' => $header, 'keepBalanced' => $keepBalanced],
 			currency: strtoupper(trim((string)($objectData['currency'] ?? '')))
 		);
-		$lines  = $booked['lines'];
-		$header = $booked['header'];
 
 		$header['periodId'] = $this->periodId(object: $objectData, postingDate: (string)$header['postingDate']);
 		$header = (new PostingStamps())->applyNow(transaction: $header, user: $this->actor());
 
-		$objectData['glTransactionId'] = $this->write(header: $header, lines: $lines, sourceId: $sourceId);
-		return $this->withBackReference(schema: $sourceSchema, source: $objectData, parameters: $parameters, transactionId: $objectData['glTransactionId']);
+		$objectData['glTransactionId'] = $this->ledgerWriter()->write(header: $header, lines: $lines, sourceId: $sourceId);
+		return $this->withBackReference(
+			source: $objectData,
+			reference: ['schema' => $sourceSchema, 'parameters' => $parameters, 'transactionId' => $objectData['glTransactionId']]
+		);
 	}//end execute()
+
+	/**
+	 * The posting header stamped as posted for the source.
+	 *
+	 * @param array<string,mixed> $header          The mapper's header.
+	 * @param array<string,mixed> $object          The source object.
+	 * @param string              $sourceReference The `<schema>:<id>` reference.
+	 *
+	 * @return array<string,mixed>
+	 *
+	 * @throws RuntimeException When the source has no administrationId.
+	 */
+	private function postedHeader(array $header, array $object, string $sourceReference): array {
+		$header['sourceReference'] = $sourceReference;
+		$header['state'] = 'posted';
+		$header['currency'] = (string)($object['currency'] ?? 'EUR');
+		$header['administrationId'] = (string)($object['administrationId'] ?? '');
+		if ($header['administrationId'] === '') {
+			throw new RuntimeException(sprintf('Cannot post %s: it has no administrationId.', $sourceReference));
+		}
+
+		return $header;
+	}//end postedHeader()
 
 	/**
 	 * Whether this declaration posts the claim. A claim's settlement mode
@@ -357,23 +393,22 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 	 * The source with the declared `backReferenceField` set as well. Only an
 	 * expense claim honours it: the other sources keep their existing shape.
 	 *
-	 * @param string              $schema        The source schema.
-	 * @param array<string,mixed> $source        The source.
-	 * @param array<string,mixed> $parameters    The declared actionParameters.
-	 * @param string              $transactionId The GLTransaction id.
+	 * @param array<string,mixed> $source    The source.
+	 * @param array<string,mixed> $reference The source schema ('schema'), the declared actionParameters
+	 *                                       ('parameters') and the GLTransaction id ('transactionId').
 	 *
 	 * @return array<string,mixed>
 	 *
 	 * @spec openspec/changes/expenses-category-mapping/tasks.md#task-3.2
 	 */
-	private function withBackReference(string $schema, array $source, array $parameters, string $transactionId): array {
-		if ($schema !== 'ExpenseClaimEntry') {
+	private function withBackReference(array $source, array $reference): array {
+		if ($reference['schema'] !== 'ExpenseClaimEntry') {
 			return $source;
 		}
 
-		$field = (string)($parameters['backReferenceField'] ?? '');
+		$field = (string)($reference['parameters']['backReferenceField'] ?? '');
 		if ($field !== '' && $field !== 'glTransactionId') {
-			$source[$field] = $transactionId;
+			$source[$field] = (string)$reference['transactionId'];
 		}
 
 		return $source;
@@ -400,6 +435,7 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 			inputVatAccount: $this->account(key: self::CFG_INPUT_VAT_ACCOUNT)
 		);
 	}//end expenseClaimPosting()
+
 
 	/**
 	 * JournalEntry: its `lines` already carry account, side and amount.
@@ -430,14 +466,14 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 			// The line's cost centre, cost carrier and project reach the GL
 			// line (ledger-booking-rules: restrictions and segment reports read
 			// them; ledger-journal-line-dimensions REQ-LJD-001).
-			foreach (self::LINE_DIMENSIONS as $dimension) {
+			foreach (GlTransactionWriter::LINE_DIMENSIONS as $dimension) {
 				if ((string)($line[$dimension] ?? '') !== '') {
 					$mapped[$dimension] = (string)$line[$dimension];
 				}
 			}
 
 			// A rate typed on the line wins over the booking-date rate (REQ-BFX-003).
-			$mapped = array_merge($mapped, self::typedRateFields(line: $line));
+			$mapped = array_merge($mapped, TypedFxRate::fieldsOf(line: $line));
 			array_push($lines, ...$this->splitJournalLine(mapped: $mapped, line: $line, shares: $shares));
 		}//end foreach
 
@@ -493,9 +529,36 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 		}
 
 		// The shares keep the line's dimensions and typed rate.
-		$carried = array_intersect_key($mapped, array_flip(self::LINE_DIMENSIONS)) + self::typedRateFields(line: $line);
+		$carried = array_intersect_key($mapped, array_flip(GlTransactionWriter::LINE_DIMENSIONS)) + TypedFxRate::fieldsOf(line: $line);
 		return array_map(static fn (array $posting): array => $posting + $carried, $out);
 	}//end splitJournalLine()
+
+
+	/**
+	 * A document's posting: through the booking journal when its declaration says `booking: journal`, else its mapper.
+	 *
+	 * @param array<string,mixed> $source   The ARInvoice, APInvoice or ExpenseClaimEntry.
+	 * @param array<string,mixed> $declared Its `schema`, `sourceId` and the declared `booking` path.
+	 *
+	 * @return array{header: array<string,mixed>, lines: list<array<string,mixed>>}
+	 *
+	 * @spec openspec/changes/ledger-booking-types/tasks.md#task-8
+	 */
+	private function declaredPosting(array $source, array $declared): array {
+		$sourceId = (string)$declared['sourceId'];
+		$accounts = array_map(fn (string $key): string => $this->account(key: $key), self::JOURNAL_ROLE_ACCOUNTS);
+		$context  = ['register' => $this->register(), 'accounts' => $accounts, 'booking' => $declared['booking']];
+		$journal  = new JournalPostings(objectService: $this->objectService, context: $context);
+
+		return match ($declared['schema']) {
+			'ARInvoice' => ($journal->sales(invoice: $source, sourceId: $sourceId) ?? $this->mapArInvoice(invoice: $source, sourceId: $sourceId)),
+			'ExpenseClaimEntry' => $journal->expenseClaim(
+				mapped: $this->expenseClaimPosting()->map(claim: $source, sourceId: $sourceId),
+				administrationId: (string)($source['administrationId'] ?? '')
+			),
+			default => ($journal->purchase(invoice: $source, sourceId: $sourceId) ?? $this->mapApInvoice(invoice: $source, sourceId: $sourceId)),
+		};
+	}//end declaredPosting()
 
 	/**
 	 * ARInvoice: receivables against revenue and output VAT (REQ-LPP-007).
@@ -533,50 +596,15 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 
 		// Each line carries its tariff and box; the VAT is booked per tariff (REQ-VBTW-004).
 		$vat    = $this->vatStamper();
-		$groups = [];
-		foreach ($invoiceLines as $line) {
-			if (is_array($line) === true) {
-				// A deduction line takes a down payment off: its negative net releases the advance (REQ-SDP-003).
-				$lineAccount = $revenue;
-				if ((string)($line['downPaymentInvoiceId'] ?? '') !== '') {
-					$lineAccount = $advances;
-				}
-
-				$code    = $vat->saleTariff(line: $line);
-				$lines[] = $this->revenueLine(
-					account: $lineAccount,
-					amount: ($line['netAmount'] ?? 0),
-					description: (string)($line['itemName'] ?? $label)
-				) + $vat->stamp(code: $code, kind: 'base', purchase: false);
-				$groups  = $this->addToVatGroup(
-					groups: $groups,
-					code: $code,
-					baseCents: $this->cents(amount: ($line['netAmount'] ?? 0)),
-					vatCents: $vat->vatCents(baseCents: $this->cents(amount: ($line['netAmount'] ?? 0)), rate: ($line['vatRate'] ?? null))
-				);
-			}
-		}//end foreach
+		$booked = $this->arInvoiceLineRows(invoiceLines: $invoiceLines, accounts: ['revenue' => $revenue, 'advances' => $advances], label: $label);
+		array_push($lines, ...$booked['lines']);
+		$groups = $booked['groups'];
 
 		if ($invoiceLines !== []) {
-			// Document-level charges add to revenue, allowances reduce it (EN 16931 BT-99 / BT-107).
-			// With one tariff on the invoice they are at that tariff; with several no box is guessed.
-			$only = '';
-			if (count($groups) === 1) {
-				$only = (string)array_key_first($groups);
-			}
-
-			$documentLevel = [
-				$label . ' charges' => $this->cents(amount: ($invoice['chargesTotal'] ?? 0)),
-				$label . ' allowances' => -$this->cents(amount: ($invoice['allowancesTotal'] ?? 0)),
-			];
-			foreach ($documentLevel as $description => $cents) {
-				$lines[] = $this->revenueLine(account: $revenue, amount: ($cents / 100), description: $description)
-					+ $vat->stamp(code: $only, kind: 'base', purchase: false);
-				if ($only !== '') {
-					$groups[$only]['base'] += $cents;
-				}
-			}
-		}//end if
+			$documentLevel = $this->arDocumentLevelRows(invoice: $invoice, revenue: $revenue, label: $label, groups: $groups);
+			array_push($lines, ...$documentLevel['lines']);
+			$groups = $documentLevel['groups'];
+		}
 
 		$groups = $this->applyVatBreakdown(groups: $groups, breakdown: (array)($invoice['vatBreakdown'] ?? []));
 		foreach ($vat->splitVat(groups: $groups, totalCents: $this->cents(amount: ($invoice['vatAmount'] ?? 0))) as $code => $cents) {
@@ -598,6 +626,83 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 			'lines' => $lines,
 		];
 	}//end mapArInvoice()
+
+	/**
+	 * The revenue rows of an ARInvoice's lines and the VAT groups they build.
+	 *
+	 * @param array<int,mixed>      $invoiceLines The invoice lines.
+	 * @param array<string,string>  $accounts     The `revenue` and `advances` account numbers.
+	 * @param string                $label        The posting label.
+	 *
+	 * @return array{lines: list<array<string,mixed>>, groups: array<string,mixed>}
+	 */
+	private function arInvoiceLineRows(array $invoiceLines, array $accounts, string $label): array {
+		$vat    = $this->vatStamper();
+		$lines  = [];
+		$groups = [];
+		foreach ($invoiceLines as $line) {
+			if (is_array($line) === false) {
+				continue;
+			}
+
+			// A deduction line takes a down payment off: its negative net releases the advance (REQ-SDP-003).
+			$lineAccount = $accounts['revenue'];
+			if ((string)($line['downPaymentInvoiceId'] ?? '') !== '') {
+				$lineAccount = $accounts['advances'];
+			}
+
+			$code    = $vat->saleTariff(line: $line);
+			$lines[] = $this->revenueLine(
+				account: $lineAccount,
+				amount: ($line['netAmount'] ?? 0),
+				description: (string)($line['itemName'] ?? $label)
+			) + $vat->stamp(code: $code, kind: 'base', purchase: false);
+			$base    = $this->cents(amount: ($line['netAmount'] ?? 0));
+			$groups  = $this->addToVatGroup(
+				groups: $groups,
+				line: ['code' => $code, 'base' => $base, 'vat' => $vat->vatCents(baseCents: $base, rate: ($line['vatRate'] ?? null))]
+			);
+		}
+
+		return ['lines' => $lines, 'groups' => $groups];
+	}//end arInvoiceLineRows()
+
+	/**
+	 * The document-level charge and allowance rows of an ARInvoice.
+	 *
+	 * Charges add to revenue, allowances reduce it (EN 16931 BT-99 / BT-107).
+	 * With one tariff on the invoice they sit at that tariff; with several no box is guessed.
+	 *
+	 * @param array<string,mixed> $invoice The ARInvoice.
+	 * @param string              $revenue The revenue account number.
+	 * @param string              $label   The posting label.
+	 * @param array<string,mixed> $groups  The VAT groups built so far.
+	 *
+	 * @return array{lines: list<array<string,mixed>>, groups: array<string,mixed>}
+	 */
+	private function arDocumentLevelRows(array $invoice, string $revenue, string $label, array $groups): array {
+		$vat  = $this->vatStamper();
+		$only = '';
+		if (count($groups) === 1) {
+			$only = (string)array_key_first($groups);
+		}
+
+		$documentLevel = [
+			$label . ' charges' => $this->cents(amount: ($invoice['chargesTotal'] ?? 0)),
+			$label . ' allowances' => -$this->cents(amount: ($invoice['allowancesTotal'] ?? 0)),
+		];
+		$lines = [];
+		foreach ($documentLevel as $description => $cents) {
+			$lines[] = $this->revenueLine(account: $revenue, amount: ($cents / 100), description: $description)
+				+ $vat->stamp(code: $only, kind: 'base', purchase: false);
+			if ($only !== '') {
+				$groups[$only]['base'] += $cents;
+			}
+		}
+
+		return ['lines' => $lines, 'groups' => $groups];
+	}//end arDocumentLevelRows()
+
 
 	/**
 	 * APInvoice: expense per line and input VAT against payables.
@@ -641,7 +746,7 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 			}
 
 			if ($isReverse === false) {
-				$groups = $this->addToVatGroup(groups: $groups, code: $code, baseCents: $split['base'], vatCents: $split['vat']);
+				$groups = $this->addToVatGroup(groups: $groups, line: ['code' => $code, 'base' => $split['base'], 'vat' => $split['vat']]);
 			}
 		}//end foreach
 
@@ -892,67 +997,10 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 			return null;
 		}
 
-		self::assertTypedRate(line: $line, number: $number);
+		TypedFxRate::assertValid(line: $line, number: $number);
 		return ['rate' => (float)$line['typedFxRate'], 'source' => 'manual', 'date' => $this->booking['date']];
 
 	}//end typedRate()
-
-	/**
-	 * Refuse a typed rate that is not a positive number or has no reason.
-	 *
-	 * @param array<string,mixed> $line   The line, carrying `typedFxRate`.
-	 * @param int                 $number Its 1-based position, for the message.
-	 *
-	 * @return void
-	 *
-	 * @throws RuntimeException When the typed rate is not positive or has no reason.
-	 *
-	 * @spec openspec/changes/archive/2026-11-24-banking-fx-at-booking/tasks.md#task-2.2
-	 */
-	private static function assertTypedRate(array $line, int $number): void {
-		if (is_numeric($line['typedFxRate']) === false || (float)$line['typedFxRate'] <= 0.0) {
-			throw new RuntimeException(sprintf('The exchange rate typed on line %d must be a positive number.', $number));
-		}
-
-		if (trim((string)($line['fxRateReason'] ?? '')) === '') {
-			throw new RuntimeException(sprintf('The exchange rate typed on line %d needs a reason.', $number));
-		}
-
-	}//end assertTypedRate()
-
-	/**
-	 * The typed-rate fields a journal-entry line carries to booking, or none.
-	 *
-	 * @param array<string,mixed> $line The journal-entry line.
-	 *
-	 * @return array<string,mixed> `typedFxRate` and `fxRateReason`, or empty when no rate is typed.
-	 *
-	 * @spec openspec/changes/archive/2026-11-24-banking-fx-at-booking/tasks.md#task-2.2
-	 */
-	private static function typedRateFields(array $line): array {
-		$rate = ($line['fxRate'] ?? null);
-		if ($rate === null || $rate === '') {
-			return [];
-		}
-
-		return ['typedFxRate' => $rate, 'fxRateReason' => (string)($line['fxRateReason'] ?? '')];
-
-	}//end typedRateFields()
-
-	/**
-	 * The rate snapshot columns a booked line writes onto its GL line.
-	 *
-	 * @param array<string,mixed> $line The booked line.
-	 *
-	 * @return array<string,mixed>
-	 *
-	 * @spec openspec/changes/archive/2026-11-24-banking-fx-at-booking/tasks.md#task-2.1
-	 */
-	private static function fxColumns(array $line): array {
-		$fx = array_intersect_key((array)($line['fx'] ?? []), array_flip(self::FX_FIELDS));
-		return array_filter($fx, static fn (mixed $value): bool => $value !== null);
-
-	}//end fxColumns()
 
 	/**
 	 * Refuse when the base amounts no longer balance after rounding, naming the difference.
@@ -1024,20 +1072,22 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 	/**
 	 * Add a line's base and VAT to its tariff's group.
 	 *
-	 * @param array<string, array{base: int, vat: float|null}> $groups    The groups so far, in document order.
-	 * @param string                                           $code      The tariff code; empty for a line without one.
-	 * @param int                                              $baseCents The line's base.
-	 * @param float|null                                       $vatCents  The line's VAT, null when its rate is unknown.
+	 * @param array<string, array{base: int, vat: float|null}> $groups The groups so far, in document order.
+	 * @param array{code: string, base: int, vat: float|null}  $line   The tariff code, empty for a line without one
+	 *                                                                 ('code'), the line's base ('base') and its VAT,
+	 *                                                                 null when its rate is unknown ('vat').
 	 *
 	 * @return array<string, array{base: int, vat: float|null}>
 	 *
 	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-1.2
 	 */
-	private function addToVatGroup(array $groups, string $code, int $baseCents, ?float $vatCents): array {
-		$group = ($groups[$code] ?? ['base' => 0, 'vat' => null]);
-		$group['base'] += $baseCents;
+	private function addToVatGroup(array $groups, array $line): array {
+		$code     = (string)$line['code'];
+		$vatCents = $line['vat'];
+		$group    = ($groups[$code] ?? ['base' => 0, 'vat' => null]);
+		$group['base'] += (int)$line['base'];
 		if ($vatCents !== null) {
-			$group['vat'] = (($group['vat'] ?? 0.0) + $vatCents);
+			$group['vat'] = (($group['vat'] ?? 0.0) + (float)$vatCents);
 		}
 
 		$groups[$code] = $group;
@@ -1164,136 +1214,6 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 	}//end assertBalanced()
 
 	/**
-	 * Write the transaction and its lines; undo the header when a line fails,
-	 * so a failed post leaves no half-written transaction behind.
-	 *
-	 * @param array<string,mixed> $header The GLTransaction header.
-	 * @param list<array<string,mixed>> $lines The normalised lines.
-	 * @param string $sourceId The source id, for the log.
-	 *
-	 * @return string The new GLTransaction id.
-	 */
-	private function write(array $header, array $lines, string $sourceId): string {
-		$register = $this->register();
-		$transactionId = $this->idOf(
-			saved: $this->objectService->saveObject(
-				object: $header,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: 'GLTransaction'))
-			)->jsonSerialize()
-		);
-		if ($transactionId === '') {
-			throw new RuntimeException(sprintf('The ledger transaction for %s was not saved.', (string)$header['sourceReference']));
-		}
-
-		$written = [];
-		try {
-			foreach ($lines as $index => $line) {
-				$row = [
-					'transactionId' => $transactionId,
-					'lineNumber' => ($index + 1),
-					'accountNumber' => (string)$line['accountNumber'],
-					'side' => (string)$line['side'],
-					'amount' => round(((int)$line['cents'] / 100), 2),
-					'currency' => (string)$header['currency'],
-					'periodId' => (string)$header['periodId'],
-					'administrationId' => (string)$header['administrationId'],
-					'description' => (string)($line['description'] ?? ''),
-				];
-				foreach (self::LINE_DIMENSIONS as $dimension) {
-					if (isset($line[$dimension]) === true) {
-						$row[$dimension] = (string)$line[$dimension];
-					}
-				}
-
-				foreach (['vatTariffCode', 'vatReturnBox', 'vatAmountKind', 'taxTreatment'] as $vatField) {
-					if (isset($line[$vatField]) === true) {
-						$row[$vatField] = (string)$line[$vatField];
-					}
-				}
-
-				$row = array_merge($row, self::fxColumns(line: $line));
-
-				if (isset($line['subLedgerType']) === true) {
-					$row['subLedgerType'] = (string)$line['subLedgerType'];
-					$row['subLedgerRef'] = (string)$line['subLedgerRef'];
-				}
-
-				$written[] = $this->idOf(
-					saved: $this->objectService->saveObject(
-						object: $row,
-						options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: 'GLLine'))
-					)->jsonSerialize()
-				);
-			}//end foreach
-		} catch (\Throwable $e) {
-			$this->rollBack(transactionId: $transactionId, lineIds: $written);
-			$this->logger->error(
-				'MaterialiseGlTransactionAction: a GL line failed; the transaction was withdrawn',
-				['sourceId' => $sourceId, 'transactionId' => $transactionId, 'exception' => $e->getMessage()]
-			);
-			throw new RuntimeException(message: 'The ledger transaction could not be written: ' . $e->getMessage(), previous: $e);
-		}//end try
-
-		return $transactionId;
-	}//end write()
-
-	/**
-	 * Remove a partially written transaction and its lines, best effort.
-	 *
-	 * @param string $transactionId The GLTransaction id.
-	 * @param list<string> $lineIds The GLLine ids already written.
-	 *
-	 * @return void
-	 */
-	private function rollBack(string $transactionId, array $lineIds): void {
-		$register = $this->register();
-		foreach (array_filter($lineIds) as $lineId) {
-			try {
-				$this->objectService->deleteObject(
-					new ObjectDeletion(uuid: $lineId, target: new ObjectFindTarget(register: $register, schema: 'GLLine'))
-				);
-			} catch (\Throwable $e) {
-				$this->logger->error('MaterialiseGlTransactionAction: could not withdraw GL line ' . $lineId, ['exception' => $e->getMessage()]);
-			}
-		}
-
-		try {
-			$this->objectService->deleteObject(
-				new ObjectDeletion(uuid: $transactionId, target: new ObjectFindTarget(register: $register, schema: 'GLTransaction'))
-			);
-		} catch (\Throwable $e) {
-			$this->logger->error('MaterialiseGlTransactionAction: could not withdraw GL transaction ' . $transactionId, ['exception' => $e->getMessage()]);
-		}
-	}//end rollBack()
-
-	/**
-	 * The id of a GLTransaction already booked for this source, or ''.
-	 *
-	 * @param string $sourceReference `<Schema>:<id>`.
-	 *
-	 * @return string
-	 */
-	private function findExistingTransaction(string $sourceReference): string {
-		$rows = $this->objectService
-			->setRegister($this->register())
-			->setSchema('GLTransaction')
-			->findAll(['filters' => ['sourceReference' => $sourceReference], 'limit' => 1]);
-
-		foreach ($rows as $row) {
-			$data = $row;
-			if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
-				$data = $row->jsonSerialize();
-			}
-
-			if (is_array($data) === true && ($data['sourceReference'] ?? null) === $sourceReference) {
-				return $this->idOf(saved: $data);
-			}
-		}
-
-		return '';
-	}//end findExistingTransaction()
-
-	/**
 	 * The fiscal period id: the source's own, else YYYY-MM of the posting date.
 	 *
 	 * @param array<string,mixed> $object The source.
@@ -1326,23 +1246,8 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 			return 0;
 		}
 
-		return Cents::of(amount: $amount);
+		return Cents::fromEuros(amount: $amount);
 	}//end cents()
-
-	/**
-	 * The id of a saved or found object.
-	 *
-	 * @param mixed $saved The serialised object.
-	 *
-	 * @return string
-	 */
-	private function idOf(mixed $saved): string {
-		if (is_array($saved) === false) {
-			return '';
-		}
-
-		return (string)($saved['id'] ?? ($saved['@self']['id'] ?? ''));
-	}//end idOf()
 
 	/**
 	 * A configured account number, falling back to the RGS 3.5 MKB default.
@@ -1375,11 +1280,20 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 	}//end actor()
 
 	/**
+	 * The writer of GLTransactions and their lines in this app's register.
+	 *
+	 * @return GlTransactionWriter
+	 */
+	private function ledgerWriter(): GlTransactionWriter {
+		return new GlTransactionWriter(objectService: $this->objectService, logger: $this->logger, register: $this->register());
+	}//end ledgerWriter()
+
+	/**
 	 * The configured register slug.
 	 *
 	 * @return string
 	 */
 	private function register(): string {
-		return RegisterSlug::of(config: $this->appConfig);
+		return RegisterSlug::fromConfig(config: $this->appConfig);
 	}//end register()
 }//end class

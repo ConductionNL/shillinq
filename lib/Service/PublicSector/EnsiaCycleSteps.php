@@ -81,11 +81,7 @@ class EnsiaCycleSteps implements EnsiaCycleStepsInterface {
 	 */
 	public function createFindings(array $cycle): array {
 		$cycle = self::identified(cycle: $cycle);
-		$known = [];
-		foreach ($this->ofCycle(schema: 'Bevinding', cycle: $cycle) as $finding) {
-			$known[(string)($finding['questionId'] ?? '')] = true;
-		}
-
+		$known = $this->answeredQuestions(cycle: $cycle);
 		$created = [];
 		foreach ($this->findings->fromAnswers(cyclus: $cycle, vragen: $this->ofCycle(schema: 'Evaluatievraag', cycle: $cycle)) as $finding) {
 			$questionId = (string)($finding['questionId'] ?? '');
@@ -101,6 +97,22 @@ class EnsiaCycleSteps implements EnsiaCycleStepsInterface {
 	}//end createFindings()
 
 	/**
+	 * The question ids that already have a finding in the cycle.
+	 *
+	 * @param array<string, mixed> $cycle The identified cycle.
+	 *
+	 * @return array<string, bool>
+	 */
+	private function answeredQuestions(array $cycle): array {
+		$known = [];
+		foreach ($this->ofCycle(schema: 'Bevinding', cycle: $cycle) as $finding) {
+			$known[(string)($finding['questionId'] ?? '')] = true;
+		}
+
+		return $known;
+	}//end answeredQuestions()
+
+	/**
 	 * The cycle with its college statement rendered into `declarationDocx`
 	 * (base64), and `declarationFile` naming it unless a file is already named.
 	 *
@@ -112,13 +124,7 @@ class EnsiaCycleSteps implements EnsiaCycleStepsInterface {
 	 */
 	public function withStatement(array $cycle): array {
 		$identified = self::identified(cycle: $cycle);
-		$outstanding = array_values(
-			array_filter(
-				$this->ofCycle(schema: 'Bevinding', cycle: $identified),
-				static fn (array $finding): bool => in_array((string)($finding['status'] ?? 'open'), self::OUTSTANDING, true)
-			)
-		);
-
+		$outstanding = $this->outstandingFindings(cycle: $identified);
 		$docx = $this->statement->render(
 			cyclus: $identified,
 			vragen: $this->ofCycle(schema: 'Evaluatievraag', cycle: $identified),
@@ -132,6 +138,22 @@ class EnsiaCycleSteps implements EnsiaCycleStepsInterface {
 
 		return $cycle;
 	}//end withStatement()
+
+	/**
+	 * The findings of the cycle that are still outstanding.
+	 *
+	 * @param array<string, mixed> $cycle The identified cycle.
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private function outstandingFindings(array $cycle): array {
+		return array_values(
+			array_filter(
+				$this->ofCycle(schema: 'Bevinding', cycle: $cycle),
+				static fn (array $finding): bool => in_array((string)($finding['status'] ?? 'open'), self::OUTSTANDING, true)
+			)
+		);
+	}//end outstandingFindings()
 
 	/**
 	 * The cycle with its submission XML in `submissionXml`.

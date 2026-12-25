@@ -52,11 +52,11 @@ class RelationBothSidesGoldenTest extends TestCase {
 		$answers = [];
 		foreach (['both' => [true, true], 'sentOnly' => [true, false], 'receivedOnly' => [false, true], 'neither' => [false, false]] as $name => [$sent, $received]) {
 			$sides = ['sent' => $sent, 'received' => $received];
-			$answers['customer.' . $name] = $service->forCustomer(RelationFixture::ADM, 'c-zuid', '2026-01-01', '2026-12-31', $sides);
-			$answers['administration.' . $name] = $service->forAdministration(RelationFixture::ADM, '2026-01-01', '2026-12-31', $sides);
+			$answers['customer.' . $name] = $service->forCustomer(RelationFixture::ADM, 'c-zuid', ['from' => '2026-01-01', 'to' => '2026-12-31', 'sides' => $sides]);
+			$answers['administration.' . $name] = $service->forAdministration(RelationFixture::ADM, ['from' => '2026-01-01', 'to' => '2026-12-31', 'sides' => $sides]);
 		}
 
-		$answers['customer.firstHalf'] = $service->forCustomer(RelationFixture::ADM, 'c-zuid', '2026-01-01', '2026-06-30', ['sent' => true, 'received' => true]);
+		$answers['customer.firstHalf'] = $service->forCustomer(RelationFixture::ADM, 'c-zuid', ['from' => '2026-01-01', 'to' => '2026-06-30', 'sides' => ['sent' => true, 'received' => true]]);
 
 		return $answers;
 	}

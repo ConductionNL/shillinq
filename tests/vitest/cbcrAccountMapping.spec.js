@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * Copyright (C) 2026 Conduction B.V.
  *
@@ -24,7 +24,9 @@ const vatFragment = JSON.parse(
 const register = JSON.parse(
 	read('lib/Settings/register.d/tax-cbcr-and-pillar2-returns.json'),
 )
-const figures = read('lib/Service/Cbcr/CbcrFiguresService.php')
+const figures =
+	read('lib/Service/Cbcr/CbcrFiguresService.php')
+	+ read('lib/Service/Cbcr/CbcrLineArithmetic.php')
 const nl = JSON.parse(read('l10n/source/nl.json')).translations
 
 describe('the account mapping of a group entity (REQ-CBC-002)', () => {

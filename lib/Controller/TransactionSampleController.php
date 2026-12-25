@@ -108,10 +108,7 @@ class TransactionSampleController extends Controller {
 		$sampleSize = filter_var($this->request->getParam('sampleSize', ''), FILTER_VALIDATE_INT);
 
 		$invalid = self::invalidParameter(
-			administrationId: $administrationId,
-			periodId: $periodId,
-			sampleSize: $sampleSize,
-			seed: $seed
+			params: ['administrationId' => $administrationId, 'periodId' => $periodId, 'sampleSize' => $sampleSize, 'seed' => $seed]
 		);
 		if ($invalid !== null) {
 			return new JSONResponse(['error' => $invalid], Http::STATUS_BAD_REQUEST);
@@ -143,16 +140,18 @@ class TransactionSampleController extends Controller {
 	/**
 	 * What is wrong with the parameters, or null when they are usable.
 	 *
-	 * @param string    $administrationId The administration id ('' when none is known).
-	 * @param string    $periodId         The period id.
-	 * @param int|false $sampleSize       The sample size, false when not a whole number.
-	 * @param string    $seed             The seed.
+	 * @param array<string, mixed> $params The parameters. Keys: administrationId ('' when none is known), periodId,
+	 *                                     sampleSize (false when not a whole number), seed.
 	 *
 	 * @return string|null The refusal message, or null.
 	 *
 	 * @spec openspec/specs/bookkeeping-rekenkamer-audit-pack/spec.md#requirement-an-auditor-draws-a-reproducible-sample-of-posted-transactions-req-rek-002
 	 */
-	private static function invalidParameter(string $administrationId, string $periodId, int|false $sampleSize, string $seed): ?string {
+	private static function invalidParameter(array $params): ?string {
+		$administrationId = (string)$params['administrationId'];
+		$periodId         = (string)$params['periodId'];
+		$sampleSize       = $params['sampleSize'];
+		$seed             = (string)$params['seed'];
 		if (preg_match(self::ID_PATTERN, $administrationId) !== 1) {
 			return 'administrationId must be a valid identifier';
 		}
@@ -161,6 +160,18 @@ class TransactionSampleController extends Controller {
 			return 'periodId must be a valid identifier';
 		}
 
+		return self::invalidSizeOrSeed(sampleSize: $sampleSize, seed: $seed);
+	}//end invalidParameter()
+
+	/**
+	 * Refuse a sample size or seed outside its allowed range.
+	 *
+	 * @param int|false $sampleSize The parsed sample size, false when not a whole number.
+	 * @param string    $seed       The seed.
+	 *
+	 * @return string|null The refusal message, or null.
+	 */
+	private static function invalidSizeOrSeed(int|false $sampleSize, string $seed): ?string {
 		if ($sampleSize === false || $sampleSize < 1 || $sampleSize > self::MAX_SAMPLE_SIZE) {
 			return 'sampleSize must be a whole number from 1 to ' . self::MAX_SAMPLE_SIZE;
 		}
@@ -170,5 +181,5 @@ class TransactionSampleController extends Controller {
 		}
 
 		return null;
-	}//end invalidParameter()
+	}//end invalidSizeOrSeed()
 }//end class

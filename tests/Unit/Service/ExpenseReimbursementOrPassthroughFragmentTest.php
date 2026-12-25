@@ -227,4 +227,31 @@ final class ExpenseReimbursementOrPassthroughFragmentTest extends TestCase {
 		self::assertArrayHasKey('settlementTotals', $mergedClaim['x-openregister-aggregations']);
 
 	}//end testFragmentMergesAdditivelyOntoMonolith()
+	/**
+	 * Every declaration that books a reimbursable claim on `post` takes the
+	 * booking journal: the base one and the reimbursable one (task 8.4c2).
+	 * The pass-through declaration is refused before it books, so it keeps
+	 * no path.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/ledger-booking-types/tasks.md#task-8
+	 */
+	public function testReimbursablePostDeclarationsBookThroughTheJournal(): void {
+		$base   = json_decode(json: (string)file_get_contents(filename: $this->registerPath), associative: true);
+		$merged = $this->merge(base: $base, overlay: $this->fragment());
+		$post   = $merged['components']['schemas']['ExpenseClaimEntry']['x-openregister-lifecycle']['transitions']['post'];
+
+		$paths = [];
+		foreach ($post['actions'] as $action) {
+			$parameters = ($action['actionParameters'] ?? []);
+			if (($parameters['sourceSchema'] ?? '') !== 'ExpenseClaimEntry') {
+				continue;
+			}
+
+			$paths[(string)($parameters['settlementMode'] ?? 'none')] = (string)($parameters['booking'] ?? '');
+		}
+
+		self::assertSame(expected: ['none' => 'journal', 'reimbursable' => 'journal', 'pass-through' => ''], actual: $paths);
+	}//end testReimbursablePostDeclarationsBookThroughTheJournal()
 }//end class

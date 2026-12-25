@@ -42,9 +42,9 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Guard;
 
 use DateTimeImmutable;
+use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Support\RegisterSlug;
 use OCP\IAppConfig;
-use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use OCA\Shillinq\Util\ObjectIdentifier;
 
@@ -77,12 +77,12 @@ class ProgrammaLinkGuard {
 	/**
 	 * Construct the guard with DI dependencies.
 	 *
-	 * @param ContainerInterface $container DI container for lazy ObjectService resolution.
+	 * @param ObjectServiceInterface $objectService OpenRegister's object service, injected per ADR-083.
 	 * @param IAppConfig $appConfig App config for register slug resolution.
 	 * @param LoggerInterface $logger Logger for fail-closed diagnostics.
 	 */
 	public function __construct(
-		private readonly ContainerInterface $container,
+		private readonly ObjectServiceInterface $objectService,
 		private readonly IAppConfig $appConfig,
 		private readonly LoggerInterface $logger,
 	) {
@@ -94,7 +94,7 @@ class ProgrammaLinkGuard {
 	 * @return string
 	 */
 	private function getRegisterSlug(): string {
-		return RegisterSlug::of(config: $this->appConfig);
+		return RegisterSlug::fromConfig(config: $this->appConfig);
 	}//end getRegisterSlug()
 
 	/**
@@ -257,7 +257,7 @@ class ProgrammaLinkGuard {
 	 * @return mixed
 	 */
 	private function storedLine(string $id): mixed {
-		$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
+		$objectService = $this->objectService;
 
 		return ObjectIdentifier::findScoped(
 			scoped: $objectService->setRegister(register: $this->getRegisterSlug())->setSchema(schema: 'GLLine'),

@@ -64,7 +64,7 @@ class KapitaallastenCalculator {
 			return [];
 		}
 
-		$grossCents = Cents::of(amount: $gross);
+		$grossCents = Cents::fromEuros(amount: $gross);
 		$perYearCents = intdiv($grossCents, $depreciationTerm);
 		$remainder = ($grossCents - ($perYearCents * $depreciationTerm));
 

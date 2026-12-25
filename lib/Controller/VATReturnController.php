@@ -51,7 +51,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Controller;
 
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
+use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Kernel\AppIdentity;
 use OCA\Shillinq\Kernel\Contracts\AdministrationContextServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\VATReturnServiceInterface;
@@ -67,7 +67,6 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUserSession;
-use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use OCA\Shillinq\Service\Jurisdiction\JurisdictionRefusedException;
 
@@ -90,7 +89,7 @@ class VATReturnController extends Controller {
 	 *
 	 * @param IRequest $request The request object.
 	 * @param VATReturnServiceInterface $service The VAT return service.
-	 * @param ContainerInterface $container DI container for OR's ObjectService.
+	 * @param ObjectServiceInterface $objectService OpenRegister's object service, injected per ADR-083.
 	 * @param IUserSession $session User session (for actor identity).
 	 * @param AdministrationContextServiceInterface $context RBAC guard — resolves the user's administration memberships.
 	 * @param LoggerInterface $logger Logger.
@@ -101,7 +100,7 @@ class VATReturnController extends Controller {
 	public function __construct(
 		IRequest $request,
 		private readonly VATReturnServiceInterface $service,
-		private readonly ContainerInterface $container,
+		private readonly ObjectServiceInterface $objectService,
 		private readonly IUserSession $session,
 		private readonly AdministrationContextServiceInterface $context,
 		private readonly LoggerInterface $logger,
@@ -175,12 +174,11 @@ class VATReturnController extends Controller {
 	 */
 	private function returnsIn(array $scope, array $filters): array|null {
 		try {
-			$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
 			$all = [];
 			foreach ($scope as $administrationId) {
 				$all = array_merge(
 					$all,
-					$objectService
+					$this->objectService
 						->setRegister(register: 'shillinq')
 						->setSchema(schema: 'BtwAangifte')
 						->findAll(['filters' => ($filters + ['administrationId' => $administrationId])])
@@ -244,12 +242,11 @@ class VATReturnController extends Controller {
 				return new JSONResponse(['error' => 'VAT return not found'], Http::STATUS_NOT_FOUND);
 			}
 
-			$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
-			$declarations = $objectService
+			$declarations = $this->objectService
 				->setRegister(register: 'shillinq')
 				->setSchema(schema: 'VATDeclaration')
 				->findAll(['filters' => ['returnId' => $returnId]]);
-			$lines = $objectService
+			$lines = $this->objectService
 				->setRegister(register: 'shillinq')
 				->setSchema(schema: 'VATLine')
 				->findAll(['filters' => ['returnId' => $returnId]]);
@@ -300,22 +297,38 @@ class VATReturnController extends Controller {
 		}
 
 		$refusal = $this->validateCreatePeriod(
-			period: $period,
-			periodYear: $periodYear,
-			periodNumber: $periodNumber,
-			regime: $regime
+			request: ['period' => $period, 'periodYear' => $periodYear, 'periodNumber' => $periodNumber, 'regime' => $regime]
 		);
 		if ($refusal !== null) {
 			return $refusal;
 		}
 
+		return $this->createAccessibleReturn(
+			request: [
+				'administrationId' => $administrationId,
+				'period' => $period,
+				'periodYear' => $periodYear,
+				'periodNumber' => $periodNumber,
+				'regime' => $regime,
+			]
+		);
+	}//end create()
+
+	/**
+	 * Create the VAT return of an accessible administration for a validated period.
+	 *
+	 * @param array<string, mixed> $request The request. Keys: administrationId, period, periodYear, periodNumber, regime.
+	 *
+	 * @return JSONResponse 201 with the return, 409 for a fiscal unity member, 422 for a refused jurisdiction, 500 otherwise.
+	 *
+	 * @spec openspec/specs/bookkeeping-vat-btw-filing/spec.md
+	 */
+	private function createAccessibleReturn(array $request): JSONResponse {
 		try {
 			$created = $this->service->createReturn(
-				administrationId: $administrationId,
-				period: $period,
-				periodYear: $periodYear,
-				periodNumber: $periodNumber,
-				regime: $regime
+				administrationId: (string)$request['administrationId'],
+				span: ['period' => (string)$request['period'], 'periodYear' => (int)$request['periodYear'], 'periodNumber' => (int)$request['periodNumber']],
+				regime: (string)$request['regime']
 			);
 		} catch (VatFiscalUnityMemberException $e) {
 			// REQ-TVRB-003: the representative files for the unity; the refusal names it.
@@ -330,10 +343,7 @@ class VATReturnController extends Controller {
 				Http::STATUS_CONFLICT
 			);
 		} catch (JurisdictionRefusedException $e) {
-			return new JSONResponse(
-				['error' => 'jurisdiction-refused', 'message' => $e->getMessage(), 'jurisdiction' => $e->getJurisdiction()],
-				Http::STATUS_UNPROCESSABLE_ENTITY
-			);
+			return $this->jurisdictionRefused(e: $e);
 		} catch (\Throwable $e) {
 			$this->logger->error(
 				'VATReturnController: failed to create VAT return',
@@ -344,7 +354,21 @@ class VATReturnController extends Controller {
 		}
 
 		return new JSONResponse(['data' => $created], Http::STATUS_CREATED);
-	}//end create()
+	}//end createAccessibleReturn()
+
+	/**
+	 * Answer 422 for a return whose jurisdiction the service refuses.
+	 *
+	 * @param JurisdictionRefusedException $e The refusal.
+	 *
+	 * @return JSONResponse
+	 */
+	private function jurisdictionRefused(JurisdictionRefusedException $e): JSONResponse {
+		return new JSONResponse(
+			['error' => 'jurisdiction-refused', 'message' => $e->getMessage(), 'jurisdiction' => $e->getJurisdiction()],
+			Http::STATUS_UNPROCESSABLE_ENTITY
+		);
+	}//end jurisdictionRefused()
 
 	/**
 	 * Update notes on a draft VAT return.
@@ -392,10 +416,9 @@ class VATReturnController extends Controller {
 		}
 
 		$vatReturn['notes'] = $notes;
-		$objectService      = $this->container->get('OCA\OpenRegister\Service\ObjectService');
-		$saved = $objectService->setRegister(register: 'shillinq')->setSchema(schema: 'BtwAangifte')->saveObject($vatReturn);
+		$saved = $this->objectService->setRegister(register: 'shillinq')->setSchema(schema: 'BtwAangifte')->saveObject($vatReturn);
 
-		return new JSONResponse(['data' => $saved], Http::STATUS_OK);
+		return new JSONResponse(['data' => $saved->jsonSerialize()], Http::STATUS_OK);
 	}//end updateAccessibleDraft()
 
 	/**
@@ -438,14 +461,16 @@ class VATReturnController extends Controller {
 	/**
 	 * Log a refused state change of one return and answer 409 with its translated message.
 	 *
-	 * @param string            $action   The action, as in "VATReturnController.<action> failed".
-	 * @param string            $returnId The VATReturn id.
-	 * @param \RuntimeException $e        The refusal.
-	 * @param string            $message  The translated message.
+	 * @param array<string, string> $refusal The refusal. Keys: action (as in "VATReturnController.<action> failed"),
+	 *                                       returnId (the VATReturn id), message (the translated message).
+	 * @param \RuntimeException     $e       The refusal's exception.
 	 *
 	 * @return JSONResponse
 	 */
-	private function returnActionConflict(string $action, string $returnId, \RuntimeException $e, string $message): JSONResponse {
+	private function returnActionConflict(array $refusal, \RuntimeException $e): JSONResponse {
+		$action   = $refusal['action'];
+		$returnId = $refusal['returnId'];
+		$message  = $refusal['message'];
 		$this->logger->error(
 			'VATReturnController.' . $action . ' failed',
 			['returnId' => $returnId, 'exception' => $e]
@@ -486,6 +511,30 @@ class VATReturnController extends Controller {
 		$userId = $this->resolveUserId();
 
 		try {
+			return $this->submitAccessibleReturn(returnId: $returnId, userId: $userId);
+		} catch (\RuntimeException $e) {
+			$message = $this->l10n->t('Unable to submit VAT return');
+			return $this->returnActionConflict(refusal: ['action' => 'submit', 'returnId' => $returnId, 'message' => $message], e: $e);
+		} catch (\Throwable $e) {
+			return $this->returnActionFailed(action: 'submit', returnId: $returnId, e: $e);
+		}
+	}//end submit()
+
+	/**
+	 * Submit a return the caller may access, once its blocking checks pass.
+	 *
+	 * @param string $returnId The VATReturn id.
+	 * @param string $userId   The submitting user, stamped as the actor.
+	 *
+	 * @return JSONResponse 200 with the return, 404, 422 for a refused jurisdiction, 409 for failing checks, 503 without filing.
+	 *
+	 * @throws \RuntimeException When the service refuses the state change.
+	 *
+	 * @spec openspec/specs/bookkeeping-vat-btw-filing/spec.md
+	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-003
+	 */
+	private function submitAccessibleReturn(string $returnId, string $userId): JSONResponse {
+		try {
 			// ADR-005 / REQ-MA-001 — filing another tenant's statutory return.
 			// $userId below is stamped as the actor but was never compared to
 			// anything, so it authorised nothing on its own.
@@ -497,10 +546,7 @@ class VATReturnController extends Controller {
 			$this->checksGuard->canSubmit(returnOrId: $returnId);
 			$vatReturn = $this->service->submitReturn(returnId: $returnId, userId: $userId);
 		} catch (JurisdictionRefusedException $e) {
-			return new JSONResponse(
-				['error' => 'jurisdiction-refused', 'message' => $e->getMessage(), 'jurisdiction' => $e->getJurisdiction()],
-				Http::STATUS_UNPROCESSABLE_ENTITY
-			);
+			return $this->jurisdictionRefused(e: $e);
 		} catch (PostingRefusedException $e) {
 			return new JSONResponse(
 				['message' => $e->getMessage(), 'error' => 'vat-return-checks-failed'],
@@ -512,15 +558,10 @@ class VATReturnController extends Controller {
 				['message' => $e->getMessage(), 'error' => 'sbr-filing-not-configured'],
 				Http::STATUS_SERVICE_UNAVAILABLE,
 			);
-		} catch (\RuntimeException $e) {
-			$message = $this->l10n->t('Unable to submit VAT return');
-			return $this->returnActionConflict(action: 'submit', returnId: $returnId, e: $e, message: $message);
-		} catch (\Throwable $e) {
-			return $this->returnActionFailed(action: 'submit', returnId: $returnId, e: $e);
 		}
 
 		return new JSONResponse(['data' => $vatReturn], Http::STATUS_OK);
-	}//end submit()
+	}//end submitAccessibleReturn()
 
 	/**
 	 * Run the checks of a VAT return (REQ-TVRB-001): each with whether it
@@ -593,7 +634,7 @@ class VATReturnController extends Controller {
 			$vatReturn = $this->service->rebaseReturn(returnId: $returnId, userId: $userId);
 		} catch (\RuntimeException $e) {
 			$message = $this->l10n->t('Unable to rebase VAT return');
-			return $this->returnActionConflict(action: 'rebase', returnId: $returnId, e: $e, message: $message);
+			return $this->returnActionConflict(refusal: ['action' => 'rebase', 'returnId' => $returnId, 'message' => $message], e: $e);
 		} catch (\Throwable $e) {
 			return $this->returnActionFailed(action: 'rebase', returnId: $returnId, e: $e);
 		}
@@ -645,8 +686,7 @@ class VATReturnController extends Controller {
 			return new JSONResponse(['error' => 'Only draft returns can be deleted'], Http::STATUS_CONFLICT);
 		}
 
-		$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
-		$objectService->setRegister(register: 'shillinq')->setSchema(schema: 'BtwAangifte')->deleteObject(new ObjectDeletion(uuid: $returnId));
+		$this->service->deleteReturn(returnId: $returnId);
 
 		return new JSONResponse(['data' => ['id' => $returnId, 'deleted' => true]], Http::STATUS_OK);
 	}//end deleteAccessibleDraft()
@@ -684,21 +724,18 @@ class VATReturnController extends Controller {
 	 * Split out of create() so the method keeps a readable cyclomatic
 	 * complexity now that the ADR-005 membership check lives there too.
 	 *
-	 * @param string $period quarter | month | year.
-	 * @param int $periodYear Fiscal year.
-	 * @param int $periodNumber Period within the year.
-	 * @param string $regime standard | kor | reverse-charge.
+	 * @param array<string, mixed> $request The request. Keys: period (quarter | month | year), periodYear (fiscal year),
+	 *                                      periodNumber (within the year), regime (standard | kor | reverse-charge).
 	 *
 	 * @return JSONResponse|null A 400 response when invalid, null when acceptable.
 	 *
 	 * @spec openspec/specs/bookkeeping-vat-btw-filing/spec.md
 	 */
-	private function validateCreatePeriod(
-		string $period,
-		int $periodYear,
-		int $periodNumber,
-		string $regime,
-	): ?JSONResponse {
+	private function validateCreatePeriod(array $request): ?JSONResponse {
+		$period       = (string)$request['period'];
+		$periodYear   = (int)$request['periodYear'];
+		$periodNumber = (int)$request['periodNumber'];
+		$regime       = (string)$request['regime'];
 		if (in_array($period, self::PERIOD_VALUES, true) === false) {
 			return new JSONResponse(['error' => 'period must be one of quarter | month | year'], Http::STATUS_BAD_REQUEST);
 		}

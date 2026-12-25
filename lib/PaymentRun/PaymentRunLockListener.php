@@ -132,23 +132,9 @@ class PaymentRunLockListener implements IEventListener {
 		$newState = $this->lock->state(run: $new);
 
 		if ($oldState === '' || $oldState === PaymentRunApprovalLock::DRAFT) {
-			if ($newState === PaymentRunApprovalLock::APPROVED) {
-				$event->setModifiedData(
-					[
-						'approvedLinesDigest' => $this->lock->digest(run: $new),
-						'approvedBy' => ($this->userSession->getUser()?->getUID() ?? ''),
-						'approvedAt' => gmdate('Y-m-d\TH:i:s\Z'),
-					]
-				);
-				return;
-			}
-
-			if ($newState !== '' && $newState !== PaymentRunApprovalLock::DRAFT) {
-				$this->refuse(event: $event, message: self::MESSAGE_SKIPS_APPROVAL, fields: ['lifecycleState']);
-			}
-
+			$this->handleDraftUpdate(event: $event, new: $new, newState: $newState);
 			return;
-		}//end if
+		}
 
 		if ($newState === PaymentRunApprovalLock::DRAFT) {
 			$this->refuse(event: $event, message: self::MESSAGE_BACK_TO_DRAFT, fields: ['lifecycleState']);
@@ -163,6 +149,33 @@ class PaymentRunLockListener implements IEventListener {
 		$this->refuse(event: $event, message: self::MESSAGE_LOCKED, fields: $changed);
 
 	}//end handleUpdate()
+
+	/**
+	 * Handle a write on a run that is still a draft: stamp an approval, refuse a skipped one.
+	 *
+	 * @param ObjectUpdatingEvent  $event    The event
+	 * @param array<string, mixed> $new      The new run data
+	 * @param string               $newState The new lifecycle state
+	 *
+	 * @return void
+	 */
+	private function handleDraftUpdate(ObjectUpdatingEvent $event, array $new, string $newState): void {
+		if ($newState === PaymentRunApprovalLock::APPROVED) {
+			$event->setModifiedData(
+				[
+					'approvedLinesDigest' => $this->lock->digest(run: $new),
+					'approvedBy' => ($this->userSession->getUser()?->getUID() ?? ''),
+					'approvedAt' => gmdate('Y-m-d\TH:i:s\Z'),
+				]
+			);
+			return;
+		}
+
+		if ($newState !== '' && $newState !== PaymentRunApprovalLock::DRAFT) {
+			$this->refuse(event: $event, message: self::MESSAGE_SKIPS_APPROVAL, fields: ['lifecycleState']);
+		}
+
+	}//end handleDraftUpdate()
 
 	/**
 	 * Stop the write with a reason.

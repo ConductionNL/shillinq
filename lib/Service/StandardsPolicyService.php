@@ -210,13 +210,7 @@ class StandardsPolicyService implements StandardsPolicyServiceInterface {
 	private function normaliseFrameworks(array $frameworks): array {
 		$clean = [];
 		foreach ($frameworks as $entry) {
-			if (is_array($entry) === false
-				|| is_string($entry['key'] ?? null) === false
-				|| $entry['key'] === ''
-				|| is_bool($entry['enabled'] ?? null) === false
-				|| is_int($entry['precedence'] ?? null) === false
-				|| $entry['precedence'] < 0
-			) {
+			if ($this->isValidFramework($entry) === false) {
 				throw new InvalidArgumentException('Each framework needs a key, an enabled flag and a precedence of 0 or more.');
 			}
 
@@ -229,6 +223,25 @@ class StandardsPolicyService implements StandardsPolicyServiceInterface {
 
 		return array_values($clean);
 	}//end normaliseFrameworks()
+
+	/**
+	 * Whether one framework entry has a key, an enabled flag and a precedence of 0 or more.
+	 *
+	 * @param mixed $entry The entry.
+	 *
+	 * @return bool
+	 */
+	private function isValidFramework(mixed $entry): bool {
+		if (is_array($entry) === false) {
+			return false;
+		}
+
+		return is_string($entry['key'] ?? null) === true
+			&& $entry['key'] !== ''
+			&& is_bool($entry['enabled'] ?? null) === true
+			&& is_int($entry['precedence'] ?? null) === true
+			&& $entry['precedence'] >= 0;
+	}//end isValidFramework()
 
 	/**
 	 * The stored policy object of one administration, or null.

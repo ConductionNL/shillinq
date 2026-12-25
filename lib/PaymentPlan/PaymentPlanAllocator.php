@@ -87,17 +87,17 @@ class PaymentPlanAllocator {
 	 * @spec openspec/changes/archive/2026-09-29-receivables-payment-plans/tasks.md#task-2.2
 	 */
 	public function allocate(array $plan, float $amount, string $paidDate, string $source): array {
-		$left = Cents::of(amount: $amount);
+		$left = Cents::fromEuros(amount: $amount);
 		$invoices = $this->invoicesOldestFirst(plan: $plan);
 		$openByInvoice = [];
 		foreach ($invoices as $invoice) {
-			$openByInvoice[(string)$invoice['id']] = Cents::of(amount: ($invoice['amountDue'] ?? 0));
+			$openByInvoice[(string)$invoice['id']] = Cents::fromEuros(amount: ($invoice['amountDue'] ?? 0));
 		}
 
 		$perInvoice = [];
 		$instalmentsPaid = [];
 		foreach ($this->instalments(planId: (string)$plan['id']) as $instalment) {
-			$open = (Cents::of(amount: ($instalment['amount'] ?? 0)) - Cents::of(amount: ($instalment['paidAmount'] ?? 0)));
+			$open = (Cents::fromEuros(amount: ($instalment['amount'] ?? 0)) - Cents::fromEuros(amount: ($instalment['paidAmount'] ?? 0)));
 			if ($left <= 0 || $open <= 0) {
 				continue;
 			}
@@ -116,9 +116,13 @@ class PaymentPlanAllocator {
 				];
 			}
 
-			$paidCents = (Cents::of(amount: ($instalment['paidAmount'] ?? 0)) + $take);
+			$paidCents = (Cents::fromEuros(amount: ($instalment['paidAmount'] ?? 0)) + $take);
 			$paidInFull = ($take === $open);
-			$this->saveInstalment(instalment: $instalment, paidCents: $paidCents, allocations: $allocations, paidDate: $paidDate, paidInFull: $paidInFull);
+			$this->saveInstalment(
+				instalment: $instalment,
+				allocations: $allocations,
+				payment: ['cents' => $paidCents, 'date' => $paidDate, 'inFull' => $paidInFull]
+			);
 			if ($paidInFull === true) {
 				$instalmentsPaid[] = (int)($instalment['instalmentNumber'] ?? 0);
 			}
@@ -128,7 +132,7 @@ class PaymentPlanAllocator {
 			$this->payInvoice(invoice: $invoices[$invoiceId], cents: $cents);
 		}
 
-		$allocated = Cents::of(amount: $amount) - $left;
+		$allocated = Cents::fromEuros(amount: $amount) - $left;
 		return [
 			'allocated' => ($allocated / 100.0),
 			'unallocated' => ($left / 100.0),
@@ -229,18 +233,18 @@ class PaymentPlanAllocator {
 	/**
 	 * Write an instalment's payment, and pay it when it is paid in full.
 	 *
-	 * @param array<string,mixed>            $instalment  The instalment.
-	 * @param int                            $paidCents   What is paid on it now.
-	 * @param array<int,array<string,mixed>> $allocations Its allocations.
-	 * @param string                         $paidDate    The payment date.
-	 * @param bool                           $paidInFull  Whether it is now paid.
+	 * @param array<string,mixed>                           $instalment  The instalment.
+	 * @param array<int,array<string,mixed>>                $allocations Its allocations.
+	 * @param array{cents: int, date: string, inFull: bool} $payment     What is paid on it now, the payment
+	 *                                                                   date and whether it is now paid.
 	 *
 	 * @return void
 	 */
-	private function saveInstalment(array $instalment, int $paidCents, array $allocations, string $paidDate, bool $paidInFull): void {
-		$patch = ['paidAmount' => ($paidCents / 100.0), 'allocations' => $allocations];
+	private function saveInstalment(array $instalment, array $allocations, array $payment): void {
+		$paidInFull = $payment['inFull'];
+		$patch      = ['paidAmount' => ($payment['cents'] / 100.0), 'allocations' => $allocations];
 		if ($paidInFull === true) {
-			$patch['paidDate'] = $paidDate;
+			$patch['paidDate'] = $payment['date'];
 		}
 
 		$id = (string)$instalment['id'];
@@ -261,8 +265,8 @@ class PaymentPlanAllocator {
 	 */
 	private function payInvoice(array $invoice, int $cents): void {
 		$id = (string)$invoice['id'];
-		$due = max(0, Cents::of(amount: ($invoice['amountDue'] ?? 0)) - $cents);
-		$paid = (Cents::of(amount: ($invoice['paidAmount'] ?? 0)) + $cents);
+		$due = max(0, Cents::fromEuros(amount: ($invoice['amountDue'] ?? 0)) - $cents);
+		$paid = (Cents::fromEuros(amount: ($invoice['paidAmount'] ?? 0)) + $cents);
 		$this->scoped(schema: 'ARInvoice')->patchObject(
 			new ObjectPatch(objectId: $id, data: ['amountDue' => ($due / 100.0), 'paidAmount' => ($paid / 100.0)])
 		);

@@ -202,43 +202,6 @@ final class VatBbvLedgerTailChecks implements CheckProvider, SeedsObjects {
 	];
 
 	/**
-	 * EU VAT identifier country prefixes (incl. Greece's 'EL' and 'XI').
-	 *
-	 * @var array<int, string>
-	 */
-	private const VAT_PREFIXES = [
-		'AT',
-		'BE',
-		'BG',
-		'CY',
-		'CZ',
-		'DE',
-		'DK',
-		'EE',
-		'EL',
-		'ES',
-		'FI',
-		'FR',
-		'GR',
-		'HR',
-		'HU',
-		'IE',
-		'IT',
-		'LT',
-		'LU',
-		'LV',
-		'MT',
-		'NL',
-		'PL',
-		'PT',
-		'RO',
-		'SE',
-		'SI',
-		'SK',
-		'XI',
-	];
-
-	/**
 	 * Per-object-type, per-rule predicates for the VAT / BBV / ledger tail.
 	 *
 	 * @return array<string, array<string, callable>>
@@ -351,7 +314,7 @@ final class VatBbvLedgerTailChecks implements CheckProvider, SeedsObjects {
 	 * @return bool
 	 */
 	private static function vatdirArt141TriangulationSimplification(array $o): bool {
-		return (self::truthy($o, 'triangulation') === false
+		return (TailCheckValues::truthy($o, 'triangulation') === false
 			|| self::triangulationConditionsWith($o));
 
 	}//end vatdirArt141TriangulationSimplification()
@@ -366,7 +329,7 @@ final class VatBbvLedgerTailChecks implements CheckProvider, SeedsObjects {
 	 * @return bool
 	 */
 	private static function vatdirArt197ReverseChargeTriangulation(array $o): bool {
-		return (self::truthy($o, 'triangulation') === false
+		return (TailCheckValues::truthy($o, 'triangulation') === false
 			|| (self::triangulationConditionsWith($o) && self::hasReverseChargeMention($o)));
 
 	}//end vatdirArt197ReverseChargeTriangulation()
@@ -382,7 +345,7 @@ final class VatBbvLedgerTailChecks implements CheckProvider, SeedsObjects {
 	 * @return bool
 	 */
 	private static function vatdirArt282SmesExemption(array $o): bool {
-		return (self::truthy($o, 'smeExemptionApplied') === false
+		return (TailCheckValues::truthy($o, 'smeExemptionApplied') === false
 			|| self::smeExemptionConsistent($o));
 
 	}//end vatdirArt282SmesExemption()
@@ -398,7 +361,7 @@ final class VatBbvLedgerTailChecks implements CheckProvider, SeedsObjects {
 	 * @return bool
 	 */
 	private static function vatdirArt173ProRataDeduction(array $o): bool {
-		return (self::truthy($o, 'mixedUse') === false
+		return (TailCheckValues::truthy($o, 'mixedUse') === false
 			|| self::proRataConsistent($o));
 
 	}//end vatdirArt173ProRataDeduction()
@@ -414,7 +377,7 @@ final class VatBbvLedgerTailChecks implements CheckProvider, SeedsObjects {
 	 * @return bool
 	 */
 	private static function vatdirArt184AdjustmentDeductions(array $o): bool {
-		return (self::truthy($o, 'deductionAdjusted') === false
+		return (TailCheckValues::truthy($o, 'deductionAdjusted') === false
 			|| self::adjustmentConsistent($o));
 
 	}//end vatdirArt184AdjustmentDeductions()
@@ -615,9 +578,9 @@ final class VatBbvLedgerTailChecks implements CheckProvider, SeedsObjects {
 	 * @return bool
 	 */
 	private static function triangulationConditionsWith(array $o): bool {
-		$a = self::country((string)($o['sellerCountryCode'] ?? ''));
-		$b = self::country((string)($o['intermediaryCountryCode'] ?? ''));
-		$c = self::country((string)($o['finalCustomerCountryCode'] ?? ''));
+		$a = TailCheckValues::country((string)($o['sellerCountryCode'] ?? ''));
+		$b = TailCheckValues::country((string)($o['intermediaryCountryCode'] ?? ''));
+		$c = TailCheckValues::country((string)($o['finalCustomerCountryCode'] ?? ''));
 		if ($a === '' || $b === '' || $c === '') {
 			return false;
 		}
@@ -626,8 +589,8 @@ final class VatBbvLedgerTailChecks implements CheckProvider, SeedsObjects {
 			return false;
 		}
 
-		return self::truthy($o, 'directDelivery') === true
-			&& self::vatIdShapeOk((string)($o['finalCustomerVatId'] ?? ''));
+		return TailCheckValues::truthy($o, 'directDelivery') === true
+			&& TailCheckValues::vatIdShapeOk((string)($o['finalCustomerVatId'] ?? ''));
 
 	}//end triangulationConditionsMet()
 
@@ -640,7 +603,7 @@ final class VatBbvLedgerTailChecks implements CheckProvider, SeedsObjects {
 	 * @return bool
 	 */
 	private static function hasReverseChargeMention(array $o): bool {
-		if (self::truthy($o, 'reverseChargeMention') === true) {
+		if (TailCheckValues::truthy($o, 'reverseChargeMention') === true) {
 			return true;
 		}
 
@@ -661,8 +624,8 @@ final class VatBbvLedgerTailChecks implements CheckProvider, SeedsObjects {
 	 * @return bool
 	 */
 	private static function smeExemptionConsistent(array $o): bool {
-		if (self::numericPresent($o, 'annualTurnover') === false
-			|| self::numericPresent($o, 'smeThreshold') === false
+		if (TailCheckValues::numericPresent($o, 'annualTurnover') === false
+			|| TailCheckValues::numericPresent($o, 'smeThreshold') === false
 		) {
 			return false;
 		}
@@ -671,8 +634,8 @@ final class VatBbvLedgerTailChecks implements CheckProvider, SeedsObjects {
 			return false;
 		}
 
-		if (self::truthy($o, 'crossBorderSme') === true) {
-			return self::numericPresent($o, 'unionTurnover') === true
+		if (TailCheckValues::truthy($o, 'crossBorderSme') === true) {
+			return TailCheckValues::numericPresent($o, 'unionTurnover') === true
 				&& (float)$o['unionTurnover'] <= 100000.0;
 		}
 
@@ -689,9 +652,9 @@ final class VatBbvLedgerTailChecks implements CheckProvider, SeedsObjects {
 	 * @return bool
 	 */
 	private static function proRataConsistent(array $o): bool {
-		if (self::numericPresent($o, 'proRataPercent') === false
-			|| self::numericPresent($o, 'taxAmount') === false
-			|| self::numericPresent($o, 'deductibleVatAmount') === false
+		if (TailCheckValues::numericPresent($o, 'proRataPercent') === false
+			|| TailCheckValues::numericPresent($o, 'taxAmount') === false
+			|| TailCheckValues::numericPresent($o, 'deductibleVatAmount') === false
 		) {
 			return false;
 		}
@@ -702,7 +665,7 @@ final class VatBbvLedgerTailChecks implements CheckProvider, SeedsObjects {
 		}
 
 		$expected = ((float)$o['taxAmount']) * $pct / 100.0;
-		return self::centsEqual($expected, (float)$o['deductibleVatAmount']);
+		return TailCheckValues::centsEqual($expected, (float)$o['deductibleVatAmount']);
 	}//end proRataConsistent()
 
 	/**
@@ -715,12 +678,12 @@ final class VatBbvLedgerTailChecks implements CheckProvider, SeedsObjects {
 	 * @return bool
 	 */
 	private static function adjustmentConsistent(array $o): bool {
-		if (self::numericPresent($o, 'adjustmentAmount') === false) {
+		if (TailCheckValues::numericPresent($o, 'adjustmentAmount') === false) {
 			return false;
 		}
 
-		if (self::truthy($o, 'capitalGood') === true) {
-			return self::numericPresent($o, 'adjustmentPeriodYears') === true
+		if (TailCheckValues::truthy($o, 'capitalGood') === true) {
+			return TailCheckValues::numericPresent($o, 'adjustmentPeriodYears') === true
 				&& (float)$o['adjustmentPeriodYears'] > 0.0;
 		}
 
@@ -890,7 +853,7 @@ final class VatBbvLedgerTailChecks implements CheckProvider, SeedsObjects {
 		}
 
 		foreach ($parts as $p) {
-			if (self::normalise((string)$p) === self::normalise($code)) {
+			if (TailCheckValues::normalise((string)$p) === TailCheckValues::normalise($code)) {
 				return true;
 			}
 		}
@@ -942,7 +905,7 @@ final class VatBbvLedgerTailChecks implements CheckProvider, SeedsObjects {
 
 		$have = [];
 		foreach ($given as $p) {
-			$have[self::normalise((string)$p)] = true;
+			$have[TailCheckValues::normalise((string)$p)] = true;
 		}
 
 		foreach (self::BBV_PARAGRAPHS as $required) {
@@ -974,7 +937,7 @@ final class VatBbvLedgerTailChecks implements CheckProvider, SeedsObjects {
 		}
 
 		foreach (['overviewRevenueExpenses', 'balance', 'lawfulnessAccountability', 'auditorsStatement'] as $key) {
-			if (self::truthyValue($jr[$key] ?? null) === false) {
+			if (TailCheckValues::truthyValue($jr[$key] ?? null) === false) {
 				return false;
 			}
 		}
@@ -998,7 +961,7 @@ final class VatBbvLedgerTailChecks implements CheckProvider, SeedsObjects {
 		}
 
 		foreach ($assets as $a) {
-			if (is_array($a) === false || self::truthyValue($a['capitalised'] ?? null) === false) {
+			if (is_array($a) === false || TailCheckValues::truthyValue($a['capitalised'] ?? null) === false) {
 				return false;
 			}
 		}
@@ -1030,7 +993,7 @@ final class VatBbvLedgerTailChecks implements CheckProvider, SeedsObjects {
 				return false;
 			}
 
-			$basis = self::normalise((string)($a['valuationBasis'] ?? ''));
+			$basis = TailCheckValues::normalise((string)($a['valuationBasis'] ?? ''));
 			if (in_array($basis, ['acquisitioncost', 'productioncost', 'verkrijgingsprijs', 'vervaardigingsprijs'], true) === false) {
 				return false;
 			}
@@ -1073,100 +1036,4 @@ final class VatBbvLedgerTailChecks implements CheckProvider, SeedsObjects {
 	}//end taakveldenComplete()
 
 	// ===================== generic helpers =====================
-
-	/**
-	 * A truthy boolean flag under $key (true / 'true' / 1 / '1' / 'yes').
-	 *
-	 * @param array<string, mixed> $o The object.
-	 * @param string $key The field name.
-	 *
-	 * @return bool
-	 */
-	private static function truthy(array $o, string $key): bool {
-		return self::truthyValue($o[$key] ?? null);
-	}//end truthy()
-
-	/**
-	 * A value is truthy (true / 'true' / 1 / '1' / 'yes').
-	 *
-	 * @param mixed $v The value.
-	 *
-	 * @return bool
-	 */
-	private static function truthyValue($v): bool {
-		if (is_bool($v) === true) {
-			return $v;
-		}
-
-		return in_array(strtolower(trim((string)$v)), ['1', 'true', 'yes'], true);
-	}//end truthyValue()
-
-	/**
-	 * A numeric value is present under $key.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 * @param string $key The field name.
-	 *
-	 * @return bool
-	 */
-	private static function numericPresent(array $o, string $key): bool {
-		return array_key_exists($key, $o) === true && is_numeric($o[$key]) === true;
-	}//end numericPresent()
-
-	/**
-	 * Two monetary values are equal at cent precision (< 0.5 cent apart).
-	 *
-	 * @param float $a First value.
-	 * @param float $b Second value.
-	 *
-	 * @return bool
-	 */
-	private static function centsEqual(float $a, float $b): bool {
-		return abs(round($a, 2) - round($b, 2)) < 0.005;
-	}//end centsEqual()
-
-	/**
-	 * Normalise a code/label to a comparable form: lowercase, alphanumerics only
-	 * (drops spaces, hyphens, accents-as-punctuation).
-	 *
-	 * @param string $value The raw value.
-	 *
-	 * @return string
-	 */
-	private static function normalise(string $value): string {
-		return strtolower(preg_replace('/[^A-Za-z0-9]/', '', $value) ?? '');
-	}//end normalise()
-
-	/**
-	 * Normalise an ISO 3166-1 alpha-2 country code (uppercase, first two letters).
-	 *
-	 * @param string $value The raw country value.
-	 *
-	 * @return string
-	 */
-	private static function country(string $value): string {
-		return strtoupper(substr(preg_replace('/[^A-Za-z]/', '', $value) ?? '', 0, 2));
-	}//end country()
-
-	/**
-	 * A VAT identifier is well-formed (VIES shape): an EU country prefix followed by
-	 * at least two alphanumeric characters of the national body.
-	 *
-	 * @param string $vatId The VAT identifier.
-	 *
-	 * @return bool
-	 */
-	private static function vatIdShapeOk(string $vatId): bool {
-		$clean = strtoupper(preg_replace('/[^A-Za-z0-9]/', '', $vatId) ?? '');
-		if (strlen($clean) < 4) {
-			return false;
-		}
-
-		if (in_array(substr($clean, 0, 2), self::VAT_PREFIXES, true) === false) {
-			return false;
-		}
-
-		$body = substr($clean, 2);
-		return strlen($body) >= 2 && ctype_alnum($body) === true;
-	}//end vatIdShapeOk()
 }//end class

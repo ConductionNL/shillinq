@@ -47,6 +47,8 @@ register consumes OR's audit-trail-immutable and RBAC abstractions.
   `expense_claim`, or `expense_*`
 - **THEN** no such classes or declarations SHALL exist.
 
+@e2e exclude covered by tests/Unit/Scenario/NoParallelStorageScenariosTest.php::testNoExpenseMapperOrTableExists (phpunit)
+
 #### Scenario: GL entry materialises with cost-centre allocation
 
 - **GIVEN** T2 is live and an `ExpenseClaimEntry` `EXP-2026-0001` is
@@ -246,6 +248,8 @@ The `approvalState` field tracks the OR workflow's state.
   `expense_approval_*`, `approval_*`, `approver_*`
 - **THEN** no such classes or declarations SHALL exist.
 
+@e2e exclude covered by tests/Unit/Scenario/NoParallelStorageScenariosTest.php::testNoApprovalMapperOrTableExists (phpunit)
+
 ### REQ-EC-007: `ExpenseClaimEntry` SHALL declare a declarative draft → submitted → approved → posted → reimbursed lifecycle
 
 `ExpenseClaimEntry` MUST declare an `x-openregister-lifecycle` block
@@ -300,17 +304,23 @@ $file): bool` ships, ~30 LOC, cited in the implementation.
 - **WHEN** uploaded
 - **THEN** the `Receipt.photoUri` MUST be populated; validation passes.
 
+@e2e exclude covered by tests/Unit/Validation/PhotoValidatorTest.php::testTheSpecifiedUploadsPassOrFail (phpunit)
+
 #### Scenario: Non-image file is rejected
 
 - **GIVEN** a `.txt` file
 - **WHEN** attempted to be uploaded as a receipt
 - **THEN** validation MUST fail with a "unsupported file type" error.
 
+@e2e exclude covered by tests/Unit/Validation/PhotoValidatorTest.php::testTheSpecifiedUploadsPassOrFail (phpunit)
+
 #### Scenario: File exceeding 10 MB is rejected
 
 - **GIVEN** a 15 MB JPEG
 - **WHEN** uploaded
 - **THEN** validation MUST fail with a "file too large (max 10 MB)" error.
+
+@e2e exclude covered by tests/Unit/Validation/PhotoValidatorTest.php::testTheSpecifiedUploadsPassOrFail (phpunit)
 
 ### REQ-EC-009: Multi-currency conversion SHALL use rates from the multi-currency capability; stored in base EUR
 
@@ -532,6 +542,8 @@ claim within every limit SHALL go on without that step.
 - **GIVEN** a policy limit of EUR 150 per night for category hotel
 - **WHEN** an employee submits a claim with a EUR 210 hotel night
 - **THEN** the claim waits for approval and the line shows the EUR 150 limit
+
+@e2e exclude covered by tests/Unit/Lifecycle/Action/HoldClaimOverCategoryLimitActionTest.php::testAHotelNightOverTheLimitHoldsTheClaim (phpunit)
 
 #### Scenario: A claim within the limits goes on
 

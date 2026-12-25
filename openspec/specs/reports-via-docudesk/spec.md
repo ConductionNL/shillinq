@@ -26,6 +26,7 @@ ruling: "if we use docudesk as a leaf then we won't need PHPWord as a
 dependency" — PhpWord disappears, it is not re-declared).
 
 #### Scenario: Zero PhpOffice references in lib/
+@e2e exclude covered by tests/Unit/Scenario/SourceInvariantScenariosTest.php::testLibHasNoPhpOfficeReference (phpunit)
 
 - **GIVEN** the shillinq `lib/` tree after this change
 - **WHEN** `grep -rn "PhpOffice" lib/` is run
@@ -71,6 +72,7 @@ class, no composer/info.xml dependency on docudesk.
   carries no raw `Account` refs)
 
 #### Scenario: The rendered file's bytes come from docudesk's response
+@e2e exclude covered by tests/Unit/Reporting/AbstractDocumentReportGeneratorTest.php::testBuiltSectionReachesAdHocDataAndBytesAreVerbatim (phpunit)
 
 - **GIVEN** a fake `DocumentService::generateDocument()` returning
   `['content' => 'FAKE-PDF-BYTES']`
@@ -91,6 +93,7 @@ docudesk's `format: 'odf'` option value; `pdf` maps to `pdf` directly.
 to `['odt', 'pdf']`.
 
 #### Scenario: odt request maps to docudesk's odf format key
+@e2e exclude covered by tests/Unit/Reporting/AbstractDocumentReportGeneratorTest.php::testOdtMapsToDocudeskOdfFormat (phpunit)
 
 - **GIVEN** a fake `DocumentService::generateDocument()` that records the
   `$options['format']` it received
@@ -100,6 +103,7 @@ to `['odt', 'pdf']`.
   unchanged so existing download links/extensions keep working)
 
 #### Scenario: An unsupported format falls back to the first supported one
+@e2e exclude covered by tests/Unit/Reporting/AbstractDocumentReportGeneratorTest.php::testUnsupportedFormatFallsBackToFirstSupported (phpunit)
 
 - **GIVEN** a document generator
 - **WHEN** `generate($context, 'docx')` is called (no longer supported)
@@ -119,6 +123,7 @@ the `(namespace, category)` pair searched — the generator MUST NOT guess
 between templates that produce official financial/statutory documents.
 
 #### Scenario: Configured template UUID wins over discovery
+@e2e exclude covered by tests/Unit/Reporting/AbstractDocumentReportGeneratorTest.php::testConfiguredTemplateIdWinsOverDiscovery (phpunit)
 
 - **GIVEN** `IAppConfig` holds `documents_template_balance-sheet =
   "11111111-1111-1111-1111-111111111111"` and docudesk also has a discoverable
@@ -128,6 +133,7 @@ between templates that produce official financial/statutory documents.
   getTemplatesByNamespace()` is not consulted
 
 #### Scenario: Zero matching templates fails closed with a diagnostic
+@e2e exclude covered by tests/Unit/Reporting/AbstractDocumentReportGeneratorTest.php::testZeroMatchingTemplatesFailsClosed (phpunit)
 
 - **GIVEN** no `IAppConfig` override and no docudesk template with
   `namespace: shillinq, category: shillinq-balans`
@@ -136,6 +142,7 @@ between templates that produce official financial/statutory documents.
   `shillinq-balans`, and `DocumentService::generateDocument()` is never called
 
 #### Scenario: Multiple matching templates fails closed rather than guessing
+@e2e exclude covered by tests/Unit/Reporting/AbstractDocumentReportGeneratorTest.php::testMultipleMatchingTemplatesFailsClosed (phpunit)
 
 - **GIVEN** two docudesk templates both with `namespace: shillinq, category:
   shillinq-balans`

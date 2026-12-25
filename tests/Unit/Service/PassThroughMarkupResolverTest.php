@@ -85,6 +85,10 @@ final class PassThroughMarkupResolverTest extends TestCase {
 		$this->assertSame(0.01, $resolver->markup(rule: ['markupType' => 'percentage', 'markupValue' => 0.15], cost: 0.05));
 		$this->assertSame(2.5, $resolver->markup(rule: ['markupType' => 'fixedAmount', 'markupValue' => 2.499], cost: 1000.0));
 		$this->assertSame(0.0, $resolver->markup(rule: [], cost: 42.80));
+
+		// The spec's two rules: 15% on EUR 100 ends at 115.00, EUR 2.50 on a meal at cost + 2.50.
+		$this->assertSame(115.0, 100.0 + $resolver->markup(rule: ['markupType' => 'percentage', 'markupValue' => 0.15], cost: 100.0));
+		$this->assertSame(14.5, 12.0 + $resolver->markup(rule: ['markupType' => 'fixedAmount', 'markupValue' => 2.50], cost: 12.0));
 	}//end testAPercentageRuleGivesCostTimesTheRateAndAFixedRuleItsValue()
 
 	public function testTheLockedValuesNameTheRuleTheRateAndTheMarkup(): void {

@@ -28,14 +28,14 @@ class ObjectUpdatingEvent extends Event {
 	/**
 	 * Errors set by a rejecting hook.
 	 *
-	 * @var array<string,mixed>
+	 * @var array<array-key, mixed>
 	 */
 	private array $errors = [];
 
 	/**
 	 * Fields a hook adds to the object before it is persisted.
 	 *
-	 * @var array<string,mixed>
+	 * @var array<array-key, mixed>
 	 */
 	private array $modifiedData = [];
 
@@ -74,7 +74,7 @@ class ObjectUpdatingEvent extends Event {
 	/**
 	 * Record the rejection reason.
 	 *
-	 * @param array<string,mixed> $errors The rejection payload.
+	 * @param array<array-key, mixed> $errors The rejection payload.
 	 *
 	 * @return void
 	 */
@@ -86,7 +86,7 @@ class ObjectUpdatingEvent extends Event {
 	/**
 	 * Return the rejection reason.
 	 *
-	 * @return array<string,mixed>
+	 * @return array<array-key, mixed>
 	 */
 	public function getErrors(): array {
 		return $this->errors;
@@ -95,7 +95,7 @@ class ObjectUpdatingEvent extends Event {
 	/**
 	 * Record fields a hook adds to the object before it is persisted.
 	 *
-	 * @param array<string,mixed> $data The fields to merge.
+	 * @param array<array-key, mixed> $data The fields to merge.
 	 *
 	 * @return void
 	 */
@@ -107,7 +107,7 @@ class ObjectUpdatingEvent extends Event {
 	/**
 	 * Return the fields a hook adds to the object.
 	 *
-	 * @return array<string,mixed>
+	 * @return array<array-key, mixed>
 	 */
 	public function getModifiedData(): array {
 		return $this->modifiedData;

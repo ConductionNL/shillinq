@@ -126,6 +126,9 @@ class SettingsServiceFixedAssetLinkTest extends TestCase {
 			/** @var array<string,string> */
 			public array $assetUuids = [];
 
+			/** @var list<string> Every register named, by setRegister() or by a save target. */
+			public array $registers = [];
+
 			private string $schema = '';
 
 			public function __construct(
@@ -134,6 +137,7 @@ class SettingsServiceFixedAssetLinkTest extends TestCase {
 			}
 
 			public function setRegister(string $register): static {
+				$this->registers[] = $register;
 				return $this;
 			}
 
@@ -151,6 +155,7 @@ class SettingsServiceFixedAssetLinkTest extends TestCase {
 
 			public function saveObject(array $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multitenancy = true): object {
 				$register = $options->target->register;
+				$this->registers[] = (string)$register;
 				$schema = $options->target->schema;
 				if ($schema === 'DepreciationSchedule') {
 					$this->savedSchedules[] = $object;
@@ -253,6 +258,19 @@ class SettingsServiceFixedAssetLinkTest extends TestCase {
 		);
 
 	}//end testTheSeedReachesTheScheduleWritePath()
+
+	/**
+	 * Every lookup and every save of the demo seed goes to the app's register.
+	 *
+	 * @return void
+	 */
+	public function testTheSeedReadsAndWritesOnlyTheAppsRegister(): void {
+		$this->service()->seedFixedAssetsDemo(administrationId: 'adm-1');
+
+		$this->assertNotEmpty($this->objectService->registers);
+		$this->assertSame(['shillinq'], array_values(array_unique($this->objectService->registers)));
+
+	}//end testTheSeedReadsAndWritesOnlyTheAppsRegister()
 
 	/**
 	 * Every seeded schedule carries its asset's UUID in assetRef.

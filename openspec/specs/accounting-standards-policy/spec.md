@@ -14,11 +14,13 @@ EU + US bases of accounting: `ifrs`, `ifrs-eu`, `dutch-gaap`, `de-hgb`, `fr-pcg`
 `ifrs-sustainability`.
 
 #### Scenario: extended enum is accepted
+@e2e exclude covered by tests/Unit/Standards/AccountingStandardsPolicyScenariosTest.php::testExtendedEnumIsAccepted (phpunit)
 
 - **WHEN** a policy enables `de-hgb` and `us-gasb`
 - **THEN** the schema accepts both keys and the resolver ranks them like any other
 
 #### Scenario: digital-compliance keys are NOT bases of accounting
+@e2e exclude covered by tests/Unit/Standards/AccountingStandardsPolicyScenariosTest.php::testDigitalComplianceKeysAreNotBasesOfAccounting (phpunit)
 
 - **WHEN** an author tries to add `saf-t` or `vida` as a StandardsPolicy framework key
 - **THEN** it is rejected — those are ComplianceCatalogue obligations (additive facts), not ranked bases
@@ -30,11 +32,13 @@ section, enable the frameworks that apply to the administration and order them b
 precedence, persisted as a single `StandardsPolicy` object.
 
 #### Scenario: enable and rank
+@e2e exclude covered by tests/Unit/Standards/AccountingStandardsPolicyScenariosTest.php::testEnableRankAndReorderArePersisted (phpunit)
 
 - **WHEN** the administrator enables IFRS and Dutch GAAP and ranks IFRS above Dutch GAAP
 - **THEN** a `StandardsPolicy` object is saved with both frameworks `enabled: true` and IFRS at a lower (higher-priority) `precedence` than Dutch GAAP
 
 #### Scenario: reorder updates precedence
+@e2e exclude covered by tests/Unit/Standards/AccountingStandardsPolicyScenariosTest.php::testEnableRankAndReorderArePersisted (phpunit)
 
 - **WHEN** the administrator drags Dutch GAAP above IFRS
 - **THEN** the persisted `precedence` values reflect the new order
@@ -49,21 +53,25 @@ real posting/valuation paths (the `topic` argument is reserved for future
 per-topic applicability).
 
 #### Scenario: highest enabled wins
+@e2e exclude covered by tests/Unit/Service/StandardsPolicyServiceTest.php::testHighestPrecedenceEnabledWins (phpunit)
 
 - **WHEN** the policy is `[IFRS enabled precedence 1, Dutch GAAP enabled precedence 2]`
 - **THEN** `resolve("leases")` returns `"ifrs"`
 
 #### Scenario: reordering changes the winner
+@e2e exclude covered by tests/Unit/Service/StandardsPolicyServiceTest.php::testReorderingChangesWinner (phpunit)
 
 - **WHEN** the policy is `[Dutch GAAP enabled precedence 1, IFRS enabled precedence 2]`
 - **THEN** `resolve("leases")` returns `"dutch-gaap"`
 
 #### Scenario: disabled frameworks are ignored
+@e2e exclude covered by tests/Unit/Service/StandardsPolicyServiceTest.php::testDisabledFrameworksAreIgnored (phpunit)
 
 - **WHEN** the highest-precedence framework is `enabled: false`
 - **THEN** `resolve()` returns the next enabled framework by precedence
 
 #### Scenario: empty policy
+@e2e exclude covered by tests/Unit/Service/StandardsPolicyServiceTest.php::testEmptyPolicyResolvesToNull (phpunit)
 
 - **WHEN** no framework is enabled
 - **THEN** `resolve()` returns `null`
@@ -80,6 +88,7 @@ resolver) and SHALL expose query helpers for business logic (`applicableTo(count
 operates in — SHALL be derived from existing data, introducing no per-tenant schema.
 
 #### Scenario: catalogue is versioned and well-formed
+@e2e exclude covered by tests/Unit/Standards/ComplianceCatalogueTest.php::testCatalogueIsVersionedAndWellFormed (phpunit)
 
 - **WHEN** business logic reads the catalogue
 - **THEN** it returns a version string and entries each carrying `id`, `jurisdiction`, `type`, `standard`, `status` and `effectiveDate`, with unique ids
@@ -93,6 +102,8 @@ operates in — SHALL be derived from existing data, introducing no per-tenant s
 
 - **WHEN** `applicableTo("US")` is called
 - **THEN** only US entries are returned (EU-wide obligations do not leak in)
+
+@e2e exclude covered by tests/Unit/Standards/ComplianceCatalogueTest.php::testApplicableToNonEuExcludesEuWide (phpunit)
 
 ### Requirement: REQ-ASP-005 — Operative rule corpus (RuleCatalogue, static code)
 
@@ -111,6 +122,8 @@ machine-readable source for turning rules into specs/validations.
 - **WHEN** business logic calls `RuleCatalogue::byJurisdiction("NL")`
 - **THEN** it returns NL + EU-wide + global rules, with `machineCheckable()` a subset, all ids unique
 
+@e2e exclude covered by tests/Unit/Standards/RuleCatalogueTest.php::testJurisdictionResolution, ::testMachineCheckableSubset, ::testEveryRuleWellFormedAndIdsUnique (phpunit)
+
 ### Requirement: REQ-ASP-006 — Standards machinery defines behaviour, not navigation
 
 The rule corpus, the compliance catalogue and policy resolution SHALL be consumed
@@ -121,6 +134,7 @@ the existing apply/order settings screen (`StandardsPolicyEditor`, a per-tenant
 and is out of scope unless a report is explicitly required.
 
 #### Scenario: no navigation is added for reference data
+@e2e exclude covered by tests/Unit/Scenario/StandardsPolicySchemaScenariosTest.php::testNoNavigationIsAddedForReferenceData (phpunit)
 
 - **WHEN** the rule corpus or compliance catalogue is added or extended
 - **THEN** no new menu item or page is introduced — only static data + accessors consumed by behaviour

@@ -177,12 +177,14 @@ final class SigningDelegationPayloadTest extends TestCase {
 
 		$result = $this->svc->requestSignature(
 			['id' => 'acm-1', 'name' => 'ACM one', 'documentReference' => '/f/acm.pdf', 'pdfRef' => '/f/other.pdf'],
-			'ACMReport',
-			'acm-report',
-			'',
-			[['uid' => 'alice']],
-			'qualified',
-			'parallel'
+			[
+				'subjectSchema' => 'ACMReport',
+				'documentClass' => 'acm-report',
+				'documentReference' => '',
+				'signers' => [['uid' => 'alice']],
+				'signatureLevel' => 'qualified',
+				'signingMode' => 'parallel',
+			]
 		);
 
 		self::assertSame(['id' => 'acm-1', 'name' => 'ACM one', 'documentReference' => '/f/acm.pdf', 'pdfRef' => '/f/other.pdf', 'signingRequestRef' => 'req-1', 'signingStatus' => 'requested'], $result);
@@ -205,7 +207,7 @@ final class SigningDelegationPayloadTest extends TestCase {
 	 */
 	public function testExplicitDocumentReferenceAndIdFallbacks(): void {
 		$this->answerWith('req-2');
-		$this->svc->requestSignature(['_id' => 'x-2', 'title' => 'Title two', 'pdfRef' => '/p.pdf'], 'Doc', 'doc', '/explicit.pdf');
+		$this->svc->requestSignature(['_id' => 'x-2', 'title' => 'Title two', 'pdfRef' => '/p.pdf'], ['subjectSchema' => 'Doc', 'documentClass' => 'doc', 'documentReference' => '/explicit.pdf']);
 
 		self::assertSame('x-2', $this->dispatched->provenance->subjectId);
 		self::assertSame('Title two', $this->dispatched->subjectLabel);
@@ -226,7 +228,7 @@ final class SigningDelegationPayloadTest extends TestCase {
 	 */
 	public function testSignatureLevelsReachFilinqAsItsCodes(string $given, string $sent): void {
 		$this->answerWith('req-level');
-		$this->svc->requestSignature(['id' => 'lvl'], 'Doc', 'doc', '/d.pdf', [], $given);
+		$this->svc->requestSignature(['id' => 'lvl'], ['subjectSchema' => 'Doc', 'documentClass' => 'doc', 'documentReference' => '/d.pdf', 'signatureLevel' => $given]);
 		self::assertSame($sent, $this->dispatched->signatureLevel);
 	}
 
@@ -271,7 +273,7 @@ final class SigningDelegationPayloadTest extends TestCase {
 
 		$this->expectException(RuntimeException::class);
 		$this->expectExceptionMessage('docudesk did not handle the document signing request.');
-		$this->svc->requestSignature(['id' => 'acm-9'], 'ACMReport', 'acm-report');
+		$this->svc->requestSignature(['id' => 'acm-9'], ['subjectSchema' => 'ACMReport', 'documentClass' => 'acm-report']);
 	}
 
 	/**
@@ -282,7 +284,7 @@ final class SigningDelegationPayloadTest extends TestCase {
 
 		$this->expectException(RuntimeException::class);
 		$this->expectExceptionMessage('docudesk did not handle the document signing request.');
-		$this->svc->requestSignature(['id' => 'acm-8'], 'ACMReport', 'acm-report');
+		$this->svc->requestSignature(['id' => 'acm-8'], ['subjectSchema' => 'ACMReport', 'documentClass' => 'acm-report']);
 	}
 
 	/**
@@ -295,7 +297,7 @@ final class SigningDelegationPayloadTest extends TestCase {
 		);
 		$this->emitter->expects(self::never())->method('emitDocumentSigned');
 
-		$result = $this->svc->onSigningCallback(['id' => 'o-1', 'signingStatus' => 'requested'], 'expired', 'ref-1', subjectSchema: 'ACMReport');
+		$result = $this->svc->onSigningCallback(['id' => 'o-1', 'signingStatus' => 'requested'], ['outcome' => 'expired', 'signingRequestRef' => 'ref-1', 'subjectSchema' => 'ACMReport']);
 
 		self::assertSame(['id' => 'o-1', 'signingStatus' => 'expired', 'signingRequestRef' => 'ref-1'], $result);
 	}
@@ -313,15 +315,15 @@ final class SigningDelegationPayloadTest extends TestCase {
 
 		$this->svc->onSigningCallback(
 			['id' => 'o-2'],
-			'signed',
-			'ref-2',
-			null,
-			'qualified',
-			null,
-			function (array $object) use (&$order): void {
-				$order[] = 'consequence:' . $object['signingStatus'] . ':' . $object['signingLevel'];
-			},
-			'ACMReport'
+			[
+				'outcome' => 'signed',
+				'signingRequestRef' => 'ref-2',
+				'signingLevel' => 'qualified',
+				'consequenceCallback' => function (array $object) use (&$order): void {
+					$order[] = 'consequence:' . $object['signingStatus'] . ':' . $object['signingLevel'];
+				},
+				'subjectSchema' => 'ACMReport',
+			]
 		);
 
 		self::assertSame(['consequence:signed:qualified', 'emit'], $order);
@@ -333,7 +335,7 @@ final class SigningDelegationPayloadTest extends TestCase {
 	public function testSignedCallbackWithoutSchemaDoesNotEmit(): void {
 		$this->emitter->expects(self::never())->method('emitDocumentSigned');
 
-		$result = $this->svc->onSigningCallback(['id' => 'o-3'], 'signed', 'ref-3');
+		$result = $this->svc->onSigningCallback(['id' => 'o-3'], ['outcome' => 'signed', 'signingRequestRef' => 'ref-3']);
 
 		self::assertSame('signed', $result['signingStatus']);
 	}
@@ -346,6 +348,6 @@ final class SigningDelegationPayloadTest extends TestCase {
 		$this->emitter->expects(self::never())->method('emitDocumentSigned');
 
 		$object = ['id' => 'o-4', 'signingStatus' => 'signed'];
-		self::assertSame($object, $this->svc->onSigningCallback($object, 'signed', 'ref-4', subjectSchema: 'ACMReport'));
+		self::assertSame($object, $this->svc->onSigningCallback($object, ['outcome' => 'signed', 'signingRequestRef' => 'ref-4', 'subjectSchema' => 'ACMReport']));
 	}
 }

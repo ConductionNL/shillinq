@@ -248,12 +248,12 @@ class LoadSbrXbrlSeedsStep implements IRepairStep {
 		$slug = (string)($self['slug'] ?? '');
 
 		try {
-			if ($this->slugExists(objectService: $objectService, registerSlug: $registerSlug, schema: $schema, slug: $slug) === true) {
+			if ($this->slugExists(objectService: $objectService, target: ['register' => $registerSlug, 'schema' => $schema], slug: $slug) === true) {
 				return 'skipped';
 			}
 
 			$payload = $this->seedPayload(object: $object, slug: $slug);
-			$this->persistSeed(objectService: $objectService, registerSlug: $registerSlug, schema: $schema, payload: $payload);
+			$this->persistSeed(objectService: $objectService, target: ['register' => $registerSlug, 'schema' => $schema], payload: $payload);
 			return 'seeded';
 		} catch (\Throwable $e) {
 			$this->logger->warning('SBR/XBRL seed: failed to save record', ['schema' => $schema, 'slug' => $slug, 'exception' => $e->getMessage()]);
@@ -265,22 +265,21 @@ class LoadSbrXbrlSeedsStep implements IRepairStep {
 	 * Persist one seed object.
 	 *
 	 * @param object              $objectService OpenRegister's ObjectService.
-	 * @param string              $registerSlug  The register slug.
-	 * @param string              $schema        The schema slug.
+	 * @param array{register:string,schema:string} $target The register and schema slugs.
 	 * @param array<string,mixed> $payload       The object to persist.
 	 *
 	 * @return void
 	 *
 	 * @throws \Throwable When the save fails.
 	 */
-	private function persistSeed(object $objectService, string $registerSlug, string $schema, array $payload): void {
+	private function persistSeed(object $objectService, array $target, array $payload): void {
 		// Runs in the installer/repair context where no web user is
 		// authenticated ('Anonymous'). Bypass RBAC + multi-tenancy so the
 		// seed persists instead of throwing "User 'Anonymous' does not have
 		// permission to 'create'" — mirrors the OR ImportHandler fix.
 		$objectService->saveObject(
 			object: $payload,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $registerSlug, schema: $schema)),
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $target['register'], schema: $target['schema'])),
 			_rbac: false,
 			_multitenancy: false
 		);
@@ -290,18 +289,17 @@ class LoadSbrXbrlSeedsStep implements IRepairStep {
 	 * Whether an object with the slug already exists in the schema.
 	 *
 	 * @param object $objectService OpenRegister's ObjectService.
-	 * @param string $registerSlug  The register slug.
-	 * @param string $schema        The schema slug.
+	 * @param array{register:string,schema:string} $target The register and schema slugs.
 	 * @param string $slug          The object slug.
 	 *
 	 * @return bool
 	 *
 	 * @throws \Throwable When the lookup fails.
 	 */
-	private function slugExists(object $objectService, string $registerSlug, string $schema, string $slug): bool {
+	private function slugExists(object $objectService, array $target, string $slug): bool {
 		$existing = $objectService
-			->setRegister($registerSlug)
-			->setSchema($schema)
+			->setRegister($target['register'])
+			->setSchema($target['schema'])
 			->findAll(
 				[
 					'filters' => ['slug' => $slug],
@@ -336,6 +334,6 @@ class LoadSbrXbrlSeedsStep implements IRepairStep {
 	 * @return string The register slug.
 	 */
 	private function register(): string {
-		return RegisterSlug::of(config: $this->appConfig);
+		return RegisterSlug::fromConfig(config: $this->appConfig);
 	}//end register()
 }//end class

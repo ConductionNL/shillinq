@@ -245,7 +245,15 @@ class InitializeSettingsSeedFilesTest extends TestCase {
 	 */
 	private function runSeeder(string $seeder, bool $consultancy): void {
 		if ($consultancy === true) {
-			$this->invoke($seeder, $this->output, $this->untouchedObjectService(), 'shillinq', 'adm-1');
+			$this->invoke(
+				$seeder,
+				[
+					'output' => $this->output,
+					'objectService' => $this->untouchedObjectService(),
+					'registerSlug' => 'shillinq',
+					'administrationId' => 'adm-1',
+				]
+			);
 			return;
 		}
 

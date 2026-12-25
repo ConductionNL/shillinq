@@ -531,7 +531,7 @@ final class EInvoiceService implements EInvoiceServiceInterface {
 	 * @return string
 	 */
 	private function register(): string {
-		return RegisterSlug::of(config: $this->appConfig);
+		return RegisterSlug::fromConfig(config: $this->appConfig);
 	}//end register()
 
 	/**

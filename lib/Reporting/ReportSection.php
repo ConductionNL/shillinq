@@ -136,28 +136,28 @@ final class ReportSection {
 	/**
 	 * Append a financial amount table.
 	 *
-	 * @param string $labelHead Header for the label column.
-	 * @param string $amountHead Header for the amount column.
+	 * @param array{0: string, 1: string} $heads The headers of the label column and the amount column.
 	 * @param array<int, array{label: string, amount: float|int|null, bold?: bool}> $lines The body lines.
-	 * @param array{label: string, amount: float|int}|null $total Optional total row.
-	 * @param string $currency ISO-4217 currency for formatting, or '' for a plain count column.
+	 * @param array{total: array{label: string, amount: float|int}|null, currency: string} $footer The optional total
+	 *                                                                                            row and the ISO-4217
+	 *                                                                                            currency for
+	 *                                                                                            formatting, or '' for
+	 *                                                                                            a plain count column.
 	 *
 	 * @return self
 	 */
 	public function addAmountTable(
-		string $labelHead,
-		string $amountHead,
+		array $heads,
 		array $lines,
-		?array $total,
-		string $currency,
+		array $footer,
 	): self {
 		$this->blocks[] = [
 			'type' => 'amountTable',
-			'labelHead' => $labelHead,
-			'amountHead' => $amountHead,
+			'labelHead' => $heads[0],
+			'amountHead' => $heads[1],
 			'lines' => $lines,
-			'total' => $total,
-			'currency' => $currency,
+			'total' => $footer['total'],
+			'currency' => $footer['currency'],
 		];
 
 		return $this;

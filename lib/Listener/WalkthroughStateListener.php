@@ -81,15 +81,78 @@ class WalkthroughStateListener implements IEventListener {
 	 * @spec openspec/specs/apphost-adoption/spec.md#requirement-mechanical-boilerplate-served-by-apphost-generics
 	 */
 	public function handle(Event $event): void {
-		if (($event instanceof BeforeTemplateRenderedEvent) === false
-			|| $event->isLoggedIn() === false
-			|| $event->getResponse()->getApp() !== AppIdentity::APP_ID
-		) {
+		if ($this->isShillinqPage(event: $event) === false) {
 			return;
 		}
 
 		$this->initialState->provideLazyInitialState('walkthrough_preferences', fn (): ?array => $this->preferences());
+		$this->initialState->provideLazyInitialState('user_preferences', fn (): ?array => $this->userPreferences());
 	}//end handle()
+
+	/**
+	 * Whether the event renders shillinq's own page for a signed-in user.
+	 *
+	 * @param Event $event The event.
+	 *
+	 * @return bool True on shillinq's logged-in page.
+	 */
+	private function isShillinqPage(Event $event): bool {
+		return ($event instanceof BeforeTemplateRenderedEvent)
+			&& $event->isLoggedIn() === true
+			&& $event->getResponse()->getApp() === AppIdentity::APP_ID;
+	}//end isShillinqPage()
+
+	/**
+	 * One stored user value when its key is addressable by the endpoint and set.
+	 *
+	 * @param string $uid The user id.
+	 * @param string $key The stored key.
+	 *
+	 * @return string|null The value, or null when the key is not carried or empty.
+	 */
+	private function carriedValue(string $uid, string $key): ?string {
+		if (preg_match(pattern: '/^[a-z0-9-]{1,64}$/', subject: $key) !== 1) {
+			return null;
+		}
+
+		$value = $this->config->getUserValue(userId: $uid, appName: AppIdentity::APP_ID, key: $key, default: '');
+		if ($value === '') {
+			return null;
+		}
+
+		return $value;
+	}//end carriedValue()
+
+	/**
+	 * Every preference the signed-in user stored, in the shape nextcloud-vue reads from the page, or null.
+	 *
+	 * `{values: {<stored key>: <value>}}`, each key as `GET /api/preferences/{key}`
+	 * answers it (this app stores them without a prefix; only keys the endpoint can
+	 * address, lower case a-z, 0-9 and `-`, are carried); a key never set is absent,
+	 * which reads as `{value: null}`. `values` is always a JSON object, an empty one
+	 * too, since the library answers only from a carried object (saved views, list
+	 * columns).
+	 *
+	 * @return array{values: object}|null The carried preferences, or null with no user.
+	 *
+	 * @spec openspec/specs/apphost-adoption/spec.md#requirement-mechanical-boilerplate-served-by-apphost-generics
+	 */
+	public function userPreferences(): ?array {
+		$user = $this->userSession->getUser();
+		if ($user === null) {
+			return null;
+		}
+
+		$values = [];
+		foreach ($this->config->getUserKeys(userId: $user->getUID(), appName: AppIdentity::APP_ID) as $key) {
+			$value = $this->carriedValue(uid: $user->getUID(), key: $key);
+			if ($value !== null) {
+				$values[$key] = $value;
+			}
+		}
+
+		return ['values' => (object) $values];
+	}//end userPreferences()
 
 	/**
 	 * The two stored walkthrough preferences, `{seen, progress}`, or null with no user.

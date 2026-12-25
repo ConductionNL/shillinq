@@ -75,7 +75,7 @@
 						"sortable": true
 					}
 				],
-				"defaultSort": "nextDueDate",
+				"defaultSort": [{"field": "nextDueDate", "order": "asc"}],
 				"detailRoute": "PaymentPlanDetail",
 				"quickFilters": [
 					{

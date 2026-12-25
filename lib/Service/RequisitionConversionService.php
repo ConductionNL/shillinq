@@ -102,7 +102,10 @@ class RequisitionConversionService implements RequisitionConversionServiceInterf
 		$supplierId  = $this->preferredSupplierId(requisition: $requisition);
 		$poLines     = $this->purchaseOrderLines(lines: $this->requisitionLines(administrationId: $administrationId, requisitionId: $requisitionId));
 
-		$payload       = $this->purchaseOrderPayload(requisition: $requisition, requisitionId: $requisitionId, supplierId: $supplierId, poLines: $poLines);
+		$payload       = $this->purchaseOrderPayload(
+			requisition: ['row' => $requisition, 'id' => $requisitionId],
+			order: ['supplierId' => $supplierId, 'lines' => $poLines]
+		);
 		$purchaseOrder = $this->purchaseOrderService->createPurchaseOrder(administrationId: $administrationId, payload: $payload);
 
 		return $this->markConverted(requisition: $requisition, purchaseOrder: $purchaseOrder);
@@ -211,20 +214,20 @@ class RequisitionConversionService implements RequisitionConversionServiceInterf
 	/**
 	 * The purchase order payload, carrying a traceability link back to the requisition.
 	 *
-	 * @param array<string,mixed>       $requisition   The requisition.
-	 * @param string                    $requisitionId Requisition id.
-	 * @param string                    $supplierId    The preferred supplier.
-	 * @param list<array<string,mixed>> $poLines       The purchase order lines.
+	 * @param array{row: array, id: string}        $requisition The requisition and its id.
+	 * @param array{supplierId: string, lines: list} $order       The preferred supplier and the purchase order lines.
 	 *
 	 * @return array<string,mixed>
 	 */
-	private function purchaseOrderPayload(array $requisition, string $requisitionId, string $supplierId, array $poLines): array {
+	private function purchaseOrderPayload(array $requisition, array $order): array {
+		$row           = $requisition['row'];
+		$requisitionId = $requisition['id'];
 		return [
-			'supplierId' => $supplierId,
-			'costCenter' => (string)($requisition['programme'] ?? ''),
+			'supplierId' => $order['supplierId'],
+			'costCenter' => (string)($row['programme'] ?? ''),
 			'requisitionId' => $requisitionId,
-			'lines' => $poLines,
-			'notes' => 'Converted from requisition ' . ($requisition['requisitionNumber'] ?? $requisitionId),
+			'lines' => $order['lines'],
+			'notes' => 'Converted from requisition ' . ($row['requisitionNumber'] ?? $requisitionId),
 		];
 
 	}//end purchaseOrderPayload()

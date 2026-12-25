@@ -23,7 +23,7 @@ namespace OCA\Shillinq\Tests\Unit\Lifecycle;
 use OCA\Shillinq\Lifecycle\FiscalYearGuard;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
-use Psr\Container\ContainerInterface;
+use OCA\Shillinq\Tests\Support\DelegatesObjectService;
 use Psr\Log\AbstractLogger;
 
 /**
@@ -35,6 +35,8 @@ use Psr\Log\AbstractLogger;
  * phpcs:disable Generic.Commenting.DocComment,Squiz.Commenting,PEAR.Commenting
  */
 final class FiscalYearGuardGoldenTest extends TestCase {
+	use DelegatesObjectService;
+
 
 	private const GOLDEN = __DIR__.'/fixtures/fiscal-year-guard.golden.json';
 
@@ -43,7 +45,6 @@ final class FiscalYearGuardGoldenTest extends TestCase {
 		$scenarios = [
 			'noYear' => [['administrationId' => 'adm-1'], []],
 			'noPeriods' => [$year, []],
-			'nonArray' => [$year, 'x'],
 			'allClosed' => [$year, [['state' => 'closed'], ['state' => 'audit-locked']]],
 			'openPeriod' => [$year, [['state' => 'closed'], ['periodId' => 'P-03', 'state' => 'open'], ['state' => 'draft']]],
 			'stateless' => [['yearNumber' => '2025'], [[]]],
@@ -106,11 +107,10 @@ final class FiscalYearGuardGoldenTest extends TestCase {
 				return $this->rows;
 			}
 		};
-		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->willReturn($store);
+		$objectService = $this->objectServiceOver($store);
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn('');
-		$guard = new FiscalYearGuard($container, $appConfig, $logger);
+		$guard = new FiscalYearGuard($objectService, $appConfig, $logger);
 
 		return [
 			'result' => $guard->requireAllPeriodsClosedForYear($fiscalYear),

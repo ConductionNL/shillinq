@@ -146,9 +146,11 @@ class CashflowExportService implements CashflowExportServiceInterface {
 		return $this->renderer->renderPdf(
 			horizon: $horizon,
 			weeks: $this->weeksFor(horizonId: $horizonId),
-			scenario: null,
-			topCustomers: $this->topCustomersFor(horizonId: $horizonId),
-			recurringBreakdown: $this->recurringFor(administrationId: $administrationId)
+			overlays: [
+				'scenario'           => null,
+				'topCustomers'       => $this->topCustomersFor(horizonId: $horizonId),
+				'recurringBreakdown' => $this->recurringFor(administrationId: $administrationId),
+			]
 		);
 
 	}//end buildHorizonExport()

@@ -263,8 +263,7 @@ final class DepositReconciliationServiceTest extends TestCase {
 			paymentIntentId: 'pi_x',
 			outcome: DepositReconciliationService::OUTCOME_FAILED,
 			gateway: 'stripe',
-			errorCode: 'insufficient_funds',
-			errorMessage: 'Insufficient funds.',
+			error: ['code' => 'insufficient_funds', 'message' => 'Insufficient funds.'],
 		);
 
 		self::assertSame(DepositReconciliationService::RESULT_APPLIED, $result);

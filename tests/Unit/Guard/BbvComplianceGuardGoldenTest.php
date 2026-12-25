@@ -25,13 +25,16 @@ namespace OCA\Shillinq\Tests\Unit\Guard;
 use OCA\Shillinq\Guard\BbvComplianceGuard;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
-use Psr\Container\ContainerInterface;
+use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\Shillinq\Tests\Support\DelegatesObjectService;
 use Psr\Log\LoggerInterface;
 
 /**
  * Pins the exact queries, log messages, log context and fail-closed answers.
  */
 class BbvComplianceGuardGoldenTest extends TestCase {
+	use DelegatesObjectService;
+
 
 	/**
 	 * Recorded log calls as [level, message, context].
@@ -46,13 +49,6 @@ class BbvComplianceGuardGoldenTest extends TestCase {
 	 * @var array<int,array{0:string,1:string,2:array<string,mixed>}>
 	 */
 	private array $queries = [];
-
-	/**
-	 * Number of container lookups.
-	 *
-	 * @var int
-	 */
-	private int $containerCalls = 0;
 
 	/**
 	 * Build a guard whose ObjectService answers with $rows (or throws when $rows is a Throwable).
@@ -128,14 +124,7 @@ class BbvComplianceGuardGoldenTest extends TestCase {
 				return $this->rows;
 			}//end findAll()
 		};
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
-		$container->method('get')->willReturnCallback(
-			function (string $id) use ($service): object {
-				self::assertSame(expected: 'OCA\OpenRegister\Service\ObjectService', actual: $id);
-				$this->containerCalls++;
-				return $service;
-			}
-		);
+		$objectService = $this->objectServiceOver($service);
 		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default): string => (string)($config[$key] ?? $default)
@@ -155,7 +144,7 @@ class BbvComplianceGuardGoldenTest extends TestCase {
 			}
 		);
 
-		return new BbvComplianceGuard(container: $container, appConfig: $appConfig, logger: $logger);
+		return new BbvComplianceGuard(objectService: $objectService, appConfig: $appConfig, logger: $logger);
 	}//end guard()
 
 	/**
@@ -177,7 +166,7 @@ class BbvComplianceGuardGoldenTest extends TestCase {
 	public function testParagrafenWithoutYearRefusedWithoutLookup(): void {
 		$guard = $this->guard(rows: []);
 		self::assertFalse(condition: $guard->requireParagrafenCompleet(['administrationType' => 'municipality', 'administrationId' => 'g1']));
-		self::assertSame(expected: 0, actual: $this->containerCalls);
+		self::assertSame(expected: [], actual: $this->queries);
 		self::assertSame(
 			expected: [['info', 'BbvComplianceGuard: jaarrekening missing administrationId or boekjaar (REQ-BBV-007)', []]],
 			actual: $this->logs
@@ -382,7 +371,7 @@ class BbvComplianceGuardGoldenTest extends TestCase {
 	public function testLineWithoutAccountNumberRefusedWithoutLookup(): void {
 		$guard = $this->guard(rows: []);
 		self::assertFalse(condition: $guard->requireLineClassification(['administrationType' => 'municipality']));
-		self::assertSame(expected: 0, actual: $this->containerCalls);
+		self::assertSame(expected: [], actual: $this->queries);
 		self::assertSame(
 			expected: [['info', 'BbvComplianceGuard: cannot resolve account for GLLine classification (REQ-BBV-002)', ['accountNumber' => 'unknown']]],
 			actual: $this->logs

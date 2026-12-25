@@ -266,7 +266,7 @@ final class InventoryValuationReportEdgeTest extends TestCase {
 	public function testZeroLengthTurnoverWindow(): void {
 		$service = $this->service([self::receipt('mv-1', 10.0, 5.0)]);
 
-		$result = $service->turnover('adm-1', '2026-04-20', '2026-04-20', 'GT-10', 'WH-A');
+		$result = $service->turnover('adm-1', ['from' => '2026-04-20', 'to' => '2026-04-20'], 'GT-10', 'WH-A');
 
 		self::assertSame(50.0, $result['averageInventoryValue']);
 		self::assertSame(0.0, $result['cogs']);

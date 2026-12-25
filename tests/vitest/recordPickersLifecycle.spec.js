@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * Copyright (C) 2026 Conduction B.V.
  *
@@ -65,7 +65,7 @@ describe('BBVProgrammePicker', () => {
 		expect(requests).toEqual([
 			[
 				'/apps/openregister/api/objects/shillinq/BBVProgramme',
-				{ fiscalYear: year, status: 'active', limit: 500 },
+				{ fiscalYear: year, status: 'active', _limit: 500 },
 			],
 		])
 		expect(vm.loading).toBe(false)
@@ -81,12 +81,12 @@ describe('BBVProgrammePicker', () => {
 		expect(requests[0][1]).toEqual({
 			fiscalYear: 2027,
 			status: 'active',
-			limit: 500,
+			_limit: 500,
 		})
 		expect(requests[1][1]).toEqual({
 			fiscalYear: 2027,
 			status: 'active',
-			limit: 500,
+			_limit: 500,
 			administrationId: 'adm-1',
 		})
 	})

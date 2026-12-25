@@ -35,6 +35,8 @@ documented (mozard).
 - **WHEN** it is saved
 - **THEN** validation refuses it and names the missing basis
 
+@e2e exclude covered by tests/Unit/Listener/FeeScheduleValidationListenerTest.php::testAScheduleWithoutALegalBasisIsRefused (phpunit)
+
 ### Requirement: REQ-FPCR-002 A fee may differ per intake channel
 
 A `feeSchedule` entry SHALL carry `amounts`, a list of
@@ -110,6 +112,8 @@ Candidate C-intake-7, `should`, one driven passer (xxllnc-zaken).
 - **WHEN** the request is reported
 - **THEN** it reads as indeterminate, with no due and no overpayment, and never as open with nothing left to pay
 
+@e2e exclude covered by tests/Unit/Service/PaymentSettlementServiceTest.php::testARequestWithNoAmountIsIndeterminateAndNotZero (phpunit)
+
 #### Scenario: Settling without an amount is refused when there is nothing to fall back on
 
 
@@ -130,6 +134,7 @@ Candidate C-intake-38, `should`, one documented passer (atabix).
 Documented, never counted in a driven tally (D21).
 
 #### Scenario: A batch of subsidy payments goes to the provider
+@e2e exclude covered by tests/Unit/PaymentRun/PaymentRunProviderSubmissionTest.php::testABatchOfPaymentsGoesToTheProvider (phpunit)
 
 - **GIVEN** an approved run of 40 lines
 - **WHEN** an operator submits it to the configured provider
@@ -137,12 +142,14 @@ Documented, never counted in a driven tally (D21).
 - **AND** the run records the submission with its actor and time
 
 #### Scenario: A refused line is named
+@e2e exclude covered by tests/Unit/PaymentRun/PaymentRunProviderSubmissionTest.php::testARefusedLineIsNamed (phpunit)
 
 - **GIVEN** the same run with one line the provider refuses
 - **WHEN** the result is read back
 - **THEN** that line reports refused with the provider's reason, and the other 39 are unaffected
 
 #### Scenario: A run cannot be submitted twice
+@e2e exclude covered by tests/Unit/PaymentRun/PaymentRunProviderSubmissionTest.php::testARunCannotBeSubmittedTwice (phpunit)
 
 - **GIVEN** a run already submitted
 - **WHEN** an operator submits it again
@@ -175,6 +182,8 @@ one documented (easy-redmine).
 - **GIVEN** the same contract
 - **WHEN** one case is unlinked
 - **THEN** the total drops by that case's cost and the case itself is unchanged
+
+@e2e exclude covered by tests/Unit/Service/ContractCostRollupServiceTest.php::testUnlinkingDropsThatCasesCost and tests/Unit/Service/ContractCostRollupServiceTest.php::testUnlinkingLeavesTheCaseUntouched (phpunit)
 
 #### Scenario: A case nobody can price makes the total a floor, and says so
 
@@ -209,3 +218,5 @@ rebuilt here.
 - **GIVEN** a case naming a contract the reader has no access to
 - **WHEN** the case is opened
 - **THEN** the leaf returns not found and no contract fields are shown
+
+@e2e exclude covered by tests/Unit/Integration/ContractLeafProviderTest.php::testAContractTheReaderMayNotSeeIsNotFoundAndLeaksNothing (phpunit)

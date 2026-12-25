@@ -81,11 +81,6 @@ class InvoiceBatchService implements InvoiceBatchServiceInterface {
 	public const OUTCOME_FAILED = 'failed';
 
 	/**
-	 * The payment term when a customer carries none (the schema default).
-	 */
-	private const DEFAULT_TERM_DAYS = 30;
-
-	/**
 	 * The shape of a batch reference and an administration id.
 	 */
 	private const ID_PATTERN = '/^[A-Za-z0-9_.\-]{1,64}$/';
@@ -319,18 +314,15 @@ class InvoiceBatchService implements InvoiceBatchServiceInterface {
 	 *
 	 * @spec openspec/changes/sales-invoice-sending/specs/bookkeeping-accounts-receivable-core/spec.md#requirement-a-customer-carries-a-payment-term-and-a-delivery-method-req-sis-005
 	 */
-	public static function dueDateFor(array $charge, array $customer): string {
+	public function dueDateFor(array $charge, array $customer): string {
 		if ((string)($charge['dueDate'] ?? '') !== '') {
 			return (string)$charge['dueDate'];
 		}
 
-		$days = $customer['paymentTermDays'] ?? null;
-		if (is_numeric($days) === false || (int)$days < 0 || (int)$days > 365) {
-			$days = self::DEFAULT_TERM_DAYS;
-		}
+		$days = (new PaymentTerm(appConfig: $this->appConfig))->daysFor(own: ($customer['paymentTermDays'] ?? null));
 
 		return (new DateTimeImmutable((string)$charge['invoiceDate'] . 'T00:00:00Z'))
-			->modify('+' . (int)$days . ' days')
+			->modify('+' . $days . ' days')
 			->format('Y-m-d');
 	}//end dueDateFor()
 
@@ -360,7 +352,7 @@ class InvoiceBatchService implements InvoiceBatchServiceInterface {
 	 *
 	 * @spec openspec/changes/sales-invoice-sending/tasks.md#task-3.3
 	 */
-	public static function buildInvoice(array $batch, array $customer, string $number): array {
+	public function buildInvoice(array $batch, array $customer, string $number): array {
 		$charge = (array)$batch['charge'];
 		$lifecycleState = 'draft';
 		if (($batch['issue'] ?? false) === true) {
@@ -374,7 +366,7 @@ class InvoiceBatchService implements InvoiceBatchServiceInterface {
 				'periodId' => substr((string)$charge['invoiceDate'], 0, 7),
 				'customerId' => self::customerKey(customer: $customer),
 				'invoiceDate' => (string)$charge['invoiceDate'],
-				'dueDate' => self::dueDateFor(charge: $charge, customer: $customer),
+				'dueDate' => $this->dueDateFor(charge: $charge, customer: $customer),
 				'currency' => 'EUR',
 				'lifecycleState' => $lifecycleState,
 				'invoiceType' => 'standard',
@@ -397,7 +389,7 @@ class InvoiceBatchService implements InvoiceBatchServiceInterface {
 		$netCents = 0;
 		$perRate = [];
 		foreach ($lines as $line) {
-			$cents = Cents::of(amount: $line['netAmount']);
+			$cents = Cents::fromEuros(amount: $line['netAmount']);
 			$netCents += $cents;
 			$key = (string)$line['vatRate'];
 			$perRate[$key] = (($perRate[$key] ?? 0) + $cents);
@@ -429,9 +421,11 @@ class InvoiceBatchService implements InvoiceBatchServiceInterface {
 		if ($customer === null) {
 			return self::outcome(
 				customerId: $customerId,
-				invoiceId: '',
-				status: self::OUTCOME_SKIPPED,
-				reason: $this->l10n->t('The customer was not found in this administration.')
+				result: [
+					'invoiceId' => '',
+					'status' => self::OUTCOME_SKIPPED,
+					'reason' => $this->l10n->t('The customer was not found in this administration.'),
+				]
 			);
 		}
 
@@ -440,7 +434,10 @@ class InvoiceBatchService implements InvoiceBatchServiceInterface {
 		try {
 			$existing = $this->invoiceByNumber(administrationId: $administrationId, number: $number);
 			if ($existing !== null) {
-				return self::outcome(customerId: $customerId, invoiceId: $existing, status: self::OUTCOME_EXISTING, reason: '');
+				return self::outcome(
+					customerId: $customerId,
+					result: ['invoiceId' => $existing, 'status' => self::OUTCOME_EXISTING, 'reason' => '']
+				);
 			}
 
 			$invoiceId = $this->writeInvoice(batch: $batch, customer: $customer, number: $number);
@@ -448,13 +445,14 @@ class InvoiceBatchService implements InvoiceBatchServiceInterface {
 			$this->logger->warning('InvoiceBatchService: invoice not written', ['customerId' => $customerId, 'exception' => $e->getMessage()]);
 			return self::outcome(
 				customerId: $customerId,
-				invoiceId: '',
-				status: self::OUTCOME_FAILED,
-				reason: $this->l10n->t('The invoice could not be written.')
+				result: ['invoiceId' => '', 'status' => self::OUTCOME_FAILED, 'reason' => $this->l10n->t('The invoice could not be written.')]
 			);
 		}//end try
 
-		return self::outcome(customerId: $customerId, invoiceId: $invoiceId, status: self::OUTCOME_CREATED, reason: '');
+		return self::outcome(
+			customerId: $customerId,
+			result: ['invoiceId' => $invoiceId, 'status' => self::OUTCOME_CREATED, 'reason' => '']
+		);
 	}//end createOne()
 
 	/**
@@ -472,7 +470,7 @@ class InvoiceBatchService implements InvoiceBatchServiceInterface {
 	 */
 	private function writeInvoice(array $batch, array $customer, string $number): string {
 		$saved = $this->scoped(schema: 'ARInvoice')->saveObject(
-			self::buildInvoice(batch: $batch, customer: $customer, number: $number)
+			$this->buildInvoice(batch: $batch, customer: $customer, number: $number)
 		);
 		$invoiceId = ObjectIdentifier::resolve(saved: $saved);
 		if ($invoiceId === '') {
@@ -612,7 +610,7 @@ class InvoiceBatchService implements InvoiceBatchServiceInterface {
 		$quantity = $line['quantity'] ?? 1;
 		$price = $line['unitPrice'] ?? null;
 		$rate = $line['vatRate'] ?? 21;
-		self::assertLine(description: $description, quantity: $quantity, price: $price, rate: $rate);
+		self::assertLine(description: $description, figures: ['quantity' => $quantity, 'price' => $price, 'rate' => $rate]);
 
 		$category = 'Z';
 		if ((float)$rate > 0) {
@@ -635,10 +633,9 @@ class InvoiceBatchService implements InvoiceBatchServiceInterface {
 	 * Refuse a line without numbers, without a description or positive price
 	 * and quantity, or with a VAT rate outside 0-100.
 	 *
-	 * @param string $description The description.
-	 * @param mixed  $quantity    The quantity as given.
-	 * @param mixed  $price       The unit price as given.
-	 * @param mixed  $rate        The VAT rate as given.
+	 * @param string               $description The description.
+	 * @param array<string, mixed> $figures     The quantity ('quantity'), the unit price ('price') and the VAT
+	 *                                          rate ('rate'), each as given.
 	 *
 	 * @return void
 	 *
@@ -646,7 +643,10 @@ class InvoiceBatchService implements InvoiceBatchServiceInterface {
 	 *
 	 * @spec openspec/changes/sales-invoice-sending/tasks.md#task-3.3
 	 */
-	private static function assertLine(string $description, mixed $quantity, mixed $price, mixed $rate): void {
+	private static function assertLine(string $description, array $figures): void {
+		$quantity = $figures['quantity'];
+		$price    = $figures['price'];
+		$rate     = $figures['rate'];
 		if (is_numeric($quantity) === false || is_numeric($price) === false || is_numeric($rate) === false) {
 			throw new InvalidArgumentException('Every line needs a number for quantity, price and VAT rate.');
 		}
@@ -655,10 +655,22 @@ class InvoiceBatchService implements InvoiceBatchServiceInterface {
 			throw new InvalidArgumentException('Add at least one line with a description and a price.');
 		}
 
-		if ((float)$rate < 0 || (float)$rate > 100) {
+		self::assertRate(rate: (float)$rate);
+	}//end assertLine()
+
+	/**
+	 * Refuse a VAT rate outside 0 to 100 percent.
+	 *
+	 * @param float $rate The rate.
+	 *
+	 * @return void
+	 * @throws InvalidArgumentException When the rate is out of range.
+	 */
+	private static function assertRate(float $rate): void {
+		if ($rate < 0 || $rate > 100) {
 			throw new InvalidArgumentException('A VAT rate lies between 0 and 100 percent.');
 		}
-	}//end assertLine()
+	}//end assertRate()
 
 	/**
 	 * The ids of the invoices the batch holds, written now or before.
@@ -681,31 +693,37 @@ class InvoiceBatchService implements InvoiceBatchServiceInterface {
 	/**
 	 * One outcome row.
 	 *
-	 * @param string $customerId The customer.
-	 * @param string $invoiceId  The invoice, or ''.
-	 * @param string $status     created, existing, skipped or failed.
-	 * @param string $reason     Why, when nothing was written.
+	 * @param string                $customerId The customer.
+	 * @param array<string, string> $result     The invoice, or '' ('invoiceId'), created, existing, skipped or
+	 *                                          failed ('status') and why, when nothing was written ('reason').
 	 *
 	 * @return array{customerId: string, invoiceId: string, status: string, reason: string}
 	 */
-	private static function outcome(string $customerId, string $invoiceId, string $status, string $reason): array {
-		return ['customerId' => $customerId, 'invoiceId' => $invoiceId, 'status' => $status, 'reason' => $reason];
+	private static function outcome(string $customerId, array $result): array {
+		return [
+			'customerId' => $customerId,
+			'invoiceId' => (string)$result['invoiceId'],
+			'status' => (string)$result['status'],
+			'reason' => (string)$result['reason'],
+		];
 	}//end outcome()
 
 	/**
-	 * The customer key an invoice names: its customer code, else its object id.
+	 * The customer key an invoice names: the CustomerMaster's object id.
+	 *
+	 * ARInvoice.customerId has the uuid format, so the per-administration customer code is refused by OpenRegister.
 	 *
 	 * @param array<string, mixed> $customer The CustomerMaster.
 	 *
 	 * @return string
 	 */
 	private static function customerKey(array $customer): string {
-		$code = trim((string)($customer['customerId'] ?? ''));
-		if ($code !== '') {
-			return $code;
+		$id = trim((string)($customer['id'] ?? ''));
+		if ($id !== '') {
+			return $id;
 		}
 
-		return (string)($customer['id'] ?? '');
+		return (string)($customer['customerId'] ?? '');
 	}//end customerKey()
 
 	/**

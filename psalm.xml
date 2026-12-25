@@ -45,8 +45,8 @@
             lets psalm see that RegisterSlugResolution::isResolved() returns bool
             and that ->slug is readonly ?string.
         -->
-        <file name="vendor/conduction/hydra-gates/hydra-gates/contracts/ObjectServiceInterface.php" />
-        <file name="vendor/conduction/hydra-gates/hydra-gates/contracts/ObjectEntityInterface.php" />
+        <file name="tests/stubs/OpenRegister/Contract/ObjectServiceInterface.php" />
+        <file name="tests/stubs/OpenRegister/Contract/ObjectEntityInterface.php" />
         <file name="vendor/conduction/hydra-gates/hydra-gates/contracts/RegisterSlugResolution.php" />
         <file name="vendor/conduction/hydra-gates/hydra-gates/contracts/RegisterSlugResolverInterface.php" />
         <!--
@@ -71,6 +71,67 @@
             reason as above: psalm then checks the createAuditTrailEntry() call.
         -->
         <file name="tests/stubs/OpenRegister/Db/AuditTrailMapper.php" />
+        <file name="tests/stubs/OpenRegister/Kernel/Contracts/Value/AppImport.php" />
+        <file name="tests/stubs/OpenRegister/Kernel/Contracts/Value/ObjectSaveOptions.php" />
+        <file name="tests/stubs/OpenRegister/Kernel/Contracts/Value/ObjectPatch.php" />
+        <file name="tests/stubs/OpenRegister/Kernel/Contracts/Value/ObjectDeletion.php" />
+        <file name="tests/stubs/OpenRegister/Kernel/Contracts/Value/ObjectFindTarget.php" />
+        <file name="tests/stubs/OpenRegister/Kernel/Contracts/Value/SavePolicy.php" />
+        <file name="tests/stubs/OpenRegister/Kernel/Contracts/Value/SaveActor.php" />
+        <!-- Remaining OpenRegister analysis stubs (leaf, audit-trail, exception and kernel contracts). -->
+        <file name="tests/stubs/OpenRegister/AppHost/IMetricsProvider.php" />
+        <file name="tests/stubs/OpenRegister/AppHost/Observability/MetricSample.php" />
+        <file name="tests/stubs/OpenRegister/AppHost/Routes.php" />
+        <file name="tests/stubs/OpenRegister/BackgroundJob/ActorForwardedJob.php" />
+        <file name="tests/stubs/OpenRegister/Db/AuditTrail/NamedActor.php" />
+        <file name="tests/stubs/OpenRegister/Db/AuditTrail/ObjectAuditEvent.php" />
+        <file name="tests/stubs/OpenRegister/Db/AuditTrail/ObjectAuditEventOptions.php" />
+        <file name="tests/stubs/OpenRegister/Db/AuditTrail/RegisterAuditEvent.php" />
+        <file name="tests/stubs/OpenRegister/Db/ListQuery.php" />
+        <file name="tests/stubs/OpenRegister/Db/ObjectEntity.php" />
+        <file name="tests/stubs/OpenRegister/Db/Register.php" />
+        <file name="tests/stubs/OpenRegister/Db/RegisterMapper.php" />
+        <file name="tests/stubs/OpenRegister/Dto/DeepLinkRegistration.php" />
+        <file name="tests/stubs/OpenRegister/Event/DeepLinkRegistrationEvent.php" />
+        <file name="tests/stubs/OpenRegister/Event/ObjectCreatedEvent.php" />
+        <file name="tests/stubs/OpenRegister/Event/ObjectCreatingEvent.php" />
+        <file name="tests/stubs/OpenRegister/Event/ObjectDeletedEvent.php" />
+        <file name="tests/stubs/OpenRegister/Event/ObjectTransitionedEvent.php" />
+        <file name="tests/stubs/OpenRegister/Event/ObjectUpdatedEvent.php" />
+        <file name="tests/stubs/OpenRegister/Event/ObjectUpdatingEvent.php" />
+        <file name="tests/stubs/OpenRegister/Event/TaskSequenceCompletedEvent.php" />
+        <file name="tests/stubs/OpenRegister/Event/TaskSequenceRejectedEvent.php" />
+        <file name="tests/stubs/OpenRegister/Exception/HookStoppedException.php" />
+        <file name="tests/stubs/OpenRegister/Exception/NotAuthorizedException.php" />
+        <file name="tests/stubs/OpenRegister/Kernel/Contracts/ObjectRef.php" />
+        <file name="tests/stubs/OpenRegister/Kernel/Contracts/RegisterInterface.php" />
+        <file name="tests/stubs/OpenRegister/Kernel/Contracts/RegisterSchemaRef.php" />
+        <file name="tests/stubs/OpenRegister/Kernel/Contracts/SchemaInterface.php" />
+        <file name="tests/stubs/OpenRegister/Kernel/Contracts/Value/BulkBatchDefaults.php" />
+        <file name="tests/stubs/OpenRegister/Kernel/Contracts/Value/BulkSaveOptions.php" />
+        <file name="tests/stubs/OpenRegister/Kernel/Contracts/Value/LockRequest.php" />
+        <file name="tests/stubs/OpenRegister/Kernel/Contracts/Value/LockRunStep.php" />
+        <file name="tests/stubs/OpenRegister/Kernel/Contracts/Value/ObjectValidationVerdict.php" />
+        <file name="tests/stubs/OpenRegister/Kernel/Contracts/Value/UnlockRequest.php" />
+        <file name="tests/stubs/OpenRegister/Lifecycle/ContextLifecycleActionInterface.php" />
+        <file name="tests/stubs/OpenRegister/Lifecycle/GuardResult.php" />
+        <file name="tests/stubs/OpenRegister/Lifecycle/LifecycleActionContext.php" />
+        <file name="tests/stubs/OpenRegister/Lifecycle/LifecycleActionInterface.php" />
+        <file name="tests/stubs/OpenRegister/Lifecycle/LifecycleGuardInterface.php" />
+        <file name="tests/stubs/OpenRegister/Mcp/IMcpToolProvider.php" />
+        <file name="tests/stubs/OpenRegister/Notifications/Service/Notification/RecipientResolverInterface.php" />
+        <file name="tests/stubs/OpenRegister/Search/Service/Aggregation/AggregationQuery.php" />
+        <file name="tests/stubs/OpenRegister/Service/DeepLinkRegistryServiceInterface.php" />
+        <file name="tests/stubs/OpenRegister/Service/Deferral/DeferredListenerContext.php" />
+        <file name="tests/stubs/OpenRegister/Service/Deferral/ListenerDeferralService.php" />
+        <file name="tests/stubs/OpenRegister/Service/Integration/DeclaresListExtraKeys.php" />
+        <file name="tests/stubs/OpenRegister/Service/Integration/LeafAvailability.php" />
+        <file name="tests/stubs/OpenRegister/Service/Integration/LeafIdentity.php" />
+        <file name="tests/stubs/OpenRegister/Service/Integration/LeafRendering.php" />
+        <file name="tests/stubs/OpenRegister/Service/Integration/RefIntegrationProvider.php" />
+        <file name="tests/stubs/OpenRegister/Service/Lifecycle/TransitionActor.php" />
+        <file name="tests/stubs/OpenRegister/Service/Lifecycle/TransitionMove.php" />
+        <file name="tests/stubs/OpenRegister/Service/OrganisationService.php" />
         <!-- find()'s options value object (InvoiceSourceReferenceListener reads pipelinq by register and schema). -->
         <file name="tests/stubs/OpenRegister/Kernel/Contracts/Value/ObjectFindOptions.php" />
         <!--

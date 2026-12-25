@@ -132,7 +132,7 @@ class MilestoneTemplateService implements MilestoneTemplateServiceInterface {
 		$index = 0;
 		foreach (($template['milestones'] ?? []) as $row) {
 			$index++;
-			$milestones[] = self::plannedMilestone(row: $row, index: $index, start: $start, end: $end);
+			$milestones[] = self::plannedMilestone(row: $row, index: $index, term: ['start' => $start, 'end' => $end]);
 		}
 
 		return $milestones;
@@ -167,16 +167,17 @@ class MilestoneTemplateService implements MilestoneTemplateServiceInterface {
 	/**
 	 * One planned milestone, dated at its fraction of the term and clamped to the term end.
 	 *
-	 * @param array<string, mixed> $row   The template milestone.
-	 * @param int                  $index The milestone's 1-based position.
-	 * @param int                  $start The term start timestamp.
-	 * @param int                  $end   The term end timestamp.
+	 * @param array<string, mixed>     $row   The template milestone.
+	 * @param int                      $index The milestone's 1-based position.
+	 * @param array{start: int, end: int} $term  The term start and end timestamps.
 	 *
 	 * @return array<string, mixed>
 	 *
 	 * @spec openspec/changes/bookkeeping-tenderned-integratie/tasks.md#task-3
 	 */
-	private static function plannedMilestone(array $row, int $index, int $start, int $end): array {
+	private static function plannedMilestone(array $row, int $index, array $term): array {
+		$start = $term['start'];
+		$end = $term['end'];
 		$termSeconds = ($end - $start);
 		$fraction = (float)($row['fractionOfTerm'] ?? 0.0);
 		$fraction = max(0.0, min(1.0, $fraction));

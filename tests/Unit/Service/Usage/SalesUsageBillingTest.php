@@ -27,6 +27,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Service\Usage;
 
 use OCA\Shillinq\Service\BillableRateService;
+use OCA\Shillinq\Tests\Support\BacksObjectService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCA\Shillinq\Tests\Unit\Service\Support\SeededVatTariffs;
 use DomainException;
@@ -61,6 +62,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
  * REQ-USB-001 and REQ-USB-002.
  */
 class SalesUsageBillingTest extends TestCase {
+	use BacksObjectService;
+
 	use SeededVatTariffs;
 
 
@@ -355,8 +358,8 @@ class SalesUsageBillingTest extends TestCase {
 		return new InvoiceGenerationService(
 			$appConfig,
 			$logger,
-			new RateCardResolver($container, $appConfig, $logger),
-			new RetainerResolver($container, $appConfig, $logger),
+			new RateCardResolver($this->objectServiceBackedBy($container), $appConfig, $logger),
+			new RetainerResolver($this->objectServiceBackedBy($container), $appConfig, $logger),
 			new BillingModelEngine(),
 			new InvoiceDeduplicationService($container, $appConfig, $logger),
 			$this->seededVat(),

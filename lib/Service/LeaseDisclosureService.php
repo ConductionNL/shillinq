@@ -277,24 +277,35 @@ class LeaseDisclosureService implements LeaseDisclosureServiceInterface {
 			->findAll(['filters' => ['administrationId' => $administrationId, 'fiscalPeriod' => $fiscalPeriod]]);
 
 		foreach ($rows as $row) {
-			if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
-				$row = $row->jsonSerialize();
-			}
-
-			if (is_array($row) === false
-				|| (string)($row['administrationId'] ?? '') !== $administrationId
-				|| (string)($row['fiscalPeriod'] ?? '') !== $fiscalPeriod
-			) {
-				continue;
-			}
-
-			$id = (string)($row['@self']['id'] ?? ($row['id'] ?? ''));
+			$id = $this->matchingRowId(row: $row, administrationId: $administrationId, fiscalPeriod: $fiscalPeriod);
 			if ($id !== '') {
 				return $id;
 			}
 		}
 
 		return null;
+	}//end storedTableId()
+
+	/**
+	 * The id of a stored row when it belongs to the administration and period, else an empty string.
+	 *
+	 * @param mixed  $row              A row as the object service returned it.
+	 * @param string $administrationId The administration.
+	 * @param string $fiscalPeriod     The period label.
+	 *
+	 * @return string
+	 */
+	private function matchingRowId(mixed $row, string $administrationId, string $fiscalPeriod): string {
+		if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
+			$row = $row->jsonSerialize();
+		}
+
+		$owner = [(string)($row['administrationId'] ?? ''), (string)($row['fiscalPeriod'] ?? '')];
+		if (is_array($row) === false || $owner !== [$administrationId, $fiscalPeriod]) {
+			return '';
+		}
+
+		return (string)($row['@self']['id'] ?? ($row['id'] ?? ''));
 	}//end storedTableId()
 
 	/**
@@ -378,7 +389,10 @@ class LeaseDisclosureService implements LeaseDisclosureServiceInterface {
 			return $acc;
 		}
 
-		return $this->accumulateCapitalised(acc: $acc, lease: $lease, class: $class, rows: $rows);
+		return $this->accumulateCapitalised(
+			acc: $acc,
+			capitalised: ['lease' => $lease, 'class' => $class, 'rows' => $rows]
+		);
 	}//end accumulateLease()
 
 	/**
@@ -423,15 +437,16 @@ class LeaseDisclosureService implements LeaseDisclosureServiceInterface {
 	 * Fold a capitalised lease's amortization schedule into the aggregate.
 	 *
 	 * @param array<string,mixed> $acc The running aggregate.
-	 * @param array<string,mixed> $lease One LeaseContract array.
-	 * @param string $class The resolved asset class.
-	 * @param array<int,array<string,float|int>> $rows The amortization schedule.
+	 * @param array{lease: array, class: string, rows: array} $capitalised The LeaseContract, its asset class and its amortization schedule.
 	 *
 	 * @return array<string,mixed> The updated aggregate.
 	 *
 	 * @spec openspec/specs/bookkeeping-lease-disclosures/spec.md
 	 */
-	private function accumulateCapitalised(array $acc, array $lease, string $class, array $rows): array {
+	private function accumulateCapitalised(array $acc, array $capitalised): array {
+		$lease = $capitalised['lease'];
+		$class = $capitalised['class'];
+		$rows  = $capitalised['rows'];
 		$opening = $rows[0];
 		// Closing RoU = closing of the final row (period-end snapshot).
 		$closingRou = (float)$rows[(count($rows) - 1)]['closingRouAsset'];
@@ -916,6 +931,6 @@ class LeaseDisclosureService implements LeaseDisclosureServiceInterface {
 	 * @return string The register slug.
 	 */
 	private function register(): string {
-		return RegisterSlug::of(config: $this->appConfig);
+		return RegisterSlug::fromConfig(config: $this->appConfig);
 	}//end register()
 }//end class

@@ -34,8 +34,7 @@ returning "No such file or directory"; not a browser flow.
 - **WHEN** each moved file's `namespace` declaration is read
 - **THEN** it reads `namespace OCA\Shillinq\BackgroundJob;`
 
-via `BackgroundJobRegistrationContractTest`, a PHPUnit-level static check,
-not a browser flow.
+@e2e exclude covered by tests/Unit/AppInfo/BackgroundJobRegistrationContractTest.php::testEveryClassInTheJobDirectoryCarriesTheBackgroundJobNamespace (phpunit)
 
 ### Requirement: REQ-002: Every `info.xml`-declared background job SHALL resolve to a real class
 
@@ -51,7 +50,7 @@ simply never executes, silently, forever.
 - **WHEN** `class_exists($fqcn)` is checked for every declared `<job>` entry
 - **THEN** every entry returns `true`
 
-@e2e background-job-consolidation::registration-contract
+@e2e exclude covered by tests/Unit/AppInfo/BackgroundJobRegistrationContractTest.php::testEveryDeclaredBackgroundJobFqcnResolvesToARealClass (phpunit)
 
 #### Scenario: A stale FQCN is caught, not silently ignored
 
@@ -62,7 +61,7 @@ simply never executes, silently, forever.
 - **THEN** `testEveryDeclaredBackgroundJobFqcnResolvesToARealClass` fails,
   naming the stale FQCN in its failure message
 
-@e2e background-job-consolidation::registration-contract
+@e2e exclude covered by tests/Unit/AppInfo/BackgroundJobRegistrationContractTest.php::testEveryDeclaredBackgroundJobFqcnResolvesToARealClass (phpunit)
 
 ### Requirement: REQ-003: Every declared background job SHALL extend `TimedJob` or `QueuedJob`
 
@@ -80,7 +79,7 @@ defence.
 - **THEN** it extends `OCP\BackgroundJob\TimedJob` or
   `OCP\BackgroundJob\QueuedJob`
 
-@e2e background-job-consolidation::registration-contract
+@e2e exclude covered by tests/Unit/AppInfo/BackgroundJobRegistrationContractTest.php::testEveryDeclaredBackgroundJobExtendsTimedOrQueuedJob (phpunit)
 
 ### Requirement: REQ-004: No consumer SHALL reference a moved class by its old FQCN
 

@@ -98,7 +98,7 @@ class AppointmentConfirmationService implements AppointmentConfirmationServiceIn
 	 * @return string
 	 */
 	private function getRegisterSlug(): string {
-		return RegisterSlug::of(config: $this->appConfig);
+		return RegisterSlug::fromConfig(config: $this->appConfig);
 	}//end getRegisterSlug()
 
 	/**
@@ -198,9 +198,7 @@ class AppointmentConfirmationService implements AppointmentConfirmationServiceIn
 
 		$token = $this->findActiveTokenForAppointment(
 			objectService: $objectService,
-			register: $register,
-			appointmentId: $appointmentId,
-			rawToken: $rawToken
+			lookup: ['register' => $register, 'appointmentId' => $appointmentId, 'rawToken' => $rawToken]
 		);
 		if ($token === null) {
 			return ['valid' => false, 'reason' => 'invalid', 'appointment' => $appointment, 'token' => null];
@@ -521,18 +519,14 @@ class AppointmentConfirmationService implements AppointmentConfirmationServiceIn
 	 * Find the active token for an appointment whose stored hash matches the raw token.
 	 *
 	 * @param object $objectService The OR ObjectService.
-	 * @param string $register The register slug.
-	 * @param string $appointmentId The appointment id.
-	 * @param string $rawToken The submitted raw token.
+	 * @param array{register: string, appointmentId: string, rawToken: string} $lookup The register slug, the appointment id and the submitted raw token.
 	 *
 	 * @return array<string,mixed>|null
 	 */
-	private function findActiveTokenForAppointment(
-		object $objectService,
-		string $register,
-		string $appointmentId,
-		string $rawToken,
-	): ?array {
+	private function findActiveTokenForAppointment(object $objectService, array $lookup): ?array {
+		$register      = $lookup['register'];
+		$appointmentId = $lookup['appointmentId'];
+		$rawToken      = $lookup['rawToken'];
 		try {
 			$tokens = ObjectRows::all(rows: $objectService
 				->setRegister($register)

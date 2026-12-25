@@ -25,6 +25,7 @@ namespace OCA\Shillinq\Tests\Unit\Service\Dunning;
 use OCA\Shillinq\Service\Dunning\CreditScoreFetchAdapterInterface;
 use OCA\Shillinq\Service\Dunning\CreditScoreService;
 use OCA\Shillinq\Tests\Unit\Service\InMemoryObjectService;
+use OCA\Shillinq\Tests\Support\BacksObjectService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -40,6 +41,8 @@ require_once __DIR__ . '/../InMemoryObjectService.php';
  * @uses \OCA\Shillinq\Support\RegisterSlug
  */
 class CreditScoreServiceFreshnessTest extends TestCase {
+	use BacksObjectService;
+
 
 	/**
 	 * A service over an in-memory object store, an empty register setting and a fetch adapter.
@@ -62,7 +65,7 @@ class CreditScoreServiceFreshnessTest extends TestCase {
 			}
 		);
 
-		return new CreditScoreService(container: $container, appConfig: $appConfig, logger: new NullLogger(), fetch: $fetch);
+		return new CreditScoreService(objectService: $this->objectServiceBackedBy($container), appConfig: $appConfig, logger: new NullLogger(), fetch: $fetch);
 	}//end service()
 
 	/**
@@ -178,7 +181,7 @@ class CreditScoreServiceFreshnessTest extends TestCase {
 			}
 		);
 		$snapshot = ['score' => 7.5, 'scoreDate' => '2026-12-01'];
-		$service = new CreditScoreService(container: $container, appConfig: $appConfig, logger: $logger, fetch: $this->fetchOnce(answer: $snapshot));
+		$service = new CreditScoreService(objectService: $this->objectServiceBackedBy($container), appConfig: $appConfig, logger: $logger, fetch: $this->fetchOnce(answer: $snapshot));
 
 		$score = $service->getOrRefresh(administrationId: 'adm-1', customerId: 'klant-1', provider: 'GRAYDON');
 

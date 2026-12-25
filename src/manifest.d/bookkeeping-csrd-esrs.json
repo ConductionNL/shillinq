@@ -60,7 +60,7 @@
 					{"key": "thresholdFinancial", "label": "Financial threshold", "sortable": true},
 					{"key": "state", "label": "State", "sortable": true}
 				],
-				"defaultSort": "reportingPeriod",
+				"defaultSort": [{"field": "reportingPeriod", "order": "asc"}],
 				"detailRoute": "MaterialityAssessmentDetail"
 			}
 		},
@@ -200,7 +200,7 @@
 					{"key": "valueSource", "label": "Source", "sortable": true},
 					{"key": "status", "label": "Status", "sortable": true}
 				],
-				"defaultSort": "esrsDataPointId",
+				"defaultSort": [{"field": "esrsDataPointId", "order": "asc"}],
 				"detailRoute": "EsrsDataPointDetail"
 			}
 		},
@@ -354,7 +354,7 @@
 					{"key": "baseYear", "label": "Base year", "sortable": true},
 					{"key": "state", "label": "State", "sortable": true}
 				],
-				"defaultSort": "period",
+				"defaultSort": [{"field": "period", "order": "asc"}],
 				"detailRoute": "GhgInventoryDetail"
 			}
 		},
@@ -475,7 +475,7 @@
 					{"key": "engagementStatus", "label": "Engagement", "sortable": true},
 					{"key": "dataQualityScore", "label": "Data quality", "sortable": true}
 				],
-				"defaultSort": "counterpartyName",
+				"defaultSort": [{"field": "counterpartyName", "order": "asc"}],
 				"detailRoute": "ValueChainActorDetail"
 			}
 		},
@@ -600,7 +600,7 @@
 					{"key": "opinionDate", "label": "Opinion date", "sortable": true},
 					{"key": "state", "label": "State", "sortable": true}
 				],
-				"defaultSort": "period",
+				"defaultSort": [{"field": "period", "order": "asc"}],
 				"detailRoute": "AssuranceEngagementDetail"
 			}
 		},

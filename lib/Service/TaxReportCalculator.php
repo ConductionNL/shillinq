@@ -68,7 +68,7 @@ class TaxReportCalculator {
 	 * @spec openspec/changes/bookkeeping-vpb-corporate-tax/tasks.md#task-8
 	 */
 	public function toCents(mixed $amount): int {
-		return Cents::of(amount: $amount);
+		return Cents::fromEuros(amount: $amount);
 	}//end toCents()
 
 	/**

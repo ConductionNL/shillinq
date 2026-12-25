@@ -95,6 +95,7 @@
 						"gridHeight": 7
 					}
 				],
+				"lifecycleActions": true,
 				"indexRoute": "InventoryValuation",
 				"sidebarProps": {
 					"tabs": [

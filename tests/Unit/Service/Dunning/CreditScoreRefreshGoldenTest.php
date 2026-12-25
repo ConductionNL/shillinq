@@ -22,6 +22,7 @@ namespace OCA\Shillinq\Tests\Unit\Service\Dunning;
 
 use OCA\Shillinq\Service\Dunning\CreditScoreFetchAdapterInterface;
 use OCA\Shillinq\Service\Dunning\CreditScoreService;
+use OCA\Shillinq\Tests\Support\BacksObjectService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -31,6 +32,8 @@ use Psr\Log\LoggerInterface;
  * Pins the queries, fetches, saves, log lines and results of every path.
  */
 final class CreditScoreRefreshGoldenTest extends TestCase {
+	use BacksObjectService;
+
 
 	/**
 	 * Recorded events in order.
@@ -106,7 +109,7 @@ final class CreditScoreRefreshGoldenTest extends TestCase {
 			}
 		};
 
-		return new CreditScoreService($container, $config, $logger, $fetch);
+		return new CreditScoreService($this->objectServiceBackedBy($container), $config, $logger, $fetch);
 
 	}//end service()
 

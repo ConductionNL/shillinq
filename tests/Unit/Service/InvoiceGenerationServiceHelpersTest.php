@@ -32,6 +32,7 @@ use OCA\Shillinq\Service\Usage\BilledReadings;
 use OCA\Shillinq\Service\UsageRatingCalculator;
 use OCA\Shillinq\Service\VATCalculationService;
 use OCA\Shillinq\Service\RegisterLocation;
+use OCA\Shillinq\Tests\Support\BacksObjectService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
@@ -54,6 +55,8 @@ use RuntimeException;
  */
 // phpcs:disable CustomSniffs.Functions.NamedParameters
 final class InvoiceGenerationServiceHelpersTest extends TestCase {
+	use BacksObjectService;
+
 
 	/**
 	 * Build the service over a store whose every call throws.
@@ -72,8 +75,8 @@ final class InvoiceGenerationServiceHelpersTest extends TestCase {
 		return new InvoiceGenerationService(
 			$appConfig,
 			$logger,
-			new RateCardResolver($container, $appConfig, $logger),
-			new RetainerResolver($container, $appConfig, $logger),
+			new RateCardResolver($this->objectServiceBackedBy($container), $appConfig, $logger),
+			new RetainerResolver($this->objectServiceBackedBy($container), $appConfig, $logger),
 			new BillingModelEngine(),
 			$this->createMock(InvoiceDeduplicationService::class),
 			$this->createMock(VATCalculationService::class),

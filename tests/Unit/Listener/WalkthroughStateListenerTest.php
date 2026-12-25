@@ -40,6 +40,9 @@ final class WalkthroughStateListenerTest extends TestCase {
 		$config->method('getUserValue')->willReturnCallback(
 			static fn (string $uid, string $app, string $key, mixed $default=''): string => ($app === 'shillinq' && $uid === 'boekhouder') ? ($stored[$key] ?? '') : ''
 		);
+		$config->method('getUserKeys')->willReturnCallback(
+			static fn (string $uid, string $app): array => ($app === 'shillinq' && $uid === 'boekhouder') ? array_keys($stored) : []
+		);
 		return $config;
 	}//end config()
 
@@ -96,8 +99,11 @@ final class WalkthroughStateListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testShillinqsPageCarriesThePreferences(): void {
-		$this->assertSame(
-			['walkthrough_preferences' => ['seen' => '2', 'progress' => null]],
+		$this->assertEquals(
+			[
+				'walkthrough_preferences' => ['seen' => '2', 'progress' => null],
+				'user_preferences'        => ['values' => (object) ['walkthroughcompletedversion' => '2']],
+			],
 			$this->provided(app: 'shillinq', loggedIn: true, stored: ['walkthroughcompletedversion' => '2'])
 		);
 	}//end testShillinqsPageCarriesThePreferences()
@@ -154,6 +160,32 @@ final class WalkthroughStateListenerTest extends TestCase {
 		);
 		$this->assertSame(['seen' => '0.3.1', 'progress' => '{"tour":"main","step":4}'], $listener->preferences());
 	}//end testTheValuesMatchThePreferencesEndpoint()
+
+	/**
+	 * Every stored preference the endpoint can address travels as user_preferences; the rest and empty ones do not.
+	 *
+	 * @return void
+	 */
+	public function testEveryAddressablePreferenceTravelsAsUserPreferences(): void {
+		$stored   = ['cnsavedviewmenu' => '{"views":[]}', 'columnscontacts' => '["name"]', 'emptyone' => '', 'Has_Odd.Chars' => 'x'];
+		$listener = new WalkthroughStateListener($this->createMock(IInitialState::class), $this->config($stored), $this->session(signedIn: true));
+		$this->assertEquals(
+			['values' => (object) ['cnsavedviewmenu' => '{"views":[]}', 'columnscontacts' => '["name"]']],
+			$listener->userPreferences()
+		);
+	}//end testEveryAddressablePreferenceTravelsAsUserPreferences()
+
+	/**
+	 * Nothing stored still carries a JSON object; nobody signed in carries nothing.
+	 *
+	 * @return void
+	 */
+	public function testEmptyObjectWhenNothingStoredAndNullWithoutUser(): void {
+		$listener = new WalkthroughStateListener($this->createMock(IInitialState::class), $this->config([]), $this->session(signedIn: true));
+		$this->assertSame('{}', json_encode($listener->userPreferences()['values']));
+		$anonymous = new WalkthroughStateListener($this->createMock(IInitialState::class), $this->config([]), $this->session(signedIn: false));
+		$this->assertNull($anonymous->userPreferences());
+	}//end testEmptyObjectWhenNothingStoredAndNullWithoutUser()
 
 	/**
 	 * The key is the manifest's walkthrough completion key.

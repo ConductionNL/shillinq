@@ -92,8 +92,8 @@ class LedgerPivotControllerGoldenTest extends TestCase {
 		$fail  = ($setup['fail'] ?? null);
 		$pivot = $this->createMock(LedgerPivotService::class);
 		$pivot->method('pivot')->willReturnCallback(
-			function (string $administrationId, string $rowAxis, string $columnAxis, string $from, string $to) use ($fail): array {
-				$this->calls[] = ['pivot', $administrationId, $rowAxis, $columnAxis, $from, $to];
+			function (string $administrationId, array $request) use ($fail): array {
+				$this->calls[] = ['pivot', $administrationId, $request['rowAxis'], $request['columnAxis'], $request['from'], $request['to']];
 				if ($fail !== null) {
 					throw $fail;
 				}

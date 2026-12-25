@@ -39,8 +39,7 @@
 					{ "key": "rate", "label": "Rate", "sortable": true },
 					{ "key": "inverseRate", "label": "Inverse rate", "sortable": false }
 				],
-				"defaultSort": "date",
-				"defaultSortDirection": "desc",
+				"defaultSort": [{"field": "date", "order": "desc"}],
 				"filters": [
 					{ "key": "transactionCurrency", "label": "From currency" },
 					{ "key": "baseCurrency", "label": "To currency" },

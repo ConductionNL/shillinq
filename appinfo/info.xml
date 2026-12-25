@@ -26,7 +26,7 @@ Vrij en open source onder de EUPL-1.2-licentie.
 
 **Ondersteuning:** Voor ondersteuning, neem contact op via support@conduction.nl.
     ]]></description>
-    <version>0.6.0-dev.0</version>
+    <version>0.6.0-beta.7</version>
     <!-- @spec openspec/specs/platform-properties/spec.md#REQ-PLAT-005 -->
     <licence>EUPL-1.2</licence>
     <author mail="info@conduction.nl" homepage="https://www.conduction.nl/">Conduction</author>
@@ -44,7 +44,7 @@ Vrij en open source onder de EUPL-1.2-licentie.
     <screenshot>https://raw.githubusercontent.com/ConductionNL/shillinq/development/img/app-store.svg</screenshot>
 
     <dependencies>
-        <php min-version="8.3"/>
+        <php min-version="8.4"/>
         <!--
         App dependency (not expressible in app-info.xsd): OpenRegister — every
         Shillinq entity is an OpenRegister object, and src/manifest.json lists
@@ -52,12 +52,12 @@ Vrij en open source onder de EUPL-1.2-licentie.
 
         min-version is therefore 32, NOT 31. Two independent reasons, both measured:
 
-        1. PHP 8.3. This app declares <php min-version="8.3"/> above. Nextcloud 31
+        1. PHP 8.3. This app declares <php min-version="8.4"/> above. Nextcloud 31
            still supports PHP 8.1/8.2, so a 31 install can present a PHP this app
            has already declared it does not support. 32 is the first server line
            that matches the PHP floor already declared here.
 
-        2. The CI matrix does not test 31. .github/workflows/code-quality.yml sets
+        2. The CI matrix does not test 31. .github/workflow-sync.yml sets
            nextcloud-test-refs: '["stable32", "stable33"]'. Declaring 31 advertised
            an App Store range that NO job in this repo has ever exercised.
 
@@ -269,6 +269,12 @@ Vrij en open source onder de EUPL-1.2-licentie.
                  After InitializeSettings, which imports Account.controlAccountFor.
                  Idempotent; logs every account it sets. -->
             <step>OCA\Shillinq\Repair\BackfillControlAccountRoles</step>
+            <!-- ledger-booking-types D7a. Gives each administration its own copy
+                 of every seeded sales VAT code, linked to the VAT control account
+                 its ledger hint names. After BackfillControlAccountRoles, which
+                 marks those accounts. Never overwrites a code the administration
+                 already has; lists the codes it cannot link. -->
+            <step>OCA\Shillinq\Repair\LinkSeededVatCodes</step>
             <!-- arinvoice-lines-and-portal-amounts (REQ-SPPI-008). A payment
                  request without an invoice carries its debtor's customer in
                  customerId so the customer portal lists it. Stamps requests
@@ -434,6 +440,7 @@ Vrij en open source onder de EUPL-1.2-licentie.
         <!-- Ledger-sealed-entries: check and genesis-seal the posted-transaction seal chain. -->
         <command>OCA\Shillinq\Command\LedgerVerifySealCommand</command>
         <command>OCA\Shillinq\Command\LedgerSealExistingCommand</command>
+        <command>OCA\Shillinq\Command\LedgerReconcileSourceCommand</command>
         <!-- Idempotently backfill local TEST data to satisfy the enforced rules
              (sourceReference + balanced lines on every GL transaction). Test/dev. -->
         <command>OCA\Shillinq\Command\RulesSeedTestDataCommand</command>

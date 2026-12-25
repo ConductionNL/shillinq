@@ -55,7 +55,7 @@
 					{ "key": "classification", "label": "Classification", "sortable": true },
 					{ "key": "status", "label": "State", "sortable": true }
 				],
-				"defaultSort": "leaseNumber",
+				"defaultSort": [{"field": "leaseNumber", "order": "asc"}],
 				"detailRoute": "LeaseDetail"
 			}
 		},
@@ -195,7 +195,7 @@
 					{ "key": "rouAssetAdjustment", "label": "RoU Impact", "sortable": true },
 					{ "key": "approvalStatus", "label": "Approval", "sortable": true }
 				],
-				"defaultSort": "eventDate"
+				"defaultSort": [{"field": "eventDate", "order": "asc"}]
 			}
 		},
 		{
@@ -212,7 +212,7 @@
 					{ "key": "totalRouDepreciationInPeriod", "label": "Depreciation", "sortable": true },
 					{ "key": "totalInterestExpense", "label": "Interest Accrued", "sortable": true }
 				],
-				"defaultSort": "fiscalPeriod"
+				"defaultSort": [{"field": "fiscalPeriod", "order": "asc"}]
 			}
 		},
 		{
@@ -227,7 +227,7 @@
 					{ "key": "policyEffectiveDate", "label": "Effective Date", "sortable": true },
 					{ "key": "lowValueThreshold", "label": "Low-Value Lease", "sortable": true }
 				],
-				"defaultSort": "policyEffectiveDate"
+				"defaultSort": [{"field": "policyEffectiveDate", "order": "asc"}]
 			}
 		}
 	]

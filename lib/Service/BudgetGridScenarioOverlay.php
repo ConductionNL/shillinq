@@ -102,9 +102,7 @@ class BudgetGridScenarioOverlay {
 			}
 
 			$cells = $this->evaluator->evaluate(
-				baseBudgetLines: $lines,
-				ledgerGroups: $ledgerGroups,
-				cashflowRecurringRows: $recurring,
+				actuals: ['baseBudgetLines' => $lines, 'ledgerGroups' => $ledgerGroups, 'cashflowRecurringRows' => $recurring],
 				modifiers: $modifiers,
 				fiscalYear: (int)$fiscalYear
 			);

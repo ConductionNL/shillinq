@@ -34,6 +34,8 @@ shillinq draft can be correlated by) and MUST NOT be fabricated or guessed when 
   `{id: "ext-123", ...}`
 - **THEN** the draft SHALL be updated with `docudeskExtractionId: "ext-123"`
 
+@e2e exclude covered by tests/Unit/Controller/ExtractionRequestControllerTest.php::testRequestCapturesAndPersistsExtractionId (phpunit)
+
 #### Scenario: A first-ever extraction request (no existing draft) has nothing to persist onto
 
 - **GIVEN** no shillinq draft exists yet for a `documentUri`
@@ -56,7 +58,10 @@ SHALL NOT be included.
 - **THEN** the candidate set SHALL include `4300` and `4400`
 - **AND** SHALL NOT include `9999`
 
+@e2e exclude covered by tests/Unit/Service/Extraction/ChartOfAccountsCandidateServiceTest.php::testCandidatesScopedToOwnAdministration (phpunit)
+
 #### Scenario: Blocked and archived accounts are excluded from candidates
+@e2e exclude covered by tests/Unit/Service/Extraction/ChartOfAccountsCandidateServiceTest.php::testBlockedAndArchivedAccountsExcluded (phpunit)
 
 - **GIVEN** administration `adm-1` has an active account `4300` and a blocked account `4999`
 - **WHEN** a suggestion is requested for a draft in `adm-1`

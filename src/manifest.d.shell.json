@@ -723,6 +723,26 @@
 		{
 			"menu": [
 				{
+					"id": "AccountingSourceReconciliation",
+					"label": "Reconciliation with the accounting source",
+					"icon": "ScaleBalance",
+					"route": "AccountingSourceReconciliation",
+					"order": 45
+				}
+			],
+			"pages": [
+				{
+					"_fragment": "accounting-source-import",
+					"id": "AccountingSourceReconciliation",
+					"route": "/import/accounting-source-reconciliation",
+					"type": "custom",
+					"title": "Reconciliation with the accounting source"
+				}
+			]
+		},
+		{
+			"menu": [
+				{
 					"id": "Bookkeeping",
 					"children": [
 						{

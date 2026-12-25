@@ -483,6 +483,7 @@ final class FxRevaluationServiceTest extends TestCase {
 		self::assertCount(1, $this->objectService->saved['FXPosition']);
 		self::assertEqualsWithDelta(57500.0, $this->objectService->saved['FXPosition'][0]['fairValue'], 0.001);
 		self::assertSame(0.0, $this->objectService->saved['FXPosition'][0]['unrealisedPL']);
+		self::assertEqualsWithDelta(1.15, (float) $this->objectService->saved['FXPosition'][0]['spotRate'], 0.000001);
 	}//end testNewPositionWithNoPriorMarkEstablishesBaselineOnly()
 
 	/**
@@ -512,6 +513,8 @@ final class FxRevaluationServiceTest extends TestCase {
 		self::assertSame(0, $result['postingCount']);
 		self::assertArrayNotHasKey('FxRevaluationPosting', $this->objectService->saved);
 		self::assertCount(1, $this->objectService->saved['FXPosition']);
+		self::assertEqualsWithDelta(0.900004, (float) $this->objectService->saved['FXPosition'][0]['spotRate'], 0.0000001);
+		self::assertEqualsWithDelta(0.900004, (float) $this->objectService->saved['FXPosition'][0]['fairValue'], 0.0000001);
 	}//end testImmaterialMovementRefreshesMarkWithoutPosting()
 
 	/**

@@ -134,9 +134,9 @@ class GroupScopeService {
 	 *
 	 * @param string                 $upeId      The GroupEntityRegistry id of the ultimate parent.
 	 * @param int                    $fiscalYear The fiscal year, named by the calendar year it ends in.
-	 * @param array<int,float>       $entered    Revenue in EUR entered per year, for years without statements.
-	 * @param string                 $actor      Who assesses: a user id, or system.
-	 * @param DateTimeImmutable|null $now        The moment of assessment; now when null.
+	 * @param array<string, mixed> $run Keys: entered?, actor?, now?.
+	 *        entered: revenue in EUR entered per year, for years without statements; actor: who assesses, a
+	 *        user id or system (default); now: the moment of assessment, now when absent.
 	 *
 	 * @return array<string,mixed> The stored assessment, with `previous` the assessment of the year before, or null.
 	 *
@@ -144,7 +144,10 @@ class GroupScopeService {
 	 *
 	 * @spec openspec/changes/tax-cbcr-and-pillar2-returns/tasks.md#task-3.1
 	 */
-	public function assess(string $upeId, int $fiscalYear, array $entered = [], string $actor = 'system', ?DateTimeImmutable $now = null): array {
+	public function assess(string $upeId, int $fiscalYear, array $run = []): array {
+		$entered = ($run['entered'] ?? []);
+		$actor   = (string)($run['actor'] ?? 'system');
+		$now     = ($run['now'] ?? null);
 		$upe = $this->first(schema: 'GroupEntityRegistry', filters: ['id' => $upeId]);
 		if ($upe === null) {
 			throw new InvalidArgumentException('Unknown ultimate parent entity: ' . $upeId);
@@ -183,8 +186,9 @@ class GroupScopeService {
 		$yearEnd    = $this->yearEnd(group: $group, fiscalYear: $fiscalYear);
 		$outcome    = $this->outcome(revenue: $revenue, fiscalYear: $fiscalYear);
 
-		$girMonths   = $this->firstYearMonths(outcome: $outcome, fiscalYear: $fiscalYear, usual: 15, first: 18);
-		$topUpMonths = $this->firstYearMonths(outcome: $outcome, fiscalYear: $fiscalYear, usual: 17, first: 20);
+		$firstYear   = ($outcome['firstPillar2Year'] === $fiscalYear);
+		$girMonths   = $this->firstYearMonths(firstYear: $firstYear, months: ['usual' => 15, 'first' => 18]);
+		$topUpMonths = $this->firstYearMonths(firstYear: $firstYear, months: ['usual' => 17, 'first' => 20]);
 
 		return [
 			'ultimateParentEntity' => $context['upeId'],
@@ -303,19 +307,17 @@ class GroupScopeService {
 	/**
 	 * The months to a minimum tax deadline: longer in the first year.
 	 *
-	 * @param array{firstPillar2Year:?int} $outcome    The outcome.
-	 * @param int                          $fiscalYear The year.
-	 * @param int                          $usual      The usual months.
-	 * @param int                          $first      The months in the first year.
+	 * @param bool                         $firstYear Whether the fiscal year is the group's first Pillar Two year.
+	 * @param array{usual:int, first:int}  $months    The usual months and the months in the first year.
 	 *
 	 * @return int
 	 */
-	private function firstYearMonths(array $outcome, int $fiscalYear, int $usual, int $first): int {
-		if ($outcome['firstPillar2Year'] === $fiscalYear) {
-			return $first;
+	private function firstYearMonths(bool $firstYear, array $months): int {
+		if ($firstYear === true) {
+			return $months['first'];
 		}
 
-		return $usual;
+		return $months['usual'];
 	}//end firstYearMonths()
 
 	/**

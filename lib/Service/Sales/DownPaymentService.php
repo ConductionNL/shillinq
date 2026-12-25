@@ -142,7 +142,10 @@ class DownPaymentService implements DownPaymentServiceInterface {
 
 		$orderLabel = self::orderLabelFor(request: $request, order: $order, orderReference: $orderReference);
 
-		$lines = $this->downPaymentLines(breakdown: $breakdown, orderCents: $orderCents, targetCents: $targetCents, orderLabel: $orderLabel);
+		$lines = $this->downPaymentLines(
+			breakdown: $breakdown,
+			order: ['cents' => $orderCents, 'targetCents' => $targetCents, 'label' => $orderLabel]
+		);
 		$invoiceDate = self::dateOr(value: $request['invoiceDate'] ?? null, fallback: gmdate('Y-m-d'));
 
 		$invoice = [
@@ -663,15 +666,7 @@ class DownPaymentService implements DownPaymentServiceInterface {
 	 * @throws DownPaymentRefusedException When the request asks nothing, or more than the order.
 	 */
 	private static function targetCents(int $orderCents, ?float $percentage, ?float $amount): int {
-		$target = 0;
-		if ($percentage !== null) {
-			$target = (int)round($orderCents * $percentage / 100);
-		}
-
-		if ($percentage === null && $amount !== null) {
-			$target = self::cents(amount: $amount);
-		}
-
+		$target = self::requestedCents(orderCents: $orderCents, percentage: $percentage, amount: $amount);
 		if ($target <= 0) {
 			throw new DownPaymentRefusedException(template: 'Enter a percentage or an amount above zero.');
 		}
@@ -688,17 +683,39 @@ class DownPaymentService implements DownPaymentServiceInterface {
 	}//end targetCents()
 
 	/**
+	 * The requested down payment in cents: the percentage of the order when given, else the amount, else 0.
+	 *
+	 * @param int        $orderCents The order's net total in cents.
+	 * @param float|null $percentage The requested percentage.
+	 * @param float|null $amount     The requested amount.
+	 *
+	 * @return int The requested cents.
+	 */
+	private static function requestedCents(int $orderCents, ?float $percentage, ?float $amount): int {
+		if ($percentage !== null) {
+			return (int)round($orderCents * $percentage / 100);
+		}
+
+		if ($amount !== null) {
+			return self::cents(amount: $amount);
+		}
+
+		return 0;
+	}//end requestedCents()
+
+	/**
 	 * One invoice line per VAT rate, the target split in proportion; the last
 	 * rate takes the rounding remainder so the lines add up to the target.
 	 *
-	 * @param list<array{rate: float, cents: int}> $breakdown   The order per rate.
-	 * @param int                                  $orderCents  The order's net total.
-	 * @param int                                  $targetCents The down payment's net.
-	 * @param string                               $orderLabel  The order's name.
+	 * @param list<array{rate: float, cents: int}> $breakdown The order per rate.
+	 * @param array{cents: int, targetCents: int, label: string} $order The order's net total, the down payment's net and the order's name.
 	 *
 	 * @return list<array<string,mixed>>
 	 */
-	private function downPaymentLines(array $breakdown, int $orderCents, int $targetCents, string $orderLabel): array {
+	private function downPaymentLines(array $breakdown, array $order): array {
+		$orderCents  = $order['cents'];
+		$targetCents = $order['targetCents'];
+		$orderLabel  = $order['label'];
 		$lines = [];
 		$left = $targetCents;
 		$last = (count($breakdown) - 1);
@@ -1022,7 +1039,7 @@ class DownPaymentService implements DownPaymentServiceInterface {
 			return 0;
 		}
 
-		return Cents::of(amount: $amount);
+		return Cents::fromEuros(amount: $amount);
 
 	}//end cents()
 

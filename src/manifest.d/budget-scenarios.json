@@ -27,7 +27,7 @@
 					{"key": "isDefault", "label": "Default", "sortable": true},
 					{"key": "status", "label": "Status", "sortable": true}
 				],
-				"defaultSort": "name",
+				"defaultSort": [{"field": "name", "order": "asc"}],
 				"detailRoute": "BudgetScenarioDetail"
 			}
 		},
@@ -143,7 +143,7 @@
 					{"key": "modifierType", "label": "Type", "sortable": true},
 					{"key": "effectiveDate", "label": "Effective date", "sortable": true}
 				],
-				"defaultSort": "effectiveDate",
+				"defaultSort": [{"field": "effectiveDate", "order": "asc"}],
 				"detailRoute": "BudgetScenarioModifierDetail"
 			}
 		},

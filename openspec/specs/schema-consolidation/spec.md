@@ -23,6 +23,7 @@ richer/more-constrained definition MUST win and the mapping MUST be recorded. Th
 - **AND** no regulatory field from any source definition MUST be absent
 - **AND** no other fragment MUST still define a `Subsidie` schema
 
+@e2e exclude covered by tests/Unit/Settings/SubsidieOrderConsolidationSchemaTest.php::testExactlyOneSubsidieDefinition and tests/Unit/Settings/SubsidieOrderConsolidationSchemaTest.php::testCanonicalSubsidieIsTheFieldUnion (phpunit)
 
 ### Requirement: The generic Order slug is freed for the abstract primitive
 
@@ -33,6 +34,7 @@ canonical order-family slug map (`Order` reserved for the abstract primitive; `S
 slug collision.
 
 #### Scenario: Adding a generic Order no longer collides
+@e2e exclude covered by tests/Unit/Settings/SubsidieOrderConsolidationSchemaTest.php::testOrderSlugFreedAndSiblingsIntact (phpunit)
 
 - **GIVEN** this change has renamed the booking `Order` to a namespaced slug
 - **WHEN** a generic `Order` schema (the abstract primitive) is subsequently imported

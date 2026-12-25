@@ -20,6 +20,8 @@
  administration's records before the scope loads. This wrapper renders the
  list only once the scope is known (ledger-multi-administration task 2.2).
 
+ @visual exclude thin wrapper around the library index page; it adds only an administration filter and renders no markup of its own
+
  @spec openspec/changes/archive/2026-11-25-ledger-multi-administration/specs/bookkeeping-multi-administratie/spec.md#requirement-lists-show-the-active-administration-only-req-lma-002
 -->
 <template>

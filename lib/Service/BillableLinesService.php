@@ -75,15 +75,17 @@ class BillableLinesService implements BillableLinesServiceInterface {
 	 *
 	 * @param string $administrationId The administration, resolved on the server.
 	 * @param string $customerId       The customer.
-	 * @param string $projectId        One of the customer's projects, or '' for all of them.
-	 * @param string $fromDate         The first day (YYYY-MM-DD), or ''.
-	 * @param string $toDate           The last day (YYYY-MM-DD), or ''.
+	 * @param array{projectId?: string, fromDate?: string, toDate?: string} $filter One of the customer's
+	 *        projects ('' for all of them), the first and the last day (YYYY-MM-DD, or '').
 	 *
 	 * @return array{timeEntries: list<array<string,mixed>>, expenses: list<array<string,mixed>>}
 	 *
 	 * @spec openspec/changes/invoice-from-time-and-expense/tasks.md#task-15
 	 */
-	public function forCustomer(string $administrationId, string $customerId, string $projectId, string $fromDate, string $toDate): array {
+	public function forCustomer(string $administrationId, string $customerId, array $filter): array {
+		$projectId = (string)($filter['projectId'] ?? '');
+		$fromDate  = (string)($filter['fromDate'] ?? '');
+		$toDate    = (string)($filter['toDate'] ?? '');
 		if ($administrationId === '' || $customerId === '') {
 			return ['timeEntries' => [], 'expenses' => []];
 		}
@@ -95,9 +97,15 @@ class BillableLinesService implements BillableLinesServiceInterface {
 
 		$timeEntries = array_map(
 			fn (array $entry): array => $entry + ['rate' => $this->rateOf(entry: $entry, administrationId: $administrationId, customerId: $customerId)],
-			$this->billableTimeEntries(administrationId: $administrationId, projects: $projects, fromDate: $fromDate, toDate: $toDate)
+			$this->billableTimeEntries(
+				scope: ['administrationId' => $administrationId, 'projects' => $projects],
+				period: ['fromDate' => $fromDate, 'toDate' => $toDate]
+			)
 		);
-		$expenses = $this->passedOnExpenses(administrationId: $administrationId, customerId: $customerId, fromDate: $fromDate, toDate: $toDate);
+		$expenses = $this->passedOnExpenses(
+			scope: ['administrationId' => $administrationId, 'customerId' => $customerId],
+			period: ['fromDate' => $fromDate, 'toDate' => $toDate]
+		);
 
 		return ['timeEntries' => $timeEntries, 'expenses' => $expenses];
 	}//end forCustomer()
@@ -105,16 +113,18 @@ class BillableLinesService implements BillableLinesServiceInterface {
 	/**
 	 * The time entries on the projects in the period, by date.
 	 *
-	 * @param string $administrationId The administration.
-	 * @param list<string> $projects The project ids.
-	 * @param string $fromDate The first day (YYYY-MM-DD), or ''.
-	 * @param string $toDate The last day (YYYY-MM-DD), or ''.
+	 * @param array<string,mixed>  $scope  Keys: administrationId (the administration), projects (the project ids).
+	 * @param array<string,string> $period Keys: fromDate and toDate (the first and last day, YYYY-MM-DD, or '').
 	 *
 	 * @return list<array<string,mixed>>
 	 *
 	 * @spec openspec/changes/invoice-from-time-and-expense/tasks.md#task-15
 	 */
-	private function billableTimeEntries(string $administrationId, array $projects, string $fromDate, string $toDate): array {
+	private function billableTimeEntries(array $scope, array $period): array {
+		$administrationId = (string)$scope['administrationId'];
+		$projects         = (array)$scope['projects'];
+		$fromDate         = (string)$period['fromDate'];
+		$toDate           = (string)$period['toDate'];
 		$timeEntries = array_values(
 			array_filter(
 				$this->rows(schema: 'UrenRegistratie', administrationId: $administrationId),
@@ -130,16 +140,18 @@ class BillableLinesService implements BillableLinesServiceInterface {
 	/**
 	 * The expense claims passed on to the customer in the period.
 	 *
-	 * @param string $administrationId The administration.
-	 * @param string $customerId The customer.
-	 * @param string $fromDate The first day (YYYY-MM-DD), or ''.
-	 * @param string $toDate The last day (YYYY-MM-DD), or ''.
+	 * @param array<string,string> $scope  Keys: administrationId (the administration), customerId (the customer).
+	 * @param array<string,string> $period Keys: fromDate and toDate (the first and last day, YYYY-MM-DD, or '').
 	 *
 	 * @return list<array<string,mixed>>
 	 *
 	 * @spec openspec/changes/invoice-from-time-and-expense/tasks.md#task-15
 	 */
-	private function passedOnExpenses(string $administrationId, string $customerId, string $fromDate, string $toDate): array {
+	private function passedOnExpenses(array $scope, array $period): array {
+		$administrationId = (string)$scope['administrationId'];
+		$customerId       = (string)$scope['customerId'];
+		$fromDate         = (string)$period['fromDate'];
+		$toDate           = (string)$period['toDate'];
 		$expenses = array_values(
 			array_filter(
 				$this->rows(schema: 'ExpenseClaimEntry', administrationId: $administrationId),
@@ -225,25 +237,52 @@ class BillableLinesService implements BillableLinesServiceInterface {
 			return [];
 		}
 
+		return $this->tickedRows(read: $read, request: $request, projectId: $projectId);
+	}//end tickedHumaniqHours()
+
+	/**
+	 * The ticked hours of a humaniq read, keyed by id.
+	 *
+	 * @param array<string,mixed>      $read      The humaniq answer.
+	 * @param InvoiceGenerationRequest $request   The generation request.
+	 * @param string                   $projectId The project.
+	 *
+	 * @return array<string,array<string,mixed>>
+	 */
+	private function tickedRows(array $read, InvoiceGenerationRequest $request, string $projectId): array {
 		$ticked = array_map('strval', $request->timeEntryIds);
 		$hours = [];
 		foreach ((array)($read['hours'] ?? []) as $hour) {
 			$id = (string)($hour['id'] ?? '');
 			if (in_array($id, $ticked, true) === true && is_numeric($hour['hours'] ?? null) === true) {
-				$hours[$id] = [
-					'id' => $id,
-					'administrationId' => $request->administrationId,
-					'personId' => (string)($hour['person'] ?? ''),
-					'projectId' => $projectId,
-					'date' => (string)($hour['date'] ?? ''),
-					'hours' => (float)$hour['hours'],
-					'description' => (string)($hour['description'] ?? ''),
-				];
+				$hours[$id] = $this->humaniqHourRow(hour: $hour, id: $id, request: $request, projectId: $projectId);
 			}
 		}
 
 		return $hours;
-	}//end tickedHumaniqHours()
+	}//end tickedRows()
+
+	/**
+	 * One humaniq hour as a billable row.
+	 *
+	 * @param array<string,mixed>      $hour      The hour as humaniq returned it.
+	 * @param string                   $id        Its id.
+	 * @param InvoiceGenerationRequest $request   The generation request.
+	 * @param string                   $projectId The project.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function humaniqHourRow(array $hour, string $id, InvoiceGenerationRequest $request, string $projectId): array {
+		return [
+			'id' => $id,
+			'administrationId' => $request->administrationId,
+			'personId' => (string)($hour['person'] ?? ''),
+			'projectId' => $projectId,
+			'date' => (string)($hour['date'] ?? ''),
+			'hours' => (float)$hour['hours'],
+			'description' => (string)($hour['description'] ?? ''),
+		];
+	}//end humaniqHourRow()
 
 	/**
 	 * The billable rate one time entry resolves to, without an audit record.
@@ -389,6 +428,6 @@ class BillableLinesService implements BillableLinesServiceInterface {
 	 * @return string
 	 */
 	private function register(): string {
-		return RegisterSlug::of(config: $this->appConfig);
+		return RegisterSlug::fromConfig(config: $this->appConfig);
 	}//end register()
 }//end class

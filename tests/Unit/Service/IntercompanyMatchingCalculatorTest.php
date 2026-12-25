@@ -167,9 +167,9 @@ final class IntercompanyMatchingCalculatorTest extends TestCase {
 	 */
 	public function testToleranceAbsoluteOnly(): void {
 		// 7 cents within EUR 10 absolute.
-		self::assertTrue($this->calc->isWithinTolerance(700, 99.0, 10.0, 0.5, 'absolute-only'));
+		self::assertTrue($this->calc->isWithinTolerance(['cents' => 700, 'percentage' => 99.0], ['absolute' => 10.0, 'relative' => 0.5], 'absolute-only'));
 		// 1500 cents (EUR 15) outside EUR 10 absolute even though relative tiny.
-		self::assertFalse($this->calc->isWithinTolerance(1500, 0.001, 10.0, 0.5, 'absolute-only'));
+		self::assertFalse($this->calc->isWithinTolerance(['cents' => 1500, 'percentage' => 0.001], ['absolute' => 10.0, 'relative' => 0.5], 'absolute-only'));
 
 	}//end testToleranceAbsoluteOnly()
 
@@ -180,9 +180,11 @@ final class IntercompanyMatchingCalculatorTest extends TestCase {
 	 */
 	public function testToleranceMaxOfAbsoluteRelative(): void {
 		// Absolute fails (EUR 15 > 10) but relative passes (0.007% <= 0.5%) -> within.
-		self::assertTrue($this->calc->isWithinTolerance(1500, 0.007, 10.0, 0.5, 'max-of-absolute-relative'));
+		self::assertTrue($this->calc->isWithinTolerance(['cents' => 1500, 'percentage' => 0.007], ['absolute' => 10.0, 'relative' => 0.5], 'max-of-absolute-relative'));
 		// Both fail -> outside.
-		self::assertFalse($this->calc->isWithinTolerance(1500, 25.0, 10.0, 0.5, 'max-of-absolute-relative'));
+		self::assertFalse($this->calc->isWithinTolerance(['cents' => 1500, 'percentage' => 25.0], ['absolute' => 10.0, 'relative' => 0.5], 'max-of-absolute-relative'));
+		// A relative mismatch above the relative threshold but below the absolute figure still fails.
+		self::assertFalse($this->calc->isWithinTolerance(['cents' => 1500, 'percentage' => 5.0], ['absolute' => 10.0, 'relative' => 0.5], 'max-of-absolute-relative'));
 
 	}//end testToleranceMaxOfAbsoluteRelative()
 
@@ -193,9 +195,9 @@ final class IntercompanyMatchingCalculatorTest extends TestCase {
 	 */
 	public function testToleranceMinOfAbsoluteRelative(): void {
 		// Both pass -> within.
-		self::assertTrue($this->calc->isWithinTolerance(700, 0.007, 10.0, 0.5, 'min-of-absolute-relative'));
+		self::assertTrue($this->calc->isWithinTolerance(['cents' => 700, 'percentage' => 0.007], ['absolute' => 10.0, 'relative' => 0.5], 'min-of-absolute-relative'));
 		// Absolute passes but relative fails -> outside (stricter).
-		self::assertFalse($this->calc->isWithinTolerance(700, 25.0, 10.0, 0.5, 'min-of-absolute-relative'));
+		self::assertFalse($this->calc->isWithinTolerance(['cents' => 700, 'percentage' => 25.0], ['absolute' => 10.0, 'relative' => 0.5], 'min-of-absolute-relative'));
 
 	}//end testToleranceMinOfAbsoluteRelative()
 
@@ -206,7 +208,7 @@ final class IntercompanyMatchingCalculatorTest extends TestCase {
 	 */
 	public function testToleranceBoundaryInclusive(): void {
 		// Exactly EUR 10 absolute -> within (<=).
-		self::assertTrue($this->calc->isWithinTolerance(1000, 99.0, 10.0, 0.5, 'absolute-only'));
+		self::assertTrue($this->calc->isWithinTolerance(['cents' => 1000, 'percentage' => 99.0], ['absolute' => 10.0, 'relative' => 0.5], 'absolute-only'));
 
 	}//end testToleranceBoundaryInclusive()
 
@@ -272,8 +274,7 @@ final class IntercompanyMatchingCalculatorTest extends TestCase {
 		$built = $this->calc->buildEliminationLines(
 			10000000,
 			10000000,
-			'8200',
-			'4400',
+			['a' => '8200', 'b' => '4400'],
 			'IC elimination test'
 		);
 
@@ -297,7 +298,7 @@ final class IntercompanyMatchingCalculatorTest extends TestCase {
 	 */
 	public function testBuildEliminationLinesUsesCommonAmount(): void {
 		// A booked 100k, B only 75k -> eliminate the common 75k, still balanced.
-		$built = $this->calc->buildEliminationLines(10000000, 7500000, '8200', '4400', 'partial');
+		$built = $this->calc->buildEliminationLines(10000000, 7500000, ['a' => '8200', 'b' => '4400'], 'partial');
 		self::assertSame(75000.0, $built['totalDebit']);
 		self::assertSame(75000.0, $built['totalCredit']);
 

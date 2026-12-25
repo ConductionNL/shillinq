@@ -271,12 +271,29 @@ class EuExpenditureGuard {
 			return true;
 		}
 
-		$grossAmount = ($expenditure['grossAmount'] ?? null);
+		return $this->grossReachesThreshold(
+			grossAmount: ($expenditure['grossAmount'] ?? null),
+			beneficiaryType: (string)($project['beneficiaryType'] ?? ''),
+			fonds: $fonds
+		);
+
+	}//end isProcurementBound()
+
+	/**
+	 * Whether a positive gross amount reaches the lowest procurement threshold of the fund for the beneficiary type.
+	 *
+	 * @param mixed       $grossAmount     The expenditure's gross amount.
+	 * @param string      $beneficiaryType The project's beneficiary type.
+	 * @param string|null $fonds           The project's fonds, if known.
+	 *
+	 * @return bool
+	 */
+	private function grossReachesThreshold(mixed $grossAmount, string $beneficiaryType, ?string $fonds): bool {
 		if ($fonds === null || is_numeric($grossAmount) === false || (float)$grossAmount <= 0.0) {
 			return false;
 		}
 
-		$thresholdField = self::THRESHOLD_FIELD_BY_BENEFICIARY[(string)($project['beneficiaryType'] ?? '')] ?? null;
+		$thresholdField = (self::THRESHOLD_FIELD_BY_BENEFICIARY[$beneficiaryType] ?? null);
 		if ($thresholdField === null) {
 			return false;
 		}
@@ -285,7 +302,7 @@ class EuExpenditureGuard {
 
 		return $threshold !== null && (float)$grossAmount >= $threshold;
 
-	}//end isProcurementBound()
+	}//end grossReachesThreshold()
 
 	/**
 	 * The lowest positive procurement threshold among the fund's active rules.
@@ -515,6 +532,6 @@ class EuExpenditureGuard {
 	 * @return string The register slug.
 	 */
 	private function resolveRegister(): string {
-		return RegisterSlug::of(config: $this->appConfig);
+		return RegisterSlug::fromConfig(config: $this->appConfig);
 	}//end resolveRegister()
 }//end class

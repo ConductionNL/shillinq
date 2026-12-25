@@ -18,6 +18,11 @@ use PHPUnit\Framework\TestCase;
  * E threw), and the seed data itself.
  *
  * @covers \OCA\Shillinq\Standards\Checks\IfrsUsGaapChecks
+ * @covers \OCA\Shillinq\Standards\Checks\IfrsUsGaapConditions
+ * @covers \OCA\Shillinq\Standards\Checks\IfrsInstrumentLeaseConditions
+ * @covers \OCA\Shillinq\Standards\Checks\UsGaapRules
+ * @covers \OCA\Shillinq\Standards\Checks\StatementFields
+ * @covers \OCA\Shillinq\Standards\Checks\TailCheckValues
  * @uses \OCA\Shillinq\Standards\Checks\CheckFields
  *
  * @spec openspec/specs/bookkeeping-rule-engine/spec.md

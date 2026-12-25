@@ -13,7 +13,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/commercial-invoice-facts/tasks.md (task 4.1)
+ * @spec openspec/changes/archive/2026-12-16-commercial-invoice-facts/tasks.md (task 4.1)
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -88,7 +88,10 @@ class ConductionInvoicesExampleSetTest extends TestCase {
 
 	/**
 	 * Past invoices are paid with a Payment and carry paidAt; the install
-	 * month's are issued; one invoice is overdue so the dashboard shows it.
+	 * month's are issued, except Noorderwaard's, which is paid on its day
+	 * (boards commonground/PtStart "Laatste factuur ... Betaald" and
+	 * PtInvoices "alles betaald"); one invoice is overdue so the dashboard
+	 * shows it.
 	 *
 	 * @return void
 	 */
@@ -112,8 +115,57 @@ class ConductionInvoicesExampleSetTest extends TestCase {
 			$this->assertArrayNotHasKey(key: 'paidAt', array: $invoice['data'], message: $key);
 		}
 
-		$this->assertSame(expected: 5, actual: $states['issued']);
+		$this->assertSame(expected: 4, actual: $states['issued']);
+		$this->assertSame(expected: 'paid', actual: $objects['cd-invoice-noorderwaard-m-0']['data']['lifecycleState']);
 		$this->assertSame(expected: 1, actual: $states['overdue']);
 		$this->assertSame(expected: 'overdue', actual: $objects['cd-invoice-hoekschewaard-m-2']['data']['lifecycleState']);
 	}//end testPaymentsSettleThePastAndOneInvoiceIsOverdue()
+
+	/**
+	 * Every invoice carries its contract's lines (board commonground/PtInvoices
+	 * reads the Omschrijving column from the line names), and the lines add up
+	 * to the invoice's net amount.
+	 *
+	 * @return void
+	 */
+	public function testEveryInvoiceCarriesLinesThatAddUpToItsNetAmount(): void {
+		foreach (self::ofSchema(schema: 'ARInvoice') as $key => $invoice) {
+			$data = $invoice['data'];
+			$this->assertNotEmpty(actual: $data['invoiceLines'] ?? [], message: $key);
+			$sum = 0.0;
+			foreach ($data['invoiceLines'] as $line) {
+				$this->assertNotSame(expected: '', actual: $line['itemName'], message: $key);
+				$this->assertEqualsWithDelta(expected: $line['quantity'] * $line['netPrice'], actual: $line['netAmount'], delta: 0.001, message: $key);
+				$sum += $line['netAmount'];
+			}
+
+			$this->assertEqualsWithDelta(expected: $data['netAmount'], actual: $sum, delta: 0.001, message: $key);
+		}
+
+		$noorderwaard = self::objects()['cd-invoice-noorderwaard-m-8']['data']['invoiceLines'];
+		$this->assertSame(expected: ['Licenties pakket Gemeente', '2 TB extra opslag'], actual: array_column($noorderwaard, 'itemName'));
+	}//end testEveryInvoiceCarriesLinesThatAddUpToItsNetAmount()
+
+	/**
+	 * Noorderwaard's subscription bills what its invoices bill and records what
+	 * it contracted, so the portal can measure the environment against it
+	 * (board commonground/PtStart: '8 licenties vrij', 'van 2 TB').
+	 *
+	 * @return void
+	 */
+	public function testNoorderwaardsSubscriptionCarriesItsContractedSeatsAndStorage(): void {
+		$objects      = self::objects();
+		$subscription = $objects['cd-subscription-noorderwaard'];
+		$this->assertSame(expected: 'RecurringInvoiceProfile', actual: $subscription['schema']);
+
+		$data = $subscription['data'];
+		$this->assertSame(expected: '{{object:cd-customer-noorderwaard.id}}', actual: $data['customerMasterId']);
+		$this->assertSame(expected: 'active', actual: $data['status']);
+		$this->assertSame(expected: 420, actual: $data['contractedSeats']);
+		$this->assertSame(expected: 2000000000000, actual: $data['contractedStorageBytes']);
+
+		$invoiceLines = $objects['cd-invoice-noorderwaard-m-0']['data']['invoiceLines'];
+		$this->assertSame(expected: array_column($invoiceLines, 'quantity'), actual: array_column($data['lines'], 'quantity'));
+		$this->assertSame(expected: array_column($invoiceLines, 'netPrice'), actual: array_column($data['lines'], 'unitPrice'));
+	}//end testNoorderwaardsSubscriptionCarriesItsContractedSeatsAndStorage()
 }//end class

@@ -81,7 +81,7 @@ class InventoryScanService implements InventoryScanServiceInterface {
 	 * app config; no observable business behaviour of its own.
 	 */
 	public function getRegisterSlug(): string {
-		return RegisterSlug::of(config: $this->appConfig);
+		return RegisterSlug::fromConfig(config: $this->appConfig);
 	}//end getRegisterSlug()
 
 	/**

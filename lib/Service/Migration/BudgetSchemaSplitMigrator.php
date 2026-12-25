@@ -108,10 +108,8 @@ final class BudgetSchemaSplitMigrator {
 	 * @spec openspec/changes/budget-core-schema/specs/budget-core-schema/spec.md#req-bcs-003
 	 */
 	public function classify(array $object): ?string {
-		$isBbv = array_key_exists('totalAmount', $object) === true
-			&& array_key_exists('programmeStructure', $object) === true;
-		$isCommitment = array_key_exists('authorised_amount', $object) === true
-			&& array_key_exists('financialYear', $object) === true;
+		$isBbv        = self::hasAllKeys(object: $object, keys: ['totalAmount', 'programmeStructure']);
+		$isCommitment = self::hasAllKeys(object: $object, keys: ['authorised_amount', 'financialYear']);
 
 		if ($isBbv === true && $isCommitment === false) {
 			return self::TARGET_BBV;
@@ -125,6 +123,24 @@ final class BudgetSchemaSplitMigrator {
 		// way this row cannot be safely re-pointed without guessing.
 		return null;
 	}//end classify()
+
+	/**
+	 * Whether the object carries every one of the keys.
+	 *
+	 * @param array<string,mixed> $object The persisted object.
+	 * @param array<int,string>   $keys   The keys that must all be present.
+	 *
+	 * @return bool True when every key is present.
+	 */
+	private static function hasAllKeys(array $object, array $keys): bool {
+		foreach ($keys as $key) {
+			if (array_key_exists($key, $object) === false) {
+				return false;
+			}
+		}
+
+		return true;
+	}//end hasAllKeys()
 
 	/**
 	 * Re-point a persisted object of a renamed schema to its new slug.

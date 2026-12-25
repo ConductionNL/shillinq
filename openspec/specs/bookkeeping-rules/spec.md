@@ -17,6 +17,8 @@ turning rules into validations and specs.
 - **WHEN** business logic calls `RuleCatalogue::version()` and `RuleCatalogue::count()`
 - **THEN** it returns a version stamp and the merged rule total across all domain files
 
+@e2e exclude covered by tests/Unit/Standards/RuleCatalogueTest.php::testTheCountIsTheMergedTotalOfEveryDomainFile, ::testVersionedAndSubstantive (phpunit)
+
 ### Requirement: REQ-BKR-002 — Rule contract and uniqueness
 
 Every rule SHALL carry `id`, `domain`, `jurisdiction`, `framework`, `source`,
@@ -30,6 +32,8 @@ by the loader rather than break it.
 - **WHEN** the full corpus is loaded
 - **THEN** every rule has the required fields, a valid severity, and no id appears twice
 
+@e2e exclude covered by tests/Unit/Standards/RuleCatalogueTest.php::testEveryRuleWellFormedAndIdsUnique (phpunit)
+
 ### Requirement: REQ-BKR-003 — Domain and jurisdiction coverage
 
 The corpus SHALL cover the operative bookkeeping domains — invoicing, vat,
@@ -41,11 +45,13 @@ helpers `byDomain()`, `byFramework()`, `byJurisdiction()` and `machineCheckable(
 SHALL NOT leak EU-wide rules into a non-EU (US) query.
 
 #### Scenario: jurisdiction resolution
+@e2e exclude covered by tests/Unit/Standards/RuleCatalogueTest.php::testJurisdictionResolution (phpunit)
 
 - **WHEN** `RuleCatalogue::byJurisdiction("NL")` is called
 - **THEN** it returns NL + EU-wide + global rules, while `byJurisdiction("US")` excludes EU-wide rules
 
 #### Scenario: machine-checkable subset
+@e2e exclude covered by tests/Unit/Standards/RuleCatalogueTest.php::testMachineCheckableSubset (phpunit)
 
 - **WHEN** `RuleCatalogue::machineCheckable()` is called
 - **THEN** it returns only rules flagged `machineCheckable: true`, a subset of the corpus
@@ -57,6 +63,7 @@ exact citation cannot be verified SHALL be flagged with `(verify)` in its
 statement rather than dropped or given a fabricated citation.
 
 #### Scenario: unverified citation is flagged
+@e2e exclude covered by tests/Unit/Standards/RuleCatalogueTest.php::testAnUnverifiedCitationIsFlaggedAndKeepsItsBestKnownSource (phpunit)
 
 - **WHEN** a rule's exact article/paragraph could not be confirmed against the primary text
 - **THEN** its statement ends with `(verify)` and `source` is set to the best-known level, never invented
@@ -68,6 +75,7 @@ and SHALL NOT add menu entries or pages. Surfacing rule status to a user SHALL b
 report-only and is out of scope unless a report is explicitly required.
 
 #### Scenario: no navigation for the corpus
+@e2e exclude covered by tests/Unit/Standards/RuleCatalogueTest.php::testTheCorpusAddsNoNavigationOrPage (phpunit)
 
 - **WHEN** the corpus is added or extended
 - **THEN** no menu item or page is introduced — only static data + accessors consumed by behaviour

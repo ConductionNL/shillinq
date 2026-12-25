@@ -49,7 +49,7 @@
 					{"key": "auditedAt", "label": "Audited at", "sortable": true},
 					{"key": "lockedAt", "label": "Locked at", "sortable": true}
 				],
-				"defaultSort": "periodYear",
+				"defaultSort": [{"field": "periodYear", "order": "asc"}],
 				"detailRoute": "ContinuousCloseDetail"
 			}
 		},
@@ -173,7 +173,7 @@
 					{"key": "frequency", "label": "Frequency", "sortable": true},
 					{"key": "lifecycleState", "label": "State", "sortable": true}
 				],
-				"defaultSort": "ruleName",
+				"defaultSort": [{"field": "ruleName", "order": "asc"}],
 				"detailRoute": "AccrualRuleDetail"
 			}
 		},
@@ -296,7 +296,7 @@
 					{"key": "runTimestamp", "label": "Run at", "sortable": true},
 					{"key": "status", "label": "Status", "sortable": true}
 				],
-				"defaultSort": "-runTimestamp",
+				"defaultSort": [{"field": "runTimestamp", "order": "desc"}],
 				"detailRoute": "FluxRunDetail"
 			}
 		},

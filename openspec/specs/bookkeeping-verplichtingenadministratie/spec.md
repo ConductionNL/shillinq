@@ -79,6 +79,7 @@ commitment logic.
   `vrije_ruimte` decrease by EUR 75.000 (via the existing `BudgetBlocker`)
 
 #### Scenario: Materialisation is idempotent on transition replay
+@e2e exclude covered by tests/Unit/Service/Commitment/CommitmentMaterialisationServiceTest.php::testMaterialisationIsIdempotent (phpunit)
 
 - GIVEN a `PurchaseOrder` that already materialised a `Verplichting`
 - WHEN the `approved` transition is re-emitted for the same PO id
@@ -93,6 +94,8 @@ commitment logic.
 - THEN `BudgetBlocker` MUST deny the commitment and the approval MUST surface the
   "insufficient budget" denial; `vrije_ruimte` MUST remain EUR 200.000
 
+@e2e exclude covered by tests/Unit/Service/Commitment/CommitmentMaterialisationServiceTest.php::testInsufficientBudgetBlocksPurchaseOrderApproval (phpunit)
+
 #### Scenario: Multi-year raamovereenkomst materialises one regel per boekjaar
 
 - GIVEN an approved framework `PurchaseOrder` of EUR 100.000/year for 2026–2029
@@ -100,6 +103,8 @@ commitment logic.
 - THEN FOUR `VerplichtingRegel`s MUST be created (one per boekjaar), each
   reserving EUR 100.000 on its own boekjaar budget independently (consistent with
   REQ-VPL-004)
+
+@e2e exclude covered by tests/Unit/Service/Commitment/CommitmentMaterialisationServiceTest.php::testMultiYearFrameworkMaterialisesOneRegelPerBoekjaar (phpunit)
 
 ### Requirement: REQ-VPL-011 — Committed-vs-realised SHALL be reportable per budget line
 
@@ -249,10 +254,14 @@ and remains a deliberate imperative exception.
 - **THEN** `separationOfDuties` MUST be `true`
 - **AND** `onApprove` MUST be `advanceTransition`
 
+@e2e exclude covered by tests/Unit/Settings/CommitmentApprovalChainFragmentTest.php::testChainEnforcesSodAndAutoAdvances (phpunit)
+
 #### Scenario: Mandate-record enforcement is retained (no dead control)
 - **GIVEN** this change adds only the declarative chain
 - **THEN** `MandaatEnforcer` MUST still exist
 - **AND** the `indienen` transition MUST still reference `MandaatEnforcer::requiresApproval`
+
+@e2e exclude covered by tests/Unit/Settings/CommitmentApprovalChainFragmentTest.php::testMandateEnforcerIsRetained (phpunit)
 
 ### Requirement: A commitment's declared transitions resolve their guards and action (REQ-PCYE-001)
 
@@ -326,11 +335,15 @@ MUST NOT carry a line twice.
 - THEN V-2026-0120 has a 2027 line of EUR 18,000 and its 2026 line is closed
 - AND the preview listed V-2026-0120 as a shortfall of EUR 8,000 on the 2027 budget
 
+@e2e exclude covered by tests/Unit/Commitment/CommitmentYearEndTest.php::testOpenCommitmentsCarryOverOnce (phpunit)
+
 #### Scenario: A second run changes nothing
 
 - GIVEN the 2026 carry-over has run
 - WHEN the controller runs it again for 2026
 - THEN the preview shows no open lines and nothing is written
+
+@e2e exclude covered by tests/Unit/Commitment/CommitmentYearEndTest.php::testOpenCommitmentsCarryOverOnce (phpunit)
 
 ### Requirement: The spending mandate is namespaced (REQ-VPA-035)
 

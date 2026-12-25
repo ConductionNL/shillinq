@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * Copyright (C) 2026 Conduction B.V.
  *
@@ -81,6 +81,7 @@ describe('BudgetBBVMappingDetail payload', () => {
 			glAccountNumber: '4000',
 			programmeCode: 'P01',
 			allocationPercentage: 40,
+			fiscalYear: 2026,
 			effectiveFrom: '2026-01-01',
 			status: 'active',
 		})

@@ -41,6 +41,8 @@ OpenRegister-managed objects per ADR-022 / ADR-024.
 - **THEN** no such classes SHALL exist; all GL data flows through
   the OR object API.
 
+@e2e exclude covered by tests/Unit/Scenario/NoParallelStorageScenariosTest.php::testTheAppOwnsNoDatabaseLayerForAnyDomain (phpunit)
+
 ### REQ-GL-002: The `GLTransaction` schema SHALL declare a fixed minimum field set
 
 The `GLTransaction` schema MUST carry the Schema.org annotation
@@ -113,6 +115,7 @@ runs the auto-resolution first, then the equality check is the gate
 that lets the transition succeed.
 
 #### Scenario: Negative amounts are rejected
+@e2e exclude covered by tests/Unit/Scenario/RequiredFieldRefusalScenariosTest.php::testAGeneralLedgerLineWithANegativeAmountIsRefused (phpunit)
 
 - **GIVEN** the schema
 - **WHEN** a `GLLine` with `amount: -100` is saved
@@ -128,6 +131,7 @@ that lets the transition succeed.
   transaction" error.
 
 #### Scenario: Draft line with mismatched periodId is accepted
+@e2e exclude covered by tests/Unit/Scenario/GeneralLedgerSchemaScenariosTest.php::testDraftLineWithMismatchedPeriodIdIsAccepted (phpunit)
 
 - **GIVEN** a parent transaction with `periodId: "2026-Q1"` in
   `state: draft`
@@ -251,6 +255,7 @@ stamping is the single mechanism by which T3's trial-balance
 aggregation operates.
 
 #### Scenario: Draft lines accept any periodId (or none)
+@e2e exclude covered by tests/Unit/Scenario/GeneralLedgerSchemaScenariosTest.php::testDraftLinesAcceptAnyPeriodIdOrNone (phpunit)
 
 - **GIVEN** a parent transaction with `periodId: "2026-Q1"` in
   `state: draft`
