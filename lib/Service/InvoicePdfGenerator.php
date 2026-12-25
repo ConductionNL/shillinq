@@ -429,6 +429,40 @@ class InvoicePdfGenerator implements InvoicePdfGeneratorInterface {
 	}//end pdfEscape()
 
 	/**
+	 * The invoice HTML document; placeholders are filled by renderHtml().
+	 */
+	private const HTML_TEMPLATE = '<!doctype html><html lang="nl"><head><meta charset="utf-8">'
+		. '<title>Factuur %s</title>'
+		. '<style>body{font-family:Helvetica,Arial,sans-serif;color:#222;font-size:11pt;margin:24px;}'
+		. 'h1{font-size:20pt;margin:0 0 12px;}'
+		. 'table{border-collapse:collapse;width:100%%;margin:12px 0;}'
+		. 'th,td{padding:6px 8px;border-bottom:1px solid #ddd;text-align:left;vertical-align:top;}'
+		. 'th{background:#f4f4f4;}'
+		. '.num{text-align:right;}'
+		. '.totals{margin-top:24px;}'
+		. '.party{display:inline-block;width:48%%;vertical-align:top;}'
+		. '.footer{margin-top:32px;color:#666;font-size:9pt;}'
+		. '</style></head><body>'
+		. '<h1>Factuur %s</h1>'
+		. '<div class="party"><strong>%s</strong><br>%s<br>BTW: %s<br>IBAN: %s</div>'
+		. '<div class="party"><strong>Klant:</strong> %s<br>BTW: %s</div>'
+		. '<p>Factuurdatum: %s &nbsp; Vervaldatum: %s</p>'
+		. '<table><thead><tr><th>#</th><th>Omschrijving</th><th class="num">Aantal</th>'
+		. '<th class="num">Tarief</th><th class="num">Bedrag</th><th class="num">BTW</th></tr></thead>'
+		. '<tbody>%s</tbody></table>'
+		. '<table class="totals"><thead><tr><th>BTW-tarief</th><th class="num">Netto</th>'
+		. '<th class="num">BTW</th><th class="num">Bruto</th></tr></thead><tbody>%s</tbody></table>'
+		. '<p><strong>Totaal netto:</strong> € %s &nbsp; '
+		. '<strong>BTW:</strong> € %s &nbsp; '
+		. '<strong>Te betalen:</strong> € %s</p>'
+		. '<p>Betalingscondities: %s</p>'
+		. '%s'
+		. '<p>%s</p>'
+		. '%s'
+		. '<div class="footer">Gegenereerd op %s — Shillinq invoice-from-time-and-expense</div>'
+		. '</body></html>';
+
+	/**
 	 * Build the HTML document with header, line table, totals, payment terms, footer.
 	 *
 	 * @param array<string,mixed> $invoice Invoice.
@@ -444,36 +478,7 @@ class InvoicePdfGenerator implements InvoicePdfGeneratorInterface {
 		$breakdown = $this->breakdownRowsHtml(summary: ($invoice['summary'] ?? []));
 
 		return sprintf(
-			'<!doctype html><html lang="nl"><head><meta charset="utf-8">'
-			. '<title>Factuur %s</title>'
-			. '<style>body{font-family:Helvetica,Arial,sans-serif;color:#222;font-size:11pt;margin:24px;}'
-			. 'h1{font-size:20pt;margin:0 0 12px;}'
-			. 'table{border-collapse:collapse;width:100%%;margin:12px 0;}'
-			. 'th,td{padding:6px 8px;border-bottom:1px solid #ddd;text-align:left;vertical-align:top;}'
-			. 'th{background:#f4f4f4;}'
-			. '.num{text-align:right;}'
-			. '.totals{margin-top:24px;}'
-			. '.party{display:inline-block;width:48%%;vertical-align:top;}'
-			. '.footer{margin-top:32px;color:#666;font-size:9pt;}'
-			. '</style></head><body>'
-			. '<h1>Factuur %s</h1>'
-			. '<div class="party"><strong>%s</strong><br>%s<br>BTW: %s<br>IBAN: %s</div>'
-			. '<div class="party"><strong>Klant:</strong> %s<br>BTW: %s</div>'
-			. '<p>Factuurdatum: %s &nbsp; Vervaldatum: %s</p>'
-			. '<table><thead><tr><th>#</th><th>Omschrijving</th><th class="num">Aantal</th>'
-			. '<th class="num">Tarief</th><th class="num">Bedrag</th><th class="num">BTW</th></tr></thead>'
-			. '<tbody>%s</tbody></table>'
-			. '<table class="totals"><thead><tr><th>BTW-tarief</th><th class="num">Netto</th>'
-			. '<th class="num">BTW</th><th class="num">Bruto</th></tr></thead><tbody>%s</tbody></table>'
-			. '<p><strong>Totaal netto:</strong> € %s &nbsp; '
-			. '<strong>BTW:</strong> € %s &nbsp; '
-			. '<strong>Te betalen:</strong> € %s</p>'
-			. '<p>Betalingscondities: %s</p>'
-			. '%s'
-			. '<p>%s</p>'
-			. '%s'
-			. '<div class="footer">Gegenereerd op %s — Shillinq invoice-from-time-and-expense</div>'
-			. '</body></html>',
+			self::HTML_TEMPLATE,
 			htmlspecialchars((string)($invoice['invoiceNumber'] ?? ''), ENT_QUOTES),
 			htmlspecialchars((string)($invoice['invoiceNumber'] ?? ''), ENT_QUOTES),
 			htmlspecialchars((string)($creditor['legalName'] ?? 'Shillinq Operator'), ENT_QUOTES),
