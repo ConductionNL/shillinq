@@ -13262,13 +13262,21 @@ OC.L10N.register(
         "The administration this VAT code belongs to. Empty means a default code offered to every administration.": "De administratie waartoe deze btw-code behoort. Leeg betekent een standaardcode die aan elke administratie wordt aangeboden.",
         "The box of the Dutch VAT return this code reports in, for example 1a.": "De rubriek van de Nederlandse btw-aangifte waarin deze code wordt aangegeven, bijvoorbeeld 1a.",
         "The customer accounts for the VAT: the VAT is booked both as owed and as deductible, so it nets to zero on the entry.": "De afnemer draagt de btw af: de btw wordt zowel als verschuldigd als aftrekbaar geboekt, zodat die in de boeking op nul uitkomt.",
-        "The usual account code for the VAT ledger in a Dutch chart of accounts, to help link the VAT ledger. A hint only: ledgers are joined by identity, never by code.": "De gebruikelijke rekeningcode voor de btw-rekening in een Nederlands rekeningschema, als hulp bij het koppelen van de btw-rekening. Alleen een hint: rekeningen worden via hun identiteit gekoppeld, nooit via hun code.",
+        "The account code of the VAT ledger in the shipped chart of accounts (output VAT 2110, input VAT 1230). Setup links a seeded sales code to the administration's VAT control account with this number, only when exactly one account carries it (design D7a). A hint only: ledgers are joined by identity, never by code.": "De rekeningcode van de btw-rekening in het meegeleverde rekeningschema (af te dragen btw 2110, voorbelasting 1230). Bij de inrichting wordt een meegeleverde verkoopcode met dit nummer aan de btw-rekening van de administratie gekoppeld, alleen als precies één rekening dit nummer heeft (ontwerp D7a). Alleen een hint: rekeningen worden via hun identiteit gekoppeld, nooit via hun code.",
         "VAT ledger": "Btw-rekening",
         "VAT code": "Btw-code",
         "Payment journal entry": "Journaalpost van de betaling",
         "Payment posting finding": "Bevinding bij het boeken van de betaling",
         "The journal entry that posted this invoice match's payment. Set once; a match that names it is not posted again.": "De journaalpost waarmee de betaling van deze factuurkoppeling is geboekt. Wordt één keer ingevuld; een koppeling die het noemt, wordt niet opnieuw geboekt.",
-        "Why the payment of this match was not posted, for example an account without a ledger. The match stays confirmed.": "Waarom de betaling van deze koppeling niet is geboekt, bijvoorbeeld een rekening zonder grootboek. De koppeling blijft bevestigd."
+        "Why the payment of this match was not posted, for example an account without a ledger. The match stays confirmed.": "Waarom de betaling van deze koppeling niet is geboekt, bijvoorbeeld een rekening zonder grootboek. De koppeling blijft bevestigd.",
+        "Low balance": "Laag saldo",
+        "Purchased hours": "Gekochte uren",
+        "Low-balance threshold (hours)": "Drempel laag saldo (uren)",
+        "Opening balance (hours)": "Beginsaldo (uren)",
+        "Remaining Hours": "Resterende uren",
+        "Low Balance": "Laag saldo",
+        "Hours left on a prepaid pool: purchasedHours minus the hours of its materialized drawdowns. Negative when more was booked than bought. Empty for a periodic pool.": "Uren die op een strippenkaart over zijn: de gekochte uren min de uren van de verwerkte afschrijvingen. Negatief wanneer er meer geboekt is dan gekocht. Leeg bij een periodieke pool.",
+        "True when a prepaid pool's remaining hours are at or below lowBalanceThresholdHours, so the client can be offered a new bundle.": "Waar wanneer de resterende uren van een strippenkaart op of onder de drempel voor een laag saldo liggen, zodat de klant een nieuwe bundel kan krijgen."
     },
     "nplurals=2; plural=(n != 1);"
 )

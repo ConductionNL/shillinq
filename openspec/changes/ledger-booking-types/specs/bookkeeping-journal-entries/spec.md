@@ -61,6 +61,12 @@ A VAT code SHALL be a configured object with a code, a rate, a direction (output
 - WHEN setup runs, twice
 - THEN the administration has its own copy of each, linked to that ledger by identity, created once
 
+#### Scenario: Setup links the seeded purchase codes to the administration's input-VAT ledger
+- GIVEN an administration whose only VAT control account with account number 1230 is its input-VAT ledger, and the seeded "high-purchase", "low-purchase" and "eu-purchase" codes
+- WHEN setup runs, twice
+- THEN the administration has its own copy of "high-purchase" and "low-purchase", linked to that ledger by identity, created once
+- AND "eu-purchase" stays unlinked and is listed with the reason that a reverse-charge code also needs its owed-VAT ledger, which a bookkeeper links
+
 #### Scenario: Setup never overwrites a link and never guesses
 - GIVEN an administration that already has its own "high-sales" code, and an administration with no VAT control account numbered 2110
 - WHEN setup runs

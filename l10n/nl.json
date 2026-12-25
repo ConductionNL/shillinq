@@ -1974,7 +1974,10 @@
         "Statutory tariff": "Wettelijk tarief",
         "VAT ledger": "Btw-rekening",
         "Payment journal entry": "Journaalpost van de betaling",
-        "Payment posting finding": "Bevinding bij het boeken van de betaling"
+        "Payment posting finding": "Bevinding bij het boeken van de betaling",
+        "Low balance": "Laag saldo",
+        "Remaining Hours": "Resterende uren",
+        "Low Balance": "Laag saldo"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"
