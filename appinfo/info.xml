@@ -26,7 +26,7 @@ Vrij en open source onder de EUPL-1.2-licentie.
 
 **Ondersteuning:** Voor ondersteuning, neem contact op via support@conduction.nl.
     ]]></description>
-    <version>0.6.0-beta.6</version>
+    <version>0.6.0-beta.8</version>
     <!-- @spec openspec/specs/platform-properties/spec.md#REQ-PLAT-005 -->
     <licence>EUPL-1.2</licence>
     <author mail="info@conduction.nl" homepage="https://www.conduction.nl/">Conduction</author>
@@ -269,6 +269,12 @@ Vrij en open source onder de EUPL-1.2-licentie.
                  After InitializeSettings, which imports Account.controlAccountFor.
                  Idempotent; logs every account it sets. -->
             <step>OCA\Shillinq\Repair\BackfillControlAccountRoles</step>
+            <!-- ledger-booking-types D7a. Gives each administration its own copy
+                 of every seeded sales VAT code, linked to the VAT control account
+                 its ledger hint names. After BackfillControlAccountRoles, which
+                 marks those accounts. Never overwrites a code the administration
+                 already has; lists the codes it cannot link. -->
+            <step>OCA\Shillinq\Repair\LinkSeededVatCodes</step>
             <!-- arinvoice-lines-and-portal-amounts (REQ-SPPI-008). A payment
                  request without an invoice carries its debtor's customer in
                  customerId so the customer portal lists it. Stamps requests
