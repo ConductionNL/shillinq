@@ -77,7 +77,8 @@ final class PurchaseInvoiceJournalPosting {
 		$stamper = $frame->stamper();
 		$admin   = $frame->administration(invoice: $invoice);
 		$header  = $frame->header(invoice: $invoice, kind: ['sourceId' => $sourceId] + self::KIND);
-		$builder = new PurchaseInvoiceBooking(stamper: $stamper, books: new BookingContext(codes: $admin['codes'], books: $admin));
+		$books   = new BookingContext(codes: $admin['codes'], books: $admin, pending: $admin['pending']);
+		$builder = new PurchaseInvoiceBooking(stamper: $stamper, books: $books);
 		$booking = $builder->booking(invoice: $invoice, sourceId: $sourceId);
 		$lines   = (new BookingJournal(vatCodes: $admin['codes']))->lines(booking: $booking);
 		$rows    = (new JournalPostingRows(stamper: $stamper, context: $admin + ['label' => $header['description']]))->rows(lines: $lines);
