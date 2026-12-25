@@ -335,7 +335,7 @@
         },
         {
             "appVersion": "0.6.0-beta.6",
-            "versionsSha256": "1dcdf9985f2b6cf52b18443fcf3e9516df1bb75930d6d87da4c3ec26765446d6"
+            "versionsSha256": "7d356f0d33f559dcf82cbafc110c79bf40971fe5c4326e0d012f463df1a8f809"
         }
     ],
     "versions": {
@@ -852,7 +852,7 @@
         "schema:ValueChainActor": "0.1.0",
         "schema:VamilDepreciation": "0.1.0",
         "schema:VariableConsiderationAdjustment": "0.1.0",
-        "schema:VatCode": "0.1.0",
+        "schema:VatCode": "0.1.1",
         "schema:VatCorrection": "0.2.0",
         "schema:VatFiscalUnity": "0.1.0",
         "schema:VatReturn": "0.1.0",

@@ -40,6 +40,12 @@ shillinq already has `VatTariff`: the statutory rate as the law states it (high,
 
 The seeded codes carry no `ledgerId`: a seed cannot know an administration's ledgers, and a code is never joined to a ledger by its account code (D4). `ledgerHint` names the usual account code to help the bookkeeper link it. `VatCodeTable` builds what `BookingJournal` reads and lists the codes that carry VAT but have no linked ledger, so they are refused on a line ("Unknown VAT code") instead of booking VAT nowhere. A later object with the same code replaces an earlier one: defaults first, then the administration's own codes.
 
+### D7a. Setup links the seeded sales codes, once per administration
+
+Decided 23 Dec 2026 (coordinator, option a). A repair step (`LinkSeededVatCodes`) gives each administration its own copy of every seeded sales code that books VAT, linked to the ledger its `ledgerHint` names. It links only when exactly one of the administration's accounts carries that number and is marked as a VAT control account (`controlAccountFor: vat`), so a chart where the number means something else is left alone, and two ledgers on one number are never chosen between. A code the administration already has its own copy of is never touched, so a bookkeeper's link is never overwritten and the step runs safely on every upgrade. Every code it cannot link is listed in the upgrade output, per administration, with the reason. There is no join by code at booking time: the journal path refuses an invoice whose code is still unlinked.
+
+The seeded hints now name the shipped chart's VAT ledgers: 2110 BTW-schuld for sales and 1230 BTW-vordering for purchases. The earlier hints (1512, 1520) match no VAT ledger in the shipped charts, and 1520 is "Computers en ICT-apparatuur" there. Purchase codes are not linked yet; 8.4 does that with its own parity.
+
 ## D8. Native bookings go through the same journal, one source schema at a time
 
 shillinq's own documents already post a separate VAT line (`MaterialiseGlTransactionAction`): ARInvoice credits output VAT for `vatAmount`, APInvoice debits input VAT for `taxAmount`, ExpenseClaimEntry goes through `ExpenseClaimPosting`. What they lack is the booking type, the VAT code and the ledger identity. Task 8 moves them onto `BookingJournal` without changing a single posted amount:
@@ -59,3 +65,15 @@ shillinq's own documents already post a separate VAT line (`MaterialiseGlTransac
 - **Parity before the switch.** For each source schema, a golden test runs the current mapper and the booking path over the same fixtures (including credit notes, reverse charge, down payments, the deductible-share split and FX) and requires the same totals per ledger and side. Not the same lines: the ARInvoice mapper books one VAT line per tariff group, split over the invoice's `vatAmount` and `vatBreakdown` (`VatLineStamper::splitVat`), where `BookingJournal` books one per line, so 8.3 passes the group split down to the lines as their stated VAT (8.1) rather than recomputing it. Only then does that schema's declaration switch to the booking path; the others keep their mapper. The deductible-share split (REQ-TVRD-004) stays a step after `BookingJournal`, applied to its cost and VAT lines.
 - **Not in scope.** Pass-through expense claims (they have no mapper today) and stock and cost-of-goods postings (`CogsPosterService`), which book per stock move and are not documents with a booking type.
 
+
+### D8a. An invoice without lines names its VAT code through its breakdown
+
+An invoice without lines has a VAT amount but no line that names a tariff, so no VAT code follows from it. It books its net as one line and takes the code from the invoice's own VAT breakdown when that has exactly one group. With none or several groups and a VAT amount, the booking is refused naming the invoice. A code is never guessed (for example the high rate), because the code decides the VAT return box and a wrong box misstates the return. An invoice without lines and without VAT needs no code.
+
+### D8c. A receipt's VAT has no code until a receipt names a tariff
+
+A receipt states a VAT amount but no tariff or rate, so no VAT code follows from it, and D8a forbids guessing one. An expense claim on the journal path therefore books a receipt's deductible VAT as a line of its own on the input VAT ledger, exactly as `ExpenseClaimPosting` does today. Finding: that line carries no VAT stamp, so receipt VAT does not reach box 5b of the VAT return from the books. Fixing it needs a tariff on the receipt (captured or picked), which is a change of the expenses capability, not of this one.
+
+### D8b. Foreign currency is converted after the journal
+
+A booking is built and balanced in the invoice's own currency. Converting to the administration's base currency stays the existing step after it (`bookAtRate`: per line at the typed or booking-date rate, with the rate snapshot and the balance check in base). So the booking types do not learn about rates, and FX keeps one home.
