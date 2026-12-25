@@ -536,7 +536,7 @@ trait PortalContributionConstants {
 	 * number written in the site (a client pays by transfer), and the
 	 * 'Factuur' and 'Naar' rows of board conduction/PtInvoices.
 	 *
-	 * @spec openspec/changes/portal-client-payment-term/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-reads-its-own-payment-term
 	 *
 	 * @var array<string, mixed>
 	 */
