@@ -1168,7 +1168,7 @@ class PortalContributionProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-client-invoices/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-reads-the-invoices-billed-to-its-organisation
 	 */
 	public function testTheClientManifestListsTheLinkedClientsInvoicesReadOnly(): void {
 		$manifest = $this->provider->getContribution(subject: ['audience' => 'client']);
