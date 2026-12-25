@@ -595,7 +595,8 @@ trait PortalContributionConstants {
 			'poolId',
 			'description',
 			'purchasedHours',
-			'openingBalanceHours',
+			'remainingHours',
+			'lowBalance',
 			'lowBalanceThresholdHours',
 			'periodStart',
 			'periodEnd',
@@ -604,7 +605,8 @@ trait PortalContributionConstants {
 		],
 		'fieldConfigs' => [
 			'purchasedHours' => ['label' => 'Hours bought'],
-			'openingBalanceHours' => ['label' => 'Hours left'],
+			'remainingHours' => ['label' => 'Hours left'],
+			'lowBalance' => ['label' => 'Low balance'],
 			'periodEnd' => ['label' => 'Valid until'],
 		],
 	];
