@@ -10,6 +10,17 @@
  *
  * The per-category rate predicates (positive, zero, absent) over invoice lines and
  * over document allowance / charge collections, split out of InvoicingTailChecks.
+ *
+ * @category Standards
+ * @package  OCA\Shillinq\Standards\Checks
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://conduction.nl
+ *
+ * @spec openspec/specs/bookkeeping-rule-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -20,6 +31,8 @@ namespace OCA\Shillinq\Standards\Checks;
  * Rate predicates shared by the EN 16931 BR-{S,Z,E,AE,IC,G,O}-05..07 rules.
  *
  * Expects the using class to provide a static lines(array): array helper.
+ *
+ * @spec openspec/specs/bookkeeping-rule-engine/spec.md
  */
 trait InvoicingTailRateChecks {
 
