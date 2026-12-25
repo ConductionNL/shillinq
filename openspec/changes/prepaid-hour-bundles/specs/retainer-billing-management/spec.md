@@ -26,6 +26,8 @@ A `RetainerPool` MUST declare `poolKind`: `periodic` (the default, a retainer al
 - WHEN it is read
 - THEN its `poolKind` is `periodic` and its rollover and true-up behave as before
 
+@e2e exclude covered by tests/Unit/Service/PrepaidHourBundlesFragmentTest.php::testExistingPoolsStayPeriodic (phpunit)
+
 #### Scenario: A prepaid pool activates without an end date
 
 - GIVEN a prepaid pool for a client with no `periodEnd`
