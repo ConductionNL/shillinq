@@ -64,6 +64,7 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\Shillinq\Request\InvoiceGenerationRequest
  * @uses   \OCA\Shillinq\Service\BillableInvoiceRecords
  * @uses   \OCA\Shillinq\Service\InvoiceDraft
+ * @uses   \OCA\Shillinq\Service\PaymentTerm
  * @uses   \OCA\Shillinq\Service\RegisterRecordFinder
  * @uses   \OCA\Shillinq\Service\RateQuery
  * @uses   \OCA\Shillinq\Service\EffectiveVersionPicker

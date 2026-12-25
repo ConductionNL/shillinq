@@ -405,10 +405,10 @@ final class InvoiceGenerationGoldenTest extends TestCase {
 		return [
 			'a 30-day customer' => [['paymentTermDays' => 30], '2026-11-30', 'net 30'],
 			'a 14-day customer' => [['paymentTermDays' => 14], '2026-11-14', 'net 14'],
-			'a customer without a term' => [[], '2026-11-14', 'net 14'],
-			'a term out of range' => [['paymentTermDays' => 400], '2026-11-14', 'net 14'],
-			'a customer of another administration' => [['paymentTermDays' => 7, 'administrationId' => self::ADMIN_VICTIM], '2026-11-14', 'net 14'],
-			'no customer record' => [null, '2026-11-14', 'net 14'],
+			'a customer without a term' => [[], '2026-11-30', 'net 30'],
+			'a term out of range' => [['paymentTermDays' => 400], '2026-11-30', 'net 30'],
+			'a customer of another administration' => [['paymentTermDays' => 7, 'administrationId' => self::ADMIN_VICTIM], '2026-11-30', 'net 30'],
+			'no customer record' => [null, '2026-11-30', 'net 30'],
 		];
 	}//end customerTerms()
 
