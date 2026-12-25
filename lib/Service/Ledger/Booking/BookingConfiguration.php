@@ -63,11 +63,11 @@ final class BookingConfiguration {
 	}//end vatCodes()
 
 	/**
-	 * The VAT code table of an administration: the bookable codes and those still waiting for their ledger.
+	 * An administration's VAT code table: the bookable codes and the unlinked ones.
 	 *
 	 * @param string $administrationId The administration.
 	 *
-	 * @return array{codes:array<string,array<string,mixed>>,unlinked:list<string>,awaitingLink:array<string,array<string,mixed>>}
+	 * @return array<string,mixed> As VatCodeTable::fromObjects answers it.
 	 *
 	 * @spec openspec/changes/ledger-booking-types/tasks.md#task-8
 	 */

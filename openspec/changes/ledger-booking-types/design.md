@@ -48,7 +48,7 @@ The seeded hints now name the shipped chart's VAT ledgers: 2110 BTW-schuld for s
 
 ### D7b. The switch, and an administration created after setup
 
-The ARInvoice `issue` action declares `booking: journal` (task 8.3c3d2). An invoice whose tariff only an unlinked code applies is refused with a message naming that code, the tariff and the direction; a tariff that a linked code also applies books on that code. The table keeps the waiting codes (`awaitingLink`) next to the bookable ones so the refusal can name them.
+The ARInvoice `issue` action declares `booking: journal` (task 8.3c3d2). An invoice whose tariff only an unlinked code applies is refused with a message naming that code, the tariff and the direction; a tariff that a linked code also applies books on that code. The table keeps the waiting codes (`pending`, with their tariff and direction) next to the bookable ones, so `codeFor` can name them.
 
 An administration created after the upgrade is linked when its chart is seeded (task 8.3c3d3): `seedRgsTemplate` (shipped and office charts) and `seedLegislationPack` run the same per-administration linker as the repair step (`AdministrationVatCodeLinker`) right after a successful seed, and report the result as `vatCodes` on the seed answer. A failing link is logged and never fails the seed; the repair step links on the next upgrade. An administration whose chart is imported rather than seeded still waits for the upgrade or a bookkeeper.
 

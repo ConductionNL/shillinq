@@ -568,7 +568,7 @@
                                 {
                                     "trigger": "x-openregister-lifecycle-action",
                                     "action": "OCA\\Shillinq\\Lifecycle\\Action\\MaterialiseGlTransactionAction",
-                                    "description": "Book the issued invoice: debit the receivables control account for grossAmount, credit revenue per invoice line and output VAT for vatAmount, in one balanced GLTransaction, and write glTransactionId (REQ-LPP-007). A down payment credits the advances account instead of revenue, and a deduction line debits it (REQ-SDP-002, REQ-SDP-003). Posts through the booking journal as a type 2 booking (ledger-booking-types task 8.3c3d2); an invoice whose tariff only an unlinked VAT code applies is refused, naming that code.",
+                                    "description": "Book the issued invoice: debit the receivables control account for grossAmount, credit revenue per invoice line and output VAT for vatAmount, in one balanced GLTransaction, and write glTransactionId (REQ-LPP-007). A down payment credits the advances account instead of revenue, and a deduction line debits it (REQ-SDP-002, REQ-SDP-003).",
                                     "actionParameters": {
                                         "sourceSchema": "ARInvoice",
                                         "register": "shillinq",

@@ -87,10 +87,10 @@ final class SalesInvoiceJournalPosting {
 		$table          = $configuration->vatTable(administrationId: $administration);
 
 		return [
-			'codes'        => $table['codes'],
-			'awaitingLink' => $table['awaitingLink'],
-			'ledgers'      => $configuration->ledgers(administrationId: $administration),
-			'accounts'     => $this->context['accounts'],
+			'codes'    => $table['codes'],
+			'pending'  => $table['pending'],
+			'ledgers'  => $configuration->ledgers(administrationId: $administration),
+			'accounts' => $this->context['accounts'],
 		];
 	}//end bookingContext()
 

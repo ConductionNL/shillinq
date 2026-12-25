@@ -237,18 +237,16 @@ final class SalesInvoiceBooking {
 	 *
 	 * @return array<string,mixed>
 	 *
-	 * @throws InvalidArgumentException When the tariff has no linked output VAT code, or more than one;
-	 *                                  naming the code when it only waits for its ledger.
+	 * @throws InvalidArgumentException When the tariff has no linked output VAT code, or more than one.
 	 */
 	private function codeOf(string $tariff, mixed $rate): array {
 		if ($tariff === '') {
 			return [];
 		}
 
-		$use = ['tariffCode' => $tariff, 'direction' => 'output'];
-		$table = ['codes' => (array) $this->context['codes'], 'awaitingLink' => (array) ($this->context['awaitingLink'] ?? [])];
-		VatCodeTable::refuseUnlinked(table: $table, use: $use);
-		$code = VatCodeTable::codeFor(codes: (array) $this->context['codes'], use: $use);
+		$use   = ['tariffCode' => $tariff, 'direction' => 'output'];
+		$table = ['codes' => (array) $this->context['codes'], 'pending' => (array) ($this->context['pending'] ?? [])];
+		$code  = VatCodeTable::codeIn(table: $table, use: $use);
 
 		return ['vatCode' => $code, 'tariff' => $tariff, 'vatRate' => $rate];
 	}//end codeOf()
