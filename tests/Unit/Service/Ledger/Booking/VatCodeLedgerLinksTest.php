@@ -29,7 +29,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * A seeded sales code links to the one VAT control account its hint names, never by guess (design D7a).
+ * A seeded VAT code links to the one VAT control account its hint names, never by guess (design D7a).
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
@@ -38,17 +38,47 @@ use PHPUnit\Framework\TestCase;
 final class VatCodeLedgerLinksTest extends TestCase {
 
 	/**
-	 * The shipped seed codes on the shipped chart: both sales codes that book VAT link to 2110.
+	 * The shipped seed codes on the shipped chart: the sales codes that book VAT link to 2110,
+	 * the purchase codes to 1230, and the reverse-charge codes wait for a bookkeeper.
 	 *
 	 * @return void
 	 */
-	public function testTheSeededSalesCodesLinkToTheShippedChartsOutputVatLedger(): void {
+	public function testTheSeededCodesLinkToTheShippedChartsVatLedgers(): void {
 		$plan = VatCodeLedgerLinks::plan(['shared' => self::seededCodes(), 'own' => []], self::chart());
 
-		self::assertSame(['high-sales', 'low-sales'], array_column($plan['link'], 'code'));
-		self::assertSame(['acc-2110', 'acc-2110'], array_column($plan['link'], 'ledgerId'));
+		self::assertSame(['high-sales', 'low-sales', 'high-purchase', 'low-purchase'], array_column($plan['link'], 'code'));
+		self::assertSame(['acc-2110', 'acc-2110', 'acc-1230', 'acc-1230'], array_column($plan['link'], 'ledgerId'));
+		self::assertSame(['reverse-charge-domestic', 'eu-purchase', 'non-eu-import'], array_keys($plan['unlinked']));
+	}//end testTheSeededCodesLinkToTheShippedChartsVatLedgers()
+
+	/**
+	 * A purchase code links to the input-VAT ledger its hint names, not to the output-VAT ledger.
+	 *
+	 * @return void
+	 */
+	public function testAPurchaseCodeLinksToTheInputVatLedger(): void {
+		$purchase = self::code(['code' => 'high-purchase', 'direction' => 'input', 'ledgerHint' => '1230']);
+		$plan     = VatCodeLedgerLinks::plan(['shared' => [$purchase], 'own' => []], self::chart());
+
+		$linked   = static fn (array $code): array => [$code['code'], $code['direction'], $code['ledgerId']];
+
+		self::assertSame([['high-purchase', 'input', 'acc-1230']], array_map($linked, $plan['link']));
 		self::assertSame([], $plan['unlinked']);
-	}//end testTheSeededSalesCodesLinkToTheShippedChartsOutputVatLedger()
+	}//end testAPurchaseCodeLinksToTheInputVatLedger()
+
+	/**
+	 * A reverse-charge code is never linked by its hint: it also needs the owed-VAT ledger.
+	 *
+	 * @return void
+	 */
+	public function testAReverseChargeCodeIsListedForABookkeeper(): void {
+		$reverse = self::code(['code' => 'eu-purchase', 'direction' => 'input', 'ledgerHint' => '1230', 'reverseCharge' => true]);
+		$plan    = VatCodeLedgerLinks::plan(['shared' => [$reverse], 'own' => []], self::chart());
+
+		self::assertSame([], $plan['link']);
+		$reason = 'a reverse-charge code also needs the ledger its owed VAT posts to, which a bookkeeper links';
+		self::assertSame(['eu-purchase' => $reason], $plan['unlinked']);
+	}//end testAReverseChargeCodeIsListedForABookkeeper()
 
 	/**
 	 * A linked copy carries the seed's fields, no identity or metadata, and then books.
@@ -82,20 +112,21 @@ final class VatCodeLedgerLinksTest extends TestCase {
 	}//end testACodeTheAdministrationAlreadyHasIsLeftAlone()
 
 	/**
-	 * Purchase codes, codes without VAT, inactive codes and codes with a ledger are not planned.
+	 * Codes without VAT, codes in no direction, inactive codes and codes with a ledger are not planned.
 	 *
 	 * @return void
 	 */
-	public function testOnlyActiveSalesCodesThatBookVatWithoutALedgerArePlanned(): void {
+	public function testOnlyActiveCodesThatBookVatWithoutALedgerArePlanned(): void {
 		$shared = [
-			self::code(['code' => 'high-purchase', 'direction' => 'input', 'ledgerHint' => '1230']),
+			self::code(['code' => 'exempt', 'direction' => 'none', 'rate' => 0, 'ledgerHint' => null]),
 			self::code(['code' => 'zero-sales', 'rate' => 0, 'ledgerHint' => null]),
+			self::code(['code' => 'set-purchase', 'direction' => 'input', 'ledgerHint' => '1230', 'ledgerId' => 'acc-y']),
 			self::code(['code' => 'old-sales', 'active' => false]),
 			self::code(['code' => 'set-sales', 'ledgerId' => 'acc-x']),
 		];
 
 		self::assertSame(['link' => [], 'unlinked' => []], VatCodeLedgerLinks::plan(['shared' => $shared, 'own' => []], self::chart()));
-	}//end testOnlyActiveSalesCodesThatBookVatWithoutALedgerArePlanned()
+	}//end testOnlyActiveCodesThatBookVatWithoutALedgerArePlanned()
 
 	/**
 	 * A hint no VAT control account carries, an account that is not a VAT ledger, two VAT
