@@ -533,6 +533,7 @@ settings, and 30 days when it is unset or unusable. The Conduction environment
 runs the setting at 14 days; tests and fixtures run on the 30-day default.
 
 #### Scenario: The quick draft uses the customer's term
+@e2e exclude covered by tests/vitest/invoiceQuickDraft.spec.js::dates a 14-day customer's draft 14 days on (vitest)
 
 - GIVEN customer Bakkerij De Korenaar B.V. with a payment term of 14 days
 - WHEN a bookkeeper starts a quick draft for that customer dated 2026-10-01

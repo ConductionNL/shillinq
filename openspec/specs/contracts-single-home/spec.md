@@ -48,6 +48,7 @@ overlay pattern used by `semantic-invoice-consume.json`.
 - **THEN** it MUST NOT flag this as a same-slug collision
 
 #### Scenario: The fixed register passes with exactly one Contract and one RevenueContract
+@e2e exclude covered by tests/Unit/Scenario/SourceInvariantScenariosTest.php::testEachContractSlugHasExactlyOneFullDefinition (phpunit)
 
 - **GIVEN** the post-rename register (`Contract` declared only by
   `contract-lifecycle-management.json` plus the `semantic-invoice-consume.
