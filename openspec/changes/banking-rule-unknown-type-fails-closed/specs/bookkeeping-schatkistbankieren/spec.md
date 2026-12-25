@@ -1,8 +1,8 @@
-## MODIFIED Requirements
+## ADDED Requirements
 
-### Requirement: A banking rule without a check fails closed (REQ-SCHATKIST-003)
+### Requirement: A banking rule without a check fails closed (REQ-SCHATKIST-011)
 
-An active `BankingRule` whose `ruleType` the validator has no check for (`transaction-limit`, `reporting-period`) SHALL fail when a `TreasuryAccount` in its administration is evaluated for activation. The log SHALL name the rule and say its rule type has no check yet. A failed rule of `severity` `blocking` SHALL block activation; a failed rule of any other severity SHALL be logged and SHALL NOT block it.
+An active `BankingRule` (REQ-SCHATKIST-003) whose `ruleType` the validator has no check for (`transaction-limit`, `reporting-period`) SHALL fail when a `TreasuryAccount` in its administration is evaluated for activation. The log SHALL name the rule and say its rule type has no check yet. A failed rule of `severity` `blocking` SHALL block activation; a failed rule of any other severity SHALL be logged and SHALL NOT block it.
 
 #### Scenario: A rule type without a check fails closed
 @e2e exclude covered by tests/Unit/Lifecycle/ComplianceValidatorTest.php::testABlockingRuleTypeWithoutACheckBlocksActivation (phpunit)
