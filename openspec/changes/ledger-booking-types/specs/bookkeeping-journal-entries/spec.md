@@ -56,6 +56,16 @@ A VAT code SHALL be a configured object with a code, a rate, a direction (output
 - WHEN an invoice sent of 10,000.00 excluding VAT on that code is turned into journal lines
 - THEN the output-VAT ledger is credited 2,100.00 and the receivables ledger debited 12,100.00
 
+#### Scenario: Setup links the seeded sales codes to the administration's VAT ledger
+- GIVEN an administration whose only VAT control account with account number 2110 is its output-VAT ledger, and the seeded "high-sales" and "low-sales" codes
+- WHEN setup runs, twice
+- THEN the administration has its own copy of each, linked to that ledger by identity, created once
+
+#### Scenario: Setup never overwrites a link and never guesses
+- GIVEN an administration that already has its own "high-sales" code, and an administration with no VAT control account numbered 2110
+- WHEN setup runs
+- THEN the own code is left as it is, and the second administration's sales codes stay unlinked and are listed with the reason
+
 ### Requirement: A ledger code shared by two ledgers is a finding (REQ-LBT-005)
 
 Ledgers SHALL be told apart by their identity. When more than one ledger read from a source carries the same code, every ledger SHALL be kept and the read SHALL report one `ledger-code-not-unique` warning per shared code, naming the ledgers.

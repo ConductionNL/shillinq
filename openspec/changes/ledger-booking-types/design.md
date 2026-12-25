@@ -40,6 +40,12 @@ shillinq already has `VatTariff`: the statutory rate as the law states it (high,
 
 The seeded codes carry no `ledgerId`: a seed cannot know an administration's ledgers, and a code is never joined to a ledger by its account code (D4). `ledgerHint` names the usual account code to help the bookkeeper link it. `VatCodeTable` builds what `BookingJournal` reads and lists the codes that carry VAT but have no linked ledger, so they are refused on a line ("Unknown VAT code") instead of booking VAT nowhere. A later object with the same code replaces an earlier one: defaults first, then the administration's own codes.
 
+### D7a. Setup links the seeded sales codes, once per administration
+
+Decided 23 Dec 2026 (coordinator, option a). A repair step (`LinkSeededVatCodes`) gives each administration its own copy of every seeded sales code that books VAT, linked to the ledger its `ledgerHint` names. It links only when exactly one of the administration's accounts carries that number and is marked as a VAT control account (`controlAccountFor: vat`), so a chart where the number means something else is left alone, and two ledgers on one number are never chosen between. A code the administration already has its own copy of is never touched, so a bookkeeper's link is never overwritten and the step runs safely on every upgrade. Every code it cannot link is listed in the upgrade output, per administration, with the reason. There is no join by code at booking time: the journal path refuses an invoice whose code is still unlinked.
+
+The seeded hints now name the shipped chart's VAT ledgers: 2110 BTW-schuld for sales and 1230 BTW-vordering for purchases. The earlier hints (1512, 1520) match no VAT ledger in the shipped charts, and 1520 is "Computers en ICT-apparatuur" there. Purchase codes are not linked yet; 8.4 does that with its own parity.
+
 ## D8. Native bookings go through the same journal, one source schema at a time
 
 shillinq's own documents already post a separate VAT line (`MaterialiseGlTransactionAction`): ARInvoice credits output VAT for `vatAmount`, APInvoice debits input VAT for `taxAmount`, ExpenseClaimEntry goes through `ExpenseClaimPosting`. What they lack is the booking type, the VAT code and the ledger identity. Task 8 moves them onto `BookingJournal` without changing a single posted amount:
