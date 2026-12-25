@@ -212,18 +212,13 @@ class SalesOrderInvoicingService {
 		$customerId = $this->invoiceCustomer(order: $order, orderNumber: $orderNumber, administrationId: $administrationId);
 
 		$orderLines = $this->records(schema: 'OrderLine', filters: ['orderId' => (string)$order['id']], sortBy: 'lineNumber');
-		$open = array_values(array_filter($orderLines, static fn (array $line): bool => self::remainingOf(line: $line) > 0));
-		if ($open === []) {
-			throw new SalesOrderRefusedException(template: 'Every line of order %1$s is already invoiced.', parameters: [$orderNumber]);
-		}
-
-		$invoice = $this->saveDraftInvoice(order: $order, open: $open, customerId: $customerId, administrationId: $administrationId);
-		$invoice['orderState'] = $this->markInvoiced(order: $order, orderLines: $orderLines, open: $open);
-		$invoiceLines = $invoice['invoiceLines'];
+		$open = self::openLinesOf(orderLines: $orderLines, orderNumber: $orderNumber);
+		$invoice = $this->saveDraftInvoice(order: array_merge($order, ['customerId' => $customerId]), open: $open);
+		$invoice['orderState'] = $this->markInvoiced(order: $order, orderLines: $orderLines);
 
 		$this->logger->info(
 			'SalesOrderInvoicingService: sales order invoiced',
-			['orderId' => $order['id'], 'invoiceId' => $invoice['id'], 'lines' => count($invoiceLines), 'state' => $invoice['orderState']]
+			['orderId' => $order['id'], 'invoiceId' => $invoice['id'], 'lines' => count($open), 'state' => $invoice['orderState']]
 		);
 
 		return $invoice;
@@ -231,40 +226,40 @@ class SalesOrderInvoicingService {
 	}//end invoiceFromOrder()
 
 	/**
+	 * The order lines that still have something to invoice.
+	 *
+	 * @param array<int,array<string,mixed>> $orderLines  Every line of the order.
+	 * @param string                         $orderNumber The order's number, for the message.
+	 *
+	 * @return array<int,array<string,mixed>>
+	 *
+	 * @throws SalesOrderRefusedException When nothing is left to invoice.
+	 */
+	private static function openLinesOf(array $orderLines, string $orderNumber): array {
+		$open = array_values(array_filter($orderLines, static fn (array $line): bool => self::remainingOf(line: $line) > 0));
+		if ($open === []) {
+			throw new SalesOrderRefusedException(template: 'Every line of order %1$s is already invoiced.', parameters: [$orderNumber]);
+		}
+
+		return $open;
+
+	}//end openLinesOf()
+
+	/**
 	 * Save a draft invoice for the open lines of an order.
 	 *
-	 * @param array<string,mixed>             $order            The order.
-	 * @param array<int,array<string,mixed>>  $open             The order lines still to invoice.
-	 * @param string                          $customerId       The customer uuid.
-	 * @param string                          $administrationId The administration.
+	 * @param array<string,mixed>            $order The order, with its `customerId` set to the customer uuid.
+	 * @param array<int,array<string,mixed>> $open  The order lines still to invoice.
 	 *
 	 * @return array<string,mixed> The saved invoice, with its id.
 	 */
-	private function saveDraftInvoice(array $order, array $open, string $customerId, string $administrationId): array {
-		$invoiceLines = [];
-		foreach ($open as $index => $line) {
-			$invoiceLines[] = self::invoiceLine(orderLine: $line, position: ($index + 1));
-		}
-
-		$invoiceDate = gmdate('Y-m-d');
-		$invoice = array_merge(
-			[
-				'invoiceNumber' => $this->draftNumber(order: $order),
-				'administrationId' => $administrationId,
-				'customerId' => $customerId,
-				'invoiceDate' => $invoiceDate,
-				'dueDate' => gmdate('Y-m-d', ((int)strtotime($invoiceDate) + (self::TERM_DAYS * 86400))),
-				'periodId' => substr($invoiceDate, 0, 7),
-				'currency' => (string)($order['currency'] ?? 'EUR'),
-				'lifecycleState' => 'draft',
-				'invoiceType' => 'standard',
-				'invoiceTypeCode' => self::TYPE_CODE,
-				'salesOrder' => (string)$order['id'],
-				'invoiceLines' => $invoiceLines,
-			],
-			self::totalsOf(lines: $invoiceLines)
+	private function saveDraftInvoice(array $order, array $open): array {
+		$lines = array_map(
+			static fn (array $line, int $index): array => self::invoiceLine(orderLine: $line, position: ($index + 1)),
+			$open,
+			array_keys($open)
 		);
-
+		$invoice = array_merge(['invoiceNumber' => $this->draftNumber(order: $order)], self::invoiceOf(order: $order, lines: $lines));
 		$saved = ObjectIdentifier::recordWithId(candidate: $this->scoped(schema: 'ARInvoice')->saveObject($invoice));
 		$invoice['id'] = (string)($saved['id'] ?? '');
 
@@ -273,37 +268,85 @@ class SalesOrderInvoicingService {
 	}//end saveDraftInvoice()
 
 	/**
-	 * Mark the invoiced lines as taken, then move the order on (patch, never update).
+	 * The draft invoice (without number and id) for an order and its invoice lines.
+	 *
+	 * @param array<string,mixed>            $order The order, with its `customerId` set to the customer uuid.
+	 * @param array<int,array<string,mixed>> $lines The invoice lines.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private static function invoiceOf(array $order, array $lines): array {
+		return array_merge(
+			['administrationId' => $order['administrationId'], 'customerId' => $order['customerId']],
+			self::invoiceDates(),
+			[
+				'currency' => (string)($order['currency'] ?? 'EUR'),
+				'lifecycleState' => 'draft',
+				'invoiceType' => 'standard',
+				'invoiceTypeCode' => self::TYPE_CODE,
+				'salesOrder' => (string)$order['id'],
+				'invoiceLines' => $lines,
+			],
+			self::totalsOf(lines: $lines)
+		);
+
+	}//end invoiceOf()
+
+	/**
+	 * Today's invoice date, its due date and its period.
+	 *
+	 * @return array<string,string>
+	 */
+	private static function invoiceDates(): array {
+		$invoiceDate = gmdate('Y-m-d');
+
+		return [
+			'invoiceDate' => $invoiceDate,
+			'dueDate' => gmdate('Y-m-d', ((int)strtotime($invoiceDate) + (self::TERM_DAYS * 86400))),
+			'periodId' => substr($invoiceDate, 0, 7),
+		];
+
+	}//end invoiceDates()
+
+	/**
+	 * Mark the open lines as invoiced, then move the order on (patch, never update).
 	 *
 	 * @param array<string,mixed>            $order      The order.
 	 * @param array<int,array<string,mixed>> $orderLines Every line of the order.
-	 * @param array<int,array<string,mixed>> $open       The lines the invoice took.
 	 *
 	 * @return string The order's new state.
 	 */
-	private function markInvoiced(array $order, array $orderLines, array $open): string {
+	private function markInvoiced(array $order, array $orderLines): string {
+		$open = array_filter($orderLines, static fn (array $line): bool => self::remainingOf(line: $line) > 0);
 		foreach ($open as $line) {
-			$this->objectService->patchObject(
-				new ObjectPatch(
-					objectId: (string)$line['id'],
-					data: ['invoicedQuantity' => (float)$line['quantity']],
-					target: new ObjectFindTarget(register: $this->registerLocation->getRegisterSlug(), schema: 'OrderLine')
-				)
-			);
+			$this->patchRecord(schema: 'OrderLine', change: ['id' => (string)$line['id'], 'data' => ['invoicedQuantity' => (float)$line['quantity']]]);
 		}
 
 		$state = self::stateAfter(orderLines: $orderLines, invoiced: array_column($open, 'id'));
-		$this->objectService->patchObject(
-			new ObjectPatch(
-				objectId: (string)$order['id'],
-				data: ['state' => $state],
-				target: new ObjectFindTarget(register: $this->registerLocation->getRegisterSlug(), schema: 'OrderPrimitive')
-			)
-		);
+		$this->patchRecord(schema: 'OrderPrimitive', change: ['id' => (string)$order['id'], 'data' => ['state' => $state]]);
 
 		return $state;
 
 	}//end markInvoiced()
+
+	/**
+	 * Patch one record of the register.
+	 *
+	 * @param string                                   $schema The schema slug.
+	 * @param array{id:string,data:array<string,mixed>} $change The record id and the fields to patch.
+	 *
+	 * @return void
+	 */
+	private function patchRecord(string $schema, array $change): void {
+		$this->objectService->patchObject(
+			new ObjectPatch(
+				objectId: $change['id'],
+				data: $change['data'],
+				target: new ObjectFindTarget(register: $this->registerLocation->getRegisterSlug(), schema: $schema)
+			)
+		);
+
+	}//end patchRecord()
 
 	/**
 	 * The record, unless it belongs to another administration: then it does not exist for this caller.
