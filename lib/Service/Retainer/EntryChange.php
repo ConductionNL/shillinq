@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/prepaid-hour-bundles/specs/retainer-billing-management/spec.md
+ * @spec openspec/specs/retainer-billing-management/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -29,7 +29,7 @@ namespace OCA\Shillinq\Service\Retainer;
 /**
  * A source entry and its rules.
  *
- * @spec openspec/changes/prepaid-hour-bundles/specs/retainer-billing-management/spec.md
+ * @spec openspec/specs/retainer-billing-management/spec.md
  */
 final class EntryChange {
 	/**
@@ -51,7 +51,7 @@ final class EntryChange {
 	 *
 	 * @return bool True when it counts.
 	 *
-	 * @spec openspec/changes/prepaid-hour-bundles/specs/retainer-billing-management/spec.md
+	 * @spec openspec/specs/retainer-billing-management/spec.md
 	 */
 	public function counts(): bool {
 		return $this->entry !== null && $this->rules->counts(entry: $this->entry);
@@ -64,7 +64,7 @@ final class EntryChange {
 	 *
 	 * @return string The value.
 	 *
-	 * @spec openspec/changes/prepaid-hour-bundles/specs/retainer-billing-management/spec.md
+	 * @spec openspec/specs/retainer-billing-management/spec.md
 	 */
 	public function field(string $field): string {
 		return trim((string) ($this->entry[$field] ?? ''));
@@ -75,7 +75,7 @@ final class EntryChange {
 	 *
 	 * @return float The hours.
 	 *
-	 * @spec openspec/changes/prepaid-hour-bundles/specs/retainer-billing-management/spec.md
+	 * @spec openspec/specs/retainer-billing-management/spec.md
 	 */
 	public function hours(): float {
 		return (float) ($this->entry[$this->rules->hoursField] ?? 0);
@@ -86,7 +86,7 @@ final class EntryChange {
 	 *
 	 * @return string The reason.
 	 *
-	 * @spec openspec/changes/prepaid-hour-bundles/specs/retainer-billing-management/spec.md
+	 * @spec openspec/specs/retainer-billing-management/spec.md
 	 */
 	public function reversalReason(): string {
 		if ($this->entry === null) {

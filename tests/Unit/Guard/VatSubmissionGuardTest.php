@@ -23,15 +23,28 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Guard;
 
 use OCA\Shillinq\Guard\VatSubmissionGuard;
+use OCA\Shillinq\Kernel\Contracts\VatPositionServiceInterface;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
 
 final class VatSubmissionGuardTest extends TestCase {
 	private VatSubmissionGuard $guard;
 
 	protected function setUp(): void {
 		parent::setUp();
-		$this->guard = new VatSubmissionGuard();
+		$this->guard = $this->guardFor(payable: null, fromWritten: true);
 	}//end setUp()
+
+	/**
+	 * A guard whose ledger gives the amount the return itself writes (the old tests), or a fixed one.
+	 */
+	private function guardFor(?float $payable, bool $fromWritten = false): VatSubmissionGuard {
+		$returns = $this->createMock(VatPositionServiceInterface::class);
+		$returns->method('payableOf')->willReturnCallback(
+			static fn (array $return): ?float => ($fromWritten === true) ? (float)($return['amount'] ?? 0) : $payable
+		);
+		return new VatSubmissionGuard(returns: $returns, logger: $this->createMock(LoggerInterface::class));
+	}//end guardFor()
 
 	public function testSubmitAllowedBelowThreshold(): void {
 		self::assertTrue($this->guard->requireApproval(['amount' => 1000, 'approvalThreshold' => 5000]));
@@ -60,4 +73,31 @@ final class VatSubmissionGuardTest extends TestCase {
 	public function testSubmitDeniedWhenApprovedWithoutARecordedAmount(): void {
 		self::assertFalse($this->guard->requireApproval(['state' => 'submitted', 'amount' => 8000, 'approvalThreshold' => 5000, 'approvedBy' => 'controller']));
 	}//end testSubmitDeniedWhenApprovedWithoutARecordedAmount()
+
+	public function testALoweredWrittenAmountDoesNotSkipTheApproval(): void {
+		$guard = $this->guardFor(payable: 8000.0);
+		self::assertFalse($guard->requireApproval(['state' => 'draft', 'amount' => 4000, 'approvalThreshold' => 5000]));
+	}//end testALoweredWrittenAmountDoesNotSkipTheApproval()
+
+	public function testAReturnApprovedForTheComputedAmountSubmits(): void {
+		$guard = $this->guardFor(payable: 8000.0);
+		self::assertTrue($guard->requireApproval(['state' => 'approved', 'amount' => 4000, 'approvalThreshold' => 5000, 'approvedBy' => 'controller', 'approvedAmount' => 8000]));
+	}//end testAReturnApprovedForTheComputedAmountSubmits()
+
+	public function testAReturnApprovedForAnOldAmountIsRefusedWhenTheLedgerMoved(): void {
+		$guard = $this->guardFor(payable: 9000.0);
+		self::assertFalse($guard->requireApproval(['state' => 'approved', 'amount' => 8000, 'approvalThreshold' => 5000, 'approvedBy' => 'controller', 'approvedAmount' => 8000]));
+	}//end testAReturnApprovedForAnOldAmountIsRefusedWhenTheLedgerMoved()
+
+	public function testAReturnWhoseAmountCannotBeComputedIsRefused(): void {
+		$guard = $this->guardFor(payable: null);
+		self::assertFalse($guard->requireApproval(['state' => 'draft', 'amount' => 100, 'approvalThreshold' => 5000]));
+	}//end testAReturnWhoseAmountCannotBeComputedIsRefused()
+
+	public function testALedgerFailureRefusesTheSubmission(): void {
+		$returns = $this->createMock(VatPositionServiceInterface::class);
+		$returns->method('payableOf')->willThrowException(new \RuntimeException('ledger unavailable'));
+		$guard = new VatSubmissionGuard(returns: $returns, logger: $this->createMock(LoggerInterface::class));
+		self::assertFalse($guard->requireApproval(['state' => 'draft', 'amount' => 100, 'approvalThreshold' => 5000]));
+	}//end testALedgerFailureRefusesTheSubmission()
 }//end class

@@ -50,7 +50,7 @@
     {
       "id": 9,
       "title": "4.1 Live check with integriq's Mollie test source: portal Pay now, a case leges request and an invoice pay link each reach a checkout and end paid (REQ-RPL-003, REQ-RPL-005). Verify: the three payment ids and end states ",
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": 10,
