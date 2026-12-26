@@ -231,7 +231,7 @@ class PortalContributionProvider {
 	 *
 	 * @return list<array<string, mixed>> The collections.
 	 *
-	 * @spec openspec/changes/portal-client-strip-cards/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-reads-its-own-strip-cards
 	 */
 	private static function siteRows(string $audience): array {
 		if ($audience !== 'client') {
@@ -249,7 +249,7 @@ class PortalContributionProvider {
 	 *
 	 * @return array<string, mixed>|null The manifest.
 	 *
-	 * @spec openspec/changes/portal-client-invoices/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-reads-the-invoices-billed-to-its-organisation
 	 */
 	private function manifestFor(string $audience): ?array {
 		return match ($audience) {
@@ -664,7 +664,7 @@ class PortalContributionProvider {
 	 *
 	 * @return array<string, mixed> The client manifest.
 	 *
-	 * @spec openspec/changes/portal-client-invoices/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-reads-the-invoices-billed-to-its-organisation
 	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
 	private function clientManifest(): array {
@@ -686,7 +686,7 @@ class PortalContributionProvider {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/portal-client-invoices/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-reads-the-invoices-billed-to-its-organisation
 	 */
 	private function clientScoped(array $collection): array {
 		return $this->customerJoined(collection: $collection, claim: self::CLIENT_SCOPE_CLAIM);
@@ -701,7 +701,7 @@ class PortalContributionProvider {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/portal-client-invoices/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-reads-the-invoices-billed-to-its-organisation
 	 */
 	private function invoiceCollections(array $collections, callable $scoped): array {
 		$invoices = array_filter(
@@ -722,7 +722,7 @@ class PortalContributionProvider {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/portal-client-invoices/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-reads-the-invoices-billed-to-its-organisation
 	 */
 	private function customerJoined(array $collection, string $claim): array {
 		$collection['scopeField'] = self::COMPANY_OWNER_FIELDS[$collection['id']];

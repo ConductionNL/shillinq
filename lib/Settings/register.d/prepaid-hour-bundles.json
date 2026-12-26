@@ -239,6 +239,33 @@
 						]
 					}
 				}
+			},
+			"RetainerDrawdown": {
+				"x-shillinq-drawdown-sources": {
+					"description": "Which approved hours draw down a prepaid pool (REQ-RETN-015), in match order: the first rule that finds exactly one active prepaid pool wins. More than one candidate or none means no drawdown, logged, never a guess. Read by lib/Service/Retainer/PrepaidDrawdownRules.php.",
+					"TimeEntry": {
+						"app": "humaniq",
+						"when": {
+							"approvalState": "approved"
+						},
+						"hoursField": "hours",
+						"dateField": "date",
+						"match": [
+							{
+								"poolField": "projectId",
+								"entryField": "projectId"
+							},
+							{
+								"poolField": "clientId",
+								"entryField": "domainObjectRef",
+								"typeField": "domainObjectType",
+								"types": [
+									"pipelinq:client"
+								]
+							}
+						]
+					}
+				}
 			}
 		}
 	}
