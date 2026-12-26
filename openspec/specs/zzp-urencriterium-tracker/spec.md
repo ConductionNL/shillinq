@@ -114,6 +114,8 @@ handelingsperspectieven.
 - **THEN** moet een alert "PROGNOSE_RISICO_DROP" worden gegenereerd
 - **AND** moet handelingsperspectief minimaal 3 concrete acties bevatten
 
+@e2e exclude a quarter-end batch rule with no screen of its own; proven by tests/Unit/Service/UrenAlertServiceTest.php::testQ3EndWithForecastShortfallRaisesAlertWithActions (30 September is a quarter end, the alert carries the deficit and at least three actions). The code names the alert type QUARTER_END, not PROGNOSE_RISICO_DROP: spec drift, see the story's progress comment (phpunit)
+
 #### Scenario: Omslagalert bij ziekte
 
 - **GIVEN** ondernemer registreert 2 weken ziekte (eerder bij OP_KOERS)
