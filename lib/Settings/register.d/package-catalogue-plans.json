@@ -19,12 +19,30 @@
         "x-openregister-purpose": "config",
         "x-spec": "openspec/changes/package-catalogue-plans/specs/package-catalogue/spec.md",
         "type": "object",
-        "required": ["name", "kind", "unit", "monthlyCents"],
+        "required": [
+          "name",
+          "kind",
+          "unit",
+          "monthlyCents"
+        ],
         "authorization": {
-          "create": ["shillinq_controller", "shillinq_ar_controller"],
-          "read": ["shillinq_bookkeeper", "shillinq_ar_controller", "shillinq_controller", "shillinq_auditor"],
-          "update": ["shillinq_controller", "shillinq_ar_controller"],
-          "delete": ["shillinq_controller"]
+          "create": [
+            "shillinq_controller",
+            "shillinq_ar_controller"
+          ],
+          "read": [
+            "shillinq_bookkeeper",
+            "shillinq_ar_controller",
+            "shillinq_controller",
+            "shillinq_auditor"
+          ],
+          "update": [
+            "shillinq_controller",
+            "shillinq_ar_controller"
+          ],
+          "delete": [
+            "shillinq_controller"
+          ]
         },
         "x-openregister-audit-trail": {
           "enabled": true,
@@ -40,14 +58,20 @@
           },
           "kind": {
             "type": "string",
-            "enum": ["plan", "option"],
+            "enum": [
+              "plan",
+              "option"
+            ],
             "title": "Kind",
             "description": "plan for a package a client picks one of, option for an extra that comes on top.",
             "example": "plan"
           },
           "unit": {
             "type": "string",
-            "enum": ["per-user", "flat"],
+            "enum": [
+              "per-user",
+              "flat"
+            ],
             "title": "Unit",
             "description": "per-user when the price is multiplied by the number of users, flat when it is one price.",
             "example": "per-user"
@@ -99,10 +123,16 @@
           },
           "features": {
             "type": "array",
-            "items": {"type": "string", "maxLength": 120},
+            "items": {
+              "type": "string",
+              "maxLength": 120
+            },
             "title": "Included",
             "description": "What a package includes, one line each, as the packages page lists them.",
-            "example": ["2 TB opslag", "Alle apps"]
+            "example": [
+              "2 TB opslag",
+              "Alle apps"
+            ]
           },
           "sortOrder": {
             "type": "integer",
@@ -114,5 +144,70 @@
         }
       }
     }
-  }
+  },
+  "objects": [
+    {
+      "@self": {
+        "register": "shillinq",
+        "schema": "CatalogueProduct",
+        "slug": "cp-start"
+      },
+      "name": "Start",
+      "kind": "plan",
+      "unit": "per-user",
+      "monthlyCents": 250,
+      "yearlyCents": 2700,
+      "currency": "EUR",
+      "publicCatalogue": true,
+      "validFrom": "2026-01-01",
+      "validTo": null,
+      "features": [
+        "1 TB opslag",
+        "Basisapps"
+      ],
+      "sortOrder": 10
+    },
+    {
+      "@self": {
+        "register": "shillinq",
+        "schema": "CatalogueProduct",
+        "slug": "cp-gemeente"
+      },
+      "name": "Gemeente",
+      "kind": "plan",
+      "unit": "per-user",
+      "monthlyCents": 300,
+      "yearlyCents": 3240,
+      "currency": "EUR",
+      "publicCatalogue": true,
+      "validFrom": "2026-01-01",
+      "validTo": null,
+      "features": [
+        "2 TB opslag",
+        "Alle apps",
+        "Ondersteuning op werkdagen"
+      ],
+      "sortOrder": 20
+    },
+    {
+      "@self": {
+        "register": "shillinq",
+        "schema": "CatalogueProduct",
+        "slug": "cp-extra-opslag"
+      },
+      "name": "Extra opslag",
+      "kind": "option",
+      "unit": "flat",
+      "monthlyCents": 8000,
+      "yearlyCents": 86400,
+      "currency": "EUR",
+      "publicCatalogue": true,
+      "validFrom": "2026-01-01",
+      "validTo": null,
+      "features": [
+        "2 TB extra opslag"
+      ],
+      "sortOrder": 30
+    }
+  ]
 }

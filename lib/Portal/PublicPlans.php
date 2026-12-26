@@ -127,37 +127,102 @@ class PublicPlans {
 	 * @return array<string, mixed>|null
 	 */
 	private function item(array $row): ?array {
-		$id    = $this->identifier(row: $row);
-		$name  = trim((string) ($row['name'] ?? ''));
-		$kind  = ($row['kind'] ?? null);
-		$cents = ($row['monthlyCents'] ?? null);
-		if ($id === null || $name === '' || in_array($kind, self::KINDS, true) === false || is_int($cents) === false || $cents < 0) {
+		$head = $this->head(row: $row);
+		if ($head === null) {
 			return null;
 		}
 
-		$unit = 'flat';
-		if (in_array(($row['unit'] ?? null), self::UNITS, true) === true) {
-			$unit = $row['unit'];
-		}
+		return array_merge($head, $this->prices(row: $row));
+	}//end item()
 
-		$yearly = ($row['yearlyCents'] ?? null);
-		if (is_int($yearly) === false || $yearly < 0) {
-			$yearly = null;
-		}
-
+	/**
+	 * The unit, prices, currency and features of a product.
+	 *
+	 * @param array<string, mixed> $row The product.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function prices(array $row): array {
 		return [
-			'id'          => $id,
-			'type'        => self::TYPE,
-			'kind'        => $kind,
-			'title'       => $name,
-			'label'       => $name,
-			'unit'        => $unit,
-			'cents'       => $cents,
-			'yearlyCents' => $yearly,
+			'unit'        => $this->unit(value: ($row['unit'] ?? null)),
+			'cents'       => $row['monthlyCents'],
+			'yearlyCents' => $this->yearly(value: ($row['yearlyCents'] ?? null)),
 			'currency'    => (string) ($row['currency'] ?? 'EUR'),
 			'features'    => $this->features(value: ($row['features'] ?? null)),
 		];
-	}//end item()
+	}//end prices()
+
+	/**
+	 * The id, type, kind and names of a product, or null when it lacks an
+	 * id, a name, a known kind or a whole price per month.
+	 *
+	 * @param array<string, mixed> $row The product.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function head(array $row): ?array {
+		$id   = $this->identifier(row: $row);
+		$name = trim((string) ($row['name'] ?? ''));
+		$kind = ($row['kind'] ?? null);
+		if ($id === null || $name === '' || $this->isSellable(kind: $kind, cents: ($row['monthlyCents'] ?? null)) === false) {
+			return null;
+		}
+
+		return ['id' => $id, 'type' => self::TYPE, 'kind' => $kind, 'title' => $name, 'label' => $name];
+	}//end head()
+
+	/**
+	 * Whether a product has a kind the portal knows and a whole price.
+	 *
+	 * @param mixed $kind  The product's kind.
+	 * @param mixed $cents The product's price per month.
+	 *
+	 * @return bool
+	 */
+	private function isSellable(mixed $kind, mixed $cents): bool {
+		return in_array($kind, self::KINDS, true) === true && $this->isCents(value: $cents) === true;
+	}//end isSellable()
+
+	/**
+	 * Whether a value is a whole, non-negative number of cents.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return bool
+	 */
+	private function isCents(mixed $value): bool {
+		return is_int($value) === true && $value >= 0;
+	}//end isCents()
+
+	/**
+	 * The unit, `flat` when the product names none the portal knows.
+	 *
+	 * @param mixed $value The product's unit.
+	 *
+	 * @return string
+	 */
+	private function unit(mixed $value): string {
+		if (in_array($value, self::UNITS, true) === true) {
+			return $value;
+		}
+
+		return 'flat';
+	}//end unit()
+
+	/**
+	 * The yearly price, or null when there is none.
+	 *
+	 * @param mixed $value The product's yearly cents.
+	 *
+	 * @return int|null
+	 */
+	private function yearly(mixed $value): ?int {
+		if ($this->isCents(value: $value) === true) {
+			return $value;
+		}
+
+		return null;
+	}//end yearly()
 
 	/**
 	 * The included-feature lines that hold text.
