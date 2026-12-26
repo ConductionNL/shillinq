@@ -71,7 +71,6 @@ Document-kind reports (annual accounts, balance sheet, profit and loss, BBV jaar
 After a generator returns, the service MUST write the file to the user's folder `Shillinq/Reports/<administrationId>/` with a name that does not overwrite an existing file, tag it with `shillinq-report:<type>`, `shillinq-period:<period>`, `shillinq-administration:<id>` and `shillinq-category:<category>`, and save a `GeneratedReport` object carrying the type, label, category, period, administration, format, file name, path and id, size, timestamp, user and `status: ready`. When docudesk is absent for a document report, the service MUST still save a record with `status: unavailable` and the controller MUST answer 503 with `error: docudesk-unavailable`, so the attempt can be found later instead of disappearing. Any other generator failure MUST answer 422 with `error: generation-failed`.
 
 #### Scenario: The file lands in the user's files, tagged
-@e2e exclude covered by tests/Unit/Reporting/ReportFileStorageTest.php::testStoresAndTagsTheReport (phpunit)
 - **WHEN** a generation succeeds for administration `A1`
 - **THEN** a file SHALL exist under `Shillinq/Reports/A1/` in the user's files
 - **AND** it SHALL carry the four `shillinq-*` system tags
