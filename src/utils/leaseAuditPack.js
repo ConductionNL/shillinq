@@ -1,0 +1,42 @@
+// SPDX-License-Identifier: EUPL-1.2
+// Copyright (C) 2026 Conduction B.V.
+//
+// lease-audit-pack-export 2.1: the "Export audit pack" header action on the
+// lease contract page. The server scopes the export to an administration the
+// caller is a member of and records it on the audit trail, so the page only
+// names the lease and its administration and lets the browser download it.
+
+import { showError } from '@nextcloud/dialogs'
+import { generateUrl } from '@nextcloud/router'
+
+/**
+ * The URL of a lease's audit-pack export.
+ *
+ * @param {string} leaseId The lease contract's id or slug.
+ * @param {string} administrationId The administration the lease belongs to.
+ * @return {string} The export URL.
+ * @spec openspec/changes/lease-audit-pack-export/specs/bookkeeping-lease-disclosures/spec.md
+ */
+export function leaseAuditPackUrl(leaseId, administrationId) {
+	const query = new URLSearchParams({ lease_id: leaseId, administration_id: administrationId })
+	return generateUrl('/apps/shillinq/api/leases/audit-pack') + '?' + query.toString()
+}
+
+/**
+ * Header action: download the audit pack of the lease on this page.
+ *
+ * @param {{item: object}} scope The page scope; `item` is the lease contract.
+ * @return {boolean} Whether the download was started.
+ * @spec openspec/changes/lease-audit-pack-export/specs/bookkeeping-lease-disclosures/spec.md
+ */
+export function exportLeaseAuditPack(scope) {
+	const lease = scope?.item
+	const leaseId = String(lease?.['@self']?.slug ?? lease?.leaseNumber ?? '')
+	const administrationId = String(lease?.administrationId ?? '')
+	if (leaseId === '' || administrationId === '') {
+		showError(t('shillinq', 'This lease has no administration, so its audit pack cannot be exported.'))
+		return false
+	}
+	window.location.assign(leaseAuditPackUrl(leaseId, administrationId))
+	return true
+}

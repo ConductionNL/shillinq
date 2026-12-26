@@ -48,6 +48,7 @@ import {
 import { openInvoiceGenerateWizard } from './utils/invoiceGenerateWizard.js'
 import { openRegenerateKnownCosts } from './utils/knownCostActions.js'
 import { openLedgerSealCheck } from './utils/ledgerSealApi.js'
+import { exportLeaseAuditPack } from './utils/leaseAuditPack.js'
 import {
 	clearOpenItemSuggestion,
 	clearSelectedOpenItems,
@@ -124,6 +125,8 @@ export const manifestActions = Object.freeze({
 	openCarryOverCommitments,
 	// ledger-sealed-entries: Check ledger seal on the general ledger page.
 	openLedgerSealCheck,
+	// lease-audit-pack-export: Export audit pack on the lease contract page.
+	exportLeaseAuditPack,
 	// assets-method-change-and-reserve: the fixed asset page's missed depreciation.
 	openMissedDepreciation,
 	// tax-vat-number-check: Check VAT number on the customer and supplier pages.
