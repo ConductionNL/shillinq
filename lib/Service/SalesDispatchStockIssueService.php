@@ -61,6 +61,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Service;
 
+use OCA\Shillinq\Util\ObjectRows;
 use OCA\Shillinq\Service\Inventory\StockMoveNumber;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\LotSellabilityGuardInterface;
@@ -805,25 +806,7 @@ class SalesDispatchStockIssueService implements SalesDispatchStockIssueServiceIn
 	 * @return array<string,mixed>
 	 */
 	private function asArray(mixed $row): array {
-		if (is_array($row) === true) {
-			return $row;
-		}
-
-		if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
-			$out = $row->jsonSerialize();
-			if (is_array($out) === true) {
-				return $out;
-			}
-		}
-
-		if (is_object($row) === true && method_exists($row, 'getObject') === true) {
-			$out = $row->getObject();
-			if (is_array($out) === true) {
-				return $out;
-			}
-		}
-
-		return [];
+		return (ObjectRows::payload($row) ?? []);
 	}//end asArray()
 
 	/**

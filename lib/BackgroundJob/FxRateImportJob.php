@@ -49,7 +49,7 @@ use OCA\Shillinq\Kernel\AppIdentity;
 use OCA\Shillinq\BackgroundJob\Support\RunsJobAsSystem;
 use OCA\Shillinq\Service\External\TreasuryRate\TreasuryRateAdapterInterface;
 use OCA\Shillinq\Service\External\TreasuryRate\TreasuryRateResult;
-use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Support\ReadsRegisterSlug;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
 use OCP\IAppConfig;
@@ -66,6 +66,7 @@ use Psr\Log\LoggerInterface;
  *     verification of each branch.
  */
 class FxRateImportJob extends TimedJob {
+	use ReadsRegisterSlug;
 	use RunsJobAsSystem;
 	/**
 	 * Interval between runs: 86400 seconds = 24 hours (daily ECB cycle).
@@ -454,19 +455,10 @@ class FxRateImportJob extends TimedJob {
 
 		$pairs = [];
 		foreach (explode(',', $raw) as $token) {
-			$token = trim($token);
-			if ($token === '' || strpos($token, '/') === false) {
-				continue;
+			$pair = $this->parsePair(token: trim($token));
+			if ($pair !== null) {
+				$pairs[] = $pair;
 			}
-
-			[$tx, $base] = explode('/', $token, 2);
-			$tx = strtoupper(trim($tx));
-			$base = strtoupper(trim($base));
-			if (preg_match('/^[A-Z]{3}$/', $tx) !== 1 || preg_match('/^[A-Z]{3}$/', $base) !== 1) {
-				continue;
-			}
-
-			$pairs[] = ['transaction' => $tx, 'base' => $base];
 		}
 
 		if ($pairs === []) {
@@ -477,11 +469,24 @@ class FxRateImportJob extends TimedJob {
 	}//end configuredPairs()
 
 	/**
-	 * Return the configured register slug, falling back to 'shillinq'.
+	 * Parse one `TX/BASE` token into a currency pair.
 	 *
-	 * @return string Register slug.
+	 * @param string $token The trimmed token.
+	 *
+	 * @return array{transaction: string, base: string}|null The pair, null when malformed.
 	 */
-	private function getRegisterSlug(): string {
-		return RegisterSlug::fromConfig(config: $this->appConfig);
-	}//end getRegisterSlug()
+	private function parsePair(string $token): ?array {
+		if ($token === '' || strpos($token, '/') === false) {
+			return null;
+		}
+
+		[$tx, $base] = explode('/', $token, 2);
+		$tx = strtoupper(trim($tx));
+		$base = strtoupper(trim($base));
+		if (preg_match('/^[A-Z]{3}$/', $tx) !== 1 || preg_match('/^[A-Z]{3}$/', $base) !== 1) {
+			return null;
+		}
+
+		return ['transaction' => $tx, 'base' => $base];
+	}//end parsePair()
 }//end class

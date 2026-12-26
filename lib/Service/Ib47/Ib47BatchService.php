@@ -111,13 +111,7 @@ final class Ib47BatchService implements Ib47BatchServiceInterface {
 	 */
 	public function prepare(string $administrationId, int $taxYear): array {
 		$administrationId = trim($administrationId);
-		if ($administrationId === '') {
-			throw new InvalidArgumentException('An IB47 batch needs the administration that made the payments.');
-		}
-
-		if ($taxYear < 2000 || $taxYear > 2100) {
-			throw new InvalidArgumentException('An IB47 batch needs a tax year between 2000 and 2100.');
-		}
+		$this->assertBatchScope(administrationId: $administrationId, taxYear: $taxYear);
 
 		$paid     = $this->paidCentsPerPayee(administrationId: $administrationId, taxYear: $taxYear);
 		$existing = $this->recordsByPayee(administrationId: $administrationId, taxYear: $taxYear);
@@ -151,6 +145,26 @@ final class Ib47BatchService implements Ib47BatchServiceInterface {
 			'incomplete' => $incomplete,
 		];
 	}//end prepare()
+
+	/**
+	 * Refuse a batch without an administration or with an out-of-range tax year.
+	 *
+	 * @param string $administrationId The trimmed administration id.
+	 * @param int    $taxYear          The tax year.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the administration is empty or the year is out of range.
+	 */
+	private function assertBatchScope(string $administrationId, int $taxYear): void {
+		if ($administrationId === '') {
+			throw new InvalidArgumentException('An IB47 batch needs the administration that made the payments.');
+		}
+
+		if ($taxYear < 2000 || $taxYear > 2100) {
+			throw new InvalidArgumentException('An IB47 batch needs a tax year between 2000 and 2100.');
+		}
+	}//end assertBatchScope()
 
 	/**
 	 * What each payee was paid in the year, in cents, keyed by the payee

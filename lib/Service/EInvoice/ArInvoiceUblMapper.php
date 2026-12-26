@@ -90,12 +90,44 @@ final class ArInvoiceUblMapper {
 			);
 		}
 
-		$invoiceNumber = (string)($arInvoice['invoiceNumber'] ?? '');
 		$currency = (string)($arInvoice['currency'] ?? 'EUR');
-		$netAmount = (float)($arInvoice['netAmount'] ?? 0);
-		$vatAmount = (float)($arInvoice['vatAmount'] ?? 0);
-		$grossAmount = (float)($arInvoice['grossAmount'] ?? 0);
 
+		return $this->documentHead(arInvoice: $arInvoice, currency: $currency)
+			. $this->partiesAndTerms(arInvoice: $arInvoice)
+			. $this->taxTotal(arInvoice: $arInvoice, currency: $currency, vatAmount: (float)($arInvoice['vatAmount'] ?? 0))
+			. $this->monetaryTotalAndLines(arInvoice: $arInvoice, currency: $currency)
+			. '</Invoice>';
+	}//end toNlciusXml()
+
+	/**
+	 * The billing references, supplier, customer and payment terms.
+	 *
+	 * @param array<string,mixed> $arInvoice The persisted ARInvoice record.
+	 *
+	 * @return string
+	 */
+	private function partiesAndTerms(array $arInvoice): string {
+		$xml = $this->billingReferences(arInvoice: $arInvoice);
+		$xml .= $this->supplierParty(arInvoice: $arInvoice);
+		$xml .= $this->customerParty(arInvoice: $arInvoice);
+
+		$paymentTerms = trim((string)($arInvoice['paymentTerms'] ?? ''));
+		if ($paymentTerms !== '') {
+			$xml .= '<cac:PaymentTerms>' . $this->element(name: 'cbc:Note', value: $paymentTerms) . '</cac:PaymentTerms>';
+		}
+
+		return $xml;
+	}//end partiesAndTerms()
+
+	/**
+	 * The XML declaration, root element and header elements up to the BT-10 buyer reference.
+	 *
+	 * @param array<string,mixed> $arInvoice The persisted ARInvoice record.
+	 * @param string              $currency  Document currency code.
+	 *
+	 * @return string
+	 */
+	private function documentHead(array $arInvoice, string $currency): string {
 		$xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n";
 		$xml .= '<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2"'
 			. ' xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2"'
@@ -103,7 +135,7 @@ final class ArInvoiceUblMapper {
 
 		$xml .= $this->element(name: 'cbc:CustomizationID', value: self::CUSTOMIZATION_ID);
 		$xml .= $this->element(name: 'cbc:ProfileID', value: self::PROFILE_ID);
-		$xml .= $this->element(name: 'cbc:ID', value: $invoiceNumber);
+		$xml .= $this->element(name: 'cbc:ID', value: (string)($arInvoice['invoiceNumber'] ?? ''));
 		$xml .= $this->element(name: 'cbc:IssueDate', value: (string)($arInvoice['invoiceDate'] ?? ''));
 		$xml .= $this->element(name: 'cbc:DueDate', value: (string)($arInvoice['dueDate'] ?? ''));
 		$xml .= $this->element(
@@ -126,17 +158,21 @@ final class ArInvoiceUblMapper {
 			$xml .= $this->element(name: 'cbc:BuyerReference', value: $buyerReference);
 		}
 
-		$xml .= $this->billingReferences(arInvoice: $arInvoice);
-		$xml .= $this->supplierParty(arInvoice: $arInvoice);
-		$xml .= $this->customerParty(arInvoice: $arInvoice);
+		return $xml;
+	}//end documentHead()
 
-		$paymentTerms = trim((string)($arInvoice['paymentTerms'] ?? ''));
-		if ($paymentTerms !== '') {
-			$xml .= '<cac:PaymentTerms>' . $this->element(name: 'cbc:Note', value: $paymentTerms) . '</cac:PaymentTerms>';
-		}
-
-		$xml .= $this->taxTotal(arInvoice: $arInvoice, currency: $currency, vatAmount: $vatAmount);
-
+	/**
+	 * The legal monetary total followed by the rendered invoice lines.
+	 *
+	 * @param array<string,mixed> $arInvoice The persisted ARInvoice record.
+	 * @param string              $currency  Document currency code.
+	 *
+	 * @return string
+	 */
+	private function monetaryTotalAndLines(array $arInvoice, string $currency): string {
+		$netAmount = (float)($arInvoice['netAmount'] ?? 0);
+		$grossAmount = (float)($arInvoice['grossAmount'] ?? 0);
+		$xml = '';
 		$xml .= '<cac:LegalMonetaryTotal>';
 		$xml .= $this->amount(name: 'cbc:LineExtensionAmount', value: $netAmount, currency: $currency);
 		$xml .= $this->amount(name: 'cbc:TaxExclusiveAmount', value: $netAmount, currency: $currency);
@@ -155,10 +191,8 @@ final class ArInvoiceUblMapper {
 			$xml .= $this->renderLine(line: $line, currency: $currency, fallbackLineNumber: $index);
 		}
 
-		$xml .= '</Invoice>';
-
 		return $xml;
-	}//end toNlciusXml()
+	}//end monetaryTotalAndLines()
 
 	/**
 	 * Render one cac:BillingReference per preceding invoice (BG-3): on a final

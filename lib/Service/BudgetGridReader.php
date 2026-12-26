@@ -383,7 +383,7 @@ class BudgetGridReader implements BudgetGridReaderInterface {
 		// parent is named by code rendered as a root of the grid. An id or slug
 		// wins over an equal code.
 		foreach ($entries as $index => $entry) {
-			if ($entry['code'] !== '' && isset($keyToIndex[$entry['code']]) === false) {
+			if (self::isFreeCode(entry: $entry, keyToIndex: $keyToIndex) === true) {
 				$keyToIndex[$entry['code']] = $index;
 			}
 		}
@@ -391,6 +391,18 @@ class BudgetGridReader implements BudgetGridReaderInterface {
 		return ['entries' => $entries, 'keyToIndex' => $keyToIndex];
 
 	}//end indexEntries()
+
+	/**
+	 * Whether an entry has a code that no id or slug has claimed yet.
+	 *
+	 * @param array<string,mixed> $entry The ledger entry.
+	 * @param array<string,int> $keyToIndex The keys claimed so far.
+	 *
+	 * @return bool True when the code can be added as a key.
+	 */
+	private static function isFreeCode(array $entry, array $keyToIndex): bool {
+		return $entry['code'] !== '' && isset($keyToIndex[$entry['code']]) === false;
+	}//end isFreeCode()
 
 	/**
 	 * The entry of one LedgerGroup row.

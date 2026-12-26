@@ -84,15 +84,8 @@ final class ProductSaleVariants {
 			return null;
 		}
 
-		$attributes = [];
-		if (is_array($variant['attributes'] ?? null) === true) {
-			$attributes = $variant['attributes'];
-		}
-
-		$unitPrice = $productPrice;
-		if (is_numeric($variant['unitPrice'] ?? null) === true) {
-			$unitPrice = (float) $variant['unitPrice'];
-		}
+		$attributes = $this->attributesOf(variant: $variant);
+		$unitPrice = $this->priceOf(variant: $variant, fallback: $productPrice);
 
 		return [
 			'sku'        => $sku,
@@ -102,6 +95,37 @@ final class ProductSaleVariants {
 		];
 
 	}//end saleLine()
+
+	/**
+	 * The variant's attribute map, or an empty one.
+	 *
+	 * @param array<string,mixed> $variant The variant.
+	 *
+	 * @return array<mixed> The attributes.
+	 */
+	private function attributesOf(array $variant): array {
+		if (is_array($variant['attributes'] ?? null) === true) {
+			return $variant['attributes'];
+		}
+
+		return [];
+	}//end attributesOf()
+
+	/**
+	 * The variant's own unit price, or the product's.
+	 *
+	 * @param array<string,mixed> $variant The variant.
+	 * @param float|null $fallback The product price.
+	 *
+	 * @return float|null The unit price.
+	 */
+	private function priceOf(array $variant, ?float $fallback): ?float {
+		if (is_numeric($variant['unitPrice'] ?? null) === true) {
+			return (float) $variant['unitPrice'];
+		}
+
+		return $fallback;
+	}//end priceOf()
 
 	/**
 	 * A trimmed, non-empty string, or null.

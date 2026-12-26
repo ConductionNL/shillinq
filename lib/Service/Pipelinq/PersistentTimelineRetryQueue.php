@@ -44,19 +44,19 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Service\Pipelinq;
 
-use DateTimeImmutable;
-use DateTimeZone;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
-use OCA\Shillinq\Kernel\AppIdentity;
 use OCA\Shillinq\BackgroundJob\PipelinqTimelineRetryJob;
+use OCA\Shillinq\Kernel\AppIdentity;
+use OCA\Shillinq\Kernel\Model\TimelineEventDto;
 use OCA\Shillinq\Service\RegisterLocation;
+use OCA\Shillinq\Support\UtcIso;
+use OCA\Shillinq\Util\SavedObjectId;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\IJobList;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
-use OCA\Shillinq\Kernel\Model\TimelineEventDto;
 
 /**
  * Default slice-09 binding for {@see TimelineRetryQueue}.
@@ -267,100 +267,8 @@ final class PersistentTimelineRetryQueue implements TimelineRetryQueue {
 	 * @return string|null
 	 */
 	private function extractId(mixed $result): ?string {
-		if (is_array($result) === true) {
-			$id = (string)($result['id'] ?? '');
-			if ($id !== '') {
-				return $id;
-			}
-
-			return null;
-		}
-
-		if (is_object($result) === true) {
-			return $this->extractObjectId(result: $result);
-		}
-
-		return null;
+		return SavedObjectId::read(result: $result);
 	}//end extractId()
-
-	/**
-	 * Pull a string id out of an object saveObject() return value.
-	 *
-	 * Tries getUuid(), then the serialised payload, then getId().
-	 *
-	 * @param object $result saveObject() return value.
-	 *
-	 * @return string|null
-	 */
-	private function extractObjectId(object $result): string|null {
-		$id = $this->uuidIdOf(result: $result);
-		if ($id === null) {
-			$id = $this->payloadIdOf(result: $result);
-		}
-
-		if ($id === null) {
-			$id = $this->getIdOf(result: $result);
-		}
-
-		return $id;
-	}//end extractObjectId()
-
-	/**
-	 * Non-empty getUuid() value of an object.
-	 *
-	 * @param object $result saveObject() return value.
-	 *
-	 * @return string|null
-	 */
-	private function uuidIdOf(object $result): string|null {
-		if (method_exists($result, 'getUuid') === true) {
-			$uuid = (string)$result->getUuid();
-			if ($uuid !== '') {
-				return $uuid;
-			}
-		}
-
-		return null;
-	}//end uuidIdOf()
-
-	/**
-	 * Non-empty id from an object's jsonSerialize() payload.
-	 *
-	 * @param object $result saveObject() return value.
-	 *
-	 * @return string|null
-	 */
-	private function payloadIdOf(object $result): string|null {
-		if (method_exists($result, 'jsonSerialize') === true) {
-			$payload = $result->jsonSerialize();
-			if (is_array($payload) === true) {
-				$id = (string)($payload['id'] ?? ($payload['@self']['id'] ?? ''));
-				if ($id !== '') {
-					return $id;
-				}
-			}
-		}
-
-		return null;
-	}//end payloadIdOf()
-
-	/**
-	 * Non-empty getId() value of an object.
-	 *
-	 * @param object $result saveObject() return value.
-	 *
-	 * @return string|null
-	 */
-	private function getIdOf(object $result): string|null {
-		if (method_exists($result, 'getId') === true) {
-			$id = (string)$result->getId();
-			if ($id !== '') {
-				return $id;
-			}
-		}
-
-		return null;
-	}//end getIdOf()
 
 	/**
 	 * Current UTC time as ISO-8601.
@@ -368,9 +276,7 @@ final class PersistentTimelineRetryQueue implements TimelineRetryQueue {
 	 * @return string
 	 */
 	private function nowIso(): string {
-		return DateTimeImmutable::createFromInterface(
-			$this->time->getDateTime()
-		)->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d\TH:i:s\Z');
+		return UtcIso::format(moment: $this->time->getDateTime());
 
 	}//end nowIso()
 
@@ -382,12 +288,7 @@ final class PersistentTimelineRetryQueue implements TimelineRetryQueue {
 	 * @return string
 	 */
 	private function renderTimestamp(\DateTimeInterface $timestamp): string {
-		if (($timestamp instanceof DateTimeImmutable) === true) {
-			$utc = $timestamp;
-		} else {
-			$utc = DateTimeImmutable::createFromInterface($timestamp);
-		}
+		return UtcIso::format(moment: $timestamp);
 
-		return $utc->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d\TH:i:s\Z');
 	}//end renderTimestamp()
 }//end class

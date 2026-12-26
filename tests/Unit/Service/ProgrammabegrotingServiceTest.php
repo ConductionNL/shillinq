@@ -177,8 +177,8 @@ class ProgrammabegrotingServiceTest extends TestCase {
 	public function testJsonExport(): void {
 		$service = $this->service([
 			'Programmabegroting' => [['id' => 'b-1', 'administrationId' => 'a-1', 'budgetYear' => 2026, 'status' => 'vastgesteld']],
-			'Programma'          => [['budgetId' => 'b-1', 'administrationId' => 'a-1', 'number' => 1, 'name' => 'Bestuur', 'revenueTotal' => 10.0]],
-			'Taakveld'           => [
+			'BudgetProgramma'    => [['budgetId' => 'b-1', 'administrationId' => 'a-1', 'number' => 1, 'name' => 'Bestuur', 'revenueTotal' => 10.0]],
+			'BudgetTaakveld'     => [
 				['budgetId' => 'b-1', 'administrationId' => 'a-1', 'taskFieldCode' => '0.1', 'revenue' => 5.0, 'expenses' => 3.0],
 				['budgetId' => 'b-1', 'administrationId' => 'a-1', 'taskFieldCode' => '0.1', 'revenue' => 1.0, 'expenses' => 2.0],
 			],
@@ -202,7 +202,7 @@ class ProgrammabegrotingServiceTest extends TestCase {
 	 */
 	public function testIv3Export(): void {
 		$service = $this->service([
-			'Taakveld' => [
+			'BudgetTaakveld' => [
 				['budgetId' => 'b-1', 'administrationId' => 'a-1', 'taskFieldCode' => '0.2', 'revenue' => 2.0, 'expenses' => 1.0],
 				['budgetId' => 'b-1', 'administrationId' => 'a-1', 'taskFieldCode' => '0.1', 'revenue' => 4.0, 'expenses' => 3.0],
 				['budgetId' => 'b-1', 'administrationId' => 'a-1', 'taskFieldCode' => '0.1', 'revenue' => 1.0, 'expenses' => 1.0],
@@ -224,7 +224,7 @@ class ProgrammabegrotingServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testEmptyRegisterConfigFallsBackToDefault(): void {
-		$service = $this->service(['Taakveld' => []], register: '');
+		$service = $this->service(['BudgetTaakveld' => []], register: '');
 
 		$this->assertSame([], $service->iv3Export(administrationId: 'a-1', budgetId: 'b-1'));
 

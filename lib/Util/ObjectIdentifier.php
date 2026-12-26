@@ -541,19 +541,12 @@ final class ObjectIdentifier {
 	 * @return array<string,mixed>|null The record, or null when not usable.
 	 */
 	private static function record(mixed $candidate): ?array {
-		if (is_array($candidate) === true) {
-			if ($candidate === []) {
-				return null;
-			}
-
-			return $candidate;
+		if (is_object($candidate) === true && method_exists($candidate, 'getObject') === true) {
+			$candidate = $candidate->getObject();
 		}
 
-		if (is_object($candidate) === true && method_exists($candidate, 'getObject') === true) {
-			$payload = $candidate->getObject();
-			if (is_array($payload) === true && $payload !== []) {
-				return $payload;
-			}
+		if (is_array($candidate) === true && $candidate !== []) {
+			return $candidate;
 		}
 
 		return null;
