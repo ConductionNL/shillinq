@@ -528,8 +528,7 @@ final class BillablePeriodInvoiceServiceTest extends TestCase {
 	 */
 	public function testEntityRowsAreRead(): void {
 		$store = new InMemoryObjectServiceStub(
-			data: ['CustomerMaster' => [['id' => 'cm-1', 'customerId' => 'cust-9001', 'administrationId' => 'adm-1', 'externalReference' => 't-42']]],
-			findAllRendersEntities: true
+			data: ['CustomerMaster' => [['id' => 'cm-1', 'customerId' => 'cust-9001', 'administrationId' => 'adm-1', 'externalReference' => 't-42']]]
 		);
 		$event = $this->event();
 

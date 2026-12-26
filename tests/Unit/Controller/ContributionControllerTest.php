@@ -66,8 +66,7 @@ final class ContributionControllerTest extends TestCase {
 	 */
 	private function controller(array $params, bool $signedIn = true, bool $allowed = true): ContributionController {
 		$this->store = new InMemoryObjectServiceStub(
-			data: ['CustomerMaster' => [['id' => 'cm-1', 'customerId' => 'G-1', 'administrationId' => 'adm-school-1']]],
-			findAllRendersEntities: true
+			data: ['CustomerMaster' => [['id' => 'cm-1', 'customerId' => 'G-1', 'administrationId' => 'adm-school-1']]]
 		);
 
 		$appConfig = $this->createMock(IAppConfig::class);

@@ -110,8 +110,7 @@ class FoldCustomerVatIdTest extends TestCase {
 	 */
 	public function testEntityRowsAreFolded(): void {
 		$store = new InMemoryObjectServiceStub(
-			['CustomerMaster' => [['id' => 'c-1', 'vatID' => ' NL001234567B01 ', 'administrationId' => 'adm-1']]],
-			findAllRendersEntities: true
+			['CustomerMaster' => [['id' => 'c-1', 'vatID' => ' NL001234567B01 ', 'administrationId' => 'adm-1']]]
 		);
 		$settings = $this->createMock(RegisterLocation::class);
 		$settings->method('getRegisterSlug')->willReturn('shillinq');

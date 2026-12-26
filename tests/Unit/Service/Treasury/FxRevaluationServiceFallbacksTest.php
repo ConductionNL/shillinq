@@ -278,8 +278,7 @@ final class FxRevaluationServiceFallbacksTest extends TestCase {
 		$bare     = self::position(['id' => '', 'foreignCurrency' => 'CHF', 'administrationId' => 'adm-1']);
 		$store    = new InMemoryObjectServiceStub(
 			['Administration' => [['id' => 'adm-1', 'functionalCurrency' => 'EUR']], 'FXPosition' => [$withSlug, $bare]],
-			$this->saved,
-			findAllRendersEntities: true
+			$this->saved
 		);
 		$this->rates->method('getFxSpot')->willReturn(
 			new TreasuryRateSnapshot(value: '0.95', source: 'ECB', asOf: '2026-03-31', rateCode: 'X/EUR', dormant: false, rateId: 'tr_1')
