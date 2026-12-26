@@ -37,59 +37,34 @@ namespace OCA\Shillinq\Service\Ledger\Booking;
 final class MemorialBooking {
 
 	/**
-	 * Hold the administration's ledgers.
+	 * The type 7 booking of the entry's lines, each on its ledger and side; the journal refuses it unbalanced.
 	 *
-	 * @param AccountLedgers $ledgers The ledger identity of each account number.
-	 *
-	 * @spec openspec/changes/ledger-booking-types/tasks.md#task-8
-	 */
-	public function __construct(
-		private readonly AccountLedgers $ledgers,
-	) {
-	}//end __construct()
-
-	/**
-	 * The entry's posting through the journal: the same header, rows from the balanced type 7 booking.
-	 *
-	 * @param array{header:array<string,mixed>,lines:list<array<string,mixed>>} $mapped The mapped posting.
-	 *
-	 * @return array{header:array<string,mixed>,lines:list<array<string,mixed>>}
-	 *
-	 * @throws UnbalancedJournalException When the lines do not balance.
-	 *
-	 * @spec openspec/changes/ledger-booking-types/tasks.md#task-8
-	 */
-	public function posting(array $mapped): array {
-		return (new BookedPosting())->posting(header: $mapped['header'], booking: $this->booking(lines: $mapped['lines']));
-	}//end posting()
-
-	/**
-	 * The type 7 booking of the entry's lines, each on its ledger and side.
-	 *
-	 * @param list<array<string,mixed>> $lines The mapped lines.
+	 * @param AccountLedgers            $ledgers The ledger identity of each account number.
+	 * @param list<array<string,mixed>> $lines   The mapped lines.
 	 *
 	 * @return array<string,mixed>
 	 *
 	 * @spec openspec/changes/ledger-booking-types/tasks.md#task-8
 	 */
-	public function booking(array $lines): array {
+	public function booking(AccountLedgers $ledgers, array $lines): array {
 		return [
 			'type'    => BookingType::Memorial->value,
 			'inExVat' => 'ex',
-			'lines'   => array_map(fn (array $line): array => $this->line(line: $line), $lines),
+			'lines'   => array_map(static fn (array $line): array => self::line(ledgers: $ledgers, line: $line), $lines),
 		];
 	}//end booking()
 
 	/**
 	 * One line on its ledger and side, its other fields carried.
 	 *
-	 * @param array<string,mixed> $line A mapped line.
+	 * @param AccountLedgers      $ledgers The ledger identity of each account number.
+	 * @param array<string,mixed> $line    A mapped line.
 	 *
 	 * @return array<string,mixed>
 	 */
-	private function line(array $line): array {
+	private static function line(AccountLedgers $ledgers, array $line): array {
 		return [
-			'ledgerId' => $this->ledgers->ledgerIdOf(accountNumber: (string) $line['accountNumber']),
+			'ledgerId' => $ledgers->ledgerIdOf(accountNumber: (string) $line['accountNumber']),
 			'side'     => (string) $line['side'],
 			'amount'   => (int) $line['cents'],
 			'carry'    => (new BookedPosting())->carry(line: $line),

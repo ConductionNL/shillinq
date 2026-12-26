@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Service\Ledger\Booking;
 
 use OCA\Shillinq\Service\Ledger\Booking\AccountLedgers;
+use OCA\Shillinq\Service\Ledger\Booking\BookedPosting;
 use OCA\Shillinq\Service\Ledger\Booking\BookingJournal;
 use OCA\Shillinq\Service\Ledger\Booking\BookingType;
 use OCA\Shillinq\Service\Ledger\Booking\JournalBalance;
@@ -40,7 +41,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(MemorialBooking::class)]
 #[UsesClass(AccountLedgers::class)]
 #[UsesClass(BookingJournal::class)]
-#[UsesClass(\OCA\Shillinq\Service\Ledger\Booking\BookedPosting::class)]
+#[UsesClass(BookedPosting::class)]
 #[UsesClass(BookingType::class)]
 #[UsesClass(JournalBalance::class)]
 #[UsesClass(UnbalancedJournalException::class)]
@@ -56,8 +57,8 @@ final class MemorialBookingTest extends TestCase {
 			['accountNumber' => '4510', 'side' => 'debit', 'cents' => 12500, 'description' => 'Correctie', 'costCenterCode' => 'CC100'],
 			['accountNumber' => '4600', 'side' => 'credit', 'cents' => 12500, 'description' => 'Correctie'],
 		];
-		$booking = self::booking()->booking($lines);
-		$posting = self::booking()->posting(['header' => ['transactionNumber' => 'JE-7'], 'lines' => $lines]);
+		$booking = (new MemorialBooking())->booking(self::ledgers(), $lines);
+		$posting = self::posting(['header' => ['transactionNumber' => 'JE-7'], 'lines' => $lines]);
 
 		$this->assertSame(7, $booking['type']);
 		$this->assertArrayNotHasKey('mainLedgerId', $booking);
@@ -78,7 +79,7 @@ final class MemorialBookingTest extends TestCase {
 			['accountNumber' => '4510', 'side' => 'debit', 'cents' => -500],
 			['accountNumber' => '4600', 'side' => 'debit', 'cents' => 500],
 		];
-		$posting = self::booking()->posting(['header' => [], 'lines' => $lines]);
+		$posting = self::posting(['header' => [], 'lines' => $lines]);
 
 		$this->assertSame(['credit', 500], [$posting['lines'][0]['side'], $posting['lines'][0]['cents']]);
 	}
@@ -91,7 +92,7 @@ final class MemorialBookingTest extends TestCase {
 	public function testAnUnbalancedEntryIsRefused(): void {
 		$this->expectException(UnbalancedJournalException::class);
 
-		self::booking()->posting([
+		self::posting([
 			'header' => [],
 			'lines'  => [
 				['accountNumber' => '4510', 'side' => 'debit', 'cents' => 100],
@@ -101,13 +102,26 @@ final class MemorialBookingTest extends TestCase {
 	}
 
 	/**
-	 * The booking over synthetic ledgers.
+	 * The posting of mapped lines as a type 7 booking over the synthetic ledgers.
 	 *
-	 * @return MemorialBooking
+	 * @param array{header:array<string,mixed>,lines:list<array<string,mixed>>} $mapped The mapped posting.
+	 *
+	 * @return array{header:array<string,mixed>,lines:list<array<string,mixed>>}
 	 */
-	private static function booking(): MemorialBooking {
+	private static function posting(array $mapped): array {
+		$booking = (new MemorialBooking())->booking(self::ledgers(), $mapped['lines']);
+
+		return (new BookedPosting())->posting($mapped['header'], $booking);
+	}
+
+	/**
+	 * Two synthetic ledgers.
+	 *
+	 * @return AccountLedgers
+	 */
+	private static function ledgers(): AccountLedgers {
 		$ledger = static fn (string $number): array => ['id' => 'led-'.$number, 'accountNumber' => $number];
 
-		return new MemorialBooking(new AccountLedgers(array_map($ledger, ['4510', '4600'])));
+		return new AccountLedgers(array_map($ledger, ['4510', '4600']));
 	}
 }
