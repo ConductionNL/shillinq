@@ -1095,6 +1095,9 @@
           "roles": {
             "bcf-administrator": [
               "shillinq_bcf_administrator"
+            ],
+            "controller": [
+              "shillinq_controller"
             ]
           },
           "create": [

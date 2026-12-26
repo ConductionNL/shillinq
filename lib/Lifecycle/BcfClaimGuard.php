@@ -136,21 +136,30 @@ class BcfClaimGuard {
 			claimQuarter: $claimQuarter
 		);
 
-		$submittable = $this->calculator->canSubmit(
+		return $this->calculator->canSubmit(
 			compensableTotal: $computed['totalCompensableAmount'],
 			quarterClosed: $this->isQuarterClosed(administrationId: $administrationId, claimQuarter: $claimQuarter)
-		);
-		if ($submittable === false) {
-			return false;
-		}
-
-		// Above approvalThreshold only once approved for exactly the recomputed total (REQ-BCF-009).
-		return (new ApprovalThreshold())->allows(
-			subject: array_merge($claim, ['totalClaimAmount' => $computed['totalCompensableAmount']]),
-			amountField: 'totalClaimAmount'
-		);
+		) && $this->approvedFor(claim: $claim, total: (float)$computed['totalCompensableAmount']);
 
 	}//end claimSubmittable()
+
+	/**
+	 * Above approvalThreshold, whether the claim is approved for exactly the
+	 * recomputed total; below it always (REQ-BCF-009).
+	 *
+	 * @param array<string,mixed> $claim The BcfClaim.
+	 * @param float               $total The total recomputed from the ledger.
+	 *
+	 * @return bool True when the threshold allows the submission.
+	 *
+	 * @spec openspec/changes/submission-approval-evidence/design.md#d3-the-guard-checks-the-recorded-amount
+	 */
+	private function approvedFor(array $claim, float $total): bool {
+		return (new ApprovalThreshold())->allows(
+			subject: array_merge($claim, ['totalClaimAmount' => $total]),
+			amountField: 'totalClaimAmount'
+		);
+	}//end approvedFor()
 
 	/**
 	 * Resolve the BcfClaim object by id when it was not supplied to the guard.
