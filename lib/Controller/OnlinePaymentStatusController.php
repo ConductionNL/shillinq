@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/receivables-payment-links/tasks.md#task-3.3
+ * @spec openspec/changes/archive/2026-12-26-receivables-payment-links/tasks.md#task-3.3
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -37,7 +37,7 @@ use OCP\IRequest;
 /**
  * Whether online payment is set up.
  *
- * @spec openspec/changes/receivables-payment-links/tasks.md#task-3.3
+ * @spec openspec/changes/archive/2026-12-26-receivables-payment-links/tasks.md#task-3.3
  */
 class OnlinePaymentStatusController extends Controller {
 	/**
@@ -50,7 +50,7 @@ class OnlinePaymentStatusController extends Controller {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/receivables-payment-links/tasks.md#task-3.3
+	 * @spec openspec/changes/archive/2026-12-26-receivables-payment-links/tasks.md#task-3.3
 	 */
 	public function __construct(
 		string $appName,
@@ -72,7 +72,7 @@ class OnlinePaymentStatusController extends Controller {
 	 *                      `reason` is `not-set-up` and `message` the sentence
 	 *                      to show when not live, both '' when live.
 	 *
-	 * @spec openspec/changes/receivables-payment-links/tasks.md#task-3.3
+	 * @spec openspec/changes/archive/2026-12-26-receivables-payment-links/tasks.md#task-3.3
 	 */
 	#[NoAdminRequired]
 	public function status(): JSONResponse {

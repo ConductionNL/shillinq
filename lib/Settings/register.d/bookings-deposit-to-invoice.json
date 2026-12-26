@@ -318,12 +318,6 @@
         "x-schema-org": "schema:PaymentChargeSpecification",
         "x-openregister-purpose": "dimension",
         "type": "object",
-        "required": [
-          "administrationId",
-          "depositPaymentId",
-          "amount",
-          "state"
-        ],
         "properties": {
           "administrationId": {
             "type": "string",
@@ -699,7 +693,8 @@
           "customerId",
           "creditDate",
           "grossAmount",
-          "state"
+          "state",
+          "sourceInvoiceReference"
         ],
         "properties": {
           "administrationId": {

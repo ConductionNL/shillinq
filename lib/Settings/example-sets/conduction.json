@@ -1,13 +1,23 @@
 {
 	"set": "conduction",
-	"$comment": "shillinq's part of the Conduction example set: the invoices and payments behind the commercial dashboard (board conduction/LpCommercial). One invoice per contract client per month, dated the first, from 23 months before the install month (or the contract's start) to the install month, so this year and last year can be compared. Amounts are the monthly value of the client's pipelinq salesContract in its conduction set, ex VAT, plus 21%. Every invoice before the install month is paid on day 14 with a Payment and carries paidAt; the install month's invoices are issued; Hoeksche Waard's invoice of two months back is overdue. The dates use the month anchors {{date:m-n+d}} and {{month:m-n}} (openregister REQ-EXS-027/028). The contract link is the string sourceContractReference (shillinq:contract:<number>), not the typed sourceContract, so the set installs without pipelinq. Install with `occ openregister:example-set:install conduction`. Every invoice carries its contract's lines (invoiceLines from the client's pipelinq salesContract lineItems), so a portal's invoice table can name what was billed.",
+	"$comment": "shillinq's part of the Conduction example set: the invoices and payments behind the commercial dashboard (board conduction/LpCommercial). One invoice per contract client per month, dated the first, from 23 months before the install month (or the contract's start) to the install month, so this year and last year can be compared. Amounts are the monthly value of the client's pipelinq salesContract in its conduction set, ex VAT, plus 21%. Every invoice before the install month is paid on day 14 with a Payment and carries paidAt; the install month's invoices are issued; Hoeksche Waard's invoice of two months back is overdue. The dates use the month anchors {{date:m-n+d}} and {{month:m-n}} (openregister REQ-EXS-027/028). The contract link is the string sourceContractReference (shillinq:contract:<number>), not the typed sourceContract, so the set installs without pipelinq. Install with `occ openregister:example-set:install conduction`. Every invoice carries its contract's lines (invoiceLines from the client's pipelinq salesContract lineItems), so a portal's invoice table can name what was billed. Gemeente Zuiddrecht also holds a strip card: one prepaid RetainerPool of 40 hours (SK-2026-B), bought three months before the install month and valid for a year, which the client portal reads through myStripCards; its customer carries the pipelinq client's id in externalReference, found by a lookup on the client's customer number.",
 	"objects": [
 		{
 			"key": "cd-customer-zuiddrecht",
 			"register": "shillinq",
 			"schema": "CustomerMaster",
+			"lookups": {
+				"zuiddrechtClient": {
+					"register": "pipelinq",
+					"schema": "client",
+					"where": {
+						"customerNumber": "{{cast:zuiddrecht.identifier}}"
+					}
+				}
+			},
 			"data": {
 				"customerId": "DEB-CD-ZD",
+				"externalReference": "{{lookup:zuiddrechtClient}}",
 				"legalName": "{{cast:zuiddrecht.name}}",
 				"email": "facturen@zuiddrecht.example",
 				"administrationId": "ADM-001",
@@ -4835,6 +4845,33 @@
 				"status": "active",
 				"contractedSeats": 420,
 				"contractedStorageBytes": 2000000000000
+			}
+		},
+		{
+			"key": "cd-strip-card-zuiddrecht",
+			"register": "shillinq",
+			"schema": "RetainerPool",
+			"data": {
+				"poolId": "SK-2026-B",
+				"clientId": "DEB-CD-ZD",
+				"poolKind": "prepaid",
+				"purchasedHours": 40,
+				"bundles": [
+					{
+						"reference": "SK-2026-B",
+						"hours": 40,
+						"date": "{{date:m-3+0}}",
+						"validUntil": "{{date:m+9+0}}"
+					}
+				],
+				"periodStart": "{{date:m-3+0}}",
+				"currency": "EUR",
+				"rolloverPolicy": {
+					"resetBalance": false
+				},
+				"administrationId": "ADM-001",
+				"status": "active",
+				"description": "Strippenkaart support en consultancy, 40 uur"
 			}
 		}
 	]

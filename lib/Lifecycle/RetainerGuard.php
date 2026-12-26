@@ -285,7 +285,7 @@ class RetainerGuard {
 	 *
 	 * @return bool True for poolKind 'prepaid'.
 	 *
-	 * @spec openspec/changes/prepaid-hour-bundles/specs/retainer-billing-management/spec.md
+	 * @spec openspec/specs/retainer-billing-management/spec.md
 	 */
 	private static function isPrepaid(array $pool): bool {
 		return ($pool['poolKind'] ?? 'periodic') === 'prepaid';

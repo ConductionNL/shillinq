@@ -28,6 +28,7 @@ use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
+use OCA\Shillinq\Listener\ReportingYearStateListener;
 use OCA\Shillinq\Listener\SetupStatusStateListener;
 use OCA\Shillinq\Listener\WalkthroughStateListener;
 use OCA\Shillinq\Listener\AppointmentCreatedListener;
@@ -78,6 +79,7 @@ use OCA\Shillinq\Listener\TenderNedAwardDetectedListener;
 use OCA\Shillinq\Listener\VatTariffStatutoryLockListener;
 use OCA\Shillinq\Support\FleetAppId;
 use OCA\Shillinq\PaymentRun\PaymentRunLockRegistration;
+use OCA\Shillinq\Guard\SubmissionApprovalListener;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\AppFramework\Http\Events\BeforeTemplateRenderedEvent;
 use OCP\EventDispatcher\IEventDispatcher;
@@ -98,6 +100,30 @@ use Psr\Log\LoggerInterface;
  */
 final class ListenerRegistrar {
 	use FilteredObjectListenerTrait;
+
+	/**
+	 * Register the listeners that put initial state on shillinq's own page.
+	 *
+	 * Walkthrough preferences the shell reads (filinq#2644), the reporting year
+	 * that `@config.fiscalYear` filters read (shillinq#4327) and, on an
+	 * administrator's page, the setup status the shell would request (opencatalogi#3154).
+	 *
+	 * @param IRegistrationContext $context The registration context.
+	 *
+	 * @return void
+	 *
+	 * @spec exclude Structural composition root, no functional requirement.
+	 */
+	private static function registerPageStateListeners(IRegistrationContext $context): void {
+		$listeners = [
+			WalkthroughStateListener::class,
+			ReportingYearStateListener::class,
+			SetupStatusStateListener::class,
+		];
+		foreach ($listeners as $listener) {
+			$context->registerEventListener(event: BeforeTemplateRenderedEvent::class, listener: $listener);
+		}
+	}//end registerPageStateListeners()
 
 	/**
 	 * Register the listeners Nextcloud dispatches lazily.
@@ -369,16 +395,7 @@ final class ListenerRegistrar {
 
 		(new ReportingRegistration())->register(context: $context);
 
-		// Speed: the page carries the walkthrough preferences the shell reads (filinq#2644).
-		$context->registerEventListener(
-			event: BeforeTemplateRenderedEvent::class,
-			listener: WalkthroughStateListener::class
-		);
-		// Speed: an administrator's page carries the setup status the shell would request (opencatalogi#3154).
-		$context->registerEventListener(
-			event: BeforeTemplateRenderedEvent::class,
-			listener: SetupStatusStateListener::class
-		);
+		self::registerPageStateListeners(context: $context);
 
 		(new FieldRequirementRegistration())->register(context: $context);
 
@@ -552,6 +569,8 @@ final class ListenerRegistrar {
 		self::registerPreSave(context: $context, listener: AccountDeductibleShareListener::class);
 		self::registerPreSave(context: $context, listener: VatTariffStatutoryLockListener::class);
 		self::registerPreSave(context: $context, listener: InvoiceLayoutContrastListener::class);
+		// An approval of a VAT return or BCF claim is stamped by the server, never written by a client.
+		self::registerPreSave(context: $context, listener: SubmissionApprovalListener::class);
 
 	}//end registerPreSaveVetoes()
 

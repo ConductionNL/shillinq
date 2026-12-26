@@ -8,7 +8,7 @@
  * and where to set it up, and Send payment link is disabled with that reason.
  * Only HTTP is replaced.
  *
- * @spec openspec/changes/receivables-payment-links/tasks.md#task-3.3
+ * @spec openspec/changes/archive/2026-12-26-receivables-payment-links/tasks.md#task-3.3
  */
 
 import axios from '@nextcloud/axios'
