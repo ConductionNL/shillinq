@@ -55,6 +55,6 @@ class VatSubmissionGuard {
 	 * @spec openspec/changes/submission-approval-evidence/design.md#d3-the-guard-checks-the-recorded-amount
 	 */
 	public function requireApproval(array $return): bool {
-		return ApprovalThreshold::allows(subject: $return, amountField: 'amount');
+		return (new ApprovalThreshold())->allows(subject: $return, amountField: 'amount');
 	}//end requireApproval()
 }//end class

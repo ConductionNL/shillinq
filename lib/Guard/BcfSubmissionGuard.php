@@ -54,6 +54,6 @@ class BcfSubmissionGuard {
 	 * @spec openspec/changes/submission-approval-evidence/design.md#d3-the-guard-checks-the-recorded-amount
 	 */
 	public function requireApproval(array $claim): bool {
-		return ApprovalThreshold::allows(subject: $claim, amountField: 'totalClaimAmount');
+		return (new ApprovalThreshold())->allows(subject: $claim, amountField: 'totalClaimAmount');
 	}//end requireApproval()
 }//end class

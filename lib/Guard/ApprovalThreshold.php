@@ -43,7 +43,7 @@ final class ApprovalThreshold {
 	 *
 	 * @spec openspec/changes/submission-approval-evidence/design.md#d3-the-guard-checks-the-recorded-amount
 	 */
-	public static function allows(array $subject, string $amountField): bool {
+	public function allows(array $subject, string $amountField): bool {
 		$threshold = ($subject['approvalThreshold'] ?? null);
 		$amount    = (float)($subject[$amountField] ?? 0);
 		if ($threshold === null || $amount <= (float)$threshold) {
