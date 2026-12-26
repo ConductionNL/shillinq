@@ -118,7 +118,7 @@ class InMemoryObjectServiceStub implements ObjectServiceInterface {
 	 *
 	 * @var boolean
 	 */
-	private bool $findAllRendersEntities = false;
+	private bool $findAllRendersEntities = true;
 
 	/**
 	 * Whether a filter on `id` or `uuid` matches nothing, as in OpenRegister.
@@ -171,7 +171,7 @@ class InMemoryObjectServiceStub implements ObjectServiceInterface {
 	public function __construct(
 		array $data = [],
 		?array &$saveSink = null,
-		bool $findAllRendersEntities = false,
+		bool $findAllRendersEntities = true,
 		bool $idFiltersMatchNothing = false
 	) {
 		$this->data = $data;
