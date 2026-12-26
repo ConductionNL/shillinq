@@ -17,11 +17,6 @@
         "x-schema-org": "schema:MonetaryAmount",
         "x-spec": "openspec/changes/bookkeeping-bcf-vat-compensation/specs.md",
         "type": "object",
-        "required": [
-          "claimQuarter",
-          "administrationId",
-          "state"
-        ],
         "properties": {
           "claimQuarter": {
             "type": "string",
