@@ -37012,6 +37012,69 @@
         "salaryExpenseAccount": "Voorbeeld Salaryexpenseaccount 3",
         "contactEmail": "voorbeeld2@example.invalid",
         "contactPhone": "Voorbeeld Contactphone 3"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "CatalogueProduct",
+          "slug": "cp-start"
+        },
+        "name": "Start",
+        "kind": "plan",
+        "unit": "per-user",
+        "monthlyCents": 250,
+        "yearlyCents": 2700,
+        "currency": "EUR",
+        "publicCatalogue": true,
+        "validFrom": "2026-01-01",
+        "validTo": null,
+        "features": [
+          "1 TB opslag",
+          "Basisapps"
+        ],
+        "sortOrder": 10
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "CatalogueProduct",
+          "slug": "cp-gemeente"
+        },
+        "name": "Gemeente",
+        "kind": "plan",
+        "unit": "per-user",
+        "monthlyCents": 300,
+        "yearlyCents": 3240,
+        "currency": "EUR",
+        "publicCatalogue": true,
+        "validFrom": "2026-01-01",
+        "validTo": null,
+        "features": [
+          "2 TB opslag",
+          "Alle apps",
+          "Ondersteuning op werkdagen"
+        ],
+        "sortOrder": 20
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "CatalogueProduct",
+          "slug": "cp-extra-opslag"
+        },
+        "name": "Extra opslag",
+        "kind": "option",
+        "unit": "flat",
+        "monthlyCents": 8000,
+        "yearlyCents": 86400,
+        "currency": "EUR",
+        "publicCatalogue": true,
+        "validFrom": "2026-01-01",
+        "validTo": null,
+        "features": [
+          "2 TB extra opslag"
+        ],
+        "sortOrder": 30
       }
     ]
   }
