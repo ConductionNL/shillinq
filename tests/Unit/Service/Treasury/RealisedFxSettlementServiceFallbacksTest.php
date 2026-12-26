@@ -43,6 +43,7 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Contract\ObjectSaveOptions as PublishedObjectSaveOptions;
+use OCA\Shillinq\Util\ObjectRows;
 
 // phpcs:disable CustomSniffs.Functions.NamedParameters
 
@@ -51,6 +52,7 @@ use OCA\OpenRegister\Contract\ObjectSaveOptions as PublishedObjectSaveOptions;
 #[UsesClass(ObjectIdentifier::class)]
 #[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
 #[UsesClass(\OCA\Shillinq\Support\Cents::class)]
+#[UsesClass(ObjectRows::class)]
 final class RealisedFxSettlementServiceFallbacksTest extends TestCase {
 	/**
 	 * What the store saved: schema and object, in order.

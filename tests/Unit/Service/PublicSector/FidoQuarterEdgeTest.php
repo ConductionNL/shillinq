@@ -25,9 +25,11 @@ namespace OCA\Shillinq\Tests\Unit\Service\PublicSector;
 use InvalidArgumentException;
 use OCA\Shillinq\Service\PublicSector\FidoQuarter;
 use OCA\Shillinq\Tests\Unit\Service\InMemoryObjectService;
+use OCA\Shillinq\Util\ObjectRows;
 use OCA\Shillinq\Tests\Unit\Service\Support\DuckObjectServiceAdapter;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -37,6 +39,7 @@ require_once __DIR__ . '/../InMemoryObjectService.php';
  * Tests for FidoQuarter's edge cases.
  */
 #[CoversClass(FidoQuarter::class)]
+#[UsesClass(ObjectRows::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Shillinq\Support\Cents::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
 final class FidoQuarterEdgeTest extends TestCase {
