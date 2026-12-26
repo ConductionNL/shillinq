@@ -340,6 +340,10 @@
         {
             "appVersion": "0.6.0-beta.8",
             "versionsSha256": "7d356f0d33f559dcf82cbafc110c79bf40971fe5c4326e0d012f463df1a8f809"
+        },
+        {
+            "appVersion": "0.6.0-beta.9",
+            "versionsSha256": "2ef19615881fedcbb6f9d37d4823df7e0f27d79c43b8f4723ab89da42b78c5d7"
         }
     ],
     "versions": {
@@ -396,7 +400,7 @@
         "schema:BbvProgrammeBudget": "0.1.0",
         "schema:BbvStatement": "0.1.0",
         "schema:BbvTaakveld": "0.1.0",
-        "schema:BcfClaim": "0.2.0",
+        "schema:BcfClaim": "0.3.0",
         "schema:Begrotingswijziging": "0.1.0",
         "schema:Belastingplichtige": "0.1.0",
         "schema:BeleidsIndicator": "0.1.0",
@@ -859,7 +863,7 @@
         "schema:VatCode": "0.1.1",
         "schema:VatCorrection": "0.2.0",
         "schema:VatFiscalUnity": "0.1.0",
-        "schema:VatReturn": "0.1.0",
+        "schema:VatReturn": "0.2.0",
         "schema:VatReturnFiling": "0.3.0",
         "schema:VatTariff": "0.5.0",
         "schema:VendorPerformance": "0.1.0",
