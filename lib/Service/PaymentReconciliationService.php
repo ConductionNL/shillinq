@@ -768,28 +768,30 @@ class PaymentReconciliationService implements PaymentReconciliationServiceInterf
 			return 'This payment request carries no amount above zero, so there is nothing to book.';
 		}
 
-		return $this->bookMappedReceipt(registerSlug: $registerSlug, request: $request, account: $account);
+		$request['revenueAccount'] = $account;
+
+		return $this->bookMappedReceipt(registerSlug: $registerSlug, request: $request);
 	}//end bookObjectReceipt()
 
 	/**
-	 * Book a receipt whose revenue account is known, refusing when no clearing account is configured.
+	 * Book a receipt whose request carries its revenue account, refusing when no clearing account is configured.
+	 *
+	 * A refused request is left without the revenue account stamp.
 	 *
 	 * @param string               $registerSlug The register slug.
-	 * @param array<string, mixed> $request      The captured PaymentRequest, by value.
-	 * @param string               $account      The revenue account mapped to its requestType.
+	 * @param array<string, mixed> $request      The captured PaymentRequest, stamped with its revenueAccount.
 	 *
 	 * @return string|null Null on success, or the refusal reason.
 	 *
 	 * @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-002)
 	 */
-	private function bookMappedReceipt(string $registerSlug, array &$request, string $account): ?string {
+	private function bookMappedReceipt(string $registerSlug, array &$request): ?string {
 		try {
 			$clearing = $this->revenueAccounts()->requireClearing();
 		} catch (InvalidArgumentException $e) {
+			unset($request['revenueAccount']);
 			return $e->getMessage();
 		}
-
-		$request['revenueAccount'] = $account;
 
 		$journal = $this->buildReceiptJournal(request: $request, clearing: $clearing);
 
