@@ -11,7 +11,7 @@
       "BankAccount": {
         "slug": "BankAccount",
         "icon": "Bank",
-        "version": "0.3.0",
+        "version": "0.4.0",
         "title": "Bank Account",
         "titleNl": "Bankrekening",
         "description": "A bank account held by a Shillinq administration. Holds the IBAN / BIC / bank name plus the optional `primaryCurrency` (ISO 4217) declaration. Existing single-currency deployments may leave `primaryCurrency` null: the system treats null as EUR on read (scenario 'Single-currency account without primaryCurrency declared'). Multi-currency tracking is delegated to CurrencyBalance snapshots keyed on (accountId, currency).",
@@ -74,6 +74,15 @@
             "example": "ABN AMRO",
             "title": "Bank Name"
           },
+          "currency": {
+            "type": "string",
+            "description": "Base currency of the account (ISO 4217). Kept for backwards compatibility with T1 GL accounts; use primaryCurrency for multi-currency declarations.",
+            "minLength": 3,
+            "maxLength": 3,
+            "default": "EUR",
+            "example": "EUR",
+            "title": "Currency"
+          },
           "primaryCurrency": {
             "type": "string",
             "description": "ISO 4217 currency code declaring the native currency of the account. Optional; null is treated as 'EUR' on read for backward compatibility (scenario 'Single-currency account without primaryCurrency declared'). MUST be exactly three uppercase letters when set. Examples: EUR, USD, GBP.",
@@ -92,9 +101,10 @@
             "enum": [
               "active",
               "closed",
-              "frozen"
+              "frozen",
+              "archived"
             ],
-            "description": "Lifecycle of the bank account: `active` (in normal use), `closed` (no further postings), `frozen` (manual hold). Default `active`.",
+            "description": "Lifecycle of the bank account: `active` (in normal use), `closed` (no further postings), `frozen` (manual hold), `archived` (kept with its balance history, can be reactivated). Default `active`.",
             "example": "active",
             "title": "Lifecycle State"
           },
@@ -103,6 +113,64 @@
             "description": "Free-text operator notes about the account (purpose, restrictions, mandates).",
             "example": "Main operational EUR account; used for SEPA payment runs.",
             "title": "Notes"
+          },
+          "balance": {
+            "type": "number",
+            "description": "Current balance (legacy single-currency field). Multi-currency balances are tracked via CurrencyBalance register.",
+            "nullable": true,
+            "example": 45230.5,
+            "title": "Balance"
+          }
+        },
+        "x-openregister-lifecycle": {
+          "field": "lifecycleState",
+          "initialState": "active",
+          "states": {
+            "active": {
+              "label": "Active",
+              "description": "Bank account is active and available for multi-currency balance tracking."
+            },
+            "archived": {
+              "label": "Archived",
+              "description": "Bank account is archived; historical CurrencyBalance records remain queryable."
+            },
+            "closed": {
+              "label": "Closed",
+              "description": "Bank account is closed; no further postings."
+            },
+            "frozen": {
+              "label": "Frozen",
+              "description": "Bank account is on a manual hold."
+            }
+          },
+          "transitions": {
+            "archive": {
+              "from": "active",
+              "to": "archived",
+              "label": "Archive account",
+              "description": "Archive the bank account without deleting balance history."
+            },
+            "reactivate": {
+              "from": "archived",
+              "to": "active",
+              "label": "Reactivate account",
+              "description": "Restore the bank account to active status."
+            }
+          }
+        },
+        "x-openregister-aggregations": {
+          "balanceByCurrency": {
+            "description": "Latest balance per currency for this bank account. Aggregates CurrencyBalance records grouped by currency. Used for T3 cash-position dashboards.",
+            "sourceSchema": "CurrencyBalance",
+            "filter": "accountId = @self.id",
+            "groupBy": "currency",
+            "operations": {
+              "latestBalance": {
+                "field": "balance",
+                "operation": "last",
+                "orderBy": "lastUpdated"
+              }
+            }
           }
         },
         "authorization": {
