@@ -106,6 +106,8 @@ integration exception path; it owns no signing engine, PKI material, or local tr
 - **WHEN** scanned in `lib/` for `$registry->call('docudesk'`, for `createSigningRequest`, and for hard-coded docudesk transport in `lib/Service/Signing/`
 - **THEN** the docudesk `$registry->call(...)` / `createSigningRequest` path MUST be gone (replaced by the IEventDispatcher dispatch), and no code path MUST mark a document signed without a docudesk-delivered `SigningConcludedEvent`
 
+@e2e exclude covered by tests/Unit/Signing/DelegatedSigningSourceScanTest.php::testNoRegistryCallToDocudeskOrDecidesk, ::testNoLegacyCreateSigningRequest (phpunit)
+
 ### Requirement: REQ-SIGN-002 — Governance sign-off SHALL be modelled as a decidesk Decision (signature-as-method); shillinq consumes only the outcome
 
 A governance **sign-off** — the concerncontroller approving an `ACMReport`, the actuaris approving an `ActuarialValuation`, the AV/board **adopting** an `AnnualReport` (jaarrekening) — MUST be raised as a **decidesk `Decision`** (signature-as-a-method) via the delegation transport described in REQ-SIGN-005. shillinq does **not** own the approval state machine.
@@ -177,6 +179,8 @@ deprecated / `x-delegated-to: docudesk` and retained only for legacy provenance
 - **WHEN** searched for `AcmReportGenerator::sign` and any PKI/certificate signing code path
 - **THEN** no `sign()` handler and no code path producing a local cryptographic signature or fingerprint MUST exist; the `signReport` action instead raises a docudesk signing request (REQ-SIGN-001)
 
+@e2e exclude covered by tests/Unit/Signing/DelegatedSigningSourceScanTest.php::testNoLocalPkiSigning, ::testNoSignHandlerOnTheReportGenerator (phpunit)
+
 ### Requirement: REQ-SIGN-005 — Cross-app sign-off DECISIONS SHALL be delegated to decidesk via IEventDispatcher, request-then-consume-outcome; DOCUMENT e-signature is governed by REQ-SIGN-001
 
 The governance **sign-off DECISION** delegation to decidesk MUST use a synchronous,
@@ -236,6 +240,8 @@ REQ-SIGN-001 (also `IEventDispatcher`-based); it is not restated here.
 - **GIVEN** the shillinq codebase
 - **WHEN** scanned for `$registry->call('decidesk'`, `$registry->call('docudesk'`, and for hard-coded decidesk/docudesk transport in `lib/Service/Signing/`
 - **THEN** neither `$registry->call(...)` path MUST exist; both delegation paths MUST be `IEventDispatcher`-based (decidesk per this requirement, docudesk per REQ-SIGN-001)
+
+@e2e exclude covered by tests/Unit/Signing/DelegatedSigningSourceScanTest.php::testNoRegistryCallToDocudeskOrDecidesk (phpunit)
 
 ### Requirement: REQ-SIGN-006 — The accounting consequence of a completed signature/decision SHALL stay in shillinq and fire on the consumed outcome
 
