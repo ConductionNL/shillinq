@@ -259,7 +259,7 @@ class SoftCloseExecutor implements SoftCloseExecutorInterface {
 	 */
 	private function fxRevaluationStep(SoftCloseRun $run, array $report): array {
 		if ($this->container->has(FxRevaluationService::class) === false) {
-			return $this->skipped(report: $report, step: 'fx-revaluation', reason: 'no FX revaluation service');
+			return $this->skipped(report: $report, skip: ['step' => 'fx-revaluation', 'reason' => 'no FX revaluation service']);
 		}
 
 		$report['fxPostings'] = $this->delegateFxRevaluation(administrationId: $run->administrationId, periodId: $run->periodId);
@@ -280,7 +280,7 @@ class SoftCloseExecutor implements SoftCloseExecutorInterface {
 			$reason = 'the revenue recognition service only computes recognition and has no cut-off posting method';
 		}
 
-		return $this->skipped(report: $report, step: 'revenue-cutoff', reason: $reason);
+		return $this->skipped(report: $report, skip: ['step' => 'revenue-cutoff', 'reason' => $reason]);
 	}//end revenueCutoffStep()
 
 	/**
@@ -292,7 +292,7 @@ class SoftCloseExecutor implements SoftCloseExecutorInterface {
 	 * @return array<string,mixed>
 	 */
 	private function leaseStep(array $report): array {
-		return $this->skipped(report: $report, step: 'lease-postings', reason: 'no lease posting service');
+		return $this->skipped(report: $report, skip: ['step' => 'lease-postings', 'reason' => 'no lease posting service']);
 	}//end leaseStep()
 
 	/**
@@ -305,7 +305,7 @@ class SoftCloseExecutor implements SoftCloseExecutorInterface {
 	 */
 	private function intercompanyStep(SoftCloseRun $run, array $report): array {
 		if ($this->container->has(IntercompanyMatchingService::class) === false) {
-			return $this->skipped(report: $report, step: 'intercompany-matching', reason: 'no intercompany matching service');
+			return $this->skipped(report: $report, skip: ['step' => 'intercompany-matching', 'reason' => 'no intercompany matching service']);
 		}
 
 		$report['intercompanyMatches'] = $this->runIntercompanyMatching(
@@ -325,7 +325,7 @@ class SoftCloseExecutor implements SoftCloseExecutorInterface {
 	 */
 	private function trialBalanceStep(SoftCloseRun $run, array $report): array {
 		if ($this->container->has(TrialBalanceService::class) === false) {
-			return $this->skipped(report: $report, step: 'trial-balance', reason: 'no trial balance service');
+			return $this->skipped(report: $report, skip: ['step' => 'trial-balance', 'reason' => 'no trial balance service']);
 		}
 
 		$report['trialBalanceComplete'] = $this->generateTrialBalance(
@@ -731,17 +731,16 @@ class SoftCloseExecutor implements SoftCloseExecutorInterface {
 	 * Record a step that did no work: it is listed in the run report with its reason and logged once at warning level.
 	 *
 	 * @param array<string,mixed> $report The report so far.
-	 * @param string              $step   The step name.
-	 * @param string              $reason Why the step did nothing.
+	 * @param array{step:string,reason:string} $skip The step name and why it did nothing.
 	 *
 	 * @return array<string,mixed> The report with the step listed as skipped.
 	 */
-	private function skipped(array $report, string $step, string $reason): array {
+	private function skipped(array $report, array $skip): array {
 		$this->logger->warning(
 			'SoftCloseExecutor: step skipped',
-			['administrationId' => $report['administrationId'], 'periodId' => $report['periodId'], 'step' => $step, 'reason' => $reason]
+			['administrationId' => $report['administrationId'], 'periodId' => $report['periodId'], 'step' => $skip['step'], 'reason' => $skip['reason']]
 		);
-		$report['skippedSteps'][] = ['step' => $step, 'reason' => $reason];
+		$report['skippedSteps'][] = $skip;
 
 		return $report;
 	}//end skipped()
