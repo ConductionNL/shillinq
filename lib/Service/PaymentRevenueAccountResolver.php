@@ -104,7 +104,7 @@ final class PaymentRevenueAccountResolver {
 	 *
 	 * @throws InvalidArgumentException When no clearing account is configured, naming the setting to fix.
 	 *
-	 * @spec openspec/changes/ledger-booking-types/specs/ledger-booking-types/spec.md
+	 * @spec openspec/changes/ledger-booking-types/specs/bookkeeping-journal-entries/spec.md
 	 */
 	public function requireClearing(): string {
 		$account = $this->resolve(requestType: 'clearing');
