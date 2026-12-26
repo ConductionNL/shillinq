@@ -25,6 +25,7 @@ namespace OCA\Shillinq\Tests\Unit\Service;
 use DateTimeImmutable;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Service\SoftCloseExecutor;
+use OCA\Shillinq\Service\TrialBalanceService;
 use OCA\Shillinq\Tests\Unit\Service\Support\DuckObjectServiceAdapter;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -344,45 +345,37 @@ final class SoftCloseExecutorTest extends TestCase {
 	}//end testExecuteReportsZeroFxPostingsWhenDelegateAbsent()
 
 	/**
-	 * A bound delegate that lacks its method posts nothing, and a bound trial
-	 * balance service is asked for the administration and period; the run
-	 * still completes.
+	 * The trial balance is computed through TrialBalanceService for the administration and
+	 * period, and every step whose service is not bound is listed as skipped with its reason
+	 * (and not counted as done); the run still completes.
 	 *
 	 * @return void
 	 */
-	public function testDelegatesWithoutTheirMethodPostNothing(): void {
-		$generated = [];
-		$trialBalance = new class($generated) {
+	public function testAStepWithoutItsServiceIsReportedSkipped(): void {
+		$computed = [];
+		$trialBalance = new class($computed) {
 			/**
-			 * @param array<int,array{0:string,1:string}> $generated Calls sink.
+			 * @param array<int,array{0:string,1:string}> $computed Calls sink.
 			 */
-			public function __construct(private array &$generated) {
+			public function __construct(private array &$computed) {
 			}
 
 			/**
-			 * Record the generation.
+			 * Record the computation.
 			 *
 			 * @param string $administrationId The administration.
 			 * @param string $periodId         The period.
 			 *
-			 * @return void
+			 * @return array<string,array<int,mixed>>
 			 */
-			public function generate(string $administrationId, string $periodId): void {
-				$this->generated[] = [$administrationId, $periodId];
+			public function compute(string $administrationId, string $periodId): array {
+				$this->computed[] = [$administrationId, $periodId];
+				return ['data' => []];
 			}
 		};
-		$methodless = [
-			'OCA\Shillinq\Service\Treasury\FxRevaluationService',
-			'OCA\Shillinq\Service\Ifrs15\RevenueRecognitionService',
-			'OCA\Shillinq\Service\Ifrs16\LeasePostingService',
-		];
 		$container = $this->createMock(ContainerInterface::class);
-		$container->method('has')->willReturnCallback(
-			static fn (string $id): bool => in_array($id, $methodless, true) || $id === 'OCA\Shillinq\Service\TrialBalanceService'
-		);
-		$container->method('get')->willReturnCallback(
-			static fn (string $id): object => $id === 'OCA\Shillinq\Service\TrialBalanceService' ? $trialBalance : new \stdClass()
-		);
+		$container->method('has')->willReturnCallback(static fn (string $id): bool => $id === TrialBalanceService::class);
+		$container->method('get')->willReturnCallback(static fn (string $id): object => $trialBalance);
 		$config = $this->createStub(IAppConfig::class);
 		$config->method('getValueString')->willReturn('shillinq');
 
@@ -390,11 +383,58 @@ final class SoftCloseExecutorTest extends TestCase {
 			->execute(administrationId: 'adm-1', periodId: '2026-03', asOf: new DateTimeImmutable('2026-03-31T23:30:00+02:00'));
 
 		self::assertSame('completed', $report['status']);
-		self::assertSame(0, $report['fxPostings']);
 		self::assertSame(0, $report['postingCount']);
-		self::assertSame([['adm-1', '2026-03']], $generated);
+		self::assertTrue($report['trialBalanceComplete']);
+		self::assertSame([['adm-1', '2026-03']], $computed);
+		self::assertSame(
+			[
+				['step' => 'fx-revaluation', 'reason' => 'no FX revaluation service'],
+				['step' => 'revenue-cutoff', 'reason' => 'no revenue recognition service'],
+				['step' => 'lease-postings', 'reason' => 'no lease posting service'],
+				['step' => 'intercompany-matching', 'reason' => 'no intercompany matching service'],
+			],
+			$report['skippedSteps']
+		);
 
-	}//end testDelegatesWithoutTheirMethodPostNothing()
+	}//end testAStepWithoutItsServiceIsReportedSkipped()
+
+	/**
+	 * The trial balance counts as complete only when the service returned a trial balance;
+	 * without the service the step is skipped and the run does not claim it.
+	 *
+	 * @return void
+	 */
+	public function testTheTrialBalanceIsCompleteOnlyWhenTheServiceReturnedOne(): void {
+		$config = $this->createStub(IAppConfig::class);
+		$config->method('getValueString')->willReturn('shillinq');
+		$empty = new class {
+			/**
+			 * Return no trial balance.
+			 *
+			 * @param string $administrationId The administration.
+			 * @param string $periodId         The period.
+			 *
+			 * @return array<string,mixed>
+			 */
+			public function compute(string $administrationId, string $periodId): array {
+				return [];
+			}
+		};
+
+		$withEmpty = $this->createMock(ContainerInterface::class);
+		$withEmpty->method('has')->willReturnCallback(static fn (string $id): bool => $id === TrialBalanceService::class);
+		$withEmpty->method('get')->willReturn($empty);
+		$none = $this->createMock(ContainerInterface::class);
+		$none->method('has')->willReturn(false);
+
+		foreach ([$withEmpty, $none] as $container) {
+			$report = (new SoftCloseExecutor($container, $config, new NullLogger(), objectService: $this->createMock(ObjectServiceInterface::class)))
+				->execute(administrationId: 'adm-1', periodId: '2026-03', asOf: new DateTimeImmutable('2026-03-31T23:30:00+02:00'));
+			self::assertSame('completed', $report['status']);
+			self::assertFalse($report['trialBalanceComplete']);
+		}
+
+	}//end testTheTrialBalanceIsCompleteOnlyWhenTheServiceReturnedOne()
 
 	/**
 	 * A period id that is not a month writes no period status.
@@ -579,48 +619,6 @@ final class SoftCloseExecutorTest extends TestCase {
 					throw new \RuntimeException($this->message);
 				}//end reval()
 			},
-			'cutoff' => new class($message) {
-				/**
-				 * Hold the failure message.
-				 *
-				 * @param string $message The message.
-				 */
-				public function __construct(private string $message) {
-				}//end __construct()
-
-				/**
-				 * Fail.
-				 *
-				 * @param string $administrationId The administration.
-				 * @param string $periodId The period.
-				 *
-				 * @return array<string,int>
-				 */
-				public function cutoff(string $administrationId, string $periodId): array {
-					throw new \RuntimeException($this->message);
-				}//end cutoff()
-			},
-			'post' => new class($message) {
-				/**
-				 * Hold the failure message.
-				 *
-				 * @param string $message The message.
-				 */
-				public function __construct(private string $message) {
-				}//end __construct()
-
-				/**
-				 * Fail.
-				 *
-				 * @param string $administrationId The administration.
-				 * @param string $periodId The period.
-				 *
-				 * @return array<string,int>
-				 */
-				public function post(string $administrationId, string $periodId): array {
-					throw new \RuntimeException($this->message);
-				}//end post()
-			},
 			'matchRelationPeriod' => new class($message) {
 				/**
 				 * Hold the failure message.
@@ -642,7 +640,7 @@ final class SoftCloseExecutorTest extends TestCase {
 					throw new \RuntimeException($this->message);
 				}//end matchRelationPeriod()
 			},
-			'generate' => new class($message) {
+			'compute' => new class($message) {
 				/**
 				 * Hold the failure message.
 				 *
@@ -659,9 +657,9 @@ final class SoftCloseExecutorTest extends TestCase {
 				 *
 				 * @return array<string,int>
 				 */
-				public function generate(string $administrationId, string $periodId): array {
+				public function compute(string $administrationId, string $periodId): array {
 					throw new \RuntimeException($this->message);
-				}//end generate()
+				}//end compute()
 			},
 		];
 
@@ -689,31 +687,32 @@ final class SoftCloseExecutorTest extends TestCase {
 					return ['postingCount' => 2];
 				}//end reval()
 			},
-			'OCA\Shillinq\Service\Ifrs15\RevenueRecognitionService' => new class {
+			'OCA\Shillinq\Service\RevenueRecognitionService' => new class {
 				/**
-				 * Cut off.
+				 * Compute recognition; the service has no cut-off posting method.
 				 *
 				 * @param string $administrationId The administration.
-				 * @param string $periodId The period.
+				 * @param string $from The period start.
+				 * @param string $to The period end.
 				 *
 				 * @return array<string,int>
 				 */
-				public function cutoff(string $administrationId, string $periodId): array {
-					return ['postingCount' => 3];
-				}//end cutoff()
+				public function computeRecurring(string $administrationId, string $from, string $to): array {
+					return ['lineCount' => 3];
+				}//end computeRecurring()
 			},
-			'OCA\Shillinq\Service\Ifrs16\LeasePostingService' => new class {
+			'OCA\Shillinq\Service\TrialBalanceService' => new class {
 				/**
-				 * Post.
+				 * Compute a trial balance.
 				 *
 				 * @param string $administrationId The administration.
 				 * @param string $periodId The period.
 				 *
-				 * @return array<string,int>
+				 * @return array<string,array<int,mixed>>
 				 */
-				public function post(string $administrationId, string $periodId): array {
-					return ['postingCount' => 4];
-				}//end post()
+				public function compute(string $administrationId, string $periodId): array {
+					return ['data' => []];
+				}//end compute()
 			},
 			'OCA\Shillinq\Service\IntercompanyMatchingService' => new class {
 				/**
@@ -759,16 +758,20 @@ final class SoftCloseExecutorTest extends TestCase {
 				'status' => 'completed',
 				'administrationId' => 'adm-1',
 				'periodId' => '2026-03',
-				'postingCount' => 11,
+				'postingCount' => 4,
 				'accrualPostings' => 2,
 				'deferralReleases' => 0,
 				'fxPostings' => 2,
-				'revenuePostings' => 3,
-				'leasePostings' => 4,
+				'revenuePostings' => 0,
+				'leasePostings' => 0,
 				'intercompanyMatches' => 5,
 				'trialBalanceComplete' => true,
 				'completedAt' => '2026-03-15T10:00:00+00:00',
 				'alerts' => [],
+				'skippedSteps' => [
+					['step' => 'revenue-cutoff', 'reason' => 'the revenue recognition service only computes recognition and has no cut-off posting method'],
+					['step' => 'lease-postings', 'reason' => 'no lease posting service'],
+				],
 			],
 			$report
 		);
@@ -792,25 +795,27 @@ final class SoftCloseExecutorTest extends TestCase {
 		);
 		self::assertSame('soft-closed', $store->saved['PeriodStatus'][0]['stage']);
 		self::assertSame(
-			[['info', 'SoftCloseExecutor: soft-close completed', ['administrationId' => 'adm-1', 'periodId' => '2026-03', 'postingCount' => 11]]],
+			[
+				['warning', 'SoftCloseExecutor: step skipped', ['administrationId' => 'adm-1', 'periodId' => '2026-03', 'step' => 'revenue-cutoff', 'reason' => 'the revenue recognition service only computes recognition and has no cut-off posting method']],
+				['warning', 'SoftCloseExecutor: step skipped', ['administrationId' => 'adm-1', 'periodId' => '2026-03', 'step' => 'lease-postings', 'reason' => 'no lease posting service']],
+				['info', 'SoftCloseExecutor: soft-close completed', ['administrationId' => 'adm-1', 'periodId' => '2026-03', 'postingCount' => 4]],
+			],
 			$logger->lines
 		);
 
 	}//end testACompleteRunReportsEveryStepAndWritesItsRecords()
 
 	/**
-	 * A failing fatal step stops the run with the report as it stood before
-	 * that step and one alert; a failing lease step only logs and the run
-	 * goes on.
+	 * A failing step stops the run with the report as it stood before
+	 * that step and one alert.
 	 *
 	 * @return void
 	 */
-	public function testAFailingStepStopsTheRunAndAFailingLeaseStepDoesNot(): void {
+	public function testAFailingStepStopsTheRun(): void {
 		$cases = [
 			'fx-revaluation' => ['OCA\Shillinq\Service\Treasury\FxRevaluationService', 'reval', 0],
-			'revenue-cutoff' => ['OCA\Shillinq\Service\Ifrs15\RevenueRecognitionService', 'cutoff', 2],
-			'intercompany-matching' => ['OCA\Shillinq\Service\IntercompanyMatchingService', 'matchRelationPeriod', 9],
-			'trial-balance' => ['OCA\Shillinq\Service\TrialBalanceService', 'generate', 9],
+			'intercompany-matching' => ['OCA\Shillinq\Service\IntercompanyMatchingService', 'matchRelationPeriod', 2],
+			'trial-balance' => ['OCA\Shillinq\Service\TrialBalanceService', 'compute', 2],
 		];
 		foreach ($cases as $step => [$id, $method, $postingCount]) {
 			$delegates = $this->allDelegates();
@@ -836,29 +841,18 @@ final class SoftCloseExecutorTest extends TestCase {
 			);
 		}
 
-		$delegates = $this->allDelegates();
-		$delegates['OCA\Shillinq\Service\Ifrs16\LeasePostingService'] = $this->throwing(method: 'post', message: 'no ifrs16');
-		[$executor, $store, $logger] = $this->executorWith(rules: [], delegates: $delegates);
-		$report = $executor->execute(administrationId: 'adm-1', periodId: '2026-03', asOf: new DateTimeImmutable('2026-03-15T10:00:00+00:00'));
-		self::assertSame('completed', $report['status']);
-		self::assertSame(0, $report['leasePostings']);
-		self::assertSame(5, $report['postingCount']);
-		self::assertSame(
-			['info', 'SoftCloseExecutor: lease postings skipped', ['administrationId' => 'adm-1', 'periodId' => '2026-03', 'reason' => 'no ifrs16']],
-			$logger->lines[0]
-		);
-
-	}//end testAFailingStepStopsTheRunAndAFailingLeaseStepDoesNot()
+	}//end testAFailingStepStopsTheRun()
 	/**
-	 * A trial-balance service without generate() is treated as generated;
+	 * A run on a period id that is not a month completes with a trial balance service bound;
 	 * an alert that cannot be persisted is logged and still reported.
 	 *
 	 * @return void
 	 */
-	public function testAMethodlessTrialBalanceAndAnAlertThatCannotBeSaved(): void {
+	public function testAnAlertThatCannotBeSavedIsLoggedAndStillReported(): void {
 		$container = $this->createMock(ContainerInterface::class);
-		$container->method('has')->willReturnCallback(static fn (string $id): bool => $id === 'OCA\Shillinq\Service\TrialBalanceService');
-		$container->method('get')->willReturn(new \stdClass());
+		$trialBalance = $this->allDelegates()['OCA\Shillinq\Service\TrialBalanceService'];
+		$container->method('has')->willReturnCallback(static fn (string $id): bool => $id === TrialBalanceService::class);
+		$container->method('get')->willReturn($trialBalance);
 		$config = $this->createStub(IAppConfig::class);
 		$config->method('getValueString')->willReturn('shillinq');
 		$objects = $this->createMock(ObjectServiceInterface::class);
@@ -904,5 +898,5 @@ final class SoftCloseExecutorTest extends TestCase {
 		self::assertSame('Soft-close failed at step "fx-revaluation": boom', $report['alerts'][0]['message']);
 		self::assertContains(['error', 'SoftCloseExecutor: failed to persist ContinuousCloseAlert', ['exception' => 'store down']], $logged);
 
-	}//end testAMethodlessTrialBalanceAndAnAlertThatCannotBeSaved()
+	}//end testAnAlertThatCannotBeSavedIsLoggedAndStillReported()
 }//end class
