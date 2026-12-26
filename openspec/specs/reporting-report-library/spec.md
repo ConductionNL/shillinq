@@ -71,6 +71,7 @@ Document-kind reports (annual accounts, balance sheet, profit and loss, BBV jaar
 After a generator returns, the service MUST write the file to the user's folder `Shillinq/Reports/<administrationId>/` with a name that does not overwrite an existing file, tag it with `shillinq-report:<type>`, `shillinq-period:<period>`, `shillinq-administration:<id>` and `shillinq-category:<category>`, and save a `GeneratedReport` object carrying the type, label, category, period, administration, format, file name, path and id, size, timestamp, user and `status: ready`. When docudesk is absent for a document report, the service MUST still save a record with `status: unavailable` and the controller MUST answer 503 with `error: docudesk-unavailable`, so the attempt can be found later instead of disappearing. Any other generator failure MUST answer 422 with `error: generation-failed`.
 
 #### Scenario: The file lands in the user's files, tagged
+@e2e exclude covered by tests/Unit/Reporting/ReportFileStorageTest.php::testStoresAndTagsTheReport (phpunit)
 - **WHEN** a generation succeeds for administration `A1`
 - **THEN** a file SHALL exist under `Shillinq/Reports/A1/` in the user's files
 - **AND** it SHALL carry the four `shillinq-*` system tags
@@ -86,6 +87,7 @@ After a generator returns, the service MUST write the file to the user's folder 
 `GET /api/reporting/generated` MUST return the `GeneratedReport` records of every administration the user may access, or of one named administration after an access check (404 otherwise), filtered by `reportType`, `period` and `category` when given. `GET /api/reporting/download/{id}` MUST stream the stored file as a download, and MUST answer 404 when the record does not exist, belongs to an administration the user may not access, or its file is gone or unreadable. The Generated reports page (`/reporting-compliance/generated`) MUST list the records with category, period and administration filters and a download link per row.
 
 #### Scenario: A user downloads a report they generated earlier
+@e2e exclude covered by tests/Unit/Controller/ReportingControllerTest.php::testDownloadStreamsStoredFile (phpunit)
 - **WHEN** a user opens Generated reports and clicks a row's download link
 - **THEN** the browser SHALL receive the stored file with its name and mime type
 
@@ -116,10 +118,12 @@ After a generator returns, the service MUST write the file to the user's folder 
 Data reports MUST be written by shillinq's own generators in the formats they support: CSV for `general-ledger`, `trial-balance` and `rule-audit`, XML for `vat-return`, `saft` and `xaf`, XML or CSV for `iv3`. PDF and ODT MUST come only from the document reports, which hand their content to docudesk (`AbstractDocumentReportGenerator`). CSV and Excel export of any list page is not shillinq's: it is the mass export of `CnIndexPage` in `@conduction/nextcloud-vue`, backed by OpenRegister's export, and the segment profit and loss CSV belongs to `bookkeeping-cost-centers-dimensions`.
 
 #### Scenario: A data report downloads as CSV
+@e2e exclude covered by tests/Unit/Reporting/RuleAuditReportGeneratorTest.php::testFullReportCsv (phpunit)
 - **WHEN** a user generates `rule-audit` in format `csv`
 - **THEN** the stored file SHALL be a CSV produced by `RuleAuditReportGenerator`
 
 #### Scenario: A PDF needs docudesk
+@e2e exclude covered by tests/Unit/Controller/ReportingControllerTest.php::testGenerateSurfacesServiceErrors (phpunit): a docudesk-unavailable answer is a 503 with that error
 - **WHEN** a user generates `profit-loss` as `pdf` on an instance without docudesk
 - **THEN** no file SHALL be produced and the response SHALL be 503 with `error: docudesk-unavailable`
 
