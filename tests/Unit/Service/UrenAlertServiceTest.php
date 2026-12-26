@@ -103,6 +103,35 @@ final class UrenAlertServiceTest extends TestCase {
 	}//end testKwartaalAlertShape()
 
 	/**
+	 * Q3 quarter-end with 916 hours and a 1180 forecast raises a quarter alert with a deficit and at least three actions.
+	 *
+	 * @return void
+	 */
+	public function testQ3EndWithForecastShortfallRaisesAlertWithActions(): void {
+		$service = $this->build();
+		self::assertTrue($service->isKwartaalEinde('2026-09-30'));
+
+		$alert = $service->bouwKwartaalAlert(
+			year: [
+				'administrationId' => 'adm-1',
+				'enterpriseId' => 'ond-1',
+				'purposeNorm' => 1225,
+				'currentHours' => 916.0,
+				'forecastYearEnd' => 1180.0,
+				'thresholdStatus' => 'RISK',
+			],
+			date: '2026-09-30'
+		);
+
+		self::assertSame('QUARTER_END', $alert['type']);
+		self::assertSame('2026-09-30', $alert['triggerDate']);
+		self::assertSame(45.0, $alert['deficit']);
+		self::assertGreaterThanOrEqual(3, count($alert['actionPerspective']));
+		self::assertContainsOnly('string', $alert['actionPerspective']);
+
+	}//end testQ3EndWithForecastShortfallRaisesAlertWithActions()
+
+	/**
 	 * Omslag to KRITIEK builds an OMSLAG_KRITIEK alert with urgentie KRITIEK.
 	 *
 	 * @return void
