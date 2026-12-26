@@ -31,6 +31,7 @@ use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use ZipArchive;
 
 /**
  * Tests for the accountantsdossier export's edges.
@@ -76,18 +77,19 @@ final class AccountantsdossierExportServiceTest extends TestCase {
 	/**
 	 * The exporter over a store holding one bare protocol.
 	 *
-	 * @param string    $signerUri The configured signer URI.
-	 * @param IUser|null $user      The logged-in user.
+	 * @param string                                       $signerUri The configured signer URI.
+	 * @param IUser|null                                   $user      The logged-in user.
+	 * @param array<string,array<int,array<string,mixed>>> $rows      More rows per schema.
 	 *
 	 * @return AccountantsdossierExportService
 	 */
-	private function exporter(string $signerUri = '', ?IUser $user = null): AccountantsdossierExportService {
+	private function exporter(string $signerUri = '', ?IUser $user = null, array $rows = []): AccountantsdossierExportService {
 		$store = new InMemoryObjectServiceStub(
 			[
 				'Controleprotocol' => [
 					['id' => 'cp-1', 'auditYear' => 2026, 'organisationId' => 'gem-1', 'organisationType' => 'gemeente'],
 				],
-			]
+			] + $rows
 		);
 
 		$appConfig = $this->createStub(IAppConfig::class);
@@ -183,4 +185,50 @@ final class AccountantsdossierExportServiceTest extends TestCase {
 		self::assertFileExists($result['zipPath']);
 
 	}//end testAConfiguredSignerReceivesTheHandOff()
+
+	/**
+	 * The ZIP holds the manifest, ledger and summary, then every attachment
+	 * under its own folder: one document as `<folder>/<folder>.json`, a record
+	 * set as numbered files with its own prefix.
+	 *
+	 * @return void
+	 */
+	public function testTheZipLaysOutEveryAttachment(): void {
+		$rows = [
+			'ToleranceMatrix' => [['id' => 'tm-1', 'protocol' => 'cp-1']],
+			'Materialiteit' => [['id' => 'ma-1', 'protocol' => 'cp-1']],
+			'AuditSample' => [['id' => 'as-1', 'protocol' => 'cp-1'], ['id' => 'as-2', 'protocol' => 'cp-1']],
+			'AuditFinding' => [['id' => 'af-1', 'sample' => 'as-2']],
+			'VerklaringDraft' => [['id' => 'vd-1', 'protocol' => 'cp-1']],
+			'SiSaAssurance' => [['id' => 'ss-1', 'protocol' => 'cp-1']],
+		];
+		$result          = $this->exporter(rows: $rows)->exportDossier(protocolId: 'cp-1');
+		$this->written[] = $result['zipPath'];
+
+		$zip = new ZipArchive();
+		self::assertTrue(condition: $zip->open($result['zipPath']));
+		$names = [];
+		for ($index = 0; $index < $zip->numFiles; $index++) {
+			$names[] = substr((string) $zip->getNameIndex($index), (strpos((string) $zip->getNameIndex($index), '/') + 1));
+		}
+
+		$zip->close();
+		self::assertSame(
+			expected: [
+				'manifest.json',
+				'ledger.json',
+				'summary.pdf.html',
+				'attachments/controleprotocol/controleprotocol.json',
+				'attachments/tolerance-matrix/row-0001.json',
+				'attachments/materialiteit/row-0001.json',
+				'attachments/audit-samples/sample-0001.json',
+				'attachments/audit-samples/sample-0002.json',
+				'attachments/audit-findings/finding-0001.json',
+				'attachments/verklaring-draft/verklaring-draft.json',
+				'attachments/sisa-assurance/row-0001.json',
+			],
+			actual: $names
+		);
+
+	}//end testTheZipLaysOutEveryAttachment()
 }//end class

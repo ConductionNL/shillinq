@@ -245,6 +245,21 @@ final class ObjectRowsTest extends TestCase {
 	}//end testVendorInvoiceNumberCheckReadsEntityRows()
 
 	/**
+	 * A row reads as its payload through jsonSerialize(), then getObject().
+	 *
+	 * @return void
+	 */
+	public function testPayloadReadsEveryRowShape(): void {
+		$this->assertSame(['a' => 1], ObjectRows::payload(['a' => 1]));
+		$this->assertSame(['b' => 2], ObjectRows::payload(new ArrayObjectJson(['b' => 2])));
+		$this->assertSame(['c' => 3], ObjectRows::payload(new ObjectGetter(['c' => 3])));
+		$this->assertSame([], ObjectRows::payload(new ObjectGetter('not an array')));
+		$this->assertNull(ObjectRows::payload('text'));
+		$this->assertNull(ObjectRows::payload(new \stdClass()));
+
+	}//end testPayloadReadsEveryRowShape()
+
+	/**
 	 * An object service whose findAll() answers the given rows.
 	 *
 	 * @param array<int,mixed> $rows The rows.
@@ -273,4 +288,42 @@ final class ObjectRowsTest extends TestCase {
 		return $appConfig;
 
 	}//end appConfig()
+}//end class
+
+/**
+ * A row that serialises to its payload.
+ */
+final class ArrayObjectJson implements \JsonSerializable {
+
+	/**
+	 * @param array<string,mixed> $data The payload.
+	 */
+	public function __construct(private array $data) {
+	}//end __construct()
+
+	/**
+	 * @return array<string,mixed>
+	 */
+	public function jsonSerialize(): array {
+		return $this->data;
+	}//end jsonSerialize()
+}//end class
+
+/**
+ * A row that hands out its payload through getObject().
+ */
+final class ObjectGetter {
+
+	/**
+	 * @param mixed $data The payload.
+	 */
+	public function __construct(private mixed $data) {
+	}//end __construct()
+
+	/**
+	 * @return mixed
+	 */
+	public function getObject(): mixed {
+		return $this->data;
+	}//end getObject()
 }//end class

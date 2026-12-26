@@ -27,12 +27,14 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\Shillinq\Support\RegisterSlug;
 
 /**
  * Seal, check and genesis-seal an administration's posted transactions.
  */
 #[CoversClass(LedgerSealService::class)]
 #[UsesClass(LedgerSealCanonicaliser::class)]
+#[UsesClass(RegisterSlug::class)]
 final class LedgerSealServiceTest extends TestCase {
 	/**
 	 * Rows per schema, by id.

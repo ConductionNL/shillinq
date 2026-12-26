@@ -165,19 +165,26 @@ class PassThroughMarkupResolver {
 	private function tier(array $rule, string $customerId, string $category): ?int {
 		$ruleCustomer = (string)($rule['targetCustomerId'] ?? '');
 		$ruleCategory = (string)($rule['targetCategory'] ?? '');
-		if (($ruleCustomer !== '' && $ruleCustomer !== $customerId) || ($ruleCategory !== '' && $ruleCategory !== $category)) {
+		if ($this->targets(ruleValue: $ruleCustomer, actual: $customerId) === false
+			|| $this->targets(ruleValue: $ruleCategory, actual: $category) === false
+		) {
 			return null;
 		}
 
-		$tier = 0;
-		if ($ruleCustomer === '') {
-			$tier += 2;
-		}
-
-		if ($ruleCategory === '') {
-			$tier += 1;
-		}
-
-		return $tier;
+		return (((int)($ruleCustomer === '') * 2) + (int)($ruleCategory === ''));
 	}//end tier()
+
+	/**
+	 * Whether a rule's target (empty = anyone) covers the actual value.
+	 *
+	 * @param string $ruleValue The rule's target, empty for all.
+	 * @param string $actual    The customer or category being priced.
+	 *
+	 * @return bool
+	 *
+	 * @spec exclude private helper split out of tier(); exercised through it
+	 */
+	private function targets(string $ruleValue, string $actual): bool {
+		return $ruleValue === '' || $ruleValue === $actual;
+	}//end targets()
 }//end class
