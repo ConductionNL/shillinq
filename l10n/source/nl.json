@@ -9245,7 +9245,14 @@
         "Remaining Hours": "Resterende uren",
         "Low Balance": "Laag saldo",
         "Hours left on a prepaid pool: purchasedHours minus the hours of its materialized drawdowns. Negative when more was booked than bought. Empty for a periodic pool.": "Uren die op een strippenkaart over zijn: de gekochte uren min de uren van de verwerkte afschrijvingen. Negatief wanneer er meer geboekt is dan gekocht. Leeg bij een periodieke pool.",
-        "True when a prepaid pool's remaining hours are at or below lowBalanceThresholdHours, so the client can be offered a new bundle.": "Waar wanneer de resterende uren van een strippenkaart op of onder de drempel voor een laag saldo liggen, zodat de klant een nieuwe bundel kan krijgen."
+        "True when a prepaid pool's remaining hours are at or below lowBalanceThresholdHours, so the client can be offered a new bundle.": "Waar wanneer de resterende uren van een strippenkaart op of onder de drempel voor een laag saldo liggen, zodat de klant een nieuwe bundel kan krijgen.",
+        "Approved amount": "Goedgekeurd bedrag",
+        "The amount as approved. Written by the server on approval; submission is refused when amount no longer equals it.": "Het bedrag zoals het is goedgekeurd. De server vult dit bij de goedkeuring; indienen wordt geweigerd als het bedrag er niet meer gelijk aan is.",
+        "The totalClaimAmount as approved. Written by the server on approval; submission is refused when totalClaimAmount no longer equals it.": "Het totaalbedrag van de claim zoals het is goedgekeurd. De server vult dit bij de goedkeuring; indienen wordt geweigerd als het totaalbedrag er niet meer gelijk aan is.",
+        "User who approved the claim. Written by the server on approval.": "Gebruiker die de claim heeft goedgekeurd. De server vult dit bij de goedkeuring.",
+        "User who approved the return. Written by the server on approval.": "Gebruiker die de aangifte heeft goedgekeurd. De server vult dit bij de goedkeuring.",
+        "When the claim was approved. Written by the server on approval.": "Wanneer de claim is goedgekeurd. De server vult dit bij de goedkeuring.",
+        "When the return was approved. Written by the server on approval.": "Wanneer de aangifte is goedgekeurd. De server vult dit bij de goedkeuring."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

@@ -7076,7 +7076,14 @@
         "Remaining Hours": "Remaining Hours",
         "Low Balance": "Low Balance",
         "Hours left on a prepaid pool: purchasedHours minus the hours of its materialized drawdowns. Negative when more was booked than bought. Empty for a periodic pool.": "Hours left on a prepaid pool: purchasedHours minus the hours of its materialized drawdowns. Negative when more was booked than bought. Empty for a periodic pool.",
-        "True when a prepaid pool's remaining hours are at or below lowBalanceThresholdHours, so the client can be offered a new bundle.": "True when a prepaid pool's remaining hours are at or below lowBalanceThresholdHours, so the client can be offered a new bundle."
+        "True when a prepaid pool's remaining hours are at or below lowBalanceThresholdHours, so the client can be offered a new bundle.": "True when a prepaid pool's remaining hours are at or below lowBalanceThresholdHours, so the client can be offered a new bundle.",
+        "Approved amount": "Approved amount",
+        "The amount as approved. Written by the server on approval; submission is refused when amount no longer equals it.": "The amount as approved. Written by the server on approval; submission is refused when amount no longer equals it.",
+        "The totalClaimAmount as approved. Written by the server on approval; submission is refused when totalClaimAmount no longer equals it.": "The totalClaimAmount as approved. Written by the server on approval; submission is refused when totalClaimAmount no longer equals it.",
+        "User who approved the claim. Written by the server on approval.": "User who approved the claim. Written by the server on approval.",
+        "User who approved the return. Written by the server on approval.": "User who approved the return. Written by the server on approval.",
+        "When the claim was approved. Written by the server on approval.": "When the claim was approved. Written by the server on approval.",
+        "When the return was approved. Written by the server on approval.": "When the return was approved. Written by the server on approval."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

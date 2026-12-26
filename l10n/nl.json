@@ -1977,7 +1977,8 @@
         "Payment posting finding": "Bevinding bij het boeken van de betaling",
         "Low balance": "Laag saldo",
         "Remaining Hours": "Resterende uren",
-        "Low Balance": "Laag saldo"
+        "Low Balance": "Laag saldo",
+        "Approved amount": "Goedgekeurd bedrag"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"
