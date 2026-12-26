@@ -269,6 +269,13 @@ Vrij en open source onder de EUPL-1.2-licentie.
                  After InitializeSettings, which imports Account.controlAccountFor.
                  Idempotent; logs every account it sets. -->
             <step>OCA\Shillinq\Repair\BackfillControlAccountRoles</step>
+            <!-- ledger-booking-types D8e (task 8.6c3). Marks the posting role
+                 accounts (receivables, revenue, VAT, payables, advances, bank,
+                 bank fees, reinvestment reserve) of existing administrations,
+                 on accounts whose number and name match a shipped chart seed's
+                 role account and that have no role yet. After InitializeSettings,
+                 which imports Account.postingRole. Idempotent; logs every account. -->
+            <step>OCA\Shillinq\Repair\BackfillPostingRoles</step>
             <!-- ledger-booking-types D7a. Gives each administration its own copy
                  of every seeded sales VAT code, linked to the VAT control account
                  its ledger hint names. After BackfillControlAccountRoles, which
