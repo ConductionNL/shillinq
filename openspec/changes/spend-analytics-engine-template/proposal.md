@@ -26,3 +26,12 @@ Cross-tab views (supplier by period): the engine's grouping is still single-fiel
 - **The backfill gate stays in that route.** The GL-backed sections must still refuse while the backfill is unproven, because a filter on a half-backfilled column answers a silent zero. The refusal is the route's, so the template stays pure configuration.
 - **The report has no period.** The old report sums all time. Until the engine allows a template without a period, the route passes the widest `dateRange` (`1970-01-01` to `9998-12-31`, so the engine's exclusive end stays a valid date in every store); an OpenRegister story can later let a template declare that it has no period.
 - **What goes.** `SpendAnalyticsService`, `SpendAnalyticsServiceInterface`, `SpendAggregation` and their tests, and the shaping in the controller. The controller keeps the guard.
+
+## Deliberate differences from the old report (rn-6, 26 Dec 2026)
+
+The parity test was written, passed against the old service, and was removed together with it, so these are named here instead:
+
+- Every section also filters on the record's `_created` date through the engine's period (the widest period, `1970-01-01` to `9998-12-31`); the old aggregation had no date filter.
+- The register is `shillinq` in the template; the old code read the `register` app setting through `RegisterSlug`.
+- The engine limits the count to the caller's read rights; the old runner call did not.
+- The old non-empty `administrationId` check in the service is gone; the controller's membership check and the engine's required `administrationId` parameter replace it.

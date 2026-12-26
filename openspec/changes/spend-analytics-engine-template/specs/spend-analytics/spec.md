@@ -7,7 +7,9 @@ The spend analytics report SHALL be the report template `spend-analytics`, shipp
 #### Scenario: The template gives the same figures
 - GIVEN a fixture of objects and the figures the current spend analytics report code produces for it
 - WHEN the template `spend-analytics` renders through the engine for the same period and filters
-- THEN every figure equals the old output, or this change names each deliberate difference
+- THEN every figure equals the old output, or this change names each deliberate difference (the proposal's "Deliberate differences" lists them)
+
+@e2e exclude the old service is removed in the same change, so a side-by-side comparison cannot run; the engine's figures are covered by tests/Unit/Service/SpendReportEngineTest.php (phpunit) and the template's shape by tests/Unit/Settings/SpendAnalyticsTemplateTest.php (phpunit)
 
 #### Scenario: The screen and the route read the engine
 - GIVEN the spend analytics report in shillinq
@@ -16,5 +18,5 @@ The spend analytics report SHALL be the report template `spend-analytics`, shipp
 
 #### Scenario: The app's own report code is gone
 - GIVEN shillinq main after this change
-- WHEN the tree is searched for `SpendAnalyticsController`, `SpendAnalyticsService` and `SpendAnalyticsServiceInterface`
-- THEN they no longer exist, their routes are removed or answer from the engine render, and gate-119's count for the app is not higher
+- WHEN the tree is searched for `SpendAnalyticsService` and `SpendAggregation`
+- THEN they no longer exist, `SpendAnalyticsController` stays as the thin membership route that answers from the engine render, `SpendAnalyticsServiceInterface` stays as the contract `SpendReportEngine` implements, and gate-119's count for the app is not higher

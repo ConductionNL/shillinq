@@ -3,7 +3,7 @@
 ## 1. Template
 
 - [x] 1.1 Write the template `spend-analytics` in `lib/Settings/register.d/`: four grouped sections, administration and period as run-time parameters.
-- [x] 1.2 Parity test: old service against the template on a fixture, every figure equal or each difference named.
+- [ ] 1.2 Parity test: old service against the template on a fixture. Not kept: the old service is removed in this change, so each difference is named in the proposal instead ("Deliberate differences") and scenario 1 carries a reasoned `@e2e exclude`.
 
 ## 2. Screen and route
 
