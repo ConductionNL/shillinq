@@ -31,6 +31,12 @@ A BcfClaim whose `amount` exceeds its `approvalThreshold` SHALL be submitted onl
 - WHEN the operator submits it
 - THEN the transition is refused until it is approved again
 
+#### Scenario: Reopening clears the approval
+
+- GIVEN an approved BcfClaim with `approvedAmount` 8000 whose `totalClaimAmount` is now 8500
+- WHEN the operator reopens it
+- THEN it is back in draft without `approvedBy`, `approvedAt` and `approvedAmount`, and a controller can approve it again
+
 #### Scenario: The preparer cannot approve
 
 - GIVEN a BcfClaim in draft above its threshold, prepared by Fenna

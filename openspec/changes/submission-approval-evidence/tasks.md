@@ -6,3 +6,4 @@
 - [x] 1.4 Unit tests for both guards, one per scenario
 - [x] 1.4b Four eyes on `approve`: `FourEyesSubmissionGuard` (design D4)
 - [x] 1.5 `composer check:strict` on the touched files, `npm run check:registers`
+- [x] 1.6 `reopen` from approved to draft clears the approval, so an amount changed after approval can be approved again

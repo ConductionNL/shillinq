@@ -209,6 +209,12 @@
               "description": "Operator submits an approved return; refused when amount no longer equals approvedAmount.",
               "requires": "OCA\\Shillinq\\Guard\\VatSubmissionGuard::requireApproval"
             },
+            "reopen": {
+              "from": "approved",
+              "to": "draft",
+              "label": "Heropenen",
+              "description": "Takes an approved return back to draft, for instance after its amount changed. The server clears approvedBy, approvedAt and approvedAmount, so it needs a new approval before it is submitted above approvalThreshold."
+            },
             "accept": {
               "from": "submitted",
               "to": "accepted",
@@ -1018,6 +1024,12 @@
               "label": "Indienen via DigiKoppeling",
               "description": "Operator submits an approved claim; refused when totalClaimAmount no longer equals approvedAmount.",
               "requires": "OCA\\Shillinq\\Guard\\BcfSubmissionGuard::requireApproval"
+            },
+            "reopen": {
+              "from": "approved",
+              "to": "draft",
+              "label": "Heropenen",
+              "description": "Takes an approved claim back to draft, for instance after its totalClaimAmount changed. The server clears approvedBy, approvedAt and approvedAmount, so it needs a new approval before it is submitted above approvalThreshold."
             },
             "accept": {
               "from": "submitted",

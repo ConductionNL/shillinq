@@ -20,10 +20,56 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Tests\Unit\Guard;
 
+use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\Shillinq\Guard\SubmissionApprovalListener;
+use OCA\Shillinq\Kernel\Contracts\ListenerSchemaResolverInterface;
+use OCP\IUser;
+use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
 
 final class SubmissionApprovalListenerTest extends TestCase {
+
+	private function listener(): SubmissionApprovalListener {
+		$schemas = $this->createMock(ListenerSchemaResolverInterface::class);
+		$schemas->method('matchesSchema')->willReturnCallback(static fn (?object $entity, string $expectedSlug): bool => $expectedSlug === 'VatReturn');
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('joris');
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn($user);
+		return new SubmissionApprovalListener(schemas: $schemas, session: $session, logger: $this->createMock(LoggerInterface::class));
+	}//end listener()
+
+	private function update(array $old, array $new): ObjectUpdatingEvent {
+		return new ObjectUpdatingEvent(newObject: (new ObjectEntity())->setObject($new), oldObject: (new ObjectEntity())->setObject($old));
+	}//end update()
+
+	public function testApprovingADraftRecordsWhoWhenAndTheAmount(): void {
+		$event = $this->update(old: ['state' => 'draft', 'amount' => 8000], new: ['state' => 'approved', 'amount' => 8000]);
+		$this->listener()->handle($event);
+		$stamp = $event->getModifiedData();
+		self::assertSame('joris', $stamp['approvedBy']);
+		self::assertSame(8000.0, $stamp['approvedAmount']);
+		self::assertNotEmpty($stamp['approvedAt']);
+		self::assertFalse($event->isPropagationStopped());
+	}//end testApprovingADraftRecordsWhoWhenAndTheAmount()
+
+	public function testReopeningAnApprovedReturnClearsItsApproval(): void {
+		$approved = ['state' => 'approved', 'amount' => 8500, 'approvedBy' => 'joris', 'approvedAt' => '2026-12-26T00:00:00Z', 'approvedAmount' => 8000];
+		$event    = $this->update(old: $approved, new: [...$approved, 'state' => 'draft']);
+		$this->listener()->handle($event);
+		self::assertSame(['approvedBy' => null, 'approvedAt' => null, 'approvedAmount' => null], $event->getModifiedData());
+		self::assertFalse($event->isPropagationStopped());
+	}//end testReopeningAnApprovedReturnClearsItsApproval()
+
+	public function testADirectWriteToTheApprovedAmountIsRefused(): void {
+		$approved = ['state' => 'approved', 'amount' => 8500, 'approvedAmount' => 8000];
+		$event    = $this->update(old: $approved, new: [...$approved, 'approvedAmount' => 8500]);
+		$this->listener()->handle($event);
+		self::assertTrue($event->isPropagationStopped());
+		self::assertSame(SubmissionApprovalListener::MESSAGE_SERVER_ONLY, $event->getErrors()['message']);
+	}//end testADirectWriteToTheApprovedAmountIsRefused()
 
 	public function testAWriteThatLeavesTheApprovalAloneChangesNothing(): void {
 		$stored = ['amount' => 8000, 'approvedBy' => 'joris', 'approvedAmount' => 8000];

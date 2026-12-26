@@ -5,8 +5,9 @@
  *
  * Pre-save stamp and veto for the approval of a VatReturn or BcfClaim. When a
  * draft moves to `approved`, the server records who approved it, when, and
- * the amount approved; the submission guards compare that amount again. No
- * client write may set or change those three fields.
+ * the amount approved; the submission guards compare that amount again. When
+ * an approved one is reopened to `draft`, the server clears them. No client
+ * write may set or change those three fields.
  *
  * @category Guard
  * @package  OCA\Shillinq\Guard
@@ -107,9 +108,16 @@ class SubmissionApprovalListener implements IEventListener {
 	 * @return void
 	 */
 	private function decide(ObjectCreatingEvent|ObjectUpdatingEvent $event, array $change): void {
-		$approving = (($change['old']['state'] ?? '') === 'draft' && ($change['new']['state'] ?? '') === 'approved');
-		if ($approving === true && $event instanceof ObjectUpdatingEvent) {
+		$from = ($change['old']['state'] ?? '');
+		$to   = ($change['new']['state'] ?? '');
+		if ($event instanceof ObjectUpdatingEvent && $from === 'draft' && $to === 'approved') {
 			$event->setModifiedData($this->stamp(amount: (float)($change['new'][$change['field']] ?? 0)));
+			return;
+		}
+
+		// Reopening drops the approval, so the next approval is recorded afresh.
+		if ($event instanceof ObjectUpdatingEvent && $from === 'approved' && $to === 'draft') {
+			$event->setModifiedData(array_fill_keys(self::APPROVAL_FIELDS, null));
 			return;
 		}
 

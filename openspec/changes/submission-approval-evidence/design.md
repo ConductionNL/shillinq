@@ -12,11 +12,11 @@ Both schemas get a state `approved` and a transition `approve` from `draft` to `
 
 ### D2. The server writes the approval fields
 
-`approvedBy`, `approvedAt` and `approvedAmount` are read-only. A listener on `ObjectUpdatingEvent` for the two schemas, in the shape of `PaymentRunLockListener`, stamps them when the state moves from `draft` to `approved` (the current user, the time, the amount) and refuses a client write to them at any other moment.
+`approvedBy`, `approvedAt` and `approvedAmount` are read-only. A listener on `ObjectUpdatingEvent` for the two schemas, in the shape of `PaymentRunLockListener`, stamps them when the state moves from `draft` to `approved` (the current user, the time, the amount) and clears them when `reopen` takes an approved object back to draft, and refuses a client write to them at any other moment.
 
 ### D3. The guard checks the recorded amount
 
-`requireApproval()` allows a submission when there is no threshold, when the amount is at or below it, or when the object is `approved` and `approvedAmount` equals the current amount. A change of amount after approval therefore needs a new approval: the return goes back through `correctEarly`/a new draft, or a controller approves again. The guard never reads `approvedBy`; the state and the listener carry the trust.
+`requireApproval()` allows a submission when there is no threshold, when the amount is at or below it, or when the object is `approved` and `approvedAmount` equals the current amount. A change of amount after approval therefore needs a new approval: an operator takes it back to draft with `reopen` (approved to draft), which clears the three approval fields, and a controller approves it again. The guard never reads `approvedBy`; the state and the listener carry the trust.
 
 ### D4. Four eyes
 
