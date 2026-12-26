@@ -36,6 +36,7 @@ use RuntimeException;
  * @covers \OCA\Shillinq\Portal\CatalogueProducts
  * @covers \OCA\Shillinq\Portal\PortalContributionProvider
  * @covers \OCA\Shillinq\Portal\PublicPlans
+ * @uses   \OCA\Shillinq\Util\ObjectRows
  */
 final class CatalogueProductsTest extends TestCase {
 	/**
