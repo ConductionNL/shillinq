@@ -48,10 +48,11 @@ final class ChartRoleAccountsTest extends TestCase {
 	 * A resolver over Account rows keyed by administration.
 	 *
 	 * @param array<string, list<array<string,mixed>>> $accountsByAdministration The Account rows per administration.
+	 * @param array<string, string>                    $config                   App-config values by key.
 	 *
 	 * @return ChartRoleAccounts
 	 */
-	private function resolver(array $accountsByAdministration): ChartRoleAccounts {
+	private function resolver(array $accountsByAdministration, array $config = []): ChartRoleAccounts {
 		$service = $this->createMock(ObjectServiceInterface::class);
 		$service->method('setRegister')->willReturnSelf();
 		$service->method('setSchema')->willReturnSelf();
@@ -65,7 +66,7 @@ final class ChartRoleAccountsTest extends TestCase {
 
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
-			static fn (string $app, string $key, string $default = ''): string => $default
+			static fn (string $app, string $key, string $default = ''): string => ($config[$key] ?? $default)
 		);
 
 		return new ChartRoleAccounts(objectService: $service, appConfig: $appConfig);
@@ -198,4 +199,19 @@ final class ChartRoleAccountsTest extends TestCase {
 
 		self::assertSame(['input-vat' => '1230'], $marks);
 	}//end testDoubleMarkResolvesToTheLowestNumber()
+	/**
+	 * A configured account overrides the chart without reading the administration.
+	 *
+	 * @return void
+	 */
+	public function testTheConfiguredAccountOverridesTheChart(): void {
+		$resolver = $this->resolver(['zzp-1' => self::seeded(seed: 'rgs-3.5-zzp')], ['ledger_input_vat_account' => '1290']);
+
+		$vat = $resolver->roleAccount(configKey: 'ledger_input_vat_account', role: 'input-vat', administrationId: 'zzp-1', default: '1230');
+		self::assertSame('1290', $vat);
+		self::assertSame([], $this->reads);
+		$advances = $resolver->roleAccount(configKey: 'ledger_advances_account', role: 'advances', administrationId: 'zzp-1', default: '2310');
+		self::assertSame('2210', $advances);
+	}//end testTheConfiguredAccountOverridesTheChart()
+
 }//end class

@@ -37,6 +37,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Service\Ledger;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\Shillinq\Kernel\AppIdentity;
 use OCA\Shillinq\Support\RegisterSlug;
 use OCP\IAppConfig;
 use RuntimeException;
@@ -76,13 +77,37 @@ class ChartRoleAccounts {
 	 * Constructor.
 	 *
 	 * @param ObjectServiceInterface $objectService OpenRegister's object service.
-	 * @param IAppConfig             $appConfig     The register slug.
+	 * @param IAppConfig             $appConfig     The register slug and the role overrides.
 	 */
 	public function __construct(
 		private readonly ObjectServiceInterface $objectService,
 		private readonly IAppConfig $appConfig,
 	) {
 	}//end __construct()
+
+	/**
+	 * The account of a role: the app-config value under its key when set, else
+	 * the administration's own account for the role, else the default.
+	 *
+	 * @param string $configKey        The app-config key that overrides the role for the whole installation.
+	 * @param string $role             One of ROLES.
+	 * @param string $administrationId The administration that posts; '' for the configured or default account.
+	 * @param string $default          The RGS 3.5 MKB default.
+	 *
+	 * @return string
+	 *
+	 * @throws RuntimeException When the administration's chart has no account for the role.
+	 *
+	 * @spec openspec/changes/ledger-booking-types/tasks.md#task-8
+	 */
+	public function roleAccount(string $configKey, string $role, string $administrationId, string $default): string {
+		$configured = trim($this->appConfig->getValueString(AppIdentity::APP_ID, $configKey, ''));
+		if ($configured !== '') {
+			return $configured;
+		}
+
+		return $this->accountFor(role: $role, administrationId: $administrationId, default: $default);
+	}//end roleAccount()
 
 	/**
 	 * The account number of a role in an administration.

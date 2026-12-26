@@ -81,7 +81,6 @@ namespace OCA\Shillinq\Lifecycle\Action;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Lifecycle\LifecycleActionContext;
 use OCA\OpenRegister\Lifecycle\LifecycleActionInterface;
-use OCA\Shillinq\Kernel\AppIdentity;
 use OCA\Shillinq\Kernel\Contracts\MaterialiseGlTransactionActionInterface;
 use OCA\Shillinq\Lifecycle\PostingStamps;
 use OCA\Shillinq\Service\ExpenseAccountResolver;
@@ -596,7 +595,17 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 	 * @spec openspec/changes/ledger-booking-types/tasks.md#task-8
 	 */
 	private function getJournalPostings(string $booking): JournalPostings {
-		$accounts = array_map(fn (string $key): string => $this->journalAccount(key: $key), self::JOURNAL_ROLE_ACCOUNTS);
+		// The journal reads every role up front, so a role the chart lacks is '' here and refused only by a posting that uses it.
+		$accounts = array_map(
+			function (string $key): string {
+				try {
+					return $this->account(key: $key);
+				} catch (RuntimeException) {
+					return '';
+				}
+			},
+			self::JOURNAL_ROLE_ACCOUNTS
+		);
 
 		$context  = ['register' => $this->register(), 'accounts' => $accounts, 'booking' => $booking];
 
@@ -1303,37 +1312,21 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 	 * @throws RuntimeException When the administration's chart has no account for the role.
 	 */
 	private function account(string $key): string {
-		$configured = trim($this->appConfig->getValueString(AppIdentity::APP_ID, $key, ''));
-		if ($configured !== '') {
-			return $configured;
+		$resolver       = $this->roleAccounts;
+		$administration = $this->roleAdministration;
+		if ($resolver === null) {
+			// Without the chart resolver only the configured value or the default applies: no administration is read.
+			$resolver       = new ChartRoleAccounts(objectService: $this->objectService, appConfig: $this->appConfig);
+			$administration = '';
 		}
 
-		if ($this->roleAccounts === null) {
-			return self::DEFAULT_ACCOUNTS[$key];
-		}
-
-		return $this->roleAccounts->accountFor(
+		return $resolver->roleAccount(
+			configKey: $key,
 			role: self::ROLE_OF_KEY[$key],
-			administrationId: $this->roleAdministration,
+			administrationId: $administration,
 			default: self::DEFAULT_ACCOUNTS[$key]
 		);
 	}//end account()
-
-	/**
-	 * A role account for the booking journal, '' when the administration's chart has none:
-	 * the journal reads every role up front and refuses only a posting that uses a missing one.
-	 *
-	 * @param string $key The app-config key.
-	 *
-	 * @return string
-	 */
-	private function journalAccount(string $key): string {
-		try {
-			return $this->account(key: $key);
-		} catch (RuntimeException) {
-			return '';
-		}
-	}//end journalAccount()
 
 	/**
 	 * The posting user id, `system` outside a session.
