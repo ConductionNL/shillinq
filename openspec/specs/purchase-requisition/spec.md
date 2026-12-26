@@ -157,6 +157,7 @@ OR's generic transition engine, because the generic engine can only flip
 `RequisitionConversionService` creates.
 
 #### Scenario: manifest.json wires convert as a custom action, not a lifecycle transition
+@e2e exclude covered by tests/Unit/AppInfo/RequisitionConvertActionTest.php::testConvertIsAnApiCallToTheDedicatedEndpoint (phpunit)
 - **GIVEN** `src/manifest.json`
 - **WHEN** the `RequisitionDetail` page's `actions` array is inspected
 - **THEN** the `convert-to-purchase-order` action has `type: "api-call"` with `url` pointing at the dedicated controller endpoint, not `type: "lifecycle-transition"`
