@@ -240,6 +240,10 @@ class SubmissionApprovalListener implements IEventListener {
 		}
 
 		$data = $entity->getObject();
-		return is_array($data) === true ? $data : [];
+		if (is_array($data) === false) {
+			return [];
+		}
+
+		return $data;
 	}//end data()
 }//end class

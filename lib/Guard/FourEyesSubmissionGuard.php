@@ -79,6 +79,8 @@ final class FourEyesSubmissionGuard implements LifecycleGuardInterface {
 	 * @param string $message The payment run's refusal.
 	 *
 	 * @return string The refusal to show.
+	 *
+	 * @spec openspec/changes/submission-approval-evidence/design.md#d4-four-eyes
 	 */
 	public static function wordingFor(string $message): string {
 		if ($message === FourEyesPaymentRunGuard::MESSAGE_SELF_APPROVAL) {
