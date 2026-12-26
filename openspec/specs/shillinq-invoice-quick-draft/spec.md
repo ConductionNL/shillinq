@@ -36,6 +36,8 @@ payment terms (net 30 fallback).
 - **THEN** the due date is computed from the invoice date plus the
   customer's payment terms
 
+@e2e exclude pure computation; covered by tests/vitest/invoiceQuickDraft.spec.js::dates a 14-day customer's draft 14 days on, and tests/vitest/invoiceQuickDraftCustomer.spec.js::takes the default GL account only into an empty field, then the due date (vitest)
+
 ### Requirement: Line items with live totals
 
 The modal SHALL support one or more line items (description, quantity,
@@ -47,6 +49,8 @@ computed from those lines.
 - **GIVEN** a draft with one line of 2 × €100 at 21% VAT
 - **WHEN** the totals are computed
 - **THEN** net is €200, VAT is €42 and gross is €242
+
+@e2e exclude pure computation; covered by tests/vitest/invoiceQuickDraft.spec.js::totals one line of 2 x 100 at 21% VAT as net 200, VAT 42, gross 242 (vitest)
 
 ### Requirement: Save as draft via OpenRegister
 

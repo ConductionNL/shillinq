@@ -42,6 +42,14 @@ describe('invoiceQuickDraft — totals', () => {
 		expect(totals.gross).toBe(326.5)
 	})
 
+	it('totals one line of 2 x 100 at 21% VAT as net 200, VAT 42, gross 242', () => {
+		expect(computeTotals([{ quantity: 2, unitPrice: 100, vatRate: 21 }])).toEqual({
+			net: 200,
+			vat: 42,
+			gross: 242,
+		})
+	})
+
 	it('treats missing/invalid fields as zero', () => {
 		expect(computeTotals([{ description: 'x' }])).toEqual({
 			net: 0,
