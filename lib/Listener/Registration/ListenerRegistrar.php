@@ -40,6 +40,7 @@ use OCA\Shillinq\Listener\ActuarialValuationApprovedListener;
 use OCA\Shillinq\Listener\DualGaapPostedListener;
 use OCA\Shillinq\Listener\CommitmentTransitionListener;
 use OCA\Shillinq\Listener\ContractObligationTaskListener;
+use OCA\Shillinq\Listener\SignedContractBillingListener;
 use OCA\Shillinq\Listener\DbaInvoiceMonitorListener;
 use OCA\Shillinq\Listener\DeepLinkRegistrationListener;
 use OCA\Shillinq\Listener\DeliveryDispatchListener;
@@ -886,6 +887,20 @@ final class ListenerRegistrar {
 			schemas: ['Commitment']
 		);
 
+		$this->subscribeWebshopOrders(dispatcher: $dispatcher);
+		$this->subscribeSignedContracts(dispatcher: $dispatcher);
+	}//end subscribe()
+
+	/**
+	 * Subscribe the web shop order listener.
+	 *
+	 * @param IEventDispatcher $dispatcher The live event dispatcher
+	 *
+	 * @return void
+	 *
+	 * @spec exclude Structural composition root, no functional requirement.
+	 */
+	private function subscribeWebshopOrders(IEventDispatcher $dispatcher): void {
 		// Sales-webshop-orders REQ-SWO-001: a saved WebshopOrder that waits
 		// for its invoice is invoiced, marked duplicate or refused.
 		$this->registerFilteredObjectListener(
@@ -900,5 +915,25 @@ final class ListenerRegistrar {
 			listener: WebshopOrderListener::class,
 			schemas: ['WebshopOrder']
 		);
-	}//end subscribe()
+	}//end subscribeWebshopOrders()
+
+	/**
+	 * Subscribe the listener that bills a signed pipelinq contract.
+	 *
+	 * @param IEventDispatcher $dispatcher The live event dispatcher
+	 *
+	 * @return void
+	 *
+	 * @spec exclude Structural composition root, no functional requirement.
+	 */
+	private function subscribeSignedContracts(IEventDispatcher $dispatcher): void {
+		// Contract flow: a signed quote's pipelinq contract gets its signing
+		// invoices. Narrowed on the schema; the listener checks the register.
+		$this->registerFilteredObjectListener(
+			dispatcher: $dispatcher,
+			event: ObjectCreatedEvent::class,
+			listener: SignedContractBillingListener::class,
+			schemas: [SignedContractBillingListener::SOURCE_SCHEMA]
+		);
+	}//end subscribeSignedContracts()
 }//end class
