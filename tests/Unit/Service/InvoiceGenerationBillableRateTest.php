@@ -66,6 +66,7 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\Shillinq\Service\InvoiceDraft
  * @uses   \OCA\Shillinq\Service\PaymentTerm
  * @uses   \OCA\Shillinq\Service\RegisterRecordFinder
+ * @uses   \OCA\Shillinq\Util\ObjectRows
  * @uses   \OCA\Shillinq\Service\RateQuery
  * @uses   \OCA\Shillinq\Service\EffectiveVersionPicker
  * @uses   \OCA\Shillinq\Service\StoredMoney
