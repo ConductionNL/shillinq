@@ -665,7 +665,7 @@ class PortalContributionProvider {
 	 * @return array<string, mixed> The client manifest.
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-reads-the-invoices-billed-to-its-organisation
-	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-reads-its-own-payment-term
+	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
 	private function clientManifest(): array {
 		$manifest = self::CUSTOMER_MANIFEST;

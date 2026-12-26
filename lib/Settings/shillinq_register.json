@@ -215,7 +215,7 @@
               "state": "expiring",
               "recipient": "configured-operator",
               "channel": [
-                "in-app",
+                "nc-notification",
                 "email"
               ],
               "template": "bank-connection-expiring",
@@ -352,7 +352,7 @@
               }
             ],
             "channels": [
-              "in-app",
+              "nc-notification",
               "email"
             ],
             "template": "bank-statement-available",
@@ -9819,7 +9819,7 @@
                 {
                   "trigger": "x-openregister-lifecycle-action",
                   "action": "OCA\\Shillinq\\Lifecycle\\Action\\MaterialiseGlTransactionAction",
-                  "description": "Emit one balanced GLTransaction: debit per expense line (Receipt→expense account/CC, MileageEntry→mileage-reimbursement account/CC, PerDiem→per-diem account/CC), credit to the administration's expense payable account. Every account comes from ExpenseAccountResolver (expenses-category-mapping): a receipt takes its confirmed glAccount, else its category's account; mileage and per diem take the administration's settings. A line without an account refuses the post, naming the line. Sets glTransactionId back-reference.",
+                  "description": "Book the claim through the booking journal (booking: journal) as one balanced GLTransaction: debit per expense line (Receipt→expense account/CC, MileageEntry→mileage-reimbursement account/CC, PerDiem→per-diem account/CC), credit to the administration's expense payable account. Every account comes from ExpenseAccountResolver (expenses-category-mapping): a receipt takes its confirmed glAccount, else its category's account; mileage and per diem take the administration's settings. A line without an account refuses the post, naming the line. Sets glTransactionId back-reference.",
                   "actionParameters": {
                     "sourceSchema": "ExpenseClaimEntry",
                     "register": "shillinq",
@@ -9853,7 +9853,8 @@
                     },
                     "subLedgerType": "expense",
                     "subLedgerRefField": "id",
-                    "keepBalanced": true
+                    "keepBalanced": true,
+                    "booking": "journal"
                   }
                 }
               ]
@@ -10490,7 +10491,7 @@
               "{alertRecipients}"
             ],
             "channels": [
-              "{alertChannel}"
+              "nc-notification"
             ],
             "payload": {
               "inventoryStockId": "{inventoryStockId}",
@@ -10529,7 +10530,7 @@
             "notificationType": "inventory-spending-limit-exceeded",
             "recipientRole": "procurement-manager",
             "channels": [
-              "dashboard",
+              "nc-notification",
               "email"
             ],
             "payload": {
@@ -15213,7 +15214,7 @@
                 "fallback": "subsidie-coordinator"
               },
               "channels": [
-                "in-app",
+                "nc-notification",
                 "email"
               ],
               "template": "subsidie-verleend",
@@ -15225,7 +15226,7 @@
                 "subsidie-coordinator"
               ],
               "channels": [
-                "in-app"
+                "nc-notification"
               ],
               "template": "subsidie-vastgesteld",
               "description": "Notify subsidie-coordinator on vaststelling."
@@ -15236,7 +15237,7 @@
                 "subsidie-coordinator"
               ],
               "channels": [
-                "in-app"
+                "nc-notification"
               ],
               "template": "subsidie-uitbetaald",
               "description": "Notify subsidie-coordinator that JournalEntry pending is created and awaits accountant approval."
@@ -15248,7 +15249,7 @@
                 "fallback": "subsidie-coordinator"
               },
               "channels": [
-                "in-app",
+                "nc-notification",
                 "email"
               ],
               "template": "subsidie-teruggevorderd",
@@ -15471,7 +15472,7 @@
               "subsidie-coordinator"
             ],
             "channels": [
-              "in-app",
+              "nc-notification",
               "email"
             ],
             "template": "repayment-instalment-overdue",
@@ -17841,6 +17842,11 @@
           }
         },
         "authorization": {
+          "roles": {
+            "controller": [
+              "shillinq_controller"
+            ]
+          },
           "create": [
             "shillinq_vat_administrator"
           ],
@@ -20759,7 +20765,7 @@
               {
                 "trigger": "x-openregister-lifecycle-action",
                 "action": "OCA\\Shillinq\\Lifecycle\\Action\\MaterialiseGlTransactionAction",
-                "description": "Emit one balanced GLTransaction with debit to expense accounts per lines and credit to AP control account (Account.controlAccountFor=payables) per T1 pattern. Sets glTransactionId back-reference.",
+                "description": "Book the invoice through the booking journal (booking: journal) as one balanced GLTransaction with debit to expense accounts per lines and credit to AP control account (Account.controlAccountFor=payables) per T1 pattern. A line whose purchase VAT code is not linked to a VAT ledger refuses the post, naming the code. Sets glTransactionId back-reference.",
                 "actionParameters": {
                   "sourceSchema": "APInvoice",
                   "register": "shillinq",
@@ -20768,7 +20774,8 @@
                   "creditMapping": "Account[controlAccountFor=payables].accountNumber",
                   "subLedgerType": "ap",
                   "subLedgerRefField": "id",
-                  "keepBalanced": true
+                  "keepBalanced": true,
+                  "booking": "journal"
                 }
               }
             ]
@@ -22585,7 +22592,7 @@
             }
           ],
           "channels": [
-            "in-app",
+            "nc-notification",
             "email"
           ],
           "template": "sisa-submission-confirmation",

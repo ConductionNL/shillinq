@@ -536,7 +536,7 @@ trait PortalContributionConstants {
 	 * number written in the site (a client pays by transfer), and the
 	 * 'Factuur' and 'Naar' rows of board conduction/PtInvoices.
 	 *
-	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-reads-its-own-payment-term
+	 * @spec openspec/specs/portal-contribution/spec.md
 	 *
 	 * @var array<string, mixed>
 	 */
@@ -595,7 +595,8 @@ trait PortalContributionConstants {
 			'poolId',
 			'description',
 			'purchasedHours',
-			'openingBalanceHours',
+			'remainingHours',
+			'lowBalance',
 			'lowBalanceThresholdHours',
 			'periodStart',
 			'periodEnd',
@@ -604,7 +605,8 @@ trait PortalContributionConstants {
 		],
 		'fieldConfigs' => [
 			'purchasedHours' => ['label' => 'Hours bought'],
-			'openingBalanceHours' => ['label' => 'Hours left'],
+			'remainingHours' => ['label' => 'Hours left'],
+			'lowBalance' => ['label' => 'Low balance'],
 			'periodEnd' => ['label' => 'Valid until'],
 		],
 	];

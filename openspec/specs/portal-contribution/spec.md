@@ -91,17 +91,20 @@ MUST include at minimum:
 - `journalEntries` — schema `JournalEntry`;
 - `generalLedger` — schema `GLTransaction`;
 - `trialBalance` — schema `TrialBalance`;
-- `vatReturns` — schema `VatReturn`;
-- `financialStatements` — schema `FinancialStatement`.
+- `vatReturns` — schema `VatReturn`.
+
+`FinancialStatement` is left out until it declares an `administrationId` property, because a collection without that scope would break the rule below.
 
 It MUST NOT include any collection that lacks an `administrationId` scope field
 (no cross-administration leakage), and MUST NOT include a customer- or supplier-
 scoped collection whose only scope is `customerReference` / `supplierId`.
 
 #### Scenario: Accountant subject receives the administration-scoped manifest
+@e2e exclude covered by tests/Unit/Portal/PortalContributionProviderTest.php::testAccountantManifestShape (phpunit)
+@e2e exclude covered by tests/Unit/Portal/PortalContributionProviderTest.php::testAccountantManifestIsReadOnlyAndAdministrationScoped (phpunit)
 
 - **WHEN** `getContribution($subject)` is called with `$subject['audience']` `'accountant'`, a `subjectRef` UUID, an organisation, and a trust level
-- **THEN** it returns a manifest labelled `'Shillinq'` whose collections include `salesInvoices` (`ARInvoice`), `purchaseInvoices` (`SupplierInvoice`), `journalEntries` (`JournalEntry`), `generalLedger` (`GLTransaction`), `trialBalance` (`TrialBalance`), `vatReturns` (`VatReturn`), and `financialStatements` (`FinancialStatement`)
+- **THEN** it returns a manifest labelled with its audience's menu group (not `'Shillinq'`) whose collections are `salesInvoices` (`ARInvoice`), `purchaseInvoices` (`SupplierInvoice`), `journalEntries` (`JournalEntry`), `generalLedger` (`GLTransaction`), `trialBalance` (`TrialBalance`), and `vatReturns` (`VatReturn`), in that order and with no `financialStatements` (`FinancialStatement` has no `administrationId`)
 - **AND** every collection carries `register` `'shillinq'`, `scopeField` `'administrationId'`, and `scopeClaim` `'accountantAdministrationId'`
 
 #### Scenario: An accountant only sees administrations they are authorised for
@@ -285,10 +288,11 @@ linkage only via the `poIds` array — beyond the one-hop scalar `via` join),
 nor any customer-audience collection.
 
 #### Scenario: Supplier subject receives the supplier manifest
+@e2e exclude covered by tests/Unit/Portal/PortalContributionProviderTest.php::testSupplierManifestShape (phpunit)
 
 - GIVEN a subject array with `audience` `'supplier'`, a `subjectRef` UUID, an organisation and a trust level
 - WHEN `getContribution($subject)` is called
-- THEN it returns a manifest labelled `'Shillinq'` whose collection ids are exactly `purchaseOrders` and `supplierInvoices`, both schema-scoped by `supplierId` with `scopeClaim` `'supplierId'`
+- THEN it returns a manifest labelled with its audience's menu group (not `'Shillinq'`) whose collection ids are exactly `purchaseOrders` and `supplierInvoices`, both schema-scoped by `supplierId` with `scopeClaim` `'supplierId'`
 - AND `actions` and `notifications` are empty arrays
 
 ### Requirement: Unknown audiences are fail-closed (REQ-SPC-005)
@@ -511,6 +515,19 @@ Shillinq MUST declare on its `salesInvoices` collection a `documents` provider `
 - THEN she reads "Documenten" under the invoice with both papers, each with its day, "PDF" and its size, as board zuidwaard/PtInvoices's "Factuur als pdf" and "Betaalbewijzen"
 - AND choosing one downloads that pdf
 - AND the thermostat invoice lists only its own invoice pdf
+
+### Requirement: A subscription states what the customer contracted
+
+A RecurringInvoiceProfile MAY state the seats (`contractedSeats`) and the
+storage in bytes (`contractedStorageBytes`) the customer contracted, and the
+portal `subscriptions` collection SHALL expose both, so the portal can measure
+an environment's users and storage in use against them.
+
+#### Scenario: The portal reads the contracted seats and storage
+
+- GIVEN Gemeente Noorderwaard's active subscription of 420 licences and 2 TB
+- WHEN the portal reads the customer's subscriptions
+- THEN each row carries contractedSeats 420 and contractedStorageBytes 2000000000000
 
 ### Requirement: A client reads its own payment term
 
