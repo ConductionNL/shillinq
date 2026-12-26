@@ -66,10 +66,20 @@
 			"key": "cd-customer-noorderwaard",
 			"register": "shillinq",
 			"schema": "CustomerMaster",
+			"lookups": {
+				"client": {
+					"register": "pipelinq",
+					"schema": "client",
+					"where": {
+						"customerNumber": "{{cast:noorderwaard.identifier}}"
+					}
+				}
+			},
 			"data": {
 				"customerId": "DEB-CD-NW",
 				"legalName": "{{cast:noorderwaard.name}}",
 				"email": "facturen@noorderwaard.example",
+				"externalReference": "{{lookup:client}}",
 				"administrationId": "ADM-001",
 				"lifecycleState": "active",
 				"paymentTermDays": 30,
