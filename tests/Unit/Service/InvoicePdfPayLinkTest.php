@@ -174,4 +174,64 @@ final class InvoicePdfPayLinkTest extends TestCase {
 	public function testAGeneratorWithoutPayLinksPrintsNoLink(): void {
 		self::assertStringNotContainsString('Betaal online', self::html(generator: new InvoicePdfGenerator(), invoice: self::invoice()));
 	}//end testAGeneratorWithoutPayLinksPrintsNoLink()
+	/**
+	 * The mailed hybrid PDF of an invoice.
+	 *
+	 * @param InvoicePdfGenerator  $generator The generator.
+	 * @param array<string, mixed> $invoice   The invoice.
+	 *
+	 * @return string The raw PDF bytes.
+	 */
+	private static function hybridPdf(InvoicePdfGenerator $generator, array $invoice): string {
+		$lines = [['lineId' => 1, 'itemName' => 'Advies', 'quantity' => 1, 'netPrice' => 250, 'netAmount' => 250, 'vatRate' => 21]];
+
+		return $generator->generateHybridPdf(invoice: $invoice, lines: $lines, ublXml: '<Invoice/>')['pdf'];
+	}//end hybridPdf()
+
+	/**
+	 * The mailed PDF of an open invoice carries the pay link as text and as a
+	 * clickable link, so a customer can still pay from it weeks later.
+	 *
+	 * @return void
+	 */
+	public function testTheMailedPdfOfAnOpenInvoiceCarriesThePayLink(): void {
+		$payLinks = $this->payLinks(dormant: false);
+		$pdf      = self::hybridPdf(generator: new InvoicePdfGenerator(payLinks: $payLinks), invoice: self::invoice());
+
+		self::assertStringContainsString('(Betaal online:) Tj', $pdf);
+		self::assertSame(1, preg_match('#/Subtype /Link .*?/URI \(([^)]+)\)#', $pdf, $match));
+		$url = $match[1];
+		self::assertStringStartsWith(self::PAGE . '&pay=', $url);
+		self::assertSame(
+			['administrationId' => 'adm-kade', 'invoiceId' => 'inv-2026-0412'],
+			$payLinks->verify(token: rawurldecode(substr($url, strlen(self::PAGE . '&pay='))))
+		);
+
+		preg_match_all('#\(([^()]*)\) Tj#', $pdf, $printed);
+		$start = array_search('Betaal online:', $printed[1], true);
+		self::assertNotFalse($start);
+		self::assertSame($url, implode('', array_slice($printed[1], ((int)$start + 1))));
+		self::assertStringContainsString('/Annots [9 0 R]', $pdf);
+		self::assertStringContainsString("xref\n0 10\n", $pdf);
+	}//end testTheMailedPdfOfAnOpenInvoiceCarriesThePayLink()
+
+	/**
+	 * A paid invoice and a dormant adapter leave the mailed PDF without a link,
+	 * with the original eight objects.
+	 *
+	 * @return void
+	 */
+	public function testTheMailedPdfOfAPaidInvoiceOrADormantAdapterHasNoLink(): void {
+		$cases = [
+			'paid'    => [new InvoicePdfGenerator(payLinks: $this->payLinks(dormant: false)), self::invoice(state: 'paid')],
+			'dormant' => [new InvoicePdfGenerator(payLinks: $this->payLinks(dormant: true)), self::invoice()],
+			'none'    => [new InvoicePdfGenerator(), self::invoice()],
+		];
+		foreach ($cases as $case => [$generator, $invoice]) {
+			$pdf = self::hybridPdf(generator: $generator, invoice: $invoice);
+			self::assertStringNotContainsString('Betaal online', $pdf, $case);
+			self::assertStringNotContainsString('/Annots', $pdf, $case);
+			self::assertStringContainsString("xref\n0 9\n", $pdf, $case);
+		}
+	}//end testTheMailedPdfOfAPaidInvoiceOrADormantAdapterHasNoLink()
 }//end class

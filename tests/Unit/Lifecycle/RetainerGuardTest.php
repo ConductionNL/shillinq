@@ -355,7 +355,7 @@ class RetainerGuardTest extends TestCase {
 	 * A prepaid pool has no end date and no period window, so it activates
 	 * with a client alone and never conflicts with a sibling (REQ-RETN-013).
 	 *
-	 * @spec openspec/changes/prepaid-hour-bundles/specs/retainer-billing-management/spec.md#a-prepaid-pool-activates-without-an-end-date
+	 * @spec openspec/specs/retainer-billing-management/spec.md#a-prepaid-pool-activates-without-an-end-date
 	 *
 	 * @return void
 	 */
@@ -389,7 +389,7 @@ class RetainerGuardTest extends TestCase {
 	 * or an amount, refuses negative hours, and a periodic pool still demands
 	 * both figures (REQ-RETN-002, REQ-RETN-013).
 	 *
-	 * @spec openspec/changes/prepaid-hour-bundles/specs/retainer-billing-management/spec.md#a-drawdown-on-a-prepaid-pool-counts-hours
+	 * @spec openspec/specs/retainer-billing-management/spec.md#a-drawdown-on-a-prepaid-pool-counts-hours
 	 *
 	 * @return void
 	 */
