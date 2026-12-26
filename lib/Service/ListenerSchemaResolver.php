@@ -244,7 +244,7 @@ class ListenerSchemaResolver implements ListenerSchemaResolverInterface {
 	 *
 	 * @return bool True when the entity is in that register and schema.
 	 *
-	 * @spec openspec/changes/receivables-payment-links/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-12-26-receivables-payment-links/tasks.md#task-2.1
 	 */
 	public function matchesRegisterAndSchema(?object $entity, string $registerSlug, string $schemaSlug): bool {
 		$register = ['getter' => 'getRegister', 'mapper' => self::REGISTER_MAPPER];
@@ -263,7 +263,7 @@ class ListenerSchemaResolver implements ListenerSchemaResolverInterface {
 	 *
 	 * @return bool True on a match.
 	 *
-	 * @spec openspec/changes/receivables-payment-links/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-12-26-receivables-payment-links/tasks.md#task-2.1
 	 */
 	private function matchesSlug(?object $entity, array $accessor, string $expected): bool {
 		if ($expected === '') {

@@ -254,7 +254,7 @@ export default {
 		 * no payment link can be created and Send payment link is disabled.
 		 *
 		 * @return {boolean} True when online payment is not set up.
-		 * @spec openspec/changes/receivables-payment-links/tasks.md#task-3.3
+		 * @spec openspec/changes/archive/2026-12-26-receivables-payment-links/tasks.md#task-3.3
 		 */
 		onlinePaymentOff() {
 			return Boolean(this.onlinePayment) && this.onlinePayment.live === false
@@ -264,7 +264,7 @@ export default {
 		 * Why Send payment link is disabled, and where to set it up.
 		 *
 		 * @return {string} The reason.
-		 * @spec openspec/changes/receivables-payment-links/tasks.md#task-3.3
+		 * @spec openspec/changes/archive/2026-12-26-receivables-payment-links/tasks.md#task-3.3
 		 */
 		onlinePaymentOffLabel() {
 			return t(
