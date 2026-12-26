@@ -13,6 +13,7 @@
 import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
+import { bodyWidgets, contentOf } from './helpers/widgetDialect.js'
 
 const ROOT = path.resolve(__dirname, '../..')
 const pages = JSON.parse(
@@ -28,9 +29,9 @@ const DEAD = ['aggregation', 'aggregations']
  * @return {Array<string>} The included field names.
  */
 function dataFields(page) {
-	return (page.config?.widgets || [])
-		.filter((widget) => widget.type === 'data')
-		.flatMap((widget) => widget.content?.include || [])
+	return bodyWidgets(page)
+		.filter((widget) => widget.widgetKey === 'data')
+		.flatMap((widget) => contentOf(widget).include || [])
 }
 
 describe('base manifest aggregation keys', () => {

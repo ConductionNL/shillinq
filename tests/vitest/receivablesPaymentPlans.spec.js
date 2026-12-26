@@ -14,6 +14,7 @@
 import fs from 'fs'
 import path from 'path'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { bodyWidgets, contentOf } from './helpers/widgetDialect.js'
 
 const ROOT = path.resolve(__dirname, '../..')
 const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8')
@@ -51,11 +52,10 @@ describe('Agree a payment plan', () => {
 	})
 
 	it('shows the customer plans on the customer page, placed in its tab strip', () => {
-		const config = page(manifest.pages, 'CustomerDetail').config
-		expect(config.widgets.map((w) => w.id)).toContain('customer-payment-plans')
-		const panels = config.widgets.find((w) => w.type === 'tabs')
-		expect(config.layout.map((c) => c.widgetId)).toContain(panels.id)
-		expect(panels.content.tabs.map((t) => t.widgetId)).toContain(
+		const widgets = bodyWidgets(page(manifest.pages, 'CustomerDetail'))
+		expect(widgets.map((w) => w.id)).toContain('customer-payment-plans')
+		const panels = widgets.find((w) => w.widgetKey === 'tabs')
+		expect(contentOf(panels).tabs.map((t) => t.widgetId)).toContain(
 			'customer-payment-plans',
 		)
 	})

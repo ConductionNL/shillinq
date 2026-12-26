@@ -13,6 +13,7 @@
 import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
+import { bodyWidgets, contentOf } from './helpers/widgetDialect.js'
 
 const ROOT = path.resolve(__dirname, '../..')
 const manifest = JSON.parse(
@@ -20,7 +21,7 @@ const manifest = JSON.parse(
 )
 const actions = fs.readFileSync(path.join(ROOT, 'src/manifestActions.js'), 'utf8')
 const page = manifest.pages.find((p) => p.id === 'ARAging')
-const widgets = Object.fromEntries(page.config.widgets.map((w) => [w.id, w]))
+const widgets = Object.fromEntries(bodyWidgets(page).map((w) => [w.id, w]))
 const OPEN = ['issued', 'overdue', 'disputed']
 
 describe('Receivables management board', () => {
@@ -31,13 +32,13 @@ describe('Receivables management board', () => {
 
 	it('splits the open invoices into five age buckets by due date', () => {
 		const dues = page.config.kpiRow.map((id) => {
-			const source = widgets[id].content.source
+			const source = contentOf(widgets[id]).source
 			expect(source.schema).toBe('ARInvoice')
 			expect(source.metric).toBe('sum')
 			expect(source.field).toBe('grossAmount')
 			expect(source.filter.lifecycleState).toEqual(OPEN)
-			expect(widgets[id].content.caption).toBe('{ratio}% of open')
-			expect(widgets[id].content.captionSource).toEqual({
+			expect(contentOf(widgets[id]).caption).toBe('{ratio}% of open')
+			expect(contentOf(widgets[id]).captionSource).toEqual({
 				kind: 'ratio',
 				denominator: {
 					metric: 'sum',
@@ -57,7 +58,7 @@ describe('Receivables management board', () => {
 	})
 
 	it('lists the open invoices with their reminder step', () => {
-		const table = widgets['open-invoices'].content
+		const table = contentOf(widgets['open-invoices'])
 		expect(table.source.filter.lifecycleState).toEqual(OPEN)
 		expect(table.columns.map((c) => c.key)).toContain('dunning.currentStage')
 		expect(table.rowRoute).toBe('ARInvoiceDetail')
@@ -77,20 +78,20 @@ describe('Receivables management board', () => {
 
 	it('draws the board tabs as a tabs widget over the four lists', () => {
 		const tabs = widgets['receivables-tabs']
-		expect(tabs.type).toBe('tabs')
-		expect(tabs.content.tabs.map((t) => [t.widgetId, t.label])).toEqual([
+		expect(tabs.widgetKey).toBe('tabs')
+		expect(contentOf(tabs).tabs.map((t) => [t.widgetId, t.label])).toEqual([
 			['open-invoices', 'Open balance'],
 			['reminder-runs', 'Reminder runs'],
 			['payment-request-table', 'Payment requests'],
 			['provider-payouts', 'Provider payouts'],
 		])
-		for (const tab of tabs.content.tabs) {
-			expect(widgets[tab.widgetId].type).toBe('object-table')
+		for (const tab of contentOf(tabs).tabs) {
+			expect(widgets[tab.widgetId].widgetKey).toBe('object-table')
 		}
-		expect(tabs.content.showActions).toBe(false)
+		expect(contentOf(tabs).showActions).toBe(false)
 		expect(widgets['open-invoices'].headerLink.route).toBe('AccountsReceivable')
-		expect(tabs.content.tabs[0].countFrom).toBeUndefined()
-		expect(tabs.content.tabs.slice(1).map((t) => t.countFrom)).toEqual([
+		expect(contentOf(tabs).tabs[0].countFrom).toBeUndefined()
+		expect(contentOf(tabs).tabs.slice(1).map((t) => t.countFrom)).toEqual([
 			'widget',
 			'widget',
 			'widget',
@@ -108,7 +109,7 @@ describe('Receivables management board', () => {
 			),
 		)
 		const schema = fragment.components.schemas.ProviderPayout
-		const table = widgets['provider-payouts'].content
+		const table = contentOf(widgets['provider-payouts'])
 		expect(table.source).toMatchObject({
 			register: 'shillinq',
 			schema: 'ProviderPayout',
@@ -129,29 +130,29 @@ describe('Receivables management board', () => {
 	})
 
 	it('counts the reminder runs and the payment requests from their schemas', () => {
-		expect(widgets['reminder-runs'].content.source).toMatchObject({
+		expect(contentOf(widgets['reminder-runs']).source).toMatchObject({
 			register: 'shillinq',
 			schema: 'DunningRun',
 		})
-		expect(widgets['reminder-runs'].content.rowRoute).toBe('DunningRunDetail')
-		expect(widgets['payment-request-table'].content.source).toMatchObject({
+		expect(contentOf(widgets['reminder-runs']).rowRoute).toBe('DunningRunDetail')
+		expect(contentOf(widgets['payment-request-table']).source).toMatchObject({
 			register: 'shillinq',
 			schema: 'PaymentRequest',
 		})
-		expect(widgets['payment-request-table'].content.rowRoute).toBe(
+		expect(contentOf(widgets['payment-request-table']).rowRoute).toBe(
 			'PaymentRequestDetail',
 		)
 	})
 
 	it('keeps the payment requests card below the tabs', () => {
-		const placed = page.config.layout.map((l) => l.widgetId)
-		expect(placed).toEqual(['receivables-tabs', 'payment-requests'])
-		expect(widgets['payment-requests'].type).toBe('record-list')
+		const tabs = widgets['receivables-tabs']
+		const requests = widgets['payment-requests']
+		expect(requests.gridY).toBeGreaterThanOrEqual(tabs.gridY + tabs.gridHeight)
+		expect(requests.widgetKey).toBe('record-list')
 	})
 
 	it('places every grid widget once, inside 12 columns', () => {
-		for (const l of page.config.layout) {
-			expect(widgets[l.widgetId]).toBeDefined()
+		for (const l of Object.values(widgets)) {
 			expect(l.gridX + l.gridWidth).toBeLessThanOrEqual(12)
 		}
 	})

@@ -12,6 +12,7 @@
 import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
+import { bodyWidgets, contentOf } from './helpers/widgetDialect.js'
 
 const ROOT = path.resolve(__dirname, '../..')
 const manifest = JSON.parse(
@@ -35,10 +36,9 @@ describe('BCF claim page', () => {
 		// A detail page draws its widgets, not `config.fields` (CnDetailPage
 		// ignores that key), so the keys must sit in a data widget's include.
 		expect(detail.config.fields).toBeUndefined()
-		const placed = new Set(detail.config.layout.map((l) => l.widgetId))
-		const keys = detail.config.widgets
-			.filter((w) => w.type === 'data' && placed.has(w.id))
-			.flatMap((w) => w.content.include)
+		const keys = bodyWidgets(detail)
+			.filter((w) => w.widgetKey === 'data')
+			.flatMap((w) => contentOf(w).include)
 		expect(keys).toEqual(
 			expect.arrayContaining([
 				'claimQuarter',

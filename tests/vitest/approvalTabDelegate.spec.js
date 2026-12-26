@@ -13,6 +13,7 @@
 import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
+import { contentOf, sidebarWidgets } from './helpers/widgetDialect.js'
 
 const ROOT = path.resolve(__dirname, '../..')
 const pages = JSON.parse(
@@ -27,9 +28,7 @@ const pages = JSON.parse(
  */
 function approvalTaskWidgets(id) {
 	const page = pages.find((candidate) => candidate.id === id)
-	const tabs = page?.config?.sidebarProps?.tabs ?? []
-	const approval = tabs.find((tab) => tab.id === 'approval')
-	return (approval?.widgets ?? []).filter((widget) => widget.type === 'tasks')
+	return sidebarWidgets(page, 'approval').filter((widget) => widget.widgetKey === 'tasks')
 }
 
 describe('purchasing-approval-delegation: Hand to a colleague on the Approval tabs', () => {
@@ -38,20 +37,18 @@ describe('purchasing-approval-delegation: Hand to a colleague on the Approval ta
 		(id) => {
 			const widgets = approvalTaskWidgets(id)
 			expect(widgets).toHaveLength(1)
-			expect(widgets[0].content.delegate).toBe(true)
-			expect(widgets[0].content.objectUuid).toBe('@objectId')
+			expect(contentOf(widgets[0]).delegate).toBe(true)
+			expect(contentOf(widgets[0]).objectUuid).toBe('@objectId')
 		},
 	)
 
 	it('leaves the delegate verb off task widgets outside the approval tabs', () => {
 		const others = pages.flatMap((page) =>
-			(page.config?.sidebarProps?.tabs ?? [])
-				.filter((tab) => tab.id !== 'approval')
-				.flatMap((tab) => tab.widgets ?? [])
-				.filter((widget) => widget.type === 'tasks'),
+			sidebarWidgets(page)
+				.filter((widget) => widget.tabGroup !== 'approval' && widget.widgetKey === 'tasks'),
 		)
 		for (const widget of others) {
-			expect(widget.content?.delegate).not.toBe(true)
+			expect(contentOf(widget).delegate).not.toBe(true)
 		}
 	})
 })

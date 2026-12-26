@@ -12,6 +12,7 @@
 import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
+import { bodyWidgets, contentOf, sidebarWidgets } from './helpers/widgetDialect.js'
 
 const ROOT = path.resolve(__dirname, '../..')
 const read = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'))
@@ -29,26 +30,23 @@ describe('files widget on pages whose records hold a document (REQ-CPA-005)', ()
 	it.each(cases)(
 		'%s keeps its data and related body and adds the files leaf below it',
 		(id, schema, title) => {
-			const { config } = page(manifest, id)
+			const widgets = bodyWidgets(page(manifest, id))
 			// The body is data, related and the files leaf, in that order; a page may
 			// place more below them (ExpenseClaimDetail: the accounts per receipt).
-			expect(config.widgets.slice(0, 3).map((w) => w.type)).toEqual([
+			expect(widgets.slice(0, 3).map((w) => w.widgetKey)).toEqual([
 				'data',
 				'related',
 				'integration',
 			])
-			expect(config.widgets[0].content).toEqual({
+			expect(contentOf(widgets[0])).toEqual({
 				register: 'shillinq',
 				schema,
 				columns: 3,
 			})
-			const files = config.widgets[2]
-			expect(files).toMatchObject({ integrationId: 'files', title })
-			const placed = config.layout.map((item) => item.widgetId)
-			expect(placed).toEqual(config.widgets.map((w) => w.id))
-			const filesCell = config.layout[2]
+			const filesCell = widgets[2]
+			expect(filesCell.props).toMatchObject({ only: 'files', title })
 			expect(filesCell.gridY).toBeGreaterThanOrEqual(
-				config.layout[1].gridY + config.layout[1].gridHeight,
+				widgets[1].gridY + widgets[1].gridHeight,
 			)
 			expect(filesCell.gridWidth).toBe(12)
 		},
@@ -59,7 +57,7 @@ describe('files widget on pages whose records hold a document (REQ-CPA-005)', ()
 			'src/manifest.d/receipt-extraction-consume.json',
 		).pages.find((p) => p.id === 'ReceiptDetail')
 		expect(overlay.type).toBe('custom')
-		expect(page(manifest, 'ReceiptDetail').config.widgets).toBeUndefined()
+		expect(bodyWidgets(page(manifest, 'ReceiptDetail'))).toEqual([])
 	})
 })
 
@@ -68,15 +66,14 @@ describe('talk tab on curated dossier pages (REQ-CPA-008)', () => {
 		['ExpenseClaimDetail', manifest],
 		['ContractDetail', contracts],
 	])('%s lists talk in its curated tabs, before the audit trail', (id, source) => {
-		const tabs = page(source, id).config.sidebarProps.tabs
-		const ids = tabs.map((tab) => tab.id)
+		const widgets = sidebarWidgets(page(source, id))
+		const ids = [...new Set(widgets.map((w) => w.tabGroup))]
 		expect(ids).toContain('talk')
 		expect(ids.indexOf('talk')).toBe(ids.indexOf('audit') - 1)
-		const talk = tabs.find((tab) => tab.id === 'talk')
-		expect(talk.widgets).toEqual([
-			{ type: 'integration', integrationId: 'talk' },
+		const talk = sidebarWidgets(page(source, id), 'talk')
+		expect(talk.map((w) => [w.widgetKey, w.props.integrationId])).toEqual([
+			['integration', 'talk'],
 		])
-		expect(talk.order).toBeLessThan(tabs.find((tab) => tab.id === 'audit').order)
 	})
 
 	it('ARInvoiceDetail curates no tabs, so it gets talk from the registry and is not given a list', () => {
@@ -97,8 +94,12 @@ function leaves(node, found = []) {
 	if (Array.isArray(node)) {
 		node.forEach((child) => leaves(child, found))
 	} else if (node && typeof node === 'object') {
-		if (node.type === 'integration' && typeof node.integrationId === 'string') {
-			found.push(node.integrationId)
+		const integrationId = node.integrationId ?? node.props?.integrationId
+		if (
+			(node.type === 'integration' || node.widgetKey === 'integration')
+			&& typeof integrationId === 'string'
+		) {
+			found.push(integrationId)
 		}
 		Object.values(node).forEach((child) => leaves(child, found))
 	}
@@ -108,9 +109,10 @@ function leaves(node, found = []) {
 // @spec openspec/changes/archive/2026-11-25-integration-leaves-consume/tasks.md
 describe('a detail page without curated tabs is left as it was (diff-check)', () => {
 	it('gives ARInvoiceDetail, which curates no tabs, no talk tab and no tab list of its own', () => {
-		const { config } = page(manifest, 'ARInvoiceDetail')
-		expect(config.sidebarProps?.tabs).toBeUndefined()
-		expect(leaves(config)).not.toContain('talk')
+		const detail = page(manifest, 'ARInvoiceDetail')
+		expect(detail.config.sidebarProps?.tabs).toBeUndefined()
+		expect(sidebarWidgets(detail).map((w) => w.tabGroup)).not.toContain('talk')
+		expect(leaves(detail)).not.toContain('talk')
 	})
 
 	it('adds talk only to the two curated pages, nowhere else in the manifests', () => {
@@ -124,9 +126,7 @@ describe('a detail page without curated tabs is left as it was (diff-check)', ()
 		const withTalk = sources
 			.flatMap((source) =>
 				(source.pages || []).filter((candidate) =>
-					(candidate.config?.sidebarProps?.tabs || []).some(
-						(tab) => tab.id === 'talk',
-					),
+					sidebarWidgets(candidate, 'talk').length > 0,
 				),
 			)
 			.map((candidate) => candidate.id)

@@ -14,21 +14,22 @@
 import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
+import { bodyWidgets, contentOf } from './helpers/widgetDialect.js'
 
 const ROOT = path.resolve(__dirname, '../..')
 const manifest = JSON.parse(
 	fs.readFileSync(path.join(ROOT, 'src/manifest.json'), 'utf8'),
 )
-const config = manifest.pages.find(
-	(page) => page.id === 'StockLevelsDashboard',
-).config
-const widget = (id) => config.widgets.find((candidate) => candidate.id === id)
+const widgets = bodyWidgets(
+	manifest.pages.find((page) => page.id === 'StockLevelsDashboard'),
+)
+const widget = (id) => widgets.find((candidate) => candidate.id === id)
 
 describe('StockLevelsDashboard', () => {
 	it('counts open reorder proposals per location', () => {
 		const chart = widget('low-stock-by-location')
-		expect(chart.type).toBe('chart')
-		expect(chart.content.dataSource).toMatchObject({
+		expect(chart.widgetKey).toBe('chart')
+		expect(contentOf(chart).dataSource).toMatchObject({
 			schema: 'ReorderProposal',
 			filter: { statusCode: 'open' },
 			aggregate: { groupBy: 'locationCode', metric: 'count' },
@@ -37,8 +38,8 @@ describe('StockLevelsDashboard', () => {
 
 	it('counts draft purchase orders awaiting approval', () => {
 		const tile = widget('auto-po-pending')
-		expect(tile.type).toBe('stat')
-		expect(tile.content.source).toMatchObject({
+		expect(tile.widgetKey).toBe('stat')
+		expect(contentOf(tile).source).toMatchObject({
 			schema: 'PurchaseOrder',
 			metric: 'count',
 			filter: { statusCode: 'draft' },
@@ -46,7 +47,7 @@ describe('StockLevelsDashboard', () => {
 	})
 
 	it('places both widgets', () => {
-		expect(config.layout.map((item) => item.widgetId).sort()).toEqual([
+		expect(widgets.map((item) => item.id).sort()).toEqual([
 			'auto-po-pending',
 			'low-stock-by-location',
 		])
