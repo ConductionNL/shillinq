@@ -491,6 +491,55 @@ final class RecurringInvoiceGeneratorTest extends TestCase {
 	}//end testRunScheduledGeneratesDueProfilesOnly()
 
 	/**
+	 * Three missed periods after an outage: one scheduled run issues exactly one
+	 * of them (REQ-RIN-004, "Auto-issue catch-up is bounded"). The later periods
+	 * wait for the following runs and are never mass-issued in one go.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/recurring-invoicing/spec.md#scenario-auto-issue-catch-up-is-bounded
+	 */
+	public function testAutoIssueCatchUpIsBoundedToOnePeriodPerRun(): void {
+		$os = new InMemoryObjectService();
+		$os->seed('RecurringInvoiceProfile', [
+			$this->profile(['id' => 'late', 'issueMode' => 'auto-issue', 'nextRunDate' => '2027-01-01']),
+		]);
+		$generator = $this->makeGenerator($os);
+
+		$first = $generator->runScheduled('2027-04-15');
+
+		$this->assertCount(1, $first);
+		$this->assertSame('2027-01', $first[0]['billingPeriod']);
+		$this->assertSame('issued', $first[0]['invoice']['lifecycleState']);
+		$this->assertCount(1, $os->dump('ARInvoice'));
+		$this->assertSame('2027-02-01', $first[0]['profile']['nextRunDate']);
+
+	}//end testAutoIssueCatchUpIsBoundedToOnePeriodPerRun()
+
+	/**
+	 * A paused profile generates nothing however many runs pass, and its
+	 * nextRunDate stays frozen (REQ-RIN-005, "Pause stops generation").
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/recurring-invoicing/spec.md#scenario-pause-stops-generation
+	 */
+	public function testAPausedProfileGeneratesNothingAndKeepsItsNextRunDate(): void {
+		$os = new InMemoryObjectService();
+		$os->seed('RecurringInvoiceProfile', [
+			$this->profile(['id' => 'resting', 'status' => 'paused', 'nextRunDate' => '2027-02-01']),
+		]);
+		$generator = $this->makeGenerator($os);
+
+		$this->assertSame([], $generator->runScheduled('2027-02-01'));
+		$this->assertSame([], $generator->runScheduled('2027-03-01'));
+		$this->assertSame([], $os->dump('ARInvoice'));
+		$kept = $os->dump('RecurringInvoiceProfile');
+		$this->assertSame('2027-02-01', array_values($kept)[0]['nextRunDate']);
+
+	}//end testAPausedProfileGeneratesNothingAndKeepsItsNextRunDate()
+
+	/**
 	 * A failing ObjectService lookup yields an empty run, not an exception.
 	 *
 	 * @return void

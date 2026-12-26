@@ -148,7 +148,7 @@ catch-up after downtime MUST be bounded and explicit.
 @e2e exclude covered by tests/Unit/Service/RecurringInvoiceGeneratorTest.php::testRegenerationIsIdempotent (phpunit)
 
 #### Scenario: Auto-issue catch-up is bounded
-@e2e exclude bounded catch-up is scheduled backend behaviour verified at unit/integration level
+@e2e exclude covered by tests/Unit/Service/RecurringInvoiceGeneratorTest.php::testAutoIssueCatchUpIsBoundedToOnePeriodPerRun (phpunit): one scheduled run issues one period per profile; listing the older periods on the profile detail is not covered here
 
 - **GIVEN** an active auto-issue monthly profile and three missed periods after an outage
 - **WHEN** the next scheduled run executes
@@ -178,7 +178,7 @@ The lifecycle MUST be declared via `x-openregister-lifecycle`:
   terminal; a new profile is created for re-engagements.
 
 #### Scenario: Pause stops generation
-@e2e exclude lifecycle gating is backend scheduled behaviour, asserted via Newman not UI e2e
+@e2e exclude covered by tests/Unit/Service/RecurringInvoiceGeneratorTest.php::testAPausedProfileGeneratesNothingAndKeepsItsNextRunDate (phpunit)
 
 - **GIVEN** an active profile paused on the 15th with `nextRunDate` on the 1st of next month
 - **WHEN** the scheduled workflow evaluates next month
