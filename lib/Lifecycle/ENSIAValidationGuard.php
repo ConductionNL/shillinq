@@ -49,7 +49,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Lifecycle;
 
-use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Support\ReadsRegisterSlug;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -65,6 +65,8 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/bookkeeping-ensia-zelfevaluatie/spec.md
  */
 class ENSIAValidationGuard {
+
+	use ReadsRegisterSlug;
 	/**
 	 * Construct the guard with lazy DI of OR's ObjectService.
 	 *
@@ -83,15 +85,6 @@ class ENSIAValidationGuard {
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
-
-	/**
-	 * Resolve the configured OpenRegister register slug for shillinq.
-	 *
-	 * @return string The register slug, defaulting to 'shillinq'.
-	 */
-	private function getRegisterSlug(): string {
-		return RegisterSlug::fromConfig(config: $this->appConfig);
-	}//end getRegisterSlug()
 
 	/**
 	 * Lazy-load OR's ObjectService through the DI container.

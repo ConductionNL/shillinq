@@ -1,0 +1,129 @@
+<?php
+
+/**
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Shillinq\Tests\Unit\Settings;
+
+use OCA\Shillinq\Lifecycle\Action\MaterialiseGlTransactionAction;
+use OCA\Shillinq\Service\Asset\ReinvestmentReserves;
+use OCA\Shillinq\Service\Payout\CaptureBookingService;
+use OCA\Shillinq\Service\Payout\PayoutPostingRule;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * The default account numbers the `postDirect` callers fall back on, against the shipped chart.
+ *
+ * On the booking-journal path an account number that no ledger account carries, or that two
+ * carry, is refused (`AccountLedgers`). Before `postDirect` switches to that path (task 8.6c),
+ * every default a caller posts to when nothing is configured must be carried by exactly one
+ * account of the chart the defaults are taken from. This test lists the defaults that are not,
+ * so a new unknown default fails it and fixing a known one is a visible change.
+ *
+ * @spec openspec/changes/ledger-booking-types/tasks.md#task-8
+ */
+final class PostDirectDefaultAccountsTest extends TestCase {
+
+	/**
+	 * Every default account number of a `postDirect` caller, keyed by where it comes from.
+	 *
+	 * @return array<string,string>
+	 */
+	private static function defaults(): array {
+		$defaults = [];
+		foreach (MaterialiseGlTransactionAction::DEFAULT_ACCOUNTS as $key => $number) {
+			$defaults['MaterialiseGlTransactionAction '.$key] = $number;
+		}
+
+		foreach (PayoutPostingRule::DEFAULT_ACCOUNTS as $role => $number) {
+			$defaults['PayoutPostingRule '.$role] = $number;
+		}
+
+		$defaults['CaptureBookingService debtors']      = CaptureBookingService::DEFAULT_DEBTORS_ACCOUNT;
+		$defaults['ReinvestmentReserves reserve']        = ReinvestmentReserves::DEFAULT_RESERVE_ACCOUNT;
+
+		return $defaults;
+
+	}//end defaults()
+
+	/**
+	 * How many accounts of a shipped chart carry each account number.
+	 *
+	 * @param string $chart The seed file name.
+	 *
+	 * @return array<string,int>
+	 */
+	private static function numbersOf(string $chart): array {
+		$path = dirname(__DIR__, 3).'/lib/Settings/seeds/'.$chart;
+		$data = json_decode((string) file_get_contents($path), true, 512, JSON_THROW_ON_ERROR);
+
+		$counts = [];
+		foreach ($data['accounts'] as $account) {
+			$number          = (string) ($account['accountNumber'] ?? '');
+			$counts[$number] = (($counts[$number] ?? 0) + 1);
+		}
+
+		return $counts;
+
+	}//end numbersOf()
+
+	/**
+	 * The shipped RGS MKB chart carries every default exactly once, except the reinvestment
+	 * reserve 0640, which no shipped chart carries (a known gap of task 8.6c).
+	 *
+	 * @return void
+	 */
+	public function testTheMkbChartCarriesEveryDefaultButTheReserve(): void {
+		$counts = self::numbersOf(chart: 'rgs-3.5-mkb.json');
+
+		$notOnce = [];
+		foreach (self::defaults() as $source => $number) {
+			if (($counts[$number] ?? 0) !== 1) {
+				$notOnce[$source] = $number;
+			}
+		}
+
+		self::assertSame(expected: ['ReinvestmentReserves reserve' => '0640'], actual: $notOnce);
+
+	}//end testTheMkbChartCarriesEveryDefaultButTheReserve()
+
+	/**
+	 * The ZZP chart books input VAT on 1210 and has no advances account, so the defaults
+	 * 1230 and 2310 would be refused there, as would bank costs 4720 (a known gap of task 8.6c).
+	 *
+	 * @return void
+	 */
+	public function testTheZzpChartLacksTheInputVatAdvancesAndFeesDefaults(): void {
+		$counts = self::numbersOf(chart: 'rgs-3.5-zzp.json');
+
+		$missing = [];
+		foreach (self::defaults() as $source => $number) {
+			if (($counts[$number] ?? 0) === 0) {
+				$missing[] = $number;
+			}
+		}
+
+		sort($missing);
+		self::assertSame(expected: ['0640', '1230', '2310', '4720'], actual: $missing);
+		self::assertSame(expected: 1, actual: ($counts['1210'] ?? 0));
+
+	}//end testTheZzpChartLacksTheInputVatAdvancesAndFeesDefaults()
+
+	/**
+	 * No shipped chart carries an account number twice, so a default is never ambiguous.
+	 *
+	 * @return void
+	 */
+	public function testNoShippedChartCarriesANumberTwice(): void {
+		foreach (['rgs-3.5-mkb.json', 'rgs-3.5-zzp.json', 'rgs-bbv.json'] as $chart) {
+			$shared = array_keys(array_filter(self::numbersOf(chart: $chart), static fn (int $count): bool => $count > 1));
+			self::assertSame(expected: [], actual: $shared, message: $chart);
+		}
+
+	}//end testNoShippedChartCarriesANumberTwice()
+
+}//end class

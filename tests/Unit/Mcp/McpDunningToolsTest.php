@@ -47,6 +47,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\Shillinq\Support\RegisterSlug;
 
 /**
  * The tools and DunningController run against the same caller,
@@ -61,6 +62,7 @@ use RuntimeException;
 #[UsesClass(PauseResumptionRequest::class)]
 #[UsesClass(IncassoTransferRequest::class)]
 #[UsesClass(ObjectIdentifier::class)]
+#[UsesClass(RegisterSlug::class)]
 class McpDunningToolsTest extends TestCase {
 
 	/**

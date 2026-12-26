@@ -455,20 +455,18 @@ class ServiceReceiptService implements ServiceReceiptServiceInterface {
 	 * @throws \RuntimeException When no confirmation mode is supplied.
 	 */
 	private function deriveQuantity(array $payload, array $poLine): float {
-		if (isset($payload['quantityConfirmed']) === true && $payload['quantityConfirmed'] !== '') {
+		if ($this->isSupplied(payload: $payload, key: 'quantityConfirmed') === true) {
 			return $this->input()->quantity(value: $payload['quantityConfirmed']);
 		}
 
 		$orderedQuantity = (float)($poLine['quantityOrdered'] ?? 0);
 
-		if (isset($payload['percentageComplete']) === true && $payload['percentageComplete'] !== '') {
+		if ($this->isSupplied(payload: $payload, key: 'percentageComplete') === true) {
 			$basisPoints = (int)$payload['percentageComplete'];
 			return $this->input()->quantity(value: (($orderedQuantity * $basisPoints) / 10000.0));
 		}
 
-		$amountSupplied = (isset($payload['amountConfirmedCents']) === true
-			&& $payload['amountConfirmedCents'] !== '');
-		if ($amountSupplied === true) {
+		if ($this->isSupplied(payload: $payload, key: 'amountConfirmedCents') === true) {
 			$unitPriceCents = (int)($poLine['unitPrice'] ?? 0);
 			if ($unitPriceCents <= 0) {
 				throw new RuntimeException('amountConfirmedCents requires the purchase order line to carry a positive unitPrice');
@@ -480,6 +478,18 @@ class ServiceReceiptService implements ServiceReceiptServiceInterface {
 
 		throw new RuntimeException('One of quantityConfirmed, percentageComplete or amountConfirmedCents is required');
 	}//end deriveQuantity()
+
+	/**
+	 * Whether a confirmation field is present and not an empty string.
+	 *
+	 * @param array<string, mixed> $payload The request payload.
+	 * @param string               $key     The field to check.
+	 *
+	 * @return bool True when the field carries a value.
+	 */
+	private function isSupplied(array $payload, string $key): bool {
+		return (isset($payload[$key]) === true && $payload[$key] !== '');
+	}//end isSupplied()
 
 	/**
 	 * Update a single PurchaseOrder's lifecycle after a SvcReceipt accept.

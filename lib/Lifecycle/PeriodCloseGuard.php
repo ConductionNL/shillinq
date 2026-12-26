@@ -53,6 +53,7 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Support\Cents;
+use OCA\Shillinq\Util\ObjectRows;
 
 /**
  * Lifecycle precondition guards for the period-close feature.
@@ -525,18 +526,7 @@ class PeriodCloseGuard {
 	 * @return array<string,mixed> The row's data, or [] when it has none.
 	 */
 	private function asArray(mixed $row): array {
-		if (is_array($row) === true) {
-			return $row;
-		}
-
-		if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
-			$out = $row->jsonSerialize();
-			if (is_array($out) === true) {
-				return $out;
-			}
-		}
-
-		return [];
+		return (ObjectRows::payload($row) ?? []);
 	}//end asArray()
 
 	/**

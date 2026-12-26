@@ -59,84 +59,41 @@ final class PeppolBisOrderMapper {
 	 * elements so the document still validates structurally.
 	 *
 	 * @param array<string,mixed> $purchaseOrder The persisted PurchaseOrder record.
-	 * @param string $buyerParticipantId Buyer Peppol participant id (`scheme:identifier`).
-	 * @param string $supplierParticipantId Supplier Peppol participant id (`scheme:identifier`).
-	 * @param string $issueDate ISO date (Y-m-d) the order is issued.
+	 * @param PeppolOrderEnvelope $envelope The buyer, the supplier and the issue date.
 	 *
 	 * @return string The UBL 2.1 Order XML document.
+	 *
+	 * @spec openspec/specs/bookkeeping-purchase-order-3way/spec.md#req-po3w-002
 	 */
-	public function toUblOrderXml(
-		array $purchaseOrder,
-		string $buyerParticipantId,
-		string $supplierParticipantId,
-		string $issueDate,
-	): string {
-		$poNumber = (string)($purchaseOrder['poNumber'] ?? '');
+	public function toUblOrderXml(array $purchaseOrder, PeppolOrderEnvelope $envelope): string {
 		$currency = (string)($purchaseOrder['currency'] ?? 'EUR');
-		$lines = (array)($purchaseOrder['lines'] ?? []);
 
-		$totalAmount = (float)($purchaseOrder['totalAmount'] ?? 0);
-		$notes = trim((string)($purchaseOrder['notes'] ?? ''));
-		$costCenter = trim((string)($purchaseOrder['costCenter'] ?? ''));
-		$projectCode = trim((string)($purchaseOrder['projectCode'] ?? ''));
-
-		[$buyerScheme, $buyerId] = $this->splitParticipantId(participantId: $buyerParticipantId);
-		[$supplierScheme, $supplierId] = $this->splitParticipantId(participantId: $supplierParticipantId);
-
-		$xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n";
-		$xml .= '<Order xmlns="urn:oasis:names:specification:ubl:schema:xsd:Order-2"'
-			. ' xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2"'
-			. ' xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2">';
-
-		$xml .= $this->element(name: 'cbc:CustomizationID', value: self::CUSTOMIZATION_ID);
-		$xml .= $this->element(name: 'cbc:ProfileID', value: self::PROFILE_ID);
-		$xml .= $this->element(name: 'cbc:ID', value: $poNumber);
-		$xml .= $this->element(name: 'cbc:IssueDate', value: $issueDate);
-		$xml .= $this->element(name: 'cbc:OrderTypeCode', value: '220');
-
-		if ($notes !== '') {
-			$xml .= $this->element(name: 'cbc:Note', value: $notes);
-		}
-
-		$xml .= $this->element(name: 'cbc:DocumentCurrencyCode', value: $currency);
+		$xml = $this->header(purchaseOrder: $purchaseOrder, currency: $currency, issueDate: $envelope->issueDate);
 
 		// Buyer and seller parties (REQ-PO3W-002).
-		$xml .= '<cac:BuyerCustomerParty><cac:Party>';
-		$xml .= '<cbc:EndpointID schemeID="' . $this->attr(value: $buyerScheme) . '">'
-			. $this->escape(value: $buyerId) . '</cbc:EndpointID>';
-		$xml .= '<cac:PartyName><cbc:Name>Buyer</cbc:Name></cac:PartyName>';
-		$xml .= '</cac:Party></cac:BuyerCustomerParty>';
+		$xml .= $this->party(tag: 'cac:BuyerCustomerParty', participantId: $envelope->buyerParticipantId, name: 'Buyer');
+		$xml .= $this->party(tag: 'cac:SellerSupplierParty', participantId: $envelope->supplierParticipantId, name: 'Supplier');
+		$xml .= $this->contract(purchaseOrder: $purchaseOrder);
 
-		$xml .= '<cac:SellerSupplierParty><cac:Party>';
-		$xml .= '<cbc:EndpointID schemeID="' . $this->attr(value: $supplierScheme) . '">'
-			. $this->escape(value: $supplierId) . '</cbc:EndpointID>';
-		$xml .= '<cac:PartyName><cbc:Name>Supplier</cbc:Name></cac:PartyName>';
-		$xml .= '</cac:Party></cac:SellerSupplierParty>';
+		return $xml . $this->totalAndLines(purchaseOrder: $purchaseOrder, currency: $currency) . '</Order>';
+	}//end toUblOrderXml()
 
-		// Cost-centre + project tags so the supplier can echo them on the
-		// invoice (REQ-PO-010 — dimensional reporting carries through).
-		if ($costCenter !== '' || $projectCode !== '') {
-			$xml .= '<cac:Contract>';
-			if ($costCenter !== '') {
-				$xml .= $this->element(name: 'cbc:ID', value: $costCenter);
-			}
-
-			if ($projectCode !== '') {
-				$xml .= '<cac:ContractDocumentReference>'
-					. $this->element(name: 'cbc:ID', value: $projectCode)
-					. '</cac:ContractDocumentReference>';
-			}
-
-			$xml .= '</cac:Contract>';
-		}
-
-		$xml .= '<cac:AnticipatedMonetaryTotal>';
+	/**
+	 * The anticipated total and the order lines.
+	 *
+	 * @param array<string,mixed> $purchaseOrder The persisted PurchaseOrder record.
+	 * @param string $currency ISO 4217 currency code.
+	 *
+	 * @return string The total and the lines.
+	 */
+	private function totalAndLines(array $purchaseOrder, string $currency): string {
+		$xml = '<cac:AnticipatedMonetaryTotal>';
 		$xml .= '<cbc:PayableAmount currencyID="' . $this->attr(value: $currency) . '">'
-			. $this->money(amount: $totalAmount)
+			. $this->money(amount: (float)($purchaseOrder['totalAmount'] ?? 0))
 			. '</cbc:PayableAmount>';
 		$xml .= '</cac:AnticipatedMonetaryTotal>';
 
-		foreach ($lines as $line) {
+		foreach ((array)($purchaseOrder['lines'] ?? []) as $line) {
 			if (is_array($line) === false) {
 				continue;
 			}
@@ -144,10 +101,85 @@ final class PeppolBisOrderMapper {
 			$xml .= $this->renderLine(line: $line, currency: $currency);
 		}
 
-		$xml .= '</Order>';
-
 		return $xml;
-	}//end toUblOrderXml()
+	}//end totalAndLines()
+
+	/**
+	 * The XML declaration, the Order root and its header elements.
+	 *
+	 * @param array<string,mixed> $purchaseOrder The persisted PurchaseOrder record.
+	 * @param string $currency ISO 4217 currency code.
+	 * @param string $issueDate ISO date (Y-m-d) the order is issued.
+	 *
+	 * @return string The opening of the document.
+	 */
+	private function header(array $purchaseOrder, string $currency, string $issueDate): string {
+		$xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n";
+		$xml .= '<Order xmlns="urn:oasis:names:specification:ubl:schema:xsd:Order-2"'
+			. ' xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2"'
+			. ' xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2">';
+
+		$xml .= $this->element(name: 'cbc:CustomizationID', value: self::CUSTOMIZATION_ID);
+		$xml .= $this->element(name: 'cbc:ProfileID', value: self::PROFILE_ID);
+		$xml .= $this->element(name: 'cbc:ID', value: (string)($purchaseOrder['poNumber'] ?? ''));
+		$xml .= $this->element(name: 'cbc:IssueDate', value: $issueDate);
+		$xml .= $this->element(name: 'cbc:OrderTypeCode', value: '220');
+
+		$notes = trim((string)($purchaseOrder['notes'] ?? ''));
+		if ($notes !== '') {
+			$xml .= $this->element(name: 'cbc:Note', value: $notes);
+		}
+
+		return $xml . $this->element(name: 'cbc:DocumentCurrencyCode', value: $currency);
+	}//end header()
+
+	/**
+	 * One party block with its Peppol endpoint.
+	 *
+	 * @param string $tag The party element (buyer or seller).
+	 * @param string $participantId Peppol participant id (`scheme:identifier`).
+	 * @param string $name The party name.
+	 *
+	 * @return string The party block.
+	 */
+	private function party(string $tag, string $participantId, string $name): string {
+		[$scheme, $identifier] = $this->splitParticipantId(participantId: $participantId);
+
+		return '<' . $tag . '><cac:Party>'
+			. '<cbc:EndpointID schemeID="' . $this->attr(value: $scheme) . '">'
+			. $this->escape(value: $identifier) . '</cbc:EndpointID>'
+			. '<cac:PartyName><cbc:Name>' . $name . '</cbc:Name></cac:PartyName>'
+			. '</cac:Party></' . $tag . '>';
+	}//end party()
+
+	/**
+	 * Cost-centre and project tags, so the supplier can echo them on the
+	 * invoice (REQ-PO-010: dimensional reporting carries through).
+	 *
+	 * @param array<string,mixed> $purchaseOrder The persisted PurchaseOrder record.
+	 *
+	 * @return string The Contract block, or '' when neither is set.
+	 */
+	private function contract(array $purchaseOrder): string {
+		$costCenter = trim((string)($purchaseOrder['costCenter'] ?? ''));
+		$projectCode = trim((string)($purchaseOrder['projectCode'] ?? ''));
+		if ($costCenter === '' && $projectCode === '') {
+			return '';
+		}
+
+		$xml = '<cac:Contract>';
+		if ($costCenter !== '') {
+			$xml .= $this->element(name: 'cbc:ID', value: $costCenter);
+		}
+
+		if ($projectCode !== '') {
+			$xml .= '<cac:ContractDocumentReference>'
+				. $this->element(name: 'cbc:ID', value: $projectCode)
+				. '</cac:ContractDocumentReference>';
+		}
+
+		return $xml . '</cac:Contract>';
+	}//end contract()
 
 	/**
 	 * Render one OrderLine.

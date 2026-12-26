@@ -61,7 +61,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Listener;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Support\ReadsRegisterSlug;
 use OCA\Shillinq\Util\ObjectRows;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
@@ -79,6 +79,8 @@ use OCA\Shillinq\Util\ObjectIdentifier;
  * @spec openspec/specs/bookkeeping-reconciliation-reports/spec.md (REQ-REC-010)
  */
 final class ReconciliationMatchToReportListener implements IEventListener {
+
+	use ReadsRegisterSlug;
 
 	/**
 	 * The T4 link field each T2 matchType fills from matchedObjectId.
@@ -121,6 +123,11 @@ final class ReconciliationMatchToReportListener implements IEventListener {
 	 * @param Event $event The dispatched OR event.
 	 *
 	 * @return void
+	 *
+	 * @listener-placement inline cheap-bounded — an event that is not a match
+	 *   confirmation returns on an in-memory check before any read. The one
+	 *   read for a match that is, the in-progress BankReconciliation of its
+	 *   account, is a single filtered row (limit 1), not a list.
 	 */
 	public function handle(Event $event): void {
 		try {
@@ -157,7 +164,7 @@ final class ReconciliationMatchToReportListener implements IEventListener {
 			return null;
 		}
 
-		$object = $this->toArray(result: $event->getObject());
+		$object = ObjectRows::serialised(record: $event->getObject());
 		if ($object === null) {
 			return null;
 		}
@@ -390,7 +397,7 @@ final class ReconciliationMatchToReportListener implements IEventListener {
 	 */
 	private function findRow(string $schema, string $id): array|null {
 		$scoped = $this->objectService->setRegister($this->getRegisterSlug())->setSchema($schema);
-		return $this->toArray(result: ObjectIdentifier::findScoped(scoped: $scoped, id: $id));
+		return ObjectRows::serialised(record: ObjectIdentifier::findScoped(scoped: $scoped, id: $id));
 	}//end findRow()
 
 	/**
@@ -447,37 +454,4 @@ final class ReconciliationMatchToReportListener implements IEventListener {
 			'limit' => 1,
 		];
 	}//end inProgressSessionQuery()
-
-	/**
-	 * Normalise an OR find result to a plain array.
-	 *
-	 * @param mixed $result OR return value.
-	 *
-	 * @return array<string,mixed>|null
-	 */
-	private function toArray(mixed $result): ?array {
-		if (is_array($result) === true) {
-			return $result;
-		}
-
-		if (is_object($result) === true && method_exists($result, 'jsonSerialize') === true) {
-			$serialized = $result->jsonSerialize();
-			if (is_array($serialized) === true) {
-				return $serialized;
-			}
-
-			return null;
-		}
-
-		return null;
-	}//end toArray()
-
-	/**
-	 * Return the configured register slug, falling back to 'shillinq'.
-	 *
-	 * @return string The register slug.
-	 */
-	private function getRegisterSlug(): string {
-		return RegisterSlug::fromConfig(config: $this->appConfig);
-	}//end getRegisterSlug()
 }//end class

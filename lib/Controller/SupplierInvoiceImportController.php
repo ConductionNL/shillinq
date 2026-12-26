@@ -54,7 +54,6 @@ use OCA\Shillinq\Kernel\AppIdentity;
 use OCA\Shillinq\Kernel\Contracts\AdministrationContextServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\SupplierInvoiceChecksInterface;
 use OCA\Shillinq\Kernel\Contracts\SupplierInvoiceServiceInterface;
-use OCA\Shillinq\Service\Extraction\ExtractionPrefillService;
 use OCA\Shillinq\Util\ObjectIdentifier;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -198,15 +197,7 @@ class SupplierInvoiceImportController extends Controller {
 	 * @return JSONResponse|null 404 for an unknown invoice, 409 for one that is not the person's own unconfirmed import.
 	 */
 	private function discardRefusal(string $id, string $userId): ?JSONResponse {
-		try {
-			$entity = ObjectIdentifier::findScopedOrThrow(
-				scoped: $this->objectService->setRegister(self::REGISTER_SLUG)->setSchema(self::SUPPLIER_INVOICE_SCHEMA),
-				id: $id
-			);
-		} catch (\Throwable $e) {
-			$entity = null;
-		}
-
+		$entity  = $this->findInvoiceEntity(id: $id);
 		$invoice = $entity?->getObject() ?? [];
 		if ($invoice === []
 			|| $this->administrationContext->canAccess(administrationId: (string)($invoice['administrationId'] ?? '')) === false
@@ -215,7 +206,7 @@ class SupplierInvoiceImportController extends Controller {
 		}
 
 		$owner = (string)($entity->getOwner() ?? '');
-		if (($invoice['extractionStatus'] ?? '') !== ExtractionPrefillService::STATUS_PENDING_REVIEW
+		if (($invoice['extractionStatus'] ?? '') !== InvoiceUploadText::PENDING_REVIEW
 			|| $owner === ''
 			|| $owner !== $userId
 		) {
@@ -224,6 +215,24 @@ class SupplierInvoiceImportController extends Controller {
 
 		return null;
 	}//end discardRefusal()
+
+	/**
+	 * Find the supplier invoice entity, null when it does not exist in this register.
+	 *
+	 * @param string $id The supplier invoice id.
+	 *
+	 * @return object|null The entity, or null.
+	 */
+	private function findInvoiceEntity(string $id): ?object {
+		try {
+			return ObjectIdentifier::findScopedOrThrow(
+				scoped: $this->objectService->setRegister(self::REGISTER_SLUG)->setSchema(self::SUPPLIER_INVOICE_SCHEMA),
+				id: $id
+			);
+		} catch (\Throwable $e) {
+			return null;
+		}
+	}//end findInvoiceEntity()
 
 	/**
 	 * Read the upload and import it by its format; empty contents are a 422.
@@ -410,7 +419,7 @@ class SupplierInvoiceImportController extends Controller {
 			'createdAt' => date('c'),
 		];
 		if ($review === true) {
-			$record['extractionStatus'] = ExtractionPrefillService::STATUS_PENDING_REVIEW;
+			$record['extractionStatus'] = InvoiceUploadText::PENDING_REVIEW;
 		}
 
 		return $record;

@@ -65,7 +65,7 @@ use OCA\Shillinq\Kernel\Contracts\PaymentReconciliationServiceInterface;
 use OCA\Shillinq\Service\Lifecycle\ObjectTransitionRunner;
 use OCA\Shillinq\Service\Payout\CaptureBookingService;
 use OCA\Shillinq\Service\Payout\CounterSaleSettlement;
-use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Support\ReadsRegisterSlug;
 use OCA\Shillinq\Util\ObjectIdentifier;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
@@ -85,6 +85,8 @@ use Psr\Log\LoggerInterface;
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) Matching, settling and reversing a payment share one reconciliation state.
  */
 class PaymentReconciliationService implements PaymentReconciliationServiceInterface {
+
+	use ReadsRegisterSlug;
 
 	/**
 	 * Result: the outcome was applied (state changed).
@@ -1082,13 +1084,4 @@ class PaymentReconciliationService implements PaymentReconciliationServiceInterf
 			return null;
 		}
 	}//end lookupPollOutcome()
-
-	/**
-	 * Resolve the OpenRegister register slug from app config.
-	 *
-	 * @return string The register slug (defaults to 'shillinq').
-	 */
-	private function getRegisterSlug(): string {
-		return RegisterSlug::fromConfig(config: $this->appConfig);
-	}//end getRegisterSlug()
 }//end class

@@ -114,14 +114,9 @@ final class InvoiceDocuments {
 		try {
 			$fileId = (string) $file->getId();
 			$name   = (string) $file->getName();
-			$title  = pathinfo($name, PATHINFO_FILENAME);
-			if ($title === '') {
-				$title = $name;
-			}
-
 			$entry = [
 				'id' => $fileId,
-				'title' => $title,
+				'title' => $this->titleOf(name: $name),
 				'kind' => 'document',
 				'date' => date('Y-m-d', (int) $file->getMTime()),
 				'file' => [
@@ -143,4 +138,20 @@ final class InvoiceDocuments {
 
 		return $entry;
 	}//end entryOf()
+
+	/**
+	 * The file name without its extension, the full name when that leaves nothing.
+	 *
+	 * @param string $name The file name.
+	 *
+	 * @return string The display title.
+	 */
+	private function titleOf(string $name): string {
+		$title = pathinfo($name, PATHINFO_FILENAME);
+		if ($title === '') {
+			return $name;
+		}
+
+		return $title;
+	}//end titleOf()
 }//end class

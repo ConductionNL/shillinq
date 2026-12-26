@@ -508,48 +508,11 @@ class LeaseReassessmentService implements LeaseReassessmentServiceInterface {
 		string $administrationId,
 		array $payload,
 	): array {
-		$sourceLease = $this->resolveSourceLease(lease: $lease);
-		if ($payload['rouAdjustmentMagnitudeCents'] > self::DECIDESK_THRESHOLD_CENTS) {
-			$status = 'pending-approval';
-		} else {
-			$status = 'approved';
-		}
-
-		unset($payload['rouAdjustmentMagnitudeCents']);
-
-		$row = array_merge(
-			$payload,
-			[
-				'reassessmentNumber' => $this->nextReassessmentNumber(lease: $lease, administrationId: $administrationId),
-				'eventDate' => $this->today(),
-				'sourceLease' => $sourceLease,
-				'lease' => $sourceLease,
-				// The schema's own (required) reference to the lease: without it
-				// OpenRegister refuses the save and the event is silently lost.
-				'leaseContract' => $sourceLease,
-				'administrationId' => $administrationId,
-				'status' => $status,
-				'postedToGl' => null,
-				'approvalDate' => null,
-			]
-		);
+		$row = $this->eventRow(lease: $lease, event: ['payload' => $payload, 'administrationId' => $administrationId]);
 
 		try {
-			$saved = $this->objectService()->saveObject(
-				object: $row,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->register(), schema: 'LeaseReassessmentEvent'))
-			);
-			// OpenRegister answers an object entity; callers and the webhook want the row.
-			if (is_object($saved) === true && method_exists($saved, 'jsonSerialize') === true) {
-				$saved = (array)$saved->jsonSerialize();
-			}
-
-			if (is_array($saved) === true) {
-				// The stored row (id, @self) over the computed one: fields the
-				// schema does not declare (status, glLines, sourceLease) are not
-				// stored, but the caller and the webhook below still need them.
-				$saved = array_merge($row, $saved);
-
+			$saved = $this->storedRow(row: $row);
+			if ($saved !== null) {
 				// Task 8.2: fire decidesk approval webhook for material events.
 				// Fail-soft per ADR-005 — the persisted event is the audit record.
 				$this->fireDecideskWebhook(event: $saved);
@@ -562,16 +525,71 @@ class LeaseReassessmentService implements LeaseReassessmentServiceInterface {
 			// traces to the client).
 			$this->logger->warning(
 				'LeaseReassessmentService: failed to persist reassessment event',
-				[
-					'leaseContractId' => $sourceLease,
-					'eventType' => ($row['eventType'] ?? 'unknown'),
-					'exception' => $e->getMessage(),
-				]
+				['leaseContractId' => $row['sourceLease'], 'eventType' => ($row['eventType'] ?? 'unknown'), 'exception' => $e->getMessage()]
 			);
 		}//end try
 
 		return $row;
 	}//end save()
+
+	/**
+	 * The event row to store: the payload, numbered, dated, linked to its lease
+	 * and approved, or pending approval above the decidesk threshold (REQ-LR-007).
+	 *
+	 * @param array<string,mixed> $lease The pre-event lease snapshot.
+	 * @param array<string,mixed> $event 'payload' (with rouAdjustmentMagnitudeCents) and 'administrationId'.
+	 *
+	 * @return array<string,mixed> The row, without the magnitude.
+	 */
+	private function eventRow(array $lease, array $event): array {
+		$sourceLease = $this->resolveSourceLease(lease: $lease);
+		$status = 'approved';
+		if ($event['payload']['rouAdjustmentMagnitudeCents'] > self::DECIDESK_THRESHOLD_CENTS) {
+			$status = 'pending-approval';
+		}
+
+		unset($event['payload']['rouAdjustmentMagnitudeCents']);
+		$number = $this->nextReassessmentNumber(lease: $lease, administrationId: $event['administrationId']);
+
+		// The leaseContract is the schema's own (required) reference to the lease:
+		// without it OpenRegister refuses the save and the event is silently lost.
+		return array_merge(
+			$event['payload'],
+			['reassessmentNumber' => $number, 'eventDate' => $this->today()],
+			['sourceLease' => $sourceLease, 'lease' => $sourceLease, 'leaseContract' => $sourceLease],
+			['administrationId' => $event['administrationId'], 'status' => $status, 'postedToGl' => null, 'approvalDate' => null]
+		);
+
+	}//end eventRow()
+
+	/**
+	 * Save the event row and answer the stored row over the computed one, or null.
+	 *
+	 * Fields the schema does not declare (status, glLines, sourceLease) are not
+	 * stored, but the caller and the webhook still need them, so the stored row
+	 * (id, @self) is laid over the computed one.
+	 *
+	 * @param array<string,mixed> $row The event row.
+	 *
+	 * @return array<string,mixed>|null The row as stored, or null when the save answered nothing usable.
+	 */
+	private function storedRow(array $row): ?array {
+		$saved = $this->objectService()->saveObject(
+			object: $row,
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->register(), schema: 'LeaseReassessmentEvent'))
+		);
+		// OpenRegister answers an object entity; callers and the webhook want the row.
+		if (is_object($saved) === true && method_exists($saved, 'jsonSerialize') === true) {
+			$saved = (array)$saved->jsonSerialize();
+		}
+
+		if (is_array($saved) === false) {
+			return null;
+		}
+
+		return array_merge($row, $saved);
+
+	}//end storedRow()
 
 	/**
 	 * Resolve the modification event-type from the field deltas.
@@ -763,18 +781,14 @@ class LeaseReassessmentService implements LeaseReassessmentServiceInterface {
 	 */
 	private function resolveSourceLease(array $lease): string {
 		$self = ($lease['@self'] ?? null);
-		if (is_array($self) === true) {
-			if (isset($self['slug']) === true && (string)$self['slug'] !== '') {
-				return (string)$self['slug'];
-			}
-
-			if (isset($self['id']) === true && (string)$self['id'] !== '') {
-				return (string)$self['id'];
-			}
+		if (is_array($self) === false) {
+			$self = [];
 		}
 
-		if (isset($lease['leaseNumber']) === true && (string)$lease['leaseNumber'] !== '') {
-			return (string)$lease['leaseNumber'];
+		foreach ([$self['slug'] ?? null, $self['id'] ?? null, $lease['leaseNumber'] ?? null] as $candidate) {
+			if ($candidate !== null && (string)$candidate !== '') {
+				return (string)$candidate;
+			}
 		}
 
 		return (string)($lease['id'] ?? '');
