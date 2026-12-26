@@ -46,6 +46,7 @@ use DomainException;
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
 #[CoversClass(MaterialiseGlTransactionAction::class)]
+#[UsesClass(\OCA\Shillinq\Service\Ledger\ChartRoleAccounts::class)]
 #[UsesClass(TypedFxRate::class)]
 #[UsesClass(\OCA\Shillinq\Lifecycle\Action\GlTransactionWriter::class)]
 #[CoversClass(ExpenseClaimPosting::class)]

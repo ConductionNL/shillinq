@@ -1,0 +1,193 @@
+<?php
+
+/**
+ * Backfill Posting Roles
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * `Account.postingRole` names the role an account plays in automatic
+ * postings, and ChartRoleAccounts resolves a posting's role accounts from the
+ * administration's own chart (ledger-booking-types task 8.6c3, design D8e).
+ * New administrations get the marks from their chart seed. This step gives
+ * them to accounts that exist already: every account whose number and name
+ * match a role-marked account of a shipped chart seed (RGS 3.5 MKB, RGS 3.5
+ * ZZP, BBV). Matching the name too keeps the charts apart: 1210 is input VAT
+ * in the ZZP chart and prepaid costs in the MKB chart. An account that
+ * already has a role is never changed. Every account it sets is logged.
+ *
+ * Runs post-migration, after InitializeSettings has imported the property.
+ * Best-effort: a failure warns and never blocks the upgrade.
+ *
+ * @category Repair
+ * @package  OCA\Shillinq\Repair
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://conduction.nl
+ *
+ * @spec openspec/changes/ledger-booking-types/tasks.md#task-8
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Shillinq\Repair;
+
+use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\Shillinq\Kernel\Contracts\RegisterLocationInterface;
+use OCA\Shillinq\Util\ObjectIdentifier;
+use OCP\Migration\IOutput;
+use Psr\Log\LoggerInterface;
+use Throwable;
+
+/**
+ * Sets postingRole on existing accounts that match a shipped chart's role account.
+ *
+ * Reuses BackfillControlAccountRoles' batched read and save-back of an account.
+ *
+ * @spec openspec/changes/ledger-booking-types/tasks.md#task-8
+ */
+class BackfillPostingRoles extends BackfillControlAccountRoles {
+
+	/**
+	 * The shipped chart seeds whose role marks are copied.
+	 *
+	 * @var list<string>
+	 */
+	public const SEEDS = ['rgs-3.5-mkb.json', 'rgs-3.5-zzp.json', 'rgs-bbv.json'];
+
+	/**
+	 * Constructor.
+	 *
+	 * @param RegisterLocationInterface $settingsService Where the register lives.
+	 * @param LoggerInterface           $logger          The logger.
+	 * @param ObjectServiceInterface    $objectService   OpenRegister's object service (ADR-083).
+	 * @param string                    $seedDirectory   The directory of the chart seeds.
+	 */
+	public function __construct(
+		RegisterLocationInterface $settingsService,
+		LoggerInterface $logger,
+		ObjectServiceInterface $objectService,
+		private readonly string $seedDirectory = __DIR__ . '/../Settings/seeds',
+	) {
+		parent::__construct(settingsService: $settingsService, logger: $logger, objectService: $objectService);
+	}//end __construct()
+
+	/**
+	 * The repair-step display name.
+	 *
+	 * @return string The display name.
+	 *
+	 * @spec openspec/changes/ledger-booking-types/tasks.md#task-8
+	 */
+	public function getName(): string {
+		return 'Shillinq: mark the posting role accounts of existing administrations';
+	}//end getName()
+
+	/**
+	 * Set the role on every matching account that has none, logging each one.
+	 *
+	 * @param IOutput $output The repair-step output.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/ledger-booking-types/tasks.md#task-8
+	 */
+	public function run(IOutput $output): void {
+		try {
+			$this->registerSlug = $this->settingsService->getRegisterSlug();
+			$marked = [];
+			foreach ($this->seedRoles() as $number => $byName) {
+				$marked = array_merge($marked, $this->markAccounts(number: (string)$number, byName: $byName));
+			}
+
+			array_map(static fn (string $line) => $output->info($line), $marked);
+			$output->info(sprintf('Shillinq: %d posting role account(s) marked.', count($marked)));
+		} catch (Throwable $e) {
+			$output->warning('Shillinq: marking the posting role accounts failed: ' . $e->getMessage());
+			$this->logger->warning('Shillinq: marking the posting role accounts failed', ['exception' => $e->getMessage()]);
+		}//end try
+	}//end run()
+
+	/**
+	 * The role-marked accounts of the shipped seeds: number => [lower-case name => role].
+	 *
+	 * @return array<string, array<string, string>>
+	 *
+	 * @spec openspec/changes/ledger-booking-types/tasks.md#task-8
+	 */
+	public function seedRoles(): array {
+		$roles = [];
+		foreach (self::SEEDS as $seed) {
+			$data = json_decode((string)file_get_contents($this->seedDirectory . '/' . $seed), true);
+			foreach (($data['accounts'] ?? []) as $account) {
+				$role = (string)($account['postingRole'] ?? '');
+				if ($role !== '') {
+					$roles[(string)$account['accountNumber']][mb_strtolower(trim((string)$account['name']))] = $role;
+				}
+			}
+		}
+
+		return $roles;
+	}//end seedRoles()
+
+	/**
+	 * Mark the accounts with one number whose name matches a seed's role account.
+	 *
+	 * @param string                $number The account number.
+	 * @param array<string, string> $byName Lower-case seed name => role.
+	 *
+	 * @return list<string> One log line per account marked.
+	 */
+	private function markAccounts(string $number, array $byName): array {
+		$lines   = [];
+		$filters = ['accountNumber' => $number];
+		foreach ($this->readAllRows(objectService: $this->objectService, registerSlug: $this->registerSlug, schema: 'Account', filters: $filters) as $row) {
+			$line = $this->markRow(row: $row, byName: $byName);
+			if ($line !== '') {
+				$lines[] = $line;
+			}
+		}
+
+		return $lines;
+	}//end markAccounts()
+
+	/**
+	 * Mark one account when its name matches a seed's role account and it has no role yet.
+	 *
+	 * @param mixed                 $row    The account row as read.
+	 * @param array<string, string> $byName Lower-case seed name => role.
+	 *
+	 * @return string The log line, '' when the account is left alone.
+	 */
+	private function markRow(mixed $row, array $byName): string {
+		$account = $this->rowPayload(row: $row);
+		$role    = $this->roleFor(account: $account, byName: $byName);
+		$uuid    = ObjectIdentifier::resolve(saved: $row);
+		if ($role === '' || $uuid === '') {
+			return '';
+		}
+
+		$this->saveAccount(account: ['postingRole' => $role] + $account, uuid: $uuid);
+		$what = trim(($account['accountNumber'] ?? '') . ' ' . ($account['name'] ?? ''));
+		return sprintf('Shillinq: account %s in administration %s is now the %s account.', $what, (string)($account['administrationId'] ?? ''), $role);
+	}//end markRow()
+
+	/**
+	 * The role an account gets: its seed role when its name matches and it has no role yet, else ''.
+	 *
+	 * @param array<string, mixed>  $account The account.
+	 * @param array<string, string> $byName  Lower-case seed name => role.
+	 *
+	 * @return string
+	 */
+	private function roleFor(array $account, array $byName): string {
+		if ((string)($account['postingRole'] ?? '') !== '') {
+			return '';
+		}
+
+		return ($byName[mb_strtolower(trim((string)($account['name'] ?? '')))] ?? '');
+	}//end roleFor()
+}//end class

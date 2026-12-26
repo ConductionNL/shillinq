@@ -73,7 +73,8 @@ final class PostDirectDefaultAccountsTest extends TestCase {
 
 	/**
 	 * The shipped RGS MKB chart carries every default exactly once, except the reinvestment
-	 * reserve 0640, which no shipped chart carries (a known gap of task 8.6c).
+	 * reserve 0640, which no shipped chart carries. Since task 8.6c3 an administration seeded from
+ * the chart books its reserve on its own marked account (3150) instead of this default.
 	 *
 	 * @return void
 	 */
@@ -93,7 +94,9 @@ final class PostDirectDefaultAccountsTest extends TestCase {
 
 	/**
 	 * The ZZP chart books input VAT on 1210 and has no advances account, so the defaults
-	 * 1230 and 2310 would be refused there, as would bank costs 4720 (a known gap of task 8.6c).
+	 * 1230 and 2310 would be refused there, as would bank costs 4720. Since task 8.6c3 these
+ * defaults apply only to an administration whose accounts carry no posting role; a ZZP
+ * administration books on its own marked accounts (testTheZzpChartMarksItsOwnRoleAccounts).
 	 *
 	 * @return void
 	 */
@@ -125,5 +128,26 @@ final class PostDirectDefaultAccountsTest extends TestCase {
 		}
 
 	}//end testNoShippedChartCarriesANumberTwice()
+
+	/**
+	 * The ZZP chart marks its own account for every role whose MKB default it lacks (task 8.6c3).
+	 *
+	 * @return void
+	 */
+	public function testTheZzpChartMarksItsOwnRoleAccounts(): void {
+		$data  = json_decode((string) file_get_contents(__DIR__.'/../../../lib/Settings/seeds/rgs-3.5-zzp.json'), true);
+		$marks = [];
+		foreach ($data['accounts'] as $account) {
+			if (isset($account['postingRole']) === true) {
+				$marks[$account['postingRole']] = $account['accountNumber'];
+			}
+		}
+
+		self::assertSame(expected: '1210', actual: ($marks['input-vat'] ?? null));
+		self::assertSame(expected: '2210', actual: ($marks['advances'] ?? null));
+		self::assertSame(expected: '4710', actual: ($marks['bank-fees'] ?? null));
+		self::assertSame(expected: '3040', actual: ($marks['reinvestment-reserve'] ?? null));
+
+	}//end testTheZzpChartMarksItsOwnRoleAccounts()
 
 }//end class
