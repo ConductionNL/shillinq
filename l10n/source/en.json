@@ -7082,7 +7082,11 @@
         "User who approved the claim. Written by the server on approval.": "User who approved the claim. Written by the server on approval.",
         "User who approved the return. Written by the server on approval.": "User who approved the return. Written by the server on approval.",
         "When the claim was approved. Written by the server on approval.": "When the claim was approved. Written by the server on approval.",
-        "When the return was approved. Written by the server on approval.": "When the return was approved. Written by the server on approval."
+        "When the return was approved. Written by the server on approval.": "When the return was approved. Written by the server on approval.",
+        "Payment journal entry": "Payment journal entry",
+        "Payment posting finding": "Payment posting finding",
+        "The journal entry that posted this invoice match's payment. Set once; a match that names it is not posted again.": "The journal entry that posted this invoice match's payment. Set once; a match that names it is not posted again.",
+        "Why the payment of this match was not posted, for example an account without a ledger. The match stays confirmed.": "Why the payment of this match was not posted, for example an account without a ledger. The match stays confirmed."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"
