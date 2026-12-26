@@ -56,6 +56,7 @@ Schema.org annotation: `schema:FinancialProduct` or `schema:BankAccount`.
 - **THEN** the mandate MUST be persisted with `status: active`, and the system MUST NOT auto-generate a `mandateReference` (supplied value accepted).
 
 #### Scenario: B2B mandate with consumer account type is rejected
+<!-- @e2e exclude covered by tests/Unit/Lifecycle/MandateGuardTest.php::testB2bConsumerCannotActivate and ::testSchemeMatchesAccountType (phpunit) — the guard refuses a B2B mandate on a consumer account and accepts it on a business one; the guard answers false and emits no error code, so the code `sdd.mandate.scheme.mismatch` is named in its docblock only; both tests fail when the business-only rule is removed (mutation-checked) -->
 
 - **GIVEN** a bookkeeper submitting a B2B mandate
 - **WHEN** they attempt to set `scheme: B2B` with `debtorAccountType: consumer`
@@ -119,6 +120,7 @@ Schema.org annotation: `schema:PaymentMethod` or `schema:FinancialProduct`.
 @e2e exclude covered by tests/Unit/Service/Receivables/DirectDebitBatchServiceTest.php::testAMandateUsedByAnEarlierCollectionIsCollectedAsRecurring (phpunit)
 
 #### Scenario: One-off mandate allows only one collection
+<!-- @e2e exclude covered by tests/Unit/Lifecycle/SequenceTypeGuardTest.php::testOneOffSecondCollectionRefused (phpunit) — a one-off mandate with no collection may schedule one and with a succeeded one may not; the guard answers false and emits no error code; the test fails when the one-off rule is removed (mutation-checked) -->
 
 - **GIVEN** a mandate with `type: oneoff` and one collection already in `succeeded` state
 - **WHEN** an operator attempts to schedule a second collection against the same mandate
