@@ -14,6 +14,7 @@ OR-shaped object data need MUST route through `createObjectStore` from
 `@conduction/nextcloud-vue` (ADR-015, ADR-026).
 
 #### Scenario: `src/store/modules/object.js` no longer exists
+@e2e exclude covered by tests/Unit/Scenario/SourceInvariantScenariosTest.php::testTheRetiredObjectStoreFileIsGone (phpunit)
 
 - **GIVEN** the shillinq frontend source tree
 - **WHEN** `src/store/modules/object.js` is looked up

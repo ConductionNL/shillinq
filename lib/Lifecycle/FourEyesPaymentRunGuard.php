@@ -55,7 +55,7 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/specs/payment-run-four-eyes/spec.md
  */
-final class FourEyesPaymentRunGuard implements LifecycleGuardInterface {
+class FourEyesPaymentRunGuard implements LifecycleGuardInterface {
 	/**
 	 * User-facing denial when the approver is also the preparer.
 	 *
@@ -122,13 +122,13 @@ final class FourEyesPaymentRunGuard implements LifecycleGuardInterface {
 		$approverId = trim($userId);
 		if ($approverId === '') {
 			$this->logger->warning('FourEyesPaymentRunGuard: approver identity is empty — denying (fail-closed).', ['action' => $action]);
-			return GuardResult::deny(self::MESSAGE_NO_APPROVER);
+			return GuardResult::deny(static::MESSAGE_NO_APPROVER);
 		}
 
 		$objectId = $this->resolveObjectId(object: $object);
 		if ($objectId === '') {
 			$this->logger->warning('FourEyesPaymentRunGuard: payment-run id is empty — denying (fail-closed).', ['action' => $action]);
-			return GuardResult::deny(self::MESSAGE_NO_OBJECT);
+			return GuardResult::deny(static::MESSAGE_NO_OBJECT);
 		}
 
 		return $this->preparerDecision(
@@ -152,7 +152,7 @@ final class FourEyesPaymentRunGuard implements LifecycleGuardInterface {
 				'FourEyesPaymentRunGuard: audit-trail read threw — denying (fail-closed).',
 				['paymentRun' => $run->paymentRunId, 'action' => $run->action, 'error' => $e->getMessage()]
 			);
-			return GuardResult::deny(self::MESSAGE_INDETERMINATE);
+			return GuardResult::deny(static::MESSAGE_INDETERMINATE);
 		}
 
 		return $this->approverDecision(run: $run, preparers: $preparers);
@@ -177,7 +177,7 @@ final class FourEyesPaymentRunGuard implements LifecycleGuardInterface {
 				'FourEyesPaymentRunGuard: approver is also the preparer — denying self-approval.',
 				['paymentRun' => $run->paymentRunId, 'action' => $run->action, 'user' => $run->approverId]
 			);
-			return GuardResult::deny(self::MESSAGE_SELF_APPROVAL);
+			return GuardResult::deny(static::MESSAGE_SELF_APPROVAL);
 		}
 
 		return GuardResult::allow();
@@ -195,7 +195,7 @@ final class FourEyesPaymentRunGuard implements LifecycleGuardInterface {
 			'FourEyesPaymentRunGuard: preparer indeterminate from audit trail — denying (fail-closed).',
 			['paymentRun' => $run->paymentRunId, 'action' => $run->action]
 		);
-		return GuardResult::deny(self::MESSAGE_INDETERMINATE);
+		return GuardResult::deny(static::MESSAGE_INDETERMINATE);
 	}//end indeterminatePreparer()
 
 	/**

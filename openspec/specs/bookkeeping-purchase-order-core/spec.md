@@ -19,10 +19,11 @@ service, and SHALL NOT allow the PO lifecycle to advance to `sent` until
 every approver has approved with a timestamp.
 
 #### Scenario: Two-approver chain for an €18,500 PO
+@e2e exclude covered by tests/Unit/Service/PurchaseOrderServiceTest.php::testCreatePurchaseOrderMaterialisesChain (phpunit)
 
 - **GIVEN** an Inkoper creates a PO for €18,500 with cost_center "FAC-2026"
-- **WHEN** the system evaluates the approval_chain based on amount thresholds
-- **THEN** it identifies two required approvers (Teamleider, Facility Manager), assigns an ApprovalTask to each, notifies both, and blocks the PO from advancing to "sent" until both approve with timestamps
+- **WHEN** the system evaluates the approval chain based on amount thresholds
+- **THEN** it identifies two required approvers (Teamleider, Facility Manager), notifies both, writes no task record of its own (the approval steps are OpenRegister's), and blocks the PO from advancing to "sent" until both approve with timestamps (see "Send is blocked until the chain is complete")
 
 #### Scenario: Send is blocked until the chain is complete
 @e2e exclude covered by tests/Unit/Service/PurchaseOrderServiceTest.php::testSendIsRefusedWhileOnlyOneOfTwoApprovalsIsSigned (phpunit)

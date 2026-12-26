@@ -20,10 +20,11 @@ notifying the controller of the elevated status. The system SHALL record
 score_trend (improving, stable, declining) relative to the prior period.
 
 #### Scenario: 98.5 score unlocks auto-review
+@e2e exclude covered by tests/Unit/Service/VendorPerformanceAggregationTest.php::testSetAutoReviewEligibleHappyPath (phpunit)
 
 - **GIVEN** a supplier with 96%+ on-time delivery, 99% quantity accuracy, 97% price accuracy, and 100% invoice-accuracy-on-first-try
 - **WHEN** the monthly vendor-scoring aggregation runs
-- **THEN** it computes overall_score=98.5, sets automated_review_eligible=TRUE, optionally relaxes the supplier's ToleranceProfile, and notifies the controller; subsequent invoices auto-approve unless an exception is fraud_alert or other critical condition
+- **THEN** it computes overall_score=98.5, sets automated_review_eligible=TRUE and optionally relaxes the supplier's ToleranceProfile (testAutoRelaxToleranceProfileBumpsFields); the controller workflow (slice 08) surfaces the elevated status; subsequent invoices auto-approve unless an exception is fraud_alert or other critical condition
 
 #### Scenario: Below-threshold supplier stays ineligible
 @e2e exclude covered by tests/Unit/Service/VendorPerformanceScorecardTest.php::testScorecardAndCallOrder (phpunit)
