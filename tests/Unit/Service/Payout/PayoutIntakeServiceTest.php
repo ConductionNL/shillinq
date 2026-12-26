@@ -139,7 +139,13 @@ final class PayoutIntakeServiceTest extends TestCase {
 
 		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
-			static fn (string $app, string $key, string $default=''): string => ($key === 'paymentRevenueAccounts' ? $clearingMap : $default)
+			static function (string $app, string $key, string $default='') use ($clearingMap): string {
+				if ($key === 'paymentRevenueAccounts') {
+					return $clearingMap;
+				}
+
+				return $default;
+			}
 		);
 		$location = $this->createConfiguredMock(RegisterLocation::class, ['getRegisterSlug' => 'shillinq']);
 
