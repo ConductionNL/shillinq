@@ -78,7 +78,7 @@ final class ContributionRaiseServiceTest extends TestCase {
 		?InMemoryObjectServiceStub $store = null,
 		string $register = 'shillinq',
 	): ContributionRaiseService {
-		$this->store = ($store ?? new InMemoryObjectServiceStub(data: $data, findAllRendersEntities: true));
+		$this->store = ($store ?? new InMemoryObjectServiceStub(data: $data));
 
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
@@ -491,7 +491,7 @@ final class ContributionRaiseServiceTest extends TestCase {
 			 * @param bool                 $throw  True to throw, false to answer without an id.
 			 */
 			public function __construct(array $data, private string $faulty, private bool $throw) {
-				parent::__construct(data: $data, findAllRendersEntities: true);
+				parent::__construct(data: $data);
 			}
 
 			/**
@@ -602,7 +602,7 @@ final class ContributionRaiseServiceTest extends TestCase {
 			 * @param array<string, mixed> $data The fixture.
 			 */
 			public function __construct(array $data) {
-				parent::__construct(data: $data, findAllRendersEntities: true);
+				parent::__construct(data: $data);
 			}
 
 			/**

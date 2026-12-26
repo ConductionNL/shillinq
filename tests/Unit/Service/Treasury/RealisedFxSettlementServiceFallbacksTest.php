@@ -165,8 +165,7 @@ final class RealisedFxSettlementServiceFallbacksTest extends TestCase {
 					['transactionCurrency' => 'GBP', 'baseCurrency' => 'EUR', 'date' => '2026-04-14', 'rate' => 1.2],
 				],
 			],
-			$this->saved,
-			findAllRendersEntities: true
+			$this->saved
 		);
 
 		$report = $this->service($store)->postRealisedFxOnSettlement(invoice: self::invoice(), settlementDate: '2026-04-15');

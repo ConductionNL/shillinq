@@ -323,8 +323,7 @@ final class PeppolDeliveryStatusListenerTest extends TestCase {
 			data: [
 				'ARInvoice' => [['id' => self::INVOICE_ID, 'invoiceNumber' => '2026-0421', 'administrationId' => 'adm-1', 'deliveryStatus' => 'sent']],
 				'AdministrationMembership' => [$membership],
-			],
-			findAllRendersEntities: true
+			]
 		);
 
 		$this->listener(objectService: $store)->handle(

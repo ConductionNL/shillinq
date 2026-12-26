@@ -86,7 +86,7 @@ class SeedInvoiceNumberSequencesTest extends TestCase {
 	 */
 	private function series(InMemoryObjectServiceStub $store): array {
 		$series = [];
-		foreach ($store->setSchema('InvoiceNumberSequence')->findAll([]) as $row) {
+		foreach ($store->setSchema('InvoiceNumberSequence')->findAllRows([]) as $row) {
 			$series[$row['administrationId'] . '/' . $row['kind']] = [$row['fiscalYear'], $row['lastValue']];
 		}
 

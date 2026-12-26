@@ -134,8 +134,7 @@ class DirectDebitFileServiceTest extends TestCase {
 					self::collection(id: 'dc-1', mandate: 'm-1', invoice: 'inv-118', amount: 750.0),
 					self::collection(id: 'dc-other', mandate: 'm-1', invoice: 'inv-118', amount: 99.0, batch: 'b-2'),
 				],
-			],
-			findAllRendersEntities: true
+			]
 		);
 		$location = $this->createConfiguredMock(originalClassName: RegisterLocation::class, configuration: ['getRegisterSlug' => 'shillinq']);
 

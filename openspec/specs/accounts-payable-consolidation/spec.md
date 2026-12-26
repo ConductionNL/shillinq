@@ -58,6 +58,8 @@ account numbers, intermediary/correspondent banks) are out of scope — a future
 capability. The `bankAccount` object models SEPA IBAN/BIC only.
 
 #### Scenario: Payee distinguishes a freelancer from a supplier
+@e2e exclude covered by tests/Unit/Scenario/AccountsPayableConsolidationScenariosTest.php::testPayeeDistinguishesAFreelancerFromASupplier (phpunit)
+
 
 - **WHEN** a freelancer (ZZP'er) record is created with `payeeType="freelancer"`
 - **AND** a utility supplier record is created with `payeeType="supplier"`
@@ -89,6 +91,8 @@ existed only as a stale generated-register entry.
 re-seeded as `Payee` objects (no production data exists).
 
 #### Scenario: No VendorFinancialProfile source remains
+@e2e exclude covered by tests/Unit/Scenario/AccountsPayableConsolidationScenariosTest.php::testNoVendorFinancialProfileSourceRemains (phpunit)
+
 
 - **WHEN** the repository is searched for a `register.d` source defining `VendorFinancialProfile`
 - **THEN** no such source file is found

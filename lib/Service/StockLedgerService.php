@@ -51,6 +51,7 @@ use OCA\Shillinq\Support\RegisterSlug;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use OCA\Shillinq\Support\Cents;
+use OCA\Shillinq\Util\ObjectRows;
 
 /**
  * REQ-SM-005 + REQ-SM-009 read-side aggregation for the Stock Ledger
@@ -324,10 +325,10 @@ class StockLedgerService implements StockLedgerServiceInterface {
 		];
 
 		// ADR-084: findAll() is declared `: array` — never null, always an array.
-		return $this->objectService
+		return ObjectRows::all(rows: $this->objectService
 			->setRegister($this->register())
 			->setSchema('StockMove')
-			->findAll(['filters' => array_merge($base, [$sideField => $key->locationId])]);
+			->findAll(['filters' => array_merge($base, [$sideField => $key->locationId])]));
 
 	}//end postedMovesOnSide()
 
@@ -368,19 +369,21 @@ class StockLedgerService implements StockLedgerServiceInterface {
 		}
 
 		// ADR-084: findAll() is declared `: array` — never null, always an array.
-		return $this->objectService
-			->setRegister($this->register())
-			->setSchema('StockMove')
-			->findAll(
-				[
-					'filters' => [
-						'administrationId' => $key->administrationId,
-						'sourceLocationId' => $key->locationId,
-						'itemId' => $key->sku,
-						'lifecycleState' => 'draft',
-					],
-				]
-			);
+		return ObjectRows::all(
+			rows: $this->objectService
+				->setRegister($this->register())
+				->setSchema('StockMove')
+				->findAll(
+					[
+						'filters' => [
+							'administrationId' => $key->administrationId,
+							'sourceLocationId' => $key->locationId,
+							'itemId' => $key->sku,
+							'lifecycleState' => 'draft',
+						],
+					]
+				)
+		);
 	}//end draftMovesForSource()
 
 	/**
