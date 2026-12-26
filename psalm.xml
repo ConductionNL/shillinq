@@ -71,6 +71,9 @@
             reason as above: psalm then checks the createAuditTrailEntry() call.
         -->
         <file name="tests/stubs/OpenRegister/Db/AuditTrailMapper.php" />
+        <file name="tests/stubs/OpenRegister/Search/Service/Reporting/ReportParameters.php" />
+        <file name="tests/stubs/OpenRegister/Search/Service/Reporting/ReportPeriod.php" />
+        <file name="tests/stubs/OpenRegister/Search/Service/Reporting/ReportTemplateGenerator.php" />
         <file name="tests/stubs/OpenRegister/Kernel/Contracts/Value/AppImport.php" />
         <file name="tests/stubs/OpenRegister/Kernel/Contracts/Value/ObjectSaveOptions.php" />
         <file name="tests/stubs/OpenRegister/Kernel/Contracts/Value/ObjectPatch.php" />
