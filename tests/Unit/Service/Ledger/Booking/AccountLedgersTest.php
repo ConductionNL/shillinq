@@ -111,4 +111,30 @@ final class AccountLedgersTest extends TestCase {
 		$this->expectException(DomainException::class);
 		$lines->ledgerOf(['accountNumber' => '1600']);
 	}
+
+	/**
+	 * A named ledger that carries another number is refused instead of taking the line.
+	 *
+	 * @return void
+	 */
+	public function testANamedLedgerOfAnotherNumberIsRefused(): void {
+		$lines = new MappedPostingLines(ledgers: self::ledgers());
+
+		$this->expectException(DomainException::class);
+		$this->expectExceptionMessage('Ledger acc-1300 does not carry account number 1600.');
+		$lines->ledgerOf(['accountNumber' => '1600', 'ledgerId' => 'acc-1300']);
+	}
+
+	/**
+	 * A named ledger that does not exist is refused.
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownNamedLedgerIsRefused(): void {
+		$lines = new MappedPostingLines(ledgers: self::ledgers());
+
+		$this->expectException(DomainException::class);
+		$this->expectExceptionMessage('No account has identity acc-gone.');
+		$lines->ledgerOf(['accountNumber' => '1600', 'ledgerId' => 'acc-gone']);
+	}
 }

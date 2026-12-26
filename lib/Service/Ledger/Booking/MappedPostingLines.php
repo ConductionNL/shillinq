@@ -100,6 +100,12 @@ final class MappedPostingLines {
 	public function ledgerOf(array $line): string {
 		$identity = trim((string) ($line['ledgerId'] ?? ''));
 		if ($identity !== '') {
+			// A named ledger must carry the line's number, so a stale or mistyped identity is refused, not posted elsewhere.
+			$number = trim((string) $line['accountNumber']);
+			if ($this->ledgers->accountNumberOf(ledgerId: $identity) !== $number) {
+				throw new \DomainException(message: sprintf('Ledger %s does not carry account number %s.', $identity, $number));
+			}
+
 			return $identity;
 		}
 
