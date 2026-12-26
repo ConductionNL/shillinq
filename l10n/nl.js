@@ -1528,7 +1528,6 @@ OC.L10N.register(
         "New name": "Nieuwe naam",
         "Rename": "Naam wijzigen",
         "Show in Files": "Tonen in Bestanden",
-        "Size": "Grootte",
         "The folder could not be created": "De map kon niet worden gemaakt",
         "The folder could not be read": "De map kon niet worden gelezen",
         "The name could not be changed": "De naam kon niet worden gewijzigd",
@@ -13269,7 +13268,23 @@ OC.L10N.register(
         "Payment journal entry": "Journaalpost van de betaling",
         "Payment posting finding": "Bevinding bij het boeken van de betaling",
         "The journal entry that posted this invoice match's payment. Set once; a match that names it is not posted again.": "De journaalpost waarmee de betaling van deze factuurkoppeling is geboekt. Wordt één keer ingevuld; een koppeling die het noemt, wordt niet opnieuw geboekt.",
-        "Why the payment of this match was not posted, for example an account without a ledger. The match stays confirmed.": "Waarom de betaling van deze koppeling niet is geboekt, bijvoorbeeld een rekening zonder grootboek. De koppeling blijft bevestigd."
+        "Why the payment of this match was not posted, for example an account without a ledger. The match stays confirmed.": "Waarom de betaling van deze koppeling niet is geboekt, bijvoorbeeld een rekening zonder grootboek. De koppeling blijft bevestigd.",
+        "Inventory Item": "Voorraadartikel",
+        "The name of the item as it shows on documents and in lists.": "De naam van het artikel zoals die op documenten en in lijsten staat.",
+        "The stock keeping unit. Filled by hand, or generated from skuTemplate on the first save when left empty.": "De voorraadcode (SKU). Je vult hem zelf in, of hij wordt bij de eerste keer opslaan uit het SKU-sjabloon gemaakt als je hem leeg laat.",
+        "SKU template": "SKU-sjabloon",
+        "The ID of the SKU template that builds this item's SKU. Leave empty for an item whose SKU is never generated.": "De ID van het SKU-sjabloon waarmee de SKU van dit artikel wordt gemaakt. Laat leeg als de SKU nooit wordt gegenereerd.",
+        "Default barcode": "Standaardbarcode",
+        "The barcode value scanned by default for this item.": "De barcodewaarde die standaard voor dit artikel wordt gescand.",
+        "Barcode format": "Barcodeformaat",
+        "The preferred format for new barcodes on this item.": "Het voorkeursformaat voor nieuwe barcodes van dit artikel.",
+        "The product category the SKU template maps to a category code.": "De productcategorie die het SKU-sjabloon vertaalt naar een categoriecode.",
+        "The manufacturer the SKU template maps to an abbreviation.": "De fabrikant die het SKU-sjabloon vertaalt naar een afkorting.",
+        "Size": "Maat",
+        "The size, taken over as it is into the SKU.": "De maat, ongewijzigd overgenomen in de SKU.",
+        "Colour": "Kleur",
+        "The colour the SKU template maps to a colour code.": "De kleur die het SKU-sjabloon vertaalt naar een kleurcode.",
+        "Manufacturer": "Fabrikant"
     },
     "nplurals=2; plural=(n != 1);"
 )
