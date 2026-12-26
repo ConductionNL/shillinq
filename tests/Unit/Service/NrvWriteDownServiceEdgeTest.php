@@ -32,6 +32,8 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\Shillinq\Util\ObjectRows;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Rounding, failed posts, blank account config and row normalisation.
@@ -43,6 +45,7 @@ use RuntimeException;
  * @uses   \OCA\Shillinq\Support\RegisterSlug
  * @uses   \OCA\Shillinq\Support\Cents
  */
+#[UsesClass(ObjectRows::class)]
 final class NrvWriteDownServiceEdgeTest extends TestCase {
 
 	/**

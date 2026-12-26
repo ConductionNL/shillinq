@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/receivables-payment-links/tasks.md#task-1.2
+ * @spec openspec/changes/archive/2026-12-26-receivables-payment-links/tasks.md#task-1.2
  * @spec openspec/changes/archive/2026-11-29-sandbox-payments-switch/tasks.md#task-2
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
@@ -45,7 +45,7 @@ use Throwable;
 /**
  * Creates payments through integriq's payment command event.
  *
- * @spec openspec/changes/receivables-payment-links/tasks.md#task-1.2
+ * @spec openspec/changes/archive/2026-12-26-receivables-payment-links/tasks.md#task-1.2
  */
 class IntegriqPaymentAdapter implements MolliePaymentAdapterInterface {
 
@@ -102,7 +102,7 @@ class IntegriqPaymentAdapter implements MolliePaymentAdapterInterface {
 	 *
 	 * @return MolliePaymentResult The checkout, or a dormant result naming why there is none.
 	 *
-	 * @spec openspec/changes/receivables-payment-links/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-12-26-receivables-payment-links/tasks.md#task-1.2
 	 */
 	public function createPayment(array $payload): MolliePaymentResult {
 		if ($this->commandAvailable() === false) {
@@ -128,7 +128,7 @@ class IntegriqPaymentAdapter implements MolliePaymentAdapterInterface {
 	 *
 	 * @return bool True when integriq or its command is absent.
 	 *
-	 * @spec openspec/changes/receivables-payment-links/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-12-26-receivables-payment-links/tasks.md#task-1.2
 	 */
 	public function isDormant(): bool {
 		return $this->commandAvailable() === false;
@@ -150,7 +150,7 @@ class IntegriqPaymentAdapter implements MolliePaymentAdapterInterface {
 	 *
 	 * @return Event The command.
 	 *
-	 * @spec openspec/changes/receivables-payment-links/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-12-26-receivables-payment-links/tasks.md#task-1.2
 	 */
 	private function commandFor(array $payload): Event {
 		$amount = [];
@@ -211,7 +211,7 @@ class IntegriqPaymentAdapter implements MolliePaymentAdapterInterface {
 	 *
 	 * @return MolliePaymentResult The result.
 	 *
-	 * @spec openspec/changes/receivables-payment-links/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-12-26-receivables-payment-links/tasks.md#task-1.2
 	 */
 	private function resultOf(Event $event): MolliePaymentResult {
 		if (method_exists($event, 'isHandled') === false || $event->isHandled() !== true) {

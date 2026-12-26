@@ -32,6 +32,8 @@ use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Shillinq\Util\ObjectRows;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Run the job over a fake store: which lots raise which alerts, how existing
@@ -41,6 +43,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @covers \OCA\Shillinq\BackgroundJob\LotExpiryAlertJob
  * @uses   \OCA\Shillinq\BackgroundJob\Support\RunsJobAsSystem
  */
+#[UsesClass(ObjectRows::class)]
 class LotExpiryAlertJobRunTest extends TestCase {
 
 	/**

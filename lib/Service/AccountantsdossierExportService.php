@@ -102,6 +102,24 @@ use ZipArchive;
 class AccountantsdossierExportService implements AccountantsdossierExportServiceInterface {
 
 	/**
+	 * The bundle's attachments in ZIP order: bundle key => [folder, file prefix].
+	 * A null prefix is one document, written only when present; otherwise a
+	 * record set of numbered files.
+	 *
+	 * @var array<string, array{0: string, 1: string|null}>
+	 */
+	private const ATTACHMENTS = [
+		'auditProtocol' => ['controleprotocol', null],
+		'toleranceMatrix' => ['tolerance-matrix', 'row'],
+		'materialiteit' => ['materialiteit', 'row'],
+		'auditSamples' => ['audit-samples', 'sample'],
+		'auditFindings' => ['audit-findings', 'finding'],
+		'verklaringDraft' => ['verklaring-draft', null],
+		'sisaAssurance' => ['sisa-assurance', 'row'],
+	];
+
+
+	/**
 	 * Schema slug for the parent Controleprotocol (REQ-001).
 	 *
 	 * @var string
@@ -554,70 +572,46 @@ class AccountantsdossierExportService implements AccountantsdossierExportService
 		array $envelope,
 		array $bundle,
 	): string {
-		$packageId   = $envelope['packageId'];
-		$manifest    = $envelope['manifest'];
-		$ledger      = $envelope['ledger'];
-		$summaryHtml = $envelope['summaryHtml'];
-		$zipPath = sys_get_temp_dir() . DIRECTORY_SEPARATOR . $packageId . '.zip';
+		$zipPath = sys_get_temp_dir() . DIRECTORY_SEPARATOR . $envelope['packageId'] . '.zip';
 		$zip = new ZipArchive();
 		$opened = $zip->open($zipPath, (ZipArchive::CREATE | ZipArchive::OVERWRITE));
 		if ($opened !== true) {
 			throw new RuntimeException('Failed to open accountantsdossier ZIP: ' . ((string)$opened));
 		}
 
-		$root = $packageId . '/';
-		$zip->addFromString($root . 'manifest.json', $this->canonicalJson(payload: $manifest));
-		$zip->addFromString($root . 'ledger.json', $this->canonicalJson(payload: $ledger));
-		$zip->addFromString($root . 'summary.pdf.html', $summaryHtml);
+		$root = $envelope['packageId'] . '/';
+		$zip->addFromString($root . 'manifest.json', $this->canonicalJson(payload: $envelope['manifest']));
+		$zip->addFromString($root . 'ledger.json', $this->canonicalJson(payload: $envelope['ledger']));
+		$zip->addFromString($root . 'summary.pdf.html', $envelope['summaryHtml']);
+		$this->writeAttachments(zip: $zip, bundle: $bundle + ['root' => $root]);
 
-		if ($bundle['auditProtocol'] !== null) {
-			$zip->addFromString(
-				$root . 'attachments/controleprotocol/controleprotocol.json',
-				$this->canonicalJson(payload: $bundle['auditProtocol'])
-			);
-		}
-
-		$this->writeRecordSet(
-			zip: $zip,
-			target: ['folder' => $root . 'attachments/tolerance-matrix', 'prefix' => 'row'],
-			records: $bundle['toleranceMatrix']
-		);
-		$this->writeRecordSet(
-			zip: $zip,
-			target: ['folder' => $root . 'attachments/materialiteit', 'prefix' => 'row'],
-			records: $bundle['materialiteit']
-		);
-		$this->writeRecordSet(
-			zip: $zip,
-			target: ['folder' => $root . 'attachments/audit-samples', 'prefix' => 'sample'],
-			records: $bundle['auditSamples']
-		);
-		$this->writeRecordSet(
-			zip: $zip,
-			target: ['folder' => $root . 'attachments/audit-findings', 'prefix' => 'finding'],
-			records: $bundle['auditFindings']
-		);
-
-		if ($bundle['verklaringDraft'] !== null) {
-			$zip->addFromString(
-				$root . 'attachments/verklaring-draft/verklaring-draft.json',
-				$this->canonicalJson(payload: $bundle['verklaringDraft'])
-			);
-		}
-
-		$this->writeRecordSet(
-			zip: $zip,
-			target: ['folder' => $root . 'attachments/sisa-assurance', 'prefix' => 'row'],
-			records: $bundle['sisaAssurance']
-		);
-
-		$closed = $zip->close();
-		if ($closed === false) {
+		if ($zip->close() === false) {
 			throw new RuntimeException('Failed to close accountantsdossier ZIP');
 		}
 
 		return $zipPath;
 	}//end writeZip()
+
+	/**
+	 * Write the bundle's attachments, in ATTACHMENTS order: a single document as
+	 * `<folder>/<folder>.json` when present, a record set as numbered files.
+	 *
+	 * @param ZipArchive          $zip    The ZIP archive being written.
+	 * @param array<string,mixed> $bundle The collected bundle, with the package 'root'.
+	 *
+	 * @return void
+	 */
+	private function writeAttachments(ZipArchive $zip, array $bundle): void {
+		foreach (self::ATTACHMENTS as $key => [$folder, $prefix]) {
+			$path = $bundle['root'] . 'attachments/' . $folder;
+			if ($prefix !== null) {
+				$this->writeRecordSet(zip: $zip, target: ['folder' => $path, 'prefix' => $prefix], records: $bundle[$key]);
+			} elseif ($bundle[$key] !== null) {
+				$zip->addFromString($path . '/' . $folder . '.json', $this->canonicalJson(payload: $bundle[$key]));
+			}
+		}
+
+	}//end writeAttachments()
 
 	/**
 	 * Write a per-schema record set as numbered JSON files inside the ZIP.

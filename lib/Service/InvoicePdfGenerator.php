@@ -416,7 +416,7 @@ class InvoicePdfGenerator implements InvoicePdfGeneratorInterface {
 	 *
 	 * @return array{text: string, annotation: string|null}
 	 *
-	 * @spec openspec/changes/receivables-payment-links/tasks.md#task-3.2
+	 * @spec openspec/changes/archive/2026-12-26-receivables-payment-links/tasks.md#task-3.2
 	 */
 	private function payLinkPdf(array $invoice, int $lineCount): array {
 		$url = null;
@@ -490,6 +490,40 @@ class InvoicePdfGenerator implements InvoicePdfGeneratorInterface {
 	}//end pdfEscape()
 
 	/**
+	 * The invoice HTML document; placeholders are filled by renderHtml().
+	 */
+	private const HTML_TEMPLATE = '<!doctype html><html lang="nl"><head><meta charset="utf-8">'
+		. '<title>Factuur %s</title>'
+		. '<style>body{font-family:Helvetica,Arial,sans-serif;color:#222;font-size:11pt;margin:24px;}'
+		. 'h1{font-size:20pt;margin:0 0 12px;}'
+		. 'table{border-collapse:collapse;width:100%%;margin:12px 0;}'
+		. 'th,td{padding:6px 8px;border-bottom:1px solid #ddd;text-align:left;vertical-align:top;}'
+		. 'th{background:#f4f4f4;}'
+		. '.num{text-align:right;}'
+		. '.totals{margin-top:24px;}'
+		. '.party{display:inline-block;width:48%%;vertical-align:top;}'
+		. '.footer{margin-top:32px;color:#666;font-size:9pt;}'
+		. '</style></head><body>'
+		. '<h1>Factuur %s</h1>'
+		. '<div class="party"><strong>%s</strong><br>%s<br>BTW: %s<br>IBAN: %s</div>'
+		. '<div class="party"><strong>Klant:</strong> %s<br>BTW: %s</div>'
+		. '<p>Factuurdatum: %s &nbsp; Vervaldatum: %s</p>'
+		. '<table><thead><tr><th>#</th><th>Omschrijving</th><th class="num">Aantal</th>'
+		. '<th class="num">Tarief</th><th class="num">Bedrag</th><th class="num">BTW</th></tr></thead>'
+		. '<tbody>%s</tbody></table>'
+		. '<table class="totals"><thead><tr><th>BTW-tarief</th><th class="num">Netto</th>'
+		. '<th class="num">BTW</th><th class="num">Bruto</th></tr></thead><tbody>%s</tbody></table>'
+		. '<p><strong>Totaal netto:</strong> € %s &nbsp; '
+		. '<strong>BTW:</strong> € %s &nbsp; '
+		. '<strong>Te betalen:</strong> € %s</p>'
+		. '<p>Betalingscondities: %s</p>'
+		. '%s'
+		. '<p>%s</p>'
+		. '%s'
+		. '<div class="footer">Gegenereerd op %s — Shillinq invoice-from-time-and-expense</div>'
+		. '</body></html>';
+
+	/**
 	 * Build the HTML document with header, line table, totals, payment terms, footer.
 	 *
 	 * @param array<string,mixed> $invoice Invoice.
@@ -501,63 +535,11 @@ class InvoicePdfGenerator implements InvoicePdfGeneratorInterface {
 		$lines = $parts['lines'];
 		$creditor = $parts['creditor'];
 		$recipient = $parts['recipient'];
-		$rows = '';
-		foreach ($lines as $line) {
-			$row = $this->normaliseLine(line: $line);
-			$rows .= sprintf(
-				'<tr><td>%d</td><td>%s</td><td class="num">%s</td><td class="num">€ %s</td><td class="num">€ %s</td><td class="num">%s%%</td></tr>',
-				$row['number'],
-				htmlspecialchars($row['description'], ENT_QUOTES),
-				$this->fmt(value: $row['quantity']),
-				$this->fmtMoney(value: $row['price']),
-				$this->fmtMoney(value: $row['amount']),
-				$this->fmt(value: $row['vatRate'])
-			);
-		}
-
-		$summary = $invoice['summary'] ?? [];
-		$breakdown = '';
-		foreach (($summary['breakdown'] ?? []) as $group) {
-			$breakdown .= sprintf(
-				'<tr><td>BTW %s%%</td><td class="num">€ %s</td><td class="num">€ %s</td><td class="num">€ %s</td></tr>',
-				$this->fmt(value: (float)$group['rate']),
-				$this->fmtMoney(value: (float)$group['net']),
-				$this->fmtMoney(value: (float)$group['vat']),
-				$this->fmtMoney(value: (float)$group['gross'])
-			);
-		}
+		$rows = $this->lineRowsHtml(lines: $lines);
+		$breakdown = $this->breakdownRowsHtml(summary: ($invoice['summary'] ?? []));
 
 		return sprintf(
-			'<!doctype html><html lang="nl"><head><meta charset="utf-8">'
-			. '<title>Factuur %s</title>'
-			. '<style>body{font-family:Helvetica,Arial,sans-serif;color:#222;font-size:11pt;margin:24px;}'
-			. 'h1{font-size:20pt;margin:0 0 12px;}'
-			. 'table{border-collapse:collapse;width:100%%;margin:12px 0;}'
-			. 'th,td{padding:6px 8px;border-bottom:1px solid #ddd;text-align:left;vertical-align:top;}'
-			. 'th{background:#f4f4f4;}'
-			. '.num{text-align:right;}'
-			. '.totals{margin-top:24px;}'
-			. '.party{display:inline-block;width:48%%;vertical-align:top;}'
-			. '.footer{margin-top:32px;color:#666;font-size:9pt;}'
-			. '</style></head><body>'
-			. '<h1>Factuur %s</h1>'
-			. '<div class="party"><strong>%s</strong><br>%s<br>BTW: %s<br>IBAN: %s</div>'
-			. '<div class="party"><strong>Klant:</strong> %s<br>BTW: %s</div>'
-			. '<p>Factuurdatum: %s &nbsp; Vervaldatum: %s</p>'
-			. '<table><thead><tr><th>#</th><th>Omschrijving</th><th class="num">Aantal</th>'
-			. '<th class="num">Tarief</th><th class="num">Bedrag</th><th class="num">BTW</th></tr></thead>'
-			. '<tbody>%s</tbody></table>'
-			. '<table class="totals"><thead><tr><th>BTW-tarief</th><th class="num">Netto</th>'
-			. '<th class="num">BTW</th><th class="num">Bruto</th></tr></thead><tbody>%s</tbody></table>'
-			. '<p><strong>Totaal netto:</strong> € %s &nbsp; '
-			. '<strong>BTW:</strong> € %s &nbsp; '
-			. '<strong>Te betalen:</strong> € %s</p>'
-			. '<p>Betalingscondities: %s</p>'
-			. '%s'
-			. '<p>%s</p>'
-			. '%s'
-			. '<div class="footer">Gegenereerd op %s — Shillinq invoice-from-time-and-expense</div>'
-			. '</body></html>',
+			self::HTML_TEMPLATE,
 			htmlspecialchars((string)($invoice['invoiceNumber'] ?? ''), ENT_QUOTES),
 			htmlspecialchars((string)($invoice['invoiceNumber'] ?? ''), ENT_QUOTES),
 			htmlspecialchars((string)($creditor['legalName'] ?? 'Shillinq Operator'), ENT_QUOTES),
@@ -581,6 +563,55 @@ class InvoicePdfGenerator implements InvoicePdfGeneratorInterface {
 		);
 
 	}//end renderHtml()
+
+	/**
+	 * The invoice line table rows.
+	 *
+	 * @param array<int,mixed> $lines Raw invoice lines.
+	 *
+	 * @return string The `<tr>` rows.
+	 */
+	private function lineRowsHtml(array $lines): string {
+		$rows = '';
+		foreach ($lines as $line) {
+			$row = $this->normaliseLine(line: $line);
+			$rows .= sprintf(
+				'<tr><td>%d</td><td>%s</td><td class="num">%s</td><td class="num">€ %s</td><td class="num">€ %s</td><td class="num">%s%%</td></tr>',
+				$row['number'],
+				htmlspecialchars($row['description'], ENT_QUOTES),
+				$this->fmt(value: $row['quantity']),
+				$this->fmtMoney(value: $row['price']),
+				$this->fmtMoney(value: $row['amount']),
+				$this->fmt(value: $row['vatRate'])
+			);
+		}
+
+		return $rows;
+
+	}//end lineRowsHtml()
+
+	/**
+	 * The VAT breakdown table rows.
+	 *
+	 * @param array<string,mixed> $summary Invoice summary.
+	 *
+	 * @return string The `<tr>` rows.
+	 */
+	private function breakdownRowsHtml(array $summary): string {
+		$breakdown = '';
+		foreach (($summary['breakdown'] ?? []) as $group) {
+			$breakdown .= sprintf(
+				'<tr><td>BTW %s%%</td><td class="num">€ %s</td><td class="num">€ %s</td><td class="num">€ %s</td></tr>',
+				$this->fmt(value: (float)$group['rate']),
+				$this->fmtMoney(value: (float)$group['net']),
+				$this->fmtMoney(value: (float)$group['vat']),
+				$this->fmtMoney(value: (float)$group['gross'])
+			);
+		}
+
+		return $breakdown;
+
+	}//end breakdownRowsHtml()
 
 	/**
 	 * The reverse-charge notice with the buyer's VAT number, or '' when no
@@ -615,7 +646,7 @@ class InvoicePdfGenerator implements InvoicePdfGeneratorInterface {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/receivables-payment-links/tasks.md#task-3.2
+	 * @spec openspec/changes/archive/2026-12-26-receivables-payment-links/tasks.md#task-3.2
 	 */
 	private function payLinkHtml(array $invoice): string {
 		$url = null;

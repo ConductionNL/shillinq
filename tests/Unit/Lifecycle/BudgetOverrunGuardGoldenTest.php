@@ -41,7 +41,7 @@ final class BudgetOverrunGuardGoldenTest extends TestCase {
 
 	public function testDecisionsMatchGolden(): void {
 		$records = [
-			'Taakveld' => [['taskFieldCode' => '1.2', 'revenue' => 0.0, 'expenses' => 500.0], 'junk'],
+			'BudgetTaakveld' => [['taskFieldCode' => '1.2', 'revenue' => 0.0, 'expenses' => 500.0], 'junk'],
 			'Begrotingswijziging' => [['status' => 'determined', 'movements' => [['taskFieldCode' => '1.2', 'lasten_delta' => 100.0]]]],
 			'GLLine' => [['amount' => '199.995'], ['amount' => 200], 'junk', []],
 		];

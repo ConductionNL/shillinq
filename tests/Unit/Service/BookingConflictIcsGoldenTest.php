@@ -42,6 +42,8 @@ use Psr\Log\AbstractLogger;
 use RuntimeException;
 use Stringable;
 use Throwable;
+use OCA\Shillinq\Util\ObjectRows;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Conflict detection and ICS golden tests.
@@ -52,6 +54,7 @@ use Throwable;
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
+#[UsesClass(ObjectRows::class)]
 final class BookingConflictIcsGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/fixtures/booking-conflict-ics-golden.json';
