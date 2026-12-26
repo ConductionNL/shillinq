@@ -57,6 +57,7 @@ use DomainException;
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Shillinq\Support\Cents::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Shillinq\Support\RegisterWrite::class)]
 #[UsesClass(\OCA\Shillinq\Service\Ledger\Booking\ExpenseClaimBooking::class)]
+#[UsesClass(\OCA\Shillinq\Service\Ledger\Booking\BookedPosting::class)]
 #[UsesClass(\OCA\Shillinq\Service\Ledger\Booking\BookingConfiguration::class)]
 #[UsesClass(\OCA\Shillinq\Service\Ledger\Booking\BookingJournal::class)]
 #[UsesClass(\OCA\Shillinq\Service\Ledger\Booking\AccountLedgers::class)]
