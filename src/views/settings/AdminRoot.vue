@@ -209,10 +209,18 @@ export default {
 
 					hint: 'The folder on the server holding the OECD XML schemas you downloaded (oecd-cbc-v2.0 and oecd-gir-2025-01). Country-by-country and minimum tax files are refused until it holds them.',
 				},
-				this.reportingYearField,
-				this.paymentTermField,
-				this.sandboxPaymentsField,
+				...this.generalFields,
 			]
+		},
+
+		/**
+		 * The reporting year, the default payment term and the sandbox switch.
+		 *
+		 * @return {Array<object>}
+		 * @spec openspec/changes/reporting-year-from-config/specs/iv3-export/spec.md
+		 */
+		generalFields() {
+			return [this.reportingYearField, this.paymentTermField, this.sandboxPaymentsField]
 		},
 
 		/**

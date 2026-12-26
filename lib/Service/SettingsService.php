@@ -216,17 +216,7 @@ class SettingsService implements SettingsServiceInterface {
 	 */
 	public function updateSettings(array $data): array {
 		// Checked before anything is written, so a refused save stores nothing.
-		if (isset($data[self::PORTAL_REDIRECT_KEY]) === true) {
-			$this->assertPortalRedirect(value: (string)$data[self::PORTAL_REDIRECT_KEY]);
-		}
-
-		if (isset($data[OecdXsdFolders::CONFIG_KEY]) === true) {
-			$this->assertSchemaFolder(value: (string)$data[OecdXsdFolders::CONFIG_KEY]);
-		}
-
-		if (isset($data[self::FISCAL_YEAR_KEY]) === true) {
-			$this->assertReportingYear(value: (string)$data[self::FISCAL_YEAR_KEY]);
-		}
+		$this->assertValidValues(data: $data);
 
 		$data = $this->normalisedValues(data: $data);
 
@@ -238,6 +228,29 @@ class SettingsService implements SettingsServiceInterface {
 
 		return $this->getSettings();
 	}//end updateSettings()
+
+	/**
+	 * Refuse a submitted portal address, schema folder or reporting year that is not acceptable.
+	 *
+	 * @param array<string,mixed> $data The submitted settings.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When one of those values is refused.
+	 */
+	private function assertValidValues(array $data): void {
+		if (isset($data[self::PORTAL_REDIRECT_KEY]) === true) {
+			$this->assertPortalRedirect(value: (string)$data[self::PORTAL_REDIRECT_KEY]);
+		}
+
+		if (isset($data[OecdXsdFolders::CONFIG_KEY]) === true) {
+			$this->assertSchemaFolder(value: (string)$data[OecdXsdFolders::CONFIG_KEY]);
+		}
+
+		if (isset($data[self::FISCAL_YEAR_KEY]) === true) {
+			$this->assertReportingYear(value: (string)$data[self::FISCAL_YEAR_KEY]);
+		}
+	}//end assertValidValues()
 
 	/**
 	 * Refuse a reporting year that is not four digits; empty means the calendar year.

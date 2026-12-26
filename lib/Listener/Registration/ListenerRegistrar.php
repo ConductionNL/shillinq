@@ -102,6 +102,30 @@ final class ListenerRegistrar {
 	use FilteredObjectListenerTrait;
 
 	/**
+	 * Register the listeners that put initial state on shillinq's own page.
+	 *
+	 * Walkthrough preferences the shell reads (filinq#2644), the reporting year
+	 * that `@config.fiscalYear` filters read (shillinq#4327) and, on an
+	 * administrator's page, the setup status the shell would request (opencatalogi#3154).
+	 *
+	 * @param IRegistrationContext $context The registration context.
+	 *
+	 * @return void
+	 *
+	 * @spec exclude Structural composition root, no functional requirement.
+	 */
+	private static function registerPageStateListeners(IRegistrationContext $context): void {
+		$listeners = [
+			WalkthroughStateListener::class,
+			ReportingYearStateListener::class,
+			SetupStatusStateListener::class,
+		];
+		foreach ($listeners as $listener) {
+			$context->registerEventListener(event: BeforeTemplateRenderedEvent::class, listener: $listener);
+		}
+	}//end registerPageStateListeners()
+
+	/**
 	 * Register the listeners Nextcloud dispatches lazily.
 	 *
 	 * @param IRegistrationContext $context The registration context
@@ -371,21 +395,7 @@ final class ListenerRegistrar {
 
 		(new ReportingRegistration())->register(context: $context);
 
-		// Speed: the page carries the walkthrough preferences the shell reads (filinq#2644).
-		$context->registerEventListener(
-			event: BeforeTemplateRenderedEvent::class,
-			listener: WalkthroughStateListener::class
-		);
-		// The page carries `config.fiscalYear`, which `@config.fiscalYear` filters read (shillinq#4327).
-		$context->registerEventListener(
-			event: BeforeTemplateRenderedEvent::class,
-			listener: ReportingYearStateListener::class
-		);
-		// Speed: an administrator's page carries the setup status the shell would request (opencatalogi#3154).
-		$context->registerEventListener(
-			event: BeforeTemplateRenderedEvent::class,
-			listener: SetupStatusStateListener::class
-		);
+		self::registerPageStateListeners(context: $context);
 
 		(new FieldRequirementRegistration())->register(context: $context);
 
