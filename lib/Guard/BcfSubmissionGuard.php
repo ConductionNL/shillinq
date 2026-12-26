@@ -33,7 +33,11 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Guard;
 
 /**
- * Guards BcfClaim `submit` and `submitApproved` (REQ-BCF-009). A claim at or below
+ * The approval-threshold rule for a BcfClaim (REQ-BCF-009). The lifecycle names
+ * BcfClaimGuard::canSubmit on `submit` and `submitApproved`, because the
+ * bookkeeping-bcf-vat-compensation fragment defines BcfClaim's `submit` too and
+ * its guard wins the fragment merge; BcfClaimGuard applies this same rule to the
+ * total it recomputes from the ledger. A claim at or below
  * its `approvalThreshold`, or without one, submits from draft. Above the
  * threshold it submits only once a controller approved it: the claim is in
  * the `approved` state and the `approvedAmount` the server recorded on

@@ -843,7 +843,7 @@
       "BcfClaim": {
         "slug": "BcfClaim",
         "icon": "CashRefund",
-        "version": "0.2.0",
+        "version": "0.3.0",
         "title": "BCF-claim",
         "description": "BTW-Compensatiefonds claim per quarter for municipalities. Aggregates compensable VAT across BbvAccountMapping entries, tracks draft → submitted → accepted → settled lifecycle, and submits via the digikoppeling-bcf OpenConnector source.",
         "x-schema-org": "schema:GovernmentService",
@@ -1004,7 +1004,7 @@
               "to": "submitted",
               "label": "Indienen via DigiKoppeling",
               "description": "Operator submits the claim. At or below approvalThreshold, or without one, from draft; above it only after approval (submitApproved).",
-              "requires": "OCA\\Shillinq\\Guard\\BcfSubmissionGuard::requireApproval"
+              "requires": "OCA\\Shillinq\\Lifecycle\\BcfClaimGuard::canSubmit"
             },
             "approve": {
               "from": "draft",
@@ -1023,7 +1023,7 @@
               "to": "submitted",
               "label": "Indienen via DigiKoppeling",
               "description": "Operator submits an approved claim; refused when totalClaimAmount no longer equals approvedAmount.",
-              "requires": "OCA\\Shillinq\\Guard\\BcfSubmissionGuard::requireApproval"
+              "requires": "OCA\\Shillinq\\Lifecycle\\BcfClaimGuard::canSubmit"
             },
             "reopen": {
               "from": "approved",

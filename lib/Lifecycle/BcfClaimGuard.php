@@ -43,6 +43,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Lifecycle;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\Shillinq\Guard\ApprovalThreshold;
 use OCA\Shillinq\Kernel\Contracts\BcfClaimServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\BcfCompensationCalculatorInterface;
 use OCA\Shillinq\Support\RegisterSlug;
@@ -79,7 +80,9 @@ class BcfClaimGuard {
 	}//end __construct()
 
 	/**
-	 * Returns true iff the claim is non-empty and its quarter is closed (REQ-BCF-003).
+	 * Returns true iff the claim is non-empty and its quarter is closed (REQ-BCF-003),
+	 * and, above its approvalThreshold, approved for exactly the recomputed total
+	 * (REQ-BCF-009).
 	 *
 	 * The compensable total is recomputed from the GL for the claim's
 	 * administration + quarter (never trusted from the client object), and the
@@ -133,9 +136,18 @@ class BcfClaimGuard {
 			claimQuarter: $claimQuarter
 		);
 
-		return $this->calculator->canSubmit(
+		$submittable = $this->calculator->canSubmit(
 			compensableTotal: $computed['totalCompensableAmount'],
 			quarterClosed: $this->isQuarterClosed(administrationId: $administrationId, claimQuarter: $claimQuarter)
+		);
+		if ($submittable === false) {
+			return false;
+		}
+
+		// Above approvalThreshold only once approved for exactly the recomputed total (REQ-BCF-009).
+		return (new ApprovalThreshold())->allows(
+			subject: array_merge($claim, ['totalClaimAmount' => $computed['totalCompensableAmount']]),
+			amountField: 'totalClaimAmount'
 		);
 
 	}//end claimSubmittable()
