@@ -135,6 +135,7 @@ Het systeem MOET periodiek (per maand, kwartaal of jaareinde, configureerbaar) a
 Schema.org annotation: `schema:Thing` (match-record).
 
 #### Scenario: Perfecte match (delta = €0)
+@e2e exclude covered by tests/Unit/Service/IntercompanyMatchingCalculatorTest.php::testMismatchCents and tests/Unit/Service/IntercompanyMatchingCalculatorTest.php::testMatchStatusPerfect (phpunit)
 @e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** periode januari-2025, IC-relatie "Werk BV → Holding BV sales-of-services" met aan Werk BV-zijde 3 verkoopfacturen totaal €100.000 en aan Holding BV-zijde 3 inkoopfacturen totaal €100.000
@@ -142,7 +143,7 @@ Schema.org annotation: `schema:Thing` (match-record).
 - **THEN** het systeem aggregeert beide kanten, detecteert perfecte match (delta = €0), maakt een `IntercompanyMatch` met status **perfect-match** aan, en markeert alle 6 transacties als gematched.
 
 #### Scenario: Mismatch binnen tolerantie
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude covered by tests/Unit/Service/IntercompanyMatchingCalculatorTest.php::testMismatchCents, tests/Unit/Service/IntercompanyMatchingCalculatorTest.php::testMismatchPercentage and tests/Unit/Service/IntercompanyMatchingCalculatorTest.php::testMatchStatusToleranceFlag (phpunit)
 
 - **GIVEN** dezelfde periode maar Holding BV heeft slechts €75.000 ingeboekt (€25.000 nog niet door vakantie-achterstand)
 - **WHEN** matching loopt
@@ -273,7 +274,7 @@ Het systeem MOET voor elke geslaagde match (perfecte match of binnen-tolerantie)
 Schema.org annotation: `schema:Thing` (journal-entry).
 
 #### Scenario: Omzet-eliminatie
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude covered by tests/Unit/Service/IntercompanyMatchingCalculatorTest.php::testBuildEliminationLinesBalanced (phpunit)
 
 - **GIVEN** match Werk BV-omzet €100.000 ↔ Holding BV-inkopen €100.000, beide high-confidence
 - **WHEN** eliminatie wordt gegenereerd
@@ -360,14 +361,14 @@ The system SHALL satisfy this requirement: Multi-currency intercompany matching.
 Het systeem MOET intercompany-transacties tussen entiteiten met verschillende functionele valuta correct matchen door beide zijden naar gemeenschappelijke rapportage-valuta te converteren, en translatie-verschillen als CTA (niet als P&L-verschil) boeken.
 
 #### Scenario: EUR-USD matching op transactie-datum-koers
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude covered by tests/Unit/Service/IntercompanyMatchingCalculatorTest.php::testSumSideCentsAppliesFxRate and tests/Unit/Service/IntercompanyMatchingCalculatorTest.php::testDefaultCauseClassification (phpunit)
 
 - **GIVEN** Werk BV (EUR) heeft €100.000 verkocht aan US-Dochter (USD); US-Dochter heeft USD 108.500 ingeboekt
 - **WHEN** matching loopt met EUR als rapportage-valuta en transactie-datum-koers USD/EUR = 0,921
 - **THEN** het systeem vertaalt USD 108.500 naar EUR (€99.928), vergelijkt met €100.000, mismatchAmount €72 wordt geclassificeerd als **fx-translation** (te klein voor transfer-pricing), en geboekt naar CTA-restpost.
 
 #### Scenario: Balansdatum-koers-update
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude covered by tests/Unit/Service/IntercompanyMatchingCalculatorTest.php::testConvert and tests/Unit/Service/IntercompanyMatchingCalculatorTest.php::testDefaultCauseClassification (phpunit)
 
 - **GIVEN** intercompany-saldo op balansdatum: Werk BV heeft EUR-vordering €25.000 op US-Dochter, US-Dochter heeft USD-schuld geboekt USD 27.100 (oude koers)
 - **WHEN** matching op balansdatum loopt met slotkoers USD/EUR = 0,925
