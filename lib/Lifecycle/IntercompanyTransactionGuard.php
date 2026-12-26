@@ -42,7 +42,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Lifecycle;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Support\ReadsRegisterSlug;
 use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
@@ -60,6 +60,8 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/bookkeeping-treasury-ihb/spec.md
  */
 class IntercompanyTransactionGuard {
+
+	use ReadsRegisterSlug;
 	/**
 	 * OECD arm's-length warning threshold added to a comparable market rate.
 	 *
@@ -129,7 +131,7 @@ class IntercompanyTransactionGuard {
 		$fromAdmin = (string)($object['fromAdministrationId'] ?? '');
 		$toAdmin = (string)($object['toAdministrationId'] ?? '');
 
-		if ($postingDate === '' || $fromAdmin === '' || $toAdmin === '') {
+		if (in_array('', [$postingDate, $fromAdmin, $toAdmin], true) === true) {
 			$this->logger->warning(
 				'IntercompanyTransactionGuard: missing posting date or administration — denying post (fail-closed)',
 				['transactionId' => $transactionId]
@@ -283,13 +285,4 @@ class IntercompanyTransactionGuard {
 
 		return null;
 	}//end resolveTransaction()
-
-	/**
-	 * Resolve the configured OpenRegister register slug, defaulting to 'shillinq'.
-	 *
-	 * @return string The register slug.
-	 */
-	private function getRegisterSlug(): string {
-		return RegisterSlug::fromConfig(config: $this->appConfig);
-	}//end getRegisterSlug()
 }//end class

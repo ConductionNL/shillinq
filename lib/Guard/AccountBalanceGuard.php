@@ -28,10 +28,11 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Guard;
 
 use OCA\Shillinq\Support\Cents;
-use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Support\ReadsRegisterSlug;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\Shillinq\Util\ObjectRows;
 
 /**
  * Guards Account lifecycle transitions + closing-account uniqueness.
@@ -43,6 +44,8 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
  * @spec openspec/specs/bookkeeping-chart-of-accounts/spec.md
  */
 class AccountBalanceGuard {
+
+	use ReadsRegisterSlug;
 	/**
 	 * Page size for the GLLine lookup (stays under findAll()'s default limit, L1).
 	 *
@@ -63,19 +66,6 @@ class AccountBalanceGuard {
 		private readonly ObjectServiceInterface $objectService,
 	) {
 	}//end __construct()
-
-	/**
-	 * Return the configured register slug, falling back to 'shillinq' if unset.
-	 *
-	 * C3: single source of truth — mirrors DeepLinkRegistrationListener and
-	 * SettingsService::getRegisterSlug() so all writes and reads use the same
-	 * register even when the admin reconfigures the slug.
-	 *
-	 * @return string
-	 */
-	private function getRegisterSlug(): string {
-		return RegisterSlug::fromConfig(config: $this->appConfig);
-	}//end getRegisterSlug()
 
 	/**
 	 * Precondition for `archive*` transitions: the account's running balance
@@ -311,17 +301,6 @@ class AccountBalanceGuard {
 	 *                              row carries no serialisable payload.
 	 */
 	private function asArray(mixed $row): array {
-		if (is_array($row) === true) {
-			return $row;
-		}
-
-		if ($row instanceof \JsonSerializable) {
-			$serialized = $row->jsonSerialize();
-			if (is_array($serialized) === true) {
-				return $serialized;
-			}
-		}
-
-		return [];
+		return (ObjectRows::payload($row) ?? []);
 	}//end asArray()
 }//end class

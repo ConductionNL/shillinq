@@ -1,0 +1,5 @@
+{
+    "change": "client-invoice-description",
+    "tracking_issue": "ConductionNL/portaliq#5245",
+    "feature_branch": "feature/5245/client-invoice-description"
+}

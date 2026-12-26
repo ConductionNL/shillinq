@@ -31,6 +31,8 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\Shillinq\Util\ObjectRows;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Pins the branches the main PeriodCloseGuard suite leaves open
@@ -40,6 +42,7 @@ use RuntimeException;
  */
 #[CoversClass(PeriodCloseGuard::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
+#[UsesClass(ObjectRows::class)]
 final class PeriodCloseGuardGapsTest extends TestCase {
 
 	/**

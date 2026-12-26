@@ -48,7 +48,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Guard;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Support\ReadsRegisterSlug;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use OCA\Shillinq\Support\Cents;
@@ -70,6 +70,8 @@ use OCA\Shillinq\Support\Cents;
  *     verification of each branch.
  */
 class StatementVerifyGuard {
+
+	use ReadsRegisterSlug;
 	/**
 	 * Page size for the paged lookups (stays under OR's default page limit).
 	 *
@@ -101,17 +103,6 @@ class StatementVerifyGuard {
 		private readonly ObjectServiceInterface $objectService,
 	) {
 	}//end __construct()
-
-	/**
-	 * Return the configured register slug, falling back to 'shillinq' if
-	 * unset. Mirrors SettingsService::getRegisterSlug() so every guard reads
-	 * the same register.
-	 *
-	 * @return string The register slug.
-	 */
-	private function getRegisterSlug(): string {
-		return RegisterSlug::fromConfig(config: $this->appConfig);
-	}//end getRegisterSlug()
 
 	/**
 	 * Verify the statement closing balance against the expected GL balance

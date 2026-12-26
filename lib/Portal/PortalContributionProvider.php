@@ -671,11 +671,43 @@ class PortalContributionProvider {
 		$manifest = self::CUSTOMER_MANIFEST;
 
 		$manifest['label'] = 'Invoices';
-		$manifest['collections'] = $this->invoiceCollections(collections: $manifest['collections'], scoped: [$this, 'clientScoped']);
+		$manifest['collections'] = array_map(
+			[$this, 'withDescription'],
+			$this->invoiceCollections(collections: $manifest['collections'], scoped: [$this, 'clientScoped'])
+		);
 		$manifest['actions'] = [];
 
 		return $manifest;
 	}//end clientManifest()
+
+	/**
+	 * A client's invoice list says what each invoice is for: `invoiceNote`
+	 * as the Description column after the due date (board conduction/PtInvoices).
+	 *
+	 * @param array<string, mixed> $collection A client collection.
+	 *
+	 * @return array<string, mixed> The collection, with the description for sales invoices.
+	 *
+	 * @spec openspec/changes/client-invoice-description/specs/portal-contribution/spec.md
+	 */
+	private function withDescription(array $collection): array {
+		if ($collection['id'] !== 'salesInvoices') {
+			return $collection;
+		}
+
+		$collection['fields'][] = 'invoiceNote';
+		$columns = [];
+		foreach ($collection['columns'] as $column) {
+			$columns[] = $column;
+			if ($column['field'] === 'dueDate') {
+				$columns[] = ['field' => 'invoiceNote', 'label' => 'Description', 'render' => 'text'];
+			}
+		}
+
+		$collection['columns'] = $columns;
+
+		return $collection;
+	}//end withDescription()
 
 	/**
 	 * A client collection scoped by the linked client organisation: its rows'

@@ -64,7 +64,17 @@ class ImportBatchGuard implements ImportBatchGuardInterface {
 			return false;
 		}
 
-		$scope = ($batch['scope'] ?? []);
+		return $this->hasScopeFlag(scope: ($batch['scope'] ?? []));
+	}//end canParse()
+
+	/**
+	 * Whether at least one migration scope flag is set true.
+	 *
+	 * @param mixed $scope The batch scope value.
+	 *
+	 * @return bool True when a known scope flag is true.
+	 */
+	private function hasScopeFlag(mixed $scope): bool {
 		if (is_array($scope) === false) {
 			return false;
 		}
@@ -76,7 +86,7 @@ class ImportBatchGuard implements ImportBatchGuardInterface {
 		}
 
 		return false;
-	}//end canParse()
+	}//end hasScopeFlag()
 
 	/**
 	 * Whether a posted batch may be reversed (REQ-AIM-009).

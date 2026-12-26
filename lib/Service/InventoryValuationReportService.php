@@ -56,6 +56,7 @@ use OCA\Shillinq\Kernel\Contracts\InventoryValuationReportServiceInterface;
 use OCA\Shillinq\Support\RegisterSlug;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
+use OCA\Shillinq\Util\ObjectRows;
 
 /**
  * Ledger-replay valuation reporting (as-of-date / ageing / turnover).
@@ -630,23 +631,7 @@ class InventoryValuationReportService implements InventoryValuationReportService
 	 * @return array<string,mixed>
 	 */
 	private function asArray(mixed $row): array {
-		if (is_array($row) === true) {
-			return $row;
-		}
-
-		if (is_object($row) === false) {
-			return [];
-		}
-
-		if (method_exists($row, 'jsonSerialize') === true) {
-			return $this->arrayOrEmpty(value: $row->jsonSerialize());
-		}
-
-		if (method_exists($row, 'getObject') === true) {
-			return $this->arrayOrEmpty(value: $row->getObject());
-		}
-
-		return [];
+		return (ObjectRows::payload($row) ?? []);
 	}//end asArray()
 
 	/**
@@ -657,21 +642,6 @@ class InventoryValuationReportService implements InventoryValuationReportService
 	private function moveReplay(): StockMoveReplay {
 		return new StockMoveReplay();
 	}//end moveReplay()
-
-	/**
-	 * A value when it is an array, else [].
-	 *
-	 * @param mixed $value The value.
-	 *
-	 * @return array<string,mixed>
-	 */
-	private function arrayOrEmpty(mixed $value): array {
-		if (is_array($value) === true) {
-			return $value;
-		}
-
-		return [];
-	}//end arrayOrEmpty()
 
 	/**
 	 * Resolve the OR register slug, defaulting to 'shillinq'.
