@@ -46,6 +46,7 @@ use ReflectionMethod;
  */
 #[CoversClass(SalesInvoiceBooking::class)]
 #[UsesClass(\OCA\Shillinq\Lifecycle\Action\MaterialiseGlTransactionAction::class)]
+#[UsesClass(\OCA\Shillinq\Service\Ledger\ChartRoleAccounts::class)]
 #[UsesClass(\OCA\Shillinq\Service\Ledger\Booking\AccountLedgers::class)]
 #[UsesClass(\OCA\Shillinq\Service\Ledger\Booking\BookingJournal::class)]
 #[UsesClass(\OCA\Shillinq\Service\Ledger\Booking\BookingType::class)]

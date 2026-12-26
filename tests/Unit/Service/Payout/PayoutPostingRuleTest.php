@@ -36,6 +36,8 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Shillinq\Service\PaymentRevenueAccountResolver
  * @uses   \OCA\Shillinq\Support\Cents
  * @uses   \OCA\Shillinq\Service\Ledger\ChartRoleAccounts
+ * @uses   \OCA\Shillinq\Service\Ledger\Booking\BookingConfiguration
+ * @uses   \OCA\Shillinq\Support\RegisterSlug
  *
  * @spec openspec/changes/archive/2026-11-24-receivables-provider-payouts/tasks.md#task-2.4
  */

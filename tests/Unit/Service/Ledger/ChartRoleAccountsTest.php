@@ -27,6 +27,7 @@ use OCA\Shillinq\Lifecycle\Action\MaterialiseGlTransactionAction;
 use OCA\Shillinq\Service\Ledger\ChartRoleAccounts;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -36,6 +37,8 @@ use RuntimeException;
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
 #[CoversClass(ChartRoleAccounts::class)]
+#[UsesClass(\OCA\Shillinq\Service\Ledger\Booking\BookingConfiguration::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
 final class ChartRoleAccountsTest extends TestCase {
 
 	/**

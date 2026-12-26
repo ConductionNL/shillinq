@@ -78,6 +78,7 @@ use RuntimeException;
 #[UsesClass(Cents::class)]
 #[UsesClass(RegisterSlug::class)]
 #[UsesClass(MaterialiseGlTransactionAction::class)]
+#[UsesClass(\OCA\Shillinq\Service\Ledger\ChartRoleAccounts::class)]
 final class PurchaseInvoiceJournalPostingTest extends TestCase {
 
 	/**
