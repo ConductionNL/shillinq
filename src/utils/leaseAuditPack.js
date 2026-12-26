@@ -6,6 +6,7 @@
 // caller is a member of and records it on the audit trail, so the page only
 // names the lease and its administration and lets the browser download it.
 
+import { getRequestToken } from '@nextcloud/auth'
 import { showError } from '@nextcloud/dialogs'
 import { generateUrl } from '@nextcloud/router'
 
@@ -18,7 +19,13 @@ import { generateUrl } from '@nextcloud/router'
  * @spec openspec/changes/lease-audit-pack-export/specs/bookkeeping-lease-disclosures/spec.md
  */
 export function leaseAuditPackUrl(leaseId, administrationId) {
+	// A browser navigation sends no request-token header, and the route keeps
+	// Nextcloud's CSRF check, so the token travels as a query parameter.
 	const query = new URLSearchParams({ lease_id: leaseId, administration_id: administrationId })
+	const token = getRequestToken()
+	if (token) {
+		query.set('requesttoken', token)
+	}
 	return generateUrl('/apps/shillinq/api/leases/audit-pack') + '?' + query.toString()
 }
 
