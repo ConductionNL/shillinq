@@ -33,12 +33,12 @@ final class AmlBankingRules1Test extends TestCase {
 	 *
 	 * @return array{0: bool, 1: array<int, array<int, mixed>>}
 	 */
-	private function run(string $method, array $object): array {
+	private function probe(string $method, array $object): array {
 		AmlBankingRules1Probe::$calls = [];
 		$verdict = (new \ReflectionMethod(AmlBankingRules1Probe::class, $method))->invoke(null, $object);
 
 		return [$verdict, AmlBankingRules1Probe::$calls];
-	}//end run()
+	}//end probe()
 
 	/**
 	 * Each predicate, the helper it delegates to and the threshold it passes.
@@ -75,14 +75,14 @@ final class AmlBankingRules1Test extends TestCase {
 	public function testPredicateDelegatesWithItsThreshold(string $method, string $helper, array $arguments): void {
 		$object = ['marker' => $method];
 
-		[$verdict, $calls] = $this->run($method, $object);
+		[$verdict, $calls] = $this->probe($method, $object);
 
 		$this->assertTrue($verdict);
 		$this->assertSame([[$helper, $object, ...$arguments]], $calls);
 
 		AmlBankingRules1Probe::$answer = false;
 		try {
-			[$verdict] = $this->run($method, $object);
+			[$verdict] = $this->probe($method, $object);
 		} finally {
 			AmlBankingRules1Probe::$answer = true;
 		}
@@ -99,17 +99,17 @@ final class AmlBankingRules1Test extends TestCase {
 		AmlBankingRules1Probe::$private = true;
 		AmlBankingRules1Probe::$answer = false;
 		try {
-			[$exempt, $calls] = $this->run('euCashLimitPrivateExemption', []);
+			[$exempt, $calls] = $this->probe('euCashLimitPrivateExemption', []);
 			$this->assertTrue($exempt, 'private to private is exempt even over the limit');
 			$this->assertSame([['isPrivateToPrivate', []]], $calls, 'the limit is not asked for an exempt payment');
 
 			AmlBankingRules1Probe::$private = false;
-			[$limited, $calls] = $this->run('euCashLimitPrivateExemption', ['x' => 1]);
+			[$limited, $calls] = $this->probe('euCashLimitPrivateExemption', ['x' => 1]);
 			$this->assertFalse($limited, 'a professional payment over the limit fails');
 			$this->assertSame([['isPrivateToPrivate', ['x' => 1]], ['cashWithinLimit', ['x' => 1], 10000.0]], $calls);
 
 			AmlBankingRules1Probe::$answer = true;
-			[$within] = $this->run('euCashLimitPrivateExemption', []);
+			[$within] = $this->probe('euCashLimitPrivateExemption', []);
 			$this->assertTrue($within, 'a payment within the limit passes');
 		} finally {
 			AmlBankingRules1Probe::$private = false;
@@ -126,9 +126,9 @@ final class AmlBankingRules1Test extends TestCase {
 		$balanced = ['lines' => [['side' => 'debit', 'amount' => '10.10'], ['side' => 'credit', 'amount' => '10.10']]];
 		$off = ['lines' => [['side' => 'debit', 'amount' => '10.10'], ['side' => 'credit', 'amount' => '10.09']]];
 
-		$this->assertTrue($this->run('ledgerDoubleEntryBalance', $balanced)[0]);
-		$this->assertFalse($this->run('ledgerDoubleEntryBalance', $off)[0]);
-		$this->assertFalse($this->run('ledgerDoubleEntryBalance', [])[0], 'no lines is never balanced');
+		$this->assertTrue($this->probe('ledgerDoubleEntryBalance', $balanced)[0]);
+		$this->assertFalse($this->probe('ledgerDoubleEntryBalance', $off)[0]);
+		$this->assertFalse($this->probe('ledgerDoubleEntryBalance', [])[0], 'no lines is never balanced');
 	}//end testDoubleEntryBalanceFollowsTheLines()
 }//end class
 
