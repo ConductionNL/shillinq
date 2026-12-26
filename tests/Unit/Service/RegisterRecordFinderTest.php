@@ -25,7 +25,11 @@ namespace OCA\Shillinq\Tests\Unit\Service;
 use JsonSerializable;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Service\RegisterRecordFinder;
+use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -35,6 +39,9 @@ use PHPUnit\Framework\TestCase;
  *
  * @spec openspec/specs/time-expense-invoice-intake/spec.md
  */
+#[CoversClass(RegisterRecordFinder::class)]
+#[UsesClass(RegisterSlug::class)]
+#[UsesClass(ObjectRows::class)]
 final class RegisterRecordFinderTest extends TestCase {
 
 	/**
