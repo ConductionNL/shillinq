@@ -150,16 +150,7 @@ class CaptureBookingService {
 	 * @spec openspec/changes/archive/2026-11-24-receivables-provider-payouts/tasks.md#task-2.3
 	 */
 	public function book(string $registerSlug, array $request, array $invoice): ?string {
-		try {
-			$journal = $this->journal(request: $request, invoice: $invoice);
-		} catch (InvalidArgumentException $e) {
-			$this->logger->error(
-				'CaptureBookingService: the capture of a paid invoice was refused',
-				['exception' => $e->getMessage()]
-			);
-			return null;
-		}
-
+		$journal = $this->journalOrNull(request: $request, invoice: $invoice);
 		if ($journal === null) {
 			return null;
 		}
@@ -192,6 +183,26 @@ class CaptureBookingService {
 
 		return $journalId;
 	}//end book()
+
+	/**
+	 * The capture journal, or null when it is not bookable or the clearing account is missing (logged).
+	 *
+	 * @param array<string, mixed> $request The captured PaymentRequest.
+	 * @param array<string, mixed> $invoice The ARInvoice it paid.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function journalOrNull(array $request, array $invoice): ?array {
+		try {
+			return $this->journal(request: $request, invoice: $invoice);
+		} catch (InvalidArgumentException $e) {
+			$this->logger->error(
+				'CaptureBookingService: the capture of a paid invoice was refused',
+				['exception' => $e->getMessage()]
+			);
+			return null;
+		}
+	}//end journalOrNull()
 
 	/**
 	 * Captured, invoice-backed requests whose capture has no booking yet.
