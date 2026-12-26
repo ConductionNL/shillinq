@@ -33,7 +33,7 @@ const legacySidebar = (page) => (page?.config?.sidebarProps?.tabs ?? []).flatMap
 		widgetKey: type,
 		slot: 'sidebar',
 		tabGroup: tab.id,
-		props: { content: rest },
+		props: rest,
 	})),
 )
 
