@@ -81,7 +81,11 @@ class InventoryItemSkuListener implements IEventListener {
 		}
 
 		$item = $this->itemWithoutSku(event: $event);
-		$sku  = ($item === null) ? null : $this->generated(item: $item);
+		if ($item === null) {
+			return;
+		}
+
+		$sku = $this->generated(item: $item);
 		if ($sku === null) {
 			return;
 		}
