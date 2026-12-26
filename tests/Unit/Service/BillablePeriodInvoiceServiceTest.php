@@ -146,16 +146,16 @@ final class BillablePeriodInvoiceServiceTest extends TestCase {
 		$this->assertSame('2026-09-30', $request->toDate);
 		$this->assertCount(2, $request->meterReadingIds);
 
-		$readings = $store->setSchema('MeterReading')->findAll();
+		$readings = $store->setSchema('MeterReading')->findAllRows();
 		$this->assertCount(2, $readings);
 		$this->assertSame('rated', $readings[0]['status']);
 		$this->assertSame('cust-9001', $readings[0]['customerId']);
 
-		$plans = $store->setSchema('UsageRatePlan')->findAll();
+		$plans = $store->setSchema('UsageRatePlan')->findAllRows();
 		$this->assertSame([50, 225], array_column($plans, 'unitPriceCents'));
 		$this->assertSame(['flat', 'flat'], array_column($plans, 'ratingMethod'));
 
-		$batches = $store->setSchema('TimeIntakeBatch')->findAll();
+		$batches = $store->setSchema('TimeIntakeBatch')->findAllRows();
 		$this->assertSame('dossiq:t-42:2026-09', $batches[0]['batchId']);
 		$this->assertSame('inv-1', $batches[0]['invoiceId']);
 	}//end testATenantMonthBecomesADraftInvoice()
@@ -179,7 +179,7 @@ final class BillablePeriodInvoiceServiceTest extends TestCase {
 		$this->assertSame('inv-1', $again->getResult()['invoiceId']);
 		$this->assertSame('BIL-2026-0001', $again->getResult()['invoiceNumber']);
 		$this->assertCount(1, $this->drafted);
-		$this->assertCount(2, $store->setSchema('MeterReading')->findAll());
+		$this->assertCount(2, $store->setSchema('MeterReading')->findAllRows());
 	}//end testTheSameMonthTwiceAnswersWithTheSameInvoice()
 
 	/**
@@ -214,8 +214,8 @@ final class BillablePeriodInvoiceServiceTest extends TestCase {
 		$this->assertFalse($event->isHandled());
 		$this->assertStringContainsString('"t-77"', (string)$event->getError());
 		$this->assertSame([], $this->drafted);
-		$this->assertSame([], $store->setSchema('MeterReading')->findAll());
-		$this->assertSame([], $store->setSchema('TimeIntakeBatch')->findAll());
+		$this->assertSame([], $store->setSchema('MeterReading')->findAllRows());
+		$this->assertSame([], $store->setSchema('TimeIntakeBatch')->findAllRows());
 	}//end testNoCustomerCarriesTheTenant()
 
 	/**
@@ -254,7 +254,7 @@ final class BillablePeriodInvoiceServiceTest extends TestCase {
 
 		$this->assertFalse($event->isHandled());
 		$this->assertSame('Line 2 has no readable quantity or unit price.', $event->getError());
-		$this->assertSame([], $store->setSchema('UsageRatePlan')->findAll());
+		$this->assertSame([], $store->setSchema('UsageRatePlan')->findAllRows());
 	}//end testAnUnpricedLineRefusesTheWholeMonth()
 
 	/**
@@ -276,9 +276,9 @@ final class BillablePeriodInvoiceServiceTest extends TestCase {
 
 		$this->assertTrue($event->isHandled(), (string)$event->getError());
 		$this->assertCount(2, $this->drafted[0]->meterReadingIds);
-		$plans = $store->setSchema('UsageRatePlan')->findAll();
+		$plans = $store->setSchema('UsageRatePlan')->findAllRows();
 		$this->assertSame([50, -120], array_column($plans, 'unitPriceCents'));
-		$readings = $store->setSchema('MeterReading')->findAll();
+		$readings = $store->setSchema('MeterReading')->findAllRows();
 		$this->assertSame([6.0, -1.2], array_column($readings, 'ratedAmount'));
 	}//end testARefundLineIsACreditLineOnTheMonth()
 
@@ -302,8 +302,8 @@ final class BillablePeriodInvoiceServiceTest extends TestCase {
 		$this->service(store: $this->storeWithCustomer())->invoicePeriod(event: $zero);
 
 		$this->assertTrue($event->isHandled(), (string)$event->getError());
-		$this->assertSame([50, -120], array_column($store->setSchema('UsageRatePlan')->findAll(), 'unitPriceCents'));
-		$readings = $store->setSchema('MeterReading')->findAll();
+		$this->assertSame([50, -120], array_column($store->setSchema('UsageRatePlan')->findAllRows(), 'unitPriceCents'));
+		$readings = $store->setSchema('MeterReading')->findAllRows();
 		$this->assertSame([12.0, 1.0], array_column($readings, 'quantity'));
 		$this->assertSame([6.0, -1.2], array_column($readings, 'ratedAmount'));
 		$this->assertSame('Line 1 has no readable quantity or unit price.', $zero->getError());
@@ -327,7 +327,7 @@ final class BillablePeriodInvoiceServiceTest extends TestCase {
 
 		$this->assertFalse($event->isHandled());
 		$this->assertSame('The lines add up to -0.70 EUR, below zero; shillinq drafts no negative invoice for a month.', $event->getError());
-		$this->assertSame([], $store->setSchema('UsageRatePlan')->findAll());
+		$this->assertSame([], $store->setSchema('UsageRatePlan')->findAllRows());
 		$this->assertSame([], $this->drafted);
 	}//end testAMonthBelowZeroIsRefused()
 
@@ -364,8 +364,8 @@ final class BillablePeriodInvoiceServiceTest extends TestCase {
 
 		$this->service(store: $store)->invoicePeriod(event: $this->event());
 
-		$this->assertCount(2, $store->setSchema('UsageRatePlan')->findAll());
-		$this->assertSame('plan-x', $store->setSchema('MeterReading')->findAll()[0]['ratePlanId']);
+		$this->assertCount(2, $store->setSchema('UsageRatePlan')->findAllRows());
+		$this->assertSame('plan-x', $store->setSchema('MeterReading')->findAllRows()[0]['ratePlanId']);
 	}//end testAnExistingPlanAtThatPriceIsReused()
 
 	/**
@@ -414,18 +414,18 @@ final class BillablePeriodInvoiceServiceTest extends TestCase {
 				],
 				[
 					'administrationId' => 'adm-1', 'meterId' => 'dossiq:t-42', 'customerId' => 'cust-9001', 'resourceType' => 'api.call',
-					'quantity' => 1.5, 'unit' => 'unit', 'ratePlanId' => $store->setSchema('UsageRatePlan')->findAll()[1]['id'], 'ratedAmount' => 0.5,
+					'quantity' => 1.5, 'unit' => 'unit', 'ratePlanId' => $store->setSchema('UsageRatePlan')->findAllRows()[1]['id'], 'ratedAmount' => 0.5,
 					'periodStart' => '2026-09-01', 'periodEnd' => '2026-09-30', 'description' => 'api.call', 'status' => 'rated',
 				],
 			],
-			array_map($strip, $store->setSchema('MeterReading')->findAll())
+			array_map($strip, $store->setSchema('MeterReading')->findAllRows())
 		);
 		$this->assertSame(
 			['administrationId' => 'adm-1', 'resourceType' => 'api.call', 'ratingMethod' => 'flat', 'unitPriceCents' => 33, 'name' => 'dossiq api.call', 'unit' => 'unit', 'currency' => 'EUR'],
-			$strip($store->setSchema('UsageRatePlan')->findAll()[1])
+			$strip($store->setSchema('UsageRatePlan')->findAllRows()[1])
 		);
 
-		$batch = $strip($store->setSchema('TimeIntakeBatch')->findAll()[0]);
+		$batch = $strip($store->setSchema('TimeIntakeBatch')->findAllRows()[0]);
 		$this->assertMatchesRegularExpression('/^\d{4}-\d{2}-\d{2}T/', $batch['receivedAt']);
 		unset($batch['receivedAt']);
 		$this->assertSame(
@@ -472,7 +472,7 @@ final class BillablePeriodInvoiceServiceTest extends TestCase {
 		$store   = $this->storeWithCustomer();
 		$service = $this->service(store: $store);
 		$service->invoicePeriod(event: $this->event());
-		$batch = $store->setSchema('TimeIntakeBatch')->findAll()[0];
+		$batch = $store->setSchema('TimeIntakeBatch')->findAllRows()[0];
 
 		$store->setSchema('TimeIntakeBatch')->saveObject(['invoiceId' => ''] + $batch);
 		$orphan = $this->event();
