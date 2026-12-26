@@ -3,7 +3,7 @@
 ## 1. Template
 
 - [x] 1.1 Write the template `spend-analytics` in `lib/Settings/register.d/`: four grouped sections, administration and period as run-time parameters.
-- [ ] 1.2 Parity test: old service against the template on a fixture, every figure equal or each difference named.
+- [x] 1.2 Parity test: old service against the template on a fixture, every figure equal or each difference named.
 
 ## 2. Screen and route
 
