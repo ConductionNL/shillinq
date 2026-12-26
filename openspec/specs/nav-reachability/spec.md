@@ -55,6 +55,8 @@ further page becomes reachable. `href`/`action` menu nodes (no `route`) MUST
 NOT be treated as page links.
 
 #### Scenario: A page reachable only via a direct menu route
+@e2e exclude covered by tests/vitest/validateNavReachability.spec.js 'computeReachable finds Solo reachable directly (no-removals variant)' (vitest)
+
 
 - **GIVEN** the effective manifest's `menu[]` contains a node with `route:
   "Dashboard"` and a page with `id: "Dashboard"`
@@ -96,6 +98,8 @@ their reason corrected, but a new entry MUST correspond to a genuinely new,
 justified exception — not a bulk suppression of a fresh regression.
 
 #### Scenario: A baselined orphan does not fail the build
+@e2e exclude covered by tests/vitest/validateNavReachability.spec.js 'a baselined orphan does not count as a new orphan' (vitest)
+
 
 - **GIVEN** page id `LegacyWizardStep` is orphaned and present in
   `tests/nav-reachability-baseline.json` with a non-empty reason
@@ -111,6 +115,8 @@ justified exception — not a bulk suppression of a fresh regression.
 - @e2e exclude verified by the `diffBaseline` unit test and by a live control run (removed `MobileScannerReceive` from the baseline, confirmed exit 1 naming exactly that id, then restored); a node-level check, not a browser flow
 
 #### Scenario: A stale baseline entry warns but does not fail
+@e2e exclude covered by tests/vitest/validateNavReachability.spec.js 'a baseline id no longer orphaned is reported as stale, not new' (vitest)
+
 
 - **GIVEN** page id `NowReachable` is listed in the baseline but the current
   effective manifest's reachability computation no longer places it in the
@@ -140,6 +146,8 @@ The reported cause MUST be one of: no menu entry in any base/fragment
 - @e2e exclude verified by the `attributeCause` unit test asserting `'removals'` and by a live real-pipeline control (added `MobileScannerHome` to `menu-layout.json#removals`, confirmed cause = removals, then reverted); a node-level check, not a browser flow
 
 #### Scenario: An orphan with no menu entry anywhere is attributed to a pre-existing gap
+@e2e exclude covered by tests/vitest/validateNavReachability.spec.js 'attributes a page absent from every fragment menu[] to the pre-existing-gap cause, not "removals"' (vitest)
+
 
 - **GIVEN** page `NeverLinked` has no reaching menu node in the base manifest
   merged with every fragment, before any `menu-layout.json` stage runs
