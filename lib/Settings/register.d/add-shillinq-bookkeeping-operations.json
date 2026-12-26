@@ -701,7 +701,7 @@
       "BbvAccountMapping": {
         "slug": "BbvAccountMapping",
         "icon": "TableArrowRight",
-        "version": "0.1.0",
+        "version": "0.1.1",
         "title": "BBV-toewijzing",
         "description": "Maps an RGS account to a BBV taakveld/programma/paragraaf for municipal administrations. Operator-overrideable per administration; default seeded from rgs-bbv.json. Carries bcfCompensable + compensablePercentage driving BCF claim aggregation and iv3Bucket driving IV3 export.",
         "x-schema-org": "schema:PropertyValue",
@@ -709,7 +709,11 @@
         "required": [
           "administrationId",
           "accountNumber",
-          "taskField"
+          "taskField",
+          "programmeCode",
+          "autorisatieniveau",
+          "bcfCompensable",
+          "iv3Bucket"
         ],
         "properties": {
           "administrationId": {
@@ -798,12 +802,64 @@
               "credit"
             ]
           }
+        },
+        "x-openregister-lifecycle": {
+          "field": "lifecycleState",
+          "initialState": "active",
+          "states": {
+            "active": {
+              "label": "Active",
+              "description": "Mapping is active and applied to new GL postings."
+            },
+            "archived": {
+              "label": "Archived",
+              "description": "Mapping is archived; no longer applied to new postings."
+            }
+          },
+          "transitions": {
+            "archive": {
+              "from": "active",
+              "to": "archived",
+              "label": "Archive mapping",
+              "description": "Deactivate this BBV account mapping."
+            },
+            "restore": {
+              "from": "archived",
+              "to": "active",
+              "label": "Restore mapping",
+              "description": "Reactivate an archived BBV account mapping."
+            }
+          },
+          "retention": {
+            "rule": "selectielijst:5.1.1"
+          },
+          "requires": {
+            "update": {
+              "approval-workflow": {
+                "condition": "bcfCompensable_changed OR taakveld_changed",
+                "description": "bcfCompensable flag flips and taakveld reassignments may require approval per administration policy."
+              }
+            }
+          }
+        },
+        "authorization": {
+          "create": [
+            "shillinq_bbv_controller"
+          ],
+          "read": [
+            "shillinq_bbv_controller",
+            "shillinq_auditor",
+            "shillinq_bookkeeper"
+          ],
+          "update": [
+            "shillinq_bbv_controller"
+          ]
         }
       },
       "BbvTaakveld": {
         "slug": "BbvTaakveld",
         "icon": "FormatListBulletedType",
-        "version": "0.1.0",
+        "version": "0.1.1",
         "title": "BBV-taakveld",
         "description": "Canonical BBV taakveld catalogue entry per Besluit BBV bijlage IV. Seeded from bbv-taakvelden-2024.json.",
         "x-schema-org": "schema:DefinedTerm",
@@ -838,6 +894,44 @@
             "example": "2024",
             "title": "BBV Version"
           }
+        },
+        "x-openregister-lifecycle": {
+          "field": "lifecycleState",
+          "initialState": "active",
+          "states": {
+            "active": {
+              "label": "Active",
+              "description": "Taakveld is current and in the active BBV catalogue."
+            },
+            "superseded": {
+              "label": "Superseded",
+              "description": "Replaced by a newer BBV catalogue revision."
+            }
+          },
+          "transitions": {
+            "supersede": {
+              "from": "active",
+              "to": "superseded",
+              "label": "Mark as superseded",
+              "description": "Mark this taakveld as replaced by a newer BBV revision."
+            }
+          },
+          "retention": {
+            "rule": "selectielijst:5.1.1"
+          }
+        },
+        "authorization": {
+          "create": [
+            "shillinq_bbv_controller"
+          ],
+          "read": [
+            "shillinq_bbv_controller",
+            "shillinq_auditor",
+            "shillinq_bookkeeper"
+          ],
+          "update": [
+            "shillinq_bbv_controller"
+          ]
         }
       },
       "BcfClaim": {

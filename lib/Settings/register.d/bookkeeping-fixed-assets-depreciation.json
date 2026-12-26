@@ -281,7 +281,7 @@
       "DepreciationSchedule": {
         "slug": "DepreciationSchedule",
         "icon": "ChartLineVariant",
-        "version": "0.1.0",
+        "version": "0.1.1",
         "title": "Depreciation Schedule",
         "description": "Per-asset, per-fiscal-year depreciation schedule record. Immutable append-only history backing the audit trail for tax-compliance review (Wet Vpb / Wet IB). depreciationAmount is materialised at period close (or on demand by the DepreciationCalculator) using the asset's depreciationMethod, annualRate and the System Settings Float Precision rounding. bookValue is a derived calculation (purchaseCost − accumulatedDepreciation) and not stored separately. status tracks the schedule lifecycle (planned → active → completed).",
         "x-schema-org": "schema:Thing",
@@ -299,7 +299,8 @@
           "accumulatedDepreciation",
           "fiscalYear",
           "status",
-          "administrationId"
+          "administrationId",
+          "bookValue"
         ],
         "properties": {
           "scheduleNumber": {
@@ -419,6 +420,12 @@
             "maximum": 8,
             "example": 2,
             "title": "Calculation Float Precision"
+          },
+          "bookValue": {
+            "type": "number",
+            "description": "Net book value at period end = FixedAsset.purchaseCost − accumulatedDepreciation. Computed field; not stored independently.",
+            "example": 20400.0,
+            "title": "Book Value"
           }
         },
         "x-openregister-calculations": {
@@ -468,6 +475,19 @@
           "update": [
             "shillinq_bookkeeper"
           ]
+        },
+        "x-openregister-references": {
+          "asset": {
+            "schema": "FixedAsset",
+            "register": "shillinq",
+            "mode": "relatedObject",
+            "field": "assetRef",
+            "nullable": true
+          }
+        },
+        "x-openregister-audit-trail": {
+          "enabled": true,
+          "description": "Every create, update and delete of a Depreciation Schedule is written to OpenRegister's immutable audit trail with actor and timestamp."
         }
       },
       "GLLine": {

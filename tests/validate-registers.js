@@ -645,7 +645,7 @@ const AGGREGATION_REF_BASELINE = new Map([])
 // and NOT a `from`, which would have switched the runner into its cross-schema
 // path — plus `sum: ["amount"]`, which is not an engine key. Verified live
 // against the rows, not just for a non-empty response.
-const AGG_NO_METRIC_BASELINE = 137
+const AGG_NO_METRIC_BASELINE = 130
 
 // A STRING `groupBy` is silently ignored, and the result is a WRONG NUMBER.
 //
@@ -769,7 +769,7 @@ const AGG_PLACEHOLDER_TENANT_KEYS = new Set(['administrationId', 'organisationId
 // Measured 2026-08-26 by this check, after removing 67 tenant placeholders
 // across 22 files. Counted BY THE GATE, not by a one-off script — an earlier
 // estimate of 73 came from a narrower hand-written predicate and was wrong.
-const AGG_PLACEHOLDER_BASELINE = 62
+const AGG_PLACEHOLDER_BASELINE = 57
 
 function collectPlaceholders(node, path, out) {
 	if (node === null || node === undefined) return
@@ -893,7 +893,7 @@ function checkAggregationPlaceholders(registry) {
 // number falling and refuses any new one. Classified in #1261; the bulk are
 // declarations carrying the inert `source` key that MEANT another schema and
 // therefore resolve their fields against the declaring schema instead.
-const AGG_BARE_REF_BASELINE = 97
+const AGG_BARE_REF_BASELINE = 96
 
 // A derived metric that names an alias which does not exist.
 //
