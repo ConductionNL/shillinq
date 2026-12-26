@@ -6,6 +6,34 @@
     "adr": "ADR-037 modular register fragment: declares InventoryItem, never edit shillinq_register.json for it",
     "description": "REQ-SKU-002: a new inventory item that names a SKU template and has no SKU gets its SKU generated from that template when it is saved (InventoryItemSkuListener)."
   },
+  "objects": [
+    {
+      "@self": {
+        "register": "shillinq",
+        "schema": "InventoryItem",
+        "slug": "inventory-item-running-shirt"
+      },
+      "name": "Nike running shirt",
+      "sku": "AP-NK-M-000",
+      "skuTemplate": "RETAIL_APPAREL_TEMPLATE",
+      "category": "Apparel",
+      "manufacturer": "Nike",
+      "size": "M",
+      "color": "Black",
+      "defaultBarcode": "5410317126589",
+      "barcodeFormat": "EAN-13"
+    },
+    {
+      "@self": {
+        "register": "shillinq",
+        "schema": "InventoryItem",
+        "slug": "inventory-item-office-paper"
+      },
+      "name": "Office paper A4, 500 sheets",
+      "sku": "PAP-A4-500",
+      "category": "Office supplies"
+    }
+  ],
   "components": {
     "schemas": {
       "InventoryItem": {

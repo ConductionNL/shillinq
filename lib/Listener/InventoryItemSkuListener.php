@@ -80,31 +80,57 @@ class InventoryItemSkuListener implements IEventListener {
 			return;
 		}
 
-		$entity = $event->getObject();
-		if (is_object($entity) === false || $this->schemaResolver->matchesSchema(entity: $entity, expectedSlug: self::SCHEMA_SLUG) === false) {
-			return;
-		}
-
-		// What the save will carry: the object's own data, then what an earlier listener changed.
-		$item     = array_merge((array)($entity->getObject() ?? []), (array)$event->getModifiedData());
-		$template = self::text(value: ($item['skuTemplate'] ?? null));
-		if ($template === '' || self::text(value: ($item['sku'] ?? null)) !== '') {
-			return;
-		}
-
-		try {
-			$sku = $this->generator->generate(item: $item, templateId: $template);
-		} catch (InvalidArgumentException $exception) {
-			$this->logger->warning(
-				'Shillinq: no SKU generated for a new inventory item',
-				['template' => $template, 'reason' => $exception->getMessage()]
-			);
+		$item = $this->itemWithoutSku(event: $event);
+		$sku  = ($item === null) ? null : $this->generated(item: $item);
+		if ($sku === null) {
 			return;
 		}
 
 		// Merge, never replace: another listener may already have modified the data.
 		$event->setModifiedData(array_merge((array)$event->getModifiedData(), ['sku' => $sku]));
 	}//end handle()
+
+	/**
+	 * What the save will carry, when it is a new inventory item that names a template and has no SKU.
+	 *
+	 * @param ObjectCreatingEvent $event The create event.
+	 *
+	 * @return array<string, mixed>|null The item's data, or null when nothing is to be generated.
+	 */
+	private function itemWithoutSku(ObjectCreatingEvent $event): ?array {
+		$entity = $event->getObject();
+		if (is_object($entity) === false || $this->schemaResolver->matchesSchema(entity: $entity, expectedSlug: self::SCHEMA_SLUG) === false) {
+			return null;
+		}
+
+		// The object's own data, then what an earlier listener changed.
+		$item = array_merge((array)($entity->getObject() ?? []), (array)$event->getModifiedData());
+		if (self::text(value: ($item['skuTemplate'] ?? null)) === '' || self::text(value: ($item['sku'] ?? null)) !== '') {
+			return null;
+		}
+
+		return $item;
+	}//end itemWithoutSku()
+
+	/**
+	 * The SKU the item's template builds, or null (and a warning) when the template cannot be used.
+	 *
+	 * @param array<string, mixed> $item The item's data, with a skuTemplate.
+	 *
+	 * @return string|null The SKU.
+	 */
+	private function generated(array $item): ?string {
+		$template = self::text(value: $item['skuTemplate']);
+		try {
+			return $this->generator->generate(item: $item, templateId: $template);
+		} catch (InvalidArgumentException $exception) {
+			$this->logger->warning(
+				'Shillinq: no SKU generated for a new inventory item',
+				['template' => $template, 'reason' => $exception->getMessage()]
+			);
+			return null;
+		}
+	}//end generated()
 
 	/**
 	 * A value as trimmed text, or an empty string when it is not a string or number.
