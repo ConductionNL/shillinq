@@ -29,6 +29,7 @@ namespace OCA\Shillinq\Service;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
 
 /**
@@ -63,7 +64,7 @@ class RegisterRecordFinder {
 	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
 	 */
 	public function find(string $schema, array $filters): array {
-		return $this->objectService->setRegister($this->register())->setSchema($schema)->findAll(['filters' => $filters]);
+		return ObjectRows::all(rows: $this->objectService->setRegister($this->register())->setSchema($schema)->findAll(['filters' => $filters]));
 	}//end find()
 
 	/**

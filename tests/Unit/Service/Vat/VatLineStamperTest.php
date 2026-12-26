@@ -154,7 +154,7 @@ final class VatLineStamperTest extends TestCase {
 		$this->assertNull(actual: $stamper->selfAssessedRate(line: ['taxCode' => 'high', 'vatRate' => 21]));
 		$this->assertNull(actual: $stamper->selfAssessedRate(line: ['taxCode' => 'unknown']));
 
-		$empty = new VatLineStamper(objectService: new InMemoryObjectServiceStub(data: [], findAllRendersEntities: true), register: 'shillinq');
+		$empty = new VatLineStamper(objectService: new InMemoryObjectServiceStub(data: []), register: 'shillinq');
 		$this->assertNull(actual: $empty->selfAssessedRate(line: ['taxCode' => 'reverse-charge-purchase', 'vatRate' => 21]));
 	}//end testSelfAssessedRate()
 
@@ -219,7 +219,7 @@ final class VatLineStamperTest extends TestCase {
 	 */
 	private function stamper(): VatLineStamper {
 		return new VatLineStamper(
-			objectService: new InMemoryObjectServiceStub(['VatTariff' => self::TARIFFS], findAllRendersEntities: true),
+			objectService: new InMemoryObjectServiceStub(['VatTariff' => self::TARIFFS]),
 			register: 'shillinq'
 		);
 	}//end stamper()

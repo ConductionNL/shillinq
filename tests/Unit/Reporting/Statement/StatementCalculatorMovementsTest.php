@@ -103,23 +103,8 @@ class StatementCalculatorMovementsTest extends TestCase {
 	public function testEntityRowsAreUnwrapped(): void {
 		$location = $this->getMockBuilder(RegisterLocation::class)->disableOriginalConstructor()->getMock();
 		$location->method('getRegisterSlug')->willReturn('shillinq');
-		$store = new class(VanDijkLedger::rows()) extends InMemoryObjectServiceStub {
-			/**
-			 * Answer rows as entities, as OpenRegister does.
-			 *
-			 * @param array<string,mixed> $config Query config.
-			 * @param bool $_rbac Apply RBAC.
-			 * @param bool $_multitenancy Apply multitenancy.
-			 *
-			 * @return array<int,mixed>
-			 */
-			public function findAll(array $config = [], bool $_rbac = true, bool $_multitenancy = true): array {
-				return array_map(
-					static fn (array $row): ObjectEntityStub => new ObjectEntityStub(payload: $row),
-					parent::findAll($config, $_rbac, $_multitenancy)
-				);
-			}//end findAll()
-		};
+		// The double answers findAll() with entities by default, as OpenRegister does.
+		$store = new InMemoryObjectServiceStub(VanDijkLedger::rows());
 		$calculator = new StatementCalculator($store, $location, VanDijkLedger::fiscalYears(test: $this));
 
 		self::assertSame(48000.0, $calculator->resultsBetween(VanDijkLedger::ADM, '2026-01-01', '2026-09-30')['totals']['result']);

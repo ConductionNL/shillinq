@@ -102,7 +102,7 @@ final class ImportBatchStepsTest extends TestCase {
 		}
 
 		$this->saved = [];
-		$this->store = new InMemoryObjectServiceStub(['Account' => $accounts], $this->saved, findAllRendersEntities: true);
+		$this->store = new InMemoryObjectServiceStub(['Account' => $accounts], $this->saved);
 		$this->xaf   = (string)file_get_contents(dirname(__DIR__, 3) . '/fixtures/import/sample-xaf-3.2.xml');
 	}//end setUp()
 
@@ -428,7 +428,7 @@ final class ImportBatchStepsTest extends TestCase {
 			$accounts[] = ['id' => 'bbv-' . $number, 'administrationId' => 'adm-new', 'accountNumber' => $number, 'name' => 'Rekening ' . $number];
 		}
 
-		$this->store = new InMemoryObjectServiceStub(['Account' => $accounts], $this->saved, findAllRendersEntities: true);
+		$this->store = new InMemoryObjectServiceStub(['Account' => $accounts], $this->saved);
 
 		$action = $this->action();
 		$staged = $this->step(action: $action, batch: $this->batch(status: 'draft'), to: 'parsing', step: 'parse');
@@ -453,8 +453,7 @@ final class ImportBatchStepsTest extends TestCase {
 	public function testANumberTheTargetChartLacksStaysUnmapped(): void {
 		$this->store = new InMemoryObjectServiceStub(
 			['Account' => [['id' => 'bbv-1000', 'administrationId' => 'adm-new', 'accountNumber' => '1000']]],
-			$this->saved,
-			findAllRendersEntities: true
+			$this->saved
 		);
 
 		$action = $this->action();

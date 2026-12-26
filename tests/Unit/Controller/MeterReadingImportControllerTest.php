@@ -61,8 +61,7 @@ class MeterReadingImportControllerTest extends TestCase {
 				],
 				'MeterReading'             => [],
 				'UsageRatePlan'            => [],
-			],
-			findAllRendersEntities: true
+			]
 		);
 
 	}//end setUp()

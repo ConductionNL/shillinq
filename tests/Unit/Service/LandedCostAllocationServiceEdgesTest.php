@@ -322,8 +322,7 @@ final class LandedCostAllocationServiceEdgesTest extends TestCase {
 	 */
 	public function testConfiguredAccountsAndEntityRows(): void {
 		$os = new InMemoryObjectServiceStub(
-			data: ['StockMove' => [$this->move(id: 'mv-1', itemId: 'IT-1', quantity: 2.0, unitCost: 4.0)]],
-			findAllRendersEntities: true
+			data: ['StockMove' => [$this->move(id: 'mv-1', itemId: 'IT-1', quantity: 2.0, unitCost: 4.0)]]
 		);
 		$service = $this->makeService(
 			objectService: $os,

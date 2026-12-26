@@ -193,8 +193,7 @@ final class InventoryMobileScannerServiceSyncTest extends TestCase {
 					['administrationId' => 'adm', 'sku' => 'D', 'location' => 'L2', 'quantity' => 1],
 					['administrationId' => 'other', 'sku' => 'X', 'location' => 'L1', 'quantity' => 9, 'lastModified' => '2026-05-25T00:00:00Z'],
 				],
-			],
-			findAllRendersEntities: true
+			]
 		);
 		$this->useStore(objectService: $store);
 
@@ -390,8 +389,7 @@ final class InventoryMobileScannerServiceSyncTest extends TestCase {
 	 */
 	public function testTransferMovesStockBetweenLocations(): void {
 		$store = new InMemoryObjectServiceStub(
-			data: ['InventoryStock' => [['id' => 's1', 'administrationId' => 'adm', 'sku' => 'A', 'location' => 'L1', 'quantity' => 2]]],
-			findAllRendersEntities: true
+			data: ['InventoryStock' => [['id' => 's1', 'administrationId' => 'adm', 'sku' => 'A', 'location' => 'L1', 'quantity' => 2]]]
 		);
 		$this->useStore(objectService: $store);
 
@@ -448,8 +446,7 @@ final class InventoryMobileScannerServiceSyncTest extends TestCase {
 	 */
 	public function testReconcilingCountAdjustsStock(): void {
 		$store = new InMemoryObjectServiceStub(
-			data: ['InventoryStock' => [['id' => 's1', 'administrationId' => 'adm', 'sku' => 'A', 'location' => 'L1', 'quantity' => 10]]],
-			findAllRendersEntities: true
+			data: ['InventoryStock' => [['id' => 's1', 'administrationId' => 'adm', 'sku' => 'A', 'location' => 'L1', 'quantity' => 10]]]
 		);
 		$this->useStore(objectService: $store);
 
@@ -531,8 +528,7 @@ final class InventoryMobileScannerServiceSyncTest extends TestCase {
 					['administrationId' => 'adm', 'transactionId' => 'stale', 'occurredAt' => '2026-05-26T10:00:00Z'],
 					['administrationId' => 'other', 'transactionId' => 'foreign', 'occurredAt' => '2026-05-28T10:00:00Z'],
 				],
-			],
-			findAllRendersEntities: true
+			]
 		);
 		$this->useStore(objectService: $store);
 
