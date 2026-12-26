@@ -10491,7 +10491,7 @@
               "{alertRecipients}"
             ],
             "channels": [
-              "{alertChannel}"
+              "nc-notification"
             ],
             "payload": {
               "inventoryStockId": "{inventoryStockId}",
@@ -10530,7 +10530,7 @@
             "notificationType": "inventory-spending-limit-exceeded",
             "recipientRole": "procurement-manager",
             "channels": [
-              "dashboard",
+              "nc-notification",
               "email"
             ],
             "payload": {
