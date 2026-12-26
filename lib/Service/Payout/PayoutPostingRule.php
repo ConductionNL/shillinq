@@ -31,8 +31,10 @@ namespace OCA\Shillinq\Service\Payout;
 
 use InvalidArgumentException;
 use OCA\Shillinq\Kernel\AppIdentity;
+use OCA\Shillinq\Service\Ledger\ChartRoleAccounts;
 use OCA\Shillinq\Service\PaymentRevenueAccountResolver;
 use OCP\IAppConfig;
+use RuntimeException;
 use OCA\Shillinq\Support\Cents;
 
 /**
@@ -60,14 +62,27 @@ class PayoutPostingRule {
 	];
 
 	/**
+	 * The chart role of each posting account, resolved per administration (ledger-booking-types task 8.6c3).
+	 *
+	 * @var array{bank: string, fees: string, debtors: string}
+	 */
+	private const CHART_ROLES = [
+		'bank' => 'bank',
+		'fees' => 'bank-fees',
+		'debtors' => 'receivables',
+	];
+
+	/**
 	 * Constructor.
 	 *
-	 * @param IAppConfig $appConfig App config for the posting accounts.
+	 * @param IAppConfig             $appConfig    App config for the posting accounts.
+	 * @param ChartRoleAccounts|null $roleAccounts The role accounts of the administration's chart; without it the RGS 3.5 MKB defaults apply.
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-receivables-provider-payouts/tasks.md#task-2.4
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
+		private readonly ?ChartRoleAccounts $roleAccounts = null,
 	) {
 	}//end __construct()
 
@@ -77,13 +92,19 @@ class PayoutPostingRule {
 	 * The clearing account is the one the captures are booked to
 	 * (`paymentRevenueAccounts.clearing`).
 	 *
-	 * @param string $provider The payment provider, e.g. `mollie`.
+	 * A provider's configured account wins; else the administration's own
+	 * chart account for the role; else the RGS 3.5 MKB default.
+	 *
+	 * @param string $provider         The payment provider, e.g. `mollie`.
+	 * @param string $administrationId The administration the payout belongs to; '' for the defaults.
 	 *
 	 * @return array{bank: string, fees: string, debtors: string, clearing: string}
 	 *
+	 * @throws RuntimeException When the administration's chart has no account for a role.
+	 *
 	 * @spec openspec/changes/archive/2026-11-24-receivables-provider-payouts/tasks.md#task-2.4
 	 */
-	public function accounts(string $provider): array {
+	public function accounts(string $provider, string $administrationId = ''): array {
 		$configured = [];
 		$decoded = json_decode($this->appConfig->getValueString(AppIdentity::APP_ID, self::CONFIG_KEY, ''), true);
 		if (is_array($decoded) === true && is_array($decoded[$provider] ?? null) === true) {
@@ -94,6 +115,10 @@ class PayoutPostingRule {
 		foreach (self::DEFAULT_ACCOUNTS as $role => $default) {
 			$value = trim((string)($configured[$role] ?? ''));
 			$accounts[$role] = $default;
+			if ($value === '' && $this->roleAccounts !== null) {
+				$accounts[$role] = $this->roleAccounts->accountFor(role: self::CHART_ROLES[$role], administrationId: $administrationId, default: $default);
+			}
+
 			if ($value !== '') {
 				$accounts[$role] = $value;
 			}
@@ -140,7 +165,7 @@ class PayoutPostingRule {
 			);
 		}
 
-		$accounts = $this->accounts(provider: $provider);
+		$accounts = $this->accounts(provider: $provider, administrationId: (string)($payout['administrationId'] ?? ''));
 		$memo = sprintf('Payout %s %s', $provider, $reference);
 		$lines = [$this->line(leg: ['account' => $accounts['bank'], 'side' => 'debit', 'cents' => $net], description: $memo)];
 		if ($fees > 0) {

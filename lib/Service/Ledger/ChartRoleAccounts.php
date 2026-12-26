@@ -4,7 +4,7 @@
  * Shillinq ChartRoleAccounts
  *
  * The account a posting role (receivables, revenue, output VAT, input VAT,
- * payables, advances) books to in one administration. A chart seed marks its
+ * payables, advances, bank, bank fees, reinvestment reserve) books to in one administration. A chart seed marks its
  * role accounts with `postingRole`, and the mark travels with each account
  * into the administration, so an administration seeded from the ZZP chart
  * books input VAT on 1210 and one seeded from the MKB chart on 1230, in the
@@ -53,7 +53,17 @@ class ChartRoleAccounts {
 	 *
 	 * @var list<string>
 	 */
-	public const ROLES = ['receivables', 'revenue', 'output-vat', 'input-vat', 'payables', 'advances'];
+	public const ROLES = [
+		'receivables',
+		'revenue',
+		'output-vat',
+		'input-vat',
+		'payables',
+		'advances',
+		'bank',
+		'bank-fees',
+		'reinvestment-reserve',
+	];
 
 	/**
 	 * Role marks per administration, read once per request.

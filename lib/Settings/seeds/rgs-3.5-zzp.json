@@ -36,7 +36,8 @@
       "parentAccountNumber": "1000",
       "administrationId": "template",
       "lifecycleState": "active",
-      "description": "Zakelijke betaalrekening."
+      "description": "Zakelijke betaalrekening.",
+      "postingRole": "bank"
     },
     {
       "accountNumber": "1100",
@@ -256,6 +257,17 @@
       "description": "Opnamen ten behoeve van privégebruik (min-post op eigen vermogen)."
     },
     {
+      "accountNumber": "3040",
+      "name": "Herinvesteringsreserve",
+      "accountType": "equity",
+      "currency": "EUR",
+      "parentAccountNumber": "3000",
+      "administrationId": "template",
+      "lifecycleState": "active",
+      "description": "Fiscale herinvesteringsreserve voor de boekwinst op een verkocht bedrijfsmiddel, uiterlijk drie jaar na het jaar van vorming te besteden.",
+      "postingRole": "reinvestment-reserve"
+    },
+    {
       "accountNumber": "3900",
       "name": "Resultaat boekjaar",
       "accountType": "equity",
@@ -460,7 +472,8 @@
       "parentAccountNumber": "4700",
       "administrationId": "template",
       "lifecycleState": "active",
-      "description": "Maandelijkse bankkosten zakelijke betaalrekening."
+      "description": "Maandelijkse bankkosten zakelijke betaalrekening.",
+      "postingRole": "bank-fees"
     },
     {
       "accountNumber": "4800",

@@ -36,7 +36,8 @@
       "parentAccountNumber": "1000",
       "administrationId": "template",
       "lifecycleState": "active",
-      "description": "Bankrekening zakelijk."
+      "description": "Bankrekening zakelijk.",
+      "postingRole": "bank"
     },
     {
       "accountNumber": "1030",
@@ -734,6 +735,17 @@
       "description": "Vrij besteedbare algemene reserve."
     },
     {
+      "accountNumber": "3150",
+      "name": "Herinvesteringsreserve",
+      "accountType": "equity",
+      "currency": "EUR",
+      "parentAccountNumber": "3100",
+      "administrationId": "template",
+      "lifecycleState": "active",
+      "description": "Fiscale herinvesteringsreserve voor de boekwinst op een verkocht bedrijfsmiddel, uiterlijk drie jaar na het jaar van vorming te besteden.",
+      "postingRole": "reinvestment-reserve"
+    },
+    {
       "accountNumber": "3200",
       "name": "Ingehouden winst",
       "accountType": "equity",
@@ -1178,7 +1190,8 @@
       "parentAccountNumber": "4700",
       "administrationId": "template",
       "lifecycleState": "active",
-      "description": "Rekening-courantkosten, transactiekosten en overige bankdiensten."
+      "description": "Rekening-courantkosten, transactiekosten en overige bankdiensten.",
+      "postingRole": "bank-fees"
     },
     {
       "accountNumber": "4730",

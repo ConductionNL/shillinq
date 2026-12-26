@@ -23,6 +23,8 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Service\Payout;
 
 use InvalidArgumentException;
+use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\Shillinq\Service\Ledger\ChartRoleAccounts;
 use OCA\Shillinq\Service\Payout\PayoutPostingRule;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -33,6 +35,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Shillinq\Service\Payout\PayoutPostingRule
  * @uses   \OCA\Shillinq\Service\PaymentRevenueAccountResolver
  * @uses   \OCA\Shillinq\Support\Cents
+ * @uses   \OCA\Shillinq\Service\Ledger\ChartRoleAccounts
  *
  * @spec openspec/changes/archive/2026-11-24-receivables-provider-payouts/tasks.md#task-2.4
  */
@@ -167,4 +170,30 @@ final class PayoutPostingRuleTest extends TestCase {
 		$this->expectException(InvalidArgumentException::class);
 		$this->rule()->journal(payout: ['amountGross' => 10, 'amountNet' => 10]);
 	}//end testAPayoutThatDoesNotAddUpIsRefused()
+	/**
+	 * A ZZP administration's payout books its fees on the ZZP chart's 4710, not the MKB 4720
+	 * (ledger-booking-types task 8.6c3); a provider's configured account still wins.
+	 *
+	 * @return void
+	 */
+	public function testAZzpPayoutBooksOnItsOwnChart(): void {
+		$values = [PayoutPostingRule::CONFIG_KEY => '{"mollie": {"bank": "1030"}}'];
+		$config = $this->createMock(IAppConfig::class);
+		$config->method('getValueString')->willReturnCallback(
+			static fn (string $app, string $key, string $default=''): string => ($values[$key] ?? $default)
+		);
+		$seed     = json_decode((string) file_get_contents(__DIR__ . '/../../../../lib/Settings/seeds/rgs-3.5-zzp.json'), true);
+		$accounts = $this->createMock(ObjectServiceInterface::class);
+		$accounts->method('setRegister')->willReturnSelf();
+		$accounts->method('setSchema')->willReturnSelf();
+		$accounts->method('findAll')->willReturn($seed['accounts']);
+		$rule = new PayoutPostingRule(appConfig: $config, roleAccounts: new ChartRoleAccounts(objectService: $accounts, appConfig: $config));
+
+		$resolved = $rule->accounts(provider: 'mollie', administrationId: 'zzp-1');
+
+		self::assertSame('1030', $resolved['bank']);
+		self::assertSame('4710', $resolved['fees']);
+		self::assertSame('1100', $resolved['debtors']);
+	}//end testAZzpPayoutBooksOnItsOwnChart()
+
 }//end class

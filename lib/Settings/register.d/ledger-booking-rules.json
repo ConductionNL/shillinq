@@ -45,7 +45,10 @@
 							"output-vat",
 							"input-vat",
 							"payables",
-							"advances"
+							"advances",
+							"bank",
+							"bank-fees",
+							"reinvestment-reserve"
 						],
 						"x-enum-labels": {
 							"receivables": "Receivables",
@@ -53,7 +56,10 @@
 							"output-vat": "Output VAT",
 							"input-vat": "Input VAT",
 							"payables": "Payables",
-							"advances": "Advances received"
+							"advances": "Advances received",
+							"bank": "Bank",
+							"bank-fees": "Bank fees",
+							"reinvestment-reserve": "Reinvestment reserve"
 						},
 						"title": "Posting role",
 						"description": "The role this account plays in the automatic postings of its administration, such as the receivables account a sales invoice debits or the input VAT account of a purchase invoice. The chart seed sets it; the app configuration can override a role for the whole installation."

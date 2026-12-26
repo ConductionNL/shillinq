@@ -261,7 +261,8 @@
       "parentAccountNumber": "1000",
       "administrationId": "template",
       "lifecycleState": "active",
-      "description": "Betaalrekening bij de Bank Nederlandse Gemeenten of NWB Bank."
+      "description": "Betaalrekening bij de Bank Nederlandse Gemeenten of NWB Bank.",
+      "postingRole": "bank"
     },
     {
       "accountNumber": "1030",
