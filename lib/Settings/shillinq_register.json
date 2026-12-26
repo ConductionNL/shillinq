@@ -17842,6 +17842,11 @@
           }
         },
         "authorization": {
+          "roles": {
+            "controller": [
+              "shillinq_controller"
+            ]
+          },
           "create": [
             "shillinq_vat_administrator"
           ],
