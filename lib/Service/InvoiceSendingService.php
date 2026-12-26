@@ -452,7 +452,7 @@ class InvoiceSendingService implements InvoiceSendingServiceInterface {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/receivables-payment-links/tasks.md#task-3.2
+	 * @spec openspec/changes/archive/2026-12-26-receivables-payment-links/tasks.md#task-3.2
 	 */
 	private function mailBody(array $invoice): string {
 		$parameters = [

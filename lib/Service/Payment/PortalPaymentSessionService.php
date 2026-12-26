@@ -195,8 +195,8 @@ class PortalPaymentSessionService implements PortalPaymentSessionServiceInterfac
 	 *
 	 * @return PortalPaymentSessionResult
 	 *
-	 * @spec openspec/changes/receivables-payment-links/tasks.md#task-3.1
-	 * @spec openspec/changes/receivables-payment-links/specs/portal-payment-initiation/spec.md#requirement-a-signed-pay-link-is-accepted-from-the-portals-guest-page-req-rpl-006
+	 * @spec openspec/changes/archive/2026-12-26-receivables-payment-links/tasks.md#task-3.1
+	 * @spec openspec/changes/archive/2026-12-26-receivables-payment-links/specs/portal-payment-initiation/spec.md#requirement-a-signed-pay-link-is-accepted-from-the-portals-guest-page-req-rpl-006
 	 */
 	public function initiateForPayToken(string $token): PortalPaymentSessionResult {
 		$signed = null;
@@ -229,7 +229,7 @@ class PortalPaymentSessionService implements PortalPaymentSessionServiceInterfac
 	 *
 	 * @return PortalPaymentSessionResult
 	 *
-	 * @spec openspec/changes/receivables-payment-links/tasks.md#task-3.1
+	 * @spec openspec/changes/archive/2026-12-26-receivables-payment-links/tasks.md#task-3.1
 	 */
 	private function payTokenChain(object $objectService, array $signed): PortalPaymentSessionResult {
 		$lookup  = new PaymentTargetLookup(objectService: $objectService, targetId: $signed['invoiceId'], kind: PortalPaymentTarget::INVOICE);
@@ -275,7 +275,7 @@ class PortalPaymentSessionService implements PortalPaymentSessionServiceInterfac
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/receivables-payment-links/tasks.md#task-3.1
+	 * @spec openspec/changes/archive/2026-12-26-receivables-payment-links/tasks.md#task-3.1
 	 */
 	private static function unexpiredCheckout(array $paymentRequest): ?string {
 		$link      = (string)($paymentRequest['paymentLink'] ?? '');

@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/receivables-payment-links/tasks.md#task-3.2
+ * @spec openspec/changes/archive/2026-12-26-receivables-payment-links/tasks.md#task-3.2
  *
  * @covers \OCA\Shillinq\Service\InvoicePdfGenerator
  * @covers \OCA\Shillinq\Service\Payment\PayLinkService
