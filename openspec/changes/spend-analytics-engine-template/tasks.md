@@ -7,7 +7,7 @@
 
 ## 2. Screen and route
 
-- [ ] 2.1 Point the screen, route, exports and schedules at the engine render.
+- [x] 2.1 Point the screen, route, exports and schedules at the engine render.
 - [x] 2.2 Keep the GLLine backfill gate behaviour, or name why it goes. Decided: it stays, in the thin route (see proposal, Decisions).
 
 ## 3. Removal

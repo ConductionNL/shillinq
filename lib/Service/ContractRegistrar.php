@@ -591,7 +591,7 @@ final class ContractRegistrar {
 		SlotServiceInterface::class => SlotService::class,
 		SmsReminderRunnerInterface::class => SmsReminderRunner::class,
 		SoftCloseExecutorInterface::class => SoftCloseExecutor::class,
-		SpendAnalyticsServiceInterface::class => SpendAnalyticsService::class,
+		SpendAnalyticsServiceInterface::class => SpendReportEngine::class,
 		StandardsPolicyServiceInterface::class => StandardsPolicyService::class,
 		StatementIntakeServiceInterface::class => StatementIntakeService::class,
 		StatementManifestServiceInterface::class => StatementManifestService::class,
