@@ -80,13 +80,6 @@
         "x-schema-org": "schema:DefinedTerm",
         "x-spec": "openspec/changes/bookkeeping-waterschappen-bbv-variant-01-config-schemas-seed/specs/bookkeeping-waterschappen-bbv-variant/spec.md",
         "type": "object",
-        "required": [
-          "glAccountNumber",
-          "programmeCode",
-          "allocationPercentage",
-          "effectiveFrom",
-          "administrationId"
-        ],
         "properties": {
           "glAccountNumber": {
             "type": "string",

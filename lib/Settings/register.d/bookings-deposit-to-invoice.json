@@ -699,7 +699,8 @@
           "customerId",
           "creditDate",
           "grossAmount",
-          "state"
+          "state",
+          "sourceInvoiceReference"
         ],
         "properties": {
           "administrationId": {

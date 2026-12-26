@@ -434,10 +434,16 @@
         }
       },
       "ReconciliationMatch": {
-        "version": "0.2.1",
+        "version": "0.2.2",
         "properties": {
           "targetType": {
             "enum": [
+              "ar-invoice",
+              "ap-invoice",
+              "journal",
+              "gl-transaction",
+              "suspense",
+              "payment-request",
               "provider-payout"
             ],
             "title": "Target Type",
@@ -445,6 +451,12 @@
           },
           "matchType": {
             "enum": [
+              "ar-invoice",
+              "ap-invoice",
+              "journal",
+              "gl-transaction",
+              "suspense",
+              "payment-request",
               "provider-payout"
             ],
             "title": "Match Type",

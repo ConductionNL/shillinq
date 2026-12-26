@@ -853,7 +853,8 @@
           "periodYear",
           "periodQuarter",
           "state",
-          "claimNumber"
+          "claimNumber",
+          "claimQuarter"
         ],
         "properties": {
           "administrationId": {

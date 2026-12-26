@@ -13265,7 +13265,11 @@ OC.L10N.register(
         "User who approved the claim. Written by the server on approval.": "Gebruiker die de claim heeft goedgekeurd. De server vult dit bij de goedkeuring.",
         "User who approved the return. Written by the server on approval.": "Gebruiker die de aangifte heeft goedgekeurd. De server vult dit bij de goedkeuring.",
         "When the claim was approved. Written by the server on approval.": "Wanneer de claim is goedgekeurd. De server vult dit bij de goedkeuring.",
-        "When the return was approved. Written by the server on approval.": "Wanneer de aangifte is goedgekeurd. De server vult dit bij de goedkeuring."
+        "When the return was approved. Written by the server on approval.": "Wanneer de aangifte is goedgekeurd. De server vult dit bij de goedkeuring.",
+        "Payment journal entry": "Journaalpost van de betaling",
+        "Payment posting finding": "Bevinding bij het boeken van de betaling",
+        "The journal entry that posted this invoice match's payment. Set once; a match that names it is not posted again.": "De journaalpost waarmee de betaling van deze factuurkoppeling is geboekt. Wordt één keer ingevuld; een koppeling die het noemt, wordt niet opnieuw geboekt.",
+        "Why the payment of this match was not posted, for example an account without a ledger. The match stays confirmed.": "Waarom de betaling van deze koppeling niet is geboekt, bijvoorbeeld een rekening zonder grootboek. De koppeling blijft bevestigd."
     },
     "nplurals=2; plural=(n != 1);"
 )
