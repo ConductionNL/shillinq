@@ -158,6 +158,23 @@ class SourceInvariantScenariosTest extends TestCase
     }
 
     /**
+     * Scenario: composer.json carries no PhpWord dependency.
+     *
+     * @return void
+     *
+     * @spec openspec/specs/reports-via-docudesk/spec.md#scenario-composerjson-carries-no-phpword-dependency
+     */
+    public function testComposerJsonCarriesNoPhpWordDependency(): void
+    {
+        $composer = json_decode((string)file_get_contents($this->root() . '/composer.json'), true);
+
+        $this->assertIsArray(actual: $composer);
+        $this->assertNotSame(expected: [], actual: $composer['require'] ?? [], message: 'the require section is read');
+        $names = array_merge(array_keys($composer['require'] ?? []), array_keys($composer['require-dev'] ?? []));
+        $this->assertNotContains(needle: 'phpoffice/phpword', haystack: $names);
+    }
+
+    /**
      * Scenario: Reviewer scans for forbidden HTTP.
      *
      * No code in lib/ calls curl_init, Http::request or GuzzleHttp\Client, and no string

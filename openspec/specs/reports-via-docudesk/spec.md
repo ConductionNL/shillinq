@@ -33,6 +33,7 @@ dependency" — PhpWord disappears, it is not re-declared).
 - **THEN** it returns zero matches
 
 #### Scenario: composer.json carries no PhpWord dependency
+@e2e exclude covered by tests/Unit/Scenario/SourceInvariantScenariosTest.php::testComposerJsonCarriesNoPhpWordDependency (phpunit)
 
 - **GIVEN** `composer.json`
 - **WHEN** its `require` and `require-dev` sections are inspected
@@ -170,6 +171,7 @@ schema's `status` enum alongside `generating`/`ready`/`failed`), and returns
 `503 Service Unavailable` (other `{error}` envelopes keep the existing `422`).
 
 #### Scenario: Docudesk absent yields a visible unavailable record, not silence
+@e2e exclude covered by tests/Unit/Reporting/ReportGenerationServiceTest.php::testDocudeskUnavailableRecordsVisibleStatusAndDistinctError and tests/Unit/Controller/ReportingControllerTest.php::testGenerateSurfacesServiceErrors (phpunit)
 
 - **GIVEN** `docudeskAvailable()` returns `false` (docudesk not installed)
 - **WHEN** `POST /api/reporting/generate` is called for `balance-sheet`
@@ -179,6 +181,7 @@ schema's `status` enum alongside `generating`/`ready`/`failed`), and returns
   recorded, not dropped
 
 #### Scenario: Docudesk absence is distinguishable from a generic generation failure
+@e2e exclude covered by tests/Unit/Reporting/ReportGenerationServiceTest.php::testOtherExceptionKeepsGenericBehaviourAndWritesNoRecord (phpunit)
 
 - **GIVEN** two failure causes: (a) docudesk not installed, (b) a template
   lookup throwing an unrelated exception
