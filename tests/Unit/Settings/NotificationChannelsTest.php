@@ -48,11 +48,7 @@ final class NotificationChannelsTest extends TestCase {
 	 *
 	 * Remove an entry when its rule is fixed; the test fails on an entry that no longer matches.
 	 */
-	private const KNOWN_EXCEPTIONS = [
-		'register.d/bookings-sms-reminder-channel.json|BookingSmsReminderChannel.x-openregister-notifications.onBookingReminderDue|sms' => 'shillinq#4308',
-		'shillinq_register.json|InventoryReorderRule.x-openregister-notifications.lowStockAlert|{alertChannel}' => 'shillinq#4308',
-		'shillinq_register.json|InventoryReorderRule.x-openregister-notifications.spendingLimitExceeded|dashboard' => 'shillinq#4308',
-	];
+	private const KNOWN_EXCEPTIONS = [];
 
 	/**
 	 * Every channel outside OpenRegister's list is a recorded exception.
