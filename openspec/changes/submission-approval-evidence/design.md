@@ -16,7 +16,7 @@ Both schemas get a state `approved` and a transition `approve` from `draft` to `
 
 ### D3. The guard checks the recorded amount
 
-`requireApproval()` allows a submission when there is no threshold, when the amount is at or below it, or when the object is `approved` and `approvedAmount` equals the current amount. A change of amount after approval therefore needs a new approval: an operator takes it back to draft with `reopen` (approved to draft), which clears the three approval fields, and a controller approves it again. The guard never reads `approvedBy`; the state and the listener carry the trust.
+`requireApproval()` allows a submission when there is no threshold, when the amount is at or below it, or when the server recorded an approval (`approvedBy` set) and `approvedAmount` equals the current amount. The guard judges the incoming data, whose state is already the target `submitted`, so it cannot read `approved` from the state; the server-only approval fields are the evidence instead. A change of amount after approval therefore needs a new approval: an operator takes it back to draft with `reopen` (approved to draft), which clears the three approval fields, and a controller approves it again. The listener carries the trust: no client can write the approval fields, and only `draft` to `approved` stamps them.
 
 ### D4. Four eyes
 

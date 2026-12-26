@@ -47,18 +47,18 @@ final class BcfSubmissionGuardTest extends TestCase {
 	}//end testAClaimWithoutAThresholdMayAlwaysBeSubmitted()
 
 	public function testSubmitAllowedAboveThresholdWhenApprovedForThisAmount(): void {
-		self::assertTrue($this->guard->requireApproval(['state' => 'approved', 'totalClaimAmount' => 8000, 'approvalThreshold' => 5000, 'approvedAmount' => 8000]));
+		self::assertTrue($this->guard->requireApproval(['state' => 'submitted', 'totalClaimAmount' => 8000, 'approvalThreshold' => 5000, 'approvedBy' => 'controller', 'approvedAmount' => 8000]));
 	}//end testSubmitAllowedAboveThresholdWhenApprovedForThisAmount()
 
 	public function testSubmitDeniedWhenAmountChangedAfterApproval(): void {
-		self::assertFalse($this->guard->requireApproval(['state' => 'approved', 'totalClaimAmount' => 8500, 'approvalThreshold' => 5000, 'approvedAmount' => 8000]));
+		self::assertFalse($this->guard->requireApproval(['state' => 'submitted', 'totalClaimAmount' => 8500, 'approvalThreshold' => 5000, 'approvedBy' => 'controller', 'approvedAmount' => 8000]));
 	}//end testSubmitDeniedWhenAmountChangedAfterApproval()
 
-	public function testSubmitDeniedFromDraftEvenWithAnApprovedAmount(): void {
-		self::assertFalse($this->guard->requireApproval(['state' => 'draft', 'totalClaimAmount' => 8000, 'approvalThreshold' => 5000, 'approvedAmount' => 8000]));
-	}//end testSubmitDeniedFromDraftEvenWithAnApprovedAmount()
+	public function testSubmitDeniedWithAnApprovedAmountButNoApprover(): void {
+		self::assertFalse($this->guard->requireApproval(['state' => 'submitted', 'totalClaimAmount' => 8000, 'approvalThreshold' => 5000, 'approvedAmount' => 8000]));
+	}//end testSubmitDeniedWithAnApprovedAmountButNoApprover()
 
 	public function testSubmitDeniedWhenApprovedWithoutARecordedAmount(): void {
-		self::assertFalse($this->guard->requireApproval(['state' => 'approved', 'totalClaimAmount' => 8000, 'approvalThreshold' => 5000]));
+		self::assertFalse($this->guard->requireApproval(['state' => 'submitted', 'totalClaimAmount' => 8000, 'approvalThreshold' => 5000, 'approvedBy' => 'controller']));
 	}//end testSubmitDeniedWhenApprovedWithoutARecordedAmount()
 }//end class

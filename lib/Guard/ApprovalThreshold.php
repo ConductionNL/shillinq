@@ -5,7 +5,9 @@
  *
  * The one rule both submission guards apply: a VatReturn or BcfClaim at or
  * below its `approvalThreshold`, or without one, may be submitted; above it
- * only once approved for exactly its current amount.
+ * only once approved for exactly its current amount. The guard judges the
+ * incoming data, whose state is already `submitted`, so it reads the approval
+ * the server recorded rather than the state.
  *
  * @category Guard
  * @package  OCA\Shillinq\Guard
@@ -50,8 +52,12 @@ final class ApprovalThreshold {
 			return true;
 		}
 
-		$approved = ($subject['approvedAmount'] ?? null);
-		if (($subject['state'] ?? '') !== 'approved' || is_numeric($approved) === false) {
+		// The guard sees the incoming data, whose state is already the target
+		// (`submitted`), so the evidence is the server-written approval itself:
+		// only the approval stamps approvedBy and approvedAmount (design.md D2).
+		$approved   = ($subject['approvedAmount'] ?? null);
+		$approvedBy = ($subject['approvedBy'] ?? null);
+		if (is_string($approvedBy) === false || trim($approvedBy) === '' || is_numeric($approved) === false) {
 			return false;
 		}
 
