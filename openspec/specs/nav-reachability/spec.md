@@ -180,7 +180,7 @@ case is caused by the removal and not by an unrelated defect in the fixture.
 
 The check MUST be runnable as `npm run check:nav-reachability`, backed by
 `node tests/validate-nav-reachability.js`. The script name MUST be added to
-the `frontend-checks` array in `.github/workflows/code-quality.yml` alongside
+the `frontend-checks` input in `.github/workflows/ci.yml` alongside
 the existing `check:manifest`, `check:manifest-budget`, `check:registers`,
 `check:seeds`, and `check:fragment-required` legs, so a PR that changes
 `src/manifest.json`, `src/manifest.d/*.json`, or `src/menu-layout.json` runs
@@ -191,14 +191,16 @@ it in CI the same way those siblings run.
 - **WHEN** a developer runs `npm run check:nav-reachability`
 - **THEN** `node tests/validate-nav-reachability.js` executes and exits 0 or
   non-zero per REQ-NAVR-003
-- @e2e exclude verified by running `npm run check:nav-reachability` locally and observing exit 0; a CLI invocation, not a browser flow
+- @e2e exclude verified by running `npm run check:nav-reachability` locally and observing exit 0; a CLI invocation, not a browser flow; the script name is asserted by tests/vitest/navReachabilityCiLeg.spec.js::npm run check:nav-reachability runs the validator script (vitest)
 
 #### Scenario: CI runs the check as a frontend-check leg
 
-- **WHEN** `.github/workflows/code-quality.yml`'s `frontend-checks` input is
+- **WHEN** `.github/workflows/ci.yml`'s `frontend-checks` input is
   inspected
 - **THEN** it includes `"check:nav-reachability"` alongside the existing
   manifest-related legs
+
+@e2e exclude CI configuration, not a browser flow; covered by tests/vitest/navReachabilityCiLeg.spec.js::CI runs it as one of the frontend checks, beside the manifest checks (vitest)
 
 ### Requirement: REQ-NAVR-007 — Non-goals
 
