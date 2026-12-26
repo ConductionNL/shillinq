@@ -104,11 +104,9 @@ final class CashflowHorizonRun {
 
 		// ObjectService::findAll() answers ObjectEntity rows: the schema's fields
 		// live in getObject(), and no getX() exists for them (Entity::__call throws).
-		if (method_exists($entity, 'getObject') === true) {
-			$data = $entity->getObject();
-			if (is_array($data) === true && array_key_exists($field, $data) === true) {
-				return $data[$field];
-			}
+		$data = $this->objectData(entity: $entity);
+		if (array_key_exists($field, $data) === true) {
+			return $data[$field];
 		}
 
 		$getter = 'get' . ucfirst($field);
@@ -123,4 +121,24 @@ final class CashflowHorizonRun {
 		}
 
 	}//end field()
+
+	/**
+	 * The schema fields an ObjectEntity row carries in getObject(), empty when it has none.
+	 *
+	 * @param object $entity The row.
+	 *
+	 * @return array<string, mixed> The fields.
+	 */
+	private function objectData(object $entity): array {
+		if (method_exists($entity, 'getObject') === false) {
+			return [];
+		}
+
+		$data = $entity->getObject();
+		if (is_array($data) === true) {
+			return $data;
+		}
+
+		return [];
+	}//end objectData()
 }//end class

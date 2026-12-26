@@ -33,6 +33,8 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\Shillinq\Util\ObjectRows;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Branch tests for SalesDispatchStockIssueService.
@@ -47,6 +49,7 @@ use RuntimeException;
  * @uses   \OCA\Shillinq\Sort\FefoSort
  */
 // phpcs:disable CustomSniffs.Functions.NamedParameters
+#[UsesClass(ObjectRows::class)]
 final class SalesDispatchStockIssueBranchesTest extends TestCase {
 
 	/**

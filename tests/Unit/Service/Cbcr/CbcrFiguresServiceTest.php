@@ -38,6 +38,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\Shillinq\Support\RegisterSlug;
 
 /**
  * The figures service over an in-memory register holding the Voorbeeld group.
@@ -45,6 +46,7 @@ use RuntimeException;
 #[CoversClass(CbcrFiguresService::class)]
 #[UsesClass(EntityResidence::class)]
 #[UsesClass(ObjectIdentifier::class)]
+#[UsesClass(RegisterSlug::class)]
 final class CbcrFiguresServiceTest extends TestCase {
 	/**
 	 * The in-memory register.
