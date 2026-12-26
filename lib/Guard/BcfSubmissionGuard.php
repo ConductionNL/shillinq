@@ -33,35 +33,31 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Guard;
 
 /**
- * Guards BcfClaim `submit` — a claim whose `totalClaimAmount` exceeds the
- * administration-configured `approvalThreshold` may not be submitted
- * (REQ-BCF-009).
+ * The approval-threshold rule for a BcfClaim (REQ-BCF-009). The lifecycle names
+ * BcfClaimGuard::canSubmit on `submit` and `submitApproved`, because the
+ * bookkeeping-bcf-vat-compensation fragment defines BcfClaim's `submit` too and
+ * its guard wins the fragment merge; BcfClaimGuard applies this same rule to the
+ * total it recomputes from the ledger. A claim at or below
+ * its `approvalThreshold`, or without one, submits from draft. Above the
+ * threshold it submits only once a controller approved it: the claim is in
+ * the `approved` state and the `approvedAmount` the server recorded on
+ * approval equals the current `totalClaimAmount`, so a change after approval
+ * needs a new approval. The approval fields are written by the server, never
+ * by the client (design.md D2).
  *
- * Same schema-gap situation as VatSubmissionGuard (see its docblock): no
- * approval-evidence field exists on BcfClaim yet, so this guard enforces
- * the documented threshold rule literally and fails closed rather than
- * inventing an evidence field. Filed alongside shillinq#435.
- *
- * @spec openspec/changes/missing-lifecycle-guards/tasks.md#task-2
+ * @spec openspec/changes/submission-approval-evidence/design.md#d3-the-guard-checks-the-recorded-amount
  */
 class BcfSubmissionGuard {
 	/**
-	 * Precondition for `submit`: `totalClaimAmount` must not exceed
-	 * `approvalThreshold`.
+	 * Precondition for `submit` and `submitApproved`.
 	 *
 	 * @param array<string, mixed> $claim The BcfClaim object being transitioned.
 	 *
 	 * @return bool True when the claim may be submitted.
 	 *
-	 * @spec openspec/changes/missing-lifecycle-guards/tasks.md#task-2
+	 * @spec openspec/changes/submission-approval-evidence/design.md#d3-the-guard-checks-the-recorded-amount
 	 */
 	public function requireApproval(array $claim): bool {
-		$threshold = ($claim['approvalThreshold'] ?? null);
-		if ($threshold === null) {
-			return true;
-		}
-
-		$amount = (float)($claim['totalClaimAmount'] ?? 0);
-		return $amount <= (float)$threshold;
+		return (new ApprovalThreshold())->allows(subject: $claim, amountField: 'totalClaimAmount');
 	}//end requireApproval()
 }//end class

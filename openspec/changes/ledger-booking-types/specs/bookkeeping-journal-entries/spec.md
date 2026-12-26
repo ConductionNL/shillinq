@@ -56,6 +56,22 @@ A VAT code SHALL be a configured object with a code, a rate, a direction (output
 - WHEN an invoice sent of 10,000.00 excluding VAT on that code is turned into journal lines
 - THEN the output-VAT ledger is credited 2,100.00 and the receivables ledger debited 12,100.00
 
+#### Scenario: Setup links the seeded sales codes to the administration's VAT ledger
+- GIVEN an administration whose only VAT control account with account number 2110 is its output-VAT ledger, and the seeded "high-sales" and "low-sales" codes
+- WHEN setup runs, twice
+- THEN the administration has its own copy of each, linked to that ledger by identity, created once
+
+#### Scenario: Setup links the seeded purchase codes to the administration's input-VAT ledger
+- GIVEN an administration whose only VAT control account with account number 1230 is its input-VAT ledger, and the seeded "high-purchase", "low-purchase" and "eu-purchase" codes
+- WHEN setup runs, twice
+- THEN the administration has its own copy of "high-purchase" and "low-purchase", linked to that ledger by identity, created once
+- AND "eu-purchase" stays unlinked and is listed with the reason that a reverse-charge code also needs its owed-VAT ledger, which a bookkeeper links
+
+#### Scenario: Setup never overwrites a link and never guesses
+- GIVEN an administration that already has its own "high-sales" code, and an administration with no VAT control account numbered 2110
+- WHEN setup runs
+- THEN the own code is left as it is, and the second administration's sales codes stay unlinked and are listed with the reason
+
 ### Requirement: A ledger code shared by two ledgers is a finding (REQ-LBT-005)
 
 Ledgers SHALL be told apart by their identity. When more than one ledger read from a source carries the same code, every ledger SHALL be kept and the read SHALL report one `ledger-code-not-unique` warning per shared code, naming the ledgers.
@@ -109,3 +125,17 @@ When a batch is posted with transactions in scope, every staged transaction that
 - GIVEN a posted batch that booked one invoice sent
 - WHEN the batch is reversed
 - THEN a reversing entry with every side flipped is posted for that booking entry
+
+### Requirement: Payments booked by hand are listed before a match's payment posts (REQ-LBT-008)
+
+Before the confirm declaration of a bank match is switched to `booking: journal` (design D8d), a read-only check SHALL list, per administration, every posted journal entry that was booked by hand (journal type manual, no source ledger) and moves one of the administration's bank ledger accounts against a receivables or payables control account, dated in a period that is open or closing. A control account is an account marked `receivables` or `payables`, or the configured receivables or payables account a match posts against. An account that is also a bank ledger account counts as the bank. The check SHALL write nothing, and SHALL exit 0 when it lists nothing and 1 when it lists a memorial.
+
+#### Scenario: A receipt booked by hand in an open period is listed
+- GIVEN an open September period and a posted manual entry of 15 September debiting the bank's ledger 1100 and crediting receivables 1310
+- WHEN `occ shillinq:ledger:payment-memorials <administration>` runs
+- THEN the entry is listed with bank account 1100, control account 1310 and its amount, and the command exits 1
+
+#### Scenario: Entries the payment posting would not double are left out
+- GIVEN a posted manual payment in a closed period, an entry posted by the bank, a draft entry and a recurring entry
+- WHEN the check runs
+- THEN none of them is listed and the command exits 0

@@ -85,6 +85,7 @@ use OCA\Shillinq\Kernel\AppIdentity;
 use OCA\Shillinq\Kernel\Contracts\MaterialiseGlTransactionActionInterface;
 use OCA\Shillinq\Lifecycle\PostingStamps;
 use OCA\Shillinq\Service\ExpenseAccountResolver;
+use OCA\Shillinq\Service\Ledger\Booking\JournalPostings;
 use OCA\Shillinq\Service\Ledger\DeductibleShareSplitter;
 use OCA\Shillinq\Service\Treasury\FxAtBookingResolver;
 use OCA\Shillinq\Service\Vat\VatLineStamper;
@@ -128,12 +129,24 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 	public const CFG_ADVANCES_ACCOUNT = 'ledger_advances_account';
 
 	/**
+	 * The account key of each role a booking-journal posting reads (task 8).
+	 *
+	 * @var array<string, string>
+	 */
+	private const JOURNAL_ROLE_ACCOUNTS = [
+		'receivables' => self::CFG_AR_CONTROL_ACCOUNT,
+		'revenue' => self::CFG_REVENUE_ACCOUNT,
+		'advances' => self::CFG_ADVANCES_ACCOUNT,
+		'payables' => self::CFG_AP_CONTROL_ACCOUNT,
+	];
+
+	/**
 	 * Defaults for the account keys, taken from the shipped RGS 3.5 MKB chart
 	 * (lib/Settings/seeds/rgs-3.5-mkb.json).
 	 *
 	 * @var array<string, string>
 	 */
-	private const DEFAULT_ACCOUNTS = [
+	public const DEFAULT_ACCOUNTS = [
 		self::CFG_AR_CONTROL_ACCOUNT => '1100',
 		self::CFG_REVENUE_ACCOUNT => '8000',
 		self::CFG_OUTPUT_VAT_ACCOUNT => '2110',
@@ -257,7 +270,8 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 	 *
 	 * @param LifecycleActionContext $context The transition; its objectData is the source after its state moved. Its
 	 *                                        parameters are the declared actionParameters (`sourceSchema`,
-	 *                                        `keepBalanced`).
+	 *                                        `keepBalanced`, and `booking`: `journal` posts an ARInvoice
+	 *                                        through the booking journal).
 	 *
 	 * @return array<string,mixed> The source with `glTransactionId` set.
 	 *
@@ -293,12 +307,10 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 			);
 		}
 
-		$posting = match ($sourceSchema) {
-			'JournalEntry' => $this->mapJournalEntry(entry: $objectData, sourceId: $sourceId),
-			'ARInvoice' => $this->mapArInvoice(invoice: $objectData, sourceId: $sourceId),
-			'ExpenseClaimEntry' => $this->expenseClaimPosting()->map(claim: $objectData, sourceId: $sourceId),
-			default => $this->mapApInvoice(invoice: $objectData, sourceId: $sourceId),
-		};
+		$posting = $this->declaredPosting(
+			source: $objectData,
+			declared: ['schema' => $sourceSchema, 'sourceId' => $sourceId, 'booking' => ($parameters['booking'] ?? '')]
+		);
 		$lines = $this->normaliseLines(lines: $posting['lines']);
 		$keepBalanced = (($parameters['keepBalanced'] ?? true) !== false);
 		if ($keepBalanced === true) {
@@ -423,6 +435,7 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 		);
 	}//end expenseClaimPosting()
 
+
 	/**
 	 * JournalEntry: its `lines` already carry account, side and amount.
 	 *
@@ -518,6 +531,51 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 		$carried = array_intersect_key($mapped, array_flip(GlTransactionWriter::LINE_DIMENSIONS)) + TypedFxRate::fieldsOf(line: $line);
 		return array_map(static fn (array $posting): array => $posting + $carried, $out);
 	}//end splitJournalLine()
+
+
+	/**
+	 * A document's posting: through the booking journal when its declaration says `booking: journal`, else its mapper.
+	 *
+	 * @param array<string,mixed> $source   The ARInvoice, APInvoice, ExpenseClaimEntry or JournalEntry.
+	 * @param array<string,mixed> $declared Its `schema`, `sourceId` and the declared `booking` path.
+	 *
+	 * @return array{header: array<string,mixed>, lines: list<array<string,mixed>>}
+	 *
+	 * @spec openspec/changes/ledger-booking-types/tasks.md#task-8
+	 */
+	private function declaredPosting(array $source, array $declared): array {
+		$sourceId = (string)$declared['sourceId'];
+		$journal  = $this->getJournalPostings(booking: (string)$declared['booking']);
+		$administration = (string)($source['administrationId'] ?? '');
+
+		return match ($declared['schema']) {
+			'ARInvoice' => ($journal->sales(invoice: $source, sourceId: $sourceId) ?? $this->mapArInvoice(invoice: $source, sourceId: $sourceId)),
+			'JournalEntry' => $journal->journalEntry(mapped: $this->mapJournalEntry(entry: $source, sourceId: $sourceId), administrationId: $administration),
+			'ExpenseClaimEntry' => $journal->expenseClaim(
+				mapped: $this->expenseClaimPosting()->map(claim: $source, sourceId: $sourceId),
+				administrationId: $administration
+			),
+			default => ($journal->purchase(invoice: $source, sourceId: $sourceId) ?? $this->mapApInvoice(invoice: $source, sourceId: $sourceId)),
+		};
+	}//end declaredPosting()
+
+
+	/**
+	 * The booking journal's postings over the configured role accounts, on the declared booking path.
+	 *
+	 * @param string $booking The declared `booking` path (`journal` or empty).
+	 *
+	 * @return JournalPostings
+	 *
+	 * @spec openspec/changes/ledger-booking-types/tasks.md#task-8
+	 */
+	private function getJournalPostings(string $booking): JournalPostings {
+		$accounts = array_map(fn (string $key): string => $this->account(key: $key), self::JOURNAL_ROLE_ACCOUNTS);
+
+		$context  = ['register' => $this->register(), 'accounts' => $accounts, 'booking' => $booking];
+
+		return new JournalPostings(objectService: $this->objectService, context: $context);
+	}//end getJournalPostings()
 
 	/**
 	 * ARInvoice: receivables against revenue and output VAT (REQ-LPP-007).
@@ -661,6 +719,7 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 
 		return ['lines' => $lines, 'groups' => $groups];
 	}//end arDocumentLevelRows()
+
 
 	/**
 	 * APInvoice: expense per line and input VAT against payables.

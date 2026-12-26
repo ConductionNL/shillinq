@@ -40,6 +40,12 @@ shillinq already has `VatTariff`: the statutory rate as the law states it (high,
 
 The seeded codes carry no `ledgerId`: a seed cannot know an administration's ledgers, and a code is never joined to a ledger by its account code (D4). `ledgerHint` names the usual account code to help the bookkeeper link it. `VatCodeTable` builds what `BookingJournal` reads and lists the codes that carry VAT but have no linked ledger, so they are refused on a line ("Unknown VAT code") instead of booking VAT nowhere. A later object with the same code replaces an earlier one: defaults first, then the administration's own codes.
 
+### D7a. Setup links the seeded sales codes, once per administration
+
+Decided 23 Dec 2026 (coordinator, option a). A repair step (`LinkSeededVatCodes`) gives each administration its own copy of every seeded sales code that books VAT, linked to the ledger its `ledgerHint` names. It links only when exactly one of the administration's accounts carries that number and is marked as a VAT control account (`controlAccountFor: vat`), so a chart where the number means something else is left alone, and two ledgers on one number are never chosen between. A code the administration already has its own copy of is never touched, so a bookkeeper's link is never overwritten and the step runs safely on every upgrade. Every code it cannot link is listed in the upgrade output, per administration, with the reason. There is no join by code at booking time: the journal path refuses an invoice whose code is still unlinked.
+
+The seeded hints now name the shipped chart's VAT ledgers: 2110 BTW-schuld for sales and 1230 BTW-vordering for purchases. The earlier hints (1512, 1520) match no VAT ledger in the shipped charts, and 1520 is "Computers en ICT-apparatuur" there. Purchase codes link the same way since task 8.4a0: a seeded purchase code that books VAT links to the one VAT control account numbered 1230. A reverse-charge code is never linked by its hint, because it also needs the ledger its owed VAT posts to and no hint names that one; it is listed for a bookkeeper to link, and the journal path refuses it by name until then.
+
 ## D8. Native bookings go through the same journal, one source schema at a time
 
 shillinq's own documents already post a separate VAT line (`MaterialiseGlTransactionAction`): ARInvoice credits output VAT for `vatAmount`, APInvoice debits input VAT for `taxAmount`, ExpenseClaimEntry goes through `ExpenseClaimPosting`. What they lack is the booking type, the VAT code and the ledger identity. Task 8 moves them onto `BookingJournal` without changing a single posted amount:
@@ -59,3 +65,24 @@ shillinq's own documents already post a separate VAT line (`MaterialiseGlTransac
 - **Parity before the switch.** For each source schema, a golden test runs the current mapper and the booking path over the same fixtures (including credit notes, reverse charge, down payments, the deductible-share split and FX) and requires the same totals per ledger and side. Not the same lines: the ARInvoice mapper books one VAT line per tariff group, split over the invoice's `vatAmount` and `vatBreakdown` (`VatLineStamper::splitVat`), where `BookingJournal` books one per line, so 8.3 passes the group split down to the lines as their stated VAT (8.1) rather than recomputing it. Only then does that schema's declaration switch to the booking path; the others keep their mapper. The deductible-share split (REQ-TVRD-004) stays a step after `BookingJournal`, applied to its cost and VAT lines.
 - **Not in scope.** Pass-through expense claims (they have no mapper today) and stock and cost-of-goods postings (`CogsPosterService`), which book per stock move and are not documents with a booking type.
 
+
+### D8a. An invoice without lines names its VAT code through its breakdown
+
+An invoice without lines has a VAT amount but no line that names a tariff, so no VAT code follows from it. It books its net as one line and takes the code from the invoice's own VAT breakdown when that has exactly one group. With none or several groups and a VAT amount, the booking is refused naming the invoice. A code is never guessed (for example the high rate), because the code decides the VAT return box and a wrong box misstates the return. An invoice without lines and without VAT needs no code.
+
+### D8c. A receipt's VAT has no code until a receipt names a tariff
+
+A receipt states a VAT amount but no tariff or rate, so no VAT code follows from it, and D8a forbids guessing one. An expense claim on the journal path therefore books a receipt's deductible VAT as a line of its own on the input VAT ledger, exactly as `ExpenseClaimPosting` does today. Finding: that line carries no VAT stamp, so receipt VAT does not reach box 5b of the VAT return from the books. Fixing it needs a tariff on the receipt (captured or picked), which is a change of the expenses capability, not of this one.
+
+### D8b. Foreign currency is converted after the journal
+
+A booking is built and balanced in the invoice's own currency. Converting to the administration's base currency stays the existing step after it (`bookAtRate`: per line at the typed or booking-date rate, with the rate snapshot and the balance check in base). So the booking types do not learn about rates, and FX keeps one home.
+
+### D8d. A bank match of an open item posts its payment
+
+Finding (23 Dec 2026): a confirmed invoice match settles the invoices (`InvoiceSettlementService`) but posts no entry. So the bank ledger and the receivables or payables account do not move when an invoice is paid. Only a bank line booked to a ledger (type 5 or 6) reaches the books. On the ledger principle a payment is a booking, so task 8.5c posts it:
+
+- **One entry per confirmed match.** It is type 3 for money in and type 4 for money out. It books the bank's ledger account against the receivables or payables control account, for the line amount (`BankLineBooking::paymentRows`). A match on several invoices books one counter line per invoice for its share, so the sub-ledger stays per invoice. A part payment books what was paid, not the invoice total.
+- **Idempotent per match.** The source reference is `ReconciliationMatch:<id>`, the same way the other posting sources work.
+- **Behind a declaration.** A lifecycle action on the match's `confirm` transition posts only with `booking: journal`; without it nothing is posted, as today. Switching it on changes the bank and control balances. An administration that booked its payments by hand as memorials would then count them twice. So the switch comes with a read-only check that lists hand-booked payment memorials in open periods.
+- **A posting refusal does not undo the settlement.** A bank account or control account without a ledger refuses the posting by name. The match stays confirmed and the refusal is recorded on the match as a finding, so a settlement never waits on the books.

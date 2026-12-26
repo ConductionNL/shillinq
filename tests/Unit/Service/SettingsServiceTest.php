@@ -117,6 +117,66 @@ class SettingsServiceTest extends TestCase {
 	}//end setUp()
 
 	/**
+	 * Every managed key reads as an empty string when unset, next to the two flags.
+	 *
+	 * @return void
+	 */
+	public function testUnsetManagedKeysReadAsEmptyStringsNextToTheFlags(): void {
+		$this->appManager->method('isInstalled')->willReturn(true);
+		$this->appManager->method('isEnabledForUser')->willReturn(true);
+		$this->appConfig->method('getValueString')->willReturnCallback(
+			static function (string $app, string $key, string $default = ''): string {
+				return $default;
+			}
+		);
+		$user = $this->createMock(\OCP\IUser::class);
+		$user->method('getUID')->willReturn('admin');
+		$this->userSession->method('getUser')->willReturn($user);
+		$this->groupManager->method('isAdmin')->with('admin')->willReturn(true);
+
+		$settings = $this->service->getSettings();
+
+		self::assertSame('', $settings['register']);
+		self::assertSame('', $settings['rgs_template']);
+		self::assertTrue($settings['openregisters']);
+		self::assertTrue($settings['isAdmin']);
+		foreach ($settings as $key => $value) {
+			if (in_array($key, ['openregisters', 'isAdmin'], true) === false) {
+				self::assertSame('', $value, $key.' must read as an empty string when unset');
+			}
+		}
+	}//end testUnsetManagedKeysReadAsEmptyStringsNextToTheFlags()
+
+	/**
+	 * A managed key is stored as a string and the refreshed config is returned.
+	 *
+	 * @return void
+	 */
+	public function testAManagedKeyIsStoredAsAStringAndTheConfigIsRefreshed(): void {
+		$this->appManager->method('isInstalled')->willReturn(true);
+		$this->appManager->method('isEnabledForUser')->willReturn(true);
+		$stored = [];
+		$this->appConfig->method('setValueString')->willReturnCallback(
+			static function (string $app, string $key, string $value) use (&$stored): bool {
+				$stored[$key] = $value;
+				return true;
+			}
+		);
+		$this->appConfig->method('getValueString')->willReturnCallback(
+			static function (string $app, string $key, string $default = '') use (&$stored): string {
+				return ($stored[$key] ?? $default);
+			}
+		);
+
+		$settings = $this->service->updateSettings(['register' => 'shillinq', 'administration_id' => 42]);
+
+		self::assertSame('shillinq', $stored['register']);
+		self::assertSame('42', $stored['administration_id']);
+		self::assertSame('shillinq', $settings['register']);
+		self::assertSame('42', $settings['administration_id']);
+	}//end testAManagedKeyIsStoredAsAStringAndTheConfigIsRefreshed()
+
+	/**
 	 * The checkout's return address is an operator setting: an absolute https
 	 * address or empty is stored and read back; plain http, a script URL and a
 	 * relative path are refused and nothing is written (REQ-SPPI-010).
@@ -217,7 +277,7 @@ class SettingsServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/payment-term-default-14/specs/bookkeeping-accounts-receivable-core/spec.md
+	 * @spec openspec/specs/bookkeeping-accounts-receivable-core/spec.md
 	 */
 	public function testTheDefaultPaymentTermIsStoredAsWholeDaysOrRefused(): void {
 		$this->appManager->method('isInstalled')->willReturn(true);

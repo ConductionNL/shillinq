@@ -66,6 +66,7 @@ automatisch updaten op basis van time-tracking, agenda, en handmatige registrati
 - **WHEN** end-of-day-batch draait om 23:00
 - **THEN** moet UrencriteriumYear.lopendeUren met 8.5 worden opgehoogd
 - **AND** moet prognose worden herberekend
+@e2e exclude covered by tests/Unit/Scenario/ZzpUrencriteriumTrackerScenariosTest.php::testDagregistratieRaisesCurrentHoursAndForecast (phpunit)
 
 #### Scenario: Reistijd-cap toegepast
 

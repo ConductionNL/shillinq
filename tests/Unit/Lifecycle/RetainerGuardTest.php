@@ -352,6 +352,74 @@ class RetainerGuardTest extends TestCase {
 	}//end testInvertedPeriodCannotActivate()
 
 	/**
+	 * A prepaid pool has no end date and no period window, so it activates
+	 * with a client alone and never conflicts with a sibling (REQ-RETN-013).
+	 *
+	 * @spec openspec/specs/retainer-billing-management/spec.md#a-prepaid-pool-activates-without-an-end-date
+	 *
+	 * @return void
+	 */
+	public function testPrepaidPoolActivatesWithoutAnEndDate(): void {
+		// phpcs:ignore CustomSniffs.Functions.NamedParameters
+		$this->stubObjectService(
+			rows: [
+				['poolId' => 'STRIP-1', 'clientId' => 'c1', 'projectId' => '', 'periodStart' => '2026-01-01', 'periodEnd' => '2026-12-31', 'status' => 'active'],
+			]
+		);
+
+		$pool = [
+			'poolId' => 'STRIP-2',
+			'clientId' => 'c1',
+			'projectId' => '',
+			'poolKind' => 'prepaid',
+			'periodStart' => '2026-03-01',
+			'purchasedHours' => 40,
+		];
+
+		// phpcs:disable CustomSniffs.Functions.NamedParameters
+		self::assertTrue($this->guard->canActivatePool(poolId: 'STRIP-2', object: $pool));
+		self::assertFalse($this->guard->canActivatePool(poolId: 'STRIP-2', object: ['clientId' => ''] + $pool));
+		self::assertFalse($this->guard->canActivatePool(poolId: 'STRIP-2', object: ['poolKind' => 'periodic'] + $pool));
+		// phpcs:enable CustomSniffs.Functions.NamedParameters
+
+	}//end testPrepaidPoolActivatesWithoutAnEndDate()
+
+	/**
+	 * A drawdown on a prepaid pool counts hours: it materializes without a rate
+	 * or an amount, refuses negative hours, and a periodic pool still demands
+	 * both figures (REQ-RETN-002, REQ-RETN-013).
+	 *
+	 * @spec openspec/specs/retainer-billing-management/spec.md#a-drawdown-on-a-prepaid-pool-counts-hours
+	 *
+	 * @return void
+	 */
+	public function testPrepaidDrawdownMaterializesInHours(): void {
+		// phpcs:ignore CustomSniffs.Functions.NamedParameters
+		$this->stubObjectService(
+			rows: [
+				['id' => 'STRIP-1', 'poolId' => 'STRIP-1', 'poolKind' => 'prepaid', 'purchasedHours' => 60],
+			]
+		);
+
+		$drawdown = ['poolId' => 'STRIP-1', 'hoursOrAmount' => 2.5];
+
+		// phpcs:disable CustomSniffs.Functions.NamedParameters
+		self::assertTrue($this->guard->canMaterializeDrawdown(drawdownId: 'DD-1', object: $drawdown));
+		self::assertFalse($this->guard->canMaterializeDrawdown(drawdownId: 'DD-1', object: ['hoursOrAmount' => -1] + $drawdown));
+		self::assertFalse($this->guard->canMaterializeDrawdown(drawdownId: 'DD-1', object: ['hoursOrAmount' => 'x'] + $drawdown));
+		// A priced drawdown on a prepaid pool is still checked for consistency.
+		self::assertFalse($this->guard->canMaterializeDrawdown(drawdownId: 'DD-1', object: $drawdown + ['drawdownRate' => 95, 'drawdownAmount' => 10]));
+		self::assertTrue($this->guard->canMaterializeDrawdown(drawdownId: 'DD-1', object: $drawdown + ['drawdownRate' => 100, 'drawdownAmount' => 250]));
+		// phpcs:enable CustomSniffs.Functions.NamedParameters
+
+		// phpcs:ignore CustomSniffs.Functions.NamedParameters
+		$this->stubObjectService(rows: [['id' => 'STRIP-1', 'poolId' => 'STRIP-1', 'retainerRate' => 75]]);
+		// phpcs:ignore CustomSniffs.Functions.NamedParameters
+		self::assertFalse($this->guard->canMaterializeDrawdown(drawdownId: 'DD-1', object: $drawdown));
+
+	}//end testPrepaidDrawdownMaterializesInHours()
+
+	/**
 	 * A drawdown whose amount equals hoursOrAmount × drawdownRate materializes
 	 * when no pool can be cross-checked (REQ-RETN-002, recorded rate authoritative).
 	 *
@@ -542,6 +610,7 @@ class RetainerGuardTest extends TestCase {
 
 		// phpcs:disable CustomSniffs.Functions.NamedParameters
 		self::assertFalse($this->guard->canMaterializeDrawdown(drawdownId: 'DD-1', object: array_diff_key($base, ['drawdownAmount' => true])));
+		self::assertFalse($this->guard->canMaterializeDrawdown(drawdownId: 'DD-1', object: array_diff_key($base, ['poolId' => true])));
 		self::assertFalse($this->guard->canMaterializeDrawdown(drawdownId: 'DD-1', object: ['hoursOrAmount' => -2, 'drawdownAmount' => -20] + $base));
 		self::assertFalse($this->guard->canMaterializeDrawdown(drawdownId: 'DD-1', object: ['drawdownRate' => -10, 'drawdownAmount' => -20] + $base));
 		// phpcs:enable CustomSniffs.Functions.NamedParameters

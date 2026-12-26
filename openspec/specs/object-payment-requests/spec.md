@@ -22,6 +22,8 @@ when `subjectKind = object`; `invoiceReference` SHALL be required when
 - WHEN it is saved
 - THEN OpenRegister accepts it and the existing invoice calculation does not run
 
+@e2e exclude covered by tests/Unit/Service/ObjectPaymentRequestValidatorTest.php::testObjectRequestValidatesWithoutAnInvoice (phpunit)
+
 #### Scenario: A second pending request of the same type is refused
 @e2e exclude covered by tests/Unit/Service/ObjectPaymentRequestValidatorTest.php::testSecondPendingRequestOfTheSameTypeIsRefused (phpunit)
 

@@ -135,6 +135,95 @@ class BcfClaimGuardTest extends TestCase {
 	}//end testCanSubmitWhenNonEmptyAndQuarterClosed()
 
 	/**
+	 * The records of a non-empty claim in a closed quarter.
+	 *
+	 * @return array<string,array<mixed>>
+	 */
+	private static function closedQuarterRecords(): array {
+		return [
+			'GLTransaction' => [['id' => 'tx-1', 'administrationId' => 'adm-1', 'periodId' => '2026-Q1']],
+			'GLLine' => [
+				['transactionId' => 'tx-1', 'accountNumber' => '3610', 'side' => 'debit', 'amount' => 100000.0, 'periodId' => '2026-Q1'],
+			],
+			'BbvAccountMapping' => [
+				['administrationId' => 'adm-1', 'accountNumber' => '3610', 'bcfCompensable' => true, 'compensablePercentage' => 100],
+			],
+			'FiscalPeriod' => [['administrationId' => 'adm-1', 'periodId' => '2026-Q1', 'status' => 'closed']],
+		];
+
+	}//end closedQuarterRecords()
+
+	/**
+	 * Above its threshold, an unapproved claim is refused (REQ-BCF-009).
+	 *
+	 * @return void
+	 */
+	public function testCannotSubmitAboveThresholdWithoutApproval(): void {
+		$guard = $this->guardWith(self::closedQuarterRecords());
+
+		self::assertFalse(
+			$guard->canSubmit(
+				bcfClaimId: 'claim-1',
+				object: ['administrationId' => 'adm-1', 'claimQuarter' => '2026-Q1', 'approvalThreshold' => 1]
+			)
+		);
+
+	}//end testCannotSubmitAboveThresholdWithoutApproval()
+
+	/**
+	 * An approval counts only for the total recomputed from the ledger, not the client's total (REQ-BCF-009).
+	 *
+	 * @return void
+	 */
+	public function testApprovalOfAClientTotalThatDiffersFromTheLedgerIsRefused(): void {
+		$guard = $this->guardWith(self::closedQuarterRecords());
+
+		self::assertFalse(
+			$guard->canSubmit(
+				bcfClaimId: 'claim-1',
+				object: [
+					'administrationId'  => 'adm-1',
+					'claimQuarter'      => '2026-Q1',
+					'approvalThreshold' => 1,
+					'totalClaimAmount'  => 2,
+					'approvedBy'        => 'joris',
+					'approvedAmount'    => 2,
+				]
+			)
+		);
+
+	}//end testApprovalOfAClientTotalThatDiffersFromTheLedgerIsRefused()
+
+	/**
+	 * Above its threshold, a claim approved for the recomputed total may submit (REQ-BCF-009).
+	 *
+	 * @return void
+	 */
+	public function testCanSubmitAboveThresholdWhenApprovedForTheLedgerTotal(): void {
+		$records = self::closedQuarterRecords();
+		$guard   = $this->guardWith($records);
+		$total   = (new BcfClaimService(
+			appConfig: $this->appConfig,
+			calculator: new BcfCompensationCalculator(),
+			objectService: new DuckObjectServiceAdapter($this->buildObjectServiceStub($records)),
+		))->computeClaim(administrationId: 'adm-1', claimQuarter: '2026-Q1')['totalCompensableAmount'];
+
+		self::assertTrue(
+			$guard->canSubmit(
+				bcfClaimId: 'claim-1',
+				object: [
+					'administrationId'  => 'adm-1',
+					'claimQuarter'      => '2026-Q1',
+					'approvalThreshold' => 1,
+					'approvedBy'        => 'joris',
+					'approvedAmount'    => $total,
+				]
+			)
+		);
+
+	}//end testCanSubmitAboveThresholdWhenApprovedForTheLedgerTotal()
+
+	/**
 	 * An empty claim (no compensable postings) cannot submit even when the quarter is closed (REQ-BCF-003).
 	 *
 	 * @return void

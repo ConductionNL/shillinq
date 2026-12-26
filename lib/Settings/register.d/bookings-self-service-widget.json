@@ -17,7 +17,8 @@
           "administrationId",
           "businessId",
           "apiKeyHash",
-          "status"
+          "status",
+          "isActive"
         ],
         "properties": {
           "administrationId": {

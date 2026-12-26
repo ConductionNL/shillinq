@@ -332,6 +332,22 @@
         {
             "appVersion": "0.6.0-beta.5",
             "versionsSha256": "6ce6d4c956a6e762bf3044e3813d6eb3eceb9c35ee02fed24c756a5a314679bc"
+        },
+        {
+            "appVersion": "0.6.0-beta.6",
+            "versionsSha256": "9acb36281223f30eb2c334057ec0e9c073b4a9632d54129d715345eec7ae0a22"
+        },
+        {
+            "appVersion": "0.6.0-beta.8",
+            "versionsSha256": "7d356f0d33f559dcf82cbafc110c79bf40971fe5c4326e0d012f463df1a8f809"
+        },
+        {
+            "appVersion": "0.6.0-beta.9",
+            "versionsSha256": "2ef19615881fedcbb6f9d37d4823df7e0f27d79c43b8f4723ab89da42b78c5d7"
+        },
+        {
+            "appVersion": "0.6.0-beta.10",
+            "versionsSha256": "09ee6ba11c3e0e98022c6f0002c9052ee3c120e9dcd71234ae08542447a7523f"
         }
     ],
     "versions": {
@@ -388,7 +404,7 @@
         "schema:BbvProgrammeBudget": "0.1.0",
         "schema:BbvStatement": "0.1.0",
         "schema:BbvTaakveld": "0.1.0",
-        "schema:BcfClaim": "0.2.0",
+        "schema:BcfClaim": "0.3.0",
         "schema:Begrotingswijziging": "0.1.0",
         "schema:Belastingplichtige": "0.1.0",
         "schema:BeleidsIndicator": "0.1.0",
@@ -744,7 +760,7 @@
         "schema:Rechtmatigheidsparagraaf": "0.2.0",
         "schema:Rechtmatigheidstoets": "0.1.0",
         "schema:ReconciliationBridge": "0.1.0",
-        "schema:ReconciliationMatch": "0.2.1",
+        "schema:ReconciliationMatch": "0.2.2",
         "schema:ReconciliationReport": "0.1.0",
         "schema:RecurringInvoiceProfile": "0.4.1",
         "schema:ReimbursementPolicy": "0.1.0",
@@ -761,7 +777,7 @@
         "schema:ResourceBreak": "0.1.0",
         "schema:RetainedEarnings": "0.1.1",
         "schema:RetainerDrawdown": "0.2.0",
-        "schema:RetainerPool": "0.2.0",
+        "schema:RetainerPool": "0.3.0",
         "schema:RetainerRollover": "0.1.0",
         "schema:RetainerSchedule": "0.1.0",
         "schema:RetainerTrueUp": "0.1.0",
@@ -848,10 +864,10 @@
         "schema:ValueChainActor": "0.1.0",
         "schema:VamilDepreciation": "0.1.0",
         "schema:VariableConsiderationAdjustment": "0.1.0",
-        "schema:VatCode": "0.1.0",
+        "schema:VatCode": "0.1.1",
         "schema:VatCorrection": "0.2.0",
         "schema:VatFiscalUnity": "0.1.0",
-        "schema:VatReturn": "0.1.0",
+        "schema:VatReturn": "0.2.0",
         "schema:VatReturnFiling": "0.3.0",
         "schema:VatTariff": "0.5.0",
         "schema:VendorPerformance": "0.1.0",

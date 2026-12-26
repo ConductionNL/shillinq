@@ -1168,7 +1168,7 @@ class PortalContributionProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-client-invoices/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-reads-the-invoices-billed-to-its-organisation
 	 */
 	public function testTheClientManifestListsTheLinkedClientsInvoicesReadOnly(): void {
 		$manifest = $this->provider->getContribution(subject: ['audience' => 'client']);
@@ -1195,7 +1195,7 @@ class PortalContributionProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-client-payment-term/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
 	public function testTheClientManifestReadsItsOwnPaymentTerm(): void {
 		$manifest = $this->provider->getContribution(subject: ['audience' => 'client']);
@@ -1207,10 +1207,33 @@ class PortalContributionProviderTest extends TestCase {
 		self::assertSame(expected: 'pipelinq.clientId', actual: $billing[0]['scopeClaim']);
 		self::assertArrayNotHasKey(key: 'via', array: $billing[0]);
 		self::assertFalse(condition: $billing[0]['listable']);
-		self::assertSame(expected: ['paymentTermDays'], actual: $billing[0]['fields']);
+		self::assertSame(expected: ['paymentTermDays', 'deliveryMethod', 'invoiceEmail'], actual: $billing[0]['fields']);
 		self::assertSame(expected: 'Betaaltermijn', actual: $billing[0]['fieldConfigs']['paymentTermDays']['label']);
 		self::assertSame(expected: '{value} dagen', actual: $billing[0]['fieldConfigs']['paymentTermDays']['template']);
 	}//end testTheClientManifestReadsItsOwnPaymentTerm()
+
+	/**
+	 * A client-portal account reads how its invoices reach it: the way, in
+	 * Dutch words, and the address (board conduction/PtInvoices 'Factuur'
+	 * and 'Naar'), and nothing else of its debtor record.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md
+	 */
+	public function testTheClientManifestReadsHowItsInvoicesReachIt(): void {
+		$manifest = $this->provider->getContribution(subject: ['audience' => 'client']);
+		$billing  = array_column($manifest['collections'], null, 'id')['myBilling'];
+
+		self::assertSame(expected: 'Factuur', actual: $billing['fieldConfigs']['deliveryMethod']['label']);
+		self::assertSame(
+			expected: 'in dit portaal en via Peppol',
+			actual: $billing['fieldConfigs']['deliveryMethod']['valueLabels']['peppol']
+		);
+		self::assertSame(expected: 'Factuur-e-mailadres', actual: $billing['fieldConfigs']['invoiceEmail']['label']);
+		self::assertNotContains(needle: 'iban', haystack: $billing['fields']);
+		self::assertSame(expected: $billing['fields'], actual: $billing['detail']['fields']);
+	}//end testTheClientManifestReadsHowItsInvoicesReachIt()
 
 	/**
 	 * A client-portal account reads its own strip cards: the prepaid pools
@@ -1220,7 +1243,7 @@ class PortalContributionProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-client-strip-cards/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-reads-its-own-strip-cards
 	 */
 	public function testTheClientManifestReadsItsOwnStripCards(): void {
 		$manifest = $this->provider->getContribution(subject: ['audience' => 'client']);
@@ -1237,11 +1260,15 @@ class PortalContributionProviderTest extends TestCase {
 		self::assertSame(expected: ['poolKind' => ['prepaid']], actual: $cards[0]['filter']);
 		self::assertFalse(condition: $cards[0]['listable']);
 		self::assertContains(needle: 'purchasedHours', haystack: $cards[0]['fields']);
-		self::assertContains(needle: 'openingBalanceHours', haystack: $cards[0]['fields']);
+		// Hours left is the live balance, not the migration's opening balance (REQ-RETN-014).
+		self::assertContains(needle: 'remainingHours', haystack: $cards[0]['fields']);
+		self::assertContains(needle: 'lowBalance', haystack: $cards[0]['fields']);
+		self::assertNotContains(needle: 'openingBalanceHours', haystack: $cards[0]['fields']);
 		self::assertContains(needle: 'periodEnd', haystack: $cards[0]['fields']);
 		self::assertSame(expected: 'Strippenkaarten', actual: $cards[0]['label']);
 		self::assertSame(expected: 'Uren gekocht', actual: $cards[0]['fieldConfigs']['purchasedHours']['label']);
-		self::assertSame(expected: 'Uren over', actual: $cards[0]['fieldConfigs']['openingBalanceHours']['label']);
+		self::assertSame(expected: 'Uren over', actual: $cards[0]['fieldConfigs']['remainingHours']['label']);
+		self::assertSame(expected: 'Laag saldo', actual: $cards[0]['fieldConfigs']['lowBalance']['label']);
 		self::assertSame(expected: 'Geldig tot', actual: $cards[0]['fieldConfigs']['periodEnd']['label']);
 
 		// No other audience reads them.
