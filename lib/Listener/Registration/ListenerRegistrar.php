@@ -78,6 +78,7 @@ use OCA\Shillinq\Listener\TenderNedAwardDetectedListener;
 use OCA\Shillinq\Listener\VatTariffStatutoryLockListener;
 use OCA\Shillinq\Support\FleetAppId;
 use OCA\Shillinq\PaymentRun\PaymentRunLockRegistration;
+use OCA\Shillinq\Guard\SubmissionApprovalListener;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\AppFramework\Http\Events\BeforeTemplateRenderedEvent;
 use OCP\EventDispatcher\IEventDispatcher;
@@ -388,6 +389,10 @@ final class ListenerRegistrar {
 
 		// An approved payment run is immutable; approval stamps the digest the export checks.
 		(new PaymentRunLockRegistration())->register(context: $context);
+		// An approval of a VAT return or BCF claim is stamped by the server, never written by a client.
+		foreach (['OCA\\OpenRegister\\Event\\ObjectCreatingEvent', 'OCA\\OpenRegister\\Event\\ObjectUpdatingEvent'] as $preSaveEvent) {
+			$context->registerEventListener(event: $preSaveEvent, listener: SubmissionApprovalListener::class);
+		}
 
 		// REQ-ECM-001: an expense category is refused on save when its account
 		// is not an expense account of its administration's chart. Categories
