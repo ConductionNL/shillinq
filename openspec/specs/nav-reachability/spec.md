@@ -61,6 +61,8 @@ NOT be treated as page links.
 - **WHEN** reachability is computed
 - **THEN** `Dashboard` is in the reachable set
 
+@e2e exclude node-level graph walk, not a browser flow; covered by tests/vitest/validateNavReachability.spec.js::a page named by a menu entry route is reachable (vitest)
+
 #### Scenario: A detail page reachable via its index's `detailRoute`
 
 - **GIVEN** an index page `Invoices` is reachable and its `config.detailRoute`
@@ -69,6 +71,8 @@ NOT be treated as page links.
 - **THEN** `InvoiceDetail` is in the reachable set even though no menu node
   names it directly
 
+@e2e exclude node-level graph walk, not a browser flow; covered by tests/vitest/validateNavReachability.spec.js::a detail page is reachable through its reachable index page's detailRoute (vitest)
+
 #### Scenario: An index page reachable via its detail's `indexRoute`
 
 - **GIVEN** a page `FooDetail` is reachable (by any rule) and its
@@ -76,12 +80,16 @@ NOT be treated as page links.
 - **WHEN** reachability is computed
 - **THEN** `Foo` is in the reachable set
 
+@e2e exclude node-level graph walk, not a browser flow; covered by tests/vitest/validateNavReachability.spec.js::an index page is reachable through its reachable detail page's indexRoute (vitest)
+
 #### Scenario: A page with no menu entry and no inbound link is orphaned
 
 - **GIVEN** a page `Ghost` whose `id` appears in no `menu[]` node's `route` at
   any depth, and no other page's `config` names `Ghost` in any link field
 - **WHEN** reachability is computed
 - **THEN** `Ghost` appears in the orphan list
+
+@e2e exclude node-level graph walk, not a browser flow; covered by tests/vitest/validateNavReachability.spec.js::a page with no menu entry and no inbound link is an orphan (vitest)
 
 ### Requirement: REQ-NAVR-003 — A checked-in, reason-bearing ratchet baseline MUST gate only NEW orphans
 
