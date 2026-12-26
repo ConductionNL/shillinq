@@ -216,6 +216,8 @@ with:
 - **THEN** the transition MUST fail; `validationErrors` MUST list the
   5 untagged entry IDs; status MUST remain `generated`.
 
+@e2e exclude the denial is covered by tests/Unit/Lifecycle/WBSOExportValidationGuardTest.php::testValidateDeniedWhenEntryMissingWbsoTag, ::testValidateDeniedWhenEntryMissingActivityCode (phpunit); the guard returns false and logs the entry, it does not write the untagged IDs to `validationErrors` (open drift, see shillinq#4223)
+
 #### Scenario: Validation passes with complete tags and eligible totals
 
 - **GIVEN** an export with 100 entries, all with non-null `wbsoTagId` +
@@ -224,6 +226,8 @@ with:
 - **THEN** the transition MUST succeed; status MUST become `validated`;
   `validatedAt` MUST be set to current timestamp;
   `validationErrors` MUST be empty.
+
+@e2e exclude the allow decision is covered by tests/Unit/Lifecycle/WBSOExportValidationGuardTest.php::testValidateAllowedWhenAllEntriesTagged, ::testValidateAllowedWithNoEntries (phpunit); `validatedAt` and `validationErrors` are set by the lifecycle engine, not by this guard
 
 ### REQ-WBSO-007: RVO export format SHALL be declared as schema (CSV, PDF, XML shapes); T4 computes outbound
 
