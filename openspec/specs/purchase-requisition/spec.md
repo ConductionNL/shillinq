@@ -146,6 +146,8 @@ request body.
 - **WHEN** any Requisition endpoint is called with `administrationId=adm-1`
 - **THEN** the response is 404 with a generic "not found" message, not a distinct "forbidden" status
 
+@e2e exclude covered by tests/Unit/Controller/RequisitionControllerTest.php::testApproveForeignAdministrationReturns404, ::testRejectForeignAdministrationReturns404 (phpunit), which assert a 404 with a generic "Requisition not found" and no service call; the scenario says "any" endpoint, but a create for a foreign administration answers forbidden (testCreateForForeignAdministrationIsForbidden), so the scenario holds for approve and reject only
+
 
 ### Requirement: REQ-REQ-006: The convert-to-purchase-order UI action MUST NOT be exposed as a generic lifecycle-transition
 
@@ -160,6 +162,8 @@ OR's generic transition engine, because the generic engine can only flip
 - **GIVEN** `src/manifest.json`
 - **WHEN** the `RequisitionDetail` page's `actions` array is inspected
 - **THEN** the `convert-to-purchase-order` action has `type: "api-call"` with `url` pointing at the dedicated controller endpoint, not `type: "lifecycle-transition"`
+
+@e2e exclude manifest declaration with no screen of its own; covered by tests/Unit/Settings/RequisitionConvertActionManifestTest.php::testConvertIsAnApiCallToTheDedicatedEndpointNotALifecycleTransition (phpunit)
 
 
 ### Requirement: REQ-REQ-007: The Requisitions pages MUST be reachable and render as the manifest declares them
