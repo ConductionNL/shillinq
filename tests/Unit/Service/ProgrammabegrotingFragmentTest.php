@@ -95,8 +95,8 @@ final class ProgrammabegrotingFragmentTest extends TestCase {
 		$schemas = $this->fragment()['components']['schemas'];
 		$expected = [
 			'Programmabegroting',
-			'Programma',
-			'Taakveld',
+			'BudgetProgramma',
+			'BudgetTaakveld',
 			'Indicator',
 			'Investering',
 			'Reserve',
@@ -164,13 +164,13 @@ final class ProgrammabegrotingFragmentTest extends TestCase {
 		$schemas = $merged['components']['schemas'];
 
 		self::assertArrayHasKey('Programmabegroting', $schemas);
-		self::assertArrayHasKey('Taakveld', $schemas);
+		self::assertArrayHasKey('BudgetTaakveld', $schemas);
 
 		// The merge is additive and non-destructive: every fragment schema is
 		// present in the merged set, no base schema is dropped, and the count
 		// grows by exactly the number of fragment schemas not already in the
-		// base. Some BBV schemas the fragment declares (Taakveld, Reserve,
-		// Voorziening, Programma, Paragraaf, Begrotingswijziging) are now also
+		// base. Some BBV schemas the fragment declares (Reserve,
+		// Voorziening, Paragraaf, Begrotingswijziging) are now also
 		// shipped by the consolidated monolith, so the net delta is computed
 		// from the fragment rather than hard-coded to ten.
 		$fragSchemaKeys = array_keys($this->fragment()['components']['schemas']);
@@ -226,7 +226,7 @@ final class ProgrammabegrotingFragmentTest extends TestCase {
 				self::assertSame($expected, (int)round($object['closingBalance'] * 100), 'Voorziening eindsaldo must balance');
 			}
 
-			if ($schema === 'Taakveld') {
+			if ($schema === 'BudgetTaakveld') {
 				$pid = $object['programmeId'];
 				$taskFieldByProgramma[$pid][] = $object;
 			}
@@ -234,7 +234,7 @@ final class ProgrammabegrotingFragmentTest extends TestCase {
 
 		// Verify Programma roll-up equals the sum of its child Taakvelden.
 		foreach ($objects as $object) {
-			if ($object['@self']['schema'] !== 'Programma') {
+			if ($object['@self']['schema'] !== 'BudgetProgramma') {
 				continue;
 			}
 
