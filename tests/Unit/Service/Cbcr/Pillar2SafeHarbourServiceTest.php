@@ -124,7 +124,7 @@ final class Pillar2SafeHarbourServiceTest extends TestCase {
 	private function writtenTests(): array {
 		$this->store->setSchema('Pillar2SafeHarbour');
 		$written = [];
-		foreach ($this->store->findAll() as $row) {
+		foreach ($this->store->findAllRows() as $row) {
 			$written[$row['jurisdiction'] . '/' . $row['testApplied']] = $row['testResult'];
 		}
 
@@ -185,7 +185,7 @@ final class Pillar2SafeHarbourServiceTest extends TestCase {
 		$this->assertSame('fail', $this->writtenTests()['NL/de-minimis']);
 
 		$this->store->setSchema('Pillar2JurisdictionComputation');
-		$drafts = $this->store->findAll();
+		$drafts = $this->store->findAllRows();
 		$this->assertCount(1, $drafts);
 		$this->assertSame($outcome['IE']['computation'], $drafts[0]['id']);
 		$this->assertSame(
@@ -199,7 +199,7 @@ final class Pillar2SafeHarbourServiceTest extends TestCase {
 
 		$this->store->setSchema('Pillar2SafeHarbour');
 		$isNlEtr = static fn (array $row): bool => $row['jurisdiction'] === 'NL' && $row['testApplied'] === 'simplified-etr';
-		$etr     = array_values(array_filter($this->store->findAll(), $isNlEtr))[0];
+		$etr     = array_values(array_filter($this->store->findAllRows(), $isNlEtr))[0];
 		$this->assertSame(
 			['coveredTaxes' => 8500000.0, 'profitBeforeTax' => 50000000.0, 'simplifiedEtr' => 0.17, 'threshold' => 0.17],
 			$etr['supportingCalculations']
@@ -230,7 +230,7 @@ final class Pillar2SafeHarbourServiceTest extends TestCase {
 		$this->assertSame('comp-ie', $outcome['IE']['computation']);
 		$this->assertCount(3, $this->writtenTests());
 		$this->store->setSchema('Pillar2JurisdictionComputation');
-		$this->assertSame(1.0, $this->store->findAll()[0]['commercialProfitBeforeTax']);
+		$this->assertSame(1.0, $this->store->findAllRows()[0]['commercialProfitBeforeTax']);
 	}//end testARerunUpdatesInPlaceAndKeepsAnApprovedComputation()
 
 	/**
@@ -258,8 +258,8 @@ final class Pillar2SafeHarbourServiceTest extends TestCase {
 		$this->assertSame([], $this->writtenTests());
 		$this->assertSame([[], []], array_column($outcome, 'passed'));
 		$this->store->setSchema('Pillar2JurisdictionComputation');
-		$this->assertCount(2, $this->store->findAll());
-		$this->assertSame(0.09, $this->store->findAll()[0]['carveOutRatePayroll']);
+		$this->assertCount(2, $this->store->findAllRows());
+		$this->assertSame(0.09, $this->store->findAllRows()[0]['carveOutRatePayroll']);
 	}//end testA2027YearHasNoSafeHarbour()
 
 	/**
@@ -305,7 +305,7 @@ final class Pillar2SafeHarbourServiceTest extends TestCase {
 			array_diff_key($return, ['id' => true])
 		);
 		$this->store->setSchema('Pillar2JurisdictionComputation');
-		$computation = $this->store->findAll()[0];
+		$computation = $this->store->findAllRows()[0];
 		$this->assertTrue($computation['qdmttApplicable']);
 		$this->assertSame(165000.0, $computation['qdmttAmount']);
 	}//end testTheNlTwelvePercentCaseGivesAQdmttOf165000()
@@ -382,7 +382,7 @@ final class Pillar2SafeHarbourServiceTest extends TestCase {
 		$this->assertNull($service->applyQdmtt('comp-nl'));
 
 		$this->store->setSchema('QdmttReturn');
-		$this->assertSame([], $this->store->findAll());
+		$this->assertSame([], $this->store->findAllRows());
 	}//end testNoQdmttOutsideTheNlLowTaxCase()
 
 	/**

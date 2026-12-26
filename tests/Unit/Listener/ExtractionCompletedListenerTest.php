@@ -313,8 +313,7 @@ final class ExtractionCompletedListenerTest extends TestCase {
 					['id' => 'm-2', 'userId' => 'alice', 'administrationId' => 'adm-1'],
 				],
 			],
-			$saved,
-			findAllRendersEntities: true
+			$saved
 		);
 		$unused = [];
 		$listener = $this->buildListenerOver(store: $store, notifications: $unused);
@@ -345,8 +344,7 @@ final class ExtractionCompletedListenerTest extends TestCase {
 					['id' => 'm-now', 'userId' => 'bob', 'administrationId' => 'adm-7', 'validFrom' => '2020-01-01'],
 				],
 			],
-			$saved,
-			findAllRendersEntities: true
+			$saved
 		);
 		$unused = [];
 		$listener = $this->buildListenerOver(store: $store, notifications: $unused);
@@ -368,8 +366,7 @@ final class ExtractionCompletedListenerTest extends TestCase {
 				'Receipt' => [],
 				'AdministrationMembership' => [['id' => 'm-old', 'userId' => 'bob', 'administrationId' => 'adm-former', 'validUntil' => '2020-01-01']],
 			],
-			$saved,
-			findAllRendersEntities: true
+			$saved
 		);
 		$unused = [];
 		$listener = $this->buildListenerOver(store: $store, notifications: $unused);

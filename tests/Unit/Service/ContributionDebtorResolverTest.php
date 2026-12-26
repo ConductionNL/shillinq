@@ -264,7 +264,7 @@ final class ContributionDebtorResolverTest extends TestCase {
 		string $claimEventClass = FakePortalAccountClaimRequestedEvent::class,
 		?InMemoryObjectServiceStub &$store = null,
 	): ContributionDebtorResolver {
-		$store = new InMemoryObjectServiceStub(data: $data, findAllRendersEntities: true);
+		$store = new InMemoryObjectServiceStub(data: $data);
 
 		$dispatcher = $this->createMock(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(
@@ -528,8 +528,7 @@ final class ContributionDebtorResolverTest extends TestCase {
 	 */
 	public function testAnUnreadablePortalRegisterReadsAsNoClaim(): void {
 		$store = new FailingDebtorObjectServiceStub(
-			data: ['CustomerMaster' => [['id' => 'cm-claimed', 'email' => 'other@example.nl']]],
-			findAllRendersEntities: true
+			data: ['CustomerMaster' => [['id' => 'cm-claimed', 'email' => 'other@example.nl']]]
 		);
 		$store->failFindAllOn = ['portalAccount'];
 		$dispatcher = $this->createMock(IEventDispatcher::class);
@@ -557,8 +556,7 @@ final class ContributionDebtorResolverTest extends TestCase {
 	 */
 	public function testAFailingUuidLookupFallsThroughToTheCode(): void {
 		$store = new FailingDebtorObjectServiceStub(
-			data: ['CustomerMaster' => [['id' => 'cm-uuid-1', 'customerId' => 'DEB-0001']]],
-			findAllRendersEntities: true
+			data: ['CustomerMaster' => [['id' => 'cm-uuid-1', 'customerId' => 'DEB-0001']]]
 		);
 		$store->failFind = true;
 
@@ -575,8 +573,7 @@ final class ContributionDebtorResolverTest extends TestCase {
 	 */
 	public function testAFailingCodeLookupRefusesTheNamedCustomer(): void {
 		$store = new FailingDebtorObjectServiceStub(
-			data: ['CustomerMaster' => [['id' => 'cm-uuid-1', 'customerId' => 'DEB-0001']]],
-			findAllRendersEntities: true
+			data: ['CustomerMaster' => [['id' => 'cm-uuid-1', 'customerId' => 'DEB-0001']]]
 		);
 		$store->failFind = true;
 		$store->failFindAllOn = ['CustomerMaster'];
@@ -593,7 +590,7 @@ final class ContributionDebtorResolverTest extends TestCase {
 	 * @return void
 	 */
 	public function testASaveWithoutAnIdIsRefused(): void {
-		$store = new FailingDebtorObjectServiceStub(data: [], findAllRendersEntities: true);
+		$store = new FailingDebtorObjectServiceStub(data: []);
 		$store->saveWithoutId = true;
 
 		$this->expectException(InvalidArgumentException::class);
@@ -608,7 +605,7 @@ final class ContributionDebtorResolverTest extends TestCase {
 	 * @return void
 	 */
 	public function testAClaimClassThatIsNotAnEventIsNotDispatched(): void {
-		$store = new FailingDebtorObjectServiceStub(data: [], findAllRendersEntities: true);
+		$store = new FailingDebtorObjectServiceStub(data: []);
 		$dispatcher = $this->createMock(IEventDispatcher::class);
 		$dispatcher->expects($this->never())->method('dispatchTyped');
 
@@ -627,7 +624,7 @@ final class ContributionDebtorResolverTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingClaimDispatchIsLoggedAndUnlinked(): void {
-		$store = new FailingDebtorObjectServiceStub(data: [], findAllRendersEntities: true);
+		$store = new FailingDebtorObjectServiceStub(data: []);
 		$dispatcher = $this->createMock(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willThrowException(new \RuntimeException('listener crashed'));
 		$logger = $this->createMock(LoggerInterface::class);
@@ -652,8 +649,7 @@ final class ContributionDebtorResolverTest extends TestCase {
 	 */
 	public function testAnEmptyRegisterSettingFallsBackToShillinq(): void {
 		$store = new FailingDebtorObjectServiceStub(
-			data: ['CustomerMaster' => [['id' => 'cm-7', 'email' => 'ouder@example.nl', 'administrationId' => 'adm-school-1']]],
-			findAllRendersEntities: true
+			data: ['CustomerMaster' => [['id' => 'cm-7', 'email' => 'ouder@example.nl', 'administrationId' => 'adm-school-1']]]
 		);
 
 		$result = $this->failingResolver(store: $store, register: '')->resolve(['name' => 'Ouder', 'email' => 'ouder@example.nl'], 'adm-school-1');

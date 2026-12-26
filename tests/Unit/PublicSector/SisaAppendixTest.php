@@ -193,8 +193,7 @@ final class SisaAppendixTest extends TestCase {
 				'GLTransaction' => [['id' => 'tx-1', 'administrationId' => 'gem-1', 'state' => 'posted', 'postingDate' => '2026-03-31']],
 				'GLLine' => [['id' => 'l-1', 'transactionId' => 'tx-1', 'subsidieId' => 'grant-d8', 'accountClass' => 'pnl', 'side' => 'debit', 'amount' => 250.0]],
 				'SisaIndicator' => [['id' => 'i-1', 'administrationId' => 'gem-1', 'grantId' => 'grant-d8', 'fiscalYear' => 2026, 'kind' => 'spending', 'indicatorCode' => 'D8/01', 'description' => 'Besteding (jaar T)']],
-			],
-			findAllRendersEntities: true
+			]
 		);
 		$config = $this->createStub(IAppConfig::class);
 		$config->method('getValueString')->willReturn('shillinq');

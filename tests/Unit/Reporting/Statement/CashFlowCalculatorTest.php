@@ -447,7 +447,7 @@ class CashFlowCalculatorTest extends TestCase {
 		$location->method('getRegisterSlug')->willReturn('shillinq');
 		$entities = new CashFlowCalculator(
 			VanDijkLedger::calculator($this, $rows),
-			new InMemoryObjectServiceStub($rows, findAllRendersEntities: true),
+			new InMemoryObjectServiceStub($rows),
 			$location
 		);
 
