@@ -318,12 +318,14 @@ per the rulebook.
 - **THEN** the mandate MUST transition to `status: cancelled`, `cancellationReason` MUST be persisted, and any future-dated `scheduled` collection against it MUST be cancelled automatically.
 
 #### Scenario: Dormancy expiry after 36 months
+<!-- @e2e exclude covered by tests/Unit/Lifecycle/MandateGuardFailClosedTest.php::testDormancyStartsExactlyThirtySixMonthsBack and tests/Unit/Lifecycle/MandateGuardTest.php::testDormancyExpiry (phpunit) — the guard allows the expiry for a mandate idle beyond 36 months, counted from lastUsedAt or else signedAt, and refuses it for a recent one; the daily job's transition and the notification are not asserted here; the tests fail when the threshold is changed (mutation-checked) -->
 
 - **GIVEN** an active recurring mandate whose `lastUsedAt` was 2023-05-22
 - **WHEN** the daily expiry job runs on 2026-05-22 (exactly 36 months later)
 - **THEN** the mandate MUST transition to `status: expired`, and the bookkeeper MUST be notified (email + dashboard alert) that a fresh mandate is required before further collection.
 
 #### Scenario: Collection against cancelled mandate is refused
+<!-- @e2e exclude covered by tests/Unit/Lifecycle/SequenceTypeGuardTest.php::testBlockingMandateStatesRefuseCollection (phpunit) — a cancelled, expired, suspended or pending mandate refuses a collection and an active one accepts it; the guard answers false and emits no error code; the test fails when `cancelled` is dropped from the blocking states (mutation-checked) -->
 
 - **GIVEN** a cancelled mandate
 - **WHEN** the bookkeeper tries to schedule a new collection against it
@@ -345,6 +347,7 @@ back via `repostedAsCollectionId` and preserving the original invoice link.
 - **THEN** a new collection MUST be created against the same mandate for the same amount, scheduled for the next valid collection date respecting REQ-SDD-004, with `sequenceType: RCUR` (because the mandate is now active), and the originating collection's `repostedAsCollectionId` MUST point to the new collection UUID.
 
 #### Scenario: Reposting after debtor-refusal rejection is forbidden
+<!-- @e2e exclude covered by tests/Unit/Lifecycle/RepostingEligibilityGuardTest.php::testDebtorRefusalCannotRepost (phpunit) — a collection rejected with MD01 may not be reposted; the guard answers false and emits no error code or advice text; the test fails when MD01 is dropped from the refusal codes (mutation-checked) -->
 
 - **GIVEN** a rejected collection with `pain002ReasonCode: MD01` (no mandate / mandate cancelled by debtor)
 - **WHEN** the bookkeeper clicks "Opnieuw incasseren"
