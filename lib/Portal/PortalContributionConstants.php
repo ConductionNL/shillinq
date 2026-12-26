@@ -612,6 +612,36 @@ trait PortalContributionConstants {
 	];
 
 	/**
+	 * A client-portal account's own subscriptions: a RecurringInvoiceProfile
+	 * whose customerMasterId is the customer whose externalReference is the
+	 * account's pipelinq.clientId claim (one-hop join). Not listable: rows the
+	 * site reads for the limits on its environment page, the storage and the
+	 * licences the subscription covers ('van 1 TB', 'van 250', board
+	 * conduction/PtEnvironment). Read only, so no cancel action.
+	 *
+	 * @spec openspec/changes/client-subscription-limits/specs/portal-contribution/spec.md
+	 *
+	 * @var array<string, mixed>
+	 */
+	private const CLIENT_SUBSCRIPTIONS_COLLECTION = [
+		'id' => 'subscriptions',
+		'register' => 'shillinq',
+		'schema' => 'RecurringInvoiceProfile',
+		'scopeField' => 'customerMasterId',
+		'scopeClaim' => self::CLIENT_SCOPE_CLAIM,
+		'via' => [
+			'register' => 'shillinq',
+			'schema' => 'CustomerMaster',
+			'scopeField' => 'externalReference',
+			'targetField' => 'id',
+			'match' => 'scopeField',
+		],
+		'label' => 'My subscriptions',
+		'listable' => false,
+		'fields' => self::SUBSCRIPTION_FIELDS,
+	];
+
+	/**
 	 * What the customer allowed Zuidwaard: her own CustomerConsent objects,
 	 * scoped by the customerMasterId claim, as rows with a state pill and the
 	 * switch for a consent she turns on and off herself (board
