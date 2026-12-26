@@ -23,14 +23,16 @@ export function leaseAuditPackUrl(leaseId, administrationId) {
 }
 
 /**
- * The lease's id (its slug, else its number) and its administration, as strings.
+ * The lease's key (its slug, else its object id) and its administration, as strings.
+ * The server finds a lease by slug or object id only, so the lease number,
+ * a different value, would never match.
  *
  * @param {object|undefined} lease The lease contract.
  * @return {{leaseId: string, administrationId: string}} The two identifiers, empty when absent.
  */
 function identifiersOf(lease) {
 	return {
-		leaseId: String(lease?.['@self']?.slug ?? lease?.leaseNumber ?? ''),
+		leaseId: String(lease?.['@self']?.slug || lease?.['@self']?.id || lease?.id || ''),
 		administrationId: String(lease?.administrationId ?? ''),
 	}
 }
