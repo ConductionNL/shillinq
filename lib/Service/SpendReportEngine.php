@@ -171,20 +171,29 @@ class SpendReportEngine implements SpendAnalyticsServiceInterface {
 		}
 
 		$sections = (array)($this->document(administrationId: $administrationId)['sections'] ?? []);
-		$groups = [];
-		$total = 0.0;
-		foreach ((array)($sections[self::SECTION_OF[$dimension]]['groups'] ?? []) as $group) {
-			if (is_array($group) === false) {
-				continue;
-			}
+		$groups = $this->groupsOf(section: (array)($sections[self::SECTION_OF[$dimension]] ?? []));
+		$total = array_sum(array_column($groups, 'amount'));
 
-			$amount = (float)($group['value'] ?? 0);
-			$groups[] = ['key' => ($group['key'] ?? null), 'amount' => $amount];
-			$total += $amount;
+		return ['dimension' => $dimension, 'groups' => $groups, 'total' => (float)$total, 'backend' => 'report-engine'];
+	}//end view()
+
+	/**
+	 * The `{ key, amount }` rows of one rendered section.
+	 *
+	 * @param array<string,mixed> $section The engine's section.
+	 *
+	 * @return array<int,array{key:mixed,amount:float}>
+	 */
+	private function groupsOf(array $section): array {
+		$groups = [];
+		foreach ((array)($section['groups'] ?? []) as $group) {
+			if (is_array($group) === true) {
+				$groups[] = ['key' => ($group['key'] ?? null), 'amount' => (float)($group['value'] ?? 0)];
+			}
 		}
 
-		return ['dimension' => $dimension, 'groups' => $groups, 'total' => $total, 'backend' => 'report-engine'];
-	}//end view()
+		return $groups;
+	}//end groupsOf()
 
 	/**
 	 * Render the template once per administration and read it back as json.
@@ -200,26 +209,36 @@ class SpendReportEngine implements SpendAnalyticsServiceInterface {
 			return $this->rendered[$administrationId];
 		}
 
-		try {
-			$template = (new ReportParameters())->bind(
-				template: $this->template(),
-				values: ['administrationId' => $administrationId]
-			);
-			$generator = $this->container->get(ReportTemplateGenerator::class);
-			$output = $generator->generate(
-				template: $template,
-				period: new ReportPeriod(from: self::WIDEST_PERIOD[0], to: self::WIDEST_PERIOD[1]),
-				format: 'json'
-			);
-			$document = json_decode((string)$output['bytes'], true, 512, JSON_THROW_ON_ERROR);
-		} catch (JsonException $e) {
-			throw new RuntimeException('The report engine answered something that is not json', 0, $e);
-		}
-
-		$this->rendered[$administrationId] = (array)$document;
+		$this->rendered[$administrationId] = $this->render(administrationId: $administrationId);
 
 		return $this->rendered[$administrationId];
 	}//end document()
+
+	/**
+	 * Bind the template to the administration, render it and decode the json.
+	 *
+	 * @param string $administrationId The authorised administration.
+	 *
+	 * @return array<string,mixed>
+	 *
+	 * @throws RuntimeException When the engine answers something that is not json.
+	 */
+	private function render(string $administrationId): array {
+		try {
+			$output = $this->container->get(ReportTemplateGenerator::class)->generate(
+				template: (new ReportParameters())->bind(
+					template: $this->template(),
+					values: ['administrationId' => $administrationId]
+				),
+				period: new ReportPeriod(from: self::WIDEST_PERIOD[0], to: self::WIDEST_PERIOD[1]),
+				format: 'json'
+			);
+
+			return (array)json_decode((string)$output['bytes'], true, 512, JSON_THROW_ON_ERROR);
+		} catch (JsonException $e) {
+			throw new RuntimeException('The report engine answered something that is not json', 0, $e);
+		}
+	}//end render()
 
 	/**
 	 * The shipped `spend-analytics` template object.
@@ -229,18 +248,7 @@ class SpendReportEngine implements SpendAnalyticsServiceInterface {
 	 * @throws RuntimeException When the file is missing or holds no template.
 	 */
 	private function template(): array {
-		$raw = file_get_contents(__DIR__ . self::TEMPLATE_FILE);
-		if ($raw === false) {
-			throw new RuntimeException('The spend-analytics template file is missing');
-		}
-
-		try {
-			$decoded = json_decode($raw, true, 512, JSON_THROW_ON_ERROR);
-		} catch (JsonException $e) {
-			throw new RuntimeException('The spend-analytics template file is not json', 0, $e);
-		}
-
-		$object = ($decoded['objects'][0] ?? null);
+		$object = $this->decodedTemplate()['objects'][0] ?? null;
 		if (is_array($object) === false) {
 			throw new RuntimeException('The spend-analytics template file holds no template');
 		}
@@ -249,6 +257,26 @@ class SpendReportEngine implements SpendAnalyticsServiceInterface {
 
 		return $object;
 	}//end template()
+
+	/**
+	 * The template file, decoded.
+	 *
+	 * @return array<string,mixed>
+	 *
+	 * @throws RuntimeException When the file is missing or not json.
+	 */
+	private function decodedTemplate(): array {
+		$raw = file_get_contents(__DIR__ . self::TEMPLATE_FILE);
+		if ($raw === false) {
+			throw new RuntimeException('The spend-analytics template file is missing');
+		}
+
+		try {
+			return (array)json_decode($raw, true, 512, JSON_THROW_ON_ERROR);
+		} catch (JsonException $e) {
+			throw new RuntimeException('The spend-analytics template file is not json', 0, $e);
+		}
+	}//end decodedTemplate()
 
 	/**
 	 * Refuse a GL-backed view until the GLLine administration backfill is proven complete.
