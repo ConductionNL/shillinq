@@ -352,6 +352,10 @@
         {
             "appVersion": "0.6.0-beta.12",
             "versionsSha256": "3b2d1a4738194e11a135a4065d0fcb0231858845e0e75f183f4d75b558889238"
+        },
+        {
+            "appVersion": "0.6.0-beta.13",
+            "versionsSha256": "2851c7e9b2e760299c1db3d19c7fc4353434b5f028dfc04444770d9a1a77c739"
         }
     ],
     "versions": {
@@ -395,7 +399,7 @@
         "schema:BBVProgramma": "0.1.0",
         "schema:BBVProgramme": "0.3.0",
         "schema:BalanceSheet": "0.1.0",
-        "schema:BankAccount": "0.3.0",
+        "schema:BankAccount": "0.4.0",
         "schema:BankConnection": "0.1.0",
         "schema:BankReconciliation": "0.1.0",
         "schema:BankReconciliationGroup": "0.1.0",
