@@ -317,7 +317,7 @@ final class JointArrangementAllocationTest extends TestCase {
 
 		$run = $this->get('GRAllocationRun', self::RUN);
 		$this->assertSame('invoiced', $run['state']);
-		$invoices = $this->store->setSchema('ARInvoice')->findAll();
+		$invoices = $this->store->setSchema('ARInvoice')->findAllRows();
 		$this->assertCount(3, $invoices);
 		$this->assertSame(array_column($run['lines'], 'invoiceId'), array_column($invoices, 'id'));
 		$this->assertSame([self::CUSTOMERS['a'], self::CUSTOMERS['b'], self::CUSTOMERS['c']], array_column($invoices, 'customerId'));
@@ -339,7 +339,7 @@ final class JointArrangementAllocationTest extends TestCase {
 
 		$again = $this->allocation()->invoice($run);
 		$this->assertSame($run['lines'], $again['lines'], 'a line with an invoice keeps it');
-		$this->assertCount(3, $this->store->setSchema('ARInvoice')->findAll());
+		$this->assertCount(3, $this->store->setSchema('ARInvoice')->findAllRows());
 
 		$second = ['id' => 'run-2', 'administrationId' => 'adm-gr', 'keyId' => self::KEY, 'periodFrom' => '2026-01-01', 'periodTo' => '2026-03-31', 'state' => 'draft'];
 		try {
@@ -393,7 +393,7 @@ final class JointArrangementAllocationTest extends TestCase {
 			$this->assertSame('Link a customer to these participants before invoicing: Gemeente B.', $e->getMessage());
 		}
 
-		$this->assertSame([], $this->store->setSchema('ARInvoice')->findAll());
+		$this->assertSame([], $this->store->setSchema('ARInvoice')->findAllRows());
 
 	}//end testAParticipantWithoutACustomerStopsTheInvoicing()
 
@@ -412,7 +412,7 @@ final class JointArrangementAllocationTest extends TestCase {
 
 		$invoiced = $this->allocation()->invoice($run);
 
-		$invoices = $this->store->setSchema('ARInvoice')->findAll();
+		$invoices = $this->store->setSchema('ARInvoice')->findAllRows();
 		$this->assertCount(1, $invoices);
 		$this->assertSame($invoices[0]['id'], $invoiced['lines'][0]['invoiceId']);
 		$this->assertArrayNotHasKey('invoiceId', $invoiced['lines'][1]);

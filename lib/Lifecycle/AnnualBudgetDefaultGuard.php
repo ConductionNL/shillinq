@@ -49,6 +49,7 @@ namespace OCA\Shillinq\Lifecycle;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -129,18 +130,20 @@ class AnnualBudgetDefaultGuard {
 	private function noOtherDefault(array $budget): bool {
 		$administrationId = (string)($budget['administrationId'] ?? '');
 		$fiscalYear = (int)($budget['fiscalYear'] ?? 0);
-		$siblings = $this->objectService
-			->setRegister($this->register())
-			->setSchema(self::SCHEMA_ANNUAL_BUDGET)
-			->findAll(
-				[
-					'filters' => [
-						'administrationId' => $administrationId,
-						'fiscalYear' => $fiscalYear,
-						'isDefault' => true,
-					],
-				]
-			);
+		$siblings = ObjectRows::all(
+			rows: $this->objectService
+				->setRegister($this->register())
+				->setSchema(self::SCHEMA_ANNUAL_BUDGET)
+				->findAll(
+					[
+						'filters' => [
+							'administrationId' => $administrationId,
+							'fiscalYear' => $fiscalYear,
+							'isDefault' => true,
+						],
+					]
+				)
+		);
 
 		$conflict = $this->firstOtherSibling(budget: $budget, siblings: $siblings);
 		if ($conflict === null) {

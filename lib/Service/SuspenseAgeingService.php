@@ -338,13 +338,11 @@ class SuspenseAgeingService implements SuspenseAgeingServiceInterface {
 
 		$lines = [];
 		foreach (self::UNRESOLVED_STATES as $state) {
-			$batch = $objectService
+			$batch = ObjectRows::all(rows: $objectService
 				->setRegister($this->register())
 				->setSchema('BankStatementLine')
-				->findAll(['filters' => ['status' => $state]]);
-			if (is_array($batch) === true) {
-				$lines = array_merge($lines, $batch);
-			}
+				->findAll(['filters' => ['status' => $state]]));
+			$lines = array_merge($lines, $batch);
 		}
 
 		return $lines;

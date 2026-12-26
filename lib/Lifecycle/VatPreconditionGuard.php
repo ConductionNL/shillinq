@@ -141,10 +141,10 @@ class VatPreconditionGuard {
 			);
 		}
 
-		$lines = $this->objectService
+		$lines = ObjectRows::all(rows: $this->objectService
 			->setRegister($run->register)
 			->setSchema('InvoiceLine')
-			->findAll(['filters' => ['invoiceId' => $run->invoiceId]]);
+			->findAll(['filters' => ['invoiceId' => $run->invoiceId]]));
 
 		return $this->linesPermitted(run: $run, lines: $lines);
 
@@ -213,10 +213,10 @@ class VatPreconditionGuard {
 		string $register,
 		string $administrationId,
 	): bool {
-		$records = $objectService
+		$records = ObjectRows::all(rows: $objectService
 			->setRegister($register)
 			->setSchema('VATGLAccounts')
-			->findAll(['filters' => ['administrationId' => $administrationId]]);
+			->findAll(['filters' => ['administrationId' => $administrationId]]));
 
 		if (count($records) === 0) {
 			return true;

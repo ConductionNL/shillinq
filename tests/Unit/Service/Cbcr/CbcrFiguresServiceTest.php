@@ -254,7 +254,7 @@ final class CbcrFiguresServiceTest extends TestCase {
 		$this->assertSame($first['id'], $second['id']);
 		$this->assertSame([0.0, 340000000.0], [$second['unrelatedPartyRevenue'], $second['relatedPartyRevenue']]);
 		$this->store->setSchema('CbcrEntityFigures');
-		$this->assertCount(1, $this->store->findAll());
+		$this->assertCount(1, $this->store->findAllRows());
 	}//end testARereadUpdatesInPlaceAndAnIntercompanyEntryIsRelated()
 
 	/**
@@ -333,7 +333,7 @@ final class CbcrFiguresServiceTest extends TestCase {
 		$this->assertSame(['CBC504', 'CBC511'], $nl['mainBusinessActivities']);
 		$this->assertSame('Headcount at year end from humaniq: Voorbeeld Productie B.V.', $nl['employeeMethodologyNote']);
 		$this->store->setSchema('CbcrJurisdictionSummary');
-		$this->assertSame(1.0, $this->store->findAll(['filters' => ['jurisdiction' => 'DE']])[0]['unrelatedPartyRevenue']);
+		$this->assertSame(1.0, $this->store->findAllRows(['filters' => ['jurisdiction' => 'DE']])[0]['unrelatedPartyRevenue']);
 	}//end testSummariseSkipsAReconciledSummaryAndSumsTheRest()
 
 	/**

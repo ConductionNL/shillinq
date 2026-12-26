@@ -176,7 +176,7 @@ final class SalesInvoiceJournalPostingTest extends TestCase {
 			'VatCode' => [$code('high-sales', 'high', 21), $code('low-sales', 'low', 9), ['administrationId' => 'adm-2'] + $code('own-sales', 'high', 21)],
 		];
 
-		return new InMemoryObjectServiceStub(data: $data, findAllRendersEntities: true);
+		return new InMemoryObjectServiceStub(data: $data);
 	}
 
 	/**

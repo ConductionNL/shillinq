@@ -220,7 +220,7 @@ final class ObjectRequestRefundServiceTest extends TestCase {
 	 */
 	private function rewriteRequest(callable $change): void {
 		$scoped = $this->store->setRegister('shillinq')->setSchema('PaymentRequest');
-		$request = $scoped->findAll()[0];
+		$request = $scoped->findAllRows()[0];
 		$scoped->saveObject(object: $change($request));
 		$this->store->saved = [];
 	}//end rewriteRequest()

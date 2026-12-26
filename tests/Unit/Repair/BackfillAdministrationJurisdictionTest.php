@@ -92,8 +92,7 @@ final class BackfillAdministrationJurisdictionTest extends TestCase {
 					['id' => 'a-1', 'name' => 'Zonder jurisdictie'],
 					['id' => 'a-2', 'name' => 'Belgisch', 'jurisdiction' => 'BE'],
 				],
-			],
-			findAllRendersEntities: true
+			]
 		);
 		$settings = $this->createMock(RegisterLocation::class);
 		$settings->method('getRegisterSlug')->willReturn('shillinq');

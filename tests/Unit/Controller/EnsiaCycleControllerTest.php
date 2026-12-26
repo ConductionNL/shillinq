@@ -88,7 +88,7 @@ class EnsiaCycleControllerTest extends TestCase {
 	 * @return EnsiaCycleController
 	 */
 	private function controller(bool $user=true): EnsiaCycleController {
-		$store = new InMemoryObjectServiceStub(data: self::records(), findAllRendersEntities: true);
+		$store = new InMemoryObjectServiceStub(data: self::records());
 		$location = $this->createConfiguredMock(originalClassName: RegisterLocation::class, configuration: ['getRegisterSlug' => 'shillinq']);
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user === true ? $this->createMock(IUser::class) : null);
