@@ -27,9 +27,10 @@ namespace OCA\Shillinq\Service\Ledger\Booking;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 
 /**
- * One entry per source schema: a sales invoice (type 2), a purchase invoice (type 1) and an expense
- * claim (type 1) through BookingJournal. A document whose declaration names no journal path gets no
- * journal posting (null), so its mapper keeps posting it; an expense claim keeps its mapped posting.
+ * One entry per source schema: a sales invoice (type 2), a purchase invoice (type 1), an expense
+ * claim (type 1) and a journal entry (type 7) through BookingJournal. A document whose declaration
+ * names no journal path gets no journal posting (null), so its mapper keeps posting it; an expense
+ * claim and a journal entry keep their mapped posting.
  *
  * @spec openspec/changes/ledger-booking-types/tasks.md#task-8
  */
@@ -108,6 +109,28 @@ final class JournalPostings {
 
 		return (new ExpenseClaimBooking(ledgers: $configuration->ledgers(administrationId: $administrationId)))->posting(mapped: $mapped);
 	}//end expenseClaim()
+
+	/**
+	 * A journal entry's posting as a type 7 booking when the declaration says `booking: journal`, else the mapped posting as it is.
+	 *
+	 * @param array{header:array<string,mixed>,lines:list<array<string,mixed>>} $mapped           The mapped journal entry.
+	 * @param string                                                             $administrationId The administration whose ledgers it books on.
+	 *
+	 * @return array{header:array<string,mixed>,lines:list<array<string,mixed>>}
+	 *
+	 * @spec openspec/changes/ledger-booking-types/tasks.md#task-8
+	 */
+	public function journalEntry(array $mapped, string $administrationId): array {
+		if ($this->onJournal() === false) {
+			return $mapped;
+		}
+
+		$configuration = new BookingConfiguration(objectService: $this->objectService, register: (string) $this->context['register']);
+
+		$lines = new MappedPostingLines(ledgers: $configuration->ledgers(administrationId: $administrationId));
+
+		return (new JournalEntryBooking(mapped: $lines))->posting(entry: $mapped);
+	}//end journalEntry()
 
 	/**
 	 * Whether the declaration names the journal path.
