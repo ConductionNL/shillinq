@@ -361,6 +361,83 @@ final class AansluitingServiceTest extends TestCase {
 	}//end testComputeBtwLedgerAangifteReportsOpenDrift()
 
 	/**
+	 * btw-ledger-aangifte: a filed return whose as-filed declaration (4200.0)
+	 * equals the ledger's current recompute persists no open result: the
+	 * difference is 0 and the result is resolved (REQ-AANS-004, REQ-AANS-005).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-aansluitingen/spec.md
+	 */
+	public function testAFiledReturnWithNoDriftProducesNoOpenResult(): void {
+		$stub = $this->fakeObjectService(
+			[
+				'Aansluiting' => [
+					[
+						'id' => 'aansl-btw-1',
+						'reconciliationType' => 'vat-ledger-return',
+						'toleranceCents' => 100,
+						'expectedRelationship' => 'equal',
+						'administrationId' => 'adm-1',
+					],
+				],
+				'GLTransaction' => [
+					[
+						'id' => 'gltx-1',
+						'administrationId' => 'adm-1',
+						'postingDate' => '2026-06-15',
+						'state' => 'posted',
+					],
+				],
+				'GLLine' => [
+					[
+						'id' => 'glline-1', 'transactionId' => 'gltx-1', 'administrationId' => 'adm-1', 'accountNumber' => '8000',
+						'side' => 'credit', 'amount' => 20000.0, 'vatTariffCode' => 'high', 'vatReturnBox' => '1a', 'vatAmountKind' => 'base',
+					],
+					[
+						'id' => 'glline-2', 'transactionId' => 'gltx-1', 'administrationId' => 'adm-1', 'accountNumber' => '2110',
+						'side' => 'credit', 'amount' => 4200.0, 'vatTariffCode' => 'high', 'vatReturnBox' => '1a', 'vatAmountKind' => 'vat',
+					],
+				],
+				'BtwAangifte' => [
+					[
+						'id' => 'vatret-1',
+						'administrationId' => 'adm-1',
+						'statusCode' => 'submitted',
+						'period' => 'quarter',
+						'periodYear' => 2026,
+						'periodNumber' => 2,
+						'startDate' => '2026-04-01',
+						'endDate' => '2026-06-30',
+					],
+				],
+				'VATDeclaration' => [
+					[
+						'id' => 'vd-1',
+						'returnId' => 'vatret-1',
+						'returnBox' => '1a',
+						'type' => 'collected',
+						'taxRate' => 21.0,
+						'totalVATAmount' => 4200.0,
+						'totalTaxableAmount' => 21190.48,
+						'lineCount' => 1,
+					],
+				],
+			]
+		);
+
+		$service = $this->buildService(stub: $stub);
+		$result = $service->compute(reconciliationId: 'aansl-btw-1', periodId: '2026-Q2');
+
+		self::assertSame(4200.0, $result['sourceATotal']);
+		self::assertSame(4200.0, $result['sourceBTotal']);
+		self::assertSame(0, $result['differenceCents']);
+		self::assertTrue($result['withinTolerance']);
+		self::assertSame('resolved', $result['status']);
+
+	}//end testAFiledReturnWithNoDriftProducesNoOpenResult()
+
+	/**
 	 * btw-ledger-aangifte: when a VatCorrection already exists for the same
 	 * VATReturn (created by btw-suppletie-detection), the AansluitingResult
 	 * cross-references it rather than duplicating the correction workflow
