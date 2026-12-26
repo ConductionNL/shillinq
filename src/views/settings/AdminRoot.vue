@@ -219,7 +219,7 @@ export default {
 		 * when the customer has no term of its own.
 		 *
 		 * @return {object}
-		 * @spec openspec/changes/payment-term-default-14/specs/bookkeeping-accounts-receivable-core/spec.md
+		 * @spec openspec/specs/bookkeeping-accounts-receivable-core/spec.md
 		 */
 		paymentTermField() {
 			return {
