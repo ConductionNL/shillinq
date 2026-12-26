@@ -48,6 +48,8 @@ editing the schemas' owning fragments), merged additively by
 - **THEN** it MUST return the `ARInvoice` schema, with no ambiguity WARN from
   a second shillinq schema implementing the same kind
 
+@e2e exclude covered by tests/Unit/Settings/SemanticInvoiceConsumeFragmentTest.php::testExactlyOneSchemaImplementsEachKind (phpunit)
+
 #### Scenario: ns#Contract resolves to Contract
 
 - **GIVEN** shillinq is installed and `bookkeeping-ifrs15-revenue`'s
@@ -58,6 +60,8 @@ editing the schemas' owning fragments), merged additively by
   schema with **no ambiguity WARN** — the schema is no longer a merge of two
   full definitions, it is the one definition that was always meant to answer
   this kind
+
+@e2e exclude covered by tests/Unit/Settings/SemanticInvoiceConsumeFragmentTest.php::testExactlyOneSchemaImplementsEachKind (phpunit)
 
 #### Scenario: Absent provider stays null-safe
 
@@ -159,6 +163,8 @@ resolved and/or an ADR-041 intake listener lands.
   `ns#Invoice`) and MUST NOT contain a pipelinq schema slug, a shillinq
   schema slug as a resolution key, or an app id as the routing key
 
+@e2e exclude covered by tests/Unit/Settings/SemanticInvoiceConsumeFragmentTest.php::testHandoffRulesAreKeyedToKinds (phpunit)
+
 ### Requirement: REQ-SIC-003 — Handed-off objects SHALL carry provenance links back to their source objects
 
 Shillinq MUST declare provenance pointer properties bound to the mandatory
@@ -204,6 +210,8 @@ chain MUST degrade null-safe when the providing app is uninstalled later.
 - **THEN** it MUST validate with `sourceContractReference` absent/null — the
   provenance properties MUST NOT be required
 
+@e2e exclude covered by tests/Unit/Settings/SemanticInvoiceConsumeFragmentTest.php::testProvenancePointersAreBoundAndOptional (phpunit)
+
 ### Requirement: REQ-SIC-004 — Handed-off objects SHALL start in the schema's initial lifecycle state and never trigger accounting side effects on arrival
 
 A handoff MUST create objects in the target schema's declared
@@ -223,6 +231,8 @@ lifecycle.
 - **WHEN** the `ARInvoice` is created
 - **THEN** `lifecycleState` MUST be `draft`, no GLTransaction MUST have been
   materialised, and the invoice MUST NOT have been dispatched
+
+@e2e exclude covered by tests/Unit/Settings/SemanticInvoiceConsumeFragmentTest.php::testHandoffMappingsNeverSetALifecycleState, ::testDemoHandedOffInvoiceIsADraftLinkedToItsContract (phpunit)
 
 #### Scenario: Handoff cannot inject a non-initial state
 
