@@ -24,7 +24,11 @@
             "success": true,
             "message": "RGS template seeded successfully.",
             "seeded": 56,
-            "skipped": 56
+            "skipped": 56,
+            "vatCodes": {
+                "linked": 2,
+                "unlinked": []
+            }
         },
         "calls": {
             "count": 392,
@@ -116,7 +120,11 @@
             "success": true,
             "message": "RGS template seeded successfully.",
             "seeded": 112,
-            "skipped": 0
+            "skipped": 0,
+            "vatCodes": {
+                "linked": 2,
+                "unlinked": []
+            }
         },
         "calls": {
             "count": 448,
@@ -359,7 +367,11 @@
             "success": true,
             "message": "RGS template seeded successfully.",
             "seeded": 71,
-            "skipped": 72
+            "skipped": 72,
+            "vatCodes": {
+                "linked": 2,
+                "unlinked": []
+            }
         },
         "calls": {
             "count": 500,
@@ -451,7 +463,11 @@
             "success": true,
             "message": "RGS template seeded successfully.",
             "seeded": 143,
-            "skipped": 0
+            "skipped": 0,
+            "vatCodes": {
+                "linked": 2,
+                "unlinked": []
+            }
         },
         "calls": {
             "count": 572,
@@ -766,11 +782,15 @@
             "success": true,
             "message": "RGS template seeded successfully.",
             "seeded": 29,
-            "skipped": 30
+            "skipped": 30,
+            "vatCodes": {
+                "linked": 2,
+                "unlinked": []
+            }
         },
         "calls": {
             "count": 206,
-            "sha256": "4d184ac626e2d44f5e44ef1669169e766f523cac2dbc74f435450d23721e4be9",
+            "sha256": "e536570443b182816ab3d3eb75cc25ef1e1efc467755a9385ae9cd19819f793d",
             "head": [
                 {
                     "setRegister": "shillinq"
@@ -858,11 +878,15 @@
             "success": true,
             "message": "RGS template seeded successfully.",
             "seeded": 59,
-            "skipped": 0
+            "skipped": 0,
+            "vatCodes": {
+                "linked": 2,
+                "unlinked": []
+            }
         },
         "calls": {
             "count": 236,
-            "sha256": "2729c3f6a62cb14f6169fa99f6edc09883157b04c969131962ab2f16729b689d",
+            "sha256": "c04996009ac8884c1a5c4e29a0f87974cdbae20454fb3dfcac98954c39763972",
             "head": [
                 {
                     "setRegister": "books"

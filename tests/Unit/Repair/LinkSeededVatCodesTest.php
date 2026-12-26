@@ -30,7 +30,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * Each administration gets its own linked copy of the seeded sales and purchase codes once; codes it
+ * Each administration gets its own linked copy of the seeded sales codes once; codes it
  * cannot link are listed, and a second run adds nothing.
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
@@ -64,16 +64,14 @@ final class LinkSeededVatCodesTest extends TestCase {
 		[$info, $warnings] = [[], []];
 		$output = $this->collectingOutput($info, $warnings);
 
-		$step = new LinkSeededVatCodes($store->mock($this), $this->settings(), $this->createMock(LoggerInterface::class));
+		$step = new LinkSeededVatCodes($this->settings(), $this->createMock(LoggerInterface::class), $store->mock($this));
 		$step->run($output);
 		$step->run($output);
 
 		$label = static fn (array $code): string => $code['administrationId'].':'.$code['code'].'@'.$code['ledgerId'];
 		$saved = array_map($label, $store->savedOf('VatCode'));
-		self::assertSame(
-			['adm-1:high-sales@acc-1-2110', 'adm-1:low-sales@acc-1-2110', 'adm-1:high-purchase@acc-1-1230', 'adm-3:low-sales@acc-3-2110'],
-			$saved
-		);
+		$expected = ['adm-1:high-sales@acc-1-2110', 'adm-1:low-sales@acc-1-2110', 'adm-1:high-purchase@acc-1-1230', 'adm-3:low-sales@acc-3-2110'];
+		self::assertSame($expected, $saved);
 		self::assertSame(['Shillinq: 4 VAT code(s) linked to a VAT ledger.', 'Shillinq: 0 VAT code(s) linked to a VAT ledger.'], $info);
 		self::assertContains(
 			'Shillinq: VAT code high-sales of administration adm-2 is not linked: no VAT ledger carries account number 2110. Link its VAT ledger by hand.',
@@ -92,9 +90,9 @@ final class LinkSeededVatCodesTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheStepIsNamed(): void {
-		$step = new LinkSeededVatCodes((new InMemoryObjectStore())->mock($this), $this->settings(), $this->createMock(LoggerInterface::class));
+		$step = new LinkSeededVatCodes($this->settings(), $this->createMock(LoggerInterface::class), (new InMemoryObjectStore())->mock($this));
 
-		self::assertSame('Shillinq: link the sales and purchase VAT codes to each administration\'s VAT ledgers', $step->getName());
+		self::assertSame('Shillinq: link the VAT codes to each administration\'s VAT ledger', $step->getName());
 	}//end testTheStepIsNamed()
 
 	/**
@@ -111,11 +109,11 @@ final class LinkSeededVatCodesTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects(self::once())->method('warning')->with('Shillinq: linking the VAT codes failed', ['exception' => 'no register']);
 
-		(new LinkSeededVatCodes((new InMemoryObjectStore())->mock($this), $settings, $logger))->run($output);
+		(new LinkSeededVatCodes($settings, $logger, (new InMemoryObjectStore())->mock($this)))->run($output);
 	}//end testAFailureIsReportedAndLogged()
 
 	/**
-	 * A seeded VAT code (sales unless overridden) with overrides.
+	 * A seeded sales code with overrides.
 	 *
 	 * @param array<string,mixed> $override Fields to change.
 	 *

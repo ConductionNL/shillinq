@@ -33,6 +33,7 @@ use OCA\Shillinq\Service\Cbcr\OecdXsdFolders;
 use OCA\Shillinq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Shillinq\Service\Jurisdiction\AdministrationJurisdiction;
 use OCA\Shillinq\Service\Jurisdiction\LegislationPackSeeder;
+use OCA\Shillinq\Service\Ledger\Booking\AdministrationVatCodeLinker;
 use OCA\Shillinq\Service\ChartTemplate\ChartTemplateService;
 use OCA\Shillinq\Service\Seed\SeedImport;
 use OCA\Shillinq\Service\Seed\SeedImporter;
@@ -444,6 +445,21 @@ class SettingsService implements SettingsServiceInterface {
 			];
 		}
 
+		return $this->withVatCodeLinks(
+			result: $this->seedTemplateAccounts(templateVariant: $templateVariant, administrationId: $administrationId),
+			administrationId: $administrationId
+		);
+	}//end seedRgsTemplate()
+
+	/**
+	 * Import a template's accounts into the administration: an office template, or an RGS seed file.
+	 *
+	 * @param string $templateVariant  'mkb', 'zzp', 'bbv', or 'office:<id>'.
+	 * @param string $administrationId The administration to stamp on seeded records.
+	 *
+	 * @return array<string,mixed> The import result, or the loader's error.
+	 */
+	private function seedTemplateAccounts(string $templateVariant, string $administrationId): array {
 		if (str_starts_with($templateVariant, self::OFFICE_TEMPLATE_PREFIX) === true) {
 			return $this->seedOfficeTemplate(
 				templateId: substr($templateVariant, strlen(self::OFFICE_TEMPLATE_PREFIX)),
@@ -451,23 +467,25 @@ class SettingsService implements SettingsServiceInterface {
 			);
 		}
 
+		return $this->seedRgsAccounts(templateVariant: $templateVariant, administrationId: $administrationId);
+	}//end seedTemplateAccounts()
+
+	/**
+	 * Import an RGS seed file's accounts into the administration.
+	 *
+	 * @param string $templateVariant  'mkb', 'zzp' or 'bbv'.
+	 * @param string $administrationId The administration to stamp on seeded records.
+	 *
+	 * @return array<string,mixed> The import result, or the loader's error.
+	 */
+	private function seedRgsAccounts(string $templateVariant, string $administrationId): array {
 		$accountsResult = $this->loadSeedAccounts(templateVariant: $templateVariant);
 		if (isset($accountsResult['error']) === true) {
 			return $accountsResult['error'];
 		}
 
 		return $this->seedImporter()->import(
-			import: new SeedImport(
-				schema: 'Account',
-				rows: $accountsResult['accounts'],
-				// Deduplication key (accountNumber, administrationId): accounts seeded under an
-				// earlier administrationId stay in OpenRegister and are not matched (M3).
-				match: static fn ($account): array => [
-					'accountNumber' => $account['accountNumber'],
-					'administrationId' => $administrationId,
-				],
-				administrationId: $administrationId,
-			),
+			import: self::rgsImport(rows: $accountsResult['accounts'], administrationId: $administrationId),
 			messages: new SeedMessages(
 				seededLog: 'Shillinq: RGS template seeded',
 				seededMessage: 'RGS template seeded successfully.',
@@ -475,7 +493,29 @@ class SettingsService implements SettingsServiceInterface {
 				logContext: ['variant' => $templateVariant],
 			)
 		);
-	}//end seedRgsTemplate()
+	}//end seedRgsAccounts()
+
+	/**
+	 * The import of an RGS seed file's accounts into one administration.
+	 *
+	 * @param list<array<string,mixed>> $rows             The seed accounts.
+	 * @param string                    $administrationId The administration to stamp on them.
+	 *
+	 * @return SeedImport
+	 */
+	private static function rgsImport(array $rows, string $administrationId): SeedImport {
+		return new SeedImport(
+			schema: 'Account',
+			rows: $rows,
+			// Deduplication key (accountNumber, administrationId): accounts seeded under an
+			// earlier administrationId stay in OpenRegister and are not matched (M3).
+			match: static fn ($account): array => [
+				'accountNumber' => $account['accountNumber'],
+				'administrationId' => $administrationId,
+			],
+			administrationId: $administrationId,
+		);
+	}//end rgsImport()
 
 	/**
 	 * Seed an administration from the legislation pack of a country: its chart
@@ -501,8 +541,38 @@ class SettingsService implements SettingsServiceInterface {
 			$this->stampJurisdiction(administrationId: $administrationId, country: (string)$result['country']);
 		}
 
-		return $result;
+		return $this->withVatCodeLinks(result: $result, administrationId: $administrationId);
 	}//end seedLegislationPack()
+
+	/**
+	 * Link the seeded administration's sales and purchase VAT codes to its VAT ledger after a successful
+	 * seed, so it can book VAT at once (ledger-booking-types D7a). The result gains `vatCodes`:
+	 * how many were linked and each unlinked code with its reason. A failure is logged: the
+	 * chart is seeded either way, and the upgrade repair step links on the next run.
+	 *
+	 * @param array<string,mixed> $result           The seed result.
+	 * @param string              $administrationId The administration the chart was seeded for.
+	 *
+	 * @return array<string,mixed>
+	 *
+	 * @spec openspec/changes/ledger-booking-types/tasks.md#task-8
+	 */
+	private function withVatCodeLinks(array $result, string $administrationId): array {
+		if (($result['success'] ?? false) !== true) {
+			return $result;
+		}
+
+		try {
+			$result['vatCodes'] = $this->container->get(AdministrationVatCodeLinker::class)->link(administrationId: $administrationId);
+		} catch (\Throwable $e) {
+			$this->logger->warning(
+				'Shillinq: could not link the VAT codes after seeding the chart',
+				['administrationId' => $administrationId, 'exception' => $e->getMessage()]
+			);
+		}
+
+		return $result;
+	}//end withVatCodeLinks()
 
 	/**
 	 * Set an administration's jurisdiction to the pack's country. A failure is
