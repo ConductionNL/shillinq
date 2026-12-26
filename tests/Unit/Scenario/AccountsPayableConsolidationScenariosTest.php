@@ -1,0 +1,101 @@
+<?php
+
+/**
+ * Scenario tests for the accounts-payable-consolidation spec.
+ *
+ * Each test checks the register the app ships against the GIVEN of one spec
+ * scenario and asserts its THEN. These scenarios have no screen of their own,
+ * so this suite is their proof instead of a Playwright test.
+ *
+ * @category Test
+ * @package  OCA\Shillinq\Tests\Unit\Scenario
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://conduction.nl
+ *
+ * @spec openspec/specs/accounts-payable-consolidation/spec.md
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * phpcs:disable CustomSniffs.Functions.NamedParameters
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Shillinq\Tests\Unit\Scenario;
+
+use OCA\Shillinq\Tests\Unit\Service\Support\RegisterSchema;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * One test per accounts-payable-consolidation scenario the register decides.
+ */
+final class AccountsPayableConsolidationScenariosTest extends TestCase {
+
+	/**
+	 * A payee with the required fields.
+	 *
+	 * @param string $number The vendor number.
+	 * @param string $type   The payee type.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private static function payee(string $number, string $type): array {
+		return [
+			'vendorNumber' => $number,
+			'name' => 'Payee ' . $number,
+			'payeeType' => $type,
+			'paymentTermDays' => 30,
+			'administrationId' => 'adm-1',
+			'lifecycleState' => 'active',
+		];
+	}//end payee()
+
+	/**
+	 * Scenario: Payee distinguishes a freelancer from a supplier.
+	 *
+	 * @return void
+	 */
+	public function testPayeeDistinguishesAFreelancerFromASupplier(): void {
+		self::assertSame([], RegisterSchema::errors(slug: 'Payee', object: self::payee(number: 'V-001', type: 'freelancer')));
+		self::assertSame([], RegisterSchema::errors(slug: 'Payee', object: self::payee(number: 'V-002', type: 'supplier')));
+		self::assertNotSame([], RegisterSchema::errors(slug: 'Payee', object: self::payee(number: 'V-003', type: 'alien')));
+	}//end testPayeeDistinguishesAFreelancerFromASupplier()
+
+	/**
+	 * Scenario: No VendorFinancialProfile source remains.
+	 *
+	 * No register file defines the schema, so the merged register has none.
+	 *
+	 * @return void
+	 */
+	public function testNoVendorFinancialProfileSourceRemains(): void {
+		$settings = dirname(__DIR__, 3) . '/lib/Settings';
+		$files    = array_merge([$settings . '/shillinq_register.json'], (array)glob($settings . '/register.d/*.json'));
+		foreach ($files as $file) {
+			$decoded = json_decode((string)file_get_contents($file), true);
+			self::assertIsArray($decoded, $file);
+			self::assertArrayNotHasKey('VendorFinancialProfile', (array)($decoded['components']['schemas'] ?? []), $file);
+		}
+	}//end testNoVendorFinancialProfileSourceRemains()
+
+	/**
+	 * Scenario: PaymentRun carries payment lines referencing payees and AP invoices.
+	 *
+	 * @return void
+	 */
+	public function testPaymentRunCarriesPaymentLinesReferencingPayeesAndApInvoices(): void {
+		$schema = RegisterSchema::schema(slug: 'PaymentRun');
+		$lines  = $schema['properties']['paymentLines'];
+
+		self::assertSame('array', $lines['type']);
+		self::assertSame(['payeeId', 'creditorIban', 'amount', 'apTransactionRef'], $lines['items']['required']);
+		self::assertArrayHasKey('remittanceInfo', $lines['items']['properties']);
+		self::assertContains('totalAmount', $schema['required']);
+		self::assertSame('number', $schema['properties']['totalAmount']['type']);
+	}//end testPaymentRunCarriesPaymentLinesReferencingPayeesAndApInvoices()
+}//end class
