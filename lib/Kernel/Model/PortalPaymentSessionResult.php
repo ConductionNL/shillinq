@@ -90,7 +90,7 @@ final class PortalPaymentSessionResult {
 	 *
 	 * @return self
 	 *
-	 * @spec openspec/changes/receivables-payment-links/tasks.md#task-3.1
+	 * @spec openspec/changes/archive/2026-12-26-receivables-payment-links/tasks.md#task-3.1
 	 */
 	public static function paid(): self {
 		return new self(status: 'paid');
