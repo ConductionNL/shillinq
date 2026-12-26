@@ -356,6 +356,10 @@
         {
             "appVersion": "0.6.0-beta.13",
             "versionsSha256": "2851c7e9b2e760299c1db3d19c7fc4353434b5f028dfc04444770d9a1a77c739"
+        },
+        {
+            "appVersion": "0.6.0-beta.14",
+            "versionsSha256": "d52b621118b3a2b5828bf65448d46bd2cb032dd0b4d66f49f3764fee74639d53"
         }
     ],
     "versions": {
@@ -636,6 +640,7 @@
         "schema:InventoryCycleCount": "0.1.0",
         "schema:InventoryCycleCountLine": "0.1.0",
         "schema:InventoryGLConfig": "0.1.1",
+        "schema:InventoryItem": "0.1.0",
         "schema:InventoryLot": "0.1.0",
         "schema:InventoryReorderRule": "0.1.0",
         "schema:InventoryStock": "0.1.0",

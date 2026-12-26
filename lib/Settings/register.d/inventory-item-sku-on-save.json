@@ -1,0 +1,91 @@
+{
+  "_meta": {
+    "spdx-license": "EUPL-1.2",
+    "spdx-copyright": "2026 Conduction B.V.",
+    "change": "sku-generated-on-save",
+    "adr": "ADR-037 modular register fragment: declares InventoryItem, never edit shillinq_register.json for it",
+    "description": "REQ-SKU-002: a new inventory item that names a SKU template and has no SKU gets its SKU generated from that template when it is saved (InventoryItemSkuListener)."
+  },
+  "components": {
+    "schemas": {
+      "InventoryItem": {
+        "slug": "InventoryItem",
+        "icon": "Barcode",
+        "version": "0.1.0",
+        "title": "Inventory Item",
+        "description": "A product the administration stocks and sells. It carries the attributes a SKU template reads (category, manufacturer, size and colour) and the SKU itself. When an item is created with a skuTemplate and no sku, the SKU is generated from that template on save; a SKU typed by hand is kept. Spec: inventory-barcode-sku, REQ-SKU-002.",
+        "x-schema-org": "schema:Product",
+        "x-openregister-purpose": "dimension",
+        "x-spec": "openspec/changes/sku-generated-on-save/specs/inventory-barcode-sku/spec.md",
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "description": "The name of the item as it shows on documents and in lists.",
+            "example": "Nike running shirt"
+          },
+          "sku": {
+            "type": "string",
+            "nullable": true,
+            "title": "SKU",
+            "description": "The stock keeping unit. Filled by hand, or generated from skuTemplate on the first save when left empty.",
+            "example": "AP-NK-M-000"
+          },
+          "skuTemplate": {
+            "type": "string",
+            "nullable": true,
+            "title": "SKU template",
+            "description": "The ID of the SKU template that builds this item's SKU. Leave empty for an item whose SKU is never generated.",
+            "example": "RETAIL_APPAREL_TEMPLATE"
+          },
+          "defaultBarcode": {
+            "type": "string",
+            "nullable": true,
+            "title": "Default barcode",
+            "description": "The barcode value scanned by default for this item.",
+            "example": "5410317126589"
+          },
+          "barcodeFormat": {
+            "type": "string",
+            "nullable": true,
+            "title": "Barcode format",
+            "description": "The preferred format for new barcodes on this item.",
+            "example": "EAN-13"
+          },
+          "category": {
+            "type": "string",
+            "nullable": true,
+            "title": "Category",
+            "description": "The product category the SKU template maps to a category code.",
+            "example": "Apparel"
+          },
+          "manufacturer": {
+            "type": "string",
+            "nullable": true,
+            "title": "Manufacturer",
+            "description": "The manufacturer the SKU template maps to an abbreviation.",
+            "example": "Nike"
+          },
+          "size": {
+            "type": "string",
+            "nullable": true,
+            "title": "Size",
+            "description": "The size, taken over as it is into the SKU.",
+            "example": "M"
+          },
+          "color": {
+            "type": "string",
+            "nullable": true,
+            "title": "Colour",
+            "description": "The colour the SKU template maps to a colour code.",
+            "example": "Black"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1980,7 +1980,14 @@
         "Low Balance": "Laag saldo",
         "Approved amount": "Goedgekeurd bedrag",
         "Payment journal entry": "Journaalpost van de betaling",
-        "Payment posting finding": "Bevinding bij het boeken van de betaling"
+        "Payment posting finding": "Bevinding bij het boeken van de betaling",
+        "Inventory Item": "Voorraadartikel",
+        "SKU template": "SKU-sjabloon",
+        "Default barcode": "Standaardbarcode",
+        "Barcode format": "Barcodeformaat",
+        "Size": "Maat",
+        "Colour": "Kleur",
+        "Manufacturer": "Fabrikant"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

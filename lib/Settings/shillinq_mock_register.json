@@ -16969,6 +16969,46 @@
       {
         "@self": {
           "register": "shillinq",
+          "schema": "InventoryItem",
+          "slug": "inventory-item-running-shirt"
+        },
+        "name": "Nike running shirt",
+        "sku": "AP-NK-M-000",
+        "skuTemplate": "RETAIL_APPAREL_TEMPLATE",
+        "category": "Apparel",
+        "manufacturer": "Nike",
+        "size": "M",
+        "color": "Black",
+        "defaultBarcode": "5410317126589",
+        "barcodeFormat": "EAN-13"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "InventoryItem",
+          "slug": "inventory-item-office-paper"
+        },
+        "name": "Office paper A4, 500 sheets",
+        "sku": "PAP-A4-500",
+        "category": "Office supplies"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "InventoryItem",
+          "slug": "inventory-item-trail-shoes"
+        },
+        "name": "Adidas trail shoes",
+        "sku": "FW-AD-42-F00",
+        "skuTemplate": "RETAIL_APPAREL_TEMPLATE",
+        "category": "Footwear",
+        "manufacturer": "Adidas",
+        "size": "42",
+        "color": "Red"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
           "schema": "IPAssetValuation",
           "slug": "ipassetvaluation-ipassetvaluation-1-1"
         },
