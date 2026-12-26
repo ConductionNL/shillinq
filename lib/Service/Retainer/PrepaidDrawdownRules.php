@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/prepaid-hour-bundles/specs/retainer-billing-management/spec.md
+ * @spec openspec/specs/retainer-billing-management/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -31,7 +31,7 @@ namespace OCA\Shillinq\Service\Retainer;
 /**
  * The drawdown sources of one schema, as the register fragment declares them.
  *
- * @spec openspec/changes/prepaid-hour-bundles/specs/retainer-billing-management/spec.md
+ * @spec openspec/specs/retainer-billing-management/spec.md
  */
 final class PrepaidDrawdownRules {
 	/**
@@ -61,7 +61,7 @@ final class PrepaidDrawdownRules {
 	 *
 	 * @return bool True when it counts.
 	 *
-	 * @spec openspec/changes/prepaid-hour-bundles/specs/retainer-billing-management/spec.md
+	 * @spec openspec/specs/retainer-billing-management/spec.md
 	 */
 	public function counts(array $entry): bool {
 		foreach ($this->when as $field => $value) {

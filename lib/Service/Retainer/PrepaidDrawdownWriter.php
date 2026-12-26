@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/prepaid-hour-bundles/specs/retainer-billing-management/spec.md
+ * @spec openspec/specs/retainer-billing-management/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -41,7 +41,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Writes and reverses the drawdown of one entry.
  *
- * @spec openspec/changes/prepaid-hour-bundles/specs/retainer-billing-management/spec.md
+ * @spec openspec/specs/retainer-billing-management/spec.md
  */
 class PrepaidDrawdownWriter {
 	/**
@@ -67,7 +67,7 @@ class PrepaidDrawdownWriter {
 	 *
 	 * @return string What happened: drawn, kept, reversed, unmatched or none.
 	 *
-	 * @spec openspec/changes/prepaid-hour-bundles/specs/retainer-billing-management/spec.md
+	 * @spec openspec/specs/retainer-billing-management/spec.md
 	 */
 	public function sync(EntryChange $change): string {
 		if ($change->entryId === '') {
