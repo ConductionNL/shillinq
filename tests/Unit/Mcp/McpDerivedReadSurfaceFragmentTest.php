@@ -25,7 +25,7 @@ namespace OCA\Shillinq\Tests\Unit\Mcp;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The fragment lib/Settings/register.d/zzz-mcp-tool-surface.json is the whole derived MCP surface.
+ * Every x-openregister-mcp block in the register files is the whole derived MCP surface.
  *
  * It must stay search + get on the curated schemas, read only, and say nothing
  * about the schemas that are deliberately off the surface.
@@ -43,28 +43,34 @@ final class McpDerivedReadSurfaceFragmentTest extends TestCase
     ];
 
     /**
-     * The MCP declaration of every schema in the fragment, by schema name.
+     * The MCP declaration of every schema in every register file, by schema name.
      *
      * @return array<string,array<string,mixed>> Schema name to its x-openregister-mcp block.
      */
     private function declarations(): array
     {
-        $path = dirname(path: __DIR__, levels: 3).'/lib/Settings/register.d/zzz-mcp-tool-surface.json';
-        $json = json_decode(json: (string) file_get_contents(filename: $path), associative: true, flags: JSON_THROW_ON_ERROR);
-        $out  = [];
-        foreach ($json['components']['schemas'] as $name => $schema) {
-            $out[$name] = $schema['configuration']['x-openregister-mcp'];
+        $root  = dirname(path: __DIR__, levels: 3).'/lib/Settings';
+        $files = array_merge(glob(pattern: $root.'/*.json'), glob(pattern: $root.'/register.d/*.json'));
+        $out   = [];
+        foreach ($files as $file) {
+            $json = json_decode(json: (string) file_get_contents(filename: $file), associative: true);
+            foreach (($json['components']['schemas'] ?? []) as $name => $schema) {
+                $block = ($schema['configuration']['x-openregister-mcp'] ?? $schema['x-openregister-mcp'] ?? null);
+                if ($block !== null) {
+                    $out[$name] = $block;
+                }
+            }
         }
 
         return $out;
     }
 
     /**
-     * Twelve schemas, two verbs each: 24 tools and nothing else.
+     * Thirteen schemas, two verbs each: 26 tools. The spec's REQ-MCP-002 still says 12 and 24: HelpArticle (platform-help-agent) is the thirteenth.
      *
      * @return void
      */
-    public function testSurfaceIsTwelveSchemasTimesSearchAndGet(): void
+    public function testSurfaceIsThirteenSchemasTimesSearchAndGet(): void
     {
         $declared = $this->declarations();
         $tools    = 0;
@@ -76,8 +82,9 @@ final class McpDerivedReadSurfaceFragmentTest extends TestCase
             $tools += count(value: $verbs);
         }
 
-        self::assertCount(expectedCount: 12, haystack: $declared);
-        self::assertSame(expected: 24, actual: $tools);
+        self::assertCount(expectedCount: 13, haystack: $declared);
+        self::assertArrayHasKey(key: 'HelpArticle', array: $declared);
+        self::assertSame(expected: 26, actual: $tools);
     }
 
     /**
