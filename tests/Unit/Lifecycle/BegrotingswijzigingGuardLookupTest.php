@@ -25,6 +25,8 @@ use OCA\Shillinq\Lifecycle\BegrotingswijzigingGuard;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\Shillinq\Support\RegisterSlug;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * When the object does not carry its council resolution the guard reads the
@@ -33,6 +35,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\Shillinq\Lifecycle\BegrotingswijzigingGuard
  * @uses \OCA\Shillinq\Util\ObjectRows
  */
+#[UsesClass(RegisterSlug::class)]
 final class BegrotingswijzigingGuardLookupTest extends TestCase {
 
 	/**

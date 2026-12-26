@@ -1044,6 +1044,30 @@ class PortalContributionProviderTest extends TestCase {
 	}//end testAClientReadsWhenHerInvoiceWasPaid()
 
 	/**
+	 * A client reads what each invoice is for: the client manifest lists
+	 * `invoiceNote` and shows it as the Description column after the due
+	 * date, while the customer manifest keeps its five columns.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/client-invoice-description/specs/portal-contribution/spec.md
+	 */
+	public function testAClientReadsWhatHerInvoiceIsFor(): void {
+		$invoices = $this->collectionsById($this->provider->getContribution(['audience' => 'client']))['salesInvoices'];
+
+		$this->assertContains('invoiceNote', $invoices['fields']);
+		$this->assertSame(
+			['invoiceNumber', 'invoiceDate', 'dueDate', 'invoiceNote', 'grossAmount', 'lifecycleState'],
+			array_column($invoices['columns'], 'field')
+		);
+		// The label is translated into the reader's language.
+		$this->assertContains($invoices['columns'][3]['label'], ['Description', 'Omschrijving']);
+
+		$customer = $this->collectionsById($this->provider->getContribution(self::CUSTOMER_SUBJECT))['salesInvoices'];
+		$this->assertNotContains('invoiceNote', array_column($customer['columns'], 'field'));
+	}//end testAClientReadsWhatHerInvoiceIsFor()
+
+	/**
 	 * A manifest's collections keyed by id.
 	 *
 	 * @param array<string, mixed> $manifest The manifest.

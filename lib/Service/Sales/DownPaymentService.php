@@ -127,74 +127,203 @@ class DownPaymentService implements DownPaymentServiceInterface {
 	 * @spec openspec/specs/bookkeeping-accounts-receivable-core/spec.md
 	 */
 	public function raise(array $request): array {
-		$administrationId = trim((string)($request['administrationId'] ?? ''));
-		$customerId = trim((string)($request['customerId'] ?? ''));
-		$orderReference = trim((string)($request['orderReference'] ?? ''));
-		self::requireOrderParties(administrationId: $administrationId, customerId: $customerId, orderReference: $orderReference);
+		$order = $this->orderOf(request: $request);
+		$lines = $this->downPaymentLines(
+			breakdown: $order['breakdown'],
+			order: ['cents' => $order['cents'], 'targetCents' => $order['targetCents'], 'label' => $order['label']]
+		);
+		$invoice = array_merge(
+			$this->draftHead(request: $request, order: $order + ['lines' => $lines]),
+			self::totalsOf(lines: $lines),
+			// The parties and specification the issue guard checks (EN 16931
+			// BT-24, BG-4, BG-7), as a quick draft states them: without them a
+			// raised down payment could never be issued, and so never deducted.
+			['specificationId' => self::SPECIFICATION_ID],
+			$this->partiesOf(order: $order)
+		);
 
-		$order = $this->readOrder(orderReference: $orderReference, administrationId: $administrationId);
+		return $this->saveRaised(invoice: $invoice, orderReference: $order['reference']);
+
+	}//end raise()
+
+	/**
+	 * The order a down-payment request names, with its figures.
+	 *
+	 * @param array<string,mixed> $request The raise request.
+	 *
+	 * @return array<string,mixed> administrationId, customerId, reference, breakdown, cents,
+	 *                             percentage, amount, targetCents and label.
+	 *
+	 * @throws DownPaymentRefusedException When the request names no order or no parties.
+	 */
+	private function orderOf(array $request): array {
+		$ids = self::orderIds(request: $request);
+		$order = $this->readOrder(orderReference: $ids['reference'], administrationId: $ids['administrationId']);
 		$breakdown = self::orderBreakdown(order: $order, request: $request);
 
+		return $ids + ['breakdown' => $breakdown] + self::askedFigures(request: $request, breakdown: $breakdown) + [
+			'label' => self::orderLabelFor(request: $request, order: $order, orderReference: $ids['reference']),
+		];
+
+	}//end orderOf()
+
+	/**
+	 * The administration, customer and order a request names, all required.
+	 *
+	 * @param array<string,mixed> $request The raise request.
+	 *
+	 * @return array{administrationId: string, customerId: string, reference: string} The trimmed ids.
+	 *
+	 * @throws DownPaymentRefusedException When one is missing.
+	 */
+	private static function orderIds(array $request): array {
+		$ids = [
+			'administrationId' => trim((string)($request['administrationId'] ?? '')),
+			'customerId' => trim((string)($request['customerId'] ?? '')),
+			'reference' => trim((string)($request['orderReference'] ?? '')),
+		];
+		self::requireOrderParties(administrationId: $ids['administrationId'], customerId: $ids['customerId'], orderReference: $ids['reference']);
+
+		return $ids;
+
+	}//end orderIds()
+
+	/**
+	 * The order total and the share of it asked for, in cents.
+	 *
+	 * @param array<string,mixed>            $request   The raise request.
+	 * @param array<int,array<string,mixed>> $breakdown The order's net per VAT rate.
+	 *
+	 * @return array{cents: int, percentage: float|null, amount: float|null, targetCents: int} The figures.
+	 *
+	 * @throws DownPaymentRefusedException When the request asks nothing, or more than the order.
+	 */
+	private static function askedFigures(array $request, array $breakdown): array {
 		$orderCents = array_sum(array_column($breakdown, 'cents'));
 		$percentage = self::numberOrNull(value: $request['percentage'] ?? null);
 		$amount = self::numberOrNull(value: $request['amount'] ?? null);
-		$targetCents = self::targetCents(orderCents: $orderCents, percentage: $percentage, amount: $amount);
 
-		$orderLabel = self::orderLabelFor(request: $request, order: $order, orderReference: $orderReference);
+		return [
+			'cents' => $orderCents,
+			'percentage' => $percentage,
+			'amount' => $amount,
+			'targetCents' => self::targetCents(orderCents: $orderCents, percentage: $percentage, amount: $amount),
+		];
 
-		$lines = $this->downPaymentLines(
-			breakdown: $breakdown,
-			order: ['cents' => $orderCents, 'targetCents' => $targetCents, 'label' => $orderLabel]
-		);
+	}//end askedFigures()
+
+	/**
+	 * The draft invoice's head, lines and down-payment block, in the stored key order.
+	 *
+	 * @param array<string,mixed> $request The raise request.
+	 * @param array<string,mixed> $order   The order, from orderOf(), with its 'lines'.
+	 *
+	 * @return array<string,mixed> The invoice before its totals and parties.
+	 */
+	private function draftHead(array $request, array $order): array {
 		$invoiceDate = self::dateOr(value: $request['invoiceDate'] ?? null, fallback: gmdate('Y-m-d'));
+		$given = (string)($request['invoiceNumber'] ?? '');
+		$number = $this->invoiceNumber(given: $given, administrationId: $order['administrationId'], invoiceDate: $invoiceDate);
 
-		$invoice = [
-			'administrationId' => $administrationId,
-			'customerId' => $customerId,
-			'invoiceNumber' => $this->invoiceNumber(
-				given: (string)($request['invoiceNumber'] ?? ''),
-				administrationId: $administrationId,
-				invoiceDate: $invoiceDate
-			),
+		return [
+			'administrationId' => $order['administrationId'],
+			'customerId' => $order['customerId'],
+			'invoiceNumber' => $number,
 			'invoiceDate' => $invoiceDate,
+		] + self::draftTerms(request: $request, invoiceDate: $invoiceDate) + [
+			'invoiceLines' => $order['lines'],
+			'downPayment' => self::downPaymentBlock(order: $order),
+		];
+
+	}//end draftHead()
+
+	/**
+	 * The due date, period and fixed kind of a draft down-payment invoice.
+	 *
+	 * @param array<string,mixed> $request     The raise request.
+	 * @param string              $invoiceDate The invoice date.
+	 *
+	 * @return array<string,mixed> dueDate, periodId, currency, lifecycleState, invoiceType, invoiceTypeCode.
+	 */
+	private static function draftTerms(array $request, string $invoiceDate): array {
+		return [
 			'dueDate' => self::dateOr(value: $request['dueDate'] ?? null, fallback: gmdate('Y-m-d', ((int)strtotime($invoiceDate) + (14 * 86400)))),
 			'periodId' => substr($invoiceDate, 0, 7),
 			'currency' => 'EUR',
 			'lifecycleState' => 'draft',
 			'invoiceType' => 'standard',
 			'invoiceTypeCode' => self::TYPE_CODE,
-			'invoiceLines' => $lines,
-			// A nested null fails the validator (nullable is not honoured below
-			// the top level), so an absent percentage or amount is left out.
-			'downPayment' => array_filter(
-				[
-				'kind' => 'down-payment',
-				'orderReference' => $orderReference,
-				'orderLabel' => $orderLabel,
-				'orderNetTotal' => self::euros(cents: $orderCents),
-				'orderVatBreakdown' => array_map(
-					static fn (array $rate): array => ['rate' => $rate['rate'], 'net' => self::euros(cents: $rate['cents'])],
-					$breakdown
-				),
-				'percentage' => $percentage,
-				'amount' => $amount,
-				],
-				static fn (mixed $value): bool => $value !== null
-			),
 		];
-		$invoice = array_merge(
-			$invoice,
-			self::totalsOf(lines: $lines),
-			// The parties and specification the issue guard checks (EN 16931
-			// BT-24, BG-4, BG-7), as a quick draft states them: without them a
-			// raised down payment could never be issued, and so never deducted.
-			['specificationId' => self::SPECIFICATION_ID],
-			$this->parties->seller(
-				administration: $this->stored(schema: 'Administration', id: $administrationId, fallbackProperty: 'administrationCode')
-			),
-			$this->parties->buyer(customer: $this->stored(schema: 'CustomerMaster', id: $customerId, fallbackProperty: 'customerId'))
+
+	}//end draftTerms()
+
+	/**
+	 * The invoice's downPayment block: the order it is on and what was asked.
+	 *
+	 * A nested null fails the validator (nullable is not honoured below the
+	 * top level), so an absent percentage or amount is left out.
+	 *
+	 * @param array<string,mixed> $order The order, from orderOf().
+	 *
+	 * @return array<string,mixed> The block.
+	 */
+	private static function downPaymentBlock(array $order): array {
+		return array_filter(
+			[
+				'kind' => 'down-payment',
+				'orderReference' => $order['reference'],
+				'orderLabel' => $order['label'],
+				'orderNetTotal' => self::euros(cents: $order['cents']),
+				'orderVatBreakdown' => self::netPerRate(breakdown: $order['breakdown']),
+				'percentage' => $order['percentage'],
+				'amount' => $order['amount'],
+			],
+			static fn (mixed $value): bool => $value !== null
 		);
 
+	}//end downPaymentBlock()
+
+	/**
+	 * The order's net per VAT rate in euros, as the downPayment block states it.
+	 *
+	 * @param array<int,array<string,mixed>> $breakdown The order's net per VAT rate, in cents.
+	 *
+	 * @return array<int,array{rate: mixed, net: float}> The rates.
+	 */
+	private static function netPerRate(array $breakdown): array {
+		return array_map(
+			static fn (array $rate): array => ['rate' => $rate['rate'], 'net' => self::euros(cents: $rate['cents'])],
+			$breakdown
+		);
+
+	}//end netPerRate()
+
+	/**
+	 * The seller and buyer of the down payment, from the stored administration and customer.
+	 *
+	 * @param array<string,mixed> $order The order, from orderOf().
+	 *
+	 * @return array<string,mixed> The seller and buyer fields.
+	 */
+	private function partiesOf(array $order): array {
+		return array_merge(
+			$this->parties->seller(
+				administration: $this->stored(schema: 'Administration', id: $order['administrationId'], fallbackProperty: 'administrationCode')
+			),
+			$this->parties->buyer(customer: $this->stored(schema: 'CustomerMaster', id: $order['customerId'], fallbackProperty: 'customerId'))
+		);
+
+	}//end partiesOf()
+
+	/**
+	 * Save the draft and log it.
+	 *
+	 * @param array<string,mixed> $invoice        The draft invoice.
+	 * @param string              $orderReference The order it is on.
+	 *
+	 * @return array<string,mixed> The invoice with its id.
+	 */
+	private function saveRaised(array $invoice, string $orderReference): array {
 		$saved = ObjectIdentifier::recordWithId(candidate: $this->scoped(schema: 'ARInvoice')->saveObject($invoice));
 		$invoice['id'] = (string)($saved['id'] ?? '');
 		$this->logger->info(
@@ -204,7 +333,7 @@ class DownPaymentService implements DownPaymentServiceInterface {
 
 		return $invoice;
 
-	}//end raise()
+	}//end saveRaised()
 
 	/**
 	 * Refuse a down payment without an administration, a customer or an order.

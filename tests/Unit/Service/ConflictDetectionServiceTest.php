@@ -320,15 +320,12 @@ class ConflictDetectionServiceTest extends TestCase {
 	}//end testLockResourceDelegatesToGuardInsideTransaction()
 
 	/**
-	 * toArray() reads a getObject() payload when jsonSerialize() yields no
+	 * ObjectRows::flat() reads a getObject() payload when jsonSerialize() yields no
 	 * array, casts other objects, and maps scalars to an empty array.
 	 *
 	 * @return void
 	 */
 	public function testToArrayFallsBackToGetObjectThenCast(): void {
-		$method = new \ReflectionMethod(ConflictDetectionService::class, 'toArray');
-		$service = $this->buildService();
-
 		$entity = new class {
 
 			/**
@@ -349,11 +346,11 @@ class ConflictDetectionServiceTest extends TestCase {
 				return ['id' => 'b-1'];
 			}
 		};
-		self::assertSame(['id' => 'b-1'], $method->invoke($service, $entity));
+		self::assertSame(['id' => 'b-1'], \OCA\Shillinq\Util\ObjectRows::flat(object: $entity));
 
 		$plain = new \stdClass();
 		$plain->id = 'b-2';
-		self::assertSame(['id' => 'b-2'], $method->invoke($service, $plain));
-		self::assertSame([], $method->invoke($service, 'scalar'));
+		self::assertSame(['id' => 'b-2'], \OCA\Shillinq\Util\ObjectRows::flat(object: $plain));
+		self::assertSame([], \OCA\Shillinq\Util\ObjectRows::flat(object: 'scalar'));
 	}//end testToArrayFallsBackToGetObjectThenCast()
 }//end class

@@ -43,6 +43,8 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Shillinq\Support\UtcIso;
+use OCA\Shillinq\Util\SavedObjectId;
 
 /**
  * Verifies the queue's id extraction, timestamp rendering and failure paths.
@@ -51,6 +53,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  */
 #[CoversClass(PersistentTimelineRetryQueue::class)]
 #[UsesClass(TimelineEventDto::class)]
+#[UsesClass(UtcIso::class)]
+#[UsesClass(SavedObjectId::class)]
 final class PersistentTimelineRetryQueueEdgesCasesTest extends TestCase {
 
 	/**

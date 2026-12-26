@@ -70,7 +70,7 @@ use OCA\Shillinq\Kernel\Contracts\BudgetImpactEmitterInterface;
 use OCA\Shillinq\Kernel\Contracts\ListenerSchemaResolverInterface;
 use OCA\Shillinq\Kernel\Contracts\MilestoneTemplateServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\TenderNedAwardDetectedListenerInterface;
-use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Support\ReadsRegisterSlug;
 use OCA\Shillinq\Util\ObjectIdentifier;
 use OCA\Shillinq\Util\ObjectRows;
 use OCP\EventDispatcher\Event;
@@ -91,6 +91,8 @@ use Throwable;
  * @spec openspec/changes/bookkeeping-tenderned-integratie/tasks.md#task-5
  */
 class TenderNedAwardDetectedListener implements IEventListener, TenderNedAwardDetectedListenerInterface {
+
+	use ReadsRegisterSlug;
 
 	/**
 	 * Dedupe prefix for buffered promotions.
@@ -753,15 +755,6 @@ class TenderNedAwardDetectedListener implements IEventListener, TenderNedAwardDe
 		}
 
 	}//end resolveObjectService()
-
-	/**
-	 * Return the configured register slug, falling back to `shillinq`.
-	 *
-	 * @return string
-	 */
-	private function getRegisterSlug(): string {
-		return RegisterSlug::fromConfig(config: $this->appConfig);
-	}//end getRegisterSlug()
 
 	/**
 	 * Check whether the schema slug is the TenderNedProcurement schema.
