@@ -38,6 +38,7 @@ use RuntimeException;
  * The three scenarios of the export: the pack, the lease outside the administration, the audit entry.
  *
  * @covers \OCA\Shillinq\Controller\LeaseAuditPackController
+ * @uses \OCA\Shillinq\Service\LeaseAuditPackRequest
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
