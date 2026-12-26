@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/prepaid-hour-bundles/specs/retainer-billing-management/spec.md
+ * @spec openspec/specs/retainer-billing-management/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -49,7 +49,7 @@ use Throwable;
  *
  * @template-implements IEventListener<Event>
  *
- * @spec openspec/changes/prepaid-hour-bundles/specs/retainer-billing-management/spec.md
+ * @spec openspec/specs/retainer-billing-management/spec.md
  */
 class PrepaidDrawdownListener implements IEventListener {
 	/**
@@ -86,7 +86,7 @@ class PrepaidDrawdownListener implements IEventListener {
 	 *     humaniq time entry returns after a schema check; a time entry costs
 	 *     at most two finds and two saves, and only on an approval change.
 	 *
-	 * @spec openspec/changes/prepaid-hour-bundles/specs/retainer-billing-management/spec.md
+	 * @spec openspec/specs/retainer-billing-management/spec.md
 	 */
 	public function handle(Event $event): void {
 		try {
