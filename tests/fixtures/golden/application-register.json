@@ -2380,7 +2380,7 @@
         "registerServiceAlias",
         [
             "'OCA\\\\Shillinq\\\\Kernel\\\\Contracts\\\\SpendAnalyticsServiceInterface'",
-            "'OCA\\\\Shillinq\\\\Service\\\\SpendAnalyticsService'"
+            "'OCA\\\\Shillinq\\\\Service\\\\SpendReportEngine'"
         ]
     ],
     [

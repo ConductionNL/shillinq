@@ -54,7 +54,7 @@ interface GlLineAdministrationBackfillInterface {
 	 *
 	 * Written ONLY by {@see \OCA\Shillinq\Repair\BackfillGlLineAdministration}
 	 * after it has RE-READ every `GLLine` row from the store and counted zero
-	 * without a scope; read by SpendAnalyticsService
+	 * without a scope; read by SpendReportEngine
 	 * before it will filter a GL-backed aggregation on `administrationId`.
 	 */
 	public const GATE_CONFIG_KEY = 'glline_administration_backfill_complete';
@@ -68,7 +68,7 @@ interface GlLineAdministrationBackfillInterface {
 	 * property of the CODE, which a stored boolean cannot notice changing. So
 	 * whenever a new `GLLine` writer is added (or an existing one is reworked),
 	 * bump this constant: every deployment's stored value instantly stops
-	 * matching, `SpendAnalyticsService` fails closed again, and the repair step
+	 * matching, `SpendReportEngine` fails closed again, and the repair step
 	 * must re-prove completeness against the new writer set before the views
 	 * come back. A boolean would have kept answering "yes" on evidence gathered
 	 * before that writer existed.
@@ -110,7 +110,7 @@ interface GlLineAdministrationBackfillInterface {
 	 *
 	 * THE COMPLETENESS CHECK the whole change turns on (REQ-GLS-003). It is a
 	 * TOTAL over every row handed to it, never a spot check or a sample: the
-	 * gate it feeds is what tells `SpendAnalyticsService` that switching the
+	 * gate it feeds is what tells `SpendReportEngine` that switching the
 	 * `administrationId` filter on will narrow the totals rather than empty
 	 * them, and a sampled "probably zero" is not evidence of that.
 	 *

@@ -1,0 +1,80 @@
+{
+  "objects": [
+    {
+      "@self": {
+        "register": "report-templates",
+        "schema": "report-templates",
+        "slug": "spend-analytics"
+      },
+      "name": "Spend analytics",
+      "slug": "spend-analytics",
+      "description": "Spend of one administration, per supplier, expense category, cost centre and fiscal period. The supplier section sums the gross totals of committed invoices; the other sections sum the posted expense debits of the accounts-payable sub-ledger, so the two need not reconcile to the cent.",
+      "app": "shillinq",
+      "formats": ["csv", "xlsx", "ods", "html", "pdf"],
+      "parameters": [
+        {"name": "administrationId", "type": "string", "required": true}
+      ],
+      "sections": [
+        {
+          "key": "spend-by-supplier",
+          "title": "Spend by supplier",
+          "type": "grouped",
+          "register": "shillinq",
+          "schema": "APTransaction",
+          "filters": {
+            "administrationId": {"$param": "administrationId"},
+            "state": {"in": ["issued", "partially-paid", "overdue", "disputed", "paid"]}
+          },
+          "groupBy": "vendorId",
+          "metric": "sum",
+          "field": "totalAmount"
+        },
+        {
+          "key": "spend-by-category",
+          "title": "Spend by category",
+          "type": "grouped",
+          "register": "shillinq",
+          "schema": "GLLine",
+          "filters": {
+            "administrationId": {"$param": "administrationId"},
+            "side": "debit",
+            "subLedgerType": "ap"
+          },
+          "groupBy": "accountNumber",
+          "metric": "sum",
+          "field": "amount"
+        },
+        {
+          "key": "spend-by-cost-centre",
+          "title": "Spend by cost centre",
+          "type": "grouped",
+          "register": "shillinq",
+          "schema": "GLLine",
+          "filters": {
+            "administrationId": {"$param": "administrationId"},
+            "side": "debit",
+            "subLedgerType": "ap"
+          },
+          "groupBy": "costCenterCode",
+          "metric": "sum",
+          "field": "amount"
+        },
+        {
+          "key": "spend-by-period",
+          "title": "Spend by period",
+          "type": "grouped",
+          "register": "shillinq",
+          "schema": "GLLine",
+          "filters": {
+            "administrationId": {"$param": "administrationId"},
+            "side": "debit",
+            "subLedgerType": "ap"
+          },
+          "groupBy": "periodId",
+          "metric": "sum",
+          "field": "amount"
+        }
+      ]
+    }
+  ]
+}
