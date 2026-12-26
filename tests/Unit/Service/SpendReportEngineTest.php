@@ -132,8 +132,8 @@ final class SpendReportEngineTest extends TestCase {
 
 		$this->assertCount(1, $this->asked);
 		$this->assertSame('json', $this->asked[0]['format']);
-		$this->assertSame('0001-01-01', $this->asked[0]['period']->from);
-		$this->assertSame('9999-12-31', $this->asked[0]['period']->to);
+		$this->assertSame('1970-01-01', $this->asked[0]['period']->from);
+		$this->assertSame('9998-12-31', $this->asked[0]['period']->to);
 		$this->assertCount(4, $this->asked[0]['template']['sections']);
 		foreach ($this->asked[0]['template']['sections'] as $section) {
 			$this->assertSame('ADM-9', $section['filters']['administrationId']);

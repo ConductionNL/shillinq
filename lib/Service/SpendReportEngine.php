@@ -58,11 +58,12 @@ class SpendReportEngine implements SpendAnalyticsServiceInterface {
 	private const TEMPLATE_FILE = '/../Settings/register.d/30-spend-analytics-template.json';
 
 	/**
-	 * The report has no period; the engine wants one, so it gets the widest.
+	 * The report has no period; the engine wants one, so it gets the widest the stores accept.
+	 * The engine's exclusive end is one day later, so the end stays below year 9999.
 	 *
 	 * @var array{0:string,1:string}
 	 */
-	private const WIDEST_PERIOD = ['0001-01-01', '9999-12-31'];
+	private const WIDEST_PERIOD = ['1970-01-01', '9998-12-31'];
 
 	/**
 	 * Dimension to the position of its section in the template.
