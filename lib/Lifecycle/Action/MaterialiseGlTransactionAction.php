@@ -543,18 +543,12 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 	 */
 	private function declaredPosting(array $source, array $declared): array {
 		$sourceId = (string)$declared['sourceId'];
-		if ($declared['schema'] === 'JournalEntry') {
-			$context  = ['register' => $this->register(), 'booking' => $declared['booking']];
-			$memorial = new JournalPostings(objectService: $this->objectService, context: $context);
-			$mapped   = $this->mapJournalEntry(entry: $source, sourceId: $sourceId);
-			return $memorial->memorial(mapped: $mapped, administrationId: (string)($source['administrationId'] ?? ''));
-		}
-
 		$accounts = array_map(fn (string $key): string => $this->account(key: $key), self::JOURNAL_ROLE_ACCOUNTS);
 		$context  = ['register' => $this->register(), 'accounts' => $accounts, 'booking' => $declared['booking']];
 		$journal  = new JournalPostings(objectService: $this->objectService, context: $context);
 
 		return match ($declared['schema']) {
+			'JournalEntry' => $journal->memorial(mapped: $this->mapJournalEntry(entry: $source, sourceId: $sourceId), source: $source),
 			'ARInvoice' => ($journal->sales(invoice: $source, sourceId: $sourceId) ?? $this->mapArInvoice(invoice: $source, sourceId: $sourceId)),
 			'ExpenseClaimEntry' => $journal->expenseClaim(
 				mapped: $this->expenseClaimPosting()->map(claim: $source, sourceId: $sourceId),

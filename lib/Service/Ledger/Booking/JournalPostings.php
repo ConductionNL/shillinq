@@ -112,21 +112,22 @@ final class JournalPostings {
 	/**
 	 * A journal entry as a type 7 memorial when its declaration names the journal path, else its mapped posting.
 	 *
-	 * @param array{header:array<string,mixed>,lines:list<array<string,mixed>>} $mapped           The entry's mapped posting.
-	 * @param string                                                            $administrationId The entry's administration.
+	 * @param array{header:array<string,mixed>,lines:list<array<string,mixed>>} $mapped The entry's mapped posting.
+	 * @param array<string,mixed>                                               $source The JournalEntry, for its administration.
 	 *
 	 * @return array{header:array<string,mixed>,lines:list<array<string,mixed>>}
 	 *
 	 * @spec openspec/changes/ledger-booking-types/tasks.md#task-8
 	 */
-	public function memorial(array $mapped, string $administrationId): array {
+	public function memorial(array $mapped, array $source): array {
 		if ($this->onJournal() === false) {
 			return $mapped;
 		}
 
 		$configuration = new BookingConfiguration(objectService: $this->objectService, register: (string) $this->context['register']);
 
-		$booking       = (new MemorialBooking())->booking(ledgers: $configuration->ledgers(administrationId: $administrationId), lines: $mapped['lines']);
+		$ledgers       = $configuration->ledgers(administrationId: (string) ($source['administrationId'] ?? ''));
+		$booking       = (new MemorialBooking())->booking(ledgers: $ledgers, lines: $mapped['lines']);
 
 		return (new BookedPosting())->posting(header: $mapped['header'], booking: $booking);
 	}//end memorial()
