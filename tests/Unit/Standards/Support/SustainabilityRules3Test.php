@@ -54,7 +54,7 @@ final class SustainabilityRules3Test extends TestCase {
 	 * @return void
 	 */
 	public function testTheHostUsesTheTrait(): void {
-		self::assertContains(SustainabilityRules3::class, class_uses(SustainabilityChecks::class));
+		self::assertContains(needle: SustainabilityRules3::class, haystack: class_uses(SustainabilityChecks::class));
 	}//end testTheHostUsesTheTrait()
 
 	/**
@@ -64,7 +64,11 @@ final class SustainabilityRules3Test extends TestCase {
 	 */
 	public static function cases(): array {
 		return [
-			'payment practices complete'    => ['esrsG16PaymentPractices', ['averageDaysToPay' => 28, 'standardPaymentTermDays' => 30, 'latePaymentProceedings' => 0], true],
+			'payment practices complete' => [
+				'esrsG16PaymentPractices',
+				['averageDaysToPay' => 28, 'standardPaymentTermDays' => 30, 'latePaymentProceedings' => 0],
+				true,
+			],
 			'payment proceedings missing'   => ['esrsG16PaymentPractices', ['averageDaysToPay' => 28, 'standardPaymentTermDays' => 30], false],
 			'IFRS scope 1'                  => ['ifrsS2GhgScope1', ['ghgScope1' => '0'], true],
 			'IFRS scope 1 negative'         => ['ifrsS2GhgScope1', ['ghgScope1' => -2], false],
@@ -78,8 +82,62 @@ final class SustainabilityRules3Test extends TestCase {
 			'remuneration share negative'   => ['ifrsS2RemunerationLink', ['remunerationLinkedToClimatePct' => -15], false],
 			'industry metrics listed'       => ['ifrsS2IndustryMetrics', ['industryMetrics' => ['EM-RE-130a.1']], true],
 			'no industry metrics'           => ['ifrsS2IndustryMetrics', ['industryMetrics' => []], false],
+			'consumers target'              => ['esrsS45ConsumersTargets', ['targets' => [self::target(matter: 'S4')]], true],
+			'consumers target missing'      => ['esrsS45ConsumersTargets', ['targets' => [self::target(matter: 'S3')]], false],
+			'corruption counted' => [
+				'esrsG14CorruptionIncidents',
+				['corruptionIncidents' => 3, 'corruptionConvictions' => 1, 'corruptionFines' => 0],
+				true,
+			],
+			'convictions above incidents' => [
+				'esrsG14CorruptionIncidents',
+				['corruptionIncidents' => 3, 'corruptionConvictions' => 4, 'corruptionFines' => 0],
+				false,
+			],
+			'climate target typed' => [
+				'ifrsS2ClimateTargets',
+				['targets' => [self::target(matter: 'E1', extra: ['metric' => 'tCO2e', 'targetType' => 'absolute'])]],
+				true,
+			],
+			'climate target type unknown' => [
+				'ifrsS2ClimateTargets',
+				['targets' => [self::target(matter: 'E1', extra: ['metric' => 'tCO2e', 'targetType' => 'relative'])]],
+				false,
+			],
+			'no climate target' => [
+				'ifrsS2ClimateTargets',
+				['targets' => [self::target(matter: 'E2', extra: ['metric' => 'tCO2e', 'targetType' => 'absolute'])]],
+				false,
+			],
+			'not a financial entity'        => ['ifrsS2FinancedEmissions', ['financialSectorEntity' => false], true],
+			'financed emissions given'      => ['ifrsS2FinancedEmissions', ['financialSectorEntity' => true, 'financedEmissions' => 100], true],
+			'financed emissions missing'    => ['ifrsS2FinancedEmissions', ['financialSectorEntity' => true], false],
+			'IFRS scope 3 categorised'      => ['ifrsS2GhgScope3', ['ghgScope3' => 30, 'scope3Categories' => [['category' => '3-cat-01']]], true],
+			'IFRS scope 3 no categories'    => ['ifrsS2GhgScope3', ['ghgScope3' => 30, 'scope3Categories' => []], false],
+			'transition risk'               => ['ifrsS2TransitionRiskExposure', ['transitionRiskAmount' => 100, 'transitionRiskPct' => 10], true],
+			'transition risk above 100'     => ['ifrsS2TransitionRiskExposure', ['transitionRiskAmount' => 100, 'transitionRiskPct' => 110], false],
+			'physical risk'                 => ['ifrsS2PhysicalRiskExposure', ['physicalRiskAmount' => 100, 'physicalRiskPct' => 10], true],
+			'physical risk negative'        => ['ifrsS2PhysicalRiskExposure', ['physicalRiskAmount' => -100, 'physicalRiskPct' => 10], false],
+			'climate opportunity' => [
+				'ifrsS2OpportunitiesExposure',
+				['climateOpportunityAmount' => 100, 'climateOpportunityPct' => 10],
+				true,
+			],
+			'climate opportunity share missing'=> ['ifrsS2OpportunitiesExposure', ['climateOpportunityAmount' => 100], false],
 		];
 	}//end cases()
+
+	/**
+	 * A well-formed target for one ESRS matter.
+	 *
+	 * @param string               $matter The ESRS matter, such as E1 or S2.
+	 * @param array<string, mixed> $extra  Fields to add or override.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function target(string $matter, array $extra=[]): array {
+		return $extra + ['matter' => $matter, 'baseYear' => 2020, 'targetYear' => 2030, 'value' => 50, 'baseline' => 100];
+	}//end target()
 
 	/**
 	 * One predicate against one object.
@@ -92,6 +150,6 @@ final class SustainabilityRules3Test extends TestCase {
 	 */
 	#[DataProvider('cases')]
 	public function testPredicate(string $predicate, array $object, bool $expected): void {
-		self::assertSame($expected, self::check(predicate: $predicate, object: $object));
+		self::assertSame(expected: $expected, actual: self::check(predicate: $predicate, object: $object));
 	}//end testPredicate()
 }//end class
