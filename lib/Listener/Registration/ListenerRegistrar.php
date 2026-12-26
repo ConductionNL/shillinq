@@ -78,6 +78,7 @@ use OCA\Shillinq\Listener\TenderNedAwardDetectedListener;
 use OCA\Shillinq\Listener\VatTariffStatutoryLockListener;
 use OCA\Shillinq\Support\FleetAppId;
 use OCA\Shillinq\PaymentRun\PaymentRunLockRegistration;
+use OCA\Shillinq\Guard\SubmissionApprovalListener;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\AppFramework\Http\Events\BeforeTemplateRenderedEvent;
 use OCP\EventDispatcher\IEventDispatcher;
@@ -632,6 +633,8 @@ final class ListenerRegistrar {
 		self::registerPreSave(context: $context, listener: AccountDeductibleShareListener::class);
 		self::registerPreSave(context: $context, listener: VatTariffStatutoryLockListener::class);
 		self::registerPreSave(context: $context, listener: InvoiceLayoutContrastListener::class);
+		// An approval of a VAT return or BCF claim is stamped by the server, never written by a client.
+		self::registerPreSave(context: $context, listener: SubmissionApprovalListener::class);
 
 	}//end registerPreSaveVetoes()
 
