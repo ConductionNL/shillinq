@@ -96,6 +96,14 @@ class InvoicePdfGenerator implements InvoicePdfGeneratorInterface {
 	private const HYBRID_PAGE_LINES = 45;
 
 	/**
+	 * The characters of the pay link printed per text line of the hybrid PDF
+	 * page: 10 pt Helvetica fits about this many between the 56 pt margins.
+	 *
+	 * @var integer
+	 */
+	private const PAY_LINK_CHARS_PER_LINE = 80;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param PayLinkService|null          $payLinks     Gives the pay link an open invoice prints; without it none is printed.
@@ -267,8 +275,11 @@ class InvoicePdfGenerator implements InvoicePdfGeneratorInterface {
 		$now = gmdate('YmdHis') . '+00\'00\'';
 		$xmlFilename = self::HYBRID_XML_FILENAME;
 
+		$payLink = $this->payLinkPdf(invoice: $invoice, lineCount: count(array_slice($lines, 0, self::HYBRID_PAGE_LINES)));
+
 		$contentStream = 'BT /F1 14 Tf 56 770 Td (' . $this->pdfEscape(value: $summaryLine) . ') Tj ET'
-			. $this->lineTextStream(lines: $lines, currency: $currency);
+			. $this->lineTextStream(lines: $lines, currency: $currency)
+			. $payLink['text'];
 
 		// Only a dc:title entry — no pdfaid:part/pdfaid:conformance
 		// assertion (see this method's docblock for why: no ICC
@@ -292,8 +303,13 @@ class InvoicePdfGenerator implements InvoicePdfGeneratorInterface {
 
 		$objects[2] = '<< /Type /Pages /Kids [3 0 R] /Count 1 >>';
 
+		$annots = '';
+		if ($payLink['annotation'] !== null) {
+			$annots = ' /Annots [9 0 R]';
+		}
+
 		$objects[3] = '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842]'
-			. ' /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R /AF [7 0 R] >>';
+			. ' /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R /AF [7 0 R]' . $annots . ' >>';
 
 		$objects[4] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>';
 
@@ -309,6 +325,10 @@ class InvoicePdfGenerator implements InvoicePdfGeneratorInterface {
 			. ' /EF << /F 6 0 R /UF 6 0 R >> >>';
 
 		$objects[8] = '<< /Type /Metadata /Subtype /XML /Length ' . strlen($xmp) . ' >>' . "\nstream\n" . $xmp . "\nendstream";
+
+		if ($payLink['annotation'] !== null) {
+			$objects[9] = $payLink['annotation'];
+		}
 
 		return $this->assemblePdf(objects: $objects);
 	}//end buildHybridPdfBytes()
@@ -384,6 +404,47 @@ class InvoicePdfGenerator implements InvoicePdfGeneratorInterface {
 
 		return ' BT /F1 10 Tf 14 TL 56 746 Td' . $text . ' ET';
 	}//end lineTextStream()
+
+	/**
+	 * The "Betaal online" block of the hybrid PDF page, under the invoice
+	 * lines, and the link annotation that makes the URL clickable. Both are
+	 * empty when the invoice gets no pay link (receivables-payment-links D4,
+	 * D5), so a paid invoice or a dormant adapter prints nothing.
+	 *
+	 * @param array<string,mixed> $invoice   The invoice.
+	 * @param int                 $lineCount The number of invoice lines printed above it.
+	 *
+	 * @return array{text: string, annotation: string|null}
+	 *
+	 * @spec openspec/changes/archive/2026-12-26-receivables-payment-links/tasks.md#task-3.2
+	 */
+	private function payLinkPdf(array $invoice, int $lineCount): array {
+		$url = null;
+		if ($this->payLinks !== null) {
+			$url = $this->payLinks->forOpenInvoice(invoice: $invoice);
+		}
+
+		if ($url === null) {
+			return ['text' => '', 'annotation' => null];
+		}
+
+		// The summary sits at 770 and the lines start at 746, 14 points apart;
+		// the block starts one empty line below the last invoice line.
+		$top = 746 - (14 * ($lineCount + 1));
+		$text = ' BT /F1 10 Tf 12 TL 56 ' . $top . ' Td (Betaal online:) Tj';
+		foreach (str_split($url, self::PAY_LINK_CHARS_PER_LINE) as $chunk) {
+			$text .= ' T* (' . $this->pdfEscape(value: $chunk) . ') Tj';
+		}
+
+		$text .= ' ET';
+
+		$chunks = (int)ceil(strlen($url) / self::PAY_LINK_CHARS_PER_LINE);
+		$bottom = $top - (12 * $chunks) - 3;
+		$annotation = '<< /Type /Annot /Subtype /Link /Rect [56 ' . $bottom . ' 539 ' . ($top - 9) . ']'
+			. ' /Border [0 0 0] /A << /S /URI /URI (' . $this->pdfEscape(value: $url) . ') >> >>';
+
+		return ['text' => $text, 'annotation' => $annotation];
+	}//end payLinkPdf()
 
 	/**
 	 * Read a line in either shape it arrives in: a BillableInvoiceLine
@@ -554,7 +615,7 @@ class InvoicePdfGenerator implements InvoicePdfGeneratorInterface {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/receivables-payment-links/tasks.md#task-3.2
+	 * @spec openspec/changes/archive/2026-12-26-receivables-payment-links/tasks.md#task-3.2
 	 */
 	private function payLinkHtml(array $invoice): string {
 		$url = null;

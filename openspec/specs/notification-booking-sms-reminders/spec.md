@@ -192,6 +192,7 @@ substituted message.
 The system SHALL satisfy this requirement: Long variable truncation for SMS character limit.
 
 #### Scenario: Truncate long variable values
+@e2e exclude covered by tests/Unit/Service/Sms/SmsTemplateRendererTest.php::testTruncatesLongVariables (phpunit)
 
 **GIVEN** an SMS channel with template:
 "Hallo {{customerName}}, uw boeking in {{bookingLocation}}. Ref: {{bookingRef}}",

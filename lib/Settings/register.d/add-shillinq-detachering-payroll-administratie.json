@@ -595,7 +595,7 @@
               }
             ],
             "channels": [
-              "in-app"
+              "nc-notification"
             ],
             "subject": "IB47 batch submitted",
             "template": "ib47-batch-submitted",

@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Lifecycle;
 
+use OCA\Shillinq\Guard\FourEyesSubmissionGuard;
 use OCA\Shillinq\Kernel\Contracts\PaymentBlockCheckerInterface;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\IAppConfig;
@@ -61,6 +62,7 @@ final class LifecycleRegistrar {
 		$this->registerPeriodCloseGuardTrialBalanceVerifies(context: $context);
 		$this->registerAPTransactionSettlementGuard(context: $context);
 		$this->registerFourEyesPaymentRunGuard(context: $context);
+		$this->registerFourEyesSubmissionGuard(context: $context);
 		$this->registerPaymentRunDuplicateGuard(context: $context);
 		$this->registerAnnualBudgetDefaultGuardIsUniqueDefault(context: $context);
 	}//end register()
@@ -261,6 +263,28 @@ final class LifecycleRegistrar {
 			}
 		);
 	}//end registerFourEyesPaymentRunGuard()
+
+	/**
+	 * Register the FourEyesSubmissionGuard guard, named by `approve` on VatReturn and BcfClaim.
+	 *
+	 * Registered under its own FQCN tag like FourEyesPaymentRunGuard, so the
+	 * lifecycle registry resolves it without relying on autowiring.
+	 *
+	 * @param IRegistrationContext $context The registration context
+	 *
+	 * @return void
+	 */
+	private function registerFourEyesSubmissionGuard(IRegistrationContext $context): void {
+		$context->registerService(
+			FourEyesSubmissionGuard::class,
+			static function ($c): FourEyesSubmissionGuard {
+				return new FourEyesSubmissionGuard(
+					container: $c->get(ContainerInterface::class),
+					logger: $c->get(LoggerInterface::class),
+				);
+			}
+		);
+	}//end registerFourEyesSubmissionGuard()
 
 	/**
 	 * Register the PaymentRunDuplicateGuard guard.

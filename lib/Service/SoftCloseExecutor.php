@@ -49,6 +49,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Shillinq\Kernel\Contracts\SoftCloseExecutorInterface;
 use OCA\Shillinq\Service\Accrual\AccrualBooking;
 use OCA\Shillinq\Service\Deferral\DeferralService;
+use OCA\Shillinq\Service\Treasury\FxRevaluationService;
 use OCA\Shillinq\Support\RegisterSlug;
 use OCA\Shillinq\Util\ObjectIdentifier;
 use OCA\Shillinq\Util\ObjectRows;
@@ -105,6 +106,7 @@ class SoftCloseExecutor implements SoftCloseExecutorInterface {
 		'trialBalanceComplete' => false,
 		'completedAt' => '',
 		'alerts' => [],
+		'skippedSteps' => [],
 	];
 
 	/**
@@ -148,7 +150,8 @@ class SoftCloseExecutor implements SoftCloseExecutorInterface {
 	 *   intercompanyMatches: int,
 	 *   trialBalanceComplete: bool,
 	 *   completedAt: string,
-	 *   alerts: array<int,array<string,mixed>>
+	 *   alerts: array<int,array<string,mixed>>,
+	 *   skippedSteps: array<int,array{step:string,reason:string}>
 	 * } The structured run report.
 	 *
 	 * @spec openspec/changes/bookkeeping-soft-close-flux/tasks.md#task-20
@@ -198,8 +201,8 @@ class SoftCloseExecutor implements SoftCloseExecutorInterface {
 			'accruals' => fn (array $report): array => $this->accrualStep(run: $run, report: $report),
 			'deferral-releases' => fn (array $report): array => $this->deferralStep(run: $run, report: $report),
 			'fx-revaluation' => fn (array $report): array => $this->fxRevaluationStep(run: $run, report: $report),
-			'revenue-cutoff' => fn (array $report): array => $this->revenueCutoffStep(run: $run, report: $report),
-			'lease-postings' => fn (array $report): array => $this->leaseStep(run: $run, report: $report),
+			'revenue-cutoff' => fn (array $report): array => $this->revenueCutoffStep(report: $report),
+			'lease-postings' => fn (array $report): array => $this->leaseStep(report: $report),
 			'intercompany-matching' => fn (array $report): array => $this->intercompanyStep(run: $run, report: $report),
 			'trial-balance' => fn (array $report): array => $this->trialBalanceStep(run: $run, report: $report),
 			'mark-soft-closed' => fn (array $report): array => $this->markSoftClosedStep(run: $run, report: $report),
@@ -255,6 +258,10 @@ class SoftCloseExecutor implements SoftCloseExecutorInterface {
 	 * @return array<string,mixed>
 	 */
 	private function fxRevaluationStep(SoftCloseRun $run, array $report): array {
+		if ($this->container->has(FxRevaluationService::class) === false) {
+			return $this->skipped(report: $report, skip: ['step' => 'fx-revaluation', 'reason' => 'no FX revaluation service']);
+		}
+
 		$report['fxPostings'] = $this->delegateFxRevaluation(administrationId: $run->administrationId, periodId: $run->periodId);
 		$report['postingCount'] += $report['fxPostings'];
 		return $report;
@@ -263,40 +270,29 @@ class SoftCloseExecutor implements SoftCloseExecutorInterface {
 	/**
 	 * Step 3: delegate to IFRS 15 for revenue cut-off.
 	 *
-	 * @param SoftCloseRun $run The run.
 	 * @param array<string,mixed> $report The report so far.
 	 *
 	 * @return array<string,mixed>
 	 */
-	private function revenueCutoffStep(SoftCloseRun $run, array $report): array {
-		$report['revenuePostings'] = $this->delegateRevenueCutoff(administrationId: $run->administrationId, periodId: $run->periodId);
-		$report['postingCount'] += $report['revenuePostings'];
-		return $report;
+	private function revenueCutoffStep(array $report): array {
+		$reason = 'no revenue recognition service';
+		if ($this->container->has(RevenueRecognitionService::class) === true) {
+			$reason = 'the revenue recognition service only computes recognition and has no cut-off posting method';
+		}
+
+		return $this->skipped(report: $report, skip: ['step' => 'revenue-cutoff', 'reason' => $reason]);
 	}//end revenueCutoffStep()
 
 	/**
-	 * Step 4: delegate to IFRS 16 lease module (skip when unavailable).
+	 * Step 4: lease postings. No lease posting service exists yet (IFRS 16 is a feature of its own),
+	 * so the step is reported as skipped rather than counted as done.
 	 *
-	 * IFRS 16 not implemented yet is non-fatal per design.md D3: a failure is
-	 * logged and the run goes on with the report unchanged.
-	 *
-	 * @param SoftCloseRun $run The run.
 	 * @param array<string,mixed> $report The report so far.
 	 *
 	 * @return array<string,mixed>
 	 */
-	private function leaseStep(SoftCloseRun $run, array $report): array {
-		try {
-			$report['leasePostings'] = $this->delegateLeasePostings(administrationId: $run->administrationId, periodId: $run->periodId);
-			$report['postingCount'] += $report['leasePostings'];
-		} catch (\Throwable $e) {
-			$this->logger->info(
-				'SoftCloseExecutor: lease postings skipped',
-				['administrationId' => $run->administrationId, 'periodId' => $run->periodId, 'reason' => $e->getMessage()]
-			);
-		}
-
-		return $report;
+	private function leaseStep(array $report): array {
+		return $this->skipped(report: $report, skip: ['step' => 'lease-postings', 'reason' => 'no lease posting service']);
 	}//end leaseStep()
 
 	/**
@@ -308,6 +304,10 @@ class SoftCloseExecutor implements SoftCloseExecutorInterface {
 	 * @return array<string,mixed>
 	 */
 	private function intercompanyStep(SoftCloseRun $run, array $report): array {
+		if ($this->container->has(IntercompanyMatchingService::class) === false) {
+			return $this->skipped(report: $report, skip: ['step' => 'intercompany-matching', 'reason' => 'no intercompany matching service']);
+		}
+
 		$report['intercompanyMatches'] = $this->runIntercompanyMatching(
 			administrationId: $run->administrationId,
 			periodId: $run->periodId
@@ -324,6 +324,10 @@ class SoftCloseExecutor implements SoftCloseExecutorInterface {
 	 * @return array<string,mixed>
 	 */
 	private function trialBalanceStep(SoftCloseRun $run, array $report): array {
+		if ($this->container->has(TrialBalanceService::class) === false) {
+			return $this->skipped(report: $report, skip: ['step' => 'trial-balance', 'reason' => 'no trial balance service']);
+		}
+
 		$report['trialBalanceComplete'] = $this->generateTrialBalance(
 			administrationId: $run->administrationId,
 			periodId: $run->periodId
@@ -607,8 +611,8 @@ class SoftCloseExecutor implements SoftCloseExecutorInterface {
 	/**
 	 * Delegate FX revaluation + interest accruals to bookkeeping-treasury-ihb.
 	 *
-	 * Looks up the service via the DI container; absent service returns 0
-	 * postings without erroring (treasury module is optional in T2 cycle 1).
+	 * The step checks the service is registered before it calls this; an absent
+	 * service is reported as a skipped step instead.
 	 *
 	 * @param string $administrationId The administration scope.
 	 * @param string $periodId The yyyy-mm period.
@@ -616,63 +620,10 @@ class SoftCloseExecutor implements SoftCloseExecutorInterface {
 	 * @return int The posting count returned by the treasury delegate.
 	 */
 	private function delegateFxRevaluation(string $administrationId, string $periodId): int {
-		if ($this->container->has('OCA\Shillinq\Service\Treasury\FxRevaluationService') === false) {
-			$this->logger->debug('SoftCloseExecutor: FX revaluation delegate absent — skipping');
-			return 0;
-		}
-
-		$delegate = $this->container->get('OCA\Shillinq\Service\Treasury\FxRevaluationService');
-		if (method_exists($delegate, 'reval') === false) {
-			return 0;
-		}
-
-		$result = (array)$delegate->reval($administrationId, $periodId);
+		$delegate = $this->container->get(FxRevaluationService::class);
+		$result   = $delegate->reval(administrationId: $administrationId, periodId: $periodId);
 		return (int)($result['postingCount'] ?? 0);
 	}//end delegateFxRevaluation()
-
-	/**
-	 * Delegate revenue cut-off to bookkeeping-ifrs15-revenue.
-	 *
-	 * @param string $administrationId The administration scope.
-	 * @param string $periodId The yyyy-mm period.
-	 *
-	 * @return int Posting count from the IFRS 15 delegate.
-	 */
-	private function delegateRevenueCutoff(string $administrationId, string $periodId): int {
-		if ($this->container->has('OCA\Shillinq\Service\Ifrs15\RevenueRecognitionService') === false) {
-			return 0;
-		}
-
-		$delegate = $this->container->get('OCA\Shillinq\Service\Ifrs15\RevenueRecognitionService');
-		if (method_exists($delegate, 'cutoff') === false) {
-			return 0;
-		}
-
-		$result = (array)$delegate->cutoff($administrationId, $periodId);
-		return (int)($result['postingCount'] ?? 0);
-	}//end delegateRevenueCutoff()
-
-	/**
-	 * Delegate lease postings to bookkeeping-ifrs16-leases.
-	 *
-	 * @param string $administrationId The administration scope.
-	 * @param string $periodId The yyyy-mm period.
-	 *
-	 * @return int Posting count from the IFRS 16 delegate.
-	 */
-	private function delegateLeasePostings(string $administrationId, string $periodId): int {
-		if ($this->container->has('OCA\Shillinq\Service\Ifrs16\LeasePostingService') === false) {
-			return 0;
-		}
-
-		$delegate = $this->container->get('OCA\Shillinq\Service\Ifrs16\LeasePostingService');
-		if (method_exists($delegate, 'post') === false) {
-			return 0;
-		}
-
-		$result = (array)$delegate->post($administrationId, $periodId);
-		return (int)($result['postingCount'] ?? 0);
-	}//end delegateLeasePostings()
 
 	/**
 	 * Run intercompany matching for every relation of the administratie in the period.
@@ -690,10 +641,6 @@ class SoftCloseExecutor implements SoftCloseExecutorInterface {
 	 * @spec openspec/changes/archive/2026-11-24-ledger-group-close/specs/bookkeeping-intercompany-elimination/spec.md#requirement-the-nightly-soft-close-writes-the-elimination-entries-of-each-intercompany-relation-req-ice-011
 	 */
 	private function runIntercompanyMatching(string $administrationId, string $periodId): int {
-		if ($this->container->has(IntercompanyMatchingService::class) === false) {
-			return 0;
-		}
-
 		$delegate = $this->container->get(IntercompanyMatchingService::class);
 		$matched  = 0;
 		foreach ($this->intercompanyRelationIds(administrationId: $administrationId) as $relationId) {
@@ -765,27 +712,38 @@ class SoftCloseExecutor implements SoftCloseExecutorInterface {
 	/**
 	 * Generate the trial balance summary for the administratie + period.
 	 *
-	 * Delegates to the existing GL aggregation when present; otherwise returns
-	 * a flag indicating the step ran without postings (REQ-CLS-002).
+	 * Computes it through TrialBalanceService; the step is skipped, and the run
+	 * does not report the trial balance complete, when that service is absent (REQ-CLS-002).
 	 *
 	 * @param string $administrationId The administration scope.
 	 * @param string $periodId The yyyy-mm period.
 	 *
-	 * @return bool True when the trial balance was generated.
+	 * @return bool True only when the service returned a trial balance.
 	 */
 	private function generateTrialBalance(string $administrationId, string $periodId): bool {
-		if ($this->container->has('OCA\Shillinq\Service\TrialBalanceService') === false) {
-			return true;
-		}
+		$delegate     = $this->container->get(TrialBalanceService::class);
+		$trialBalance = $delegate->compute(administrationId: $administrationId, periodId: $periodId);
 
-		$delegate = $this->container->get('OCA\Shillinq\Service\TrialBalanceService');
-		if (method_exists($delegate, 'generate') === false) {
-			return true;
-		}
-
-		$delegate->generate($administrationId, $periodId);
-		return true;
+		return is_array($trialBalance['data'] ?? null);
 	}//end generateTrialBalance()
+
+	/**
+	 * Record a step that did no work: it is listed in the run report with its reason and logged once at warning level.
+	 *
+	 * @param array<string,mixed> $report The report so far.
+	 * @param array{step:string,reason:string} $skip The step name and why it did nothing.
+	 *
+	 * @return array<string,mixed> The report with the step listed as skipped.
+	 */
+	private function skipped(array $report, array $skip): array {
+		$this->logger->warning(
+			'SoftCloseExecutor: step skipped',
+			['administrationId' => $report['administrationId'], 'periodId' => $report['periodId'], 'step' => $skip['step'], 'reason' => $skip['reason']]
+		);
+		$report['skippedSteps'][] = $skip;
+
+		return $report;
+	}//end skipped()
 
 	/**
 	 * Mark PeriodStatus as soft-closed with the asOf timestamp.

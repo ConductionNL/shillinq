@@ -52,7 +52,8 @@ class RegisterRecordFinder {
 	}//end __construct()
 
 	/**
-	 * Every record of a schema matching the filters.
+	 * Every record of a schema matching the filters, as payload arrays (an entity
+	 * row is read through its jsonSerialize()).
 	 *
 	 * @param string              $schema  Schema slug.
 	 * @param array<string,mixed> $filters Equality filters.

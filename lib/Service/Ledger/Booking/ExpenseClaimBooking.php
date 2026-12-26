@@ -39,15 +39,21 @@ use InvalidArgumentException;
 final class ExpenseClaimBooking {
 
 	/**
+	 * The mapped lines on the administration's ledgers.
+	 *
+	 * @var MappedPostingLines
+	 */
+	private readonly MappedPostingLines $mapped;
+
+	/**
 	 * Hold the administration's ledgers.
 	 *
 	 * @param AccountLedgers $ledgers The ledger identity of each account number.
 	 *
 	 * @spec openspec/changes/ledger-booking-types/tasks.md#task-8
 	 */
-	public function __construct(
-		private readonly AccountLedgers $ledgers,
-	) {
+	public function __construct(AccountLedgers $ledgers) {
+		$this->mapped = new MappedPostingLines(ledgers: $ledgers);
 	}//end __construct()
 
 	/**
@@ -60,9 +66,7 @@ final class ExpenseClaimBooking {
 	 * @spec openspec/changes/ledger-booking-types/tasks.md#task-8
 	 */
 	public function posting(array $mapped): array {
-		$lines = (new BookingJournal(vatCodes: []))->lines(booking: $this->booking(lines: $mapped['lines']));
-
-		return ['header' => $mapped['header'], 'lines' => array_map(self::row(...), $lines)];
+		return $this->mapped->posted(header: $mapped['header'], booking: $this->booking(lines: $mapped['lines']));
 	}//end posting()
 
 	/**
@@ -84,50 +88,10 @@ final class ExpenseClaimBooking {
 
 		return [
 			'type'         => BookingType::InvoiceReceived->value,
-			'mainLedgerId' => $this->ledgers->ledgerIdOf(accountNumber: (string) $payable['accountNumber']),
-			'mainCarry'    => self::carry(line: $payable),
+			'mainLedgerId' => $this->mapped->ledgerOf(line: $payable),
+			'mainCarry'    => $this->mapped->carry(line: $payable),
 			'inExVat'      => 'ex',
-			'lines'        => array_map(fn (array $line): array => $this->line(line: $line), $lines),
+			'lines'        => array_map(fn (array $line): array => $this->mapped->bookingLine(line: $line, keepSide: false), $lines),
 		];
 	}//end booking()
-
-	/**
-	 * One debit line on its ledger, its account, description and cost centre carried.
-	 *
-	 * @param array<string,mixed> $line A mapped debit line.
-	 *
-	 * @return array<string,mixed>
-	 */
-	private function line(array $line): array {
-		$ledgerId = $this->ledgers->ledgerIdOf(accountNumber: (string) $line['accountNumber']);
-
-		return ['ledgerId' => $ledgerId, 'amount' => (int) $line['cents'], 'carry' => self::carry(line: $line)];
-	}//end line()
-
-	/**
-	 * A mapped line's fields other than its side and amount, which the journal decides.
-	 *
-	 * @param array<string,mixed> $line A mapped line.
-	 *
-	 * @return array<string,mixed>
-	 */
-	private static function carry(array $line): array {
-		unset($line['side'], $line['cents']);
-
-		return $line;
-	}//end carry()
-
-	/**
-	 * A journal line as a posting row in cents.
-	 *
-	 * @param array<string,mixed> $line A journal line.
-	 *
-	 * @return array<string,mixed>
-	 */
-	private static function row(array $line): array {
-		$line['cents'] = (int) $line['amount'];
-		unset($line['amount']);
-
-		return $line;
-	}//end row()
 }//end class

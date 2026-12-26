@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/payment-term-default-14/specs/bookkeeping-accounts-receivable-core/spec.md
+ * @spec openspec/specs/bookkeeping-accounts-receivable-core/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -31,7 +31,7 @@ use OCP\IAppConfig;
  * for it when a customer carries no term of its own, and a customer's own
  * term (0 to 365) always wins.
  *
- * @spec openspec/changes/payment-term-default-14/specs/bookkeeping-accounts-receivable-core/spec.md
+ * @spec openspec/specs/bookkeeping-accounts-receivable-core/spec.md
  */
 final class PaymentTerm {
 
@@ -73,7 +73,7 @@ final class PaymentTerm {
 	 *
 	 * @return int Days, 0 to 365.
 	 *
-	 * @spec openspec/changes/payment-term-default-14/specs/bookkeeping-accounts-receivable-core/spec.md
+	 * @spec openspec/specs/bookkeeping-accounts-receivable-core/spec.md
 	 */
 	public function defaultDays(): int {
 		$stored = $this->appConfig->getValueString(AppIdentity::APP_ID, self::CONFIG_KEY, '');
@@ -88,7 +88,7 @@ final class PaymentTerm {
 	 *
 	 * @return int Days, 0 to 365.
 	 *
-	 * @spec openspec/changes/payment-term-default-14/specs/bookkeeping-accounts-receivable-core/spec.md
+	 * @spec openspec/specs/bookkeeping-accounts-receivable-core/spec.md
 	 */
 	public function daysFor(mixed $own): int {
 		return $this->validDays(value: $own) ?? $this->defaultDays();
@@ -101,7 +101,7 @@ final class PaymentTerm {
 	 *
 	 * @return int|null
 	 *
-	 * @spec openspec/changes/payment-term-default-14/specs/bookkeeping-accounts-receivable-core/spec.md
+	 * @spec openspec/specs/bookkeeping-accounts-receivable-core/spec.md
 	 */
 	public function validDays(mixed $value): ?int {
 		if (is_string($value) === true && trim($value) === '') {

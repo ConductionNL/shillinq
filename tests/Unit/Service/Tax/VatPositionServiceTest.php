@@ -123,6 +123,35 @@ final class VatPositionServiceTest extends TestCase {
 	}//end q4SoFar()
 
 	/**
+	 * REQ-VBTW-006: a return's amount for the approval threshold is what the ledger gives
+	 * for its period, whatever amount was written on it.
+	 *
+	 * @return void
+	 */
+	public function testAReturnsPayableAmountIsRecomputedFromTheLedger(): void {
+		$service = new VatPositionService(vatReturnService: $this->postedByTheMapper($this->q4SoFar()));
+
+		$quarter = ['administrationId' => 'adm-1', 'periodType' => 'quarter', 'periodYear' => 2026, 'periodQuarter' => 4, 'amount' => 1.0];
+		self::assertSame(2700.0, $service->payableOf($quarter));
+
+		$september = ['administrationId' => 'adm-1', 'periodType' => 'month', 'periodYear' => 2026, 'periodMonth' => 9, 'amount' => 99999.0];
+		self::assertSame(210.0, $service->payableOf($september));
+	}//end testAReturnsPayableAmountIsRecomputedFromTheLedger()
+
+	/**
+	 * A return that names no administration or no resolvable period has no computable amount.
+	 *
+	 * @return void
+	 */
+	public function testAReturnWithoutAnAdministrationOrPeriodHasNoComputableAmount(): void {
+		$service = new VatPositionService(vatReturnService: $this->postedByTheMapper($this->q4SoFar()));
+
+		self::assertNull($service->payableOf(['periodType' => 'quarter', 'periodYear' => 2026, 'periodQuarter' => 4]));
+		self::assertNull($service->payableOf(['administrationId' => 'adm-1', 'periodType' => 'quarter', 'periodYear' => 2026]));
+		self::assertNull($service->payableOf(['administrationId' => 'adm-1', 'periodType' => 'decade', 'periodYear' => 2026]));
+	}//end testAReturnWithoutAnAdministrationOrPeriodHasNoComputableAmount()
+
+	/**
 	 * REQ-VPS-001 "A bookkeeper checks the position mid-quarter": box 1a base EUR 20,000 and
 	 * VAT EUR 4,200, box 5b EUR 1,500, payable EUR 2,700; the September sale is not in Q4.
 	 *

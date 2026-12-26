@@ -54,4 +54,15 @@ interface VatPositionServiceInterface {
 	 */
 	public function positionFor(string $administrationId, string $period): array;
 
+
+	/**
+	 * The amount payable on a return, recomputed from the booked ledger lines.
+	 *
+	 * @param array<string,mixed> $return The VatReturn object.
+	 *
+	 * @return float|null VAT collected minus VAT paid, or null when it cannot be computed.
+	 *
+	 * @spec openspec/changes/vat-threshold-on-computed-amount/specs/bookkeeping-vat-btw-filing/spec.md
+	 */
+	public function payableOf(array $return): ?float;
 }//end interface
