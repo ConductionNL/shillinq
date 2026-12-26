@@ -80,7 +80,7 @@ class HumaniqHoursReader {
 	 * @param string $until            Last day, `YYYY-MM-DD`, inclusive.
 	 *
 	 * @return array<string, array{uuid: string, personId: string, date: string, hours: float|null,
-	 *     billable: bool, approvalState: string, projectId: string, domainObjectType: string,
+	 *     billable: bool, wbso: bool, approvalState: string, projectId: string, domainObjectType: string,
 	 *     domainObjectRef: string, administrationId: string, description: string}>|null
 	 *     The entries, [] when humaniq holds none, null when humaniq does not answer.
 	 *
@@ -275,6 +275,8 @@ class HumaniqHoursReader {
 			'date' => trim((string)($row['date'] ?? '')),
 			'hours' => $hours,
 			'billable' => (($row['billable'] ?? false) === true),
+			// The WBSO tag lives on humaniq's time entry (ADR-107 decision 6); a humaniq without the field reads as not tagged.
+			'wbso' => (($row['wbso'] ?? false) === true),
 			'approvalState' => trim((string)($row['approvalState'] ?? '')),
 			'projectId' => trim((string)($row['projectId'] ?? '')),
 			'domainObjectType' => trim((string)($row['domainObjectType'] ?? '')),
