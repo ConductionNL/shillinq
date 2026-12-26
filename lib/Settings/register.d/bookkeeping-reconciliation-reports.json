@@ -22,16 +22,6 @@
           "enabled": true,
           "description": "Every lifecycle transition (preparer, verifier, sign-off comment, timestamp) appended to an immutable audit trail per ADR-022."
         },
-        "required": [
-          "bankAccountId",
-          "statementDate",
-          "statementPeriodStart",
-          "statementPeriodEnd",
-          "openingBalance",
-          "closingBalance",
-          "reconciliationStatus",
-          "administrationId"
-        ],
         "properties": {
           "bankAccountId": {
             "type": "string",

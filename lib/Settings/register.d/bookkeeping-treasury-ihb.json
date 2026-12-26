@@ -539,14 +539,6 @@
         "x-schema-org": "schema:MoneyTransfer",
         "x-spec": "openspec/changes/bookkeeping-treasury-ihb/specs/bookkeeping-treasury-ihb/spec.md",
         "type": "object",
-        "required": [
-          "movementType",
-          "amount",
-          "fromAdministrationId",
-          "toAdministrationId",
-          "postingDate",
-          "state"
-        ],
         "properties": {
           "poolId": {
             "type": "string",

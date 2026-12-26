@@ -310,12 +310,6 @@
         "x-schema-org": "schema:Action",
         "x-spec": "openspec/specs/bookkeeping-consolidation-commercial/spec.md",
         "type": "object",
-        "required": [
-          "consolidationGroupId",
-          "debtorEntityId",
-          "creditorEntityId",
-          "transactionType"
-        ],
         "properties": {
           "consolidationGroupId": {
             "type": "string",
