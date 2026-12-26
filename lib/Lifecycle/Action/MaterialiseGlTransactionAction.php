@@ -81,12 +81,13 @@ namespace OCA\Shillinq\Lifecycle\Action;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Lifecycle\LifecycleActionContext;
 use OCA\OpenRegister\Lifecycle\LifecycleActionInterface;
-use OCA\Shillinq\Kernel\AppIdentity;
 use OCA\Shillinq\Kernel\Contracts\MaterialiseGlTransactionActionInterface;
 use OCA\Shillinq\Lifecycle\PostingStamps;
 use OCA\Shillinq\Service\ExpenseAccountResolver;
 use OCA\Shillinq\Service\Ledger\Booking\JournalPostings;
+use OCA\Shillinq\Service\Ledger\ChartRoleAccounts;
 use OCA\Shillinq\Service\Ledger\DeductibleShareSplitter;
+use OCA\Shillinq\Service\Ledger\PurchaseCostRows;
 use OCA\Shillinq\Service\Treasury\FxAtBookingResolver;
 use OCA\Shillinq\Service\Vat\VatLineStamper;
 use OCA\Shillinq\Support\RegisterSlug;
@@ -100,6 +101,7 @@ use OCA\Shillinq\Support\Cents;
  * Books a source document into one balanced, posted GLTransaction.
  *
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) One small mapper per source schema, by design D2.
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) One mapper per source schema (D2), each delegating its rows to a collaborator.
  *
  * @spec openspec/specs/bookkeeping-journal-entries/spec.md
  */
@@ -147,13 +149,35 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 	 * @var array<string, string>
 	 */
 	public const DEFAULT_ACCOUNTS = [
-		self::CFG_AR_CONTROL_ACCOUNT => '1100',
-		self::CFG_REVENUE_ACCOUNT => '8000',
-		self::CFG_OUTPUT_VAT_ACCOUNT => '2110',
-		self::CFG_AP_CONTROL_ACCOUNT => '2000',
-		self::CFG_INPUT_VAT_ACCOUNT => '1230',
-		self::CFG_ADVANCES_ACCOUNT => '2310',
+		self::CFG_AR_CONTROL_ACCOUNT => ChartRoleAccounts::DEFAULTS['receivables'],
+		self::CFG_REVENUE_ACCOUNT => ChartRoleAccounts::DEFAULTS['revenue'],
+		self::CFG_OUTPUT_VAT_ACCOUNT => ChartRoleAccounts::DEFAULTS['output-vat'],
+		self::CFG_AP_CONTROL_ACCOUNT => ChartRoleAccounts::DEFAULTS['payables'],
+		self::CFG_INPUT_VAT_ACCOUNT => ChartRoleAccounts::DEFAULTS['input-vat'],
+		self::CFG_ADVANCES_ACCOUNT => ChartRoleAccounts::DEFAULTS['advances'],
 	];
+
+	/**
+	 * The posting role each account key stands for, resolved per administration
+	 * by ChartRoleAccounts (task 8.6c3).
+	 *
+	 * @var array<string, string>
+	 */
+	private const ROLE_OF_KEY = [
+		self::CFG_AR_CONTROL_ACCOUNT => 'receivables',
+		self::CFG_REVENUE_ACCOUNT => 'revenue',
+		self::CFG_OUTPUT_VAT_ACCOUNT => 'output-vat',
+		self::CFG_AP_CONTROL_ACCOUNT => 'payables',
+		self::CFG_INPUT_VAT_ACCOUNT => 'input-vat',
+		self::CFG_ADVANCES_ACCOUNT => 'advances',
+	];
+
+	/**
+	 * The administration of the document being posted, whose chart supplies the role accounts.
+	 *
+	 * @var string
+	 */
+	private string $roleAdministration = '';
 
 	/**
 	 * The other side of a posting line.
@@ -211,6 +235,7 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 	 * @param IUserSession|null $userSession The posting user, for the audit trail; none outside a session.
 	 * @param FxAtBookingResolver|null $fxResolver The booking-date rate lookup; built on first use when not injected.
 	 * @param ExpenseAccountResolver|null $expenseAccounts The account of each expense claim line; an expense claim is refused without it.
+	 * @param ChartRoleAccounts|null $roleAccounts The role accounts of the posting administration's chart; without it the MKB defaults apply.
 	 */
 	public function __construct(
 		private readonly ObjectServiceInterface $objectService,
@@ -219,6 +244,7 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 		private readonly ?IUserSession $userSession = null,
 		private ?FxAtBookingResolver $fxResolver = null,
 		private readonly ?ExpenseAccountResolver $expenseAccounts = null,
+		private readonly ?ChartRoleAccounts $roleAccounts = null,
 	) {
 	}//end __construct()
 
@@ -545,8 +571,9 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 	 */
 	private function declaredPosting(array $source, array $declared): array {
 		$sourceId = (string)$declared['sourceId'];
-		$journal  = $this->getJournalPostings(booking: (string)$declared['booking']);
 		$administration = (string)($source['administrationId'] ?? '');
+		$this->roleAdministration = $administration;
+		$journal  = $this->getJournalPostings(booking: (string)$declared['booking']);
 
 		return match ($declared['schema']) {
 			'ARInvoice' => ($journal->sales(invoice: $source, sourceId: $sourceId) ?? $this->mapArInvoice(invoice: $source, sourceId: $sourceId)),
@@ -570,7 +597,17 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 	 * @spec openspec/changes/ledger-booking-types/tasks.md#task-8
 	 */
 	private function getJournalPostings(string $booking): JournalPostings {
-		$accounts = array_map(fn (string $key): string => $this->account(key: $key), self::JOURNAL_ROLE_ACCOUNTS);
+		// The journal reads every role up front, so a role the chart lacks is '' here and refused only by a posting that uses it.
+		$accounts = array_map(
+			function (string $key): string {
+				try {
+					return $this->account(key: $key);
+				} catch (RuntimeException) {
+					return '';
+				}
+			},
+			self::JOURNAL_ROLE_ACCOUNTS
+		);
 
 		$context  = ['register' => $this->register(), 'accounts' => $accounts, 'booking' => $booking];
 
@@ -731,54 +768,19 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 	 */
 	private function mapApInvoice(array $invoice, string $sourceId): array {
 		$number = (string)($invoice['invoiceNumber'] ?? $sourceId);
-		$label = 'Purchase invoice ' . $number;
-
-		$lines      = [];
-		$vat        = $this->vatStamper();
-		$shares     = new DeductibleShareSplitter(
-			objectService: $this->objectService,
-			register: $this->register(),
-			administrationId: (string)($invoice['administrationId'] ?? '')
-		);
-		$groups     = [];
-		$reverse    = [];
-		$privateVat = 0;
-		foreach ((array)($invoice['lines'] ?? []) as $line) {
-			if (is_array($line) === false) {
-				throw new RuntimeException('A purchase invoice line is not an object.');
-			}
-
-			['code' => $code, 'cents' => $cents, 'split' => $split] = $this->apCostLine(line: $line, label: $label, shares: $shares);
-			$isReverse = $vat->isReverseCharge(code: $code);
-			array_push($lines, ...$split['lines']);
-			$privateVat += $split['privateVat'];
-
-			// A reverse-charged line's VAT is not on the supplier's invoice, so it takes no share of it:
-			// the buyer self-assesses it at the line's own rate, else the general rate (design D1).
-			if ($isReverse === true) {
-				$rate = $vat->selfAssessedRate(line: $line);
-				if ($rate !== null) {
-					$reverse[$code] = (($reverse[$code] ?? 0.0) + (float)$vat->vatCents(baseCents: $cents, rate: $rate));
-				}
-			}
-
-			if ($isReverse === false) {
-				$groups = $this->addToVatGroup(groups: $groups, line: ['code' => $code, 'base' => $split['base'], 'vat' => $split['vat']]);
-			}
-		}//end foreach
-
-		// Input VAT per tariff, in box 5b (REQ-VBTW-004), less the VAT booked on private shares.
-		$inputVat = ($this->cents(amount: ($invoice['taxAmount'] ?? 0)) - $privateVat);
-		foreach ($vat->splitVat(groups: $groups, totalCents: $inputVat) as $code => $cents) {
+		$label  = 'Purchase invoice ' . $number;
+		$rows   = $this->apInvoiceRows(invoice: $invoice, label: $label);
+		$lines  = $rows['lines'];
+		foreach ($rows['vat']->splitVat(groups: $rows['groups'], totalCents: $rows['inputVat']) as $code => $cents) {
 			$lines[] = [
 				'accountNumber' => $this->account(key: self::CFG_INPUT_VAT_ACCOUNT),
 				'side' => 'debit',
 				'cents' => $cents,
 				'description' => $label . ' VAT',
-			] + $vat->stamp(code: (string)$code, kind: 'vat', purchase: true);
+			] + $rows['vat']->stamp(code: (string)$code, kind: 'vat', purchase: true);
 		}
 
-		$lines   = array_merge($lines, $this->reverseChargePair(reverse: $reverse, label: $label));
+		$lines   = array_merge($lines, $this->reverseChargePair(reverse: $rows['reverse'], label: $label));
 		$lines[] = [
 			'accountNumber' => $this->account(key: self::CFG_AP_CONTROL_ACCOUNT),
 			'side' => 'credit',
@@ -800,39 +802,25 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 	}//end mapApInvoice()
 
 	/**
-	 * One purchase invoice cost line, split in its deductible share with its
-	 * input VAT and, below 100 percent, the private share plus the VAT on it
-	 * (REQ-TVRD-004). A reverse-charged line carries no VAT to split.
+	 * The cost rows of an APInvoice with the VAT groups, reverse-charge totals and private VAT they gave.
 	 *
-	 * @param array<string,mixed>     $line   The purchase invoice line.
-	 * @param string                  $label  The document label.
-	 * @param DeductibleShareSplitter $shares The administration's deductible shares.
+	 * @param array<string,mixed> $invoice The APInvoice.
+	 * @param string $label The posting label.
 	 *
-	 * @return array{code: string, cents: int, split: array<string,mixed>}
+	 * @return array<string,mixed> The lines, VAT groups, reverse-charge totals, private VAT, input VAT and stamper.
 	 */
-	private function apCostLine(array $line, string $label, DeductibleShareSplitter $shares): array {
-		$vat      = $this->vatStamper();
-		$code     = $vat->purchaseTariff(line: $line);
-		$cents    = $this->cents(amount: ($line['amount'] ?? 0));
-		$vatCents = null;
-		if ($vat->isReverseCharge(code: $code) === false) {
-			$vatCents = $vat->vatCents(baseCents: $cents, rate: $vat->ratePercentage(code: $code));
-		}
+	private function apInvoiceRows(array $invoice, string $label): array {
+		$vat    = $this->vatStamper();
+		$admin  = (string)($invoice['administrationId'] ?? '');
+		$shares = new DeductibleShareSplitter(objectService: $this->objectService, register: $this->register(), administrationId: $admin);
+		$rows   = (new PurchaseCostRows(vat: $vat, shares: $shares))->collect(invoiceLines: (array)($invoice['lines'] ?? []), label: $label);
 
-		$split = $shares->split(
-			costLine: [
-				'accountNumber' => (string)($line['accountNumber'] ?? ''),
-				'side' => 'debit',
-				'cents' => $cents,
-				'description' => (string)($line['description'] ?? $label),
-			] + $vat->stamp(code: $code, kind: 'base', purchase: true),
-			percentage: $shares->percentage(line: $line),
-			vatCents: $vatCents
-		);
-
-		return ['code' => $code, 'cents' => $cents, 'split' => $split];
-
-	}//end apCostLine()
+		// Input VAT per tariff, in box 5b (REQ-VBTW-004), less the VAT booked on private shares.
+		return array_diff_key($rows, ['privateVat' => true]) + [
+			'inputVat' => ($this->cents(amount: ($invoice['taxAmount'] ?? 0)) - $rows['privateVat']),
+			'vat' => $vat,
+		];
+	}//end apInvoiceRows()
 
 	/**
 	 * The VAT a supplier did not charge on a reverse-charged purchase, booked
@@ -1267,19 +1255,23 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 	}//end cents()
 
 	/**
-	 * A configured account number, falling back to the RGS 3.5 MKB default.
+	 * A role account: the app-config override, else the posting administration's
+	 * own account for the role, else the RGS 3.5 MKB default (task 8.6c3).
 	 *
 	 * @param string $key The app-config key.
 	 *
 	 * @return string
+	 *
+	 * @throws RuntimeException When the administration's chart has no account for the role.
 	 */
 	private function account(string $key): string {
-		$configured = trim($this->appConfig->getValueString(AppIdentity::APP_ID, $key, ''));
-		if ($configured !== '') {
-			return $configured;
+		if ($this->roleAccounts === null) {
+			// Without the chart resolver only the configured value or the default applies: no administration is read.
+			$defaults = new ChartRoleAccounts(objectService: $this->objectService, appConfig: $this->appConfig);
+			return $defaults->accountFor(role: self::ROLE_OF_KEY[$key], administrationId: '');
 		}
 
-		return self::DEFAULT_ACCOUNTS[$key];
+		return $this->roleAccounts->accountFor(role: self::ROLE_OF_KEY[$key], administrationId: $this->roleAdministration);
 	}//end account()
 
 	/**

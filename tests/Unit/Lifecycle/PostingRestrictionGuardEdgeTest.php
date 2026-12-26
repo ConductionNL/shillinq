@@ -26,6 +26,8 @@ use OCA\Shillinq\Lifecycle\PostingRestrictionGuard;
 use OCP\IAppConfig;
 use OCP\IL10N;
 use PHPUnit\Framework\TestCase;
+use OCA\Shillinq\Util\ObjectRows;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Duplicate and blank lines, unfiltered retired rows, undated postings and
@@ -37,6 +39,7 @@ use PHPUnit\Framework\TestCase;
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
+#[UsesClass(ObjectRows::class)]
 final class PostingRestrictionGuardEdgeTest extends TestCase {
 
 	/**

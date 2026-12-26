@@ -43,7 +43,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Lifecycle;
 
-use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Support\ReadsRegisterSlug;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -56,6 +56,8 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/changes/bookings-deposit-to-invoice/tasks.md#task-16
  */
 class BookingCancellationGuard {
+
+	use ReadsRegisterSlug;
 
 	/**
 	 * Invoice states from which a reversing credit note may still be issued.
@@ -281,15 +283,6 @@ class BookingCancellationGuard {
 
 		return $existing !== null;
 	}//end creditNoteExistsFor()
-
-	/**
-	 * Return the configured register slug, falling back to 'shillinq'.
-	 *
-	 * @return string
-	 */
-	private function getRegisterSlug(): string {
-		return RegisterSlug::fromConfig(config: $this->appConfig);
-	}//end getRegisterSlug()
 
 	/**
 	 * Find a single record by exact-match filters in the configured register.
