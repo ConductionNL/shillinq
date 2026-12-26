@@ -634,21 +634,34 @@ final class PaymentReconciliationServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testUnmappedRequestTypeDoesNotBook(): void {
-		$saved = [];
-		$stub = $this->buildObjectServiceStub(['PaymentRequest' => [$this->objectRequest('deposit')]], $saved);
-		$service = $this->makeServiceWithAccounts($stub, ['dwangsom' => '8400']);
+		$request = $this->reconcileUnbookedObjectRequest(requestType: 'deposit', accounts: ['dwangsom' => '8400']);
 
-		$out = $service->reconcile('mollie', ['paymentIntentId' => 'tr_obj', 'outcome' => 'captured']);
+		self::assertStringContainsString('deposit', (string)$request['failureReason']);
+	}//end testUnmappedRequestTypeDoesNotBook()
+
+	/**
+	 * Reconcile a captured object request that must book nothing, and return the request as saved.
+	 *
+	 * @param string                $requestType The request type of the captured request.
+	 * @param array<string, string> $accounts    The paymentRevenueAccounts mapping.
+	 *
+	 * @return array<string, mixed> The saved PaymentRequest, left in captured_unapplied.
+	 */
+	private function reconcileUnbookedObjectRequest(string $requestType, array $accounts): array {
+		$saved = [];
+		$stub = $this->buildObjectServiceStub(['PaymentRequest' => [$this->objectRequest($requestType)]], $saved);
+		$out = $this->makeServiceWithAccounts($stub, $accounts)->reconcile('mollie', ['paymentIntentId' => 'tr_obj', 'outcome' => 'captured']);
 
 		self::assertSame(PaymentReconciliationService::RESULT_UNAPPLIED, $out['result']);
-
 		$schemas = array_map(static fn (array $s): string => $s['schema'], $saved);
 		self::assertNotContains('GLTransaction', $schemas);
+		self::assertNotContains('JournalEntry', $schemas);
 
 		$request = array_values(array_filter($saved, static fn (array $s): bool => $s['schema'] === 'PaymentRequest'))[0]['object'];
 		self::assertSame('captured_unapplied', $request['state']);
-		self::assertStringContainsString('deposit', (string)$request['failureReason']);
-	}//end testUnmappedRequestTypeDoesNotBook()
+
+		return $request;
+	}//end reconcileUnbookedObjectRequest()
 
 	/**
 	 * A mapped request type without a clearing account books NOTHING: the
@@ -658,20 +671,8 @@ final class PaymentReconciliationServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testMissingClearingAccountDoesNotBook(): void {
-		$saved = [];
-		$stub = $this->buildObjectServiceStub(['PaymentRequest' => [$this->objectRequest('dwangsom')]], $saved);
-		$service = $this->makeServiceWithAccounts($stub, ['dwangsom' => '8400']);
+		$request = $this->reconcileUnbookedObjectRequest(requestType: 'dwangsom', accounts: ['dwangsom' => '8400']);
 
-		$out = $service->reconcile('mollie', ['paymentIntentId' => 'tr_obj', 'outcome' => 'captured']);
-
-		self::assertSame(PaymentReconciliationService::RESULT_UNAPPLIED, $out['result']);
-
-		$schemas = array_map(static fn (array $s): string => $s['schema'], $saved);
-		self::assertNotContains('JournalEntry', $schemas);
-		self::assertNotContains('GLTransaction', $schemas);
-
-		$request = array_values(array_filter($saved, static fn (array $s): bool => $s['schema'] === 'PaymentRequest'))[0]['object'];
-		self::assertSame('captured_unapplied', $request['state']);
 		self::assertStringContainsString('clearing', (string)$request['failureReason']);
 		self::assertStringContainsString('paymentRevenueAccounts', (string)$request['failureReason']);
 	}//end testMissingClearingAccountDoesNotBook()
