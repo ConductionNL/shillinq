@@ -60,9 +60,7 @@ final class MemorialBooking {
 	 * @spec openspec/changes/ledger-booking-types/tasks.md#task-8
 	 */
 	public function posting(array $mapped): array {
-		$lines = (new BookingJournal(vatCodes: []))->lines(booking: $this->booking(lines: $mapped['lines']));
-
-		return ['header' => $mapped['header'], 'lines' => array_map(self::row(...), $lines)];
+		return (new BookedPosting())->posting(header: $mapped['header'], booking: $this->booking(lines: $mapped['lines']));
 	}//end posting()
 
 	/**
@@ -90,24 +88,11 @@ final class MemorialBooking {
 	 * @return array<string,mixed>
 	 */
 	private function line(array $line): array {
-		$ledgerId = $this->ledgers->ledgerIdOf(accountNumber: (string) $line['accountNumber']);
-		$carry    = $line;
-		unset($carry['side'], $carry['cents']);
-
-		return ['ledgerId' => $ledgerId, 'side' => (string) $line['side'], 'amount' => (int) $line['cents'], 'carry' => $carry];
+		return [
+			'ledgerId' => $this->ledgers->ledgerIdOf(accountNumber: (string) $line['accountNumber']),
+			'side'     => (string) $line['side'],
+			'amount'   => (int) $line['cents'],
+			'carry'    => (new BookedPosting())->carry(line: $line),
+		];
 	}//end line()
-
-	/**
-	 * A journal line as a posting row in cents.
-	 *
-	 * @param array<string,mixed> $line A journal line.
-	 *
-	 * @return array<string,mixed>
-	 */
-	private static function row(array $line): array {
-		$line['cents'] = (int) $line['amount'];
-		unset($line['amount']);
-
-		return $line;
-	}//end row()
 }//end class

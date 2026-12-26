@@ -60,9 +60,7 @@ final class ExpenseClaimBooking {
 	 * @spec openspec/changes/ledger-booking-types/tasks.md#task-8
 	 */
 	public function posting(array $mapped): array {
-		$lines = (new BookingJournal(vatCodes: []))->lines(booking: $this->booking(lines: $mapped['lines']));
-
-		return ['header' => $mapped['header'], 'lines' => array_map(self::row(...), $lines)];
+		return (new BookedPosting())->posting(header: $mapped['header'], booking: $this->booking(lines: $mapped['lines']));
 	}//end posting()
 
 	/**
@@ -85,7 +83,7 @@ final class ExpenseClaimBooking {
 		return [
 			'type'         => BookingType::InvoiceReceived->value,
 			'mainLedgerId' => $this->ledgers->ledgerIdOf(accountNumber: (string) $payable['accountNumber']),
-			'mainCarry'    => self::carry(line: $payable),
+			'mainCarry'    => (new BookedPosting())->carry(line: $payable),
 			'inExVat'      => 'ex',
 			'lines'        => array_map(fn (array $line): array => $this->line(line: $line), $lines),
 		];
@@ -101,33 +99,6 @@ final class ExpenseClaimBooking {
 	private function line(array $line): array {
 		$ledgerId = $this->ledgers->ledgerIdOf(accountNumber: (string) $line['accountNumber']);
 
-		return ['ledgerId' => $ledgerId, 'amount' => (int) $line['cents'], 'carry' => self::carry(line: $line)];
+		return ['ledgerId' => $ledgerId, 'amount' => (int) $line['cents'], 'carry' => (new BookedPosting())->carry(line: $line)];
 	}//end line()
-
-	/**
-	 * A mapped line's fields other than its side and amount, which the journal decides.
-	 *
-	 * @param array<string,mixed> $line A mapped line.
-	 *
-	 * @return array<string,mixed>
-	 */
-	private static function carry(array $line): array {
-		unset($line['side'], $line['cents']);
-
-		return $line;
-	}//end carry()
-
-	/**
-	 * A journal line as a posting row in cents.
-	 *
-	 * @param array<string,mixed> $line A journal line.
-	 *
-	 * @return array<string,mixed>
-	 */
-	private static function row(array $line): array {
-		$line['cents'] = (int) $line['amount'];
-		unset($line['amount']);
-
-		return $line;
-	}//end row()
 }//end class

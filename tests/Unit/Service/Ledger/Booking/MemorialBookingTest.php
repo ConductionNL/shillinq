@@ -40,6 +40,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(MemorialBooking::class)]
 #[UsesClass(AccountLedgers::class)]
 #[UsesClass(BookingJournal::class)]
+#[UsesClass(\OCA\Shillinq\Service\Ledger\Booking\BookedPosting::class)]
 #[UsesClass(BookingType::class)]
 #[UsesClass(JournalBalance::class)]
 #[UsesClass(UnbalancedJournalException::class)]

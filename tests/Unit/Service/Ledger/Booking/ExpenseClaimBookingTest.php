@@ -38,6 +38,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(ExpenseClaimBooking::class)]
 #[UsesClass(AccountLedgers::class)]
 #[UsesClass(BookingJournal::class)]
+#[UsesClass(\OCA\Shillinq\Service\Ledger\Booking\BookedPosting::class)]
 #[UsesClass(\OCA\Shillinq\Service\Ledger\Booking\BookingType::class)]
 #[UsesClass(\OCA\Shillinq\Service\Ledger\Booking\JournalBalance::class)]
 final class ExpenseClaimBookingTest extends TestCase {

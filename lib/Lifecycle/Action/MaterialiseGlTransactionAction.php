@@ -308,16 +308,7 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 		}
 
 		$declared = ['schema' => $sourceSchema, 'sourceId' => $sourceId, 'booking' => ($parameters['booking'] ?? '')];
-		$posting  = match ($sourceSchema) {
-			'JournalEntry' => (new JournalPostings(
-				objectService: $this->objectService,
-				context: ['register' => $this->register(), 'booking' => $declared['booking']]
-			))->memorial(
-				mapped: $this->mapJournalEntry(entry: $objectData, sourceId: $sourceId),
-				administrationId: (string)($objectData['administrationId'] ?? '')
-			),
-			default => $this->declaredPosting(source: $objectData, declared: $declared),
-		};
+		$posting  = $this->declaredPosting(source: $objectData, declared: $declared);
 		$lines = $this->normaliseLines(lines: $posting['lines']);
 		$keepBalanced = (($parameters['keepBalanced'] ?? true) !== false);
 		if ($keepBalanced === true) {
@@ -543,7 +534,7 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 	/**
 	 * A document's posting: through the booking journal when its declaration says `booking: journal`, else its mapper.
 	 *
-	 * @param array<string,mixed> $source   The ARInvoice, APInvoice or ExpenseClaimEntry.
+	 * @param array<string,mixed> $source   The JournalEntry, ARInvoice, APInvoice or ExpenseClaimEntry.
 	 * @param array<string,mixed> $declared Its `schema`, `sourceId` and the declared `booking` path.
 	 *
 	 * @return array{header: array<string,mixed>, lines: list<array<string,mixed>>}
@@ -552,6 +543,13 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 	 */
 	private function declaredPosting(array $source, array $declared): array {
 		$sourceId = (string)$declared['sourceId'];
+		if ($declared['schema'] === 'JournalEntry') {
+			$context  = ['register' => $this->register(), 'booking' => $declared['booking']];
+			$memorial = new JournalPostings(objectService: $this->objectService, context: $context);
+			$mapped   = $this->mapJournalEntry(entry: $source, sourceId: $sourceId);
+			return $memorial->memorial(mapped: $mapped, administrationId: (string)($source['administrationId'] ?? ''));
+		}
+
 		$accounts = array_map(fn (string $key): string => $this->account(key: $key), self::JOURNAL_ROLE_ACCOUNTS);
 		$context  = ['register' => $this->register(), 'accounts' => $accounts, 'booking' => $declared['booking']];
 		$journal  = new JournalPostings(objectService: $this->objectService, context: $context);
