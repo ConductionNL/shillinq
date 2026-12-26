@@ -13,7 +13,9 @@
           "name",
           "subjectLine",
           "htmlBody",
-          "plainTextBody"
+          "plainTextBody",
+          "status",
+          "locale"
         ],
         "x-openregister-lifecycle": {
           "field": "status",
@@ -228,7 +230,9 @@
           "hoursBeforeBooking",
           "subjectLine",
           "htmlBody",
-          "plainTextBody"
+          "plainTextBody",
+          "status",
+          "locale"
         ],
         "x-openregister-lifecycle": {
           "field": "status",
@@ -450,7 +454,9 @@
           "name",
           "subjectLine",
           "htmlBody",
-          "plainTextBody"
+          "plainTextBody",
+          "status",
+          "locale"
         ],
         "x-openregister-lifecycle": {
           "field": "status",
