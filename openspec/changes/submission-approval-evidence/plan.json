@@ -28,6 +28,11 @@
       "status": "done"
     },
     {
+      "id": 6,
+      "title": "1.4b Four eyes on approve (design D4)",
+      "status": "done"
+    },
+    {
       "id": 5,
       "title": "1.5 Gates on the touched files",
       "status": "todo"

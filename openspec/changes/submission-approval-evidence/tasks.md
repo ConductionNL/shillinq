@@ -4,4 +4,5 @@
 - [x] 1.2 VatReturn and BcfClaim in `add-shillinq-bookkeeping-operations.json`: `approved` state, `approve` (controller only) and submit from `approved`, read-only approval fields; register version bumped
 - [x] 1.3 `VatSubmissionGuard` and `BcfSubmissionGuard`: allow an over-threshold submission only with `approvedAmount` equal to `amount`
 - [x] 1.4 Unit tests for both guards, one per scenario
+- [x] 1.4b Four eyes on `approve`: `FourEyesSubmissionGuard` (design D4)
 - [ ] 1.5 `composer check:strict` on the touched files, `npm run check:registers`

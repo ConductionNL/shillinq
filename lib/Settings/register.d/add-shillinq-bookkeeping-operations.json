@@ -194,12 +194,13 @@
               "from": "draft",
               "to": "approved",
               "label": "Goedkeuren",
-              "description": "A controller approves the return for its current amount. The server records approvedBy, approvedAt and approvedAmount (submission-approval-evidence D2).",
+              "description": "A controller approves the return for its current amount. The server records approvedBy, approvedAt and approvedAmount (submission-approval-evidence D2). Four eyes: whoever prepared or changed it may not approve it (D4).",
               "authorization": [
                 {
                   "role": "controller"
                 }
-              ]
+              ],
+              "requires": "OCA\\Shillinq\\Guard\\FourEyesSubmissionGuard"
             },
             "submitApproved": {
               "from": "approved",
@@ -1003,12 +1004,13 @@
               "from": "draft",
               "to": "approved",
               "label": "Goedkeuren",
-              "description": "A controller approves the claim for its current totalClaimAmount. The server records approvedBy, approvedAt and approvedAmount (submission-approval-evidence D2).",
+              "description": "A controller approves the claim for its current totalClaimAmount. The server records approvedBy, approvedAt and approvedAmount (submission-approval-evidence D2). Four eyes: whoever prepared or changed it may not approve it (D4).",
               "authorization": [
                 {
                   "role": "controller"
                 }
-              ]
+              ],
+              "requires": "OCA\\Shillinq\\Guard\\FourEyesSubmissionGuard"
             },
             "submitApproved": {
               "from": "approved",

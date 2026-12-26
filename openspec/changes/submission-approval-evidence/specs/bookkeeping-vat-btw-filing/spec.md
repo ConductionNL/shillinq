@@ -30,3 +30,9 @@ A VatReturn whose `amount` exceeds its `approvalThreshold` SHALL be submitted on
 - GIVEN an approved VatReturn with `approvedAmount` 8000 whose `amount` is now 8500
 - WHEN the operator submits it
 - THEN the transition is refused until it is approved again
+
+#### Scenario: The preparer cannot approve
+
+- GIVEN a VatReturn in draft above its threshold, prepared by Fenna
+- WHEN Fenna, who is also a controller, approves it
+- THEN the approval is refused, and a different controller must approve it
