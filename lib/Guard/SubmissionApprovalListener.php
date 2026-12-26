@@ -116,8 +116,7 @@ class SubmissionApprovalListener implements IEventListener {
 		$judged = $this->withLedgerAmount(change: $change);
 		if ($judged === null) {
 			$this->logger->warning('Shillinq: refused to approve a return whose amount cannot be computed');
-			$event->setErrors(['message' => self::MESSAGE_NO_COMPUTED_AMOUNT]);
-			$event->stopPropagation();
+			$this->refuse(event: $event, errors: ['message' => self::MESSAGE_NO_COMPUTED_AMOUNT]);
 			return;
 		}
 
@@ -128,13 +127,39 @@ class SubmissionApprovalListener implements IEventListener {
 			return;
 		}
 
-		$changed = self::changedApproval(old: $change['old'], new: $change['new']);
-		if ($changed !== []) {
-			$this->logger->warning('Shillinq: refused a direct write to the approval of a submission', ['fields' => $changed]);
-			$event->setErrors(['message' => self::MESSAGE_SERVER_ONLY, 'field' => $changed[0], 'fields' => $changed]);
-			$event->stopPropagation();
-		}
+		$this->refuseDirectWrite(event: $event, change: $change);
 	}//end decide()
+
+	/**
+	 * Refuse a write that changes the approval fields directly.
+	 *
+	 * @param ObjectCreatingEvent|ObjectUpdatingEvent                            $event  The event.
+	 * @param array{old: array<string, mixed>, new: array<string, mixed>, field: string} $change The stored and written object, and the amount field.
+	 *
+	 * @return void
+	 */
+	private function refuseDirectWrite(ObjectCreatingEvent|ObjectUpdatingEvent $event, array $change): void {
+		$changed = self::changedApproval(old: $change['old'], new: $change['new']);
+		if ($changed === []) {
+			return;
+		}
+
+		$this->logger->warning('Shillinq: refused a direct write to the approval of a submission', ['fields' => $changed]);
+		$this->refuse(event: $event, errors: ['message' => self::MESSAGE_SERVER_ONLY, 'field' => $changed[0], 'fields' => $changed]);
+	}//end refuseDirectWrite()
+
+	/**
+	 * Refuse the write: set the errors and stop the event.
+	 *
+	 * @param ObjectCreatingEvent|ObjectUpdatingEvent $event  The event.
+	 * @param array<string, mixed>                    $errors What the caller is told.
+	 *
+	 * @return void
+	 */
+	private function refuse(ObjectCreatingEvent|ObjectUpdatingEvent $event, array $errors): void {
+		$event->setErrors($errors);
+		$event->stopPropagation();
+	}//end refuse()
 
 	/**
 	 * The written object with a VatReturn's amount replaced by the one the ledger gives.
@@ -156,12 +181,7 @@ class SubmissionApprovalListener implements IEventListener {
 			return $written;
 		}
 
-		try {
-			$computed = $this->returns->payableOf(return: $written);
-		} catch (\Throwable $e) {
-			$this->logger->error('Shillinq: the amount of a return could not be computed', ['exception' => $e->getMessage()]);
-			return null;
-		}
+		$computed = $this->ledgerAmount(return: $written);
 
 		if ($computed === null) {
 			return null;
@@ -169,6 +189,22 @@ class SubmissionApprovalListener implements IEventListener {
 
 		return array_merge($written, ['amount' => $computed]);
 	}//end withLedgerAmount()
+
+	/**
+	 * The amount the ledger gives for a return, or null when it cannot be computed.
+	 *
+	 * @param array<string, mixed> $return The VatReturn as written.
+	 *
+	 * @return float|null The amount.
+	 */
+	private function ledgerAmount(array $return): ?float {
+		try {
+			return $this->returns->payableOf(return: $return);
+		} catch (\Throwable $e) {
+			$this->logger->error('Shillinq: the amount of a return could not be computed', ['exception' => $e->getMessage()]);
+			return null;
+		}
+	}//end ledgerAmount()
 
 	/**
 	 * What the server writes for a state move: the stamp on draft to approved,

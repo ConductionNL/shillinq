@@ -101,13 +101,7 @@ class VatPositionService implements VatPositionServiceInterface {
 	 */
 	public function payableOf(array $return): ?float {
 		$administrationId = (string)($return['administrationId'] ?? '');
-		$year = (int)($return['periodYear'] ?? 0);
-		$period = match ((string)($return['periodType'] ?? '')) {
-			'quarter' => sprintf('%04d-Q%d', $year, (int)($return['periodQuarter'] ?? 0)),
-			'month' => sprintf('%04d-%02d', $year, (int)($return['periodMonth'] ?? 0)),
-			'year' => sprintf('%04d', $year),
-			default => '',
-		};
+		$period = $this->periodNameOf(return: $return);
 		if ($administrationId === '' || $period === '') {
 			return null;
 		}
@@ -118,6 +112,24 @@ class VatPositionService implements VatPositionServiceInterface {
 			return null;
 		}
 	}//end payableOf()
+
+	/**
+	 * The period a return covers, named the way positionFor() reads it.
+	 *
+	 * @param array<string,mixed> $return The VatReturn object.
+	 *
+	 * @return string `YYYY-Qn`, `YYYY-MM` or `YYYY`, or an empty string when the return names no known period type.
+	 */
+	private function periodNameOf(array $return): string {
+		$year = (int)($return['periodYear'] ?? 0);
+
+		return match ((string)($return['periodType'] ?? '')) {
+			'quarter' => sprintf('%04d-Q%d', $year, (int)($return['periodQuarter'] ?? 0)),
+			'month' => sprintf('%04d-%02d', $year, (int)($return['periodMonth'] ?? 0)),
+			'year' => sprintf('%04d', $year),
+			default => '',
+		};
+	}//end periodNameOf()
 
 	/**
 	 * The first and last day of a period.
