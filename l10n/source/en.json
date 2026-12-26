@@ -7065,7 +7065,7 @@
         "The administration this VAT code belongs to. Empty means a default code offered to every administration.": "The administration this VAT code belongs to. Empty means a default code offered to every administration.",
         "The box of the Dutch VAT return this code reports in, for example 1a.": "The box of the Dutch VAT return this code reports in, for example 1a.",
         "The customer accounts for the VAT: the VAT is booked both as owed and as deductible, so it nets to zero on the entry.": "The customer accounts for the VAT: the VAT is booked both as owed and as deductible, so it nets to zero on the entry.",
-        "The usual account code for the VAT ledger in a Dutch chart of accounts, to help link the VAT ledger. A hint only: ledgers are joined by identity, never by code.": "The usual account code for the VAT ledger in a Dutch chart of accounts, to help link the VAT ledger. A hint only: ledgers are joined by identity, never by code.",
+        "The account code of the VAT ledger in the shipped chart of accounts (output VAT 2110, input VAT 1230). Setup links a seeded sales code to the administration's VAT control account with this number, only when exactly one account carries it (design D7a). A hint only: ledgers are joined by identity, never by code.": "The account code of the VAT ledger in the shipped chart of accounts (output VAT 2110, input VAT 1230). Setup links a seeded sales code to the administration's VAT control account with this number, only when exactly one account carries it (design D7a). A hint only: ledgers are joined by identity, never by code.",
         "VAT ledger": "VAT ledger",
         "Low balance": "Low balance",
         "Purchased hours": "Purchased hours",
@@ -7074,7 +7074,15 @@
         "Remaining Hours": "Remaining Hours",
         "Low Balance": "Low Balance",
         "Hours left on a prepaid pool: purchasedHours minus the hours of its materialized drawdowns. Negative when more was booked than bought. Empty for a periodic pool.": "Hours left on a prepaid pool: purchasedHours minus the hours of its materialized drawdowns. Negative when more was booked than bought. Empty for a periodic pool.",
-        "True when a prepaid pool's remaining hours are at or below lowBalanceThresholdHours, so the client can be offered a new bundle.": "True when a prepaid pool's remaining hours are at or below lowBalanceThresholdHours, so the client can be offered a new bundle."
+        "True when a prepaid pool's remaining hours are at or below lowBalanceThresholdHours, so the client can be offered a new bundle.": "True when a prepaid pool's remaining hours are at or below lowBalanceThresholdHours, so the client can be offered a new bundle.",
+        "VAT code": "VAT code",
+        "Approved amount": "Approved amount",
+        "The amount as approved. Written by the server on approval; submission is refused when amount no longer equals it.": "The amount as approved. Written by the server on approval; submission is refused when amount no longer equals it.",
+        "The totalClaimAmount as approved. Written by the server on approval; submission is refused when totalClaimAmount no longer equals it.": "The totalClaimAmount as approved. Written by the server on approval; submission is refused when totalClaimAmount no longer equals it.",
+        "User who approved the claim. Written by the server on approval.": "User who approved the claim. Written by the server on approval.",
+        "User who approved the return. Written by the server on approval.": "User who approved the return. Written by the server on approval.",
+        "When the claim was approved. Written by the server on approval.": "When the claim was approved. Written by the server on approval.",
+        "When the return was approved. Written by the server on approval.": "When the return was approved. Written by the server on approval."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

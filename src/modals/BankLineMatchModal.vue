@@ -126,12 +126,21 @@
 					:inputLabel="t('shillinq', 'Ledger account')"
 					data-testid="bank-line-match-account" />
 				<NcSelect
+					v-if="vatCodeOptions.length > 0"
+					v-model="vatCode"
+					:options="vatCodeOptions"
+					:inputLabel="t('shillinq', 'VAT code')"
+					data-testid="bank-line-match-vat-code" />
+				<NcSelect
+					v-else
 					v-model="vatRate"
 					:options="vatOptions"
 					:inputLabel="t('shillinq', 'VAT rate')"
 					data-testid="bank-line-match-vat-rate" />
 				<NcSelect
-					v-if="vatRate && vatRate.value > 0"
+					v-if="
+						vatCodeOptions.length === 0 && vatRate && vatRate.value > 0
+					"
 					v-model="vatAccount"
 					:options="accountOptions"
 					:inputLabel="t('shillinq', 'VAT account')"
@@ -195,6 +204,53 @@ function rowsOf(response) {
 	return Array.isArray(rows) ? rows : []
 }
 
+/**
+ * Whether a VAT code is on offer in an administration: active, not reverse-charged, and shared or the administration's own.
+ *
+ * @param {object} code The VAT code.
+ * @param {string} administrationId The line's administration.
+ * @return {boolean} On offer.
+ */
+function vatCodeInScope(code, administrationId) {
+	if (code.active === false || code.reverseCharge === true) {
+		return false
+	}
+	return !code.administrationId || code.administrationId === administrationId
+}
+
+/**
+ * Whether a VAT code can book a line of a direction: zero-rated, or of that direction (or none) with a VAT ledger.
+ *
+ * @param {object} code The VAT code.
+ * @param {string} direction `output` for money in, `input` for money out.
+ * @return {boolean} Bookable.
+ */
+function vatCodeBooksDirection(code, direction) {
+	if (Number(code.rate ?? 0) === 0) {
+		return true
+	}
+	return (
+		(code.direction === direction || code.direction === 'none')
+		&& Boolean(code.ledgerId)
+	)
+}
+
+/**
+ * The ledger tab's choice before the user picks: account, VAT and description.
+ *
+ * @return {object}
+ */
+function ledgerChoice() {
+	return {
+		account: null,
+		vatRate: null,
+		vatAccount: null,
+		vatCodes: [],
+		vatCode: null,
+		description: '',
+	}
+}
+
 export default {
 	name: 'BankLineMatchModal',
 	components: {
@@ -223,10 +279,7 @@ export default {
 			accounts: [],
 			search: '',
 			selected: [],
-			account: null,
-			vatRate: null,
-			vatAccount: null,
-			description: '',
+			...ledgerChoice(),
 			error: '',
 			submitting: false,
 			plans: [],
@@ -310,6 +363,27 @@ export default {
 		},
 
 		/**
+		 * The administration's linked VAT codes for the line's direction: output for money in,
+		 * input for money out. With these on offer the journal generates the VAT line from the code.
+		 *
+		 * @spec openspec/changes/ledger-booking-types/tasks.md#task-8
+		 */
+		vatCodeOptions() {
+			const direction = this.isCredit ? 'output' : 'input'
+			const administrationId = this.line?.administrationId ?? ''
+			return this.vatCodes
+				.filter(
+					(code) =>
+						vatCodeInScope(code, administrationId)
+						&& vatCodeBooksDirection(code, direction),
+				)
+				.map((code) => ({
+					value: code.code,
+					label: `${code.name || code.code} (${Number(code.rate ?? 0)}%)`,
+				}))
+		},
+
+		/**
 		 * The VAT rates on offer.
 		 *
 		 * @spec openspec/specs/bookkeeping-bank-reconciliation/spec.md
@@ -351,6 +425,7 @@ export default {
 			await Promise.all([
 				this.loadInvoices(),
 				this.loadAccounts(),
+				this.loadVatCodes(),
 				this.loadPlans(),
 			])
 		}
@@ -468,6 +543,25 @@ export default {
 		},
 
 		/**
+		 * Read the VAT codes; a failed read leaves the rate choice in place.
+		 *
+		 * @spec openspec/changes/ledger-booking-types/tasks.md#task-8
+		 */
+		async loadVatCodes() {
+			try {
+				const response = await axios.get(
+					generateUrl(
+						`/apps/openregister/api/objects/${REGISTER_SLUG}/VatCode`,
+					),
+					{ params: { _limit: 1000 } },
+				)
+				this.vatCodes = rowsOf(response)
+			} catch {
+				this.vatCodes = []
+			}
+		},
+
+		/**
 		 * Post the selection or the ledger booking and report the answer.
 		 *
 		 * @spec openspec/specs/bookkeeping-bank-reconciliation/spec.md
@@ -544,9 +638,10 @@ export default {
 		},
 
 		/**
-		 * The match request: the selected invoices, or the ledger booking.
+		 * The match request: the selected invoices, or the ledger booking (on a VAT code when one is chosen).
 		 *
 		 * @return {object}
+		 * @spec openspec/changes/ledger-booking-types/tasks.md#task-8
 		 */
 		matchBody() {
 			if (this.tab === 'invoices') {
@@ -555,10 +650,25 @@ export default {
 			return {
 				ledgerAccount: {
 					accountNumber: this.account?.value,
-					vatRate: this.vatRate?.value ?? 0,
-					vatAccountNumber: this.vatAccount?.value ?? '',
+					...this.vatChoice(),
 					description: this.description,
 				},
+			}
+		},
+
+		/**
+		 * The VAT of a ledger booking: the chosen VAT code, else the rate and the VAT account it posts to.
+		 *
+		 * @return {object}
+		 * @spec openspec/changes/ledger-booking-types/tasks.md#task-8
+		 */
+		vatChoice() {
+			if (this.vatCode) {
+				return { vatCode: this.vatCode.value }
+			}
+			return {
+				vatRate: this.vatRate?.value ?? 0,
+				vatAccountNumber: this.vatAccount?.value ?? '',
 			}
 		},
 
