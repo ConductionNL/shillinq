@@ -244,7 +244,7 @@ final class ImportPostingTest extends TestCase {
 		$this->assertNull($result['postingRefs']);
 		$this->assertSame(['posting-refused'], self::codes($result['findings']));
 		$this->assertSame('The account 0500 has no mapping.', $result['findings'][0]['message']);
-		$this->assertSame([], $this->store->setSchema('JournalEntry')->findAll());
+		$this->assertSame([], $this->store->setSchema('JournalEntry')->findAllRows());
 		$this->assertSame([], $this->ran);
 
 	}//end testAnUnmappedAccountRefusesThePostBeforeItWrites()
@@ -286,7 +286,7 @@ final class ImportPostingTest extends TestCase {
 		$this->assertFalse($result['failed']);
 		$this->assertSame(['customer-without-email', 'supplier-not-imported'], self::codes($result['findings']));
 		$this->assertSame('The customer No Mail BV has no email address and was not imported.', $result['findings'][0]['message']);
-		$customers = $this->store->setSchema('CustomerMaster')->findAll();
+		$customers = $this->store->setSchema('CustomerMaster')->findAllRows();
 		$this->assertCount(1, $customers);
 		$this->assertCount(1, $result['postingRefs']['masterIds']);
 		$this->assertSame([$result['postingRefs']['openingJournalId'] . ':postDirect'], $this->ran);
@@ -312,7 +312,7 @@ final class ImportPostingTest extends TestCase {
 		$this->assertFalse($result['failed']);
 		$this->assertSame(['cm-9'], $result['postingRefs']['linkedMasterIds']);
 		$this->assertSame([], $result['postingRefs']['masterIds']);
-		$this->assertCount(1, $this->store->setSchema('CustomerMaster')->findAll());
+		$this->assertCount(1, $this->store->setSchema('CustomerMaster')->findAllRows());
 
 	}//end testACustomerAlreadyThereByEmailIsLinked()
 
@@ -330,8 +330,8 @@ final class ImportPostingTest extends TestCase {
 
 		$this->assertTrue($result['failed']);
 		$this->assertSame('The import was not posted: the period is closed', $result['findings'][0]['message']);
-		$this->assertSame([], $this->store->setSchema('JournalEntry')->findAll());
-		$this->assertSame([], $this->store->setSchema('CustomerMaster')->findAll());
+		$this->assertSame([], $this->store->setSchema('JournalEntry')->findAllRows());
+		$this->assertSame([], $this->store->setSchema('CustomerMaster')->findAllRows());
 
 	}//end testARefusedPostRemovesWhatItWrote()
 
@@ -403,7 +403,7 @@ final class ImportPostingTest extends TestCase {
 		$this->assertNull($result['reversalRefs']['reversingJournalId']);
 		$this->assertSame(['reversal-refused'], self::codes($result['findings']));
 		$this->assertSame('The import was not reversed: the period is closed', $result['findings'][0]['message']);
-		$this->assertCount(1, $this->store->setSchema('JournalEntry')->findAll(), 'only the opening entry remains');
+		$this->assertCount(1, $this->store->setSchema('JournalEntry')->findAllRows(), 'only the opening entry remains');
 
 	}//end testARefusedReversalRemovesItsEntryAndSaysWhy()
 
@@ -420,7 +420,7 @@ final class ImportPostingTest extends TestCase {
 
 		$this->assertSame(['reversal-refused'], self::codes($result['findings']));
 		$this->assertSame('The import was not reversed: its opening entry je-gone cannot be found.', $result['findings'][0]['message']);
-		$this->assertSame([], $this->store->setSchema('JournalEntry')->findAll());
+		$this->assertSame([], $this->store->setSchema('JournalEntry')->findAllRows());
 		$this->assertSame([], $this->ran);
 
 	}//end testAReversalWithoutItsOpeningEntryNamesIt()
@@ -502,8 +502,8 @@ final class ImportPostingTest extends TestCase {
 		$result = $this->posting()->post($batch, $report);
 
 		$this->assertFalse($result['failed']);
-		$customer = $this->store->setSchema('CustomerMaster')->findAll()[0];
-		$entry    = $this->store->setSchema('JournalEntry')->findAll()[0];
+		$customer = $this->store->setSchema('CustomerMaster')->findAllRows()[0];
+		$entry    = $this->store->setSchema('JournalEntry')->findAllRows()[0];
 		$this->assertSame('eboekhouden:adm:relation:1042', $customer['sourceRef']);
 		$this->assertSame('eboekhouden:opening:2026-11-01', $entry['sourceRef']);
 		$this->assertSame(64, strlen($customer['sourceHash']));
@@ -525,8 +525,8 @@ final class ImportPostingTest extends TestCase {
 		$result      = $this->posting()->post($batch, $report);
 
 		$this->assertFalse($result['failed']);
-		$this->assertCount(1, $this->store->setSchema('CustomerMaster')->findAll());
-		$this->assertCount(1, $this->store->setSchema('JournalEntry')->findAll());
+		$this->assertCount(1, $this->store->setSchema('CustomerMaster')->findAllRows());
+		$this->assertCount(1, $this->store->setSchema('JournalEntry')->findAllRows());
 		$this->assertSame([], $this->ran);
 		$this->assertSame([], $result['postingRefs']['masterIds']);
 		$this->assertNull($result['postingRefs']['openingJournalId']);
@@ -544,14 +544,14 @@ final class ImportPostingTest extends TestCase {
 	public function testAnEditedSourceRecordIsReportedNotOverwritten(): void {
 		[$batch, $report] = $this->pulledBatch();
 		$this->assertFalse($this->posting()->post($batch, $report)['failed']);
-		$booked = $this->store->setSchema('JournalEntry')->findAll()[0];
+		$booked = $this->store->setSchema('JournalEntry')->findAllRows()[0];
 
 		[$batch, $report] = $this->pulledBatch(amount: 750.0);
 		$batch['id'] = 'batch-2';
 		$result      = $this->posting()->post($batch, $report);
 
 		$this->assertFalse($result['failed']);
-		$entries = $this->store->setSchema('JournalEntry')->findAll();
+		$entries = $this->store->setSchema('JournalEntry')->findAllRows();
 		$this->assertCount(1, $entries);
 		$this->assertSame($booked, $entries[0]);
 		$this->assertSame(
@@ -603,9 +603,9 @@ final class ImportPostingTest extends TestCase {
 
 		$this->posting()->post($batch, $report);
 
-		$customer = $this->store->setSchema('CustomerMaster')->findAll()[0];
+		$customer = $this->store->setSchema('CustomerMaster')->findAllRows()[0];
 		$this->assertArrayNotHasKey('sourceRef', $customer);
-		$this->assertArrayNotHasKey('sourceRef', $this->store->setSchema('JournalEntry')->findAll()[0]);
+		$this->assertArrayNotHasKey('sourceRef', $this->store->setSchema('JournalEntry')->findAllRows()[0]);
 
 	}//end testAFileImportIsNotStamped()
 
@@ -670,7 +670,7 @@ final class ImportPostingTest extends TestCase {
 		$result = $this->posting()->post($batch, $report);
 
 		$this->assertFalse($result['failed']);
-		$entries = $this->store->setSchema('JournalEntry')->findAll();
+		$entries = $this->store->setSchema('JournalEntry')->findAllRows();
 		$this->assertCount(1, $entries);
 		$this->assertSame('src:adm:mutation:42', $entries[0]['sourceRef']);
 		$this->assertSame(['8000', '1510', '1300'], array_column($entries[0]['lines'], 'accountNumber'));
@@ -692,7 +692,7 @@ final class ImportPostingTest extends TestCase {
 		$batch['id'] = 'batch-2';
 		$result      = $this->posting()->post($batch, $report);
 
-		$this->assertCount(1, $this->store->setSchema('JournalEntry')->findAll());
+		$this->assertCount(1, $this->store->setSchema('JournalEntry')->findAllRows());
 		$this->assertSame([], $result['postingRefs']['bookingJournalIds']);
 		$this->assertSame(['already-booked'], self::codes($result['findings']));
 
@@ -709,7 +709,7 @@ final class ImportPostingTest extends TestCase {
 
 		$result = $this->posting()->post($batch, $report);
 
-		$this->assertSame([], $this->store->setSchema('JournalEntry')->findAll());
+		$this->assertSame([], $this->store->setSchema('JournalEntry')->findAllRows());
 		$this->assertSame([], $result['postingRefs']['bookingJournalIds']);
 
 	}//end testTransactionsOutOfScopeBookNothing()
@@ -728,7 +728,7 @@ final class ImportPostingTest extends TestCase {
 
 		$this->assertSame([], $result['findings']);
 		$this->assertCount(1, $result['reversalRefs']['reversingBookingIds']);
-		$entries   = array_column($this->store->setSchema('JournalEntry')->findAll(), null, 'id');
+		$entries   = array_column($this->store->setSchema('JournalEntry')->findAllRows(), null, 'id');
 		$reversing = $entries[$result['reversalRefs']['reversingBookingIds'][0]];
 		$this->assertSame(['debit', 'debit', 'credit'], array_column($reversing['lines'], 'side'));
 		$this->assertStringStartsWith('IMP-R-', $reversing['journalNumber']);

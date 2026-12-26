@@ -167,7 +167,7 @@ class PeriodCloseLeaseDisclosureTest extends TestCase {
 	 * @return list<array<string,mixed>>
 	 */
 	private function tables(): array {
-		return array_values(array_map(static fn ($row): array => (array)$row, $this->store->setSchema('LeaseDisclosureTable')->findAll()));
+		return array_values(array_map(static fn ($row): array => (array)$row, $this->store->setSchema('LeaseDisclosureTable')->findAllRows()));
 	}//end tables()
 
 	/**
@@ -227,7 +227,7 @@ class PeriodCloseLeaseDisclosureTest extends TestCase {
 		$closed = $this->periodClose(disclosures: $disclosures, logger: $logger)->closePeriod('2026', 'adm-1', 'alice');
 
 		$this->assertSame('closed', $closed['state']);
-		$this->assertSame('closed', $this->store->setSchema('FiscalPeriod')->findAll()[0]['state']);
+		$this->assertSame('closed', $this->store->setSchema('FiscalPeriod')->findAllRows()[0]['state']);
 	}//end testAFailedDisclosureIsLoggedAndTheCloseStands()
 
 	/**
