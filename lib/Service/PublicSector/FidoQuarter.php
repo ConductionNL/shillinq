@@ -37,7 +37,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Shillinq\Kernel\Contracts\FidoQuarterInterface;
-use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Support\ReadsFoundRows;
 use OCP\IAppConfig;
 use OCA\Shillinq\Support\Cents;
 
@@ -47,6 +47,8 @@ use OCA\Shillinq\Support\Cents;
  * @spec openspec/changes/archive/2026-11-24-public-sector-quarterly-returns/specs/bookkeeping-wet-fido-treasury/spec.md
  */
 class FidoQuarter implements FidoQuarterInterface {
+
+	use ReadsFoundRows;
 
 	/**
 	 * Loan states that count as outstanding debt.
@@ -455,29 +457,6 @@ class FidoQuarter implements FidoQuarterInterface {
 	}//end first()
 
 	/**
-	 * Rows of a schema as arrays.
-	 *
-	 * @param string              $schema  The schema slug.
-	 * @param array<string,mixed> $filters The filters.
-	 *
-	 * @return list<array<string,mixed>>
-	 */
-	private function rows(string $schema, array $filters): array {
-		$found = $this->objectService->setRegister($this->register())->setSchema($schema)->findAll(['filters' => $filters]);
-		$rows = [];
-		foreach ($found as $row) {
-			if (is_array($row) === false) {
-				$row = $row->jsonSerialize();
-			}
-
-			$rows[] = $row;
-		}
-
-		return $rows;
-
-	}//end rows()
-
-	/**
 	 * Save a record back under its own id.
 	 *
 	 * @param string              $schema The schema slug.
@@ -522,14 +501,4 @@ class FidoQuarter implements FidoQuarterInterface {
 		return ((float)$cents / 100);
 
 	}//end euros()
-
-	/**
-	 * The configured register slug.
-	 *
-	 * @return string
-	 */
-	private function register(): string {
-		return RegisterSlug::fromConfig(config: $this->appConfig);
-
-	}//end register()
 }//end class

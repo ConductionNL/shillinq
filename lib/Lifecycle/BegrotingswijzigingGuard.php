@@ -34,7 +34,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Lifecycle;
 
-use OCA\Shillinq\Kernel\AppIdentity;
+use OCA\Shillinq\Support\RegisterSlug;
 use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
@@ -112,10 +112,7 @@ class BegrotingswijzigingGuard {
 			return null;
 		}
 
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', 'shillinq');
-		if ($register === '') {
-			$register = 'shillinq';
-		}
+		$register = RegisterSlug::fromConfig(config: $this->appConfig);
 
 		$rows = ObjectRows::all(rows: $this->objectService
 			->setRegister($register)

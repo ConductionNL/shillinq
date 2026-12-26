@@ -43,6 +43,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\Shillinq\Support\RegisterSlug;
 
 /**
  * The runner and the guards over an in-memory register.
@@ -78,6 +79,7 @@ use RuntimeException;
 #[UsesClass(\OCA\Shillinq\Standards\Checks\VatChargeAndRateChecks::class)]
 #[UsesClass(\OCA\Shillinq\Standards\Checks\VatReturnChecks::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Shillinq\Standards\Checks\RemainingVatReturnFilingChecks::class)]
+#[UsesClass(RegisterSlug::class)]
 final class CbcrCheckRunnerTest extends TestCase {
 	/**
 	 * The in-memory register.

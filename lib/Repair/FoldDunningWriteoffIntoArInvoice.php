@@ -493,22 +493,18 @@ class FoldDunningWriteoffIntoArInvoice implements IRepairStep {
 	private function deriveWriteOffReason(string $declaration): string {
 		$haystack = mb_strtolower($declaration);
 
-		if (str_contains($haystack, 'faillissement') === true) {
-			return 'Faillissement';
-		}
+		$keywords = [
+			'Faillissement'   => ['faillissement'],
+			'Schuldsanering'  => ['schuldsanering', 'wsnp'],
+			'1jaar-onbetaald' => ['1jaar', '1 jaar', 'jaar onbetaald', 'een jaar'],
+		];
 
-		if (str_contains($haystack, 'schuldsanering') === true
-			|| str_contains($haystack, 'wsnp') === true
-		) {
-			return 'Schuldsanering';
-		}
-
-		if (str_contains($haystack, '1jaar') === true
-			|| str_contains($haystack, '1 jaar') === true
-			|| str_contains($haystack, 'jaar onbetaald') === true
-			|| str_contains($haystack, 'een jaar') === true
-		) {
-			return '1jaar-onbetaald';
+		foreach ($keywords as $reason => $needles) {
+			foreach ($needles as $needle) {
+				if (str_contains($haystack, $needle) === true) {
+					return $reason;
+				}
+			}
 		}
 
 		return 'other';

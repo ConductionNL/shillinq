@@ -193,6 +193,20 @@ final class ServiceRegistrar {
 
 		$context->registerServiceAlias(SmsProviderAdapterInterface::class, LogSmsProviderAdapter::class);
 
+		$this->registerAdapterPorts(context: $context);
+		$this->registerFilingAdapterPorts(context: $context);
+		$this->registerPortalAndTreasuryPorts(context: $context);
+		$this->registerReportingAndRulePorts(context: $context);
+	}//end register()
+
+	/**
+	 * Bind the external-API adapter ports to their dormant default adapters.
+	 *
+	 * @param IRegistrationContext $context The registration context
+	 *
+	 * @return void
+	 */
+	private function registerAdapterPorts(IRegistrationContext $context): void {
 		// External-API adapter ports — every binding below is dormant by
 		// default (log-only), so the regulatory-filing lifecycles can
 		// advance into `submitted` without contacting an external party.
@@ -232,6 +246,16 @@ final class ServiceRegistrar {
 		// answers "unavailable", never zero hours.
 		$context->registerServiceAlias(BillableHoursSource::class, HumaniqBillableHours::class);
 
+	}//end registerAdapterPorts()
+
+	/**
+	 * Bind the payroll, grant, tax and registry filing ports.
+	 *
+	 * @param IRegistrationContext $context The registration context
+	 *
+	 * @return void
+	 */
+	private function registerFilingAdapterPorts(IRegistrationContext $context): void {
 		$context->registerServiceAlias(SalarisbureauAdapterInterface::class, LogSalarisbureauAdapter::class);
 
 		$context->registerServiceAlias(RvOAanvraagAdapterInterface::class, LogRvOAanvraagAdapter::class);
@@ -259,7 +283,16 @@ final class ServiceRegistrar {
 		// event. Without integriq, an unanswered command, a refusal or a
 		// log-provider source the adapter answers dormant with the reason.
 		$context->registerServiceAlias(MolliePaymentAdapterInterface::class, IntegriqPaymentAdapter::class);
+	}//end registerFilingAdapterPorts()
 
+	/**
+	 * Bind the portal-payment, bank, reporting and treasury ports.
+	 *
+	 * @param IRegistrationContext $context The registration context
+	 *
+	 * @return void
+	 */
+	private function registerPortalAndTreasuryPorts(IRegistrationContext $context): void {
 		// Portal-payment-initiation REQ-SPPI-001 — the payment-provider port
 		// the subject-initiated pay-now flow drives. Sits one layer ABOVE
 		// MolliePaymentAdapterInterface (wired immediately above): the
@@ -290,6 +323,16 @@ final class ServiceRegistrar {
 		// projects the Mollie state onto the DepositPayment lifecycle.
 		$context->registerServiceAlias(DepositPaymentAdapterInterface::class, LogDepositPaymentAdapter::class);
 
+	}//end registerPortalAndTreasuryPorts()
+
+	/**
+	 * Bind the CSRD, rule engine, treasury and known-cost ports.
+	 *
+	 * @param IRegistrationContext $context The registration context
+	 *
+	 * @return void
+	 */
+	private function registerReportingAndRulePorts(IRegistrationContext $context): void {
 		// Bookkeeping-csrd-esrs Tasks 30/31/32 — EFRAG ESRS XBRL taxonomy
 		// mapping + mandatory-data-point validation + iXBRL instance build.
 		// Per ADR-022 the XBRL pipeline itself lives in
@@ -348,7 +391,7 @@ final class ServiceRegistrar {
 			KnownCostScheduleExpanderInterface::class,
 			KnownCostScheduleExpander::class
 		);
-	}//end register()
+	}//end registerReportingAndRulePorts()
 
 	/**
 	 * Bind the purchase order dispatch ports (REQ-PODR-001/002).
