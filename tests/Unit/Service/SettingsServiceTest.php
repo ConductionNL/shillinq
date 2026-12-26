@@ -315,6 +315,48 @@ class SettingsServiceTest extends TestCase {
 	}//end testTheDefaultPaymentTermIsStoredAsWholeDaysOrRefused()
 
 	/**
+	 * The reporting year is stored as four digits, or empty for the current
+	 * calendar year; anything else is refused and nothing is written.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/reporting-year-from-config/specs/iv3-export/spec.md
+	 */
+	public function testTheReportingYearIsStoredAsFourDigitsOrRefused(): void {
+		$this->appManager->method('isInstalled')->willReturn(true);
+		$this->appManager->method('isEnabledForUser')->willReturn(true);
+		$stored = [];
+		$this->appConfig->method('setValueString')->willReturnCallback(
+			static function (string $app, string $key, string $value) use (&$stored): bool {
+				$stored[$key] = $value;
+				return true;
+			}
+		);
+		$this->appConfig->method('getValueString')->willReturnCallback(
+			static function (string $app, string $key, string $default = '') use (&$stored): string {
+				return ($stored[$key] ?? $default);
+			}
+		);
+
+		foreach ([['2026', '2026'], [2025, '2025'], ['', '']] as [$sent, $expected]) {
+			$settings = $this->service->updateSettings(data: [SettingsService::FISCAL_YEAR_KEY => $sent]);
+			self::assertSame(expected: $expected, actual: $stored[SettingsService::FISCAL_YEAR_KEY]);
+			self::assertSame(expected: $expected, actual: $settings[SettingsService::FISCAL_YEAR_KEY]);
+		}
+
+		foreach (['abc', '26', '20266', '2026-27'] as $refused) {
+			try {
+				$this->service->updateSettings(data: [SettingsService::FISCAL_YEAR_KEY => $refused, 'register' => 'other']);
+				self::fail(message: 'stored a reporting year of ' . $refused);
+			} catch (\InvalidArgumentException $e) {
+				self::assertStringContainsString(needle: 'four digits', haystack: $e->getMessage());
+			}
+		}
+
+		self::assertArrayNotHasKey(key: 'register', array: $stored, message: 'a refused save must write nothing at all');
+	}//end testTheReportingYearIsStoredAsFourDigitsOrRefused()
+
+	/**
 	 * The reminder days are stored largest first; a list that is not whole
 	 * days from 1 to 366 is refused and nothing is written.
 	 *
