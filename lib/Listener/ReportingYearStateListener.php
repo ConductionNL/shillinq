@@ -65,14 +65,11 @@ class ReportingYearStateListener implements IEventListener {
 	 * @spec openspec/changes/reporting-year-from-config/specs/iv3-export/spec.md
 	 */
 	public function handle(Event $event): void {
-		if (($event instanceof BeforeTemplateRenderedEvent) === false
-			|| $event->isLoggedIn() === false
-			|| $event->getResponse()->getApp() !== AppIdentity::APP_ID
-		) {
-			return;
+		$page = ($event instanceof BeforeTemplateRenderedEvent) ? $event : null;
+		$own  = $page?->isLoggedIn() === true && $page->getResponse()->getApp() === AppIdentity::APP_ID;
+		if ($own === true) {
+			$this->initialState->provideLazyInitialState('config', fn (): array => $this->config());
 		}
-
-		$this->initialState->provideLazyInitialState('config', fn (): array => $this->config());
 	}//end handle()
 
 	/**
