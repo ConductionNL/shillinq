@@ -21,7 +21,7 @@
       "VatReturn": {
         "slug": "VatReturn",
         "icon": "FileDocumentOutline",
-        "version": "0.1.0",
+        "version": "0.2.0",
         "title": "BTW-aangifte",
         "description": "Periodic VAT return (BTW-aangifte) per administration and period. Tracks the draft → submitted → accepted → corrected lifecycle, aggregates GL postings by VAT rate into rubrieken, and submits via the digipoort-sbr OpenConnector source. ADR-022 audit/approval, ADR-031 declarative lifecycle.",
         "x-schema-org": "schema:GovernmentService",
@@ -76,6 +76,7 @@
             "type": "string",
             "enum": [
               "draft",
+              "approved",
               "submitted",
               "accepted",
               "corrected"
@@ -101,6 +102,28 @@
             "nullable": true,
             "description": "Operator-configurable liability above which submission needs approval.",
             "title": "Approval Threshold"
+          },
+          "approvedBy": {
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "description": "User who approved the return. Written by the server on approval.",
+            "title": "Approved by"
+          },
+          "approvedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "readOnly": true,
+            "description": "When the return was approved. Written by the server on approval.",
+            "title": "Approved at"
+          },
+          "approvedAmount": {
+            "type": "number",
+            "nullable": true,
+            "readOnly": true,
+            "description": "The amount as approved. Written by the server on approval; submission is refused when amount no longer equals it.",
+            "title": "Approved amount"
           },
           "submittedAt": {
             "type": "string",
@@ -142,6 +165,10 @@
               "label": "Concept",
               "description": "Return is being prepared; rubrieken aggregated from GL."
             },
+            "approved": {
+              "label": "Goedgekeurd",
+              "description": "A controller approved the return for its current amount; it is submitted from here when it is above approvalThreshold."
+            },
             "submitted": {
               "label": "Ingediend",
               "description": "Submitted to the Belastingdienst via Digipoort/SBR. Awaiting acknowledgement."
@@ -160,7 +187,25 @@
               "from": "draft",
               "to": "submitted",
               "label": "Indienen via Digipoort",
-              "description": "Operator submits the return; requires approval above approvalThreshold.",
+              "description": "Operator submits the return. At or below approvalThreshold, or without one, from draft; above it only after approval (submitApproved).",
+              "requires": "OCA\\Shillinq\\Guard\\VatSubmissionGuard::requireApproval"
+            },
+            "approve": {
+              "from": "draft",
+              "to": "approved",
+              "label": "Goedkeuren",
+              "description": "A controller approves the return for its current amount. The server records approvedBy, approvedAt and approvedAmount (submission-approval-evidence D2).",
+              "authorization": [
+                {
+                  "role": "controller"
+                }
+              ]
+            },
+            "submitApproved": {
+              "from": "approved",
+              "to": "submitted",
+              "label": "Indienen via Digipoort",
+              "description": "Operator submits an approved return; refused when amount no longer equals approvedAmount.",
               "requires": "OCA\\Shillinq\\Guard\\VatSubmissionGuard::requireApproval"
             },
             "accept": {
@@ -791,7 +836,7 @@
       "BcfClaim": {
         "slug": "BcfClaim",
         "icon": "CashRefund",
-        "version": "0.1.0",
+        "version": "0.2.0",
         "title": "BCF-claim",
         "description": "BTW-Compensatiefonds claim per quarter for municipalities. Aggregates compensable VAT across BbvAccountMapping entries, tracks draft → submitted → accepted → settled lifecycle, and submits via the digikoppeling-bcf OpenConnector source.",
         "x-schema-org": "schema:GovernmentService",
@@ -833,6 +878,7 @@
             "type": "string",
             "enum": [
               "draft",
+              "approved",
               "submitted",
               "accepted",
               "settled"
@@ -858,6 +904,28 @@
             "nullable": true,
             "description": "Operator-configurable amount above which submission needs approval.",
             "title": "Approval Threshold"
+          },
+          "approvedBy": {
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "description": "User who approved the claim. Written by the server on approval.",
+            "title": "Approved by"
+          },
+          "approvedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "readOnly": true,
+            "description": "When the claim was approved. Written by the server on approval.",
+            "title": "Approved at"
+          },
+          "approvedAmount": {
+            "type": "number",
+            "nullable": true,
+            "readOnly": true,
+            "description": "The totalClaimAmount as approved. Written by the server on approval; submission is refused when totalClaimAmount no longer equals it.",
+            "title": "Approved amount"
           },
           "claimDate": {
             "type": "string",
@@ -906,6 +974,10 @@
               "label": "Concept",
               "description": "Claim being prepared; totalClaimAmount aggregated from compensable accounts."
             },
+            "approved": {
+              "label": "Goedgekeurd",
+              "description": "A controller approved the claim for its current totalClaimAmount; it is submitted from here when it is above approvalThreshold."
+            },
             "submitted": {
               "label": "Ingediend",
               "description": "Submitted to the Compensatiefonds via DigiKoppeling."
@@ -924,7 +996,25 @@
               "from": "draft",
               "to": "submitted",
               "label": "Indienen via DigiKoppeling",
-              "description": "Operator submits the claim; requires approval above approvalThreshold.",
+              "description": "Operator submits the claim. At or below approvalThreshold, or without one, from draft; above it only after approval (submitApproved).",
+              "requires": "OCA\\Shillinq\\Guard\\BcfSubmissionGuard::requireApproval"
+            },
+            "approve": {
+              "from": "draft",
+              "to": "approved",
+              "label": "Goedkeuren",
+              "description": "A controller approves the claim for its current totalClaimAmount. The server records approvedBy, approvedAt and approvedAmount (submission-approval-evidence D2).",
+              "authorization": [
+                {
+                  "role": "controller"
+                }
+              ]
+            },
+            "submitApproved": {
+              "from": "approved",
+              "to": "submitted",
+              "label": "Indienen via DigiKoppeling",
+              "description": "Operator submits an approved claim; refused when totalClaimAmount no longer equals approvedAmount.",
               "requires": "OCA\\Shillinq\\Guard\\BcfSubmissionGuard::requireApproval"
             },
             "accept": {
