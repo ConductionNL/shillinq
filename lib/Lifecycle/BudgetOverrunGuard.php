@@ -140,7 +140,7 @@ class BudgetOverrunGuard {
 	 */
 	private function authorizedExpenses(BudgetPostCheck $check): float {
 		$basis = $this->toRows(
-			rows: $this->objectService->setRegister($check->register)->setSchema('Taakveld')
+			rows: $this->objectService->setRegister($check->register)->setSchema('BudgetTaakveld')
 				->findAll(['filters' => ['budgetId' => $check->budgetId]])
 		);
 		$wijzigingen = $this->toRows(

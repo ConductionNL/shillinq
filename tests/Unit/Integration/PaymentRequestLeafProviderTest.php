@@ -289,7 +289,7 @@ final class PaymentRequestLeafProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/receivables-payment-links/tasks.md#task-3.3
+	 * @spec openspec/changes/archive/2026-12-26-receivables-payment-links/tasks.md#task-3.3
 	 */
 	public function testListSaysWhetherOnlinePaymentIsLive(): void {
 		$stored = [$this->storedRequest('pr-1', 'zaak-7')];
@@ -310,7 +310,7 @@ final class PaymentRequestLeafProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/receivables-payment-links/tasks.md#task-1.3
+	 * @spec openspec/changes/archive/2026-12-26-receivables-payment-links/tasks.md#task-1.3
 	 */
 	public function testARaisedRequestStoresItsCheckoutLink(): void {
 		foreach ([false, true] as $dormant) {

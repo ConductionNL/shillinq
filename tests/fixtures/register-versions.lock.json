@@ -351,7 +351,11 @@
         },
         {
             "appVersion": "0.6.0-beta.12",
-            "versionsSha256": "06185d874854102df21c855a46714f656fd4825e1a020ab5f2bede5d22c8a073"
+            "versionsSha256": "3b2d1a4738194e11a135a4065d0fcb0231858845e0e75f183f4d75b558889238"
+        },
+        {
+            "appVersion": "0.6.0-beta.13",
+            "versionsSha256": "6f0c74ab32573f1903a7536b1148d5529103879a5c471208ca5ed19f6e7a4674"
         }
     ],
     "versions": {
@@ -430,8 +434,10 @@
         "schema:BudgetBBVMapping": "0.3.0",
         "schema:BudgetLine": "0.1.0",
         "schema:BudgetLineDerivation": "0.1.0",
+        "schema:BudgetProgramma": "0.2.0",
         "schema:BudgetScenario": "0.1.0",
         "schema:BudgetScenarioModifier": "0.1.0",
+        "schema:BudgetTaakveld": "0.2.0",
         "schema:CBSLine": "0.1.0",
         "schema:CBSSubmission": "0.1.0",
         "schema:Calendar": "0.1.0",
