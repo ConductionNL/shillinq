@@ -201,8 +201,8 @@ class SoftCloseExecutor implements SoftCloseExecutorInterface {
 			'accruals' => fn (array $report): array => $this->accrualStep(run: $run, report: $report),
 			'deferral-releases' => fn (array $report): array => $this->deferralStep(run: $run, report: $report),
 			'fx-revaluation' => fn (array $report): array => $this->fxRevaluationStep(run: $run, report: $report),
-			'revenue-cutoff' => fn (array $report): array => $this->revenueCutoffStep(run: $run, report: $report),
-			'lease-postings' => fn (array $report): array => $this->leaseStep(run: $run, report: $report),
+			'revenue-cutoff' => fn (array $report): array => $this->revenueCutoffStep(report: $report),
+			'lease-postings' => fn (array $report): array => $this->leaseStep(report: $report),
 			'intercompany-matching' => fn (array $report): array => $this->intercompanyStep(run: $run, report: $report),
 			'trial-balance' => fn (array $report): array => $this->trialBalanceStep(run: $run, report: $report),
 			'mark-soft-closed' => fn (array $report): array => $this->markSoftClosedStep(run: $run, report: $report),
@@ -270,12 +270,11 @@ class SoftCloseExecutor implements SoftCloseExecutorInterface {
 	/**
 	 * Step 3: delegate to IFRS 15 for revenue cut-off.
 	 *
-	 * @param SoftCloseRun $run The run.
 	 * @param array<string,mixed> $report The report so far.
 	 *
 	 * @return array<string,mixed>
 	 */
-	private function revenueCutoffStep(SoftCloseRun $run, array $report): array {
+	private function revenueCutoffStep(array $report): array {
 		$reason = 'no revenue recognition service';
 		if ($this->container->has(RevenueRecognitionService::class) === true) {
 			$reason = 'the revenue recognition service only computes recognition and has no cut-off posting method';
@@ -288,12 +287,11 @@ class SoftCloseExecutor implements SoftCloseExecutorInterface {
 	 * Step 4: lease postings. No lease posting service exists yet (IFRS 16 is a feature of its own),
 	 * so the step is reported as skipped rather than counted as done.
 	 *
-	 * @param SoftCloseRun $run The run.
 	 * @param array<string,mixed> $report The report so far.
 	 *
 	 * @return array<string,mixed>
 	 */
-	private function leaseStep(SoftCloseRun $run, array $report): array {
+	private function leaseStep(array $report): array {
 		return $this->skipped(report: $report, step: 'lease-postings', reason: 'no lease posting service');
 	}//end leaseStep()
 
@@ -622,7 +620,6 @@ class SoftCloseExecutor implements SoftCloseExecutorInterface {
 	 * @return int The posting count returned by the treasury delegate.
 	 */
 	private function delegateFxRevaluation(string $administrationId, string $periodId): int {
-		/** @var FxRevaluationService $delegate */
 		$delegate = $this->container->get(FxRevaluationService::class);
 		$result   = $delegate->reval(administrationId: $administrationId, periodId: $periodId);
 		return (int)($result['postingCount'] ?? 0);
@@ -724,7 +721,6 @@ class SoftCloseExecutor implements SoftCloseExecutorInterface {
 	 * @return bool True only when the service returned a trial balance.
 	 */
 	private function generateTrialBalance(string $administrationId, string $periodId): bool {
-		/** @var TrialBalanceService $delegate */
 		$delegate     = $this->container->get(TrialBalanceService::class);
 		$trialBalance = $delegate->compute(administrationId: $administrationId, periodId: $periodId);
 
