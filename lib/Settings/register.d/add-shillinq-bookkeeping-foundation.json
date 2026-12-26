@@ -318,7 +318,7 @@
                 {
                   "trigger": "x-openregister-lifecycle-action",
                   "action": "OCA\\Shillinq\\Lifecycle\\Action\\MaterialiseGlTransactionAction",
-                  "description": "Materialise exactly one balanced GLTransaction (with GLLine children derived 1:1 from `lines`) and set glTransactionId. Declarative outcome / design D3: no PHP orchestration.",
+                  "description": "Book the entry through the booking journal (booking: journal) as a type 7 memorial: materialise exactly one balanced GLTransaction (with GLLine children derived 1:1 from `lines`, each on its own ledger and side) and set glTransactionId. An entry whose debits and credits differ, or a line whose account number no ledger account carries, is refused. Declarative outcome / design D3: no PHP orchestration.",
                   "actionParameters": {
                     "sourceSchema": "JournalEntry",
                     "register": "shillinq",
@@ -326,7 +326,8 @@
                     "linesSchema": "GLLine",
                     "keepBalanced": true,
                     "backReferenceField": "journalEntryId",
-                    "idempotencyKey": "journalNumber"
+                    "idempotencyKey": "journalNumber",
+                    "booking": "journal"
                   }
                 }
               ]

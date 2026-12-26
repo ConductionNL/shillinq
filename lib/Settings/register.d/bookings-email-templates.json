@@ -16,14 +16,6 @@
         "description": "Branded email template dispatched immediately on booking confirmation. Carries subject and body fields with {{variables}} substituted at dispatch time by OR's notification engine, plain-text fallback for non-HTML clients, branding fields (logo URI, accent colour, footer) for per-template customization, and a draft → published → archived lifecycle. Variable substitution, subject length, and body size validation are declarative calculations (ADR-031); dispatch is consumed from OR's notification engine on booking.confirmed (ADR-022).",
         "x-schema-org": "schema:EmailMessage",
         "type": "object",
-        "required": [
-          "name",
-          "status",
-          "subjectLine",
-          "htmlBody",
-          "plainTextBody",
-          "locale"
-        ],
         "properties": {
           "name": {
             "type": "string",
@@ -220,15 +212,6 @@
         "description": "Branded email template dispatched a configurable number of hours before booking start. Carries hoursBeforeBooking timing, subject/body with {{variables}}, plain-text fallback, branding, and the same draft → published → archived lifecycle as the confirmation template. Multiple reminder templates can coexist (e.g. 24h and 2h): the notification engine schedules one dispatch per published reminder per booking.",
         "x-schema-org": "schema:EmailMessage",
         "type": "object",
-        "required": [
-          "name",
-          "status",
-          "locale",
-          "hoursBeforeBooking",
-          "subjectLine",
-          "htmlBody",
-          "plainTextBody"
-        ],
         "properties": {
           "name": {
             "type": "string",
@@ -428,14 +411,6 @@
         "description": "Branded email template dispatched when a booking is cancelled. Carries the standard subject/body/branding fields plus a cancellationReasonRequired flag that exposes {{cancellationReason}} as an available template variable; otherwise identical to the confirmation template shape. Lifecycle is draft → published → archived.",
         "x-schema-org": "schema:EmailMessage",
         "type": "object",
-        "required": [
-          "name",
-          "status",
-          "locale",
-          "subjectLine",
-          "htmlBody",
-          "plainTextBody"
-        ],
         "properties": {
           "name": {
             "type": "string",
