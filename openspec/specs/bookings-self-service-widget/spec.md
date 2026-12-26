@@ -40,6 +40,8 @@ All endpoints MUST require authentication via `Authorization: Bearer {api_key}` 
 - **THEN** the response MUST be HTTP 401 Unauthorized with error `{error: "Invalid or missing API key"}`
 
 #### Scenario: Rate-limit exceeded
+@e2e exclude covered by tests/Unit/Service/WidgetAuthServiceTest.php::testRateLimitAllowsAndBlocks (phpunit)
+@e2e exclude covered by tests/Unit/Controller/WidgetApiControllerTest.php::testServicesReturns429WhenRateLimited (phpunit)
 
 - **GIVEN** business "salon-001" has made 100 requests in the current minute
 - **WHEN** the 101st request arrives

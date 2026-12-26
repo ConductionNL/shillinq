@@ -218,6 +218,27 @@ final class PurchaseInvoiceBookingTest extends TestCase {
 	}
 
 	/**
+	 * A reverse-charge code a bookkeeper has not linked yet refuses the post, naming the code (task 8.4b2).
+	 *
+	 * @return void
+	 */
+	public function testAnUnlinkedReverseChargeCodeIsNamedInTheRefusal(): void {
+		$codes   = self::CODES;
+		$pending = ['eu-services' => ['tariffCode' => 'reverse-charge-purchase', 'direction' => 'input']];
+		unset($codes['eu-services']);
+		$ledgers = new AccountLedgers([['id' => 'led-ap', 'accountNumber' => '1600'], ['id' => 'led-office', 'accountNumber' => '4100']]);
+		$objects = new InMemoryObjectServiceStub(['VatTariff' => self::TARIFFS], findAllRendersEntities: true);
+		$context = new BookingContext($codes, ['ledgers' => $ledgers, 'accounts' => ['payables' => '1600']], $pending);
+		$builder = new PurchaseInvoiceBooking(new VatLineStamper(objectService: $objects, register: 'shillinq'), $context);
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage(
+			'No linked VAT code applies tariff "reverse-charge-purchase" for input: VAT code eu-services is not linked to a VAT ledger yet.'
+		);
+		$builder->booking(['lines' => [['amount' => 200, 'accountNumber' => '4100', 'taxCode' => 'reverse-charge-purchase', 'vatRate' => 21]]], 'ap-9');
+	}
+
+	/**
 	 * A line whose account no ledger carries is refused.
 	 *
 	 * @return void
