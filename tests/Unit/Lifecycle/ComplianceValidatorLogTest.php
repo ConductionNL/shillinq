@@ -115,8 +115,10 @@ final class ComplianceValidatorLogTest extends TestCase {
 			[
 				['info', 'ComplianceValidator: rule failed', ['accountId' => 'acc-1', 'ruleNumber' => 'R1', 'ruleType' => 'iban-format', 'severity' => 'warning']],
 				['info', 'ComplianceValidator: rule failed', ['accountId' => 'acc-1', 'ruleNumber' => 'R2', 'ruleType' => 'approval-required', 'severity' => 'blocking']],
+				['warning', 'ComplianceValidator: rule type has no check yet — the rule fails (fail-closed, NOT a pass)', ['accountId' => 'acc-1', 'ruleNumber' => 'unknown', 'ruleType' => 'transaction-limit']],
+				['info', 'ComplianceValidator: rule failed', ['accountId' => 'acc-1', 'ruleNumber' => 'unknown', 'ruleType' => 'transaction-limit', 'severity' => 'blocking']],
 				['info', 'ComplianceValidator: rule failed', ['accountId' => 'acc-1', 'ruleNumber' => 'R4', 'ruleType' => 'iban-format', 'severity' => 'blocking']],
-				['warning', 'ComplianceValidator: blocking rules failed — denying transition', ['accountId' => 'acc-1', 'failedRules' => ['R2', 'R4']]],
+				['warning', 'ComplianceValidator: blocking rules failed — denying transition', ['accountId' => 'acc-1', 'failedRules' => ['R2', 'unknown', 'R4']]],
 			],
 			$this->logs
 		);
