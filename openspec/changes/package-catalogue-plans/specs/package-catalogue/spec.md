@@ -9,10 +9,14 @@ Shillinq SHALL answer the portal's public index with one item of type `plans` fo
 - WHEN the portal asks shillinq for its public index
 - THEN it answers two items of type `plans`, one of kind plan labelled Gemeente with cents 300 and yearlyCents 3240, one of kind option labelled Extra opslag with cents 8000
 
+@e2e exclude a provider answer to portaliq with no screen of its own, covered by tests/Unit/Portal/PublicPlansTest.php::testPackageAndOptionAreServedAsPlans (phpunit)
+
 #### Scenario: A product that is not public stays out
 - GIVEN a product without the public catalogue flag, or one whose validity has ended
 - WHEN the portal asks for the public index
 - THEN that product is not in the answer
+
+@e2e exclude a provider answer to portaliq with no screen of its own, covered by tests/Unit/Portal/PublicPlansTest.php::testProductThatIsNotPublicOrNotValidStaysOut (phpunit)
 
 ### Requirement: The plans kind is declared (REQ-PCP-002)
 
@@ -23,6 +27,8 @@ Shillinq SHALL declare the public index kind `plans` with a label and the column
 - WHEN the portal asks for the public index kinds
 - THEN `plans` is declared with its label and its columns
 
+@e2e exclude a provider answer to portaliq with no screen of its own, covered by tests/Unit/Portal/PublicPlansTest.php::testKindIsDeclared (phpunit)
+
 ### Requirement: An unreadable catalogue answers nothing (REQ-PCP-003)
 
 When the catalogue products cannot be read, shillinq SHALL answer an empty public index and log the reason, and SHALL NOT answer a made-up price.
@@ -31,3 +37,5 @@ When the catalogue products cannot be read, shillinq SHALL answer an empty publi
 - GIVEN the product register cannot be read
 - WHEN the portal asks for the public index
 - THEN shillinq answers an empty list and logs why
+
+@e2e exclude a provider answer to portaliq with no screen of its own, covered by tests/Unit/Portal/CatalogueProductsTest.php::testUnreadableCatalogueAnswersNothingAndLogsWhy (phpunit)
