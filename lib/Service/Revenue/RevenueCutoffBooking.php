@@ -103,32 +103,35 @@ class RevenueCutoffBooking {
 			return 0;
 		}
 
-		$posted = 0;
-		$serial = count($entries);
+		$postings = self::postings(live: $live, cutoff: $cutoff);
+		foreach ($postings as $index => [$cents, $text]) {
+			$entry = ['serial' => (count($entries) + $index + 1), 'cents' => $cents, 'text' => $text . $cutoff->periodId];
+			$this->postJournal(journal: $this->journal(cutoff: $cutoff, entry: $entry));
+		}
+
+		return count($postings);
+	}//end post()
+
+	/**
+	 * The signed amounts to post with their descriptions: the reversal of what the period carries, then the new amount.
+	 *
+	 * @param int           $live   The amount the period carries, in cents.
+	 * @param RevenueCutoff $cutoff The cut-off.
+	 *
+	 * @return list<array{0: int, 1: string}>
+	 */
+	private static function postings(int $live, RevenueCutoff $cutoff): array {
+		$postings = [];
 		if ($live !== 0) {
-			$serial++;
-			$this->postJournal(
-				journal: $this->journal(
-					cutoff: $cutoff,
-					entry: ['serial' => $serial, 'cents' => -$live, 'text' => 'Reversal of revenue cut-off ' . $cutoff->periodId]
-				)
-			);
-			$posted++;
+			$postings[] = [-$live, 'Reversal of revenue cut-off '];
 		}
 
 		if ($cutoff->cents !== 0) {
-			$serial++;
-			$this->postJournal(
-				journal: $this->journal(
-					cutoff: $cutoff,
-					entry: ['serial' => $serial, 'cents' => $cutoff->cents, 'text' => 'Revenue cut-off ' . $cutoff->periodId]
-				)
-			);
-			$posted++;
+			$postings[] = [$cutoff->cents, 'Revenue cut-off '];
 		}
 
-		return $posted;
-	}//end post()
+		return $postings;
+	}//end postings()
 
 	/**
 	 * The source reference every entry of this administration and period carries.
@@ -178,22 +181,35 @@ class RevenueCutoffBooking {
 		$cents   = 0;
 		foreach ($entries as $entry) {
 			foreach ((array)($entry['lines'] ?? []) as $line) {
-				if ((string)($line['accountNumber'] ?? '') !== $accrued) {
-					continue;
-				}
-
-				$amount = (int)round(((float)($line['amount'] ?? 0)) * 100);
-				if ((string)($line['side'] ?? '') === 'debit') {
-					$cents += $amount;
-					continue;
-				}
-
-				$cents -= $amount;
+				$cents += self::lineCents(line: (array)$line, account: $accrued);
 			}
 		}
 
 		return $cents;
 	}//end liveCents()
+
+	/**
+	 * What one journal line adds to an account in cents: its amount when it debits the account,
+	 * minus its amount when it credits it, 0 for another account.
+	 *
+	 * @param array<string,mixed> $line    The journal line.
+	 * @param string              $account The account number.
+	 *
+	 * @return int
+	 */
+	private static function lineCents(array $line, string $account): int {
+		if ((string)($line['accountNumber'] ?? '') !== $account) {
+			return 0;
+		}
+
+		$amount = (int)round(((float)($line['amount'] ?? 0)) * 100);
+		if ((string)($line['side'] ?? '') === 'debit') {
+			return $amount;
+		}
+
+		return -$amount;
+	}//end lineCents()
+
 
 	/**
 	 * The draft entry: debit accrued revenue and credit revenue for a positive amount, the mirror for a negative one.
@@ -205,23 +221,11 @@ class RevenueCutoffBooking {
 	 * @return array<string,mixed>
 	 */
 	private function journal(RevenueCutoff $cutoff, array $entry): array {
-		$debit  = $this->account(key: self::ACCRUED_REVENUE_ACCOUNT_KEY);
-		$credit = $this->account(key: self::REVENUE_ACCOUNT_KEY);
-		if ($entry['cents'] < 0) {
-			[$debit, $credit] = [$credit, $debit];
-		}
-
-		$amount = round(abs($entry['cents']) / 100, 2);
-		$text   = $entry['text'];
-
 		return [
 			'journalNumber' => 'REVCUT-' . $cutoff->periodId . '-' . $cutoff->administrationId . '-' . $entry['serial'],
 			'entryDate' => $cutoff->entryDate,
-			'description' => $text,
-			'lines' => [
-				['accountNumber' => $debit, 'side' => 'debit', 'amount' => $amount, 'description' => $text],
-				['accountNumber' => $credit, 'side' => 'credit', 'amount' => $amount, 'description' => $text],
-			],
+			'description' => $entry['text'],
+			'lines' => $this->lines(cents: $entry['cents'], text: $entry['text']),
 			'sourceDocumentApp' => self::SOURCE_APP,
 			'sourceDocumentUri' => self::sourceUri(cutoff: $cutoff),
 			'journalType' => 'manual',
@@ -230,6 +234,28 @@ class RevenueCutoffBooking {
 			'state' => 'draft',
 		];
 	}//end journal()
+
+	/**
+	 * The two lines: debit accrued revenue and credit revenue for a positive amount, the mirror for a negative one.
+	 *
+	 * @param int    $cents The signed amount in cents.
+	 * @param string $text  The description.
+	 *
+	 * @return list<array<string,mixed>>
+	 */
+	private function lines(int $cents, string $text): array {
+		$debit  = $this->account(key: self::ACCRUED_REVENUE_ACCOUNT_KEY);
+		$credit = $this->account(key: self::REVENUE_ACCOUNT_KEY);
+		if ($cents < 0) {
+			[$debit, $credit] = [$credit, $debit];
+		}
+
+		$amount = round(abs($cents) / 100, 2);
+		return [
+			['accountNumber' => $debit, 'side' => 'debit', 'amount' => $amount, 'description' => $text],
+			['accountNumber' => $credit, 'side' => 'credit', 'amount' => $amount, 'description' => $text],
+		];
+	}//end lines()
 
 	/**
 	 * A configured account number, trimmed.
