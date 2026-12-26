@@ -176,6 +176,7 @@ const NON_BOOKKEEPING = new Set([
 	'InventoryCount',
 	'InventoryCycleCount',
 	'InventoryCycleCountLine',
+	'InventoryItem', // product master data, same inventory exemption as Product
 	'InventoryLot',
 	'InventoryReorderRule',
 	'InventoryTransfer',
