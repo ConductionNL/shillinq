@@ -193,6 +193,8 @@ class BackfillControlAccountRoles implements IRepairStep {
 	 * @param string               $uuid    The record to overwrite.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-chart-of-accounts/spec.md
 	 */
 	protected function saveAccount(array $account, string $uuid): void {
 		$this->objectService->saveObject(
@@ -212,6 +214,8 @@ class BackfillControlAccountRoles implements IRepairStep {
 	 * @param array<string, mixed> $row The row as read.
 	 *
 	 * @return array<string, mixed> The payload.
+	 *
+	 * @spec openspec/specs/bookkeeping-chart-of-accounts/spec.md
 	 */
 	protected function withoutMetadata(array $row): array {
 		$data = [];
