@@ -185,4 +185,69 @@ final class ImportPostingPayloadsTest extends TestCase {
 		$this->assertTrue($payloads->isCustomer(['type' => 'b']));
 
 	}//end testSuppliersAndCustomersWithoutEmailGiveNone()
+
+	/**
+	 * Two ledgers that share code 1600 each name themselves on their opening line.
+	 *
+	 * @return void
+	 */
+	public function testAnOpeningBalanceOnTwoLedgersSharingACodeNamesEachLedger(): void {
+		$entry = (new ImportPostingPayloads())->openingEntry(
+			self::BATCH,
+			[
+				'lines' => [
+					['sourceAccount' => 'crediteuren', 'targetAccount' => '1600', 'targetLedgerId' => 'acc-1600-a', 'credit' => 80],
+					['sourceAccount' => 'voorbelasting', 'targetAccount' => '1600', 'targetLedgerId' => ' acc-1600-b ', 'debit' => 80],
+				],
+			]
+		);
+
+		$this->assertSame(['acc-1600-a', 'acc-1600-b'], array_column($entry['lines'], 'ledgerId'));
+		$this->assertSame(['credit', 'debit'], array_column($entry['lines'], 'side'));
+
+	}//end testAnOpeningBalanceOnTwoLedgersSharingACodeNamesEachLedger()
+
+	/**
+	 * A line whose mapping names no ledger identity carries none, exactly as before.
+	 *
+	 * @return void
+	 */
+	public function testALineWithoutALedgerIdentityIsUnchanged(): void {
+		$entry = (new ImportPostingPayloads())->openingEntry(
+			self::BATCH,
+			[
+				'lines' => [
+					['sourceAccount' => '1000', 'targetAccount' => '1010', 'targetLedgerId' => '  ', 'debit' => 10],
+					['sourceAccount' => '0500', 'targetAccount' => '0500', 'credit' => 10],
+				],
+			]
+		);
+
+		foreach ($entry['lines'] as $line) {
+			$this->assertArrayNotHasKey('ledgerId', $line);
+		}
+
+	}//end testALineWithoutALedgerIdentityIsUnchanged()
+
+	/**
+	 * Each reversing line keeps the ledger identity of the line it reverses.
+	 *
+	 * @return void
+	 */
+	public function testTheReversalKeepsEachLinesLedgerIdentity(): void {
+		$entry = (new ImportPostingPayloads())->reversingEntry(
+			self::BATCH,
+			[
+				'journalNumber' => 'IMP-abc',
+				'lines' => [
+					['accountNumber' => '1600', 'ledgerId' => 'acc-1600-a', 'side' => 'credit', 'amount' => 80.0],
+					['accountNumber' => '1600', 'ledgerId' => 'acc-1600-b', 'side' => 'debit', 'amount' => 80.0],
+				],
+			]
+		);
+
+		$this->assertSame(['acc-1600-a', 'acc-1600-b'], array_column($entry['lines'], 'ledgerId'));
+		$this->assertSame(['debit', 'credit'], array_column($entry['lines'], 'side'));
+
+	}//end testTheReversalKeepsEachLinesLedgerIdentity()
 }//end class
