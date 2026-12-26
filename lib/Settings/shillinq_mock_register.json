@@ -2761,13 +2761,8 @@
             ]
           }
         ],
-        "reportDate": "2026-03-01T09:00:00+00:00",
-        "fiscalYearId": "Voorbeeld Fiscalyearid 1",
-        "administrationId": "Voorbeeld Administrationid 1",
         "totalAssets": 1.0,
-        "totalLiabilities": 1.0,
-        "totalEquity": 1.0,
-        "isBalanced": true
+        "totalLiabilities": 1.0
       },
       {
         "@self": {
@@ -2791,13 +2786,8 @@
             ]
           }
         ],
-        "reportDate": "2026-03-02T09:00:00+00:00",
-        "fiscalYearId": "Voorbeeld Fiscalyearid 2",
-        "administrationId": "Voorbeeld Administrationid 2",
         "totalAssets": 2.0,
-        "totalLiabilities": 2.0,
-        "totalEquity": 2.0,
-        "isBalanced": false
+        "totalLiabilities": 2.0
       },
       {
         "@self": {
@@ -2821,13 +2811,8 @@
             ]
           }
         ],
-        "reportDate": "2026-03-03T09:00:00+00:00",
-        "fiscalYearId": "Voorbeeld Fiscalyearid 3",
-        "administrationId": "Voorbeeld Administrationid 3",
         "totalAssets": 3.0,
-        "totalLiabilities": 3.0,
-        "totalEquity": 3.0,
-        "isBalanced": true
+        "totalLiabilities": 3.0
       },
       {
         "@self": {
@@ -3686,7 +3671,6 @@
         },
         "code": "Voorbeeld Code 1",
         "description": "Voorbeeld Description 1",
-        "taskFieldCode": "Voorbeeld Taskfieldcode 1",
         "name": "Voorbeeld Name 1",
         "category": "bestuur",
         "legalBasis": "Voorbeeld Legalbasis 1",
@@ -3706,7 +3690,6 @@
         },
         "code": "Voorbeeld Code 2",
         "description": "Voorbeeld Description 2",
-        "taskFieldCode": "Voorbeeld Taskfieldcode 2",
         "name": "Voorbeeld Name 2",
         "category": "veiligheid",
         "legalBasis": "Voorbeeld Legalbasis 2",
@@ -3726,7 +3709,6 @@
         },
         "code": "Voorbeeld Code 3",
         "description": "Voorbeeld Description 3",
-        "taskFieldCode": "Voorbeeld Taskfieldcode 3",
         "name": "Voorbeeld Name 3",
         "category": "verkeer",
         "legalBasis": "Voorbeeld Legalbasis 3",
@@ -8830,16 +8812,8 @@
         "defaultConsolidationMethod": "integral",
         "firstConsolidationDate": "2026-03-01",
         "state": "draft",
-        "name": "Voorbeeld Name 1",
-        "consolidationMethod": "full",
-        "status": "active",
-        "administrationIds": [
-          "Voorbeeld Administrationids 1"
-        ],
         "reportingCurrency": "EUR",
-        "notes": "Voorbeeld Notes 1",
-        "parentOrganizationId": "Voorbeeld Parentorganizationid 1",
-        "eliminationRules": {}
+        "notes": "Voorbeeld Notes 1"
       },
       {
         "@self": {
@@ -8854,16 +8828,8 @@
         "defaultConsolidationMethod": "proportional",
         "firstConsolidationDate": "2026-03-02",
         "state": "active",
-        "name": "Voorbeeld Name 2",
-        "consolidationMethod": "proportional",
-        "status": "inactive",
-        "administrationIds": [
-          "Voorbeeld Administrationids 2"
-        ],
         "reportingCurrency": "EUR",
-        "notes": "Voorbeeld Notes 2",
-        "parentOrganizationId": "Voorbeeld Parentorganizationid 2",
-        "eliminationRules": {}
+        "notes": "Voorbeeld Notes 2"
       },
       {
         "@self": {
@@ -8878,16 +8844,8 @@
         "defaultConsolidationMethod": "equity",
         "firstConsolidationDate": "2026-03-03",
         "state": "inactive",
-        "name": "Voorbeeld Name 3",
-        "consolidationMethod": "equity",
-        "status": "archived",
-        "administrationIds": [
-          "Voorbeeld Administrationids 3"
-        ],
         "reportingCurrency": "EUR",
-        "notes": "Voorbeeld Notes 3",
-        "parentOrganizationId": "Voorbeeld Parentorganizationid 3",
-        "eliminationRules": {}
+        "notes": "Voorbeeld Notes 3"
       },
       {
         "@self": {
