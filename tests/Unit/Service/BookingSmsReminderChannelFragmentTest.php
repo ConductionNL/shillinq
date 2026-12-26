@@ -160,6 +160,24 @@ final class BookingSmsReminderChannelFragmentTest extends TestCase {
 	}//end testLifecycleIsActiveInactiveArchived()
 
 	/**
+	 * REQ-SMS-006/007: an active channel can be disabled and enabled again, and an
+	 * active or inactive one can be archived, with no way back from archived.
+	 *
+	 * @return void
+	 */
+	public function testAChannelCanBeDisabledReenabledAndArchived(): void {
+		$lifecycle = $this->fragment()['components']['schemas']['BookingSmsReminderChannel']['x-openregister-lifecycle'];
+
+		$edges = [];
+		foreach ($lifecycle['transitions'] as $transition) {
+			$edges[] = $transition['from'] . '>' . $transition['to'];
+		}
+
+		sort($edges);
+		self::assertSame(['active>archived', 'active>inactive', 'inactive>active', 'inactive>archived'], $edges);
+	}//end testAChannelCanBeDisabledReenabledAndArchived()
+
+	/**
 	 * REQ-SMS-009/010: rendering is declarative via x-openregister-calculations
 	 * and dispatch is declarative via x-openregister-notifications (no PHP
 	 * service class). RBAC maps the booking:sms-channel permission slugs.
