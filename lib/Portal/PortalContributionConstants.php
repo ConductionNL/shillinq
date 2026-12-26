@@ -536,7 +536,7 @@ trait PortalContributionConstants {
 	 * number written in the site (a client pays by transfer), and the
 	 * 'Factuur' and 'Naar' rows of board conduction/PtInvoices.
 	 *
-	 * @spec openspec/changes/portal-client-payment-term/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md
 	 *
 	 * @var array<string, mixed>
 	 */
@@ -571,7 +571,7 @@ trait PortalContributionConstants {
 	 * join). Not listable: a row the site reads for its strip-card board.
 	 * Hours used are purchasedHours minus openingBalanceHours.
 	 *
-	 * @spec openspec/changes/portal-client-strip-cards/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-reads-its-own-strip-cards
 	 *
 	 * @var array<string, mixed>
 	 */

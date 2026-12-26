@@ -156,6 +156,7 @@ MUST NOT treat an absent or zero `amount` on an `unprojectable` result as
 a projected value of zero.
 
 #### Scenario: Two valid steps is reported as insufficient, not projected
+@e2e exclude covered by tests/Unit/Service/BudgetProjectionCalculatorTest.php::testBelowMinimumStepsIsUnprojectable (phpunit)
 
 - **GIVEN** a metric series producing exactly 2 included pairwise steps
 - **WHEN** `BudgetProjectionCalculator` computes a projection
@@ -165,6 +166,7 @@ a projected value of zero.
 `BudgetProjectionCalculatorTest::testBelowMinimumStepsIsUnprojectable`
 
 #### Scenario: Exactly three valid steps is projectable
+@e2e exclude covered by tests/Unit/Service/BudgetProjectionCalculatorTest.php::testExactlyMinimumStepsProjects (phpunit)
 
 - **GIVEN** a metric series producing exactly 3 included pairwise steps
 - **WHEN** `BudgetProjectionCalculator` computes a projection

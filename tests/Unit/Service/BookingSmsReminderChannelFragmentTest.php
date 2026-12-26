@@ -173,9 +173,9 @@ final class BookingSmsReminderChannelFragmentTest extends TestCase {
 		self::assertArrayHasKey('renderedPreview', $schema['x-openregister-calculations']);
 		self::assertArrayHasKey('renderedPreviewLength', $schema['x-openregister-calculations']);
 
-		self::assertArrayHasKey('x-openregister-notifications', $schema);
-		$notif = $schema['x-openregister-notifications']['onBookingReminderDue'];
-		self::assertContains('sms', $notif['channels']);
+		self::assertArrayHasKey('x-shillinq-sms-dispatch', $schema);
+		self::assertArrayNotHasKey('x-openregister-notifications', $schema, 'OR delivers no SMS channel; the rule is Shillinq\'s own.');
+		$notif = $schema['x-shillinq-sms-dispatch']['onBookingReminderDue'];
 		self::assertSame('booking.reminder-due', $notif['trigger']);
 
 		foreach (['create', 'read', 'update', 'delete'] as $action) {
@@ -200,7 +200,7 @@ final class BookingSmsReminderChannelFragmentTest extends TestCase {
 		self::assertArrayHasKey('respectOptOut', $schema['properties']);
 		self::assertTrue($schema['properties']['respectOptOut']['default'], 'respectOptOut must default to true');
 
-		$notif = $schema['x-openregister-notifications']['onBookingReminderDue'];
+		$notif = $schema['x-shillinq-sms-dispatch']['onBookingReminderDue'];
 		self::assertArrayHasKey('skipWhen', $notif, 'Notification must declare an opt-out skip rule');
 		self::assertSame('smsOptOut', $notif['skipWhen']['recipientField']);
 	}//end testSchemaDeclaresOptOutRespect()

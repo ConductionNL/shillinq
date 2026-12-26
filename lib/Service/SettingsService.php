@@ -259,7 +259,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @throws InvalidArgumentException When the value is not whole days from 0 to 365.
 	 *
-	 * @spec openspec/changes/payment-term-default-14/specs/bookkeeping-accounts-receivable-core/spec.md
+	 * @spec openspec/specs/bookkeeping-accounts-receivable-core/spec.md
 	 */
 	private function normalisePaymentTerm(mixed $value): string {
 		if (is_string($value) === true && trim($value) === '') {

@@ -572,6 +572,8 @@ The system MUST generate a PDF export of the 13-week cashflow forecast, suitable
 5. **Stress test**: "What if the top 3 customers all delay by 14 days?" — quick scenario with impact summary.
 
 #### Scenario: PDF export for bankgesprek
+@e2e exclude covered by tests/Unit/Service/CashflowExportServiceTest.php::testBuildsAPdfForTheCurrentHorizon (phpunit)
+@e2e exclude covered by tests/Unit/Controller/CashflowExportControllerTest.php::testExportPdfStreamsThePdfAsADownload (phpunit)
 
 - **GIVEN** operator requests PDF export with scenario "Baseline"
 - **WHEN** "Export PDF" button clicked

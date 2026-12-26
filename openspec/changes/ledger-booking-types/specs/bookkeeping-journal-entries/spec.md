@@ -125,3 +125,17 @@ When a batch is posted with transactions in scope, every staged transaction that
 - GIVEN a posted batch that booked one invoice sent
 - WHEN the batch is reversed
 - THEN a reversing entry with every side flipped is posted for that booking entry
+
+### Requirement: Payments booked by hand are listed before a match's payment posts (REQ-LBT-008)
+
+Before the confirm declaration of a bank match is switched to `booking: journal` (design D8d), a read-only check SHALL list, per administration, every posted journal entry that was booked by hand (journal type manual, no source ledger) and moves one of the administration's bank ledger accounts against a receivables or payables control account, dated in a period that is open or closing. A control account is an account marked `receivables` or `payables`, or the configured receivables or payables account a match posts against. An account that is also a bank ledger account counts as the bank. The check SHALL write nothing, and SHALL exit 0 when it lists nothing and 1 when it lists a memorial.
+
+#### Scenario: A receipt booked by hand in an open period is listed
+- GIVEN an open September period and a posted manual entry of 15 September debiting the bank's ledger 1100 and crediting receivables 1310
+- WHEN `occ shillinq:ledger:payment-memorials <administration>` runs
+- THEN the entry is listed with bank account 1100, control account 1310 and its amount, and the command exits 1
+
+#### Scenario: Entries the payment posting would not double are left out
+- GIVEN a posted manual payment in a closed period, an entry posted by the bank, a draft entry and a recurring entry
+- WHEN the check runs
+- THEN none of them is listed and the command exits 0

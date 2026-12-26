@@ -215,7 +215,7 @@
               "state": "expiring",
               "recipient": "configured-operator",
               "channel": [
-                "in-app",
+                "nc-notification",
                 "email"
               ],
               "template": "bank-connection-expiring",
@@ -352,7 +352,7 @@
               }
             ],
             "channels": [
-              "in-app",
+              "nc-notification",
               "email"
             ],
             "template": "bank-statement-available",
@@ -10491,7 +10491,7 @@
               "{alertRecipients}"
             ],
             "channels": [
-              "{alertChannel}"
+              "nc-notification"
             ],
             "payload": {
               "inventoryStockId": "{inventoryStockId}",
@@ -10530,7 +10530,7 @@
             "notificationType": "inventory-spending-limit-exceeded",
             "recipientRole": "procurement-manager",
             "channels": [
-              "dashboard",
+              "nc-notification",
               "email"
             ],
             "payload": {
@@ -15214,7 +15214,7 @@
                 "fallback": "subsidie-coordinator"
               },
               "channels": [
-                "in-app",
+                "nc-notification",
                 "email"
               ],
               "template": "subsidie-verleend",
@@ -15226,7 +15226,7 @@
                 "subsidie-coordinator"
               ],
               "channels": [
-                "in-app"
+                "nc-notification"
               ],
               "template": "subsidie-vastgesteld",
               "description": "Notify subsidie-coordinator on vaststelling."
@@ -15237,7 +15237,7 @@
                 "subsidie-coordinator"
               ],
               "channels": [
-                "in-app"
+                "nc-notification"
               ],
               "template": "subsidie-uitbetaald",
               "description": "Notify subsidie-coordinator that JournalEntry pending is created and awaits accountant approval."
@@ -15249,7 +15249,7 @@
                 "fallback": "subsidie-coordinator"
               },
               "channels": [
-                "in-app",
+                "nc-notification",
                 "email"
               ],
               "template": "subsidie-teruggevorderd",
@@ -15472,7 +15472,7 @@
               "subsidie-coordinator"
             ],
             "channels": [
-              "in-app",
+              "nc-notification",
               "email"
             ],
             "template": "repayment-instalment-overdue",
@@ -17842,6 +17842,11 @@
           }
         },
         "authorization": {
+          "roles": {
+            "controller": [
+              "shillinq_controller"
+            ]
+          },
           "create": [
             "shillinq_vat_administrator"
           ],
@@ -22587,7 +22592,7 @@
             }
           ],
           "channels": [
-            "in-app",
+            "nc-notification",
             "email"
           ],
           "template": "sisa-submission-confirmation",

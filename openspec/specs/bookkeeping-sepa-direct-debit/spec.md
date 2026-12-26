@@ -104,6 +104,7 @@ based on the mandate's previous collection states. Operator input of
 Schema.org annotation: `schema:PaymentMethod` or `schema:FinancialProduct`.
 
 #### Scenario: First recurring collection defaults to FRST
+<!-- @e2e exclude covered by tests/Unit/Service/Receivables/DirectDebitBatchServiceTest.php::testARecurringMandateWithoutAnyCollectionIsCollectedAsFirst (phpunit) — the batch proposal sets the sequence type itself, with no input to override it; the test proposes a collection on a recurring mandate that has no collection and asserts FRST on the batch and on the collection; mutation-checked -->
 
 - **GIVEN** a recurring mandate with no previous collections
 - **WHEN** a collection is scheduled for `requestedCollectionDate: 2026-07-15`
@@ -226,6 +227,7 @@ The `DirectDebitBatch` schema SHALL declare:
 - Carry debtor BIC if `debtorBic IS NOT NULL`; BIC is mandatory for non-EEA destinations
 
 #### Scenario: Valid 3-collection batch generates and validates
+<!-- @e2e exclude covered by tests/Unit/Receivables/SepaPain008GeneratorTest.php::testThreeCollectionsWriteOnePaymentInstructionWithTheCreditorSchemeAndTheirSum (phpunit) — the generator writes the file from a batch of three collections totalling 247.50 and the test asserts the XSD validation, a single PmtInf, SchmeNm/Prtry SEPA, CtrlSum 247.50 and NbOfTxs 3; mutation-checked -->
 
 - **GIVEN** a batch with 3 active collections totaling EUR 247.50 with valid mandates, pre-notifications, and IBANs
 - **WHEN** the batch is generated

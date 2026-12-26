@@ -500,6 +500,7 @@ final class PeriodCloseServiceTest extends TestCase {
 				self::fail('An audit-locked period was moved by ' . $name);
 			} catch (PeriodCloseException $e) {
 				self::assertSame(PeriodCloseService::ERR_INVALID_STATE, $e->getStatus(), $name);
+				self::assertStringContainsString('audit-locked period is immutable', $e->getMessage(), $name);
 			}
 		}
 
