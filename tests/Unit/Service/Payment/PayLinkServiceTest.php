@@ -15,7 +15,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/receivables-payment-links/tasks.md#task-3.1
+ * @spec openspec/changes/archive/2026-12-26-receivables-payment-links/tasks.md#task-3.1
  */
 
 declare(strict_types=1);

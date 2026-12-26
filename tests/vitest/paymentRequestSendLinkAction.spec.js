@@ -11,7 +11,7 @@
  * CnActionButtons calls for every `disabledWhen`, against the answer of
  * `GET /api/online-payment/status` (OnlinePaymentStatusController).
  *
- * @spec openspec/changes/receivables-payment-links/tasks.md#task-3.3
+ * @spec openspec/changes/archive/2026-12-26-receivables-payment-links/tasks.md#task-3.3
  */
 
 import fs from 'fs'

@@ -359,7 +359,7 @@ class InvoiceSendingServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/receivables-payment-links/tasks.md#task-3.2
+	 * @spec openspec/changes/archive/2026-12-26-receivables-payment-links/tasks.md#task-3.2
 	 */
 	public function testALiveAdapterPutsThePayLinkInTheMail(): void {
 		$payLinks = $this->payLinks(dormant: false);
@@ -379,7 +379,7 @@ class InvoiceSendingServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/receivables-payment-links/tasks.md#task-3.2
+	 * @spec openspec/changes/archive/2026-12-26-receivables-payment-links/tasks.md#task-3.2
 	 */
 	public function testWithoutALiveAdapterTheMailHasNoPayLink(): void {
 		foreach ([$this->payLinks(dormant: true), $this->payLinks(dormant: null), null] as $payLinks) {
