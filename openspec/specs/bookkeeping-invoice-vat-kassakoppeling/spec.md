@@ -24,6 +24,8 @@ defaulting to `product`. It decides which VAT rates the line may carry under the
 matrix of REQ-VAT-002bis.
 
 #### Scenario: A line without a category is a product line
+@e2e exclude covered by tests/Unit/Scenario/BookkeepingInvoiceVatKassakoppelingScenariosTest.php::testALineWithoutACategoryIsAProductLine (phpunit)
+
 
 - GIVEN an invoice line created without `serviceCategory`
 - WHEN it is read
@@ -41,6 +43,8 @@ bookkeepers and controllers MAY read them; no role is granted update or delete. 
 creation is audit-trailed.
 
 #### Scenario: A controller records an exception with its reason
+@e2e exclude covered by tests/Unit/Scenario/BookkeepingInvoiceVatKassakoppelingScenariosTest.php::testAControllerRecordsAnExceptionWithItsReason (phpunit)
+
 
 - GIVEN administration `adm-1` and a user with the `shillinq_controller` role
 - WHEN the user creates an override with `serviceCategory` `service`, `vatRate` 21 and reason `Special consulting agreement per contract X-2026`
@@ -60,6 +64,8 @@ records; bookkeepers, controllers and auditors MAY read them; no role is granted
 or delete, so a stored record is never changed. The schema is audit-trailed.
 
 #### Scenario: A stored record cannot be changed
+@e2e exclude covered by tests/Unit/Scenario/BookkeepingInvoiceVatKassakoppelingScenariosTest.php::testAStoredRecordCannotBeChanged (phpunit)
+
 
 - GIVEN a `VATAuditRecord` with `lifecycleEvent` `issued` for line 1 of `INV-C-2026-0001`
 - WHEN a bookkeeper tries to update or delete it
