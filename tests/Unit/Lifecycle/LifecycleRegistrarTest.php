@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Tests\Unit\Lifecycle;
 
+use OCA\Shillinq\Guard\FourEyesSubmissionGuard;
 use OCA\Shillinq\Kernel\Contracts\PaymentBlockCheckerInterface;
 use OCA\Shillinq\Lifecycle\AnnualBudgetDefaultGuard;
 use OCA\Shillinq\Lifecycle\APGuard;
@@ -197,11 +198,11 @@ final class LifecycleRegistrarTest extends TestCase {
 			PaymentBlockCheckerInterface::class => $this->createMock(PaymentBlockCheckerInterface::class),
 		]);
 
-		foreach ([APTransactionSettlementGuard::class, FourEyesPaymentRunGuard::class, PaymentRunDuplicateGuard::class] as $class) {
+		foreach ([APTransactionSettlementGuard::class, FourEyesPaymentRunGuard::class, FourEyesSubmissionGuard::class, PaymentRunDuplicateGuard::class] as $class) {
 			self::assertArrayHasKey($class, $factories);
 			self::assertInstanceOf($class, $factories[$class]($container));
 		}
 
-		self::assertCount(11, $factories);
+		self::assertCount(12, $factories);
 	}//end testDirectGuardsAreBoundUnderTheirClassName()
 }//end class

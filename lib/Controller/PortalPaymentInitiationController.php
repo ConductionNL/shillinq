@@ -270,7 +270,7 @@ class PortalPaymentInitiationController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/receivables-payment-links/tasks.md#task-3.1
+	 * @spec openspec/changes/archive/2026-12-26-receivables-payment-links/tasks.md#task-3.1
 	 */
 	private function payTokenAnswer(string $token): JSONResponse {
 		try {

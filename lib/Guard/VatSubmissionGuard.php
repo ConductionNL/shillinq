@@ -33,41 +33,63 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Guard;
 
+use OCA\Shillinq\Kernel\Contracts\VatPositionServiceInterface;
+use Psr\Log\LoggerInterface;
+
 /**
- * Guards VatReturn `submit` — a return whose `amount` exceeds the
- * administration-configured `approvalThreshold` may not be submitted
- * (REQ-VBTW-006).
+ * Guards VatReturn `submit` and `submitApproved` (REQ-VBTW-006). A return at or below
+ * its `approvalThreshold`, or without one, submits from draft. Above the
+ * threshold it submits only once a controller approved it: the return is in
+ * the `approved` state and the `approvedAmount` the server recorded on
+ * approval equals the current `amount`, so a change after approval
+ * needs a new approval. The approval fields are written by the server, never
+ * by the client (design.md D2).
  *
- * The VatReturn schema (lib/Settings/register.d/
- * add-shillinq-bookkeeping-operations.json) has no dedicated
- * approval-evidence field (no `approvedBy`/`approvalState`-equivalent
- * property) — verified against the live schema, not assumed. Rather than
- * invent a field the schema does not declare, this guard enforces the
- * documented rule literally and fails closed: over-threshold returns are
- * rejected outright until a follow-up change adds an approval-evidence
- * field and threads it through here (filed as shillinq#435). Below-threshold
- * returns, and returns with no threshold configured, submit normally.
+ * The amount the threshold judges is the payable amount recomputed from the
+ * ledger, never the written `amount` (REQ-VBTW-006), so lowering `amount`
+ * cannot skip the approval. It fails closed: when the amount cannot be
+ * computed, the return is not submitted.
  *
- * @spec openspec/changes/missing-lifecycle-guards/tasks.md#task-2
+ * @spec openspec/changes/submission-approval-evidence/design.md#d3-the-guard-checks-the-recorded-amount
+ * @spec openspec/changes/vat-threshold-on-computed-amount/specs/bookkeeping-vat-btw-filing/spec.md
  */
 class VatSubmissionGuard {
 	/**
-	 * Precondition for `submit`: `amount` must not exceed `approvalThreshold`.
+	 * Construct the guard.
+	 *
+	 * @param VatPositionServiceInterface $returns Recomputes the amount from the ledger.
+	 * @param LoggerInterface  $logger  Logs a refusal caused by an amount that cannot be computed.
+	 */
+	public function __construct(
+		private readonly VatPositionServiceInterface $returns,
+		private readonly LoggerInterface $logger,
+	) {
+	}//end __construct()
+
+	/**
+	 * Precondition for `submit` and `submitApproved`.
 	 *
 	 * @param array<string, mixed> $return The VatReturn object being transitioned.
 	 *
 	 * @return bool True when the return may be submitted.
 	 *
-	 * @spec openspec/changes/missing-lifecycle-guards/tasks.md#task-2
+	 * @spec openspec/changes/submission-approval-evidence/design.md#d3-the-guard-checks-the-recorded-amount
 	 */
 	public function requireApproval(array $return): bool {
-		$threshold = ($return['approvalThreshold'] ?? null);
-		if ($threshold === null) {
-			// No threshold configured for this administration — no gate active.
-			return true;
+		try {
+			$computed = $this->returns->payableOf(return: $return);
+		} catch (\Throwable $e) {
+			$this->logger->error(
+				'VatSubmissionGuard: the return amount could not be computed, denying submit (fail-closed)',
+				['exception' => $e->getMessage()]
+			);
+			return false;
 		}
 
-		$amount = (float)($return['amount'] ?? 0);
-		return $amount <= (float)$threshold;
+		if ($computed === null) {
+			return false;
+		}
+
+		return (new ApprovalThreshold())->allows(subject: array_merge($return, ['amount' => $computed]), amountField: 'amount');
 	}//end requireApproval()
 }//end class

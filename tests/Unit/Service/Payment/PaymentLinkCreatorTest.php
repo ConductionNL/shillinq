@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/receivables-payment-links/tasks.md#task-1.3
+ * @spec openspec/changes/archive/2026-12-26-receivables-payment-links/tasks.md#task-1.3
  *
  * @covers \OCA\Shillinq\Service\Payment\PaymentLinkCreator
  * @uses   \OCA\Shillinq\Service\Payment\PaymentSessionRequest

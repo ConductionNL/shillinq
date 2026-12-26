@@ -80,6 +80,7 @@ class SettingsService implements SettingsServiceInterface {
 		self::SANDBOX_PAYMENTS_KEY,
 		self::REMINDER_DAYS_KEY,
 		PaymentTerm::CONFIG_KEY,
+		self::FISCAL_YEAR_KEY,
 	];
 
 	/**
@@ -109,6 +110,17 @@ class SettingsService implements SettingsServiceInterface {
 	 * @var string
 	 */
 	public const SANDBOX_PAYMENTS_KEY = 'sandbox_payments';
+
+	/**
+	 * The year Shillinq reports on: four digits, or empty for the current
+	 * calendar year. Carried to every page as `config.fiscalYear`, which the
+	 * Iv3 dashboard filters read as `@config.fiscalYear`.
+	 *
+	 * @var string
+	 *
+	 * @spec openspec/changes/reporting-year-from-config/specs/iv3-export/spec.md
+	 */
+	public const FISCAL_YEAR_KEY = 'fiscalYear';
 
 	/**
 	 * The single-schema seed files: file, items key, deduplication key,
@@ -195,6 +207,7 @@ class SettingsService implements SettingsServiceInterface {
 	 * @throws InvalidArgumentException When the OECD schema folder is not an absolute path without "..".
 	 * @throws InvalidArgumentException When the sandbox payments switch is not true or false.
 	 * @throws InvalidArgumentException When the default payment term is not whole days from 0 to 365.
+	 * @throws InvalidArgumentException When the reporting year is not four digits.
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-app-administration/tasks.md#task-1
 	 * @spec openspec/changes/archive/2026-11-29-sandbox-payments-switch/tasks.md#task-1
@@ -203,13 +216,7 @@ class SettingsService implements SettingsServiceInterface {
 	 */
 	public function updateSettings(array $data): array {
 		// Checked before anything is written, so a refused save stores nothing.
-		if (isset($data[self::PORTAL_REDIRECT_KEY]) === true) {
-			$this->assertPortalRedirect(value: (string)$data[self::PORTAL_REDIRECT_KEY]);
-		}
-
-		if (isset($data[OecdXsdFolders::CONFIG_KEY]) === true) {
-			$this->assertSchemaFolder(value: (string)$data[OecdXsdFolders::CONFIG_KEY]);
-		}
+		$this->assertValidValues(data: $data);
 
 		$data = $this->normalisedValues(data: $data);
 
@@ -221,6 +228,46 @@ class SettingsService implements SettingsServiceInterface {
 
 		return $this->getSettings();
 	}//end updateSettings()
+
+	/**
+	 * Refuse a submitted portal address, schema folder or reporting year that is not acceptable.
+	 *
+	 * @param array<string,mixed> $data The submitted settings.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When one of those values is refused.
+	 */
+	private function assertValidValues(array $data): void {
+		if (isset($data[self::PORTAL_REDIRECT_KEY]) === true) {
+			$this->assertPortalRedirect(value: (string)$data[self::PORTAL_REDIRECT_KEY]);
+		}
+
+		if (isset($data[OecdXsdFolders::CONFIG_KEY]) === true) {
+			$this->assertSchemaFolder(value: (string)$data[OecdXsdFolders::CONFIG_KEY]);
+		}
+
+		if (isset($data[self::FISCAL_YEAR_KEY]) === true) {
+			$this->assertReportingYear(value: (string)$data[self::FISCAL_YEAR_KEY]);
+		}
+	}//end assertValidValues()
+
+	/**
+	 * Refuse a reporting year that is not four digits; empty means the calendar year.
+	 *
+	 * @param string $value The submitted year.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the value is neither empty nor four digits.
+	 *
+	 * @spec openspec/changes/reporting-year-from-config/specs/iv3-export/spec.md
+	 */
+	private function assertReportingYear(string $value): void {
+		if (trim($value) !== '' && preg_match('/^\d{4}$/', trim($value)) !== 1) {
+			throw new InvalidArgumentException('The reporting year must be four digits, such as 2026, or empty for the current year.');
+		}
+	}//end assertReportingYear()
 
 	/**
 	 * The submitted values that are stored in a fixed form, normalised: the
@@ -258,7 +305,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @throws InvalidArgumentException When the value is not whole days from 0 to 365.
 	 *
-	 * @spec openspec/changes/payment-term-default-14/specs/bookkeeping-accounts-receivable-core/spec.md
+	 * @spec openspec/specs/bookkeeping-accounts-receivable-core/spec.md
 	 */
 	private function normalisePaymentTerm(mixed $value): string {
 		if (is_string($value) === true && trim($value) === '') {

@@ -515,3 +515,96 @@ Shillinq MUST declare on its `salesInvoices` collection a `documents` provider `
 - THEN she reads "Documenten" under the invoice with both papers, each with its day, "PDF" and its size, as board zuidwaard/PtInvoices's "Factuur als pdf" and "Betaalbewijzen"
 - AND choosing one downloads that pdf
 - AND the thermostat invoice lists only its own invoice pdf
+
+### Requirement: A subscription states what the customer contracted
+
+A RecurringInvoiceProfile MAY state the seats (`contractedSeats`) and the
+storage in bytes (`contractedStorageBytes`) the customer contracted, and the
+portal `subscriptions` collection SHALL expose both, so the portal can measure
+an environment's users and storage in use against them.
+
+#### Scenario: The portal reads the contracted seats and storage
+
+- GIVEN Gemeente Noorderwaard's active subscription of 420 licences and 2 TB
+- WHEN the portal reads the customer's subscriptions
+- THEN each row carries contractedSeats 420 and contractedStorageBytes 2000000000000
+
+### Requirement: A client reads its own payment term
+
+Shillinq SHALL contribute to the portal audience `client` the collection `myBilling` on CustomerMaster, scoped directly by `externalReference` against the claim `pipelinq.clientId`, not listable, with the field `paymentTermDays` only. An account without the claim, or a client without such a customer, SHALL read no row.
+
+#### Scenario: Remco sees Conduction's 14 days
+
+- **GIVEN** Remco's client account is linked to the pipelinq client Conduction intern
+- **AND** the shillinq customer of Conduction intern carries that client's id in `externalReference` and `paymentTermDays` 14
+- **WHEN** the portal reads `myBilling` for Remco
+- **THEN** it reads one row with `paymentTermDays` 14, shown as "Betaaltermijn: 14 dagen"
+
+@e2e exclude contribution manifest and scoping are server-side, covered by PHPUnit PortalContributionProviderTest::testTheClientManifestReadsItsOwnPaymentTerm; the rendered term is portaliq's
+
+#### Scenario: Another client's term stays out
+
+- **GIVEN** Bram's client account is linked to Veldhuis Engineering
+- **WHEN** the portal reads `myBilling` for Bram
+- **THEN** it reads the term of Veldhuis Engineering's customer only, or no row
+
+@e2e exclude scoping is enforced by portaliq on the declared scopeField and scopeClaim, covered by PHPUnit on the declared scope
+
+#### Scenario: The client reads how its invoices reach it
+
+- **GIVEN** Remco's client account is linked to the pipelinq client Conduction intern
+- **AND** that client's shillinq customer has `deliveryMethod` peppol and `invoiceEmail` crediteuren@zuiddrecht.nl
+- **WHEN** the portal reads `myBilling` for Remco (board conduction/PtInvoices, Betaalafspraken)
+- **THEN** the row carries `deliveryMethod`, labelled "Factuur" and worded "in dit portaal en via Peppol", and `invoiceEmail`, labelled "Factuur-e-mailadres"
+- **AND** no other field of the debtor record, such as the refund account
+
+@e2e exclude contribution manifest is server-side, covered by PHPUnit PortalContributionProviderTest::testTheClientManifestReadsHowItsInvoicesReachIt; the rendered rows are portaliq's
+
+### Requirement: A client reads the invoices billed to its organisation
+
+Shillinq SHALL contribute to the portal audience `client` the collections `salesInvoices` and
+`paymentRequests`, and no action. Each collection SHALL be scoped by the claim `pipelinq.clientId`
+through a one-hop join on CustomerMaster: a row SHALL be shown only when its customer
+(`customerId`, or `debtor.customerMasterId` for a payment request) is a customer whose
+`externalReference` equals the claim. An account without the claim, or a client without such a
+customer, SHALL read no rows.
+
+#### Scenario: Fatima sees what Gemeente Zuiddrecht owes
+
+- **GIVEN** Fatima's client account is linked to the pipelinq client Gemeente Zuiddrecht
+- **AND** the shillinq customer of Gemeente Zuiddrecht carries that client's id in `externalReference`
+- **AND** that customer has one issued invoice of 4840 ex VAT and paid older ones
+- **WHEN** Fatima opens Mijn Conduction
+- **THEN** the portal reads those invoices and its Facturen figure shows "€ 4.840"
+
+@e2e exclude contribution manifest and scoping are server-side, covered by PHPUnit PortalContributionProviderTest::testTheClientManifestListsTheLinkedClientsInvoicesReadOnly; the rendered figure is portaliq's (tests/mijn-figures.spec.mjs)
+
+#### Scenario: Another client's invoices stay out
+
+- **GIVEN** Bram's client account is linked to Veldhuis Engineering
+- **WHEN** Bram opens Mijn Conduction
+- **THEN** no invoice of Gemeente Zuiddrecht is read for him
+
+@e2e exclude scoping is enforced by portaliq's join on the declared via, covered by PHPUnit on the declared scope
+
+### Requirement: A client reads its own strip cards
+
+Shillinq SHALL contribute to the portal audience `client` the collection `myStripCards` on `RetainerPool`, filtered to `poolKind` prepaid. It SHALL be scoped by `clientId` through a one-hop join on CustomerMaster: `clientId` matches the `customerId` of the customer whose `externalReference` equals the claim `pipelinq.clientId`. It SHALL NOT be listable. An account without the claim, or a client without such a customer, SHALL read no row. No other audience SHALL read it.
+
+#### Scenario: Remco sees Conduction's strip card
+
+- **GIVEN** Remco's client account is linked to the pipelinq client Conduction intern
+- **AND** the shillinq customer of Conduction intern carries that client's id in `externalReference` and the Tempo customer key in `customerId`
+- **AND** a prepaid pool with that `clientId` has 40 hours bought and 12 left
+- **WHEN** the portal reads `myStripCards` for Remco
+- **THEN** it reads that pool with `purchasedHours` 40 and `remainingHours` 12 (the pool's purchased hours minus its materialized drawdowns, prepaid-hour-bundles REQ-RETN-014; the import's `openingBalanceHours` snapshot never moves and is not what the card shows)
+
+@e2e exclude contribution manifest and scoping are server-side, covered by PHPUnit PortalContributionProviderTest::testTheClientManifestReadsItsOwnStripCards; the rendered card is portaliq's
+
+#### Scenario: Another client's cards stay out
+
+- **GIVEN** Bram's client account is linked to Veldhuis Engineering
+- **WHEN** the portal reads `myStripCards` for Bram
+- **THEN** it reads only pools of Veldhuis Engineering's customer, or none
+
+@e2e exclude scoping is enforced by portaliq on the declared scopeField, scopeClaim and via join, covered by PHPUnit on the declared scope
