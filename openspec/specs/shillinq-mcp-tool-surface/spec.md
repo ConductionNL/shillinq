@@ -66,6 +66,8 @@ rationale in `design.md`.
 - **THEN** exactly 24 shillinq tools exist (12 schemas x `search` + `get`)
 - **AND** every one of them is `readOnlyHint: true` and `scope: "read"`
 
+@e2e exclude covered by tests/Unit/Mcp/McpDerivedReadSurfaceFragmentTest.php::testSurfaceIsTwelveSchemasTimesSearchAndGet, ::testEveryDeclaredToolIsReadOnly (phpunit)
+
 #### Scenario: an unknown search filter fails the import rather than shipping
 - **GIVEN** a `search.filters` entry that is not a property of its schema
 - **WHEN** the register is imported
@@ -76,6 +78,8 @@ rationale in `design.md`.
 - **GIVEN** a schema in the OFF list (e.g. `GLLine`, `Employee`, `XBRLMapping`, `MatchingRule`)
 - **WHEN** the MCP tool list is enumerated
 - **THEN** no `shillinq.{that-schema}.{verb}` tool exists
+
+@e2e exclude covered by tests/Unit/Mcp/McpDerivedReadSurfaceFragmentTest.php::testLedgerCannotBeDeletedFromAndOffSchemasStayOff (phpunit)
 
 ### Requirement: REQ-MCP-003 — Write tools MUST be exposed only under hermiq's default-deny scope×reach grant model; BSN- and credential-bearing schemas stay excluded outright
 
@@ -133,6 +137,8 @@ each tool's declared `scope` (`read`/`create`/`update`/`delete`) and `reach`
 - **WHEN** the MCP tool list is enumerated
 - **THEN** no `shillinq.*` tool with `scope: delete` targets `GLTransaction`
 - **AND** no BSN- or credential-bearing schema is reachable through any tool
+
+@e2e exclude covered by tests/Unit/Mcp/McpDerivedReadSurfaceFragmentTest.php::testLedgerCannotBeDeletedFromAndOffSchemasStayOff, ::testEveryDeclaredToolIsReadOnly (phpunit)
 
 ### Requirement: REQ-MCP-004 — The provider SHALL cover every user action, one tool per action, reads separated from writes
 
