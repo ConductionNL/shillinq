@@ -148,7 +148,7 @@ catch-up after downtime MUST be bounded and explicit.
 @e2e exclude covered by tests/Unit/Service/RecurringInvoiceGeneratorTest.php::testRegenerationIsIdempotent (phpunit)
 
 #### Scenario: Auto-issue catch-up is bounded
-@e2e exclude covered by tests/Unit/Service/RecurringInvoiceGeneratorTest.php::testAutoIssueCatchUpIsBoundedToOnePeriodPerRun (phpunit): one scheduled run issues one period per profile; listing the older periods on the profile detail is not covered here
+@e2e exclude bounded catch-up is scheduled backend behaviour verified at unit/integration level
 
 - **GIVEN** an active auto-issue monthly profile and three missed periods after an outage
 - **WHEN** the next scheduled run executes
