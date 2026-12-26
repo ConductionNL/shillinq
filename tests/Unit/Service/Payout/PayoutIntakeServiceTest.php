@@ -91,11 +91,12 @@ final class PayoutIntakeServiceTest extends TestCase {
 	/**
 	 * The service over an in-memory store that filters on properties as OpenRegister does.
 	 *
-	 * @param PayoutMatchingService|null $matching A matcher to use instead of the real one.
+	 * @param PayoutMatchingService|null $matching    A matcher to use instead of the real one.
+	 * @param string                     $clearingMap The paymentRevenueAccounts setting; empty configures no clearing account.
 	 *
 	 * @return PayoutIntakeService
 	 */
-	private function service(?PayoutMatchingService $matching = null): PayoutIntakeService {
+	private function service(?PayoutMatchingService $matching = null, string $clearingMap = '{"clearing":"1290"}'): PayoutIntakeService {
 		$schema = '';
 		$objects = $this->createMock(ObjectServiceInterface::class);
 		$objects->method('setRegister')->willReturnSelf();
@@ -137,7 +138,9 @@ final class PayoutIntakeServiceTest extends TestCase {
 		);
 
 		$config = $this->createMock(IAppConfig::class);
-		$config->method('getValueString')->willReturnCallback(static fn (string $app, string $key, string $default=''): string => $default);
+		$config->method('getValueString')->willReturnCallback(
+			static fn (string $app, string $key, string $default=''): string => ($key === 'paymentRevenueAccounts' ? $clearingMap : $default)
+		);
 		$location = $this->createConfiguredMock(RegisterLocation::class, ['getRegisterSlug' => 'shillinq']);
 
 		return new PayoutIntakeService(
@@ -217,7 +220,7 @@ final class PayoutIntakeServiceTest extends TestCase {
 		$this->assertSame('PO-st_example0001', $journal['journalNumber']);
 		$this->assertSame('THV', $journal['administrationId']);
 		$this->assertSame(
-			[['1020', 'debit', 201.85], ['4720', 'debit', 1.35], ['1100', 'debit', 20.0], ['clearing', 'credit', 223.2]],
+			[['1020', 'debit', 201.85], ['4720', 'debit', 1.35], ['1100', 'debit', 20.0], ['1290', 'credit', 223.2]],
 			array_map(static fn (array $line): array => [$line['accountNumber'], $line['side'], $line['amount']], $journal['lines'])
 		);
 	}//end testASettlementIsKeptAsOneMatchedAndBookedPayout()
@@ -254,6 +257,22 @@ final class PayoutIntakeServiceTest extends TestCase {
 		$this->assertSame('matched', $this->rows['ProviderPayout'][0]['state']);
 		$this->assertArrayNotHasKey('glTransactionId', $this->rows['ProviderPayout'][0]);
 	}//end testAPayoutThatCannotBePostedIsKeptMatched()
+
+	/**
+	 * Without a clearing account no journal entry is saved and the payout stays matched.
+	 *
+	 * @return void
+	 */
+	public function testAPayoutWithoutAClearingAccountIsKeptMatched(): void {
+		$this->transitions->expects($this->never())->method('runAsSystem');
+
+		$outcome = $this->service(clearingMap: '')->record(settlement: self::settlement());
+
+		$this->assertSame(PayoutIntakeService::RESULT_RECORDED, $outcome['result']);
+		$this->assertSame('matched', $this->rows['ProviderPayout'][0]['state']);
+		$this->assertArrayNotHasKey('glTransactionId', $this->rows['ProviderPayout'][0]);
+		$this->assertArrayNotHasKey('JournalEntry', $this->rows);
+	}//end testAPayoutWithoutAClearingAccountIsKeptMatched()
 
 	/**
 	 * A journal entry saved without an id is never posted; the payout stays matched.

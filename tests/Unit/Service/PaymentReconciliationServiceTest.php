@@ -651,6 +651,32 @@ final class PaymentReconciliationServiceTest extends TestCase {
 	}//end testUnmappedRequestTypeDoesNotBook()
 
 	/**
+	 * A mapped request type without a clearing account books NOTHING: the
+	 * request waits in captured_unapplied with a reason naming the clearing
+	 * account setting, instead of posting to an account no ledger carries.
+	 *
+	 * @return void
+	 */
+	public function testMissingClearingAccountDoesNotBook(): void {
+		$saved = [];
+		$stub = $this->buildObjectServiceStub(['PaymentRequest' => [$this->objectRequest('dwangsom')]], $saved);
+		$service = $this->makeServiceWithAccounts($stub, ['dwangsom' => '8400']);
+
+		$out = $service->reconcile('mollie', ['paymentIntentId' => 'tr_obj', 'outcome' => 'captured']);
+
+		self::assertSame(PaymentReconciliationService::RESULT_UNAPPLIED, $out['result']);
+
+		$schemas = array_map(static fn (array $s): string => $s['schema'], $saved);
+		self::assertNotContains('JournalEntry', $schemas);
+		self::assertNotContains('GLTransaction', $schemas);
+
+		$request = array_values(array_filter($saved, static fn (array $s): bool => $s['schema'] === 'PaymentRequest'))[0]['object'];
+		self::assertSame('captured_unapplied', $request['state']);
+		self::assertStringContainsString('clearing', (string)$request['failureReason']);
+		self::assertStringContainsString('paymentRevenueAccounts', (string)$request['failureReason']);
+	}//end testMissingClearingAccountDoesNotBook()
+
+	/**
 	 * An object request never reaches the invoice branch: there is no invoice, and
 	 * a capture that fell through to settleLinkedInvoice() would land in
 	 * captured_unapplied for the wrong reason. The tell is that the invoice in the

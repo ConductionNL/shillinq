@@ -34,6 +34,7 @@ use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use InvalidArgumentException;
 use RuntimeException;
 
 /**
@@ -99,6 +100,7 @@ final class CaptureBookingServiceTest extends TestCase {
 	 * @return CaptureBookingService
 	 */
 	private function service(array $data=[], array $config=[]): CaptureBookingService {
+		$config += ['paymentRevenueAccounts' => '{"clearing":"1200"}'];
 		$this->saved = [];
 		$store = new InMemoryObjectServiceStub(data: $data, saveSink: $this->saved);
 		$appConfig = $this->createMock(IAppConfig::class);
@@ -130,7 +132,7 @@ final class CaptureBookingServiceTest extends TestCase {
 	}//end testTheJournalBooksClearingToDebtors()
 
 	/**
-	 * Without configuration: the clearing placeholder and debtors 1100; the intent id stands in for a provider id.
+	 * With only the clearing account configured: debtors default to 1100; the intent id stands in for a provider id.
 	 *
 	 * @return void
 	 */
@@ -142,7 +144,7 @@ final class CaptureBookingServiceTest extends TestCase {
 
 		$this->assertSame('CA-tr_intent', $journal['journalNumber']);
 		$this->assertSame('Capture tr_intent of invoice inv-2', $journal['description']);
-		$this->assertSame(['clearing', '1100'], array_column($journal['lines'], 'accountNumber'));
+		$this->assertSame(['1200', '1100'], array_column($journal['lines'], 'accountNumber'));
 	}//end testTheDefaultsAndThePaymentIntentId()
 
 	/**
@@ -176,6 +178,27 @@ final class CaptureBookingServiceTest extends TestCase {
 		$this->assertCount(1, $this->saved);
 		$this->assertSame('JournalEntry', $this->saved[0]['schema']);
 	}//end testACaptureIsBookedOnce()
+
+	/**
+	 * Without a clearing account the capture is refused naming the setting, and nothing is saved.
+	 *
+	 * @return void
+	 */
+	public function testACaptureWithoutAClearingAccountIsRefused(): void {
+		$service = $this->service(config: ['paymentRevenueAccounts' => '']);
+
+		try {
+			$service->journal(request: self::request(id: '6'), invoice: []);
+			$this->fail('A journal without a clearing account must be refused.');
+		} catch (InvalidArgumentException $e) {
+			$this->assertStringContainsString('clearing', $e->getMessage());
+			$this->assertStringContainsString('paymentRevenueAccounts', $e->getMessage());
+		}
+
+		$this->transitions->expects($this->never())->method('run');
+		$this->assertNull($service->book(registerSlug: 'shillinq', request: self::request(id: '6'), invoice: []));
+		$this->assertSame([], $this->saved);
+	}//end testACaptureWithoutAClearingAccountIsRefused()
 
 	/**
 	 * A refused posting is logged and answers null.

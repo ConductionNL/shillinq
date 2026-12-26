@@ -139,3 +139,27 @@ Before the confirm declaration of a bank match is switched to `booking: journal`
 - GIVEN a posted manual payment in a closed period, an entry posted by the bank, a draft entry and a recurring entry
 - WHEN the check runs
 - THEN none of them is listed and the command exits 0
+
+### Requirement: A payment without a clearing account is refused (REQ-LBT-009)
+
+A captured payment, a paid payment request and a provider payout SHALL book against the clearing account set in `paymentRevenueAccounts`. When none is configured, the booking SHALL be refused with a reason that names the clearing account setting, and no journal entry SHALL be saved. A booking SHALL NOT fall back to a placeholder account number.
+
+#### Scenario: A capture without a clearing account is refused
+- GIVEN no clearing account is configured for payments
+- WHEN `CaptureBookingService` books a captured payment
+- THEN no journal entry is saved, and the refusal names the clearing account setting
+
+#### Scenario: A payment reconciliation without a clearing account is refused
+- GIVEN no clearing account is configured for payments
+- WHEN `PaymentReconciliationService` books a paid request
+- THEN no journal entry is saved, and the request waits as captured but unapplied with a reason naming the clearing account setting
+
+#### Scenario: A payout without a clearing account stays matched
+- GIVEN no clearing account is configured for payments
+- WHEN `PayoutPostingRule` builds the payout's lines
+- THEN it refuses naming the clearing account setting, and `PayoutIntakeService` leaves the payout matched with its warning
+
+#### Scenario: A configured clearing account posts as today
+- GIVEN a clearing account 1100 is configured
+- WHEN each of the three services books
+- THEN its lines name 1100

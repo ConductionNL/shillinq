@@ -57,6 +57,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Service;
 
+use InvalidArgumentException;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
@@ -765,9 +766,15 @@ class PaymentReconciliationService implements PaymentReconciliationServiceInterf
 			return 'This payment request carries no amount above zero, so there is nothing to book.';
 		}
 
+		try {
+			$clearing = $this->revenueAccounts()->requireClearing();
+		} catch (InvalidArgumentException $e) {
+			return $e->getMessage();
+		}
+
 		$request['revenueAccount'] = $account;
 
-		$journal = $this->buildReceiptJournal(request: $request);
+		$journal = $this->buildReceiptJournal(request: $request, clearing: $clearing);
 
 		return $this->postReceiptJournal(registerSlug: $registerSlug, journal: $journal, requestType: $requestType);
 	}//end bookObjectReceipt()
@@ -775,13 +782,14 @@ class PaymentReconciliationService implements PaymentReconciliationServiceInterf
 	/**
 	 * Build the two-line receipt JournalEntry for a captured object request.
 	 *
-	 * @param array<string, mixed> $request The captured PaymentRequest, stamped with the revenueAccount mapped to its requestType.
+	 * @param array<string, mixed> $request  The captured PaymentRequest, stamped with the revenueAccount mapped to its requestType.
+	 * @param string               $clearing The configured clearing account the receipt is debited to.
 	 *
 	 * @return array<string, mixed> The draft JournalEntry.
 	 *
 	 * @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-002)
 	 */
-	private function buildReceiptJournal(array $request): array {
+	private function buildReceiptJournal(array $request, string $clearing): array {
 		$subject = [];
 		if (is_array($request['subject'] ?? null) === true) {
 			$subject = (array)$request['subject'];
@@ -790,7 +798,6 @@ class PaymentReconciliationService implements PaymentReconciliationServiceInterf
 		$memo = $this->describeSubject(subject: $subject, requestType: (string)($request['requestType'] ?? ''));
 		$capturedAt = (string)($request['capturedAt'] ?? gmdate('Y-m-d\TH:i:s\Z'));
 		$postingDate = substr($capturedAt, 0, 10);
-		$clearing = $this->revenueAccounts()->resolve(requestType: 'clearing');
 
 		$journal = [
 			'journalNumber' => sprintf('PR-%s', (string)($request['paymentIntentId'] ?? $postingDate)),
@@ -802,7 +809,7 @@ class PaymentReconciliationService implements PaymentReconciliationServiceInterf
 			'state' => 'draft',
 			'lines' => [
 				[
-					'accountNumber' => ($clearing ?? 'clearing'),
+					'accountNumber' => $clearing,
 					'side' => 'debit',
 					'amount' => (float)($request['amount'] ?? 0),
 					'description' => $memo,
