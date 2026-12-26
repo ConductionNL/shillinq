@@ -10,7 +10,7 @@
  * accepts a legacy page and returns the same canonical shape for it.
  */
 
-const legacyBody = (page) => {
+function legacyBody (page) {
 	const cells = new Map((page?.config?.layout ?? []).map((cell) => [cell.widgetId, cell]))
 	return (page?.config?.widgets ?? []).map((w) => {
 		const { id, type, content, ...props } = w
@@ -28,7 +28,8 @@ const legacyBody = (page) => {
 	})
 }
 
-const legacySidebar = (page) => (page?.config?.sidebarProps?.tabs ?? []).flatMap(
+function legacySidebar (page) {
+  return (page?.config?.sidebarProps?.tabs ?? []).flatMap(
 	(tab) => (tab.widgets ?? []).map(({ type, ...rest }) => ({
 		widgetKey: type,
 		slot: 'sidebar',
@@ -36,6 +37,7 @@ const legacySidebar = (page) => (page?.config?.sidebarProps?.tabs ?? []).flatMap
 		props: rest,
 	})),
 )
+}
 
 /**
  * The widgets a page declares in its body.
@@ -43,9 +45,11 @@ const legacySidebar = (page) => (page?.config?.sidebarProps?.tabs ?? []).flatMap
  * @param {object} page The manifest page.
  * @return {Array<object>} The body widgets.
  */
-export const bodyWidgets = (page) => (page?.widgets
+export function bodyWidgets (page) {
+  return page?.widgets
 	? page.widgets.filter((w) => w.slot !== 'sidebar')
-	: legacyBody(page))
+	: legacyBody(page)
+}
 
 /**
  * The widgets a page declares in one sidebar tab.
@@ -54,10 +58,12 @@ export const bodyWidgets = (page) => (page?.widgets
  * @param {string} [tabGroup] The tab id; omit for every sidebar widget.
  * @return {Array<object>} The sidebar widgets.
  */
-export const sidebarWidgets = (page, tabGroup) => (page?.widgets
+export function sidebarWidgets (page, tabGroup) {
+  return (page?.widgets
 	? page.widgets.filter((w) => w.slot === 'sidebar')
 	: legacySidebar(page))
 	.filter((w) => tabGroup === undefined || w.tabGroup === tabGroup)
+}
 
 /**
  * A widget's content block (what the widget renders from).

@@ -16,6 +16,7 @@
 import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
+import { bodyWidgets, contentOf } from './helpers/widgetDialect.js'
 
 const ROOT = path.resolve(__dirname, '../..')
 const manifest = JSON.parse(
@@ -26,19 +27,21 @@ const register = JSON.parse(
 	fs.readFileSync(path.join(ROOT, 'lib/Settings/shillinq_register.json'), 'utf8'),
 )
 const exportSchema = register.components.schemas.Iv3Export
-const widget = (id) => page.config.widgets.find((candidate) => candidate.id === id)
+const widgets = bodyWidgets(page)
+const widget = (id) => widgets.find((candidate) => candidate.id === id)
 
 describe('Iv3Aanlevering layout', () => {
 	it('places every declared widget exactly once', () => {
-		const placed = page.config.layout.map((item) => item.widgetId).sort()
-		const declared = page.config.widgets.map((widget) => widget.id).sort()
+		const placed = widgets.filter((item) => item.gridWidth > 0).map((item) => item.id).sort()
+		const declared = widgets.map((w) => w.id).sort()
 		expect(placed).toEqual(declared)
+		expect(new Set(declared).size).toBe(declared.length)
 	})
 
 	it('keeps every tile inside the 12-column grid without overlap', () => {
 		const cells = new Set()
-		for (const item of page.config.layout) {
-			expect(item.gridX + item.gridWidth, item.widgetId).toBeLessThanOrEqual(
+		for (const item of widgets) {
+			expect(item.gridX + item.gridWidth, item.id).toBeLessThanOrEqual(
 				12,
 			)
 			for (let x = item.gridX; x < item.gridX + item.gridWidth; x++) {
@@ -46,7 +49,7 @@ describe('Iv3Aanlevering layout', () => {
 					const cell = `${x},${y}`
 					expect(
 						cells.has(cell),
-						`${item.widgetId} overlaps at ${cell}`,
+						`${item.id} overlaps at ${cell}`,
 					).toBe(false)
 					cells.add(cell)
 				}
@@ -63,15 +66,15 @@ describe('Iv3Aanlevering layout', () => {
 		'%s counts Iv3Export records of this year instead of an unknown aggregate',
 		(id, state) => {
 			const w = widget(id)
-			expect(w.type).toBe('stat')
-			expect(w.dataSource).toBeUndefined()
-			expect(w.content.source).toMatchObject({
+			expect(w.widgetKey).toBe('stat')
+			expect(w.props.dataSource).toBeUndefined()
+			expect(contentOf(w).source).toMatchObject({
 				register: 'shillinq',
 				schema: 'Iv3Export',
 				metric: 'count',
 			})
-			expect(w.content.source.filter.reportingYear).toBe('@currentFiscalYear')
-			expect(w.content.source.filter.state).toEqual(state)
+			expect(contentOf(w).source.filter.reportingYear).toBe('@currentFiscalYear')
+			expect(contentOf(w).source.filter.state).toEqual(state)
 			for (const value of [].concat(state ?? [])) {
 				expect(exportSchema.properties.state.enum).toContain(value)
 			}
@@ -80,19 +83,19 @@ describe('Iv3Aanlevering layout', () => {
 
 	it('lists the recent exports as an object-table the renderer reads', () => {
 		const w = widget('iv3-recent-exports')
-		expect(w.type).toBe('object-table')
-		expect(w.dataSource).toBeUndefined()
-		expect(w.content.source).toMatchObject({
+		expect(w.widgetKey).toBe('object-table')
+		expect(w.props.dataSource).toBeUndefined()
+		expect(contentOf(w).source).toMatchObject({
 			schema: 'Iv3Export',
 			order: { generatedAt: 'desc' },
 			limit: 10,
 		})
-		for (const column of w.content.columns) {
+		for (const column of contentOf(w).columns) {
 			expect(exportSchema.properties[column.key], column.key).toBeDefined()
 		}
 	})
 
 	it('uses no stats-block aggregate the renderer does not know', () => {
-		expect(JSON.stringify(page.config.widgets)).not.toContain('lastState')
+		expect(JSON.stringify(widgets)).not.toContain('lastState')
 	})
 })

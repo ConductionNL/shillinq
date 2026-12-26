@@ -17,6 +17,7 @@ import path from 'path'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createSSRApp } from 'vue'
 import { renderToString } from 'vue/server-renderer'
+import { bodyWidgets, contentOf } from './helpers/widgetDialect.js'
 
 const http = vi.hoisted(() => ({ get: vi.fn() }))
 vi.mock('@nextcloud/axios', () => ({ default: http }))
@@ -205,19 +206,17 @@ describe('the project page', () => {
 	const page = manifest.pages.find((p) => p.id === 'ProjectDetail')
 
 	it('places the card after the hours budget, through its slot', () => {
-		const ids = page.config.widgets.map((w) => w.id)
+		const ids = bodyWidgets(page).map((w) => w.id)
 		expect(ids.indexOf('project-billable-hours')).toBe(
 			ids.indexOf('project-hours') + 1,
 		)
 		expect(
-			page.config.widgets.find((w) => w.id === 'project-billable-hours').type,
+			bodyWidgets(page).find((w) => w.id === 'project-billable-hours').widgetKey,
 		).toBe('custom')
 		expect(page.slots['widget-project-billable-hours']).toBe(
 			'ProjectBillableHoursCard',
 		)
-		const cell = page.config.layout.find(
-			(c) => c.widgetId === 'project-billable-hours',
-		)
+		const cell = bodyWidgets(page).find((c) => c.id === 'project-billable-hours')
 		expect([cell.gridY, cell.gridWidth]).toEqual([5, 12])
 		const registry = fs.readFileSync(
 			path.join(__dirname, '../../src/registry.js'),
@@ -227,17 +226,17 @@ describe('the project page', () => {
 	})
 
 	it("shows each assignment's billing role and rate in Hours per assignment", () => {
-		const list = page.config.widgets.find((w) => w.id === 'project-assignments')
-		const keys = list.content.columns.map((c) => c.key)
+		const list = bodyWidgets(page).find((w) => w.id === 'project-assignments')
+		const keys = contentOf(list).columns.map((c) => c.key)
 		expect(keys).toContain('billingRoleId')
 		expect(keys).toContain('recognisedRate')
 		expect(
-			list.content.columns.find((c) => c.key === 'billingRoleId').label,
+			contentOf(list).columns.find((c) => c.key === 'billingRoleId').label,
 		).toBe('Billing role')
 	})
 
 	it('keeps the layout free of overlapping cells', () => {
-		const cells = page.config.layout
+		const cells = bodyWidgets(page)
 		for (const a of cells) {
 			for (const b of cells) {
 				if (a === b) continue
@@ -246,7 +245,7 @@ describe('the project page', () => {
 					&& b.gridX < a.gridX + a.gridWidth
 					&& a.gridY < b.gridY + b.gridHeight
 					&& b.gridY < a.gridY + a.gridHeight
-				expect(overlap, `${a.widgetId} overlaps ${b.widgetId}`).toBe(false)
+				expect(overlap, `${a.id} overlaps ${b.id}`).toBe(false)
 			}
 		}
 	})

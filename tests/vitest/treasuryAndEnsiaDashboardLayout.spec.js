@@ -14,6 +14,7 @@
 import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
+import { bodyWidgets, contentOf } from './helpers/widgetDialect.js'
 
 const ROOT = path.resolve(__dirname, '../..')
 const manifest = JSON.parse(
@@ -37,26 +38,24 @@ describe.each([
 		['ensia-college-verklaring-howto', 'ensia-cycles-for-sign-off'],
 	],
 ])('%s layout', (id, expected) => {
-	const config = pageOf(id).config
+	const widgets = bodyWidgets(pageOf(id))
 
 	it('places every declared widget once', () => {
-		const placed = config.layout.map((item) => item.widgetId)
-		expect(placed).toEqual(expected)
-		expect(new Set(config.widgets.map((widget) => widget.id))).toEqual(
-			new Set(expected),
-		)
+		const placed = widgets.map((item) => item.id)
+		expect([...placed].sort()).toEqual([...expected].sort())
+		expect(new Set(placed).size).toBe(placed.length)
 	})
 
 	it('uses only widget types the dashboard renders', () => {
-		for (const widget of config.widgets) {
-			expect(RENDERED, widget.id).toContain(widget.type)
+		for (const widget of widgets) {
+			expect(RENDERED, widget.id).toContain(widget.widgetKey)
 		}
 	})
 
 	it('keeps every tile inside the grid without overlap', () => {
 		const cells = new Set()
-		for (const item of config.layout) {
-			expect(item.gridX + item.gridWidth, item.widgetId).toBeLessThanOrEqual(
+		for (const item of widgets) {
+			expect(item.gridX + item.gridWidth, item.id).toBeLessThanOrEqual(
 				12,
 			)
 			for (let x = item.gridX; x < item.gridX + item.gridWidth; x++) {
@@ -64,7 +63,7 @@ describe.each([
 					const key = `${x}:${y}`
 					expect(
 						cells.has(key),
-						`${item.widgetId} overlaps at ${key}`,
+						`${item.id} overlaps at ${key}`,
 					).toBe(false)
 					cells.add(key)
 				}
@@ -75,10 +74,10 @@ describe.each([
 
 describe('ENSIACollegeVerklaring', () => {
 	it('links each listed cycle to the detail page that holds the downloads', () => {
-		const table = pageOf('ENSIACollegeVerklaring').config.widgets.find(
-			(widget) => widget.type === 'object-table',
+		const table = bodyWidgets(pageOf('ENSIACollegeVerklaring')).find(
+			(widget) => widget.widgetKey === 'object-table',
 		)
-		expect(table.content.rowRoute).toBe('ENSIACycleDetail')
+		expect(contentOf(table).rowRoute).toBe('ENSIACycleDetail')
 		const detail = pageOf('ENSIACycleDetail').config.headerActions.map(
 			(action) => action.handler,
 		)

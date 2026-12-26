@@ -12,6 +12,7 @@
 import fs from 'fs'
 import path from 'path'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { bodyWidgets, contentOf } from './helpers/widgetDialect.js'
 
 const ROOT = path.resolve(__dirname, '../..')
 const manifest = JSON.parse(
@@ -62,26 +63,16 @@ const pair = {
 }
 
 /**
- * The widget ids a detail page places: its layout cells, the tabs of a
- * placed tabs widget (`widgetId` and the `widgetIds` stack), and its side
- * column. A widget declared but placed nowhere never renders.
+ * The widget ids a detail page places: the widgets of its body, and its side
+ * column.
  *
- * @param {object} config The page config.
+ * @param {object} page The manifest page.
  * @return {string[]} The placed ids.
  */
-function placedWidgetIds(config) {
-	const ids = new Set((config.layout || []).map((c) => c.widgetId))
-	for (const entry of config.sideColumn || []) {
+function placedWidgetIds(page) {
+	const ids = new Set(bodyWidgets(page).map((w) => w.id))
+	for (const entry of page.config.sideColumn || []) {
 		ids.add(typeof entry === 'string' ? entry : entry.id)
-	}
-	for (const widget of config.widgets || []) {
-		if (widget.type === 'tabs' && ids.has(widget.id)) {
-			for (const tab of widget.content.tabs || []) {
-				for (const id of tab.widgetIds || [tab.widgetId]) {
-					ids.add(id)
-				}
-			}
-		}
 	}
 	return [...ids]
 }
@@ -150,8 +141,8 @@ describe('relations both ways', () => {
 		const payee = payables.pages.find((p) => p.id === 'PayeeDetail')
 		const handlers = [
 			...report.config.headerActions.map((a) => a.handler),
-			...report.config.widgets.flatMap((w) =>
-				(w.content.actions || []).map((a) => a.handler),
+			...bodyWidgets(report).flatMap((w) =>
+				(contentOf(w).actions || []).map((a) => a.handler),
 			),
 			...payee.config.headerActions
 				.filter((a) => a.type === 'handler')
@@ -160,13 +151,8 @@ describe('relations both ways', () => {
 		for (const handler of handlers) {
 			expect(mainJs).toContain(`\t${handler},`)
 		}
-		const urls = [...report.config.widgets, ...customer.config.widgets]
-			.map(
-				(w) =>
-					w.content
-					&& w.content.endpointSource
-					&& w.content.endpointSource.url,
-			)
+		const urls = [...bodyWidgets(report), ...bodyWidgets(customer)]
+			.map((w) => contentOf(w).endpointSource?.url)
 			.filter(Boolean)
 		expect(urls.length).toBeGreaterThanOrEqual(7)
 		for (const url of urls) {
@@ -175,8 +161,8 @@ describe('relations both ways', () => {
 				.replace('@objectId', '{customerId}')
 			expect(routes).toContain(`'url' => '${route}'`)
 		}
-		expect(placedWidgetIds(customer.config)).toEqual(
-			expect.arrayContaining(customer.config.widgets.map((w) => w.id)),
+		expect(placedWidgetIds(customer)).toEqual(
+			expect.arrayContaining(bodyWidgets(customer).map((w) => w.id)),
 		)
 	})
 })

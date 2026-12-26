@@ -13,6 +13,7 @@
 import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
+import { bodyWidgets, contentOf } from './helpers/widgetDialect.js'
 
 const ROOT = path.resolve(__dirname, '../..')
 const manifest = JSON.parse(
@@ -23,25 +24,26 @@ const routes = fs.readFileSync(path.join(ROOT, 'appinfo/routes.php'), 'utf8')
 
 describe('SchatkistPositie dashboard', () => {
 	it('draws the position as a line chart with the threshold as reference line', () => {
-		const widget = page.config.widgets.find(
+		const widget = bodyWidgets(page).find(
 			(candidate) => candidate.id === 'schatkist-position',
 		)
-		expect(widget.type).toBe('chart')
-		expect(widget.content.chartKind).toBe('line')
-		expect(widget.content.endpointSource.labelsPath).toBe('dates')
+		const content = contentOf(widget)
+		expect(widget.widgetKey).toBe('chart')
+		expect(content.chartKind).toBe('line')
+		expect(content.endpointSource.labelsPath).toBe('dates')
 		expect(
-			widget.content.endpointSource.series.map((serie) => serie.path),
+			content.endpointSource.series.map((serie) => serie.path),
 		).toEqual(['position'])
-		expect(widget.content.referenceLines).toEqual([
+		expect(content.referenceLines).toEqual([
 			{ valuePath: 'threshold', label: 'Threshold {value}' },
 		])
 	})
 
 	it('reads from a route the app declares', () => {
-		const widget = page.config.widgets.find(
+		const widget = bodyWidgets(page).find(
 			(candidate) => candidate.id === 'schatkist-position',
 		)
-		const url = widget.content.endpointSource.url.replace('/apps/shillinq', '')
+		const url = contentOf(widget).endpointSource.url.replace('/apps/shillinq', '')
 		expect(routes).toContain(`'url' => '${url}'`)
 	})
 })

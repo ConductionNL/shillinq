@@ -19,6 +19,7 @@
 import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
+import { bodyWidgets, contentOf } from './helpers/widgetDialect.js'
 import PENDING from './pageFieldsPending.json'
 
 const ROOT = path.resolve(__dirname, '../..')
@@ -94,14 +95,14 @@ function resolves(name, schema) {
  * The page's own field names: its data widgets' includes (a widget that
  * names its own schema is skipped) and its columns.
  *
- * @param {object} config A page config.
+ * @param {object} page A manifest page.
  * @return {Array<string>} The field names.
  */
-function pageFields(config) {
-	const included = (config.widgets || [])
-		.filter((widget) => widget.type === 'data' && !widget.content?.schema)
-		.flatMap((widget) => widget.content?.include || [])
-	const columns = (config.columns || []).map((column) =>
+function pageFields(page) {
+	const included = bodyWidgets(page)
+		.filter((widget) => widget.widgetKey === 'data' && !contentOf(widget).schema)
+		.flatMap((widget) => contentOf(widget).include || [])
+	const columns = (page.config.columns || []).map((column) =>
 		typeof column === 'string' ? column : column?.key,
 	)
 	return [...new Set([...included, ...columns])]
@@ -126,7 +127,7 @@ const pages = [
 function unresolved() {
 	return pages.flatMap((page) => {
 		const schema = schemas.get(page.config.schema)
-		return pageFields(page.config)
+		return pageFields(page)
 			.filter((name) => !resolves(name, schema))
 			.map((name) => `${page.id}: ${name}`)
 	})
