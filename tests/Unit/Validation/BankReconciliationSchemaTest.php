@@ -108,17 +108,17 @@ final class BankReconciliationSchemaTest extends TestCase {
 			self::assertArrayHasKey($field, $schema['properties'], "Missing property: $field");
 		}
 
+		// Only the fields every feature supplies are required (shillinq#4360).
 		$expectedRequired = [
-			'name',
 			'bankAccountId',
-			'statementStartDate',
-			'statementEndDate',
 			'openingBalance',
 			'closingBalance',
-			'status',
 		];
-		foreach ($expectedRequired as $field) {
-			self::assertContains($field, $schema['required'], "Field must be required: $field");
+		self::assertSame($expectedRequired, $schema['required']);
+
+		// Each of these is supplied by one feature only, whose own guard checks it.
+		foreach (['name', 'statementStartDate', 'statementEndDate', 'status'] as $field) {
+			self::assertNotContains($field, $schema['required'], "Field must not be required: $field");
 		}
 
 	}//end testReconciliationDeclaresRequiredFieldSet()

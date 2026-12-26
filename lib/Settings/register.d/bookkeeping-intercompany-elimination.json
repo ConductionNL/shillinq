@@ -17,17 +17,6 @@
         "x-schema-org": "schema:FinancialProduct",
         "x-spec": "openspec/changes/bookkeeping-intercompany-elimination/specs/bookkeeping-intercompany-elimination/spec.md#req-ice-001",
         "type": "object",
-        "required": [
-          "relationId",
-          "groupId",
-          "entityAId",
-          "entityBId",
-          "relationType",
-          "defaultAccountA",
-          "defaultAccountB",
-          "activeFrom",
-          "administrationId"
-        ],
         "properties": {
           "relationId": {
             "type": "string",
@@ -145,17 +134,6 @@
         "x-schema-org": "schema:FinancialProduct",
         "x-spec": "openspec/changes/bookkeeping-intercompany-elimination/specs/bookkeeping-intercompany-elimination/spec.md#req-ice-002",
         "type": "object",
-        "required": [
-          "sourceAdministrationId",
-          "sourceJournalEntryId",
-          "sourceLineNumber",
-          "bookingDate",
-          "glAccount",
-          "currency",
-          "detectionMethod",
-          "detectionConfidence",
-          "administrationId"
-        ],
         "properties": {
           "sourceAdministrationId": {
             "type": "string",
