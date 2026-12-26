@@ -140,7 +140,7 @@ final class InvoiceGuardGapsTest extends TestCase {
 	}//end testPostWithoutObjectOrIdIsRefusedWithoutLookup()
 
 	/**
-	 * An id-only post reads the invoice by id, then its lines by invoiceId, and
+	 * An id-only post reads the invoice by id, (its lines are embedded as `invoiceLines`), and
 	 * refuses an invoice without a billing model.
 	 *
 	 * @return void
@@ -148,20 +148,16 @@ final class InvoiceGuardGapsTest extends TestCase {
 	public function testIdOnlyPostReadsInvoiceAndLinesAndRefusesMissingBillingModel(): void {
 		$this->seed(
 			[
-				'Invoice'     => [['id' => 'inv-7', 'state' => 'draft']],
-				'InvoiceLine' => [['id' => 'l1', 'invoiceId' => 'inv-7', 'sourceType' => 'time_entry']],
+				'ARInvoice' => [['id' => 'inv-7', 'lifecycleState' => 'draft', 'invoiceLines' => [['sourceType' => 'time_entry']]]],
 			]
 		);
 
 		self::assertFalse($this->guard()->canPost(invoiceId: 'inv-7'));
 		self::assertSame(
-			[
-				['Invoice', ['filters' => ['id' => 'inv-7']]],
-				['InvoiceLine', ['filters' => ['invoiceId' => 'inv-7']]],
-			],
+			[['ARInvoice', ['filters' => ['id' => 'inv-7']]]],
 			$this->calls
 		);
-		self::assertSame(['books', 'books'], $this->registers);
+		self::assertSame(['books'], $this->registers);
 	}//end testIdOnlyPostReadsInvoiceAndLinesAndRefusesMissingBillingModel()
 
 	/**
@@ -172,13 +168,12 @@ final class InvoiceGuardGapsTest extends TestCase {
 	public function testIdOnlyPostOfCompleteInvoicePosts(): void {
 		$this->seed(
 			[
-				'Invoice'     => [['id' => 'inv-8', 'billingModel' => 'fixed_fee']],
-				'InvoiceLine' => [['id' => 'l1', 'invoiceId' => 'inv-8', 'sourceType' => 'fixed_fee']],
+				'ARInvoice' => [['id' => 'inv-8', 'billingModel' => 'fixed_fee', 'invoiceLines' => [['sourceType' => 'fixed_fee']]]],
 			]
 		);
 
 		self::assertTrue($this->guard()->canPost(invoiceId: 'inv-8'));
-		self::assertCount(2, $this->calls);
+		self::assertCount(1, $this->calls);
 	}//end testIdOnlyPostOfCompleteInvoicePosts()
 
 	/**
@@ -187,10 +182,10 @@ final class InvoiceGuardGapsTest extends TestCase {
 	 * @return void
 	 */
 	public function testLookupWithNonArrayFirstRowIsRefused(): void {
-		$this->seed(['Invoice' => ['not-a-row', ['id' => 'inv-9', 'billingModel' => 'fixed_fee']]]);
+		$this->seed(['ARInvoice' => ['not-a-row', ['id' => 'inv-9', 'billingModel' => 'fixed_fee']]]);
 
 		self::assertFalse($this->guard()->canPost(invoiceId: 'inv-9'));
-		self::assertSame([['Invoice', ['filters' => ['id' => 'inv-9']]]], $this->calls);
+		self::assertSame([['ARInvoice', ['filters' => ['id' => 'inv-9']]]], $this->calls);
 	}//end testLookupWithNonArrayFirstRowIsRefused()
 
 	/**
@@ -201,7 +196,7 @@ final class InvoiceGuardGapsTest extends TestCase {
 	public function testInlineInvoiceWithEmptyBillingModelIsRefused(): void {
 		$this->objects->expects($this->never())->method('findAll');
 
-		$invoice = ['id' => 'inv-1', 'billingModel' => '', 'lines' => [['sourceType' => 'fixed_fee']]];
+		$invoice = ['id' => 'inv-1', 'billingModel' => '', 'invoiceLines' => [['sourceType' => 'fixed_fee']]];
 
 		self::assertFalse($this->guard()->canPost(invoiceId: 'inv-1', object: $invoice));
 	}//end testInlineInvoiceWithEmptyBillingModelIsRefused()
@@ -232,7 +227,7 @@ final class InvoiceGuardGapsTest extends TestCase {
 			'billingModel' => 't_and_m',
 			'timeEntryIds' => 'time-1',
 			'expenseIds'   => 42,
-			'lines'        => [['sourceType' => 'time_entry']],
+			'invoiceLines'        => [['sourceType' => 'time_entry']],
 		];
 
 		self::assertTrue($this->guard()->canPost(invoiceId: 'inv-2', object: $invoice));
@@ -248,7 +243,7 @@ final class InvoiceGuardGapsTest extends TestCase {
 		$invoice = [
 			'id'           => 'inv-ms',
 			'billingModel' => 'milestone',
-			'lines'        => [
+			'invoiceLines'        => [
 				'garbage',
 				['sourceType' => 'milestone', 'modelSpecificFields' => ['milestoneCompletedAt' => '2026-05-01']],
 			],
@@ -263,7 +258,7 @@ final class InvoiceGuardGapsTest extends TestCase {
 	 * @return void
 	 */
 	public function testMilestoneWithOnlyNonArrayLinesIsRefused(): void {
-		$invoice = ['id' => 'inv-ms2', 'billingModel' => 'milestone', 'lines' => ['garbage', 7]];
+		$invoice = ['id' => 'inv-ms2', 'billingModel' => 'milestone', 'invoiceLines' => ['garbage', 7]];
 
 		self::assertFalse($this->guard()->canPost(invoiceId: 'inv-ms2', object: $invoice));
 	}//end testMilestoneWithOnlyNonArrayLinesIsRefused()
@@ -274,7 +269,7 @@ final class InvoiceGuardGapsTest extends TestCase {
 	 * @return void
 	 */
 	public function testEmptyRegisterSlugFallsBackToShillinq(): void {
-		$this->seed(['Invoice' => [['id' => 'inv-3', 'state' => 'draft']]]);
+		$this->seed(['ARInvoice' => [['id' => 'inv-3', 'lifecycleState' => 'draft']]]);
 
 		self::assertTrue($this->guard(register: '')->canCancel(invoiceId: 'inv-3'));
 		self::assertSame(['shillinq'], $this->registers);
@@ -297,7 +292,7 @@ final class InvoiceGuardGapsTest extends TestCase {
 	 * @return void
 	 */
 	public function testCancelLookupFailureFailsClosedAndLogs(): void {
-		$this->seed(['Invoice' => new RuntimeException('store down')]);
+		$this->seed(['ARInvoice' => new RuntimeException('store down')]);
 
 		$this->logger->expects($this->once())->method('error')->with(
 			'InvoiceGuard: cancel check failed — denying cancel transition (fail-closed)',

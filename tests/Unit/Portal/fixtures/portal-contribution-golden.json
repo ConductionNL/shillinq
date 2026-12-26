@@ -5,9 +5,9 @@
             {
                 "id": "invoices",
                 "register": "shillinq",
-                "schema": "Invoice",
-                "scopeField": "customerReference",
-                "scopeClaim": "customerId",
+                "schema": "ARInvoice",
+                "scopeField": "customerId",
+                "scopeClaim": "customerMasterId",
                 "label": "Mijn facturen",
                 "listable": true
             },

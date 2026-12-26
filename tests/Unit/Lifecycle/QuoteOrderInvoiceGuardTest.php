@@ -316,12 +316,13 @@ class QuoteOrderInvoiceGuardTest extends TestCase {
 	 * @return void
 	 */
 	public function testInvoiceIssueRequiresBalancedTotalAndLine(): void {
-		$this->stubObjectService(['InvoiceLine' => [['invoice' => 'inv-1']]]);
+		$this->stubObjectService([]);
 
 		self::assertTrue(
 			$this->guard->canIssueInvoice(
 				invoiceId: 'inv-1',
 				object: [
+					'invoiceLines' => [['lineId' => '1']],
 					'invoiceNumber' => '2026-0001',
 					'netAmount' => 100.0,
 					'vatAmount' => 21.0,
@@ -338,12 +339,13 @@ class QuoteOrderInvoiceGuardTest extends TestCase {
 	 * @return void
 	 */
 	public function testUnbalancedInvoiceCannotBeIssued(): void {
-		$this->stubObjectService(['InvoiceLine' => [['invoice' => 'inv-1']]]);
+		$this->stubObjectService([]);
 
 		self::assertFalse(
 			$this->guard->canIssueInvoice(
 				invoiceId: 'inv-1',
 				object: [
+					'invoiceLines' => [['lineId' => '1']],
 					'invoiceNumber' => '2026-0001',
 					'netAmount' => 100.0,
 					'vatAmount' => 21.0,
@@ -360,12 +362,13 @@ class QuoteOrderInvoiceGuardTest extends TestCase {
 	 * @return void
 	 */
 	public function testInvoiceWithoutNumberCannotBeIssued(): void {
-		$this->stubObjectService(['InvoiceLine' => [['invoice' => 'inv-1']]]);
+		$this->stubObjectService([]);
 
 		self::assertFalse(
 			$this->guard->canIssueInvoice(
 				invoiceId: 'inv-1',
 				object: [
+					'invoiceLines' => [['lineId' => '1']],
 					'invoiceNumber' => '',
 					'netAmount' => 100.0,
 					'vatAmount' => 21.0,

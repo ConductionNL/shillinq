@@ -369,7 +369,7 @@ class PortalContributionProviderTest extends TestCase {
 
 		// [schema, scopeField, scopeClaim] per collection id.
 		$expected = [
-			'invoices' => ['Invoice', 'customerReference', 'customerId'],
+			'invoices' => ['ARInvoice', 'customerId', 'customerMasterId'],
 			'projectInvoices' => ['BillableInvoice', 'customerId', 'customerId'],
 			'quotes' => ['Quote', 'customerReference', 'customerId'],
 			'salesOrders' => ['SalesOrder', 'customerReference', 'customerId'],

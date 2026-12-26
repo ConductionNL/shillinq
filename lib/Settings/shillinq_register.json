@@ -4489,14 +4489,14 @@
         },
         "x-openregister-aggregations": {
           "ytdRevenue": {
-            "description": "Year-to-date revenue sum from Invoice (T2 AR sub-ledger) for this administrationId within currentCalendarYear. Excludes cancelled invoices and credit notes. Cross-object SUM relocated from x-openregister-calculations per ADR-031 (the per-object evaluator cannot fold over other objects). Per; ADR-031 exception path: if OR's aggregation engine cannot express the period filter, a thin single-method KorThresholdGuard:currentYtdRevenue guard (~30 LOC) is permitted.",
-            "source": "Invoice",
+            "description": "Year-to-date revenue sum from ARInvoice (T2 AR sub-ledger) for this administrationId within currentCalendarYear. Excludes cancelled invoices and credit notes. Cross-object SUM relocated from x-openregister-calculations per ADR-031 (the per-object evaluator cannot fold over other objects). Per; ADR-031 exception path: if OR's aggregation engine cannot express the period filter, a thin single-method KorThresholdGuard:currentYtdRevenue guard (~30 LOC) is permitted.",
+            "source": "ARInvoice",
             "sourceRegister": "shillinq",
             "operation": "sum",
-            "field": "totalAmountExclVat",
+            "field": "netAmount",
             "filter": {
               "invoiceYear": "@self.currentCalendarYear",
-              "state": {
+              "lifecycleState": {
                 "not": [
                   "cancelled",
                   "credit-note"

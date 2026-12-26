@@ -93,18 +93,51 @@ class InvoiceGuardTest extends TestCase {
 	}//end setUp()
 
 	/**
+	 * Line rows seeded by the last wireObjectService() call.
+	 *
+	 * @var array<int,mixed>
+	 */
+	private array $lineRows = [];
+
+	/**
+	 * An invoice as the lifecycle hands it over: with its lines embedded as `invoiceLines`.
+	 *
+	 * @param array<string,mixed> $invoice The invoice.
+	 *
+	 * @return array<string,mixed> The invoice with the seeded lines of its id.
+	 */
+	private function withLines(array $invoice): array {
+		$own = array_values(array_filter($this->lineRows, static fn ($line): bool => ($line['invoiceId'] ?? null) === ($invoice['id'] ?? '')));
+		if ($own !== [] && isset($invoice['invoiceLines']) === false) {
+			$invoice['invoiceLines'] = $own;
+		}
+
+		return $invoice;
+	}//end withLines()
+
+	/**
 	 * Rebuild the guard on a schema-aware ObjectService stub.
 	 *
 	 * The store is injected through the constructor since ADR-084, so the guard
 	 * has to be rebuilt whenever a test seeds different records.
 	 *
-	 * @param array<int,mixed> $invoices Invoice records returned for the Invoice schema.
-	 * @param array<int,mixed> $lines InvoiceLine records returned for the InvoiceLine schema.
+	 * @param array<int,mixed> $invoices Invoice records returned for the ARInvoice schema.
+	 * @param array<int,mixed> $lines Line records, embedded as `invoiceLines` on the invoice with the same id.
 	 *
 	 * @return void
 	 */
 	private function wireObjectService(array $invoices, array $lines): void {
-		$store = $this->buildObjectServiceStub(bySchema: ['Invoice' => $invoices, 'InvoiceLine' => $lines]);
+		$this->lineRows = $lines;
+		foreach ($invoices as $i => $invoice) {
+			if (is_array($invoice) === true && isset($invoice['invoiceLines']) === false) {
+				$own = array_values(array_filter($lines, static fn ($line): bool => ($line['invoiceId'] ?? null) === ($invoice['id'] ?? ''), ));
+				if ($own !== []) {
+					$invoices[$i]['invoiceLines'] = $own;
+				}
+			}
+		}
+
+		$store = $this->buildObjectServiceStub(bySchema: ['ARInvoice' => $invoices]);
 		$this->container->method('get')->willReturn($store);
 
 		$this->guard = new InvoiceGuard(
@@ -124,7 +157,7 @@ class InvoiceGuardTest extends TestCase {
 		$invoice = [
 			'id' => 'inv-1',
 			'billingModel' => 't_and_m',
-			'state' => 'draft',
+			'lifecycleState' => 'draft',
 			'timeEntryIds' => ['time-1', 'time-2'],
 			'expenseIds' => ['exp-1'],
 		];
@@ -134,7 +167,7 @@ class InvoiceGuardTest extends TestCase {
 		);
 
 		// phpcs:ignore CustomSniffs.Functions.NamedParameters
-		self::assertTrue($this->guard->canPost(invoiceId: 'inv-1', object: $invoice));
+		self::assertTrue($this->guard->canPost(invoiceId: 'inv-1', object: $this->withLines($invoice)));
 
 	}//end testTAndMDraftWithUniqueSourcesCanPost()
 
@@ -148,14 +181,14 @@ class InvoiceGuardTest extends TestCase {
 		$invoice = [
 			'id' => 'inv-1',
 			'billingModel' => 't_and_m',
-			'state' => 'draft',
+			'lifecycleState' => 'draft',
 			'timeEntryIds' => ['time-1'],
 			'expenseIds' => [],
 		];
 		$other = [
 			'id' => 'inv-0',
 			'billingModel' => 't_and_m',
-			'state' => 'posted',
+			'lifecycleState' => 'posted',
 			'timeEntryIds' => ['time-9'],
 			'expenseIds' => ['exp-9'],
 		];
@@ -166,7 +199,7 @@ class InvoiceGuardTest extends TestCase {
 		$this->logger->expects($this->never())->method('warning');
 
 		// phpcs:ignore CustomSniffs.Functions.NamedParameters
-		self::assertTrue($this->guard->canPost(invoiceId: 'inv-1', object: $invoice));
+		self::assertTrue($this->guard->canPost(invoiceId: 'inv-1', object: $this->withLines($invoice)));
 
 	}//end testAnotherInvoiceWithDisjointSourcesDoesNotBlock()
 
@@ -179,14 +212,14 @@ class InvoiceGuardTest extends TestCase {
 		$invoice = [
 			'id' => 'inv-empty',
 			'billingModel' => 't_and_m',
-			'state' => 'draft',
+			'lifecycleState' => 'draft',
 			'timeEntryIds' => [],
 			'expenseIds' => [],
 		];
 		$this->wireObjectService(invoices: [$invoice], lines: []);
 
 		// phpcs:ignore CustomSniffs.Functions.NamedParameters
-		self::assertFalse($this->guard->canPost(invoiceId: 'inv-empty', object: $invoice));
+		self::assertFalse($this->guard->canPost(invoiceId: 'inv-empty', object: $this->withLines($invoice)));
 
 	}//end testDraftWithoutLinesCannotPost()
 
@@ -199,7 +232,7 @@ class InvoiceGuardTest extends TestCase {
 		$invoice = [
 			'id' => 'inv-ret',
 			'billingModel' => 'retainer',
-			'state' => 'draft',
+			'lifecycleState' => 'draft',
 			'timeEntryIds' => ['time-9'],
 			'expenseIds' => [],
 		];
@@ -210,7 +243,7 @@ class InvoiceGuardTest extends TestCase {
 		);
 
 		// phpcs:ignore CustomSniffs.Functions.NamedParameters
-		self::assertFalse($this->guard->canPost(invoiceId: 'inv-ret', object: $invoice));
+		self::assertFalse($this->guard->canPost(invoiceId: 'inv-ret', object: $this->withLines($invoice)));
 
 	}//end testRetainerWithoutRetainerLineCannotPost()
 
@@ -223,7 +256,7 @@ class InvoiceGuardTest extends TestCase {
 		$invoice = [
 			'id' => 'inv-ret2',
 			'billingModel' => 'retainer',
-			'state' => 'draft',
+			'lifecycleState' => 'draft',
 			'timeEntryIds' => ['time-9'],
 			'expenseIds' => [],
 		];
@@ -236,7 +269,7 @@ class InvoiceGuardTest extends TestCase {
 		);
 
 		// phpcs:ignore CustomSniffs.Functions.NamedParameters
-		self::assertTrue($this->guard->canPost(invoiceId: 'inv-ret2', object: $invoice));
+		self::assertTrue($this->guard->canPost(invoiceId: 'inv-ret2', object: $this->withLines($invoice)));
 
 	}//end testRetainerWithRetainerLineCanPost()
 
@@ -249,7 +282,7 @@ class InvoiceGuardTest extends TestCase {
 		$invoice = [
 			'id' => 'inv-ms',
 			'billingModel' => 'milestone',
-			'state' => 'draft',
+			'lifecycleState' => 'draft',
 			'timeEntryIds' => [],
 			'expenseIds' => [],
 		];
@@ -267,7 +300,7 @@ class InvoiceGuardTest extends TestCase {
 		);
 
 		// phpcs:ignore CustomSniffs.Functions.NamedParameters
-		self::assertFalse($this->guard->canPost(invoiceId: 'inv-ms', object: $invoice));
+		self::assertFalse($this->guard->canPost(invoiceId: 'inv-ms', object: $this->withLines($invoice)));
 
 	}//end testMilestoneWithoutCompletionCannotPost()
 
@@ -280,7 +313,7 @@ class InvoiceGuardTest extends TestCase {
 		$invoice = [
 			'id' => 'inv-ms2',
 			'billingModel' => 'milestone',
-			'state' => 'draft',
+			'lifecycleState' => 'draft',
 			'timeEntryIds' => [],
 			'expenseIds' => [],
 		];
@@ -298,7 +331,7 @@ class InvoiceGuardTest extends TestCase {
 		);
 
 		// phpcs:ignore CustomSniffs.Functions.NamedParameters
-		self::assertTrue($this->guard->canPost(invoiceId: 'inv-ms2', object: $invoice));
+		self::assertTrue($this->guard->canPost(invoiceId: 'inv-ms2', object: $this->withLines($invoice)));
 
 	}//end testMilestoneWithCompletionCanPost()
 
@@ -312,14 +345,14 @@ class InvoiceGuardTest extends TestCase {
 		$newInvoice = [
 			'id' => 'inv-new',
 			'billingModel' => 't_and_m',
-			'state' => 'draft',
+			'lifecycleState' => 'draft',
 			'timeEntryIds' => ['time-2', 'time-3'],
 			'expenseIds' => [],
 		];
 		$postedInvoice = [
 			'id' => 'inv-posted',
 			'billingModel' => 't_and_m',
-			'state' => 'posted',
+			'lifecycleState' => 'posted',
 			'timeEntryIds' => ['time-1', 'time-2'],
 			'expenseIds' => [],
 		];
@@ -329,7 +362,7 @@ class InvoiceGuardTest extends TestCase {
 		);
 
 		// phpcs:ignore CustomSniffs.Functions.NamedParameters
-		self::assertFalse($this->guard->canPost(invoiceId: 'inv-new', object: $newInvoice));
+		self::assertFalse($this->guard->canPost(invoiceId: 'inv-new', object: $this->withLines($newInvoice)));
 
 	}//end testOverlappingSourceIdIsDenied()
 
@@ -343,14 +376,14 @@ class InvoiceGuardTest extends TestCase {
 		$newInvoice = [
 			'id' => 'inv-redo',
 			'billingModel' => 't_and_m',
-			'state' => 'draft',
+			'lifecycleState' => 'draft',
 			'timeEntryIds' => ['time-2'],
 			'expenseIds' => [],
 		];
 		$cancelledInvoice = [
 			'id' => 'inv-old',
 			'billingModel' => 't_and_m',
-			'state' => 'cancelled',
+			'lifecycleState' => 'cancelled',
 			'timeEntryIds' => ['time-2'],
 			'expenseIds' => [],
 		];
@@ -360,7 +393,7 @@ class InvoiceGuardTest extends TestCase {
 		);
 
 		// phpcs:ignore CustomSniffs.Functions.NamedParameters
-		self::assertTrue($this->guard->canPost(invoiceId: 'inv-redo', object: $newInvoice));
+		self::assertTrue($this->guard->canPost(invoiceId: 'inv-redo', object: $this->withLines($newInvoice)));
 
 	}//end testCancelledInvoiceSourceIdsAreReleased()
 
@@ -374,7 +407,7 @@ class InvoiceGuardTest extends TestCase {
 		$invoice = [
 			'id' => 'inv-fixed',
 			'billingModel' => 'fixed_fee',
-			'state' => 'draft',
+			'lifecycleState' => 'draft',
 			'timeEntryIds' => [],
 			'expenseIds' => [],
 		];
@@ -384,7 +417,7 @@ class InvoiceGuardTest extends TestCase {
 		);
 
 		// phpcs:ignore CustomSniffs.Functions.NamedParameters
-		self::assertTrue($this->guard->canPost(invoiceId: 'inv-fixed', object: $invoice));
+		self::assertTrue($this->guard->canPost(invoiceId: 'inv-fixed', object: $this->withLines($invoice)));
 
 	}//end testFixedFeeWithoutSourcesCanPost()
 
@@ -395,7 +428,7 @@ class InvoiceGuardTest extends TestCase {
 	 */
 	public function testCancelDraftIsAllowed(): void {
 		// phpcs:ignore CustomSniffs.Functions.NamedParameters
-		self::assertTrue($this->guard->canCancel(invoiceId: 'inv-1', object: ['state' => 'draft']));
+		self::assertTrue($this->guard->canCancel(invoiceId: 'inv-1', object: ['lifecycleState' => 'draft']));
 
 	}//end testCancelDraftIsAllowed()
 
@@ -406,7 +439,7 @@ class InvoiceGuardTest extends TestCase {
 	 */
 	public function testCancelPostedIsDenied(): void {
 		// phpcs:ignore CustomSniffs.Functions.NamedParameters
-		self::assertFalse($this->guard->canCancel(invoiceId: 'inv-2', object: ['state' => 'posted']));
+		self::assertFalse($this->guard->canCancel(invoiceId: 'inv-2', object: ['lifecycleState' => 'posted']));
 
 	}//end testCancelPostedIsDenied()
 
@@ -419,11 +452,11 @@ class InvoiceGuardTest extends TestCase {
 		$invoice = [
 			'id' => 'inv-err',
 			'billingModel' => 't_and_m',
-			'state' => 'draft',
+			'lifecycleState' => 'draft',
 			'timeEntryIds' => ['time-1'],
 			'expenseIds' => [],
 			// Inline lines so resolveLines short-circuits before the store is read.
-			'lines' => [['sourceType' => 'time_entry', 'costAmount' => 100000]],
+			'invoiceLines' => [['sourceType' => 'time_entry', 'costAmount' => 100000]],
 		];
 
 		// The store itself is the failure now that it is injected rather than
@@ -478,7 +511,7 @@ class InvoiceGuardTest extends TestCase {
 		$this->logger->expects($this->once())->method('error');
 
 		// phpcs:ignore CustomSniffs.Functions.NamedParameters
-		self::assertFalse($this->guard->canPost(invoiceId: 'inv-err', object: $invoice));
+		self::assertFalse($this->guard->canPost(invoiceId: 'inv-err', object: $this->withLines($invoice)));
 
 	}//end testPostExceptionFailsClosed()
 

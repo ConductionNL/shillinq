@@ -688,9 +688,9 @@ trait PortalContributionConstants {
 			[
 				'id' => 'invoices',
 				'register' => 'shillinq',
-				'schema' => 'Invoice',
-				'scopeField' => 'customerReference',
-				'scopeClaim' => 'customerId',
+				'schema' => 'ARInvoice',
+				'scopeField' => 'customerId',
+				'scopeClaim' => 'customerMasterId',
 				'label' => 'My invoices',
 				'listable' => true,
 			],

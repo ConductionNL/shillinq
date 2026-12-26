@@ -937,7 +937,7 @@ class DunningRunService implements DunningRunServiceInterface {
 	}//end parseOptionalDate()
 
 	/**
-	 * Whether the klant has at least one `Invoice` that reached `paid` status
+	 * Whether the klant has at least one `ARInvoice` that reached `paid` state
 	 * within the lookback window. Used by `detectAdminError()` as the primary
 	 * "good customer" signal (REQ-CCD-011 / task-23).
 	 *
@@ -950,11 +950,11 @@ class DunningRunService implements DunningRunServiceInterface {
 	 */
 	private function customerPaidInvoiceWithin(array $customer, DateTimeImmutable $cutoff): bool {
 		$candidates = $this->records->findAll(
-			schema: 'Invoice',
+			schema: 'ARInvoice',
 			filters: [
 				'administrationId' => $customer['administrationId'],
 				'customerReference' => $customer['customerReference'],
-				'status' => 'paid',
+				'lifecycleState' => 'paid',
 			]
 		);
 

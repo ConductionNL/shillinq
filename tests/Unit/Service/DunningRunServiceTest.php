@@ -1225,12 +1225,12 @@ final class DunningRunServiceTest extends TestCase {
 	 */
 	public function testAdminErrorDetectorPrefersInvoicePaidHistory(): void {
 		$os = new OpenRegisterFaithfulObjectService();
-		$os->seed(schema: 'Invoice', rows: [
+		$os->seed(schema: 'ARInvoice', rows: [
 			[
 				'id' => 'inv-1',
 				'administrationId' => 'adm-1',
 				'customerReference' => 'klant-1',
-				'status' => 'paid',
+				'lifecycleState' => 'paid',
 				'paidOn' => (new \DateTimeImmutable('-15 days'))->format('Y-m-d'),
 			],
 		]);
@@ -1991,10 +1991,10 @@ final class DunningRunServiceTest extends TestCase {
 	 */
 	public function testAdminErrorDetectorIgnoresUndatedAndUnparseableHistory(): void {
 		$os = new OpenRegisterFaithfulObjectService();
-		$os->seed(schema: 'Invoice', rows: [
-			['id' => 'i-1', 'administrationId' => 'adm-1', 'customerReference' => 'k-1', 'status' => 'paid'],
-			['id' => 'i-2', 'administrationId' => 'adm-1', 'customerReference' => 'k-1', 'status' => 'paid', 'paidOn' => 'not a date'],
-			['id' => 'i-3', 'administrationId' => 'adm-1', 'customerReference' => 'k-1', 'status' => 'paid', 'paidOn' => '2001-01-01'],
+		$os->seed(schema: 'ARInvoice', rows: [
+			['id' => 'i-1', 'administrationId' => 'adm-1', 'customerReference' => 'k-1', 'lifecycleState' => 'paid'],
+			['id' => 'i-2', 'administrationId' => 'adm-1', 'customerReference' => 'k-1', 'lifecycleState' => 'paid', 'paidOn' => 'not a date'],
+			['id' => 'i-3', 'administrationId' => 'adm-1', 'customerReference' => 'k-1', 'lifecycleState' => 'paid', 'paidOn' => '2001-01-01'],
 		]);
 		$os->seed(schema: 'DunningRun', rows: [
 			['id' => 'r-1', 'administrationId' => 'adm-1', 'deliveryStatus' => 'DELIVERED'],
@@ -2005,7 +2005,7 @@ final class DunningRunServiceTest extends TestCase {
 
 		self::assertFalse($service->detectAdminError(administrationId: 'adm-1', customerId: 'k-1', triggerContext: ['bounce' => true]));
 
-		$failing = $this->makeService(os: $this->failingStore(failScope: ['Invoice', 'DunningRun']));
+		$failing = $this->makeService(os: $this->failingStore(failScope: ['ARInvoice', 'DunningRun']));
 		self::assertFalse($failing->detectAdminError(administrationId: 'adm-1', customerId: 'k-1', triggerContext: ['bounce' => true]));
 
 	}//end testAdminErrorDetectorIgnoresUndatedAndUnparseableHistory()

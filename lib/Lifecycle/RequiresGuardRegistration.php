@@ -139,7 +139,6 @@ final class RequiresGuardRegistration {
 		'OCA\Shillinq\Lifecycle\QuoteOrderInvoiceGuard::canConfirmDelivery',
 		'OCA\Shillinq\Lifecycle\QuoteOrderInvoiceGuard::canConfirmOrder',
 		'OCA\Shillinq\Lifecycle\QuoteOrderInvoiceGuard::canIssueCreditNote',
-		'OCA\Shillinq\Lifecycle\QuoteOrderInvoiceGuard::canIssueInvoice',
 		'OCA\Shillinq\Lifecycle\QuoteOrderInvoiceGuard::canReleaseCreditHold',
 		'OCA\Shillinq\Lifecycle\QuoteOrderInvoiceGuard::canSendQuote',
 		'OCA\Shillinq\Lifecycle\RechtmatigheidGuard::canFinaliseToets',

@@ -10,7 +10,7 @@
  *
  * ADR-031 exception-path lifecycle guards for the Invoice register
  * (invoice-from-time-and-expense, T2). The bulk of the invoicing model is
- * declarative (Invoice/InvoiceLine schema metadata + x-openregister-lifecycle
+ * declarative (ARInvoice schema metadata + x-openregister-lifecycle
  * + x-openregister-calculations / -aggregations). A small set of posting
  * preconditions require cross-schema lookups / cross-line aggregation that
  * OpenRegister's declarative `requires:` clause cannot yet express; those are
@@ -18,7 +18,7 @@
  * here:
  *
  *  - canPost():   before a draft invoice posts it MUST (a) carry at least one
- *                 InvoiceLine, (b) reference no time/expense source id already
+ *                 invoiceLines, (b) reference no time/expense source id already
  *                 used by another non-cancelled invoice — the double-invoicing
  *                 guard (REQ-ITE-007, design D9), (c) carry a mandatory
  *                 retainer_charge line for retainer/mixed models (design D3),
@@ -96,7 +96,7 @@ class InvoiceGuard {
 	 */
 	public function canPost(string $invoiceId, ?array $object = null): bool {
 		try {
-			$invoice = $this->resolveObject(schema: 'Invoice', id: $invoiceId, object: $object);
+			$invoice = $this->resolveObject(schema: 'ARInvoice', id: $invoiceId, object: $object);
 			if ($invoice === null) {
 				return false;
 			}
@@ -177,12 +177,12 @@ class InvoiceGuard {
 	 */
 	public function canCancel(string $invoiceId, ?array $object = null): bool {
 		try {
-			$invoice = $this->resolveObject(schema: 'Invoice', id: $invoiceId, object: $object);
+			$invoice = $this->resolveObject(schema: 'ARInvoice', id: $invoiceId, object: $object);
 			if ($invoice === null) {
 				return false;
 			}
 
-			return ($invoice['state'] ?? '') === 'draft';
+			return self::stateOf(invoice: $invoice) === 'draft';
 		} catch (\Throwable $e) {
 			$this->logger->error(
 				'InvoiceGuard: cancel check failed — denying cancel transition (fail-closed)',
@@ -214,7 +214,7 @@ class InvoiceGuard {
 		$ownId = (string)($invoice['id'] ?? '');
 
 		$register = $this->resolveRegister();
-		$others   = $this->objectService->setRegister($register)->setSchema('Invoice')->findAll([]);
+		$others   = $this->objectService->setRegister($register)->setSchema('ARInvoice')->findAll([]);
 
 		foreach ($others as $other) {
 			if (self::isOtherLiveInvoice(other: $other, ownId: $ownId) === true
@@ -259,7 +259,7 @@ class InvoiceGuard {
 	 * @return bool
 	 */
 	private static function isOtherLiveInvoice(mixed $other, string $ownId): bool {
-		if (is_array($other) === false || ($other['state'] ?? '') === 'cancelled') {
+		if (is_array($other) === false || self::stateOf(invoice: $other) === 'cancelled') {
 			return false;
 		}
 
@@ -341,33 +341,30 @@ class InvoiceGuard {
 	}//end hasCompletedMilestoneLine()
 
 	/**
-	 * Resolve the invoice's InvoiceLine children, preferring an embedded
-	 * `lines` preview on the object and falling back to an ObjectService lookup
-	 * by invoiceId.
+	 * The invoice's lines: the `invoiceLines` embedded on the ARInvoice.
 	 *
-	 * @param string $invoiceId The Invoice.id.
+	 * @param string $invoiceId The ARInvoice.id.
 	 * @param array<string,mixed> $invoice The invoice object.
 	 *
 	 * @return array<int,mixed> The line rows (possibly empty).
 	 */
 	private function resolveLines(string $invoiceId, array $invoice): array {
-		if (isset($invoice['lines']) === true && is_array($invoice['lines']) === true && $invoice['lines'] !== []) {
-			return array_values($invoice['lines']);
-		}
+		unset($invoiceId);
+		$lines = $invoice['invoiceLines'] ?? [];
 
-		if ($invoiceId === '') {
-			return [];
-		}
-
-		$register = $this->resolveRegister();
-
-		$lines = $this->objectService
-			->setRegister($register)
-			->setSchema('InvoiceLine')
-			->findAll(['filters' => ['invoiceId' => $invoiceId]]);
-
-		return array_values($lines);
+		return is_array($lines) === true ? array_values($lines) : [];
 	}//end resolveLines()
+
+	/**
+	 * The lifecycle state of an invoice object.
+	 *
+	 * @param array<string,mixed> $invoice The invoice object.
+	 *
+	 * @return string The `lifecycleState`, empty when absent.
+	 */
+	private static function stateOf(array $invoice): string {
+		return (string)($invoice['lifecycleState'] ?? '');
+	}//end stateOf()
 
 	/**
 	 * Resolve an object by id, preferring the supplied in-flight object and

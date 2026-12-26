@@ -42,18 +42,18 @@ final class BookingCancellationGuardGoldenTest extends TestCase {
 
 	public function testDecisionsMatchGolden(): void {
 		$order = ['orderId' => 'o1', 'invoiceId' => 'inv-1', 'administrationId' => 'adm-1'];
-		$invoice = ['invoiceId' => 'inv-1', 'state' => 'issued'];
+		$invoice = ['id' => 'inv-1', 'lifecycleState' => 'issued'];
 		$scenarios = [
-			'happy' => [$order, ['Invoice' => [$invoice]]],
-			'happyOverdue' => [$order, ['Invoice' => [['state' => 'overdue']]]],
-			'fallbackLookup' => [null, ['BookingOrder' => [$order], 'Invoice' => [$invoice]]],
+			'happy' => [$order, ['ARInvoice' => [$invoice]]],
+			'happyOverdue' => [$order, ['ARInvoice' => [['lifecycleState' => 'overdue']]]],
+			'fallbackLookup' => [null, ['BookingOrder' => [$order], 'ARInvoice' => [$invoice]]],
 			'orderNotFound' => [null, []],
 			'noInvoice' => [['orderId' => 'o1'], []],
-			'noAdministration' => [['invoiceId' => 'inv-1'], ['Invoice' => [$invoice]]],
+			'noAdministration' => [['invoiceId' => 'inv-1'], ['ARInvoice' => [$invoice]]],
 			'invoiceMissing' => [$order, []],
-			'invoicePaid' => [$order, ['Invoice' => [['state' => 'paid']]]],
-			'invoiceStateless' => [$order, ['Invoice' => [[]]]],
-			'creditNoteExists' => [$order, ['Invoice' => [$invoice], 'CreditNote' => [['id' => 'cn-1']]]],
+			'invoicePaid' => [$order, ['ARInvoice' => [['lifecycleState' => 'paid']]]],
+			'invoiceStateless' => [$order, ['ARInvoice' => [[]]]],
+			'creditNoteExists' => [$order, ['ARInvoice' => [$invoice], 'CreditNote' => [['id' => 'cn-1']]]],
 			'storeDown' => [$order, ['*throw*' => true]],
 		];
 

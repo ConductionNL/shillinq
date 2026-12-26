@@ -210,11 +210,11 @@ class BookingCancellationGuardTest extends TestCase {
 		return array_merge(
 			[
 				'administrationId' => 'adm-1',
-				'invoiceId' => 'inv-final-2001',
+				'id' => 'inv-final-2001',
 				'customerId' => 'cust-5432',
 				'grossAmount' => 10650,
 				'currency' => 'EUR',
-				'state' => 'issued',
+				'lifecycleState' => 'issued',
 			],
 			$overrides
 		);
@@ -230,7 +230,7 @@ class BookingCancellationGuardTest extends TestCase {
 		$this->withObjectService(
 			$this->buildObjectServiceStub(
 				[
-					'Invoice' => [$this->invoice()],
+					'ARInvoice' => [$this->invoice()],
 					'CreditNote' => [],
 				]
 			)
@@ -255,7 +255,7 @@ class BookingCancellationGuardTest extends TestCase {
 			$this->buildObjectServiceStub(
 				[
 					'BookingOrder' => [$this->order()],
-					'Invoice' => [$this->invoice()],
+					'ARInvoice' => [$this->invoice()],
 					'CreditNote' => [],
 				]
 			)
@@ -283,7 +283,7 @@ class BookingCancellationGuardTest extends TestCase {
 	 * @return void
 	 */
 	public function testCanCancelDeniedWhenInvoiceMissing(): void {
-		$this->withObjectService($this->buildObjectServiceStub(['Invoice' => [], 'CreditNote' => []]));
+		$this->withObjectService($this->buildObjectServiceStub(['ARInvoice' => [], 'CreditNote' => []]));
 
 		$this->assertFalse($this->guard->canCancel('ord-1001', $this->order()));
 
@@ -298,7 +298,7 @@ class BookingCancellationGuardTest extends TestCase {
 		$this->withObjectService(
 			$this->buildObjectServiceStub(
 				[
-					'Invoice' => [$this->invoice(['state' => 'reversed'])],
+					'ARInvoice' => [$this->invoice(['lifecycleState' => 'reversed'])],
 					'CreditNote' => [],
 				]
 			)
@@ -317,7 +317,7 @@ class BookingCancellationGuardTest extends TestCase {
 		$this->withObjectService(
 			$this->buildObjectServiceStub(
 				[
-					'Invoice' => [$this->invoice()],
+					'ARInvoice' => [$this->invoice()],
 					'CreditNote' => [['creditNoteId' => 'cn-0501', 'linkedInvoiceId' => 'inv-final-2001']],
 				]
 			)

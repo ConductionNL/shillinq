@@ -147,9 +147,9 @@ class BookingCancellationGuard {
 			administrationId: (string)($order['administrationId'] ?? '')
 		);
 		$invoice = $this->findOne(
-			schema: 'Invoice',
+			schema: 'ARInvoice',
 			filters: [
-				'invoiceId' => $invoiceId,
+				'id' => $invoiceId,
 				'administrationId' => $check->administrationId,
 			]
 		);
@@ -174,10 +174,10 @@ class BookingCancellationGuard {
 			);
 		}
 
-		if (in_array((string)($invoice['state'] ?? ''), self::REVERSIBLE_INVOICE_STATES, true) === false) {
+		if (in_array((string)($invoice['lifecycleState'] ?? ''), self::REVERSIBLE_INVOICE_STATES, true) === false) {
 			return $this->deny(
 				message: 'BookingCancellationGuard: invoice not in a reversible state — denying cancellation',
-				context: ['orderId' => $check->orderId, 'invoiceId' => $check->invoiceId, 'state' => ($invoice['state'] ?? '')]
+				context: ['orderId' => $check->orderId, 'invoiceId' => $check->invoiceId, 'state' => ($invoice['lifecycleState'] ?? '')]
 			);
 		}
 
@@ -225,7 +225,7 @@ class BookingCancellationGuard {
 	public function buildReversingCreditNote(array $invoice, string $creditDate, string $reason): array {
 		return [
 			'administrationId' => (string)($invoice['administrationId'] ?? ''),
-			'linkedInvoiceId' => (string)($invoice['invoiceId'] ?? ''),
+			'linkedInvoiceId' => (string)($invoice['id'] ?? ''),
 			'customerId' => (string)($invoice['customerId'] ?? ''),
 			'creditDate' => $creditDate,
 			'reason' => $reason,

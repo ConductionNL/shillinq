@@ -4,11 +4,11 @@
         "logs": [],
         "calls": [
             "register:shillinq",
-            "schema:Invoice",
+            "schema:ARInvoice",
             {
                 "findAll": {
                     "filters": {
-                        "invoiceId": "inv-1",
+                        "id": "inv-1",
                         "administrationId": "adm-1"
                     },
                     "limit": 1
@@ -32,11 +32,11 @@
         "logs": [],
         "calls": [
             "register:shillinq",
-            "schema:Invoice",
+            "schema:ARInvoice",
             {
                 "findAll": {
                     "filters": {
-                        "invoiceId": "inv-1",
+                        "id": "inv-1",
                         "administrationId": "adm-1"
                     },
                     "limit": 1
@@ -70,11 +70,11 @@
                 }
             },
             "register:shillinq",
-            "schema:Invoice",
+            "schema:ARInvoice",
             {
                 "findAll": {
                     "filters": {
-                        "invoiceId": "inv-1",
+                        "id": "inv-1",
                         "administrationId": "adm-1"
                     },
                     "limit": 1
@@ -127,11 +127,11 @@
         "logs": [],
         "calls": [
             "register:shillinq",
-            "schema:Invoice",
+            "schema:ARInvoice",
             {
                 "findAll": {
                     "filters": {
-                        "invoiceId": "inv-1",
+                        "id": "inv-1",
                         "administrationId": ""
                     },
                     "limit": 1
@@ -164,11 +164,11 @@
         ],
         "calls": [
             "register:shillinq",
-            "schema:Invoice",
+            "schema:ARInvoice",
             {
                 "findAll": {
                     "filters": {
-                        "invoiceId": "inv-1",
+                        "id": "inv-1",
                         "administrationId": "adm-1"
                     },
                     "limit": 1
@@ -191,11 +191,11 @@
         ],
         "calls": [
             "register:shillinq",
-            "schema:Invoice",
+            "schema:ARInvoice",
             {
                 "findAll": {
                     "filters": {
-                        "invoiceId": "inv-1",
+                        "id": "inv-1",
                         "administrationId": "adm-1"
                     },
                     "limit": 1
@@ -218,11 +218,11 @@
         ],
         "calls": [
             "register:shillinq",
-            "schema:Invoice",
+            "schema:ARInvoice",
             {
                 "findAll": {
                     "filters": {
-                        "invoiceId": "inv-1",
+                        "id": "inv-1",
                         "administrationId": "adm-1"
                     },
                     "limit": 1
@@ -244,11 +244,11 @@
         ],
         "calls": [
             "register:shillinq",
-            "schema:Invoice",
+            "schema:ARInvoice",
             {
                 "findAll": {
                     "filters": {
-                        "invoiceId": "inv-1",
+                        "id": "inv-1",
                         "administrationId": "adm-1"
                     },
                     "limit": 1
@@ -274,7 +274,7 @@
                 "debug",
                 "BookingCancellationGuard: schema lookup unavailable — treating as absent",
                 {
-                    "schema": "Invoice",
+                    "schema": "ARInvoice",
                     "exception": "store down"
                 }
             ],
@@ -289,11 +289,11 @@
         ],
         "calls": [
             "register:shillinq",
-            "schema:Invoice",
+            "schema:ARInvoice",
             {
                 "findAll": {
                     "filters": {
-                        "invoiceId": "inv-1",
+                        "id": "inv-1",
                         "administrationId": "adm-1"
                     },
                     "limit": 1

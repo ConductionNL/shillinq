@@ -473,9 +473,9 @@ class SchemaShapeScenariosTest extends TestCase
         $kor = $this->rawSchema(slug: 'KorRegime');
         $ytd = $kor['x-openregister-aggregations']['ytdRevenue'];
 
-        $this->assertSame(expected: 'Invoice', actual: $ytd['source']);
+        $this->assertSame(expected: 'ARInvoice', actual: $ytd['source']);
         $this->assertSame(expected: 'sum', actual: $ytd['operation']);
-        $this->assertSame(expected: 'totalAmountExclVat', actual: $ytd['field']);
+        $this->assertSame(expected: 'netAmount', actual: $ytd['field']);
         $this->assertSame(expected: '@self.currentCalendarYear', actual: $ytd['filter']['invoiceYear']);
         $this->assertArrayNotHasKey(key: 'ytdRevenue', array: ($kor['x-openregister-calculations'] ?? []));
     }

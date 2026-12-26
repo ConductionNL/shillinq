@@ -304,10 +304,10 @@ class QuoteOrderInvoiceGuard {
 	}//end canCancelDelivery()
 
 	/**
-	 * Returns true iff an Invoice may be issued (draft -> sent).
+	 * Returns true iff an ARInvoice may be issued (draft -> sent).
 	 *
 	 * REQ-QOI-005 / Belastingdienst: an invoice must carry a sequential number,
-	 * at least one InvoiceLine, and a balanced net + vat = gross total (to the
+	 * at least one entry in `invoiceLines`, and a balanced net + vat = gross total (to the
 	 * cent) before it is issued.
 	 *
 	 * @param string $invoiceId The Invoice id (call-signature parity).
@@ -322,12 +322,13 @@ class QuoteOrderInvoiceGuard {
 			context: 'issue-invoice',
 			id: $invoiceId,
 			check: function () use ($invoiceId, $object): bool {
-				$invoice = $this->resolveObject(schema: 'Invoice', id: $invoiceId, object: $object);
+				$invoice = $this->resolveObject(schema: 'ARInvoice', id: $invoiceId, object: $object);
 				if ($invoice === null || trim((string)($invoice['invoiceNumber'] ?? '')) === '') {
 					return false;
 				}
 
-				if (count($this->findChildren(schema: 'InvoiceLine', field: 'invoice', parentId: $invoiceId)) < 1) {
+				$lines = $invoice['invoiceLines'] ?? [];
+				if (is_array($lines) === false || count($lines) < 1) {
 					return false;
 				}
 
