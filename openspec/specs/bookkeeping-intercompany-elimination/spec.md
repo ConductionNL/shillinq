@@ -179,7 +179,7 @@ Het systeem MOET configureerbare tolerantie-regels toepassen op gedetecteerde mi
 Schema.org annotation: `schema:Thing` (rule).
 
 #### Scenario: Binnen-tolerantie auto-resolve
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude covered by tests/Unit/Service/IntercompanyMatchingServiceTest.php::testSevenEuroDifferenceIsWithinToleranceAndEliminatesTheCommonAmount (phpunit)
 
 - **GIVEN** IC-relatie met toleranceAbsolute €10, toleranceRelative 0.5%, en een match met mismatchAmount €7 op totaal €100.000 (0.007%)
 - **WHEN** matching loopt
@@ -187,7 +187,7 @@ Schema.org annotation: `schema:Thing` (rule).
 - **THEN** match wordt gestempeld **within-tolerance**, eliminatie wordt gegenereerd voor het gemeenschappelijke deel (€99.993), en de €7 mismatch wordt geboekt naar de fallback-rekening (restpost).
 
 #### Scenario: Buiten-tolerantie (manual queue)
-@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
+@e2e exclude covered by tests/Unit/Service/IntercompanyMatchingServiceTest.php::testFifteenEuroDifferenceIsOutsideToleranceAndQueuesAMismatch (phpunit)
 
 - **GIVEN** dezelfde relatie maar mismatchAmount is €15 (>€10 absoluut)
 - **WHEN** matching loopt
