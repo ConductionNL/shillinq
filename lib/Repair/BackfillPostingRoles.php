@@ -36,23 +36,20 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Repair;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Shillinq\Kernel\Contracts\RegisterLocationInterface;
-use OCA\Shillinq\Kernel\Support\ReadsSourceRowsInBatches;
 use OCA\Shillinq\Util\ObjectIdentifier;
 use OCP\Migration\IOutput;
-use OCP\Migration\IRepairStep;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
  * Sets postingRole on existing accounts that match a shipped chart's role account.
  *
+ * Reuses BackfillControlAccountRoles' batched read and save-back of an account.
+ *
  * @spec openspec/changes/ledger-booking-types/tasks.md#task-8
  */
-class BackfillPostingRoles implements IRepairStep {
-	use ReadsSourceRowsInBatches;
+class BackfillPostingRoles extends BackfillControlAccountRoles {
 
 	/**
 	 * The shipped chart seeds whose role marks are copied.
@@ -70,11 +67,12 @@ class BackfillPostingRoles implements IRepairStep {
 	 * @param string                    $seedDirectory   The directory of the chart seeds.
 	 */
 	public function __construct(
-		private readonly RegisterLocationInterface $settingsService,
-		private readonly LoggerInterface $logger,
-		private readonly ObjectServiceInterface $objectService,
+		RegisterLocationInterface $settingsService,
+		LoggerInterface $logger,
+		ObjectServiceInterface $objectService,
 		private readonly string $seedDirectory = __DIR__ . '/../Settings/seeds',
 	) {
+		parent::__construct(settingsService: $settingsService, logger: $logger, objectService: $objectService);
 	}//end __construct()
 
 	/**
@@ -89,7 +87,7 @@ class BackfillPostingRoles implements IRepairStep {
 	}//end getName()
 
 	/**
-	 * Set the role on every matching account that has none.
+	 * Set the role on every matching account that has none, logging each one.
 	 *
 	 * @param IOutput $output The repair-step output.
 	 *
@@ -99,13 +97,14 @@ class BackfillPostingRoles implements IRepairStep {
 	 */
 	public function run(IOutput $output): void {
 		try {
-			$registerSlug = $this->settingsService->getRegisterSlug();
-			$set = 0;
+			$this->registerSlug = $this->settingsService->getRegisterSlug();
+			$marked = [];
 			foreach ($this->seedRoles() as $number => $byName) {
-				$set += $this->markAccounts(output: $output, registerSlug: $registerSlug, number: (string)$number, byName: $byName);
+				$marked = array_merge($marked, $this->markAccounts(number: (string)$number, byName: $byName));
 			}
 
-			$output->info(sprintf('Shillinq: %d posting role account(s) marked.', $set));
+			array_map(static fn (string $line) => $output->info($line), $marked);
+			$output->info(sprintf('Shillinq: %d posting role account(s) marked.', count($marked)));
 		} catch (Throwable $e) {
 			$output->warning('Shillinq: marking the posting role accounts failed: ' . $e->getMessage());
 			$this->logger->warning('Shillinq: marking the posting role accounts failed', ['exception' => $e->getMessage()]);
@@ -116,6 +115,8 @@ class BackfillPostingRoles implements IRepairStep {
 	 * The role-marked accounts of the shipped seeds: number => [lower-case name => role].
 	 *
 	 * @return array<string, array<string, string>>
+	 *
+	 * @spec openspec/changes/ledger-booking-types/tasks.md#task-8
 	 */
 	public function seedRoles(): array {
 		$roles = [];
@@ -123,11 +124,9 @@ class BackfillPostingRoles implements IRepairStep {
 			$data = json_decode((string)file_get_contents($this->seedDirectory . '/' . $seed), true);
 			foreach (($data['accounts'] ?? []) as $account) {
 				$role = (string)($account['postingRole'] ?? '');
-				if ($role === '') {
-					continue;
+				if ($role !== '') {
+					$roles[(string)$account['accountNumber']][mb_strtolower(trim((string)$account['name']))] = $role;
 				}
-
-				$roles[(string)$account['accountNumber']][mb_strtolower(trim((string)$account['name']))] = $role;
 			}
 		}
 
@@ -135,73 +134,60 @@ class BackfillPostingRoles implements IRepairStep {
 	}//end seedRoles()
 
 	/**
-	 * Set the role on the accounts with one number whose name matches a seed's role account.
+	 * Mark the accounts with one number whose name matches a seed's role account.
 	 *
-	 * @param IOutput               $output       The repair-step output.
-	 * @param string                $registerSlug The register slug.
-	 * @param string                $number       The account number.
-	 * @param array<string, string> $byName       Lower-case seed name => role.
+	 * @param string                $number The account number.
+	 * @param array<string, string> $byName Lower-case seed name => role.
 	 *
-	 * @return int The number of accounts marked.
+	 * @return list<string> One log line per account marked.
 	 */
-	private function markAccounts(IOutput $output, string $registerSlug, string $number, array $byName): int {
-		$marked = 0;
-		$rows = $this->readAllRows(
-			objectService: $this->objectService,
-			registerSlug: $registerSlug,
-			schema: 'Account',
-			filters: ['accountNumber' => $number]
-		);
-		foreach ($rows as $row) {
-			$account = $this->rowPayload(row: $row);
-			$uuid = ObjectIdentifier::resolve(saved: $row);
-			$role = ($byName[mb_strtolower(trim((string)($account['name'] ?? '')))] ?? '');
-			if ($uuid === '' || $role === '' || (string)($account['postingRole'] ?? '') !== '') {
-				continue;
+	private function markAccounts(string $number, array $byName): array {
+		$lines   = [];
+		$filters = ['accountNumber' => $number];
+		foreach ($this->readAllRows(objectService: $this->objectService, registerSlug: $this->registerSlug, schema: 'Account', filters: $filters) as $row) {
+			$line = $this->markRow(row: $row, byName: $byName);
+			if ($line !== '') {
+				$lines[] = $line;
 			}
+		}
 
-			$account['postingRole'] = $role;
-			$this->objectService->saveObject(
-				object: $this->withoutMetadata(row: $account),
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: $registerSlug, schema: 'Account'),
-					uuid: $uuid
-				),
-				_rbac: false,
-				_multitenancy: false
-			);
-			$marked++;
-			$output->info(
-				sprintf(
-					'Shillinq: account %s %s in administration %s is now the %s account.',
-					$number,
-					(string)($account['name'] ?? ''),
-					(string)($account['administrationId'] ?? ''),
-					$role
-				)
-			);
-		}//end foreach
-
-		return $marked;
+		return $lines;
 	}//end markAccounts()
 
 	/**
-	 * A row without its id and OpenRegister metadata, ready to save back.
+	 * Mark one account when its name matches a seed's role account and it has no role yet.
 	 *
-	 * @param array<string, mixed> $row The row as read.
+	 * @param mixed                 $row    The account row as read.
+	 * @param array<string, string> $byName Lower-case seed name => role.
 	 *
-	 * @return array<string, mixed> The payload.
+	 * @return string The log line, '' when the account is left alone.
 	 */
-	private function withoutMetadata(array $row): array {
-		$data = [];
-		foreach ($row as $key => $value) {
-			if ($key === 'id' || str_starts_with((string)$key, '@') === true) {
-				continue;
-			}
-
-			$data[$key] = $value;
+	private function markRow(mixed $row, array $byName): string {
+		$account = $this->rowPayload(row: $row);
+		$role    = $this->roleFor(account: $account, byName: $byName);
+		$uuid    = ObjectIdentifier::resolve(saved: $row);
+		if ($role === '' || $uuid === '') {
+			return '';
 		}
 
-		return $data;
-	}//end withoutMetadata()
+		$this->saveAccount(account: ['postingRole' => $role] + $account, uuid: $uuid);
+		$what = trim(($account['accountNumber'] ?? '') . ' ' . ($account['name'] ?? ''));
+		return sprintf('Shillinq: account %s in administration %s is now the %s account.', $what, (string)($account['administrationId'] ?? ''), $role);
+	}//end markRow()
+
+	/**
+	 * The role an account gets: its seed role when its name matches and it has no role yet, else ''.
+	 *
+	 * @param array<string, mixed>  $account The account.
+	 * @param array<string, string> $byName  Lower-case seed name => role.
+	 *
+	 * @return string
+	 */
+	private function roleFor(array $account, array $byName): string {
+		if ((string)($account['postingRole'] ?? '') !== '') {
+			return '';
+		}
+
+		return ($byName[mb_strtolower(trim((string)($account['name'] ?? '')))] ?? '');
+	}//end roleFor()
 }//end class

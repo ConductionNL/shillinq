@@ -90,10 +90,11 @@ class ReinvestmentReserves implements ReinvestmentReservesInterface {
 	 * @spec openspec/specs/bookkeeping-fixed-assets-depreciation/spec.md
 	 */
 	public function reserveAccount(string $administrationId = ''): string {
-		$account = trim($this->appConfig->getValueString(AppIdentity::APP_ID, self::CFG_RESERVE_ACCOUNT, ''));
-		if ($account === '' && $this->roleAccounts !== null) {
-			return $this->roleAccounts->accountFor(role: 'reinvestment-reserve', administrationId: $administrationId, default: self::DEFAULT_RESERVE_ACCOUNT);
+		if ($this->roleAccounts !== null) {
+			return $this->roleAccounts->accountFor(role: 'reinvestment-reserve', administrationId: $administrationId);
 		}
+
+		$account = trim($this->appConfig->getValueString(AppIdentity::APP_ID, self::CFG_RESERVE_ACCOUNT, ''));
 
 		if ($account === '') {
 			return self::DEFAULT_RESERVE_ACCOUNT;

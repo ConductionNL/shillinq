@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Service\Ledger;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\Shillinq\Lifecycle\Action\MaterialiseGlTransactionAction;
 use OCA\Shillinq\Service\Ledger\ChartRoleAccounts;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -93,8 +94,8 @@ final class ChartRoleAccountsTest extends TestCase {
 	public function testZzpAdministrationBooksInputVatOnItsOwnAccount(): void {
 		$resolver = $this->resolver(['zzp-1' => self::seeded(seed: 'rgs-3.5-zzp')]);
 
-		self::assertSame('1210', $resolver->accountFor(role: 'input-vat', administrationId: 'zzp-1', default: '1230'));
-		self::assertSame('2210', $resolver->accountFor(role: 'advances', administrationId: 'zzp-1', default: '2310'));
+		self::assertSame('1210', $resolver->accountFor(role: 'input-vat', administrationId: 'zzp-1'));
+		self::assertSame('2210', $resolver->accountFor(role: 'advances', administrationId: 'zzp-1'));
 	}//end testZzpAdministrationBooksInputVatOnItsOwnAccount()
 
 	/**
@@ -110,12 +111,12 @@ final class ChartRoleAccountsTest extends TestCase {
 			]
 		);
 
-		self::assertSame('1230', $resolver->accountFor(role: 'input-vat', administrationId: 'mkb-1', default: '1230'));
-		self::assertSame('1210', $resolver->accountFor(role: 'input-vat', administrationId: 'zzp-1', default: '1230'));
-		self::assertSame('2310', $resolver->accountFor(role: 'advances', administrationId: 'mkb-1', default: '2310'));
-		self::assertSame('2210', $resolver->accountFor(role: 'advances', administrationId: 'zzp-1', default: '2310'));
-		self::assertSame('1100', $resolver->accountFor(role: 'receivables', administrationId: 'zzp-1', default: '1100'));
-		self::assertSame('2000', $resolver->accountFor(role: 'payables', administrationId: 'mkb-1', default: '2000'));
+		self::assertSame('1230', $resolver->accountFor(role: 'input-vat', administrationId: 'mkb-1'));
+		self::assertSame('1210', $resolver->accountFor(role: 'input-vat', administrationId: 'zzp-1'));
+		self::assertSame('2310', $resolver->accountFor(role: 'advances', administrationId: 'mkb-1'));
+		self::assertSame('2210', $resolver->accountFor(role: 'advances', administrationId: 'zzp-1'));
+		self::assertSame('1100', $resolver->accountFor(role: 'receivables', administrationId: 'zzp-1'));
+		self::assertSame('2000', $resolver->accountFor(role: 'payables', administrationId: 'mkb-1'));
 	}//end testTwoAdministrationsWithDifferentChartsShareOneInstallation()
 
 	/**
@@ -126,11 +127,11 @@ final class ChartRoleAccountsTest extends TestCase {
 	public function testRoleWithoutAccountIsRefusedNamingRoleAndAdministration(): void {
 		$resolver = $this->resolver(['gem-1' => self::seeded(seed: 'rgs-bbv')]);
 
-		self::assertSame('5100', $resolver->accountFor(role: 'payables', administrationId: 'gem-1', default: '2000'));
+		self::assertSame('5100', $resolver->accountFor(role: 'payables', administrationId: 'gem-1'));
 
 		$this->expectException(RuntimeException::class);
 		$this->expectExceptionMessageMatches('/gem-1.*"advances"/');
-		$resolver->accountFor(role: 'advances', administrationId: 'gem-1', default: '2310');
+		$resolver->accountFor(role: 'advances', administrationId: 'gem-1');
 	}//end testRoleWithoutAccountIsRefusedNamingRoleAndAdministration()
 
 	/**
@@ -141,7 +142,7 @@ final class ChartRoleAccountsTest extends TestCase {
 	public function testUnmarkedChartKeepsTheDefault(): void {
 		$resolver = $this->resolver(['old-1' => [['accountNumber' => '1230', 'name' => 'BTW-vordering']]]);
 
-		self::assertSame('1230', $resolver->accountFor(role: 'input-vat', administrationId: 'old-1', default: '1230'));
+		self::assertSame('1230', $resolver->accountFor(role: 'input-vat', administrationId: 'old-1'));
 	}//end testUnmarkedChartKeepsTheDefault()
 
 	/**
@@ -152,7 +153,7 @@ final class ChartRoleAccountsTest extends TestCase {
 	public function testNoAdministrationUsesTheDefaultWithoutReading(): void {
 		$resolver = $this->resolver([]);
 
-		self::assertSame('8000', $resolver->accountFor(role: 'revenue', administrationId: '', default: '8000'));
+		self::assertSame('8000', $resolver->accountFor(role: 'revenue', administrationId: ''));
 		self::assertSame([], $this->reads);
 	}//end testNoAdministrationUsesTheDefaultWithoutReading()
 
@@ -164,8 +165,8 @@ final class ChartRoleAccountsTest extends TestCase {
 	public function testAccountsAreReadOncePerAdministration(): void {
 		$resolver = $this->resolver(['mkb-1' => self::seeded(seed: 'rgs-3.5-mkb')]);
 
-		foreach (ChartRoleAccounts::ROLES as $role) {
-			$resolver->accountFor(role: $role, administrationId: 'mkb-1', default: 'x');
+		foreach (array_keys(ChartRoleAccounts::DEFAULTS) as $role) {
+			$resolver->accountFor(role: $role, administrationId: 'mkb-1');
 		}
 
 		self::assertSame(['mkb-1'], $this->reads);
@@ -179,7 +180,7 @@ final class ChartRoleAccountsTest extends TestCase {
 	public function testShippedChartsMarkEveryRole(): void {
 		foreach (['rgs-3.5-mkb', 'rgs-3.5-zzp'] as $seed) {
 			$marks = ChartRoleAccounts::marksOf(accounts: self::seeded(seed: $seed));
-			self::assertSame([], array_values(array_diff(ChartRoleAccounts::ROLES, array_keys($marks))), $seed);
+			self::assertSame([], array_values(array_diff(array_keys(ChartRoleAccounts::DEFAULTS), array_keys($marks))), $seed);
 		}
 	}//end testShippedChartsMarkEveryRole()
 
@@ -205,12 +206,12 @@ final class ChartRoleAccountsTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheConfiguredAccountOverridesTheChart(): void {
-		$resolver = $this->resolver(['zzp-1' => self::seeded(seed: 'rgs-3.5-zzp')], ['ledger_input_vat_account' => '1290']);
+		$resolver = $this->resolver(['zzp-1' => self::seeded(seed: 'rgs-3.5-zzp')], [MaterialiseGlTransactionAction::CFG_INPUT_VAT_ACCOUNT => '1290']);
 
-		$vat = $resolver->roleAccount(configKey: 'ledger_input_vat_account', role: 'input-vat', administrationId: 'zzp-1', default: '1230');
+		$vat = $resolver->accountFor(role: 'input-vat', administrationId: 'zzp-1');
 		self::assertSame('1290', $vat);
 		self::assertSame([], $this->reads);
-		$advances = $resolver->roleAccount(configKey: 'ledger_advances_account', role: 'advances', administrationId: 'zzp-1', default: '2310');
+		$advances = $resolver->accountFor(role: 'advances', administrationId: 'zzp-1');
 		self::assertSame('2210', $advances);
 	}//end testTheConfiguredAccountOverridesTheChart()
 

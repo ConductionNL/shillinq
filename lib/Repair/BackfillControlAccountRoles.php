@@ -70,6 +70,13 @@ class BackfillControlAccountRoles implements IRepairStep {
 	];
 
 	/**
+	 * The register the accounts live in, set when the step runs.
+	 *
+	 * @var string
+	 */
+	protected string $registerSlug = '';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param RegisterLocationInterface $settingsService Where the register lives (slug + OpenRegister availability).
@@ -77,9 +84,9 @@ class BackfillControlAccountRoles implements IRepairStep {
 	 * @param ObjectServiceInterface $objectService OpenRegister's object service (ADR-083).
 	 */
 	public function __construct(
-		private readonly RegisterLocationInterface $settingsService,
-		private readonly LoggerInterface $logger,
-		private readonly ObjectServiceInterface $objectService,
+		protected readonly RegisterLocationInterface $settingsService,
+		protected readonly LoggerInterface $logger,
+		protected readonly ObjectServiceInterface $objectService,
 	) {
 	}//end __construct()
 
@@ -106,6 +113,7 @@ class BackfillControlAccountRoles implements IRepairStep {
 	public function run(IOutput $output): void {
 		try {
 			$registerSlug = $this->settingsService->getRegisterSlug();
+			$this->registerSlug = $registerSlug;
 			$set = 0;
 			foreach (self::CONTROL_ACCOUNTS as $number => $nameAndRole) {
 				$set += $this->markControlAccounts(output: $output, registerSlug: $registerSlug, seed: [(string)$number, ...$nameAndRole]);
@@ -146,15 +154,7 @@ class BackfillControlAccountRoles implements IRepairStep {
 			}
 
 			$account['controlAccountFor'] = $role;
-			$this->objectService->saveObject(
-				object: $this->withoutMetadata(row: $account),
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: $registerSlug, schema: 'Account'),
-					uuid: $uuid
-				),
-				_rbac: false,
-				_multitenancy: false
-			);
+			$this->saveAccount(account: $account, uuid: $uuid);
 			$marked++;
 			$output->info(
 				sprintf(
@@ -187,13 +187,33 @@ class BackfillControlAccountRoles implements IRepairStep {
 	}//end needsRole()
 
 	/**
+	 * Save an account back over its own record.
+	 *
+	 * @param array<string, mixed> $account The account as read.
+	 * @param string               $uuid    The record to overwrite.
+	 *
+	 * @return void
+	 */
+	protected function saveAccount(array $account, string $uuid): void {
+		$this->objectService->saveObject(
+			object: $this->withoutMetadata(row: $account),
+			options: new ObjectSaveOptions(
+				target: new ObjectFindTarget(register: $this->registerSlug, schema: 'Account'),
+				uuid: $uuid
+			),
+			_rbac: false,
+			_multitenancy: false
+		);
+	}//end saveAccount()
+
+	/**
 	 * A row without its id and OpenRegister metadata, ready to save back.
 	 *
 	 * @param array<string, mixed> $row The row as read.
 	 *
 	 * @return array<string, mixed> The payload.
 	 */
-	private function withoutMetadata(array $row): array {
+	protected function withoutMetadata(array $row): array {
 		$data = [];
 		foreach ($row as $key => $value) {
 			if ($key === 'id' || str_starts_with((string)$key, '@') === true) {

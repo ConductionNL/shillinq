@@ -56,9 +56,9 @@ class PayoutPostingRule {
 	 * @var array{bank: string, fees: string, debtors: string}
 	 */
 	public const DEFAULT_ACCOUNTS = [
-		'bank' => '1020',
-		'fees' => '4720',
-		'debtors' => '1100',
+		'bank' => ChartRoleAccounts::DEFAULTS['bank'],
+		'fees' => ChartRoleAccounts::DEFAULTS['bank-fees'],
+		'debtors' => ChartRoleAccounts::DEFAULTS['receivables'],
 	];
 
 	/**
@@ -105,28 +105,52 @@ class PayoutPostingRule {
 	 * @spec openspec/changes/archive/2026-11-24-receivables-provider-payouts/tasks.md#task-2.4
 	 */
 	public function accounts(string $provider, string $administrationId = ''): array {
-		$configured = [];
-		$decoded = json_decode($this->appConfig->getValueString(AppIdentity::APP_ID, self::CONFIG_KEY, ''), true);
-		if (is_array($decoded) === true && is_array($decoded[$provider] ?? null) === true) {
-			$configured = $decoded[$provider];
-		}
-
-		$accounts = [];
-		foreach (self::DEFAULT_ACCOUNTS as $role => $default) {
-			$value = trim((string)($configured[$role] ?? ''));
-			$accounts[$role] = $default;
-			if ($value === '' && $this->roleAccounts !== null) {
-				$accounts[$role] = $this->roleAccounts->accountFor(role: self::CHART_ROLES[$role], administrationId: $administrationId, default: $default);
-			}
-
-			if ($value !== '') {
-				$accounts[$role] = $value;
+		$configured = $this->configuredFor(provider: $provider);
+		$accounts   = [];
+		foreach (self::CHART_ROLES as $key => $role) {
+			$accounts[$key] = trim((string)($configured[$key] ?? ''));
+			if ($accounts[$key] === '') {
+				$accounts[$key] = $this->chartAccount(role: $role, administrationId: $administrationId);
 			}
 		}
 
 		$accounts['clearing'] = ((new PaymentRevenueAccountResolver(appConfig: $this->appConfig))->resolve(requestType: 'clearing') ?? 'clearing');
 		return $accounts;
 	}//end accounts()
+
+	/**
+	 * The accounts a provider names in the app configuration.
+	 *
+	 * @param string $provider The payment provider.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function configuredFor(string $provider): array {
+		$decoded = json_decode($this->appConfig->getValueString(AppIdentity::APP_ID, self::CONFIG_KEY, ''), true);
+		if (is_array($decoded) === true && is_array($decoded[$provider] ?? null) === true) {
+			return $decoded[$provider];
+		}
+
+		return [];
+	}//end configuredFor()
+
+	/**
+	 * A role's account in the payout's administration, the RGS default without a chart resolver.
+	 *
+	 * @param string $role             The chart role.
+	 * @param string $administrationId The administration.
+	 *
+	 * @return string
+	 *
+	 * @throws RuntimeException When the administration's chart has no account for the role.
+	 */
+	private function chartAccount(string $role, string $administrationId): string {
+		if ($this->roleAccounts === null) {
+			return ChartRoleAccounts::DEFAULTS[$role];
+		}
+
+		return $this->roleAccounts->accountFor(role: $role, administrationId: $administrationId);
+	}//end chartAccount()
 
 	/**
 	 * The journal entry that books the payout, balanced to the cent.

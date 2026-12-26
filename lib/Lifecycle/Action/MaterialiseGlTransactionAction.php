@@ -147,12 +147,12 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 	 * @var array<string, string>
 	 */
 	public const DEFAULT_ACCOUNTS = [
-		self::CFG_AR_CONTROL_ACCOUNT => '1100',
-		self::CFG_REVENUE_ACCOUNT => '8000',
-		self::CFG_OUTPUT_VAT_ACCOUNT => '2110',
-		self::CFG_AP_CONTROL_ACCOUNT => '2000',
-		self::CFG_INPUT_VAT_ACCOUNT => '1230',
-		self::CFG_ADVANCES_ACCOUNT => '2310',
+		self::CFG_AR_CONTROL_ACCOUNT => ChartRoleAccounts::DEFAULTS['receivables'],
+		self::CFG_REVENUE_ACCOUNT => ChartRoleAccounts::DEFAULTS['revenue'],
+		self::CFG_OUTPUT_VAT_ACCOUNT => ChartRoleAccounts::DEFAULTS['output-vat'],
+		self::CFG_AP_CONTROL_ACCOUNT => ChartRoleAccounts::DEFAULTS['payables'],
+		self::CFG_INPUT_VAT_ACCOUNT => ChartRoleAccounts::DEFAULTS['input-vat'],
+		self::CFG_ADVANCES_ACCOUNT => ChartRoleAccounts::DEFAULTS['advances'],
 	];
 
 	/**
@@ -331,7 +331,6 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 			);
 		}
 
-		$this->roleAdministration = (string)($objectData['administrationId'] ?? '');
 		$posting = $this->declaredPosting(
 			source: $objectData,
 			declared: ['schema' => $sourceSchema, 'sourceId' => $sourceId, 'booking' => ($parameters['booking'] ?? '')]
@@ -570,8 +569,9 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 	 */
 	private function declaredPosting(array $source, array $declared): array {
 		$sourceId = (string)$declared['sourceId'];
-		$journal  = $this->getJournalPostings(booking: (string)$declared['booking']);
 		$administration = (string)($source['administrationId'] ?? '');
+		$this->roleAdministration = $administration;
+		$journal  = $this->getJournalPostings(booking: (string)$declared['booking']);
 
 		return match ($declared['schema']) {
 			'ARInvoice' => ($journal->sales(invoice: $source, sourceId: $sourceId) ?? $this->mapArInvoice(invoice: $source, sourceId: $sourceId)),
@@ -1312,20 +1312,13 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 	 * @throws RuntimeException When the administration's chart has no account for the role.
 	 */
 	private function account(string $key): string {
-		$resolver       = $this->roleAccounts;
-		$administration = $this->roleAdministration;
-		if ($resolver === null) {
+		if ($this->roleAccounts === null) {
 			// Without the chart resolver only the configured value or the default applies: no administration is read.
-			$resolver       = new ChartRoleAccounts(objectService: $this->objectService, appConfig: $this->appConfig);
-			$administration = '';
+			$defaults = new ChartRoleAccounts(objectService: $this->objectService, appConfig: $this->appConfig);
+			return $defaults->accountFor(role: self::ROLE_OF_KEY[$key], administrationId: '');
 		}
 
-		return $resolver->roleAccount(
-			configKey: $key,
-			role: self::ROLE_OF_KEY[$key],
-			administrationId: $administration,
-			default: self::DEFAULT_ACCOUNTS[$key]
-		);
+		return $this->roleAccounts->accountFor(role: self::ROLE_OF_KEY[$key], administrationId: $this->roleAdministration);
 	}//end account()
 
 	/**
