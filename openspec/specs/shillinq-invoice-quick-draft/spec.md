@@ -201,11 +201,15 @@ invoice SHALL carry a line's item code as `cac:Item/cac:SellersItemIdentificatio
 - THEN the line reads "Werkshirt, XL" at 24.50 with item code WS-XL
 - AND the saved draft's line carries `productId` of Werkshirt and `sellersItemId` WS-XL
 
+@e2e exclude covered by tests/vitest/invoiceQuickDraftProductVariant.spec.js::fills a line from a variant: its code, its price and a name that says the variant, and ::sends the product and the item code of a picked line, and neither for a typed one (vitest)
+
 #### Scenario: A variant without its own price takes the product's
 
 - GIVEN variant M (WS-M) of Werkshirt has no price
 - WHEN the bookkeeper picks it
 - THEN the line's unit price is the product's 20.00
+
+@e2e exclude covered by tests/vitest/invoiceQuickDraftProductVariant.spec.js::gives a variant without a price the product's price (vitest)
 
 #### Scenario: The e-invoice names the item code
 
