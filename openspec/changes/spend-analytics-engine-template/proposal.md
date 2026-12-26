@@ -19,3 +19,10 @@ Cross-tab views (supplier by period): the engine's grouping is still single-fiel
 
 - The GL-backed views raise when the GLLine administration backfill gate is shut (`assertGlScopeIsEnforceable`). The template must keep that behaviour or the change must name why it is dropped.
 - The supplier view sums gross totals, the others sum posted expense debits. They stay labelled distinctly.
+
+## Decisions (rn-2, 26 Dec 2026)
+
+- **The membership check stays, as a thin route.** The engine's `POST /api/reports/generate` binds `administrationId` as a plain parameter and limits the read to the caller's organisation and read rights. Many administrations live in one organisation, so the engine alone would let a member of administration A ask for administration B's figures. The route `GET /api/analytics/spend` therefore stays as one method that checks the caller's membership (`canAccess`) and the GLLine backfill gate, then answers from the engine's render. It holds no report code: no grouping, no summing, no shaping.
+- **The backfill gate stays in that route.** The GL-backed sections must still refuse while the backfill is unproven, because a filter on a half-backfilled column answers a silent zero. The refusal is the route's, so the template stays pure configuration.
+- **The report has no period.** The old report sums all time. Until the engine allows a template without a period, the route passes the widest `dateRange` (`0001-01-01` to `9999-12-31`); an OpenRegister story can later let a template declare that it has no period.
+- **What goes.** `SpendAnalyticsService`, `SpendAnalyticsServiceInterface`, `SpendAggregation` and their tests, and the shaping in the controller. The controller keeps the guard.

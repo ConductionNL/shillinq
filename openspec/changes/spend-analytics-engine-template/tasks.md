@@ -8,9 +8,9 @@
 ## 2. Screen and route
 
 - [ ] 2.1 Point the screen, route, exports and schedules at the engine render.
-- [ ] 2.2 Keep the GLLine backfill gate behaviour, or name why it goes.
+- [x] 2.2 Keep the GLLine backfill gate behaviour, or name why it goes. Decided: it stays, in the thin route (see proposal, Decisions).
 
 ## 3. Removal
 
-- [ ] 3.1 Remove `SpendAnalyticsController`, `SpendAnalyticsService`, `SpendAnalyticsServiceInterface`, their routes and tests; shrink `SpendAnalyticsPanel.vue`.
+- [ ] 3.1 Remove `SpendAnalyticsService`, `SpendAnalyticsServiceInterface`, `SpendAggregation` and their tests; reduce `SpendAnalyticsController` to the membership and gate guard; shrink `SpendAnalyticsPanel.vue`.
 - [ ] 3.2 Archive this change into `openspec/specs/spend-analytics/` after the merge.
