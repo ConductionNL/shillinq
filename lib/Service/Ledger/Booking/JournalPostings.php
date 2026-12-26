@@ -110,6 +110,26 @@ final class JournalPostings {
 	}//end expenseClaim()
 
 	/**
+	 * A journal entry as a type 7 memorial when its declaration names the journal path, else its mapped posting.
+	 *
+	 * @param array{header:array<string,mixed>,lines:list<array<string,mixed>>} $mapped           The entry's mapped posting.
+	 * @param string                                                            $administrationId The entry's administration.
+	 *
+	 * @return array{header:array<string,mixed>,lines:list<array<string,mixed>>}
+	 *
+	 * @spec openspec/changes/ledger-booking-types/tasks.md#task-8
+	 */
+	public function memorial(array $mapped, string $administrationId): array {
+		if ($this->onJournal() === false) {
+			return $mapped;
+		}
+
+		$configuration = new BookingConfiguration(objectService: $this->objectService, register: (string) $this->context['register']);
+
+		return (new MemorialBooking(ledgers: $configuration->ledgers(administrationId: $administrationId)))->posting(mapped: $mapped);
+	}//end memorial()
+
+	/**
 	 * Whether the declaration names the journal path.
 	 *
 	 * @return bool
