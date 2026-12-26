@@ -25,6 +25,8 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Service\Ledger\Booking;
 
+use DomainException;
+
 /**
  * The shared half of every booking built from mapped lines: the ledger of a line, the fields it
  * carries, and the posting rows of the balanced journal. No VAT code is applied here; a mapped
@@ -103,7 +105,7 @@ final class MappedPostingLines {
 			// A named ledger must carry the line's number, so a stale or mistyped identity is refused, not posted elsewhere.
 			$number = trim((string) $line['accountNumber']);
 			if ($this->ledgers->accountNumberOf(ledgerId: $identity) !== $number) {
-				throw new \DomainException(message: sprintf('Ledger %s does not carry account number %s.', $identity, $number));
+				throw new DomainException(message: sprintf('Ledger %s does not carry account number %s.', $identity, $number));
 			}
 
 			return $identity;
