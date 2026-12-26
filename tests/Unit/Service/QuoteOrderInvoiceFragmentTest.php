@@ -90,11 +90,11 @@ final class QuoteOrderInvoiceFragmentTest extends TestCase {
 	}//end testFragmentIsValidJson()
 
 	/**
-	 * The fragment declares the twelve Q2C schemas (REQ-QOI-001..010).
+	 * The fragment declares the ten Q2C schemas (REQ-QOI-001..010).
 	 *
 	 * @return void
 	 */
-	public function testFragmentDeclaresTwelveSchemas(): void {
+	public function testFragmentDeclaresTenSchemas(): void {
 		$schemas = $this->fragment()['components']['schemas'];
 
 		$expected = [
@@ -103,8 +103,6 @@ final class QuoteOrderInvoiceFragmentTest extends TestCase {
 			'SalesOrder',
 			'SalesOrderLine',
 			'Delivery',
-			'Invoice',
-			'InvoiceLine',
 			'CreditNote',
 			'PricingTier',
 			'VolumeDiscount',
@@ -117,7 +115,7 @@ final class QuoteOrderInvoiceFragmentTest extends TestCase {
 			self::assertSame($name, $schemas[$name]['slug'], "$name must carry a slug");
 		}
 
-	}//end testFragmentDeclaresTwelveSchemas()
+	}//end testFragmentDeclaresTenSchemas()
 
 	/**
 	 * State-bearing schemas declare an x-openregister-lifecycle on `status`
@@ -128,7 +126,7 @@ final class QuoteOrderInvoiceFragmentTest extends TestCase {
 	public function testStateBearingSchemasDeclareLifecycle(): void {
 		$schemas = $this->fragment()['components']['schemas'];
 
-		$expected = ['Quote', 'SalesOrder', 'Delivery', 'Invoice', 'CreditNote', 'CreditHold'];
+		$expected = ['Quote', 'SalesOrder', 'Delivery', 'CreditNote', 'CreditHold'];
 		foreach ($expected as $name) {
 			self::assertArrayHasKey('x-openregister-lifecycle', $schemas[$name], "$name must declare a lifecycle");
 			self::assertSame('status', $schemas[$name]['x-openregister-lifecycle']['field']);
@@ -136,7 +134,6 @@ final class QuoteOrderInvoiceFragmentTest extends TestCase {
 
 		// Line schemas carry no lifecycle (they are children of a stateful parent).
 		self::assertArrayNotHasKey('x-openregister-lifecycle', $schemas['QuoteLine']);
-		self::assertArrayNotHasKey('x-openregister-lifecycle', $schemas['InvoiceLine']);
 
 	}//end testStateBearingSchemasDeclareLifecycle()
 
@@ -152,10 +149,6 @@ final class QuoteOrderInvoiceFragmentTest extends TestCase {
 		self::assertArrayHasKey('x-openregister-calculations', $schemas['SalesOrderLine']);
 		self::assertArrayHasKey('backorderQuantity', $schemas['SalesOrderLine']['x-openregister-calculations']);
 		self::assertArrayHasKey('uninvoicedQuantity', $schemas['SalesOrderLine']['x-openregister-calculations']);
-
-		self::assertArrayHasKey('x-openregister-calculations', $schemas['InvoiceLine']);
-		self::assertArrayHasKey('lineNet', $schemas['InvoiceLine']['x-openregister-calculations']);
-		self::assertArrayHasKey('lineVat', $schemas['InvoiceLine']['x-openregister-calculations']);
 
 		self::assertArrayHasKey('remainingQuantity', $schemas['BlanketOrder']['x-openregister-calculations']);
 
@@ -176,7 +169,6 @@ final class QuoteOrderInvoiceFragmentTest extends TestCase {
 			['Quote', 'accept', $prefix . 'canAcceptQuote'],
 			['SalesOrder', 'confirm', $prefix . 'canConfirmOrder'],
 			['Delivery', 'confirm', $prefix . 'canConfirmDelivery'],
-			['Invoice', 'issue', $prefix . 'canIssueInvoice'],
 			['CreditNote', 'issue', $prefix . 'canIssueCreditNote'],
 			['CreditHold', 'release', $prefix . 'canReleaseCreditHold'],
 		];
@@ -201,7 +193,7 @@ final class QuoteOrderInvoiceFragmentTest extends TestCase {
 		}
 
 		// Quote / SalesOrder / Invoice reference the customer by FK.
-		foreach (['Quote', 'SalesOrder', 'Invoice'] as $name) {
+		foreach (['Quote', 'SalesOrder'] as $name) {
 			self::assertArrayHasKey('customerReference', $schemas[$name]['properties']);
 		}
 
@@ -223,8 +215,10 @@ final class QuoteOrderInvoiceFragmentTest extends TestCase {
 		$schemas = $merged['components']['schemas'];
 
 		self::assertArrayHasKey('Quote', $schemas);
-		self::assertArrayHasKey('Invoice', $schemas);
 		self::assertArrayHasKey('CreditHold', $schemas);
+		// One customer invoice: the fragment no longer declares its own Invoice (ARInvoice is the invoice).
+		self::assertArrayNotHasKey('Invoice', $schemas);
+		self::assertArrayNotHasKey('InvoiceLine', $schemas);
 
 		// Every pre-existing schema survives the merge.
 		foreach ($beforeSchemas as $name) {
@@ -258,29 +252,31 @@ final class QuoteOrderInvoiceFragmentTest extends TestCase {
 			self::assertArrayHasKey('@self', $object);
 			self::assertSame('shillinq', $object['@self']['register']);
 			$schema = $object['@self']['schema'];
-			self::assertArrayHasKey($schema, $schemas, "Seed object targets undeclared schema $schema");
+			// Invoices are ARInvoice objects, declared by the receivables fragments.
+			if ($schema !== 'ARInvoice') {
+				self::assertArrayHasKey($schema, $schemas, "Seed object targets undeclared schema $schema");
+			}
 			$coveredSchemas[$schema] = true;
 		}
 
-		foreach (['Quote', 'SalesOrder', 'Delivery', 'Invoice', 'CreditNote', 'CreditHold', 'PricingTier', 'BlanketOrder'] as $name) {
+		foreach (['Quote', 'SalesOrder', 'Delivery', 'ARInvoice', 'CreditNote', 'CreditHold', 'PricingTier', 'BlanketOrder'] as $name) {
 			self::assertArrayHasKey($name, $coveredSchemas, "Seed data must cover $name");
 		}
 
 	}//end testSeedObjectsTargetDeclaredSchemas()
 
 	/**
-	 * The Invoice lifecycle does not delete issued invoices: `cancel` is only
-	 * reachable from `draft` and `credit` only from `sent` (REQ-QOI-007).
+	 * The fragment holds no invoice schema of its own and no lifecycle for one:
+	 * a sales-order invoice is an ARInvoice.
 	 *
 	 * @return void
 	 */
-	public function testIssuedInvoiceCannotBeCancelled(): void {
-		$transitions = $this->fragment()['components']['schemas']['Invoice']['x-openregister-lifecycle']['transitions'];
+	public function testNoInvoiceSchemaOfItsOwn(): void {
+		$schemas = $this->fragment()['components']['schemas'];
 
-		self::assertSame('draft', $transitions['cancel']['from']);
-		self::assertSame('sent', $transitions['credit']['from']);
-
-	}//end testIssuedInvoiceCannotBeCancelled()
+		self::assertArrayNotHasKey('Invoice', $schemas);
+		self::assertArrayNotHasKey('InvoiceLine', $schemas);
+	}//end testNoInvoiceSchemaOfItsOwn()
 
 	// phpcs:enable CustomSniffs.Functions.NamedParameters
 }//end class

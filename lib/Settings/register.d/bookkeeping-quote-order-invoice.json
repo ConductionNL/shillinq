@@ -1692,7 +1692,10 @@
             "vatRate": 21,
             "netAmount": 4860
           }
-        ]
+        ],
+        "administrationId": "adm-1",
+        "customerId": "qoi-sample-customer-retail",
+        "periodId": "2026-06"
       },
       {
         "@self": {
@@ -1715,7 +1718,10 @@
         "netAmount": 2000,
         "vatAmount": 420,
         "grossAmount": 2420,
-        "lifecycleState": "issued"
+        "lifecycleState": "issued",
+        "administrationId": "adm-1",
+        "customerId": "qoi-sample-customer-public",
+        "periodId": "2026-06"
       },
       {
         "@self": {
@@ -1739,7 +1745,8 @@
         "lifecycleState": "issued",
         "administrationId": "adm-1",
         "customerId": "qoi-sample-customer-industrial",
-        "sourceDocumentUri": "urn:nextcloud:booking:order:ord-2026-0003"
+        "sourceDocumentUri": "urn:nextcloud:booking:order:ord-2026-0003",
+        "periodId": "2026-06"
       },
       {
         "@self": {

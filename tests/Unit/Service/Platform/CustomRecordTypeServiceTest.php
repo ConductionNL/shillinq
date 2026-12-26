@@ -71,7 +71,7 @@ class CustomRecordTypeServiceTest extends TestCase {
 		$this->location->method('getRegisterSlug')->willReturn('shillinq');
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->schemas = [
-			1 => $this->schema(slug: 'Invoice', title: 'Invoice'),
+			1 => $this->schema(slug: 'ARInvoice', title: 'Invoice'),
 			2 => $this->schema(slug: 'parkeerplaats', title: 'Parkeerplaats', description: 'Rented parking spaces', icon: 'Car'),
 			3 => $this->schema(slug: 'Voertuig', title: 'Voertuig'),
 			4 => $this->schema(slug: 'bankconnection', title: 'Bank connection'),
@@ -275,7 +275,7 @@ class CustomRecordTypeServiceTest extends TestCase {
 	public function testShippedSlugsComeFromTheMonolithAndEveryFragment(): void {
 		$shipped = $this->service()->shippedSlugs();
 
-		$this->assertContains('invoice', $shipped);
+		$this->assertContains('arinvoice', $shipped);
 		$this->assertContains('bankconnection', $shipped);
 		$this->assertContains('feeschedule', $shipped);
 		$this->assertNotContains('parkeerplaats', $shipped);
@@ -372,7 +372,7 @@ class CustomRecordTypeServiceTest extends TestCase {
 	 */
 	public static function refusedLists(): array {
 		return [
-			'shipped' => [['Invoice'], 'Record type "Invoice" ships with shillinq and cannot be chosen'],
+			'shipped' => [['ARInvoice'], 'Record type "ARInvoice" ships with shillinq and cannot be chosen'],
 			'unknown' => [['Spaceship'], 'Record type "Spaceship" does not exist in the register'],
 			'not a string' => [[42], 'Every record type must be a schema slug'],
 			'empty' => [[''], 'Every record type must be a schema slug'],
@@ -406,7 +406,7 @@ class CustomRecordTypeServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAStaleStoredSlugIsNotShown(): void {
-		$this->config[CustomRecordTypeService::CONFIG_KEY] = '["invoice","gone","Voertuig"]';
+		$this->config[CustomRecordTypeService::CONFIG_KEY] = '["arinvoice","gone","Voertuig"]';
 
 		$this->assertSame(['Voertuig'], array_column($this->service()->shownTypes(), 'slug'));
 	}//end testAStaleStoredSlugIsNotShown()
@@ -449,9 +449,9 @@ class CustomRecordTypeServiceTest extends TestCase {
 		$this->config[CustomRecordTypeService::CONFIG_KEY] = '["parkeerplaats"]';
 
 		$this->expectException(InvalidArgumentException::class);
-		$this->expectExceptionMessage('Record type "Invoice" ships with shillinq and cannot be chosen');
+		$this->expectExceptionMessage('Record type "ARInvoice" ships with shillinq and cannot be chosen');
 		try {
-			$this->service()->switchShown(slug: 'Invoice', shown: false);
+			$this->service()->switchShown(slug: 'ARInvoice', shown: false);
 		} finally {
 			$this->assertSame('["parkeerplaats"]', $this->config[CustomRecordTypeService::CONFIG_KEY]);
 		}

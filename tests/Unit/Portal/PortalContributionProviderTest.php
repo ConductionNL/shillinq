@@ -821,7 +821,9 @@ class PortalContributionProviderTest extends TestCase {
 			array_column($customer['collections'], 'id')
 		);
 
-		foreach (array_slice($customer['collections'], 0, 5) as $collection) {
+		// The invoices list reads ARInvoice, scoped by the customer master id like salesInvoices.
+		$this->assertSame('customerMasterId', $customer['collections'][0]['scopeClaim']);
+		foreach (array_slice($customer['collections'], 1, 4) as $collection) {
 			$this->assertSame('customerId', $collection['scopeClaim'], $collection['id']);
 		}
 

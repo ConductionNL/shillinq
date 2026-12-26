@@ -3672,14 +3672,6 @@
     [
         "registerService",
         [
-            "'OCA\\\\Shillinq\\\\Lifecycle\\\\QuoteOrderInvoiceGuard::canIssueInvoice'",
-            "Closure",
-            "true"
-        ]
-    ],
-    [
-        "registerService",
-        [
             "'OCA\\\\Shillinq\\\\Lifecycle\\\\QuoteOrderInvoiceGuard::canReleaseCreditHold'",
             "Closure",
             "true"

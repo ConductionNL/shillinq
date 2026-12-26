@@ -119,10 +119,9 @@ final class IntegrationLeavesFragmentTest extends TestCase {
 		$schemas = $this->mergedRegister()['components']['schemas'];
 
 		self::assertSame(['calendar'], $schemas['VatReturn']['configuration']['linkedTypes']);
-		self::assertSame(['calendar'], $schemas['ARInvoice']['configuration']['linkedTypes']);
-		self::assertSame(['contacts'], $schemas['CustomerMaster']['configuration']['linkedTypes']);
+				self::assertSame(['contacts'], $schemas['CustomerMaster']['configuration']['linkedTypes']);
 		self::assertSame(['contacts'], $schemas['Payee']['configuration']['linkedTypes']);
-		self::assertSame(['mail'], $schemas['Invoice']['configuration']['linkedTypes']);
+		self::assertSame(['mail', 'calendar'], $schemas['ARInvoice']['configuration']['linkedTypes']);
 		self::assertSame(['decidesk-decisions'], $schemas['Contract']['configuration']['linkedTypes']);
 	}//end testTheMergedRegisterCarriesEachLeafOnce()
 
@@ -147,9 +146,15 @@ final class IntegrationLeavesFragmentTest extends TestCase {
 
 		foreach (['VatReturn', 'ARInvoice', 'CustomerMaster', 'Payee'] as $schema) {
 			$before = $config['components']['schemas'][$schema];
-			self::assertArrayNotHasKey('linkedTypes', ($before['configuration'] ?? []), $schema . ' already declared linkedTypes');
+			// ARInvoice keeps the mail leaf of the invoice schema it replaced; the fragment appends calendar.
+			$kept = $schema === 'ARInvoice' ? ['mail'] : null;
+			self::assertSame($kept, ($before['configuration']['linkedTypes'] ?? null), $schema . ' linkedTypes before the fragment');
 			$after = $withFragment[$schema];
-			unset($after['configuration']['linkedTypes']);
+			if ($kept === null) {
+				unset($after['configuration']['linkedTypes']);
+			} else {
+				$after['configuration']['linkedTypes'] = $kept;
+			}
 			self::assertSame($before, $after, $schema);
 		}
 	}//end testTheFragmentChangesNothingElseOnTheFourSchemas()

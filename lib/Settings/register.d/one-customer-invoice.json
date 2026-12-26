@@ -1,110 +1,127 @@
 {
-    "_meta": {
-        "spdx-license": "EUPL-1.2",
-        "spdx-copyright": "2026 Conduction B.V.",
-        "change": "one-customer-invoice",
-        "adr": "ADR-037 modular register fragment",
-        "description": "openspec/changes/one-customer-invoice (story shillinq#4323). The booking and quote-to-cash flows invoice as ARInvoice; these are the properties their old Invoice and InvoiceLine schemas had that ARInvoice lacked. The ARInvoice version moves in zz-sales-invoice-document.json, the last fragment that declares one."
-    },
-    "components": {
-        "schemas": {
-            "ARInvoice": {
-                "properties": {
-                    "depositPaymentId": {
-                        "type": "string",
-                        "nullable": true,
-                        "description": "FK to the DepositPayment credited on this invoice.",
-                        "example": "dp-5001",
-                        "title": "Deposit Payment ID"
-                    },
-                    "peppolMessageId": {
-                        "type": "string",
-                        "description": "Peppol message id returned by the access point on dispatch.",
-                        "nullable": true,
-                        "title": "Peppol Message ID"
-                    },
-                    "sourceDeliveryReferences": {
-                        "type": "array",
-                        "description": "FK list (slug/uuid) to source Deliveries.",
-                        "items": {
-                            "type": "string"
-                        },
-                        "title": "Source Delivery References"
-                    },
-                    "sourceOrderReferences": {
-                        "type": "array",
-                        "description": "FK list (slug/uuid) to source SalesOrders.",
-                        "items": {
-                            "type": "string"
-                        },
-                        "title": "Source Order References"
-                    },
-                    "vatLegend": {
-                        "type": "string",
-                        "description": "BTW legend (e.g. reverse-charge / btw verlegd, intracommunautaire levering Article 196).",
-                        "nullable": true,
-                        "title": "BTW Legend"
-                    },
-                    "viesValidated": {
-                        "type": "boolean",
-                        "description": "Whether the customer EU VAT number was VIES-validated for reverse-charge.",
-                        "nullable": true,
-                        "title": "Vies Validated"
-                    },
-                    "invoiceBasis": {
-                        "type": "string",
-                        "nullable": true,
-                        "enum": [
-                            "booking",
-                            "delivery-based",
-                            "advance",
-                            "consolidated"
-                        ],
-                        "x-enum-labels": {
-                            "booking": "Booking",
-                            "delivery-based": "Delivery",
-                            "advance": "Advance",
-                            "consolidated": "Consolidated"
-                        },
-                        "title": "Invoice basis",
-                        "description": "What the invoice was made from: a completed booking, a delivery, an advance on an order, or several orders together. Empty for an invoice entered by hand."
-                    },
-                    "invoiceLines": {
-                        "items": {
-                            "properties": {
-                                "lineType": {
-                                    "type": "string",
-                                    "description": "Whether this is the service line or the deposit credit line.",
-                                    "enum": [
-                                        "service",
-                                        "deposit_credit"
-                                    ],
-                                    "default": "service",
-                                    "example": "service",
-                                    "title": "Line Type"
-                                },
-                                "performanceObligationReference": {
-                                    "type": "string",
-                                    "description": "FK (slug/uuid) to the IFRS 15 PerformanceObligation.",
-                                    "nullable": true,
-                                    "title": "Performance Obligation Reference"
-                                },
-                                "serviceCategory": {
-                                    "type": "string",
-                                    "enum": [
-                                        "product",
-                                        "service",
-                                        "exempt"
-                                    ],
-                                    "default": "product",
-                                    "description": "Whether the line sells a product, a service or something exempt. It decides which VAT rates the line may carry: product and service 0, 9 or 21, exempt only 0.",
-                                    "title": "Service Category"
-                                }
-                            }
-                        }
-                    }
+  "_meta": {
+    "spdx-license": "EUPL-1.2",
+    "spdx-copyright": "2026 Conduction B.V.",
+    "change": "one-customer-invoice",
+    "adr": "ADR-037 modular register fragment",
+    "description": "openspec/changes/one-customer-invoice (story shillinq#4323). The booking and quote-to-cash flows invoice as ARInvoice; these are the properties their old Invoice and InvoiceLine schemas had that ARInvoice lacked. The ARInvoice version moves in zz-sales-invoice-document.json, the last fragment that declares one."
+  },
+  "components": {
+    "schemas": {
+      "ARInvoice": {
+        "configuration": {
+          "linkedTypes": [
+            "mail"
+          ],
+          "mailObjectTemplate": {
+            "customerId": "{{sender}}",
+            "customerReference": "{{senderName}}",
+            "invoiceDate": "{{date}}",
+            "dueDate": "{{date30}}",
+            "sourceDocumentUri": "urn:nextcloud:mail:{{mailRef}}",
+            "netAmount": 0,
+            "vatAmount": 0,
+            "grossAmount": 0,
+            "currency": "EUR",
+            "lifecycleState": "draft"
+          }
+        },
+        "properties": {
+          "depositPaymentId": {
+            "type": "string",
+            "nullable": true,
+            "description": "FK to the DepositPayment credited on this invoice.",
+            "example": "dp-5001",
+            "title": "Deposit Payment ID"
+          },
+          "peppolMessageId": {
+            "type": "string",
+            "description": "Peppol message id returned by the access point on dispatch.",
+            "nullable": true,
+            "title": "Peppol Message ID"
+          },
+          "sourceDeliveryReferences": {
+            "type": "array",
+            "description": "FK list (slug/uuid) to source Deliveries.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Source Delivery References"
+          },
+          "sourceOrderReferences": {
+            "type": "array",
+            "description": "FK list (slug/uuid) to source SalesOrders.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Source Order References"
+          },
+          "vatLegend": {
+            "type": "string",
+            "description": "BTW legend (e.g. reverse-charge / btw verlegd, intracommunautaire levering Article 196).",
+            "nullable": true,
+            "title": "BTW Legend"
+          },
+          "viesValidated": {
+            "type": "boolean",
+            "description": "Whether the customer EU VAT number was VIES-validated for reverse-charge.",
+            "nullable": true,
+            "title": "Vies Validated"
+          },
+          "invoiceBasis": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "booking",
+              "delivery-based",
+              "advance",
+              "consolidated"
+            ],
+            "x-enum-labels": {
+              "booking": "Booking",
+              "delivery-based": "Delivery",
+              "advance": "Advance",
+              "consolidated": "Consolidated"
+            },
+            "title": "Invoice basis",
+            "description": "What the invoice was made from: a completed booking, a delivery, an advance on an order, or several orders together. Empty for an invoice entered by hand."
+          },
+          "invoiceLines": {
+            "items": {
+              "properties": {
+                "lineType": {
+                  "type": "string",
+                  "description": "Whether this is the service line or the deposit credit line.",
+                  "enum": [
+                    "service",
+                    "deposit_credit"
+                  ],
+                  "default": "service",
+                  "example": "service",
+                  "title": "Line Type"
+                },
+                "performanceObligationReference": {
+                  "type": "string",
+                  "description": "FK (slug/uuid) to the IFRS 15 PerformanceObligation.",
+                  "nullable": true,
+                  "title": "Performance Obligation Reference"
+                },
+                "serviceCategory": {
+                  "type": "string",
+                  "enum": [
+                    "product",
+                    "service",
+                    "exempt"
+                  ],
+                  "default": "product",
+                  "description": "Whether the line sells a product, a service or something exempt. It decides which VAT rates the line may carry: product and service 0, 9 or 21, exempt only 0.",
+                  "title": "Service Category"
                 }
+              }
             }
+          }
         }
+      }
     }
+  }
 }

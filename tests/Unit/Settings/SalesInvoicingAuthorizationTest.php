@@ -35,7 +35,7 @@ final class SalesInvoicingAuthorizationTest extends TestCase {
 		'ARInvoice', 'BillableInvoice', 'BillableInvoiceLine', 'BlanketOrder', 'Contract',
 		'ContractObligation', 'CreditHold', 'CreditNote', 'CreditScore', 'CustomerMaster', 'DebtorCredit',
 		'Delivery', 'DunningLadder', 'DunningPauseDispute', 'DunningRecord', 'DunningRun', 'engagement',
-		'FeeSchedule', 'IncassoKostenBerekening', 'Invoice', 'InvoiceLine', 'KlantLadderOverride',
+		'FeeSchedule', 'IncassoKostenBerekening', 'KlantLadderOverride',
 		'MeterReading', 'OninbaarAfschrijving', 'OrderLine', 'OrderPrimitive', 'PaymentPlan',
 		'PaymentPlanInstalment', 'PaymentRequest', 'PricingTier', 'ProjectAssignment', 'ProjectBudget',
 		'Quote', 'QuoteLine', 'RateCard', 'RateCardTemplate', 'RateCardVersion', 'RateRecord',
@@ -61,6 +61,5 @@ final class SalesInvoicingAuthorizationTest extends TestCase {
 	 */
 	public function testIssuedInvoicesCannotBeDeletedByUsers(): void {
 		$this->assertAdminOnly('ARInvoice', ['delete']);
-		$this->assertAdminOnly('Invoice', ['delete']);
 	}//end testIssuedInvoicesCannotBeDeletedByUsers()
 }//end class

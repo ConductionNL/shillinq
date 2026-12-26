@@ -143,25 +143,23 @@ final class OssFragmentTest extends TestCase {
 	}//end testDeclaresLifecycles()
 
 	/**
-	 * The fragment extends Invoice with ossContext additively, preserving the
-	 * Invoice schema owned by bookings-deposit-to-invoice (ADR-037, REQ-OSS-014).
+	 * The register carries ossContext on the one customer invoice, ARInvoice,
+	 * once every fragment is merged (the web shop fragment declares it).
 	 *
 	 * @return void
 	 */
 	public function testInvoiceOssContextMergesAdditively(): void {
-		// Build the same ordered merge the loader performs: monolith, then the
-		// Invoice-owning fragment, then this OSS fragment.
-		$base = json_decode((string)file_get_contents($this->registerPath), true);
-		$invoice = json_decode((string)file_get_contents($this->invoiceFragmentPath), true);
+		$merged = json_decode((string)file_get_contents($this->registerPath), true);
+		$files = glob(dirname($this->fragmentPath) . '/*.json');
+		sort($files);
+		foreach ($files as $file) {
+			$merged = $this->merge($merged, json_decode((string)file_get_contents($file), true));
+		}
 
-		$merged = $this->merge($base, $invoice);
-		$merged = $this->merge($merged, $this->fragment());
-
-		$invoiceSchema = $merged['components']['schemas']['Invoice'];
-		// Pre-existing Invoice properties survive the merge.
+		$invoiceSchema = $merged['components']['schemas']['ARInvoice'];
+		self::assertArrayNotHasKey('Invoice', $merged['components']['schemas']);
 		self::assertArrayHasKey('invoiceNumber', $invoiceSchema['properties']);
 		self::assertArrayHasKey('netAmount', $invoiceSchema['properties']);
-		// The ossContext property is added.
 		self::assertArrayHasKey('ossContext', $invoiceSchema['properties']);
 		$oss = $invoiceSchema['properties']['ossContext']['properties'];
 		foreach (['destinationCountry', 'appliedVatRate', 'appliedRateCategory', 'tedbRateVersion', 'ossEligible', 'ossReportingPeriod'] as $field) {
