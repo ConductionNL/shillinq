@@ -110,7 +110,7 @@ class SubmissionApprovalListener implements IEventListener {
 	private function decide(ObjectCreatingEvent|ObjectUpdatingEvent $event, array $change): void {
 		$write = $this->serverWrite(change: $change);
 		if ($write !== null && $event instanceof ObjectUpdatingEvent) {
-			$event->setModifiedData($write);
+			$event->setModifiedData(array_merge($event->getModifiedData(), $write));
 			return;
 		}
 
