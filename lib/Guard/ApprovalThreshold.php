@@ -52,9 +52,24 @@ final class ApprovalThreshold {
 			return true;
 		}
 
-		// The guard sees the incoming data, whose state is already the target
-		// (`submitted`), so the evidence is the server-written approval itself:
-		// only the approval stamps approvedBy and approvedAmount (design.md D2).
+		return $this->approvedFor(subject: $subject, amount: $amount);
+	}//end allows()
+
+	/**
+	 * Whether the object carries a server-written approval of this amount.
+	 *
+	 * The guard sees the incoming data, whose state is already the target
+	 * (`submitted`), so the evidence is the approval itself: only the approval
+	 * stamps approvedBy and approvedAmount (design.md D2).
+	 *
+	 * @param array<string, mixed> $subject The VatReturn or BcfClaim.
+	 * @param float                $amount  Its current amount.
+	 *
+	 * @return bool True when it is approved for exactly this amount.
+	 *
+	 * @spec openspec/changes/submission-approval-evidence/design.md#d3-the-guard-checks-the-recorded-amount
+	 */
+	private function approvedFor(array $subject, float $amount): bool {
 		$approved   = ($subject['approvedAmount'] ?? null);
 		$approvedBy = ($subject['approvedBy'] ?? null);
 		if (is_string($approvedBy) === false || trim($approvedBy) === '' || is_numeric($approved) === false) {
@@ -62,5 +77,5 @@ final class ApprovalThreshold {
 		}
 
 		return abs((float)$approved - $amount) < 0.005;
-	}//end allows()
+	}//end approvedFor()
 }//end class
