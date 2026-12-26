@@ -390,7 +390,7 @@ final class ContributionRaiseService implements ContributionRaiseServiceInterfac
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/receivables-payment-links/tasks.md#task-1.3
+	 * @spec openspec/changes/archive/2026-12-26-receivables-payment-links/tasks.md#task-1.3
 	 */
 	private function storePaymentLink(array $request, string $requestId): void {
 		if ($this->linkCreator === null) {

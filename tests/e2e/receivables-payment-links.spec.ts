@@ -52,9 +52,9 @@
  *
  * Written 24 Nov 2026, runs in the nightly; not run in the build sandbox (no live instance).
  *
- * @spec openspec/changes/receivables-payment-links/specs/ar-invoice-payment-links/spec.md
- * @spec openspec/changes/receivables-payment-links/specs/portal-payment-initiation/spec.md
- * @spec openspec/changes/receivables-payment-links/tasks.md
+ * @spec openspec/changes/archive/2026-12-26-receivables-payment-links/specs/ar-invoice-payment-links/spec.md
+ * @spec openspec/changes/archive/2026-12-26-receivables-payment-links/specs/portal-payment-initiation/spec.md
+ * @spec openspec/changes/archive/2026-12-26-receivables-payment-links/tasks.md
  *
  * @e2e ar-invoice-payment-links::an-instance-without-a-payment-source
  * @e2e ar-invoice-payment-links::a-case-handler-sends-a-leges-payment-link
