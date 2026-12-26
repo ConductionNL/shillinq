@@ -102,6 +102,8 @@ justified exception — not a bulk suppression of a fresh regression.
 - **WHEN** the check runs
 - **THEN** the check exits 0 for this id's contribution to the result
 
+@e2e exclude node-level check, not a browser flow; covered by tests/vitest/validateNavReachability.spec.js::a baselined orphan does not count as a new orphan (vitest)
+
 #### Scenario: A new orphan not in the baseline fails the build
 
 - **GIVEN** page id `NewlyOrphaned` is orphaned by the current effective
@@ -119,6 +121,8 @@ justified exception — not a bulk suppression of a fresh regression.
 - **THEN** the check prints a warning naming `NowReachable` as a stale
   baseline entry
 - **THEN** this warning alone does not cause a non-zero exit
+
+@e2e exclude node-level check, not a browser flow; covered by tests/vitest/validateNavReachability.spec.js::a baseline id no longer orphaned is reported as stale, not new (vitest)
 
 ### Requirement: REQ-NAVR-004 — Failure output MUST name the orphaned page id and attribute the cause to a menu-layout stage
 
@@ -146,6 +150,8 @@ The reported cause MUST be one of: no menu entry in any base/fragment
 - **WHEN** the check runs and finds `NeverLinked` newly orphaned
 - **THEN** the failure output attributes the cause as "no menu entry in any
   base/fragment `menu[]`", not to `relocations`/`removals`/`settingsSection`
+
+@e2e exclude node-level check, not a browser flow; covered by tests/vitest/validateNavReachability.spec.js::attributes a page absent from every fragment menu[] to the pre-existing-gap cause, not "removals" (vitest)
 
 ### Requirement: REQ-NAVR-005 — A negative-fixture test MUST prove the check can fail
 
