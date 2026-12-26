@@ -123,12 +123,12 @@ final class PayoutPostingRuleTest extends TestCase {
 	 * @return void
 	 */
 	public function testConfiguredAccountsAndNoFees(): void {
-		$rule = $this->rule(values: ['payoutPostingAccounts' => '{"stripe": {"bank": "1021", "fees": "4725"}}']);
+		$rule = $this->rule(values: ['payoutPostingAccounts' => '{"stripe": {"bank": "1021", "fees": "4725"}}', 'paymentRevenueAccounts' => '{"clearing": "1290"}']);
 		$this->assertSame(
-			['bank' => '1021', 'fees' => '4725', 'debtors' => '1100', 'clearing' => 'clearing'],
+			['bank' => '1021', 'fees' => '4725', 'debtors' => '1100', 'clearing' => '1290'],
 			$rule->accounts(provider: 'stripe')
 		);
-		$this->assertSame(['bank' => '1020', 'fees' => '4720', 'debtors' => '1100', 'clearing' => 'clearing'], $rule->accounts(provider: 'mollie'));
+		$this->assertSame(['bank' => '1020', 'fees' => '4720', 'debtors' => '1100', 'clearing' => '1290'], $rule->accounts(provider: 'mollie'));
 
 		$journal = $rule->journal(
 			payout: [
@@ -141,7 +141,7 @@ final class PayoutPostingRuleTest extends TestCase {
 			]
 		);
 		$this->assertSame(
-			[['1021', 'debit', 100.0], ['clearing', 'credit', 100.0]],
+			[['1021', 'debit', 100.0], ['1290', 'credit', 100.0]],
 			array_map(static fn (array $line): array => [$line['accountNumber'], $line['side'], $line['amount']], $journal['lines'])
 		);
 	}//end testConfiguredAccountsAndNoFees()
@@ -167,4 +167,22 @@ final class PayoutPostingRuleTest extends TestCase {
 		$this->expectException(InvalidArgumentException::class);
 		$this->rule()->journal(payout: ['amountGross' => 10, 'amountNet' => 10]);
 	}//end testAPayoutThatDoesNotAddUpIsRefused()
+
+	/**
+	 * Without a clearing account the payout is refused naming the setting, never posted to a placeholder.
+	 *
+	 * @return void
+	 */
+	public function testAPayoutWithoutAClearingAccountIsRefused(): void {
+		try {
+			$this->rule()->journal(payout: $this->payout());
+			$this->fail('A payout without a clearing account was booked.');
+		} catch (InvalidArgumentException $e) {
+			$this->assertStringContainsString('clearing', $e->getMessage());
+			$this->assertStringContainsString('paymentRevenueAccounts', $e->getMessage());
+		}
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->rule()->accounts(provider: 'stripe');
+	}//end testAPayoutWithoutAClearingAccountIsRefused()
 }//end class
