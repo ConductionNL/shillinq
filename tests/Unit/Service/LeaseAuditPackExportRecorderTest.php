@@ -35,6 +35,7 @@ use Psr\Container\ContainerInterface;
 /**
  * @covers \OCA\Shillinq\Service\LeaseAuditPackExportRecorder
  * @uses \OCA\Shillinq\Service\LeaseAuditPackRequest
+ * @uses \OCA\Shillinq\Support\RegisterSlug
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
