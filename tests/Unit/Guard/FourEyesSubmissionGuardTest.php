@@ -23,19 +23,28 @@ namespace OCA\Shillinq\Tests\Unit\Guard;
 use OCA\Shillinq\Guard\FourEyesSubmissionGuard;
 use OCA\Shillinq\Lifecycle\FourEyesPaymentRunGuard;
 use PHPUnit\Framework\TestCase;
+use Psr\Container\ContainerInterface;
+use Psr\Log\LoggerInterface;
 
 final class FourEyesSubmissionGuardTest extends TestCase {
 
-	public function testSelfApprovalIsWordedForAReturn(): void {
-		self::assertSame(
-			FourEyesSubmissionGuard::MESSAGE_SELF_APPROVAL,
-			FourEyesSubmissionGuard::wordingFor(message: FourEyesPaymentRunGuard::MESSAGE_SELF_APPROVAL)
-		);
-	}//end testSelfApprovalIsWordedForAReturn()
+	private function guard(): FourEyesSubmissionGuard {
+		return new FourEyesSubmissionGuard(container: $this->createMock(ContainerInterface::class), logger: $this->createMock(LoggerInterface::class));
+	}//end guard()
 
-	public function testEveryOtherRefusalSaysItCannotBeDetermined(): void {
-		foreach ([FourEyesPaymentRunGuard::MESSAGE_NO_APPROVER, FourEyesPaymentRunGuard::MESSAGE_INDETERMINATE, ''] as $message) {
-			self::assertSame(FourEyesSubmissionGuard::MESSAGE_UNDETERMINED, FourEyesSubmissionGuard::wordingFor(message: $message));
-		}
-	}//end testEveryOtherRefusalSaysItCannotBeDetermined()
+	public function testAnUnknownApproverIsRefusedInTheWordsOfAReturn(): void {
+		$result = $this->guard()->check(object: ['id' => 'r1'], action: 'approve', userId: '');
+		self::assertFalse($result->isAllowed());
+		self::assertSame(FourEyesSubmissionGuard::MESSAGE_NO_APPROVER, $result->getMessage());
+	}//end testAnUnknownApproverIsRefusedInTheWordsOfAReturn()
+
+	public function testAnUnreadableAuditTrailFailsClosedInTheWordsOfAReturn(): void {
+		$result = $this->guard()->check(object: ['id' => 'r1'], action: 'approve', userId: 'fenna');
+		self::assertFalse($result->isAllowed());
+		self::assertSame(FourEyesSubmissionGuard::MESSAGE_INDETERMINATE, $result->getMessage());
+	}//end testAnUnreadableAuditTrailFailsClosedInTheWordsOfAReturn()
+
+	public function testThePaymentRunKeepsItsOwnWords(): void {
+		self::assertNotSame(FourEyesPaymentRunGuard::MESSAGE_SELF_APPROVAL, FourEyesSubmissionGuard::MESSAGE_SELF_APPROVAL);
+	}//end testThePaymentRunKeepsItsOwnWords()
 }//end class

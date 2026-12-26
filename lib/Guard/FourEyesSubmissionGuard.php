@@ -4,7 +4,7 @@
  * Four Eyes Submission Guard
  *
  * Guards `approve` on a VatReturn or BcfClaim: whoever prepared or changed the
- * return may not also approve it. The segregation-of-duties decision is the
+ * return may not also approve it. The segregation-of-duties check is the
  * payment run's (FourEyesPaymentRunGuard reads the preparers from
  * OpenRegister's audit trail and fails closed); this guard only words its
  * refusals for a return or claim.
@@ -28,8 +28,6 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Guard;
 
-use OCA\OpenRegister\Lifecycle\GuardResult;
-use OCA\OpenRegister\Lifecycle\LifecycleGuardInterface;
 use OCA\Shillinq\Lifecycle\FourEyesPaymentRunGuard;
 
 /**
@@ -37,56 +35,13 @@ use OCA\Shillinq\Lifecycle\FourEyesPaymentRunGuard;
  *
  * @spec openspec/changes/submission-approval-evidence/design.md#d4-four-eyes
  */
-final class FourEyesSubmissionGuard implements LifecycleGuardInterface {
+final class FourEyesSubmissionGuard extends FourEyesPaymentRunGuard {
 
 	public const MESSAGE_SELF_APPROVAL = 'You prepared or changed this, so you cannot also approve it. A different controller must approve it.';
 
-	public const MESSAGE_UNDETERMINED = 'This cannot be approved now: who prepared it, or who is approving, could not be determined.';
+	public const MESSAGE_NO_APPROVER = 'This cannot be approved: the approving user could not be identified. Sign in and try again.';
 
-	/**
-	 * Construct the guard.
-	 *
-	 * @param FourEyesPaymentRunGuard $fourEyes The segregation-of-duties check.
-	 */
-	public function __construct(
-		private readonly FourEyesPaymentRunGuard $fourEyes,
-	) {
-	}//end __construct()
+	public const MESSAGE_NO_OBJECT = 'This cannot be approved: it could not be identified for the four-eyes check.';
 
-	/**
-	 * Allow the approval only when the approver did not prepare the object.
-	 *
-	 * @param array<string, mixed> $object The VatReturn or BcfClaim.
-	 * @param string               $action The transition.
-	 * @param string               $userId The approving user.
-	 *
-	 * @return GuardResult The decision.
-	 *
-	 * @spec openspec/changes/submission-approval-evidence/design.md#d4-four-eyes
-	 */
-	public function check(array $object, string $action, string $userId): GuardResult {
-		$result = $this->fourEyes->check(object: $object, action: $action, userId: $userId);
-		if ($result->isAllowed() === true) {
-			return $result;
-		}
-
-		return GuardResult::deny(self::wordingFor(message: (string)$result->getMessage()));
-	}//end check()
-
-	/**
-	 * The refusal worded for a return or claim.
-	 *
-	 * @param string $message The payment run's refusal.
-	 *
-	 * @return string The refusal to show.
-	 *
-	 * @spec openspec/changes/submission-approval-evidence/design.md#d4-four-eyes
-	 */
-	public static function wordingFor(string $message): string {
-		if ($message === FourEyesPaymentRunGuard::MESSAGE_SELF_APPROVAL) {
-			return self::MESSAGE_SELF_APPROVAL;
-		}
-
-		return self::MESSAGE_UNDETERMINED;
-	}//end wordingFor()
+	public const MESSAGE_INDETERMINATE = 'This cannot be approved now: who prepared it could not be determined from the audit trail.';
 }//end class

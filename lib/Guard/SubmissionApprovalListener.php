@@ -62,88 +62,95 @@ class SubmissionApprovalListener implements IEventListener {
 	/**
 	 * Construct the listener.
 	 *
-	 * @param ListenerSchemaResolverInterface $schemaResolver Tells which schema an object has.
-	 * @param IUserSession                    $userSession    The user who approves.
-	 * @param LoggerInterface                 $logger         Logs a refused write.
+	 * @param ListenerSchemaResolverInterface $schemas The schema of an object.
+	 * @param IUserSession                    $session The user who approves.
+	 * @param LoggerInterface                 $logger  Logs a refused write.
 	 */
 	public function __construct(
-		private readonly ListenerSchemaResolverInterface $schemaResolver,
-		private readonly IUserSession $userSession,
+		private readonly ListenerSchemaResolverInterface $schemas,
+		private readonly IUserSession $session,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
 
 	/**
-	 * Handle a pre-save event.
+	 * Stamp the approval on draft to approved; refuse any other write to it.
 	 *
-	 * @param Event $event The event.
+	 * @param Event $event The pre-save event.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/submission-approval-evidence/design.md#d2-the-server-writes-the-approval-fields
 	 */
 	public function handle(Event $event): void {
-		if ($event instanceof ObjectCreatingEvent === true) {
-			$this->handleCreate(event: $event);
+		$isUpdate = ($event instanceof ObjectUpdatingEvent);
+		if ($isUpdate === false && ($event instanceof ObjectCreatingEvent) === false) {
 			return;
 		}
 
-		if ($event instanceof ObjectUpdatingEvent === true) {
-			$this->handleUpdate(event: $event);
-		}
-	}//end handle()
-
-	/**
-	 * A new object carries no approval.
-	 *
-	 * @param ObjectCreatingEvent $event The event.
-	 *
-	 * @return void
-	 */
-	private function handleCreate(ObjectCreatingEvent $event): void {
-		$entity = $event->getObject();
-		if ($this->amountField(entity: $entity) === null) {
-			return;
-		}
-
-		$changed = self::changedApproval(old: [], new: $this->data(entity: $entity));
-		if ($changed !== []) {
-			$this->refuse(event: $event, fields: $changed);
-		}
-	}//end handleCreate()
-
-	/**
-	 * Stamp the approval on draft to approved; refuse any other write to it.
-	 *
-	 * @param ObjectUpdatingEvent $event The event.
-	 *
-	 * @return void
-	 */
-	private function handleUpdate(ObjectUpdatingEvent $event): void {
-		$entity = $event->getNewObject();
-		$field  = $this->amountField(entity: $entity);
+		$written = $this->objectOf(event: $event, isUpdate: $isUpdate);
+		$field   = $this->amountField(entity: $written);
 		if ($field === null) {
 			return;
 		}
 
-		$new = $this->data(entity: $entity);
-		$old = $this->data(entity: $event->getOldObject());
-		if (($old['state'] ?? '') === 'draft' && ($new['state'] ?? '') === 'approved') {
-			$event->setModifiedData(
-				[
-					'approvedBy'     => ($this->userSession->getUser()?->getUID() ?? ''),
-					'approvedAt'     => gmdate('Y-m-d\TH:i:s\Z'),
-					'approvedAmount' => (float)($new[$field] ?? 0),
-				]
-			);
+		$stored = self::dataOf(entity: ($isUpdate === true) ? $event->getOldObject() : null);
+		$this->decide(event: $event, change: ['old' => $stored, 'new' => self::dataOf(entity: $written), 'field' => $field]);
+	}//end handle()
+
+	/**
+	 * Stamp an approval, or refuse a direct write to the approval fields.
+	 *
+	 * @param ObjectCreatingEvent|ObjectUpdatingEvent                            $event  The event.
+	 * @param array{old: array<string, mixed>, new: array<string, mixed>, field: string} $change The stored and written object, and the amount field.
+	 *
+	 * @return void
+	 */
+	private function decide(ObjectCreatingEvent|ObjectUpdatingEvent $event, array $change): void {
+		$approving = (($change['old']['state'] ?? '') === 'draft' && ($change['new']['state'] ?? '') === 'approved');
+		if ($approving === true && $event instanceof ObjectUpdatingEvent) {
+			$event->setModifiedData($this->stamp(amount: (float)($change['new'][$change['field']] ?? 0)));
 			return;
 		}
 
-		$changed = self::changedApproval(old: $old, new: $new);
+		$changed = self::changedApproval(old: $change['old'], new: $change['new']);
 		if ($changed !== []) {
-			$this->refuse(event: $event, fields: $changed);
+			$this->logger->warning('Shillinq: refused a direct write to the approval of a submission', ['fields' => $changed]);
+			$event->setErrors(['message' => self::MESSAGE_SERVER_ONLY, 'field' => $changed[0], 'fields' => $changed]);
+			$event->stopPropagation();
 		}
-	}//end handleUpdate()
+	}//end decide()
+
+	/**
+	 * The approval fields the server writes on approval.
+	 *
+	 * @param float $amount The amount approved.
+	 *
+	 * @return array{approvedBy: string, approvedAt: string, approvedAmount: float}
+	 */
+	private function stamp(float $amount): array {
+		return [
+			'approvedBy'     => ($this->session->getUser()?->getUID() ?? ''),
+			'approvedAt'     => gmdate('Y-m-d\TH:i:s\Z'),
+			'approvedAmount' => $amount,
+		];
+	}//end stamp()
+
+	/**
+	 * The object a pre-save event writes.
+	 *
+	 * @param ObjectCreatingEvent|ObjectUpdatingEvent $event    The event.
+	 * @param bool                                    $isUpdate Whether it is an update.
+	 *
+	 * @return object|null The object.
+	 */
+	private function objectOf(ObjectCreatingEvent|ObjectUpdatingEvent $event, bool $isUpdate): ?object {
+		if ($isUpdate === true) {
+			return $event->getNewObject();
+		}
+
+		return $event->getObject();
+	}//end objectOf()
 
 	/**
 	 * The amount field of a served schema, or null for any other object.
@@ -153,12 +160,8 @@ class SubmissionApprovalListener implements IEventListener {
 	 * @return string|null The field.
 	 */
 	private function amountField(?object $entity): ?string {
-		if ($entity === null) {
-			return null;
-		}
-
 		foreach (self::AMOUNT_FIELDS as $slug => $field) {
-			if ($this->schemaResolver->matchesSchema(entity: $entity, expectedSlug: $slug) === true) {
+			if ($entity !== null && $this->schemas->matchesSchema(entity: $entity, expectedSlug: $slug) === true) {
 				return $field;
 			}
 		}
@@ -177,14 +180,12 @@ class SubmissionApprovalListener implements IEventListener {
 	 * @spec openspec/changes/submission-approval-evidence/design.md#d2-the-server-writes-the-approval-fields
 	 */
 	public static function changedApproval(array $old, array $new): array {
-		$changed = [];
-		foreach (self::APPROVAL_FIELDS as $name) {
-			if (self::same(left: ($new[$name] ?? null), right: ($old[$name] ?? null)) === false) {
-				$changed[] = $name;
-			}
-		}
-
-		return $changed;
+		return array_values(
+			array_filter(
+				self::APPROVAL_FIELDS,
+				static fn (string $name): bool => self::same(left: ($new[$name] ?? null), right: ($old[$name] ?? null)) === false
+			)
+		);
 	}//end changedApproval()
 
 	/**
@@ -204,46 +205,18 @@ class SubmissionApprovalListener implements IEventListener {
 	}//end same()
 
 	/**
-	 * Refuse the write.
-	 *
-	 * @param ObjectCreatingEvent|ObjectUpdatingEvent $event  The event.
-	 * @param list<string>                            $fields The fields written.
-	 *
-	 * @return void
-	 */
-	private function refuse(ObjectCreatingEvent|ObjectUpdatingEvent $event, array $fields): void {
-		$this->logger->warning(
-			'Shillinq: refused a direct write to the approval of a submission',
-			['fields' => $fields]
-		);
-
-		$event->setErrors(
-			[
-				'message' => self::MESSAGE_SERVER_ONLY,
-				'field'   => ($fields[0] ?? null),
-				'fields'  => $fields,
-			]
-		);
-		$event->stopPropagation();
-	}//end refuse()
-
-	/**
-	 * The data of an object.
+	 * The data an object carries, empty for anything without it.
 	 *
 	 * @param object|null $entity The object.
 	 *
-	 * @return array<string, mixed> Its data, empty when it has none.
+	 * @return array<string, mixed> Its data.
 	 */
-	private function data(?object $entity): array {
-		if ($entity === null || method_exists($entity, 'getObject') === false) {
-			return [];
+	private static function dataOf(?object $entity): array {
+		$data = null;
+		if ($entity !== null && method_exists($entity, 'getObject') === true) {
+			$data = $entity->getObject();
 		}
 
-		$data = $entity->getObject();
-		if (is_array($data) === false) {
-			return [];
-		}
-
-		return $data;
-	}//end data()
+		return (array)($data ?? []);
+	}//end dataOf()
 }//end class

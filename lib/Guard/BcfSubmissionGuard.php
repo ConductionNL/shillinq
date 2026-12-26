@@ -54,35 +54,6 @@ class BcfSubmissionGuard {
 	 * @spec openspec/changes/submission-approval-evidence/design.md#d3-the-guard-checks-the-recorded-amount
 	 */
 	public function requireApproval(array $claim): bool {
-		$threshold = ($claim['approvalThreshold'] ?? null);
-		if ($threshold === null) {
-			return true;
-		}
-
-		$amount = (float)($claim['totalClaimAmount'] ?? 0);
-		if ($amount <= (float)$threshold) {
-			return true;
-		}
-
-		return self::approvedAt(subject: $claim, amount: $amount);
+		return ApprovalThreshold::allows(subject: $claim, amountField: 'totalClaimAmount');
 	}//end requireApproval()
-
-	/**
-	 * Whether the object carries a controller's approval of this amount.
-	 *
-	 * @param array<string, mixed> $subject The object being transitioned.
-	 * @param float                $amount  Its current amount.
-	 *
-	 * @return bool True when it is approved for exactly this amount.
-	 *
-	 * @spec openspec/changes/submission-approval-evidence/design.md#d3-the-guard-checks-the-recorded-amount
-	 */
-	private static function approvedAt(array $subject, float $amount): bool {
-		$approved = ($subject['approvedAmount'] ?? null);
-		if (($subject['state'] ?? '') !== 'approved' || is_numeric($approved) === false) {
-			return false;
-		}
-
-		return abs((float)$approved - $amount) < 0.005;
-	}//end approvedAt()
 }//end class

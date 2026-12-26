@@ -389,10 +389,6 @@ final class ListenerRegistrar {
 
 		// An approved payment run is immutable; approval stamps the digest the export checks.
 		(new PaymentRunLockRegistration())->register(context: $context);
-		// An approval of a VAT return or BCF claim is stamped by the server, never written by a client.
-		foreach (['OCA\\OpenRegister\\Event\\ObjectCreatingEvent', 'OCA\\OpenRegister\\Event\\ObjectUpdatingEvent'] as $preSaveEvent) {
-			$context->registerEventListener(event: $preSaveEvent, listener: SubmissionApprovalListener::class);
-		}
 
 		// REQ-ECM-001: an expense category is refused on save when its account
 		// is not an expense account of its administration's chart. Categories
@@ -557,6 +553,8 @@ final class ListenerRegistrar {
 		self::registerPreSave(context: $context, listener: AccountDeductibleShareListener::class);
 		self::registerPreSave(context: $context, listener: VatTariffStatutoryLockListener::class);
 		self::registerPreSave(context: $context, listener: InvoiceLayoutContrastListener::class);
+		// An approval of a VAT return or BCF claim is stamped by the server, never written by a client.
+		self::registerPreSave(context: $context, listener: SubmissionApprovalListener::class);
 
 	}//end registerPreSaveVetoes()
 

@@ -20,7 +20,7 @@ Both schemas get a state `approved` and a transition `approve` from `draft` to `
 
 ### D4. Four eyes
 
-Recommended: the approver differs from whoever prepared the return, derived from OpenRegister's audit trail as `FourEyesPaymentRunGuard` does, and failing closed when the preparer cannot be determined. That guard occupies `approve`'s single `requires` slot. If the controller role alone is judged enough for VAT and BCF, D4 drops out without touching D1 to D3.
+The approver differs from whoever prepared the return, derived from OpenRegister's audit trail and failing closed when the preparer cannot be determined. `FourEyesSubmissionGuard` extends `FourEyesPaymentRunGuard`, which now reads its refusals through `static::`, and only replaces those messages with words for a return or claim: the decision stays in one place. It occupies `approve`'s single `requires` slot.
 
 ## Risks
 
