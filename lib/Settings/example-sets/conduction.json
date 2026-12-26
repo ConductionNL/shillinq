@@ -66,20 +66,10 @@
 			"key": "cd-customer-noorderwaard",
 			"register": "shillinq",
 			"schema": "CustomerMaster",
-			"lookups": {
-				"client": {
-					"register": "pipelinq",
-					"schema": "client",
-					"where": {
-						"customerNumber": "{{cast:noorderwaard.identifier}}"
-					}
-				}
-			},
 			"data": {
 				"customerId": "DEB-CD-NW",
 				"legalName": "{{cast:noorderwaard.name}}",
 				"email": "facturen@noorderwaard.example",
-				"externalReference": "{{lookup:client}}",
 				"administrationId": "ADM-001",
 				"lifecycleState": "active",
 				"paymentTermDays": 30,
@@ -4845,6 +4835,27 @@
 				"status": "active",
 				"contractedSeats": 420,
 				"contractedStorageBytes": 2000000000000
+			}
+		}
+	],
+	"changes": [
+		{
+			"key": "cd-customer-noorderwaard-client-link",
+			"optional": true,
+			"register": "shillinq",
+			"schema": "CustomerMaster",
+			"object": "cd-customer-noorderwaard",
+			"lookups": {
+				"client": {
+					"register": "pipelinq",
+					"schema": "client",
+					"where": {
+						"customerNumber": "{{cast:noorderwaard.identifier}}"
+					}
+				}
+			},
+			"set": {
+				"externalReference": "{{lookup:client}}"
 			}
 		}
 	]
