@@ -100,13 +100,37 @@ final class ImportPostingPayloads {
 			foreach (['debit', 'credit'] as $side) {
 				$amount = round((float)($line[$side] ?? 0.0), 2);
 				if ($amount > 0) {
-					$lines[] = ['accountNumber' => $account, 'side' => $side, 'amount' => $amount, 'description' => 'Opening balance'];
+					$lines[] = $this->namedByLedger(
+						line: ['accountNumber' => $account, 'side' => $side, 'amount' => $amount, 'description' => 'Opening balance'],
+						ledgerId: trim((string)($line['targetLedgerId'] ?? ''))
+					);
 				}
 			}
 		}
 
 		return $lines;
 	}//end openingLines()
+
+	/**
+	 * A line that names its ledger by identity when the mapping carries one.
+	 *
+	 * An account number two ledgers share cannot say which ledger a line is for, so the
+	 * identity goes on the line and the journal path reads it before the number.
+	 *
+	 * @param array<string,mixed> $line     The opening line.
+	 * @param string              $ledgerId The target ledger's identity, or empty.
+	 *
+	 * @return array<string,mixed>
+	 *
+	 * @spec openspec/changes/ledger-booking-types/tasks.md#task-8
+	 */
+	private function namedByLedger(array $line, string $ledgerId): array {
+		if ($ledgerId !== '') {
+			$line['ledgerId'] = $ledgerId;
+		}
+
+		return $line;
+	}//end namedByLedger()
 
 	/**
 	 * The batch's source system, defaulting to the auditfile.

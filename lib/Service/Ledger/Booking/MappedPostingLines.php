@@ -89,7 +89,7 @@ final class MappedPostingLines {
 	}//end bookingLine()
 
 	/**
-	 * The ledger identity of a mapped line's account number.
+	 * The ledger identity of a mapped line: the identity it names, else the one its account number belongs to.
 	 *
 	 * @param array<string,mixed> $line A mapped line.
 	 *
@@ -98,6 +98,11 @@ final class MappedPostingLines {
 	 * @spec openspec/changes/ledger-booking-types/tasks.md#task-8
 	 */
 	public function ledgerOf(array $line): string {
+		$identity = trim((string) ($line['ledgerId'] ?? ''));
+		if ($identity !== '') {
+			return $identity;
+		}
+
 		return $this->ledgers->ledgerIdOf(accountNumber: (string) $line['accountNumber']);
 	}//end ledgerOf()
 

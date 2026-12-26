@@ -24,7 +24,9 @@ namespace OCA\Shillinq\Tests\Unit\Service\Ledger\Booking;
 
 use DomainException;
 use OCA\Shillinq\Service\Ledger\Booking\AccountLedgers;
+use OCA\Shillinq\Service\Ledger\Booking\MappedPostingLines;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -33,6 +35,7 @@ use PHPUnit\Framework\TestCase;
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
 #[CoversClass(AccountLedgers::class)]
+#[UsesClass(MappedPostingLines::class)]
 final class AccountLedgersTest extends TestCase {
 
 	/**
@@ -82,5 +85,30 @@ final class AccountLedgersTest extends TestCase {
 		$this->expectException(DomainException::class);
 		$this->expectExceptionMessage('No account carries number 9999.');
 		self::ledgers()->ledgerIdOf('9999');
+	}
+
+	/**
+	 * A line that names its ledger posts on it although its number is shared.
+	 *
+	 * @return void
+	 */
+	public function testALineNamingItsLedgerPostsOnItWhereTheNumberIsShared(): void {
+		$lines = new MappedPostingLines(ledgers: self::ledgers());
+
+		$this->assertSame('acc-1600-b', $lines->ledgerOf(['accountNumber' => '1600', 'ledgerId' => ' acc-1600-b ']));
+		$this->assertSame('acc-1300', $lines->ledgerOf(['accountNumber' => '1300']));
+		$this->assertSame('acc-1300', $lines->ledgerOf(['accountNumber' => '1300', 'ledgerId' => '']));
+	}
+
+	/**
+	 * A shared number without a named ledger is still refused.
+	 *
+	 * @return void
+	 */
+	public function testASharedNumberWithoutANamedLedgerIsStillRefused(): void {
+		$lines = new MappedPostingLines(ledgers: self::ledgers());
+
+		$this->expectException(DomainException::class);
+		$lines->ledgerOf(['accountNumber' => '1600']);
 	}
 }

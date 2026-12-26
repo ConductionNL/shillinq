@@ -728,21 +728,31 @@ class ImportPipelineService {
 		$mappings = ($batch['mappings'] ?? []);
 
 		$targetBySource = [];
+		$ledgerBySource = [];
 		foreach ($mappings as $row) {
 			if (($row['targetAccount'] ?? null) !== null) {
 				$targetBySource[(string)($row['sourceCode'] ?? '')] = $row['targetAccount'];
+			}
+
+			if (trim((string)($row['targetLedgerId'] ?? '')) !== '') {
+				$ledgerBySource[(string)($row['sourceCode'] ?? '')] = trim((string)$row['targetLedgerId']);
 			}
 		}
 
 		$journalLines = [];
 		foreach (($staging['openingBalances'] ?? []) as $line) {
 			$sourceCode = (string)($line['accountCode'] ?? '');
-			$journalLines[] = [
+			$journalLine = [
 				'sourceAccount' => $sourceCode,
 				'targetAccount' => ($targetBySource[$sourceCode] ?? null),
 				'debit' => (float)($line['debit'] ?? 0.0),
 				'credit' => (float)($line['credit'] ?? 0.0),
 			];
+			if (isset($ledgerBySource[$sourceCode]) === true) {
+				$journalLine['targetLedgerId'] = $ledgerBySource[$sourceCode];
+			}
+
+			$journalLines[] = $journalLine;
 		}
 
 		return [

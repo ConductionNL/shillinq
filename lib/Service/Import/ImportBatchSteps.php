@@ -255,12 +255,18 @@ class ImportBatchSteps implements ImportBatchStepsInterface {
 				continue;
 			}
 
-			$mappings[] = [
+			$entry = [
 				'sourceCode'    => (string)($mapping['sourceCode'] ?? ''),
 				'targetAccount' => ($mapping['targetAccount'] ?? null),
 				'mappingSource' => (string)($mapping['mappingSource'] ?? ''),
 				'confirmed'     => (($mapping['confirmed'] ?? false) === true),
 			];
+			$ledgerId = trim((string)($mapping['targetLedgerId'] ?? ''));
+			if ($ledgerId !== '') {
+				$entry['targetLedgerId'] = $ledgerId;
+			}
+
+			$mappings[] = $entry;
 		}
 
 		usort($mappings, static fn (array $left, array $right): int => strcmp($left['sourceCode'], $right['sourceCode']));
