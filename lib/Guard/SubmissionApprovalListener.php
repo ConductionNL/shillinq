@@ -94,7 +94,7 @@ class SubmissionApprovalListener implements IEventListener {
 			return;
 		}
 
-		$stored = self::dataOf(entity: ($isUpdate === true) ? $event->getOldObject() : null);
+		$stored = $this->storedOf(event: $event, isUpdate: $isUpdate);
 		$this->decide(event: $event, change: ['old' => $stored, 'new' => self::dataOf(entity: $written), 'field' => $field]);
 	}//end handle()
 
@@ -151,6 +151,22 @@ class SubmissionApprovalListener implements IEventListener {
 
 		return $event->getObject();
 	}//end objectOf()
+
+	/**
+	 * The object as stored before the write: empty for a new object.
+	 *
+	 * @param ObjectCreatingEvent|ObjectUpdatingEvent $event    The event.
+	 * @param bool                                    $isUpdate Whether it is an update.
+	 *
+	 * @return array<string, mixed> Its data.
+	 */
+	private function storedOf(ObjectCreatingEvent|ObjectUpdatingEvent $event, bool $isUpdate): array {
+		if ($isUpdate === false) {
+			return [];
+		}
+
+		return self::dataOf(entity: $event->getOldObject());
+	}//end storedOf()
 
 	/**
 	 * The amount field of a served schema, or null for any other object.
