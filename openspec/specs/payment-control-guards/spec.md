@@ -112,6 +112,8 @@ object's audit trail with actor and time.
 
 #### Scenario: A bookkeeper holds an invoice until the credit note arrives
 
+@e2e exclude covered by tests/Unit/PaymentRun/PaymentBlockServiceTest.php::testABlockStoresTheReasonAndTheActor (phpunit)
+
 - GIVEN a bookkeeper on the detail page of overdue invoice 2026-0419 of EUR 605.00
 - WHEN they press Block payment and enter the reason Wacht op creditnota
 - THEN the page shows the invoice as payment blocked with that reason
@@ -119,6 +121,8 @@ object's audit trail with actor and time.
 - AND the audit trail names the bookkeeper and the time
 
 #### Scenario: A block needs a reason
+
+@e2e exclude covered by tests/Unit/PaymentRun/PaymentBlockServiceTest.php::testAReasonIsRequiredBothWays (phpunit)
 
 - GIVEN the Block payment dialog on an invoice
 - WHEN the bookkeeper confirms with an empty reason
@@ -132,6 +136,8 @@ block on a payee SHALL NOT stop its invoices being received, issued or
 posted.
 
 #### Scenario: A bookkeeper blocks a supplier whose IBAN changed
+
+@e2e exclude covered by tests/Unit/PaymentRun/PaymentBlockServiceTest.php::testASupplierBlockStoresTheReasonAndKeepsTheRecord (phpunit)
 
 - GIVEN a bookkeeper on the payee detail page of Schoonmaakbedrijf De Vries
 - WHEN they press Block payment with the reason IBAN change under verification

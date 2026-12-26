@@ -78,7 +78,24 @@ final class PaymentBlockServiceTest extends TestCase {
 		self::assertSame('anna', $object['paymentBlockedBy']);
 		self::assertNotEmpty($object['paymentBlockedAt']);
 		self::assertSame([true], $this->scopeOpenOnSave, 'The write runs inside the block scope.');
+		self::assertSame('overdue', $object['lifecycleState'], 'Blocking payment leaves the invoice overdue.');
 	}//end testABlockStoresTheReasonAndTheActor()
+
+	/**
+	 * A supplier is blocked with a reason and keeps its other data, so its invoices can still be issued.
+	 *
+	 * @return void
+	 */
+	public function testASupplierBlockStoresTheReasonAndKeepsTheRecord(): void {
+		$result = $this->service(user: 'anna')->setBlock(schema: 'Payee', id: 'payee-2', blocked: true, reason: 'IBAN change under verification');
+
+		self::assertSame(200, $result['status']);
+		$object = $this->saved[0]['object'];
+		self::assertTrue($object['paymentBlocked']);
+		self::assertSame('IBAN change under verification', $object['paymentBlockReason']);
+		self::assertSame('anna', $object['paymentBlockedBy']);
+		self::assertSame('Schoonmaakbedrijf De Vries', $object['name']);
+	}//end testASupplierBlockStoresTheReasonAndKeepsTheRecord()
 
 	/**
 	 * Someone else releases, with a reason; the block reason stays for the record.
@@ -173,10 +190,11 @@ final class PaymentBlockServiceTest extends TestCase {
 		$objects = new class(
 			[
 				'APTransaction' => [
-					['id' => 'ap-1', 'administrationId' => 'adm-1', 'paymentBlocked' => false],
+					['id' => 'ap-1', 'administrationId' => 'adm-1', 'paymentBlocked' => false, 'lifecycleState' => 'overdue'],
 					['id' => 'ap-other', 'administrationId' => 'adm-2', 'paymentBlocked' => false],
 				],
 				'Payee' => [
+					['id' => 'payee-2', 'administrationId' => 'adm-1', 'paymentBlocked' => false, 'name' => 'Schoonmaakbedrijf De Vries'],
 					['id' => 'payee-1', 'administrationId' => 'adm-1', 'paymentBlocked' => true, 'paymentBlockReason' => 'IBAN change under verification', 'paymentBlockedBy' => 'anna'],
 				],
 			],
