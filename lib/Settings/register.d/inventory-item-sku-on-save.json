@@ -32,6 +32,20 @@
       "name": "Office paper A4, 500 sheets",
       "sku": "PAP-A4-500",
       "category": "Office supplies"
+    },
+    {
+      "@self": {
+        "register": "shillinq",
+        "schema": "InventoryItem",
+        "slug": "inventory-item-trail-shoes"
+      },
+      "name": "Adidas trail shoes",
+      "sku": "FW-AD-42-F00",
+      "skuTemplate": "RETAIL_APPAREL_TEMPLATE",
+      "category": "Footwear",
+      "manufacturer": "Adidas",
+      "size": "42",
+      "color": "Red"
     }
   ],
   "components": {
