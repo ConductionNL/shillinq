@@ -162,6 +162,8 @@ re-opening MUST be recorded as a CloudEvent and surfaced in the
 admin notifications stream.
 
 #### Scenario: A non-admin role cannot reopen a closed year
+@e2e exclude covered by tests/Unit/Scenario/BookkeepingYearEndCloseScenariosTest.php::testANonAdminRoleCannotReopenAClosedYear (phpunit)
+
 
 - **GIVEN** fiscal year `2026` in state `closed`
 - **AND** an authenticated operator with `bookkeeper` role
@@ -211,6 +213,8 @@ components — no bespoke Vue files (per ADR-024 Tier-4).
 - **THEN** the `Close fiscal year` action MUST be visible.
 
 #### Scenario: The detail page hides the reopen action from non-admins
+@e2e exclude covered by tests/Unit/Scenario/BookkeepingYearEndCloseScenariosTest.php::testTheDetailPageHidesTheReopenActionFromNonAdmins (phpunit)
+
 
 - **GIVEN** a `FiscalYear` in state `closed` and an operator with
   the `bookkeeper` role

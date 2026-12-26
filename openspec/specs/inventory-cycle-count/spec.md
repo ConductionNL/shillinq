@@ -43,6 +43,8 @@ method.
   register manifest.
 
 #### Scenario: Count line variance is calculated, not stored
+@e2e exclude covered by tests/Unit/Scenario/InventoryCycleCountScenariosTest.php::testCountLineVarianceIsCalculatedNotStored (phpunit)
+
 
 - **GIVEN** a cycle count line with `expectedQuantity: 100` and `countedQuantity: 95`
 - **WHEN** the count is submitted
@@ -246,6 +248,8 @@ the schema (or guarded by a single-method exception if conditional logic is requ
 @e2e exclude covered by tests/Unit/Service/CycleCountServiceTest.php::testAFullCountSnapshotsEverySkuOfTheAdministration (phpunit)
 
 #### Scenario: Cannot post count with unflagged variance lines
+@e2e exclude covered by tests/Unit/Lifecycle/VarianceGateTest.php::testFlaggedLineWithoutReasonDeniesPost (phpunit)
+
 
 - **GIVEN** a count in state `counting` with a line where `requiresReason: true` but 
   `reasonCode: null`
