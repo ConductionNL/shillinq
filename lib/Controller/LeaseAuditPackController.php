@@ -76,19 +76,41 @@ class LeaseAuditPackController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function export(): JSONResponse|DataDownloadResponse {
-		$operatorId = $this->context->currentUserId();
-		if ($operatorId === null) {
-			return new JSONResponse(['error' => 'Authentication required'], Http::STATUS_UNAUTHORIZED);
+		$ask = $this->askedFor();
+
+		if ($ask === null) {
+			return $this->signInRequired();
 		}
 
-		$ask = new LeaseAuditPackRequest(
+		return $this->refusal(ask: $ask) ?? $this->exported(ask: $ask);
+	}//end export()
+
+	/**
+	 * The lease and administration the request names, for the signed-in operator; null without a user.
+	 *
+	 * @return LeaseAuditPackRequest|null
+	 */
+	private function askedFor(): ?LeaseAuditPackRequest {
+		$operatorId = $this->context->currentUserId();
+		if ($operatorId === null) {
+			return null;
+		}
+
+		return new LeaseAuditPackRequest(
 			leaseId: trim((string)$this->request->getParam('lease_id', '')),
 			administrationId: trim((string)$this->request->getParam('administration_id', '')),
 			operatorId: $operatorId
 		);
+	}//end askedFor()
 
-		return $this->refusal(ask: $ask) ?? $this->exported(ask: $ask);
-	}//end export()
+	/**
+	 * The 401 for a request without a signed-in user.
+	 *
+	 * @return JSONResponse
+	 */
+	private function signInRequired(): JSONResponse {
+		return new JSONResponse(['error' => 'Authentication required'], Http::STATUS_UNAUTHORIZED);
+	}//end signInRequired()
 
 	/**
 	 * The 400 for a malformed identifier, or the 404 for an administration the caller is not in.
@@ -135,10 +157,20 @@ class LeaseAuditPackController extends Controller {
 			return new JSONResponse(['error' => 'Not found'], Http::STATUS_NOT_FOUND);
 		}
 
-		return new DataDownloadResponse(
-			(string)json_encode($pack, (JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)),
-			'lease-audit-pack-' . $ask->leaseId . '.json',
-			'application/json'
-		);
+		return $this->download(pack: $pack, leaseId: $ask->leaseId);
 	}//end exported()
+
+	/**
+	 * The pack index as a JSON download named after the lease.
+	 *
+	 * @param array<string, mixed> $pack    The pack index.
+	 * @param string               $leaseId The lease.
+	 *
+	 * @return DataDownloadResponse
+	 */
+	private function download(array $pack, string $leaseId): DataDownloadResponse {
+		$json = (string)json_encode($pack, (JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
+
+		return new DataDownloadResponse($json, 'lease-audit-pack-' . $leaseId . '.json', 'application/json');
+	}//end download()
 }//end class
