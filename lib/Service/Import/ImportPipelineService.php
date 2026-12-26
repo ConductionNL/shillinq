@@ -727,32 +727,10 @@ class ImportPipelineService {
 		$staging = ($batch['stagingPayload'] ?? []);
 		$mappings = ($batch['mappings'] ?? []);
 
-		$targetBySource = [];
-		$ledgerBySource = [];
-		foreach ($mappings as $row) {
-			if (($row['targetAccount'] ?? null) !== null) {
-				$targetBySource[(string)($row['sourceCode'] ?? '')] = $row['targetAccount'];
-			}
-
-			if (trim((string)($row['targetLedgerId'] ?? '')) !== '') {
-				$ledgerBySource[(string)($row['sourceCode'] ?? '')] = trim((string)$row['targetLedgerId']);
-			}
-		}
-
+		$targets      = $this->mappedTargets(mappings: $mappings);
 		$journalLines = [];
 		foreach (($staging['openingBalances'] ?? []) as $line) {
-			$sourceCode = (string)($line['accountCode'] ?? '');
-			$journalLine = [
-				'sourceAccount' => $sourceCode,
-				'targetAccount' => ($targetBySource[$sourceCode] ?? null),
-				'debit' => (float)($line['debit'] ?? 0.0),
-				'credit' => (float)($line['credit'] ?? 0.0),
-			];
-			if (isset($ledgerBySource[$sourceCode]) === true) {
-				$journalLine['targetLedgerId'] = $ledgerBySource[$sourceCode];
-			}
-
-			$journalLines[] = $journalLine;
+			$journalLines[] = $this->openingJournalLine(line: $line, targets: $targets);
 		}
 
 		return [
@@ -769,6 +747,52 @@ class ImportPipelineService {
 		];
 
 	}//end dryRun()
+
+	/**
+	 * The target account and the target ledger identity of each mapped source code.
+	 *
+	 * @param array<int,array<string,mixed>> $mappings The batch's account mappings.
+	 *
+	 * @return array{accounts:array<string,mixed>,ledgers:array<string,string>}
+	 */
+	private function mappedTargets(array $mappings): array {
+		$targets = ['accounts' => [], 'ledgers' => []];
+		foreach ($mappings as $row) {
+			$code = (string)($row['sourceCode'] ?? '');
+			if (($row['targetAccount'] ?? null) !== null) {
+				$targets['accounts'][$code] = $row['targetAccount'];
+			}
+
+			if (trim((string)($row['targetLedgerId'] ?? '')) !== '') {
+				$targets['ledgers'][$code] = trim((string)$row['targetLedgerId']);
+			}
+		}
+
+		return $targets;
+	}//end mappedTargets()
+
+	/**
+	 * One staged opening balance line as a line of the would-be opening journal.
+	 *
+	 * @param array<string,mixed> $line    The staged line.
+	 * @param array<string,mixed> $targets The mapped targets from mappedTargets().
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function openingJournalLine(array $line, array $targets): array {
+		$code    = (string)($line['accountCode'] ?? '');
+		$journal = [
+			'sourceAccount' => $code,
+			'targetAccount' => ($targets['accounts'][$code] ?? null),
+			'debit'         => (float)($line['debit'] ?? 0.0),
+			'credit'        => (float)($line['credit'] ?? 0.0),
+		];
+		if (isset($targets['ledgers'][$code]) === true) {
+			$journal['targetLedgerId'] = $targets['ledgers'][$code];
+		}
+
+		return $journal;
+	}//end openingJournalLine()
 
 	/**
 	 * Build the would-be contact/master preview with dedupe outcomes.

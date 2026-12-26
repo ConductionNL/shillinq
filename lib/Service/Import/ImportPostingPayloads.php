@@ -97,19 +97,34 @@ final class ImportPostingPayloads {
 				throw new DomainException(sprintf('The account %s has no mapping.', (string)($line['sourceAccount'] ?? '')));
 			}
 
-			foreach (['debit', 'credit'] as $side) {
-				$amount = round((float)($line[$side] ?? 0.0), 2);
-				if ($amount > 0) {
-					$lines[] = $this->namedByLedger(
-						line: ['accountNumber' => $account, 'side' => $side, 'amount' => $amount, 'description' => 'Opening balance'],
-						ledgerId: trim((string)($line['targetLedgerId'] ?? ''))
-					);
-				}
-			}
+			$lines = array_merge($lines, $this->sidesOf(line: $line, account: $account));
 		}
 
 		return $lines;
 	}//end openingLines()
+
+	/**
+	 * The non-zero debit and credit sides of one mapped line, each on its target account.
+	 *
+	 * @param array<string,mixed> $line    The mapped line.
+	 * @param string              $account The target account number.
+	 *
+	 * @return array<int,array<string,mixed>>
+	 */
+	private function sidesOf(array $line, string $account): array {
+		$sides = [];
+		foreach (['debit', 'credit'] as $side) {
+			$amount = round((float)($line[$side] ?? 0.0), 2);
+			if ($amount > 0) {
+				$sides[] = $this->namedByLedger(
+					line: ['accountNumber' => $account, 'side' => $side, 'amount' => $amount, 'description' => 'Opening balance'],
+					ledgerId: trim((string)($line['targetLedgerId'] ?? ''))
+				);
+			}
+		}
+
+		return $sides;
+	}//end sidesOf()
 
 	/**
 	 * A line that names its ledger by identity when the mapping carries one.

@@ -255,18 +255,7 @@ class ImportBatchSteps implements ImportBatchStepsInterface {
 				continue;
 			}
 
-			$entry = [
-				'sourceCode'    => (string)($mapping['sourceCode'] ?? ''),
-				'targetAccount' => ($mapping['targetAccount'] ?? null),
-				'mappingSource' => (string)($mapping['mappingSource'] ?? ''),
-				'confirmed'     => (($mapping['confirmed'] ?? false) === true),
-			];
-			$ledgerId = trim((string)($mapping['targetLedgerId'] ?? ''));
-			if ($ledgerId !== '') {
-				$entry['targetLedgerId'] = $ledgerId;
-			}
-
-			$mappings[] = $entry;
+			$mappings[] = $this->mappingEntry(mapping: $mapping);
 		}
 
 		usort($mappings, static fn (array $left, array $right): int => strcmp($left['sourceCode'], $right['sourceCode']));
@@ -274,6 +263,28 @@ class ImportBatchSteps implements ImportBatchStepsInterface {
 		return $mappings;
 
 	}//end mappingsOf()
+
+	/**
+	 * One stored mapping as the pipeline reads it; the target ledger identity only when it names one.
+	 *
+	 * @param array<string,mixed> $mapping The stored mapping row.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function mappingEntry(array $mapping): array {
+		$entry = [
+			'sourceCode'    => (string)($mapping['sourceCode'] ?? ''),
+			'targetAccount' => ($mapping['targetAccount'] ?? null),
+			'mappingSource' => (string)($mapping['mappingSource'] ?? ''),
+			'confirmed'     => (($mapping['confirmed'] ?? false) === true),
+		];
+		$ledgerId = trim((string)($mapping['targetLedgerId'] ?? ''));
+		if ($ledgerId !== '') {
+			$entry['targetLedgerId'] = $ledgerId;
+		}
+
+		return $entry;
+	}//end mappingEntry()
 
 	/**
 	 * The batch id.
