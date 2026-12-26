@@ -16,6 +16,11 @@
         "description": "ONE canonical operator-extensible analytical dimension register, discriminated by dimensionType (cost-center / cost-object / custom). Replaces the prior CostCenter (kostenplaats), KostenDrager (kostendrager), and custom AnalyticalDimension registers. Cost-center rows carry budget + spentToDate + allocatedBudget + ondernemingsActiviteit; cost-object rows carry hierarchy without budget; custom rows carry dataType / isHierarchical / referenceSchema metadata. All types share code / name / parentCode / lifecycleState / administrationId. CRUD is exclusively via OpenRegister's generic object surface (ADR-022).",
         "x-schema-org": "schema:DefinedTerm",
         "x-openregister-purpose": "dimension",
+        "authorization": {
+          "create": ["shillinq_bookkeeper"],
+          "read": ["shillinq_bookkeeper", "shillinq_auditor"],
+          "update": ["shillinq_bookkeeper"]
+        },
         "type": "object",
         "required": [
           "code",

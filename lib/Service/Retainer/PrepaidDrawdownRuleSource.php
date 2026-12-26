@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/prepaid-hour-bundles/specs/retainer-billing-management/spec.md
+ * @spec openspec/specs/retainer-billing-management/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -29,7 +29,7 @@ namespace OCA\Shillinq\Service\Retainer;
 /**
  * Loads {@see PrepaidDrawdownRules} from the shipped fragment.
  *
- * @spec openspec/changes/prepaid-hour-bundles/specs/retainer-billing-management/spec.md
+ * @spec openspec/specs/retainer-billing-management/spec.md
  */
 class PrepaidDrawdownRuleSource {
 	/**
@@ -50,7 +50,7 @@ class PrepaidDrawdownRuleSource {
 	 *
 	 * @return PrepaidDrawdownRules|null Null when the fragment declares no source for the schema.
 	 *
-	 * @spec openspec/changes/prepaid-hour-bundles/specs/retainer-billing-management/spec.md
+	 * @spec openspec/specs/retainer-billing-management/spec.md
 	 */
 	public function forSchema(string $schema, string $path=self::FRAGMENT): ?PrepaidDrawdownRules {
 		if (is_readable($path) === false) {
@@ -76,7 +76,7 @@ class PrepaidDrawdownRuleSource {
 	 *
 	 * @return PrepaidDrawdownRules The rules.
 	 *
-	 * @spec openspec/changes/prepaid-hour-bundles/specs/retainer-billing-management/spec.md
+	 * @spec openspec/specs/retainer-billing-management/spec.md
 	 */
 	public function fromArray(string $schema, array $source): PrepaidDrawdownRules {
 		$when = [];

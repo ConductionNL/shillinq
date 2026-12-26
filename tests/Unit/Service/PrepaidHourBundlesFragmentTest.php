@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/prepaid-hour-bundles/specs/retainer-billing-management/spec.md
+ * @spec openspec/specs/retainer-billing-management/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -110,7 +110,7 @@ final class PrepaidHourBundlesFragmentTest extends TestCase {
 	/**
 	 * A prepaid pool in hours needs no end date, amount or rate, and a drawdown no rate or amount.
 	 *
-	 * @spec openspec/changes/prepaid-hour-bundles/specs/retainer-billing-management/spec.md#a-prepaid-pool-without-a-price-or-end-date-is-valid
+	 * @spec openspec/specs/retainer-billing-management/spec.md#a-prepaid-pool-without-a-price-or-end-date-is-valid
 	 *
 	 * @return void
 	 */
@@ -133,7 +133,7 @@ final class PrepaidHourBundlesFragmentTest extends TestCase {
 	/**
 	 * A pool without a poolKind reads as periodic, and the base properties, rollover and true-up schemas are untouched.
 	 *
-	 * @spec openspec/changes/prepaid-hour-bundles/specs/retainer-billing-management/spec.md#existing-pools-stay-periodic
+	 * @spec openspec/specs/retainer-billing-management/spec.md#existing-pools-stay-periodic
 	 *
 	 * @return void
 	 */
@@ -156,7 +156,7 @@ final class PrepaidHourBundlesFragmentTest extends TestCase {
 	 * The merged pool folds the hours of its materialized drawdowns and
 	 * materialises the remaining balance and the low-balance flag.
 	 *
-	 * @spec openspec/changes/prepaid-hour-bundles/specs/retainer-billing-management/spec.md#requirement-req-retn-014-prepaid-balance-and-low-balance-signal
+	 * @spec openspec/specs/retainer-billing-management/spec.md#requirement-req-retn-014-prepaid-balance-and-low-balance-signal
 	 *
 	 * @return void
 	 */
@@ -181,8 +181,8 @@ final class PrepaidHourBundlesFragmentTest extends TestCase {
 	 * The balance scenarios: 60 bought, 55 drawn, threshold 6 is 5 left and low;
 	 * 10 bought, 12 drawn is -2 (not clipped); a periodic pool has no balance.
 	 *
-	 * @spec openspec/changes/prepaid-hour-bundles/specs/retainer-billing-management/spec.md#low-balance-is-signalled
-	 * @spec openspec/changes/prepaid-hour-bundles/specs/retainer-billing-management/spec.md#an-overdrawn-card-is-visible
+	 * @spec openspec/specs/retainer-billing-management/spec.md#low-balance-is-signalled
+	 * @spec openspec/specs/retainer-billing-management/spec.md#an-overdrawn-card-is-visible
 	 *
 	 * @return void
 	 */
