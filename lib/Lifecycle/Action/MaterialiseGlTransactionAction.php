@@ -309,11 +309,10 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 			);
 		}
 
-		$declared = ['schema' => $sourceSchema, 'sourceId' => $sourceId, 'booking' => ($parameters['booking'] ?? '')];
-		$posting  = match ($sourceSchema) {
-			'JournalEntry' => $this->mapJournalEntry(entry: $objectData, sourceId: $sourceId),
-			default => $this->declaredPosting(source: $objectData, declared: $declared),
-		};
+		$posting = $this->declaredPosting(
+			source: $objectData,
+			declared: ['schema' => $sourceSchema, 'sourceId' => $sourceId, 'booking' => ($parameters['booking'] ?? '')]
+		);
 		$lines = $this->normaliseLines(lines: $posting['lines']);
 		$keepBalanced = (($parameters['keepBalanced'] ?? true) !== false);
 		if ($keepBalanced === true) {
@@ -539,7 +538,7 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 	/**
 	 * A document's posting: through the booking journal when its declaration says `booking: journal`, else its mapper.
 	 *
-	 * @param array<string,mixed> $source   The ARInvoice, APInvoice or ExpenseClaimEntry.
+	 * @param array<string,mixed> $source   The ARInvoice, APInvoice, ExpenseClaimEntry or JournalEntry.
 	 * @param array<string,mixed> $declared Its `schema`, `sourceId` and the declared `booking` path.
 	 *
 	 * @return array{header: array<string,mixed>, lines: list<array<string,mixed>>}
@@ -548,19 +547,37 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 	 */
 	private function declaredPosting(array $source, array $declared): array {
 		$sourceId = (string)$declared['sourceId'];
-		$accounts = array_map(fn (string $key): string => $this->account(key: $key), self::JOURNAL_ROLE_ACCOUNTS);
-		$context  = ['register' => $this->register(), 'accounts' => $accounts, 'booking' => $declared['booking']];
-		$journal  = new JournalPostings(objectService: $this->objectService, context: $context);
+		$journal  = $this->getJournalPostings(booking: (string)$declared['booking']);
+		$administration = (string)($source['administrationId'] ?? '');
 
 		return match ($declared['schema']) {
 			'ARInvoice' => ($journal->sales(invoice: $source, sourceId: $sourceId) ?? $this->mapArInvoice(invoice: $source, sourceId: $sourceId)),
+			'JournalEntry' => $journal->journalEntry(mapped: $this->mapJournalEntry(entry: $source, sourceId: $sourceId), administrationId: $administration),
 			'ExpenseClaimEntry' => $journal->expenseClaim(
 				mapped: $this->expenseClaimPosting()->map(claim: $source, sourceId: $sourceId),
-				administrationId: (string)($source['administrationId'] ?? '')
+				administrationId: $administration
 			),
 			default => ($journal->purchase(invoice: $source, sourceId: $sourceId) ?? $this->mapApInvoice(invoice: $source, sourceId: $sourceId)),
 		};
 	}//end declaredPosting()
+
+
+	/**
+	 * The booking journal's postings over the configured role accounts, on the declared booking path.
+	 *
+	 * @param string $booking The declared `booking` path (`journal` or empty).
+	 *
+	 * @return JournalPostings
+	 *
+	 * @spec openspec/changes/ledger-booking-types/tasks.md#task-8
+	 */
+	private function getJournalPostings(string $booking): JournalPostings {
+		$accounts = array_map(fn (string $key): string => $this->account(key: $key), self::JOURNAL_ROLE_ACCOUNTS);
+
+		$context  = ['register' => $this->register(), 'accounts' => $accounts, 'booking' => $booking];
+
+		return new JournalPostings(objectService: $this->objectService, context: $context);
+	}//end getJournalPostings()
 
 	/**
 	 * ARInvoice: receivables against revenue and output VAT (REQ-LPP-007).
