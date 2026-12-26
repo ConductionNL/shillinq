@@ -231,7 +231,7 @@ class PortalContributionProvider {
 	 *
 	 * @return list<array<string, mixed>> The collections.
 	 *
-	 * @spec openspec/changes/portal-client-strip-cards/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-reads-its-own-strip-cards
 	 */
 	private static function siteRows(string $audience): array {
 		if ($audience !== 'client') {
@@ -665,7 +665,7 @@ class PortalContributionProvider {
 	 * @return array<string, mixed> The client manifest.
 	 *
 	 * @spec openspec/changes/portal-client-invoices/specs/portal-contribution/spec.md
-	 * @spec openspec/changes/portal-client-payment-term/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
 	private function clientManifest(): array {
 		$manifest = self::CUSTOMER_MANIFEST;
