@@ -24,8 +24,8 @@ namespace OCA\Shillinq\Tests\Unit\Controller;
 
 use OCA\Shillinq\Controller\LeaseAuditPackController;
 use OCA\Shillinq\Service\AdministrationContextService;
-use OCA\Shillinq\Service\LeaseAuditPackExportRecorder;
-use OCA\Shillinq\Service\LeaseAuditPackGenerator;
+use OCA\Shillinq\Service\LeaseAuditPackExporter;
+use OCA\Shillinq\Service\LeaseAuditPackRequest;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\IRequest;
@@ -44,18 +44,11 @@ use RuntimeException;
 final class LeaseAuditPackControllerTest extends TestCase {
 
 	/**
-	 * The generator double.
+	 * The exporter double.
 	 *
-	 * @var LeaseAuditPackGenerator&MockObject
+	 * @var LeaseAuditPackExporter&MockObject
 	 */
-	private LeaseAuditPackGenerator&MockObject $generator;
-
-	/**
-	 * The audit recorder double.
-	 *
-	 * @var LeaseAuditPackExportRecorder&MockObject
-	 */
-	private LeaseAuditPackExportRecorder&MockObject $recorder;
+	private LeaseAuditPackExporter&MockObject $exporter;
 
 	/**
 	 * The administration context double.
@@ -70,8 +63,7 @@ final class LeaseAuditPackControllerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->generator = $this->createMock(LeaseAuditPackGenerator::class);
-		$this->recorder  = $this->createMock(LeaseAuditPackExportRecorder::class);
+		$this->exporter = $this->createMock(LeaseAuditPackExporter::class);
 		$this->context   = $this->createMock(AdministrationContextService::class);
 		$this->context->method('currentUserId')->willReturn('auditor');
 		$this->context->method('canAccess')->willReturnCallback(static fn (string $id): bool => $id === 'adm-1');
@@ -92,8 +84,7 @@ final class LeaseAuditPackControllerTest extends TestCase {
 
 		return new LeaseAuditPackController(
 			request: $request,
-			generator: $this->generator,
-			recorder: $this->recorder,
+			exporter: $this->exporter,
 			context: $this->context,
 			logger: $this->createMock(LoggerInterface::class),
 		);
@@ -106,8 +97,9 @@ final class LeaseAuditPackControllerTest extends TestCase {
 	 */
 	public function testTheAuditorExportsALeasesAuditPack(): void {
 		$pack = ['leaseContractId' => 'l-1', 'paymentSchedule' => [['period' => '2026-01']], 'reassessmentEvents' => [], 'ibrEvidence' => ['doc-1']];
-		$this->generator->expects($this->once())->method('generate')->with('l-1', 'adm-1', 'auditor')->willReturn($pack);
-		$this->recorder->expects($this->once())->method('record')->with('l-1', 'adm-1', 'auditor');
+		$this->exporter->expects($this->once())->method('export')
+			->with($this->equalTo(new LeaseAuditPackRequest('l-1', 'adm-1', 'auditor')))
+			->willReturn($pack);
 
 		$response = $this->controller(['lease_id' => ' l-1 ', 'administration_id' => 'adm-1'])->export();
 
@@ -122,8 +114,7 @@ final class LeaseAuditPackControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testALeaseOutsideTheAdministrationIsNotFound(): void {
-		$this->generator->method('generate')->willReturn(null);
-		$this->recorder->expects($this->never())->method('record');
+		$this->exporter->method('export')->willReturn(null);
 
 		$response = $this->controller(['lease_id' => 'l-9', 'administration_id' => 'adm-1'])->export();
 
@@ -137,8 +128,7 @@ final class LeaseAuditPackControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnAdministrationOfAnotherIsNotFound(): void {
-		$this->generator->expects($this->never())->method('generate');
-		$this->recorder->expects($this->never())->method('record');
+		$this->exporter->expects($this->never())->method('export');
 
 		$response = $this->controller(['lease_id' => 'l-1', 'administration_id' => 'adm-2'])->export();
 
@@ -151,7 +141,7 @@ final class LeaseAuditPackControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testMalformedIdentifiersAreARefusal(): void {
-		$this->generator->expects($this->never())->method('generate');
+		$this->exporter->expects($this->never())->method('export');
 
 		foreach ([[], ['lease_id' => 'l 1', 'administration_id' => 'adm-1'], ['lease_id' => 'l-1']] as $params) {
 			$this->assertSame(Http::STATUS_BAD_REQUEST, $this->controller($params)->export()->getStatus());
@@ -164,8 +154,7 @@ final class LeaseAuditPackControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnExportThatCannotBeRecordedIsNotHandedOver(): void {
-		$this->generator->method('generate')->willReturn(['leaseContractId' => 'l-1']);
-		$this->recorder->method('record')->willThrowException(new RuntimeException('audit trail down'));
+		$this->exporter->method('export')->willThrowException(new RuntimeException('audit trail down'));
 
 		$response = $this->controller(['lease_id' => 'l-1', 'administration_id' => 'adm-1'])->export();
 

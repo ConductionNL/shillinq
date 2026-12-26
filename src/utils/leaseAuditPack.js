@@ -23,6 +23,19 @@ export function leaseAuditPackUrl(leaseId, administrationId) {
 }
 
 /**
+ * The lease's id (its slug, else its number) and its administration, as strings.
+ *
+ * @param {object|undefined} lease The lease contract.
+ * @return {{leaseId: string, administrationId: string}} The two identifiers, empty when absent.
+ */
+function identifiersOf(lease) {
+	return {
+		leaseId: String(lease?.['@self']?.slug ?? lease?.leaseNumber ?? ''),
+		administrationId: String(lease?.administrationId ?? ''),
+	}
+}
+
+/**
  * Header action: download the audit pack of the lease on this page.
  *
  * @param {{item: object}} scope The page scope; `item` is the lease contract.
@@ -30,10 +43,8 @@ export function leaseAuditPackUrl(leaseId, administrationId) {
  * @spec openspec/changes/lease-audit-pack-export/specs/bookkeeping-lease-disclosures/spec.md
  */
 export function exportLeaseAuditPack(scope) {
-	const lease = scope?.item
-	const leaseId = String(lease?.['@self']?.slug ?? lease?.leaseNumber ?? '')
-	const administrationId = String(lease?.administrationId ?? '')
-	if (leaseId === '' || administrationId === '') {
+	const { leaseId, administrationId } = identifiersOf(scope?.item)
+	if (!leaseId || !administrationId) {
 		showError(t('shillinq', 'This lease has no administration, so its audit pack cannot be exported.'))
 		return false
 	}

@@ -27,6 +27,7 @@ use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\Shillinq\Service\LeaseAuditPackExportRecorder;
+use OCA\Shillinq\Service\LeaseAuditPackRequest;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -65,7 +66,7 @@ final class LeaseAuditPackExportRecorderTest extends TestCase {
 		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturn('shillinq');
 
-		(new LeaseAuditPackExportRecorder($container, $config))->record('l-1', 'adm-1', 'auditor');
+		(new LeaseAuditPackExportRecorder($container, $config))->record(new LeaseAuditPackRequest('l-1', 'adm-1', 'auditor'));
 
 		$this->assertCount(1, $recorded);
 		$this->assertSame(12, $recorded[0]->register);

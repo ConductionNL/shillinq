@@ -62,9 +62,7 @@ class LeaseAuditPackExportRecorder {
 	/**
 	 * Record that an operator exported the audit pack of a lease.
 	 *
-	 * @param string $leaseContractId  The exported lease.
-	 * @param string $administrationId The administration the lease belongs to.
-	 * @param string $operatorId       The operator who exported it.
+	 * @param LeaseAuditPackRequest $export The exported lease, its administration and the operator.
 	 *
 	 * @return void
 	 *
@@ -72,7 +70,7 @@ class LeaseAuditPackExportRecorder {
 	 *
 	 * @spec openspec/changes/lease-audit-pack-export/specs/bookkeeping-lease-disclosures/spec.md
 	 */
-	public function record(string $leaseContractId, string $administrationId, string $operatorId): void {
+	public function record(LeaseAuditPackRequest $export): void {
 		$registerMapper   = $this->container->get(RegisterMapper::class);
 		$auditTrailMapper = $this->container->get(AuditTrailMapper::class);
 		$register         = $registerMapper->find(RegisterSlug::fromConfig(config: $this->appConfig));
@@ -81,8 +79,8 @@ class LeaseAuditPackExportRecorder {
 			new RegisterAuditEvent(
 				register: (int)$register->getId(),
 				action: self::ACTION,
-				details: ['leaseContractId' => $leaseContractId, 'administrationId' => $administrationId],
-				actor: new NamedActor(id: $operatorId),
+				details: ['leaseContractId' => $export->leaseId, 'administrationId' => $export->administrationId],
+				actor: new NamedActor(id: $export->operatorId),
 			)
 		);
 	}//end record()

@@ -26,8 +26,8 @@ namespace OCA\Shillinq\Controller;
 
 use OCA\Shillinq\Kernel\AppIdentity;
 use OCA\Shillinq\Service\AdministrationContextService;
-use OCA\Shillinq\Service\LeaseAuditPackExportRecorder;
-use OCA\Shillinq\Service\LeaseAuditPackGenerator;
+use OCA\Shillinq\Service\LeaseAuditPackExporter;
+use OCA\Shillinq\Service\LeaseAuditPackRequest;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -45,25 +45,16 @@ use Throwable;
 class LeaseAuditPackController extends Controller {
 
 	/**
-	 * Identifier validation pattern (short slugs).
-	 *
-	 * @var string
-	 */
-	private const ID_PATTERN = '/^[A-Za-z0-9_.\\-]{1,64}$/';
-
-	/**
 	 * Construct the controller.
 	 *
-	 * @param IRequest                     $request   The request object.
-	 * @param LeaseAuditPackGenerator      $generator Builds the pack index, scoped to the administration.
-	 * @param LeaseAuditPackExportRecorder $recorder  Writes the export to the audit trail.
-	 * @param AdministrationContextService $context   The caller's administrations.
-	 * @param LoggerInterface              $logger    Logger (no stack traces to client).
+	 * @param IRequest                     $request  The request object.
+	 * @param LeaseAuditPackExporter       $exporter Builds the pack and records the export.
+	 * @param AdministrationContextService $context  The caller's administrations.
+	 * @param LoggerInterface              $logger   Logger (no stack traces to client).
 	 */
 	public function __construct(
 		IRequest $request,
-		private readonly LeaseAuditPackGenerator $generator,
-		private readonly LeaseAuditPackExportRecorder $recorder,
+		private readonly LeaseAuditPackExporter $exporter,
 		private readonly AdministrationContextService $context,
 		private readonly LoggerInterface $logger,
 	) {
@@ -90,55 +81,63 @@ class LeaseAuditPackController extends Controller {
 			return new JSONResponse(['error' => 'Authentication required'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		$leaseId          = trim((string)$this->request->getParam('lease_id', ''));
-		$administrationId = trim((string)$this->request->getParam('administration_id', ''));
-		if (preg_match(self::ID_PATTERN, $leaseId) !== 1 || preg_match(self::ID_PATTERN, $administrationId) !== 1) {
+		$ask = new LeaseAuditPackRequest(
+			leaseId: trim((string)$this->request->getParam('lease_id', '')),
+			administrationId: trim((string)$this->request->getParam('administration_id', '')),
+			operatorId: $operatorId
+		);
+
+		return $this->refusal(ask: $ask) ?? $this->exported(ask: $ask);
+	}//end export()
+
+	/**
+	 * The 400 for a malformed identifier, or the 404 for an administration the caller is not in.
+	 *
+	 * @param LeaseAuditPackRequest $ask The request.
+	 *
+	 * @return JSONResponse|null The refusal, or null.
+	 */
+	private function refusal(LeaseAuditPackRequest $ask): ?JSONResponse {
+		if ($ask->isWellFormed() === false) {
 			return new JSONResponse(
 				['error' => 'lease_id and administration_id must be valid identifiers'],
 				Http::STATUS_BAD_REQUEST
 			);
 		}
 
-		if ($this->context->canAccess(administrationId: $administrationId) === false) {
+		if ($this->context->canAccess(administrationId: $ask->administrationId) === false) {
 			return new JSONResponse(['error' => 'Not found'], Http::STATUS_NOT_FOUND);
 		}
 
-		return $this->exported(leaseId: $leaseId, administrationId: $administrationId, operatorId: $operatorId);
-	}//end export()
+		return null;
+	}//end refusal()
 
 	/**
 	 * Build, record and hand over the pack; a lease out of scope is "not found", a failure a logged 500.
 	 *
-	 * @param string $leaseId          The lease contract.
-	 * @param string $administrationId The administration, already checked against the caller.
-	 * @param string $operatorId       The caller.
+	 * @param LeaseAuditPackRequest $ask The checked request.
 	 *
 	 * @return JSONResponse|DataDownloadResponse
 	 */
-	private function exported(string $leaseId, string $administrationId, string $operatorId): JSONResponse|DataDownloadResponse {
+	private function exported(LeaseAuditPackRequest $ask): JSONResponse|DataDownloadResponse {
 		try {
-			$pack = $this->generator->generate(
-				leaseContractId: $leaseId,
-				administrationId: $administrationId,
-				operatorId: $operatorId
-			);
-			if ($pack === null) {
-				return new JSONResponse(['error' => 'Not found'], Http::STATUS_NOT_FOUND);
-			}
-
-			$this->recorder->record(leaseContractId: $leaseId, administrationId: $administrationId, operatorId: $operatorId);
+			$pack = $this->exporter->export(export: $ask);
 		} catch (Throwable $e) {
 			$this->logger->error(
 				'LeaseAuditPackController: failed to export the audit pack',
-				['leaseId' => $leaseId, 'administrationId' => $administrationId, 'exception' => $e->getMessage()]
+				['leaseId' => $ask->leaseId, 'exception' => $e->getMessage()]
 			);
 
 			return new JSONResponse(['error' => 'Failed to export the audit pack'], Http::STATUS_INTERNAL_SERVER_ERROR);
-		}//end try
+		}
+
+		if ($pack === null) {
+			return new JSONResponse(['error' => 'Not found'], Http::STATUS_NOT_FOUND);
+		}
 
 		return new DataDownloadResponse(
 			(string)json_encode($pack, (JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)),
-			'lease-audit-pack-' . $leaseId . '.json',
+			'lease-audit-pack-' . $ask->leaseId . '.json',
 			'application/json'
 		);
 	}//end exported()
