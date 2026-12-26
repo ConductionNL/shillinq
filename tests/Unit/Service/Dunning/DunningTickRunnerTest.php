@@ -36,6 +36,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Service\Dunning;
 
 use DateTimeImmutable;
+use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\Shillinq\BackgroundJob\DunningTickJob;
 use OCA\Shillinq\Service\Dunning\DunningStageDefaultTexts;
 use OCA\Shillinq\Service\Dunning\DunningStageDispatcher;
@@ -407,6 +408,7 @@ final class DunningTickRunnerTest extends TestCase {
 	 */
 	private function stored(string $schema, string $id): array {
 		foreach ($this->store->setSchema($schema)->findAll([], _rbac: false, _multitenancy: false) as $row) {
+			$row = $row->jsonSerialize();
 			if ($row['id'] === $id) {
 				return $row;
 			}
@@ -423,7 +425,10 @@ final class DunningTickRunnerTest extends TestCase {
 	 * @return array<int, array<string, mixed>>
 	 */
 	private function runs(string $invoiceId): array {
-		$runs = $this->store->setSchema('DunningRun')->findAll([], _rbac: false, _multitenancy: false);
+		$runs = array_map(
+			static fn (ObjectEntityInterface $run): array => $run->jsonSerialize(),
+			$this->store->setSchema('DunningRun')->findAll([], _rbac: false, _multitenancy: false)
+		);
 		return array_values(array_filter($runs, static fn (array $run): bool => $run['invoiceId'] === $invoiceId));
 	}//end runs()
 
@@ -893,7 +898,7 @@ final class DunningTickRunnerTest extends TestCase {
 		$this->store->setSchema('ARInvoice')->saveObject(
 			self::invoice(id: 'inv-later', number: '2026-0099', dueDate: '2026-11-30', customer: 'cm-loods', administration: 'ADM-LOODS')
 		);
-		$loods = $this->store->setSchema('Administration')->findAll(['filters' => ['administrationCode' => 'ADM-LOODS']])[0];
+		$loods = $this->store->setSchema('Administration')->findAll(['filters' => ['administrationCode' => 'ADM-LOODS']])[0]->jsonSerialize();
 
 		$rows = $this->runner()->previewAdministration(administration: $loods, now: new DateTimeImmutable(self::TODAY));
 
@@ -927,7 +932,7 @@ final class DunningTickRunnerTest extends TestCase {
 	public function testThePreviewLeavesOutAnInvoiceWhoseNextStageIsNotDue(): void {
 		$runner = $this->runner();
 		$runner->runAll(now: new DateTimeImmutable(self::TODAY));
-		$kade = $this->store->setSchema('Administration')->findAll(['filters' => ['administrationCode' => 'ADM-KADE']])[0];
+		$kade = $this->store->setSchema('Administration')->findAll(['filters' => ['administrationCode' => 'ADM-KADE']])[0]->jsonSerialize();
 
 		self::assertSame([], $runner->previewAdministration(administration: $kade, now: new DateTimeImmutable(self::TODAY)));
 		self::assertCount(1, $this->runs('inv-0412'), 'The preview sent a stage.');
@@ -940,8 +945,8 @@ final class DunningTickRunnerTest extends TestCase {
 	 */
 	public function testTheLastReportIsFoundForTheAdministration(): void {
 		$runner = $this->runner();
-		$kade   = $this->store->setSchema('Administration')->findAll(['filters' => ['administrationCode' => 'ADM-KADE']])[0];
-		$loods  = $this->store->setSchema('Administration')->findAll(['filters' => ['administrationCode' => 'ADM-LOODS']])[0];
+		$kade   = $this->store->setSchema('Administration')->findAll(['filters' => ['administrationCode' => 'ADM-KADE']])[0]->jsonSerialize();
+		$loods  = $this->store->setSchema('Administration')->findAll(['filters' => ['administrationCode' => 'ADM-LOODS']])[0]->jsonSerialize();
 		self::assertNull($runner->lastReportFor(administration: $kade));
 
 		$runner->runAll(now: new DateTimeImmutable(self::TODAY));

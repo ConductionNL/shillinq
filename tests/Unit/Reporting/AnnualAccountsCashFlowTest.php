@@ -154,7 +154,7 @@ class AnnualAccountsCashFlowTest extends TestCase {
 		);
 		self::assertSame([['label' => 'Resultaat', 'amount' => 40000.0], ['label' => 'Afschrijvingen', 'amount' => 5000.0]], $tables[0]['lines']);
 
-		$kept = $objects->setSchema('CashFlowStatement')->findAll();
+		$kept = $objects->setSchema('CashFlowStatement')->findAllRows();
 		self::assertCount(1, $kept);
 		self::assertSame(
 			['ar-2025', '2025-12-31', 'indirect', 45000.0, -12000.0, -8000.0, 25000.0],
@@ -187,7 +187,7 @@ class AnnualAccountsCashFlowTest extends TestCase {
 			array_column($tables, 'labelHead')
 		);
 		self::assertContains(['type' => 'heading', 'text' => 'Toelichting', 'depth' => 2], $blocks, 'the notes after the cash flow still render');
-		self::assertSame([], $objects->setSchema('CashFlowStatement')->findAll());
+		self::assertSame([], $objects->setSchema('CashFlowStatement')->findAllRows());
 	}
 
 	/**
@@ -211,7 +211,7 @@ class AnnualAccountsCashFlowTest extends TestCase {
 		self::assertSame('Niet ingedeeld', $tables[3]['labelHead']);
 		self::assertSame([['label' => '1900 Overig', 'amount' => 500.0]], $tables[3]['lines']);
 		self::assertSame(['label' => 'Verschil', 'amount' => 0.01], $tables[4]['lines'][3]);
-		self::assertSame([], $objects->setSchema('CashFlowStatement')->findAll(), 'no annual report, so nothing is kept');
+		self::assertSame([], $objects->setSchema('CashFlowStatement')->findAllRows(), 'no annual report, so nothing is kept');
 	}
 
 	/**
@@ -249,7 +249,7 @@ class AnnualAccountsCashFlowTest extends TestCase {
 		$tables = self::cashFlowBlocks($this->build($calculator, $objects));
 
 		self::assertSame(['Liquide middelen begin', 'Liquide middelen einde', 'Netto kasstroom'], array_column($tables[3]['lines'], 'label'));
-		self::assertSame('USD', $objects->setSchema('CashFlowStatement')->findAll()[0]['currency']);
+		self::assertSame('USD', $objects->setSchema('CashFlowStatement')->findAllRows()[0]['currency']);
 	}
 
 	/**

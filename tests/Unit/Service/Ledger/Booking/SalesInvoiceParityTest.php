@@ -135,7 +135,7 @@ final class SalesInvoiceParityTest extends TestCase {
 	private function currentPosting(array $invoice): array {
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(static fn (string $app, string $key, string $default = ''): string => $default);
-		$objects = new InMemoryObjectServiceStub(data: [], findAllRendersEntities: true);
+		$objects = new InMemoryObjectServiceStub(data: []);
 		$action  = new MaterialiseGlTransactionAction($objects, $appConfig, $this->createMock(LoggerInterface::class));
 
 		return (new ReflectionMethod($action, 'mapArInvoice'))->invoke($action, $invoice, 'inv-1');
@@ -149,7 +149,7 @@ final class SalesInvoiceParityTest extends TestCase {
 	private static function builder(): SalesInvoiceBooking {
 		$ledger  = static fn (string $number): array => ['id' => 'led-'.$number, 'accountNumber' => $number];
 		$ledgers = new AccountLedgers(array_map($ledger, array_values(self::ACCOUNTS)));
-		$stamper = new VatLineStamper(objectService: new InMemoryObjectServiceStub(data: [], findAllRendersEntities: true), register: 'shillinq');
+		$stamper = new VatLineStamper(objectService: new InMemoryObjectServiceStub(data: []), register: 'shillinq');
 
 		return new SalesInvoiceBooking($stamper, ['codes' => self::CODES, 'ledgers' => $ledgers, 'accounts' => self::ACCOUNTS]);
 	}

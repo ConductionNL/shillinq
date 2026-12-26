@@ -72,7 +72,7 @@ final class SalesInvoiceBookingTest extends TestCase {
 			['id' => 'led-rev', 'accountNumber' => '8000'],
 			['id' => 'led-adv', 'accountNumber' => '1450'],
 		]);
-		$stamper = new VatLineStamper(objectService: new InMemoryObjectServiceStub(data: [], findAllRendersEntities: true), register: 'shillinq');
+		$stamper = new VatLineStamper(objectService: new InMemoryObjectServiceStub(data: []), register: 'shillinq');
 
 		return new SalesInvoiceBooking($stamper, ['codes' => self::CODES, 'ledgers' => $ledgers, 'accounts' => $accounts]);
 	}

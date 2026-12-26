@@ -93,7 +93,7 @@ final class CommercialActivityCostScanTest extends TestCase {
 	 * @return list<array<string,mixed>>
 	 */
 	private function alerts(): array {
-		return $this->store->setSchema('AlertLog')->findAll();
+		return $this->store->setSchema('AlertLog')->findAllRows();
 
 	}//end alerts()
 

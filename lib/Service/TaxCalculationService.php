@@ -133,8 +133,8 @@ class TaxCalculationService {
 		$run = new DeferredTaxRun(periodId: $periodId, administrationId: $administrationId);
 
 		// Fetch all tagged accounts for this administration (REQ-DT-001 / REQ-DT-002).
-		$accounts = $this->store(schema: 'Account')
-			->findAll(['filters' => ['administrationId' => $administrationId]]);
+		$accounts = ObjectRows::all(rows: $this->store(schema: 'Account')
+			->findAll(['filters' => ['administrationId' => $administrationId]]));
 
 		foreach ($accounts as $account) {
 			$difference = $this->accountDifference(account: $account);
@@ -169,8 +169,8 @@ class TaxCalculationService {
 		$run = new DeferredTaxRun(periodId: $periodId, administrationId: $administrationId);
 
 		// Fetch all open carry-forwards for this administration.
-		$losses = $this->store(schema: 'TaxLossCarryForward')
-			->findAll(['filters' => ['administrationId' => $administrationId]]);
+		$losses = ObjectRows::all(rows: $this->store(schema: 'TaxLossCarryForward')
+			->findAll(['filters' => ['administrationId' => $administrationId]]));
 
 		foreach (self::openLossesByJurisdiction(losses: $losses) as $jurisdiction => $jurisdictionLosses) {
 			$run->jurisdiction = $jurisdiction;
@@ -199,8 +199,8 @@ class TaxCalculationService {
 	public function assessRecoverability(string $periodId, string $administrationId): void {
 		unset($periodId);
 
-		$losses = $this->store(schema: 'TaxLossCarryForward')
-			->findAll(['filters' => ['administrationId' => $administrationId]]);
+		$losses = ObjectRows::all(rows: $this->store(schema: 'TaxLossCarryForward')
+			->findAll(['filters' => ['administrationId' => $administrationId]]));
 
 		foreach ($losses as $loss) {
 			$this->warnWhenDtaUnjustified(loss: $loss, administrationId: $administrationId);
@@ -255,8 +255,8 @@ class TaxCalculationService {
 		$run = new DeferredTaxRun(periodId: $periodId, administrationId: $administrationId);
 		$run->jurisdiction = $jurisdiction;
 
-		$diffs = $this->store(schema: 'TemporaryDifference')
-			->findAll(['filters' => $run->jurisdictionFilters()]);
+		$diffs = ObjectRows::all(rows: $this->store(schema: 'TemporaryDifference')
+			->findAll(['filters' => $run->jurisdictionFilters()]));
 
 		// Group deferred balances by category.
 		foreach (self::deferredBalanceByCategory(diffs: $diffs) as $category => $totalCents) {
@@ -284,8 +284,8 @@ class TaxCalculationService {
 		$run->jurisdiction = $jurisdiction;
 
 		// Read all DeferredTaxMovement closingBalances for this period/jurisdiction.
-		$movements = $this->store(schema: 'DeferredTaxMovement')
-			->findAll(['filters' => $run->jurisdictionFilters()]);
+		$movements = ObjectRows::all(rows: $this->store(schema: 'DeferredTaxMovement')
+			->findAll(['filters' => $run->jurisdictionFilters()]));
 
 		$this->upsertRecord(
 			schema: 'TaxProvision',
@@ -789,8 +789,8 @@ class TaxCalculationService {
 	 * @return array<string,mixed>|null
 	 */
 	private function fiscalPeriod(DeferredTaxRun $run): ?array {
-		$periods = $this->store(schema: 'FiscalPeriod')
-			->findAll(['filters' => $run->periodFilters()]);
+		$periods = ObjectRows::all(rows: $this->store(schema: 'FiscalPeriod')
+			->findAll(['filters' => $run->periodFilters()]));
 		if (empty($periods) === true) {
 			return null;
 		}
@@ -872,15 +872,17 @@ class TaxCalculationService {
 	 * @return array<string,mixed>
 	 */
 	private function findMovementRecord(DeferredTaxRun $run, string|int $category): array {
-		$results = $this->store(schema: 'DeferredTaxMovement')->findAll(
-			[
-				'filters' => [
-					'periodId' => $run->periodId,
-					'jurisdiction' => $run->jurisdiction,
-					'category' => $category,
-					'administrationId' => $run->administrationId,
-				],
-			]
+		$results = ObjectRows::all(
+			rows: $this->store(schema: 'DeferredTaxMovement')->findAll(
+				[
+					'filters' => [
+						'periodId' => $run->periodId,
+						'jurisdiction' => $run->jurisdiction,
+						'category' => $category,
+						'administrationId' => $run->administrationId,
+					],
+				]
+			)
 		);
 
 		if (empty($results) === false) {

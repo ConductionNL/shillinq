@@ -118,7 +118,7 @@ class InMemoryObjectServiceStub implements ObjectServiceInterface {
 	 *
 	 * @var boolean
 	 */
-	private bool $findAllRendersEntities = false;
+	private bool $findAllRendersEntities = true;
 
 	/**
 	 * Whether a filter on `id` or `uuid` matches nothing, as in OpenRegister.
@@ -171,7 +171,7 @@ class InMemoryObjectServiceStub implements ObjectServiceInterface {
 	public function __construct(
 		array $data = [],
 		?array &$saveSink = null,
-		bool $findAllRendersEntities = false,
+		bool $findAllRendersEntities = true,
 		bool $idFiltersMatchNothing = false
 	) {
 		$this->data = $data;
@@ -223,9 +223,8 @@ class InMemoryObjectServiceStub implements ObjectServiceInterface {
 	/**
 	 * Return rows for the active schema, applying equality filters.
 	 *
-	 * Answers plain arrays by default; answers ObjectEntityInterface rows —
-	 * the shape the real engine returns — when the double was constructed
-	 * with `findAllRendersEntities: true`. A `limit` and `offset` page the
+	 * Answers ObjectEntityInterface rows, the shape the real engine returns, unless
+	 * the double was constructed with `findAllRendersEntities: false`. A `limit` and `offset` page the
 	 * matches as the engine does, so a caller that reads in pages ends.
 	 *
 	 * @param array $config        Filters, limit, offset, sort and search.
@@ -279,6 +278,21 @@ class InMemoryObjectServiceStub implements ObjectServiceInterface {
 		);
 
 	}//end findAll()
+
+	/**
+	 * The rows `findAll()` answers, as plain arrays, for a test that asserts on record fields.
+	 *
+	 * @param array $config Filters, limit and offset, as for `findAll()`.
+	 *
+	 * @return list<array<string,mixed>>
+	 */
+	public function findAllRows(array $config = []): array {
+		return array_map(
+			static fn (array|ObjectEntityInterface $row): array => is_array($row) === true ? $row : $row->getObject(),
+			$this->findAll($config)
+		);
+
+	}//end findAllRows()
 
 	/**
 	 * Find one row on the active schema by id or uuid.

@@ -104,7 +104,7 @@ trait BudgetEditingFixture {
 	 * @return array<int,array<string,mixed>>
 	 */
 	private function all(string $schema): array {
-		return $this->store->setSchema($schema)->findAll();
+		return $this->store->setSchema($schema)->findAllRows();
 
 	}//end all()
 

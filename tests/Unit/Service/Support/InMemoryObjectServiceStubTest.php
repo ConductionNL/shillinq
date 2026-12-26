@@ -70,7 +70,7 @@ final class InMemoryObjectServiceStubTest extends TestCase {
 		);
 
 		$this->assertSame(2, $written);
-		$rows = $stub->setSchema(schema: 'traffic-event')->findAll();
+		$rows = $stub->setSchema(schema: 'traffic-event')->findAllRows();
 		$this->assertSame('raw-1', $rows[0]['uuid']);
 		$this->assertSame('fixed-1', $rows[1]['uuid']);
 		$this->assertSame([], $stub->saved);
@@ -105,7 +105,7 @@ final class InMemoryObjectServiceStubTest extends TestCase {
 		$this->assertSame(2, $stub->purgeExpiredObjectsRaw(register: 'shillinq', schema: 'traffic-event'));
 		$this->assertSame(
 			['stays-future', 'stays-never', 'stays-unparseable'],
-			array_column($stub->setSchema(schema: 'traffic-event')->findAll(), 'uuid')
+			array_column($stub->setSchema(schema: 'traffic-event')->findAllRows(), 'uuid')
 		);
 		$this->assertSame(0, $stub->purgeExpiredObjectsRaw(register: 'shillinq', schema: 'traffic-event'));
 		$this->assertCount(1, $stub->setSchema(schema: 'telemetry')->findAll());
