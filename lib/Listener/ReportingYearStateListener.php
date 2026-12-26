@@ -22,6 +22,7 @@ namespace OCA\Shillinq\Listener;
 
 use DateTimeImmutable;
 use OCA\Shillinq\Kernel\AppIdentity;
+use OCA\Shillinq\Service\SettingsService;
 use OCP\AppFramework\Http\Events\BeforeTemplateRenderedEvent;
 use OCP\AppFramework\Services\IInitialState;
 use OCP\EventDispatcher\Event;
@@ -41,13 +42,6 @@ use OCP\IAppConfig;
  * @spec openspec/changes/reporting-year-from-config/specs/iv3-export/spec.md
  */
 class ReportingYearStateListener implements IEventListener {
-
-	/**
-	 * The app setting that holds the reporting year.
-	 *
-	 * @var string
-	 */
-	public const SETTING = 'fiscalYear';
 
 	/**
 	 * Constructor.
@@ -89,7 +83,7 @@ class ReportingYearStateListener implements IEventListener {
 	 * @spec openspec/changes/reporting-year-from-config/specs/iv3-export/spec.md
 	 */
 	public function config(): array {
-		$year = trim($this->appConfig->getValueString(AppIdentity::APP_ID, self::SETTING, ''));
+		$year = trim($this->appConfig->getValueString(AppIdentity::APP_ID, SettingsService::FISCAL_YEAR_KEY, ''));
 		if (preg_match('/^\d{4}$/', $year) !== 1) {
 			$year = (new DateTimeImmutable())->format('Y');
 		}
