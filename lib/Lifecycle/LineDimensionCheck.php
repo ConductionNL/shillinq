@@ -32,6 +32,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Support\RegisterSlug;
 use OCP\IAppConfig;
 use OCP\IL10N;
+use OCA\Shillinq\Util\ObjectRows;
 
 /**
  * Checks the dimension codes on a posting's lines against the administration's active dimensions.
@@ -214,15 +215,7 @@ class LineDimensionCheck {
 	 * @return array<string,mixed>
 	 */
 	private function asArray(mixed $row): array {
-		if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
-			$row = $row->jsonSerialize();
-		}
-
-		if (is_array($row) === false) {
-			return [];
-		}
-
-		return $row;
+		return (ObjectRows::payload($row) ?? []);
 	}//end asArray()
 
 	/**

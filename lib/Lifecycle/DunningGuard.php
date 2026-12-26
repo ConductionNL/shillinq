@@ -160,20 +160,7 @@ class DunningGuard {
 				return false;
 			}
 
-			// REQ-CCD-002: an executed/locked run is immutable.
-			$state = (string)($run['state'] ?? 'draft');
-			if ($state === 'executed' || $state === 'locked') {
-				return false;
-			}
-
-			// REQ-CCD-006: B2C stage 3 must carry the 14-dagen-brief text.
-			if ($this->requiresFourteenDayLetter(run: $run) === true
-				&& $this->bodyContainsFourteenDayLetter(run: $run) === false
-			) {
-				return false;
-			}
-
-			return true;
+			return $this->isExecutable(run: $run);
 		} catch (\Throwable $e) {
 			$this->logger->error(
 				'DunningGuard: run execute check failed — denying transition (fail-closed)',
@@ -182,6 +169,26 @@ class DunningGuard {
 			return false;
 		}//end try
 	}//end canExecuteRun()
+
+	/**
+	 * Whether a resolved run may be executed.
+	 *
+	 * REQ-CCD-002: an executed/locked run is immutable. REQ-CCD-006: B2C
+	 * stage 3 must carry the 14-dagen-brief text.
+	 *
+	 * @param array<string,mixed> $run The run being transitioned.
+	 *
+	 * @return bool True when execution is allowed.
+	 */
+	private function isExecutable(array $run): bool {
+		$state = (string)($run['state'] ?? 'draft');
+		if ($state === 'executed' || $state === 'locked') {
+			return false;
+		}
+
+		return $this->requiresFourteenDayLetter(run: $run) === false
+			|| $this->bodyContainsFourteenDayLetter(run: $run) === true;
+	}//end isExecutable()
 
 	/**
 	 * Returns true iff a DunningPauseDispute may resolve.

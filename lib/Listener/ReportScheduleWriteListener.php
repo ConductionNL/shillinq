@@ -155,12 +155,8 @@ class ReportScheduleWriteListener implements IEventListener {
 	 * @return string|null
 	 */
 	private function refusal(array $after, ?array $before, string $owner, string $caller): ?string {
-		if ($before !== null && $owner !== $caller) {
-			foreach (self::OWNER_FIELDS as $field) {
-				if (json_encode($before[$field] ?? null) !== json_encode($after[$field] ?? null)) {
-					return self::MESSAGE_NOT_OWNER;
-				}
-			}
+		if ($before !== null && $owner !== $caller && $this->ownerFieldChanged(before: $before, after: $after) === true) {
+			return self::MESSAGE_NOT_OWNER;
 		}
 
 		$refused = $this->policy->refused(
@@ -174,4 +170,22 @@ class ReportScheduleWriteListener implements IEventListener {
 
 		return null;
 	}//end refusal()
+
+	/**
+	 * Whether any owner-only field differs between the stored and the new schedule.
+	 *
+	 * @param array<string, mixed> $before The stored schedule.
+	 * @param array<string, mixed> $after  The schedule as it would be saved.
+	 *
+	 * @return bool True when an owner-only field changed.
+	 */
+	private function ownerFieldChanged(array $before, array $after): bool {
+		foreach (self::OWNER_FIELDS as $field) {
+			if (json_encode($before[$field] ?? null) !== json_encode($after[$field] ?? null)) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end ownerFieldChanged()
 }//end class
