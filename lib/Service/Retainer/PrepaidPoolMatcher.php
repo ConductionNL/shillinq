@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/prepaid-hour-bundles/specs/retainer-billing-management/spec.md
+ * @spec openspec/specs/retainer-billing-management/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -30,7 +30,7 @@ namespace OCA\Shillinq\Service\Retainer;
 /**
  * Pure match of an entry against candidate pools.
  *
- * @spec openspec/changes/prepaid-hour-bundles/specs/retainer-billing-management/spec.md
+ * @spec openspec/specs/retainer-billing-management/spec.md
  */
 class PrepaidPoolMatcher {
 	/**
@@ -41,7 +41,7 @@ class PrepaidPoolMatcher {
 	 *
 	 * @return array{pool: array<string, mixed>|null, reason: string} The pool, or null with the reason.
 	 *
-	 * @spec openspec/changes/prepaid-hour-bundles/specs/retainer-billing-management/spec.md
+	 * @spec openspec/specs/retainer-billing-management/spec.md
 	 */
 	public function match(EntryChange $change, array $pools): array {
 		$open = array_values(array_filter($pools, fn (array $pool): bool => $this->isOpenPrepaid(pool: $pool)));
@@ -64,7 +64,7 @@ class PrepaidPoolMatcher {
 	 *
 	 * @return array<int, array{0: string, 1: string}> Pool field and key per rule.
 	 *
-	 * @spec openspec/changes/prepaid-hour-bundles/specs/retainer-billing-management/spec.md
+	 * @spec openspec/specs/retainer-billing-management/spec.md
 	 */
 	public function keys(EntryChange $change): array {
 		$keys = [];
