@@ -44,6 +44,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
+use OCA\Shillinq\Support\RegisterSlug;
 
 /**
  * The maintenance contract of the spec billed to three customers.
@@ -53,6 +54,7 @@ use RuntimeException;
 #[UsesClass(ObjectIdentifier::class)]
 #[UsesClass(PaymentTerm::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Shillinq\Support\Cents::class)]
+#[UsesClass(RegisterSlug::class)]
 class InvoiceBatchServiceTest extends TestCase {
 
 	/**

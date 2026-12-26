@@ -60,6 +60,7 @@ use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use OCA\Shillinq\Util\ObjectRows;
 
 /**
  * Settlement-time realised FX gain/loss posting (ADR-031 exception).
@@ -797,39 +798,8 @@ class RealisedFxSettlementService {
 	 * @return array<string,mixed> The object as an array (empty when unusable).
 	 */
 	private function asArray(mixed $row): array {
-		if (is_array($row) === true) {
-			return $row;
-		}
-
-		if (is_object($row) === true) {
-			return $this->objectAsArray(row: $row);
-		}
-
-		return [];
+		return (ObjectRows::payload($row) ?? []);
 	}//end asArray()
-
-	/**
-	 * An object row as an array, read through jsonSerialize() or getObject().
-	 *
-	 * @param object $row The object row.
-	 *
-	 * @return array<string,mixed> The array (empty when the object offers neither reader).
-	 */
-	private function objectAsArray(object $row): array {
-		foreach (['jsonSerialize', 'getObject'] as $reader) {
-			if (method_exists($row, $reader) === true) {
-				$out = $row->$reader();
-
-				if (is_array($out) === true) {
-					return $out;
-				}
-
-				return [];
-			}
-		}
-
-		return [];
-	}//end objectAsArray()
 
 	/**
 	 * Resolve the configured OpenRegister register slug, defaulting to 'shillinq'.

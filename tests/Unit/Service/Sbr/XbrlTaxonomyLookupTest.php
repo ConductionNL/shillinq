@@ -27,8 +27,11 @@ use OCA\Shillinq\Service\Sbr\XbrlTaxonomyLookup;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use OCA\Shillinq\Support\RegisterSlug;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 #[CoversClass(XbrlTaxonomyLookup::class)]
+#[UsesClass(RegisterSlug::class)]
 final class XbrlTaxonomyLookupTest extends TestCase {
 
 	private static function taxonomy(string $id, string $effective, ?string $expiry = null, array $entryPoints = ['kvk-jaarrekening'], string $status = 'active'): array {

@@ -36,7 +36,8 @@
       "parentAccountNumber": "1000",
       "administrationId": "template",
       "lifecycleState": "active",
-      "description": "Zakelijke betaalrekening."
+      "description": "Zakelijke betaalrekening.",
+      "postingRole": "bank"
     },
     {
       "accountNumber": "1100",
@@ -45,7 +46,8 @@
       "currency": "EUR",
       "administrationId": "template",
       "lifecycleState": "active",
-      "description": "Openstaande facturen bij opdrachtgevers."
+      "description": "Openstaande facturen bij opdrachtgevers.",
+      "postingRole": "receivables"
     },
     {
       "accountNumber": "1110",
@@ -74,7 +76,8 @@
       "parentAccountNumber": "1200",
       "administrationId": "template",
       "lifecycleState": "active",
-      "description": "Terugvorderbare BTW (hogere inkoop-BTW dan omzet-BTW)."
+      "description": "Terugvorderbare BTW (hogere inkoop-BTW dan omzet-BTW).",
+      "postingRole": "input-vat"
     },
     {
       "accountNumber": "1220",
@@ -151,7 +154,8 @@
       "currency": "EUR",
       "administrationId": "template",
       "lifecycleState": "active",
-      "description": "Openstaande facturen van leveranciers."
+      "description": "Openstaande facturen van leveranciers.",
+      "postingRole": "payables"
     },
     {
       "accountNumber": "2010",
@@ -180,7 +184,8 @@
       "parentAccountNumber": "2100",
       "administrationId": "template",
       "lifecycleState": "active",
-      "description": "Af te dragen BTW aan de Belastingdienst."
+      "description": "Af te dragen BTW aan de Belastingdienst.",
+      "postingRole": "output-vat"
     },
     {
       "accountNumber": "2120",
@@ -209,7 +214,8 @@
       "parentAccountNumber": "2200",
       "administrationId": "template",
       "lifecycleState": "active",
-      "description": "Ontvangen aanbetalingen van opdrachtgevers."
+      "description": "Ontvangen aanbetalingen van opdrachtgevers.",
+      "postingRole": "advances"
     },
     {
       "accountNumber": "3000",
@@ -249,6 +255,17 @@
       "administrationId": "template",
       "lifecycleState": "active",
       "description": "Opnamen ten behoeve van privégebruik (min-post op eigen vermogen)."
+    },
+    {
+      "accountNumber": "3040",
+      "name": "Herinvesteringsreserve",
+      "accountType": "equity",
+      "currency": "EUR",
+      "parentAccountNumber": "3000",
+      "administrationId": "template",
+      "lifecycleState": "active",
+      "description": "Fiscale herinvesteringsreserve voor de boekwinst op een verkocht bedrijfsmiddel, uiterlijk drie jaar na het jaar van vorming te besteden.",
+      "postingRole": "reinvestment-reserve"
     },
     {
       "accountNumber": "3900",
@@ -455,7 +472,8 @@
       "parentAccountNumber": "4700",
       "administrationId": "template",
       "lifecycleState": "active",
-      "description": "Maandelijkse bankkosten zakelijke betaalrekening."
+      "description": "Maandelijkse bankkosten zakelijke betaalrekening.",
+      "postingRole": "bank-fees"
     },
     {
       "accountNumber": "4800",
@@ -525,7 +543,8 @@
       "administrationId": "template",
       "lifecycleState": "active",
       "description": "Groepsrekening netto-omzet dienstverlening.",
-      "vatApplicable": true
+      "vatApplicable": true,
+      "postingRole": "revenue"
     },
     {
       "accountNumber": "8010",

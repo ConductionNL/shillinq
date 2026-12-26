@@ -271,7 +271,7 @@ class FixedAssetDisposalService implements FixedAssetDisposalServiceInterface {
 
 		$accounts = $this->accounts();
 		if ($run->toReserve === true) {
-			$accounts['gainAccountNumber'] = $this->reserves?->reserveAccount();
+			$accounts['gainAccountNumber'] = $this->reserves?->reserveAccount(administrationId: $run->administrationId);
 		}
 
 		return $this->emitter->emit(

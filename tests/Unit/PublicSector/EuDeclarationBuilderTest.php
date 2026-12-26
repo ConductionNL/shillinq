@@ -37,6 +37,7 @@ require_once __DIR__ . '/../Service/InMemoryObjectService.php';
  * @uses   \OCA\Shillinq\Support\RegisterSlug
  * @uses   \OCA\Shillinq\Util\ObjectIdentifier
  * @uses   \OCA\Shillinq\Support\Cents
+ * @uses   \OCA\Shillinq\Util\ObjectRows
  */
 final class EuDeclarationBuilderTest extends TestCase {
 
