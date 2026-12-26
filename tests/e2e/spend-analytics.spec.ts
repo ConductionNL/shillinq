@@ -67,7 +67,7 @@ const GL_BACKED = ['category', 'costCentre', 'period'] as const
 const GATE_SHUT_MESSAGE = 'Failed to compute spend analysis'
 
 /**
- * One successful envelope, in the shape `SpendAnalyticsService::shape()`
+ * One successful envelope, in the shape `SpendReportEngine::view()`
  * produces: `{ dimension, label, groups:[{key,amount}], total, backend }`.
  *
  * @param dimension The dimension key.

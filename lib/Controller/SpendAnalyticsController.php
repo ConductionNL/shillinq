@@ -53,7 +53,7 @@
  * pushes the caller's administration into all four filters.
  *
  * ⚠️ The three GL-backed views raise, and this endpoint returns 500, whenever
- * the backfill is not proven complete — see SpendAnalyticsService's class
+ * the backfill is not proven complete — see SpendReportEngine's class
  * docblock. That is deliberate and must not be softened into "just return what
  * the filter matches": a filter on a property some rows lack matches nothing
  * for those rows, and a silently-zeroed bookkeeping total is a wrong number
@@ -260,7 +260,7 @@ class SpendAnalyticsController extends Controller {
 	 * GL-backed views additionally refuse to run at all until the
 	 * `GLLine.administrationId` backfill is proven complete; that raise
 	 * surfaces through the caller's catch as an error status rather than as a
-	 * zero total. See SpendAnalyticsService's class docblock.
+	 * zero total. See SpendReportEngine's class docblock.
 	 *
 	 * @param string $dimension The validated dimension.
 	 * @param string $administrationId The administration the caller proved membership of.

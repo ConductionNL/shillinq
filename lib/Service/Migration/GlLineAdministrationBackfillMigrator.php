@@ -31,7 +31,7 @@
  * number in a bookkeeping total that looks exactly like a real one, which is
  * worse than an exposure that is at least visible to whoever looks. That is
  * why the ordering in this change is normative, not advisory, and why
- * `SpendAnalyticsService` refuses to serve those views at all until
+ * `SpendReportEngine` refuses to serve those views at all until
  * `BackfillGlLineAdministration` has proven the backfill complete.
  *
  * ## Resolving a line's administration
@@ -306,7 +306,7 @@ final class GlLineAdministrationBackfillMigrator implements GlLineAdministration
 	 *
 	 * THE COMPLETENESS CHECK the whole change turns on (REQ-GLS-003). It is a
 	 * TOTAL over every row handed to it, never a spot check or a sample: the
-	 * gate it feeds is what tells `SpendAnalyticsService` that switching the
+	 * gate it feeds is what tells `SpendReportEngine` that switching the
 	 * `administrationId` filter on will narrow the totals rather than empty
 	 * them, and a sampled "probably zero" is not evidence of that.
 	 *

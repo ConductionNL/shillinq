@@ -1,9 +1,9 @@
 <?php
 
 /**
- * Contract of SpendAnalyticsService
+ * Contract of SpendReportEngine
  *
- * The public surface of SpendAnalyticsService that other components call, so they depend
+ * The public surface of SpendReportEngine that other components call, so they depend
  * on this contract instead of the implementation.
  *
  * @category  Kernel
@@ -27,7 +27,7 @@ namespace OCA\Shillinq\Kernel\Contracts;
 use RuntimeException;
 
 /**
- * Contract of SpendAnalyticsService.
+ * Contract of SpendReportEngine.
  *
  * @category Kernel
  * @package  OCA\Shillinq\Kernel\Contracts

@@ -7,7 +7,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * Covers `glline-administration-scope` REQ-GLS-003 — the COMPLETENESS GATE that
- * decides whether `SpendAnalyticsService` may scope its category / cost-centre /
+ * decides whether `SpendReportEngine` may scope its category / cost-centre /
  * period aggregations on `GLLine.administrationId` at all.
  *
  * The step's whole value is that it is hostile to itself, so these tests are
@@ -474,7 +474,7 @@ final class BackfillGlLineAdministrationTest extends TestCase {
 	 *
 	 * The revocation arm is the one that matters most: an instance that was
 	 * proven complete yesterday and has since gained an unresolvable `GLLine`
-	 * must lose its proof today, or `SpendAnalyticsService` keeps filtering on a
+	 * must lose its proof today, or `SpendReportEngine` keeps filtering on a
 	 * property that row does not carry and quietly drops it from every total.
 	 *
 	 * The abort is also reported in its own words ("aborted … source data left
@@ -643,7 +643,7 @@ final class BackfillGlLineAdministrationTest extends TestCase {
 	 * BEHAVIOUR 5. A stale proof stored under an OLDER contract version is never
 	 * left standing.
 	 *
-	 * `SpendAnalyticsService` accepts the gate only on an exact match with
+	 * `SpendReportEngine` accepts the gate only on an exact match with
 	 * `GATE_CONTRACT_VERSION`, so bumping that constant is what invalidates
 	 * every deployment's stored proof when a new `GLLine` writer appears. That
 	 * only holds if this step never leaves the old value in place: here the run

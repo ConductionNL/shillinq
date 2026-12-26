@@ -30,7 +30,7 @@ namespace OCA\Shillinq\Tests\Unit\Controller;
 
 use OCA\Shillinq\Controller\SpendAnalyticsController;
 use OCA\Shillinq\Service\AdministrationContextService;
-use OCA\Shillinq\Service\SpendAnalyticsService;
+use OCA\Shillinq\Service\SpendReportEngine;
 use OCP\AppFramework\Http;
 use OCP\IL10N;
 use OCP\IRequest;
@@ -41,7 +41,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\Shillinq\Controller\SpendAnalyticsController
  *
  * @uses \OCA\Shillinq\Service\AdministrationContextService
- * @uses \OCA\Shillinq\Service\SpendAnalyticsService
+ * @uses \OCA\Shillinq\Service\SpendReportEngine
  */
 final class SpendAnalyticsControllerTest extends TestCase {
 	/**
@@ -79,7 +79,7 @@ final class SpendAnalyticsControllerTest extends TestCase {
 			}
 		);
 
-		$service = $this->createMock(SpendAnalyticsService::class);
+		$service = $this->createMock(SpendReportEngine::class);
 		if ($expectNoAggregation === true) {
 			// The refusal must happen BEFORE any aggregation is dispatched.
 			// Without the guard the controller reaches the data layer, and
@@ -268,7 +268,7 @@ final class SpendAnalyticsControllerTest extends TestCase {
 			}
 		);
 
-		$service = $this->createMock(SpendAnalyticsService::class);
+		$service = $this->createMock(SpendReportEngine::class);
 		$service->expects($this->once())
 			->method('spendBySupplier')
 			->with('ADM-042')
@@ -327,7 +327,7 @@ final class SpendAnalyticsControllerTest extends TestCase {
 			}
 		);
 
-		$service = $this->createMock(SpendAnalyticsService::class);
+		$service = $this->createMock(SpendReportEngine::class);
 		$service->expects($this->once())
 			->method($method)
 			->with('ADM-042')
@@ -377,7 +377,7 @@ final class SpendAnalyticsControllerTest extends TestCase {
 				return ($params[$key] ?? $default);
 			}
 		);
-		$service = $this->createMock(SpendAnalyticsService::class);
+		$service = $this->createMock(SpendReportEngine::class);
 		$service->method('spendBySupplier')->willReturn(['rows' => []]);
 		$service->method('spendByCategory')->willReturn(['rows' => []]);
 		$service->method('spendByCostCentre')->willReturn(['rows' => []]);

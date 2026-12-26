@@ -8,7 +8,7 @@
  *
  * Runs the `GLLine.administrationId` backfill (REQ-GLS-002) and — only if it
  * can then PROVE the result complete — opens the gate that lets
- * {@see \OCA\Shillinq\Service\SpendAnalyticsService} scope its category /
+ * {@see \OCA\Shillinq\Service\SpendReportEngine} scope its category /
  * cost-centre / period aggregations (REQ-GLS-003).
  *
  * ## Why a gate at all
