@@ -49,14 +49,14 @@ class LeaseAuditPackController extends Controller {
 	 *
 	 * @param IRequest                     $request  The request object.
 	 * @param LeaseAuditPackExporter       $exporter Builds the pack and records the export.
-	 * @param AdministrationContextService $context  The caller's administrations.
 	 * @param LoggerInterface              $logger   Logger (no stack traces to client).
+	 * @param AdministrationContextService $context  The caller's administrations.
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly LeaseAuditPackExporter $exporter,
-		private readonly AdministrationContextService $context,
 		private readonly LoggerInterface $logger,
+		private readonly AdministrationContextService $context,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
