@@ -280,7 +280,8 @@
       "currency": "EUR",
       "administrationId": "template",
       "lifecycleState": "active",
-      "description": "Groepsrekening kortlopende vorderingen."
+      "description": "Groepsrekening kortlopende vorderingen.",
+      "postingRole": "receivables"
     },
     {
       "accountNumber": "1110",
@@ -632,7 +633,8 @@
       "currency": "EUR",
       "administrationId": "template",
       "lifecycleState": "active",
-      "description": "Groepsrekening kortlopende crediteuren."
+      "description": "Groepsrekening kortlopende crediteuren.",
+      "postingRole": "payables"
     },
     {
       "accountNumber": "5110",

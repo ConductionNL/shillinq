@@ -45,7 +45,8 @@
       "currency": "EUR",
       "administrationId": "template",
       "lifecycleState": "active",
-      "description": "Openstaande facturen bij opdrachtgevers."
+      "description": "Openstaande facturen bij opdrachtgevers.",
+      "postingRole": "receivables"
     },
     {
       "accountNumber": "1110",
@@ -74,7 +75,8 @@
       "parentAccountNumber": "1200",
       "administrationId": "template",
       "lifecycleState": "active",
-      "description": "Terugvorderbare BTW (hogere inkoop-BTW dan omzet-BTW)."
+      "description": "Terugvorderbare BTW (hogere inkoop-BTW dan omzet-BTW).",
+      "postingRole": "input-vat"
     },
     {
       "accountNumber": "1220",
@@ -151,7 +153,8 @@
       "currency": "EUR",
       "administrationId": "template",
       "lifecycleState": "active",
-      "description": "Openstaande facturen van leveranciers."
+      "description": "Openstaande facturen van leveranciers.",
+      "postingRole": "payables"
     },
     {
       "accountNumber": "2010",
@@ -180,7 +183,8 @@
       "parentAccountNumber": "2100",
       "administrationId": "template",
       "lifecycleState": "active",
-      "description": "Af te dragen BTW aan de Belastingdienst."
+      "description": "Af te dragen BTW aan de Belastingdienst.",
+      "postingRole": "output-vat"
     },
     {
       "accountNumber": "2120",
@@ -209,7 +213,8 @@
       "parentAccountNumber": "2200",
       "administrationId": "template",
       "lifecycleState": "active",
-      "description": "Ontvangen aanbetalingen van opdrachtgevers."
+      "description": "Ontvangen aanbetalingen van opdrachtgevers.",
+      "postingRole": "advances"
     },
     {
       "accountNumber": "3000",
@@ -525,7 +530,8 @@
       "administrationId": "template",
       "lifecycleState": "active",
       "description": "Groepsrekening netto-omzet dienstverlening.",
-      "vatApplicable": true
+      "vatApplicable": true,
+      "postingRole": "revenue"
     },
     {
       "accountNumber": "8010",

@@ -86,3 +86,13 @@ Finding (23 Dec 2026): a confirmed invoice match settles the invoices (`InvoiceS
 - **Idempotent per match.** The source reference is `ReconciliationMatch:<id>`, the same way the other posting sources work.
 - **Behind a declaration.** A lifecycle action on the match's `confirm` transition posts only with `booking: journal`; without it nothing is posted, as today. Switching it on changes the bank and control balances. An administration that booked its payments by hand as memorials would then count them twice. So the switch comes with a read-only check that lists hand-booked payment memorials in open periods.
 - **A posting refusal does not undo the settlement.** A bank account or control account without a ledger refuses the posting by name. The match stays confirmed and the refusal is recorded on the match as a finding, so a settlement never waits on the books.
+
+### D8e. A role account comes from the administration's own chart
+
+Finding (26 Dec 2026, shillinq#4399): the role accounts an automatic posting uses (receivables, revenue, output VAT, input VAT, payables, advances) were app configuration with RGS 3.5 MKB defaults. One installation therefore shared them across all its administrations, and the ZZP chart has no 1230 or 2310 and the BBV chart no 8000, so a ZZP or public-sector administration's posting named an account its own chart lacks and the booking journal refused it.
+
+- **The chart marks its role accounts.** `Account.postingRole` names the role an account plays. Each shipped chart seed sets it (MKB 1230 input VAT, ZZP 1210, and so on), the seed copies it into the administration, and an office template carries it like `controlAccountFor`.
+- **Resolved per administration.** `ChartRoleAccounts` reads the posting administration's accounts once per request and takes the account marked with the role; two marks for one role resolve to the lowest number.
+- **App configuration overrides.** A configured account, when set, still wins for every administration of the installation, as before.
+- **A missing role is refused by name.** An administration whose chart marks roles but has none for the one a posting needs is refused, naming the role and the administration. The BBV chart marks only receivables (1100) and payables (5100); it has no revenue, VAT or advances account to mark.
+- **Older administrations keep the MKB default.** An administration whose accounts carry no mark at all was seeded before this change and keeps the default it used until now. A repair step that marks those accounts follows with the payout and reinvestment-reserve slice.

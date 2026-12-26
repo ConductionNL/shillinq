@@ -35,6 +35,28 @@
 						"nullable": true,
 						"title": "Guidance",
 						"description": "When to use this account; shown to the bookkeeper on every booking line."
+					},
+					"postingRole": {
+						"type": "string",
+						"nullable": true,
+						"enum": [
+							"receivables",
+							"revenue",
+							"output-vat",
+							"input-vat",
+							"payables",
+							"advances"
+						],
+						"x-enum-labels": {
+							"receivables": "Receivables",
+							"revenue": "Revenue",
+							"output-vat": "Output VAT",
+							"input-vat": "Input VAT",
+							"payables": "Payables",
+							"advances": "Advances received"
+						},
+						"title": "Posting role",
+						"description": "The role this account plays in the automatic postings of its administration, such as the receivables account a sales invoice debits or the input VAT account of a purchase invoice. The chart seed sets it; the app configuration can override a role for the whole installation."
 					}
 				}
 			},

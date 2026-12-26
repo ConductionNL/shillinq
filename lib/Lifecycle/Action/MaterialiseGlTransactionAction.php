@@ -86,6 +86,7 @@ use OCA\Shillinq\Kernel\Contracts\MaterialiseGlTransactionActionInterface;
 use OCA\Shillinq\Lifecycle\PostingStamps;
 use OCA\Shillinq\Service\ExpenseAccountResolver;
 use OCA\Shillinq\Service\Ledger\Booking\JournalPostings;
+use OCA\Shillinq\Service\Ledger\ChartRoleAccounts;
 use OCA\Shillinq\Service\Ledger\DeductibleShareSplitter;
 use OCA\Shillinq\Service\Treasury\FxAtBookingResolver;
 use OCA\Shillinq\Service\Vat\VatLineStamper;
@@ -156,6 +157,28 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 	];
 
 	/**
+	 * The posting role each account key stands for, resolved per administration
+	 * by ChartRoleAccounts (task 8.6c3).
+	 *
+	 * @var array<string, string>
+	 */
+	private const ROLE_OF_KEY = [
+		self::CFG_AR_CONTROL_ACCOUNT => 'receivables',
+		self::CFG_REVENUE_ACCOUNT => 'revenue',
+		self::CFG_OUTPUT_VAT_ACCOUNT => 'output-vat',
+		self::CFG_AP_CONTROL_ACCOUNT => 'payables',
+		self::CFG_INPUT_VAT_ACCOUNT => 'input-vat',
+		self::CFG_ADVANCES_ACCOUNT => 'advances',
+	];
+
+	/**
+	 * The administration of the document being posted, whose chart supplies the role accounts.
+	 *
+	 * @var string
+	 */
+	private string $roleAdministration = '';
+
+	/**
 	 * The other side of a posting line.
 	 *
 	 * @var array<string, string>
@@ -211,6 +234,7 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 	 * @param IUserSession|null $userSession The posting user, for the audit trail; none outside a session.
 	 * @param FxAtBookingResolver|null $fxResolver The booking-date rate lookup; built on first use when not injected.
 	 * @param ExpenseAccountResolver|null $expenseAccounts The account of each expense claim line; an expense claim is refused without it.
+	 * @param ChartRoleAccounts|null $roleAccounts The role accounts of the posting administration's chart; without it the MKB defaults apply.
 	 */
 	public function __construct(
 		private readonly ObjectServiceInterface $objectService,
@@ -219,6 +243,7 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 		private readonly ?IUserSession $userSession = null,
 		private ?FxAtBookingResolver $fxResolver = null,
 		private readonly ?ExpenseAccountResolver $expenseAccounts = null,
+		private readonly ?ChartRoleAccounts $roleAccounts = null,
 	) {
 	}//end __construct()
 
@@ -307,6 +332,7 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 			);
 		}
 
+		$this->roleAdministration = (string)($objectData['administrationId'] ?? '');
 		$posting = $this->declaredPosting(
 			source: $objectData,
 			declared: ['schema' => $sourceSchema, 'sourceId' => $sourceId, 'booking' => ($parameters['booking'] ?? '')]
@@ -570,7 +596,7 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 	 * @spec openspec/changes/ledger-booking-types/tasks.md#task-8
 	 */
 	private function getJournalPostings(string $booking): JournalPostings {
-		$accounts = array_map(fn (string $key): string => $this->account(key: $key), self::JOURNAL_ROLE_ACCOUNTS);
+		$accounts = array_map(fn (string $key): string => $this->journalAccount(key: $key), self::JOURNAL_ROLE_ACCOUNTS);
 
 		$context  = ['register' => $this->register(), 'accounts' => $accounts, 'booking' => $booking];
 
@@ -1267,11 +1293,14 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 	}//end cents()
 
 	/**
-	 * A configured account number, falling back to the RGS 3.5 MKB default.
+	 * A role account: the app-config override, else the posting administration's
+	 * own account for the role, else the RGS 3.5 MKB default (task 8.6c3).
 	 *
 	 * @param string $key The app-config key.
 	 *
 	 * @return string
+	 *
+	 * @throws RuntimeException When the administration's chart has no account for the role.
 	 */
 	private function account(string $key): string {
 		$configured = trim($this->appConfig->getValueString(AppIdentity::APP_ID, $key, ''));
@@ -1279,8 +1308,32 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 			return $configured;
 		}
 
-		return self::DEFAULT_ACCOUNTS[$key];
+		if ($this->roleAccounts === null) {
+			return self::DEFAULT_ACCOUNTS[$key];
+		}
+
+		return $this->roleAccounts->accountFor(
+			role: self::ROLE_OF_KEY[$key],
+			administrationId: $this->roleAdministration,
+			default: self::DEFAULT_ACCOUNTS[$key]
+		);
 	}//end account()
+
+	/**
+	 * A role account for the booking journal, '' when the administration's chart has none:
+	 * the journal reads every role up front and refuses only a posting that uses a missing one.
+	 *
+	 * @param string $key The app-config key.
+	 *
+	 * @return string
+	 */
+	private function journalAccount(string $key): string {
+		try {
+			return $this->account(key: $key);
+		} catch (RuntimeException) {
+			return '';
+		}
+	}//end journalAccount()
 
 	/**
 	 * The posting user id, `system` outside a session.
