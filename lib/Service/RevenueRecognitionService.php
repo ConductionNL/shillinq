@@ -42,7 +42,10 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Service;
 
+use DateTimeImmutable;
 use OCA\Shillinq\Kernel\Contracts\RevenueRecognitionServiceInterface;
+use OCA\Shillinq\Service\Revenue\RevenueCutoff;
+use OCA\Shillinq\Service\Revenue\RevenueCutoffBooking;
 use OCA\Shillinq\Support\RegisterSlug;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
@@ -82,11 +85,14 @@ class RevenueRecognitionService implements RevenueRecognitionServiceInterface {
 	 * @param ContainerInterface $container DI container — OR's ObjectService is fetched lazily.
 	 * @param IAppConfig $appConfig App config for the register slug.
 	 * @param LoggerInterface $logger Logger for fail-closed diagnostics.
+	 * @param RevenueCutoffBooking|null $cutoffBooking Posts the period's recognition for the soft close;
+	 *                                                 without it the cut-off is reported as not posted.
 	 */
 	public function __construct(
 		private readonly ContainerInterface $container,
 		private readonly IAppConfig $appConfig,
 		private readonly LoggerInterface $logger,
+		private readonly ?RevenueCutoffBooking $cutoffBooking = null,
 	) {
 	}//end __construct()
 
@@ -123,6 +129,62 @@ class RevenueRecognitionService implements RevenueRecognitionServiceInterface {
 			'lineCount' => $run->lineCount,
 		];
 	}//end computeRecurring()
+
+	/**
+	 * Post one administration's recognised recurring revenue of a yyyy-mm period (the soft close's revenue cut-off).
+	 *
+	 * Debits accrued revenue and credits revenue with the period's recognised RECURRING revenue,
+	 * once: a rerun posts nothing when the period already carries that amount, and reverses and
+	 * reposts it when the amount changed (REQ-IFRS15-007).
+	 *
+	 * @param string $administrationId The administration.
+	 * @param string $periodId         The yyyy-mm period.
+	 *
+	 * @return array{posted:int, skipped:string} The entries posted, and the reason nothing could be posted
+	 *                                           ('' when the cut-off ran).
+	 *
+	 * @spec openspec/changes/revenue-cutoff-posting/specs/bookkeeping-ifrs15-revenue/spec.md#requirement-the-soft-close-posts-the-periods-recognised-revenue-once
+	 */
+	public function postCutoff(string $administrationId, string $periodId): array {
+		$reason = $this->cutoffBlocker(periodId: $periodId);
+		if ($reason !== '' || $this->cutoffBooking === null) {
+			return ['posted' => 0, 'skipped' => $reason];
+		}
+
+		$first  = new DateTimeImmutable($periodId . '-01');
+		$result = $this->computeRecurring(administrationId: $administrationId, from: $first->format('Y-m-d'), to: $first->format('Y-m-t'));
+		$cutoff = new RevenueCutoff(
+			administrationId: $administrationId,
+			periodId: $periodId,
+			entryDate: $first->format('Y-m-t'),
+			cents: $this->toCents(amount: $result['recognized'])
+		);
+
+		return ['posted' => $this->cutoffBooking->post(cutoff: $cutoff), 'skipped' => ''];
+	}//end postCutoff()
+
+	/**
+	 * Why the period's cut-off cannot be posted, or '' when it can.
+	 *
+	 * @param string $periodId The period.
+	 *
+	 * @return string
+	 */
+	private function cutoffBlocker(string $periodId): string {
+		if ($this->cutoffBooking === null) {
+			return 'no revenue cut-off booking';
+		}
+
+		if ($this->cutoffBooking->accountsConfigured() === false) {
+			return 'no accrued-revenue and revenue accounts configured for the revenue cut-off';
+		}
+
+		if (preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $periodId) !== 1) {
+			return 'the period is not a yyyy-mm month';
+		}
+
+		return '';
+	}//end cutoffBlocker()
 
 	/**
 	 * Fold one line into the run: take its order's currency, resolve its term

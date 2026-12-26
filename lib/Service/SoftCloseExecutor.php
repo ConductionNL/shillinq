@@ -201,7 +201,7 @@ class SoftCloseExecutor implements SoftCloseExecutorInterface {
 			'accruals' => fn (array $report): array => $this->accrualStep(run: $run, report: $report),
 			'deferral-releases' => fn (array $report): array => $this->deferralStep(run: $run, report: $report),
 			'fx-revaluation' => fn (array $report): array => $this->fxRevaluationStep(run: $run, report: $report),
-			'revenue-cutoff' => fn (array $report): array => $this->revenueCutoffStep(report: $report),
+			'revenue-cutoff' => fn (array $report): array => $this->revenueCutoffStep(run: $run, report: $report),
 			'lease-postings' => fn (array $report): array => $this->leaseStep(report: $report),
 			'intercompany-matching' => fn (array $report): array => $this->intercompanyStep(run: $run, report: $report),
 			'trial-balance' => fn (array $report): array => $this->trialBalanceStep(run: $run, report: $report),
@@ -268,19 +268,28 @@ class SoftCloseExecutor implements SoftCloseExecutorInterface {
 	}//end fxRevaluationStep()
 
 	/**
-	 * Step 3: delegate to IFRS 15 for revenue cut-off.
+	 * Step 3: post the period's recognised revenue through the IFRS 15 recognition service.
 	 *
+	 * @param SoftCloseRun $run The run.
 	 * @param array<string,mixed> $report The report so far.
 	 *
 	 * @return array<string,mixed>
+	 *
+	 * @spec openspec/changes/revenue-cutoff-posting/specs/bookkeeping-continuous-close/spec.md#requirement-the-revenue-cut-off-step-posts-through-the-recognition-service
 	 */
-	private function revenueCutoffStep(array $report): array {
-		$reason = 'no revenue recognition service';
-		if ($this->container->has(RevenueRecognitionService::class) === true) {
-			$reason = 'the revenue recognition service only computes recognition and has no cut-off posting method';
+	private function revenueCutoffStep(SoftCloseRun $run, array $report): array {
+		if ($this->container->has(RevenueRecognitionService::class) === false) {
+			return $this->skipped(report: $report, skip: ['step' => 'revenue-cutoff', 'reason' => 'no revenue recognition service']);
 		}
 
-		return $this->skipped(report: $report, skip: ['step' => 'revenue-cutoff', 'reason' => $reason]);
+		$result = $this->container->get(RevenueRecognitionService::class)->postCutoff(administrationId: $run->administrationId, periodId: $run->periodId);
+		if ($result['skipped'] !== '') {
+			return $this->skipped(report: $report, skip: ['step' => 'revenue-cutoff', 'reason' => $result['skipped']]);
+		}
+
+		$report['revenuePostings'] = $result['posted'];
+		$report['postingCount']   += $report['revenuePostings'];
+		return $report;
 	}//end revenueCutoffStep()
 
 	/**
