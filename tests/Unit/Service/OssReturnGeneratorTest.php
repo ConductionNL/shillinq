@@ -200,7 +200,7 @@ class OssReturnGeneratorTest extends TestCase {
 		$appConfig->method('getValueString')->willReturn('shillinq');
 		$objectService = $this->createMock(ObjectServiceInterface::class);
 		$objectService->expects(self::once())->method('setRegister')->with('shillinq')->willReturnSelf();
-		$objectService->expects(self::once())->method('setSchema')->with('Invoice')->willReturnSelf();
+		$objectService->expects(self::once())->method('setSchema')->with('ARInvoice')->willReturnSelf();
 		$inPeriod = $this->doc('DE', 100.0, 19.0, 19.0);
 		$inPeriod['ossContext']['ossReportingPeriod'] = '2026-Q2';
 		$otherPeriod = $this->doc('FR', 50.0, 10.0, 20.0);

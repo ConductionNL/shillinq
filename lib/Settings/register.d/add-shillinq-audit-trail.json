@@ -392,18 +392,6 @@
 					"description": "OR's audit-trail-immutable captures every create / update / lifecycle / delete event on IntercompanyJournalEntry with actor, timestamp, action, before/after snapshot, and hash chain per ADR-022 +.AT-002. Retention is governed by OR (no shillinq cleanup job)."
 				}
 			},
-			"Invoice": {
-				"x-openregister-audit-trail": {
-					"enabled": true,
-					"description": "OR's audit-trail-immutable captures every create / update / lifecycle / delete event on Invoice with actor, timestamp, action, before/after snapshot, and hash chain per ADR-022 +.AT-002. Retention is governed by OR (no shillinq cleanup job)."
-				}
-			},
-			"InvoiceLine": {
-				"x-openregister-audit-trail": {
-					"enabled": true,
-					"description": "OR's audit-trail-immutable captures every create / update / lifecycle / delete event on InvoiceLine with actor, timestamp, action, before/after snapshot, and hash chain per ADR-022 +.AT-002. Retention is governed by OR (no shillinq cleanup job)."
-				}
-			},
 			"IroRecord": {
 				"x-openregister-audit-trail": {
 					"enabled": true,

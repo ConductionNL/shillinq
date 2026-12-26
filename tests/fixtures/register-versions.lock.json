@@ -344,15 +344,19 @@
         {
             "appVersion": "0.6.0-beta.9",
             "versionsSha256": "2ef19615881fedcbb6f9d37d4823df7e0f27d79c43b8f4723ab89da42b78c5d7"
+        },
+        {
+            "appVersion": "0.6.0-beta.10",
+            "versionsSha256": "9612fc4c3e279fcb306d5e71701a770b7dbc57c0e913a35aa4b76eecf56fa921"
         }
     ],
     "versions": {
         "info": "0.1.0-zzp-cashflow-13wk",
-        "register:shillinq": "0.7.1",
+        "register:shillinq": "0.7.2",
         "schema:ACMReport": "0.1.0",
         "schema:APInvoice": "0.1.0",
         "schema:APTransaction": "0.4.0",
-        "schema:ARInvoice": "0.21.0",
+        "schema:ARInvoice": "0.22.0",
         "schema:Aansluiting": "0.1.0",
         "schema:AansluitingResult": "0.1.0",
         "schema:Account": "0.5.0",
@@ -633,10 +637,8 @@
         "schema:InvesteringsAftrek": "0.1.0",
         "schema:InvesteringsaftrekClaim": "0.2.0",
         "schema:InvestmentAsset": "0.2.0",
-        "schema:Invoice": "0.1.0",
         "schema:InvoiceBatch": "0.1.0",
         "schema:InvoiceLayout": "0.1.0",
-        "schema:InvoiceLine": "0.1.0",
         "schema:InvoiceNumberSequence": "0.1.0",
         "schema:IossImport": "0.1.0",
         "schema:IroRecord": "0.1.0",

@@ -223,7 +223,7 @@ class OssReturnGenerator implements OssReturnGeneratorInterface {
 
 		$invoices = ObjectRows::all(rows: $this->objectService
 			->setRegister($register)
-			->setSchema('Invoice')
+			->setSchema('ARInvoice')
 			->findAll(['filters' => ['administrationId' => $administrationId]]));
 
 		$documents = [];

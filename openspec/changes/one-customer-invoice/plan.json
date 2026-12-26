@@ -1,0 +1,17 @@
+{
+  "change": "one-customer-invoice",
+  "project": "shillinq",
+  "repo": "ConductionNL/shillinq",
+  "created": "2026-12-26",
+  "tracking_issue": 4323,
+  "feature_branch": "feature/4323/one-customer-invoice",
+  "tasks": [
+    {"id": 1, "title": "Write the OpenSpec change", "status": "done"},
+    {"id": 2, "title": "Add the missing properties to ARInvoice", "status": "done"},
+    {"id": 3, "title": "Remove Invoice and InvoiceLine from the register; versions; seeds", "status": "done"},
+    {"id": 4, "title": "Port the PHP that reads the old slug", "status": "pending"},
+    {"id": 5, "title": "Repair step carrying existing objects onto ARInvoice", "status": "pending"},
+    {"id": 6, "title": "Living spec text and archive", "status": "pending"},
+    {"id": 7, "title": "Diff check and touched tests", "status": "pending"}
+  ]
+}

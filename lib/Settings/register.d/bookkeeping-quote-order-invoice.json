@@ -827,377 +827,6 @@
           "description": "Every create, update and delete of a Delivery is written to OpenRegister's immutable audit trail with actor and timestamp."
         }
       },
-      "Invoice": {
-        "slug": "Invoice",
-        "icon": "ReceiptTextOutline",
-        "version": "0.1.0",
-        "title": "Invoice",
-        "description": "Factuur: a sales invoice with Dutch sequential numbering, BTW, and Peppol BIS 3.0 / UBL 2.1 dispatch (design D4/D5/D11). Schema:Invoice per ADR-011. No deletion (Belastingdienst). Reverse with a CreditNote only.",
-        "x-schema-org": "schema:Invoice",
-        "x-spec": "openspec/changes/bookkeeping-quote-order-invoice/specs/bookkeeping-quote-order-invoice/spec.md",
-        "type": "object",
-        "configuration": {
-          "objectNameField": "invoiceNumber",
-          "linkedTypes": [
-            "mail"
-          ],
-          "mailObjectTemplate": {
-            "administrationId": "adm-1",
-            "invoiceId": "eml-{{messageId}}",
-            "invoiceNumber": "EML-{{messageId}}",
-            "customerId": "{{sender}}",
-            "customerReference": "{{senderName}}",
-            "invoiceDate": "{{date}}",
-            "dueDate": "{{date30}}",
-            "sourceDocumentUri": "urn:nextcloud:mail:{{mailRef}}",
-            "netAmount": 0,
-            "vatAmount": 0,
-            "grossAmount": 0,
-            "currency": "EUR",
-            "state": "issued",
-            "status": "draft"
-          }
-        },
-        "required": [
-          "invoiceNumber",
-          "customerReference"
-        ],
-        "properties": {
-          "invoiceNumber": {
-            "type": "string",
-            "description": "Dutch sequential invoice number (no gaps; Belastingdienst).",
-            "title": "Invoice Number"
-          },
-          "customerReference": {
-            "type": "string",
-            "description": "FK (slug/uuid) to the customer (Nextcloud contact / AR customer master).",
-            "title": "Customer Reference"
-          },
-          "invoiceDate": {
-            "type": "string",
-            "format": "date",
-            "description": "Invoice issue date.",
-            "nullable": true,
-            "title": "Invoice Date"
-          },
-          "dueDate": {
-            "type": "string",
-            "format": "date",
-            "description": "Payment due date (per payment terms).",
-            "nullable": true,
-            "title": "Due Date"
-          },
-          "currency": {
-            "type": "string",
-            "description": "ISO 4217 currency code.",
-            "default": "EUR",
-            "title": "Currency"
-          },
-          "paymentTerms": {
-            "type": "string",
-            "description": "Payment terms (net30, net45, ...).",
-            "nullable": true,
-            "title": "Payment Terms"
-          },
-          "invoiceType": {
-            "type": "string",
-            "enum": [
-              "delivery-based",
-              "advance",
-              "consolidated"
-            ],
-            "description": "Invoice triggering mode (design D4).",
-            "default": "delivery-based",
-            "title": "Invoice Type"
-          },
-          "sourceOrderReferences": {
-            "type": "array",
-            "description": "FK list (slug/uuid) to source SalesOrders.",
-            "items": {
-              "type": "string"
-            },
-            "title": "Source Order References"
-          },
-          "sourceDeliveryReferences": {
-            "type": "array",
-            "description": "FK list (slug/uuid) to source Deliveries.",
-            "items": {
-              "type": "string"
-            },
-            "title": "Source Delivery References"
-          },
-          "grossAmount": {
-            "type": "number",
-            "description": "Gross (incl. BTW) invoice total.",
-            "nullable": true,
-            "title": "Gross Amount"
-          },
-          "netAmount": {
-            "type": "number",
-            "description": "Net (excl. BTW) invoice total.",
-            "nullable": true,
-            "title": "Net Amount"
-          },
-          "vatAmount": {
-            "type": "number",
-            "description": "Total BTW amount.",
-            "nullable": true,
-            "title": "VAT Amount"
-          },
-          "vatLegend": {
-            "type": "string",
-            "description": "BTW legend (e.g. reverse-charge / btw verlegd, intracommunautaire levering Article 196).",
-            "nullable": true,
-            "title": "BTW Legend"
-          },
-          "viesValidated": {
-            "type": "boolean",
-            "description": "Whether the customer EU VAT number was VIES-validated for reverse-charge.",
-            "nullable": true,
-            "title": "Vies Validated"
-          },
-          "glTransactionReference": {
-            "type": "string",
-            "description": "FK (slug/uuid) to the materialised GL posting (bookkeeping-general-ledger).",
-            "nullable": true,
-            "title": "GL Transaction Reference"
-          },
-          "arOpenItemReference": {
-            "type": "string",
-            "description": "FK (slug/uuid) to the AR open item (bookkeeping-accounts-receivable-core).",
-            "nullable": true,
-            "title": "AR Open Item Reference"
-          },
-          "peppolMessageId": {
-            "type": "string",
-            "description": "Peppol message id returned by the access point on dispatch.",
-            "nullable": true,
-            "title": "Peppol Message ID"
-          },
-          "ublXmlReference": {
-            "type": "string",
-            "description": "FK URI to the generated UBL 2.1 / Peppol BIS 3.0 XML.",
-            "nullable": true,
-            "title": "Ubl XML Reference"
-          },
-          "documentReference": {
-            "type": "string",
-            "description": "FK URI to the docudesk-generated invoice PDF.",
-            "nullable": true,
-            "title": "Document Reference"
-          },
-          "administrationId": {
-            "type": "string",
-            "description": "FK (slug/uuid) to the owning administration.",
-            "nullable": true,
-            "title": "Administration ID"
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "draft",
-              "sent",
-              "partially-paid",
-              "paid",
-              "overdue",
-              "cancelled",
-              "credited"
-            ],
-            "description": "Invoice lifecycle state.",
-            "default": "draft",
-            "title": "Status"
-          }
-        },
-        "x-openregister-lifecycle": {
-          "field": "status",
-          "initialState": "draft",
-          "states": {
-            "draft": {
-              "label": "Draft",
-              "description": "Invoice prepared; awaiting operator review."
-            },
-            "sent": {
-              "label": "Sent",
-              "description": "Issued: GL posting materialised, AR open item created, dispatched (optionally via Peppol)."
-            },
-            "partially-paid": {
-              "label": "Partially paid",
-              "description": "Part of the balance settled."
-            },
-            "paid": {
-              "label": "Paid",
-              "description": "Fully settled."
-            },
-            "overdue": {
-              "label": "Overdue",
-              "description": "Past due date, unpaid."
-            },
-            "cancelled": {
-              "label": "Cancelled",
-              "description": "Draft invoice cancelled before issue."
-            },
-            "credited": {
-              "label": "Credited",
-              "description": "Reversed by a credit note."
-            }
-          },
-          "transitions": {
-            "issue": {
-              "from": "draft",
-              "to": "sent",
-              "label": "Issue invoice",
-              "description": "Issue: materialise the GL posting (debit AR, credit revenue, credit BTW; advance -> deferred revenue), create the AR open item, validate BTW (VIES if intracommunautair), generate UBL, and dispatch (Peppol if the customer has a Peppol id). Blocked unless the invoice has at least one line, a sequential number, and a balanced net/vat/gross total.",
-              "requires": "OCA\\Shillinq\\Lifecycle\\QuoteOrderInvoiceGuard::canIssueInvoice"
-            },
-            "cancel": {
-              "from": "draft",
-              "to": "cancelled",
-              "label": "Cancel draft",
-              "description": "Cancel a draft invoice before issue (issued invoices are never deleted: Belastingdienst)."
-            },
-            "registerPartialPayment": {
-              "from": "sent",
-              "to": "partially-paid",
-              "label": "Register partial payment",
-              "description": "A partial payment was received."
-            },
-            "registerPayment": {
-              "from": "sent",
-              "to": "paid",
-              "label": "Register payment",
-              "description": "Full payment received."
-            },
-            "settleRemainder": {
-              "from": "partially-paid",
-              "to": "paid",
-              "label": "Settle remainder",
-              "description": "Remaining balance settled."
-            },
-            "markOverdue": {
-              "from": "sent",
-              "to": "overdue",
-              "label": "Mark overdue",
-              "description": "Due date passed without full payment (drives AR ageing / credit holds)."
-            },
-            "credit": {
-              "from": "sent",
-              "to": "credited",
-              "label": "Credit invoice",
-              "description": "Reverse via a credit note (design D10)."
-            }
-          }
-        }
-      },
-      "InvoiceLine": {
-        "slug": "InvoiceLine",
-        "icon": "FormatListChecks",
-        "version": "0.1.0",
-        "title": "Invoice Line",
-        "description": "A line on an Invoice. FK to Invoice.",
-        "x-spec": "openspec/changes/bookkeeping-quote-order-invoice/specs/bookkeeping-quote-order-invoice/spec.md",
-        "type": "object",
-        "required": [
-          "invoice"
-        ],
-        "properties": {
-          "invoice": {
-            "type": "string",
-            "description": "FK (slug/uuid) to the owning Invoice.",
-            "title": "Invoice"
-          },
-          "lineNumber": {
-            "type": "integer",
-            "description": "Ordinal line number.",
-            "nullable": true,
-            "title": "Line Number"
-          },
-          "productReference": {
-            "type": "string",
-            "description": "FK (slug/uuid) to the Product.",
-            "nullable": true,
-            "title": "Product Reference"
-          },
-          "description": {
-            "type": "string",
-            "description": "Line description.",
-            "nullable": true,
-            "title": "Description"
-          },
-          "quantity": {
-            "type": "number",
-            "description": "Quantity invoiced.",
-            "default": 0,
-            "title": "Quantity"
-          },
-          "unitPrice": {
-            "type": "number",
-            "description": "Unit price (carried from the order line).",
-            "default": 0,
-            "title": "Unit Price"
-          },
-          "discountApplied": {
-            "type": "number",
-            "description": "Discount applied (percentage, 0-100).",
-            "default": 0,
-            "title": "Discount Applied"
-          },
-          "vatRate": {
-            "type": "number",
-            "description": "BTW rate (0 / 9 / 21).",
-            "default": 21,
-            "title": "BTW Rate"
-          },
-          "serviceCategory": {
-            "type": "string",
-            "enum": [
-              "product",
-              "service",
-              "exempt"
-            ],
-            "default": "product",
-            "description": "Whether the line sells a product, a service or something exempt. It decides which VAT rates the line may carry: product and service 0, 9 or 21, exempt only 0.",
-            "title": "Service Category"
-          },
-          "glAccount": {
-            "type": "string",
-            "description": "FK (slug/uuid) to the revenue GL Account.",
-            "nullable": true,
-            "title": "GL Account"
-          },
-          "periodStartDate": {
-            "type": "string",
-            "format": "date",
-            "description": "Service period start (for period-based revenue).",
-            "nullable": true,
-            "title": "Period Start Date"
-          },
-          "periodEndDate": {
-            "type": "string",
-            "format": "date",
-            "description": "Service period end.",
-            "nullable": true,
-            "title": "Period End Date"
-          },
-          "performanceObligationReference": {
-            "type": "string",
-            "description": "FK (slug/uuid) to the IFRS 15 PerformanceObligation.",
-            "nullable": true,
-            "title": "Performance Obligation Reference"
-          }
-        },
-        "x-openregister-calculations": {
-          "lineNet": {
-            "type": "number",
-            "description": "lineNet = quantity * unitPrice * (1 - discountApplied/100).",
-            "expr": "@self.quantity * @self.unitPrice * (1 - (@self.discountApplied / 100))"
-          },
-          "lineVat": {
-            "type": "number",
-            "description": "lineVat = lineNet * btwRate/100.",
-            "expr": "(@self.quantity * @self.unitPrice * (1 - (@self.discountApplied / 100))) * (@self.btwRate / 100)"
-          }
-        }
-      },
       "CreditNote": {
         "slug": "CreditNote",
         "icon": "ReceiptTextMinusOutline",
@@ -2025,7 +1654,7 @@
       {
         "@self": {
           "register": "shillinq",
-          "schema": "Invoice",
+          "schema": "ARInvoice",
           "slug": "qoi-sample-invoice-retail-delivery1"
         },
         "invoiceNumber": "2026-0001",
@@ -2034,7 +1663,8 @@
         "dueDate": "2026-07-10",
         "currency": "EUR",
         "paymentTerms": "net30",
-        "invoiceType": "delivery-based",
+        "invoiceType": "standard",
+        "invoiceBasis": "delivery-based",
         "sourceOrderReferences": [
           "qoi-sample-order-retail-partial"
         ],
@@ -2044,27 +1674,30 @@
         "netAmount": 4860,
         "vatAmount": 1020.6,
         "grossAmount": 5880.6,
-        "status": "sent"
+        "lifecycleState": "issued",
+        "invoiceLines": [
+          {
+            "lineId": "1",
+            "productId": "qoi-sample-product-widget",
+            "itemName": "Widget type A",
+            "quantity": 60,
+            "netPrice": 90,
+            "lineAllowances": [
+              {
+                "amount": 540,
+                "baseAmount": 5400,
+                "reasonText": "Discount 10%"
+              }
+            ],
+            "vatRate": 21,
+            "netAmount": 4860
+          }
+        ]
       },
       {
         "@self": {
           "register": "shillinq",
-          "schema": "InvoiceLine",
-          "slug": "qoi-sample-invoiceline-retail-1"
-        },
-        "invoice": "qoi-sample-invoice-retail-delivery1",
-        "lineNumber": 1,
-        "productReference": "qoi-sample-product-widget",
-        "description": "Widget type A",
-        "quantity": 60,
-        "unitPrice": 90,
-        "discountApplied": 10,
-        "vatRate": 21
-      },
-      {
-        "@self": {
-          "register": "shillinq",
-          "schema": "Invoice",
+          "schema": "ARInvoice",
           "slug": "qoi-sample-invoice-public-peppol"
         },
         "invoiceNumber": "2026-0002",
@@ -2073,20 +1706,21 @@
         "dueDate": "2026-07-18",
         "currency": "EUR",
         "paymentTerms": "net45",
-        "invoiceType": "delivery-based",
+        "invoiceType": "standard",
+        "invoiceBasis": "delivery-based",
         "vatLegend": "21% BTW",
         "viesValidated": false,
         "peppolMessageId": "peppol-msg-sample-0002",
-        "ublXmlReference": "docudesk://ubl/2026-0002.xml",
+        "ublRef": "docudesk://ubl/2026-0002.xml",
         "netAmount": 2000,
         "vatAmount": 420,
         "grossAmount": 2420,
-        "status": "sent"
+        "lifecycleState": "issued"
       },
       {
         "@self": {
           "register": "shillinq",
-          "schema": "Invoice",
+          "schema": "ARInvoice",
           "slug": "qoi-sample-invoice-industrial-advance"
         },
         "invoiceNumber": "2026-0003",
@@ -2095,18 +1729,17 @@
         "dueDate": "2026-08-03",
         "currency": "EUR",
         "paymentTerms": "net60",
-        "invoiceType": "advance",
+        "invoiceType": "standard",
+        "invoiceBasis": "advance",
         "vatLegend": "Btw verlegd — intracommunautaire levering (art. 196 btw-richtlijn)",
         "viesValidated": true,
         "netAmount": 7500,
         "vatAmount": 0,
         "grossAmount": 7500,
-        "status": "draft",
+        "lifecycleState": "issued",
         "administrationId": "adm-1",
-        "invoiceId": "inv-2026-0003",
         "customerId": "qoi-sample-customer-industrial",
-        "sourceDocumentUri": "urn:nextcloud:booking:order:ord-2026-0003",
-        "state": "issued"
+        "sourceDocumentUri": "urn:nextcloud:booking:order:ord-2026-0003"
       },
       {
         "@self": {

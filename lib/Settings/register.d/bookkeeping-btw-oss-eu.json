@@ -782,62 +782,6 @@
             "shillinq_vat_administrator"
           ]
         }
-      },
-      "Invoice": {
-        "properties": {
-          "ossContext": {
-            "type": "object",
-            "nullable": true,
-            "description": "Union OSS context, populated only when the destination country is an EU member state other than NL and the customer is B2C. Carries the destination-country VAT rate that was applied, the rate category, the EuVatRate row reference (tedbRateVersion) for the audit trail, the ossEligible flag that feeds the threshold counter, and the reporting period the invoice lands in. The ossContext property is added additively to the Invoice schema (owned by bookings-deposit-to-invoice) via ADR-037 key-union merge; it does not edit that fragment.",
-            "x-spec": "openspec/changes/bookkeeping-btw-oss-eu/specs/bookkeeping-btw-oss-eu/spec.md",
-            "properties": {
-              "destinationCountry": {
-                "type": "string",
-                "description": "ISO 3166-1 alpha-2 destination member state.",
-                "example": "FR",
-                "title": "Destination Country"
-              },
-              "appliedVatRate": {
-                "type": "number",
-                "description": "VAT rate that was applied, as a percentage.",
-                "example": 20.0,
-                "title": "Applied VAT Rate"
-              },
-              "appliedRateCategory": {
-                "type": "string",
-                "enum": [
-                  "standard",
-                  "reduced1",
-                  "reduced2",
-                  "superReduced",
-                  "parking",
-                  "zero"
-                ],
-                "description": "Rate category that was applied.",
-                "title": "Applied Rate Category"
-              },
-              "tedbRateVersion": {
-                "type": "string",
-                "description": "FK to the EuVatRate row that supplied the rate; preserves the audit trail across TEDB refreshes.",
-                "example": "euvat-de-standard-2024",
-                "title": "Tedb Rate Version"
-              },
-              "ossEligible": {
-                "type": "boolean",
-                "description": "True when this invoice counts toward the OSS threshold and feeds the OSS return.",
-                "example": true,
-                "title": "OSS Eligible"
-              },
-              "ossReportingPeriod": {
-                "type": "string",
-                "description": "The YYYY-Qn this invoice lands in for aangifte generation.",
-                "example": "2026-Q2",
-                "title": "OSS Reporting Period"
-              }
-            },
-            "title": "OSS Context"
-          }
-        }
       }
     },
     "objects": [
