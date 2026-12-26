@@ -164,7 +164,10 @@ final class ActivityCostPriceCalculationTest extends TestCase {
 	 * @return list<array<string,mixed>>
 	 */
 	private function costPrices(): array {
-		return $this->store->setSchema('IntegralCostPrice')->findAll();
+		return array_map(
+			static fn ($row): array => $row->getObject(),
+			$this->store->setSchema('IntegralCostPrice')->findAll()
+		);
 
 	}//end costPrices()
 
