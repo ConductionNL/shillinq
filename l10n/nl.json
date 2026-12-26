@@ -721,6 +721,7 @@
         "Paid on": "Betaald op",
         "Booking": "Boeking",
         "Commitment": "Verplichting",
+        "Bank account": "Bankrekening",
         "Spread": "Opslag",
         "Settlement": "Afwikkeling",
         "EU project": "EU-project",
@@ -1191,6 +1192,7 @@
         "Refund (cents)": "Terugbetaling (centen)",
         "Refund due by": "Terugbetalen uiterlijk",
         "Refund status": "Status terugbetaling",
+        "Entry": "Boeking",
         "Message": "Melding",
         "VAT fiscal unity": "Fiscale eenheid btw",
         "Representative administration": "Vertegenwoordigende administratie",
@@ -1972,7 +1974,10 @@
         "VAT ledger": "Btw-rekening",
         "Low balance": "Laag saldo",
         "Remaining Hours": "Resterende uren",
-        "Low Balance": "Laag saldo"
+        "Low Balance": "Laag saldo",
+        "Approved amount": "Goedgekeurd bedrag",
+        "Payment journal entry": "Journaalpost van de betaling",
+        "Payment posting finding": "Bevinding bij het boeken van de betaling"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

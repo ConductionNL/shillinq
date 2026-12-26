@@ -102,6 +102,15 @@ final class ManualMatchServiceTest extends TestCase {
 				'BankAccount' => [
 					['id' => 'ba-1', 'iban' => 'NL91BANK0417164300', 'ledgerAccountNumber' => '1100', 'administrationId' => 'adm-gv'],
 				],
+				'Account' => [
+					['id' => 'acc-1100', 'accountNumber' => '1100', 'administrationId' => 'adm-gv'],
+					['id' => 'acc-1520', 'accountNumber' => '1520', 'administrationId' => 'adm-gv'],
+					['id' => 'acc-4500', 'accountNumber' => '4500', 'administrationId' => 'adm-gv'],
+				],
+				'VatCode' => [
+					['code' => 'high-in', 'rate' => 21, 'direction' => 'input', 'ledgerId' => 'acc-1520'],
+					['code' => 'low-in', 'rate' => 9, 'direction' => 'input'],
+				],
 				'APTransaction' => [
 					['id' => 'ap-dv7781', 'invoiceNumber' => 'DV-7781', 'state' => 'issued', 'totalAmount' => 2420.00, 'administrationId' => 'adm-gv'],
 				],
@@ -389,6 +398,51 @@ final class ManualMatchServiceTest extends TestCase {
 		self::assertSame([], RegisterSchema::errors(slug: 'JournalEntry', object: $journal));
 
 	}//end testVatIsSplitOut()
+
+	/**
+	 * A choice naming a VAT code books type 6: the VAT line generated from the code, every line on its ledger.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/ledger-booking-types/tasks.md#task-8
+	 */
+	public function testAVatCodeGeneratesTheVatLineOnItsLedger(): void {
+		$journal = $this->service()->buildJournalEntry(
+			line: ['id' => 'x', 'amount' => -121.00, 'administrationId' => 'adm-gv', 'valueDate' => '2026-09-15'],
+			bankAccount: '1100',
+			ledger: ['accountNumber' => '4500', 'vatCode' => 'high-in', 'description' => 'Software']
+		);
+
+		self::assertSame(
+			[['4500', 'debit', 100.0, 'acc-4500'], ['1520', 'debit', 21.0, 'acc-1520'], ['1100', 'credit', 121.0, 'acc-1100']],
+			array_map(static fn (array $l): array => [$l['accountNumber'], $l['side'], $l['amount'], $l['ledgerId']], $journal['lines'])
+		);
+		self::assertSame('Software', $journal['description']);
+		self::assertSame([], RegisterSchema::errors(slug: 'JournalEntry', object: $journal));
+
+	}//end testAVatCodeGeneratesTheVatLineOnItsLedger()
+
+	/**
+	 * A VAT code without a linked ledger, or an account without a ledger, refuses the booking by name.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/ledger-booking-types/tasks.md#task-8
+	 */
+	public function testAnUnlinkedVatCodeOrAnAccountWithoutLedgerIsRefused(): void {
+		$line = ['id' => 'x', 'amount' => -109.00, 'administrationId' => 'adm-gv'];
+		try {
+			$this->service()->buildJournalEntry(line: $line, bankAccount: '1100', ledger: ['accountNumber' => '4500', 'vatCode' => 'low-in']);
+			self::fail('unlinked code refused');
+		} catch (ManualMatchRefusedException $e) {
+			self::assertStringContainsString('low-in', $e->getMessage());
+		}
+
+		$this->expectException(ManualMatchRefusedException::class);
+		$this->expectExceptionMessage('No account carries number 4910.');
+		$this->service()->buildJournalEntry(line: $line, bankAccount: '1100', ledger: ['accountNumber' => '4910', 'vatCode' => 'high-in']);
+
+	}//end testAnUnlinkedVatCodeOrAnAccountWithoutLedgerIsRefused()
 
 	/**
 	 * A bank account without a ledger account refuses a ledger booking by name.
