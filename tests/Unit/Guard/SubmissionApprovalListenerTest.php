@@ -24,6 +24,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\Shillinq\Guard\SubmissionApprovalListener;
 use OCA\Shillinq\Kernel\Contracts\ListenerSchemaResolverInterface;
+use OCA\Shillinq\Kernel\Contracts\VatPositionServiceInterface;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
@@ -31,14 +32,18 @@ use Psr\Log\LoggerInterface;
 
 final class SubmissionApprovalListenerTest extends TestCase {
 
-	private function listener(): SubmissionApprovalListener {
+	private function listener(?float $payable = null, bool $fromWritten = true): SubmissionApprovalListener {
+		$returns = $this->createMock(VatPositionServiceInterface::class);
+		$returns->method('payableOf')->willReturnCallback(
+			static fn (array $return): ?float => ($fromWritten === true) ? (float)($return['amount'] ?? 0) : $payable
+		);
 		$schemas = $this->createMock(ListenerSchemaResolverInterface::class);
 		$schemas->method('matchesSchema')->willReturnCallback(static fn (?object $entity, string $expectedSlug): bool => $expectedSlug === 'VatReturn');
 		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('joris');
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		return new SubmissionApprovalListener(schemas: $schemas, session: $session, logger: $this->createMock(LoggerInterface::class));
+		return new SubmissionApprovalListener(schemas: $schemas, session: $session, logger: $this->createMock(LoggerInterface::class), returns: $returns);
 	}//end listener()
 
 	private function update(array $old, array $new): ObjectUpdatingEvent {
@@ -54,6 +59,21 @@ final class SubmissionApprovalListenerTest extends TestCase {
 		self::assertNotEmpty($stamp['approvedAt']);
 		self::assertFalse($event->isPropagationStopped());
 	}//end testApprovingADraftRecordsWhoWhenAndTheAmount()
+
+	public function testApprovingRecordsTheLedgerAmountNotTheWrittenOne(): void {
+		$event = $this->update(old: ['state' => 'draft', 'amount' => 4000], new: ['state' => 'approved', 'amount' => 4000]);
+		$this->listener(payable: 8000.0, fromWritten: false)->handle($event);
+		self::assertSame(8000.0, $event->getModifiedData()['approvedAmount']);
+		self::assertFalse($event->isPropagationStopped());
+	}//end testApprovingRecordsTheLedgerAmountNotTheWrittenOne()
+
+	public function testAnApprovalWhoseAmountCannotBeComputedIsRefused(): void {
+		$event = $this->update(old: ['state' => 'draft', 'amount' => 4000], new: ['state' => 'approved', 'amount' => 4000]);
+		$this->listener(payable: null, fromWritten: false)->handle($event);
+		self::assertTrue($event->isPropagationStopped());
+		self::assertSame(SubmissionApprovalListener::MESSAGE_NO_COMPUTED_AMOUNT, $event->getErrors()['message']);
+		self::assertSame([], $event->getModifiedData());
+	}//end testAnApprovalWhoseAmountCannotBeComputedIsRefused()
 
 	public function testReopeningAnApprovedReturnClearsItsApproval(): void {
 		$approved = ['state' => 'approved', 'amount' => 8500, 'approvedBy' => 'joris', 'approvedAt' => '2026-12-26T00:00:00Z', 'approvedAmount' => 8000];

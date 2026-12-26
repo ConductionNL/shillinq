@@ -31,6 +31,7 @@ namespace OCA\Shillinq\Guard;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\Shillinq\Kernel\Contracts\ListenerSchemaResolverInterface;
+use OCA\Shillinq\Kernel\Contracts\VatPositionServiceInterface;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IUserSession;
@@ -58,6 +59,8 @@ class SubmissionApprovalListener implements IEventListener {
 	 */
 	public const APPROVAL_FIELDS = ['approvedBy', 'approvedAt', 'approvedAmount'];
 
+	public const MESSAGE_NO_COMPUTED_AMOUNT = 'This cannot be approved: the amount of the return could not be computed from the ledger.';
+
 	public const MESSAGE_SERVER_ONLY = 'Who approved this, when and for which amount is recorded by the approval itself and cannot be written directly.';
 
 	/**
@@ -66,11 +69,13 @@ class SubmissionApprovalListener implements IEventListener {
 	 * @param ListenerSchemaResolverInterface $schemas The schema of an object.
 	 * @param IUserSession                    $session The user who approves.
 	 * @param LoggerInterface                 $logger  Logs a refused write.
+	 * @param VatPositionServiceInterface       $returns Recomputes a VatReturn's amount from the ledger.
 	 */
 	public function __construct(
 		private readonly ListenerSchemaResolverInterface $schemas,
 		private readonly IUserSession $session,
 		private readonly LoggerInterface $logger,
+		private readonly VatPositionServiceInterface $returns,
 	) {
 	}//end __construct()
 
@@ -108,6 +113,15 @@ class SubmissionApprovalListener implements IEventListener {
 	 * @return void
 	 */
 	private function decide(ObjectCreatingEvent|ObjectUpdatingEvent $event, array $change): void {
+		$judged = $this->withLedgerAmount(change: $change);
+		if ($judged === null) {
+			$this->logger->warning('Shillinq: refused to approve a return whose amount cannot be computed');
+			$event->setErrors(['message' => self::MESSAGE_NO_COMPUTED_AMOUNT]);
+			$event->stopPropagation();
+			return;
+		}
+
+		$change['new'] = $judged;
 		$write = $this->serverWrite(change: $change);
 		if ($write !== null && $event instanceof ObjectUpdatingEvent) {
 			$event->setModifiedData(array_merge($event->getModifiedData(), $write));
@@ -121,6 +135,40 @@ class SubmissionApprovalListener implements IEventListener {
 			$event->stopPropagation();
 		}
 	}//end decide()
+
+	/**
+	 * The written object with a VatReturn's amount replaced by the one the ledger gives.
+	 *
+	 * Only an approval (draft to approved) of a VatReturn needs it, so the
+	 * approval records what the books say, not what the client wrote (REQ-VBTW-006).
+	 * Any other write passes unchanged.
+	 *
+	 * @param array{old: array<string, mixed>, new: array<string, mixed>, field: string} $change The stored and written object, and the amount field.
+	 *
+	 * @return array<string, mixed>|null The object to judge, or null when an approval's amount cannot be computed.
+	 *
+	 * @spec openspec/changes/vat-threshold-on-computed-amount/specs/bookkeeping-vat-btw-filing/spec.md
+	 */
+	private function withLedgerAmount(array $change): ?array {
+		$written = $change['new'];
+		$move    = ($change['old']['state'] ?? '').'>'.($written['state'] ?? '');
+		if ($move !== 'draft>approved' || $change['field'] !== 'amount') {
+			return $written;
+		}
+
+		try {
+			$computed = $this->returns->payableOf(return: $written);
+		} catch (\Throwable $e) {
+			$this->logger->error('Shillinq: the amount of a return could not be computed', ['exception' => $e->getMessage()]);
+			return null;
+		}
+
+		if ($computed === null) {
+			return null;
+		}
+
+		return array_merge($written, ['amount' => $computed]);
+	}//end withLedgerAmount()
 
 	/**
 	 * What the server writes for a state move: the stamp on draft to approved,

@@ -88,6 +88,38 @@ class VatPositionService implements VatPositionServiceInterface {
 	}//end positionFor()
 
 	/**
+	 * The amount payable on a return, recomputed from the booked ledger lines.
+	 *
+	 * Reads the return's administration and period, never its written `amount`,
+	 * so a submission threshold judges what the books say (REQ-VBTW-006).
+	 *
+	 * @param array<string,mixed> $return The VatReturn object.
+	 *
+	 * @return float|null VAT collected minus VAT paid, or null when the return names no administration or no resolvable period.
+	 *
+	 * @spec openspec/changes/vat-threshold-on-computed-amount/specs/bookkeeping-vat-btw-filing/spec.md
+	 */
+	public function payableOf(array $return): ?float {
+		$administrationId = (string)($return['administrationId'] ?? '');
+		$year = (int)($return['periodYear'] ?? 0);
+		$period = match ((string)($return['periodType'] ?? '')) {
+			'quarter' => sprintf('%04d-Q%d', $year, (int)($return['periodQuarter'] ?? 0)),
+			'month' => sprintf('%04d-%02d', $year, (int)($return['periodMonth'] ?? 0)),
+			'year' => sprintf('%04d', $year),
+			default => '',
+		};
+		if ($administrationId === '' || $period === '') {
+			return null;
+		}
+
+		try {
+			return $this->positionFor(administrationId: $administrationId, period: $period)['payable'];
+		} catch (InvalidArgumentException) {
+			return null;
+		}
+	}//end payableOf()
+
+	/**
 	 * The first and last day of a period.
 	 *
 	 * @param string $period `YYYY-Qn`, `YYYY-MM` or `YYYY`.
