@@ -398,7 +398,7 @@
       "BalanceSheet": {
         "slug": "BalanceSheet",
         "icon": "ScaleBalance",
-        "version": "0.1.0",
+        "version": "0.1.1",
         "title": "Balance Sheet",
         "description": "Balans conforming to art. 2:373 BW. Activa split into vaste activa (B.I immaterieel, B.II materieel, B.III financieel) and vlottende activa (C.I voorraden, C.II vorderingen, C.III effecten, C.IV liquide middelen); passiva split into A eigen vermogen, B voorzieningen, C langlopende schulden, D kortlopende schulden. Each rubriek carries huidigJaar, vorigJaar (comparatief) and footnote references. GL-to-rubriek mapping is configuration (lib/Settings/seeds/balans-rubriek-mapping.json), not code (design D3).",
         "x-schema-org": "schema:MonetaryAmount",
@@ -510,6 +510,31 @@
             },
             "title": "Rubrieken"
           }
+        },
+        "authorization": {
+          "roles": {
+            "controller": [
+              "shillinq_controller"
+            ]
+          },
+          "create": [
+            "shillinq_controller",
+            "shillinq_bookkeeper",
+            "shillinq_bestuur"
+          ],
+          "read": [
+            "shillinq_controller",
+            "shillinq_bookkeeper",
+            "shillinq_auditor",
+            "shillinq_bestuur",
+            "shillinq_accountant",
+            "shillinq_viewer"
+          ],
+          "update": [
+            "shillinq_controller",
+            "shillinq_bookkeeper",
+            "shillinq_bestuur"
+          ]
         }
       },
       "IncomeStatement": {
