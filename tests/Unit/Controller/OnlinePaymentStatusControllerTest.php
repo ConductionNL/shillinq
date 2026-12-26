@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/receivables-payment-links/tasks.md#task-3.3
+ * @spec openspec/changes/archive/2026-12-26-receivables-payment-links/tasks.md#task-3.3
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -44,7 +44,7 @@ final class OnlinePaymentStatusControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/receivables-payment-links/tasks.md#task-3.3
+	 * @spec openspec/changes/archive/2026-12-26-receivables-payment-links/tasks.md#task-3.3
 	 */
 	public function testADormantAdapterSaysOnlinePaymentIsNotSetUp(): void {
 		$response = $this->controller(dormant: true)->status();
@@ -65,7 +65,7 @@ final class OnlinePaymentStatusControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/receivables-payment-links/tasks.md#task-3.3
+	 * @spec openspec/changes/archive/2026-12-26-receivables-payment-links/tasks.md#task-3.3
 	 */
 	public function testALiveAdapterSaysOnlinePaymentIsLive(): void {
 		$response = $this->controller(dormant: false)->status();
