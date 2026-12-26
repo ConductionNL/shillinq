@@ -53,6 +53,7 @@ function fieldsOnly(page) {
 		page.type === 'detail'
 		&& Array.isArray(page.config?.fields)
 		&& page.config.fields.length > 0
+		&& !(page.widgets ?? []).length
 		&& !page.config.widgets
 		&& !page.config.layout
 	)

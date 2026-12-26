@@ -18,6 +18,7 @@
 import fs from 'fs'
 import path from 'path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { bodyWidgets, contentOf } from './helpers/widgetDialect.js'
 
 // The dispatcher reads the current user for @-tokens; nobody is signed in.
 vi.mock('@nextcloud/auth', () => ({
@@ -286,7 +287,7 @@ describe('Switch on reminders on an administration', () => {
 			evaluateVisibleWhenLocal(action.visibleWhen, { dunningEnabled: true }),
 		).toBe(false)
 		expect(
-			detail.config.widgets.find((widget) => widget.type === 'data').content
+			contentOf(bodyWidgets(detail).find((widget) => widget.widgetKey === 'data'))
 				.include,
 		).toContain('dunningEnabled')
 
@@ -327,23 +328,23 @@ describe('Switch on reminders on an administration', () => {
 
 describe('Stage texts on a dunning ladder', () => {
 	it('shows each stage with its subject and body', () => {
-		const config = page('DunningLadderDetail').config
-		const widget = config.widgets.find(
+		const ladder = page('DunningLadderDetail')
+		const widget = bodyWidgets(ladder).find(
 			(candidate) => candidate.id === 'ladder-stages',
 		)
-		expect(widget.type).toBe('object-table')
-		expect(widget.content.endpointSource).toEqual({
+		expect(widget.widgetKey).toBe('object-table')
+		expect(contentOf(widget).endpointSource).toEqual({
 			url: '/apps/shillinq/api/dunning/ladders/@objectId/stages',
 			responsePath: 'rows',
 		})
-		expect(widget.content.columns.map((column) => column.key)).toEqual([
+		expect(contentOf(widget).columns.map((column) => column.key)).toEqual([
 			'nr',
 			'days',
 			'channelLabel',
 			'subject',
 			'body',
 		])
-		expect(config.layout.map((cell) => cell.widgetId)).toContain('ladder-stages')
+		expect(bodyWidgets(ladder).map((cell) => cell.id)).toContain('ladder-stages')
 		expect(read('appinfo/routes.php')).toContain(
 			"['name' => 'dunningPreview#ladderStages', 'url' => '/api/dunning/ladders/{id}/stages', 'verb' => 'GET']",
 		)
