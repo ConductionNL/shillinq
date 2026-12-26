@@ -836,7 +836,7 @@ final class SoftCloseExecutorTest extends TestCase {
 					'SoftCloseExecutor: soft-close failed',
 					['administrationId' => 'adm-1', 'periodId' => '2026-03', 'step' => $step, 'exception' => 'boom'],
 				],
-				$logger->lines[0],
+				$logger->lines[array_key_last($logger->lines)],
 				$step
 			);
 		}
