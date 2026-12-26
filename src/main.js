@@ -18,6 +18,7 @@ import {
 	translatePlural as n,
 	translate as t,
 } from '@nextcloud/l10n'
+import { loadState } from '@nextcloud/initial-state'
 import { generateUrl } from '@nextcloud/router'
 import { createApp, h, reactive } from 'vue'
 import { createRouter, createWebHistory } from 'vue-router'
@@ -352,6 +353,10 @@ const app = createApp({
 			customComponents: customComponentsProp,
 		}),
 })
+
+// The page's `config` (the reporting year) reaches every manifest page as
+// `cnAppConfig`, which `@config.<key>` filters read.
+app.provide('cnAppConfig', loadState('shillinq', 'config', {}))
 
 // Vue 3 has no global `Vue.mixin` / `Vue.use` — everything is per-app.
 app.mixin({ methods: { t, n } })

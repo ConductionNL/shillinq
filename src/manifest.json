@@ -4318,7 +4318,7 @@
                                 "schema": "Iv3Export",
                                 "metric": "count",
                                 "filter": {
-                                    "reportingYear": "@currentFiscalYear"
+                                    "reportingYear": "@config.fiscalYear"
                                 }
                             }
                         }
@@ -4336,7 +4336,7 @@
                                 "schema": "Iv3Export",
                                 "metric": "count",
                                 "filter": {
-                                    "reportingYear": "@currentFiscalYear",
+                                    "reportingYear": "@config.fiscalYear",
                                     "state": [
                                         "submitted",
                                         "accepted"
@@ -4358,7 +4358,7 @@
                                 "schema": "Iv3Export",
                                 "metric": "count",
                                 "filter": {
-                                    "reportingYear": "@currentFiscalYear",
+                                    "reportingYear": "@config.fiscalYear",
                                     "state": "accepted"
                                 }
                             },
@@ -4378,7 +4378,7 @@
                                 "schema": "Iv3Export",
                                 "metric": "count",
                                 "filter": {
-                                    "reportingYear": "@currentFiscalYear",
+                                    "reportingYear": "@config.fiscalYear",
                                     "state": "rejected"
                                 }
                             },
@@ -4401,7 +4401,7 @@
                                 "register": "shillinq",
                                 "schema": "Iv3Export",
                                 "filter": {
-                                    "reportingYear": "@currentFiscalYear"
+                                    "reportingYear": "@config.fiscalYear"
                                 },
                                 "order": {
                                     "generatedAt": "desc"

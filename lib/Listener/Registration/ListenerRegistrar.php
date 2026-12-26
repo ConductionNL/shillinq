@@ -28,6 +28,7 @@ use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
+use OCA\Shillinq\Listener\ReportingYearStateListener;
 use OCA\Shillinq\Listener\SetupStatusStateListener;
 use OCA\Shillinq\Listener\WalkthroughStateListener;
 use OCA\Shillinq\Listener\AppointmentCreatedListener;
@@ -374,6 +375,11 @@ final class ListenerRegistrar {
 		$context->registerEventListener(
 			event: BeforeTemplateRenderedEvent::class,
 			listener: WalkthroughStateListener::class
+		);
+		// The page carries `config.fiscalYear`, which `@config.fiscalYear` filters read (shillinq#4327).
+		$context->registerEventListener(
+			event: BeforeTemplateRenderedEvent::class,
+			listener: ReportingYearStateListener::class
 		);
 		// Speed: an administrator's page carries the setup status the shell would request (opencatalogi#3154).
 		$context->registerEventListener(
