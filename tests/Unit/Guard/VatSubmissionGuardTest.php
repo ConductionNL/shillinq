@@ -44,4 +44,20 @@ final class VatSubmissionGuardTest extends TestCase {
 	public function testSubmitDeniedAboveThreshold(): void {
 		self::assertFalse($this->guard->requireApproval(['amount' => 8000, 'approvalThreshold' => 5000]));
 	}//end testSubmitDeniedAboveThreshold()
+
+	public function testSubmitAllowedAboveThresholdWhenApprovedForThisAmount(): void {
+		self::assertTrue($this->guard->requireApproval(['state' => 'approved', 'amount' => 8000, 'approvalThreshold' => 5000, 'approvedAmount' => 8000]));
+	}//end testSubmitAllowedAboveThresholdWhenApprovedForThisAmount()
+
+	public function testSubmitDeniedWhenAmountChangedAfterApproval(): void {
+		self::assertFalse($this->guard->requireApproval(['state' => 'approved', 'amount' => 8500, 'approvalThreshold' => 5000, 'approvedAmount' => 8000]));
+	}//end testSubmitDeniedWhenAmountChangedAfterApproval()
+
+	public function testSubmitDeniedFromDraftEvenWithAnApprovedAmount(): void {
+		self::assertFalse($this->guard->requireApproval(['state' => 'draft', 'amount' => 8000, 'approvalThreshold' => 5000, 'approvedAmount' => 8000]));
+	}//end testSubmitDeniedFromDraftEvenWithAnApprovedAmount()
+
+	public function testSubmitDeniedWhenApprovedWithoutARecordedAmount(): void {
+		self::assertFalse($this->guard->requireApproval(['state' => 'approved', 'amount' => 8000, 'approvalThreshold' => 5000]));
+	}//end testSubmitDeniedWhenApprovedWithoutARecordedAmount()
 }//end class
