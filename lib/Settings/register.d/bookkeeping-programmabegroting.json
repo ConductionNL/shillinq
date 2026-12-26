@@ -1144,7 +1144,6 @@
           "slug": "prog-veiligheid"
         },
         "budgetId": "pb-gem-2027",
-        "financialYear": 2027,
         "number": "1",
         "name": "Veiligheid & Handhaving",
         "portfolioHolder": "Wethouder Veiligheid",
@@ -1154,8 +1153,7 @@
         "balanceBeforeMovements": -570000.0,
         "movementsReserves": 0.0,
         "balanceAfterMovements": -570000.0,
-        "administrationId": "adm-gov-1",
-        "lifecycleState": "published"
+        "administrationId": "adm-gov-1"
       },
       {
         "@self": {
@@ -1164,7 +1162,6 @@
           "slug": "prog-sociaal"
         },
         "budgetId": "pb-gem-2027",
-        "financialYear": 2027,
         "number": "2",
         "name": "Sociaal Domein",
         "portfolioHolder": "Wethouder Zorg",
@@ -1174,8 +1171,7 @@
         "balanceBeforeMovements": -1180000.0,
         "movementsReserves": 0.0,
         "balanceAfterMovements": -1180000.0,
-        "administrationId": "adm-gov-1",
-        "lifecycleState": "published"
+        "administrationId": "adm-gov-1"
       },
       {
         "@self": {
