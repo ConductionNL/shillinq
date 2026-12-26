@@ -33,6 +33,9 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Guard;
 
+use OCA\Shillinq\Kernel\Contracts\VatPositionServiceInterface;
+use Psr\Log\LoggerInterface;
+
 /**
  * Guards VatReturn `submit` and `submitApproved` (REQ-VBTW-006). A return at or below
  * its `approvalThreshold`, or without one, submits from draft. Above the
@@ -42,9 +45,27 @@ namespace OCA\Shillinq\Guard;
  * needs a new approval. The approval fields are written by the server, never
  * by the client (design.md D2).
  *
+ * The amount the threshold judges is the payable amount recomputed from the
+ * ledger, never the written `amount` (REQ-VBTW-006), so lowering `amount`
+ * cannot skip the approval. It fails closed: when the amount cannot be
+ * computed, the return is not submitted.
+ *
  * @spec openspec/changes/submission-approval-evidence/design.md#d3-the-guard-checks-the-recorded-amount
+ * @spec openspec/changes/vat-threshold-on-computed-amount/specs/bookkeeping-vat-btw-filing/spec.md
  */
 class VatSubmissionGuard {
+	/**
+	 * Construct the guard.
+	 *
+	 * @param VatPositionServiceInterface $returns Recomputes the amount from the ledger.
+	 * @param LoggerInterface  $logger  Logs a refusal caused by an amount that cannot be computed.
+	 */
+	public function __construct(
+		private readonly VatPositionServiceInterface $returns,
+		private readonly LoggerInterface $logger,
+	) {
+	}//end __construct()
+
 	/**
 	 * Precondition for `submit` and `submitApproved`.
 	 *
@@ -55,6 +76,20 @@ class VatSubmissionGuard {
 	 * @spec openspec/changes/submission-approval-evidence/design.md#d3-the-guard-checks-the-recorded-amount
 	 */
 	public function requireApproval(array $return): bool {
-		return (new ApprovalThreshold())->allows(subject: $return, amountField: 'amount');
+		try {
+			$computed = $this->returns->payableOf(return: $return);
+		} catch (\Throwable $e) {
+			$this->logger->error(
+				'VatSubmissionGuard: the return amount could not be computed, denying submit (fail-closed)',
+				['exception' => $e->getMessage()]
+			);
+			return false;
+		}
+
+		if ($computed === null) {
+			return false;
+		}
+
+		return (new ApprovalThreshold())->allows(subject: array_merge($return, ['amount' => $computed]), amountField: 'amount');
 	}//end requireApproval()
 }//end class

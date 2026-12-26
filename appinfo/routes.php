@@ -653,6 +653,8 @@ return \OCA\Shillinq\Middleware\Support\ApiPathAliases::withVersionedAliases(\OC
             // disclosure table. Read-only.
             ['name' => 'lease#schedule', 'url' => '/api/leases/schedule', 'verb' => 'GET'],
             ['name' => 'lease#disclosure', 'url' => '/api/leases/disclosure', 'verb' => 'GET'],
+            // Auditor's one-click export of a lease's audit pack (lease-audit-pack-export).
+            ['name' => 'leaseAuditPack#export', 'url' => '/api/leases/audit-pack', 'verb' => 'GET'],
 
             // IFRS 16 lease remeasurement write surface (revive-lease-capabilities,
             // shillinq#446, REQ-LR-001..REQ-LR-004). Records indexation,

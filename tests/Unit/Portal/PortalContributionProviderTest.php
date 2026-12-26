@@ -1243,7 +1243,7 @@ class PortalContributionProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-client-strip-cards/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-reads-its-own-strip-cards
 	 */
 	public function testTheClientManifestReadsItsOwnStripCards(): void {
 		$manifest = $this->provider->getContribution(subject: ['audience' => 'client']);
