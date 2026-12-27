@@ -595,10 +595,7 @@ final class ContributionInvoiceBuilder {
 	 */
 	private function normaliseChargeable(mixed $chargeable): array {
 		if (is_array($chargeable) === false) {
-			throw new ContributionRefusedException(
-				slug: 'contribution-chargeable-missing',
-				message: 'A contribution needs the chargeable it is raised from.'
-			);
+			self::deny(slug: 'contribution-chargeable-missing', message: 'A contribution needs the chargeable it is raised from.');
 		}
 
 		$reference = self::chargeableReference(chargeable: $chargeable);
@@ -672,10 +669,7 @@ final class ContributionInvoiceBuilder {
 		$recipients = [];
 		foreach (array_values($value) as $recipient) {
 			if (is_array($recipient) === false || is_array($recipient['debtor'] ?? null) === false) {
-				throw new ContributionRefusedException(
-					slug: 'contribution-recipient-malformed',
-					message: 'Every recipient is an object with a debtor.'
-				);
+				self::deny(slug: 'contribution-recipient-malformed', message: 'Every recipient is an object with a debtor.');
 			}
 
 			$recipients[] = $recipient;
@@ -763,4 +757,19 @@ final class ContributionInvoiceBuilder {
 
 		return $value;
 	}//end language()
+
+	/**
+	 * Refuse with a fixed slug and a sentence written for the caller.
+	 *
+	 * @param string $slug    The refusal's fixed slug.
+	 * @param string $message The sentence for the caller.
+	 *
+	 * @return never
+	 *
+	 * @throws ContributionRefusedException Always.
+	 */
+	private static function deny(string $slug, string $message): never {
+		throw new ContributionRefusedException(slug: $slug, message: $message);
+	}//end deny()
+
 }//end class

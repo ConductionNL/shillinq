@@ -201,20 +201,14 @@ final class PaymentSettlementService implements PaymentSettlementServiceInterfac
 	private function assertEvidence(string $method, array $input): void {
 		if ($method === 'waived') {
 			if (trim((string)($input['reason'] ?? '')) === '') {
-				throw new PaymentSettlementRefusedException(
-					slug: 'settlement-waiver-reason-missing',
-					message: 'A waived fee needs the reason it was waived.'
-				);
+				self::deny(slug: 'settlement-waiver-reason-missing', message: 'A waived fee needs the reason it was waived.');
 			}
 
 			return;
 		}
 
 		if (trim((string)($input['reference'] ?? '')) === '') {
-			throw new PaymentSettlementRefusedException(
-				slug: 'settlement-reference-missing',
-				message: 'A settlement needs the reference a later bank reconciliation will match on.'
-			);
+			self::deny(slug: 'settlement-reference-missing', message: 'A settlement needs the reference a later bank reconciliation will match on.');
 		}
 	}//end assertEvidence()
 
@@ -502,4 +496,19 @@ final class PaymentSettlementService implements PaymentSettlementServiceInterfac
 
 		return ['state' => self::REPORTED_OPEN, 'settled' => 0.0, 'due' => $due, 'over' => 0.0];
 	}//end sumReport()
+
+	/**
+	 * Refuse with a fixed slug and a sentence written for the caller.
+	 *
+	 * @param string $slug    The refusal's fixed slug.
+	 * @param string $message The sentence for the caller.
+	 *
+	 * @return never
+	 *
+	 * @throws PaymentSettlementRefusedException Always.
+	 */
+	private static function deny(string $slug, string $message): never {
+		throw new PaymentSettlementRefusedException(slug: $slug, message: $message);
+	}//end deny()
+
 }//end class

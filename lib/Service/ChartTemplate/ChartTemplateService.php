@@ -119,10 +119,7 @@ class ChartTemplateService implements ChartTemplateServiceInterface {
 	public function saveAsTemplate(string $administrationId, string $name): array {
 		$name = trim($name);
 		if ($administrationId === '' || $name === '' || mb_strlen($name) > 200) {
-			throw new ChartTemplateRefusedException(
-				slug: 'chart-template-incomplete',
-				message: 'A template needs an administration and a name of at most 200 characters.'
-			);
+			self::deny(slug: 'chart-template-incomplete', message: 'A template needs an administration and a name of at most 200 characters.');
 		}
 
 		$template = [
@@ -444,4 +441,19 @@ class ChartTemplateService implements ChartTemplateServiceInterface {
 	private static function idOf(array $row): string {
 		return (string)($row['id'] ?? ($row['@self']['id'] ?? ''));
 	}//end idOf()
+
+	/**
+	 * Refuse with a fixed slug and a sentence written for the caller.
+	 *
+	 * @param string $slug    The refusal's fixed slug.
+	 * @param string $message The sentence for the caller.
+	 *
+	 * @return never
+	 *
+	 * @throws ChartTemplateRefusedException Always.
+	 */
+	private static function deny(string $slug, string $message): never {
+		throw new ChartTemplateRefusedException(slug: $slug, message: $message);
+	}//end deny()
+
 }//end class

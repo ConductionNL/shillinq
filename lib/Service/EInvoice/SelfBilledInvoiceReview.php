@@ -139,10 +139,7 @@ class SelfBilledInvoiceReview implements SelfBilledInvoiceReviewInterface {
 
 		$reason = trim($reason);
 		if ($reason === '') {
-			throw new SelfBilledRejectRefusedException(
-				slug: 'self-billed-reject-reason-missing',
-				message: 'A reason is required to reject a self-billed invoice'
-			);
+			self::deny(slug: 'self-billed-reject-reason-missing', message: 'A reason is required to reject a self-billed invoice');
 		}
 
 		if (mb_strlen($reason) > self::MAX_REASON_LENGTH) {
@@ -200,4 +197,19 @@ class SelfBilledInvoiceReview implements SelfBilledInvoiceReviewInterface {
 	private function register(): string {
 		return RegisterSlug::fromConfig(config: $this->appConfig);
 	}//end register()
+
+	/**
+	 * Refuse with a fixed slug and a sentence written for the caller.
+	 *
+	 * @param string $slug    The refusal's fixed slug.
+	 * @param string $message The sentence for the caller.
+	 *
+	 * @return never
+	 *
+	 * @throws SelfBilledRejectRefusedException Always.
+	 */
+	private static function deny(string $slug, string $message): never {
+		throw new SelfBilledRejectRefusedException(slug: $slug, message: $message);
+	}//end deny()
+
 }//end class

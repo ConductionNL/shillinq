@@ -200,10 +200,7 @@ class DepreciationScheduleService implements DepreciationScheduleServiceInterfac
 		$reason = (string)$plan['reason'];
 		$figures = $this->figures(asset: $asset);
 		if (isset(self::SCHEDULE_METHOD[$method]) === false) {
-			throw new DepreciationRefusedException(
-				slug: 'depreciation-method-unplannable',
-				message: sprintf('Depreciation method %s cannot be planned.', $method)
-			);
+			self::deny(slug: 'depreciation-method-unplannable', message: sprintf('Depreciation method %s cannot be planned.', $method));
 		}
 
 		$this->ensureSchedule(asset: $asset);
@@ -796,4 +793,19 @@ class DepreciationScheduleService implements DepreciationScheduleServiceInterfac
 		return Cents::fromEuros(amount: $amount);
 
 	}//end cents()
+
+	/**
+	 * Refuse with a fixed slug and a sentence written for the caller.
+	 *
+	 * @param string $slug    The refusal's fixed slug.
+	 * @param string $message The sentence for the caller.
+	 *
+	 * @return never
+	 *
+	 * @throws DepreciationRefusedException Always.
+	 */
+	private static function deny(string $slug, string $message): never {
+		throw new DepreciationRefusedException(slug: $slug, message: $message);
+	}//end deny()
+
 }//end class

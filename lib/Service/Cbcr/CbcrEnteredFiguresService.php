@@ -175,10 +175,7 @@ class CbcrEnteredFiguresService {
 			}
 
 			if (array_key_exists($field, $input) === true) {
-				throw new CbcrFiguresRefusedException(
-					slug: 'cbcr-figure-repeated',
-					message: $this->l10n->t('The figure %s is given twice.', [$field])
-				);
+				self::deny(slug: 'cbcr-figure-repeated', message: $this->l10n->t('The figure %s is given twice.', [$field]));
 			}
 
 			$input[$field] = ($cells[1] ?? '');
@@ -209,10 +206,7 @@ class CbcrEnteredFiguresService {
 
 		$employees = $figures['numberOfEmployees'];
 		if ($employees < 0 || floor($employees) !== $employees) {
-			throw new CbcrFiguresRefusedException(
-				slug: 'cbcr-employees-invalid',
-				message: $this->l10n->t('The number of employees is a whole number of at least zero.')
-			);
+			self::deny(slug: 'cbcr-employees-invalid', message: $this->l10n->t('The number of employees is a whole number of at least zero.'));
 		}
 
 		$figures['numberOfEmployees'] = (int)$employees;
@@ -339,4 +333,19 @@ class CbcrEnteredFiguresService {
 	private function register(): string {
 		return RegisterSlug::fromConfig(config: $this->appConfig);
 	}//end register()
+
+	/**
+	 * Refuse with a fixed slug and a sentence written for the caller.
+	 *
+	 * @param string $slug    The refusal's fixed slug.
+	 * @param string $message The sentence for the caller.
+	 *
+	 * @return never
+	 *
+	 * @throws CbcrFiguresRefusedException Always.
+	 */
+	private static function deny(string $slug, string $message): never {
+		throw new CbcrFiguresRefusedException(slug: $slug, message: $message);
+	}//end deny()
+
 }//end class

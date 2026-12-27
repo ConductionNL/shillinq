@@ -216,10 +216,7 @@ class InboundPayableService implements InboundPayableServiceInterface {
 		$bankReference = trim($bankReference);
 		$bankAccount = trim($bankAccount);
 		if ($bankReference === '' || $bankAccount === '') {
-			throw new InboundPayableRefusedException(
-				slug: 'payout-bank-details-missing',
-				message: 'A paid payout needs the bank reference and the bank account it was paid from.'
-			);
+			self::deny(slug: 'payout-bank-details-missing', message: 'A paid payout needs the bank reference and the bank account it was paid from.');
 		}
 
 		$paidOn = trim($paidOn);
@@ -797,4 +794,19 @@ class InboundPayableService implements InboundPayableServiceInterface {
 
 		return $register;
 	}//end registerSlug()
+
+	/**
+	 * Refuse with a fixed slug and a sentence written for the caller.
+	 *
+	 * @param string $slug    The refusal's fixed slug.
+	 * @param string $message The sentence for the caller.
+	 *
+	 * @return never
+	 *
+	 * @throws InboundPayableRefusedException Always.
+	 */
+	private static function deny(string $slug, string $message): never {
+		throw new InboundPayableRefusedException(slug: $slug, message: $message);
+	}//end deny()
+
 }//end class

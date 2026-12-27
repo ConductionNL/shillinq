@@ -155,10 +155,7 @@ final class PaymentRevenueAccountResolver {
 			}
 
 			if (is_scalar($submitted[$type]) === false) {
-				throw new SettingsRefusedException(
-					slug: 'settings-account-missing',
-					message: sprintf('The account for "%s" must be an account number.', $type)
-				);
+				self::deny(slug: 'settings-account-missing', message: sprintf('The account for "%s" must be an account number.', $type));
 			}
 
 			$account = trim((string)$submitted[$type]);
@@ -199,4 +196,19 @@ final class PaymentRevenueAccountResolver {
 
 		return $form;
 	}//end form()
+
+	/**
+	 * Refuse with a fixed slug and a sentence written for the caller.
+	 *
+	 * @param string $slug    The refusal's fixed slug.
+	 * @param string $message The sentence for the caller.
+	 *
+	 * @return never
+	 *
+	 * @throws SettingsRefusedException Always.
+	 */
+	private static function deny(string $slug, string $message): never {
+		throw new SettingsRefusedException(slug: $slug, message: $message);
+	}//end deny()
+
 }//end class

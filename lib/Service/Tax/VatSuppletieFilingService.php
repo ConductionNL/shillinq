@@ -92,10 +92,7 @@ class VatSuppletieFilingService implements VatSuppletieFilingServiceInterface {
 	 */
 	public function document(array $correction): array {
 		if (($correction['preparedAt'] ?? null) === null || $correction['preparedAt'] === '') {
-			throw new VatSuppletieRefusedException(
-				slug: 'vat-suppletie-not-prepared',
-				message: 'Prepare the supplementary return before downloading or filing it.'
-			);
+			self::deny(slug: 'vat-suppletie-not-prepared', message: 'Prepare the supplementary return before downloading or filing it.');
 		}
 
 		$boxes = [];
@@ -195,4 +192,19 @@ class VatSuppletieFilingService implements VatSuppletieFilingServiceInterface {
 	private function register(): string {
 		return RegisterSlug::fromConfig(config: $this->appConfig);
 	}//end register()
+
+	/**
+	 * Refuse with a fixed slug and a sentence written for the caller.
+	 *
+	 * @param string $slug    The refusal's fixed slug.
+	 * @param string $message The sentence for the caller.
+	 *
+	 * @return never
+	 *
+	 * @throws VatSuppletieRefusedException Always.
+	 */
+	private static function deny(string $slug, string $message): never {
+		throw new VatSuppletieRefusedException(slug: $slug, message: $message);
+	}//end deny()
+
 }//end class

@@ -511,10 +511,7 @@ class InvoiceBatchService implements InvoiceBatchServiceInterface {
 		$row = ObjectIdentifier::recordWithId(candidate: (array_values((array)$stored)[0] ?? null));
 		if ($row !== null) {
 			if ((string)($row['kind'] ?? '') !== 'create' || self::canonical(value: $row['charge'] ?? null) !== self::canonical(value: $fields['charge'])) {
-				throw new InvoiceBatchRefusedException(
-					slug: 'invoice-batch-reference-taken',
-					message: 'This batch reference belongs to another batch.'
-				);
+				self::deny(slug: 'invoice-batch-reference-taken', message: 'This batch reference belongs to another batch.');
 			}
 
 			return array_merge($row, ['customerIds' => $fields['customerIds'], 'issue' => $fields['issue'], 'send' => $fields['send'], 'state' => 'running']);
@@ -840,4 +837,19 @@ class InvoiceBatchService implements InvoiceBatchServiceInterface {
 
 		return checkdate((int)$part[2], (int)$part[3], (int)$part[1]);
 	}//end isDate()
+
+	/**
+	 * Refuse with a fixed slug and a sentence written for the caller.
+	 *
+	 * @param string $slug    The refusal's fixed slug.
+	 * @param string $message The sentence for the caller.
+	 *
+	 * @return never
+	 *
+	 * @throws InvoiceBatchRefusedException Always.
+	 */
+	private static function deny(string $slug, string $message): never {
+		throw new InvoiceBatchRefusedException(slug: $slug, message: $message);
+	}//end deny()
+
 }//end class

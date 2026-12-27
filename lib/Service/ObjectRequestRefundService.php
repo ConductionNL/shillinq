@@ -147,10 +147,7 @@ class ObjectRequestRefundService implements ObjectRequestRefundServiceInterface 
 		$bankReference = trim($bankReference);
 		$bankAccount = trim($bankAccount);
 		if ($bankReference === '' || $bankAccount === '') {
-			throw new RefundRefusedException(
-				slug: 'refund-bank-details-missing',
-				message: 'A paid refund needs the bank reference and the bank account it was paid from.'
-			);
+			self::deny(slug: 'refund-bank-details-missing', message: 'A paid refund needs the bank reference and the bank account it was paid from.');
 		}
 
 		$request = $this->find(id: $paymentRequestId);
@@ -370,4 +367,19 @@ class ObjectRequestRefundService implements ObjectRequestRefundServiceInterface 
 
 		return $register;
 	}//end registerSlug()
+
+	/**
+	 * Refuse with a fixed slug and a sentence written for the caller.
+	 *
+	 * @param string $slug    The refusal's fixed slug.
+	 * @param string $message The sentence for the caller.
+	 *
+	 * @return never
+	 *
+	 * @throws RefundRefusedException Always.
+	 */
+	private static function deny(string $slug, string $message): never {
+		throw new RefundRefusedException(slug: $slug, message: $message);
+	}//end deny()
+
 }//end class
