@@ -530,7 +530,10 @@ export default {
 			try {
 				await action()
 			} catch (e) {
-				this.error = e?.response?.data?.error || fallback()
+				// A refusal carries its sentence as message and a slug as error (REQ-003).
+				this.error = e?.response?.data?.message
+					|| e?.response?.data?.error
+					|| fallback()
 			} finally {
 				this.submitting = false
 			}
