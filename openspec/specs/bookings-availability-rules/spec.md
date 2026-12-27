@@ -219,7 +219,7 @@ The `ResourceBreak.status` and `BookingConstraint.status` fields MUST each decla
 - **THEN** the rule is returned in the index listing
 - **AND** the rule's breaks and constraints are NOT applied to today's booking checks
 
-@e2e exclude covered by tests/Unit/Service/SlotServiceAvailabilityRulesTest.php::testAnActiveRuleOnlyShapesTheDaysOfItsEffectiveWindow (phpunit)
+@e2e exclude covered in part by tests/Unit/Service/SlotServiceAvailabilityRulesTest.php::testAnActiveRuleOnlyShapesTheDaysOfItsEffectiveWindow (phpunit): through the slot service, an active rule before its `effectiveFrom` or after its `effectiveUntil` leaves the day's hours alone, and inside its window it applies. Not asserted: the rule being returned in the index listing, and the future rule's own breaks and constraints being left out of today's checks (the test rule has none)
 
 ---
 
