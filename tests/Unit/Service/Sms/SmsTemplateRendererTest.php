@@ -95,6 +95,8 @@ final class SmsTemplateRendererTest extends TestCase {
 	 * Location > 30 and organization > 20 chars are truncated with an ellipsis.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/notification-booking-sms-reminders/spec.md#scenario-truncate-long-variable-values
 	 */
 	public function testTruncatesLongVariables(): void {
 		$longLocation = 'Kantoor Amsterdam Zuidas Toren Hoog 42 Etage';

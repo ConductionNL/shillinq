@@ -280,6 +280,8 @@ class CBSSubmissionControllerTest extends TestCase {
 	 * delete their own administration's draft CBS submission").
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#scenario-a-user-can-delete-their-own-administrations-draft-cbs-submission
 	 */
 	public function testDestroyByOwnAdministrationMemberSucceeds(): void {
 		$controller = $this->buildController(
@@ -301,6 +303,8 @@ class CBSSubmissionControllerTest extends TestCase {
 	 * table for the pre-fix evidence.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#scenario-a-user-cannot-delete-another-organizations-cbs-submission
 	 */
 	public function testDestroyByNonMemberIsForbidden(): void {
 		$controller = $this->buildController(

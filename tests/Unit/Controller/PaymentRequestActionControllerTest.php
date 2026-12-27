@@ -305,6 +305,8 @@ final class PaymentRequestActionControllerTest extends TestCase {
 	 * out, so a second click is a deliberate resend and not a guess.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/object-payment-requests/spec.md#scenario-a-handler-sends-the-link-from-the-case
 	 */
 	public function testPermittedHandlerSendsTheLinkAndRecordsIt(): void {
 		$controller = $this->makeController(['PaymentRequest' => [$this->storedRequest()]], mayAdminister: true);

@@ -55,6 +55,8 @@ Schema.org annotation: `schema:FinancialProduct` or `schema:BankAccount`.
 - **WHEN** they submit `scheme: CORE`, `type: recurring`, `debtorIban: NL91ABNA0417164300`, `debtorAccountType: consumer`, `signedAt: 2026-05-10`, `signedBy: J. de Vries`, and `mandateReference: MAND-2026-0042` (valid format, not duplicate for this creditor)
 - **THEN** the mandate MUST be persisted with `status: active`, and the system MUST NOT auto-generate a `mandateReference` (supplied value accepted).
 
+<!-- @e2e exclude partly covered by tests/Unit/Lifecycle/MandateGuardTest.php::testTheRegisteredCoreMandateActivatesWithItsOwnReference and ::testCoreConsumerActivates (phpunit) — the guard lets the scenario's signed CORE consumer mandate activate. Not asserted: that the saved mandate reads `status: active` (the lifecycle transition lives in OpenRegister), that no `mandateReference` is generated in place of the supplied one, and the reference's format and duplicate checks -->
+
 #### Scenario: B2B mandate with consumer account type is rejected
 <!-- @e2e exclude covered by tests/Unit/Lifecycle/MandateGuardTest.php::testB2bConsumerCannotActivate and ::testSchemeMatchesAccountType (phpunit) — the guard refuses a B2B mandate on a consumer account and accepts it on a business one; the guard answers false and emits no error code, so the code `sdd.mandate.scheme.mismatch` is named in its docblock only; both tests fail when the business-only rule is removed (mutation-checked) -->
 

@@ -41,6 +41,8 @@ class RequisitionConvertActionTest extends TestCase {
 	 * The action is an api-call to the convert route, not a lifecycle transition.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/purchase-requisition/spec.md#scenario-manifest-json-wires-convert-as-a-custom-action-not-a-lifecycle-transition
 	 */
 	public function testConvertIsAnApiCallToTheDedicatedEndpoint(): void {
 		$manifest = json_decode((string) file_get_contents(__DIR__.'/../../../src/manifest.json'), true, 512, JSON_THROW_ON_ERROR);
