@@ -174,10 +174,7 @@ class IcpPeriodicity {
 			'effectiveDate' => $this->effectiveDate(triggerDate: $breach['date']),
 			'status' => 'active',
 		];
-		$this->objectService->saveObject(
-			object: $switch,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->register, schema: 'PeriodicitySwitch'))
-		);
+		$this->save(switch: $switch, uuid: null);
 
 		return $switch;
 	}//end recordBreach()
@@ -203,4 +200,73 @@ class IcpPeriodicity {
 
 		return $this->periodicityOn(administrationId: $administrationId, date: sprintf('%d-12-31', ($year - 1))) === 'monthly';
 	}//end revertOffered()
+	/**
+	 * Go back to quarterly filing from 1 January of a year: the monthly switch is reversed and a quarterly one stored.
+	 *
+	 * @param string $administrationId The administration.
+	 * @param int    $year             The year quarterly filing starts again.
+	 * @param string $reversedAt       The moment of the confirmation (ISO 8601).
+	 *
+	 * @return array<string,mixed> The new switch back to quarterly.
+	 *
+	 * @spec openspec/specs/bookkeeping-icp-opgaaf/spec.md#REQ-ICP-002
+	 */
+	public function revertToQuarterly(string $administrationId, int $year, string $reversedAt): array {
+		$monthly = $this->activeSwitch(administrationId: $administrationId);
+		if ($monthly !== null) {
+			$this->save(
+				switch: array_merge(
+					$monthly,
+					[
+						'status' => 'reversed',
+						'reversedAt' => $reversedAt,
+						'reversalReason' => sprintf('Four quarters of %d below EUR 50,000 in goods supplies.', ($year - 1)),
+					]
+				),
+				uuid: $this->idOf(switch: $monthly)
+			);
+		}
+
+		$quarterly = [
+			'administrationId' => $administrationId,
+			'switchFrom' => 'monthly',
+			'switchTo' => 'quarterly',
+			'effectiveDate' => sprintf('%d-01-01', $year),
+			'status' => 'active',
+		];
+		$this->save(switch: $quarterly, uuid: null);
+
+		return $quarterly;
+	}//end revertToQuarterly()
+
+	/**
+	 * Save a switch, as a new object or over an existing one.
+	 *
+	 * @param array<string,mixed> $switch The switch.
+	 * @param string|null         $uuid   The existing object's id, or null for a new one.
+	 *
+	 * @return void
+	 */
+	private function save(array $switch, ?string $uuid): void {
+		$this->objectService->saveObject(
+			object: $switch,
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->register, schema: 'PeriodicitySwitch'), uuid: $uuid)
+		);
+	}//end save()
+
+	/**
+	 * The object id of a stored switch, from its own id or its @self block.
+	 *
+	 * @param array<string,mixed> $switch The switch.
+	 *
+	 * @return string|null
+	 */
+	private function idOf(array $switch): ?string {
+		$id = ($switch['id'] ?? $switch['@self']['id'] ?? $switch['uuid'] ?? null);
+		if (is_string($id) === false || $id === '') {
+			return null;
+		}
+
+		return $id;
+	}//end idOf()
 }//end class

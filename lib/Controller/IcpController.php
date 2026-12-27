@@ -243,6 +243,96 @@ class IcpController extends Controller {
 	}//end periodicity()
 
 	/**
+	 * The ICP filing periodicity in force on a date, with the active switch and the revert offer (REQ-ICP-002).
+	 *
+	 * Query parameters:
+	 *  - administration_id (required) administration scope.
+	 *  - date              (optional) Y-m-d, today when absent.
+	 *
+	 * @return JSONResponse 200 with the status; 400 on a bad parameter; 500 (no stack trace) on failure.
+	 *
+	 * @spec openspec/specs/bookkeeping-icp-opgaaf/spec.md#REQ-ICP-002
+	 */
+	#[NoAdminRequired]
+	public function periodicityStatus(): JSONResponse {
+		$authError = $this->requireUser();
+		if ($authError !== null) {
+			return $authError;
+		}
+
+		$administrationId = trim((string)$this->request->getParam('administration_id', ''));
+		$date = trim((string)$this->request->getParam('date', ''));
+		if ($date === '') {
+			$date = date('Y-m-d');
+		}
+
+		if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) !== 1) {
+			return new JSONResponse(['error' => 'date must be Y-m-d'], Http::STATUS_BAD_REQUEST);
+		}
+
+		$error = $this->requireMember(administrationId: $administrationId);
+		if ($error !== null) {
+			return $error;
+		}
+
+		return $this->run(
+			action: 'read ICP periodicity',
+			compute: fn (): array => $this->icpService->periodicityStatus(administrationId: $administrationId, date: $date),
+			context: ['administrationId' => $administrationId, 'date' => $date]
+		);
+	}//end periodicityStatus()
+
+	/**
+	 * Go back to quarterly ICP filing from 1 January of a year, after the bookkeeper confirms (REQ-ICP-002).
+	 *
+	 * Body parameters:
+	 *  - administration_id (required) administration scope.
+	 *  - year              (required) the year quarterly filing starts again.
+	 *
+	 * @return JSONResponse 200 with the new switch; 400 on a bad parameter; 409 when the revert is not
+	 *                      offered for that year; 500 (no stack trace) on failure.
+	 *
+	 * @spec openspec/specs/bookkeeping-icp-opgaaf/spec.md#REQ-ICP-002
+	 */
+	#[NoAdminRequired]
+	public function revertPeriodicity(): JSONResponse {
+		$authError = $this->requireUser();
+		if ($authError !== null) {
+			return $authError;
+		}
+
+		$administrationId = trim((string)$this->request->getParam('administration_id', ''));
+		$year = (int)$this->request->getParam('year', 0);
+		if ($year < 2000 || $year > 2100) {
+			return new JSONResponse(['error' => 'year must be a calendar year'], Http::STATUS_BAD_REQUEST);
+		}
+
+		$error = $this->requireMember(administrationId: $administrationId);
+		if ($error !== null) {
+			return $error;
+		}
+
+		$status = $this->run(
+			action: 'read ICP periodicity',
+			compute: fn (): array => $this->icpService->periodicityStatus(administrationId: $administrationId, date: sprintf('%d-01-01', $year)),
+			context: ['administrationId' => $administrationId, 'year' => (string)$year]
+		);
+		if ($status->getStatus() !== Http::STATUS_OK) {
+			return $status;
+		}
+
+		if (($status->getData()['revertOffered'] ?? false) !== true) {
+			return new JSONResponse(['error' => 'Going back to quarterly filing is not offered for this year'], Http::STATUS_CONFLICT);
+		}
+
+		return $this->run(
+			action: 'revert ICP periodicity',
+			compute: fn (): array => $this->icpService->revertToQuarterly(administrationId: $administrationId, year: $year),
+			context: ['administrationId' => $administrationId, 'year' => (string)$year]
+		);
+	}//end revertPeriodicity()
+
+	/**
 	 * Validate a buyer VAT-ID against VIES and persist evidence (REQ-ICP-001, REQ-ICP-009).
 	 *
 	 * Body parameters:

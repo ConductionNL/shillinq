@@ -35,6 +35,8 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Service;
 
+use DateTimeImmutable;
+use InvalidArgumentException;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\IcpServiceInterface;
 use OCA\Shillinq\Service\Icp\IcpInvoiceSupplies;
@@ -129,6 +131,69 @@ class IcpService implements IcpServiceInterface {
 		];
 
 	}//end periodicityCheck()
+
+	/**
+	 * The ICP filing periodicity in force on a date, and whether going back to quarterly is offered (REQ-ICP-002).
+	 *
+	 * @param string $administrationId The administration.
+	 * @param string $date             The date (Y-m-d).
+	 *
+	 * @return array{date:string,periodicity:string,switch:array<string,mixed>|null,revertOffered:bool}
+	 *
+	 * @spec openspec/specs/bookkeeping-icp-opgaaf/spec.md#REQ-ICP-002
+	 */
+	public function periodicityStatus(string $administrationId, string $date): array {
+		$year = (int)substr($date, 0, 4);
+
+		return [
+			'date' => $date,
+			'periodicity' => $this->periodicity()->periodicityOn(administrationId: $administrationId, date: $date),
+			'switch' => $this->periodicity()->activeSwitch(administrationId: $administrationId),
+			'revertOffered' => $this->revertOffered(administrationId: $administrationId, year: $year),
+		];
+	}//end periodicityStatus()
+
+	/**
+	 * Go back to quarterly filing from 1 January of a year, once the bookkeeper confirms the offer (REQ-ICP-002).
+	 *
+	 * @param string $administrationId The administration.
+	 * @param int    $year             The year quarterly filing starts again.
+	 *
+	 * @return array<string,mixed> The new switch back to quarterly.
+	 *
+	 * @throws \InvalidArgumentException When the revert is not offered for that year.
+	 *
+	 * @spec openspec/specs/bookkeeping-icp-opgaaf/spec.md#REQ-ICP-002
+	 */
+	public function revertToQuarterly(string $administrationId, int $year): array {
+		if ($this->revertOffered(administrationId: $administrationId, year: $year) === false) {
+			throw new InvalidArgumentException(sprintf('Going back to quarterly ICP filing is not offered for %d.', $year));
+		}
+
+		return $this->periodicity()->revertToQuarterly(
+			administrationId: $administrationId,
+			year: $year,
+			reversedAt: (new DateTimeImmutable())->format(DATE_ATOM)
+		);
+	}//end revertToQuarterly()
+
+	/**
+	 * Whether a monthly filer may go back to quarterly from 1 January of a year.
+	 *
+	 * @param string $administrationId The administration.
+	 * @param int    $year             The year.
+	 *
+	 * @return bool
+	 */
+	private function revertOffered(string $administrationId, int $year): bool {
+		$breaches = [];
+		foreach ([1, 2, 3, 4] as $quarter) {
+			$supplies = $this->suppliesForPeriod(administrationId: $administrationId, period: sprintf('%d-Q%d', ($year - 1), $quarter));
+			$breaches[] = $this->calculator->periodicityBreach(quarterSupplies: $supplies)['breached'];
+		}
+
+		return $this->periodicity()->revertOffered(administrationId: $administrationId, year: $year, previousBreaches: $breaches);
+	}//end revertOffered()
 
 	/**
 	 * Reconcile a period's ICP ledger total against the BTW-aangifte rubriek 3b (REQ-ICP-004).

@@ -103,6 +103,10 @@ class IcpPeriodicityTest extends TestCase {
 			 */
 			public function saveObject(array $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multitenancy = true): array {
 				$this->saved[(string)$options->target->schema][] = $object;
+				if ($options->uuid !== null) {
+					$this->switches = array_values(array_filter($this->switches, static fn (array $row): bool => ($row['id'] ?? null) !== $options->uuid));
+				}
+
 				$this->switches[] = $object;
 				return $object;
 			}//end saveObject()
@@ -241,4 +245,37 @@ class IcpPeriodicityTest extends TestCase {
 		self::assertFalse($periodicity->revertOffered(administrationId: 'adm-1', year: 2026, previousBreaches: [false, false, false]));
 		self::assertFalse($this->periodicity()->revertOffered(administrationId: 'adm-1', year: 2026, previousBreaches: [false, false, false, false]));
 	}//end testRevertIsOfferedOnlyAfterFourQuietQuartersOfAMonthlyYear()
+	/**
+	 * Confirming the revert reverses the monthly switch and makes quarterly filing in force from 1 January.
+	 *
+	 * @return void
+	 */
+	public function testConfirmingTheRevertMakesQuarterlyInForceFromJanuary(): void {
+		$monthly = ['id' => 'sw-1', 'administrationId' => 'adm-1', 'switchFrom' => 'quarterly', 'switchTo' => 'monthly', 'effectiveDate' => '2025-04-01', 'status' => 'active'];
+		$periodicity = $this->periodicity(switches: [$monthly]);
+
+		$quarterly = $periodicity->revertToQuarterly(administrationId: 'adm-1', year: 2026, reversedAt: '2026-01-02T09:00:00+00:00');
+
+		self::assertSame(['administrationId' => 'adm-1', 'switchFrom' => 'monthly', 'switchTo' => 'quarterly', 'effectiveDate' => '2026-01-01', 'status' => 'active'], $quarterly);
+		$reversed = $this->store->saved['PeriodicitySwitch'][0];
+		self::assertSame('sw-1', $reversed['id']);
+		self::assertSame('reversed', $reversed['status']);
+		self::assertSame('2026-01-02T09:00:00+00:00', $reversed['reversedAt']);
+		self::assertSame('Four quarters of 2025 below EUR 50,000 in goods supplies.', $reversed['reversalReason']);
+		self::assertSame('quarterly', $periodicity->periodicityOn(administrationId: 'adm-1', date: '2026-01-01'));
+		self::assertSame($quarterly, $periodicity->activeSwitch(administrationId: 'adm-1'));
+	}//end testConfirmingTheRevertMakesQuarterlyInForceFromJanuary()
+
+	/**
+	 * After a revert, a new breach switches to monthly again.
+	 *
+	 * @return void
+	 */
+	public function testABreachAfterARevertSwitchesToMonthlyAgain(): void {
+		$quarterly = ['administrationId' => 'adm-1', 'switchFrom' => 'monthly', 'switchTo' => 'quarterly', 'effectiveDate' => '2026-01-01', 'status' => 'active'];
+		$switch = $this->periodicity(switches: [$quarterly])->recordBreach(administrationId: 'adm-1', quarter: '2026-Q1', quarterSupplies: $this->q1Breach());
+
+		self::assertSame('monthly', $switch['switchTo']);
+		self::assertSame('2026-04-01', $switch['effectiveDate']);
+	}//end testABreachAfterARevertSwitchesToMonthlyAgain()
 }//end class

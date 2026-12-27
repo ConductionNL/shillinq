@@ -326,6 +326,32 @@ final class IcpServiceTest extends TestCase {
 	}//end testPeriodicityCheckUnderTheThresholdHasNoSwitch()
 
 	/**
+	 * Without a switch, quarterly filing is in force and no revert is offered (REQ-ICP-002).
+	 *
+	 * @return void
+	 */
+	public function testPeriodicityStatusWithoutASwitchIsQuarterly(): void {
+		$service = $this->buildService([$this->supply('adm-1', '2025-05-01', 'BE0123456789', 'L', 1000.0)], []);
+
+		self::assertSame(
+			['date' => '2026-01-05', 'periodicity' => 'quarterly', 'switch' => null, 'revertOffered' => false],
+			$service->periodicityStatus(administrationId: 'adm-1', date: '2026-01-05')
+		);
+	}//end testPeriodicityStatusWithoutASwitchIsQuarterly()
+
+	/**
+	 * A revert that is not offered is refused and stores nothing.
+	 *
+	 * @return void
+	 */
+	public function testRevertToQuarterlyIsRefusedWhenNotOffered(): void {
+		$service = $this->buildService([], []);
+
+		$this->expectException(\InvalidArgumentException::class);
+		$service->revertToQuarterly(administrationId: 'adm-1', year: 2026);
+	}//end testRevertToQuarterlyIsRefusedWhenNotOffered()
+
+	/**
 	 * Reconciliation matches against a VatReturn's rubriek 3b proxy (REQ-ICP-004).
 	 *
 	 * @return void

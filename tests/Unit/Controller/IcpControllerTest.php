@@ -308,6 +308,76 @@ final class IcpControllerTest extends TestCase {
 	}//end testPeriodicityMissingQuarterReturns400()
 
 	/**
+	 * The periodicity status for a date is passed through (REQ-ICP-002).
+	 *
+	 * @return void
+	 */
+	public function testPeriodicityStatusReturnsTheServiceStatus(): void {
+		$this->withParams(['administration_id' => 'adm-1', 'date' => '2026-04-10']);
+		$payload = ['date' => '2026-04-10', 'periodicity' => 'monthly', 'switch' => ['switchTo' => 'monthly'], 'revertOffered' => false];
+		$this->service->expects($this->once())->method('periodicityStatus')->with('adm-1', '2026-04-10')->willReturn($payload);
+
+		$response = $this->controller->periodicityStatus();
+
+		self::assertSame(Http::STATUS_OK, $response->getStatus());
+		self::assertSame($payload, $response->getData());
+	}//end testPeriodicityStatusReturnsTheServiceStatus()
+
+	/**
+	 * A malformed date is refused before the service is asked.
+	 *
+	 * @return void
+	 */
+	public function testPeriodicityStatusRefusesAMalformedDate(): void {
+		$this->withParams(['administration_id' => 'adm-1', 'date' => '10-04-2026']);
+		$this->service->expects($this->never())->method('periodicityStatus');
+
+		self::assertSame(Http::STATUS_BAD_REQUEST, $this->controller->periodicityStatus()->getStatus());
+	}//end testPeriodicityStatusRefusesAMalformedDate()
+
+	/**
+	 * Confirming an offered revert stores the switch back to quarterly.
+	 *
+	 * @return void
+	 */
+	public function testRevertPeriodicityRevertsWhenOffered(): void {
+		$this->withParams(['administration_id' => 'adm-1', 'year' => '2026']);
+		$this->service->method('periodicityStatus')->with('adm-1', '2026-01-01')->willReturn(['date' => '2026-01-01', 'periodicity' => 'monthly', 'switch' => null, 'revertOffered' => true]);
+		$quarterly = ['switchFrom' => 'monthly', 'switchTo' => 'quarterly', 'effectiveDate' => '2026-01-01', 'status' => 'active'];
+		$this->service->expects($this->once())->method('revertToQuarterly')->with('adm-1', 2026)->willReturn($quarterly);
+
+		$response = $this->controller->revertPeriodicity();
+
+		self::assertSame(Http::STATUS_OK, $response->getStatus());
+		self::assertSame($quarterly, $response->getData());
+	}//end testRevertPeriodicityRevertsWhenOffered()
+
+	/**
+	 * A revert that is not offered is refused with 409 and nothing is stored.
+	 *
+	 * @return void
+	 */
+	public function testRevertPeriodicityRefusesWhenNotOffered(): void {
+		$this->withParams(['administration_id' => 'adm-1', 'year' => '2026']);
+		$this->service->method('periodicityStatus')->willReturn(['date' => '2026-01-01', 'periodicity' => 'monthly', 'switch' => null, 'revertOffered' => false]);
+		$this->service->expects($this->never())->method('revertToQuarterly');
+
+		self::assertSame(Http::STATUS_CONFLICT, $this->controller->revertPeriodicity()->getStatus());
+	}//end testRevertPeriodicityRefusesWhenNotOffered()
+
+	/**
+	 * A year outside the calendar range is refused.
+	 *
+	 * @return void
+	 */
+	public function testRevertPeriodicityRefusesABadYear(): void {
+		$this->withParams(['administration_id' => 'adm-1', 'year' => 'soon']);
+		$this->service->expects($this->never())->method('revertToQuarterly');
+
+		self::assertSame(Http::STATUS_BAD_REQUEST, $this->controller->revertPeriodicity()->getStatus());
+	}//end testRevertPeriodicityRefusesABadYear()
+
+	/**
 	 * A service exception yields HTTP 500 with no stack trace leaked (ADR-005).
 	 *
 	 * @return void
