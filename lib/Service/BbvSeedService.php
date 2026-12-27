@@ -31,7 +31,7 @@ namespace OCA\Shillinq\Service;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Shillinq\Kernel\Contracts\BbvSeedServiceInterface;
-use OCA\Shillinq\Support\ReadsRegisterSlug;
+use OCA\Shillinq\Support\RegisterSlug;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -43,7 +43,6 @@ use Psr\Log\LoggerInterface;
  */
 class BbvSeedService implements BbvSeedServiceInterface {
 
-	use ReadsRegisterSlug;
 	/**
 	 * Catalogue descriptors mapping each seed file to its root array key, target
 	 * schema, and deduplication field.
@@ -215,7 +214,7 @@ class BbvSeedService implements BbvSeedServiceInterface {
 		$secondaryDedupField = $target['secondary'];
 		$seeded = 0;
 		$skipped = 0;
-		$registerSlug = $this->getRegisterSlug();
+		$registerSlug = RegisterSlug::fromConfig(config: $this->appConfig);
 
 		foreach ($rows as $row) {
 			$filters = $this->dedupFilters(row: $row, dedupField: $dedupField, secondaryDedupField: $secondaryDedupField);
