@@ -36,7 +36,7 @@ client > blended default). No PHP rate-calculation service; lookup is
 declarative aggregation per REQ-RATE-005.
 
 #### Scenario: Reviewer confirms no parallel rate table
-@e2e exclude a static register/schema or code-shape rule with no runtime behaviour in the page
+@e2e exclude a code-shape rule with no runtime behaviour in the page; covered by tests/Unit/Docs/NoParallelRateTableTest.php::testNoMapperNamesAParallelRateTable (phpunit), which scans lib/Db and first proves its pattern catches the four names the spec lists
 
 - **GIVEN** the shillinq codebase
 - **WHEN** scanned for `lib/Db/` Mapper classes naming
@@ -45,7 +45,7 @@ declarative aggregation per REQ-RATE-005.
 - **THEN** no such classes SHALL exist.
 
 #### Scenario: Rate-card version is effective-dated
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a server-side rule with no screen of its own; covered by tests/Unit/Service/RateCardResolverTest.php::testALookupBeforeTheEffectiveDateGetsNoRate (phpunit); a lookup the day before returns no rate and the effective day returns it
 
 - **GIVEN** a `RateCardVersion` with effectiveDate=2026-02-01
 - **WHEN** a rate lookup occurs on 2026-01-31
@@ -93,7 +93,7 @@ The system SHALL satisfy this requirement: The `RateCardVersion` schema SHALL de
 Schema.org annotation: `schema:Thing`.
 
 #### Scenario: Non-overlapping effective-date windows per template
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a server-side rule with no screen of its own; covered by tests/Unit/Service/RateCardResolverTest.php::testAdjoiningVersionsEachOwnTheirWindowAndExpiryIsInclusive (phpunit): 15 March answers V1, 15 April answers V2
 
 - **GIVEN** a template with version V1 (2026-01-01 to 2026-03-31)
   and version V2 (2026-04-01 onwards)
@@ -102,7 +102,7 @@ Schema.org annotation: `schema:Thing`.
   2026-04-15 returns V2.
 
 #### Scenario: Version expiry is inclusive
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a server-side rule with no screen of its own; covered by tests/Unit/Service/RateCardResolverTest.php::testAdjoiningVersionsEachOwnTheirWindowAndExpiryIsInclusive (phpunit), which looks up on the expiry day itself and still gets V1
 
 - **GIVEN** version V1 with expiryDate=2026-03-31
 - **WHEN** rate lookup occurs on 2026-03-31
