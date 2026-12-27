@@ -187,7 +187,8 @@ final class ContributionControllerTest extends TestCase {
 		$response = $this->controller($this->call(['kind' => 'donation']))->raise();
 
 		self::assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
-		self::assertStringContainsString('donation', $response->getData()['error']);
+		self::assertStringContainsString('donation', $response->getData()['message']);
+		self::assertSame('contribution-unknown-kind', $response->getData()['error']);
 		self::assertSame([], $this->store->saved);
 	}//end testAMalformedCallAnswers400()
 
@@ -238,7 +239,7 @@ final class ContributionControllerTest extends TestCase {
 	}//end failingController()
 
 	/**
-	 * A raise the service refuses with 403 answers 403 with the reason, unlogged.
+	 * A raise the service refuses with 403 answers 403 with a fixed body, unlogged.
 	 *
 	 * @return void
 	 */
@@ -249,8 +250,23 @@ final class ContributionControllerTest extends TestCase {
 		$response = $this->failingController(new \RuntimeException('403 Not your school.'), $logger)->raise();
 
 		self::assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
-		self::assertSame(['error' => 'Not your school.'], $response->getData());
+		self::assertSame(['error' => 'Raising school contributions needs the payment.request action.'], $response->getData());
 	}//end testAForbiddenRaiseAnswers403()
+
+	/**
+	 * An InvalidArgumentException that is not a contribution refusal is a logged 500 without its text.
+	 *
+	 * @return void
+	 */
+	public function testAForeignInvalidArgumentAnswers500WithoutItsText(): void {
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects(self::once())->method('error');
+
+		$response = $this->failingController(new \InvalidArgumentException('SQLSTATE[22P02] secret'), $logger)->raise();
+
+		self::assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $response->getStatus());
+		self::assertSame(['error' => 'The contributions could not be raised.'], $response->getData());
+	}//end testAForeignInvalidArgumentAnswers500WithoutItsText()
 
 	/**
 	 * Any other failure is logged and answers 500 without its detail.
