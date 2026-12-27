@@ -297,12 +297,14 @@ documents — with no write actions and no local event store.
 
 
 #### Scenario: The signing-trail nav leaf is removed but the page stays routable
+@e2e exclude no test asserts this yet and the nav half is not built: `src/manifest.json` still lists `BookkeepingSigningTrail` as a Bookkeeping menu leaf and `src/menu-layout.json` does not remove it; the page stays routable (tests/vitest/signingTrailPage.spec.js)
 
 - **GIVEN** `src/menu-layout.json`
 - **WHEN** the navigation is rendered
 - **THEN** `BookkeepingSigningTrail` MUST NOT appear as a Bookkeeping nav leaf, **and** its page MUST remain reachable by direct route (deep-link), consistent with the existing `removals` pattern
 
 #### Scenario: The surviving page owns no local trail
+@e2e exclude covered by tests/vitest/signingTrailPage.spec.js (vitest): a read-only logs page on the OpenRegister audit-trail endpoint, no write action, and no register schema that stores a trail
 
 - **GIVEN** the (if implemented) `BookkeepingSigningTrail` page
 - **WHEN** inspected
@@ -318,6 +320,7 @@ the object-acl `manage` permission, and subjects in `nl` + `en` (metadata-only).
 imperative notification dispatch (gate-18); no app-local signing engine emits them.
 
 #### Scenario: Finance users are notified when the outcome arrives
+@e2e exclude covered by tests/Unit/Settings/SigningOutcomeNotificationsTest.php::testAnOutcomeNotifiesOwnerAndManagersInBothLanguages and ::testTheSigningClassesDispatchNothing (phpunit): eight rules on ACMReport, AnnualReport and ActuarialValuation fire on the update that sets the mirror field, notify the owner and the manage group with nl and en subjects, and the signing classes send nothing themselves; OpenRegister's engine delivering them is not asserted here
 
 - **GIVEN** an `ACMReport` whose `signingStatus` transitions to `signed` (or an `AnnualReport` whose `decisionOutcome` transitions to `approved`)
 - **WHEN** the relevant `SigningConcludedEvent` / `DecisionConcludedEvent` listener writes the mirror
