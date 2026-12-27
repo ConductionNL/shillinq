@@ -20802,6 +20802,8 @@
       },
       "administrationId": "00000000-0000-0000-0000-000000000000",
       "orderDate": "2026-01-01",
+      "termStart": "2026-01-01",
+      "termEnd": "2026-12-31",
       "status": "active",
       "currency": "EUR",
       "orderNumber": "SO-2026-0001",
@@ -20813,6 +20815,16 @@
         "schema": "SalesOrderLine",
         "slug": "sales-order-line-2026-0001-a"
       },
+      "administrationId": "00000000-0000-0000-0000-000000000000",
+      "nature": "RECURRING",
+      "label": "SaaS subscription",
+      "amount": 12000.0,
+      "frequency": "ANNUALLY",
+      "recognitionMethod": "OVER_TIME",
+      "recognitionDate": null,
+      "termStart": null,
+      "termEnd": null,
+      "accountNumber": "8100",
       "salesOrder": "sales-order-2026-0001"
     },
     {
@@ -20821,6 +20833,16 @@
         "schema": "SalesOrderLine",
         "slug": "sales-order-line-2026-0001-b"
       },
+      "administrationId": "00000000-0000-0000-0000-000000000000",
+      "nature": "ONE_OFF",
+      "label": "Implementation fee",
+      "amount": 5000.0,
+      "frequency": null,
+      "recognitionMethod": "POINT_IN_TIME",
+      "recognitionDate": "2026-01-15",
+      "termStart": null,
+      "termEnd": null,
+      "accountNumber": "8200",
       "salesOrder": "sales-order-2026-0001"
     },
     {
@@ -20829,6 +20851,16 @@
         "schema": "SalesOrderLine",
         "slug": "sales-order-line-2026-0001-c"
       },
+      "administrationId": "00000000-0000-0000-0000-000000000000",
+      "nature": "RECURRING",
+      "label": "Monthly retainer",
+      "amount": 1500.0,
+      "frequency": "MONTHLY",
+      "recognitionMethod": "OVER_TIME",
+      "recognitionDate": null,
+      "termStart": null,
+      "termEnd": null,
+      "accountNumber": "8100",
       "salesOrder": "sales-order-2026-0001"
     },
     {

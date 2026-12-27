@@ -494,6 +494,21 @@
             "description": "Sales-order lifecycle state.",
             "default": "draft",
             "title": "Status"
+          },
+          "termStart": {
+            "type": "string",
+            "format": "date",
+            "description": "Start of the booking term.",
+            "example": "2026-01-01",
+            "title": "Term Start"
+          },
+          "termEnd": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "End of the booking term; null = indefinite (open-ended) booking.",
+            "example": "2026-12-31",
+            "title": "Term End"
           }
         },
         "x-openregister-lifecycle": {
@@ -699,18 +714,251 @@
             "description": "FK (slug/uuid) to the IFRS 15 PerformanceObligation (bookkeeping-ifrs15-revenue).",
             "nullable": true,
             "title": "Performance Obligation Reference"
+          },
+          "administrationId": {
+            "type": "string",
+            "description": "FK to the Administration tenant.",
+            "example": "00000000-0000-0000-0000-000000000000",
+            "title": "Administration ID"
+          },
+          "nature": {
+            "type": "string",
+            "description": "Whether the line is recurring or one-off.",
+            "enum": [
+              "RECURRING",
+              "ONE_OFF"
+            ],
+            "example": "RECURRING",
+            "title": "Nature"
+          },
+          "label": {
+            "type": "string",
+            "description": "Human-readable line label.",
+            "example": "SaaS subscription",
+            "title": "Label"
+          },
+          "amount": {
+            "type": "number",
+            "multipleOf": 0.01,
+            "minimum": 0,
+            "description": "Per-interval amount for RECURRING (normalized to a monthly rate via frequentie); total amount for ONE_OFF. EUR.",
+            "example": 12000.0,
+            "title": "Amount"
+          },
+          "monthValue": {
+            "type": "number",
+            "description": "Monthly-normalized recurring amount; derived: do not set directly. 0 for one-off lines.",
+            "example": 1000.0,
+            "title": "Monthly Value"
+          },
+          "frequency": {
+            "type": "string",
+            "nullable": true,
+            "description": "Recurrence frequency. Required for RECURRING lines; null for ONE_OFF. Normalized to a monthly rate by the engine (MONTHLY=1, QUARTERLY=1/3, ANNUALLY=1/12, WEEKLY=52/12, FORTNIGHTLY=26/12).",
+            "enum": [
+              "MONTHLY",
+              "QUARTERLY",
+              "ANNUALLY",
+              "WEEKLY",
+              "FORTNIGHTLY"
+            ],
+            "example": "ANNUALLY",
+            "title": "Frequency"
+          },
+          "recognitionMethod": {
+            "type": "string",
+            "description": "How the line is recognized. OVER_TIME prorates across the effective term; POINT_IN_TIME recognizes the full amount on recognitionDate.",
+            "enum": [
+              "OVER_TIME",
+              "POINT_IN_TIME"
+            ],
+            "example": "OVER_TIME",
+            "title": "Recognition Method"
+          },
+          "recognitionDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "Required for POINT_IN_TIME lines; the date the performance obligation is satisfied. Null for OVER_TIME lines.",
+            "example": "2026-01-15",
+            "title": "Recognition Date"
+          },
+          "termStart": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "Line term start; inherits the parent SalesOrder's termStart when null.",
+            "example": null,
+            "title": "Term Start"
+          },
+          "termEnd": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "Line term end; inherits the parent SalesOrder's termEnd when null.",
+            "example": null,
+            "title": "Term End"
+          },
+          "accountNumber": {
+            "type": "string",
+            "description": "GL account code for the recognized revenue. FK to Account.accountNumber.",
+            "example": "8100",
+            "title": "Account Number"
           }
         },
         "x-openregister-calculations": {
-          "backorderQuantity": {
-            "type": "number",
-            "description": "backorderQuantity = max(orderedQuantity - deliveredQuantity, 0). Declarative per ADR-031 (design D2).",
-            "expr": "max(@self.orderedQuantity - @self.deliveredQuantity, 0)"
-          },
-          "uninvoicedQuantity": {
-            "type": "number",
-            "description": "uninvoicedQuantity = max(deliveredQuantity - invoicedQuantity, 0).",
-            "expr": "max(@self.deliveredQuantity - @self.invoicedQuantity, 0)"
+          "monthValue": {
+            "description": "Monthly-normalized recurring amount: amount × frequencyFactor(frequency), 0 for ONE_OFF lines (one-offs contribute nothing to recurring run-rate). Factors: MONTHLY=1, QUARTERLY=1/3, ANNUALLY=1/12, WEEKLY=52/12, FORTNIGHTLY=26/12 (the frequency enum's own values). Derived: do not set directly. Pipelinq SUMs this (filtered nature=RECURRING) for its CRM run-rate tile. Expressed in OpenRegister's JSON-AST calc grammar (CalculationEvaluator) with materialise:true. The on-save listener skips calcs without it.",
+            "materialise": true,
+            "targetField": "monthValue",
+            "expression": {
+              "if": [
+                {
+                  "eq": [
+                    {
+                      "prop": "nature"
+                    },
+                    {
+                      "lit": "ONE_OFF"
+                    }
+                  ]
+                },
+                {
+                  "lit": 0
+                },
+                {
+                  "if": [
+                    {
+                      "eq": [
+                        {
+                          "prop": "frequency"
+                        },
+                        {
+                          "lit": "MONTHLY"
+                        }
+                      ]
+                    },
+                    {
+                      "prop": "amount"
+                    },
+                    {
+                      "if": [
+                        {
+                          "eq": [
+                            {
+                              "prop": "frequency"
+                            },
+                            {
+                              "lit": "QUARTERLY"
+                            }
+                          ]
+                        },
+                        {
+                          "/": [
+                            {
+                              "prop": "amount"
+                            },
+                            {
+                              "lit": 3
+                            }
+                          ]
+                        },
+                        {
+                          "if": [
+                            {
+                              "eq": [
+                                {
+                                  "prop": "frequency"
+                                },
+                                {
+                                  "lit": "ANNUALLY"
+                                }
+                              ]
+                            },
+                            {
+                              "/": [
+                                {
+                                  "prop": "amount"
+                                },
+                                {
+                                  "lit": 12
+                                }
+                              ]
+                            },
+                            {
+                              "if": [
+                                {
+                                  "eq": [
+                                    {
+                                      "prop": "frequency"
+                                    },
+                                    {
+                                      "lit": "WEEKLY"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "/": [
+                                    {
+                                      "*": [
+                                        {
+                                          "prop": "amount"
+                                        },
+                                        {
+                                          "lit": 52
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "lit": 12
+                                    }
+                                  ]
+                                },
+                                {
+                                  "if": [
+                                    {
+                                      "eq": [
+                                        {
+                                          "prop": "frequency"
+                                        },
+                                        {
+                                          "lit": "FORTNIGHTLY"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "/": [
+                                        {
+                                          "*": [
+                                            {
+                                              "prop": "amount"
+                                            },
+                                            {
+                                              "lit": 26
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "lit": 12
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "lit": 0
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "nullable": true
           }
         },
         "x-openregister-audit-trail": {

@@ -30139,6 +30139,7 @@
         "customerReference": "Voorbeeld Customerreference 1",
         "administrationId": "Voorbeeld Administrationid 1",
         "orderDate": "2026-03-01",
+        "termStart": "2026-03-01",
         "status": "draft",
         "currency": "EUR",
         "sourceQuoteReference": "Voorbeeld Sourcequotereference 1",
@@ -30152,7 +30153,8 @@
         "invoicingMode": "on-delivery",
         "creditCheckResult": "passed",
         "blanketOrderFlag": false,
-        "masterOrderReference": "Voorbeeld Masterorderreference 1"
+        "masterOrderReference": "Voorbeeld Masterorderreference 1",
+        "termEnd": "2026-03-01"
 },
       {
         "@self": {
@@ -30164,6 +30166,7 @@
         "customerReference": "Voorbeeld Customerreference 2",
         "administrationId": "Voorbeeld Administrationid 2",
         "orderDate": "2026-03-02",
+        "termStart": "2026-03-02",
         "status": "confirmed",
         "currency": "EUR",
         "sourceQuoteReference": "Voorbeeld Sourcequotereference 2",
@@ -30177,7 +30180,8 @@
         "invoicingMode": "on-order",
         "creditCheckResult": "warning",
         "blanketOrderFlag": false,
-        "masterOrderReference": "Voorbeeld Masterorderreference 2"
+        "masterOrderReference": "Voorbeeld Masterorderreference 2",
+        "termEnd": "2026-03-02"
 },
       {
         "@self": {
@@ -30189,6 +30193,7 @@
         "customerReference": "Voorbeeld Customerreference 3",
         "administrationId": "Voorbeeld Administrationid 3",
         "orderDate": "2026-03-03",
+        "termStart": "2026-03-03",
         "status": "partial",
         "currency": "EUR",
         "sourceQuoteReference": "Voorbeeld Sourcequotereference 3",
@@ -30202,7 +30207,8 @@
         "invoicingMode": "consolidated-monthly",
         "creditCheckResult": "blocked",
         "blanketOrderFlag": false,
-        "masterOrderReference": "Voorbeeld Masterorderreference 3"
+        "masterOrderReference": "Voorbeeld Masterorderreference 3",
+        "termEnd": "2026-03-03"
 },
       {
         "@self": {
@@ -30211,6 +30217,11 @@
           "slug": "salesorderline-salesorderline-1-1"
         },
         "salesOrder": "Voorbeeld Salesorder 1",
+        "administrationId": "Voorbeeld Administrationid 1",
+        "nature": "RECURRING",
+        "label": "Voorbeeld Label 1",
+        "amount": 0.01,
+        "recognitionMethod": "OVER_TIME",
         "lineNumber": 1,
         "productReference": "Voorbeeld Productreference 1",
         "description": "Voorbeeld Description 1",
@@ -30223,8 +30234,11 @@
         "vatRate": 21,
         "requestedDeliveryDate": "2026-03-01",
         "projectReference": "Voorbeeld Projectreference 1",
-        "performanceObligationReference": "Voorbeeld Performanceobligationreference 1"
-},
+        "performanceObligationReference": "Voorbeeld Performanceobligationreference 1",
+        "monthValue": 1.0,
+        "frequency": "MONTHLY",
+        "recognitionDate": "2026-03-01"
+      },
       {
         "@self": {
           "register": "shillinq",
@@ -30232,6 +30246,11 @@
           "slug": "salesorderline-salesorderline-2-2"
         },
         "salesOrder": "Voorbeeld Salesorder 2",
+        "administrationId": "Voorbeeld Administrationid 2",
+        "nature": "ONE_OFF",
+        "label": "Voorbeeld Label 2",
+        "amount": 1.0,
+        "recognitionMethod": "POINT_IN_TIME",
         "lineNumber": 2,
         "productReference": "Voorbeeld Productreference 2",
         "description": "Voorbeeld Description 2",
@@ -30244,8 +30263,11 @@
         "vatRate": 21,
         "requestedDeliveryDate": "2026-03-02",
         "projectReference": "Voorbeeld Projectreference 2",
-        "performanceObligationReference": "Voorbeeld Performanceobligationreference 2"
-},
+        "performanceObligationReference": "Voorbeeld Performanceobligationreference 2",
+        "monthValue": 2.0,
+        "frequency": "QUARTERLY",
+        "recognitionDate": "2026-03-02"
+      },
       {
         "@self": {
           "register": "shillinq",
@@ -30253,6 +30275,11 @@
           "slug": "salesorderline-salesorderline-3-3"
         },
         "salesOrder": "Voorbeeld Salesorder 3",
+        "administrationId": "Voorbeeld Administrationid 3",
+        "nature": "RECURRING",
+        "label": "Voorbeeld Label 3",
+        "amount": 2.0,
+        "recognitionMethod": "OVER_TIME",
         "lineNumber": 3,
         "productReference": "Voorbeeld Productreference 3",
         "description": "Voorbeeld Description 3",
@@ -30265,8 +30292,11 @@
         "vatRate": 21,
         "requestedDeliveryDate": "2026-03-03",
         "projectReference": "Voorbeeld Projectreference 3",
-        "performanceObligationReference": "Voorbeeld Performanceobligationreference 3"
-},
+        "performanceObligationReference": "Voorbeeld Performanceobligationreference 3",
+        "monthValue": 3.0,
+        "frequency": "ANNUALLY",
+        "recognitionDate": "2026-03-03"
+      },
       {
         "@self": {
           "register": "shillinq",
