@@ -122,6 +122,7 @@ Rollover-cap enforcement MUST apply per pool's policy:
 - If `reset-balance = true`: carryover = 0 (no carryover to next month)
 
 #### Scenario: End of January: enforce carryover cap
+@e2e exclude partly covered by tests/Unit/Settings/RetainerTrueUpLifecycleFragmentTest.php::testRolloverRecordsTheCapItApplied (phpunit): the RetainerRollover schema declares carryoverHours, carryoverAmount, carryoverCapApplied and capValueApplied. Not built: no code under lib/ creates a RetainerRollover or applies the carryover cap at period close, so the 50 hour result is not asserted
 
 GIVEN: RetainerPool RETN-2026-01-001 (policy: carryover-max=50 hours, rate=€75/h) with remaining balance of 60 hours (€4,500)  
 WHEN: period closes on 2026-01-31  
@@ -246,6 +247,7 @@ The next-period pool MUST be auto-created (or template-created for approval)
 with status=draft; operator approval required before activation.
 
 #### Scenario: Rollover to February after January settlement
+@e2e exclude not built, so no test asserts it: no code under lib/ carries a settled pool's balance into the next period's draft pool; only the RetainerRollover schema that would record it is declared (see tests/Unit/Settings/RetainerTrueUpLifecycleFragmentTest.php::testRolloverRecordsTheCapItApplied)
 
 GIVEN: January pool RETN-2026-01-001 settled with carryover=50 hours (€3,750, cap=€3,750)  
 WHEN: February pool template is created based on rollover  
