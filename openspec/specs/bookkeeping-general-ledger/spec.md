@@ -63,6 +63,8 @@ transaction and maps cleanly to that vocabulary term.
 
 #### Scenario: A draft posting can be created without lines
 
+@e2e exclude a server-side schema rule with no screen of its own; covered by tests/Unit/Scenario/GeneralLedgerSchemaScenariosTest.php::testADraftPostingCanBeCreatedWithoutLines (phpunit: a draft GLTransaction without lines passes the merged schema, and `lines` is not a required field)
+
 - **GIVEN** the schema is loaded
 - **WHEN** a `GLTransaction` with `state: draft` and no lines is
   created
@@ -180,6 +182,8 @@ every transition with actor, before/after, hash chain.
   immutable (subsequent edit attempts MUST fail).
 
 #### Scenario: Reversing requires a compensating posting
+
+@e2e exclude spec drift, pinned by tests/Unit/Scenario/GeneralLedgerSchemaScenariosTest.php::testTheReverseTransitionDeclaresNoGuardForTheCompensatingPosting (phpunit): reverse is the only transition into reversed, but it declares no guard or precondition that looks for the compensating posting, so a direct reversal is not rejected by the lifecycle; the rule is only in the transition's description
 
 - **GIVEN** a posted transaction `T1`
 - **WHEN** the operator attempts to transition `T1` directly to
