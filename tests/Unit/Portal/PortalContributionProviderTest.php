@@ -224,6 +224,8 @@ class PortalContributionProviderTest extends TestCase {
 	 * Non-matching subjects get null — fail-closed audience filtering.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-unknown-audience-still-fails-closed
 	 */
 	public function testGetContributionReturnsNullForNonMatchingSubjects(): void {
 		// `client` is served since portal-client-invoices; `resident` never is.
@@ -502,6 +504,7 @@ class PortalContributionProviderTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-paymentrequest-is-reachable-only-through-the-invoices-customer-scope
 	 */
 	public function testCustomerManifestArInvoiceAndPaymentRequestWiring(): void {
 		$manifest = $this->provider->getContribution(self::CUSTOMER_SUBJECT);
@@ -607,6 +610,7 @@ class PortalContributionProviderTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-no-customer-collection-is-scoped-by-administration-or-a-client-id
 	 */
 	public function testCustomerInvoiceIdorBoundary(): void {
 		$manifest = $this->provider->getContribution(self::CUSTOMER_SUBJECT);
@@ -646,6 +650,8 @@ class PortalContributionProviderTest extends TestCase {
 	 * The supplier manifest carries exactly the two verified collections.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-supplier-subject-receives-the-supplier-manifest
 	 */
 	public function testSupplierManifestShape(): void {
 		$manifest = $this->provider->getContribution(self::SUPPLIER_SUBJECT);
@@ -735,6 +741,7 @@ class PortalContributionProviderTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-accountant-subject-receives-the-administration-scoped-manifest
 	 */
 	public function testAccountantManifestShape(): void {
 		$manifest = $this->provider->getContribution(self::ACCOUNTANT_SUBJECT);
@@ -776,6 +783,8 @@ class PortalContributionProviderTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-accountant-manifest-exposes-no-write-actions
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-accountant-subject-receives-the-administration-scoped-manifest
 	 */
 	public function testAccountantManifestIsReadOnlyAndAdministrationScoped(): void {
 		$manifest = $this->provider->getContribution(self::ACCOUNTANT_SUBJECT);
@@ -1134,6 +1143,7 @@ class PortalContributionProviderTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-portal-employer-invoices/specs/portal-contribution/spec.md (REQ-SPC-023)
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-nothing-else-of-the-customers-surface
 	 */
 	public function testTheEmployerManifestListsTheInvoicesAndThePayAction(): void {
 		$manifest = $this->provider->getContribution(subject: ['audience' => 'employer']);
@@ -1287,6 +1297,7 @@ class PortalContributionProviderTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/voluntary-contribution-reminder/specs/school-contributions/spec.md (REQ-SCON-013)
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-a-parent-declines-a-voluntary-contribution
 	 */
 	public function testOnlyTheParentManifestCarriesTheDeclineAction(): void {
 		$parent = $this->provider->getContribution(['audience' => 'parent']);
@@ -1364,6 +1375,7 @@ class PortalContributionProviderTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/portal-pay-row-action-keys/specs/portal-payment-initiation/spec.md (REQ-SPPI-009)
+	 * @spec openspec/specs/portal-payment-initiation/spec.md#scenario-a-guardian-gets-a-pay-now-button-on-an-open-contribution-only
 	 */
 	public function testThePayActionNamesItsRowKeyAndItsPayableRows(): void {
 		$payable = (new \ReflectionClassConstant(\OCA\Shillinq\Service\Payment\PaymentRecords::class, 'PAYABLE_STATES'))->getValue();

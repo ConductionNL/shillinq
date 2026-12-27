@@ -146,6 +146,8 @@ than one level of children below a top-level cluster — ADR-097 Decision 6.
 - **THEN** no node's children carry their own `children` array (max depth:
   top-level → leaf, or top-level → group → leaf)
 
+@e2e exclude covered by tests/vitest/navClustersDepth.spec.js (vitest)
+
 
 ### Requirement: REQ-NAVC-006 — Relocations are preferred over removals; any `menu-layout.json#removals` entry MUST be reachability-gate-verified
 

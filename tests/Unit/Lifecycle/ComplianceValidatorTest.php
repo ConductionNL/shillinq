@@ -684,6 +684,8 @@ class ComplianceValidatorTest extends TestCase {
 	 * the segregation rule passes.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/segregation-control-real-check/spec.md#scenario-no-duplicate-iban-passes
 	 */
 	public function testSegregationRulePassesWhenNoDuplicateIban(): void {
 		$rules = [
@@ -861,6 +863,8 @@ class ComplianceValidatorTest extends TestCase {
 	 * denial is logged with both account references, the IBAN and the administration.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/segregation-control-real-check/spec.md#scenario-duplicate-iban-within-the-same-administration-is-rejected
 	 */
 	public function testTheDuplicateIbanDenialIsLoggedWithBothAccountsTheIbanAndTheAdministration(): void {
 		$rules = [

@@ -190,6 +190,8 @@ object; when the object lacks the base value the amount SHALL be left off rather
 - **WHEN** a case on variant "Kappen" with 2 trees is resolved
 - **THEN** the per-unit fee applies with 164.80; a case on another variant gets 245
 
+@e2e exclude covered by tests/Unit/Service/FeeScheduleServiceTest.php::testTheVariantsFeeWinsOverTheTypes (phpunit)
+
 ### Requirement: An event fee is a request type (REQ-ORS-001)
 
 `PaymentRequest.requestType` SHALL accept `event-fee`, and a capture of an `event-fee` request SHALL book against the revenue account the `paymentRevenueAccounts` mapping gives for `event-fee`.
@@ -221,11 +223,15 @@ When a `BankStatementLine` is saved whose `reference` or `remittanceInfo` contai
 - WHEN a bookkeeper imports a CAMT.053 statement with a line of 85.00 whose remittance reads "Winter Court WC26-0042 Anna"
 - THEN a confirmed `payment-request` match links the line to the request
 
+@e2e exclude covered by tests/Unit/Service/Bank/ObjectRequestBankMatchTest.php::testConfirmedMatchSettlesAndBooksOnce (phpunit)
+
 #### Scenario: A transfer for less waits for the bookkeeper
 
 - GIVEN the same request
 - WHEN the line is 50.00
 - THEN the match is a `candidate` on the unmatched items page and the request stays `pending`
+
+@e2e exclude covered by tests/Unit/Service/Bank/ObjectRequestBankMatchTest.php::testAPartialAmountWaitsForTheBookkeeper (phpunit); the test asserts the match is pending and the request unsettled, and the unmatched-items page itself is not asserted
 
 ### Requirement: A confirmed bank match settles the request once (REQ-ORS-004)
 
@@ -238,6 +244,8 @@ On a confirmed `payment-request` match, shillinq SHALL append a `bank-transfer` 
 - THEN the request shows `settledVia` `bank-transfer` and a `settledAt`
 - AND the ledger holds one receipt of 85.00 for it
 
+@e2e exclude covered by tests/Unit/Service/Bank/ObjectRequestBankMatchTest.php::testConfirmedMatchSettlesAndBooksOnce (phpunit), which asserts `settledVia` `bank-transfer`, `settledAt` and the one receipt of 85.00 (account 8100 credit, bank debit)
+
 ### Requirement: The debtor gets one receipt mail (REQ-ORS-005)
 
 When `settledAt` is first set on a request with `subjectKind` `object` and a known `debtor.email`, shillinq SHALL mail the debtor the description, the amount, the date, the reference and the confirmation summary, and SHALL record `receiptSentAt`. A request with `receiptSentAt` set SHALL NOT be mailed again.
@@ -248,6 +256,8 @@ When `settledAt` is first set on a request with `subjectKind` `object` and a kno
 - WHEN the payment provider reports it captured
 - THEN Anna receives one mail naming "Winter Court 2026", 85.00 and `WC26-0042`
 - AND a replay of the same provider event sends no second mail
+
+@e2e exclude covered by tests/Unit/Listener/ObjectRequestSettledListenerTest.php::testProviderCaptureMailsTheDebtorOnce (phpunit)
 
 ### Requirement: An invoice asked for at create stands behind the request (REQ-ORS-006)
 

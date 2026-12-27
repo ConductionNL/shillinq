@@ -16,6 +16,7 @@ retained on a stock record are denormalised **read caches** refreshed from
 pipelinq and explicitly non-authoritative.
 
 #### Scenario: Stock record references a pipelinq product by id
+@e2e exclude covered by tests/Unit/Settings/ProductReferenceToPipelinqTest.php::testAStockRowReferencesAPipelinqProductById (phpunit: InventoryStock requires a string productId that points into the pipelinq register and authors no product name, SKU or price)
 
 - **GIVEN** the pipelinq `Product` master owns a product with id `prod-abc`
 - **WHEN** a shillinq `InventoryStock` row is created for that product at
@@ -72,6 +73,7 @@ multi-tenant scope are UNCHANGED.
 posting and the movement ledger logic are otherwise UNCHANGED.
 
 #### Scenario: Barcode resolves to a pipelinq product
+@e2e exclude covered by tests/Unit/Settings/ProductReferenceToPipelinqTest.php::testABarcodeResolvesToAPipelinqProductId (phpunit: Barcode requires a productId that points into the pipelinq register and the register has no local Product schema)
 
 - **GIVEN** a `Barcode` record for EAN `5410317126589`
 - **WHEN** it is scanned at the warehouse

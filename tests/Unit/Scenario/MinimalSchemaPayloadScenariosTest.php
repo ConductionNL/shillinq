@@ -150,6 +150,13 @@ class MinimalSchemaPayloadScenariosTest extends TestCase
      * @param array<string,mixed> $payload The payload from the scenario.
      *
      * @return void
+     *
+     * @spec openspec/specs/rate-card-management/spec.md#scenario-minimal-rate-card-template-is-valid
+     * @spec openspec/specs/wbso-uren-tagging-and-export/spec.md#scenario-export-record-created-in-draft-state
+     * @spec openspec/specs/wbso-uren-tagging-and-export/spec.md#scenario-baseline-activity-code-accepted
+     * @spec openspec/specs/wbso-uren-tagging-and-export/spec.md#scenario-custom-codes-supported-per-wbso-update
+     * @spec openspec/specs/wbso-uren-tagging-and-export/spec.md#scenario-schema-validator-accepts-a-standard-wbso-code
+     * @spec openspec/specs/rate-card-management/spec.md#scenario-tier-specific-rate-is-correctly-stored
      */
     #[DataProvider('payloads')]
     public function testTheScenarioPayloadPassesAndEachRequiredFieldIsNeeded(string $slug, array $payload): void

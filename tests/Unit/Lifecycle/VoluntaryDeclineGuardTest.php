@@ -36,6 +36,7 @@ final class VoluntaryDeclineGuardTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/voluntary-contribution-reminder/specs/school-contributions/spec.md (REQ-SCON-014)
+	 * @spec openspec/specs/school-contributions/spec.md#scenario-the-lifecycle-guard-admits-only-a-voluntary-contribution
 	 */
 	public function testOnlyAVoluntaryContributionMayBeDeclined(): void {
 		$guard = new VoluntaryDeclineGuard();
