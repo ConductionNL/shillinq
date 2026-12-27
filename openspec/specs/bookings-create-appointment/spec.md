@@ -87,6 +87,8 @@ At create time, the appointment duration (endTime - startTime, in minutes) MUST 
 - **WHEN** attempting to create appointment with startTime: "2026-05-22T10:00:00Z", endTime: "2026-05-22T11:00:00Z" (60 min)
 - **THEN** the creation MUST fail with error "Duration mismatch: requested 60 min, service requires 30 min"
 
+@e2e exclude covered in part by tests/Unit/Guard/AppointmentGuardTest.php::testValidateOnSaveDeniesDurationMismatch (phpunit): a 60-minute window for a 30-minute service is denied; the guard returns false and does not produce the error text
+
 ### REQ-BCA-004: Appointment creation MUST validate resource availability and prevent double-booking
 
 Before persisting an appointment, the system MUST verify that:
@@ -109,11 +111,15 @@ Before persisting an appointment, the system MUST verify that:
 - **WHEN** attempting to create new appointment at the same time
 - **THEN** the creation MUST fail with error "Resource not available: slot 10:00–10:30 is already booked"
 
+@e2e exclude covered in part by tests/Unit/Guard/AppointmentGuardTest.php::testValidateOnSaveDeniesDoubleBooking (phpunit): an overlapping confirmed appointment denies the save; the guard returns false and does not produce the error text
+
 #### Scenario: Reject appointment outside resource operational hours
 
 - **GIVEN** Resource "res-001" with availability 09:00–17:00
 - **WHEN** attempting to create appointment at startTime: "2026-05-22T07:00:00Z", endTime: "2026-05-22T07:30:00Z" (before 09:00)
 - **THEN** the creation MUST fail with error "Outside operational hours"
+
+@e2e exclude covered in part by tests/Unit/Guard/AppointmentGuardTest.php::testValidateOnSaveDeniesOutsideOperationalHours (phpunit): an appointment before opening time is denied; the guard returns false and does not produce the error text
 
 ### REQ-BCA-005: Appointment creation SHALL support two pathways with different initial statuses
 
@@ -158,6 +164,8 @@ Before creating an appointment, the system MUST verify that the customer is elig
 - **GIVEN** Customer "cust-001" with status="suspended"
 - **WHEN** attempting to create appointment
 - **THEN** the creation MUST fail with error "Customer account is suspended"
+
+@e2e exclude covered in part by tests/Unit/Guard/AppointmentGuardTest.php::testValidateOnSaveDeniesSuspendedCustomer (phpunit): a suspended customer is denied; the guard returns false and does not produce the error text
 
 ### REQ-BCA-007: Appointment creation MUST persist audit trail information
 
