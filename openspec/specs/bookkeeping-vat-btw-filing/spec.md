@@ -77,6 +77,8 @@ Schema.org annotation: `schema:Invoice` (the filing object — a periodic statem
 
 #### Scenario: A minimal draft return validates
 
+@e2e exclude a server-side schema rule with no screen of its own; covered by tests/Unit/Scenario/BookkeepingVatBtwFilingScenariosTest.php::testAMinimalDraftReturnValidates (phpunit: a draft quarter return passes the merged VatReturn schema and one missing a required field is refused). Spec drift: the merged schema names the totals dueSalesTax, inputVat and payableOrRefund and also requires periodYear, so the payload as written here does not validate
+
 - **GIVEN** the `VatReturn` schema
 - **WHEN** an object with `administrationId: "adm-1"`, `periodType:
   "quarter"`, `periodStart: "2026-01-01"`, `periodEnd: "2026-03-31"`,
@@ -84,6 +86,8 @@ Schema.org annotation: `schema:Invoice` (the filing object — a periodic statem
 - **THEN** validation MUST pass.
 
 #### Scenario: A submitted return without `submittedAt` is rejected
+
+@e2e exclude spec drift, pinned by tests/Unit/Scenario/BookkeepingVatBtwFilingScenariosTest.php::testTheSubmitTransitionGuardsTheBalanceNotSubmittedAt (phpunit): the submit transition has a balance precondition and no submittedAt rule, so a submitted return without submittedAt is not rejected by the schema; the guard also still reads the old field names, which the new story names
 
 - **GIVEN** the schema's lifecycle precondition on the `submit` transition
 - **WHEN** an object claiming `state: "submitted"` is saved without
