@@ -3980,5 +3980,3409 @@
       "indexRoute": "ENSIAFindings",
       "documentationUrl": "https://shillinq.conduction.nl/user-guide/compliance/overview"
     }
+  },
+  {
+    "id": "InventoryLotDetail",
+    "route": "/inventory/lots/:id",
+    "type": "detail",
+    "title": "Lot",
+    "config": {
+      "register": "shillinq",
+      "_note": "Inventory Lot detail — a tracked batch/lot with manufacture/expiry dates, quantity and warehouse location (lot-batch-expiry control). Expiry alerts raised for this lot are listed; audit trail evidences lot status changes.",
+      "relatedCollections": [
+        {
+          "title": "Expiry alerts",
+          "register": "shillinq",
+          "schema": "ExpiryAlert",
+          "filter": {
+            "lotId": "@objectId"
+          },
+          "columns": [
+            {
+              "key": "alertType",
+              "label": "Type"
+            },
+            {
+              "key": "alertDate",
+              "label": "Alert date"
+            },
+            {
+              "key": "daysBeforeExpiry",
+              "label": "Days before expiry"
+            },
+            {
+              "key": "status",
+              "label": "Status"
+            }
+          ]
+        }
+      ],
+      "auditTrail": true,
+      "schema": "InventoryLot",
+      "widgets": [
+        {
+          "id": "details",
+          "type": "data",
+          "title": "Details",
+          "content": {
+            "columns": 2,
+            "include": [
+              "lotNumber",
+              "batchCode",
+              "productSku",
+              "manufactureDate",
+              "expiryDate",
+              "bestBeforeDate",
+              "quantity",
+              "unitCode",
+              "unitCost",
+              "warehouseLocation",
+              "lotStatus",
+              "receivedDate",
+              "goodsReceiptId",
+              "notes"
+            ],
+            "overrides": {
+              "lotNumber": {
+                "order": 1,
+                "label": "Lot Number"
+              },
+              "batchCode": {
+                "order": 2,
+                "label": "Batch Code"
+              },
+              "productSku": {
+                "order": 3,
+                "label": "Product SKU"
+              },
+              "manufactureDate": {
+                "order": 4,
+                "label": "Manufacture Date"
+              },
+              "expiryDate": {
+                "order": 5,
+                "label": "Expiry Date"
+              },
+              "bestBeforeDate": {
+                "order": 6,
+                "label": "Best Before"
+              },
+              "quantity": {
+                "order": 7,
+                "label": "Quantity"
+              },
+              "unitCode": {
+                "order": 8,
+                "label": "Unit"
+              },
+              "unitCost": {
+                "order": 9,
+                "label": "Unit Cost"
+              },
+              "warehouseLocation": {
+                "order": 10,
+                "label": "Warehouse Location"
+              },
+              "lotStatus": {
+                "order": 11,
+                "label": "Status"
+              },
+              "receivedDate": {
+                "order": 12,
+                "label": "Received Date"
+              },
+              "goodsReceiptId": {
+                "order": 13,
+                "label": "Goods Receipt"
+              },
+              "notes": {
+                "order": 14,
+                "label": "Notes"
+              }
+            }
+          }
+        }
+      ],
+      "layout": [
+        {
+          "id": "1",
+          "widgetId": "details",
+          "gridX": 0,
+          "gridY": 0,
+          "gridWidth": 12,
+          "gridHeight": 8
+        }
+      ],
+      "lifecycleActions": true,
+      "indexRoute": "InventoryLots",
+      "sidebarProps": {
+        "tabs": [
+          {
+            "id": "audit",
+            "label": "Audit Trail",
+            "icon": "History",
+            "order": 90,
+            "widgets": [
+              {
+                "type": "data",
+                "componentName": "openregister-audit-trail",
+                "props": {
+                  "source": "/index.php/apps/openregister/api/objects/shillinq/:schema/:id/audit-trails",
+                  "collapsed": true
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "documentationUrl": "https://shillinq.conduction.nl/user-guide/inventory/overview"
+    }
+  },
+  {
+    "id": "StockLevelDetail",
+    "route": "/inventory/stock/:id",
+    "type": "detail",
+    "title": "Stock Level",
+    "config": {
+      "register": "shillinq",
+      "_note": "Stock Level detail — on-hand/available/reserved/in-transit quantities for a SKU at a location, with unit cost. Reorder rules governing this stock are listed; audit trail evidences movement and cost changes.",
+      "relatedCollections": [
+        {
+          "title": "Reorder rules",
+          "register": "shillinq",
+          "schema": "InventoryReorderRule",
+          "filter": {
+            "inventoryStockId": "@objectId"
+          },
+          "columns": [
+            {
+              "key": "reorderPoint",
+              "label": "Reorder point"
+            },
+            {
+              "key": "reorderQuantity",
+              "label": "Reorder qty"
+            },
+            {
+              "key": "minimumLevel",
+              "label": "Min"
+            },
+            {
+              "key": "maximumLevel",
+              "label": "Max"
+            },
+            {
+              "key": "isLowStock",
+              "label": "Low stock"
+            }
+          ]
+        }
+      ],
+      "auditTrail": true,
+      "schema": "InventoryStock",
+      "widgets": [
+        {
+          "id": "details",
+          "type": "data",
+          "title": "Details",
+          "content": {
+            "columns": 2,
+            "include": [
+              "productSku",
+              "locationCode",
+              "locationName",
+              "quantityOnHand",
+              "quantityReserved",
+              "quantityInTransit",
+              "quantityAvailable",
+              "unitCost",
+              "lastRestockDate",
+              "status",
+              "administrationId"
+            ],
+            "overrides": {
+              "productSku": {
+                "order": 1,
+                "label": "Product SKU"
+              },
+              "locationCode": {
+                "order": 2,
+                "label": "Location Code"
+              },
+              "locationName": {
+                "order": 3,
+                "label": "Location Name"
+              },
+              "quantityOnHand": {
+                "order": 4,
+                "label": "Quantity On-hand"
+              },
+              "quantityReserved": {
+                "order": 5,
+                "label": "Quantity Reserved"
+              },
+              "quantityInTransit": {
+                "order": 6,
+                "label": "Quantity In-Transit"
+              },
+              "quantityAvailable": {
+                "order": 7,
+                "label": "Quantity Available"
+              },
+              "unitCost": {
+                "order": 8,
+                "label": "Unit Cost"
+              },
+              "lastRestockDate": {
+                "order": 9,
+                "label": "Last Restock Date"
+              },
+              "status": {
+                "order": 10,
+                "label": "Status"
+              },
+              "administrationId": {
+                "order": 11,
+                "label": "Administration"
+              }
+            }
+          }
+        }
+      ],
+      "layout": [
+        {
+          "id": "1",
+          "widgetId": "details",
+          "gridX": 0,
+          "gridY": 0,
+          "gridWidth": 12,
+          "gridHeight": 7
+        }
+      ],
+      "lifecycleActions": true,
+      "indexRoute": "StockLevels",
+      "sidebarProps": {
+        "tabs": [
+          {
+            "id": "audit",
+            "label": "Audit Trail",
+            "icon": "History",
+            "order": 90,
+            "widgets": [
+              {
+                "type": "data",
+                "componentName": "openregister-audit-trail",
+                "props": {
+                  "source": "/index.php/apps/openregister/api/objects/shillinq/:schema/:id/audit-trails",
+                  "collapsed": true
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "documentationUrl": "https://shillinq.conduction.nl/user-guide/inventory/overview"
+    }
+  },
+  {
+    "id": "CostCenterDetail",
+    "route": "/bookkeeping/dimensions/cost-centers/:id",
+    "type": "detail",
+    "title": "Cost center",
+    "config": {
+      "register": "shillinq",
+      "_note": "Analytical cost centre detail — a costing dimension (code, budget, hierarchy) used to tag GL lines. GL postings list every movement carrying this cost centre; aggregation surfaces budget-vs-actual. Audit trail evidences budget and hierarchy changes.",
+      "relatedCollections": [
+        {
+          "title": "GL postings",
+          "register": "shillinq",
+          "schema": "GLLine",
+          "filter": {
+            "costCenterCode": "@object.code"
+          },
+          "columns": [
+            {
+              "key": "transactionId",
+              "label": "Transaction"
+            },
+            {
+              "key": "accountNumber",
+              "label": "Account"
+            },
+            {
+              "key": "side",
+              "label": "D/C"
+            },
+            {
+              "key": "amount",
+              "label": "Amount (EUR)"
+            },
+            {
+              "key": "periodId",
+              "label": "Period"
+            }
+          ]
+        }
+      ],
+      "auditTrail": true,
+      "schema": "AnalyticalDimension",
+      "widgets": [
+        {
+          "id": "details",
+          "type": "data",
+          "title": "Details",
+          "content": {
+            "columns": 2,
+            "include": [
+              "code",
+              "name",
+              "dimensionType",
+              "parentCode",
+              "budget",
+              "spentToDate",
+              "enterpriseActivity",
+              "responsibleUser",
+              "lifecycleState",
+              "administrationId"
+            ],
+            "overrides": {
+              "code": {
+                "order": 1,
+                "label": "Code"
+              },
+              "name": {
+                "order": 2,
+                "label": "Name"
+              },
+              "dimensionType": {
+                "order": 3,
+                "label": "Type"
+              },
+              "parentCode": {
+                "order": 4,
+                "label": "Parent cost center"
+              },
+              "budget": {
+                "order": 5,
+                "label": "Budget"
+              },
+              "spentToDate": {
+                "order": 6,
+                "label": "Spent to date"
+              },
+              "enterpriseActivity": {
+                "order": 7,
+                "label": "Business activity (Vpb)"
+              },
+              "responsibleUser": {
+                "order": 8,
+                "label": "Responsible user"
+              },
+              "lifecycleState": {
+                "order": 9,
+                "label": "Status"
+              },
+              "administrationId": {
+                "order": 10,
+                "label": "Administration"
+              }
+            }
+          }
+        }
+      ],
+      "layout": [
+        {
+          "id": "1",
+          "widgetId": "details",
+          "gridX": 0,
+          "gridY": 0,
+          "gridWidth": 12,
+          "gridHeight": 6
+        }
+      ],
+      "lifecycleActions": true,
+      "indexRoute": "AnalyticalDimensions",
+      "sidebarProps": {
+        "tabs": [
+          {
+            "id": "audit",
+            "label": "Audit Trail",
+            "icon": "History",
+            "order": 90,
+            "widgets": [
+              {
+                "type": "data",
+                "componentName": "openregister-audit-trail",
+                "props": {
+                  "source": "/index.php/apps/openregister/api/objects/shillinq/:schema/:id/audit-trails",
+                  "collapsed": true
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "documentationUrl": "https://shillinq.conduction.nl/user-guide/bookkeeping/dimensions"
+    }
+  },
+  {
+    "id": "KostenDragerDetail",
+    "route": "/bookkeeping/dimensions/kostendragers/:id",
+    "type": "detail",
+    "title": "Cost object",
+    "config": {
+      "register": "shillinq",
+      "_note": "Analytical cost object detail — a costing dimension (code, budget, hierarchy) used to tag GL lines. GL postings list every movement carrying this cost object; aggregation surfaces budget-vs-actual. Audit trail evidences budget and hierarchy changes.",
+      "relatedCollections": [
+        {
+          "title": "GL postings",
+          "register": "shillinq",
+          "schema": "GLLine",
+          "filter": {
+            "costCarrierCode": "@object.code"
+          },
+          "columns": [
+            {
+              "key": "transactionId",
+              "label": "Transaction"
+            },
+            {
+              "key": "accountNumber",
+              "label": "Account"
+            },
+            {
+              "key": "side",
+              "label": "D/C"
+            },
+            {
+              "key": "amount",
+              "label": "Amount (EUR)"
+            },
+            {
+              "key": "periodId",
+              "label": "Period"
+            }
+          ]
+        }
+      ],
+      "auditTrail": true,
+      "schema": "AnalyticalDimension",
+      "widgets": [
+        {
+          "id": "details",
+          "type": "data",
+          "title": "Details",
+          "content": {
+            "columns": 2,
+            "include": [
+              "code",
+              "name",
+              "dimensionType",
+              "parentCode",
+              "responsibleUser",
+              "lifecycleState",
+              "administrationId"
+            ],
+            "overrides": {
+              "code": {
+                "order": 1,
+                "label": "Code"
+              },
+              "name": {
+                "order": 2,
+                "label": "Name"
+              },
+              "dimensionType": {
+                "order": 3,
+                "label": "Type"
+              },
+              "parentCode": {
+                "order": 4,
+                "label": "Parent cost object"
+              },
+              "responsibleUser": {
+                "order": 5,
+                "label": "Responsible user"
+              },
+              "lifecycleState": {
+                "order": 6,
+                "label": "Status"
+              },
+              "administrationId": {
+                "order": 7,
+                "label": "Administration"
+              }
+            }
+          }
+        }
+      ],
+      "layout": [
+        {
+          "id": "1",
+          "widgetId": "details",
+          "gridX": 0,
+          "gridY": 0,
+          "gridWidth": 12,
+          "gridHeight": 5
+        }
+      ],
+      "lifecycleActions": true,
+      "indexRoute": "AnalyticalDimensions",
+      "sidebarProps": {
+        "tabs": [
+          {
+            "id": "audit",
+            "label": "Audit Trail",
+            "icon": "History",
+            "order": 90,
+            "widgets": [
+              {
+                "type": "data",
+                "componentName": "openregister-audit-trail",
+                "props": {
+                  "source": "/index.php/apps/openregister/api/objects/shillinq/:schema/:id/audit-trails",
+                  "collapsed": true
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "documentationUrl": "https://shillinq.conduction.nl/user-guide/bookkeeping/dimensions"
+    }
+  },
+  {
+    "id": "EmuRapportageDetail",
+    "route": "/emu-rapportage/:id",
+    "type": "detail",
+    "title": "EMU report details",
+    "config": {
+      "register": "shillinq",
+      "_note": "EMU report account detail — an ESA/EMU-classified GL account contributing to the EMU balance (Wet Fido). Shows the account's EMU aggregation hash and ESA classifier; GL postings list the movements rolled up into the EMU figure. Audit trail evidences classification changes.",
+      "relatedCollections": [
+        {
+          "title": "GL postings",
+          "register": "shillinq",
+          "schema": "GLLine",
+          "filter": {
+            "accountNumber": "@object.accountNumber"
+          },
+          "columns": [
+            {
+              "key": "transactionId",
+              "label": "Transaction"
+            },
+            {
+              "key": "side",
+              "label": "D/C"
+            },
+            {
+              "key": "amount",
+              "label": "Amount (EUR)"
+            },
+            {
+              "key": "periodId",
+              "label": "Period"
+            }
+          ]
+        }
+      ],
+      "auditTrail": true,
+      "schema": "Account",
+      "widgets": [
+        {
+          "id": "details",
+          "type": "data",
+          "title": "Details",
+          "content": {
+            "columns": 2,
+            "include": [
+              "period",
+              "sector",
+              "esaClassifier",
+              "emuInclusionRule",
+              "emuSaldo",
+              "emuSchuld",
+              "emuAggregationHash",
+              "contributingPeriods",
+              "classifierStateAtCompute",
+              "exclusionRulesApplied"
+            ],
+            "overrides": {
+              "period": {
+                "order": 1,
+                "label": "Period"
+              },
+              "sector": {
+                "order": 2,
+                "label": "ESA-2010 sector"
+              },
+              "esaClassifier": {
+                "order": 3,
+                "label": "ESA-classifier code"
+              },
+              "emuInclusionRule": {
+                "order": 4,
+                "label": "Inclusion rule"
+              },
+              "emuSaldo": {
+                "order": 5,
+                "label": "EMU balance (€)"
+              },
+              "emuSchuld": {
+                "order": 6,
+                "label": "EMU debt (€)"
+              },
+              "emuAggregationHash": {
+                "order": 7,
+                "label": "Reproduction hash (SHA-256)"
+              },
+              "contributingPeriods": {
+                "order": 8,
+                "label": "Contributing periods"
+              },
+              "classifierStateAtCompute": {
+                "order": 9,
+                "label": "Classifier state at calculation"
+              },
+              "exclusionRulesApplied": {
+                "order": 10,
+                "label": "Applied exclusion rules"
+              }
+            }
+          }
+        }
+      ],
+      "layout": [
+        {
+          "id": "1",
+          "widgetId": "details",
+          "gridX": 0,
+          "gridY": 0,
+          "gridWidth": 12,
+          "gridHeight": 6
+        }
+      ],
+      "indexRoute": "EmuRapportage",
+      "sidebarProps": {
+        "tabs": [
+          {
+            "id": "audit",
+            "label": "Audit Trail",
+            "icon": "History",
+            "order": 90,
+            "widgets": [
+              {
+                "type": "data",
+                "componentName": "openregister-audit-trail",
+                "props": {
+                  "source": "/index.php/apps/openregister/api/objects/shillinq/:schema/:id/audit-trails",
+                  "collapsed": true
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "documentationUrl": "https://shillinq.conduction.nl/user-guide/reporting/xbrl-sbr"
+    }
+  },
+  {
+    "id": "WaterschapsbelastingenDetail",
+    "route": "/waterschapsbelastingen/:id",
+    "type": "detail",
+    "title": "Levy posting",
+    "config": {
+      "register": "shillinq",
+      "_note": "Levy posting detail — a water-authority levy booking (heffing type, tariff, aanslag amount, EMU exclusion) with its GL transaction. Audit trail evidences the posting.",
+      "auditTrail": true,
+      "schema": "WaterschapHeffingPosting",
+      "widgets": [
+        {
+          "id": "details",
+          "type": "data",
+          "title": "Details",
+          "content": {
+            "columns": 2,
+            "include": [
+              "heffingType",
+              "assessmentYear",
+              "rateBasis",
+              "rate",
+              "assessmentAmount",
+              "emuExclusionRule",
+              "journalEntryId",
+              "debitAccountNumber",
+              "creditAccountNumber",
+              "administrationId",
+              "state",
+              "description"
+            ],
+            "overrides": {
+              "heffingType": {
+                "order": 1,
+                "label": "Levy type"
+              },
+              "assessmentYear": {
+                "order": 2,
+                "label": "Assessment year"
+              },
+              "rateBasis": {
+                "order": 3,
+                "label": "Rate basis"
+              },
+              "rate": {
+                "order": 4,
+                "label": "Rate (EUR)"
+              },
+              "assessmentAmount": {
+                "order": 5,
+                "label": "Assessment amount (EUR)"
+              },
+              "emuExclusionRule": {
+                "order": 6,
+                "label": "EMU balance exclusion"
+              },
+              "journalEntryId": {
+                "order": 7,
+                "label": "Journal entry"
+              },
+              "debitAccountNumber": {
+                "order": 8,
+                "label": "Debit account"
+              },
+              "creditAccountNumber": {
+                "order": 9,
+                "label": "Credit account"
+              },
+              "administrationId": {
+                "order": 10,
+                "label": "Administration"
+              },
+              "state": {
+                "order": 11,
+                "label": "Status"
+              },
+              "description": {
+                "order": 12,
+                "label": "Description"
+              }
+            }
+          }
+        }
+      ],
+      "layout": [
+        {
+          "id": "1",
+          "widgetId": "details",
+          "gridX": 0,
+          "gridY": 0,
+          "gridWidth": 12,
+          "gridHeight": 7
+        }
+      ],
+      "lifecycleActions": true,
+      "indexRoute": "Waterschapsbelastingen",
+      "sidebarProps": {
+        "tabs": [
+          {
+            "id": "audit",
+            "label": "Audit Trail",
+            "icon": "History",
+            "order": 90,
+            "widgets": [
+              {
+                "type": "data",
+                "componentName": "openregister-audit-trail",
+                "props": {
+                  "source": "/index.php/apps/openregister/api/objects/shillinq/:schema/:id/audit-trails",
+                  "collapsed": true
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "documentationUrl": "https://shillinq.conduction.nl/user-guide/public-sector/overview"
+    }
+  },
+  {
+    "id": "GRVerdeelsleutelDetail",
+    "route": "/gr/verdeelsleutels/:id",
+    "type": "detail",
+    "title": "Verdeelsleutel",
+    "config": {
+      "register": "shillinq",
+      "_note": "GR allocation key detail — the apportionment key (type, parameters, cost-cluster accounts) that distributes shared costs across GR participants. Audit trail evidences key changes.",
+      "auditTrail": true,
+      "schema": "GRVerdeelsleutel",
+      "widgets": [
+        {
+          "id": "details",
+          "type": "data",
+          "title": "Details",
+          "content": {
+            "columns": 2,
+            "include": [
+              "keyName",
+              "costClusterAccountNumbers",
+              "verdelingsType",
+              "parameters",
+              "lineNumber"
+            ],
+            "overrides": {
+              "keyName": {
+                "order": 1,
+                "label": "Name"
+              },
+              "costClusterAccountNumbers": {
+                "order": 2,
+                "label": "Cost-cluster GL accounts"
+              },
+              "verdelingsType": {
+                "order": 3,
+                "label": "Allocation type"
+              },
+              "parameters": {
+                "order": 4,
+                "label": "Parameters"
+              },
+              "lineNumber": {
+                "order": 5,
+                "label": "Sequence"
+              }
+            }
+          }
+        }
+      ],
+      "layout": [
+        {
+          "id": "1",
+          "widgetId": "details",
+          "gridX": 0,
+          "gridY": 0,
+          "gridWidth": 12,
+          "gridHeight": 4
+        }
+      ],
+      "indexRoute": "GRVerdeelsleutels",
+      "sidebarProps": {
+        "tabs": [
+          {
+            "id": "audit",
+            "label": "Audit Trail",
+            "icon": "History",
+            "order": 90,
+            "widgets": [
+              {
+                "type": "data",
+                "componentName": "openregister-audit-trail",
+                "props": {
+                  "source": "/index.php/apps/openregister/api/objects/shillinq/:schema/:id/audit-trails",
+                  "collapsed": true
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "documentationUrl": "https://shillinq.conduction.nl/user-guide/public-sector/overview"
+    }
+  },
+  {
+    "id": "ConsolidationsDetail",
+    "route": "/financial-statements/consolidations/:id",
+    "type": "detail",
+    "title": "Consolidation Group",
+    "config": {
+      "register": "shillinq",
+      "_note": "Consolidation Group detail — the group definition (parent, member administrations, method, reporting currency/framework). Member entities list ownership and consolidation method per subsidiary; audit trail evidences membership and elimination-rule changes.",
+      "relatedCollections": [
+        {
+          "title": "Group entities",
+          "register": "shillinq",
+          "schema": "GroupEntity",
+          "filter": {
+            "consolidationGroupId": "@objectId"
+          },
+          "columns": [
+            {
+              "key": "administrationId",
+              "label": "Administration"
+            },
+            {
+              "key": "entityType",
+              "label": "Type"
+            },
+            {
+              "key": "ownershipPercentage",
+              "label": "Ownership %"
+            },
+            {
+              "key": "consolidationMethod",
+              "label": "Method"
+            },
+            {
+              "key": "state",
+              "label": "Status"
+            }
+          ]
+        }
+      ],
+      "auditTrail": true,
+      "schema": "ConsolidationGroup",
+      "widgets": [
+        {
+          "id": "details",
+          "type": "data",
+          "title": "Details",
+          "content": {
+            "columns": 2,
+            "include": [
+              "name",
+              "consolidationMethod",
+              "status",
+              "parentOrganizationId",
+              "administrationIds",
+              "eliminationRules"
+            ],
+            "overrides": {
+              "name": {
+                "order": 1,
+                "label": "Name"
+              },
+              "consolidationMethod": {
+                "order": 2,
+                "label": "Consolidation Method"
+              },
+              "status": {
+                "order": 3,
+                "label": "Status"
+              },
+              "parentOrganizationId": {
+                "order": 4,
+                "label": "Parent Organization"
+              },
+              "administrationIds": {
+                "order": 5,
+                "label": "Member Administrations"
+              },
+              "eliminationRules": {
+                "order": 6,
+                "label": "Elimination Rules"
+              }
+            }
+          }
+        }
+      ],
+      "layout": [
+        {
+          "id": "1",
+          "widgetId": "details",
+          "gridX": 0,
+          "gridY": 0,
+          "gridWidth": 12,
+          "gridHeight": 4
+        }
+      ],
+      "lifecycleActions": true,
+      "indexRoute": "ConsolidationGroups",
+      "sidebarProps": {
+        "tabs": [
+          {
+            "id": "audit",
+            "label": "Audit Trail",
+            "icon": "History",
+            "order": 90,
+            "widgets": [
+              {
+                "type": "data",
+                "componentName": "openregister-audit-trail",
+                "props": {
+                  "source": "/index.php/apps/openregister/api/objects/shillinq/:schema/:id/audit-trails",
+                  "collapsed": true
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "documentationUrl": "https://shillinq.conduction.nl/user-guide/reporting/xbrl-sbr"
+    }
+  },
+  {
+    "id": "ConsolidatedReportDetail",
+    "route": "/financial-statements/consolidated-report/:id",
+    "type": "detail",
+    "title": "Consolidated Report",
+    "config": {
+      "register": "shillinq",
+      "_note": "Consolidated Report detail — a group financial statement for a consolidation group and fiscal year, with eliminations applied. Intercompany transactions eliminated into this report are listed; aggregation surfaces consolidated totals. Audit trail evidences the consolidation run and review.",
+      "relatedCollections": [
+        {
+          "title": "Intercompany transactions",
+          "register": "shillinq",
+          "schema": "IntercompanyTransaction",
+          "filter": {
+            "consolidatedReportId": "@objectId"
+          },
+          "columns": [
+            {
+              "key": "reference",
+              "label": "Reference"
+            },
+            {
+              "key": "amount",
+              "label": "Amount (EUR)"
+            },
+            {
+              "key": "eliminationStatus",
+              "label": "Elimination"
+            },
+            {
+              "key": "fromAdministrationId",
+              "label": "From"
+            },
+            {
+              "key": "toAdministrationId",
+              "label": "To"
+            }
+          ]
+        }
+      ],
+      "auditTrail": true,
+      "schema": "ConsolidatedReport",
+      "widgets": [
+        {
+          "id": "details",
+          "type": "data",
+          "title": "Details",
+          "content": {
+            "columns": 2,
+            "include": [
+              "reportNumber",
+              "reportDate",
+              "consolidationGroupId",
+              "consolidationMethod",
+              "fiscalYearId",
+              "status",
+              "eliminationsApplied"
+            ],
+            "overrides": {
+              "reportNumber": {
+                "order": 1,
+                "label": "Report Number"
+              },
+              "reportDate": {
+                "order": 2,
+                "label": "Report Date"
+              },
+              "consolidationGroupId": {
+                "order": 3,
+                "label": "Consolidation Group"
+              },
+              "consolidationMethod": {
+                "order": 4,
+                "label": "Consolidation Method"
+              },
+              "fiscalYearId": {
+                "order": 5,
+                "label": "Fiscal Year"
+              },
+              "status": {
+                "order": 6,
+                "label": "Status"
+              },
+              "eliminationsApplied": {
+                "order": 7,
+                "label": "Eliminations Applied"
+              }
+            }
+          }
+        }
+      ],
+      "layout": [
+        {
+          "id": "1",
+          "widgetId": "details",
+          "gridX": 0,
+          "gridY": 0,
+          "gridWidth": 12,
+          "gridHeight": 5
+        }
+      ],
+      "lifecycleActions": true,
+      "indexRoute": "ConsolidatedReport",
+      "sidebarProps": {
+        "tabs": [
+          {
+            "id": "audit",
+            "label": "Audit Trail",
+            "icon": "History",
+            "order": 90,
+            "widgets": [
+              {
+                "type": "data",
+                "componentName": "openregister-audit-trail",
+                "props": {
+                  "source": "/index.php/apps/openregister/api/objects/shillinq/:schema/:id/audit-trails",
+                  "collapsed": true
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "documentationUrl": "https://shillinq.conduction.nl/user-guide/reporting/xbrl-sbr"
+    }
+  },
+  {
+    "id": "InnovatieboxElectionDetail",
+    "route": "/bookkeeping/innovatiebox/:id",
+    "type": "detail",
+    "title": "Innovation box election",
+    "config": {
+      "register": "shillinq",
+      "_note": "Innovation box election detail — the Wet Vpb art. 12b/12bg election (route, rate, forfaitair cap, qualifying profit). IP assets (afpelmethode) are listed (existing related list); innovatiebox administration aggregation and audit trail evidence the election.",
+      "schema": "InnovatieboxElection",
+      "widgets": [
+        {
+          "id": "details",
+          "type": "data",
+          "title": "Details",
+          "content": {
+            "columns": 2,
+            "include": [
+              "fiscalYear",
+              "route",
+              "applicableTariff",
+              "flatRateCapAmount",
+              "forfaitairPercentage",
+              "operatingProfit",
+              "innovationAttributedProfitDisplay",
+              "vpbTaxReturnId",
+              "administrationId"
+            ],
+            "overrides": {
+              "fiscalYear": {
+                "order": 1,
+                "label": "Financial year"
+              },
+              "route": {
+                "order": 2,
+                "label": "Route"
+              },
+              "applicableTariff": {
+                "order": 3,
+                "label": "Innovation box rate"
+              },
+              "flatRateCapAmount": {
+                "order": 4,
+                "label": "Flat-rate cap (EUR)"
+              },
+              "forfaitairPercentage": {
+                "order": 5,
+                "label": "Flat-rate percentage"
+              },
+              "operatingProfit": {
+                "order": 6,
+                "label": "Fiscal profit"
+              },
+              "innovationAttributedProfitDisplay": {
+                "order": 7,
+                "label": "Qualifying innovation profit"
+              },
+              "vpbTaxReturnId": {
+                "order": 8,
+                "label": "Vpb return link"
+              },
+              "administrationId": {
+                "order": 9,
+                "label": "Administration"
+              }
+            }
+          }
+        }
+      ],
+      "layout": [
+        {
+          "id": "1",
+          "widgetId": "details",
+          "gridX": 0,
+          "gridY": 0,
+          "gridWidth": 12,
+          "gridHeight": 6
+        }
+      ],
+      "relatedCollections": [
+        {
+          "title": "IP-activa (afpelmethode)",
+          "register": "shillinq",
+          "schema": "IPAssetValuation",
+          "filter": {
+            "administrationId": "@object.administrationId"
+          },
+          "columns": [
+            {
+              "key": "assetName",
+              "label": "Name"
+            },
+            {
+              "key": "assetType",
+              "label": "Type"
+            },
+            {
+              "key": "valuationAmount",
+              "label": "Valuation (EUR)"
+            },
+            {
+              "key": "applicableTariff",
+              "label": "Rate"
+            },
+            {
+              "key": "valuationDate",
+              "label": "Reference date"
+            }
+          ],
+          "rowRoute": "IPAssetValuationDetail"
+        }
+      ],
+      "auditTrail": true,
+      "indexRoute": "InnovatieboxElections",
+      "sidebarProps": {
+        "tabs": [
+          {
+            "id": "audit",
+            "label": "Audit Trail",
+            "icon": "History",
+            "order": 90,
+            "widgets": [
+              {
+                "type": "data",
+                "componentName": "openregister-audit-trail",
+                "props": {
+                  "source": "/index.php/apps/openregister/api/objects/shillinq/:schema/:id/audit-trails",
+                  "collapsed": true
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "documentationUrl": "https://shillinq.conduction.nl/user-guide/people-projects/overview"
+    }
+  },
+  {
+    "id": "RDSubsidieDetail",
+    "route": "/bookkeeping/r-d-subsidies/:id",
+    "type": "detail",
+    "title": "R&D grant",
+    "config": {
+      "register": "shillinq",
+      "_note": "R&D grant detail — a WBSO/innovation grant (scheme, requested/granted/determined amounts, indirect-25% horizon warning). Cost items are listed (existing related list); voortgangsrapportage aggregation and audit trail evidence the claim.",
+      "auditTrail": true,
+      "schema": "Subsidie",
+      "widgets": [
+        {
+          "id": "details",
+          "type": "data",
+          "title": "Details",
+          "content": {
+            "columns": 2,
+            "include": [
+              "subsidyNumber",
+              "schemeName",
+              "subsidyScheme",
+              "direction",
+              "counterpartyName",
+              "requestDate",
+              "decisionDate",
+              "determinationDate",
+              "requestedAmount",
+              "grantedAmount",
+              "determinedAmount",
+              "state",
+              "horizonIndirect25Warning",
+              "horizonIndirect25UsagePercent",
+              "administrationId"
+            ],
+            "overrides": {
+              "subsidyNumber": {
+                "order": 1,
+                "label": "Grant number"
+              },
+              "schemeName": {
+                "order": 2,
+                "label": "Scheme name"
+              },
+              "subsidyScheme": {
+                "order": 3,
+                "label": "R&D scheme"
+              },
+              "direction": {
+                "order": 4,
+                "label": "Direction"
+              },
+              "counterpartyName": {
+                "order": 5,
+                "label": "Provider / beneficiary"
+              },
+              "requestDate": {
+                "order": 6,
+                "label": "Application date"
+              },
+              "decisionDate": {
+                "order": 7,
+                "label": "Decision date"
+              },
+              "determinationDate": {
+                "order": 8,
+                "label": "Determination date"
+              },
+              "requestedAmount": {
+                "order": 9,
+                "label": "Requested amount (EUR)"
+              },
+              "grantedAmount": {
+                "order": 10,
+                "label": "Granted amount (EUR)"
+              },
+              "determinedAmount": {
+                "order": 11,
+                "label": "Determined amount (EUR)"
+              },
+              "state": {
+                "order": 12,
+                "label": "Status"
+              },
+              "horizonIndirect25Warning": {
+                "order": 13,
+                "label": "Indirect-25% warning"
+              },
+              "horizonIndirect25UsagePercent": {
+                "order": 14,
+                "label": "Indirect-25% usage (%)"
+              },
+              "administrationId": {
+                "order": 15,
+                "label": "Administration"
+              }
+            }
+          }
+        }
+      ],
+      "layout": [
+        {
+          "id": "1",
+          "widgetId": "details",
+          "gridX": 0,
+          "gridY": 0,
+          "gridWidth": 12,
+          "gridHeight": 9
+        }
+      ],
+      "lifecycleActions": true,
+      "relatedCollections": [
+        {
+          "title": "Cost items",
+          "register": "shillinq",
+          "schema": "Kostenpost",
+          "filter": {
+            "subsidyId": "@objectId"
+          },
+          "columns": [
+            {
+              "key": "kostencategorie",
+              "label": "Category"
+            },
+            {
+              "key": "periodId",
+              "label": "Period"
+            },
+            {
+              "key": "amount",
+              "label": "Amount (EUR)"
+            },
+            {
+              "key": "state",
+              "label": "Status"
+            }
+          ],
+          "rowRoute": "KostenpostDetail"
+        }
+      ],
+      "indexRoute": "RDSubsidies",
+      "sidebarProps": {
+        "tabs": [
+          {
+            "id": "audit",
+            "label": "Audit Trail",
+            "icon": "History",
+            "order": 90,
+            "widgets": [
+              {
+                "type": "data",
+                "componentName": "openregister-audit-trail",
+                "props": {
+                  "source": "/index.php/apps/openregister/api/objects/shillinq/:schema/:id/audit-trails",
+                  "collapsed": true
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "documentationUrl": "https://shillinq.conduction.nl/user-guide/people-projects/overview"
+    }
+  },
+  {
+    "id": "RateCardDetail",
+    "route": "/beheer/rate-cards/:id",
+    "type": "detail",
+    "title": "Rate Card Template",
+    "config": {
+      "register": "shillinq",
+      "_note": "Rate Card Template detail — a reusable pricing template (tier structure, currency) versioned over time. Rate schedules derived from this template are listed; audit trail evidences template changes.",
+      "relatedCollections": [
+        {
+          "title": "Rate card versions",
+          "register": "shillinq",
+          "schema": "RateCardVersion",
+          "filter": {
+            "templateId": "@objectId"
+          },
+          "columns": [
+            {
+              "key": "versionId",
+              "label": "Version"
+            },
+            {
+              "key": "effectiveDate",
+              "label": "Effective"
+            },
+            {
+              "key": "expiryDate",
+              "label": "Expiry"
+            },
+            {
+              "key": "status",
+              "label": "Status"
+            }
+          ]
+        }
+      ],
+      "auditTrail": true,
+      "schema": "RateCardTemplate",
+      "widgets": [
+        {
+          "id": "details",
+          "type": "data",
+          "title": "Details",
+          "content": {
+            "columns": 2,
+            "include": [
+              "templateId",
+              "name",
+              "description",
+              "tierStructure",
+              "currency",
+              "lifecycleState",
+              "createdAt",
+              "administrationId"
+            ],
+            "overrides": {
+              "templateId": {
+                "order": 1,
+                "label": "Template ID"
+              },
+              "name": {
+                "order": 2,
+                "label": "Name"
+              },
+              "description": {
+                "order": 3,
+                "label": "Description"
+              },
+              "tierStructure": {
+                "order": 4,
+                "label": "Tier Structure"
+              },
+              "currency": {
+                "order": 5,
+                "label": "Currency"
+              },
+              "lifecycleState": {
+                "order": 6,
+                "label": "Status"
+              },
+              "createdAt": {
+                "order": 7,
+                "label": "Created At"
+              },
+              "administrationId": {
+                "order": 8,
+                "label": "Administration"
+              }
+            }
+          }
+        }
+      ],
+      "layout": [
+        {
+          "id": "1",
+          "widgetId": "details",
+          "gridX": 0,
+          "gridY": 0,
+          "gridWidth": 12,
+          "gridHeight": 5
+        }
+      ],
+      "lifecycleActions": true,
+      "indexRoute": "RateCards",
+      "sidebarProps": {
+        "tabs": [
+          {
+            "id": "audit",
+            "label": "Audit Trail",
+            "icon": "History",
+            "order": 90,
+            "widgets": [
+              {
+                "type": "data",
+                "componentName": "openregister-audit-trail",
+                "props": {
+                  "source": "/index.php/apps/openregister/api/objects/shillinq/:schema/:id/audit-trails",
+                  "collapsed": true
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "documentationUrl": "https://shillinq.conduction.nl/user-guide/people-projects/overview"
+    }
+  },
+  {
+    "id": "RateScheduleDetail",
+    "route": "/beheer/rate-schedules/:id",
+    "type": "detail",
+    "title": "Rate Schedule",
+    "config": {
+      "register": "shillinq",
+      "_note": "Rate Schedule detail — an effective-dated rate for a tier/unit with volume brackets. Resolved rate records that used this schedule are listed; audit trail evidences rate changes.",
+      "relatedCollections": [
+        {
+          "title": "Resolved records",
+          "register": "shillinq",
+          "schema": "RateRecord",
+          "filter": {
+            "resolvedScheduleId": "@objectId"
+          },
+          "columns": [
+            {
+              "key": "lookupDate",
+              "label": "Lookup date"
+            },
+            {
+              "key": "clientId",
+              "label": "Client"
+            },
+            {
+              "key": "projectId",
+              "label": "Project"
+            },
+            {
+              "key": "resolvedRate",
+              "label": "Resolved rate (EUR)"
+            },
+            {
+              "key": "resolvedTier",
+              "label": "Tier"
+            }
+          ]
+        }
+      ],
+      "auditTrail": true,
+      "schema": "RateSchedule",
+      "widgets": [
+        {
+          "id": "details",
+          "type": "data",
+          "title": "Details",
+          "content": {
+            "columns": 2,
+            "include": [
+              "scheduleId",
+              "versionId",
+              "tier",
+              "entityId",
+              "rate",
+              "unit",
+              "effectiveDate",
+              "expiryDate",
+              "volumeBrackets",
+              "status",
+              "administrationId"
+            ],
+            "overrides": {
+              "scheduleId": {
+                "order": 1,
+                "label": "Schedule ID"
+              },
+              "versionId": {
+                "order": 2,
+                "label": "Version"
+              },
+              "tier": {
+                "order": 3,
+                "label": "Tier"
+              },
+              "entityId": {
+                "order": 4,
+                "label": "Entity"
+              },
+              "rate": {
+                "order": 5,
+                "label": "Rate"
+              },
+              "unit": {
+                "order": 6,
+                "label": "Unit"
+              },
+              "effectiveDate": {
+                "order": 7,
+                "label": "Effective Date"
+              },
+              "expiryDate": {
+                "order": 8,
+                "label": "Expiry Date"
+              },
+              "volumeBrackets": {
+                "order": 9,
+                "label": "Volume Brackets"
+              },
+              "status": {
+                "order": 10,
+                "label": "Status"
+              },
+              "administrationId": {
+                "order": 11,
+                "label": "Administration"
+              }
+            }
+          }
+        }
+      ],
+      "layout": [
+        {
+          "id": "1",
+          "widgetId": "details",
+          "gridX": 0,
+          "gridY": 0,
+          "gridWidth": 12,
+          "gridHeight": 7
+        }
+      ],
+      "lifecycleActions": true,
+      "indexRoute": "RateSchedules",
+      "sidebarProps": {
+        "tabs": [
+          {
+            "id": "audit",
+            "label": "Audit Trail",
+            "icon": "History",
+            "order": 90,
+            "widgets": [
+              {
+                "type": "data",
+                "componentName": "openregister-audit-trail",
+                "props": {
+                  "source": "/index.php/apps/openregister/api/objects/shillinq/:schema/:id/audit-trails",
+                  "collapsed": true
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "documentationUrl": "https://shillinq.conduction.nl/user-guide/people-projects/overview"
+    }
+  },
+  {
+    "id": "GoodsReceiptDetail",
+    "route": "/inkoop/goods-receipts/:id",
+    "type": "detail",
+    "title": "Goods Receipt Note",
+    "config": {
+      "register": "shillinq",
+      "_note": "Goods Receipt Note detail — records physically received quantities against one or more purchase orders. Receipt lines capture accepted/received/rejected quantities per PO line for 3-way match; audit trail evidences who received and inspected the goods (segregation of duties).",
+      "relatedCollections": [
+        {
+          "title": "Receipt lines",
+          "register": "shillinq",
+          "schema": "GoodsReceiptLine",
+          "filter": {
+            "grnId": "@objectId"
+          },
+          "columns": [
+            {
+              "key": "poLineId",
+              "label": "PO line"
+            },
+            {
+              "key": "quantityReceived",
+              "label": "Received"
+            },
+            {
+              "key": "quantityAccepted",
+              "label": "Accepted"
+            },
+            {
+              "key": "quantityRejected",
+              "label": "Rejected"
+            },
+            {
+              "key": "rejectionReason",
+              "label": "Rejection reason"
+            },
+            {
+              "key": "inspector",
+              "label": "Inspector"
+            }
+          ]
+        }
+      ],
+      "auditTrail": true,
+      "schema": "GoodsReceiptNote",
+      "widgets": [
+        {
+          "id": "details",
+          "type": "data",
+          "title": "Details",
+          "content": {
+            "columns": 2,
+            "include": [
+              "grnNumber",
+              "poIds",
+              "receivedAt",
+              "receivedBy",
+              "deliveryNoteReference",
+              "carrier",
+              "qualityCheckPassed",
+              "costCenter",
+              "projectCode",
+              "statusCode",
+              "administrationId"
+            ],
+            "overrides": {
+              "grnNumber": {
+                "order": 1,
+                "label": "GRN #"
+              },
+              "poIds": {
+                "order": 2,
+                "label": "Purchase Orders"
+              },
+              "receivedAt": {
+                "order": 3,
+                "label": "Received At"
+              },
+              "receivedBy": {
+                "order": 4,
+                "label": "Received By"
+              },
+              "deliveryNoteReference": {
+                "order": 5,
+                "label": "Delivery Note"
+              },
+              "carrier": {
+                "order": 6,
+                "label": "Carrier"
+              },
+              "qualityCheckPassed": {
+                "order": 7,
+                "label": "Quality Check"
+              },
+              "costCenter": {
+                "order": 8,
+                "label": "Cost Centre"
+              },
+              "projectCode": {
+                "order": 9,
+                "label": "Project"
+              },
+              "statusCode": {
+                "order": 10,
+                "label": "Status"
+              },
+              "administrationId": {
+                "order": 11,
+                "label": "Administration"
+              }
+            }
+          }
+        }
+      ],
+      "layout": [
+        {
+          "id": "1",
+          "widgetId": "details",
+          "gridX": 0,
+          "gridY": 0,
+          "gridWidth": 12,
+          "gridHeight": 7
+        }
+      ],
+      "lifecycleActions": true,
+      "indexRoute": "GoodsReceipts",
+      "sidebarProps": {
+        "tabs": [
+          {
+            "id": "audit",
+            "label": "Audit Trail",
+            "icon": "History",
+            "order": 90,
+            "widgets": [
+              {
+                "type": "data",
+                "componentName": "openregister-audit-trail",
+                "props": {
+                  "source": "/index.php/apps/openregister/api/objects/shillinq/:schema/:id/audit-trails",
+                  "collapsed": true
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "documentationUrl": "https://shillinq.conduction.nl/user-guide/purchasing/overview"
+    }
+  },
+  {
+    "id": "TaxProvisionDetail",
+    "route": "/belastingen/uitgestelde-belastingen/provisies/:id",
+    "type": "detail",
+    "title": "Deferred tax",
+    "config": {
+      "register": "shillinq",
+      "_note": "Deferred-tax provision detail — the net current/deferred tax position for a jurisdiction and period (DTA/DTL totals, balance-sheet presentation). Temporary differences and movements driving the position are listed; audit trail evidences recognition judgements.",
+      "relatedCollections": [
+        {
+          "title": "Temporary differences",
+          "register": "shillinq",
+          "schema": "TemporaryDifference",
+          "filter": {
+            "periodId": "@object.periodId",
+            "administrationId": "@object.administrationId"
+          },
+          "columns": [
+            {
+              "key": "accountNumber",
+              "label": "Account"
+            },
+            {
+              "key": "category",
+              "label": "Category"
+            },
+            {
+              "key": "temporaryDifference",
+              "label": "Difference (EUR)"
+            },
+            {
+              "key": "deferredTaxBalance",
+              "label": "Deferred tax (EUR)"
+            },
+            {
+              "key": "expectedReversalYear",
+              "label": "Reversal"
+            }
+          ]
+        },
+        {
+          "title": "Movements",
+          "register": "shillinq",
+          "schema": "DeferredTaxMovement",
+          "filter": {
+            "periodId": "@object.periodId",
+            "administrationId": "@object.administrationId"
+          },
+          "columns": [
+            {
+              "key": "category",
+              "label": "Category"
+            },
+            {
+              "key": "openingBalance",
+              "label": "Opening (EUR)"
+            },
+            {
+              "key": "recognisedInPL",
+              "label": "P&L (EUR)"
+            },
+            {
+              "key": "recognisedInOCI",
+              "label": "OCI (EUR)"
+            },
+            {
+              "key": "closingBalance",
+              "label": "Closing (EUR)"
+            }
+          ]
+        }
+      ],
+      "auditTrail": true,
+      "schema": "TaxProvision",
+      "widgets": [
+        {
+          "id": "details",
+          "type": "data",
+          "title": "Details",
+          "content": {
+            "columns": 2,
+            "include": [
+              "periodId",
+              "jurisdiction",
+              "currentTaxPayable",
+              "currentTaxPrepaid",
+              "dtaTotal",
+              "dtlTotal",
+              "netDtaDtlPosition",
+              "presentationOnBalanceSheet",
+              "linkedVpbReturn",
+              "administrationId"
+            ],
+            "overrides": {
+              "periodId": {
+                "order": 1,
+                "label": "Period"
+              },
+              "jurisdiction": {
+                "order": 2,
+                "label": "Jurisdiction"
+              },
+              "currentTaxPayable": {
+                "order": 3,
+                "label": "Vpb te betalen (cent)"
+              },
+              "currentTaxPrepaid": {
+                "order": 4,
+                "label": "Vpb withholding (cents)"
+              },
+              "dtaTotal": {
+                "order": 5,
+                "label": "DTA total (cents)"
+              },
+              "dtlTotal": {
+                "order": 6,
+                "label": "DTL total (cents)"
+              },
+              "netDtaDtlPosition": {
+                "order": 7,
+                "label": "Net DTA/DTL position (cents)"
+              },
+              "presentationOnBalanceSheet": {
+                "order": 8,
+                "label": "Netting / Presentation"
+              },
+              "linkedVpbReturn": {
+                "order": 9,
+                "label": "Linked Vpb return"
+              },
+              "administrationId": {
+                "order": 10,
+                "label": "Administration"
+              }
+            }
+          }
+        }
+      ],
+      "layout": [
+        {
+          "id": "1",
+          "widgetId": "details",
+          "gridX": 0,
+          "gridY": 0,
+          "gridWidth": 12,
+          "gridHeight": 6
+        }
+      ],
+      "indexRoute": "TaxProvisions",
+      "sidebarProps": {
+        "tabs": [
+          {
+            "id": "audit",
+            "label": "Audit Trail",
+            "icon": "History",
+            "order": 90,
+            "widgets": [
+              {
+                "type": "data",
+                "componentName": "openregister-audit-trail",
+                "props": {
+                  "source": "/index.php/apps/openregister/api/objects/shillinq/:schema/:id/audit-trails",
+                  "collapsed": true
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "documentationUrl": "https://shillinq.conduction.nl/user-guide/tax/btw-vat"
+    }
+  },
+  {
+    "id": "PensionPlanDetail",
+    "route": "/pension/plans/:id",
+    "type": "detail",
+    "title": "Pension Plan",
+    "config": {
+      "register": "shillinq",
+      "_note": "Pension Plan detail — the plan definition (type, funding, provider, accrual rate, participant counts, regulatory framework). Actuarial valuations and pension movements are listed (existing related lists); audit trail evidences plan changes.",
+      "auditTrail": true,
+      "schema": "PensionPlan",
+      "widgets": [
+        {
+          "id": "details",
+          "type": "data",
+          "title": "Details",
+          "content": {
+            "columns": 2,
+            "include": [
+              "planName",
+              "planType",
+              "country",
+              "regulatoryFramework",
+              "funded",
+              "provider",
+              "inceptionDate",
+              "terminationDate",
+              "accrualRate",
+              "pensionableSalaryDefinition",
+              "retirementAge",
+              "participantCountActive",
+              "participantCountDeferred",
+              "participantCountRetirees",
+              "linkedHrmqGroup",
+              "status",
+              "notes"
+            ],
+            "overrides": {
+              "planName": {
+                "order": 1,
+                "label": "Plan Name"
+              },
+              "planType": {
+                "order": 2,
+                "label": "Plan Type"
+              },
+              "country": {
+                "order": 3,
+                "label": "Country"
+              },
+              "regulatoryFramework": {
+                "order": 4,
+                "label": "Regulatory Framework"
+              },
+              "funded": {
+                "order": 5,
+                "label": "Funded"
+              },
+              "provider": {
+                "order": 6,
+                "label": "Provider"
+              },
+              "inceptionDate": {
+                "order": 7,
+                "label": "Inception Date"
+              },
+              "terminationDate": {
+                "order": 8,
+                "label": "Termination Date"
+              },
+              "accrualRate": {
+                "order": 9,
+                "label": "Accrual Rate"
+              },
+              "pensionableSalaryDefinition": {
+                "order": 10,
+                "label": "Pensionable Salary Definition"
+              },
+              "retirementAge": {
+                "order": 11,
+                "label": "Retirement Age"
+              },
+              "participantCountActive": {
+                "order": 12,
+                "label": "Active Participants"
+              },
+              "participantCountDeferred": {
+                "order": 13,
+                "label": "Deferred Participants"
+              },
+              "participantCountRetirees": {
+                "order": 14,
+                "label": "Retirees"
+              },
+              "linkedHrmqGroup": {
+                "order": 15,
+                "label": "HRMQ Roster Group"
+              },
+              "status": {
+                "order": 16,
+                "label": "Status"
+              },
+              "notes": {
+                "order": 17,
+                "label": "Notes"
+              }
+            }
+          }
+        }
+      ],
+      "layout": [
+        {
+          "id": "1",
+          "widgetId": "details",
+          "gridX": 0,
+          "gridY": 0,
+          "gridWidth": 12,
+          "gridHeight": 10
+        }
+      ],
+      "lifecycleActions": true,
+      "relatedCollections": [
+        {
+          "title": "Actuarial Valuations",
+          "register": "shillinq",
+          "schema": "ActuarialValuation",
+          "filter": {
+            "plan": "@objectId"
+          },
+          "columns": [
+            {
+              "key": "valuationDate",
+              "label": "Valuation Date"
+            },
+            {
+              "key": "actuary",
+              "label": "Actuary"
+            },
+            {
+              "key": "methodology",
+              "label": "Method"
+            },
+            {
+              "key": "dboGross",
+              "label": "DBO (EUR)"
+            },
+            {
+              "key": "planAssetsFairValue",
+              "label": "Plan Assets (EUR)"
+            },
+            {
+              "key": "netPensionLiability",
+              "label": "Net Liability (EUR)"
+            },
+            {
+              "key": "approvalStatus",
+              "label": "Status"
+            }
+          ]
+        },
+        {
+          "title": "Pension Movements",
+          "register": "shillinq",
+          "schema": "PensionMovement",
+          "filter": {
+            "plan": "@objectId"
+          },
+          "columns": [
+            {
+              "key": "period",
+              "label": "Period"
+            },
+            {
+              "key": "serviceCostCurrent",
+              "label": "Service Cost (EUR)"
+            },
+            {
+              "key": "netInterestCost",
+              "label": "Net Interest (EUR)"
+            },
+            {
+              "key": "netPensionMovementPL",
+              "label": "P&L (EUR)"
+            },
+            {
+              "key": "netPensionMovementOCI",
+              "label": "OCI (EUR)"
+            }
+          ]
+        }
+      ],
+      "indexRoute": "PensionPlans",
+      "sidebarProps": {
+        "tabs": [
+          {
+            "id": "audit",
+            "label": "Audit Trail",
+            "icon": "History",
+            "order": 90,
+            "widgets": [
+              {
+                "type": "data",
+                "componentName": "openregister-audit-trail",
+                "props": {
+                  "source": "/index.php/apps/openregister/api/objects/shillinq/:schema/:id/audit-trails",
+                  "collapsed": true
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "documentationUrl": "https://shillinq.conduction.nl/user-guide/people-projects/overview"
+    }
+  },
+  {
+    "id": "ActuarialValuationDetail",
+    "route": "/pension/valuations/:id",
+    "type": "detail",
+    "title": "Actuarial Valuation",
+    "config": {
+      "register": "shillinq",
+      "_note": "Actuarial Valuation detail — an IAS 19 valuation of a pension plan (DBO, plan assets, net liability, discount/salary/inflation assumptions, mortality table). Pension movements attributable to this valuation are listed; audit trail evidences actuary certification and approval.",
+      "auditTrail": true,
+      "schema": "ActuarialValuation",
+      "widgets": [
+        {
+          "id": "details",
+          "type": "data",
+          "title": "Details",
+          "content": {
+            "columns": 2,
+            "include": [
+              "plan",
+              "valuationDate",
+              "actuary",
+              "actuaryCertificationNumber",
+              "methodology",
+              "dboGross",
+              "dboPastService",
+              "dboFutureService",
+              "discountRate",
+              "discountRateSource",
+              "discountRateGovernmentBondFlag",
+              "salaryGrowthAssumption",
+              "pensionGrowthAssumption",
+              "inflationAssumption",
+              "mortalityTable",
+              "retirementAgeAssumption",
+              "planAssetsFairValue",
+              "assetCeilingApplied",
+              "netPensionLiability",
+              "approvalStatus",
+              "approvedBy",
+              "approvedAt"
+            ],
+            "overrides": {
+              "plan": {
+                "order": 1,
+                "label": "Plan"
+              },
+              "valuationDate": {
+                "order": 2,
+                "label": "Valuation Date"
+              },
+              "actuary": {
+                "order": 3,
+                "label": "Actuary"
+              },
+              "actuaryCertificationNumber": {
+                "order": 4,
+                "label": "Certification Number"
+              },
+              "methodology": {
+                "order": 5,
+                "label": "Methodology"
+              },
+              "dboGross": {
+                "order": 6,
+                "label": "DBO Gross (EUR)"
+              },
+              "dboPastService": {
+                "order": 7,
+                "label": "DBO Past Service (EUR)"
+              },
+              "dboFutureService": {
+                "order": 8,
+                "label": "DBO Future Service (EUR)"
+              },
+              "discountRate": {
+                "order": 9,
+                "label": "Discount Rate (%)"
+              },
+              "discountRateSource": {
+                "order": 10,
+                "label": "Discount Rate Source"
+              },
+              "discountRateGovernmentBondFlag": {
+                "order": 11,
+                "label": "Government-Bond Source"
+              },
+              "salaryGrowthAssumption": {
+                "order": 12,
+                "label": "Salary Growth (%)"
+              },
+              "pensionGrowthAssumption": {
+                "order": 13,
+                "label": "Pension Growth (%)"
+              },
+              "inflationAssumption": {
+                "order": 14,
+                "label": "Inflation (%)"
+              },
+              "mortalityTable": {
+                "order": 15,
+                "label": "Mortality Table"
+              },
+              "retirementAgeAssumption": {
+                "order": 16,
+                "label": "Retirement Age"
+              },
+              "planAssetsFairValue": {
+                "order": 17,
+                "label": "Plan Assets Fair Value (EUR)"
+              },
+              "assetCeilingApplied": {
+                "order": 18,
+                "label": "Asset Ceiling Applied (EUR)"
+              },
+              "netPensionLiability": {
+                "order": 19,
+                "label": "Net Pension Liability (EUR)"
+              },
+              "approvalStatus": {
+                "order": 20,
+                "label": "Approval Status"
+              },
+              "approvedBy": {
+                "order": 21,
+                "label": "Approved By"
+              },
+              "approvedAt": {
+                "order": 22,
+                "label": "Approved At"
+              }
+            }
+          }
+        }
+      ],
+      "layout": [
+        {
+          "id": "1",
+          "widgetId": "details",
+          "gridX": 0,
+          "gridY": 0,
+          "gridWidth": 12,
+          "gridHeight": 12
+        }
+      ],
+      "lifecycleActions": true,
+      "relatedCollections": [
+        {
+          "title": "Sensitivity Analysis",
+          "register": "shillinq",
+          "schema": "PensionAssumptionSensitivity",
+          "filter": {
+            "valuation": "@objectId"
+          },
+          "columns": [
+            {
+              "key": "assumption",
+              "label": "Assumption"
+            },
+            {
+              "key": "direction",
+              "label": "Direction"
+            },
+            {
+              "key": "effectOnDBO",
+              "label": "Effect on DBO (EUR)"
+            },
+            {
+              "key": "effectOnServiceCost",
+              "label": "Effect on Service Cost (EUR)"
+            }
+          ]
+        },
+        {
+          "title": "Asset Breakdown",
+          "register": "shillinq",
+          "schema": "PensionAssetDetail",
+          "filter": {
+            "valuation": "@objectId"
+          },
+          "columns": [
+            {
+              "key": "assetCategory",
+              "label": "Category"
+            },
+            {
+              "key": "fairValue",
+              "label": "Fair Value (EUR)"
+            },
+            {
+              "key": "level",
+              "label": "IFRS 13 Level"
+            }
+          ]
+        }
+      ],
+      "indexRoute": "ActuarialValuations",
+      "sidebarProps": {
+        "tabs": [
+          {
+            "id": "audit",
+            "label": "Audit Trail",
+            "icon": "History",
+            "order": 90,
+            "widgets": [
+              {
+                "type": "data",
+                "componentName": "openregister-audit-trail",
+                "props": {
+                  "source": "/index.php/apps/openregister/api/objects/shillinq/:schema/:id/audit-trails",
+                  "collapsed": true
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "documentationUrl": "https://shillinq.conduction.nl/user-guide/people-projects/overview"
+    }
+  },
+  {
+    "id": "WBSOTagDetail",
+    "route": "/wbso/tags/:id",
+    "type": "detail",
+    "title": "WBSO Tag",
+    "config": {
+      "register": "shillinq",
+      "_note": "WBSO Tag detail — an S&O project tag (code, RVO certification) used to mark research hours. Related activity codes are listed (existing related list); audit trail evidences tag changes.",
+      "auditTrail": true,
+      "schema": "WBSOTag",
+      "widgets": [
+        {
+          "id": "details",
+          "type": "data",
+          "title": "Details",
+          "content": {
+            "columns": 2,
+            "include": [
+              "wbsoCode",
+              "displayName",
+              "description",
+              "rvoCertificationUrl",
+              "administrationId",
+              "lifecycleState"
+            ],
+            "overrides": {
+              "wbsoCode": {
+                "order": 1,
+                "label": "WBSO Code"
+              },
+              "displayName": {
+                "order": 2,
+                "label": "Display Name"
+              },
+              "description": {
+                "order": 3,
+                "label": "Description"
+              },
+              "rvoCertificationUrl": {
+                "order": 4,
+                "label": "RVO Directive URL"
+              },
+              "administrationId": {
+                "order": 5,
+                "label": "Administration"
+              },
+              "lifecycleState": {
+                "order": 6,
+                "label": "Status"
+              }
+            }
+          }
+        }
+      ],
+      "layout": [
+        {
+          "id": "1",
+          "widgetId": "details",
+          "gridX": 0,
+          "gridY": 0,
+          "gridWidth": 12,
+          "gridHeight": 4
+        }
+      ],
+      "lifecycleActions": true,
+      "relatedCollections": [
+        {
+          "title": "Tagged Time Entries",
+          "register": "shillinq",
+          "schema": "UrenRegistratie",
+          "filter": {
+            "wbsoTagId": "@objectId"
+          },
+          "columns": [
+            {
+              "key": "date",
+              "label": "Date"
+            },
+            {
+              "key": "personId",
+              "label": "Employee"
+            },
+            {
+              "key": "hours",
+              "label": "Hours"
+            },
+            {
+              "key": "tagSource",
+              "label": "Tag Source"
+            }
+          ]
+        }
+      ],
+      "indexRoute": "WBSOTags",
+      "sidebarProps": {
+        "tabs": [
+          {
+            "id": "audit",
+            "label": "Audit Trail",
+            "icon": "History",
+            "order": 90,
+            "widgets": [
+              {
+                "type": "data",
+                "componentName": "openregister-audit-trail",
+                "props": {
+                  "source": "/index.php/apps/openregister/api/objects/shillinq/:schema/:id/audit-trails",
+                  "collapsed": true
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "documentationUrl": "https://shillinq.conduction.nl/user-guide/people-projects/overview"
+    }
+  },
+  {
+    "id": "XBRLTaxonomyDetail",
+    "route": "/xbrl-taxonomies/:id",
+    "type": "detail",
+    "title": "XBRL Taxonomy",
+    "config": {
+      "register": "shillinq",
+      "_note": "XBRL Taxonomy detail — a taxonomy version (publication/effective/expiry dates, status) used for SBR filings. Related mappings are listed (existing related list); audit trail evidences version lifecycle.",
+      "auditTrail": true,
+      "schema": "XBRLTaxonomy",
+      "widgets": [
+        {
+          "id": "details",
+          "type": "data",
+          "title": "Details",
+          "content": {
+            "columns": 2,
+            "include": [
+              "taxonomyId",
+              "name",
+              "taxonomyVersion",
+              "publicationDate",
+              "effectiveDate",
+              "expiryDate",
+              "status",
+              "description"
+            ],
+            "overrides": {
+              "taxonomyId": {
+                "order": 1,
+                "label": "Taxonomy ID"
+              },
+              "name": {
+                "order": 2,
+                "label": "Name"
+              },
+              "taxonomyVersion": {
+                "order": 3,
+                "label": "Version"
+              },
+              "publicationDate": {
+                "order": 4,
+                "label": "Publication Date"
+              },
+              "effectiveDate": {
+                "order": 5,
+                "label": "Effective Date"
+              },
+              "expiryDate": {
+                "order": 6,
+                "label": "Expiry Date"
+              },
+              "status": {
+                "order": 7,
+                "label": "Status"
+              },
+              "description": {
+                "order": 8,
+                "label": "Description"
+              }
+            }
+          }
+        }
+      ],
+      "layout": [
+        {
+          "id": "1",
+          "widgetId": "details",
+          "gridX": 0,
+          "gridY": 0,
+          "gridWidth": 12,
+          "gridHeight": 5
+        }
+      ],
+      "relatedCollections": [
+        {
+          "title": "Account Mappings",
+          "register": "shillinq",
+          "schema": "XBRLMapping",
+          "filter": {
+            "taxonomyVersion": "@object.taxonomyVersion"
+          },
+          "columns": [
+            {
+              "key": "sourceAccountId",
+              "label": "Source Account"
+            },
+            {
+              "key": "targetXBRLConcept",
+              "label": "XBRL GL Concept"
+            },
+            {
+              "key": "mappingDate",
+              "label": "Mapping Date"
+            },
+            {
+              "key": "status",
+              "label": "Status"
+            }
+          ]
+        }
+      ],
+      "indexRoute": "XBRLTaxonomies",
+      "sidebarProps": {
+        "tabs": [
+          {
+            "id": "audit",
+            "label": "Audit Trail",
+            "icon": "History",
+            "order": 90,
+            "widgets": [
+              {
+                "type": "data",
+                "componentName": "openregister-audit-trail",
+                "props": {
+                  "source": "/index.php/apps/openregister/api/objects/shillinq/:schema/:id/audit-trails",
+                  "collapsed": true
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "documentationUrl": "https://shillinq.conduction.nl/user-guide/reporting/xbrl-sbr"
+    }
+  },
+  {
+    "id": "DBAIntakeWizardDetail",
+    "route": "/dba/intake/:id",
+    "type": "detail",
+    "title": "DBA assignment",
+    "config": {
+      "register": "shillinq",
+      "_note": "DBA assignment detail — a Wet DBA engagement intake (perspective, risk level/score, model-agreement link, WBA assessment). The evidence dossier and risk flags support the classification; audit trail evidences intake decisions.",
+      "relatedCollections": [
+        {
+          "title": "Risk flags",
+          "register": "shillinq",
+          "schema": "DBARisicoflag",
+          "filter": {
+            "assignmentId": "@objectId"
+          },
+          "columns": [
+            {
+              "key": "type",
+              "label": "Type"
+            },
+            {
+              "key": "ernst",
+              "label": "Severity"
+            },
+            {
+              "key": "detectieMoment",
+              "label": "Detected"
+            },
+            {
+              "key": "status",
+              "label": "Status"
+            },
+            {
+              "key": "actionSuggestion",
+              "label": "Suggested action"
+            }
+          ]
+        }
+      ],
+      "auditTrail": true,
+      "sidebarProps": {
+        "tabs": [
+          {
+            "id": "audit",
+            "label": "Audit Trail",
+            "icon": "History",
+            "order": 90,
+            "widgets": [
+              {
+                "type": "data",
+                "componentName": "openregister-audit-trail",
+                "props": {
+                  "source": "/index.php/apps/openregister/api/objects/shillinq/:schema/:id/audit-trails",
+                  "collapsed": true
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "schema": "DBAOpdracht",
+      "widgets": [
+        {
+          "id": "details",
+          "type": "data",
+          "title": "Details",
+          "content": {
+            "columns": 2,
+            "include": [
+              "assignmentName",
+              "customerId",
+              "startDate",
+              "expectedEndDate",
+              "actualEndDate",
+              "modelOvereenkomstId",
+              "intakeStatus",
+              "intakeDate",
+              "actueleRisicoscore",
+              "riskLevel",
+              "openFlags",
+              "wbaAssessmentResult",
+              "wbaValidTo",
+              "intermediairMode",
+              "perspectief",
+              "retentionDeadline"
+            ],
+            "overrides": {
+              "assignmentName": {
+                "order": 1,
+                "label": "Assignment"
+              },
+              "customerId": {
+                "order": 2,
+                "label": "Customer"
+              },
+              "startDate": {
+                "order": 3,
+                "label": "Start date"
+              },
+              "expectedEndDate": {
+                "order": 4,
+                "label": "Expected end date"
+              },
+              "actualEndDate": {
+                "order": 5,
+                "label": "Actual end date"
+              },
+              "modelOvereenkomstId": {
+                "order": 6,
+                "label": "Model agreement"
+              },
+              "intakeStatus": {
+                "order": 7,
+                "label": "Intake status"
+              },
+              "intakeDate": {
+                "order": 8,
+                "label": "Intake date"
+              },
+              "actueleRisicoscore": {
+                "order": 9,
+                "label": "Risk score"
+              },
+              "riskLevel": {
+                "order": 10,
+                "label": "Risk level"
+              },
+              "openFlags": {
+                "order": 11,
+                "label": "Open flags"
+              },
+              "wbaAssessmentResult": {
+                "order": 12,
+                "label": "WBA-uitkomst"
+              },
+              "wbaValidTo": {
+                "order": 13,
+                "label": "WBA geldig tot"
+              },
+              "intermediairMode": {
+                "order": 14,
+                "label": "Intervention (intermediary)"
+              },
+              "perspectief": {
+                "order": 15,
+                "label": "Perspective"
+              },
+              "retentionDeadline": {
+                "order": 16,
+                "label": "Retention deadline (AWR)"
+              }
+            }
+          }
+        }
+      ],
+      "layout": [
+        {
+          "id": "1",
+          "widgetId": "details",
+          "gridX": 0,
+          "gridY": 0,
+          "gridWidth": 12,
+          "gridHeight": 9
+        }
+      ],
+      "lifecycleActions": true,
+      "indexRoute": "DBAIntakeWizard",
+      "documentationUrl": "https://shillinq.conduction.nl/user-guide/compliance/overview"
+    }
+  },
+  {
+    "id": "DunningRunDetail",
+    "route": "/bookkeeping/dunning/runs/:id",
+    "type": "detail",
+    "title": "Dunning Run",
+    "config": {
+      "register": "shillinq",
+      "_note": "Dunning Run detail — a single rendered dunning message dispatched for an invoice (stage, channel, amounts incl. statutory interest and collection cost). The rendered PDF is available under Files; audit trail evidences dispatch and delivery status.",
+      "auditTrail": true,
+      "schema": "DunningRun",
+      "widgets": [
+        {
+          "id": "details",
+          "type": "data",
+          "title": "Details",
+          "content": {
+            "columns": 2,
+            "include": [
+              "invoiceId",
+              "ladderId",
+              "stageNr",
+              "channel",
+              "ontvangerEmail",
+              "recipientName",
+              "templateId",
+              "renderedSubject",
+              "renderedBody",
+              "renderedPdfHash",
+              "deliveryStatus",
+              "executedOn",
+              "invoiceAmount",
+              "collectionCostAmount",
+              "interestAmount",
+              "lifecycleState"
+            ],
+            "overrides": {
+              "invoiceId": {
+                "order": 1,
+                "label": "Invoice"
+              },
+              "ladderId": {
+                "order": 2,
+                "label": "Ladder"
+              },
+              "stageNr": {
+                "order": 3,
+                "label": "Stage"
+              },
+              "channel": {
+                "order": 4,
+                "label": "Channel"
+              },
+              "ontvangerEmail": {
+                "order": 5,
+                "label": "Recipient e-mail"
+              },
+              "recipientName": {
+                "order": 6,
+                "label": "Recipient name"
+              },
+              "templateId": {
+                "order": 7,
+                "label": "Template"
+              },
+              "renderedSubject": {
+                "order": 8,
+                "label": "Subject"
+              },
+              "renderedBody": {
+                "order": 9,
+                "label": "Body"
+              },
+              "renderedPdfHash": {
+                "order": 10,
+                "label": "PDF SHA-256"
+              },
+              "deliveryStatus": {
+                "order": 11,
+                "label": "Delivery status"
+              },
+              "executedOn": {
+                "order": 12,
+                "label": "Executed at"
+              },
+              "invoiceAmount": {
+                "order": 13,
+                "label": "Invoice amount"
+              },
+              "collectionCostAmount": {
+                "order": 14,
+                "label": "Collection costs"
+              },
+              "interestAmount": {
+                "order": 15,
+                "label": "Interest"
+              },
+              "lifecycleState": {
+                "order": 16,
+                "label": "State"
+              }
+            }
+          }
+        }
+      ],
+      "layout": [
+        {
+          "id": "1",
+          "widgetId": "details",
+          "gridX": 0,
+          "gridY": 0,
+          "gridWidth": 12,
+          "gridHeight": 9
+        }
+      ],
+      "lifecycleActions": true,
+      "indexRoute": "DunningRuns",
+      "sidebarProps": {
+        "tabs": [
+          {
+            "id": "files",
+            "label": "Files",
+            "icon": "FolderOutline",
+            "order": 80,
+            "widgets": [
+              {
+                "type": "data",
+                "componentName": "openregister-file-references",
+                "props": {
+                  "source": "/index.php/apps/openregister/api/objects/shillinq/:schema/:id/files",
+                  "collapsed": true
+                }
+              }
+            ]
+          },
+          {
+            "id": "audit",
+            "label": "Audit Trail",
+            "icon": "History",
+            "order": 90,
+            "widgets": [
+              {
+                "type": "data",
+                "componentName": "openregister-audit-trail",
+                "props": {
+                  "source": "/index.php/apps/openregister/api/objects/shillinq/:schema/:id/audit-trails",
+                  "collapsed": true
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "documentationUrl": "https://shillinq.conduction.nl/user-guide/bookkeeping/accounts-payable"
+    }
+  },
+  {
+    "id": "OninbareAfschrijvingDetail",
+    "route": "/bookkeeping/dunning/oninbaar/:id",
+    "type": "detail",
+    "title": "Bad-debt write-off",
+    "config": {
+      "register": "shillinq",
+      "_note": "Bad-debt write-off detail — an uncollectible invoice written off with the art. 29 OB VAT-refund declaration and GL posting. Supporting evidence lives under Files; audit trail evidences the write-off approval.",
+      "auditTrail": true,
+      "schema": "OninbaarAfschrijving",
+      "widgets": [
+        {
+          "id": "details",
+          "type": "data",
+          "title": "Details",
+          "content": {
+            "columns": 2,
+            "include": [
+              "invoiceId",
+              "principalDepreciated",
+              "vatAmount",
+              "art29OBDeclaration",
+              "evidenceRef",
+              "entryId",
+              "vatTaxReturnPeriod",
+              "lifecycleState"
+            ],
+            "overrides": {
+              "invoiceId": {
+                "order": 1,
+                "label": "Invoice"
+              },
+              "principalDepreciated": {
+                "order": 2,
+                "label": "Written off (excl. VAT)"
+              },
+              "vatAmount": {
+                "order": 3,
+                "label": "VAT recovery (art. 29 OB)"
+              },
+              "art29OBDeclaration": {
+                "order": 4,
+                "label": "Reason (art. 29 OB)"
+              },
+              "evidenceRef": {
+                "order": 5,
+                "label": "Evidence"
+              },
+              "entryId": {
+                "order": 6,
+                "label": "GL posting"
+              },
+              "vatTaxReturnPeriod": {
+                "order": 7,
+                "label": "BTW return period"
+              },
+              "lifecycleState": {
+                "order": 8,
+                "label": "State"
+              }
+            }
+          }
+        }
+      ],
+      "layout": [
+        {
+          "id": "1",
+          "widgetId": "details",
+          "gridX": 0,
+          "gridY": 0,
+          "gridWidth": 12,
+          "gridHeight": 5
+        }
+      ],
+      "lifecycleActions": true,
+      "indexRoute": "OninbareAfschrijvingen",
+      "sidebarProps": {
+        "tabs": [
+          {
+            "id": "files",
+            "label": "Files",
+            "icon": "FolderOutline",
+            "order": 80,
+            "widgets": [
+              {
+                "type": "data",
+                "componentName": "openregister-file-references",
+                "props": {
+                  "source": "/index.php/apps/openregister/api/objects/shillinq/:schema/:id/files",
+                  "collapsed": true
+                }
+              }
+            ]
+          },
+          {
+            "id": "audit",
+            "label": "Audit Trail",
+            "icon": "History",
+            "order": 90,
+            "widgets": [
+              {
+                "type": "data",
+                "componentName": "openregister-audit-trail",
+                "props": {
+                  "source": "/index.php/apps/openregister/api/objects/shillinq/:schema/:id/audit-trails",
+                  "collapsed": true
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "documentationUrl": "https://shillinq.conduction.nl/user-guide/bookkeeping/accounts-payable"
+    }
+  },
+  {
+    "id": "DBAEvidenceBrowserDetail",
+    "route": "/dba/evidence/:id",
+    "type": "detail",
+    "title": "Evidence Dossier",
+    "config": {
+      "register": "shillinq",
+      "_note": "DBA evidence dossier detail — the assembled evidence pack for an engagement (completeness score, missing items, retention term, archive/consent). Dossier documents live under Files; audit trail evidences archival.",
+      "auditTrail": true,
+      "sidebarProps": {
+        "tabs": [
+          {
+            "id": "files",
+            "label": "Files",
+            "icon": "FolderOutline",
+            "order": 80,
+            "widgets": [
+              {
+                "type": "data",
+                "componentName": "openregister-file-references",
+                "props": {
+                  "source": "/index.php/apps/openregister/api/objects/shillinq/:schema/:id/files",
+                  "collapsed": true
+                }
+              }
+            ]
+          },
+          {
+            "id": "audit",
+            "label": "Audit Trail",
+            "icon": "History",
+            "order": 90,
+            "widgets": [
+              {
+                "type": "data",
+                "componentName": "openregister-audit-trail",
+                "props": {
+                  "source": "/index.php/apps/openregister/api/objects/shillinq/:schema/:id/audit-trails",
+                  "collapsed": true
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "schema": "DBAEvidenceDossier",
+      "widgets": [
+        {
+          "id": "details",
+          "type": "data",
+          "title": "Details",
+          "content": {
+            "columns": 2,
+            "include": [
+              "assignmentId",
+              "stukken",
+              "compleetheidScore",
+              "ontbrekendeStukken",
+              "emailArchiveOptIn",
+              "emailArchiveConsentRecordId",
+              "retentionTerm",
+              "archiveDate"
+            ],
+            "overrides": {
+              "assignmentId": {
+                "order": 1,
+                "label": "Assignment"
+              },
+              "stukken": {
+                "order": 2,
+                "label": "Documents"
+              },
+              "compleetheidScore": {
+                "order": 3,
+                "label": "Completeness (0-1)"
+              },
+              "ontbrekendeStukken": {
+                "order": 4,
+                "label": "Missing documents"
+              },
+              "emailArchiveOptIn": {
+                "order": 5,
+                "label": "Email archive opt-in (GDPR)"
+              },
+              "emailArchiveConsentRecordId": {
+                "order": 6,
+                "label": "Consent-record"
+              },
+              "retentionTerm": {
+                "order": 7,
+                "label": "Retention period"
+              },
+              "archiveDate": {
+                "order": 8,
+                "label": "Archive date (delete-eligible)"
+              }
+            }
+          }
+        }
+      ],
+      "layout": [
+        {
+          "id": "1",
+          "widgetId": "details",
+          "gridX": 0,
+          "gridY": 0,
+          "gridWidth": 12,
+          "gridHeight": 5
+        }
+      ],
+      "indexRoute": "DBAEvidenceBrowser",
+      "documentationUrl": "https://shillinq.conduction.nl/user-guide/compliance/overview"
+    }
+  },
+  {
+    "id": "DBAModelovereenkomstRegisterDetail",
+    "route": "/dba/modelovereenkomsten/:id",
+    "type": "detail",
+    "title": "Modelovereenkomst",
+    "config": {
+      "register": "shillinq",
+      "_note": "DBA model agreement detail — a Belastingdienst model agreement (version, validity, essential clauses, publication URL, sha256). The agreement file lives under Files; audit trail evidences version changes.",
+      "auditTrail": true,
+      "sidebarProps": {
+        "tabs": [
+          {
+            "id": "files",
+            "label": "Files",
+            "icon": "FolderOutline",
+            "order": 80,
+            "widgets": [
+              {
+                "type": "data",
+                "componentName": "openregister-file-references",
+                "props": {
+                  "source": "/index.php/apps/openregister/api/objects/shillinq/:schema/:id/files",
+                  "collapsed": true
+                }
+              }
+            ]
+          },
+          {
+            "id": "audit",
+            "label": "Audit Trail",
+            "icon": "History",
+            "order": 90,
+            "widgets": [
+              {
+                "type": "data",
+                "componentName": "openregister-audit-trail",
+                "props": {
+                  "source": "/index.php/apps/openregister/api/objects/shillinq/:schema/:id/audit-trails",
+                  "collapsed": true
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "schema": "DBAModelovereenkomst",
+      "widgets": [
+        {
+          "id": "details",
+          "type": "data",
+          "title": "Details",
+          "content": {
+            "columns": 2,
+            "include": [
+              "name",
+              "source",
+              "publicationURL",
+              "approvalDate",
+              "validTo",
+              "essentieleBepalingen",
+              "version",
+              "currentVersion",
+              "fileRef",
+              "sha256"
+            ],
+            "overrides": {
+              "name": {
+                "order": 1,
+                "label": "Name"
+              },
+              "source": {
+                "order": 2,
+                "label": "Source"
+              },
+              "publicationURL": {
+                "order": 3,
+                "label": "Publication URL"
+              },
+              "approvalDate": {
+                "order": 4,
+                "label": "Approval date"
+              },
+              "validTo": {
+                "order": 5,
+                "label": "Valid until"
+              },
+              "essentieleBepalingen": {
+                "order": 6,
+                "label": "Essential provisions"
+              },
+              "version": {
+                "order": 7,
+                "label": "Version"
+              },
+              "currentVersion": {
+                "order": 8,
+                "label": "Current version"
+              },
+              "fileRef": {
+                "order": 9,
+                "label": "File"
+              },
+              "sha256": {
+                "order": 10,
+                "label": "SHA-256"
+              }
+            }
+          }
+        }
+      ],
+      "layout": [
+        {
+          "id": "1",
+          "widgetId": "details",
+          "gridX": 0,
+          "gridY": 0,
+          "gridWidth": 12,
+          "gridHeight": 6
+        }
+      ],
+      "indexRoute": "DBAModelovereenkomstRegister",
+      "documentationUrl": "https://shillinq.conduction.nl/user-guide/compliance/overview"
+    }
   }
 ]
