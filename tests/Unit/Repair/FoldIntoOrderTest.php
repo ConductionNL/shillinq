@@ -256,6 +256,9 @@ class FoldIntoOrderTest extends TestCase {
 	/**
 	 * A Subsidie row is folded into an Order(orderType=subsidie) with every
 	 * field preserved on the `subsidie` group and no field dropped.
+	 *
+	 * @spec openspec/specs/order-primitive/spec.md#scenario-a-subsidie-is-an-order-of-type-subsidie
+	 * @spec openspec/specs/order-primitive/spec.md#scenario-migration-is-lossless
 	 */
 	public function testFoldsSubsidieIntoOrderLosslessly(): void {
 		$subsidy = [
@@ -324,6 +327,9 @@ class FoldIntoOrderTest extends TestCase {
 	 * A PurchaseOrder's integer-cent totalInclVat is converted to decimal EUR
 	 * on the shared totalAmount, while the original cent value is preserved
 	 * verbatim inside the `purchase` group (ADR-022 money-unit boundary).
+	 *
+	 * @spec openspec/specs/order-primitive/spec.md#scenario-a-purchase-order-is-an-order-of-type-purchase
+	 * @spec openspec/specs/order-primitive/spec.md#scenario-money-units-are-normalised-without-losing-precision
 	 */
 	public function testFoldsPurchaseOrderWithCentToEuroConversion(): void {
 		$po = [
@@ -376,6 +382,8 @@ class FoldIntoOrderTest extends TestCase {
 	/**
 	 * A DBAOpdracht row is folded into an Order(orderType=engagement) with
 	 * its intakeStatus lifecycle vocabulary preserved verbatim on state.
+	 *
+	 * @spec openspec/specs/order-primitive/spec.md#scenario-a-dba-engagement-is-an-order-of-type-engagement
 	 */
 	public function testFoldsDbaOpdrachtIntoEngagementOrder(): void {
 		$assignment = [
