@@ -235,6 +235,7 @@ New nested object:
 **Requirement:** DepositPayment.currencyCode MUST be a separate field, initialized to EUR for now, with no hardcoded currency assumptions in logic.
 
 #### Scenario: Currency code as a declared field
+@e2e exclude covered in part by tests/Unit/Service/DepositPaymentFragmentTest.php::testSchemaDeclaresRequiredFields and ::testDepositLogicAssumesNoCurrency (phpunit): currencyCode is a required three-letter field defaulting to EUR and no deposit service, controller or adapter names a currency; choosing USD and converting at a spot rate is the future T5 feature and is not built
 
 - **GIVEN** a future T5 multi-currency feature enables customer-home-currency invoicing
 - **WHEN** a customer selects USD payment (in future)
