@@ -331,7 +331,8 @@ export default {
 				}
 			} catch (e) {
 				this.error =
-					e?.response?.data?.error
+					e?.response?.data?.message
+					|| e?.response?.data?.error
 					|| this.t('shillinq', 'Failed to load match')
 			} finally {
 				this.loading = false
@@ -441,7 +442,8 @@ export default {
 				await this.postResolution(path, extra)
 			} catch (e) {
 				this.actionError =
-					e?.response?.data?.error
+					e?.response?.data?.message
+					|| e?.response?.data?.error
 					|| this.t('shillinq', 'Resolution failed')
 			} finally {
 				this.submitting = false
