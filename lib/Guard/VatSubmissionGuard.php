@@ -76,6 +76,11 @@ class VatSubmissionGuard {
 	 * @spec openspec/changes/submission-approval-evidence/design.md#d3-the-guard-checks-the-recorded-amount
 	 */
 	public function requireApproval(array $return): bool {
+		// No threshold means no approval is needed, so the amount is not computed.
+		if (($return['approvalThreshold'] ?? null) === null) {
+			return true;
+		}
+
 		try {
 			$computed = $this->returns->payableOf(return: $return);
 		} catch (\Throwable $e) {
