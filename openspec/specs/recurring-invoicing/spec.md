@@ -290,6 +290,7 @@ ENGLISH source keys with Dutch translations in the same change (e.g.
 @e2e exclude partly covered by tests/vitest/RecurringInvoiceProfileModalCoverage.spec.js::RecurringInvoiceProfileModal rendering shows the filled form, the lines and the preview with the tokens expanded (vitest: the profile modal lists each line with its `{month}` and `{year}` tokens expanded and the net amount per period). The VAT amount, the total, the due date and the match with the generated invoice are not asserted.
 
 #### Scenario: Auto-issue requires a rendered preview
+@e2e exclude no test asserts this yet and the rule is not built: the `activate` transition of the recurring profile schema only guards on at least one line and a customer, and no code records that a preview was rendered or acknowledged
 
 - **GIVEN** a draft profile with `issueMode = auto-issue` whose preview has never been rendered
 - **WHEN** activation is attempted

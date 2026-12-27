@@ -235,6 +235,7 @@ draft, approved or exported.
 @e2e exclude covered by tests/Unit/PaymentRun/PaymentRunProposalServiceTest.php::testAProposalPaysWhatIsDueAndNamesWhatItLeftOut (phpunit), which asserts both skipped with the reasons `payee-blocked` and `already-on-run`
 
 #### Scenario: A proposed run can be trimmed before approval
+@e2e exclude no test asserts this yet and the recalculation is not built: the PaymentRun schema stores `totalAmount` as a plain number and no code under lib/ recomputes it when a payment line is removed; the second-person approval after a change is covered by openspec/specs/payment-run-four-eyes/spec.md
 
 - GIVEN a proposed run in draft with three lines
 - WHEN the bookkeeper removes one line and saves
