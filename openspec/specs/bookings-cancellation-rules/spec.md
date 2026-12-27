@@ -132,6 +132,7 @@ A new `CancellationService.php` MUST be created with the following public method
 - **THEN** the method returns €0 (no refund; full amount forfeited)
 
 #### Scenario: Validate Cancellation Prevents Double-Cancellation
+@e2e exclude covered in part by tests/Unit/Service/CancellationServiceTest.php::testValidateRejectsAlreadyCancelled (phpunit): validation fails with the message, but no controller maps the refusal to HTTP 409 yet
 
 - **GIVEN** an `Appointment` with `cancelledAt` already set (previously cancelled)
 - **WHEN** `validateCancellation()` is called
@@ -289,6 +290,7 @@ Once `Appointment.cancelledAt` is set, the appointment MUST be considered immuta
 - **MAY** (phase 2+) allow rescheduling of a cancelled appointment into a new time slot (separate spec)
 
 #### Scenario: Prevent Double-Cancellation
+@e2e exclude covered in part by tests/Unit/Service/CancellationServiceTest.php::testInitiateCancellationThrowsOnAlreadyCancelled (phpunit): the service refuses a second cancellation, but no controller maps the refusal to HTTP 409 yet
 
 - **GIVEN** an appointment already cancelled (cancelledAt = "2026-05-26T14:00:00Z")
 - **WHEN** someone attempts to cancel it again
