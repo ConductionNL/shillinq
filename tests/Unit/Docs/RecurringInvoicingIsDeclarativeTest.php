@@ -115,6 +115,7 @@ final class RecurringInvoicingIsDeclarativeTest extends TestCase {
 		self::assertTrue($rule['enabled']);
 		self::assertSame(['nc-notification'], $rule['channels']);
 		self::assertContains(['kind' => 'object-acl', 'permission' => 'manage'], $rule['recipients'], 'The profile owner is a recipient.');
+		self::assertContains(['kind' => 'groups', 'groups' => ['bookkeeper']], $rule['recipients'], 'The bookkeeper group is a recipient.');
 		foreach (['nl', 'en'] as $language) {
 			self::assertStringContainsString('{{name}}', $rule['subject'][$language], $language.' names the profile.');
 			self::assertStringContainsString('{{lastBillingPeriod}}', $rule['subject'][$language], $language.' names the period.');
