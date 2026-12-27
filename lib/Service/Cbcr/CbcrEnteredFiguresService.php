@@ -231,10 +231,7 @@ class CbcrEnteredFiguresService {
 		}
 
 		if (is_numeric($value) === false || is_finite((float)$value) === false) {
-			throw new CbcrFiguresRefusedException(
-				slug: 'cbcr-figure-not-a-number',
-				message: $this->l10n->t('The figure %s is not a number.', [$field])
-			);
+			self::deny(slug: 'cbcr-figure-not-a-number', message: $this->l10n->t('The figure %s is not a number.', [$field]));
 		}
 
 		return (float)$value;
@@ -294,10 +291,7 @@ class CbcrEnteredFiguresService {
 		}
 
 		if (preg_match('/^[A-Z]{3}$/', $currency) !== 1) {
-			throw new CbcrFiguresRefusedException(
-				slug: 'cbcr-invalid-currency',
-				message: $this->l10n->t('The currency is a three-letter code, for example EUR.')
-			);
+			self::deny(slug: 'cbcr-invalid-currency', message: $this->l10n->t('The currency is a three-letter code, for example EUR.'));
 		}
 
 		return $currency;

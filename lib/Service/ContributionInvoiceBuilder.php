@@ -169,10 +169,7 @@ final class ContributionInvoiceBuilder {
 	private static function requiredDescription(array $payload): string {
 		$description = trim((string)($payload['description'] ?? ''));
 		if ($description === '') {
-			throw new ContributionRefusedException(
-				slug: 'contribution-description-missing',
-				message: 'A contribution needs a description; it is the line on the invoice.'
-			);
+			self::deny(slug: 'contribution-description-missing', message: 'A contribution needs a description; it is the line on the invoice.');
 		}
 
 		return $description;
@@ -207,10 +204,7 @@ final class ContributionInvoiceBuilder {
 	 */
 	private static function assertVoluntaryFlag(array $payload): void {
 		if (is_bool($payload['voluntary'] ?? null) === false) {
-			throw new ContributionRefusedException(
-				slug: 'contribution-voluntary-missing',
-				message: 'Say whether the contribution is voluntary: voluntary is true or false.'
-			);
+			self::deny(slug: 'contribution-voluntary-missing', message: 'Say whether the contribution is voluntary: voluntary is true or false.');
 		}
 	}//end assertVoluntaryFlag()
 
@@ -226,10 +220,7 @@ final class ContributionInvoiceBuilder {
 	private static function requiredAdministrationId(array $payload): string {
 		$administrationId = trim((string)($payload['administrationId'] ?? ''));
 		if (preg_match('/^[A-Za-z0-9_.\-]{1,64}$/', $administrationId) !== 1) {
-			throw new ContributionRefusedException(
-				slug: 'contribution-administration-missing',
-				message: 'A contribution needs the administrationId of the school.'
-			);
+			self::deny(slug: 'contribution-administration-missing', message: 'A contribution needs the administrationId of the school.');
 		}
 
 		return $administrationId;
@@ -334,10 +325,7 @@ final class ContributionInvoiceBuilder {
 
 		$own = $this->money(value: $recipient['amount']);
 		if ($own === null) {
-			throw new ContributionRefusedException(
-				slug: 'contribution-recipient-amount-not-positive',
-				message: 'This recipient carries an amount that is not above zero.'
-			);
+			self::deny(slug: 'contribution-recipient-amount-not-positive', message: 'This recipient carries an amount that is not above zero.');
 		}
 
 		return $own;
@@ -379,10 +367,7 @@ final class ContributionInvoiceBuilder {
 	 */
 	private function assertNamesTypeAndId(mixed $given): void {
 		if (is_array($given) === false || trim((string)($given['type'] ?? '')) === '' || trim((string)($given['id'] ?? '')) === '') {
-			throw new ContributionRefusedException(
-				slug: 'contribution-beneficiary-incomplete',
-				message: 'A beneficiary names at least a type and an id.'
-			);
+			self::deny(slug: 'contribution-beneficiary-incomplete', message: 'A beneficiary names at least a type and an id.');
 		}
 	}//end assertNamesTypeAndId()
 
@@ -636,10 +621,8 @@ final class ContributionInvoiceBuilder {
 		}
 
 		if ($missing !== []) {
-			throw new ContributionRefusedException(
-				slug: 'contribution-chargeable-incomplete',
-				message: sprintf('The chargeable is missing %s; it names the app, the register, the schema and the id.', implode(', ', $missing))
-			);
+			$message = sprintf('The chargeable is missing %s; it names the app, the register, the schema and the id.', implode(', ', $missing));
+			self::deny(slug: 'contribution-chargeable-incomplete', message: $message);
 		}
 
 		return $reference;
@@ -660,10 +643,8 @@ final class ContributionInvoiceBuilder {
 		}
 
 		if (count($value) > self::MAX_RECIPIENTS) {
-			throw new ContributionRefusedException(
-				slug: 'contribution-too-many-recipients',
-				message: sprintf('One call takes at most %d recipients; send the rest in a next call.', self::MAX_RECIPIENTS)
-			);
+			$message = sprintf('One call takes at most %d recipients; send the rest in a next call.', self::MAX_RECIPIENTS);
+			self::deny(slug: 'contribution-too-many-recipients', message: $message);
 		}
 
 		$recipients = [];

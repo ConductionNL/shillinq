@@ -165,10 +165,8 @@ final class PaymentRevenueAccountResolver {
 			}
 
 			if (preg_match(self::ACCOUNT_PATTERN, $account) !== 1) {
-				throw new SettingsRefusedException(
-					slug: 'settings-account-malformed',
-					message: sprintf('The account for "%s" must be an account number of letters, digits, dots or dashes.', $type)
-				);
+				$message = sprintf('The account for "%s" must be an account number of letters, digits, dots or dashes.', $type);
+				self::deny(slug: 'settings-account-malformed', message: $message);
 			}
 
 			$map[$type] = $account;

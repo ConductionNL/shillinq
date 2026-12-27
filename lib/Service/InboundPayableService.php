@@ -571,10 +571,8 @@ class InboundPayableService implements InboundPayableServiceInterface {
 		}
 
 		if (($record['state'] ?? '') !== $state) {
-			throw new InboundPayableRefusedException(
-				slug: 'payout-wrong-state',
-				message: sprintf('The payable is %s, so it cannot take this step; it must be %s.', (string)($record['state'] ?? 'unknown'), $state)
-			);
+			$message = sprintf('The payable is %s, so it cannot take this step; it must be %s.', (string)($record['state'] ?? 'unknown'), $state);
+			self::deny(slug: 'payout-wrong-state', message: $message);
 		}
 
 		return $record;
@@ -602,15 +600,12 @@ class InboundPayableService implements InboundPayableServiceInterface {
 			}
 		}
 
-		throw new InboundPayableRefusedException(
-			slug: 'payout-expense-account-missing',
-			message: sprintf(
-				'No expense account is mapped for category "%s" or app "%s"; add one to %s and try again.',
-				(string)($payable['category'] ?? ''),
-				(string)($payable['sourceApp'] ?? ''),
-				self::CONFIG_EXPENSE_ACCOUNTS
-			)
-		);
+		self::deny(slug: 'payout-expense-account-missing', message: sprintf(
+			'No expense account is mapped for category "%s" or app "%s"; add one to %s and try again.',
+			(string)($payable['category'] ?? ''),
+			(string)($payable['sourceApp'] ?? ''),
+			self::CONFIG_EXPENSE_ACCOUNTS
+		));
 	}//end expenseAccount()
 
 	/**

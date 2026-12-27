@@ -185,10 +185,7 @@ class InvoiceBatchService implements InvoiceBatchServiceInterface {
 		$issue = (($request['issue'] ?? false) === true);
 		$send = (($request['send'] ?? false) === true);
 		if ($send === true && $issue === false) {
-			throw new InvoiceBatchRefusedException(
-				slug: 'invoice-batch-not-issued',
-				message: 'Only issued invoices can be sent: issue the invoices to send them.'
-			);
+			self::deny(slug: 'invoice-batch-not-issued', message: 'Only issued invoices can be sent: issue the invoices to send them.');
 		}
 
 		return [$issue, $send];
@@ -248,10 +245,7 @@ class InvoiceBatchService implements InvoiceBatchServiceInterface {
 	 */
 	public static function normaliseCharge(mixed $charge): array {
 		if (is_array($charge) === false) {
-			throw new InvoiceBatchRefusedException(
-				slug: 'invoice-batch-no-charge',
-				message: 'A batch needs a charge: an invoice date and at least one line.'
-			);
+			self::deny(slug: 'invoice-batch-no-charge', message: 'A batch needs a charge: an invoice date and at least one line.');
 		}
 
 		[$invoiceDate, $dueDate] = self::chargeDates(charge: $charge);
@@ -278,10 +272,7 @@ class InvoiceBatchService implements InvoiceBatchServiceInterface {
 
 		$dueDate = trim((string)($charge['dueDate'] ?? ''));
 		if ($dueDate !== '' && (self::isDate(value: $dueDate) === false || $dueDate < $invoiceDate)) {
-			throw new InvoiceBatchRefusedException(
-				slug: 'invoice-batch-due-before-invoice',
-				message: 'The due date is a date on or after the invoice date.'
-			);
+			self::deny(slug: 'invoice-batch-due-before-invoice', message: 'The due date is a date on or after the invoice date.');
 		}
 
 		return [$invoiceDate, $dueDate];
@@ -661,10 +652,7 @@ class InvoiceBatchService implements InvoiceBatchServiceInterface {
 		$price    = $figures['price'];
 		$rate     = $figures['rate'];
 		if (is_numeric($quantity) === false || is_numeric($price) === false || is_numeric($rate) === false) {
-			throw new InvoiceBatchRefusedException(
-				slug: 'invoice-batch-line-not-numeric',
-				message: 'Every line needs a number for quantity, price and VAT rate.'
-			);
+			self::deny(slug: 'invoice-batch-line-not-numeric', message: 'Every line needs a number for quantity, price and VAT rate.');
 		}
 
 		if ($description === '' || (float)$price <= 0 || (float)$quantity <= 0) {
@@ -684,10 +672,7 @@ class InvoiceBatchService implements InvoiceBatchServiceInterface {
 	 */
 	private static function assertRate(float $rate): void {
 		if ($rate < 0 || $rate > 100) {
-			throw new InvoiceBatchRefusedException(
-				slug: 'invoice-batch-vat-rate-out-of-range',
-				message: 'A VAT rate lies between 0 and 100 percent.'
-			);
+			self::deny(slug: 'invoice-batch-vat-rate-out-of-range', message: 'A VAT rate lies between 0 and 100 percent.');
 		}
 	}//end assertRate()
 
