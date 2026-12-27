@@ -92,7 +92,7 @@ delivery logic of its own.
 - **THEN** the invoice MUST enter dunning exactly as a manually created invoice would, with no recurring-specific code path
 
 #### Scenario: Reviewer confirms no app-local scheduler
-@e2e exclude static code-scan assertion (no TimedJob/registerJob), enforced by gate review not e2e
+@e2e exclude a static code-scan rule with no screen; covered by tests/Unit/Docs/RecurringInvoicingIsDeclarativeTest.php::testNoAppLocalSchedulerExists (phpunit), which scans the four recurring classes, the job classes and Application
 
 - **GIVEN** the shillinq codebase after this change
 - **WHEN** scanned for TimedJob/cron registrations or invalid `IRegistrationContext::registerJob` calls introduced by this change
@@ -245,14 +245,14 @@ No app-local dispatch code, listeners, or reminder background jobs
 (gate-18).
 
 #### Scenario: Review-mode draft notifies the owner
-@e2e exclude notification dispatch is the OR x-openregister-notifications dialect, not app UI
+@e2e exclude the notification engine is OpenRegister's and has no app screen; the declaration is proven by tests/Unit/Docs/RecurringInvoicingIsDeclarativeTest.php::testTheDraftNotificationIsDeclaredInBothLanguages (phpunit): trigger, owner and bookkeeper recipients, and an nl and en subject naming the profile and the period. That alice receives it is the engine's, not asserted here
 
 - **GIVEN** a draft-for-review profile owned by alice generates its July draft
 - **WHEN** the OR notification engine evaluates the rules
 - **THEN** alice MUST receive a notification naming the profile and period, with the subject available in both `nl` and `en`
 
 #### Scenario: No imperative dispatch code exists
-@e2e exclude static code-scan assertion enforced by gate-18, not e2e
+@e2e exclude a static code-scan rule with no screen; covered by tests/Unit/Docs/RecurringInvoicingIsDeclarativeTest.php::testNoImperativeNotificationDispatchExists (phpunit)
 
 - **GIVEN** the shillinq codebase after this change
 - **WHEN** scanned for app-local notification dispatch or reminder jobs introduced by this change
