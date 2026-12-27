@@ -254,7 +254,7 @@ MUST NOT be implemented in T2 — it is explicitly deferred to T4.
 The spec is shape-neutral for which format T4 selects.
 
 #### Scenario: UBL ref field exists but is unused in T2
-@e2e exclude a static register/schema or code-shape rule with no runtime behaviour in the page
+@e2e exclude a static register/schema rule with no runtime behaviour in the page; covered by tests/Unit/Scenario/ArInvoiceUblRefScenarioTest.php::testTheUblRefFieldIsDeclaredOptionalAndNullable (phpunit: the merged ARInvoice schema declares `ublRef` as a nullable string and not as a required field)
 
 - **GIVEN** an `ARInvoice` in state `issued`
 - **WHEN** the object is inspected
