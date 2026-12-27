@@ -126,6 +126,7 @@ format with error message.
 The system SHALL satisfy this requirement: Delivery scheduling with send time.
 
 #### Scenario: Configure reminder send time
+@e2e exclude partly covered by tests/Unit/Service/Sms/SmsReminderRunnerTest.php::testADayAheadChannelRemindsTheBookingTheDayBefore (phpunit): the run looks exactly sendMinutesBefore ahead and sends the booking then; the reminder goes out on the first run inside that window, so the 15-minute tolerance depends on how often the job runs, which is not asserted
 
 **GIVEN** a channel with `sendMinutesBefore: 1440` (24 hours),
 **WHEN** a booking is created with start time "2026-05-22 14:30",
