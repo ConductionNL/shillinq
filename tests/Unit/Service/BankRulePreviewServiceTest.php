@@ -221,4 +221,28 @@ final class BankRulePreviewServiceTest extends TestCase {
 		self::assertNull($none);
 
 	}//end testSuggestForLinePicksHighestPriorityGlAccount()
+
+	/**
+	 * The suggestion names the rule by the schema's `name`, and still reads
+	 * `ruleName` from a rule saved before the legacy definition was removed.
+	 *
+	 * @return void
+	 */
+	public function testSuggestionNamesTheRuleByNameWithRuleNameAsFallback(): void {
+		$predicates = [['op' => 'counterparty-iban', 'iban' => 'NL91ABNA0417164300']];
+		$line = ['id' => 'bl', 'amount' => 1.0, 'counterpartyIban' => 'NL91ABNA0417164300'];
+
+		$byName = $this->service->suggestForLine(
+			line: $line,
+			activeRules: [['id' => 'r1', 'name' => 'Acme', 'ruleName' => 'Old', 'priority' => 1, 'predicates' => $predicates]],
+		);
+		self::assertSame('Acme', $byName['ruleName']);
+
+		$legacy = $this->service->suggestForLine(
+			line: $line,
+			activeRules: [['id' => 'r2', 'ruleName' => 'Old', 'priority' => 1, 'predicates' => $predicates]],
+		);
+		self::assertSame('Old', $legacy['ruleName']);
+
+	}//end testSuggestionNamesTheRuleByNameWithRuleNameAsFallback()
 }//end class
