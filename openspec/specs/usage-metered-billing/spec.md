@@ -101,12 +101,14 @@ a user rate selected readings against their rate plan.
 - WHEN the bookkeeper imports a CSV with 3 rows for customer Hosting Noord, one of them with quantity -5
 - THEN the meter readings page shows 2 new unrated readings
 - AND the import result names row 3 as refused because the quantity is negative
+- @e2e usage-metered-billing::a-bookkeeper-imports-a-month-of-readings
 
 #### Scenario: Rating a reading shows its amount
 
 - GIVEN an unrated reading of 250 GB on "Opslag per GB"
 - WHEN the bookkeeper chooses rate on it
 - THEN the reading shows status rated and an amount of EUR 30.00
+- @e2e usage-metered-billing::rating-a-reading-shows-its-amount
 
 ### Requirement: Usage is a billing model in the invoice generator (REQ-USB-002)
 
@@ -121,12 +123,14 @@ them invoiced so it is not billed again.
 - WHEN the bookkeeper opens the invoice generator, chooses usage, the customer and September, and saves the draft
 - THEN the draft invoice has two usage lines totalling EUR 42.00 before VAT
 - AND both readings show status invoiced with that invoice
+- @e2e usage-metered-billing::a-bookkeeper-bills-september-usage
 
 #### Scenario: An invoiced reading is not offered again
 
 - GIVEN a reading already invoiced
 - WHEN the bookkeeper generates another usage invoice for the same period
 - THEN that reading is not listed
+- @e2e usage-metered-billing::an-invoiced-reading-is-not-offered-again
 
 ## Summary
 
