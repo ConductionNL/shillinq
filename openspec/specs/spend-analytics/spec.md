@@ -204,6 +204,8 @@ cluster.
 - **WHEN** this change is applied
 - **THEN** `manifest.menu.length` SHALL be unchanged and the new page SHALL appear as a child of `ReportingCompliance`
 
+@e2e exclude covered by tests/vitest/spendAnalyticsMenuEntry.spec.js (vitest)
+
 ### Requirement: REQ-SPA-007 — A spend view that did not answer SHALL be rendered as unavailable, never as a zero
 
 Added by change `spend-analytics-ui`.
@@ -250,3 +252,5 @@ caller belongs to no administration rather than rendering four empty views.
 - **GIVEN** the context endpoint returns no administrations
 - **WHEN** the page loads
 - **THEN** it SHALL say the caller is a member of no administration, and SHALL NOT issue a spend request or render any figure
+
+@e2e exclude covered by tests/vitest/spendAnalyticsPanel.spec.js::no administration leaves the panel in its "none" state and dispatches no spend request (vitest); the sentence itself is rendered text with no browser-only behaviour
