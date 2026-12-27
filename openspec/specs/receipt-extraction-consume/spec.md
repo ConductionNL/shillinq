@@ -31,6 +31,7 @@ never running OCR itself (ADR-022). Detailed sub-requirements (REQ-RXC-001 …
 REQ-RXC-006) are authored in the in-progress change delta and synced here on archive.
 
 #### Scenario: An extraction event prefills a draft that a human confirms
+@e2e exclude covered by tests/Unit/Service/Extraction/ExtractionPrefillServiceTest.php::testBuildDraftCreatesSupplierInvoice and ::testRecordCorrectionTracksChangedFieldsAndPreservesSnapshot (phpunit: an extraction builds an uncommitted draft with the extracted values and per-field confidence in pending-review, and a human correction is what moves it to confirmed)
 
 - GIVEN a `nl.conduction.docudesk.extraction.completed` event for an uploaded PDF
 - WHEN shillinq processes it
@@ -135,6 +136,7 @@ the field was human-corrected (for audit/provenance), never silently discarding 
 original extracted value or its confidence.
 
 #### Scenario: Operator corrects a low-confidence field
+@e2e exclude covered by tests/Unit/Service/Extraction/ExtractionPrefillServiceTest.php::testRecordCorrectionTracksChangedFieldsAndPreservesSnapshot and ::testRecordCorrectionUnionsWithPriorCorrections (phpunit: the operator's glAccount replaces the extracted one, humanCorrected names only the changed field, and the original extracted values and confidence are kept)
 
 - GIVEN a draft where `glAccount` was extracted at confidence 0.55
 - WHEN the operator changes `glAccount` and commits
@@ -165,6 +167,7 @@ review-threshold/one-click-gate MUST only affect how much review the UI demands,
 whether a human confirms.
 
 #### Scenario: Even a fully-confident extraction requires confirmation
+@e2e exclude covered by tests/Unit/Service/Extraction/ExtractionPrefillServiceTest.php::testAFullyConfidentExtractionStillWaitsForConfirmation (phpunit: a 0.99 extraction is still pending-review and not advanced, and only the separate human step confirms it)
 
 - GIVEN a supplier-invoice draft with `overallConfidence: 0.99`
 - WHEN the operator opens it
