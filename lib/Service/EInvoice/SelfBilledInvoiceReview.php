@@ -143,10 +143,7 @@ class SelfBilledInvoiceReview implements SelfBilledInvoiceReviewInterface {
 		}
 
 		if (mb_strlen($reason) > self::MAX_REASON_LENGTH) {
-			throw new SelfBilledRejectRefusedException(
-				slug: 'self-billed-reject-reason-too-long',
-				message: sprintf('The reason is longer than %d characters', self::MAX_REASON_LENGTH)
-			);
+			self::deny(slug: 'self-billed-reject-reason-too-long', message: 'The reason is longer than ' . self::MAX_REASON_LENGTH . ' characters');
 		}
 
 		$selfBilling = $invoice['selfBilling'] ?? [];

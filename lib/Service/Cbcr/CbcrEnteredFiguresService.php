@@ -111,10 +111,8 @@ class CbcrEnteredFiguresService {
 
 		if (trim((string)($entity['administrationId'] ?? '')) !== '') {
 			$name = (string)($entity['entityName'] ?? $entityId);
-			throw new CbcrFiguresRefusedException(
-				slug: 'cbcr-entity-keeps-books',
-				message: $this->l10n->t('%s keeps its books in Shillinq; read its figures from the books instead.', [$name])
-			);
+			$message = $this->l10n->t('%s keeps its books in Shillinq; read its figures from the books instead.', [$name]);
+			self::deny(slug: 'cbcr-entity-keeps-books', message: $message);
 		}
 
 		$record = [
@@ -168,10 +166,7 @@ class CbcrEnteredFiguresService {
 
 			$field = $byName[$name] ?? null;
 			if ($field === null) {
-				throw new CbcrFiguresRefusedException(
-					slug: 'cbcr-unknown-figure',
-					message: $this->l10n->t('Line %1$s names no known figure: %2$s.', [(string)($number + 1), $cells[0]])
-				);
+				self::deny(slug: 'cbcr-unknown-figure', message: $this->l10n->t('Line %1$s names no known figure: %2$s.', [$number + 1, $cells[0]]));
 			}
 
 			if (array_key_exists($field, $input) === true) {

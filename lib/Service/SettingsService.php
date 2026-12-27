@@ -373,10 +373,7 @@ class SettingsService implements SettingsServiceInterface {
 		$scheme = strtolower((string)parse_url($value, PHP_URL_SCHEME));
 		$host = (string)parse_url($value, PHP_URL_HOST);
 		if (filter_var($value, FILTER_VALIDATE_URL) === false || $scheme !== 'https' || $host === '') {
-			throw new SettingsRefusedException(
-				slug: 'settings-return-address-not-https',
-				message: 'The portal return address must be an absolute https address.'
-			);
+			throw new SettingsRefusedException('settings-return-address-not-https', 'The portal return address must be an absolute https address.');
 		}
 	}//end assertPortalRedirect()
 
