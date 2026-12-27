@@ -129,6 +129,8 @@ in `paymentLines[]` SHALL carry `payeeId`, `payeeName`, `creditorIban`,
 - **THEN** each line carries `payeeId`, `creditorIban`, `amount`, `remittanceInfo`, and `apTransactionRef`
 - **AND** `totalAmount` equals the sum of the line amounts
 
+@e2e exclude covered in part by tests/Unit/Service/PaymentRunLinesSchemaTest.php::testEachLineCarriesPayeeIbanAmountRemittanceAndApReference (phpunit: the PaymentRun schema takes a list of at least one line, each with payeeId, creditorIban, amount and apTransactionRef required and remittanceInfo optional) and ::testTotalAmountIsARequiredNonNegativeNumber (the run has a required, non-negative totalAmount). Not asserted: that totalAmount equals the sum of the line amounts; the schema declares no calculation for it.
+
 #### Scenario: Approval gates export
 @e2e exclude covered by tests/Unit/Scenario/SchemaShapeScenariosTest.php::testAPaymentRunIsApprovedBeforeItCanBeExported (phpunit)
 
