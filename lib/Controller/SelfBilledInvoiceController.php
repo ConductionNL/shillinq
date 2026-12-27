@@ -24,6 +24,7 @@ namespace OCA\Shillinq\Controller;
 
 use OCA\Shillinq\Kernel\AppIdentity;
 use OCA\Shillinq\Kernel\Contracts\SelfBilledInvoiceReviewInterface;
+use OCA\Shillinq\Service\EInvoice\SelfBilledRejectRefusal;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -31,7 +32,6 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
-use RuntimeException;
 use Throwable;
 
 /**
@@ -99,13 +99,14 @@ class SelfBilledInvoiceController extends Controller {
 				invoiceNumber: $invoiceNumber,
 				reason: (string)$this->request->getParam('reason', '')
 			);
-		} catch (RuntimeException $e) {
+		} catch (SelfBilledRejectRefusal $refusal) {
+			// The review's own refusals are written for the bookkeeper; any other exception is not (REQ-003).
 			$status = Http::STATUS_BAD_REQUEST;
-			if ($e->getMessage() === 'ARInvoice not found') {
+			if ($refusal->isNotFound() === true) {
 				$status = Http::STATUS_NOT_FOUND;
 			}
 
-			return new JSONResponse(['error' => $e->getMessage()], $status);
+			return new JSONResponse(['message' => $refusal->getMessage(), 'error' => $refusal->slug], $status);
 		} catch (Throwable $e) {
 			$this->logger->error('SelfBilledInvoiceController: reject failed', ['invoiceNumber' => $invoiceNumber, 'exception' => $e->getMessage()]);
 			return new JSONResponse(['error' => 'Could not reject the invoice'], Http::STATUS_INTERNAL_SERVER_ERROR);

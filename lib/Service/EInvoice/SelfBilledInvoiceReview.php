@@ -118,32 +118,35 @@ class SelfBilledInvoiceReview implements SelfBilledInvoiceReviewInterface {
 	 *
 	 * @return array<string,mixed> The rejected invoice.
 	 *
-	 * @throws RuntimeException `ARInvoice not found` for a missing or inaccessible
-	 *                          invoice; otherwise the refusal.
+	 * @throws SelfBilledRejectRefusal `ARInvoice not found` for a missing or inaccessible
+	 *                                 invoice; otherwise the refusal.
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-sales-einvoice-exchange/tasks.md#task-3.4
 	 */
 	public function reject(string $administrationId, string $invoiceNumber, string $reason): array {
 		if ($this->administrationContext->canAccess(administrationId: $administrationId) === false) {
-			throw new RuntimeException('ARInvoice not found');
+			throw new SelfBilledRejectRefusal(slug: SelfBilledRejectRefusal::NOT_FOUND, message: 'ARInvoice not found');
 		}
 
 		$invoice = $this->first(schema: 'ARInvoice', filters: ['administrationId' => $administrationId, 'invoiceNumber' => $invoiceNumber]);
 		if ($invoice === null) {
-			throw new RuntimeException('ARInvoice not found');
+			throw new SelfBilledRejectRefusal(slug: SelfBilledRejectRefusal::NOT_FOUND, message: 'ARInvoice not found');
 		}
 
 		if (($invoice['selfBilled'] ?? false) !== true || (string)($invoice['lifecycleState'] ?? '') !== 'draft') {
-			throw new RuntimeException('Only a draft self-billed invoice can be rejected');
+			throw new SelfBilledRejectRefusal(slug: 'self-billed-invoice-not-draft', message: 'Only a draft self-billed invoice can be rejected');
 		}
 
 		$reason = trim($reason);
 		if ($reason === '') {
-			throw new RuntimeException('A reason is required to reject a self-billed invoice');
+			throw new SelfBilledRejectRefusal(slug: 'self-billed-reject-reason-missing', message: 'A reason is required to reject a self-billed invoice');
 		}
 
 		if (mb_strlen($reason) > self::MAX_REASON_LENGTH) {
-			throw new RuntimeException(sprintf('The reason is longer than %d characters', self::MAX_REASON_LENGTH));
+			throw new SelfBilledRejectRefusal(
+				slug: 'self-billed-reject-reason-too-long',
+				message: sprintf('The reason is longer than %d characters', self::MAX_REASON_LENGTH)
+			);
 		}
 
 		$selfBilling = $invoice['selfBilling'] ?? [];
