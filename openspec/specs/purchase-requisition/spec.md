@@ -31,6 +31,7 @@ already read off a `Verplichting` — so those guards run unmodified against a
 `unitPrice` and a computed `lineTotal` (ADR-022).
 
 #### Scenario: Requisition declares the shared budget field contract
+@e2e exclude schema declaration only, no screen to drive; covered by tests/Unit/Settings/PurchaseRequisitionFragmentTest.php::testRequisitionCarriesBudgetBlockerFieldContract (phpunit). The schema names the fields in English (`programme`, `financialYear`, `total_amount_excl_vat`, `kind`, `administrationId`), with `programme`, `financialYear` and `kind` required; the Dutch names in this scenario are the old spelling
 - **GIVEN** `lib/Settings/register.d/purchase-requisition.json`
 - **WHEN** the `Requisition` schema is inspected
 - **THEN** `programma`, `boekjaar`, `totaalbedrag_excl_btw`, `soort`, and `administrationId` are all declared properties, with `programma`/`boekjaar`/`soort` required
