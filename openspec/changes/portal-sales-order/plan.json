@@ -1,0 +1,6 @@
+{
+  "change": "portal-sales-order",
+  "tracking_issue": 4220,
+  "feature_branch": "feature/4220/portal-sales-order",
+  "tasks": ["lifecycle", "fragment", "service", "controller", "contribution", "handoff"]
+}
