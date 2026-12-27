@@ -185,6 +185,7 @@ Created when a booking with an issued invoice is cancelled:
 **Requirement:** Invoice MUST provide links back to the Order and DepositPayment for traceability in Shillinq and booking modules.
 
 #### Scenario: Invoice links back to source records
+@e2e exclude covered by tests/Unit/Lifecycle/InvoiceFromBookingGuardTest.php::testSourceDocumentUri (phpunit)
 
 - **GIVEN** an Invoice in Shillinq with Invoice.invoiceNumber = INV-2026-0567, Invoice.sourceDocumentUri = "urn:nextcloud:booking:order:ord-1001", Invoice.depositPaymentId = "dp-5001"
 - **THEN** Shillinq can navigate to the source Order
