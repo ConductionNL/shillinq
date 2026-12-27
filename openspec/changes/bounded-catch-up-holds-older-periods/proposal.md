@@ -16,4 +16,4 @@ invoice for that period.
 - [x] `heldPeriods` declared on the RecurringInvoiceProfile schema
 - [x] Unit test for the run (`MissedPeriodHoldTest`)
 - [x] Issue or skip one held period (`RecurringInvoiceGenerator::decideHeldPeriod`, `MissedPeriodHoldTest`)
-- [ ] A route for it, and the held periods shown on the profile detail with issue and skip actions
+- [x] A route for it, and the held periods shown on the profile detail with issue and skip actions

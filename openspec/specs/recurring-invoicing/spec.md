@@ -150,7 +150,7 @@ catch-up after downtime MUST be bounded and explicit.
 @e2e exclude covered by tests/Unit/Service/RecurringInvoiceGeneratorTest.php::testRegenerationIsIdempotent (phpunit)
 
 #### Scenario: Auto-issue catch-up is bounded
-@e2e exclude covered by tests/Unit/Service/MissedPeriodHoldTest.php::testOneMissedPeriodIsIssuedAndTheOlderTwoAreHeld (phpunit); the held list on the profile detail is a separate task of shillinq#4474
+@e2e exclude covered by tests/Unit/Service/MissedPeriodHoldTest.php::testOneMissedPeriodIsIssuedAndTheOlderTwoAreHeld and tests/Unit/Controller/HeldPeriodControllerTest.php (phpunit); the detail page lists heldPeriods and offers issue and skip as manifest form actions over the held-periods route
 
 - **GIVEN** an active auto-issue monthly profile and three missed periods after an outage
 - **WHEN** the next scheduled run executes
