@@ -1044,6 +1044,16 @@ class GRIRClearingService implements GRIRClearingServiceInterface {
 		array $lines,
 	): array {
 		$debitCents = $this->assertBalanced(lines: $lines);
+		$lookup = new PostedTransactionLookup(
+			objectService: $this->objectService,
+			appConfig: $this->appConfig,
+			logger: $this->logger,
+			source: 'GRIRClearingService'
+		);
+		$existing = $lookup->existing(administrationId: $administrationId, transactionNumber: (string)($transaction['transactionNumber'] ?? ''));
+		if ($existing !== null) {
+			return $lookup->alreadyPosted(transaction: $existing);
+		}
 
 		try {
 			return $this->persistPosting(

@@ -124,6 +124,15 @@ class CogsPosterService implements CogsPosterServiceInterface {
 			return $this->markUnconfigured(run: $run);
 		}
 
+		$lookup = $this->postedTransactions();
+		$existing = $lookup->existing(
+			administrationId: (string)($move['administrationId'] ?? ''),
+			transactionNumber: $this->transactionNumber(move: $move)
+		);
+		if ($existing !== null) {
+			return $lookup->alreadyPosted(transaction: $existing);
+		}
+
 		try {
 			return $this->postBalanced(run: $run);
 		} catch (\Throwable $e) {
@@ -131,6 +140,22 @@ class CogsPosterService implements CogsPosterServiceInterface {
 		}//end try
 
 	}//end postCogs()
+
+	/**
+	 * The lookup of a sale dispatch already on the ledger.
+	 *
+	 * @return PostedTransactionLookup The lookup.
+	 *
+	 * @spec openspec/changes/inventory-single-posting-path/tasks.md#task-2
+	 */
+	private function postedTransactions(): PostedTransactionLookup {
+		return new PostedTransactionLookup(
+			objectService: $this->objectService,
+			appConfig: $this->appConfig,
+			logger: $this->logger,
+			source: 'CogsPosterService'
+		);
+	}//end postedTransactions()
 
 	/**
 	 * GL accounts not configured: warn, mark the valuation adjusted with
