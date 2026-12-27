@@ -67,14 +67,14 @@ final class UnitCostPricing {
 	 *
 	 * @var float|null
 	 */
-	public readonly ?float $marge;
+	public readonly ?float $margin;
 
 	/**
 	 * The margin as a percentage of the cost price.
 	 *
 	 * @var float|null
 	 */
-	public readonly ?float $margePercentage;
+	public readonly ?float $marginPercentage;
 
 	/**
 	 * Read the units, rate and revenue from the record input and derive the
@@ -91,8 +91,8 @@ final class UnitCostPricing {
 		$this->unitLabel = ($input['unitLabel'] ?? null);
 		$this->appliedRate = $this->floatOrNull(input: $input, key: 'appliedRate');
 		$this->revenueEur = $this->floatOrNull(input: $input, key: 'omzetEur');
-		$this->marge = $this->margin();
-		$this->margePercentage = $this->percentage();
+		$this->margin = $this->marginPerUnit();
+		$this->marginPercentage = $this->percentage();
 	}//end __construct()
 
 	/**
@@ -103,12 +103,12 @@ final class UnitCostPricing {
 	 * @spec openspec/specs/bookkeeping-market-government-separation/spec.md#req-wmo-002
 	 */
 	public function coversCostPrice(): bool {
-		return $this->marge !== null && $this->appliedRate >= $this->costPricePerUnit;
+		return $this->margin !== null && $this->appliedRate >= $this->costPricePerUnit;
 	}//end coversCostPrice()
 
 	/**
 	 * The price fields of the record: soldUnits, unitLabel, costPricePerUnit,
-	 * appliedRate, marge, margePercentage.
+	 * appliedRate, margin, marginPercentage.
 	 *
 	 * @return array<string,mixed> The price fields, in record order.
 	 *
@@ -120,8 +120,8 @@ final class UnitCostPricing {
 			'unitLabel' => $this->unitLabel,
 			'costPricePerUnit' => $this->costPricePerUnit,
 			'appliedRate' => $this->appliedRate,
-			'margin' => $this->marge,
-			'marginPercentage' => $this->margePercentage,
+			'margin' => $this->margin,
+			'marginPercentage' => $this->marginPercentage,
 		];
 	}//end fields()
 
@@ -161,13 +161,13 @@ final class UnitCostPricing {
 	 *
 	 * @return float|null The margin per unit.
 	 */
-	private function margin(): ?float {
+	private function marginPerUnit(): ?float {
 		if ($this->appliedRate === null || $this->costPricePerUnit === null) {
 			return null;
 		}
 
 		return round(($this->appliedRate - $this->costPricePerUnit), 4);
-	}//end margin()
+	}//end marginPerUnit()
 
 	/**
 	 * The margin as a percentage of the cost price (of 1 when the cost price
@@ -176,7 +176,7 @@ final class UnitCostPricing {
 	 * @return float|null The margin percentage.
 	 */
 	private function percentage(): ?float {
-		if ($this->marge === null) {
+		if ($this->margin === null) {
 			return null;
 		}
 
@@ -185,6 +185,6 @@ final class UnitCostPricing {
 			$base = $this->costPricePerUnit;
 		}
 
-		return round((($this->marge / $base) * 100), 4);
+		return round((($this->margin / $base) * 100), 4);
 	}//end percentage()
 }//end class

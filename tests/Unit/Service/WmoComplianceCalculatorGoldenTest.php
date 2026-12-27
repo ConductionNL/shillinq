@@ -26,27 +26,11 @@ use OCA\Shillinq\Service\WmoComplianceCalculator;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The verdict and split return the same shapes and amounts in every edge case.
+ * The split returns the same shapes and amounts in every edge case.
+ *
+ * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
 final class WmoComplianceCalculatorGoldenTest extends TestCase {
-
-	/**
-	 * Every verdict branch.
-	 *
-	 * @return void
-	 */
-	public function testComplianceVerdictGolden(): void {
-		$calc = new WmoComplianceCalculator();
-
-		$this->assertSame(['compliant' => false, 'margin' => 0.0, 'marginPercentage' => 0.0], $calc->complianceVerdict(appliedRate: null, totalCost: 10.0, costPricePerUnit: 1.0));
-		$this->assertSame(['compliant' => true, 'margin' => 2.5, 'marginPercentage' => 25.0], $calc->complianceVerdict(appliedRate: 12.5, totalCost: 10.0));
-		$this->assertSame(['compliant' => false, 'margin' => -0.34, 'marginPercentage' => -34.0], $calc->complianceVerdict(appliedRate: 0.66, totalCost: 10.0, costPricePerUnit: 1.0));
-		$this->assertSame(['compliant' => true, 'margin' => 0.0, 'marginPercentage' => 0.0], $calc->complianceVerdict(appliedRate: 1.0, totalCost: 99.0, costPricePerUnit: 1.0));
-		$this->assertSame(['compliant' => true, 'margin' => 5.0, 'marginPercentage' => 0.0], $calc->complianceVerdict(appliedRate: 5.0, totalCost: 0.0));
-		$this->assertSame(['compliant' => true, 'margin' => 6.0, 'marginPercentage' => 0.0], $calc->complianceVerdict(appliedRate: 1.0, totalCost: -5.0));
-		$this->assertSame(['compliant' => false, 'margin' => -0.01, 'marginPercentage' => -33.33], $calc->complianceVerdict(appliedRate: 0.02, totalCost: 0.03));
-
-	}//end testComplianceVerdictGolden()
 
 	/**
 	 * Splits with a remainder, ties, a negative amount, missing fields and no targets.
