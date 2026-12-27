@@ -198,7 +198,7 @@ Rules:
 - **WHEN** the scheduled obligation rule is evaluated
 - **THEN** bob MUST receive the deadline notification, regardless of the state of the linked NC task
 
-@e2e exclude covered in part by tests/Unit/Service/ContractLifecycleFragmentTest.php::testObligationDeadlineRuleReadsTheRegisterRowNotTheTask and ::testNotificationRulesUseCanonicalDialect (phpunit): the scheduled rule reads the row and notifies the responsible person with a subject in nl and en. The delivery to bob 7 days before is the notification engine's and is not driven here
+@e2e exclude covered in part by tests/Unit/Service/ContractLifecycleFragmentTest.php::testObligationDeadlineRuleReadsTheRegisterRowNotTheTask and ::testNotificationRulesUseCanonicalDialect (phpunit): the scheduled rule reads the row and notifies the responsible person with a subject in nl and en. The scenario's lead time is not built: the shipped obligationDeadline filter matches dueDate `before` `now`, so an obligation due 7 days from now does not match and the rule fires only once the due date has passed. Delivery is the notification engine's and is not driven here
 
 #### Scenario: No imperative dispatch code exists
 
