@@ -44,10 +44,8 @@ final class ControllersLeakNoExceptionTextTest extends TestCase {
 	private const STILL_TO_FIX = [
 		'AdministrationTemplateController:$invalid',
 		'CbcrController:$error',
-		'CounterSaleController:$e',
 		'Ib47Controller:$exception',
 		'InvestmentDeductionController:$missing',
-		'PointOfSalePaymentController:$e',
 		'RelationController:$exception',
 		'ThreeWayMatchExceptionController:$exception',
 		'VatSuppletieFilingController:$e',
