@@ -74,7 +74,13 @@ class BbvSeedService implements BbvSeedServiceInterface {
 		],
 		['file' => 'economische-categorieen-2025.json', 'key' => 'economischeCategorieen', 'schema' => 'EconomischeCategorie', 'dedup' => 'code'],
 		['file' => 'beleidsindicatoren-bbv-2025.json', 'key' => 'beleidsindicatoren', 'schema' => 'BeleidsIndicator', 'dedup' => 'code'],
-		['file' => 'rgs-decentraal-2025.json', 'key' => 'mappings', 'schema' => 'BbvAccountMapping', 'dedup' => 'rgsDecentraalCode'],
+		[
+			'file' => 'rgs-decentraal-2025.json',
+			'key' => 'mappings',
+			'schema' => 'BbvAccountMapping',
+			'dedup' => 'accountNumber',
+			'secondaryDedup' => 'administrationId',
+		],
 	];
 
 	/**
@@ -106,11 +112,18 @@ class BbvSeedService implements BbvSeedServiceInterface {
 		}
 
 		$counts = [];
+		$failed = [];
 		foreach (self::CATALOGUES as $catalogue) {
-			$result = $this->seedCatalogue(
-				objectService: $objectService,
-				catalogue: $catalogue
-			);
+			// One catalogue the schema refuses must not leave the catalogues after it unseeded.
+			try {
+				$result = $this->seedCatalogue(
+					objectService: $objectService,
+					catalogue: $catalogue
+				);
+			} catch (\Throwable $e) {
+				$failed[] = $catalogue['file'] . ': ' . $e->getMessage();
+				continue;
+			}
 
 			// Accumulate per-schema across multiple catalogue files (e.g. the three
 			// Taakveld files for gemeente / provincie / waterschap all feed the same
@@ -122,6 +135,10 @@ class BbvSeedService implements BbvSeedServiceInterface {
 
 			$counts[$schema]['seeded'] += (int)$result['seeded'];
 			$counts[$schema]['skipped'] += (int)$result['skipped'];
+		}
+
+		if ($failed !== []) {
+			return ['success' => false, 'message' => implode('; ', $failed), 'counts' => $counts];
 		}
 
 		return ['success' => true, 'counts' => $counts];

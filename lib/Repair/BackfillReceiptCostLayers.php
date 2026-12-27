@@ -28,8 +28,10 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Repair;
 
+use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Kernel\AppIdentity;
 use OCA\Shillinq\Kernel\Contracts\ReceiptCostLayerBackfillInterface;
+use OCA\Shillinq\Repair\Support\RunsUnderSystemIdentity;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
@@ -42,6 +44,7 @@ use Throwable;
  * @spec openspec/changes/archive/2026-11-24-inventory-receipt-cost-layers/specs/inventory-valuation-fifo-avg/spec.md#requirement-past-receipts-get-their-layers-once-req-ircl-003
  */
 class BackfillReceiptCostLayers implements IRepairStep {
+	use RunsUnderSystemIdentity;
 
 	/**
 	 * The app config key set once the backfill ran.
@@ -51,14 +54,16 @@ class BackfillReceiptCostLayers implements IRepairStep {
 	/**
 	 * Constructor.
 	 *
-	 * @param ReceiptCostLayerBackfillInterface $backfill  Replays the ledger.
-	 * @param IAppConfig                        $appConfig Holds the done flag.
-	 * @param LoggerInterface                   $logger    Logger.
+	 * @param ReceiptCostLayerBackfillInterface $backfill      Replays the ledger.
+	 * @param IAppConfig                        $appConfig     Holds the done flag.
+	 * @param LoggerInterface                   $logger        Logger.
+	 * @param ObjectServiceInterface|null       $objectService OpenRegister, for the system identity the replay writes under.
 	 */
 	public function __construct(
 		private readonly ReceiptCostLayerBackfillInterface $backfill,
 		private readonly IAppConfig $appConfig,
 		private readonly LoggerInterface $logger,
+		private readonly ?ObjectServiceInterface $objectService=null,
 	) {
 
 	}//end __construct()
@@ -76,7 +81,10 @@ class BackfillReceiptCostLayers implements IRepairStep {
 	}//end getName()
 
 	/**
-	 * Run the backfill unless it ran before.
+	 * Run the backfill unless it ran before, under the system identity.
+	 *
+	 * An upgrade has no session, so without the system identity OpenRegister
+	 * refuses the replay's writes as 'Anonymous' (shillinq#4311).
 	 *
 	 * @param IOutput $output The upgrade output.
 	 *
@@ -85,6 +93,23 @@ class BackfillReceiptCostLayers implements IRepairStep {
 	 * @spec openspec/changes/archive/2026-11-24-inventory-receipt-cost-layers/specs/inventory-valuation-fifo-avg/spec.md#requirement-past-receipts-get-their-layers-once-req-ircl-003
 	 */
 	public function run(IOutput $output): void {
+		$this->withSystemIdentity(
+			objectService: $this->objectService,
+			work: function () use ($output): void {
+				$this->replay(output: $output);
+			}
+		);
+
+	}//end run()
+
+	/**
+	 * The replay itself, marked done only when it succeeded.
+	 *
+	 * @param IOutput $output The upgrade output.
+	 *
+	 * @return void
+	 */
+	private function replay(IOutput $output): void {
 		if ($this->appConfig->getValueString(AppIdentity::APP_ID, self::DONE_KEY, '') === '1') {
 			return;
 		}
@@ -112,5 +137,5 @@ class BackfillReceiptCostLayers implements IRepairStep {
 			)
 		);
 
-	}//end run()
+	}//end replay()
 }//end class
