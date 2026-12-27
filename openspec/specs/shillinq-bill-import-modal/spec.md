@@ -30,11 +30,13 @@ client-supplied administrationId) per ADR-005.
 - **WHEN** the user opens the BillImportModal from the Financial overview and uploads a UBL e-invoice XML
 - **THEN** the modal posts the file to `POST /api/v1/supplier-invoices/import` with `format=ubl`
 - **AND** the server parses the UBL deterministically and the modal advances to the review step pre-filled with the parsed supplier, invoice number, date, amount and VAT
+@e2e exclude covered by tests/vitest/billImportModalUpload.spec.js::BillImportModal upload imports an e-invoice and moves to review with the first record (vitest: the file is posted with `format=ubl` and the modal moves to review with the record's supplier and amount) and tests/Unit/Controller/SupplierInvoiceImportControllerTest.php::testUblImportReturnsRecord (phpunit: the controller ingests the UBL and returns the created record).
 
 #### Scenario: CSV file uploaded from the dashboard
 
 - **WHEN** the user uploads a CSV whose header is `supplier,invoiceNumber,invoiceDate,amount,vatAmount`
 - **THEN** the server parses each row deterministically and creates a SupplierInvoice per row with `sourceFormat=csv` and `statusCode=received`
+@e2e exclude covered by tests/Unit/Controller/SupplierInvoiceImportControllerTest.php::testCsvImportParsesRows (phpunit: two rows create two SupplierInvoices with `sourceFormat=csv`, `statusCode=received` and amounts in cents).
 
 
 ### Requirement: REQ-BIM-002 — The UBL/CSV extraction path SHALL be deterministic while the PDF-OCR confidence-scoring path is honestly deferred
@@ -57,12 +59,14 @@ instead" message.
 
 - **WHEN** a UBL e-invoice XML is imported
 - **THEN** the supplier, invoice number, invoice date and VAT/grand totals are extracted deterministically by the UBL parser with no OCR and no confidence scoring
+@e2e exclude covered by tests/Unit/Service/SupplierInvoiceServiceTest.php::testParseUblInvoiceMapsHeaderAndLines (phpunit: the parser returns the number, supplier, dates and totals in integer cents from the XML alone).
 
 #### Scenario: PDF upload reports OCR is unavailable and asks for UBL/CSV
 
 - **WHEN** a PDF is uploaded to the import endpoint
 - **THEN** the server returns HTTP 422 with `{ deferred: "pdf-ocr" }` and the message "PDF OCR extraction is not yet available. Please upload a UBL/e-invoice XML or CSV."
 - **AND** the modal reports that OCR is unavailable and asks the user to upload a UBL/e-invoice XML or CSV instead — it does NOT show fabricated confidence-scored fields
+@e2e exclude covered by tests/Unit/Controller/SupplierInvoiceImportControllerTest.php::testPdfImportIsDeferred422 (phpunit: 422 with `deferred: pdf-ocr` and the message) and tests/vitest/billImportModalUpload.spec.js::BillImportModal upload defers a PDF without posting it (vitest: the modal shows the deferral message and posts nothing).
 
 
 ### Requirement: REQ-BIM-003 — The review step SHALL pre-fill from the parsed/extracted values and require the mandatory fields before save
@@ -78,6 +82,7 @@ MUST be blocked until the required fields `supplier`, `invoiceNumber`,
 - **WHEN** the parse succeeds and the review step renders
 - **THEN** the supplier, invoice number, invoice date, amount and VAT amount are pre-filled and editable
 - **AND** the Save action stays disabled until supplier, invoiceNumber, invoiceDate and glAccount are all set
+@e2e exclude covered by tests/vitest/billImportModal.spec.js::billImportModal — review form (REQ-BIM-003) maps a server record into the editable form (cents -> euros) and gates save on supplier, invoiceNumber, invoiceDate and glAccount (vitest), and tests/vitest/billImportModalUpload.spec.js::BillImportModal save does not save while a required field is missing (vitest).
 
 
 ### Requirement: REQ-BIM-004 — On save the modal SHALL close and refresh the dashboard payables widget without a full-page navigation
@@ -91,6 +96,7 @@ navigation.
 
 - **WHEN** an import succeeds
 - **THEN** the modal closes and emits `cn:widget:refresh` with `{ widget: "widget-open-creditors" }`
+@e2e exclude covered by tests/vitest/billImportModalUpload.spec.js::BillImportModal save closes and refreshes the open-creditors widget after a successful save (vitest: the modal emits `cn:widget:refresh` with the creditors widget and then closes).
 
 
 ### Requirement: REQ-BIM-005 — A duplicate supplier invoice SHALL return HTTP 409 and the modal stays open with an inline warning
@@ -108,5 +114,6 @@ the user can correct the invoice number or cancel.
 - **WHEN** an imported invoice's `(administrationId, invoiceNumber, supplierId)` already exists
 - **THEN** the import endpoint returns HTTP 409 with the error "This invoice number already exists for this supplier"
 - **AND** the modal shows that message inline and stays open
+@e2e exclude covered by tests/Unit/Controller/SupplierInvoiceImportControllerTest.php::testDuplicateUblReturns409 (phpunit: 409 with the message, nothing ingested) and tests/vitest/billImportModalUpload.spec.js::BillImportModal save stays open with the server message when the save is refused (vitest: the message shows inline and the modal does not close).
 
 
