@@ -121,6 +121,23 @@ final class AccountsPayableConsolidationScenariosTest extends TestCase {
 	}//end testThePayeesPageIsBoundToThePayeeSchema()
 
 	/**
+	 * Scenario: The product catalogue page reads pipelinq's products through an endpoint, not a register schema.
+	 *
+	 * @return void
+	 */
+	public function testTheProductCataloguePageReadsProductsThroughAnEndpoint(): void {
+		$fragment = json_decode((string)file_get_contents(dirname(__DIR__, 3) . '/src/manifest.d/inventory-product-catalog.json'), true);
+		self::assertIsArray($fragment);
+		$pages = array_values(array_filter((array)($fragment['pages'] ?? []), static fn (array $page): bool => ($page['id'] ?? '') === 'ProductCatalog'));
+
+		self::assertCount(1, $pages);
+		self::assertSame('/inventory/products', $pages[0]['route'] ?? null);
+		self::assertSame('endpoint', $pages[0]['config']['entitySource'] ?? null);
+		self::assertSame('/apps/shillinq/api/inventory/products', $pages[0]['config']['sourceConfig']['url'] ?? null);
+		self::assertArrayNotHasKey('schema', (array)$pages[0]['config']);
+	}//end testTheProductCataloguePageReadsProductsThroughAnEndpoint()
+
+	/**
 	 * Scenario: PaymentRun carries payment lines referencing payees and AP invoices.
 	 *
 	 * @return void

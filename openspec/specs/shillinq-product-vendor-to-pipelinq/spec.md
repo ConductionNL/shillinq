@@ -104,13 +104,15 @@ master.
 - **WHEN** the OpenRegister schema list is inspected for register `shillinq`
 - **THEN** no `Product` or `ProductAttribute` schema MUST be present
 
-#### Scenario: Product nav removed but route still resolves
+#### Scenario: Products stay reachable as a catalogue read through an endpoint
 
-- **GIVEN** the `Products` leaf is listed in `menu-layout.json` `removals`
-- **WHEN** a user navigates the shillinq menu
-- **THEN** the `Products` entry MUST NOT appear, AND a saved deep link to its
-  former route MUST still resolve (read-only / redirect) so e2e and bookmarks
-  do not 404
+The `Products` leaf was not retired: it became a read-only catalogue of the products pipelinq
+owns (inventory-product-catalog), so the route still resolves.
+
+- **GIVEN** the Inventory menu
+- **WHEN** a user opens Products at `/inventory/products`
+- **THEN** the page `ProductCatalog` MUST read its rows from `/apps/shillinq/api/inventory/products` and MUST NOT be bound to a shillinq register schema
+@e2e exclude covered by tests/Unit/Scenario/AccountsPayableConsolidationScenariosTest.php::testTheProductCataloguePageReadsProductsThroughAnEndpoint (phpunit): it reads the page from src/manifest.d/inventory-product-catalog.json.
 
 ### Requirement: REQ-SPVP-005 — The system SHALL demote `VendorMaster` to a `VendorFinancialProfile` keyed by `contactsUid`
 
