@@ -37,6 +37,7 @@ namespace OCA\Shillinq\Repair;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\RegisterLocationInterface;
+use OCA\Shillinq\Service\Ledger\ChartRoleAccounts;
 use OCA\Shillinq\Util\ObjectIdentifier;
 use OCP\Migration\IOutput;
 use Psr\Log\LoggerInterface;
@@ -57,6 +58,13 @@ class BackfillPostingRoles extends BackfillControlAccountRoles {
 	 * @var list<string>
 	 */
 	public const SEEDS = ['rgs-3.5-mkb.json', 'rgs-3.5-zzp.json', 'rgs-bbv.json'];
+
+	/**
+	 * The administrations that had an account marked in this run.
+	 *
+	 * @var array<string, true>
+	 */
+	private array $markedAdministrations = [];
 
 	/**
 	 * Constructor.
@@ -99,17 +107,55 @@ class BackfillPostingRoles extends BackfillControlAccountRoles {
 		try {
 			$this->registerSlug = $this->settingsService->getRegisterSlug();
 			$marked = [];
+			$this->markedAdministrations = [];
 			foreach ($this->seedRoles() as $number => $byName) {
 				$marked = array_merge($marked, $this->markAccounts(number: (string)$number, byName: $byName));
 			}
 
 			array_map(static fn (string $line) => $output->info($line), $marked);
+			foreach ($this->unmarkedRoleLines() as $line) {
+				$output->warning($line);
+			}
+
 			$output->info(sprintf('Shillinq: %d posting role account(s) marked.', count($marked)));
 		} catch (Throwable $e) {
 			$output->warning('Shillinq: marking the posting role accounts failed: ' . $e->getMessage());
 			$this->logger->warning('Shillinq: marking the posting role accounts failed', ['exception' => $e->getMessage()]);
 		}//end try
 	}//end run()
+
+	/**
+	 * One line per administration marked in this run that still lacks an account for a role of the shipped seeds.
+	 *
+	 * @return list<string>
+	 *
+	 * @spec openspec/changes/ledger-booking-types/tasks.md#task-8
+	 */
+	private function unmarkedRoleLines(): array {
+		$seedRoles = [];
+		foreach ($this->seedRoles() as $byName) {
+			$seedRoles = [...$seedRoles, ...array_values($byName)];
+		}
+
+		$seedRoles = array_values(array_unique($seedRoles));
+		$lines     = [];
+		foreach (array_keys($this->markedAdministrations) as $administrationId) {
+			$filters = ['administrationId' => $administrationId];
+			$rows    = $this->readAllRows(objectService: $this->objectService, registerSlug: $this->registerSlug, schema: 'Account', filters: $filters);
+			$present = array_keys(ChartRoleAccounts::marksOf(accounts: array_map(fn (mixed $row): array => $this->rowPayload(row: $row), $rows)));
+			$left    = array_values(array_diff($seedRoles, $present));
+			if ($left !== []) {
+				sort($left);
+				$lines[] = sprintf(
+					'Shillinq: administration %s has no account marked for the role(s) %s; mark one of its accounts before the first posting that needs it.',
+					(string)$administrationId,
+					implode(', ', $left)
+				);
+			}
+		}
+
+		return $lines;
+	}//end unmarkedRoleLines()
 
 	/**
 	 * The role-marked accounts of the shipped seeds: number => [lower-case name => role].
@@ -171,6 +217,7 @@ class BackfillPostingRoles extends BackfillControlAccountRoles {
 		}
 
 		$this->saveAccount(account: ['postingRole' => $role] + $account, uuid: $uuid);
+		$this->markedAdministrations[(string)($account['administrationId'] ?? '')] = true;
 		$what = trim(($account['accountNumber'] ?? '') . ' ' . ($account['name'] ?? ''));
 		return sprintf('Shillinq: account %s in administration %s is now the %s account.', $what, (string)($account['administrationId'] ?? ''), $role);
 	}//end markRow()
