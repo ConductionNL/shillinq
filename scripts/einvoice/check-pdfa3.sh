@@ -5,7 +5,9 @@
 # Check PDF files against PDF/A-3b with veraPDF.
 #
 # Downloads the veraPDF command line (1.26.2) jar by jar from Maven Central,
-# checks every jar against verapdf-1.26.2.sha256, and validates each file with
+# checks every jar against verapdf-1.26.2.sha256 (the list leaves out the GUI
+# jar: it is signed and repeats org.verapdf.apps classes, which makes the JVM
+# refuse the unsigned ones), puts exactly those jars on the classpath, and validates each file with
 # the PDF/A-3b profile. A file fails when veraPDF finds it not compliant; the
 # broken rules are printed as clause-test (6.8-3 is a missing AFRelationship).
 #
@@ -33,8 +35,10 @@ if [ "$#" -eq 0 ]; then
 fi
 
 mkdir -p "$TOOLS"
+classpath=""
 while read -r sum path; do
 	out="$TOOLS/$(basename "$path")"
+	classpath="${classpath:+$classpath:}$out"
 	if [ ! -f "$out" ]; then
 		curl -fsSL --retry 3 -o "$out.part" "$MAVEN/$path"
 		mv "$out.part" "$out"
@@ -49,7 +53,7 @@ done < "$MANIFEST"
 status=0
 for file in "$@"; do
 	errors="$(mktemp)"
-	report="$("${JAVA:-java}" -cp "$TOOLS/*" org.verapdf.apps.GreenfieldCliWrapper --flavour 3b --format xml "$file" 2>"$errors" || true)"
+	report="$("${JAVA:-java}" -cp "$classpath" org.verapdf.apps.GreenfieldCliWrapper --flavour 3b --format xml "$file" 2>"$errors" || true)"
 	if [ -z "$report" ]; then
 		echo "veraPDF wrote no report for $file:" >&2
 		tail -20 "$errors" >&2
