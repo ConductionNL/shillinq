@@ -4,7 +4,7 @@
       "JournalEntry": {
         "slug": "JournalEntry",
         "icon": "BookEditOutline",
-        "version": "0.4.0",
+        "version": "0.4.1",
         "title": "Journal Entry",
         "description": "A human-authored bookkeeping construct (memoriaalboeking / recurring template / reversing accrual). Posting one materialises exactly one balanced GLTransaction with its GLLine children. Distinct from the GLTransaction it produces.",
         "x-schema-org": "schema:AccountingTransaction",
@@ -204,14 +204,20 @@
                 "title": "Anchor"
               },
               "endsOn": {
-                "type": "string",
+                "type": [
+                  "string",
+                  "null"
+                ],
                 "format": "date",
                 "description": "Optional end date; null for open-ended.",
                 "nullable": true,
                 "title": "Ends On"
               },
               "count": {
-                "type": "integer",
+                "type": [
+                  "integer",
+                  "null"
+                ],
                 "minimum": 1,
                 "description": "Optional bounded number of materialisations; null for unbounded.",
                 "nullable": true,
@@ -278,6 +284,33 @@
             "default": "draft",
             "example": "draft",
             "title": "State"
+          }
+        },
+        "if": {
+          "properties": {
+            "journalType": {
+              "const": "recurring"
+            }
+          },
+          "required": [
+            "journalType"
+          ]
+        },
+        "then": {
+          "required": [
+            "cadence"
+          ],
+          "properties": {
+            "cadence": {
+              "type": "object"
+            }
+          }
+        },
+        "else": {
+          "properties": {
+            "cadence": {
+              "type": "null"
+            }
           }
         },
         "x-openregister-lifecycle": {
