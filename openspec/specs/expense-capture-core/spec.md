@@ -102,6 +102,8 @@ config.yaml `rules.specs`).
 
 #### Scenario: Photo URI is required before claim submission
 
+@e2e exclude covered in part by tests/Unit/Scenario/ExpenseCaptureClaimScenariosTest.php::testAReceiptWithoutAPhotoIsRefused (phpunit: a receipt with a null or missing photoUri is refused by the Receipt schema at save time; the refusal when adding it to a claim, and the "photo required" wording, are not asserted)
+
 - **GIVEN** a receipt with `photoUri: null`
 - **WHEN** the operator attempts to add it to a claim
 - **THEN** validation MUST fail with a "photo required" error.
@@ -216,6 +218,8 @@ Schema.org annotation: `schema:Invoice`.
 
 #### Scenario: Claim auto-sums line totals
 
+@e2e exclude covered in part by tests/Unit/Scenario/ExpenseCaptureClaimScenariosTest.php::testTheClaimTotalIsDeclaredAsTheSumOfItsThreeKindsOfLine (phpunit: the claimTotalAmount aggregation sums receipt, mileage and per-diem amounts into totalAmount; OpenRegister runs it, so the 331.50 total is not asserted)
+
 - **GIVEN** a claim with:
   - Receipt €50.00
   - Mileage €31.50
@@ -227,6 +231,8 @@ Schema.org annotation: `schema:Invoice`.
 
 
 #### Scenario: Empty claim is rejected
+
+@e2e exclude spec drift, pinned by tests/Unit/Scenario/ExpenseCaptureClaimScenariosTest.php::testTheAtLeastOneItemRuleOfASubmitIsOnlyInItsDescription (phpunit): a claim without any item passes the schema, and the at-least-one-item rule is only in the submit transition's description, whose guard (ExpenseReimbursementGuard::requireSettlementModeConsistency) documents settlement-mode and pass-through customer checks and no item count
 
 - **GIVEN** a claim with no receipts, mileage, or per-diem
 - **WHEN** the operator attempts to submit
