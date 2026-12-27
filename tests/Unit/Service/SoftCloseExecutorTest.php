@@ -661,6 +661,27 @@ final class SoftCloseExecutorTest extends TestCase {
 					throw new \RuntimeException($this->message);
 				}//end compute()
 			},
+			'postCutoff' => new class($message) {
+				/**
+				 * Hold the failure message.
+				 *
+				 * @param string $message The message.
+				 */
+				public function __construct(private string $message) {
+				}//end __construct()
+
+				/**
+				 * Fail.
+				 *
+				 * @param string $administrationId The administration.
+				 * @param string $periodId The period.
+				 *
+				 * @return array<string,int>
+				 */
+				public function postCutoff(string $administrationId, string $periodId): array {
+					throw new \RuntimeException($this->message);
+				}//end postCutoff()
+			},
 		];
 
 		return $delegates[$method];
@@ -689,17 +710,16 @@ final class SoftCloseExecutorTest extends TestCase {
 			},
 			'OCA\Shillinq\Service\RevenueRecognitionService' => new class {
 				/**
-				 * Compute recognition; the service has no cut-off posting method.
+				 * Post the period's cut-off: three entries.
 				 *
 				 * @param string $administrationId The administration.
-				 * @param string $from The period start.
-				 * @param string $to The period end.
+				 * @param string $periodId The period.
 				 *
-				 * @return array<string,int>
+				 * @return array{posted:int, skipped:string}
 				 */
-				public function computeRecurring(string $administrationId, string $from, string $to): array {
-					return ['lineCount' => 3];
-				}//end computeRecurring()
+				public function postCutoff(string $administrationId, string $periodId): array {
+					return ['posted' => 3, 'skipped' => ''];
+				}//end postCutoff()
 			},
 			'OCA\Shillinq\Service\TrialBalanceService' => new class {
 				/**
@@ -758,18 +778,17 @@ final class SoftCloseExecutorTest extends TestCase {
 				'status' => 'completed',
 				'administrationId' => 'adm-1',
 				'periodId' => '2026-03',
-				'postingCount' => 4,
+				'postingCount' => 7,
 				'accrualPostings' => 2,
 				'deferralReleases' => 0,
 				'fxPostings' => 2,
-				'revenuePostings' => 0,
+				'revenuePostings' => 3,
 				'leasePostings' => 0,
 				'intercompanyMatches' => 5,
 				'trialBalanceComplete' => true,
 				'completedAt' => '2026-03-15T10:00:00+00:00',
 				'alerts' => [],
 				'skippedSteps' => [
-					['step' => 'revenue-cutoff', 'reason' => 'the revenue recognition service only computes recognition and has no cut-off posting method'],
 					['step' => 'lease-postings', 'reason' => 'no lease posting service'],
 				],
 			],
@@ -796,9 +815,8 @@ final class SoftCloseExecutorTest extends TestCase {
 		self::assertSame('soft-closed', $store->saved['PeriodStatus'][0]['stage']);
 		self::assertSame(
 			[
-				['warning', 'SoftCloseExecutor: step skipped', ['administrationId' => 'adm-1', 'periodId' => '2026-03', 'step' => 'revenue-cutoff', 'reason' => 'the revenue recognition service only computes recognition and has no cut-off posting method']],
 				['warning', 'SoftCloseExecutor: step skipped', ['administrationId' => 'adm-1', 'periodId' => '2026-03', 'step' => 'lease-postings', 'reason' => 'no lease posting service']],
-				['info', 'SoftCloseExecutor: soft-close completed', ['administrationId' => 'adm-1', 'periodId' => '2026-03', 'postingCount' => 4]],
+				['info', 'SoftCloseExecutor: soft-close completed', ['administrationId' => 'adm-1', 'periodId' => '2026-03', 'postingCount' => 7]],
 			],
 			$logger->lines
 		);
@@ -814,8 +832,9 @@ final class SoftCloseExecutorTest extends TestCase {
 	public function testAFailingStepStopsTheRun(): void {
 		$cases = [
 			'fx-revaluation' => ['OCA\Shillinq\Service\Treasury\FxRevaluationService', 'reval', 0],
-			'intercompany-matching' => ['OCA\Shillinq\Service\IntercompanyMatchingService', 'matchRelationPeriod', 2],
-			'trial-balance' => ['OCA\Shillinq\Service\TrialBalanceService', 'compute', 2],
+			'revenue-cutoff' => ['OCA\Shillinq\Service\RevenueRecognitionService', 'postCutoff', 2],
+			'intercompany-matching' => ['OCA\Shillinq\Service\IntercompanyMatchingService', 'matchRelationPeriod', 5],
+			'trial-balance' => ['OCA\Shillinq\Service\TrialBalanceService', 'compute', 5],
 		];
 		foreach ($cases as $step => [$id, $method, $postingCount]) {
 			$delegates = $this->allDelegates();
