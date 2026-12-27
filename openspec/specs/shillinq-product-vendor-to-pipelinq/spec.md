@@ -86,6 +86,7 @@ posting and the movement ledger logic are otherwise UNCHANGED.
 - **WHEN** the COGS GL entry is posted
 - **THEN** it MUST post `3 × 1899.00` from the local `unitCost` (valuation
   stays in shillinq), keyed by the line's `productId`
+@e2e exclude partly covered by tests/Unit/Service/CogsPosterServiceTest.php::testBalancedTransactionWhenAccountsConfigured (phpunit: a stock issue of 5 units whose local valuation costs 5 × 89.00 posts a balanced entry, debit COGS and credit inventory of 445.00, keyed by the valuation's `productId`). Not asserted: the 3 × 1899.00 figures, nor that the cost is read from the local `unitCost`.
 
 ### Requirement: REQ-SPVP-004 — The system SHALL remove the `Product` and `ProductAttribute` registers and their nav from shillinq
 
@@ -104,13 +105,15 @@ master.
 - **WHEN** the OpenRegister schema list is inspected for register `shillinq`
 - **THEN** no `Product` or `ProductAttribute` schema MUST be present
 
-#### Scenario: Product nav removed but route still resolves
+#### Scenario: Products stay reachable as a catalogue read through an endpoint
 
-- **GIVEN** the `Products` leaf is listed in `menu-layout.json` `removals`
-- **WHEN** a user navigates the shillinq menu
-- **THEN** the `Products` entry MUST NOT appear, AND a saved deep link to its
-  former route MUST still resolve (read-only / redirect) so e2e and bookmarks
-  do not 404
+The `Products` leaf was not retired: it became a read-only catalogue of the products pipelinq
+owns (inventory-product-catalog), so the route still resolves.
+
+- **GIVEN** the Inventory menu
+- **WHEN** a user opens Products at `/inventory/products`
+- **THEN** the page `ProductCatalog` MUST read its rows from `/apps/shillinq/api/inventory/products` and MUST NOT be bound to a shillinq register schema
+@e2e exclude covered by tests/Unit/Scenario/AccountsPayableConsolidationScenariosTest.php::testTheProductCataloguePageReadsProductsThroughAnEndpoint (phpunit): it reads the page from src/manifest.d/inventory-product-catalog.json.
 
 ### Requirement: REQ-SPVP-005 — The system SHALL demote `VendorMaster` to a `VendorFinancialProfile` keyed by `contactsUid`
 
@@ -125,20 +128,23 @@ the financial fields authored locally — `paymentTermDays`, `iban`, `bic`,
 to **nullable denormalised read caches** resolved from the NC Contact /
 pipelinq `Supplier`; shillinq MUST NOT author vendor identity master data.
 
-#### Scenario: Financial profile keyed by the contact UID
+#### Scenario: The payee links its contact by reference and keeps the financial fields
 
-- **GIVEN** a vendor whose identity is NC Contact `uid-acme`
-- **WHEN** its shillinq financial profile is loaded
-- **THEN** the `VendorFinancialProfile` MUST carry `contactsUid = uid-acme`,
-  expose `paymentTermDays` / `iban` / `creditLimit` as locally-authored fields,
-  and resolve `name`/`kvkNumber` from the contact (read cache, not authored)
+The merged register carries this requirement on `Payee` (accounts-payable-consolidation), not on a
+`VendorFinancialProfile` keyed by `contactsUid`.
 
-#### Scenario: Blocked vendor still suspends AP posting
+- **GIVEN** a payee whose contact is NC Contact `uid-acme`
+- **WHEN** its record is loaded
+- **THEN** `contactRef` MUST hold the reference to the contact (a nullable string; there is no `contactsUid`)
+- **AND** `paymentTermDays`, `bankAccount`, `creditLimit`, `apBalance`, `paymentBlocked` and `dunningPolicyRef` MUST be fields of the payee, with the lifecycle states active, blocked and archived
+@e2e exclude covered by tests/Unit/Scenario/AccountsPayableConsolidationScenariosTest.php::testPayeeKeepsTheFinancialFieldsAndLinksItsContactByReference (phpunit): it reads the Payee schema of the merged register. The identity fields (`name`, `kvkNumber`, `address`) are still authored on the payee; they are not read caches.
 
-- **GIVEN** a `VendorFinancialProfile` in `lifecycleState = blocked`
-- **WHEN** a new supplier invoice for that `contactsUid` is submitted to post
-- **THEN** the AP posting MUST be refused exactly as before the rename — the
-  financial control is unchanged
+#### Scenario: A payee with a payment block is left out of a payment run
+
+- **GIVEN** a payee with `paymentBlocked` set, by a user with a reason
+- **WHEN** a payment run is proposed or exported for an invoice of that payee
+- **THEN** the run MUST name the payee's invoice as blocked, as banking-payment-run REQ-BPR-004 says
+@e2e exclude covered by tests/Unit/PaymentRun/PaymentBlockCheckerTest.php::testAnInvoiceOfABlockedPayeeIsNamed (phpunit). Not built: refusing to post a supplier invoice of a blocked payee. `OpenBalanceGuard::vendorNotBlocked` still reads the retired `VendorMaster` schema and no register entry calls it (story shillinq#4737).
 
 ### Requirement: REQ-SPVP-006 — The system SHALL turn the `Vendors` page into a financial-profile view, not a master-data editor
 
@@ -146,13 +152,15 @@ The `Vendors` page (`src/manifest.json`, route `/bookkeeping/vendors`, bound to 
 Contact / pipelinq `Supplier`), and MUST allow editing only the financial
 fields. It MUST stay routable under `Purchasing` in `src/menu-layout.json`.
 
-#### Scenario: Identity fields are read-only in the shillinq vendor view
+#### Scenario: The Payees page lists the Payee schema
 
-- **GIVEN** the retitled vendor financial-profile page for `uid-acme`
-- **WHEN** an operator opens it
-- **THEN** `name` / `kvkNumber` / `address` MUST render read-only (sourced from
-  the NC Contact / pipelinq `Supplier`), AND only the financial fields
-  (`paymentTermDays`, `iban`, `creditLimit`, …) MUST be editable
+The vendor page of this requirement is the Payees page of accounts-payable-consolidation. It edits
+the payee as a whole; identity fields are not read-only there.
+
+- **GIVEN** the Bookkeeping menu
+- **WHEN** an operator opens Payees at `/bookkeeping/payees`
+- **THEN** the page MUST list the `Payee` schema of the shillinq register
+@e2e exclude covered by tests/Unit/Scenario/AccountsPayableConsolidationScenariosTest.php::testThePayeesPageIsBoundToThePayeeSchema (phpunit): it reads the page from src/manifest.d/bookkeeping-accounts-payable-core.json.
 
 ### Requirement: REQ-SPVP-007 — The system SHALL keep SupplierInvoices, AP and 3-way-match working against the financial profile + `productId`
 
@@ -160,14 +168,16 @@ AP (`bookkeeping-accounts-payable-core`), purchase orders / goods receipts and 3
 `Payee`) and products through `productId`. No AP or matching capability is
 removed by this change.
 
-#### Scenario: 3-way-match across rewired references
+#### Scenario: The 3-way match pairs lines on the product code, then the line number
 
-- **GIVEN** a purchase order, goods receipt and supplier invoice for vendor
-  `uid-acme` and product `prod-abc`
-- **WHEN** the 3-way-match runs
-- **THEN** it MUST match on `contactsUid = uid-acme` + `productId = prod-abc`
-  (using the transitional `productSku` alias only as a fallback) and post the
-  AP entry against the `VendorFinancialProfile`
+The engine matches per invoice line, not on a vendor key: it pairs the line with a purchase order
+line by product code, falls back to the line number when a code is absent, and finds the goods
+receipt line through the purchase order line.
+
+- **GIVEN** a purchase order, goods receipt and supplier invoice whose lines carry the same product code
+- **WHEN** the 3-way match runs
+- **THEN** each invoice line MUST be paired with the purchase order line of its product code (the line number only when a code is absent) and with that line's receipt, and an exact match MUST be approved
+@e2e exclude covered by tests/Unit/Service/ThreeWayMatchingEngineTest.php::testMatchLineItemsPairsOnProductCodeThenLineNumber and ::testEvaluateMatchAutoApprovesExactMatch (phpunit). The engine does not read a vendor or payee reference: the match is per line.
 
 ### Requirement: REQ-SPVP-008 — The system SHALL resolve product and supplier master data via the ADR-019 integration registry with a safe offline fallback
 
