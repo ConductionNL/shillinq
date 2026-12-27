@@ -439,6 +439,37 @@
           }
         },
         "x-openregister-aggregations": {
+          "depreciationByMethod": {
+            "description": "Sum of depreciation amounts grouped by method for current fiscal year item 1.",
+            "groupBy": [
+              "depreciationMethod"
+            ],
+            "metrics": [
+              {
+                "metric": "sum",
+                "field": "depreciationAmount",
+                "as": "totalDepreciation"
+              },
+              {
+                "metric": "count",
+                "field": "scheduleNumber",
+                "as": "scheduleCount"
+              }
+            ]
+          },
+          "depreciationByCostCenter": {
+            "description": "Sum of depreciation amounts grouped by cost center for current fiscal year item 2.",
+            "groupBy": [
+              "costCenterCode"
+            ],
+            "metrics": [
+              {
+                "metric": "sum",
+                "field": "depreciationAmount",
+                "as": "totalDepreciation"
+              }
+            ]
+          },
           "depreciationAmountByCostCenter": {
             "description": "(2): sum of depreciationAmount grouped by costCenterCode for the current fiscal year. Drives the Depreciation Expense cost-center report.",
             "field": "depreciationAmount",

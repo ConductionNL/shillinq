@@ -790,6 +790,14 @@
           ]
         },
         "x-openregister-aggregations": {
+          "byProgramma": {
+            "field": "programmeCode",
+            "description": "Number of accounts mapped per programma code.",
+            "groupBy": [
+              "programmeCode"
+            ],
+            "metric": "count"
+          },
           "byTaakveld": {
             "description": "GL postings grouped by taakveld for programma roll-up reporting.",
             "source": "GLLine",
