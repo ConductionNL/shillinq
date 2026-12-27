@@ -185,6 +185,10 @@ final class BookkeepingFixedAssetsDepreciationScenariosTest extends TestCase {
 	/**
 	 * Scenario: Proportional split creates separate schedule.
 	 *
+	 * Proves the 70/30 allocation and the original's adjusted depreciation. That
+	 * the split creates a new FixedAsset record is not checked here, so the
+	 * scenario carries no coverage marker yet.
+	 *
 	 * @return void
 	 */
 	public function testProportionalSplitCreatesSeparateSchedule(): void {

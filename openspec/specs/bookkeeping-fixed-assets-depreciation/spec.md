@@ -264,7 +264,6 @@ cost center.
   for all future calculations; **AND** no GL posting is required.
 
 #### Scenario: Proportional split creates separate schedule
-@e2e exclude covered by tests/Unit/Scenario/BookkeepingFixedAssetsDepreciationScenariosTest.php::testProportionalSplitCreatesSeparateSchedule (phpunit)
 
 - **GIVEN** `FixedAsset ASSET-002` worth €10,000 transferred 30% to a
   new department
