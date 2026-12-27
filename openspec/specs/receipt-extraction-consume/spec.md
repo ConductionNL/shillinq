@@ -106,7 +106,7 @@ fabricating fields.
   and `glAccount` MUST be flagged for review
 
 #### Scenario: PDF with no extraction keeps the honest deferral
-@e2e exclude covered by tests/Unit/Controller/SupplierInvoiceImportControllerTest.php::testPdfImportIsDeferred422 (phpunit): a PDF upload answers 422 with `deferred: pdf-ocr` and its message and carries no extracted fields; the modal showing the message is not driven here
+@e2e exclude covered in part by tests/Unit/Controller/SupplierInvoiceImportControllerTest.php::testPdfImportIsDeferred422 (phpunit): a PDF upload answers 422 with `deferred: pdf-ocr` and its message, and the answer holds no other key, so no extracted field. Not asserted: the modal showing the message
 
 - GIVEN a PDF upload for which no docudesk extraction is available
 - WHEN the operator submits it
@@ -154,7 +154,7 @@ event MUST flow back through REQ-RXC-001. The request is the only outbound coupl
 to docudesk; shillinq MUST NOT call docudesk's internal extraction logic directly.
 
 #### Scenario: Re-request produces a fresh extraction draft
-@e2e exclude covered in part by tests/Unit/Service/Extraction/DocudeskExtractionClientFailureTest.php (phpunit: the request posts `callbackEvent: true` to docudesk's extraction route) and tests/Unit/Service/Extraction/ExtractionPrefillServiceTest.php::testBuildDraftRefreshDoesNotResetCreateOnlyFields and ::testBuildDraftCreatesSupplierInvoice (phpunit: a later extraction refreshes the existing draft). Not asserted: the operator-triggered `POST /api/extraction/financial` route end to end
+@e2e exclude covered in part by tests/Unit/Service/Extraction/DocudeskExtractionClientFailureTest.php (phpunit: the request posts `callbackEvent: true` to docudesk's extraction route) and tests/Unit/Service/Extraction/ExtractionPrefillServiceTest.php::testBuildDraftRefreshDoesNotResetCreateOnlyFields (phpunit: a later extraction refreshes the existing draft). Not asserted: the operator-triggered `POST /api/extraction/financial` route end to end
 
 - GIVEN a document whose first extraction was low confidence
 - WHEN the operator triggers re-request (`POST /api/extraction/financial` with
