@@ -159,7 +159,8 @@ final class BookkeepingFixedAssetsDepreciationScenariosTest extends TestCase {
 	 *
 	 * The calculator derives the linear rate from the useful life, so a five-year
 	 * asset is the 20% rate of the scenario; the yearly amount must equal the
-	 * depreciable cost times that rate, and a declining-balance asset uses its rate.
+	 * depreciable cost times that rate, a longer life lowers it, and an asset
+	 * with no depreciation method depreciates by nothing.
 	 *
 	 * @return void
 	 */
