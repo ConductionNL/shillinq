@@ -58,6 +58,8 @@ generic object surface (ADR-022).
 - **WHEN** the record is read
 - **THEN** `renewalDecisionDate` MUST equal `2026-10-02` and MUST be declared as an `x-openregister-calculations` field (no PHP recomputation service)
 
+@e2e exclude proven in part by tests/Unit/Service/ContractLifecycleFragmentTest.php::testRenewalDecisionDateCalculation (phpunit): renewalDecisionDate is a materialised date calculation whose expression reads renewalTerms.noticePeriodDays; the value 2026-10-02 for an end date of 2026-12-31 is computed by OpenRegister and no test asserts it
+
 ### Requirement: REQ-CLM-002 — Contracts SHALL transition through a declarative lifecycle: draft → active → expiring → expired, with renewed and terminated exits
 
 The lifecycle MUST be declared via `x-openregister-lifecycle` on the
@@ -77,17 +79,23 @@ The lifecycle MUST be declared via `x-openregister-lifecycle` on the
 - **WHEN** a transition to `active` is attempted
 - **THEN** the transition MUST be rejected fail-closed with a field-level validation message
 
+@e2e exclude covered by tests/Unit/Lifecycle/ContractLifecycleGuardTest.php::testCanActivateFalseWhenContractOwnerMissing and ::testActivationRefusalNamesTheMissingFields (phpunit): a draft without a contract owner is refused, and the refusal names the missing field
+
 #### Scenario: Renewal creates a linked successor draft
 
 - **GIVEN** an `expiring` contract with `renewalTerms.renewalTermMonths = 12`
 - **WHEN** the renew transition is executed
 - **THEN** the contract's status MUST become `renewed`, a successor contract MUST exist in `draft` with `startDate` = predecessor `endDate + 1 day` and a 12-month term, and the two records MUST reference each other via `predecessorContract` / `successorContract`
 
+@e2e exclude covered by tests/Unit/Lifecycle/Action/RenewContractActionTest.php::testRenewCreatesLinkedSuccessorDraft and ::testRenewIsIdempotent (phpunit): the successor is a draft starting the day after the predecessor ends, with a 12-month term and a link back, and a contract that already has a successor gets no second one; the link written on the predecessor is returned as successorContract and saved by OpenRegister, which no test drives
+
 #### Scenario: Termination without a reason is rejected
 
 - **GIVEN** an `active` contract
 - **WHEN** a transition to `terminated` is attempted with empty `terminationReason`
 - **THEN** the transition MUST be rejected and no state change MUST be persisted
+
+@e2e exclude proven in part by tests/Unit/Lifecycle/ContractLifecycleGuardTest.php::testRequireTerminationReasonFalseWhenMissingOrEmpty and ::testTerminationRefusalIsTranslated (phpunit): a missing, empty or blank terminationReason is refused with a translated message; that no state change is persisted is OpenRegister's and no test drives the transition
 
 ### Requirement: REQ-CLM-003 — Obligations SHALL be stored as `ContractObligation` records and surfaced as Nextcloud Tasks / Deck cards via a thin, fail-closed bridge
 
@@ -249,6 +257,8 @@ honest empty state ("no linked spend data"), never stub figures.
 - **GIVEN** the `PurchaseOrder` / `APInvoice` schemas are not yet present in the register
 - **WHEN** the spend dashboard is rendered
 - **THEN** it MUST show an explicit "no linked spend data" state, and no aggregation rule targeting a non-existent schema MUST be declared
+
+@e2e exclude proven in part by tests/Unit/Service/ContractLifecycleFragmentTest.php::testSpendRollupIsHonestlyChained (phpunit): the Contract schema declares no active aggregation and holds the committed and invoiced spend as chained aggregations; the "no linked spend data" state on the dashboard is drawn by the library and no test renders it
 
 #### Scenario: Over-commitment is flagged
 
