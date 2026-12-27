@@ -78,7 +78,10 @@ supplied, forward-compatible with a future scenario selector.
 
 @e2e exclude backend composition, no browser-visible surface — verified by
 `BudgetChartSeriesServiceTest` asserting the collaborator is
-`BudgetVsActualsReader`, not a `TrialBalanceLine` read
+`BudgetVsActualsReader`, not a `TrialBalanceLine` read (`testActualAmountMatchesBudgetVsActualsReader`
+and `testTheActualSeriesReadsGlActivityAndNoTrialBalanceLine`: the GL amount is
+read from `GLTransaction` and `GLLine`, and the schema `TrialBalanceLine` is
+never selected)
 
 #### Scenario: Projected values are the engine's typed result, not re-derived
 
