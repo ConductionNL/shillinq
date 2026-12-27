@@ -50,7 +50,6 @@ The `SepaMandate` schema SHALL declare the following minimum field set:
 Schema.org annotation: `schema:FinancialProduct` or `schema:BankAccount`.
 
 #### Scenario: CORE mandate for consumer is accepted
-<!-- @e2e exclude covered by tests/Unit/Lifecycle/MandateGuardTest.php::testCoreConsumerActivates and ::testTheRegisteredCoreMandateActivatesWithItsOwnReference (phpunit) — the guard lets a CORE recurring mandate on a consumer account activate, and the registered mandate keeps its own reference. The guard does not generate a reference, so the "must not auto-generate" part holds because nothing does -->
 
 - **GIVEN** a bookkeeper registering a CORE mandate
 - **WHEN** they submit `scheme: CORE`, `type: recurring`, `debtorIban: NL91ABNA0417164300`, `debtorAccountType: consumer`, `signedAt: 2026-05-10`, `signedBy: J. de Vries`, and `mandateReference: MAND-2026-0042` (valid format, not duplicate for this creditor)
@@ -416,7 +415,6 @@ grouped in a batch per sequence type, and SHALL list each invoice it skipped
 with the reason.
 
 #### Scenario: A bookkeeper proposes the October collection
-<!-- @e2e exclude covered by tests/Unit/Service/Receivables/DirectDebitBatchServiceTest.php::testAProposalCollectsWhatHasAnActiveMandateAndNamesWhatItSkipped (phpunit) — a proposal for 2026-10-15 returns draft batches per sequence type with their control sums, and lists the invoice whose mandate is cancelled as skipped with reason `mandate-inactive` and detail `cancelled`. The direct debit batches page is not tested -->
 
 - GIVEN three open direct debit invoices, two for customers with an active mandate and one for a customer whose mandate was cancelled
 - WHEN the bookkeeper proposes a batch for 2026-10-15 on the direct debit batches page
@@ -430,7 +428,6 @@ administration's creditor identifier, SHALL validate it against the XSD
 before storing it, and SHALL let the user download it.
 
 #### Scenario: A bookkeeper downloads the file for the bank
-<!-- @e2e exclude partly covered by tests/Unit/Service/Receivables/DirectDebitFileServiceTest.php::testGenerateStoresTheValidatedFileOnTheBatch and tests/Unit/Receivables/SepaPain008GeneratorTest.php::testTwoCollectionsWriteAValidFileWithTheirControlSum (phpunit) — the generated pain.008 is validated and stored on the batch, and two collections give two transactions and their control sum. The download and the page are not tested -->
 
 - GIVEN a draft batch of two collections totalling EUR 1,250.00
 - WHEN the bookkeeper chooses generate and then download
@@ -438,7 +435,6 @@ before storing it, and SHALL let the user download it.
 - AND the batch shows state generated
 
 #### Scenario: A file that fails the XSD is not stored
-<!-- @e2e exclude covered by tests/Unit/Service/Receivables/DirectDebitFileServiceTest.php::testAnInvalidIbanRefusesTheTransitionNamingTheMandate and tests/Unit/Receivables/SepaPain008GeneratorTest.php::testAWrongCheckDigitNamesTheMandate (phpunit) — a mandate whose IBAN has a wrong check digit refuses the transition with a message naming the mandate, and no file is stored -->
 
 - GIVEN a collection whose mandate carries an IBAN with a wrong check digit
 - WHEN the bookkeeper chooses generate
