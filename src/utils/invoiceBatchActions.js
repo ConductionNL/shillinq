@@ -86,7 +86,7 @@ async function queueSendBatch(ids) {
 		return response.data
 	} catch (error) {
 		showError(
-			error?.response?.data?.error
+			error?.response?.data?.message
 				|| t('shillinq', 'The invoices could not be queued for sending.'),
 		)
 		return undefined

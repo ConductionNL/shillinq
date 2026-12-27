@@ -222,7 +222,7 @@ export default {
 				}
 			} catch (e) {
 				this.mailError =
-					e?.response?.data?.error
+					e?.response?.data?.message
 					|| this.t('shillinq', 'The invoice could not be sent.')
 			} finally {
 				this.mailing = false

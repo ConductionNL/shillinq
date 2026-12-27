@@ -32,6 +32,7 @@ use DateTimeZone;
 use DomainException;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\InvoiceSendingServiceInterface;
+use OCA\Shillinq\Kernel\Exception\InvoiceSendRefusedException;
 use OCA\Shillinq\Service\EInvoice\ArInvoiceUblMapper;
 use OCA\Shillinq\Service\EInvoice\EInvoiceService;
 use OCA\Shillinq\Service\Payment\PayLinkService;
@@ -288,7 +289,7 @@ class InvoiceSendingService implements InvoiceSendingServiceInterface {
 	 * @return array<string, mixed>
 	 *
 	 * @throws OutOfBoundsException When it is not found in the administration.
-	 * @throws DomainException      When it is not issued or overdue.
+	 * @throws InvoiceSendRefusedException When it is not issued or overdue.
 	 */
 	private function sendableInvoice(string $administrationId, string $invoiceId): array {
 		$invoice = $this->find(schema: 'ARInvoice', id: $invoiceId);
@@ -297,7 +298,7 @@ class InvoiceSendingService implements InvoiceSendingServiceInterface {
 		}
 
 		if (in_array((string)($invoice['lifecycleState'] ?? ''), self::SENDABLE_STATES, true) === false) {
-			throw new DomainException('Only an issued invoice can be sent.');
+			throw new InvoiceSendRefusedException(slug: 'invoice-not-issued', message: 'Only an issued invoice can be sent.');
 		}
 
 		return $invoice;
