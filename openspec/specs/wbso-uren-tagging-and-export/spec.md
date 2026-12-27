@@ -326,6 +326,8 @@ can override the description per local subsidy rules.
 
 #### Scenario: Custom activity code with baseline parent
 
+@e2e exclude partly covered by tests/Unit/Scenario/MinimalSchemaPayloadScenariosTest.php::testTheScenarioPayloadPassesAndEachRequiredFieldIsNeeded and ::testACustomActivityCodeNamesItsBaselineParent (phpunit), which save the variant with its parent reference; that both codes appear in the tag dropdowns is not asserted
+
 - **GIVEN** baseline A001 "Software development for R&D"
 - **WHEN** admin creates A001-CUSTOM-2026 with
   `parentActivityCode: A001`, `description: "Custom R&D coding per 2026 subsidy", administrationId: "adm-1"`
