@@ -31,6 +31,7 @@ Decision D3). Both registers consume OR's audit-trail-immutable
 abstraction per ADR-022; no app-local audit table.
 
 #### Scenario: Reviewer confirms no audit duplication
+@e2e exclude covered in part by tests/Unit/Scenario/NoParallelStorageScenariosTest.php::testTheAppOwnsNoDatabaseLayerForAnyDomain (phpunit: the app declares no table and no mapper, so no `journal_audit_*` table can exist). Not covered: an app-local events log written to a file.
 
 - **GIVEN** the shillinq codebase
 - **WHEN** scanned for files writing to a `journal_audit_*` table or
@@ -177,6 +178,7 @@ endpoint, or attachment table.
   via the docudesk URI scheme).
 
 #### Scenario: Reviewer confirms no file blob in the register
+@e2e exclude covered by tests/Unit/Scenario/JournalEntryNoBlobScenarioTest.php::testTheJournalEntrySchemaHoldsNoFileContent and ::testNoJournalControllerTakesAnUpload (phpunit: no binary, byte or base64 property in any register file's JournalEntry schema, and no controller that handles journal entries reads an upload)
 
 - **GIVEN** the `JournalEntry` schema
 - **WHEN** inspected for `base64`, `binary`, `byte[]` field types or
@@ -195,6 +197,7 @@ ADR-031 / design.md Decision D3), not an orchestration in a PHP
 service.
 
 #### Scenario: Posting a balanced manual journal succeeds
+@e2e exclude covered in part by tests/Unit/Lifecycle/Action/MaterialiseGlTransactionActionTest.php::testABalancedJournalEntryPostsOneTransaction (phpunit: one posted transaction with the two lines, and its id returned as `glTransactionId`). Not covered: the entry's own move to `posted`, which is OpenRegister's lifecycle.
 
 - **GIVEN** a draft manual journal with 2 lines summing to balanced
 - **WHEN** the operator posts it
@@ -329,6 +332,7 @@ MUST refuse the transition when debit does not equal credit.
 
 
 #### Scenario: A bookkeeper posts a journal entry without approval
+@e2e exclude covered in part by tests/Unit/Lifecycle/Action/MaterialiseGlTransactionActionTest.php::testABalancedJournalEntryPostsOneTransaction (phpunit: two balanced lines materialise as one transaction with the same two lines and the entry links it). Not covered: pressing the button and the entry's state, which are OpenRegister's lifecycle and screen.
 
 - GIVEN a draft journal entry with approvalState not-required and two balanced lines
 - WHEN the bookkeeper presses Post without approval
@@ -391,12 +395,14 @@ non-deductible. The posted transaction SHALL still balance, and a line at
 100 percent SHALL post as before.
 
 #### Scenario: A fuel bill is split 70 to 30
+@e2e exclude covered by tests/Unit/Lifecycle/Action/MaterialiseGlTransactionDeductibleTest.php::testAFuelBillIsSplitSeventyToThirty (phpunit)
 
 - GIVEN account 4520 Autokosten at 70 percent deductible with private share to 1810 Privé-opnames
 - WHEN the bookkeeper posts a fuel invoice of EUR 100.00 plus EUR 21.00 VAT on 4520
 - THEN the general ledger shows 4520 debit EUR 70.00, input VAT debit EUR 14.70, 1810 debit EUR 36.30 marked non-deductible, and the creditor credit EUR 121.00
 
 #### Scenario: A line override wins over the account
+@e2e exclude covered by tests/Unit/Lifecycle/Action/MaterialiseGlTransactionDeductibleTest.php::testALineOverrideWinsOverTheAccount (phpunit)
 
 - GIVEN the same account at 70 percent
 - WHEN a line on 4520 carries a deductible percentage of 100 for a business-only trip
