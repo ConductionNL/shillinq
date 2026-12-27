@@ -360,10 +360,14 @@ class BookingNotificationService implements BookingNotificationServiceInterface 
 	 * @return void
 	 */
 	private function recordAllChannelsFailed(NotificationDispatch $dispatch, int $retryCount, string $reason): void {
+		if ($reason === '') {
+			$reason = 'all channels exhausted';
+		}
+
 		$this->recordAuditTrail(
 			notification: $dispatch->auditRecord(channel: implode(separator: '/', array: $dispatch->channels()), retryCount: $retryCount),
 			status: 'failed',
-			reason: ($reason !== '') ? $reason : 'all channels exhausted'
+			reason: $reason
 		);
 
 		$this->logger->error(
