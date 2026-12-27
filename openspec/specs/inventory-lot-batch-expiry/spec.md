@@ -242,6 +242,7 @@ The `ExpiryAlert` schema MUST declare the following fields:
 | `notes` | string | No | Operator acknowledgement notes |
 
 #### Scenario: An approaching-expiry alert is generated for a lot nearing its expiry date
+@e2e exclude covered in part by tests/Unit/BackgroundJob/LotExpiryAlertRaisingTest.php::testALotThirtyDaysFromExpiryRaisesTheThirtyDayAlert and ::testAnAlertThatAlreadyExistsIsNotRaisedAgain (phpunit): a lot 30 days from expiry gets one approaching_expiry alert with its lot, date, status and administration, and a second sweep raises nothing; the thresholds are fixed at 30 and 7 days in the job, not read from configuration, and the sweep over the register is not run
 
 - **GIVEN** lot `LOT-2025-099` has `expiryDate: "2026-06-15"` and today
   is 2026-05-16 (30 days before expiry)
