@@ -123,6 +123,7 @@ When the flag is `true`, `createPurchaseOrder()` MUST refuse a blank
 or `converted`.
 
 #### Scenario: The policy is inert by default
+@e2e exclude covered by tests/Unit/Service/PurchaseOrderServiceEdgesTest.php::testRequisitionPolicyIsInertByDefault (phpunit): with the flag unset or `false` a purchase order with no requisition is created
 - **GIVEN** the `require_approved_requisition_for_po` flag is unset (default `false`)
 - **WHEN** `createPurchaseOrder()` runs with no `requisitionId`
 - **THEN** it succeeds exactly as before this change
