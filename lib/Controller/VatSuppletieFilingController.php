@@ -35,6 +35,7 @@ namespace OCA\Shillinq\Controller;
 use OCA\Shillinq\Kernel\AppIdentity;
 use OCA\Shillinq\Kernel\Contracts\AdministrationContextServiceInterface;
 use OCA\Shillinq\Service\Tax\SuppletieFilingUnavailableException;
+use OCA\Shillinq\Service\VatSuppletieRefusedException;
 use OCA\Shillinq\Kernel\Contracts\VatSuppletieFilingServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\VatSuppletieDetectionServiceInterface;
 use OCP\AppFramework\Controller;
@@ -45,7 +46,6 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
-use RuntimeException;
 use Throwable;
 
 /**
@@ -103,8 +103,12 @@ class VatSuppletieFilingController extends Controller {
 
 		try {
 			$document = $this->filing->document(correction: $correction);
-		} catch (RuntimeException $e) {
-			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_CONFLICT);
+		} catch (VatSuppletieRefusedException $refusal) {
+			// Only the service's own refusals are written for the caller (REQ-003).
+			return new JSONResponse(['message' => $refusal->getMessage(), 'error' => $refusal->slug], Http::STATUS_CONFLICT);
+		} catch (Throwable $e) {
+			$this->logger->error('VatSuppletieFilingController: building the supplementary return failed', ['exception' => $e]);
+			return new JSONResponse(['error' => 'Failed to build the supplementary return'], Http::STATUS_INTERNAL_SERVER_ERROR);
 		}
 
 		return new DataDownloadResponse(
@@ -140,8 +144,8 @@ class VatSuppletieFilingController extends Controller {
 				['error' => $e->getMessage(), 'download' => '/apps/shillinq/api/vat-corrections/' . $correctionId . '/supplementary-return'],
 				Http::STATUS_CONFLICT
 			);
-		} catch (RuntimeException $e) {
-			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_CONFLICT);
+		} catch (VatSuppletieRefusedException $refusal) {
+			return new JSONResponse(['message' => $refusal->getMessage(), 'error' => $refusal->slug], Http::STATUS_CONFLICT);
 		} catch (Throwable $e) {
 			$this->logger->error(
 				'VatSuppletieFilingController: filing the supplementary return failed',

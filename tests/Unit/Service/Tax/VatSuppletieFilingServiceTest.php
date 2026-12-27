@@ -26,6 +26,7 @@ use OCA\Shillinq\Service\External\Digipoort\DigipoortSbrAdapterInterface;
 use OCA\Shillinq\Service\External\Digipoort\DigipoortSubmissionResult;
 use OCA\Shillinq\Service\Tax\SuppletieFilingUnavailableException;
 use OCA\Shillinq\Service\Tax\VatSuppletieFilingService;
+use OCA\Shillinq\Service\VatSuppletieRefusedException;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -142,7 +143,7 @@ final class VatSuppletieFilingServiceTest extends TestCase {
 	public function testAnUnpreparedCorrectionHasNoDocument(): void {
 		$correction = array_merge($this->prepared(), ['preparedAt' => null]);
 
-		$this->expectException(RuntimeException::class);
+		$this->expectException(VatSuppletieRefusedException::class);
 		$this->expectExceptionMessage('Prepare the supplementary return before downloading or filing it.');
 
 		$this->service(dormant: true)->document(correction: $correction);
@@ -223,7 +224,7 @@ final class VatSuppletieFilingServiceTest extends TestCase {
 		$service = $this->service(dormant: false);
 		$this->digipoort->expects($this->never())->method('submit');
 
-		$this->expectException(RuntimeException::class);
+		$this->expectException(VatSuppletieRefusedException::class);
 		$this->expectExceptionMessage('Only a supplementary return still in draft can be filed.');
 
 		$service->file(correction: array_merge($this->prepared(), ['state' => 'submitted']));
