@@ -77,6 +77,7 @@ amount at the moment the protocol is adopted; subsequent begrotingswijzigingen
 **MUST NOT** mutate an adopted protocol's materialiteit.
 
 #### Scenario: Materialiteit frozen on adoption
+@e2e exclude partly covered by tests/Unit/Service/BadoControleprotocolLifecycleTest.php::testAFrozenMaterialityHasNoTransitionOut (phpunit): the Materialiteit lifecycle only goes from draft to frozen and has no transition out of frozen. The calculation of EUR 120M x 1%, the freezing at adoption, the unchanged amount after a begrotingswijziging and the notification are not asserted there.
 
 ```
 GIVEN a gemeente has adopted Begroting 2026 with lasten of €120M
@@ -100,7 +101,7 @@ can transition from `in-review` to `adopted`, and **SHALL** store the decision
 reference (besluitnummer, datum) in the SiSa-bijlage evidence chain.
 
 #### Scenario: Raadsbesluit linkage required for adoption
-@e2e exclude partly covered by tests/Unit/Service/BadoControleprotocolGuardsTest.php::testAProtocolIsAdoptedOnlyWithADecisionNumberAndDate (phpunit): the adopt guard refuses a protocol without a decision number and date and allows one with both. The quoted error message, the check that the decision exists in the raadzittingen register, the audit.protocol.adopted event and the decision link in the accountantsdossier are not asserted there.
+@e2e exclude partly covered by tests/Unit/Service/BadoControleprotocolLifecycleTest.php::testAProtocolIsAdoptedOnlyFromInReviewThroughTheAdoptGuard (the register lets a protocol reach adopted only from in-review, through the adopt guard) and tests/Unit/Service/BadoControleprotocolGuardsTest.php::testAProtocolIsAdoptedOnlyWithADecisionNumberAndDate (phpunit): the adopt guard refuses a protocol without a decision number and date and allows one with both. The quoted error message, the check that the decision exists in the raadzittingen register, the audit.protocol.adopted event and the decision link in the accountantsdossier are not asserted there.
 
 ```
 GIVEN a Controleprotocol 2026 in in-review status (ready for council adoption)
