@@ -53,7 +53,7 @@ foreach (spl_autoload_functions() as $loader) {
 //
 // That removes a real drift risk rather than documenting it. The copies were
 // byte identical to the originals apart from seven docblock tags: openregister's
-// `@spec openspec/specs/register-slug-resolution/spec.md` had to become `@link`
+// a spec tag naming register-slug-resolution had to become `@link`
 // here, because that spec lives in openregister and gate 46
 // (`spec-anchor-existence`) resolves every `@spec` target against THIS
 // repository. Loading from vendor moves the files out of the gate's scope
