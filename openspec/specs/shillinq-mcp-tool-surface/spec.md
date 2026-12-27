@@ -255,7 +255,7 @@ app's `docs/` on install and upgrade, with its documentation link and the
 manifest page ids it explains, and SHALL leave unchanged articles untouched.
 
 #### Scenario: An upgrade refreshes a changed article
-@e2e exclude an API endpoint and a repair step with no screen of their own; covered by phpunit tests/Unit/Repair/SeedHelpArticlesTest.php::testNewChangedAndUnchangedFiles (the changed article is saved by its uuid, the unchanged one is left alone).
+@e2e exclude a repair step that runs on upgrade with no screen of its own; covered by phpunit tests/Unit/Repair/SeedHelpArticlesTest.php::testNewChangedAndUnchangedFiles (the changed article is saved by its uuid, the unchanged one is left alone).
 
 - GIVEN the article "Periode afsluiten" and a new app version whose markdown for it changed
 - WHEN the upgrade runs
