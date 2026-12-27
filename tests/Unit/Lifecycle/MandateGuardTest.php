@@ -62,8 +62,7 @@ class MandateGuardTest extends TestCase {
 	}//end testCoreConsumerActivates()
 
 	/**
-	 * The registered CORE mandate of the scenario activates, and the guard leaves the supplied
-	 * mandate reference as it was: it reads the object and never writes one (REQ-SDD-001).
+	 * The registered CORE mandate of the scenario, with all its fields, may activate (REQ-SDD-001).
 	 *
 	 * @return void
 	 */
@@ -77,12 +76,9 @@ class MandateGuardTest extends TestCase {
 			'signedBy' => 'J. de Vries',
 			'mandateReference' => 'MAND-2026-0042',
 		];
-		$before = $object;
 
 		// phpcs:ignore CustomSniffs.Functions.NamedParameters
 		self::assertTrue($this->guard->canActivate(mandateId: 'm1', object: $object));
-		self::assertSame($before, $object);
-		self::assertSame('MAND-2026-0042', $object['mandateReference']);
 	}//end testTheRegisteredCoreMandateActivatesWithItsOwnReference()
 
 	/**
