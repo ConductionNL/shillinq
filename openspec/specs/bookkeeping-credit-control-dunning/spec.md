@@ -229,6 +229,8 @@ When a DunningPauseDispute is created for a disputed invoice:
 - **THEN** no further DunningRun stage-actions SHALL execute; no IncassoKostenBerekening
   rente-accrual SHALL occur; hardDeadlineEindigt SHALL be set to (today + 60 days).
 
+@e2e exclude covered in part by tests/Unit/Service/DunningRunServiceTest.php::testExecuteStageRefusesWhilePaused, ::testTickInvoiceSkipsWhilePaused and ::testPauseSetsSixtyDayHardDeadline (phpunit: no stage action runs and the tick does nothing while a pause is active, and the hard deadline is 60 days after the start); no test asserts that rente and incassokosten accrual stop during the pause
+
 #### Scenario: Dispute resolved with partial settlement, ladder resumes on remaining saldo
 
 - **GIVEN** the dispute from above, partial settlement agreed: €4.800 (original €8.400
@@ -238,6 +240,8 @@ When a DunningPauseDispute is created for a disputed invoice:
 - **THEN** DunningRun for that invoice MUST resume at stage 3 (not re-execute stage 1–2);
   IncassoKostenBerekening MUST recalculate on €4.800; rente SHALL resume accrual from
   pauzeEind forward.
+
+@e2e exclude covered in part by tests/Unit/Service/DunningRunServiceTest.php::testResumePauseFlipsLifecycleState and ::testResumePauseRecordsAPartialSettlement (phpunit: resolving a pause sets its end and the settled saldo is recorded in its details); no test asserts that the run resumes at stage 3, that the costs are recalculated on the new saldo or that rente accrues again from the end of the pause
 
 ### REQ-CCD-005: APTransaction lifecycle SHALL transition overdue → dunning-driven stages via scheduled-workflow
 
