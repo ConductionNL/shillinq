@@ -49,9 +49,13 @@ class HoursSeedHumaniqCommand extends Command {
 	/**
 	 * The `origin` every copy carries, to tell it from hours people booked.
 	 *
+	 * It must be one of humaniq's own origins: TimeEntryStampListener stamps any
+	 * other value to `manual`, and the rerun check below would then find nothing.
+	 * `sourceRef` (REF_PREFIX) is what tells a seeded copy from other migrations.
+	 *
 	 * @var string
 	 */
-	public const ORIGIN = 'shillinq-seed';
+	public const ORIGIN = 'migration';
 
 	/**
 	 * Prefix of the `sourceRef` that names the copied row.
@@ -219,10 +223,11 @@ class HoursSeedHumaniqCommand extends Command {
 		);
 		$refs = [];
 		foreach ($rows as $raw) {
-			$refs[(string)($this->rowPayload(row: $raw)['sourceRef'] ?? '')] = true;
+			$ref = (string)($this->rowPayload(row: $raw)['sourceRef'] ?? '');
+			if (str_starts_with($ref, self::REF_PREFIX) === true) {
+				$refs[$ref] = true;
+			}
 		}
-
-		unset($refs['']);
 
 		return $refs;
 	}//end seededRefs()

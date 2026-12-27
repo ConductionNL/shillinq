@@ -103,7 +103,14 @@ final class HoursSeedHumaniqCommandTest extends TestCase {
 					return array_slice($this->rows, (int)$config['offset'], (int)$config['limit']);
 				}
 
-				return array_slice($this->seeded, (int)$config['offset'], (int)$config['limit']);
+				$seeded = array_values(
+					array_filter(
+						$this->seeded,
+						static fn (array $row): bool => ($row['origin'] ?? '') === ($config['filters']['origin'] ?? null)
+					)
+				);
+
+				return array_slice($seeded, (int)$config['offset'], (int)$config['limit']);
 			}
 
 			/**
@@ -172,7 +179,7 @@ final class HoursSeedHumaniqCommandTest extends TestCase {
 		$this->assertSame('consultant-1', $this->saved[0]['employeeId']);
 		$this->assertSame(2.0, $this->saved[0]['hours']);
 		$this->assertSame('approved', $this->saved[0]['approvalState']);
-		$this->assertSame('shillinq-seed', $this->saved[0]['origin']);
+		$this->assertSame('migration', $this->saved[0]['origin']);
 		$this->assertSame('shillinq:UrenRegistratie:u-2', $this->saved[1]['sourceRef']);
 		$this->assertTrue($this->saved[0]['wbso']);
 		$this->assertStringContainsString('2 written', $tester->getDisplay());
@@ -186,7 +193,7 @@ final class HoursSeedHumaniqCommandTest extends TestCase {
 	public function testSecondRunWritesNothing(): void {
 		$tester = $this->tester(
 			[$this->row('u-1', 2.0), $this->row('u-2', 1.5)],
-			[['sourceRef' => 'shillinq:UrenRegistratie:u-1', 'origin' => 'shillinq-seed']]
+			[['sourceRef' => 'shillinq:UrenRegistratie:u-1', 'origin' => 'migration'], ['sourceRef' => 'legacy:u-2', 'origin' => 'migration']]
 		);
 
 		$this->assertSame(0, $tester->execute(['--apply' => true]));
