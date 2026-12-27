@@ -397,7 +397,7 @@ anonymous caller.
 - WHEN the dashboard loads
 - THEN one request to `/api/bbv-dashboard` returns all widget data
 
-<!-- @e2e exclude partly covered by tests/Unit/Controller/BbvProgrammeBudgetControllerTest.php::testUnfilteredRequestAnswersTheEnvelopeWithNoFilters and tests/Unit/Controller/BBVDashboardControllerTest.php::testServerDerivesAdministrationFromSession (phpunit) — one controller call answers with the whole envelope, for the administration the server derives from the session, and an anonymous caller is refused. Not asserted: that the route is `/api/bbv-dashboard` or that every widget reads only this one request -->
+<!-- @e2e exclude partly covered by tests/Unit/Controller/BbvProgrammeBudgetControllerTest.php::testUnfilteredRequestAnswersTheEnvelopeWithNoFilters and ::testAnonymousCallerIsRefused, and tests/Unit/Controller/BBVDashboardControllerTest.php::testServerDerivesAdministrationFromSession and ::testAnonymousIsRejected (phpunit) — one controller call answers with the whole envelope, for the administration the server derives from the session, and an anonymous caller is refused. Not asserted: that the route is `/api/bbv-dashboard` or that every widget reads only this one request -->
 
 ### Requirement: BBV queries and views SHALL be scoped to the active fiscal year
 
