@@ -14,6 +14,7 @@ import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import { spawnDialog } from '@nextcloud/vue/functions/dialog'
 import RelationsExportDialog from '../modals/RelationsExportDialog.vue'
+import { refusalText } from './refusalText.js'
 
 /**
  * The error text an endpoint answered with, or a fallback.
@@ -24,10 +25,7 @@ import RelationsExportDialog from '../modals/RelationsExportDialog.vue'
  * @spec openspec/specs/bookkeeping-reconciliation-reports/spec.md
  */
 function reason(error, fallback) {
-	return (
-		(error && error.response && error.response.data && (error.response.data.message || error.response.data.error))
-		|| fallback
-	)
+	return refusalText(error, fallback)
 }
 
 /**

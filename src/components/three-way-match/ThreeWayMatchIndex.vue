@@ -141,6 +141,7 @@
 import { CnDataTable } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
+import { refusalText } from '../../utils/refusalText.js'
 
 const REGISTER_SLUG = 'shillinq'
 
@@ -283,9 +284,7 @@ export default {
 				await this.prefetchInvoices()
 			} catch (e) {
 				this.error =
-					e?.response?.data?.message
-					|| e?.response?.data?.error
-					|| this.t('shillinq', 'Failed to load three-way matches')
+					refusalText(e, this.t('shillinq', 'Failed to load three-way matches'))
 			} finally {
 				this.loading = false
 			}
@@ -345,9 +344,7 @@ export default {
 				}
 			} catch (e) {
 				this.error =
-					e?.response?.data?.message
-					|| e?.response?.data?.error
-					|| this.t('shillinq', 'Re-evaluation failed')
+					refusalText(e, this.t('shillinq', 'Re-evaluation failed'))
 			} finally {
 				this.reevaluating = ''
 			}

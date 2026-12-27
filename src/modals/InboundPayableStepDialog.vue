@@ -77,6 +77,7 @@ import { emit } from '@nextcloud/event-bus'
 import { translate as t } from '@nextcloud/l10n'
 import { NcButton, NcTextField } from '@nextcloud/vue'
 import { stepBody, takePayableStep } from '../utils/inboundPayableApi.js'
+import { refusalText } from '../utils/refusalText.js'
 
 export default {
 	name: 'InboundPayableStepDialog',
@@ -226,9 +227,7 @@ export default {
 				this.$emit('close', payable)
 			} catch (error) {
 				this.error =
-					error?.response?.data?.message
-					|| error?.response?.data?.error
-					|| t('shillinq', 'The payout step could not be carried out.')
+					refusalText(error, t('shillinq', 'The payout step could not be carried out.'))
 			} finally {
 				this.submitting = false
 			}

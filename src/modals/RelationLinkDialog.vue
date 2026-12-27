@@ -100,6 +100,7 @@ import { emit } from '@nextcloud/event-bus'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import { NcButton, NcNoteCard, NcSelect } from '@nextcloud/vue'
+import { refusalText } from '../utils/refusalText.js'
 
 /**
  * The confirmed link of a both-sides relation, or null without a linked payee.
@@ -298,9 +299,7 @@ export default {
 				emit('cn:page:refresh', {})
 				this.$emit('close')
 			} catch (e) {
-				this.error =
-					(e.response && e.response.data && (e.response.data.message || e.response.data.error))
-					|| this.t('shillinq', 'The link could not be saved.')
+				this.error = refusalText(e, this.t('shillinq', 'The link could not be saved.'))
 			} finally {
 				this.busy = false
 			}

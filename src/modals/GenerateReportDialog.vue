@@ -340,6 +340,7 @@
 import axios from '@nextcloud/axios'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
+import { refusalText } from '../utils/refusalText.js'
 import { schedulePayload } from '../utils/reportSchedule.js'
 
 export default {
@@ -531,10 +532,7 @@ export default {
 			try {
 				await action()
 			} catch (e) {
-				// A refusal carries its sentence as message and a slug as error (REQ-003).
-				this.error = e?.response?.data?.message
-					|| e?.response?.data?.error
-					|| fallback()
+				this.error = refusalText(e, fallback())
 			} finally {
 				this.submitting = false
 			}
