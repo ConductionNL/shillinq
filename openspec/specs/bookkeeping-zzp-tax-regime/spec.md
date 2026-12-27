@@ -445,6 +445,8 @@ the qualifying hours reach 1,225), `qualifiesStarters`, `selfEmployedDeduction`
 - **WHEN** a `ZzpDeduction` for person P and year 2026 is saved
 - **THEN** it SHALL carry `personId` P, `year` 2026 and the three deduction amounts.
 
+@e2e exclude covered in part by tests/Unit/Scenario/ZzpDeductionScenariosTest.php::testADeductionRecordNamesPersonAndYear (phpunit): the ZzpDeduction schema requires personId, administrationId and year and declares the three deduction amounts. Saving a record for a given person is the register's own behaviour and is not driven here
+
 ### Requirement: REQ-ZZP-005 — Tax deduction amounts seed
 
 The app SHALL ship `lib/Settings/seeds/zzp-deduction-amounts-2026.json`, a versioned seed per tax
@@ -474,6 +476,8 @@ not computed in PHP.
 - **WHEN** `qualifiesStarters` is false
 - **THEN** `totalAllowableDeduction` SHALL be 4,750
 - **AND** with `qualifiesStarters` true it SHALL be 6,873.
+
+@e2e exclude covered by tests/Unit/Scenario/ZzpDeductionScenariosTest.php::testTheStartersDeductionCountsOnlyForAStarter (phpunit): the shipped totalAllowableDeduction expression, read from the register, gives 4,750 for a non-starter and 6,873 for a starter with the scenario's amounts, and it fails when the expression drops a term or its starter condition
 
 ### Requirement: REQ-ZZP-007 — IB-aangifteformulier export
 
@@ -505,3 +509,5 @@ and the total, and the index `IbAangifte` ("IB return", `/belastingen/ib-aangift
 - **WHEN** its detail page opens from ZZP-aftrek
 - **THEN** it SHALL show the zelfstandigenaftrek, the starter's deduction, the MKB profit exemption
   and the total deduction.
+
+@e2e exclude covered by tests/Unit/Scenario/ZzpDeductionScenariosTest.php::testTheDeductionDetailShowsEveryAmount (phpunit): the ZZP-aftrek index opens the ZzpAftrekDetail page, whose data widget includes the zelfstandigenaftrek, the starter's deduction, the MKB profit exemption and the total with a label each; it fails when one is left out. Rendering the page in a browser is not driven here
