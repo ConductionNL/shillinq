@@ -13291,7 +13291,14 @@ OC.L10N.register(
         "The size, taken over as it is into the SKU.": "De maat, ongewijzigd overgenomen in de SKU.",
         "Colour": "Kleur",
         "The colour the SKU template maps to a colour code.": "De kleur die het SKU-sjabloon vertaalt naar een kleurcode.",
-        "Manufacturer": "Fabrikant"
+        "Manufacturer": "Fabrikant",
+        "IFRS 16 Transition": "IFRS 16-overgang",
+        "Transition date": "Overgangsdatum",
+        "Transition method": "Overgangsmethode",
+        "Leases moved": "Overgezette leases",
+        "Total lease liability": "Totale leaseverplichting",
+        "Opening retained-earnings adjustment": "Correctie op de openingsstand van de overige reserves",
+        "Run transition": "Overgang uitvoeren"
     },
     "nplurals=2; plural=(n != 1);"
 )

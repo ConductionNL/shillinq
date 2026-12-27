@@ -74,6 +74,7 @@ final class ReportingAuthorizationTest extends TestCase {
 			'LeasePaymentSchedule' => ['LeasePaymentSchedule'],
 			'LeasePortfolioExemption' => ['LeasePortfolioExemption'],
 			'LeaseReassessmentEvent' => ['LeaseReassessmentEvent'],
+			'LeaseTransition' => ['LeaseTransition'],
 			'MaterieleVasteActiva' => ['MaterieleVasteActiva'],
 			'MilieuvoorzieningDetail' => ['MilieuvoorzieningDetail'],
 			'MinorityInterest' => ['MinorityInterest'],

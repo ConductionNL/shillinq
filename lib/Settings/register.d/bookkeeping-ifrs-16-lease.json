@@ -992,6 +992,187 @@
             "shillinq_controller"
           ]
         }
+      },
+      "LeaseTransition": {
+        "slug": "LeaseTransition",
+        "icon": "SwapHorizontal",
+        "version": "0.1.0",
+        "title": "Lease Transition",
+        "description": "Moves an administration's existing leases onto IFRS 16 on a transition date. The record names the method (modified or full retrospective) and the chosen practical expedients; running it computes every active lease's opening right-of-use asset and lease liability and, for full retrospective, the catch-up to opening retained earnings.",
+        "x-schema-org": "schema:Action",
+        "x-spec": "openspec/changes/lease-transition-wired/specs/bookkeeping-ifrs-rj-dual-gaap/spec.md",
+        "type": "object",
+        "required": [
+          "administrationId",
+          "transitionDate",
+          "method"
+        ],
+        "x-openregister-audit-trail": {
+          "enabled": true,
+          "description": "Every create, update and delete of a Lease Transition is written to OpenRegister's immutable audit trail with actor and timestamp."
+        },
+        "authorization": {
+          "create": [
+            "shillinq_controller",
+            "shillinq_bookkeeper"
+          ],
+          "read": [
+            "shillinq_controller",
+            "shillinq_bookkeeper",
+            "shillinq_auditor",
+            "shillinq_viewer"
+          ],
+          "update": [
+            "shillinq_controller",
+            "shillinq_bookkeeper"
+          ],
+          "delete": [
+            "shillinq_controller"
+          ]
+        },
+        "properties": {
+          "administrationId": {
+            "type": "string",
+            "title": "Administration",
+            "description": "The administration whose active leases move onto IFRS 16.",
+            "example": "adm-smb-1"
+          },
+          "transitionDate": {
+            "type": "string",
+            "format": "date",
+            "title": "Transition date",
+            "description": "The date of initial application of IFRS 16; the opening balances are measured on it.",
+            "example": "2026-01-01"
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "modified-retrospective",
+              "full-retrospective"
+            ],
+            "default": "modified-retrospective",
+            "title": "Transition method",
+            "description": "Modified retrospective sets each right-of-use asset equal to its liability; full retrospective posts the difference to opening retained earnings."
+          },
+          "practicalExpedients": {
+            "type": "object",
+            "title": "Practical expedients",
+            "description": "The transition expedients chosen (IFRS 16.C10), each true when elected.",
+            "properties": {
+              "single-discount-rate-by-class": {
+                "type": "boolean",
+                "default": false,
+                "title": "One discount rate per class of similar leases",
+                "description": "One discount rate per class of similar leases."
+              },
+              "short-term-exempt-at-transition": {
+                "type": "boolean",
+                "default": false,
+                "title": "Leave out leases ending within 12 months of the transition date",
+                "description": "Leave out leases ending within 12 months of the transition date."
+              },
+              "low-value-exempt-at-transition": {
+                "type": "boolean",
+                "default": false,
+                "title": "Leave out low-value leases",
+                "description": "Leave out low-value leases."
+              },
+              "hindsight-on-extension-options": {
+                "type": "boolean",
+                "default": false,
+                "title": "Use hindsight for extension and termination options",
+                "description": "Use hindsight for extension and termination options."
+              },
+              "exclude-initial-direct-costs": {
+                "type": "boolean",
+                "default": false,
+                "title": "Leave initial direct costs out of the right-of-use asset",
+                "description": "Leave initial direct costs out of the right-of-use asset."
+              },
+              "use-onerous-contracts-provision": {
+                "type": "boolean",
+                "default": false,
+                "title": "Use the onerous-contracts provision instead of an impairment review",
+                "description": "Use the onerous-contracts provision instead of an impairment review."
+              }
+            }
+          },
+          "leaseCount": {
+            "type": "integer",
+            "readOnly": true,
+            "title": "Leases moved",
+            "description": "How many active leases the transition recognised."
+          },
+          "totalRouAsset": {
+            "type": "number",
+            "readOnly": true,
+            "title": "Total right-of-use asset",
+            "description": "The opening right-of-use assets of all leases moved."
+          },
+          "totalLeaseLiability": {
+            "type": "number",
+            "readOnly": true,
+            "title": "Total lease liability",
+            "description": "The opening lease liabilities of all leases moved."
+          },
+          "openingRetainedEarningsAdjustment": {
+            "type": "number",
+            "readOnly": true,
+            "title": "Opening retained-earnings adjustment",
+            "description": "The catch-up posted to opening retained earnings; zero for modified retrospective."
+          },
+          "recognitions": {
+            "type": "array",
+            "readOnly": true,
+            "title": "Recognitions",
+            "description": "Each lease moved, with its opening balances.",
+            "items": {
+              "type": "object"
+            }
+          },
+          "disclosureNoteSeed": {
+            "type": "object",
+            "readOnly": true,
+            "title": "Disclosure note seed",
+            "description": "The method, date and expedients for the IFRS 16 transition disclosure."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "posted"
+            ],
+            "default": "draft",
+            "title": "Status",
+            "description": "Draft until the transition has run; posted after."
+          }
+        },
+        "x-openregister-lifecycle": {
+          "property": "status",
+          "initial": "draft",
+          "states": [
+            "draft",
+            "posted"
+          ],
+          "transitions": {
+            "run": {
+              "from": [
+                "draft"
+              ],
+              "to": "posted",
+              "trigger": "operator",
+              "label": "Run transition",
+              "description": "Compute the opening balances of the administration's active leases with the chosen method and expedients.",
+              "actions": [
+                {
+                  "trigger": "x-openregister-lifecycle-action",
+                  "action": "OCA\\Shillinq\\Lifecycle\\Action\\RunLeaseTransitionAction",
+                  "description": "Recognise every active lease on the transition date (RunLeaseTransitionAction)."
+                }
+              ]
+            }
+          }
+        }
       }
     },
     "objects": [

@@ -33,6 +33,13 @@
 					"icon": "ShieldCheckOutline",
 					"route": "LeaseExemptions",
 					"order": 40
+				},
+				{
+					"id": "LeaseTransitions",
+					"label": "IFRS 16 Transition",
+					"icon": "SwapHorizontal",
+					"route": "LeaseTransitions",
+					"order": 50
 				}
 			]
 		}
@@ -231,6 +238,25 @@
 					{ "key": "lowValueThreshold", "label": "Low-Value Lease", "sortable": true }
 				],
 				"defaultSort": [{"field": "policyEffectiveDate", "order": "asc"}]
+			}
+		},
+		{
+			"id": "LeaseTransitions",
+			"route": "/ifrs-16/transitions",
+			"type": "index",
+			"title": "IFRS 16 Transition",
+			"config": {
+				"register": "shillinq",
+				"schema": "LeaseTransition",
+				"columns": [
+					{ "key": "transitionDate", "label": "Transition date", "sortable": true },
+					{ "key": "method", "label": "Transition method", "sortable": true },
+					{ "key": "leaseCount", "label": "Leases moved", "sortable": true },
+					{ "key": "totalLeaseLiability", "label": "Total lease liability", "sortable": true },
+					{ "key": "openingRetainedEarningsAdjustment", "label": "Opening retained-earnings adjustment", "sortable": true },
+					{ "key": "status", "label": "Status", "sortable": true }
+				],
+				"defaultSort": [{"field": "transitionDate", "order": "desc"}]
 			}
 		}
 	]

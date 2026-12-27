@@ -215,6 +215,7 @@
 		"LeasePaymentSchedule",
 		"LeasePortfolioExemption",
 		"LeaseReassessmentEvent",
+		"LeaseTransition",
 		"LedgerGroup",
 		"LoonPeriode",
 		"LoonStrook",
