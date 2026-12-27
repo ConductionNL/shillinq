@@ -183,6 +183,8 @@ OpenRegister's audit-trail-immutable abstraction MUST handle this automatically;
 - **WHEN** the appointment is saved
 - **THEN** OR's audit trail MUST record a "created" event with `actor`, `timestamp`, `appointmentObject`, and `hash` chain
 
+@e2e exclude no shillinq test: the audit trail is OpenRegister's own abstraction and the app writes no audit code for appointments (the requirement says so), so the "created" event with its hash chain is asserted in OpenRegister, not here.
+
 ### REQ-BCA-008: Appointment creation via REST API MUST validate request payload
 
 The `POST /ocs/v2.php/apps/bookings/api/v1/appointments` endpoint MUST:
@@ -197,11 +199,15 @@ The `POST /ocs/v2.php/apps/bookings/api/v1/appointments` endpoint MUST:
 - **WHEN** calling `POST /ocs/v2.php/apps/bookings/api/v1/appointments` with Content-Type: application/json
 - **THEN** the response MUST be 201 Created with the appointment object
 
+@e2e exclude no test and no route: appinfo/routes.php declares no `POST /api/v1/appointments`, only the widget route `POST /api/widget/appointments` (WidgetApiControllerTest covers that one). The 201 answer with the full appointment object for this endpoint is not built, so there is nothing to assert.
+
 #### Scenario: Invalid payload returns 400
 
 - **GIVEN** a JSON payload missing `endTime`
 - **WHEN** calling the POST endpoint
 - **THEN** the response MUST be 400 Bad Request with an error message naming the missing field
+
+@e2e exclude no test and no route: there is no `POST /api/v1/appointments` to send the payload to. The widget route has its own 400 answers (WidgetApiController builds a Bad Request response), but they belong to the widget payload, not to this endpoint.
 
 ### REQ-BCA-009: Admin appointment creation UI MUST provide confirmation feedback
 
