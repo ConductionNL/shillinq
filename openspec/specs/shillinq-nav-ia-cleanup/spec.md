@@ -20,6 +20,8 @@ memoriaalboeking) MUST remain two separate menu entries / pages — they are
 NOT merged.
 
 #### Scenario: Menu shows the disambiguated label
+@e2e exclude the label and the page binding are read from the manifest; proven by tests/vitest/navIaCleanup.spec.js (labels the JournalEntry entry Manual Journals, beside General Ledger) (vitest)
+
 - **Given** a user opens the shillinq Bookkeeping menu group
 - **When** the navigation renders
 - **Then** the entry bound to schema `JournalEntry` reads "Manual Journals"
@@ -27,6 +29,8 @@ NOT merged.
   "General Ledger" (schema `GLTransaction`)
 
 #### Scenario: Route, id and schema are unchanged
+@e2e exclude the id, route and schema are read from the manifest; proven by tests/vitest/navIaCleanup.spec.js (keeps the Journals id, route and schema, and only the label changed) (vitest)
+
 - **Given** the relabel has been applied
 - **When** the navigation and page registry are inspected
 - **Then** the menu id is still `Journals`, the route is still `Journals`, and
@@ -71,6 +75,8 @@ analytical management-accounting register, already removed by
 @e2e nav-six-clusters::preset-deep-links-resolve
 
 #### Scenario: CostProjects is untouched
+@e2e exclude the absence of a page is read from the manifest; proven by tests/vitest/navIaCleanup.spec.js (keeps Utilisatie as its own page and leaves CostProjects retired) (vitest)
+
 - **GIVEN** the restructured manifest
 - **WHEN** the Bookkeeping cluster renders
 - **THEN** the `CostProjects` leaf (schema `CostProject`) is still absent
@@ -120,6 +126,8 @@ registered twice or under two index leaves — the same defect class as
 shillinq's earlier duplicate-route-name 404.
 
 #### Scenario: No duplicate detail-route registration
+@e2e exclude route registration is read from the manifest; proven by tests/vitest/navIaCleanup.spec.js (registers each Purchasing detail route once, under its own index leaf) (vitest)
+
 - **Given** the manifest page registry
 - **When** the `PurchaseOrderDetail` and `GoodsReceiptDetail` page definitions
   are inspected
