@@ -137,6 +137,7 @@ authorised for the `PaymentRun`'s administration). Uses
 `OCP\AppFramework\Controller` + `IInitialState`-driven frontend per ADR-004.
 
 #### Scenario: Operator exports from the detail page
+@e2e exclude the page action is manifest configuration, so the export call and its route are asserted without a browser; covered by vitest tests/vitest/paymentRunExportToBank.spec.js (posts to the run's export route the server declares, offered only while approved, shows the exported state and file reference).
 
 - **GIVEN** an operator viewing an approved `PaymentRun` detail page
 - **WHEN** they click "Export to bank"
