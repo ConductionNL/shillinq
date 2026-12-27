@@ -56,16 +56,19 @@ records their domain services write and read; no step deletes or retires them.
   and remains the record its services use.
 
 #### Scenario: a subsidie is an Order of type subsidie
+@e2e exclude data-model rule (no browser surface): covered by phpunit tests/Unit/Settings/OrderPrimitiveSchemaTest.php::testASubsidyOrderCarriesTheSchemeTheDecisionAndTheFiveStateAmounts, which fails when the field group loses a field named here.
 - **WHEN** a grant is recorded
 - **THEN** it is an `Order` with `orderType = subsidy` carrying the scheme
   (`schemeName`, `schemeArticle`), the decision (`decisionUri`) and the five
   state-amounts on its `subsidy` field group.
 
 #### Scenario: a purchase order is an Order of type purchase
+@e2e exclude data-model rule (no browser surface): covered by phpunit tests/Unit/Settings/OrderPrimitiveSchemaTest.php::testAPurchaseOrderCarriesTheSupplierAndTheAmountFields, which fails when the field group loses a field named here.
 - **WHEN** a PO is raised
 - **THEN** it is an `Order` with `orderType = purchase` carrying supplier + 3-way fields.
 
 #### Scenario: a DBA engagement is an Order of type engagement
+@e2e exclude data-model rule (no browser surface): covered by phpunit tests/Unit/Settings/OrderPrimitiveSchemaTest.php::testAnEngagementOrderCarriesTheModelAgreementAndTheRiskLevel, which fails when the field group loses a field named here.
 - **WHEN** a ZZP engagement (DBAOpdracht) is recorded
 - **THEN** it is an `Order` with `orderType = engagement` carrying the
   model agreement reference (`modelAgreementId`), risk level (`riskLevel`) and
