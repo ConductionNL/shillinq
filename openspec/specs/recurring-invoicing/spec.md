@@ -135,9 +135,11 @@ catch-up after downtime MUST be bounded and explicit.
   period MUST be a no-op.
 - After missed runs (downtime, job backlog): `draft-for-review` profiles
   MUST generate all missed periods as drafts; `auto-issue` profiles MUST
-  auto-generate at most ONE missed period and surface older missed periods
-  on the profile detail for explicit per-period manual generation — never
-  silently mass-issue.
+  auto-generate at most ONE missed period (the newest) and hold the older
+  missed periods in the profile's `heldPeriods` list (period, start, end, held
+  at), surfaced on the profile detail for the operator to issue or skip each —
+  never silently mass-issue. Later runs do not issue held periods, and
+  `nextRunDate` moves past the newest period.
 
 #### Scenario: Double-fired job generates nothing twice
 
@@ -148,7 +150,7 @@ catch-up after downtime MUST be bounded and explicit.
 @e2e exclude covered by tests/Unit/Service/RecurringInvoiceGeneratorTest.php::testRegenerationIsIdempotent (phpunit)
 
 #### Scenario: Auto-issue catch-up is bounded
-@e2e exclude bounded catch-up is scheduled backend behaviour verified at unit/integration level
+@e2e exclude covered by tests/Unit/Service/MissedPeriodHoldTest.php::testOneMissedPeriodIsIssuedAndTheOlderTwoAreHeld (phpunit); the held list on the profile detail is a separate task of shillinq#4474
 
 - **GIVEN** an active auto-issue monthly profile and three missed periods after an outage
 - **WHEN** the next scheduled run executes

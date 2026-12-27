@@ -162,6 +162,21 @@
             "nullable": true,
             "title": "Last Billing Period"
           },
+          "heldPeriods": {
+            "type": "array",
+            "description": "Missed billing periods an auto-issue run held instead of issuing, oldest first. The operator issues or skips each; issuing one creates the invoice for that period, and either removes it from the list.",
+            "nullable": true,
+            "items": {
+              "type": "object",
+              "properties": {
+                "billingPeriod": {"type": "string", "description": "The held period key (YYYY-MM)."},
+                "periodStart": {"type": "string", "format": "date", "description": "First day of the held period."},
+                "periodEnd": {"type": "string", "format": "date", "description": "Last day of the held period."},
+                "heldAt": {"type": "string", "format": "date", "description": "The day the run held it."}
+              }
+            },
+            "title": "Held Periods"
+          },
           "remainingOccurrences": {
             "type": "integer",
             "description": "When endCondition.occurrenceCount is set, the count still to generate. Decremented per generated period.",

@@ -351,8 +351,8 @@ class RecurringInvoiceGenerator implements RecurringInvoiceGeneratorInterface {
 	 * x-openregister-scheduled-workflows handler. Selects all active,
 	 * due profiles and generates each (REQ-RIN-002).
 	 *
-	 * Auto-issue profiles catch up at most ONE missed period per run; older
-	 * missed periods are surfaced for manual generation. draft-for-review
+	 * Auto-issue profiles issue the newest missed period; older missed periods
+	 * are held on the profile (`heldPeriods`) for the operator to issue or skip. draft-for-review
 	 * profiles catch up all missed periods as drafts (handled by repeated
 	 * daily runs — each run advances exactly one period) (REQ-RIN-004).
 	 *
@@ -374,7 +374,7 @@ class RecurringInvoiceGenerator implements RecurringInvoiceGeneratorInterface {
 			}
 
 			try {
-				$results[] = $this->generateForProfile(profile: $profile);
+				$results[] = $this->generateForProfile(profile: MissedPeriodHold::apply(profile: $profile, today: $today));
 			} catch (\Throwable $e) {
 				$this->logger->error(
 					'RecurringInvoiceGenerator: scheduled run failed for a profile',
