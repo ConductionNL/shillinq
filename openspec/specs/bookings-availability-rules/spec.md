@@ -157,6 +157,8 @@ The `BookingConstraint` register MUST be declared in `lib/Settings/register.d/bo
 - **THEN** the constraint is persisted with `status = active`
 - **AND** the detail view of `rule-001` shows the constraint in its constraints section
 
+@e2e exclude covered by tests/Unit/Scenario/BookingConstraintScenariosTest.php::testAStandardConstraintIsValidAndActiveByDefault (phpunit)
+
 #### Scenario: Reject constraint with negative buffer
 
 - **GIVEN** an attempt to create a `BookingConstraint` with `preBufferMinutes = -5`
@@ -171,12 +173,16 @@ The `BookingConstraint` register MUST be declared in `lib/Settings/register.d/bo
 - **WHEN** the create request is submitted
 - **THEN** OpenRegister rejects the request with a `400 Bad Request` referencing the `maxAdvanceNoticeDays >= minAdvanceNoticeDays` cross-field constraint
 
+@e2e exclude covered by tests/Unit/Scenario/BookingConstraintScenariosTest.php::testAMaximumBelowTheMinimumIsRefusedByTheDeclaredValidator (phpunit)
+
 #### Scenario: Operator schedules a vacation blackout
 
 - **GIVEN** an existing `BookingConstraint` for `rule-001`
 - **WHEN** the operator updates `blackoutDates` to include `{startDate: "2026-07-15", endDate: "2026-07-29", reason: "Zomervakantie"}`
 - **THEN** the constraint is updated and the detail view lists the blackout span
 - **AND** the audit trail records the change
+
+@e2e exclude covered by tests/Unit/Scenario/BookingConstraintScenariosTest.php::testAVacationBlackoutIsAcceptedOnAConstraint (phpunit)
 
 ---
 
