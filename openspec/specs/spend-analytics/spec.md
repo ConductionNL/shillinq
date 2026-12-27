@@ -169,7 +169,7 @@ capability it does not have.
 - **GIVEN** `agedPayablesDetail` / `agedPayablesSummary` in `bookkeeping-accounts-payable-core.json` declaring a multi-field `groupBy`
 - **WHEN** their declaration is read
 - **THEN** each SHALL state that the multi-field groupBy is inert engine-side and blocked on openregister#432
-- @e2e exclude Declaration-hygiene / orphaned-capability discipline; verified by inspection of the register fragment, no browser flow.
+- @e2e exclude Declaration-hygiene / orphaned-capability discipline; covered by tests/Unit/Settings/AgedPayablesBlockedAggregationsTest.php::testNamedAggregationsAreDocumentedAsBlocked (phpunit), no browser flow.
 
 ### Requirement: REQ-SPA-006 — The spend views SHALL have a frontend consumer, reachable without spending a top-level menu slot
 
