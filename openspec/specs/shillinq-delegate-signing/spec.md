@@ -81,6 +81,7 @@ integration exception path; it owns no signing engine, PKI material, or local tr
 @e2e exclude backend integration: the IEventDispatcher dispatch + SigningConcludedEvent consumption are server-side, asserted via unit, not UI
 
 #### Scenario: A finance document signature is dispatched to docudesk via IEventDispatcher and fails closed when docudesk is absent
+@e2e exclude covered by tests/Unit/Service/Signing/SigningDelegationServiceTest.php::testRequestSignatureWritesStatusRequestedOnHandled and ::testRequestSignatureFailsClosedWhenNotHandled, and tests/Unit/Service/Signing/SigningFailsClosedTest.php::testASignatureRequestWithoutFilinqThrows (phpunit: a handled event sets signingRequestRef and signingStatus requested, an unhandled one or a missing app throws and dispatches nothing)
 
 - **GIVEN** a finance document (`ACMReport` / jaarrekening / management letter) in shillinq that requires a signature
 - **WHEN** an operator requests the signature
@@ -95,6 +96,7 @@ integration exception path; it owns no signing engine, PKI material, or local tr
 @e2e exclude covered by tests/Unit/Listener/ACMReportSignTransitionListenerTest.php::testSignTransitionCallsRequestSignatureAndPersists, ::testNonSignActionIsIgnored, ::testNonAcmReportSchemaIsIgnored, ::testAlreadyRequestedStatusSkipsDuplicateRequest (phpunit)
 
 #### Scenario: The concluded signing outcome is consumed by a listener and drives the local GL consequence
+@e2e exclude covered by tests/Unit/Service/Signing/SigningDelegationServiceTest.php::testOnSigningCallbackSignedWritesFieldsAndFiresConsequence and ::testOnSigningCallbackIsIdempotent, and tests/Unit/AppInfo/SigningDelegationRegistrationTest.php::testEachListenerIsBoundToItsOwnEvent (phpunit: a signed outcome writes the fields and fires the consequence once, a repeat is a no-op, the listener is registered)
 
 - **GIVEN** a finance object with `signingStatus = requested` and a stored `signingRequestRef`
 - **WHEN** docudesk dispatches `OCA\DocuDesk\Event\SigningConcludedEvent` with `getSourceApp() === 'shillinq'` and `getStatus() === 'signed'`
@@ -122,6 +124,7 @@ authority. The mirror fields are written **only** by the decidesk `DecisionConcl
 listener (REQ-SIGN-005).
 
 #### Scenario: Board adoption of the annual accounts is a decidesk Decision
+@e2e exclude covered by tests/Unit/Service/Signing/SignoffDecisionServiceTest.php::testRequestSignoffWritesOutcomePending (phpunit: requesting sign-off stores the decision reference and sets decisionOutcome pending)
 
 - **GIVEN** an `AnnualReport` in `in-review` (or `opgemaakt`) awaiting adoption by the AV
 - **WHEN** adoption is requested
@@ -172,6 +175,7 @@ deprecated / `x-delegated-to: docudesk` and retained only for legacy provenance
 (REQ-SIGN-009).
 
 #### Scenario: No local PKI signature is produced
+@e2e exclude covered by tests/Unit/Service/Signing/NoLocalSigningEngineGuardTest.php::testAcmReportGeneratorHasNoSignMethod (phpunit: AcmReportGenerator has no sign method)
 
 - **GIVEN** the shillinq codebase
 - **WHEN** searched for `AcmReportGenerator::sign` and any PKI/certificate signing code path
@@ -212,6 +216,7 @@ REQ-SIGN-001 (also `IEventDispatcher`-based); it is not restated here.
 @e2e exclude backend integration: the IEventDispatcher dispatch + DecisionConcludedEvent consumption are server-side, asserted via unit, not UI
 
 #### Scenario: Sign-off decisions are dispatched to decidesk via IEventDispatcher and fail closed when decidesk is absent
+@e2e exclude covered by tests/Unit/Service/Signing/SignoffDecisionServiceTest.php::testRequestSignoffFailsClosedWhenNotHandled and tests/Unit/Service/Signing/SigningFailsClosedTest.php::testASignoffRequestWithoutDecidiqThrows (phpunit: an unhandled decision request or a missing app throws and never auto-approves)
 
 - **GIVEN** a finance object (`ACMReport` / `ActuarialValuation` / `AnnualReport`) awaiting governance sign-off
 - **WHEN** an operator requests the sign-off
@@ -226,6 +231,7 @@ REQ-SIGN-001 (also `IEventDispatcher`-based); it is not restated here.
 @e2e exclude covered by tests/Unit/Listener/AnnualReportSignoffRequestListenerTest.php::testOpgemaaktTransitionCallsRequestSignoffAndPersists, ::testExistingDecisionOutcomeSkipsDuplicateRequest (phpunit)
 
 #### Scenario: The concluded decision outcome is consumed by a listener and drives the local GL consequence
+@e2e exclude covered by tests/Unit/Service/Signing/SignoffDecisionServiceTest.php::testOnDecisionCallbackApprovedWritesFieldsAndFiresConsequence and ::testOnDecisionCallbackIsIdempotent (phpunit: an approved outcome writes the fields and fires the consequence once, a repeat is a no-op)
 
 - **GIVEN** a finance object with `decisionOutcome = pending` and a stored `decisionRef`
 - **WHEN** decidesk dispatches `OCA\Decidesk\Event\DecisionConcludedEvent` with `getSourceApp() === 'shillinq'` and `getStatus() === 'approved'`
@@ -251,6 +257,7 @@ the consequence MUST still fire:
 - `ActuarialValuation` `decisionOutcome == approved` → the IAS19 actuarial posting runs.
 
 #### Scenario: The GL posting still fires when adoption completes
+@e2e exclude covered by tests/Unit/Service/Signing/SignoffDecisionServiceTest.php::testOnDecisionCallbackApprovedWritesFieldsAndFiresConsequence (phpunit: the consequence callback runs when the decision is approved and not when it is rejected, see ::testOnDecisionCallbackRejectedDoesNotFireConsequence)
 
 - **GIVEN** an `AnnualReport` whose adoption `decisionOutcome` transitions to `approved` via the decidesk callback
 - **WHEN** shillinq consumes the outcome
