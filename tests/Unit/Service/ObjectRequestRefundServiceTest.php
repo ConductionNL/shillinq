@@ -291,6 +291,7 @@ final class ObjectRequestRefundServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-receivables-object-request-refund-and-credit/specs/object-payment-requests/spec.md (REQ-ORC-002)
+	 * @spec openspec/specs/object-payment-refunds-and-credit/spec.md#scenario-a-treasurer-pays-milas-refund
 	 */
 	public function testMarkPaidMovesToRefunded(): void {
 		$refunds = $this->refundRequested();
