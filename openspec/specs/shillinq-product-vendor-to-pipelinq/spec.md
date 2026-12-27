@@ -168,14 +168,16 @@ AP (`bookkeeping-accounts-payable-core`), purchase orders / goods receipts and 3
 `Payee`) and products through `productId`. No AP or matching capability is
 removed by this change.
 
-#### Scenario: 3-way-match across rewired references
+#### Scenario: The 3-way match pairs lines on the product code, then the line number
 
-- **GIVEN** a purchase order, goods receipt and supplier invoice for vendor
-  `uid-acme` and product `prod-abc`
-- **WHEN** the 3-way-match runs
-- **THEN** it MUST match on `contactsUid = uid-acme` + `productId = prod-abc`
-  (using the transitional `productSku` alias only as a fallback) and post the
-  AP entry against the `VendorFinancialProfile`
+The engine matches per invoice line, not on a vendor key: it pairs the line with a purchase order
+line by product code, falls back to the line number when a code is absent, and finds the goods
+receipt line through the purchase order line.
+
+- **GIVEN** a purchase order, goods receipt and supplier invoice whose lines carry the same product code
+- **WHEN** the 3-way match runs
+- **THEN** each invoice line MUST be paired with the purchase order line of its product code (the line number only when a code is absent) and with that line's receipt, and an exact match MUST be approved
+@e2e exclude covered by tests/Unit/Service/ThreeWayMatchingEngineTest.php::testMatchLineItemsPairsOnProductCodeThenLineNumber and ::testEvaluateMatchAutoApprovesExactMatch (phpunit). The AP entry is posted against the `Payee`, not a `VendorFinancialProfile`; the payee reference on the invoice is not matched here.
 
 ### Requirement: REQ-SPVP-008 — The system SHALL resolve product and supplier master data via the ADR-019 integration registry with a safe offline fallback
 
