@@ -589,6 +589,8 @@ handed over for manual action or skipped.
 
 #### Scenario: The first reminder goes out without anyone acting
 
+@e2e exclude The daily job has no screen to drive. `DunningTickRunnerTest::testTheFirstReminderGoesOutWithoutAnyoneActing` (phpunit) runs the pass for the administration with dunning on and sees the invoice marked overdue and one stage 1 run, delivered by email to the customer. The Dunning runs page listing it is not driven there.
+
 - GIVEN dunning enabled for Adviesbureau Kade B.V. with ladder Standaard, and invoice 2026-0412 of Bakkerij De Korenaar B.V. due on 2026-10-15 and unpaid
 - WHEN the daily job runs on 2026-10-22
 - THEN the invoice shows state overdue
@@ -681,6 +683,8 @@ run would send, computed by the same selection as the job without writing
 anything. Enabling dunning for an administration SHALL show this list first.
 
 #### Scenario: A bookkeeper checks before switching dunning on
+
+@e2e exclude `DunningTickRunnerTest::testTheNextRunPreviewListsWhatTheJobWouldSendAndWritesNothing` (phpunit) lists what the next pass would send and writes no run. The Next run panel itself and the count of twelve rows are not driven there.
 
 - GIVEN dunning still disabled for Adviesbureau Kade B.V. and twelve overdue invoices
 - WHEN the bookkeeper opens the Next run panel on the Dunning runs page
