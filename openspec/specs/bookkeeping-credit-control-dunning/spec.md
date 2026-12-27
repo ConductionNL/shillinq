@@ -170,12 +170,16 @@ collection service (`btwVerrekenbaar = false`) and declares this, the fee is inc
 - **THEN** rente MUST be (€8.400 × 0.1015 × 22/365) = €51.39; tarief MUST be 0.1015;
   type MUST be HANDELSRENTE_B2B_6_119A_BW.
 
+@e2e exclude covered by tests/Unit/Scenario/BookkeepingCreditControlDunningScenariosTest.php::testB2bHandelsrenteIsTenPointOneFivePercentIn2026 (phpunit)
+
 #### Scenario: B2C rente calculated per art. 6:119 BW (4% per 1-1-2026)
 
 - **GIVEN** invoice €820, partyType=B2C, calculated over 31 days in 2026
 - **WHEN** wettelijkeRente is calculated with no override
 - **THEN** rente MUST be (€820 × 0.04 × 31/365) = €2.79; tarief MUST be 0.04;
   type MUST be WETTELIJKE_RENTE_B2C_6_119_BW.
+
+@e2e exclude covered by tests/Unit/Scenario/BookkeepingCreditControlDunningScenariosTest.php::testB2cRenteIsFourPercentIn2026 (phpunit)
 
 #### Scenario: B2C incassokostenstaffel NOT calculated before day 44
 @e2e exclude covered by tests/Unit/Scenario/BookkeepingCreditControlDunningScenariosTest.php::testB2cIncassokostenstaffelIsBlockedBeforeDayFortyFour (phpunit)
@@ -191,7 +195,10 @@ collection service (`btwVerrekenbaar = false`) and declares this, the fee is inc
   partial payment €3.000 received on day 50
 - **WHEN** partial-payment is booked and IncassoKostenBerekening is recalculated
 - **THEN** new calculation MUST be for remaining saldo €5.400: 15% × €2.500 (€375)
-  + 10% × €2.900 (€290) = €665 (lower than original €795).
+  + 10% × €2.500 (€250) + 5% × €400 (€20) = €645 (lower than original €795). The earlier text said
+  10% × €2.900 = €665, which does not follow the statutory slabs the original €795 uses.
+
+@e2e exclude covered by tests/Unit/Scenario/BookkeepingCreditControlDunningScenariosTest.php::testPartialPaymentRecalculatesTheStaffelOnTheRemainingSaldo (phpunit)
 
 ### REQ-CCD-004: DunningPauseDispute register SHALL pause dunning with audit-trail when invoice is disputed
 
