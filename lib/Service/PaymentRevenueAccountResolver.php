@@ -34,6 +34,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Service;
 
+use InvalidArgumentException;
 use OCA\Shillinq\Kernel\Exception\SettingsRefusedException;
 use OCP\IAppConfig;
 
