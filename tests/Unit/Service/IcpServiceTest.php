@@ -305,8 +305,25 @@ final class IcpServiceTest extends TestCase {
 
 		self::assertTrue($decision['breached']);
 		self::assertSame(50100.0, $decision['goodsCumulative']);
+		self::assertSame('monthly', $decision['switch']['switchTo']);
+		self::assertSame('2026-03-28', $decision['switch']['triggerDate']);
+		self::assertSame('2026-04-01', $decision['switch']['effectiveDate']);
 
 	}//end testPeriodicityCheckDetectsBreach()
+
+	/**
+	 * A quarter under the threshold stores no switch (REQ-ICP-002).
+	 *
+	 * @return void
+	 */
+	public function testPeriodicityCheckUnderTheThresholdHasNoSwitch(): void {
+		$service = $this->buildService([$this->supply('adm-1', '2026-01-15', 'BE0123456789', 'L', 49800.0)], []);
+		$decision = $service->periodicityCheck(administrationId: 'adm-1', quarter: '2026-Q1');
+
+		self::assertFalse($decision['breached']);
+		self::assertNull($decision['switch']);
+
+	}//end testPeriodicityCheckUnderTheThresholdHasNoSwitch()
 
 	/**
 	 * Reconciliation matches against a VatReturn's rubriek 3b proxy (REQ-ICP-004).

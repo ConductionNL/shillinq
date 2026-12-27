@@ -60,7 +60,8 @@ interface IcpServiceInterface {
 	 * @param string $administrationId Administration scope.
 	 * @param string $quarter Calendar quarter (YYYY-Qn).
 	 *
-	 * @return array{quarter:string,breached:bool,goodsCumulative:float}
+	 * @return array{quarter:string,breached:bool,goodsCumulative:float,switch:array<string,mixed>|null} The switch in force after
+	 *                                                                                                  the check, null while quarterly.
 	 *
 	 * @spec openspec/specs/bookkeeping-icp-opgaaf/spec.md
 	 */

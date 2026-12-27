@@ -38,6 +38,7 @@ namespace OCA\Shillinq\Service;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\IcpServiceInterface;
 use OCA\Shillinq\Service\Icp\IcpInvoiceSupplies;
+use OCA\Shillinq\Service\Icp\IcpPeriodicity;
 use OCA\Shillinq\Service\Jurisdiction\AdministrationJurisdiction;
 use OCA\Shillinq\Service\Jurisdiction\JurisdictionRefusedException;
 use OCA\Shillinq\Support\RegisterSlug;
@@ -111,7 +112,8 @@ class IcpService implements IcpServiceInterface {
 	 * @param string $administrationId Administration scope.
 	 * @param string $quarter Calendar quarter (YYYY-Qn).
 	 *
-	 * @return array{quarter:string,breached:bool,goodsCumulative:float}
+	 * @return array{quarter:string,breached:bool,goodsCumulative:float,switch:array<string,mixed>|null} The switch in force after
+	 *                                                                                                  the check, null while quarterly.
 	 *
 	 * @spec openspec/specs/bookkeeping-icp-opgaaf/spec.md
 	 */
@@ -123,6 +125,7 @@ class IcpService implements IcpServiceInterface {
 			'quarter' => $quarter,
 			'breached' => $decision['breached'],
 			'goodsCumulative' => $decision['goodsCumulative'],
+			'switch' => $this->periodicity()->recordBreach(administrationId: $administrationId, quarter: $quarter, quarterSupplies: $supplies),
 		];
 
 	}//end periodicityCheck()
@@ -528,6 +531,15 @@ class IcpService implements IcpServiceInterface {
 
 		return $labels;
 	}//end periodLabels()
+
+	/**
+	 * The periodicity switches of this register (REQ-ICP-002).
+	 *
+	 * @return IcpPeriodicity
+	 */
+	private function periodicity(): IcpPeriodicity {
+		return new IcpPeriodicity(objectService: $this->objectService, register: $this->register(), calculator: $this->calculator);
+	}//end periodicity()
 
 	/**
 	 * The administration jurisdiction lookup.
