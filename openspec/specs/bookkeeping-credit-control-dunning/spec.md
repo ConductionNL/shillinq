@@ -41,6 +41,7 @@ verzuim-marker for B2B). Per-klant `KlantLadderOverride` allows Aangepaste escal
 @e2e exclude covered by tests/Unit/Scenario/NoParallelStorageScenariosTest.php::testTheAppOwnsNoDatabaseLayerForAnyDomain (phpunit)
 
 #### Scenario: Overheid klant gets extended-term ladder via override
+@e2e exclude covered in part by tests/Unit/Service/DunningRunServiceTest.php::testResolveLadderUsesActiveOverride and ::testTheLadderComesFromTheCustomerThenTheAdministration (phpunit: an active customer override replaces the base ladder). Not covered: the 0/30/60/90 day stages and the recorded reden for a GOVERNMENT party.
 
 - **GIVEN** klant Gemeente Amsterdam with `partyType: GOVERNMENT`
 - **WHEN** dunning is configured for this klant
@@ -87,6 +88,7 @@ Schema.org annotation: `schema:Event`.
   postageStatus with barcode + deliveredAt.
 
 #### Scenario: Dunning-run is immutable post-execution
+@e2e exclude covered in part by tests/Unit/Lifecycle/DunningGuardTest.php::testExecutedRunIsImmutable (phpunit: the guard refuses to execute a run whose state is executed). Not covered: the "Executed DunningRun cannot be amended (immutable)" message and an amend of renderedSubject or renderedBody.
 
 - **GIVEN** a DunningRun with deliveryStatus=DELIVERED
 - **WHEN** an operator attempts to amend renderedSubject or renderedBody
@@ -269,6 +271,7 @@ not via app-local `*Job` PHP class (per ADR-031).
 - **THEN** APTransaction state MUST transition from `issued` to `overdue` automatically.
 
 #### Scenario: Stage 1 dunning-run fires on day 0 post-overdue
+@e2e exclude covered in part by tests/Unit/Service/DunningRunServiceTest.php::testTickInvoiceEmitsRunForApplicableStage (phpunit: the tick emits a stage 1 run on the EMAIL channel for an overdue invoice). Not covered: the OpenRegister scheduled workflow itself, delivery status DELIVERED or BOUNCED, and the invoice staying overdue.
 
 - **GIVEN** invoice transitioned to `overdue` on 2026-05-21
 - **WHEN** the OR scheduled-workflow ticks on the same day
@@ -285,6 +288,7 @@ For B2C invoices, stage 3 (aanmaning) MUST include wettelijke 14-dagen-brief tex
 (Exact wording per RJ Guidance + Wet Incassokosten art. 6:96 lid 6 BW.)
 
 #### Scenario: B2C stage 3 dunning-run contains 14-dagen-brief
+@e2e exclude covered in part by tests/Unit/Lifecycle/DunningGuardTest.php::testB2cStageThreeRunWithoutFourteenDayLetterBlocked and ::testB2cStageThreeRunWithFourteenDayLetterAllowed and ::testB2bStageThreeRunNeedsNoFourteenDayLetter (phpunit: a B2C stage 3 run needs the 14-dagen letter, a B2B run does not) and tests/Unit/Service/DunningRunServiceTest.php::testSendRegisteredLetterCapturesPostNLTrackingOnRun (phpunit: a registered letter's tracking is kept on the run). Not covered: the verbatim 14-dagen text in renderedBody.
 
 - **GIVEN** invoice partyType=B2C entering stage 3 on day 30
 - **WHEN** DunningRun executes
@@ -408,6 +412,7 @@ Upon operator action "Afschrijven oninbaar":
 4. Queue BTW-teruggaaf preparation for eerstvolgende BTW-aangifte (per `bookkeeping-btw-aangifte`).
 
 #### Scenario: Write-off creates GL posting + BTW-teruggaaf prep
+@e2e exclude covered in part by tests/Unit/Service/DunningRunServiceTest.php::testWriteOffPersistsRecord and ::testWriteOffMaterialisesBalancedGlPosting and ::testWriteOffQueuesArt29ObCorrectionVatLine (phpunit: the write-off record is saved, the GL posting balances with the VAT included, and a CORRECTION_ART_29_OB line is queued on the return). The tests use their own invoice amounts, not the EUR 4,200 of the scenario
 
 - **GIVEN** invoice €4.200 (incl. €882 VAT) declared uncollectible, linked to faillissement
   vonnis 2026-04-12
@@ -617,6 +622,7 @@ least the difference between the two thresholds has passed since the previous
 stage was sent. A stage MUST NOT be sent twice for the same invoice.
 
 #### Scenario: A long-overdue invoice starts at the friendly reminder
+@e2e exclude covered by tests/Unit/Service/DunningRunServiceTest.php::testALongOverdueInvoiceStartsAtTheFriendlyReminder (phpunit)
 
 - GIVEN an invoice 120 days overdue that never received a reminder, when dunning is first enabled
 - WHEN the job runs
@@ -646,6 +652,7 @@ administration's default ladder, and SHALL apply the customer's active
 skipped and counted in the job report.
 
 #### Scenario: A municipality gets a gentler schedule
+@e2e exclude covered in part by tests/Unit/Service/DunningRunServiceTest.php::testResolveLadderUsesActiveOverride and ::testTheLadderComesFromTheCustomerThenTheAdministration (phpunit: the customer's override ladder is used before the administration's). Not covered: the day 14 and day 30 stages of Gemeente Voorbeeld and that no Standaard stage goes out.
 
 - GIVEN an active override for Gemeente Voorbeeld with email stages at day 14 and day 30 only
 - WHEN its invoice 2026-0420 is 14 days overdue and the job runs
