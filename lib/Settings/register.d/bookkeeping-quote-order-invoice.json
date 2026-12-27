@@ -580,6 +580,28 @@
               "description": "Cancel an unfulfilled order."
             }
           }
+        },
+        "x-openregister-audit-trail": {
+          "enabled": true,
+          "description": "OR audit service captures every state transition automatically (actor, timestamp, action, before/after state). No app-local event table per ADR-022 D2."
+        },
+        "authorization": {
+          "create": [
+            "shillinq_bookkeeper",
+            "shillinq_ondernemer"
+          ],
+          "read": [
+            "shillinq_auditor",
+            "shillinq_bookkeeper",
+            "shillinq_ondernemer"
+          ],
+          "update": [
+            "shillinq_bookkeeper",
+            "shillinq_ondernemer"
+          ],
+          "delete": [
+            "shillinq_ondernemer"
+          ]
         }
       },
       "SalesOrderLine": {
@@ -690,6 +712,28 @@
             "description": "uninvoicedQuantity = max(deliveredQuantity - invoicedQuantity, 0).",
             "expr": "max(@self.deliveredQuantity - @self.invoicedQuantity, 0)"
           }
+        },
+        "x-openregister-audit-trail": {
+          "enabled": true,
+          "description": "OR audit service captures every state transition automatically (actor, timestamp, action, before/after state). No app-local event table per ADR-022 D2."
+        },
+        "authorization": {
+          "create": [
+            "shillinq_bookkeeper",
+            "shillinq_ondernemer"
+          ],
+          "read": [
+            "shillinq_auditor",
+            "shillinq_bookkeeper",
+            "shillinq_ondernemer"
+          ],
+          "update": [
+            "shillinq_bookkeeper",
+            "shillinq_ondernemer"
+          ],
+          "delete": [
+            "shillinq_ondernemer"
+          ]
         }
       },
       "Delivery": {
