@@ -126,19 +126,18 @@ class InvoiceVatRouteListener implements IEventListener {
 			vatValidationStatus: self::vatValidationStatus(invoice: $invoice)
 		);
 
-		return $this->withRoute(invoice: $invoice, decision: $decision, country: $country);
+		return $this->withRoute(invoice: $invoice, decision: ($decision + ['country' => $country]));
 	}//end routed()
 
 	/**
 	 * Write a routing decision into the invoice: the route, an OSS sale's context and its warning.
 	 *
 	 * @param array<string,mixed> $invoice  The invoice as it is being saved.
-	 * @param array<string,mixed> $decision OssInvoiceRouter::route()'s answer.
-	 * @param string              $country  The destination member state.
+	 * @param array<string,mixed> $decision OssInvoiceRouter::route()'s answer, with the destination member state under `country`.
 	 *
 	 * @return array<string,mixed>
 	 */
-	private function withRoute(array $invoice, array $decision, string $country): array {
+	private function withRoute(array $invoice, array $decision): array {
 		$invoice['vatRoute']        = (string)($decision['route'] ?? 'domestic');
 		$invoice['ossContext']      = null;
 		$invoice['vatRouteWarning'] = null;
@@ -146,7 +145,7 @@ class InvoiceVatRouteListener implements IEventListener {
 			return $invoice;
 		}
 
-		$invoice['ossContext'] = $this->ossContext(country: $country, invoiceDate: (string)($invoice['invoiceDate'] ?? ''));
+		$invoice['ossContext'] = $this->ossContext(country: (string)$decision['country'], invoiceDate: (string)($invoice['invoiceDate'] ?? ''));
 		if (($decision['warning'] ?? null) !== null) {
 			$invoice['vatRouteWarning'] = self::RECLASSIFIED_WARNING;
 		}
