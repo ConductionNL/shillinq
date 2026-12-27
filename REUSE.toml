@@ -14,3 +14,10 @@ path = ["l10n/**.js", "l10n/**.json"]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 Conduction B.V. <info@conduction.nl>"
 SPDX-License-Identifier = "EUPL-1.2"
+
+# CII fixtures taken from the CEN EN 16931 validation artefacts (ConnectingEurope/eInvoicing-EN16931).
+[[annotations]]
+path = ["tests/fixtures/einvoice/cii/*.xml"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "European Commission, CEN/TC 434"
+SPDX-License-Identifier = "EUPL-1.2"

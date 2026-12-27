@@ -1,0 +1,40 @@
+# SPDX-License-Identifier: EUPL-1.2
+# SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+#
+# E-invoicing conformance: the CII (Factur-X EN 16931) fixtures are checked
+# against the EN 16931 business rules. The valid fixtures must pass and the
+# invalid ones must fail, so the job proves the check can refuse.
+name: E-invoicing conformance
+
+on:
+  pull_request:
+    paths:
+      - 'lib/Service/EInvoice/**'
+      - 'lib/Service/InvoicePdfGenerator.php'
+      - 'scripts/einvoice/**'
+      - 'tests/fixtures/einvoice/**'
+      - '.github/workflows/einvoice-conformance.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'lib/Service/EInvoice/**'
+      - 'lib/Service/InvoicePdfGenerator.php'
+      - 'scripts/einvoice/**'
+      - 'tests/fixtures/einvoice/**'
+      - '.github/workflows/einvoice-conformance.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  cii:
+    name: CII against EN 16931
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # The runner's own Java (Temurin) runs Saxon; the validator downloads are pinned by SHA-256 in the script.
+      - name: Valid fixtures pass
+        run: scripts/einvoice/check-cii.sh tests/fixtures/einvoice/cii/valid-*.xml
+      - name: Invalid fixtures fail and name their rule
+        run: scripts/einvoice/check-cii.sh --expect-fail tests/fixtures/einvoice/cii/invalid-*.xml
