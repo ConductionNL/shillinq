@@ -105,7 +105,8 @@ class HoursSeedHumaniqCommand extends Command {
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$apply = ($input->getOption('apply') === true);
 		try {
-			$counts = $this->seed(output: $output, apply: $apply);
+			$service = $this->container->get('OCA\OpenRegister\Service\ObjectService');
+			$counts = $this->seed(service: $service, output: $output, apply: $apply);
 		} catch (\Throwable $e) {
 			$output->writeln('<error>could not seed humaniq: ' . $e->getMessage() . '</error>');
 			return 1;
@@ -124,57 +125,69 @@ class HoursSeedHumaniqCommand extends Command {
 	/**
 	 * Go over the UrenRegistratie rows and write the ones humaniq lacks.
 	 *
-	 * @param OutputInterface $output Console output.
-	 * @param bool            $apply  Whether to write, or only list.
+	 * @param object          $service The ObjectService.
+	 * @param OutputInterface $output  Console output.
+	 * @param bool            $apply   Whether to write, or only list.
 	 *
 	 * @return array{written: int, present: int}
 	 *
 	 * @spec openspec/changes/hours-to-humaniq/tasks.md#2-prove-there-is-nothing-to-migrate
 	 */
-	private function seed(OutputInterface $output, bool $apply): array {
-		$service = $this->container->get('OCA\OpenRegister\Service\ObjectService');
+	private function seed(object $service, OutputInterface $output, bool $apply): array {
 		$rows = $this->readAllRows(objectService: $service, registerSlug: 'shillinq', schema: HoursCutoverCompareCommand::HOUR_SCHEMA);
+		$entries = $this->entriesOf(rows: $rows);
 		$seeded = $this->seededRefs(service: $service);
-		$counts = ['written' => 0, 'present' => 0];
-		foreach ($rows as $raw) {
-			$entry = $this->copyOf(row: $this->rowPayload(row: $raw));
-			if ($entry === null) {
-				continue;
-			}
-
-			$kind = $this->kindOf(entry: $entry, seeded: $seeded);
-			$counts[$kind]++;
-			if ($kind === 'written') {
-				$this->write(service: $service, output: $output, entry: $entry, apply: $apply);
-			}
+		$missing = array_filter($entries, static fn (array $entry): bool => isset($seeded[$entry['sourceRef']]) === false);
+		foreach ($missing as $entry) {
+			$output->writeln(sprintf('%s %s %s: %s hours', $this->verb(apply: $apply), $entry['administrationId'], $entry['employeeId'], $entry['hours']));
+			$this->save(service: $service, entry: $entry, apply: $apply);
 		}
 
-		return $counts;
+		return ['written' => count($missing), 'present' => (count($entries) - count($missing))];
 	}//end seed()
 
 	/**
-	 * Whether an entry still has to be written or humaniq already holds it.
+	 * The humaniq entries of every complete UrenRegistratie row.
 	 *
-	 * @param array<string, mixed> $entry  The humaniq entry.
-	 * @param array<string, true>  $seeded The refs humaniq already holds.
+	 * @param array<int, mixed> $rows The UrenRegistratie rows.
 	 *
-	 * @return string 'written' or 'present'.
+	 * @return list<array<string, mixed>>
 	 *
 	 * @spec openspec/changes/hours-to-humaniq/tasks.md#2-prove-there-is-nothing-to-migrate
 	 */
-	private function kindOf(array $entry, array $seeded): string {
-		if (isset($seeded[$entry['sourceRef']]) === true) {
-			return 'present';
+	private function entriesOf(array $rows): array {
+		$entries = [];
+		foreach ($rows as $raw) {
+			$entry = $this->copyOf(row: $this->rowPayload(row: $raw));
+			if ($entry !== null) {
+				$entries[] = $entry;
+			}
 		}
 
-		return 'written';
-	}//end kindOf()
+		return $entries;
+	}//end entriesOf()
 
 	/**
-	 * Print one entry, and save it when applying.
+	 * The word that starts the line printed for each entry.
+	 *
+	 * @param bool $apply Whether the run writes.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/changes/hours-to-humaniq/tasks.md#2-prove-there-is-nothing-to-migrate
+	 */
+	private function verb(bool $apply): string {
+		if ($apply === true) {
+			return 'write';
+		}
+
+		return 'would write';
+	}//end verb()
+
+	/**
+	 * Save one entry to humaniq when applying.
 	 *
 	 * @param object               $service The ObjectService.
-	 * @param OutputInterface      $output  Console output.
 	 * @param array<string, mixed> $entry   The humaniq entry.
 	 * @param bool                 $apply   Whether to write.
 	 *
@@ -182,15 +195,11 @@ class HoursSeedHumaniqCommand extends Command {
 	 *
 	 * @spec openspec/changes/hours-to-humaniq/tasks.md#2-prove-there-is-nothing-to-migrate
 	 */
-	private function write(object $service, OutputInterface $output, array $entry, bool $apply): void {
-		$verb = 'would write';
+	private function save(object $service, array $entry, bool $apply): void {
 		if ($apply === true) {
-			$verb = 'write';
 			$service->setRegister($this->humaniq->registerSlug())->setSchema('TimeEntry')->saveObject(object: $entry);
 		}
-
-		$output->writeln(sprintf('%s %s %s: %s hours', $verb, $entry['administrationId'], $entry['employeeId'], $entry['hours']));
-	}//end write()
+	}//end save()
 
 	/**
 	 * The `sourceRef` values humaniq already holds from an earlier seed run.
