@@ -148,6 +148,7 @@ Example/placeholder UUIDs in spec and seed text SHALL use the nil UUID
 `00000000-0000-0000-0000-000000000000`.
 
 #### Scenario: Seeded clusters make the relation graph resolve without manual data entry
+@e2e exclude covered by tests/Unit/Scenario/ReferenceSeedClusterScenariosTest.php::testEverySeededTransactionIsReferencedByGlLines, ::testSeededGlLineAccountReferencesResolveToSeededAccounts, ::testEverySeededCustomerIsReferencedByAnInvoice and ::testSeededInvoiceReferencesItsCustomerAndTransaction (phpunit): the four seeded edges the /uses and /used queries follow all resolve inside the seed; the endpoints themselves belong to OpenRegister
 
 - **GIVEN** a freshly imported shillinq register
 - **WHEN** the seeded clusters are queried via `/uses` (from a `GLLine` and from the `ARInvoice`)
@@ -172,6 +173,7 @@ objects' scalar keys to UUIDs (if ever required) SHALL be a separately declared 
 follow-up change, not folded into this one.
 
 #### Scenario: No PHP is added by the pilot
+@e2e exclude a property of one historical change diff, checked when that change was reviewed; it describes no behaviour of the running app, so no test can assert it
 
 - **GIVEN** the change diff
 - **WHEN** it is reviewed
