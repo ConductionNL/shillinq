@@ -30,7 +30,7 @@ Email template sent immediately upon booking creation.
 | id | string | Yes | Unique template identifier |
 | name | string | Yes | Human-readable template name |
 | status | enum | Yes | `draft` \| `published` \| `archived` |
-| subjectLine | string | Yes | Email subject; supports {{variables}} |
+| subjectLine | string | Yes | Email subject; supports {{ variables }} |
 | htmlBody | string | Yes | HTML email body (inline styles only) |
 | plainTextBody | string | Yes | Plain-text fallback |
 | logoUri | string | No | URL to organization logo image |
@@ -53,7 +53,7 @@ Email template sent N hours before booking start.
 | name | string | Yes | Human-readable template name |
 | status | enum | Yes | `draft` \| `published` \| `archived` |
 | hoursBeforeBooking | integer | Yes | Hours before start to send reminder (e.g., 24, 2, 1) |
-| subjectLine | string | Yes | Email subject; supports {{variables}} |
+| subjectLine | string | Yes | Email subject; supports {{ variables }} |
 | htmlBody | string | Yes | HTML email body (inline styles only) |
 | plainTextBody | string | Yes | Plain-text fallback |
 | logoUri | string | No | URL to organization logo image |
@@ -75,7 +75,7 @@ Email template sent when booking is cancelled.
 | id | string | Yes | Unique template identifier |
 | name | string | Yes | Human-readable template name |
 | status | enum | Yes | `draft` \| `published` \| `archived` |
-| subjectLine | string | Yes | Email subject; supports {{variables}} |
+| subjectLine | string | Yes | Email subject; supports {{ variables }} |
 | htmlBody | string | Yes | HTML email body (inline styles only) |
 | plainTextBody | string | Yes | Plain-text fallback |
 | logoUri | string | No | URL to organization logo image |
@@ -91,34 +91,38 @@ Email template sent when booking is cancelled.
 
 ## Template Variables
 
-All templates support the following variable substitutions via
-`{{variableName}}` syntax in subject and body fields:
+All templates support variable substitutions via `{{ booking.<field> }}`,
+`{{ recipient.<field> }}` and `{{ system.appName }}` in subject and body
+fields. `booking.<field>` reads any field of the booking object it is
+rendered for, so the names below are the booking fields a template author
+usually uses (`BookingNotificationService::renderTemplate`). A date can be
+formatted with a filter: `{{ booking.startTime | date('d M Y') }}`.
 
 ### Standard Variables (all templates)
 
 | Variable | Type | Example | Description |
 |----------|------|---------|-------------|
-| `{{customerName}}` | string | "Jan van der Berg" | Customer full name |
-| `{{bookingRef}}` | string | "BK20260521001" | Booking reference/ID |
-| `{{bookingDate}}` | date | "21 mei 2026" | Booking date in locale format |
-| `{{bookingTime}}` | time | "14:30" | Booking start time in locale format |
-| `{{bookingLocation}}` | string | "Kantoor Amsterdam, Kamer 3" | Physical or virtual location |
-| `{{organizationName}}` | string | "Example BV" | Organization/business name |
+| `{{ booking.customerName }}` | string | "Jan van der Berg" | Customer full name |
+| `{{ booking.bookingRef }}` | string | "BK20260521001" | Booking reference/ID |
+| `{{ booking.bookingDate }}` | date | "21 mei 2026" | Booking date in locale format |
+| `{{ booking.bookingTime }}` | time | "14:30" | Booking start time in locale format |
+| `{{ booking.bookingLocation }}` | string | "Kantoor Amsterdam, Kamer 3" | Physical or virtual location |
+| `{{ booking.organizationName }}` | string | "Example BV" | Organization/business name |
 
 ### Reminder-Specific Variables
 
 | Variable | Type | Example | Description |
 |----------|------|---------|-------------|
-| `{{hoursUntilBooking}}` | integer | "24" | Hours until booking start (calculated) |
+| `{{ booking.hoursUntilBooking }}` | integer | "24" | Hours until booking start (calculated) |
 
 ### Cancellation-Specific Variables (if reason included)
 
 | Variable | Type | Example | Description |
 |----------|------|---------|-------------|
-| `{{cancellationReason}}` | string | "Operator requested cancellation" | Reason for cancellation (optional) |
+| `{{ booking.cancellationReason }}` | string | "Operator requested cancellation" | Reason for cancellation (optional) |
 
-Variables are substituted at dispatch time by OR's notification
-engine. Undefined variables are rendered as empty string.
+Variables are substituted when the notification is rendered. A variable
+the booking does not carry is rendered as an empty string.
 
 ## Requirements
 
@@ -132,9 +136,9 @@ The system SHALL satisfy this requirement: Template CRUD operations.
 page,
 **WHEN** the operator clicks "Create New Template" and fills in:
 - Template name: "Welcome Booking Confirmation"
-- Subject: "Boeking bevestigd: {{bookingRef}}"
-- HTML body: `<h1>Hallo {{customerName}}</h1>...`
-- Plain-text body: "Hallo {{customerName}}..."
+- Subject: "Boeking bevestigd: {{ booking.bookingRef }}"
+- HTML body: `<h1>Hallo {{ booking.customerName }}</h1>...`
+- Plain-text body: "Hallo {{ booking.customerName }}..."
 - Logo URI: "https://cdn.example.org/logo.png"
 - Accent color: "#0066cc"
 - Footer: "© 2026 Example BV, Postbus 123, Amsterdam"
@@ -176,9 +180,9 @@ The system SHALL satisfy this requirement: Variable rendering in email subject a
 #### Scenario: Dispatch confirmation with variables substituted
 
 **GIVEN** a published `BookingConfirmationTemplate` with:
-- Subject: `"Boeking bevestigd: {{bookingRef}}"`
-- Body: `"Hallo {{customerName}}, uw boeking op {{bookingDate}} om {{bookingTime}} is geconfirmeerd."`
-**WHEN** the template is rendered with variables:
+- Subject: `"Boeking bevestigd: {{ booking.bookingRef }}"`
+- Body: `"Hallo {{ booking.customerName }}, uw boeking op {{ booking.bookingDate }} om {{ booking.bookingTime }} is geconfirmeerd."`
+**WHEN** the template is rendered for a booking with:
   - `customerName`: "Femke Jansen"
   - `bookingRef`: "BK20260521042"
   - `bookingDate`: "22 mei 2026"
@@ -208,8 +212,8 @@ The system SHALL satisfy this requirement: Plain-text fallback for email clients
 #### Scenario: Email client without HTML rendering falls back to plain-text
 
 **GIVEN** a template with:
-- HTML body: `"<h1>Hallo {{customerName}}</h1><p>Uw boeking is bevestigd.</p>"`
-- Plain-text body: `"Hallo {{customerName}}\nUw boeking is bevestigd."`
+- HTML body: `"<h1>Hallo {{ booking.customerName }}</h1><p>Uw boeking is bevestigd.</p>"`
+- Plain-text body: `"Hallo {{ booking.customerName }}\nUw boeking is bevestigd."`
 **WHEN** dispatched to an email client that does not support HTML
 (or HTML rendering disabled),
 **THEN** the plain-text body is displayed instead.
@@ -251,7 +255,7 @@ The system SHALL satisfy this requirement: Cancellation template with optional r
 
 **GIVEN** a `BookingCancellationTemplate` with:
 - `cancellationReasonRequired: true`
-- Body: `"Uw boeking {{bookingRef}} is geannuleerd.\nReden: {{cancellationReason}}"`
+- Body: `"Uw boeking {{ booking.bookingRef }} is geannuleerd.\nReden: {{ booking.cancellationReason }}"`
 **WHEN** a booking is cancelled with reason "Customer requested",
 **THEN** the email shows:
 `"Uw boeking BK20260521042 is geannuleerd.\nReden: Customer requested"`
@@ -296,7 +300,7 @@ support updates without resending).
 
 ### NFR-BET-005: Locale-aware variable formatting
 
-Date/time variables ({{bookingDate}}, {{bookingTime}}) are
+Date/time variables ({{ booking.bookingDate }}, {{ booking.bookingTime }}) are
 formatted according to the system locale or customer language
 preference (resolved during implementing cycle).
 

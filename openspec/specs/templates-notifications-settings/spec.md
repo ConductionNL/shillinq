@@ -16,7 +16,7 @@ continue to resolve directly (deep link). The four source `manifest.d` fragments
 MUST remain unchanged — they still declare WHAT each page is; only WHERE it lives
 in the menu moves, per ADR-037.
 
-#### Scenario: Template and notification leaves are gone from the bookings and inventory groups
+#### Scenario: The six communication leaves sit in Communication and the count templates in Inventory
 
 - **GIVEN** the rebuilt shillinq front-end with the updated `menu-layout.json`
 - **WHEN** an operator opens the left navigation
@@ -28,7 +28,7 @@ in the menu moves, per ADR-037.
 @e2e exclude the relocation is not in the code: the seven leaves still sit in the `Communicatie` group of the generated shell (src/manifest.d.shell.json), `src/menu-layout.json` has no removals or settingsSection entry for them and the Settings page has no `templates-notifications` section, so this scenario cannot pass until the move is built or the spec is corrected (drift recorded on shillinq#4223)
 
 
-#### Scenario: All seven are reachable from one Settings section
+#### Scenario: Every one of the seven opens by its own route
 
 - **GIVEN** the Settings page with the new `templates-notifications` section
 - **WHEN** the operator opens Settings and selects "Templates & Notifications"
@@ -39,7 +39,7 @@ in the menu moves, per ADR-037.
 @e2e exclude the relocation is not in the code: the seven leaves still sit in the `Communicatie` group of the generated shell (src/manifest.d.shell.json), `src/menu-layout.json` has no removals or settingsSection entry for them and the Settings page has no `templates-notifications` section, so this scenario cannot pass until the move is built or the spec is corrected (drift recorded on shillinq#4223)
 
 
-#### Scenario: Source fragments are not edited
+#### Scenario: The shell leaves are the ones the fragments declare
 
 - **GIVEN** the change diff
 - **WHEN** `src/manifest.d/bookings-email-templates.json`,
@@ -58,7 +58,7 @@ in the menu moves, per ADR-037.
 `NotificationMonitor` MUST remain a read-only view of notification delivery, while the remaining six leaves MUST remain editable configuration (e-mail/cancellation/count templates, notification triggers, SMS reminder channels); relocating them into Settings MUST preserve each one's existing read/write posture; no posture
 changes.
 
-#### Scenario: Posture preserved after relocation
+#### Scenario: Posture of the seven pages
 
 - **GIVEN** the seven pages opened from Settings → Templates & Notifications
 - **WHEN** each is inspected for affordances
