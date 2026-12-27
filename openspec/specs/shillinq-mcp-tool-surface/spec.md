@@ -43,6 +43,8 @@ a catalogue entry produce no tool.
 - **THEN** it MUST be moved to the `x-openregister-mcp` fragment instead of the provider
 
 #### Scenario: hand-written beats derived on id collision
+@e2e exclude spec drift, no test in this repo: the self-suppression lives in OpenRegister's `SchemaDerivedToolProvider`, and today no fragment declares a verb whose derived id collides with a provider tool id (the scenario is about a future fragment), so shillinq has nothing to assert until one does
+
 
 - **GIVEN** a future fragment declares a verb whose derived id collides with a provider tool id
 - **WHEN** `SchemaDerivedToolProvider` builds shillinq's derived tools
@@ -188,6 +190,8 @@ namespace entry with a write; a new controller action added later without a
 catalogue entry (or a recorded exclusion rationale) is a spec violation.
 
 #### Scenario: an action tool runs the same guards as its REST twin
+@e2e exclude covered in part by tests/Unit/Mcp/McpRequisitionToolsTest.php::testEveryActionAgreesWithTheController (phpunit: for submit, approve, reject and convert, the tool and the REST controller reach the same outcome for a signed-out caller, an inaccessible administration and a service refusal); the scenario's purchase-order tool `shillinq.purchase_order.decide` has no such parity test, and the audit record on a refusal is not asserted
+
 
 - **GIVEN** a caller lacking approval rights on a purchase order
 - **WHEN** the agent invokes `shillinq.purchase_order.decide` for that PO
@@ -202,6 +206,8 @@ catalogue entry (or a recorded exclusion rationale) is a spec violation.
 - **AND** every read tool declares `readOnlyHint: true`
 
 #### Scenario: a new action cannot ship untooled silently
+@e2e exclude a verification rule for reviewers, not behaviour: no code runs when a controller action is added, and no test lists the public actions against the catalogue, so only the review of a PR can check it
+
 
 - **GIVEN** a PR adding a new public controller action
 - **WHEN** the change is verified against this spec
@@ -225,6 +231,8 @@ OpenRegister MCP surfaces (JSON-RPC + chat `ToolRegistry`/`McpProviderBridge`).
 @e2e exclude covered by tests/Unit/Settings/McpDerivedToolSurfaceTest.php::testTheOverdueInvoiceQuestionIsAnsweredByAReadOnlyDerivedSearch (phpunit: ARInvoice exposes a derived search scoped `read` and read-only); the agent's routing by tool description is not asserted
 
 #### Scenario: "book this receipt" is a granted create with a visible trail
+@e2e exclude covered by tests/Unit/Mcp/McpExpenseToolsTest.php::testAReceiptIsBookedOnTheClaimThroughTheConsumeFlow (phpunit: a `Receipt` is committed with `claimId` through the consume flow), tests/Unit/Mcp/ShillinqToolProviderTest.php (the tool is catalogued as a `create` with reach `user`) and tests/Unit/Mcp/McpInvocationAuditTest.php::testTheRecorderIsResolvedThoughTheAppContainerDeniesHavingIt (the call is recorded); that the audit entry is under the agent principal is OpenRegister's, not asserted here
+
 
 - **GIVEN** a user telling an agent "book this receipt against my open expense claim", and the agent holding a `create`/`user` grant for `shillinq.receipt.book`
 - **WHEN** the agent invokes the tool with the receipt image reference
@@ -232,6 +240,8 @@ OpenRegister MCP surfaces (JSON-RPC + chat `ToolRegistry`/`McpProviderBridge`).
 - **AND** the invocation is audit-recorded under the agent principal
 
 #### Scenario: "submit the Q2 BTW return" pauses for a human
+@e2e exclude covered in part by tests/Unit/Mcp/McpVatReturnToolsTest.php::testCreateRunsTheService and ::testSubmitRefusesExactlyWhereTheControllerDoes (phpunit: create runs the service, submit runs it only where the controller would), and tests/Unit/Mcp/ShillinqToolProviderTest.php (`shillinq.vat_return.submit` is declared reach `external`); the pause until a person approves is hermiq's human-approval gate and cannot be asserted from shillinq
+
 
 - **GIVEN** a user instructing an agent to prepare and submit the Q2 VAT return
 - **WHEN** the agent invokes `shillinq.vat_return.create` (granted) and then `shillinq.vat_return.submit`
