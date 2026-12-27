@@ -241,7 +241,7 @@ final class ObjectRequestBankMatchTest extends TestCase {
 			'id' => 'line-1', 'lineId' => 'L-1', 'statementId' => 'stmt-1', 'lineNumber' => 1, 'valueDate' => '2026-10-05',
 			'amount' => $amount, 'currency' => 'EUR', 'remittanceInfo' => $remittance, 'narrative' => $remittance,
 			'endToEndRef' => 'E2E-778', 'counterpartyName' => 'A. Jansen',
-			'status' => 'unmatched', 'matchState' => 'unmatched', 'administrationId' => 'adm-1',
+			'status' => 'unmatched', 'administrationId' => 'adm-1',
 		];
 		$this->store->setSchema('BankStatementLine')->saveObject($line);
 		$entity = new ObjectEntity();

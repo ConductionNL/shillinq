@@ -42,7 +42,6 @@ final class LegacyRegisterDuplicateDefinitionTest extends TestCase {
 	 */
 	private const WAITING = [
 		'BalanceSheet',
-		'BankStatementLine',
 		'BbvAccountMapping',
 		'BbvTaakveld',
 		'Begrotingswijziging',

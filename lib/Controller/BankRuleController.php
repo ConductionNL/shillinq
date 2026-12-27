@@ -173,7 +173,7 @@ class BankRuleController extends Controller {
 	private function unmatchedLines(): array {
 		$admin = $this->resolveAdministrationId();
 
-		return $this->readObjects(schema: 'BankStatementLine', filters: ['administrationId' => $admin, 'matchState' => 'unmatched']);
+		return $this->readObjects(schema: 'BankStatementLine', filters: ['administrationId' => $admin, 'status' => 'unmatched']);
 	}//end unmatchedLines()
 
 	/**

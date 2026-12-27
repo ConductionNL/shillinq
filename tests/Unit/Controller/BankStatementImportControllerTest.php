@@ -310,7 +310,7 @@ class BankStatementImportControllerTest extends TestCase {
 		self::assertCount(2, $this->objectService->saved['BankStatementLine']);
 		$line1 = $this->objectService->saved['BankStatementLine'][0];
 		self::assertSame(1, $line1['lineNumber']);
-		self::assertSame('unmatched', $line1['matchState']);
+		self::assertSame('unmatched', $line1['status']);
 		self::assertSame('Factuur 2026-0042', $line1['narrative']);
 		self::assertSame('E2E-1', $line1['reference']);
 		self::assertSame('admin-7', $line1['administrationId']);

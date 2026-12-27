@@ -1046,7 +1046,8 @@
                     "valueDate",
                     "amount",
                     "currency",
-                    "status"
+                    "status",
+                    "administrationId"
                 ],
                 "properties": {
                     "lineId": {
@@ -1145,7 +1146,33 @@
                         "nullable": true,
                         "description": "FK to ReconciliationMatch.matchId once matched.",
                         "title": "Reconciliation Match ID"
+                    },
+                    "administrationId": {
+                        "type": "string",
+                        "description": "FK to the Administration owning this line (inherited from the statement).",
+                        "title": "Administration ID"
+                    },
+                    "reference": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "Payment reference (invoice number, kenmerk) as the bank reported it.",
+                        "title": "Reference"
                     }
+                },
+                "authorization": {
+                    "create": [
+                        "shillinq_bookkeeper",
+                        "shillinq_treasurer"
+                    ],
+                    "read": [
+                        "shillinq_bookkeeper",
+                        "shillinq_treasurer",
+                        "shillinq_auditor"
+                    ],
+                    "update": [
+                        "shillinq_bookkeeper",
+                        "shillinq_treasurer"
+                    ]
                 },
                 "x-openregister-lifecycle": {
                     "field": "status",
