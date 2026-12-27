@@ -398,6 +398,8 @@ MUST NOT abort because the declared action has no handler.
 - THEN the transition is refused with the message that the entry is not balanced
 - AND the transaction stays in draft
 
+<!-- @e2e exclude partly covered by tests/Unit/Lifecycle/BalanceGuardTest.php::testUnbalancedTransactionReturnsFalse and tests/Unit/Lifecycle/JournalEntryGuardTest.php::testUnbalancedJournalCannotPost (phpunit) — a transaction with EUR 100.00 debit and EUR 99.99 credit is not balanced and cannot post, compared in whole cents. Not asserted: the scenario's EUR 1,200 against EUR 1,000, the refusal message (`the entry is not balanced`: the guards answer false and carry no message) or that the transaction stays in draft -->
+
 ### Requirement: Active per-posting allocation rules run when a transaction posts (REQ-LPP-002)
 
 When `GLTransaction.post` runs, the `evaluate-allocation-rules` handler SHALL
