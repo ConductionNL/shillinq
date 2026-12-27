@@ -74,6 +74,7 @@ without portaliq — REQ-SPC-000 is preserved).
 
 - **WHEN** `getContribution()` is called for the `customer` audience and for the `supplier` audience
 - **THEN** both return the same manifests as before this change (same collections, scopeFields, and scopeClaims)
+@e2e exclude partly covered by tests/Unit/Portal/PortalContributionProviderTest.php::testExistingManifestsAreUnchanged (phpunit: the five Wave-1 customer collections stay first and in order with scope claim `customerId`, and the supplier keeps `purchaseOrders` and `supplierInvoices`) and ::testCustomerManifestShape (the scope field and claim of each customer collection). The supplier's scope fields are not asserted there.
 
 ### Requirement: Accountant subjects receive the read-only administration-review manifest (REQ-SPC-011)
 
@@ -162,6 +163,7 @@ and MUST remain first. `actions` and `notifications` MUST stay `[]`.
 - THEN the manifest's collections end with `salesInvoices` (schema `ARInvoice`, register `shillinq`, scopeField `customerId`, scopeClaim `customerMasterId`, listable)
 - AND its `fields` whitelist includes `invoiceNumber`, `lines`, `sourceDocumentUri`, `ublXml`, and `dunning` and excludes `glTransactionId`, `matchedBankLineId`, `writeOff`, `administrationId`
 - AND the five Wave-1 collections are unchanged and remain first, with `actions: []` and `notifications: []`
+@e2e exclude partly covered by tests/Unit/Portal/PortalContributionProviderTest.php::testCustomerManifestArInvoiceAndPaymentRequestWiring (phpunit: `salesInvoices` is schema `ARInvoice`, scope field `customerId`, scope claim `customerMasterId`, its fields include `invoiceNumber` and `dunning` and none of `glTransactionId`, `matchedBankLineId`, `writeOff`, `administrationId`) and ::testExistingManifestsAreUnchanged (the five Wave-1 collections stay first). The fields `lines`, `sourceDocumentUri` and `ublXml` are not asserted, and `actions` is no longer `[]`: the customer manifest now carries the pay, pay-request, cancel, withdraw, contact and consent actions.
 
 ### Requirement: Customer subjects can pay their own invoices, and another debtor's invoice is unreachable (REQ-SPC-021)
 
@@ -211,6 +213,7 @@ MUST still fail closed (`getContribution()` returns `null`).
 - THEN `actions` is `[]` and `notifications` is `[]`
 - AND no collection has schema `DunningRun`, `DunningRecord`, or `DunningNotice`
 - AND `salesInvoices.fields` includes the `dunning` summary group
+@e2e exclude partly covered by tests/Unit/Portal/PortalContributionProviderTest.php::testExclusionsAndNoCrossAudienceLeakage (phpunit: no `DunningRun`, `DunningRecord` or `DunningNotice` collection) and ::testCustomerManifestArInvoiceAndPaymentRequestWiring (`salesInvoices.fields` includes `dunning`). The first line of this scenario is out of date: `actions` is no longer `[]` since the customer can pay, cancel and edit, so the spec needs a decision before it can be proven as written.
 
 ### Requirement: Provider is a plain, dependency-free class (REQ-SPC-001)
 
@@ -272,6 +275,8 @@ design.md).
 - THEN it returns a manifest labelled `'Shillinq'` whose collection ids are exactly `invoices`, `projectInvoices`, `quotes`, `salesOrders`, `contracts` with the schema/scopeField pairs above
 - AND every collection carries `scopeClaim` `'customerId'` and register `'shillinq'`
 - AND `actions` and `notifications` are empty arrays
+
+@e2e exclude partly covered by tests/Unit/Portal/PortalContributionProviderTest.php::testCustomerManifestShape (phpunit: the customer manifest's collection ids, schemas, scope fields and scope claims, register `shillinq`, empty `notifications`). The scenario is out of date: the manifest now has thirteen collections and a label other than `Shillinq`, and its `actions` are not empty.
 
 ### Requirement: Supplier subjects receive the verified read-only supplier manifest (REQ-SPC-004)
 
@@ -338,6 +343,7 @@ The app SHALL verify a portal assertion only with portaliq's dedicated `jwt_sign
 - GIVEN portaliq has no dedicated signing secret
 - WHEN a request arrives with an assertion signed with the Nextcloud instance secret
 - THEN the app refuses it as if it carried no assertion
+@e2e exclude covered by tests/Unit/Portal/PortalAssertionVerifierTest.php::testNoFallbackToTheInstanceSecret (phpunit: with an empty or too short portaliq secret, an assertion signed with the instance secret is not verified).
 
 ### Requirement: A customer sees and cancels their own subscriptions in the portal (REQ-SCX-003)
 
