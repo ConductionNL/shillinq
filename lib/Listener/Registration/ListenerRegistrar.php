@@ -61,6 +61,7 @@ use OCA\Shillinq\Listener\InvoiceCommitmentListener;
 use OCA\Shillinq\Listener\ChartTemplateVersionListener;
 use OCA\Shillinq\Listener\InvoiceNumberLockListener;
 use OCA\Shillinq\Listener\InventoryItemSkuListener;
+use OCA\Shillinq\Listener\LeaseExemptionClassificationListener;
 use OCA\Shillinq\Listener\InvoiceSourceReferenceListener;
 use OCA\Shillinq\Listener\LeaseActivationListener;
 use OCA\Shillinq\Listener\WebshopOrderListener;
@@ -654,6 +655,8 @@ final class ListenerRegistrar {
 		self::registerPreSave(context: $context, listener: SubmissionApprovalListener::class);
 		// A new inventory item that names a SKU template and has no SKU gets its SKU generated, on create only (REQ-SKU-002).
 		$context->registerEventListener(event: ObjectCreatingEvent::class, listener: InventoryItemSkuListener::class);
+		// A new lease is classified from the exemption policy in effect at its commencement (REQ-LE-001 to REQ-LE-003).
+		$context->registerEventListener(event: ObjectCreatingEvent::class, listener: LeaseExemptionClassificationListener::class);
 
 	}//end registerPreSaveVetoes()
 
