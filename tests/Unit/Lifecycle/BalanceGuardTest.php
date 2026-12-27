@@ -97,6 +97,8 @@ class BalanceGuardTest extends TestCase {
 	/**
 	 * A balanced 2-line transaction returns true per REQ-GL-005.
 	 *
+	 * @spec openspec/specs/bookkeeping-general-ledger/spec.md#scenario-a-balanced-2-line-transaction-posts
+	 *
 	 * @return void
 	 */
 	public function testBalancedTwoLineTransactionReturnsTrue(): void {
@@ -140,6 +142,8 @@ class BalanceGuardTest extends TestCase {
 	/**
 	 * An unbalanced transaction (debit 100, credit 99.99) returns false per REQ-GL-005.
 	 *
+	 * @spec openspec/specs/bookkeeping-general-ledger/spec.md#scenario-an-unbalanced-2-line-transaction-is-rejected
+	 *
 	 * @return void
 	 */
 	public function testUnbalancedTransactionReturnsFalse(): void {
@@ -160,6 +164,8 @@ class BalanceGuardTest extends TestCase {
 	 *
 	 * IEEE-754: (float)(0.1+0.2) !== 0.3, but (int)round(0.1*100)+(int)round(0.2*100)
 	 * === (int)round(0.3*100), so the guard correctly returns true.
+	 *
+	 * @spec openspec/specs/bookkeeping-general-ledger/spec.md#scenario-a-balanced-n-line-transaction-posts
 	 *
 	 * @return void
 	 */

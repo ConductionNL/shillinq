@@ -207,6 +207,7 @@ unbalanced postings differing by €0.01 MUST fail.
 - **GIVEN** a draft transaction with lines `{accountNumber:"1000", side:"debit", amount:100}` and `{accountNumber:"4100", side:"credit", amount:100}`
 - **WHEN** the operator transitions to `posted`
 - **THEN** the transition MUST succeed.
+@e2e exclude covered in part by tests/Unit/Lifecycle/BalanceGuardTest.php::testBalancedTwoLineTransactionReturnsTrue (phpunit: debit 100 against credit 100 is balanced) and tests/Unit/Lifecycle/Action/MaterialiseGlTransactionActionTest.php::testABalancedJournalEntryPostsOneTransaction (phpunit: a balanced journal entry posts one transaction). Not asserted: the lifecycle engine running the draft to posted transition on a GLTransaction with these two lines.
 
 #### Scenario: An unbalanced 2-line transaction is rejected
 
@@ -215,6 +216,7 @@ unbalanced postings differing by €0.01 MUST fail.
 - **WHEN** the operator transitions to `posted`
 - **THEN** the transition MUST fail with a "transaction is not
   balanced" error.
+@e2e exclude covered in part by tests/Unit/Lifecycle/BalanceGuardTest.php::testUnbalancedTransactionReturnsFalse (phpunit: debit 100 against credit 99.99 is not balanced) and tests/Unit/Lifecycle/Action/MaterialiseGlTransactionActionTest.php::testAnUnbalancedJournalEntryIsRefusedAndWritesNothing (phpunit: an unbalanced journal entry is refused, writes nothing and the message says "not balanced" with both totals). The wording differs from the scenario's: the action's message names the entry and its totals; no test asserts the lifecycle error on a GLTransaction transition.
 
 #### Scenario: A balanced N-line transaction posts
 
@@ -222,6 +224,7 @@ unbalanced postings differing by €0.01 MUST fail.
   amounts sum equal to the `side=credit` amounts sum
 - **WHEN** the operator transitions to `posted`
 - **THEN** the transition MUST succeed.
+@e2e exclude covered in part by tests/Unit/Lifecycle/BalanceGuardTest.php::testFloatRoundingHandledByIntegerCents (phpunit: three lines, two debits of 0.10 and 0.20 against one credit of 0.30, are balanced in whole cents). Not asserted: a longer transaction, or the transition itself.
 
 #### Scenario: Posting against a blocked account fails
 
