@@ -217,7 +217,6 @@ MUST NOT author a custom approval table, queue, or notification
 service — this is the ADR-022 anti-pattern.
 
 #### Scenario: Submission without approval fails
-<!-- @e2e exclude spec drift, found by reading the code: the register fragment declares no approval on the return schema (`BtwAangifte`), and lib/ has no approval-required refusal for a return. The only submit precondition is the checks guard (tests/Unit/Lifecycle/VatReturnChecksGuardTest.php::testSubmitIsRefusedNamingTheFailingCheck), which refuses a return with a failing check. Needs a story of its own -->
 
 - **GIVEN** a draft return whose administration policy requires
   approval
@@ -227,7 +226,6 @@ service — this is the ADR-022 anti-pattern.
   error surfaced by OR's approval-workflow engine.
 
 #### Scenario: After approval, submission succeeds
-<!-- @e2e exclude spec drift, found by reading the code: there is no approval step on a return, so there is nothing to approve before `submit`; a return that passes its checks submits (tests/Unit/Lifecycle/VatReturnChecksGuardTest.php::testACleanReturnOrAWarningOnlyMaySubmit). Needs a story of its own -->
 
 - **GIVEN** the controller has approved the return via OR's
   approval-workflow UI
