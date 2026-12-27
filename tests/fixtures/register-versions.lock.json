@@ -360,6 +360,10 @@
         {
             "appVersion": "0.6.0-beta.16",
             "versionsSha256": "d52b621118b3a2b5828bf65448d46bd2cb032dd0b4d66f49f3764fee74639d53"
+        },
+        {
+            "appVersion": "0.6.0-beta.17",
+            "versionsSha256": "ff70abaf851d77ec4cf04e18eb0cc8858b3f690e6e767926bbf1b8dc7dadd1ae"
         }
     ],
     "versions": {
@@ -775,7 +779,7 @@
         "schema:Rechtmatigheidsparagraaf": "0.2.0",
         "schema:Rechtmatigheidstoets": "0.1.0",
         "schema:ReconciliationBridge": "0.1.0",
-        "schema:ReconciliationMatch": "0.2.2",
+        "schema:ReconciliationMatch": "0.3.1",
         "schema:ReconciliationReport": "0.1.0",
         "schema:RecurringInvoiceProfile": "0.4.1",
         "schema:ReimbursementPolicy": "0.1.0",
