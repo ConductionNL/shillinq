@@ -423,6 +423,7 @@ SHALL total the unbilled hours, the unbilled value and the hours without a rate.
 When no hours source is connected the card MUST say so instead of showing zero.
 
 #### Scenario: A project manager sees what October is worth
+@e2e exclude covered by tests/Unit/Service/Billing/ProjectBillableHoursTest.php::testAProjectManagerSeesWhatOctoberIsWorth (phpunit)
 
 - GIVEN the October hours of Alice, Bram, Chris and Dana above and none of them invoiced
 - WHEN the project manager opens Renovatie Kade 12 and the Billable hours card for October 2026
@@ -436,6 +437,7 @@ When no hours source is connected the card MUST say so instead of showing zero.
 - THEN Alice's row reads "Billed on 2026-T-0031" and her value is not in the unbilled total
 
 #### Scenario: Without an hours source the card says so
+@e2e exclude covered by tests/Unit/Service/Billing/ProjectBillableHoursTest.php::testWithoutAnHoursSourceTheAnswerSaysSo (phpunit)
 
 - GIVEN no hours source is connected on the instance
 - WHEN the project manager opens the project
@@ -464,6 +466,7 @@ billing model is time and material. Each written line SHALL keep the rate in
 `rateApplied` so a later rate change does not alter it.
 
 #### Scenario: Two people on one invoice keep their own rates
+@e2e exclude covered by tests/Unit/Service/InvoiceGenerationBillableRateTest.php::testTwoPeopleOnOneInvoiceKeepTheirOwnRates (phpunit)
 
 - GIVEN Alice's 6 hours at EUR 130 and Bram's 4.5 hours at EUR 120 are ticked
 - WHEN the invoice is saved as draft

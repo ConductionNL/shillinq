@@ -399,12 +399,16 @@ so an authenticated user cannot read another administration's orders (ADR-005 Ru
   `arr` = 30000, `currency` = `EUR`, `lineCount` = 2, and the one-off 5000 MUST NOT be part of
   `recognized`
 
+@e2e exclude a read endpoint with no screen of its own; the response shape is asserted by tests/Unit/Controller/RecognitionControllerTest.php::testValidRequestReturns200WithProjection (phpunit), and the 7500 and 30000 the seed order yields by tests/Unit/Recognition/RevenueRecognitionServiceTest.php::testFullMonthRecurringSeedSample (phpunit); the two tests meet at the service, which the controller test mocks
+
 #### Scenario: Unauthenticated or malformed request is rejected before the data layer
 
 - **WHEN** the endpoint is called without an authenticated user, or with a missing/malformed
   `administrationId` or non-ISO `from`/`to`
 - **THEN** the response MUST be HTTP 401 (unauthenticated) or HTTP 400 (malformed) and MUST NOT read
   any `SalesOrder` data
+
+@e2e exclude covered by tests/Unit/Controller/RecognitionControllerTest.php::testUnauthenticatedReturns401, ::testMissingAdministrationReturns400, ::testMalformedAdministrationReturns400, ::testNonIsoDatesReturn400 and ::testFromAfterToReturns400 (phpunit), which assert the status and that the service is never called
 
 #### Scenario: A user cannot read another administration's recognition (no IDOR)
 @e2e exclude covered by tests/Unit/Controller/RecognitionControllerTest.php::testForeignAdministrationReturns404AndNeverReachesTheService (phpunit)

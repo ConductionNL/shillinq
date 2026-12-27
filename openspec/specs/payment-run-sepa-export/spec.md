@@ -223,12 +223,16 @@ draft, approved or exported.
 - WHEN they choose Propose payment run with due on or before 2026-10-01
 - THEN a draft payment run opens with one line for 2026-0412 of EUR 1,815.00 to NL20INGB0001234567 with remittance 2026-0412
 
+@e2e exclude the proposal is server-side; covered by tests/Unit/PaymentRun/PaymentRunProposalServiceTest.php::testAProposalPaysWhatIsDueAndNamesWhatItLeftOut (phpunit), which asserts that line and a draft run; the opening of the run on the page is not asserted
+
 #### Scenario: Blocked and already batched invoices are named, not paid
 
 - GIVEN invoice DV-7781 from a payment blocked payee and invoice 2026-0398 already on an approved run, both due before 2026-10-01
 - WHEN the bookkeeper proposes a run for 2026-10-01
 - THEN neither invoice is a line of the new run
 - AND the result lists DV-7781 with reason payee blocked and 2026-0398 with reason already on a payment run
+
+@e2e exclude covered by tests/Unit/PaymentRun/PaymentRunProposalServiceTest.php::testAProposalPaysWhatIsDueAndNamesWhatItLeftOut (phpunit), which asserts both skipped with the reasons `payee-blocked` and `already-on-run`
 
 #### Scenario: A proposed run can be trimmed before approval
 
@@ -253,8 +257,12 @@ information block, as before.
 - THEN the pain.001 file holds two PmtInf blocks with ReqdExctnDt 2026-10-01 and 2026-10-15
 - AND the group header counts two transactions with a control sum of 2420.00
 
+@e2e exclude covered by tests/Unit/PaymentRun/SepaPain001GeneratorTest.php::testEachRequestedDateGetsItsOwnPaymentBlock (phpunit), which asserts one PmtInf block per requested date with its own count and control sum, and the header totals (fixture amounts differ from the scenario's)
+
 #### Scenario: The proposal fills the due date when asked
 
 - GIVEN invoices due 2026-10-01 and 2026-10-15 and a run execution date of 2026-09-29
 - WHEN the bookkeeper proposes a run with pay on the due date ticked
 - THEN the lines carry requested dates 2026-10-01 and 2026-10-15
+
+@e2e exclude covered by tests/Unit/PaymentRun/PaymentRunProposalServiceTest.php::testPayOnTheDueDateSetsEachLinesDate (phpunit), which asserts a line takes the later of its due date and the run date (fixture dates 2026-10-01 and 2026-09-30)
