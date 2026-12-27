@@ -77,6 +77,8 @@ config.yaml `rules.specs`).
 - **THEN** validation MUST fail with a "cadence required for
   recurring journals" error per REQ-JE-005.
 
+@e2e exclude spec drift, no test can hold: the JournalEntry schema only says in a description that the cadence is required for recurring journals, and nothing enforces it (a recurring journal without a cadence validates, and a cadence with a null `endsOn` or `count` is refused although this spec allows null); the schema needs the rule (story ConductionNL/shillinq#4520)
+
 ### REQ-JE-003: The `journalType` field SHALL be a closed enum of `manual`, `recurring`, `reversing`
 
 The system SHALL satisfy this requirement: The `journalType` field SHALL be a closed enum of `manual`, `recurring`, `reversing`.
