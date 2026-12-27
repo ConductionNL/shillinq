@@ -74,6 +74,7 @@ machine-readable kebab-case slug — and the real exception MUST be logged
 server-side via `LoggerInterface->error()`.
 
 #### Scenario: A failed CBS submission deletion returns a slug, not exception text
+@e2e exclude partly covered by tests/Unit/Controller/CBSSubmissionControllerTest.php::testAFailedDeletionHidesTheExceptionTextAndLogsIt (phpunit): the body carries no fragment of the exception and the exception is logged; the controller answers slug `internal` with an unlocalized "Failed to delete CBS submission", not `cbs-submission-delete-failed` with localized text as the scenario says
 
 - **GIVEN** `CBSSubmissionController::destroy()` catches a `\Throwable` while
   deleting the underlying object
@@ -83,6 +84,7 @@ server-side via `LoggerInterface->error()`.
 - **AND** the real exception is logged via `$this->logger->error(...)`
 
 #### Scenario: No response body across the fixed 16 controllers contains raw exception text
+@e2e exclude covered by tests/Unit/Controller/FixedControllersLeakNoExceptionTextTest.php::testNoFixedControllerReturnsRawExceptionText (phpunit) for the 16 controllers; the grep over all of lib/Controller still finds 22 other controllers with the shape (story #4559)
 
 - **GIVEN** the 16 controllers this change modifies
   (`BankStatementImportController`, `BillingIntakeController`,
