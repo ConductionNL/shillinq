@@ -100,6 +100,7 @@ can transition from `in-review` to `adopted`, and **SHALL** store the decision
 reference (besluitnummer, datum) in the SiSa-bijlage evidence chain.
 
 #### Scenario: Raadsbesluit linkage required for adoption
+@e2e exclude partly covered by tests/Unit/Service/BadoControleprotocolGuardsTest.php::testAProtocolIsAdoptedOnlyWithADecisionNumberAndDate (phpunit): the adopt guard refuses a protocol without a decision number and date and allows one with both. The quoted error message, the check that the decision exists in the raadzittingen register, the audit.protocol.adopted event and the decision link in the accountantsdossier are not asserted there.
 
 ```
 GIVEN a Controleprotocol 2026 in in-review status (ready for council adoption)
@@ -121,6 +122,7 @@ method (MUS, random, risk-based) and **SHALL** persist a reproducible seed so
 the same sample can be regenerated for accountantsdossier purposes.
 
 #### Scenario: Reproducible sample via seed
+@e2e exclude partly covered by tests/Unit/Service/PublicSector/AuditSampleDrawerTest.php::testTheSameSeedDrawsTheSameLines and ::testAnotherSeedDrawsOtherLines (phpunit): the same seed draws the same lines from a shuffled population, another seed draws others, and the stored sample records the seed. The drawer's method is random selection; monetary-unit sampling, the grootboekposten query and the later AFM verification are not asserted there.
 
 ```
 GIVEN a Controleprotocol 2026 adopted for gemeente Z
