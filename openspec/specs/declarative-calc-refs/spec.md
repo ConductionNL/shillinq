@@ -26,6 +26,7 @@ because the evaluator does not parse it and the field silently never computes.
   the JSON-AST `{ "prop": "@ref.rate.dailyRate" }`
 
 #### Scenario: A relatedObject FK read is converted to @ref mode relatedObject
+@e2e exclude covered by tests/Unit/Scenario/SchemaShapeScenariosTest.php::testDepreciationBookValueReadsItsAssetThroughARelatedObjectReference (phpunit)
 
 - **GIVEN** a calc `DepreciationSchedule.bookValue` declared as the string
   `"relatedObject('FixedAsset', assetRef).purchaseCost - accumulatedDepreciation"`
