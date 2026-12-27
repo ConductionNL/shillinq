@@ -69,6 +69,13 @@ final class PaymentRequestActionControllerTest extends TestCase {
 	private bool $mailerFails = false;
 
 	/**
+	 * The exception the object store throws on save, when set.
+	 *
+	 * @var \Throwable|null
+	 */
+	private ?\Throwable $saveFails = null;
+
+	/**
 	 * The configured register slug served by the app config double.
 	 *
 	 * @var string
@@ -123,7 +130,8 @@ final class PaymentRequestActionControllerTest extends TestCase {
 	): PaymentRequestActionController {
 		$saved = &$this->saved;
 		$registersSeen = &$this->registersSeen;
-		$double = new class($stored, $saved, $registersSeen) {
+		$saveFails = &$this->saveFails;
+		$double = new class($stored, $saved, $registersSeen, $saveFails) {
 			/**
 			 * The schema the fluent chain last selected.
 			 *
@@ -135,11 +143,13 @@ final class PaymentRequestActionControllerTest extends TestCase {
 			 * @param array<string, array<int, array<string, mixed>>> $stored Rows per schema slug.
 			 * @param array<int, array<string, mixed>> $saved Sink.
 			 * @param array<int, string> $registersSeen Register sink.
+			 * @param \Throwable|null $saveFails The exception a save throws, when set.
 			 */
 			public function __construct(
 				private array $stored,
 				private array &$saved,
 				private array &$registersSeen,
+				private ?\Throwable &$saveFails,
 			) {
 			}
 
@@ -194,6 +204,10 @@ final class PaymentRequestActionControllerTest extends TestCase {
 			public function saveObject(array $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multitenancy = true): array {
 				$register = $options->target->register ?? '';
 				$schema = $options->target->schema ?? '';
+				if ($this->saveFails !== null) {
+					throw $this->saveFails;
+				}
+
 				$this->saved[] = $object;
 				return $object;
 			}
@@ -540,6 +554,36 @@ final class PaymentRequestActionControllerTest extends TestCase {
 		self::assertSame('leges', $data['request']['requestType']);
 		self::assertStringContainsString('Legesverordening 2026', (string)$data['request']['description']);
 	}//end testAClerkRaisesThePublishedLeges()
+
+	/**
+	 * A leges request the store fails to save answers with a fixed slug and
+	 * none of the exception's text; a refusal naming 403 still answers 403.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#requirement-req-003-exception-responses-shall-not-leak-raw-exception-text
+	 */
+	public function testAFailedLegesCreateLeaksNoExceptionText(): void {
+		// phpcs:disable CustomSniffs.Functions.NamedParameters
+		$stored = [
+			'Zaak' => [['id' => 'zaak-7', 'caseType' => 'bouwvergunning']],
+			'FeeSchedule' => [$this->feeSchedule()],
+		];
+
+		$this->saveFails = new \RuntimeException('SQLSTATE[HY000] /var/www/data/oc_openregister_objects');
+		$response = $this->makeController($stored, mayAdminister: true)->raiseLeges('dossiq', 'Zaak', 'zaak-7');
+
+		self::assertSame(Http::STATUS_CONFLICT, $response->getStatus());
+		self::assertSame('leges-create-failed', $response->getData()['error']);
+		self::assertStringNotContainsString('SQLSTATE', (string)json_encode($response->getData()));
+
+		$this->saveFails = new \RuntimeException('leaf answered 403 for zaak-7 owned by user bob');
+		$response = $this->makeController($stored, mayAdminister: true)->raiseLeges('dossiq', 'Zaak', 'zaak-7');
+
+		self::assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
+		self::assertStringNotContainsString('bob', (string)json_encode($response->getData()));
+		// phpcs:enable CustomSniffs.Functions.NamedParameters
+	}//end testAFailedLegesCreateLeaksNoExceptionText()
 
 	/**
 	 * A type with no published fee answers 404 and raises nothing, rather than

@@ -493,7 +493,12 @@ class PaymentRequestActionController extends Controller {
 					'legalBasis' => ($fee['legalBasis'] ?? null),
 				]);
 		} catch (\Throwable $e) {
-			return new JSONResponse(['error' => $e->getMessage()], $this->createFailureStatus(e: $e));
+			// The exception text can name storage internals: log it, answer a fixed slug (REQ-003).
+			$this->logger->error('PaymentRequestActionController: creating the leges request failed', ['exception' => $e]);
+			return new JSONResponse(
+				['message' => 'The leges request could not be created.', 'error' => 'leges-create-failed'],
+				$this->createFailureStatus(e: $e)
+			);
 		}
 
 		return new JSONResponse(['request' => $created, 'fee' => $fee]);
