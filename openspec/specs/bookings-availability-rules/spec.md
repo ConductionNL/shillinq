@@ -289,6 +289,8 @@ Seeds MUST resolve real `resource` FKs already present in the `bookings-resource
 - **THEN** the three seeded `AvailabilityRule` records, their breaks, and their constraints are visible in the index page
 - **AND** each rule's `resource` FK points at an existing `Resource` record
 
+@e2e exclude covered in part by tests/Unit/Scenario/AvailabilityRuleSeedScenarioTest.php::testTheSeededRulesBreaksAndConstraintsAreValidAndPointAtSeededResources (phpunit): every seeded rule, break and constraint validates, belongs to a seeded rule, and each rule's `resource` is a seeded Resource. Not asserted: the seeds being visible in the index page after the repair step. Spec drift: the fragment seeds four rules, not three (the requirement allows three to five)
+
 ---
 
 ## Conformance
