@@ -43,7 +43,7 @@ The `AvailabilityRule` register MUST be declared in `lib/Settings/register.d/boo
 - **AND** the rule appears in the Availability Rules index for that resource
 - **AND** the audit trail records the creation with actor and timestamp
 
-@e2e exclude covered by tests/Unit/Scenario/AvailabilityRuleScenariosTest.php::testANewRuleIsValidAndStartsInDraft (phpunit)
+@e2e exclude covered in part by tests/Unit/Scenario/AvailabilityRuleScenariosTest.php::testANewRuleIsValidAndStartsInDraft (phpunit): a new rule is valid and starts in draft. Not asserted: the rule appearing in the index for its resource, and the audit entry with actor and timestamp
 
 #### Scenario: Activate a draft rule
 
@@ -52,7 +52,7 @@ The `AvailabilityRule` register MUST be declared in `lib/Settings/register.d/boo
 - **THEN** the rule is updated to `status = active`
 - **AND** when the system date reaches `effectiveFrom` the rule applies to availability lookups; before that date the rule is queryable but does not constrain bookings
 
-@e2e exclude covered by tests/Unit/Scenario/AvailabilityRuleScenariosTest.php::testARuleActivatesFromDraftAndArchivesFromActive (phpunit)
+@e2e exclude covered in part by tests/Unit/Scenario/AvailabilityRuleScenariosTest.php::testARuleActivatesFromDraftAndArchivesFromActive (phpunit): the lifecycle moves draft to active. Not asserted: that the rule constrains availability lookups only from `effectiveFrom`
 
 #### Scenario: Archive a rule with future effective end date
 
@@ -62,7 +62,7 @@ The `AvailabilityRule` register MUST be declared in `lib/Settings/register.d/boo
 - **AND** the rule no longer appears in the default index view
 - **AND** historical bookings retain their `availabilityRuleId` link for audit
 
-@e2e exclude covered by tests/Unit/Scenario/AvailabilityRuleScenariosTest.php::testARuleActivatesFromDraftAndArchivesFromActive (phpunit)
+@e2e exclude covered in part by tests/Unit/Scenario/AvailabilityRuleScenariosTest.php::testARuleActivatesFromDraftAndArchivesFromActive (phpunit): the lifecycle moves active to archived. Not asserted: the archived rule leaving the default index view, and historical bookings keeping their `availabilityRuleId`
 
 ---
 
@@ -96,7 +96,7 @@ The `ResourceBreak` register MUST be declared in `lib/Settings/register.d/bookin
 - **THEN** the break is persisted with `status = active` and `isRecurring = true`
 - **AND** the detail view of `rule-001` lists this break in its breaks table
 
-@e2e exclude covered by tests/Unit/Scenario/AvailabilityRuleScenariosTest.php::testAMondayLunchBreakIsRecurringAndActiveByDefault (phpunit)
+@e2e exclude covered in part by tests/Unit/Scenario/AvailabilityRuleScenariosTest.php::testAMondayLunchBreakIsRecurringAndActiveByDefault (phpunit): the break is valid, active and recurring by default. Not asserted: the rule's detail view listing it in its breaks table
 
 #### Scenario: Reject break with end time before start time
 
@@ -105,7 +105,7 @@ The `ResourceBreak` register MUST be declared in `lib/Settings/register.d/bookin
 - **THEN** OpenRegister rejects the request with a `400 Bad Request` carrying a validation error referencing the `endTime > startTime` constraint
 - **AND** no record is persisted
 
-@e2e exclude covered by tests/Unit/Scenario/AvailabilityRuleScenariosTest.php::testABreakEndingBeforeItStartsIsRefusedByTheDeclaredValidator (phpunit)
+@e2e exclude covered in part by tests/Unit/Scenario/AvailabilityRuleScenariosTest.php::testABreakEndingBeforeItStartsIsRefusedByTheDeclaredValidator (phpunit): the declared validator requires endTime greater than startTime. Not asserted: OpenRegister answering 400 and persisting nothing
 
 #### Scenario: Reject break with invalid time string
 
