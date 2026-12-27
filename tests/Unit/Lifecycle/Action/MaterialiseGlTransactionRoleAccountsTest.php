@@ -27,6 +27,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Lifecycle\LifecycleActionContext;
 use OCA\Shillinq\Lifecycle\Action\MaterialiseGlTransactionAction;
 use OCA\Shillinq\Service\Ledger\ChartRoleAccounts;
+use OCA\Shillinq\Service\Ledger\ChartRoleMissingException;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -49,7 +50,7 @@ final class MaterialiseGlTransactionRoleAccountsTest extends TestCase {
 	/**
 	 * The action, with role accounts read from the given Account rows per administration.
 	 *
-	 * @param array<string, list<array<string,mixed>>> $charts     Account rows per administration.
+	 * @param array<string, list<array<string,mixed>>|\Throwable> $charts Account rows per administration, or the failure reading them.
 	 * @param array<string, string>                    $overrides  App-config values.
 	 *
 	 * @return MaterialiseGlTransactionAction
@@ -65,7 +66,14 @@ final class MaterialiseGlTransactionRoleAccountsTest extends TestCase {
 		$accounts->method('setRegister')->willReturnSelf();
 		$accounts->method('setSchema')->willReturnSelf();
 		$accounts->method('findAll')->willReturnCallback(
-			static fn (array $config): array => ($charts[(string) ($config['filters']['administrationId'] ?? '')] ?? [])
+			static function (array $config) use ($charts): array {
+				$chart = ($charts[(string) ($config['filters']['administrationId'] ?? '')] ?? []);
+				if ($chart instanceof \Throwable) {
+					throw $chart;
+				}
+
+				return $chart;
+			}
 		);
 
 		return new MaterialiseGlTransactionAction(
@@ -94,10 +102,11 @@ final class MaterialiseGlTransactionRoleAccountsTest extends TestCase {
 	 *
 	 * @param MaterialiseGlTransactionAction $action         The action.
 	 * @param string                         $administration The administration.
+	 * @param array<string,mixed>            $parameters     Extra action parameters, such as the declared booking path.
 	 *
 	 * @return list<array{0:string,1:string,2:float}>
 	 */
-	private function postPurchase(MaterialiseGlTransactionAction $action, string $administration): array {
+	private function postPurchase(MaterialiseGlTransactionAction $action, string $administration, array $parameters = []): array {
 		$action->execute(
 			new LifecycleActionContext(
 				objectData: [
@@ -107,7 +116,7 @@ final class MaterialiseGlTransactionRoleAccountsTest extends TestCase {
 					'state' => 'posted',
 				],
 				previousData: [],
-				parameters: ['sourceSchema' => 'APInvoice'],
+				parameters: ['sourceSchema' => 'APInvoice'] + $parameters,
 				actionName: MaterialiseGlTransactionAction::class
 			)
 		);
@@ -165,4 +174,21 @@ final class MaterialiseGlTransactionRoleAccountsTest extends TestCase {
 		$this->expectExceptionMessageMatches('/gem-1.*"input-vat"/');
 		$this->postPurchase(action: $action, administration: 'gem-1');
 	}//end testAChartWithoutTheRoleRefusesThePosting()
+
+	/**
+	 * A chart that cannot be read is refused with the read error through the booking journal, not as a missing role.
+	 *
+	 * @return void
+	 */
+	public function testAChartReadFailureIsNotReportedAsAMissingRole(): void {
+		$action = $this->action(charts: ['gem-1' => new RuntimeException('OpenRegister is unavailable')]);
+
+		try {
+			$this->postPurchase(action: $action, administration: 'gem-1', parameters: ['booking' => 'journal']);
+			self::fail('The posting should have been refused.');
+		} catch (RuntimeException $e) {
+			self::assertSame('OpenRegister is unavailable', $e->getMessage());
+			self::assertNotInstanceOf(ChartRoleMissingException::class, $e);
+		}
+	}//end testAChartReadFailureIsNotReportedAsAMissingRole()
 }//end class

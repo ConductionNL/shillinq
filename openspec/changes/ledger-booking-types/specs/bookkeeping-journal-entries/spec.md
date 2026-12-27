@@ -158,3 +158,27 @@ Before the JournalEntry `post` and `postDirect` declarations are switched to `bo
 - GIVEN an approved expense claim whose meals receipt maps to account 4440, which no account of the administration carries
 - WHEN `occ shillinq:ledger:journal-switch-check <administration> --expense-claims` runs
 - THEN the claim is listed with account number 4440, and the command exits 1
+
+### Requirement: A payment without a clearing account is refused (REQ-LBT-010)
+
+A captured payment, a paid payment request and a provider payout SHALL book against the clearing account set in `paymentRevenueAccounts`. When none is configured, the booking SHALL be refused with a reason that names the clearing account setting, and no journal entry SHALL be saved. A booking SHALL NOT fall back to a placeholder account number.
+
+#### Scenario: A capture without a clearing account is refused
+- GIVEN no clearing account is configured for payments
+- WHEN `CaptureBookingService` books a captured payment
+- THEN no journal entry is saved, and the refusal names the clearing account setting
+
+#### Scenario: A payment reconciliation without a clearing account is refused
+- GIVEN no clearing account is configured for payments
+- WHEN `PaymentReconciliationService` books a paid request
+- THEN no journal entry is saved, and the request waits as captured but unapplied with a reason naming the clearing account setting
+
+#### Scenario: A payout without a clearing account stays matched
+- GIVEN no clearing account is configured for payments
+- WHEN `PayoutPostingRule` builds the payout's lines
+- THEN it refuses naming the clearing account setting, and `PayoutIntakeService` leaves the payout matched with its warning
+
+#### Scenario: A configured clearing account posts as today
+- GIVEN a clearing account 1100 is configured
+- WHEN each of the three services books
+- THEN its lines name 1100
