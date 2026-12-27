@@ -41,7 +41,7 @@ already read off a `Verplichting` — so those guards run unmodified against a
 - **WHEN** filtered to schema `Requisition`
 - **THEN** at least one seeded Requisition exists with `statusCode` `draft`, `submitted`, and `approved`, each with a matching `RequisitionLine` whose `lineTotal` sums to `totaalbedrag_excl_btw`
 
-@e2e exclude: schema/seed-data declaration only, verified by `PurchaseRequisitionFragmentTest`; no dedicated UI to drive for a static fixture check.
+@e2e exclude a static seed-data rule with no screen; covered by tests/Unit/Settings/PurchaseRequisitionFragmentTest.php::testSeedDataCoversLifecycleStates (phpunit), which asserts a seeded draft, submitted and approved Requisition, each with lines whose totals sum to the requisition total
 
 ### Requirement: REQ-REQ-002: Requisition approval MUST reuse BudgetBlocker synchronously and fail closed
 
@@ -134,7 +134,7 @@ or `converted`.
 - **WHEN** `createPurchaseOrder()` runs with a blank `requisitionId`, or one that resolves to a Requisition that is not `approved`/`converted`
 - **THEN** it throws before persisting the PurchaseOrder
 
-@e2e exclude: backend policy-gate logic; no dedicated UI toggle shipped in this change (app-config only).
+@e2e exclude a backend policy gate with no UI toggle (app-config only); covered by tests/Unit/Service/PurchaseOrderServiceEdgesTest.php::testRequisitionPolicyRefusesBlankRequisition and ::testRequisitionPolicyChecksTheRequisitionStatus (phpunit): a blank, unknown or draft requisition is refused before anything is saved, and a converted one passes
 
 ### Requirement: REQ-REQ-005: Every requisition endpoint MUST be IDOR-safe and server-authoritative
 
