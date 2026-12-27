@@ -374,7 +374,7 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 	 *
 	 * @throws RuntimeException For a pass-through claim on the pass-through declaration.
 	 *
-	 * @spec openspec/changes/expenses-category-mapping/tasks.md#task-3.2
+	 * @spec openspec/changes/archive/2026-11-20-expenses-category-mapping/tasks.md#task-3.2
 	 */
 	private function postsClaim(array $claim, array $parameters): bool {
 		$claimIsPassThrough = ((string)($claim['settlementMode'] ?? '') === self::PASS_THROUGH);
@@ -400,7 +400,7 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 	 *
 	 * @return array<string,mixed>
 	 *
-	 * @spec openspec/changes/expenses-category-mapping/tasks.md#task-3.2
+	 * @spec openspec/changes/archive/2026-11-20-expenses-category-mapping/tasks.md#task-3.2
 	 */
 	private function withBackReference(array $source, array $reference): array {
 		if ($reference['schema'] !== 'ExpenseClaimEntry') {
@@ -422,7 +422,7 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 	 *
 	 * @throws RuntimeException When no resolver was injected.
 	 *
-	 * @spec openspec/changes/expenses-category-mapping/tasks.md#task-3.2
+	 * @spec openspec/changes/archive/2026-11-20-expenses-category-mapping/tasks.md#task-3.2
 	 */
 	private function expenseClaimPosting(): ExpenseClaimPosting {
 		if ($this->expenseAccounts === null) {
@@ -801,7 +801,7 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 	 *
 	 * @return list<array<string,mixed>>
 	 *
-	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-1.2
 	 */
 	private function reverseChargePair(array $reverse, string $label): array {
 		$vat   = $this->vatStamper();
@@ -1049,7 +1049,7 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 	 *
 	 * @return array<string, array{base: int, vat: float|null}>
 	 *
-	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-1.2
 	 */
 	private function addToVatGroup(array $groups, array $line): array {
 		$code     = (string)$line['code'];
@@ -1073,7 +1073,7 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 	 *
 	 * @return array<string, array{base: int, vat: float|null}>
 	 *
-	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-1.2
 	 */
 	private function applyVatBreakdown(array $groups, array $breakdown): array {
 		$charged = [];

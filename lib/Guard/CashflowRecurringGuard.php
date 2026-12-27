@@ -47,7 +47,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/zzp-cashflow-13wk/tasks.md#task-5
+ * @spec openspec/changes/archive/2026-06-14-zzp-cashflow-13wk/tasks.md#task-5
  * @spec openspec/changes/archive/2026-11-24-budget-known-costs/specs/budget-known-costs/spec.md#req-bkc-002
  */
 
@@ -67,7 +67,7 @@ use OCA\Shillinq\Util\ObjectIdentifier;
  *
  * Fail-closed: any unexpected exception denies the save (CWE-863).
  *
- * @spec openspec/changes/zzp-cashflow-13wk/tasks.md#task-5
+ * @spec openspec/changes/archive/2026-06-14-zzp-cashflow-13wk/tasks.md#task-5
  */
 class CashflowRecurringGuard {
 
@@ -112,7 +112,7 @@ class CashflowRecurringGuard {
 	 *
 	 * @return bool True when the recurring definition may be saved.
 	 *
-	 * @spec openspec/changes/zzp-cashflow-13wk/tasks.md#task-5
+	 * @spec openspec/changes/archive/2026-06-14-zzp-cashflow-13wk/tasks.md#task-5
 	 */
 	public function validateOnSave(array $recurring): bool {
 		try {

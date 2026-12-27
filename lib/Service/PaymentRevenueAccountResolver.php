@@ -24,7 +24,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-002)
+ * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-002)
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -40,7 +40,7 @@ use OCP\IAppConfig;
 /**
  * Resolves the revenue account a captured object request books against.
  *
- * @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-002)
+ * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-002)
  */
 final class PaymentRevenueAccountResolver {
 	/**
@@ -85,7 +85,7 @@ final class PaymentRevenueAccountResolver {
 	 *
 	 * @return string|null The account number, or null when the type is unmapped.
 	 *
-	 * @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-002)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-002)
 	 */
 	public function resolve(string $requestType): ?string {
 		$account = (string)($this->all()[$requestType] ?? '');
@@ -103,7 +103,7 @@ final class PaymentRevenueAccountResolver {
 	 *
 	 * @return array<string, string> Request type to account number.
 	 *
-	 * @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-002)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-002)
 	 */
 	public function all(): array {
 		$raw = $this->appConfig->getValueString('shillinq', self::CONFIG_KEY, '');
@@ -144,7 +144,7 @@ final class PaymentRevenueAccountResolver {
 	 *
 	 * @throws InvalidArgumentException When a value is not an account number.
 	 *
-	 * @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-002)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-002)
 	 */
 	public function save(array $submitted): array {
 		$map = $this->all();
@@ -184,7 +184,7 @@ final class PaymentRevenueAccountResolver {
 	 *
 	 * @return array<string, string> Request type to account number or ''.
 	 *
-	 * @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-002)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-002)
 	 */
 	public function form(): array {
 		$map = $this->all();

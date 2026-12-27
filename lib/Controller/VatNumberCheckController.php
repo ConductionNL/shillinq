@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/tax-vat-number-check/tasks.md#task-2.1
+ * @spec openspec/changes/archive/2026-11-17-tax-vat-number-check/tasks.md#task-2.1
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -70,7 +70,7 @@ class VatNumberCheckController extends Controller {
 	 *
 	 * @return JSONResponse 200 with status, check date and last valid date; 401, 404 or 422.
 	 *
-	 * @spec openspec/changes/tax-vat-number-check/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-17-tax-vat-number-check/tasks.md#task-2.1
 	 */
 	#[NoAdminRequired]
 	public function check(string $type, string $id): JSONResponse {

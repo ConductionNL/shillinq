@@ -67,7 +67,7 @@ interface AccountantsdossierExportServiceInterface {
 	 *
 	 * @throws RuntimeException When the bundle cannot be written.
 	 *
-	 * @spec openspec/changes/bookkeeping-bado-controleprotocol/tasks.md#task-16
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-bado-controleprotocol/tasks.md#task-16
 	 */
 	public function exportDossier(string $protocolId): array;
 }//end interface

@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-verplichtingenadministratie/tasks.md#task-1.4
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-verplichtingenadministratie/tasks.md#task-1.4
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -35,7 +35,7 @@ use OCP\IAppConfig;
  * The register lookups the commitment guards share. A failure propagates;
  * the guard decides how to treat it.
  *
- * @spec openspec/changes/bookkeeping-verplichtingenadministratie/tasks.md#task-1.4
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-verplichtingenadministratie/tasks.md#task-1.4
  */
 final class RegisterRecordFinder {
 
@@ -59,7 +59,7 @@ final class RegisterRecordFinder {
 	 *
 	 * @return array<int, array<string, mixed>> Matching records (possibly empty).
 	 *
-	 * @spec openspec/changes/bookkeeping-verplichtingenadministratie/tasks.md#task-1.4
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-verplichtingenadministratie/tasks.md#task-1.4
 	 */
 	public function records(string $schema, RecordQuery $query): array {
 		$config = $query->toConfig();
@@ -80,7 +80,7 @@ final class RegisterRecordFinder {
 	 *
 	 * @return array<string, mixed>|null The first record, or null.
 	 *
-	 * @spec openspec/changes/bookkeeping-verplichtingenadministratie/tasks.md#task-1.4
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-verplichtingenadministratie/tasks.md#task-1.4
 	 */
 	public function first(array $records): array|null {
 		if (count($records) === 0) {

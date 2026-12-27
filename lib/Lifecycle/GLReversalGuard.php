@@ -36,7 +36,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/missing-lifecycle-guards/tasks.md#task-2
+ * @spec openspec/changes/archive/2026-07-13-missing-lifecycle-guards/tasks.md#task-2
  */
 
 declare(strict_types=1);
@@ -56,7 +56,7 @@ use OCA\Shillinq\Util\ObjectRows;
  * Fail-closed: a missing `glTransactionId`, an unresolvable GLTransaction, or
  * any lookup exception all deny the void.
  *
- * @spec openspec/changes/missing-lifecycle-guards/tasks.md#task-2
+ * @spec openspec/changes/archive/2026-07-13-missing-lifecycle-guards/tasks.md#task-2
  */
 class GLReversalGuard {
 	/**
@@ -81,7 +81,7 @@ class GLReversalGuard {
 	 *
 	 * @return bool True when the linked GLTransaction is reversed and void may proceed.
 	 *
-	 * @spec openspec/changes/missing-lifecycle-guards/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-07-13-missing-lifecycle-guards/tasks.md#task-2
 	 */
 	public function isReversed(array $object): bool {
 		$glTransactionId = trim((string)($object['glTransactionId'] ?? ''));

@@ -36,7 +36,7 @@ use OCA\Shillinq\Service\Seed\SeedMessages;
  * SettingsService runs these seeds; RegisterLocation supplies the OpenRegister
  * availability check and the register slug.
  *
- * @spec openspec/changes/add-shillinq-archiefwet-retention/tasks.md#task-11
+ * @spec openspec/changes/archive/2026-06-14-add-shillinq-archiefwet-retention/tasks.md#task-11
  */
 class TemplateSeedService {
 
@@ -122,7 +122,7 @@ class TemplateSeedService {
 	 *
 	 * @return array<string,mixed> Result with success flag, seeded count, skipped count.
 	 *
-	 * @spec openspec/changes/add-shillinq-consultancy-project-accounting/tasks.md#task-14
+	 * @spec openspec/changes/archive/2026-06-14-add-shillinq-consultancy-project-accounting/tasks.md#task-14
 	 */
 	public function seedRateCardTemplates(string $administrationId): array {
 		$read = $this->administrationFileRows(seed: 'rateCards', administrationId: $administrationId);
@@ -157,7 +157,7 @@ class TemplateSeedService {
 	 *
 	 * @return array<string,mixed> Result with success flag, seeded count, skipped count.
 	 *
-	 * @spec openspec/changes/add-shillinq-archiefwet-retention/tasks.md#task-11
+	 * @spec openspec/changes/archive/2026-06-14-add-shillinq-archiefwet-retention/tasks.md#task-11
 	 */
 	public function seedSelectielijst(): array {
 		$read = $this->fileRows(seed: 'selectielijst');
@@ -197,7 +197,7 @@ class TemplateSeedService {
 	 *
 	 * @return array<string,mixed> Result with success flag, seeded count, skipped count.
 	 *
-	 * @spec openspec/changes/add-shillinq-cost-centers-dimensions/tasks.md#task-11
+	 * @spec openspec/changes/archive/2026-06-14-add-shillinq-cost-centers-dimensions/tasks.md#task-11
 	 */
 	public function seedAllocationRules(string $administrationId): array {
 		$refusal = $this->administrationRefusal(administrationId: $administrationId);
@@ -270,7 +270,7 @@ class TemplateSeedService {
 	 *
 	 * @return array<string,mixed> Result with success flag, seeded count, skipped count.
 	 *
-	 * @spec openspec/changes/bookkeeping-verplichtingenadministratie/tasks.md#task-1.7
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-verplichtingenadministratie/tasks.md#task-1.7
 	 */
 	public function seedMandateTemplates(string $administrationId): array {
 		$read = $this->administrationFileRows(seed: 'mandates', administrationId: $administrationId);

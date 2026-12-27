@@ -47,7 +47,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-treasury-ihb/tasks.md#external-adapter
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-treasury-ihb/tasks.md#external-adapter
  */
 
 declare(strict_types=1);
@@ -62,7 +62,7 @@ use Throwable;
 /**
  * Consumer-side facade over `TreasuryRateAdapterInterface`.
  *
- * @spec openspec/changes/bookkeeping-treasury-ihb/tasks.md#external-adapter
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-treasury-ihb/tasks.md#external-adapter
  */
 class TreasuryRateService {
 	/**

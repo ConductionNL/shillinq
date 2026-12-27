@@ -44,7 +44,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/zzp-cashflow-13wk/tasks.md#task-27
+ * @spec openspec/changes/archive/2026-06-14-zzp-cashflow-13wk/tasks.md#task-27
  */
 
 declare(strict_types=1);
@@ -58,7 +58,7 @@ use OCA\Shillinq\Util\PdfDocument;
  *
  * @psalm-api
  *
- * @spec openspec/changes/zzp-cashflow-13wk/tasks.md#task-27
+ * @spec openspec/changes/archive/2026-06-14-zzp-cashflow-13wk/tasks.md#task-27
  *
  * @SuppressWarnings(PHPMD.ElseExpression) Pre-existing style debt (issue
  *     #506): early-return refactor deferred pending full behavioral
@@ -186,7 +186,7 @@ class CashflowPdfRenderer {
 	 *
 	 * @return array{filename:string,mimeType:string,payload:string}
 	 *
-	 * @spec openspec/changes/zzp-cashflow-13wk/tasks.md#task-27
+	 * @spec openspec/changes/archive/2026-06-14-zzp-cashflow-13wk/tasks.md#task-27
 	 */
 	public function render(
 		array $horizon,

@@ -29,7 +29,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookings-resource-calendar/tasks.md#task-4
+ * @spec openspec/changes/archive/2026-06-14-bookings-resource-calendar/tasks.md#task-4
  */
 
 declare(strict_types=1);

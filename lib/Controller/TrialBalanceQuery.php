@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-trial-balance/tasks.md#task-4-1
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-trial-balance/tasks.md#task-4-1
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -30,7 +30,7 @@ use OCP\IRequest;
 /**
  * Which period of which administration, compared with which prior period.
  *
- * @spec openspec/changes/bookkeeping-trial-balance/tasks.md#task-4-1
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-trial-balance/tasks.md#task-4-1
  */
 final class TrialBalanceQuery {
 	/**
@@ -76,7 +76,7 @@ final class TrialBalanceQuery {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/bookkeeping-trial-balance/tasks.md#task-4-1
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-trial-balance/tasks.md#task-4-1
 	 */
 	public function inputError(): ?string {
 		if ($this->periodId === '') {
@@ -96,7 +96,7 @@ final class TrialBalanceQuery {
 	 *
 	 * @return array<string,string>
 	 *
-	 * @spec openspec/changes/bookkeeping-trial-balance/tasks.md#task-4-1
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-trial-balance/tasks.md#task-4-1
 	 */
 	public function filters(): array {
 		if ($this->priorPeriodId !== '' && preg_match(self::ID_PATTERN, $this->priorPeriodId) === 1) {

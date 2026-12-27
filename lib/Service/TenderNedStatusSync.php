@@ -42,7 +42,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-tenderned-integratie/tasks.md#task-6
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-tenderned-integratie/tasks.md#task-6
  */
 
 declare(strict_types=1);
@@ -64,7 +64,7 @@ use Throwable;
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  *
- * @spec openspec/changes/bookkeeping-tenderned-integratie/tasks.md#task-6
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-tenderned-integratie/tasks.md#task-6
  */
 class TenderNedStatusSync implements TenderNedStatusSyncInterface {
 
@@ -114,7 +114,7 @@ class TenderNedStatusSync implements TenderNedStatusSyncInterface {
 	 *
 	 * @return bool True when a sync attempt was made; false when ineligible.
 	 *
-	 * @spec openspec/changes/bookkeeping-tenderned-integratie/tasks.md#task-6
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-tenderned-integratie/tasks.md#task-6
 	 */
 	public function syncCompletion(array $oplevering): bool {
 		try {

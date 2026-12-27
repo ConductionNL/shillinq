@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-detachering-payroll-administratie/specs.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-detachering-payroll-administratie/specs.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -50,7 +50,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 /**
  * Receives signed external-payroll CloudEvents and reflects deductions onto Payroll.
  *
- * @spec openspec/changes/bookkeeping-detachering-payroll-administratie/specs.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-detachering-payroll-administratie/specs.md
  * @spec openspec/specs/platform-properties/spec.md#REQ-PLAT-001
  */
 class PayrollWebhookController extends Controller {
@@ -86,7 +86,7 @@ class PayrollWebhookController extends Controller {
 	 *
 	 * @return JSONResponse 501 — the webhook accepts POST only.
 	 *
-	 * @spec openspec/changes/bookkeeping-detachering-payroll-administratie/specs.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-detachering-payroll-administratie/specs.md
 	 * Rate limit: payroll-provider integration surface — machine caller with
 	 * its own credential.
 	 */
@@ -112,7 +112,7 @@ class PayrollWebhookController extends Controller {
 	 * @return JSONResponse 200 on success/idempotent replay; 400 malformed or
 	 *                      bad/missing signature; 422 unknown payroll.
 	 *
-	 * @spec openspec/changes/bookkeeping-detachering-payroll-administratie/specs.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-detachering-payroll-administratie/specs.md
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
@@ -145,7 +145,7 @@ class PayrollWebhookController extends Controller {
 	 *
 	 * @return PayrollEvent|JSONResponse
 	 *
-	 * @spec openspec/changes/bookkeeping-detachering-payroll-administratie/specs.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-detachering-payroll-administratie/specs.md
 	 */
 	private function decodedEvent(string $rawBody): PayrollEvent|JSONResponse {
 		$event = json_decode($rawBody, true);
@@ -182,7 +182,7 @@ class PayrollWebhookController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/bookkeeping-detachering-payroll-administratie/specs.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-detachering-payroll-administratie/specs.md
 	 */
 	private function processed(PayrollEvent $event): JSONResponse {
 		try {
@@ -328,7 +328,7 @@ class PayrollWebhookController extends Controller {
 	 *
 	 * @return array<string, mixed> The applied result.
 	 *
-	 * @spec openspec/changes/bookkeeping-detachering-payroll-administratie/specs.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-detachering-payroll-administratie/specs.md
 	 */
 	private function applied(PayrollEventRun $run): array {
 		$created = $this->savedDeductions(run: $run);

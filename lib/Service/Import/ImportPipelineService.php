@@ -33,10 +33,10 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/administration-import-migration/tasks.md#task-11
- * @spec openspec/changes/administration-import-migration/tasks.md#task-12
- * @spec openspec/changes/administration-import-migration/tasks.md#task-13
- * @spec openspec/changes/administration-import-migration/tasks.md#task-14
+ * @spec openspec/changes/archive/2026-06-15-administration-import-migration/tasks.md#task-11
+ * @spec openspec/changes/archive/2026-06-15-administration-import-migration/tasks.md#task-12
+ * @spec openspec/changes/archive/2026-06-15-administration-import-migration/tasks.md#task-13
+ * @spec openspec/changes/archive/2026-06-15-administration-import-migration/tasks.md#task-14
  */
 
 declare(strict_types=1);
@@ -51,7 +51,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Staged XAF/CSV import pipeline (REQ-AIM-005 .. REQ-AIM-009).
  *
- * @spec openspec/changes/administration-import-migration/tasks.md#task-11
+ * @spec openspec/changes/archive/2026-06-15-administration-import-migration/tasks.md#task-11
  *
  * @SuppressWarnings(PHPMD.ElseExpression)
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity)
@@ -115,7 +115,7 @@ class ImportPipelineService {
 	 *
 	 * @return string Hex idempotency key.
 	 *
-	 * @spec openspec/changes/administration-import-migration/tasks.md#task-13
+	 * @spec openspec/changes/archive/2026-06-15-administration-import-migration/tasks.md#task-13
 	 */
 	public function computeIdempotencyKey(array $batch): string {
 		$payload = [
@@ -185,7 +185,7 @@ class ImportPipelineService {
 	 *
 	 * @return string Hex staged-state hash.
 	 *
-	 * @spec openspec/changes/administration-import-migration/tasks.md#task-12
+	 * @spec openspec/changes/archive/2026-06-15-administration-import-migration/tasks.md#task-12
 	 */
 	public function computeStagedHash(array $stagingPayload, array $mappings): string {
 		return hash('sha256', json_encode(['payload' => $stagingPayload, 'mappings' => $mappings], JSON_THROW_ON_ERROR));
@@ -203,7 +203,7 @@ class ImportPipelineService {
 	 *
 	 * @return array<string,mixed> Result with 'stagedCounts', 'stagingPayload', 'findings'.
 	 *
-	 * @spec openspec/changes/administration-import-migration/tasks.md#task-13
+	 * @spec openspec/changes/archive/2026-06-15-administration-import-migration/tasks.md#task-13
 	 */
 	public function stage(string $batchId): array {
 		$batch = $this->loadBatch(batchId: $batchId);
@@ -292,7 +292,7 @@ class ImportPipelineService {
 	 *
 	 * @return array<string,mixed> 'mappings', 'blocking' (bool), 'findings'.
 	 *
-	 * @spec openspec/changes/administration-import-migration/tasks.md#task-9
+	 * @spec openspec/changes/archive/2026-06-15-administration-import-migration/tasks.md#task-9
 	 */
 	public function resolveMappings(string $batchId): array {
 		$batch = $this->loadBatch(batchId: $batchId);
@@ -363,7 +363,7 @@ class ImportPipelineService {
 	 *
 	 * @return array<string,mixed> The ImportMapping field map.
 	 *
-	 * @spec openspec/changes/administration-import-migration/tasks.md#task-9
+	 * @spec openspec/changes/archive/2026-06-15-administration-import-migration/tasks.md#task-9
 	 */
 	private function resolveOne(array $account, array $context): array {
 		return array_merge(
@@ -381,7 +381,7 @@ class ImportPipelineService {
 	 *
 	 * @return array<string,mixed>
 	 *
-	 * @spec openspec/changes/administration-import-migration/tasks.md#task-9
+	 * @spec openspec/changes/archive/2026-06-15-administration-import-migration/tasks.md#task-9
 	 */
 	private function mappingBase(array $account, string $administrationId, string $batchId): array {
 		$rgs = (string)($account['rgsCode'] ?? '');
@@ -410,7 +410,7 @@ class ImportPipelineService {
 	 *
 	 * @return array{targetAccount:string|null,mappingSource:string,confirmed:bool}
 	 *
-	 * @spec openspec/changes/administration-import-migration/tasks.md#task-9
+	 * @spec openspec/changes/archive/2026-06-15-administration-import-migration/tasks.md#task-9
 	 */
 	private function mappingTarget(array $account, array $chart, array $profileMap): array {
 		$confirmed = $this->confirmedTarget(account: $account, chart: $chart, profileMap: $profileMap);
@@ -437,7 +437,7 @@ class ImportPipelineService {
 	 *
 	 * @return array{targetAccount:string,mappingSource:string,confirmed:bool}|null
 	 *
-	 * @spec openspec/changes/administration-import-migration/tasks.md#task-9
+	 * @spec openspec/changes/archive/2026-06-15-administration-import-migration/tasks.md#task-9
 	 */
 	private function confirmedTarget(array $account, array $chart, array $profileMap): array|null {
 		$sourceCode = (string)($account['code'] ?? '');
@@ -485,7 +485,7 @@ class ImportPipelineService {
 	 *
 	 * @return bool True when at least one row is unmapped or unconfirmed.
 	 *
-	 * @spec openspec/changes/administration-import-migration/tasks.md#task-9
+	 * @spec openspec/changes/archive/2026-06-15-administration-import-migration/tasks.md#task-9
 	 */
 	public function mappingsBlock(array $mappings): bool {
 		foreach ($mappings as $row) {
@@ -517,7 +517,7 @@ class ImportPipelineService {
 	 *
 	 * @return array{findings:array<int,array<string,mixed>>,valid:bool}
 	 *
-	 * @spec openspec/changes/administration-import-migration/tasks.md#task-11
+	 * @spec openspec/changes/archive/2026-06-15-administration-import-migration/tasks.md#task-11
 	 */
 	public function validate(array $batch): array {
 		$staging = ($batch['stagingPayload'] ?? []);
@@ -548,7 +548,7 @@ class ImportPipelineService {
 	 *
 	 * @return array<int,array<string,mixed>>
 	 *
-	 * @spec openspec/changes/administration-import-migration/tasks.md#task-11
+	 * @spec openspec/changes/archive/2026-06-15-administration-import-migration/tasks.md#task-11
 	 */
 	private function balanceFindings(mixed $staging): array {
 		[$debit, $credit] = $this->sumOpeningBalance(staging: $staging);
@@ -573,7 +573,7 @@ class ImportPipelineService {
 	 *
 	 * @return array<int,array<string,mixed>>
 	 *
-	 * @spec openspec/changes/administration-import-migration/tasks.md#task-11
+	 * @spec openspec/changes/archive/2026-06-15-administration-import-migration/tasks.md#task-11
 	 */
 	private function periodFindings(array $batch): array {
 		if (($batch['periodOpen'] ?? null) === false) {
@@ -597,7 +597,7 @@ class ImportPipelineService {
 	 *
 	 * @return array<int,array<string,mixed>>
 	 *
-	 * @spec openspec/changes/administration-import-migration/tasks.md#task-11
+	 * @spec openspec/changes/archive/2026-06-15-administration-import-migration/tasks.md#task-11
 	 */
 	private function mappingFindings(mixed $mappings): array {
 		$findings = [];
@@ -625,7 +625,7 @@ class ImportPipelineService {
 	 *
 	 * @return array<int,array<string,mixed>> Findings (empty when matched).
 	 *
-	 * @spec openspec/changes/administration-import-migration/tasks.md#task-11
+	 * @spec openspec/changes/archive/2026-06-15-administration-import-migration/tasks.md#task-11
 	 */
 	private function validateControlAccount(array $staging, string $side): array {
 		$controlAmount = (float)($staging[$side . 'ControlOpeningAmount'] ?? 0.0);
@@ -679,7 +679,7 @@ class ImportPipelineService {
 	 *
 	 * @return array<int,array<string,mixed>> Warning findings for possible duplicates.
 	 *
-	 * @spec openspec/changes/administration-import-migration/tasks.md#task-11
+	 * @spec openspec/changes/archive/2026-06-15-administration-import-migration/tasks.md#task-11
 	 */
 	private function dedupePreview(array $staging): array {
 		$findings = [];
@@ -721,7 +721,7 @@ class ImportPipelineService {
 	 *
 	 * @return array<string,mixed> The dry-run report.
 	 *
-	 * @spec openspec/changes/administration-import-migration/tasks.md#task-12
+	 * @spec openspec/changes/archive/2026-06-15-administration-import-migration/tasks.md#task-12
 	 */
 	public function dryRun(array $batch): array {
 		$staging = ($batch['stagingPayload'] ?? []);
@@ -815,7 +815,7 @@ class ImportPipelineService {
 	 *
 	 * @return array<string,mixed> 'status', 'postingRefs', 'findings', 'idempotent'.
 	 *
-	 * @spec openspec/changes/administration-import-migration/tasks.md#task-13
+	 * @spec openspec/changes/archive/2026-06-15-administration-import-migration/tasks.md#task-13
 	 */
 	public function post(array $batch): array {
 		// Idempotency (REQ-AIM-009): an already-posted key is a no-op.
@@ -844,7 +844,7 @@ class ImportPipelineService {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/administration-import-migration/tasks.md#task-13
+	 * @spec openspec/changes/archive/2026-06-15-administration-import-migration/tasks.md#task-13
 	 */
 	private function isAlreadyPosted(array $batch): bool {
 		$existingRefs = ($batch['postingRefs'] ?? null);
@@ -858,7 +858,7 @@ class ImportPipelineService {
 	 *
 	 * @return array<string,mixed>|null
 	 *
-	 * @spec openspec/changes/administration-import-migration/tasks.md#task-13
+	 * @spec openspec/changes/archive/2026-06-15-administration-import-migration/tasks.md#task-13
 	 */
 	private function stagedChangedRefusal(array $batch): array|null {
 		// Dry-run consistency (REQ-AIM-008): staged state must match the dry-run.
@@ -890,7 +890,7 @@ class ImportPipelineService {
 	 *
 	 * @return array<string,mixed>|null
 	 *
-	 * @spec openspec/changes/administration-import-migration/tasks.md#task-13
+	 * @spec openspec/changes/archive/2026-06-15-administration-import-migration/tasks.md#task-13
 	 */
 	private function unbalancedRefusal(array $batch): array|null {
 		[$debit, $credit] = $this->sumOpeningBalance(staging: ($batch['stagingPayload'] ?? []));
@@ -925,7 +925,7 @@ class ImportPipelineService {
 	 *
 	 * @return array<string,mixed> 'status', 'reversalRefs', 'findings'.
 	 *
-	 * @spec openspec/changes/administration-import-migration/tasks.md#task-14
+	 * @spec openspec/changes/archive/2026-06-15-administration-import-migration/tasks.md#task-14
 	 */
 	public function reverse(array $batch, bool $periodOpen): array {
 		if ($this->guard->canReverse(batch: $batch, periodOpen: $periodOpen) === false) {
@@ -959,7 +959,7 @@ class ImportPipelineService {
 	 *
 	 * @return string 'overdue' when the due date is in the past, else 'issued'.
 	 *
-	 * @spec openspec/changes/administration-import-migration/specs/administration-import-migration/spec.md (REQ-AIM-006)
+	 * @spec openspec/specs/administration-import-migration/spec.md (REQ-AIM-006)
 	 */
 	public function openItemStateForDueDate(string $dueDate): string {
 		if ($dueDate === '') {
@@ -1036,7 +1036,7 @@ class ImportPipelineService {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/administration-import-migration/specs/administration-import-migration/spec.md (REQ-AIM-005)
+	 * @spec openspec/specs/administration-import-migration/spec.md (REQ-AIM-005)
 	 */
 	public function hasErrors(array $findings): bool {
 		foreach ($findings as $finding) {
@@ -1055,7 +1055,7 @@ class ImportPipelineService {
 	 *
 	 * @return ImportProfileInterface
 	 *
-	 * @spec openspec/changes/administration-import-migration/specs/administration-import-migration/spec.md (REQ-AIM-003)
+	 * @spec openspec/specs/administration-import-migration/spec.md (REQ-AIM-003)
 	 */
 	public function profileFor(string $sourceSystem): ImportProfileInterface {
 		switch ($sourceSystem) {

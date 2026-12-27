@@ -296,7 +296,7 @@ class SupplierInvoiceService implements SupplierInvoiceServiceInterface {
 	 *
 	 * @return array<string,mixed> The invoice with the check's outcome, when one was made.
 	 *
-	 * @spec openspec/changes/tax-vat-number-check/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-11-17-tax-vat-number-check/tasks.md#task-2.2
 	 */
 	private function checkSeller(array $invoice): array {
 		if ($this->vatNumberCheck === null) {

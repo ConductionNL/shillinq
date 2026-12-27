@@ -36,7 +36,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/missing-lifecycle-guards/tasks.md#task-2
+ * @spec openspec/changes/archive/2026-07-13-missing-lifecycle-guards/tasks.md#task-2
  */
 
 declare(strict_types=1);
@@ -60,7 +60,7 @@ use Psr\Log\LoggerInterface;
  * unavailable, so this guard's behaviour is not silently dictated by the
  * unrelated schema-nesting defect it depends on.
  *
- * @spec openspec/changes/missing-lifecycle-guards/tasks.md#task-2
+ * @spec openspec/changes/archive/2026-07-13-missing-lifecycle-guards/tasks.md#task-2
  */
 class WBSOExportValidationGuard {
 	/**
@@ -85,7 +85,7 @@ class WBSOExportValidationGuard {
 	 *
 	 * @return bool True when every included entry is fully tagged.
 	 *
-	 * @spec openspec/changes/missing-lifecycle-guards/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-07-13-missing-lifecycle-guards/tasks.md#task-2
 	 */
 	public function requireEligibleEntries(array $export): bool {
 		$filters = $this->entryFilters(export: $export);

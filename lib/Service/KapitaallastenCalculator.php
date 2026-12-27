@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-programmabegroting/tasks.md#task-25
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-programmabegroting/tasks.md#task-25
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -34,7 +34,7 @@ use OCA\Shillinq\Support\Cents;
 /**
  * Pure calculator for the straight-line kapitaallasten schedule.
  *
- * @spec openspec/changes/bookkeeping-programmabegroting/tasks.md#task-25
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-programmabegroting/tasks.md#task-25
  */
 class KapitaallastenCalculator {
 	/**
@@ -55,7 +55,7 @@ class KapitaallastenCalculator {
 	 *                          used as a key. Callers indexing with `'2027'`
 	 *                          still work — the lookup is coerced the same way.
 	 *
-	 * @spec openspec/changes/bookkeeping-programmabegroting/tasks.md#task-25
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-programmabegroting/tasks.md#task-25
 	 *
 	 * @SuppressWarnings(PHPMD.LongVariable) BBV domain field names (eersteAfschrijvingsjaar).
 	 */

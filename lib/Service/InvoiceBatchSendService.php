@@ -24,7 +24,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/sales-invoice-sending/tasks.md#task-3.1
+ * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md#task-3.1
  */
 
 declare(strict_types=1);
@@ -48,7 +48,7 @@ use Throwable;
 /**
  * Queues and runs a batch send of issued invoices.
  *
- * @spec openspec/changes/sales-invoice-sending/specs/bookkeeping-accounts-receivable-core/spec.md#requirement-selected-invoices-are-sent-in-one-action-req-sis-003
+ * @spec openspec/specs/bookkeeping-accounts-receivable-core/spec.md#requirement-selected-invoices-are-sent-in-one-action-req-sis-003
  */
 class InvoiceBatchSendService {
 
@@ -106,7 +106,7 @@ class InvoiceBatchSendService {
 	 * @throws OutOfBoundsException     When the user may not act on the administration (shown as not found).
 	 * @throws InvalidArgumentException When no invoice or more than 200 are selected.
 	 *
-	 * @spec openspec/changes/sales-invoice-sending/tasks.md#task-3.2
+	 * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md#task-3.2
 	 */
 	public function queue(string $administrationId, array $invoiceIds, array $options = []): array {
 		if ($administrationId === '' || $this->administrationContext->canAccess(administrationId: $administrationId) === false) {
@@ -150,7 +150,7 @@ class InvoiceBatchSendService {
 	 *
 	 * @return array<string, mixed> The batch as stored, or [] when it does not exist.
 	 *
-	 * @spec openspec/changes/sales-invoice-sending/tasks.md#task-3.1
+	 * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md#task-3.1
 	 */
 	public function run(string $batchId): array {
 		$batch = $this->find(schema: 'InvoiceBatch', id: $batchId);
@@ -187,7 +187,7 @@ class InvoiceBatchSendService {
 	 *
 	 * @return list<string>
 	 *
-	 * @spec openspec/changes/sales-invoice-sending/tasks.md#task-3.2
+	 * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md#task-3.2
 	 */
 	public static function invoiceIds(array $invoiceIds): array {
 		$ids = [];
@@ -248,7 +248,7 @@ class InvoiceBatchSendService {
 	 *
 	 * @return array<string, string>|null
 	 *
-	 * @spec openspec/changes/sales-invoice-sending/tasks.md
+	 * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md
 	 */
 	private function skipBeforeSending(string $administrationId, string $invoiceId, bool $resend): ?array {
 		$invoice = $this->find(schema: 'ARInvoice', id: $invoiceId);

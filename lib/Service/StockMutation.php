@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/inventory-mobile-scanner/tasks.md#T1.4
+ * @spec openspec/changes/archive/2026-06-14-inventory-mobile-scanner/tasks.md#T1.4
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -29,7 +29,7 @@ namespace OCA\Shillinq\Service;
 /**
  * A signed stock change at one location.
  *
- * @spec openspec/changes/inventory-mobile-scanner/tasks.md#T1.4
+ * @spec openspec/changes/archive/2026-06-14-inventory-mobile-scanner/tasks.md#T1.4
  */
 final class StockMutation {
 	/**

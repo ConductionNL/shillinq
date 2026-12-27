@@ -51,7 +51,7 @@ interface OrderFulfilmentGuardInterface {
 	 *
 	 * @return bool True when the delivery may be marked completed.
 	 *
-	 * @spec openspec/changes/bookkeeping-tenderned-integratie/tasks.md#task-8
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-tenderned-integratie/tasks.md#task-8
 	 */
 	public function canVoltooien(array $assignment): bool;
 }//end interface
