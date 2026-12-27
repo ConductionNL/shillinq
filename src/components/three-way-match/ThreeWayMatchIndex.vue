@@ -314,6 +314,13 @@ export default {
 			}
 		},
 
+		/**
+		 * Re-run the match; a refusal shows its message.
+		 *
+		 * @param {object} match The match to re-evaluate.
+		 * @spec openspec/specs/bookkeeping-three-way-matching-engine/spec.md
+		 * @spec openspec/specs/security-endpoint-guards/spec.md#requirement-req-003-exception-responses-shall-not-leak-raw-exception-text
+		 */
 		async reevaluate(match) {
 			if (!match.invoiceId) {
 				return

@@ -428,6 +428,14 @@ export default {
 			})
 		},
 
+		/**
+		 * Post one resolution of the exception; a refusal shows its message.
+		 *
+		 * @param {string} path The resolution endpoint.
+		 * @param {object} extra The fields of this resolution.
+		 * @spec openspec/specs/bookkeeping-purchase-order-3way/spec.md#req-po3w-005
+		 * @spec openspec/specs/security-endpoint-guards/spec.md#requirement-req-003-exception-responses-shall-not-leak-raw-exception-text
+		 */
 		async submitResolution(path, extra) {
 			if (this.notes.trim() === '') {
 				this.actionError = this.t(

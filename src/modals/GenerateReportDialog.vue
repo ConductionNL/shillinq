@@ -523,6 +523,7 @@ export default {
 		 *
 		 * @param {() => Promise<void>} action The request and what follows it.
 		 * @param {() => string} fallback Returns the text for a failure without a server error.
+		 * @spec openspec/specs/security-endpoint-guards/spec.md#requirement-req-003-exception-responses-shall-not-leak-raw-exception-text
 		 */
 		async submitWith(action, fallback) {
 			this.submitting = true
