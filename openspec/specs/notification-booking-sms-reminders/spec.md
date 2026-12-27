@@ -101,6 +101,7 @@ discarded, and channel applies new provider on next send.
 The system SHALL satisfy this requirement: Message template validation and character limit.
 
 #### Scenario: Validate SMS message length
+@e2e exclude partly covered by tests/Unit/Service/Sms/SmsTemplateRendererTest.php::testTheLengthIsCountedWithSampleValuesSubstituted (phpunit), which counts the length after substituting the preview values, and tests/Unit/Service/BookingSmsReminderChannelFragmentTest.php::testMessageTemplateHas160CharLimit (phpunit), which caps the stored template at 160; the on-screen counter and warning are not asserted
 
 **GIVEN** an operator editing the message template,
 **WHEN** the operator enters a template: "Hallo {{customerName}}, uw boeking op {{bookingDate}} om {{bookingTime}} in {{bookingLocation}}. Meer info: {{bookingUrl}}",
@@ -209,6 +210,7 @@ chars). Final SMS is "Hallo Jan Jansen, uw boeking in Amsterdam Hoofdkantoor, K.
 The system SHALL satisfy this requirement: Sender ID customization per provider.
 
 #### Scenario: Set custom sender ID
+@e2e exclude partly covered by tests/Unit/Service/BookingSmsReminderChannelFragmentTest.php::testMessageTemplateHas160CharLimit (phpunit), which caps the sender ID at 11 characters; the example "Bookings2026" is 12 characters and would be refused, and the sender shown on the phone depends on the provider
 
 **GIVEN** an SMS channel with provider MessageBird,
 **WHEN** the operator sets `senderId: "Bookings2026"`,
@@ -235,6 +237,7 @@ fallback missing, SMS dispatch fails with error logged.
 The system SHALL satisfy this requirement: Provider credential storage via openconnector.
 
 #### Scenario: Securely store provider credentials
+@e2e exclude partly covered by tests/Unit/Service/BookingSmsReminderChannelFragmentTest.php::testProviderCredentialsAreNotStoredInline (phpunit), which asserts only a connector reference is stored and the block is flagged sensitive, and tests/Unit/Service/Sms/LogSmsProviderAdapterTest.php::testSendLogsMaskedAndReturnsPending (phpunit); the masked display in the admin UI is not asserted
 
 **GIVEN** an operator configuring MessageBird API key "live_XXXXX",
 **WHEN** the operator saves channel,
@@ -259,6 +262,7 @@ test SMS. Operator sees success or failure message.
 The system SHALL satisfy this requirement: Channel manifest entry and admin navigation.
 
 #### Scenario: Navigate to SMS Reminder Channels admin
+@e2e exclude partly covered by tests/Unit/Service/BookingSmsReminderChannelFragmentTest.php::testManifestExposesSmsChannelPagesAndMenu (phpunit), which asserts the index and detail pages and the menu entry; the menu sits in Shillinq, not in Nextcloud Booking settings as the scenario says
 
 **GIVEN** an operator logged in with booking admin permissions,
 **WHEN** the operator navigates to Nextcloud Booking settings,
@@ -322,6 +326,7 @@ provider). Log available for future billing integration (T3).
 The system SHALL satisfy this requirement: Permissions and access control.
 
 #### Scenario: Restrict channel management to authorized operators
+@e2e exclude partly covered by tests/Unit/Service/BookingSmsReminderChannelFragmentTest.php::testDeclarativeCalculationsNotificationsAndRbac (phpunit), which asserts the channel administrator group holds create, read, update and delete; the five booking:sms-channel permission slugs the scenario lists are not declared, and the denied message is not asserted
 
 **GIVEN** an operator accessing SMS Reminder Channels admin,
 **WHEN** the operator attempts channel CRUD operations,
