@@ -204,11 +204,15 @@ unbalanced postings differing by €0.01 MUST fail.
 
 #### Scenario: A balanced 2-line transaction posts
 
+@e2e exclude A server-side posting guard, not a browser journey. `BalanceGuardTest::testBalancedTwoLineTransactionReturnsTrue` (phpunit) asks the guard whether a debit of 100 and a credit of 100 balance, and it says yes. The post transition itself is the lifecycle engine's part and is not driven there.
+
 - **GIVEN** a draft transaction with lines `{accountNumber:"1000", side:"debit", amount:100}` and `{accountNumber:"4100", side:"credit", amount:100}`
 - **WHEN** the operator transitions to `posted`
 - **THEN** the transition MUST succeed.
 
 #### Scenario: An unbalanced 2-line transaction is rejected
+
+@e2e exclude A server-side posting guard, not a browser journey. `BalanceGuardTest::testUnbalancedTransactionReturnsFalse` (phpunit) asks the guard about a debit of 100 against a credit of 99.99, and it says no. The status staying `draft` is the lifecycle engine's part and is not asserted there.
 
 - **GIVEN** a draft transaction with lines summing to debit `100`,
   credit `99.99`
@@ -217,6 +221,8 @@ unbalanced postings differing by €0.01 MUST fail.
   balanced" error.
 
 #### Scenario: A balanced N-line transaction posts
+
+@e2e exclude A server-side posting guard, not a browser journey. `BalanceGuardTest::testABalancedTransactionOfSeveralLinesReturnsTrue` (phpunit) balances a debit of 100 against credits of 60 and 40, and `testAThreeLineTransactionOneCentShortDoesNotBalance` refuses the same lines with 39.99 as the last credit.
 
 - **GIVEN** a draft transaction with N ≥ 3 lines whose `side=debit`
   amounts sum equal to the `side=credit` amounts sum

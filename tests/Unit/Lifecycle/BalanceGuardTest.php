@@ -324,4 +324,40 @@ class BalanceGuardTest extends TestCase {
 			}//end findAll()
 		};
 	}//end buildObjectServiceStub()
+
+	/**
+	 * A transaction of three lines balances when the debits equal the credits in total.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-general-ledger/spec.md
+	 */
+	public function testABalancedTransactionOfSeveralLinesReturnsTrue(): void {
+		$lines = [
+			['transactionId' => 'txn-3', 'side' => 'debit',  'amount' => 100.00],
+			['transactionId' => 'txn-3', 'side' => 'credit', 'amount' => 60.00],
+			['transactionId' => 'txn-3', 'side' => 'credit', 'amount' => 40.00],
+		];
+		$this->container->method('get')->willReturn($this->buildObjectServiceStub(lines: $lines));
+		// phpcs:ignore CustomSniffs.Functions.NamedParameters
+		self::assertTrue($this->guard->isBalanced(transactionId: 'txn-3'));
+	}//end testABalancedTransactionOfSeveralLinesReturnsTrue()
+
+	/**
+	 * A transaction of three lines that is one cent short on the credit side does not balance.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-general-ledger/spec.md
+	 */
+	public function testAThreeLineTransactionOneCentShortDoesNotBalance(): void {
+		$lines = [
+			['transactionId' => 'txn-4', 'side' => 'debit',  'amount' => 100.00],
+			['transactionId' => 'txn-4', 'side' => 'credit', 'amount' => 60.00],
+			['transactionId' => 'txn-4', 'side' => 'credit', 'amount' => 39.99],
+		];
+		$this->container->method('get')->willReturn($this->buildObjectServiceStub(lines: $lines));
+		// phpcs:ignore CustomSniffs.Functions.NamedParameters
+		self::assertFalse($this->guard->isBalanced(transactionId: 'txn-4'));
+	}//end testAThreeLineTransactionOneCentShortDoesNotBalance()
 }//end class
