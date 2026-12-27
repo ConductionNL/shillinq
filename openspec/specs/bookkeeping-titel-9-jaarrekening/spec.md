@@ -144,8 +144,6 @@ CashFlowStatement is mandatory only for middelgrote en grote rechtspersonen (mid
 - **WHEN** kasstroomoverzicht (indirect method) is generated
 - **THEN** the system produces: **Operationele kasstroom** = nettoresultaat €266k + afschrijvingen €80k − vorderingen-toename €30k − voorraad-toename €15k − crediteuren-afname €20k = €281k. **Investeringskasstroom** = − investeringen €120k = €(120k). **Financieringskasstroom** = − aflossing €50k − dividend €100k = €(150k). **Netto-mutatie geldmiddelen** = €281k − €120k − €150k = €11k. This matches the balans-liquide-middelen change from 2024 (€85k) to 2025 (€95k) = €10k (within rounding).
 
-@e2e exclude covered by tests/Unit/Scenario/Titel9CashFlowScenariosTest.php::testIndirectCashFlowForAMiddelgroteBv (phpunit)
-
 #### Scenario: One-off transaction (asset disposal) elimination in cash flow
 <!-- @e2e exclude spec drift, found by reading the code: CashFlowCalculator adds back depreciation only (tests/Unit/Reporting/Statement/CashFlowCalculatorTest.php::testNoDepreciationIsAddedBackWithoutAFixedAssetNamingTheAccount) and no test posts an asset disposal into the cash flow, so the boekwinst is not eliminated and the proceeds are not shown as an investing flow. Needs a story of its own -->
 
