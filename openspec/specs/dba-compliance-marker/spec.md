@@ -85,6 +85,7 @@ v2, etc.) SHALL be seeded. Operators MAY upload custom models.
 - **WHEN** compliance-scan runs
 - **THEN** a flag MUST be generated: "MODELOVEREENKOMST_VERLOPEN"
 - **AND** user MUST receive advisory to select current modelovereenkomst
+@e2e exclude a detection rule with no screen of its own; the flag half is proven by tests/Unit/BackgroundJob/DBAFlagDetectorsTest.php::testAModelAgreementThatEndedInTwentyTwentyFourIsExpired (a 2024 end date is expired in 2026); the advisory text belongs to the flag's suggestion (phpunit)
 
 ### Requirement: REQ-DBA-003: Risk-score on three pillars + Deliveroo criteria (0–100, four bands)
 
@@ -216,6 +217,7 @@ herbeoordeling request on the intake's anniversary.
 - **WHEN** periodic trigger fires on intake-anniversary
 - **THEN** system MUST send notification: "Bevestig of update DBA intake voor <opdrachtNaam>"
 - **AND** if no response within 30 days, flag MUST be generated: `HERBEOORDELING_OVERDUE`
+@e2e exclude a detection rule with no screen of its own; the overdue half is proven by tests/Unit/BackgroundJob/DBAFlagDetectorsTest.php::testAnIntakeIsOverdueThirtyDaysAfterItsAnniversary (not overdue up to 30 days after the anniversary, overdue after); the notification is sent by the reminder job (phpunit)
 
 ### Requirement: REQ-DBA-010: Opdrachtgever-perspektief (inhuur-flow)
 
