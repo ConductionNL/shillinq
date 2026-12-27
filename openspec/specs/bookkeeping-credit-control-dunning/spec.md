@@ -170,12 +170,16 @@ collection service (`btwVerrekenbaar = false`) and declares this, the fee is inc
 - **THEN** rente MUST be (€8.400 × 0.1015 × 22/365) = €51.39; tarief MUST be 0.1015;
   type MUST be HANDELSRENTE_B2B_6_119A_BW.
 
+@e2e exclude covered in part by tests/Unit/Service/BIKStaffelCalculatorTest.php::testRenteB2BHandelsrenteOn8400Eur22Days (phpunit: rate 0.1015, 22 days and €51.39 are asserted; the calculator returns the type COMMERCIAL_INTEREST_B2_B_6_119_A_BW, not the name this scenario gives, so the scenario wording is out of date)
+
 #### Scenario: B2C rente calculated per art. 6:119 BW (4% per 1-1-2026)
 
 - **GIVEN** invoice €820, partyType=B2C, calculated over 31 days in 2026
 - **WHEN** wettelijkeRente is calculated with no override
 - **THEN** rente MUST be (€820 × 0.04 × 31/365) = €2.79; tarief MUST be 0.04;
   type MUST be WETTELIJKE_RENTE_B2C_6_119_BW.
+
+@e2e exclude covered in part by tests/Unit/Service/BIKStaffelCalculatorTest.php::testRenteB2CWettelijkeRenteOn820Eur31Days (phpunit: rate 0.04, 31 days and €2.79 are asserted; the calculator returns the type STATUTORY_INTEREST_B2_C_6_119_BW, not the name this scenario gives, so the scenario wording is out of date)
 
 #### Scenario: B2C incassokostenstaffel NOT calculated before day 44
 @e2e exclude covered by tests/Unit/Scenario/BookkeepingCreditControlDunningScenariosTest.php::testB2cIncassokostenstaffelIsBlockedBeforeDayFortyFour (phpunit)
