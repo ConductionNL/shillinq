@@ -86,6 +86,7 @@ input MUST yield HTTP 422; malformed input MUST yield 400. The summary screen
 displays `transactionCount` and the matched / unmatched breakdown.
 
 #### Scenario: A valid CAMT.053 upload creates a statement and lines
+@e2e exclude an API endpoint and a repair step with no screen of their own; covered by phpunit tests/Unit/Controller/BankStatementImportControllerTest.php::testValidImportCreatesStatementAndLines (one statement and N lines scoped to the server-resolved administration, with transactionCount N, matchedCount 0 and unmatchedCount N).
 
 - **Given** a well-formed CAMT.053 file with N entries
 - **When** the file is POSTed to `/api/v1/bank-statements/import`
