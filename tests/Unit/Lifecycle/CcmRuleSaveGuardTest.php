@@ -49,11 +49,19 @@ class CcmRuleSaveGuardTest extends TestCase {
 	 * @return array<string,mixed> The schema.
 	 */
 	private function schema(): array {
-		$path = dirname(__DIR__, 3) . '/lib/Settings/register.d/bookkeeping-ccm-rule-engine.json';
-		$data = json_decode((string)file_get_contents($path), true, 512, JSON_THROW_ON_ERROR);
-
-		return $data['components']['schemas']['CcmRule'];
+		return $this->fragment()['components']['schemas']['CcmRule'];
 	}//end schema()
+
+	/**
+	 * Load the CCM rule engine register fragment.
+	 *
+	 * @return array<string,mixed> The fragment.
+	 */
+	private function fragment(): array {
+		$path = dirname(__DIR__, 3) . '/lib/Settings/register.d/bookkeeping-ccm-rule-engine.json';
+
+		return json_decode((string)file_get_contents($path), true, 512, JSON_THROW_ON_ERROR);
+	}//end fragment()
 
 	/**
 	 * A rule with an unknown operator is refused.
@@ -105,27 +113,21 @@ class CcmRuleSaveGuardTest extends TestCase {
 	 * @return void
 	 */
 	public function testEverySeedRuleSetsEnabledExplicitly(): void {
-		$path = dirname(__DIR__, 3) . '/lib/Settings/register.d/bookkeeping-ccm-rule-engine.json';
-		$data = json_decode((string)file_get_contents($path), true, 512, JSON_THROW_ON_ERROR);
-
-		$seeds = 0;
-		$stack = [$data];
+		$seeds = [];
+		$stack = [$this->fragment()];
 		while ($stack !== []) {
-			$node = array_pop($stack);
-			foreach ($node as $value) {
-				if (is_array($value) === false) {
-					continue;
+			foreach (array_pop($stack) as $value) {
+				if (is_array($value) === true) {
+					$stack[] = $value;
+					$seeds[] = (($value['@self']['schema'] ?? null) === 'CcmRule') ? $value : null;
 				}
-
-				if (($value['@self']['schema'] ?? null) === 'CcmRule') {
-					$seeds++;
-					$this->assertArrayHasKey('enabled', $value, (string)($value['ruleCode'] ?? 'seed rule'));
-				}
-
-				$stack[] = $value;
 			}
 		}
 
-		$this->assertGreaterThan(0, $seeds);
+		$seeds = array_filter($seeds);
+		$this->assertGreaterThan(0, count($seeds));
+		foreach ($seeds as $seed) {
+			$this->assertArrayHasKey('enabled', $seed, (string)($seed['ruleCode'] ?? 'seed rule'));
+		}
 	}//end testEverySeedRuleSetsEnabledExplicitly()
 }//end class
