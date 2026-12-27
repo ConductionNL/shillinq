@@ -654,8 +654,8 @@ class BbvComplianceGuardTest extends TestCase {
 	 */
 	public function testParagrafenCompletenessRejectsMissingTypes(): void {
 		$this->delegateObjectService($this->objectService, $this->buildParagraphStub(rows: [
-				['type' => 'lokale-heffingen'],
-				['type' => 'weerstandsvermogen'],
+				['type' => 'local-levies'],
+				['type' => 'resilience'],
 			]));
 
 		$result = $this->guard->requireParagrafenCompleet(
@@ -677,13 +677,13 @@ class BbvComplianceGuardTest extends TestCase {
 	 */
 	public function testParagrafenCompletenessPermitsWhenAllSeven(): void {
 		$this->delegateObjectService($this->objectService, $this->buildParagraphStub(rows: [
-				['type' => 'lokale-heffingen'],
-				['type' => 'weerstandsvermogen'],
-				['type' => 'onderhoud-kapitaalgoederen'],
-				['type' => 'financiering'],
-				['type' => 'bedrijfsvoering'],
-				['type' => 'verbonden-partijen'],
-				['type' => 'grondbeleid'],
+				['type' => 'local-levies'],
+				['type' => 'resilience'],
+				['type' => 'maintenance-of-capital-goods'],
+				['type' => 'financing'],
+				['type' => 'operations'],
+				['type' => 'affiliated-parties'],
+				['type' => 'land-policy'],
 			]));
 
 		$result = $this->guard->requireParagrafenCompleet(

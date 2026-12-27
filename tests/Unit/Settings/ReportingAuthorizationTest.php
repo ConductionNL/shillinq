@@ -78,7 +78,6 @@ final class ReportingAuthorizationTest extends TestCase {
 			'MilieuvoorzieningDetail' => ['MilieuvoorzieningDetail'],
 			'MinorityInterest' => ['MinorityInterest'],
 			'Note' => ['Note'],
-			'Paragraaf' => ['Paragraaf'],
 			'PensioenvoorzieningDetail' => ['PensioenvoorzieningDetail'],
 			'PensionAssetDetail' => ['PensionAssetDetail'],
 			'PensionAssumptionSensitivity' => ['PensionAssumptionSensitivity'],

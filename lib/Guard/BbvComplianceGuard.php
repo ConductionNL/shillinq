@@ -30,6 +30,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Guard;
 
+use OCA\Shillinq\Budget\BbvParagraphType;
 use DateTimeImmutable;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Kernel\AppIdentity;
@@ -516,23 +517,6 @@ class BbvComplianceGuard {
 	}//end hasDepreciationTerm()
 
 	/**
-	 * The seven mandatory BBV paragrafen per BBV art. 9.
-	 *
-	 * Used by `requireParagrafenCompleet` (REQ-BBV-007).
-	 *
-	 * @var array<int, string>
-	 */
-	private const REQUIRED_PARAGRAFEN = [
-		'lokale-heffingen',
-		'weerstandsvermogen',
-		'onderhoud-kapitaalgoederen',
-		'financiering',
-		'bedrijfsvoering',
-		'verbonden-partijen',
-		'grondbeleid',
-	];
-
-	/**
 	 * Precondition for Jaarrekening.publish (REQ-BBV-007 paragraaf-completeness).
 	 *
 	 * Loads every `Paragraaf` row for the administration + boekjaar with
@@ -561,7 +545,7 @@ class BbvComplianceGuard {
 			return false;
 		}
 
-		return $this->noParagraafMissing(year: $year, missing: self::missingParagrafen(rows: $rows));
+		return $this->noParagraafMissing(year: $year, missing: BbvParagraphType::missing(rows: $rows));
 	}//end requireParagrafenCompleet()
 
 	/**
@@ -573,7 +557,7 @@ class BbvComplianceGuard {
 	 */
 	private function determinedParagrafen(array $year): ?array {
 		try {
-			return $this->findRows(schema: 'Paragraaf', query: ['filters' => $year + ['status' => 'determined']]);
+			return $this->findRows(schema: 'BudgetParagraph', query: ['filters' => $year + ['status' => 'determined']]);
 		} catch (\Throwable $e) {
 			$this->logger->error(
 				'BbvComplianceGuard: paragraaf lookup failed — denying publish (fail-closed)',
@@ -582,29 +566,6 @@ class BbvComplianceGuard {
 			return null;
 		}
 	}//end determinedParagrafen()
-
-	/**
-	 * The mandatory paragraaf types absent from the rows, in mandatory order.
-	 *
-	 * @param array<int, array<string, mixed>> $rows Paragraaf rows.
-	 *
-	 * @return array<int, string>
-	 */
-	private static function missingParagrafen(array $rows): array {
-		$present = [];
-		foreach ($rows as $row) {
-			$present[(string)($row['type'] ?? '')] = true;
-		}
-
-		$ontbrekend = [];
-		foreach (self::REQUIRED_PARAGRAFEN as $type) {
-			if (isset($present[$type]) === false) {
-				$ontbrekend[] = $type;
-			}
-		}
-
-		return $ontbrekend;
-	}//end missingParagrafen()
 
 	/**
 	 * Whether no mandatory paragraaf is missing; missing ones are logged.

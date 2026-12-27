@@ -368,6 +368,10 @@
         {
             "appVersion": "0.6.0-beta.18",
             "versionsSha256": "1f79f037b43b7970a7bb1c18281b2852bb3a7b241750cd37d4b02497849c42eb"
+        },
+        {
+            "appVersion": "0.6.0-beta.19",
+            "versionsSha256": "c41863dd15e9f2740d5438d5f52029dc9355c6c478991e04b92e8c8dc52a84b8"
         }
     ],
     "versions": {
@@ -446,6 +450,7 @@
         "schema:BudgetBBVMapping": "0.3.0",
         "schema:BudgetLine": "0.1.0",
         "schema:BudgetLineDerivation": "0.1.0",
+        "schema:BudgetParagraph": "0.2.0",
         "schema:BudgetProgramma": "0.2.0",
         "schema:BudgetProvision": "0.2.0",
         "schema:BudgetReserve": "0.2.0",
@@ -727,7 +732,6 @@
         "schema:OssRegistration": "0.1.0",
         "schema:OssReturn": "0.1.0",
         "schema:OssThresholdCounter": "0.1.0",
-        "schema:Paragraaf": "0.1.0",
         "schema:PassThroughMarkupRule": "0.1.0",
         "schema:Payee": "0.3.0",
         "schema:Payment": "0.1.0",

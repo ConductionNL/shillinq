@@ -50,7 +50,6 @@ final class LegacyRegisterDuplicateDefinitionTest extends TestCase {
 		'IbAangifteExport',
 		'IcpStatement',
 		'MatchingRule',
-		'Paragraaf',
 		'ReconciliationMatch',
 		'RepaymentInstallment',
 		'SBRDocumentType',

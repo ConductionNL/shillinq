@@ -101,7 +101,7 @@ final class ProgrammabegrotingFragmentTest extends TestCase {
 			'Investering',
 			'BudgetReserve',
 			'BudgetProvision',
-			'Paragraaf',
+			'BudgetParagraph',
 			'Meerjarenraming',
 			'BudgetAmendment',
 		];

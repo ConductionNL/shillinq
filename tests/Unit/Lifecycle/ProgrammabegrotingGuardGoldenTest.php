@@ -40,13 +40,13 @@ final class ProgrammabegrotingGuardGoldenTest extends TestCase {
 
 	public function testGatesMatchGolden(): void {
 		$types = [
-			'lokaleHeffingen',
-			'weerstandsvermogenRisicobeheersing',
-			'onderhoudKapitaalgoederen',
-			'financiering',
-			'bedrijfsvoering',
-			'verbondenPartijen',
-			'grondbeleid',
+			'local-levies',
+			'resilience',
+			'maintenance-of-capital-goods',
+			'financing',
+			'operations',
+			'affiliated-parties',
+			'land-policy',
 		];
 		$complete = [];
 		foreach ($types as $type) {
@@ -58,18 +58,18 @@ final class ProgrammabegrotingGuardGoldenTest extends TestCase {
 		$oneSilent[3]['narrative'] = '  ';
 		$budget = ['id' => 'pb-1', 'nominalDevelopment' => 0, 'determinationDecision' => 'RB-2026-1'];
 		$scenarios = [
-			'behandelen.complete' => ['canBehandelen', 'pb-1', $budget, ['Paragraaf' => array_merge($complete, ['junk'])]],
-			'behandelen.missing' => ['canBehandelen', 'pb-1', $budget, ['Paragraaf' => $sixOnly]],
-			'behandelen.noNominale' => ['canBehandelen', 'pb-1', ['nominalDevelopment' => ''] + $budget, ['Paragraaf' => $complete]],
-			'behandelen.silentOk' => ['canBehandelen', 'pb-1', $budget, ['Paragraaf' => $oneSilent]],
-			'behandelen.byLookup' => ['canBehandelen', 'pb-1', null, ['Programmabegroting' => [$budget], 'Paragraaf' => $complete]],
+			'behandelen.complete' => ['canBehandelen', 'pb-1', $budget, ['BudgetParagraph' => array_merge($complete, ['junk'])]],
+			'behandelen.missing' => ['canBehandelen', 'pb-1', $budget, ['BudgetParagraph' => $sixOnly]],
+			'behandelen.noNominale' => ['canBehandelen', 'pb-1', ['nominalDevelopment' => ''] + $budget, ['BudgetParagraph' => $complete]],
+			'behandelen.silentOk' => ['canBehandelen', 'pb-1', $budget, ['BudgetParagraph' => $oneSilent]],
+			'behandelen.byLookup' => ['canBehandelen', 'pb-1', null, ['Programmabegroting' => [$budget], 'BudgetParagraph' => $complete]],
 			'behandelen.noBudget' => ['canBehandelen', '', null, []],
-			'vaststellen.complete' => ['canVaststellen', 'pb-1', $budget, ['Paragraaf' => $complete]],
-			'vaststellen.silent' => ['canVaststellen', 'pb-1', $budget, ['Paragraaf' => $oneSilent]],
-			'vaststellen.missing' => ['canVaststellen', 'pb-1', $budget, ['Paragraaf' => $sixOnly]],
-			'vaststellen.noDecision' => ['canVaststellen', 'pb-1', ['determinationDecision' => ' '] + $budget, ['Paragraaf' => $complete]],
-			'vaststellen.idFromObject' => ['canVaststellen', 'other', $budget, ['Paragraaf' => $complete]],
-			'vaststellen.idFromArgument' => ['canVaststellen', 'pb-9', array_diff_key($budget, ['id' => 1]), ['Paragraaf' => $complete]],
+			'vaststellen.complete' => ['canVaststellen', 'pb-1', $budget, ['BudgetParagraph' => $complete]],
+			'vaststellen.silent' => ['canVaststellen', 'pb-1', $budget, ['BudgetParagraph' => $oneSilent]],
+			'vaststellen.missing' => ['canVaststellen', 'pb-1', $budget, ['BudgetParagraph' => $sixOnly]],
+			'vaststellen.noDecision' => ['canVaststellen', 'pb-1', ['determinationDecision' => ' '] + $budget, ['BudgetParagraph' => $complete]],
+			'vaststellen.idFromObject' => ['canVaststellen', 'other', $budget, ['BudgetParagraph' => $complete]],
+			'vaststellen.idFromArgument' => ['canVaststellen', 'pb-9', array_diff_key($budget, ['id' => 1]), ['BudgetParagraph' => $complete]],
 			'vaststellen.storeDown' => ['canVaststellen', 'pb-1', $budget, ['*throw*' => true]],
 		];
 

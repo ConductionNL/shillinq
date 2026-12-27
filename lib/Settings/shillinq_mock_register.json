@@ -23751,49 +23751,46 @@
       {
         "@self": {
           "register": "shillinq",
-          "schema": "Paragraaf",
-          "slug": "paragraaf-paragraaf-1-1"
+          "schema": "BudgetParagraph",
+          "slug": "budget-paragraph-1"
         },
         "budgetId": "Voorbeeld Budgetid 1",
-        "type": "lokaleHeffingen",
+        "type": "local-levies",
         "keyFigures": {},
         "administrationId": "Voorbeeld Administrationid 1",
         "financialYear": 1,
         "narrative": "Voorbeeld Narrative 1",
-        "content": "Voorbeeld Content 1",
-        "weerstandsratio": 1.0,
+        "resilienceRatio": 1.0,
         "complete": false
       },
       {
         "@self": {
           "register": "shillinq",
-          "schema": "Paragraaf",
-          "slug": "paragraaf-paragraaf-2-2"
+          "schema": "BudgetParagraph",
+          "slug": "budget-paragraph-2"
         },
         "budgetId": "Voorbeeld Budgetid 2",
-        "type": "weerstandsvermogenRisicobeheersing",
+        "type": "resilience",
         "keyFigures": {},
         "administrationId": "Voorbeeld Administrationid 2",
         "financialYear": 2,
         "narrative": "Voorbeeld Narrative 2",
-        "content": "Voorbeeld Content 2",
-        "weerstandsratio": 2.0,
+        "resilienceRatio": 2.0,
         "complete": false
       },
       {
         "@self": {
           "register": "shillinq",
-          "schema": "Paragraaf",
-          "slug": "paragraaf-paragraaf-3-3"
+          "schema": "BudgetParagraph",
+          "slug": "budget-paragraph-3"
         },
         "budgetId": "Voorbeeld Budgetid 3",
-        "type": "onderhoudKapitaalgoederen",
+        "type": "maintenance-of-capital-goods",
         "keyFigures": {},
         "administrationId": "Voorbeeld Administrationid 3",
         "financialYear": 3,
         "narrative": "Voorbeeld Narrative 3",
-        "content": "Voorbeeld Content 3",
-        "weerstandsratio": 3.0,
+        "resilienceRatio": 3.0,
         "complete": false
       },
       {

@@ -4,7 +4,7 @@
     "spdx-copyright": "2026 Conduction B.V.",
     "change": "bookkeeping-programmabegroting",
     "adr": "ADR-037 modular register fragment — never edit shillinq_register.json",
-    "description": "Tier 2: BBV programmabegroting & meerjarenraming. Adds ten registers (Programmabegroting, BudgetProgramma, BudgetTaakveld, Indicator, Investering, BudgetReserve, BudgetProvision, Paragraaf, Meerjarenraming, Begrotingswijziging) that operationalise the complete Dutch municipal/provincial/waterschap begrotingsproces (opstellen → behandeling → vaststelling → wijzigingen → exports) per the Besluit begroting en verantwoording. The Programmabegroting carries a declarative x-openregister-lifecycle (draft → in-behandeling → vastgesteld → superseded) whose behandel- and vaststellings-transitions are gated by OCA\\Shillinq\\Lifecycle\\ProgrammabegrotingGuard (ADR-031 exception path: cross-schema paragraaf/meerjarenraming aggregation is not yet expressible in the declarative requires clause). The Begrotingswijziging carries a draft → vastgesteld lifecycle gated by OCA\\Shillinq\\Lifecycle\\BegrotingswijzigingGuard (raadsbesluit FK required). Computations (sluitend-criterium struktureel/reëel flags, toezichtRegime, Programma roll-up from child Taakvelden, Investering kapitaallastenschedule, Begrotingswijziging delta stacking, iv3/EMU/JSON exports) are pure integer-cent PHP calculators in OCA\\Shillinq\\Service, tested in isolation; the x-openregister-aggregations blocks document the equivalent declarative shape. Seed objects provide a worked gemeente example (Programmabegroting 2027 with two Programma's, their Taakvelden, paragrafen, meerjarenraming and one begrotingswijziging) per design.md."
+    "description": "Tier 2: BBV programmabegroting & meerjarenraming. Adds ten registers (Programmabegroting, BudgetProgramma, BudgetTaakveld, Indicator, Investering, BudgetReserve, BudgetProvision, BudgetParagraph, Meerjarenraming, Begrotingswijziging) that operationalise the complete Dutch municipal/provincial/waterschap begrotingsproces (opstellen → behandeling → vaststelling → wijzigingen → exports) per the Besluit begroting en verantwoording. The Programmabegroting carries a declarative x-openregister-lifecycle (draft → in-behandeling → vastgesteld → superseded) whose behandel- and vaststellings-transitions are gated by OCA\\Shillinq\\Lifecycle\\ProgrammabegrotingGuard (ADR-031 exception path: cross-schema paragraaf/meerjarenraming aggregation is not yet expressible in the declarative requires clause). The Begrotingswijziging carries a draft → vastgesteld lifecycle gated by OCA\\Shillinq\\Lifecycle\\BegrotingswijzigingGuard (raadsbesluit FK required). Computations (sluitend-criterium struktureel/reëel flags, toezichtRegime, Programma roll-up from child Taakvelden, Investering kapitaallastenschedule, Begrotingswijziging delta stacking, iv3/EMU/JSON exports) are pure integer-cent PHP calculators in OCA\\Shillinq\\Service, tested in isolation; the x-openregister-aggregations blocks document the equivalent declarative shape. Seed objects provide a worked gemeente example (Programmabegroting 2027 with two Programma's, their Taakvelden, paragrafen, meerjarenraming and one begrotingswijziging) per design.md."
   },
   "components": {
     "schemas": {
@@ -853,62 +853,109 @@
           "description": "Every create, update and delete of a BudgetProvision is written to OpenRegister's immutable audit trail with actor and timestamp."
         }
       },
-      "Paragraaf": {
-        "slug": "Paragraaf",
+      "BudgetParagraph": {
+        "slug": "BudgetParagraph",
         "icon": "TextBoxOutline",
-        "version": "0.1.0",
-        "title": "Paragraaf",
-        "description": "One of the seven mandated BBV paragrafen with narrative and structured kerncijfers (REQ-007). All seven are auto-created on first Programmabegroting draft; narrative must be non-empty before vaststelling.",
+        "version": "0.2.0",
+        "title": "Budget paragraph",
+        "description": "One of the seven mandatory BBV paragraphs (art. 9), with its narrative and structured key figures. A paragraph belongs to a budget (budgetId) and a fiscal year (financialYear); all seven must be present and determined before the annual accounts are adopted.",
         "x-schema-org": "schema:Report",
         "x-spec": "openspec/changes/bookkeeping-programmabegroting/specs/bookkeeping-programmabegroting/spec.md",
         "type": "object",
         "required": [
-          "budgetId",
           "type",
-          "keyFigures",
           "administrationId"
         ],
         "properties": {
           "budgetId": {
             "type": "string",
-            "description": "FK to Programmabegroting. REQ-007.",
+            "nullable": true,
+            "description": "The programme budget this paragraph belongs to.",
             "example": "pb-gem-2027",
-            "title": "Begroting ID"
+            "title": "Budget ID"
           },
           "type": {
             "type": "string",
             "enum": [
-              "lokaleHeffingen",
-              "weerstandsvermogenRisicobeheersing",
-              "onderhoudKapitaalgoederen",
-              "financiering",
-              "bedrijfsvoering",
-              "verbondenPartijen",
-              "grondbeleid"
+              "local-levies",
+              "resilience",
+              "maintenance-of-capital-goods",
+              "financing",
+              "operations",
+              "affiliated-parties",
+              "land-policy"
             ],
-            "description": "Paragraaftype (one of the seven verplichte paragrafen). REQ-007.",
-            "example": "weerstandsvermogenRisicobeheersing",
+            "description": "Which of the seven mandatory paragraphs this is (BBV art. 9).",
+            "example": "resilience",
             "title": "Type"
+          },
+          "administrationId": {
+            "type": "string",
+            "description": "The administration that owns this paragraph.",
+            "example": "adm-gov-1",
+            "title": "Administration ID"
+          },
+          "financialYear": {
+            "type": "integer",
+            "nullable": true,
+            "description": "The fiscal year this paragraph reports on.",
+            "example": 2027,
+            "title": "Fiscal year"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "determined"
+            ],
+            "default": "draft",
+            "description": "Whether the paragraph is still a draft or has been determined.",
+            "example": "draft",
+            "title": "Status"
           },
           "narrative": {
             "type": "string",
             "nullable": true,
-            "description": "Rich-text narrative content (required non-empty on vastgesteld). REQ-007.",
+            "description": "The paragraph's text; it must not be empty once the paragraph is determined.",
             "example": "",
             "title": "Narrative"
           },
           "keyFigures": {
             "type": "object",
-            "description": "Structured key metrics; the field set depends on the paragraaftype (see spec REQ-007 sub-tables). REQ-007.",
+            "description": "Structured key figures; the fields depend on the paragraph type.",
             "example": {},
-            "title": "Kerncijfers"
+            "title": "Key figures"
           },
-          "administrationId": {
-            "type": "string",
-            "description": "FK to the administration. REQ-007.",
-            "example": "adm-gov-1",
-            "title": "Administration ID"
+          "resilienceRatio": {
+            "type": "number",
+            "nullable": true,
+            "description": "Available over required resilience capacity, for the resilience paragraph.",
+            "example": 1.4,
+            "title": "Resilience ratio"
+          },
+          "complete": {
+            "type": "boolean",
+            "default": false,
+            "description": "Whether the paragraph is filled in and signed off.",
+            "example": false,
+            "title": "Complete"
           }
+        },
+        "x-openregister-audit-trail": {
+          "enabled": true,
+          "description": "Every create, update and delete of a budget paragraph is written to OpenRegister's immutable audit trail with actor and timestamp."
+        },
+        "authorization": {
+          "create": [
+            "shillinq_bbv_controller"
+          ],
+          "read": [
+            "shillinq_bbv_controller",
+            "shillinq_auditor"
+          ],
+          "update": [
+            "shillinq_bbv_controller"
+          ]
         }
       },
       "Meerjarenraming": {
@@ -1350,12 +1397,12 @@
       {
         "@self": {
           "register": "shillinq",
-          "schema": "Paragraaf",
-          "slug": "par-2027-lokaleHeffingen"
+          "schema": "BudgetParagraph",
+          "slug": "budget-paragraph-2027-local-levies"
         },
         "budgetId": "pb-gem-2027",
         "financialYear": 2027,
-        "type": "lokaleHeffingen",
+        "type": "local-levies",
         "narrative": "De lokale heffingen bestaan uit de OZB, afvalstoffenheffing en rioolheffing. De tarieven stijgen met de nominale ontwikkeling van 2%.",
         "keyFigures": {
           "totaalOpbrengsten": 3500000.0,
@@ -1366,12 +1413,12 @@
       {
         "@self": {
           "register": "shillinq",
-          "schema": "Paragraaf",
-          "slug": "par-2027-weerstandsvermogen"
+          "schema": "BudgetParagraph",
+          "slug": "budget-paragraph-2027-resilience"
         },
         "budgetId": "pb-gem-2027",
         "financialYear": 2027,
-        "type": "weerstandsvermogenRisicobeheersing",
+        "type": "resilience",
         "narrative": "Het weerstandsvermogen is toereikend: de weerstandsverhouding bedraagt 1,4 (ruim voldoende per IPO-kader).",
         "keyFigures": {
           "weerstandsverhouding": 1.4,

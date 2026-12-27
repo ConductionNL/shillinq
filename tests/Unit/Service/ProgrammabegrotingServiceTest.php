@@ -182,7 +182,7 @@ class ProgrammabegrotingServiceTest extends TestCase {
 				['budgetId' => 'b-1', 'administrationId' => 'a-1', 'taskFieldCode' => '0.1', 'revenue' => 5.0, 'expenses' => 3.0],
 				['budgetId' => 'b-1', 'administrationId' => 'a-1', 'taskFieldCode' => '0.1', 'revenue' => 1.0, 'expenses' => 2.0],
 			],
-			'Paragraaf'          => [['budgetId' => 'b-1', 'administrationId' => 'a-1', 'type' => 'weerstandsvermogen', 'narrative' => 'x']],
+			'BudgetParagraph' => [['budgetId' => 'b-1', 'administrationId' => 'a-1', 'type' => 'resilience', 'narrative' => 'x']],
 		]);
 
 		$export = $service->jsonExport(administrationId: 'a-1', budgetId: 'b-1');
@@ -191,7 +191,7 @@ class ProgrammabegrotingServiceTest extends TestCase {
 		$this->assertSame('vastgesteld', $export['metadata']['status']);
 		$this->assertSame('Bestuur', $export['programmas'][0]['name']);
 		$this->assertSame([['taskFieldCode' => '0.1', 'revenue' => 6.0, 'expenses' => 5.0]], $export['taskFields']);
-		$this->assertSame('weerstandsvermogen', $export['paragrafen'][0]['type']);
+		$this->assertSame('resilience', $export['paragrafen'][0]['type']);
 
 	}//end testJsonExport()
 

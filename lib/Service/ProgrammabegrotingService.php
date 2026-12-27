@@ -121,7 +121,7 @@ class ProgrammabegrotingService implements ProgrammabegrotingServiceInterface {
 		$budget = $this->fetchOne(schema: 'Programmabegroting', filters: ['id' => $budgetId, 'administrationId' => $administrationId]);
 		$programmas = $this->fetchMany(schema: 'BudgetProgramma', filters: ['budgetId' => $budgetId, 'administrationId' => $administrationId]);
 		$taskFields = $this->fetchMany(schema: 'BudgetTaakveld', filters: ['budgetId' => $budgetId, 'administrationId' => $administrationId]);
-		$paragrafen = $this->fetchMany(schema: 'Paragraaf', filters: ['budgetId' => $budgetId, 'administrationId' => $administrationId]);
+		$paragrafen = $this->fetchMany(schema: 'BudgetParagraph', filters: ['budgetId' => $budgetId, 'administrationId' => $administrationId]);
 
 		return $this->exporter->jsonExport(
 			budget: $budget,

@@ -43,13 +43,13 @@ final class ProgrammabegrotingGuardTest extends TestCase {
 	 * @var array<int,string>
 	 */
 	private const PARAGRAAF_TYPES = [
-		'lokaleHeffingen',
-		'weerstandsvermogenRisicobeheersing',
-		'onderhoudKapitaalgoederen',
-		'financiering',
-		'bedrijfsvoering',
-		'verbondenPartijen',
-		'grondbeleid',
+		'local-levies',
+		'resilience',
+		'maintenance-of-capital-goods',
+		'financing',
+		'operations',
+		'affiliated-parties',
+		'land-policy',
 	];
 
 	/**
@@ -374,7 +374,7 @@ final class ProgrammabegrotingGuardTest extends TestCase {
 	 * @return void
 	 */
 	public function testCanBehandelenDeniedWithoutAnyBudgetId(): void {
-		$this->stubParagrafen($this->paragrafen(['weerstandsvermogen'], 'Tekst'));
+		$this->stubParagrafen($this->paragrafen(['resilience'], 'Tekst'));
 
 		self::assertFalse($this->guard->canBehandelen(budgetId: '', object: ['nominalDevelopment' => 2.1]));
 

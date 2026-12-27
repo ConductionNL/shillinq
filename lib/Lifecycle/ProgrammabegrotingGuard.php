@@ -42,6 +42,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Lifecycle;
 
+use OCA\Shillinq\Budget\BbvParagraphType;
 use OCA\Shillinq\Support\RegisterSlug;
 use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
@@ -59,21 +60,6 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
  * @spec openspec/changes/bookkeeping-programmabegroting/tasks.md#task-18
  */
 final class ProgrammabegrotingGuard {
-	/**
-	 * The seven mandated paragraaftypen that must all exist before behandeling.
-	 *
-	 * @var array<int,string>
-	 */
-	private const VERPLICHTE_PARAGRAFEN = [
-		'lokaleHeffingen',
-		'weerstandsvermogenRisicobeheersing',
-		'onderhoudKapitaalgoederen',
-		'financiering',
-		'bedrijfsvoering',
-		'verbondenPartijen',
-		'grondbeleid',
-	];
-
 	/**
 	 * Construct the guard with DI dependencies.
 	 *
@@ -195,18 +181,7 @@ final class ProgrammabegrotingGuard {
 	 * @return bool True when no verplichte paragraaf is missing.
 	 */
 	private function coversVerplichteParagrafen(array $paragrafen): bool {
-		$types = [];
-		foreach ($paragrafen as $paragraph) {
-			$types[(string)($paragraph['type'] ?? '')] = true;
-		}
-
-		foreach (self::VERPLICHTE_PARAGRAFEN as $type) {
-			if (isset($types[$type]) === false) {
-				return false;
-			}
-		}
-
-		return true;
+		return BbvParagraphType::missing(rows: $paragrafen) === [];
 
 	}//end coversVerplichteParagrafen()
 
@@ -227,11 +202,11 @@ final class ProgrammabegrotingGuard {
 	}//end resolveId()
 
 	/**
-	 * Fetch the Paragraaf rows for a begroting via ObjectService.
+	 * Fetch the BudgetParagraph rows for a begroting via ObjectService.
 	 *
 	 * @param string $budgetId The Programmabegroting.id whose paragrafen to fetch.
 	 *
-	 * @return array<int,array<string,mixed>> The Paragraaf rows.
+	 * @return array<int,array<string,mixed>> The BudgetParagraph rows.
 	 */
 	private function fetchParagrafen(string $budgetId): array {
 		if ($budgetId === '') {
@@ -242,7 +217,7 @@ final class ProgrammabegrotingGuard {
 
 		$rows = ObjectRows::all(rows: $this->objectService
 			->setRegister($register)
-			->setSchema('Paragraaf')
+			->setSchema('BudgetParagraph')
 			->findAll(['filters' => ['budgetId' => $budgetId]]));
 		$result = [];
 		foreach ($rows as $row) {

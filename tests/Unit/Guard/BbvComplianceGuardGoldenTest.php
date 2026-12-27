@@ -180,13 +180,13 @@ class BbvComplianceGuardGoldenTest extends TestCase {
 	 */
 	public function testParagrafenMissingLoggedInOrder(): void {
 		$guard = $this->guard(
-			rows: [['type' => 'financiering'], ['type' => 'lokale-heffingen'], ['type' => 'grondbeleid'], []],
+			rows: [['type' => 'financing'], ['type' => 'local-levies'], ['type' => 'land-policy'], []],
 			config: ['register' => 'reg-x']
 		);
 		$annualAccounts = ['administrationType' => 'province', 'administrationId' => 'p1', 'financialYear' => '2026'];
 		self::assertFalse(condition: $guard->requireParagrafenCompleet($annualAccounts));
 		self::assertSame(
-			expected: [['reg-x', 'Paragraaf', ['filters' => ['administrationId' => 'p1', 'financialYear' => 2026, 'status' => 'determined']]]],
+			expected: [['reg-x', 'BudgetParagraph', ['filters' => ['administrationId' => 'p1', 'financialYear' => 2026, 'status' => 'determined']]]],
 			actual: $this->queries
 		);
 		self::assertSame(
@@ -196,7 +196,7 @@ class BbvComplianceGuardGoldenTest extends TestCase {
 				[
 					'administrationId' => 'p1',
 					'financialYear' => 2026,
-					'ontbrekend' => ['weerstandsvermogen', 'onderhoud-kapitaalgoederen', 'bedrijfsvoering', 'verbonden-partijen'],
+					'ontbrekend' => ['resilience', 'maintenance-of-capital-goods', 'operations', 'affiliated-parties'],
 				],
 			]],
 			actual: $this->logs
@@ -211,13 +211,13 @@ class BbvComplianceGuardGoldenTest extends TestCase {
 	public function testParagrafenCompletePasses(): void {
 		$rows  = [];
 		$types = [
-			'lokale-heffingen',
-			'weerstandsvermogen',
-			'onderhoud-kapitaalgoederen',
-			'financiering',
-			'bedrijfsvoering',
-			'verbonden-partijen',
-			'grondbeleid',
+			'local-levies',
+			'resilience',
+			'maintenance-of-capital-goods',
+			'financing',
+			'operations',
+			'affiliated-parties',
+			'land-policy',
 		];
 		foreach ($types as $type) {
 			$rows[] = ['type' => $type];
