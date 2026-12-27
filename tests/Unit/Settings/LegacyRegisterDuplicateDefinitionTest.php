@@ -41,12 +41,7 @@ final class LegacyRegisterDuplicateDefinitionTest extends TestCase {
 	 * @var array<int,string>
 	 */
 	private const WAITING = [
-		'BalanceSheet',
 		'BankStatementLine',
-		'BbvAccountMapping',
-		'BbvTaakveld',
-		'ConsolidationGroup',
-		'DepreciationSchedule',
 		'IbAangifteExport',
 		'IcpStatement',
 		'MatchingRule',
@@ -54,7 +49,6 @@ final class LegacyRegisterDuplicateDefinitionTest extends TestCase {
 		'ReconciliationMatch',
 		'RepaymentInstallment',
 		'Reserve',
-		'SBRDocumentType',
 		'SalesOrder',
 		'SalesOrderLine',
 		'VatCorrection',
