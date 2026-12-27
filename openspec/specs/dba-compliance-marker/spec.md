@@ -105,12 +105,14 @@ if the calculation engine cannot express the logic, a single-method PHP helper
 - **WHEN** risk-score is calculated
 - **THEN** gezagsverhouding subtotal MUST be >15 of 20
 - **AND** total score MUST fall into HOOG bracket (75+)
+@e2e exclude a scoring rule with no screen of its own; proven by tests/Unit/Scenario/DbaScoringScenariosTest.php::testDailyInstructionsAndPresenceScoreHighAuthority (gezag subtotal above 15 of 20, total 75 or more, band HIGH) (phpunit)
 
 #### Scenario: Low score for specialist with own clients
 - **GIVEN** intake indicates specialist work + multiple clients + own marketing
 - **WHEN** score is calculated
 - **THEN** Deliveroo-criteria subtotal MUST be <5 of 20
 - **AND** total score MUST fall into LAAG bracket (<25)
+@e2e exclude a scoring rule with no screen of its own; proven by tests/Unit/Scenario/DbaScoringScenariosTest.php::testSpecialistWithOwnClientsScoresLow (Deliveroo subtotal under 5, total under 25, band LOW) (phpunit)
 
 ### Requirement: REQ-DBA-004: Periodieke monitoring on factuurpatronen
 
