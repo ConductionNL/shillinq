@@ -162,6 +162,7 @@ in het urencriterium, zonder dat ze tweemaal handmatig moeten worden geregistree
 - **WHEN** urencriterium-tally draait
 - **THEN** moeten die 320 uur automatisch meetellen in de BILLABLE_KLANTWERK + R_AND_D categorie
 - **AND** mag geen dubbele telling plaatsvinden met time-tracking
+@e2e exclude not built: only the category R_AND_D_WBSO exists (register.d/20-zzp-urencriterium-tracker.json, its code list pinned by tests/Unit/Scenario/ZzpUrencriteriumTrackerScenariosTest.php::testInitialisatieReguliereOndernemerSets1225AndStandardCategories); nothing reads the WBSO administration into the tally, so there is no behaviour to test or screen to drive yet (story shillinq#4734)
 
 ### Requirement: REQ-URC-006 Verlaagd urencriterium bij arbeidsongeschiktheid
 
@@ -208,6 +209,7 @@ geacht wordt te hebben doorgewerkt tijdens 16 weken zwangerschapsverlof (Wet ZEZ
 - **AND** ondernemer kreeg ZEZ-uitkering (Zelfstandig en Zwanger)
 - **WHEN** urencriterium-tally draait
 - **THEN** moeten 16 weken * gemiddeld weekuren (op basis voorgaand jaar) worden toegevoegd als "FICTIE_ZEZ"
+@e2e exclude not built: only the category FICTION_ZEZ exists (pinned by tests/Unit/Scenario/ZzpUrencriteriumTrackerScenariosTest.php::testInitialisatieReguliereOndernemerSets1225AndStandardCategories); no code adds the 16 weeks of average hours, so there is no behaviour to test or screen to drive yet (story shillinq#4734)
 
 ### Requirement: REQ-URC-009 Agenda-import met categorie-AI
 
@@ -310,6 +312,7 @@ conform fiscale regel dat uren-criterium per onderneming geldt.
 - **WHEN** urencriterium-toets draait
 - **THEN** moet per onderneming worden getoetst — beide individueel onder 1225
 - **AND** moet het systeem waarschuwen "Geen onderneming voldoet aan 1225-norm; zelfstandigenaftrek niet toegestaan"
+@e2e exclude not built: the tally and the Loondienst check work on one purposeNorm per year, and no code tests several businesses individually or writes this warning, so there is no behaviour to test or screen to drive yet (story shillinq#4734)
 
 ### Requirement: REQ-URC-015 Real-time tracking via Toggl/Harvest-integratie (Future T3)
 
