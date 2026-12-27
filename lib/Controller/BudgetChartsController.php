@@ -42,10 +42,10 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Controller;
 
-use InvalidArgumentException;
 use OCA\Shillinq\Kernel\AppIdentity;
 use OCA\Shillinq\Kernel\Contracts\AdministrationContextServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\BudgetChartSeriesServiceInterface;
+use OCA\Shillinq\Kernel\Exception\BudgetChartRangeRefusedException;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -179,8 +179,9 @@ class BudgetChartsController extends Controller {
 			$result = $this->service->resolveSeries(
 				administrationId: $query->administrationId, from: $query->from, to: $query->to, annualBudgetId: $query->annualBudget()
 			);
-		} catch (InvalidArgumentException $e) {
-			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
+		} catch (BudgetChartRangeRefusedException $refusal) {
+			// Only the service's own refusals, worded for the caller, reach the response (REQ-003).
+			return new JSONResponse(['message' => $refusal->getMessage(), 'error' => $refusal->slug], Http::STATUS_BAD_REQUEST);
 		} catch (Throwable $e) {
 			return $this->seriesFailed(administrationId: $query->administrationId, e: $e);
 		}

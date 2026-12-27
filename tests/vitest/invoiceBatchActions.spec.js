@@ -74,7 +74,12 @@ describe('sendSelectedInvoices', () => {
 
 	it("shows the server's reason when the batch is refused", async () => {
 		http.post.mockRejectedValue({
-			response: { data: { error: 'A batch sends at most 200 invoices.' } },
+			response: {
+				data: {
+					message: 'A batch sends at most 200 invoices.',
+					error: 'invoice-batch-too-many',
+				},
+			},
 		})
 
 		expect(

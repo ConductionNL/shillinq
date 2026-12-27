@@ -134,13 +134,20 @@ final class SettingsControllerWriteTest extends TestCase {
 	public function testAnUnsafeReturnAddressIsRefusedWith400(): void {
 		$this->request->method('getParams')->willReturn(['portal_payment_redirect_url' => 'javascript:alert(1)']);
 		$this->settingsService->method('updateSettings')->willThrowException(
-			new \InvalidArgumentException('The portal return address must be an absolute https address.')
+			new \OCA\Shillinq\Kernel\Exception\SettingsRefusedException(
+				slug: 'settings-return-address-not-https',
+				message: 'The portal return address must be an absolute https address.'
+			)
 		);
 
 		foreach ([$this->controller->update(), $this->controller->create()] as $response) {
 			$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
 			$this->assertSame(
-				['success' => false, 'error' => 'The portal return address must be an absolute https address.'],
+				[
+					'success' => false,
+					'message' => 'The portal return address must be an absolute https address.',
+					'error' => 'settings-return-address-not-https',
+				],
 				$response->getData()
 			);
 		}

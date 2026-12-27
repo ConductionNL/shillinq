@@ -84,7 +84,8 @@ class CounterSaleController extends Controller {
 				today: $this->time->getDateTime()->format('Y-m-d')
 			);
 		} catch (FinancialDocumentActionRefusedException $e) {
-			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: $e->getStatus());
+			// The app's own refusal, worded for the caller, with its stable slug (REQ-003).
+			return new JSONResponse(data: ['message' => $e->getMessage(), 'error' => $e->getSlug()], statusCode: $e->getStatus());
 		}
 
 		return new JSONResponse(
@@ -112,7 +113,8 @@ class CounterSaleController extends Controller {
 		try {
 			$invoice = $this->sales->abandon(invoiceId: $id);
 		} catch (FinancialDocumentActionRefusedException $e) {
-			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: $e->getStatus());
+			// The app's own refusal, worded for the caller, with its stable slug (REQ-003).
+			return new JSONResponse(data: ['message' => $e->getMessage(), 'error' => $e->getSlug()], statusCode: $e->getStatus());
 		}
 
 		return new JSONResponse(data: ['invoice' => $invoice]);

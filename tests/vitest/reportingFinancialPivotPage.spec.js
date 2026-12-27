@@ -119,7 +119,7 @@ describe('FinancialPivot load', () => {
 
 	it('shows the server error and drops an earlier pivot', async () => {
 		vi.spyOn(axios, 'get').mockRejectedValue({
-			response: { data: { error: 'Range too long' } },
+			response: { data: { message: 'Range too long', error: 'pivot-range-too-long' } },
 		})
 		const self = ctx({ pivot: PIVOT })
 
