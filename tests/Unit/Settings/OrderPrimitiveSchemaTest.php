@@ -206,6 +206,8 @@ final class OrderPrimitiveSchemaTest extends TestCase {
 	 * schema's (REQ-ORD-002: "identical to the retired Subsidie schema").
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/order-primitive/spec.md#scenario-subsidie-keeps-its-statutory-lifecycle
 	 */
 	public function testSubsidieLifecycleVocabularyIdenticalToRetiredSchema(): void {
 		$order = $this->orderSchema();
@@ -285,6 +287,8 @@ final class OrderPrimitiveSchemaTest extends TestCase {
 	 * (REQ-ORD-002 lifecycle gating).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/order-primitive/spec.md#scenario-a-transition-never-crosses-ordertype-boundaries
 	 */
 	public function testEveryTransitionIsGatedToItsOwnOrderTypeStates(): void {
 		$order = $this->orderSchema();
