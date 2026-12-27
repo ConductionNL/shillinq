@@ -173,6 +173,7 @@ class PlatformPropertiesTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/platform-properties/tasks.md#2-a-test-that-keeps-the-properties-true
+	 * @spec openspec/specs/platform-properties/spec.md#scenario-the-licence-is-declared-consistently
 	 */
 	public function testTheAppIsEuplAndNeedsOnlyOpenRegister(): void {
 		$info = simplexml_load_string(self::read(path: 'appinfo/info.xml'));
@@ -193,6 +194,7 @@ class PlatformPropertiesTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/platform-properties/tasks.md#2-a-test-that-keeps-the-properties-true
+	 * @spec openspec/specs/platform-properties/spec.md#scenario-a-route-without-an-access-attribute
 	 */
 	public function testEveryRoutedMethodCarriesAnAccessAttribute(): void {
 		$routed = self::routedMethods();
@@ -269,6 +271,7 @@ class PlatformPropertiesTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/platform-properties/tasks.md#2-a-test-that-keeps-the-properties-true
+	 * @spec openspec/specs/platform-properties/spec.md#scenario-a-catalogue-is-missing
 	 */
 	public function testTheDutchAndEnglishCataloguesParse(): void {
 		foreach (['nl', 'en'] as $locale) {

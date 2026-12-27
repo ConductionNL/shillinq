@@ -166,6 +166,7 @@ final class ContributionControllerTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-002)
+	 * @spec openspec/specs/school-contributions/spec.md#scenario-a-teacher-without-the-action-is-refused
 	 */
 	public function testRefusesACallerWithoutThePaymentRequestAction(): void {
 		$response = $this->controller($this->call(), true, false)->raise();
@@ -181,6 +182,7 @@ final class ContributionControllerTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-001)
+	 * @spec openspec/specs/school-contributions/spec.md#scenario-a-malformed-call-is-refused-whole
 	 */
 	public function testAMalformedCallAnswers400(): void {
 		$response = $this->controller($this->call(['kind' => 'donation']))->raise();

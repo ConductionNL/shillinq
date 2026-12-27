@@ -178,7 +178,7 @@ The lifecycle MUST be declared via `x-openregister-lifecycle`:
   terminal; a new profile is created for re-engagements.
 
 #### Scenario: Pause stops generation
-@e2e exclude lifecycle gating is backend scheduled behaviour, asserted via Newman not UI e2e
+@e2e exclude covered by tests/Unit/Service/RecurringInvoiceGeneratorTest.php::testAPausedProfileGeneratesNothingAndKeepsItsNextRunDate (phpunit)
 
 - **GIVEN** an active profile paused on the 15th with `nextRunDate` on the 1st of next month
 - **WHEN** the scheduled workflow evaluates next month

@@ -153,6 +153,8 @@ The system SHALL satisfy this requirement: Template lifecycle — draft to publi
 `activatedAt` is set to current timestamp. Published templates are
 available for dispatch.
 
+@e2e exclude covered by tests/Unit/Service/BookingEmailTemplatesFragmentTest.php::testLifecycleDraftPublishedArchived (phpunit), which asserts the draft to published transition on all three template schemas; that `activatedAt` is set on publish is not asserted
+
 ### Requirement: REQ-BET-003: Template lifecycle — published to archived
 
 The system SHALL satisfy this requirement: Template lifecycle — published to archived.
@@ -164,6 +166,8 @@ The system SHALL satisfy this requirement: Template lifecycle — published to a
 **THEN** the template status changes to `archived`. New emails are
 not dispatched using archived templates; existing instances remain
 visible in history.
+
+@e2e exclude covered by tests/Unit/Service/BookingEmailTemplatesFragmentTest.php::testLifecycleDraftPublishedArchived (phpunit), which asserts the published to archived transition on all three template schemas; that an archived template is not dispatched is not asserted
 
 ### Requirement: REQ-BET-004: Variable rendering in email subject and body
 

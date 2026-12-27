@@ -25,6 +25,7 @@ schedules MUST enforce their state rules on the save path, whatever client write
 - THEN the save is refused
 
 #### Scenario: Releasing a payment block needs a role and a reason
+@e2e exclude covered by tests/Unit/Listener/PaymentBlockReleaseListenerTest.php::testABookkeeperCannotReleaseABlock, testAReleaseWithoutAReasonIsRefused and testAReleaseThatDropsTheBlockReasonIsRefused (phpunit)
 - GIVEN a blocked AP transaction
 - WHEN a bookkeeper without the controller or treasurer role, or without a release reason, clears the block
 - THEN the save is refused and the block reason is kept

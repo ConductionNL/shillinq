@@ -145,6 +145,8 @@ The system SHALL satisfy this requirement: Channel lifecycle — active to inact
 are dispatched from this channel. Operator can re-enable by clicking
 "Activate Channel" (status back to `active`).
 
+@e2e exclude covered by tests/Unit/Service/BookingSmsReminderChannelFragmentTest.php::testAChannelCanBeDisabledReenabledAndArchived (phpunit), which asserts the inactive and active transitions; that an inactive channel dispatches nothing is asserted by tests/Unit/Service/Sms/SmsReminderDispatcherTest.php::testInactiveChannelIsSkipped (phpunit)
+
 ### Requirement: REQ-SMS-007: Channel lifecycle — to archived
 
 The system SHALL satisfy this requirement: Channel lifecycle — to archived.
@@ -157,6 +159,8 @@ The system SHALL satisfy this requirement: Channel lifecycle — to archived.
 from active channel list; previous SMS messages remain in history.
 Archived channels cannot be reactivated; operator must create new
 channel.
+
+@e2e exclude covered by tests/Unit/Service/BookingSmsReminderChannelFragmentTest.php::testAChannelCanBeDisabledReenabledAndArchived and ::testLifecycleIsActiveInactiveArchived (phpunit), which assert the archive transitions and none leaving archived; the channel list not showing it is not asserted
 
 ### Requirement: REQ-SMS-008: Retry logic for failed SMS sends
 
@@ -223,6 +227,8 @@ booking with no customer phone number,
 **WHEN** SMS dispatch is triggered,
 **THEN** SMS is sent to fallback number. If both booking contact and
 fallback missing, SMS dispatch fails with error logged.
+
+@e2e exclude covered by tests/Unit/Service/Sms/SmsReminderDispatcherTest.php::testUsesFallbackNumber and ::testNoNumberAnywhereIsSkipped (phpunit); the second asserts the dispatch is skipped and nothing is sent, not that it fails with a logged error as the scenario says
 
 ### Requirement: REQ-SMS-013: Provider credential storage via openconnector
 

@@ -71,6 +71,9 @@ final class SemanticInvoiceConsumeFragmentTest extends TestCase
      * One schema answers each kind, so the resolver meets no ambiguity.
      *
      * @return void
+     *
+     * @spec openspec/specs/semantic-invoice-consume/spec.md#scenario-ns-invoice-resolves-to-arinvoice
+     * @spec openspec/specs/semantic-invoice-consume/spec.md#scenario-ns-contract-resolves-to-contract
      */
     public function testExactlyOneSchemaImplementsEachKind(): void
     {
@@ -83,6 +86,8 @@ final class SemanticInvoiceConsumeFragmentTest extends TestCase
      * Handoff rules target kinds and name no concrete schema slug or app id.
      *
      * @return void
+     *
+     * @spec openspec/specs/semantic-invoice-consume/spec.md#scenario-handoff-keys-survive-slug-changes
      */
     public function testHandoffRulesAreKeyedToKinds(): void
     {
@@ -108,6 +113,8 @@ final class SemanticInvoiceConsumeFragmentTest extends TestCase
      * A rule never maps a lifecycle state, so what it creates starts in the schema's initial state.
      *
      * @return void
+     *
+     * @spec openspec/specs/semantic-invoice-consume/spec.md#scenario-handed-off-ar-invoice-arrives-as-draft
      */
     public function testHandoffMappingsNeverSetALifecycleState(): void
     {
@@ -124,6 +131,8 @@ final class SemanticInvoiceConsumeFragmentTest extends TestCase
      * Provenance pointers exist on the targets, are bound to the kind's source field, and are optional.
      *
      * @return void
+     *
+     * @spec openspec/specs/semantic-invoice-consume/spec.md#scenario-operator-created-objects-are-unaffected
      */
     public function testProvenancePointersAreBoundAndOptional(): void
     {

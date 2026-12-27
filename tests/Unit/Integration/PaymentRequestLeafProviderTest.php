@@ -433,6 +433,8 @@ final class PaymentRequestLeafProviderTest extends TestCase {
 	 * an ordinary signed-in user with no mapping (REQ-SOPR-003).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/object-payment-requests/spec.md#scenario-a-caller-without-the-action-is-refused
 	 */
 	public function testCallerWithoutTheActionIsRefusedAndNothingIsWritten(): void {
 		$provider = $this->makeProvider(actionGroups: ['payment.request' => ['finance']], groups: ['staff']);
@@ -490,6 +492,7 @@ final class PaymentRequestLeafProviderTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/billing-inherited-defects/specs/object-payment-requests/spec.md (REQ-SOPR-009)
+	 * @spec openspec/specs/object-payment-requests/spec.md#scenario-the-leaf-payload-writes-only-declared-fields
 	 */
 	public function testEveryWrittenKeyIsADeclaredPaymentRequestProperty(): void {
 		$provider = $this->makeProvider(actionGroups: ['payment.request' => ['finance']], groups: ['finance']);
@@ -781,6 +784,7 @@ final class PaymentRequestLeafProviderTest extends TestCase {
 	 * @dataProvider refusedAppCallers
 	 *
 	 * @spec openspec/changes/payment-request-app-caller/specs/object-payment-requests/spec.md (REQ-SOPR-010)
+	 * @spec openspec/specs/object-payment-requests/spec.md#scenario-an-app-without-the-grant-is-refused
 	 */
 	#[\PHPUnit\Framework\Attributes\DataProvider('refusedAppCallers')]
 	public function testAnAppThatIsNotGrantedIsRefusedAndNothingIsWritten(string $appId, array $appGrants, array $enabledApps): void {
@@ -805,6 +809,7 @@ final class PaymentRequestLeafProviderTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-012)
+	 * @spec openspec/specs/object-payment-requests/spec.md#scenario-the-case-app-reads-a-captured-fee-with-nobody-signed-in
 	 */
 	public function testAGrantedAppListsTheRequestsOnItsObjectAsTheSystem(): void {
 		$provider = $this->makeAppProvider(
@@ -832,6 +837,7 @@ final class PaymentRequestLeafProviderTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-012)
+	 * @spec openspec/specs/object-payment-requests/spec.md#scenario-an-app-without-the-grant-reads-nothing
 	 */
 	#[\PHPUnit\Framework\Attributes\DataProvider('refusedAppCallers')]
 	public function testAnAppThatIsNotGrantedIsRefusedAReadAndNothingIsRead(string $appId, array $appGrants, array $enabledApps): void {
@@ -873,6 +879,7 @@ final class PaymentRequestLeafProviderTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/payment-request-app-caller/specs/object-payment-requests/spec.md (REQ-SOPR-010)
+	 * @spec openspec/specs/object-payment-requests/spec.md#scenario-a-request-cannot-claim-an-app
 	 */
 	public function testAPayloadCannotClaimAnApp(): void {
 		$claim = ['requestType' => 'other', 'amount' => 45.0, 'callerApp' => 'larpinq', 'appId' => 'larpinq', 'requestedBy' => 'app:larpinq'];

@@ -163,6 +163,8 @@ final class AnnualReportSignoffRequestListenerTest extends TestCase {
 	 * persists the returned decisionRef + decisionOutcome.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/shillinq-delegate-signing/spec.md#scenario-the-decision-request-is-wired-to-a-real-annualreport-lifecycle-trigger-not-left-orphaned
 	 */
 	public function testOpgemaaktTransitionCallsRequestSignoffAndPersists(): void {
 		$listener = $this->makeListener(

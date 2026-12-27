@@ -217,6 +217,8 @@ class DelegateSigningMigrationRepairTest extends TestCase {
 
 	/**
 	 * Objects with a signatureFingerprint and no signingRequestRef are backfilled.
+	 *
+	 * @spec openspec/specs/shillinq-delegate-signing/spec.md#scenario-an-already-signed-report-keeps-its-provenance-and-stays-valid
 	 */
 	public function testBackfillsLegacyObjects(): void {
 		$records = [

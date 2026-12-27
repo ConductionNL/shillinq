@@ -224,6 +224,8 @@ GIVEN: RetainerTrueUp (status=approved, overageInvoiceAmount=€425)
 WHEN: operator approves invoice generation  
 THEN: Invoice is created (draft, due 2026-02-14); RetainerTrueUp.status = invoiced; RetainerTrueUp.invoiceId = INV-2026-02-001  
 
+@e2e exclude the approved to invoiced step is covered by tests/Unit/Settings/RetainerTrueUpLifecycleFragmentTest.php::testInvoicingFollowsApprovalAndSettlingFollowsInvoicing (phpunit); the invoice creation itself runs in OpenRegister's lifecycle engine
+
 ### Requirement: REQ-RETN-009: Rollover to Next Period
 
 After true-up is settled (status=settled or invoiced), the rollover policy MUST be
@@ -284,6 +286,8 @@ Manual true-up trigger MUST require `retainer:override-period-close` permission.
 GIVEN: RetainerTrueUp (status=generated, overageAmount=€425)  
 WHEN: finance director (role: approver, permission: retainer:approve-true-up) approves  
 THEN: RetainerTrueUp.status = approved; RetainerTrueUp.approvedBy = director-id; RetainerTrueUp.approvalDate = 2026-02-01T14:30:00Z  
+
+@e2e exclude the approval transition and its permission are covered by tests/Unit/Settings/RetainerTrueUpLifecycleFragmentTest.php::testApprovingATrueUpNeedsTheApproverPermission, ::testTrueUpCarriesTheApprovalAndOverageFields (phpunit); the lifecycle starts at `generated` and approval needs `submit` first, so the scenario's start state skips a step (open drift, see shillinq#4223)
 
 ### Requirement: REQ-RETN-012: Manifest Navigation
 

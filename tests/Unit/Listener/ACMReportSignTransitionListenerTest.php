@@ -174,6 +174,8 @@ final class ACMReportSignTransitionListenerTest extends TestCase {
 	 * persists the returned signingRequestRef + signingStatus.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/shillinq-delegate-signing/spec.md#scenario-the-acmreport-sign-transition-is-the-production-trigger-that-reaches-requestsignature
 	 */
 	public function testSignTransitionCallsRequestSignatureAndPersists(): void {
 		$listener = $this->makeListener(
