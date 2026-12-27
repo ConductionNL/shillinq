@@ -97,6 +97,9 @@ config.yaml `rules.specs`).
 - **WHEN** a receipt with `amount: -25.00` is saved
 - **THEN** validation MUST fail with a "non-negative amount" error.
 
+<!-- @e2e exclude covered by tests/Unit/Register/ExpenseCaptureCalculationsTest.php::testAReceiptWithANegativeAmountIsRefused (phpunit) — the Receipt schema declares a minimum of 0; the test accepts a receipt of 25.00 and refuses the same receipt at -25.00 on the amount alone; the message is the validator's ("greater than or equal to 0"), not the words in this scenario -->
+
+
 #### Scenario: Photo URI is required before claim submission
 
 - **GIVEN** a receipt with `photoUri: null`
@@ -130,11 +133,17 @@ Schema.org annotation: `schema:Thing` (per shillinq config.yaml).
 - **WHEN** a `MileageEntry` with `{distance: 150, vehicleType: "car", ratePerKm: 0.21}` is saved
 - **THEN** `totalAmount` MUST be auto-set to `150 × 0.21 = 31.50` EUR.
 
+<!-- @e2e exclude covered by tests/Unit/Register/ExpenseCaptureCalculationsTest.php::testAMileageEntryNeedsADistanceAndTotalsDistanceTimesRate (phpunit) — the total is a calculation declared on the MileageEntry schema (distance times the applied rate); the test evaluates it for 150 km at 0.21 and asserts 31.50; the rate lookup from the master table is not exercised -->
+
+
 #### Scenario: Zero or negative distance is rejected
 
 - **GIVEN** the schema
 - **WHEN** a journey with `distance: 0` is saved
 - **THEN** validation MUST fail with a "positive distance required" error.
+
+<!-- @e2e exclude covered by tests/Unit/Register/ExpenseCaptureCalculationsTest.php::testAMileageEntryNeedsADistanceAndTotalsDistanceTimesRate (phpunit) — the MileageEntry schema declares an exclusive minimum of 0; the test accepts 150 km and refuses 0 and -5 on the distance alone; the message is the validator's ("greater than 0"), not the words in this scenario -->
+
 
 ### REQ-EC-004: The `PerDiem` schema SHALL capture country, nights, and auto-looked-up daily rate
 
@@ -177,6 +186,9 @@ definition in ADR-000.
 - **WHEN** a `PerDiem` with `country: "XX"` is saved
 - **THEN** validation MUST fail with an "invalid country" error.
 
+<!-- @e2e exclude spec drift, no test can hold: the PerDiem schema only requires a two-character country and nothing checks that it is a real code (a per-diem with country "XX" validates); the schema needs the rule (story ConductionNL/shillinq#4536) -->
+
+
 ### REQ-EC-005: The `ExpenseClaimEntry` schema SHALL group N receipts, mileage, and per-diem into one claim
 
 The system SHALL satisfy this requirement: The `ExpenseClaimEntry` schema SHALL group N receipts, mileage, and per-diem into one claim.
@@ -210,6 +222,9 @@ Schema.org annotation: `schema:Invoice`.
   - Per-diem €250.00
 - **WHEN** the claim is created
 - **THEN** `totalAmount` MUST be auto-set to €331.50.
+
+<!-- @e2e exclude spec drift, no test can hold: the ExpenseClaimEntry schema declares no calculation, so its totalAmount is only described in text and nothing sums the linked items; the schema needs the rule (story ConductionNL/shillinq#4536) -->
+
 
 #### Scenario: Empty claim is rejected
 
