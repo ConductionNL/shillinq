@@ -27,7 +27,6 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Controller;
 
-use InvalidArgumentException;
 use OCA\Shillinq\AppInfo\Application;
 use OCA\Shillinq\Service\AdministrationContextService;
 use OCA\Shillinq\Service\AdministrationResultsService;
@@ -124,6 +123,10 @@ class AdministrationResultsController extends Controller {
 		}
 
 		$segment = (string)$this->request->getParam('segment', 'costCenter');
+		if (array_key_exists($segment, AdministrationResultsService::SEGMENT_AGGREGATIONS) === false) {
+			// A fixed body: the caller's own value is not echoed back (REQ-003).
+			return new JSONResponse(['error' => 'Unknown segment'], Http::STATUS_BAD_REQUEST);
+		}
 
 		return $this->answer(
 			build: function (string $administrationId) use ($segment, $periodId): array {
@@ -169,8 +172,6 @@ class AdministrationResultsController extends Controller {
 
 		try {
 			return new JSONResponse($build($administrationId));
-		} catch (InvalidArgumentException $e) {
-			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
 		} catch (Throwable $e) {
 			$this->logger->error('AdministrationResultsController: request failed', ['exception' => $e->getMessage()]);
 			return new JSONResponse(['error' => 'Figures unavailable'], Http::STATUS_INTERNAL_SERVER_ERROR);
