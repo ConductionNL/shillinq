@@ -203,6 +203,7 @@ is null or 0, the check is skipped.
 - **THEN** the `issued` transition MUST be rejected with a "credit
   limit exceeded" error; outstanding balance plus new invoice (5.300)
   exceeds the limit (5.000).
+@e2e exclude covered in part by tests/Unit/Guard/CreditLimitGuardTest.php::testDeniesWhenExceedsLimit (phpunit: EUR 800.00 outstanding plus a EUR 300.00 invoice against a EUR 1,000.00 limit is denied, the same rule as 4,800 plus 500 against 5,000) and ::testPermitsAtExactLimit. Not asserted: the "credit limit exceeded" error text; the guard answers false, and nothing here drives the issued transition end to end.
 
 ### REQ-AR-007: The `DunningRecord` schema SHALL declare a fixed minimum field set
 
@@ -393,6 +394,7 @@ deducted it.
 - GIVEN the down payment deducted on issued invoice 2026-0587
 - WHEN a bookkeeper issues another draft that also deducts it
 - THEN the issue is refused naming invoice 2026-0587
+@e2e exclude covered by tests/Unit/Lifecycle/DownPaymentGuardTest.php::testTheCheckRefusesASecondDeductionNamingTheFirstInvoice (phpunit: issuing a second final invoice that deducts a down payment already deducted on 2026-0587 is refused with a message naming that invoice). The lifecycle transition itself is not driven.
 
 ### Requirement: The order's down-payment position is visible (REQ-SDP-005)
 
