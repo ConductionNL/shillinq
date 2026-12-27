@@ -132,7 +132,7 @@ A new `CancellationService.php` MUST be created with the following public method
 - **THEN** the method returns €0 (no refund; full amount forfeited)
 
 #### Scenario: Validate Cancellation Prevents Double-Cancellation
-@e2e exclude covered by tests/Unit/Service/CancellationServiceTest.php::testValidateRejectsAlreadyCancelled (phpunit)
+@e2e exclude covered in part by tests/Unit/Service/CancellationServiceTest.php::testValidateRejectsAlreadyCancelled (phpunit): validation fails with the message, but no controller maps the refusal to HTTP 409 yet
 
 - **GIVEN** an `Appointment` with `cancelledAt` already set (previously cancelled)
 - **WHEN** `validateCancellation()` is called
