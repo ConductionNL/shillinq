@@ -42,17 +42,19 @@ class InvoiceDocumentsTest extends TestCase {
 	 * @param int    $id    The file id.
 	 * @param string $name  The file name.
 	 * @param int    $mtime The last change.
+	 * @param string $mime  The mime type.
 	 *
 	 * @return object
 	 */
-	private function node(int $id, string $name, int $mtime): object {
-		return new class($id, $name, $mtime) {
+	private function node(int $id, string $name, int $mtime, string $mime='application/pdf'): object {
+		return new class($id, $name, $mtime, $mime) {
 			/**
 			 * @param int    $id    The id.
 			 * @param string $name  The name.
 			 * @param int    $mtime The last change.
+			 * @param string $mime  The mime type.
 			 */
-			public function __construct(private int $id, private string $name, private int $mtime) {
+			public function __construct(private int $id, private string $name, private int $mtime, private string $mime) {
 			}
 
 			/** @return int */
@@ -72,7 +74,7 @@ class InvoiceDocumentsTest extends TestCase {
 
 			/** @return string */
 			public function getMimetype(): string {
-				return 'application/pdf';
+				return $this->mime;
 			}
 
 			/** @return int */
@@ -150,6 +152,28 @@ class InvoiceDocumentsTest extends TestCase {
 			$entries[0]
 		);
 	}//end testTheReleasedFilesReadAsEntriesOldestFirst()
+
+	/**
+	 * A sent invoice's papers are its pdf and its UBL file, the UBL file as `application/xml`.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/sales-invoice-ubl-file/specs/portal-contribution/spec.md#requirement-a-sent-sales-invoice-carries-its-ubl-file
+	 */
+	public function testASentInvoiceListsItsPdfAndItsUblFile(): void {
+		$calls   = [];
+		$mtime   = mktime(12, 0, 0, 11, 7, 2026);
+		$files   = [
+			$this->node(id: 21, name: 'Factuur-2026-0412.xml', mtime: ($mtime + 86400), mime: 'application/xml'),
+			$this->node(id: 20, name: 'Factuur-2026-0412.pdf', mtime: $mtime),
+		];
+		$entries = (new InvoiceDocuments(container: $this->container(files: $files, calls: $calls)))->forInvoice(invoiceId: 'inv-1');
+
+		$this->assertSame([['inv-1', true]], $calls);
+		$this->assertSame(['application/pdf', 'application/xml'], array_column($entries, 'mimeType'));
+		$this->assertSame(['20', '21'], array_column($entries, 'id'));
+		$this->assertSame(['Factuur-2026-0412', 'Factuur-2026-0412'], array_column($entries, 'title'));
+	}//end testASentInvoiceListsItsPdfAndItsUblFile()
 
 	/**
 	 * A failing read, no OpenRegister, no id and anything but a file answer nothing.
