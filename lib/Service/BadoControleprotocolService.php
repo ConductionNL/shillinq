@@ -131,15 +131,16 @@ class BadoControleprotocolService implements BadoControleprotocolServiceInterfac
 	 *
 	 * @param array<int,array<string,mixed>> $topicVerdicts aggregateFindings() output.
 	 * @param bool $scopeLimitation True when the auditor could not test the whole population.
+	 * @param mixed $baseAmount The audit base in EUR the tolerances are percentages of.
 	 *
 	 * @return string One of: goedkeurend, met-beperking, oordeelonthouding, afkeurend.
 	 *
-	 * @spec openspec/changes/bookkeeping-bado-controleprotocol/tasks.md#task-13
+	 * @spec openspec/specs/bookkeeping-bado-controleprotocol/spec.md
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) scope-limitation is a first-class BADO decision-tree input, not a behaviour toggle.
 	 */
-	public function deriveOpinion(array $topicVerdicts, bool $scopeLimitation = false): string {
-		return $this->calculator->deriveOpinion(topicVerdicts: $topicVerdicts, scopeLimitation: $scopeLimitation);
+	public function deriveOpinion(array $topicVerdicts, bool $scopeLimitation = false, mixed $baseAmount = 0): string {
+		return $this->calculator->deriveOpinion(topicVerdicts: $topicVerdicts, scopeLimitation: $scopeLimitation, baseAmount: $baseAmount);
 	}//end deriveOpinion()
 
 	/**
@@ -167,7 +168,7 @@ class BadoControleprotocolService implements BadoControleprotocolServiceInterfac
 		);
 
 		$topics = $this->calculator->aggregateFindings(findings: $findings);
-		$opinion = $this->calculator->deriveOpinion(topicVerdicts: $topics, scopeLimitation: false);
+		$opinion = $this->calculator->deriveOpinion(topicVerdicts: $topics, scopeLimitation: false, baseAmount: $materialityAmount);
 
 		return [
 			'protocolId' => $protocolId,

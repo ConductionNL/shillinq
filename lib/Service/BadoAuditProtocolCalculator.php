@@ -66,6 +66,13 @@ class BadoAuditProtocolCalculator {
 	public const STATUTORY_QUALIFICATION_MAX = 3.0;
 
 	/**
+	 * Uncertainties above this percent of the audit base mean the auditor cannot give an opinion.
+	 *
+	 * @var float
+	 */
+	public const DISCLAIMER_UNCERTAINTY_PERCENT = 10.0;
+
+	/**
 	 * Convert a money amount to integer cents (precision rule).
 	 *
 	 * @param mixed $amount Money amount (float|int|numeric-string|null).
@@ -311,6 +318,7 @@ class BadoAuditProtocolCalculator {
 			'materieelCount' => 0,
 			'rechtmatigheidCents' => 0,
 			'getrouwheidCents' => 0,
+			'uncertaintyCents' => 0,
 		];
 
 	}//end emptyTopicRow()
@@ -336,6 +344,12 @@ class BadoAuditProtocolCalculator {
 			'lawfulness' => 'rechtmatigheidCents',
 			'faithfulness' => 'getrouwheidCents',
 		];
+		if ((string)($finding['findingType'] ?? '') === 'uncertainty') {
+			$row['uncertaintyCents'] += $this->toCents(amount: ($finding['amount'] ?? 0));
+
+			return $row;
+		}
+
 		$axis = (string)$this->exceptionAxis(finding: $finding);
 		if (isset($axisKeys[$axis]) === true) {
 			$row[$axisKeys[$axis]] += $this->toCents(amount: ($finding['amount'] ?? 0));
@@ -361,69 +375,62 @@ class BadoAuditProtocolCalculator {
 
 		$row['rechtmatigheidAmount'] = ($row['rechtmatigheidCents'] / 100);
 		$row['getrouwheidAmount'] = ($row['getrouwheidCents'] / 100);
+		$row['uncertaintyAmount'] = ($row['uncertaintyCents'] / 100);
 
 		return $row;
 	}//end finaliseTopicRow()
 
 	/**
-	 * Mechanically derive the BADO audit opinion from aggregated topic verdicts (REQ-007).
+	 * Mechanically derive the BADO audit opinion from the size of the errors and uncertainties (REQ-007).
 	 *
-	 * Applies the BADO decision tree (NV COS 700-serie) — first match wins:
-	 *  1. pervasive scope limitation               → oordeelonthouding (disclaimer)
-	 *  2. any materieel finding above qualification
-	 *     ceiling AND pervasive impact             → afkeurend (adverse)
-	 *  3. any materieel finding (below pervasive)  → met-beperking (qualified)
-	 *  4. no materieel, no uncertainty above ceiling → goedkeurend (clean)
+	 * The totals of all topics are compared with the audit base, first match wins:
+	 *  1. scope limitation, or uncertainties above 10% of the base → oordeelonthouding
+	 *  2. errors above 3% of the base                              → afkeurend
+	 *  3. errors above 1%, or uncertainties above 3%               → met-beperking
+	 *  4. otherwise                                                → goedkeurend
 	 *
-	 * "Pervasive" is signalled by the caller-supplied $scopeLimitation flag (the
-	 * auditor could not test the entire population) and by a materieel count that
-	 * spans more than half the audited topics. Without scope limitation a single
-	 * materieel finding qualifies the opinion; widespread materieel findings
-	 * across the majority of topics make it adverse.
+	 * The ceilings are percentages of the base, so a base of zero or less cannot
+	 * be compared and refuses the opinion by answering oordeelonthouding.
 	 *
 	 * @param array<int,array<string,mixed>> $topicVerdicts aggregateFindings() output.
 	 * @param bool $scopeLimitation True when the auditor could not test the whole population.
+	 * @param mixed $baseAmount The audit base in EUR the ceilings are percentages of.
 	 *
 	 * @return string One of: goedkeurend, met-beperking, oordeelonthouding, afkeurend.
 	 *
-	 * @spec openspec/changes/bookkeeping-bado-controleprotocol/tasks.md#task-13
+	 * @spec openspec/specs/bookkeeping-bado-controleprotocol/spec.md
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) scope-limitation is a first-class BADO decision-tree input, not a behaviour toggle.
 	 */
-	public function deriveOpinion(array $topicVerdicts, bool $scopeLimitation = false): string {
-		if ($scopeLimitation === true) {
+	public function deriveOpinion(array $topicVerdicts, bool $scopeLimitation = false, mixed $baseAmount = 0): string {
+		$baseCents = $this->toCents(amount: $baseAmount);
+		if ($scopeLimitation === true || $baseCents <= 0) {
 			return 'oordeelonthouding';
 		}
 
-		$topicCount = count($topicVerdicts);
-		$adverseTopics = count(array_filter($topicVerdicts, [$this, 'isAdverseTopic']));
-
-		if ($adverseTopics === 0) {
-			return 'goedkeurend';
+		$errors = 0;
+		$uncertainties = 0;
+		foreach ($topicVerdicts as $verdict) {
+			$errors += ((int)($verdict['rechtmatigheidCents'] ?? 0) + (int)($verdict['getrouwheidCents'] ?? 0));
+			$uncertainties += (int)($verdict['uncertaintyCents'] ?? 0);
 		}
 
-		// Pervasive: materieel findings span the majority of audited topics.
-		if ($topicCount > 0 && ($adverseTopics * 2) > $topicCount) {
+		if (($uncertainties * 100) > ($baseCents * self::DISCLAIMER_UNCERTAINTY_PERCENT)) {
+			return 'oordeelonthouding';
+		}
+
+		if (($errors * 100) > ($baseCents * self::STATUTORY_QUALIFICATION_MAX)) {
 			return 'afkeurend';
 		}
 
-		return 'met-beperking';
-	}//end deriveOpinion()
-
-	/**
-	 * Whether one topic verdict counts as adverse.
-	 *
-	 * @param mixed $verdict One aggregateFindings() entry.
-	 *
-	 * @return bool True when adverse or carrying a materieel finding.
-	 */
-	private function isAdverseTopic(mixed $verdict): bool {
-		if (is_array($verdict) === false) {
-			return false;
+		if (($errors * 100) > ($baseCents * self::STATUTORY_APPROVAL_MAX)
+			|| ($uncertainties * 100) > ($baseCents * self::STATUTORY_QUALIFICATION_MAX)
+		) {
+			return 'met-beperking';
 		}
 
-		return (string)($verdict['verdict'] ?? '') === 'adverse' || (int)($verdict['materieelCount'] ?? 0) > 0;
-	}//end isAdverseTopic()
+		return 'goedkeurend';
+	}//end deriveOpinion()
 
 	/**
 	 * Whether a finding's four-eye workflow is complete (REQ-006).

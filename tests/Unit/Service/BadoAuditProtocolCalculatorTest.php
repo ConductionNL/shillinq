@@ -274,48 +274,77 @@ final class BadoAuditProtocolCalculatorTest extends TestCase {
 	}//end testFindingClassificationAndAggregationScenarioNumbers()
 
 	/**
-	 * REQ-007: no materieel findings → goedkeurend.
+	 * REQ-007: the opinion follows the size of the errors and uncertainties against the base, at the edges of each tolerance.
+	 *
+	 * @param int    $errorCents       Errors of one topic, in cents (EUR 100M base, so 1% is 100,000,000 cents).
+	 * @param int    $uncertaintyCents Uncertainties of the topic, in cents.
+	 * @param string $expected         The opinion.
 	 *
 	 * @return void
+	 *
+	 * @dataProvider opinionCases
 	 */
-	public function testDeriveOpinionGoedkeurend(): void {
+	public function testDeriveOpinionFollowsTheTolerances(int $errorCents, int $uncertaintyCents, string $expected): void {
 		$verdicts = [
-			['topic' => 'A', 'verdict' => 'acceptable', 'materieelCount' => 0],
-			['topic' => 'B', 'verdict' => 'qualified', 'materieelCount' => 0],
+			['topic' => 'A', 'rechtmatigheidCents' => $errorCents, 'getrouwheidCents' => 0, 'uncertaintyCents' => $uncertaintyCents, 'materieelCount' => 9],
 		];
-		self::assertSame('goedkeurend', $this->calc->deriveOpinion($verdicts));
+		self::assertSame($expected, $this->calc->deriveOpinion($verdicts, false, 100000000.0));
 
-	}//end testDeriveOpinionGoedkeurend()
+	}//end testDeriveOpinionFollowsTheTolerances()
 
 	/**
-	 * REQ-007: a single materieel topic among many → met-beperking.
+	 * The cases: errors 1% and 3%, uncertainties 3% and 10% of EUR 100M.
 	 *
-	 * @return void
+	 * @return array<string,array{int,int,string}>
 	 */
-	public function testDeriveOpinionMetBeperking(): void {
-		$verdicts = [
-			['topic' => 'A', 'verdict' => 'adverse', 'materieelCount' => 1],
-			['topic' => 'B', 'verdict' => 'acceptable', 'materieelCount' => 0],
-			['topic' => 'C', 'verdict' => 'acceptable', 'materieelCount' => 0],
-		];
-		self::assertSame('met-beperking', $this->calc->deriveOpinion($verdicts));
+	public static function opinionCases(): array {
+		$percent = 100000000;
 
-	}//end testDeriveOpinionMetBeperking()
+		return [
+			'errors at 1% still approve' => [$percent, 0, 'goedkeurend'],
+			'errors just above 1% qualify' => [($percent + 1), 0, 'met-beperking'],
+			'errors at 3% still qualify' => [(3 * $percent), 0, 'met-beperking'],
+			'errors just above 3% are adverse' => [((3 * $percent) + 1), 0, 'afkeurend'],
+			'uncertainties at 3% still approve' => [0, (3 * $percent), 'goedkeurend'],
+			'uncertainties just above 3% qualify' => [0, ((3 * $percent) + 1), 'met-beperking'],
+			'uncertainties at 10% still qualify' => [0, (10 * $percent), 'met-beperking'],
+			'uncertainties just above 10% disclaim' => [0, ((10 * $percent) + 1), 'oordeelonthouding'],
+		];
+	}//end opinionCases()
 
 	/**
-	 * REQ-007: materieel findings across the majority of topics → afkeurend.
+	 * REQ-007: several topics add up, many materieel findings alone do not decide the opinion.
 	 *
 	 * @return void
 	 */
-	public function testDeriveOpinionAfkeurend(): void {
+	public function testDeriveOpinionAddsTheTopicsUp(): void {
 		$verdicts = [
-			['topic' => 'A', 'verdict' => 'adverse', 'materieelCount' => 1],
-			['topic' => 'B', 'verdict' => 'adverse', 'materieelCount' => 2],
-			['topic' => 'C', 'verdict' => 'acceptable', 'materieelCount' => 0],
+			['topic' => 'A', 'rechtmatigheidCents' => 60000000, 'getrouwheidCents' => 0, 'materieelCount' => 1],
+			['topic' => 'B', 'rechtmatigheidCents' => 0, 'getrouwheidCents' => 60000000, 'materieelCount' => 1],
+			['topic' => 'C', 'rechtmatigheidCents' => 0, 'getrouwheidCents' => 0, 'materieelCount' => 0],
 		];
-		self::assertSame('afkeurend', $this->calc->deriveOpinion($verdicts));
+		self::assertSame('met-beperking', $this->calc->deriveOpinion($verdicts, false, 100000000.0));
+		self::assertSame('goedkeurend', $this->calc->deriveOpinion([['topic' => 'A', 'materieelCount' => 5]], false, 100000000.0));
 
-	}//end testDeriveOpinionAfkeurend()
+	}//end testDeriveOpinionAddsTheTopicsUp()
+
+	/**
+	 * REQ-007 scenario "Opinion mechanically derived from findings": EUR 120M base.
+	 *
+	 * @return void
+	 */
+	public function testOpinionScenarioNumbers(): void {
+		$base = 120000000.0;
+		$errors = static fn (int $cents): array => [['topic' => 'A', 'rechtmatigheidCents' => $cents, 'getrouwheidCents' => 0, 'uncertaintyCents' => 0]];
+
+		self::assertSame('met-beperking', $this->calc->deriveOpinion($errors(180000000), false, $base));
+		self::assertSame('afkeurend', $this->calc->deriveOpinion($errors(370000000), false, $base));
+		self::assertSame(
+			'oordeelonthouding',
+			$this->calc->deriveOpinion([['topic' => 'A', 'uncertaintyCents' => 1200000001]], false, $base)
+		);
+		self::assertSame('oordeelonthouding', $this->calc->deriveOpinion($errors(0), true, $base));
+	}//end testOpinionScenarioNumbers()
 
 	/**
 	 * REQ-007: a pervasive scope limitation → oordeelonthouding (overrides all).
@@ -326,17 +355,18 @@ final class BadoAuditProtocolCalculatorTest extends TestCase {
 		$verdicts = [
 			['topic' => 'A', 'verdict' => 'adverse', 'materieelCount' => 5],
 		];
-		self::assertSame('oordeelonthouding', $this->calc->deriveOpinion($verdicts, true));
+		self::assertSame('oordeelonthouding', $this->calc->deriveOpinion($verdicts, true, 100000000.0));
 
 	}//end testDeriveOpinionOordeelonthoudingOnScopeLimitation()
 
 	/**
-	 * REQ-007: an empty finding set yields goedkeurend.
+	 * REQ-007: an empty finding set yields goedkeurend, and a base that is not positive cannot be compared.
 	 *
 	 * @return void
 	 */
 	public function testDeriveOpinionEmptyIsGoedkeurend(): void {
-		self::assertSame('goedkeurend', $this->calc->deriveOpinion([]));
+		self::assertSame('goedkeurend', $this->calc->deriveOpinion([], false, 100000000.0));
+		self::assertSame('oordeelonthouding', $this->calc->deriveOpinion([], false, 0));
 
 	}//end testDeriveOpinionEmptyIsGoedkeurend()
 
