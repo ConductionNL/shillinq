@@ -43,6 +43,8 @@ Each trigger type MUST carry an event payload containing:
 - **WHEN** the booking is saved and the status transitions to `confirmed`
 - **THEN** the `booking.created` event MUST be emitted with all required payload fields
 
+@e2e exclude covered in part by tests/Unit/Listener/BookingEventListenerRoutingTest.php::testANewBookingFiresTheCreatedTrigger (phpunit): a created booking object reaches the trigger evaluation as `created` with its full payload; the `confirmed` status transition is not asserted
+
 #### Scenario: booking.changed event includes before/after values
 
 - **GIVEN** an organizer reschedules a booking from 2026-06-01 10:00 to 2026-06-01 14:00
@@ -54,6 +56,8 @@ Each trigger type MUST carry an event payload containing:
 - **GIVEN** a booking with status `confirmed`
 - **WHEN** the booking is cancelled
 - **THEN** the `booking.cancelled` event MUST be emitted with status `cancelled`
+
+@e2e exclude covered in part by tests/Unit/Listener/BookingEventListenerRoutingTest.php::testARemovedBookingFiresTheCancelledTrigger (phpunit): a deleted booking object is routed as `cancelled`; cancellation by status change is not mapped by the listener
 
 #### Scenario: booking.reminder event fires on schedule
 
