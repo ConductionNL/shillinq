@@ -181,7 +181,7 @@ export default {
 				(error
 					&& error.response
 					&& error.response.data
-					&& error.response.data.error)
+					&& (error.response.data.message || error.response.data.error))
 				|| fallback
 			)
 		},

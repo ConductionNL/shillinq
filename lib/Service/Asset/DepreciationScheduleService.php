@@ -34,8 +34,8 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Service\Asset;
 
 use DateTimeImmutable;
-use DomainException;
 use OCA\Shillinq\Kernel\Contracts\DepreciationScheduleServiceInterface;
+use OCA\Shillinq\Kernel\Exception\DepreciationRefusedException;
 use OCA\Shillinq\Support\Cents;
 
 /**
@@ -190,7 +190,7 @@ class DepreciationScheduleService implements DepreciationScheduleServiceInterfac
 	 *
 	 * @return array{fromMonth: string, bookValue: float, monthly: float, months: int} The new plan's start.
 	 *
-	 * @throws DomainException When a posted month lies after the date, or no month is left.
+	 * @throws DepreciationRefusedException When a posted month lies after the date, or no month is left.
 	 *
 	 * @spec openspec/specs/bookkeeping-fixed-assets-depreciation/spec.md
 	 */
@@ -200,7 +200,10 @@ class DepreciationScheduleService implements DepreciationScheduleServiceInterfac
 		$reason = (string)$plan['reason'];
 		$figures = $this->figures(asset: $asset);
 		if (isset(self::SCHEDULE_METHOD[$method]) === false) {
-			throw new DomainException(sprintf('Depreciation method %s cannot be planned.', $method));
+			throw new DepreciationRefusedException(
+				slug: 'depreciation-method-unplannable',
+				message: sprintf('Depreciation method %s cannot be planned.', $method)
+			);
 		}
 
 		$this->ensureSchedule(asset: $asset);
@@ -227,7 +230,7 @@ class DepreciationScheduleService implements DepreciationScheduleServiceInterfac
 	 *
 	 * @return list<array<string,mixed>> The kept lines.
 	 *
-	 * @throws DomainException When a posted month lies in the replanned range.
+	 * @throws DepreciationRefusedException When a posted month lies in the replanned range.
 	 */
 	private function keptLines(string $assetId, string $fromMonth): array {
 		$kept = [];
@@ -255,12 +258,12 @@ class DepreciationScheduleService implements DepreciationScheduleServiceInterfac
 	 *
 	 * @return void
 	 *
-	 * @throws DomainException When the line is posted on or after the month.
+	 * @throws DepreciationRefusedException When the line is posted on or after the month.
 	 */
 	private function assertKeepable(array $line, string $fromMonth): void {
 		$start = (string)($line['periodStartDate'] ?? '');
 		if ((string)($line['status'] ?? '') === self::POSTED && $start >= $fromMonth . '-01' && (string)($line['rateType'] ?? '') !== self::EXTRA) {
-			throw new DomainException(sprintf(
+			throw new DepreciationRefusedException(slug: 'depreciation-revision-before-posted', message: sprintf(
 				'The depreciation of %s is already posted, so the revision cannot start before it.',
 				substr($start, 0, 7)
 			));
@@ -276,13 +279,16 @@ class DepreciationScheduleService implements DepreciationScheduleServiceInterfac
 	 *
 	 * @return array{fromMonth: string, bookValue: float, monthly: float, months: int} The new plan's start.
 	 *
-	 * @throws DomainException When no month of the useful life is left.
+	 * @throws DepreciationRefusedException When no month of the useful life is left.
 	 */
 	private function replan(ScheduleTerms $terms, string $fromMonth): array {
 		$figures = $terms->figures;
 		$left = ($terms->months - $this->monthsBetween(fromMonth: substr($figures['acquired'], 0, 7), toMonth: $fromMonth));
 		if ($left < 1) {
-			throw new DomainException(sprintf('A useful life of %d months has ended before %s.', $terms->months, $fromMonth));
+			throw new DepreciationRefusedException(
+				slug: 'depreciation-life-ended',
+				message: sprintf('A useful life of %d months has ended before %s.', $terms->months, $fromMonth)
+			);
 		}
 
 		$book = ($figures['costCents'] - $terms->accumulatedCents);
@@ -312,7 +318,7 @@ class DepreciationScheduleService implements DepreciationScheduleServiceInterfac
 	 *
 	 * @return array{line: array<string,mixed>, journalId: string} The posted line and its journal entry.
 	 *
-	 * @throws DomainException When the amount is not above zero or exceeds what is left to depreciate.
+	 * @throws DepreciationRefusedException When the amount is not above zero or exceeds what is left to depreciate.
 	 *
 	 * @spec openspec/specs/bookkeeping-fixed-assets-depreciation/spec.md
 	 */
@@ -357,12 +363,15 @@ class DepreciationScheduleService implements DepreciationScheduleServiceInterfac
 	 *
 	 * @return void
 	 *
-	 * @throws DomainException When the amount exceeds the room left.
+	 * @throws DepreciationRefusedException When the amount exceeds the room left.
 	 */
 	private function assertRoomFor(ScheduleTerms $terms, int $cents): void {
 		$room = ($terms->figures['costCents'] - $terms->figures['residualCents'] - $terms->accumulatedCents);
 		if ($cents > $room) {
-			throw new DomainException(sprintf('Only %s is left to depreciate on this asset.', number_format(($room / 100), 2, '.', '')));
+			throw new DepreciationRefusedException(
+				slug: 'depreciation-exceeds-remaining',
+				message: sprintf('Only %s is left to depreciate on this asset.', number_format(($room / 100), 2, '.', ''))
+			);
 		}
 
 	}//end assertRoomFor()
@@ -396,15 +405,18 @@ class DepreciationScheduleService implements DepreciationScheduleServiceInterfac
 	 *
 	 * @return void
 	 *
-	 * @throws DomainException When either is missing.
+	 * @throws DepreciationRefusedException When either is missing.
 	 */
 	private function assertExtraRequest(int $cents, string $reason): void {
 		if ($cents <= 0) {
-			throw new DomainException('Extra depreciation needs an amount above zero.');
+			throw new DepreciationRefusedException(
+				slug: 'depreciation-extra-not-positive',
+				message: 'Extra depreciation needs an amount above zero.'
+			);
 		}
 
 		if (trim($reason) === '') {
-			throw new DomainException('Extra depreciation needs a reason.');
+			throw new DepreciationRefusedException(slug: 'depreciation-extra-reason-missing', message: 'Extra depreciation needs a reason.');
 		}
 
 	}//end assertExtraRequest()
@@ -547,7 +559,7 @@ class DepreciationScheduleService implements DepreciationScheduleServiceInterfac
 	 *
 	 * @return string The journal entry's id.
 	 *
-	 * @throws DomainException When an asset has no expense or accumulated depreciation account.
+	 * @throws DepreciationRefusedException When an asset has no expense or accumulated depreciation account.
 	 */
 	private function post(DepreciationPosting $posting): string {
 		$batch = $this->journalBatch(posting: $posting);
@@ -569,7 +581,7 @@ class DepreciationScheduleService implements DepreciationScheduleServiceInterfac
 	 *
 	 * @return array{lines: list<array<string,mixed>>, numbers: list<string>, date: string}
 	 *
-	 * @throws DomainException When an asset has no expense or accumulated depreciation account.
+	 * @throws DepreciationRefusedException When an asset has no expense or accumulated depreciation account.
 	 */
 	private function journalBatch(DepreciationPosting $posting): array {
 		$batch = ['lines' => [], 'numbers' => [], 'date' => ''];
@@ -594,12 +606,15 @@ class DepreciationScheduleService implements DepreciationScheduleServiceInterfac
 	 *
 	 * @return list<array<string,mixed>>
 	 *
-	 * @throws DomainException When the asset has no expense or accumulated depreciation account.
+	 * @throws DepreciationRefusedException When the asset has no expense or accumulated depreciation account.
 	 */
 	private function journalLines(array $entry): array {
 		$figures = $entry['figures'];
 		if ($figures['expenseAccount'] === '' || $figures['accumulatedAccount'] === '') {
-			throw new DomainException(sprintf('Asset %s has no depreciation expense or accumulated depreciation account.', $figures['number']));
+			throw new DepreciationRefusedException(
+				slug: 'depreciation-accounts-missing',
+				message: sprintf('Asset %s has no depreciation expense or accumulated depreciation account.', $figures['number'])
+			);
 		}
 
 		$amount = (round((float)$entry['line']['depreciationAmount'], 2));
