@@ -49,7 +49,8 @@ A page is reachable if EITHER: (a) some node in the effective manifest's
 carries a `route` equal to the page's `id`; OR (b) the page is reachable by
 induction — some other reachable page's `config` carries one of the fields
 `indexRoute`, `detailRoute`, `rowRoute`, `clickRoute`, or `viewAllRoute` whose
-value equals this page's `id`. The check MUST compute the transitive closure
+value equals this page's `id`, or one of its `relatedCollections[]` carries a
+`rowRoute` equal to this page's `id` (the page that collection's rows open). The check MUST compute the transitive closure
 of rule (b) starting from the set established by rule (a), repeating until no
 further page becomes reachable. `href`/`action` menu nodes (no `route`) MUST
 NOT be treated as page links.
