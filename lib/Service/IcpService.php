@@ -135,6 +135,9 @@ class IcpService implements IcpServiceInterface {
 	/**
 	 * The ICP filing periodicity in force on a date, and whether going back to quarterly is offered (REQ-ICP-002).
 	 *
+	 * A breach in the date's quarter or the one before it is stored first, so the screen that reads the
+	 * status also records a switch nobody checked for yet.
+	 *
 	 * @param string $administrationId The administration.
 	 * @param string $date             The date (Y-m-d).
 	 *
@@ -144,6 +147,15 @@ class IcpService implements IcpServiceInterface {
 	 */
 	public function periodicityStatus(string $administrationId, string $date): array {
 		$year = (int)substr($date, 0, 4);
+		$quarter = intdiv(((int)substr($date, 5, 2) - 1), 3) + 1;
+		foreach (array_unique([max(1, ($quarter - 1)), $quarter]) as $checked) {
+			$period = sprintf('%d-Q%d', $year, $checked);
+			$this->periodicity()->recordBreach(
+				administrationId: $administrationId,
+				quarter: $period,
+				quarterSupplies: $this->suppliesForPeriod(administrationId: $administrationId, period: $period)
+			);
+		}
 
 		return [
 			'date' => $date,

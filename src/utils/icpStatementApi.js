@@ -273,3 +273,87 @@ export function filingMessage(result) {
 		),
 	}
 }
+
+/**
+ * The ICP filing periodicity in force on a date, the active switch and whether going back to quarterly is offered.
+ *
+ * @param {string} administrationId The administration.
+ * @param {string} date The date as YYYY-MM-DD.
+ * @return {Promise<{periodicity: string, switch: object|null, revertOffered: boolean}>} The status.
+ * @spec openspec/specs/bookkeeping-icp-opgaaf/spec.md#REQ-ICP-002
+ */
+export async function fetchIcpPeriodicity(administrationId, date) {
+	const response = await axios.get(
+		generateUrl('/apps/shillinq/api/icp/periodicity/status'),
+		{ params: { administration_id: administrationId, date } },
+	)
+	return response.data || {}
+}
+
+/**
+ * Confirm going back to quarterly ICP filing from 1 January of a year.
+ *
+ * @param {string} administrationId The administration.
+ * @param {number} year The year quarterly filing starts again.
+ * @return {Promise<object>} The new switch.
+ * @spec openspec/specs/bookkeeping-icp-opgaaf/spec.md#REQ-ICP-002
+ */
+export async function revertIcpPeriodicity(administrationId, year) {
+	const response = await axios.post(
+		generateUrl('/apps/shillinq/api/icp/periodicity/revert'),
+		{ administration_id: administrationId, year },
+	)
+	return response.data || {}
+}
+
+/**
+ * The period kinds the bookkeeper may pick: months only while monthly filing is in force.
+ *
+ * @param {object|null} status The periodicity status.
+ * @return {Array<string>} The kinds.
+ * @spec openspec/specs/bookkeeping-icp-opgaaf/spec.md#REQ-ICP-002
+ */
+export function icpPeriodKinds(status) {
+	return status?.periodicity === 'monthly' ? ['month'] : ICP_PERIOD_KINDS
+}
+
+/**
+ * The banner that says monthly filing is required, or '' when it is not.
+ *
+ * @param {object|null} status The periodicity status.
+ * @return {string} The banner text.
+ * @spec openspec/specs/bookkeeping-icp-opgaaf/spec.md#REQ-ICP-002
+ */
+export function icpPeriodicityBanner(status) {
+	const active = status?.switch
+	if (status?.periodicity !== 'monthly' || active?.switchTo !== 'monthly') {
+		return ''
+	}
+	return t(
+		'shillinq',
+		'Monthly filing is required from {month} because goods supplies exceeded EUR 50,000 in {quarter}.',
+		{
+			month: String(active.effectiveDate || '').slice(0, 7),
+			quarter: String(active.triggerQuarter || ''),
+		},
+	)
+}
+
+/**
+ * The question that offers going back to quarterly filing, or '' when it is not offered.
+ *
+ * @param {object|null} status The periodicity status.
+ * @param {number} year The year the revert would start.
+ * @return {string} The question.
+ * @spec openspec/specs/bookkeeping-icp-opgaaf/spec.md#REQ-ICP-002
+ */
+export function icpRevertQuestion(status, year) {
+	if (status?.revertOffered !== true) {
+		return ''
+	}
+	return t(
+		'shillinq',
+		'Periodicity may revert to quarterly for {year} based on {previous} thresholds. Confirm to proceed or keep monthly.',
+		{ year, previous: year - 1 },
+	)
+}
