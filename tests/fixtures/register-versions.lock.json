@@ -367,16 +367,20 @@
         },
         {
             "appVersion": "0.6.0-beta.18",
-            "versionsSha256": "1f79f037b43b7970a7bb1c18281b2852bb3a7b241750cd37d4b02497849c42eb"
+            "versionsSha256": "c8c412c0f5b89e0ccbfb9ed031606c58e760bbc80f72389b8d3e3331c0b82528"
         },
         {
             "appVersion": "0.6.0-beta.19",
-            "versionsSha256": "c41863dd15e9f2740d5438d5f52029dc9355c6c478991e04b92e8c8dc52a84b8"
+            "versionsSha256": "f6407fdbba294b46676e6b562a8995fb18a17cc6d362765c0588d9dc734977dd"
+        },
+        {
+            "appVersion": "0.6.0-beta.20",
+            "versionsSha256": "5c117a9c21dc20f44899a817c491aa5d31a170610dff69f940364718282511a5"
         }
     ],
     "versions": {
         "info": "0.1.0-zzp-cashflow-13wk",
-        "register:shillinq": "0.7.1",
+        "register:shillinq": "0.7.8",
         "schema:ACMReport": "0.1.0",
         "schema:APInvoice": "0.1.0",
         "schema:APTransaction": "0.4.0",
@@ -414,7 +418,7 @@
         "schema:AvailabilityRule": "0.2.0",
         "schema:BBVProgramma": "0.1.0",
         "schema:BBVProgramme": "0.3.0",
-        "schema:BalanceSheet": "0.1.0",
+        "schema:BalanceSheet": "0.1.1",
         "schema:BankAccount": "0.4.0",
         "schema:BankConnection": "0.1.0",
         "schema:BankReconciliation": "0.1.0",
@@ -424,10 +428,10 @@
         "schema:BankStatementLine": "0.1.0",
         "schema:BankingRule": "0.1.0",
         "schema:Barcode": "0.1.0",
-        "schema:BbvAccountMapping": "0.1.0",
+        "schema:BbvAccountMapping": "0.1.1",
         "schema:BbvProgrammeBudget": "0.1.0",
         "schema:BbvStatement": "0.1.0",
-        "schema:BbvTaakveld": "0.1.0",
+        "schema:BbvTaakveld": "0.1.1",
         "schema:BcfClaim": "0.3.0",
         "schema:Belastingplichtige": "0.1.0",
         "schema:BeleidsIndicator": "0.1.0",
@@ -507,7 +511,7 @@
         "schema:ConsolidatedBalance": "0.1.1",
         "schema:ConsolidatedIncomeStatement": "0.1.1",
         "schema:ConsolidatedReport": "0.1.0",
-        "schema:ConsolidationGroup": "0.1.1",
+        "schema:ConsolidationGroup": "0.1.2",
         "schema:ConsolidationMapping": "0.1.0",
         "schema:ConsolidationPeriod": "0.2.0",
         "schema:ContingentLiability": "0.1.0",
@@ -541,7 +545,7 @@
         "schema:DefinitieveAanslag": "0.1.0",
         "schema:Delivery": "0.1.0",
         "schema:DepositPayment": "0.1.0",
-        "schema:DepreciationSchedule": "0.1.0",
+        "schema:DepreciationSchedule": "0.1.1",
         "schema:Derivaat": "0.1.0",
         "schema:DeterminationLetter": "0.1.0",
         "schema:DirectDebitBatch": "0.1.0",
@@ -817,7 +821,7 @@
         "schema:RevenueRecognitionEvent": "0.1.0",
         "schema:RevenueWaterfall": "0.1.0",
         "schema:ReviewWorkflow": "0.1.0",
-        "schema:SBRDocumentType": "0.1.0",
+        "schema:SBRDocumentType": "0.1.1",
         "schema:SaftExportProfile": "0.1.0",
         "schema:SaftFile": "0.1.0",
         "schema:SalarisFeed": "0.1.0",
