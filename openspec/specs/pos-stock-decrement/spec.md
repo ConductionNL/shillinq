@@ -45,7 +45,7 @@ orphaned capability).
 - **GIVEN** `PosStockMovedEvent` for `posTxnId: "POS-2026-0001"` has already been processed
 - **WHEN** the same event is delivered again (at-least-once transport)
 - **THEN** shillinq MUST treat it as a no-op and MUST NOT decrement stock or post COGS a second time
-- @e2e tests/e2e/inventory-pos-decrement.spec.ts; also proved by phpunit tests/Unit/Listener/PosStockDecrementListenerTest.php::testPosSaleProducesIssueMoveThatDrivesCogsPostingAndIsIdempotent
+- @e2e exclude a redelivery cannot be caused from outside pipelinq, which dispatches the event once per settle (the browser test in tests/e2e/inventory-pos-decrement.spec.ts is a fixme for that reason); covered by phpunit tests/Unit/Listener/PosStockDecrementListenerTest.php::testPosSaleProducesIssueMoveThatDrivesCogsPostingAndIsIdempotent, which handles the same event twice and asserts no second StockMove and no second COGS entry
 
 #### Scenario: An unmatched product line is audited, not dropped
 
