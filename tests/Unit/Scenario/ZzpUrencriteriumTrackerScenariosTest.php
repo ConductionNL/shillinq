@@ -207,6 +207,42 @@ final class ZzpUrencriteriumTrackerScenariosTest extends TestCase {
 	}//end testAugustPrognoseIs25PercentUnderAverage()
 
 	/**
+	 * Prognose includeert geplande vakantie: the holiday months drop and the chance of reaching the norm falls.
+	 *
+	 * The forecast works per month: a month the holiday covers in full is forecast at 0 hours, a month it
+	 * covers in part at half. A holiday of 15 July to 9 August therefore halves July and August.
+	 *
+	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md#prognose-includeert-geplande-vakantie
+	 *
+	 * @return void
+	 */
+	public function testPlannedHolidayLowersForecastAndChanceOfNorm(): void {
+		$service = new UrenPrognoseService(logger: $this->createMock(LoggerInterface::class));
+		$input = [
+			'asOf' => '2026-06-30',
+			'calendarYear' => 2026,
+			'currentHours' => 340.0,
+			'dailyTallies' => $this->steadyTallies('2026-06-30', 5.0),
+			'purposeNorm' => 1225,
+		];
+
+		$without = $service->bouwPrognose(input: $input);
+		$with = $service->bouwPrognose(input: ($input + ['vakanties' => ['2026-07-15/2026-08-09']]));
+
+		self::assertEqualsWithDelta(0.5 * $without['perMonthPrognose']['2026-07'], $with['perMonthPrognose']['2026-07'], 0.01);
+		self::assertEqualsWithDelta(0.5 * $without['perMonthPrognose']['2026-08'], $with['perMonthPrognose']['2026-08'], 0.01);
+		self::assertSame($without['perMonthPrognose']['2026-09'], $with['perMonthPrognose']['2026-09']);
+		self::assertLessThan($without['totalForecast'], $with['totalForecast']);
+		self::assertGreaterThanOrEqual(1225.0, $without['totalForecast']);
+		self::assertLessThan(1225.0, $with['totalForecast']);
+		self::assertLessThan($without['kansAchievedNorm'], $with['kansAchievedNorm']);
+
+		$whole = $service->bouwPrognose(input: ($input + ['vakanties' => ['2026-08-01/2026-08-31']]));
+		self::assertSame(0.0, $whole['perMonthPrognose']['2026-08']);
+
+	}//end testPlannedHolidayLowersForecastAndChanceOfNorm()
+
+	/**
 	 * Loondienst > onderneming: 1670 loondienst against 1240 onderneming hours.
 	 *
 	 * The NIET_GROTENDEELS_ONDERNEMING marking is stored as its English enum

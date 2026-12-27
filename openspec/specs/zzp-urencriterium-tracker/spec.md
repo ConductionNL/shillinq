@@ -90,6 +90,7 @@ december-dip), bekende vakantieperioden, en ingeplande opdrachten.
 - **WHEN** prognose wordt berekend
 - **THEN** moet die periode op 0 uren staan
 - **AND** moet kansBehaaldNorm dienovereenkomstig dalen
+@e2e exclude a forecast rule with no screen of its own; proven by tests/Unit/Scenario/ZzpUrencriteriumTrackerScenariosTest.php (testPlannedHolidayLowersForecastAndChanceOfNorm: the forecast works per month, so a holiday over part of a month halves it and a full month is 0; the forecast total and kansAchievedNorm fall) (phpunit)
 
 #### Scenario: Prognose past seizoenscorrectie toe
 
@@ -113,6 +114,7 @@ handelingsperspectieven.
 - **WHEN** Q3-end-batch draait
 - **THEN** moet een alert "PROGNOSE_RISICO_DROP" worden gegenereerd
 - **AND** moet handelingsperspectief minimaal 3 concrete acties bevatten
+@e2e exclude a batch rule with no screen of its own; proven by tests/Unit/Service/UrenAlertServiceTest.php::testQ3EndWithForecastShortfallRaisesAlertWithActions (916 hours against a 1180 forecast on 30 September gives a QUARTER_END alert with at least three actions) (phpunit)
 
 #### Scenario: Omslagalert bij ziekte
 
