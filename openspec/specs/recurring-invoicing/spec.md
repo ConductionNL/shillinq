@@ -422,6 +422,7 @@ quarter of the effective date, the number of ended subscriptions and the lost
 monthly recurring amount per reason code, for the current administration.
 
 #### Scenario: The owner reviews why members left
+@e2e exclude covered in part by tests/Unit/Settings/CancellationReasonsReportTest.php::testTheAggregationGroupsEndedSubscriptionsByQuarterAndReason and ::testTheReportPageChartsTheSameFields (phpunit): the register aggregates ended subscriptions per quarter and reason code with a count and the summed lost monthly amount, and the Reports page charts and lists exactly those fields. Not asserted: the figures themselves (ten ended, four for switched provider), which OpenRegister computes from the aggregation, and the rendered page
 
 - GIVEN ten subscriptions of Sportschool De Kracht ended in the third quarter of 2026, four for switched provider
 - WHEN the owner opens Cancellation reasons from the Reports page
