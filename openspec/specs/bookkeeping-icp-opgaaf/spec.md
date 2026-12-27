@@ -192,6 +192,7 @@ If the buyer VAT-ID is missing at PDF-render time, rendering MUST fail loudly wi
   - "Seller VAT-ID: NL0987654321"
   - "BTW verlegd" (Dutch) or "VAT reverse-charged" (English, configurable per invoice language)
   - "Supply type: Goods" or equivalent
+@e2e exclude covered in part by tests/Unit/Service/ArInvoiceIcpPdfRendererTest.php::testRenderIcpGoodsInvoiceIncludesReverseChargeNotice (phpunit: the rendered HTML of a goods invoice to BE0123456789 from NL0987654321 holds both VAT-IDs, "VAT reverse-charged" and "Goods", and the ICP block reports the buyer VAT-ID and supply type L). Not asserted: the exact "Buyer VAT-ID:" and "Seller VAT-ID:" labels, the Dutch "BTW verlegd" variant, and the Download PDF click.
 
 #### Scenario: PDF render fails on missing buyer VAT-ID
 
