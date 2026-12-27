@@ -299,7 +299,7 @@ export default {
 				this.$emit('close')
 			} catch (e) {
 				this.error =
-					(e.response && e.response.data && e.response.data.error)
+					(e.response && e.response.data && (e.response.data.message || e.response.data.error))
 					|| this.t('shillinq', 'The link could not be saved.')
 			} finally {
 				this.busy = false

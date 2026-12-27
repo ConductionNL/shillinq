@@ -25,7 +25,7 @@ import RelationsExportDialog from '../modals/RelationsExportDialog.vue'
  */
 function reason(error, fallback) {
 	return (
-		(error && error.response && error.response.data && error.response.data.error)
+		(error && error.response && error.response.data && (error.response.data.message || error.response.data.error))
 		|| fallback
 	)
 }
