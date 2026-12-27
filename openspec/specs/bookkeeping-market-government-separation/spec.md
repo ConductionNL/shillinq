@@ -59,6 +59,8 @@ The register SHALL enforce: (a) non-empty verplichte velden on save; (b) auditee
 - **WHEN** the system runs the daily review-task generator
 - **THEN** a task SHALL be created and assigned to the concerncontroller: "Annual review due: <activity code> <name>"
 
+<!-- @e2e exclude partly covered by tests/Unit/Service/CommercialActivityReviewServiceTest.php::testStaleActivityIsOverdue and ::testComposeReviewTaskEnvelope (phpunit) — a review last done 2024-12-31 is overdue on 2026-01-15, and the task is `Annual review due: MO-SP-014 Dansschool`, assigned to the concerncontroller. Not asserted: that the daily job calls both and saves the task -->
+
 ### REQ-WMO-002: The system SHALL calculate Integral Cost Price per commercial activity per period with time-versioned records
 
 The system SHALL compute the **integrale kostprijs (IKP)** per commercial activity on a configurable monthly cadence (default: monthly, with definitief lock on 31 March of following year). Each period's IKP is stored as an immutable `IntegralCostPrice` record with:
@@ -107,11 +109,15 @@ IKP calculation draws direct costs from GL accounts (tagged with the activity's 
 - **WHEN** the system calculates IKP-2026-Q1 on 2026-04-05 and applies the BBV overhead-sleutel (personele-fte basis, 7.2% of corporate €365.8k = €26.14k), vermogenskosten €1.82k (4.5% on €40.4k equipment), winstopslag 3% of total costs (€2.55k)
 - **THEN** the `IntegralCostPrice` record is saved with status=`voorlopig`, totaleKosten=€87.39k, and if 312 dagdelen sold, kostprijsPerEenheid=€280/unit; if gehanteerdTarief=€295, then compliant=true, marge=€15, margePercentage=5.4%
 
+<!-- @e2e exclude partly covered by tests/Unit/Service/IntegralCostPriceCalculatorTest.php::testComposeMonthlyVoorlopig (phpunit) — the record is `voorlopig`, with the same direct costs, vermogenskosten and 3% markup, a compliant rate of EUR 295 over 312 units, and a positive margin. Spec drift: the test computes overhead as 7.2% of EUR 365.8k (EUR 26,337.60), so it totals EUR 87,586.67 and EUR 280.73 per unit, not the EUR 87.39k and EUR 280 the scenario names; the margin is not asserted as EUR 15 or 5.4% -->
+
 #### Scenario: Year-end definitief lock with audit signature
 
 - **GIVEN** 12 monthly `voorlopig` IKP records for FY2025 (Jan–Dec), now 31 Mar 2026
 - **WHEN** the system runs the year-end-close job and the accountant/concerncontroller signs off on the FY2025 IKP
 - **THEN** a new `IntegralCostPrice` record IKP-2025-YTD is created with status=`definitief`, berekendOp=<accountant-sign-timestamp>, and the prior 12 `voorlopig` records remain immutable for audit trail
+
+<!-- @e2e exclude partly covered by tests/Unit/Service/IntegralCostPriceRecordTest.php::testLockedRecord and ::testLockRefusals (phpunit) — the year-end record is `2025-YTD`, sums the voorlopig records, carries the signer, and its calculation time is the sign-off time; a lock without records, signer or a valid year is refused. Spec drift: the status is `final`, not `definitief`. Not asserted: that the twelve voorlopig records stay unchanged -->
 
 ### REQ-WMO-003: The system SHALL automatically split transactions touching commercial activities per OverheadDistributionRule
 
@@ -150,6 +156,8 @@ The split MUST:
 - **GIVEN** Waterschap Vechtstromen's sludge-processing activity with OverheadDistributionRule ratio 64% publiek / 36% commercieel
 - **WHEN** an Eneco energy invoice for €18,400 is posted with GL account `443100 Energie` and linked to kostenplaats `K-SBV-001`
 - **THEN** an `ActivityCostAllocation` record is created with splits: [{ kostendrager: D-PUBL-AWZI-01, ratio: 0.64, amount: €11,776 }, { kostendrager: D-MO-SVS-04, ratio: 0.36, amount: €6,624 }], and reporting queries show the energy cost split across the two sub-administraties
+
+<!-- @e2e exclude partly covered by tests/Unit/Service/WmoComplianceCalculatorTest.php::testSplitTransactionConservesTotal (phpunit) — EUR 18,400 over 64% and 36% gives EUR 11,776 to D-PUBL-AWZI-01 and EUR 6,624 to D-MO-SVS-04, and the splits add up to the invoice. Not asserted: that posting the invoice creates the `ActivityCostAllocation` record, or the reporting queries -->
 
 #### Scenario: Handmatige override with 2-eyes sign-off
 
@@ -398,6 +406,8 @@ The app SHALL calculate the integral cost price of a commercial activity for a p
 - THEN an integral cost price for 2026 is stored with direct costs, overhead, cost of capital and markup
 - AND it says whether the applied rate covers the cost price
 
+<!-- @e2e exclude covered by tests/Unit/PublicSector/ActivityCostPriceCalculationTest.php::testTheCostPriceIsCalculatedFromTheBooks and ::testRecalculatingReplacesTheProvisionalRecord (phpunit) — calculating 2026 stores a record with direct costs, overhead, cost of capital and markup, and says the applied rate does not cover the cost price (EUR 280 against EUR 379.65) -->
+
 ### Requirement: Cross subsidy signals are logged (REQ-WMO-014)
 
 The app SHALL check every active commercial activity daily for the cross subsidy signals and SHALL write one alert per signal, without repeating an alert that is still open.
@@ -407,3 +417,6 @@ The app SHALL check every active commercial activity daily for the cross subsidy
 - GIVEN an activity whose cost prices show a loss for twelve months in a row
 - WHEN the daily check runs twice
 - THEN one open loss financing alert exists for that activity
+
+<!-- @e2e exclude covered by tests/Unit/PublicSector/CommercialActivityCostScanTest.php::testALossForAYearLogsOneAlertOverTwoRuns and ::testOnlyAnUnresolvedAlertHoldsBackANewOne (phpunit) — two runs of the daily check leave one open loss-financing alert -->
+
