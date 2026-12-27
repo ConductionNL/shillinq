@@ -11,7 +11,7 @@
 # Usage: scripts/einvoice/check-cii.sh [--expect-fail] <file.xml>...
 #   --expect-fail  every file must FAIL (for the negative fixtures).
 #
-# @spec openspec/changes/einvoice-conformance-ci/specs/e-invoicing/spec.md
+# @spec openspec/changes/einvoice-conformance-ci/specs/bookkeeping-einvoicing-ubl-peppol/spec.md
 set -euo pipefail
 
 KOSIT_VERSION="1.5.0"
