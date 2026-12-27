@@ -216,11 +216,15 @@ Corrections to a previously submitted `IcpOpgaaf` MUST never be applied in-place
   - One line: BE0123456789, S, EUR 1,200.00 (positive to add to original)
   - The original `ViesValidation` for BE0123456789 (from the time of supply) MUST be attached
 
+@e2e exclude covered by tests/Unit/Service/IcpFilingServiceTest.php::testCreateCorrectionCarriesTheReasonAndTheOneCorrectiveLine and ::testCreateCorrectionReattachesEvidence (phpunit: type, correctsPeriod, correctionReason, the one S line of EUR 1,200 and the original VIES request id; the reason and period are asserted on the saved object too). The correction is created in `draft`, which the scenario does not say.
+
 #### Scenario: Correction with buyer VAT-ID since invalidated
 
 - **GIVEN** a submitted 2026-Q1 filing and a corrective supply to a buyer whose VAT-ID is now invalid in VIES
 - **WHEN** the correction is generated
 - **THEN** the system MUST use the original `ViesValidation` from the time of supply (2026-Q1), not attempt a new VIES call; the correction filing preserves the original good-faith evidence.
+
+@e2e exclude partly covered by tests/Unit/Service/IcpFilingServiceTest.php::testCorrectionKeepsTheOriginalEvidenceWhenTheNumberIsNowInvalid (phpunit: with a later invalid check and an outage record on file, the evidence attached is the original valid one; both fail when the evidence lookup stops filtering them). "Not attempt a new VIES call" is by construction (createCorrection only reads stored validations) and has no assertion of its own.
 
 ### REQ-ICP-009: VIES outage fallback and scheduled revalidation SHALL distinguish transient outages from definitive rejections
 
@@ -244,6 +248,8 @@ The system MUST distinguish between a definitive VIES rejection (`valid: false`)
 - **GIVEN** the daily revalidation job has failed to obtain a definitive VIES answer for 14 or more consecutive calendar days
 - **WHEN** the next revalidation attempt also yields outage
 - **THEN** the system MUST escalate with a warning to the bookkeeper: "VAT-ID BE0123456789 has been unconfirmed for 14 days. Manually verify the buyer or reclassify this invoice as non-ICP liable." The invoice remains in `vies_outage` state pending bookkeeper action.
+
+@e2e exclude partly covered by tests/Unit/Service/IcpFilingServiceTest.php::testPendingOutagesEscalatesAfterFourteenDays (phpunit: an outage record 19 days old is flagged to escalate and one 1 day old is not). Not covered: the warning text and the invoice staying in `vies_outage`.
 
 ### REQ-ICP-010: Audit-trail export for Belastingdienst inspection SHALL produce a self-contained bundle in under 10 seconds
 
