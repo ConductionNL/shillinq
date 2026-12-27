@@ -272,7 +272,7 @@ True-up generation (especially with overage) MUST respect approval workflows
 per ADR-023 (authorization-mandate-management).
 
 Approvals MUST:
-- Require `retainer:approve-true-up` permission for status change: generated → approved
+- Require `retainer:approve-true-up` permission for status change: pending-approval → approved
 - Allow delegation during out-of-office (per Mandate + Delegation registers)
 - Record approver identity and timestamp in RetainerTrueUp
 - Support batch approval (e.g., all true-ups for a client) per ADR-015
@@ -281,7 +281,7 @@ Manual true-up trigger MUST require `retainer:override-period-close` permission.
 
 #### Scenario: Approver reviews and approves true-up
 
-GIVEN: RetainerTrueUp (status=generated, overageAmount=€425)  
+GIVEN: RetainerTrueUp (status=pending-approval, overageAmount=€425)  
 WHEN: finance director (role: approver, permission: retainer:approve-true-up) approves  
 THEN: RetainerTrueUp.status = approved; RetainerTrueUp.approvedBy = director-id; RetainerTrueUp.approvalDate = 2026-02-01T14:30:00Z  
 
