@@ -223,6 +223,8 @@ stored.
 - WHEN its compliance is read
 - THEN `utilization` is 0.90 and `complianceStatus` is `at-risk`
 
+@e2e exclude covered by tests/Unit/Scenario/BbvComplianceStatusScenariosTest.php::testExactlyNinetyPercentIsAtRisk (phpunit): the shipped utilization expression gives 90,000 / 100,000 = 0.90 and the shipped status expression puts 0.90 at at-risk; it fails when the boundary becomes a strict comparison. The aggregation engine evaluating the expression is OpenRegister's and is not driven here
+
 ### Requirement: Compliance status SHALL update as GL transactions are recorded
 
 `ComplianceService` MUST cache a programme's `{utilization, status,
@@ -235,6 +237,8 @@ GL transaction or GL line is created or updated
 - GIVEN a cached on-track programme
 - WHEN a posting on a mapped account pushes it over 75%
 - THEN the next dashboard read shows `at-risk`
+
+@e2e exclude covered in part by tests/Unit/Listener/GLTransactionComplianceCacheListenerTest.php::testAWatchedObjectClearsTheCache (phpunit: a created or updated GL transaction or line clears the compliance cache) and tests/Unit/Service/ComplianceServiceTest.php::testInvalidateAllClearsEveryCachedEnvelope (phpunit: clearing drops every cached envelope). The next read recomputing at-risk from the new posting is the aggregation engine's and is not driven here
 
 ### Requirement: The system SHALL validate BBV programme data at the schema level
 
@@ -264,6 +268,8 @@ mapping's administration.
 - WHEN a mapping for `ws-1` names account 4100
 - THEN the save is refused
 
+@e2e exclude covered by tests/Unit/Security/BbvAllocationValidationListenerTest.php::testUnknownAccountIsRefused (phpunit): a mapping for administration B that names account 4000, which exists only in administration A, is refused with the unknown account message
+
 ### Requirement: The system SHALL enforce that per-account allocation does not exceed 100%
 
 The allocations of one GL account in one fiscal year MUST add up to at
@@ -275,6 +281,8 @@ most 100% (0.1% rounding room), checked on save by
 - GIVEN account 4100 mapped 60% and 40% for 2026
 - WHEN a third mapping of 5% for 2026 is saved
 - THEN the save is refused
+
+@e2e exclude covered by tests/Unit/Security/BbvAllocationValidationListenerTest.php::testOverAllocationIsRefused (phpunit): with 60% already mapped on account 4000 for 2026, a mapping of 41% is refused with the over-allocation message and one of 40.1% is accepted inside the 0.1% rounding room; tests/Unit/Security/BbvAllocationValidationListenerTest.php::testUpdatingAMappingDoesNotCountItself shows an update does not count its own percentage. The scenario's figures (60, 40 and 5) are not used
 
 ### Requirement: The system SHALL expose BBV navigation entries via the manifest
 
@@ -422,6 +430,8 @@ thresholds and the BBV seeds (`BbvAllocationValidationListener*Test`,
 - GIVEN the compliance status golden test
 - WHEN it runs
 - THEN 0.75 is on-track, 0.90 at-risk and above 0.90 non-compliant
+
+@e2e exclude covered by tests/Unit/Scenario/BbvComplianceStatusScenariosTest.php::testTheBoundariesAreOnTrackAtSeventyFiveAtRiskAtNinetyAndNonCompliantAbove (phpunit): thresholds read from the register give on-track at 75%, at-risk just above it and at exactly 90%, non-compliant above 90%, and unconfigured with no budget. The golden test the scenario names pins the service's envelope handling, not these thresholds
 
 ### Requirement: The BBV UI flows SHALL be covered by browser and smoke tests
 
