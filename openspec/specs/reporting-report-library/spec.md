@@ -34,6 +34,7 @@ Document-kind reports (annual accounts, balance sheet, profit and loss, BBV jaar
 - **WHEN** a logged-in user opens Reporting & compliance
 - **THEN** the page SHALL call `GET /api/reporting/types`
 - **AND** it SHALL show one card per catalogue entry (17 today), grouped under the six categories in catalogue order
+@e2e exclude partly covered by tests/Unit/Controller/ReportingControllerTest.php::testTypesReturnsCatalogueGroupedByCategory (phpunit: the endpoint answers the categories in catalogue order with every catalogued report in exactly one group) and tests/vitest/reportingComplianceOverview.spec.js::ReportingComplianceOverview catalogue merges the report types with the report views and seeds each format picker (vitest: the page reads `GET /api/reporting/types` and lists every entry). The figure of 17 entries and the card rendering are not asserted.
 
 #### Scenario: An anonymous request gets no catalogue
 - **WHEN** `GET /api/reporting/types` is called without a user session
@@ -48,6 +49,7 @@ Document-kind reports (annual accounts, balance sheet, profit and loss, BBV jaar
 #### Scenario: A report with a generator produces a file
 - **WHEN** a user generates `trial-balance` for an administration they may access, for period `2026`, in format `csv`
 - **THEN** the response SHALL be 201 with the saved `GeneratedReport` record and a `downloadPath`
+@e2e exclude partly covered by tests/Unit/Controller/ReportingControllerTest.php::testGenerateByMemberOfTargetAdministrationSucceeds (phpunit: a member of the administration gets 201 with the record the service returns) and tests/Unit/Reporting/ReportGenerationServiceLookupTest.php::testAnUnsupportedFormatFallsBackAndNoUserStoresNoFile (phpunit: the service returns the saved record with its `downloadPath`). The two are not driven together for `trial-balance` in `csv`.
 
 #### Scenario: A catalogue entry without a generator fails visibly
 @e2e exclude covered by tests/Unit/Controller/ReportingControllerTest.php::testANoGeneratorEntryFailsVisiblyWith422 (phpunit)
@@ -74,6 +76,7 @@ After a generator returns, the service MUST write the file to the user's folder 
 - **WHEN** a generation succeeds for administration `A1`
 - **THEN** a file SHALL exist under `Shillinq/Reports/A1/` in the user's files
 - **AND** it SHALL carry the four `shillinq-*` system tags
+@e2e exclude covered by tests/Unit/Reporting/ReportFileStorageTest.php::testStoresAndTagsTheReport (phpunit: the file is created under `Shillinq/Reports/adm-1/` and tagged with the report, period and category tags, one failing assignment is logged and the others still apply) and tests/Unit/Reporting/ReportGenerationServiceLookupTest.php::testAFailingFileStoreAndRecordStoreStillAnswerTheRecord (phpunit: the saved record lists all four `shillinq-*` tags).
 
 #### Scenario: A document report without docudesk leaves a record
 @e2e exclude covered by tests/Unit/Reporting/ReportGenerationServiceTest.php::testDocudeskUnavailableRecordsVisibleStatusAndDistinctError and tests/Unit/Controller/ReportingControllerTest.php::testGenerateSurfacesServiceErrors (phpunit)
@@ -134,6 +137,7 @@ The `ReportingComplianceOverview` page, the landing page of the Reporting & Comp
 - **WHEN** a user opens the Reporting & Compliance overview
 - **THEN** the report cards show in one group per category
 - **AND** the count on the page equals the number of cards shown
+@e2e exclude partly covered by tests/vitest/reportingComplianceOverview.spec.js::ReportingComplianceOverview filtering groups in catalogue order and puts unknown categories last (vitest: one group per category in catalogue order). That the count on the page equals the number of cards is not asserted.
 
 #### Scenario: The overview opens from the cluster entry
 - **WHEN** a user clicks the Reporting & Compliance entry in the navigation
@@ -150,3 +154,4 @@ The `ReportingComplianceOverview` page, the landing page of the Reporting & Comp
 #### Scenario: A category filter narrows the overview
 - **WHEN** a user chooses one category in the overview's filter
 - **THEN** only that category's group remains on the page
+@e2e exclude covered by tests/vitest/reportingComplianceOverview.spec.js::ReportingComplianceOverview filtering narrows by category and by a search over label, description and id (vitest: choosing `tax` leaves only the `tax` group).
