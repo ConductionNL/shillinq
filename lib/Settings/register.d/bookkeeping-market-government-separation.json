@@ -377,7 +377,7 @@
         "slug": "IntegralCostPrice",
         "x-openregister-purpose": "fact",
         "icon": "CalculatorVariantOutline",
-        "version": "0.1.0",
+        "version": "0.2.0",
         "title": "Integral Cost Price",
         "description": "Time-versioned integrale-kostprijs (IKP) record per commercial activity per period. Monthly records are status=voorlopig; the year-end roll-up is signed off as status=definitief on 31 March of the following year. Records are immutable after creation; restatements create a new periode-restatement record rather than mutating prior values.",
         "x-schema-org": "schema:MonetaryAmount",
@@ -388,7 +388,7 @@
           "period",
           "calculatedOn",
           "status",
-          "componenten",
+          "components",
           "totalCost",
           "compliant",
           "administrationId"
@@ -424,7 +424,7 @@
             "default": "voorlopig",
             "title": "Status"
           },
-          "componenten": {
+          "components": {
             "type": "object",
             "description": "Component breakdown of integrale kostprijs in EUR.",
             "required": [
@@ -512,13 +512,13 @@
             "description": "Actual price charged per unit (Art. 25i compliance check input).",
             "title": "Gehanteerd Tarief"
           },
-          "marge": {
+          "margin": {
             "type": "number",
             "nullable": true,
             "description": "gehanteerdTarief - kostprijsPerEenheid (or totaleKosten when no units).",
             "title": "Marge"
           },
-          "margePercentage": {
+          "marginPercentage": {
             "type": "number",
             "nullable": true,
             "description": "marge / (kostprijsPerEenheid or totaleKosten) × 100.",
@@ -2132,7 +2132,7 @@
       "period": "2024-YTD",
       "calculatedOn": "2025-03-31T04:00:00Z",
       "status": "final",
-      "componenten": {
+      "components": {
         "directPayrollCost": 42000,
         "directMaterials": 8500,
         "directDepreciations": 6200,
@@ -2150,8 +2150,8 @@
       "unitLabel": "dagdeel-zaalhuur",
       "costPricePerUnit": 250,
       "appliedRate": 280,
-      "marge": 30,
-      "margePercentage": 12,
+      "margin": 30,
+      "marginPercentage": 12,
       "compliant": true,
       "finalSignedBy": "concerncontroller",
       "finalSignedAt": "2025-03-31T04:00:00Z",

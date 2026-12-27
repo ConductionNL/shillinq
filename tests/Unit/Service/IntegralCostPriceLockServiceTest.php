@@ -56,7 +56,7 @@ final class IntegralCostPriceLockServiceTest extends TestCase {
 			$provisional[] = [
 				'period' => '2025-Q' . $q,
 				'totalCost' => 25_000.00,
-				'componenten' => [
+				'components' => [
 					'directPayrollCost' => 12_000.00,
 					'directMaterials' => 3_000.00,
 					'directDepreciations' => 2_000.00,
@@ -81,9 +81,9 @@ final class IntegralCostPriceLockServiceTest extends TestCase {
 		self::assertSame('final', $definitief['status']);
 		self::assertSame('2025-YTD', $definitief['period']);
 		self::assertSame(100_000.00, $definitief['totalCost']);
-		self::assertSame(48_000.00, $definitief['componenten']['directPayrollCost']);
-		self::assertSame(20_000.00, $definitief['componenten']['indirecteOverhead']['huisvesting']);
-		self::assertSame(8_000.00, $definitief['componenten']['indirecteOverhead']['ict']);
+		self::assertSame(48_000.00, $definitief['components']['directPayrollCost']);
+		self::assertSame(20_000.00, $definitief['components']['indirecteOverhead']['huisvesting']);
+		self::assertSame(8_000.00, $definitief['components']['indirecteOverhead']['ict']);
 		self::assertSame('accountant-user', $definitief['finalSignedBy']);
 		self::assertNotNull($definitief['finalSignedAt']);
 		self::assertEqualsWithDelta(320.51, $definitief['costPricePerUnit'], 0.05);

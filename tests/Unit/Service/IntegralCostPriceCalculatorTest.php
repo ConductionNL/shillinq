@@ -153,20 +153,20 @@ final class IntegralCostPriceCalculatorTest extends TestCase {
 		]);
 
 		self::assertSame('voorlopig', $ikp['status']);
-		self::assertSame(41_250.00, $ikp['componenten']['directPayrollCost']);
-		self::assertSame(8_730.00, $ikp['componenten']['directMaterials']);
-		self::assertSame(6_900.00, $ikp['componenten']['directDepreciations']);
+		self::assertSame(41_250.00, $ikp['components']['directPayrollCost']);
+		self::assertSame(8_730.00, $ikp['components']['directMaterials']);
+		self::assertSame(6_900.00, $ikp['components']['directDepreciations']);
 		// Overhead: 36_580_000 × 7.2% = 2_633_760 cents = €26 337.60.
-		self::assertSame(26_337.60, $ikp['componenten']['indirecteOverhead']['directieEnStaf']);
+		self::assertSame(26_337.60, $ikp['components']['indirecteOverhead']['directieEnStaf']);
 		// Vermogenskosten: 4_040_000 × 4.5% = 181_800 cents = €1818.
-		self::assertSame(1_818.00, $ikp['componenten']['capitalCost']);
+		self::assertSame(1_818.00, $ikp['components']['capitalCost']);
 		// Base = 41 250 + 8 730 + 6 900 + 26 337.60 + 1 818 = 85 035.60; winstopslag 3% = 2 551.07
-		self::assertSame(2_551.07, $ikp['componenten']['profitMarkup']);
+		self::assertSame(2_551.07, $ikp['components']['profitMarkup']);
 		self::assertSame(87_586.67, $ikp['totalCost']);
 		self::assertEqualsWithDelta(280.7265, $ikp['costPricePerUnit'], 0.01);
 		self::assertSame(295.0, $ikp['appliedRate']);
 		self::assertTrue($ikp['compliant']);
-		self::assertGreaterThan(0, $ikp['marge']);
+		self::assertGreaterThan(0, $ikp['margin']);
 		self::assertSame('dagdeel-zaalhuur', $ikp['unitLabel']);
 
 	}//end testComposeMonthlyVoorlopig()

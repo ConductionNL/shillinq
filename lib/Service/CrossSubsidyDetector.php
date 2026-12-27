@@ -100,7 +100,7 @@ class CrossSubsidyDetector {
 				continue;
 			}
 
-			$marge = $ikp['marge'] ?? null;
+			$marge = $ikp['margin'] ?? null;
 			if ($marge === null) {
 				$consecutive = 0;
 				continue;
@@ -175,7 +175,7 @@ class CrossSubsidyDetector {
 			return false;
 		}
 
-		$componenten = (array)($ikp['componenten'] ?? []);
+		$componenten = (array)($ikp['components'] ?? []);
 		$overheadBuckets = (array)($componenten['indirecteOverhead'] ?? []);
 		$overheadTotal = 0.0;
 		foreach ($overheadBuckets as $bucket) {

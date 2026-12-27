@@ -120,8 +120,8 @@ final class UnitCostPricing {
 			'unitLabel' => $this->unitLabel,
 			'costPricePerUnit' => $this->costPricePerUnit,
 			'appliedRate' => $this->appliedRate,
-			'marge' => $this->marge,
-			'margePercentage' => $this->margePercentage,
+			'margin' => $this->marge,
+			'marginPercentage' => $this->margePercentage,
 		];
 	}//end fields()
 

@@ -75,8 +75,8 @@ class WmoComplianceCalculator {
 	 */
 	private const NO_TARIFF_VERDICT = [
 		'compliant' => false,
-		'marge' => 0.0,
-		'margePercentage' => 0.0,
+		'margin' => 0.0,
+		'marginPercentage' => 0.0,
 	];
 
 	/**
@@ -222,8 +222,8 @@ class WmoComplianceCalculator {
 
 		return [
 			'compliant' => ($margeCents >= 0),
-			'marge' => $this->fromCents(cents: $margeCents),
-			'margePercentage' => $this->margePercentage(margeCents: $margeCents, referenceCents: $this->toCents(amount: $reference)),
+			'margin' => $this->fromCents(cents: $margeCents),
+			'marginPercentage' => $this->margePercentage(margeCents: $margeCents, referenceCents: $this->toCents(amount: $reference)),
 		];
 
 	}//end complianceVerdict()

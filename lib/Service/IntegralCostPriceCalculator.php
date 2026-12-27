@@ -306,7 +306,7 @@ class IntegralCostPriceCalculator {
 		);
 
 		return $this->recordHeader(input: $input) + [
-			'componenten' => $this->componentAmounts(costs: $costs),
+			'components' => $this->componentAmounts(costs: $costs),
 			'totalCost' => $this->fromCents(cents: $totaleCostCents),
 		] + $pricing->fields() + [
 			'compliant' => $this->isCompliantPricing(pricing: $pricing, totaleCostCents: $totaleCostCents),

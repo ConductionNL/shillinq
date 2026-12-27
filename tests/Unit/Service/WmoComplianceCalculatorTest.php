@@ -159,8 +159,8 @@ final class WmoComplianceCalculatorTest extends TestCase {
 	public function testComplianceVerdictPerUnitCompliant(): void {
 		$verdict = $this->calc->complianceVerdict(295.0, 87390.0, 280.10);
 		self::assertTrue($verdict['compliant']);
-		self::assertSame(14.90, $verdict['marge']);
-		self::assertSame(5.32, $verdict['margePercentage']);
+		self::assertSame(14.90, $verdict['margin']);
+		self::assertSame(5.32, $verdict['marginPercentage']);
 
 	}//end testComplianceVerdictPerUnitCompliant()
 
@@ -172,8 +172,8 @@ final class WmoComplianceCalculatorTest extends TestCase {
 	public function testComplianceVerdictPerUnitNonCompliant(): void {
 		$verdict = $this->calc->complianceVerdict(250.0, 87390.0, 280.10);
 		self::assertFalse($verdict['compliant']);
-		self::assertSame(-30.10, $verdict['marge']);
-		self::assertTrue($verdict['margePercentage'] < 0.0);
+		self::assertSame(-30.10, $verdict['margin']);
+		self::assertTrue($verdict['marginPercentage'] < 0.0);
 
 	}//end testComplianceVerdictPerUnitNonCompliant()
 
@@ -185,7 +185,7 @@ final class WmoComplianceCalculatorTest extends TestCase {
 	public function testComplianceVerdictAgainstTotalWhenNoUnits(): void {
 		$verdict = $this->calc->complianceVerdict(90000.0, 87390.0, null);
 		self::assertTrue($verdict['compliant']);
-		self::assertSame(2610.0, $verdict['marge']);
+		self::assertSame(2610.0, $verdict['margin']);
 
 	}//end testComplianceVerdictAgainstTotalWhenNoUnits()
 
@@ -197,8 +197,8 @@ final class WmoComplianceCalculatorTest extends TestCase {
 	public function testComplianceVerdictNonCompliantWhenNoTariff(): void {
 		$verdict = $this->calc->complianceVerdict(null, 87390.0, 280.10);
 		self::assertFalse($verdict['compliant']);
-		self::assertSame(0.0, $verdict['marge']);
-		self::assertSame(0.0, $verdict['margePercentage']);
+		self::assertSame(0.0, $verdict['margin']);
+		self::assertSame(0.0, $verdict['marginPercentage']);
 
 	}//end testComplianceVerdictNonCompliantWhenNoTariff()
 
