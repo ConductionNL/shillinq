@@ -146,10 +146,7 @@ class Pillar2SafeHarbourService {
 	public function test(string $upeId, int $fiscalYear): array {
 		$assessment = $this->first(schema: 'GroupScopeAssessment', filters: ['ultimateParentEntity' => $upeId, 'fiscalYear' => $fiscalYear]);
 		if ($assessment === null || ($assessment['pillar2InScope'] ?? false) !== true) {
-			throw new CbcrFiguresRefusedException(
-				slug: 'cbcr-pillar2-out-of-scope',
-				message: sprintf('The minimum tax does not apply to %d for this group; assess its scope first.', $fiscalYear)
-			);
+			self::outOfScope(fiscalYear: $fiscalYear);
 		}
 
 		$start = substr((string)($assessment['fiscalYearStart'] ?? sprintf('%04d-01-01', $fiscalYear)), 0, 10);
@@ -630,4 +627,21 @@ class Pillar2SafeHarbourService {
 	private function register(): string {
 		return RegisterSlug::fromConfig(config: $this->appConfig);
 	}//end register()
+
+	/**
+	 * Refuse with the cbcr-pillar2-out-of-scope slug.
+	 *
+	 * @param int $fiscalYear The fiscal year.
+	 *
+	 * @return never
+	 *
+	 * @throws CbcrFiguresRefusedException Always.
+	 */
+	private static function outOfScope(int $fiscalYear): never {
+		throw new CbcrFiguresRefusedException(
+			slug: 'cbcr-pillar2-out-of-scope',
+			message: sprintf('The minimum tax does not apply to %d for this group; assess its scope first.', $fiscalYear)
+		);
+	}//end outOfScope()
+
 }//end class

@@ -571,10 +571,7 @@ class InboundPayableService implements InboundPayableServiceInterface {
 		}
 
 		if (($record['state'] ?? '') !== $state) {
-			throw new InboundPayableRefusedException(
-				slug: 'payout-wrong-state',
-				message: sprintf('The payable is %s, so it cannot take this step; it must be %s.', (string)($record['state'] ?? 'unknown'), $state)
-			);
+			self::wrongState(found: (string)($record['state'] ?? 'unknown'), state: $state);
 		}
 
 		return $record;
@@ -602,16 +599,30 @@ class InboundPayableService implements InboundPayableServiceInterface {
 			}
 		}
 
+		self::noExpenseAccount(category: (string)($payable['category'] ?? ''), app: (string)($payable['sourceApp'] ?? ''));
+	}//end expenseAccount()
+
+	/**
+	 * Refuse with the payout-expense-account-missing slug.
+	 *
+	 * @param string $category The payable's category.
+	 * @param string $app      The app the payable came from.
+	 *
+	 * @return never
+	 *
+	 * @throws InboundPayableRefusedException Always.
+	 */
+	private static function noExpenseAccount(string $category, string $app): never {
 		throw new InboundPayableRefusedException(
 			slug: 'payout-expense-account-missing',
 			message: sprintf(
 				'No expense account is mapped for category "%s" or app "%s"; add one to %s and try again.',
-				(string)($payable['category'] ?? ''),
-				(string)($payable['sourceApp'] ?? ''),
+				$category,
+				$app,
 				self::CONFIG_EXPENSE_ACCOUNTS
 			)
 		);
-	}//end expenseAccount()
+	}//end noExpenseAccount()
 
 	/**
 	 * The payables account from app config.
@@ -808,5 +819,22 @@ class InboundPayableService implements InboundPayableServiceInterface {
 	private static function deny(string $slug, string $message): never {
 		throw new InboundPayableRefusedException(slug: $slug, message: $message);
 	}//end deny()
+
+	/**
+	 * Refuse with the payout-wrong-state slug.
+	 *
+	 * @param string $found The state the payable is in.
+	 * @param string $state The state the step needs.
+	 *
+	 * @return never
+	 *
+	 * @throws InboundPayableRefusedException Always.
+	 */
+	private static function wrongState(string $found, string $state): never {
+		throw new InboundPayableRefusedException(
+			slug: 'payout-wrong-state',
+			message: sprintf('The payable is %s, so it cannot take this step; it must be %s.', $found, $state)
+		);
+	}//end wrongState()
 
 }//end class

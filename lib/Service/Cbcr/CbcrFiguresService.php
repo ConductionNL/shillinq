@@ -180,10 +180,7 @@ class CbcrFiguresService {
 
 		$administrationId = trim((string)($entity['administrationId'] ?? ''));
 		if ($administrationId === '') {
-			throw new CbcrFiguresRefusedException(
-				slug: 'cbcr-entity-keeps-no-books',
-				message: sprintf('%s keeps no books in Shillinq; enter or import its figures instead.', (string)($entity['entityName'] ?? $entityId))
-			);
+			self::keepsNoBooks(name: (string)($entity['entityName'] ?? $entityId));
 		}
 
 		$upeId      = $this->upeOf(entity: $entity, entityId: $entityId);
@@ -720,4 +717,21 @@ class CbcrFiguresService {
 	private function register(): string {
 		return RegisterSlug::fromConfig(config: $this->appConfig);
 	}//end register()
+
+	/**
+	 * Refuse with the cbcr-entity-keeps-no-books slug.
+	 *
+	 * @param string $name The entity name.
+	 *
+	 * @return never
+	 *
+	 * @throws CbcrFiguresRefusedException Always.
+	 */
+	private static function keepsNoBooks(string $name): never {
+		throw new CbcrFiguresRefusedException(
+			slug: 'cbcr-entity-keeps-no-books',
+			message: sprintf('%s keeps no books in Shillinq; enter or import its figures instead.', $name)
+		);
+	}//end keepsNoBooks()
+
 }//end class

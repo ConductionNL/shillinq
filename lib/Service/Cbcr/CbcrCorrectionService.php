@@ -89,10 +89,7 @@ class CbcrCorrectionService {
 	public function createCorrection(array $return): array {
 		$returnId = (string)($return['id'] ?? '');
 		if ($returnId === '' || in_array((string)($return['state'] ?? ''), self::FILED_STATES, true) === false) {
-			throw new CbcrFiguresRefusedException(
-				slug: 'cbcr-correction-not-submitted',
-				message: $this->l10n->t('Only a submitted country-by-country report can be corrected.')
-			);
+			$this->notSubmitted();
 		}
 
 		$open = $this->openCorrection(returnId: $returnId);
@@ -141,4 +138,19 @@ class CbcrCorrectionService {
 	private function register(): string {
 		return RegisterSlug::fromConfig(config: $this->appConfig);
 	}//end register()
+
+	/**
+	 * Refuse with the cbcr-correction-not-submitted slug.
+	 *
+	 * @return never
+	 *
+	 * @throws CbcrFiguresRefusedException Always.
+	 */
+	private function notSubmitted(): never {
+		throw new CbcrFiguresRefusedException(
+			slug: 'cbcr-correction-not-submitted',
+			message: $this->l10n->t('Only a submitted country-by-country report can be corrected.')
+		);
+	}//end notSubmitted()
+
 }//end class

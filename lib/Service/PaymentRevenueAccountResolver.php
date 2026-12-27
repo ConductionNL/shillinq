@@ -165,10 +165,7 @@ final class PaymentRevenueAccountResolver {
 			}
 
 			if (preg_match(self::ACCOUNT_PATTERN, $account) !== 1) {
-				throw new SettingsRefusedException(
-					slug: 'settings-account-malformed',
-					message: sprintf('The account for "%s" must be an account number of letters, digits, dots or dashes.', $type)
-				);
+				self::accountMalformed(type: $type);
 			}
 
 			$map[$type] = $account;
@@ -210,5 +207,21 @@ final class PaymentRevenueAccountResolver {
 	private static function deny(string $slug, string $message): never {
 		throw new SettingsRefusedException(slug: $slug, message: $message);
 	}//end deny()
+
+	/**
+	 * Refuse with the settings-account-malformed slug.
+	 *
+	 * @param string $type The payment type.
+	 *
+	 * @return never
+	 *
+	 * @throws SettingsRefusedException Always.
+	 */
+	private static function accountMalformed(string $type): never {
+		throw new SettingsRefusedException(
+			slug: 'settings-account-malformed',
+			message: sprintf('The account for "%s" must be an account number of letters, digits, dots or dashes.', $type)
+		);
+	}//end accountMalformed()
 
 }//end class

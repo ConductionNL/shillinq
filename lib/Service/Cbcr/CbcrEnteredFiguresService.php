@@ -111,10 +111,7 @@ class CbcrEnteredFiguresService {
 
 		if (trim((string)($entity['administrationId'] ?? '')) !== '') {
 			$name = (string)($entity['entityName'] ?? $entityId);
-			throw new CbcrFiguresRefusedException(
-				slug: 'cbcr-entity-keeps-books',
-				message: $this->l10n->t('%s keeps its books in Shillinq; read its figures from the books instead.', [$name])
-			);
+			$this->keepsBooks(name: $name);
 		}
 
 		$record = [
@@ -168,10 +165,7 @@ class CbcrEnteredFiguresService {
 
 			$field = $byName[$name] ?? null;
 			if ($field === null) {
-				throw new CbcrFiguresRefusedException(
-					slug: 'cbcr-unknown-figure',
-					message: $this->l10n->t('Line %1$s names no known figure: %2$s.', [(string)($number + 1), $cells[0]])
-				);
+				$this->unknownFigure(number: $number, cell: $cells[0]);
 			}
 
 			if (array_key_exists($field, $input) === true) {
@@ -347,5 +341,38 @@ class CbcrEnteredFiguresService {
 	private static function deny(string $slug, string $message): never {
 		throw new CbcrFiguresRefusedException(slug: $slug, message: $message);
 	}//end deny()
+
+	/**
+	 * Refuse with the cbcr-entity-keeps-books slug.
+	 *
+	 * @param string $name The entity name.
+	 *
+	 * @return never
+	 *
+	 * @throws CbcrFiguresRefusedException Always.
+	 */
+	private function keepsBooks(string $name): never {
+		throw new CbcrFiguresRefusedException(
+			slug: 'cbcr-entity-keeps-books',
+			message: $this->l10n->t('%s keeps its books in Shillinq; read its figures from the books instead.', [$name])
+		);
+	}//end keepsBooks()
+
+	/**
+	 * Refuse with the cbcr-unknown-figure slug.
+	 *
+	 * @param int $number The zero-based line index.
+	 * @param string $cell The figure name the line gives.
+	 *
+	 * @return never
+	 *
+	 * @throws CbcrFiguresRefusedException Always.
+	 */
+	private function unknownFigure(int $number, string $cell): never {
+		throw new CbcrFiguresRefusedException(
+			slug: 'cbcr-unknown-figure',
+			message: $this->l10n->t('Line %1$s names no known figure: %2$s.', [(string)($number + 1), $cell])
+		);
+	}//end unknownFigure()
 
 }//end class

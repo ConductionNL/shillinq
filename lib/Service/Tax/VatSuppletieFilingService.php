@@ -161,10 +161,7 @@ class VatSuppletieFilingService implements VatSuppletieFilingServiceInterface {
 			]
 		);
 		if (in_array(strtoupper($result->deliveryStatus), ['FAILED', 'REJECTED', 'ERROR'], true) === true) {
-			throw new VatSuppletieRefusedException(
-				slug: 'vat-suppletie-not-accepted',
-				message: 'Digipoort did not accept the supplementary return (' . $result->deliveryStatus . ').'
-			);
+			self::notAccepted(status: $result->deliveryStatus);
 		}
 
 		$correction['state'] = 'submitted';
@@ -206,5 +203,21 @@ class VatSuppletieFilingService implements VatSuppletieFilingServiceInterface {
 	private static function deny(string $slug, string $message): never {
 		throw new VatSuppletieRefusedException(slug: $slug, message: $message);
 	}//end deny()
+
+	/**
+	 * Refuse with the vat-suppletie-not-accepted slug.
+	 *
+	 * @param string $status The delivery status Digipoort answered.
+	 *
+	 * @return never
+	 *
+	 * @throws VatSuppletieRefusedException Always.
+	 */
+	private static function notAccepted(string $status): never {
+		throw new VatSuppletieRefusedException(
+			slug: 'vat-suppletie-not-accepted',
+			message: 'Digipoort did not accept the supplementary return (' . $status . ').'
+		);
+	}//end notAccepted()
 
 }//end class

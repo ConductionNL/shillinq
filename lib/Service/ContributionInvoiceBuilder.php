@@ -636,10 +636,7 @@ final class ContributionInvoiceBuilder {
 		}
 
 		if ($missing !== []) {
-			throw new ContributionRefusedException(
-				slug: 'contribution-chargeable-incomplete',
-				message: sprintf('The chargeable is missing %s; it names the app, the register, the schema and the id.', implode(', ', $missing))
-			);
+			self::chargeableIncomplete(missing: $missing);
 		}
 
 		return $reference;
@@ -660,10 +657,7 @@ final class ContributionInvoiceBuilder {
 		}
 
 		if (count($value) > self::MAX_RECIPIENTS) {
-			throw new ContributionRefusedException(
-				slug: 'contribution-too-many-recipients',
-				message: sprintf('One call takes at most %d recipients; send the rest in a next call.', self::MAX_RECIPIENTS)
-			);
+			self::tooManyRecipients();
 		}
 
 		$recipients = [];
@@ -771,5 +765,35 @@ final class ContributionInvoiceBuilder {
 	private static function deny(string $slug, string $message): never {
 		throw new ContributionRefusedException(slug: $slug, message: $message);
 	}//end deny()
+
+	/**
+	 * Refuse with the contribution-chargeable-incomplete slug.
+	 *
+	 * @param array $missing The chargeable fields that are missing.
+	 *
+	 * @return never
+	 *
+	 * @throws ContributionRefusedException Always.
+	 */
+	private static function chargeableIncomplete(array $missing): never {
+		throw new ContributionRefusedException(
+			slug: 'contribution-chargeable-incomplete',
+			message: sprintf('The chargeable is missing %s; it names the app, the register, the schema and the id.', implode(', ', $missing))
+		);
+	}//end chargeableIncomplete()
+
+	/**
+	 * Refuse with the contribution-too-many-recipients slug.
+	 *
+	 * @return never
+	 *
+	 * @throws ContributionRefusedException Always.
+	 */
+	private static function tooManyRecipients(): never {
+		throw new ContributionRefusedException(
+			slug: 'contribution-too-many-recipients',
+			message: sprintf('One call takes at most %d recipients; send the rest in a next call.', self::MAX_RECIPIENTS)
+		);
+	}//end tooManyRecipients()
 
 }//end class

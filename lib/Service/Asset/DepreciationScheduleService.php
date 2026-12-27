@@ -282,10 +282,7 @@ class DepreciationScheduleService implements DepreciationScheduleServiceInterfac
 		$figures = $terms->figures;
 		$left = ($terms->months - $this->monthsBetween(fromMonth: substr($figures['acquired'], 0, 7), toMonth: $fromMonth));
 		if ($left < 1) {
-			throw new DepreciationRefusedException(
-				slug: 'depreciation-life-ended',
-				message: sprintf('A useful life of %d months has ended before %s.', $terms->months, $fromMonth)
-			);
+			self::lifeEnded(months: $terms->months, fromMonth: $fromMonth);
 		}
 
 		$book = ($figures['costCents'] - $terms->accumulatedCents);
@@ -608,10 +605,7 @@ class DepreciationScheduleService implements DepreciationScheduleServiceInterfac
 	private function journalLines(array $entry): array {
 		$figures = $entry['figures'];
 		if ($figures['expenseAccount'] === '' || $figures['accumulatedAccount'] === '') {
-			throw new DepreciationRefusedException(
-				slug: 'depreciation-accounts-missing',
-				message: sprintf('Asset %s has no depreciation expense or accumulated depreciation account.', $figures['number'])
-			);
+			self::accountsMissing(number: $figures['number']);
 		}
 
 		$amount = (round((float)$entry['line']['depreciationAmount'], 2));
@@ -807,5 +801,38 @@ class DepreciationScheduleService implements DepreciationScheduleServiceInterfac
 	private static function deny(string $slug, string $message): never {
 		throw new DepreciationRefusedException(slug: $slug, message: $message);
 	}//end deny()
+
+	/**
+	 * Refuse with the depreciation-life-ended slug.
+	 *
+	 * @param int $months The useful life in months.
+	 * @param string $fromMonth The month the new plan starts.
+	 *
+	 * @return never
+	 *
+	 * @throws DepreciationRefusedException Always.
+	 */
+	private static function lifeEnded(int $months, string $fromMonth): never {
+		throw new DepreciationRefusedException(
+			slug: 'depreciation-life-ended',
+			message: sprintf('A useful life of %d months has ended before %s.', $months, $fromMonth)
+		);
+	}//end lifeEnded()
+
+	/**
+	 * Refuse with the depreciation-accounts-missing slug.
+	 *
+	 * @param string $number The asset number.
+	 *
+	 * @return never
+	 *
+	 * @throws DepreciationRefusedException Always.
+	 */
+	private static function accountsMissing(string $number): never {
+		throw new DepreciationRefusedException(
+			slug: 'depreciation-accounts-missing',
+			message: sprintf('Asset %s has no depreciation expense or accumulated depreciation account.', $number)
+		);
+	}//end accountsMissing()
 
 }//end class
