@@ -30,7 +30,9 @@ use Throwable;
 /**
  * The public catalogue products as plain arrays, through OpenRegister's
  * object service. A read that fails answers no rows and logs why, so the
- * portal shows no price rather than a made-up one.
+ * portal shows no price rather than a made-up one. The read skips the
+ * register's rights and tenancy: a visitor without a session asks, and only
+ * products flagged public are read.
  *
  * @spec openspec/changes/package-catalogue-plans/specs/package-catalogue/spec.md#requirement-an-unreadable-catalogue-answers-nothing-req-pcp-003
  */
@@ -75,7 +77,7 @@ class CatalogueProducts {
 			$rows = $this->container->get(self::OBJECT_SERVICE)
 				->setRegister('shillinq')
 				->setSchema('CatalogueProduct')
-				->findAll(['filters' => ['publicCatalogue' => true], 'limit' => self::LIMIT]);
+				->findAll(config: ['filters' => ['publicCatalogue' => true], 'limit' => self::LIMIT], _rbac: false, _multitenancy: false);
 
 			return ObjectRows::all(rows: $rows);
 		} catch (Throwable $e) {

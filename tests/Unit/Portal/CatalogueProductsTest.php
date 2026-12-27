@@ -68,12 +68,16 @@ final class CatalogueProductsTest extends TestCase {
 			}
 
 			/**
-			 * @param array<string, mixed> $config The query.
+			 * @param array<string, mixed> $config        The query.
+			 * @param bool                 $_rbac         Whether the register's rights apply.
+			 * @param bool                 $_multitenancy Whether tenancy applies.
 			 *
 			 * @return array<int, mixed>
 			 */
-			public function findAll(array $config): array {
+			public function findAll(array $config, bool $_rbac=true, bool $_multitenancy=true): array {
 				$this->calls['config'] = $config;
+				$this->calls['rbac'] = $_rbac;
+				$this->calls['tenancy'] = $_multitenancy;
 				return $this->rows;
 			}
 		};
@@ -112,6 +116,9 @@ final class CatalogueProductsTest extends TestCase {
 		$this->assertSame('shillinq', $service->calls['register']);
 		$this->assertSame('CatalogueProduct', $service->calls['schema']);
 		$this->assertSame(['publicCatalogue' => true], $service->calls['config']['filters']);
+		// A visitor without a session asks, so the read must not depend on the caller's rights.
+		$this->assertFalse($service->calls['rbac']);
+		$this->assertFalse($service->calls['tenancy']);
 	}//end testReadsPublicProductsFromTheRegister()
 
 	/**
