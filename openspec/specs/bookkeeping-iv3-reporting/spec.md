@@ -155,6 +155,8 @@ Per ADR-031 anti-pattern list, shillinq MUST NOT author an
 - **WHEN** the operator tries to skip `validated` and trigger `submit`
 - **THEN** the transition MUST fail.
 
+@e2e exclude covered by tests/Unit/Scenario/Iv3ExportLifecycleScenariosTest.php::testAGeneratedExportCannotBeSubmittedDirectly (phpunit; the lifecycle has no transition from generated to submitted, and submit starts from validated only; with submit moved to start from generated the test fails)
+
 ### Requirement: REQ-IV3-006: Submission to CBS SHALL be an OR `ScheduledWorkflow` consuming the `cbs-iv3` OpenConnector source
 
 The submission MUST be expressed as an OR `ScheduledWorkflow` (per
@@ -229,6 +231,8 @@ Gemeenten 2020).
 - **GIVEN** an IV3 export submitted in 2017
 - **WHEN** queried in 2026 (within the 10-year retention)
 - **THEN** the record MUST be returned with audit trail intact.
+
+@e2e exclude covered in part by tests/Unit/Scenario/Iv3ExportLifecycleScenariosTest.php::testTheExportDeclaresATenYearRetention (phpunit; the register declares the 10-year Selectielijst retention. Querying a stored record with its audit trail needs a live OpenRegister and is not tested here)
 
 ### Requirement: The Iv3 report shows case costs per taakveld from the case type classification (REQ-IV3-010)
 
