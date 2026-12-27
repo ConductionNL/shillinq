@@ -229,6 +229,8 @@ CPI-applicable-to-annual-only) is unchanged.
 - **THEN** projected amount SHALL be €620 × 1.032 = €639.84
 - **AND** amount for July 2024 shall remain €620 (no retroactive reindex)
 
+@e2e exclude partly covered by tests/Unit/Service/KnownCostScheduleExpanderTest.php::testAnnualCpiIndexedCostIsNotReindexedRetroactively (phpunit: EUR 620 from 2024-07-01 at CPI +3.2% is EUR 639.84 in July 2025 and EUR 620.00 in July 2024, and the other months are zero; it fails when the indexation factor is dropped). The expander works per month from `cpiRatePercent` on the row, not per week from a CBS publication, so the weekly slot and the CBS source in the scenario are not asserted.
+
 #### Scenario: An existing `CashflowRecurring` row with no `contractReference`/`cpiRatePercent` remains valid unchanged
 
 - **GIVEN** a `CashflowRecurring` row seeded before this delta, carrying no
