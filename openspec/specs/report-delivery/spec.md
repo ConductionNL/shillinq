@@ -29,12 +29,14 @@ schedule's owner.
 @e2e exclude backend/job: a background job run has no browser surface; asserted by ScheduledReportRunnerTest and ScheduledReportDeliveryTest via PHPUnit
 
 #### Scenario: The 5th of October
+@e2e exclude covered by tests/Unit/Reporting/Schedule/ScheduledReportRunnerTest.php::testTheFifthOfOctober (phpunit): the September report is generated for the schedule's administration, filed under /Rapportages/Maand, the controllers are notified and the next run moves to 2026-11-05
 
 - GIVEN the monthly schedule and the job running on 2026-10-05
 - WHEN it completes
 - THEN /Rapportages/Maand holds the September report and each controller has a notification linking to it
 
 #### Scenario: A run fails
+@e2e exclude covered by tests/Unit/Reporting/Schedule/ScheduledReportRunnerTest.php::testARunFails (phpunit): a failed generation keeps its reason on the schedule, tells the owner and moves the next run on; the docudesk-unavailable error is simulated, not a real missing app
 
 - GIVEN docudesk is not installed
 - WHEN the schedule runs
@@ -49,6 +51,7 @@ administration binding MUST be refused by the declaration's validation.
 
 
 #### Scenario: A BI workspace pulls its own ledger
+@e2e exclude covered in part by tests/Unit/Reporting/Feed/FeedDeclarationValidatorTest.php::testTheShippedDeclarationIsValid and ::testAnUnboundDatasetIsRefused (phpunit): the shipped feed declaration is valid and a dataset without an administration binding is refused. Not asserted: integriq serving the feed with a credential bound to one municipality, which is integriq's behaviour
 
 - GIVEN integriq serves the declared feed with a credential bound to Gemeente Voorbeeld
 - WHEN the municipality's BI tool pulls ledger-lines
