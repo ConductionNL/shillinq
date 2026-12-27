@@ -552,6 +552,7 @@ class PortalContributionProviderTest extends TestCase {
 	 * endpoint-forward action, referenced as a `rowAction` on the open-invoice
 	 * rows of both AR-side collections.
 	 *
+	 * @spec openspec/specs/portal-payment-initiation/spec.md#scenario-the-customer-manifest-carries-the-pay-action-and-rowaction
 	 * @return void
 	 *
 	 * @spec openspec/specs/portal-payment-initiation/spec.md (REQ-SPPI-006)
@@ -1000,6 +1001,7 @@ class PortalContributionProviderTest extends TestCase {
 	 * ARInvoice declares, so a customer saw no amount, no lines and no status
 	 * (REQ-SPPI-007).
 	 *
+	 * @spec openspec/specs/portal-payment-initiation/spec.md#scenario-a-customer-sees-the-amount-and-status-of-an-invoice
 	 * @return void
 	 *
 	 * @spec openspec/changes/arinvoice-lines-and-portal-amounts/specs/portal-payment-initiation/spec.md (REQ-SPPI-007)
