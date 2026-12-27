@@ -1351,6 +1351,29 @@ class PortalContributionProviderTest extends TestCase {
 	}//end testTheClientManifestReadsItsOwnSubscriptionLimits()
 
 	/**
+	 * A client's contract block reads what its subscription contains: the lines
+	 * with quantity and unit price, the purchase number and the data location,
+	 * on the same scoped, read-only collection. The customer's own subscriptions
+	 * keep their fields.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/client-subscription-contract-facts/specs/portal-contribution/spec.md
+	 */
+	public function testTheClientSubscriptionCarriesItsContractFacts(): void {
+		$client   = array_column($this->provider->getContribution(subject: ['audience' => 'client'])['collections'], null, 'id')['subscriptions'];
+		$customer = array_column($this->provider->getContribution(subject: ['audience' => 'customer'])['collections'], null, 'id')['subscriptions'];
+
+		foreach (['lines', 'purchaseOrderNumber', 'dataLocation', 'contractedSeats', 'startDate'] as $field) {
+			self::assertContains(needle: $field, haystack: $client['fields'], message: $field);
+		}
+
+		self::assertSame(expected: 'pipelinq.clientId', actual: $client['scopeClaim']);
+		self::assertFalse(condition: $client['listable']);
+		self::assertSame(expected: [], actual: array_values(array_intersect(['lines', 'purchaseOrderNumber', 'dataLocation'], $customer['fields'])));
+	}//end testTheClientSubscriptionCarriesItsContractFacts()
+
+	/**
 	 * A parent can answer the voluntary reminder with "I will not pay": the
 	 * parent manifest declares the decline action next to pay, forwarding only
 	 * the invoice id to an instance-local path; a customer never sees it
