@@ -174,6 +174,26 @@ final class ContractLifecycleFragmentTest extends TestCase {
 	}//end testNotificationRulesUseCanonicalDialect()
 
 	/**
+	 * The obligation deadline rule reads the register row's status and dueDate and the owner it notifies,
+	 * never the linked Nextcloud task, so deleting the task cannot silence it (REQ-CLM-003).
+	 *
+	 * @return void
+	 */
+	public function testObligationDeadlineRuleReadsTheRegisterRowNotTheTask(): void {
+		$rule  = $this->load()['components']['schemas']['ContractObligation']['x-openregister-notifications']['obligationDeadline'];
+		$filter = $rule['trigger']['filter']['all'];
+
+		self::assertSame('scheduled', $rule['trigger']['type']);
+		self::assertSame(['status', 'dueDate'], array_column($filter, 'field'));
+		self::assertSame(['done', 'waived'], $filter[0]['values']);
+		self::assertSame('field', $rule['recipients'][0]['kind']);
+		self::assertSame('responsible', $rule['recipients'][0]['field']);
+		self::assertStringNotContainsString('taskUri', (string) json_encode($rule));
+		self::assertStringNotContainsString('taskLinkStatus', (string) json_encode($rule));
+
+	}//end testObligationDeadlineRuleReadsTheRegisterRowNotTheTask()
+
+	/**
 	 * No legacy notification dialect (object.create / title / message) appears (gate-18).
 	 *
 	 * @return void
