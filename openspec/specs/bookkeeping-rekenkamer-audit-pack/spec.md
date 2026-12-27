@@ -178,6 +178,7 @@ group membership.
   excluding fields like email, phone, address, social security number.
 
 #### Scenario: Export audit trail is itself audited
+@e2e exclude covered in part by tests/Unit/Service/ComplianceExportServiceTest.php::testAnExportRequestIsRecordedAsARegisterEvent (phpunit: recordExportRequest writes a register audit event with the caller as actor and the scope and format as details). Spec drift, found by reading the code: the event action is `compliance.export_requested`, not `export_request`, and no test asserts the timestamp. Needs the spec or the action name corrected.
 
 - **GIVEN** a compliance officer exports audit data
 - **WHEN** the export API is called
@@ -208,6 +209,7 @@ Each event MUST include:
 - A human-readable `summary` for the Nextcloud Activity UI
 
 #### Scenario: Staff member sees approval in Nextcloud Activity feed
+@e2e exclude covered in part by tests/Unit/Service/ApprovalActivityEmitterTest.php::testEmitApprovalApprovedCarriesActorAndComment (phpunit: an approval publishes one activity event carrying the approver, the object summary and the comment). Not covered: the entry as rendered in the feed, its timestamp and its link to the record.
 
 - **GIVEN** an `ApprovalRequest` approved by Manager B
 - **WHEN** Staff member A views their Activity feed (Nextcloud dashboard)
