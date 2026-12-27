@@ -281,6 +281,8 @@ class BankStatementImportControllerTest extends TestCase {
 	 * returns the right counts (matched 0, unmatched N).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/shillinq-bank-statement-wizard/spec.md#scenario-a-valid-camt053-upload-creates-a-statement-and-lines
 	 */
 	public function testValidImportCreatesStatementAndLines(): void {
 		$this->session->method('getUser')->willReturn($this->createMock(IUser::class));
