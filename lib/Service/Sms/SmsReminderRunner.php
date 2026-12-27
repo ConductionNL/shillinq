@@ -245,15 +245,23 @@ class SmsReminderRunner implements SmsReminderRunnerInterface {
 			]
 		);
 
+		return $this->needingReminder(rows: $rows, channel: $channel);
+
+	}//end dueAppointments()
+
+	/**
+	 * The rows that still need a reminder on the channel: none tried, or a failed one with retries left.
+	 *
+	 * @param array<int, array<string, mixed>> $rows    The appointments in the window.
+	 * @param array<string, mixed>             $channel The channel.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function needingReminder(array $rows, array $channel): array {
 		$retries = (int)($channel['retryCount'] ?? self::DEFAULT_RETRY_COUNT);
 
-		return array_values(
-			array_filter(
-				$rows,
-				static fn (array $row): bool => self::isDue(row: $row, retries: $retries)
-			)
-		);
-	}//end dueAppointments()
+		return array_values(array_filter($rows, static fn (array $row): bool => self::isDue(row: $row, retries: $retries)));
+	}//end needingReminder()
 
 	/**
 	 * Whether an appointment still needs its reminder: none was tried, or a failed one has retries left.
