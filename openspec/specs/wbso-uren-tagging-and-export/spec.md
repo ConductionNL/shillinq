@@ -342,12 +342,14 @@ can override the description per local subsidy rules.
 2. **WBSO Export Dashboard** — export generator (date range selector, format picker, filter panel); list of past exports with status + validation errors; download + submission UI.
 
 #### Scenario: Manifest validates without errors
+@e2e exclude covered by tests/Unit/Scenario/WbsoManifestScenariosTest.php::testBothWbsoDashboardsAndTheActivityCodesAreDeclaredWithAMenuEntry (phpunit); the validator run itself is the `check:manifest` CI step
 
 - **GIVEN** the manifest
 - **WHEN** `node tests/validate-manifest.js` runs
 - **THEN** exit code MUST be 0; no WBSO entries missing.
 
 #### Scenario: WBSO Tags dashboard accessible to admin role
+@e2e exclude the page declaration and menu entry are covered by tests/Unit/Scenario/WbsoManifestScenariosTest.php::testTheTagsDashboardIsAnIndexPageOfWbsoTagsInTheMenu (phpunit); the route is `/wbso/tags` in the manifest, not `/shillinq/wbso-tags` as written here (open drift, see shillinq#4223); loading the page needs a running Nextcloud
 
 - **GIVEN** the manifest entry
 - **WHEN** an admin user navigates to `/shillinq/wbso-tags`
