@@ -1980,7 +1980,11 @@
         "Low Balance": "Laag saldo",
         "Approved amount": "Goedgekeurd bedrag",
         "Payment journal entry": "Journaalpost van de betaling",
-        "Payment posting finding": "Bevinding bij het boeken van de betaling"
+        "Payment posting finding": "Bevinding bij het boeken van de betaling",
+        "Support hours": "Supporturen",
+        "Hours in the bundle": "Uren in de bundel",
+        "Hours used": "Uren gebruikt",
+        "Last day": "Laatste dag"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"
