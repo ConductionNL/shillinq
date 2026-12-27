@@ -354,6 +354,7 @@ On first install, the app MUST load three seed `BankingRule` records via
 Seed rules are idempotent — re-importing MUST NOT create duplicates.
 
 #### Scenario: Seed rules load on first install
+@e2e exclude partly covered by tests/Unit/Settings/BankingRuleSeedsTest.php (phpunit: the fragment seeds the three rules, each with a unique slug equal to its rule number, so a re-import matches them). Not asserted: `importFromApp` itself creating the records and skipping duplicates, which needs OpenRegister.
 
 - **GIVEN** a fresh shillinq installation
 - **WHEN** `ConfigurationService::importFromApp("shillinq", register_data, force: false)` is called
