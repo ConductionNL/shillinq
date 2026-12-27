@@ -37,6 +37,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Shillinq\Kernel\Contracts\DepositReconciliationServiceInterface;
 use OCA\Shillinq\Service\External\DepositPayment\DepositPaymentAdapterInterface;
+use OCA\Shillinq\Service\Lifecycle\ObjectTransitionRunner;
 use OCA\Shillinq\Kernel\Model\DepositPaymentResult;
 use OCA\Shillinq\Support\ReadsRegisterSlug;
 use OCP\IAppConfig;
@@ -110,6 +111,10 @@ class DepositReconciliationService implements DepositReconciliationServiceInterf
 	 *                                                 adapter at all. Optional so existing
 	 *                                                 call sites that pass an explicit
 	 *                                                 `pollPending($callable)` still work.
+	 * @param ?ObjectTransitionRunner $transitions Runs the BookingOrder `cancelUnpaid` transition when a
+	 *                                             deposit fails (REQ-DP-004). Optional so call sites that
+	 *                                             only reconcile deposits keep working; without it a failed
+	 *                                             deposit leaves its order untouched.
 	 *
 	 * @return void
 	 */
@@ -118,6 +123,7 @@ class DepositReconciliationService implements DepositReconciliationServiceInterf
 		private LoggerInterface $logger,
 		private readonly ObjectServiceInterface $objectService,
 		private ?DepositPaymentAdapterInterface $adapter = null,
+		private readonly ?ObjectTransitionRunner $transitions = null,
 	) {
 	}//end __construct()
 
@@ -170,8 +176,57 @@ class DepositReconciliationService implements DepositReconciliationServiceInterf
 
 		$this->saveDeposit(registerSlug: $registerSlug, deposit: $deposit);
 
+		if ($outcome === self::OUTCOME_FAILED) {
+			$this->cancelUnpaidOrder(registerSlug: $registerSlug, deposit: $deposit);
+		}
+
 		return self::RESULT_APPLIED;
 	}//end reconcile()
+
+	/**
+	 * Cancel the booking Order that waits on a deposit that has now failed (REQ-DP-004).
+	 *
+	 * Only an Order still in `pending_payment` moves, through its declared `cancelUnpaid`
+	 * transition, which also sends the cancellation notice. The deposit is already saved,
+	 * so a refused or failing transition is logged and never undoes the reconciliation.
+	 *
+	 * @param string               $registerSlug The register slug.
+	 * @param array<string, mixed> $deposit      The failed deposit.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/bookings-deposits/spec.md (REQ-DP-004)
+	 */
+	private function cancelUnpaidOrder(string $registerSlug, array $deposit): void {
+		$orderRef = (string)($deposit['orderId'] ?? '');
+		if ($orderRef === '' || $this->transitions === null) {
+			return;
+		}
+
+		$orders = $this->objectService
+			->setRegister($registerSlug)
+			->setSchema('BookingOrder')
+			->findAll(
+				config: [
+					'filters' => ['orderId' => $orderRef, 'state' => 'pending_payment'],
+					'limit' => 1,
+				],
+				_rbac: false,
+			);
+		$uuid = (string)($orders[0]['id'] ?? ($orders[0]['@self']['id'] ?? ''));
+		if ($uuid === '') {
+			return;
+		}
+
+		try {
+			$this->transitions->runAsSystem(objectId: $uuid, action: 'cancelUnpaid');
+		} catch (\Throwable $e) {
+			$this->logger->warning(
+				'Shillinq: the order of a failed deposit could not be cancelled',
+				['orderId' => $orderRef, 'exception' => $e->getMessage()]
+			);
+		}
+	}//end cancelUnpaidOrder()
 
 	/**
 	 * The result for an unknown outcome or an empty intent id, or null to go on.
