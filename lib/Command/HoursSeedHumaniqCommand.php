@@ -105,19 +105,15 @@ class HoursSeedHumaniqCommand extends Command {
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$apply = ($input->getOption('apply') === true);
 		try {
-			$service = $this->container->get('OCA\OpenRegister\Service\ObjectService');
-			$counts = $this->seed(service: $service, output: $output, apply: $apply);
+			$service = $this->container->get('OCA\\OpenRegister\\Service\\ObjectService');
+			$result = $this->seed(service: $service, apply: $apply);
 		} catch (\Throwable $e) {
 			$output->writeln('<error>could not seed humaniq: ' . $e->getMessage() . '</error>');
 			return 1;
 		}
 
-		$summary = 'to write (use --apply)';
-		if ($apply === true) {
-			$summary = 'written';
-		}
-
-		$output->writeln(sprintf('%d %s, %d already in humaniq.', $counts['written'], $summary, $counts['present']));
+		$output->writeln($result['lines']);
+		$output->writeln($this->summary(result: $result, apply: $apply));
 
 		return 0;
 	}//end execute()
@@ -125,26 +121,47 @@ class HoursSeedHumaniqCommand extends Command {
 	/**
 	 * Go over the UrenRegistratie rows and write the ones humaniq lacks.
 	 *
-	 * @param object          $service The ObjectService.
-	 * @param OutputInterface $output  Console output.
-	 * @param bool            $apply   Whether to write, or only list.
+	 * @param object $service The ObjectService.
+	 * @param bool   $apply   Whether to write, or only list.
 	 *
-	 * @return array{written: int, present: int}
+	 * @return array{written: int, present: int, lines: list<string>}
 	 *
 	 * @spec openspec/changes/hours-to-humaniq/tasks.md#2-prove-there-is-nothing-to-migrate
 	 */
-	private function seed(object $service, OutputInterface $output, bool $apply): array {
+	private function seed(object $service, bool $apply): array {
 		$rows = $this->readAllRows(objectService: $service, registerSlug: 'shillinq', schema: HoursCutoverCompareCommand::HOUR_SCHEMA);
 		$entries = $this->entriesOf(rows: $rows);
 		$seeded = $this->seededRefs(service: $service);
 		$missing = array_filter($entries, static fn (array $entry): bool => isset($seeded[$entry['sourceRef']]) === false);
+		$lines = [];
 		foreach ($missing as $entry) {
-			$output->writeln(sprintf('%s %s %s: %s hours', $this->verb(apply: $apply), $entry['administrationId'], $entry['employeeId'], $entry['hours']));
-			$this->save(service: $service, entry: $entry, apply: $apply);
+			$lines[] = sprintf('%s %s %s: %s hours', $this->verb(apply: $apply), $entry['administrationId'], $entry['employeeId'], $entry['hours']);
+			if ($apply === true) {
+				$service->setRegister($this->humaniq->registerSlug())->setSchema('TimeEntry')->saveObject(object: $entry);
+			}
 		}
 
-		return ['written' => count($missing), 'present' => (count($entries) - count($missing))];
+		return ['written' => count($missing), 'present' => (count($entries) - count($missing)), 'lines' => $lines];
 	}//end seed()
+
+	/**
+	 * The closing line of a run.
+	 *
+	 * @param array{written: int, present: int, lines: list<string>} $result The run's counts.
+	 * @param bool                                                   $apply  Whether the run wrote.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/changes/hours-to-humaniq/tasks.md#2-prove-there-is-nothing-to-migrate
+	 */
+	private function summary(array $result, bool $apply): string {
+		$what = 'to write (use --apply)';
+		if ($apply === true) {
+			$what = 'written';
+		}
+
+		return sprintf('%d %s, %d already in humaniq.', $result['written'], $what, $result['present']);
+	}//end summary()
 
 	/**
 	 * The humaniq entries of every complete UrenRegistratie row.
@@ -183,23 +200,6 @@ class HoursSeedHumaniqCommand extends Command {
 
 		return 'would write';
 	}//end verb()
-
-	/**
-	 * Save one entry to humaniq when applying.
-	 *
-	 * @param object               $service The ObjectService.
-	 * @param array<string, mixed> $entry   The humaniq entry.
-	 * @param bool                 $apply   Whether to write.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/hours-to-humaniq/tasks.md#2-prove-there-is-nothing-to-migrate
-	 */
-	private function save(object $service, array $entry, bool $apply): void {
-		if ($apply === true) {
-			$service->setRegister($this->humaniq->registerSlug())->setSchema('TimeEntry')->saveObject(object: $entry);
-		}
-	}//end save()
 
 	/**
 	 * The `sourceRef` values humaniq already holds from an earlier seed run.
