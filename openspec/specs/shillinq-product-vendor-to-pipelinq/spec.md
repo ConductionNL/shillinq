@@ -86,6 +86,7 @@ posting and the movement ledger logic are otherwise UNCHANGED.
 - **WHEN** the COGS GL entry is posted
 - **THEN** it MUST post `3 × 1899.00` from the local `unitCost` (valuation
   stays in shillinq), keyed by the line's `productId`
+@e2e exclude partly covered by tests/Unit/Service/CogsPosterServiceTest.php::testBalancedTransactionWhenAccountsConfigured (phpunit: a stock issue of 5 units whose local valuation costs 5 × 89.00 posts a balanced entry, debit COGS and credit inventory of 445.00, keyed by the valuation's `productId`). Not asserted: the 3 × 1899.00 figures, nor that the cost is read from the local `unitCost`.
 
 ### Requirement: REQ-SPVP-004 — The system SHALL remove the `Product` and `ProductAttribute` registers and their nav from shillinq
 
