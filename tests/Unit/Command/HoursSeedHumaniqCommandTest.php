@@ -1,0 +1,221 @@
+<?php
+
+/**
+ * Unit tests for `occ shillinq:hours:seed-humaniq`.
+ *
+ * @category Test
+ * @package  OCA\Shillinq\Tests\Unit\Command
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://conduction.nl
+ *
+ * @spec openspec/changes/hours-to-humaniq/specs/hours-to-humaniq/spec.md#requirement-req-h2h-003--statutory-hour-counts-are-proven-before-cutover
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ */
+
+declare(strict_types=1);
+
+// phpcs:disable CustomSniffs.Functions.NamedParameters
+
+namespace OCA\Shillinq\Tests\Unit\Command;
+
+use OCA\Shillinq\Command\HoursSeedHumaniqCommand;
+use OCA\Shillinq\Service\HrmqCostRateAdapter;
+use PHPUnit\Framework\TestCase;
+use Psr\Container\ContainerInterface;
+use RuntimeException;
+use Symfony\Component\Console\Tester\CommandTester;
+
+/**
+ * The example-set hours are copied into humaniq once, and only on request.
+ *
+ * @covers \OCA\Shillinq\Command\HoursSeedHumaniqCommand
+ */
+final class HoursSeedHumaniqCommandTest extends TestCase {
+
+	/**
+	 * The entries written to humaniq.
+	 *
+	 * @var list<array<string, mixed>>
+	 */
+	public array $saved = [];
+
+	/**
+	 * A tester over UrenRegistratie rows and the humaniq rows already seeded.
+	 *
+	 * @param list<array<string, mixed>>|null $rows   The UrenRegistratie rows, null when unreadable.
+	 * @param list<array<string, mixed>>      $seeded The humaniq rows an earlier run wrote.
+	 *
+	 * @return CommandTester
+	 */
+	private function tester(?array $rows, array $seeded = []): CommandTester {
+		$objectService = new class($rows, $seeded, $this) {
+			/**
+			 * The register the next call reads.
+			 *
+			 * @var string
+			 */
+			private string $register = '';
+
+			/**
+			 * @param list<array<string, mixed>>|null $rows   The rows.
+			 * @param list<array<string, mixed>>      $seeded The seeded rows.
+			 * @param HoursSeedHumaniqCommandTest     $test   The test, to record saves.
+			 */
+			public function __construct(private ?array $rows, private array $seeded, private HoursSeedHumaniqCommandTest $test) {
+			}
+
+			/**
+			 * @param string $register The register.
+			 *
+			 * @return self
+			 */
+			public function setRegister(string $register): self {
+				$this->register = $register;
+				return $this;
+			}
+
+			/**
+			 * @param string $schema The schema.
+			 *
+			 * @return self
+			 */
+			public function setSchema(string $schema): self {
+				return $this;
+			}
+
+			/**
+			 * @param array<string, mixed> $config The query.
+			 *
+			 * @return list<array<string, mixed>>
+			 */
+			public function findAll(array $config): array {
+				if ($this->register === 'shillinq') {
+					if ($this->rows === null) {
+						throw new RuntimeException('register down');
+					}
+
+					return array_slice($this->rows, (int)$config['offset'], (int)$config['limit']);
+				}
+
+				return array_slice($this->seeded, (int)$config['offset'], (int)$config['limit']);
+			}
+
+			/**
+			 * @param array<string, mixed> $object The object to save.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function saveObject(array $object): array {
+				$this->test->saved[] = $object;
+				return $object;
+			}
+		};
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturn($objectService);
+
+		$adapter = $this->createMock(HrmqCostRateAdapter::class);
+		$adapter->method('registerSlug')->willReturn('humaniq');
+
+		return new CommandTester(new HoursSeedHumaniqCommand(container: $container, humaniq: $adapter));
+	}//end tester()
+
+	/**
+	 * A row of the example set.
+	 *
+	 * @param string $uuid  The row uuid.
+	 * @param float  $hours The hours.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function row(string $uuid, float $hours): array {
+		return [
+			'uuid'             => $uuid,
+			'administrationId' => 'adm-1',
+			'personId'         => 'consultant-1',
+			'date'             => '2026-03-02',
+			'hours'            => $hours,
+			'description'      => 'Build',
+			'wbsoTagId'        => 'tag-1',
+		];
+	}//end row()
+
+	/**
+	 * Without --apply the missing rows are listed and nothing is written.
+	 *
+	 * @return void
+	 */
+	public function testDryRunWritesNothing(): void {
+		$tester = $this->tester([$this->row('u-1', 2.0)]);
+
+		$this->assertSame(0, $tester->execute([]));
+		$this->assertSame([], $this->saved);
+		$this->assertStringContainsString('would write adm-1 consultant-1', $tester->getDisplay());
+		$this->assertStringContainsString('1 to write (use --apply)', $tester->getDisplay());
+	}//end testDryRunWritesNothing()
+
+	/**
+	 * With --apply every missing row becomes one approved humaniq entry that names its source.
+	 *
+	 * @return void
+	 */
+	public function testApplyWritesOneEntryPerRow(): void {
+		$tester = $this->tester([$this->row('u-1', 2.0), $this->row('u-2', 1.5)]);
+
+		$this->assertSame(0, $tester->execute(['--apply' => true]));
+		$this->assertCount(2, $this->saved);
+		$this->assertSame('consultant-1', $this->saved[0]['employeeId']);
+		$this->assertSame(2.0, $this->saved[0]['hours']);
+		$this->assertSame('approved', $this->saved[0]['approvalState']);
+		$this->assertSame('shillinq-seed', $this->saved[0]['origin']);
+		$this->assertSame('shillinq:UrenRegistratie:u-2', $this->saved[1]['sourceRef']);
+		$this->assertTrue($this->saved[0]['wbso']);
+		$this->assertStringContainsString('2 written', $tester->getDisplay());
+	}//end testApplyWritesOneEntryPerRow()
+
+	/**
+	 * A row an earlier run already copied is not written again.
+	 *
+	 * @return void
+	 */
+	public function testSecondRunWritesNothing(): void {
+		$tester = $this->tester(
+			[$this->row('u-1', 2.0), $this->row('u-2', 1.5)],
+			[['sourceRef' => 'shillinq:UrenRegistratie:u-1', 'origin' => 'shillinq-seed']]
+		);
+
+		$this->assertSame(0, $tester->execute(['--apply' => true]));
+		$this->assertCount(1, $this->saved);
+		$this->assertSame('shillinq:UrenRegistratie:u-2', $this->saved[0]['sourceRef']);
+		$this->assertStringContainsString('1 written, 1 already in humaniq', $tester->getDisplay());
+	}//end testSecondRunWritesNothing()
+
+	/**
+	 * A row without a person, a date or numeric hours is skipped.
+	 *
+	 * @return void
+	 */
+	public function testIncompleteRowIsSkipped(): void {
+		$tester = $this->tester([['uuid' => 'u-1', 'administrationId' => 'adm-1', 'date' => '2026-03-02', 'hours' => 'x']]);
+
+		$this->assertSame(0, $tester->execute(['--apply' => true]));
+		$this->assertSame([], $this->saved);
+	}//end testIncompleteRowIsSkipped()
+
+	/**
+	 * An unreadable register exits 1 and names the reason.
+	 *
+	 * @return void
+	 */
+	public function testUnreadableRegisterExitsOne(): void {
+		$tester = $this->tester(null);
+
+		$this->assertSame(1, $tester->execute(['--apply' => true]));
+		$this->assertStringContainsString('could not seed humaniq: register down', $tester->getDisplay());
+	}//end testUnreadableRegisterExitsOne()
+}//end class
