@@ -183,6 +183,8 @@ GIVEN: RetainerPool RETN-2026-01-001 period ending 2026-01-31 with poolAmount=â‚
 WHEN: period close is triggered on 2026-02-01  
 THEN: RetainerTrueUp is created with status=generated; overageAmount=â‚¬375; awaiting approval before invoice  
 
+@e2e exclude not testable yet: nothing in lib/ creates a RetainerTrueUp at period close (the guard only checks approval), so the generation and the overageAmount of 375 have no code to run; the guard side is covered by tests/Unit/Lifecycle/RetainerGuardTest.php (phpunit); open drift, see shillinq#4223
+
 ### Requirement: REQ-RETN-007: Manual True-Up Trigger and Override
 
 If period-close automation is delayed or skipped, an authorized user MUST be
@@ -204,6 +206,8 @@ an invoice was issued in error):
 GIVEN: Period 2026-01 ended without auto-trigger; now 2026-02-15  
 WHEN: operator manually triggers true-up for RETN-2026-01-001  
 THEN: RetainerTrueUp is created; audit log records "manual trigger by Alice on 2026-02-15"  
+
+@e2e exclude not testable yet: no code accepts (poolId, periodEndDate) to trigger a true-up or writes the manual-trigger audit entry; open drift, see shillinq#4223
 
 ### Requirement: REQ-RETN-008: Adjustment Invoice Generation
 
