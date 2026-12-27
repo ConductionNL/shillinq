@@ -1024,6 +1024,7 @@
         "Revision date": "Herzieningsdatum",
         "Revision reason": "Reden herziening",
         "Sold asset number": "Nummer verkocht bezit",
+        "The VAT number could not be checked.": "Het btw-nummer kon niet worden gecontroleerd.",
         "This record has no VAT number to check.": "Dit record heeft geen btw-nummer om te controleren.",
         "VAT number check": "Controle btw-nummer",
         "VAT number last valid on": "Btw-nummer laatst geldig op",
