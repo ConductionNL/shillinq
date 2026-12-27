@@ -241,7 +241,7 @@ export default {
 }
 
 .ar-einvoice-actions__error {
-	color: var(--color-error, #c33);
+	color: var(--color-error-text, #c33);
 	font-size: 0.85em;
 	margin: 0;
 }

@@ -462,7 +462,7 @@ export default {
 }
 
 .twm-index__error {
-	color: var(--color-error);
+	color: var(--color-error-text);
 }
 
 .twm-index__table {
