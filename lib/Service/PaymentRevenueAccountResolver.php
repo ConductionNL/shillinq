@@ -34,7 +34,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Service;
 
-use InvalidArgumentException;
+use OCA\Shillinq\Kernel\Exception\SettingsRefusedException;
 use OCP\IAppConfig;
 
 /**
@@ -142,7 +142,7 @@ final class PaymentRevenueAccountResolver {
 	 *
 	 * @return array<string, string> The mapping as stored afterwards.
 	 *
-	 * @throws InvalidArgumentException When a value is not an account number.
+	 * @throws SettingsRefusedException When a value is not an account number.
 	 *
 	 * @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-002)
 	 */
@@ -155,7 +155,10 @@ final class PaymentRevenueAccountResolver {
 			}
 
 			if (is_scalar($submitted[$type]) === false) {
-				throw new InvalidArgumentException(sprintf('The account for "%s" must be an account number.', $type));
+				throw new SettingsRefusedException(
+					slug: 'settings-account-missing',
+					message: sprintf('The account for "%s" must be an account number.', $type)
+				);
 			}
 
 			$account = trim((string)$submitted[$type]);
@@ -165,8 +168,9 @@ final class PaymentRevenueAccountResolver {
 			}
 
 			if (preg_match(self::ACCOUNT_PATTERN, $account) !== 1) {
-				throw new InvalidArgumentException(
-					sprintf('The account for "%s" must be an account number of letters, digits, dots or dashes.', $type)
+				throw new SettingsRefusedException(
+					slug: 'settings-account-malformed',
+					message: sprintf('The account for "%s" must be an account number of letters, digits, dots or dashes.', $type)
 				);
 			}
 

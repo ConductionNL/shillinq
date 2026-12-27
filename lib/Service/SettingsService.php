@@ -29,6 +29,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Shillinq\Kernel\AppIdentity;
+use OCA\Shillinq\Kernel\Exception\SettingsRefusedException;
 use OCA\Shillinq\Service\Cbcr\OecdXsdFolders;
 use OCA\Shillinq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Shillinq\Service\Jurisdiction\AdministrationJurisdiction;
@@ -203,11 +204,11 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @return array<string,mixed> The updated settings
 	 *
-	 * @throws InvalidArgumentException When the portal return address is not an absolute https address.
-	 * @throws InvalidArgumentException When the OECD schema folder is not an absolute path without "..".
-	 * @throws InvalidArgumentException When the sandbox payments switch is not true or false.
-	 * @throws InvalidArgumentException When the default payment term is not whole days from 0 to 365.
-	 * @throws InvalidArgumentException When the reporting year is not four digits.
+	 * @throws SettingsRefusedException When the portal return address is not an absolute https address.
+	 * @throws SettingsRefusedException When the OECD schema folder is not an absolute path without "..".
+	 * @throws SettingsRefusedException When the sandbox payments switch is not true or false.
+	 * @throws SettingsRefusedException When the default payment term is not whole days from 0 to 365.
+	 * @throws SettingsRefusedException When the reporting year is not four digits.
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-app-administration/tasks.md#task-1
 	 * @spec openspec/changes/archive/2026-11-29-sandbox-payments-switch/tasks.md#task-1
@@ -236,7 +237,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @throws InvalidArgumentException When one of those values is refused.
+	 * @throws SettingsRefusedException When one of those values is refused.
 	 */
 	private function assertValidValues(array $data): void {
 		if (isset($data[self::PORTAL_REDIRECT_KEY]) === true) {
@@ -259,13 +260,16 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @throws InvalidArgumentException When the value is neither empty nor four digits.
+	 * @throws SettingsRefusedException When the value is neither empty nor four digits.
 	 *
 	 * @spec openspec/changes/reporting-year-from-config/specs/iv3-export/spec.md
 	 */
 	private function assertReportingYear(string $value): void {
 		if (trim($value) !== '' && preg_match('/^\d{4}$/', trim($value)) !== 1) {
-			throw new InvalidArgumentException('The reporting year must be four digits, such as 2026, or empty for the current year.');
+			throw new SettingsRefusedException(
+				slug: 'settings-invalid-reporting-year',
+				message: 'The reporting year must be four digits, such as 2026, or empty for the current year.'
+			);
 		}
 	}//end assertReportingYear()
 
@@ -277,7 +281,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @return array<string,mixed> The settings with those values normalised.
 	 *
-	 * @throws InvalidArgumentException When the sandbox switch or the payment term is not acceptable.
+	 * @throws SettingsRefusedException When the sandbox switch or the payment term is not acceptable.
 	 */
 	private function normalisedValues(array $data): array {
 		if (isset($data[self::REMINDER_DAYS_KEY]) === true) {
@@ -303,7 +307,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @return string
 	 *
-	 * @throws InvalidArgumentException When the value is not whole days from 0 to 365.
+	 * @throws SettingsRefusedException When the value is not whole days from 0 to 365.
 	 *
 	 * @spec openspec/specs/bookkeeping-accounts-receivable-core/spec.md
 	 */
@@ -314,7 +318,10 @@ class SettingsService implements SettingsServiceInterface {
 
 		$days = (new PaymentTerm(appConfig: $this->appConfig))->validDays(value: $value);
 		if ($days === null) {
-			throw new InvalidArgumentException('The default payment term must be a whole number of days from 0 to 365.');
+			throw new SettingsRefusedException(
+				slug: 'settings-invalid-payment-term',
+				message: 'The default payment term must be a whole number of days from 0 to 365.'
+			);
 		}
 
 		return (string)$days;
@@ -327,7 +334,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @return string
 	 *
-	 * @throws InvalidArgumentException When the value is not a switch value.
+	 * @throws SettingsRefusedException When the value is not a switch value.
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-sandbox-payments-switch/tasks.md#task-1
 	 */
@@ -341,7 +348,7 @@ class SettingsService implements SettingsServiceInterface {
 			return 'false';
 		}
 
-		throw new InvalidArgumentException('Sandbox payments must be true or false.');
+		throw new SettingsRefusedException(slug: 'settings-invalid-switch', message: 'Sandbox payments must be true or false.');
 	}//end switchValue()
 
 	/**
@@ -353,7 +360,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @throws InvalidArgumentException When the address is not acceptable.
+	 * @throws SettingsRefusedException When the address is not acceptable.
 	 *
 	 * @spec openspec/changes/portal-pay-row-action-keys/specs/portal-payment-initiation/spec.md (REQ-SPPI-010)
 	 */
@@ -366,7 +373,10 @@ class SettingsService implements SettingsServiceInterface {
 		$scheme = strtolower((string)parse_url($value, PHP_URL_SCHEME));
 		$host = (string)parse_url($value, PHP_URL_HOST);
 		if (filter_var($value, FILTER_VALIDATE_URL) === false || $scheme !== 'https' || $host === '') {
-			throw new InvalidArgumentException('The portal return address must be an absolute https address.');
+			throw new SettingsRefusedException(
+				slug: 'settings-return-address-not-https',
+				message: 'The portal return address must be an absolute https address.'
+			);
 		}
 	}//end assertPortalRedirect()
 
@@ -379,7 +389,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @throws InvalidArgumentException When the folder is not acceptable.
+	 * @throws SettingsRefusedException When the folder is not acceptable.
 	 *
 	 * @spec openspec/changes/tax-cbcr-and-pillar2-returns/tasks.md#task-4.1
 	 */
@@ -393,7 +403,10 @@ class SettingsService implements SettingsServiceInterface {
 			|| str_contains($value, "\0") === true
 			|| in_array('..', explode('/', $value), true) === true
 		) {
-			throw new InvalidArgumentException('The OECD schema folder must be an absolute path on the server, without "..".');
+			throw new SettingsRefusedException(
+				slug: 'settings-invalid-schema-folder',
+				message: 'The OECD schema folder must be an absolute path on the server, without "..".'
+			);
 		}
 	}//end assertSchemaFolder()
 
