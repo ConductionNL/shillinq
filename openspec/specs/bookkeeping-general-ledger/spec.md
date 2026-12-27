@@ -230,6 +230,7 @@ unbalanced postings differing by €0.01 MUST fail.
 - **WHEN** the operator transitions the transaction to `posted`
 - **THEN** the transition MUST fail with an "account is blocked"
   error.
+@e2e exclude no test and no guard found: the account lifecycle has a `blocked` state (`lib/Settings/shillinq_register.json`), but a search of the post-transition guards (`RuleComplianceGuard`, `BalanceGuard`, `JournalEntryGuard`) finds nothing that reads it, and no test posts against a blocked account. If a compliance rule in configuration already refuses it, a test is what is missing; if not, the guard is. Either way the scenario needs a first assertion before it counts.
 
 ### REQ-GL-006: `GLLine.periodId` SHALL be auto-resolved against the active fiscal-period record on the `post` transition, and the resolved value MUST equal the parent's
 
