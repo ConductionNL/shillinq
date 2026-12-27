@@ -226,7 +226,7 @@ export default {
 				this.$emit('close', payable)
 			} catch (error) {
 				this.error =
-					error?.response?.data?.error
+					error?.response?.data?.message
 					|| t('shillinq', 'The payout step could not be carried out.')
 			} finally {
 				this.submitting = false

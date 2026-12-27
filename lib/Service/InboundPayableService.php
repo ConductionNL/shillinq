@@ -28,13 +28,13 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Service;
 
-use InvalidArgumentException;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Shillinq\Event\PayableCancelRequestedEvent;
 use OCA\Shillinq\Event\PayableRaisedEvent;
 use OCA\Shillinq\Kernel\Contracts\InboundPayableServiceInterface;
+use OCA\Shillinq\Kernel\Exception\InboundPayableRefusedException;
 use OCA\Shillinq\Service\Lifecycle\ObjectTransitionRunner;
 use OCA\Shillinq\Util\LinkedObjectReferences;
 use OCA\Shillinq\Util\ObjectIdentifier;
@@ -174,7 +174,7 @@ class InboundPayableService implements InboundPayableServiceInterface {
 	 *
 	 * @return array<string, mixed> The payable, now approved.
 	 *
-	 * @throws InvalidArgumentException When it is not requested, or an account is missing.
+	 * @throws InboundPayableRefusedException When it is not requested, or an account is missing.
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-inbound-payable-from-another-app/specs/inbound-payables/spec.md (REQ-IPY-002)
 	 */
@@ -208,7 +208,7 @@ class InboundPayableService implements InboundPayableServiceInterface {
 	 *
 	 * @return array<string, mixed> The payable, now paid.
 	 *
-	 * @throws InvalidArgumentException When it is not approved, or a value is missing.
+	 * @throws InboundPayableRefusedException When it is not approved, or a value is missing.
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-inbound-payable-from-another-app/specs/inbound-payables/spec.md (REQ-IPY-003)
 	 */
@@ -216,7 +216,10 @@ class InboundPayableService implements InboundPayableServiceInterface {
 		$bankReference = trim($bankReference);
 		$bankAccount = trim($bankAccount);
 		if ($bankReference === '' || $bankAccount === '') {
-			throw new InvalidArgumentException('A paid payout needs the bank reference and the bank account it was paid from.');
+			throw new InboundPayableRefusedException(
+				slug: 'payout-bank-details-missing',
+				message: 'A paid payout needs the bank reference and the bank account it was paid from.'
+			);
 		}
 
 		$paidOn = trim($paidOn);
@@ -225,7 +228,7 @@ class InboundPayableService implements InboundPayableServiceInterface {
 		}
 
 		if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $paidOn) !== 1) {
-			throw new InvalidArgumentException('The paid date must read YYYY-MM-DD.');
+			throw new InboundPayableRefusedException(slug: 'payout-invalid-paid-date', message: 'The paid date must read YYYY-MM-DD.');
 		}
 
 		$payable = $this->findIn(id: $payableId, state: 'approved');
@@ -253,14 +256,14 @@ class InboundPayableService implements InboundPayableServiceInterface {
 	 *
 	 * @return array<string, mixed> The payable, now rejected.
 	 *
-	 * @throws InvalidArgumentException When it is not requested, or no reason is given.
+	 * @throws InboundPayableRefusedException When it is not requested, or no reason is given.
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-inbound-payable-from-another-app/specs/inbound-payables/spec.md (REQ-IPY-003)
 	 */
 	public function reject(string $payableId, string $reason): array {
 		$reason = trim($reason);
 		if ($reason === '') {
-			throw new InvalidArgumentException('Rejecting a payout needs a reason the app can pass on.');
+			throw new InboundPayableRefusedException(slug: 'payout-reason-missing', message: 'Rejecting a payout needs a reason the app can pass on.');
 		}
 
 		$payable = $this->findIn(id: $payableId, state: 'requested');
@@ -549,7 +552,7 @@ class InboundPayableService implements InboundPayableServiceInterface {
 	 *
 	 * @return array<string, mixed> The payable with its id.
 	 *
-	 * @throws InvalidArgumentException When there is none, or it is in another state.
+	 * @throws InboundPayableRefusedException When there is none, or it is in another state.
 	 */
 	private function findIn(string $id, string $state): array {
 		$record = null;
@@ -567,12 +570,13 @@ class InboundPayableService implements InboundPayableServiceInterface {
 		}
 
 		if ($record === null || (string)($record['id'] ?? '') === '') {
-			throw new InvalidArgumentException('No payable with that id exists.');
+			throw new InboundPayableRefusedException(slug: 'payout-not-found', message: 'No payable with that id exists.');
 		}
 
 		if (($record['state'] ?? '') !== $state) {
-			throw new InvalidArgumentException(
-				sprintf('The payable is %s, so it cannot take this step; it must be %s.', (string)($record['state'] ?? 'unknown'), $state)
+			throw new InboundPayableRefusedException(
+				slug: 'payout-wrong-state',
+				message: sprintf('The payable is %s, so it cannot take this step; it must be %s.', (string)($record['state'] ?? 'unknown'), $state)
 			);
 		}
 
@@ -586,7 +590,7 @@ class InboundPayableService implements InboundPayableServiceInterface {
 	 *
 	 * @return string The account number.
 	 *
-	 * @throws InvalidArgumentException When neither is mapped.
+	 * @throws InboundPayableRefusedException When neither is mapped.
 	 */
 	private function expenseAccount(array $payable): string {
 		$map = json_decode($this->appConfig->getValueString('shillinq', self::CONFIG_EXPENSE_ACCOUNTS, ''), true);
@@ -601,8 +605,9 @@ class InboundPayableService implements InboundPayableServiceInterface {
 			}
 		}
 
-		throw new InvalidArgumentException(
-			sprintf(
+		throw new InboundPayableRefusedException(
+			slug: 'payout-expense-account-missing',
+			message: sprintf(
 				'No expense account is mapped for category "%s" or app "%s"; add one to %s and try again.',
 				(string)($payable['category'] ?? ''),
 				(string)($payable['sourceApp'] ?? ''),
@@ -616,12 +621,15 @@ class InboundPayableService implements InboundPayableServiceInterface {
 	 *
 	 * @return string The account number.
 	 *
-	 * @throws InvalidArgumentException When it is not set.
+	 * @throws InboundPayableRefusedException When it is not set.
 	 */
 	private function payableAccount(): string {
 		$account = trim($this->appConfig->getValueString('shillinq', self::CONFIG_PAYABLE_ACCOUNT, ''));
 		if ($account === '') {
-			throw new InvalidArgumentException('No payables account is set; add it to ' . self::CONFIG_PAYABLE_ACCOUNT . ' and try again.');
+			throw new InboundPayableRefusedException(
+				slug: 'payout-payable-account-missing',
+				message: 'No payables account is set; add it to ' . self::CONFIG_PAYABLE_ACCOUNT . ' and try again.'
+			);
 		}
 
 		return $account;

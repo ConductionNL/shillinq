@@ -278,7 +278,7 @@ describe('InboundPayableStepDialog handlers', () => {
 
 		axios.post.mockRejectedValueOnce(
 			Object.assign(new Error('x'), {
-				response: { data: { error: 'Not allowed' } },
+				response: { data: { message: 'Not allowed', error: 'payout-wrong-state' } },
 			}),
 		)
 		await view.labelled('NcButton', 'Approve').onClick()
@@ -287,6 +287,15 @@ describe('InboundPayableStepDialog handlers', () => {
 			{},
 		)
 		expect([view.vm.error, view.vm.submitting]).toEqual(['Not allowed', false])
+
+		// A body with only the slug never shows the slug itself.
+		axios.post.mockRejectedValueOnce(
+			Object.assign(new Error('x'), {
+				response: { data: { error: 'payout-wrong-state' } },
+			}),
+		)
+		await view.labelled('NcButton', 'Approve').onClick()
+		expect(view.vm.error).toBe('The payout step could not be carried out.')
 
 		axios.post.mockRejectedValueOnce(new Error('down'))
 		await view.labelled('NcButton', 'Approve').onClick()
