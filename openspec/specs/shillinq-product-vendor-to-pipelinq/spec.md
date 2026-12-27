@@ -177,7 +177,7 @@ receipt line through the purchase order line.
 - **GIVEN** a purchase order, goods receipt and supplier invoice whose lines carry the same product code
 - **WHEN** the 3-way match runs
 - **THEN** each invoice line MUST be paired with the purchase order line of its product code (the line number only when a code is absent) and with that line's receipt, and an exact match MUST be approved
-@e2e exclude covered by tests/Unit/Service/ThreeWayMatchingEngineTest.php::testMatchLineItemsPairsOnProductCodeThenLineNumber and ::testEvaluateMatchAutoApprovesExactMatch (phpunit). The AP entry is posted against the `Payee`, not a `VendorFinancialProfile`; the payee reference on the invoice is not matched here.
+@e2e exclude covered by tests/Unit/Service/ThreeWayMatchingEngineTest.php::testMatchLineItemsPairsOnProductCodeThenLineNumber and ::testEvaluateMatchAutoApprovesExactMatch (phpunit). The engine does not read a vendor or payee reference: the match is per line.
 
 ### Requirement: REQ-SPVP-008 — The system SHALL resolve product and supplier master data via the ADR-019 integration registry with a safe offline fallback
 
