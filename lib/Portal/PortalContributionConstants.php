@@ -548,8 +548,8 @@ trait PortalContributionConstants {
 		'scopeClaim' => self::CLIENT_SCOPE_CLAIM,
 		'label' => 'Payment and invoices',
 		'listable' => false,
-		'fields' => ['paymentTermDays', 'deliveryMethod', 'invoiceEmail'],
-		'detail' => ['fields' => ['paymentTermDays', 'deliveryMethod', 'invoiceEmail']],
+		'fields' => ['paymentTermDays', 'deliveryMethod', 'invoiceEmail', 'address'],
+		'detail' => ['fields' => ['paymentTermDays', 'deliveryMethod', 'invoiceEmail', 'address']],
 		'fieldConfigs' => [
 			'paymentTermDays' => [
 				'label' => 'Payment term',
@@ -560,6 +560,7 @@ trait PortalContributionConstants {
 				'valueLabels' => self::BILLING_COLLECTION['fieldConfigs']['deliveryMethod']['valueLabels'],
 			],
 			'invoiceEmail' => ['label' => 'Invoice email'],
+			'address' => ['label' => 'Address'],
 		],
 	];
 
