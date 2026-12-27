@@ -209,6 +209,8 @@ Per ADR-022 and the `bookkeeping-document-attachment-integration` contract:
 - **WHEN** the user attaches it to a contract
 - **THEN** the contract's `documents` array MUST gain a reference to that file, the file MUST remain in NC Files (bytes are never copied into the register), and opening the attachment MUST route to the NC Files viewer
 
+@e2e exclude covered in part by tests/Unit/Scenario/ContractRepositoryScenariosTest.php::testDocumentsAreFileReferencesAndNeverStoredBytes (phpunit): the Contract documents array holds only a fileId and a path per entry, so the file stays in Nextcloud Files. Attaching a file and opening it in the Files viewer is not driven
+
 #### Scenario: Reviewer confirms no file storage in shillinq
 
 - **GIVEN** the shillinq codebase after this change
@@ -278,6 +280,8 @@ honest empty state ("no linked spend data"), never stub figures.
 - **WHEN** the contract repository is listed
 - **THEN** the lease appears as a contract row, and its detail page MUST deep-link to the lease record rather than re-rendering lease accounting fields
 
+@e2e exclude covered in part by tests/Unit/Scenario/ContractRepositoryScenariosTest.php::testALeaseIsLinkedBySpecializationReference (phpunit): the Contract type list holds lease and an optional specializationReference string links the lease record without copying its fields. The lease row and the deep link on the detail page are not driven
+
 #### Scenario: Lease suite is untouched
 
 - **GIVEN** the shillinq codebase after this change
@@ -311,11 +315,15 @@ Modals/dialogs MUST live in their own files under `src/modals/` /
 - **WHEN** the user types "cleaning" in the repository search box
 - **THEN** the contract MUST appear in the filtered list via OR `_search` (no app-local search endpoint)
 
+@e2e exclude covered in part by tests/Unit/Scenario/ContractRepositoryScenariosTest.php::testTheRepositoryIsSearchableThroughTheRegisterAndFilterable (phpunit): the Contracts index is declared on the Contract schema with search on, so the register's own search answers it, and with filters for type, status, owner, counterparty and cost center and sortable end and renewal decision dates. Typing 'cleaning' and seeing the contract in the list is not driven in a browser
+
 #### Scenario: Expiring-soon filter surfaces contracts in the decision window
 
 - **GIVEN** one contract with `renewalDecisionDate` in 10 days and one with `renewalDecisionDate` in 200 days
 - **WHEN** the "expiring soon" filter is applied
 - **THEN** only the first contract MUST be listed
+
+@e2e exclude covered in part by tests/Unit/Scenario/ContractRepositoryScenariosTest.php::testTheExpiringSoonFilterListsOnlyTheContractInTheDecisionWindow (phpunit): the Expiring soon quick filter keeps active and expiring contracts with a renewalDecisionDate up to 30 days away; applied to a contract 10 days from its decision date and one 200 days away it lists only the first, and it fails when the window is narrowed. The filter is read from the manifest and applied by the test, not by the page
 
 ### Requirement: REQ-CLM-009 — All new UI strings SHALL use ENGLISH source keys with `nl` and `en` catalogs
 
