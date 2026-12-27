@@ -202,6 +202,7 @@ object; when the object lacks the base value the amount SHALL be left off rather
 - WHEN larpinq creates a request through the `shillinq-payment-requests` leaf with `requestType: event-fee` and amount 85.00 for Anna's registration
 - THEN the request is saved as `pending`
 - AND its capture books 85.00 against account 8100
+@e2e exclude partly covered by tests/Unit/Service/ObjectPaymentRequestValidatorTest.php::testAnEventFeeIsAnObjectRequestType (phpunit: `event-fee` is a known object request type and an event-fee request passes the PaymentRequest schema). That the request is saved as pending through the leaf and that its capture books against account 8100 are not asserted.
 
 ### Requirement: A request carries a unique transfer reference (REQ-ORS-002)
 
@@ -212,6 +213,7 @@ The leaf's `create` SHALL accept `paymentReference` and store it on the request.
 - GIVEN a pending request with reference `WC26-0042`
 - WHEN larpinq creates another request with reference `WC26-0042`
 - THEN the leaf refuses it and names the existing request
+@e2e exclude partly covered by tests/Unit/Service/ObjectPaymentRequestValidatorTest.php::testDuplicateOpenReferenceIsRefused (phpunit: a second request with a reference that an open request already holds is refused with the message naming the reference, and a captured request does not block it). That the refusal names the existing request is not asserted.
 
 ### Requirement: A bank line that quotes a reference is matched to the request (REQ-ORS-003)
 
@@ -269,6 +271,7 @@ When the leaf's `create` receives `invoiceRequested: true`, shillinq SHALL issue
 - WHEN larpinq creates her request with `invoiceRequested: true`
 - THEN an issued invoice for 85.00 exists for Sanne
 - AND the request's `invoiceReference` names it
+@e2e exclude covered by tests/Unit/Service/ObjectRequestInvoiceServiceTest.php::testInvoiceStandsBehindTheRequest (phpunit: creating a request for registration reg-42 with an invoice flag issues one ARInvoice of 85.00 for a customer made from the player's e-mail address, and the request's `invoiceReference` is that invoice's id).
 
 ### Requirement: An app reads the requests on its own object as the system (REQ-SOPR-012)
 
