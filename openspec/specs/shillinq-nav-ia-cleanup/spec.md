@@ -92,7 +92,7 @@ e2e specs that navigate to route `Projects` continue to resolve.
 
 
 #### Scenario: Deep link to a removed-from-nav page still resolves
-@e2e covered by tests/e2e/nav-ia-purchasing-active-leaf.spec.ts::a direct visit to the Projects route renders the Projects page (playwright), and tests/vitest/navIaCleanupManifest.spec.js::keeps Projects as a page that lists its objects (vitest: the page stays a routable index page)
+@e2e exclude covered by tests/e2e/nav-ia-purchasing-active-leaf.spec.ts::a direct visit to the Projects route renders the Projects page (playwright), and tests/vitest/navIaCleanupManifest.spec.js::keeps Projects as a page that lists its objects (vitest: the page stays a routable index page)
 
 - **Given** the `Projects` menu leaf has been removed via `removals`
 - **When** a user navigates directly to the `Projects` route (e.g. a saved
@@ -109,7 +109,7 @@ bare path-prefix string matching. For any single active route, at most one nav
 leaf is in the active state.
 
 #### Scenario: A purchase-order detail lights up only its own leaf
-@e2e covered by tests/e2e/nav-ia-purchasing-active-leaf.spec.ts::a purchase order detail lights up Purchase Orders and not Goods Receipts (playwright)
+@e2e exclude covered by tests/e2e/nav-ia-purchasing-active-leaf.spec.ts::a purchase order detail lights up Purchase Orders and not Goods Receipts (playwright)
 
 - **Given** a user opens a purchase order detail (`/inkoop/purchase-orders/:id`)
 - **When** the navigation renders the active state
@@ -117,7 +117,7 @@ leaf is in the active state.
   `GoodsReceipts` leaf is NOT highlighted
 
 #### Scenario: A goods-receipt detail lights up only its own leaf
-@e2e covered by tests/e2e/nav-ia-purchasing-active-leaf.spec.ts::a goods receipt detail lights up Goods Receipts and not Purchase Orders (playwright)
+@e2e exclude covered by tests/e2e/nav-ia-purchasing-active-leaf.spec.ts::a goods receipt detail lights up Goods Receipts and not Purchase Orders (playwright)
 
 - **Given** a user opens a goods receipt detail (`/inkoop/goods-receipts/:id`)
 - **When** the navigation renders the active state
@@ -148,7 +148,7 @@ The change MUST add e2e assertions that: (a) the menu shows "Manual Journals";
 menu leaf is removed.
 
 #### Scenario: e2e verifies the IA corrections
-@e2e covered by tests/e2e/nav-ia-purchasing-active-leaf.spec.ts (the "Manual Journals" label, one active leaf on each Purchasing detail page, and a direct visit to Projects), the specs this scenario asks for
+@e2e exclude covered by tests/e2e/nav-ia-purchasing-active-leaf.spec.ts (the "Manual Journals" label, one active leaf on each Purchasing detail page, and a direct visit to Projects), the specs this scenario asks for
 
 - **Given** the rebuilt shillinq frontend
 - **When** the e2e suite runs
@@ -169,7 +169,7 @@ card-first across the fleet, e.g. `BBVKPICards`); the fix is the renderer's
 wrapper decision.
 
 #### Scenario: Cashflow buffer-status KPI has single card chrome
-@e2e covered by tests/e2e/cashflow-buffer-status-single-card.spec.ts::the buffer-status figure renders as a single bordered card (playwright)
+@e2e exclude covered by tests/e2e/cashflow-buffer-status-single-card.spec.ts::the buffer-status figure renders as a single bordered card (playwright)
 
 - **Given** a user opens the Cashflow Forecast dashboard
   (`/cashflow/dashboard`)
