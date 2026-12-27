@@ -134,6 +134,9 @@ final class RecurringInvoiceGeneratorTest extends TestCase {
 	 * The invoiceDay 31 clamps to the last day of short months and does not stick.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/recurring-invoicing/spec.md#scenario-invoice-day-31-clamps-in-short-months
+	 * @spec openspec/specs/recurring-invoicing/spec.md#scenario-clamped-month-does-not-stick
 	 */
 	public function testNextRunDateClampsAndDoesNotStick(): void {
 		// Last generated Jan 2027 → next monthly run clamps invoiceDay 31 to
@@ -189,6 +192,8 @@ final class RecurringInvoiceGeneratorTest extends TestCase {
 	 * and standard inclusive BTW, and advances nextRunDate one month.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/recurring-invoicing/spec.md#scenario-due-profile-generates-one-ordinary-invoice
 	 */
 	public function testDueProfileGeneratesOrdinaryInvoice(): void {
 		$os = new InMemoryObjectService();
@@ -302,6 +307,8 @@ final class RecurringInvoiceGeneratorTest extends TestCase {
 	 * Scenario "A monthly retainer invoice keeps its line": one retainer line in Dutch for 2026-10.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/recurring-invoicing/spec.md#scenario-a-monthly-retainer-invoice-keeps-its-line
 	 */
 	public function testAMonthlyRetainerInvoiceKeepsItsLine(): void {
 		$payload = RecurringInvoiceGenerator::buildArInvoicePayload(
@@ -356,6 +363,8 @@ final class RecurringInvoiceGeneratorTest extends TestCase {
 	 * Regeneration for the same (profile, period) is a no-op (idempotent).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/recurring-invoicing/spec.md#scenario-double-fired-job-generates-nothing-twice
 	 */
 	public function testRegenerationIsIdempotent(): void {
 		$os = new InMemoryObjectService();
@@ -378,6 +387,9 @@ final class RecurringInvoiceGeneratorTest extends TestCase {
 	 * A cancelled invoice for the period unblocks regeneration.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/recurring-invoicing/spec.md#scenario-cancelled-invoice-allows-regeneration
+	 * @spec openspec/specs/recurring-invoicing/spec.md#scenario-a-regenerated-invoice-after-a-cancellation-gets-its-own-number
 	 */
 	public function testCancelledInvoiceUnblocksRegeneration(): void {
 		$os = new InMemoryObjectService();

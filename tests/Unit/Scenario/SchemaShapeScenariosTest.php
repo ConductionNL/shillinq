@@ -179,6 +179,8 @@ class SchemaShapeScenariosTest extends TestCase
      * Scenario: Product registers no longer present in shillinq.
      *
      * @return void
+     *
+     * @spec openspec/specs/shillinq-product-vendor-to-pipelinq/spec.md#scenario-product-registers-no-longer-present-in-shillinq
      */
     public function testTheMergedRegisterDeclaresNoProductSchemas(): void
     {
@@ -193,6 +195,8 @@ class SchemaShapeScenariosTest extends TestCase
      * Scenario: Uniqueness now keyed by productId.
      *
      * @return void
+     *
+     * @spec openspec/specs/shillinq-product-vendor-to-pipelinq/spec.md#scenario-uniqueness-now-keyed-by-productid
      */
     public function testInventoryStockIsUniquePerProductIdLocationAndAdministration(): void
     {
@@ -502,6 +506,8 @@ class SchemaShapeScenariosTest extends TestCase
      * Scenario: The generic Payment schema carries a marker.
      *
      * @return void
+     *
+     * @spec openspec/specs/semantic-schema-markers/spec.md#scenario-the-generic-payment-schema-carries-a-marker
      */
     public function testTheBasePaymentSchemaCarriesASchemaOrgMarker(): void
     {
@@ -520,6 +526,8 @@ class SchemaShapeScenariosTest extends TestCase
      * Scenario: The IFRS 15 Contract is marked schema:Contract.
      *
      * @return void
+     *
+     * @spec openspec/specs/semantic-schema-markers/spec.md#scenario-the-ifrs-15-contract-is-marked-schema-contract
      */
     public function testTheIfrs15ContractIsMarkedSchemaContractLikeTheClmContract(): void
     {

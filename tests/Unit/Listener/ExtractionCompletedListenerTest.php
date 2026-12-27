@@ -135,6 +135,8 @@ final class ExtractionCompletedListenerTest extends TestCase {
 	 * confidence-scored draft.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/receipt-extraction-consume/spec.md#scenario-supplier-invoice-extraction-becomes-a-confidence-scored-draft
 	 */
 	public function testSupplierInvoiceExtractionCreatesDraft(): void {
 		$saved = [];
@@ -169,6 +171,8 @@ final class ExtractionCompletedListenerTest extends TestCase {
 	 * pending-review draft is created AND requestedBy is notified.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/receipt-extraction-consume/spec.md#scenario-unmatched-documenturi-is-not-dropped
 	 */
 	public function testUnmatchedDocumentUriCreatesDraftAndNotifies(): void {
 		$saved = [];

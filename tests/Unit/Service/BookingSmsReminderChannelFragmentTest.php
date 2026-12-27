@@ -128,6 +128,8 @@ final class BookingSmsReminderChannelFragmentTest extends TestCase {
 	 * REQ-SMS-004: fallback phone number enforces the NL/E.164 pattern.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/notification-booking-sms-reminders/spec.md#scenario-validate-fallback-phone-number
 	 */
 	public function testFallbackPhonePatternAcceptsNlAndE164(): void {
 		$props = $this->fragment()['components']['schemas']['BookingSmsReminderChannel']['properties'];
@@ -164,6 +166,9 @@ final class BookingSmsReminderChannelFragmentTest extends TestCase {
 	 * active or inactive one can be archived, with no way back from archived.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/notification-booking-sms-reminders/spec.md#scenario-disable-sms-channel-temporarily
+	 * @spec openspec/specs/notification-booking-sms-reminders/spec.md#scenario-archive-a-channel
 	 */
 	public function testAChannelCanBeDisabledReenabledAndArchived(): void {
 		$lifecycle = $this->fragment()['components']['schemas']['BookingSmsReminderChannel']['x-openregister-lifecycle'];

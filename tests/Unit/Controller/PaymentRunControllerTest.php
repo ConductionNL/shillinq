@@ -156,6 +156,8 @@ class PaymentRunControllerTest extends TestCase {
 	 * is invoked.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/payment-run-sepa-export/spec.md#scenario-unauthorised-export-is-rejected
 	 */
 	public function testUnauthorisedExportRejected(): void {
 		$export = $this->createMock(PaymentRunExportService::class);
