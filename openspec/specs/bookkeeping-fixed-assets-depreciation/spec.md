@@ -70,6 +70,8 @@ accumulated depreciation) per the same T1 pattern.
   depreciation-expense account, credit accumulated-depreciation
   account) with matching amounts.
 
+@e2e exclude covered by tests/Unit/Scenario/FixedAssetsPostingScenariosTest.php::testEveryDepreciationPostingIsBalancedAndAYearAddsUpToTheAnnualAmount (phpunit)
+
 ### REQ-FA-002: The `FixedAsset` schema SHALL declare a fixed minimum field set
 
 The system SHALL satisfy this requirement: The `FixedAsset` schema SHALL declare a fixed minimum field set.
@@ -305,6 +307,8 @@ no `AssetManagementService`. Calculations are declarative metadata.
   depreciation-expense €5,000 and credit accumulated-depreciation
   €5,000.
 
+@e2e exclude covered by tests/Unit/Scenario/FixedAssetsPostingScenariosTest.php::testEveryDepreciationPostingIsBalancedAndAYearAddsUpToTheAnnualAmount (phpunit)
+
 ### REQ-FA-008: Asset acquisition and retirement SHALL materialise balanced GL postings
 
 Asset acquisition MUST materialise a balanced GL posting:
@@ -423,6 +427,8 @@ first.
 - WHEN the run executes on 2026-10-01
 - THEN the general ledger shows a posted EUR 750 debit on the depreciation expense account and credit on accumulated depreciation for September
 - AND the schedule line for September shows posted
+
+@e2e exclude covered by tests/Unit/Scenario/FixedAssetsPostingScenariosTest.php::testSeptembersDepreciationIsPostedAndItsLineShowsPosted (phpunit)
 
 ### Requirement: A change of method or life recalculates future depreciation (REQ-AMCR-002)
 
