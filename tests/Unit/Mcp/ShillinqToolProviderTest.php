@@ -329,6 +329,8 @@ class ShillinqToolProviderTest extends TestCase {
 			'profileId' => 'p-1',
 			'receiptId' => 'rcp-1',
 			'claimId' => 'clm-1',
+			'billingPeriod' => '2026-10',
+			'outcome' => 'issue',
 		];
 		foreach ($this->provider->getTools() as $tool) {
 			$args = array_intersect_key($values, array_flip($tool['inputSchema']['required']));

@@ -256,6 +256,36 @@ class McpInvoiceTools {
 	}//end generateRecurring()
 
 	/**
+	 * Issue or skip one held period of a recurring-invoice profile (`RecurringInvoiceGenerator::decideHeldPeriod`).
+	 *
+	 * @param array<string, mixed> $args Validated arguments: administrationId, profileId, billingPeriod and outcome (issue or skip).
+	 *
+	 * @return array<string, mixed> `{invoice, profile, billingPeriod}` or a structured refusal.
+	 *
+	 * @spec openspec/changes/bounded-catch-up-holds-older-periods/proposal.md
+	 */
+	public function decideHeldPeriod(array $args): array {
+		try {
+			$profile = null;
+			$refusal = $this->loadRefusal(args: $args, schema: 'RecurringInvoiceProfile', id: (string)$args['profileId'], record: $profile);
+			if ($refusal !== null) {
+				return $refusal;
+			}
+
+			return $this->recurring->decideHeldPeriod(
+				profile: $profile,
+				billingPeriod: (string)$args['billingPeriod'],
+				issue: (string)$args['outcome'] === 'issue'
+			);
+		} catch (RuntimeException $e) {
+			$this->logger->error('Shillinq MCP: held period refused', ['exception' => $e->getMessage()]);
+			return McpResult::error(code: 'conflict', message: 'That period is not held on this recurring-invoice profile');
+		} catch (Throwable $e) {
+			return $this->failed(action: 'decide held period', exception: $e);
+		}
+	}//end decideHeldPeriod()
+
+	/**
 	 * Refuse before anything loads, then load the record and refuse it unless it belongs to the named administration.
 	 *
 	 * @param array<string, mixed>      $args   The validated arguments.

@@ -204,6 +204,7 @@ class ShillinqToolProvider implements IMcpToolProvider {
 			'shillinq.invoice.render_pdf' => $this->invoices->renderPdf(args: $arguments),
 			'shillinq.invoice.send_einvoice' => $this->invoices->sendEInvoice(args: $arguments),
 			'shillinq.recurring_invoice.generate' => $this->invoices->generateRecurring(args: $arguments),
+			'shillinq.recurring_invoice.decide_held_period' => $this->invoices->decideHeldPeriod(args: $arguments),
 			'shillinq.hours.book' => $this->hours->book(args: $arguments),
 			'shillinq.receipt.book' => $this->expenses->bookReceipt(args: $arguments),
 			'shillinq.expense_claim.approve' => $this->expenses->decideClaim(args: $arguments),
