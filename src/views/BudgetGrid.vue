@@ -645,6 +645,6 @@ export default {
 
 .budget-grid__error {
 	margin-top: calc(var(--default-grid-baseline, 4px) * 2);
-	color: var(--color-error, #d40000);
+	color: var(--color-error-text, #d40000);
 }
 </style>

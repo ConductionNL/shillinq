@@ -318,7 +318,7 @@ export default {
 }
 
 .accountant-portal__status-row--overdue {
-	color: var(--color-error, #d40000);
+	color: var(--color-error-text, #d40000);
 	font-weight: bold;
 }
 
@@ -331,6 +331,6 @@ export default {
 
 .accountant-portal__error {
 	margin-top: calc(var(--default-grid-baseline, 4px) * 3);
-	color: var(--color-error, #d40000);
+	color: var(--color-error-text, #d40000);
 }
 </style>

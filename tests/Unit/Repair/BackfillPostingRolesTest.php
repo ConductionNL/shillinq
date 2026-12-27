@@ -100,6 +100,39 @@ final class BackfillPostingRolesTest extends TestCase {
 	}//end testAccountsMatchingASeedGetItsRole()
 
 	/**
+	 * An administration whose bank account was renamed is named in the upgrade log with the role left unmarked.
+	 *
+	 * @return void
+	 */
+	public function testTheUpgradeNamesRolesLeftUnmarked(): void {
+		$store = new InMemoryObjectStore();
+		$store->rows['Account'] = [
+			self::account('b1', 'mkb-9', '1020', 'ING Zakelijk'),
+			self::account('b2', 'mkb-9', '1230', 'BTW-vordering'),
+			self::account('b3', 'mkb-9', '2310', 'Vooruitontvangen bedragen'),
+			self::account('c1', 'mkb-8', '1020', 'ING Zakelijk'),
+		];
+
+		$settings = $this->createMock(RegisterLocation::class);
+		$settings->method('getRegisterSlug')->willReturn('shillinq');
+		$warnings = [];
+		$output   = $this->createMock(IOutput::class);
+		$output->method('warning')->willReturnCallback(
+			static function (string $message) use (&$warnings): void {
+				$warnings[] = $message;
+			}
+		);
+
+		(new BackfillPostingRoles($settings, $this->createMock(LoggerInterface::class), $store->mock($this)))->run($output);
+
+		self::assertCount(1, $warnings, 'only the administration marked in this run is named');
+		self::assertStringContainsString('administration mkb-9', $warnings[0]);
+		self::assertMatchesRegularExpression('/role\(s\) [^;]*\bbank\b/', $warnings[0]);
+		self::assertStringNotContainsString('input-vat', $warnings[0]);
+		self::assertStringNotContainsString('advances', $warnings[0]);
+	}//end testTheUpgradeNamesRolesLeftUnmarked()
+
+	/**
 	 * The seed roles cover every role a chart marks, keyed by number and name.
 	 *
 	 * @return void
