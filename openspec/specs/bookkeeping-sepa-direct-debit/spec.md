@@ -121,8 +121,6 @@ Schema.org annotation: `schema:PaymentMethod` or `schema:FinancialProduct`.
 - **WHEN** a new collection is scheduled
 - **THEN** the system MUST auto-set `sequenceType: RCUR`.
 
-@e2e exclude covered by tests/Unit/Service/Receivables/DirectDebitBatchServiceTest.php::testAMandateUsedByAnEarlierCollectionIsCollectedAsRecurring (phpunit)
-
 #### Scenario: One-off mandate allows only one collection
 <!-- @e2e exclude covered by tests/Unit/Lifecycle/SequenceTypeGuardTest.php::testOneOffSecondCollectionRefused (phpunit) — a one-off mandate with no collection may schedule one and with a succeeded one may not; the guard answers false and emits no error code; the test fails when the one-off rule is removed (mutation-checked) -->
 
