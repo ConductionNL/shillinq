@@ -1,0 +1,131 @@
+<?php
+
+/**
+ * Unit tests for CcmRuleSaveGuard and the CcmRule enabled default.
+ *
+ * @category Test
+ * @package  OCA\Shillinq\Tests\Unit\Lifecycle
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://conduction.nl
+ *
+ * @spec openspec/specs/bookkeeping-ccm-rule-engine/spec.md
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Shillinq\Tests\Unit\Lifecycle;
+
+use OCA\Shillinq\Lifecycle\CcmRuleSaveGuard;
+use OCA\Shillinq\Service\CcmRuleEngine;
+use PHPUnit\Framework\TestCase;
+use Psr\Log\NullLogger;
+
+/**
+ * Covers the scenarios "Rule DSL is validated on registration" and "Custom rules
+ * can be authored by admin users" of bookkeeping-ccm-rule-engine.
+ */
+class CcmRuleSaveGuardTest extends TestCase {
+	// phpcs:disable CustomSniffs.Functions.NamedParameters
+
+	/**
+	 * Build the guard over a real rule engine.
+	 *
+	 * @return CcmRuleSaveGuard The guard.
+	 */
+	private function guard(): CcmRuleSaveGuard {
+		return new CcmRuleSaveGuard(engine: new CcmRuleEngine(logger: new NullLogger()), logger: new NullLogger());
+	}//end guard()
+
+	/**
+	 * Load the CcmRule schema from its register fragment.
+	 *
+	 * @return array<string,mixed> The schema.
+	 */
+	private function schema(): array {
+		$path = dirname(__DIR__, 3) . '/lib/Settings/register.d/bookkeeping-ccm-rule-engine.json';
+		$data = json_decode((string)file_get_contents($path), true, 512, JSON_THROW_ON_ERROR);
+
+		return $data['components']['schemas']['CcmRule'];
+	}//end schema()
+
+	/**
+	 * A rule with an unknown operator is refused.
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownOperatorIsRefused(): void {
+		$this->assertFalse($this->guard()->ruleLogicIsValid(['ruleCode' => 'X-01', 'ruleLogic' => ['no-such-operator' => ['a']]]));
+	}//end testAnUnknownOperatorIsRefused()
+
+	/**
+	 * An unknown operator nested in a compound is refused too.
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownOperatorInsideACompoundIsRefused(): void {
+		$logic = ['all-of' => [['field-equals' => ['a', 1]], ['bogus' => []]]];
+		$this->assertFalse($this->guard()->ruleLogicIsValid(['ruleLogic' => $logic]));
+	}//end testAnUnknownOperatorInsideACompoundIsRefused()
+
+	/**
+	 * A rule with valid logic, and a missing ruleLogic, are handled as the spec says.
+	 *
+	 * @return void
+	 */
+	public function testValidLogicPassesAndMissingLogicIsRefused(): void {
+		$this->assertTrue($this->guard()->ruleLogicIsValid(['ruleLogic' => ['all-of' => [['field-equals' => ['a', 1]]]]]));
+		$this->assertFalse($this->guard()->ruleLogicIsValid(['ruleCode' => 'X-02']));
+	}//end testValidLogicPassesAndMissingLogicIsRefused()
+
+	/**
+	 * The schema runs the guard on every save and starts a new rule disabled.
+	 *
+	 * @return void
+	 */
+	public function testTheSchemaWiresTheGuardAndDefaultsToDisabled(): void {
+		$schema = $this->schema();
+
+		$this->assertSame(
+			['OCA\\Shillinq\\Lifecycle\\CcmRuleSaveGuard::ruleLogicIsValid'],
+			$schema['x-openregister-preconditions']['persist']
+		);
+		$this->assertFalse($schema['properties']['enabled']['default']);
+	}//end testTheSchemaWiresTheGuardAndDefaultsToDisabled()
+
+	/**
+	 * Every shipped seed rule states its own enabled value, so the new default changes none of them.
+	 *
+	 * @return void
+	 */
+	public function testEverySeedRuleSetsEnabledExplicitly(): void {
+		$path = dirname(__DIR__, 3) . '/lib/Settings/register.d/bookkeeping-ccm-rule-engine.json';
+		$data = json_decode((string)file_get_contents($path), true, 512, JSON_THROW_ON_ERROR);
+
+		$seeds = 0;
+		$stack = [$data];
+		while ($stack !== []) {
+			$node = array_pop($stack);
+			foreach ($node as $value) {
+				if (is_array($value) === false) {
+					continue;
+				}
+
+				if (($value['@self']['schema'] ?? null) === 'CcmRule') {
+					$seeds++;
+					$this->assertArrayHasKey('enabled', $value, (string)($value['ruleCode'] ?? 'seed rule'));
+				}
+
+				$stack[] = $value;
+			}
+		}
+
+		$this->assertGreaterThan(0, $seeds);
+	}//end testEverySeedRuleSetsEnabledExplicitly()
+}//end class

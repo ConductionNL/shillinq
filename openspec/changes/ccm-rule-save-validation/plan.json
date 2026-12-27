@@ -1,0 +1,5 @@
+{
+    "change": "ccm-rule-save-validation",
+    "tracking_issue": "ConductionNL/shillinq#4610",
+    "feature_branch": "feature/4610/ccm-rule-save-validation"
+}
