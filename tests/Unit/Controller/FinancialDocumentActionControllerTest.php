@@ -76,7 +76,10 @@ final class FinancialDocumentActionControllerTest extends TestCase {
 
 		$response = $this->controller($actions)->issueInvoice(register: 'dossiq', schema: 'case', objectId: 'c-1', amount: 1.0);
 
-		self::assertSame([403, ['error' => 'This needs the invoice.issue action.']], [$response->getStatus(), $response->getData()]);
+		self::assertSame(
+			[403, ['message' => 'This needs the invoice.issue action.', 'error' => 'financial-document-action-refused']],
+			[$response->getStatus(), $response->getData()]
+		);
 	}//end testAnIssueRefusalAnswersWithItsStatusAndWords()
 
 	public function testAQuoteNeedsTheObject(): void {
@@ -88,6 +91,30 @@ final class FinancialDocumentActionControllerTest extends TestCase {
 		self::assertSame([400, ['error' => 'Name the register, the schema and the object to quote for.']], [$response->getStatus(), $response->getData()]);
 	}//end testAQuoteNeedsTheObject()
 
+	/**
+	 * A refusal answers its words as `message` and its own slug as `error`,
+	 * never another exception's text (REQ-003).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#requirement-req-003-exception-responses-shall-not-leak-raw-exception-text
+	 */
+	public function testARefusalAnswersItsOwnSlug(): void {
+		// phpcs:disable CustomSniffs.Functions.NamedParameters
+		$actions = $this->createMock(FinancialDocumentActions::class);
+		$actions->method('requestPayment')->willThrowException(
+			new FinancialDocumentActionRefusedException(message: 'This invoice is already paid.', status: 409, slug: 'invoice-already-paid')
+		);
+
+		$response = $this->controller($actions, $this->createMock(FinancialDocumentAuthoring::class))->requestPayment(id: 'inv-1');
+
+		self::assertSame(
+			[409, ['message' => 'This invoice is already paid.', 'error' => 'invoice-already-paid']],
+			[$response->getStatus(), $response->getData()]
+		);
+		// phpcs:enable CustomSniffs.Functions.NamedParameters
+	}//end testARefusalAnswersItsOwnSlug()
+
 	public function testARefusalAnswersWithItsStatusAndWords(): void {
 		$actions = $this->createMock(FinancialDocumentActions::class);
 		$actions->method('requestPayment')->willThrowException(new FinancialDocumentActionRefusedException(message: 'This needs the payment.request action.', status: 403));
@@ -95,7 +122,10 @@ final class FinancialDocumentActionControllerTest extends TestCase {
 		$response = $this->controller($actions)->requestPayment(id: 'i-1');
 
 		self::assertSame(403, $response->getStatus());
-		self::assertSame(['error' => 'This needs the payment.request action.'], $response->getData());
+		self::assertSame(
+			['message' => 'This needs the payment.request action.', 'error' => 'financial-document-action-refused'],
+			$response->getData()
+		);
 	}//end testARefusalAnswersWithItsStatusAndWords()
 
 	public function testRequestPaymentAnswersTheRequest(): void {
@@ -122,7 +152,10 @@ final class FinancialDocumentActionControllerTest extends TestCase {
 		$credit = $controller->creditInvoice(id: 'i-1');
 		self::assertSame([201, ['creditNote' => ['id' => 'crn-1']]], [$credit->getStatus(), $credit->getData()]);
 		$payout = $controller->raisePayout(register: 'dossiq', schema: 'case', objectId: 'c-1', amount: 10.0, payeeName: 'X', iban: 'NL91ABNA0417164300');
-		self::assertSame([403, ['error' => 'This needs the payable.raise action.']], [$payout->getStatus(), $payout->getData()]);
+		self::assertSame(
+			[403, ['message' => 'This needs the payable.raise action.', 'error' => 'financial-document-action-refused']],
+			[$payout->getStatus(), $payout->getData()]
+		);
 		self::assertSame(400, $controller->raisePayout(register: '', schema: 'case', objectId: 'c-1')->getStatus());
 	}//end testTheNewActsPassTheObjectAndAnswerTheirRefusal()
 

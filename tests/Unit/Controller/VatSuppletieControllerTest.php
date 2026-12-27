@@ -26,6 +26,7 @@ use OCA\Shillinq\Controller\VatSuppletieController;
 use OCA\Shillinq\Service\AdministrationContextService;
 use OCA\Shillinq\Service\VATReturnService;
 use OCA\Shillinq\Service\VatSuppletieDetectionService;
+use OCA\Shillinq\Service\VatSuppletieRefusedException;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
@@ -159,13 +160,30 @@ final class VatSuppletieControllerTest extends TestCase {
 	public function testADraftReturnIsAConflict(): void {
 		$refusal = 'VATReturn ret-draft is draft; only a filed (submitted or later) return can be checked for drift.';
 		$this->vatReturns->method('findReturn')->willReturn(['id' => 'ret-draft', 'administrationId' => 'adm-1', 'statusCode' => 'draft']);
-		$this->suppletie->method('detect')->willThrowException(new RuntimeException($refusal));
+		$this->suppletie->method('detect')->willThrowException(new VatSuppletieRefusedException(slug: 'vat-return-not-filed', message: $refusal));
 
 		$response = $this->controller()->detectDrift(returnId: 'ret-draft');
 
 		self::assertSame(Http::STATUS_CONFLICT, $response->getStatus());
-		self::assertSame(['error' => $refusal], $response->getData());
+		self::assertSame(['message' => $refusal, 'error' => 'vat-return-not-filed'], $response->getData());
 	}//end testADraftReturnIsAConflict()
+
+	/**
+	 * Any other failure answers 500 without its text (REQ-003).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#requirement-req-003-exception-responses-shall-not-leak-raw-exception-text
+	 */
+	public function testAStorageFailureLeaksNoText(): void {
+		$this->vatReturns->method('findReturn')->willReturn(['id' => 'ret-1', 'administrationId' => 'adm-1', 'statusCode' => 'submitted']);
+		$this->suppletie->method('detect')->willThrowException(new RuntimeException('SQLSTATE[HY000] /var/www/data/oc_openregister_objects'));
+
+		$response = $this->controller()->detectDrift(returnId: 'ret-1');
+
+		self::assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $response->getStatus());
+		self::assertStringNotContainsString('SQLSTATE', (string)json_encode($response->getData()));
+	}//end testAStorageFailureLeaksNoText()
 
 	/**
 	 * A detected correction of the caller's administration is prepared.
@@ -196,7 +214,12 @@ final class VatSuppletieControllerTest extends TestCase {
 			['cor-done', ['id' => 'cor-done', 'administrationId' => 'adm-1']],
 		]);
 		$this->suppletie->expects(self::once())->method('prepare')->with('cor-done')
-			->willThrowException(new RuntimeException('VatCorrection cor-done is not in the detected sub-state (draft, unprepared).'));
+			->willThrowException(
+				new VatSuppletieRefusedException(
+					slug: 'vat-correction-not-detected',
+					message: 'VatCorrection cor-done is not in the detected sub-state (draft, unprepared).'
+				)
+			);
 
 		foreach (['cor-other', 'cor-none'] as $correctionId) {
 			$response = $this->controller()->prepare(correctionId: $correctionId);

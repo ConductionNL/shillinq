@@ -108,7 +108,7 @@ class FinancialDocumentActionController extends Controller {
 				],
 			);
 		} catch (FinancialDocumentActionRefusedException $e) {
-			return new JSONResponse(['error' => $e->getMessage()], $e->getStatus());
+			return new JSONResponse(['message' => $e->getMessage(), 'error' => $e->getSlug()], $e->getStatus());
 		}
 
 		return new JSONResponse(['invoice' => $invoice], Http::STATUS_CREATED);
@@ -128,7 +128,7 @@ class FinancialDocumentActionController extends Controller {
 		try {
 			$request = $this->actions->requestPayment(invoiceId: $id);
 		} catch (FinancialDocumentActionRefusedException $e) {
-			return new JSONResponse(['error' => $e->getMessage()], $e->getStatus());
+			return new JSONResponse(['message' => $e->getMessage(), 'error' => $e->getSlug()], $e->getStatus());
 		}
 
 		return new JSONResponse(['request' => $request], Http::STATUS_CREATED);
@@ -257,7 +257,7 @@ class FinancialDocumentActionController extends Controller {
 		try {
 			return new JSONResponse([$key => $act()], Http::STATUS_CREATED);
 		} catch (FinancialDocumentActionRefusedException $e) {
-			return new JSONResponse(['error' => $e->getMessage()], $e->getStatus());
+			return new JSONResponse(['message' => $e->getMessage(), 'error' => $e->getSlug()], $e->getStatus());
 		}
 	}//end answer()
 }//end class

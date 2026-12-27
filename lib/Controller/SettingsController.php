@@ -24,9 +24,9 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Controller;
 
-use InvalidArgumentException;
 use OCA\Shillinq\Kernel\AppIdentity;
 use OCA\Shillinq\Kernel\Contracts\SettingsServiceInterface;
+use OCA\Shillinq\Kernel\Exception\SettingsRefusedException;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
@@ -106,10 +106,11 @@ class SettingsController extends Controller {
 		$data = $this->request->getParams();
 		try {
 			$config = $this->settingsService->updateSettings($data);
-		} catch (InvalidArgumentException $e) {
+		} catch (SettingsRefusedException $refusal) {
 			// A value the service refuses (the portal return address must be
 			// https) is the caller's to fix, and nothing was stored (REQ-SPPI-010).
-			return new JSONResponse(['success' => false, 'error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
+			// Only the service's own refusals, worded for the caller, reach the response (REQ-003).
+			return new JSONResponse(['success' => false, 'message' => $refusal->getMessage(), 'error' => $refusal->slug], Http::STATUS_BAD_REQUEST);
 		}
 
 		return new JSONResponse(

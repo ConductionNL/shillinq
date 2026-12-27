@@ -41,7 +41,7 @@ export async function takePayment(invoiceId) {
  */
 export function refusalMessage(error, fallback) {
 	const data = error?.response?.data ?? {}
-	return String(data.error || data.message || fallback)
+	return String(data.message || data.error || fallback)
 }
 
 /**

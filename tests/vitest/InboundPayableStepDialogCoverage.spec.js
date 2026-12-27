@@ -278,7 +278,7 @@ describe('InboundPayableStepDialog handlers', () => {
 
 		axios.post.mockRejectedValueOnce(
 			Object.assign(new Error('x'), {
-				response: { data: { error: 'Not allowed' } },
+				response: { data: { message: 'Not allowed', error: 'payout-wrong-state' } },
 			}),
 		)
 		await view.labelled('NcButton', 'Approve').onClick()
@@ -287,6 +287,15 @@ describe('InboundPayableStepDialog handlers', () => {
 			{},
 		)
 		expect([view.vm.error, view.vm.submitting]).toEqual(['Not allowed', false])
+
+		// A fixed-text refusal without a message, such as the 403, still shows.
+		axios.post.mockRejectedValueOnce(
+			Object.assign(new Error('x'), {
+				response: { data: { error: 'Approving a payout needs the payment.administer action.' } },
+			}),
+		)
+		await view.labelled('NcButton', 'Approve').onClick()
+		expect(view.vm.error).toBe('Approving a payout needs the payment.administer action.')
 
 		axios.post.mockRejectedValueOnce(new Error('down'))
 		await view.labelled('NcButton', 'Approve').onClick()

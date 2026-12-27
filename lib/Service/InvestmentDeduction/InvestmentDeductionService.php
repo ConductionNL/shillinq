@@ -28,12 +28,12 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Service\InvestmentDeduction;
 
 use DateTimeImmutable;
-use InvalidArgumentException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Shillinq\Guard\AssetEligibilityCheck;
 use OCA\Shillinq\Guard\InvesteringsaftrekEligibilityGuard;
 use OCA\Shillinq\Guard\KiaSchalenLookup;
+use OCA\Shillinq\Kernel\Exception\InvestmentDeductionRefusedException;
 use OCA\Shillinq\Service\RegisterBinding;
 use OCA\Shillinq\Support\Cents;
 
@@ -128,14 +128,14 @@ class InvestmentDeductionService {
 	 *
 	 * @return array{year: int, totals: array<string, int>, claims: int, kept: int}
 	 *
-	 * @throws InvalidArgumentException When no KIA tiers are loaded for the year.
+	 * @throws InvestmentDeductionRefusedException When no KIA tiers are loaded for the year.
 	 *
 	 * @spec openspec/specs/bookkeeping-investeringsaftrek/spec.md#requirement-a-years-deduction-is-calculated-per-scheme-req-idc-002
 	 */
 	public function calculateYear(string $administrationId, int $year): array {
 		$tiers = $this->tables->kiaTiers(year: $year);
 		if ($tiers === []) {
-			throw new InvalidArgumentException('No KIA tiers are loaded for ' . $year . '.');
+			throw new InvestmentDeductionRefusedException(slug: 'investment-deduction-no-tiers', message: 'No KIA tiers are loaded for ' . $year . '.');
 		}
 
 		foreach ($this->rowsOf(schema: 'FixedAsset', filters: ['administrationId' => $administrationId]) as $fixedAsset) {

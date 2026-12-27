@@ -208,7 +208,7 @@ class ReportScheduleControllerTest extends TestCase {
 		$response = $this->controller(['recipients' => ['user:mallory']], 'anna')->update('sched-1');
 
 		$this->assertSame(Http::STATUS_UNPROCESSABLE_ENTITY, $response->getStatus());
-		$this->assertStringContainsString('user:mallory', $response->getData()['error']);
+		$this->assertStringContainsString('user:mallory', $response->getData()['message']);
 		$this->assertSame(['group:controllers'], $this->stored('sched-1')['recipients']);
 
 	}//end testTheOwnerCannotAddARecipientOutsideTheAdministration()
@@ -294,7 +294,7 @@ class ReportScheduleControllerTest extends TestCase {
 		$response = $this->controller($change, 'anna')->update('sched-1');
 
 		$this->assertSame(Http::STATUS_UNPROCESSABLE_ENTITY, $response->getStatus());
-		$this->assertSame($message, $response->getData()['error']);
+		$this->assertSame($message, $response->getData()['message']);
 		$this->assertSame('monthly', $this->stored('sched-1')['frequency']);
 
 	}//end testAnInvalidChangeIsRefused()
@@ -311,7 +311,8 @@ class ReportScheduleControllerTest extends TestCase {
 		)->create();
 
 		$this->assertSame(Http::STATUS_UNPROCESSABLE_ENTITY, $response->getStatus());
-		$this->assertSame('Unknown report type', $response->getData()['error']);
+		$this->assertSame('Unknown report type', $response->getData()['message']);
+		$this->assertSame('report-schedule-unknown-type', $response->getData()['error']);
 
 	}//end testAnUnknownReportTypeIsRefused()
 
@@ -337,7 +338,7 @@ class ReportScheduleControllerTest extends TestCase {
 		$response = $controller->update('sched-1');
 
 		$this->assertSame(Http::STATUS_UNPROCESSABLE_ENTITY, $response->getStatus());
-		$this->assertSame('Unknown report type', $response->getData()['error']);
+		$this->assertSame('Unknown report type', $response->getData()['message']);
 		$this->assertSame(5, $this->stored('sched-1')['runDay']);
 
 		// Moved to an administration the owner no longer belongs to: not found.
@@ -375,6 +376,28 @@ class ReportScheduleControllerTest extends TestCase {
 		self::assertSame(['error' => 'The schedule could not be saved'], $response->getData());
 
 	}//end testAnUnexpectedWriteFailureIsA500()
+
+	/**
+	 * An InvalidArgumentException that is not the service's refusal is a logged 500 without its text.
+	 *
+	 * @return void
+	 */
+	public function testAForeignInvalidArgumentIsA500WithoutItsText(): void {
+		$request = $this->createMock(IRequest::class);
+		$request->method('getParam')->willReturn(null);
+		$context = $this->createMock(AdministrationContextService::class);
+		$context->method('currentUserId')->willReturn('anna');
+		$service = $this->createMock(ReportScheduleService::class);
+		$service->method('create')->willThrowException(new \InvalidArgumentException('Invalid path /var/www/data/anna'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('error');
+
+		$response = (new ReportScheduleController($request, $context, $service, $logger))->create();
+
+		self::assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $response->getStatus());
+		self::assertSame(['error' => 'The schedule could not be saved'], $response->getData());
+
+	}//end testAForeignInvalidArgumentIsA500WithoutItsText()
 
 	/**
 	 * A schedule lookup that throws is masked as not found on update.

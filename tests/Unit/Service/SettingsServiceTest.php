@@ -1216,7 +1216,7 @@ class SettingsServiceTest extends TestCase {
 		$this->appManager->method('isInstalled')->willReturn(true);
 		$this->appManager->method('isEnabledForUser')->willReturn(true);
 		$templates = $this->createMock(ChartTemplateService::class);
-		$templates->method('seedFromTemplate')->willThrowException(new \InvalidArgumentException('Template not found.'));
+		$templates->method('seedFromTemplate')->willThrowException(new \OCA\Shillinq\Kernel\Exception\ChartTemplateRefusedException(slug: 'chart-template-not-found', message: 'Template not found.'));
 		$this->container->method('get')->willReturn($templates);
 
 		$result = $this->service->seedRgsTemplate(templateVariant: 'office:gone', administrationId: 'adm-plein');

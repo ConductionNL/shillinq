@@ -101,7 +101,8 @@ class LedgerPivotControllerTest extends TestCase {
 		$response = $this->controller(['rows' => 'vatCode', 'columns' => 'quarter', 'from' => '2026-01-01', 'to' => '2026-12-31'])->pivot();
 
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
-		$this->assertStringContainsString('vatCode', $response->getData()['error']);
+		$this->assertStringContainsString('vatCode', $response->getData()['message']);
+		$this->assertSame('pivot-unknown-axis', $response->getData()['error']);
 	}
 
 	/**

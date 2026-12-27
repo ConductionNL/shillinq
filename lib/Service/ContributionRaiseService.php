@@ -40,11 +40,11 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Service;
 
-use InvalidArgumentException;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Shillinq\Kernel\Contracts\ContributionRaiseServiceInterface;
+use OCA\Shillinq\Kernel\Exception\ContributionRefusedException;
 use OCA\Shillinq\Service\Payment\PaymentLinkCreator;
 use OCA\Shillinq\Util\ObjectIdentifier;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -121,7 +121,7 @@ final class ContributionRaiseService implements ContributionRaiseServiceInterfac
 	 * @return array{batchId: string, raised: int, skipped: int, failed: int, results: array<int, array<string, mixed>>} The outcome per recipient.
 	 *
 	 * @throws RuntimeException When the caller lacks the payment.request action (message starts with 403).
-	 * @throws InvalidArgumentException When the call cannot be raised as a whole.
+	 * @throws ContributionRefusedException When the call cannot be raised as a whole.
 	 *
 	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-001)
 	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-002)
@@ -242,11 +242,12 @@ final class ContributionRaiseService implements ContributionRaiseServiceInterfac
 				'customerMasterId' => $customerId,
 				'portalLinked' => $debtor['portalLinked'],
 			];
-		} catch (InvalidArgumentException $e) {
-			return $this->failed(reason: $e->getMessage(), invoiceId: $invoiceId);
+		} catch (ContributionRefusedException $refusal) {
+			// Only the services' own refusals, worded for the caller, reach the result (REQ-003).
+			return $this->failed(reason: $refusal->getMessage(), invoiceId: $invoiceId);
 		} catch (Throwable $e) {
 			$this->logger->error('Shillinq: a school contribution could not be written', ['exception' => $e->getMessage()]);
-			return $this->failed(reason: 'The contribution could not be written: ' . $e->getMessage(), invoiceId: $invoiceId);
+			return $this->failed(reason: 'The contribution could not be written.', invoiceId: $invoiceId);
 		}//end try
 	}//end raiseOne()
 
