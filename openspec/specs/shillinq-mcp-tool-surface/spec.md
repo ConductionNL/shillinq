@@ -28,6 +28,7 @@ Exposure stays default-OFF: a schema without the dialect and an action without
 a catalogue entry produce no tool.
 
 #### Scenario: the derived read surface is unchanged
+@e2e exclude covered by tests/Unit/Settings/McpDerivedToolSurfaceTest.php::testDerivedSurfaceIsReadOnlySearchAndGetPerSchema (phpunit: every exposed schema offers search and get, all scope read and readOnlyHint) and tests/Unit/Mcp/ShillinqToolProviderTest.php::testNoToolIsCrudShapedOrDeletesTheLedger (no provider tool is CRUD-shaped)
 
 - **GIVEN** this change is deployed
 - **WHEN** the MCP tool list is enumerated
@@ -35,6 +36,7 @@ a catalogue entry produce no tool.
 - **AND** no CRUD-shaped duplicate of them exists in `ShillinqToolProvider`
 
 #### Scenario: a CRUD-expressible tool is rejected from the provider
+@e2e exclude covered by tests/Unit/Mcp/ShillinqToolProviderTest.php::testNoToolIsCrudShapedOrDeletesTheLedger (phpunit: no provider tool id has the shillinq.Schema.search|get|create|update|delete shape)
 
 - **GIVEN** a proposed provider tool that merely searches or gets one schema's objects
 - **WHEN** the change is reviewed
@@ -61,18 +63,21 @@ dialect without an explicit spec change that argues against the categorised excl
 rationale in `design.md`.
 
 #### Scenario: the derived surface is 24 read tools and nothing else
+@e2e exclude covered by tests/Unit/Settings/McpDerivedToolSurfaceTest.php::testDerivedSurfaceIsReadOnlySearchAndGetPerSchema (phpunit: 26 tools in all, the 24 of the 12 curated schemas plus the two HelpArticle reads, every one read-only)
 - **GIVEN** OpenRegister's derived-tool engine is deployed
 - **WHEN** the MCP tool list is enumerated
 - **THEN** exactly 24 shillinq tools exist (12 schemas x `search` + `get`)
 - **AND** every one of them is `readOnlyHint: true` and `scope: "read"`
 
 #### Scenario: an unknown search filter fails the import rather than shipping
+@e2e exclude covered by tests/Unit/Settings/McpDerivedToolSurfaceTest.php::testEverySearchFilterIsADeclaredProperty (phpunit: every declared search filter is a property of its schema, so a bad one turns the test red before the import can)
 - **GIVEN** a `search.filters` entry that is not a property of its schema
 - **WHEN** the register is imported
 - **THEN** `McpAnnotationValidator` rejects the schema and the import fails loudly
 - **AND** no partially-valid tool surface is published
 
 #### Scenario: a non-curated schema produces no tools
+@e2e exclude covered by tests/Unit/Settings/McpDerivedToolSurfaceTest.php::testNonCuratedSchemasExposeNoTool (phpunit: GLLine, XBRLMapping and MatchingRule carry no MCP block)
 - **GIVEN** a schema in the OFF list (e.g. `GLLine`, `Employee`, `XBRLMapping`, `MatchingRule`)
 - **WHEN** the MCP tool list is enumerated
 - **THEN** no `shillinq.{that-schema}.{verb}` tool exists
@@ -129,6 +134,7 @@ each tool's declared `scope` (`read`/`create`/`update`/`delete`) and `reach`
 - **AND** without approval nothing reaches Digipoort
 
 #### Scenario: the ledger still cannot be deleted from
+@e2e exclude covered by tests/Unit/Settings/McpDerivedToolSurfaceTest.php::testLedgerHasNoWriteOrDeleteTool and tests/Unit/Mcp/ShillinqToolProviderTest.php::testNoToolIsCrudShapedOrDeletesTheLedger (phpunit: GLTransaction exposes only search and get, and no provider tool targets gl_transaction)
 
 - **WHEN** the MCP tool list is enumerated
 - **THEN** no `shillinq.*` tool with `scope: delete` targets `GLTransaction`
@@ -183,6 +189,7 @@ catalogue entry (or a recorded exclusion rationale) is a spec violation.
 - **AND** the refusal produces an audit record, not a silent skip
 
 #### Scenario: every catalogue write carries both grant axes
+@e2e exclude covered by tests/Unit/Mcp/ShillinqToolProviderTest.php::testEveryToolDeclaresItsGrantAxes (phpunit: every tool declares scope and reach, reads are readOnlyHint true and writes false)
 
 - **WHEN** `ShillinqToolProvider::getTools()` is enumerated
 - **THEN** every non-read tool declares both `scope` and `reach`
