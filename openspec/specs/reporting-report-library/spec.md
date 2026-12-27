@@ -142,14 +142,17 @@ The `ReportingComplianceOverview` page, the landing page of the Reporting & Comp
 #### Scenario: The overview opens from the cluster entry
 - **WHEN** a user clicks the Reporting & Compliance entry in the navigation
 - **THEN** the overview page opens with its report cards
+@e2e exclude the menu entry's route and the page it names are covered by tests/vitest/reportingOverviewNavigation.spec.js::Reporting & Compliance overview navigation opens the overview from the cluster entry (vitest, over the real manifest files); the click and the rendered cards are not driven in a browser
 
 #### Scenario: A report card opens its report
 - **WHEN** a user follows a report card's link on the overview
 - **THEN** that report's own page opens
+@e2e exclude every card's target is a declared page, covered by tests/vitest/reportingOverviewNavigation.spec.js::Reporting & Compliance overview navigation has every report card name a page that exists (vitest); the click itself is not driven in a browser
 
 #### Scenario: The generated reports link opens the generated reports list
 - **WHEN** a user follows "View generated reports" on the overview
 - **THEN** `GeneratedReportsIndex` opens
+@e2e exclude the link markup and the page it names are covered by tests/vitest/reportingOverviewNavigation.spec.js::Reporting & Compliance overview navigation links "View generated reports" to the generated-reports page (vitest); the click itself is not driven in a browser
 
 #### Scenario: A category filter narrows the overview
 - **WHEN** a user chooses one category in the overview's filter
