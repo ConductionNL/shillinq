@@ -26,7 +26,6 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Lifecycle;
 
-use InvalidArgumentException;
 use OCA\Shillinq\Service\CcmRuleEngine;
 use Psr\Log\LoggerInterface;
 
@@ -63,24 +62,26 @@ class CcmRuleSaveGuard {
 	public function ruleLogicIsValid(array $rule): bool {
 		$logic = $rule['ruleLogic'] ?? null;
 		if (is_array($logic) === false) {
-			$this->logger->info('CcmRuleSaveGuard: ruleLogic is missing or not an object — refusing save');
-			return false;
+			return $this->refuse(reason: 'ruleLogic is missing or not an object');
 		}
 
 		try {
 			return $this->engine->validateDsl(dsl: $logic);
-		} catch (InvalidArgumentException $e) {
-			$this->logger->info(
-				'CcmRuleSaveGuard: invalid ruleLogic — refusing save',
-				['ruleCode' => (string)($rule['ruleCode'] ?? ''), 'reason' => $e->getMessage()]
-			);
-			return false;
 		} catch (\Throwable $e) {
-			$this->logger->error(
-				'CcmRuleSaveGuard: validation failed unexpectedly — denying save (fail-closed)',
-				['exception' => $e->getMessage()]
-			);
-			return false;
+			return $this->refuse(reason: $e->getMessage());
 		}
 	}//end ruleLogicIsValid()
+
+	/**
+	 * Log why a save is refused and answer false (fail-closed).
+	 *
+	 * @param string $reason Why the rule was refused.
+	 *
+	 * @return bool Always false.
+	 */
+	private function refuse(string $reason): bool {
+		$this->logger->info('CcmRuleSaveGuard: refusing save', ['reason' => $reason]);
+
+		return false;
+	}//end refuse()
 }//end class

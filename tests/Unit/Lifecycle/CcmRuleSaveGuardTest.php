@@ -108,26 +108,34 @@ class CcmRuleSaveGuardTest extends TestCase {
 	}//end testTheSchemaWiresTheGuardAndDefaultsToDisabled()
 
 	/**
+	 * Every CcmRule seed object in the fragment, found at any depth.
+	 *
+	 * @param mixed $node A node of the decoded fragment.
+	 *
+	 * @return array<int,array<string,mixed>> The seed rules.
+	 */
+	private function seedRules(mixed $node): array {
+		if (is_array($node) === false) {
+			return [];
+		}
+
+		$found = (($node['@self']['schema'] ?? null) === 'CcmRule') ? [$node] : [];
+		foreach ($node as $child) {
+			$found = array_merge($found, $this->seedRules(node: $child));
+		}
+
+		return $found;
+	}//end seedRules()
+
+	/**
 	 * Every shipped seed rule states its own enabled value, so the new default changes none of them.
 	 *
 	 * @return void
 	 */
 	public function testEverySeedRuleSetsEnabledExplicitly(): void {
-		$seeds = [];
-		$stack = [$this->fragment()];
-		while ($stack !== []) {
-			foreach (array_pop($stack) as $value) {
-				if (is_array($value) === true) {
-					$stack[] = $value;
-					$seeds[] = (($value['@self']['schema'] ?? null) === 'CcmRule') ? $value : null;
-				}
-			}
-		}
+		$seeds = $this->seedRules(node: $this->fragment());
 
-		$seeds = array_filter($seeds);
 		$this->assertGreaterThan(0, count($seeds));
-		foreach ($seeds as $seed) {
-			$this->assertArrayHasKey('enabled', $seed, (string)($seed['ruleCode'] ?? 'seed rule'));
-		}
+		$this->assertSame([], array_keys(array_filter($seeds, static fn (array $seed): bool => array_key_exists('enabled', $seed) === false)));
 	}//end testEverySeedRuleSetsEnabledExplicitly()
 }//end class
