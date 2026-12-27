@@ -72,6 +72,8 @@ GIVEN: RetainerPool RETN-2026-01-001 (€3,000, €75/hour) for Gemeente Amsterd
 WHEN: operator logs TimeEntry(hours=20, date=2026-01-10, clientId=Amsterdam)  
 THEN: RetainerDrawdown is created with drawdownAmount=€1,500 (20h × €75/h); pool balance becomes €1,500  
 
+@e2e exclude partly covered: the amount = hours × pool rate check is tests/Unit/Lifecycle/RetainerGuardTest.php::testDrawdownMatchingThePoolRateMayMaterialize and ::testInconsistentDrawdownCannotMaterialize (phpunit); no code creates the drawdown from a time entry for a periodic pool (only prepaid pools draw down automatically, REQ-RETN-015)
+
 ### Requirement: REQ-RETN-003: Drawdown-Balance Aggregation
 
 A drawdown-balance query MUST return the available balance for a given pool
@@ -95,6 +97,8 @@ The query MUST:
 GIVEN: RetainerPool RETN-2026-01-001 (€3,000) with drawdowns totaling €1,800 as of 2026-01-20  
 WHEN: operator queries available-balance(RETN-2026-01-001, 2026-01-20)  
 THEN: system returns €1,200 available  
+
+@e2e exclude partly covered by tests/Unit/Service/RetainerBillingFragmentTest.php::testTheDeclaredBalanceAggregationGivesTheOverageScenario (phpunit): pool amount minus the declared drawdown sum; the declared aggregation has no as-of-date filter and does not add rollover carryover, so the mid-period date cut is not asserted
 
 ### Requirement: REQ-RETN-004: Rollover Policy Enforcement
 
@@ -145,6 +149,8 @@ The system MUST support two overage policies:
 GIVEN: RetainerPool RETN-2026-01-001 (€3,000, €75/hour) with actual drawdown €3,375 (45 hours)  
 WHEN: period closes on 2026-01-31; standard rate for Gemeente = €85/hour  
 THEN: overage-amount = (3375 - 3000) / 75 × 85 = 5 hours × €85 = €425; flagged for billing  
+
+@e2e exclude partly covered by tests/Unit/Service/RetainerBillingFragmentTest.php::testTheDeclaredBalanceAggregationGivesTheOverageScenario (phpunit): the €3,375 drawn on the €3,000 pool and the negative balance; the standard-rate lookup and the €425 overage billing are not asserted
 
 ### Requirement: REQ-RETN-006: Period-End True-Up Trigger and Settlement
 

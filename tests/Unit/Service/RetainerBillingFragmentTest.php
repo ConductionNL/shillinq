@@ -292,5 +292,92 @@ final class RetainerBillingFragmentTest extends TestCase {
 
 	}//end testSeedObjectsAreConsistent()
 
+	/**
+	 * Running the declared drawdownsByPool aggregation over the seeded January
+	 * drawdowns gives the overage scenario's numbers: 45 hours, €3,375 drawn on a
+	 * €3,000 pool, so the balance is -€375 and stays visible as a negative
+	 * (REQ-RETN-003, REQ-RETN-005). A reversed drawdown is left out by the
+	 * declared filter.
+	 *
+	 * @spec openspec/specs/retainer-billing-management/spec.md#scenario-query-available-balance-mid-period
+	 * @spec openspec/specs/retainer-billing-management/spec.md#scenario-time-entries-exceed-pool-overage-billed-at-standard-rate
+	 *
+	 * @return void
+	 */
+	public function testTheDeclaredBalanceAggregationGivesTheOverageScenario(): void {
+		$frag    = $this->fragment();
+		$agg     = $frag['components']['schemas']['RetainerPool']['x-openregister-aggregations']['drawdownsByPool'];
+		$objects = $frag['components']['objects'];
+
+		// A reversed drawdown on the same pool must not count towards the balance.
+		$objects[] = [
+			'@self'          => ['register' => 'shillinq', 'schema' => 'RetainerDrawdown'],
+			'poolId'         => 'RETN-2026-01-001',
+			'status'         => 'reversed',
+			'hoursOrAmount'  => 8.0,
+			'drawdownRate'   => 75.0,
+			'drawdownAmount' => 600.0,
+		];
+
+		$totals = $this->runAggregation(aggregation: $agg, objects: $objects);
+
+		self::assertArrayHasKey('RETN-2026-01-001', $totals);
+		self::assertEqualsWithDelta(3375.0, $totals['RETN-2026-01-001']['drawnAmount'], 0.005);
+		self::assertEqualsWithDelta(45.0, $totals['RETN-2026-01-001']['drawnHours'], 0.005);
+		self::assertSame(3, $totals['RETN-2026-01-001']['drawdownCount']);
+		self::assertEqualsWithDelta(2500.0, $totals['RETN-2026-01-002']['drawnAmount'], 0.005);
+
+		$pool = null;
+		foreach ($objects as $object) {
+			if ($object['@self']['schema'] === 'RetainerPool' && $object['poolId'] === 'RETN-2026-01-001') {
+				$pool = $object;
+			}
+		}
+
+		self::assertNotNull($pool);
+		$balance = ((float)$pool['poolAmount'] - $totals['RETN-2026-01-001']['drawnAmount']);
+		self::assertEqualsWithDelta(-375.0, $balance, 0.005, 'An overdrawn pool shows a negative balance, not zero');
+
+	}//end testTheDeclaredBalanceAggregationGivesTheOverageScenario()
+
+	/**
+	 * Apply a declared aggregation (from, filter, groupBy, sum and count metrics)
+	 * to seed objects, the way the aggregation engine reads it.
+	 *
+	 * @param array<string,mixed>       $aggregation The declared aggregation.
+	 * @param array<int,array<mixed>>   $objects     The seed objects.
+	 *
+	 * @return array<string,array<string,float|int>> Metrics per group key.
+	 */
+	private function runAggregation(array $aggregation, array $objects): array {
+		$totals = [];
+		$group  = $aggregation['groupBy'][0];
+		foreach ($objects as $object) {
+			if ($object['@self']['schema'] !== $aggregation['from']) {
+				continue;
+			}
+
+			foreach ($aggregation['filter'] as $field => $value) {
+				if (($object[$field] ?? null) !== $value) {
+					continue 2;
+				}
+			}
+
+			$key = (string)$object[$group];
+			foreach ($aggregation['metrics'] as $metric) {
+				$alias = $metric['as'];
+				if ($metric['metric'] === 'count') {
+					$totals[$key][$alias] = (($totals[$key][$alias] ?? 0) + 1);
+					continue;
+				}
+
+				$totals[$key][$alias] = (($totals[$key][$alias] ?? 0.0) + (float)$object[$metric['field']]);
+			}
+		}//end foreach
+
+		return $totals;
+
+	}//end runAggregation()
+
 	// phpcs:enable CustomSniffs.Functions.NamedParameters
 }//end class
