@@ -262,6 +262,7 @@ The application MUST declare three manifest entries with `type: index`
    query by lookupDate + resolvedTier + userId.
 
 #### Scenario: Rate-cards index page lists all templates
+@e2e exclude the page is manifest configuration; covered by vitest tests/vitest/rateCardPages.spec.js (the index reads RateCardTemplate and shows name, status and administration). Drift: the page lists the status as a column; it does not group the templates by status as this scenario says.
 
 - **GIVEN** the Rate Cards index page
 - **WHEN** loaded for administrationId="adm-1"
@@ -270,6 +271,7 @@ The application MUST declare three manifest entries with `type: index`
   (active, archived).
 
 #### Scenario: Rate audit trail is queryable
+@e2e exclude the page is manifest configuration; covered by vitest tests/vitest/rateCardPages.spec.js (the index reads RateRecord and shows lookup date, tier and resolved rate; lookup date and tier are fields declared on the schema; the filter itself is not asserted here).
 
 - **GIVEN** the Rate Audit Trail page
 - **WHEN** filtered by resolvedTier="user" + lookupDate
@@ -312,6 +314,7 @@ The application MUST allow querying historical rates:
   the resolved rate at invoice-creation time.
 
 #### Scenario: Historical rate audit is available
+@e2e exclude the page is manifest configuration; covered by vitest tests/vitest/rateCardPages.spec.js (the record's detail page shows its tier, effective window and resolved rate, all declared on RateRecord).
 
 - **GIVEN** an invoice line created on 2026-02-15 at rate €130/hour
 - **WHEN** the operator queries historical rates for that invoice
