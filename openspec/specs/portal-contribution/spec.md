@@ -70,6 +70,7 @@ without portaliq — REQ-SPC-000 is preserved).
 - @e2e exclude backend-only contract method with no shillinq UI surface — covered by PHPUnit (tests/Unit/Portal/PortalContributionProviderTest.php)
 
 #### Scenario: Adding the audience does not change existing manifests
+@e2e exclude covered by tests/Unit/Portal/PortalContributionProviderTest.php::testExistingManifestsAreUnchanged (phpunit: the customer and supplier manifests keep their collections, order and scope claims)
 
 - **WHEN** `getContribution()` is called for the `customer` audience and for the `supplier` audience
 - **THEN** both return the same manifests as before this change (same collections, scopeFields, and scopeClaims)
@@ -154,6 +155,7 @@ MUST stay pure data and the five Wave-1 customer collections MUST be unchanged
 and MUST remain first. `actions` and `notifications` MUST stay `[]`.
 
 #### Scenario: The customer manifest surfaces AR invoices, UUID-scoped
+@e2e exclude covered by tests/Unit/Portal/PortalContributionProviderTest.php::testCustomerManifestArInvoiceAndPaymentRequestWiring (phpunit: salesInvoices is ARInvoice scoped by customerId and customerMasterId, shows invoiceNumber and dunning, and projects none of glTransactionId, matchedBankLineId, writeOff, administrationId)
 
 - GIVEN a server-derived customer subject
 - WHEN `getContribution()` is called
@@ -332,6 +334,7 @@ column and action label MUST be Dutch, and no two pages of one audience MAY shar
 The app SHALL verify a portal assertion only with portaliq's dedicated `jwt_signing_secret`, read decrypted through `IAppConfig`. It SHALL NOT fall back to the Nextcloud instance `secret` or any other key. When portaliq's secret is empty or shorter than 16 characters, every assertion SHALL be refused.
 
 #### Scenario: Portaliq's secret is missing
+@e2e exclude covered by tests/Unit/Portal/PortalAssertionVerifierTest.php::testNoFallbackToTheInstanceSecret (phpunit: an empty or short portaliq secret refuses an assertion signed with the instance secret, and the verifier is built the way the container builds it)
 - GIVEN portaliq has no dedicated signing secret
 - WHEN a request arrives with an assertion signed with the Nextcloud instance secret
 - THEN the app refuses it as if it carried no assertion
