@@ -530,14 +530,7 @@ class InvoiceSendingService implements InvoiceSendingServiceInterface {
 			$sending['lastError'] = '';
 		}
 
-		$invoice['sending'] = $sending;
-		if ($outcome['status'] !== self::STATUS_FAILED && $this->ublFile !== null) {
-			$ublRef = $this->ublFile->store(invoice: $invoice);
-			if ($ublRef !== '') {
-				$invoice['ublRef'] = $ublRef;
-			}
-		}
-
+		$invoice = $this->withUblRef(invoice: ['sending' => $sending] + $invoice, outcome: $outcome);
 		try {
 			$this->objectService
 				->setRegister($this->register())
@@ -553,6 +546,29 @@ class InvoiceSendingService implements InvoiceSendingServiceInterface {
 
 		return $sending;
 	}//end record()
+
+	/**
+	 * The invoice with its UBL file stored and named in `ublRef`, after a send that did not fail.
+	 *
+	 * @param array<string, mixed>                                          $invoice The ARInvoice.
+	 * @param array{status: string, sending: array<string, mixed>, error: string} $outcome The outcome.
+	 *
+	 * @return array<string, mixed> The invoice, with `ublRef` when a file was stored.
+	 *
+	 * @spec openspec/changes/sales-invoice-ubl-file/specs/portal-contribution/spec.md#requirement-a-sent-sales-invoice-carries-its-ubl-file
+	 */
+	private function withUblRef(array $invoice, array $outcome): array {
+		if ($outcome['status'] === self::STATUS_FAILED || $this->ublFile === null) {
+			return $invoice;
+		}
+
+		$ublRef = $this->ublFile->store(invoice: $invoice);
+		if ($ublRef !== '') {
+			$invoice['ublRef'] = $ublRef;
+		}
+
+		return $invoice;
+	}//end withUblRef()
 
 	/**
 	 * A send by post or none: nothing is mailed, the method is recorded.

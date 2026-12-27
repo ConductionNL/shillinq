@@ -127,14 +127,35 @@ final class InvoiceUblFile {
 			return $existing;
 		}
 
-		$invoiceId = (string) ($invoice['id'] ?? '');
-		if ($invoiceId === '' || $this->container === null || $this->isSent(invoice: $invoice) === false) {
+		if ($this->canWrite(invoice: $invoice) === false) {
 			return '';
 		}
 
+		return $this->write(invoice: $invoice);
+	}//end store()
+
+	/**
+	 * Whether a file can be written for this invoice: it has an id, it is sent, and OpenRegister is there.
+	 *
+	 * @param array<string, mixed> $invoice The ARInvoice.
+	 *
+	 * @return bool
+	 */
+	private function canWrite(array $invoice): bool {
+		return (string) ($invoice['id'] ?? '') !== '' && $this->container !== null && $this->isSent(invoice: $invoice) === true;
+	}//end canWrite()
+
+	/**
+	 * Write and share the UBL file on the invoice, and answer its file id; '' when it could not be stored.
+	 *
+	 * @param array<string, mixed> $invoice The sent ARInvoice.
+	 *
+	 * @return string The file id.
+	 */
+	private function write(array $invoice): string {
 		try {
 			$file = $this->container->get(self::FILE_SERVICE)->addFile(
-				objectEntity: $invoiceId,
+				objectEntity: (string) $invoice['id'],
 				fileName: $this->fileNameOf(invoice: $invoice),
 				content: $this->xmlOf(invoice: $invoice),
 				share: true
@@ -148,5 +169,5 @@ final class InvoiceUblFile {
 			);
 			return '';
 		}
-	}//end store()
+	}//end write()
 }//end class
