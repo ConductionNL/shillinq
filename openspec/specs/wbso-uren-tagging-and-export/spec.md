@@ -52,6 +52,8 @@ schema.
   both project fields present), **AND** the FKs MUST resolve via
   OR's relation engine.
 
+@e2e exclude partly covered by tests/Unit/Scenario/WbsoTaggingAndTotalsScenariosTest.php::testATimeEntryCarriesBothWbsoReferencesAndTheyAreOptional (phpunit), which pins both references on the schema; that they resolve through the relation engine is not asserted
+
 ### REQ-WBSO-002: The `WBSOTag` schema SHALL declare the official WBSO project codes
 
 The system SHALL satisfy this requirement: The `WBSOTag` schema SHALL declare the official WBSO project codes.
@@ -116,6 +118,8 @@ Schema.org annotation: `schema:DefinedTerm`.
   `eligible: false` flag, and MUST be excluded from subsidy-hours
   totals.
 
+@e2e exclude the exclusion from subsidy totals is covered by tests/Unit/Scenario/WbsoTaggingAndTotalsScenariosTest.php::testEligibleAndIneligibleHoursAreSummedOnTheActivityCodeFlag (phpunit); the `eligible: false` flag on export detail rows is not built yet (T4)
+
 ### REQ-WBSO-004: `TimeEntry` SHALL extend with WBSO tag lifecycle and auto-tagging precondition
 
 `TimeEntry` MUST add the following fields:
@@ -148,6 +152,8 @@ ELSE
 - **THEN** the entry MUST auto-inherit both tags; `tagSource` MUST be
   `auto`; entry state MUST become `tagged`.
 
+@e2e exclude covered by tests/Unit/Scenario/WbsoTaggingAndTotalsScenariosTest.php::testAutoTaggingCopiesBothCodesFromTheProjectAndMarksTheEntryAuto (phpunit); the entry records `tagSource: auto` and `wbsoTaggedAt`, there is no `tagged` state value (open drift)
+
 #### Scenario: Incomplete project metadata blocks auto-tagging
 
 - **GIVEN** a `Project` with `wbsoTagId: <SO>` but `activityCodeId: null`
@@ -155,6 +161,8 @@ ELSE
 - **THEN** the entry MUST enter `untagged` state; a warning MUST be
   surfaced in the UI ("Missing activity code; manual assignment
   required"); the operator MUST select an activity code to proceed.
+
+@e2e exclude covered by tests/Unit/Scenario/WbsoTaggingAndTotalsScenariosTest.php::testAnIncompleteProjectLeavesTheEntryUntaggedWithAWarning (phpunit); the warning text is declared in the register and `tagSource` becomes `untagged`; blocking the operator until a code is chosen is not enforced (open drift)
 
 ### REQ-WBSO-005: The `WBSOExportLog` schema SHALL track all export operations and their RVO validation status
 
@@ -195,6 +203,8 @@ Schema.org annotation: `schema:DigitalDocument`.
 - **THEN** `totalHours` MUST equal the sum of eligible entries'
   durations; `totalHoursIneligible` MUST equal the sum of B-code
   entries' durations.
+
+@e2e exclude the two sums are declared and covered by tests/Unit/Scenario/WbsoTaggingAndTotalsScenariosTest.php::testEligibleAndIneligibleHoursAreSummedOnTheActivityCodeFlag and ::testTheExportLogStoresBothTotalsAndTakesCsvPdfAndXml (phpunit); writing them onto the export record is T4 (file materialisation is deferred)
 
 ### REQ-WBSO-006: Export workflow SHALL enforce RVO validation on `generated → validated` transition
 
