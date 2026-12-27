@@ -322,6 +322,8 @@ T2 lands MUST succeed in T1.
 - **THEN** the save MUST succeed; OR MUST NOT attempt to
   resolve the reference.
 
+@e2e exclude covered by tests/Unit/Scenario/GeneralLedgerSchemaScenariosTest.php::testASubLedgerReferenceThatResolvesToNothingIsAccepted (phpunit)
+
 ### REQ-GL-009: Posted lines and headers SHALL be immutable; corrections happen through reversing + new postings
 
 The system SHALL satisfy this requirement: Posted lines and headers SHALL be immutable; corrections happen through reversing + new postings.
@@ -363,6 +365,8 @@ current date, addressing market demand for asset repair reconciliation.
   `subLedgerType: "ar"`, `subLedgerRef: <repair-id>`
 - **THEN** the posting MUST succeed; **AND** the repair module MAY
   query GL lines by `subLedgerRef` for reconciliation reporting.
+
+@e2e exclude proven in part by tests/Unit/Scenario/GeneralLedgerSchemaScenariosTest.php::testAnAssetRepairPostsOnItsCompletionDateWithAReceivableLink (phpunit): a line with the receivable sub-ledger type and a repair reference, and a transaction with its own posting date, both validate against the schema; the posting itself and querying lines by subLedgerRef are not asserted by any test
 
 ### Requirement: A balanced transaction posts from the general ledger page (REQ-LPP-001)
 

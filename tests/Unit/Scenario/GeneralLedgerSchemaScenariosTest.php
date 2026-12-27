@@ -96,4 +96,43 @@ final class GeneralLedgerSchemaScenariosTest extends TestCase {
 
 		$this->assertNotContains(needle: 'periodId', haystack: RegisterSchema::schema(slug: 'GLLine')['required']);
 	}//end testDraftLinesAcceptAnyPeriodIdOrNone()
+
+	/**
+	 * Scenario: AP sub-ledger reference is accepted in T1.
+	 *
+	 * @return void
+	 */
+	public function testASubLedgerReferenceThatResolvesToNothingIsAccepted(): void {
+		$this->assertSame(
+			expected: [],
+			actual: RegisterSchema::errors(slug: 'GLLine', object: $this->line(['subLedgerType' => 'ap', 'subLedgerRef' => 'INV-2026-0001']))
+		);
+
+		$reference = RegisterSchema::schema(slug: 'GLLine')['properties']['subLedgerRef'];
+		$this->assertSame(expected: 'string', actual: $reference['type']);
+		$this->assertArrayNotHasKey(key: '$ref', array: $reference);
+	}//end testASubLedgerReferenceThatResolvesToNothingIsAccepted()
+
+	/**
+	 * Scenario: Asset repair GL link is recorded.
+	 *
+	 * @return void
+	 */
+	public function testAnAssetRepairPostsOnItsCompletionDateWithAReceivableLink(): void {
+		$this->assertSame(
+			expected: [],
+			actual: RegisterSchema::errors(slug: 'GLLine', object: $this->line(['subLedgerType' => 'ar', 'subLedgerRef' => 'repair-2026-0042']))
+		);
+
+		$transaction = [
+			'transactionNumber' => 'GL-2026-0042',
+			'postingDate'       => '2026-02-15',
+			'periodId'          => '2026-02',
+			'currency'          => 'EUR',
+			'description'       => 'Asset repair completed',
+			'state'             => 'draft',
+			'administrationId'  => '11111111-1111-4111-8111-111111111111',
+		];
+		$this->assertSame(expected: [], actual: RegisterSchema::errors(slug: 'GLTransaction', object: $transaction));
+	}//end testAnAssetRepairPostsOnItsCompletionDateWithAReceivableLink()
 }//end class
