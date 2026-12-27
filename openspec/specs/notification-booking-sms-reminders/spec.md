@@ -296,6 +296,8 @@ unreachable,
 `retryCount` setting, and logs failure. Operator sees error status in
 dispatch history; channel remains active for future sends.
 
+@e2e exclude a provider-error rule of the reminder job with no screen of its own; proven by tests/Unit/Service/Sms/SmsReminderRunnerTest.php (testAProviderThatThrowsFailsEachReminderAndTheRunGoesOn, testAFailedReminderIsTriedAgainAndRecordedSent, testAFailedReminderWithNoRetriesLeftIsNotTriedAgain) (phpunit)
+
 ### Requirement: REQ-SMS-019: SMS cost logging for billing integration
 
 The system SHALL satisfy this requirement: SMS cost logging for billing integration.
