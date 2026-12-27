@@ -217,7 +217,8 @@ export default {
 				}
 			} catch (error) {
 				this.error =
-					error?.response?.data?.error
+					error?.response?.data?.message
+					|| error?.response?.data?.error
 					|| t('shillinq', 'The action could not be completed.')
 			} finally {
 				this.submitting = false
