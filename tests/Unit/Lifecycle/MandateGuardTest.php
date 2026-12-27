@@ -62,6 +62,30 @@ class MandateGuardTest extends TestCase {
 	}//end testCoreConsumerActivates()
 
 	/**
+	 * The registered CORE mandate of the scenario activates, and the guard leaves the supplied
+	 * mandate reference as it was: it reads the object and never writes one (REQ-SDD-001).
+	 *
+	 * @return void
+	 */
+	public function testTheRegisteredCoreMandateActivatesWithItsOwnReference(): void {
+		$object = [
+			'scheme' => 'CORE',
+			'type' => 'recurring',
+			'debtorIban' => 'NL91ABNA0417164300',
+			'debtorAccountType' => 'consumer',
+			'signedAt' => '2026-05-10',
+			'signedBy' => 'J. de Vries',
+			'mandateReference' => 'MAND-2026-0042',
+		];
+		$before = $object;
+
+		// phpcs:ignore CustomSniffs.Functions.NamedParameters
+		self::assertTrue($this->guard->canActivate(mandateId: 'm1', object: $object));
+		self::assertSame($before, $object);
+		self::assertSame('MAND-2026-0042', $object['mandateReference']);
+	}//end testTheRegisteredCoreMandateActivatesWithItsOwnReference()
+
+	/**
 	 * B2B + consumer is a scheme mismatch and cannot activate (REQ-SDD-001).
 	 *
 	 * @return void
