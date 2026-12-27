@@ -28,6 +28,8 @@ remain visible behind the modal so the bookkeeper never loses their place.
 - **Then** the wizard emits `close`, the modal disappears
 - **And** the Financial overview is shown unchanged
 
+@e2e exclude covered by tests/vitest/BankStatementWizardModal.spec.js::BankStatementWizard leaving closing after an import still refreshes the widgets; before one it only closes (vitest: closing before an import emits `close` and refreshes nothing, so the dashboard behind the modal is untouched).
+
 ### Requirement: REQ-BSW-002 — Step 1: file format selection
 
 The wizard SHALL open with a format picker offering **CAMT.053 XML**, **MT940**
@@ -132,8 +134,7 @@ payables and receivables widgets so they reload.
 - **Then** the payables and receivables widgets are refreshed via
   `cn:widget:refresh`
 
-@e2e exclude Net-new wizard UI in this change; the summary + navigation flow is
-covered by the vitest spec until the deep-e2e slice lands.
+@e2e exclude covered by tests/vitest/BankStatementWizardModal.spec.js::BankStatementWizard leaving review sets the breadcrumb, refreshes both widgets, closes and opens reconciliation and closing after an import still refreshes the widgets; before one it only closes (vitest: both `cn:widget:refresh` events, for the debtors and the creditors widget, are emitted after an import).
 
 ### Requirement: REQ-BSW-006 — IBAN → account memory
 
