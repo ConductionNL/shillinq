@@ -208,8 +208,6 @@ unbalanced postings differing by €0.01 MUST fail.
 - **WHEN** the operator transitions to `posted`
 - **THEN** the transition MUST succeed.
 
-@e2e exclude proven in part by tests/Unit/Lifecycle/BalanceGuardTest.php::testBalancedTwoLineTransactionReturnsTrue (phpunit): the guard reads a balanced debit and credit pair as balanced; no test runs the post transition itself, which also goes through the rule-compliance guard
-
 #### Scenario: An unbalanced 2-line transaction is rejected
 
 - **GIVEN** a draft transaction with lines summing to debit `100`,
@@ -218,16 +216,12 @@ unbalanced postings differing by €0.01 MUST fail.
 - **THEN** the transition MUST fail with a "transaction is not
   balanced" error.
 
-@e2e exclude proven in part by tests/Unit/Lifecycle/BalanceGuardTest.php::testUnbalancedTransactionReturnsFalse and ::testExceptionCausesFailClosed (phpunit): a debit of 100 against a credit of 99.99 is refused, and a failed lookup refuses as well; the "transaction is not balanced" message is not asserted by any test
-
 #### Scenario: A balanced N-line transaction posts
 
 - **GIVEN** a draft transaction with N ≥ 3 lines whose `side=debit`
   amounts sum equal to the `side=credit` amounts sum
 - **WHEN** the operator transitions to `posted`
 - **THEN** the transition MUST succeed.
-
-@e2e exclude proven in part by tests/Unit/Lifecycle/BalanceGuardTest.php::testFloatRoundingHandledByIntegerCents and ::testBalancedObjectEntityLinesReturnTrue (phpunit): two debit lines against one credit line balance at the cent, and entity rows read the same as arrays; no test runs the post transition itself
 
 #### Scenario: Posting against a blocked account fails
 
