@@ -82,7 +82,8 @@ class ProposeRgsCodesAction implements LifecycleActionInterface {
 	 */
 	public function execute(LifecycleActionContext $context): array {
 		$objectData = $context->objectData;
-		$result = $this->mapper->suggestMappings(administrationId: RgsMappingGuard::administrationId(administration: $objectData));
+		$self = (array)($objectData['@self'] ?? []);
+		$result = $this->mapper->suggestMappings(administrationId: (string)($objectData['id'] ?? $objectData['uuid'] ?? $self['id'] ?? ''));
 		if ($result['success'] !== true) {
 			throw new RuntimeException('REQ-BBV-001: the ledger accounts could not be read: '.($result['message'] ?? ''));
 		}

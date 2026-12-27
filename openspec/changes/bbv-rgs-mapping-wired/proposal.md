@@ -20,7 +20,7 @@ no way to move an administration into BBV mode with its accounts mapped.
   administration. The bookkeeper's approval sets `rgsDecentraalCode` with a normal save.
 - `Account` gains `rgsDecentraalCode`, `proposedRgsDecentraalCode` and `rgsProposalConfidence`.
 - `RgsAccountMapper` reports the unmapped accounts it found no candidate for, under `unmatched`.
-- The register version goes to 0.7.9; `Administration` to 0.4.1 and `Account` to 0.5.1.
+- The register version goes to 0.7.9 (`000-register-declaration`); `Administration` to 0.4.1 and `Account` to 0.5.1, in the last fragment that declares each (`seller-postal-address`, `zz-reporting-cash-flow-statement`), which is where the register loader takes the version from.
 
 No controller and no background job: the move is a declared transition (ADR-031).
 

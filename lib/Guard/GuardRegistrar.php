@@ -66,31 +66,7 @@ final class GuardRegistrar {
 		$this->bindXbrlInstanceValidationGuard(context: $context);
 		$this->bindXbrlDeliveryGuard(context: $context);
 		$this->bindXbrlFilingReferenceGuard(context: $context);
-		$this->bindRgsMappingGuard(context: $context);
 	}//end register()
-
-	/**
-	 * Bind the `OCA\Shillinq\Guard\RgsMappingGuard::requireEveryAccountMapped` lifecycle guard tag.
-	 *
-	 * @param IRegistrationContext $context The registration context
-	 *
-	 * @return void
-	 *
-	 * @spec exclude Structural composition root, no functional requirement.
-	 */
-	private function bindRgsMappingGuard(IRegistrationContext $context): void {
-		$context->registerService(
-			RgsMappingGuard::TAG,
-			static function ($c): RegisterRequiresGuardAdapter {
-				return new RegisterRequiresGuardAdapter(
-					guard: $c->get(RgsMappingGuard::class),
-					method: 'requireEveryAccountMapped',
-					denyMessage: RgsMappingGuard::DENY_MESSAGE,
-					logger: $c->get(LoggerInterface::class),
-				);
-			}
-		);
-	}//end bindRgsMappingGuard()
 
 	/**
 	 * Bind the `OCA\Shillinq\Guard\Iv3XmlValidationGuard::requireValidXml` lifecycle guard tag.

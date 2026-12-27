@@ -4,12 +4,11 @@
     "spdx-copyright": "2026 Conduction B.V.",
     "change": "bbv-rgs-mapping-wired",
     "adr": "ADR-037 modular register fragment",
-    "description": "The move of an administration into BBV mode (REQ-BBV-001). Administration gains bbvCompliance and the self-transition enterBbv on its status lifecycle: its requires guard RgsMappingGuard::requireEveryAccountMapped refuses the move while a ledger account has neither an RGS-decentraal code nor a code RgsAccountMapper can propose, and its action ProposeRgsCodesAction writes the proposed code and its confidence onto every unmapped account and sets bbvCompliance. Account gains rgsDecentraalCode, proposedRgsDecentraalCode and rgsProposalConfidence; the bookkeeper's approval sets rgsDecentraalCode with a normal save."
+    "description": "The move of an administration into BBV mode (REQ-BBV-001). Administration gains bbvCompliance and the self-transition enterBbv on its status lifecycle: its requires guard RgsMappingGuard::requireEveryAccountMapped refuses the move while a ledger account has neither an RGS-decentraal code nor a code RgsAccountMapper can propose, and its action ProposeRgsCodesAction writes the proposed code and its confidence onto every unmapped account and sets bbvCompliance. Account gains rgsDecentraalCode, proposedRgsDecentraalCode and rgsProposalConfidence; the bookkeeper's approval sets rgsDecentraalCode with a normal save. The schema versions are bumped where the loader takes them from, the last fragment declaring each schema: Administration 0.4.1 in seller-postal-address, Account 0.5.1 in zz-reporting-cash-flow-statement; the register goes to 0.7.9 in 000-register-declaration."
   },
   "components": {
     "schemas": {
       "Administration": {
-        "version": "0.4.1",
         "properties": {
           "bbvCompliance": {
             "type": "boolean",
@@ -40,7 +39,6 @@
         }
       },
       "Account": {
-        "version": "0.5.1",
         "properties": {
           "rgsDecentraalCode": {
             "type": "string",
