@@ -966,6 +966,9 @@ return \OCA\Shillinq\Middleware\Support\ApiPathAliases::withVersionedAliases(\OC
             // pay receiver above. Static URL, before the SPA catch-all (ADR-016).
             ['name' => 'portalContributionDecline#decline', 'url' => '/api/portal/contributions/decline', 'verb' => 'POST'],
             ['name' => 'portalSubscriptionCancel#cancel', 'url' => '/api/portal/subscriptions/cancel', 'verb' => 'POST'],
+            // Supplier portal (portal-supplier-po-acknowledgement): receives portaliq's forward of the
+            // `acknowledge` action on the supplier manifest. The X-Portal-Subject assertion is the authentication.
+            ['name' => 'portalPurchaseOrderAcknowledge#acknowledge', 'url' => '/api/portal/purchase-orders/acknowledge', 'verb' => 'POST'],
             // Sales-cancellation REQ-SCX-004: portaliq forwards the withdraw action (a signed-in
             // customer's assertion, or a guest's signed link).
             ['name' => 'portalWithdrawal#withdraw', 'url' => '/api/portal/withdrawals', 'verb' => 'POST'],

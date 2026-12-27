@@ -13004,6 +13004,8 @@ OC.L10N.register(
         "My subscriptions": "Mijn abonnementen",
         "Next invoice": "Volgende factuur",
         "Cancel subscription": "Abonnement opzeggen",
+        "Acknowledge order": "Order bevestigen",
+        "Acknowledged by supplier": "Bevestigd door leverancier",
         "Withdraw from the contract here": "Herroep de overeenkomst hier",
         "Invoices on the overview": "Facturen op het overzicht",
         "Assignments and invoices": "Opdrachten en facturen",

@@ -1115,7 +1115,7 @@ trait PortalContributionConstants {
 	];
 
 	/**
-	 * The read-only supplier (AP-side) manifest; supplierManifest() documents the scoping.
+	 * The supplier (AP-side) manifest: read-only collections plus the acknowledge action on issued orders; supplierManifest() documents the scoping.
 	 *
 	 * @var array<string, mixed>
 	 */
@@ -1130,6 +1130,7 @@ trait PortalContributionConstants {
 				'scopeClaim' => 'supplierId',
 				'label' => 'Purchase orders',
 				'listable' => true,
+				'rowAction' => 'acknowledge-order',
 			],
 			[
 				'id' => 'supplierInvoices',
@@ -1141,7 +1142,23 @@ trait PortalContributionConstants {
 				'listable' => true,
 			],
 		],
-		'actions' => [],
+		'actions' => [
+			// The acknowledge action (portal-supplier-po-acknowledgement): portaliq forwards the
+			// proven row id as orderId, only for an issued order that carries no acknowledgement yet.
+			[
+				'id' => 'acknowledge-order',
+				'label' => 'Acknowledge order',
+				'type' => 'endpoint-forward',
+				'endpoint' => '/apps/shillinq/api/portal/purchase-orders/acknowledge',
+				'method' => 'POST',
+				'minTrust' => 'low',
+				'rowField' => 'orderId',
+				'rowWhen' => [
+					'field' => 'statusCode',
+					'in' => ['sent'],
+				],
+			],
+		],
 		'notifications' => [],
 	];
 

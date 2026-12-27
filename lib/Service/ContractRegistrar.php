@@ -202,6 +202,7 @@ use OCA\Shillinq\Kernel\Contracts\PipelinqContactAdapterInterface;
 use OCA\Shillinq\Kernel\Contracts\PortalPaymentSessionServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\ProductCatalogServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\ProgrammabegrotingServiceInterface;
+use OCA\Shillinq\Kernel\Contracts\PurchaseOrderAcknowledgementServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\PurchaseOrderServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\QuickDraftInvoiceServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\ReceiptCostLayerBackfillInterface;
@@ -558,6 +559,7 @@ final class ContractRegistrar {
 		PortalPaymentSessionServiceInterface::class => PortalPaymentSessionService::class,
 		ProductCatalogServiceInterface::class => ProductCatalogService::class,
 		ProgrammabegrotingServiceInterface::class => ProgrammabegrotingService::class,
+		PurchaseOrderAcknowledgementServiceInterface::class => PurchaseOrderAcknowledgementService::class,
 		PurchaseOrderServiceInterface::class => PurchaseOrderService::class,
 		QuickDraftInvoiceServiceInterface::class => QuickDraftInvoiceService::class,
 		ReceiptCostLayerBackfillInterface::class => ReceiptCostLayerBackfill::class,

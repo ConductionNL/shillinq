@@ -1,0 +1,51 @@
+{
+	"x-shillinq-note": "A supplier acknowledges an issued purchase order on the portal (portal-supplier-po-acknowledgement). The order stays in state `sent`: acknowledging is a self-transition that stamps the order, so receiving, invoicing and cancelling an order work as before. PurchaseOrder version 0.3.0.",
+	"components": {
+		"schemas": {
+			"PurchaseOrder": {
+				"version": "0.3.0",
+				"properties": {
+					"acknowledgedAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true,
+						"description": "When the supplier acknowledged the order on the portal. Empty until they do; stamped once by the acknowledge transition.",
+						"example": null,
+						"title": "Acknowledged at"
+					},
+					"acknowledgedBySupplierId": {
+						"type": "string",
+						"nullable": true,
+						"description": "The supplier subject that acknowledged the order, taken from the verified portal assertion and never from the request body.",
+						"example": null,
+						"title": "Acknowledged by supplier"
+					}
+				},
+				"x-openregister-lifecycle": {
+					"transitions": {
+						"acknowledge": {
+							"from": "sent",
+							"to": "sent",
+							"label": "Acknowledge",
+							"description": "The supplier confirms receipt of an issued order. Refused when it already carries acknowledgedAt.",
+							"inputs": [
+								{
+									"field": "acknowledgedBySupplierId",
+									"required": true
+								}
+							],
+							"requires": "OCA\\Shillinq\\Lifecycle\\PurchaseOrderAcknowledgementGuard",
+							"actions": [
+								{
+									"trigger": "x-openregister-lifecycle-action",
+									"action": "OCA\\Shillinq\\Lifecycle\\Action\\RecordAcknowledgementAction",
+									"description": "Stamp acknowledgedAt and acknowledgedBySupplierId (RecordAcknowledgementAction)."
+								}
+							]
+						}
+					}
+				}
+			}
+		}
+	}
+}
