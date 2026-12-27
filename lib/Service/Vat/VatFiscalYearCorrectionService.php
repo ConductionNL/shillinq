@@ -33,10 +33,10 @@ namespace OCA\Shillinq\Service\Vat;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Service\VatSuppletieDetectionService;
+use OCA\Shillinq\Service\VatSuppletieRefusedException;
 use OCA\Shillinq\Support\RegisterSlug;
 use OCA\Shillinq\Util\ObjectIdentifier;
 use OCP\IAppConfig;
-use RuntimeException;
 
 /**
  * Check a broken fiscal year's VAT returns for corrections and total them.
@@ -86,7 +86,7 @@ class VatFiscalYearCorrectionService {
 	 *
 	 * @return array{fiscalYearId:string,fiscalYear:string,returns:list<array{returnId:string,returnNumber:string,drift:bool,correctionId:string|null,correctionTotal:float}>,total:float,thresholdExceeded:bool}
 	 *
-	 * @throws RuntimeException When the administration's fiscal year is the calendar year, or the year has no dates.
+	 * @throws VatSuppletieRefusedException When the administration's fiscal year is the calendar year, or the year has no dates.
 	 *
 	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-4.1
 	 */
@@ -96,12 +96,15 @@ class VatFiscalYearCorrectionService {
 		$start            = substr((string)($fiscalYear['startDate'] ?? ''), 0, 10);
 		$end              = substr((string)($fiscalYear['endDate'] ?? ''), 0, 10);
 		if ($start === '' || $end === '') {
-			throw new RuntimeException('The fiscal year has no start or end date.');
+			throw new VatSuppletieRefusedException(slug: 'vat-fiscal-year-without-dates', message: 'The fiscal year has no start or end date.');
 		}
 
 		$administration = $this->findOne(schema: 'Administration', id: $administrationId);
 		if (($administration['nonCalendarFiscalYear'] ?? false) !== true) {
-			throw new RuntimeException('The fiscal year of this administration is the calendar year; check its returns one by one.');
+			throw new VatSuppletieRefusedException(
+				slug: 'vat-fiscal-year-is-calendar-year',
+				message: 'The fiscal year of this administration is the calendar year; check its returns one by one.'
+			);
 		}
 
 		$label   = self::label(start: $start, end: $end);
