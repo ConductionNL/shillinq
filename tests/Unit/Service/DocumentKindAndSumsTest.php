@@ -67,7 +67,7 @@ class DocumentKindAndSumsTest extends TestCase {
 	 */
 	#[DataProvider('kinds')]
 	public function testKindOf(string $schema, array $document, string $expected): void {
-		$this->assertSame($expected, (new FinancialDocumentRows())->kindOf($schema, $document));
+		$this->assertSame(expected: $expected, actual: (new FinancialDocumentRows())->kindOf($schema, $document));
 	}//end testKindOf()
 
 	/**
@@ -77,15 +77,15 @@ class DocumentKindAndSumsTest extends TestCase {
 	 */
 	public function testAttributionsSumTheirContributionCents(): void {
 		$flux = new FluxService(
-			$this->createMock(IAppConfig::class),
-			$this->createMock(LoggerInterface::class),
-			$this->createMock(ObjectServiceInterface::class)
+			appConfig: $this->createMock(originalClassName: IAppConfig::class),
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			objectService: $this->createMock(originalClassName: ObjectServiceInterface::class)
 		);
 
-		$this->assertSame(0, $flux->sumAttributionsCents([]));
+		$this->assertSame(expected: 0, actual: $flux->sumAttributionsCents([]));
 		$this->assertSame(
-			1100,
-			$flux->sumAttributionsCents([['contributionCents' => 1000], ['contributionCents' => '250'], ['contributionCents' => -150], ['other' => 5]])
+			expected: 1100,
+			actual: $flux->sumAttributionsCents([['contributionCents' => 1000], ['contributionCents' => '250'], ['contributionCents' => -150], ['other' => 5]])
 		);
 	}//end testAttributionsSumTheirContributionCents()
 
@@ -95,12 +95,12 @@ class DocumentKindAndSumsTest extends TestCase {
 	 * @return void
 	 */
 	public function testCentsOfTurnsEurosIntoCents(): void {
-		$records = new BillableInvoiceRecords($this->createMock(VATCalculationService::class));
+		$records = new BillableInvoiceRecords(vat: $this->createMock(originalClassName: VATCalculationService::class));
 
-		$this->assertSame(12100, $records->centsOf(['totalInclVat' => 121.0], 'totalInclVat'));
-		$this->assertSame(1999, $records->centsOf(['totalInclVat' => '19.99'], 'totalInclVat'));
-		$this->assertSame(-500, $records->centsOf(['totalInclVat' => -5], 'totalInclVat'));
-		$this->assertSame(0, $records->centsOf([], 'totalInclVat'));
+		$this->assertSame(expected: 12100, actual: $records->centsOf(['totalInclVat' => 121.0], 'totalInclVat'));
+		$this->assertSame(expected: 1999, actual: $records->centsOf(['totalInclVat' => '19.99'], 'totalInclVat'));
+		$this->assertSame(expected: -500, actual: $records->centsOf(['totalInclVat' => -5], 'totalInclVat'));
+		$this->assertSame(expected: 0, actual: $records->centsOf([], 'totalInclVat'));
 	}//end testCentsOfTurnsEurosIntoCents()
 
 	/**
@@ -112,7 +112,7 @@ class DocumentKindAndSumsTest extends TestCase {
 		$given = new LeaseEventRequest(leaseContractId: 'l-1', administrationId: 'adm', triggerDescription: 'Index change', approver: 'bob');
 		$none  = new LeaseEventRequest(leaseContractId: 'l-1', administrationId: 'adm', triggerDescription: '', approver: 'bob');
 
-		$this->assertSame('Index change', $given->triggerOr('Lease modification'));
-		$this->assertSame('Lease modification', $none->triggerOr('Lease modification'));
+		$this->assertSame(expected: 'Index change', actual: $given->triggerOr('Lease modification'));
+		$this->assertSame(expected: 'Lease modification', actual: $none->triggerOr('Lease modification'));
 	}//end testTheTriggerDescriptionOverridesTheDefault()
 }//end class
