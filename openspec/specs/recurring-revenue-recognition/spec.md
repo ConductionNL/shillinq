@@ -93,6 +93,7 @@ RBAC consistent with the other shillinq bookkeeping registers.
 @e2e exclude covered by tests/Unit/Scenario/SchemaAcceptanceScenariosTest.php::testAnActiveOrderWithoutTermEndOrContractPasses (phpunit)
 
 #### Scenario: contractId is a reference, not a relation requiring a Contract object
+@e2e exclude schema validation with no screen to drive; covered by phpunit tests/Unit/Register/SalesOrderRecognitionSchemaTest.php::testContractIdIsAReferenceNotARelation (validated against the merged register; mutation checked).
 
 - **WHEN** a `SalesOrder` is saved with `contractId` = `"CONTRACT-2026-0001"` where no
   `Contract` object with that id exists in any register
@@ -128,6 +129,7 @@ non-null `recognitionDate`. A line with null `termStart`/`termEnd` SHALL be eval
 the parent order's term.
 
 #### Scenario: A recurring annual line inherits the order term
+@e2e exclude schema validation with no screen to drive; covered by phpunit tests/Unit/Register/SalesOrderRecognitionSchemaTest.php::testARecurringAnnualLineInheritsTheOrderTerm (validated against the merged register; mutation checked).
 
 - **WHEN** a `SalesOrderLine` is saved with `nature` = `RECURRING`, `frequentie` = `JAARLIJKS`,
   `recognitionMethod` = `OVER_TIME`, `amount` = 12000, and `termStart`/`termEnd` both null
@@ -135,6 +137,7 @@ the parent order's term.
   `[termStart, termEnd]`
 
 #### Scenario: A one-off point-in-time line requires a recognitionDate
+@e2e exclude schema validation with no screen to drive; covered by phpunit tests/Unit/Register/SalesOrderRecognitionSchemaTest.php::testAOneOffPointInTimeLineIsNotRecurring (validated against the merged register; mutation checked).
 
 - **WHEN** a `SalesOrderLine` is saved with `nature` = `ONE_OFF`, `recognitionMethod` =
   `POINT_IN_TIME`, `amount` = 5000, and `recognitionDate` set
