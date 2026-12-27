@@ -24,11 +24,11 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Service;
 
-use InvalidArgumentException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Shillinq\Kernel\AppIdentity;
+use OCA\Shillinq\Kernel\Exception\ChartTemplateRefusedException;
 use OCA\Shillinq\Kernel\Exception\SettingsRefusedException;
 use OCA\Shillinq\Service\Cbcr\OecdXsdFolders;
 use OCA\Shillinq\Kernel\Contracts\SettingsServiceInterface;
@@ -681,7 +681,7 @@ class SettingsService implements SettingsServiceInterface {
 	private function seedOfficeTemplate(string $templateId, string $administrationId): array {
 		try {
 			$report = $this->chartTemplates()->seedFromTemplate(templateId: $templateId, administrationId: $administrationId);
-		} catch (InvalidArgumentException $e) {
+		} catch (ChartTemplateRefusedException $e) {
 			return ['success' => false, 'message' => $e->getMessage()];
 		} catch (\Throwable $e) {
 			$this->logger->error('Shillinq: office template seeding failed', ['exception' => $e, 'template' => $templateId]);
