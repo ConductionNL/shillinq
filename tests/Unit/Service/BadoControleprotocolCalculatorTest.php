@@ -261,6 +261,19 @@ final class BadoControleprotocolCalculatorTest extends TestCase {
 	}//end testAggregateFindingsMaterieelIsAdverseVerdict()
 
 	/**
+	 * REQ-006 scenario "Finding classification and aggregation": EUR 120M base, 1% and 3% ceilings of EUR 1.2M and EUR 3.6M.
+	 *
+	 * @return void
+	 */
+	public function testFindingClassificationAndAggregationScenarioNumbers(): void {
+		$first = ['topic' => 'Sociaal Domein', 'status' => 'agreed', 'amount' => 1400000.0, 'lawfulness' => 'exception', 'faithfulness' => 'faithful'];
+		$second = ['topic' => 'Sociaal Domein', 'status' => 'agreed', 'amount' => 3900000.0, 'lawfulness' => 'compliant', 'faithfulness' => 'misstated'];
+
+		self::assertSame('te-corrigeren', $this->calc->classifySeverity($first, $this->defaultRow, 120000000.0));
+		self::assertSame('materieel', $this->calc->classifySeverity($second, $this->defaultRow, 120000000.0));
+	}//end testFindingClassificationAndAggregationScenarioNumbers()
+
+	/**
 	 * REQ-007: no materieel findings → goedkeurend.
 	 *
 	 * @return void

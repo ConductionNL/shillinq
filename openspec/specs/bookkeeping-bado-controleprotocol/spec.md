@@ -152,14 +152,14 @@ WHEN the auditor records an AuditFinding:
   - getrouwheid: Faithful (amount correctly recorded)
   - severity: Calculated as te-corrigeren (1 axis exception, amount < qualification ceiling)
 WHEN the auditor records a second AuditFinding:
-  - transaction: besteding van €2.8M (subsidie uitbetaald)
+  - transaction: besteding van €5.2M (subsidie uitbetaald)
   - rechtmatigheid: Compliant
-  - getrouwheid: Exception (amount misstated by €0.3M, missing supporting docs)
-  - severity: Calculated as materieel (getrouwheid exception, amount > qualification ceiling)
+  - getrouwheid: Exception (amount misstated by €3.9M, missing supporting docs)
+  - severity: Calculated as materieel (getrouwheid exception, amount >= qualification ceiling of €3.6M)
 WHEN the system aggregates findings for Sociaal Domein
-THEN total rechtmatigheid exceptions = €1.4M (below 1.2M approval ceiling, acceptable)
-THEN total getrouwheid exceptions = €0.3M (below 1.2M approval ceiling, acceptable)
-THEN overall verdict for Sociaal Domein: acceptable with notation
+THEN total rechtmatigheid exceptions = €1.4M (above the €1.2M approval ceiling, below the €3.6M qualification ceiling: te corrigeren)
+THEN total getrouwheid exceptions = €3.9M (above the €3.6M qualification ceiling)
+THEN overall verdict for Sociaal Domein: adverse (one materieel finding)
 ```
 
 ### REQ-007: Opinion derivation
