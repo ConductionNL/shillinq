@@ -303,14 +303,20 @@ opening and closing time.
 - **WHEN** a customer opens the booking widget for a 45 minute haircut with Sanne on Wednesday 2 December 2026
 - **THEN** the last slot offered starts at 11:45 and no afternoon slot is offered
 
+@e2e exclude covered by tests/Unit/Service/SlotServiceAvailabilityRulesTest.php::testAStaffMemberWorksMorningsOnlyOnWednesday (phpunit)
+
 #### Scenario: A lunch break is not offered
 
 - **GIVEN** a break for Sanne every day from 12:00 to 12:30
 - **WHEN** a customer opens the booking widget for a 30 minute service with Sanne on Thursday 3 December 2026
 - **THEN** no slot between 12:00 and 12:30 is offered
 
+@e2e exclude covered by tests/Unit/Service/SlotServiceAvailabilityRulesTest.php::testALunchBreakIsNotOffered (phpunit)
+
 #### Scenario: The minimum notice keeps today's next hour free
 
 - **GIVEN** a booking constraint of two hours minimum notice on Sanne's services
 - **WHEN** a customer opens the widget at 10:10 on Friday 4 December 2026
 - **THEN** the first slot offered that day starts at 12:30 or later
+
+@e2e exclude covered by tests/Unit/Service/SlotServiceAvailabilityRulesTest.php::testTheMinimumNoticeKeepsTheNextHoursFree (phpunit)
