@@ -38,6 +38,7 @@ use ReflectionMethod;
  */
 #[CoversClass(PaymentRevenueAccountsController::class)]
 #[UsesClass(PaymentRevenueAccountResolver::class)]
+#[UsesClass(\OCA\Shillinq\Kernel\Exception\SettingsRefusedException::class)]
 final class PaymentRevenueAccountsControllerTest extends TestCase {
 	/**
 	 * The app-config value as stored.
@@ -119,7 +120,8 @@ final class PaymentRevenueAccountsControllerTest extends TestCase {
 
 		self::assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
 		self::assertFalse($response->getData()['success']);
-		self::assertStringContainsString('"deposit"', $response->getData()['error']);
+		self::assertStringContainsString('"deposit"', $response->getData()['message']);
+		self::assertSame('settings-account-malformed', $response->getData()['error']);
 		self::assertSame('{"leges":"8300"}', $this->stored);
 	}//end testUpdateRefusesANonAccount()
 

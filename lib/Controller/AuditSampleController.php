@@ -129,7 +129,8 @@ class AuditSampleController extends Controller {
 		try {
 			$sample = $this->sampling->draw(protocolId: $protocolId, request: $draw);
 		} catch (DomainException $e) {
-			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_UNPROCESSABLE_ENTITY);
+			// DomainException is the app's own refusal, worded for the caller; the slug is fixed (REQ-003).
+			return new JSONResponse(['message' => $e->getMessage(), 'error' => 'audit-sample-refused'], Http::STATUS_UNPROCESSABLE_ENTITY);
 		} catch (Throwable $e) {
 			$this->logger->error('AuditSampleController: draw failed', ['protocolId' => $protocolId, 'exception' => $e->getMessage()]);
 			return new JSONResponse(['error' => 'The sample could not be drawn.'], Http::STATUS_INTERNAL_SERVER_ERROR);

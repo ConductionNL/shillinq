@@ -52,6 +52,7 @@ use OCA\Shillinq\Support\RegisterSlug;
 #[UsesClass(CbcrEnteredFiguresService::class)]
 #[UsesClass(ObjectIdentifier::class)]
 #[UsesClass(RegisterSlug::class)]
+#[UsesClass(\OCA\Shillinq\Kernel\Exception\CbcrFiguresRefusedException::class)]
 final class CbcrEnteredFiguresControllerTest extends TestCase {
 
 	/**
@@ -190,7 +191,8 @@ final class CbcrEnteredFiguresControllerTest extends TestCase {
 	public function testARefusalSaysWhyAndStoresNothing(): void {
 		$books = $this->controller(self::gmbhFigures())->enter('ge-productie');
 		self::assertSame(Http::STATUS_UNPROCESSABLE_ENTITY, $books->getStatus());
-		self::assertSame('Voorbeeld Productie B.V. keeps its books in Shillinq; read its figures from the books instead.', $books->getData()['error']);
+		self::assertSame('Voorbeeld Productie B.V. keeps its books in Shillinq; read its figures from the books instead.', $books->getData()['message']);
+		self::assertSame('cbcr-entity-keeps-books', $books->getData()['error']);
 
 		$noYear = $this->controller(['fiscalYear' => 'twenty'] + self::gmbhFigures())->enter('ge-gmbh');
 		self::assertSame(Http::STATUS_BAD_REQUEST, $noYear->getStatus());
@@ -198,7 +200,7 @@ final class CbcrEnteredFiguresControllerTest extends TestCase {
 
 		$bad = $this->controller(['numberOfEmployees' => '12.5'] + self::gmbhFigures())->enter('ge-gmbh');
 		self::assertSame(Http::STATUS_UNPROCESSABLE_ENTITY, $bad->getStatus());
-		self::assertSame('The number of employees is a whole number of at least zero.', $bad->getData()['error']);
+		self::assertSame('The number of employees is a whole number of at least zero.', $bad->getData()['message']);
 		self::assertSame([], $this->rows());
 	}//end testARefusalSaysWhyAndStoresNothing()
 
@@ -238,7 +240,7 @@ final class CbcrEnteredFiguresControllerTest extends TestCase {
 
 		$unknown = $this->controller(['fiscalYear' => 2026, 'figures' => "turnover;5"])->import('ge-gmbh');
 		self::assertSame(Http::STATUS_UNPROCESSABLE_ENTITY, $unknown->getStatus());
-		self::assertSame('Line 1 names no known figure: turnover.', $unknown->getData()['error']);
+		self::assertSame('Line 1 names no known figure: turnover.', $unknown->getData()['message']);
 
 		self::assertSame(Http::STATUS_NOT_FOUND, $this->controller(['fiscalYear' => 2026, 'figures' => "turnover;5"])->import('ge-other')->getStatus());
 		self::assertSame([], $this->rows());

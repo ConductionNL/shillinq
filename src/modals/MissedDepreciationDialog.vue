@@ -82,6 +82,7 @@ import { emit } from '@nextcloud/event-bus'
 import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import { NcButton } from '@nextcloud/vue'
+import { refusalText } from '../utils/refusalText.js'
 
 export default {
 	name: 'MissedDepreciationDialog',
@@ -177,13 +178,7 @@ export default {
 		 * @spec openspec/specs/bookkeeping-fixed-assets-depreciation/spec.md
 		 */
 		reason(error, fallback) {
-			return (
-				(error
-					&& error.response
-					&& error.response.data
-					&& error.response.data.error)
-				|| fallback
-			)
+			return refusalText(error, fallback)
 		},
 
 		/**

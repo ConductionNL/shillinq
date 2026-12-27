@@ -242,6 +242,7 @@ final class FailingDebtorObjectServiceStub extends InMemoryObjectServiceStub {
  */
 #[CoversClass(ContributionDebtorResolver::class)]
 #[UsesClass(ObjectIdentifier::class)]
+#[UsesClass(\OCA\Shillinq\Kernel\Exception\ContributionRefusedException::class)]
 final class ContributionDebtorResolverTest extends TestCase {
 	/**
 	 * Claim events the dispatcher received.
@@ -596,7 +597,8 @@ final class ContributionDebtorResolverTest extends TestCase {
 		$store = new FailingDebtorObjectServiceStub(data: [], findAllRendersEntities: true);
 		$store->saveWithoutId = true;
 
-		$this->expectException(InvalidArgumentException::class);
+		// An internal failure, not a refusal: the caller gets the generic answer.
+		$this->expectException(\RuntimeException::class);
 		$this->expectExceptionMessage('The customer was saved but OpenRegister answered without an id.');
 
 		$this->failingResolver(store: $store)->resolve(['name' => 'Ouder', 'email' => 'ouder@example.nl'], 'adm-school-1');

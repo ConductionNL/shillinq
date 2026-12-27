@@ -55,6 +55,7 @@ use RuntimeException;
  * @uses   \OCA\Shillinq\Service\DisputeFiling
  * @uses   \OCA\Shillinq\Service\ServerWriteAuthority
  * @uses   \OCA\Shillinq\Service\PurchaseOrder\LogCreditNoteRequestAdapter
+ * @uses   \OCA\Shillinq\Kernel\Exception\MatchResolutionRefusedException
  */
 final class ExceptionResolutionFailurePathsTest extends TestCase {
 

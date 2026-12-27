@@ -50,6 +50,7 @@ use Psr\Container\ContainerInterface;
  * @uses   \OCA\Shillinq\Service\Lifecycle\ObjectTransitionRunner
  * @uses   \OCA\Shillinq\Util\ObjectIdentifier
  * @uses   \OCA\Shillinq\Support\Cents
+ * @uses   \OCA\Shillinq\Kernel\Exception\DepreciationRefusedException
  */
 class DepreciationScheduleEdgesTest extends TestCase {
 

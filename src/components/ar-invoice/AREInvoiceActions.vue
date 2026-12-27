@@ -88,6 +88,7 @@ import { showSuccess } from '@nextcloud/dialogs'
 import { generateUrl } from '@nextcloud/router'
 import { NcButton } from '@nextcloud/vue'
 import DeliveryStatusChip from '../DeliveryStatusChip.vue'
+import { refusalText } from '../../utils/refusalText.js'
 import {
 	canSendEInvoice,
 	canSendInvoice,
@@ -222,8 +223,7 @@ export default {
 				}
 			} catch (e) {
 				this.mailError =
-					e?.response?.data?.error
-					|| this.t('shillinq', 'The invoice could not be sent.')
+					refusalText(e, this.t('shillinq', 'The invoice could not be sent.'))
 			} finally {
 				this.mailing = false
 			}
