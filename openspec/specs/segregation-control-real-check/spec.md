@@ -33,7 +33,7 @@ whether another account shares its IBAN.
 - **WHEN** `evaluateRule()`'s `match` statement is inspected
 - **THEN** the `'segregation'` arm MUST call a real evaluation method, not a literal `true`
 
-@e2e exclude: backend-only lifecycle-guard business logic with no dedicated UI surface to drive; covered by PHPUnit unit tests exercising the real evaluation method plus a source-inspection assertion.
+@e2e exclude: backend-only lifecycle-guard business logic with no dedicated UI surface to drive; covered by PHPUnit unit tests exercising the real evaluation method plus a source-inspection assertion. Proven by tests/Unit/Lifecycle/ComplianceValidatorTest.php::testTheSegregationArmCallsARealEvaluationMethodAndIsNotALiteralTrue (phpunit)
 
 ### Requirement: REQ-SCR-002: The segregation check MUST report an honest pass, fail, or indeterminate result — never a fabricated pass
 

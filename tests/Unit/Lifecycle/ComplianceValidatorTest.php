@@ -728,6 +728,7 @@ class ComplianceValidatorTest extends TestCase {
 	 * rule fails → the control MUST report indeterminate (fail-closed, false), NOT
 	 * a fabricated pass.
 	 *
+	 * @spec openspec/specs/segregation-control-real-check/spec.md#scenario-missing-data-or-a-lookup-failure-is-indeterminate-not-a-pass
 	 * @return void
 	 */
 	public function testSegregationRuleIndeterminateOnLookupFailureDoesNotPass(): void {
@@ -759,6 +760,7 @@ class ComplianceValidatorTest extends TestCase {
 	 * NO-DATA PATH: missing IBAN on the account under evaluation → segregation
 	 * check cannot run → indeterminate, fail-closed (false), not a pass.
 	 *
+	 * @spec openspec/specs/segregation-control-real-check/spec.md#scenario-missing-data-or-a-lookup-failure-is-indeterminate-not-a-pass
 	 * @return void
 	 */
 	public function testSegregationRuleIndeterminateOnMissingIbanDoesNotPass(): void {
@@ -964,4 +966,28 @@ class ComplianceValidatorTest extends TestCase {
 		$this->assertTrue(condition: $cited, message: 'the segregation failure is cited');
 
 	}//end testMultiCriteriaCheckFailsOnSegregationOnly()
+
+	/**
+	 * The segregation arm of evaluateRule() calls a real evaluation method and is
+	 * not a literal true (source inspection of the shipped validator).
+	 *
+	 * @spec openspec/specs/segregation-control-real-check/spec.md#scenario-the-segregation-arm-no-longer-hardcodes-true
+	 *
+	 * @return void
+	 */
+	public function testTheSegregationArmCallsARealEvaluationMethodAndIsNotALiteralTrue(): void {
+		$source = file_get_contents(filename: __DIR__.'/../../../lib/Lifecycle/ComplianceValidator.php');
+		$this->assertIsString(actual: $source);
+		$this->assertSame(
+			expected: 1,
+			actual: preg_match(pattern: "/'segregation'\\s*=>\\s*\\\$this->evaluateSegregation\\(/", subject: $source),
+			message: 'the segregation arm calls evaluateSegregation()'
+		);
+		$this->assertSame(
+			expected: 0,
+			actual: preg_match(pattern: "/'segregation'\\s*=>\\s*true\\b/", subject: $source),
+			message: 'the segregation arm is not a literal true'
+		);
+
+	}//end testTheSegregationArmCallsARealEvaluationMethodAndIsNotALiteralTrue()
 }//end class
