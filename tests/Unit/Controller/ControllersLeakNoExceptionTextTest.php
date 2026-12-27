@@ -45,7 +45,6 @@ final class ControllersLeakNoExceptionTextTest extends TestCase {
 		'CbcrController:$error',
 		'RelationController:$exception',
 		'ThreeWayMatchExceptionController:$exception',
-		'VatSuppletieFilingController:$e',
 	];
 
 	/**

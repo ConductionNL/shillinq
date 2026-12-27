@@ -213,6 +213,8 @@ final class VatSuppletieFilingControllerTest extends TestCase {
 
 		self::assertSame(Http::STATUS_CONFLICT, $response->getStatus());
 		self::assertSame('/apps/shillinq/api/vat-corrections/corr-q2/supplementary-return', $response->getData()['download']);
+		self::assertSame('vat-suppletie-filing-unavailable', $response->getData()['error']);
+		self::assertNotSame('', $response->getData()['message']);
 	}//end testWithoutAConnectionFileAnswersTheDownload()
 
 	/**

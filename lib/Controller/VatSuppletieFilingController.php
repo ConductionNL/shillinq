@@ -141,7 +141,12 @@ class VatSuppletieFilingController extends Controller {
 			$filed = $this->filing->file(correction: $correction);
 		} catch (SuppletieFilingUnavailableException $e) {
 			return new JSONResponse(
-				['error' => $e->getMessage(), 'download' => '/apps/shillinq/api/vat-corrections/' . $correctionId . '/supplementary-return'],
+				[
+					// The app's own refusal, worded for the caller, with a fixed slug (REQ-003).
+					'message' => $e->getMessage(),
+					'error' => 'vat-suppletie-filing-unavailable',
+					'download' => '/apps/shillinq/api/vat-corrections/' . $correctionId . '/supplementary-return',
+				],
 				Http::STATUS_CONFLICT
 			);
 		} catch (VatSuppletieRefusedException $refusal) {
