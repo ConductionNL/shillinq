@@ -305,7 +305,7 @@ export default {
 }
 
 .vp-detail__error {
-	color: var(--color-error);
+	color: var(--color-error-text);
 }
 
 .vp-detail__summary {

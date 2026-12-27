@@ -155,7 +155,7 @@ export default {
 
 .wbso-account-node__status[data-status='blocked'],
 .wbso-account-node__status[data-status='archived'] {
-	color: var(--color-error);
+	color: var(--color-error-text);
 }
 
 .wbso-account-node__children {

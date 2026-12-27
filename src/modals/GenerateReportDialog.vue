@@ -643,7 +643,7 @@ export default {
 }
 
 .generate-report-dialog__required {
-	color: var(--color-error);
+	color: var(--color-error-text);
 }
 
 .generate-report-dialog__control {
@@ -659,7 +659,7 @@ export default {
 
 .generate-report-dialog__error {
 	margin-top: 8px;
-	color: var(--color-error);
+	color: var(--color-error-text);
 }
 
 .generate-report-dialog__footer {
