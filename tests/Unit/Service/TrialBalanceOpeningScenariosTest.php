@@ -27,6 +27,8 @@ use OCA\Shillinq\Service\TrialBalanceCalculator;
 use OCA\Shillinq\Service\TrialBalanceService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
+use OCA\Shillinq\Util\ObjectRows;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The opening of a first period is zero; a later period opens on the prior closing.
@@ -38,6 +40,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Shillinq\Support\RegisterSlug
  * @uses   \OCA\Shillinq\Support\Cents
  */
+#[UsesClass(ObjectRows::class)]
 final class TrialBalanceOpeningScenariosTest extends TestCase {
 
 	/**

@@ -74,7 +74,7 @@ interface PortalPaymentSessionServiceInterface {
 	 *
 	 * @return PortalPaymentSessionResult
 	 *
-	 * @spec openspec/changes/receivables-payment-links/specs/portal-payment-initiation/spec.md#requirement-a-signed-pay-link-is-accepted-from-the-portals-guest-page-req-rpl-006
+	 * @spec openspec/changes/archive/2026-12-26-receivables-payment-links/specs/portal-payment-initiation/spec.md#requirement-a-signed-pay-link-is-accepted-from-the-portals-guest-page-req-rpl-006
 	 */
 	public function initiateForPayToken(string $token): PortalPaymentSessionResult;
 }//end interface

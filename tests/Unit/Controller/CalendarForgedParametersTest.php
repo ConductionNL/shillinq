@@ -43,6 +43,8 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Shillinq\Util\ObjectRows;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Forged-parameter cases for the calendar booking endpoints.
@@ -52,6 +54,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
+#[UsesClass(ObjectRows::class)]
 final class CalendarForgedParametersTest extends TestCase {
 
 	private const FORGED = [

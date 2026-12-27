@@ -98,6 +98,20 @@ final class PaymentPlanBankMatcherRefusalsTest extends TestCase {
 	}//end testTheReferenceMustStandAlone()
 
 	/**
+	 * An amount that differs from the next instalment by a cent is not the instalment.
+	 *
+	 * @return void
+	 */
+	public function testAnAmountAWholeCentOffIsNoMediumCandidate(): void {
+		$this->activeZwaanPlan();
+
+		$this->assertSame([], $this->matcher()->candidates($this->line('line-off', 403.34, 'termijn november', 'NL44RABO0123456789')));
+		$exact = $this->matcher()->candidates($this->line('line-on', 403.33, 'termijn november', 'NL44RABO0123456789'));
+		$this->assertSame('medium', $exact[0]['confidence']);
+
+	}//end testAnAmountAWholeCentOffIsNoMediumCandidate()
+
+	/**
 	 * The customer's account is compared without spaces and case.
 	 *
 	 * @return void

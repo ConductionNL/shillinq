@@ -60,6 +60,7 @@ use RuntimeException;
  * @uses   \OCA\Shillinq\Service\BillingModelEngine
  * @uses   \OCA\Shillinq\Service\EffectiveVersionPicker
  * @uses   \OCA\Shillinq\Service\RegisterRecordFinder
+ * @uses   \OCA\Shillinq\Util\ObjectRows
  * @uses   \OCA\Shillinq\Service\StoredMoney
  * @uses   \OCA\Shillinq\Service\InvoiceDeduplicationService
  * @uses   \OCA\Shillinq\Service\RateCardResolver

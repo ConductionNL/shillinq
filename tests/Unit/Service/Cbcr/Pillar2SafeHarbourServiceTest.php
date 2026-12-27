@@ -33,12 +33,14 @@ use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
+use OCA\Shillinq\Support\RegisterSlug;
 
 /**
  * The safe harbour service over an in-memory register.
  */
 #[CoversClass(Pillar2SafeHarbourService::class)]
 #[UsesClass(ObjectIdentifier::class)]
+#[UsesClass(RegisterSlug::class)]
 final class Pillar2SafeHarbourServiceTest extends TestCase {
 	/**
 	 * The in-memory register.

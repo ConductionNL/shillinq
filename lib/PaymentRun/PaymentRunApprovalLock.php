@@ -174,6 +174,18 @@ final class PaymentRunApprovalLock {
 			return $out;
 		}
 
+		return $this->canonicalScalar(value: $value);
+
+	}//end canonical()
+
+	/**
+	 * Normalise a scalar: numbers to two decimals, empty strings as null.
+	 *
+	 * @param mixed $value The scalar to normalise.
+	 *
+	 * @return mixed The normalised scalar.
+	 */
+	private function canonicalScalar(mixed $value): mixed {
 		if (is_int($value) === true || is_float($value) === true) {
 			return number_format((float)$value, 2, '.', '');
 		}
@@ -184,5 +196,5 @@ final class PaymentRunApprovalLock {
 
 		return $value;
 
-	}//end canonical()
+	}//end canonicalScalar()
 }//end class

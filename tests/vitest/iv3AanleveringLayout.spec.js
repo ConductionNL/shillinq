@@ -70,7 +70,7 @@ describe('Iv3Aanlevering layout', () => {
 				schema: 'Iv3Export',
 				metric: 'count',
 			})
-			expect(w.content.source.filter.reportingYear).toBe('@currentFiscalYear')
+			expect(w.content.source.filter.reportingYear).toBe('@config.fiscalYear')
 			expect(w.content.source.filter.state).toEqual(state)
 			for (const value of [].concat(state ?? [])) {
 				expect(exportSchema.properties.state.enum).toContain(value)

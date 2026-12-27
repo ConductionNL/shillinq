@@ -27,6 +27,8 @@ use OCA\Shillinq\Service\Jurisdiction\JurisdictionRefusedException;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
+use OCA\Shillinq\Support\RegisterSlug;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * An administration's jurisdiction: read by uuid or code, NL by default, and the refusal it drives.
@@ -37,6 +39,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @spec openspec/changes/archive/2026-11-24-ledger-foreign-legislation/specs/bookkeeping-multi-administratie/spec.md
  */
+#[UsesClass(RegisterSlug::class)]
 final class AdministrationJurisdictionTest extends TestCase {
 
 	/**

@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/receivables-payment-links/tasks.md#task-2.1
+ * @spec openspec/changes/archive/2026-12-26-receivables-payment-links/tasks.md#task-2.1
  */
 
 declare(strict_types=1);

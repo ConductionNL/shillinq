@@ -654,17 +654,18 @@ class PeriodCloseService implements PeriodCloseServiceInterface {
 			return $row;
 		}
 
-		if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
-			$rendered = $row->jsonSerialize();
-			if (is_array($rendered) === true) {
-				return $rendered;
-			}
+		if (is_object($row) === false) {
+			return [];
 		}
 
-		if (is_object($row) === true && method_exists($row, 'getObject') === true) {
-			$data = $row->getObject();
-			if (is_array($data) === true) {
-				return $data;
+		foreach (['jsonSerialize', 'getObject'] as $reader) {
+			if (method_exists($row, $reader) === false) {
+				continue;
+			}
+
+			$rendered = $row->$reader();
+			if (is_array($rendered) === true) {
+				return $rendered;
 			}
 		}
 
