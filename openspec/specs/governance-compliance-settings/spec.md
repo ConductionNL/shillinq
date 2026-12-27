@@ -9,12 +9,7 @@ Relocates the governance-config and audit-log leaves out of the top-level transa
 ## Requirements
 ### Requirement: REQ-GOVSET-001 — The system SHALL relocate the governance-config and audit-log leaves out of top-level navigation into a Settings "Governance & Compliance" section, keeping every page routable
 
-The seven leaves — `AllocationRules`, `BookkeepingAuditTrail`, `BookkeepingChangeHistory`, `BookkeepingActivityFeed`, `BookkeepingDestructionReport`, `BookkeepingComplianceExport`, and `Bewaartermijnen` — MUST be removed from the transactional navigation tree by adding their leaf ids to `removals` in `src/menu-layout.json`, and MUST be
-re-homed under a `governance-compliance` section declared in the existing
-`Settings` (`type:"settings"`) page's `config.sections[]`. Each page's `route`
-MUST continue to resolve directly (deep link) per the `menu-layout.json` `_meta`
-"pages stay routable" rule. No schema, register fragment, page declaration, or
-PHP is added or changed by this requirement.
+Six of the seven leaves, `AllocationRules`, `BookkeepingAuditTrail`, `BookkeepingChangeHistory`, `BookkeepingActivityFeed`, `BookkeepingComplianceExport` and `Bewaartermijnen`, MUST leave the transactional navigation tree by being listed in `settingsSection` in `src/menu-layout.json`, which lifts each into the Settings foldout (the gear below the scrollable navigation). The seventh, `BookkeepingDestructionReport`, is a report and follows ADR-112 (a card on the Reporting & Compliance page or a menu entry, never both): it is in `removals` and is reached from its card. The app has no `type:"settings"` page, so the Settings foldout is the Settings section. Each page's `route` MUST continue to resolve directly (deep link) per the `menu-layout.json` `_meta` "pages stay routable" rule. No schema, register fragment, page declaration, or PHP is added or changed by this requirement.
 
 #### Scenario: Governance leaves are gone from the Bookkeeping and Administratie groups
 
@@ -29,7 +24,7 @@ PHP is added or changed by this requirement.
 
 - **GIVEN** the Settings page with the new `governance-compliance` section
 - **WHEN** the operator opens Settings and selects "Governance & Compliance"
-- **THEN** the section MUST list links to all seven relocated pages, and
+- **THEN** the foldout MUST list the six relocated leaves, the destruction report MUST be reachable from its Reporting & Compliance card, and
   selecting each one MUST open the same page (same register + schema) that the
   old top-level leaf opened
 

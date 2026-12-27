@@ -223,6 +223,70 @@ export async function loadMappings(id) {
 }
 
 /**
+ * The ledgers that carry one account number, when more than one does.
+ *
+ * A mapping to a number two ledgers share cannot name its ledger by the
+ * number alone, so the screen offers these ledgers to pick from.
+ *
+ * @param {Array<object>} accounts The administration's ledger accounts.
+ * @param {string} number The target account number of a mapping.
+ * @return {Array<{id: string, label: string}>} The candidates, empty unless two or more share the number.
+ * @spec openspec/changes/ledger-booking-types/tasks.md#task-8
+ */
+export function sharedLedgers(accounts, number) {
+	const wanted = String(number ?? '').trim()
+	if (wanted === '') {
+		return []
+	}
+
+	const carriers = (accounts || []).filter(
+		(account) => String(account?.accountNumber ?? '').trim() === wanted,
+	)
+	if (carriers.length < 2) {
+		return []
+	}
+
+	return carriers.map((account) => {
+		const id = String(account.id ?? account.uuid ?? '')
+		const name = String(account.name ?? '').trim()
+		return { id, label: `${wanted} ${name}`.trim() + ` (${id})` }
+	})
+}
+
+/**
+ * Read the ledger accounts of an administration.
+ *
+ * @param {string} administrationId The administration the import targets.
+ * @return {Promise<Array<object>>}
+ * @spec openspec/changes/ledger-booking-types/tasks.md#task-8
+ */
+export async function loadLedgerAccounts(administrationId) {
+	const response = await axios.get(
+		generateUrl(`/apps/openregister/api/objects/${REGISTER_SLUG}/Account`),
+		{ params: { administrationId, _limit: 1000 } },
+	)
+	return response.data?.results ?? response.data ?? []
+}
+
+/**
+ * Store the ledger a mapping posts to.
+ *
+ * @param {string} mappingId The ImportMapping id.
+ * @param {string|null} ledgerId The picked ledger identity, or null to clear it.
+ * @return {Promise<object>} The saved mapping.
+ * @spec openspec/changes/ledger-booking-types/tasks.md#task-8
+ */
+export async function saveTargetLedger(mappingId, ledgerId) {
+	const response = await axios.patch(
+		generateUrl(
+			`/apps/openregister/api/objects/${REGISTER_SLUG}/ImportMapping/${encodeURIComponent(mappingId)}`,
+		),
+		{ targetLedgerId: ledgerId || null },
+	)
+	return response.data
+}
+
+/**
  * Confirm every mapping row of the batch that has a target account, in one
  * server call.
  *
