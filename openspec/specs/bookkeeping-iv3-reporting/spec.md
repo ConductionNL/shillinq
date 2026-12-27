@@ -281,6 +281,8 @@ Shillinq SHALL offer a report "Zaakkosten per zaaktype" that groups the cost of 
 - THEN the report shows a row "Omgevingsvergunning" with 2 cases and EUR 1,250.00 and a row "Bezwaar" with 1 case and EUR 400.00
 - AND the total of EUR 1,650.00 equals the total of the case cost section of the Iv3 report for Q3
 
+@e2e exclude covered by tests/Unit/Reporting/SubjectCostsPerTypeReportGeneratorTest.php::testCasesAreGroupedByTheirType and ::testThePeriodTotalEqualsTheIv3CaseCostSection (phpunit; the rows, counts and the EUR 1,650.00 total, equal to the Iv3 case cost section; with a case's cost no longer added to its type both fail)
+
 #### Scenario: A case with an incomplete cost is listed, not summed
 
 - GIVEN in Q3 a case of type "Bezwaar" with hours by a person who has no cost rate, next to a case of the same type costing EUR 400.00
@@ -295,8 +297,12 @@ Shillinq SHALL offer a report "Zaakkosten per zaaktype" that groups the cost of 
 - WHEN the controller opens "Zaakkosten per zaaktype"
 - THEN the report says "Zaakkosten per zaaktype komen uit Dossiq. Dossiq is niet geïnstalleerd." or "Uren komen uit Humaniq. Humaniq is niet geïnstalleerd." and shows no amount, not EUR 0.00
 
+@e2e exclude covered by tests/Unit/Reporting/SubjectCostsPerTypeReportGeneratorTest.php::testAMissingAppIsNamedNotShownAsZero (phpunit; both the Dossiq and the Humaniq message, no figure and no 0.00; with the missing-app branch skipped the test fails. The page rows of the controller are covered by tests/Unit/Controller/SubjectCostReportControllerTest.php::testAMissingAppIsNamedWithoutAFigure)
+
 #### Scenario: The grouping exports to CSV
 
 - GIVEN the report for Q3 with the rows "Omgevingsvergunning" and "Bezwaar" and one incomplete case
 - WHEN the controller exports it to CSV
 - THEN the CSV holds one line per case type with period, type, number of cases, hours, cost and number of incomplete cases, and the same totals as the page
+
+@e2e exclude covered by tests/Unit/Reporting/SubjectCostsPerTypeReportGeneratorTest.php::testTheGroupingExportsToCsv (phpunit; one line per type with period, type, cases, hours, cost and incomplete count, then the total; with a case's cost no longer added to its type the test fails)
