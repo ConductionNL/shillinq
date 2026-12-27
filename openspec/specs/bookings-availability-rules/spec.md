@@ -283,6 +283,8 @@ Seeds MUST resolve real `resource` FKs already present in the `bookings-resource
 - **THEN** the three seeded `AvailabilityRule` records, their breaks, and their constraints are visible in the index page
 - **AND** each rule's `resource` FK points at an existing `Resource` record
 
+@e2e exclude covered by tests/Unit/Scenario/AvailabilityRuleSeedScenarioTest.php::testTheSeededRulesBreaksAndConstraintsAreValidAndPointAtSeededResources (phpunit)
+
 ---
 
 ## Conformance
