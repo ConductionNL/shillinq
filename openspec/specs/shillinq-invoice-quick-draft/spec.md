@@ -104,6 +104,7 @@ times unit price, rounded to cents), `vatRate` and `vatCategory` (`S` above zero
 `Z` at zero). It SHALL NOT write `lines`. Empty lines SHALL still be dropped.
 
 #### Scenario: A consultancy drafts two hours of work
+@e2e exclude the payload is built by the server with no screen to drive; covered by phpunit tests/Unit/Service/Sales/QuickDraftInvoiceServiceTest.php::testAConsultancyDraftsTwoHoursOfWork.
 
 - GIVEN a draft line "Consulting", quantity 2, unit price 100, VAT 21, and an empty line
 - WHEN the payload is built
@@ -118,6 +119,7 @@ ARInvoice SHALL declare `customerReference` and a `glAccount` on each
 `glAccount`. Every payload key and line key SHALL be declared on ARInvoice.
 
 #### Scenario: The reference and GL account survive the save
+@e2e exclude the payload is built by the server with no screen to drive; covered by phpunit tests/Unit/Service/Sales/QuickDraftInvoiceServiceTest.php::testTheServerTotalsNumbersAndStampsTheDraft and ::testEveryWrittenKeyIsDeclared.
 
 - GIVEN a draft with reference `PO-42` and GL account `8000`
 - WHEN the payload is built
