@@ -4,15 +4,15 @@
 
 Shillinq MUST accept portaliq's forward of a client order only with a verified portal assertion of the
 client audience. It MUST find the CustomerMaster whose `externalReference` is the assertion's client id,
-and refuse the order with 403 when there is none. It MUST price every line from its own product and price
-list, ignoring any price in the request, and refuse a line whose product it does not sell with 422. It
+and refuse the order with 403 when there is none. It MUST price every line from its own catalogue (the `CatalogueProduct` of package-catalogue-plans, its
+`monthlyCents`, or `yearlyCents` for a yearly term), ignoring any price in the request, and refuse a line whose product it does not sell with 422. It
 MUST save one SalesOrder in state `requested` for that customer, with its lines, the purchase number and
 `origin: portal`, and answer the order id, its number and the monthly sum.
 
 #### Scenario: More storage is stored as a requested order
 @e2e exclude spec first: no build yet, the build change adds the test and drops this line
 - **GIVEN** Noorderwaard's CustomerMaster carries `externalReference` of its pipelinq client
-- **AND** shillinq sells "Opslag per TB" at € 40 per month
+- **AND** shillinq's catalogue holds the CatalogueProduct "Opslag per TB" at 4000 `monthlyCents`
 - **WHEN** Sanne's portal forward orders 2 extra TB under purchase number NW-2026-0133
 - **THEN** one SalesOrder is stored for Noorderwaard in state `requested` with one line of 2 at € 40 and purchase number NW-2026-0133
 - **AND** the answer names the order and a monthly sum of € 80
