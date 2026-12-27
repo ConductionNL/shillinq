@@ -51,7 +51,7 @@ batch, a line without an `apTransactionRef`, or any thrown lookup all DENY the e
 - **THEN** the export is ALLOWED
 
 #### Scenario: The duplicate-payment check fails closed
-@e2e exclude a fault-injection path (failed lookup, unreadable audit trail, unknown caller, unavailable service) a browser cannot provoke
+@e2e exclude a fault-injection path a browser cannot provoke; covered by tests/Unit/Lifecycle/PaymentRunDuplicateGuardTest.php::testMissingObjectIdIsBlocked, ::testLineWithoutRefIsBlocked and ::testLookupFailureFailsClosed (phpunit), each asserting the export is denied
 
 - **WHEN** the batch cannot be identified, a line carries no `apTransactionRef`, or the cross-object
   lookup throws
@@ -97,7 +97,7 @@ treated as empty.
 - **THEN** the close proceeds
 
 #### Scenario: An unreadable suspense worklist fails closed
-@e2e exclude a fault-injection path (failed lookup, unreadable audit trail, unknown caller, unavailable service) a browser cannot provoke
+@e2e exclude a fault-injection path a browser cannot provoke; covered by tests/Unit/Service/PeriodCloseServiceGuardsTest.php::testUnverifiableSuspenseWorklistBlocksClose (phpunit), which makes the worklist throw and expects the close blocked, logged and nothing saved
 
 - **WHEN** the suspense worklist cannot be computed (lookup failure)
 - **THEN** the close is BLOCKED (fail-closed), not allowed
