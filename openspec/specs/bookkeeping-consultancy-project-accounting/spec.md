@@ -401,6 +401,8 @@ calculated `hoursUsedPercent` against `estimatedHours`.
 - WHEN 6 hours are booked on it
 - THEN the project detail page shows 96 hours logged and 80 percent used
 
+<!-- @e2e exclude partly covered by tests/Unit/Service/Project/AssignmentHoursTest.php::testThePercentageNeedsAPositiveEstimate and ::testTheBudgetRaisesFlagsAtTheirThresholdAndKeepsThem (phpunit) — the logged hours, the hours remaining and the percentage used are computed from the estimate (80 of 100 hours is 80%, 110.5 leaves -10.5). Not asserted: the scenario's 96 of 120 hours, or that the project detail page shows the figures -->
+
 ### Requirement: The project owner is warned at 80 and 100 percent (REQ-PHB-002)
 
 The project owner SHALL receive a notification when an assignment's used
@@ -415,6 +417,8 @@ estimate changes.
 - WHEN a booking takes it to 80 percent
 - THEN j.devries receives a notification naming the project, the consultant and 96 of 120 hours
 - AND a further booking at 85 percent sends no second 80 percent warning
+
+<!-- @e2e exclude partly covered by tests/Unit/Service/Project/AssignmentHoursTest.php::testTheBudgetRaisesFlagsAtTheirThresholdAndKeepsThem (phpunit) — the 80 percent flag is raised at exactly 80 percent, not at 79, and a raised flag stays raised, which is what stops a second warning. Not asserted: the notification to j.devries naming the project, the consultant and the hours, or that a booking at 85 percent sends nothing -->
 
 ### Requirement: Projects over budget can be found (REQ-PHB-003)
 
