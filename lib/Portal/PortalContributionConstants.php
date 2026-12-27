@@ -133,7 +133,8 @@ trait PortalContributionConstants {
 
 	/**
 	 * The RecurringInvoiceProfile fields a client reads on its contract block:
-	 * the customer's fields plus the purchase number and where the data is kept.
+	 * the customer's fields plus the purchase number, where the data is kept and
+	 * the net total of one period (the sum of the lines, without VAT).
 	 * Not `lines`: each line also carries the revenue account and cost centre,
 	 * internal bookkeeping a client must not see, and the portal projects only
 	 * top-level fields.
@@ -146,6 +147,7 @@ trait PortalContributionConstants {
 		...self::SUBSCRIPTION_FIELDS,
 		'purchaseOrderNumber',
 		'dataLocation',
+		'perPeriodNetAmount',
 	];
 
 	/**

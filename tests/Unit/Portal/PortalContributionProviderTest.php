@@ -1364,7 +1364,7 @@ class PortalContributionProviderTest extends TestCase {
 		$client   = array_column($this->provider->getContribution(subject: ['audience' => 'client'])['collections'], null, 'id')['subscriptions'];
 		$customer = array_column($this->provider->getContribution(subject: ['audience' => 'customer'])['collections'], null, 'id')['subscriptions'];
 
-		foreach (['purchaseOrderNumber', 'dataLocation', 'contractedSeats', 'startDate'] as $field) {
+		foreach (['purchaseOrderNumber', 'dataLocation', 'perPeriodNetAmount', 'contractedSeats', 'startDate'] as $field) {
 			self::assertContains(needle: $field, haystack: $client['fields'], message: $field);
 		}
 
@@ -1373,7 +1373,7 @@ class PortalContributionProviderTest extends TestCase {
 
 		self::assertSame(expected: 'pipelinq.clientId', actual: $client['scopeClaim']);
 		self::assertFalse(condition: $client['listable']);
-		self::assertSame(expected: [], actual: array_values(array_intersect(['purchaseOrderNumber', 'dataLocation'], $customer['fields'])));
+		self::assertSame(expected: [], actual: array_values(array_intersect(['purchaseOrderNumber', 'dataLocation', 'perPeriodNetAmount'], $customer['fields'])));
 	}//end testTheClientSubscriptionCarriesItsContractFacts()
 
 	/**
