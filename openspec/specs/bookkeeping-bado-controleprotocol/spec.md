@@ -53,6 +53,8 @@ rechtmatigheid, and 3% for onzekerheden — and **SHALL** reject any tolerance
 entry that exceeds the statutory ceiling.
 
 #### Scenario: Tolerance ceiling validation
+@e2e exclude partly covered by tests/Unit/Service/BadoControleprotocolCalculatorTest.php::testValidateCeilingsRejectsQualificationAboveThree and ::testValidateCeilingsAcceptsStatutoryDefaults (phpunit): a 5% qualification ceiling is flagged and the statutory defaults pass. The six generated default rows, the quoted error message and the offer of 3% are not asserted there.
+
 
 ```
 GIVEN a Controleprotocol for gemeente Y being drafted
@@ -141,6 +143,8 @@ and **SHALL** aggregate findings per programma/taakveld against the matching
 ToleranceMatrix row to produce a per-topic verdict.
 
 #### Scenario: Finding classification and aggregation
+@e2e exclude partly covered by tests/Unit/Service/BadoControleprotocolCalculatorTest.php::testAnExceptionBetweenTheCeilingsOfTheScenarioBaseIsTeCorrigeren (phpunit): the first finding (EUR 1.4M lawfulness exception on a EUR 120M base) is te-corrigeren. The second finding is not covered because the scenario contradicts itself: EUR 2.8M is below the EUR 3.6M qualification ceiling it quotes, and the getrouwheid misstatement of EUR 0.3M is below the approval ceiling, so the code classifies it acceptabel, not materieel.
+
 
 ```
 GIVEN a gemeente has adopted Controleprotocol v2026.1 with 1% materialiteit on lasten
@@ -171,6 +175,8 @@ met beperking; materieel above qualification ceiling → afkeurend; pervasive
 scope-limitation → oordeelonthouding.
 
 #### Scenario: Opinion mechanically derived from findings
+@e2e exclude partly covered by tests/Unit/Service/BadoControleprotocolCalculatorTest.php::testDeriveOpinionGoedkeurend, ::testDeriveOpinionMetBeperking, ::testDeriveOpinionAfkeurend and ::testDeriveOpinionOordeelonthoudingOnScopeLimitation (phpunit): the four opinions follow from topic verdicts. The scenario's rule (materieel findings below the qualification ceiling give met beperking) differs from the code, which counts topics with materieel findings: a majority of topics gives afkeurend. The generated rationale text and the signing step are not asserted.
+
 
 ```
 GIVEN all audit findings are aggregated per programma / taakveld
