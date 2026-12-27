@@ -70,6 +70,11 @@ class SmsReminderRunner implements SmsReminderRunnerInterface {
 	private const PAGE = 200;
 
 	/**
+	 * Retries after the first attempt when a channel declares no retry count.
+	 */
+	private const DEFAULT_RETRY_COUNT = 3;
+
+	/**
 	 * The time zone the date and time in a message are written in.
 	 */
 	private const MESSAGE_TIMEZONE = 'Europe/Amsterdam';
@@ -148,22 +153,43 @@ class SmsReminderRunner implements SmsReminderRunnerInterface {
 	 * @spec openspec/changes/archive/2026-11-24-bookings-messages-and-embedding/specs/notification-booking-sms-reminders/spec.md#requirement-a-reminder-sms-goes-to-the-configured-provider-at-its-send-time-req-sms-021
 	 */
 	private function remind(array $channel, array $appointment, DateTimeImmutable $now): string {
-		$result = $this->dispatcher->dispatch(
-			channel: $channel,
-			recipient: [
-				'phone' => (string)($appointment['customerPhone'] ?? ''),
-				'smsOptOut' => (bool)($appointment['smsOptOut'] ?? false),
-			],
-			variables: self::variables(appointment: $appointment)
-		);
+		$result = $this->dispatch(channel: $channel, appointment: $appointment);
 
 		$appointment['smsReminderStatus'] = $result->status;
 		$appointment['smsReminderAt'] = $now->format('c');
 		$appointment['smsReminderReference'] = $result->providerReference;
+		$appointment['smsReminderReason'] = $result->reason;
+		$appointment['smsReminderAttempts'] = ((int)($appointment['smsReminderAttempts'] ?? 0) + 1);
 		$this->save(object: $appointment, schema: 'Appointment');
 
 		return $result->status;
 	}//end remind()
+
+	/**
+	 * Hand one reminder to the dispatcher; a provider that throws is a failed reminder, never an ended run.
+	 *
+	 * @param array<string, mixed> $channel     The channel.
+	 * @param array<string, mixed> $appointment The appointment.
+	 *
+	 * @return SmsSendResult
+	 *
+	 * @spec openspec/specs/notification-booking-sms-reminders/spec.md#requirement-req-sms-018-provider-api-error-handling
+	 */
+	private function dispatch(array $channel, array $appointment): SmsSendResult {
+		try {
+			return $this->dispatcher->dispatch(
+				channel: $channel,
+				recipient: [
+					'phone' => (string)($appointment['customerPhone'] ?? ''),
+					'smsOptOut' => (bool)($appointment['smsOptOut'] ?? false),
+				],
+				variables: self::variables(appointment: $appointment)
+			);
+		} catch (Throwable $e) {
+			$this->logger->warning('Shillinq: the SMS provider could not take a reminder', ['exception' => get_class($e)]);
+			return new SmsSendResult(SmsSendResult::STATUS_FAILED, null, 'the SMS provider could not take the reminder');
+		}
+	}//end dispatch()
 
 	/**
 	 * The template variables of an appointment.
@@ -194,7 +220,7 @@ class SmsReminderRunner implements SmsReminderRunnerInterface {
 	}//end variables()
 
 	/**
-	 * The confirmed appointments starting within the channel's lead time that were not reminded yet.
+	 * The confirmed appointments starting within the channel's lead time that were not reminded yet, or whose failed reminder has retries left.
 	 *
 	 * @param array<string, mixed> $channel The channel.
 	 * @param DateTimeImmutable    $now     The time of the run.
@@ -219,13 +245,32 @@ class SmsReminderRunner implements SmsReminderRunnerInterface {
 			]
 		);
 
+		$retries = (int)($channel['retryCount'] ?? self::DEFAULT_RETRY_COUNT);
+
 		return array_values(
 			array_filter(
 				$rows,
-				static fn (array $row): bool => (string)($row['smsReminderStatus'] ?? '') === ''
+				static fn (array $row): bool => self::isDue(row: $row, retries: $retries)
 			)
 		);
 	}//end dueAppointments()
+
+	/**
+	 * Whether an appointment still needs its reminder: none was tried, or a failed one has retries left.
+	 *
+	 * @param array<string, mixed> $row     The appointment.
+	 * @param int                  $retries The channel's retry count.
+	 *
+	 * @return bool
+	 */
+	private static function isDue(array $row, int $retries): bool {
+		$status = (string)($row['smsReminderStatus'] ?? '');
+		if ($status === '') {
+			return true;
+		}
+
+		return $status === SmsSendResult::STATUS_FAILED && (int)($row['smsReminderAttempts'] ?? 1) <= $retries;
+	}//end isDue()
 
 	/**
 	 * The active SMS channels.
