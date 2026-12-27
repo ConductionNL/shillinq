@@ -41,6 +41,7 @@ OpenRegister's generic object surface (ADR-022).
 - **GIVEN** an operator defines "Hosting Acme" for the Acme B.V. contact with one line "Hosting {month} {year}" at EUR 99.00 (VAT 21%), frequency monthly, invoiceDay 1, draft-for-review
 - **WHEN** the profile is saved via OpenRegister's standard object API
 - **THEN** it MUST be persisted in `draft` with `nextRunDate` computed, and no invoice MUST exist yet
+@e2e exclude partly covered by tests/vitest/recurringInvoiceProfile.spec.js::recurringInvoiceProfile — payload builds a draft profile with normalised lines (vitest: the profile is built with status `draft`, a trimmed name and its priced line) and tests/Unit/Service/RecurringInvoiceGeneratorTest.php::testNextRunDateCadences (phpunit: the next run date follows the frequency, interval and invoice day). That the profile is persisted through OpenRegister with its `nextRunDate` set, and that no invoice exists yet, is not asserted.
 
 #### Scenario: Customer is a Nextcloud contact, not an invented schema
 @e2e exclude schema-shape assertion verified by the register fragment + validate-registers, not observable UI behaviour
@@ -286,6 +287,7 @@ ENGLISH source keys with Dutch translations in the same change (e.g.
 - **GIVEN** a draft profile with line "Hosting {month} {year}", EUR 99.00, VAT 21%, invoiceDay 1
 - **WHEN** the operator opens the next-invoice preview
 - **THEN** it MUST render the expanded description for the next period, EUR 99.00 + EUR 20.79 VAT = EUR 119.79, and the computed due date — matching what generation would produce byte-for-byte in the document fields
+@e2e exclude partly covered by tests/vitest/RecurringInvoiceProfileModalCoverage.spec.js::RecurringInvoiceProfileModal rendering shows the filled form, the lines and the preview with the tokens expanded (vitest: the profile modal lists each line with its `{month}` and `{year}` tokens expanded and the net amount per period). The VAT amount, the total, the due date and the match with the generated invoice are not asserted.
 
 #### Scenario: Auto-issue requires a rendered preview
 
@@ -403,6 +405,7 @@ out.
 - GIVEN a bookkeeper on the recurring profile page of Personal training 10 lessen
 - WHEN they choose End and pick the reason Too expensive
 - THEN the profile shows state ended, reason Too expensive, cancelled by staff and the effective date
+@e2e exclude partly covered by tests/Unit/Lifecycle/CancellationReasonGuardTest.php::testAStaffEndWithACodeProceeds (phpunit: an end by a signed-in staff member with the reason `too-expensive` is allowed). That the profile then shows state ended, the reason, who cancelled and the effective date is not asserted.
 
 #### Scenario: Staff cannot end without a reason
 
