@@ -161,12 +161,14 @@ A finance object MUST NOT self-advance these transitions while the consumed outc
 `pending` / `requested` / `in-progress`.
 
 #### Scenario: An ACM report cannot advance to ready-for-submission without a completed signature
+@e2e exclude no test asserts this yet and the rule is not built: the `ACMReport.sign` transition declares only from, to and label, so it commits on the request and `ready-for-submission` is reached before any `signed` status or `approved` decision outcome exists; ACMReportSignTransitionListener raises the signature request only after the transition has committed
 
 - **GIVEN** an `ACMReport` in `draft` with `signingStatus = requested` and `decisionOutcome = pending`
 - **WHEN** a transition to `ready-for-submission` is attempted
 - **THEN** it MUST be rejected; only a `signed` signing status and/or an `approved` decision outcome permits the transition
 
 #### Scenario: Adoption is gated on the decidesk outcome
+@e2e exclude no test asserts this yet and the rule is not built: `AnnualReportGuard::canVaststellen`, which both `vaststellen` transitions require, checks the auditor's statement only and never reads `decisionOutcome`, so a report with a pending decision can be determined
 
 - **GIVEN** an `AnnualReport` in `in-review` with `decisionOutcome = pending`
 - **WHEN** `vaststellen` is attempted
