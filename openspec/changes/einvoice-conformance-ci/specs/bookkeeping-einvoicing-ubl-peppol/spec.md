@@ -2,7 +2,7 @@
 
 ### Requirement: REQ-EINV-009 — Factur-X output is checked for conformance in CI before it is claimed
 
-Any CII XML or PDF/A-3 container that Shillinq claims as Factur-X (profile EN 16931) MUST be checked in CI: the CII against the CEN EN 16931 CII business rules, the container against PDF/A-3b with veraPDF. The validators MUST be pinned by version and SHA-256. The check MUST include at least one failing fixture per standard, so that a green job proves the check can refuse. Until this check is green on real output, REQ-EINV-008 stays in force.
+Any CII XML or PDF/A-3 container that Shillinq claims as Factur-X (profile EN 16931) MUST be checked in CI: the CII against the CEN EN 16931 CII business rules, the container against PDF/A-3b with veraPDF. The validators MUST be pinned by version and SHA-256 (for veraPDF, every jar it runs from). The check MUST include at least one failing fixture per standard, so that a green job proves the check can refuse. Until this check is green on real output, REQ-EINV-008 stays in force.
 
 #### Scenario: A non-conformant file fails the build
 

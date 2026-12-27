@@ -21,3 +21,17 @@ path = ["tests/fixtures/einvoice/cii/*.xml"]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "European Commission, CEN/TC 434"
 SPDX-License-Identifier = "EUPL-1.2"
+
+# PDF fixtures taken from the veraPDF test corpus (veraPDF/veraPDF-corpus).
+[[annotations]]
+path = ["tests/fixtures/einvoice/pdf/*.pdf"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "veraPDF Consortium"
+SPDX-License-Identifier = "CC-BY-4.0"
+
+# Checksums of the pinned veraPDF jars, written from Maven Central.
+[[annotations]]
+path = ["scripts/einvoice/*.sha256"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 Conduction B.V. <info@conduction.nl>"
+SPDX-License-Identifier = "EUPL-1.2"
