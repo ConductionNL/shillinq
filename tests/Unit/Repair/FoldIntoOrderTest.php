@@ -321,6 +321,41 @@ class FoldIntoOrderTest extends TestCase {
 	}//end testFoldsSubsidieIntoOrderLosslessly()
 
 	/**
+	 * After the fold every Subsidie, PurchaseOrder and DBAOpdracht row still exists unchanged,
+	 * and no repair step in appinfo/info.xml retires a source schema.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/order-primitive/spec.md#scenario-the-source-records-stay
+	 */
+	public function testSourceRecordsStayUnchangedAfterTheFold(): void {
+		$sources = [
+			'Subsidie' => [['id' => 'sub-1', 'administrationId' => 'adm-1', 'subsidyNumber' => 'SUB-1', 'grantedAmount' => 100.0, 'state' => 'granted']],
+			'PurchaseOrder' => [['id' => 'po-1', 'administrationId' => 'adm-1', 'poNumber' => 'PO-1', 'totalInclVat' => 12100, 'statusCode' => 'approved']],
+			'DBAOpdracht' => [['id' => 'dba-1', 'administrationId' => 'adm-1', 'assignmentName' => 'Build', 'expectedRevenue' => 5000]],
+		];
+
+		$fakeOs = $this->fakeObjectService($sources);
+		$this->container->method('get')->willReturn($fakeOs);
+
+		$step = new FoldIntoOrder(
+			registerLocation: $this->settingsService,
+			logger: $this->logger,
+			groupManager: $this->groupManager,
+			container: $this->container,
+		);
+		$step->run($this->output);
+
+		self::assertCount(3, $fakeOs->saved('OrderPrimitive'));
+		foreach ($sources as $schema => $rows) {
+			self::assertSame($rows, $fakeOs->saved($schema), $schema . ' rows must stay exactly as they were');
+		}
+
+		$info = (string)file_get_contents(__DIR__ . '/../../../appinfo/info.xml');
+		self::assertDoesNotMatchRegularExpression('/<step>[^<]*Retire(Subsidie|PurchaseOrder|DBAOpdracht)[^<]*<\/step>/i', $info);
+	}//end testSourceRecordsStayUnchangedAfterTheFold()
+
+	/**
 	 * A PurchaseOrder's integer-cent totalInclVat is converted to decimal EUR
 	 * on the shared totalAmount, while the original cent value is preserved
 	 * verbatim inside the `purchase` group (ADR-022 money-unit boundary).

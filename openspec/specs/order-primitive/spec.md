@@ -50,7 +50,7 @@ records their domain services write and read; no step deletes or retires them.
 > were dropped; no data is deleted.
 
 #### Scenario: the source records stay
-@e2e exclude data-model rule (no browser surface): covered by FoldIntoOrderTest (sources untouched) and the absence of any retire step in appinfo/info.xml.
+@e2e exclude data-model rule (no browser surface): covered by FoldIntoOrderTest::testSourceRecordsStayUnchangedAfterTheFold (the three source schemas hold exactly their rows after the fold, and no retire step for them is in appinfo/info.xml).
 - **WHEN** the fold has run
 - **THEN** every Subsidie, PurchaseOrder and DBAOpdracht row still exists unchanged
   and remains the record its services use.
