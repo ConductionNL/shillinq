@@ -138,11 +138,15 @@ The choice is determined by the create endpoint caller's role.
 - **WHEN** calling `POST /ocs/v2.php/apps/bookings/api/v1/appointments` with role=admin
 - **THEN** the appointment MUST be created with `status: "confirmed"` (no approval step)
 
+@e2e exclude no test and no route: the admin pathway is the `POST /api/v1/appointments` endpoint, which appinfo/routes.php does not declare. Nothing in lib/ sets `confirmed` on create for an admin caller, so there is nothing to assert.
+
 #### Scenario: Customer creates pending appointment via self-service portal
 
 - **GIVEN** an authenticated customer
 - **WHEN** calling `POST /ocs/v2.php/apps/bookings/api/v1/appointments` from the portal with role=customer
 - **THEN** the appointment MUST be created with `status: "pending_confirmation"` and awaits admin review
+
+@e2e exclude covered in part by tests/Unit/Service/WidgetServiceTest.php::testCreateAppointmentStartsPendingConfirmation (phpunit): the widget booking starts as pending_confirmation. Not asserted: the role switch (admin versus customer) on a shared create endpoint, which does not exist yet.
 
 ### REQ-BCA-006: Appointment creation MUST validate customer eligibility and access rules
 
@@ -222,6 +226,8 @@ The admin appointment create modal MUST:
 - **GIVEN** admin has filled in appointment details in the create form
 - **WHEN** clicking "Confirm Booking"
 - **THEN** the modal MUST display "Appointment Confirmed" with appointment ID and details, plus options to book another or close
+
+@e2e exclude drift: the create form is src/views/bookings/BookingForm.vue with a "Create Booking" button, covered by tests/vitest/bookingFormFlow.spec.js. It has no "Confirm Booking" button and no "Appointment Confirmed" message with an appointment ID and book-another or close options, so the scenario as written has nothing to drive.
 
 ### REQ-BCA-010: Customer self-service portal MUST enforce access control
 
