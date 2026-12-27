@@ -90,6 +90,30 @@ final class DBAFlagDetectorsTest extends TestCase {
 	}//end testAnExpiredModelAgreement()
 
 	/**
+	 * Scenario: Verlopen modelovereenkomst signaleren. A model agreement that ended in 2024 is expired in 2026.
+	 *
+	 * @return void
+	 */
+	public function testAModelAgreementThatEndedInTwentyTwentyFourIsExpired(): void {
+		self::assertTrue($this->job->detectModelovereenkomstVerlopen(validTo: '2024-12-31', now: new DateTimeImmutable('2026-06-01')));
+	}//end testAModelAgreementThatEndedInTwentyTwentyFourIsExpired()
+
+	/**
+	 * Scenario: Jaarlijkse herbeoordeling. A thirteen month old intake is not overdue until thirty days after its
+	 * anniversary; after that the overdue flag is raised.
+	 *
+	 * @return void
+	 */
+	public function testAnIntakeIsOverdueThirtyDaysAfterItsAnniversary(): void {
+		$intake = '2025-01-15';
+		$anniversary = new DateTimeImmutable('2026-01-15');
+
+		self::assertFalse($this->job->detectHerbeoordelingOverdue(intakeDate: $intake, now: $anniversary->modify('+29 days')));
+		self::assertFalse($this->job->detectHerbeoordelingOverdue(intakeDate: $intake, now: $anniversary->modify('+30 days')));
+		self::assertTrue($this->job->detectHerbeoordelingOverdue(intakeDate: $intake, now: $anniversary->modify('+31 days')));
+	}//end testAnIntakeIsOverdueThirtyDaysAfterItsAnniversary()
+
+	/**
 	 * Replaceability is theoretical from eighteen months on, with a low replaceable and a high actual score.
 	 *
 	 * @return void
