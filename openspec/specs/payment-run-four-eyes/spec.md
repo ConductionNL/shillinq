@@ -58,20 +58,20 @@ unidentifiable batch (no resolvable object id), an audit trail with no rows or n
 segregation check SHALL NOT be reported as satisfied.
 
 #### Scenario: Preparer indeterminate from the audit trail
-@e2e exclude a fault-injection path (failed lookup, unreadable audit trail, unknown caller, unavailable service) a browser cannot provoke
+@e2e exclude a fault-injection path a browser cannot provoke; covered by tests/Unit/Lifecycle/FourEyesPaymentRunGuardTest.php::testEmptyAuditTrailIsBlocked, ::testCreateWithoutKnownActorIsBlocked and ::testIndeterminatePreparerIsBlocked (phpunit), each asserting the denial with the indeterminate message
 
 - **WHEN** the batch's audit trail yields no determinable `create` actor (empty trail, or a
   `create` row with an unknown actor)
 - **THEN** the `approve` transition is DENIED (fail-closed), not allowed
 
 #### Scenario: Unknown approver is blocked before any audit read
-@e2e exclude a fault-injection path (failed lookup, unreadable audit trail, unknown caller, unavailable service) a browser cannot provoke
+@e2e exclude a fault-injection path a browser cannot provoke; covered by tests/Unit/Lifecycle/FourEyesPaymentRunGuardTest.php::testMissingApproverIsBlockedWithoutAuditRead (phpunit), which expects the audit service is never asked
 
 - **WHEN** the approving user's identity cannot be determined (empty caller uid)
 - **THEN** the transition is DENIED and no audit-trail read is performed
 
 #### Scenario: Audit-trail read failure fails closed
-@e2e exclude a fault-injection path (failed lookup, unreadable audit trail, unknown caller, unavailable service) a browser cannot provoke
+@e2e exclude a fault-injection path a browser cannot provoke; covered by tests/Unit/Lifecycle/FourEyesPaymentRunGuardTest.php::testAuditReadFailureFailsClosed (phpunit), where the audit read throws
 
 - **WHEN** reading the batch's audit trail throws
 - **THEN** the transition is DENIED (fail-closed) rather than proceeding
