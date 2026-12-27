@@ -61,7 +61,7 @@ The system SHALL satisfy this requirement: The `CustomerMaster` schema SHALL dec
 | `ublDebtorRef` | string | No | UBL 2.1 AccountingCustomerParty ID (declared for T4 Peppol outbound) |
 
 #### Scenario: Schema validator accepts a minimal CustomerMaster
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a server-side schema rule with no screen of its own; covered by tests/Unit/Scenario/AccountsReceivableSchemaScenariosTest.php::testAMinimalCustomerMasterIsAccepted (phpunit: the spec's payload passes the merged CustomerMaster schema, and one without its email is refused)
 
 - **GIVEN** the `CustomerMaster` schema is loaded
 - **WHEN** an object `{customerId: "DEB-0001", legalName: "Klant B.V.", email: "facturen@klant.nl", administrationId: "adm-1", lifecycleState: "active"}` is validated
@@ -90,7 +90,7 @@ The system SHALL satisfy this requirement: The `ARInvoice` schema SHALL declare 
 | `ublRef` | string | No | UBL 2.1 document reference (declared for T4 Peppol BIS 3.0 outbound) |
 
 #### Scenario: Schema validator accepts a minimal ARInvoice
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a server-side schema rule with no screen of its own; covered by tests/Unit/Scenario/AccountsReceivableSchemaScenariosTest.php::testAMinimalDraftInvoiceIsAcceptedWithoutADeliveryStatus (phpunit: a draft with the required fields passes the merged ARInvoice schema, and one without its period is refused)
 
 - **GIVEN** the `ARInvoice` schema
 - **WHEN** an object with required fields and `lifecycleState: "draft"` is validated
@@ -221,7 +221,7 @@ The system SHALL satisfy this requirement: The `DunningRecord` schema SHALL decl
 | `status` | enum | Yes | One of `pending`, `sent`, `responded`, `escalated`, `withdrawn` |
 
 #### Scenario: Schema validator accepts a minimal DunningRecord
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a server-side schema rule with no screen of its own; covered by tests/Unit/Scenario/AccountsReceivableSchemaScenariosTest.php::testAMinimalDunningRecordIsAccepted (phpunit: a record with the required fields passes the merged DunningRecord schema, and an unknown dunning level is refused)
 
 - **GIVEN** the `DunningRecord` schema
 - **WHEN** an object with required fields is validated
@@ -314,7 +314,7 @@ The delivery sub-lifecycle MUST NOT alter the accounting `lifecycleState`
 `deliveryStatus`.
 
 #### Scenario: Schema validator accepts an ARInvoice with a delivery status
-@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
+@e2e exclude a schema rule with no screen of its own; covered by tests/Unit/Scenario/AccountsReceivableSchemaScenariosTest.php::testAnInvoiceWithADeliveryStatusIsAccepted (phpunit: a `queued` status with a transmission id passes, an unknown status is refused)
 
 - GIVEN the `ARInvoice` schema after this delta
 - WHEN an object with required AR fields plus `deliveryStatus: "queued"`,
@@ -322,7 +322,7 @@ The delivery sub-lifecycle MUST NOT alter the accounting `lifecycleState`
 - THEN validation MUST pass
 
 #### Scenario: Existing invoices remain valid without the new field
-@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
+@e2e exclude a schema rule with no screen of its own; covered by tests/Unit/Scenario/AccountsReceivableSchemaScenariosTest.php::testAMinimalDraftInvoiceIsAcceptedWithoutADeliveryStatus (phpunit: an invoice with no delivery status passes the schema). Not asserted: that a missing status is treated as `not-sent` when the object is loaded
 
 - GIVEN a pre-existing `ARInvoice` object with no `deliveryStatus`
 - WHEN it is loaded and re-validated
