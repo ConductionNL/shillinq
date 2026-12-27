@@ -32,7 +32,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Lifecycle;
 
-use OCA\Shillinq\Support\ReadsRegisterSlug;
+use OCA\Shillinq\Support\RegisterSlug;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
@@ -53,7 +53,6 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
  */
 class ComplianceValidator {
 
-	use ReadsRegisterSlug;
 	/**
 	 * Construct ComplianceValidator with lazy-loaded ObjectService.
 	 *
@@ -213,7 +212,7 @@ class ComplianceValidator {
 	 */
 	private function activeRules(mixed $administrationId): array {
 		return $this->objectService
-			->setRegister($this->getRegisterSlug())
+			->setRegister(RegisterSlug::fromConfig(config: $this->appConfig))
 			->setSchema('BankingRule')
 			->findAll(
 				[
@@ -471,7 +470,7 @@ class ComplianceValidator {
 	private function lookupSiblings(array $account, array $context): array|null {
 		try {
 			$siblings = $this->objectService
-				->setRegister($this->getRegisterSlug())
+				->setRegister(RegisterSlug::fromConfig(config: $this->appConfig))
 				->setSchema('TreasuryAccount')
 				->findAll(['filters' => ['administrationId' => $account['administrationId'], 'iban' => $account['iban']]]);
 		} catch (\Throwable $e) {
