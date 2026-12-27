@@ -11,7 +11,7 @@
       "LeaseContract": {
         "slug": "LeaseContract",
         "icon": "FileSign",
-        "version": "0.1.0",
+        "version": "0.2.0",
         "title": "Lease Contract",
         "description": "IFRS 16 lease-contract master record: one row per lease with lessor counterparty, asset class, term, payments, IBR, classification and a declarative draft→active→modified→terminated/expired lifecycle.",
         "x-schema-org": "schema:Order",
@@ -111,6 +111,14 @@
             "example": "vehicle",
             "title": "Asset Class"
           },
+          "assetFairValueWhenNew": {
+            "type": "number",
+            "minimum": 0,
+            "nullable": true,
+            "example": 2000.0,
+            "title": "Asset Fair Value When New",
+            "description": "Fair value of the underlying asset when new, compared with the policy's low-value threshold (IFRS 16.6)."
+          },
           "commencementDate": {
             "type": "string",
             "format": "date",
@@ -131,6 +139,12 @@
             "description": "Non-cancellable term in whole months.",
             "example": 36,
             "title": "Non Cancellable Term Months"
+          },
+          "purchaseOption": {
+            "type": "boolean",
+            "default": false,
+            "title": "Purchase Option",
+            "description": "Whether the lease contains an option to purchase the asset; a lease with one cannot take the IFRS 16.5 short-term exemption."
           },
           "extensionOptions": {
             "type": "array",
@@ -313,6 +327,18 @@
             "nullable": true,
             "example": "Non-cancellable term 36m; not short-term; asset value > threshold; capitalised.",
             "title": "Classification Rationale"
+          },
+          "classificationOverride": {
+            "type": "boolean",
+            "default": false,
+            "title": "Classification Override",
+            "description": "Set when the operator classifies the lease contrary to the exemption policy; the classification rationale must then give the business reason."
+          },
+          "exemptionPolicy": {
+            "type": "string",
+            "nullable": true,
+            "title": "Exemption Policy",
+            "description": "The Lease Portfolio Exemption Policy in effect at commencement that the classification was derived from."
           },
           "status": {
             "type": "string",
