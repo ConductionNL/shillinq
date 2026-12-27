@@ -125,20 +125,23 @@ the financial fields authored locally — `paymentTermDays`, `iban`, `bic`,
 to **nullable denormalised read caches** resolved from the NC Contact /
 pipelinq `Supplier`; shillinq MUST NOT author vendor identity master data.
 
-#### Scenario: Financial profile keyed by the contact UID
+#### Scenario: The payee links its contact by reference and keeps the financial fields
 
-- **GIVEN** a vendor whose identity is NC Contact `uid-acme`
-- **WHEN** its shillinq financial profile is loaded
-- **THEN** the `VendorFinancialProfile` MUST carry `contactsUid = uid-acme`,
-  expose `paymentTermDays` / `iban` / `creditLimit` as locally-authored fields,
-  and resolve `name`/`kvkNumber` from the contact (read cache, not authored)
+The merged register carries this requirement on `Payee` (accounts-payable-consolidation), not on a
+`VendorFinancialProfile` keyed by `contactsUid`.
 
-#### Scenario: Blocked vendor still suspends AP posting
+- **GIVEN** a payee whose contact is NC Contact `uid-acme`
+- **WHEN** its record is loaded
+- **THEN** `contactRef` MUST hold the reference to the contact (a nullable string; there is no `contactsUid`)
+- **AND** `paymentTermDays`, `bankAccount`, `creditLimit`, `apBalance`, `paymentBlocked` and `dunningPolicyRef` MUST be fields of the payee, with the lifecycle states active, blocked and archived
+@e2e exclude covered by tests/Unit/Scenario/AccountsPayableConsolidationScenariosTest.php::testPayeeKeepsTheFinancialFieldsAndLinksItsContactByReference (phpunit): it reads the Payee schema of the merged register. The identity fields (`name`, `kvkNumber`, `address`) are still authored on the payee; they are not read caches.
 
-- **GIVEN** a `VendorFinancialProfile` in `lifecycleState = blocked`
-- **WHEN** a new supplier invoice for that `contactsUid` is submitted to post
-- **THEN** the AP posting MUST be refused exactly as before the rename — the
-  financial control is unchanged
+#### Scenario: A payee with a payment block is left out of a payment run
+
+- **GIVEN** a payee with `paymentBlocked` set, by a user with a reason
+- **WHEN** a payment run is proposed or exported for an invoice of that payee
+- **THEN** the run MUST name the payee's invoice as blocked, as banking-payment-run REQ-BPR-004 says
+@e2e exclude covered by tests/Unit/PaymentRun/PaymentBlockCheckerTest.php::testAnInvoiceOfABlockedPayeeIsNamed (phpunit). Not built: refusing to post a supplier invoice of a blocked payee. `OpenBalanceGuard::vendorNotBlocked` still reads the retired `VendorMaster` schema and no register entry calls it (story shillinq#4737).
 
 ### Requirement: REQ-SPVP-006 — The system SHALL turn the `Vendors` page into a financial-profile view, not a master-data editor
 
@@ -146,13 +149,15 @@ The `Vendors` page (`src/manifest.json`, route `/bookkeeping/vendors`, bound to 
 Contact / pipelinq `Supplier`), and MUST allow editing only the financial
 fields. It MUST stay routable under `Purchasing` in `src/menu-layout.json`.
 
-#### Scenario: Identity fields are read-only in the shillinq vendor view
+#### Scenario: The Payees page lists the Payee schema
 
-- **GIVEN** the retitled vendor financial-profile page for `uid-acme`
-- **WHEN** an operator opens it
-- **THEN** `name` / `kvkNumber` / `address` MUST render read-only (sourced from
-  the NC Contact / pipelinq `Supplier`), AND only the financial fields
-  (`paymentTermDays`, `iban`, `creditLimit`, …) MUST be editable
+The vendor page of this requirement is the Payees page of accounts-payable-consolidation. It edits
+the payee as a whole; identity fields are not read-only there.
+
+- **GIVEN** the Bookkeeping menu
+- **WHEN** an operator opens Payees at `/bookkeeping/payees`
+- **THEN** the page MUST list the `Payee` schema of the shillinq register
+@e2e exclude covered by tests/Unit/Scenario/AccountsPayableConsolidationScenariosTest.php::testThePayeesPageIsBoundToThePayeeSchema (phpunit): it reads the page from src/manifest.d/bookkeeping-accounts-payable-core.json.
 
 ### Requirement: REQ-SPVP-007 — The system SHALL keep SupplierInvoices, AP and 3-way-match working against the financial profile + `productId`
 
