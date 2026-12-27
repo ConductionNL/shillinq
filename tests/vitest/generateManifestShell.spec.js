@@ -7,7 +7,7 @@
  * `src/manifest.d/*.json` (shillinq-manifest-boot-payload-reduction
  * REQ-MBP-001).
  *
- * @spec openspec/changes/shillinq-manifest-boot-payload-reduction/specs/manifest-boot-performance/spec.md#req-mbp-001
+ * @spec openspec/specs/manifest-boot-performance/spec.md#req-mbp-001
  */
 
 import fs from 'fs'

@@ -159,7 +159,7 @@ final class ThreeWayMatchExceptionControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/enforced-schema-authorization/tasks.md#2-state-guards
+	 * @spec openspec/changes/archive/2026-11-17-enforced-schema-authorization/tasks.md#2-state-guards
 	 */
 	public function testAcceptRefusesACallerWhoIsNoExceptionApprover(): void {
 		$this->groups = ['shillinq_bookkeeper', 'shillinq_procurement_officer'];
@@ -178,7 +178,7 @@ final class ThreeWayMatchExceptionControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/enforced-schema-authorization/tasks.md#2-state-guards
+	 * @spec openspec/changes/archive/2026-11-17-enforced-schema-authorization/tasks.md#2-state-guards
 	 */
 	public function testAControllerOrAnAdministratorMayAccept(): void {
 		$this->withParams(['administrationId' => 'adm-1', 'matchId' => 'match-3', 'resolutionNotes' => 'ok']);

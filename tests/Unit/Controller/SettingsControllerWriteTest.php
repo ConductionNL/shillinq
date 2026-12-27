@@ -129,7 +129,7 @@ final class SettingsControllerWriteTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-pay-row-action-keys/specs/portal-payment-initiation/spec.md (REQ-SPPI-010)
+	 * @spec openspec/specs/portal-payment-initiation/spec.md (REQ-SPPI-010)
 	 */
 	public function testAnUnsafeReturnAddressIsRefusedWith400(): void {
 		$this->request->method('getParams')->willReturn(['portal_payment_redirect_url' => 'javascript:alert(1)']);

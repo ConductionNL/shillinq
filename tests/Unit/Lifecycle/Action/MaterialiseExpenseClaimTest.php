@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/expenses-category-mapping/tasks.md#task-3.2
+ * @spec openspec/changes/archive/2026-11-20-expenses-category-mapping/tasks.md#task-3.2
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2

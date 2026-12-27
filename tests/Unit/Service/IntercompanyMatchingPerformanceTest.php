@@ -29,7 +29,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-intercompany-elimination/tasks.md#task-23
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-intercompany-elimination/tasks.md#task-23
  */
 
 declare(strict_types=1);

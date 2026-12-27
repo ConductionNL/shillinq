@@ -21,8 +21,8 @@
  *   - tests/Unit/Repair/RetireCostProjectStepTest.php (migration mapping)
  *   - Newman integration collection (schema unavailability, migratedFrom)
  *
- * @spec openspec/changes/retire-cost-project/tasks.md#phase-7
- * @spec openspec/changes/retire-cost-project/specs/retire-cost-project/spec.md (REQ-RCP-004/REQ-RCP-006)
+ * @spec openspec/changes/archive/2026-06-14-retire-cost-project/tasks.md#phase-7
+ * @spec openspec/changes/archive/2026-06-14-retire-cost-project/specs/retire-cost-project/spec.md (REQ-RCP-004/REQ-RCP-006)
  */
 
 import { expect, test } from '@playwright/test'

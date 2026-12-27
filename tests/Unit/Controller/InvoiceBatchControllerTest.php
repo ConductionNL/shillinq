@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/sales-invoice-sending/tasks.md#task-3.3
+ * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md#task-3.3
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ use RuntimeException;
 /**
  * The administration is checked first; the service's refusals become 400 and 404.
  *
- * @spec openspec/changes/sales-invoice-sending/specs/bookkeeping-accounts-receivable-core/spec.md#requirement-a-batch-creates-one-invoice-per-customer-req-sis-004
+ * @spec openspec/specs/bookkeeping-accounts-receivable-core/spec.md#requirement-a-batch-creates-one-invoice-per-customer-req-sis-004
  */
 #[CoversClass(InvoiceBatchController::class)]
 class InvoiceBatchControllerTest extends TestCase {

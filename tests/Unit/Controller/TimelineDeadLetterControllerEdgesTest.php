@@ -48,7 +48,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
  * @covers \OCA\Shillinq\Controller\TimelineDeadLetterController
  * @uses \OCA\Shillinq\Util\ObjectIdentifier
  *
- * @spec openspec/changes/bookings-pipelinq-customer-bridge-09-async-retry/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-09-async-retry/tasks.md
  */
 #[UsesClass(UtcIso::class)]
 #[UsesClass(SavedObjectId::class)]

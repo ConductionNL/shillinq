@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookings-resource-calendar/tasks.md#task-8
+ * @spec openspec/changes/archive/2026-06-14-bookings-resource-calendar/tasks.md#task-8
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -50,7 +50,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * Tests for CalendarController.
  *
- * @spec openspec/changes/bookings-resource-calendar/tasks.md#task-8
+ * @spec openspec/changes/archive/2026-06-14-bookings-resource-calendar/tasks.md#task-8
  */
 class CalendarControllerTest extends TestCase {
 

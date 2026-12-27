@@ -9,7 +9,7 @@
  * selects, checkboxes and close pressed through the handlers the template
  * bound.
  *
- * @spec openspec/changes/invoice-from-time-and-expense/tasks.md#task-15
+ * @spec openspec/changes/archive/2026-06-14-invoice-from-time-and-expense/tasks.md#task-15
  */
 
 import { describe, expect, it, vi } from 'vitest'

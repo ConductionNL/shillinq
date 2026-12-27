@@ -13,7 +13,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/missing-lifecycle-guards/tasks.md#task-4
+ * @spec openspec/changes/archive/2026-07-13-missing-lifecycle-guards/tasks.md#task-4
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -193,7 +193,7 @@ final class RegisterLifecycleGuardsResolveTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/missing-lifecycle-guards/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-07-13-missing-lifecycle-guards/tasks.md#task-4
 	 */
 	public function testEveryFqcnShapedLifecycleRequiresResolves(): void {
 		// Application.php plus the focused registrars it calls

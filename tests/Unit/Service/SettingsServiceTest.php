@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/spec/tasks.md#task-11
+ * @spec openspec/changes/archive/2026-06-14-spec/tasks.md#task-11
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -183,7 +183,7 @@ class SettingsServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-pay-row-action-keys/specs/portal-payment-initiation/spec.md (REQ-SPPI-010)
+	 * @spec openspec/specs/portal-payment-initiation/spec.md (REQ-SPPI-010)
 	 */
 	public function testThePortalReturnAddressIsStoredOnlyWhenHttps(): void {
 		$this->appManager->method('isInstalled')->willReturn(true);
@@ -569,7 +569,7 @@ class SettingsServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-14
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-14
 	 */
 	public function testSeedDefaultAdministrationFailsWhenOpenRegisterUnavailable(): void {
 		$this->appManager->expects($this->once())
@@ -593,7 +593,7 @@ class SettingsServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-14
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-14
 	 */
 	public function testDefaultAdministrationSeedFileIsValid(): void {
 		$seedPath = __DIR__ . '/../../../lib/Settings/seeds/administraties/default.json';
@@ -629,7 +629,7 @@ class SettingsServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/first-time-setup/specs/first-time-setup/spec.md
+	 * @spec openspec/specs/first-time-setup/spec.md
 	 */
 	public function testReadDefaultAdministrationCodeReturnsSeedFileValue(): void {
 		$reflection = new \ReflectionMethod(SettingsService::class, 'readDefaultAdministrationCode');
@@ -646,7 +646,7 @@ class SettingsServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-14
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-14
 	 */
 	public function testSeedDefaultAdministrationResolvesObjectService(): void {
 		$this->appManager->expects($this->once())
@@ -676,11 +676,11 @@ class SettingsServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-5
-	 * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-6
-	 * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-7
-	 * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-8
-	 * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-9
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-5
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-6
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-8
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-9
 	 */
 	public function testMultiAdministratieRegisterFragmentDeclaresSchemas(): void {
 		$fragmentPath = __DIR__ . '/../../../lib/Settings/register.d/bookkeeping-multi-administratie.json';
@@ -713,7 +713,7 @@ class SettingsServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-1
 	 */
 	public function testMultiAdministratieSchemasNotInMonolith(): void {
 		$monolithPath = __DIR__ . '/../../../lib/Settings/shillinq_register.json';

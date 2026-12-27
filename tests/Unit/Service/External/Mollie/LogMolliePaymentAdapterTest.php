@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/orphan-auth-remediation/specs/orphan-auth-remediation/spec.md
+ * @spec openspec/changes/archive/2026-07-16-orphan-auth-remediation/specs/orphan-auth-remediation/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
