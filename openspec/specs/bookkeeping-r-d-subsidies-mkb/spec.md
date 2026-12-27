@@ -33,7 +33,7 @@ regeling-specific kostencategorieën constraint (REQ-RDS-002)
 MUST apply.
 
 #### Scenario: An EU-Horizon subsidie gets the regeling label
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude partly covered by tests/Unit/Settings/KostenpostCategoryEnumTest.php::testSubsidieAndKostenpostCarryTheRegelingSet (phpunit: `Subsidie.subsidyScheme` has the values mit, sbir, eu-horizon, efro, react-eu and other). Not asserted: that a save with `eu-horizon` succeeds, which needs OpenRegister. The field is named `subsidyScheme`, not `subsidieRegeling` as the spec says.
 
 - **GIVEN** a new `Subsidie` record
 - **WHEN** it is stored with `subsidieRegeling: 'eu-horizon'`
@@ -58,7 +58,7 @@ allowed `kostencategorie` values (declaratively via JSON Schema
 Per ADR-031, no PHP category validator.
 
 #### Scenario: An invalid category for EU-Horizon is refused
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude partly covered by tests/Unit/Settings/KostenpostCategoryEnumTest.php (phpunit: the `Kostenpost.expenseCategory` enum is exactly the union of the five regelingen's categories). Not covered, spec drift: the per-regeling narrowing is not enforced (the `Kostenpost` description says why: an allOf/if-then block aborts the import, openregister#2419), so `equipment` is accepted for EU-Horizon.
 
 - **GIVEN** a `Subsidie` with `subsidieRegeling: 'eu-horizon'`
 - **WHEN** a kostenpost with `kostencategorie: 'equipment'` is
@@ -76,7 +76,7 @@ the report in the format required by the subsidie provider
 No PHP report renderer.
 
 #### Scenario: Horizon voortgangsrapportage groups costs per Horizon category
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude not covered: no test renders the docudesk template or checks the Horizon layout, and no aggregation by `kostencategorie` and `periodId` is declared on the `Subsidie` schema.
 
 - **GIVEN** a Horizon subsidie with kostenpost records in every
   Horizon category
@@ -99,7 +99,7 @@ subsidie's kostendossier + relevant external attachments (by
 URI per ADR-022). No PHP audit-pack builder.
 
 #### Scenario: EU-Horizon audit-pack includes timesheet references
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude not covered: the audit-pack template is declared in lib/Settings/docudesk-templates.json, but no test renders it, and there is no S&O-uren-staat schema to reference.
 
 - **GIVEN** a Horizon subsidie with personnel costs + related
   S&O-uren-staten
@@ -118,7 +118,7 @@ this and surface a warning when ≥90% of the max is reached. Per
 ADR-031, declarative — no PHP budget watcher.
 
 #### Scenario: Horizon indirect-25% warning at 90% usage
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude not covered, spec drift: no `x-openregister-calculations` block or code compares indirect-25-percent costs with 25% of direct costs; the `Subsidie` schema declares no calculation.
 
 - **GIVEN** a Horizon subsidie with €100 000 direct costs and
   €22 500 indirect-25% costs (projected over the remaining
