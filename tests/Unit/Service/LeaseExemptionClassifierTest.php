@@ -233,4 +233,21 @@ final class LeaseExemptionClassifierTest extends TestCase {
 		$policy['shortTermByClass'] = ['vehicles' => 'no'];
 		self::assertSame(expected: 'IFRS16-capitalised', actual: $this->classOf(lease: self::lease(), policies: [$policy]));
 	}//end testReadsYesNoElectionsPluralClassesAndSelfIds()
+
+	/**
+	 * Scenario: a threshold raise supersedes the policy that was in effect before it, not a later or the same one.
+	 *
+	 * @return void
+	 */
+	public function testANewPolicySupersedesTheOneBeforeIt(): void {
+		$first  = self::policy(id: 'lpe-2023', effective: '2023-01-01', threshold: 4000.0);
+		$old    = self::policy(id: 'lpe-old', effective: '2024-01-01', threshold: 5000.0);
+		$new    = self::policy(id: 'lpe-new', effective: '2024-07-01', threshold: 7000.0);
+		$future = self::policy(id: 'lpe-2025', effective: '2025-01-01', threshold: 8000.0);
+
+		$superseded = $this->classifier->supersededPolicy(policies: [$first, $new, $future, $old], newPolicy: $new);
+
+		self::assertSame(expected: 'lpe-old', actual: $superseded['id']);
+		self::assertNull(actual: $this->classifier->supersededPolicy(policies: [$first, $new], newPolicy: $first));
+	}//end testANewPolicySupersedesTheOneBeforeIt()
 }//end class

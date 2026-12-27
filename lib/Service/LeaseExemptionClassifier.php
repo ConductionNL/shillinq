@@ -114,6 +114,35 @@ class LeaseExemptionClassifier {
 	}//end policyInEffect()
 
 	/**
+	 * The policy a new policy supersedes: the one with the latest effective date before it.
+	 *
+	 * @param array<int,array<string,mixed>> $policies  The administration's policies, the new one included or not.
+	 * @param array<string,mixed>            $newPolicy The policy that was just saved.
+	 *
+	 * @return array<string,mixed>|null The earlier policy, or null for the first policy.
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-exemptions/spec.md#req-le-005-policy-changes-and-overrides-are-auditable
+	 */
+	public function supersededPolicy(array $policies, array $newPolicy): ?array {
+		$newId = $this->policyId(policy: $newPolicy);
+		$day   = substr(trim((string) ($newPolicy['policyEffectiveDate'] ?? '')), 0, 10);
+		if ($day === '') {
+			return null;
+		}
+
+		$earlier = array_filter(
+			$policies,
+			fn (mixed $policy): bool => is_array($policy) === true
+				&& $this->policyId(policy: $policy) !== $newId
+				&& substr(trim((string) ($policy['policyEffectiveDate'] ?? '')), 0, 10) < $day
+		);
+
+		$previousDay = date('Y-m-d', (int) strtotime($day.' -1 day'));
+
+		return $this->policyInEffect(policies: array_values($earlier), date: $previousDay);
+	}//end supersededPolicy()
+
+	/**
 	 * The classification the policy gives a lease, with its audit rationale.
 	 *
 	 * @param array<string,mixed>            $lease    The LeaseContract.
