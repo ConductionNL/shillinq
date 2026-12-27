@@ -19805,11 +19805,6 @@
         },
         "validations": {
           "onCreate": {
-            "zoneRequiresParent": {
-              "condition": "locationType IN ('zone', 'bin') AND parentLocationId IS NULL",
-              "message": "Zone and bin locations require a parentLocationId.",
-              "messageNl": "Zone- en bin-locaties vereisen een bovenliggende locatie."
-            },
             "warehouseNoParent": {
               "condition": "locationType IN ('warehouse', 'in-transit') AND parentLocationId IS NOT NULL",
               "message": "Warehouse and in-transit locations must not have a parent.",
