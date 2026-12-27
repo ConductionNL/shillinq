@@ -384,6 +384,8 @@ to dispatch via aangetekende post:
   + trackingUrl; deliveryStatus MUST poll PostNL for update; upon confirmation,
   postageStatus.deliveredAt MUST be set; evidence archived.
 
+@e2e exclude covered in part by tests/Unit/Service/DunningRunServiceTest.php::testExecuteStageRecordsTheAdaptersDeliveredStatusAndPostageEvidence (phpunit: a stage 4 run on the registered-post channel is sent once through the channel adapter, comes back DELIVERED and carries the barcode in postageStatus); the test names the channel REGISTERED_POST, not AANGETEKENDE_POST, and no test asserts the tracking URL, the polling for an update, deliveredAt or the archiving of the evidence
+
 ### REQ-CCD-010: Oninbare-afschrijving register SHALL record write-off with BTW-teruggaaf per art. 29 OB
 
 The `OninbaarAfschrijving` register MUST declare a fixed minimum field set:
