@@ -88,6 +88,8 @@ The system MUST NOT allow zelfstandigenaftrek (EUR 2.470 in 2026) unless the ond
   - Sets `IBOndernemersaftrek.urencriterium.evidenceRef = "uren-tracker-2025-ond-001234"` for audit trail
   - Includes `zelfstandigenaftrek: 2.470` in the final belastbare-winst berekening
 
+@e2e exclude proven in part by tests/Unit/Guard/UrencriteriumGuardTest.php (testExcludedHoursDoNotQualify, testFiltersByPersonAndYear: the hours that count toward the 1225-hour criterion leave out excluded categories, other people and other years) and tests/Unit/Service/IbAangifteZzpFragmentTest.php::testCalculationsAreParameterisedAndGuardSeamsExist (the hoursCriterion calculation of IBOndernemersaftrek points at UrencriteriumGuard::currentYtdHours) (phpunit); spec drift: the schema holds `hoursCriterion` and `selfEmployedDeduction`, not the nested `urencriterium.behaald` and `zelfstandigenaftrek.toegestaan` fields named here, and no test asserts the amount of 2470 or the evidence reference
+
 #### Scenario: Aftrek geblokkeerd bij onvoldoende uren
 
 - **GIVEN** the urencriterium-tracker rapporteert 1180 uren voor 2025 (45 uren tekort)
@@ -101,6 +103,8 @@ The system MUST NOT allow zelfstandigenaftrek (EUR 2.470 in 2026) unless the ond
   - Displays blokkende error: "Zelfstandigenaftrek niet toegestaan. Urencriterium niet behaald: 1180 uren gerapporteerd; 1225 uren vereist (45 uren tekort). Uren toevoegen in de urentracker."
   - Provides a clickable link to the urentracker module for repair
   - Does NOT allow filing (status = INGEDIEND) until uren are corrected OR accounted-skipped
+
+@e2e exclude proven in part by tests/Unit/Guard/UrencriteriumGuardTest.php (testExcludedHoursDoNotQualify, testFiltersByPersonAndYear) and tests/Unit/Service/IbAangifteZzpFragmentTest.php::testCalculationsAreParameterisedAndGuardSeamsExist (phpunit): the hours counted toward the 1225-hour criterion and the schema wiring of that guard; no test asserts the blocking message with its shortfall and link, the GEVALIDEERD_MET_WAARSCHUWING status being set, the zero deduction or that filing is refused, and the schema names `hoursCriterion` and `selfEmployedDeduction` where the scenario names `urencriterium.behaald` and `zelfstandigenaftrek.toegestaan`
 
 ### Requirement: REQ-IB-003 MKB-winsvrijstelling automatic application
 
