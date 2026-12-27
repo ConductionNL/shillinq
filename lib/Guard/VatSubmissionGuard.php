@@ -81,20 +81,30 @@ class VatSubmissionGuard {
 			return true;
 		}
 
-		try {
-			$computed = $this->returns->payableOf(return: $return);
-		} catch (\Throwable $e) {
-			$this->logger->error(
-				'VatSubmissionGuard: the return amount could not be computed, denying submit (fail-closed)',
-				['exception' => $e->getMessage()]
-			);
-			return false;
-		}
-
+		$computed = $this->computedAmount(return: $return);
 		if ($computed === null) {
 			return false;
 		}
 
 		return (new ApprovalThreshold())->allows(subject: array_merge($return, ['amount' => $computed]), amountField: 'amount');
 	}//end requireApproval()
+
+	/**
+	 * The amount the ledger computes for a return, or null when it cannot (fail-closed).
+	 *
+	 * @param array<string, mixed> $return The VatReturn data.
+	 *
+	 * @return float|null The payable amount, null when the ledger fails or has none.
+	 */
+	private function computedAmount(array $return): ?float {
+		try {
+			return $this->returns->payableOf(return: $return);
+		} catch (\Throwable $e) {
+			$this->logger->error(
+				'VatSubmissionGuard: the return amount could not be computed, denying submit (fail-closed)',
+				['exception' => $e->getMessage()]
+			);
+			return null;
+		}
+	}//end computedAmount()
 }//end class
