@@ -129,6 +129,7 @@ The system MUST detect:
 - **THEN** flag MUST be generated: `FACTUURFREQUENTIE_LIJKT_OP_LOON`
 - **AND** suggestion MUST be: "Vary invoice amount based on actual hours; invoice per deliverable"
 - **AND** flag status MUST be MIDDEN, with note: "Maandfacturatie met vast bedrag oogt als loon"
+@e2e exclude a detection rule with no screen of its own; proven by tests/Unit/BackgroundJob/DBAJobsCharacterisationTest.php::testSixMonthlyInvoicesOnTheFirstAtAboutFourThousandAreFlagged (six invoices on the 1st at EUR 4.000 within 2% are detected, a sixth at EUR 5.200 is not) (phpunit)
 
 #### Scenario: No flag with variatie
 @e2e exclude covered by tests/Unit/BackgroundJob/DBAJobsCharacterisationTest.php::testNoFlagWithVariatie (phpunit)
@@ -147,12 +148,14 @@ when omzetconcentratie > 70% on a single klant (12-month rolling), or when langj
 - **WHEN** portfolio-aggregatie is computed
 - **THEN** concentratie.status MUST be "WAARSCHUWING"
 - **AND** dashboard MUST show banner: "One client represents 73% of revenue (threshold: 70%)"
+@e2e exclude an aggregation rule; proven by tests/Unit/BackgroundJob/DBAJobsCharacterisationTest.php::testOneCustomerWithSeventyThreePercentIsAConcentrationWarning (73% gives status WARNING, the share and the 0.70 threshold the banner reads; the banner text is rendered by the dashboard widget) (phpunit)
 
 #### Scenario: Langjarige hoofdrelatie
 - **GIVEN** klant X exists 2.5 years, delivers 55% revenue
 - **WHEN** aggregatie runs
 - **THEN** flag MUST be generated: `LANGJARIGE_HOOFDRELATIE`
 - **AND** flag.details MUST include: "Duur: 2.5 jaar, Omzetaandeel: 55%"
+@e2e exclude a detection rule with no screen of its own; proven by tests/Unit/BackgroundJob/DBAJobsCharacterisationTest.php::testACustomerOfTwoAndAHalfYearsWithFiftyFivePercentIsALongMainRelationship (2.5 years and share 0.55 are computed and the flag detector fires) (phpunit)
 
 ### Requirement: REQ-DBA-006: Multiple engagement signaal voor zelfde concern
 
