@@ -498,16 +498,28 @@ class PaymentRequestActionController extends Controller {
 					'legalBasis' => ($fee['legalBasis'] ?? null),
 				]);
 		} catch (\Throwable $e) {
-			// The exception text can name storage internals: log it, answer a fixed slug (REQ-003).
-			$this->logger->error('PaymentRequestActionController: creating the leges request failed', ['exception' => $e]);
-			return new JSONResponse(
-				['message' => 'The leges request could not be created.', 'error' => 'leges-create-failed'],
-				$this->createFailureStatus(e: $e)
-			);
+			return $this->legesFailure(failure: $e);
 		}
 
 		return new JSONResponse(['request' => $created, 'fee' => $fee]);
 	}//end createLeges()
+
+	/**
+	 * The answer to a leges request that could not be created: logged, with a fixed sentence and slug.
+	 *
+	 * The exception text can name storage internals, so it is logged and never answered (REQ-003).
+	 *
+	 * @param \Throwable $failure The failure.
+	 *
+	 * @return JSONResponse The fixed answer, with the status createFailureStatus() picks.
+	 */
+	private function legesFailure(\Throwable $failure): JSONResponse {
+		$this->logger->error('PaymentRequestActionController: creating the leges request failed', ['exception' => $failure]);
+		return new JSONResponse(
+			['message' => 'The leges request could not be created.', 'error' => 'leges-create-failed'],
+			$this->createFailureStatus(e: $failure)
+		);
+	}//end legesFailure()
 
 	/**
 	 * The status for a failed create: 403 when the leaf refused it, else 409.

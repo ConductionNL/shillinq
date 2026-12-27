@@ -130,11 +130,7 @@ class AdministrationResultsController extends Controller {
 
 		return $this->answer(
 			build: function (string $administrationId) use ($segment, $periodId): array {
-				$envelope = $this->results->segmentResults(
-					administrationId: $administrationId,
-					segment: $segment,
-					periodId: $periodId
-				);
+				$envelope = $this->results->segmentResults(administrationId: $administrationId, segment: $segment, periodId: $periodId);
 				$envelope['periods'] = $this->results->fiscalPeriods(administrationId: $administrationId);
 				return $envelope;
 			}

@@ -265,8 +265,8 @@ final class VatSuppletieFilingControllerTest extends TestCase {
 		$this->digipoort->method('submit')->willThrowException(new \LogicException('socket closed'));
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects(self::once())->method('error')->with(
-			'VatSuppletieFilingController: filing the supplementary return failed',
-			['correctionId' => 'corr-q2', 'exception' => 'socket closed']
+			'VatSuppletieFilingController: failed to file the supplementary return',
+			['exception' => 'socket closed']
 		);
 
 		$response = $this->controller(logger: $logger)->file(correctionId: 'corr-q2');

@@ -103,12 +103,8 @@ class VatSuppletieFilingController extends Controller {
 
 		try {
 			$document = $this->filing->document(correction: $correction);
-		} catch (VatSuppletieRefusedException $refusal) {
-			// Only the service's own refusals are written for the caller (REQ-003).
-			return new JSONResponse(['message' => $refusal->getMessage(), 'error' => $refusal->slug], Http::STATUS_CONFLICT);
 		} catch (Throwable $e) {
-			$this->logger->error('VatSuppletieFilingController: building the supplementary return failed', ['exception' => $e]);
-			return new JSONResponse(['error' => 'Failed to build the supplementary return'], Http::STATUS_INTERNAL_SERVER_ERROR);
+			return $this->failure(failure: $e, action: 'build the supplementary return');
 		}
 
 		return new DataDownloadResponse(
@@ -140,28 +136,51 @@ class VatSuppletieFilingController extends Controller {
 		try {
 			$filed = $this->filing->file(correction: $correction);
 		} catch (SuppletieFilingUnavailableException $e) {
-			return new JSONResponse(
-				[
-					// The app's own refusal, worded for the caller, with a fixed slug (REQ-003).
-					'message' => $e->getMessage(),
-					'error' => 'vat-suppletie-filing-unavailable',
-					'download' => '/apps/shillinq/api/vat-corrections/' . $correctionId . '/supplementary-return',
-				],
-				Http::STATUS_CONFLICT
-			);
-		} catch (VatSuppletieRefusedException $refusal) {
-			return new JSONResponse(['message' => $refusal->getMessage(), 'error' => $refusal->slug], Http::STATUS_CONFLICT);
+			return self::unavailable(failure: $e, correctionId: $correctionId);
 		} catch (Throwable $e) {
-			$this->logger->error(
-				'VatSuppletieFilingController: filing the supplementary return failed',
-				['correctionId' => $correctionId, 'exception' => $e->getMessage()]
-			);
-
-			return new JSONResponse(['error' => 'Failed to file the supplementary return'], Http::STATUS_INTERNAL_SERVER_ERROR);
-		}//end try
+			return $this->failure(failure: $e, action: 'file the supplementary return');
+		}
 
 		return new JSONResponse(['data' => $filed], Http::STATUS_OK);
 	}//end file()
+
+	/**
+	 * The answer while Digipoort is not connected: the app's own sentence, a fixed slug and the download link.
+	 *
+	 * @param SuppletieFilingUnavailableException $failure      The refusal.
+	 * @param string                              $correctionId The correction to download instead.
+	 *
+	 * @return JSONResponse 409
+	 */
+	private static function unavailable(SuppletieFilingUnavailableException $failure, string $correctionId): JSONResponse {
+		return new JSONResponse(
+			[
+				// The app's own refusal, worded for the caller, with a fixed slug (REQ-003).
+				'message' => $failure->getMessage(),
+				'error' => 'vat-suppletie-filing-unavailable',
+				'download' => '/apps/shillinq/api/vat-corrections/' . $correctionId . '/supplementary-return',
+			],
+			Http::STATUS_CONFLICT
+		);
+	}//end unavailable()
+
+	/**
+	 * The answer to a failed action: a service refusal is passed on, anything else is logged and answered generically.
+	 *
+	 * @param Throwable $failure The failure.
+	 * @param string    $action  What failed, as in "Failed to <action>".
+	 *
+	 * @return JSONResponse 409 for a refusal, 500 otherwise
+	 */
+	private function failure(Throwable $failure, string $action): JSONResponse {
+		if ($failure instanceof VatSuppletieRefusedException) {
+			// Only the service's own refusals are written for the caller (REQ-003).
+			return new JSONResponse(['message' => $failure->getMessage(), 'error' => $failure->slug], Http::STATUS_CONFLICT);
+		}
+
+		$this->logger->error('VatSuppletieFilingController: failed to ' . $action, ['exception' => $failure->getMessage()]);
+		return new JSONResponse(['error' => 'Failed to ' . $action], Http::STATUS_INTERNAL_SERVER_ERROR);
+	}//end failure()
 
 	/**
 	 * The correction, or the refusal: 401 without a user, 400 for a malformed id,

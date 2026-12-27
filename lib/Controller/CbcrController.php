@@ -342,19 +342,36 @@ class CbcrController extends Controller {
 				continue;
 			}
 
-			try {
-				$this->figures->readFromBooks(entityId: $id, fiscalYear: $year);
-			} catch (CbcrFiguresRefusedException $refusal) {
-				$failed[$id] = $refusal->getMessage();
-			} catch (Throwable $e) {
-				// Not a refusal: its text is logged, never passed on (REQ-003).
-				$this->logger->error('CbcrController: reading figures failed', ['entityId' => $id, 'exception' => $e->getMessage()]);
-				$failed[$id] = $this->l10n->t('The figures could not be read.');
+			$failure = $this->readEntity(id: $id, year: $year);
+			if ($failure !== null) {
+				$failed[$id] = $failure;
 			}
 		}
 
 		return $this->figures->summarise(upeId: $upeId, fiscalYear: $year) + ['notRead' => $failed];
 	}//end prepareYear()
+
+	/**
+	 * Read one entity's figures from its books.
+	 *
+	 * @param string $id   The entity.
+	 * @param int    $year The fiscal year.
+	 *
+	 * @return string|null Why it was not read, or null when it was.
+	 */
+	private function readEntity(string $id, int $year): ?string {
+		try {
+			$this->figures->readFromBooks(entityId: $id, fiscalYear: $year);
+		} catch (CbcrFiguresRefusedException $refusal) {
+			return $refusal->getMessage();
+		} catch (Throwable $e) {
+			// Not a refusal: its text is logged, never passed on (REQ-003).
+			$this->logger->error('CbcrController: reading figures failed', ['entityId' => $id, 'exception' => $e->getMessage()]);
+			return $this->l10n->t('The figures could not be read.');
+		}
+
+		return null;
+	}//end readEntity()
 
 	/**
 	 * Run one year-bound action and answer with its result.
