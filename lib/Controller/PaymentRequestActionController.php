@@ -38,6 +38,7 @@ use OCA\Shillinq\Kernel\Contracts\FeeScheduleServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\PaymentActionAuthorizerInterface;
 use OCA\Shillinq\Kernel\Contracts\PaymentRequestLeafProviderInterface;
 use OCA\Shillinq\Kernel\Contracts\PaymentSettlementServiceInterface;
+use OCA\Shillinq\Kernel\Exception\PaymentSettlementRefusedException;
 use OCA\Shillinq\Util\ObjectIdentifier;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -303,7 +304,7 @@ class PaymentRequestActionController extends Controller {
 	}//end settlementAmount()
 
 	/**
-	 * Build the settlement record, or the refusal when its input is invalid.
+	 * Build the settlement record, the refusal when its input is invalid, or a logged 500.
 	 *
 	 * @param array<string, mixed> $input The settlement's method, amount, reference and reason.
 	 *
@@ -315,8 +316,12 @@ class PaymentRequestActionController extends Controller {
 				input: $input,
 				actor: $this->authorizer->callerId(),
 			);
-		} catch (\InvalidArgumentException $e) {
-			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
+		} catch (PaymentSettlementRefusedException $refusal) {
+			// Only the service's own refusals, worded for the caller, reach the response (REQ-003).
+			return new JSONResponse(['message' => $refusal->getMessage(), 'error' => $refusal->slug], Http::STATUS_BAD_REQUEST);
+		} catch (\Throwable $e) {
+			$this->logger->error('PaymentRequestActionController: building the settlement failed', ['exception' => $e->getMessage()]);
+			return new JSONResponse(['error' => 'The settlement could not be recorded.'], Http::STATUS_INTERNAL_SERVER_ERROR);
 		}
 
 		return $settlement;

@@ -24,6 +24,7 @@ namespace OCA\Shillinq\Tests\Unit\Controller;
 
 use OCA\Shillinq\Controller\PaymentRequestActionController;
 use OCA\Shillinq\Integration\PaymentRequestLeafProvider;
+use OCA\Shillinq\Kernel\Contracts\PaymentSettlementServiceInterface;
 use OCA\Shillinq\Service\FeeScheduleService;
 use OCA\Shillinq\Service\ObjectPaymentRequestValidator;
 use OCA\Shillinq\Service\PaymentActionAppGrant;
@@ -127,6 +128,7 @@ final class PaymentRequestActionControllerTest extends TestCase {
 		array $stored,
 		bool $mayAdminister,
 		bool $mayRequest = true,
+		?PaymentSettlementServiceInterface $settlements = null,
 	): PaymentRequestActionController {
 		$saved = &$this->saved;
 		$registersSeen = &$this->registersSeen;
@@ -278,7 +280,7 @@ final class PaymentRequestActionControllerTest extends TestCase {
 				settlements: new PaymentSettlementService(),
 				appGrant: new PaymentActionAppGrant(appConfig: $appConfig, appManager: $this->createMock(IAppManager::class)),
 			),
-			new PaymentSettlementService(),
+			($settlements ?? new PaymentSettlementService()),
 		);
 	}//end makeController()
 
@@ -357,8 +359,32 @@ final class PaymentRequestActionControllerTest extends TestCase {
 		$response = $controller->settle('pr-1', '   ', 'pin');
 
 		self::assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
+		self::assertSame(
+			['message' => 'A settlement needs the reference a later bank reconciliation will match on.', 'error' => 'settlement-reference-missing'],
+			$response->getData()
+		);
 		self::assertSame([], $this->saved);
 	}//end testSettlementNeedsAReference()
+
+	/**
+	 * An InvalidArgumentException that is not a settlement refusal is a logged
+	 * 500 without its text, and nothing is written.
+	 *
+	 * @return void
+	 */
+	public function testAForeignSettlementFailureIsAServerError(): void {
+		$real        = new PaymentSettlementService();
+		$settlements = $this->createMock(PaymentSettlementServiceInterface::class);
+		$settlements->method('amountOf')->willReturnCallback(static fn (array $request): ?float => $real->amountOf(request: $request));
+		$settlements->method('build')->willThrowException(new \InvalidArgumentException('cents overflow in /var/www/lib'));
+		$controller = $this->makeController(['PaymentRequest' => [$this->storedRequest()]], mayAdminister: true, settlements: $settlements);
+
+		$response = $controller->settle('pr-1', 'PIN-2026-0001', 'pin');
+
+		self::assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $response->getStatus());
+		self::assertSame(['error' => 'The settlement could not be recorded.'], $response->getData());
+		self::assertSame([], $this->saved);
+	}//end testAForeignSettlementFailureIsAServerError()
 
 	/**
 	 * A permitted handler settles a pending request, and the record says who did
