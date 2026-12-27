@@ -38,7 +38,7 @@ namespace OCA\Shillinq\Repair;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Shillinq\Repair\Support\RunsUnderSystemIdentity;
-use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Support\ReadsRegisterSlug;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
@@ -56,6 +56,7 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/bookkeeping-bbv-compliance/spec.md
  */
 class InitializeBbvAdministration implements IRepairStep {
+	use ReadsRegisterSlug;
 	use RunsUnderSystemIdentity;
 
 	private const BBV_ADMINISTRATION_TYPES = ['municipality', 'province', 'waterAuthority'];
@@ -88,15 +89,6 @@ class InitializeBbvAdministration implements IRepairStep {
 	public function getName(): string {
 		return 'Bootstrap BBV-administraties with algemene reserve and taakveld 0.10';
 	}//end getName()
-
-	/**
-	 * Resolve the configured register slug (falls back to 'shillinq').
-	 *
-	 * @return string
-	 */
-	private function getRegisterSlug(): string {
-		return RegisterSlug::fromConfig(config: $this->appConfig);
-	}//end getRegisterSlug()
 
 	/**
 	 * Run the repair step.

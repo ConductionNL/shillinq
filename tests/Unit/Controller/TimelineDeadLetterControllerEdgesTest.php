@@ -35,6 +35,9 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Shillinq\Support\UtcIso;
+use OCA\Shillinq\Util\SavedObjectId;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The dead-letter endpoints when OpenRegister is absent, when a read or a
@@ -47,6 +50,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  *
  * @spec openspec/changes/bookings-pipelinq-customer-bridge-09-async-retry/tasks.md
  */
+#[UsesClass(UtcIso::class)]
+#[UsesClass(SavedObjectId::class)]
 final class TimelineDeadLetterControllerEdgesTest extends TestCase {
 
 	/**

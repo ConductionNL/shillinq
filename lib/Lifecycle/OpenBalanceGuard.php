@@ -30,7 +30,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Lifecycle;
 
-use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Support\ReadsRegisterSlug;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -47,6 +47,8 @@ use OCA\Shillinq\Support\Cents;
  * @spec openspec/specs/bookkeeping-accounts-payable-core/spec.md#req-ap-002
  */
 class OpenBalanceGuard {
+
+	use ReadsRegisterSlug;
 	/**
 	 * Construct the guard with lazy DI of OR's ObjectService.
 	 *
@@ -62,15 +64,6 @@ class OpenBalanceGuard {
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
-
-	/**
-	 * Resolve the configured register slug, defaulting to 'shillinq'.
-	 *
-	 * @return string
-	 */
-	private function getRegisterSlug(): string {
-		return RegisterSlug::fromConfig(config: $this->appConfig);
-	}//end getRegisterSlug()
 
 	/**
 	 * Sum the outstanding gross amount of open sub-ledger invoices for a party.

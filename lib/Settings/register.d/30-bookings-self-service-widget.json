@@ -76,12 +76,6 @@
         "description": "A per-business API access key for the public self-service widget. Only the password_hash of the key is stored; the plaintext key is shown once on generation and never persisted.",
         "x-schema-org": "schema:DigitalDocument",
         "type": "object",
-        "required": [
-          "businessId",
-          "apiKeyHash",
-          "isActive",
-          "administrationId"
-        ],
         "properties": {
           "businessId": {
             "type": "string",

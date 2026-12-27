@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/receivables-payment-links/tasks.md#task-3.1
+ * @spec openspec/changes/archive/2026-12-26-receivables-payment-links/tasks.md#task-3.1
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -37,7 +37,7 @@ use OCP\IConfig;
 /**
  * Signs, verifies and rotates the pay link tokens of an administration.
  *
- * @spec openspec/changes/receivables-payment-links/tasks.md#task-3.1
+ * @spec openspec/changes/archive/2026-12-26-receivables-payment-links/tasks.md#task-3.1
  */
 class PayLinkService {
 
@@ -98,7 +98,7 @@ class PayLinkService {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/receivables-payment-links/tasks.md#task-3.1
+	 * @spec openspec/changes/archive/2026-12-26-receivables-payment-links/tasks.md#task-3.1
 	 */
 	public function tokenFor(string $administrationId, string $invoiceId): ?string {
 		if (preg_match(self::ID_PATTERN, $administrationId) !== 1 || preg_match(self::ID_PATTERN, $invoiceId) !== 1) {
@@ -122,7 +122,7 @@ class PayLinkService {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/receivables-payment-links/specs/ar-invoice-payment-links/spec.md#requirement-the-invoice-carries-a-pay-link-that-works-until-it-is-paid-req-rpl-004
+	 * @spec openspec/changes/archive/2026-12-26-receivables-payment-links/specs/ar-invoice-payment-links/spec.md#requirement-the-invoice-carries-a-pay-link-that-works-until-it-is-paid-req-rpl-004
 	 */
 	public function forInvoice(array $invoice): ?string {
 		$page = trim($this->appConfig->getValueString(AppIdentity::APP_ID, self::PAGE_KEY, ''));
@@ -156,7 +156,7 @@ class PayLinkService {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/receivables-payment-links/tasks.md#task-3.2
+	 * @spec openspec/changes/archive/2026-12-26-receivables-payment-links/tasks.md#task-3.2
 	 */
 	public function forOpenInvoice(array $invoice): ?string {
 		$state = (string)($invoice['lifecycleState'] ?? ($invoice['state'] ?? ''));
@@ -178,7 +178,7 @@ class PayLinkService {
 	 *
 	 * @return array{administrationId: string, invoiceId: string}|null
 	 *
-	 * @spec openspec/changes/receivables-payment-links/specs/portal-payment-initiation/spec.md#requirement-a-signed-pay-link-is-accepted-from-the-portals-guest-page-req-rpl-006
+	 * @spec openspec/changes/archive/2026-12-26-receivables-payment-links/specs/portal-payment-initiation/spec.md#requirement-a-signed-pay-link-is-accepted-from-the-portals-guest-page-req-rpl-006
 	 */
 	public function verify(string $token, ?string $expectedAdministrationId=null): ?array {
 		$parts = explode('.', trim($token));
@@ -288,7 +288,7 @@ class PayLinkService {
 	 *
 	 * @return int The new key generation.
 	 *
-	 * @spec openspec/changes/receivables-payment-links/tasks.md#task-3.1
+	 * @spec openspec/changes/archive/2026-12-26-receivables-payment-links/tasks.md#task-3.1
 	 */
 	public function rotate(string $administrationId): int {
 		$next = ($this->generation(administrationId: $administrationId) + 1);

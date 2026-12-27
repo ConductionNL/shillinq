@@ -40,7 +40,7 @@ use DateTimeZone;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Shillinq\BackgroundJob\Support\RunsJobAsSystem;
-use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Support\ReadsRegisterSlug;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\IJob;
 use OCP\BackgroundJob\TimedJob;
@@ -54,6 +54,7 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/changes/zzp-cashflow-13wk/tasks.md#task-19
  */
 class HorizonRollingJob extends TimedJob {
+	use ReadsRegisterSlug;
 	use RunsJobAsSystem;
 
 	/**
@@ -92,15 +93,6 @@ class HorizonRollingJob extends TimedJob {
 		$this->setAllowParallelRuns(allow: false);
 
 	}//end __construct()
-
-	/**
-	 * Return the configured register slug, falling back to 'shillinq'.
-	 *
-	 * @return string
-	 */
-	private function getRegisterSlug(): string {
-		return RegisterSlug::fromConfig(config: $this->appConfig);
-	}//end getRegisterSlug()
 
 	/**
 	 * Run the job inside OpenRegister's system context.

@@ -1753,7 +1753,7 @@
 				"reachedOn": "PaymentRequests /bookkeeping/payment-requests (via menu Sales > Payment requests)",
 				"owner": "ConductionNL/shillinq",
 				"change": "receivables-payment-links",
-				"requirement": "openspec/changes/receivables-payment-links/specs/ar-invoice-payment-links :: The invoice carries a pay link that works until it is paid (REQ-RPL-004)"
+				"requirement": "openspec/changes/archive/2026-12-26-receivables-payment-links/specs/ar-invoice-payment-links :: The invoice carries a pay link that works until it is paid (REQ-RPL-004)"
 			},
 			"screen": {
 				"canvas": "design-system",
@@ -1771,7 +1771,7 @@
 			"feature": "online-payments",
 			"featureConfidence": "high",
 			"source": "competitor",
-			"note": "A payment request can be kept and a link mailed if one is filled in, but no provider creates the iDEAL/card link and it is not printed on the invoice. Specified 2026-09-27 in openspec/changes/receivables-payment-links (OpenSpec pass)."
+			"note": "A payment request can be kept and a link mailed if one is filled in, but no provider creates the iDEAL/card link and it is not printed on the invoice. Specified 2026-09-27 in openspec/changes/archive/2026-12-26-receivables-payment-links (OpenSpec pass)."
 		},
 		{
 			"id": "sal-qr",
@@ -2492,8 +2492,8 @@
 				"owner": "ConductionNL/shillinq",
 				"change": "receivables-payment-links",
 				"requirement": [
-					"openspec/changes/receivables-payment-links/specs/ar-invoice-payment-links :: A payment request gets a live link from the provider through integriq (REQ-RPL-001)",
-					"openspec/changes/receivables-payment-links/specs/ar-invoice-payment-links :: A payment reported by integriq is recorded automatically (REQ-RPL-003)"
+					"openspec/changes/archive/2026-12-26-receivables-payment-links/specs/ar-invoice-payment-links :: A payment request gets a live link from the provider through integriq (REQ-RPL-001)",
+					"openspec/changes/archive/2026-12-26-receivables-payment-links/specs/ar-invoice-payment-links :: A payment reported by integriq is recorded automatically (REQ-RPL-003)"
 				],
 				"plan": [
 					"case-payment-requests",
@@ -2519,7 +2519,7 @@
 			"feature": "online-payments",
 			"featureConfidence": "high",
 			"source": "own-code",
-			"note": "The request, its mail and a manual 'paid' record work; online payment and automatic paid status need a real provider adapter that is not bound. Specified 2026-09-27 in openspec/changes/receivables-payment-links (OpenSpec pass)."
+			"note": "The request, its mail and a manual 'paid' record work; online payment and automatic paid status need a real provider adapter that is not bound. Specified 2026-09-27 in openspec/changes/archive/2026-12-26-receivables-payment-links (OpenSpec pass)."
 		},
 		{
 			"id": "rec-ai-debtor",

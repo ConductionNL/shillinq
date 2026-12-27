@@ -45,7 +45,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Shillinq\Kernel\Contracts\EuDeclarationBuilderInterface;
 use OCA\Shillinq\Kernel\Contracts\ObjectTransitionRunnerInterface;
 use OCA\Shillinq\Lifecycle\EuExpenditureGuard;
-use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Support\ReadsFoundRows;
 use OCA\Shillinq\Util\ObjectIdentifier;
 use OCP\IAppConfig;
 use OCA\Shillinq\Support\Cents;
@@ -56,6 +56,8 @@ use OCA\Shillinq\Support\Cents;
  * @spec openspec/changes/archive/2026-11-24-public-sector-grant-accountability/specs/bookkeeping-single-audit-eu-fondsen/spec.md
  */
 class EuDeclarationBuilder implements EuDeclarationBuilderInterface {
+
+	use ReadsFoundRows;
 
 	/**
 	 * Irregularity states that still block a new declaration.
@@ -450,29 +452,6 @@ class EuDeclarationBuilder implements EuDeclarationBuilderInterface {
 	}//end isDate()
 
 	/**
-	 * Rows of a schema as arrays.
-	 *
-	 * @param string              $schema  The schema slug.
-	 * @param array<string,mixed> $filters Property filters.
-	 *
-	 * @return list<array<string,mixed>>
-	 */
-	private function rows(string $schema, array $filters): array {
-		$found = $this->objectService->setRegister($this->register())->setSchema($schema)->findAll(['filters' => $filters]);
-		$rows = [];
-		foreach ($found as $row) {
-			if (is_array($row) === false) {
-				$row = $row->jsonSerialize();
-			}
-
-			$rows[] = $row;
-		}
-
-		return $rows;
-
-	}//end rows()
-
-	/**
 	 * Create a record and return its id.
 	 *
 	 * @param string              $schema The schema slug.
@@ -507,14 +486,4 @@ class EuDeclarationBuilder implements EuDeclarationBuilderInterface {
 		return Cents::fromEuros(amount: $value);
 
 	}//end cents()
-
-	/**
-	 * The configured register slug.
-	 *
-	 * @return string
-	 */
-	private function register(): string {
-		return RegisterSlug::fromConfig(config: $this->appConfig);
-
-	}//end register()
 }//end class

@@ -33,6 +33,8 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
+use OCA\Shillinq\Util\ObjectRows;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Seeder-level tests for InitializeSettings: success, failure and skip
@@ -41,6 +43,7 @@ use ReflectionMethod;
  * @covers \OCA\Shillinq\Repair\InitializeSettings
  * @uses   \OCA\Shillinq\Service\Migration\RevenueContractRenameMigrator
  */
+#[UsesClass(ObjectRows::class)]
 class InitializeSettingsSeedersTest extends TestCase {
 
 	/**

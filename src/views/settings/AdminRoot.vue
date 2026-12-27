@@ -209,9 +209,35 @@ export default {
 
 					hint: 'The folder on the server holding the OECD XML schemas you downloaded (oecd-cbc-v2.0 and oecd-gir-2025-01). Country-by-country and minimum tax files are refused until it holds them.',
 				},
-				this.paymentTermField,
-				this.sandboxPaymentsField,
+				...this.generalFields,
 			]
+		},
+
+		/**
+		 * The reporting year, the default payment term and the sandbox switch.
+		 *
+		 * @return {Array<object>}
+		 * @spec openspec/changes/reporting-year-from-config/specs/iv3-export/spec.md
+		 */
+		generalFields() {
+			return [this.reportingYearField, this.paymentTermField, this.sandboxPaymentsField]
+		},
+
+		/**
+		 * The year the app reports on; the Iv3 dashboard's "this year" figures count it.
+		 *
+		 * @return {object}
+		 * @spec openspec/changes/reporting-year-from-config/specs/iv3-export/spec.md
+		 */
+		reportingYearField() {
+			return {
+				key: 'fiscalYear',
+				label: 'Reporting year',
+				type: 'text',
+				pattern: '^[0-9]{4}$',
+				patternMessage: 'Use four digits, such as 2026',
+				hint: 'The year the Iv3 dashboard counts as this year. In January set it to the year you are still closing. Leave it empty to use the current calendar year.',
+			}
 		},
 
 		/**

@@ -59,7 +59,8 @@ interface SoftCloseExecutorInterface {
 	 *   intercompanyMatches: int,
 	 *   trialBalanceComplete: bool,
 	 *   completedAt: string,
-	 *   alerts: array<int,array<string,mixed>>
+	 *   alerts: array<int,array<string,mixed>>,
+	 *   skippedSteps: array<int,array{step:string,reason:string}>
 	 * } The structured run report.
 	 *
 	 * @spec openspec/changes/bookkeeping-soft-close-flux/tasks.md#task-20

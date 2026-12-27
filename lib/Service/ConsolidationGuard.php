@@ -29,7 +29,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Service;
 
-use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Support\ReadsRegisterSlug;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
@@ -46,6 +46,8 @@ use OCA\Shillinq\Util\ObjectIdentifier;
  * @spec openspec/changes/bookkeeping-financial-statements/tasks.md#task-9
  */
 class ConsolidationGuard {
+
+	use ReadsRegisterSlug;
 	/**
 	 * Construct the guard with lazy DI of OR's ObjectService.
 	 *
@@ -59,15 +61,6 @@ class ConsolidationGuard {
 		private readonly ObjectServiceInterface $objectService,
 	) {
 	}//end __construct()
-
-	/**
-	 * Return the configured register slug, falling back to 'shillinq' if unset.
-	 *
-	 * @return string
-	 */
-	private function getRegisterSlug(): string {
-		return RegisterSlug::fromConfig(config: $this->appConfig);
-	}//end getRegisterSlug()
 
 	/**
 	 * Guard for BalanceSheet and TrialBalance draft→final transition.

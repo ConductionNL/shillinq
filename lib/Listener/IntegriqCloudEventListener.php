@@ -43,7 +43,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/receivables-payment-links/tasks.md#task-2.1
+ * @spec openspec/changes/archive/2026-12-26-receivables-payment-links/tasks.md#task-2.1
  * @spec openspec/changes/archive/2026-11-24-sales-einvoice-exchange/tasks.md#task-3.3
  */
 
@@ -66,7 +66,7 @@ use Throwable;
  *
  * @implements IEventListener<Event>
  *
- * @spec openspec/changes/receivables-payment-links/tasks.md#task-2.1
+ * @spec openspec/changes/archive/2026-12-26-receivables-payment-links/tasks.md#task-2.1
  */
 class IntegriqCloudEventListener implements IEventListener {
 	/**
@@ -151,7 +151,7 @@ class IntegriqCloudEventListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/receivables-payment-links/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-12-26-receivables-payment-links/tasks.md#task-2.1
 	 */
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectCreatedEvent === false) {
@@ -216,7 +216,7 @@ class IntegriqCloudEventListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/receivables-payment-links/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-12-26-receivables-payment-links/tasks.md#task-2.1
 	 */
 	private function reconcilePaymentStatus(mixed $data): void {
 		if (is_array($data) === false) {

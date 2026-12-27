@@ -336,7 +336,7 @@ final class PaymentRequestLeafProvider implements RefIntegrationProvider, Paymen
 	 *
 	 * @return array{live: bool, reason: string} `reason` is `not-set-up` when not live, else ''.
 	 *
-	 * @spec openspec/changes/receivables-payment-links/tasks.md#task-3.3
+	 * @spec openspec/changes/archive/2026-12-26-receivables-payment-links/tasks.md#task-3.3
 	 */
 	private function onlinePayment(): array {
 		if ($this->paymentAdapter === null || $this->paymentAdapter->isDormant() === true) {
@@ -645,7 +645,7 @@ final class PaymentRequestLeafProvider implements RefIntegrationProvider, Paymen
 	 *
 	 * @return array<string, mixed> The request, with its link fields when it got a link.
 	 *
-	 * @spec openspec/changes/receivables-payment-links/tasks.md#task-1.3
+	 * @spec openspec/changes/archive/2026-12-26-receivables-payment-links/tasks.md#task-1.3
 	 * @spec openspec/changes/archive/2026-11-29-payer-returns-to-the-raising-app/tasks.md#task-2
 	 */
 	private function withPaymentLink(array $created, bool $asSystem, string $returnUrl = ''): array {

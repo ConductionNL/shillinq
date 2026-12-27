@@ -34,11 +34,11 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Lifecycle;
 
-use OCA\Shillinq\Kernel\AppIdentity;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use OCA\Shillinq\Support\Cents;
+use OCA\Shillinq\Support\RegisterSlug;
 
 /**
  * Lifecycle precondition guard for GLTransaction balance invariant.
@@ -81,10 +81,7 @@ class BalanceGuard {
 	public function isBalanced(string $transactionId): bool {
 		try {
 			$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
-			$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', 'shillinq');
-			if ($register === '') {
-				$register = 'shillinq';
-			}
+			$register = RegisterSlug::fromConfig(config: $this->appConfig);
 
 			$lines = $objectService
 				->setRegister($register)

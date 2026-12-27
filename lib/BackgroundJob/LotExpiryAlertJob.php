@@ -42,6 +42,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Shillinq\BackgroundJob\Support\RunsJobAsSystem;
 use OCA\Shillinq\Kernel\Contracts\RegisterLocationInterface;
+use OCA\Shillinq\Util\ObjectRows;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\IJob;
 use OCP\BackgroundJob\TimedJob;
@@ -180,7 +181,7 @@ class LotExpiryAlertJob extends TimedJob {
 	 */
 	private function checkLotForAlerts(mixed $record, array $store): int {
 		try {
-			$lot = $this->toArray(object: $record);
+			$lot = ObjectRows::flat(object: $record);
 			$lotId = (string)($lot['id'] ?? ($lot['uuid'] ?? ''));
 			$expiry = (string)($lot['expiryDate'] ?? '');
 			if ($lotId === '' || $expiry === '') {
@@ -341,37 +342,4 @@ class LotExpiryAlertJob extends TimedJob {
 			->format('Y-m-d');
 
 	}//end todayDate()
-
-	/**
-	 * Normalise an OR record into a flat array.
-	 *
-	 * @param mixed $object OR ObjectService payload.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function toArray(mixed $object): array {
-		if (is_array($object) === true) {
-			return $object;
-		}
-
-		if (is_object($object) === true) {
-			if (method_exists($object, 'jsonSerialize') === true) {
-				$serialised = $object->jsonSerialize();
-				if (is_array($serialised) === true) {
-					return $serialised;
-				}
-			}
-
-			if (method_exists($object, 'getObject') === true) {
-				$inner = $object->getObject();
-				if (is_array($inner) === true) {
-					return $inner;
-				}
-			}
-
-			return (array)$object;
-		}
-
-		return [];
-	}//end toArray()
 }//end class
