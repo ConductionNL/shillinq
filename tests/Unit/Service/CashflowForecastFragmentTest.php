@@ -193,6 +193,34 @@ final class CashflowForecastFragmentTest extends TestCase {
 	}//end testArProjectionDeclaresReceiptsAggregation()
 
 	/**
+	 * The week schema holds the AP, quarterly VAT and IB assessment outflows as numbers, and the
+	 * scheduled payments aggregation names the AP column it feeds.
+	 *
+	 * @return void
+	 */
+	public function testWeekDeclaresApVatAndIbOutflowColumns(): void {
+		$schemas    = $this->load($this->fragmentPath)['components']['schemas'];
+		$properties = $schemas['CashflowWeek']['properties'];
+
+		foreach (['outflows_ap_geprognosticeerd', 'outflows_vat_remittance', 'outflows_ib_assessment'] as $column) {
+			self::assertSame('number', $properties[$column]['type'], $column);
+		}
+
+		$descriptions = [];
+		foreach ($schemas as $schema) {
+			foreach (($schema['x-openregister-aggregations'] ?? []) as $aggregation) {
+				$descriptions[] = $aggregation['description'] ?? '';
+			}
+		}
+
+		self::assertContains(
+			'Sum of scheduled AP outflows grouped by category. Feeds CashflowWeek.outflows_ap_geprognosticeerd.',
+			$descriptions
+		);
+
+	}//end testWeekDeclaresApVatAndIbOutflowColumns()
+
+	/**
 	 * Merging the fragment onto the monolith unions additively (ADR-037):
 	 * existing base schemas survive, every expected cashflow schema is
 	 * present in the merged output, and the fragment's seed objects are
