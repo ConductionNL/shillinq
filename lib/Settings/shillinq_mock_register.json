@@ -3843,7 +3843,7 @@
       {
         "@self": {
           "register": "shillinq",
-          "schema": "Begrotingswijziging",
+          "schema": "BudgetAmendment",
           "slug": "begrotingswijziging-begrotingswijziging-1-1"
         },
         "budgetId": "Voorbeeld Budgetid 1",
@@ -3872,7 +3872,7 @@
       {
         "@self": {
           "register": "shillinq",
-          "schema": "Begrotingswijziging",
+          "schema": "BudgetAmendment",
           "slug": "begrotingswijziging-begrotingswijziging-2-2"
         },
         "budgetId": "Voorbeeld Budgetid 2",
@@ -3901,7 +3901,7 @@
       {
         "@self": {
           "register": "shillinq",
-          "schema": "Begrotingswijziging",
+          "schema": "BudgetAmendment",
           "slug": "begrotingswijziging-begrotingswijziging-3-3"
         },
         "budgetId": "Voorbeeld Budgetid 3",

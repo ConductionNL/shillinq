@@ -144,7 +144,7 @@ class BudgetOverrunGuard {
 				->findAll(['filters' => ['budgetId' => $check->budgetId]])
 		);
 		$wijzigingen = $this->toRows(
-			rows: $this->objectService->setRegister($check->register)->setSchema('Begrotingswijziging')
+			rows: $this->objectService->setRegister($check->register)->setSchema('BudgetAmendment')
 				->findAll(['filters' => ['budgetId' => $check->budgetId]])
 		);
 

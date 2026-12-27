@@ -45,7 +45,6 @@ final class LegacyRegisterDuplicateDefinitionTest extends TestCase {
 		'BankStatementLine',
 		'BbvAccountMapping',
 		'BbvTaakveld',
-		'Begrotingswijziging',
 		'ConsolidationGroup',
 		'DepreciationSchedule',
 		'IbAangifteExport',
