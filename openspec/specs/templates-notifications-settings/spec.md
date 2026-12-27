@@ -25,6 +25,9 @@ in the menu moves, per ADR-037.
   `SmsReminderChannels` MUST NOT appear as top-level transactional leaves in any
   bookings/inventory group
 
+@e2e exclude the relocation is not in the code: the seven leaves still sit in the `Communicatie` group of the generated shell (src/manifest.d.shell.json), `src/menu-layout.json` has no removals or settingsSection entry for them and the Settings page has no `templates-notifications` section, so this scenario cannot pass until the move is built or the spec is corrected (drift recorded on shillinq#4223)
+
+
 #### Scenario: All seven are reachable from one Settings section
 
 - **GIVEN** the Settings page with the new `templates-notifications` section
@@ -32,6 +35,9 @@ in the menu moves, per ADR-037.
 - **THEN** the section MUST list links to all seven relocated pages in one place,
   and selecting each one MUST open the same page (same register + schema) the
   old scattered leaf opened
+
+@e2e exclude the relocation is not in the code: the seven leaves still sit in the `Communicatie` group of the generated shell (src/manifest.d.shell.json), `src/menu-layout.json` has no removals or settingsSection entry for them and the Settings page has no `templates-notifications` section, so this scenario cannot pass until the move is built or the spec is corrected (drift recorded on shillinq#4223)
+
 
 #### Scenario: Source fragments are not edited
 
@@ -43,6 +49,9 @@ in the menu moves, per ADR-037.
 - **THEN** none of them MUST be modified by this change — the relocation is
   expressed only in `src/menu-layout.json` (`removals`) and the Settings page's
   `config.sections[]`
+
+@e2e exclude this is a property of the change diff at review time, not of the running app, so no test can assert it; and the relocation it describes is not built (see the other scenarios of this requirement)
+
 
 ### Requirement: REQ-TMPLSET-002 — The NotificationMonitor SHALL remain a read-only delivery view; the template, trigger, and SMS-channel leaves remain editable config
 
@@ -57,4 +66,7 @@ changes.
   `ConfirmationTemplates`, `ReminderTemplates`, `CancellationTemplates`,
   `CountTemplates`, `NotificationTriggers`, and `SmsReminderChannels` MUST remain
   editable config — identical to their pre-move behaviour
+
+@e2e exclude nothing was relocated, so the postures are unchanged by construction; a posture test belongs with the pages themselves and waits for the relocation to be built or the spec corrected (drift recorded on shillinq#4223)
+
 
