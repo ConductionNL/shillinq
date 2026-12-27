@@ -676,12 +676,12 @@ export { EXCEPTION_STATUSES }
 }
 
 .twm-exception__hint {
-	color: var(--color-warning, #c93);
+	color: var(--color-warning-text, #c93);
 	font-style: italic;
 }
 
 .twm-exception__action-error {
-	color: var(--color-error, #c33);
+	color: var(--color-error-text, #c33);
 	margin-top: 8px;
 }
 

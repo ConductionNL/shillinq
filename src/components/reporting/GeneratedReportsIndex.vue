@@ -442,7 +442,7 @@ export default {
 }
 
 .generated-reports__error {
-	color: var(--color-error);
+	color: var(--color-error-text);
 }
 
 .generated-reports__format {
