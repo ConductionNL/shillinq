@@ -298,6 +298,28 @@ final class SlotServiceAvailabilityRulesTest extends TestCase {
 	}//end testAnInactiveRuleIsIgnored()
 
 	/**
+	 * An active rule whose effective window has not begun, or has ended, does
+	 * not shape the day: a Wednesday rule of mornings only starts on a later
+	 * date or ended earlier, so the week rule's hours stand; on its own dates
+	 * it applies.
+	 *
+	 * @return void
+	 */
+	public function testAnActiveRuleOnlyShapesTheDaysOfItsEffectiveWindow(): void {
+		$future = ['effectiveFrom' => '2027-01-01'] + self::WEDNESDAY;
+		$starts = self::starts($this->service(['AvailabilityRule' => [self::WEEK, $future]], '2026-12-01T00:00:00Z'), '2026-12-02');
+		self::assertSame('16:15', end($starts), 'the future-dated rule is stored but does not constrain today');
+
+		$expired = ['effectiveUntil' => '2026-11-30'] + self::WEDNESDAY;
+		$starts = self::starts($this->service(['AvailabilityRule' => [self::WEEK, $expired]], '2026-12-01T00:00:00Z'), '2026-12-02');
+		self::assertSame('16:15', end($starts), 'a rule past its effective end does not constrain');
+
+		$current = ['effectiveFrom' => '2026-12-01', 'effectiveUntil' => '2026-12-31'] + self::WEDNESDAY;
+		$starts = self::starts($this->service(['AvailabilityRule' => [self::WEEK, $current]], '2026-12-01T00:00:00Z'), '2026-12-02');
+		self::assertLessThan('12:30', end($starts), 'inside its window the Wednesday rule ends the day at 12:30');
+	}//end testAnActiveRuleOnlyShapesTheDaysOfItsEffectiveWindow()
+
+	/**
 	 * A slot service over a store answering the given rows per schema, with
 	 * OpenRegister availability answered in turn.
 	 *

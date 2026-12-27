@@ -219,6 +219,8 @@ The `ResourceBreak.status` and `BookingConstraint.status` fields MUST each decla
 - **THEN** the rule is returned in the index listing
 - **AND** the rule's breaks and constraints are NOT applied to today's booking checks
 
+@e2e exclude covered by tests/Unit/Service/SlotServiceAvailabilityRulesTest.php::testAnActiveRuleOnlyShapesTheDaysOfItsEffectiveWindow (phpunit)
+
 ---
 
 ### Requirement: REQ-BAR-006 Relations and Foreign-Key Wiring
