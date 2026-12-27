@@ -195,6 +195,7 @@ local `productId` + `unitCost`).
 - **THEN** the postings MUST succeed using the local `productId` and
   `unitCost`, and the product name MUST render from the stale local cache with
   a staleness indicator
+@e2e exclude covered by tests/Unit/Service/CogsPosterServiceTest.php::testPostingNeedsNoRegistryAndSucceedsFromLocalData (phpunit: the poster takes no registry and posts a balanced entry from the move and the local valuation) and tests/Unit/Service/ProductCatalogServiceTest.php::testAMasterThatThrowsFallsThroughInsteadOfFailing (phpunit: a failing master falls back to the local cache, flagged non-authoritative)
 
 ### Requirement: REQ-SPVP-009 — The system SHALL migrate existing Product/Vendor data to pipelinq with no data loss
 
