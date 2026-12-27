@@ -211,6 +211,7 @@ MUST NOT author a custom approval table, queue, or notification
 service — this is the ADR-022 anti-pattern.
 
 #### Scenario: Submission without approval fails
+@e2e exclude covered in part by tests/Unit/Guard/VatSubmissionGuardTest.php::testSubmitDeniedAboveThreshold and ::testSubmitDeniedWhenAmountChangedAfterApproval (phpunit: a return over the approval threshold may not submit without an approval for that amount). Not covered: the "approval required" error text, which is OpenRegister's approval engine.
 
 - **GIVEN** a draft return whose administration policy requires
   approval
@@ -220,6 +221,7 @@ service — this is the ADR-022 anti-pattern.
   error surfaced by OR's approval-workflow engine.
 
 #### Scenario: After approval, submission succeeds
+@e2e exclude covered in part by tests/Unit/Guard/VatSubmissionGuardTest.php::testSubmitAllowedAboveThresholdWhenApprovedForThisAmount and ::testAReturnApprovedForTheComputedAmountSubmits (phpunit: an approved return submits). Not covered: the audit trail lines for the approval and the submission.
 
 - **GIVEN** the controller has approved the return via OR's
   approval-workflow UI
@@ -518,6 +520,7 @@ return MUST be refused while a check marked blocking fails, and the
 refusal SHALL name the failing check.
 
 #### Scenario: A controller sees why the return cannot be filed yet
+@e2e exclude covered in part by tests/Unit/Lifecycle/VatReturnChecksGuardTest.php::testSubmitIsRefusedNamingTheFailingCheck (phpunit: submit is refused and the message names the failing check and the transaction MEM-77). Not covered: the checks tab, and a purchase line with input VAT but no tariff as the failing input.
 
 - GIVEN a Q3 2026 return and a posted purchase line with input VAT but no tariff
 - WHEN the controller opens the checks tab
@@ -525,6 +528,7 @@ refusal SHALL name the failing check.
 - AND pressing Submit is refused with that check's name
 
 #### Scenario: A clean return passes
+@e2e exclude covered in part by tests/Unit/Lifecycle/VatReturnChecksGuardTest.php::testACleanReturnOrAWarningOnlyMaySubmit (phpunit: a return whose checks pass, or that only has a warning, may submit). Not covered: pressing Submit and the return showing state submitted, which is OpenRegister's lifecycle.
 
 - GIVEN a Q3 2026 return with all checks passed
 - WHEN the controller presses Submit
@@ -669,6 +673,7 @@ non-negative totals is submitted, and a direct write of
 - THEN the return moves to `verified` and then to `filed`
 
 #### Scenario: Only a draft can be submitted
+@e2e exclude covered in part by tests/Unit/Service/VatBtwFilingFragmentTest.php::testVatReturnDeclaresLifecycle (phpunit: the return declares the draft, submitted, verified and filed states with a submit transition). Not covered: the refusal of submit on a verified return through the route.
 
 - GIVEN a return in `verified`
 - WHEN `POST /api/vat-returns/{returnId}/submit` is called
