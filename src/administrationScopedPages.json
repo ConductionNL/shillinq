@@ -50,6 +50,8 @@
 		"BudgetLine",
 		"BudgetLineDerivation",
 		"BudgetProgramma",
+		"BudgetProvision",
+		"BudgetReserve",
 		"BudgetScenario",
 		"BudgetScenarioModifier",
 		"BudgetTaakveld",

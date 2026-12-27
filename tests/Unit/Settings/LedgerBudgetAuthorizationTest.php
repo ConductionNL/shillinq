@@ -40,6 +40,8 @@ final class LedgerBudgetAuthorizationTest extends TestCase {
 			'BudgetLine' => ['BudgetLine'],
 			'BudgetLineDerivation' => ['BudgetLineDerivation'],
 			'BudgetProgramma' => ['BudgetProgramma'],
+			'BudgetProvision' => ['BudgetProvision'],
+			'BudgetReserve' => ['BudgetReserve'],
 			'BudgetTaakveld' => ['BudgetTaakveld'],
 			'BudgetScenario' => ['BudgetScenario'],
 			'BudgetScenarioModifier' => ['BudgetScenarioModifier'],

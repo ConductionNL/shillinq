@@ -4,7 +4,7 @@
     "spdx-copyright": "2026 Conduction B.V.",
     "change": "bookkeeping-programmabegroting",
     "adr": "ADR-037 modular register fragment — never edit shillinq_register.json",
-    "description": "Tier 2: BBV programmabegroting & meerjarenraming. Adds ten registers (Programmabegroting, BudgetProgramma, BudgetTaakveld, Indicator, Investering, Reserve, Voorziening, Paragraaf, Meerjarenraming, Begrotingswijziging) that operationalise the complete Dutch municipal/provincial/waterschap begrotingsproces (opstellen → behandeling → vaststelling → wijzigingen → exports) per the Besluit begroting en verantwoording. The Programmabegroting carries a declarative x-openregister-lifecycle (draft → in-behandeling → vastgesteld → superseded) whose behandel- and vaststellings-transitions are gated by OCA\\Shillinq\\Lifecycle\\ProgrammabegrotingGuard (ADR-031 exception path: cross-schema paragraaf/meerjarenraming aggregation is not yet expressible in the declarative requires clause). The Begrotingswijziging carries a draft → vastgesteld lifecycle gated by OCA\\Shillinq\\Lifecycle\\BegrotingswijzigingGuard (raadsbesluit FK required). Computations (sluitend-criterium struktureel/reëel flags, toezichtRegime, Programma roll-up from child Taakvelden, Investering kapitaallastenschedule, Begrotingswijziging delta stacking, iv3/EMU/JSON exports) are pure integer-cent PHP calculators in OCA\\Shillinq\\Service, tested in isolation; the x-openregister-aggregations blocks document the equivalent declarative shape. Seed objects provide a worked gemeente example (Programmabegroting 2027 with two Programma's, their Taakvelden, paragrafen, meerjarenraming and one begrotingswijziging) per design.md."
+    "description": "Tier 2: BBV programmabegroting & meerjarenraming. Adds ten registers (Programmabegroting, BudgetProgramma, BudgetTaakveld, Indicator, Investering, BudgetReserve, BudgetProvision, Paragraaf, Meerjarenraming, Begrotingswijziging) that operationalise the complete Dutch municipal/provincial/waterschap begrotingsproces (opstellen → behandeling → vaststelling → wijzigingen → exports) per the Besluit begroting en verantwoording. The Programmabegroting carries a declarative x-openregister-lifecycle (draft → in-behandeling → vastgesteld → superseded) whose behandel- and vaststellings-transitions are gated by OCA\\Shillinq\\Lifecycle\\ProgrammabegrotingGuard (ADR-031 exception path: cross-schema paragraaf/meerjarenraming aggregation is not yet expressible in the declarative requires clause). The Begrotingswijziging carries a draft → vastgesteld lifecycle gated by OCA\\Shillinq\\Lifecycle\\BegrotingswijzigingGuard (raadsbesluit FK required). Computations (sluitend-criterium struktureel/reëel flags, toezichtRegime, Programma roll-up from child Taakvelden, Investering kapitaallastenschedule, Begrotingswijziging delta stacking, iv3/EMU/JSON exports) are pure integer-cent PHP calculators in OCA\\Shillinq\\Service, tested in isolation; the x-openregister-aggregations blocks document the equivalent declarative shape. Seed objects provide a worked gemeente example (Programmabegroting 2027 with two Programma's, their Taakvelden, paragrafen, meerjarenraming and one begrotingswijziging) per design.md."
   },
   "components": {
     "schemas": {
@@ -652,12 +652,12 @@
           ]
         }
       },
-      "Reserve": {
-        "slug": "Reserve",
+      "BudgetReserve": {
+        "slug": "BudgetReserve",
         "icon": "PiggyBankOutline",
-        "version": "0.1.0",
-        "title": "Reserve",
-        "description": "Reserve balance and mutations per BBV Article 44 (REQ-006). eindsaldo = beginsaldo + toevoegingen - onttrekkingen.",
+        "version": "0.2.0",
+        "title": "Budget reserve",
+        "description": "The reserve line of one budget: balance and mutations per BBV Article 44 (REQ-006). eindsaldo = beginsaldo + toevoegingen - onttrekkingen. Named BudgetReserve, not Reserve: the Reserve schema is the standing reserve on the balance sheet, a different record (ConductionNL/shillinq#4373).",
         "x-schema-org": "schema:MonetaryAmount",
         "x-spec": "openspec/changes/bookkeeping-programmabegroting/specs/bookkeeping-programmabegroting/spec.md",
         "type": "object",
@@ -733,14 +733,30 @@
             "example": "adm-gov-1",
             "title": "Administration ID"
           }
+        },
+        "authorization": {
+          "create": [
+            "shillinq_bbv_controller"
+          ],
+          "read": [
+            "shillinq_bbv_controller",
+            "shillinq_auditor"
+          ],
+          "update": [
+            "shillinq_bbv_controller"
+          ]
+        },
+        "x-openregister-audit-trail": {
+          "enabled": true,
+          "description": "Every create, update and delete of a BudgetReserve is written to OpenRegister's immutable audit trail with actor and timestamp."
         }
       },
-      "Voorziening": {
-        "slug": "Voorziening",
+      "BudgetProvision": {
+        "slug": "BudgetProvision",
         "icon": "ShieldHalfFull",
-        "version": "0.1.0",
-        "title": "Voorziening",
-        "description": "Provision balance and mutations per BBV Article 44 (REQ-006). eindsaldo = beginsaldo + dotaties - vrijval - aanwendingen.",
+        "version": "0.2.0",
+        "title": "Budget provision",
+        "description": "The provision line of one budget: balance and mutations per BBV Article 44 (REQ-006). eindsaldo = beginsaldo + dotaties - vrijval - aanwendingen. Named BudgetProvision, not Voorziening: the Voorziening schema is the standing provision, a different record (ConductionNL/shillinq#4373).",
         "x-schema-org": "schema:MonetaryAmount",
         "x-spec": "openspec/changes/bookkeeping-programmabegroting/specs/bookkeeping-programmabegroting/spec.md",
         "type": "object",
@@ -819,6 +835,22 @@
             "example": "adm-gov-1",
             "title": "Administration ID"
           }
+        },
+        "authorization": {
+          "create": [
+            "shillinq_bbv_controller"
+          ],
+          "read": [
+            "shillinq_bbv_controller",
+            "shillinq_auditor"
+          ],
+          "update": [
+            "shillinq_bbv_controller"
+          ]
+        },
+        "x-openregister-audit-trail": {
+          "enabled": true,
+          "description": "Every create, update and delete of a BudgetProvision is written to OpenRegister's immutable audit trail with actor and timestamp."
         }
       },
       "Paragraaf": {
@@ -1286,7 +1318,7 @@
       {
         "@self": {
           "register": "shillinq",
-          "schema": "Reserve",
+          "schema": "BudgetReserve",
           "slug": "res-algemeen"
         },
         "budgetId": "pb-gem-2027",
@@ -1302,7 +1334,7 @@
       {
         "@self": {
           "register": "shillinq",
-          "schema": "Voorziening",
+          "schema": "BudgetProvision",
           "slug": "vz-onderhoud"
         },
         "budgetId": "pb-gem-2027",

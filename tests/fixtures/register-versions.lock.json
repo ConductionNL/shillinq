@@ -364,6 +364,10 @@
         {
             "appVersion": "0.6.0-beta.17",
             "versionsSha256": "cfe8ce68f1513330ceb052364dc989017784f148657a4eda6c7c5a8c3d38a257"
+        },
+        {
+            "appVersion": "0.6.0-beta.18",
+            "versionsSha256": "1f79f037b43b7970a7bb1c18281b2852bb3a7b241750cd37d4b02497849c42eb"
         }
     ],
     "versions": {
@@ -443,6 +447,8 @@
         "schema:BudgetLine": "0.1.0",
         "schema:BudgetLineDerivation": "0.1.0",
         "schema:BudgetProgramma": "0.2.0",
+        "schema:BudgetProvision": "0.2.0",
+        "schema:BudgetReserve": "0.2.0",
         "schema:BudgetScenario": "0.1.0",
         "schema:BudgetScenarioModifier": "0.1.0",
         "schema:BudgetTaakveld": "0.2.0",

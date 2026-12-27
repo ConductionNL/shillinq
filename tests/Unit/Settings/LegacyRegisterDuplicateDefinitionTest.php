@@ -53,13 +53,11 @@ final class LegacyRegisterDuplicateDefinitionTest extends TestCase {
 		'Paragraaf',
 		'ReconciliationMatch',
 		'RepaymentInstallment',
-		'Reserve',
 		'SBRDocumentType',
 		'SalesOrder',
 		'SalesOrderLine',
 		'VatCorrection',
 		'VatReturn',
-		'Voorziening',
 		'ZzpDeduction',
 	];
 
