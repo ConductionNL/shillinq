@@ -176,7 +176,6 @@
 								:disabled="busy"
 								data-testid="import-mapping-ledger"
 								@update:modelValue="pickLedger(row, $event)" />
-							<span v-else>-</span>
 						</td>
 						<td>
 							{{
