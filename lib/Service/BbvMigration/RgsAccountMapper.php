@@ -118,6 +118,7 @@ class RgsAccountMapper {
 	 *         confidence: int,
 	 *         scoringReason: string,
 	 *     }>,
+	 *     unmatched?: list<string>,
 	 *     skipped: int,
 	 *     message?: string,
 	 * }
@@ -146,15 +147,17 @@ class RgsAccountMapper {
 
 	/**
 	 * One suggestion per unmapped Account whose best candidate reaches the
-	 * threshold; already-mapped Accounts are counted as skipped.
+	 * threshold; already-mapped Accounts are counted as skipped, and an unmapped
+	 * Account without a candidate is listed under `unmatched` by its number.
 	 *
 	 * @param array<int, mixed>   $accounts The Account rows.
 	 * @param RgsCandidateMatcher $matcher  The candidate matcher.
 	 *
-	 * @return array{success: bool, suggestions: array<int, array<string, mixed>>, skipped: int} The result.
+	 * @return array{success: bool, suggestions: array<int, array<string, mixed>>, unmatched: list<string>, skipped: int} The result.
 	 */
 	private function suggest(array $accounts, RgsCandidateMatcher $matcher): array {
 		$suggestions = [];
+		$unmatched = [];
 		$skipped = 0;
 
 		foreach ($accounts as $account) {
@@ -165,12 +168,15 @@ class RgsAccountMapper {
 			}
 
 			$candidate = $matcher->best(accountRow: $accountRow);
-			if ($candidate !== null) {
-				$suggestions[] = $this->suggestion(accountRow: $accountRow, candidate: $candidate);
+			if ($candidate === null) {
+				$unmatched[] = (string)($accountRow['accountNumber'] ?? $accountRow['code'] ?? $accountRow['id'] ?? '');
+				continue;
 			}
+
+			$suggestions[] = $this->suggestion(accountRow: $accountRow, candidate: $candidate);
 		}
 
-		return ['success' => true, 'suggestions' => $suggestions, 'skipped' => $skipped];
+		return ['success' => true, 'suggestions' => $suggestions, 'unmatched' => $unmatched, 'skipped' => $skipped];
 	}//end suggest()
 
 	/**
@@ -197,10 +203,10 @@ class RgsAccountMapper {
 	 *
 	 * @param \Throwable $error The failure.
 	 *
-	 * @return array{success: bool, suggestions: array<int, mixed>, skipped: int, message: string} The failure result.
+	 * @return array{success: bool, suggestions: array<int, mixed>, unmatched: list<string>, skipped: int, message: string} The failure result.
 	 */
 	private static function failure(\Throwable $error): array {
-		return ['success' => false, 'suggestions' => [], 'skipped' => 0, 'message' => $error->getMessage()];
+		return ['success' => false, 'suggestions' => [], 'unmatched' => [], 'skipped' => 0, 'message' => $error->getMessage()];
 	}//end failure()
 
 	/**

@@ -146,6 +146,7 @@ class RgsAccountMapperTest extends TestCase {
 
 		self::assertTrue(condition: $result['success']);
 		self::assertEmpty(actual: $result['suggestions']);
+		self::assertSame(expected: ['9999'], actual: $result['unmatched']);
 
 	}//end testLowConfidenceFuzzyMatchIsDropped()
 

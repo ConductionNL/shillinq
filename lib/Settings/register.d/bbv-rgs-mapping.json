@@ -1,0 +1,72 @@
+{
+  "_meta": {
+    "spdx-license": "EUPL-1.2",
+    "spdx-copyright": "2026 Conduction B.V.",
+    "change": "bbv-rgs-mapping-wired",
+    "adr": "ADR-037 modular register fragment",
+    "description": "The move of an administration into BBV mode (REQ-BBV-001). Administration gains bbvCompliance and the self-transition enterBbv on its status lifecycle: its requires guard RgsMappingGuard::requireEveryAccountMapped refuses the move while a ledger account has neither an RGS-decentraal code nor a code RgsAccountMapper can propose, and its action ProposeRgsCodesAction writes the proposed code and its confidence onto every unmapped account and sets bbvCompliance. Account gains rgsDecentraalCode, proposedRgsDecentraalCode and rgsProposalConfidence; the bookkeeper's approval sets rgsDecentraalCode with a normal save."
+  },
+  "components": {
+    "schemas": {
+      "Administration": {
+        "version": "0.4.1",
+        "properties": {
+          "bbvCompliance": {
+            "type": "boolean",
+            "default": false,
+            "example": false,
+            "title": "BBV compliance",
+            "description": "True once the administration has moved into BBV mode (Besluit Begroting en Verantwoording): every ledger account then carries an RGS-decentraal code."
+          }
+        },
+        "x-openregister-lifecycle": {
+          "transitions": {
+            "enterBbv": {
+              "from": "actief",
+              "to": "actief",
+              "label": "Move into BBV mode",
+              "description": "Proposes an RGS-decentraal code for every ledger account without one and marks the administration as BBV-compliant. Refused while an account has no code and no proposal.",
+              "requires": "OCA\\Shillinq\\Guard\\RgsMappingGuard::requireEveryAccountMapped",
+              "actions": [
+                {
+                  "trigger": "x-openregister-lifecycle-action",
+                  "name": "propose-rgs-codes",
+                  "action": "OCA\\Shillinq\\Lifecycle\\Action\\ProposeRgsCodesAction",
+                  "description": "Writes proposedRgsDecentraalCode and rgsProposalConfidence from RgsAccountMapper onto every Account of the administration without rgsDecentraalCode, and sets bbvCompliance on the administration."
+                }
+              ]
+            }
+          }
+        }
+      },
+      "Account": {
+        "version": "0.5.1",
+        "properties": {
+          "rgsDecentraalCode": {
+            "type": "string",
+            "nullable": true,
+            "example": "WLasOlpOlp",
+            "title": "RGS-decentraal code",
+            "description": "The RGS-decentraal code of the account, required for an administration in BBV mode."
+          },
+          "proposedRgsDecentraalCode": {
+            "type": "string",
+            "nullable": true,
+            "example": "WLasOlpOlp",
+            "title": "Proposed RGS-decentraal code",
+            "description": "The RGS-decentraal code proposed for this account when its administration moved into BBV mode, waiting for the bookkeeper's approval."
+          },
+          "rgsProposalConfidence": {
+            "type": "integer",
+            "nullable": true,
+            "minimum": 0,
+            "maximum": 100,
+            "example": 95,
+            "title": "Proposal confidence",
+            "description": "How sure the proposal is, as a percentage: 100 for a matching RGS reference number, lower for a match on code or name."
+          }
+        }
+      }
+    }
+  }
+}
