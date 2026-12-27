@@ -661,6 +661,67 @@ class FoldIntoOrderTest extends TestCase {
 	}//end testSecondRunIsIdempotentForEverySourceType()
 
 	/**
+	 * The fold only adds Orders: every Subsidie, PurchaseOrder and DBAOpdracht row
+	 * is still there afterwards, unchanged, and nothing else is written to them.
+	 *
+	 * @spec openspec/specs/order-primitive/spec.md#scenario-the-source-records-stay
+	 */
+	public function testTheSourceRecordsStayUnchanged(): void {
+		$records = [
+			'Subsidie' => [
+				[
+					'id' => 'sub-keep-1',
+					'administrationId' => 'adm-1',
+					'direction' => 'outgoing',
+					'subsidyNumber' => 'SUB-KEEP-1',
+					'counterpartyName' => 'Stichting Behoud',
+					'grantedAmount' => 100.0,
+					'state' => 'granted',
+					'currency' => 'EUR',
+				],
+			],
+			'PurchaseOrder' => [
+				[
+					'id' => 'po-keep-1',
+					'administrationId' => 'adm-1',
+					'poNumber' => 'PO-KEEP-1',
+					'supplierName' => 'Leverancier BV',
+					'totalInclVat' => 121000,
+					'state' => 'approved',
+				],
+			],
+			'DBAOpdracht' => [
+				[
+					'id' => 'dba-keep-1',
+					'enterpriseId' => 'onp-1',
+					'customerId' => 'kl-1',
+					'assignmentName' => 'Opdracht Behoud',
+					'startDate' => '2026-02-01',
+					'intakeStatus' => 'ACTIVE',
+					'riskLevel' => 'LOW',
+				],
+			],
+		];
+
+		$fakeOs = $this->fakeObjectService($records);
+		$this->container->method('get')->willReturn($fakeOs);
+
+		$step = new FoldIntoOrder(
+			registerLocation: $this->settingsService,
+			logger: $this->logger,
+			groupManager: $this->groupManager,
+			container: $this->container,
+		);
+		$step->run($this->output);
+
+		self::assertCount(3, $fakeOs->saved('OrderPrimitive'), 'one Order per source row');
+		foreach ($records as $schema => $rows) {
+			self::assertSame($rows, $fakeOs->saved($schema), $schema . ' rows must stay exactly as they were');
+		}
+
+	}//end testTheSourceRecordsStayUnchanged()
+
+	/**
 	 * Empty source schemas are handled gracefully (fresh-tenant no-op).
 	 */
 	public function testEmptySourcesHandledGracefully(): void {
