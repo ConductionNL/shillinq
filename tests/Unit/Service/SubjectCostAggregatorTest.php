@@ -162,6 +162,8 @@ class SubjectCostAggregatorTest extends TestCase {
 	 * drops a row into the breakdown as a person who worked no hours.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/subject-cost-aggregation/spec.md#scenario-junk-rows-neither-count-nor-invent-people
 	 */
 	public function testNonNumericHoursAreRejectedNotCastToZero(): void {
 		// The junk rows belong to DIFFERENT people on purpose. An earlier
@@ -197,6 +199,8 @@ class SubjectCostAggregatorTest extends TestCase {
 	 * per person. Rounding each ROW instead would give 333+333+333 = 999.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/subject-cost-aggregation/spec.md#scenario-per-row-rounding-does-not-leak-into-the-total
 	 */
 	public function testRoundingIsPerPersonNotPerRow(): void {
 		$third = (1 / 3);

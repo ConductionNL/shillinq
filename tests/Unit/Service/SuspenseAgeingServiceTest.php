@@ -151,6 +151,8 @@ final class SuspenseAgeingServiceTest extends TestCase {
 	 * Items are aged, scoped to the administration, and sorted oldest-first.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/payment-control-guards/spec.md#scenario-unmatched-items-are-aged-and-scoped
 	 */
 	public function testAgesScopesAndSorts(): void {
 		$result = $this->service->agedUnmatchedItems('adm-1', '2026-03-01');

@@ -285,6 +285,8 @@ final class PaymentRunExportStepsTest extends TestCase {
 	 * of the run, each walking that exact folder path.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/payment-run-sepa-export/spec.md#scenario-artefacts-stored-under-the-runs-administration-folder
 	 */
 	public function testArtefactsAreStoredUnderTheRunsAdministrationFolder(): void {
 		$result = $this->service()->export(self::approvedRun());

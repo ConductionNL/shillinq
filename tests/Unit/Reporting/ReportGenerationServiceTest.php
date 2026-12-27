@@ -196,6 +196,8 @@ final class ReportGenerationServiceTest extends TestCase {
 
 	/**
 	 * REQ-RVD-005: docudesk-unavailable is a visible, distinguishable outcome.
+	 *
+	 * @spec openspec/specs/reporting-report-library/spec.md#scenario-a-document-report-without-docudesk-leaves-a-record
 	 */
 	public function testDocudeskUnavailableRecordsVisibleStatusAndDistinctError(): void {
 		$objectService = new FakeRgsObjectService();

@@ -67,6 +67,8 @@ final class PaymentBlockServiceTest extends TestCase {
 	 * A blocker blocks an invoice of their administration, with reason and actor stored.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/payment-control-guards/spec.md#scenario-a-bookkeeper-holds-an-invoice-until-the-credit-note-arrives
 	 */
 	public function testABlockStoresTheReasonAndTheActor(): void {
 		$result = $this->service(user: 'anna')->setBlock(schema: 'APTransaction', id: 'ap-1', blocked: true, reason: ' Wacht op creditnota ');
@@ -85,6 +87,8 @@ final class PaymentBlockServiceTest extends TestCase {
 	 * A supplier is blocked with a reason and keeps its other data, so its invoices can still be issued.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/payment-control-guards/spec.md#scenario-a-bookkeeper-blocks-a-supplier-whose-iban-changed
 	 */
 	public function testASupplierBlockStoresTheReasonAndKeepsTheRecord(): void {
 		$result = $this->service(user: 'anna')->setBlock(schema: 'Payee', id: 'payee-2', blocked: true, reason: 'IBAN change under verification');
@@ -155,6 +159,8 @@ final class PaymentBlockServiceTest extends TestCase {
 	 * Both directions need a reason.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/payment-control-guards/spec.md#scenario-a-block-needs-a-reason
 	 */
 	public function testAReasonIsRequiredBothWays(): void {
 		$service = $this->service(user: 'bram');

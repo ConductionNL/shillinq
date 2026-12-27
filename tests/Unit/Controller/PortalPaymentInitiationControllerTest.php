@@ -217,6 +217,8 @@ final class PortalPaymentInitiationControllerTest extends TestCase {
 	 * @param string $alg The header algorithm.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/portal-payment-initiation/spec.md#scenario-an-invalid-assertion-is-rejected-before-any-work
 	 */
 	#[DataProvider('invalidAssertions')]
 	public function testAnInvalidAssertionIsRejectedBeforeAnyWork(array $overrides, string $secret, string $alg): void {

@@ -295,6 +295,7 @@ final class ContributionDebtorResolverTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-005)
+	 * @spec openspec/specs/school-contributions/spec.md#scenario-a-guardian-who-has-never-been-billed
 	 */
 	public function testCreatesACustomerAndLinksThePortalAccount(): void {
 		$store = null;
@@ -331,6 +332,7 @@ final class ContributionDebtorResolverTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-005)
+	 * @spec openspec/specs/school-contributions/spec.md#scenario-a-guardian-billed-before-is-found-again
 	 */
 	public function testFindsTheCustomerByEmailBeforeCreatingOne(): void {
 		$store = null;
@@ -473,6 +475,7 @@ final class ContributionDebtorResolverTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-portal-employer-invoices/specs/portal-contribution/spec.md#requirement-an-employer-sees-and-pays-the-invoices-billed-to-their-organisation-req-spc-023
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-the-raise-registers-the-company-by-its-kvk-number
 	 */
 	public function testANewCompanyCarriesItsKvkNumber(): void {
 		$store = null;
