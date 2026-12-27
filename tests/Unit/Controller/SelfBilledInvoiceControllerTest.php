@@ -24,7 +24,7 @@ namespace OCA\Shillinq\Tests\Unit\Controller;
 
 use OCA\Shillinq\Controller\SelfBilledInvoiceController;
 use OCA\Shillinq\Service\EInvoice\SelfBilledInvoiceReview;
-use OCA\Shillinq\Service\EInvoice\SelfBilledRejectRefusal;
+use OCA\Shillinq\Service\EInvoice\SelfBilledRejectRefusedException;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
@@ -109,12 +109,12 @@ final class SelfBilledInvoiceControllerTest extends TestCase {
 		$generic = ['error' => 'Could not reject the invoice'];
 		$cases   = [
 			[
-				new SelfBilledRejectRefusal(slug: SelfBilledRejectRefusal::NOT_FOUND, message: 'ARInvoice not found'),
+				new SelfBilledRejectRefusedException(slug: SelfBilledRejectRefusedException::NOT_FOUND, message: 'ARInvoice not found'),
 				Http::STATUS_NOT_FOUND,
 				['message' => 'ARInvoice not found', 'error' => 'self-billed-invoice-not-found'],
 			],
 			[
-				new SelfBilledRejectRefusal(slug: 'self-billed-invoice-not-draft', message: 'Only a draft self-billed invoice can be rejected'),
+				new SelfBilledRejectRefusedException(slug: 'self-billed-invoice-not-draft', message: 'Only a draft self-billed invoice can be rejected'),
 				Http::STATUS_BAD_REQUEST,
 				['message' => 'Only a draft self-billed invoice can be rejected', 'error' => 'self-billed-invoice-not-draft'],
 			],

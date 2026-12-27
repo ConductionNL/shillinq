@@ -24,7 +24,7 @@ namespace OCA\Shillinq\Controller;
 
 use OCA\Shillinq\Kernel\AppIdentity;
 use OCA\Shillinq\Kernel\Contracts\SelfBilledInvoiceReviewInterface;
-use OCA\Shillinq\Service\EInvoice\SelfBilledRejectRefusal;
+use OCA\Shillinq\Service\EInvoice\SelfBilledRejectRefusedException;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -99,7 +99,7 @@ class SelfBilledInvoiceController extends Controller {
 				invoiceNumber: $invoiceNumber,
 				reason: (string)$this->request->getParam('reason', '')
 			);
-		} catch (SelfBilledRejectRefusal $refusal) {
+		} catch (SelfBilledRejectRefusedException $refusal) {
 			// The review's own refusals are written for the bookkeeper; any other exception is not (REQ-003).
 			$status = Http::STATUS_BAD_REQUEST;
 			if ($refusal->isNotFound() === true) {

@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Self-billed Reject Refusal
+ * Self-billed Reject Refused Exception
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -33,7 +33,7 @@ use RuntimeException;
  *
  * @spec openspec/specs/security-endpoint-guards/spec.md#requirement-req-003-exception-responses-shall-not-leak-raw-exception-text
  */
-final class SelfBilledRejectRefusal extends RuntimeException {
+final class SelfBilledRejectRefusedException extends RuntimeException {
 
 	/**
 	 * Slug for a missing or inaccessible invoice.
