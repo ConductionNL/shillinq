@@ -99,7 +99,7 @@ class MoveBudgetLines implements IRepairStep {
 			$register = $this->location->getRegisterSlug();
 			$moved = 0;
 			foreach (self::MOVES as $from => $to) {
-				$moved += $this->moveSchema(register: $register, from: $from, to: $to);
+				$moved += $this->moveSchema(move: ['register' => $register, 'from' => $from, 'to' => $to]);
 			}
 
 			$output->info(sprintf('Shillinq: %d budget line(s) moved to the English budget schemas.', $moved));
@@ -114,27 +114,15 @@ class MoveBudgetLines implements IRepairStep {
 	/**
 	 * Move the budget lines of one schema.
 	 *
-	 * @param string $register The register slug.
-	 * @param string $from     The schema the lines were stored under.
-	 * @param string $to       The schema they move to.
+	 * @param array{register: string, from: string, to: string} $move The register and the schemas the lines move between.
 	 *
 	 * @return int How many lines were moved.
 	 */
-	private function moveSchema(string $register, string $from, string $to): int {
+	private function moveSchema(array $move): int {
+		$rows = $this->readAllRows(objectService: $this->objectService, registerSlug: $move['register'], schema: $move['from']);
 		$moved = 0;
-		foreach ($this->readAllRows(objectService: $this->objectService, registerSlug: $register, schema: $from) as $row) {
-			$payload = $this->rowPayload(row: $row);
-			$id = ObjectIdentifier::resolve(saved: $row);
-			if ($id === '' || (string)($payload['budgetId'] ?? '') === '') {
-				// A reference record, not a budget line.
-				continue;
-			}
-
-			$this->copyOnce(register: $register, to: $to, id: $id, payload: $payload);
-			$this->objectService->setRegister($register)->setSchema($from)->deleteObject(
-				new ObjectDeletion(uuid: $id, target: new ObjectFindTarget(register: $register, schema: $from))
-			);
-			$moved++;
+		foreach ($rows as $row) {
+			$moved += $this->moveLine(move: $move, row: $row);
 		}
 
 		return $moved;
@@ -142,25 +130,48 @@ class MoveBudgetLines implements IRepairStep {
 	}//end moveSchema()
 
 	/**
+	 * Move one row when it is a budget line; a reference record stays.
+	 *
+	 * @param array{register: string, from: string, to: string} $move The register and the schemas.
+	 * @param mixed                                             $row  The stored row.
+	 *
+	 * @return int 1 when the row was moved, otherwise 0.
+	 */
+	private function moveLine(array $move, mixed $row): int {
+		$payload = $this->rowPayload(row: $row);
+		$id = ObjectIdentifier::resolve(saved: $row);
+		if ($id === '' || (string)($payload['budgetId'] ?? '') === '') {
+			return 0;
+		}
+
+		$this->copyOnce(move: $move, line: ['id' => $id, 'payload' => $payload]);
+		$this->objectService->setRegister($move['register'])->setSchema($move['from'])->deleteObject(
+			new ObjectDeletion(uuid: $id, target: new ObjectFindTarget(register: $move['register'], schema: $move['from']))
+		);
+
+		return 1;
+
+	}//end moveLine()
+
+	/**
 	 * Save one line under its new schema with its old id, unless it is already there.
 	 *
-	 * @param string               $register The register slug.
-	 * @param string               $to       The schema to save under.
-	 * @param string               $id       The line's id, kept so references stay valid.
-	 * @param array<string, mixed> $payload  The line's values.
+	 * @param array{register: string, from: string, to: string} $move The register and the schemas.
+	 * @param array{id: string, payload: array<string, mixed>}  $line The line's id, kept so references stay valid, and its values.
 	 *
 	 * @return void
 	 */
-	private function copyOnce(string $register, string $to, string $id, array $payload): void {
-		$scoped = $this->objectService->setRegister($register)->setSchema($to);
-		if (ObjectIdentifier::findOne(scoped: $scoped, id: $id) !== null) {
+	private function copyOnce(array $move, array $line): void {
+		$scoped = $this->objectService->setRegister($move['register'])->setSchema($move['to']);
+		if (ObjectIdentifier::findOne(scoped: $scoped, id: $line['id']) !== null) {
 			return;
 		}
 
+		$payload = $line['payload'];
 		unset($payload['@self'], $payload['id']);
 		$this->objectService->saveObject(
 			object: $payload,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $to), uuid: $id),
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $move['register'], schema: $move['to']), uuid: $line['id']),
 			_rbac: false,
 			_multitenancy: false
 		);
