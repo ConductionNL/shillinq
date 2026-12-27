@@ -174,7 +174,14 @@ class InvoiceDocumentsTest extends TestCase {
 		$collections = array_column($manifest['collections'], null, 'id');
 		$pages       = array_column($manifest['pages'], null, 'id');
 
-		$this->assertSame(['label' => 'Documents', 'provider' => 'invoiceDocuments'], $collections['salesInvoices']['documents']);
+		$this->assertSame(
+			[
+				'label' => 'Documents',
+				'provider' => 'invoiceDocuments',
+				'year' => ['dateField' => 'invoiceDate', 'mimeType' => 'application/pdf'],
+			],
+			$collections['salesInvoices']['documents']
+		);
 		$this->assertSame(
 			[
 				['type' => 'collection', 'collection' => 'salesInvoices'],
