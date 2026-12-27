@@ -151,6 +151,7 @@ New nested object:
 **Requirement:** Order (booking) state MUST transition from `pending_payment` to `confirmed` only after successful payment authorization.
 
 #### Scenario: Order confirmed on authorization
+@e2e exclude covered in part by tests/Unit/Settings/BookingOrderDepositLifecycleTest.php::testAnOrderPendingPaymentCanBeConfirmed (phpunit): the order lifecycle moves pending_payment to confirmed; nothing yet fires that transition when the deposit is authorized, and the confirmation email is the existing booking flow
 
 - **GIVEN** an Order with state=pending_payment, depositPaymentId=dp-001
 - **WHEN** DepositPayment.state transitions to authorized
@@ -158,6 +159,7 @@ New nested object:
 - **AND** booking confirmation email is sent (existing booking flow)
 
 #### Scenario: Order cancelled on payment failure
+@e2e exclude not built: the BookingOrder lifecycle has no transition from pending_payment to cancelled and nothing reacts to a deposit that failed three times, so there is no behaviour to test yet
 
 - **GIVEN** an Order with state=pending_payment, depositPaymentId=dp-002
 - **WHEN** DepositPayment.state transitions to failed (after 3 failed attempts)
