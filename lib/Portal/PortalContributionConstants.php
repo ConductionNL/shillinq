@@ -133,8 +133,10 @@ trait PortalContributionConstants {
 
 	/**
 	 * The RecurringInvoiceProfile fields a client reads on its contract block:
-	 * the customer's fields plus the lines (what is billed and at what unit
-	 * price), the purchase number and where the data is kept.
+	 * the customer's fields plus the purchase number and where the data is kept.
+	 * Not `lines`: each line also carries the revenue account and cost centre,
+	 * internal bookkeeping a client must not see, and the portal projects only
+	 * top-level fields.
 	 *
 	 * @spec openspec/changes/client-subscription-contract-facts/specs/portal-contribution/spec.md
 	 *
@@ -142,7 +144,6 @@ trait PortalContributionConstants {
 	 */
 	private const CLIENT_SUBSCRIPTION_FIELDS = [
 		...self::SUBSCRIPTION_FIELDS,
-		'lines',
 		'purchaseOrderNumber',
 		'dataLocation',
 	];

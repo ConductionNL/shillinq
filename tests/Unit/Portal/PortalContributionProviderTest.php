@@ -1351,10 +1351,10 @@ class PortalContributionProviderTest extends TestCase {
 	}//end testTheClientManifestReadsItsOwnSubscriptionLimits()
 
 	/**
-	 * A client's contract block reads what its subscription contains: the lines
-	 * with quantity and unit price, the purchase number and the data location,
-	 * on the same scoped, read-only collection. The customer's own subscriptions
-	 * keep their fields.
+	 * A client's contract block reads its subscription's purchase number and data
+	 * location on the same scoped, read-only collection, never the lines with
+	 * their revenue account and cost centre. The customer's own subscriptions keep
+	 * their fields.
 	 *
 	 * @return void
 	 *
@@ -1364,13 +1364,16 @@ class PortalContributionProviderTest extends TestCase {
 		$client   = array_column($this->provider->getContribution(subject: ['audience' => 'client'])['collections'], null, 'id')['subscriptions'];
 		$customer = array_column($this->provider->getContribution(subject: ['audience' => 'customer'])['collections'], null, 'id')['subscriptions'];
 
-		foreach (['lines', 'purchaseOrderNumber', 'dataLocation', 'contractedSeats', 'startDate'] as $field) {
+		foreach (['purchaseOrderNumber', 'dataLocation', 'contractedSeats', 'startDate'] as $field) {
 			self::assertContains(needle: $field, haystack: $client['fields'], message: $field);
 		}
 
+		// The lines carry revenueAccount and costCenter, internal bookkeeping a client must not read.
+		self::assertNotContains(needle: 'lines', haystack: $client['fields']);
+
 		self::assertSame(expected: 'pipelinq.clientId', actual: $client['scopeClaim']);
 		self::assertFalse(condition: $client['listable']);
-		self::assertSame(expected: [], actual: array_values(array_intersect(['lines', 'purchaseOrderNumber', 'dataLocation'], $customer['fields'])));
+		self::assertSame(expected: [], actual: array_values(array_intersect(['purchaseOrderNumber', 'dataLocation'], $customer['fields'])));
 	}//end testTheClientSubscriptionCarriesItsContractFacts()
 
 	/**
