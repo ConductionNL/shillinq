@@ -124,6 +124,7 @@ each tool's declared `scope` (`read`/`create`/`update`/`delete`) and `reach`
 - **WHEN** it invokes the tool
 - **THEN** hermiq's default-deny matrix refuses the invocation
 - **AND** the refusal is recorded in the audit trail attributed to the agent principal
+@e2e exclude the shillinq side is covered by tests/Unit/Mcp/ShillinqToolProviderTest.php::testGatedWritesDeclareTheScopeAndReachTheGrantMatrixKeysOn (phpunit: `shillinq.dunning.execute_run` is a write declared `update`/`external`, so the grant matrix keys on it); the refusal and its audit record are hermiq's and OpenRegister's, asserted in those apps
 
 #### Scenario: an external-reach write requires human approval
 
@@ -132,6 +133,7 @@ each tool's declared `scope` (`read`/`create`/`update`/`delete`) and `reach`
 - **WHEN** it invokes the tool
 - **THEN** the invocation MUST pass hermiq's human-approval gate before `VATReturnController::submit()`'s service path runs
 - **AND** without approval nothing reaches Digipoort
+@e2e exclude the shillinq side is covered by tests/Unit/Mcp/ShillinqToolProviderTest.php::testGatedWritesDeclareTheScopeAndReachTheGrantMatrixKeysOn (phpunit: `shillinq.vat_return.submit` is declared `update`/`external`, the reach the approval gate keys on); the gate itself and the policy that switches it on are hermiq's
 
 #### Scenario: the ledger still cannot be deleted from
 @e2e exclude covered by tests/Unit/Settings/McpDerivedToolSurfaceTest.php::testLedgerHasNoWriteOrDeleteTool and tests/Unit/Mcp/ShillinqToolProviderTest.php::testNoToolIsCrudShapedOrDeletesTheLedger (phpunit: GLTransaction exposes only search and get, and no provider tool targets gl_transaction)
@@ -216,6 +218,7 @@ OpenRegister MCP surfaces (JSON-RPC + chat `ToolRegistry`/`McpProviderBridge`).
 - **WHEN** the agent routes via tool descriptions
 - **THEN** it answers with the derived `shillinq.ARInvoice.search` read tool (amountDue/dunning live there)
 - **AND** no write grant, approval, or provider tool is involved
+@e2e exclude covered by tests/Unit/Settings/McpDerivedToolSurfaceTest.php::testTheOverdueInvoiceQuestionIsAnsweredByAReadOnlyDerivedSearch (phpunit: ARInvoice exposes a derived search scoped `read` and read-only); the agent's routing by tool description is not asserted
 
 #### Scenario: "book this receipt" is a granted create with a visible trail
 

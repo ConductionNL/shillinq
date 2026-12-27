@@ -78,6 +78,24 @@ class McpDerivedToolSurfaceTest extends TestCase {
 	}//end testDerivedSurfaceIsReadOnlySearchAndGetPerSchema()
 
 	/**
+	 * Asking which invoices are overdue is answered by the derived ARInvoice
+	 * search alone: it is exposed, read-only and scoped `read`, so no write
+	 * grant or approval is involved.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/shillinq-mcp-tool-surface/spec.md
+	 */
+	public function testTheOverdueInvoiceQuestionIsAnsweredByAReadOnlyDerivedSearch(): void {
+		$exposed = $this->exposedSchemas();
+		self::assertArrayHasKey(key: 'ARInvoice', array: $exposed);
+
+		$search = $exposed['ARInvoice']['tools']['search'];
+		self::assertSame(expected: 'read', actual: $search['scope']);
+		self::assertTrue(condition: $search['readOnlyHint']);
+	}//end testTheOverdueInvoiceQuestionIsAnsweredByAReadOnlyDerivedSearch()
+
+	/**
 	 * Every declared search filter is a property of its own schema.
 	 *
 	 * @return void
