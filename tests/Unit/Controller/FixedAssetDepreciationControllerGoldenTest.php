@@ -20,8 +20,8 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Tests\Unit\Controller;
 
-use DomainException;
 use OCA\Shillinq\Controller\FixedAssetDepreciationController;
+use OCA\Shillinq\Kernel\Exception\DepreciationRefusedException;
 use OCA\Shillinq\Service\AdministrationContextService;
 use OCA\Shillinq\Service\Asset\AssetRecords;
 use OCA\Shillinq\Service\Asset\DepreciationScheduleService;
@@ -98,8 +98,12 @@ class FixedAssetDepreciationControllerGoldenTest extends TestCase {
 			$schedules->method($method)->willReturnCallback(
 				function (array $given, string $beforeMonth) use ($method, $refuse): array {
 					$this->calls[] = [$method, $given['id'], $beforeMonth];
+					if ($refuse instanceof \Throwable) {
+						throw $refuse;
+					}
+
 					if ($refuse === true) {
-						throw new DomainException('Period closed.');
+						throw new DepreciationRefusedException(slug: 'depreciation-life-ended', message: 'Period closed.');
 					}
 
 					return [['period' => '2026-01', 'amount' => 10.105], ['period' => '2026-02', 'amount' => 0.1]];
@@ -152,7 +156,7 @@ class FixedAssetDepreciationControllerGoldenTest extends TestCase {
 		$summary = [200, ['rows' => [['period' => '2026-01', 'amount' => 10.105], ['period' => '2026-02', 'amount' => 0.1]], 'total' => 10.21]];
 		self::assertSame(expected: $summary, actual: $this->act(action: 'missed', setup: ['poster' => false]));
 		self::assertSame(expected: $summary, actual: $this->act(action: 'postMissed'));
-		self::assertSame(expected: [422, ['error' => 'Period closed.']], actual: $this->act(action: 'postMissed', setup: ['refuse' => true]));
+		self::assertSame(expected: [422, ['message' => 'Period closed.', 'error' => 'depreciation-life-ended']], actual: $this->act(action: 'postMissed', setup: ['refuse' => true]));
 		$find     = ['find', 'FixedAsset', 'x1'];
 		$expected = [
 			['currentUserId'],
@@ -167,4 +171,15 @@ class FixedAssetDepreciationControllerGoldenTest extends TestCase {
 		];
 		self::assertSame(expected: $expected, actual: array_slice($this->calls, 0, 9));
 	}//end testAnswers()
+
+	/**
+	 * A DomainException that is not a depreciation refusal is a 500 without its text.
+	 *
+	 * @return void
+	 */
+	public function testAForeignDomainExceptionIsAServerErrorWithoutItsText(): void {
+		$actual = $this->act(action: 'postMissed', setup: ['refuse' => new \DomainException('journal table locked by pid 4211')]);
+
+		self::assertSame(expected: [500, ['error' => 'The depreciation could not be posted.']], actual: $actual);
+	}//end testAForeignDomainExceptionIsAServerErrorWithoutItsText()
 }//end class

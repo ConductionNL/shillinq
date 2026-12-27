@@ -20,8 +20,8 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Tests\Unit\Controller;
 
-use DomainException;
 use OCA\Shillinq\Controller\VatNumberCheckController;
+use OCA\Shillinq\Kernel\Exception\VatNumberCheckRefusedException;
 use OCA\Shillinq\Service\AdministrationContextService;
 use OCA\Shillinq\Service\Asset\AssetRecords;
 use OCA\Shillinq\Service\Tax\VatNumberCheck;
@@ -86,12 +86,17 @@ class VatNumberCheckControllerGoldenTest extends TestCase {
 			}
 		);
 		$refuse = ($setup['refuse'] ?? false);
+		$fail   = ($setup['fail'] ?? null);
 		$vat    = $this->createMock(VatNumberCheck::class);
 		$vat->method('checkRecord')->willReturnCallback(
-			function (string $type, array $given) use ($refuse): array {
+			function (string $type, array $given) use ($refuse, $fail): array {
 				$this->calls[] = ['checkRecord', $type, $given['id']];
+				if ($fail instanceof \Throwable) {
+					throw $fail;
+				}
+
 				if ($refuse === true) {
-					throw new DomainException('No VAT number on file.');
+					throw new VatNumberCheckRefusedException(slug: 'vat-number-missing', message: 'No VAT number on file.');
 				}
 
 				return ['valid' => true];
@@ -139,7 +144,7 @@ class VatNumberCheckControllerGoldenTest extends TestCase {
 	 */
 	public function testChecks(): void {
 		self::assertSame(expected: [200, ['valid' => true]], actual: $this->check(type: 'supplier'));
-		self::assertSame(expected: [422, ['error' => 'No VAT number on file.']], actual: $this->check(type: 'customer', setup: ['refuse' => true]));
+		self::assertSame(expected: [422, ['message' => 'No VAT number on file.', 'error' => 'vat-number-missing']], actual: $this->check(type: 'customer', setup: ['refuse' => true]));
 		$expected = [
 			['currentUserId'],
 			['find', 'Payee', 'r1'],
@@ -152,4 +157,15 @@ class VatNumberCheckControllerGoldenTest extends TestCase {
 		];
 		self::assertSame(expected: $expected, actual: $this->calls);
 	}//end testChecks()
+
+	/**
+	 * A DomainException that is not the check's own refusal is a 500 without its text.
+	 *
+	 * @return void
+	 */
+	public function testAForeignFailureIsAServerErrorWithoutItsText(): void {
+		$actual = $this->check(type: 'customer', setup: ['fail' => new \DomainException('VIES SOAP fault at 10.0.0.4')]);
+
+		self::assertSame(expected: [500, ['error' => 'The VAT number could not be checked.']], actual: $actual);
+	}//end testAForeignFailureIsAServerErrorWithoutItsText()
 }//end class

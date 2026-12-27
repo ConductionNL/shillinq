@@ -340,6 +340,7 @@
 import axios from '@nextcloud/axios'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
+import { refusalText } from '../utils/refusalText.js'
 import { schedulePayload } from '../utils/reportSchedule.js'
 
 export default {
@@ -523,6 +524,7 @@ export default {
 		 *
 		 * @param {() => Promise<void>} action The request and what follows it.
 		 * @param {() => string} fallback Returns the text for a failure without a server error.
+		 * @spec openspec/specs/security-endpoint-guards/spec.md#requirement-req-003-exception-responses-shall-not-leak-raw-exception-text
 		 */
 		async submitWith(action, fallback) {
 			this.submitting = true
@@ -530,7 +532,7 @@ export default {
 			try {
 				await action()
 			} catch (e) {
-				this.error = e?.response?.data?.error || fallback()
+				this.error = refusalText(e, fallback())
 			} finally {
 				this.submitting = false
 			}

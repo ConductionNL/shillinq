@@ -26,10 +26,10 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Controller;
 
-use InvalidArgumentException;
 use OCA\Shillinq\Kernel\AppIdentity;
 use OCA\Shillinq\Kernel\Contracts\AdministrationContextServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\LedgerPivotServiceInterface;
+use OCA\Shillinq\Kernel\Exception\LedgerPivotRefusedException;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -114,8 +114,9 @@ class LedgerPivotController extends Controller {
 	private function pivoted(string $administrationId): JSONResponse {
 		try {
 			return new JSONResponse($this->pivotOf(administrationId: $administrationId));
-		} catch (InvalidArgumentException $e) {
-			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
+		} catch (LedgerPivotRefusedException $refusal) {
+			// Only the service's own refusals, worded for the caller, reach the response (REQ-003).
+			return new JSONResponse(['message' => $refusal->getMessage(), 'error' => $refusal->slug], Http::STATUS_BAD_REQUEST);
 		} catch (\Throwable $e) {
 			$this->logger->error('LedgerPivotController: pivot failed', ['exception' => $e->getMessage()]);
 			return new JSONResponse(['error' => 'Pivot unavailable'], Http::STATUS_INTERNAL_SERVER_ERROR);

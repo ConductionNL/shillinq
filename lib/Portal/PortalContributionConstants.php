@@ -548,8 +548,8 @@ trait PortalContributionConstants {
 		'scopeClaim' => self::CLIENT_SCOPE_CLAIM,
 		'label' => 'Payment and invoices',
 		'listable' => false,
-		'fields' => ['paymentTermDays', 'deliveryMethod', 'invoiceEmail'],
-		'detail' => ['fields' => ['paymentTermDays', 'deliveryMethod', 'invoiceEmail']],
+		'fields' => ['paymentTermDays', 'deliveryMethod', 'invoiceEmail', 'address'],
+		'detail' => ['fields' => ['paymentTermDays', 'deliveryMethod', 'invoiceEmail', 'address']],
 		'fieldConfigs' => [
 			'paymentTermDays' => [
 				'label' => 'Payment term',
@@ -560,6 +560,7 @@ trait PortalContributionConstants {
 				'valueLabels' => self::BILLING_COLLECTION['fieldConfigs']['deliveryMethod']['valueLabels'],
 			],
 			'invoiceEmail' => ['label' => 'Invoice email'],
+			'address' => ['label' => 'Address'],
 		],
 	];
 
@@ -822,10 +823,15 @@ trait PortalContributionConstants {
 				// Pay it through iDEAL, as a card of its own under its card.
 				'detailAction' => self::INVOICE_PAY_CARD,
 				// The invoice's released papers (the pdf, a proof of payment),
-				// under its card on the invoices page.
+				// under its card on the invoices page; `year` lets the portal
+				// pack a year's invoice pdfs into one download.
 				'documents' => [
 					'label' => 'Documents',
 					'provider' => 'invoiceDocuments',
+					'year' => [
+						'dateField' => 'invoiceDate',
+						'mimeType' => 'application/pdf',
+					],
 				],
 				'defaultSort' => [
 					'field' => 'invoiceDate',
