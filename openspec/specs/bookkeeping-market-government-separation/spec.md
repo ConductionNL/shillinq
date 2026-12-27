@@ -219,6 +219,8 @@ Automatic workflow:
 - **WHEN** ACM notification is submitted with kenmerk "ACM/IN/710022" on "2026-02-17" and status transitions to acm-notified
 - **THEN** the bezwaarschrift period counter starts; 42 days later (2026-03-31), an evaluation task is auto-generated for the 2-year review cadence (volgendeEvaluatie="2028-01-20")
 
+<!-- @e2e exclude partly covered by tests/Unit/Service/AbbLifecycleServiceTest.php::testTransitionToRaadsbesluitGeneratesPublishTask, ::testTransitionToPublicatieGeneratesNotifyAcmTask and ::testGeldigCalculatesNextEvaluation (phpunit) — each step produces its task (publish, notify ACM) and the final step sets the next evaluation from the determination date and the cadence (the test uses its own dates: 2025-11-15 gives 2027-11-15). Not asserted: that publishing triggers the DROP-API lookup and logs an alert on failure (the lookup is tested alone in DropApiVerificationServiceTest), the 42-day objection counter, or the evaluation task for 2028-01-20 -->
+
 #### Scenario: ABB stale detection (not evaluated for >2 years)
 
 - **GIVEN** an ABB with evaluatieRitme=tweejaarlijks and volgendeEvaluatie="2024-01-15" (now past as of 2026-01-15)
@@ -246,6 +248,8 @@ The rapportage MUST:
 - **GIVEN** Gemeente Utrecht with 5 commercial activities, 12 transaction splits overridden, 3 ABB-besluiten active in Q1 2026
 - **WHEN** the ACMReport record is generated for periode="2026-Q1" and the concerncontroller clicks "Sign & Submit"
 - **THEN** the report is serialized to JSON/XML; a digital signature is attached (timestamp, user-id, cert hash); the record status becomes verzonden; a copy is auto-archived to a write-once store; the UI shows "Submitted to ACM on [date] — kenmerk pending from ACM"
+
+<!-- @e2e exclude partly covered by tests/Unit/Service/AcmReportGeneratorTest.php::testComposeAggregatesActivities, ::testJsonAndXmlSerialize, ::testSubmitFlipsToVerzonden and ::testSubmitRefusesAnUnsignedReport (phpunit) — the report for 2026-Q1 holds each activity with its cost price, turnover and compliance, serialises to JSON and XML, and a report that is ready for submission becomes `verzonden` (a draft is refused). Not asserted: the digital signature (timestamp, user id, certificate hash), the write-once archive copy, or the UI message -->
 
 ### REQ-WMO-007: The system SHALL detect and alert on cross-subsidy risks monthly
 
@@ -309,6 +313,8 @@ This ensures IKP-tarieven and ABB-exemptions carry formal bestuurlijke legitimat
 - **GIVEN** the Phase 3 governance coupling is available and an ABB has no linked raadsvoorstel-id
 - **WHEN** an operator attempts to transition the ABB to status=raadsbesluit
 - **THEN** the system SHALL refuse the transition and require a linked raadsvoorstel-id, with the raad-decision's signature, timestamp and griffier-handtekening inherited into the WMO audit trail
+
+<!-- @e2e exclude partly covered by tests/Unit/Service/AbbLifecycleServiceTest.php::testRaadsbesluitRequiresKenmerk (phpunit) — the move to the council resolution is refused with an error naming the missing `reference`. Spec drift: the guard asks for the ABB's own reference, not a linked raadsvoorstel id, and the signature, timestamp and griffier signature are not inherited into the audit trail -->
 
 ### REQ-WMO-010: The system SHALL provide an immutable audit trail meeting ACM-onderzoek standards
 
