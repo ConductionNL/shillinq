@@ -338,12 +338,14 @@ write attempt against a posted transaction MUST fail with an
 - **GIVEN** a posted `GLTransaction`
 - **WHEN** an operator attempts to update its `description`
 - **THEN** the save MUST fail with a posted-immutability error.
+@e2e exclude the refusal is OpenRegister's lifecycle engine, as the requirement says, not shillinq code: shillinq only declares `posted` as the immutable state of GLTransaction in `lib/Settings/shillinq_register.json`, and no unit test here can drive a write through the engine. No test in this repository asserts the refusal; it needs a running OpenRegister (a Newman or Playwright test that updates a posted transaction's description).
 
 #### Scenario: Delete on posted line fails
 
 - **GIVEN** a posted `GLLine`
 - **WHEN** any actor attempts to delete it
 - **THEN** the delete MUST fail; the line remains queryable.
+@e2e exclude same as the edit scenario above: the refusal belongs to OpenRegister's lifecycle engine and no test in this repository asserts it. It needs a running OpenRegister (a Newman test that deletes a posted GLLine and reads it back).
 
 ### REQ-GL-010: Asset repair linked GL transactions SHALL use sub-ledger reference and posting date fields
 
