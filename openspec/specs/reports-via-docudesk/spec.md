@@ -61,6 +61,7 @@ classification, docudesk renders) resolved by string FQCN through
 class, no composer/info.xml dependency on docudesk.
 
 #### Scenario: A generator's build() output reaches docudesk's adHocData
+@e2e exclude no screen; covered by phpunit tests/Unit/Reporting/AbstractDocumentReportGeneratorTest.php::testBuiltSectionReachesAdHocDataAndBytesAreVerbatim (the built section is what reaches adHocData) and tests/Unit/Reporting/DocumentReportHandoffTest.php::testEachGeneratorHandsFilinqItsOwnTitleTypeAndTemplate.
 
 - **GIVEN** a `BalanceSheetReportGenerator` and a fake `DocumentService` whose
   `generateDocument()` records the `$options` it was called with
@@ -192,6 +193,7 @@ schema's `status` enum alongside `generating`/`ready`/`failed`), and returns
   reported identically
 
 #### Scenario: Generator discovery no longer silently drops a generator
+@e2e exclude no screen; covered by phpunit tests/Unit/Reporting/ReportGeneratorCatalogueContractTest.php::testTheListNamesEveryConcreteGenerator (every generator in the directory is instantiable) and tests/Unit/Reporting/DocumentReportHandoffTest.php::testWithoutFilinqTheReportIsRefusedByName (a missing documents app is refused inside generate(), not at instantiation).
 
 - **GIVEN** `ReportGenerationService::generators()`'s glob-and-instantiate
   discovery
@@ -219,6 +221,7 @@ templates into docudesk" is an explicit Non-Goal, "follow-up — cross-app
 write"), template content authoring is handed back as follow-up work.
 
 #### Scenario: Five new declarations exist and document the block vocabulary
+@e2e exclude a static declaration file with no screen; covered by phpunit tests/Unit/Reporting/DocudeskTemplateDeclarationsTest.php::testEveryReportTemplateIsDeclaredWithItsBlockVocabulary, which fails when a template or its blockVocabulary is missing.
 
 - **GIVEN** `lib/Settings/docudesk-templates.json`
 - **WHEN** parsed as JSON
@@ -228,6 +231,7 @@ write"), template content authoring is handed back as follow-up work.
   which `ReportSection` block types the corresponding report emits
 
 #### Scenario: No fabricated docudesk Template objects are claimed to exist
+@e2e exclude a rule about the change's task list, not behaviour; its observable form is that every declaration says its template object is not created yet, covered by phpunit tests/Unit/Reporting/DocudeskTemplateDeclarationsTest.php::testNoDeclarationClaimsTheTemplateObjectExists.
 
 - **GIVEN** this change's task list
 - **WHEN** inspected for a task claiming to create docudesk `template`-schema
