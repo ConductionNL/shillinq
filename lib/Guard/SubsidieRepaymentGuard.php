@@ -143,7 +143,7 @@ class SubsidieRepaymentGuard {
 	private static function outstandingCents(array $installments): int {
 		$outstandingCents = 0;
 		foreach ($installments as $installment) {
-			if ((string)($installment['state'] ?? '') !== 'paid') {
+			if ((string)($installment['status'] ?? '') !== 'paid') {
 				$outstandingCents += Cents::fromEuros(amount: ($installment['amount'] ?? 0));
 			}
 		}

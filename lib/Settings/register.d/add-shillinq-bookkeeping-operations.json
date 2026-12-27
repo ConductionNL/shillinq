@@ -1585,12 +1585,197 @@
               "pending",
               "due",
               "overdue",
-              "paid"
+              "paid",
+              "cancelled"
             ],
             "default": "pending",
             "description": "Instalment status.",
             "title": "Status"
+          },
+          "journalEntryId": {
+            "type": "string",
+            "description": "Back-reference to the T1 JournalEntry posting the receipt of this instalment.",
+            "nullable": true,
+            "example": null,
+            "title": "Journal Entry ID"
+          },
+          "isOverdue": {
+            "type": "boolean",
+            "description": "Derived (do not set directly): true when dueDate is past and the instalment is pending, due or overdue. Materialised via x-openregister-calculations.",
+            "nullable": true,
+            "example": false,
+            "title": "Is Overdue"
           }
+        },
+        "x-openregister-lifecycle": {
+          "field": "status",
+          "initialState": "pending",
+          "states": {
+            "pending": {
+              "label": "Gepland",
+              "description": "Betaling gepland voor dueDate."
+            },
+            "due": {
+              "label": "Verschuldigd",
+              "description": "De betaaldatum is bereikt."
+            },
+            "overdue": {
+              "label": "Achterstallig",
+              "description": "dueDate verstreken zonder betaling."
+            },
+            "paid": {
+              "label": "Betaald",
+              "description": "Termijn ontvangen en geboekt."
+            },
+            "cancelled": {
+              "label": "Geannuleerd",
+              "description": "Termijn geannuleerd (bijv. herstructurering plan)."
+            }
+          },
+          "transitions": {
+            "markDue": {
+              "from": "pending",
+              "to": "due",
+              "label": "Markeer als verschuldigd",
+              "description": "Auto-transition op dueDate.",
+              "timeBased": {
+                "field": "dueDate",
+                "offsetDays": 0
+              }
+            },
+            "markPaid": {
+              "from": [
+                "pending",
+                "due"
+              ],
+              "to": "paid",
+              "label": "Markeer als betaald",
+              "description": "Registreer ontvangst van de termijn.",
+              "requires": {
+                "fields": [
+                  "paidDate"
+                ]
+              }
+            },
+            "markOverdue": {
+              "from": [
+                "pending",
+                "due"
+              ],
+              "to": "overdue",
+              "label": "Markeer als achterstallig",
+              "description": "Auto-transition op dueDate + 1 dag als nog niet betaald.",
+              "timeBased": {
+                "field": "dueDate",
+                "offsetDays": 1
+              }
+            },
+            "cancel": {
+              "from": [
+                "pending",
+                "due",
+                "overdue"
+              ],
+              "to": "cancelled",
+              "label": "Annuleer termijn",
+              "description": "Annuleer deze termijn."
+            },
+            "markPaidFromOverdue": {
+              "from": "overdue",
+              "to": "paid",
+              "label": "Markeer als betaald (was achterstallig)",
+              "description": "Registreer alsnog ontvangst van de achterstallige termijn.",
+              "requires": {
+                "fields": [
+                  "paidDate"
+                ]
+              }
+            }
+          }
+        },
+        "x-openregister-calculations": {
+          "isOverdue": {
+            "materialise": true,
+            "targetField": "isOverdue",
+            "expression": {
+              "and": [
+                {
+                  "or": [
+                    {
+                      "eq": [
+                        {
+                          "prop": "status"
+                        },
+                        {
+                          "lit": "pending"
+                        }
+                      ]
+                    },
+                    {
+                      "eq": [
+                        {
+                          "prop": "status"
+                        },
+                        {
+                          "lit": "due"
+                        }
+                      ]
+                    },
+                    {
+                      "eq": [
+                        {
+                          "prop": "status"
+                        },
+                        {
+                          "lit": "overdue"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "lt": [
+                    {
+                      "prop": "dueDate"
+                    },
+                    {
+                      "now": []
+                    }
+                  ]
+                }
+              ]
+            },
+            "type": "boolean",
+            "description": "Derived flag: true when dueDate is past and instalment is pending, due or overdue (not yet paid or cancelled). JSON-AST: and(or(status=='pending', status=='due', status=='overdue'), dueDate<now). ADR-031.",
+            "example": false
+          }
+        },
+        "x-openregister-notifications": {
+          "onOverdue": {
+            "trigger": "lifecycle.markOverdue",
+            "recipients": [
+              "subsidie-coordinator"
+            ],
+            "channels": [
+              "nc-notification",
+              "email"
+            ],
+            "template": "repayment-instalment-overdue",
+            "description": "Notify subsidie-coordinator when a repayment instalment becomes overdue +."
+          }
+        },
+        "authorization": {
+          "create": [
+            "shillinq_subsidie_coordinator"
+          ],
+          "read": [
+            "shillinq_subsidie_coordinator",
+            "shillinq_auditor",
+            "shillinq_bookkeeper"
+          ],
+          "update": [
+            "shillinq_subsidie_coordinator"
+          ]
         }
       }
     }
