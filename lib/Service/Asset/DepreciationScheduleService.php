@@ -403,10 +403,7 @@ class DepreciationScheduleService implements DepreciationScheduleServiceInterfac
 	 */
 	private function assertExtraRequest(int $cents, string $reason): void {
 		if ($cents <= 0) {
-			throw new DepreciationRefusedException(
-				slug: 'depreciation-extra-not-positive',
-				message: 'Extra depreciation needs an amount above zero.'
-			);
+			self::deny(slug: 'depreciation-extra-not-positive', message: 'Extra depreciation needs an amount above zero.');
 		}
 
 		if (trim($reason) === '') {
