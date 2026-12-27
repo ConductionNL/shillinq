@@ -125,6 +125,7 @@ When a customer redeems a confirmation token (via web link or calendar app), the
   7. Return HTTP 200 with updated appointment object
 
 #### Scenario: Token validation fails for expired token
+@e2e exclude covered by tests/Unit/Controller/ConfirmationApiControllerTest.php::testConfirmAnswersEachFailedTokenWithItsStatusAndMessage (phpunit)
 
 - **GIVEN** a confirmation token with expiresAt in the past (status: `active`)
 - **WHEN** a customer attempts to confirm using this token
@@ -134,6 +135,7 @@ When a customer redeems a confirmation token (via web link or calendar app), the
   3. NOT update the appointment status
 
 #### Scenario: Token validation fails for wrong token string
+@e2e exclude covered by tests/Unit/Controller/ConfirmationApiControllerTest.php::testConfirmAnswersEachFailedTokenWithItsStatusAndMessage (phpunit)
 
 - **GIVEN** a confirmation token with tokenString = "correct-token-hash"
 - **WHEN** a customer attempts to confirm with tokenString = "wrong-token-hash"
@@ -143,6 +145,7 @@ When a customer redeems a confirmation token (via web link or calendar app), the
   3. NOT update the appointment status
 
 #### Scenario: Token with status `redeemed` cannot be reused
+@e2e exclude covered by tests/Unit/Controller/ConfirmationApiControllerTest.php::testConfirmAnswersEachFailedTokenWithItsStatusAndMessage (phpunit)
 
 - **GIVEN** a confirmation token that has already been redeemed (status: `redeemed`)
 - **WHEN** a customer attempts to confirm again with the same token
@@ -202,6 +205,7 @@ When a customer requests a new confirmation email (e.g., "resend confirmation li
   5. Return HTTP 200 with message "Confirmation email resent"
 
 #### Scenario: Revoked token is rejected on confirmation attempt
+@e2e exclude covered by tests/Unit/Controller/ConfirmationApiControllerTest.php::testConfirmAnswersEachFailedTokenWithItsStatusAndMessage (phpunit)
 
 - **GIVEN** a confirmation token with status `revoked`
 - **WHEN** a customer attempts to confirm using this token
