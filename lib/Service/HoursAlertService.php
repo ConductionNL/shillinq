@@ -240,15 +240,19 @@ final class HoursAlertService {
 	/**
 	 * Build an omslag alert (status drop).
 	 *
-	 * @param array<string, mixed> $year UrencriteriumYear record.
-	 * @param string $oldStatus Previous status.
-	 * @param string $newStatus New status.
+	 * When a registered sick period triggered the recalculation, the alert's
+	 * cause names that period, so the entrepreneur sees why the status changed.
+	 *
+	 * @param array<string, mixed>                   $year       UrencriteriumYear record.
+	 * @param string                                 $oldStatus  Previous status.
+	 * @param string                                 $newStatus  New status.
+	 * @param array{start?: string, end?: string}|null $sickPeriod The sick period that triggered the recalculation, if any (dates Y-m-d).
 	 *
 	 * @return array<string, mixed> UrenAlert shape.
 	 *
-	 * @spec openspec/changes/zzp-urencriterium-tracker/tasks.md#task-13
+	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md#scenario-omslagalert-bij-ziekte
 	 */
-	public function bouwOmslagAlert(array $year, string $oldStatus, string $newStatus): array {
+	public function bouwOmslagAlert(array $year, string $oldStatus, string $newStatus, ?array $sickPeriod=null): array {
 		$this->meldNietEscalerend(oldStatus: $oldStatus, newStatus: $newStatus);
 		$alert = $this->omslagSeed(year: $year, newStatus: $newStatus);
 
@@ -256,11 +260,30 @@ final class HoursAlertService {
 			'Prognose-omslag van %s naar %s',
 			$oldStatus,
 			$newStatus
-		);
+		).self::sickPeriodCause(sickPeriod: $sickPeriod);
 		$alert['actionPerspective'] = $this->handelingsperspectief(year: $year);
 
 		return $alert;
 	}//end bouwOmslagAlert()
+
+	/**
+	 * The part of the cause that names the sick period; empty without a complete period.
+	 *
+	 * @param array{start?: string, end?: string}|null $sickPeriod The sick period, dates Y-m-d.
+	 *
+	 * @return string The cause suffix.
+	 *
+	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md#scenario-omslagalert-bij-ziekte
+	 */
+	private static function sickPeriodCause(?array $sickPeriod): string {
+		$start = trim((string)($sickPeriod['start'] ?? ''));
+		$end   = trim((string)($sickPeriod['end'] ?? ''));
+		if ($start === '' || $end === '') {
+			return '';
+		}
+
+		return sprintf(' door de ziekteperiode van %s tot en met %s', $start, $end);
+	}//end sickPeriodCause()
 
 	/**
 	 * Generate handelingsperspectief acties from the year-state. Returns ≥3 acties.
