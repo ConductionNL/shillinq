@@ -83,6 +83,7 @@ The system SHALL satisfy this requirement: Channel CRUD operations.
 - Message template: "Hallo {{customerName}}, herinnering: uw boeking op {{bookingDate}} om {{bookingTime}}. Ref: {{bookingRef}}"
 **THEN** the channel is saved with status `active` and shows in the
 channel list. Channel is immediately available for booking dispatch.
+@e2e exclude partly covered by tests/Unit/Service/BookingSmsReminderChannelFragmentTest.php::testANewChannelIsActiveByDefaultAndTakesTheOfferedProviders (phpunit): a channel is active by default, offers the three providers, names its connector, and the scenario's template fits the 160-character limit; the Create New Channel dialog and the channel list are not asserted
 
 ### Requirement: REQ-SMS-002: Channel provider selection via openconnector
 
@@ -95,6 +96,7 @@ The system SHALL satisfy this requirement: Channel provider selection via openco
 dropdown, and switches to "twilio",
 **THEN** the UI requests new Twilio credentials, old credentials
 discarded, and channel applies new provider on next send.
+@e2e exclude partly covered by tests/Unit/Service/BookingSmsReminderChannelFragmentTest.php::testANewChannelIsActiveByDefaultAndTakesTheOfferedProviders (phpunit), which asserts the provider enum offers messagebird and twilio, and ::testProviderCredentialsAreNotStoredInline, which asserts the channel stores a connector reference and never a credential; the prompt for new credentials and discarding the old ones happen in openconnector and are not asserted here
 
 ### Requirement: REQ-SMS-003: Message template validation and character limit
 
@@ -257,6 +259,7 @@ The system SHALL satisfy this requirement: Test send for channel validation.
 **THEN** the system renders template with mock variables
 (customerName: "Test Customer", bookingRef: "TEST001", etc.) and sends
 test SMS. Operator sees success or failure message.
+@e2e exclude not built: no action or endpoint sends a test SMS from a channel in configuration (found by searching lib/ and src/, 27 Dec 2026), so the scenario waits for a story that builds it
 
 ### Requirement: REQ-SMS-015: Channel manifest entry and admin navigation
 
@@ -281,6 +284,7 @@ The system SHALL satisfy this requirement: Audit trail for channel changes.
 **THEN** a change is recorded in audit trail (timestamp, operator,
 field changed, old value, new value). Audit trail visible in channel
 detail history.
+@e2e exclude not asserted: the channel schema declares no audit trail of its own, and the change history an edit leaves is OpenRegister's generic object audit trail, which a shillinq unit test cannot run
 
 ### Requirement: REQ-SMS-017: Multi-channel support (multiple SMS providers)
 
@@ -294,6 +298,7 @@ fallback provider,
 **THEN** both channels exist independently. Booking dispatch uses
 primary channel; if dispatch fails, future booking-lifecycle
 integration can try fallback channel.
+@e2e exclude partly covered by tests/Unit/Service/BookingSmsReminderChannelFragmentTest.php::testTwoChannelsWithDifferentProvidersAreIndependent (phpunit): the two seed channels differ in provider, connector and slug; that dispatch tries the second channel after the first fails is not built, as the scenario says (future booking-lifecycle integration)
 
 ### Requirement: REQ-SMS-018: Provider API error handling
 
@@ -307,6 +312,7 @@ unreachable,
 **THEN** OR's notification engine catches API error, retries per
 `retryCount` setting, and logs failure. Operator sees error status in
 dispatch history; channel remains active for future sends.
+@e2e exclude partly covered by tests/Unit/Service/Sms/SmsReminderDispatcherTest.php::testAnUnreachableProviderYieldsAFailedResultAndLeavesTheChannelActive (phpunit): an unreachable provider comes back as a failed result with its reason and the channel stays active; the retry per `retryCount` is not exercised (see the retry scenario) and the dispatch history screen is not asserted
 
 ### Requirement: REQ-SMS-019: SMS cost logging for billing integration
 

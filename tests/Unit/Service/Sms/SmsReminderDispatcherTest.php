@@ -336,4 +336,43 @@ final class SmsReminderDispatcherTest extends TestCase {
 		self::assertSame(expected: 'Hallo Jan Jansen, boeking BK001 op 21 mei om 14:30', actual: $this->lastSend['body']);
 
 	}//end testTheSpecTemplateIsRenderedAndHandedToTheProvider()
+
+	/**
+	 * Scenario "Handle provider unavailability gracefully": a provider that
+	 * cannot be reached comes back as a failed result carrying its reason, the
+	 * dispatch does not throw, and the channel it read is left active.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreachableProviderYieldsAFailedResultAndLeavesTheChannelActive(): void {
+		$unreachable = new class() implements SmsProviderAdapterInterface {
+
+			/**
+			 * @param string $connectorId Connector id.
+			 * @param string $e164Recipient Recipient.
+			 * @param string $body Body.
+			 * @param string|null $senderId Sender.
+			 *
+			 * @return SmsSendResult A failed result.
+			 */
+			public function send(string $connectorId, string $e164Recipient, string $body, ?string $senderId = null): SmsSendResult {
+				return new SmsSendResult(SmsSendResult::STATUS_FAILED, null, 'provider unreachable');
+			}
+		};
+		$dispatcher = new SmsReminderDispatcher(
+			new SmsOptOutPolicy(),
+			new SmsPhoneNumberNormalizer(),
+			new SmsTemplateRenderer(),
+			$unreachable
+		);
+
+		$channel = $this->channel();
+		$result = $dispatcher->dispatch($channel, ['phone' => '+31612345678', 'smsOptOut' => false], ['customerName' => 'Jan', 'bookingRef' => 'BK001']);
+
+		self::assertSame(SmsSendResult::STATUS_FAILED, $result->status);
+		self::assertSame('provider unreachable', $result->reason);
+		self::assertFalse($result->isDelivered());
+		self::assertSame('active', $channel['status']);
+
+	}//end testAnUnreachableProviderYieldsAFailedResultAndLeavesTheChannelActive()
 }//end class
