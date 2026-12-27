@@ -108,6 +108,103 @@ class ComplianceValidator {
 	}//end isCompliant()
 
 	/**
+	 * Evaluate every active banking rule against an account, without stopping at the first failure.
+	 *
+	 * Fills a ComplianceReport's criteriaResults. A rule that cannot be evaluated is a failure.
+	 *
+	 * @param array<string,mixed> $account The treasury account.
+	 *
+	 * @return list<array{ruleNumber: string, ruleName: string, ruleType: string, passed: bool, severity: string, reason: string|null}>
+	 *
+	 * @spec openspec/changes/compliance-report-score/specs/bookkeeping-schatkistbankieren/spec.md
+	 */
+	public function criteriaResults(array $account): array {
+		$administrationId = ($account['administrationId'] ?? null);
+		if ($administrationId === null || $administrationId === '') {
+			return [];
+		}
+
+		$results = [];
+		foreach ($this->activeRules(administrationId: $administrationId) as $rule) {
+			$results[] = $this->ruleResult(rule: $rule, account: $account);
+		}
+
+		return $results;
+	}//end criteriaResults()
+
+	/**
+	 * The share of rules that passed, as a percentage rounded to two decimals.
+	 *
+	 * Null when there are no rules, so an administration without rules never reads as a score of 0.
+	 *
+	 * @param list<array{passed: bool}> $results As criteriaResults() returns them.
+	 *
+	 * @return float|null
+	 *
+	 * @spec openspec/changes/compliance-report-score/specs/bookkeeping-schatkistbankieren/spec.md
+	 */
+	public function complianceScore(array $results): ?float {
+		if (count($results) === 0) {
+			return null;
+		}
+
+		$passed = count(array_filter($results, static fn (array $result): bool => ($result['passed'] ?? false) === true));
+
+		return round(($passed / count($results)) * 100, 2);
+	}//end complianceScore()
+
+	/**
+	 * One rule's entry in criteriaResults.
+	 *
+	 * @param array<string,mixed> $rule    The BankingRule.
+	 * @param array<string,mixed> $account The treasury account.
+	 *
+	 * @return array{ruleNumber: string, ruleName: string, ruleType: string, passed: bool, severity: string, reason: string|null}
+	 */
+	private function ruleResult(array $rule, array $account): array {
+		$ruleType = (string)($rule['ruleType'] ?? '');
+		try {
+			$passed = $this->evaluateRule(rule: $rule, account: $account);
+			$reason = null;
+			if ($passed === false) {
+				$reason = $this->failureReason(ruleType: $ruleType);
+			}
+		} catch (\Throwable $e) {
+			$passed = false;
+			$reason = 'The rule could not be evaluated.';
+			$this->logger->error(
+				'ComplianceValidator: rule evaluation failed while building report results',
+				['accountId' => $this->accountRef(account: $account), 'exception' => $e->getMessage()]
+			);
+		}
+
+		return [
+			'ruleNumber' => (string)($rule['ruleNumber'] ?? ''),
+			'ruleName' => (string)($rule['name'] ?? ''),
+			'ruleType' => $ruleType,
+			'passed' => $passed,
+			'severity' => (string)($rule['severity'] ?? 'blocking'),
+			'reason' => $reason,
+		];
+	}//end ruleResult()
+
+	/**
+	 * Why a rule of this type failed, in words a treasurer reads on the report.
+	 *
+	 * @param string $ruleType The rule's type.
+	 *
+	 * @return string
+	 */
+	private function failureReason(string $ruleType): string {
+		return match ($ruleType) {
+			'iban-format' => 'The IBAN does not match the pattern the rule requires.',
+			'segregation' => 'Another treasury account in the administration has the same IBAN.',
+			'approval-required' => 'The account needs a treasurer\'s approval it does not have.',
+			default => 'This rule type has no check yet, so the rule fails.',
+		};
+	}//end failureReason()
+
+	/**
 	 * The active BankingRule records of the administration.
 	 *
 	 * @param mixed $administrationId The administration id.

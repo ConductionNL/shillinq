@@ -13153,13 +13153,14 @@
             "type": "number",
             "minimum": 0,
             "maximum": 100,
-            "description": "Automated compliance score (0-100) computed by x-openregister-calculations. No ComplianceScoringService.php: declarative per ADR-031 D5.",
+            "description": "Share of the active BankingRules the account passed, 0-100 with two decimals. Null when the administration has no active rules. Written on activation by GenerateComplianceReportAction from ComplianceValidator (ADR-031 exception path: a rule's result depends on the account).",
+            "nullable": true,
             "readOnly": true,
             "title": "Compliance Score"
           },
           "criteriaResults": {
             "type": "array",
-            "description": "Per-rule evaluation results computed by x-openregister-calculations. Each entry: { ruleNumber, ruleName, ruleType, passed, severity, reason }. No ComplianceReportService.php: declarative per ADR-031 D4.",
+            "description": "One entry per active BankingRule: { ruleNumber, ruleName, ruleType, passed, severity, reason }. Written on activation by GenerateComplianceReportAction from ComplianceValidator; every rule is evaluated.",
             "readOnly": true,
             "items": {
               "type": "object",
@@ -13233,32 +13234,6 @@
             "description": "FK to the administration this report covers.",
             "example": "adm-1",
             "title": "Administration ID"
-          }
-        },
-        "x-openregister-calculations": {
-          "complianceScore": {
-            "description": "Weighted rule-match aggregation. Evaluates all active BankingRule records for administrationId. Score = (passing rules / total active rules) * 100. Per ADR-031 declarative-vs-imperative decision D5: no PHP scoring service.",
-            "formula": "COUNT(activeRules WHERE passed = true) / COUNT(activeRules) * 100",
-            "type": "number",
-            "source": "BankingRule",
-            "filter": "administrationId = @self.administrationId AND isActive = true",
-            "metric": "passRate",
-            "scale": 100
-          },
-          "criteriaResults": {
-            "description": "Per-rule evaluation status for each active BankingRule in the administration. Per ADR-031 declarative-vs-imperative decision D4: no ComplianceReportService.php.",
-            "formula": "EVAL_ALL(BankingRule WHERE administrationId = @self.administrationId AND isActive = true)",
-            "type": "array",
-            "source": "BankingRule",
-            "filter": "administrationId = @self.administrationId AND isActive = true",
-            "output": [
-              "ruleNumber",
-              "name",
-              "ruleType",
-              "passed",
-              "severity",
-              "reason"
-            ]
           }
         },
         "x-openregister-aggregations": {
