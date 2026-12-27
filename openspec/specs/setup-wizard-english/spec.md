@@ -85,6 +85,8 @@ anywhere in `src/`, `manifest.json`, or `manifest.d/`), remove it from
 - WHEN each English key is looked up in the Dutch catalogue
 - THEN every English key has a non-empty Dutch value; the Dutch catalogue may hold more keys than the English one, because the generated browser catalogue for English leaves out the entries whose value equals their key
 
+@e2e exclude catalogue content, not a browser flow; proven by tests/vitest/localeCatalogueParity.spec.js (every English source key has a non-empty Dutch value) (vitest)
+
 ### Requirement: The parity and Dutch-key gates run in CI and fail on any gap (REQ-SWE-004)
 
 `.github/workflows/l10n.yml` MUST run `check-l10n-parity.js` (or the wired
