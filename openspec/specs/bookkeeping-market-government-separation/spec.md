@@ -233,6 +233,8 @@ Automatic workflow:
 - **WHEN** the system runs the monthly ABB-review scanner
 - **THEN** a high-priority alert is logged: "ABB [kenmerk] due for evaluation [date]" and assigned to juridisch-beleidsmedewerker
 
+<!-- @e2e exclude partly covered by tests/Unit/Service/CrossSubsidyDetectorTest.php::testDetectAbbStale (phpunit) — an exempted activity whose ABB evaluation date is long past is flagged stale on 2026-01-15, a future one is not, and an activity without an exemption never is. Not asserted: the exact boundary of the scenario (volgendeEvaluatie 2024-01-15 on 2026-01-15), the monthly scanner run, or the alert text and its assignee juridisch-beleidsmedewerker -->
+
 ### REQ-WMO-006: The system SHALL generate ACM-rapportages in the ACM-standaardformulier 2024 format
 
 The system SHALL produce quarterly and annual rapportages in the official **ACM Markt en Overheid rapportageformulier 2024** with:
@@ -284,6 +286,8 @@ All alerts MUST be logged to an `AlertLog` register with:
 - **GIVEN** zaalverhuur activity with gehanteerdTarief=€280/unit, IKP-2026-01=€295/unit (loss), IKP-2026-02=€298/unit (loss)
 - **WHEN** the CrossSubsidyDetector runs on 2026-03-01
 - **THEN** an AlertLog record is created with alertType=loss-financing, severity=HIGH, assigned to concerncontroller, status=open; 4 weeks later (2026-03-29), if still open, status transitions to escalation-due
+
+<!-- @e2e exclude partly covered by tests/Unit/Service/CrossSubsidyDetectorTest.php::testDetectLossFinancingFiresAfterTwoConsecutiveNegativeMonths, ::testComposeAlert, ::testShouldEscalate and ::testEscalate (phpunit) — two loss months in a row fire the detector (a gap does not), the alert is HIGH, `loss-financing` and assigned to the concerncontroller, an open alert older than four weeks escalates to `escalation-due`. Not asserted: the scenario's own figures (EUR 295 and EUR 298 against EUR 280), the 2026-03-29 boundary, or that the detector run saves the alert -->
 
 ### REQ-WMO-008: The system SHALL support activity transitions (public ↔ commercial) with openingsbalans and marktwaarde transfer
 
@@ -394,6 +398,8 @@ When IKP is calculated, the system SHALL:
 - **GIVEN** Gemeente Den Haag's Atrium vergaderzalen: IKP=€165/dagdeel (compliant), gehanteerdTarief=€180/dagdeel, MarketBenchmarks: LocHal Tilburg €245, Hotel Mercure €240, gemiddelde €242.50
 - **WHEN** the system calculates IKP and compares tarief to benchmarks: €180 < €242.50 × 0.85 (€206.13) — spreads to €180
 - **THEN** a bevoordeling-risk alert is logged: "Tariff €180 is 26% below market median €242.50. Rationale required (different service level, no catering, smaller capacity, etc.); if not justified, recommend tariff increase." The Den Haag controller can mark the alert "reviewed and justified: smaller capacity, no catering, lower service level" and log rationale to audit trail.
+
+<!-- @e2e exclude partly covered by tests/Unit/Service/CrossSubsidyDetectorTest.php::testDetectBevoordelingRisk (phpunit) — a tariff below 85% of the benchmark median is flagged, one above is not, and one below cost price is left to the non-compliance check. The test uses its own benchmarks (median EUR 240), not Den Haag's EUR 242.50 and EUR 180. Not asserted: the alert text with the 26% gap or the reviewed-and-justified flow -->
 
 ### Requirement: A cost price is calculated from the books (REQ-WMO-013)
 
