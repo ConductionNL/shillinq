@@ -42,7 +42,6 @@ final class ControllersLeakNoExceptionTextTest extends TestCase {
 	 * @var array<int, string>
 	 */
 	private const STILL_TO_FIX = [
-		'CbcrController:$error',
 	];
 
 	/**

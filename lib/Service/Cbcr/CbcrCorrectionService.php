@@ -28,8 +28,8 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Service\Cbcr;
 
-use InvalidArgumentException;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\Shillinq\Kernel\Exception\CbcrFiguresRefusedException;
 use OCA\Shillinq\Support\RegisterSlug;
 use OCA\Shillinq\Util\ObjectIdentifier;
 use OCP\IAppConfig;
@@ -82,14 +82,17 @@ class CbcrCorrectionService {
 	 *
 	 * @return array{correction: array<string,mixed>, created: bool}
 	 *
-	 * @throws InvalidArgumentException When the report was not submitted.
+	 * @throws CbcrFiguresRefusedException When the report was not submitted.
 	 *
 	 * @spec openspec/changes/tax-cbcr-and-pillar2-returns/tasks.md#task-6.2
 	 */
 	public function createCorrection(array $return): array {
 		$returnId = (string)($return['id'] ?? '');
 		if ($returnId === '' || in_array((string)($return['state'] ?? ''), self::FILED_STATES, true) === false) {
-			throw new InvalidArgumentException($this->l10n->t('Only a submitted country-by-country report can be corrected.'));
+			throw new CbcrFiguresRefusedException(
+				slug: 'cbcr-correction-not-submitted',
+				message: $this->l10n->t('Only a submitted country-by-country report can be corrected.')
+			);
 		}
 
 		$open = $this->openCorrection(returnId: $returnId);

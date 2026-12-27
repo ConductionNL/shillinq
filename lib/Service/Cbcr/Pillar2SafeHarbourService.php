@@ -43,9 +43,9 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Service\Cbcr;
 
-use InvalidArgumentException;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Shillinq\Kernel\Exception\CbcrFiguresRefusedException;
 use OCA\Shillinq\Support\RegisterSlug;
 use OCA\Shillinq\Util\ObjectIdentifier;
 use OCP\IAppConfig;
@@ -139,15 +139,16 @@ class Pillar2SafeHarbourService {
 	 *
 	 * @return array<string,array{passed:array<int,string>,computation:string|null}> Per jurisdiction.
 	 *
-	 * @throws InvalidArgumentException When the year has no scope assessment or the minimum tax does not apply.
+	 * @throws CbcrFiguresRefusedException When the year has no scope assessment or the minimum tax does not apply.
 	 *
 	 * @spec openspec/changes/tax-cbcr-and-pillar2-returns/tasks.md#task-3.4
 	 */
 	public function test(string $upeId, int $fiscalYear): array {
 		$assessment = $this->first(schema: 'GroupScopeAssessment', filters: ['ultimateParentEntity' => $upeId, 'fiscalYear' => $fiscalYear]);
 		if ($assessment === null || ($assessment['pillar2InScope'] ?? false) !== true) {
-			throw new InvalidArgumentException(
-				sprintf('The minimum tax does not apply to %d for this group; assess its scope first.', $fiscalYear)
+			throw new CbcrFiguresRefusedException(
+				slug: 'cbcr-pillar2-out-of-scope',
+				message: sprintf('The minimum tax does not apply to %d for this group; assess its scope first.', $fiscalYear)
 			);
 		}
 
@@ -211,14 +212,14 @@ class Pillar2SafeHarbourService {
 	 *
 	 * @return array<string,mixed>|null The QDMTT return, or null when no QDMTT applies.
 	 *
-	 * @throws InvalidArgumentException When the computation is unknown.
+	 * @throws CbcrFiguresRefusedException When the computation is unknown.
 	 *
 	 * @spec openspec/changes/tax-cbcr-and-pillar2-returns/tasks.md#task-3.4
 	 */
 	public function applyQdmtt(string $computationId): ?array {
 		$computation = $this->one(schema: 'Pillar2JurisdictionComputation', id: $computationId);
 		if ($computation === null) {
-			throw new InvalidArgumentException('Unknown jurisdiction computation: ' . $computationId);
+			throw new CbcrFiguresRefusedException(slug: 'cbcr-unknown-computation', message: 'Unknown jurisdiction computation: ' . $computationId);
 		}
 
 		$figures = $this->qdmttFigures(computation: $computation);

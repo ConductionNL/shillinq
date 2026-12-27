@@ -47,15 +47,14 @@ namespace OCA\Shillinq\Service\Cbcr;
 
 use DateTimeImmutable;
 use DateTimeInterface;
-use InvalidArgumentException;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Shillinq\Kernel\Contracts\HrmqCostRateAdapterInterface;
+use OCA\Shillinq\Kernel\Exception\CbcrFiguresRefusedException;
 use OCA\Shillinq\Support\RegisterSlug;
 use OCA\Shillinq\Util\ObjectIdentifier;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
-use RuntimeException;
 use Throwable;
 
 /**
@@ -188,21 +187,22 @@ class CbcrFiguresService {
 	 *
 	 * @return array<string,mixed> The stored CbcrEntityFigures record.
 	 *
-	 * @throws InvalidArgumentException When the entity is unknown or keeps no books here.
-	 * @throws RuntimeException         When an exchange rate the conversion needs is missing.
+	 * @throws CbcrFiguresRefusedException When the entity is unknown or keeps no books here.
+	 * @throws CbcrFiguresRefusedException         When an exchange rate the conversion needs is missing.
 	 *
 	 * @spec openspec/changes/tax-cbcr-and-pillar2-returns/tasks.md#task-3.3
 	 */
 	public function readFromBooks(string $entityId, int $fiscalYear, ?DateTimeImmutable $now = null): array {
 		$entity = $this->one(schema: 'GroupEntityRegistry', id: $entityId);
 		if ($entity === null) {
-			throw new InvalidArgumentException('Unknown group entity: ' . $entityId);
+			throw new CbcrFiguresRefusedException(slug: 'cbcr-unknown-group-entity', message: 'Unknown group entity: ' . $entityId);
 		}
 
 		$administrationId = trim((string)($entity['administrationId'] ?? ''));
 		if ($administrationId === '') {
-			throw new InvalidArgumentException(
-				sprintf('%s keeps no books in Shillinq; enter or import its figures instead.', (string)($entity['entityName'] ?? $entityId))
+			throw new CbcrFiguresRefusedException(
+				slug: 'cbcr-entity-keeps-no-books',
+				message: sprintf('%s keeps no books in Shillinq; enter or import its figures instead.', (string)($entity['entityName'] ?? $entityId))
 			);
 		}
 
@@ -256,13 +256,13 @@ class CbcrFiguresService {
 	 *
 	 * @return array{summaries:array<int,array<string,mixed>>,skipped:array<int,string>,withoutFigures:array<int,string>}
 	 *
-	 * @throws InvalidArgumentException When the ultimate parent is unknown.
+	 * @throws CbcrFiguresRefusedException When the ultimate parent is unknown.
 	 *
 	 * @spec openspec/changes/tax-cbcr-and-pillar2-returns/tasks.md#task-3.3
 	 */
 	public function summarise(string $upeId, int $fiscalYear): array {
 		if ($this->one(schema: 'GroupEntityRegistry', id: $upeId) === null) {
-			throw new InvalidArgumentException('Unknown ultimate parent entity: ' . $upeId);
+			throw new CbcrFiguresRefusedException(slug: 'cbcr-unknown-parent-entity', message: 'Unknown ultimate parent entity: ' . $upeId);
 		}
 
 		$byJurisdiction = [];
@@ -408,7 +408,7 @@ class CbcrFiguresService {
 	 *
 	 * @return array{average:float,closing:float}
 	 *
-	 * @throws RuntimeException When a needed rate is missing.
+	 * @throws CbcrFiguresRefusedException When a needed rate is missing.
 	 */
 	private function ratesFor(string $currency, string $presentation, ?array $assessment): array {
 		if ($currency === $presentation) {
@@ -419,8 +419,9 @@ class CbcrFiguresService {
 		$average = (float)($rates['average'] ?? 0);
 		$closing = (float)($rates['closing'] ?? 0);
 		if ($average <= 0.0 || $closing <= 0.0) {
-			throw new RuntimeException(
-				sprintf('Enter the average and closing %s to %s rate for the year on the scope assessment first.', $currency, $presentation)
+			throw new CbcrFiguresRefusedException(
+				slug: 'cbcr-exchange-rate-missing',
+				message: sprintf('Enter the average and closing %s to %s rate for the year on the scope assessment first.', $currency, $presentation)
 			);
 		}
 
