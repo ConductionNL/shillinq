@@ -146,4 +146,51 @@ class ExemptLeaseExpense {
 			['side' => 'credit', 'accountNumber' => $bankAccount, 'amount' => $amount, 'narrative' => $narrative],
 		];
 	}//end paymentLines()
+	/**
+	 * The journal entry of one month's straight-line expense of an exempt lease, ready to save and post.
+	 *
+	 * Its journal number is derived from the administration, the lease and the month, so a
+	 * second run for the same month can find the entry it already booked.
+	 *
+	 * @param array<string,mixed>       $lease       The exempt LeaseContract.
+	 * @param list<array<string,mixed>> $accounts    The administration's accounts.
+	 * @param string                    $bankAccount The bank account number that pays.
+	 * @param string                    $month       The month, as Y-m.
+	 *
+	 * @return array<string,mixed>
+	 *
+	 * @throws ExemptLeaseAccountMissingException When no account carries the expense subtype.
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-exemptions/spec.md#req-le-006-exempt-lease-gl-postings-shall-use-dedicated-account-subtypes
+	 */
+	public function monthJournal(array $lease, array $accounts, string $bankAccount, string $month): array {
+		$lines = $this->paymentLines(
+			lease: $lease,
+			accounts: $accounts,
+			bankAccount: $bankAccount,
+			amount: $this->monthlyExpense(lease: $lease)
+		);
+		$text  = $lines[0]['narrative'].' ('.$month.')';
+		$admin = (string) ($lease['administrationId'] ?? '');
+		$lease = (string) ($lease['id'] ?? ($lease['leaseNumber'] ?? ''));
+
+		return [
+			'journalNumber'    => 'LSE-'.substr(hash('sha256', $admin.'|'.$lease.'|'.$month), 0, 10),
+			'entryDate'        => $month.'-01',
+			'description'      => $text,
+			'lines'            => array_map(
+				static fn (array $line): array => [
+					'accountNumber' => $line['accountNumber'],
+					'side'          => $line['side'],
+					'amount'        => $line['amount'],
+					'description'   => $text,
+				],
+				$lines
+			),
+			'journalType'      => 'manual',
+			'approvalState'    => 'not-required',
+			'administrationId' => $admin,
+			'state'            => 'draft',
+		];
+	}//end monthJournal()
 }//end class

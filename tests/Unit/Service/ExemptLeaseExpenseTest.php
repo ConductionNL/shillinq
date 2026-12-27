@@ -116,4 +116,33 @@ final class ExemptLeaseExpenseTest extends TestCase {
 
 		(new ExemptLeaseExpense())->expenseAccount(classification: 'IFRS16-capitalised', accounts: self::ACCOUNTS);
 	}//end testCapitalisedLeaseIsRefused()
+	/**
+	 * A month's journal debits the expense account with the monthly expense and has a stable number per lease and month.
+	 *
+	 * @return void
+	 */
+	public function testMonthJournalBooksTheMonthlyExpenseOnce(): void {
+		$expense = new ExemptLeaseExpense();
+		$lease   = [
+			'id'                       => 'lease-1',
+			'leaseNumber'              => 'VH-1',
+			'administrationId'         => 'adm-1',
+			'classification'           => 'short-term-exempt',
+			'nonCancellableTermMonths' => 12,
+			'paymentFrequency'         => 'monthly',
+			'basePaymentAmount'        => 500,
+		];
+
+		$journal = $expense->monthJournal(lease: $lease, accounts: self::ACCOUNTS, bankAccount: '1020', month: '2024-02');
+		$again   = $expense->monthJournal(lease: $lease, accounts: self::ACCOUNTS, bankAccount: '1020', month: '2024-02');
+		$next    = $expense->monthJournal(lease: $lease, accounts: self::ACCOUNTS, bankAccount: '1020', month: '2024-03');
+
+		self::assertSame(expected: '2024-02-01', actual: $journal['entryDate']);
+		self::assertSame(expected: 'adm-1', actual: $journal['administrationId']);
+		[$debit, $credit] = $journal['lines'];
+		self::assertSame(expected: ['4410', 'debit', 500.0], actual: [$debit['accountNumber'], $debit['side'], $debit['amount']]);
+		self::assertSame(expected: ['1020', 'credit', 500.0], actual: [$credit['accountNumber'], $credit['side'], $credit['amount']]);
+		self::assertSame(expected: $journal['journalNumber'], actual: $again['journalNumber']);
+		self::assertNotSame(expected: $journal['journalNumber'], actual: $next['journalNumber']);
+	}//end testMonthJournalBooksTheMonthlyExpenseOnce()
 }//end class
