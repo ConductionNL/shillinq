@@ -223,6 +223,8 @@ final class InvoiceGenerationBillableRateTest extends TestCase {
 	 * and each line keeps its own rate.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/rate-card-management/spec.md#scenario-two-people-on-one-invoice-keep-their-own-rates
 	 */
 	public function testTwoPeopleOnOneInvoiceKeepTheirOwnRates(): void {
 		$invoice = $this->service()->draftInvoice(self::request(['te-alice', 'te-bram']));

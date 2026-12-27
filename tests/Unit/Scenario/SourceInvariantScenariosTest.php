@@ -88,6 +88,8 @@ class SourceInvariantScenariosTest extends TestCase
      * Scenario: No source file defines defineStore('object').
      *
      * @return void
+     *
+     * @spec openspec/specs/object-store-retirement/spec.md#scenario-no-source-file-defines-definestore-object
      */
     public function testNoSourceFileDefinesTheRetiredObjectStore(): void
     {
@@ -102,6 +104,8 @@ class SourceInvariantScenariosTest extends TestCase
      * Scenario: src/store/modules/object.js no longer exists.
      *
      * @return void
+     *
+     * @spec openspec/specs/object-store-retirement/spec.md#scenario-src-store-modules-object-js-no-longer-exists
      */
     public function testTheRetiredObjectStoreFileIsGone(): void
     {
@@ -135,6 +139,8 @@ class SourceInvariantScenariosTest extends TestCase
      * Scenario: No raw fetch remains in the object-store code path.
      *
      * @return void
+     *
+     * @spec openspec/specs/object-store-retirement/spec.md#scenario-no-raw-fetch-remains-in-the-object-store-code-path
      */
     public function testTheStoreEntryHasNoRawFetch(): void
     {
@@ -148,6 +154,8 @@ class SourceInvariantScenariosTest extends TestCase
      * Scenario: Zero PhpOffice references in lib.
      *
      * @return void
+     *
+     * @spec openspec/specs/reports-via-docudesk/spec.md#scenario-zero-phpoffice-references-in-lib
      */
     public function testLibHasNoPhpOfficeReference(): void
     {

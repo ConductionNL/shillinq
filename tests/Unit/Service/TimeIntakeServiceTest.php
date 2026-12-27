@@ -248,6 +248,8 @@ final class TimeIntakeServiceTest extends TestCase {
 	 * one TimeIntakeBatch ledger row, correct response shape.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/time-expense-invoice-intake/spec.md#scenario-new-batch-drafts-one-invoice
 	 */
 	public function testNewBatchDraftsOneInvoiceAndMaterialisesEntries(): void {
 		$result = $this->svc()->ingest('adm-1', 'alice', $this->validBody());
@@ -287,6 +289,8 @@ final class TimeIntakeServiceTest extends TestCase {
 	 * stored invoice with duplicated:true and creates nothing new.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/time-expense-invoice-intake/spec.md#scenario-replayed-batch-returns-the-existing-invoice
 	 */
 	public function testReplayedBatchReturnsDuplicatedTrue(): void {
 		$svc = $this->svc();
@@ -313,6 +317,8 @@ final class TimeIntakeServiceTest extends TestCase {
 	 * conflict (RuntimeException message prefixed "Conflict:").
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/time-expense-invoice-intake/spec.md#scenario-reused-batch-id-with-a-different-payload-is-rejected
 	 */
 	public function testReusedBatchIdWithDifferentPayloadIsConflict(): void {
 		$svc = $this->svc();
@@ -403,6 +409,8 @@ final class TimeIntakeServiceTest extends TestCase {
 	 * An empty entries array is a structural 400.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/time-expense-invoice-intake/spec.md#scenario-empty-or-malformed-batch-is-rejected
 	 */
 	public function testEmptyEntriesIs400(): void {
 		$body = $this->validBody();
@@ -417,6 +425,8 @@ final class TimeIntakeServiceTest extends TestCase {
 	 * A non-t_and_m billingModel is rejected 422 and nothing is created.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/time-expense-invoice-intake/spec.md#scenario-non-t-m-billing-model-is-rejected
 	 */
 	public function testNonTAndMBillingModelIs422(): void {
 		$body = $this->validBody();
@@ -439,6 +449,8 @@ final class TimeIntakeServiceTest extends TestCase {
 	 * the new batch with 422 (Risk 1 / cross-batch double-bill protection).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/time-expense-invoice-intake/spec.md#scenario-re-sent-entry-under-a-new-batch-id-is-blocked
 	 */
 	public function testCrossBatchDuplicateExternalIdIs422(): void {
 		$this->fake->stored['UrenRegistratie'] = [

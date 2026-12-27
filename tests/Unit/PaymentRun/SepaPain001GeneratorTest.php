@@ -88,6 +88,10 @@ class SepaPain001GeneratorTest extends TestCase {
 	 * CdtTrfTxInf per line, each carrying the required children.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/payment-run-sepa-export/spec.md#scenario-one-credit-transfer-transaction-per-payment-line
+	 * @spec openspec/specs/payment-run-sepa-export/spec.md#scenario-remittance-info-carries-the-ap-reference
+	 * @spec openspec/specs/payment-run-sepa-export/spec.md#scenario-group-header-totals-match-the-run
 	 */
 	public function testCanonicalStructureAndTotals(): void {
 		$generator = new SepaPain001Generator();
@@ -219,6 +223,8 @@ class SepaPain001GeneratorTest extends TestCase {
 	 * with its own count, control sum and date; the header keeps the totals.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/payment-run-sepa-export/spec.md#scenario-two-suppliers-are-paid-on-their-own-due-dates
 	 */
 	public function testEachRequestedDateGetsItsOwnPaymentBlock(): void {
 		$xml = $this->load((new SepaPain001Generator())->render($this->runWithDates())->content);

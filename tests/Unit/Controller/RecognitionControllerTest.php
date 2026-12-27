@@ -155,6 +155,8 @@ final class RecognitionControllerTest extends TestCase {
 	 * An unauthenticated caller yields HTTP 401 and never touches the data layer (ADR-005).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/recurring-revenue-recognition/spec.md#scenario-unauthenticated-or-malformed-request-is-rejected-before-the-data-layer
 	 */
 	public function testUnauthenticatedReturns401(): void {
 		$request = $this->createMock(IRequest::class);
@@ -291,6 +293,7 @@ final class RecognitionControllerTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/recurring-revenue-recognition/spec.md
+	 * @spec openspec/specs/recurring-revenue-recognition/spec.md#scenario-a-user-cannot-read-another-administrations-recognition-no-idor
 	 */
 	public function testForeignAdministrationReturns404AndNeverReachesTheService(): void {
 		$this->canAccess = false;

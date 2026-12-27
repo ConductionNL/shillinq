@@ -183,6 +183,8 @@ final class SmsReminderDispatcherTest extends TestCase {
 	 * Inactive channel is skipped.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/notification-booking-sms-reminders/spec.md#scenario-disable-sms-channel-temporarily
 	 */
 	public function testInactiveChannelIsSkipped(): void {
 		$channel = $this->channel();
@@ -198,6 +200,8 @@ final class SmsReminderDispatcherTest extends TestCase {
 	 * Falls back to the channel number when the recipient has none.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/notification-booking-sms-reminders/spec.md#scenario-use-fallback-when-booking-contact-unavailable
 	 */
 	public function testUsesFallbackNumber(): void {
 		$result = $this->dispatcher->dispatch(
@@ -315,6 +319,8 @@ final class SmsReminderDispatcherTest extends TestCase {
 	 * booking render to the spec's text and that text is what the provider gets.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/notification-booking-sms-reminders/spec.md#scenario-render-sms-with-booking-variables
 	 */
 	public function testTheSpecTemplateIsRenderedAndHandedToTheProvider(): void {
 		$channel = $this->channel();

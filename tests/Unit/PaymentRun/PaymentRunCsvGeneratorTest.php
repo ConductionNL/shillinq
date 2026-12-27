@@ -82,6 +82,8 @@ class PaymentRunCsvGeneratorTest extends TestCase {
 	 * HAPPY: header + one data row per line, with matching amount + IBAN.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/payment-run-sepa-export/spec.md#scenario-csv-mirrors-the-payment-lines
 	 */
 	public function testHeaderAndOneRowPerLine(): void {
 		$generator = new PaymentRunCsvGenerator();
