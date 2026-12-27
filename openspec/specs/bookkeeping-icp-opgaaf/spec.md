@@ -27,12 +27,14 @@ When an invoice is created for a counterparty in another EU member state with `c
 - **GIVEN** a counterparty with `vatId: "BE0123456789"` and `country: "BE"`
 - **WHEN** the bookkeeper saves an invoice with `supplyDate: 2026-06-15` and `icpContext.treatAsIcp: true`
 - **THEN** the system MUST call VIES, persist a `ViesValidation` with `valid: true` and `requestId` from the response, set the invoice's `icpContext.viesValidationId` to the new validation's UUID, and zero-rate the invoice on the zero-rated GL account for the supply type.
+@e2e exclude partly covered by tests/Unit/Service/ViesServiceTest.php::testParseValidResponse (phpunit: a valid VIES answer parses as valid, with its `requestId` and a validity window of one day). Not covered: nothing on the invoice-save path persists the `ViesValidation`, sets `icpContext.viesValidationId` or zero-rates the invoice, so those three Then clauses have no assertion.
 
 #### Scenario: VIES returns invalid VAT-ID
 
 - **GIVEN** the bookkeeper attempts to save an invoice with `vatId: "BE9999999999"` and `icpContext.treatAsIcp: true`
 - **WHEN** VIES returns `valid: false` for the VAT-ID
 - **THEN** the save MUST be blocked with error code `icp.vatid.invalid` and a hint to correct the VAT-ID or invoice with NL BTW (non-zero-rated).
+@e2e exclude partly covered by tests/Unit/Service/ViesServiceTest.php::testParseInvalidResponse (phpunit: a definitive rejection parses as `valid: false`, not an outage). Not built: no code blocks an invoice save with `icp.vatid.invalid`, so the block and its hint have no assertion.
 
 #### Scenario: VIES outage with recent valid history
 
@@ -40,6 +42,7 @@ When an invoice is created for a counterparty in another EU member state with `c
 - **AND** a recent `ViesValidation` record exists for the same VAT-ID with `valid: true` and `validationTimestamp >= today - 30 days`
 - **WHEN** the invoice is saved
 - **THEN** the system MUST attach the prior `ViesValidation`, set `Counterparty.vatIdValidationStatus: vies_outage`, and create a revalidation task in the job queue for the next scheduled run.
+@e2e exclude partly covered by tests/Unit/Service/ViesServiceTest.php::testValidateReusesPriorValidOnOutage (phpunit: on a network outage a valid record from ten days earlier is attached and the evidence is saved), tests/Unit/Service/Tax/VatNumberCheckTest.php::testViesIsDown (phpunit: the counterparty reads `vies_outage` and keeps its last valid date, also on a second try) and tests/Unit/BackgroundJob/ViesOutageRetryJobTest.php::testRunRevalidatesPendingOutage (phpunit: the next job run revalidates a pending outage). The 30-day cutoff and the invoice-save path itself are not asserted.
 
 ### REQ-ICP-002: Periodicity SHALL auto-switch from quarterly to monthly when cumulative goods supplies exceed EUR 50,000 in any calendar quarter
 
