@@ -37,6 +37,8 @@ surrounding descriptive prose around them translates.
 - @e2e tests/e2e/setup-wizard-english.spec.ts
 
 #### Scenario: No Dutch content is lost in the rewrite
+@e2e exclude catalogue content, not a browser flow; proven by tests/vitest/setupWizardEnglishCatalogue.spec.js (keeps the Dutch reader on a Dutch value for every wizard text) (vitest)
+
 
 - GIVEN a wizard field's pre-change Dutch value
 - WHEN the manifest field is rewritten to its English source string
