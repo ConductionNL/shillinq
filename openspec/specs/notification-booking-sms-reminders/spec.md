@@ -169,7 +169,7 @@ channel.
 The system SHALL satisfy this requirement: Retry logic for failed SMS sends.
 
 #### Scenario: Retry on SMS delivery failure
-@e2e exclude depends on an external system (tax authority, rate feed, gateway or portal) the browser rig cannot run
+@e2e exclude the retry is OpenRegister's notification engine against an SMS gateway, which the browser rig cannot run; covered in part by tests/Unit/Service/BookingSmsReminderChannelFragmentTest.php::testSchemaDeclaresRequiredProperties (phpunit), which asserts the channel declares `retryCount` and `retryIntervalSeconds`; that the engine retries after the interval and marks the SMS failed after the last try is not tested here
 
 **GIVEN** a channel with `retryCount: 3` and `retryIntervalSeconds: 300`,
 **WHEN** SMS dispatch fails (provider API error, network timeout),
@@ -345,7 +345,7 @@ Unauthorized users see permission denied message.
 A scheduled job SHALL hand each due SMS reminder to the provider configured on the channel. With no provider configured the channel SHALL show that it is not connected instead of reporting a send.
 
 #### Scenario: A reminder SMS is handed to the provider
-@e2e exclude a background job, listener or scheduled run with no screen of its own
+@e2e exclude a background job with no screen of its own; covered in part by tests/Unit/Service/Sms/SmsReminderDispatcherTest.php::testHappyPathDispatches and ::testTheSpecTemplateIsRenderedAndHandedToTheProvider (phpunit): the provider receives the E.164 number, the rendered body and the sender id; the job picking due appointments and the appointment recording the send are not tested here
 
 - **GIVEN** an SMS channel with a configured provider and an appointment whose reminder is due
 - **WHEN** the job runs
