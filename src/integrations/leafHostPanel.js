@@ -59,10 +59,12 @@ export const leafHostPanelMixin = {
 		 * @spec openspec/specs/leaves-library-card/spec.md
 		 */
 		refusal(e) {
-			const message =
-				e && e.response && e.response.data && e.response.data.error
-			if (typeof message === 'string' && message !== '') {
-				return message
+			// A refusal body carries the words in `message` and a slug in `error`; older bodies only `error`.
+			const data = (e && e.response && e.response.data) || {}
+			for (const message of [data.message, data.error]) {
+				if (typeof message === 'string' && message !== '') {
+					return message
+				}
 			}
 			return t('shillinq', 'That did not go through.')
 		},

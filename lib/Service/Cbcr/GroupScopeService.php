@@ -30,9 +30,9 @@ namespace OCA\Shillinq\Service\Cbcr;
 use DateTimeImmutable;
 use DateTimeInterface;
 use DateTimeZone;
-use InvalidArgumentException;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Shillinq\Kernel\Exception\CbcrFiguresRefusedException;
 use OCA\Shillinq\Support\RegisterSlug;
 use OCP\IAppConfig;
 
@@ -140,7 +140,7 @@ class GroupScopeService {
 	 *
 	 * @return array<string,mixed> The stored assessment, with `previous` the assessment of the year before, or null.
 	 *
-	 * @throws InvalidArgumentException When the ultimate parent is unknown.
+	 * @throws CbcrFiguresRefusedException When the ultimate parent is unknown.
 	 *
 	 * @spec openspec/changes/tax-cbcr-and-pillar2-returns/tasks.md#task-3.1
 	 */
@@ -150,7 +150,7 @@ class GroupScopeService {
 		$now     = ($run['now'] ?? null);
 		$upe = $this->first(schema: 'GroupEntityRegistry', filters: ['id' => $upeId]);
 		if ($upe === null) {
-			throw new InvalidArgumentException('Unknown ultimate parent entity: ' . $upeId);
+			throw new CbcrFiguresRefusedException(slug: 'cbcr-unknown-parent-entity', message: 'Unknown ultimate parent entity: ' . $upeId);
 		}
 
 		$existing = $this->first(schema: 'GroupScopeAssessment', filters: ['ultimateParentEntity' => $upeId, 'fiscalYear' => $fiscalYear]);

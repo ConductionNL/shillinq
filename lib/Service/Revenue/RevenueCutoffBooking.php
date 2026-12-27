@@ -97,7 +97,7 @@ class RevenueCutoffBooking {
 	 * @spec openspec/changes/revenue-cutoff-posting/specs/bookkeeping-ifrs15-revenue/spec.md#requirement-the-soft-close-posts-the-periods-recognised-revenue-once
 	 */
 	public function post(RevenueCutoff $cutoff): int {
-		$entries = $this->entries(cutoff: $cutoff);
+		$entries = $this->resendDrafts(entries: $this->entries(cutoff: $cutoff));
 		$live    = $this->liveCents(entries: $entries);
 		if ($live === $cutoff->cents) {
 			return 0;
@@ -111,6 +111,28 @@ class RevenueCutoffBooking {
 
 		return count($postings);
 	}//end post()
+
+	/**
+	 * Post the entries an earlier failed posting left in draft, so the period carries one live amount.
+	 *
+	 * @param list<array<string,mixed>> $entries The period's entries.
+	 *
+	 * @return list<array<string,mixed>> The entries, each resent draft now marked posted.
+	 *
+	 * @spec openspec/changes/revenue-cutoff-posting/specs/bookkeeping-ifrs15-revenue/spec.md#requirement-the-soft-close-posts-the-periods-recognised-revenue-once
+	 */
+	private function resendDrafts(array $entries): array {
+		foreach ($entries as $index => $entry) {
+			if ((string)($entry['state'] ?? '') === 'posted') {
+				continue;
+			}
+
+			$this->transitions->run(objectId: (string)$entry['id'], action: 'postDirect');
+			$entries[$index]['state'] = 'posted';
+		}
+
+		return $entries;
+	}//end resendDrafts()
 
 	/**
 	 * The signed amounts to post with their descriptions: the reversal of what the period carries, then the new amount.
@@ -170,7 +192,7 @@ class RevenueCutoffBooking {
 	}//end entries()
 
 	/**
-	 * The net amount in cents the entries leave on the accrued-revenue account (debit positive).
+	 * The net amount in cents the posted entries leave on the accrued-revenue account (debit positive).
 	 *
 	 * @param list<array<string,mixed>> $entries The entries.
 	 *
@@ -180,6 +202,10 @@ class RevenueCutoffBooking {
 		$accrued = $this->account(key: self::ACCRUED_REVENUE_ACCOUNT_KEY);
 		$cents   = 0;
 		foreach ($entries as $entry) {
+			if ((string)($entry['state'] ?? '') !== 'posted') {
+				continue;
+			}
+
 			foreach ((array)($entry['lines'] ?? []) as $line) {
 				$cents += self::lineCents(line: (array)$line, account: $accrued);
 			}

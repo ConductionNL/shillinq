@@ -144,6 +144,6 @@ export default {
 }
 
 .wbso-chart-of-accounts__error {
-	color: var(--color-error);
+	color: var(--color-error-text);
 }
 </style>

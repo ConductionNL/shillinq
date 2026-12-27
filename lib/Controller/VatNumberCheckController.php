@@ -25,16 +25,17 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Controller;
 
-use DomainException;
 use OCA\Shillinq\Kernel\AppIdentity;
 use OCA\Shillinq\Kernel\Contracts\AdministrationContextServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\AssetRecordsInterface;
 use OCA\Shillinq\Kernel\Contracts\VatNumberCheckInterface;
+use OCA\Shillinq\Kernel\Exception\VatNumberCheckRefusedException;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
@@ -49,6 +50,7 @@ class VatNumberCheckController extends Controller {
 	 * @param AdministrationContextServiceInterface $context The caller's administrations.
 	 * @param AssetRecordsInterface                 $records Reads a record from the register.
 	 * @param VatNumberCheckInterface               $check   The VIES check.
+	 * @param LoggerInterface|null                  $logger  Logs a failed check.
 	 *
 	 * @return void
 	 */
@@ -57,6 +59,7 @@ class VatNumberCheckController extends Controller {
 		private readonly AdministrationContextServiceInterface $context,
 		private readonly AssetRecordsInterface $records,
 		private readonly VatNumberCheckInterface $check,
+		private readonly ?LoggerInterface $logger = null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 
@@ -68,7 +71,7 @@ class VatNumberCheckController extends Controller {
 	 * @param string $type `customer` or `supplier`.
 	 * @param string $id   The record id.
 	 *
-	 * @return JSONResponse 200 with status, check date and last valid date; 401, 404 or 422.
+	 * @return JSONResponse 200 with status, check date and last valid date; 401, 404, 422 or a logged 500.
 	 *
 	 * @spec openspec/changes/tax-vat-number-check/tasks.md#task-2.1
 	 */
@@ -81,8 +84,12 @@ class VatNumberCheckController extends Controller {
 
 		try {
 			return new JSONResponse($this->check->checkRecord(type: $type, record: $record));
-		} catch (DomainException $e) {
-			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_UNPROCESSABLE_ENTITY);
+		} catch (VatNumberCheckRefusedException $refusal) {
+			// Only the service's own refusals, worded for the caller, reach the response (REQ-003).
+			return new JSONResponse(['message' => $refusal->getMessage(), 'error' => $refusal->slug], Http::STATUS_UNPROCESSABLE_ENTITY);
+		} catch (Throwable $e) {
+			$this->logger?->error('VatNumberCheckController: check failed', ['exception' => $e->getMessage()]);
+			return new JSONResponse(['error' => 'The VAT number could not be checked.'], Http::STATUS_INTERNAL_SERVER_ERROR);
 		}
 
 	}//end check()

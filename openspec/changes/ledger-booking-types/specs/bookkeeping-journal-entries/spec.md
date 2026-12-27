@@ -158,3 +158,48 @@ Before the JournalEntry `post` and `postDirect` declarations are switched to `bo
 - GIVEN an approved expense claim whose meals receipt maps to account 4440, which no account of the administration carries
 - WHEN `occ shillinq:ledger:journal-switch-check <administration> --expense-claims` runs
 - THEN the claim is listed with account number 4440, and the command exits 1
+
+### Requirement: A payment without a clearing account is refused (REQ-LBT-010)
+
+A captured payment, a paid payment request and a provider payout SHALL book against the clearing account set in `paymentRevenueAccounts`. When none is configured, the booking SHALL be refused with a reason that names the clearing account setting, and no journal entry SHALL be saved. A booking SHALL NOT fall back to a placeholder account number.
+
+#### Scenario: A capture without a clearing account is refused
+- GIVEN no clearing account is configured for payments
+- WHEN `CaptureBookingService` books a captured payment
+- THEN no journal entry is saved, and the refusal names the clearing account setting
+
+#### Scenario: A payment reconciliation without a clearing account is refused
+- GIVEN no clearing account is configured for payments
+- WHEN `PaymentReconciliationService` books a paid request
+- THEN no journal entry is saved, and the request waits as captured but unapplied with a reason naming the clearing account setting
+
+#### Scenario: A payout without a clearing account stays matched
+- GIVEN no clearing account is configured for payments
+- WHEN `PayoutPostingRule` builds the payout's lines
+- THEN it refuses naming the clearing account setting, and `PayoutIntakeService` leaves the payout matched with its warning
+
+#### Scenario: A configured clearing account posts as today
+- GIVEN a clearing account 1100 is configured
+- WHEN each of the three services books
+- THEN its lines name 1100
+
+### Requirement: Every journal entry the app posts itself books through the booking journal (REQ-LBT-011)
+
+@e2e exclude backend-only posting declaration with no UI surface, covered by PHPUnit (JournalEntrySchemaTest, PostDirectDefaultAccountsTest, ChartRoleAccountsTest, JournalPostingsTest)
+
+The JournalEntry `postDirect` declaration SHALL say `booking: journal`, as the approved `post` does, so an entry another service saves and posts (an import, an accrual, a deferral, a reserve or interest posting, a payment match, a capture, a payout, a debtor credit, a refund, a webshop invoice) SHALL book as a type 7 memorial with every line on its own ledger and side. A role account a caller resolves SHALL come from the administration's own chart: every role a shipped chart marks SHALL be carried by exactly one account of that chart, and a role the chart does not mark SHALL be refused naming the role and the administration before anything is posted.
+
+#### Scenario: A system posting books as a memorial
+- GIVEN a service that saves a JournalEntry and runs its `postDirect` transition
+- WHEN the declaration says `booking: journal`
+- THEN the entry books as a type 7 memorial, each line on its own ledger and side
+
+#### Scenario: No caller is refused by the switch
+- GIVEN an administration seeded from a shipped chart
+- WHEN a caller of `postDirect` resolves a role account the chart marks
+- THEN exactly one account of that chart carries the number, so the journal refuses none of its entries
+
+#### Scenario: A caller that names an unknown account is found before the switch
+- GIVEN an administration whose chart marks roles but not the role a caller needs
+- WHEN the caller resolves that role
+- THEN it is refused naming the role and the administration, before the posting, and `occ shillinq:ledger:journal-switch-check` lists any draft line whose account number no account carries

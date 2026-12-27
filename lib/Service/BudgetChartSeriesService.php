@@ -91,9 +91,9 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Service;
 
-use InvalidArgumentException;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\BudgetChartSeriesServiceInterface;
+use OCA\Shillinq\Kernel\Exception\BudgetChartRangeRefusedException;
 use OCA\Shillinq\Support\RegisterSlug;
 use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
@@ -164,7 +164,7 @@ class BudgetChartSeriesService implements BudgetChartSeriesServiceInterface {
 	 *     ledgerGroups: list<array<string,mixed>>,
 	 * } The response envelope `BudgetChartsController::series()` returns verbatim.
 	 *
-	 * @throws InvalidArgumentException When `$from`/`$to` are malformed or `$from` is after `$to`.
+	 * @throws BudgetChartRangeRefusedException When `$from`/`$to` are malformed or `$from` is after `$to`.
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-budget-charts/specs/budget-charts/spec.md#req-bch-003
 	 * @spec openspec/changes/archive/2026-11-24-budget-charts/specs/budget-charts/spec.md#req-bch-008
@@ -242,15 +242,15 @@ class BudgetChartSeriesService implements BudgetChartSeriesServiceInterface {
 	 *
 	 * @return list<string> The chronological month list.
 	 *
-	 * @throws InvalidArgumentException When malformed, out of order, or exceeding {@see MAX_MONTHS}.
+	 * @throws BudgetChartRangeRefusedException When malformed, out of order, or exceeding {@see MAX_MONTHS}.
 	 */
 	private function buildMonthRange(string $from, string $to): array {
 		if (preg_match('/^\d{4}-\d{2}$/', $from) !== 1 || preg_match('/^\d{4}-\d{2}$/', $to) !== 1) {
-			throw new InvalidArgumentException('BudgetChartSeriesService: from/to must be YYYY-MM.');
+			throw new BudgetChartRangeRefusedException(slug: 'chart-range-malformed', message: 'From and to must be months written YYYY-MM.');
 		}
 
 		if ($from > $to) {
-			throw new InvalidArgumentException('BudgetChartSeriesService: from must not be after to.');
+			throw new BudgetChartRangeRefusedException(slug: 'chart-range-reversed', message: 'The first month must not be after the last month.');
 		}
 
 		$months = [];
@@ -263,7 +263,7 @@ class BudgetChartSeriesService implements BudgetChartSeriesServiceInterface {
 		}
 
 		if ($cursor <= $to) {
-			throw new InvalidArgumentException('BudgetChartSeriesService: range exceeds ' . self::MAX_MONTHS . ' months.');
+			throw new BudgetChartRangeRefusedException(slug: 'chart-range-too-long', message: 'The range may span at most ' . self::MAX_MONTHS . ' months.');
 		}
 
 		return $months;

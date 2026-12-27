@@ -44,7 +44,6 @@ use OCA\Shillinq\Service\Asset\ReinvestmentReserves;
 use OCA\Shillinq\Service\Ledger\Booking\BookingConfiguration;
 use OCA\Shillinq\Support\RegisterSlug;
 use OCP\IAppConfig;
-use RuntimeException;
 
 /**
  * Resolves posting roles to an administration's own accounts.
@@ -113,7 +112,7 @@ class ChartRoleAccounts {
 	 *
 	 * @return string
 	 *
-	 * @throws RuntimeException When the administration's chart has no account for the role.
+	 * @throws ChartRoleMissingException When the administration's chart has no account for the role.
 	 *
 	 * @spec openspec/changes/ledger-booking-types/tasks.md#task-8
 	 */
@@ -160,7 +159,7 @@ class ChartRoleAccounts {
 	 *
 	 * @return string
 	 *
-	 * @throws RuntimeException When the chart marks roles but not this one.
+	 * @throws ChartRoleMissingException When the chart marks roles but not this one.
 	 */
 	private function chartAccount(string $role, string $administrationId): string {
 		if (isset($this->marks[$administrationId]) === false) {
@@ -176,7 +175,7 @@ class ChartRoleAccounts {
 			return $marks[$role];
 		}
 
-		throw new RuntimeException(
+		throw new ChartRoleMissingException(
 			sprintf('Administration %s has no account for the posting role "%s": mark one of its accounts with that role.', $administrationId, $role)
 		);
 	}//end chartAccount()

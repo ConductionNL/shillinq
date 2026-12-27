@@ -282,7 +282,7 @@ export default {
 }
 
 .pipelinq-profile-card__fallback--error {
-	color: var(--color-error, #b00);
+	color: var(--color-error-text, #b00);
 }
 
 .pipelinq-profile-card__notfound-id {

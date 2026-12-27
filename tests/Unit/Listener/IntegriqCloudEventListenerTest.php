@@ -124,6 +124,10 @@ final class IntegriqCloudEventListenerTest extends TestCase {
 		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static function (string $app, string $key, string $default = ''): string {
+				if ($key === 'paymentRevenueAccounts') {
+					return '{"clearing":"1290"}';
+				}
+
 				return $default;
 			}
 		);
