@@ -156,6 +156,7 @@ Schema.org annotation: `schema:Thing`.
 - **THEN** `bookValue` MUST be €20,000 (calculated, not stored as a separate field).
 
 #### Scenario: Annual rate is applied per depreciation method
+@e2e exclude covered by tests/Unit/Scenario/BookkeepingFixedAssetsDepreciationScenariosTest.php::testAnnualRateIsAppliedPerDepreciationMethod (phpunit)
 
 - **GIVEN** a linear-depreciation asset with `annualRate: 0.20` (20% per year)
 - **WHEN** the schedule is for a full fiscal year

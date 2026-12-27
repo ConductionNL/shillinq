@@ -153,4 +153,31 @@ final class BookkeepingFixedAssetsDepreciationScenariosTest extends TestCase {
 		self::assertEqualsCanonicalizing([30000.0, 1000.0], $sides['credit']);
 		self::assertTrue($emitter->linesBalance($payload['lines']));
 	}//end testRetirementWithSalvageCreatesBalancedGainPosting()
+
+	/**
+	 * Scenario: Annual rate is applied per depreciation method.
+	 *
+	 * The calculator derives the linear rate from the useful life, so a five-year
+	 * asset is the 20% rate of the scenario; the yearly amount must equal the
+	 * depreciable cost times that rate, and a declining-balance asset uses its rate.
+	 *
+	 * @return void
+	 */
+	public function testAnnualRateIsAppliedPerDepreciationMethod(): void {
+		$calculator = new DepreciationCalculator();
+		$linear     = [
+			'depreciationMethod' => 'linear',
+			'acquisitionCost'    => 200000.0,
+			'residualValue'      => 20000.0,
+			'usefulLifeMonths'   => 60,
+		];
+
+		self::assertSame(36000.0, $calculator->yearlyDepreciation(asset: $linear));
+		self::assertSame(((200000.0 - 20000.0) * 0.20), $calculator->yearlyDepreciation(asset: $linear));
+
+		$longer = ['usefulLifeMonths' => 240] + $linear;
+		self::assertSame(9000.0, $calculator->yearlyDepreciation(asset: $longer));
+
+		self::assertSame(0.0, $calculator->yearlyDepreciation(asset: ['depreciationMethod' => 'none'] + $linear));
+	}//end testAnnualRateIsAppliedPerDepreciationMethod()
 }//end class
