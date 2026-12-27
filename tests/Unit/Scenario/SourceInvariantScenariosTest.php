@@ -101,6 +101,23 @@ class SourceInvariantScenariosTest extends TestCase
     }
 
     /**
+     * Scenario: The sanctioned createObjectStore consumer is untouched.
+     *
+     * The change diff is gone, so the check is the lasting state: the budget BBV
+     * mapping store still builds on the library's createObjectStore factory.
+     *
+     * @return void
+     *
+     * @spec openspec/specs/object-store-retirement/spec.md#scenario-the-sanctioned-createobjectstore-consumer-is-untouched
+     */
+    public function testTheBudgetBbvMappingStoreStillBuildsOnCreateObjectStore(): void
+    {
+        $source = (string)file_get_contents(filename: $this->root() . '/src/store/modules/budgetBBVMappingStore.js');
+        $this->assertStringContainsString(needle: "createObjectStore('budget-bbv-mapping'", haystack: $source);
+        $this->assertStringNotContainsString(needle: "defineStore('object'", haystack: $source);
+    }
+
+    /**
      * Scenario: src/store/modules/object.js no longer exists.
      *
      * @return void
