@@ -11,7 +11,7 @@
       "ConsolidationGroup": {
         "slug": "ConsolidationGroup",
         "icon": "Sitemap",
-        "version": "0.1.1",
+        "version": "0.1.2",
         "title": "Consolidation Group",
         "description": "Definition of a consolidation circle (moeder + dochters) per RJ 217 / IFRS 10. Holds the reporting framework, reporting currency, uniform fiscal-year end and default consolidation method. Wettelijke basis: BW 2:406. One per groepsstructuur; a ConsolidationPeriod runs a measurement for a specific period against this group.",
         "x-schema-org": "schema:Organization",
@@ -132,6 +132,19 @@
               "description": "Return an inactive group to draft for restructuring."
             }
           }
+        },
+        "authorization": {
+          "create": [
+            "shillinq_controller"
+          ],
+          "read": [
+            "shillinq_controller",
+            "shillinq_bookkeeper",
+            "shillinq_auditor"
+          ],
+          "update": [
+            "shillinq_controller"
+          ]
         }
       },
       "GroupEntity": {
