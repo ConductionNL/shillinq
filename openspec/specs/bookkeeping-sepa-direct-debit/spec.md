@@ -50,6 +50,7 @@ The `SepaMandate` schema SHALL declare the following minimum field set:
 Schema.org annotation: `schema:FinancialProduct` or `schema:BankAccount`.
 
 #### Scenario: CORE mandate for consumer is accepted
+<!-- @e2e exclude covered by tests/Unit/Lifecycle/MandateGuardTest.php::testCoreConsumerActivates and ::testTheRegisteredCoreMandateActivatesWithItsOwnReference (phpunit) — the guard lets a CORE recurring mandate on a consumer account activate, and the registered mandate keeps its own reference. The guard does not generate a reference, so the "must not auto-generate" part holds because nothing does -->
 
 - **GIVEN** a bookkeeper registering a CORE mandate
 - **WHEN** they submit `scheme: CORE`, `type: recurring`, `debtorIban: NL91ABNA0417164300`, `debtorAccountType: consumer`, `signedAt: 2026-05-10`, `signedBy: J. de Vries`, and `mandateReference: MAND-2026-0042` (valid format, not duplicate for this creditor)
@@ -65,6 +66,7 @@ Schema.org annotation: `schema:FinancialProduct` or `schema:BankAccount`.
 - **THEN** the save MUST fail with error code `sdd.mandate.scheme.mismatch` because SDD B2B is reserved for business debtors.
 
 #### Scenario: Duplicate mandate reference is rejected
+<!-- @e2e exclude spec drift, found by reading the code: nothing in lib/ or tests/ mentions `sdd.mandate.reference.duplicate`, and the register fragment declares no uniqueness on `mandateReference`, so a second mandate with the same reference is saved. Needs a story of its own -->
 
 - **GIVEN** a mandate with `mandateReference: MAND-2026-0042` already active for the same creditor identifier
 - **WHEN** a bookkeeper attempts to register a second mandate with the same reference
@@ -114,6 +116,7 @@ Schema.org annotation: `schema:PaymentMethod` or `schema:FinancialProduct`.
 - **THEN** the system MUST auto-set `sequenceType: FRST` and MUST NOT allow manual override.
 
 #### Scenario: Subsequent successful collection defaults to RCUR
+<!-- @e2e exclude covered by tests/Unit/Lifecycle/SequenceTypeGuardTest.php::testSubsequentRecurringDerivesRcur and tests/Unit/Service/Receivables/DirectDebitBatchServiceTest.php::testAMandateUsedByAnEarlierCollectionIsCollectedAsRecurring (phpunit) — a recurring mandate with a succeeded collection derives RCUR, and a mandate used by an earlier collection is proposed as RCUR -->
 
 - **GIVEN** a recurring mandate whose last collection has `status: succeeded`
 - **WHEN** a new collection is scheduled
@@ -153,18 +156,21 @@ The `PreNotification` schema SHALL declare:
 - Blocking rule: no pain.008 submission until `sentAt IS NOT NULL` or invoice carries the line annotation
 
 #### Scenario: Default 14-day pre-notification is created
+<!-- @e2e exclude partly covered by tests/Unit/Lifecycle/PreNotificationGuardTest.php::testFourteenDayLeadAccepted (phpunit) — a notice sent on 2026-07-01 for a 2026-07-15 collection with `noticeDays` 14 is accepted into a batch. Spec drift: no code creates a `PreNotification` when a collection is created; only the guard and the audit dossier read one -->
 
 - **GIVEN** a collection scheduled for `requestedCollectionDate: 2026-07-15` with no contractual deviation
 - **WHEN** the collection is created
 - **THEN** a `PreNotification` MUST be generated with `noticeDays: 14`, and the earliest valid send date MUST be 2026-07-01.
 
 #### Scenario: Invoice line annotation counts as pre-notification
+<!-- @e2e exclude partly covered by tests/Unit/Lifecycle/PreNotificationGuardTest.php::testInvoiceLineCarrierAccepted (phpunit) — a pre-notification with channel `invoice_line` counts as proof without a `sentAt`. Spec drift: `directDebitPreNotificationInvoiceId` appears only in the register fragment, and no code links the invoice to the pre-notification -->
 
 - **GIVEN** an invoice issued on 2026-06-25 with `paymentMethod: direct_debit` and a line reading "Wij incasseren EUR 89 op of rond 2026-07-15 onder mandaatkenmerk MAND-2026-0042"
 - **WHEN** the bookkeeper marks the invoice as the pre-notification carrier (via `Invoice.directDebitPreNotificationInvoiceId`)
 - **THEN** the system MUST link the invoice to the collection's `PreNotification` (no separate email needed), and the batch-generation block MUST be lifted.
 
 #### Scenario: Insufficient pre-notification lead time blocks batch generation
+<!-- @e2e exclude partly covered by tests/Unit/Lifecycle/PreNotificationGuardTest.php::testTooShortLeadBlocks (phpunit) — a notice sent on 2026-07-09 for a 2026-07-15 collection is refused. The guard answers false and emits no error code: `sdd.prenotification.too_short` is in no file, and nothing names the violating collections or offers to move the date -->
 
 - **GIVEN** a collection scheduled for 2026-07-15 where pre-notification was sent only 6 days before
 - **WHEN** the bookkeeper attempts to generate a batch including it
@@ -179,18 +185,21 @@ A "business day" is any day except Saturday, Sunday, and Dutch public
 holidays.
 
 #### Scenario: FRST within window is accepted
+<!-- @e2e exclude covered by tests/Unit/Lifecycle/SubmissionWindowGuardTest.php::testFrstCoreTooLate and ::testFrstCoreWithinWindow (phpunit) — a CORE FRST collection for 2026-07-15 is refused when generated on 2026-07-10 and accepted when generated on 2026-07-03. The scenario's title says accepted while its text describes the refusal; the guard answers false and emits no `sdd.submission.window.late` code -->
 
 - **GIVEN** a FRST collection in a CORE batch with `requestedCollectionDate: 2026-07-15` (a Wednesday)
 - **WHEN** the bookkeeper attempts batch generation on 2026-07-10 (a Thursday, which is 3 business days before due)
 - **THEN** the system MUST block with error code `sdd.submission.window.late`, indicate the latest valid generation date was 2026-07-09 (D-5 counting back from Wednesday), and refuse the batch.
 
 #### Scenario: RCUR at D-2 boundary is accepted
+<!-- @e2e exclude covered by tests/Unit/Lifecycle/SubmissionWindowGuardTest.php::testRcurCoreAtBoundary (phpunit) — a CORE RCUR collection for 2026-07-15 is accepted at the boundary, generated on 2026-07-10. The guard counts the D-2 window from its own business-day rule, not from the 2026-07-13 the scenario text works out -->
 
 - **GIVEN** a RCUR collection in a CORE batch with `requestedCollectionDate: 2026-07-15` (Wednesday)
 - **WHEN** the bookkeeper generates a batch on 2026-07-13 (Monday, which is 2 business days counting back: Friday 12th, Monday 13th would be 1; recalc: Wed 15 - 2 bus days = Mon 13)
 - **THEN** the system MUST accept the batch (2 business days lead time satisfied).
 
 #### Scenario: B2B collection with D-1 lead time is accepted
+<!-- @e2e exclude covered by tests/Unit/Lifecycle/SubmissionWindowGuardTest.php::testB2bOneBusinessDay (phpunit) — a B2B collection for 2026-07-15 is accepted when generated on 2026-07-13 and refused when generated on 2026-07-14. The guard counts one full business day before the date, so the 2026-07-14 generation the scenario accepts is refused -->
 
 - **GIVEN** a B2B collection with `requestedCollectionDate: 2026-07-15` (Wednesday)
 - **WHEN** the bookkeeper generates a batch on 2026-07-14 (Tuesday, 1 business day lead time)
@@ -238,6 +247,7 @@ The `DirectDebitBatch` schema SHALL declare:
 - **THEN** the resulting pain.008 MUST validate against the published `pain.008.001.02.xsd`, MUST include exactly one `PmtInf` block per unique `(scheme, sequenceType, requestedCollectionDate)` tuple, MUST carry the creditor identifier with `SchmeNm/Prtry: SEPA`, and MUST carry `CtrlSum: 247.50` with `NbOfTxs: 3`.
 
 #### Scenario: Mandate signed after collection date fails generation
+<!-- @e2e exclude spec drift, found by reading the code: nothing in lib/ or tests/ mentions `sdd.mandate.signed.after.collection`, and neither the batch service nor the pain.008 generator compares a mandate's `signedAt` with the collection date. Needs a story of its own -->
 
 - **GIVEN** any collection in a batch references a mandate where `signedAt: 2026-07-20`
 - **WHEN** the collection's `requestedCollectionDate: 2026-07-15` (before signing)
@@ -252,12 +262,14 @@ bank-connector polling) and MUST update each referenced `DirectDebitCollection`
 and `DirectDebitBatch` accordingly.
 
 #### Scenario: Batch fully accepted by bank
+<!-- @e2e exclude spec drift, found by reading the code: no code ingests a pain.002 (`GrpSts`, `TxInfAndSts` and `StsRsnInf` appear in no lib/ file), so a batch moves to `accepted_by_bank` only by the lifecycle transition an operator triggers, not from a bank file. Needs a story of its own -->
 
 - **GIVEN** a submitted batch with 10 collections and an incoming pain.002 with `GrpSts: ACCP` and no `TxInfAndSts` entries (all-accepted shorthand)
 - **WHEN** the pain.002 is ingested
 - **THEN** the batch MUST transition to `accepted_by_bank` and all 10 collections MUST transition to `accepted_by_bank`.
 
 #### Scenario: Partial rejection updates only affected collections
+<!-- @e2e exclude partly covered by tests/Unit/Lifecycle/Action/DirectDebitCollectionOutcomeActionsTest.php::testARejectedCollectionKeepsItsReasonCode and ::testARejectionNeedsAReasonCode (phpunit) — a rejected collection keeps its `pain002ReasonCode` and a rejection without one is refused. Spec drift: no code ingests a pain.002, matches `endToEndId` or sets a batch to `partially_rejected` -->
 
 - **GIVEN** a submitted batch with 10 collections and an incoming pain.002 with `GrpSts: PART` containing one `TxInfAndSts` with `TxSts: RJCT`, `StsRsnInf/Rsn/Cd: AC04` (closed account), and `OrgnlTxRef/EndToEndId: SDD-2026-00451`
 - **WHEN** ingested
@@ -289,18 +301,21 @@ The `RTransaction` schema SHALL declare:
 - Refund notification (camt.054 refund or reason `MD06` "consumer refund request" under PSD2 Art. 76) → identical to return, AND flag the mandate for bookkeeper review (high refund rate → bank-imposed scheme exclusion risk)
 
 #### Scenario: Successful debit closes collection
+<!-- @e2e exclude partly covered by tests/Unit/Lifecycle/Action/DirectDebitCollectionOutcomeActionsTest.php::testASucceededCollectionPaysItsInvoice (phpunit) — a collection that succeeds marks its invoice paid. Spec drift: `camt.054` appears only in the register fragment, so nothing ingests an entry by `endToEndId`, and this action posts no bank journal entry -->
 
 - **GIVEN** a successful camt.054 entry referencing `endToEndId: SDD-2026-00451` for amount EUR 500
 - **WHEN** ingested
 - **THEN** the matching collection MUST transition to `succeeded`, the corresponding invoice MUST be marked paid, and a journal entry (debit bank account, credit receivable) MUST be posted.
 
 #### Scenario: Return (no reason) reverses collection
+<!-- @e2e exclude spec drift, found by reading the code: no code ingests a Return or creates an `RTransaction` (the type is read only by the audit dossier), and nothing re-opens the receivable. The `refund` transition exists on the collection lifecycle and `MS03` is a reason the reposting guard knows. Needs a story of its own -->
 
 - **GIVEN** an incoming Return notification with `RtrInf/Rsn/Cd: MS03` (no reason given by debtor) on a collection that was already `succeeded`
 - **WHEN** ingested
 - **THEN** an `RTransaction` of type `return` MUST be created with `reasonCode: MS03`, the originating collection MUST transition to `refunded`, the receivable MUST be re-opened on the invoice, and the bank journal entry MUST be reversed.
 
 #### Scenario: Consumer refund request triggers mandate review
+<!-- @e2e exclude spec drift, found by reading the code: `MD06` is a reason the reposting guard refuses (tests/Unit/Lifecycle/RepostingEligibilityGuardTest.php::testDebtorRefusalCannotRepost), but nothing ingests a Refund notification or flags the mandate for review. Needs a story of its own -->
 
 - **GIVEN** an incoming Refund notification with reason code `MD06` (consumer refund request under PSD2 Art. 76) for a CORE collection
 - **WHEN** ingested
@@ -314,6 +329,7 @@ automatically mark mandates as `expired` after 36 months of inactivity
 per the rulebook.
 
 #### Scenario: Mandate cancellation blocks future collections
+<!-- @e2e exclude partly covered by tests/Unit/Lifecycle/MandateGuardTest.php::testCancelRequiresReason and tests/Unit/Lifecycle/SequenceTypeGuardTest.php::testBlockingMandateStatesRefuseCollection (phpunit) — a cancel needs a reason, and a cancelled mandate refuses a new collection. Spec drift: the register's cancel transition says scheduled collections are cancelled automatically, but no action in lib/ does it -->
 
 - **GIVEN** an active recurring mandate
 - **WHEN** the bookkeeper cancels it with reason "Klant heeft opgezegd op 2026-05-21"
@@ -343,6 +359,7 @@ one-click reposting that creates a new `DirectDebitCollection` linked
 back via `repostedAsCollectionId` and preserving the original invoice link.
 
 #### Scenario: Reposting after insufficient-funds rejection
+<!-- @e2e exclude partly covered by tests/Unit/Lifecycle/RepostingEligibilityGuardTest.php::testInsufficientFundsCanRepost (phpunit) — `AM04`, `AC04` and `AC01` may repost. Spec drift: the register's `repost` transition moves the same collection from rejected back to scheduled; it does not create a new collection or set its date and sequence type -->
 
 - **GIVEN** a rejected collection with `pain002ReasonCode: AM04` (insufficient funds) for invoice INV-2026-1018
 - **WHEN** the bookkeeper clicks "Opnieuw incasseren" (retry)
@@ -366,6 +383,7 @@ every collection against it, every R-transaction, and the underlying
 journal lines.
 
 #### Scenario: Audit bundle export for mandate
+<!-- @e2e exclude partly covered by tests/Unit/Service/SepaAuditServiceTest.php::testHappyPathZipContainsCanonicalFileSet (phpunit) — the dossier ZIP holds the canonical file set for a mandate, and testCrossTenantMandateReturnsNull and testUntaggedMandateIsRefused cover who may read it. The signed mandate PDF and the 10-second limit are not asserted -->
 
 - **GIVEN** a mandate with 24 successful and 1 refunded collection over 2 years
 - **WHEN** the bookkeeper clicks "Exporteer dossier" on the mandate detail page
@@ -377,12 +395,14 @@ journal lines.
   - The journal entries (debit/credit pairs) for each successful collection and any reversals
 
 #### Scenario: Audit bundle export for invoice
+<!-- @e2e exclude spec drift, found by reading the code: SepaAuditService and SepaAuditController build the dossier from a mandate only; no code takes an invoice number, and the controller's own docblock defers the invoice PDFs and journal lines to the accounts-receivable-core integration. Needs a story of its own -->
 
 - **GIVEN** an invoice with 3 collections attempted under different mandates
 - **WHEN** the bookkeeper exports the invoice dossier
 - **THEN** the ZIP MUST contain the invoice PDF, the 3 collections' details, the associated pain files, the R-transaction records for any rejections, and the journal entries.
 
 #### Scenario: No auto-deletion of archived pain files
+<!-- @e2e exclude a property of the absence of a job: lib/BackgroundJob holds no job that deletes a pain.008, pain.002 or camt.054 file, so none is auto-deleted. The explicit bookkeeper deletion with a retention-override warning is not built -->
 
 - **GIVEN** any pain.008, pain.002, or camt.054 file older than 7 years
 - **WHEN** the housekeeping job runs
@@ -396,6 +416,7 @@ grouped in a batch per sequence type, and SHALL list each invoice it skipped
 with the reason.
 
 #### Scenario: A bookkeeper proposes the October collection
+<!-- @e2e exclude covered by tests/Unit/Service/Receivables/DirectDebitBatchServiceTest.php::testAProposalCollectsWhatHasAnActiveMandateAndNamesWhatItSkipped (phpunit) — a proposal for 2026-10-15 returns draft batches per sequence type with their control sums, and lists the invoice whose mandate is cancelled as skipped with reason `mandate-inactive` and detail `cancelled`. The direct debit batches page is not tested -->
 
 - GIVEN three open direct debit invoices, two for customers with an active mandate and one for a customer whose mandate was cancelled
 - WHEN the bookkeeper proposes a batch for 2026-10-15 on the direct debit batches page
@@ -409,6 +430,7 @@ administration's creditor identifier, SHALL validate it against the XSD
 before storing it, and SHALL let the user download it.
 
 #### Scenario: A bookkeeper downloads the file for the bank
+<!-- @e2e exclude partly covered by tests/Unit/Service/Receivables/DirectDebitFileServiceTest.php::testGenerateStoresTheValidatedFileOnTheBatch and tests/Unit/Receivables/SepaPain008GeneratorTest.php::testTwoCollectionsWriteAValidFileWithTheirControlSum (phpunit) — the generated pain.008 is validated and stored on the batch, and two collections give two transactions and their control sum. The download and the page are not tested -->
 
 - GIVEN a draft batch of two collections totalling EUR 1,250.00
 - WHEN the bookkeeper chooses generate and then download
@@ -416,6 +438,7 @@ before storing it, and SHALL let the user download it.
 - AND the batch shows state generated
 
 #### Scenario: A file that fails the XSD is not stored
+<!-- @e2e exclude covered by tests/Unit/Service/Receivables/DirectDebitFileServiceTest.php::testAnInvalidIbanRefusesTheTransitionNamingTheMandate and tests/Unit/Receivables/SepaPain008GeneratorTest.php::testAWrongCheckDigitNamesTheMandate (phpunit) — a mandate whose IBAN has a wrong check digit refuses the transition with a message naming the mandate, and no file is stored -->
 
 - GIVEN a collection whose mandate carries an IBAN with a wrong check digit
 - WHEN the bookkeeper chooses generate
