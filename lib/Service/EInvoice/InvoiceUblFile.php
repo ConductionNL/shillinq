@@ -154,14 +154,7 @@ final class InvoiceUblFile {
 	 */
 	private function write(array $invoice): string {
 		try {
-			$file = $this->container->get(self::FILE_SERVICE)->addFile(
-				objectEntity: (string) $invoice['id'],
-				fileName: $this->fileNameOf(invoice: $invoice),
-				content: $this->xmlOf(invoice: $invoice),
-				share: true
-			);
-
-			return (string) $file->getId();
+			return (string) $this->addSharedFile(invoice: $invoice)->getId();
 		} catch (Throwable $e) {
 			$this->logger?->warning(
 				'Shillinq: invoice UBL file not stored',
@@ -170,4 +163,20 @@ final class InvoiceUblFile {
 			return '';
 		}
 	}//end write()
+
+	/**
+	 * Add the invoice's UBL file to it through OpenRegister's file service, shared.
+	 *
+	 * @param array<string, mixed> $invoice The sent ARInvoice.
+	 *
+	 * @return object The stored file node.
+	 */
+	private function addSharedFile(array $invoice): object {
+		return $this->container->get(self::FILE_SERVICE)->addFile(
+			objectEntity: (string) $invoice['id'],
+			fileName: $this->fileNameOf(invoice: $invoice),
+			content: $this->xmlOf(invoice: $invoice),
+			share: true
+		);
+	}//end addSharedFile()
 }//end class
