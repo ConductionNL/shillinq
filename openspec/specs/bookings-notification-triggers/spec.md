@@ -213,12 +213,14 @@ OpenRegister with fields:
 The audit record MUST be tamper-evident (hash-chained per OR standard).
 
 #### Scenario: Audit record created on send
+@e2e exclude covered in part by tests/Unit/Service/BookingNotificationServiceTest.php::testADispatchFallsBackPerChannelAndAuditsTheOutcome (phpunit): a send that succeeds on a later channel saves one NotificationDelivery row with status sent and the channel; the test does not assert the sentAt value
 
 - **GIVEN** a notification is sent to alice@example.com via email
 - **WHEN** the send completes successfully
 - **THEN** an audit event MUST be recorded with status "sent", channel "email", sentAt timestamp
 
 #### Scenario: Audit record logs failure reason
+@e2e exclude covered in part by tests/Unit/Service/BookingNotificationServiceTest.php::testADispatchFallsBackPerChannelAndAuditsTheOutcome (phpunit): when every channel fails the row has status failed, failureReason and retryCount; the reason is the fixed text 'all channels exhausted', not the SMTP error, and the count is the number of channels tried
 
 - **GIVEN** a notification send fails (e.g., SMTP error)
 - **WHEN** all retry attempts are exhausted
@@ -238,6 +240,7 @@ Rate-limit violations are logged with reason and the excess notification is
 queued for manual review.
 
 #### Scenario: Rate-limit enforced per booking
+@e2e exclude covered in part by tests/Unit/Service/BookingNotificationServiceTriggersTest.php::testBookingHourLimitSuppressesSend (phpunit): a full booking hour stops the send and logs a warning; the notification is dropped, not queued, and nothing flags it for admin review
 
 - **GIVEN** 10 notifications have been sent for booking X in the current hour
 - **WHEN** a new trigger fires for booking X
