@@ -57,6 +57,7 @@ positional `#[AuthorizedAdminSetting(Application::APP_ID)]` form), never
 `#[NoAdminRequired]`.
 
 #### Scenario: An admin-only monitoring endpoint rejects a non-admin caller
+@e2e exclude covered in part by tests/Unit/Controller/AdminSettingEndpointsAreClosedToUsersTest.php::testNoAdminSettingMethodIsOpenedToUsersOrThePublic (phpunit): every method of the app's controllers that carries `#[AuthorizedAdminSetting]` is neither `#[NoAdminRequired]` nor `#[PublicPage]`, so Nextcloud's middleware has nothing that lets a non-admin through. Not run here: the middleware turning a real non-admin request away, which is the framework's behaviour
 
 - **GIVEN** an authenticated user who is not a Nextcloud admin
 - **WHEN** they call an endpoint annotated `#[AuthorizedAdminSetting]`
