@@ -244,7 +244,7 @@ export default {
 
 .administratie-switcher__error {
 	margin: 0 0 0 var(--default-grid-baseline, 4px);
-	color: var(--color-error, #d40000);
+	color: var(--color-error-text, #d40000);
 	font-size: 0.85em;
 }
 </style>

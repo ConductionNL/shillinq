@@ -98,6 +98,26 @@ final class PaymentRevenueAccountResolver {
 	}//end resolve()
 
 	/**
+	 * The clearing account the money arrives through.
+	 *
+	 * @return string The account number.
+	 *
+	 * @throws InvalidArgumentException When no clearing account is configured, naming the setting to fix.
+	 *
+	 * @spec openspec/changes/ledger-booking-types/specs/bookkeeping-journal-entries/spec.md
+	 */
+	public function requireClearing(): string {
+		$account = $this->resolve(requestType: 'clearing');
+		if ($account === null) {
+			throw new InvalidArgumentException(
+				sprintf('No clearing account is configured; add "clearing" to the %s setting.', self::CONFIG_KEY)
+			);
+		}
+
+		return $account;
+	}//end requireClearing()
+
+	/**
 	 * The whole mapping, for the administration screen and for a reason that
 	 * wants to say which types ARE mapped.
 	 *

@@ -219,7 +219,7 @@ export default {
 }
 
 .klantbeeld-timeline__fallback--unavailable {
-	color: var(--color-warning, #c93);
+	color: var(--color-warning-text, #c93);
 }
 
 .klantbeeld-timeline__list {
