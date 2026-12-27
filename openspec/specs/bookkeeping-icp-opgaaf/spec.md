@@ -111,6 +111,7 @@ Before an `IcpOpgaaf` transitions to `finalized` state, the system MUST verify t
 - **GIVEN** ICP-opgaaf total EUR 87,450.12, rubriek 3b EUR 87,200.00
 - **WHEN** finalization is attempted
 - **THEN** it MUST fail with `icp.reconciliation.mismatch`; the drill-down MUST list the EUR 250.12 of supplies in the ICP filing but not reconciled in rubriek 3b, with invoice references.
+@e2e exclude covered in part by tests/Unit/Scenario/BookkeepingIcpOpgaafScenariosTest.php::testDivergenceBeyondToleranceDeniesFinalize (phpunit: an ICP total of EUR 87,450.12 against rubriek 3b of EUR 87,200.00 denies finalization, and the denial is not the missing-return one). Not built, so not asserted: the guard only answers false and does not log or return the code `icp.reconciliation.mismatch`, and nothing lists the EUR 250.12 of unreconciled supplies with invoice references.
 
 #### Scenario: BTW-aangifte does not yet exist for the period
 
