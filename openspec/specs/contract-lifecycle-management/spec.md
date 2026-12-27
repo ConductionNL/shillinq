@@ -250,6 +250,8 @@ honest empty state ("no linked spend data"), never stub figures.
 - **WHEN** the spend dashboard is rendered
 - **THEN** it MUST show an explicit "no linked spend data" state, and no aggregation rule targeting a non-existent schema MUST be declared
 
+@e2e exclude proven in part by tests/Unit/Service/ContractLifecycleFragmentTest.php::testSpendRollupIsHonestlyChained (phpunit): the Contract schema declares no active aggregation and holds the committed and invoiced spend as chained aggregations; the "no linked spend data" state on the dashboard is drawn by the library and no test renders it
+
 #### Scenario: Over-commitment is flagged
 
 - **GIVEN** a contract with `totalContractValue = 50,000` and `committedAmount = 62,000`
