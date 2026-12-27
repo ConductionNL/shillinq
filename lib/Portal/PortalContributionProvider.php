@@ -225,20 +225,21 @@ class PortalContributionProvider {
 
 	/**
 	 * The rows a site reads for an audience, not pages of their own: a
-	 * client's payment term and strip cards.
+	 * client's payment term, strip cards and subscription limits.
 	 *
 	 * @param string $audience The subject's audience.
 	 *
 	 * @return list<array<string, mixed>> The collections.
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-reads-its-own-strip-cards
+	 * @spec openspec/changes/client-subscription-limits/specs/portal-contribution/spec.md
 	 */
 	private static function siteRows(string $audience): array {
 		if ($audience !== 'client') {
 			return [];
 		}
 
-		return [self::CLIENT_BILLING_COLLECTION, self::CLIENT_STRIP_CARDS_COLLECTION];
+		return [self::CLIENT_BILLING_COLLECTION, self::CLIENT_STRIP_CARDS_COLLECTION, self::CLIENT_SUBSCRIPTIONS_COLLECTION];
 	}//end siteRows()
 
 	/**
