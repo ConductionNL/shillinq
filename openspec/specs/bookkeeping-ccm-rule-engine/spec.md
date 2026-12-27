@@ -113,7 +113,7 @@ code execution.
 5. No `eval()`, `shell_exec()`, `exec()`, `assert()`, or dynamic class instantiation.
 
 #### Scenario: Rule DSL is validated on registration
-@e2e exclude partly covered by tests/Unit/Service/CcmRuleEngineTest.php::testUnknownOperatorFailsValidation and ::testMultiKeyNodeFailsValidation (phpunit: `validateDsl()` throws on an unknown operator and on a malformed node), and ::testUncompilableRuleFailsClosed (an uncompilable stored rule never fires). Spec drift: nothing calls `validateDsl()` when a `CcmRule` is saved (its only callers are its own recursion), so a rule with an unknown operator is still created.
+@e2e exclude partly covered by tests/Unit/Service/CcmRuleEngineTest.php::testUnknownOperatorFailsValidation and ::testMultiKeyNodeFailsValidation (phpunit: `validateDsl()` throws on an unknown operator and on a malformed node), and ::testUncompilableRuleFailsClosed (an uncompilable stored rule never fires). Spec drift: nothing calls `validateDsl()` when a `CcmRule` is saved (outside its own recursion its only caller is `compileRule()`, which runs when a rule is evaluated, not when it is saved), so a rule with an unknown operator is still created.
 
 - **GIVEN** a `ccm-rule` with invalid DSL (e.g., unknown operator)
 - **WHEN** the rule is saved
