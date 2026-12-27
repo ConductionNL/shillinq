@@ -149,10 +149,14 @@ helpers MUST never throw when `localStorage` is unavailable.
 - **Then** `localStorage['shillinq:bank-iban-map']` contains
   `{ "NL91ABNA0417164300": "10100" }` with a saved timestamp
 
+@e2e exclude browser storage rule; covered by tests/vitest/bankStatementWizard.spec.js::round-trips a mapping (step 2 skip on repeat imports) and tests/vitest/BankStatementWizardModal.spec.js::imports, remembers the IBAN mapping and reports the result (vitest)
+
 #### Scenario: Mappings older than one year are ignored
 
 - **Given** a stored IBAN mapping whose timestamp is older than one year
 - **When** the wizard reads the map for that IBAN
 - **Then** the stale entry is treated as absent and the operator is asked to map
   again
+
+@e2e exclude browser storage rule; covered by tests/vitest/bankStatementWizard.spec.js::expires mappings older than one year (vitest)
 

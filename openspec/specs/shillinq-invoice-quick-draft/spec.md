@@ -36,6 +36,8 @@ payment terms (net 30 fallback).
 - **THEN** the due date is computed from the invoice date plus the
   customer's payment terms
 
+@e2e exclude pure computation; covered by tests/vitest/invoiceQuickDraft.spec.js::dates a 14-day customer's draft 14 days on, and tests/vitest/invoiceQuickDraftCustomer.spec.js::takes the default GL account only into an empty field, then the due date (vitest)
+
 ### Requirement: Line items with live totals
 
 The modal SHALL support one or more line items (description, quantity,
@@ -47,6 +49,8 @@ computed from those lines.
 - **GIVEN** a draft with one line of 2 × €100 at 21% VAT
 - **WHEN** the totals are computed
 - **THEN** net is €200, VAT is €42 and gross is €242
+
+@e2e exclude pure computation; covered by tests/vitest/invoiceQuickDraft.spec.js::totals one line of 2 x 100 at 21% VAT as net 200, VAT 42, gross 242 (vitest)
 
 ### Requirement: Save as draft via OpenRegister
 
@@ -201,11 +205,15 @@ invoice SHALL carry a line's item code as `cac:Item/cac:SellersItemIdentificatio
 - THEN the line reads "Werkshirt, XL" at 24.50 with item code WS-XL
 - AND the saved draft's line carries `productId` of Werkshirt and `sellersItemId` WS-XL
 
+@e2e exclude covered by tests/vitest/invoiceQuickDraftProductVariant.spec.js::fills a line from a variant: its code, its price and a name that says the variant, and ::sends the product and the item code of a picked line, and neither for a typed one (vitest)
+
 #### Scenario: A variant without its own price takes the product's
 
 - GIVEN variant M (WS-M) of Werkshirt has no price
 - WHEN the bookkeeper picks it
 - THEN the line's unit price is the product's 20.00
+
+@e2e exclude covered by tests/vitest/invoiceQuickDraftProductVariant.spec.js::gives a variant without a price the product's price (vitest)
 
 #### Scenario: The e-invoice names the item code
 

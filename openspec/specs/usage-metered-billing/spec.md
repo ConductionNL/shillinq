@@ -158,6 +158,8 @@ nothing.
 - **THEN** shillinq SHALL draft one usage invoice for `cust-9001` in `adm-1` with two lines
 - **AND** the event SHALL be accepted with that invoice's id and number
 
+@e2e exclude A same-process event between two apps has no browser surface; covered by tests/Unit/Service/BillablePeriodInvoiceServiceTest.php::testATenantMonthBecomesADraftInvoice (phpunit), which asserts the usage invoice for cust-9001 in adm-1 with two readings and the invoice id; the invoice number is not asserted
+
 #### Scenario: A refund is a credit line on the month
 
 - **GIVEN** customer `cust-9001` in administration `adm-1` carries `externalReference` `t-42`
@@ -182,9 +184,13 @@ nothing.
 - **THEN** the event SHALL be accepted with the same invoice and `duplicated: true`
 - **AND** no second invoice SHALL be drafted
 
+@e2e exclude A same-process event between two apps has no browser surface; covered by tests/Unit/Service/BillablePeriodInvoiceServiceTest.php::testTheSameMonthTwiceAnswersWithTheSameInvoice (phpunit)
+
 #### Scenario: No customer carries the tenant
 
 - **GIVEN** no `CustomerMaster` carries `externalReference` `t-77`
 - **WHEN** dossiq raises the event for `t-77`
 - **THEN** the event SHALL be refused naming the reference
 - **AND** nothing SHALL be written
+
+@e2e exclude A same-process event between two apps has no browser surface; covered by tests/Unit/Service/BillablePeriodInvoiceServiceTest.php::testNoCustomerCarriesTheTenant (phpunit)
