@@ -1,0 +1,119 @@
+<?php
+
+/**
+ * ExemptLeaseExpenseTest — exempt-lease expense posts straight-line to its dedicated account.
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ *
+ * @category Test
+ * @package  OCA\Shillinq\Tests\Unit\Service
+ *
+ * @author    Conduction Development Team <dev@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://conduction.nl
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Shillinq\Tests\Unit\Service;
+
+use InvalidArgumentException;
+use OCA\Shillinq\Service\ExemptLeaseAccountMissingException;
+use OCA\Shillinq\Service\ExemptLeaseExpense;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * Covers OCA\Shillinq\Service\ExemptLeaseExpense and its missing-account exception.
+ */
+#[CoversClass(ExemptLeaseExpense::class)]
+#[CoversClass(ExemptLeaseAccountMissingException::class)]
+final class ExemptLeaseExpenseTest extends TestCase {
+
+	/**
+	 * An administration's accounts: two short-term expense accounts and one low-value one.
+	 *
+	 * @var list<array<string,mixed>>
+	 */
+	private const ACCOUNTS = [
+		['accountNumber' => '4420', 'leaseAccountSubtype' => 'short-term-lease-expense'],
+		['accountNumber' => '4410', 'leaseAccountSubtype' => 'short-term-lease-expense'],
+		['accountNumber' => '4430', 'leaseAccountSubtype' => 'low-value-lease-expense'],
+		['accountNumber' => '1020', 'postingRole' => 'bank'],
+	];
+
+	/**
+	 * A 12-month vehicle lease of 500 a month: 500 a month straight-line.
+	 *
+	 * @return void
+	 */
+	public function testMonthlyExpenseIsTheTotalSpreadOverTheTerm(): void {
+		$expense = new ExemptLeaseExpense();
+
+		$monthly   = ['nonCancellableTermMonths' => 12, 'paymentFrequency' => 'monthly', 'basePaymentAmount' => 500];
+		$quarterly = ['nonCancellableTermMonths' => 12, 'paymentFrequency' => 'quarterly', 'basePaymentAmount' => 1000];
+
+		self::assertSame(expected: 500.0, actual: $expense->monthlyExpense(lease: $monthly));
+		self::assertSame(expected: 333.33, actual: $expense->monthlyExpense(lease: $quarterly));
+		self::assertSame(expected: 0.0, actual: $expense->monthlyExpense(lease: ['nonCancellableTermMonths' => 0]));
+	}//end testMonthlyExpenseIsTheTotalSpreadOverTheTerm()
+
+	/**
+	 * Scenario: a short-term-exempt payment debits the short-term expense account and credits the bank.
+	 *
+	 * @return void
+	 */
+	public function testShortTermPaymentPostsToTheShortTermExpenseAccount(): void {
+		$lease = ['classification' => 'short-term-exempt', 'leaseNumber' => 'VH-1'];
+
+		$lines = (new ExemptLeaseExpense())->paymentLines(lease: $lease, accounts: self::ACCOUNTS, bankAccount: '1020', amount: 500);
+
+		self::assertSame(expected: ['debit', '4410', 500.0], actual: [$lines[0]['side'], $lines[0]['accountNumber'], $lines[0]['amount']]);
+		self::assertSame(expected: ['credit', '1020', 500.0], actual: [$lines[1]['side'], $lines[1]['accountNumber'], $lines[1]['amount']]);
+		self::assertStringContainsString(needle: 'VH-1', haystack: $lines[0]['narrative']);
+	}//end testShortTermPaymentPostsToTheShortTermExpenseAccount()
+
+	/**
+	 * A low-value-exempt lease posts to the low-value expense account.
+	 *
+	 * @return void
+	 */
+	public function testLowValueLeasePostsToTheLowValueExpenseAccount(): void {
+		$account = (new ExemptLeaseExpense())->expenseAccount(classification: 'low-value-exempt', accounts: self::ACCOUNTS);
+
+		self::assertSame(expected: '4430', actual: $account);
+	}//end testLowValueLeasePostsToTheLowValueExpenseAccount()
+
+	/**
+	 * Scenario: without a short-term expense account the posting fails with the error the spec names.
+	 *
+	 * @return void
+	 */
+	public function testMissingAccountRaisesTheSpecError(): void {
+		try {
+			(new ExemptLeaseExpense())->expenseAccount(classification: 'short-term-exempt', accounts: [self::ACCOUNTS[2]]);
+			self::fail(message: 'A missing short-term expense account must raise an error.');
+		} catch (ExemptLeaseAccountMissingException $e) {
+			self::assertSame(expected: 'short-term-lease-expense', actual: $e->subtype());
+			self::assertSame(
+				expected: 'GL account for short-term lease expense not found. Operator action required: create account in Chart of Accounts'
+					.' with `is-lease-account=true`, subtype=`short-term-lease-expense`.',
+				actual: $e->getMessage()
+			);
+		}
+	}//end testMissingAccountRaisesTheSpecError()
+
+	/**
+	 * A capitalised lease posts no straight-line expense.
+	 *
+	 * @return void
+	 */
+	public function testCapitalisedLeaseIsRefused(): void {
+		$this->expectException(exception: InvalidArgumentException::class);
+
+		(new ExemptLeaseExpense())->expenseAccount(classification: 'IFRS16-capitalised', accounts: self::ACCOUNTS);
+	}//end testCapitalisedLeaseIsRefused()
+}//end class

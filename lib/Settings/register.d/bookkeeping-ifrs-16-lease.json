@@ -1018,6 +1018,24 @@
             "shillinq_controller"
           ]
         }
+      },
+      "Account": {
+        "properties": {
+          "leaseAccountSubtype": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "short-term-lease-expense",
+              "low-value-lease-expense"
+            ],
+            "x-enum-labels": {
+              "short-term-lease-expense": "Short-term lease expense",
+              "low-value-lease-expense": "Low-value lease expense"
+            },
+            "title": "Lease account subtype",
+            "description": "Marks the expense account that exempt leases post to: short-term leases (IFRS 16.5) or low-value leases (IFRS 16.6). Exempt-lease expense is refused in an administration without an account for its subtype."
+          }
+        }
       }
     },
     "objects": [
