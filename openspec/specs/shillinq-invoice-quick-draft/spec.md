@@ -89,7 +89,7 @@ days.
 
 #### Scenario: Stored preferences expire after 90 days
 
-@e2e exclude localStorage TTL is a pure persistence rule asserted at unit level, not observable as UI behaviour
+@e2e exclude a localStorage persistence rule asserted at unit level; covered by tests/vitest/invoiceQuickDraft.spec.js::expires preferences older than 90 days (vitest), which ages a stored entry to 91 days, expects nothing returned and the stale entry removed, and ::keeps preferences that are 89 days old
 
 - **GIVEN** a stored preference older than 90 days
 - **WHEN** the preferences are loaded for that customer
