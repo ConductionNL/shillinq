@@ -279,16 +279,16 @@ final class JournalEntrySchemaTest extends TestCase {
 	}//end testCurrencyIsDeclaredSoThePostingSeesIt()
 
 	/**
-	 * The approved `post` books the entry through the booking journal as a
-	 * type 7 memorial (task 8.6b). `postDirect` keeps the mapped posting: the
-	 * imports, revaluations and payment matches that post through it are
-	 * switched on their own.
+	 * Both the approved `post` (task 8.6b) and `postDirect` (task 8.6c5) book
+	 * the entry through the booking journal as a type 7 memorial, so the
+	 * entries imports, revaluations and payment matches post directly are
+	 * balanced and named by ledger the same way.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/ledger-booking-types/tasks.md#task-8
 	 */
-	public function testApprovedPostBooksThroughTheJournal(): void {
+	public function testBothPostTransitionsBookThroughTheJournal(): void {
 		$transitions = $this->fragment['components']['schemas']['JournalEntry']['x-openregister-lifecycle']['transitions'];
 
 		$paths = [];
@@ -298,8 +298,8 @@ final class JournalEntrySchemaTest extends TestCase {
 			}
 		}
 
-		self::assertSame(expected: ['post' => 'journal', 'postDirect' => ''], actual: $paths);
+		self::assertSame(expected: ['post' => 'journal', 'postDirect' => 'journal'], actual: $paths);
 
-	}//end testApprovedPostBooksThroughTheJournal()
+	}//end testBothPostTransitionsBookThroughTheJournal()
 
 }//end class
