@@ -253,6 +253,7 @@ final class CancellationServiceTest extends TestCase {
 
 		self::assertFalse(condition: $result['allowed']);
 		self::assertSame(expected: 'already_cancelled', actual: $result['code']);
+		self::assertSame(expected: 'Appointment already cancelled at 2026-05-26T14:00:00Z', actual: $result['message']);
 
 	}//end testValidateRejectsAlreadyCancelled()
 
