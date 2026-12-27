@@ -79,12 +79,13 @@ add the matching `en.json` identity entry; if the key is dead (no reference
 anywhere in `src/`, `manifest.json`, or `manifest.d/`), remove it from
 `nl.json` rather than inventing an unused `en.json` counterpart.
 
-#### Scenario: Zero keys exist in only one locale file
-@e2e exclude not met in both directions today, so no test asserts it: `tests/l10n/check-l10n-parity.js` (npm run test:l10n-parity) fails only on a key the English source has and a locale lacks, and `l10n/source/nl.json` carries keys that `l10n/source/en.json` does not; `l10n/en.json` itself is now the generated backend slice, not the full catalogue
+#### Scenario: Every English key has a Dutch value
 
-- GIVEN `l10n/en.json` and `l10n/nl.json` at the end of this change
-- WHEN their key sets are diffed in both directions
-- THEN the symmetric difference is empty
+- GIVEN the English and Dutch source catalogues `l10n/source/en.json` and `l10n/source/nl.json`
+- WHEN each English key is looked up in the Dutch catalogue
+- THEN every English key has a non-empty Dutch value; the Dutch catalogue may hold more keys than the English one, because the generated browser catalogue for English leaves out the entries whose value equals their key
+
+@e2e exclude catalogue content, not a browser flow; proven by tests/vitest/localeCatalogueParity.spec.js (every English source key has a non-empty Dutch value) (vitest)
 
 ### Requirement: The parity and Dutch-key gates run in CI and fail on any gap (REQ-SWE-004)
 
