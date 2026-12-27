@@ -26,6 +26,8 @@ pipelinq and explicitly non-authoritative.
   from pipelinq over the integration registry
 
 #### Scenario: shillinq cannot create a product definition
+@e2e exclude covered in part by tests/Unit/Scenario/SchemaShapeScenariosTest.php::testTheMergedRegisterDeclaresNoProductSchemas (phpunit: the merged register has no Product or ProductAttribute schema to author into); that a user is directed to the pipelinq product master is not asserted
+
 
 - **GIVEN** the `Product` and `ProductAttribute` registers have been removed
   from shillinq per REQ-SPVP-004
@@ -81,6 +83,8 @@ posting and the movement ledger logic are otherwise UNCHANGED.
   to the pipelinq product definition — not to a local shillinq `Product` row
 
 #### Scenario: COGS posting unaffected by the reference change
+@e2e exclude covered in part by tests/Unit/Service/CogsPostingFlowTest.php::testPostedPayloadsAndPendingCleared (phpunit: a stock issue posts its COGS entry and clears the pending flag); the 3 x 1899.00 figure and the key by `productId` are not asserted
+
 
 - **GIVEN** a stock issue of 3 units at `unitCost = 1899.00`
 - **WHEN** the COGS GL entry is posted
@@ -105,6 +109,8 @@ master.
 - **THEN** no `Product` or `ProductAttribute` schema MUST be present
 
 #### Scenario: Product nav removed but route still resolves
+@e2e exclude no test: nothing asserts the `Products` leaf is absent from the menu, and tests/e2e/spec-coverage/inventory.spec.ts lists `/inventory/products` among its pages but says in a comment that it fails today, so a saved deep link is not proven to resolve
+
 
 - **GIVEN** the `Products` leaf is listed in `menu-layout.json` `removals`
 - **WHEN** a user navigates the shillinq menu
@@ -126,6 +132,8 @@ to **nullable denormalised read caches** resolved from the NC Contact /
 pipelinq `Supplier`; shillinq MUST NOT author vendor identity master data.
 
 #### Scenario: Financial profile keyed by the contact UID
+@e2e exclude spec drift: the `VendorFinancialProfile` schema was folded into `Payee` by consolidate-accounts-payable; tests/Unit/Scenario/AccountsPayableConsolidationScenariosTest.php::testNoVendorFinancialProfileSourceRemains (phpunit) proves no register file defines it, so this scenario cannot be asserted until the spec names `Payee`
+
 
 - **GIVEN** a vendor whose identity is NC Contact `uid-acme`
 - **WHEN** its shillinq financial profile is loaded
@@ -134,6 +142,8 @@ pipelinq `Supplier`; shillinq MUST NOT author vendor identity master data.
   and resolve `name`/`kvkNumber` from the contact (read cache, not authored)
 
 #### Scenario: Blocked vendor still suspends AP posting
+@e2e exclude spec drift: the `VendorFinancialProfile` schema was folded into `Payee` by consolidate-accounts-payable; tests/Unit/Scenario/AccountsPayableConsolidationScenariosTest.php::testNoVendorFinancialProfileSourceRemains (phpunit) proves no register file defines it, so this scenario cannot be asserted until the spec names `Payee`
+
 
 - **GIVEN** a `VendorFinancialProfile` in `lifecycleState = blocked`
 - **WHEN** a new supplier invoice for that `contactsUid` is submitted to post
@@ -147,6 +157,8 @@ Contact / pipelinq `Supplier`), and MUST allow editing only the financial
 fields. It MUST stay routable under `Purchasing` in `src/menu-layout.json`.
 
 #### Scenario: Identity fields are read-only in the shillinq vendor view
+@e2e exclude spec drift: the `VendorFinancialProfile` schema was folded into `Payee` by consolidate-accounts-payable; tests/Unit/Scenario/AccountsPayableConsolidationScenariosTest.php::testNoVendorFinancialProfileSourceRemains (phpunit) proves no register file defines it, so this scenario cannot be asserted until the spec names `Payee`
+
 
 - **GIVEN** the retitled vendor financial-profile page for `uid-acme`
 - **WHEN** an operator opens it
@@ -161,6 +173,8 @@ AP (`bookkeeping-accounts-payable-core`), purchase orders / goods receipts and 3
 removed by this change.
 
 #### Scenario: 3-way-match across rewired references
+@e2e exclude covered in part by tests/Unit/Lifecycle/ThreeWayMatchGuardTest.php (phpunit: the match passes when the amounts agree, fails on a mismatch and fails closed when the goods receipt cannot be resolved); matching on `contactsUid` and `productId`, the `productSku` fallback and the posting against a vendor profile are not asserted
+
 
 - **GIVEN** a purchase order, goods receipt and supplier invoice for vendor
   `uid-acme` and product `prod-abc`
@@ -179,6 +193,8 @@ flag it stale, and MUST NOT block stock-keeping or GL posting (which use the
 local `productId` + `unitCost`).
 
 #### Scenario: Registry unavailable does not halt stock posting
+@e2e exclude no test: nothing simulates an unreachable pipelinq registry during a stock movement, and no stale-cache indicator on the product name is asserted
+
 
 - **GIVEN** pipelinq is unreachable through the integration registry
 - **WHEN** a stock movement and its COGS GL entry are posted
@@ -199,6 +215,8 @@ and rewrite the local record as `VendorFinancialProfile` keyed by the resulting
 leaving shillinq state untouched on any mismatch (no partial move).
 
 #### Scenario: Products and vendors migrate without loss
+@e2e exclude covered in part by tests/Unit/Repair/MigrateProductVendorMasterToPipelinqExportTest.php::testProductsAreExportedWithTheirSkuMap (phpunit: the step exports every product, attribute and vendor with the sku to product id map and marks itself completed); the counts in pipelinq and the resolved `productId` on every stock record happen in pipelinq's ingest and are not asserted here
+
 
 - **GIVEN** shillinq holds N `Product` objects and M `VendorMaster` objects
 - **WHEN** the migration step runs against a live `pipelinq-product-vendor-master`
@@ -208,6 +226,8 @@ leaving shillinq state untouched on any mismatch (no partial move).
   object MUST be deleted before its pipelinq counterpart is confirmed
 
 #### Scenario: Mismatch aborts the migration
+@e2e exclude covered in part by tests/Unit/Repair/MigrateProductVendorMasterToPipelinqExportTest.php::testAnUnencodableExportAborts (phpunit: an export that cannot be written aborts and is not marked completed); the comparison of exported and ingested counts is pipelinq's side and is not asserted here
+
 
 - **GIVEN** the pipelinq ingest returns fewer products than were exported
 - **WHEN** the migration step compares counts
