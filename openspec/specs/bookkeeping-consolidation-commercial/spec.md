@@ -340,7 +340,6 @@ The system MUST generate a consolidated toelichting (financial-statement notes) 
 Running a consolidation for a group and a period SHALL sum the mapped balances and results of every member administration, apply the elimination entries of that period, and store the outcome on the consolidated report.
 
 #### Scenario: A group of two administrations is consolidated
-@e2e exclude covered by tests/Unit/Service/ConsolidationRunServiceTest.php::testAGroupOfTwoAdministrationsIsConsolidated (phpunit: EUR 500,000 and EUR 200,000 of assets with EUR 12,000 intercompany receivables give EUR 688,000 total assets)
 
 - **GIVEN** a group with a parent holding EUR 500,000 assets and a subsidiary holding EUR 200,000, with EUR 12,000 intercompany receivables
 - **WHEN** a controller runs the consolidation for 2026-10
