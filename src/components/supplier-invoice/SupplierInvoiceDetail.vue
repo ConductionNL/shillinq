@@ -268,7 +268,7 @@ export default {
 		 * The outcome of the VIES check made when the invoice arrived, in words.
 		 *
 		 * @return {string} The outcome, or empty when the number was not checked.
-		 * @spec openspec/changes/tax-vat-number-check/tasks.md#task-3.1
+		 * @spec openspec/changes/archive/2026-11-17-tax-vat-number-check/tasks.md#task-3.1
 		 */
 		sellerVatCheck() {
 			const status = this.invoice && this.invoice.sellerVatIdValidationStatus

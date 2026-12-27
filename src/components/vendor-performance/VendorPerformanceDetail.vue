@@ -20,7 +20,7 @@
  — the route is the standard OR object endpoint and the scorecard is
  read-only from the UI's perspective (the cron writes it).
 
- @spec openspec/changes/bookkeeping-purchase-order-3way-10-vendor-performance/tasks.md
+ @spec openspec/changes/archive/2026-06-14-bookkeeping-purchase-order-3way-10-vendor-performance/tasks.md
 -->
 <template>
 	<div class="vp-detail">
@@ -245,7 +245,7 @@ export default {
 	},
 
 	methods: {
-		/** @spec openspec/changes/bookkeeping-purchase-order-3way-10-vendor-performance/tasks.md */
+		/** @spec openspec/changes/archive/2026-06-14-bookkeeping-purchase-order-3way-10-vendor-performance/tasks.md */
 		async loadScorecard() {
 			this.loading = true
 			this.error = ''

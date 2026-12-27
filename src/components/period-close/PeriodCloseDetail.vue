@@ -29,7 +29,7 @@
  not fit the built-in declarative `detail` page type — see the registry
  docblock for the kind-page justification per ADR-024 / ADR-036.
 
- @spec openspec/changes/bookkeeping-period-close/tasks.md#task-9
+ @spec openspec/changes/archive/2026-06-14-bookkeeping-period-close/tasks.md#task-9
 -->
 <template>
 	<div class="period-close-detail" data-testid="period-close-detail">
@@ -691,7 +691,7 @@ export default {
 		/**
 		 * Run a period state transition and report its outcome.
 		 *
-		 * @spec openspec/changes/bookkeeping-period-close/tasks.md#task-9
+		 * @spec openspec/changes/archive/2026-06-14-bookkeeping-period-close/tasks.md#task-9
 		 *
 		 * @param {string} action The transition endpoint suffix.
 		 * @param {string} successMessage The message shown when it succeeds.
