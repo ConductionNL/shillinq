@@ -27,7 +27,7 @@ ADR-031 (`requires:` callouts):
 
 | Class | Role |
 |-------|------|
-| `BadoControleprotocolCalculator` | Pure-logic helpers. No I/O. Tolerance-ceiling validation, severity classification, four-eye completeness, finding aggregation, opinion derivation. Money arithmetic in integer cents to dodge IEEE-754 drift. |
+| `BadoAuditProtocolCalculator` | Pure-logic helpers. No I/O. Tolerance-ceiling validation, severity classification, four-eye completeness, finding aggregation, opinion derivation. Money arithmetic in integer cents to dodge IEEE-754 drift. |
 | `BadoControleprotocolService` | Wires the calculator to live OR data via `ContainerInterface → ObjectService::findAll`. Hosts the five lifecycle preconditions referenced from `register.d/*.json` (`canSubmitForReview`, `canAdopt`, `hasControllerResponse`, `isFourEyeComplete`, `canSignVerklaring`). Fail-closed on any exception. |
 | `AccountantsdossierExportService` | Builds the PDF/A-oriented HTML summary + the SHA-256-anchored manifest + the ZIP package. Delegates the PKIO signature to a configured signer URI. |
 
@@ -82,7 +82,7 @@ regenerate the same selection (NV COS 530, monetary-unit-sampling).
 Per-transaction finding. Lifecycle: `open → agreed → resolved` or
 `open → disputed → resolved`. Severity is **not** trusted from the client;
 `BadoControleprotocolService::computeAggregation` reclassifies every
-agreed/resolved finding through `BadoControleprotocolCalculator::classifySeverity`
+agreed/resolved finding through `BadoAuditProtocolCalculator::classifySeverity`
 against the topic's `ToleranceMatrix` row + the frozen materialiteit.
 
 ### VerklaringDraft
@@ -293,7 +293,7 @@ resolved (cross-tenant or non-existent), 500 on unexpected failure.
 
 Three layers:
 
-1. **Pure-logic unit tests** (`BadoControleprotocolCalculatorTest`,
+1. **Pure-logic unit tests** (`BadoAuditProtocolCalculatorTest`,
    `BadoControleprotocolFragmentTest`) — assert tolerance-ceiling
    validation, severity classification, opinion decision tree, fragment
    integrity (every `requires:` resolves to a real public method on the

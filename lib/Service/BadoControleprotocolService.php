@@ -20,7 +20,7 @@
  * hasControllerResponse, isFourEyeComplete, canSignVerklaring): each combines
  * cross-schema lookups / arithmetic that OpenRegister's declarative `requires:`
  * clause cannot yet express. The pure decision logic lives in
- * BadoControleprotocolCalculator; this service wires it to live OR data and
+ * BadoAuditProtocolCalculator; this service wires it to live OR data and
  * recomputes everything server-side, never trusting client-supplied objects.
  * When OR lands stable conditional cross-schema aggregation, the declarative
  * blocks become primary and this service is removed.
@@ -71,13 +71,13 @@ class BadoControleprotocolService implements BadoControleprotocolServiceInterfac
 	 * Construct the service with lazy DI of OpenRegister's ObjectService.
 	 *
 	 * @param IAppConfig $appConfig App config for the register slug.
-	 * @param BadoControleprotocolCalculator $calculator Pure-logic BADO decision helper.
+	 * @param BadoAuditProtocolCalculator $calculator Pure-logic BADO decision helper.
 	 * @param LoggerInterface $logger Logger for fail-closed diagnostics (no stack traces to client).
 	 * @param ObjectServiceInterface $objectService OpenRegister's object service, injected per ADR-083.
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
-		private readonly BadoControleprotocolCalculator $calculator,
+		private readonly BadoAuditProtocolCalculator $calculator,
 		private readonly LoggerInterface $logger,
 		private readonly ObjectServiceInterface $objectService,
 	) {

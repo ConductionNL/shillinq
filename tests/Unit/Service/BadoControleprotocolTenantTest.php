@@ -38,7 +38,7 @@ namespace OCA\Shillinq\Tests\Unit\Service;
 
 use JsonSerializable;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\Shillinq\Service\BadoControleprotocolCalculator;
+use OCA\Shillinq\Service\BadoAuditProtocolCalculator;
 use OCA\Shillinq\Service\BadoControleprotocolService;
 use OCA\Shillinq\Tests\Unit\Service\Support\DuckObjectServiceAdapter;
 use OCP\IAppConfig;
@@ -96,7 +96,7 @@ final class BadoControleprotocolTenantTest extends TestCase {
 	private function serviceWith(ObjectServiceInterface $objectService): BadoControleprotocolService {
 		return new BadoControleprotocolService(
 			appConfig: $this->appConfig,
-			calculator: $this->createMock(BadoControleprotocolCalculator::class),
+			calculator: $this->createMock(BadoAuditProtocolCalculator::class),
 			logger: new NullLogger(),
 			objectService: $objectService,
 		);

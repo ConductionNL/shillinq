@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Tests\Unit\Service;
 
-use OCA\Shillinq\Service\BadoControleprotocolCalculator;
+use OCA\Shillinq\Service\BadoAuditProtocolCalculator;
 use OCA\Shillinq\Service\BadoControleprotocolService;
 use OCA\Shillinq\Tests\Unit\Service\Support\DuckObjectServiceAdapter;
 use OCP\IAppConfig;
@@ -46,9 +46,9 @@ final class BadoControleprotocolGuardsTest extends TestCase {
 	/**
 	 * Calculator double.
 	 *
-	 * @var BadoControleprotocolCalculator&MockObject
+	 * @var BadoAuditProtocolCalculator&MockObject
 	 */
-	private BadoControleprotocolCalculator&MockObject $calculator;
+	private BadoAuditProtocolCalculator&MockObject $calculator;
 
 	/**
 	 * Logger double.
@@ -64,7 +64,7 @@ final class BadoControleprotocolGuardsTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->calculator = $this->createMock(BadoControleprotocolCalculator::class);
+		$this->calculator = $this->createMock(BadoAuditProtocolCalculator::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 
 	}//end setUp()

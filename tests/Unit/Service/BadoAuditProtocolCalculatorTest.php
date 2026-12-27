@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Unit tests for BadoControleprotocolCalculator.
+ * Unit tests for BadoAuditProtocolCalculator.
  *
  * Covers the BADO tolerance-ceiling validation (REQ-002), the dual-axis
  * severity classification against materialiteit ceilings (REQ-006), the
@@ -27,7 +27,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Tests\Unit\Service;
 
-use OCA\Shillinq\Service\BadoControleprotocolCalculator;
+use OCA\Shillinq\Service\BadoAuditProtocolCalculator;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -38,17 +38,17 @@ use PHPUnit\Framework\TestCase;
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  *
- * @covers \OCA\Shillinq\Service\BadoControleprotocolCalculator
+ * @covers \OCA\Shillinq\Service\BadoAuditProtocolCalculator
  * @uses   \OCA\Shillinq\Support\Cents
  */
-final class BadoControleprotocolCalculatorTest extends TestCase {
+final class BadoAuditProtocolCalculatorTest extends TestCase {
 
 	/**
 	 * The helper under test.
 	 *
-	 * @var BadoControleprotocolCalculator
+	 * @var BadoAuditProtocolCalculator
 	 */
-	private BadoControleprotocolCalculator $calc;
+	private BadoAuditProtocolCalculator $calc;
 
 	/**
 	 * A statutory-default ToleranceMatrix row (1% approval, 3% qualification).
@@ -71,7 +71,7 @@ final class BadoControleprotocolCalculatorTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->calc = new BadoControleprotocolCalculator();
+		$this->calc = new BadoAuditProtocolCalculator();
 
 	}//end setUp()
 

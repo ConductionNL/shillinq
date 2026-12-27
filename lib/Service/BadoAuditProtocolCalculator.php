@@ -48,7 +48,7 @@ use OCA\Shillinq\Support\Cents;
  *
  * @spec openspec/changes/bookkeeping-bado-controleprotocol/tasks.md#task-12
  */
-class BadoControleprotocolCalculator {
+class BadoAuditProtocolCalculator {
 	/**
 	 * BADO statutory maximum for an approval ceiling (goedkeurend), in percent
 	 * of materialiteit (BADO Article 5 lid 2; Kadernota Rechtmatigheid).

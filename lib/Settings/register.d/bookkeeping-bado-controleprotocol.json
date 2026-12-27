@@ -903,7 +903,7 @@
         },
         "x-openregister-calculations": {
           "proposedOpinion": {
-            "description": "REQ-007 BADO decision tree (NV COS 700-serie). Mirrors BadoControleprotocolCalculator:deriveOpinion. First match wins: pervasive scope limitation → oordeelonthouding; materieel findings across the majority of topics → afkeurend; any materieel finding → met-beperking; otherwise → goedkeurend. The conditional cross-topic aggregation is not yet expressible declaratively, so the calculator is the engine-side fallback (ADR-031).",
+            "description": "REQ-007 BADO decision tree (NV COS 700-serie). Mirrors BadoAuditProtocolCalculator:deriveOpinion. First match wins: pervasive scope limitation → oordeelonthouding; materieel findings across the majority of topics → afkeurend; any materieel finding → met-beperking; otherwise → goedkeurend. The conditional cross-topic aggregation is not yet expressible declaratively, so the calculator is the engine-side fallback (ADR-031).",
             "expression": "IF scopeLimitation THEN oordeelonthouding ELSE IF materieelTopics*2 > topicCount THEN afkeurend ELSE IF materieelTopics > 0 THEN met-beperking ELSE goedkeurend",
             "inputs": {
               "scopeLimitation": "#/properties/opinionOverride",
