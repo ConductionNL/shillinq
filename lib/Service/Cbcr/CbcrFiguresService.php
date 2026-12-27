@@ -113,13 +113,6 @@ class CbcrFiguresService {
 	];
 
 	/**
-	 * The income tax categories a payment must not share a transaction with.
-	 *
-	 * @var array<int,string>
-	 */
-	private const TAX_EXPENSE = ['income-tax-current', 'income-tax-deferred'];
-
-	/**
 	 * The figures read from the books, in the order they are stored.
 	 */
 	private const BOOK_FIGURES = [
@@ -133,19 +126,6 @@ class CbcrFiguresService {
 		'tangibleAssetsOtherThanCash',
 		'deferredTaxExpense',
 		'eligiblePayroll',
-	];
-
-	/**
-	 * Per account category: the figure it adds to, the sign it adds with, and whether only
-	 * lines posted in the year count (those add the negated amount).
-	 */
-	private const LEDGER_FIGURES = [
-		'income-tax-current' => ['incomeTaxAccrued', -1.0, true],
-		'income-tax-deferred' => ['deferredTaxExpense', -1.0, true],
-		'eligible-payroll' => ['eligiblePayroll', -1.0, true],
-		'stated-capital' => ['statedCapital', 1.0, false],
-		'accumulated-earnings' => ['accumulatedEarnings', 1.0, false],
-		'tangible-asset' => ['tangibleAssetsOtherThanCash', -1.0, false],
 	];
 
 	/**
