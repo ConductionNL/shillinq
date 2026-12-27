@@ -28,10 +28,10 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Tests\Unit\Controller;
 
-use InvalidArgumentException;
 use OCA\Shillinq\Controller\Ib47Controller;
 use OCA\Shillinq\Kernel\Contracts\AdministrationContextServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\Ib47BatchServiceInterface;
+use OCA\Shillinq\Kernel\Exception\Ib47RefusedException;
 use OCP\AppFramework\Http;
 use OCP\IGroupManager;
 use OCP\IRequest;
@@ -189,13 +189,15 @@ final class Ib47ControllerTest extends TestCase {
 	public function testARefusedYearIsABadRequest(): void {
 		$this->officer(admin: false, officer: true);
 		$this->context->method('canAccess')->willReturn(true);
-		$this->batches->method('prepare')->willThrowException(new InvalidArgumentException('An IB47 batch needs a tax year between 2000 and 2100.'));
+		$this->batches->method('prepare')->willThrowException(
+			new Ib47RefusedException(slug: 'ib47-invalid-tax-year', message: 'An IB47 batch needs a tax year between 2000 and 2100.')
+		);
 
 		$this->params['taxYear'] = '1999';
 		$response = $this->controller()->prepare();
 
 		self::assertSame(expected: Http::STATUS_BAD_REQUEST, actual: $response->getStatus());
-		self::assertSame(expected: ['error' => 'An IB47 batch needs a tax year between 2000 and 2100.'], actual: $response->getData());
+		self::assertSame(expected: ['message' => 'An IB47 batch needs a tax year between 2000 and 2100.', 'error' => 'ib47-invalid-tax-year'], actual: $response->getData());
 	}//end testARefusedYearIsABadRequest()
 
 	/**

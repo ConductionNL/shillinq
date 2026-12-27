@@ -43,7 +43,6 @@ final class ControllersLeakNoExceptionTextTest extends TestCase {
 	 */
 	private const STILL_TO_FIX = [
 		'CbcrController:$error',
-		'Ib47Controller:$exception',
 		'RelationController:$exception',
 		'ThreeWayMatchExceptionController:$exception',
 		'VatSuppletieFilingController:$e',
