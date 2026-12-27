@@ -33,6 +33,7 @@ dependency" — PhpWord disappears, it is not re-declared).
 - **THEN** it returns zero matches
 
 #### Scenario: composer.json carries no PhpWord dependency
+@e2e exclude covered by tests/Unit/Reporting/DocudeskReportDeclarationsTest.php::testComposerCarriesNoPhpWordDependency (phpunit: neither require nor require-dev holds phpoffice/phpword, seen failing when it is added)
 
 - **GIVEN** `composer.json`
 - **WHEN** its `require` and `require-dev` sections are inspected
@@ -216,6 +217,7 @@ templates into docudesk" is an explicit Non-Goal, "follow-up — cross-app
 write"), template content authoring is handed back as follow-up work.
 
 #### Scenario: Five new declarations exist and document the block vocabulary
+@e2e exclude covered by tests/Unit/Reporting/DocudeskReportDeclarationsTest.php::testEachDocumentReportDeclaresItsBlockVocabulary (phpunit: the five templateIds exist in docudesk-templates.json, each bound to its report catalogue id with a block vocabulary, seen failing when one is renamed)
 
 - **GIVEN** `lib/Settings/docudesk-templates.json`
 - **WHEN** parsed as JSON
