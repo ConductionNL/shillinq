@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Controller;
 
 use InvalidArgumentException;
+use OCA\Shillinq\Kernel\Exception\InvoiceBatchRefusedException;
 use OCA\Shillinq\Controller\InvoiceBatchController;
 use OCA\Shillinq\Service\AdministrationContextService;
 use OCA\Shillinq\Service\InvoiceBatchService;
@@ -93,12 +94,26 @@ class InvoiceBatchControllerTest extends TestCase {
 	}//end testAnotherAdministrationIsNotFoundAndNothingIsWritten()
 
 	public function testARefusedBatchIsABadRequestWithTheReason(): void {
-		$this->batches->method('create')->willThrowException(new InvalidArgumentException('Select at least one customer.'));
+		$this->batches->method('create')->willThrowException(
+			new InvoiceBatchRefusedException(slug: 'invoice-batch-no-customer', message: 'Select at least one customer.')
+		);
 
 		$response = $this->controller->create(administrationId: 'adm-1');
 
-		$this->assertSame([Http::STATUS_BAD_REQUEST, ['error' => 'Select at least one customer.']], [$response->getStatus(), $response->getData()]);
+		$this->assertSame(
+			[Http::STATUS_BAD_REQUEST, ['message' => 'Select at least one customer.', 'error' => 'invoice-batch-no-customer']],
+			[$response->getStatus(), $response->getData()]
+		);
 	}//end testARefusedBatchIsABadRequestWithTheReason()
+
+	public function testAnOtherInvalidArgumentIsAServerErrorWithoutItsText(): void {
+		$this->batches->method('create')->willThrowException(new InvalidArgumentException('OpenRegister answered without an id.'));
+
+		$response = $this->controller->create(administrationId: 'adm-1');
+
+		$this->assertSame([Http::STATUS_INTERNAL_SERVER_ERROR, ['error' => 'The batch could not be created.']], [$response->getStatus(), $response->getData()]);
+		$this->assertStringNotContainsString('OpenRegister', (string)json_encode($response->getData()));
+	}//end testAnOtherInvalidArgumentIsAServerErrorWithoutItsText()
 
 	public function testAServiceRefusalOfTheAdministrationIsNotFound(): void {
 		$this->batches->method('create')->willThrowException(new OutOfBoundsException('Administration not found'));
