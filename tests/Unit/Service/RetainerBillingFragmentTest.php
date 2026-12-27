@@ -341,6 +341,96 @@ final class RetainerBillingFragmentTest extends TestCase {
 	}//end testTheDeclaredBalanceAggregationGivesTheOverageScenario()
 
 	/**
+	 * Scenario "Period-end true-up with overage": the seeded overage true-up
+	 * is the pool's drawdown minus its pool amount, and a true-up starts as
+	 * generated, ahead of approval and invoice.
+	 *
+	 * @return void
+	 */
+	public function testTheOverageTrueUpIsTheDrawdownAbovePoolAmount(): void {
+		$frag = $this->fragment();
+		$status = $frag['components']['schemas']['RetainerTrueUp']['properties']['status'];
+		self::assertSame('generated', $status['default']);
+		self::assertLessThan(array_search('approved', $status['enum'], true), array_search('generated', $status['enum'], true));
+
+		$trueUp = null;
+		foreach ($frag['components']['objects'] as $object) {
+			if ($object['@self']['schema'] === 'RetainerTrueUp' && $object['poolId'] === 'RETN-2026-01-001') {
+				$trueUp = $object;
+			}
+		}
+
+		self::assertNotNull($trueUp);
+		self::assertEqualsWithDelta(375.0, $trueUp['actualDrawdown'] - $trueUp['poolAmount'], 0.005);
+		self::assertEqualsWithDelta(375.0, $trueUp['overageAmount'], 0.005);
+	}//end testTheOverageTrueUpIsTheDrawdownAbovePoolAmount()
+
+	/**
+	 * Scenario "Manual true-up for missed period-close": a true-up records who
+	 * triggered it and, for a manual one, why.
+	 *
+	 * @return void
+	 */
+	public function testAManualTrueUpRecordsWhoTriggeredItAndWhy(): void {
+		$trueUp = $this->fragment()['components']['schemas']['RetainerTrueUp'];
+		$props = $trueUp['properties'];
+
+		self::assertArrayHasKey('generatedBy', $props);
+		self::assertArrayHasKey('manualTriggerReason', $props);
+		self::assertNotContains('manualTriggerReason', $trueUp['required'], 'An automatic true-up has no manual reason');
+		self::assertContains('generatedAt', $trueUp['required']);
+	}//end testAManualTrueUpRecordsWhoTriggeredItAndWhy()
+
+	/**
+	 * Scenario "Audit trail query for disputed invoice": every record the audit
+	 * answer lists exists and points at its pool, so a query by pool and
+	 * period returns the drawdowns, the rollover, the true-up, the approver
+	 * and the invoice.
+	 *
+	 * @return void
+	 */
+	public function testEveryRecordOfTheAuditAnswerPointsAtItsPool(): void {
+		$schemas = $this->fragment()['components']['schemas'];
+
+		self::assertArrayHasKey('poolId', $schemas['RetainerDrawdown']['properties']);
+		self::assertArrayHasKey('poolId', $schemas['RetainerTrueUp']['properties']);
+		self::assertArrayHasKey('sourcePeriodPoolId', $schemas['RetainerRollover']['properties']);
+		self::assertArrayHasKey('targetPeriodPoolId', $schemas['RetainerRollover']['properties']);
+		foreach (['approvedBy', 'approvalDate', 'invoiceId', 'overageAmount', 'actualDrawdown'] as $field) {
+			self::assertArrayHasKey($field, $schemas['RetainerTrueUp']['properties'], $field);
+		}
+	}//end testEveryRecordOfTheAuditAnswerPointsAtItsPool()
+
+	/**
+	 * Scenario "Operator navigates to retainer pools": the index page lists the
+	 * pools by the scenario's columns and filters by client, status and period.
+	 *
+	 * @return void
+	 */
+	public function testThePoolIndexPageHasTheScenariosColumnsAndFilters(): void {
+		$manifest = json_decode((string)file_get_contents(__DIR__ . '/../../../src/manifest.d/retainer-billing-engine.json'), true);
+		$page = null;
+		foreach ($manifest['pages'] as $candidate) {
+			if ($candidate['id'] === 'RetainerPools') {
+				$page = $candidate;
+			}
+		}
+
+		self::assertNotNull($page);
+		self::assertSame('index', $page['type']);
+		self::assertSame('RetainerPool', $page['config']['schema']);
+		$columns = array_column($page['config']['columns'], 'key');
+		foreach (['clientId', 'periodStart', 'poolAmount', 'status'] as $key) {
+			self::assertContains($key, $columns, $key);
+		}
+
+		$filters = array_column($page['config']['filters'], 'key');
+		foreach (['clientId', 'status', 'periodStart'] as $key) {
+			self::assertContains($key, $filters, $key);
+		}
+	}//end testThePoolIndexPageHasTheScenariosColumnsAndFilters()
+
+	/**
 	 * Apply a declared aggregation (from, filter, groupBy, sum and count metrics)
 	 * to seed objects, the way the aggregation engine reads it.
 	 *
