@@ -61,7 +61,7 @@ export async function drawAuditSample(protocolId, fields) {
  */
 export function sampleError(error) {
 	const status = error?.response?.status
-	const reason = error?.response?.data?.error
+	const reason = error?.response?.data?.message || error?.response?.data?.error
 	if (status === 422 && typeof reason === 'string' && reason !== '') {
 		return reason
 	}
