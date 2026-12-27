@@ -92,6 +92,8 @@ e2e specs that navigate to route `Projects` continue to resolve.
 
 
 #### Scenario: Deep link to a removed-from-nav page still resolves
+@e2e covered by tests/e2e/nav-ia-purchasing-active-leaf.spec.ts::a direct visit to the Projects route renders the Projects page (playwright), and tests/vitest/navIaCleanupManifest.spec.js::keeps Projects as a page that lists its objects (vitest: the page stays a routable index page)
+
 - **Given** the `Projects` menu leaf has been removed via `removals`
 - **When** a user navigates directly to the `Projects` route (e.g. a saved
   bookmark or inbound link)
@@ -107,12 +109,16 @@ bare path-prefix string matching. For any single active route, at most one nav
 leaf is in the active state.
 
 #### Scenario: A purchase-order detail lights up only its own leaf
+@e2e covered by tests/e2e/nav-ia-purchasing-active-leaf.spec.ts::a purchase order detail lights up Purchase Orders and not Goods Receipts (playwright)
+
 - **Given** a user opens a purchase order detail (`/inkoop/purchase-orders/:id`)
 - **When** the navigation renders the active state
 - **Then** only the `PurchaseOrders` leaf is highlighted and the
   `GoodsReceipts` leaf is NOT highlighted
 
 #### Scenario: A goods-receipt detail lights up only its own leaf
+@e2e covered by tests/e2e/nav-ia-purchasing-active-leaf.spec.ts::a goods receipt detail lights up Goods Receipts and not Purchase Orders (playwright)
+
 - **Given** a user opens a goods receipt detail (`/inkoop/goods-receipts/:id`)
 - **When** the navigation renders the active state
 - **Then** only the `GoodsReceipts` leaf is highlighted and the
@@ -142,6 +148,8 @@ The change MUST add e2e assertions that: (a) the menu shows "Manual Journals";
 menu leaf is removed.
 
 #### Scenario: e2e verifies the IA corrections
+@e2e covered by tests/e2e/nav-ia-purchasing-active-leaf.spec.ts (the "Manual Journals" label, one active leaf on each Purchasing detail page, and a direct visit to Projects), the specs this scenario asks for
+
 - **Given** the rebuilt shillinq frontend
 - **When** the e2e suite runs
 - **Then** it asserts the "Manual Journals" label is present, exactly one nav
@@ -161,6 +169,8 @@ card-first across the fleet, e.g. `BBVKPICards`); the fix is the renderer's
 wrapper decision.
 
 #### Scenario: Cashflow buffer-status KPI has single card chrome
+@e2e covered by tests/e2e/cashflow-buffer-status-single-card.spec.ts::the buffer-status figure renders as a single bordered card (playwright)
+
 - **Given** a user opens the Cashflow Forecast dashboard
   (`/cashflow/dashboard`)
 - **When** the `buffer-status` stats-block widget renders
@@ -176,6 +186,8 @@ renders a double card after the renderer fix. This is the
 hydra-gate-dashboard-antipattern family (hydra#316) applied to KPI tiles.
 
 #### Scenario: No dashboard renders a nested stats-block card
+@e2e exclude covered in part: tests/e2e/cashflow-buffer-status-single-card.spec.ts proves it for the one Cashflow tile; the audit of every other `type: dashboard` page with a stats-block, and the hydra-gate-dashboard-antipattern run, belong to the hydra gates and no test in this repo asserts them
+
 - **Given** the renderer no longer wraps stats-block widgets
 - **When** every `type: dashboard` page with a stats-block widget is opened
 - **Then** each stats-block tile renders with single card chrome and
