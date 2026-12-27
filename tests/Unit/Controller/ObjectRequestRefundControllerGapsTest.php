@@ -49,6 +49,7 @@ use RuntimeException;
 #[CoversClass(ObjectRequestRefundController::class)]
 #[UsesClass(PaymentActionAuthorizer::class)]
 #[UsesClass(RefundStepForbiddenException::class)]
+#[UsesClass(\OCA\Shillinq\Kernel\Exception\RefundRefusedException::class)]
 final class ObjectRequestRefundControllerGapsTest extends TestCase {
 
 	/**

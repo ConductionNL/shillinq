@@ -34,6 +34,7 @@ use Psr\Log\LoggerInterface;
  * Templates are saved and seeded only within administrations the user may use.
  *
  * @covers \OCA\Shillinq\Controller\AdministrationTemplateController
+ * @uses   \OCA\Shillinq\Kernel\Exception\ChartTemplateRefusedException
  */
 class AdministrationTemplateControllerTest extends TestCase {
 

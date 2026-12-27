@@ -242,6 +242,7 @@ final class FailingDebtorObjectServiceStub extends InMemoryObjectServiceStub {
  */
 #[CoversClass(ContributionDebtorResolver::class)]
 #[UsesClass(ObjectIdentifier::class)]
+#[UsesClass(\OCA\Shillinq\Kernel\Exception\ContributionRefusedException::class)]
 final class ContributionDebtorResolverTest extends TestCase {
 	/**
 	 * Claim events the dispatcher received.

@@ -42,6 +42,7 @@ use RuntimeException;
  *
  * @covers \OCA\Shillinq\Controller\InboundPayableController
  * @uses \OCA\Shillinq\Service\PaymentActionAuthorizer
+ * @uses   \OCA\Shillinq\Kernel\Exception\InboundPayableRefusedException
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */

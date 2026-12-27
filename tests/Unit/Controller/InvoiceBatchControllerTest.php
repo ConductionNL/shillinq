@@ -33,6 +33,7 @@ use OCP\IUser;
 use OCP\IUserSession;
 use OutOfBoundsException;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -44,6 +45,7 @@ use RuntimeException;
  * @spec openspec/changes/sales-invoice-sending/specs/bookkeeping-accounts-receivable-core/spec.md#requirement-a-batch-creates-one-invoice-per-customer-req-sis-004
  */
 #[CoversClass(InvoiceBatchController::class)]
+#[UsesClass(\OCA\Shillinq\Kernel\Exception\InvoiceBatchRefusedException::class)]
 class InvoiceBatchControllerTest extends TestCase {
 
 	private InvoiceBatchService&MockObject $batches;

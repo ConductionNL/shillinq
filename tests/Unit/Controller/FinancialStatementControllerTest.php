@@ -44,6 +44,7 @@ use RuntimeException;
  * @uses   \OCA\Shillinq\Reporting\StatementPeriods
  * @uses   \OCA\Shillinq\Service\FiscalYearContextService
  * @uses   \OCA\Shillinq\Util\ObjectIdentifier
+ * @uses   \OCA\Shillinq\Kernel\Exception\StatementRefusedException
  */
 class FinancialStatementControllerTest extends TestCase {
 

@@ -35,6 +35,7 @@ use Psr\Log\LoggerInterface;
  * The recalculation runs only in an administration the user may post in.
  *
  * @covers \OCA\Shillinq\Controller\InvestmentDeductionController
+ * @uses   \OCA\Shillinq\Kernel\Exception\InvestmentDeductionRefusedException
  */
 class InvestmentDeductionControllerTest extends TestCase {
 

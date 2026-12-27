@@ -58,6 +58,7 @@ use OCA\Shillinq\Support\RegisterSlug;
 #[UsesClass(CbcrCheckRunner::class)]
 #[UsesClass(GroupEntityRecords::class)]
 #[UsesClass(RegisterSlug::class)]
+#[UsesClass(\OCA\Shillinq\Kernel\Exception\CbcrFiguresRefusedException::class)]
 final class CbcrControllerTest extends TestCase {
 	/**
 	 * The scope service.

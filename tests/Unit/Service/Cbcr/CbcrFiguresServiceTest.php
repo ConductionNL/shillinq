@@ -47,6 +47,7 @@ use OCA\Shillinq\Support\RegisterSlug;
 #[UsesClass(EntityResidence::class)]
 #[UsesClass(ObjectIdentifier::class)]
 #[UsesClass(RegisterSlug::class)]
+#[UsesClass(\OCA\Shillinq\Kernel\Exception\CbcrFiguresRefusedException::class)]
 final class CbcrFiguresServiceTest extends TestCase {
 	/**
 	 * The in-memory register.

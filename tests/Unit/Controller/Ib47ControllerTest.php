@@ -44,6 +44,7 @@ use PHPUnit\Framework\TestCase;
  * The IB47 controller's guards.
  *
  * @covers \OCA\Shillinq\Controller\Ib47Controller
+ * @uses   \OCA\Shillinq\Kernel\Exception\Ib47RefusedException
  *
  * @spec openspec/changes/archive/2026-11-24-people-ib47-statement/specs/bookkeeping-detachering-payroll-administratie/spec.md
  */

@@ -54,6 +54,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(SuppletieFilingUnavailableException::class)]
 #[UsesClass(DigipoortSubmissionResult::class)]
 #[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
+#[UsesClass(\OCA\Shillinq\Service\VatSuppletieRefusedException::class)]
 final class VatSuppletieFilingControllerTest extends TestCase {
 
 	/**

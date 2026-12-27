@@ -39,6 +39,7 @@ use RuntimeException;
  * Check fiscal year: who may run it, and what it answers.
  *
  * @covers \OCA\Shillinq\Controller\VatFiscalYearCorrectionController
+ * @uses   \OCA\Shillinq\Service\VatSuppletieRefusedException
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */

@@ -52,6 +52,7 @@ use OCA\Shillinq\Support\RegisterSlug;
 #[UsesClass(CbcrEnteredFiguresService::class)]
 #[UsesClass(ObjectIdentifier::class)]
 #[UsesClass(RegisterSlug::class)]
+#[UsesClass(\OCA\Shillinq\Kernel\Exception\CbcrFiguresRefusedException::class)]
 final class CbcrEnteredFiguresControllerTest extends TestCase {
 
 	/**

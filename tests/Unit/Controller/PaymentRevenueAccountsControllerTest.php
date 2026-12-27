@@ -38,6 +38,7 @@ use ReflectionMethod;
  */
 #[CoversClass(PaymentRevenueAccountsController::class)]
 #[UsesClass(PaymentRevenueAccountResolver::class)]
+#[UsesClass(\OCA\Shillinq\Kernel\Exception\SettingsRefusedException::class)]
 final class PaymentRevenueAccountsControllerTest extends TestCase {
 	/**
 	 * The app-config value as stored.
