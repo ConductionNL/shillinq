@@ -37,7 +37,6 @@ namespace OCA\Shillinq\Repair;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\RegisterLocationInterface;
-use OCA\Shillinq\Service\Ledger\ChartRoleAccounts;
 use OCA\Shillinq\Util\ObjectIdentifier;
 use OCP\Migration\IOutput;
 use Psr\Log\LoggerInterface;
@@ -142,7 +141,7 @@ class BackfillPostingRoles extends BackfillControlAccountRoles {
 		foreach (array_keys($this->markedAdministrations) as $administrationId) {
 			$filters = ['administrationId' => $administrationId];
 			$rows    = $this->readAllRows(objectService: $this->objectService, registerSlug: $this->registerSlug, schema: 'Account', filters: $filters);
-			$present = array_keys(ChartRoleAccounts::marksOf(accounts: array_map(fn (mixed $row): array => $this->rowPayload(row: $row), $rows)));
+			$present = array_map(fn (mixed $row): string => trim((string)($this->rowPayload(row: $row)['postingRole'] ?? '')), $rows);
 			$left    = array_values(array_diff($seedRoles, $present));
 			if ($left !== []) {
 				sort($left);
