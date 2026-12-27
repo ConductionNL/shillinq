@@ -232,6 +232,9 @@ Schema.org annotation: `schema:Invoice`.
 - **WHEN** the operator attempts to submit
 - **THEN** validation MUST fail with a "claim must have at least one expense item" error.
 
+<!-- @e2e exclude covered in part by tests/Unit/Lifecycle/ExpenseClaimGuardTest.php::testRequireCostCentresAndItemsDeniesEmptyClaim (phpunit) — the submit guard denies a claim with no receipts, mileage or per-diem; the error text in this scenario is not asserted -->
+
+
 ### REQ-EC-006: `ExpenseClaimEntry` approval SHALL consume OR's approval-workflow; no app-local approval table
 
 `ExpenseClaimEntry` MUST consume OR's approval-workflow extension via
@@ -303,6 +306,9 @@ pattern, the lifecycle is declared in the schema.
 - **GIVEN** a draft claim with a receipt lacking `costCentreCode`
 - **WHEN** the operator attempts to submit
 - **THEN** the transition MUST fail with a "all lines must have a cost centre" error.
+
+<!-- @e2e exclude covered in part by tests/Unit/Lifecycle/ExpenseClaimGuardTest.php::testRequireCostCentresAndItemsDeniesItemMissingCostCentre (phpunit) — the submit guard denies a claim with a receipt that has no cost centre, and ::testRequireCostCentresAndItemsPermitsWhenAllHaveCostCentre permits one where every line has it; the error text in this scenario is not asserted -->
+
 
 ### REQ-EC-008: Photo upload SHALL accept JPEG, PNG, and PDF file types with size limit
 
