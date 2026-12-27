@@ -153,7 +153,9 @@ export async function checkVatNumber(type, scope) {
 		return data
 	} catch (e) {
 		showError(
-			e?.response?.data?.error
+			// A refusal carries its sentence as message and a slug as error (REQ-003).
+			e?.response?.data?.message
+				|| e?.response?.data?.error
 				|| t('shillinq', 'The VAT number could not be checked.'),
 		)
 		return null
