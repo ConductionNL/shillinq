@@ -22,13 +22,17 @@ describe('spend analysis menu entry', () => {
 	it('extends the ReportingCompliance group the base manifest already has', () => {
 		const baseIds = base.menu.map((entry) => entry.id)
 
-		expect(fragment.menu.map((entry) => entry.id)).toEqual(['ReportingCompliance'])
+		expect(fragment.menu.map((entry) => entry.id)).toEqual([
+			'ReportingCompliance',
+		])
 		expect(baseIds).toContain('ReportingCompliance')
 	})
 
 	it('adds the page as a child of that group and no other top-level entry', () => {
 		const topLevelIds = new Set(base.menu.map((entry) => entry.id))
-		const newTopLevel = fragment.menu.filter((entry) => !topLevelIds.has(entry.id))
+		const newTopLevel = fragment.menu.filter(
+			(entry) => !topLevelIds.has(entry.id),
+		)
 		const children = fragment.menu[0].children.map((child) => child.route)
 
 		expect(newTopLevel).toHaveLength(0)
