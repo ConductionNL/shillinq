@@ -103,8 +103,12 @@ class IcpStatementController extends Controller {
 			);
 		} catch (IcpStatementFiledException $e) {
 			return new JSONResponse(['error' => 'statement-filed', 'message' => $e->getMessage()], Http::STATUS_CONFLICT);
-		} catch (InvalidArgumentException $e) {
-			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
+		} catch (InvalidArgumentException) {
+			// A fixed answer: the exception text is not written for the caller (REQ-003).
+			return new JSONResponse(
+				['message' => 'The period or the administration is not valid.', 'error' => 'icp-statement-invalid'],
+				Http::STATUS_BAD_REQUEST
+			);
 		} catch (JurisdictionRefusedException $e) {
 			return self::jurisdictionRefusal(failure: $e);
 		} catch (\Throwable $e) {
@@ -130,8 +134,11 @@ class IcpStatementController extends Controller {
 
 		try {
 			$xml = $this->filer->instanceXml(administrationId: $scope['administrationId'], period: $scope['period']);
-		} catch (DomainException $e) {
-			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_NOT_FOUND);
+		} catch (DomainException) {
+			return new JSONResponse(
+				['message' => 'No ICP statement has been prepared for this period.', 'error' => 'icp-statement-not-prepared'],
+				Http::STATUS_NOT_FOUND
+			);
 		} catch (\Throwable $e) {
 			return $this->failure(action: 'compose the ICP instance', failure: $e, scope: $scope);
 		}

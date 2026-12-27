@@ -190,7 +190,11 @@ final class IcpStatementControllerTest extends TestCase {
 		$this->assertSame(409, $filed->getStatus());
 		$this->assertSame('statement-filed', $filed->getData()['error']);
 		$this->assertSame('The ICP statement of 2026-Q3 is submitted and is not replaced. File a correction instead.', $filed->getData()['message']);
-		$this->assertSame(400, $controller->prepare()->getStatus());
+		$invalid = $controller->prepare();
+		$this->assertSame(
+			[400, ['message' => 'The period or the administration is not valid.', 'error' => 'icp-statement-invalid']],
+			[$invalid->getStatus(), $invalid->getData()]
+		);
 		$refused = $controller->prepare();
 		$this->assertSame(422, $refused->getStatus());
 		$this->assertSame(['jurisdiction-refused', 'BE'], [$refused->getData()['error'], $refused->getData()['jurisdiction']]);
@@ -216,7 +220,10 @@ final class IcpStatementControllerTest extends TestCase {
 		$this->assertSame('<xbrli:xbrl/>', $download->render());
 		$this->assertStringContainsString('icp-opgaaf-2026-Q3.xml', $download->getHeaders()['Content-Disposition']);
 		$missing = $controller->xml();
-		$this->assertSame([404, ['error' => 'No ICP statement has been prepared for 2026-Q3. Prepare it on the ICP page first.']], [$missing->getStatus(), $missing->getData()]);
+		$this->assertSame(
+			[404, ['message' => 'No ICP statement has been prepared for this period.', 'error' => 'icp-statement-not-prepared']],
+			[$missing->getStatus(), $missing->getData()]
+		);
 		$this->assertSame(500, $controller->xml()->getStatus());
 	}//end testTheXmlDownloadsAsAFile()
 
