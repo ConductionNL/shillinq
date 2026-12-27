@@ -195,6 +195,8 @@ required: one record per programme per fiscal year and administration.
 - WHEN 60% is mapped to programme 1.1 and 40% to programme 1.2
 - THEN both mappings are stored for that account and year
 
+<!-- @e2e exclude partly covered by tests/Unit/Security/BbvAllocationValidationListenerTest.php::testOverAllocationIsRefused (phpunit) — with 60% already mapped on an account for the year, a second mapping that fits in the remaining room passes the guard and one that exceeds it is refused. Not asserted: the two mappings being stored for programmes 1.1 and 1.2 (the test calls the guard, not the save), or the scenario's account 4100 -->
+
 ### Requirement: The system SHALL provide demo seed data for BBV programmes and mappings
 
 `BbvAdministrationSeedService` MUST seed an administration's demo
@@ -395,6 +397,8 @@ anonymous caller.
 - WHEN the dashboard loads
 - THEN one request to `/api/bbv-dashboard` returns all widget data
 
+<!-- @e2e exclude partly covered by tests/Unit/Controller/BbvProgrammeBudgetControllerTest.php::testUnfilteredRequestAnswersTheEnvelopeWithNoFilters and tests/Unit/Controller/BBVDashboardControllerTest.php::testServerDerivesAdministrationFromSession (phpunit) — one controller call answers with the whole envelope, for the administration the server derives from the session, and an anonymous caller is refused. Not asserted: that the route is `/api/bbv-dashboard` or that every widget reads only this one request -->
+
 ### Requirement: BBV queries and views SHALL be scoped to the active fiscal year
 
 The dashboard MUST use the active fiscal year
@@ -406,6 +410,8 @@ as "FY {year}".
 - GIVEN the active fiscal year 2026
 - WHEN the dashboard is asked for 2025
 - THEN it shows FY 2025 figures
+
+<!-- @e2e exclude partly covered by tests/Unit/Controller/BbvProgrammeBudgetControllerTest.php::testDeclaredFiltersReachTheService and tests/Unit/Service/BbvProgrammeBudgetServiceTest.php::testCommitmentsFromAnotherFiscalYearAreNotCounted (phpunit) — a fiscal year of 2025 reaches the service as 2025, and commitments of another fiscal year stay out of the figures. Not asserted: the 2025 figures themselves on the dashboard -->
 
 ### Requirement: All BBV user-facing strings SHALL be translated in English and Dutch
 
