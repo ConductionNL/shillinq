@@ -157,4 +157,58 @@ final class MissedPeriodHoldTest extends TestCase {
 		self::assertSame('2027-01', $held['lastBillingPeriod']);
 
 	}//end testEarlierHeldPeriodsStay()
+
+	/**
+	 * Issuing a held period creates its invoice and leaves the schedule where the run put it.
+	 *
+	 * @return void
+	 */
+	public function testIssuingAHeldPeriodCreatesItsInvoiceAndRemovesItFromTheList(): void {
+		$os = new InMemoryObjectService();
+		$os->seed('RecurringInvoiceProfile', [$this->profile()]);
+		$generator = $this->generator($os);
+		$generator->runScheduled('2027-03-15');
+		$profile = $os->dump('RecurringInvoiceProfile')[0];
+
+		$result = $generator->decideHeldPeriod($profile, '2027-01', true);
+
+		self::assertSame('2027-01', $result['invoice']['billingPeriod'] ?? $result['invoice']['periodId']);
+		self::assertCount(2, $os->dump('ARInvoice'));
+		self::assertSame(['2027-02'], array_column($result['profile']['heldPeriods'], 'billingPeriod'));
+		self::assertSame('2027-03', $result['profile']['lastBillingPeriod']);
+		self::assertSame('2027-04-01', $result['profile']['nextRunDate']);
+
+	}//end testIssuingAHeldPeriodCreatesItsInvoiceAndRemovesItFromTheList()
+
+	/**
+	 * Skipping a held period creates no invoice.
+	 *
+	 * @return void
+	 */
+	public function testSkippingAHeldPeriodCreatesNoInvoice(): void {
+		$os = new InMemoryObjectService();
+		$os->seed('RecurringInvoiceProfile', [$this->profile()]);
+		$generator = $this->generator($os);
+		$generator->runScheduled('2027-03-15');
+
+		$result = $generator->decideHeldPeriod($os->dump('RecurringInvoiceProfile')[0], '2027-02', false);
+
+		self::assertNull($result['invoice']);
+		self::assertCount(1, $os->dump('ARInvoice'));
+		self::assertSame(['2027-01'], array_column($result['profile']['heldPeriods'], 'billingPeriod'));
+
+	}//end testSkippingAHeldPeriodCreatesNoInvoice()
+
+	/**
+	 * A period that is not held is refused.
+	 *
+	 * @return void
+	 */
+	public function testAPeriodThatIsNotHeldIsRefused(): void {
+		$generator = $this->generator(new InMemoryObjectService());
+
+		$this->expectException(\RuntimeException::class);
+		$generator->decideHeldPeriod($this->profile(), '2027-01', true);
+
+	}//end testAPeriodThatIsNotHeldIsRefused()
 }

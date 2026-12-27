@@ -186,6 +186,63 @@ class RecurringInvoiceGenerator implements RecurringInvoiceGeneratorInterface {
 	}//end generateForProfile()
 
 	/**
+	 * Decide one held period of a profile: issue its invoice, or skip it. Either way the period
+	 * leaves the profile's `heldPeriods`; the schedule (`nextRunDate`, `lastBillingPeriod`) stays
+	 * where the run left it.
+	 *
+	 * @param array<string,mixed> $profile       The RecurringInvoiceProfile.
+	 * @param string              $billingPeriod The held period key (Y-m).
+	 * @param bool                $issue         True to create the period's invoice, false to skip it.
+	 *
+	 * @return array<string,mixed> Result: ['invoice' => array|null, 'profile' => array, 'billingPeriod' => string].
+	 *
+	 * @throws RuntimeException When the period is not held on the profile.
+	 *
+	 * @spec openspec/changes/bounded-catch-up-holds-older-periods/proposal.md
+	 */
+	public function decideHeldPeriod(array $profile, string $billingPeriod, bool $issue): array {
+		$held = array_values((array)($profile['heldPeriods'] ?? []));
+		$rest = array_values(array_filter($held, static fn (array $entry): bool => ($entry['billingPeriod'] ?? '') !== $billingPeriod));
+		if (count($rest) === count($held)) {
+			throw new RuntimeException('Period ' . $billingPeriod . ' is not held on this profile');
+		}
+
+		$invoice = null;
+		if ($issue === true) {
+			$invoice = $this->issueHeldInvoice(profile: $profile, billingPeriod: $billingPeriod);
+		}
+
+		$profile['heldPeriods'] = $rest;
+		$saved = $this->saveObject(schema: 'RecurringInvoiceProfile', object: $profile);
+
+		return ['invoice' => $invoice, 'profile' => $saved, 'billingPeriod' => $billingPeriod];
+	}//end decideHeldPeriod()
+
+	/**
+	 * The invoice of a held period, or the live one when it already exists.
+	 *
+	 * @param array<string,mixed> $profile       The profile.
+	 * @param string              $billingPeriod The held period key (Y-m).
+	 *
+	 * @return array<string,mixed> The invoice.
+	 */
+	private function issueHeldInvoice(array $profile, string $billingPeriod): array {
+		$profileId = (string)($profile['id'] ?? $profile['uuid'] ?? '');
+		$generated = $this->findGeneratedInvoices(profileId: $profileId, billingPeriod: $billingPeriod);
+		$existing = self::liveInvoice(rows: $generated);
+		if ($existing !== null) {
+			return $existing;
+		}
+
+		$period = self::periodFor(profile: $profile, billingPeriod: $billingPeriod);
+		$period->sequence = (count($generated) + 1);
+		$invoice = $this->saveGeneratedInvoice(period: $period);
+		$this->sendIssued(profile: $profile, invoice: $invoice);
+
+		return $invoice;
+	}//end issueHeldInvoice()
+
+	/**
 	 * Mail an auto-issued invoice of a profile whose delivery channel is
 	 * email (sales-invoice-sending REQ-SIS-007). A draft is never sent, and a
 	 * failed send does not undo the invoice: the run reports it and the
