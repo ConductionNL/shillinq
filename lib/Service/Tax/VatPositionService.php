@@ -29,6 +29,7 @@ namespace OCA\Shillinq\Service\Tax;
 use DateTimeImmutable;
 use InvalidArgumentException;
 use OCA\Shillinq\Kernel\Contracts\VatPositionServiceInterface;
+use OCA\Shillinq\Kernel\Exception\VatPositionRefusedException;
 use OCA\Shillinq\Service\VATReturnService;
 
 /**
@@ -60,7 +61,7 @@ class VatPositionService implements VatPositionServiceInterface {
 	 * @return array<string,mixed> The period, its bounds, the boxes with their lines, the totals,
 	 *                             the amount payable (negative: refundable) and which of the two it is.
 	 *
-	 * @throws InvalidArgumentException When the period is not one of the three forms.
+	 * @throws VatPositionRefusedException When the period is not one of the three forms.
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-tax-vat-position-and-suppletie/tasks.md#task-1.1
 	 */
@@ -138,7 +139,7 @@ class VatPositionService implements VatPositionServiceInterface {
 	 *
 	 * @return array{0:string,1:string} Start and end, Y-m-d, both inclusive.
 	 *
-	 * @throws InvalidArgumentException When the period is not one of the three forms.
+	 * @throws VatPositionRefusedException When the period is not one of the three forms.
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-tax-vat-position-and-suppletie/tasks.md#task-1.1
 	 */
@@ -158,7 +159,7 @@ class VatPositionService implements VatPositionServiceInterface {
 			return [$match[1] . '-01-01', $match[1] . '-12-31'];
 		}
 
-		throw new InvalidArgumentException('The period must read YYYY-Qn, YYYY-MM or YYYY; got "' . $period . '".');
+		throw new VatPositionRefusedException(slug: 'vat-period-invalid', message: 'The period must read YYYY-Qn, YYYY-MM or YYYY.');
 	}//end periodBounds()
 
 	/**
