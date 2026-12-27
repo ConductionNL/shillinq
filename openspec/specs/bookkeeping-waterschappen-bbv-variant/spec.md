@@ -117,6 +117,8 @@ REQ-GL-001.
   journal MUST reference the heffing-posting via
   `sourceReference`.
 
+<!-- @e2e exclude no passing test: nothing in lib/ creates a journal entry from a `WaterschapHeffingPosting`, so the scenario describes behaviour the app does not have yet (spec drift). The schema exists in the register; the posting service and its test are open work -->
+
 ### REQ-WSB-005: The system SHALL apply the BBVW-specific EMU-saldo exclusion rules in the EMU computation
 
 The system SHALL satisfy this requirement: The system SHALL apply the BBVW-specific EMU-saldo exclusion rules in the EMU computation.
@@ -140,6 +142,8 @@ MUST match the 2026 BBVW handleiding.
 - **THEN** the excluded postings MUST NOT contribute to the
   computed saldo; **AND** an audit trail entry MUST record the
   exclusion rationale.
+
+<!-- @e2e exclude partly covered by tests/Unit/Guard/EmuCalculatorTest.php::testIncludedLineContributesAndExcludedLineIsOmitted (phpunit) — a ledger line marked as excluded adds nothing to the sector saldo while an included one does. Spec drift: the calculator reads the rule from the ledger line (`emuInclusionRule`: excluded, partial or included), not an `emuExclusionRule` on a `WaterschapHeffingPosting`, and no audit trail entry records the exclusion rationale -->
 
 ### REQ-WSB-006: Waterschappen sector view SHALL be reachable through a feature-flag-controlled manifest navigation entry
 
