@@ -242,7 +242,11 @@
                 },
                 "documents": {
                     "label": "Documenten",
-                    "provider": "invoiceDocuments"
+                    "provider": "invoiceDocuments",
+                    "year": {
+                        "dateField": "invoiceDate",
+                        "mimeType": "application/pdf"
+                    }
                 },
                 "defaultSort": {
                     "field": "invoiceDate",
@@ -1394,7 +1398,11 @@
                 },
                 "documents": {
                     "label": "Documenten",
-                    "provider": "invoiceDocuments"
+                    "provider": "invoiceDocuments",
+                    "year": {
+                        "dateField": "invoiceDate",
+                        "mimeType": "application/pdf"
+                    }
                 },
                 "defaultSort": {
                     "field": "invoiceDate",
@@ -1756,7 +1764,11 @@
                 },
                 "documents": {
                     "label": "Documenten",
-                    "provider": "invoiceDocuments"
+                    "provider": "invoiceDocuments",
+                    "year": {
+                        "dateField": "invoiceDate",
+                        "mimeType": "application/pdf"
+                    }
                 },
                 "defaultSort": {
                     "field": "invoiceDate",
