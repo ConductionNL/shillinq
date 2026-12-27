@@ -39,6 +39,7 @@ use OCA\Shillinq\Listener\DeepLinkRegistrationListener;
 use OCA\Shillinq\Listener\DeliveryDispatchListener;
 use OCA\Shillinq\Listener\ExtractionCompletedListener;
 use OCA\Shillinq\Listener\AccountDeductibleShareListener;
+use OCA\Shillinq\Listener\InvoiceVatRouteListener;
 use OCA\Shillinq\Listener\FeeScheduleValidationListener;
 use OCA\Shillinq\Listener\InvoiceLayoutContrastListener;
 use OCA\Shillinq\Listener\VatTariffStatutoryLockListener;
@@ -293,6 +294,19 @@ final class ListenerRegistrarTest extends TestCase {
 		self::assertContains([ObjectUpdatingEvent::class, VatTariffStatutoryLockListener::class], $this->listeners);
 
 	}//end testAccountDeductibleShareRuleIsRegisteredOnBothPreSaveEvents()
+
+	/**
+	 * Every sales invoice gets its VAT route on both pre-save events (REQ-OSS-014).
+	 *
+	 * @return void
+	 */
+	public function testInvoiceVatRouteIsRegisteredOnBothPreSaveEvents(): void {
+		(new ListenerRegistrar())->register($this->recordingContext());
+
+		self::assertContains([ObjectCreatingEvent::class, InvoiceVatRouteListener::class], $this->listeners);
+		self::assertContains([ObjectUpdatingEvent::class, InvoiceVatRouteListener::class], $this->listeners);
+
+	}//end testInvoiceVatRouteIsRegisteredOnBothPreSaveEvents()
 
 	/**
 	 * The invoice layout contrast rule runs on both pre-save events (REQ-SID-001).
