@@ -419,7 +419,7 @@ export default {
 }
 
 .afspraak-detail__error {
-	color: var(--color-error, #b00);
+	color: var(--color-error-text, #b00);
 }
 
 .afspraak-detail__retry {

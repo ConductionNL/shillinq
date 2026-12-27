@@ -24,7 +24,7 @@
 }
 
 .shillinq-leaf__error {
-	color: var(--color-error);
+	color: var(--color-error-text);
 }
 
 .shillinq-leaf__notice {

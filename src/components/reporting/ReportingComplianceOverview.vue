@@ -516,7 +516,7 @@ export default {
 }
 
 .reporting-overview__error {
-	color: var(--color-error);
+	color: var(--color-error-text);
 }
 
 .reporting-overview__group {
