@@ -14621,7 +14621,7 @@
             "description": "Per: aggregation that consumes active MatchingRule predicates and emits ReconciliationMatch candidates for each unmatched BankStatementLine. Evaluates rules in priority order (lower value first). Per ADR-031: no MatcherService.php: declared as aggregation metadata.",
             "source": "BankStatementLine",
             "filter": {
-              "matchState": "unmatched"
+              "status": "unmatched"
             },
             "joinSchema": "MatchingRule",
             "joinFilter": {
