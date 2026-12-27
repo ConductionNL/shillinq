@@ -7080,6 +7080,7 @@
         "The box of the Dutch VAT return this code reports in, for example 1a.": "The box of the Dutch VAT return this code reports in, for example 1a.",
         "The customer accounts for the VAT: the VAT is booked both as owed and as deductible, so it nets to zero on the entry.": "The customer accounts for the VAT: the VAT is booked both as owed and as deductible, so it nets to zero on the entry.",
         "The usual account code for the VAT ledger in a Dutch chart of accounts, to help link the VAT ledger. A hint only: ledgers are joined by identity, never by code.": "The usual account code for the VAT ledger in a Dutch chart of accounts, to help link the VAT ledger. A hint only: ledgers are joined by identity, never by code.",
+        "The account code of the VAT ledger in the shipped chart of accounts (output VAT 2110, input VAT 1230). Setup links a seeded sales code to the administration's VAT control account with this number, only when exactly one account carries it (design D7a). A hint only: ledgers are joined by identity, never by code.": "The account code of the VAT ledger in the shipped chart of accounts (output VAT 2110, input VAT 1230). Setup links a seeded sales code to the administration's VAT control account with this number, only when exactly one account carries it (design D7a). A hint only: ledgers are joined by identity, never by code.",
         "VAT ledger": "VAT ledger"
     },
     "plurals": "",
