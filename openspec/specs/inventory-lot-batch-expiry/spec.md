@@ -157,6 +157,7 @@ legitimate seam" and documented in `design.md` under
 "Declarative-vs-imperative decision".
 
 #### Scenario: Three lots with different expiry dates are returned in FEFO order
+@e2e exclude covered in part by tests/Unit/Sort/FefoSortTest.php::testSortsThreeLotsAscendingExpiryDate (phpunit): FefoSort puts the earliest expiry first; no test calls the lot list endpoint, whose order comes from the API query, not from FefoSort
 
 - **GIVEN** three lots exist for SKU `DV-KAT-SENIOR-2KG` with
   `expiryDate` values `2026-06-15`, `2027-01-15`, and `2027-09-01`
@@ -167,6 +168,7 @@ legitimate seam" and documented in `design.md` under
   `2026-06-15` first, then `2027-01-15`, then `2027-09-01`.
 
 #### Scenario: Lots without expiry date sort last
+@e2e exclude covered in part by tests/Unit/Sort/FefoSortTest.php::testNullExpiryDateSortsLast and ::testMissingExpiryDateKeyTreatedAsNull (phpunit): FefoSort puts a lot without expiry after the dated one; the lot list endpoint is not called
 
 - **GIVEN** two lots exist: one with `expiryDate: "2027-01-15"` and
   one with `expiryDate: null`
@@ -275,6 +277,7 @@ The patch is additive — existing `InventoryItem` objects remain valid
 without this field (treated as `false`).
 
 #### Scenario: Items with requiresLotTracking true cannot be received without a lot
+@e2e exclude covered in part by tests/Unit/Lifecycle/LotTrackingReceiptGuardTest.php::testRejectsTrackedSkuReceivedWithoutLot and ::testLotForDifferentSkuDoesNotSatisfyGuard (phpunit): the guard the register names on GoodsReceipt refuses a tracked product with no matching lot, with the message 'Lot number required'; saving a real GoodsReceipt through the register is not run
 
 - **GIVEN** `InventoryItem` `DV-KAT-SENIOR-2KG` has `requiresLotTracking: true`
 - **WHEN** a `GoodsReceipt` is created for that SKU without an associated
@@ -283,6 +286,7 @@ without this field (treated as `false`).
   tracked item" error.
 
 #### Scenario: Items with requiresLotTracking false can be received without a lot
+@e2e exclude covered in part by tests/Unit/Lifecycle/LotTrackingReceiptGuardTest.php::testAcceptsNonTrackedSkuReceivedWithoutLot and ::testMissingFieldDefaultsToFalse (phpunit): the guard accepts a product that does not track lots, or lacks the field; saving a real GoodsReceipt through the register is not run
 
 - **GIVEN** `InventoryItem` `VERPAKKINGSDOOS-MEDIUM` has `requiresLotTracking: false`
   (or the field is absent)
