@@ -36,12 +36,16 @@ anti-pattern list ("Home-grown audit trails") this is review-blocking.
 
 #### Scenario: Reviewer confirms no parallel audit storage
 
+@e2e exclude spec drift, pinned by tests/Unit/Scenario/BookkeepingRekenkamerAuditPackScenariosTest.php::testTheAppHasNoAuditMapperButShipsAuditServices (phpunit): there is no audit mapper under lib/Db, but lib/Service ships AuditExportService, AuditLedger and AuditPackageRun, so the `lib/Service/Audit*.php` half of the scenario does not hold as written
+
 - **GIVEN** the shillinq codebase
 - **WHEN** scanned for `lib/Db/` Mapper classes naming `audit_*`, `event_log_*`,
   `change_log_*` or `lib/Service/Audit*.php`
 - **THEN** no such classes or files SHALL exist.
 
 #### Scenario: Every financial register declares audit on
+
+@e2e exclude a server-side schema rule with no screen of its own; covered by tests/Unit/Scenario/BookkeepingRekenkamerAuditPackScenariosTest.php::testEveryFinancialSchemaDeclaresTheAuditTrailOn (phpunit: ten financial schemas declare `x-openregister-audit-trail` with `enabled: true`, the OR-canonical form)
 
 - **GIVEN** `lib/Settings/shillinq_register.json`
 - **WHEN** every register declared by T1 + T2 + T3 is inspected
