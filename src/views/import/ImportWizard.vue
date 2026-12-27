@@ -146,6 +146,9 @@
 							{{ t('shillinq', 'Target account') }}
 						</th>
 						<th scope="col">
+							{{ t('shillinq', 'Target ledger') }}
+						</th>
+						<th scope="col">
 							{{ t('shillinq', 'Confirmed') }}
 						</th>
 					</tr>
@@ -158,6 +161,22 @@
 						<td>{{ row.sourceCode }} {{ row.sourceName }}</td>
 						<td>
 							{{ row.targetAccount || t('shillinq', 'Not mapped') }}
+						</td>
+						<td>
+							<NcSelect
+								v-if="ledgerChoices(row).length > 0"
+								:modelValue="pickedLedger(row)"
+								:options="ledgerChoices(row)"
+								:inputLabel="
+									t('shillinq', 'Ledger for account {number}', {
+										number: row.targetAccount,
+									})
+								"
+								label="label"
+								:disabled="busy"
+								data-testid="import-mapping-ledger"
+								@update:modelValue="pickLedger(row, $event)" />
+							<span v-else>-</span>
 						</td>
 						<td>
 							{{
@@ -293,11 +312,14 @@ import {
 	createBatch,
 	formComplete,
 	loadBatch,
+	loadLedgerAccounts,
 	loadMappings,
 	openingTotals,
 	openMappings,
 	refusalMessage,
 	runTransition,
+	saveTargetLedger,
+	sharedLedgers,
 	SOURCE_SYSTEMS,
 	stepForBatch,
 	WIZARD_STEPS,
@@ -339,6 +361,7 @@ export default {
 			form: emptyForm(),
 			batch: null,
 			mappings: [],
+			ledgerAccounts: [],
 			busy: false,
 			error: '',
 		}
@@ -591,7 +614,65 @@ export default {
 			this.step = stepForBatch(this.batch)
 			if (this.step === 'mapping') {
 				this.mappings = await loadMappings(this.batch.id)
+				await this.readLedgerAccounts()
 			}
+		},
+
+		/**
+		 * Read the ledgers the target numbers may share; a failed read leaves the choice out.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/ledger-booking-types/tasks.md#task-8
+		 */
+		async readLedgerAccounts() {
+			try {
+				this.ledgerAccounts = await loadLedgerAccounts(
+					this.batch?.administrationId || this.form.administrationId,
+				)
+			} catch {
+				this.ledgerAccounts = []
+			}
+		},
+
+		/**
+		 * The ledgers to pick from when a mapping's target number is shared.
+		 *
+		 * @param {object} row The mapping row.
+		 * @return {Array<{id: string, label: string}>}
+		 * @spec openspec/changes/ledger-booking-types/tasks.md#task-8
+		 */
+		ledgerChoices(row) {
+			return sharedLedgers(this.ledgerAccounts, row?.targetAccount)
+		},
+
+		/**
+		 * The ledger a mapping already names.
+		 *
+		 * @param {object} row The mapping row.
+		 * @return {{id: string, label: string}|null}
+		 * @spec openspec/changes/ledger-booking-types/tasks.md#task-8
+		 */
+		pickedLedger(row) {
+			return (
+				this.ledgerChoices(row).find(
+					(choice) => choice.id === row.targetLedgerId,
+				) || null
+			)
+		},
+
+		/**
+		 * Store the ledger the bookkeeper picked on the mapping.
+		 *
+		 * @param {object} row The mapping row.
+		 * @param {{id: string}|null} choice The picked ledger.
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/ledger-booking-types/tasks.md#task-8
+		 */
+		async pickLedger(row, choice) {
+			await this.guarded(async () => {
+				await saveTargetLedger(row.id, choice?.id || null)
+				this.mappings = await loadMappings(this.batch.id)
+			})
 		},
 
 		/**
