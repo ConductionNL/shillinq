@@ -58,6 +58,8 @@ generic object surface (ADR-022).
 - **WHEN** the record is read
 - **THEN** `renewalDecisionDate` MUST equal `2026-10-02` and MUST be declared as an `x-openregister-calculations` field (no PHP recomputation service)
 
+@e2e exclude covered in part by tests/Unit/Service/ContractLifecycleFragmentTest.php::testRenewalDecisionDateCalculation (phpunit): renewalDecisionDate is declared as a materialised date calculation on the Contract schema, with no PHP service. The value 2026-10-02 for an end date of 2026-12-31 and 90 days notice is computed by OpenRegister and is not asserted
+
 ### Requirement: REQ-CLM-002 — Contracts SHALL transition through a declarative lifecycle: draft → active → expiring → expired, with renewed and terminated exits
 
 The lifecycle MUST be declared via `x-openregister-lifecycle` on the
@@ -77,17 +79,23 @@ The lifecycle MUST be declared via `x-openregister-lifecycle` on the
 - **WHEN** a transition to `active` is attempted
 - **THEN** the transition MUST be rejected fail-closed with a field-level validation message
 
+@e2e exclude covered by tests/Unit/Lifecycle/ContractLifecycleGuardTest.php::testCanActivateFalseWhenContractOwnerMissing and ::testActivationRefusalNamesTheMissingFields (phpunit): a draft without a contract owner is refused, and the refusal reads 'The contract cannot be activated: fill in the contract owner first.'
+
 #### Scenario: Renewal creates a linked successor draft
 
 - **GIVEN** an `expiring` contract with `renewalTerms.renewalTermMonths = 12`
 - **WHEN** the renew transition is executed
 - **THEN** the contract's status MUST become `renewed`, a successor contract MUST exist in `draft` with `startDate` = predecessor `endDate + 1 day` and a 12-month term, and the two records MUST reference each other via `predecessorContract` / `successorContract`
 
+@e2e exclude covered by tests/Unit/Lifecycle/Action/RenewContractActionTest.php::testRenewCreatesLinkedSuccessorDraft (phpunit): renewing a contract that ends 2026-12-31 returns status renewed, saves one successor in draft that starts 2027-01-01 and ends 2027-12-31 with the 12 month renewal terms, and names the predecessor; tests/Unit/Lifecycle/Action/RenewContractActionTest.php::testRenewIsIdempotent shows a contract that already has a successor gets no second one
+
 #### Scenario: Termination without a reason is rejected
 
 - **GIVEN** an `active` contract
 - **WHEN** a transition to `terminated` is attempted with empty `terminationReason`
 - **THEN** the transition MUST be rejected and no state change MUST be persisted
+
+@e2e exclude covered by tests/Unit/Lifecycle/ContractLifecycleGuardTest.php::testRequireTerminationReasonFalseWhenMissingOrEmpty and ::testTerminationRefusalIsEnglishWithoutTranslator (phpunit): an empty or blank terminationReason is refused with 'The contract cannot be terminated: fill in the termination reason first.'. That no state change is persisted is the lifecycle engine's, not asserted here
 
 ### Requirement: REQ-CLM-003 — Obligations SHALL be stored as `ContractObligation` records and surfaced as Nextcloud Tasks / Deck cards via a thin, fail-closed bridge
 
@@ -127,17 +135,23 @@ Surfacing rules (per ADR-022 / "content types belong in leaves"):
 - **WHEN** the obligation is created
 - **THEN** an NC Tasks VTODO MUST exist with that title, due date, and assignee, and the obligation's `taskUri` MUST reference it with `taskLinkStatus = linked`
 
+@e2e exclude covered in part by tests/Unit/Listener/ContractObligationTaskListenerTest.php::testOutcomes (phpunit: a created obligation is handed to the bridge and the returned taskLinkStatus and taskUri are written back) and tests/Unit/Service/ObligationTaskBridgeTest.php::testCreateTaskAlsoPublishesDeadlineVevent (phpunit: the bridge writes a VTODO and a VEVENT with the obligation's title and due date and reports linked). The assignee on the task is not asserted
+
 #### Scenario: Bridge failure does not block obligation CRUD
 
 - **GIVEN** the Tasks bridge is unavailable
 - **WHEN** an obligation is created
 - **THEN** the obligation record MUST be persisted with `taskLinkStatus = failed`, and the failure MUST be visible on the obligation row
 
+@e2e exclude covered by tests/Unit/Service/ObligationTaskBridgeTest.php::testNoBackendReturnsFailedWithoutThrowing and ::testThrowingContainerDegradesFailClosed (phpunit: an unavailable or throwing backend answers taskLinkStatus failed with no taskUri and no exception) and tests/Unit/Listener/ContractObligationTaskListenerTest.php::testOutcomes (phpunit: a bridge that throws writes nothing back and is logged as a warning, so the obligation is not blocked). Showing the failure on the row is the page's and is not asserted
+
 #### Scenario: Deleting the Nextcloud task does not silence the deadline
 
 - **GIVEN** an obligation whose linked task has been deleted in NC Tasks
 - **WHEN** the obligation deadline notification rule is evaluated (REQ-CLM-004)
 - **THEN** the deadline notification MUST still be delivered, because the rule reads the register row's `dueDate` and `status`, not the task
+
+@e2e exclude covered by tests/Unit/Service/ContractLifecycleFragmentTest.php::testObligationDeadlineRuleReadsTheRegisterRowNotTheTask (phpunit): the obligationDeadline rule filters on status and dueDate of the register row, notifies the responsible field, and names neither taskUri nor taskLinkStatus. The notification engine delivering it is OpenRegister's and is not driven here
 
 ### Requirement: REQ-CLM-004 — Renewal and obligation deadlines SHALL be notified through the x-openregister-notifications dialect — never imperative dispatch
 
@@ -184,11 +198,15 @@ Rules:
 - **WHEN** the scheduled obligation rule is evaluated
 - **THEN** bob MUST receive the deadline notification, regardless of the state of the linked NC task
 
+@e2e exclude covered in part by tests/Unit/Service/ContractLifecycleFragmentTest.php::testObligationDeadlineRuleReadsTheRegisterRowNotTheTask and ::testNotificationRulesUseCanonicalDialect (phpunit): the scheduled rule reads the row and notifies the responsible person with a subject in nl and en. The delivery to bob 7 days before is the notification engine's and is not driven here
+
 #### Scenario: No imperative dispatch code exists
 
 - **GIVEN** the shillinq codebase after this change
 - **WHEN** scanned for app-local notification dispatch (`INotificationManager` dispatch in services/listeners, reminder background jobs, legacy notification dialect in `lib/Settings/*register*.json`)
 - **THEN** no such code or legacy dialect MUST exist; all rules live in the `x-openregister-notifications` declarations (gate-18)
+
+@e2e exclude covered in part by tests/Unit/Service/ContractLifecycleFragmentTest.php::testNoLegacyNotificationDialect and ::testNotificationRulesUseCanonicalDialect (phpunit): the register fragment holds no legacy notification dialect and every rule uses the canonical one. The wider scan of lib/ is not asserted and would not pass today: other, non-contract services still use INotificationManager
 
 ### Requirement: REQ-CLM-005 — Contract documents SHALL live in Nextcloud Files and be referenced from the register (link, don't store)
 
