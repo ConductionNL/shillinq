@@ -495,6 +495,12 @@
             "default": "draft",
             "title": "Status"
           },
+          "orderId": {
+            "type": "string",
+            "description": "Identifier revenue recognition uses to join a line to its order.",
+            "example": "SO-2026-0001",
+            "title": "Order ID"
+          },
           "termStart": {
             "type": "string",
             "format": "date",
@@ -782,6 +788,18 @@
             "description": "Required for POINT_IN_TIME lines; the date the performance obligation is satisfied. Null for OVER_TIME lines.",
             "example": "2026-01-15",
             "title": "Recognition Date"
+          },
+          "orderId": {
+            "type": "string",
+            "description": "The orderId of the SalesOrder this line belongs to.",
+            "example": "SO-2026-0001",
+            "title": "Order ID"
+          },
+          "lineId": {
+            "type": "string",
+            "description": "Identifier of the line within its order, echoed in recognition results.",
+            "example": "SO-2026-0001-1",
+            "title": "Line ID"
           },
           "termStart": {
             "type": "string",
