@@ -67,7 +67,7 @@ without portaliq — REQ-SPC-000 is preserved).
 - **WHEN** `getAudiences()` is called on a constructed provider
 - **THEN** it returns exactly `['customer', 'supplier', 'accountant']`
 - **AND** `getAudience()` still returns `'customer'`, which is contained in that list
-- @e2e exclude backend-only contract method with no shillinq UI surface — covered by PHPUnit (tests/Unit/Portal/PortalContributionProviderTest.php)
+- @e2e exclude backend-only contract method with no shillinq UI surface — covered by PHPUnit (tests/Unit/Portal/PortalContributionProviderTest.php::testGetAudiencesReturnsCustomerSupplierAccountantParent)
 
 #### Scenario: Adding the audience does not change existing manifests
 @e2e exclude covered by tests/Unit/Portal/PortalContributionProviderTest.php::testExistingManifestsAreUnchanged (phpunit: the customer and supplier manifests keep their collections, order and scope claims)
@@ -230,8 +230,8 @@ app behaviour (ADR-046 amendment A1). It MUST NOT be registered in
 - GIVEN a PHP runtime where portaliq is not installed and no portaliq class is autoloadable
 - WHEN `new PortalContributionProvider()` is called
 - THEN the class instantiates without error
-- AND it declares no `implements` clause, no parent class, and no constructor
-- @e2e exclude backend-only contract class with no shillinq UI surface; the portal renders inside portaliq — covered by PHPUnit (tests/Unit/Portal/PortalContributionProviderTest.php)
+- AND it declares no `implements` clause, no parent class, and no required constructor dependency
+- @e2e exclude backend-only contract class with no shillinq UI surface; the portal renders inside portaliq — covered by PHPUnit (tests/Unit/Portal/PortalContributionProviderTest.php::testClassIsPlainAndDependencyFree)
 
 ### Requirement: Provider declares both v2 and v1 audience methods (REQ-SPC-002)
 
@@ -245,9 +245,9 @@ provider works against both registry generations.
 
 - GIVEN a constructed provider
 - WHEN `getAudiences()` and `getAudience()` are called
-- THEN `getAudiences()` returns exactly `['customer', 'supplier']`
+- THEN `getAudiences()` returns exactly `['customer', 'supplier', 'accountant', 'parent', 'employer', 'citizen', 'business', 'client']`
 - AND `getAudience()` returns `'customer'`, which is contained in `getAudiences()`
-- @e2e exclude backend-only contract methods with no shillinq UI surface — covered by PHPUnit (tests/Unit/Portal/PortalContributionProviderTest.php)
+- @e2e exclude backend-only contract methods with no shillinq UI surface — covered by PHPUnit (tests/Unit/Portal/PortalContributionProviderTest.php::testGetAudienceReturnsCustomer)
 
 ### Requirement: Customer subjects receive the verified read-only customer manifest (REQ-SPC-003)
 
@@ -311,10 +311,10 @@ filtering.
 
 #### Scenario: Non-matching subject receives null
 
-- GIVEN subject arrays with `audience` `'client'`, `''`, an unset audience, and an empty subject array
+- GIVEN subject arrays with `audience` `'resident'`, `''`, an unset audience, and an empty subject array
 - WHEN `getContribution($subject)` is called for each
 - THEN every call returns `null`
-- @e2e exclude backend-only filter logic with no shillinq UI surface — covered by PHPUnit (tests/Unit/Portal/PortalContributionProviderTest.php)
+- @e2e exclude backend-only filter logic with no shillinq UI surface — covered by PHPUnit (tests/Unit/Portal/PortalContributionProviderTest.php::testGetContributionReturnsNullForNonMatchingSubjects)
 
 ### Requirement: Every portal page names its menu group in Dutch
 The contribution MUST declare one page per listable collection for every audience, each with a `group`:
@@ -326,6 +326,8 @@ column and action label MUST be Dutch, and no two pages of one audience MAY shar
 - **GIVEN** a supplier signed in on the site
 - **WHEN** the site builds the menu
 - **THEN** "Inkooporders" and "Mijn facturen" MUST sit under "Opdrachten en facturen"
+
+@e2e exclude covered by tests/Unit/Portal/PortalContributionProviderTest.php::testASuppliersMenuListsOrdersAndInvoicesUnderItsGroup (phpunit); the menu itself is portaliq's
 
 #### Scenario: A parent declines a voluntary contribution
 - **GIVEN** a parent with a voluntary contribution invoice

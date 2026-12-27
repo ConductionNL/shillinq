@@ -139,6 +139,8 @@ class PortalContributionProviderTest extends TestCase {
 	 * The class is plain: no interfaces, no parent, no required constructor deps.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-provider-constructs-standalone
 	 */
 	public function testClassIsPlainAndDependencyFree(): void {
 		$reflection = new \ReflectionClass(PortalContributionProvider::class);
@@ -156,6 +158,8 @@ class PortalContributionProviderTest extends TestCase {
 	 * 'parent']; `parent` is how guardians sign in (REQ-SCON-010).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-getaudiences-includes-accountant
 	 */
 	public function testGetAudiencesReturnsCustomerSupplierAccountantParent(): void {
 		$this->assertSame(
@@ -213,6 +217,8 @@ class PortalContributionProviderTest extends TestCase {
 	 * getAudience() (v1 fallback) returns the primary audience, contained in v2.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-audience-methods-agree
 	 */
 	public function testGetAudienceReturnsCustomer(): void {
 		$this->assertSame('customer', $this->provider->getAudience());
@@ -244,6 +250,25 @@ class PortalContributionProviderTest extends TestCase {
 		$this->assertNull($this->provider->getContribution([]));
 
 	}//end testGetContributionReturnsNullForNonMatchingSubjects()
+
+	/**
+	 * A supplier's portal menu lists its purchase orders and its invoices under the supplier group.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-a-suppliers-menu
+	 */
+	public function testASuppliersMenuListsOrdersAndInvoicesUnderItsGroup(): void {
+		$manifest = $this->provider->getContribution(['audience' => 'supplier']);
+
+		$groups = [];
+		foreach ($manifest['pages'] as $page) {
+			$groups[$page['label']] = $page['group'];
+		}
+
+		$this->assertSame('Opdrachten en facturen', $groups['Inkooporders'] ?? null);
+		$this->assertSame('Opdrachten en facturen', $groups['Mijn facturen'] ?? null);
+	}//end testASuppliersMenuListsOrdersAndInvoicesUnderItsGroup()
 
 	/**
 	 * Every page of every audience names its menu group, and every label is Dutch.
