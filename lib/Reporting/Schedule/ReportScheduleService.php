@@ -284,10 +284,8 @@ class ReportScheduleService implements ReportScheduleServiceInterface {
 		$recipients = array_values(array_unique(array_map('strval', (array)$fields['recipients'])));
 		$refused    = $this->recipients->refused(ownerId: $ownerId, administrationId: $administrationId, recipients: $recipients);
 		if ($refused !== []) {
-			throw new ReportScheduleRefusedException(
-				slug: 'report-schedule-recipients-refused',
-				message: $this->l10n->t('These recipients cannot receive this report: %s', [implode(', ', $refused)])
-			);
+			$message = $this->l10n->t('These recipients cannot receive this report: %s', [implode(', ', $refused)]);
+			self::deny('report-schedule-recipients-refused', $message);
 		}
 
 		$folderPath = trim((string)$fields['folderPath']);
@@ -367,4 +365,19 @@ class ReportScheduleService implements ReportScheduleServiceInterface {
 		)->format(DATE_ATOM);
 
 	}//end nextRun()
+
+	/**
+	 * Refuse with a fixed slug and a sentence written for the caller.
+	 *
+	 * @param string $slug    The refusal's fixed slug.
+	 * @param string $message The sentence for the caller.
+	 *
+	 * @return never
+	 *
+	 * @throws ReportScheduleRefusedException Always.
+	 */
+	private static function deny(string $slug, string $message): never {
+		throw new ReportScheduleRefusedException(slug: $slug, message: $message);
+	}//end deny()
+
 }//end class

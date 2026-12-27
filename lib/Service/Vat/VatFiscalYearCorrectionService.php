@@ -101,10 +101,8 @@ class VatFiscalYearCorrectionService {
 
 		$administration = $this->findOne(schema: 'Administration', id: $administrationId);
 		if (($administration['nonCalendarFiscalYear'] ?? false) !== true) {
-			throw new VatSuppletieRefusedException(
-				slug: 'vat-fiscal-year-is-calendar-year',
-				message: 'The fiscal year of this administration is the calendar year; check its returns one by one.'
-			);
+			$message = 'The fiscal year of this administration is the calendar year; check its returns one by one.';
+			self::deny('vat-fiscal-year-is-calendar-year', $message);
 		}
 
 		$label   = self::label(start: $start, end: $end);
@@ -274,4 +272,19 @@ class VatFiscalYearCorrectionService {
 	private function register(): string {
 		return RegisterSlug::fromConfig(config: $this->appConfig);
 	}//end register()
+
+	/**
+	 * Refuse with a fixed slug and a sentence written for the caller.
+	 *
+	 * @param string $slug    The refusal's fixed slug.
+	 * @param string $message The sentence for the caller.
+	 *
+	 * @return never
+	 *
+	 * @throws VatSuppletieRefusedException Always.
+	 */
+	private static function deny(string $slug, string $message): never {
+		throw new VatSuppletieRefusedException(slug: $slug, message: $message);
+	}//end deny()
+
 }//end class

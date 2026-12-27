@@ -568,10 +568,7 @@ class InvoiceBatchService implements InvoiceBatchServiceInterface {
 		}
 
 		if (preg_match(self::ID_PATTERN, $batchId) !== 1) {
-			throw new InvoiceBatchRefusedException(
-				slug: 'invoice-batch-reference-invalid',
-				message: 'The batch reference holds letters, digits, dots, dashes and underscores only.'
-			);
+			self::deny('invoice-batch-reference-invalid', 'The batch reference holds letters, digits, dots, dashes and underscores only.');
 		}
 
 		return $batchId;

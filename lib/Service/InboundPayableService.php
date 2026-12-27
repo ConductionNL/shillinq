@@ -618,10 +618,7 @@ class InboundPayableService implements InboundPayableServiceInterface {
 	private function payableAccount(): string {
 		$account = trim($this->appConfig->getValueString('shillinq', self::CONFIG_PAYABLE_ACCOUNT, ''));
 		if ($account === '') {
-			throw new InboundPayableRefusedException(
-				slug: 'payout-payable-account-missing',
-				message: 'No payables account is set; add it to ' . self::CONFIG_PAYABLE_ACCOUNT . ' and try again.'
-			);
+			self::deny('payout-payable-account-missing', 'No payables account is set; add it to ' . self::CONFIG_PAYABLE_ACCOUNT . ' and try again.');
 		}
 
 		return $account;

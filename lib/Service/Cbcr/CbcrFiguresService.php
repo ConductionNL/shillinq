@@ -180,10 +180,8 @@ class CbcrFiguresService {
 
 		$administrationId = trim((string)($entity['administrationId'] ?? ''));
 		if ($administrationId === '') {
-			throw new CbcrFiguresRefusedException(
-				slug: 'cbcr-entity-keeps-no-books',
-				message: sprintf('%s keeps no books in Shillinq; enter or import its figures instead.', (string)($entity['entityName'] ?? $entityId))
-			);
+			$message = sprintf('%s keeps no books in Shillinq; enter or import its figures instead.', (string)($entity['entityName'] ?? $entityId));
+			self::deny('cbcr-entity-keeps-no-books', $message);
 		}
 
 		$upeId      = $this->upeOf(entity: $entity, entityId: $entityId);
@@ -399,10 +397,8 @@ class CbcrFiguresService {
 		$average = (float)($rates['average'] ?? 0);
 		$closing = (float)($rates['closing'] ?? 0);
 		if ($average <= 0.0 || $closing <= 0.0) {
-			throw new CbcrFiguresRefusedException(
-				slug: 'cbcr-exchange-rate-missing',
-				message: sprintf('Enter the average and closing %s to %s rate for the year on the scope assessment first.', $currency, $presentation)
-			);
+			$message = sprintf('Enter the average and closing %s to %s rate for the year on the scope assessment first.', $currency, $presentation);
+			self::deny('cbcr-exchange-rate-missing', $message);
 		}
 
 		return ['average' => $average, 'closing' => $closing];
@@ -720,4 +716,19 @@ class CbcrFiguresService {
 	private function register(): string {
 		return RegisterSlug::fromConfig(config: $this->appConfig);
 	}//end register()
+
+	/**
+	 * Refuse with a fixed slug and a sentence written for the caller.
+	 *
+	 * @param string $slug    The refusal's fixed slug.
+	 * @param string $message The sentence for the caller.
+	 *
+	 * @return never
+	 *
+	 * @throws CbcrFiguresRefusedException Always.
+	 */
+	private static function deny(string $slug, string $message): never {
+		throw new CbcrFiguresRefusedException(slug: $slug, message: $message);
+	}//end deny()
+
 }//end class

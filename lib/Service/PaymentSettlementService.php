@@ -179,10 +179,7 @@ final class PaymentSettlementService implements PaymentSettlementServiceInterfac
 		}
 
 		if ($actor === '') {
-			throw new PaymentSettlementRefusedException(
-				slug: 'settlement-actor-missing',
-				message: 'A settlement nobody is named for cannot be questioned later; the actor is required.'
-			);
+			self::deny('settlement-actor-missing', 'A settlement nobody is named for cannot be questioned later; the actor is required.');
 		}
 	}//end assertAmountAndActor()
 

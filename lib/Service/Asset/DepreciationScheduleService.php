@@ -282,10 +282,7 @@ class DepreciationScheduleService implements DepreciationScheduleServiceInterfac
 		$figures = $terms->figures;
 		$left = ($terms->months - $this->monthsBetween(fromMonth: substr($figures['acquired'], 0, 7), toMonth: $fromMonth));
 		if ($left < 1) {
-			throw new DepreciationRefusedException(
-				slug: 'depreciation-life-ended',
-				message: sprintf('A useful life of %d months has ended before %s.', $terms->months, $fromMonth)
-			);
+			self::deny('depreciation-life-ended', sprintf('A useful life of %d months has ended before %s.', $terms->months, $fromMonth));
 		}
 
 		$book = ($figures['costCents'] - $terms->accumulatedCents);
@@ -365,10 +362,8 @@ class DepreciationScheduleService implements DepreciationScheduleServiceInterfac
 	private function assertRoomFor(ScheduleTerms $terms, int $cents): void {
 		$room = ($terms->figures['costCents'] - $terms->figures['residualCents'] - $terms->accumulatedCents);
 		if ($cents > $room) {
-			throw new DepreciationRefusedException(
-				slug: 'depreciation-exceeds-remaining',
-				message: sprintf('Only %s is left to depreciate on this asset.', number_format(($room / 100), 2, '.', ''))
-			);
+			$message = sprintf('Only %s is left to depreciate on this asset.', number_format(($room / 100), 2, '.', ''));
+			self::deny('depreciation-exceeds-remaining', $message);
 		}
 
 	}//end assertRoomFor()
@@ -605,10 +600,8 @@ class DepreciationScheduleService implements DepreciationScheduleServiceInterfac
 	private function journalLines(array $entry): array {
 		$figures = $entry['figures'];
 		if ($figures['expenseAccount'] === '' || $figures['accumulatedAccount'] === '') {
-			throw new DepreciationRefusedException(
-				slug: 'depreciation-accounts-missing',
-				message: sprintf('Asset %s has no depreciation expense or accumulated depreciation account.', $figures['number'])
-			);
+			$message = sprintf('Asset %s has no depreciation expense or accumulated depreciation account.', $figures['number']);
+			self::deny('depreciation-accounts-missing', $message);
 		}
 
 		$amount = (round((float)$entry['line']['depreciationAmount'], 2));

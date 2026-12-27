@@ -236,10 +236,7 @@ class ObjectRequestRefundService implements ObjectRequestRefundServiceInterface 
 	private function refundAccount(): string {
 		$account = trim($this->appConfig->getValueString('shillinq', self::CONFIG_KEY, ''));
 		if ($account === '') {
-			throw new RefundRefusedException(
-				slug: 'refund-payable-account-missing',
-				message: 'No refunds payable account is set; add it to ' . self::CONFIG_KEY . ' and try again.'
-			);
+			self::deny('refund-payable-account-missing', 'No refunds payable account is set; add it to ' . self::CONFIG_KEY . ' and try again.');
 		}
 
 		return $account;

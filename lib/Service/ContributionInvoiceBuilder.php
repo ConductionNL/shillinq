@@ -148,10 +148,7 @@ final class ContributionInvoiceBuilder {
 	private static function requiredKind(array $payload): string {
 		$kind = (string)($payload['kind'] ?? '');
 		if (in_array($kind, self::KINDS, true) === false) {
-			throw new ContributionRefusedException(
-				slug: 'contribution-unknown-kind',
-				message: sprintf('Unknown kind "%s"; expected one of %s.', $kind, implode(', ', self::KINDS))
-			);
+			self::deny('contribution-unknown-kind', sprintf('Unknown kind "%s"; expected one of %s.', $kind, implode(', ', self::KINDS)));
 		}
 
 		return $kind;

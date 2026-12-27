@@ -146,10 +146,8 @@ class Pillar2SafeHarbourService {
 	public function test(string $upeId, int $fiscalYear): array {
 		$assessment = $this->first(schema: 'GroupScopeAssessment', filters: ['ultimateParentEntity' => $upeId, 'fiscalYear' => $fiscalYear]);
 		if ($assessment === null || ($assessment['pillar2InScope'] ?? false) !== true) {
-			throw new CbcrFiguresRefusedException(
-				slug: 'cbcr-pillar2-out-of-scope',
-				message: sprintf('The minimum tax does not apply to %d for this group; assess its scope first.', $fiscalYear)
-			);
+			$message = sprintf('The minimum tax does not apply to %d for this group; assess its scope first.', $fiscalYear);
+			self::deny('cbcr-pillar2-out-of-scope', $message);
 		}
 
 		$start = substr((string)($assessment['fiscalYearStart'] ?? sprintf('%04d-01-01', $fiscalYear)), 0, 10);
@@ -630,4 +628,19 @@ class Pillar2SafeHarbourService {
 	private function register(): string {
 		return RegisterSlug::fromConfig(config: $this->appConfig);
 	}//end register()
+
+	/**
+	 * Refuse with a fixed slug and a sentence written for the caller.
+	 *
+	 * @param string $slug    The refusal's fixed slug.
+	 * @param string $message The sentence for the caller.
+	 *
+	 * @return never
+	 *
+	 * @throws CbcrFiguresRefusedException Always.
+	 */
+	private static function deny(string $slug, string $message): never {
+		throw new CbcrFiguresRefusedException(slug: $slug, message: $message);
+	}//end deny()
+
 }//end class
