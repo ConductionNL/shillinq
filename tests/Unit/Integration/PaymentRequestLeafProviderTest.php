@@ -1060,6 +1060,7 @@ final class PaymentRequestLeafProviderTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-receivables-object-request-refund-and-credit/specs/object-payment-requests/spec.md (REQ-ORC-004)
+	 * @spec openspec/specs/object-payment-refunds-and-credit/spec.md#scenario-joriss-credit-pays-the-next-event
 	 */
 	public function testCreditCoveringTheWholeAmountSettlesAtOnce(): void {
 		$runs = [];
