@@ -225,7 +225,7 @@
         },
         "x-openregister-aggregations": {
           "totalsByReturn": {
-            "description": "Declarative shape of VATReturnService:deriveTotals. Sums VATLine.vatAmount grouped by type within the return; collected → totalVATCollected, paid → totalVATPaid, vatBalance = totalVATPaid − totalVATCollected. Reverse-charge lines contribute to totalVATPaid with the operator-liable sign convention.",
+            "description": "Declarative shape of VATReturnService:deriveTotals. Sums VATLine.vatAmount grouped by type within the return; collected → totalVATCollected, paid → totalVATPaid, vatBalance = totalVATPaid − totalVATCollected. Reverse-charge lines contribute to totalVATPaid with the operator-liable sign convention. BLOCKED (engine): OpenRegister's aggregation engine honours only a single-field groupBy ({field: <name>}) today. This declaration asks for more (a multi-field groupBy or an aggregate, buckets or return projection), so it is INERT engine-side and must not be read as a working capability. Tracked by openregister#432.",
             "filter": {},
             "groupBy": [
               "returnId",

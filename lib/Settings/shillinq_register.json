@@ -2,8 +2,8 @@
   "openapi": "3.0.0",
   "info": {
     "title": "Shillinq Register",
-    "description": "Shillinq register v0.7.8: BbvAccountMapping, BbvTaakveld, ConsolidationGroup, DepreciationSchedule, SBRDocumentType and BalanceSheet are defined in their register.d fragment only; the legacy copies here are gone. PREVIOUSLY: v0.7.7: BankReconciliation, IntercompanyRelation and IntercompanyTransaction keep one required list each (the fields every feature supplies; the rest stays with each feature's own guard). PREVIOUSLY: v0.7.6: BankAccount and TreasuryAccount are defined once, in their register.d fragments (BankAccount takes the legacy currency, balance, lifecycle and balanceByCurrency aggregation). PREVIOUSLY: v0.7.5: the budget-line programme and task field of the programmabegroting are the BudgetProgramma and BudgetTaakveld schemas, so they no longer share a name with the BBV reference Programma and Taakveld. PREVIOUSLY: v0.7.4: the nine bookings schemas Booking, BookingCancellationTemplate, BookingConfirmationTemplate, BookingReminderTemplate, Calendar, Resource, Service, WidgetAccessKey and DepositPayment each state their required fields in one fragment instead of two (the loader concatenates lists, so the effective set is unchanged). PREVIOUSLY: v0.7.3: the purchasing, inventory, bank, payment, ledger, budget, payroll, reporting, tax and compliance schemas carry an enforced `authorization` block as well. PREVIOUSLY: v0.7.2: schemas carry an enforced `authorization` block in place of the x-openregister-rbac key OpenRegister never read. PREVIOUSLY: v0.7.1: every schema imports on a fresh instance (payrollEmployee.bsn validates with the bsn format, ApprovalStep.status keeps its note as $comment) and the seed objects a fresh install skipped carry their required fields and name the objects they reference by uuid. PREVIOUSLY: v0.7.0: retires the scaffold `example` schema and renames the `Project` slug to `engagement`. Planninq owns `project` as a container for tasks and kanban columns; this one is a consultancy engagement with RJ 270 percentage-of-completion revenue recognition, which is a different entity wearing the same word. Slugs are global on a shared OpenRegister. The schema KEY stays `Project`, so the register.d fragments that extend it by key are unaffected. PREVIOUSLY: Register containing all schemas for the Shillinq application. V0.6.4: re-authored 31 Dutch schema-level titles (entity display names) to English so manifest-driven UI labels are English-authored; Dutch display is now carried via l10n/nl.json per ADR i18n rule. Previous v0.6.3. Re-authored 254 Dutch schema-property titles (and none renamed keys) to English so manifest-driven UI labels are English-authored; Dutch display is now carried via l10n/nl.json per ADR i18n rule. Previous v0.6.2. Register containing all schemas for the Shillinq application.",
-    "version": "0.7.8"
+    "description": "Shillinq register v0.7.9: every aggregation that asks for a multi-field groupBy or a projection says it is inert engine-side and blocked on openregister#432. PREVIOUSLY: v0.7.8: BbvAccountMapping, BbvTaakveld, ConsolidationGroup, DepreciationSchedule, SBRDocumentType and BalanceSheet are defined in their register.d fragment only; the legacy copies here are gone. PREVIOUSLY: v0.7.7: BankReconciliation, IntercompanyRelation and IntercompanyTransaction keep one required list each (the fields every feature supplies; the rest stays with each feature's own guard). PREVIOUSLY: v0.7.6: BankAccount and TreasuryAccount are defined once, in their register.d fragments (BankAccount takes the legacy currency, balance, lifecycle and balanceByCurrency aggregation). PREVIOUSLY: v0.7.5: the budget-line programme and task field of the programmabegroting are the BudgetProgramma and BudgetTaakveld schemas, so they no longer share a name with the BBV reference Programma and Taakveld. PREVIOUSLY: v0.7.4: the nine bookings schemas Booking, BookingCancellationTemplate, BookingConfirmationTemplate, BookingReminderTemplate, Calendar, Resource, Service, WidgetAccessKey and DepositPayment each state their required fields in one fragment instead of two (the loader concatenates lists, so the effective set is unchanged). PREVIOUSLY: v0.7.3: the purchasing, inventory, bank, payment, ledger, budget, payroll, reporting, tax and compliance schemas carry an enforced `authorization` block as well. PREVIOUSLY: v0.7.2: schemas carry an enforced `authorization` block in place of the x-openregister-rbac key OpenRegister never read. PREVIOUSLY: v0.7.1: every schema imports on a fresh instance (payrollEmployee.bsn validates with the bsn format, ApprovalStep.status keeps its note as $comment) and the seed objects a fresh install skipped carry their required fields and name the objects they reference by uuid. PREVIOUSLY: v0.7.0: retires the scaffold `example` schema and renames the `Project` slug to `engagement`. Planninq owns `project` as a container for tasks and kanban columns; this one is a consultancy engagement with RJ 270 percentage-of-completion revenue recognition, which is a different entity wearing the same word. Slugs are global on a shared OpenRegister. The schema KEY stays `Project`, so the register.d fragments that extend it by key are unaffected. PREVIOUSLY: Register containing all schemas for the Shillinq application. V0.6.4: re-authored 31 Dutch schema-level titles (entity display names) to English so manifest-driven UI labels are English-authored; Dutch display is now carried via l10n/nl.json per ADR i18n rule. Previous v0.6.3. Re-authored 254 Dutch schema-property titles (and none renamed keys) to English so manifest-driven UI labels are English-authored; Dutch display is now carried via l10n/nl.json per ADR i18n rule. Previous v0.6.2. Register containing all schemas for the Shillinq application.",
+    "version": "0.7.9"
   },
   "x-openregister": {
     "type": "application",
@@ -929,7 +929,7 @@
             ]
           },
           "segmentPnlByCostCenter": {
-            "description": "Segment P&L roll-up keyed by costCenterCode and fiscalYearId. Aggregates debit and credit amounts per cost center, rolling child cost centers up to their parent via the AnalyticalDimension(dimensionType=cost-center) self-relation +. Consumed by launchpad widgets via runtime GraphQL. Re-targeted from CostCenter to AnalyticalDimension (field name and stored values unchanged).",
+            "description": "Segment P&L roll-up keyed by costCenterCode and fiscalYearId. Aggregates debit and credit amounts per cost center, rolling child cost centers up to their parent via the AnalyticalDimension(dimensionType=cost-center) self-relation +. Consumed by launchpad widgets via runtime GraphQL. Re-targeted from CostCenter to AnalyticalDimension (field name and stored values unchanged). BLOCKED (engine): OpenRegister's aggregation engine honours only a single-field groupBy ({field: <name>}) today. This declaration asks for more (a multi-field groupBy or an aggregate, buckets or return projection), so it is INERT engine-side and must not be read as a working capability. Tracked by openregister#432.",
             "filter": {
               "eliminationFlag": false,
               "costCenterCode": {
@@ -971,7 +971,7 @@
             ]
           },
           "segmentPnlByKostenDrager": {
-            "description": "Segment P&L roll-up keyed by kostenDragerCode and fiscalYearId. Mirrors the cost-center aggregation for the cost-object dimension +. Re-targeted from the retired KostenDrager register to AnalyticalDimension(dimensionType=cost-object). Field name and stored values unchanged.",
+            "description": "Segment P&L roll-up keyed by kostenDragerCode and fiscalYearId. Mirrors the cost-center aggregation for the cost-object dimension +. Re-targeted from the retired KostenDrager register to AnalyticalDimension(dimensionType=cost-object). Field name and stored values unchanged. BLOCKED (engine): OpenRegister's aggregation engine honours only a single-field groupBy ({field: <name>}) today. This declaration asks for more (a multi-field groupBy or an aggregate, buckets or return projection), so it is INERT engine-side and must not be read as a working capability. Tracked by openregister#432.",
             "filter": {
               "eliminationFlag": false,
               "costCarrierCode": {
@@ -1013,7 +1013,7 @@
             ]
           },
           "segmentPnlByProject": {
-            "description": "Segment P&L roll-up keyed by projectCode and fiscalYearId. Used for project accounting and as the time-per-project projection target for WBSO pre-positioning +.",
+            "description": "Segment P&L roll-up keyed by projectCode and fiscalYearId. Used for project accounting and as the time-per-project projection target for WBSO pre-positioning +. BLOCKED (engine): OpenRegister's aggregation engine honours only a single-field groupBy ({field: <name>}) today. This declaration asks for more (a multi-field groupBy or an aggregate, buckets or return projection), so it is INERT engine-side and must not be read as a working capability. Tracked by openregister#432.",
             "filter": {
               "eliminationFlag": false,
               "projectCode": {
@@ -1055,7 +1055,7 @@
             ]
           },
           "iv3DetailByTaakveldCategorie": {
-            "description": "Iv3-detail roll-up grouping GLLine records by (periodId, taakveld, categorie) summing (debit - credit). Joins GLLine → Account → BbvAccountMapping for taakveld + iv3Categorie. Sum across all categorieën per taakveld MUST equal the base IV3 total for that taakveld (€0 tolerance). Quarterly cadence; docudesk template: iv3-detail-2026.csv; openconnector source: cbs-iv3-detail.",
+            "description": "Iv3-detail roll-up grouping GLLine records by (periodId, taakveld, categorie) summing (debit - credit). Joins GLLine → Account → BbvAccountMapping for taakveld + iv3Categorie. Sum across all categorieën per taakveld MUST equal the base IV3 total for that taakveld (€0 tolerance). Quarterly cadence; docudesk template: iv3-detail-2026.csv; openconnector source: cbs-iv3-detail. BLOCKED (engine): OpenRegister's aggregation engine honours only a single-field groupBy ({field: <name>}) today. This declaration asks for more (a multi-field groupBy or an aggregate, buckets or return projection), so it is INERT engine-side and must not be read as a working capability. Tracked by openregister#432.",
             "sourceSchema": "GLLine",
             "groupBy": [
               "periodId",
@@ -1089,7 +1089,7 @@
             }
           },
           "iv3OzbByCategorieHeffing": {
-            "description": "Iv3-OZB roll-up grouping OZB-postings by (periodId, ozbCategorie). Filters to GLLine records where ozbCategorie is set. Produces separate totals per ozbCategorie value. CSV output per CBS Iv3-OZB layout; openconnector source: cbs-iv3-ozb.",
+            "description": "Iv3-OZB roll-up grouping OZB-postings by (periodId, ozbCategorie). Filters to GLLine records where ozbCategorie is set. Produces separate totals per ozbCategorie value. CSV output per CBS Iv3-OZB layout; openconnector source: cbs-iv3-ozb. BLOCKED (engine): OpenRegister's aggregation engine honours only a single-field groupBy ({field: <name>}) today. This declaration asks for more (a multi-field groupBy or an aggregate, buckets or return projection), so it is INERT engine-side and must not be read as a working capability. Tracked by openregister#432.",
             "sourceSchema": "GLLine",
             "groupBy": [
               "periodId",
@@ -2126,7 +2126,7 @@
             "from": "GLLine"
           },
           "trialBalanceByAccount": {
-            "description": "Per-account trial balance listing: accountNumber, name, accountType, totalDebits, totalCredits for the fiscal period.",
+            "description": "Per-account trial balance listing: accountNumber, name, accountType, totalDebits, totalCredits for the fiscal period. BLOCKED (engine): OpenRegister's aggregation engine honours only a single-field groupBy ({field: <name>}) today. This declaration asks for more (a multi-field groupBy or an aggregate, buckets or return projection), so it is INERT engine-side and must not be read as a working capability. Tracked by openregister#432.",
             "join": {
               "from": "GLLine.accountNumber",
               "through": "Account",
@@ -4648,7 +4648,7 @@
         },
         "x-openregister-aggregations": {
           "incomeByCategory": {
-            "description": "Sum of grossAmount per taxCategory for a given administrationId and fiscalYear. Drives Tax Filing Prep dashboard table widget and TaxEstimate YTD calculation.",
+            "description": "Sum of grossAmount per taxCategory for a given administrationId and fiscalYear. Drives Tax Filing Prep dashboard table widget and TaxEstimate YTD calculation. BLOCKED (engine): OpenRegister's aggregation engine honours only a single-field groupBy ({field: <name>}) today. This declaration asks for more (a multi-field groupBy or an aggregate, buckets or return projection), so it is INERT engine-side and must not be read as a working capability. Tracked by openregister#432.",
             "groupBy": [
               "administrationId",
               "fiscalYear",
@@ -4881,7 +4881,7 @@
         },
         "x-openregister-aggregations": {
           "ytdByCategory": {
-            "description": "YTD income and expense totals per administrationId and fiscalYear through snapshotDate. Drives TaxEstimate materialized-view computation: YTD sums from TaxSummaryReport grouped by income vs expense categories, then projected to annual using months-elapsed formula.",
+            "description": "YTD income and expense totals per administrationId and fiscalYear through snapshotDate. Drives TaxEstimate materialized-view computation: YTD sums from TaxSummaryReport grouped by income vs expense categories, then projected to annual using months-elapsed formula. BLOCKED (engine): OpenRegister's aggregation engine honours only a single-field groupBy ({field: <name>}) today. This declaration asks for more (a multi-field groupBy or an aggregate, buckets or return projection), so it is INERT engine-side and must not be read as a working capability. Tracked by openregister#432.",
             "sourceSchema": "TaxSummaryReport",
             "filter": "administrationId = @self.administrationId AND fiscalYear = @self.fiscalYear AND snapshotDate <= @self.snapshotDate",
             "groupBy": [
@@ -4906,7 +4906,7 @@
             }
           },
           "currentEstimateByYear": {
-            "description": "Most recent current TaxEstimate per administrationId and fiscalYear. Surfaced as 'Estimated annual liability' KPI on Tax Filing Prep dashboard.",
+            "description": "Most recent current TaxEstimate per administrationId and fiscalYear. Surfaced as 'Estimated annual liability' KPI on Tax Filing Prep dashboard. BLOCKED (engine): OpenRegister's aggregation engine honours only a single-field groupBy ({field: <name>}) today. This declaration asks for more (a multi-field groupBy or an aggregate, buckets or return projection), so it is INERT engine-side and must not be read as a working capability. Tracked by openregister#432.",
             "filter": {
               "status": "current"
             },
@@ -5249,7 +5249,7 @@
         },
         "x-openregister-aggregations": {
           "segmentPnl": {
-            "description": "Segment P&L per project: debit/credit sums of non-eliminated GLLine amounts, grouped by projectCode + periodId + accountNumber. Returns EVERY project; narrow to one with the extraFilter query params (?projectCode=.), which is what the REST endpoint passes through. It does not correlate on @self: no caller supplies a parent row, and an unanswerable @self reference now raises rather than filtering on null. Shape is sufficient for the WBSO time-per-project join.",
+            "description": "Segment P&L per project: debit/credit sums of non-eliminated GLLine amounts, grouped by projectCode + periodId + accountNumber. Returns EVERY project; narrow to one with the extraFilter query params (?projectCode=.), which is what the REST endpoint passes through. It does not correlate on @self: no caller supplies a parent row, and an unanswerable @self reference now raises rather than filtering on null. Shape is sufficient for the WBSO time-per-project join. BLOCKED (engine): OpenRegister's aggregation engine honours only a single-field groupBy ({field: <name>}) today. This declaration asks for more (a multi-field groupBy or an aggregate, buckets or return projection), so it is INERT engine-side and must not be read as a working capability. Tracked by openregister#432.",
             "from": "GLLine",
             "where": {
               "eliminationFlag": false
@@ -6937,7 +6937,7 @@
         },
         "x-openregister-aggregations": {
           "historicalRatesByUser": {
-            "description": "Historical rate audit aggregation: rate records grouped by resolvedTier and resolvedRate for a given userId and date range. Used by Rate Audit Trail page.",
+            "description": "Historical rate audit aggregation: rate records grouped by resolvedTier and resolvedRate for a given userId and date range. Used by Rate Audit Trail page. BLOCKED (engine): OpenRegister's aggregation engine honours only a single-field groupBy ({field: <name>}) today. This declaration asks for more (a multi-field groupBy or an aggregate, buckets or return projection), so it is INERT engine-side and must not be read as a working capability. Tracked by openregister#432.",
             "parameters": {
               "userId": {
                 "type": "string"
@@ -9556,7 +9556,7 @@
         },
         "x-openregister-aggregations": {
           "expenseReportByCategoryAndCostCentre": {
-            "description": "Expense report grouping ExpenseClaimEntry by expense category and cost centre for management reporting and tax audit. Excludes voided and disputed claims.",
+            "description": "Expense report grouping ExpenseClaimEntry by expense category and cost centre for management reporting and tax audit. Excludes voided and disputed claims. BLOCKED (engine): OpenRegister's aggregation engine honours only a single-field groupBy ({field: <name>}) today. This declaration asks for more (a multi-field groupBy or an aggregate, buckets or return projection), so it is INERT engine-side and must not be read as a working capability. Tracked by openregister#432.",
             "source": "Receipt",
             "joinOn": "claimId",
             "filter": {
@@ -10083,7 +10083,7 @@
         },
         "x-openregister-aggregations": {
           "lowStockTrigger": {
-            "description": "Evaluates whether the linked InventoryStock quantity has fallen to or below the reorderPoint. Fires on every InventoryStock quantity change. When true, triggers the low-stock alert lifecycle action.",
+            "description": "Evaluates whether the linked InventoryStock quantity has fallen to or below the reorderPoint. Fires on every InventoryStock quantity change. When true, triggers the low-stock alert lifecycle action. BLOCKED (engine): OpenRegister's aggregation engine honours only a single-field groupBy ({field: <name>}) today. This declaration asks for more (a multi-field groupBy or an aggregate, buckets or return projection), so it is INERT engine-side and must not be read as a working capability. Tracked by openregister#432.",
             "type": "condition",
             "source": "InventoryStock",
             "filter": {
@@ -10520,7 +10520,7 @@
             }
           },
           "crisisDetection": {
-            "description": "Detects weeks 1-4 with predicted negative saldo. Triggers crisis-mode activation.",
+            "description": "Detects weeks 1-4 with predicted negative saldo. Triggers crisis-mode activation. BLOCKED (engine): OpenRegister's aggregation engine honours only a single-field groupBy ({field: <name>}) today. This declaration asks for more (a multi-field groupBy or an aggregate, buckets or return projection), so it is INERT engine-side and must not be read as a working capability. Tracked by openregister#432.",
             "type": "condition",
             "source": "CashflowWeek",
             "filter": "CashflowWeek.horizonId = {horizonId} AND CashflowWeek.eindSaldo < 0 AND CashflowWeek.weeknummer <= ({horizonStart} + 28 days)",
@@ -11975,7 +11975,7 @@
           },
           "latestRatePerPair": {
             "field": "date",
-            "description": "Most recent rate date per (transactionCurrency, baseCurrency) pair.",
+            "description": "Most recent rate date per (transactionCurrency, baseCurrency) pair. BLOCKED (engine): OpenRegister's aggregation engine honours only a single-field groupBy ({field: <name>}) today. This declaration asks for more (a multi-field groupBy or an aggregate, buckets or return projection), so it is INERT engine-side and must not be read as a working capability. Tracked by openregister#432.",
             "groupBy": [
               "transactionCurrency",
               "baseCurrency"
@@ -13263,7 +13263,7 @@
         },
         "x-openregister-aggregations": {
           "byAdministrationAndPeriod": {
-            "description": "Per-administration per-period compliance summary. GROUP BY (administrationId, reportPeriod) with compliance score averages and account counts.",
+            "description": "Per-administration per-period compliance summary. GROUP BY (administrationId, reportPeriod) with compliance score averages and account counts. BLOCKED (engine): OpenRegister's aggregation engine honours only a single-field groupBy ({field: <name>}) today. This declaration asks for more (a multi-field groupBy or an aggregate, buckets or return projection), so it is INERT engine-side and must not be read as a working capability. Tracked by openregister#432.",
             "groupBy": [
               "administrationId",
               "reportPeriod"
@@ -15274,7 +15274,7 @@
             }
           },
           "electionsPerAdministrationYear": {
-            "description": "Count of elections per (administrationId, fiscalYear). MUST equal exactly 1 per pair: enforces the mutual-exclusion invariant and Task 10.",
+            "description": "Count of elections per (administrationId, fiscalYear). MUST equal exactly 1 per pair: enforces the mutual-exclusion invariant and Task 10. BLOCKED (engine): OpenRegister's aggregation engine honours only a single-field groupBy ({field: <name>}) today. This declaration asks for more (a multi-field groupBy or an aggregate, buckets or return projection), so it is INERT engine-side and must not be read as a working capability. Tracked by openregister#432.",
             "groupBy": [
               "administrationId",
               "fiscalYear"
@@ -15837,7 +15837,7 @@
         },
         "x-openregister-aggregations": {
           "lines": {
-            "description": "Aggregates AR sub-ledger (T2 Invoice) rows filtered to EU customers (vatNumber not starting NL) in the period, grouping by vatNumber. Per.",
+            "description": "Aggregates AR sub-ledger (T2 Invoice) rows filtered to EU customers (vatNumber not starting NL) in the period, grouping by vatNumber. Per. BLOCKED (engine): OpenRegister's aggregation engine honours only a single-field groupBy ({field: <name>}) today. This declaration asks for more (a multi-field groupBy or an aggregate, buckets or return projection), so it is INERT engine-side and must not be read as a working capability. Tracked by openregister#432.",
             "operation": "sum",
             "sourceSchema": "APTransaction",
             "sourceRegister": "shillinq",
@@ -19067,7 +19067,7 @@
       "x-openregister-aggregations": {
         "apAging": {
           "label": "AP Aging",
-          "description": "Groups open AP invoices by vendor and aging bucket. Excludes paid and voided invoices.",
+          "description": "Groups open AP invoices by vendor and aging bucket. Excludes paid and voided invoices. BLOCKED (engine): OpenRegister's aggregation engine honours only a single-field groupBy ({field: <name>}) today. This declaration asks for more (a multi-field groupBy or an aggregate, buckets or return projection), so it is INERT engine-side and must not be read as a working capability. Tracked by openregister#432.",
           "register": "shillinq",
           "schema": "APInvoice",
           "filter": {
@@ -19277,7 +19277,7 @@
       },
       "x-openregister-aggregations": {
         "vatByPeriod": {
-          "description": "Declarative aggregation: VAT totals broken down by rate for a given (administrationId, settlementPeriod) tuple, restricted to lifecycleEvent=issued so reversed records do not double-count. Powers the VATByPeriod manifest entry.",
+          "description": "Declarative aggregation: VAT totals broken down by rate for a given (administrationId, settlementPeriod) tuple, restricted to lifecycleEvent=issued so reversed records do not double-count. Powers the VATByPeriod manifest entry. BLOCKED (engine): OpenRegister's aggregation engine honours only a single-field groupBy ({field: <name>}) today. This declaration asks for more (a multi-field groupBy or an aggregate, buckets or return projection), so it is INERT engine-side and must not be read as a working capability. Tracked by openregister#432.",
           "groupBy": [
             "administrationId",
             "settlementPeriod"
@@ -20808,7 +20808,7 @@
       },
       "x-openregister-aggregations": {
         "sisaBijlagePerRegelingPerYear": {
-          "description": "Annual SiSa-bijlage aggregation grouping SisaRegelingIndicator records by (regelingCode, controleprotocol) for the closed fiscal year. Missing verplicht: true indicatoren declared in the controleprotocol seed surface as warnings in the audit preview.",
+          "description": "Annual SiSa-bijlage aggregation grouping SisaRegelingIndicator records by (regelingCode, controleprotocol) for the closed fiscal year. Missing verplicht: true indicatoren declared in the controleprotocol seed surface as warnings in the audit preview. BLOCKED (engine): OpenRegister's aggregation engine honours only a single-field groupBy ({field: <name>}) today. This declaration asks for more (a multi-field groupBy or an aggregate, buckets or return projection), so it is INERT engine-side and must not be read as a working capability. Tracked by openregister#432.",
           "groupBy": [
             "schemeCode",
             "controleprotocol",
@@ -21098,7 +21098,7 @@
       },
       "x-openregister-aggregations": {
         "mededeling": {
-          "description": "Sommeert goedgekeurde S&O-uren per kwartaal per project voor de RvO-mededeling. Alleen urenstaten met state ≠ draft worden meegeteld.",
+          "description": "Sommeert goedgekeurde S&O-uren per kwartaal per project voor de RvO-mededeling. Alleen urenstaten met state ≠ draft worden meegeteld. BLOCKED (engine): OpenRegister's aggregation engine honours only a single-field groupBy ({field: <name>}) today. This declaration asks for more (a multi-field groupBy or an aggregate, buckets or return projection), so it is INERT engine-side and must not be read as a working capability. Tracked by openregister#432.",
           "groupBy": [
             "soProjectId",
             "quarter"
@@ -21125,7 +21125,7 @@
           }
         },
         "jaarrapport": {
-          "description": "Sommeert alle vier kwartaalmededelingen per jaar per project voor het RvO-jaarrapport. De som van jaarrapport.totaalUren MOET gelijk zijn aan de som van de vier kwartaalmededelingen.",
+          "description": "Sommeert alle vier kwartaalmededelingen per jaar per project voor het RvO-jaarrapport. De som van jaarrapport.totaalUren MOET gelijk zijn aan de som van de vier kwartaalmededelingen. BLOCKED (engine): OpenRegister's aggregation engine honours only a single-field groupBy ({field: <name>}) today. This declaration asks for more (a multi-field groupBy or an aggregate, buckets or return projection), so it is INERT engine-side and must not be read as a working capability. Tracked by openregister#432.",
           "groupBy": [
             "soProjectId",
             "year"

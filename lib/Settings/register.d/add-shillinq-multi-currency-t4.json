@@ -33,7 +33,7 @@
         },
         "x-openregister-aggregations": {
           "newestRateByPair": {
-            "description": "Group FxRate records by currency pair and take the newest `date`. Powers the newest-rate line on the FX rates page (banking-fx-at-booking REQ-BFX-004).",
+            "description": "Group FxRate records by currency pair and take the newest `date`. Powers the newest-rate line on the FX rates page (banking-fx-at-booking REQ-BFX-004). BLOCKED (engine): OpenRegister's aggregation engine honours only a single-field groupBy ({field: <name>}) today. This declaration asks for more (a multi-field groupBy or an aggregate, buckets or return projection), so it is INERT engine-side and must not be read as a working capability. Tracked by openregister#432.",
             "groupBy": [
               "transactionCurrency",
               "baseCurrency"
