@@ -27,8 +27,8 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Controller;
 
 use Closure;
-use InvalidArgumentException;
 use OCA\Shillinq\Kernel\AppIdentity;
+use OCA\Shillinq\Kernel\Exception\StatementRefusedException;
 use OCA\Shillinq\Reporting\CashFlowCalculator;
 use OCA\Shillinq\Reporting\ProfitLossComparison;
 use OCA\Shillinq\Reporting\StatementCalculator;
@@ -211,8 +211,9 @@ class FinancialStatementController extends Controller {
 
 		try {
 			return new JSONResponse($compute($administrationId));
-		} catch (InvalidArgumentException $e) {
-			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
+		} catch (StatementRefusedException $refusal) {
+			// Only the service's own refusals, worded for the caller, reach the response (REQ-003).
+			return new JSONResponse(['message' => $refusal->getMessage(), 'error' => $refusal->slug], Http::STATUS_BAD_REQUEST);
 		} catch (Throwable $e) {
 			$this->logger->error('FinancialStatementController: statement failed', ['exception' => $e->getMessage()]);
 			return new JSONResponse(['error' => 'Statement unavailable'], Http::STATUS_INTERNAL_SERVER_ERROR);

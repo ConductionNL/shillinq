@@ -71,6 +71,6 @@ final class PointOfSalePaymentControllerTest extends TestCase {
 			->takePayment(id: 'inv-1');
 
 		$this->assertSame(409, $response->getStatus());
-		$this->assertSame(['error' => 'No device.'], $response->getData());
+		$this->assertSame(['message' => 'No device.', 'error' => 'financial-document-action-refused'], $response->getData());
 	}//end testARefusalAnswersItsStatus()
 }//end class

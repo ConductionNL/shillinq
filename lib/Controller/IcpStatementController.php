@@ -52,6 +52,16 @@ use Psr\Log\LoggerInterface;
 class IcpStatementController extends Controller {
 
 	/**
+	 * The sentences of the fixed answers, by slug.
+	 *
+	 * @var array<string, string>
+	 */
+	private const FIXED_ANSWERS = [
+		'icp-statement-invalid' => 'The period or the administration is not valid.',
+		'icp-statement-not-prepared' => 'No ICP statement has been prepared for this period.',
+	];
+
+	/**
 	 * Identifier validation pattern (short slugs only).
 	 *
 	 * @var string
@@ -103,8 +113,9 @@ class IcpStatementController extends Controller {
 			);
 		} catch (IcpStatementFiledException $e) {
 			return new JSONResponse(['error' => 'statement-filed', 'message' => $e->getMessage()], Http::STATUS_CONFLICT);
-		} catch (InvalidArgumentException $e) {
-			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
+		} catch (InvalidArgumentException) {
+			// A fixed answer: the exception text is not written for the caller (REQ-003).
+			return self::fixedAnswer(slug: 'icp-statement-invalid', status: Http::STATUS_BAD_REQUEST);
 		} catch (JurisdictionRefusedException $e) {
 			return self::jurisdictionRefusal(failure: $e);
 		} catch (\Throwable $e) {
@@ -130,8 +141,8 @@ class IcpStatementController extends Controller {
 
 		try {
 			$xml = $this->filer->instanceXml(administrationId: $scope['administrationId'], period: $scope['period']);
-		} catch (DomainException $e) {
-			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_NOT_FOUND);
+		} catch (DomainException) {
+			return self::fixedAnswer(slug: 'icp-statement-not-prepared', status: Http::STATUS_NOT_FOUND);
 		} catch (\Throwable $e) {
 			return $this->failure(action: 'compose the ICP instance', failure: $e, scope: $scope);
 		}
@@ -212,6 +223,18 @@ class IcpStatementController extends Controller {
 
 		return ['period' => $period, 'administrationId' => $administrationId];
 	}//end scope()
+
+	/**
+	 * A fixed answer: a sentence of this controller's own and its slug, never the exception's text (REQ-003).
+	 *
+	 * @param string $slug   The slug, a key of FIXED_ANSWERS.
+	 * @param int    $status The HTTP status.
+	 *
+	 * @return JSONResponse The fixed answer.
+	 */
+	private static function fixedAnswer(string $slug, int $status): JSONResponse {
+		return new JSONResponse(['message' => self::FIXED_ANSWERS[$slug], 'error' => $slug], $status);
+	}//end fixedAnswer()
 
 	/**
 	 * A 422 for an administration not kept under Dutch rules.
