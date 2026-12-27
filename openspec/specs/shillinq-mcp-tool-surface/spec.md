@@ -82,6 +82,8 @@ rationale in `design.md`.
 - **WHEN** the MCP tool list is enumerated
 - **THEN** no `shillinq.{that-schema}.{verb}` tool exists
 
+@e2e exclude covered by tests/Unit/Mcp/McpDerivedReadSurfaceFragmentTest.php::testLedgerCannotBeDeletedFromAndOffSchemasStayOff (phpunit)
+
 ### Requirement: REQ-MCP-003 — Write tools MUST be exposed only under hermiq's default-deny scope×reach grant model; BSN- and credential-bearing schemas stay excluded outright
 
 The blanket refusal of write verbs is lifted **only because** the two platform
@@ -141,6 +143,8 @@ each tool's declared `scope` (`read`/`create`/`update`/`delete`) and `reach`
 - **WHEN** the MCP tool list is enumerated
 - **THEN** no `shillinq.*` tool with `scope: delete` targets `GLTransaction`
 - **AND** no BSN- or credential-bearing schema is reachable through any tool
+
+@e2e exclude covered by tests/Unit/Mcp/McpDerivedReadSurfaceFragmentTest.php::testLedgerCannotBeDeletedFromAndOffSchemasStayOff, ::testEveryDeclaredToolIsReadOnly for the derived tools, and tests/Unit/Mcp/ShillinqToolProviderTest.php::testNoToolIsCrudShapedOrDeletesTheLedger for the hand-written ones (phpunit); the no-BSN clause is not asserted
 
 ### Requirement: REQ-MCP-004 — The provider SHALL cover every user action, one tool per action, reads separated from writes
 
