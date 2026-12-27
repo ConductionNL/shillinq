@@ -9,6 +9,8 @@
 # the PDF/A-3b profile. A file fails when veraPDF finds it not compliant; the
 # broken rules are printed as clause-test (6.8-3 is a missing AFRelationship).
 #
+# JAVA may name the java binary to use (veraPDF 1.26 is run on Java 21 in CI).
+#
 # Usage: scripts/einvoice/check-pdfa3.sh [--expect-fail] <file.pdf>...
 #   --expect-fail  every file must FAIL (for the negative fixtures).
 #
@@ -46,7 +48,13 @@ done < "$MANIFEST"
 
 status=0
 for file in "$@"; do
-	report="$(java -cp "$TOOLS/*" org.verapdf.apps.GreenfieldCliWrapper --flavour 3b --format xml "$file" 2>/dev/null || true)"
+	errors="$(mktemp)"
+	report="$("${JAVA:-java}" -cp "$TOOLS/*" org.verapdf.apps.GreenfieldCliWrapper --flavour 3b --format xml "$file" 2>"$errors" || true)"
+	if [ -z "$report" ]; then
+		echo "veraPDF wrote no report for $file:" >&2
+		tail -20 "$errors" >&2
+	fi
+	rm -f "$errors"
 	rules="$(printf '%s' "$report" | grep -o 'clause="[^"]*" testNumber="[^"]*" status="failed"' \
 		| sed -E 's/clause="([^"]*)" testNumber="([^"]*)".*/\1-\2/' | sort -u | tr '\n' ' ' || true)"
 	if printf '%s' "$report" | grep -q 'isCompliant="true"'; then

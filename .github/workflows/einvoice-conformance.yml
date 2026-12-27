@@ -47,7 +47,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # veraPDF's jars come from Maven Central, each checked against scripts/einvoice/verapdf-1.26.2.sha256.
+      # It runs on the runner's preinstalled Java 21 rather than the default java on PATH.
       - name: Valid fixtures pass
-        run: scripts/einvoice/check-pdfa3.sh tests/fixtures/einvoice/pdf/valid-*.pdf
+        run: JAVA="${JAVA_HOME_21_X64}/bin/java" scripts/einvoice/check-pdfa3.sh tests/fixtures/einvoice/pdf/valid-*.pdf
       - name: Invalid fixtures fail and name their rule
-        run: scripts/einvoice/check-pdfa3.sh --expect-fail tests/fixtures/einvoice/pdf/invalid-*.pdf
+        run: JAVA="${JAVA_HOME_21_X64}/bin/java" scripts/einvoice/check-pdfa3.sh --expect-fail tests/fixtures/einvoice/pdf/invalid-*.pdf
