@@ -14,7 +14,7 @@
         "logs": [],
         "calls": [
             "register:shillinq",
-            "schema:Taakveld",
+            "schema:BudgetTaakveld",
             {
                 "findAll": {
                     "filters": {
@@ -48,7 +48,7 @@
         "logs": [],
         "calls": [
             "register:shillinq",
-            "schema:Taakveld",
+            "schema:BudgetTaakveld",
             {
                 "findAll": {
                     "filters": {
@@ -82,7 +82,7 @@
         "logs": [],
         "calls": [
             "register:shillinq",
-            "schema:Taakveld",
+            "schema:BudgetTaakveld",
             {
                 "findAll": {
                     "filters": {
@@ -116,7 +116,7 @@
         "logs": [],
         "calls": [
             "register:shillinq",
-            "schema:Taakveld",
+            "schema:BudgetTaakveld",
             {
                 "findAll": {
                     "filters": {
@@ -160,7 +160,7 @@
         ],
         "calls": [
             "register:shillinq",
-            "schema:Taakveld",
+            "schema:BudgetTaakveld",
             {
                 "findAll": {
                     "filters": {

@@ -5235,6 +5235,60 @@
       {
         "@self": {
           "register": "shillinq",
+          "schema": "BudgetProgramma",
+          "slug": "budgetprogramma-voorbeeld-name-1-1"
+        },
+        "budgetId": "Voorbeeld Budgetid 1",
+        "number": "Voorbeeld Number 1",
+        "name": "Voorbeeld Name 1",
+        "revenueTotal": 1.0,
+        "expensesTotal": 1.0,
+        "balanceBeforeMovements": 1.0,
+        "balanceAfterMovements": 1.0,
+        "administrationId": "Voorbeeld Administrationid 1",
+        "portfolioHolder": "Voorbeeld Portfolioholder 1",
+        "doelstellingen": "Voorbeeld Doelstellingen 1",
+        "movementsReserves": 0
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "BudgetProgramma",
+          "slug": "budgetprogramma-voorbeeld-name-2-2"
+        },
+        "budgetId": "Voorbeeld Budgetid 2",
+        "number": "Voorbeeld Number 2",
+        "name": "Voorbeeld Name 2",
+        "revenueTotal": 2.0,
+        "expensesTotal": 2.0,
+        "balanceBeforeMovements": 2.0,
+        "balanceAfterMovements": 2.0,
+        "administrationId": "Voorbeeld Administrationid 2",
+        "portfolioHolder": "Voorbeeld Portfolioholder 2",
+        "doelstellingen": "Voorbeeld Doelstellingen 2",
+        "movementsReserves": 0
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "BudgetProgramma",
+          "slug": "budgetprogramma-voorbeeld-name-3-3"
+        },
+        "budgetId": "Voorbeeld Budgetid 3",
+        "number": "Voorbeeld Number 3",
+        "name": "Voorbeeld Name 3",
+        "revenueTotal": 3.0,
+        "expensesTotal": 3.0,
+        "balanceBeforeMovements": 3.0,
+        "balanceAfterMovements": 3.0,
+        "administrationId": "Voorbeeld Administrationid 3",
+        "portfolioHolder": "Voorbeeld Portfolioholder 3",
+        "doelstellingen": "Voorbeeld Doelstellingen 3",
+        "movementsReserves": 0
+      },
+      {
+        "@self": {
+          "register": "shillinq",
           "schema": "BudgetScenario",
           "slug": "budgetscenario-voorbeeld-name-1-1"
         },
@@ -5312,6 +5366,48 @@
         "newStandardAmount": 3.0,
         "targetLedgerGroupId": "00000000-0000-4000-8000-000000000002",
         "amountDeltaCents": 3
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "BudgetTaakveld",
+          "slug": "budgettaakveld-budgettaakveld-1-1"
+        },
+        "budgetId": "Voorbeeld Budgetid 1",
+        "programmeId": "Voorbeeld Programmeid 1",
+        "taskFieldCode": "Voorbeeld Taskfieldcode 1",
+        "taskFieldName": "Voorbeeld Taskfieldname 1",
+        "revenue": 0.0,
+        "expenses": 0.0,
+        "administrationId": "Voorbeeld Administrationid 1"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "BudgetTaakveld",
+          "slug": "budgettaakveld-budgettaakveld-2-2"
+        },
+        "budgetId": "Voorbeeld Budgetid 2",
+        "programmeId": "Voorbeeld Programmeid 2",
+        "taskFieldCode": "Voorbeeld Taskfieldcode 2",
+        "taskFieldName": "Voorbeeld Taskfieldname 2",
+        "revenue": 1.0,
+        "expenses": 1.0,
+        "administrationId": "Voorbeeld Administrationid 2"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "BudgetTaakveld",
+          "slug": "budgettaakveld-budgettaakveld-3-3"
+        },
+        "budgetId": "Voorbeeld Budgetid 3",
+        "programmeId": "Voorbeeld Programmeid 3",
+        "taskFieldCode": "Voorbeeld Taskfieldcode 3",
+        "taskFieldName": "Voorbeeld Taskfieldname 3",
+        "revenue": 2.0,
+        "expenses": 2.0,
+        "administrationId": "Voorbeeld Administrationid 3"
       },
       {
         "@self": {
@@ -25406,22 +25502,22 @@
           "schema": "Programma",
           "slug": "programma-voorbeeld-name-1-1"
         },
-        "budgetId": "Voorbeeld Budgetid 1",
-        "number": "Voorbeeld Number 1",
+        "number": 0,
         "name": "Voorbeeld Name 1",
-        "revenueTotal": 1.0,
-        "expensesTotal": 1.0,
-        "balanceBeforeMovements": 1.0,
-        "balanceAfterMovements": 1.0,
         "administrationId": "Voorbeeld Administrationid 1",
         "financialYear": 1,
         "lifecycleState": "draft",
-        "portfolioHolder": "Voorbeeld Portfolioholder 1",
-        "doelstellingen": "Voorbeeld Doelstellingen 1",
-        "movementsReserves": 0,
         "description": "Voorbeeld Description 1",
+        "portfolioHolder": "Voorbeeld Portfolioholder 1",
         "taskFields": [
           "Voorbeeld Taskfields 1"
+        ],
+        "doelstellingen": [
+          {
+            "wat": "Voorbeeld Wat 1",
+            "when": "Voorbeeld When 1",
+            "kpi": "Voorbeeld Kpi 1"
+          }
         ],
         "beleidsindicatoren": [
           "Voorbeeld Beleidsindicatoren 1"
@@ -25437,22 +25533,22 @@
           "schema": "Programma",
           "slug": "programma-voorbeeld-name-2-2"
         },
-        "budgetId": "Voorbeeld Budgetid 2",
-        "number": "Voorbeeld Number 2",
+        "number": 1,
         "name": "Voorbeeld Name 2",
-        "revenueTotal": 2.0,
-        "expensesTotal": 2.0,
-        "balanceBeforeMovements": 2.0,
-        "balanceAfterMovements": 2.0,
         "administrationId": "Voorbeeld Administrationid 2",
         "financialYear": 2,
         "lifecycleState": "published",
-        "portfolioHolder": "Voorbeeld Portfolioholder 2",
-        "doelstellingen": "Voorbeeld Doelstellingen 2",
-        "movementsReserves": 0,
         "description": "Voorbeeld Description 2",
+        "portfolioHolder": "Voorbeeld Portfolioholder 2",
         "taskFields": [
           "Voorbeeld Taskfields 2"
+        ],
+        "doelstellingen": [
+          {
+            "wat": "Voorbeeld Wat 2",
+            "when": "Voorbeeld When 2",
+            "kpi": "Voorbeeld Kpi 2"
+          }
         ],
         "beleidsindicatoren": [
           "Voorbeeld Beleidsindicatoren 2"
@@ -25468,22 +25564,22 @@
           "schema": "Programma",
           "slug": "programma-voorbeeld-name-3-3"
         },
-        "budgetId": "Voorbeeld Budgetid 3",
-        "number": "Voorbeeld Number 3",
+        "number": 2,
         "name": "Voorbeeld Name 3",
-        "revenueTotal": 3.0,
-        "expensesTotal": 3.0,
-        "balanceBeforeMovements": 3.0,
-        "balanceAfterMovements": 3.0,
         "administrationId": "Voorbeeld Administrationid 3",
         "financialYear": 3,
         "lifecycleState": "draft",
-        "portfolioHolder": "Voorbeeld Portfolioholder 3",
-        "doelstellingen": "Voorbeeld Doelstellingen 3",
-        "movementsReserves": 0,
         "description": "Voorbeeld Description 3",
+        "portfolioHolder": "Voorbeeld Portfolioholder 3",
         "taskFields": [
           "Voorbeeld Taskfields 3"
+        ],
+        "doelstellingen": [
+          {
+            "wat": "Voorbeeld Wat 3",
+            "when": "Voorbeeld When 3",
+            "kpi": "Voorbeeld Kpi 3"
+          }
         ],
         "beleidsindicatoren": [
           "Voorbeeld Beleidsindicatoren 3"
@@ -31841,13 +31937,6 @@
           "schema": "Taakveld",
           "slug": "taakveld-voorbeeld-name-1-1"
         },
-        "budgetId": "Voorbeeld Budgetid 1",
-        "programmeId": "Voorbeeld Programmeid 1",
-        "taskFieldCode": "Voorbeeld Taskfieldcode 1",
-        "taskFieldName": "Voorbeeld Taskfieldname 1",
-        "revenue": 0.0,
-        "expenses": 0.0,
-        "administrationId": "Voorbeeld Administrationid 1",
         "code": "Voorbeeld Code 1",
         "name": "Voorbeeld Name 1",
         "mainFunction": 0,
@@ -31855,6 +31944,8 @@
         "nameEn": "Voorbeeld Nameen 1",
         "mainFunctionNameEn": "Voorbeeld Mainfunctionnameen 1",
         "descriptionIv3And": "Voorbeeld Descriptioniv3And 1",
+        "aggregatesUnder": "Voorbeeld Aggregatesunder 1",
+        "deprecated": false,
         "mainFunctionName": "Voorbeeld Mainfunctionname 1",
         "descriptionIv3": "Voorbeeld Descriptioniv3 1",
         "mandatoryEconomicCategories": [
@@ -31869,13 +31960,6 @@
           "schema": "Taakveld",
           "slug": "taakveld-voorbeeld-name-2-2"
         },
-        "budgetId": "Voorbeeld Budgetid 2",
-        "programmeId": "Voorbeeld Programmeid 2",
-        "taskFieldCode": "Voorbeeld Taskfieldcode 2",
-        "taskFieldName": "Voorbeeld Taskfieldname 2",
-        "revenue": 1.0,
-        "expenses": 1.0,
-        "administrationId": "Voorbeeld Administrationid 2",
         "code": "Voorbeeld Code 2",
         "name": "Voorbeeld Name 2",
         "mainFunction": 1,
@@ -31883,6 +31967,8 @@
         "nameEn": "Voorbeeld Nameen 2",
         "mainFunctionNameEn": "Voorbeeld Mainfunctionnameen 2",
         "descriptionIv3And": "Voorbeeld Descriptioniv3And 2",
+        "aggregatesUnder": "Voorbeeld Aggregatesunder 2",
+        "deprecated": false,
         "mainFunctionName": "Voorbeeld Mainfunctionname 2",
         "descriptionIv3": "Voorbeeld Descriptioniv3 2",
         "mandatoryEconomicCategories": [
@@ -31897,13 +31983,6 @@
           "schema": "Taakveld",
           "slug": "taakveld-voorbeeld-name-3-3"
         },
-        "budgetId": "Voorbeeld Budgetid 3",
-        "programmeId": "Voorbeeld Programmeid 3",
-        "taskFieldCode": "Voorbeeld Taskfieldcode 3",
-        "taskFieldName": "Voorbeeld Taskfieldname 3",
-        "revenue": 2.0,
-        "expenses": 2.0,
-        "administrationId": "Voorbeeld Administrationid 3",
         "code": "Voorbeeld Code 3",
         "name": "Voorbeeld Name 3",
         "mainFunction": 2,
@@ -31911,6 +31990,8 @@
         "nameEn": "Voorbeeld Nameen 3",
         "mainFunctionNameEn": "Voorbeeld Mainfunctionnameen 3",
         "descriptionIv3And": "Voorbeeld Descriptioniv3And 3",
+        "aggregatesUnder": "Voorbeeld Aggregatesunder 3",
+        "deprecated": false,
         "mainFunctionName": "Voorbeeld Mainfunctionname 3",
         "descriptionIv3": "Voorbeeld Descriptioniv3 3",
         "mandatoryEconomicCategories": [

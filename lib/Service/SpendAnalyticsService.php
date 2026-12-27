@@ -96,7 +96,7 @@ use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
 use OCA\Shillinq\Kernel\AppIdentity;
 use OCA\Shillinq\Kernel\Contracts\SpendAnalyticsServiceInterface;
 use OCA\Shillinq\Service\Migration\GlLineAdministrationBackfillMigrator;
-use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Support\ReadsRegisterSlug;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -108,6 +108,8 @@ use RuntimeException;
  * @spec openspec/specs/spend-analytics/spec.md
  */
 class SpendAnalyticsService implements SpendAnalyticsServiceInterface {
+
+	use ReadsRegisterSlug;
 	/**
 	 * FQCN of OpenRegister's aggregation runner (fetched lazily from the DI
 	 * container so the leaf does not hard-link the class at boot).
@@ -509,13 +511,4 @@ class SpendAnalyticsService implements SpendAnalyticsServiceInterface {
 
 		return $runner;
 	}//end getAggregationRunner()
-
-	/**
-	 * Return the configured register slug, falling back to 'shillinq'.
-	 *
-	 * @return string The register slug.
-	 */
-	private function getRegisterSlug(): string {
-		return RegisterSlug::fromConfig(config: $this->appConfig);
-	}//end getRegisterSlug()
 }//end class

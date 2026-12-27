@@ -120,7 +120,7 @@ class PeriodHoursCutoverComparison {
 		foreach ($records as $record) {
 			$person = (string)($record['personId'] ?? '');
 			$date = substr((string)($record['date'] ?? ''), 0, 10);
-			if ($person === '' || $date < $from || $date > $until || ($counts !== null && $counts($record) === false)) {
+			if ($person === '' || $date < $from || $date > $until || $this->counted(record: $record, counts: $counts) === false) {
 				continue;
 			}
 
@@ -131,4 +131,16 @@ class PeriodHoursCutoverComparison {
 
 		return $totals;
 	}//end totals()
+
+	/**
+	 * Whether the record counts: always when no predicate is given.
+	 *
+	 * @param array<string, mixed>                        $record The hour record.
+	 * @param (callable(array<string, mixed>): bool)|null $counts The predicate, or null.
+	 *
+	 * @return bool
+	 */
+	private function counted(array $record, ?callable $counts): bool {
+		return $counts === null || $counts($record) !== false;
+	}//end counted()
 }//end class

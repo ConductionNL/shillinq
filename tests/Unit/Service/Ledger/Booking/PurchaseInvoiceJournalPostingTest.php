@@ -38,6 +38,7 @@ use OCA\Shillinq\Service\Ledger\Booking\PurchaseInvoiceJournalPosting;
 use OCA\Shillinq\Service\Ledger\Booking\StatedVatAllocation;
 use OCA\Shillinq\Service\Ledger\Booking\VatCodeTable;
 use OCA\Shillinq\Service\Ledger\DeductibleShareSplitter;
+use OCA\Shillinq\Service\Ledger\PurchaseCostRows;
 use OCA\Shillinq\Service\Vat\VatLineStamper;
 use OCA\Shillinq\Support\Cents;
 use OCA\Shillinq\Support\RegisterSlug;
@@ -63,6 +64,7 @@ use RuntimeException;
 #[CoversClass(DeductibleShareRows::class)]
 #[CoversClass(JournalPostingRows::class)]
 #[UsesClass(PurchaseInvoiceBooking::class)]
+#[UsesClass(PurchaseCostRows::class)]
 #[UsesClass(BookingContext::class)]
 #[UsesClass(BookingConfiguration::class)]
 #[UsesClass(AccountLedgers::class)]
@@ -78,6 +80,7 @@ use RuntimeException;
 #[UsesClass(Cents::class)]
 #[UsesClass(RegisterSlug::class)]
 #[UsesClass(MaterialiseGlTransactionAction::class)]
+#[UsesClass(\OCA\Shillinq\Service\Ledger\ChartRoleAccounts::class)]
 final class PurchaseInvoiceJournalPostingTest extends TestCase {
 
 	/**

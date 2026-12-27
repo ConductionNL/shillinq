@@ -119,8 +119,8 @@ class ProgrammabegrotingService implements ProgrammabegrotingServiceInterface {
 	 */
 	public function jsonExport(string $administrationId, string $budgetId): array {
 		$budget = $this->fetchOne(schema: 'Programmabegroting', filters: ['id' => $budgetId, 'administrationId' => $administrationId]);
-		$programmas = $this->fetchMany(schema: 'Programma', filters: ['budgetId' => $budgetId, 'administrationId' => $administrationId]);
-		$taskFields = $this->fetchMany(schema: 'Taakveld', filters: ['budgetId' => $budgetId, 'administrationId' => $administrationId]);
+		$programmas = $this->fetchMany(schema: 'BudgetProgramma', filters: ['budgetId' => $budgetId, 'administrationId' => $administrationId]);
+		$taskFields = $this->fetchMany(schema: 'BudgetTaakveld', filters: ['budgetId' => $budgetId, 'administrationId' => $administrationId]);
 		$paragrafen = $this->fetchMany(schema: 'Paragraaf', filters: ['budgetId' => $budgetId, 'administrationId' => $administrationId]);
 
 		return $this->exporter->jsonExport(
@@ -143,7 +143,7 @@ class ProgrammabegrotingService implements ProgrammabegrotingServiceInterface {
 	 * @spec openspec/changes/bookkeeping-programmabegroting/tasks.md#task-28
 	 */
 	public function iv3Export(string $administrationId, string $budgetId): array {
-		$taskFields = $this->fetchMany(schema: 'Taakveld', filters: ['budgetId' => $budgetId, 'administrationId' => $administrationId]);
+		$taskFields = $this->fetchMany(schema: 'BudgetTaakveld', filters: ['budgetId' => $budgetId, 'administrationId' => $administrationId]);
 		return $this->exporter->iv3Rows(taskFields: $taskFields);
 	}//end iv3Export()
 
