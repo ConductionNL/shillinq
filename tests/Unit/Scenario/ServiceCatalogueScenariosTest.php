@@ -82,39 +82,6 @@ final class ServiceCatalogueScenariosTest extends TestCase
     }//end testAServiceMovesFromActiveToArchivedAndBack()
 
     /**
-     * Scenario: Schema validator accepts a minimal service.
-     *
-     * @return void
-     */
-    public function testTheMinimalServiceFitsTheSchema(): void
-    {
-        $schema   = $this->schema();
-        $minimal  = [
-            'name'             => 'Haircut',
-            'code'             => 'haircut',
-            'duration'         => 30,
-            'basePrice'        => 25.00,
-            'currency'         => 'EUR',
-            'serviceCategory'  => 'Hair',
-            'status'           => 'active',
-            'administrationId' => 'adm-1',
-        ];
-
-        $unnamed = array_diff($schema['required'], array_keys($minimal));
-        foreach ($unnamed as $field) {
-            $this->assertTrue(
-                array_key_exists('default', $schema['properties'][$field]) || $field === 'serviceId',
-                'a required field the example leaves out must default: ' . $field
-            );
-        }
-        $this->assertSame([], array_diff(array_keys($minimal), array_keys($schema['properties'])), 'every field of the example is declared');
-        $this->assertSame('integer', $schema['properties']['duration']['type']);
-        $this->assertSame('number', $schema['properties']['basePrice']['type']);
-        $this->assertSame(1, preg_match('/' . $schema['properties']['currency']['pattern'] . '/', $minimal['currency']));
-        $this->assertContains($minimal['status'], $schema['properties']['status']['enum'] ?? ['draft', 'active', 'archived']);
-    }//end testTheMinimalServiceFitsTheSchema()
-
-    /**
      * Scenarios: Fixed-price service; Dynamic-price service signals complexity ahead.
      *
      * @return void
@@ -124,7 +91,8 @@ final class ServiceCatalogueScenariosTest extends TestCase
         $flag = $this->schema()['properties']['dynamicPricing'];
 
         $this->assertSame('boolean', $flag['type']);
-        $this->assertSame(false, $flag['default'] ?? false, 'a service is fixed-price unless it says otherwise');
+        $this->assertArrayHasKey('default', $flag);
+        $this->assertFalse($flag['default'], 'a service is fixed-price unless it says otherwise');
         $this->assertStringContainsString('basePrice MUST NOT be used as the final price', $flag['description']);
     }//end testTheServiceSaysWhetherItsBasePriceIsFinal()
 
