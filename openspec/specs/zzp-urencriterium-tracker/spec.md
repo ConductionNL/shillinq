@@ -90,6 +90,7 @@ december-dip), bekende vakantieperioden, en ingeplande opdrachten.
 - **WHEN** prognose wordt berekend
 - **THEN** moet die periode op 0 uren staan
 - **AND** moet kansBehaaldNorm dienovereenkomstig dalen
+@e2e exclude partly covered by tests/Unit/Service/UrenPrognoseServiceTest.php::testFullMonthVakantieZeroes (phpunit: a vacation over all of August puts August on 0 hours) and tests/Unit/Service/UrenPrognoseHolidayMonthsTest.php::testHolidayMonths (phpunit: a range that starts or ends inside a month is read as a partial month). That a partial month, such as 15 July to 9 August, is cut down to the days that remain, and that kansBehaaldNorm drops with it, is not asserted.
 
 #### Scenario: Prognose past seizoenscorrectie toe
 
@@ -113,6 +114,7 @@ handelingsperspectieven.
 - **WHEN** Q3-end-batch draait
 - **THEN** moet een alert "PROGNOSE_RISICO_DROP" worden gegenereerd
 - **AND** moet handelingsperspectief minimaal 3 concrete acties bevatten
+@e2e exclude partly covered by tests/Unit/Service/UrenAlertServiceTest.php::testQ3EndWithForecastShortfallRaisesAlertWithActions (phpunit: 30 September is a quarter end, and 916 hours with a 1180 forecast build a `QUARTER_END` alert with its deficit and at least three actions). The alert type is `QUARTER_END`, not the `PROGNOSE_RISICO_DROP` of this scenario, and the batch that runs at quarter end is not driven.
 
 #### Scenario: Omslagalert bij ziekte
 
@@ -120,6 +122,7 @@ handelingsperspectieven.
 - **WHEN** prognose wordt herberekend
 - **THEN** moet bij omslag naar RISICO direct een alert worden gegenereerd
 - **AND** moet de alert verwijzen naar de ziekteperiode als oorzaak
+@e2e exclude partly covered by tests/Unit/Service/UrenAlertServiceTest.php::testOmslagToKritiek (phpunit: a switch to a higher severity builds an alert of urgency `CRITICAL` whose cause names the old and the new status and which carries at least three actions). That the cause names the sick period, and the switch to RISICO that the scenario describes, are not asserted.
 
 ### Requirement: REQ-URC-004 Categorisatie en wegingsregels
 
