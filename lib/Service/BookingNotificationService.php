@@ -194,6 +194,18 @@ class BookingNotificationService implements BookingNotificationServiceInterface 
 				'Shillinq: notification rate-limited',
 				['bookingId' => $bookingId, 'triggerType' => $event['eventType']]
 			);
+			$this->recordAuditTrail(
+				notification: [
+					'triggerName' => ($event['trigger']['name'] ?? $event['eventType']),
+					'triggerType' => $event['eventType'],
+					'bookingId' => $bookingId,
+					'recipient' => $address,
+					'channel' => '',
+					'templateName' => '',
+				],
+				status: 'queued',
+				reason: 'rate limit reached, queued for admin review'
+			);
 			return true;
 		}
 
@@ -246,8 +258,10 @@ class BookingNotificationService implements BookingNotificationServiceInterface 
 		$rendered = $this->renderTemplate(template: $dispatch->template, booking: $dispatch->booking, recipient: $dispatch->recipient);
 
 		$retryCount = 0;
+		$failure    = '';
 		foreach ($dispatch->channels() as $channel) {
-			if ($this->deliver(message: ['channel' => (string)$channel] + $rendered, dispatch: $dispatch) === true) {
+			$failure = $this->deliver(message: ['channel' => (string)$channel] + $rendered, dispatch: $dispatch);
+			if ($failure === null) {
 				$this->recordAuditTrail(notification: $dispatch->auditRecord(channel: $channel, retryCount: $retryCount), status: 'sent', reason: '');
 				$this->recordReminderSent(dispatch: $dispatch, channel: (string)$channel);
 				return;
@@ -256,7 +270,7 @@ class BookingNotificationService implements BookingNotificationServiceInterface 
 			$retryCount++;
 		}
 
-		$this->recordAllChannelsFailed(dispatch: $dispatch, retryCount: $retryCount);
+		$this->recordAllChannelsFailed(dispatch: $dispatch, retryCount: $retryCount, reason: (string)$failure);
 
 	}//end dispatch()
 
@@ -267,25 +281,32 @@ class BookingNotificationService implements BookingNotificationServiceInterface 
 	 * @param array<string,string> $message  The channel, and the rendered subject and body.
 	 * @param NotificationDispatch $dispatch The notification to one recipient.
 	 *
-	 * @return bool True when the channel accepted the notification.
+	 * @return string|null Null when the channel accepted the notification, else why it did not.
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-bookings-messages-and-embedding/tasks.md#task-1.2
 	 */
-	private function deliver(array $message, NotificationDispatch $dispatch): bool {
+	private function deliver(array $message, NotificationDispatch $dispatch): ?string {
 		if ($message['channel'] === 'email' && $this->mailer !== null) {
-			return $this->mailer->send(
+			$sent = $this->mailer->send(
 				address: $dispatch->address(),
 				subject: (string)($message['subject'] ?? ''),
 				body: (string)($message['body'] ?? '')
 			);
+			if ($sent === true) {
+				return null;
+			}
+
+			return $this->mailer->failure();
 		}
 
-		return $this->sendViaOpenconnector(
-			channel: $message['channel'],
-			recipient: $dispatch->address(),
-			subject: (string)($message['subject'] ?? ''),
-			body: (string)($message['body'] ?? ''),
-			templateId: (string)($dispatch->template['id'] ?? '')
+		return $this->openconnectorFailure(
+			notification: new OpenconnectorNotification(
+				channel: $message['channel'],
+				recipient: $dispatch->address(),
+				subject: (string)($message['subject'] ?? ''),
+				body: (string)($message['body'] ?? ''),
+				templateId: (string)($dispatch->template['id'] ?? '')
+			)
 		);
 	}//end deliver()
 
@@ -334,14 +355,15 @@ class BookingNotificationService implements BookingNotificationServiceInterface 
 	 *
 	 * @param NotificationDispatch $dispatch The notification to one recipient.
 	 * @param int $retryCount The failed attempts.
+	 * @param string $reason Why the last channel failed; empty when no channel was tried.
 	 *
 	 * @return void
 	 */
-	private function recordAllChannelsFailed(NotificationDispatch $dispatch, int $retryCount): void {
+	private function recordAllChannelsFailed(NotificationDispatch $dispatch, int $retryCount, string $reason): void {
 		$this->recordAuditTrail(
 			notification: $dispatch->auditRecord(channel: implode(separator: '/', array: $dispatch->channels()), retryCount: $retryCount),
 			status: 'failed',
-			reason: 'all channels exhausted'
+			reason: ($reason !== '') ? $reason : 'all channels exhausted'
 		);
 
 		$this->logger->error(
@@ -863,18 +885,33 @@ class BookingNotificationService implements BookingNotificationServiceInterface 
 	 * @return bool True on successful dispatch.
 	 */
 	private function postToOpenconnector(OpenconnectorNotification $notification): bool {
+		return ($this->openconnectorFailure(notification: $notification) === null);
+	}//end postToOpenconnector()
+
+	/**
+	 * Post a notification to openconnector and say why it failed.
+	 *
+	 * @param OpenconnectorNotification $notification The rendered notification on one channel.
+	 *
+	 * @return string|null Null on HTTP 2xx, else the error or the status openconnector answered.
+	 */
+	private function openconnectorFailure(OpenconnectorNotification $notification): ?string {
 		try {
 			$statusCode = $this->openconnectorStatus(notification: $notification);
-			return ($statusCode >= 200 && $statusCode < 300);
+			if ($statusCode >= 200 && $statusCode < 300) {
+				return null;
+			}
+
+			return 'The ' . $notification->channel . ' adapter answered HTTP ' . $statusCode;
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				'Shillinq: openconnector send failed',
 				['channel' => $notification->channel, 'exception' => $e->getMessage()]
 			);
-			return false;
+			return $e->getMessage();
 		}//end try
 
-	}//end postToOpenconnector()
+	}//end openconnectorFailure()
 
 	/**
 	 * Make the HTTP POST to openconnector's send endpoint and return its status code.

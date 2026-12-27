@@ -42,6 +42,13 @@ use Throwable;
  */
 class NotificationMailer {
 	/**
+	 * Why the last send failed; empty after a send that succeeded.
+	 *
+	 * @var string
+	 */
+	private string $failure = '';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IMailer         $mailer Nextcloud's mailer.
@@ -52,6 +59,17 @@ class NotificationMailer {
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
+
+	/**
+	 * Why the last send failed, so an audit record can name it.
+	 *
+	 * @return string The reason; empty when the last send succeeded or none was made.
+	 *
+	 * @spec openspec/changes/archive/2026-11-24-bookings-messages-and-embedding/tasks.md#task-1.2
+	 */
+	public function failure(): string {
+		return $this->failure;
+	}//end failure()
 
 	/**
 	 * Send one mail; true only when the mail server accepted it for the address.
@@ -65,8 +83,10 @@ class NotificationMailer {
 	 * @spec openspec/changes/archive/2026-11-24-bookings-messages-and-embedding/tasks.md#task-1.2
 	 */
 	public function send(string $address, string $subject, string $body): bool {
+		$this->failure = '';
 		if ($this->mailer->validateMailAddress($address) === false) {
 			$this->logger->info('Shillinq: notification not mailed, the address is not an email address');
+			$this->failure = 'The address is not an email address';
 			return false;
 		}
 
@@ -78,11 +98,13 @@ class NotificationMailer {
 			$failed = $this->mailer->send($message);
 		} catch (Throwable $e) {
 			$this->logger->error('Shillinq: notification mail could not be sent', ['exception' => $e->getMessage()]);
+			$this->failure = $e->getMessage();
 			return false;
 		}
 
 		if ($failed !== []) {
 			$this->logger->warning('Shillinq: the mail server refused the notification mail');
+			$this->failure = 'The mail server refused the message';
 			return false;
 		}
 

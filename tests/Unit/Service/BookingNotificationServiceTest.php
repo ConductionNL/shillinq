@@ -807,6 +807,8 @@ class BookingNotificationServiceTest extends TestCase {
 			self::assertCount(1, $store->saves);
 			[$register, $schema, $row] = $store->saves[0];
 			self::assertSame(['shillinq', 'NotificationDelivery'], [$register, $schema]);
+			self::assertNotSame('', (string)$row['sentAt'], 'the audit row carries its sentAt timestamp');
+			self::assertNotFalse(\DateTimeImmutable::createFromFormat(\DATE_ATOM, (string)$row['sentAt']));
 			unset($row['sentAt']);
 			$expected = [
 				'triggerName' => 'Bevestiging',
@@ -820,7 +822,7 @@ class BookingNotificationServiceTest extends TestCase {
 				'retryCount' => 1,
 			];
 			if ($outcome === 'failed') {
-				$expected = array_replace($expected, ['channel' => 'email/sms', 'status' => 'failed', 'failureReason' => 'all channels exhausted', 'retryCount' => 2]);
+				$expected = array_replace($expected, ['channel' => 'email/sms', 'status' => 'failed', 'failureReason' => 'The sms adapter answered HTTP 503', 'retryCount' => 2]);
 			}
 
 			self::assertSame($expected, $row);
