@@ -301,6 +301,8 @@ additively. T2 does NOT compute or emit the files.
   requirements dated 2026-05-21; documentation MUST cite the
   official RVO directive reference.
 
+@e2e exclude the scenario is a human review by an RVO compliance officer, so no test can assert it; the accepted format values are covered by tests/Unit/Scenario/WbsoTaggingAndTotalsScenariosTest.php::testTheExportLogStoresBothTotalsAndTakesCsvPdfAndXml (phpunit), and the field layouts are only declared in this spec until the export files are built (T4)
+
 ### REQ-WBSO-008: WBSO-tagged `TimeEntry` records SHALL be queryable by export filter
 
 `WBSOExportLog` export workflow MUST support the following filter
@@ -320,6 +322,8 @@ options on generation:
 - **WHEN** export filters: `wbsoTagId=SO AND isAllowed=true`
 - **THEN** the export MUST contain exactly 60 entries; totals MUST
   reflect only those 60.
+
+@e2e exclude no export filter exists in the code yet: generating an export and its filters by tag, activity code, eligibility, employee and period are T4 work (file materialisation is deferred), so the 60-entry result cannot be asserted until then
 
 ### REQ-WBSO-009: Administration-configurable activity codes SHALL support variants per subsidy agreement
 
