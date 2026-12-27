@@ -227,6 +227,7 @@ export default {
 			} catch (error) {
 				this.error =
 					error?.response?.data?.message
+					|| error?.response?.data?.error
 					|| t('shillinq', 'The payout step could not be carried out.')
 			} finally {
 				this.submitting = false

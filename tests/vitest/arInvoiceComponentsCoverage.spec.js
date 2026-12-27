@@ -165,7 +165,7 @@ describe('AREInvoiceActions', () => {
 		expect(vm.sendError).toBe('Failed to send e-invoice')
 	})
 
-	it('shows the refusal message of a refused mail, never its slug', async () => {
+	it('shows the refusal message of a refused mail rather than its slug', async () => {
 		axios.post.mockRejectedValueOnce({
 			response: {
 				data: {
@@ -174,9 +174,7 @@ describe('AREInvoiceActions', () => {
 				},
 			},
 		})
-		axios.post.mockRejectedValueOnce({
-			response: { data: { error: 'invoice-not-issued' } },
-		})
+		axios.post.mockRejectedValueOnce(new Error('network'))
 		const { vm } = await render(AREInvoiceActions, { object: issued })
 
 		await vm.onMail('email')

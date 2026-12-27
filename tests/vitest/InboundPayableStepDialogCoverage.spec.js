@@ -288,14 +288,14 @@ describe('InboundPayableStepDialog handlers', () => {
 		)
 		expect([view.vm.error, view.vm.submitting]).toEqual(['Not allowed', false])
 
-		// A body with only the slug never shows the slug itself.
+		// A fixed-text refusal without a message, such as the 403, still shows.
 		axios.post.mockRejectedValueOnce(
 			Object.assign(new Error('x'), {
-				response: { data: { error: 'payout-wrong-state' } },
+				response: { data: { error: 'Approving a payout needs the payment.administer action.' } },
 			}),
 		)
 		await view.labelled('NcButton', 'Approve').onClick()
-		expect(view.vm.error).toBe('The payout step could not be carried out.')
+		expect(view.vm.error).toBe('Approving a payout needs the payment.administer action.')
 
 		axios.post.mockRejectedValueOnce(new Error('down'))
 		await view.labelled('NcButton', 'Approve').onClick()

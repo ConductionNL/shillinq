@@ -265,7 +265,7 @@ export default {
 			} catch (e) {
 				this.pivot = null
 				this.error =
-					(e.response && e.response.data && e.response.data.message)
+					(e.response && e.response.data && (e.response.data.message || e.response.data.error))
 					|| this.t('shillinq', 'The pivot could not be loaded.')
 			} finally {
 				this.loading = false
