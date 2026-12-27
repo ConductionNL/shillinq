@@ -45,7 +45,6 @@ final class ControllersLeakNoExceptionTextTest extends TestCase {
 		'AdministrationTemplateController:$invalid',
 		'CbcrController:$error',
 		'Ib47Controller:$exception',
-		'InvestmentDeductionController:$missing',
 		'RelationController:$exception',
 		'ThreeWayMatchExceptionController:$exception',
 		'VatSuppletieFilingController:$e',
