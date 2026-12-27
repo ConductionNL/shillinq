@@ -1531,7 +1531,10 @@
                                 {
                                     "trigger": "x-openregister-lifecycle-action",
                                     "action": "OCA\\Shillinq\\Lifecycle\\Action\\PostMatchPaymentAction",
-                                    "description": "Post the payment of an invoice match as booking type 3 or 4: the bank's ledger account against the receivables or payables control account, one line per invoice (ledger-booking-types D8d). Posts nothing until the parameters say booking: journal."
+                                    "description": "Post the payment of an invoice match as booking type 3 or 4: the bank's ledger account against the receivables or payables control account, one line per invoice (ledger-booking-types D8d). Posts only because the parameters say booking: journal (task 8.5c2e, after the read-only check of 8.5c3).",
+                                    "actionParameters": {
+                                        "booking": "journal"
+                                    }
                                 }
                             ]
                         },
