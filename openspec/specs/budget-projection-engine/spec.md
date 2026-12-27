@@ -359,6 +359,7 @@ implement scenario or modifier support (`budget-scenarios`), and MUST NOT
 patch `AggregationAnnotationValidator` (foundation/openregister scope).
 
 #### Scenario: No rendering, budgeted-derivation, or scenario code appears in this change's diff
+@e2e exclude a property of one historical change diff, checked when that change was reviewed; it describes no behaviour of the running app, so no test can assert it
 
 - **GIVEN** this change's implementation diff
 - **WHEN** it is inspected
