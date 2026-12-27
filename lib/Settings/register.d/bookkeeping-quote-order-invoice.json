@@ -483,6 +483,7 @@
           "status": {
             "type": "string",
             "enum": [
+              "requested",
               "draft",
               "confirmed",
               "partial",
@@ -527,9 +528,26 @@
             "cancelled": {
               "label": "Cancelled",
               "description": "Order cancelled before fulfilment."
+            },
+            "requested": {
+              "label": "Requested",
+              "description": "Ordered by a client administrator in the portal; a person confirms or declines it (portal-sales-order REQ-PSO-002)."
             }
           },
           "transitions": {
+            "confirmRequest": {
+              "from": "requested",
+              "to": "confirmed",
+              "label": "Confirm portal order",
+              "description": "A person accepts a client's portal order, behind the same credit check as confirm (portal-sales-order REQ-PSO-002).",
+              "requires": "OCA\\Shillinq\\Lifecycle\\QuoteOrderInvoiceGuard::canConfirmOrder"
+            },
+            "declineRequest": {
+              "from": "requested",
+              "to": "cancelled",
+              "label": "Decline portal order",
+              "description": "A person declines a client's portal order (portal-sales-order REQ-PSO-002)."
+            },
             "confirm": {
               "from": "draft",
               "to": "confirmed",
