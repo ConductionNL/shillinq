@@ -106,16 +106,12 @@ class BackfillPostingRoles extends BackfillControlAccountRoles {
 		try {
 			$this->registerSlug = $this->settingsService->getRegisterSlug();
 			$marked = [];
-			$this->markedAdministrations = [];
 			foreach ($this->seedRoles() as $number => $byName) {
 				$marked = array_merge($marked, $this->markAccounts(number: (string)$number, byName: $byName));
 			}
 
 			array_map(static fn (string $line) => $output->info($line), $marked);
-			foreach ($this->unmarkedRoleLines() as $line) {
-				$output->warning($line);
-			}
-
+			$this->warnUnmarkedRoles(output: $output);
 			$output->info(sprintf('Shillinq: %d posting role account(s) marked.', count($marked)));
 		} catch (Throwable $e) {
 			$output->warning('Shillinq: marking the posting role accounts failed: ' . $e->getMessage());
@@ -124,37 +120,72 @@ class BackfillPostingRoles extends BackfillControlAccountRoles {
 	}//end run()
 
 	/**
-	 * One line per administration marked in this run that still lacks an account for a role of the shipped seeds.
+	 * Warn, per administration marked in this run, about the roles of the shipped seeds it still has no account for.
 	 *
-	 * @return list<string>
+	 * @param IOutput $output The repair-step output.
+	 *
+	 * @return void
 	 *
 	 * @spec openspec/changes/ledger-booking-types/tasks.md#task-8
 	 */
-	private function unmarkedRoleLines(): array {
-		$seedRoles = [];
-		foreach ($this->seedRoles() as $byName) {
-			$seedRoles = [...$seedRoles, ...array_values($byName)];
-		}
-
-		$seedRoles = array_values(array_unique($seedRoles));
-		$lines     = [];
+	private function warnUnmarkedRoles(IOutput $output): void {
+		$seedRoles = $this->seedRoleNames();
 		foreach (array_keys($this->markedAdministrations) as $administrationId) {
-			$filters = ['administrationId' => $administrationId];
-			$rows    = $this->readAllRows(objectService: $this->objectService, registerSlug: $this->registerSlug, schema: 'Account', filters: $filters);
-			$present = array_map(fn (mixed $row): string => trim((string)($this->rowPayload(row: $row)['postingRole'] ?? '')), $rows);
-			$left    = array_values(array_diff($seedRoles, $present));
+			$left = array_diff($seedRoles, $this->rolesPresent(administrationId: (string)$administrationId));
 			if ($left !== []) {
-				sort($left);
-				$lines[] = sprintf(
-					'Shillinq: administration %s has no account marked for the role(s) %s; mark one of its accounts before the first posting that needs it.',
-					(string)$administrationId,
-					implode(', ', $left)
-				);
+				$output->warning(self::unmarkedMessage(administrationId: (string)$administrationId, roles: $left));
 			}
 		}
 
-		return $lines;
-	}//end unmarkedRoleLines()
+		$this->markedAdministrations = [];
+	}//end warnUnmarkedRoles()
+
+	/**
+	 * The upgrade-log line naming the roles an administration has no account for.
+	 *
+	 * @param string       $administrationId The administration.
+	 * @param array<mixed> $roles            The roles left unmarked.
+	 *
+	 * @return string
+	 */
+	private static function unmarkedMessage(string $administrationId, array $roles): string {
+		$names = array_values($roles);
+		sort($names);
+
+		return sprintf(
+			'Shillinq: administration %s has no account marked for the role(s) %s; mark one of its accounts before the first posting that needs it.',
+			$administrationId,
+			implode(', ', $names)
+		);
+	}//end unmarkedMessage()
+
+	/**
+	 * The distinct roles the shipped seeds mark.
+	 *
+	 * @return list<string>
+	 */
+	private function seedRoleNames(): array {
+		$roles = [];
+		foreach ($this->seedRoles() as $byName) {
+			$roles = [...$roles, ...array_values($byName)];
+		}
+
+		return array_values(array_unique($roles));
+	}//end seedRoleNames()
+
+	/**
+	 * The roles an administration's accounts are marked with.
+	 *
+	 * @param string $administrationId The administration.
+	 *
+	 * @return list<string>
+	 */
+	private function rolesPresent(string $administrationId): array {
+		$filters = ['administrationId' => $administrationId];
+		$rows    = $this->readAllRows(objectService: $this->objectService, registerSlug: $this->registerSlug, schema: 'Account', filters: $filters);
+
+		return array_map(fn (mixed $row): string => trim((string)($this->rowPayload(row: $row)['postingRole'] ?? '')), $rows);
+	}//end rolesPresent()
 
 	/**
 	 * The role-marked accounts of the shipped seeds: number => [lower-case name => role].
