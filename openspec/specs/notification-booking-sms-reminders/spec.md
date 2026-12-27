@@ -345,7 +345,7 @@ Unauthorized users see permission denied message.
 A scheduled job SHALL hand each due SMS reminder to the provider configured on the channel. With no provider configured the channel SHALL show that it is not connected instead of reporting a send.
 
 #### Scenario: A reminder SMS is handed to the provider
-@e2e exclude a background job with no screen of its own; covered in part by tests/Unit/Service/Sms/SmsReminderDispatcherTest.php::testHappyPathDispatches and ::testTheSpecTemplateIsRenderedAndHandedToTheProvider (phpunit): the provider receives the E.164 number, the rendered body and the sender id; the job picking due appointments and the appointment recording the send are not tested here
+@e2e exclude a background job with no screen of its own; covered by tests/Unit/Service/Sms/SmsReminderRunnerTest.php::testADueReminderIsHandedToTheProviderAndRecorded (phpunit): the job picks the confirmed appointment whose start falls in the channel's window, the provider receives the E.164 number, the rendered body and the sender id, and the appointment records the status, time and provider reference of the send; the dispatch details are in tests/Unit/Service/Sms/SmsReminderDispatcherTest.php::testHappyPathDispatches
 
 - **GIVEN** an SMS channel with a configured provider and an appointment whose reminder is due
 - **WHEN** the job runs
