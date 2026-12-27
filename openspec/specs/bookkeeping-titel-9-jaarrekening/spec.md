@@ -195,6 +195,7 @@ ReviewWorkflow schema orchestrates the progression: `concept` → `in-review` (a
 - **THEN** the system renders the verklaring with standard NV-COS 700 text, accountant-naam + RA-nummer (profession registration), signature date, and attaches the verklaring as an immutable document linked to AnnualReport. Status transitions from `in-review` → ready for `vastgesteld`.
 
 #### Scenario: Optional samenstelling-verklaring for kleine BV
+@e2e exclude covered by tests/Unit/Lifecycle/AnnualReportGuardTest.php::testSamenstellingVerklaringSatisfiesVaststelling (phpunit)
 
 - **GIVEN** kleine BV optionally engages samenstel-accountant
 - **WHEN** accountant author compilation statement (NV-COS 4410)

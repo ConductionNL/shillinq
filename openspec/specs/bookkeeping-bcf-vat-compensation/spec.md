@@ -87,6 +87,7 @@ THEN the totalClaimAmount = SUM of (GLLine.amount × BbvAccountMapping.compensab
 Each `BbvAccountMapping` SHALL carry a `compensablePercentage` field (0-100), allowing per-account granularity for partial-recovery scenarios.
 
 #### Scenario: Apply a partial compensable percentage
+@e2e exclude covered by tests/Unit/Service/BcfCompensationCalculatorTest.php::testComputeCompensationWorkedExample (phpunit)
 
 - **GIVEN** a `BbvAccountMapping` for an account that is only partially recoverable
 - **WHEN** an operator sets its `compensablePercentage` to a value between 0 and 100 (e.g. 50)

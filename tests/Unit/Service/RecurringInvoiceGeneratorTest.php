@@ -474,6 +474,7 @@ final class RecurringInvoiceGeneratorTest extends TestCase {
 			$this->profile(['id' => 'future', 'nextRunDate' => '2027-02-01']),
 			$this->profile(['id' => 'unscheduled']),
 			$this->profile(['id' => 'paused', 'status' => 'paused', 'nextRunDate' => '2027-01-01']),
+			$this->profile(['id' => 'ended', 'status' => 'ended', 'nextRunDate' => '2027-01-01']),
 		]);
 		$os->seed('RecurringInvoiceProfile', [
 			$this->profile(['id' => 'boom', 'nextRunDate' => '2027-01-01']),

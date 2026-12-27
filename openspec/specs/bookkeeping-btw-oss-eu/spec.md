@@ -103,6 +103,8 @@ The system MUST be able to produce a draft `OssReturn` for any closed quarter wi
 - **WHEN** the Q2 2026 OSS return is generated
 - **THEN** both the original invoice and the credit note MUST appear in the same period and the net VAT MUST reflect the credit.
 
+@e2e exclude covered by tests/Unit/Scenario/BookkeepingBtwOssEuRoutingScenariosTest.php::testCreditNoteNetsAgainstOriginalInSamePeriod (phpunit)
+
 ### REQ-OSS-005: OSS return submission format
 
 The generated payload MUST conform to the Belastingdienst OSS upload specification (XSD `OSS_VAT_Return_v1.x` or the current CSV template), including the seller OSS-identifier, period in YYYY-Qn format, ISO 3166-1 alpha-2 country codes, amounts in euros with two decimals, and the seller's IBAN for refund routing.
@@ -129,11 +131,15 @@ B2B intra-community supplies MUST NOT enter the OSS pipeline; they MUST continue
 - **WHEN** an invoice is saved
 - **THEN** the invoice MUST carry 0% VAT with reverse-charge text, MUST NOT increment the OSS threshold counter, and MUST appear on the ICP-opgaaf rather than the OSS return.
 
+@e2e exclude covered by tests/Unit/Scenario/BookkeepingBtwOssEuRoutingScenariosTest.php::testValidatedB2bRoutesToIcpNotOss (phpunit)
+
 #### Scenario: Missing VAT-ID forces B2C reclassification
 
 - **GIVEN** a counterparty in Belgium with `customerType: b2b` but no validated VAT-ID
 - **WHEN** an invoice is saved
 - **THEN** the system MUST treat the sale as B2C for VAT purposes (charge BE VAT via OSS) and warn the bookkeeper that the missing VAT-ID forced the reclassification.
+
+@e2e exclude covered by tests/Unit/Scenario/BookkeepingBtwOssEuRoutingScenariosTest.php::testMissingVatIdForcesB2cReclassification (phpunit)
 
 ### REQ-OSS-007: Audit trail of applied rate
 
@@ -162,11 +168,15 @@ When the bookkeeper records the consolidated euro payment to the Belastingdienst
 - **WHEN** the bookkeeper matches a bank transaction of exactly EUR 4,732.18 to the Belastingdienst IBAN against the return
 - **THEN** the OssReturn status MUST move to `paid` and the bank line MUST be flagged as reconciled.
 
+@e2e exclude covered by tests/Unit/Scenario/BookkeepingBtwOssEuRoutingScenariosTest.php::testMatchedPaymentMovesReturnToPaid (phpunit)
+
 #### Scenario: Per-country distribution confirmation stored
 
 - **GIVEN** the Belastingdienst returns a per-country distribution confirmation showing DE EUR 1,802, FR EUR 1,440, IT EUR 1,490.18
 - **WHEN** the bookkeeper uploads the confirmation
 - **THEN** the OssReturn MUST store the per-country distribution and surface any discrepancy with the originally declared per-country totals.
+
+@e2e exclude covered by tests/Unit/Scenario/BookkeepingBtwOssEuRoutingScenariosTest.php::testPerCountryDistributionConfirmationStored (phpunit)
 
 ### REQ-OSS-009: Voluntary opt-in below threshold
 
@@ -246,6 +256,7 @@ The `OssReturn` lifecycle MUST enforce valid state transitions and preserve audi
 - **THEN** the state MUST transition to `rejected` and the bookkeeper MUST be able to trigger a correction return.
 
 #### Scenario: Accepted return becomes paid on match
+@e2e exclude covered by tests/Unit/Scenario/BookkeepingBtwOssEuRoutingScenariosTest.php::testMatchedPaymentMovesReturnToPaid (phpunit)
 
 - **GIVEN** an OssReturn in state `accepted`
 - **WHEN** a payment is recorded and matched
@@ -284,11 +295,15 @@ The system MUST fork invoice processing on the `customerType` field to route B2B
 - **WHEN** an invoice is created
 - **THEN** the system MUST NOT populate `ossContext`, MUST apply 0% reverse-charge VAT, and MUST route to ICP-opgaaf (not OSS).
 
+@e2e exclude covered by tests/Unit/Scenario/BookkeepingBtwOssEuRoutingScenariosTest.php::testValidatedB2bRoutedToReverseCharge (phpunit)
+
 #### Scenario: Invalid B2B VAT-ID falls back to OSS
 
 - **GIVEN** a counterparty with `customerType: b2b` in Spain but `vatValidationStatus: invalid`
 - **WHEN** an invoice is created
 - **THEN** the system MUST issue a warning, treat the invoice as B2C, populate `ossContext`, and route to OSS.
+
+@e2e exclude covered by tests/Unit/Scenario/BookkeepingBtwOssEuRoutingScenariosTest.php::testInvalidB2bVatIdFallsBackToOss (phpunit)
 
 ### REQ-OSS-016: OSS return archive and 10-year retention
 

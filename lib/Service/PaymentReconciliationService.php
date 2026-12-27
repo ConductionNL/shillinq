@@ -57,6 +57,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Service;
 
+use InvalidArgumentException;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
@@ -64,7 +65,7 @@ use OCA\Shillinq\Kernel\Contracts\PaymentReconciliationServiceInterface;
 use OCA\Shillinq\Service\Lifecycle\ObjectTransitionRunner;
 use OCA\Shillinq\Service\Payout\CaptureBookingService;
 use OCA\Shillinq\Service\Payout\CounterSaleSettlement;
-use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Support\ReadsRegisterSlug;
 use OCA\Shillinq\Util\ObjectIdentifier;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
@@ -84,6 +85,8 @@ use Psr\Log\LoggerInterface;
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) Matching, settling and reversing a payment share one reconciliation state.
  */
 class PaymentReconciliationService implements PaymentReconciliationServiceInterface {
+
+	use ReadsRegisterSlug;
 
 	/**
 	 * Result: the outcome was applied (state changed).
@@ -767,21 +770,45 @@ class PaymentReconciliationService implements PaymentReconciliationServiceInterf
 
 		$request['revenueAccount'] = $account;
 
-		$journal = $this->buildReceiptJournal(request: $request);
-
-		return $this->postReceiptJournal(registerSlug: $registerSlug, journal: $journal, requestType: $requestType);
+		return $this->bookMappedReceipt(registerSlug: $registerSlug, request: $request);
 	}//end bookObjectReceipt()
+
+	/**
+	 * Book a receipt whose request carries its revenue account, refusing when no clearing account is configured.
+	 *
+	 * A refused request is left without the revenue account stamp.
+	 *
+	 * @param string               $registerSlug The register slug.
+	 * @param array<string, mixed> $request      The captured PaymentRequest, stamped with its revenueAccount.
+	 *
+	 * @return string|null Null on success, or the refusal reason.
+	 *
+	 * @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-002)
+	 */
+	private function bookMappedReceipt(string $registerSlug, array &$request): ?string {
+		try {
+			$clearing = $this->revenueAccounts()->requireClearing();
+		} catch (InvalidArgumentException $e) {
+			unset($request['revenueAccount']);
+			return $e->getMessage();
+		}
+
+		$journal = $this->buildReceiptJournal(request: $request, clearing: $clearing);
+
+		return $this->postReceiptJournal(registerSlug: $registerSlug, journal: $journal, requestType: (string)($request['requestType'] ?? ''));
+	}//end bookMappedReceipt()
 
 	/**
 	 * Build the two-line receipt JournalEntry for a captured object request.
 	 *
-	 * @param array<string, mixed> $request The captured PaymentRequest, stamped with the revenueAccount mapped to its requestType.
+	 * @param array<string, mixed> $request  The captured PaymentRequest, stamped with the revenueAccount mapped to its requestType.
+	 * @param string               $clearing The configured clearing account the receipt is debited to.
 	 *
 	 * @return array<string, mixed> The draft JournalEntry.
 	 *
 	 * @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-002)
 	 */
-	private function buildReceiptJournal(array $request): array {
+	private function buildReceiptJournal(array $request, string $clearing): array {
 		$subject = [];
 		if (is_array($request['subject'] ?? null) === true) {
 			$subject = (array)$request['subject'];
@@ -790,7 +817,6 @@ class PaymentReconciliationService implements PaymentReconciliationServiceInterf
 		$memo = $this->describeSubject(subject: $subject, requestType: (string)($request['requestType'] ?? ''));
 		$capturedAt = (string)($request['capturedAt'] ?? gmdate('Y-m-d\TH:i:s\Z'));
 		$postingDate = substr($capturedAt, 0, 10);
-		$clearing = $this->revenueAccounts()->resolve(requestType: 'clearing');
 
 		$journal = [
 			'journalNumber' => sprintf('PR-%s', (string)($request['paymentIntentId'] ?? $postingDate)),
@@ -802,7 +828,7 @@ class PaymentReconciliationService implements PaymentReconciliationServiceInterf
 			'state' => 'draft',
 			'lines' => [
 				[
-					'accountNumber' => ($clearing ?? 'clearing'),
+					'accountNumber' => $clearing,
 					'side' => 'debit',
 					'amount' => (float)($request['amount'] ?? 0),
 					'description' => $memo,
@@ -1075,13 +1101,4 @@ class PaymentReconciliationService implements PaymentReconciliationServiceInterf
 			return null;
 		}
 	}//end lookupPollOutcome()
-
-	/**
-	 * Resolve the OpenRegister register slug from app config.
-	 *
-	 * @return string The register slug (defaults to 'shillinq').
-	 */
-	private function getRegisterSlug(): string {
-		return RegisterSlug::fromConfig(config: $this->appConfig);
-	}//end getRegisterSlug()
 }//end class

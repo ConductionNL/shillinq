@@ -30,12 +30,12 @@ use PHPUnit\Framework\TestCase;
  * One verdict per decision branch of the IFRS / US GAAP checks.
  *
  * @covers \OCA\Shillinq\Standards\Checks\IfrsUsGaapChecks
+ * @covers \OCA\Shillinq\Standards\Checks\IfrsUsGaapConditions
+ * @covers \OCA\Shillinq\Standards\Checks\IfrsInstrumentLeaseConditions
+ * @covers \OCA\Shillinq\Standards\Checks\UsGaapRules
+ * @covers \OCA\Shillinq\Standards\Checks\StatementFields
+ * @covers \OCA\Shillinq\Standards\Checks\TailCheckValues
  * @uses   \OCA\Shillinq\Standards\Checks\CheckFields
- * @uses \OCA\Shillinq\Standards\Checks\IfrsInstrumentLeaseConditions
- * @uses \OCA\Shillinq\Standards\Checks\IfrsUsGaapConditions
- * @uses \OCA\Shillinq\Standards\Checks\StatementFields
- * @uses \OCA\Shillinq\Standards\Checks\TailCheckValues
- * @uses \OCA\Shillinq\Standards\Checks\UsGaapRules
  */
 final class IfrsUsGaapChecksBranchesTest extends TestCase {
 

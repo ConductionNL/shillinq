@@ -1,0 +1,101 @@
+{
+  "change": "hours-to-humaniq",
+  "project": "shillinq",
+  "repo": "ConductionNL/shillinq",
+  "base_branch": "main",
+  "tracking_issue": 4224,
+  "feature_branch": "feature/4224/hours-to-humaniq",
+  "created": "2026-12-24",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "1.1 Write `design.md` choosing between the derived-cost-line shape and",
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "title": "1.2 Confirm ADR-107 is promoted from Proposed to Accepted, or record",
+      "status": "done"
+    },
+    {
+      "id": 3,
+      "title": "2.1 Add an `occ` command that counts `UrenRegistratie` rows with a",
+      "status": "done"
+    },
+    {
+      "id": 4,
+      "title": "2.2 Run it on the dev instance and on every reachable install. Record",
+      "status": "pending"
+    },
+    {
+      "id": 5,
+      "title": "2.3 Only when every count is zero: proceed. Otherwise write a data",
+      "status": "pending"
+    },
+    {
+      "id": 6,
+      "title": "3.1 Humaniq writes case-scoped hours: `TimeEntry.domainObjectRef` +",
+      "status": "done"
+    },
+    {
+      "id": 7,
+      "title": "3.2 Correct humaniq's `x-notes` example from `procest:case` to",
+      "status": "done"
+    },
+    {
+      "id": 8,
+      "title": "3.3 Shillinq reads hours from humaniq for the ledger, in the shape",
+      "status": "done"
+    },
+    {
+      "id": 9,
+      "title": "4.1 `SubjectCostAggregator` (1 reference). Smallest, and it proves the",
+      "status": "done"
+    },
+    {
+      "id": 10,
+      "title": "4.2 `FinancialDashboardService` (3 references). Reporting only, no tax",
+      "status": "done"
+    },
+    {
+      "id": 11,
+      "title": "4.3 `InvoiceGenerationService` (2 references) and",
+      "status": "done"
+    },
+    {
+      "id": 12,
+      "title": "4.4 `WBSOExportValidationGuard` (5 references). Subsidy. Run old and",
+      "status": "pending"
+    },
+    {
+      "id": 13,
+      "title": "4.5 `UrencriteriumGuard` (2 references). A wrong 1225-hour count costs",
+      "status": "pending"
+    },
+    {
+      "id": 14,
+      "title": "5.1 Write the schema-prune runbook step that deletes",
+      "status": "done"
+    },
+    {
+      "id": 15,
+      "title": "5.2 The same runbook step deletes",
+      "status": "done"
+    },
+    {
+      "id": 16,
+      "title": "5.3 Update the four affected specs: `invoice-from-time-and-expense`,",
+      "status": "done"
+    },
+    {
+      "id": 17,
+      "title": "6.1 Every hours surface shows a named empty state when humaniq is",
+      "status": "done"
+    },
+    {
+      "id": 18,
+      "title": "6.2 Add a test that asserts the empty state, not the zero.",
+      "status": "done"
+    }
+  ]
+}

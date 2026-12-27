@@ -154,7 +154,8 @@ final class RegisterLifecycleGuardsResolveTest extends TestCase {
 			'OCA\Shillinq\Lifecycle\GLReversalGuard::isReversed',
 			'OCA\Shillinq\Lifecycle\WriteOffReasonGuard::requireReason',
 			'OCA\Shillinq\Guard\VatSubmissionGuard::requireApproval',
-			'OCA\Shillinq\Guard\BcfSubmissionGuard::requireApproval',
+			// BcfClaim submit and submitApproved: BcfClaimGuard applies the approval threshold (submission-approval-evidence).
+			'OCA\Shillinq\Lifecycle\BcfClaimGuard::canSubmit',
 			'OCA\Shillinq\Lifecycle\APGuard::isInvoiceNumberUnique',
 			'OCA\Shillinq\Lifecycle\APGuard::requireWriteOffReason',
 			'OCA\Shillinq\Lifecycle\WBSOExportValidationGuard',

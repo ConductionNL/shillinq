@@ -152,6 +152,7 @@ trait PortalContributionConstants {
 		'dunning',
 		'paymentAccountId',
 		'paymentAccountName',
+		'paidAt',
 	];
 
 	/**
@@ -530,10 +531,12 @@ trait PortalContributionConstants {
 	/**
 	 * A client's own payment term: the CustomerMaster that carries the
 	 * account's `pipelinq.clientId` claim in `externalReference`, read by that
-	 * field, and only its term. So the portal shows the client's own term
-	 * instead of one number written in the site (a client pays by transfer).
+	 * field, and only its term and how its invoices reach it (the way and the
+	 * address). So the portal shows the client's own term instead of one
+	 * number written in the site (a client pays by transfer), and the
+	 * 'Factuur' and 'Naar' rows of board conduction/PtInvoices.
 	 *
-	 * @spec openspec/changes/portal-client-payment-term/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md
 	 *
 	 * @var array<string, mixed>
 	 */
@@ -545,13 +548,19 @@ trait PortalContributionConstants {
 		'scopeClaim' => self::CLIENT_SCOPE_CLAIM,
 		'label' => 'Payment and invoices',
 		'listable' => false,
-		'fields' => ['paymentTermDays'],
-		'detail' => ['fields' => ['paymentTermDays']],
+		'fields' => ['paymentTermDays', 'deliveryMethod', 'invoiceEmail', 'address'],
+		'detail' => ['fields' => ['paymentTermDays', 'deliveryMethod', 'invoiceEmail', 'address']],
 		'fieldConfigs' => [
 			'paymentTermDays' => [
 				'label' => 'Payment term',
 				'template' => '{value} days',
 			],
+			'deliveryMethod' => [
+				'label' => 'Invoice',
+				'valueLabels' => self::BILLING_COLLECTION['fieldConfigs']['deliveryMethod']['valueLabels'],
+			],
+			'invoiceEmail' => ['label' => 'Invoice email'],
+			'address' => ['label' => 'Address'],
 		],
 	];
 
@@ -563,7 +572,7 @@ trait PortalContributionConstants {
 	 * join). Not listable: a row the site reads for its strip-card board.
 	 * Hours used are purchasedHours minus openingBalanceHours.
 	 *
-	 * @spec openspec/changes/portal-client-strip-cards/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-reads-its-own-strip-cards
 	 *
 	 * @var array<string, mixed>
 	 */
@@ -587,7 +596,8 @@ trait PortalContributionConstants {
 			'poolId',
 			'description',
 			'purchasedHours',
-			'openingBalanceHours',
+			'remainingHours',
+			'lowBalance',
 			'lowBalanceThresholdHours',
 			'periodStart',
 			'periodEnd',
@@ -596,9 +606,40 @@ trait PortalContributionConstants {
 		],
 		'fieldConfigs' => [
 			'purchasedHours' => ['label' => 'Hours bought'],
-			'openingBalanceHours' => ['label' => 'Hours left'],
+			'remainingHours' => ['label' => 'Hours left'],
+			'lowBalance' => ['label' => 'Low balance'],
 			'periodEnd' => ['label' => 'Valid until'],
 		],
+	];
+
+	/**
+	 * A client-portal account's own subscriptions: a RecurringInvoiceProfile
+	 * whose customerMasterId is the customer whose externalReference is the
+	 * account's pipelinq.clientId claim (one-hop join). Not listable: rows the
+	 * site reads for the limits on its environment page, the storage and the
+	 * licences the subscription covers ('van 1 TB', 'van 250', board
+	 * conduction/PtEnvironment). Read only, so no cancel action.
+	 *
+	 * @spec openspec/changes/client-subscription-limits/specs/portal-contribution/spec.md
+	 *
+	 * @var array<string, mixed>
+	 */
+	private const CLIENT_SUBSCRIPTIONS_COLLECTION = [
+		'id' => 'subscriptions',
+		'register' => 'shillinq',
+		'schema' => 'RecurringInvoiceProfile',
+		'scopeField' => 'customerMasterId',
+		'scopeClaim' => self::CLIENT_SCOPE_CLAIM,
+		'via' => [
+			'register' => 'shillinq',
+			'schema' => 'CustomerMaster',
+			'scopeField' => 'externalReference',
+			'targetField' => 'id',
+			'match' => 'scopeField',
+		],
+		'label' => 'My subscriptions',
+		'listable' => false,
+		'fields' => self::SUBSCRIPTION_FIELDS,
 	];
 
 	/**

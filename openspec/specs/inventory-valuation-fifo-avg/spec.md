@@ -146,6 +146,7 @@ On each outbound movement for an `average` item, COGS is posted at
 the current `unitCost` (no lot traversal required).
 
 #### Scenario: Moving-average recalculates correctly on receipt
+@e2e exclude covered by tests/Unit/Service/MovingAverageValuationServiceTest.php::testMovingAverageRecalculatesOnReceipt (phpunit)
 
 - **GIVEN** item `KP-A4-500` in `Centraal Depot` with
   `InventoryValuation`: qty 100, unitCost EUR 3,50, totalValue EUR 350,00
@@ -153,7 +154,7 @@ the current `unitCost` (no lot traversal required).
   arrives
 - **THEN** the new `unitCost` MUST be `(100 × 3.50 + 200 × 4.00) / 300`
   = EUR 3,8333 (4 dp)
-- **AND** `totalValue` MUST be 300 × 3,8333 = EUR 1.150,00 (2 dp).
+- **AND** `totalValue` MUST be 300 × 3,8333 = EUR 1.149,99 (2 dp; the unit cost is rounded to 4 dp before it is multiplied back).
 
 #### Scenario: Moving-average outbound uses current average cost
 @e2e exclude covered by tests/Unit/Service/MovingAverageValuationServiceTest.php::testMovingAverageOutboundUsesCurrentAverage (phpunit)

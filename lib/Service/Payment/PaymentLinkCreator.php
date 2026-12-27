@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/receivables-payment-links/tasks.md#task-1.3
+ * @spec openspec/changes/archive/2026-12-26-receivables-payment-links/tasks.md#task-1.3
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -40,7 +40,7 @@ use Throwable;
 /**
  * Creates the provider checkout of a newly raised payment request.
  *
- * @spec openspec/changes/receivables-payment-links/tasks.md#task-1.3
+ * @spec openspec/changes/archive/2026-12-26-receivables-payment-links/tasks.md#task-1.3
  */
 class PaymentLinkCreator {
 
@@ -91,7 +91,7 @@ class PaymentLinkCreator {
 	 *
 	 * @return array<string, string> paymentIntentId, providerPaymentId, paymentLink and checkoutExpiresAt, or [].
 	 *
-	 * @spec openspec/changes/receivables-payment-links/specs/ar-invoice-payment-links/spec.md#requirement-a-payment-request-gets-a-live-link-from-the-provider-through-integriq-req-rpl-001
+	 * @spec openspec/changes/archive/2026-12-26-receivables-payment-links/specs/ar-invoice-payment-links/spec.md#requirement-a-payment-request-gets-a-live-link-from-the-provider-through-integriq-req-rpl-001
 	 * @spec openspec/changes/archive/2026-11-29-payer-returns-to-the-raising-app/tasks.md#task-1
 	 */
 	public function linkFieldsFor(array $request, string $returnUrl = ''): array {
@@ -120,7 +120,7 @@ class PaymentLinkCreator {
 	 *
 	 * @return array<string, string>
 	 *
-	 * @spec openspec/changes/receivables-payment-links/tasks.md#task-1.3
+	 * @spec openspec/changes/archive/2026-12-26-receivables-payment-links/tasks.md#task-1.3
 	 */
 	public static function fieldsOf(PaymentSessionResult $session): array {
 		if ($session->dormant === true || $session->checkoutUrl === '' || $session->paymentIntentId === '') {

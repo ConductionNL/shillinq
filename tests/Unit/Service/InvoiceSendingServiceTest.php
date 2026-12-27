@@ -33,6 +33,7 @@ use OCA\Shillinq\Service\EInvoice\ArInvoiceUblMapper;
 use OCA\Shillinq\Service\EInvoice\EInvoiceArtefactStore;
 use OCA\Shillinq\Service\EInvoice\EInvoiceService;
 use OCA\Shillinq\Service\EInvoice\EInvoiceValidationService;
+use OCA\Shillinq\Service\EInvoice\InvoiceUblFile;
 use OCA\Shillinq\Service\InvoicePdfGenerator;
 use OCA\Shillinq\Service\IntegriqCloudEventPublisher;
 use OCA\Shillinq\Service\InvoiceSendingService;
@@ -51,6 +52,7 @@ use OCP\Mail\IMessage;
 use OutOfBoundsException;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
@@ -359,7 +361,7 @@ class InvoiceSendingServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/receivables-payment-links/tasks.md#task-3.2
+	 * @spec openspec/changes/archive/2026-12-26-receivables-payment-links/tasks.md#task-3.2
 	 */
 	public function testALiveAdapterPutsThePayLinkInTheMail(): void {
 		$payLinks = $this->payLinks(dormant: false);
@@ -379,7 +381,7 @@ class InvoiceSendingServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/receivables-payment-links/tasks.md#task-3.2
+	 * @spec openspec/changes/archive/2026-12-26-receivables-payment-links/tasks.md#task-3.2
 	 */
 	public function testWithoutALiveAdapterTheMailHasNoPayLink(): void {
 		foreach ([$this->payLinks(dormant: true), $this->payLinks(dormant: null), null] as $payLinks) {
@@ -424,10 +426,11 @@ class InvoiceSendingServiceTest extends TestCase {
 	 * @param array<int, string>   $accessible  The administrations the user may act on.
 	 * @param string|null          $participant The Peppol participant the port finds.
 	 * @param PayLinkService|null  $payLinks    The pay link service, or none.
+	 * @param InvoiceUblFile|null  $ublFile     The UBL file store, or none.
 	 *
 	 * @return InvoiceSendingService
 	 */
-	private function service(array $customer, array $invoice = [], array $accessible = ['adm-1'], ?string $participant = null, ?PayLinkService $payLinks = null): InvoiceSendingService {
+	private function service(array $customer, array $invoice = [], array $accessible = ['adm-1'], ?string $participant = null, ?PayLinkService $payLinks = null, ?InvoiceUblFile $ublFile = null): InvoiceSendingService {
 		$this->saved = [];
 		$store = new FlakyInvoiceStore(
 			data: [
@@ -472,8 +475,88 @@ class InvoiceSendingServiceTest extends TestCase {
 			time: $time,
 			logger: $this->logger,
 			payLinks: $payLinks,
+			ublFile: $ublFile,
 		);
 	}//end service()
+
+	/**
+	 * A UBL file store whose OpenRegister file service records what it is
+	 * asked to add, and answers file 917.
+	 *
+	 * @param array<int, array<string, mixed>> $added Filled with each added file.
+	 *
+	 * @return InvoiceUblFile
+	 */
+	private function ublFile(array &$added): InvoiceUblFile {
+		$files = new class($added) {
+			/**
+			 * @param array<int, array<string, mixed>> $added The added files.
+			 */
+			public function __construct(private array &$added) {
+			}
+
+			/**
+			 * @param string $objectEntity The object id.
+			 * @param string $fileName     The file name.
+			 * @param string $content      The content.
+			 * @param bool   $share        Whether to share.
+			 *
+			 * @return object
+			 */
+			public function addFile(string $objectEntity, string $fileName, string $content, bool $share = false): object {
+				$this->added[] = ['object' => $objectEntity, 'name' => $fileName, 'share' => $share, 'content' => $content];
+				return new class {
+					/** @return int */
+					public function getId(): int {
+						return 917;
+					}
+				};
+			}
+		};
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturn($files);
+
+		return new InvoiceUblFile(ublMapper: new ArInvoiceUblMapper(), container: $container);
+	}//end ublFile()
+
+	/**
+	 * A sent invoice stores its shared UBL file and names it in `ublRef`.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/sales-invoice-ubl-file/specs/portal-contribution/spec.md#requirement-a-sent-sales-invoice-carries-its-ubl-file
+	 */
+	public function testASentInvoiceStoresItsUblFileAndNamesItInUblRef(): void {
+		$added   = [];
+		$service = $this->service(customer: ['email' => 'info@dekorenaar.example'], ublFile: $this->ublFile(added: $added));
+
+		$outcome = $service->send(administrationId: 'adm-1', invoiceId: 'inv-1');
+
+		$this->assertSame(InvoiceSendingService::STATUS_SENT, $outcome['status']);
+		$this->assertCount(1, $added);
+		$this->assertSame(['inv-1', 'Factuur-2026-0412.xml', true], [$added[0]['object'], $added[0]['name'], $added[0]['share']]);
+		$this->assertStringContainsString('<cbc:ID>2026-0412</cbc:ID>', $added[0]['content']);
+		$this->assertSame('917', $this->lastSaved()['ublRef']);
+	}//end testASentInvoiceStoresItsUblFileAndNamesItInUblRef()
+
+	/**
+	 * A failed send writes no UBL file and leaves `ublRef` alone.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/sales-invoice-ubl-file/specs/portal-contribution/spec.md#requirement-a-sent-sales-invoice-carries-its-ubl-file
+	 */
+	public function testAFailedSendWritesNoUblFile(): void {
+		$this->mailAnswer = new RuntimeException('Connection refused');
+		$added   = [];
+		$service = $this->service(customer: ['email' => 'info@dekorenaar.example'], ublFile: $this->ublFile(added: $added));
+
+		$outcome = $service->send(administrationId: 'adm-1', invoiceId: 'inv-1');
+
+		$this->assertSame(InvoiceSendingService::STATUS_FAILED, $outcome['status']);
+		$this->assertSame([], $added);
+		$this->assertArrayNotHasKey('ublRef', $this->lastSaved());
+	}//end testAFailedSendWritesNoUblFile()
 
 	/**
 	 * An e-invoice file store that stores every file.

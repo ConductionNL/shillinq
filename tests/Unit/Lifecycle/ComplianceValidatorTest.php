@@ -508,6 +508,91 @@ class ComplianceValidatorTest extends TestCase {
 	}//end testWarningSeverityFailureDoesNotBlock()
 
 	/**
+	 * A blocking rule of a type without a check fails closed and the log names it.
+	 *
+	 * @return void
+	 */
+	public function testABlockingRuleTypeWithoutACheckBlocksActivation(): void {
+		foreach (['transaction-limit', 'reporting-period'] as $ruleType) {
+			$named  = false;
+			$logger = $this->createMock(originalClassName: LoggerInterface::class);
+			$logger->method('warning')
+				->willReturnCallback(
+					static function (string $message, array $context = []) use (&$named, $ruleType): void {
+						if (str_contains(haystack: $message, needle: 'no check yet') === true
+							&& ($context['ruleNumber'] ?? null) === 'rule-unchecked'
+							&& ($context['ruleType'] ?? null) === $ruleType
+						) {
+							$named = true;
+						}
+					}
+				);
+			$validator = new ComplianceValidator(
+				appConfig: $this->appConfig,
+				logger: $logger,
+				objectService: new DuckObjectServiceAdapter(
+					$this->buildObjectServiceMock(
+						bankingRuleRules: [
+							[
+								'ruleNumber' => 'rule-unchecked',
+								'ruleType' => $ruleType,
+								'severity' => 'blocking',
+								'isActive' => true,
+								'evaluationCriteria' => [],
+							],
+						]
+					)
+				),
+			);
+
+			$this->assertFalse(
+				condition: $validator->isCompliant(account: $this->buildAccount()),
+				message: "A blocking {$ruleType} rule has no check, so activation must be blocked."
+			);
+			$this->assertTrue(condition: $named, message: "The log must name the {$ruleType} rule and say its type has no check yet.");
+		}
+
+	}//end testABlockingRuleTypeWithoutACheckBlocksActivation()
+
+	/**
+	 * A warning rule of a type without a check is logged as failed and does not block.
+	 *
+	 * @return void
+	 */
+	public function testAWarningRuleTypeWithoutACheckDoesNotBlock(): void {
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger->expects($this->once())
+			->method('info')
+			->with(
+				$this->stringContains('rule failed'),
+				$this->callback(static fn (array $context): bool => $context['severity'] === 'warning')
+			);
+		$validator = new ComplianceValidator(
+			appConfig: $this->appConfig,
+			logger: $logger,
+			objectService: new DuckObjectServiceAdapter(
+				$this->buildObjectServiceMock(
+					bankingRuleRules: [
+						[
+							'ruleNumber' => 'rule-unchecked',
+							'ruleType' => 'transaction-limit',
+							'severity' => 'warning',
+							'isActive' => true,
+							'evaluationCriteria' => [],
+						],
+					]
+				)
+			),
+		);
+
+		$this->assertTrue(
+			condition: $validator->isCompliant(account: $this->buildAccount()),
+			message: 'A warning rule without a check is logged as failed but must not block.'
+		);
+
+	}//end testAWarningRuleTypeWithoutACheckDoesNotBlock()
+
+	/**
 	 * Multi-criteria check: one rule passes, another (blocking) fails → returns false.
 	 *
 	 * Corresponds to REQ-SCHATKIST-005 scenario: multi-criteria check fails on segregation only.

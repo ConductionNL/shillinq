@@ -45,6 +45,8 @@ use Psr\Log\AbstractLogger;
 use RuntimeException;
 use Stringable;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Shillinq\Util\ObjectRows;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Calendar bookings golden tests.
@@ -54,6 +56,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
+#[UsesClass(ObjectRows::class)]
 final class CalendarBookingsGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/fixtures/calendar-bookings-golden.json';

@@ -28,6 +28,7 @@ shillinq SHALL declare a `setup` block whose `administration` (writes `administr
 shillinq SHALL run chart-of-accounts and region-specific seeding via `POST /apps/shillinq/api/setup/action/seed` (admin-only, CSRF) **server-side with system privileges**, and SHALL reject the action with HTTP 422 while any required step (`administration` / `region` / `rgs-template`) is unmet, enforcing the C2 "no tenant data without administration_id" constraint at the server, not only in the UI.
 
 #### Scenario: Seed runs only after required choices
+@e2e exclude covered by tests/Unit/Controller/SetupControllerTest.php::testRunActionSeedRunsWhenRequiredStepsAreSet (phpunit)
 
 - **GIVEN** `administration_id`, `legal_region` and `rgs_template` are all set
 - **WHEN** the wizard POSTs `setup/action/seed`
@@ -47,6 +48,7 @@ shillinq SHALL run chart-of-accounts and region-specific seeding via `POST /apps
 shillinq SHALL expose `GET /apps/shillinq/api/setup/status` returning `{ version, completed, steps }` where each required step's `done` reflects its config key being set and `seed.done` reflects a chart of accounts existing for the active administration; `completed` SHALL be true only when every required step is done.
 
 #### Scenario: Completion flag set after required steps
+@e2e exclude covered by tests/Unit/Controller/SetupControllerTest.php::testStatusReportsCompletedWhenAllRequiredStepsSet (phpunit)
 
 - **GIVEN** all required steps report done
 - **WHEN** the wizard re-queries status

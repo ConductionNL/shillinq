@@ -1,0 +1,852 @@
+{
+  "info": {
+    "name": "shillinq-api-time-intake",
+    "description": "POST /api/billing/time-intake: a new batch drafts an invoice (200), the same batch again is a replay, the same batch id with other content is a 409, and a batch that cannot be billed is a 422 that writes nothing. Seeds its own administration, membership and customer and removes them again.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "admin_user",
+      "value": "admin"
+    },
+    {
+      "key": "admin_password",
+      "value": "admin"
+    },
+    {
+      "key": "admin_token",
+      "value": "admin"
+    },
+    {
+      "key": "administration_id",
+      "value": ""
+    },
+    {
+      "key": "batch_id",
+      "value": ""
+    },
+    {
+      "key": "entry_id",
+      "value": ""
+    },
+    {
+      "key": "invoice_id",
+      "value": ""
+    },
+    {
+      "key": "membership_id",
+      "value": ""
+    },
+    {
+      "key": "administration_object_id",
+      "value": ""
+    },
+    {
+      "key": "customer_id",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "app password for {{admin_user}}",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/ocs/v2.php/core/getapppassword?format=json",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('an app password is issued', function () { pm.response.to.have.status(200); });",
+              "pm.collectionVariables.set('admin_token', pm.response.json().ocs.data.apppassword);"
+            ]
+          }
+        },
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set('administration_id', 'newman-ti-' + Date.now());",
+              "pm.collectionVariables.set('batch_id', 'newman-ti-batch-' + Date.now());",
+              "pm.collectionVariables.set('entry_id', 'newman-ti-entry-' + Date.now());"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "membership of {{admin_user}} in the administration",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/AdministrationMembership",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_token}}"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"userId\": \"{{admin_user}}\", \"administrationId\": \"{{administration_id}}\", \"role\": \"eigenaar\", \"mayPostJournalEntries\": true}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('the membership is created', function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+              "const b = pm.response.json();",
+              "pm.collectionVariables.set('membership_id', b.id || (b['@self'] && b['@self'].id) || '');"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "administration: seeded",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/Administration",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_token}}"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"administrationCode\": \"{{administration_id}}\", \"name\": \"Newman Uren B.V.\", \"legalForm\": \"bv\", \"kvkNumber\": \"12345678\", \"vatNumber\": \"NL123456789B01\", \"jurisdiction\": \"NL\", \"address\": {\"street\": \"Stationsplein\", \"houseNumber\": \"1\", \"postcode\": \"3311 AA\", \"city\": \"Zuiddrecht\", \"country\": \"NL\"}}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('the administration is created', function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+              "const b = pm.response.json();",
+              "pm.collectionVariables.set('administration_object_id', b.id || (b['@self'] && b['@self'].id) || '');"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "make it the active administration",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/administrations/switch",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_token}}"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"administrationId\": \"{{administration_id}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('active', function () { pm.expect(pm.response.json().activeAdministrationId).to.eql(pm.collectionVariables.get('administration_id')); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "customer: seeded in the administration",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/CustomerMaster",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_token}}"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"administrationId\": \"{{administration_id}}\", \"customerId\": \"K-TI-NEWMAN\", \"legalName\": \"Gemeente Voorbeeld\", \"email\": \"klant@example.nl\", \"vatId\": \"NL001234567B01\", \"address\": {\"street\": \"Lindelaan\", \"houseNumber\": \"14\", \"postcode\": \"3312 AB\", \"city\": \"Zuiddrecht\", \"country\": \"NL\"}}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('the customer is created', function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+              "const b = pm.response.json();",
+              "pm.collectionVariables.set('customer_id', b.id || (b['@self'] && b['@self'].id) || '');"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "a new batch drafts an invoice",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/billing/time-intake",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_token}}"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"batchId\": \"{{batch_id}}\", \"organisationRef\": \"K-TI-NEWMAN\", \"billingModel\": \"t_and_m\", \"currency\": \"EUR\", \"period\": {\"start\": \"2026-12-01\", \"end\": \"2026-12-31\"}, \"entries\": [{\"externalId\": \"{{entry_id}}\", \"date\": \"2026-12-10\", \"minutes\": 120, \"description\": \"Newman time-intake entry\", \"hourlyRate\": 100}]}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 200', function () { pm.response.to.have.status(200); });",
+              "const b = pm.response.json();",
+              "pm.test('the answer names the invoice', function () { pm.expect(b.invoiceId).to.be.a('string').and.not.empty; pm.expect(b.status).to.eql('draft'); pm.expect(b.lines).to.eql(1); pm.expect(b.invoiceNumber).to.be.a('string'); });",
+              "pm.test('it is not a replay', function () { pm.expect(b.duplicated).to.eql(false); });",
+              "pm.collectionVariables.set('invoice_id', b.invoiceId);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "the same batch again is a replay",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/billing/time-intake",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_token}}"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"batchId\": \"{{batch_id}}\", \"organisationRef\": \"K-TI-NEWMAN\", \"billingModel\": \"t_and_m\", \"currency\": \"EUR\", \"period\": {\"start\": \"2026-12-01\", \"end\": \"2026-12-31\"}, \"entries\": [{\"externalId\": \"{{entry_id}}\", \"date\": \"2026-12-10\", \"minutes\": 120, \"description\": \"Newman time-intake entry\", \"hourlyRate\": 100}]}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 200', function () { pm.response.to.have.status(200); });",
+              "const b = pm.response.json();",
+              "pm.test('it is the same invoice', function () { pm.expect(b.invoiceId).to.eql(pm.collectionVariables.get('invoice_id')); });",
+              "pm.test('it is flagged as a replay', function () { pm.expect(b.duplicated).to.eql(true); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "the same batch id with other content is a conflict",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/billing/time-intake",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_token}}"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"batchId\": \"{{batch_id}}\", \"organisationRef\": \"K-TI-NEWMAN\", \"billingModel\": \"t_and_m\", \"currency\": \"EUR\", \"period\": {\"start\": \"2026-12-01\", \"end\": \"2026-12-31\"}, \"entries\": [{\"externalId\": \"{{entry_id}}\", \"date\": \"2026-12-10\", \"minutes\": 240, \"description\": \"Newman time-intake entry\", \"hourlyRate\": 100}]}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 409', function () { pm.response.to.have.status(409); });",
+              "pm.test('it carries its machine code', function () { pm.expect(pm.response.json().error).to.eql('billing-time-intake-conflict'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "a batch whose entry has no usable rate is refused",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/billing/time-intake",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_token}}"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"batchId\": \"{{batch_id}}-norate\", \"organisationRef\": \"K-TI-NEWMAN\", \"billingModel\": \"t_and_m\", \"currency\": \"EUR\", \"period\": {\"start\": \"2026-12-01\", \"end\": \"2026-12-31\"}, \"entries\": [{\"externalId\": \"{{entry_id}}-norate\", \"date\": \"2026-12-11\", \"minutes\": 60, \"description\": \"No rate\"}]}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 422', function () { pm.response.to.have.status(422); });",
+              "pm.test('it carries its machine code', function () { pm.expect(pm.response.json().error).to.eql('billing-time-intake-unprocessable'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "a batch for an unknown customer is refused",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/billing/time-intake",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_token}}"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"batchId\": \"{{batch_id}}-nobody\", \"organisationRef\": \"K-TI-NOBODY\", \"billingModel\": \"t_and_m\", \"currency\": \"EUR\", \"period\": {\"start\": \"2026-12-01\", \"end\": \"2026-12-31\"}, \"entries\": [{\"externalId\": \"{{entry_id}}-nobody\", \"date\": \"2026-12-12\", \"minutes\": 60, \"description\": \"Unknown customer\", \"hourlyRate\": 100}]}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 422', function () { pm.response.to.have.status(422); });",
+              "pm.test('it carries its machine code', function () { pm.expect(pm.response.json().error).to.eql('billing-time-intake-unprocessable'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "a refused batch wrote nothing: it is a new batch afterwards",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/TimeIntakeBatch?administrationId={{administration_id}}&_limit=50",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_token}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const rows = pm.response.json().results || [];",
+              "pm.test('only the accepted batch is recorded', function () { pm.expect(rows.map(function (r) { return r.batchId; })).to.eql([pm.collectionVariables.get('batch_id')]); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "cleanup: the administration's invoices, hours, batches and rate cards",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/CustomerMaster/{{customer_id}}",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_token}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('cleanup answered', function () { pm.expect(pm.response.code).to.be.below(500); });",
+              "const base = pm.variables.replaceIn('{{base_url}}') + '/index.php/apps/openregister/api/objects/shillinq/';",
+              "const adm = pm.collectionVariables.get('administration_id');",
+              "const headers = { 'OCS-APIRequest': 'true', 'Accept': 'application/json', 'Authorization': 'Basic ' + CryptoJS.enc.Base64.stringify(CryptoJS.enc.Utf8.parse(pm.variables.replaceIn('{{admin_user}}') + ':' + pm.collectionVariables.get('admin_token'))) };",
+              "['BillableInvoiceLine', 'BillableInvoice', 'UrenRegistratie', 'TimeIntakeBatch', 'RateCard'].forEach(function (schema) {",
+              "  pm.sendRequest({ url: base + schema + '?administrationId=' + encodeURIComponent(adm) + '&_limit=100', method: 'GET', header: headers }, function (err, res) {",
+              "    if (err || res.code !== 200) { return; }",
+              "    (res.json().results || []).forEach(function (row) {",
+              "      pm.sendRequest({ url: base + schema + '/' + row.id, method: 'DELETE', header: headers }, function () {});",
+              "    });",
+              "  });",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "delete customer",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/CustomerMaster/{{customer_id}}",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_token}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('cleanup answered', function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "delete administration",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/Administration/{{administration_object_id}}",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_token}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('cleanup answered', function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "delete membership",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/AdministrationMembership/{{membership_id}}",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_token}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('cleanup answered', function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

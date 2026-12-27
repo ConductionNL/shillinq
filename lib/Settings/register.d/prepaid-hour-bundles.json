@@ -92,6 +92,178 @@
 						"title": "External Reference",
 						"description": "Identifier of the pool in the system it was imported from, for example a Tempo account.",
 						"example": "tempo-account:CARD-1"
+					},
+					"remainingHours": {
+						"type": "number",
+						"readOnly": true,
+						"nullable": true,
+						"title": "Remaining Hours",
+						"description": "Hours left on a prepaid pool: purchasedHours minus the hours of its materialized drawdowns. Negative when more was booked than bought. Empty for a periodic pool.",
+						"example": 5
+					},
+					"lowBalance": {
+						"type": "boolean",
+						"readOnly": true,
+						"title": "Low Balance",
+						"description": "True when a prepaid pool's remaining hours are at or below lowBalanceThresholdHours, so the client can be offered a new bundle.",
+						"example": false
+					}
+				},
+				"x-openregister-aggregate-refs": {
+					"drawnHours": {
+						"metric": "sum",
+						"schema": "RetainerDrawdown",
+						"field": "hoursOrAmount",
+						"filters": {
+							"poolId": "@self.id",
+							"status": "materialized"
+						}
+					}
+				},
+				"x-openregister-calculations": {
+					"remainingHours": {
+						"materialise": true,
+						"targetField": "remainingHours",
+						"type": "number",
+						"description": "REQ-RETN-014: purchasedHours minus the materialized drawdown hours, unclipped; null for a periodic pool. A save-time snapshot like every aggregate-reference: re-saving the pool or occ openregister:rematerialise-calculations refreshes it.",
+						"expression": {
+							"if": [
+								{
+									"eq": [
+										{
+											"prop": "poolKind"
+										},
+										{
+											"lit": "prepaid"
+										}
+									]
+								},
+								{
+									"-": [
+										{
+											"coalesce": [
+												{
+													"prop": "purchasedHours"
+												},
+												{
+													"lit": 0
+												}
+											]
+										},
+										{
+											"coalesce": [
+												{
+													"prop": "@aggregate.drawnHours"
+												},
+												{
+													"lit": 0
+												}
+											]
+										}
+									]
+								},
+								{
+									"lit": null
+								}
+							]
+						},
+						"dependsOn": [
+							"poolKind",
+							"purchasedHours"
+						]
+					},
+					"lowBalance": {
+						"materialise": true,
+						"targetField": "lowBalance",
+						"type": "boolean",
+						"description": "REQ-RETN-014: a prepaid pool whose remaining hours are at or below its lowBalanceThresholdHours.",
+						"expression": {
+							"and": [
+								{
+									"eq": [
+										{
+											"prop": "poolKind"
+										},
+										{
+											"lit": "prepaid"
+										}
+									]
+								},
+								{
+									"ne": [
+										{
+											"prop": "lowBalanceThresholdHours"
+										},
+										{
+											"lit": null
+										}
+									]
+								},
+								{
+									"lte": [
+										{
+											"-": [
+												{
+													"coalesce": [
+														{
+															"prop": "purchasedHours"
+														},
+														{
+															"lit": 0
+														}
+													]
+												},
+												{
+													"coalesce": [
+														{
+															"prop": "@aggregate.drawnHours"
+														},
+														{
+															"lit": 0
+														}
+													]
+												}
+											]
+										},
+										{
+											"prop": "lowBalanceThresholdHours"
+										}
+									]
+								}
+							]
+						},
+						"dependsOn": [
+							"poolKind",
+							"purchasedHours",
+							"lowBalanceThresholdHours"
+						]
+					}
+				}
+			},
+			"RetainerDrawdown": {
+				"x-shillinq-drawdown-sources": {
+					"description": "Which approved hours draw down a prepaid pool (REQ-RETN-015), in match order: the first rule that finds exactly one active prepaid pool wins. More than one candidate or none means no drawdown, logged, never a guess. Read by lib/Service/Retainer/PrepaidDrawdownRules.php.",
+					"TimeEntry": {
+						"app": "humaniq",
+						"when": {
+							"approvalState": "approved"
+						},
+						"hoursField": "hours",
+						"dateField": "date",
+						"match": [
+							{
+								"poolField": "projectId",
+								"entryField": "projectId"
+							},
+							{
+								"poolField": "clientId",
+								"entryField": "domainObjectRef",
+								"typeField": "domainObjectType",
+								"types": [
+									"pipelinq:client"
+								]
+							}
+						]
 					}
 				}
 			}

@@ -208,6 +208,8 @@ already shipped by `compliance-deadline-calendar` REQ-CDC-005 and is not
 rebuilt here.
 
 #### Scenario: A handler sees the contract behind the case
+@e2e exclude covered by tests/Unit/Integration/ContractLeafProviderTest.php::testAHandlerSeesTheContractBehindTheCase (phpunit)
+@e2e exclude covered by tests/Unit/Integration/ContractLeafProviderTest.php::testAnExpiringContractIsReportedAsNeedingAttention (phpunit)
 
 - **GIVEN** a case naming a contract that expires in 30 days
 - **WHEN** the handler opens the case

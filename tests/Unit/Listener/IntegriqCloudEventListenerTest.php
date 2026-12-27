@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/receivables-payment-links/tasks.md#task-2.1
+ * @spec openspec/changes/archive/2026-12-26-receivables-payment-links/tasks.md#task-2.1
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -124,6 +124,10 @@ final class IntegriqCloudEventListenerTest extends TestCase {
 		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static function (string $app, string $key, string $default = ''): string {
+				if ($key === 'paymentRevenueAccounts') {
+					return '{"clearing":"1290"}';
+				}
+
 				return $default;
 			}
 		);

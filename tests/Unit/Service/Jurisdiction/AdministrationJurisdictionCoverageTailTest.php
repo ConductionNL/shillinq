@@ -27,6 +27,8 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Service\Jurisdiction\AdministrationJurisdiction;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
+use OCA\Shillinq\Support\RegisterSlug;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A GL transaction returned as an entity is read through jsonSerialize():
@@ -34,6 +36,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Shillinq\Service\Jurisdiction\AdministrationJurisdiction
  */
+#[UsesClass(RegisterSlug::class)]
 final class AdministrationJurisdictionCoverageTailTest extends TestCase {
 
 	/**

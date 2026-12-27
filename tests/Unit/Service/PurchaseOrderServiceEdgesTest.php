@@ -50,6 +50,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\Shillinq\Service\PurchaseOrder\PeppolOrderEnvelope;
 
 /**
  * PurchaseOrderService edge-case tests.
@@ -64,6 +65,7 @@ use RuntimeException;
 #[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
 #[UsesClass(\OCA\Shillinq\Util\ObjectRows::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Shillinq\Support\Cents::class)]
+#[UsesClass(PeppolOrderEnvelope::class)]
 final class PurchaseOrderServiceEdgesTest extends TestCase {
 
 	/**

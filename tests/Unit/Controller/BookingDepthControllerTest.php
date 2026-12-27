@@ -357,6 +357,15 @@ final class BookingDepthControllerTest extends TestCase {
 		self::assertContains('AppointmentSeries', $schemasSaved);
 		self::assertSame(4, count(array_filter($schemasSaved, static fn (string $s): bool => $s === 'Appointment')));
 
+		// The series is active and every occurrence is tagged with its series and zero-based index.
+		$series = array_values(array_filter($objectService->saved, static fn (array $s): bool => $s['schema'] === 'AppointmentSeries'));
+		self::assertSame('active', $series[0]['object']['status']);
+		$occurrences = array_values(array_filter($objectService->saved, static fn (array $s): bool => $s['schema'] === 'Appointment'));
+		self::assertSame([0, 1, 2, 3], array_map(static fn (array $s): int => (int)$s['object']['recurrenceIndex'], $occurrences));
+		foreach ($occurrences as $occurrence) {
+			self::assertSame('series-1', $occurrence['object']['seriesId']);
+		}
+
 	}//end testCreateSeriesGeneratesAppointments()
 
 	/**

@@ -563,7 +563,7 @@ export default {
 }
 
 .segment-pnl-dashboard__amount-cell--negative {
-	color: var(--color-error, #d40000);
+	color: var(--color-error-text, #d40000);
 }
 
 .segment-pnl-dashboard__row--child .segment-pnl-dashboard__group-cell {
@@ -588,6 +588,6 @@ export default {
 
 .segment-pnl-dashboard__error {
 	margin-top: calc(var(--default-grid-baseline, 4px) * 2);
-	color: var(--color-error, #d40000);
+	color: var(--color-error-text, #c9302c);
 }
 </style>

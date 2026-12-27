@@ -311,6 +311,7 @@ be allowed from every open state. Setting the mark SHALL show the amount
 that will be released and ask for confirmation.
 
 #### Scenario: The last invoice releases EUR 5,000
+@e2e exclude covered by tests/Unit/Commitment/CommitmentYearEndTest.php::testTheLastInvoiceReleasesTheRest (phpunit)
 
 - GIVEN V-2026-0114 with EUR 5,000 remaining after an invoice of EUR 15,000
 - WHEN the buyer marks that invoice as the last one and confirms the release of EUR 5,000

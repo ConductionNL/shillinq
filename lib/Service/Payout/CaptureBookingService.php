@@ -31,6 +31,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Service\Payout;
 
+use InvalidArgumentException;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
@@ -103,6 +104,8 @@ class CaptureBookingService {
 	 *
 	 * @return array<string, mixed>|null A draft JournalEntry: debit clearing, credit debtors, for the captured amount.
 	 *
+	 * @throws InvalidArgumentException When no clearing account is configured.
+	 *
 	 * @spec openspec/changes/archive/2026-11-24-receivables-provider-payouts/tasks.md#task-2.3
 	 */
 	public function journal(array $request, array $invoice): ?array {
@@ -147,7 +150,7 @@ class CaptureBookingService {
 	 * @spec openspec/changes/archive/2026-11-24-receivables-provider-payouts/tasks.md#task-2.3
 	 */
 	public function book(string $registerSlug, array $request, array $invoice): ?string {
-		$journal = $this->journal(request: $request, invoice: $invoice);
+		$journal = $this->journalOrNull(request: $request, invoice: $invoice);
 		if ($journal === null) {
 			return null;
 		}
@@ -180,6 +183,26 @@ class CaptureBookingService {
 
 		return $journalId;
 	}//end book()
+
+	/**
+	 * The capture journal, or null when it is not bookable or the clearing account is missing (logged).
+	 *
+	 * @param array<string, mixed> $request The captured PaymentRequest.
+	 * @param array<string, mixed> $invoice The ARInvoice it paid.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function journalOrNull(array $request, array $invoice): ?array {
+		try {
+			return $this->journal(request: $request, invoice: $invoice);
+		} catch (InvalidArgumentException $e) {
+			$this->logger->error(
+				'CaptureBookingService: the capture of a paid invoice was refused',
+				['exception' => $e->getMessage()]
+			);
+			return null;
+		}
+	}//end journalOrNull()
 
 	/**
 	 * Captured, invoice-backed requests whose capture has no booking yet.
@@ -331,10 +354,12 @@ class CaptureBookingService {
 	 * The provider clearing account the capture is booked to.
 	 *
 	 * @return string
+	 *
+	 * @throws InvalidArgumentException When no clearing account is configured.
 	 */
 	private function clearingAccount(): string {
 		$resolver = ($this->revenueAccounts ?? new PaymentRevenueAccountResolver(appConfig: $this->appConfig));
-		return ($resolver->resolve(requestType: 'clearing') ?? 'clearing');
+		return $resolver->requireClearing();
 	}//end clearingAccount()
 
 	/**

@@ -18,10 +18,10 @@ use PHPUnit\Framework\TestCase;
  * Dutch, German, French and ESEF reporting checks.
  *
  * @covers \OCA\Shillinq\Standards\Checks\NationalReportingTailChecks
+ * @covers \OCA\Shillinq\Standards\Checks\NationalReportingConditions
+ * @covers \OCA\Shillinq\Standards\Checks\PublicSectorRows
+ * @covers \OCA\Shillinq\Standards\Checks\StatementFields
  * @uses \OCA\Shillinq\Standards\Checks\CheckFields
- * @uses \OCA\Shillinq\Standards\Checks\NationalReportingConditions
- * @uses \OCA\Shillinq\Standards\Checks\StatementFields
- * @uses \OCA\Shillinq\Standards\Checks\PublicSectorRows
  *
  * @spec openspec/specs/bookkeeping-rule-engine/spec.md
  */

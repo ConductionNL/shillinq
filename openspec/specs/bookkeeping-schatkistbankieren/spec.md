@@ -106,10 +106,11 @@ The system SHALL satisfy this requirement: The `BankingRule` schema SHALL declar
 Schema.org annotation: custom (`schatkist:BankingRule`).
 
 #### Scenario: IBAN format rule validates Dutch IBAN pattern
+@e2e exclude covered by tests/Unit/Lifecycle/ComplianceValidatorTest.php::testAllRulesPassReturnsTrue (phpunit)
 
 - **GIVEN** a `BankingRule` with `ruleType=iban-format` and `evaluationCriteria: { pattern: "^NL[0-9]{2}[A-Z]{4}[0-9]{10}$" }`
 - **WHEN** a `TreasuryAccount` with IBAN `NL91ABNA0417164300` is evaluated
-- **THEN** the rule MUST match; **AND** a `ComplianceReport` MUST record a pass.
+- **THEN** the rule MUST match, so `ComplianceValidator::isCompliant` returns true; a malformed IBAN (`NL91ABNA04171643`) MUST fail it (`testIbanFormatFailureBlocksActivation`).
 
 #### Scenario: Segregation rule prevents duplicate IBANs within administration
 @e2e exclude covered by tests/Unit/Lifecycle/ComplianceValidatorTest.php::testTheDuplicateIbanDenialIsLoggedWithBothAccountsTheIbanAndTheAdministration (phpunit)
@@ -156,6 +157,7 @@ is declared in the schema.
   recording all rule-evaluation results; **AND** the audit trail MUST record the transition.
 
 #### Scenario: Activation fails when compliance rules fail
+@e2e exclude covered by tests/Unit/Lifecycle/ComplianceValidatorTest.php::testSegregationRuleDetectsDuplicateIbanInAdministration (phpunit)
 
 - **GIVEN** a `TreasuryAccount` with a segregation-rule violation (duplicate IBAN)
 - **WHEN** the operator attempts to activate
@@ -488,3 +490,19 @@ from the ledger, never postings.
 - **GIVEN** a `SchatkistPosition` for a business day
 - **WHEN** it is deleted
 - **THEN** the `GLLine` postings of that day SHALL be unchanged.
+
+### Requirement: A banking rule without a check fails closed (REQ-SCHATKIST-011)
+
+An active `BankingRule` (REQ-SCHATKIST-003) whose `ruleType` the validator has no check for (`transaction-limit`, `reporting-period`) SHALL fail when a `TreasuryAccount` in its administration is evaluated for activation. The log SHALL name the rule and say its rule type has no check yet. A failed rule of `severity` `blocking` SHALL block activation; a failed rule of any other severity SHALL be logged and SHALL NOT block it.
+
+#### Scenario: A rule type without a check fails closed
+
+- **GIVEN** an active blocking `BankingRule` with `ruleType` `transaction-limit` or `reporting-period`
+- **WHEN** a `TreasuryAccount` in its administration is evaluated for activation
+- **THEN** the rule SHALL fail, activation SHALL be blocked, and the log SHALL name the rule and say its rule type has no check yet.
+
+#### Scenario: A non-blocking rule of such a type does not block
+
+- **GIVEN** the same rule with `severity` `warning`
+- **WHEN** the account is evaluated
+- **THEN** the rule SHALL be logged as failed, and activation SHALL NOT be blocked by it.

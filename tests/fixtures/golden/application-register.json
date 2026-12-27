@@ -460,6 +460,30 @@
         "registerEventListener",
         [
             "'OCA\\\\OpenRegister\\\\Event\\\\ObjectCreatedEvent'",
+            "'OCA\\\\Shillinq\\\\Listener\\\\PrepaidDrawdownListener'",
+            "0"
+        ]
+    ],
+    [
+        "registerEventListener",
+        [
+            "'OCA\\\\OpenRegister\\\\Event\\\\ObjectUpdatedEvent'",
+            "'OCA\\\\Shillinq\\\\Listener\\\\PrepaidDrawdownListener'",
+            "0"
+        ]
+    ],
+    [
+        "registerEventListener",
+        [
+            "'OCA\\\\OpenRegister\\\\Event\\\\ObjectDeletedEvent'",
+            "'OCA\\\\Shillinq\\\\Listener\\\\PrepaidDrawdownListener'",
+            "0"
+        ]
+    ],
+    [
+        "registerEventListener",
+        [
+            "'OCA\\\\OpenRegister\\\\Event\\\\ObjectCreatedEvent'",
             "'OCA\\\\Shillinq\\\\Listener\\\\AssignmentRateListener'",
             "0"
         ]
@@ -564,6 +588,14 @@
         "registerEventListener",
         [
             "'OCP\\\\AppFramework\\\\Http\\\\Events\\\\BeforeTemplateRenderedEvent'",
+            "'OCA\\\\Shillinq\\\\Listener\\\\ReportingYearStateListener'",
+            "0"
+        ]
+    ],
+    [
+        "registerEventListener",
+        [
+            "'OCP\\\\AppFramework\\\\Http\\\\Events\\\\BeforeTemplateRenderedEvent'",
             "'OCA\\\\Shillinq\\\\Listener\\\\SetupStatusStateListener'",
             "0"
         ]
@@ -645,6 +677,22 @@
         [
             "'OCA\\\\OpenRegister\\\\Event\\\\ObjectUpdatingEvent'",
             "'OCA\\\\Shillinq\\\\Listener\\\\InvoiceLayoutContrastListener'",
+            "0"
+        ]
+    ],
+    [
+        "registerEventListener",
+        [
+            "'OCA\\\\OpenRegister\\\\Event\\\\ObjectCreatingEvent'",
+            "'OCA\\\\Shillinq\\\\Guard\\\\SubmissionApprovalListener'",
+            "0"
+        ]
+    ],
+    [
+        "registerEventListener",
+        [
+            "'OCA\\\\OpenRegister\\\\Event\\\\ObjectUpdatingEvent'",
+            "'OCA\\\\Shillinq\\\\Guard\\\\SubmissionApprovalListener'",
             "0"
         ]
     ],
@@ -4121,6 +4169,14 @@
         "registerService",
         [
             "'OCA\\\\Shillinq\\\\Lifecycle\\\\FourEyesPaymentRunGuard'",
+            "Closure",
+            "true"
+        ]
+    ],
+    [
+        "registerService",
+        [
+            "'OCA\\\\Shillinq\\\\Guard\\\\FourEyesSubmissionGuard'",
             "Closure",
             "true"
         ]

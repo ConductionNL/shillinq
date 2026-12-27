@@ -99,6 +99,39 @@ class SourceInvariantScenariosTest extends TestCase
     }
 
     /**
+     * Scenario: src/store/modules/object.js no longer exists.
+     *
+     * @return void
+     */
+    public function testTheRetiredObjectStoreFileIsGone(): void
+    {
+        $this->assertDirectoryExists(directory: $this->root() . '/src/store/modules');
+        $this->assertFileDoesNotExist(filename: $this->root() . '/src/store/modules/object.js');
+    }
+
+    /**
+     * Scenario: The fixed register passes with exactly one Contract and one RevenueContract.
+     *
+     * @return void
+     */
+    public function testEachContractSlugHasExactlyOneFullDefinition(): void
+    {
+        $declared = ['Contract' => [], 'RevenueContract' => []];
+        foreach (glob($this->root() . '/lib/Settings/register.d/*.json') as $path) {
+            $schemas = $this->register(path: substr($path, strlen($this->root()) + 1))['components']['schemas'] ?? [];
+            foreach (array_keys($declared) as $slug) {
+                $schema = $schemas[$slug] ?? null;
+                if (is_array($schema) === true && isset($schema['type'], $schema['required']) === true) {
+                    $declared[$slug][] = basename($path);
+                }
+            }
+        }
+
+        $this->assertSame(expected: ['contract-lifecycle-management.json'], actual: $declared['Contract']);
+        $this->assertSame(expected: ['bookkeeping-ifrs15-revenue.json'], actual: $declared['RevenueContract']);
+    }
+
+    /**
      * Scenario: No raw fetch remains in the object-store code path.
      *
      * @return void

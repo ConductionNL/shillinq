@@ -295,6 +295,31 @@ class DirectDebitBatchServiceTest extends TestCase {
 	}//end testAMandateUsedByAnEarlierCollectionIsCollectedAsRecurring()
 
 	/**
+	 * A recurring mandate with no collection at all and no last use is collected as FRST.
+	 *
+	 * @spec openspec/specs/bookkeeping-sepa-direct-debit/spec.md#scenario-first-recurring-collection-defaults-to-frst
+	 *
+	 * @return void
+	 */
+	public function testARecurringMandateWithoutAnyCollectionIsCollectedAsFirst(): void {
+		$records = [
+			'SepaMandate' => [self::mandate(id: 'm-fresh')],
+			'CustomerMaster' => [],
+			'ARInvoice' => [self::invoice(id: '301', fields: ['directDebitMandateId' => 'm-fresh', 'grossAmount' => 89.0])],
+			'DirectDebitCollection' => [],
+		];
+
+		$result = $this->service(records: $records)->propose(administrationId: self::ADMIN, collectionDate: '2026-07-15');
+
+		$this->assertCount(expectedCount: 1, haystack: $result['batches']);
+		$batch = $result['batches'][0];
+		$this->assertSame(expected: 'FRST', actual: $batch['sequenceType']);
+		$this->assertSame(expected: '2026-07-15', actual: $batch['requestedCollectionDate']);
+		$this->assertSame(expected: ['FRST'], actual: array_unique(array: array_column(array: $batch['collections'], column_key: 'sequenceType')));
+
+	}//end testARecurringMandateWithoutAnyCollectionIsCollectedAsFirst()
+
+	/**
 	 * Nothing to collect writes nothing and answers no batch.
 	 *
 	 * @return void

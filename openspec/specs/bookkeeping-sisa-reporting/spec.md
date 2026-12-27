@@ -285,6 +285,7 @@ The system SHALL satisfy this requirement: Audit opinion SHALL be assigned via d
    — immutable, reads-only, no write authority.
 
 #### Scenario: Opinion transitions to adverse
+@e2e exclude covered by tests/Unit/Service/SisaReportingServiceTest.php::testCalculateAuditOpinionAdverseThreeMajor (phpunit)
 
 - **GIVEN** a SisaReport with 3 major findings finalized
 - **WHEN** the opinion calculation runs

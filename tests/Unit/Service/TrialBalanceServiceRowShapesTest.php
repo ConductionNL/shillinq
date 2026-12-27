@@ -28,6 +28,8 @@ use OCA\Shillinq\Service\TrialBalanceService;
 use OCA\Shillinq\Tests\Unit\Service\Support\ObjectEntityStub;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
+use OCA\Shillinq\Util\ObjectRows;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Entity, legacy and unusable rows; consolidation elimination lines are left out.
@@ -39,6 +41,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Shillinq\Support\RegisterSlug
  * @uses   \OCA\Shillinq\Support\Cents
  */
+#[UsesClass(ObjectRows::class)]
 final class TrialBalanceServiceRowShapesTest extends TestCase {
 
 	/**

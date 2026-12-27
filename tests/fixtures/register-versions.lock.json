@@ -332,6 +332,34 @@
         {
             "appVersion": "0.6.0-beta.5",
             "versionsSha256": "6ce6d4c956a6e762bf3044e3813d6eb3eceb9c35ee02fed24c756a5a314679bc"
+        },
+        {
+            "appVersion": "0.6.0-beta.6",
+            "versionsSha256": "9acb36281223f30eb2c334057ec0e9c073b4a9632d54129d715345eec7ae0a22"
+        },
+        {
+            "appVersion": "0.6.0-beta.8",
+            "versionsSha256": "7d356f0d33f559dcf82cbafc110c79bf40971fe5c4326e0d012f463df1a8f809"
+        },
+        {
+            "appVersion": "0.6.0-beta.9",
+            "versionsSha256": "2ef19615881fedcbb6f9d37d4823df7e0f27d79c43b8f4723ab89da42b78c5d7"
+        },
+        {
+            "appVersion": "0.6.0-beta.10",
+            "versionsSha256": "09ee6ba11c3e0e98022c6f0002c9052ee3c120e9dcd71234ae08542447a7523f"
+        },
+        {
+            "appVersion": "0.6.0-beta.12",
+            "versionsSha256": "3b2d1a4738194e11a135a4065d0fcb0231858845e0e75f183f4d75b558889238"
+        },
+        {
+            "appVersion": "0.6.0-beta.13",
+            "versionsSha256": "2851c7e9b2e760299c1db3d19c7fc4353434b5f028dfc04444770d9a1a77c739"
+        },
+        {
+            "appVersion": "0.6.0-beta.16",
+            "versionsSha256": "d52b621118b3a2b5828bf65448d46bd2cb032dd0b4d66f49f3764fee74639d53"
         }
     ],
     "versions": {
@@ -375,7 +403,7 @@
         "schema:BBVProgramma": "0.1.0",
         "schema:BBVProgramme": "0.3.0",
         "schema:BalanceSheet": "0.1.0",
-        "schema:BankAccount": "0.3.0",
+        "schema:BankAccount": "0.4.0",
         "schema:BankConnection": "0.1.0",
         "schema:BankReconciliation": "0.1.0",
         "schema:BankReconciliationGroup": "0.1.0",
@@ -388,7 +416,7 @@
         "schema:BbvProgrammeBudget": "0.1.0",
         "schema:BbvStatement": "0.1.0",
         "schema:BbvTaakveld": "0.1.0",
-        "schema:BcfClaim": "0.2.0",
+        "schema:BcfClaim": "0.3.0",
         "schema:Begrotingswijziging": "0.1.0",
         "schema:Belastingplichtige": "0.1.0",
         "schema:BeleidsIndicator": "0.1.0",
@@ -410,8 +438,10 @@
         "schema:BudgetBBVMapping": "0.3.0",
         "schema:BudgetLine": "0.1.0",
         "schema:BudgetLineDerivation": "0.1.0",
+        "schema:BudgetProgramma": "0.2.0",
         "schema:BudgetScenario": "0.1.0",
         "schema:BudgetScenarioModifier": "0.1.0",
+        "schema:BudgetTaakveld": "0.2.0",
         "schema:CBSLine": "0.1.0",
         "schema:CBSSubmission": "0.1.0",
         "schema:Calendar": "0.1.0",
@@ -610,6 +640,7 @@
         "schema:InventoryCycleCount": "0.1.0",
         "schema:InventoryCycleCountLine": "0.1.0",
         "schema:InventoryGLConfig": "0.1.1",
+        "schema:InventoryItem": "0.1.0",
         "schema:InventoryLot": "0.1.0",
         "schema:InventoryReorderRule": "0.1.0",
         "schema:InventoryStock": "0.1.0",
@@ -744,7 +775,7 @@
         "schema:Rechtmatigheidsparagraaf": "0.2.0",
         "schema:Rechtmatigheidstoets": "0.1.0",
         "schema:ReconciliationBridge": "0.1.0",
-        "schema:ReconciliationMatch": "0.2.1",
+        "schema:ReconciliationMatch": "0.2.2",
         "schema:ReconciliationReport": "0.1.0",
         "schema:RecurringInvoiceProfile": "0.4.1",
         "schema:ReimbursementPolicy": "0.1.0",
@@ -761,7 +792,7 @@
         "schema:ResourceBreak": "0.1.0",
         "schema:RetainedEarnings": "0.1.1",
         "schema:RetainerDrawdown": "0.2.0",
-        "schema:RetainerPool": "0.2.0",
+        "schema:RetainerPool": "0.3.0",
         "schema:RetainerRollover": "0.1.0",
         "schema:RetainerSchedule": "0.1.0",
         "schema:RetainerTrueUp": "0.1.0",
@@ -848,10 +879,10 @@
         "schema:ValueChainActor": "0.1.0",
         "schema:VamilDepreciation": "0.1.0",
         "schema:VariableConsiderationAdjustment": "0.1.0",
-        "schema:VatCode": "0.1.0",
+        "schema:VatCode": "0.1.1",
         "schema:VatCorrection": "0.2.0",
         "schema:VatFiscalUnity": "0.1.0",
-        "schema:VatReturn": "0.1.0",
+        "schema:VatReturn": "0.2.0",
         "schema:VatReturnFiling": "0.3.0",
         "schema:VatTariff": "0.5.0",
         "schema:VendorPerformance": "0.1.0",

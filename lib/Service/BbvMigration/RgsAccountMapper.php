@@ -45,7 +45,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Service\BbvMigration;
 
 use OCA\Shillinq\Kernel\AppIdentity;
-use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Support\ReadsRegisterSlug;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
 
@@ -59,6 +59,8 @@ use Psr\Container\ContainerInterface;
  *     pending a dedicated refactor.
  */
 class RgsAccountMapper {
+
+	use ReadsRegisterSlug;
 	/**
 	 * Default confidence threshold (percentage) below which a suggestion is
 	 * dropped from the operator-review queue.
@@ -78,15 +80,6 @@ class RgsAccountMapper {
 		private readonly IAppConfig $appConfig,
 	) {
 	}//end __construct()
-
-	/**
-	 * Resolve the configured register slug (falls back to 'shillinq').
-	 *
-	 * @return string
-	 */
-	private function getRegisterSlug(): string {
-		return RegisterSlug::fromConfig(config: $this->appConfig);
-	}//end getRegisterSlug()
 
 	/**
 	 * Resolve the confidence threshold for surfacing a suggestion.

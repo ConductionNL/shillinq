@@ -1,0 +1,18 @@
+{
+  "change": "soft-close-steps-report",
+  "project": "shillinq",
+  "repo": "ConductionNL/shillinq",
+  "base_branch": "main",
+  "tracking_issue": 4330,
+  "feature_branch": "feature/4330/soft-close-steps-report",
+  "created": "2026-12-26",
+  "tasks": [
+    {"id": 1, "title": "1.1 Trial balance through compute()", "status": "done"},
+    {"id": 2, "title": "1.2 skippedSteps in the run report", "status": "done"},
+    {"id": 3, "title": "1.3 ::class instead of class-name strings", "status": "done"},
+    {"id": 4, "title": "1.4 Lease postings and revenue cut-off reported as skipped", "status": "done"},
+    {"id": 5, "title": "2.1 Unit tests", "status": "done"},
+    {"id": 6, "title": "3.1 Revenue cut-off posting (follow-up story)", "status": "pending"},
+    {"id": 7, "title": "3.2 Archive this change after the merge", "status": "pending"}
+  ]
+}

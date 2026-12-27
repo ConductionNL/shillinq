@@ -117,19 +117,18 @@ const sets = [
 /**
  * The source keys a set must cover. The browser en.js leaves out every entry
  * that equals its key (scripts/build-l10n-js.js, SOURCE_LOCALE), so the
- * frontend set takes its keys from en.json, completed by en.js.
+ * frontend set takes its keys from en.json. en.js adds only the
+ * nextcloud-vue library's strings, merged in at build time; those are not app
+ * keys, so they do not count.
  *
  * @spec PERF-HANDOFF.md (all apps: drop identity entries from the English catalogue at build time)
  */
 function sourceKeys (set) {
-	const keys = new Set(Object.keys(set.load(set.enFile)))
 	const enJson = path.join(L10N_DIR, 'source', 'en.json')
 	if (set.load === loadJs && fs.existsSync(enJson)) {
-		for (const key of Object.keys(loadJsonSet(enJson))) {
-			keys.add(key)
-		}
+		return Object.keys(loadJsonSet(enJson))
 	}
-	return [...keys]
+	return Object.keys(set.load(set.enFile))
 }
 
 const failures = []

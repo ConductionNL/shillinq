@@ -650,7 +650,7 @@ export default {
 }
 
 .po-form__chain-status--pending {
-	color: var(--color-warning, #c93);
+	color: var(--color-warning-text, #c93);
 }
 
 .po-form__agreed-price {

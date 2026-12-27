@@ -360,6 +360,7 @@ If a post-filing error is discovered (e.g., forgotten lijfrentepremie, uren-trac
 Per art. 3.20 Wet IB, the system MUST calculate fiscal bijtelling (private-use taxation) for each company vehicle based on cataloguswaarde, bijtellingspercentage (22% standard, 17% for zero-emission up to EUR 30K per staffel), and ownership duration.
 
 #### Scenario: Regular company car with 22% bijtelling
+@e2e exclude covered by tests/Unit/Guard/IbBijtellingGuardTest.php::testRegularCarFlatRate (phpunit)
 
 - **GIVEN** ondernemer operates a zakelijke auto with:
   - Cataloguswaarde nieuw: EUR 38.000
@@ -376,6 +377,7 @@ Per art. 3.20 Wet IB, the system MUST calculate fiscal bijtelling (private-use t
   - Logs grondslag: "art. 3.20 Wet IB 2001, 22% standaardtarief"
 
 #### Scenario: Electric vehicle with tiered bijtelling
+@e2e exclude covered by tests/Unit/Guard/IbBijtellingGuardTest.php::testEvTieredStaffel (phpunit)
 
 - **GIVEN** ondernemer operates a zero-emission auto with:
   - Cataloguswaarde: EUR 52.000

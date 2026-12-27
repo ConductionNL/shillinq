@@ -20,9 +20,9 @@ use PHPUnit\Framework\TestCase;
  * Member State tests, untaxed exempt categories and the VAT rounding.
  *
  * @covers \OCA\Shillinq\Standards\Checks\VatChecks
+ * @covers \OCA\Shillinq\Standards\Checks\VatBreakdown
+ * @covers \OCA\Shillinq\Standards\Checks\TailCheckValues
  * @covers \OCA\Shillinq\Standards\Checks\VatChargeAndRateChecks
- * @uses \OCA\Shillinq\Standards\Checks\TailCheckValues
- * @uses \OCA\Shillinq\Standards\Checks\VatBreakdown
  * @uses \OCA\Shillinq\Standards\Support\VatIdShape
  *
  * @spec openspec/specs/bookkeeping-rule-engine/spec.md

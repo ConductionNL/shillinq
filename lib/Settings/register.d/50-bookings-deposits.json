@@ -15,7 +15,9 @@
           "amount",
           "currencyCode",
           "state",
-          "refundPolicy"
+          "refundPolicy",
+          "administrationId",
+          "depositPaymentId"
         ],
         "properties": {
           "orderId": {

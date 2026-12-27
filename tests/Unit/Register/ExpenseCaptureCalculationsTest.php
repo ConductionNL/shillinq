@@ -1,0 +1,159 @@
+<?php
+
+/**
+ * Unit tests for the calculations declared on the Receipt and PerDiem schemas.
+ *
+ * @category Test
+ * @package  OCA\Shillinq\Tests\Unit\Register
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://conduction.nl
+ *
+ * @spec openspec/specs/expense-capture-core/spec.md
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Shillinq\Tests\Unit\Register;
+
+use OCA\Shillinq\Tests\Unit\Service\Support\RegisterSchema;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * The expressions are evaluated here with the operators they use (if, eq, ne,
+ * prop, lit, multiply, diffDays), the way OpenRegister's CalculationEvaluator
+ * reads them. A referenced master row (`@ref.rate.dailyRate`) is passed in the
+ * object under that key.
+ *
+ * phpcs:disable CustomSniffs.Functions.NamedParameters
+ */
+final class ExpenseCaptureCalculationsTest extends TestCase {
+
+	/**
+	 * Evaluate a JSON-AST node against an object.
+	 *
+	 * @param mixed                $node   The node.
+	 * @param array<string, mixed> $object The object.
+	 *
+	 * @return mixed
+	 */
+	private function evaluate(mixed $node, array $object): mixed {
+		$operator = array_key_first($node);
+		$args     = $node[$operator];
+
+		if ($operator === 'if') {
+			if ($this->evaluate($args[0], $object) === true) {
+				return $this->evaluate($args[1], $object);
+			}
+
+			return $this->evaluate($args[2], $object);
+		}
+
+		return match ($operator) {
+			'lit'      => $args,
+			'prop'     => ($object[$args] ?? null),
+			'eq'       => ($this->evaluate($args[0], $object) === $this->evaluate($args[1], $object)),
+			'ne'       => ($this->evaluate($args[0], $object) !== $this->evaluate($args[1], $object)),
+			'*'        => ($this->evaluate($args[0], $object) * $this->evaluate($args[1], $object)),
+			'diffDays' => (int) round((strtotime($this->evaluate($args[0], $object)) - strtotime($this->evaluate($args[1], $object))) / 86400),
+			default    => $this->fail('Operator not expected: ' . $operator),
+		};
+	}//end evaluate()
+
+	/**
+	 * Evaluate one declared calculation.
+	 *
+	 * @param string               $slug   The schema.
+	 * @param string               $name   The calculation.
+	 * @param array<string, mixed> $object The object.
+	 *
+	 * @return mixed
+	 */
+	private function calculate(string $slug, string $name, array $object): mixed {
+		$calc = RegisterSchema::schema($slug)['x-openregister-calculations'][$name];
+		$this->assertTrue($calc['materialise']);
+
+		return $this->evaluate($calc['expression'], $object);
+	}//end calculate()
+
+	/**
+	 * A per-diem object that satisfies the schema.
+	 *
+	 * @param array<string, mixed> $fields Fields over the defaults.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function perDiem(array $fields=[]): array {
+		return $fields + [
+			'perDiemNumber'   => 'PDM-2026-0001',
+			'travelStartDate' => '2026-06-01',
+			'travelEndDate'   => '2026-06-03',
+			'nightCount'      => 2,
+			'country'         => 'NL',
+			'administrationId' => 'adm-consultancy-nl',
+		];
+	}//end perDiem()
+
+	/**
+	 * Two nights at the 125.00 master rate give an allowance of 250.00.
+	 *
+	 * @spec openspec/specs/expense-capture-core/spec.md#scenario-per-diem-auto-calculates-allowance
+	 *
+	 * @return void
+	 */
+	public function testThePerDiemAllowanceIsTheNightsTimesTheMasterRate(): void {
+		$object = self::perDiem() + ['@ref.rate.dailyRate' => 125.0];
+
+		$this->assertEqualsWithDelta(250.0, $this->calculate('PerDiem', 'allowanceAmount', $object), 0.001);
+		$this->assertEqualsWithDelta(375.0, $this->calculate('PerDiem', 'allowanceAmount', ['nightCount' => 3] + $object), 0.001);
+	}//end testThePerDiemAllowanceIsTheNightsTimesTheMasterRate()
+
+	/**
+	 * A night count that does not match the dates gives a warning and still validates.
+	 *
+	 * @spec openspec/specs/expense-capture-core/spec.md#scenario-night-count-mismatch-is-warned-but-not-rejected
+	 *
+	 * @return void
+	 */
+	public function testANightCountThatDoesNotMatchTheDatesIsWarnedAboutNotRejected(): void {
+		$calc = RegisterSchema::schema('PerDiem')['x-openregister-calculations']['nightCountWarning'];
+		$this->assertSame('warning', $calc['severity']);
+
+		$off = self::perDiem(['nightCount' => 3]);
+		$this->assertSame('Night count does not match travel dates — please verify', $this->calculate('PerDiem', 'nightCountWarning', $off));
+		$this->assertSame([], RegisterSchema::errors('PerDiem', $off));
+
+		$this->assertNull($this->calculate('PerDiem', 'nightCountWarning', self::perDiem()));
+	}//end testANightCountThatDoesNotMatchTheDatesIsWarnedAboutNotRejected()
+
+	/**
+	 * A receipt in another currency validates and converts at the effective rate; a euro receipt is unchanged.
+	 *
+	 * @spec openspec/specs/expense-capture-core/spec.md#scenario-schema-validator-accepts-a-foreign-currency-receipt
+	 *
+	 * @return void
+	 */
+	public function testAForeignCurrencyReceiptValidatesAndConvertsAtTheRate(): void {
+		$receipt = [
+			'receiptNumber'        => 'REC-2026-0001',
+			'photoUri'             => 's3://shillinq-receipts/adm/2026/06/rec-0001.jpg',
+			'amount'               => 45.0,
+			'currency'             => 'USD',
+			'exchangeRate'         => 0.92,
+			'amountInBaseCurrency' => 41.4,
+			'receiptDate'          => '2026-06-01',
+			'category'             => 'travel',
+			'administrationId'     => 'adm-consultancy-nl',
+		];
+
+		$this->assertSame([], RegisterSchema::errors('Receipt', $receipt));
+		$this->assertEqualsWithDelta(41.4, $this->calculate('Receipt', 'multiCurrencyConversion', $receipt + ['@ref.fxRate.rate' => 0.92]), 0.001);
+		$this->assertEqualsWithDelta(45.0, $this->calculate('Receipt', 'multiCurrencyConversion', ['currency' => 'EUR', 'amount' => 45.0]), 0.001);
+	}//end testAForeignCurrencyReceiptValidatesAndConvertsAtTheRate()
+}//end class

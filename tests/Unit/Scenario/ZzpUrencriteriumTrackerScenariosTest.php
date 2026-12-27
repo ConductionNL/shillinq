@@ -150,6 +150,34 @@ final class ZzpUrencriteriumTrackerScenariosTest extends TestCase {
 	}//end testReistijdCapCountsFourAndLogsNote()
 
 	/**
+	 * Tally na dagregistratie: 8.5 hours raise the year-to-date hours by 8.5
+	 * and the recalculated forecast carries them.
+	 *
+	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md#tally-na-dagregistratie
+	 *
+	 * @return void
+	 */
+	public function testDagregistratieRaisesCurrentHoursAndForecast(): void {
+		$logger = $this->createMock(LoggerInterface::class);
+		$tally = new UrenTallyService(guard: new UrenDagregistratieGuard(logger: $logger), logger: $logger);
+		$before = $tally->tallyYearToDate(entries: [['category' => 'BILLABLE_CLIENT_WORK', 'hours' => 100]], now: '2026-05-20T23:00:00+00:00');
+		$after = $tally->tallyYearToDate(
+			entries: [['category' => 'BILLABLE_CLIENT_WORK', 'hours' => 100], ['category' => 'BILLABLE_CLIENT_WORK', 'hours' => 8.5]],
+			now: '2026-05-21T23:00:00+00:00'
+		);
+
+		self::assertSame(8.5, ($after['currentHours'] - $before['currentHours']));
+
+		$forecast = new UrenPrognoseService(logger: $logger);
+		$input = ['asOf' => '2026-05-21', 'calendarYear' => 2026, 'dailyTallies' => $this->steadyTallies('2026-05-21', 5.0), 'purposeNorm' => 1225];
+		$old = $forecast->bouwPrognose(input: ($input + ['currentHours' => $before['currentHours']]));
+		$new = $forecast->bouwPrognose(input: ($input + ['currentHours' => $after['currentHours']]));
+
+		self::assertEqualsWithDelta(8.5, ($new['totalForecast'] - $old['totalForecast']), 0.001);
+
+	}//end testDagregistratieRaisesCurrentHoursAndForecast()
+
+	/**
 	 * Prognose past seizoenscorrectie toe: August sits 25% under the average.
 	 *
 	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md#prognose-past-seizoenscorrectie-toe

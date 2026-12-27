@@ -83,6 +83,7 @@ Schema.org annotation: `schema:DigitalDocument` (per shillinq
 config.yaml `rules.specs`).
 
 #### Scenario: Schema validator accepts a foreign-currency receipt
+<!-- @e2e exclude covered by tests/Unit/Register/ExpenseCaptureCalculationsTest.php::testAForeignCurrencyReceiptValidatesAndConvertsAtTheRate (phpunit) — the test validates a 45.00 USD receipt carrying exchangeRate 0.92 against the Receipt schema and evaluates the declared conversion to 41.40, both currencies kept on the object; mutation-checked -->
 
 - **GIVEN** the schema
 - **WHEN** a receipt with `{amount: 45.00, currency: "USD", exchangeRate: 0.92}` is saved
@@ -157,12 +158,14 @@ Schema.org annotation: `schema:Offer` per existing `PerDiem`
 definition in ADR-000.
 
 #### Scenario: Per-diem auto-calculates allowance
+<!-- @e2e exclude covered by tests/Unit/Register/ExpenseCaptureCalculationsTest.php::testThePerDiemAllowanceIsTheNightsTimesTheMasterRate (phpunit) — the allowance is a calculation declared on the PerDiem schema; the test evaluates it for 2 nights at the 125.00 master rate and asserts 250.00; mutation-checked -->
 
 - **GIVEN** the schema and master rate: 2026 NL = €125/day
 - **WHEN** a `PerDiem` with `{travelStartDate: "2026-06-01", travelEndDate: "2026-06-03", nightCount: 2, country: "NL", dailyRate: 125.00}` is saved
 - **THEN** `allowanceAmount` MUST be auto-set to `2 × 125.00 = 250.00` EUR.
 
 #### Scenario: Night count mismatch is warned but not rejected
+<!-- @e2e exclude covered by tests/Unit/Register/ExpenseCaptureCalculationsTest.php::testANightCountThatDoesNotMatchTheDatesIsWarnedAboutNotRejected (phpunit) — the warning is a calculation of severity warning on the PerDiem schema; the test asserts the warning text for an off-by-one night count, null for a matching one, and that the object still passes schema validation; mutation-checked -->
 
 - **GIVEN** a `PerDiem` with `travelStartDate` and `travelEndDate` spanning 3 calendar days
 - **WHEN** `nightCount: 2` is entered (off by 1 night)

@@ -82,7 +82,8 @@
                     "ublRef",
                     "dunning",
                     "paymentAccountId",
-                    "paymentAccountName"
+                    "paymentAccountName",
+                    "paidAt"
                 ],
                 "columns": [
                     {
@@ -1232,6 +1233,7 @@
                     "dunning",
                     "paymentAccountId",
                     "paymentAccountName",
+                    "paidAt",
                     "invoiceNote"
                 ],
                 "columns": [
@@ -1594,7 +1596,8 @@
                     "ublRef",
                     "dunning",
                     "paymentAccountId",
-                    "paymentAccountName"
+                    "paymentAccountName",
+                    "paidAt"
                 ],
                 "columns": [
                     {

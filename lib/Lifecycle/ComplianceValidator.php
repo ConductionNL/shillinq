@@ -32,7 +32,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Lifecycle;
 
-use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Support\ReadsRegisterSlug;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
@@ -52,6 +52,8 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
  * @spec openspec/specs/bookkeeping-schatkistbankieren/spec.md
  */
 class ComplianceValidator {
+
+	use ReadsRegisterSlug;
 	/**
 	 * Construct ComplianceValidator with lazy-loaded ObjectService.
 	 *
@@ -65,15 +67,6 @@ class ComplianceValidator {
 		private readonly ObjectServiceInterface $objectService,
 	) {
 	}//end __construct()
-
-	/**
-	 * Return the configured register slug, falling back to 'shillinq' if unset.
-	 *
-	 * @return string
-	 */
-	private function getRegisterSlug(): string {
-		return RegisterSlug::fromConfig(config: $this->appConfig);
-	}//end getRegisterSlug()
 
 	/**
 	 * Evaluate all active BankingRule criteria for the account's administration.
@@ -224,9 +217,10 @@ class ComplianceValidator {
 	 * - segregation: no other TreasuryAccount in the same administration may share
 	 *   this account's IBAN (evaluationCriteria.checkDuplicates) — see evaluateSegregation().
 	 * - approval-required: checks that approvalStatus is 'approved' or 'not-required'
-	 * - Other types (transaction-limit, reporting-period): returns true (not yet
-	 *   implemented; non-blocking default — no seed rule uses these ruleTypes today,
-	 *   tracked separately, see shillinq issue filed alongside this change)
+	 * - Other types (transaction-limit, reporting-period): fail closed. No check
+	 *   exists for them yet, so the rule fails and the log names it; a blocking
+	 *   rule then blocks activation, a warning rule only logs. No seed rule uses
+	 *   these ruleTypes today.
 	 *
 	 * @param array<string, mixed> $rule BankingRule object.
 	 * @param array<string, mixed> $account TreasuryAccount object.
@@ -241,10 +235,30 @@ class ComplianceValidator {
 			'iban-format' => $this->evaluateIbanFormat(criteria: $criteria, account: $account),
 			'approval-required' => $this->evaluateApprovalRequired(criteria: $criteria, account: $account),
 			'segregation' => $this->evaluateSegregation(criteria: $criteria, account: $account),
-			default => true,
+			default => $this->failUncheckedRuleType(rule: $rule, account: $account),
 		};
 
 	}//end evaluateRule()
+
+	/**
+	 * A rule whose type has no check yet never passes: log it and fail.
+	 *
+	 * @param array<string, mixed> $rule    BankingRule object.
+	 * @param array<string, mixed> $account TreasuryAccount object.
+	 *
+	 * @return bool Always false.
+	 */
+	private function failUncheckedRuleType(array $rule, array $account): bool {
+		$this->logger->warning(
+			'ComplianceValidator: rule type has no check yet — the rule fails (fail-closed, NOT a pass)',
+			[
+				'accountId' => $this->accountRef(account: $account),
+				'ruleNumber' => ($rule['ruleNumber'] ?? 'unknown'),
+				'ruleType' => ($rule['ruleType'] ?? 'unknown'),
+			]
+		);
+		return false;
+	}//end failUncheckedRuleType()
 
 	/**
 	 * Validate IBAN against pattern in evaluationCriteria.

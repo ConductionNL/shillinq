@@ -48,6 +48,8 @@ submission. Per ADR-031, the enum is purely declarative; no PHP service logic.
 - **THEN** validation MUST fail with a "settlement mode is immutable after
   submission" error.
 
+@e2e exclude covered by tests/Unit/Lifecycle/SettlementGuardTest.php::testModeChangeDeniedForNonBookkeeperAfterSubmit (phpunit)
+
 ### Requirement: REQ-ERP-002: Expense schema MUST carry pass-through linking and markup fields
 
 The `Expense` schema MUST declare the following new fields:
@@ -80,6 +82,8 @@ ADR-000).
 - **THEN** validation MUST fail with a "AR account not configured for this
   customer or settlement policy" error.
 
+@e2e exclude covered by tests/Unit/Lifecycle/SettlementGuardTest.php::testPassThroughMissingArAccountIsRejected (phpunit)
+
 ### Requirement: REQ-ERP-003: ExpenseClaim schema MUST declare settlement aggregates and dual-path state tracking
 
 The `ExpenseClaim` schema MUST be extended with:
@@ -111,6 +115,8 @@ The `ExpenseClaim` schema MUST be extended with:
 - **WHEN** operator attempts to submit
 - **THEN** validation MUST fail with a "claim must have a single settlement mode"
   error.
+
+@e2e exclude covered by tests/Unit/Lifecycle/SettlementGuardTest.php::testMixedModeClaimIsRejected (phpunit)
 
 ### Requirement: REQ-ERP-004: ReimbursementPolicy master data MUST define per-administration settlement rules
 
@@ -377,11 +383,15 @@ for a fixed rule. The values MUST NOT change after submission.
 - WHEN S. de Vries submits a claim with a pass-through train receipt of EUR 42.80 for Het Anker
 - THEN the receipt shows markup rule travel for Het Anker, rate 10 percent and markup EUR 4.28
 
+@e2e exclude covered by tests/Unit/Service/PassThroughMarkupResolverTest.php::testACustomerAndCategoryRuleOfTenPercentBeatsTheCustomerRuleOfFivePercent (phpunit)
+
 #### Scenario: A rule changed after submission does not reprice the claim
 
 - GIVEN the submitted claim above
 - WHEN a bookkeeper raises the travel rule for Het Anker to 15 percent on the Pass-through markup rules page
 - THEN the receipt still shows rate 10 percent and markup EUR 4.28
+
+@e2e exclude covered by tests/Unit/Lifecycle/Action/LockPassThroughMarkupActionTest.php::testALaterRuleChangeLeavesTheLockedItems (phpunit)
 
 ### Requirement: An expense without a matching rule is passed on at cost (REQ-STEB-005)
 

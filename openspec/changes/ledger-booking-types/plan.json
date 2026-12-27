@@ -1,0 +1,116 @@
+{
+  "change": "ledger-booking-types",
+  "project": "shillinq",
+  "repo": "ConductionNL/shillinq",
+  "base_branch": "main",
+  "tracking_issue": 4225,
+  "feature_branch": "feature/4225/ledger-booking-types",
+  "created": "2026-12-24",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "1. `BookingType` (seven types, main side, line side, carries VAT) and `BookingJournal` (booking plus VAT codes to balanced journal lines, generated VAT line, credit-note flip), in cents.",
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "title": "2. `JournalBalance` and `UnbalancedJournalException`: an entry whose debit and credit totals differ is refused.",
+      "status": "done"
+    },
+    {
+      "id": 3,
+      "title": "3. Unit tests for every booking type, including and excluding VAT, a credit note, reverse charge, and an unbalanced memorial.",
+      "status": "done"
+    },
+    {
+      "id": 4,
+      "title": "4. Register fragment: `VatCode` schema and the Dutch default VAT codes as seed configuration; journal lines gain `ledgerId`. `VatCodeTable` turns the codes into what `BookingJournal` reads and lists unlinked codes (desig",
+      "status": "done"
+    },
+    {
+      "id": 5,
+      "title": "5. Import: staged accounting-source batches post as journal entries through `BookingJournal`, idempotent per sourceRef; `unbalanced-mutation` stays a finding.",
+      "status": "pending"
+    },
+    {
+      "id": 6,
+      "title": "5.1 shillinq posts a staged transaction's `booking` block (REQ-LBT-007): `StagedBookings`, `LedgerAccountIndex`, `ImportBookingEntries`, wired into `ImportPosting`.",
+      "status": "done"
+    },
+    {
+      "id": 7,
+      "title": "5.2 The source mapping emits the `booking` block on each mutation (integriq package), with VAT codes mapped onto shillinq's codes.",
+      "status": "pending"
+    },
+    {
+      "id": 8,
+      "title": "5.3 Reversing a batch also reverses its booking entries, each with its own reversing entry.",
+      "status": "done"
+    },
+    {
+      "id": 9,
+      "title": "6. Ledger codes shared by more than one ledger are reported as `ledger-code-not-unique`.",
+      "status": "done"
+    },
+    {
+      "id": 10,
+      "title": "7. Read-only reconciliation: per ledger and per year, derived balance against the source balance, table of differences.",
+      "status": "done"
+    },
+    {
+      "id": 11,
+      "title": "7.1 `LedgerYearReconciliation`: the table, explained by findings naming the ledger, and `proven` (REQ-LBT-006).",
+      "status": "done"
+    },
+    {
+      "id": 12,
+      "title": "7.2 Feed it: journal lines from the posted entries and the source's balances by ledger identity (today `AccountingSourceReader::readBalances` answers them by code), behind a read-only command the coordinator runs on :808",
+      "status": "done"
+    },
+    {
+      "id": 13,
+      "title": "7.2a `SourceBalances::byIdentity`: the source's balances by code keyed by ledger identity; a code two ledgers share is a `balance-code-not-unique` finding naming both (so their rows are explained, not matched by luck), a",
+      "status": "done"
+    },
+    {
+      "id": 14,
+      "title": "7.2b The read-only command (`occ shillinq:ledger:reconcile-source <batchId> [--connection=]`, `SourceLedgerReconciliation`, `ImportBatchEntries`, `PostedBookingLines`): posted entries' lines plus `readBalances` per year ",
+      "status": "done"
+    },
+    {
+      "id": 15,
+      "title": "8. Native bookings (invoices, payments, expense claims) use the same booking types and VAT codes (design D8).",
+      "status": "pending"
+    },
+    {
+      "id": 16,
+      "title": "8.1 `BookingJournal` uses a line's stated VAT (`vatAmount`, cents) and computes it only for a line without one; tests for a cent of rounding difference.",
+      "status": "done"
+    },
+    {
+      "id": 17,
+      "title": "8.2 A VAT code by tariff and direction (`VatCodeTable::codeFor`), refusing a tariff without a linked code, naming the tariff, and a tariff with two codes in one direction (eu services and goods supply), naming both.",
+      "status": "done"
+    },
+    {
+      "id": 18,
+      "title": "8.3 ARInvoice: a booking builder (type 2) and a golden parity test against `mapArInvoice` (lines, charges, allowances, down payment, credit note, FX); switch the `issue` declaration once it holds.",
+      "status": "pending"
+    },
+    {
+      "id": 19,
+      "title": "8.4 APInvoice (type 1) and ExpenseClaimEntry (type 1) the same way, with the deductible-share split applied after the journal.",
+      "status": "pending"
+    },
+    {
+      "id": 20,
+      "title": "8.5 Bank matches: types 3 and 4 for an open item, 5 and 6 for a line without one.",
+      "status": "pending"
+    },
+    {
+      "id": 21,
+      "title": "8.6 JournalEntry `post` as type 7.",
+      "status": "pending"
+    }
+  ]
+}
