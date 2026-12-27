@@ -1,17 +1,17 @@
 ---
 sidebar_position: 1
-title: GDPR / AVG — Subject Access Export
-description: Honour a GDPR article-15 subject-access request with a PII-filtered audit trail export — what the requester sees, what is excluded, and how the request itself is logged.
+title: GDPR / AVG. Subject Access Export
+description: Honour a GDPR article-15 subject-access request with a PII-filtered audit trail export. What the requester sees, what is excluded, and how the request itself is logged.
 ---
 
-# GDPR / AVG — Subject Access Export
+# GDPR / AVG: Subject Access Export
 
 > Capability `bookkeeping-rekenkamer-audit-pack`, requirements
 > REQ-RAP-005 + REQ-RAP-009. See ADR-022 (audit-trail-immutable
 > consumed from OR) and ADR-010 (user-facing documentation discipline).
 
-GDPR article 15 (right of access) entitles every data subject —
-employee, contractor, vendor — to a copy of the personal data your
+GDPR article 15 (right of access) entitles every data subject,
+employee, contractor, vendor. To a copy of the personal data your
 organisation holds about them. Shillinq satisfies the request with a
 **PII-filtered** export of the OR audit-trail, scoped to events where
 the subject is the actor (or, on explicit legal request, the
@@ -34,7 +34,7 @@ By the end of this guide you will be able to:
 
 ## Who can run a subject-access export
 
-The endpoint is `#[NoAdminRequired]` — visible to logged-in users —
+The endpoint is `#[NoAdminRequired]`. Visible to logged-in users,
 but RBAC-locked to:
 
 - Members of the `auditor` group, OR
@@ -59,8 +59,8 @@ Responses:
 
 | Status | When |
 |---|---|
-| `200 OK` (CSV) | `format=csv` — `Content-Type: text/csv; charset=utf-8`, `Content-Disposition: attachment; filename="shillinq-audit-export-{from}_{to}.csv"`. |
-| `200 OK` (JSON envelope) | `format=json` — the full envelope including PII-filtered rows + headers + generation metadata. |
+| `200 OK` (CSV) | `format=csv`. `Content-Type: text/csv; charset=utf-8`, `Content-Disposition: attachment; filename="shillinq-audit-export-{from}_{to}.csv"`. |
+| `200 OK` (JSON envelope) | `format=json`. The full envelope including PII-filtered rows + headers + generation metadata. |
 | `400` | Missing / malformed `from` / `to`, invalid `scope` / `format`. |
 | `401` | Anonymous caller. |
 | `403` | Caller not in the `auditor` group and not admin. |
@@ -74,7 +74,7 @@ Responses:
 | `objectType` | OR schema slug (e.g. `APInvoice`). |
 | `objectId` | UUID of the affected record. |
 | `action` | `create`, `update`, `delete`, `lifecycle:{from}→{to}`. |
-| `actor` | Actor UID — **NOT** display name. |
+| `actor` | Actor UID. **NOT** display name. |
 | `fields_changed` | JSON array of non-PII field names whose value changed. |
 | `beforeValue` | PII-stripped before snapshot. |
 | `afterValue` | PII-stripped after snapshot. |
@@ -83,7 +83,7 @@ Responses:
 
 Per REQ-RAP-005 + REQ-RAP-009, the following fields are stripped
 recursively from `beforeValue`, `afterValue`, and the `fields_changed`
-diff list — there is no escape hatch via query parameter or scope:
+diff list. There is no escape hatch via query parameter or scope:
 
 - `email`
 - `phone`
@@ -99,10 +99,10 @@ diff list — there is no escape hatch via query parameter or scope:
 
 If an external auditor needs PII-complete audit (a separate legal
 basis), it MUST be requested through a dedicated compliance export
-channel with additional legal review — that channel is NOT exposed
+channel with additional legal review. That channel is NOT exposed
 through this endpoint.
 
-## Worked example 1 — employee asks "what did I change in the last 90 days?"
+## Worked example 1: employee asks "what did I change in the last 90 days?"
 
 Frank (UID `frank.de.boer`) requests his GDPR article 15 export.
 The auditor (Eve, in the `auditor` group) calls:
@@ -117,8 +117,8 @@ GET /index.php/apps/shillinq/api/audit/export
 ```
 
 The response is a CSV with every audit event where Frank is the
-actor — typically GL entry edits, period-close sign-offs, expense
-claim approvals — with the `actor` column listing only his UID, no
+actor. Typically GL entry edits, period-close sign-offs, expense
+claim approvals. With the `actor` column listing only his UID, no
 display name. Frank's email / address / SSN are absent from every
 row even when the affected object stores them (the OR audit-trail
 captures the snapshot but the export pipeline strips PII at render
@@ -129,22 +129,22 @@ The export operation itself is recorded in the OR audit-trail with
 `actorFilter: frank.de.boer`, so an auditor can later prove who
 exported what and when.
 
-## Worked example 2 — vendor requests GDPR article 17 destruction proof
+## Worked example 2: vendor requests GDPR article 17 destruction proof
 
 A deleted vendor's lawyer requests proof their records were destroyed
 under GDPR article 17 (right to erasure). The compliance officer:
 
-1. Combines the Destruction Report (REQ-RAP-003) — pre-filtered to
-   `lifecycle:*→destruction-completed` for the vendor's UUID — with
+1. Combines the Destruction Report (REQ-RAP-003). Pre-filtered to
+   `lifecycle:*→destruction-completed` for the vendor's UUID. With
 2. A subject-access export (REQ-RAP-009) scoped to events where the
    vendor is the actor or the subject.
 
 The combined PDF/CSV bundle shows the destruction transition with
 `actor`, `selectielijstCode`, `legalBasis`, the hash-chain `eventHash`
 certifying the destruction, and Frank's activity log within the
-retention window — with all PII excluded per the table above.
+retention window. With all PII excluded per the table above.
 
-## Accountability — the export request itself is auditable
+## Accountability: the export request itself is auditable
 
 REQ-RAP-005 scenario 3 mandates that every export request is recorded
 on the OR audit-trail-immutable channel. The controller writes an
@@ -159,7 +159,7 @@ on the OR audit-trail-immutable channel. The controller writes an
 If OR's audit-trail service does not expose `recordEvent` / `log`, the
 controller falls back to the app logger so the request is never
 silently dropped. The export is best-effort logged but always
-generated — the caller is never blocked.
+generated. The caller is never blocked.
 
 ## External auditor workflow
 
@@ -187,8 +187,8 @@ auditor needs to confirm:
 
 | Norm | Requirement satisfied |
 |---|---|
-| AVG / GDPR article 15 | Right of access — subject can request their data. |
-| AVG / GDPR article 17 | Right to erasure — verification trail for destructions. |
-| AVG / GDPR article 5(1)(a) | Transparency — every export is itself logged. |
-| AVG / GDPR article 5(1)(c) | Data minimisation — PII fields excluded by default. |
+| AVG / GDPR article 15 | Right of access. Subject can request their data. |
+| AVG / GDPR article 17 | Right to erasure. Verification trail for destructions. |
+| AVG / GDPR article 5(1)(a) | Transparency. Every export is itself logged. |
+| AVG / GDPR article 5(1)(c) | Data minimisation. PII fields excluded by default. |
 | Burgerlijk Wetboek Boek 2 art. 2:10 | 7-year retention before destruction is permissible. |

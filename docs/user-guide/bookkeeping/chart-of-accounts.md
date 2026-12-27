@@ -8,7 +8,7 @@ description: Browse, add, and manage the ledger accounts in Shillinq's chart of 
 
 The **chart of accounts** (*rekeningschema*) is the index of every account in
 your general ledger. Each account represents one specific type of financial
-activity — revenue, an expense category, an asset, a liability, or equity.
+activity. Revenue, an expense category, an asset, a liability, or equity.
 
 ![Chart of accounts index](\screenshots/chart-of-accounts.png)
 
@@ -28,10 +28,10 @@ shows:
 ## Add an account
 
 Click **+ Add account** and fill in:
-- `accountNumber` — unique RGS code
-- `accountName` — clear label
-- `accountType` — the account's financial classification
-- `vatCode` — leave blank for non-VAT accounts
+- `accountNumber`: unique RGS code
+- `accountName`: clear label
+- `accountType`: the account's financial classification
+- `vatCode`: leave blank for non-VAT accounts
 
 See [RGS account numbering](rgs-account-numbering.md) for guidance on choosing
 the right number.
@@ -58,6 +58,6 @@ Click an account → **Deactivate**.
 
 ## Related
 
-- [Set up your chart of accounts](../../guides/setup-chart-of-accounts.md) — step-by-step setup guide
-- [RGS account numbering](rgs-account-numbering.md) — understand and apply the Dutch numbering standard
-- [General ledger](general-ledger.md) — view the posted transactions per account
+- [Set up your chart of accounts](../../guides/setup-chart-of-accounts.md): step-by-step setup guide
+- [RGS account numbering](rgs-account-numbering.md): understand and apply the Dutch numbering standard
+- [General ledger](general-ledger.md): view the posted transactions per account

@@ -1,7 +1,7 @@
 ---
 sidebar_position: 1
 title: Purchasing overview
-description: Manage the full purchase-to-pay cycle in Shillinq — purchase orders, goods receipts, expense claims, and 3-way matching.
+description: Manage the full purchase-to-pay cycle in Shillinq. Purchase orders, goods receipts, expense claims, and 3-way matching.
 ---
 
 # Purchasing & Inventory
@@ -89,7 +89,7 @@ For Dutch ZZP-ers and companies reimbursing car travel at the official rate (€
 
 ## Related
 
-- [Import a bill](../../guides/import-bills.md) — the full supplier invoice workflow
-- [Accounts Payable](../bookkeeping/accounts-payable.md) — AP aging, payment runs
-- [Vendors](../bookkeeping/vendors.md) — manage supplier master data
-- [Inventory](../inventory/overview.md) — stock levels and product management
+- [Import a bill](../../guides/import-bills.md): the full supplier invoice workflow
+- [Accounts Payable](../bookkeeping/accounts-payable.md): AP aging, payment runs
+- [Vendors](../bookkeeping/vendors.md): manage supplier master data
+- [Inventory](../inventory/overview.md): stock levels and product management

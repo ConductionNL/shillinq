@@ -19,7 +19,7 @@ implementation is scheduled for, and the wire contract.
 
 The cycle-count register is designed so a mobile-scanner companion app can
 push per-scan observations into an open count batch over a single REST
-endpoint. The endpoint is **not yet served** — the spec documents the
+endpoint. The endpoint is **not yet served**. The spec documents the
 shape so partner teams can build against the stable contract.
 
 ### Endpoint
@@ -73,7 +73,7 @@ supervisor reviews the count.
 2. Reject when the count is not in state `submitted` or `counting`
    (REQ-ICC-006).
 3. Locate the InventoryCycleCountLine matching (administrationId,
-   countId, sku) — there's exactly one per (sku, locationId) pair in a
+   countId, sku). There's exactly one per (sku, locationId) pair in a
    given count batch.
 4. Patch `countedQuantity` with the new value; recompute
    `countedValue` / `quantityVariance` / `valueVariance` /

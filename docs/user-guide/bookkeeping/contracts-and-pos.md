@@ -7,30 +7,30 @@ description: Add a contract, define its performance obligations, allocate the tr
 # Contracts and performance obligations
 
 A revenue contract (`RevenueContract`) in Shillinq is the IFRS 15.9 legal
-instrument that grants the customer enforceable rights to goods or services —
+instrument that grants the customer enforceable rights to goods or services,
 distinct from the generic `Contract` record under **Procurement Contracts**
 used for contract-lifecycle management (purchase, service, lease, …). Every
-revenue contract carries one or more **performance obligations** — distinct
+revenue contract carries one or more **performance obligations**. Distinct
 goods or services satisfied at a point in time or over time.
 
 ## Add a contract
 
 1. Open **Bookkeeping → Revenue Recognition (IFRS 15) → Revenue Contracts**.
 2. Click *Add contract* and fill in:
-   - `contractNumber` — a unique identifier (e.g. C-2026-001).
-   - `customerId` — pick from the Nextcloud contact list. Customer is **not**
+   - `contractNumber`: a unique identifier (e.g. C-2026-001).
+   - `customerId`: pick from the Nextcloud contact list. Customer is **not**
      a bespoke Shillinq schema; Shillinq reuses the NC contact entity per
      ADR-022.
-   - `signedAt`, `startDate`, `endDate` — ISO dates.
-   - `fixedConsideration` — guaranteed cash/near-cash component.
-   - `variableConsideration` — optional estimate; constrained per IFRS 15.56
+   - `signedAt`, `startDate`, `endDate`. ISO dates.
+   - `fixedConsideration`: guaranteed cash/near-cash component.
+   - `variableConsideration`: optional estimate; constrained per IFRS 15.56
      in the next step.
-   - `currency` — defaults to EUR; multi-currency translation is T5.
-   - `quoteOrderReference` — FK to the originating quote / sales order in
+   - `currency`: defaults to EUR; multi-currency translation is T5.
+   - `quoteOrderReference`: FK to the originating quote / sales order in
      the quote-to-cash module.
-   - `contractGroupId` — optional, used to flag contracts that should be
+   - `contractGroupId`: optional, used to flag contracts that should be
      combined for revenue recognition per IFRS 15.17.
-   - `lifecycleState` — `draft` on creation.
+   - `lifecycleState`: `draft` on creation.
 
 ## Add performance obligations
 
@@ -38,14 +38,14 @@ In the contract detail panel switch to *Performance Obligations* and click
 *Add PO*. Each PO carries:
 
 - `description`,
-- `distinctFlag` — IFRS 15.27 distinct test result,
-- `satisfactionPattern` — `point-in-time` or `over-time`,
-- `outputMethod` — when satisfaction is over-time and tracked by output:
+- `distinctFlag`: IFRS 15.27 distinct test result,
+- `satisfactionPattern`: `point-in-time` or `over-time`,
+- `outputMethod`: when satisfaction is over-time and tracked by output:
   `units-delivered`, `milestones`, `time-elapsed`, `percentage-of-completion`,
-- `inputMethod` — when satisfaction is over-time and tracked by input:
+- `inputMethod`: when satisfaction is over-time and tracked by input:
   `cost-to-cost`, `labour-hours`, `machine-hours`, `units-produced`,
-- `sspAmount` — stand-alone selling price,
-- `allocatedPrice` — derived by the relative-SSP allocation.
+- `sspAmount`: stand-alone selling price,
+- `allocatedPrice`: derived by the relative-SSP allocation.
 
 For a cost-to-cost PO point the `costBasis` field at the project-accounting
 module so the % complete updates automatically on fresh timesheet entries.
@@ -64,10 +64,10 @@ re-estimation; the prior allocation snapshot is preserved on the
 
 Open the contract → *Add Modification*. Pick the classification:
 
-- **new-contract** — adds distinct scope priced at SSP (IFRS 15.20(a));
+- **new-contract**: adds distinct scope priced at SSP (IFRS 15.20(a));
   Shillinq creates a fresh `RevenueContract` row leaving the original untouched.
-- **prospective** — price-only change; the allocation re-runs forward.
-- **not-distinct-cumulative** — scope change not distinct from existing POs;
+- **prospective**: price-only change; the allocation re-runs forward.
+- **not-distinct-cumulative**: scope change not distinct from existing POs;
   the prior+new cumulative is recomputed and a catch-up posted.
 
 Every modification persists a `ContractModification` row with before/after
