@@ -131,6 +131,8 @@ the booking does not carry is rendered as an empty string.
 The system SHALL satisfy this requirement: Template CRUD operations.
 
 #### Scenario: Create a new confirmation template
+@e2e exclude covered in part by tests/Unit/Service/BookingEmailTemplatesFragmentTest.php::testFragmentDeclaresThreeTemplateSchemas and ::testLifecycleDraftPublishedArchived (phpunit: the three template schemas require their name, subject and bodies and declare the logo, accent colour and footer, and every one starts in `draft`); the admin form and the template list are not asserted
+
 
 **GIVEN** an operator accessing the Confirmation Templates admin
 page,
@@ -197,6 +199,8 @@ and the body begins:
 The system SHALL satisfy this requirement: Reminder template timing configuration.
 
 #### Scenario: Send reminder 24 hours before booking
+@e2e exclude covered in part by tests/Unit/Service/BookingEmailTemplatesFragmentTest.php::testReminderHasHoursBeforeBooking (phpunit: the reminder schema requires an integer `hoursBeforeBooking` of at least 0); no test computes the send time from it or dispatches at once when that time has passed, and the reminder job scenario of REQ-BET-011 below has no test either
+
 
 **GIVEN** a published `BookingReminderTemplate` with `hoursBeforeBooking: 24`,
 **WHEN** a booking is scheduled for "2026-05-22 14:00" and the system
@@ -210,6 +214,8 @@ immediately.
 The system SHALL satisfy this requirement: Plain-text fallback for email clients.
 
 #### Scenario: Email client without HTML rendering falls back to plain-text
+@e2e exclude spec drift: tests/Unit/Service/BookingEmailTemplatesFragmentTest.php::testCalculationsDeclareRenderedFields (phpunit) proves the schemas declare a rendered HTML body and a rendered plain-text body, but `NotificationMailer` sends only `setPlainBody()` and never an HTML part, so no client chooses between them until the mailer sends both or the spec says plain text only
+
 
 **GIVEN** a template with:
 - HTML body: `"<h1>Hallo {{ booking.customerName }}</h1><p>Uw boeking is bevestigd.</p>"`
@@ -223,6 +229,8 @@ The system SHALL satisfy this requirement: Plain-text fallback for email clients
 The system SHALL satisfy this requirement: Branding customization per template.
 
 #### Scenario: Apply different logos and colors to different template types
+@e2e exclude covered in part by tests/Unit/Service/BookingEmailTemplatesFragmentTest.php::testFragmentDeclaresThreeTemplateSchemas (phpunit: each of the three template schemas declares its own `logoUri` and `accentColor`); no test renders an email with them, and the plain-text mail the service sends today carries neither
+
 
 **GIVEN** three templates: Confirmation, Reminder, Cancellation,
 **WHEN** the Confirmation template has:
@@ -239,6 +247,8 @@ requiring three separate organizational branding profiles.
 The system SHALL satisfy this requirement: Template version management (draft vs published).
 
 #### Scenario: Update a published template as draft; keep current live
+@e2e exclude no test: the lifecycle (tests/Unit/Service/BookingEmailTemplatesFragmentTest.php::testLifecycleDraftPublishedArchived) has no clone-to-draft transition, and nothing in lib/ picks which version is active for dispatch, so the scenario cannot be asserted until the spec or the code defines it
+
 
 **GIVEN** a published `BookingConfirmationTemplate` (v1),
 **WHEN** the operator creates a new version (clones to draft) and
@@ -265,6 +275,8 @@ The system SHALL satisfy this requirement: Cancellation template with optional r
 The system SHALL satisfy this requirement: Integration with OR notification engine.
 
 #### Scenario: Template dispatch via OR notification abstraction
+@e2e exclude covered in part by tests/Unit/Service/BookingNotificationServiceTest.php::testADispatchFallsBackPerChannelAndAuditsTheOutcome (phpunit: a rendered notification goes out per channel through the mailer or openconnector and the outcome is audited); that the trigger is a `booking.confirmed` event consulted by OpenRegister's notification engine is not asserted
+
 
 **GIVEN** a published template and a booking event trigger,
 **WHEN** the booking system emits a "booking.confirmed" event,
