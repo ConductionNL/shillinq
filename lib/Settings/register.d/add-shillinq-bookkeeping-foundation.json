@@ -286,33 +286,37 @@
             "title": "State"
           }
         },
-        "if": {
-          "properties": {
-            "journalType": {
-              "const": "recurring"
-            }
-          },
-          "required": [
-            "journalType"
-          ]
-        },
-        "then": {
-          "required": [
-            "cadence"
-          ],
-          "properties": {
-            "cadence": {
-              "type": "object"
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "journalType": {
+                  "const": "recurring"
+                }
+              },
+              "required": [
+                "journalType"
+              ]
+            },
+            "then": {
+              "required": [
+                "cadence"
+              ],
+              "properties": {
+                "cadence": {
+                  "type": "object"
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "cadence": {
+                  "type": "null"
+                }
+              }
             }
           }
-        },
-        "else": {
-          "properties": {
-            "cadence": {
-              "type": "null"
-            }
-          }
-        },
+        ],
         "x-openregister-lifecycle": {
           "field": "state",
           "initialState": "draft",
