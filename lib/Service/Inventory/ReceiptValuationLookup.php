@@ -60,14 +60,12 @@ final class ReceiptValuationLookup {
 	 * @spec openspec/specs/inventory-cogs-posting/spec.md
 	 */
 	public function valuationIdFor(string $grnNumber, string $grnLineId): string {
-		if ($grnNumber === '' || $grnLineId === '') {
+		$movementNumber = $this->movementNumber(grnNumber: $grnNumber, grnLineId: $grnLineId);
+		if ($movementNumber === '') {
 			return '';
 		}
 
-		$move = $this->find(
-			schema: 'StockMove',
-			match: ['movementNumber' => (new StockMoveNumber())->forReceiptLine(grnNumber: $grnNumber, grnLineId: $grnLineId)]
-		);
+		$move = $this->find(schema: 'StockMove', match: ['movementNumber' => $movementNumber]);
 		$moveUuid = $this->idOf(row: $move);
 		if ($moveUuid === '') {
 			return '';
@@ -75,6 +73,22 @@ final class ReceiptValuationLookup {
 
 		return $this->idOf(row: $this->find(schema: 'InventoryValuation', match: ['lastStockMoveUuid' => $moveUuid]));
 	}//end valuationIdFor()
+
+	/**
+	 * The movement number of the receipt line's StockMove; '' when the note or line is unknown.
+	 *
+	 * @param string $grnNumber The goods receipt note number.
+	 * @param string $grnLineId The goods receipt line id.
+	 *
+	 * @return string The movement number.
+	 */
+	private function movementNumber(string $grnNumber, string $grnLineId): string {
+		if ($grnNumber === '' || $grnLineId === '') {
+			return '';
+		}
+
+		return (new StockMoveNumber())->forReceiptLine(grnNumber: $grnNumber, grnLineId: $grnLineId);
+	}//end movementNumber()
 
 	/**
 	 * One record of the administration matching the given property values.
