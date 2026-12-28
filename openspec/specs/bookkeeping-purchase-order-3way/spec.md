@@ -499,7 +499,7 @@ MUST be refused for an invoice with a line linked to a purchase order.
 - THEN the transition is refused with a message naming PO-2026-031 and the three-way match
 
 #### Scenario: A blocked payee's order-linked invoice is refused
-@e2e exclude covered by tests/Unit/Lifecycle/SupplierInvoiceMatchGuardTest.php::testABlockedPayeesOrderLinkedInvoiceIsRefused (phpunit): the guard refuses startMatching and approveMatched with the block and its reason
+@e2e exclude covered by tests/Unit/Lifecycle/SupplierInvoiceMatchTransitionsTest.php::testABlockedPayeesOrderLinkedInvoiceIsRefused (phpunit): the guard refuses startMatching and approveMatched with the block and its reason
 
 - GIVEN a payee in lifecycle state blocked and an invoice whose lines link to a purchase order
 - WHEN the invoice is submitted to the three-way match (Match starten) or approved after it (Goedkeuren)
@@ -507,7 +507,7 @@ MUST be refused for an invoice with a line linked to a purchase order.
 - AND the message is the one the booking without an order gives
 
 #### Scenario: An active payee's order-linked invoice goes through the match
-@e2e exclude covered by tests/Unit/Lifecycle/SupplierInvoiceMatchGuardTest.php::testAnActivePayeesOrderLinkedInvoiceIsLetThrough (phpunit): the guard allows the transition for an active payee
+@e2e exclude covered by tests/Unit/Lifecycle/SupplierInvoiceMatchTransitionsTest.php::testAnActivePayeesOrderLinkedInvoiceIsLetThrough (phpunit): the guard allows the transition for an active payee
 
 - GIVEN a payee in lifecycle state active
 - WHEN the invoice is submitted to the three-way match

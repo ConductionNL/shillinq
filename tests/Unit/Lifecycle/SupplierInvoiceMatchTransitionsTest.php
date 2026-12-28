@@ -22,27 +22,27 @@ namespace OCA\Shillinq\Tests\Unit\Lifecycle;
 
 use OCA\Shillinq\Kernel\Contracts\SupplierInvoiceChecksInterface;
 use OCA\Shillinq\Lifecycle\BlockedPayeeRefusal;
-use OCA\Shillinq\Lifecycle\SupplierInvoiceMatchGuard;
+use OCA\Shillinq\Lifecycle\SupplierInvoiceBookingGuard;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * REQ-AP-002: a blocked payee's order-linked invoice does not go through the three-way match.
  */
-class SupplierInvoiceMatchGuardTest extends TestCase {
+class SupplierInvoiceMatchTransitionsTest extends TestCase {
 
 	/**
 	 * The guard over a payee lookup that answers with the given payee.
 	 *
 	 * @param array<string, mixed>|null $payee The payee, null for an unknown one.
 	 *
-	 * @return SupplierInvoiceMatchGuard
+	 * @return SupplierInvoiceBookingGuard
 	 */
-	private function guardFor(array|null $payee): SupplierInvoiceMatchGuard {
+	private function guardFor(array|null $payee): SupplierInvoiceBookingGuard {
 		$checks = $this->createStub(SupplierInvoiceChecksInterface::class);
 		$checks->method('payee')->willReturn($payee);
 
-		return new SupplierInvoiceMatchGuard($checks);
+		return new SupplierInvoiceBookingGuard($checks);
 
 	}//end guardFor()
 
@@ -97,7 +97,7 @@ class SupplierInvoiceMatchGuardTest extends TestCase {
 		$checks = $this->createStub(SupplierInvoiceChecksInterface::class);
 		$checks->method('payee')->willThrowException(new RuntimeException('down'));
 
-		$result = (new SupplierInvoiceMatchGuard($checks))->check($this->invoice(), 'startMatching', 'alice');
+		$result = (new SupplierInvoiceBookingGuard($checks))->check($this->invoice(), 'startMatching', 'alice');
 
 		$this->assertFalse($result->isAllowed());
 
@@ -114,7 +114,7 @@ class SupplierInvoiceMatchGuardTest extends TestCase {
 		$transitions = $json['components']['schemas']['SupplierInvoice']['x-openregister-lifecycle']['transitions'];
 
 		foreach (['startMatching', 'approveMatched'] as $action) {
-			$this->assertSame(SupplierInvoiceMatchGuard::class, $transitions[$action]['requires'], $action);
+			$this->assertSame(SupplierInvoiceBookingGuard::class, $transitions[$action]['requires'], $action);
 		}
 
 		$payee = ['lifecycleState' => 'blocked', 'paymentBlockReason' => 'credit hold'];
