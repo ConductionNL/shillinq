@@ -41,6 +41,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
  */
 #[CoversClass(\OCA\Shillinq\Service\Cbcr\GroupScopeService::class)]
 #[UsesClass(RegisterSlug::class)]
+#[UsesClass(\OCA\Shillinq\Kernel\Exception\CbcrFiguresRefusedException::class)]
 final class GroupScopeServiceTest extends TestCase {
 
 	/**
