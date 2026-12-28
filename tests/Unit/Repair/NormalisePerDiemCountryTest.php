@@ -148,9 +148,9 @@ final class NormalisePerDiemCountryTest extends TestCase {
 		$settings->method('getRegisterSlug')->willReturn('shillinq');
 
 		return new NormalisePerDiemCountry(
-			settingsService: $settings,
-			logger: new NullLogger(),
 			objectService: new DuckObjectServiceAdapter($store),
+			registerLocation: $settings,
+			logger: new NullLogger(),
 		);
 	}//end step()
 

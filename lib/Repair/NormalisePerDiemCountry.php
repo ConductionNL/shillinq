@@ -77,16 +77,30 @@ class NormalisePerDiemCountry implements IRepairStep {
 	private const REGISTER_FILE = __DIR__ . '/../Settings/shillinq_register.json';
 
 	/**
+	 * The accepted country codes, as keys, read at the start of a run.
+	 *
+	 * @var array<string, true>
+	 */
+	private array $accepted = [];
+
+	/**
+	 * Shillinq's register slug, read at the start of a run.
+	 *
+	 * @var string
+	 */
+	private string $registerSlug = '';
+
+	/**
 	 * Constructor.
 	 *
-	 * @param RegisterLocation       $settingsService Names shillinq's register.
-	 * @param LoggerInterface        $logger          Logger.
-	 * @param ObjectServiceInterface $objectService   OpenRegister's object service.
+	 * @param ObjectServiceInterface $objectService    Reads and saves the per-diems.
+	 * @param RegisterLocation       $registerLocation Names the register the per-diems live in.
+	 * @param LoggerInterface        $logger           Records a failed run.
 	 */
 	public function __construct(
-		private readonly RegisterLocation $settingsService,
-		private readonly LoggerInterface $logger,
 		private readonly ObjectServiceInterface $objectService,
+		private readonly RegisterLocation $registerLocation,
+		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
 
@@ -112,13 +126,13 @@ class NormalisePerDiemCountry implements IRepairStep {
 	 */
 	public function run(IOutput $output): void {
 		try {
-			$accepted = $this->acceptedCodes();
-			$registerSlug = $this->settingsService->getRegisterSlug();
-			$rows = $this->readAllRows(objectService: $this->objectService, registerSlug: $registerSlug, schema: self::SCHEMA);
+			$this->accepted     = $this->acceptedCodes();
+			$this->registerSlug = $this->registerLocation->getRegisterSlug();
 
 			$repaired = 0;
+			$rows = $this->readAllRows(objectService: $this->objectService, registerSlug: $this->registerSlug, schema: self::SCHEMA);
 			foreach ($rows as $row) {
-				$repaired += $this->repairRow(row: $row, accepted: $accepted, output: $output, registerSlug: $registerSlug);
+				$repaired += $this->repairRow(row: $row, output: $output);
 			}
 
 			$output->info(sprintf('Shillinq: %d per-diem country code(s) written in upper case.', $repaired));
@@ -148,45 +162,78 @@ class NormalisePerDiemCountry implements IRepairStep {
 	/**
 	 * Repair one per-diem, or name it when its country cannot be repaired.
 	 *
-	 * @param array<string,mixed>|object $row          The stored row.
-	 * @param array<string, true>        $accepted     The accepted codes.
-	 * @param IOutput                    $output       The upgrade output.
-	 * @param string                     $registerSlug Shillinq's register.
+	 * @param array<string,mixed>|object $row    The stored row.
+	 * @param IOutput                    $output The upgrade output.
 	 *
 	 * @return int 1 when the per-diem was saved, 0 when it was left alone.
 	 */
-	private function repairRow(mixed $row, array $accepted, IOutput $output, string $registerSlug): int {
+	private function repairRow(mixed $row, IOutput $output): int {
 		$perDiem = $this->rowPayload(row: $row);
-		$uuid = ObjectIdentifier::resolve(saved: $row);
-		$country = ($perDiem[self::FIELD] ?? null);
-		if ($uuid === '' || is_string($country) === false || isset($accepted[$country]) === true) {
+		$uuid    = ObjectIdentifier::resolve(saved: $row);
+		if ($uuid === '' || $this->needsRepair(country: ($perDiem[self::FIELD] ?? null)) === false) {
 			return 0;
 		}
 
-		$code = strtoupper(trim($country));
-		if (isset($accepted[$code]) === false) {
-			$output->info(
-				sprintf(
-					'Shillinq: per-diem %s has country "%s", which is not an ISO 3166-1 code; left unchanged, correct it by hand.',
-					(string)($perDiem['perDiemNumber'] ?? $uuid),
-					$country
-				)
-			);
+		$code = strtoupper(trim((string)$perDiem[self::FIELD]));
+		if (isset($this->accepted[$code]) === false) {
+			$output->info($this->unrepairableLine(perDiem: $perDiem, uuid: $uuid));
 			return 0;
 		}
 
-		$data = array_filter(
-			$perDiem,
-			static fn ($key): bool => $key !== 'id' && str_starts_with((string)$key, '@') === false,
-			ARRAY_FILTER_USE_KEY
-		);
-		$data[self::FIELD] = $code;
-		$this->objectService->saveObject(
-			object: $data,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $registerSlug, schema: self::SCHEMA), uuid: $uuid),
-			_rbac: false,
-			_multitenancy: false,
-		);
+		$perDiem[self::FIELD] = $code;
+		$this->store(perDiem: $perDiem, uuid: $uuid);
 		return 1;
 	}//end repairRow()
+
+	/**
+	 * The upgrade output line that names a per-diem whose country is no code in any case.
+	 *
+	 * @param array<string,mixed> $perDiem The per-diem.
+	 * @param string              $uuid    Its uuid, named when it has no number.
+	 *
+	 * @return string The line.
+	 */
+	private function unrepairableLine(array $perDiem, string $uuid): string {
+		return sprintf(
+			'Shillinq: per-diem %s has country "%s", which is not an ISO 3166-1 code; left unchanged, correct it by hand.',
+			(string)($perDiem['perDiemNumber'] ?? $uuid),
+			(string)$perDiem[self::FIELD]
+		);
+	}//end unrepairableLine()
+
+	/**
+	 * Whether a stored country is a string that is not already an accepted code.
+	 *
+	 * @param mixed $country The stored value.
+	 *
+	 * @return bool True when the row needs a look.
+	 */
+	private function needsRepair(mixed $country): bool {
+		return is_string($country) === true && isset($this->accepted[$country]) === false;
+	}//end needsRepair()
+
+	/**
+	 * Save a repaired per-diem under its own uuid, without its id and @-metadata, unscoped.
+	 *
+	 * @param array<string,mixed> $perDiem The per-diem with its repaired country.
+	 * @param string              $uuid    Its uuid.
+	 *
+	 * @return void
+	 */
+	private function store(array $perDiem, string $uuid): void {
+		unset($perDiem['id']);
+		foreach (array_keys($perDiem) as $key) {
+			if (str_starts_with((string)$key, '@') === true) {
+				unset($perDiem[$key]);
+			}
+		}
+
+		$target = new ObjectFindTarget(register: $this->registerSlug, schema: self::SCHEMA);
+		$this->objectService->saveObject(
+			object: $perDiem,
+			options: new ObjectSaveOptions(target: $target, uuid: $uuid),
+			_rbac: false,
+			_multitenancy: false
+		);
+	}//end store()
 }//end class
