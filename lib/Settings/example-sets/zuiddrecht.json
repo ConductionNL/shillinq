@@ -1,6 +1,6 @@
 {
 	"set": "zuiddrecht",
-	"$comment": "shillinq's part of the Zuiddrecht example set: the finance records the ShAsset, ShVatReturn, ShBudget, ShPaymentRun and ShPurchaseOrder boards open, in the shipped default administration ADM-001 that the demo employee Pieter is a member of (the fixed asset names it by uuid, the other records by code, as their schemas declare). A fixed asset (the parking enforcement truck), the VAT return for Q3 2026 ready to file, the draft budget 2027, a payment run waiting for its second approval, and a partly received purchase order with the green maintenance supplier, who is also a payee of the run. Install with `occ openregister:example-set:install zuiddrecht`. Three fee rules for dossiq's omgevingsvergunning (bouwen per euro bouwkosten, kappen per boom on the Kappen variant, a refund on withdrawal within four weeks) fill the Legesregels of dossiq's VTH settings.",
+	"$comment": "shillinq's part of the Zuiddrecht example set: the finance records the ShAsset, ShVatReturn, ShBudget, ShPaymentRun and ShPurchaseOrder boards open, in the shipped default administration ADM-001 that the demo employee Pieter is a member of (the fixed asset names it by uuid, the other records by code, as their schemas declare). A fixed asset (the parking enforcement truck), the VAT return for Q3 2026 ready to file, the draft budget 2027, a payment run waiting for its second approval, and a partly received purchase order with the green maintenance supplier, who is also a payee of the run. Install with `occ openregister:example-set:install zuiddrecht`. Three fee rules for dossiq's omgevingsvergunning (bouwen per euro bouwkosten, kappen per boom on the Kappen variant, a refund on withdrawal within four weeks) fill the Legesregels of dossiq's VTH settings. The debtors and sales invoices of the finance dashboard (board shillinq/ShDashboard): three customers of the municipality and five invoices dated relative to the install day, so the open receivables, the overdue figure and the monthly revenue read as current. One invoice is overdue, three are open, one was paid.",
 	"groups": [
 		{
 			"group": "shillinq_bookkeeper",
@@ -259,6 +259,260 @@
 					"article": "1.4",
 					"effectiveDate": "2026-01-01"
 				}
+			}
+		},
+		{
+			"key": "debiteur-havenbedrijf",
+			"register": "shillinq",
+			"schema": "CustomerMaster",
+			"data": {
+				"customerId": "DEB-2026-0101",
+				"legalName": "Havenbedrijf Zuiddrecht NV",
+				"tradeName": "Havenbedrijf Zuiddrecht NV",
+				"email": "facturen@havenbedrijf.zuiddrecht.example",
+				"administrationId": "ADM-001",
+				"lifecycleState": "active",
+				"address": {
+					"street": "Oosthavenweg",
+					"houseNumber": "12",
+					"postcode": "2999 AJ",
+					"city": "Zuiddrecht",
+					"country": "NL"
+				},
+				"paymentTermDays": 30,
+				"deliveryMethod": "email",
+				"language": "nl"
+			}
+		},
+		{
+			"key": "debiteur-sportfondsen",
+			"register": "shillinq",
+			"schema": "CustomerMaster",
+			"data": {
+				"customerId": "DEB-2026-0102",
+				"legalName": "Sportfondsen Zuiddrecht BV",
+				"tradeName": "Sportfondsen Zuiddrecht BV",
+				"email": "administratie@sportfondsen.zuiddrecht.example",
+				"administrationId": "ADM-001",
+				"lifecycleState": "active",
+				"address": {
+					"street": "Sportlaan",
+					"houseNumber": "4",
+					"postcode": "2999 BK",
+					"city": "Zuiddrecht",
+					"country": "NL"
+				},
+				"paymentTermDays": 14,
+				"deliveryMethod": "email",
+				"language": "nl"
+			}
+		},
+		{
+			"key": "debiteur-woonstichting",
+			"register": "shillinq",
+			"schema": "CustomerMaster",
+			"data": {
+				"customerId": "DEB-2026-0103",
+				"legalName": "Woonstichting Lindelaan",
+				"tradeName": "Woonstichting Lindelaan",
+				"email": "crediteuren@woonstichting-lindelaan.example",
+				"administrationId": "ADM-001",
+				"lifecycleState": "active",
+				"address": {
+					"street": "Lindelaan",
+					"houseNumber": "40",
+					"postcode": "2999 CL",
+					"city": "Zuiddrecht",
+					"country": "NL"
+				},
+				"paymentTermDays": 30,
+				"deliveryMethod": "email",
+				"language": "nl"
+			}
+		},
+		{
+			"key": "verkoopfactuur-2026-0412",
+			"register": "shillinq",
+			"schema": "ARInvoice",
+			"data": {
+				"invoiceNumber": "VF-2026-0412",
+				"invoiceType": "standard",
+				"customerId": "{{object:debiteur-havenbedrijf.id}}",
+				"administrationId": "ADM-001",
+				"invoiceDate": "{{date:-45}}",
+				"dueDate": "{{date:-15}}",
+				"netAmount": 18450.0,
+				"vatAmount": 3874.5,
+				"grossAmount": 22324.5,
+				"currency": "EUR",
+				"paymentMeansTypeCode": "58",
+				"paymentAccountId": "NL00DEMO0000000100",
+				"paymentAccountName": "Gemeente Zuiddrecht",
+				"periodId": "2026-11",
+				"lifecycleState": "issued",
+				"paymentTerms": "Betalen binnen 30 dagen",
+				"invoiceLines": [
+					{
+						"lineId": "1",
+						"itemName": "Huur kademuur en ligplaatsen, kwartaal 3",
+						"quantity": 1,
+						"unitCode": "C62",
+						"netPrice": 18450.0,
+						"netAmount": 18450.0,
+						"vatCategory": "S",
+						"vatRate": 21
+					}
+				],
+				"sellerName": "Gemeente Zuiddrecht",
+				"sellerCountryCode": "NL"
+			}
+		},
+		{
+			"key": "verkoopfactuur-2026-0431",
+			"register": "shillinq",
+			"schema": "ARInvoice",
+			"data": {
+				"invoiceNumber": "VF-2026-0431",
+				"invoiceType": "standard",
+				"customerId": "{{object:debiteur-sportfondsen.id}}",
+				"administrationId": "ADM-001",
+				"invoiceDate": "{{date:-20}}",
+				"dueDate": "{{date:8}}",
+				"netAmount": 6200.0,
+				"vatAmount": 1302.0,
+				"grossAmount": 7502.0,
+				"currency": "EUR",
+				"paymentMeansTypeCode": "58",
+				"paymentAccountId": "NL00DEMO0000000100",
+				"paymentAccountName": "Gemeente Zuiddrecht",
+				"periodId": "2026-12",
+				"lifecycleState": "issued",
+				"paymentTerms": "Betalen binnen 30 dagen",
+				"invoiceLines": [
+					{
+						"lineId": "1",
+						"itemName": "Gebruik sporthal De Linde, seizoen 2026-2027 termijn 2",
+						"quantity": 1,
+						"unitCode": "C62",
+						"netPrice": 6200.0,
+						"netAmount": 6200.0,
+						"vatCategory": "S",
+						"vatRate": 21
+					}
+				],
+				"sellerName": "Gemeente Zuiddrecht",
+				"sellerCountryCode": "NL"
+			}
+		},
+		{
+			"key": "verkoopfactuur-2026-0437",
+			"register": "shillinq",
+			"schema": "ARInvoice",
+			"data": {
+				"invoiceNumber": "VF-2026-0437",
+				"invoiceType": "standard",
+				"customerId": "{{object:debiteur-woonstichting.id}}",
+				"administrationId": "ADM-001",
+				"invoiceDate": "{{date:-10}}",
+				"dueDate": "{{date:20}}",
+				"netAmount": 42300.0,
+				"vatAmount": 8883.0,
+				"grossAmount": 51183.0,
+				"currency": "EUR",
+				"paymentMeansTypeCode": "58",
+				"paymentAccountId": "NL00DEMO0000000100",
+				"paymentAccountName": "Gemeente Zuiddrecht",
+				"periodId": "2026-12",
+				"lifecycleState": "issued",
+				"paymentTerms": "Betalen binnen 30 dagen",
+				"invoiceLines": [
+					{
+						"lineId": "1",
+						"itemName": "Bouwrijp maken kavels Lindelaan fase 2",
+						"quantity": 1,
+						"unitCode": "C62",
+						"netPrice": 42300.0,
+						"netAmount": 42300.0,
+						"vatCategory": "S",
+						"vatRate": 21
+					}
+				],
+				"sellerName": "Gemeente Zuiddrecht",
+				"sellerCountryCode": "NL"
+			}
+		},
+		{
+			"key": "verkoopfactuur-2026-0440",
+			"register": "shillinq",
+			"schema": "ARInvoice",
+			"data": {
+				"invoiceNumber": "VF-2026-0440",
+				"invoiceType": "standard",
+				"customerId": "{{object:debiteur-havenbedrijf.id}}",
+				"administrationId": "ADM-001",
+				"invoiceDate": "{{date:-3}}",
+				"dueDate": "{{date:27}}",
+				"netAmount": 9875.0,
+				"vatAmount": 2073.75,
+				"grossAmount": 11948.75,
+				"currency": "EUR",
+				"paymentMeansTypeCode": "58",
+				"paymentAccountId": "NL00DEMO0000000100",
+				"paymentAccountName": "Gemeente Zuiddrecht",
+				"periodId": "2026-12",
+				"lifecycleState": "issued",
+				"paymentTerms": "Betalen binnen 30 dagen",
+				"invoiceLines": [
+					{
+						"lineId": "1",
+						"itemName": "Havengelden december",
+						"quantity": 1,
+						"unitCode": "C62",
+						"netPrice": 9875.0,
+						"netAmount": 9875.0,
+						"vatCategory": "S",
+						"vatRate": 21
+					}
+				],
+				"sellerName": "Gemeente Zuiddrecht",
+				"sellerCountryCode": "NL"
+			}
+		},
+		{
+			"key": "verkoopfactuur-2026-0398",
+			"register": "shillinq",
+			"schema": "ARInvoice",
+			"data": {
+				"invoiceNumber": "VF-2026-0398",
+				"invoiceType": "standard",
+				"customerId": "{{object:debiteur-woonstichting.id}}",
+				"administrationId": "ADM-001",
+				"invoiceDate": "{{date:-60}}",
+				"dueDate": "{{date:-30}}",
+				"netAmount": 27500.0,
+				"vatAmount": 5775.0,
+				"grossAmount": 33275.0,
+				"currency": "EUR",
+				"paymentMeansTypeCode": "58",
+				"paymentAccountId": "NL00DEMO0000000100",
+				"paymentAccountName": "Gemeente Zuiddrecht",
+				"periodId": "2026-10",
+				"lifecycleState": "paid",
+				"paymentTerms": "Betalen binnen 30 dagen",
+				"invoiceLines": [
+					{
+						"lineId": "1",
+						"itemName": "Bouwrijp maken kavels Lindelaan fase 1",
+						"quantity": 1,
+						"unitCode": "C62",
+						"netPrice": 27500.0,
+						"netAmount": 27500.0,
+						"vatCategory": "S",
+						"vatRate": 21
+					}
+				],
+				"sellerName": "Gemeente Zuiddrecht",
+				"sellerCountryCode": "NL"
 			}
 		}
 	]

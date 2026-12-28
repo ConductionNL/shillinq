@@ -154,4 +154,48 @@ class ExampleSetFinanceRecordsTest extends TestCase {
 		$this->assertSame(expected: ['pieter'], actual: $members['shillinq_bookkeeper'] ?? null);
 		$this->assertSame(expected: ['pieter'], actual: $members['shillinq_controller'] ?? null);
 	}//end testPieterIsInTheGroupsThatReadTheRecords()
+
+	/**
+	 * The dashboard's receivables are current: every sales invoice is dated
+	 * relative to the install day, bills one of the set's own debtors, and its
+	 * amounts add up; one is overdue, one is paid, the rest are open.
+	 *
+	 * @spec openspec/changes/zuiddrecht-finance-seed/specs/example-set-finance/spec.md
+	 *
+	 * @return void
+	 */
+	public function testTheDashboardInvoicesAreCurrentAndBillTheSetsDebtors(): void {
+		$objects  = self::objects();
+		$debtors  = [];
+		$invoices = [];
+		foreach ($objects as $key => $object) {
+			if ($object['schema'] === 'CustomerMaster') {
+				$debtors[] = '{{object:' . $key . '.id}}';
+			}
+
+			if ($object['schema'] === 'ARInvoice') {
+				$invoices[$key] = $object['data'];
+			}
+		}
+
+		$this->assertCount(expectedCount: 3, haystack: $debtors);
+		$this->assertCount(expectedCount: 5, haystack: $invoices);
+
+		$overdue = 0;
+		foreach ($invoices as $key => $invoice) {
+			$this->assertMatchesRegularExpression(pattern: '/^\{\{date:-?\d+\}\}$/', string: $invoice['invoiceDate'], message: $key);
+			$this->assertMatchesRegularExpression(pattern: '/^\{\{date:-?\d+\}\}$/', string: $invoice['dueDate'], message: $key);
+			$this->assertContains(needle: $invoice['customerId'], haystack: $debtors, message: $key);
+			$this->assertEqualsWithDelta(expected: $invoice['grossAmount'], actual: $invoice['netAmount'] + $invoice['vatAmount'], delta: 0.001, message: $key);
+			$this->assertEqualsWithDelta(expected: $invoice['netAmount'], actual: array_sum(array_column($invoice['invoiceLines'], 'netAmount')), delta: 0.001, message: $key);
+
+			$due = (int)substr($invoice['dueDate'], 7, -2);
+			if ($invoice['lifecycleState'] === 'issued' && $due < 0) {
+				$overdue++;
+			}
+		}
+
+		$this->assertSame(expected: 1, actual: $overdue, message: 'one open invoice is past its due date');
+		$this->assertSame(expected: ['issued', 'paid'], actual: array_values(array_unique(array_merge(['issued'], array_column($invoices, 'lifecycleState')))));
+	}//end testTheDashboardInvoicesAreCurrentAndBillTheSetsDebtors()
 }//end class
