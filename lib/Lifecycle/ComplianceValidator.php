@@ -108,6 +108,35 @@ class ComplianceValidator {
 	}//end isCompliant()
 
 	/**
+	 * The per-rule outcome of every active rule for the account, for the compliance report.
+	 *
+	 * @param array<string, mixed> $account     TreasuryAccount object array.
+	 * @param string               $evaluatedAt When the rules were evaluated (ISO 8601).
+	 *
+	 * @return list<array<string, mixed>> One entry per rule: ruleNumber, ruleType, severity, status (pass|fail), evaluatedAt.
+	 *
+	 * @spec openspec/specs/bookkeeping-schatkistbankieren/spec.md
+	 */
+	public function criteriaResults(array $account, string $evaluatedAt): array {
+		$results = [];
+		foreach ($this->activeRules(administrationId: ($account['administrationId'] ?? '')) as $rule) {
+			$passed    = $this->evaluateRule(rule: $rule, account: $account);
+			$results[] = [
+				'ruleNumber' => ($rule['ruleNumber'] ?? 'unknown'),
+				'ruleType' => ($rule['ruleType'] ?? 'unknown'),
+				'severity' => ($rule['severity'] ?? 'blocking'),
+				'status' => match ($passed) {
+					true => 'pass',
+					default => 'fail',
+				},
+				'evaluatedAt' => $evaluatedAt,
+			];
+		}
+
+		return $results;
+	}//end criteriaResults()
+
+	/**
 	 * The active BankingRule records of the administration.
 	 *
 	 * @param mixed $administrationId The administration id.

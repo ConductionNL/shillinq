@@ -31,6 +31,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Lifecycle\LifecycleActionContext;
 use OCA\OpenRegister\Lifecycle\LifecycleActionInterface;
 use OCA\Shillinq\Kernel\Contracts\RegisterLocationInterface;
+use OCA\Shillinq\Lifecycle\ComplianceValidator;
 
 /**
  * Writes the draft ComplianceReport of an activated treasury account.
@@ -42,10 +43,12 @@ class CreateComplianceReportAction implements LifecycleActionInterface {
 	 *
 	 * @param ObjectServiceInterface   $objectService OpenRegister's object service.
 	 * @param RegisterLocationInterface $settings     Where the register lives.
+	 * @param ComplianceValidator       $validator    Evaluates the administration's active rules for the account.
 	 */
 	public function __construct(
 		private readonly ObjectServiceInterface $objectService,
 		private readonly RegisterLocationInterface $settings,
+		private readonly ComplianceValidator $validator,
 	) {
 	}//end __construct()
 
@@ -60,10 +63,17 @@ class CreateComplianceReportAction implements LifecycleActionInterface {
 		$objectData = $context->objectData;
 		$now        = new DateTimeImmutable();
 
+		// Evaluate first: the validator scopes the shared object service to BankingRule.
+		$report = self::reportFor(
+			account: $objectData,
+			now: $now,
+			criteriaResults: $this->validator->criteriaResults(account: $objectData, evaluatedAt: $now->format('c'))
+		);
+
 		$this->objectService
 			->setRegister($this->settings->getRegisterSlug())
 			->setSchema('ComplianceReport')
-			->saveObject(object: self::reportFor(account: $objectData, now: $now));
+			->saveObject(object: $report);
 
 		return $objectData;
 	}//end execute()
@@ -73,10 +83,11 @@ class CreateComplianceReportAction implements LifecycleActionInterface {
 	 *
 	 * @param array<string, mixed> $account The TreasuryAccount.
 	 * @param DateTimeImmutable    $now     When the report is generated.
+	 * @param list<array<string, mixed>> $criteriaResults The per-rule outcomes (status pass or fail).
 	 *
 	 * @return array<string, mixed> The ComplianceReport payload.
 	 */
-	public static function reportFor(array $account, DateTimeImmutable $now): array {
+	public static function reportFor(array $account, DateTimeImmutable $now, array $criteriaResults=[]): array {
 		$accountNumber = (string)($account['accountNumber'] ?? $account['id'] ?? 'unknown');
 
 		return [
@@ -86,6 +97,26 @@ class CreateComplianceReportAction implements LifecycleActionInterface {
 			'status'            => 'draft',
 			'administrationId'  => (string)($account['administrationId'] ?? ''),
 			'treasuryAccountId' => (string)($account['id'] ?? ''),
+			'criteriaResults'   => $criteriaResults,
+			'complianceScore'   => self::scoreOf(criteriaResults: $criteriaResults),
 		];
 	}//end reportFor()
+
+	/**
+	 * The share of passing rules, 0 to 100; no rules at all is fully compliant.
+	 *
+	 * @param list<array<string, mixed>> $criteriaResults The per-rule outcomes.
+	 *
+	 * @return float The score, rounded to two decimals.
+	 */
+	public static function scoreOf(array $criteriaResults): float {
+		if (count($criteriaResults) === 0) {
+			return 100.0;
+		}
+
+		$passes = array_filter($criteriaResults, static fn (array $result): bool => ($result['status'] ?? '') === 'pass');
+		$passed = count($passes);
+
+		return round(100 * $passed / count($criteriaResults), 2);
+	}//end scoreOf()
 }//end class
