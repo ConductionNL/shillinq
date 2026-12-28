@@ -21,6 +21,8 @@
  *   task 4.1, task 4.2
  *
  * @spec openspec/changes/archive/2026-11-24-platform-mobile-pwa/specs/shillinq-mobile/spec.md
+ *
+ * @e2e shillinq-mobile::on-a-train-without-signal
  */
 
 import type { Page } from '@playwright/test'

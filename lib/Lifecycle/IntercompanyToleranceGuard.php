@@ -38,7 +38,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Lifecycle;
 
-use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Support\ReadsRegisterSlug;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
@@ -53,6 +53,8 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
  * @spec openspec/changes/bookkeeping-intercompany-elimination/tasks.md#task-13
  */
 class IntercompanyToleranceGuard {
+
+	use ReadsRegisterSlug;
 	/**
 	 * Construct the guard with DI dependencies.
 	 *
@@ -66,15 +68,6 @@ class IntercompanyToleranceGuard {
 		private readonly ObjectServiceInterface $objectService,
 	) {
 	}//end __construct()
-
-	/**
-	 * Return the configured register slug, falling back to 'shillinq' if unset.
-	 *
-	 * @return string The register slug.
-	 */
-	private function getRegisterSlug(): string {
-		return RegisterSlug::fromConfig(config: $this->appConfig);
-	}//end getRegisterSlug()
 
 	/**
 	 * Returns true iff the match's mismatch is within the applicable tolerance.

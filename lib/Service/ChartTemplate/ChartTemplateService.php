@@ -59,6 +59,7 @@ class ChartTemplateService implements ChartTemplateServiceInterface {
 		'rgsCode',
 		'rgsReferenceNumber',
 		'controlAccountFor',
+		'postingRole',
 		'isSuspenseAccount',
 	];
 

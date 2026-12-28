@@ -338,6 +338,8 @@ final class OverdueVerantwoordingNotificationTest extends TestCase {
 	 * the fragment no longer contains the typo anywhere.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-subsidie-verantwoording/spec.md#scenario-no-notification-rule-in-this-fragment-uses-the-invalid-in-app-channel-string
 	 */
 	public function testNoNotificationRuleUsesTheInvalidInAppChannel(): void {
 		$fragment = $this->loadFragment();
@@ -534,6 +536,8 @@ final class OverdueVerantwoordingNotificationTest extends TestCase {
 	 * mirrors the retired job's `testDraftBeyond90DaysIsOverdue`.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-subsidie-verantwoording/spec.md#scenario-a-non-final-report-more-than-90-days-past-award-is-flagged-overdue
 	 */
 	public function testDraftBeyond90DaysIsOverdue(): void {
 		$now = new DateTimeImmutable('2026-06-01');
@@ -564,6 +568,8 @@ final class OverdueVerantwoordingNotificationTest extends TestCase {
 	 * `testFinalReportNeverOverdue`.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-subsidie-verantwoording/spec.md#scenario-a-final-report-is-never-overdue-regardless-of-age
 	 */
 	public function testFinalReportNeverOverdue(): void {
 		$now = new DateTimeImmutable('2027-01-01');
@@ -609,6 +615,8 @@ final class OverdueVerantwoordingNotificationTest extends TestCase {
 	 * false, so no reportingPeriod-split guess is attempted.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-subsidie-verantwoording/spec.md#scenario-a-record-with-no-awarddate-is-never-overdue
 	 */
 	public function testNullAwardDateNeverOverdue(): void {
 		$now = new DateTimeImmutable('2026-12-01');
@@ -625,6 +633,8 @@ final class OverdueVerantwoordingNotificationTest extends TestCase {
 	 * the same `status != final` rule, not just draft/submitted.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-subsidie-verantwoording/spec.md#scenario-a-non-final-report-more-than-90-days-past-award-is-flagged-overdue
 	 */
 	public function testApprovedBeyond90DaysIsOverdue(): void {
 		$now = new DateTimeImmutable('2026-12-01');

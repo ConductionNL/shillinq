@@ -77,6 +77,7 @@ retried with 1s, 2s and 4s backoff, at most 3 attempts (`RetryPolicy`);
 other statuses MUST NOT be retried.
 
 #### Scenario: A transient 503 is retried
+@e2e exclude covered by tests/Unit/Service/Pipelinq/PipelinqContactAdapterTest.php::testRetryLogicSucceedsOnSecondAttempt (phpunit)
 
 - GIVEN pipelinq answers 503 then 200
 - WHEN the adapter makes the request
@@ -103,6 +104,7 @@ it. Every state change MUST be logged at WARNING.
 fallback contact (and be cached) rather than an error.
 
 #### Scenario: An unknown contact
+@e2e exclude covered by tests/Unit/Service/Pipelinq/PipelinqContactReadTest.php::testNotFoundReturnsFallbackAndIsCached (phpunit)
 
 - GIVEN pipelinq answers 404 for `KVK-123`
 - WHEN the contact is loaded

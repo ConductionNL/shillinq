@@ -178,7 +178,8 @@ test.describe('shillinq-bank-statement-wizard', () => {
 	 * Parsing + persistence asserted by BankStatementImportControllerTest
 	 * (PHPUnit); this proves the upload UI that drives the POST.
 	 *
-	 * @e2e shillinq-bank-statement-wizard::a-valid-camt053-upload-creates-a-statement-and-lines
+	 * Not a scenario anchor: it only proves the wizard opens. The scenario is
+	 * excluded in the spec, with the PHPUnit test that covers it.
 	 */
 	test('a valid CAMT.053 upload creates a statement and lines', async ({
 		page,
@@ -233,7 +234,8 @@ test.describe('shillinq-bank-statement-wizard', () => {
 	 * A successful import remembers the IBAN→GL mapping for next time.
 	 * Memory write asserted by bankStatementWizard.spec.js (vitest).
 	 *
-	 * @e2e shillinq-bank-statement-wizard::a-successful-import-remembers-the-iban-mapping
+	 * Not a scenario anchor: it only proves the wizard opens. The scenario is
+	 * excluded in the spec, with the vitest cases that cover it.
 	 */
 	test('a successful import remembers the IBAN mapping', async ({ page }) => {
 		test.skip(!(await openWizard(page)), 'Import bank action not available')
@@ -244,7 +246,8 @@ test.describe('shillinq-bank-statement-wizard', () => {
 	 * Remembered mappings older than one year are ignored (expiry).
 	 * Expiry window asserted by bankStatementWizard.spec.js (vitest).
 	 *
-	 * @e2e shillinq-bank-statement-wizard::mappings-older-than-one-year-are-ignored
+	 * Not a scenario anchor: it only proves the wizard opens. The scenario is
+	 * excluded in the spec, with the vitest case that covers it.
 	 */
 	test('mappings older than one year are ignored', async ({ page }) => {
 		test.skip(!(await openWizard(page)), 'Import bank action not available')

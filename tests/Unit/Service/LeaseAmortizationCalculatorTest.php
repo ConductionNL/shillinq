@@ -182,4 +182,35 @@ final class LeaseAmortizationCalculatorTest extends TestCase {
 		self::assertSame(0.0, (float)$rows[4]['closingLeaseLiability']);
 
 	}//end testTheFinalPaymentAbsorbsTheRounding()
+
+	// phpcs:disable CustomSniffs.Functions.NamedParameters
+	/**
+	 * The 36-month, EUR 1,000 monthly, 4% IBR lease of the activation scenario runs its schedule to zero (REQ-LA-002).
+	 *
+	 * @return void
+	 */
+	public function testThirtySixMonthScheduleOfTheScenarioLease(): void {
+		$calculator = new LeaseAmortizationCalculator();
+		$lease = [
+			'nonCancellableTermMonths' => 36,
+			'basePaymentAmount' => 1000,
+			'ibrPercent' => 4.0,
+			'paymentFrequency' => 'monthly',
+		];
+
+		$rows = $calculator->buildSchedule($lease);
+
+		self::assertCount(36, $rows);
+		self::assertEqualsWithDelta(33870.77, $rows[0]['openingLeaseLiability'], 0.01);
+		self::assertEqualsWithDelta(112.9, $rows[0]['interestAccrued'], 0.01);
+		self::assertEqualsWithDelta(887.1, $rows[0]['paymentPrincipalPortion'], 0.01);
+		self::assertEqualsWithDelta(32983.67, $rows[0]['closingLeaseLiability'], 0.01);
+		self::assertEqualsWithDelta($rows[0]['closingLeaseLiability'], $rows[1]['openingLeaseLiability'], 0.01);
+		self::assertGreaterThan($rows[0]['paymentPrincipalPortion'], $rows[1]['paymentPrincipalPortion']);
+		self::assertEqualsWithDelta(3.32, $rows[35]['interestAccrued'], 0.01);
+		self::assertEqualsWithDelta(996.69, $rows[35]['paymentPrincipalPortion'], 0.01);
+		self::assertSame(0.0, (float)$rows[35]['closingLeaseLiability']);
+
+	}//end testThirtySixMonthScheduleOfTheScenarioLease()
+	// phpcs:enable CustomSniffs.Functions.NamedParameters
 }//end class

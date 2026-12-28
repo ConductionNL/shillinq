@@ -250,6 +250,8 @@ final class PaymentLinkCreatorTest extends TestCase {
 	 * A settled request, one without an id and one without a chargeable amount get no checkout at all.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/ar-invoice-payment-links/spec.md#scenario-a-captured-request-has-no-link
 	 */
 	public function testARequestThatCannotBeChargedIsNotSentToTheProvider(): void {
 		$this->provider->expects($this->never())->method('createSession');

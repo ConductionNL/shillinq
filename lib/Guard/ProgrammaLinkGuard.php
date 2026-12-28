@@ -43,7 +43,7 @@ namespace OCA\Shillinq\Guard;
 
 use DateTimeImmutable;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Support\ReadsRegisterSlug;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use OCA\Shillinq\Util\ObjectIdentifier;
@@ -58,6 +58,8 @@ use OCA\Shillinq\Util\ObjectIdentifier;
  * @spec openspec/changes/bookkeeping-provincies-bbv-variant/tasks.md#task-15
  */
 class ProgrammaLinkGuard {
+
+	use ReadsRegisterSlug;
 
 	/**
 	 * The seven canonical BBV provincie programmes (design D3 / REQ-BBL-002).
@@ -87,15 +89,6 @@ class ProgrammaLinkGuard {
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
-
-	/**
-	 * Return the configured register slug, falling back to 'shillinq'.
-	 *
-	 * @return string
-	 */
-	private function getRegisterSlug(): string {
-		return RegisterSlug::fromConfig(config: $this->appConfig);
-	}//end getRegisterSlug()
 
 	/**
 	 * Save precondition for the GLLine schema (BBV provincie programme rules).

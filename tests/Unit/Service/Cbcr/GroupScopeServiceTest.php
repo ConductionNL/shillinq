@@ -29,6 +29,8 @@ use OCA\Shillinq\Service\Cbcr\GroupScopeService;
 use OCA\Shillinq\Tests\Unit\Service\Support\DuckObjectServiceAdapter;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
+use OCA\Shillinq\Support\RegisterSlug;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The service over an in-memory register.
@@ -37,6 +39,7 @@ use PHPUnit\Framework\TestCase;
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
+#[UsesClass(RegisterSlug::class)]
 final class GroupScopeServiceTest extends TestCase {
 
 	/**
@@ -199,6 +202,8 @@ final class GroupScopeServiceTest extends TestCase {
 	 * due 31 December 2027, but not yet for the minimum tax.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-cbcr-pillar2/spec.md#scenario-groep-overschrijdt-eur-750m-drempel-in-fy2025
 	 */
 	public function testCrossingTheThresholdBringsTheCbcReportOnly(): void {
 		$service = $this->service(revenue: [2024 => 720000000.0, 2025 => 805000000.0]);

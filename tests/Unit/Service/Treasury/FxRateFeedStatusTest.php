@@ -102,6 +102,8 @@ final class FxRateFeedStatusTest extends TestCase {
 	 * newest date per pair, newest first (REQ-BFX-004 scenario).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-multi-currency/spec.md#scenario-a-controller-sees-that-rates-are-manual
 	 */
 	public function testADormantFeedSaysRatesAreTypedAndListsTheNewestPerPair(): void {
 		$status = $this->feedStatus(new InMemoryObjectServiceStub(['FxRate' => self::SEED_RATES]), true)->status();

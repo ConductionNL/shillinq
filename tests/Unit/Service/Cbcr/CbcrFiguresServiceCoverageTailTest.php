@@ -32,6 +32,8 @@ use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
+use OCA\Shillinq\Support\RegisterSlug;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The figures service over a standalone entity, with a store that can refuse
@@ -40,6 +42,7 @@ use RuntimeException;
  * @covers \OCA\Shillinq\Service\Cbcr\CbcrFiguresService
  * @uses   \OCA\Shillinq\Util\ObjectIdentifier
  */
+#[UsesClass(RegisterSlug::class)]
 final class CbcrFiguresServiceCoverageTailTest extends TestCase {
 
 	/**

@@ -147,6 +147,7 @@ The system MUST aggregate all findings against tolerances into a single rechtmat
 Bij afsluiting van het boekjaar moet shillinq alle openstaande bevindingen aggregeren tot één `rechtmatigheidsparagraaf` met de wettelijke verklaring.
 
 #### Scenario: Fouten and onzekerheden within tolerance
+@e2e exclude covered in part by tests/Unit/Service/PublicSector/LawfulnessParagraphTest.php::testBothSumsAreJudgedAgainstTheirOwnTolerance (phpunit: an error sum at its tolerance and an uncertainty sum under its own tolerance read as within tolerance). Not covered: the standard declaration text, the concept status and the bevindingen list of the generated paragraph.
 
 **GIVEN** boekjaar 2026 afgesloten met totaal_lasten_inclusief_mutaties_reserves = 142.500.000 EUR, tolerance = 3% fout / 1% onzekerheid  
 **AND** 213.400 EUR fout + 89.200 EUR onzekerheid detected across all toetsen  
@@ -162,6 +163,7 @@ Bij afsluiting van het boekjaar moet shillinq alle openstaande bevindingen aggre
 - All open/in_behandeling bevindingen are listed in `bevindingen[]`.
 
 #### Scenario: Fouten exceed tolerance
+@e2e exclude covered in part by tests/Unit/Service/PublicSector/LawfulnessParagraphTest.php::testTheSpecScenarioExceedsTheErrorTolerance (phpunit: errors over the tolerance set within_tolerance to false) and tests/Unit/Lifecycle/RechtmatigheidGuardTest.php::testCanVaststellenParagraafDeniesBuitenTolerantieZonderToelichting and ::testCanVaststellenParagraafPermitsBuitenTolerantieMetToelichting (phpunit: no vaststellen outside tolerance without a declaration). Not covered: the amended verklaring text itself.
 
 **GIVEN** totaal fout 5.100.000 EUR bij tolerantiegrens 4.275.000 EUR  
 **WHEN** de paragraaf wordt gegenereerd  
@@ -190,6 +192,7 @@ The system MUST export the rechtmatigheidsparagraaf as part of the annual accoun
 De rechtmatigheidsparagraaf moet als bestanddeel van de jaarrekening worden geëxporteerd in BBV-conform formaat (XBRL IV3 + PDF bijlage).
 
 #### Scenario: Export finalized paragraph to jaarrekening bundle
+@e2e exclude covered in part by tests/Unit/Lifecycle/RechtmatigheidGuardTest.php::testCanExportParagraafPermitsDefinitief (phpunit: a final paragraph may be exported). Not covered: the IV3 XBRL element, the PDF attachment and the findings appendix.
 
 **GIVEN** een definitieve `rechtmatigheidsparagraaf` voor boekjaar 2026 (status = definitief)  
 **WHEN** de jaarrekening-export draait (triggered via `bookkeeping-financial-statements` module)  
@@ -199,6 +202,7 @@ De rechtmatigheidsparagraaf moet als bestanddeel van de jaarrekening worden geë
 - Bevindingenlijst als appendix (alle bevindingen met oorzaak + maatregel).
 
 #### Scenario: Unfinalized paragraph blocks export
+@e2e exclude covered in part by tests/Unit/Lifecycle/RechtmatigheidGuardTest.php::testCanExportParagraafDeniesConcept and ::testCanExportParagraafDeniesVastgesteldCollege (phpunit: a draft or college-set paragraph may not be exported). Not covered: the refusal message and its link.
 
 **GIVEN** een paragraaf voor boekjaar 2026 in `status = concept` (nog niet door college vastgesteld)  
 **WHEN** de jaarrekening-export wordt geprobeerd  
@@ -296,6 +300,7 @@ The system MUST keep the original check and finding auditable when a correction 
 Wanneer een fout wordt opgelost via een correctieboeking moet de oorspronkelijke toets en bevinding toetsbaar blijven.
 
 #### Scenario: Correctieboeking links to bevinding, marks resolved
+@e2e exclude covered in part by tests/Unit/Lifecycle/RechtmatigheidGuardTest.php::testCanResolveBevindingDeniesWithoutCorrectie and ::testCanResolveBevindingPermitsWithCorrectie (phpunit: a finding resolves only with a linked correction entry). Not covered: the move to opgelost, the dashboard marker and the audit-trail line.
 
 **GIVEN** een bevinding RV-2026-0142 met `bedrag_fout = 13.000` EUR (begroting overschrijding programma 5.1)  
 **WHEN** de operator een correctieboeking aanmaakt (debit programma 5.1 budget-reserve, credit programma 5.1 lasten; bedrag EUR 13.000) en deze koppelt aan de bevinding via UI-field "Gekoppelde correctieboeking"  
@@ -327,6 +332,7 @@ Wanneer een fout wordt opgelost via een correctieboeking moet de oorspronkelijke
 The app SHALL compute, for a year, the total expenses including reserve mutations, the tolerance amounts for errors and uncertainties, the sums of the findings, and whether both sums stay within tolerance.
 
 #### Scenario: A controller computes the paragraph
+@e2e exclude covered in part by tests/Unit/Service/PublicSector/LawfulnessParagraphTest.php::testTheSpecScenarioExceedsTheErrorTolerance (phpunit: EUR 200,000,000 of expenses give an error tolerance of EUR 2,000,000, errors of EUR 2,500,000 and within_tolerance false). Not covered: choosing compute in the screen.
 
 - GIVEN EUR 200,000,000 of expenses in 2026, a tolerance of 1 percent for errors and one error finding of EUR 2,500,000
 - WHEN the controller chooses compute on the 2026 paragraph

@@ -295,6 +295,52 @@ class WidgetServiceTest extends TestCase {
 	}//end testCreateAppointmentConflict()
 
 	/**
+	 * A booking drops the cached slots of the day it was made for, and a refused one does not.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/bookings-self-service-widget/spec.md
+	 */
+	public function testABookingInvalidatesTheSlotsOfItsDayOnly(): void {
+		$objectService = $this->buildObjectService(
+			services: [$this->bookableService()],
+			appointments: [],
+			saved: ['appointmentId' => 'apt-new', 'status' => 'pending_confirmation'],
+		);
+		$this->container->method('get')->willReturn($objectService);
+		$this->offerCanonicalSlot();
+		$this->slotService->expects(self::once())->method('invalidate')->with('svc-001', 'res-001', '2026-05-22');
+
+		$result = $this->service->createAppointment('salon-demo', $this->payload());
+
+		self::assertSame(201, $result['code']);
+
+	}//end testABookingInvalidatesTheSlotsOfItsDayOnly()
+
+	/**
+	 * A booking that is refused leaves the cached slots as they are.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/bookings-self-service-widget/spec.md
+	 */
+	public function testARefusedBookingLeavesTheSlotCacheAlone(): void {
+		$objectService = $this->buildObjectService(
+			services: [$this->bookableService()],
+			appointments: [],
+			saved: null,
+		);
+		$this->container->method('get')->willReturn($objectService);
+		$this->slotService->method('getAvailableSlots')->willReturn(['slots' => []]);
+		$this->slotService->expects(self::never())->method('invalidate');
+
+		$result = $this->service->createAppointment('salon-demo', $this->payload());
+
+		self::assertSame(409, $result['code']);
+
+	}//end testARefusedBookingLeavesTheSlotCacheAlone()
+
+	/**
 	 * A SlotService failure must DENY the booking, never permit it.
 	 *
 	 * @return void

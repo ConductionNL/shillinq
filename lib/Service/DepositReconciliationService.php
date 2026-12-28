@@ -38,7 +38,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Shillinq\Kernel\Contracts\DepositReconciliationServiceInterface;
 use OCA\Shillinq\Service\External\DepositPayment\DepositPaymentAdapterInterface;
 use OCA\Shillinq\Kernel\Model\DepositPaymentResult;
-use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Support\ReadsRegisterSlug;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 
@@ -48,6 +48,8 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/bookings-deposits/spec.md (REQ-DP-006, REQ-DP-007)
  */
 class DepositReconciliationService implements DepositReconciliationServiceInterface {
+
+	use ReadsRegisterSlug;
 
 	/**
 	 * Result: the outcome was applied (state changed).
@@ -511,13 +513,4 @@ class DepositReconciliationService implements DepositReconciliationServiceInterf
 			default => null,
 		};
 	}//end lifecycleStateToOutcome()
-
-	/**
-	 * Resolve the OpenRegister register slug from app config.
-	 *
-	 * @return string The register slug (defaults to 'shillinq').
-	 */
-	private function getRegisterSlug(): string {
-		return RegisterSlug::fromConfig(config: $this->appConfig);
-	}//end getRegisterSlug()
 }//end class

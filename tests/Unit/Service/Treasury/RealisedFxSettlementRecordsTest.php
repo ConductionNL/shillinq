@@ -20,6 +20,8 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\AbstractLogger;
 use RuntimeException;
+use OCA\Shillinq\Util\ObjectRows;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Pins postRealisedFxOnSettlement() before it is split into named steps.
@@ -32,6 +34,7 @@ use RuntimeException;
  * @uses \OCA\Shillinq\Support\RegisterSlug
  * @uses   \OCA\Shillinq\Support\Cents
  */
+#[UsesClass(ObjectRows::class)]
 final class RealisedFxSettlementRecordsTest extends TestCase {
 
 	/**

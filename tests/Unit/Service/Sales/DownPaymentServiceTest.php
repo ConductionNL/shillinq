@@ -172,7 +172,12 @@ final class DownPaymentServiceTest extends TestCase {
 		self::assertSame('Keuken Eiland 2026-117', $invoice['downPayment']['orderLabel'], 'the order is named on the invoice');
 		self::assertSame(15000.0, $invoice['downPayment']['orderNetTotal'], 'the order total is stored');
 		self::assertStringContainsString('Keuken Eiland 2026-117', $invoice['invoiceLines'][0]['itemName']);
+		self::assertSame('2026-06-15', $invoice['dueDate'], 'without a due date the invoice is due in 14 days');
+		self::assertSame('2026-06', $invoice['periodId']);
 		self::assertValidInvoice($invoice);
+
+		$dated = $this->service()->raise($this->request(['dueDate' => '2026-07-01']));
+		self::assertSame('2026-07-01', $dated['dueDate'], 'a given due date is kept');
 
 	}//end testThirtyPercentOfTheKitchenOrderIsOneLineAtTwentyOnePercent()
 

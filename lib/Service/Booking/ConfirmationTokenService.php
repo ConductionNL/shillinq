@@ -44,6 +44,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Shillinq\Kernel\Contracts\ConfirmationTokenServiceInterface;
 use OCA\Shillinq\Service\IcsService;
 use OCA\Shillinq\Service\RegisterLocation;
+use OCA\Shillinq\Util\ObjectRows;
 use OCA\Shillinq\Util\TokenValidator;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IURLGenerator;
@@ -376,6 +377,8 @@ class ConfirmationTokenService implements ConfirmationTokenServiceInterface {
 	 * @param string $appointmentId Appointment id.
 	 *
 	 * @return array<string, mixed>|null OR record (flat array) or NULL.
+	 *
+	 * @spec openspec/changes/bookings-confirm-flow/tasks.md#task-11
 	 */
 	public function findActiveTokenForAppointment(string $appointmentId): ?array {
 		if ($this->settings->isOpenRegisterAvailable() === false) {
@@ -407,7 +410,7 @@ class ConfirmationTokenService implements ConfirmationTokenServiceInterface {
 		}//end try
 
 		foreach ($records as $record) {
-			return $this->toArray(object: $record);
+			return ObjectRows::flat(object: $record);
 		}
 
 		return null;
@@ -437,7 +440,7 @@ class ConfirmationTokenService implements ConfirmationTokenServiceInterface {
 					)),
 				_rbac: false
 			);
-			return $this->toArray(object: $saved);
+			return ObjectRows::flat(object: $saved);
 		} catch (Throwable $e) {
 			$this->logger->error(
 				'ConfirmationTokenService: save failed',
@@ -638,38 +641,4 @@ class ConfirmationTokenService implements ConfirmationTokenServiceInterface {
 			->format('Y-m-d\TH:i:s\Z');
 
 	}//end nowIso()
-
-	/**
-	 * Normalise an OR record (Entity, array, or JSON-serialisable) into a
-	 * flat array.
-	 *
-	 * @param mixed $object OR ObjectService payload.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function toArray(mixed $object): array {
-		if (is_array($object) === true) {
-			return $object;
-		}
-
-		if (is_object($object) === true) {
-			if (method_exists($object, 'jsonSerialize') === true) {
-				$serialised = $object->jsonSerialize();
-				if (is_array($serialised) === true) {
-					return $serialised;
-				}
-			}
-
-			if (method_exists($object, 'getObject') === true) {
-				$inner = $object->getObject();
-				if (is_array($inner) === true) {
-					return $inner;
-				}
-			}
-
-			return (array)$object;
-		}
-
-		return [];
-	}//end toArray()
 }//end class

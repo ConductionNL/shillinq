@@ -30,6 +30,7 @@ use InvalidArgumentException;
 use OCA\Shillinq\Kernel\Contracts\HrmqCostRateAdapterInterface;
 use OCA\Shillinq\Service\Cbcr\CbcrFiguresService;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
+use OCA\Shillinq\Tests\Unit\Service\Support\RegisterSchema;
 use OCA\Shillinq\Util\ObjectIdentifier;
 use OCP\IAppConfig;
 use OCA\Shillinq\Service\Cbcr\EntityResidence;
@@ -38,6 +39,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\Shillinq\Support\RegisterSlug;
 
 /**
  * The figures service over an in-memory register holding the Voorbeeld group.
@@ -45,6 +47,7 @@ use RuntimeException;
 #[CoversClass(CbcrFiguresService::class)]
 #[UsesClass(EntityResidence::class)]
 #[UsesClass(ObjectIdentifier::class)]
+#[UsesClass(RegisterSlug::class)]
 final class CbcrFiguresServiceTest extends TestCase {
 	/**
 	 * The in-memory register.
@@ -342,6 +345,8 @@ final class CbcrFiguresServiceTest extends TestCase {
 	 * an entity with no residency goes under the stateless code.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-cbcr-pillar2/spec.md#scenario-cbcr-aggregatie-voor-jurisdictie-de-fy2026
 	 */
 	public function testThreeGermanEntitiesSumIntoOneSummary(): void {
 		$service = $this->service();
@@ -375,5 +380,19 @@ final class CbcrFiguresServiceTest extends TestCase {
 			$de['numberOfEmployees'],
 		]);
 		$this->assertSame(['CBC501', 'CBC505', 'CBC506'], $de['mainBusinessActivities']);
+		$this->assertSame(215000000.0, ($de['unrelatedPartyRevenue'] + $de['relatedPartyRevenue']));
 	}//end testThreeGermanEntitiesSumIntoOneSummary()
+	/**
+	 * The summary's total revenue is derived on save as the unrelated plus the related party revenue,
+	 * which for the German summary of the scenario (173M and 42M) is EUR 215M.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-cbcr-pillar2/spec.md#scenario-cbcr-aggregatie-voor-jurisdictie-de-fy2026
+	 */
+	public function testTheTotalRevenueIsDeclaredAsTheSumOfBothRevenues(): void {
+		$calc = RegisterSchema::schema('CbcrJurisdictionSummary')['x-openregister-calculations']['totalRevenue'];
+
+		$this->assertSame('@self.unrelatedPartyRevenue + @self.relatedPartyRevenue', $calc['expr']);
+	}//end testTheTotalRevenueIsDeclaredAsTheSumOfBothRevenues()
 }//end class
