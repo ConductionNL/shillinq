@@ -227,6 +227,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   schema keys, property titles, enums, or descriptions were touched.
 
 ### Fixed
+- A stock movement is booked to the ledger once. Posting the same sale
+  dispatch, goods receipt line or count-variance move again finds the
+  transaction it already wrote and adds nothing (`inventory-single-posting-path`).
+  The unused `InventoryPostingGuard` is removed.
 - A provider capture of a payment request on an object booked nothing live:
   the receipt was saved as a GLTransaction with inline lines, which the
   register refuses (`lines` holds GLLine uuids). It is now a JournalEntry

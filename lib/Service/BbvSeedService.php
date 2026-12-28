@@ -31,7 +31,7 @@ namespace OCA\Shillinq\Service;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Shillinq\Kernel\Contracts\BbvSeedServiceInterface;
-use OCA\Shillinq\Support\ReadsRegisterSlug;
+use OCA\Shillinq\Support\RegisterSlug;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -43,7 +43,6 @@ use Psr\Log\LoggerInterface;
  */
 class BbvSeedService implements BbvSeedServiceInterface {
 
-	use ReadsRegisterSlug;
 	/**
 	 * Catalogue descriptors mapping each seed file to its root array key, target
 	 * schema, and deduplication field.
@@ -74,7 +73,13 @@ class BbvSeedService implements BbvSeedServiceInterface {
 		],
 		['file' => 'economische-categorieen-2025.json', 'key' => 'economischeCategorieen', 'schema' => 'EconomischeCategorie', 'dedup' => 'code'],
 		['file' => 'beleidsindicatoren-bbv-2025.json', 'key' => 'beleidsindicatoren', 'schema' => 'BeleidsIndicator', 'dedup' => 'code'],
-		['file' => 'rgs-decentraal-2025.json', 'key' => 'mappings', 'schema' => 'BbvAccountMapping', 'dedup' => 'rgsDecentraalCode'],
+		[
+			'file' => 'rgs-decentraal-2025.json',
+			'key' => 'mappings',
+			'schema' => 'BbvAccountMapping',
+			'dedup' => 'accountNumber',
+			'secondaryDedup' => 'administrationId',
+		],
 	];
 
 	/**
@@ -105,27 +110,57 @@ class BbvSeedService implements BbvSeedServiceInterface {
 			return ['success' => false, 'message' => $e->getMessage()];
 		}
 
-		$counts = [];
-		foreach (self::CATALOGUES as $catalogue) {
-			$result = $this->seedCatalogue(
-				objectService: $objectService,
-				catalogue: $catalogue
-			);
-
-			// Accumulate per-schema across multiple catalogue files (e.g. the three
-			// Taakveld files for gemeente / provincie / waterschap all feed the same
-			// schema bucket — previously the last run overwrote the earlier two).
-			$schema = $catalogue['schema'];
-			if (isset($counts[$schema]) === false) {
-				$counts[$schema] = ['seeded' => 0, 'skipped' => 0];
-			}
-
-			$counts[$schema]['seeded'] += (int)$result['seeded'];
-			$counts[$schema]['skipped'] += (int)$result['skipped'];
+		$run = $this->seedCatalogues(objectService: $objectService);
+		if ($run['failed'] !== []) {
+			return ['success' => false, 'message' => implode('; ', $run['failed']), 'counts' => $run['counts']];
 		}
 
-		return ['success' => true, 'counts' => $counts];
+		return ['success' => true, 'counts' => $run['counts']];
 	}//end seedAll()
+
+	/**
+	 * Seed every catalogue; one the schema refuses is reported and does not stop the ones after it.
+	 *
+	 * @param object $objectService OpenRegister ObjectService.
+	 *
+	 * @return array{counts: array<string, array{seeded:int,skipped:int}>, failed: list<string>}
+	 */
+	private function seedCatalogues(object $objectService): array {
+		$counts = [];
+		$failed = [];
+		foreach (self::CATALOGUES as $catalogue) {
+			try {
+				$result = $this->seedCatalogue(objectService: $objectService, catalogue: $catalogue);
+			} catch (\Throwable $e) {
+				$failed[] = $catalogue['file'] . ': ' . $e->getMessage();
+				continue;
+			}
+
+			$counts = $this->addCounts(counts: $counts, tally: ['schema' => $catalogue['schema']] + $result);
+		}
+
+		return ['counts' => $counts, 'failed' => $failed];
+	}//end seedCatalogues()
+
+	/**
+	 * Add one catalogue's counts to its schema's bucket.
+	 *
+	 * Several files feed one schema (the three Taakveld files for gemeente, provincie
+	 * and waterschap), so the counts accumulate per schema instead of overwriting.
+	 *
+	 * @param array<string, array{seeded:int,skipped:int}>   $counts The counts so far.
+	 * @param array{schema:string,seeded:int,skipped:int} $tally  One catalogue's schema and counts.
+	 *
+	 * @return array<string, array{seeded:int,skipped:int}>
+	 */
+	private function addCounts(array $counts, array $tally): array {
+		$bucket = ($counts[$tally['schema']] ?? ['seeded' => 0, 'skipped' => 0]);
+		$bucket['seeded']  += (int)$tally['seeded'];
+		$bucket['skipped'] += (int)$tally['skipped'];
+		$counts[$tally['schema']] = $bucket;
+
+		return $counts;
+	}//end addCounts()
 
 	/**
 	 * Import one BBV stam-data catalogue idempotently.
@@ -198,7 +233,7 @@ class BbvSeedService implements BbvSeedServiceInterface {
 		$secondaryDedupField = $target['secondary'];
 		$seeded = 0;
 		$skipped = 0;
-		$registerSlug = $this->getRegisterSlug();
+		$registerSlug = RegisterSlug::fromConfig(config: $this->appConfig);
 
 		foreach ($rows as $row) {
 			$filters = $this->dedupFilters(row: $row, dedupField: $dedupField, secondaryDedupField: $secondaryDedupField);
