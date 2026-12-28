@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Service;
 
+use DateTimeImmutable;
 use OCA\Shillinq\Guard\UrencriteriumYearGuard;
 
 /**
@@ -182,7 +183,7 @@ final class HoursForecastRecalculation {
 	 * @return array{start: string, end: string} The first and last day of the run.
 	 */
 	private static function sickRun(array $sickDays, string $date): array {
-		$day   = new \DateTimeImmutable($date);
+		$day   = new DateTimeImmutable($date);
 		$start = $day;
 		while (isset($sickDays[$start->modify('-1 day')->format('Y-m-d')]) === true) {
 			$start = $start->modify('-1 day');
