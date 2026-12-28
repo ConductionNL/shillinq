@@ -83,15 +83,7 @@ class RgsMappingGuard {
 			return false;
 		}
 
-		$unmatched = ($result['unmatched'] ?? []);
-		if ($unmatched !== []) {
-			$this->logRefusal(
-				message: 'accounts without an RGS-decentraal code',
-				context: ['administrationId' => $administrationId, 'accounts' => $unmatched]
-			);
-		}
-
-		return $unmatched === [];
+		return $this->allMatched(administrationId: $administrationId, unmatched: (array)($result['unmatched'] ?? []));
 	}//end requireEveryAccountMapped()
 
 	/**
@@ -108,6 +100,25 @@ class RgsMappingGuard {
 
 		return $this->mapper->suggestMappings(administrationId: $administrationId);
 	}//end readMappings()
+
+	/**
+	 * Whether no account is left without a proposal; logs the ones that are.
+	 *
+	 * @param string       $administrationId The administration.
+	 * @param list<string> $unmatched        The accounts without a code or proposal.
+	 *
+	 * @return bool True when there are none.
+	 */
+	private function allMatched(string $administrationId, array $unmatched): bool {
+		if ($unmatched !== []) {
+			$this->logRefusal(
+				message: 'accounts without an RGS-decentraal code',
+				context: ['administrationId' => $administrationId, 'accounts' => $unmatched]
+			);
+		}
+
+		return $unmatched === [];
+	}//end allMatched()
 
 	/**
 	 * Log why the move into BBV mode was refused.
