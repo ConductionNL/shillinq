@@ -175,14 +175,10 @@ In de configureerbare maand (default mei, instelbaar per werkgever via
 
 Aan het einde van het kalenderjaar (vaak januari–februari):
 
-- `PayrollJaaropgaveService::bouwJaaropgave(adm, werknemer, jaar)`
-  aggregeert alle 12 loonstroken
-- De engine controleert of de cumulatieven (`fiscaalloon_ytd` in
-  december) gelijk zijn aan de som van alle perioden — anders staat het
-  veld `cumulatievenConsistent=false` en weigert
-  `persistJaaropgave` te persisteren
-- Status start op `CONCEPT` — PDF-render en SBR-export gebeuren in de
-  bookkeeping-loonaangifte-sbr app
+- De jaaropgave maak je in Humaniq, de app die de loonadministratie
+  uitvoert. Shillinq levert de loonstroken en de cumulatieven.
+- Controleer vóór het opstellen dat de cumulatieven (`fiscaalloon_ytd` in
+  december) gelijk zijn aan de som van alle perioden
 
 ## 10. Foutmeldingen
 
@@ -191,7 +187,6 @@ Aan het einde van het kalenderjaar (vaak januari–februari):
 | `Werkgever niet gevonden` | Werknemer wijst naar `werkgeverId` buiten administratie | Controleer scoping |
 | `Loonperiode of werknemer niet gevonden` | ID's behoren niet tot deze administratie | Check de scope |
 | `Loonjournaalpost is niet in balans` | Een loonstrook is na bouw aangepast en niet opnieuw doorgerekend | Re-run berekenLoonStrook voor alle werknemers |
-| `Jaaropgave-cumulatieven matchen niet` | Een loonperiode is achteraf veranderd zonder her-stempelen | Re-run berekenLoonStrook voor de gewijzigde periodes |
 | `LH-afdracht > 0 maar geen sbrInstanceRef` | LHAfdracht nog niet door SBR-converter heen | Roep `PayrollSbrConversionService::stampInstanceRef` aan |
 
 ## Standards-referentie

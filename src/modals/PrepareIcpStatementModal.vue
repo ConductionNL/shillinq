@@ -27,6 +27,25 @@
 		@closing="close">
 		<div class="picp">
 			<template v-if="!result">
+				<p
+					v-if="periodicityBanner"
+					class="picp__periodicity"
+					role="status"
+					data-testid="prepare-icp-periodicity">
+					{{ periodicityBanner }}
+				</p>
+				<div
+					v-if="revertQuestion"
+					class="picp__revert"
+					data-testid="prepare-icp-revert">
+					<p>{{ revertQuestion }}</p>
+					<NcButton
+						:disabled="reverting"
+						data-testid="prepare-icp-revert-confirm"
+						@click="confirmRevert">
+						{{ t('shillinq', 'Go back to quarterly') }}
+					</NcButton>
+				</div>
 				<p class="picp__hint">
 					{{
 						t(
@@ -139,16 +158,20 @@
 
 <script>
 import { CnDialog } from '@conduction/nextcloud-vue'
-import axios from '@nextcloud/axios'
 import { translatePlural as n, translate as t } from '@nextcloud/l10n'
-import { generateUrl } from '@nextcloud/router'
 import { NcButton, NcSelect, NcTextField } from '@nextcloud/vue'
 import {
+	fetchActiveAdministrationId,
+	fetchIcpPeriodicity,
 	icpErrorText,
 	icpPeriod,
+	icpPeriodicityBanner,
+	icpPeriodKinds,
+	icpRevertQuestion,
 	lastFinishedIcpPeriod,
 	prepareIcpStatement,
 	reconciliationMessage,
+	revertIcpPeriodicity,
 } from '../utils/icpStatementApi.js'
 
 export default {
@@ -168,6 +191,8 @@ export default {
 			submitting: false,
 			result: null,
 			error: '',
+			periodicity: null,
+			reverting: false,
 		}
 	},
 
@@ -179,10 +204,34 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-24-tax-icp-and-reverse-charge/tasks.md#task-2.3
 		 */
 		kindOptions() {
-			return [
-				{ id: 'quarter', label: t('shillinq', 'Quarter') },
-				{ id: 'month', label: t('shillinq', 'Month') },
-			]
+			const labels = {
+				quarter: t('shillinq', 'Quarter'),
+				month: t('shillinq', 'Month'),
+			}
+			return icpPeriodKinds(this.periodicity).map((id) => ({
+				id,
+				label: labels[id],
+			}))
+		},
+
+		/**
+		 * The banner that says monthly filing is required.
+		 *
+		 * @return {string}
+		 * @spec openspec/specs/bookkeeping-icp-opgaaf/spec.md#REQ-ICP-002
+		 */
+		periodicityBanner() {
+			return icpPeriodicityBanner(this.periodicity)
+		},
+
+		/**
+		 * The question that offers going back to quarterly filing this year.
+		 *
+		 * @return {string}
+		 * @spec openspec/specs/bookkeeping-icp-opgaaf/spec.md#REQ-ICP-002
+		 */
+		revertQuestion() {
+			return icpRevertQuestion(this.periodicity, new Date().getFullYear())
 		},
 
 		/**
@@ -246,24 +295,75 @@ export default {
 	 * @spec openspec/changes/archive/2026-11-24-tax-icp-and-reverse-charge/tasks.md#task-2.3
 	 */
 	async mounted() {
-		try {
-			const context = await axios.get(
-				generateUrl('/apps/shillinq/api/administrations/context'),
-			)
-			this.administrationId = String(
-				context.data?.activeAdministrationId || '',
-			)
-			if (this.administrationId === '') {
-				this.error = t('shillinq', 'Choose an administration first.')
-			}
-		} catch {
-			this.error = t('shillinq', 'The administration could not be loaded.')
+		if (await this.loadAdministration()) {
+			await this.loadPeriodicity()
 		}
 	},
 
 	methods: {
 		t,
 		n,
+
+		/**
+		 * Load the active administration; say why when there is none.
+		 *
+		 * @return {Promise<boolean>} Whether an administration is active.
+		 * @spec openspec/changes/archive/2026-11-24-tax-icp-and-reverse-charge/tasks.md#task-2.3
+		 */
+		async loadAdministration() {
+			try {
+				this.administrationId = await fetchActiveAdministrationId()
+			} catch {
+				this.error = t('shillinq', 'The administration could not be loaded.')
+				return false
+			}
+			if (this.administrationId === '') {
+				this.error = t('shillinq', 'Choose an administration first.')
+			}
+			return this.administrationId !== ''
+		},
+
+		/**
+		 * Read the periodicity in force today; while it is monthly, only months can be picked.
+		 *
+		 * @spec openspec/specs/bookkeeping-icp-opgaaf/spec.md#REQ-ICP-002
+		 */
+		async loadPeriodicity() {
+			try {
+				this.periodicity = await fetchIcpPeriodicity(
+					this.administrationId,
+					new Date().toISOString().slice(0, 10),
+				)
+			} catch {
+				this.periodicity = null
+				return
+			}
+			if (!icpPeriodKinds(this.periodicity).includes(this.kind)) {
+				this.kind = 'month'
+				this.resetPeriod()
+			}
+		},
+
+		/**
+		 * Go back to quarterly filing from 1 January of this year.
+		 *
+		 * @spec openspec/specs/bookkeeping-icp-opgaaf/spec.md#REQ-ICP-002
+		 */
+		async confirmRevert() {
+			this.error = ''
+			this.reverting = true
+			try {
+				await revertIcpPeriodicity(
+					this.administrationId,
+					new Date().getFullYear(),
+				)
+				await this.loadPeriodicity()
+			} catch (error) {
+				this.error = icpErrorText(error)
+			} finally {
+				this.reverting = false
+			}
+		},
 
 		/**
 		 * The name of a supply type.
@@ -333,6 +433,20 @@ export default {
 
 .picp__hint {
 	color: var(--color-text-maxcontrast);
+}
+
+.picp__periodicity {
+	padding: 8px 12px;
+	border-radius: var(--border-radius-large);
+	background: var(--color-warning-element-light, var(--color-background-dark));
+	color: var(--color-warning-text);
+}
+
+.picp__revert {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 8px;
 }
 
 .picp__lines {

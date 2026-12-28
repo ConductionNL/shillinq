@@ -710,8 +710,6 @@
           "administrationId",
           "accountNumber",
           "taskField",
-          "programmeCode",
-          "autorisatieniveau",
           "bcfCompensable",
           "iv3Bucket"
         ],
