@@ -241,6 +241,7 @@ return \OCA\Shillinq\Middleware\Support\ApiPathAliases::withVersionedAliases(\OC
         // provider rails; appointment-series expands an RRULE into individual
         // appointments (skipping availability/conflict violations).
             ['name' => 'bookingDepth#captureNoShow', 'url' => '/api/v1/appointments/{appointmentId}/no-show', 'verb' => 'POST'],
+            ['name' => 'appointmentCancel#cancel', 'url' => '/api/v1/appointments/{appointmentId}', 'verb' => 'DELETE'],
             ['name' => 'bookingDepth#createSeries', 'url' => '/api/v1/appointment-series', 'verb' => 'POST'],
         // The XBRL file of an SBR filing, in any state (tax-digipoort-filing task 4.2).
             ['name' => 'sbrFiling#download', 'url' => '/api/sbr-filings/{id}/xbrl', 'verb' => 'GET'],
