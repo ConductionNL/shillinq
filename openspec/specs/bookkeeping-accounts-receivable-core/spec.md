@@ -498,6 +498,7 @@ carries `sending.sentAt` SHALL be skipped unless the user asked to resend.
 - GIVEN a send batch that finished
 - WHEN the bookkeeper selects the same invoices and chooses Send selected without resend
 - THEN every invoice is skipped as already sent
+@e2e exclude covered in part by tests/Unit/Service/InvoiceBatchSendServiceTest.php::testAnAlreadySentInvoiceIsSkippedAndTheRestAreSent (phpunit: an invoice already sent is skipped with the reason The invoice was already sent., the others are sent, and resend sends it again in ::testResendSendsAnAlreadySentInvoice). Not asserted: selecting the invoices on the page, or a batch in which every invoice was sent
 
 ### Requirement: A batch creates one invoice per customer (REQ-SIS-004)
 
@@ -555,18 +556,21 @@ runs the setting at 14 days; tests and fixtures run on the 30-day default.
 - GIVEN a customer that carries no payment term and the setting `default_payment_term_days` unset
 - WHEN a bookkeeper creates a batch invoice for it dated 2026-10-01
 - THEN the invoice is due on 2026-10-31
+@e2e exclude covered in part by tests/Unit/Service/InvoiceBatchServiceTest.php::testACustomerWithoutATermIsDueAfterTheDefaultTerm (phpunit: with the setting unset, a charge dated 2026-10-01 for a customer without a term is due on 2026-10-31). Not asserted: the batch invoice screen
 
 #### Scenario: An environment chooses its own default term
 
 - GIVEN the setting `default_payment_term_days` is 14
 - WHEN a bookkeeper creates a batch invoice dated 2026-10-01 for a customer without a payment term
 - THEN the invoice is due on 2026-10-15
+@e2e exclude covered in part by tests/Unit/Service/InvoiceBatchServiceTest.php::testACustomerWithoutATermIsDueAfterTheDefaultTerm and tests/Unit/Service/PaymentTermTest.php::testTheSettingIsTheDefaultTerm (phpunit: with the setting at 14, a charge dated 2026-10-01 for a customer without a term is due on 2026-10-15). Not asserted: the batch invoice screen
 
 #### Scenario: A customer's own term wins over the setting
 
 - GIVEN the setting `default_payment_term_days` is 14 and a customer with a payment term of 7 days
 - WHEN a bookkeeper creates a batch invoice for it dated 2026-10-01
 - THEN the invoice is due on 2026-10-08
+@e2e exclude covered in part by tests/Unit/Service/InvoiceBatchServiceTest.php::testACustomerWithoutATermIsDueAfterTheDefaultTerm and tests/Unit/Service/PaymentTermTest.php::testACustomersOwnTermWins (phpunit: with the setting at 14, a customer with a 7 day term is due on 2026-10-08). Not asserted: the batch invoice screen
 
 ### Requirement: The customer list shows fields the customer carries (REQ-SIS-006)
 
@@ -835,3 +839,4 @@ that link.
 - GIVEN issued invoice 2026-0042 of EUR 24,200 to Gemeente Voorbeeld
 - WHEN its PDF is produced
 - THEN it shows an EPC QR whose payload names amount EUR 24200.00 and reference 2026-0042
+@e2e exclude covered in part by tests/Unit/Service/Sales/InvoiceDocument/EpcQrPayloadTest.php::testThePayloadFollowsTheEpcFieldOrder (phpunit: a transfer of EUR 24,200 with reference 2026-0042 gives a payload with amount EUR24200.00 and that reference in the EPC field order). Not asserted: that the generated PDF prints the QR code
