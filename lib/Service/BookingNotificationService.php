@@ -176,6 +176,10 @@ class BookingNotificationService implements BookingNotificationServiceInterface 
 	 * @spec openspec/specs/bookings-notification-triggers/spec.md
 	 */
 	private function queueForReview(array $event, string $address): void {
+		$this->logger->warning(
+			'Shillinq: notification rate-limited',
+			['bookingId' => (string)($event['booking']['id'] ?? ''), 'triggerType' => $event['eventType']]
+		);
 		$this->recordAuditTrail(
 			notification: [
 				'triggerName' => ($event['trigger']['name'] ?? $event['eventType']),
@@ -215,10 +219,6 @@ class BookingNotificationService implements BookingNotificationServiceInterface 
 			rateLimitPerOrganizer: $rateLimitPerOrganizer
 		) === true
 		) {
-			$this->logger->warning(
-				'Shillinq: notification rate-limited',
-				['bookingId' => $bookingId, 'triggerType' => $event['eventType']]
-			);
 			$this->queueForReview(event: $event, address: $address);
 			return true;
 		}
@@ -272,7 +272,7 @@ class BookingNotificationService implements BookingNotificationServiceInterface 
 		$rendered = $this->renderTemplate(template: $dispatch->template, booking: $dispatch->booking, recipient: $dispatch->recipient);
 
 		$retryCount = 0;
-		$failure    = '';
+		$failure    = 'all channels exhausted';
 		foreach ($dispatch->channels() as $channel) {
 			$failure = $this->deliver(message: ['channel' => (string)$channel] + $rendered, dispatch: $dispatch);
 			if ($failure === null) {
@@ -382,21 +382,15 @@ class BookingNotificationService implements BookingNotificationServiceInterface 
 	 * All channels failed — record final failure.
 	 *
 	 * @param NotificationDispatch $dispatch The notification to one recipient.
-	 * @param array{retryCount: int, reason: string} $outcome The failed attempts and why the last channel failed (empty when none was tried).
+	 * @param array{retryCount: int, reason: string} $outcome The failed attempts and why the last channel failed.
 	 *
 	 * @return void
 	 */
 	private function recordAllChannelsFailed(NotificationDispatch $dispatch, array $outcome): void {
-		$retryCount = $outcome['retryCount'];
-		$reason     = $outcome['reason'];
-		if ($reason === '') {
-			$reason = 'all channels exhausted';
-		}
-
 		$this->recordAuditTrail(
-			notification: $dispatch->auditRecord(channel: implode(separator: '/', array: $dispatch->channels()), retryCount: $retryCount),
+			notification: $dispatch->auditRecord(channel: implode(separator: '/', array: $dispatch->channels()), retryCount: $outcome['retryCount']),
 			status: 'failed',
-			reason: $reason
+			reason: $outcome['reason']
 		);
 
 		$this->logger->error(
