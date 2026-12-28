@@ -458,8 +458,20 @@ class ComplianceValidatorTest extends TestCase {
 
 		$this->assertSame(
 			expected: [
-				['ruleNumber' => 'rule-iban-format', 'ruleType' => 'iban-format', 'severity' => 'advisory', 'status' => 'pass', 'evaluatedAt' => '2026-12-28T10:00:00+00:00'],
-				['ruleNumber' => 'rule-foreign-iban', 'ruleType' => 'iban-format', 'severity' => 'blocking', 'status' => 'fail', 'evaluatedAt' => '2026-12-28T10:00:00+00:00'],
+				[
+					'ruleNumber' => 'rule-iban-format',
+					'ruleType' => 'iban-format',
+					'severity' => 'advisory',
+					'status' => 'pass',
+					'evaluatedAt' => '2026-12-28T10:00:00+00:00',
+				],
+				[
+					'ruleNumber' => 'rule-foreign-iban',
+					'ruleType' => 'iban-format',
+					'severity' => 'blocking',
+					'status' => 'fail',
+					'evaluatedAt' => '2026-12-28T10:00:00+00:00',
+				],
 			],
 			actual: $results
 		);
