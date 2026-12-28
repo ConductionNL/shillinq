@@ -60,11 +60,38 @@ interface IcpServiceInterface {
 	 * @param string $administrationId Administration scope.
 	 * @param string $quarter Calendar quarter (YYYY-Qn).
 	 *
-	 * @return array{quarter:string,breached:bool,goodsCumulative:float}
+	 * @return array{quarter:string,breached:bool,goodsCumulative:float,switch:array<string,mixed>|null} The switch in force after
+	 *                                                                                                  the check, null while quarterly.
 	 *
 	 * @spec openspec/specs/bookkeeping-icp-opgaaf/spec.md
 	 */
 	public function periodicityCheck(string $administrationId, string $quarter): array;
+
+	/**
+	 * The ICP filing periodicity in force on a date, and whether going back to quarterly is offered (REQ-ICP-002).
+	 *
+	 * @param string $administrationId The administration.
+	 * @param string $date             The date (Y-m-d).
+	 *
+	 * @return array{date:string,periodicity:string,switch:array<string,mixed>|null,revertOffered:bool}
+	 *
+	 * @spec openspec/specs/bookkeeping-icp-opgaaf/spec.md#REQ-ICP-002
+	 */
+	public function periodicityStatus(string $administrationId, string $date): array;
+
+	/**
+	 * Go back to quarterly filing from 1 January of a year, once the bookkeeper confirms (REQ-ICP-002).
+	 *
+	 * @param string $administrationId The administration.
+	 * @param int    $year             The year quarterly filing starts again.
+	 *
+	 * @return array<string,mixed> The new switch back to quarterly.
+	 *
+	 * @throws \InvalidArgumentException When the revert is not offered for that year.
+	 *
+	 * @spec openspec/specs/bookkeeping-icp-opgaaf/spec.md#REQ-ICP-002
+	 */
+	public function revertToQuarterly(string $administrationId, int $year): array;
 
 	/**
 	 * Reconcile a period's ICP ledger total against the BTW-aangifte rubriek 3b (REQ-ICP-004).
