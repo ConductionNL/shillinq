@@ -612,6 +612,8 @@ return \OCA\Shillinq\Middleware\Support\ApiPathAliases::withVersionedAliases(\OC
             ['name' => 'icp#ledger', 'url' => '/api/icp/ledger', 'verb' => 'GET'],
             ['name' => 'icp#reconcile', 'url' => '/api/icp/reconcile', 'verb' => 'GET'],
             ['name' => 'icp#periodicity', 'url' => '/api/icp/periodicity', 'verb' => 'GET'],
+            ['name' => 'icp#periodicityStatus', 'url' => '/api/icp/periodicity/status', 'verb' => 'GET'],
+            ['name' => 'icp#revertPeriodicity', 'url' => '/api/icp/periodicity/revert', 'verb' => 'POST'],
             ['name' => 'icp#lookupVatId', 'url' => '/api/icp/vat-id-lookup', 'verb' => 'POST'],
             ['name' => 'icp#correction', 'url' => '/api/icp/correction', 'verb' => 'POST'],
             ['name' => 'icp#auditExport', 'url' => '/api/icp/audit-export', 'verb' => 'GET'],
