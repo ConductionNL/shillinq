@@ -94,6 +94,7 @@ class FinancialDashboardService implements FinancialDashboardServiceInterface {
 		'lines' => 'GLLine',
 		'arInvoices' => 'ARInvoice',
 		'apTransactions' => 'APTransaction',
+		'supplierInvoices' => 'SupplierInvoice',
 	];
 
 	/**

@@ -62,6 +62,13 @@ final class OpenItemsTable {
 	public array $amountFields = [];
 
 	/**
+	 * What the stored amount is divided by to give euros (100 for amounts kept in cents).
+	 *
+	 * @var float
+	 */
+	public float $amountDivisor = 1.0;
+
+	/**
 	 * Party id => display name.
 	 *
 	 * @var array<string,string>
