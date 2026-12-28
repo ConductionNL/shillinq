@@ -18621,7 +18621,7 @@
         "description": "Every create, update and delete of an AP Invoice is written to OpenRegister's immutable audit trail with actor and timestamp."
       },
       "icon": "ReceiptTextOutline",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "title": "AP Invoice",
       "description": "Accounts payable sub-ledger invoice recording vendor billing and payment obligation. Posting materialises a balanced GLTransaction per T1. Lifecycle: draft → pending → approved → posted → paid with disputed/voided branches. Approval routing consumes OR approval-workflow per ADR-022. Per and.",
       "x-schema-org": "schema:Invoice",

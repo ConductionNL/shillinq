@@ -2395,6 +2395,13 @@
     [
         "registerServiceAlias",
         [
+            "'OCA\\\\Shillinq\\\\Kernel\\\\Contracts\\\\SourceDocumentAttachmentLookupInterface'",
+            "'OCA\\\\Shillinq\\\\Repair\\\\Support\\\\UnmappedFilesPathLookup'"
+        ]
+    ],
+    [
+        "registerServiceAlias",
+        [
             "'OCA\\\\Shillinq\\\\Kernel\\\\Contracts\\\\SpendAnalyticsServiceInterface'",
             "'OCA\\\\Shillinq\\\\Service\\\\SpendAnalyticsService'"
         ]
