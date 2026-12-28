@@ -225,4 +225,44 @@ final class Pillar2EtrCalculationsTest extends TestCase {
 		$negative = ['commercialProfitBeforeTax' => 2000000.0, 'globeIncomeAdjustments' => [], 'adjustedCoveredTaxes' => -100000.0, 'minimumRate' => 0.15];
 		$this->assertSame(0.0, $this->value('etrJurisdiction', $negative));
 	}//end testTheEtrStaysBetweenZeroAndOne()
+
+	/**
+	 * FY2026 carve-outs of 9.6% payroll and 7.6% tangible assets give 230,400 and 364,800, an SBIE of 595,200.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-cbcr-pillar2/spec.md#scenario-sbie-fy2026-op-overgangspercentages
+	 */
+	public function testTheSbieFollowsTheFy2026TransitionPercentages(): void {
+		$figures = [
+			'commercialProfitBeforeTax' => 3000000.0, 'globeIncomeAdjustments' => [], 'adjustedCoveredTaxes' => 0.0, 'minimumRate' => 0.15,
+			'payroll' => 2400000.0, 'carveOutRatePayroll' => 0.096, 'tangibleAssetsNbv' => 4800000.0, 'carveOutRateTangible' => 0.076,
+		];
+
+		$this->assertEqualsWithDelta(230400.0, $this->value('payrollCarveOut', $figures), 0.001);
+		$this->assertEqualsWithDelta(364800.0, $this->value('tangibleAssetCarveOut', $figures), 0.001);
+		$this->assertEqualsWithDelta(595200.0, $this->value('substanceBasedIncomeExclusion', $figures), 0.001);
+		$this->assertEqualsWithDelta(2404800.0, $this->value('excessProfit', $figures), 0.001, 'the exclusion comes off the GloBE income');
+	}//end testTheSbieFollowsTheFy2026TransitionPercentages()
+
+	/**
+	 * The corrections of the NL scenario (-800K, +200K, +150K) turn a 12M profit into a GloBE income of 11.55M.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-cbcr-pillar2/spec.md#scenario-globe-income-nl-voor-fy2026
+	 */
+	public function testTheGlobeIncomeIsTheProfitPlusItsCorrections(): void {
+		$nl = [
+			'commercialProfitBeforeTax' => 12000000.0, 'adjustedCoveredTaxes' => 0.0, 'minimumRate' => 0.15,
+			'globeIncomeAdjustments' => [
+				['type' => 'excluded-dividends', 'amount' => -800000.0],
+				['type' => 'stock-based-compensation', 'amount' => 200000.0],
+				['type' => 'goodwill-impairment-reversal', 'amount' => 150000.0],
+			],
+		];
+
+		$this->assertEqualsWithDelta(-450000.0, $this->value('globeIncomeAdjustmentTotal', $nl), 0.001);
+		$this->assertEqualsWithDelta(11550000.0, $this->value('globeIncome', $nl), 0.001);
+	}//end testTheGlobeIncomeIsTheProfitPlusItsCorrections()
 }//end class
