@@ -18852,6 +18852,12 @@
           "example": "docudesk://attachments/0d4e9c7f-1a2b-4c3d-9e8f-aabbccddeeff/acme-2026-00123.pdf",
           "title": "Scanned Invoice"
         },
+        "legacySourceDocumentUri": {
+          "type": "string",
+          "nullable": true,
+          "title": "Earlier source document link",
+          "description": "A docudesk://files/... link this record held before sourceDocumentUri took the attachment form, kept here by the upgrade when it could not map the link to an attachment."
+        },
         "sourceDocumentApp": {
           "type": "string",
           "enum": ["docudesk", "external"],
