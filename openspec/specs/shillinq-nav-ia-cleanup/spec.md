@@ -20,7 +20,6 @@ memoriaalboeking) MUST remain two separate menu entries / pages — they are
 NOT merged.
 
 #### Scenario: Menu shows the disambiguated label
-@e2e exclude the label and the page binding are read from the manifest; proven by tests/vitest/navIaCleanup.spec.js (labels the JournalEntry entry Manual Journals, beside General Ledger) (vitest)
 
 - **Given** a user opens the shillinq Bookkeeping menu group
 - **When** the navigation renders
@@ -109,7 +108,6 @@ bare path-prefix string matching. For any single active route, at most one nav
 leaf is in the active state.
 
 #### Scenario: A purchase-order detail lights up only its own leaf
-@e2e exclude covered by tests/e2e/nav-ia-purchasing-active-leaf.spec.ts::a purchase order detail lights up Purchase Orders and not Goods Receipts (playwright)
 
 - **Given** a user opens a purchase order detail (`/inkoop/purchase-orders/:id`)
 - **When** the navigation renders the active state
@@ -117,7 +115,6 @@ leaf is in the active state.
   `GoodsReceipts` leaf is NOT highlighted
 
 #### Scenario: A goods-receipt detail lights up only its own leaf
-@e2e exclude covered by tests/e2e/nav-ia-purchasing-active-leaf.spec.ts::a goods receipt detail lights up Goods Receipts and not Purchase Orders (playwright)
 
 - **Given** a user opens a goods receipt detail (`/inkoop/goods-receipts/:id`)
 - **When** the navigation renders the active state
@@ -148,7 +145,6 @@ The change MUST add e2e assertions that: (a) the menu shows "Manual Journals";
 menu leaf is removed.
 
 #### Scenario: e2e verifies the IA corrections
-@e2e exclude covered by tests/e2e/nav-ia-purchasing-active-leaf.spec.ts (the "Manual Journals" label, one active leaf on each Purchasing detail page, and a direct visit to Projects), the specs this scenario asks for
 
 - **Given** the rebuilt shillinq frontend
 - **When** the e2e suite runs
@@ -169,7 +165,6 @@ card-first across the fleet, e.g. `BBVKPICards`); the fix is the renderer's
 wrapper decision.
 
 #### Scenario: Cashflow buffer-status KPI has single card chrome
-@e2e exclude covered by tests/e2e/cashflow-buffer-status-single-card.spec.ts::the buffer-status figure renders as a single bordered card (playwright)
 
 - **Given** a user opens the Cashflow Forecast dashboard
   (`/cashflow/dashboard`)
