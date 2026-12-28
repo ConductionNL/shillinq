@@ -223,13 +223,10 @@ class HoursSeedHumaniqCommand extends Command {
 		);
 		$refs = [];
 		foreach ($rows as $raw) {
-			$ref = (string)($this->rowPayload(row: $raw)['sourceRef'] ?? '');
-			if (str_starts_with($ref, self::REF_PREFIX) === true) {
-				$refs[$ref] = true;
-			}
+			$refs[(string)($this->rowPayload(row: $raw)['sourceRef'] ?? '')] = true;
 		}
 
-		return $refs;
+		return array_filter($refs, static fn (string $ref): bool => str_starts_with($ref, self::REF_PREFIX) === true, ARRAY_FILTER_USE_KEY);
 	}//end seededRefs()
 
 	/**
