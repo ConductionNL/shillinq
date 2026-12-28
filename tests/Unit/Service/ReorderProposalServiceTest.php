@@ -403,6 +403,21 @@ final class ReorderProposalServiceTest extends TestCase {
 	}//end testASecondRunDoesNotDuplicateAnOpenProposal()
 
 	/**
+	 * A paused rule is not read, so stock below its point raises neither a proposal nor an order.
+	 *
+	 * @return void
+	 */
+	public function testAPausedRuleRaisesNothingWhileTheStockIsLow(): void {
+		$service = $this->service(['InventoryReorderRule' => [$this->rule(['lifecycleState' => 'paused'])], 'InventoryStock' => [$this->stock()]]);
+
+		$report = $service->proposeAll(now: $this->now());
+
+		self::assertSame(['rules' => 0, 'proposed' => 0, 'resolved' => 0, 'unchanged' => 0, 'skipped' => 0, 'failed' => 0], $report);
+		self::assertSame([], $this->store->saved);
+
+	}//end testAPausedRuleRaisesNothingWhileTheStockIsLow()
+
+	/**
 	 * Stock back above the point resolves the open proposal, so the next dip
 	 * proposes again; stock above the point without a proposal writes nothing.
 	 *
