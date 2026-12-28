@@ -38,6 +38,7 @@ use OCA\Shillinq\Util\ObjectIdentifier;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use OCA\Shillinq\Service\HeldPeriodDecision;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -54,6 +55,7 @@ use RuntimeException;
 #[CoversClass(McpInvoiceTools::class)]
 #[CoversClass(McpAdministrationGate::class)]
 #[CoversClass(McpResult::class)]
+#[UsesClass(HeldPeriodDecision::class)]
 #[UsesClass(InvoiceGenerationRequest::class)]
 #[UsesClass(ObjectIdentifier::class)]
 #[UsesClass(ARInvoiceEInvoiceController::class)]

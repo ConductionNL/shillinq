@@ -40,6 +40,7 @@ use Psr\Log\NullLogger;
  *
  * @covers \OCA\Shillinq\Controller\HeldPeriodController
  * @uses   \OCA\Shillinq\Util\ObjectIdentifier
+ * @uses   \OCA\Shillinq\Service\HeldPeriodDecision
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
