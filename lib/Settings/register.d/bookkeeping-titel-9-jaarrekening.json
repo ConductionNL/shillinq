@@ -438,6 +438,18 @@
             "description": "Computed total liabilities + equity. MUST equal totalActiva.",
             "title": "Total Passiva"
           },
+          "totalEquity": {
+            "type": "number",
+            "nullable": true,
+            "description": "Computed total equity: the part of total liabilities + equity that belongs to the owners.",
+            "title": "Total Equity"
+          },
+          "isBalanced": {
+            "type": "boolean",
+            "nullable": true,
+            "description": "Computed: true when total assets equal total liabilities + equity.",
+            "title": "Is Balanced"
+          },
           "currency": {
             "type": "string",
             "default": "EUR",
