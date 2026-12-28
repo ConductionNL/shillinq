@@ -254,6 +254,7 @@ in state `audit-locked` MUST NOT be reopenable.
   transition with a valid reason
 - **THEN** the transition MUST fail with an "insufficient
   privilege" error referencing the required roles.
+@e2e exclude covered in part by tests/Unit/Service/PeriodCloseServiceTest.php::testReopenIsForbiddenWithoutTheCloserRoleAndSavesNothing (phpunit: a user without the period-closer role who reopens a closed period gets the forbidden refusal and nothing is saved). Not asserted: the message text naming the required roles
 
 #### Scenario: Successful reopen appends history and notifies auditors
 
