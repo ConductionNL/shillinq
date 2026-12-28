@@ -168,4 +168,34 @@ class ConductionInvoicesExampleSetTest extends TestCase {
 		$this->assertSame(expected: array_column($invoiceLines, 'quantity'), actual: array_column($data['lines'], 'quantity'));
 		$this->assertSame(expected: array_column($invoiceLines, 'netPrice'), actual: array_column($data['lines'], 'unitPrice'));
 	}//end testNoorderwaardsSubscriptionCarriesItsContractedSeatsAndStorage()
+
+	/**
+	 * Every contract client's customer carries its pipelinq client's id in
+	 * externalReference, found by a lookup on the client's customer number, so a
+	 * portal account linked to the client reads that client's invoices.
+	 *
+	 * @return void
+	 */
+	public function testEveryCustomerCarriesItsPipelinqClientsId(): void {
+		$customers = self::ofSchema(schema: 'CustomerMaster');
+		$this->assertCount(expectedCount: 5, haystack: $customers);
+
+		foreach ($customers as $key => $customer) {
+			$name = substr(string: $key, offset: strlen(string: 'cd-customer-'));
+			$this->assertCount(expectedCount: 1, haystack: $customer['lookups'], message: $key . ' has one lookup');
+			$lookup = array_values(array: $customer['lookups'])[0];
+			$this->assertSame(expected: 'pipelinq', actual: $lookup['register'], message: $key);
+			$this->assertSame(expected: 'client', actual: $lookup['schema'], message: $key);
+			$this->assertSame(
+				expected: ['customerNumber' => '{{cast:' . $name . '.identifier}}'],
+				actual: $lookup['where'],
+				message: $key
+			);
+			$this->assertSame(
+				expected: '{{lookup:' . array_key_first(array: $customer['lookups']) . '}}',
+				actual: $customer['data']['externalReference'],
+				message: $key
+			);
+		}
+	}//end testEveryCustomerCarriesItsPipelinqClientsId()
 }//end class

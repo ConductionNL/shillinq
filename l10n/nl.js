@@ -13291,7 +13291,10 @@ OC.L10N.register(
         "The size, taken over as it is into the SKU.": "De maat, ongewijzigd overgenomen in de SKU.",
         "Colour": "Kleur",
         "The colour the SKU template maps to a colour code.": "De kleur die het SKU-sjabloon vertaalt naar een kleurcode.",
-        "Manufacturer": "Fabrikant"
+        "Manufacturer": "Fabrikant",
+        "Monthly filing is required from {month} because goods supplies exceeded EUR 50,000 in {quarter}.": "Maandelijkse aangifte verplicht vanaf {month} wegens overschrijding EUR 50.000 leveringen goederen in {quarter}.",
+        "Periodicity may revert to quarterly for {year} based on {previous} thresholds. Confirm to proceed or keep monthly.": "Je mag voor {year} terug naar kwartaalaangifte, omdat de leveringen in {previous} onder de drempel bleven. Bevestig om terug te gaan, of blijf maandelijks aangeven.",
+        "Go back to quarterly": "Terug naar kwartaalaangifte"
     },
     "nplurals=2; plural=(n != 1);"
 )

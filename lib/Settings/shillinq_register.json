@@ -9022,7 +9022,7 @@
       "PerDiem": {
         "slug": "PerDiem",
         "icon": "CalendarAccountOutline",
-        "version": "0.1.0",
+        "version": "0.1.1",
         "title": "Per Diem",
         "description": "Daily travel allowance claimed per country and night count. allowanceAmount is auto-calculated as nightCount × dailyRate. Country-specific rates are maintained in the PerDiemRate master table per fiscal year.",
         "x-schema-org": "schema:Offer",
@@ -9067,7 +9067,30 @@
             "type": "string",
             "minLength": 2,
             "maxLength": 2,
-            "description": "ISO 3166-1 alpha-2 country code where travel occurred. Must be a valid code.",
+            "enum": [
+              "AD", "AE", "AF", "AG", "AI", "AL", "AM", "AO", "AQ", "AR", "AS", "AT",
+              "AU", "AW", "AX", "AZ", "BA", "BB", "BD", "BE", "BF", "BG", "BH", "BI",
+              "BJ", "BL", "BM", "BN", "BO", "BQ", "BR", "BS", "BT", "BV", "BW", "BY",
+              "BZ", "CA", "CC", "CD", "CF", "CG", "CH", "CI", "CK", "CL", "CM", "CN",
+              "CO", "CR", "CU", "CV", "CW", "CX", "CY", "CZ", "DE", "DJ", "DK", "DM",
+              "DO", "DZ", "EC", "EE", "EG", "EH", "ER", "ES", "ET", "FI", "FJ", "FK",
+              "FM", "FO", "FR", "GA", "GB", "GD", "GE", "GF", "GG", "GH", "GI", "GL",
+              "GM", "GN", "GP", "GQ", "GR", "GS", "GT", "GU", "GW", "GY", "HK", "HM",
+              "HN", "HR", "HT", "HU", "ID", "IE", "IL", "IM", "IN", "IO", "IQ", "IR",
+              "IS", "IT", "JE", "JM", "JO", "JP", "KE", "KG", "KH", "KI", "KM", "KN",
+              "KP", "KR", "KW", "KY", "KZ", "LA", "LB", "LC", "LI", "LK", "LR", "LS",
+              "LT", "LU", "LV", "LY", "MA", "MC", "MD", "ME", "MF", "MG", "MH", "MK",
+              "ML", "MM", "MN", "MO", "MP", "MQ", "MR", "MS", "MT", "MU", "MV", "MW",
+              "MX", "MY", "MZ", "NA", "NC", "NE", "NF", "NG", "NI", "NL", "NO", "NP",
+              "NR", "NU", "NZ", "OM", "PA", "PE", "PF", "PG", "PH", "PK", "PL", "PM",
+              "PN", "PR", "PS", "PT", "PW", "PY", "QA", "RE", "RO", "RS", "RU", "RW",
+              "SA", "SB", "SC", "SD", "SE", "SG", "SH", "SI", "SJ", "SK", "SL", "SM",
+              "SN", "SO", "SR", "SS", "ST", "SV", "SX", "SY", "SZ", "TC", "TD", "TF",
+              "TG", "TH", "TJ", "TK", "TL", "TM", "TN", "TO", "TR", "TT", "TV", "TW",
+              "TZ", "UA", "UG", "UM", "US", "UY", "UZ", "VA", "VC", "VE", "VG", "VI",
+              "VN", "VU", "WF", "WS", "YE", "YT", "ZA", "ZM", "ZW"
+            ],
+            "description": "ISO 3166-1 alpha-2 country code where travel occurred. Only a code of the standard is accepted; an unknown one such as XX fails validation.",
             "example": "NL",
             "title": "Country"
           },
@@ -18695,7 +18718,7 @@
         "description": "Every create, update and delete of an AP Invoice is written to OpenRegister's immutable audit trail with actor and timestamp."
       },
       "icon": "ReceiptTextOutline",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "title": "AP Invoice",
       "description": "Accounts payable sub-ledger invoice recording vendor billing and payment obligation. Posting materialises a balanced GLTransaction per T1. Lifecycle: draft → pending → approved → posted → paid with disputed/voided branches. Approval routing consumes OR approval-workflow per ADR-022. Per and.",
       "x-schema-org": "schema:Invoice",
@@ -18822,10 +18845,19 @@
         },
         "sourceDocumentUri": {
           "type": "string",
+          "format": "uri",
+          "pattern": "^(docudesk://attachments/[a-f0-9-]{36}/.+|(?!docudesk:)[A-Za-z][A-Za-z0-9+.-]*:.+)$",
           "description": "docudesk FK URI per bookkeeping-document-attachment-integration. Points to the scanned vendor invoice PDF.",
           "nullable": true,
-          "example": "docudesk://files/shillinq/invoices/acme-2026-00123.pdf",
+          "example": "docudesk://attachments/0d4e9c7f-1a2b-4c3d-9e8f-aabbccddeeff/acme-2026-00123.pdf",
           "title": "Scanned Invoice"
+        },
+        "sourceDocumentApp": {
+          "type": "string",
+          "enum": ["docudesk", "external"],
+          "nullable": true,
+          "description": "Origin app of the source document URI: docudesk for an attachment in docudesk, external for a stable URI elsewhere that the bookkeeping flow does not resolve.",
+          "title": "Source Document App"
         },
         "purchaseOrderRef": {
           "type": "string",
@@ -19805,11 +19837,6 @@
         },
         "validations": {
           "onCreate": {
-            "zoneRequiresParent": {
-              "condition": "locationType IN ('zone', 'bin') AND parentLocationId IS NULL",
-              "message": "Zone and bin locations require a parentLocationId.",
-              "messageNl": "Zone- en bin-locaties vereisen een bovenliggende locatie."
-            },
             "warehouseNoParent": {
               "condition": "locationType IN ('warehouse', 'in-transit') AND parentLocationId IS NOT NULL",
               "message": "Warehouse and in-transit locations must not have a parent.",
