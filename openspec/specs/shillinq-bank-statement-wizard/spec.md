@@ -86,7 +86,6 @@ input MUST yield HTTP 422; malformed input MUST yield 400. The summary screen
 displays `transactionCount` and the matched / unmatched breakdown.
 
 #### Scenario: A valid CAMT.053 upload creates a statement and lines
-@e2e exclude an API endpoint with no screen of its own; covered by phpunit tests/Unit/Controller/BankStatementImportControllerTest.php::testValidImportCreatesStatementAndLines (one statement and N lines scoped to the server-resolved administration, with transactionCount N, matchedCount 0 and unmatchedCount N).
 
 - **Given** a well-formed CAMT.053 file with N entries
 - **When** the file is POSTed to `/api/v1/bank-statements/import`
@@ -151,14 +150,10 @@ helpers MUST never throw when `localStorage` is unavailable.
 - **Then** `localStorage['shillinq:bank-iban-map']` contains
   `{ "NL91ABNA0417164300": "10100" }` with a saved timestamp
 
-@e2e exclude browser storage rule; covered by tests/vitest/bankStatementWizard.spec.js::round-trips a mapping (step 2 skip on repeat imports) and tests/vitest/BankStatementWizardModal.spec.js::imports, remembers the IBAN mapping and reports the result (vitest)
-
 #### Scenario: Mappings older than one year are ignored
 
 - **Given** a stored IBAN mapping whose timestamp is older than one year
 - **When** the wizard reads the map for that IBAN
 - **Then** the stale entry is treated as absent and the operator is asked to map
   again
-
-@e2e exclude browser storage rule; covered by tests/vitest/bankStatementWizard.spec.js::expires mappings older than one year (vitest)
 

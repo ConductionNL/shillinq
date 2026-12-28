@@ -137,24 +137,19 @@ The `ReportingComplianceOverview` page, the landing page of the Reporting & Comp
 - **WHEN** a user opens the Reporting & Compliance overview
 - **THEN** the report cards show in one group per category
 - **AND** the count on the page equals the number of cards shown
-@e2e exclude partly covered by tests/vitest/reportingComplianceOverview.spec.js::ReportingComplianceOverview filtering groups in catalogue order and puts unknown categories last (vitest: one group per category in catalogue order). That the count on the page equals the number of cards is not asserted.
 
 #### Scenario: The overview opens from the cluster entry
 - **WHEN** a user clicks the Reporting & Compliance entry in the navigation
 - **THEN** the overview page opens with its report cards
-@e2e exclude the menu entry's route and the page it names are covered by tests/vitest/reportingOverviewNavigation.spec.js::Reporting & Compliance overview navigation opens the overview from the cluster entry (vitest, over the real manifest files); the click and the rendered cards are not driven in a browser
 
 #### Scenario: A report card opens its report
 - **WHEN** a user follows a report card's link on the overview
 - **THEN** that report's own page opens
-@e2e exclude every card's target is a declared page, covered by tests/vitest/reportingOverviewNavigation.spec.js::Reporting & Compliance overview navigation has every report card name a page that exists (vitest); the click itself is not driven in a browser
 
 #### Scenario: The generated reports link opens the generated reports list
 - **WHEN** a user follows "View generated reports" on the overview
 - **THEN** `GeneratedReportsIndex` opens
-@e2e exclude the link markup and the page it names are covered by tests/vitest/reportingOverviewNavigation.spec.js::Reporting & Compliance overview navigation links "View generated reports" to the generated-reports page (vitest); the click itself is not driven in a browser
 
 #### Scenario: A category filter narrows the overview
 - **WHEN** a user chooses one category in the overview's filter
 - **THEN** only that category's group remains on the page
-@e2e exclude covered by tests/vitest/reportingComplianceOverview.spec.js::ReportingComplianceOverview filtering narrows by category and by a search over label, description and id (vitest: choosing `tax` leaves only the `tax` group).

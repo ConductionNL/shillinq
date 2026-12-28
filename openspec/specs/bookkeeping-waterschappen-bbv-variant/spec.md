@@ -288,8 +288,6 @@ most 100% (0.1% rounding room), checked on save by
 - WHEN a third mapping of 5% for 2026 is saved
 - THEN the save is refused
 
-@e2e exclude covered by tests/Unit/Security/BbvAllocationValidationListenerTest.php::testOverAllocationIsRefused (phpunit): with 60% already mapped on account 4000 for 2026, a mapping of 41% is refused with the over-allocation message and one of 40.1% is accepted inside the 0.1% rounding room; tests/Unit/Security/BbvAllocationValidationListenerTest.php::testUpdatingAMappingDoesNotCountItself shows an update does not count its own percentage. The scenario's figures (60, 40 and 5) are not used
-
 ### Requirement: The system SHALL expose BBV navigation entries via the manifest
 
 The manifest MUST declare the "BBV" menu entry with the page

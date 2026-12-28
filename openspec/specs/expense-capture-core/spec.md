@@ -97,12 +97,8 @@ config.yaml `rules.specs`).
 - **WHEN** a receipt with `amount: -25.00` is saved
 - **THEN** validation MUST fail with a "non-negative amount" error.
 
-<!-- @e2e exclude covered by tests/Unit/Register/ExpenseCaptureCalculationsTest.php::testAReceiptWithANegativeAmountIsRefused (phpunit) — the Receipt schema declares a minimum of 0; the test accepts a receipt of 25.00 and refuses the same receipt at -25.00 on the amount alone; the message is the validator's ("greater than or equal to 0"), not the words in this scenario -->
-
 
 #### Scenario: Photo URI is required before claim submission
-
-@e2e exclude covered in part by tests/Unit/Scenario/ExpenseCaptureClaimScenariosTest.php::testAReceiptWithoutAPhotoIsRefused (phpunit: a receipt with a null or missing photoUri is refused by the Receipt schema at save time; the refusal when adding it to a claim, and the "photo required" wording, are not asserted)
 
 - **GIVEN** a receipt with `photoUri: null`
 - **WHEN** the operator attempts to add it to a claim
@@ -135,16 +131,12 @@ Schema.org annotation: `schema:Thing` (per shillinq config.yaml).
 - **WHEN** a `MileageEntry` with `{distance: 150, vehicleType: "car", ratePerKm: 0.21}` is saved
 - **THEN** `totalAmount` MUST be auto-set to `150 × 0.21 = 31.50` EUR.
 
-<!-- @e2e exclude covered by tests/Unit/Register/ExpenseCaptureCalculationsTest.php::testAMileageEntryNeedsADistanceAndTotalsDistanceTimesRate (phpunit) — the total is a calculation declared on the MileageEntry schema (distance times the applied rate); the test evaluates it for 150 km at 0.21 and asserts 31.50; the rate lookup from the master table is not exercised -->
-
 
 #### Scenario: Zero or negative distance is rejected
 
 - **GIVEN** the schema
 - **WHEN** a journey with `distance: 0` is saved
 - **THEN** validation MUST fail with a "positive distance required" error.
-
-<!-- @e2e exclude covered by tests/Unit/Register/ExpenseCaptureCalculationsTest.php::testAMileageEntryNeedsADistanceAndTotalsDistanceTimesRate (phpunit) — the MileageEntry schema declares an exclusive minimum of 0; the test accepts 150 km and refuses 0 and -5 on the distance alone; the message is the validator's ("greater than 0"), not the words in this scenario -->
 
 
 ### REQ-EC-004: The `PerDiem` schema SHALL capture country, nights, and auto-looked-up daily rate
@@ -232,13 +224,9 @@ Schema.org annotation: `schema:Invoice`.
 
 #### Scenario: Empty claim is rejected
 
-@e2e exclude spec drift, pinned by tests/Unit/Scenario/ExpenseCaptureClaimScenariosTest.php::testTheAtLeastOneItemRuleOfASubmitIsOnlyInItsDescription (phpunit): a claim without any item passes the schema, and the at-least-one-item rule is only in the submit transition's description, whose guard (ExpenseReimbursementGuard::requireSettlementModeConsistency) documents settlement-mode and pass-through customer checks and no item count
-
 - **GIVEN** a claim with no receipts, mileage, or per-diem
 - **WHEN** the operator attempts to submit
 - **THEN** validation MUST fail with a "claim must have at least one expense item" error.
-
-<!-- @e2e exclude covered in part by tests/Unit/Lifecycle/ExpenseClaimGuardTest.php::testRequireCostCentresAndItemsDeniesEmptyClaim (phpunit) — the submit guard denies a claim with no receipts, mileage or per-diem; the error text in this scenario is not asserted -->
 
 
 ### REQ-EC-006: `ExpenseClaimEntry` approval SHALL consume OR's approval-workflow; no app-local approval table
@@ -312,8 +300,6 @@ pattern, the lifecycle is declared in the schema.
 - **GIVEN** a draft claim with a receipt lacking `costCentreCode`
 - **WHEN** the operator attempts to submit
 - **THEN** the transition MUST fail with a "all lines must have a cost centre" error.
-
-<!-- @e2e exclude covered in part by tests/Unit/Lifecycle/ExpenseClaimGuardTest.php::testRequireCostCentresAndItemsDeniesItemMissingCostCentre (phpunit) — the submit guard denies a claim with a receipt that has no cost centre, and ::testRequireCostCentresAndItemsPermitsWhenAllHaveCostCentre permits one where every line has it; the error text in this scenario is not asserted -->
 
 
 ### REQ-EC-008: Photo upload SHALL accept JPEG, PNG, and PDF file types with size limit

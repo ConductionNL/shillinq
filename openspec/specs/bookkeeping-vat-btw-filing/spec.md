@@ -77,8 +77,6 @@ Schema.org annotation: `schema:Invoice` (the filing object — a periodic statem
 
 #### Scenario: A minimal draft return validates
 
-@e2e exclude a server-side schema rule with no screen of its own; covered by tests/Unit/Scenario/BookkeepingVatBtwFilingScenariosTest.php::testAMinimalDraftReturnValidates (phpunit: a draft quarter return passes the merged VatReturn schema and one missing a required field is refused). Spec drift: the merged schema names the totals dueSalesTax, inputVat and payableOrRefund and also requires periodYear, so the payload as written here does not validate
-
 - **GIVEN** the `VatReturn` schema
 - **WHEN** an object with `administrationId: "adm-1"`, `periodType:
   "quarter"`, `periodStart: "2026-01-01"`, `periodEnd: "2026-03-31"`,
@@ -524,7 +522,6 @@ return MUST be refused while a check marked blocking fails, and the
 refusal SHALL name the failing check.
 
 #### Scenario: A controller sees why the return cannot be filed yet
-@e2e exclude covered in part by tests/Unit/Lifecycle/VatReturnChecksGuardTest.php::testSubmitIsRefusedNamingTheFailingCheck (phpunit: submit is refused and the message names the failing check and the transaction MEM-77). Not covered: the checks tab, and a purchase line with input VAT but no tariff as the failing input.
 
 - GIVEN a Q3 2026 return and a posted purchase line with input VAT but no tariff
 - WHEN the controller opens the checks tab
@@ -677,7 +674,6 @@ non-negative totals is submitted, and a direct write of
 - THEN the return moves to `verified` and then to `filed`
 
 #### Scenario: Only a draft can be submitted
-@e2e exclude covered in part by tests/Unit/Service/VatBtwFilingFragmentTest.php::testVatReturnDeclaresLifecycle (phpunit: the return declares the draft, submitted, verified and filed states with a submit transition). Not covered: the refusal of submit on a verified return through the route.
 
 - GIVEN a return in `verified`
 - WHEN `POST /api/vat-returns/{returnId}/submit` is called
