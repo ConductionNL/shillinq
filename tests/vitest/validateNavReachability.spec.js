@@ -280,3 +280,31 @@ describe('validate-nav-reachability — related collection edges', () => {
 		expect(orphans).toEqual(['NotALink', 'ReportDetail', 'ReviewDetail'])
 	})
 })
+
+describe('validate-nav-reachability — the reconciliation report page', () => {
+	it('is opened from the reconciliation detail page, not carried as a baseline exception', async () => {
+		const { readFileSync } = await import('node:fs')
+		const manifest = JSON.parse(
+			readFileSync(
+				new URL('../../src/manifest.json', import.meta.url),
+				'utf8',
+			),
+		)
+		const baseline = JSON.parse(
+			readFileSync(
+				new URL('../nav-reachability-baseline.json', import.meta.url),
+				'utf8',
+			),
+		)
+		const detail = manifest.pages.find(
+			(page) => page.id === 'ReconciliationDetail',
+		)
+
+		expect(linkListTargets(detail.config)).toContain(
+			'ReconciliationReportDetail',
+		)
+		expect(Object.keys(baseline.exceptions)).not.toContain(
+			'ReconciliationReportDetail',
+		)
+	})
+})

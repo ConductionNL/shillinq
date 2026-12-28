@@ -21865,6 +21865,27 @@
                     }
                 ],
                 "indexRoute": "Reconciliations",
+                "relatedCollections": [
+                    {
+                        "title": "Reconciliation report",
+                        "register": "shillinq",
+                        "schema": "ReconciliationReport",
+                        "filter": {
+                            "reconId": "@objectId"
+                        },
+                        "columns": [
+                            {
+                                "key": "reportDate",
+                                "label": "Report date"
+                            },
+                            {
+                                "key": "totalVariance",
+                                "label": "Variance"
+                            }
+                        ],
+                        "rowRoute": "ReconciliationReportDetail"
+                    }
+                ],
                 "sidebarProps": {
                     "tabs": [
                         {
