@@ -2,8 +2,8 @@
   "openapi": "3.0.0",
   "info": {
     "title": "Shillinq Register",
-    "description": "Shillinq register v0.7.9: ReconciliationMatch is defined in the add-shillinq-bookkeeping-compliance fragment only (isPartial, matchingRuleId, administrationId and its authorization moved there; the legacy state, targetType and confidence-score fields are dropped, status, matchType and confidenceScore carry them). PREVIOUSLY: v0.7.8: BbvAccountMapping, BbvTaakveld, ConsolidationGroup, DepreciationSchedule, SBRDocumentType and BalanceSheet are defined in their register.d fragment only; the legacy copies here are gone. PREVIOUSLY: v0.7.7: BankReconciliation, IntercompanyRelation and IntercompanyTransaction keep one required list each (the fields every feature supplies; the rest stays with each feature's own guard). PREVIOUSLY: v0.7.6: BankAccount and TreasuryAccount are defined once, in their register.d fragments (BankAccount takes the legacy currency, balance, lifecycle and balanceByCurrency aggregation). PREVIOUSLY: v0.7.5: the budget-line programme and task field of the programmabegroting are the BudgetProgramma and BudgetTaakveld schemas, so they no longer share a name with the BBV reference Programma and Taakveld. PREVIOUSLY: v0.7.4: the nine bookings schemas Booking, BookingCancellationTemplate, BookingConfirmationTemplate, BookingReminderTemplate, Calendar, Resource, Service, WidgetAccessKey and DepositPayment each state their required fields in one fragment instead of two (the loader concatenates lists, so the effective set is unchanged). PREVIOUSLY: v0.7.3: the purchasing, inventory, bank, payment, ledger, budget, payroll, reporting, tax and compliance schemas carry an enforced `authorization` block as well. PREVIOUSLY: v0.7.2: schemas carry an enforced `authorization` block in place of the x-openregister-rbac key OpenRegister never read. PREVIOUSLY: v0.7.1: every schema imports on a fresh instance (payrollEmployee.bsn validates with the bsn format, ApprovalStep.status keeps its note as $comment) and the seed objects a fresh install skipped carry their required fields and name the objects they reference by uuid. PREVIOUSLY: v0.7.0: retires the scaffold `example` schema and renames the `Project` slug to `engagement`. Planninq owns `project` as a container for tasks and kanban columns; this one is a consultancy engagement with RJ 270 percentage-of-completion revenue recognition, which is a different entity wearing the same word. Slugs are global on a shared OpenRegister. The schema KEY stays `Project`, so the register.d fragments that extend it by key are unaffected. PREVIOUSLY: Register containing all schemas for the Shillinq application. V0.6.4: re-authored 31 Dutch schema-level titles (entity display names) to English so manifest-driven UI labels are English-authored; Dutch display is now carried via l10n/nl.json per ADR i18n rule. Previous v0.6.3. Re-authored 254 Dutch schema-property titles (and none renamed keys) to English so manifest-driven UI labels are English-authored; Dutch display is now carried via l10n/nl.json per ADR i18n rule. Previous v0.6.2. Register containing all schemas for the Shillinq application.",
-    "version": "0.7.9"
+    "description": "Shillinq register v0.7.10: ReconciliationMatch is defined in the add-shillinq-bookkeeping-compliance fragment only (isPartial, matchingRuleId, administrationId and its authorization moved there; the legacy state, targetType and confidence-score fields are dropped, status, matchType and confidenceScore carry them). PREVIOUSLY: v0.7.9: the steekproef and resolveRate aggregations are gone; the engine ran neither, and TransactionSampleService and RateCardResolver do the work. PREVIOUSLY: v0.7.8: BbvAccountMapping, BbvTaakveld, ConsolidationGroup, DepreciationSchedule, SBRDocumentType and BalanceSheet are defined in their register.d fragment only; the legacy copies here are gone. PREVIOUSLY: v0.7.7: BankReconciliation, IntercompanyRelation and IntercompanyTransaction keep one required list each (the fields every feature supplies; the rest stays with each feature's own guard). PREVIOUSLY: v0.7.6: BankAccount and TreasuryAccount are defined once, in their register.d fragments (BankAccount takes the legacy currency, balance, lifecycle and balanceByCurrency aggregation). PREVIOUSLY: v0.7.5: the budget-line programme and task field of the programmabegroting are the BudgetProgramme and BudgetTaskField schemas, so they no longer share a name with the BBV reference Programma and Taakveld. PREVIOUSLY: v0.7.4: the nine bookings schemas Booking, BookingCancellationTemplate, BookingConfirmationTemplate, BookingReminderTemplate, Calendar, Resource, Service, WidgetAccessKey and DepositPayment each state their required fields in one fragment instead of two (the loader concatenates lists, so the effective set is unchanged). PREVIOUSLY: v0.7.3: the purchasing, inventory, bank, payment, ledger, budget, payroll, reporting, tax and compliance schemas carry an enforced `authorization` block as well. PREVIOUSLY: v0.7.2: schemas carry an enforced `authorization` block in place of the x-openregister-rbac key OpenRegister never read. PREVIOUSLY: v0.7.1: every schema imports on a fresh instance (payrollEmployee.bsn validates with the bsn format, ApprovalStep.status keeps its note as $comment) and the seed objects a fresh install skipped carry their required fields and name the objects they reference by uuid. PREVIOUSLY: v0.7.0: retires the scaffold `example` schema and renames the `Project` slug to `engagement`. Planninq owns `project` as a container for tasks and kanban columns; this one is a consultancy engagement with RJ 270 percentage-of-completion revenue recognition, which is a different entity wearing the same word. Slugs are global on a shared OpenRegister. The schema KEY stays `Project`, so the register.d fragments that extend it by key are unaffected. PREVIOUSLY: Register containing all schemas for the Shillinq application. V0.6.4: re-authored 31 Dutch schema-level titles (entity display names) to English so manifest-driven UI labels are English-authored; Dutch display is now carried via l10n/nl.json per ADR i18n rule. Previous v0.6.3. Re-authored 254 Dutch schema-property titles (and none renamed keys) to English so manifest-driven UI labels are English-authored; Dutch display is now carried via l10n/nl.json per ADR i18n rule. Previous v0.6.2. Register containing all schemas for the Shillinq application.",
+    "version": "0.7.10"
   },
   "x-openregister": {
     "type": "application",
@@ -590,56 +590,6 @@
               ],
               "enforcement": "audit-trail-immutable",
               "description": "Every NIVRA-bestand export writes an immutable audit event with operator id, period id, document URI, and SHA-256. Enforced by OR's audit engine: NOT by app-local logging."
-            }
-          },
-          "steekproef": {
-            "description": "Deterministic random sample of GLTransaction records for a period. Given periodId, sampleSize, and seed, returns the same sampleSize GLTransaction ids in the same order on every run with the same seed. Exportable as a docudesk werkpapier. If OR's aggregation engine cannot guarantee seed reproducibility across versions, the implementing cycle falls back to OCA\\Shillinq\\Audit\\SteekproefSampler:sample per ADR-031 exception path (single-method ~20-LOC PHP).",
-            "params": [
-              "periodId",
-              "sampleSize",
-              "seed",
-              "administrationId"
-            ],
-            "sources": {
-              "transactions": {
-                "schema": "GLTransaction",
-                "filter": {
-                  "periodId": "@params.periodId",
-                  "administrationId": "@params.administrationId",
-                  "state": "posted"
-                },
-                "orderBy": "transactionNumber",
-                "sampling": {
-                  "method": "deterministic-seed",
-                  "size": "@params.sampleSize",
-                  "seed": "@params.seed",
-                  "reproducible": true
-                }
-              }
-            },
-            "output": {
-              "template": "docudesk://templates/shillinq/steekproef-werkpapier.xml",
-              "format": "xml"
-            },
-            "_meta": {
-              "reproducible": true,
-              "auditHashFields": [
-                "periodId",
-                "sampleSize",
-                "seed"
-              ],
-              "engineLimitFallback": "OCA\\Shillinq\\Audit\\SteekproefSampler::sample"
-            },
-            "auditExport": {
-              "eventType": "audit-pack.steekproef.exported",
-              "fields": [
-                "operatorId",
-                "periodId",
-                "documentUri",
-                "documentSha256"
-              ],
-              "enforcement": "audit-trail-immutable",
-              "description": "Every steekproef export writes an immutable audit event. Enforced by OR's audit engine."
             }
           },
           "ledenraadpleging": {
@@ -6640,53 +6590,6 @@
           }
         },
         "x-openregister-aggregations": {
-          "resolveRate": {
-            "description": "Rate-lookup aggregation: given (userId, roleId, projectId, clientId, lookupDate), resolves the most-specific applicable rate by tier precedence (user > role > project > client > blended). Filters by effectiveDate <= lookupDate <= expiryDate, status = active. Returns first match ranked by tier precedence. Shillinq#425: the previously-declared `fallbackGuard` (OCA\\Shillinq\\Guard\\RateResolutionGuard) referenced a class that did not exist, AND OpenRegister's aggregation engine (openregister/lib/Service/Aggregation/AggregationRunner.php) never reads a `fallbackGuard` key on any aggregation at all: it was dead, unconsumed configuration regardless of the class. Removed rather than implemented; filed as shillinq#436 if/when the aggregation engine needs a real PHP-guard fallback seam.",
-            "parameters": {
-              "userId": {
-                "type": "string",
-                "nullable": true
-              },
-              "roleId": {
-                "type": "string",
-                "nullable": true
-              },
-              "projectId": {
-                "type": "string",
-                "nullable": true
-              },
-              "clientId": {
-                "type": "string",
-                "nullable": true
-              },
-              "lookupDate": {
-                "type": "string",
-                "format": "date"
-              },
-              "administrationId": {
-                "type": "string"
-              }
-            },
-            "filter": {
-              "status": "active",
-              "effectiveDate": {
-                "operator": "lte",
-                "value": "@params.lookupDate"
-              },
-              "expiryDate": {
-                "operator": "gte_or_null",
-                "value": "@params.lookupDate"
-              },
-              "administrationId": "@params.administrationId"
-            },
-            "tierPrecedence": [
-              "user",
-              "role",
-              "project",
-              "client",
-              "blended"
-            ]
-          },
           "activeSchedulesByTier": {
             "description": "Count of active schedules per tier for a given administrationId. Used by Rate Cards index page.",
             "filter": {
@@ -9022,7 +8925,7 @@
       "PerDiem": {
         "slug": "PerDiem",
         "icon": "CalendarAccountOutline",
-        "version": "0.1.0",
+        "version": "0.1.1",
         "title": "Per Diem",
         "description": "Daily travel allowance claimed per country and night count. allowanceAmount is auto-calculated as nightCount × dailyRate. Country-specific rates are maintained in the PerDiemRate master table per fiscal year.",
         "x-schema-org": "schema:Offer",
@@ -9067,7 +8970,30 @@
             "type": "string",
             "minLength": 2,
             "maxLength": 2,
-            "description": "ISO 3166-1 alpha-2 country code where travel occurred. Must be a valid code.",
+            "enum": [
+              "AD", "AE", "AF", "AG", "AI", "AL", "AM", "AO", "AQ", "AR", "AS", "AT",
+              "AU", "AW", "AX", "AZ", "BA", "BB", "BD", "BE", "BF", "BG", "BH", "BI",
+              "BJ", "BL", "BM", "BN", "BO", "BQ", "BR", "BS", "BT", "BV", "BW", "BY",
+              "BZ", "CA", "CC", "CD", "CF", "CG", "CH", "CI", "CK", "CL", "CM", "CN",
+              "CO", "CR", "CU", "CV", "CW", "CX", "CY", "CZ", "DE", "DJ", "DK", "DM",
+              "DO", "DZ", "EC", "EE", "EG", "EH", "ER", "ES", "ET", "FI", "FJ", "FK",
+              "FM", "FO", "FR", "GA", "GB", "GD", "GE", "GF", "GG", "GH", "GI", "GL",
+              "GM", "GN", "GP", "GQ", "GR", "GS", "GT", "GU", "GW", "GY", "HK", "HM",
+              "HN", "HR", "HT", "HU", "ID", "IE", "IL", "IM", "IN", "IO", "IQ", "IR",
+              "IS", "IT", "JE", "JM", "JO", "JP", "KE", "KG", "KH", "KI", "KM", "KN",
+              "KP", "KR", "KW", "KY", "KZ", "LA", "LB", "LC", "LI", "LK", "LR", "LS",
+              "LT", "LU", "LV", "LY", "MA", "MC", "MD", "ME", "MF", "MG", "MH", "MK",
+              "ML", "MM", "MN", "MO", "MP", "MQ", "MR", "MS", "MT", "MU", "MV", "MW",
+              "MX", "MY", "MZ", "NA", "NC", "NE", "NF", "NG", "NI", "NL", "NO", "NP",
+              "NR", "NU", "NZ", "OM", "PA", "PE", "PF", "PG", "PH", "PK", "PL", "PM",
+              "PN", "PR", "PS", "PT", "PW", "PY", "QA", "RE", "RO", "RS", "RU", "RW",
+              "SA", "SB", "SC", "SD", "SE", "SG", "SH", "SI", "SJ", "SK", "SL", "SM",
+              "SN", "SO", "SR", "SS", "ST", "SV", "SX", "SY", "SZ", "TC", "TD", "TF",
+              "TG", "TH", "TJ", "TK", "TL", "TM", "TN", "TO", "TR", "TT", "TV", "TW",
+              "TZ", "UA", "UG", "UM", "US", "UY", "UZ", "VA", "VC", "VE", "VG", "VI",
+              "VN", "VU", "WF", "WS", "YE", "YT", "ZA", "ZM", "ZW"
+            ],
+            "description": "ISO 3166-1 alpha-2 country code where travel occurred. Only a code of the standard is accepted; an unknown one such as XX fails validation.",
             "example": "NL",
             "title": "Country"
           },
@@ -18514,7 +18440,7 @@
         "description": "Every create, update and delete of an AP Invoice is written to OpenRegister's immutable audit trail with actor and timestamp."
       },
       "icon": "ReceiptTextOutline",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "title": "AP Invoice",
       "description": "Accounts payable sub-ledger invoice recording vendor billing and payment obligation. Posting materialises a balanced GLTransaction per T1. Lifecycle: draft → pending → approved → posted → paid with disputed/voided branches. Approval routing consumes OR approval-workflow per ADR-022. Per and.",
       "x-schema-org": "schema:Invoice",
@@ -18641,10 +18567,19 @@
         },
         "sourceDocumentUri": {
           "type": "string",
+          "format": "uri",
+          "pattern": "^(docudesk://attachments/[a-f0-9-]{36}/.+|(?!docudesk:)[A-Za-z][A-Za-z0-9+.-]*:.+)$",
           "description": "docudesk FK URI per bookkeeping-document-attachment-integration. Points to the scanned vendor invoice PDF.",
           "nullable": true,
-          "example": "docudesk://files/shillinq/invoices/acme-2026-00123.pdf",
+          "example": "docudesk://attachments/0d4e9c7f-1a2b-4c3d-9e8f-aabbccddeeff/acme-2026-00123.pdf",
           "title": "Scanned Invoice"
+        },
+        "sourceDocumentApp": {
+          "type": "string",
+          "enum": ["docudesk", "external"],
+          "nullable": true,
+          "description": "Origin app of the source document URI: docudesk for an attachment in docudesk, external for a stable URI elsewhere that the bookkeeping flow does not resolve.",
+          "title": "Source Document App"
         },
         "purchaseOrderRef": {
           "type": "string",
@@ -19624,11 +19559,6 @@
         },
         "validations": {
           "onCreate": {
-            "zoneRequiresParent": {
-              "condition": "locationType IN ('zone', 'bin') AND parentLocationId IS NULL",
-              "message": "Zone and bin locations require a parentLocationId.",
-              "messageNl": "Zone- en bin-locaties vereisen een bovenliggende locatie."
-            },
             "warehouseNoParent": {
               "condition": "locationType IN ('warehouse', 'in-transit') AND parentLocationId IS NOT NULL",
               "message": "Warehouse and in-transit locations must not have a parent.",

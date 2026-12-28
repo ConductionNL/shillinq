@@ -110,6 +110,68 @@ class BookkeepingSchemaScenariosTest extends TestCase
     }
 
     /**
+     * Scenario: a recurring journal without a cadence is refused (REQ-JE-005).
+     *
+     * @return void
+     */
+    public function testRecurringJournalWithoutCadenceIsRefused(): void
+    {
+        $recurring = ['journalType' => 'recurring'] + $this->journal();
+        $errors    = RegisterSchema::errors(slug: 'JournalEntry', object: $recurring);
+
+        $this->assertNotSame(expected: [], actual: $errors);
+        $this->assertTrue(condition: $this->names(errors: $errors, field: 'cadence'));
+        $this->assertTrue(condition: $this->names(errors: $errors, field: 'required'));
+
+        $withNull = ['cadence' => null] + $recurring;
+        $this->assertNotSame(expected: [], actual: RegisterSchema::errors(slug: 'JournalEntry', object: $withNull));
+    }
+
+    /**
+     * Scenario: a cadence on a journal that is not recurring is refused.
+     *
+     * @return void
+     */
+    public function testCadenceOnANonRecurringJournalIsRefused(): void
+    {
+        $cadence = ['interval' => 'monthly', 'anchor' => '2026-01-01', 'endsOn' => null, 'count' => null];
+
+        foreach (['manual', 'reversing'] as $type) {
+            $journal = ['journalType' => $type, 'cadence' => $cadence] + $this->journal();
+            $errors  = RegisterSchema::errors(slug: 'JournalEntry', object: $journal);
+
+            $this->assertNotSame(expected: [], actual: $errors, message: $type . ' with a cadence is refused');
+            $this->assertTrue(condition: $this->names(errors: $errors, field: 'cadence'));
+        }
+    }
+
+    /**
+     * Scenario: a recurring journal with a cadence is accepted, with a null end date and count.
+     *
+     * @return void
+     */
+    public function testRecurringJournalWithACadenceIsAccepted(): void
+    {
+        $open = ['interval' => 'monthly', 'anchor' => '2026-01-01', 'endsOn' => null, 'count' => null];
+        $this->assertSame(
+            expected: [],
+            actual: RegisterSchema::errors(slug: 'JournalEntry', object: ['journalType' => 'recurring', 'cadence' => $open] + $this->journal())
+        );
+
+        $bounded = ['interval' => 'weekly', 'anchor' => '2026-01-01', 'endsOn' => '2026-12-31', 'count' => 10];
+        $this->assertSame(
+            expected: [],
+            actual: RegisterSchema::errors(slug: 'JournalEntry', object: ['journalType' => 'recurring', 'cadence' => $bounded] + $this->journal())
+        );
+
+        $noCount = ['count' => 0] + $bounded;
+        $this->assertNotSame(
+            expected: [],
+            actual: RegisterSchema::errors(slug: 'JournalEntry', object: ['journalType' => 'recurring', 'cadence' => $noCount] + $this->journal())
+        );
+    }
+
+    /**
      * Scenario: schema validator accepts a minimal vendor.
      *
      * @return void

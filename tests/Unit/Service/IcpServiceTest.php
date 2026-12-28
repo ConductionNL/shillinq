@@ -156,6 +156,11 @@ final class IcpServiceTest extends TestCase {
 				$register = $options->target->register ?? '';
 				$schema = $options->target->schema ?? '';
 				$this->saved[$schema][] = $object;
+				if ($schema === 'PeriodicitySwitch') {
+					// A stored switch is read back by the next periodicity read.
+					$this->data[$schema][] = $object;
+				}
+
 				return $object;
 			}//end saveObject()
 
@@ -305,8 +310,109 @@ final class IcpServiceTest extends TestCase {
 
 		self::assertTrue($decision['breached']);
 		self::assertSame(50100.0, $decision['goodsCumulative']);
+		self::assertSame('monthly', $decision['switch']['switchTo']);
+		self::assertSame('2026-03-28', $decision['switch']['triggerDate']);
+		self::assertSame('2026-04-01', $decision['switch']['effectiveDate']);
 
 	}//end testPeriodicityCheckDetectsBreach()
+
+	/**
+	 * A quarter under the threshold stores no switch (REQ-ICP-002).
+	 *
+	 * @return void
+	 */
+	public function testPeriodicityCheckUnderTheThresholdHasNoSwitch(): void {
+		$service = $this->buildService([$this->supply('adm-1', '2026-01-15', 'BE0123456789', 'L', 49800.0)], []);
+		$decision = $service->periodicityCheck(administrationId: 'adm-1', quarter: '2026-Q1');
+
+		self::assertFalse($decision['breached']);
+		self::assertNull($decision['switch']);
+
+	}//end testPeriodicityCheckUnderTheThresholdHasNoSwitch()
+
+	/**
+	 * Without a switch, quarterly filing is in force and no revert is offered (REQ-ICP-002).
+	 *
+	 * @return void
+	 */
+	public function testPeriodicityStatusWithoutASwitchIsQuarterly(): void {
+		$service = $this->buildService([$this->supply('adm-1', '2025-05-01', 'BE0123456789', 'L', 1000.0)], []);
+
+		self::assertSame(
+			['date' => '2026-01-05', 'periodicity' => 'quarterly', 'switch' => null, 'revertOffered' => false],
+			$service->periodicityStatus(administrationId: 'adm-1', date: '2026-01-05')
+		);
+	}//end testPeriodicityStatusWithoutASwitchIsQuarterly()
+
+	/**
+	 * Reading the status in April records the Q1 breach and reports monthly filing (REQ-ICP-002).
+	 *
+	 * @return void
+	 */
+	public function testPeriodicityStatusRecordsTheBreachOfThePreviousQuarter(): void {
+		$service = $this->buildService(
+			[
+				$this->supply('adm-1', '2026-01-15', 'BE0123456789', 'L', 49800.0),
+				$this->supply('adm-1', '2026-03-28', 'BE0123456789', 'L', 300.0),
+			],
+			[]
+		);
+
+		$status = $service->periodicityStatus(administrationId: 'adm-1', date: '2026-04-10');
+
+		self::assertSame('monthly', $status['periodicity']);
+		self::assertSame('2026-Q1', $status['switch']['triggerQuarter']);
+		self::assertSame('2026-04-01', $status['switch']['effectiveDate']);
+	}//end testPeriodicityStatusRecordsTheBreachOfThePreviousQuarter()
+
+	/**
+	 * Reading the status in January records a breach of Q4 of the year before (REQ-ICP-002).
+	 *
+	 * @return void
+	 */
+	public function testPeriodicityStatusInJanuaryRecordsTheBreachOfLastYearsFourthQuarter(): void {
+		$service = $this->buildService(
+			[
+				$this->supply('adm-1', '2025-11-03', 'BE0123456789', 'L', 49800.0),
+				$this->supply('adm-1', '2025-12-18', 'BE0123456789', 'L', 300.0),
+			],
+			[]
+		);
+
+		$status = $service->periodicityStatus(administrationId: 'adm-1', date: '2026-01-05');
+
+		self::assertSame('2025-Q4', $status['switch']['triggerQuarter']);
+		self::assertSame('2026-01-01', $status['switch']['effectiveDate']);
+		self::assertSame('monthly', $status['periodicity']);
+	}//end testPeriodicityStatusInJanuaryRecordsTheBreachOfLastYearsFourthQuarter()
+
+	/**
+	 * A revert that is not offered is refused and stores nothing.
+	 *
+	 * @return void
+	 */
+	public function testRevertToQuarterlyIsRefusedWhenNotOffered(): void {
+		$service = $this->buildService([], []);
+
+		$this->expectException(\InvalidArgumentException::class);
+		$service->revertToQuarterly(administrationId: 'adm-1', year: 2026);
+	}//end testRevertToQuarterlyIsRefusedWhenNotOffered()
+
+	/**
+	 * After a monthly year below the threshold, going back to quarterly is offered and confirmed (REQ-ICP-002).
+	 *
+	 * @return void
+	 */
+	public function testRevertIsOfferedAfterAQuietMonthlyYearAndStoresQuarterly(): void {
+		$service = $this->buildService([$this->supply('adm-1', '2024-11-10', 'BE0123456789', 'L', 60000.0)], []);
+		$service->periodicityCheck(administrationId: 'adm-1', quarter: '2024-Q4');
+
+		self::assertTrue($service->periodicityStatus(administrationId: 'adm-1', date: '2026-01-05')['revertOffered']);
+		$quarterly = $service->revertToQuarterly(administrationId: 'adm-1', year: 2026);
+
+		self::assertSame('quarterly', $quarterly['switchTo']);
+		self::assertSame('2026-01-01', $quarterly['effectiveDate']);
+	}//end testRevertIsOfferedAfterAQuietMonthlyYearAndStoresQuarterly()
 
 	/**
 	 * Reconciliation matches against a VatReturn's rubriek 3b proxy (REQ-ICP-004).
