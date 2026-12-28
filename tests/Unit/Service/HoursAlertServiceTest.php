@@ -169,17 +169,20 @@ final class HoursAlertServiceTest extends TestCase {
 	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md#scenario-omslagalert-bij-ziekte
 	 */
 	public function testSwitchAlertNamesTheSickPeriod(): void {
-		$alert = $this->build()->bouwOmslagAlert(
-			year: [
-				'administrationId' => 'adm-1',
-				'enterpriseId' => 'ond-1',
-				'purposeNorm' => 1225,
-				'currentHours' => 700.0,
-				'forecastYearEnd' => 1150.0,
-				'thresholdStatus' => 'RISK',
-			],
-			oldStatus: 'ON_RATE',
-			newStatus: 'RISK',
+		$service = $this->build();
+		$alert   = $service->withSickPeriod(
+			alert: $service->bouwOmslagAlert(
+				year: [
+					'administrationId' => 'adm-1',
+					'enterpriseId' => 'ond-1',
+					'purposeNorm' => 1225,
+					'currentHours' => 700.0,
+					'forecastYearEnd' => 1150.0,
+					'thresholdStatus' => 'RISK',
+				],
+				oldStatus: 'ON_RATE',
+				newStatus: 'RISK'
+			),
 			sickPeriod: ['start' => '2026-09-01', 'end' => '2026-09-14']
 		);
 
@@ -202,7 +205,7 @@ final class HoursAlertServiceTest extends TestCase {
 		$year = ['administrationId' => 'adm-1', 'forecastYearEnd' => 1150.0];
 
 		$plain = $this->build()->bouwOmslagAlert(year: $year, oldStatus: 'ON_RATE', newStatus: 'RISK');
-		$half  = $this->build()->bouwOmslagAlert(year: $year, oldStatus: 'ON_RATE', newStatus: 'RISK', sickPeriod: ['start' => '2026-09-01']);
+		$half  = $this->build()->withSickPeriod(alert: $plain, sickPeriod: ['start' => '2026-09-01']);
 
 		self::assertSame('Prognose-omslag van ON_RATE naar RISK', $plain['cause']);
 		self::assertSame('Prognose-omslag van ON_RATE naar RISK', $half['cause']);

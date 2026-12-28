@@ -240,19 +240,18 @@ final class HoursAlertService {
 	/**
 	 * Build an omslag alert (status drop).
 	 *
-	 * When a registered sick period triggered the recalculation, the alert's
-	 * cause names that period, so the entrepreneur sees why the status changed.
+	 * When a registered sick period triggered the recalculation, pass the alert
+	 * through {@see withSickPeriod()} so its cause names that period.
 	 *
-	 * @param array<string, mixed>                   $year       UrencriteriumYear record.
-	 * @param string                                 $oldStatus  Previous status.
-	 * @param string                                 $newStatus  New status.
-	 * @param array{start?: string, end?: string}|null $sickPeriod The sick period that triggered the recalculation, if any (dates Y-m-d).
+	 * @param array<string, mixed> $year      UrencriteriumYear record.
+	 * @param string               $oldStatus Previous status.
+	 * @param string               $newStatus New status.
 	 *
 	 * @return array<string, mixed> UrenAlert shape.
 	 *
 	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md#scenario-omslagalert-bij-ziekte
 	 */
-	public function bouwOmslagAlert(array $year, string $oldStatus, string $newStatus, ?array $sickPeriod=null): array {
+	public function bouwOmslagAlert(array $year, string $oldStatus, string $newStatus): array {
 		$this->meldNietEscalerend(oldStatus: $oldStatus, newStatus: $newStatus);
 		$alert = $this->omslagSeed(year: $year, newStatus: $newStatus);
 
@@ -260,30 +259,34 @@ final class HoursAlertService {
 			'Prognose-omslag van %s naar %s',
 			$oldStatus,
 			$newStatus
-		).self::sickPeriodCause(sickPeriod: $sickPeriod);
+		);
 		$alert['actionPerspective'] = $this->handelingsperspectief(year: $year);
 
 		return $alert;
 	}//end bouwOmslagAlert()
 
 	/**
-	 * The part of the cause that names the sick period; empty without a complete period.
+	 * The switch alert with the sick period that caused it named in its cause.
 	 *
-	 * @param array{start?: string, end?: string}|null $sickPeriod The sick period, dates Y-m-d.
+	 * Without a complete period (a start and an end date) the alert is returned unchanged.
 	 *
-	 * @return string The cause suffix.
+	 * @param array<string, mixed>                $alert      A switch alert from {@see bouwOmslagAlert()}.
+	 * @param array{start?: string, end?: string} $sickPeriod The sick period that triggered the recalculation, dates Y-m-d.
+	 *
+	 * @return array<string, mixed> The alert.
 	 *
 	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md#scenario-omslagalert-bij-ziekte
 	 */
-	private static function sickPeriodCause(?array $sickPeriod): string {
+	public function withSickPeriod(array $alert, array $sickPeriod): array {
 		$start = trim((string)($sickPeriod['start'] ?? ''));
 		$end   = trim((string)($sickPeriod['end'] ?? ''));
 		if ($start === '' || $end === '') {
-			return '';
+			return $alert;
 		}
 
-		return sprintf(' door de ziekteperiode van %s tot en met %s', $start, $end);
-	}//end sickPeriodCause()
+		$alert['cause'] = ($alert['cause'] ?? '').sprintf(' door de ziekteperiode van %s tot en met %s', $start, $end);
+		return $alert;
+	}//end withSickPeriod()
 
 	/**
 	 * Generate handelingsperspectief acties from the year-state. Returns ≥3 acties.
