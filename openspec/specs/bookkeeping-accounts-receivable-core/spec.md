@@ -441,12 +441,14 @@ accepted the message.
 - WHEN they choose Send by email
 - THEN a mail with the attachment Factuur-2026-0412.pdf goes to facturen@dekorenaar.example
 - AND the invoice page shows it was sent by email to that address, with the date and time
+@e2e exclude covered in part by tests/Unit/Service/InvoiceSendingServiceTest.php::testAnIssuedInvoiceIsMailedWithItsPdfToTheInvoiceAddressAndRecorded (phpunit: issued invoice 2026-0412 is mailed with the attachment Factuur-2026-0412.pdf to facturen@dekorenaar.example and the invoice records sentVia email, the address and the time sent). Not asserted: the Send by email action and the sent line on the AR invoice page
 
 #### Scenario: A draft invoice cannot be sent
 
 - GIVEN invoice 2026-0413 in state draft
 - WHEN the bookkeeper opens its AR invoice page
 - THEN the Send by email action is disabled with the reason that only an issued invoice can be sent
+@e2e exclude covered in part by tests/Unit/Service/InvoiceSendingServiceTest.php::testADraftInvoiceIsRefusedAndNothingIsMailedOrSaved (phpunit: sending a draft is refused with Only an issued invoice can be sent. and nothing is mailed or saved). Not asserted: that the action is disabled on the page
 
 #### Scenario: A mail failure is shown, not hidden
 
@@ -454,6 +456,7 @@ accepted the message.
 - WHEN the bookkeeper sends invoice 2026-0412
 - THEN the page shows that the invoice could not be sent and why
 - AND the invoice carries no sentAt
+@e2e exclude covered in part by tests/Unit/Service/InvoiceSendingServiceTest.php::testAMailFailureIsRecordedWithItsReasonAndNoSentAt (phpunit: a refused mail returns the failed status and the reason, stores the reason as lastError and no sentAt). Not asserted: that the page shows the message
 
 ### Requirement: A send follows the customer's delivery method (REQ-SIS-002)
 
@@ -469,6 +472,7 @@ offer to mail the PDF instead of telling the user to leave the app.
 - WHEN the bookkeeper sends issued invoice 2026-0420 from its AR invoice page
 - THEN the page offers Send by email instead
 - AND choosing it mails the PDF and records sentVia email
+@e2e exclude covered in part by tests/Unit/Service/InvoiceSendingServiceTest.php::testAPeppolCustomerWithoutAParticipantIsOfferedTheMailAndEmailSendsIt (phpunit: a Peppol customer without a participant is offered the email fallback, nothing is recorded by the offer, and choosing email mails the PDF and records sentVia email). Not asserted: the page offering the choice
 
 #### Scenario: A post customer is not mailed
 @e2e exclude covered by tests/Unit/Service/InvoiceSendingServiceTest.php::testAPostCustomerIsNotMailedAndThePostIsRecorded (phpunit)
