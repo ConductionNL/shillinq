@@ -475,7 +475,7 @@ class BookingNotificationServiceTest extends TestCase {
 			templateId: 'tmpl-1'
 		);
 
-		static::assertFalse(condition: $result);
+		static::assertSame(expected: 'timeout', actual: $result);
 	}//end testSendViaOpenconnectorReturnsFalseOnException()
 
 	/**
@@ -713,7 +713,7 @@ class BookingNotificationServiceTest extends TestCase {
 			$container->method('get')->with('OCP\Http\Client\IClientService')->willReturn($clientService);
 			$service = new BookingNotificationService(container: $container, appConfig: $this->appConfig, logger: $this->logger, objectService: $this->createMock(ObjectServiceInterface::class));
 
-			self::assertSame($sent, $service->sendViaOpenconnector(channel: 'sms', recipient: '+31600000000', subject: 'S', body: 'B', templateId: 't-1'), (string)$status);
+			self::assertSame($sent === true ? null : 'The sms adapter answered HTTP ' . $status, $service->sendViaOpenconnector(channel: 'sms', recipient: '+31600000000', subject: 'S', body: 'B', templateId: 't-1'), (string)$status);
 			self::assertSame(
 				[
 					[

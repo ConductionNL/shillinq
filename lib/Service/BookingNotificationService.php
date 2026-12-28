@@ -304,14 +304,12 @@ class BookingNotificationService implements BookingNotificationServiceInterface 
 			return $this->mailFailure(message: $message, dispatch: $dispatch);
 		}
 
-		return $this->openconnectorFailure(
-			notification: new OpenconnectorNotification(
-				channel: $message['channel'],
-				recipient: $dispatch->address(),
-				subject: (string)($message['subject'] ?? ''),
-				body: (string)($message['body'] ?? ''),
-				templateId: (string)($dispatch->template['id'] ?? '')
-			)
+		return $this->sendViaOpenconnector(
+			channel: $message['channel'],
+			recipient: $dispatch->address(),
+			subject: (string)($message['subject'] ?? ''),
+			body: (string)($message['body'] ?? ''),
+			templateId: (string)($dispatch->template['id'] ?? '')
 		);
 	}//end deliver()
 
@@ -872,9 +870,9 @@ class BookingNotificationService implements BookingNotificationServiceInterface 
 	/**
 	 * Send a notification via openconnector's channel adapter API.
 	 *
-	 * Makes an HTTP POST to /openconnector/api/notifications/send. Returns true
-	 * on success (HTTP 2xx), false on any error (adapter unavailable, network
-	 * timeout, non-2xx response) per REQ-BNT-004.
+	 * Makes an HTTP POST to /openconnector/api/notifications/send. Returns null
+	 * on success (HTTP 2xx), else the reason it failed (adapter unavailable,
+	 * network timeout, non-2xx response) per REQ-BNT-004.
 	 *
 	 * @param string $channel Delivery channel: email|sms|chat.
 	 * @param string $recipient Recipient address.
@@ -882,7 +880,7 @@ class BookingNotificationService implements BookingNotificationServiceInterface 
 	 * @param string $body Rendered notification body.
 	 * @param string $templateId UUID of the template used.
 	 *
-	 * @return bool True on successful dispatch.
+	 * @return string|null Null on successful dispatch, else why it failed.
 	 *
 	 * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-5
 	 */
@@ -892,7 +890,7 @@ class BookingNotificationService implements BookingNotificationServiceInterface 
 		string $subject,
 		string $body,
 		string $templateId,
-	): bool {
+	): ?string {
 		$notification = new OpenconnectorNotification(
 			channel: $channel,
 			recipient: $recipient,
@@ -900,20 +898,9 @@ class BookingNotificationService implements BookingNotificationServiceInterface 
 			body: $body,
 			templateId: $templateId
 		);
-		return $this->postToOpenconnector(notification: $notification);
+		return $this->openconnectorFailure(notification: $notification);
 
 	}//end sendViaOpenconnector()
-
-	/**
-	 * Post a notification to openconnector: true on HTTP 2xx, false on any error.
-	 *
-	 * @param OpenconnectorNotification $notification The rendered notification on one channel.
-	 *
-	 * @return bool True on successful dispatch.
-	 */
-	private function postToOpenconnector(OpenconnectorNotification $notification): bool {
-		return ($this->openconnectorFailure(notification: $notification) === null);
-	}//end postToOpenconnector()
 
 	/**
 	 * Post a notification to openconnector and say why it failed.
