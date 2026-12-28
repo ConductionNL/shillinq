@@ -139,6 +139,7 @@ class WidgetApiControllerTest extends TestCase {
 
 		$response = $this->makeController()->services();
 		self::assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
+		self::assertSame(['error' => 'unauthorised', 'message' => 'Invalid or missing API key'], $response->getData());
 
 	}//end testServicesReturnsUnauthorisedWithoutHeader()
 
@@ -159,6 +160,7 @@ class WidgetApiControllerTest extends TestCase {
 
 		$response = $this->makeController()->services();
 		self::assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
+		self::assertSame(['error' => 'unauthorised', 'message' => 'Invalid or missing API key'], $response->getData());
 
 	}//end testServicesReturnsUnauthorisedWithInvalidBearer()
 

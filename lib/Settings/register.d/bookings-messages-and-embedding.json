@@ -43,6 +43,19 @@
 						"nullable": true,
 						"title": "SMS provider reference",
 						"description": "The provider's reference for the reminder message, when it gave one."
+					},
+					"smsReminderReason": {
+						"type": "string",
+						"nullable": true,
+						"title": "SMS reminder reason",
+						"description": "Why the SMS reminder failed or was skipped, without a phone number. Empty after a send."
+					},
+					"smsReminderAttempts": {
+						"type": "integer",
+						"minimum": 0,
+						"nullable": true,
+						"title": "SMS reminder attempts",
+						"description": "How many times the SMS reminder was tried; a failed reminder is tried again until the channel's retry count is used."
 					}
 				}
 			},

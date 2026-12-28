@@ -237,6 +237,8 @@ Vrij en open source onder de EUPL-1.2-licentie.
             <step>OCA\Shillinq\Repair\RenameCollidingSchemaSlugs</step>
             <step>OCA\Shillinq\Repair\InitializeSettings</step>
             <step>OCA\Shillinq\Repair\InitializeBbvAdministration</step>
+            <!-- shillinq#4417: after the import has created the English budget schemas. -->
+            <step>OCA\Shillinq\Repair\MoveBudgetLines</step>
             <step>OCA\Shillinq\Repair\UnifyAnalyticalDimensions</step>
             <step>OCA\Shillinq\Repair\RetireCostProjectStep</step>
             <!-- glline-administration-scope (REQ-GLS-002 / REQ-GLS-003). Backfills
