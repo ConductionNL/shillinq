@@ -17,9 +17,6 @@
  *
  * @spec openspec/changes/archive/2026-12-26-receivables-payment-links/tasks.md#task-1.3
  *
- * @covers \OCA\Shillinq\Service\Payment\PaymentLinkCreator
- * @uses   \OCA\Shillinq\Service\Payment\PaymentSessionRequest
- * @uses   \OCA\Shillinq\Service\Payment\PaymentSessionResult
  */
 
 declare(strict_types=1);
@@ -33,6 +30,8 @@ use OCA\Shillinq\Service\Payment\PaymentSessionResult;
 use OCP\IAppConfig;
 use OCP\IURLGenerator;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -40,6 +39,9 @@ use RuntimeException;
 /**
  * The checkout link a raised request is given, and when it is given none.
  */
+#[CoversClass(\OCA\Shillinq\Service\Payment\PaymentLinkCreator::class)]
+#[UsesClass(\OCA\Shillinq\Service\Payment\PaymentSessionRequest::class)]
+#[UsesClass(\OCA\Shillinq\Service\Payment\PaymentSessionResult::class)]
 final class PaymentLinkCreatorTest extends TestCase {
 
 	/**

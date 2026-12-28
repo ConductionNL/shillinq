@@ -25,16 +25,17 @@ namespace OCA\Shillinq\Tests\Unit\Service\Booking;
 
 use InvalidArgumentException;
 use OCA\Shillinq\Service\Booking\CalendarRows;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Range parsing of the calendar bookings list.
  *
- * @covers \OCA\Shillinq\Service\Booking\CalendarRows
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
+#[CoversClass(\OCA\Shillinq\Service\Booking\CalendarRows::class)]
 final class CalendarRowsRangeTest extends TestCase {
 
 	/**

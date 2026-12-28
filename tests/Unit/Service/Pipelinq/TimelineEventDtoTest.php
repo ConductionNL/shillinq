@@ -32,6 +32,7 @@ use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
 use OCA\Shillinq\Kernel\Model\TimelineEventDto;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -120,10 +121,10 @@ final class TimelineEventDtoTest extends TestCase {
 	 * @param string $externalId External id.
 	 * @param string $contactId Contact id.
 	 *
-	 * @dataProvider invalidFieldsProvider
 	 *
 	 * @return void
 	 */
+	#[DataProvider('invalidFieldsProvider')]
 	public function testConstructorRejectsEmptyIdentifyingFields(
 		string $type,
 		string $externalId,

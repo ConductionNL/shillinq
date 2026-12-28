@@ -31,16 +31,16 @@ use OCA\Shillinq\Service\ListenerSchemaResolver;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\IJobList;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 
 /**
  * A raised template version queues exactly one sync, and the job runs it.
- *
- * @covers \OCA\Shillinq\Listener\ChartTemplateVersionListener
- * @covers \OCA\Shillinq\BackgroundJob\ChartTemplateSyncJob
  */
+#[CoversClass(\OCA\Shillinq\Listener\ChartTemplateVersionListener::class)]
+#[CoversClass(\OCA\Shillinq\BackgroundJob\ChartTemplateSyncJob::class)]
 class ChartTemplateVersionListenerTest extends TestCase {
 
 	/**

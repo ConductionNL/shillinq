@@ -25,6 +25,7 @@ use OCA\Shillinq\Service\AdministrationArchivalService;
 use OCA\Shillinq\Service\AdministrationContextService;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -36,10 +37,10 @@ use TypeError;
  * and a context or archival service that fails yields a logged 500 whose
  * body does not carry the cause.
  *
- * @covers \OCA\Shillinq\Controller\AdministrationController
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
+#[CoversClass(\OCA\Shillinq\Controller\AdministrationController::class)]
 final class AdministrationControllerFailureTest extends TestCase {
 
 	/**

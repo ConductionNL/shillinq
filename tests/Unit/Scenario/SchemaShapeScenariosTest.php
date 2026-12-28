@@ -39,6 +39,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Scenario;
 
 use OCA\Shillinq\Tests\Unit\Service\Support\RegisterSchema;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
 
@@ -253,9 +254,8 @@ class SchemaShapeScenariosTest extends TestCase
      * @param string $slug The schema slug.
      *
      * @return void
-     *
-     * @dataProvider payrollRestrictedSchemas
      */
+    #[DataProvider('payrollRestrictedSchemas')]
     public function testOnlyAuthorisedRolesReadTheDeclarations(string $slug): void
     {
         $authorization = RegisterSchema::schema(slug: $slug)['authorization'];
@@ -424,9 +424,8 @@ class SchemaShapeScenariosTest extends TestCase
      * @param string $reference  The owner's reference property.
      *
      * @return void
-     *
-     * @dataProvider inverseArrays
      */
+    #[DataProvider('inverseArrays')]
     public function testTheInverseSideIsAnArrayOfOwnerReferences(string $slug, string $property, string $owner, string $reference): void
     {
         $inverse = $this->rawSchema(slug: $slug)['properties'][$property];

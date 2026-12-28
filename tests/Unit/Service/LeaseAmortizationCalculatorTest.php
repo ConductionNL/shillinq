@@ -21,14 +21,15 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Service;
 
 use OCA\Shillinq\Service\LeaseAmortizationCalculator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The periodic rate prorates the annual IBR and never divides by zero periods.
- *
- * @covers \OCA\Shillinq\Service\LeaseAmortizationCalculator
- * @uses   \OCA\Shillinq\Support\Cents
  */
+#[CoversClass(\OCA\Shillinq\Service\LeaseAmortizationCalculator::class)]
+#[UsesClass(\OCA\Shillinq\Support\Cents::class)]
 final class LeaseAmortizationCalculatorTest extends TestCase {
 
 	/**

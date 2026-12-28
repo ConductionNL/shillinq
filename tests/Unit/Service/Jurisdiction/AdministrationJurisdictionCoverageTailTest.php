@@ -26,6 +26,7 @@ use JsonSerializable;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Service\Jurisdiction\AdministrationJurisdiction;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use OCA\Shillinq\Support\RegisterSlug;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -33,9 +34,8 @@ use PHPUnit\Framework\Attributes\UsesClass;
 /**
  * A GL transaction returned as an entity is read through jsonSerialize():
  * a posted one counts as a posting, a draft one does not.
- *
- * @covers \OCA\Shillinq\Service\Jurisdiction\AdministrationJurisdiction
  */
+#[CoversClass(\OCA\Shillinq\Service\Jurisdiction\AdministrationJurisdiction::class)]
 #[UsesClass(RegisterSlug::class)]
 final class AdministrationJurisdictionCoverageTailTest extends TestCase {
 

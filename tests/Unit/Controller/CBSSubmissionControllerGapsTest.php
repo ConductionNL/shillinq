@@ -35,6 +35,8 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -47,13 +49,13 @@ use OCA\Shillinq\Tests\Support\LegacyObjectArgs;
  * unreadable submissions 404, non-draft deletes 409, a failed validation 422
  * with its errors, and a failing store a logged 500 without the cause.
  *
- * @covers \OCA\Shillinq\Controller\CBSSubmissionController
- * @uses   \OCA\Shillinq\Util\ObjectIdentifier
  *
  * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
+#[CoversClass(\OCA\Shillinq\Controller\CBSSubmissionController::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
 final class CBSSubmissionControllerGapsTest extends TestCase {
 
 	/**

@@ -11,16 +11,17 @@ namespace OCA\Shillinq\Tests\Unit\Service;
 
 use OCA\Shillinq\Service\BudgetMonthFields;
 use OCA\Shillinq\Service\LedgerGroupEntryKey;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins the budget line month fields and the LedgerGroup entry key.
  *
- * @covers \OCA\Shillinq\Service\BudgetMonthFields
- * @covers \OCA\Shillinq\Service\LedgerGroupEntryKey
  *
  * @spec openspec/changes/budget-core-schema/specs/budget-core-schema/spec.md#req-bcs-008
  */
+#[CoversClass(\OCA\Shillinq\Service\BudgetMonthFields::class)]
+#[CoversClass(\OCA\Shillinq\Service\LedgerGroupEntryKey::class)]
 final class BudgetMonthFieldsTest extends TestCase {
 
 	/**

@@ -41,17 +41,18 @@ use OCA\Shillinq\Service\ListenerSchemaResolver;
 use OCA\Shillinq\Service\RegisterLocation;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Chris's assignment on Renovatie Kade 12 under rate card Standaard 2026.
- *
- * @covers \OCA\Shillinq\Listener\AssignmentRateListener
- * @covers \OCA\Shillinq\Service\Billing\AssignmentRateRefresher
- * @uses   \OCA\Shillinq\Service\BillableRateService
- * @uses   \OCA\Shillinq\Util\ObjectIdentifier
  */
+#[CoversClass(\OCA\Shillinq\Listener\AssignmentRateListener::class)]
+#[CoversClass(\OCA\Shillinq\Service\Billing\AssignmentRateRefresher::class)]
+#[UsesClass(\OCA\Shillinq\Service\BillableRateService::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
 final class AssignmentRateListenerTest extends TestCase {
 	/**
 	 * The administration.

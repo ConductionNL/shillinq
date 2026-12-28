@@ -23,13 +23,13 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Validation;
 
 use OCA\Shillinq\Validation\PhotoValidator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Exact MIME matching, size boundaries and check order (REQ-EC-008).
- *
- * @covers \OCA\Shillinq\Validation\PhotoValidator
  */
+#[CoversClass(\OCA\Shillinq\Validation\PhotoValidator::class)]
 final class PhotoValidatorEdgeCasesTest extends TestCase {
 
 	/**

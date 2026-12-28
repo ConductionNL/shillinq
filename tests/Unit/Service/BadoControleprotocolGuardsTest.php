@@ -26,6 +26,8 @@ use OCA\Shillinq\Service\BadoControleprotocolCalculator;
 use OCA\Shillinq\Service\BadoControleprotocolService;
 use OCA\Shillinq\Tests\Unit\Service\Support\DuckObjectServiceAdapter;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -35,12 +37,11 @@ use RuntimeException;
  * Tests the fail-closed guards, the delegators and the materialiteit fallbacks.
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
- *
- * @covers \OCA\Shillinq\Service\BadoControleprotocolService
- * @uses   \OCA\Shillinq\Util\ObjectRows
- * @uses   \OCA\Shillinq\Util\ObjectIdentifier
- * @uses   \OCA\Shillinq\Support\RegisterSlug
  */
+#[CoversClass(\OCA\Shillinq\Service\BadoControleprotocolService::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectRows::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
 final class BadoControleprotocolGuardsTest extends TestCase {
 
 	/**

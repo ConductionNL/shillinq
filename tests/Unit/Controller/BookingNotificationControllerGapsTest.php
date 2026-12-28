@@ -31,6 +31,8 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -42,14 +44,14 @@ use OCA\Shillinq\Tests\Support\LegacyObjectArgs;
  * malformed trigger is refused with 400; a booking that cannot be found or
  * looked up denies the non-admin caller.
  *
- * @covers \OCA\Shillinq\Controller\BookingNotificationController
- * @uses   \OCA\Shillinq\Util\ObjectIdentifier
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
- * @uses \OCA\Shillinq\Util\ObjectRows
- * @uses \OCA\Shillinq\Service\BookingAccessGuard
- * @uses \OCA\Shillinq\Service\NotificationDeliveryCounts
  */
+#[CoversClass(\OCA\Shillinq\Controller\BookingNotificationController::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectRows::class)]
+#[UsesClass(\OCA\Shillinq\Service\BookingAccessGuard::class)]
+#[UsesClass(\OCA\Shillinq\Service\NotificationDeliveryCounts::class)]
 final class BookingNotificationControllerGapsTest extends TestCase {
 
 	/**

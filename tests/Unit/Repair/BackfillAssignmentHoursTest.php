@@ -25,15 +25,15 @@ namespace OCA\Shillinq\Tests\Unit\Repair;
 use OCA\Shillinq\Kernel\Contracts\AssignmentHoursInterface;
 use OCA\Shillinq\Repair\BackfillAssignmentHours;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * The step re-sums every assignment and never fails the upgrade.
- *
- * @covers \OCA\Shillinq\Repair\BackfillAssignmentHours
  */
+#[CoversClass(\OCA\Shillinq\Repair\BackfillAssignmentHours::class)]
 final class BackfillAssignmentHoursTest extends TestCase {
 
 	/**

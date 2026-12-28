@@ -30,6 +30,8 @@ use OCA\Shillinq\Lifecycle\ImportBatchGuard;
 use OCA\Shillinq\Service\Import\AuditfileParser;
 use OCA\Shillinq\Service\Import\ImportPipelineService;
 use OCA\Shillinq\Service\Import\ImportPosting;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -37,10 +39,9 @@ use RuntimeException;
 
 /**
  * The dry run's warnings, the post's balance re-check and the open item state.
- *
- * @covers \OCA\Shillinq\Service\Import\ImportPipelineService
- * @uses   \OCA\Shillinq\Service\Import\AuditfileParser
  */
+#[CoversClass(\OCA\Shillinq\Service\Import\ImportPipelineService::class)]
+#[UsesClass(\OCA\Shillinq\Service\Import\AuditfileParser::class)]
 final class ImportPipelineEdgesTest extends TestCase {
 
 	/**

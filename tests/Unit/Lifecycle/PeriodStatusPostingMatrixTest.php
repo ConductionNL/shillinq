@@ -25,6 +25,7 @@ namespace OCA\Shillinq\Tests\Unit\Lifecycle;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Lifecycle\PeriodStatusGuard;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -133,9 +134,8 @@ final class PeriodStatusPostingMatrixTest extends TestCase {
 	 * @param string              $message  The expected info line ('' for none).
 	 *
 	 * @return void
-	 *
-	 * @dataProvider matrix
 	 */
+	#[DataProvider('matrix')]
 	public function testThePostingMatrix(string $stage, array $extra, bool $allowed, string $message): void {
 		$status = ['id' => 'ps-1'];
 		if ($stage !== '') {

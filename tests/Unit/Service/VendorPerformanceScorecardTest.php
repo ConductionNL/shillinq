@@ -17,6 +17,8 @@ namespace OCA\Shillinq\Tests\Unit\Service;
 use OCA\Shillinq\Service\VendorPerformanceAggregation;
 use OCA\Shillinq\Tests\Unit\Service\Support\DuckObjectServiceAdapter;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -26,20 +28,18 @@ require_once __DIR__ . '/InMemoryObjectService.php';
 /**
  * Pins calculateMonthlyScore() before it is split into named steps.
  *
- * @covers \OCA\Shillinq\Service\VendorPerformanceAggregation
- * @uses   \OCA\Shillinq\Service\VendorScorecardRun
- * @uses   \OCA\Shillinq\Service\RecordStoreLog
- * @uses   \OCA\Shillinq\Service\RegisterBinding
- * @uses   \OCA\Shillinq\Service\SchemaRecordStore
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
- * @uses \OCA\Shillinq\Support\RegisterSlug
- * @uses \OCA\Shillinq\Util\ObjectRows
- * @uses \OCA\Shillinq\Service\ScorecardPeriod
- * @uses \OCA\Shillinq\Service\VendorPeriodFacts
  */
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Shillinq\Service\ScorecardPeriod::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Shillinq\Service\VendorPeriodFacts::class)]
+#[CoversClass(\OCA\Shillinq\Service\VendorPerformanceAggregation::class)]
+#[UsesClass(\OCA\Shillinq\Service\VendorScorecardRun::class)]
+#[UsesClass(\OCA\Shillinq\Service\RecordStoreLog::class)]
+#[UsesClass(\OCA\Shillinq\Service\RegisterBinding::class)]
+#[UsesClass(\OCA\Shillinq\Service\SchemaRecordStore::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectRows::class)]
+#[UsesClass(\OCA\Shillinq\Service\ScorecardPeriod::class)]
+#[UsesClass(\OCA\Shillinq\Service\VendorPeriodFacts::class)]
 final class VendorPerformanceScorecardTest extends TestCase {
 
 	/**

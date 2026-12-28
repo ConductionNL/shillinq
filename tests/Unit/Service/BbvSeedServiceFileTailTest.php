@@ -25,6 +25,8 @@ require_once __DIR__ . '/Support/ServiceFunctionShadow.php';
 use OCA\Shillinq\Service\BbvSeedService;
 use OCA\Shillinq\Tests\Unit\Service\Support\ServiceFunctionShadow;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -34,11 +36,11 @@ use Psr\Log\LoggerInterface;
  * is warned about, an invalid one logged as an error), and a row without its
  * dedup value is neither looked up nor saved.
  *
- * @covers \OCA\Shillinq\Service\BbvSeedService
- * @uses   \OCA\Shillinq\Support\RegisterSlug
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
+#[CoversClass(\OCA\Shillinq\Service\BbvSeedService::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
 final class BbvSeedServiceFileTailTest extends TestCase {
 
 	/**

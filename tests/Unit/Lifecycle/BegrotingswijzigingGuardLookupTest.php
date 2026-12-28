@@ -23,6 +23,7 @@ namespace OCA\Shillinq\Tests\Unit\Lifecycle;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Lifecycle\BegrotingswijzigingGuard;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\Shillinq\Support\RegisterSlug;
@@ -31,10 +32,9 @@ use PHPUnit\Framework\Attributes\UsesClass;
 /**
  * When the object does not carry its council resolution the guard reads the
  * amendment from the register; a failing read denies the transition.
- *
- * @covers \OCA\Shillinq\Lifecycle\BegrotingswijzigingGuard
- * @uses \OCA\Shillinq\Util\ObjectRows
  */
+#[CoversClass(\OCA\Shillinq\Lifecycle\BegrotingswijzigingGuard::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectRows::class)]
 #[UsesClass(RegisterSlug::class)]
 final class BegrotingswijzigingGuardLookupTest extends TestCase {
 

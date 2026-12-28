@@ -33,16 +33,16 @@ use OCA\Shillinq\Service\Import\ImportProfile\EBoekhoudenProfile;
 use OCA\Shillinq\Service\Import\ImportProfile\ExactOnlineProfile;
 use OCA\Shillinq\Service\Import\ImportProfile\MoneybirdProfile;
 use OCA\Shillinq\Service\Import\ImportProfile\SnelstartProfile;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Dialect edges of the package profiles.
- *
- * @covers \OCA\Shillinq\Service\Import\ImportProfile\EBoekhoudenProfile
- * @covers \OCA\Shillinq\Service\Import\ImportProfile\ExactOnlineProfile
- * @covers \OCA\Shillinq\Service\Import\ImportProfile\MoneybirdProfile
- * @covers \OCA\Shillinq\Service\Import\ImportProfile\SnelstartProfile
  */
+#[CoversClass(\OCA\Shillinq\Service\Import\ImportProfile\EBoekhoudenProfile::class)]
+#[CoversClass(\OCA\Shillinq\Service\Import\ImportProfile\ExactOnlineProfile::class)]
+#[CoversClass(\OCA\Shillinq\Service\Import\ImportProfile\MoneybirdProfile::class)]
+#[CoversClass(\OCA\Shillinq\Service\Import\ImportProfile\SnelstartProfile::class)]
 final class ImportProfileDialectsTest extends TestCase {
 
 	/**

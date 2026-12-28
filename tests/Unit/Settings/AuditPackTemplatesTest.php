@@ -24,15 +24,15 @@ namespace OCA\Shillinq\Tests\Unit\Settings;
 
 use OCA\Shillinq\Service\CouncilExportService;
 use OCA\Shillinq\Service\TransactionSampleService;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The three rekenkamer audit-pack documents (NIVRA-bestand, steekproef,
  * ledenraadpleging) resolve to entries in docudesk-templates.json, and the
  * entries name the data the endpoints behind them return (REQ-REK-004).
- *
- * @coversNothing
  */
+#[CoversNothing]
 final class AuditPackTemplatesTest extends TestCase {
 
 	private const REGISTRY = __DIR__.'/../../../lib/Settings/docudesk-templates.json';

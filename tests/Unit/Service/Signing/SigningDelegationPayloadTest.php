@@ -88,6 +88,7 @@ use OCA\Shillinq\Service\ApprovalActivityEmitter;
 use OCA\Shillinq\Service\RegisterLocation;
 use OCA\Shillinq\Service\Signing\SigningDelegationService;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -223,9 +224,8 @@ final class SigningDelegationPayloadTest extends TestCase {
 	 * @param string $sent  The level filinq receives.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider levels
 	 */
+	#[DataProvider('levels')]
 	public function testSignatureLevelsReachFilinqAsItsCodes(string $given, string $sent): void {
 		$this->answerWith('req-level');
 		$this->svc->requestSignature(['id' => 'lvl'], ['subjectSchema' => 'Doc', 'documentClass' => 'doc', 'documentReference' => '/d.pdf', 'signatureLevel' => $given]);

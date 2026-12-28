@@ -31,17 +31,18 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * A document the caller may read is returned as-is with 200; an absent one is a 404.
- *
- * @covers \OCA\Shillinq\Controller\WbsoDocumentApiController
- * @uses   \OCA\Shillinq\Controller\WbsoActionGuard
- * @uses   \OCA\Shillinq\Controller\WbsoCallerCheck
- * @uses   \OCA\Shillinq\Controller\WbsoAdministrationScope
  */
+#[CoversClass(\OCA\Shillinq\Controller\WbsoDocumentApiController::class)]
+#[UsesClass(\OCA\Shillinq\Controller\WbsoActionGuard::class)]
+#[UsesClass(\OCA\Shillinq\Controller\WbsoCallerCheck::class)]
+#[UsesClass(\OCA\Shillinq\Controller\WbsoAdministrationScope::class)]
 final class WbsoDocumentApiControllerCoverageTailTest extends TestCase {
 
 	/**

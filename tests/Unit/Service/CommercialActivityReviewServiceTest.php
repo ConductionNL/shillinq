@@ -23,15 +23,16 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Service;
 
 use OCA\Shillinq\Service\CommercialActivityReviewService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests the annual review-task detector (REQ-WMO-001 §c).
  *
- * @covers \OCA\Shillinq\Service\CommercialActivityReviewService
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
+#[CoversClass(\OCA\Shillinq\Service\CommercialActivityReviewService::class)]
 final class CommercialActivityReviewServiceTest extends TestCase {
 
 	/**

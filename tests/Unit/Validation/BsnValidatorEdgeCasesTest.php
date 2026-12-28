@@ -23,13 +23,13 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Validation;
 
 use OCA\Shillinq\Validation\BsnValidator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Whitespace handling, the zero-sum rule, the -1 weight and mask lengths.
- *
- * @covers \OCA\Shillinq\Validation\BsnValidator
  */
+#[CoversClass(\OCA\Shillinq\Validation\BsnValidator::class)]
 final class BsnValidatorEdgeCasesTest extends TestCase {
 
 	/**

@@ -38,6 +38,8 @@ use OCA\Shillinq\Tests\Unit\Service\Support\ServiceFunctionShadow;
 use OCP\IAppConfig;
 use OCP\IConfig;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -48,18 +50,18 @@ use RuntimeException;
 /**
  * Each guard answers its documented fallback when the function it guards fails.
  *
- * @covers \OCA\Shillinq\Service\VATReturnService
- * @covers \OCA\Shillinq\Service\IcsService
- * @covers \OCA\Shillinq\Service\ComplianceExportService
- * @covers \OCA\Shillinq\Service\BudgetGridCalculator
- * @covers \OCA\Shillinq\Service\InnovatieboxSbrExportService
- * @covers \OCA\Shillinq\Service\KorThresholdCalculator
- * @covers \OCA\Shillinq\Service\FinancialDashboardService
- * @uses   \OCA\Shillinq\Service\Booking\TimezoneResolver
- * @uses   \OCA\Shillinq\Service\FinancialSeriesCalculator
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
+#[CoversClass(\OCA\Shillinq\Service\VATReturnService::class)]
+#[CoversClass(\OCA\Shillinq\Service\IcsService::class)]
+#[CoversClass(\OCA\Shillinq\Service\ComplianceExportService::class)]
+#[CoversClass(\OCA\Shillinq\Service\BudgetGridCalculator::class)]
+#[CoversClass(\OCA\Shillinq\Service\InnovatieboxSbrExportService::class)]
+#[CoversClass(\OCA\Shillinq\Service\KorThresholdCalculator::class)]
+#[CoversClass(\OCA\Shillinq\Service\FinancialDashboardService::class)]
+#[UsesClass(\OCA\Shillinq\Service\Booking\TimezoneResolver::class)]
+#[UsesClass(\OCA\Shillinq\Service\FinancialSeriesCalculator::class)]
 final class ServiceFunctionFaultTailTest extends TestCase {
 
 	/**

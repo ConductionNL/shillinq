@@ -22,16 +22,6 @@
  *
  * @spec openspec/changes/archive/2026-12-26-receivables-payment-links/tasks.md#task-3.1
  *
- * @covers \OCA\Shillinq\Service\Payment\PortalPaymentSessionService
- * @uses   \OCA\Shillinq\Service\Payment\PayLinkService
- * @uses   \OCA\Shillinq\Service\Payment\PaymentLinkCreator
- * @uses   \OCA\Shillinq\Service\Payment\PaymentSessionRequest
- * @uses   \OCA\Shillinq\Service\Payment\PaymentSessionResult
- * @uses   \OCA\Shillinq\Service\Payment\PaymentTargetLookup
- * @uses   \OCA\Shillinq\Service\Payment\PortalPaymentTarget
- * @uses   \OCA\Shillinq\Kernel\Model\PortalPaymentSessionResult
- * @uses   \OCA\Shillinq\Portal\PortalSubjectResolver
- * @uses   \OCA\Shillinq\Util\ObjectIdentifier
  */
 
 declare(strict_types=1);
@@ -49,6 +39,8 @@ use OCP\IAppConfig;
 use OCP\IConfig;
 use OCP\IURLGenerator;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -59,6 +51,16 @@ use Psr\Log\LoggerInterface;
  *
  * @SuppressWarnings(PHPMD.CamelCaseParameterName) -- _rbac/_multitenancy mirror OR's API.
  */
+#[CoversClass(\OCA\Shillinq\Service\Payment\PortalPaymentSessionService::class)]
+#[UsesClass(\OCA\Shillinq\Service\Payment\PayLinkService::class)]
+#[UsesClass(\OCA\Shillinq\Service\Payment\PaymentLinkCreator::class)]
+#[UsesClass(\OCA\Shillinq\Service\Payment\PaymentSessionRequest::class)]
+#[UsesClass(\OCA\Shillinq\Service\Payment\PaymentSessionResult::class)]
+#[UsesClass(\OCA\Shillinq\Service\Payment\PaymentTargetLookup::class)]
+#[UsesClass(\OCA\Shillinq\Service\Payment\PortalPaymentTarget::class)]
+#[UsesClass(\OCA\Shillinq\Kernel\Model\PortalPaymentSessionResult::class)]
+#[UsesClass(\OCA\Shillinq\Portal\PortalSubjectResolver::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
 final class PayLinkObjectServiceStub {
 
 	/**

@@ -21,16 +21,16 @@ use OCA\Shillinq\Service\ProgrammabegrotingExporter;
 use OCA\Shillinq\Service\ProgrammabegrotingService;
 use OCA\Shillinq\Service\SluitendCalculator;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Shillinq\Service\ProgrammabegrotingService
- * @uses   \OCA\Shillinq\Service\SluitendCalculator
- * @uses   \OCA\Shillinq\Service\ProgrammabegrotingExporter
- * @uses \OCA\Shillinq\Support\RegisterSlug
- * @uses \OCA\Shillinq\Util\ObjectRows
- * @uses   \OCA\Shillinq\Support\Cents
- */
+#[CoversClass(\OCA\Shillinq\Service\ProgrammabegrotingService::class)]
+#[UsesClass(\OCA\Shillinq\Service\SluitendCalculator::class)]
+#[UsesClass(\OCA\Shillinq\Service\ProgrammabegrotingExporter::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectRows::class)]
+#[UsesClass(\OCA\Shillinq\Support\Cents::class)]
 class ProgrammabegrotingServiceTest extends TestCase {
 
 	/**

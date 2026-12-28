@@ -26,6 +26,7 @@ namespace OCA\Shillinq\Tests\Unit\Guard;
 use OCA\Shillinq\Guard\CashflowRecurringGuard;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -453,9 +454,8 @@ final class CashflowRecurringGuardTest extends TestCase {
 	 * @param array<string,string> $context   The expected log context.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider denialProvider
 	 */
+	#[DataProvider('denialProvider')]
 	public function testDenialLogsItsReason(array $recurring, string $message, array $context): void {
 		$this->logger->expects(self::once())->method('info')->with($message, $context);
 		$guard = $this->buildGuard(

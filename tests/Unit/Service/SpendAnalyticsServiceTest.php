@@ -31,6 +31,8 @@ use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
 use OCA\Shillinq\Service\Migration\GlLineAdministrationBackfillMigrator;
 use OCA\Shillinq\Service\SpendAnalyticsService;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -135,11 +137,9 @@ final class InMemoryAggregationRunner {
 	}//end matches()
 }//end class
 
-/**
- * @covers \OCA\Shillinq\Service\SpendAnalyticsService
- * @uses   \OCA\Shillinq\Service\SpendAggregation
- * @uses \OCA\Shillinq\Support\RegisterSlug
- */
+#[CoversClass(\OCA\Shillinq\Service\SpendAnalyticsService::class)]
+#[UsesClass(\OCA\Shillinq\Service\SpendAggregation::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
 final class SpendAnalyticsServiceTest extends TestCase {
 	/**
 	 * Build the service around the in-memory runner.

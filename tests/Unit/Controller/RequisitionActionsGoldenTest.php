@@ -28,6 +28,7 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -133,9 +134,8 @@ final class RequisitionActionsGoldenTest extends TestCase {
 	 * @param string $notFound The 404 message.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider actions
 	 */
+	#[DataProvider('actions')]
 	public function testRefusals(string $method, bool $hasId, string $notFound): void {
 		$this->requisitions->expects(self::never())->method(self::anything());
 		$this->conversion->expects(self::never())->method(self::anything());
@@ -160,9 +160,8 @@ final class RequisitionActionsGoldenTest extends TestCase {
 	 * @param string $error The failure error.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider actions
 	 */
+	#[DataProvider('actions')]
 	public function testFailures(string $method, bool $hasId, string $notFound, string $log, string $error): void {
 		$this->requisitions->method(self::anything())->willThrowException(new \Error('db'));
 		$this->conversion->method(self::anything())->willThrowException(new \Error('db'));

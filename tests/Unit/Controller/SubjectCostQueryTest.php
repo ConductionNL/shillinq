@@ -24,13 +24,13 @@ namespace OCA\Shillinq\Tests\Unit\Controller;
 
 use OCA\Shillinq\Controller\SubjectCostQuery;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The subject-cost query reads its parameters trimmed and judges them.
- *
- * @covers \OCA\Shillinq\Controller\SubjectCostQuery
  */
+#[CoversClass(\OCA\Shillinq\Controller\SubjectCostQuery::class)]
 final class SubjectCostQueryTest extends TestCase {
 
 	/**

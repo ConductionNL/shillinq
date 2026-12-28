@@ -32,6 +32,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Shillinq\BackgroundJob\HorizonRollingJob;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -41,11 +43,10 @@ use RuntimeException;
 
 /**
  * The run rolls every active horizon not yet on this Monday, page by page.
- *
- * @covers \OCA\Shillinq\BackgroundJob\HorizonRollingJob
- * @uses   \OCA\Shillinq\BackgroundJob\Support\RunsJobAsSystem
- * @uses \OCA\Shillinq\Support\RegisterSlug
  */
+#[CoversClass(\OCA\Shillinq\BackgroundJob\HorizonRollingJob::class)]
+#[UsesClass(\OCA\Shillinq\BackgroundJob\Support\RunsJobAsSystem::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
 final class HorizonRollingJobRunTest extends TestCase {
 
 	/**

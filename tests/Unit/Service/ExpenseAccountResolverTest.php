@@ -25,16 +25,17 @@ namespace OCA\Shillinq\Tests\Unit\Service;
 use OCA\Shillinq\Service\ExpenseAccountResolver;
 use OCA\Shillinq\Service\RegisterLocation;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Each branch of REQ-ECM-003: the confirmed account, the category's account,
  * the administration's mileage, per diem and payable accounts, and null with
  * a reason that names the line.
- *
- * @covers \OCA\Shillinq\Service\ExpenseAccountResolver
- * @uses   \OCA\Shillinq\Util\ObjectIdentifier
  */
+#[CoversClass(\OCA\Shillinq\Service\ExpenseAccountResolver::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
 class ExpenseAccountResolverTest extends TestCase {
 	/**
 	 * The resolver under test.

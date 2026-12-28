@@ -26,18 +26,20 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\PaymentRun;
 
 use OCA\Shillinq\PaymentRun\Generator\SepaPain001Generator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use SimpleXMLElement;
 
 /**
  * Fallbacks of the pain.001 generator.
  *
- * @covers \OCA\Shillinq\PaymentRun\Generator\SepaPain001Generator
- * @uses   \OCA\Shillinq\PaymentRun\Generator\Pain001Document
- * @uses   \OCA\Shillinq\PaymentRun\RenderedFile
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
+#[CoversClass(\OCA\Shillinq\PaymentRun\Generator\SepaPain001Generator::class)]
+#[UsesClass(\OCA\Shillinq\PaymentRun\Generator\Pain001Document::class)]
+#[UsesClass(\OCA\Shillinq\PaymentRun\RenderedFile::class)]
 final class SepaPain001GeneratorFallbacksTest extends TestCase {
 
 	/**

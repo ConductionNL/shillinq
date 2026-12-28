@@ -32,6 +32,8 @@ use OCA\Shillinq\Service\External\Integriq\IntegriqPaymentAdapter;
 use OCA\Shillinq\Service\SettingsService;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -39,10 +41,9 @@ use RuntimeException;
 
 /**
  * Verifies how the adapter sends integriq's payment command and reads its answer.
- *
- * @covers \OCA\Shillinq\Service\External\Integriq\IntegriqPaymentAdapter
- * @uses   \OCA\Shillinq\Service\External\Mollie\MolliePaymentResult
  */
+#[CoversClass(\OCA\Shillinq\Service\External\Integriq\IntegriqPaymentAdapter::class)]
+#[UsesClass(\OCA\Shillinq\Service\External\Mollie\MolliePaymentResult::class)]
 final class IntegriqPaymentAdapterTest extends TestCase {
 
 	/**

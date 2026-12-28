@@ -24,6 +24,7 @@ namespace OCA\Shillinq\Tests\Unit\Guard;
 
 use OCA\Shillinq\Guard\AssetEligibilityCheck;
 use OCA\Shillinq\Guard\InvesteringsaftrekEligibilityGuard;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -68,9 +69,8 @@ final class InvesteringsaftrekEligibilityGoldenTest extends TestCase {
 	 * @param array<string, string>                    $rationale Expected rationale.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider assets
 	 */
+	#[DataProvider('assets')]
 	public function testClassification(array $facts, array $flags, array $rationale): void {
 		$context = [];
 		$result = $this->classified(facts: $facts, context: $context);

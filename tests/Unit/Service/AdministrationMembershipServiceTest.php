@@ -28,6 +28,7 @@ use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Service\AdministrationMembershipService;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
@@ -35,9 +36,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * Membership rows are written with a valid role, once per user and administration.
  *
  * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-12
- *
- * @covers \OCA\Shillinq\Service\AdministrationMembershipService
  */
+#[CoversClass(\OCA\Shillinq\Service\AdministrationMembershipService::class)]
 final class AdministrationMembershipServiceTest extends TestCase {
 
 	/**

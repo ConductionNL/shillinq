@@ -21,6 +21,7 @@ use OCA\Shillinq\Controller\OpenApiController;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Http\Response;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use OCP\AppFramework\Http\Attribute\PublicPage;
 use ReflectionMethod;
@@ -28,9 +29,8 @@ use ReflectionProperty;
 
 /**
  * Pins what GET /api/openapi.json serves.
- *
- * @covers \OCA\Shillinq\Controller\OpenApiController
  */
+#[CoversClass(\OCA\Shillinq\Controller\OpenApiController::class)]
 class OpenApiControllerTest extends TestCase {
 
 	/**

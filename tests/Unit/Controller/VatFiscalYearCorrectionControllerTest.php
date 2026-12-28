@@ -30,6 +30,8 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -38,11 +40,11 @@ use RuntimeException;
 /**
  * Check fiscal year: who may run it, and what it answers.
  *
- * @covers \OCA\Shillinq\Controller\VatFiscalYearCorrectionController
- * @uses   \OCA\Shillinq\Service\VatSuppletieRefusedException
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
+#[CoversClass(\OCA\Shillinq\Controller\VatFiscalYearCorrectionController::class)]
+#[UsesClass(\OCA\Shillinq\Service\VatSuppletieRefusedException::class)]
 final class VatFiscalYearCorrectionControllerTest extends TestCase {
 
 	/**

@@ -23,6 +23,9 @@ use OCA\Shillinq\Service\RegisterLocation;
 use OCA\Shillinq\Tests\Unit\Service\Bank\LifecycleFaithfulTransitionEngine;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
 use OCA\Shillinq\Tests\Unit\Service\Support\RegisterSchema;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 
@@ -31,20 +34,19 @@ use Psr\Container\ContainerInterface;
  * the books through the real calculator, over the real CommercialActivity
  * `calculate` transition, and stored as an IntegralCostPrice that validates
  * against the merged register schema.
- *
- * @covers \OCA\Shillinq\Service\PublicSector\ActivityCostPriceCalculation
- * @covers \OCA\Shillinq\Lifecycle\Action\CalculateIntegralCostPriceAction
- * @covers \OCA\Shillinq\Service\PublicSector\PublicSectorRecords
- * @uses   \OCA\Shillinq\Service\IntegralCostPriceCalculator
- * @uses   \OCA\Shillinq\Service\ComposedCostCents
- * @uses   \OCA\Shillinq\Service\UnitCostPricing
- * @uses   \OCA\Shillinq\Service\PublicSector\TaskFieldRealisation
- * @uses   \OCA\Shillinq\Service\LedgerActuals
- * @uses   \OCA\Shillinq\Service\Lifecycle\ObjectTransitionRunner
- * @uses   \OCA\Shillinq\Util\ObjectIdentifier
- * @uses   \OCA\Shillinq\Service\SettingsService
- * @uses   \OCA\Shillinq\Support\Cents
  */
+#[CoversClass(\OCA\Shillinq\Service\PublicSector\ActivityCostPriceCalculation::class)]
+#[CoversClass(\OCA\Shillinq\Lifecycle\Action\CalculateIntegralCostPriceAction::class)]
+#[CoversClass(\OCA\Shillinq\Service\PublicSector\PublicSectorRecords::class)]
+#[UsesClass(\OCA\Shillinq\Service\IntegralCostPriceCalculator::class)]
+#[UsesClass(\OCA\Shillinq\Service\ComposedCostCents::class)]
+#[UsesClass(\OCA\Shillinq\Service\UnitCostPricing::class)]
+#[UsesClass(\OCA\Shillinq\Service\PublicSector\TaskFieldRealisation::class)]
+#[UsesClass(\OCA\Shillinq\Service\LedgerActuals::class)]
+#[UsesClass(\OCA\Shillinq\Service\Lifecycle\ObjectTransitionRunner::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
+#[UsesClass(\OCA\Shillinq\Service\SettingsService::class)]
+#[UsesClass(\OCA\Shillinq\Support\Cents::class)]
 final class ActivityCostPriceCalculationTest extends TestCase {
 
 	private const ACTIVITY = '88888888-0001-4000-8000-000000000001';
@@ -295,11 +297,11 @@ final class ActivityCostPriceCalculationTest extends TestCase {
 	/**
 	 * An activity without a year, a cost centre or a cost object is refused.
 	 *
-	 * @dataProvider incompleteActivities
 	 *
 	 * @param array<string,mixed> $changes The activity fields changed.
 	 * @param string              $message The refusal.
 	 */
+	#[DataProvider('incompleteActivities')]
 	public function testAnIncompleteActivityIsRefused(array $changes, string $message): void {
 		$this->seed();
 		$activity = array_merge($this->activity(), ['costPriceYear' => 2026], $changes);

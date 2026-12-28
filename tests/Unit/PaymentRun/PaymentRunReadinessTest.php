@@ -23,15 +23,16 @@ namespace OCA\Shillinq\Tests\Unit\PaymentRun;
 use OCA\Shillinq\PaymentRun\PaymentBlockChecker;
 use OCA\Shillinq\PaymentRun\PaymentRunApprovalLock;
 use OCA\Shillinq\PaymentRun\PaymentRunReadiness;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * Why money may not leave for a run, step by step.
- *
- * @covers \OCA\Shillinq\PaymentRun\PaymentRunReadiness
- * @uses   \OCA\Shillinq\PaymentRun\PaymentRunApprovalLock
  */
+#[CoversClass(\OCA\Shillinq\PaymentRun\PaymentRunReadiness::class)]
+#[UsesClass(\OCA\Shillinq\PaymentRun\PaymentRunApprovalLock::class)]
 final class PaymentRunReadinessTest extends TestCase {
 
 	/**

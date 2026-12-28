@@ -34,6 +34,9 @@ use OCA\Shillinq\Controller\PaymentWebhookReceiver;
 use OCA\Shillinq\Controller\SupplierInvoiceImportController;
 use OCA\Shillinq\Tests\Unit\Repair\Support\FunctionShadow;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -46,19 +49,19 @@ use ZipArchive;
  * body is '', and a missing ZIP extension, temp file or archive is refused
  * (removing the temp file it made).
  *
- * @covers \OCA\Shillinq\Controller\AccountantPortalController
- * @covers \OCA\Shillinq\Controller\AdministrationExportController
- * @covers \OCA\Shillinq\Controller\BankStatementImportController
- * @covers \OCA\Shillinq\Controller\BillingIntakeController
- * @covers \OCA\Shillinq\Controller\ExtractionRequestController
- * @covers \OCA\Shillinq\Controller\InvoiceApiController
- * @covers \OCA\Shillinq\Controller\PaymentRunController
- * @covers \OCA\Shillinq\Controller\PaymentWebhookReceiver
- * @covers \OCA\Shillinq\Controller\SupplierInvoiceImportController
- * @uses   \OCA\Shillinq\Controller\StatementBodyReader
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
+#[CoversClass(\OCA\Shillinq\Controller\AccountantPortalController::class)]
+#[CoversClass(\OCA\Shillinq\Controller\AdministrationExportController::class)]
+#[CoversClass(\OCA\Shillinq\Controller\BankStatementImportController::class)]
+#[CoversClass(\OCA\Shillinq\Controller\BillingIntakeController::class)]
+#[CoversClass(\OCA\Shillinq\Controller\ExtractionRequestController::class)]
+#[CoversClass(\OCA\Shillinq\Controller\InvoiceApiController::class)]
+#[CoversClass(\OCA\Shillinq\Controller\PaymentRunController::class)]
+#[CoversClass(\OCA\Shillinq\Controller\PaymentWebhookReceiver::class)]
+#[CoversClass(\OCA\Shillinq\Controller\SupplierInvoiceImportController::class)]
+#[UsesClass(\OCA\Shillinq\Controller\StatementBodyReader::class)]
 final class ControllerBodyAndZipFaultTest extends TestCase {
 
 	/**
@@ -133,10 +136,10 @@ final class ControllerBodyAndZipFaultTest extends TestCase {
 	 *
 	 * @param class-string $class The controller class.
 	 *
-	 * @dataProvider bodyControllers
 	 *
 	 * @return void
 	 */
+	#[DataProvider('bodyControllers')]
 	public function testAJsonBodyIsDecoded(string $class): void {
 		FunctionShadow::set('file_get_contents', static fn (string $path): string => $path === 'php://input' ? '{"amount":12,"lines":[1]}' : '');
 		$request = $this->createMock(IRequest::class);
@@ -152,10 +155,10 @@ final class ControllerBodyAndZipFaultTest extends TestCase {
 	 *
 	 * @param class-string $class The controller class.
 	 *
-	 * @dataProvider bodyControllers
 	 *
 	 * @return void
 	 */
+	#[DataProvider('bodyControllers')]
 	public function testNonArrayParamsGiveAnEmptyBody(string $class): void {
 		$sentinel = ['__not_an_array' => true];
 		FunctionShadow::set('file_get_contents', static fn (string $path): string => '"just text"');
@@ -288,10 +291,10 @@ final class ControllerBodyAndZipFaultTest extends TestCase {
 	 * @param string $class    The controller class.
 	 * @param string $tempFile The temp-file helper.
 	 *
-	 * @dataProvider zipHelpers
 	 *
 	 * @return void
 	 */
+	#[DataProvider('zipHelpers')]
 	public function testAMissingZipExtensionIsRefused(string $class, string $tempFile): void {
 		$probed = [];
 		FunctionShadow::set(
@@ -322,10 +325,10 @@ final class ControllerBodyAndZipFaultTest extends TestCase {
 	 * @param string $open     The open helper (unused).
 	 * @param string $message  The refusal.
 	 *
-	 * @dataProvider zipHelpers
 	 *
 	 * @return void
 	 */
+	#[DataProvider('zipHelpers')]
 	public function testAnUnallocatableTempFileIsRefused(string $class, string $tempFile, string $open, string $message): void {
 		FunctionShadow::set('tempnam', static fn (string $dir, string $prefix): false => false);
 
@@ -345,10 +348,10 @@ final class ControllerBodyAndZipFaultTest extends TestCase {
 	 * @param string $tempMsg  The temp-file refusal (unused).
 	 * @param string $message  The refusal.
 	 *
-	 * @dataProvider zipHelpers
 	 *
 	 * @return void
 	 */
+	#[DataProvider('zipHelpers')]
 	public function testAnUnopenableArchiveIsRefusedAndRemoved(
 		string $class,
 		string $tempFile,
