@@ -92,13 +92,9 @@ class GLReversalGuard {
 		}
 
 		try {
-			$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
-			$found = $objectService
-				->setRegister($this->register())
-				->setSchema('GLTransaction')
-				->findAll(['filters' => ['id' => $glTransactionId], 'limit' => 1]);
+			$found = $this->lookup(filters: ['id' => $glTransactionId]);
 
-			if (is_array($found) === false || $found === []) {
+			if ($found === []) {
 				$this->logger->info(
 					'GLReversalGuard: linked GLTransaction not found — denying void',
 					['glTransactionId' => $glTransactionId]
@@ -139,13 +135,7 @@ class GLReversalGuard {
 		}
 
 		try {
-			$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
-			$found = $objectService
-				->setRegister($this->register())
-				->setSchema('GLTransaction')
-				->findAll(['filters' => ['reversesTransactionId' => $transactionId], 'limit' => 1]);
-
-			return is_array($found) === true && $found !== [];
+			return $this->lookup(filters: ['reversesTransactionId' => $transactionId]) !== [];
 		} catch (\Throwable $e) {
 			$this->logger->error(
 				'GLReversalGuard: hasCompensatingPosting check failed — denying reverse (fail-closed)',
@@ -155,6 +145,27 @@ class GLReversalGuard {
 		}//end try
 
 	}//end hasCompensatingPosting()
+
+	/**
+	 * The first GLTransaction rows matching the filters; an unreadable answer counts as none.
+	 *
+	 * @param array<string, string> $filters The filters of the lookup.
+	 *
+	 * @return array<int|string, mixed> The rows found, empty when none.
+	 */
+	private function lookup(array $filters): array {
+		$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
+		$found         = $objectService
+			->setRegister($this->register())
+			->setSchema('GLTransaction')
+			->findAll(['filters' => $filters, 'limit' => 1]);
+
+		if (is_array($found) === false) {
+			return [];
+		}
+
+		return $found;
+	}//end lookup()
 
 	/**
 	 * Resolve the configured OpenRegister register slug, defaulting to 'shillinq'.
