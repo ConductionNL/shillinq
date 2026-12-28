@@ -1044,15 +1044,9 @@ class GRIRClearingService implements GRIRClearingServiceInterface {
 		array $lines,
 	): array {
 		$debitCents = $this->assertBalanced(lines: $lines);
-		$lookup = new PostedTransactionLookup(
-			objectService: $this->objectService,
-			appConfig: $this->appConfig,
-			logger: $this->logger,
-			source: 'GRIRClearingService'
-		);
-		$existing = $lookup->existing(administrationId: $administrationId, transactionNumber: (string)($transaction['transactionNumber'] ?? ''));
-		if ($existing !== null) {
-			return $lookup->alreadyPosted(transaction: $existing);
+		$posted = $this->alreadyPosted(administrationId: $administrationId, transaction: $transaction);
+		if ($posted !== null) {
+			return $posted;
 		}
 
 		try {
@@ -1064,17 +1058,54 @@ class GRIRClearingService implements GRIRClearingServiceInterface {
 			// Re-raise balance failure as-is.
 			throw $e;
 		} catch (\Throwable $e) {
-			$this->logger->error(
-				'GRIRClearingService: failed to persist GL posting',
-				[
-					'transactionNumber' => ($transaction['transactionNumber'] ?? null),
-					'exception' => $e->getMessage(),
-				]
-			);
-			throw new RuntimeException('Failed to persist GR/IR posting');
+			throw $this->persistFailure(transaction: $transaction, error: $e);
 		}//end try
 
 	}//end postBalancedTransaction()
+
+	/**
+	 * The already-posted result when the transaction number is on the ledger, else null.
+	 *
+	 * @param string              $administrationId Tenant scope.
+	 * @param array<string,mixed> $transaction      Header data.
+	 *
+	 * @return array<string,mixed>|null The already-posted result, or null to post.
+	 *
+	 * @spec openspec/changes/inventory-single-posting-path/tasks.md#task-2
+	 */
+	private function alreadyPosted(string $administrationId, array $transaction): ?array {
+		$lookup = new PostedTransactionLookup(
+			objectService: $this->objectService,
+			appConfig: $this->appConfig,
+			logger: $this->logger,
+			source: 'GRIRClearingService'
+		);
+		$existing = $lookup->existing(administrationId: $administrationId, transactionNumber: (string)($transaction['transactionNumber'] ?? ''));
+		if ($existing === null) {
+			return null;
+		}
+
+		return $lookup->alreadyPosted(transaction: $existing);
+	}//end alreadyPosted()
+
+	/**
+	 * Log a failed GL write and give the error the caller throws.
+	 *
+	 * @param array<string,mixed> $transaction Header data.
+	 * @param \Throwable          $error       What the store raised.
+	 *
+	 * @return RuntimeException The error to throw.
+	 */
+	private function persistFailure(array $transaction, \Throwable $error): RuntimeException {
+		$this->logger->error(
+			'GRIRClearingService: failed to persist GL posting',
+			[
+				'transactionNumber' => ($transaction['transactionNumber'] ?? null),
+				'exception' => $error->getMessage(),
+			]
+		);
+		return new RuntimeException('Failed to persist GR/IR posting');
+	}//end persistFailure()
 
 	/**
 	 * Assert the double-entry balance invariant over the lines and return the debit total.

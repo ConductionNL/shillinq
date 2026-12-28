@@ -78,12 +78,7 @@ final class PostedTransactionLookup {
 			return null;
 		}
 
-		$store = new SchemaRecordStore(
-			binding: new RegisterBinding(objectService: $this->objectService, appConfig: $this->appConfig),
-			log: new RecordStoreLog(logger: $this->logger, source: $this->source)
-		);
-
-		return $store->findOne(
+		return $this->store()->findOne(
 			schema: self::SCHEMA,
 			filters: [
 				'administrationId' => $administrationId,
@@ -91,6 +86,18 @@ final class PostedTransactionLookup {
 			]
 		);
 	}//end existing()
+
+	/**
+	 * The record store on the app's register, logging as the asking service.
+	 *
+	 * @return SchemaRecordStore The record store.
+	 */
+	private function store(): SchemaRecordStore {
+		return new SchemaRecordStore(
+			binding: new RegisterBinding(objectService: $this->objectService, appConfig: $this->appConfig),
+			log: new RecordStoreLog(logger: $this->logger, source: $this->source)
+		);
+	}//end store()
 
 	/**
 	 * The not-posted result for a movement that is already on the ledger.

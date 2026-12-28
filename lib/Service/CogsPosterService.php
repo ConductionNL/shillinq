@@ -124,10 +124,25 @@ class CogsPosterService implements CogsPosterServiceInterface {
 			return $this->markUnconfigured(run: $run);
 		}
 
+		return $this->postOnce(run: $run);
+
+	}//end postCogs()
+
+	/**
+	 * Post the run unless its transaction number is already on the ledger;
+	 * a failing write marks the valuation pending.
+	 *
+	 * @param CogsPostingRun $run The posting run.
+	 *
+	 * @return array<string,mixed> Result envelope.
+	 *
+	 * @spec openspec/changes/inventory-single-posting-path/tasks.md#task-2
+	 */
+	private function postOnce(CogsPostingRun $run): array {
 		$lookup = $this->postedTransactions();
 		$existing = $lookup->existing(
-			administrationId: (string)($move['administrationId'] ?? ''),
-			transactionNumber: $this->transactionNumber(move: $move)
+			administrationId: (string)($run->move['administrationId'] ?? ''),
+			transactionNumber: $this->transactionNumber(move: $run->move)
 		);
 		if ($existing !== null) {
 			return $lookup->alreadyPosted(transaction: $existing);
@@ -138,8 +153,7 @@ class CogsPosterService implements CogsPosterServiceInterface {
 		} catch (\Throwable $e) {
 			return $this->markFailed(run: $run, error: $e);
 		}//end try
-
-	}//end postCogs()
+	}//end postOnce()
 
 	/**
 	 * The lookup of a sale dispatch already on the ledger.
