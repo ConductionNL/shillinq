@@ -33,6 +33,8 @@ use OCA\Shillinq\Util\ObjectRows;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
+use Psr\Container\ContainerInterface;
+use Psr\Container\NotFoundExceptionInterface;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -81,9 +83,25 @@ final class LeaseExemptionSupersedeListenerTest extends TestCase {
 			classifier: new LeaseExemptionClassifier(),
 			objectService: $objects,
 			appConfig: $config,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			container: $this->containerWithoutDeferral()
 		);
 	}//end listener()
+
+	/**
+	 * A container that cannot build the deferral service, so the stamp runs inline.
+	 *
+	 * @return ContainerInterface
+	 */
+	private function containerWithoutDeferral(): ContainerInterface {
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container->method('get')->willThrowException(
+			new class ('no deferral') extends \RuntimeException implements NotFoundExceptionInterface {
+			}
+		);
+
+		return $container;
+	}//end containerWithoutDeferral()
 
 	/**
 	 * The created event of a policy with an id.
@@ -132,4 +150,32 @@ final class LeaseExemptionSupersedeListenerTest extends TestCase {
 
 		self::assertSame(expected: [], actual: $this->saved);
 	}//end testNothingIsSavedWithoutAnUnlinkedEarlierPolicy()
+
+	/**
+	 * A deferred entry stamps the earlier policy exactly as the inline path does.
+	 *
+	 * @return void
+	 */
+	public function testADeferredEntryMarksTheEarlierPolicySuperseded(): void {
+		$old = ['id' => 'lpe-old', 'policyEffectiveDate' => '2024-01-01', 'lowValueThreshold' => 5000, 'administrationId' => 'adm-1'];
+		$new = ['id' => 'lpe-new', 'policyEffectiveDate' => '2024-07-01', 'lowValueThreshold' => 7000, 'administrationId' => 'adm-1'];
+
+		$this->listener(policies: [$old, $new])->runDeferredStamp(entry: ['policy' => $new]);
+
+		self::assertCount(expectedCount: 1, haystack: $this->saved);
+		self::assertSame(expected: 'lpe-new', actual: $this->saved[0]['supersededBy']);
+	}//end testADeferredEntryMarksTheEarlierPolicySuperseded()
+
+	/**
+	 * An entry without a policy id or administration saves nothing.
+	 *
+	 * @return void
+	 */
+	public function testAnIncompleteDeferredEntrySavesNothing(): void {
+		$listener = $this->listener(policies: [['id' => 'lpe-old', 'administrationId' => 'adm-1']]);
+		$listener->runDeferredStamp(entry: []);
+		$listener->runDeferredStamp(entry: ['policy' => ['id' => 'lpe-new']]);
+
+		self::assertSame(expected: [], actual: $this->saved);
+	}//end testAnIncompleteDeferredEntrySavesNothing()
 }//end class

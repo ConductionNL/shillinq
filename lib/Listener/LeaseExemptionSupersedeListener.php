@@ -31,6 +31,8 @@ namespace OCA\Shillinq\Listener;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
+use OCA\OpenRegister\Service\Deferral\ListenerDeferralService;
+use OCA\Shillinq\BackgroundJob\LeaseExemptionSupersedeJob;
 use OCA\Shillinq\Kernel\Contracts\ListenerSchemaResolverInterface;
 use OCA\Shillinq\Service\LeaseExemptionClassifier;
 use OCA\Shillinq\Support\RegisterSlug;
@@ -38,6 +40,7 @@ use OCA\Shillinq\Util\ObjectRows;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IAppConfig;
+use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -58,6 +61,13 @@ class LeaseExemptionSupersedeListener implements IEventListener {
 	private const SCHEMA_SLUG = 'LeasePortfolioExemption';
 
 	/**
+	 * The key that dedupes a deferred stamp per new policy.
+	 *
+	 * @var string
+	 */
+	public const HANDLER_KEY = 'lease-exemption-supersede';
+
+	/**
 	 * Construct the listener with DI dependencies.
 	 *
 	 * @param ListenerSchemaResolverInterface $schemaResolver Matches the entity's schema.
@@ -65,6 +75,7 @@ class LeaseExemptionSupersedeListener implements IEventListener {
 	 * @param ObjectServiceInterface          $objectService  Reads and saves the policies.
 	 * @param IAppConfig                      $appConfig      Holds the register slug.
 	 * @param LoggerInterface                 $logger         Logs a failure.
+	 * @param ContainerInterface              $container      Resolves the deferral service when it is there.
 	 */
 	public function __construct(
 		private readonly ListenerSchemaResolverInterface $schemaResolver,
@@ -72,6 +83,7 @@ class LeaseExemptionSupersedeListener implements IEventListener {
 		private readonly ObjectServiceInterface $objectService,
 		private readonly IAppConfig $appConfig,
 		private readonly LoggerInterface $logger,
+		private readonly ContainerInterface $container,
 	) {
 	}//end __construct()
 
@@ -100,15 +112,82 @@ class LeaseExemptionSupersedeListener implements IEventListener {
 			return;
 		}
 
+		$this->dispatch(policy: ['id' => $newId] + $policy);
+	}//end handle()
+
+	/**
+	 * Run the stamp that was deferred out of the policy's own write.
+	 *
+	 * @param array<string,mixed> $entry The buffered entry: the new policy, with its id.
+	 *
+	 * @return void
+	 */
+	public function runDeferredStamp(array $entry): void {
+		$policy = (array) ($entry['policy'] ?? []);
+		if (trim((string) ($policy['id'] ?? '')) === '' || trim((string) ($policy['administrationId'] ?? '')) === '') {
+			return;
+		}
+
+		$this->stampSafely(policy: $policy);
+	}//end runDeferredStamp()
+
+	/**
+	 * Defer the stamp to a background job, or run it here when deferral is off or unavailable.
+	 *
+	 * The stamp reads the administration's policies and saves one of them, which
+	 * is work outside the write that fired the event (ADR-078). Without the
+	 * deferral service the stamp runs inline, so the link is never lost.
+	 *
+	 * @param array<string,mixed> $policy The new policy, with its id.
+	 *
+	 * @return void
+	 */
+	private function dispatch(array $policy): void {
+		$deferral = $this->resolveDeferral();
+		if ($deferral === null || $deferral->isDeferralEnabled() === false) {
+			$this->stampSafely(policy: $policy);
+			return;
+		}
+
+		$deferral->defer(
+			jobClass: LeaseExemptionSupersedeJob::class,
+			entry: ['policy' => $policy],
+			dedupeKey: (self::HANDLER_KEY . '|' . (string) $policy['id'])
+		);
+	}//end dispatch()
+
+	/**
+	 * The deferral service, or null when this instance cannot build it.
+	 *
+	 * @return ListenerDeferralService|null
+	 */
+	private function resolveDeferral(): ?ListenerDeferralService {
 		try {
-			$this->stamp(policy: ['id' => $newId] + $policy);
+			$deferral = $this->container->get(ListenerDeferralService::class);
+		} catch (Throwable $e) {
+			return null;
+		}
+
+		return ($deferral instanceof ListenerDeferralService) ? $deferral : null;
+	}//end resolveDeferral()
+
+	/**
+	 * Stamp the superseded policy; a failure is logged and never blocks the write.
+	 *
+	 * @param array<string,mixed> $policy The new policy, with its id.
+	 *
+	 * @return void
+	 */
+	private function stampSafely(array $policy): void {
+		try {
+			$this->stamp(policy: $policy);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Shillinq: could not link the superseded lease exemption policy',
-				['policy' => $newId, 'exception' => $e->getMessage()]
+				['policy' => (string) $policy['id'], 'exception' => $e->getMessage()]
 			);
 		}
-	}//end handle()
+	}//end stampSafely()
 
 	/**
 	 * Find the superseded policy and save it with `supersededBy` set, unless it already names a successor.
