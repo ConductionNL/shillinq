@@ -289,6 +289,7 @@ low-stock alerts.
 - **GIVEN** an InventoryReorderRule in state `paused`
 - **WHEN** InventoryStock.quantity falls below minimumLevel
 - **THEN** no alert SHALL be generated.
+@e2e exclude covered in part by tests/Unit/Service/ReorderProposalServiceTest.php::testAPausedRuleRaisesNothingWhileTheStockIsLow (phpunit: with stock below the point, a paused rule is not read and raises no proposal and no purchase order). Not asserted: the alert and notification channels, which only active rules reach
 
 ### Requirement: REQ-IRA-010: Manifest navigation SHALL provide rule management and dashboards
 
