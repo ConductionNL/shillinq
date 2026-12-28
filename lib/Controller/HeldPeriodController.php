@@ -113,7 +113,7 @@ class HeldPeriodController extends Controller {
 			return $refusal;
 		}
 
-		return $this->settle(profileId: $profileId, decision: new HeldPeriodDecision($billingPeriod, $decision === 'issue'));
+		return $this->settle(profileId: $profileId, decision: new HeldPeriodDecision(billingPeriod: $billingPeriod, issue: $decision === 'issue'));
 	}//end decide()
 
 	/**

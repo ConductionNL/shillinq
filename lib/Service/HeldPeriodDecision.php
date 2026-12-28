@@ -25,6 +25,8 @@ namespace OCA\Shillinq\Service;
 
 /**
  * The period key and the outcome of one held-period decision.
+ *
+ * @spec openspec/specs/recurring-invoicing/spec.md#requirement-req-rin-004
  */
 final class HeldPeriodDecision {
 	/**

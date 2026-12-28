@@ -259,7 +259,7 @@ class McpInvoiceTools {
 	 * @spec openspec/changes/bounded-catch-up-holds-older-periods/proposal.md
 	 */
 	public function decideHeldPeriod(array $args): array {
-		$decision = new HeldPeriodDecision((string)$args['billingPeriod'], (string)$args['outcome'] === 'issue');
+		$decision = new HeldPeriodDecision(billingPeriod: (string)$args['billingPeriod'], issue: (string)$args['outcome'] === 'issue');
 		try {
 			return $this->onProfile(
 				args: $args,
