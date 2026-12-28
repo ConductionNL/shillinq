@@ -48,28 +48,20 @@ final class HoursCriterionAdjustments {
 	 * Add the WBSO administration hours as one day entry, minus the S&O hours
 	 * time tracking already holds, so no hour counts twice.
 	 *
-	 * @param array<int, array<string, mixed>> $entries    Day entries of the year.
-	 * @param float                            $wbsoHours  S&O hours in the WBSO administration.
-	 * @param string                           $date       Date the added entry carries (Y-m-d).
+	 * @param array<int, array<string, mixed>> $entries Day entries of the year.
+	 * @param array{hours: float, date: string} $wbso   S&O hours in the WBSO administration and the date the added entry carries (Y-m-d).
 	 *
 	 * @return array<int, array<string, mixed>> The entries, with the missing WBSO hours appended.
 	 *
 	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md#requirement-req-urc-005-wbso-uren-dubbeltelling
 	 */
-	public function withWbsoHours(array $entries, float $wbsoHours, string $date): array {
-		$tracked = 0.0;
-		foreach ($entries as $entry) {
-			if (is_array($entry) === true && ($entry['category'] ?? '') === self::CATEGORY_WBSO) {
-				$tracked += (float)($entry['hours'] ?? 0);
-			}
-		}
-
-		$missing = max(0.0, ($wbsoHours - $tracked));
+	public function withWbsoHours(array $entries, array $wbso): array {
+		$missing = max(0.0, ($wbso['hours'] - $this->trackedWbsoHours(entries: $entries)));
 		if ($missing > 0.0) {
 			$entries[] = [
 				'category' => self::CATEGORY_WBSO,
 				'hours'    => $missing,
-				'date'     => $date,
+				'date'     => $wbso['date'],
 				'source'   => 'wbso-administration',
 			];
 		}
@@ -78,28 +70,41 @@ final class HoursCriterionAdjustments {
 	}//end withWbsoHours()
 
 	/**
+	 * The S&O hours time tracking already holds.
+	 *
+	 * @param array<int, array<string, mixed>> $entries Day entries.
+	 *
+	 * @return float Hours in the WBSO category.
+	 */
+	private function trackedWbsoHours(array $entries): float {
+		$tracked = 0.0;
+		foreach ($entries as $entry) {
+			if (is_array($entry) === true && ($entry['category'] ?? '') === self::CATEGORY_WBSO) {
+				$tracked += (float)($entry['hours'] ?? 0);
+			}
+		}
+
+		return $tracked;
+	}//end trackedWbsoHours()
+
+	/**
 	 * The fiction hours for pregnancy leave: up to 16 weeks of the average
 	 * weekly hours of the year before, only with a ZEZ benefit.
 	 *
-	 * @param string $leaveStart       First day of the leave (Y-m-d).
-	 * @param string $leaveEnd         Last day of the leave (Y-m-d).
-	 * @param bool   $hasZezBenefit    Whether a ZEZ benefit was granted.
-	 * @param float  $priorYearHours   Counted hours of the year before.
+	 * @param array{start: string, end: string, hasBenefit: bool} $leave Leave dates (Y-m-d) and whether a ZEZ benefit was granted.
+	 * @param float $priorYearHours Counted hours of the year before.
 	 *
 	 * @return array<string, mixed>|null A day entry, or null when nothing is added.
 	 *
 	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md#requirement-req-urc-008-zwangerschap-fictie-16-weken
 	 */
-	public function zezFictionEntry(string $leaveStart, string $leaveEnd, bool $hasZezBenefit, float $priorYearHours): ?array {
-		$start = strtotime($leaveStart);
-		$end   = strtotime($leaveEnd);
-		if ($hasZezBenefit === false || $start === false || $end === false || $end < $start) {
+	public function zezFictionEntry(array $leave, float $priorYearHours): ?array {
+		$weeks = $this->leaveWeeks(start: $leave['start'], end: $leave['end']);
+		if ($leave['hasBenefit'] === false || $weeks === null) {
 			return null;
 		}
 
-		$leaveDays = ((int)round(($end - $start) / 86400) + 1);
-		$weeks     = min(self::ZEZ_MAX_WEEKS, ($leaveDays / 7));
-		$hours     = ($weeks * ($priorYearHours / self::WEEKS_PER_YEAR));
+		$hours = ($weeks * ($priorYearHours / self::WEEKS_PER_YEAR));
 		if ($hours <= 0.0) {
 			return null;
 		}
@@ -107,10 +112,28 @@ final class HoursCriterionAdjustments {
 		return [
 			'category' => self::CATEGORY_ZEZ,
 			'hours'    => round($hours, 2),
-			'date'     => $leaveStart,
+			'date'     => $leave['start'],
 			'source'   => 'zez-fiction',
 		];
 	}//end zezFictionEntry()
+
+	/**
+	 * Weeks of leave that count, capped at 16; null for an unreadable or reversed range.
+	 *
+	 * @param string $start First day (Y-m-d).
+	 * @param string $end   Last day (Y-m-d).
+	 *
+	 * @return float|null Counted weeks.
+	 */
+	private function leaveWeeks(string $start, string $end): ?float {
+		$from = strtotime($start);
+		$to   = strtotime($end);
+		if ($from === false || $to === false || $to < $from) {
+			return null;
+		}
+
+		return min(self::ZEZ_MAX_WEEKS, (((int)round(($to - $from) / 86400) + 1) / 7));
+	}//end leaveWeeks()
 
 	/**
 	 * Check each business on its own against the threshold. The deduction is
@@ -124,21 +147,31 @@ final class HoursCriterionAdjustments {
 	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md#requirement-req-urc-014-multi-onderneming-consolidatie
 	 */
 	public function checkBusinesses(array $hoursPerBusiness, float $threshold): array {
-		$perBusiness = [];
-		foreach ($hoursPerBusiness as $business => $hours) {
-			$perBusiness[(string)$business] = ($hours >= $threshold);
-		}
-
+		$perBusiness = array_map(
+			static fn (float $hours): bool => ($hours >= $threshold),
+			$hoursPerBusiness
+		);
 		$allowed = in_array(true, $perBusiness, true);
-		$warning = null;
-		if ($allowed === false) {
-			$warning = self::WARNING_NO_BUSINESS_MEETS_THRESHOLD;
-		}
 
 		return [
 			'perBusiness'      => $perBusiness,
 			'deductionAllowed' => $allowed,
-			'warning'          => $warning,
+			'warning'          => $this->warningFor(allowed: $allowed),
 		];
 	}//end checkBusinesses()
+
+	/**
+	 * The warning code when no business passes.
+	 *
+	 * @param bool $allowed Whether the deduction is allowed.
+	 *
+	 * @return string|null The code, or null.
+	 */
+	private function warningFor(bool $allowed): ?string {
+		if ($allowed === true) {
+			return null;
+		}
+
+		return self::WARNING_NO_BUSINESS_MEETS_THRESHOLD;
+	}//end warningFor()
 }//end class

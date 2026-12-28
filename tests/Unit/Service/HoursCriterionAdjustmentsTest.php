@@ -42,7 +42,7 @@ final class HoursCriterionAdjustmentsTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 		$tally  = new UrenTallyService(guard: new UrenDagregistratieGuard(logger: $logger), logger: $logger);
 
-		$entries = (new HoursCriterionAdjustments())->withWbsoHours(entries: [], wbsoHours: 320.0, date: '2026-12-31');
+		$entries = (new HoursCriterionAdjustments())->withWbsoHours(entries: [], wbso: ['hours' => 320.0, 'date' => '2026-12-31']);
 		$result  = $tally->tallyDag(entries: $entries);
 
 		$this->assertSame(320.0, $result['totalHours']);
@@ -57,12 +57,12 @@ final class HoursCriterionAdjustmentsTest extends TestCase {
 	public function testWbsoHoursAlreadyTrackedAreNotDoubleCounted(): void {
 		$tracked = [['category' => 'R_AND_D_WBSO', 'hours' => 120.0, 'date' => '2026-03-02']];
 
-		$entries = (new HoursCriterionAdjustments())->withWbsoHours(entries: $tracked, wbsoHours: 320.0, date: '2026-12-31');
+		$entries = (new HoursCriterionAdjustments())->withWbsoHours(entries: $tracked, wbso: ['hours' => 320.0, 'date' => '2026-12-31']);
 
 		$this->assertCount(2, $entries);
 		$this->assertSame(200.0, $entries[1]['hours']);
 
-		$full = (new HoursCriterionAdjustments())->withWbsoHours(entries: $tracked, wbsoHours: 100.0, date: '2026-12-31');
+		$full = (new HoursCriterionAdjustments())->withWbsoHours(entries: $tracked, wbso: ['hours' => 100.0, 'date' => '2026-12-31']);
 		$this->assertCount(1, $full);
 	}//end testWbsoHoursAlreadyTrackedAreNotDoubleCounted()
 
@@ -73,9 +73,7 @@ final class HoursCriterionAdjustmentsTest extends TestCase {
 	 */
 	public function testPregnancyLeaveAddsSixteenWeeksOfAverageHours(): void {
 		$entry = (new HoursCriterionAdjustments())->zezFictionEntry(
-			leaveStart: '2026-05-01',
-			leaveEnd: '2026-08-21',
-			hasZezBenefit: true,
+			leave: ['start' => '2026-05-01', 'end' => '2026-08-21', 'hasBenefit' => true],
 			priorYearHours: 1040.0
 		);
 
@@ -91,10 +89,10 @@ final class HoursCriterionAdjustmentsTest extends TestCase {
 	public function testPregnancyLeaveWithoutBenefitAddsNothingAndShortLeaveIsProrated(): void {
 		$adjust = new HoursCriterionAdjustments();
 
-		$this->assertNull($adjust->zezFictionEntry('2026-05-01', '2026-08-21', false, 1040.0));
-		$this->assertNull($adjust->zezFictionEntry('2026-08-21', '2026-05-01', true, 1040.0));
+		$this->assertNull($adjust->zezFictionEntry(['start' => '2026-05-01', 'end' => '2026-08-21', 'hasBenefit' => false], 1040.0));
+		$this->assertNull($adjust->zezFictionEntry(['start' => '2026-08-21', 'end' => '2026-05-01', 'hasBenefit' => true], 1040.0));
 
-		$short = $adjust->zezFictionEntry('2026-05-01', '2026-05-14', true, 1040.0);
+		$short = $adjust->zezFictionEntry(['start' => '2026-05-01', 'end' => '2026-05-14', 'hasBenefit' => true], 1040.0);
 		$this->assertSame(40.0, $short['hours']);
 	}//end testPregnancyLeaveWithoutBenefitAddsNothingAndShortLeaveIsProrated()
 
