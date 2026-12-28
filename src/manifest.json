@@ -5818,11 +5818,11 @@
                 "route": "/waterschapsbelastingen/:id",
                 "title": "Levy posting",
                 "note": "Levy posting detail — a water-authority levy booking (heffing type, tariff, aanslag amount, EMU exclusion) with its GL transaction. Audit trail evidences the posting.",
-                "schema": "WaterschapHeffingPosting",
+                "schema": "WaterBoardLevyPosting",
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/public-sector/overview",
                 "indexRoute": "Waterschapsbelastingen",
                 "include": [
-                    "heffingType",
+                    "levyType",
                     "assessmentYear",
                     "rateBasis",
                     "rate",
@@ -5836,7 +5836,7 @@
                     "description"
                 ],
                 "overrides": {
-                    "heffingType": {
+                    "levyType": {
                         "order": 1,
                         "label": "Levy type"
                     },
@@ -9826,10 +9826,10 @@
             "title": "Water authority taxes",
             "config": {
                 "register": "shillinq",
-                "schema": "WaterschapHeffingPosting",
+                "schema": "WaterBoardLevyPosting",
                 "columns": [
                     {
-                        "key": "heffingType",
+                        "key": "levyType",
                         "label": "Levy type",
                         "sortable": true
                     },
@@ -20345,7 +20345,7 @@
             "type": "logs",
             "title": "Audit Trail",
             "config": {
-                "source": "/index.php/apps/openregister/api/audit-trails?objectTypes=Account,GLTransaction,GLLine,JournalEntry,FiscalPeriod,FiscalYear,VendorMaster,APInvoice,PaymentRun,CustomerMaster,ARInvoice,DunningRecord,BankStatement,BankStatementLine,BankConnection,ReconciliationMatch,PurchaseOrder,GoodsReceiptNote,SupplierInvoice,ThreeWayMatch,FixedAsset,Invoice,InvoiceLine,BillableInvoice,BillableInvoiceLine,CreditNote,DunningLadder,DunningRun,Subsidie,Grant,AnnualReport,BalanceSheet,IncomeStatement,CashFlowStatement,DirectorReport,TrialBalance,TrialBalanceLine,ConsolidationGroup,ConsolidatedReport,IntercompanyJournalEntry,DualTransaction,BBVProgramma,BBVProgramme,Iv3Export,WaterschapHeffingPosting,VATDeclaration,VATReturn,VatCorrection,VatReturn,OssRegistration,OssReturn,OssPayment,IcpStatement,BcfClaim,TaxSummaryReport,TaxEstimate,KorThreshold,KorRegime,IbAangifteExport,ZzpDeduction,LHAfdracht,LoonPeriode,LoonStrook,LoonheffingTabel2026,Loonjournaalpost,Werkgever,Werknemer,Receipt,MileageEntry,PerDiem,ExpenseClaimEntry,UrenRegistratie,WipBalance,RateCard,RateSchedule,RateRecord,Project,ProjectAssignment,CostCenter,KostenDrager,AllocationRule,Administration,AdministrationMembership,AdministrationMigration,RetentionRule,AssuranceEngagement,SisaReport,AuditDocument,ComplianceAuditTrail,ManagementLetter,Kostenpost",
+                "source": "/index.php/apps/openregister/api/audit-trails?objectTypes=Account,GLTransaction,GLLine,JournalEntry,FiscalPeriod,FiscalYear,VendorMaster,APInvoice,PaymentRun,CustomerMaster,ARInvoice,DunningRecord,BankStatement,BankStatementLine,BankConnection,ReconciliationMatch,PurchaseOrder,GoodsReceiptNote,SupplierInvoice,ThreeWayMatch,FixedAsset,Invoice,InvoiceLine,BillableInvoice,BillableInvoiceLine,CreditNote,DunningLadder,DunningRun,Subsidie,Grant,AnnualReport,BalanceSheet,IncomeStatement,CashFlowStatement,DirectorReport,TrialBalance,TrialBalanceLine,ConsolidationGroup,ConsolidatedReport,IntercompanyJournalEntry,DualTransaction,BBVProgramma,BBVProgramme,Iv3Export,WaterBoardLevyPosting,VATDeclaration,VATReturn,VatCorrection,VatReturn,OssRegistration,OssReturn,OssPayment,IcpStatement,BcfClaim,TaxSummaryReport,TaxEstimate,KorThreshold,KorRegime,IbAangifteExport,ZzpDeduction,LHAfdracht,LoonPeriode,LoonStrook,LoonheffingTabel2026,Loonjournaalpost,Werkgever,Werknemer,Receipt,MileageEntry,PerDiem,ExpenseClaimEntry,UrenRegistratie,WipBalance,RateCard,RateSchedule,RateRecord,Project,ProjectAssignment,CostCenter,KostenDrager,AllocationRule,Administration,AdministrationMembership,AdministrationMigration,RetentionRule,AssuranceEngagement,SisaReport,AuditDocument,ComplianceAuditTrail,ManagementLetter,Kostenpost",
                 "columns": [
                     {
                         "key": "created",
@@ -20392,7 +20392,7 @@
             "type": "logs",
             "title": "Signing audit trail",
             "config": {
-                "source": "/index.php/apps/openregister/api/audit-trails?objectTypes=Account,GLTransaction,GLLine,JournalEntry,FiscalPeriod,FiscalYear,VendorMaster,APInvoice,PaymentRun,CustomerMaster,ARInvoice,DunningRecord,BankStatement,BankStatementLine,BankConnection,ReconciliationMatch,PurchaseOrder,GoodsReceiptNote,SupplierInvoice,ThreeWayMatch,FixedAsset,Invoice,InvoiceLine,BillableInvoice,BillableInvoiceLine,CreditNote,DunningLadder,DunningRun,Subsidie,Grant,AnnualReport,BalanceSheet,IncomeStatement,CashFlowStatement,DirectorReport,TrialBalance,TrialBalanceLine,ConsolidationGroup,ConsolidatedReport,IntercompanyJournalEntry,DualTransaction,BBVProgramma,BBVProgramme,Iv3Export,WaterschapHeffingPosting,VATDeclaration,VATReturn,VatCorrection,VatReturn,OssRegistration,OssReturn,OssPayment,IcpStatement,BcfClaim,TaxSummaryReport,TaxEstimate,KorThreshold,KorRegime,IbAangifteExport,ZzpDeduction,LHAfdracht,LoonPeriode,LoonStrook,LoonheffingTabel2026,Loonjournaalpost,Werkgever,Werknemer,Receipt,MileageEntry,PerDiem,ExpenseClaimEntry,UrenRegistratie,WipBalance,RateCard,RateSchedule,RateRecord,Project,ProjectAssignment,CostCenter,KostenDrager,AllocationRule,Administration,AdministrationMembership,AdministrationMigration,RetentionRule,AssuranceEngagement,SisaReport,AuditDocument,ComplianceAuditTrail,ManagementLetter,Kostenpost,ApprovalRequest,ApprovalTask,SigningAuthority,Tender,Bid,AwardDecision&action=lifecycle,update&fields=signedBy,approvedBy,signedAt,approvedAt,signingStatus,approvalStatus",
+                "source": "/index.php/apps/openregister/api/audit-trails?objectTypes=Account,GLTransaction,GLLine,JournalEntry,FiscalPeriod,FiscalYear,VendorMaster,APInvoice,PaymentRun,CustomerMaster,ARInvoice,DunningRecord,BankStatement,BankStatementLine,BankConnection,ReconciliationMatch,PurchaseOrder,GoodsReceiptNote,SupplierInvoice,ThreeWayMatch,FixedAsset,Invoice,InvoiceLine,BillableInvoice,BillableInvoiceLine,CreditNote,DunningLadder,DunningRun,Subsidie,Grant,AnnualReport,BalanceSheet,IncomeStatement,CashFlowStatement,DirectorReport,TrialBalance,TrialBalanceLine,ConsolidationGroup,ConsolidatedReport,IntercompanyJournalEntry,DualTransaction,BBVProgramma,BBVProgramme,Iv3Export,WaterBoardLevyPosting,VATDeclaration,VATReturn,VatCorrection,VatReturn,OssRegistration,OssReturn,OssPayment,IcpStatement,BcfClaim,TaxSummaryReport,TaxEstimate,KorThreshold,KorRegime,IbAangifteExport,ZzpDeduction,LHAfdracht,LoonPeriode,LoonStrook,LoonheffingTabel2026,Loonjournaalpost,Werkgever,Werknemer,Receipt,MileageEntry,PerDiem,ExpenseClaimEntry,UrenRegistratie,WipBalance,RateCard,RateSchedule,RateRecord,Project,ProjectAssignment,CostCenter,KostenDrager,AllocationRule,Administration,AdministrationMembership,AdministrationMigration,RetentionRule,AssuranceEngagement,SisaReport,AuditDocument,ComplianceAuditTrail,ManagementLetter,Kostenpost,ApprovalRequest,ApprovalTask,SigningAuthority,Tender,Bid,AwardDecision&action=lifecycle,update&fields=signedBy,approvedBy,signedAt,approvedAt,signingStatus,approvalStatus",
                 "columns": [
                     {
                         "key": "created",
@@ -20440,7 +20440,7 @@
             "type": "logs",
             "title": "Destruction report",
             "config": {
-                "source": "/index.php/apps/openregister/api/audit-trails?objectTypes=Account,GLTransaction,GLLine,JournalEntry,FiscalPeriod,FiscalYear,VendorMaster,APInvoice,PaymentRun,CustomerMaster,ARInvoice,DunningRecord,BankStatement,BankStatementLine,BankConnection,ReconciliationMatch,PurchaseOrder,GoodsReceiptNote,SupplierInvoice,ThreeWayMatch,FixedAsset,Invoice,InvoiceLine,BillableInvoice,BillableInvoiceLine,CreditNote,DunningLadder,DunningRun,Subsidie,Grant,AnnualReport,BalanceSheet,IncomeStatement,CashFlowStatement,DirectorReport,TrialBalance,TrialBalanceLine,ConsolidationGroup,ConsolidatedReport,IntercompanyJournalEntry,DualTransaction,BBVProgramma,BBVProgramme,Iv3Export,WaterschapHeffingPosting,VATDeclaration,VATReturn,VatCorrection,VatReturn,OssRegistration,OssReturn,OssPayment,IcpStatement,BcfClaim,TaxSummaryReport,TaxEstimate,KorThreshold,KorRegime,IbAangifteExport,ZzpDeduction,LHAfdracht,LoonPeriode,LoonStrook,LoonheffingTabel2026,Loonjournaalpost,Werkgever,Werknemer,Receipt,MileageEntry,PerDiem,ExpenseClaimEntry,UrenRegistratie,WipBalance,RateCard,RateSchedule,RateRecord,Project,ProjectAssignment,CostCenter,KostenDrager,AllocationRule,Administration,AdministrationMembership,AdministrationMigration,RetentionRule,AssuranceEngagement,SisaReport,AuditDocument,ComplianceAuditTrail,ManagementLetter,Kostenpost,ApprovalRequest,ApprovalTask,SigningAuthority,Tender,Bid,AwardDecision,DestructionOrder,DestructionSchedule&action=lifecycle&lifecycleStateTo=marked-for-destruction,destruction-completed",
+                "source": "/index.php/apps/openregister/api/audit-trails?objectTypes=Account,GLTransaction,GLLine,JournalEntry,FiscalPeriod,FiscalYear,VendorMaster,APInvoice,PaymentRun,CustomerMaster,ARInvoice,DunningRecord,BankStatement,BankStatementLine,BankConnection,ReconciliationMatch,PurchaseOrder,GoodsReceiptNote,SupplierInvoice,ThreeWayMatch,FixedAsset,Invoice,InvoiceLine,BillableInvoice,BillableInvoiceLine,CreditNote,DunningLadder,DunningRun,Subsidie,Grant,AnnualReport,BalanceSheet,IncomeStatement,CashFlowStatement,DirectorReport,TrialBalance,TrialBalanceLine,ConsolidationGroup,ConsolidatedReport,IntercompanyJournalEntry,DualTransaction,BBVProgramma,BBVProgramme,Iv3Export,WaterBoardLevyPosting,VATDeclaration,VATReturn,VatCorrection,VatReturn,OssRegistration,OssReturn,OssPayment,IcpStatement,BcfClaim,TaxSummaryReport,TaxEstimate,KorThreshold,KorRegime,IbAangifteExport,ZzpDeduction,LHAfdracht,LoonPeriode,LoonStrook,LoonheffingTabel2026,Loonjournaalpost,Werkgever,Werknemer,Receipt,MileageEntry,PerDiem,ExpenseClaimEntry,UrenRegistratie,WipBalance,RateCard,RateSchedule,RateRecord,Project,ProjectAssignment,CostCenter,KostenDrager,AllocationRule,Administration,AdministrationMembership,AdministrationMigration,RetentionRule,AssuranceEngagement,SisaReport,AuditDocument,ComplianceAuditTrail,ManagementLetter,Kostenpost,ApprovalRequest,ApprovalTask,SigningAuthority,Tender,Bid,AwardDecision,DestructionOrder,DestructionSchedule&action=lifecycle&lifecycleStateTo=marked-for-destruction,destruction-completed",
                 "columns": [
                     {
                         "key": "created",
@@ -20488,7 +20488,7 @@
             "type": "logs",
             "title": "Change history",
             "config": {
-                "source": "/index.php/apps/openregister/api/audit-trails?objectTypes=Account,GLTransaction,GLLine,JournalEntry,FiscalPeriod,FiscalYear,VendorMaster,APInvoice,PaymentRun,CustomerMaster,ARInvoice,DunningRecord,BankStatement,BankStatementLine,BankConnection,ReconciliationMatch,PurchaseOrder,GoodsReceiptNote,SupplierInvoice,ThreeWayMatch,FixedAsset,Invoice,InvoiceLine,BillableInvoice,BillableInvoiceLine,CreditNote,DunningLadder,DunningRun,Subsidie,Grant,AnnualReport,BalanceSheet,IncomeStatement,CashFlowStatement,DirectorReport,TrialBalance,TrialBalanceLine,ConsolidationGroup,ConsolidatedReport,IntercompanyJournalEntry,DualTransaction,BBVProgramma,BBVProgramme,Iv3Export,WaterschapHeffingPosting,VATDeclaration,VATReturn,VatCorrection,VatReturn,OssRegistration,OssReturn,OssPayment,IcpStatement,BcfClaim,TaxSummaryReport,TaxEstimate,KorThreshold,KorRegime,IbAangifteExport,ZzpDeduction,LHAfdracht,LoonPeriode,LoonStrook,LoonheffingTabel2026,Loonjournaalpost,Werkgever,Werknemer,Receipt,MileageEntry,PerDiem,ExpenseClaimEntry,UrenRegistratie,WipBalance,RateCard,RateSchedule,RateRecord,Project,ProjectAssignment,CostCenter,KostenDrager,AllocationRule,Administration,AdministrationMembership,AdministrationMigration,RetentionRule,AssuranceEngagement,SisaReport,AuditDocument,ComplianceAuditTrail,ManagementLetter,Kostenpost,ApprovalRequest,ApprovalTask,SigningAuthority,Tender,Bid,AwardDecision&action=create,update,delete,lifecycle",
+                "source": "/index.php/apps/openregister/api/audit-trails?objectTypes=Account,GLTransaction,GLLine,JournalEntry,FiscalPeriod,FiscalYear,VendorMaster,APInvoice,PaymentRun,CustomerMaster,ARInvoice,DunningRecord,BankStatement,BankStatementLine,BankConnection,ReconciliationMatch,PurchaseOrder,GoodsReceiptNote,SupplierInvoice,ThreeWayMatch,FixedAsset,Invoice,InvoiceLine,BillableInvoice,BillableInvoiceLine,CreditNote,DunningLadder,DunningRun,Subsidie,Grant,AnnualReport,BalanceSheet,IncomeStatement,CashFlowStatement,DirectorReport,TrialBalance,TrialBalanceLine,ConsolidationGroup,ConsolidatedReport,IntercompanyJournalEntry,DualTransaction,BBVProgramma,BBVProgramme,Iv3Export,WaterBoardLevyPosting,VATDeclaration,VATReturn,VatCorrection,VatReturn,OssRegistration,OssReturn,OssPayment,IcpStatement,BcfClaim,TaxSummaryReport,TaxEstimate,KorThreshold,KorRegime,IbAangifteExport,ZzpDeduction,LHAfdracht,LoonPeriode,LoonStrook,LoonheffingTabel2026,Loonjournaalpost,Werkgever,Werknemer,Receipt,MileageEntry,PerDiem,ExpenseClaimEntry,UrenRegistratie,WipBalance,RateCard,RateSchedule,RateRecord,Project,ProjectAssignment,CostCenter,KostenDrager,AllocationRule,Administration,AdministrationMembership,AdministrationMigration,RetentionRule,AssuranceEngagement,SisaReport,AuditDocument,ComplianceAuditTrail,ManagementLetter,Kostenpost,ApprovalRequest,ApprovalTask,SigningAuthority,Tender,Bid,AwardDecision&action=create,update,delete,lifecycle",
                 "columns": [
                     {
                         "key": "created",

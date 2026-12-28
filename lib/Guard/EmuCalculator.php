@@ -16,7 +16,7 @@
  * under "Declarative-vs-imperative decision":
  *   The x-openregister-aggregations engine does not yet support cross-schema
  *   filter joins (GLLine → Account.esaClassifier) combined with a dynamic
- *   emuInclusionRule filter from a sibling schema (WaterschapHeffingPosting).
+ *   emuInclusionRule filter from a sibling schema (WaterBoardLevyPosting).
  *   This guard provides the fallback until the engine supports the pattern.
  *
  * @category Lifecycle

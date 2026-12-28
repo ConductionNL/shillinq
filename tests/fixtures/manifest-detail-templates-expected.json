@@ -4696,7 +4696,7 @@
       "register": "shillinq",
       "_note": "Levy posting detail — a water-authority levy booking (heffing type, tariff, aanslag amount, EMU exclusion) with its GL transaction. Audit trail evidences the posting.",
       "auditTrail": true,
-      "schema": "WaterschapHeffingPosting",
+      "schema": "WaterBoardLevyPosting",
       "widgets": [
         {
           "id": "details",
@@ -4705,7 +4705,7 @@
           "content": {
             "columns": 2,
             "include": [
-              "heffingType",
+              "levyType",
               "assessmentYear",
               "rateBasis",
               "rate",
@@ -4719,7 +4719,7 @@
               "description"
             ],
             "overrides": {
-              "heffingType": {
+              "levyType": {
                 "order": 1,
                 "label": "Levy type"
               },

@@ -35730,7 +35730,7 @@
       {
         "@self": {
           "register": "shillinq",
-          "schema": "WaterschapHeffingPosting",
+          "schema": "WaterBoardLevyPosting",
           "slug": "waterschapheffingposting-waterschapheffingposting-1-1"
         },
         "levyType": "watersysteemheffing",
@@ -35749,7 +35749,7 @@
       {
         "@self": {
           "register": "shillinq",
-          "schema": "WaterschapHeffingPosting",
+          "schema": "WaterBoardLevyPosting",
           "slug": "waterschapheffingposting-waterschapheffingposting-2-2"
         },
         "levyType": "zuiveringsheffing",
@@ -35768,7 +35768,7 @@
       {
         "@self": {
           "register": "shillinq",
-          "schema": "WaterschapHeffingPosting",
+          "schema": "WaterBoardLevyPosting",
           "slug": "waterschapheffingposting-waterschapheffingposting-3-3"
         },
         "levyType": "verontreinigingsheffing",
