@@ -483,33 +483,11 @@ class WidgetService implements WidgetServiceInterface {
 	 * @return array<string,mixed>|null The snapshot, null without a policy.
 	 */
 	private function policySnapshot(object $objectService, string $administrationId): ?array {
-		try {
-			$records = $objectService
-				->setRegister($this->getRegisterSlug())
-				->setSchema('CancellationPolicy')
-				->findAll(
-					config: [
-						'filters' => ['administrationId' => $administrationId, 'lifecycleState' => 'active'],
-						'limit' => 1,
-					],
-					_rbac: false, _multitenancy: false,
-				);
-		} catch (\Throwable) {
-			return null;
-		}
-
-		foreach ($records as $record) {
-			$policy = ObjectRows::serialised(record: $record);
-			return [
-				'policyId' => ($policy['policyId'] ?? null),
-				'minNoticeDays' => (int)($policy['minNoticeDays'] ?? 0),
-				'lateFeeBrackets' => ($policy['lateFeeBrackets'] ?? []),
-				'noShowFee' => (int)($policy['noShowFee'] ?? 0),
-				'refundPolicy' => ($policy['refundPolicy'] ?? null),
-			];
-		}
-
-		return null;
+		return (new CancellationPolicySnapshot())->forAdministration(
+			objectService: $objectService,
+			registerSlug: $this->getRegisterSlug(),
+			administrationId: $administrationId
+		);
 	}//end policySnapshot()
 
 	/**

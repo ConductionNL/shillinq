@@ -49,6 +49,7 @@ use OCA\Shillinq\Kernel\Contracts\AdministrationContextServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\NoShowFeeCaptureServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\RecurringSeriesServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\RegisterLocationInterface;
+use OCA\Shillinq\Service\CancellationPolicySnapshot;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -407,8 +408,18 @@ class BookingDepthController extends Controller {
 			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $registerSlug, schema: 'AppointmentSeries'))
 		);
 
+		$policy = (new CancellationPolicySnapshot())->forAdministration(
+			objectService: $objectService,
+			registerSlug: $registerSlug,
+			administrationId: (string)$input['administrationId']
+		);
+
 		foreach ($plan['generated'] as $appointment) {
 			$appointment['appointmentId'] = $input['seriesId'] . '-' . ((int)$appointment['recurrenceIndex']);
+			if ($policy !== null) {
+				$appointment['appliedPolicy'] = $policy;
+			}
+
 			$objectService->saveObject(
 				object: $appointment,
 				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $registerSlug, schema: 'Appointment'))
