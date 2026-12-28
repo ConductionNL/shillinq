@@ -187,7 +187,8 @@ final class HeldPeriodControllerTest extends TestCase {
 	public function testThePeriodMayComeFromTheBody(): void {
 		$generator = $this->createMock(RecurringInvoiceGeneratorInterface::class);
 		$isSkipOf2027 = static fn (HeldPeriodDecision $made): bool => ($made->billingPeriod === '2027-01' && $made->issue === false);
-		$generator->expects(self::once())->method('decideHeldPeriod')->with(self::anything(), self::callback($isSkipOf2027))->willReturn(['invoice' => null]);
+		$expectation = $generator->expects(self::once())->method('decideHeldPeriod');
+		$expectation->with(self::anything(), self::callback($isSkipOf2027))->willReturn(['invoice' => null]);
 
 		$named = $this->controller(['decision' => 'skip', 'billingPeriod' => '2027-01'], $generator);
 		$response = $named->decideNamed('prof-1');
