@@ -21,6 +21,11 @@
     "x-openregister-audit-trail": {
      "enabled": true
     },
+    "authorization": {
+     "create": ["shillinq_admin", "shillinq_bookkeeper", "shillinq_controller"],
+     "read": ["shillinq_admin", "shillinq_ar_controller", "shillinq_bookkeeper", "shillinq_controller", "shillinq_viewer"],
+     "update": ["shillinq_admin", "shillinq_bookkeeper", "shillinq_controller"]
+    },
     "properties": {
      "administrationId": {
       "type": "string",
