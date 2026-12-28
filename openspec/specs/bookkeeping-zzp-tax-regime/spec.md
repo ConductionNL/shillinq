@@ -83,6 +83,8 @@ Schema.org annotation: `schema:Thing` (configuration metadata).
 
 #### Scenario: Default ZZP configuration initializes on install
 
+@e2e exclude spec drift, pinned by tests/Unit/Scenario/BookkeepingZzpTaxRegimeConfigurationScenariosTest.php::testTheSchemaCarriesOnlyAnExampleMappingNotARgsDefault (phpunit): the schema carries an example mapping only (4100-4199 is real-estate income there), declares no default, and no PHP in the app reads or seeds a TaxRegimeConfiguration, so nothing initializes a default configuration on install
+
 - **GIVEN** Shillinq installs with T3 enabled
 - **WHEN** first administration is created
 - **THEN** a `TaxRegimeConfiguration` with `regimeType: zzp-sole-trader`
@@ -91,6 +93,8 @@ Schema.org annotation: `schema:Thing` (configuration metadata).
   categories per RGS standard).
 
 #### Scenario: Administrator customizes category mapping
+
+@e2e exclude covered in part by tests/Unit/Scenario/BookkeepingZzpTaxRegimeConfigurationScenariosTest.php::testAConfigurationAcceptsARangeAndASingleAccountOverride (phpunit: the TaxRegimeConfiguration schema accepts a range key beside a single-account key and a remapped single account, and refuses a configuration without categoryMappingRules; that the aggregation applies the single account first is not asserted, no code in the app runs it)
 
 - **GIVEN** a `TaxRegimeConfiguration` exists with default mappings
 - **WHEN** the administrator updates `categoryMappingRules` to remap
@@ -221,6 +225,8 @@ MAY ship. The spec is shape-neutral; complex rules are gated.
 
 #### Scenario: Default mapping follows RGS standard
 
+@e2e exclude spec drift, pinned by tests/Unit/Scenario/BookkeepingZzpTaxRegimeConfigurationScenariosTest.php::testTheSchemaCarriesOnlyAnExampleMappingNotARgsDefault (phpunit): the schema carries an example mapping only (4100-4199 is real-estate income there), declares no default, and no PHP in the app reads or seeds a TaxRegimeConfiguration, so nothing initializes a default configuration on install
+
 - **GIVEN** Shillinq T3 initializes with default configuration
 - **WHEN** the `categoryMappingRules` are examined
 - **THEN** account ranges SHALL match RGS hierarchy: 4000–4199 map to
@@ -228,6 +234,8 @@ MAY ship. The spec is shape-neutral; complex rules are gated.
   chart-of-accounts convention).
 
 #### Scenario: Administrator overrides a single account
+
+@e2e exclude covered in part by tests/Unit/Scenario/BookkeepingZzpTaxRegimeConfigurationScenariosTest.php::testAConfigurationAcceptsARangeAndASingleAccountOverride (phpunit: the TaxRegimeConfiguration schema accepts a range key beside a single-account key and a remapped single account, and refuses a configuration without categoryMappingRules; that the aggregation applies the single account first is not asserted, no code in the app runs it)
 
 - **GIVEN** configuration `{ "4100-4149": "self-employment-income",
   "4150": "real-estate-income" }`

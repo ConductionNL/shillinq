@@ -197,7 +197,6 @@ ADR-031 / design.md Decision D3), not an orchestration in a PHP
 service.
 
 #### Scenario: Posting a balanced manual journal succeeds
-@e2e exclude covered in part by tests/Unit/Lifecycle/Action/MaterialiseGlTransactionActionTest.php::testABalancedJournalEntryPostsOneTransaction (phpunit: one posted transaction with the two lines, and its id returned as `glTransactionId`). Not covered: the entry's own move to `posted`, which is OpenRegister's lifecycle.
 
 - **GIVEN** a draft manual journal with 2 lines summing to balanced
 - **WHEN** the operator posts it
@@ -212,8 +211,6 @@ service.
 - **THEN** no `GLTransaction` MUST be created; **AND** the journal
   state MUST remain `draft`; **AND** the operator MUST see a
   "boeking is niet gebalanceerd" error surfaced from REQ-GL-005.
-
-@e2e exclude covered in part by tests/Unit/Lifecycle/JournalEntryGuardTest.php::testUnbalancedJournalCannotPost and tests/Unit/Lifecycle/JournalEntryGuardPostFlowTest.php::testUnbalancedOrMalformedLinesNeverReachTheBookingRules (phpunit: the post guard refuses unbalanced lines and they never reach the booking rules; that no transaction is created, the journal stays draft and the Dutch error is shown are lifecycle outcomes of OpenRegister and no test here asserts them)
 
 ### REQ-JE-008: Journal posting SHALL gate through OR's approval-workflow abstraction; no app-local approval table
 
@@ -312,8 +309,6 @@ abstraction.
 - **THEN** the transition MUST fail with a "storneer eerst de
   grootboektransactie" error.
 
-@e2e exclude covered in part by tests/Unit/Guard/JournalVoidGuardTest.php::testVoidDeniedWhenNoReversalExists and tests/Unit/Lifecycle/JournalEntryGuardTest.php::testCannotVoidWhenGlTransactionNotReversed (phpunit: the void guard refuses while the ledger transaction is still posted or has no reversal; the Dutch error text is logged by the guard and no test asserts it)
-
 #### Scenario: Voided journal stays in audit but drops from default view
 
 - **GIVEN** a voided journal `J1`
@@ -332,7 +327,6 @@ MUST refuse the transition when debit does not equal credit.
 
 
 #### Scenario: A bookkeeper posts a journal entry without approval
-@e2e exclude covered in part by tests/Unit/Lifecycle/Action/MaterialiseGlTransactionActionTest.php::testABalancedJournalEntryPostsOneTransaction (phpunit: two balanced lines materialise as one transaction with the same two lines and the entry links it). Not covered: pressing the button and the entry's state, which are OpenRegister's lifecycle and screen.
 
 - GIVEN a draft journal entry with approvalState not-required and two balanced lines
 - WHEN the bookkeeper presses Post without approval

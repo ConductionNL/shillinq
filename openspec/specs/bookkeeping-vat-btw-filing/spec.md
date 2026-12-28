@@ -85,6 +85,8 @@ Schema.org annotation: `schema:Invoice` (the filing object — a periodic statem
 
 #### Scenario: A submitted return without `submittedAt` is rejected
 
+@e2e exclude spec drift, pinned by tests/Unit/Scenario/BookkeepingVatBtwFilingScenariosTest.php::testTheSubmitTransitionGuardsTheBalanceNotSubmittedAt (phpunit): the submit transition has a balance precondition and no submittedAt rule, so a submitted return without submittedAt is not rejected by the schema; the guard also still reads the old field names, which the new story names
+
 - **GIVEN** the schema's lifecycle precondition on the `submit` transition
 - **WHEN** an object claiming `state: "submitted"` is saved without
   `submittedAt`
@@ -520,7 +522,6 @@ return MUST be refused while a check marked blocking fails, and the
 refusal SHALL name the failing check.
 
 #### Scenario: A controller sees why the return cannot be filed yet
-@e2e exclude covered in part by tests/Unit/Lifecycle/VatReturnChecksGuardTest.php::testSubmitIsRefusedNamingTheFailingCheck (phpunit: submit is refused and the message names the failing check and the transaction MEM-77). Not covered: the checks tab, and a purchase line with input VAT but no tariff as the failing input.
 
 - GIVEN a Q3 2026 return and a posted purchase line with input VAT but no tariff
 - WHEN the controller opens the checks tab
@@ -673,7 +674,6 @@ non-negative totals is submitted, and a direct write of
 - THEN the return moves to `verified` and then to `filed`
 
 #### Scenario: Only a draft can be submitted
-@e2e exclude covered in part by tests/Unit/Service/VatBtwFilingFragmentTest.php::testVatReturnDeclaresLifecycle (phpunit: the return declares the draft, submitted, verified and filed states with a submit transition). Not covered: the refusal of submit on a verified return through the route.
 
 - GIVEN a return in `verified`
 - WHEN `POST /api/vat-returns/{returnId}/submit` is called

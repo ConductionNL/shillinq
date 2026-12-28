@@ -137,6 +137,7 @@ machine-readable and enumerates all 15 families by their `sourceSlug`.
 
 
 #### Scenario: Every dormant family has a manifest-level unimplemented-integration declaration
+@e2e exclude covered in part by tests/Unit/Settings/ConnectionsDeclarationTest.php::testTheFifteenRosterKeysAreDeclaredOnceInOrder and ::testTheReportedFamiliesAreTheAvailableOnes (phpunit): the families are declared in lib/Settings/connections.json, once each and in order, and the unavailable ones are marked reportedOnly. Not asserted as written: a manifest-level `optionalIntegrations` array keyed by `sourceSlug`, which the shipped declaration does not use; the spec wording is out of date
 
 - **GIVEN** the manifest after this change
 - **WHEN** the chosen declaration structure is parsed
@@ -157,6 +158,7 @@ change.
 
 
 #### Scenario: The diff touches no adapter interface or webhook receiver file
+@e2e exclude a property of one historical change diff, checked when that change was reviewed; it describes no behaviour of the running app, so no test can assert it
 
 - **GIVEN** this change's implementation diff
 - **WHEN** it is inspected for changes under `lib/Service/External/**` or to

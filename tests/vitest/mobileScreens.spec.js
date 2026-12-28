@@ -165,6 +165,11 @@ describe('the shared helpers', () => {
 		).toBe(false)
 	})
 
+	/**
+	 * Issue is offered only with a connection, on a synced draft.
+	 *
+	 * @spec openspec/specs/shillinq-mobile/spec.md#scenario-issuing-on-the-road
+	 */
 	it('offers Issue only online, on a synced draft with a record and no number yet', () => {
 		const draft = {
 			kind: QUEUE_KINDS.INVOICE_DRAFT,
@@ -368,6 +373,10 @@ describe('MobileHome', () => {
 		])
 	})
 
+/**
+ * A synced draft is issued online and keeps its number and issued state.
+ * @spec openspec/specs/shillinq-mobile/spec.md#scenario-issuing-on-the-road
+ */
 	it('issues a synced draft and keeps its number, or says why not', async () => {
 		const queue = await memoryQueue()
 		const item = {
@@ -423,6 +432,10 @@ describe('MobileReceipt', () => {
 		])
 	})
 
+/**
+ * A receipt of 24.20 with its photo is saved and sent when online (the receipt screen).
+ * @spec openspec/specs/shillinq-mobile/spec.md#scenario-a-receipt-at-the-till
+ */
 	it('queues the receipt with its photo, sends it when online, and goes home', async () => {
 		const queue = await memoryQueue()
 		vi.stubGlobal('navigator', { onLine: true })

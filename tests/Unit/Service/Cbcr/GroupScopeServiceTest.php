@@ -202,6 +202,8 @@ final class GroupScopeServiceTest extends TestCase {
 	 * due 31 December 2027, but not yet for the minimum tax.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-cbcr-pillar2/spec.md#scenario-groep-overschrijdt-eur-750m-drempel-in-fy2025
 	 */
 	public function testCrossingTheThresholdBringsTheCbcReportOnly(): void {
 		$service = $this->service(revenue: [2024 => 720000000.0, 2025 => 805000000.0]);
