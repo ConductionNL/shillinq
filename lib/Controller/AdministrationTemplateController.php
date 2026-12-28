@@ -154,12 +154,8 @@ class AdministrationTemplateController extends Controller {
 			return new JSONResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		$administrationId = trim($administrationId);
 		try {
-			$allowed = ($administrationId !== '' && $this->context->canAccess(administrationId: $administrationId) === true);
-			if ($allowed === true && $mustPost === true) {
-				$allowed = $this->context->canPostJournalEntry(administrationId: $administrationId);
-			}
+			$allowed = $this->mayAct(administrationId: trim($administrationId), mustPost: $mustPost);
 		} catch (Throwable $e) {
 			$this->logger->error('AdministrationTemplateController: failed to check access', ['exception' => $e->getMessage()]);
 			return new JSONResponse(['error' => 'Failed to check access'], Http::STATUS_INTERNAL_SERVER_ERROR);
@@ -172,4 +168,20 @@ class AdministrationTemplateController extends Controller {
 
 		return null;
 	}//end refusal()
+
+	/**
+	 * Whether the current user may read (or, when asked, post to) the administration.
+	 *
+	 * @param string $administrationId The trimmed administration id.
+	 * @param bool   $mustPost         Whether posting journal entries is required.
+	 *
+	 * @return bool
+	 */
+	private function mayAct(string $administrationId, bool $mustPost): bool {
+		if ($administrationId === '' || $this->context->canAccess(administrationId: $administrationId) === false) {
+			return false;
+		}
+
+		return ($mustPost === false || $this->context->canPostJournalEntry(administrationId: $administrationId) === true);
+	}//end mayAct()
 }//end class

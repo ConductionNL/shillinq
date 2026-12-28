@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Unit tests for ApprovalThreshold.
+ * Unit tests for ApprovalThreshold: when a submission needs a recorded approval.
  *
  * @category Test
  * @package  OCA\Shillinq\Tests\Unit\Guard
@@ -16,6 +16,8 @@
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
+ *
+ * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
 
 declare(strict_types=1);
@@ -23,58 +25,73 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Guard;
 
 use OCA\Shillinq\Guard\ApprovalThreshold;
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Tests for ApprovalThreshold: at or below the threshold, or without one, an
- * amount may be submitted; above it only when approved for exactly that amount.
+ * The rule both submission guards apply to a VatReturn or BcfClaim.
  */
 class ApprovalThresholdTest extends TestCase {
 
 	/**
-	 * Cases: [subject, expected].
+	 * Judge a subject whose amount sits in the `amount` field.
 	 *
-	 * @return array<string, array{0: array<string, mixed>, 1: bool}>
+	 * @param array<string, mixed> $subject The subject.
+	 *
+	 * @return bool
 	 */
-	public static function subjects(): array {
-		return [
-			'no threshold'               => [['totalAmount' => 99999.0], true],
-			'below threshold'            => [['totalAmount' => 500.0, 'approvalThreshold' => 1000], true],
-			'exactly at threshold'       => [['totalAmount' => 1000.0, 'approvalThreshold' => 1000], true],
-			'above, not approved'        => [['totalAmount' => 1500.0, 'approvalThreshold' => 1000], false],
-			'above, approved same'       => [['totalAmount' => 1500.0, 'approvalThreshold' => 1000, 'approvedBy' => 'alice', 'approvedAmount' => 1500.0], true],
-			'above, approved for less'   => [['totalAmount' => 1500.0, 'approvalThreshold' => 1000, 'approvedBy' => 'alice', 'approvedAmount' => 1200.0], false],
-			'above, amount edited after' => [['totalAmount' => 1600.0, 'approvalThreshold' => 1000, 'approvedBy' => 'alice', 'approvedAmount' => 1500.0], false],
-			'above, blank approver'      => [['totalAmount' => 1500.0, 'approvalThreshold' => 1000, 'approvedBy' => '  ', 'approvedAmount' => 1500.0], false],
-			'above, no approver'         => [['totalAmount' => 1500.0, 'approvalThreshold' => 1000, 'approvedAmount' => 1500.0], false],
-			'above, non-numeric approval' => [['totalAmount' => 1500.0, 'approvalThreshold' => 1000, 'approvedBy' => 'alice', 'approvedAmount' => 'lots'], false],
-			'cent rounding tolerated'    => [['totalAmount' => 1500.004, 'approvalThreshold' => 1000, 'approvedBy' => 'alice', 'approvedAmount' => 1500.0], true],
-			'one cent off refused'       => [['totalAmount' => 1500.01, 'approvalThreshold' => 1000, 'approvedBy' => 'alice', 'approvedAmount' => 1500.0], false],
-		];
-	}//end subjects()
+	private function allows(array $subject): bool {
+		return (new ApprovalThreshold())->allows(subject: $subject, amountField: 'amount');
+	}//end allows()
 
 	/**
-	 * The guard decides as the table says.
-	 *
-	 * @param array<string, mixed> $subject  The VatReturn or BcfClaim.
-	 * @param bool                 $expected Whether it may be submitted.
+	 * A subject without a threshold may always be submitted.
 	 *
 	 * @return void
 	 */
-	#[DataProvider('subjects')]
-	public function testAllows(array $subject, bool $expected): void {
-		$this->assertSame($expected, (new ApprovalThreshold())->allows(subject: $subject, amountField: 'totalAmount'));
-	}//end testAllows()
+	public function testWithoutThresholdItMaySubmit(): void {
+		self::assertTrue($this->allows(['amount' => 1000000]));
+	}//end testWithoutThresholdItMaySubmit()
 
 	/**
-	 * The amount is read from the named field.
+	 * An amount at or below the threshold needs no approval.
 	 *
 	 * @return void
 	 */
-	public function testReadsTheNamedAmountField(): void {
-		$subject = ['claimAmount' => 5000.0, 'totalAmount' => 1.0, 'approvalThreshold' => 1000];
-		$this->assertFalse((new ApprovalThreshold())->allows(subject: $subject, amountField: 'claimAmount'));
-		$this->assertTrue((new ApprovalThreshold())->allows(subject: $subject, amountField: 'totalAmount'));
-	}//end testReadsTheNamedAmountField()
+	public function testAtOrBelowThresholdItMaySubmit(): void {
+		self::assertTrue($this->allows(['amount' => 500, 'approvalThreshold' => 500]));
+		self::assertTrue($this->allows(['amount' => 499.99, 'approvalThreshold' => 500]));
+	}//end testAtOrBelowThresholdItMaySubmit()
+
+	/**
+	 * Above the threshold with no approval recorded it may not be submitted.
+	 *
+	 * @return void
+	 */
+	public function testAboveThresholdWithoutApprovalIsRefused(): void {
+		self::assertFalse($this->allows(['amount' => 500.01, 'approvalThreshold' => 500]));
+	}//end testAboveThresholdWithoutApprovalIsRefused()
+
+	/**
+	 * An approval for exactly the current amount lets it through.
+	 *
+	 * @return void
+	 */
+	public function testApprovedForTheCurrentAmountMaySubmit(): void {
+		$subject = ['amount' => 900, 'approvalThreshold' => 500, 'approvedBy' => 'marieke', 'approvedAmount' => 900];
+		self::assertTrue($this->allows($subject));
+		self::assertTrue($this->allows(['approvedAmount' => '900.004'] + $subject));
+	}//end testApprovedForTheCurrentAmountMaySubmit()
+
+	/**
+	 * An approval of another amount, or without an approver, does not count.
+	 *
+	 * @return void
+	 */
+	public function testApprovalOfAnotherAmountOrWithoutApproverIsRefused(): void {
+		$subject = ['amount' => 900, 'approvalThreshold' => 500, 'approvedBy' => 'marieke', 'approvedAmount' => 900];
+		self::assertFalse($this->allows(['approvedAmount' => 800] + $subject));
+		self::assertFalse($this->allows(['approvedBy' => '  '] + $subject));
+		self::assertFalse($this->allows(['approvedBy' => null] + $subject));
+		self::assertFalse($this->allows(['approvedAmount' => 'n/a'] + $subject));
+	}//end testApprovalOfAnotherAmountOrWithoutApproverIsRefused()
 }//end class

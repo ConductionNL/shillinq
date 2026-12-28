@@ -40,6 +40,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\OssRateResolverInterface;
 use OCA\Shillinq\Support\RegisterSlug;
 use OCP\IAppConfig;
+use OCA\Shillinq\Util\ObjectRows;
 
 /**
  * Resolves destination-country VAT rates from the seeded EuVatRate (TEDB) table.
@@ -252,35 +253,6 @@ class OssRateResolver implements OssRateResolverInterface {
 	 * @return array<string,mixed> The object as an array (empty array when unusable).
 	 */
 	private function asArray(mixed $row): array {
-		if (is_array($row) === true) {
-			return $row;
-		}
-
-		$out = $this->exported(row: $row);
-		if (is_array($out) === true) {
-			return $out;
-		}
-
-		return [];
+		return (ObjectRows::payload($row) ?? []);
 	}//end asArray()
-
-	/**
-	 * An object row's own export: jsonSerialize() when it has one, otherwise
-	 * getObject(); null for anything else.
-	 *
-	 * @param mixed $row Raw row from ObjectService::findAll()/find().
-	 *
-	 * @return mixed
-	 */
-	private function exported(mixed $row): mixed {
-		if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
-			return $row->jsonSerialize();
-		}
-
-		if (is_object($row) === true && method_exists($row, 'getObject') === true) {
-			return $row->getObject();
-		}
-
-		return null;
-	}//end exported()
 }//end class

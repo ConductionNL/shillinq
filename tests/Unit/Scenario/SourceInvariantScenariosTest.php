@@ -101,6 +101,23 @@ class SourceInvariantScenariosTest extends TestCase
     }
 
     /**
+     * Scenario: The sanctioned createObjectStore consumer is untouched.
+     *
+     * The change diff is gone, so the check is the lasting state: the budget BBV
+     * mapping store still builds on the library's createObjectStore factory.
+     *
+     * @return void
+     *
+     * @spec openspec/specs/object-store-retirement/spec.md#scenario-the-sanctioned-createobjectstore-consumer-is-untouched
+     */
+    public function testTheBudgetBbvMappingStoreStillBuildsOnCreateObjectStore(): void
+    {
+        $source = (string)file_get_contents(filename: $this->root() . '/src/store/modules/budgetBBVMappingStore.js');
+        $this->assertStringContainsString(needle: "createObjectStore('budget-bbv-mapping'", haystack: $source);
+        $this->assertStringNotContainsString(needle: "defineStore('object'", haystack: $source);
+    }
+
+    /**
      * Scenario: src/store/modules/object.js no longer exists.
      *
      * @return void
@@ -163,6 +180,23 @@ class SourceInvariantScenariosTest extends TestCase
         $this->assertNotSame(expected: [], actual: $classes, message: 'the scan reads lib');
 
         $this->assertSame(expected: [], actual: $this->filesContaining(directory: 'lib', needle: 'PhpOffice', extensions: ['php', 'json']));
+    }
+
+    /**
+     * Scenario: composer.json carries no PhpWord dependency.
+     *
+     * @return void
+     *
+     * @spec openspec/specs/reports-via-docudesk/spec.md#scenario-composerjson-carries-no-phpword-dependency
+     */
+    public function testComposerJsonCarriesNoPhpWordDependency(): void
+    {
+        $composer = json_decode((string)file_get_contents($this->root() . '/composer.json'), true);
+
+        $this->assertIsArray(actual: $composer);
+        $this->assertNotSame(expected: [], actual: $composer['require'] ?? [], message: 'the require section is read');
+        $names = array_merge(array_keys($composer['require'] ?? []), array_keys($composer['require-dev'] ?? []));
+        $this->assertNotContains(needle: 'phpoffice/phpword', haystack: $names);
     }
 
     /**

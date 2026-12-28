@@ -44,6 +44,8 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Util\ObjectRows;
 
 /**
  * The ICP statement is a report (REQ-ICR-002).
@@ -62,6 +64,8 @@ use RuntimeException;
 #[UsesClass(\OCA\Shillinq\Reporting\TaggedFileStoreLog::class)]
 #[UsesClass(\OCA\Shillinq\Reporting\TaggedFileStoreMessages::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Shillinq\Reporting\GeneratedReportFileStore::class)]
+#[UsesClass(RegisterSlug::class)]
+#[UsesClass(ObjectRows::class)]
 final class IcpReportGeneratorTest extends TestCase {
 
 	use IcpObjectStore;

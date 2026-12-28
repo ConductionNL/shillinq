@@ -30,7 +30,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Guard;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Support\ReadsRegisterSlug;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -47,6 +47,8 @@ use Throwable;
  * @spec openspec/specs/bookkeeping-journal-entries/spec.md (REQ-JE-010)
  */
 class JournalVoidGuard {
+
+	use ReadsRegisterSlug;
 	/**
 	 * Construct the guard with lazy DI of OR's ObjectService.
 	 *
@@ -60,15 +62,6 @@ class JournalVoidGuard {
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
-
-	/**
-	 * Return the configured register slug, falling back to 'shillinq' if unset.
-	 *
-	 * @return string
-	 */
-	private function getRegisterSlug(): string {
-		return RegisterSlug::fromConfig(config: $this->appConfig);
-	}//end getRegisterSlug()
 
 	/**
 	 * Precondition for `void` (posted → voided): the journal's materialised

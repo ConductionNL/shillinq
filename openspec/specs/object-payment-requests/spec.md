@@ -119,6 +119,7 @@ to another master SHALL be unreachable, as REQ-SPC-021 requires.
 - GIVEN a `pending` leges request whose debtor is the logged-in portal subject's master
 - WHEN the subject activates pay
 - THEN a checkout URL is returned for exactly the request's amount and the request moves to `authorized` on the provider's callback
+@e2e exclude partly covered by tests/Unit/Service/Payment/PortalPaymentSessionServiceTest.php::testACitizenPaysARequestWithoutAnInvoice and ::testAnApplicantPaysOnlyTheLegesTheirOwnApplicationRaised (phpunit): a citizen's own pending request, with no invoice, gets a checkout URL for exactly the request's amount and its payment intent id is saved on the request; that the request moves to `authorized` on the provider's callback is not asserted here
 
 ### Requirement: REQ-SOPR-009: The requester of a leaf payment request SHALL be kept
 
@@ -202,6 +203,7 @@ object; when the object lacks the base value the amount SHALL be left off rather
 - WHEN larpinq creates a request through the `shillinq-payment-requests` leaf with `requestType: event-fee` and amount 85.00 for Anna's registration
 - THEN the request is saved as `pending`
 - AND its capture books 85.00 against account 8100
+@e2e exclude partly covered by tests/Unit/Service/ObjectPaymentRequestValidatorTest.php::testAnEventFeeIsAnObjectRequestType (phpunit: `event-fee` is a known object request type and an event-fee request passes the PaymentRequest schema). That the request is saved as pending through the leaf and that its capture books against account 8100 are not asserted.
 
 ### Requirement: A request carries a unique transfer reference (REQ-ORS-002)
 
@@ -212,6 +214,7 @@ The leaf's `create` SHALL accept `paymentReference` and store it on the request.
 - GIVEN a pending request with reference `WC26-0042`
 - WHEN larpinq creates another request with reference `WC26-0042`
 - THEN the leaf refuses it and names the existing request
+@e2e exclude partly covered by tests/Unit/Service/ObjectPaymentRequestValidatorTest.php::testDuplicateOpenReferenceIsRefused (phpunit: a second request with a reference that an open request already holds is refused with the message naming the reference, and a captured request does not block it). That the refusal names the existing request is not asserted.
 
 ### Requirement: A bank line that quotes a reference is matched to the request (REQ-ORS-003)
 
@@ -269,6 +272,7 @@ When the leaf's `create` receives `invoiceRequested: true`, shillinq SHALL issue
 - WHEN larpinq creates her request with `invoiceRequested: true`
 - THEN an issued invoice for 85.00 exists for Sanne
 - AND the request's `invoiceReference` names it
+@e2e exclude covered by tests/Unit/Service/ObjectRequestInvoiceServiceTest.php::testInvoiceStandsBehindTheRequest (phpunit: creating a request for registration reg-42 with an invoice flag issues one ARInvoice of 85.00 for a customer made from the player's e-mail address, and the request's `invoiceReference` is that invoice's id).
 
 ### Requirement: An app reads the requests on its own object as the system (REQ-SOPR-012)
 
@@ -321,6 +325,7 @@ the same `Account.taskField` when a ledger line carries none.
 - GIVEN account 8300 with task field 8.3
 - WHEN a fee schedule with revenue account 8300 is saved
 - THEN the schedule's task field reads 8.3 on the fee schedule page
+@e2e exclude partly covered by tests/Unit/Listener/FeeScheduleValidationListenerTest.php::testASavedScheduleCarriesItsRevenueAccountsTaskField (phpunit): saving a schedule copies the revenue account's task field into `revenueTaskField` (8.3 for account 8300) and clears it when the account has none; the fee schedule page lists `revenueTaskField` as a column (src/manifest.d/fee-schedules.json), which is not rendered here
 
 #### Scenario: An account without a task field leaves the column empty
 
@@ -346,6 +351,7 @@ request.
 - GIVEN a schedule of 245.00 EUR with `payAtIntake = required` for `bouwvergunning` and a journey with a `payment` step after the write
 - WHEN the citizen reaches the step
 - THEN one `pending` leges request of 245.00 exists on the new case, the checkout renders, and the journey completes only after the provider reports `authorized`
+@e2e exclude partly covered by tests/Unit/Service/LegesIntakeStepServiceTest.php::testARequiredFeeRaisesARequestAndBlocksTheStep and ::testAnAuthorizedPaymentCompletesARequiredStep (phpunit): a required fee raises one pending request of 245.00 and blocks the step, and the step completes only once the request is authorized; the checkout rendering and the journey's own completion are not run here
 
 #### Scenario: A type without a fee skips the step
 

@@ -31,7 +31,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Guard;
 
-use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Support\ReadsRegisterSlug;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
@@ -49,6 +49,8 @@ use OCA\Shillinq\Support\Cents;
  * @spec openspec/specs/bookkeeping-bank-reconciliation/spec.md
  */
 class BankReconciliationGuard {
+
+	use ReadsRegisterSlug;
 	/**
 	 * Page size for the match lookup (stays under findAll()'s default limit).
 	 *
@@ -69,19 +71,6 @@ class BankReconciliationGuard {
 		private readonly ObjectServiceInterface $objectService,
 	) {
 	}//end __construct()
-
-	/**
-	 * Return the configured register slug, falling back to 'shillinq' if unset.
-	 *
-	 * Single source of truth — mirrors SettingsService::getRegisterSlug() and
-	 * AccountBalanceGuard so all reads/writes use the same register even when the
-	 * admin reconfigures the slug.
-	 *
-	 * @return string
-	 */
-	private function getRegisterSlug(): string {
-		return RegisterSlug::fromConfig(config: $this->appConfig);
-	}//end getRegisterSlug()
 
 	/**
 	 * Determine whether a BankReconciliation is locked (reconciled or archived).

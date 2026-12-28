@@ -43,6 +43,7 @@ The `lease-reassessment-event` schema captures:
 | `posted-to-gl` | FK to the GL transaction that applied this reassessment; immutable once posted |
 
 #### Scenario: Indexation event creates a reassessment record
+@e2e exclude covered by tests/Unit/Service/LeaseReassessmentServiceTest.php::testIndexationEventBuildsGlLines (phpunit) — an indexation to EUR 1,021 from EUR 1,000 creates an `indexation-remeasurement` event with the old snapshot at EUR 1,000, the new at EUR 1,021, a higher post-event liability and balanced GL lines. Not asserted: the annual trigger firing on 2025-01-15 and the CPI lookup, which sit outside the service
 
 - **GIVEN** a lease-contract with indexation-clause = "CPI", indexation-reset-frequency = "annual"
 - **WHEN** the annual indexation trigger fires on 2025-01-15 and the CPI index shows a 2.1% increase
@@ -70,6 +71,7 @@ When a customer assesses whether an extension option is now "reasonably certain"
 The payment schedule is regenerated from the event date forward to include the newly-certain extension periods.
 
 #### Scenario: Operator reassesses extension option
+@e2e exclude partly covered by tests/Unit/Service/LeaseReassessmentServiceTest.php::testExtensionOptionReassessment (phpunit) — a 24-month option set to `reasonably-certain` creates an `extension-option-reassessment` event with a higher post-event liability and a positive RoU adjustment. Not asserted: the 24 regenerated schedule rows and the queued GL posting
 
 - **GIVEN** a lease-contract with a 2-year extension marked "possible"
 - **WHEN** the operator reassesses the extension on 2025-06-01 and changes exercise-likelihood to "reasonably-certain"
@@ -185,6 +187,7 @@ If the RoU asset impact of a reassessment exceeds a threshold (e.g., EUR 100,000
 Events below the threshold are auto-approved (or require approval from the lease administrator only, depending on tenant configuration).
 
 #### Scenario: Material reassessment routes through decidesk
+@e2e exclude partly covered by tests/Unit/Service/LeaseReassessmentServiceTest.php::testMaterialEventRoutesPendingApproval and ::testImmaterialEventAutoApproves, and tests/Unit/Service/LeaseDecideskWebhookServiceTest.php (phpunit) — a material event gets `pending-approval` against the EUR 100,000 threshold, a small one is approved, and the webhook is delivered only for a pending-approval event with a configured URL. Not asserted: the board-decision title, the CFO and lease-manager notification, and GL posting after approval
 
 - **GIVEN** a lease-contract with RoU = 500,000
 - **WHEN** an extension-option-reassessment is created with rou-impact = 150,000 (> threshold of EUR 100,000)

@@ -167,4 +167,43 @@ final class SemanticInvoiceConsumeFragmentTest extends TestCase
 
         self::assertSame(expected: $expected, actual: $byType['ARInvoice']['sourceContractReference']);
     }
+
+    /**
+     * A handed-off Contract or invoice notifies the finance group, and only when its provenance pointer is set.
+     *
+     * @return void
+     */
+    public function testHandoffNotificationsGoToTheFinanceGroupOnlyWithProvenance(): void
+    {
+        $schemas = $this->fragment()['components']['schemas'];
+        $cases   = [
+            ['Contract', 'sourceQuoteReference', 'contractNumber'],
+            ['ARInvoice', 'sourceContractReference', 'invoiceNumber'],
+        ];
+        foreach ($cases as [$schema, $provenance, $number]) {
+            $rule = $schemas[$schema]['x-openregister-notifications']['handoffReceived'];
+
+            self::assertTrue(condition: $rule['enabled'], message: $schema);
+            self::assertSame(expected: 'created', actual: $rule['trigger']['type'], message: $schema);
+            // The rule fires only when the provenance pointer holds a value, so an operator-created object stays silent.
+            $filter = ['field' => $provenance, 'operator' => 'notIn', 'values' => ['']];
+            self::assertSame(expected: $filter, actual: $rule['trigger']['filter'], message: $schema);
+
+            $groups = [];
+            foreach ($rule['recipients'] as $recipient) {
+                if ($recipient['kind'] === 'groups') {
+                    $groups = array_merge($groups, $recipient['groups']);
+                }
+            }
+
+            self::assertContains(needle: 'shillinq-finance', haystack: $groups, message: $schema);
+
+            // Metadata only: the subject names the number, in both languages, and carries no amount.
+            foreach (['nl', 'en'] as $language) {
+                $subject = $rule['subject'][$language];
+                self::assertStringContainsString(needle: '{{'.$number.'}}', haystack: $subject, message: $schema.' '.$language);
+                self::assertStringNotContainsStringIgnoringCase(needle: 'amount', haystack: $subject, message: $schema.' '.$language);
+            }
+        }
+    }
 }

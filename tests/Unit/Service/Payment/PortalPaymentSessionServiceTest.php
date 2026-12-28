@@ -395,6 +395,7 @@ final class PortalPaymentSessionServiceTest extends TestCase {
 	 * open invoice; the amount charged is the SERVER invoice amount
 	 * (REQ-SPPI-004), and the paymentIntentId is persisted.
 	 *
+	 * @spec openspec/specs/portal-payment-initiation/spec.md#scenario-a-customer-pays-an-invoice-addressed-by-its-uuid
 	 * @return void
 	 *
 	 * @spec openspec/specs/portal-payment-initiation/spec.md#scenario-a-verified-owning-subject-receives-a-checkout-url

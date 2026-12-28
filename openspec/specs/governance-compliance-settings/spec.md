@@ -17,6 +17,7 @@ MUST continue to resolve directly (deep link) per the `menu-layout.json` `_meta`
 PHP is added or changed by this requirement.
 
 #### Scenario: Governance leaves are gone from the Bookkeeping and Administratie groups
+@e2e exclude not covered, spec drift: the relocation is not in the manifest. All seven leaves are still children of the Bookkeeping and Administratie menu groups in `src/manifest.json`, and `src/menu-layout.json` lists only `BookkeepingDestructionReport` under `removals`. A test asserting this scenario would fail today.
 
 - **GIVEN** the rebuilt shillinq front-end with the updated `menu-layout.json`
 - **WHEN** an operator opens the left navigation
@@ -26,6 +27,7 @@ PHP is added or changed by this requirement.
   `Bewaartermijnen` MUST NOT appear under the `Administratie` group
 
 #### Scenario: Each relocated page is reachable from Settings → Governance & Compliance
+@e2e exclude not covered, spec drift: `src/menu-layout.json` `settingsSection` has no governance-compliance section and lists none of the seven leaves, so there is no Settings entry to open.
 
 - **GIVEN** the Settings page with the new `governance-compliance` section
 - **WHEN** the operator opens Settings and selects "Governance & Compliance"
@@ -34,6 +36,7 @@ PHP is added or changed by this requirement.
   old top-level leaf opened
 
 #### Scenario: Deep links to relocated routes still resolve
+@e2e exclude covered by tests/Unit/Manifest/GovernanceCompliancePagesTest.php::testEveryGovernancePageKeepsItsRoute (phpunit: all seven pages are manifest pages with their routes). Not asserted: that a browser renders the page, which needs a stack.
 
 - **GIVEN** the relocated leaves were dropped from the menu via `removals`
 - **WHEN** a user navigates directly to a relocated route (e.g. the
@@ -46,6 +49,7 @@ PHP is added or changed by this requirement.
 `BookkeepingAuditTrail`, `BookkeepingChangeHistory`, `BookkeepingActivityFeed`, `BookkeepingDestructionReport`, and `BookkeepingComplianceExport` are audit evidence; moving them into Settings MUST NOT add any create/update/delete control, and they MUST stay read-only views over their existing register objects.
 
 #### Scenario: No write affordance is introduced by the move
+@e2e exclude covered by tests/Unit/Manifest/GovernanceCompliancePagesTest.php::testTheLogAndExportPagesAreReadOnly (phpunit: the four log pages are `logs` pages and the compliance export is a GET form). Not asserted: the rendered controls.
 
 - **GIVEN** any of the five log/export pages opened from Settings → Governance
   & Compliance
@@ -59,6 +63,7 @@ PHP is added or changed by this requirement.
 `AllocationRules` (schema `AllocationRule`) is rule metadata declared per ADR-031 and no `AllocationService.allocate()` runs; relocating it into Settings MUST NOT introduce any allocation execution path, and it MUST stay editable rule config.
 
 #### Scenario: Relocation adds no allocation service
+@e2e exclude not covered, spec drift: `lib/Lifecycle/Action/EvaluateAllocationRulesAction.php` executes the AllocationRule metadata, so the premise that nothing does is no longer true.
 
 - **GIVEN** the shillinq codebase after this change
 - **WHEN** scanned for a new `AllocationService` or any code that executes the

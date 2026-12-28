@@ -155,6 +155,8 @@ Per ADR-031 anti-pattern list, shillinq MUST NOT author an
 - **WHEN** the operator tries to skip `validated` and trigger `submit`
 - **THEN** the transition MUST fail.
 
+@e2e exclude covered by tests/Unit/Scenario/Iv3ExportLifecycleScenariosTest.php::testAGeneratedExportCannotBeSubmittedDirectly (phpunit; the lifecycle has no transition from generated to submitted, and submit starts from validated only; with submit moved to start from generated the test fails)
+
 ### Requirement: REQ-IV3-006: Submission to CBS SHALL be an OR `ScheduledWorkflow` consuming the `cbs-iv3` OpenConnector source
 
 The submission MUST be expressed as an OR `ScheduledWorkflow` (per
@@ -230,6 +232,8 @@ Gemeenten 2020).
 - **WHEN** queried in 2026 (within the 10-year retention)
 - **THEN** the record MUST be returned with audit trail intact.
 
+@e2e exclude covered in part by tests/Unit/Scenario/Iv3ExportLifecycleScenariosTest.php::testTheExportDeclaresATenYearRetention (phpunit; the register declares the 10-year Selectielijst retention. Querying a stored record with its audit trail needs a live OpenRegister and is not tested here)
+
 ### Requirement: The Iv3 report shows case costs per taakveld from the case type classification (REQ-IV3-010)
 
 For a quarter the Iv3 report SHALL show, per taakveld, the cost of the hours booked on objects of each configured cost source, where the taakveld is read from the object's type. Each object SHALL be costed through `SubjectCostService`. A refinement code SHALL be counted under its `aggregatesUnder` parent. An object whose cost is incomplete SHALL be counted in hours and listed as incomplete, never added to the cost. Objects whose type has no taakveld SHALL form one row "Geen taakveld" naming those types. These costs SHALL be a section and CSV of their own and SHALL NOT be added to the lasten derived from GL lines.
@@ -277,6 +281,8 @@ Shillinq SHALL offer a report "Zaakkosten per zaaktype" that groups the cost of 
 - THEN the report shows a row "Omgevingsvergunning" with 2 cases and EUR 1,250.00 and a row "Bezwaar" with 1 case and EUR 400.00
 - AND the total of EUR 1,650.00 equals the total of the case cost section of the Iv3 report for Q3
 
+@e2e exclude covered by tests/Unit/Reporting/SubjectCostsPerTypeReportGeneratorTest.php::testCasesAreGroupedByTheirType and ::testThePeriodTotalEqualsTheIv3CaseCostSection (phpunit; the rows, counts and the EUR 1,650.00 total, equal to the Iv3 case cost section; with a case's cost no longer added to its type both fail)
+
 #### Scenario: A case with an incomplete cost is listed, not summed
 
 - GIVEN in Q3 a case of type "Bezwaar" with hours by a person who has no cost rate, next to a case of the same type costing EUR 400.00
@@ -291,8 +297,12 @@ Shillinq SHALL offer a report "Zaakkosten per zaaktype" that groups the cost of 
 - WHEN the controller opens "Zaakkosten per zaaktype"
 - THEN the report says "Zaakkosten per zaaktype komen uit Dossiq. Dossiq is niet geïnstalleerd." or "Uren komen uit Humaniq. Humaniq is niet geïnstalleerd." and shows no amount, not EUR 0.00
 
+@e2e exclude covered by tests/Unit/Reporting/SubjectCostsPerTypeReportGeneratorTest.php::testAMissingAppIsNamedNotShownAsZero (phpunit; both the Dossiq and the Humaniq message, no figure and no 0.00; with the missing-app branch skipped the test fails. The page rows of the controller are covered by tests/Unit/Controller/SubjectCostReportControllerTest.php::testAMissingAppIsNamedWithoutAFigure)
+
 #### Scenario: The grouping exports to CSV
 
 - GIVEN the report for Q3 with the rows "Omgevingsvergunning" and "Bezwaar" and one incomplete case
 - WHEN the controller exports it to CSV
 - THEN the CSV holds one line per case type with period, type, number of cases, hours, cost and number of incomplete cases, and the same totals as the page
+
+@e2e exclude covered by tests/Unit/Reporting/SubjectCostsPerTypeReportGeneratorTest.php::testTheGroupingExportsToCsv (phpunit; one line per type with period, type, cases, hours, cost and incomplete count, then the total; with a case's cost no longer added to its type the test fails)

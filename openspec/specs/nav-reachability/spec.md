@@ -20,6 +20,8 @@ the check MUST exit non-zero — it MUST NOT fall back to a structural lint or
 any other approximation of the merge semantics.
 
 #### Scenario: The library resolves and the check runs
+@e2e exclude CLI run, not a browser flow; proven by tests/vitest/navReachabilityScript.spec.js (resolves the library buildManifest and passes on this repository) (vitest)
+
 
 - **WHEN** `node_modules/@conduction/nextcloud-vue/src/utils/buildManifest.js`
   is present
@@ -34,6 +36,8 @@ any other approximation of the merge semantics.
 - @e2e exclude verified by running `npm run check:nav-reachability` against the real `node_modules` install (Node/CLI-level module resolution), not a browser flow
 
 #### Scenario: The library cannot be resolved — fail closed
+@e2e exclude CLI run, not a browser flow; proven by tests/vitest/navReachabilityScript.spec.js (fails closed and names the missing dependency when the library is absent) (vitest)
+
 
 - **WHEN** neither `node_modules/@conduction/nextcloud-vue/src/utils/
   buildManifest.js` nor the sibling-worktree fallback path exists
@@ -66,6 +70,8 @@ NOT be treated as page links.
 @e2e exclude node-level graph walk, not a browser flow; covered by tests/vitest/validateNavReachability.spec.js::a page named by a menu entry route is reachable (vitest)
 
 #### Scenario: A detail page reachable via its index's `detailRoute`
+@e2e exclude node-level graph walk, not a browser flow; covered by tests/vitest/validateNavReachability.spec.js (a detail page is reachable through its reachable index page's detailRoute) (vitest)
+
 
 - **GIVEN** an index page `Invoices` is reachable and its `config.detailRoute`
   is `InvoiceDetail`

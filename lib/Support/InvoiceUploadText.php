@@ -26,12 +26,19 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Support;
 
+use OCA\Shillinq\Service\Extraction\ExtractionPrefillService;
+
 /**
  * Format detection, CSV rows and cents for the "Import bill" upload.
  *
  * @spec openspec/specs/shillinq-bill-import-modal/spec.md
  */
 final class InvoiceUploadText {
+	/**
+	 * The extraction status of an import that still awaits review.
+	 */
+	public const PENDING_REVIEW = ExtractionPrefillService::STATUS_PENDING_REVIEW;
+
 	/**
 	 * Infer the import format from a file name extension, falling back to a
 	 * content sniff (a leading `<` implies XML/UBL).

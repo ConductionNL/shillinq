@@ -138,6 +138,45 @@ class AssignmentRateRefresher {
 			return 0;
 		}
 
+		$cardKeys = $this->cardKeys(templateKey: $templateKey, administrationId: $administrationId);
+
+		$written = 0;
+		foreach ($this->rows(schema: self::ASSIGNMENT_SCHEMA, administrationId: $administrationId) as $assignment) {
+			$written += $this->writtenFor(assignment: $assignment, cardKeys: $cardKeys);
+		}
+
+		return $written;
+	}//end refreshForVersion()
+
+	/**
+	 * 1 when the assignment sits on one of the cards and its rate was written, else 0.
+	 *
+	 * @param array<string,mixed> $assignment The assignment row.
+	 * @param list<string>        $cardKeys   Every key the version's rate card is known by.
+	 *
+	 * @return int
+	 */
+	private function writtenFor(array $assignment, array $cardKeys): int {
+		if (in_array((string)($assignment['rateCardId'] ?? ''), $cardKeys, true) === false) {
+			return 0;
+		}
+
+		if ($this->refresh(assignment: $assignment)['written'] === true) {
+			return 1;
+		}
+
+		return 0;
+	}//end writtenFor()
+
+	/**
+	 * Every key a rate card is known by, starting from the version's template key.
+	 *
+	 * @param string $templateKey The version's template key.
+	 * @param string $administrationId The administration to read templates from.
+	 *
+	 * @return list<string> The keys.
+	 */
+	private function cardKeys(string $templateKey, string $administrationId): array {
 		$cardKeys = [$templateKey];
 		foreach ($this->rows(schema: 'RateCardTemplate', administrationId: $administrationId) as $template) {
 			$keys = array_filter([(string)($template['id'] ?? ''), (string)($template['templateId'] ?? '')], static fn (string $key): bool => $key !== '');
@@ -146,17 +185,8 @@ class AssignmentRateRefresher {
 			}
 		}
 
-		$written = 0;
-		foreach ($this->rows(schema: self::ASSIGNMENT_SCHEMA, administrationId: $administrationId) as $assignment) {
-			if (in_array((string)($assignment['rateCardId'] ?? ''), $cardKeys, true) === true
-				&& $this->refresh(assignment: $assignment)['written'] === true
-			) {
-				$written++;
-			}
-		}
-
-		return $written;
-	}//end refreshForVersion()
+		return $cardKeys;
+	}//end cardKeys()
 
 	/**
 	 * The rows of a schema in one administration, as records with their id.

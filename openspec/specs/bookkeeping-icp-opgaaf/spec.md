@@ -27,12 +27,14 @@ When an invoice is created for a counterparty in another EU member state with `c
 - **GIVEN** a counterparty with `vatId: "BE0123456789"` and `country: "BE"`
 - **WHEN** the bookkeeper saves an invoice with `supplyDate: 2026-06-15` and `icpContext.treatAsIcp: true`
 - **THEN** the system MUST call VIES, persist a `ViesValidation` with `valid: true` and `requestId` from the response, set the invoice's `icpContext.viesValidationId` to the new validation's UUID, and zero-rate the invoice on the zero-rated GL account for the supply type.
+@e2e exclude partly covered by tests/Unit/Service/ViesServiceTest.php::testParseValidResponse (phpunit: a valid VIES answer parses as valid, with its `requestId` and a validity window of one day). Not covered: nothing on the invoice-save path persists the `ViesValidation`, sets `icpContext.viesValidationId` or zero-rates the invoice, so those three Then clauses have no assertion.
 
 #### Scenario: VIES returns invalid VAT-ID
 
 - **GIVEN** the bookkeeper attempts to save an invoice with `vatId: "BE9999999999"` and `icpContext.treatAsIcp: true`
 - **WHEN** VIES returns `valid: false` for the VAT-ID
 - **THEN** the save MUST be blocked with error code `icp.vatid.invalid` and a hint to correct the VAT-ID or invoice with NL BTW (non-zero-rated).
+@e2e exclude partly covered by tests/Unit/Service/ViesServiceTest.php::testParseInvalidResponse (phpunit: a definitive rejection parses as `valid: false`, not an outage). Not built: no code blocks an invoice save with `icp.vatid.invalid`, so the block and its hint have no assertion.
 
 #### Scenario: VIES outage with recent valid history
 
@@ -40,6 +42,7 @@ When an invoice is created for a counterparty in another EU member state with `c
 - **AND** a recent `ViesValidation` record exists for the same VAT-ID with `valid: true` and `validationTimestamp >= today - 30 days`
 - **WHEN** the invoice is saved
 - **THEN** the system MUST attach the prior `ViesValidation`, set `Counterparty.vatIdValidationStatus: vies_outage`, and create a revalidation task in the job queue for the next scheduled run.
+@e2e exclude partly covered by tests/Unit/Service/ViesServiceTest.php::testValidateReusesPriorValidOnOutage (phpunit: on a network outage a valid record from ten days earlier is attached and the evidence is saved), tests/Unit/Service/Tax/VatNumberCheckTest.php::testViesIsDown (phpunit: the counterparty reads `vies_outage` and keeps its last valid date, also on a second try) and tests/Unit/BackgroundJob/ViesOutageRetryJobTest.php::testRunRevalidatesPendingOutage (phpunit: the next job run revalidates a pending outage). The 30-day cutoff and the invoice-save path itself are not asserted.
 
 ### REQ-ICP-002: Periodicity SHALL auto-switch from quarterly to monthly when cumulative goods supplies exceed EUR 50,000 in any calendar quarter
 
@@ -50,18 +53,21 @@ The system MUST monitor cumulative `IcpSupply` records where `supplyType` is `L`
 - **GIVEN** current periodicity is `quarterly` and Q1 2026 cumulative goods supplies are EUR 49,800
 - **WHEN** a goods invoice for EUR 300 to a Belgian B2B buyer is posted on 2026-03-28 (still in Q1)
 - **THEN** the system MUST create a `PeriodicitySwitch` with `status: active`, `switchFrom: quarterly`, `switchTo: monthly`, `triggerDate: 2026-03-28`, `effectiveDate: 2026-04-01` and notify the bookkeeper with a banner: "Maandelijkse aangifte verplicht vanaf 2026-04 wegens overschrijding EUR 50.000 leveringen goederen in 2026-Q1".
+@e2e exclude partly covered by tests/Unit/Service/IcpCalculatorTest.php::testPeriodicityBreachAtThreshold and tests/Unit/Service/IcpServiceTest.php::testPeriodicityCheckDetectsBreach (phpunit: EUR 49,800 plus EUR 300 of goods and triangulation in one quarter is a breach with a cumulative EUR 50,100, exactly EUR 50,000 is not, services do not count). Not built, so not covered: nothing creates the `PeriodicitySwitch` record, its effective date of 2026-04-01 or the banner; `periodicityCheck` only answers whether the quarter breached.
 
 #### Scenario: Monthly filings for remainder of year after threshold breach
 
 - **GIVEN** periodicity just switched to monthly at 2026-04-01 following Q1 2026 breach
 - **WHEN** the bookkeeper opens the ICP screen in April 2026
 - **THEN** the period selector MUST show only monthly options (2026-04, 2026-05, ..., 2026-12), not quarterly; the filings for 2026-Q2, 2026-Q3 MUST NOT be presented as quarter-level aggregations.
+@e2e exclude not built: the ICP statement modal (src/modals/PrepareIcpStatementModal.vue) lets the bookkeeper pick a quarter or a month and nothing limits it to monthly periods after a breach; there is no periodicity state to assert against.
 
 #### Scenario: Revert to quarterly after four consecutive quarters below threshold
 
 - **GIVEN** periodicity is monthly and all four quarters of 2025 had goods supplies below EUR 50,000
 - **WHEN** the calendar year 2026 begins
 - **THEN** the system MUST offer the bookkeeper a confirmation dialog: "Periodicity may revert to quarterly for 2026 based on 2025 thresholds. Confirm to proceed or keep monthly." If confirmed, revert to `quarterly` effective 2026-01-01.
+@e2e exclude not built: no code offers the January confirmation dialog or reverts the periodicity; the scenario has no implementation to assert.
 
 ### REQ-ICP-003: IcpSupply records SHALL aggregate by buyerVatId and supplyType, one line per unique combination per period
 
@@ -111,6 +117,7 @@ Before an `IcpOpgaaf` transitions to `finalized` state, the system MUST verify t
 - **GIVEN** ICP-opgaaf total EUR 87,450.12, rubriek 3b EUR 87,200.00
 - **WHEN** finalization is attempted
 - **THEN** it MUST fail with `icp.reconciliation.mismatch`; the drill-down MUST list the EUR 250.12 of supplies in the ICP filing but not reconciled in rubriek 3b, with invoice references.
+@e2e exclude covered in part by tests/Unit/Scenario/BookkeepingIcpOpgaafScenariosTest.php::testDivergenceBeyondToleranceDeniesFinalize (phpunit: an ICP total of EUR 87,450.12 against rubriek 3b of EUR 87,200.00 denies finalization, and the denial is not the missing-return one). Not built, so not asserted: the guard only answers false and does not log or return the code `icp.reconciliation.mismatch`, and nothing lists the EUR 250.12 of unreconciled supplies with invoice references.
 
 #### Scenario: BTW-aangifte does not yet exist for the period
 
@@ -192,6 +199,7 @@ If the buyer VAT-ID is missing at PDF-render time, rendering MUST fail loudly wi
   - "Seller VAT-ID: NL0987654321"
   - "BTW verlegd" (Dutch) or "VAT reverse-charged" (English, configurable per invoice language)
   - "Supply type: Goods" or equivalent
+@e2e exclude covered in part by tests/Unit/Service/ArInvoiceIcpPdfRendererTest.php::testRenderIcpGoodsInvoiceIncludesReverseChargeNotice (phpunit: the rendered HTML of a goods invoice to BE0123456789 from NL0987654321 holds both VAT-IDs, "VAT reverse-charged" and "Goods", and the ICP block reports the buyer VAT-ID and supply type L). Not asserted: the exact "Buyer VAT-ID:" and "Seller VAT-ID:" labels, the Dutch "BTW verlegd" variant, and the Download PDF click.
 
 #### Scenario: PDF render fails on missing buyer VAT-ID
 

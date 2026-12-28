@@ -80,14 +80,27 @@ final class PortalManifestWords {
 				continue;
 			}
 
-			// An empty label is the choice of no label: nothing to translate.
-			if (is_string($value) === true && $value !== '' && in_array($key, self::TEXT_KEYS, true) === true) {
-				$manifest[$key] = $this->l10n->t($value);
-			}
+			$manifest[$key] = $this->translateText(key: $key, value: $value);
 		}
 
 		return $manifest;
 	}//end translate()
+
+	/**
+	 * Translate one leaf when its key is a text key; an empty label is the choice of no label.
+	 *
+	 * @param int|string $key   The manifest key.
+	 * @param mixed      $value The leaf value.
+	 *
+	 * @return mixed The translated or untouched value.
+	 */
+	private function translateText(int|string $key, mixed $value): mixed {
+		if (is_string($value) === true && $value !== '' && in_array($key, self::TEXT_KEYS, true) === true) {
+			return $this->l10n->t($value);
+		}
+
+		return $value;
+	}//end translateText()
 
 	/**
 	 * A field's value names, translated; anything that is not a string stays.

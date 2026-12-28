@@ -50,6 +50,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\Shillinq\Service\PurchaseOrder\PeppolOrderEnvelope;
 
 /**
  * PurchaseOrderService edge-case tests.
@@ -64,6 +65,7 @@ use RuntimeException;
 #[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
 #[UsesClass(\OCA\Shillinq\Util\ObjectRows::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Shillinq\Support\Cents::class)]
+#[UsesClass(PeppolOrderEnvelope::class)]
 final class PurchaseOrderServiceEdgesTest extends TestCase {
 
 	/**
@@ -389,6 +391,25 @@ final class PurchaseOrderServiceEdgesTest extends TestCase {
 		self::assertSame(100.0, $po['totalAmount']);
 
 	}//end testRequisitionPolicyChecksTheRequisitionStatus()
+
+	/**
+	 * With the requisition policy unset or off, a PO with no requisition is
+	 * created as before.
+	 *
+	 * @return void
+	 */
+	public function testRequisitionPolicyIsInertByDefault(): void {
+		foreach ([[], ['require_approved_requisition_for_po' => 'false']] as $config) {
+			$os = new InMemoryObjectServiceStub();
+			$service = $this->buildService(objectService: $os, config: $config);
+
+			$po = $service->createPurchaseOrder(administrationId: 'adm-1', payload: $this->payload());
+
+			self::assertSame(100.0, $po['totalAmount']);
+			self::assertCount(1, $os->saved);
+		}
+
+	}//end testRequisitionPolicyIsInertByDefault()
 
 	/**
 	 * Creating a PO numbers it after this year's existing POs, emits one

@@ -51,7 +51,7 @@ batch, a line without an `apTransactionRef`, or any thrown lookup all DENY the e
 - **THEN** the export is ALLOWED
 
 #### Scenario: The duplicate-payment check fails closed
-@e2e exclude a fault-injection path (failed lookup, unreadable audit trail, unknown caller, unavailable service) a browser cannot provoke
+@e2e exclude a fault-injection path a browser cannot provoke; covered by tests/Unit/Lifecycle/PaymentRunDuplicateGuardTest.php::testMissingObjectIdIsBlocked, ::testLineWithoutRefIsBlocked and ::testLookupFailureFailsClosed (phpunit), each asserting the export is denied
 
 - **WHEN** the batch cannot be identified, a line carries no `apTransactionRef`, or the cross-object
   lookup throws
@@ -97,7 +97,7 @@ treated as empty.
 - **THEN** the close proceeds
 
 #### Scenario: An unreadable suspense worklist fails closed
-@e2e exclude a fault-injection path (failed lookup, unreadable audit trail, unknown caller, unavailable service) a browser cannot provoke
+@e2e exclude a fault-injection path a browser cannot provoke; covered by tests/Unit/Service/PeriodCloseServiceGuardsTest.php::testUnverifiableSuspenseWorklistBlocksClose (phpunit), which makes the worklist throw and expects the close blocked, logged and nothing saved
 
 - **WHEN** the suspense worklist cannot be computed (lookup failure)
 - **THEN** the close is BLOCKED (fail-closed), not allowed
@@ -112,8 +112,6 @@ object's audit trail with actor and time.
 
 #### Scenario: A bookkeeper holds an invoice until the credit note arrives
 
-@e2e exclude covered by tests/Unit/PaymentRun/PaymentBlockServiceTest.php::testABlockStoresTheReasonAndTheActor (phpunit)
-
 - GIVEN a bookkeeper on the detail page of overdue invoice 2026-0419 of EUR 605.00
 - WHEN they press Block payment and enter the reason Wacht op creditnota
 - THEN the page shows the invoice as payment blocked with that reason
@@ -121,8 +119,6 @@ object's audit trail with actor and time.
 - AND the audit trail names the bookkeeper and the time
 
 #### Scenario: A block needs a reason
-
-@e2e exclude covered by tests/Unit/PaymentRun/PaymentBlockServiceTest.php::testAReasonIsRequiredBothWays (phpunit)
 
 - GIVEN the Block payment dialog on an invoice
 - WHEN the bookkeeper confirms with an empty reason
@@ -136,8 +132,6 @@ block on a payee SHALL NOT stop its invoices being received, issued or
 posted.
 
 #### Scenario: A bookkeeper blocks a supplier whose IBAN changed
-
-@e2e exclude covered by tests/Unit/PaymentRun/PaymentBlockServiceTest.php::testASupplierBlockStoresTheReasonAndKeepsTheRecord (phpunit)
 
 - GIVEN a bookkeeper on the payee detail page of Schoonmaakbedrijf De Vries
 - WHEN they press Block payment with the reason IBAN change under verification

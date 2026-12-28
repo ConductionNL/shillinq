@@ -51,6 +51,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Shillinq\Service\Vat\VatFiscalUnityResolver
  * @uses \OCA\Shillinq\Support\RegisterSlug
  * @uses \OCA\Shillinq\Util\ObjectRows
+ * @uses \OCA\Shillinq\Service\Vat\VatReturnScan
  */
 final class DutchOutputsRefuseOtherJurisdictionsTest extends TestCase {
 
