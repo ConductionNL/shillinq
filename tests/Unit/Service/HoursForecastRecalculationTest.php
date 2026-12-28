@@ -124,8 +124,7 @@ final class HoursForecastRecalculationTest extends TestCase {
 	public function testAWorseningStatusStoresTheSwitchAlertWithTheSickPeriod(): void {
 		$result = $this->build()->recalculate(
 			year: $this->year(status: 'ON_RATE', hours: 1000.0),
-			forecastInput: ['asOf' => '2026-09-30'],
-			sickPeriod: ['start' => '2026-09-01', 'end' => '2026-09-14']
+			forecastInput: ['asOf' => '2026-09-30', 'sickPeriod' => ['start' => '2026-09-01', 'end' => '2026-09-14']]
 		);
 
 		self::assertSame('RISK', $result['year']['thresholdStatus']);
@@ -144,8 +143,7 @@ final class HoursForecastRecalculationTest extends TestCase {
 	public function testAnUnchangedStatusStoresNoAlert(): void {
 		$result = $this->build()->recalculate(
 			year: $this->year(status: 'RISK', hours: 1000.0),
-			forecastInput: ['asOf' => '2026-09-30'],
-			sickPeriod: ['start' => '2026-09-01', 'end' => '2026-09-14']
+			forecastInput: ['asOf' => '2026-09-30', 'sickPeriod' => ['start' => '2026-09-01', 'end' => '2026-09-14']]
 		);
 
 		self::assertNull($result['alert']);

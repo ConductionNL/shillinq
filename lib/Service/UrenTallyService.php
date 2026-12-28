@@ -118,29 +118,40 @@ final class UrenTallyService {
 	 * @return array{category:string,ingevoerd:float,geteld:float,notitie:string|null}|null
 	 */
 	private function countedEntry(mixed $entry): ?array {
-		if (is_array($entry) === false) {
+		if (is_array($entry) === false || (string)($entry['category'] ?? '') === '') {
 			return null;
 		}
 
-		$category = (string)($entry['category'] ?? '');
-		if ($category === '') {
-			return null;
-		}
+		$category = (string)$entry['category'];
 
-		$hours = (float)($entry['hours'] ?? 0);
+		$hours   = (float)($entry['hours'] ?? 0);
 		$capInfo = $this->guard->pasReistijdCapToe(category: $category, hours: $hours);
-		if (in_array($category, self::NON_COUNTING_CATEGORIES, true) === true) {
-			$capInfo['countedHours'] = 0.0;
-		}
 
 		return [
 			'category' => $category,
 			'ingevoerd' => $hours,
-			'geteld' => $capInfo['countedHours'],
+			'geteld' => $this->countedHours(category: $category, capped: $capInfo['countedHours']),
 			'notitie' => $capInfo['capNote'],
 		];
 
 	}//end countedEntry()
+
+	/**
+	 * The hours an entry adds: its capped hours, or none for a non-counting category such as SICK.
+	 *
+	 * @param string $category The entry's category.
+	 * @param float  $capped   Its hours after the travel-time cap.
+	 *
+	 * @return float The counted hours.
+	 */
+	private function countedHours(string $category, float $capped): float {
+		if (in_array($category, self::NON_COUNTING_CATEGORIES, true) === true) {
+			return 0.0;
+		}
+
+		return $capped;
+
+	}//end countedHours()
 
 	/**
 	 * Aggregate YTD UrenDagregistratie entries into a UrencriteriumYear patch.

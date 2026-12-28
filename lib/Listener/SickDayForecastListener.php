@@ -75,19 +75,17 @@ final class SickDayForecastListener implements IEventListener {
 	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md#scenario-omslagalert-bij-ziekte
 	 */
 	public function handle(Event $event): void {
-		$entity = null;
-		if ($event instanceof ObjectCreatedEvent) {
-			$entity = $event->getObject();
-		} else if ($event instanceof ObjectUpdatedEvent) {
-			$entity = $event->getNewObject();
-		}
-
-		if ($entity === null || $this->schemaResolver->schemaSlug(entity: $entity) !== self::DAY_SCHEMA) {
+		$entity = match (true) {
+			$event instanceof ObjectCreatedEvent => $event->getObject(),
+			$event instanceof ObjectUpdatedEvent => $event->getNewObject(),
+			default => null,
+		};
+		if ($this->schemaResolver->schemaSlug(entity: $entity) !== self::DAY_SCHEMA) {
 			return;
 		}
 
 		try {
-			$this->recalculation->recalculateForSickDay(registration: ($entity->getObject() ?? []), asOf: gmdate('Y-m-d'));
+			$this->recalculation->recalculateForSickDay(registration: ($entity?->getObject() ?? []), asOf: gmdate('Y-m-d'));
 		} catch (Throwable $e) {
 			$this->logger->warning('SickDayForecastListener: forecast not recalculated', ['exception' => $e->getMessage()]);
 		}

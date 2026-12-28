@@ -148,8 +148,7 @@ final class HoursAlertServiceTest extends TestCase {
 				'forecastYearEnd' => 900.0,
 				'thresholdStatus' => 'CRITICAL',
 			],
-			oldStatus: 'RISK',
-			newStatus: 'CRITICAL'
+			oldStatus: 'RISK'
 		);
 
 		self::assertSame('APPORTIONMENT_CRITICAL', $alert['type']);
@@ -180,8 +179,7 @@ final class HoursAlertServiceTest extends TestCase {
 					'forecastYearEnd' => 1150.0,
 					'thresholdStatus' => 'RISK',
 				],
-				oldStatus: 'ON_RATE',
-				newStatus: 'RISK'
+				oldStatus: 'ON_RATE'
 			),
 			sickPeriod: ['start' => '2026-09-01', 'end' => '2026-09-14']
 		);
@@ -204,7 +202,7 @@ final class HoursAlertServiceTest extends TestCase {
 	public function testSwitchAlertWithoutACompleteSickPeriodNamesOnlyTheStatuses(): void {
 		$year = ['administrationId' => 'adm-1', 'forecastYearEnd' => 1150.0];
 
-		$plain = $this->build()->buildSwitchAlert(year: $year, oldStatus: 'ON_RATE', newStatus: 'RISK');
+		$plain = $this->build()->buildSwitchAlert(year: ['thresholdStatus' => 'RISK'] + $year, oldStatus: 'ON_RATE');
 		$half  = $this->build()->withSickPeriod(alert: $plain, sickPeriod: ['start' => '2026-09-01']);
 
 		self::assertSame('Prognose-omslag van ON_RATE naar RISK', $plain['cause']);

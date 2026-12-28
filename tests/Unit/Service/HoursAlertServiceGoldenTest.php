@@ -135,12 +135,12 @@ final class HoursAlertServiceGoldenTest extends TestCase {
 		$this->assertSame(
 			$this->seeded(type: 'APPORTIONMENT_CRITICAL', urgency: 'CRITICAL', date: $today)
 			+ ['cause' => 'Prognose-omslag van RISK naar CRITICAL', 'actionPerspective' => self::TEKORT],
-			$service->buildSwitchAlert(year: $this->year(forecast: 1150.0), oldStatus: 'RISK', newStatus: 'CRITICAL')
+			$service->buildSwitchAlert(year: ['thresholdStatus' => 'CRITICAL'] + $this->year(forecast: 1150.0), oldStatus: 'RISK')
 		);
 		$this->assertSame(
 			$this->seeded(type: 'APPORTIONMENT_RISK', urgency: 'WARNING', date: $today)
 			+ ['cause' => 'Prognose-omslag van CRITICAL naar RISK', 'actionPerspective' => self::TEKORT],
-			$service->buildSwitchAlert(year: $this->year(forecast: 1150.0), oldStatus: 'CRITICAL', newStatus: 'RISK')
+			$service->buildSwitchAlert(year: ['thresholdStatus' => 'RISK'] + $this->year(forecast: 1150.0), oldStatus: 'CRITICAL')
 		);
 
 	}//end testOmslagAlertGolden()

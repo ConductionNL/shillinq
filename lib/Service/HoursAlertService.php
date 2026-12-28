@@ -243,15 +243,15 @@ final class HoursAlertService {
 	 * When a registered sick period triggered the recalculation, pass the alert
 	 * through {@see withSickPeriod()} so its cause names that period.
 	 *
-	 * @param array<string, mixed> $year      UrencriteriumYear record.
+	 * @param array<string, mixed> $year      UrencriteriumYear record after the switch: its thresholdStatus is the new status.
 	 * @param string               $oldStatus Previous status.
-	 * @param string               $newStatus New status.
 	 *
 	 * @return array<string, mixed> UrenAlert shape.
 	 *
 	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md#scenario-omslagalert-bij-ziekte
 	 */
-	public function buildSwitchAlert(array $year, string $oldStatus, string $newStatus): array {
+	public function buildSwitchAlert(array $year, string $oldStatus): array {
+		$newStatus = (string)($year['thresholdStatus'] ?? '');
 		$this->meldNietEscalerend(oldStatus: $oldStatus, newStatus: $newStatus);
 		$alert = $this->omslagSeed(year: $year, newStatus: $newStatus);
 
