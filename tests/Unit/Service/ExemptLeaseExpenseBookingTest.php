@@ -40,6 +40,7 @@ use PHPUnit\Framework\TestCase;
  * Covers OCA\Shillinq\Service\ExemptLeaseExpenseBooking.
  */
 #[CoversClass(ExemptLeaseExpenseBooking::class)]
+#[UsesClass(ExemptLeaseExpense::class)]
 #[UsesClass(ExemptLeasePosting::class)]
 #[UsesClass(LeaseAmortizationCalculator::class)]
 #[UsesClass(Cents::class)]

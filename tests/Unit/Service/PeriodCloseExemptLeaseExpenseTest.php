@@ -38,6 +38,8 @@ use Psr\Log\LoggerInterface;
  * Covers the exempt-lease step of OCA\Shillinq\Service\PeriodCloseService.
  */
 #[CoversClass(PeriodCloseService::class)]
+#[UsesClass(ExemptLeaseAccountMissingException::class)]
+#[UsesClass(PeriodCloseException::class)]
 #[UsesClass(RegisterSlug::class)]
 final class PeriodCloseExemptLeaseExpenseTest extends TestCase {
 
