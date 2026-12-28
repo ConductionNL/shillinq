@@ -1,0 +1,8 @@
+{
+	"$comment": "The public Zuiddrecht demo asks no donation: the demo logins of the cast (pieter, marieke and sanne) have already seen the Support Shillinq note, so it does not open on their first visit. The key is the one CnAppRoot's support dialog keeps through /api/preferences (support-dialog-seen = 1). Removing the set takes the flag away again.",
+	"userPreferences": [
+		{"user": "{{cast:pieter.uid}}", "key": "support-dialog-seen", "value": "1"},
+		{"user": "{{cast:mariekejansen.uid}}", "key": "support-dialog-seen", "value": "1"},
+		{"user": "{{cast:sannecollega.uid}}", "key": "support-dialog-seen", "value": "1"}
+	]
+}

@@ -77,6 +77,8 @@ config.yaml `rules.specs`).
 - **THEN** validation MUST fail with a "cadence required for
   recurring journals" error per REQ-JE-005.
 
+@e2e exclude covered by tests/Unit/Scenario/BookkeepingSchemaScenariosTest.php::testRecurringJournalWithoutCadenceIsRefused, testCadenceOnANonRecurringJournalIsRefused and testRecurringJournalWithACadenceIsAccepted (phpunit): the JournalEntry schema requires `cadence` when `journalType` is recurring, forbids it otherwise and allows `endsOn` and `count` to be null; the validation error names `cadence` as required rather than carrying the spec's wording
+
 ### REQ-JE-003: The `journalType` field SHALL be a closed enum of `manual`, `recurring`, `reversing`
 
 The system SHALL satisfy this requirement: The `journalType` field SHALL be a closed enum of `manual`, `recurring`, `reversing`.

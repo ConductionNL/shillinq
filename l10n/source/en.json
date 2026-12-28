@@ -2828,6 +2828,8 @@
         "Target Dimension": "Target Dimension",
         "Target GL Account": "Target GL Account",
         "Target account": "Target account",
+        "Target ledger": "Target ledger",
+        "Ledger for account {number}": "Ledger for account {number}",
         "Targets": "Targets",
         "Tarief %": "Rate %",
         "Task Field": "Task Field",
