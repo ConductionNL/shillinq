@@ -58,7 +58,7 @@ final class HoursForecastRecalculation {
 	 * @param array<string, mixed>                $forecastInput The forecast input: dailyTallies, asOf, vakanties...
 	 * @param array{start?: string, end?: string} $sickPeriod    The sick period that triggered the recalculation, dates Y-m-d; empty when none did.
 	 *
-	 * @return array{year: array<string, mixed>, alert: array<string, mixed>|null} The stored year, and the stored alert (null when the status did not worsen).
+	 * @return array{year: array<string, mixed>, alert: array<string, mixed>|null} The stored year and the stored alert, null when not worsened.
 	 *
 	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md#scenario-omslagalert-bij-ziekte
 	 */
