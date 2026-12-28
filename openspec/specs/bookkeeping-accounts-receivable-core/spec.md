@@ -663,6 +663,7 @@ status pending SHALL leave its invoice issued and open.
 - GIVEN order 100231 paid by iDEAL with provider payment id tr_example0001
 - WHEN it is invoiced
 - THEN its AR invoice page shows state paid and payment reference tr_example0001
+@e2e exclude covered in part by tests/Unit/Service/Webshop/WebshopOrderInvoicerTest.php::testAPaidOrderIsSettledOnTheClearingAccount (phpunit: a paid order's invoice is moved to paid with the mark-paid transition and keeps the provider payment reference tr_7Qw2 on it). Not asserted: that the AR invoice page shows the state and the reference
 
 ### Requirement: A refunded or cancelled order is credited (REQ-SWO-005)
 
@@ -692,6 +693,7 @@ they differ, and the bookkeeper SHALL be notified.
 - WHEN the order is written
 - THEN no invoice is written
 - AND the Web shop orders page shows order 100233 as refused with both totals in the reason
+@e2e exclude covered in part by tests/Unit/Service/Webshop/WebshopOrderInvoicerTest.php::testAnOrderThatCannotBeInvoicedIsRefused (phpunit: an order whose lines add up to 22.85 against a total of 23.85 writes no invoice, is refused with a reason naming both totals and is stored as refused). Not asserted: the Web shop orders page
 
 ### Requirement: An issued invoice takes the next number of its series (REQ-SIIC-001)
 
