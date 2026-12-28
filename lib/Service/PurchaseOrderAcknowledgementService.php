@@ -59,14 +59,12 @@ class PurchaseOrderAcknowledgementService implements PurchaseOrderAcknowledgerIn
 	 *
 	 * @param ContainerInterface                  $container The container, for OpenRegister's services.
 	 * @param LoggerInterface                     $logger    The logger.
-	 * @param PortalSubjectResolver               $subjects  The subject resolver.
 	 *
 	 * @spec openspec/changes/portal-supplier-po-acknowledgement/specs/portal-supplier-po-acknowledgement/spec.md
 	 */
 	public function __construct(
 		private readonly ContainerInterface $container,
 		private readonly LoggerInterface $logger,
-		private readonly PortalSubjectResolver $subjects = new PortalSubjectResolver(),
 	) {
 	}//end __construct()
 
@@ -83,7 +81,8 @@ class PurchaseOrderAcknowledgementService implements PurchaseOrderAcknowledgerIn
 	public function acknowledge(array $claims, string $orderId): string {
 		$orderId    = trim($orderId);
 		$supplierId = self::supplierId(claims: $claims);
-		if ((string)($claims['audience'] ?? '') !== 'supplier' || $supplierId === '' || $this->subjects->isOpaqueId(target: $orderId) === false) {
+		$opaque     = (new PortalSubjectResolver())->isOpaqueId(target: $orderId);
+		if ((string)($claims['audience'] ?? '') !== 'supplier' || $supplierId === '' || $opaque === false) {
 			return self::FORBIDDEN;
 		}
 
