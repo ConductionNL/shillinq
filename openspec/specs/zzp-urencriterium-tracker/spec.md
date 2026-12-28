@@ -114,7 +114,7 @@ handelingsperspectieven.
 - **THEN** moet een alert van het type `FORECAST_RISK_DROP` worden gegenereerd, naast de informatieve `QUARTER_END`-alert
 - **AND** moet handelingsperspectief minimaal 3 concrete acties bevatten
 
-@e2e exclude a quarter-end batch rule with no screen of its own; proven by tests/Unit/Service/HoursAlertServiceTest.php (testQuarterBatchRaisesForecastRiskDropWhenUnderNorm) (phpunit)
+@e2e exclude a quarter-end batch rule with no screen of its own; proven by tests/Unit/Service/HoursAlertServiceTest.php (testQuarterBatchRaisesForecastRiskDropWhenUnderNorm), tests/Unit/Service/HoursQuarterAlertRunTest.php (testAQuarterEndUnderTheNormSavesBothAlertsOnce: the daily job's run saves both alerts on 30 September and no duplicates on a second run; testAQuarterEndAtTheNormSavesOnlyTheQuarterEndAlert; testADayThatIsNotAQuarterEndSavesNothing) and tests/Unit/BackgroundJob/HoursQuarterAlertJobTest.php (phpunit)
 
 #### Scenario: Omslagalert bij ziekte
 
