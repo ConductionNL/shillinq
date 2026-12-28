@@ -123,6 +123,8 @@ handelingsperspectieven.
 - **THEN** moet bij omslag naar RISICO direct een alert worden gegenereerd
 - **AND** moet de alert verwijzen naar de ziekteperiode als oorzaak
 
+@e2e exclude an alert rule with no screen of its own; proven by tests/Unit/Service/HoursAlertServiceTest.php (testSwitchAlertNamesTheSickPeriod) (phpunit)
+
 ### Requirement: REQ-URC-004 Categorisatie en wegingsregels
 
 The system SHALL satisfy this requirement: REQ-URC-004 Categorisatie en wegingsregels.

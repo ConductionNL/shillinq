@@ -240,13 +240,16 @@ final class HoursAlertService {
 	/**
 	 * Build an omslag alert (status drop).
 	 *
-	 * @param array<string, mixed> $year UrencriteriumYear record.
-	 * @param string $oldStatus Previous status.
-	 * @param string $newStatus New status.
+	 * When a registered sick period triggered the recalculation, pass the alert
+	 * through {@see withSickPeriod()} so its cause names that period.
+	 *
+	 * @param array<string, mixed> $year      UrencriteriumYear record.
+	 * @param string               $oldStatus Previous status.
+	 * @param string               $newStatus New status.
 	 *
 	 * @return array<string, mixed> UrenAlert shape.
 	 *
-	 * @spec openspec/changes/zzp-urencriterium-tracker/tasks.md#task-13
+	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md#scenario-omslagalert-bij-ziekte
 	 */
 	public function bouwOmslagAlert(array $year, string $oldStatus, string $newStatus): array {
 		$this->meldNietEscalerend(oldStatus: $oldStatus, newStatus: $newStatus);
@@ -261,6 +264,29 @@ final class HoursAlertService {
 
 		return $alert;
 	}//end bouwOmslagAlert()
+
+	/**
+	 * The switch alert with the sick period that caused it named in its cause.
+	 *
+	 * Without a complete period (a start and an end date) the alert is returned unchanged.
+	 *
+	 * @param array<string, mixed>                $alert      A switch alert from {@see bouwOmslagAlert()}.
+	 * @param array{start?: string, end?: string} $sickPeriod The sick period that triggered the recalculation, dates Y-m-d.
+	 *
+	 * @return array<string, mixed> The alert.
+	 *
+	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md#scenario-omslagalert-bij-ziekte
+	 */
+	public function withSickPeriod(array $alert, array $sickPeriod): array {
+		$start = trim((string)($sickPeriod['start'] ?? ''));
+		$end   = trim((string)($sickPeriod['end'] ?? ''));
+		if ($start === '' || $end === '') {
+			return $alert;
+		}
+
+		$alert['cause'] = ($alert['cause'] ?? '').sprintf(' door de ziekteperiode van %s tot en met %s', $start, $end);
+		return $alert;
+	}//end withSickPeriod()
 
 	/**
 	 * Generate handelingsperspectief acties from the year-state. Returns ≥3 acties.
