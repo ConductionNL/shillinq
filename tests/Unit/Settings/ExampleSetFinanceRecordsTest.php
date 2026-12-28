@@ -186,8 +186,10 @@ class ExampleSetFinanceRecordsTest extends TestCase {
 			$this->assertMatchesRegularExpression(pattern: '/^\{\{date:-?\d+\}\}$/', string: $invoice['invoiceDate'], message: $key);
 			$this->assertMatchesRegularExpression(pattern: '/^\{\{date:-?\d+\}\}$/', string: $invoice['dueDate'], message: $key);
 			$this->assertContains(needle: $invoice['customerId'], haystack: $debtors, message: $key);
-			$this->assertEqualsWithDelta(expected: $invoice['grossAmount'], actual: $invoice['netAmount'] + $invoice['vatAmount'], delta: 0.001, message: $key);
-			$this->assertEqualsWithDelta(expected: $invoice['netAmount'], actual: array_sum(array_column($invoice['invoiceLines'], 'netAmount')), delta: 0.001, message: $key);
+			$gross = $invoice['netAmount'] + $invoice['vatAmount'];
+			$lines = array_sum(array_column($invoice['invoiceLines'], 'netAmount'));
+			$this->assertEqualsWithDelta(expected: $invoice['grossAmount'], actual: $gross, delta: 0.001, message: $key);
+			$this->assertEqualsWithDelta(expected: $invoice['netAmount'], actual: $lines, delta: 0.001, message: $key);
 
 			$due = (int)substr($invoice['dueDate'], 7, -2);
 			if ($invoice['lifecycleState'] === 'issued' && $due < 0) {
@@ -196,7 +198,9 @@ class ExampleSetFinanceRecordsTest extends TestCase {
 		}
 
 		$this->assertSame(expected: 1, actual: $overdue, message: 'one open invoice is past its due date');
-		$this->assertSame(expected: ['issued', 'paid'], actual: array_values(array_unique(array_merge(['issued'], array_column($invoices, 'lifecycleState')))));
+		$states = array_values(array_unique(array_column($invoices, 'lifecycleState')));
+		sort($states);
+		$this->assertSame(expected: ['issued', 'paid'], actual: $states);
 	}//end testTheDashboardInvoicesAreCurrentAndBillTheSetsDebtors()
 
 	/**
