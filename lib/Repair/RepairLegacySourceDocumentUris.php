@@ -84,18 +84,17 @@ class RepairLegacySourceDocumentUris implements IRepairStep {
 	 */
 	public function run(IOutput $output): void {
 		$registerSlug = $this->settingsService->getRegisterSlug();
-		$counts       = [LegacySourceDocumentUri::REWRITTEN => 0, LegacySourceDocumentUri::MOVED_ASIDE => 0];
+		$outcomes     = [];
 		foreach (self::SCHEMAS as $schema) {
-			foreach ($this->repairSchema(output: $output, registerSlug: $registerSlug, schema: $schema) as $outcome) {
-				$counts[$outcome]++;
-			}
+			$outcomes = array_merge($outcomes, $this->repairSchema(output: $output, target: new ObjectFindTarget(register: $registerSlug, schema: $schema)));
 		}
 
+		$counts = array_count_values($outcomes);
 		$output->info(
 			sprintf(
 				'Shillinq: %d old source document link(s) rewritten to an attachment, %d kept aside and cleared.',
-				$counts[LegacySourceDocumentUri::REWRITTEN],
-				$counts[LegacySourceDocumentUri::MOVED_ASIDE]
+				($counts[LegacySourceDocumentUri::REWRITTEN] ?? 0),
+				($counts[LegacySourceDocumentUri::MOVED_ASIDE] ?? 0)
 			)
 		);
 	}//end run()
@@ -103,29 +102,37 @@ class RepairLegacySourceDocumentUris implements IRepairStep {
 	/**
 	 * Repair every record of one schema; a failure is reported and the other schemas go on.
 	 *
-	 * @param IOutput $output       The upgrade output.
-	 * @param string  $registerSlug The register.
-	 * @param string  $schema       The schema.
+	 * @param IOutput          $output The upgrade output.
+	 * @param ObjectFindTarget $target Its register and schema.
 	 *
 	 * @return list<string> The outcome of each record that changed.
 	 */
-	private function repairSchema(IOutput $output, string $registerSlug, string $schema): array {
+	private function repairSchema(IOutput $output, ObjectFindTarget $target): array {
 		$outcomes = [];
-		$target   = new ObjectFindTarget(register: $registerSlug, schema: $schema);
 		try {
-			foreach ($this->readAllRows(objectService: $this->objectService, registerSlug: $registerSlug, schema: $schema) as $row) {
-				$outcome = $this->repairRow(row: $row, target: $target);
-				if ($outcome !== null) {
-					$outcomes[] = $outcome;
-				}
+			foreach ($this->readAllRows(objectService: $this->objectService, registerSlug: (string) $target->register, schema: (string) $target->schema) as $row) {
+				$outcomes[] = $this->repairRow(row: $row, target: $target);
 			}
 		} catch (Throwable $e) {
-			$output->warning('Shillinq: the source document links of '.$schema.' were not repaired: '.$e->getMessage());
-			$this->logger->warning('Shillinq: source document link repair failed', ['schema' => $schema, 'exception' => $e->getMessage()]);
+			$this->reportFailure(output: $output, schema: (string) $target->schema, error: $e);
 		}
 
-		return $outcomes;
+		return array_values(array_filter($outcomes, static fn ($outcome): bool => $outcome !== null));
 	}//end repairSchema()
+
+	/**
+	 * Say that a schema's links were not repaired.
+	 *
+	 * @param IOutput   $output The upgrade output.
+	 * @param string    $schema The schema.
+	 * @param Throwable $error  What went wrong.
+	 *
+	 * @return void
+	 */
+	private function reportFailure(IOutput $output, string $schema, Throwable $error): void {
+		$output->warning('Shillinq: the source document links of '.$schema.' were not repaired: '.$error->getMessage());
+		$this->logger->warning('Shillinq: source document link repair failed', ['schema' => $schema, 'exception' => $error->getMessage()]);
+	}//end reportFailure()
 
 	/**
 	 * Repair one record and save it when it changed.
@@ -145,18 +152,24 @@ class RepairLegacySourceDocumentUris implements IRepairStep {
 			record: $this->rowPayload(row: $row),
 			resolve: fn (string $path): ?string => $this->attachments->attachmentFor(filesPath: $path)
 		);
-		if ($outcome === null) {
-			return null;
+		if ($outcome !== null) {
+			$this->save(record: $record, options: new ObjectSaveOptions(target: $target, uuid: $uuid));
 		}
 
-		$this->objectService->saveObject(
-			object: $this->storable(record: $record),
-			options: new ObjectSaveOptions(target: $target, uuid: $uuid),
-			_rbac: false,
-			_multitenancy: false
-		);
 		return $outcome;
 	}//end repairRow()
+
+	/**
+	 * Save a repaired record.
+	 *
+	 * @param array<string, mixed> $record  The repaired record.
+	 * @param ObjectSaveOptions    $options Where it is saved.
+	 *
+	 * @return void
+	 */
+	private function save(array $record, ObjectSaveOptions $options): void {
+		$this->objectService->saveObject(object: $this->storable(record: $record), options: $options, _rbac: false, _multitenancy: false);
+	}//end save()
 
 	/**
 	 * The record without its id and its `@` metadata keys.
