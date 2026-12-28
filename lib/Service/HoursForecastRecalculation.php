@@ -36,6 +36,11 @@ use OCA\Shillinq\Guard\UrencriteriumYearGuard;
 final class HoursForecastRecalculation {
 
 	/**
+	 * The day-registration category of a sick day: registered, but not counted toward the criterion.
+	 */
+	public const SICK_CATEGORY = 'SICK';
+
+	/**
 	 * Construct the service.
 	 *
 	 * @param HoursForecastService  $forecast The forecast builder.
@@ -94,4 +99,101 @@ final class HoursForecastRecalculation {
 		return ['year' => $stored, 'alert' => $this->store->saveObject(schema: 'UrenAlert', object: $alert)];
 
 	}//end recalculate()
+
+	/**
+	 * Recalculate the year of a registered sick day, naming the run of sick days around it as the cause.
+	 *
+	 * Any other registration, or a sick day without a tracked year, changes nothing.
+	 *
+	 * @param array<string, mixed> $registration The saved UrenDagregistratie record.
+	 * @param string               $asOf         The day the forecast runs from, Y-m-d.
+	 *
+	 * @return array{year: array<string, mixed>, alert: array<string, mixed>|null}|null The result, null when nothing was recalculated.
+	 *
+	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md#scenario-omslagalert-bij-ziekte
+	 */
+	public function recalculateForSickDay(array $registration, string $asOf): ?array {
+		$date = (string)($registration['date'] ?? '');
+		if (($registration['category'] ?? '') !== self::SICK_CATEGORY || preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) !== 1) {
+			return null;
+		}
+
+		$owner = [
+			'administrationId' => (string)($registration['administrationId'] ?? ''),
+			'enterpriseId'     => (string)($registration['enterpriseId'] ?? ''),
+		];
+		$year  = $this->store->findOne(
+			schema: 'UrencriteriumYear',
+			filters: $owner + ['calendarYear' => (int)substr($date, 0, 4)]
+		);
+		if ($year === null) {
+			return null;
+		}
+
+		[$tallies, $sickDays] = self::talliesAndSickDays(
+			registrations: $this->store->findAll(schema: 'UrenDagregistratie', filters: $owner),
+			calendarYear: substr($date, 0, 4)
+		);
+		$sickDays[$date] = true;
+
+		return $this->recalculate(
+			year: $year,
+			forecastInput: ['dailyTallies' => $tallies, 'asOf' => $asOf],
+			sickPeriod: self::sickRun(sickDays: $sickDays, date: $date)
+		);
+
+	}//end recalculateForSickDay()
+
+	/**
+	 * The counted hours per day of one calendar year, and its sick days.
+	 *
+	 * @param array<int, array<string, mixed>> $registrations The day registrations.
+	 * @param string                           $calendarYear  The year, four digits.
+	 *
+	 * @return array{0: array<string, float>, 1: array<string, true>} The tallies by date, and the sick dates.
+	 */
+	private static function talliesAndSickDays(array $registrations, string $calendarYear): array {
+		$tallies  = [];
+		$sickDays = [];
+		foreach ($registrations as $row) {
+			$day = (string)($row['date'] ?? '');
+			if (str_starts_with($day, $calendarYear.'-') === false) {
+				continue;
+			}
+
+			if (($row['category'] ?? '') === self::SICK_CATEGORY) {
+				$sickDays[$day] = true;
+				continue;
+			}
+
+			$tallies[$day] = (($tallies[$day] ?? 0.0) + (float)($row['countedHours'] ?? $row['hours'] ?? 0.0));
+		}
+
+		return [$tallies, $sickDays];
+
+	}//end talliesAndSickDays()
+
+	/**
+	 * The unbroken run of sick days that contains a date.
+	 *
+	 * @param array<string, true> $sickDays The sick dates.
+	 * @param string              $date     A sick date, Y-m-d.
+	 *
+	 * @return array{start: string, end: string} The first and last day of the run.
+	 */
+	private static function sickRun(array $sickDays, string $date): array {
+		$day   = new \DateTimeImmutable($date);
+		$start = $day;
+		while (isset($sickDays[$start->modify('-1 day')->format('Y-m-d')]) === true) {
+			$start = $start->modify('-1 day');
+		}
+
+		$end = $day;
+		while (isset($sickDays[$end->modify('+1 day')->format('Y-m-d')]) === true) {
+			$end = $end->modify('+1 day');
+		}
+
+		return ['start' => $start->format('Y-m-d'), 'end' => $end->format('Y-m-d')];
+
+	}//end sickRun()
 }//end class

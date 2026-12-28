@@ -123,7 +123,9 @@ handelingsperspectieven.
 - **THEN** moet bij omslag naar RISICO direct een alert worden gegenereerd
 - **AND** moet de alert verwijzen naar de ziekteperiode als oorzaak
 
-@e2e exclude an alert rule with no screen of its own; proven by tests/Unit/Service/HoursAlertServiceTest.php (testSwitchAlertNamesTheSickPeriod) (phpunit)
+A sick day is a day registration with category `SICK`: it adds no hours, and saving it recalculates the forecast of its year.
+
+@e2e exclude an alert rule with no screen of its own; proven by tests/Unit/Service/HoursAlertServiceTest.php (testSwitchAlertNamesTheSickPeriod), tests/Unit/Service/HoursForecastRecalculationTest.php and tests/Unit/Listener/SickDayForecastListenerTest.php (phpunit)
 
 ### Requirement: REQ-URC-004 Categorisatie en wegingsregels
 

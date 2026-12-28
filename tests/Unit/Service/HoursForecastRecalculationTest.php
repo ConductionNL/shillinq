@@ -48,6 +48,13 @@ final class HoursForecastRecalculationTest extends TestCase {
 	private array $saved = [];
 
 	/**
+	 * The records the object service finds, per schema.
+	 *
+	 * @var array<string, list<array<string, mixed>>>
+	 */
+	private array $rows = [];
+
+	/**
 	 * Build the service over an object service that records what is saved.
 	 *
 	 * @return HoursForecastRecalculation
@@ -67,6 +74,11 @@ final class HoursForecastRecalculationTest extends TestCase {
 			function (array $object) use (&$schema): ObjectEntityStub {
 				$this->saved[] = [$schema, $object];
 				return new ObjectEntityStub($object);
+			}
+		);
+		$objectService->method('findAll')->willReturnCallback(
+			function () use (&$schema): array {
+				return ($this->rows[$schema] ?? []);
 			}
 		);
 		$appConfig = $this->createMock(IAppConfig::class);
@@ -157,4 +169,69 @@ final class HoursForecastRecalculationTest extends TestCase {
 		self::assertSame(['UrencriteriumYear'], array_column($this->saved, 0));
 
 	}//end testAnImprovingStatusStoresNoAlert()
+
+	/**
+	 * Two weeks of registered sick days: saving the last one stores the switch alert, naming the whole run.
+	 *
+	 * @return void
+	 */
+	public function testASavedSickDayRecalculatesAndNamesTheRunOfSickDays(): void {
+		$service    = $this->build();
+		$sick       = [];
+		$this->rows = ['UrencriteriumYear' => [$this->year(status: 'ON_RATE', hours: 1000.0) + ['calendarYear' => 2026]]];
+		for ($day = 1; $day <= 14; $day++) {
+			$sick[] = ['administrationId' => 'adm-1', 'enterpriseId' => 'ond-1', 'date' => sprintf('2026-09-%02d', $day), 'category' => 'SICK', 'hours' => 8];
+		}
+
+		$this->rows['UrenDagregistratie'] = array_merge(
+			$sick,
+			[['administrationId' => 'adm-1', 'enterpriseId' => 'ond-1', 'date' => '2026-08-31', 'category' => 'BILLABLE_CLIENT_WORK', 'hours' => 8]]
+		);
+
+		$result = $service->recalculateForSickDay(registration: $sick[13], asOf: '2026-09-30');
+
+		self::assertNotNull($result);
+		self::assertSame('RISK', $result['year']['thresholdStatus']);
+		self::assertSame(['UrencriteriumYear', 'UrenAlert'], array_column($this->saved, 0));
+		self::assertStringContainsString('ziekteperiode van 2026-09-01 tot en met 2026-09-14', (string)$result['alert']['cause']);
+
+	}//end testASavedSickDayRecalculatesAndNamesTheRunOfSickDays()
+
+	/**
+	 * A registration that is not a sick day changes nothing.
+	 *
+	 * @return void
+	 */
+	public function testARegistrationThatIsNotASickDayChangesNothing(): void {
+		$service    = $this->build();
+		$this->rows = ['UrencriteriumYear' => [$this->year(status: 'ON_RATE', hours: 1000.0)]];
+
+		$result = $service->recalculateForSickDay(
+			registration: ['administrationId' => 'adm-1', 'enterpriseId' => 'ond-1', 'date' => '2026-09-14', 'category' => 'ACQUISITION', 'hours' => 2],
+			asOf: '2026-09-30'
+		);
+
+		self::assertNull($result);
+		self::assertSame([], $this->saved);
+
+	}//end testARegistrationThatIsNotASickDayChangesNothing()
+
+	/**
+	 * A sick day of a year nobody tracks changes nothing.
+	 *
+	 * @return void
+	 */
+	public function testASickDayWithoutATrackedYearChangesNothing(): void {
+		$service    = $this->build();
+		$this->rows = [];
+
+		$result = $service->recalculateForSickDay(
+			registration: ['administrationId' => 'adm-1', 'enterpriseId' => 'ond-1', 'date' => '2026-09-14', 'category' => 'SICK', 'hours' => 8],
+			asOf: '2026-09-30'
+		);
+
+		self::assertNull($result);
+		self::assertSame([], $this->saved);
+
+	}//end testASickDayWithoutATrackedYearChangesNothing()
 }//end class

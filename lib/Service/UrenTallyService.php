@@ -49,14 +49,11 @@ final class UrenTallyService {
 	/**
 	 * Categories that do NOT count toward the urencriterium total.
 	 *
-	 * The UrenCategorie seed has telTMee=true for every standard category, so this
-	 * list is empty by default. The constant is kept as the integration point for
-	 * future categories (e.g. a future "NIET_TELLEND" debug category).
+	 * A sick day (SICK) is registered so the forecast can name it, but it adds no hours.
 	 *
 	 * @var array<int, string>
 	 */
-	// phpcs:ignore -- intentional: integration point for future non-counting categories
-	private const NON_COUNTING_CATEGORIES = []; // @phpstan-ignore-line
+	private const NON_COUNTING_CATEGORIES = ['SICK'];
 
 	/**
 	 * Construct the service.
@@ -132,6 +129,9 @@ final class UrenTallyService {
 
 		$hours = (float)($entry['hours'] ?? 0);
 		$capInfo = $this->guard->pasReistijdCapToe(category: $category, hours: $hours);
+		if (in_array($category, self::NON_COUNTING_CATEGORIES, true) === true) {
+			$capInfo['countedHours'] = 0.0;
+		}
 
 		return [
 			'category' => $category,
@@ -159,18 +159,10 @@ final class UrenTallyService {
 	public function tallyYearToDate(array $entries, string $now): array {
 		$total = 0.0;
 		foreach ($entries as $entry) {
-			if (is_array($entry) === false) {
-				continue;
+			$counted = $this->countedEntry(entry: $entry);
+			if ($counted !== null) {
+				$total += $counted['geteld'];
 			}
-
-			$category = (string)($entry['category'] ?? '');
-			if ($category === '') {
-				continue;
-			}
-
-			$hours = (float)($entry['hours'] ?? 0);
-			$cap = $this->guard->pasReistijdCapToe(category: $category, hours: $hours);
-			$total += $cap['countedHours'];
 		}
 
 		$this->logger->info(
