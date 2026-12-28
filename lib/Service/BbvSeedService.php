@@ -110,38 +110,57 @@ class BbvSeedService implements BbvSeedServiceInterface {
 			return ['success' => false, 'message' => $e->getMessage()];
 		}
 
+		$run = $this->seedCatalogues(objectService: $objectService);
+		if ($run['failed'] !== []) {
+			return ['success' => false, 'message' => implode('; ', $run['failed']), 'counts' => $run['counts']];
+		}
+
+		return ['success' => true, 'counts' => $run['counts']];
+	}//end seedAll()
+
+	/**
+	 * Seed every catalogue; one the schema refuses is reported and does not stop the ones after it.
+	 *
+	 * @param object $objectService OpenRegister ObjectService.
+	 *
+	 * @return array{counts: array<string, array{seeded:int,skipped:int}>, failed: list<string>}
+	 */
+	private function seedCatalogues(object $objectService): array {
 		$counts = [];
 		$failed = [];
 		foreach (self::CATALOGUES as $catalogue) {
-			// One catalogue the schema refuses must not leave the catalogues after it unseeded.
 			try {
-				$result = $this->seedCatalogue(
-					objectService: $objectService,
-					catalogue: $catalogue
-				);
+				$result = $this->seedCatalogue(objectService: $objectService, catalogue: $catalogue);
 			} catch (\Throwable $e) {
 				$failed[] = $catalogue['file'] . ': ' . $e->getMessage();
 				continue;
 			}
 
-			// Accumulate per-schema across multiple catalogue files (e.g. the three
-			// Taakveld files for gemeente / provincie / waterschap all feed the same
-			// schema bucket — previously the last run overwrote the earlier two).
-			$schema = $catalogue['schema'];
-			if (isset($counts[$schema]) === false) {
-				$counts[$schema] = ['seeded' => 0, 'skipped' => 0];
-			}
-
-			$counts[$schema]['seeded'] += (int)$result['seeded'];
-			$counts[$schema]['skipped'] += (int)$result['skipped'];
+			$counts = $this->addCounts(counts: $counts, tally: ['schema' => $catalogue['schema']] + $result);
 		}
 
-		if ($failed !== []) {
-			return ['success' => false, 'message' => implode('; ', $failed), 'counts' => $counts];
-		}
+		return ['counts' => $counts, 'failed' => $failed];
+	}//end seedCatalogues()
 
-		return ['success' => true, 'counts' => $counts];
-	}//end seedAll()
+	/**
+	 * Add one catalogue's counts to its schema's bucket.
+	 *
+	 * Several files feed one schema (the three Taakveld files for gemeente, provincie
+	 * and waterschap), so the counts accumulate per schema instead of overwriting.
+	 *
+	 * @param array<string, array{seeded:int,skipped:int}>   $counts The counts so far.
+	 * @param array{schema:string,seeded:int,skipped:int} $tally  One catalogue's schema and counts.
+	 *
+	 * @return array<string, array{seeded:int,skipped:int}>
+	 */
+	private function addCounts(array $counts, array $tally): array {
+		$bucket = ($counts[$tally['schema']] ?? ['seeded' => 0, 'skipped' => 0]);
+		$bucket['seeded']  += (int)$tally['seeded'];
+		$bucket['skipped'] += (int)$tally['skipped'];
+		$counts[$tally['schema']] = $bucket;
+
+		return $counts;
+	}//end addCounts()
 
 	/**
 	 * Import one BBV stam-data catalogue idempotently.

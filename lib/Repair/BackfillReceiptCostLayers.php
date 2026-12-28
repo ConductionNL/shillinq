@@ -93,12 +93,7 @@ class BackfillReceiptCostLayers implements IRepairStep {
 	 * @spec openspec/changes/archive/2026-11-24-inventory-receipt-cost-layers/specs/inventory-valuation-fifo-avg/spec.md#requirement-past-receipts-get-their-layers-once-req-ircl-003
 	 */
 	public function run(IOutput $output): void {
-		$this->withSystemIdentity(
-			objectService: $this->objectService,
-			work: function () use ($output): void {
-				$this->replay(output: $output);
-			}
-		);
+		$this->withSystemIdentity(objectService: $this->objectService, work: fn () => $this->replay(output: $output));
 
 	}//end run()
 
@@ -123,6 +118,19 @@ class BackfillReceiptCostLayers implements IRepairStep {
 			return;
 		}
 
+		$this->report(output: $output, result: $result);
+
+	}//end replay()
+
+	/**
+	 * Log each miscosted issue, mark the backfill done and report its counts.
+	 *
+	 * @param IOutput                                                      $output The upgrade output.
+	 * @param array{receipts:int,locations:int,undercosted:list<array>} $result The replay's result.
+	 *
+	 * @return void
+	 */
+	private function report(IOutput $output, array $result): void {
 		foreach ($result['undercosted'] as $issue) {
 			$this->logger->warning('Shillinq: an issue was costed without its receipt layers; correct it with a journal entry', $issue);
 		}
@@ -137,5 +145,5 @@ class BackfillReceiptCostLayers implements IRepairStep {
 			)
 		);
 
-	}//end replay()
+	}//end report()
 }//end class
