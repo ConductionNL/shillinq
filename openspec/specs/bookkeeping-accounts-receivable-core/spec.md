@@ -351,6 +351,7 @@ was computed from.
 - GIVEN order Keuken Eiland 2026-117 for Familie De Boer with a net total of EUR 15,000 at 21 percent VAT
 - WHEN a bookkeeper chooses New down-payment invoice on the Accounts Receivable page, picks the customer and the order and enters 30 percent
 - THEN a draft invoice of EUR 4,500 plus EUR 945 VAT, total EUR 5,445, exists with type code 386 and the order named on it
+@e2e exclude covered in part by tests/Unit/Service/Sales/DownPaymentServiceTest.php::testThirtyPercentOfTheKitchenOrderIsOneLineAtTwentyOnePercent (phpunit: 30 percent of the EUR 15,000 order is a draft of EUR 4,500 plus EUR 945 VAT, total EUR 5,445, type code 386, with the order named on it). Not asserted: the New down-payment invoice dialog on the Accounts Receivable page
 
 ### Requirement: A down payment is booked as an advance received (REQ-SDP-002)
 
@@ -380,6 +381,7 @@ advances account for the deductions.
 - GIVEN the paid down payment of EUR 5,445 for order Keuken Eiland 2026-117
 - WHEN the bookkeeper drafts the invoice for the kitchen at EUR 15,000 plus EUR 3,150 VAT and chooses Deduct down payments for that order
 - THEN the invoice shows a deduction of minus EUR 4,500 and minus EUR 945 VAT referencing the down-payment invoice, and an amount due of EUR 12,705
+@e2e exclude covered in part by tests/Unit/Service/Sales/DownPaymentServiceTest.php::testTheKitchenInvoiceDeductsTheDownPayment (phpunit: deducting onto the EUR 15,000 kitchen invoice adds a line of minus EUR 4,500 that references the down-payment invoice, records the EUR 945 VAT deducted and leaves EUR 12,705 due). Not asserted: the Deduct down payments action on the invoice page
 
 ### Requirement: A down payment is deducted once, and never beyond the invoice (REQ-SDP-004)
 
@@ -407,6 +409,7 @@ it.
 - GIVEN two down payments on order Keuken Eiland 2026-117, one deducted and one not
 - WHEN the bookkeeper opens either down-payment invoice
 - THEN the page lists both with their state and the invoice that deducted the first
+@e2e exclude covered in part by tests/Unit/Service/Sales/DownPaymentServiceTest.php::testThePositionListsEveryDownPaymentOfTheOrder (phpunit: the position of the order lists both down payments with whether each is paid and the number of the invoice that deducted the first). Not asserted: that the down-payment invoice page renders this list
 
 ### Requirement: The e-invoice carries the down payment and its deduction (REQ-SDP-006)
 
