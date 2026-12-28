@@ -158,26 +158,44 @@ class RgsAccountMapper {
 	private function suggest(array $accounts, RgsCandidateMatcher $matcher): array {
 		$suggestions = [];
 		$unmatched = [];
-		$skipped = 0;
+		$rows = array_map(fn ($account) => $this->toArray(object: $account), $accounts);
+		$unmapped = array_filter($rows, static fn (array $row): bool => empty($row['rgsDecentraalCode']) === true);
 
-		foreach ($accounts as $account) {
-			$accountRow = $this->toArray(object: $account);
-			if (empty($accountRow['rgsDecentraalCode']) === false) {
-				$skipped++;
-				continue;
-			}
+		foreach ($unmapped as $accountRow) {
 
 			$candidate = $matcher->best(accountRow: $accountRow);
 			if ($candidate === null) {
-				$unmatched[] = (string)($accountRow['accountNumber'] ?? $accountRow['code'] ?? $accountRow['id'] ?? '');
+				$unmatched[] = self::accountNumber(accountRow: $accountRow);
 				continue;
 			}
 
 			$suggestions[] = $this->suggestion(accountRow: $accountRow, candidate: $candidate);
 		}
 
-		return ['success' => true, 'suggestions' => $suggestions, 'unmatched' => $unmatched, 'skipped' => $skipped];
+		return ['success' => true, 'suggestions' => $suggestions, 'unmatched' => $unmatched, 'skipped' => (count($rows) - count($unmapped))];
 	}//end suggest()
+
+	/**
+	 * The register the Account and RGS-decentraal rows are read from.
+	 *
+	 * @return string The register slug.
+	 *
+	 * @spec openspec/changes/bbv-rgs-mapping-wired/specs/bookkeeping-bbv-compliance/spec.md
+	 */
+	public function registerSlug(): string {
+		return $this->getRegisterSlug();
+	}//end registerSlug()
+
+	/**
+	 * The number an Account is known by: its account number, else its code or id.
+	 *
+	 * @param array<string, mixed> $accountRow The Account.
+	 *
+	 * @return string The number.
+	 */
+	private static function accountNumber(array $accountRow): string {
+		return (string)($accountRow['accountNumber'] ?? $accountRow['code'] ?? $accountRow['id'] ?? '');
+	}//end accountNumber()
 
 	/**
 	 * Project one Account and its candidate to a suggestion row.

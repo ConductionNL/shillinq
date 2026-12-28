@@ -36,9 +36,7 @@ use OCA\OpenRegister\Lifecycle\LifecycleActionContext;
 use OCA\OpenRegister\Lifecycle\LifecycleActionInterface;
 use OCA\Shillinq\Guard\RgsMappingGuard;
 use OCA\Shillinq\Service\BbvMigration\RgsAccountMapper;
-use OCA\Shillinq\Support\RegisterSlug;
 use OCA\Shillinq\Util\ObjectIdentifier;
-use OCP\IAppConfig;
 use RuntimeException;
 
 /**
@@ -58,14 +56,12 @@ class ProposeRgsCodesAction implements LifecycleActionInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param RgsAccountMapper       $mapper        The RGS-decentraal proposals.
+	 * @param RgsAccountMapper       $mapper        The RGS-decentraal proposals and their register.
 	 * @param ObjectServiceInterface $objectService OpenRegister's object service (ADR-083).
-	 * @param IAppConfig             $appConfig     The register slug.
 	 */
 	public function __construct(
 		private readonly RgsAccountMapper $mapper,
 		private readonly ObjectServiceInterface $objectService,
-		private readonly IAppConfig $appConfig,
 	) {
 	}//end __construct()
 
@@ -82,18 +78,8 @@ class ProposeRgsCodesAction implements LifecycleActionInterface {
 	 */
 	public function execute(LifecycleActionContext $context): array {
 		$objectData = $context->objectData;
-		$self = (array)($objectData['@self'] ?? []);
-		$result = $this->mapper->suggestMappings(administrationId: (string)($objectData['id'] ?? $objectData['uuid'] ?? $self['id'] ?? ''));
-		if ($result['success'] !== true) {
-			throw new RuntimeException('REQ-BBV-001: the ledger accounts could not be read: '.($result['message'] ?? ''));
-		}
-
-		if (($result['unmatched'] ?? []) !== []) {
-			throw new RuntimeException(RgsMappingGuard::DENY_MESSAGE.' Without a proposal: '.implode(', ', $result['unmatched']).'.');
-		}
-
-		$registerSlug = RegisterSlug::fromConfig(config: $this->appConfig);
-		foreach ($result['suggestions'] as $suggestion) {
+		$registerSlug = $this->mapper->registerSlug();
+		foreach ($this->suggestions(administration: $objectData) as $suggestion) {
 			$this->propose(registerSlug: $registerSlug, suggestion: $suggestion);
 		}
 
@@ -102,25 +88,38 @@ class ProposeRgsCodesAction implements LifecycleActionInterface {
 	}//end execute()
 
 	/**
+	 * The mapper's suggestions for every unmapped account of the administration.
+	 *
+	 * @param array<string, mixed> $administration The administration.
+	 *
+	 * @return array<int, array<string, mixed>> The suggestions.
+	 *
+	 * @throws RuntimeException When the accounts cannot be read, or an account has no proposal.
+	 */
+	private function suggestions(array $administration): array {
+		$self = (array)($administration['@self'] ?? []);
+		$result = $this->mapper->suggestMappings(administrationId: (string)($administration['id'] ?? $administration['uuid'] ?? $self['id'] ?? ''));
+		if ($result['success'] !== true) {
+			throw new RuntimeException('REQ-BBV-001: the ledger accounts could not be read: '.($result['message'] ?? ''));
+		}
+
+		if (($result['unmatched'] ?? []) !== []) {
+			throw new RuntimeException(RgsMappingGuard::DENY_MESSAGE.' Without a proposal: '.implode(', ', $result['unmatched']).'.');
+		}
+
+		return $result['suggestions'];
+	}//end suggestions()
+
+	/**
 	 * Write one proposal onto its account.
 	 *
 	 * @param string               $registerSlug The register.
 	 * @param array<string, mixed> $suggestion   The mapper's suggestion row.
 	 *
 	 * @return void
-	 *
-	 * @throws RuntimeException When the account is gone.
 	 */
 	private function propose(string $registerSlug, array $suggestion): void {
-		$found = ObjectIdentifier::findScopedOrNull(
-			scoped: $this->objectService->setRegister($registerSlug)->setSchema('Account'),
-			id: (string)$suggestion['accountId']
-		);
-		if ($found === null) {
-			throw new RuntimeException('REQ-BBV-001: account '.$suggestion['accountNumber'].' could not be read.');
-		}
-
-		$account = (array)$found->jsonSerialize();
+		$account = $this->account(registerSlug: $registerSlug, suggestion: $suggestion);
 		$account['proposedRgsDecentraalCode'] = (string)(((array)$suggestion['candidate'])['rgsDecentraalCode'] ?? '');
 		$account['rgsProposalConfidence'] = (int)$suggestion['confidence'];
 
@@ -129,4 +128,26 @@ class ProposeRgsCodesAction implements LifecycleActionInterface {
 			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $registerSlug, schema: 'Account'))
 		);
 	}//end propose()
+
+	/**
+	 * The stored account a suggestion is for.
+	 *
+	 * @param string               $registerSlug The register.
+	 * @param array<string, mixed> $suggestion   The mapper's suggestion row.
+	 *
+	 * @return array<string, mixed> The account.
+	 *
+	 * @throws RuntimeException When the account is gone.
+	 */
+	private function account(string $registerSlug, array $suggestion): array {
+		$found = ObjectIdentifier::findScopedOrNull(
+			scoped: $this->objectService->setRegister($registerSlug)->setSchema('Account'),
+			id: (string)$suggestion['accountId']
+		);
+		if ($found === null) {
+			throw new RuntimeException('REQ-BBV-001: account '.$suggestion['accountNumber'].' could not be read.');
+		}
+
+		return (array)$found->jsonSerialize();
+	}//end account()
 }//end class

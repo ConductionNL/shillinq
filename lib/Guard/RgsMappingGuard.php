@@ -77,30 +77,49 @@ class RgsMappingGuard {
 	 */
 	public function requireEveryAccountMapped(array $administration): bool {
 		$administrationId = self::administrationId(administration: $administration);
-		if ($administrationId === '') {
-			return false;
-		}
-
-		$result = $this->mapper->suggestMappings(administrationId: $administrationId);
+		$result = $this->readMappings(administrationId: $administrationId);
 		if ($result['success'] !== true) {
-			$this->logger->error(
-				'RgsMappingGuard: the accounts could not be read; refusing the move into BBV mode',
-				['message' => ($result['message'] ?? '')]
-			);
+			$this->logRefusal(message: 'the accounts could not be read', context: ['message' => ($result['message'] ?? '')]);
 			return false;
 		}
 
 		$unmatched = ($result['unmatched'] ?? []);
 		if ($unmatched !== []) {
-			$this->logger->info(
-				'RgsMappingGuard: accounts without an RGS-decentraal code',
-				['administrationId' => $administrationId, 'accounts' => $unmatched]
+			$this->logRefusal(
+				message: 'accounts without an RGS-decentraal code',
+				context: ['administrationId' => $administrationId, 'accounts' => $unmatched]
 			);
-			return false;
 		}
 
-		return true;
+		return $unmatched === [];
 	}//end requireEveryAccountMapped()
+
+	/**
+	 * The mapper's result for the administration; a failed read for one without an id.
+	 *
+	 * @param string $administrationId The administration's id, empty when it has none.
+	 *
+	 * @return array<string, mixed> The mapper's result.
+	 */
+	private function readMappings(string $administrationId): array {
+		if ($administrationId === '') {
+			return ['success' => false, 'suggestions' => [], 'unmatched' => [], 'skipped' => 0, 'message' => 'the administration has no id'];
+		}
+
+		return $this->mapper->suggestMappings(administrationId: $administrationId);
+	}//end readMappings()
+
+	/**
+	 * Log why the move into BBV mode was refused.
+	 *
+	 * @param string               $message What refused it.
+	 * @param array<string, mixed> $context The details.
+	 *
+	 * @return void
+	 */
+	private function logRefusal(string $message, array $context): void {
+		$this->logger->info('RgsMappingGuard: refusing the move into BBV mode: '.$message, $context);
+	}//end logRefusal()
 
 	/**
 	 * The administration's id, from the object or its @self block.

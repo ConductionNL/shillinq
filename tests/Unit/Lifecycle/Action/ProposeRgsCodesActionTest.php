@@ -55,7 +55,7 @@ final class ProposeRgsCodesActionTest extends TestCase {
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturn($store);
 
-		return new ProposeRgsCodesAction(new RgsAccountMapper($container, $config), $store, $config);
+		return new ProposeRgsCodesAction(new RgsAccountMapper($container, $config), $store);
 	}
 
 	/**
