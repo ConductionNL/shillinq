@@ -175,8 +175,7 @@
                 "periodEnd": {"type": "string", "title": "Period end", "format": "date", "description": "Last day of the held period."},
                 "heldAt": {"type": "string", "title": "Held on", "format": "date", "description": "The day the run held it."}
               }
-            },
-            "title": "Held Periods"
+            }
           },
           "remainingOccurrences": {
             "type": "integer",
