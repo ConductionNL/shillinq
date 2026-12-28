@@ -260,6 +260,7 @@ in state `audit-locked` MUST NOT be reopenable.
 - **THEN** the period MUST return to `open`; **AND** a new
   `reopenedHistory` record MUST be appended; **AND** every
   administration `auditor` MUST receive a notification.
+@e2e exclude covered in part by tests/Unit/Service/PeriodCloseServiceTest.php::testReopenAppendsHistoryAndReason (phpunit: a reopen with a reason returns the period to open and appends a reopenedHistory entry with the earlier close, the reason and the reopen time). Not asserted: the notification to the auditors
 
 #### Scenario: Reopen of audit-locked period fails
 
@@ -352,12 +353,14 @@ MUST NOT change once the period is closed or locked for audit.
 - GIVEN an open item "bankmutaties volledig verwerkt"
 - WHEN the bookkeeper presses Resolve on it
 - THEN the row shows resolved with their name and the time
+@e2e exclude covered in part by tests/Unit/Service/PeriodChecklistServiceTest.php::testResolvingRecordsTheUserAndTheTimeAndStoresThePeriod (phpunit: resolving the bank item marks it resolved with the user and the time, leaves the other item untouched and stores the period). Not asserted: the Resolve button and the row on the page
 
 #### Scenario: A closed period's items are read-only
 
 - GIVEN a closed period
 - WHEN a bookkeeper opens its close page
 - THEN no Resolve, Reopen or Add item action is offered
+@e2e exclude covered in part by tests/Unit/Service/PeriodChecklistServiceTest.php::testItemsOfAClosedOrLockedPeriodCannotChange (phpunit: for a closed and an audit-locked period, resolve, reopen and add are each refused as invalid-state and nothing is saved). Not asserted: that the page offers no Resolve, Reopen or Add item action
 
 ### Requirement: Close checklist templates have a page (REQ-LPE-003)
 
