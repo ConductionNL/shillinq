@@ -63,7 +63,8 @@ class PeriodHoursCutoverComparison {
 	 */
 	public function perPerson(array $registered, array $humaniq, string $from, string $until): array {
 		$old = $this->totals(records: $registered, period: ['from' => $from, 'until' => $until]);
-		$new = $this->totals(records: $humaniq, period: ['from' => $from, 'until' => $until], counts: $this->humaniqCounts(...));
+		$byAccount = array_map($this->byAccount(...), $humaniq);
+		$new = $this->totals(records: $byAccount, period: ['from' => $from, 'until' => $until], counts: $this->humaniqCounts(...));
 
 		$people = array_unique(array_merge(array_keys($old), array_keys($new)));
 		sort($people, SORT_STRING);
@@ -86,6 +87,27 @@ class PeriodHoursCutoverComparison {
 
 		return $rows;
 	}//end perPerson()
+
+	/**
+	 * The humaniq entry keyed by the person's Nextcloud account, as UrenRegistratie keys it.
+	 *
+	 * A humaniq entry names its Employee by uuid and carries the account in `userId`;
+	 * an entry without an account keeps the employee uuid, so it shows up as its own person.
+	 *
+	 * @param array<string, mixed> $entry The normalised humaniq entry.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/hours-to-humaniq/specs/hours-to-humaniq/spec.md#requirement-req-h2h-003--statutory-hour-counts-are-proven-before-cutover
+	 */
+	private function byAccount(array $entry): array {
+		$account = trim((string)($entry['userId'] ?? ''));
+		if ($account !== '') {
+			$entry['personId'] = $account;
+		}
+
+		return $entry;
+	}//end byAccount()
 
 	/**
 	 * Whether a humaniq entry is an hour: not rejected, and carrying a number of hours.

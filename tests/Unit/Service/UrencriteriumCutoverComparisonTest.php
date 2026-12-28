@@ -136,4 +136,20 @@ final class UrencriteriumCutoverComparisonTest extends TestCase {
 			self::comparison()->asGuardRecords([self::entry('user-anna', '2026-03-02', 8.0), self::entry('user-anna', '2026-03-03', 5.0, 'rejected')])
 		);
 	}//end testHumaniqEntriesAsGuardRecords()
+
+	/**
+	 * A guard record names the employee's account, and the employee uuid only when there is none.
+	 *
+	 * @return void
+	 */
+	public function testAGuardRecordNamesTheAccount(): void {
+		$records = self::comparison()->asGuardRecords(
+			[
+				['userId' => 'user-anna'] + self::entry('6bdb9099-a06e-428c-8bd6-2e689ef2c76a', '2026-03-02', 8.0),
+				['userId' => ''] + self::entry('bf2ac2a3-e211-46db-b198-a09f0554face', '2026-03-02', 4.0),
+			]
+		);
+
+		self::assertSame(['user-anna', 'bf2ac2a3-e211-46db-b198-a09f0554face'], array_column($records, 'personId'));
+	}//end testAGuardRecordNamesTheAccount()
 }//end class

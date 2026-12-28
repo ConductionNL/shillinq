@@ -79,7 +79,7 @@ class HumaniqHoursReader {
 	 * @param string $from             First day, `YYYY-MM-DD`, inclusive.
 	 * @param string $until            Last day, `YYYY-MM-DD`, inclusive.
 	 *
-	 * @return array<string, array{uuid: string, personId: string, date: string, hours: float|null,
+	 * @return array<string, array{uuid: string, personId: string, userId: string, date: string, hours: float|null,
 	 *     billable: bool, wbso: bool, approvalState: string, projectId: string, domainObjectType: string,
 	 *     domainObjectRef: string, administrationId: string, description: string}>|null
 	 *     The entries, [] when humaniq holds none, null when humaniq does not answer.
@@ -272,6 +272,8 @@ class HumaniqHoursReader {
 		return [
 			'uuid' => $uuid,
 			'personId' => trim((string)($row['employeeId'] ?? '')),
+			// The employee's Nextcloud account, which humaniq stamps on every entry: the key UrenRegistratie uses for a person.
+			'userId' => trim((string)($row['userId'] ?? '')),
 			'date' => trim((string)($row['date'] ?? '')),
 			'hours' => $hours,
 			...$this->flags(row: $row),

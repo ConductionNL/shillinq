@@ -125,7 +125,7 @@ class UrencriteriumCutoverComparison {
 			}
 
 			$records[] = [
-				'personId' => (string)($entry['personId'] ?? ''),
+				'personId' => $this->accountOf(entry: $entry),
 				'workDate' => substr((string)($entry['date'] ?? ''), 0, 10),
 				'hours' => (float)$hours,
 				'category' => $category,
@@ -134,6 +134,26 @@ class UrencriteriumCutoverComparison {
 
 		return $records;
 	}//end asGuardRecords()
+
+	/**
+	 * The person of a humaniq entry as UrenRegistratie names them: their Nextcloud account.
+	 *
+	 * An entry without an account keeps its employee uuid, so it shows up as its own person.
+	 *
+	 * @param array<string, mixed> $entry The normalised humaniq entry.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/changes/hours-to-humaniq/specs/hours-to-humaniq/spec.md#requirement-req-h2h-003--statutory-hour-counts-are-proven-before-cutover
+	 */
+	private function accountOf(array $entry): string {
+		$account = trim((string)($entry['userId'] ?? ''));
+		if ($account !== '') {
+			return $account;
+		}
+
+		return (string)($entry['personId'] ?? '');
+	}//end accountOf()
 
 	/**
 	 * The people named by a set of hour records.
