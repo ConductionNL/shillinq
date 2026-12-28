@@ -115,18 +115,36 @@ class ComplianceValidator {
 	 * @return array<int, mixed> The rules.
 	 */
 	private function activeRules(mixed $administrationId): array {
-		return $this->objectService
-			->setRegister($this->getRegisterSlug())
-			->setSchema('BankingRule')
-			->findAll(
-				[
-					'filters' => [
-						'isActive' => true,
-						'administrationId' => $administrationId,
-					],
-				]
-			);
+		return array_map(
+			callback: static fn (mixed $rule): mixed => self::rowOf(row: $rule),
+			array: $this->objectService
+				->setRegister($this->getRegisterSlug())
+				->setSchema('BankingRule')
+				->findAll(
+					[
+						'filters' => [
+							'isActive' => true,
+							'administrationId' => $administrationId,
+						],
+					]
+				)
+		);
 	}//end activeRules()
+
+	/**
+	 * A found object as its payload array: OpenRegister answers entities, the rules read arrays.
+	 *
+	 * @param mixed $row An array row or an ObjectEntity.
+	 *
+	 * @return mixed The entity's payload array; any other row unchanged.
+	 */
+	private static function rowOf(mixed $row): mixed {
+		if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
+			return (array)$row->jsonSerialize();
+		}
+
+		return $row;
+	}//end rowOf()
 
 	/**
 	 * Whether every blocking rule passes; no rules at all permits the
@@ -385,7 +403,7 @@ class ComplianceValidator {
 			return null;
 		}
 
-		return $siblings;
+		return array_map(callback: static fn (mixed $sibling): mixed => self::rowOf(row: $sibling), array: $siblings);
 	}//end lookupSiblings()
 
 	/**

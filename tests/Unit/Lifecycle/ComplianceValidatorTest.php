@@ -382,6 +382,78 @@ class ComplianceValidatorTest extends TestCase {
 	}//end testAllRulesPassReturnsTrue()
 
 	/**
+	 * OpenRegister's findAll() answers entities, not arrays: rules that arrive as
+	 * entities are read by their payload, and a passing set still permits activation.
+	 *
+	 * @return void
+	 */
+	public function testRulesAnsweredAsEntitiesAreEvaluated(): void {
+		$rules = [
+			$this->asEntity(payload: [
+				'ruleNumber' => 'rule-iban-format',
+				'ruleType' => 'iban-format',
+				'severity' => 'blocking',
+				'isActive' => true,
+				'evaluationCriteria' => ['pattern' => '^NL[0-9]{2}[A-Z]{4}[0-9]{10}$'],
+			]),
+		];
+
+		$this->validator = $this->buildValidator(
+			store: $this->buildObjectServiceMock(bankingRuleRules: $rules));
+
+		$this->assertTrue(condition: $this->validator->isCompliant(account: $this->buildAccount()));
+
+	}//end testRulesAnsweredAsEntitiesAreEvaluated()
+
+	/**
+	 * A blocking rule that arrives as an entity still blocks activation when it fails.
+	 *
+	 * @return void
+	 */
+	public function testAFailingRuleAnsweredAsAnEntityStillBlocks(): void {
+		$rules = [
+			$this->asEntity(payload: [
+				'ruleNumber' => 'rule-iban-format',
+				'ruleType' => 'iban-format',
+				'severity' => 'blocking',
+				'isActive' => true,
+				'evaluationCriteria' => ['pattern' => '^DE[0-9]{20}$'],
+			]),
+		];
+
+		$this->validator = $this->buildValidator(
+			store: $this->buildObjectServiceMock(bankingRuleRules: $rules));
+
+		$this->assertFalse(condition: $this->validator->isCompliant(account: $this->buildAccount()));
+
+	}//end testAFailingRuleAnsweredAsAnEntityStillBlocks()
+
+	/**
+	 * Wrap a payload the way an OpenRegister entity answers it: through jsonSerialize().
+	 *
+	 * @param array<string, mixed> $payload The object's data.
+	 *
+	 * @return \JsonSerializable The entity stand-in.
+	 */
+	private function asEntity(array $payload): \JsonSerializable {
+		return new class($payload) implements \JsonSerializable {
+
+			/**
+			 * @param array<string, mixed> $payload The object's data.
+			 */
+			public function __construct(private readonly array $payload) {
+			}//end __construct()
+
+			/**
+			 * @return array<string, mixed> The payload.
+			 */
+			public function jsonSerialize(): array {
+				return $this->payload;
+			}//end jsonSerialize()
+		};
+	}//end asEntity()
+
+	/**
 	 * IBAN format rule fails with blocking severity → isCompliant returns false.
 	 *
 	 * @return void
