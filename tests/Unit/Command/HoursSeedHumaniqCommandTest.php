@@ -60,8 +60,9 @@ final class HoursSeedHumaniqCommandTest extends TestCase {
 	/**
 	 * A tester over UrenRegistratie rows and the humaniq rows already seeded.
 	 *
-	 * @param list<array<string, mixed>>|null $rows   The UrenRegistratie rows, null when unreadable.
-	 * @param list<array<string, mixed>>      $seeded The humaniq rows an earlier run wrote.
+	 * @param list<array<string, mixed>>|null $rows      The UrenRegistratie rows, null when unreadable.
+	 * @param list<array<string, mixed>>      $seeded    The humaniq rows an earlier run wrote.
+	 * @param list<array<string, mixed>>|null $employees The humaniq employees; null links consultant-1.
 	 *
 	 * @return CommandTester
 	 */
