@@ -82,6 +82,8 @@ final class UnitCostPricing {
 	 *
 	 * @param array<string,mixed> $input            The record input (soldUnits, unitLabel, appliedRate, omzetEur).
 	 * @param float|null          $costPricePerUnit The cost price per unit, when known.
+	 *
+	 * @spec openspec/specs/bookkeeping-market-government-separation/spec.md#req-wmo-002
 	 */
 	public function __construct(
 		array $input,
@@ -160,6 +162,8 @@ final class UnitCostPricing {
 	 * Applied rate minus cost price, or null when either is unknown.
 	 *
 	 * @return float|null The margin per unit.
+	 *
+	 * @spec openspec/specs/bookkeeping-market-government-separation/spec.md#req-wmo-002
 	 */
 	private function marginPerUnit(): ?float {
 		if ($this->appliedRate === null || $this->costPricePerUnit === null) {
@@ -174,6 +178,8 @@ final class UnitCostPricing {
 	 * is zero), or null without a margin.
 	 *
 	 * @return float|null The margin percentage.
+	 *
+	 * @spec openspec/specs/bookkeeping-market-government-separation/spec.md#req-wmo-002
 	 */
 	private function percentage(): ?float {
 		if ($this->margin === null) {
