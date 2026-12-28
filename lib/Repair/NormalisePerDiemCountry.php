@@ -91,20 +91,6 @@ class NormalisePerDiemCountry implements IRepairStep {
 	private string $registerSlug = '';
 
 	/**
-	 * Constructor.
-	 *
-	 * @param ObjectServiceInterface $objectService    Reads and saves the per-diems.
-	 * @param RegisterLocation       $registerLocation Names the register the per-diems live in.
-	 * @param LoggerInterface        $logger           Records a failed run.
-	 */
-	public function __construct(
-		private readonly ObjectServiceInterface $objectService,
-		private readonly RegisterLocation $registerLocation,
-		private readonly LoggerInterface $logger,
-	) {
-	}//end __construct()
-
-	/**
 	 * The step's name in the upgrade output.
 	 *
 	 * @return string
@@ -114,6 +100,20 @@ class NormalisePerDiemCountry implements IRepairStep {
 	public function getName(): string {
 		return 'Shillinq: write stored per-diem countries as ISO 3166-1 codes';
 	}//end getName()
+
+	/**
+	 * Constructor.
+	 *
+	 * @param ObjectServiceInterface $objectService    Reads and saves the per-diems.
+	 * @param LoggerInterface        $logger           Records a failed run.
+	 * @param RegisterLocation       $registerLocation Names the register the per-diems live in.
+	 */
+	public function __construct(
+		private readonly ObjectServiceInterface $objectService,
+		private readonly LoggerInterface $logger,
+		private readonly RegisterLocation $registerLocation,
+	) {
+	}//end __construct()
 
 	/**
 	 * Repair every stored per-diem whose country is an accepted code in another case.
