@@ -19,7 +19,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/hours-to-humaniq/specs/hours-to-humaniq/spec.md
+ * @spec openspec/changes/hours-to-humaniq/specs/hours-to-humaniq/spec.md#requirement-req-h2h-003--statutory-hour-counts-are-proven-before-cutover
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ namespace OCA\Shillinq\Service;
  * humaniq entry that is rejected, or that carries no number of hours, does
  * not count on the humaniq side: it is not an hour, and it is not zero hours.
  *
- * @spec openspec/changes/hours-to-humaniq/specs/hours-to-humaniq/spec.md
+ * @spec openspec/changes/hours-to-humaniq/specs/hours-to-humaniq/spec.md#requirement-req-h2h-003--statutory-hour-counts-are-proven-before-cutover
  */
 class PeriodHoursCutoverComparison {
 
@@ -59,7 +59,7 @@ class PeriodHoursCutoverComparison {
 	 *
 	 * @return list<array{personId: string, registeredEntries: int, registeredHours: float, humaniqEntries: int, humaniqHours: float, equal: bool}>
 	 *
-	 * @spec openspec/changes/hours-to-humaniq/specs/hours-to-humaniq/spec.md
+	 * @spec openspec/changes/hours-to-humaniq/specs/hours-to-humaniq/spec.md#requirement-req-h2h-003--statutory-hour-counts-are-proven-before-cutover
 	 */
 	public function perPerson(array $registered, array $humaniq, string $from, string $until): array {
 		$old = $this->totals(records: $registered, period: ['from' => $from, 'until' => $until]);
@@ -94,7 +94,7 @@ class PeriodHoursCutoverComparison {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/hours-to-humaniq/specs/hours-to-humaniq/spec.md
+	 * @spec openspec/changes/hours-to-humaniq/specs/hours-to-humaniq/spec.md#requirement-req-h2h-003--statutory-hour-counts-are-proven-before-cutover
 	 */
 	public function humaniqCounts(array $entry): bool {
 		$hours = ($entry['hours'] ?? null);
@@ -111,7 +111,7 @@ class PeriodHoursCutoverComparison {
 	 *
 	 * @return array<string, array{entries: int, hours: float}>
 	 *
-	 * @spec openspec/changes/hours-to-humaniq/specs/hours-to-humaniq/spec.md
+	 * @spec openspec/changes/hours-to-humaniq/specs/hours-to-humaniq/spec.md#requirement-req-h2h-003--statutory-hour-counts-are-proven-before-cutover
 	 */
 	private function totals(array $records, array $period, ?callable $counts = null): array {
 		$from = $period['from'];

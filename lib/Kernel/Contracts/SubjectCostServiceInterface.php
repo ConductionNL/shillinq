@@ -56,7 +56,7 @@ interface SubjectCostServiceInterface {
 	 *     an absent app is never reported as zero hours.
 	 *
 	 * @spec openspec/specs/subject-cost-aggregation/spec.md#requirement-a-subject-cost-is-reachable-over-http
-	 * @spec openspec/changes/hours-to-humaniq/specs/hours-to-humaniq/spec.md
+	 * @spec openspec/changes/hours-to-humaniq/specs/hours-to-humaniq/spec.md#requirement-req-h2h-002--an-hours-surface-never-reports-zero-for-a-missing-app
 	 */
 	public function costFor(
 		string $subjectApp,
