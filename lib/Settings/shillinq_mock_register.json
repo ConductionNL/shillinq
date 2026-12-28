@@ -5217,7 +5217,7 @@
       {
         "@self": {
           "register": "shillinq",
-          "schema": "BudgetProgramma",
+          "schema": "BudgetProgramme",
           "slug": "budgetprogramma-voorbeeld-name-1-1"
         },
         "budgetId": "Voorbeeld Budgetid 1",
@@ -5235,7 +5235,7 @@
       {
         "@self": {
           "register": "shillinq",
-          "schema": "BudgetProgramma",
+          "schema": "BudgetProgramme",
           "slug": "budgetprogramma-voorbeeld-name-2-2"
         },
         "budgetId": "Voorbeeld Budgetid 2",
@@ -5253,7 +5253,7 @@
       {
         "@self": {
           "register": "shillinq",
-          "schema": "BudgetProgramma",
+          "schema": "BudgetProgramme",
           "slug": "budgetprogramma-voorbeeld-name-3-3"
         },
         "budgetId": "Voorbeeld Budgetid 3",
@@ -5352,7 +5352,7 @@
       {
         "@self": {
           "register": "shillinq",
-          "schema": "BudgetTaakveld",
+          "schema": "BudgetTaskField",
           "slug": "budgettaakveld-budgettaakveld-1-1"
         },
         "budgetId": "Voorbeeld Budgetid 1",
@@ -5366,7 +5366,7 @@
       {
         "@self": {
           "register": "shillinq",
-          "schema": "BudgetTaakveld",
+          "schema": "BudgetTaskField",
           "slug": "budgettaakveld-budgettaakveld-2-2"
         },
         "budgetId": "Voorbeeld Budgetid 2",
@@ -5380,7 +5380,7 @@
       {
         "@self": {
           "register": "shillinq",
-          "schema": "BudgetTaakveld",
+          "schema": "BudgetTaskField",
           "slug": "budgettaakveld-budgettaakveld-3-3"
         },
         "budgetId": "Voorbeeld Budgetid 3",
