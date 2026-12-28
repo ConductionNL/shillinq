@@ -90,6 +90,25 @@ final class OpenItemsTable {
 	public DateTimeImmutable $now;
 
 	/**
+	 * Whether another table already counts this record, by countedElsewhereField.
+	 *
+	 * @param array<string,mixed> $record One invoice or transaction.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/open-creditors-from-supplier-invoices/specs/financial-dashboard-graphs/spec.md
+	 */
+	public function isCountedElsewhere(array $record): bool {
+		if ($this->countedElsewhereField === '') {
+			return false;
+		}
+
+		$link = ($record[$this->countedElsewhereField] ?? null);
+
+		return $link !== null && $link !== '' && $link !== [];
+	}//end isCountedElsewhere()
+
+	/**
 	 * Read open APTransaction objects.
 	 *
 	 * @return self

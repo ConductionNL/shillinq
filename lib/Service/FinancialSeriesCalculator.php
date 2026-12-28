@@ -565,7 +565,7 @@ class FinancialSeriesCalculator {
 		$rows = [];
 		foreach ($records as $record) {
 			$state = $this->toStringValue(value: $record[$table->stateField] ?? null);
-			if (in_array($state, $table->openStates, true) === true && $this->countedElsewhere(table: $table, record: $record) === false) {
+			if (in_array($state, $table->openStates, true) === true && $table->isCountedElsewhere(record: $record) === false) {
 				$rows[] = $this->openRow(table: $table, record: $record);
 			}
 		}
@@ -579,24 +579,6 @@ class FinancialSeriesCalculator {
 
 		return $rows;
 	}//end openRows()
-
-	/**
-	 * Whether another table already counts this record, by the table's countedElsewhereField.
-	 *
-	 * @param OpenItemsTable      $table  What the table reads.
-	 * @param array<string,mixed> $record One invoice or transaction.
-	 *
-	 * @return bool
-	 */
-	private function countedElsewhere(OpenItemsTable $table, array $record): bool {
-		if ($table->countedElsewhereField === '') {
-			return false;
-		}
-
-		$link = ($record[$table->countedElsewhereField] ?? null);
-
-		return $link !== null && $link !== '' && $link !== [];
-	}//end countedElsewhere()
 
 	/**
 	 * One open row: the party's name (else its id), and `overdue` when the
