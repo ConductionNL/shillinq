@@ -26,7 +26,7 @@
  * registers that exact literal string as a service alias. Before this
  * change, shillinq registered none of them — not even for guards whose
  * class already existed (MandateEnforcer, BudgetBlocker, PeriodCloseGuard,
- * InventoryPostingGuard, KorThresholdGuard, ...): every one of those
+ * KorThresholdGuard, ...): every one of those
  * transitions ALSO hard-fails today. That pre-existing, fleet-wide gap is
  * filed separately (see shillinq#433) — fixing it for the dozens of
  * already-shipped guards is out of scope for shillinq#425, which is limited

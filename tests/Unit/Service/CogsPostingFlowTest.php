@@ -179,6 +179,10 @@ final class CogsPostingFlowTest extends TestCase {
 				return $this;
 			}
 
+			public function findAll(array $args = []): array {
+				return [];
+			}
+
 			public function saveObject(array $object): array {
 				if ($this->schema === 'GLLine') {
 					throw new RuntimeException('ledger down');
