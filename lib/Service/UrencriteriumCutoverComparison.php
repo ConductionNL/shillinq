@@ -95,7 +95,7 @@ class UrencriteriumCutoverComparison {
 		foreach ($people as $personId) {
 			$old = $this->guard->currentYtdHours(hourRecords: $dated, personId: $personId, year: $year);
 			$new = $this->guard->currentYtdHours(hourRecords: $records, personId: $personId, year: $year);
-			$rows[] = $this->row(personId: $personId, old: $old, new: $new);
+			$rows[] = $this->row(personId: $personId, hours: [$old, $new]);
 		}
 
 		return $rows;
@@ -104,13 +104,14 @@ class UrencriteriumCutoverComparison {
 	/**
 	 * One person's two year-to-date hours and whether they are equal.
 	 *
-	 * @param string $personId The person.
-	 * @param float  $old      UrenRegistratie's hours.
-	 * @param float  $new      Humaniq's hours.
+	 * @param string            $personId The person.
+	 * @param array{0: float, 1: float} $hours    UrenRegistratie's hours, then humaniq's.
 	 *
 	 * @return array<string, mixed>
 	 */
-	private function row(string $personId, float $old, float $new): array {
+	private function row(string $personId, array $hours): array {
+		[$old, $new] = $hours;
+
 		return [
 			'personId' => $personId,
 			'registered' => $old,

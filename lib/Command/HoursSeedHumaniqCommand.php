@@ -147,10 +147,24 @@ class HoursSeedHumaniqCommand extends Command {
 			}
 		}
 
-		$unlinked = (count($missing) - count($linked));
-
-		return ['written' => count($linked), 'present' => (count($entries) - count($missing)), 'unlinked' => $unlinked, 'lines' => array_values($lines)];
+		return $this->result(counts: [count($linked), count($missing), count($entries)], lines: $lines);
 	}//end seed()
+
+	/**
+	 * The counts and lines of a run.
+	 *
+	 * @param array{0: int, 1: int, 2: int} $counts Linked entries, missing entries, all entries.
+	 * @param array<int|string, string>     $lines  The lines printed.
+	 *
+	 * @return array{written: int, present: int, unlinked: int, lines: list<string>}
+	 *
+	 * @spec openspec/changes/hours-to-humaniq/tasks.md#2-prove-there-is-nothing-to-migrate
+	 */
+	private function result(array $counts, array $lines): array {
+		[$linked, $missing, $all] = $counts;
+
+		return ['written' => $linked, 'present' => ($all - $missing), 'unlinked' => ($missing - $linked), 'lines' => array_values($lines)];
+	}//end result()
 
 	/**
 	 * The line printed for an entry whose user has no humaniq employee.

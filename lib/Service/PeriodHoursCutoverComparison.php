@@ -73,7 +73,7 @@ class PeriodHoursCutoverComparison {
 		foreach ($people as $personId) {
 			$before = ($old[$personId] ?? ['entries' => 0, 'hours' => 0.0]);
 			$after = ($new[$personId] ?? ['entries' => 0, 'hours' => 0.0]);
-			$rows[] = $this->row(personId: (string)$personId, before: $before, after: $after);
+			$rows[] = $this->row(personId: (string)$personId, sides: ['before' => $before, 'after' => $after]);
 		}
 
 		return $rows;
@@ -82,13 +82,15 @@ class PeriodHoursCutoverComparison {
 	/**
 	 * One person's two sides and whether they are equal.
 	 *
-	 * @param string                               $personId The person.
-	 * @param array{entries: int, hours: float}    $before   UrenRegistratie's entries and hours.
-	 * @param array{entries: int, hours: float}    $after    Humaniq's entries and hours.
+	 * @param string                             $personId The person.
+	 * @param array<string, array<string, mixed>> $sides    UrenRegistratie's (`before`) and humaniq's (`after`) entries and hours.
 	 *
 	 * @return array<string, mixed>
 	 */
-	private function row(string $personId, array $before, array $after): array {
+	private function row(string $personId, array $sides): array {
+		$before = $sides['before'];
+		$after = $sides['after'];
+
 		return [
 			'personId' => $personId,
 			'registeredEntries' => $before['entries'],
