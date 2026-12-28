@@ -24,6 +24,7 @@ namespace OCA\Shillinq\Tests\Unit\Controller;
 
 use OCA\Shillinq\Controller\AppointmentCancelController;
 use OCA\Shillinq\Service\AdministrationContextService;
+use OCA\Shillinq\Service\Booking\AppointmentRefundPayer;
 use OCA\Shillinq\Service\CancellationService;
 use OCA\Shillinq\Service\RegisterLocation;
 use OCP\AppFramework\Http;
@@ -62,6 +63,13 @@ final class AppointmentCancelControllerTest extends TestCase {
 	private object $objects;
 
 	/**
+	 * Refund payer mock; hands the appointment back unchanged unless a test says otherwise.
+	 *
+	 * @var AppointmentRefundPayer&MockObject
+	 */
+	private AppointmentRefundPayer&MockObject $refunds;
+
+	/**
 	 * Build the mocks.
 	 *
 	 * @return void
@@ -70,6 +78,7 @@ final class AppointmentCancelControllerTest extends TestCase {
 		parent::setUp();
 		$this->context = $this->createMock(AdministrationContextService::class);
 		$this->request = $this->createMock(IRequest::class);
+		$this->refunds = $this->createMock(AppointmentRefundPayer::class);
 		$this->request->method('getParam')->willReturnCallback(
 			static fn (string $name, $default = null) => ($name === 'reason') ? 'customer_request' : $default
 		);
@@ -78,11 +87,15 @@ final class AppointmentCancelControllerTest extends TestCase {
 	/**
 	 * Build the controller over the given stored appointments.
 	 *
-	 * @param array<int, array<string, mixed>> $stored Appointments in the register.
+	 * @param array<int, array<string, mixed>> $stored     Appointments in the register.
+	 * @param array<string, mixed>             $refundSets Fields the refund payer sets on the appointment.
 	 *
 	 * @return AppointmentCancelController
 	 */
-	private function makeController(array $stored): AppointmentCancelController {
+	private function makeController(array $stored, array $refundSets = []): AppointmentCancelController {
+		$this->refunds->method('pay')->willReturnCallback(
+			static fn (object $objects, array $cancelled): array => array_merge($cancelled, $refundSets)
+		);
 		$this->objects = new class($stored) {
 			/**
 			 * @var array<int, array<string, mixed>>
@@ -154,6 +167,7 @@ final class AppointmentCancelControllerTest extends TestCase {
 			settings: $settings,
 			context: $this->context,
 			cancellation: new CancellationService($logger),
+			refunds: $this->refunds,
 			logger: $logger,
 		);
 	}//end makeController()
@@ -193,6 +207,27 @@ final class AppointmentCancelControllerTest extends TestCase {
 		self::assertSame('cancelled', $this->objects->saved[0]['status']);
 		self::assertSame('alice', $this->objects->saved[0]['cancelledBy']);
 	}//end testACancellationIsSavedAndAttributedToTheCaller()
+
+	/**
+	 * The refund the payer settled is what gets saved and answered.
+	 *
+	 * @spec openspec/specs/bookings-cancellation-rules/spec.md#scenario-refund-status-transitions
+	 *
+	 * @return void
+	 */
+	public function testThePaidRefundIsSavedAndAnswered(): void {
+		$this->context->method('currentUserId')->willReturn('alice');
+		$this->context->method('canAccess')->willReturn(true);
+		$controller = $this->makeController([$this->appointment()], ['refundStatus' => 'processed', 'refundedAt' => '2099-01-01T10:00:00Z']);
+
+		$response = $controller->cancel('a1');
+
+		self::assertSame(Http::STATUS_OK, $response->getStatus());
+		self::assertSame('processed', $response->getData()['refundStatus']);
+		self::assertCount(1, $this->objects->saved);
+		self::assertSame('processed', $this->objects->saved[0]['refundStatus']);
+		self::assertSame('2099-01-01T10:00:00Z', $this->objects->saved[0]['refundedAt']);
+	}//end testThePaidRefundIsSavedAndAnswered()
 
 	/**
 	 * A second request on a cancelled appointment answers 409 and saves nothing.

@@ -33,6 +33,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Shillinq\Kernel\AppIdentity;
 use OCA\Shillinq\Kernel\Contracts\AdministrationContextServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\RegisterLocationInterface;
+use OCA\Shillinq\Service\Booking\AppointmentRefundPayer;
 use OCA\Shillinq\Service\CancellationService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -57,6 +58,7 @@ class AppointmentCancelController extends Controller {
 	 * @param RegisterLocationInterface $settings Where the register lives.
 	 * @param AdministrationContextServiceInterface $context Auth and per-administration guard.
 	 * @param CancellationService $cancellation Refund maths and the cancellation mutation.
+	 * @param AppointmentRefundPayer $refunds Pays the refund and moves its status.
 	 * @param LoggerInterface $logger Logger.
 	 */
 	public function __construct(
@@ -65,6 +67,7 @@ class AppointmentCancelController extends Controller {
 		private readonly RegisterLocationInterface $settings,
 		private readonly AdministrationContextServiceInterface $context,
 		private readonly CancellationService $cancellation,
+		private readonly AppointmentRefundPayer $refunds,
 		private readonly LoggerInterface $logger,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
@@ -146,6 +149,7 @@ class AppointmentCancelController extends Controller {
 
 		$cancelled['status']      = 'cancelled';
 		$cancelled['cancelledBy'] = $userId;
+		$cancelled = $this->refunds->pay(objects: $objectService, cancelled: $cancelled);
 		$objectService->saveObject(
 			object: $cancelled,
 			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->settings->getRegisterSlug(), schema: 'Appointment'))
