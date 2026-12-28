@@ -362,19 +362,19 @@
             "versionsSha256": "d52b621118b3a2b5828bf65448d46bd2cb032dd0b4d66f49f3764fee74639d53"
         },
         {
-            "appVersion": "0.6.0-beta.17",
-            "versionsSha256": "cfe8ce68f1513330ceb052364dc989017784f148657a4eda6c7c5a8c3d38a257"
+            "appVersion": "0.6.0-beta.18",
+            "versionsSha256": "f985129b377a456d2203be92a90231218ffa5b702cafe54ff6e6deccc74af031"
         },
         {
-            "appVersion": "0.6.0-beta.18",
-            "versionsSha256": "c8c412c0f5b89e0ccbfb9ed031606c58e760bbc80f72389b8d3e3331c0b82528"
+            "appVersion": "0.6.0-beta.20",
+            "versionsSha256": "ca65c712bc716fde68f834fbce2c9ee3ce2b289d3ec1f15c5b4d676d2e2c3032"
         }
     ],
     "versions": {
         "info": "0.1.0-zzp-cashflow-13wk",
         "register:shillinq": "0.7.8",
         "schema:ACMReport": "0.1.0",
-        "schema:APInvoice": "0.1.0",
+        "schema:APInvoice": "0.2.0",
         "schema:APTransaction": "0.4.0",
         "schema:ARInvoice": "0.21.0",
         "schema:Aansluiting": "0.1.0",
@@ -416,7 +416,7 @@
         "schema:BankReconciliation": "0.1.0",
         "schema:BankReconciliationGroup": "0.1.0",
         "schema:BankReconciliationMatch": "0.1.0",
-        "schema:BankStatement": "0.2.0",
+        "schema:BankStatement": "0.3.0",
         "schema:BankStatementLine": "0.1.0",
         "schema:BankingRule": "0.1.0",
         "schema:Barcode": "0.1.0",
@@ -446,10 +446,10 @@
         "schema:BudgetBBVMapping": "0.3.0",
         "schema:BudgetLine": "0.1.0",
         "schema:BudgetLineDerivation": "0.1.0",
-        "schema:BudgetProgramma": "0.2.0",
+        "schema:BudgetProgramme": "0.2.0",
         "schema:BudgetScenario": "0.1.0",
         "schema:BudgetScenarioModifier": "0.1.0",
-        "schema:BudgetTaakveld": "0.2.0",
+        "schema:BudgetTaskField": "0.2.0",
         "schema:CBSLine": "0.1.0",
         "schema:CBSSubmission": "0.1.0",
         "schema:Calendar": "0.1.0",
@@ -476,7 +476,7 @@
         "schema:CcmAuditCommitteeReport": "0.1.0",
         "schema:CcmBaseline": "0.1.0",
         "schema:CcmFinding": "0.1.0",
-        "schema:CcmRule": "0.1.0",
+        "schema:CcmRule": "0.2.0",
         "schema:CcmSegregationMatrix": "0.1.0",
         "schema:CcmUserFunctionAssignment": "0.1.0",
         "schema:CddRecord": "0.1.0",
@@ -741,7 +741,7 @@
         "schema:PensionDisclosureTabel": "0.1.0",
         "schema:PensionMovement": "0.1.0",
         "schema:PensionPlan": "0.1.0",
-        "schema:PerDiem": "0.1.0",
+        "schema:PerDiem": "0.1.1",
         "schema:PerDiemRate": "0.1.0",
         "schema:PerformanceObligation": "0.1.0",
         "schema:PeriodStatus": "0.1.0",

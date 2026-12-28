@@ -78,7 +78,7 @@ Schema.org annotation: `schema:Place` (location is a physical/virtual place).
 - **THEN** validation MUST pass.
 
 #### Scenario: Zone location requires parent warehouse
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude covered by tests/Unit/Register/LocationParentRequiredTest.php::testZoneWithoutParentIsRefused (phpunit)
 
 - **GIVEN** the schema
 - **WHEN** `{id: "loc-z01", name: "Receiving Zone", code: "Z-01", locationType: "zone", administrationId: "adm-1"}` is saved without parentLocationId

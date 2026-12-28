@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/specs/recurring-revenue-recognition/spec.md#requirement-salesorderline-shall-declare-a-derived-monthly-normalized-maandwaarde-for-run-rate-aggregation
+ * @spec openspec/specs/recurring-revenue-recognition/spec.md#requirement-salesorderline-shall-declare-a-derived-monthly-normalized-monthvalue-for-run-rate-aggregation
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2

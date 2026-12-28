@@ -124,8 +124,9 @@ const LINK_FIELDS = [
 /**
  * The page ids a page links to through its declarative link LISTS, beside
  * LINK_FIELDS: a report catalogue's `config.cards[].route` (each card opens
- * its report by route name) and a header action of type `open-page`
- * (`config.headerActions[].target`). Both are rendered by the shared page
+ * its report by route name), a header action of type `open-page`
+ * (`config.headerActions[].target`) and a related collection's `rowRoute`
+ * (`config.relatedCollections[].rowRoute`). All are rendered by the shared page
  * components as plain navigation to that route, so they are static edges.
  *
  * @param {object} cfg A page's config.
@@ -136,6 +137,10 @@ function linkListTargets(cfg) {
 	const targets = []
 	for (const card of Array.isArray(cfg.cards) ? cfg.cards : []) {
 		if (card && typeof card.route === 'string') targets.push(card.route)
+	}
+	// A related collection's `rowRoute` opens that page for the row clicked.
+	for (const collection of Array.isArray(cfg.relatedCollections) ? cfg.relatedCollections : []) {
+		if (collection && typeof collection.rowRoute === 'string') targets.push(collection.rowRoute)
 	}
 	for (const action of Array.isArray(cfg.headerActions) ? cfg.headerActions : []) {
 		// The action dispatcher (nextcloud-vue manifestActionDispatch) opens `target`.

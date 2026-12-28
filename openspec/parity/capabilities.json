@@ -3975,7 +3975,7 @@
 			"odoo": "partial",
 			"built": {
 				"state": "decided-no",
-				"evidence": "Decided no on 2026-09-29 by the build-all rule for a building row with no change for its missing half: one competitor rates it yes (moneybird), no tender, feature request or roadmap names it, and tax is outside the core area (ledger, sales). Reversible: rerun the rule when a tender or customer names it. Built half kept: lib/Service/UrenTallyService.php, UrenAlertService.php and UrenPrognoseService.php count hours against the criterion, but nothing outside them calls them (grep of lib/ finds only UrenPrognoseService calling UrenTallyService)",
+				"evidence": "Decided no on 2026-09-29 by the build-all rule for a building row with no change for its missing half: one competitor rates it yes (moneybird), no tender, feature request or roadmap names it, and tax is outside the core area (ledger, sales). Reversible: rerun the rule when a tender or customer names it. Built half kept: lib/Service/UrenTallyService.php, HoursAlertService.php and UrenPrognoseService.php count hours against the criterion, but nothing outside them calls them (grep of lib/ finds only UrenPrognoseService calling UrenTallyService)",
 				"reachedOn": "Urenregistratie /belastingen/urenregistratie (menu Taxes) lists UrenRegistratie records; nothing shows the tally",
 				"owner": "ConductionNL/shillinq"
 			},

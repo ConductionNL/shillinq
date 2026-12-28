@@ -278,7 +278,7 @@ final class BudgetOverrunGuardTest extends TestCase {
 			 * @return array<int,array<string,mixed>>
 			 */
 			public function findAll(array $params = []): array {
-				if ($this->schema === 'BudgetTaakveld') {
+				if ($this->schema === 'BudgetTaskField') {
 					return $this->taskFields;
 				}
 
