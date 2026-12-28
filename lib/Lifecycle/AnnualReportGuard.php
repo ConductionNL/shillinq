@@ -163,6 +163,11 @@ class AnnualReportGuard {
 				return false;
 			}
 
+			// Adoption is outcome-driven: nobody can determine a report on a decision still pending or rejected.
+			if (($report['decisionOutcome'] ?? null) !== 'approved') {
+				return false;
+			}
+
 			return $this->hasRequiredAuditorsStatement(report: $report);
 		} catch (\Throwable $e) {
 			$this->logger->error(
