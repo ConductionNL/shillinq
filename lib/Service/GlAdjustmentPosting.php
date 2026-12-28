@@ -112,4 +112,21 @@ final class GlAdjustmentPosting {
 	public function amount(): float {
 		return round(($this->amountCents / 100), 2);
 	}//end amount()
+
+	/**
+	 * The sub-ledger fields both legs carry: the inventory type and, when
+	 * the adjustment has a valuation, the valuation as reference.
+	 *
+	 * @return array<string,string> subLedgerType and, if known, subLedgerRef.
+	 *
+	 * @spec openspec/specs/inventory-cogs-posting/spec.md
+	 */
+	public function subLedgerFields(): array {
+		$fields = ['subLedgerType' => 'inventory'];
+		if ($this->valuationId !== '') {
+			$fields['subLedgerRef'] = $this->valuationId;
+		}
+
+		return $fields;
+	}//end subLedgerFields()
 }//end class

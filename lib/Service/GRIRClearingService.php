@@ -406,9 +406,7 @@ class GRIRClearingService implements GRIRClearingServiceInterface {
 			return $this->notPosted(message: 'Accepted quantity yields a zero or negative clearing amount; skipped');
 		}
 
-		$run->debitAccount = $this->resolvePoLineAccount(poLine: $run->poLine);
-		$run->creditAccount = $this->grIrClearingAccount(toleranceProfileId: $this->toleranceProfileId(poLine: $run->poLine));
-		$this->applyInventoryConfig(run: $run);
+		$this->resolveClearingAccounts(run: $run);
 		$refusal = $this->clearingAccountRefusal(run: $run);
 		if ($refusal === null) {
 			$this->describeClearing(run: $run);
@@ -416,6 +414,36 @@ class GRIRClearingService implements GRIRClearingServiceInterface {
 
 		return $refusal;
 	}//end prepareClearing()
+
+	/**
+	 * Set the clearing run's debit and credit accounts: the PO line and the
+	 * clearing configuration first, then the active inventory configuration.
+	 *
+	 * @param GRIRClearingRun $run The clearing run.
+	 *
+	 * @return void
+	 */
+	private function resolveClearingAccounts(GRIRClearingRun $run): void {
+		$run->debitAccount = $this->resolvePoLineAccount(poLine: $run->poLine);
+		$run->creditAccount = $this->grIrClearingAccount(toleranceProfileId: $this->toleranceProfileId(poLine: $run->poLine));
+		$this->applyInventoryConfig(run: $run);
+	}//end resolveClearingAccounts()
+
+	/**
+	 * The administration's active InventoryGLConfig row, or null.
+	 *
+	 * @param string $administrationId The administration.
+	 *
+	 * @return array<string,mixed>|null The config row.
+	 */
+	private function inventoryConfig(string $administrationId): ?array {
+		return (new PostedTransactionLookup(
+			objectService: $this->objectService,
+			appConfig: $this->appConfig,
+			logger: $this->logger,
+			source: 'GRIRClearingService'
+		))->activeInventoryConfig(administrationId: $administrationId);
+	}//end inventoryConfig()
 
 	/**
 	 * Take the receipt's accounts from the administration's active
@@ -433,12 +461,7 @@ class GRIRClearingService implements GRIRClearingServiceInterface {
 	 * @spec openspec/specs/inventory-cogs-posting/spec.md
 	 */
 	private function applyInventoryConfig(GRIRClearingRun $run): void {
-		$config = (new InventoryGlConfigLookup(
-			objectService: $this->objectService,
-			appConfig: $this->appConfig,
-			logger: $this->logger,
-			source: 'GRIRClearingService'
-		))->active(administrationId: $run->administrationId);
+		$config = $this->inventoryConfig(administrationId: $run->administrationId);
 		if ($config === null) {
 			return;
 		}

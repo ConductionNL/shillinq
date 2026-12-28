@@ -118,17 +118,7 @@ class CogsPosterService implements CogsPosterServiceInterface {
 
 		$run = new CogsPostingRun(move: $move, cogsCents: $cogsCents);
 		$run->valuation = $valuation;
-		$administrationId = (string)($move['administrationId'] ?? '');
-		$run->cogsAccount = $this->configuredAccount(
-			administrationId: $administrationId,
-			field: 'cogsAccountNumber',
-			fallback: $this->cogsAccount()
-		);
-		$run->inventoryAccount = $this->configuredAccount(
-			administrationId: $administrationId,
-			field: 'inventoryAssetAccountNumber',
-			fallback: $this->inventoryAccount()
-		);
+		$this->resolveAccounts(run: $run);
 		if ($run->cogsAccount === '' || $run->inventoryAccount === '') {
 			return $this->markUnconfigured(run: $run);
 		}
@@ -324,12 +314,6 @@ class CogsPosterService implements CogsPosterServiceInterface {
 			['lineNumber' => 1, 'accountNumber' => $run->cogsAccount, 'side' => 'debit'],
 			['lineNumber' => 2, 'accountNumber' => $run->inventoryAccount, 'side' => 'credit'],
 		];
-		$valuationId = (string)($run->valuation['id'] ?? ($run->valuation['@self']['id'] ?? ''));
-		$subLedger = ['subLedgerType' => 'inventory'];
-		if ($valuationId !== '') {
-			$subLedger['subLedgerRef'] = $valuationId;
-		}
-
 		foreach ($legs as $leg) {
 			$this->saveLine(
 				data: [
@@ -341,7 +325,7 @@ class CogsPosterService implements CogsPosterServiceInterface {
 					'amount' => round(($run->cogsCents / 100), 2),
 					'currency' => 'EUR',
 					'description' => $header['description'],
-				] + $subLedger
+				] + $run->subLedgerFields()
 			);
 		}
 	}//end saveLines()
@@ -426,30 +410,24 @@ class CogsPosterService implements CogsPosterServiceInterface {
 	}//end periodId()
 
 	/**
-	 * An account of the administration's active InventoryGLConfig, else the
-	 * app-config fallback when the administration has none.
+	 * Set the run's accounts: the administration's active InventoryGLConfig
+	 * decides, the app configuration is the fallback when it has none.
 	 *
-	 * @param string $administrationId The administration.
-	 * @param string $field The InventoryGLConfig property.
-	 * @param string $fallback The app-config account.
+	 * @param CogsPostingRun $run The posting run.
 	 *
-	 * @return string The account number.
+	 * @return void
 	 */
-	private function configuredAccount(string $administrationId, string $field, string $fallback): string {
-		$lookup = new InventoryGlConfigLookup(
-			objectService: $this->objectService,
-			appConfig: $this->appConfig,
-			logger: $this->logger,
-			source: 'CogsPosterService'
+	private function resolveAccounts(CogsPostingRun $run): void {
+		$config = $this->postedTransactions()->activeInventoryConfig(
+			administrationId: (string)($run->move['administrationId'] ?? '')
 		);
-		$account = $lookup->account(administrationId: $administrationId, field: $field);
-
-		if ($account === '') {
-			return $fallback;
+		$run->cogsAccount = trim((string)($config['cogsAccountNumber'] ?? ''));
+		$run->inventoryAccount = trim((string)($config['inventoryAssetAccountNumber'] ?? ''));
+		if ($config === null) {
+			$run->cogsAccount = $this->cogsAccount();
+			$run->inventoryAccount = $this->inventoryAccount();
 		}
-
-		return $account;
-	}//end configuredAccount()
+	}//end resolveAccounts()
 
 	/**
 	 * Resolve COGS account number from app config, default empty.

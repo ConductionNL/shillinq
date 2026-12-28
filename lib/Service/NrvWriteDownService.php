@@ -172,8 +172,6 @@ class NrvWriteDownService implements NrvWriteDownServiceInterface {
 		$writeDownCents   = (int)$writeDown['writeDownCents'];
 		$administrationId = (string)($valuation['administrationId'] ?? '');
 		$itemId           = (string)($valuation['productId'] ?? '');
-		$effectiveDate    = $this->effectiveDate(postingDate: (string)$writeDown['postingDate']);
-		$sourceReference  = $this->sourceReferenceFor(itemId: $itemId);
 
 		$adjustment = new GlAdjustmentPosting(administrationId: $administrationId, journalCode: 'NRV');
 		$adjustment->debitAccount    = $this->writeDownAccount();
@@ -184,8 +182,8 @@ class NrvWriteDownService implements NrvWriteDownServiceInterface {
 			writeDownCents: $writeDownCents,
 			nrvPerUnit: (float)$writeDown['nrvPerUnit']
 		);
-		$adjustment->sourceReference = $sourceReference;
-		$adjustment->postingDate     = $effectiveDate;
+		$adjustment->sourceReference = $this->sourceReferenceFor(itemId: $itemId);
+		$adjustment->postingDate     = $this->effectiveDate(postingDate: (string)$writeDown['postingDate']);
 		$adjustment->valuationId     = (string)($valuation['id'] ?? ($valuation['@self']['id'] ?? ''));
 
 		return $adjustment;
