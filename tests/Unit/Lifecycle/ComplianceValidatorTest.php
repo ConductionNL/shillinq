@@ -429,6 +429,57 @@ class ComplianceValidatorTest extends TestCase {
 	}//end testAFailingRuleAnsweredAsAnEntityStillBlocks()
 
 	/**
+	 * The compliance report lists every active rule with its own pass or fail, whether the
+	 * rules arrive as entities or arrays, and a missing severity reads as blocking.
+	 *
+	 * @return void
+	 */
+	public function testCriteriaResultsNameEveryActiveRuleWithItsOutcome(): void {
+		$rules = [
+			$this->asEntity(payload: [
+				'ruleNumber' => 'rule-iban-format',
+				'ruleType' => 'iban-format',
+				'severity' => 'advisory',
+				'isActive' => true,
+				'evaluationCriteria' => ['pattern' => '^NL[0-9]{2}[A-Z]{4}[0-9]{10}$'],
+			]),
+			[
+				'ruleNumber' => 'rule-foreign-iban',
+				'ruleType' => 'iban-format',
+				'isActive' => true,
+				'evaluationCriteria' => ['pattern' => '^DE[0-9]{20}$'],
+			],
+		];
+
+		$this->validator = $this->buildValidator(
+			store: $this->buildObjectServiceMock(bankingRuleRules: $rules));
+
+		$results = $this->validator->criteriaResults(account: $this->buildAccount(), evaluatedAt: '2026-12-28T10:00:00+00:00');
+
+		$this->assertSame(
+			expected: [
+				['ruleNumber' => 'rule-iban-format', 'ruleType' => 'iban-format', 'severity' => 'advisory', 'status' => 'pass', 'evaluatedAt' => '2026-12-28T10:00:00+00:00'],
+				['ruleNumber' => 'rule-foreign-iban', 'ruleType' => 'iban-format', 'severity' => 'blocking', 'status' => 'fail', 'evaluatedAt' => '2026-12-28T10:00:00+00:00'],
+			],
+			actual: $results
+		);
+
+	}//end testCriteriaResultsNameEveryActiveRuleWithItsOutcome()
+
+	/**
+	 * An administration without active rules has nothing to report.
+	 *
+	 * @return void
+	 */
+	public function testCriteriaResultsAreEmptyWithoutRules(): void {
+		$this->assertSame(
+			expected: [],
+			actual: $this->validator->criteriaResults(account: $this->buildAccount(), evaluatedAt: '2026-12-28T10:00:00+00:00')
+		);
+
+	}//end testCriteriaResultsAreEmptyWithoutRules()
+
+	/**
 	 * Wrap a payload the way an OpenRegister entity answers it: through jsonSerialize().
 	 *
 	 * @param array<string, mixed> $payload The object's data.
