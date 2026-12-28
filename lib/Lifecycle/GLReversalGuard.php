@@ -120,6 +120,43 @@ class GLReversalGuard {
 	}//end isReversed()
 
 	/**
+	 * Precondition for `reverse`: a compensating GLTransaction must reference this one.
+	 *
+	 * The compensating posting is the GLTransaction whose `reversesTransactionId`
+	 * is the id of the transaction being reversed. Without one the transition is
+	 * refused and the transaction stays posted.
+	 *
+	 * @param string $transactionId The GLTransaction being reversed.
+	 *
+	 * @return bool True when a compensating transaction exists and the reversal may proceed.
+	 *
+	 * @spec openspec/specs/bookkeeping-general-ledger/spec.md#scenario-reversing-requires-a-compensating-posting
+	 */
+	public function hasCompensatingPosting(string $transactionId): bool {
+		$transactionId = trim($transactionId);
+		if ($transactionId === '') {
+			return false;
+		}
+
+		try {
+			$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
+			$found = $objectService
+				->setRegister($this->register())
+				->setSchema('GLTransaction')
+				->findAll(['filters' => ['reversesTransactionId' => $transactionId], 'limit' => 1]);
+
+			return is_array($found) === true && $found !== [];
+		} catch (\Throwable $e) {
+			$this->logger->error(
+				'GLReversalGuard: hasCompensatingPosting check failed — denying reverse (fail-closed)',
+				['exception' => $e->getMessage()]
+			);
+			return false;
+		}//end try
+
+	}//end hasCompensatingPosting()
+
+	/**
 	 * Resolve the configured OpenRegister register slug, defaulting to 'shillinq'.
 	 *
 	 * @return string The register slug.

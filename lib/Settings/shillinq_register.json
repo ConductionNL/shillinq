@@ -519,7 +519,8 @@
               "from": "posted",
               "to": "reversed",
               "label": "Reverse transaction",
-              "description": "Mark this transaction as reversed. A compensating GLTransaction referencing this one via reversesTransactionId must exist."
+              "description": "Mark this transaction as reversed. A compensating GLTransaction referencing this one via reversesTransactionId must exist.",
+              "requires": "OCA\\Shillinq\\Lifecycle\\GLReversalGuard::hasCompensatingPosting"
             }
           }
         },
