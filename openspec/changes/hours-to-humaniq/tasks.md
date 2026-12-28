@@ -27,6 +27,10 @@
     `compare-urencriterium --year=2026` exit 0, every count equal. The subject-audit counts are zero here, so
     2.3 waits only on the shared dev instance. 4.4 and 4.5 stay closed: the three example-set hours exist only in
     `UrenRegistratie`, and no command copies them into humaniq `TimeEntry` yet.
+  - 27 Dec 2026 (decided by Ruben on the story: seed, then prove): `occ shillinq:hours:seed-humaniq [--apply]` now copies each
+    `UrenRegistratie` row into a humaniq `TimeEntry` (origin `shillinq-seed`, `sourceRef` names the row, so a rerun writes
+    nothing). Next: run it with `--apply` on the laptop demo host, then `compare-period` and `compare-urencriterium`; when both
+    exit 0, cut 4.4 and 4.5 over.
 
 ## 3. Move the hour
 
