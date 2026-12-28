@@ -10,6 +10,7 @@
  * HTTP, the store and the router are replaced.
  *
  * @spec openspec/specs/bookkeeping-waterschappen-bbv-variant/spec.md
+ * @spec openspec/specs/realtime-updates/spec.md
  */
 
 import axios from '@nextcloud/axios'

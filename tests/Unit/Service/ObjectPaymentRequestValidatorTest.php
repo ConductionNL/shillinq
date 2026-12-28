@@ -73,6 +73,8 @@ final class ObjectPaymentRequestValidatorTest extends TestCase {
 	 * A request on a case validates with no invoice behind it (REQ-SOPR-001).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/object-payment-requests/spec.md#scenario-a-request-on-a-case-validates-without-an-invoice
 	 */
 	public function testObjectRequestValidatesWithoutAnInvoice(): void {
 		$this->validator->validate($this->objectRequest());
@@ -151,6 +153,8 @@ final class ObjectPaymentRequestValidatorTest extends TestCase {
 	 * and the refusal names the request that already stands (REQ-SOPR-001).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/object-payment-requests/spec.md#scenario-a-second-pending-request-of-the-same-type-is-refused
 	 */
 	public function testSecondPendingRequestOfTheSameTypeIsRefused(): void {
 		$existing = [$this->objectRequest(['id' => 'pr-1'])];
@@ -297,6 +301,7 @@ final class ObjectPaymentRequestValidatorTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-003)
+	 * @spec openspec/specs/school-contributions/spec.md#scenario-two-children-on-one-fee-item-are-both-pending
 	 */
 	public function testTheBeneficiaryJoinsTheUniquenessKey(): void {
 		$existing = [$this->contributionFor('child-a', ['id' => 'pr-a'])];

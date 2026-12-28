@@ -219,6 +219,26 @@ final class BadoControleprotocolGuardsTest extends TestCase {
 	}//end testGuardsFailClosedOnException()
 
 	/**
+	 * REQ-004: an in-review protocol may be adopted only with a decision that has both a number and a date.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-bado-controleprotocol/spec.md#scenario-raadsbesluit-linkage-required-for-adoption
+	 */
+	public function testAProtocolIsAdoptedOnlyWithADecisionNumberAndDate(): void {
+		$service = $this->service();
+		$base    = ['organisationId' => 'o', 'status' => 'in-review'];
+
+		self::assertFalse($service->canAdopt('p1', $base), 'No decision linked.');
+		self::assertFalse($service->canAdopt('p1', array_merge($base, ['adoptionDecision' => 'RB-1'])), 'A bare string is not a decision reference.');
+		self::assertFalse($service->canAdopt('p1', array_merge($base, ['adoptionDecision' => ['decisionNumber' => '2026-123']])), 'A decision without a date.');
+		self::assertFalse($service->canAdopt('p1', array_merge($base, ['adoptionDecision' => ['decisionNumber' => '2026-123', 'date' => '  ']])), 'A blank date.');
+		self::assertFalse($service->canAdopt('p1', array_merge($base, ['adoptionDecision' => ['date' => '2026-02-15']])), 'A decision without a number.');
+		self::assertTrue($service->canAdopt('p1', array_merge($base, ['adoptionDecision' => ['decisionNumber' => '2026-123', 'date' => '2026-02-15']])));
+
+	}//end testAProtocolIsAdoptedOnlyWithADecisionNumberAndDate()
+
+	/**
 	 * Unknown objects and empty ids are refused without error.
 	 *
 	 * @return void

@@ -506,6 +506,8 @@ final class BackfillArInvoiceProvenanceTest extends TestCase {
 	 * An audit trail that cannot be read skips that draft and nothing else.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/shillinq-invoice-quick-draft/spec.md#scenario-an-unreadable-audit-trail-skips-only-that-draft
 	 */
 	public function testAnUnreadableAuditSkipsOnlyThatDraft(): void {
 		$store = new BackfillInvoiceStore();

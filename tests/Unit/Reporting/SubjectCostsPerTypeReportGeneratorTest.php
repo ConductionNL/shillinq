@@ -99,6 +99,8 @@ final class SubjectCostsPerTypeReportGeneratorTest extends TestCase {
 	 * Cases are grouped by their case type, incomplete ones listed and not summed.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-iv3-reporting/spec.md#scenario-cases-are-grouped-by-their-case-type
 	 */
 	public function testCasesAreGroupedByTheirType(): void {
 		$sections = $this->generator()->sections(['period' => '2026-Q3']);
@@ -132,6 +134,8 @@ final class SubjectCostsPerTypeReportGeneratorTest extends TestCase {
 	 * The CSV holds one line per type with period, type, cases, hours, cost and incomplete, then the total.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-iv3-reporting/spec.md#scenario-the-grouping-exports-to-csv
 	 */
 	public function testTheGroupingExportsToCsv(): void {
 		$file = $this->generator()->generate(['period' => '2026-Q3', 'administrationId' => 'adm-1'], 'csv');
@@ -151,6 +155,8 @@ final class SubjectCostsPerTypeReportGeneratorTest extends TestCase {
 	 * A missing app is named, with no amount and no EUR 0.00.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-iv3-reporting/spec.md#scenario-a-missing-app-is-named-not-shown-as-zero
 	 */
 	public function testAMissingAppIsNamedNotShownAsZero(): void {
 		foreach (['dossiq' => 'Case costs per case type come from Dossiq. Dossiq is not installed.', 'humaniq' => 'Hours come from Humaniq. Humaniq is not installed.'] as $missing => $message) {

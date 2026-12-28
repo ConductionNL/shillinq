@@ -146,6 +146,7 @@ plain, dependency-free class (no portaliq import, no `implements`, no
 constructor); it only adds pure-data action and rowAction declarations.
 
 #### Scenario: The customer manifest carries the pay action and rowAction
+@e2e exclude partly covered by tests/Unit/Portal/PortalContributionProviderTest.php::testCustomerManifestPayActionAndRowAction and ::testARequestWithoutAnInvoiceIsListedAndPayable (phpunit); the customer manifest now carries seven actions (pay, pay-request, cancel-subscription, withdraw, contactEdit, consentOn, consentOff), so "exactly pay and pay-request" no longer holds
 
 - GIVEN a constructed `PortalContributionProvider` and a subject with `audience: 'customer'`
 - WHEN `getContribution($subject)` is called
@@ -162,6 +163,7 @@ that collection's schema. The customer `salesInvoices` collection SHALL list
 SHALL NOT list `totalAmount`, `taxAmount`, `lines`, `state` or `ublXml`.
 
 #### Scenario: A customer sees the amount and status of an invoice
+@e2e exclude covered by tests/Unit/Portal/PortalContributionProviderTest.php::testEveryListedFieldIsADeclaredProperty (phpunit)
 
 - GIVEN the merged register and the customer manifest
 - WHEN every listed field of every collection is looked up on its schema
@@ -201,6 +203,7 @@ invoice and is `pending`; every other target SHALL get the same 403.
 @e2e exclude covered by tests/Unit/Service/Payment/PortalPaymentSessionServiceTest.php::testOnlyTheSubjectsOwnPendingRequestWithoutAnInvoiceIsPayable (phpunit)
 
 #### Scenario: The request carries its customer from the moment it is raised
+@e2e exclude covered by tests/Unit/Service/PaymentRequestPortalScopeTest.php::testARequestWithoutAnInvoiceGetsItsCustomer and ::testOtherRequestsAreLeftAlone (phpunit)
 
 - GIVEN a leges request raised on a case with `debtor.customerMasterId`, and a contribution request with an invoice
 - WHEN each is stamped
@@ -266,6 +269,7 @@ same forbidden result. A read failure other than a miss SHALL be a downstream
 error.
 
 #### Scenario: A customer pays an invoice addressed by its uuid
+@e2e exclude covered by tests/Unit/Service/Payment/PortalPaymentSessionServiceTest.php::testHappyPathReturnsCheckoutUrl (phpunit), whose object service matches nothing on an id filter, as OpenRegister does
 
 - GIVEN an issued invoice owned by the customer, addressed by its uuid
 - AND an object service that, like OpenRegister, matches nothing on an `id` filter

@@ -33,12 +33,14 @@ use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
+use OCA\Shillinq\Support\RegisterSlug;
 
 /**
  * The safe harbour service over an in-memory register.
  */
 #[CoversClass(Pillar2SafeHarbourService::class)]
 #[UsesClass(ObjectIdentifier::class)]
+#[UsesClass(RegisterSlug::class)]
 final class Pillar2SafeHarbourServiceTest extends TestCase {
 	/**
 	 * The in-memory register.
@@ -206,6 +208,30 @@ final class Pillar2SafeHarbourServiceTest extends TestCase {
 		);
 		$this->assertSame('qualified-cbcr', $etr['dataSource']);
 	}//end testEachTestPassesOrFailsAndTheFailingJurisdictionGetsADraft()
+
+	/**
+	 * A small jurisdiction under both de minimis limits passes that test and gets no full computation.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-cbcr-pillar2/spec.md#scenario-de-minimis-test-voor-klein-jurisdictie
+	 */
+	public function testASmallJurisdictionPassesDeMinimisAndGetsNoFullComputation(): void {
+		$service = $this->service(
+			[self::summary('ES', ['unrelatedPartyRevenue' => 8500000.0, 'profitBeforeTax' => 400000.0, 'incomeTaxAccrued' => 0.0])],
+			[self::assessment(2026, '2028-05-31')]
+		);
+
+		$outcome = $service->test('ge-holding', 2026);
+
+		$this->assertSame(['de-minimis'], $outcome['ES']['passed']);
+		$this->assertNull($outcome['ES']['computation']);
+		$this->assertSame('pass', $this->writtenTests()['ES/de-minimis']);
+
+		$this->store->setSchema('Pillar2JurisdictionComputation');
+		$this->assertSame([], $this->store->findAllRows());
+
+	}//end testASmallJurisdictionPassesDeMinimisAndGetsNoFullComputation()
 
 	/**
 	 * A rerun updates the records in place and leaves an approved computation alone.

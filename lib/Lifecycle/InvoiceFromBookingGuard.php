@@ -46,7 +46,7 @@ namespace OCA\Shillinq\Lifecycle;
 use DateInterval;
 use DateTimeImmutable;
 use DateTimeZone;
-use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Support\ReadsRegisterSlug;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -60,6 +60,8 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/changes/bookings-deposit-to-invoice/tasks.md#task-6
  */
 class InvoiceFromBookingGuard {
+
+	use ReadsRegisterSlug;
 
 	/**
 	 * Default net payment terms, in days, when an order declares none (REQ-DI-005).
@@ -446,15 +448,6 @@ class InvoiceFromBookingGuard {
 
 		return (int)round(($netCents * $taxRate) / 100);
 	}//end vatOn()
-
-	/**
-	 * Return the configured register slug, falling back to 'shillinq'.
-	 *
-	 * @return string
-	 */
-	private function getRegisterSlug(): string {
-		return RegisterSlug::fromConfig(config: $this->appConfig);
-	}//end getRegisterSlug()
 
 	/**
 	 * Find a single record by exact-match filters in the configured register.

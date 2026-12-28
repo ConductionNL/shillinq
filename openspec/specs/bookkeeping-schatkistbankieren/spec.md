@@ -149,6 +149,7 @@ No PHP service implements transitions. Per ADR-031 and T1 patterns, the lifecycl
 is declared in the schema.
 
 #### Scenario: Activating a treasury account with passing compliance rules
+@e2e exclude partly covered by tests/Unit/Lifecycle/ComplianceValidatorTest.php::testAllRulesPassReturnsTrue (phpunit: activation is allowed when every active rule passes). Not asserted: the account state becoming `active` and the ComplianceReport being written, which need OpenRegister.
 
 - **GIVEN** a `TreasuryAccount` in state `configured` with valid IBAN
 - **AND** all active `BankingRule` criteria pass
@@ -219,6 +220,7 @@ outputs (per ADR-031 — weighted rule-match aggregation). NO `ComplianceReportS
 or `ComplianceScoringService.php` classes — scoring is a calculation, not a service.
 
 #### Scenario: Reviewer confirms no PHP compliance-report service
+@e2e exclude not covered, spec drift: `lib/Service/ComplianceService.php` and `lib/Service/ComplianceExportService.php` match `lib/Service/Compliance*.php`, so the scan the scenario describes finds files.
 
 - **GIVEN** the shillinq codebase
 - **WHEN** scanned for `lib/Service/Compliance*.php`, `lib/Service/Report*.php`
@@ -258,6 +260,7 @@ NO `ComplianceAggregationService.php`. Per ADR-031, aggregation engine handles
 GROUP BY + metric computation.
 
 #### Scenario: Reviewer confirms no aggregation service
+@e2e exclude not covered, spec drift: `lib/Service/InnovatieboxAggregationService.php`, `SpendAggregation.php` and `VendorPerformanceAggregation.php` match `lib/Service/*Aggregation*.php`, so the scan the scenario describes finds files (none of them is a treasury aggregation).
 
 - **GIVEN** the shillinq codebase
 - **WHEN** scanned for `lib/Service/*Aggregation*.php`, `lib/Service/*Metrics*.php`
@@ -351,6 +354,7 @@ On first install, the app MUST load three seed `BankingRule` records via
 Seed rules are idempotent — re-importing MUST NOT create duplicates.
 
 #### Scenario: Seed rules load on first install
+@e2e exclude partly covered by tests/Unit/Settings/BankingRuleSeedsTest.php (phpunit: the fragment seeds the three rules, each with a unique slug equal to its rule number, so a re-import matches them). Not asserted: `importFromApp` itself creating the records and skipping duplicates, which needs OpenRegister.
 
 - **GIVEN** a fresh shillinq installation
 - **WHEN** `ConfigurationService::importFromApp("shillinq", register_data, force: false)` is called
@@ -472,6 +476,7 @@ positions), a count of days above the threshold in the last 90 days, and a table
 recent daily positions, newest first.
 
 #### Scenario: The dashboard shows the last 90 days
+@e2e exclude partly covered by tests/Unit/Service/TreasuryPositionSeriesTest.php::testOrdersTheWindowAndCarriesTheThreshold (phpunit: the series holds the days in the window, oldest first, with the threshold and the days above it). Not asserted: the chart drawn on the page.
 
 - **GIVEN** daily positions for the last 120 days, 3 of the last 90 above the threshold
 - **WHEN** the Treasury position page opens
@@ -496,12 +501,14 @@ from the ledger, never postings.
 An active `BankingRule` (REQ-SCHATKIST-003) whose `ruleType` the validator has no check for (`transaction-limit`, `reporting-period`) SHALL fail when a `TreasuryAccount` in its administration is evaluated for activation. The log SHALL name the rule and say its rule type has no check yet. A failed rule of `severity` `blocking` SHALL block activation; a failed rule of any other severity SHALL be logged and SHALL NOT block it.
 
 #### Scenario: A rule type without a check fails closed
+@e2e exclude covered by tests/Unit/Lifecycle/ComplianceValidatorTest.php::testABlockingRuleTypeWithoutACheckBlocksActivation and ::testARuleTypeWithoutACheckFailsClosedAndIsLogged (phpunit).
 
 - **GIVEN** an active blocking `BankingRule` with `ruleType` `transaction-limit` or `reporting-period`
 - **WHEN** a `TreasuryAccount` in its administration is evaluated for activation
 - **THEN** the rule SHALL fail, activation SHALL be blocked, and the log SHALL name the rule and say its rule type has no check yet.
 
 #### Scenario: A non-blocking rule of such a type does not block
+@e2e exclude covered by tests/Unit/Lifecycle/ComplianceValidatorTest.php::testAWarningRuleTypeWithoutACheckDoesNotBlock (phpunit).
 
 - **GIVEN** the same rule with `severity` `warning`
 - **WHEN** the account is evaluated

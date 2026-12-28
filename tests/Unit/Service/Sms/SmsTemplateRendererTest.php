@@ -95,6 +95,8 @@ final class SmsTemplateRendererTest extends TestCase {
 	 * Location > 30 and organization > 20 chars are truncated with an ellipsis.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/notification-booking-sms-reminders/spec.md#scenario-truncate-long-variable-values
 	 */
 	public function testTruncatesLongVariables(): void {
 		$longLocation = 'Kantoor Amsterdam Zuidas Toren Hoog 42 Etage';
@@ -158,4 +160,51 @@ final class SmsTemplateRendererTest extends TestCase {
 		self::assertSame('Ö', $this->renderer->truncate('Ö', 1));
 
 	}//end testTruncateWithoutRoomForTheEllipsis()
+
+	/**
+	 * The spec's length example, rendered with the preview's sample values, is
+	 * counted after substitution: it fits one segment, while the same template
+	 * with a long location and URL does not and is counted as two segments
+	 * (REQ-SMS-003).
+	 *
+	 * @spec openspec/specs/notification-booking-sms-reminders/spec.md#scenario-validate-sms-message-length
+	 *
+	 * @return void
+	 */
+	public function testTheLengthIsCountedWithSampleValuesSubstituted(): void {
+		// phpcs:disable CustomSniffs.Functions.NamedParameters
+		$tpl     = 'Hallo {{customerName}}, uw boeking op {{bookingDate}} om {{bookingTime}} in {{bookingLocation}}. Meer info: {{bookingUrl}}';
+		$samples = [
+			'customerName'    => 'Jan Jansen',
+			'bookingDate'     => '21 mei',
+			'bookingTime'     => '14:30',
+			'bookingLocation' => 'Kantoor Amsterdam',
+			'bookingUrl'      => 'https://example.nl/b/ABC',
+		];
+
+		$body = $this->renderer->render($tpl, $samples);
+
+		self::assertSame('Hallo Jan Jansen, uw boeking op 21 mei om 14:30 in Kantoor Amsterdam. Meer info: https://example.nl/b/ABC', $body);
+		self::assertSame([], $this->renderer->unknownVariables($tpl));
+		self::assertTrue($this->renderer->fitsSingleSegment($body));
+
+		$long = $this->renderer->render(
+			$tpl,
+			array_merge(
+				$samples,
+				[
+					'bookingLocation' => 'Gemeentehuis, Stationsplein 1, Utrecht',
+					'bookingUrl'      => 'https://boekingen.example.nl/afspraak/bevestiging/ABCDEF123456?taal=nl',
+				]
+			)
+		);
+
+		// The location is cut to 30 characters; the URL is not, so the body runs over 160.
+		self::assertStringContainsString('Gemeentehuis, Stationsplein 1…', $long);
+		self::assertGreaterThan(SmsTemplateRenderer::SINGLE_SEGMENT_LENGTH, mb_strlen($long));
+		self::assertFalse($this->renderer->fitsSingleSegment($long));
+		self::assertSame(2, $this->renderer->segmentCount($long));
+		// phpcs:enable CustomSniffs.Functions.NamedParameters
+
+	}//end testTheLengthIsCountedWithSampleValuesSubstituted()
 }//end class

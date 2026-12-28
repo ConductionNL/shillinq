@@ -29,6 +29,7 @@ The `docs/` directory SHALL follow the canonical product-pages layout:
 - `installation.md` at the docs root
 
 #### Scenario: User navigates user-guide content
+@e2e exclude partly covered by tests/Unit/Docs/DocsSiteStructureTest.php::testTheUserGuideReplacesTheTutorialsFolder (phpunit): user-guide/admin and user-guide/user exist and docs/tutorials does not. That the built site serves those paths is not asserted here.
 
 - GIVEN the docs site is built and deployed
 - WHEN a user browses to `/user-guide/admin/` or `/user-guide/user/`
@@ -36,18 +37,21 @@ The `docs/` directory SHALL follow the canonical product-pages layout:
 - AND the `tutorials/` path MUST NOT exist (no broken-link fallback at old path)
 
 #### Scenario: Features page is reachable
+@e2e exclude partly covered by tests/Unit/Docs/DocsSiteStructureTest.php::testTheCanonicalPagesExist (phpunit): docs/Features/index.md exists. That the sidebar leads to it is not asserted here.
 
 - GIVEN the docs site is built
 - WHEN a user navigates to the Features section in the sidebar
 - THEN they land on `docs/Features/index.md` content
 
 #### Scenario: Technical architecture is reachable
+@e2e exclude partly covered by tests/Unit/Docs/DocsSiteStructureTest.php::testTheCanonicalPagesExist (phpunit): docs/Technical/architecture.md exists. That the sidebar leads to it is not asserted here.
 
 - GIVEN the docs site is built
 - WHEN a user navigates to the Technical section
 - THEN they find `architecture.md` under `Technical/`
 
 #### Scenario: UseCases and Integrations stubs render without error
+@e2e exclude partly covered by tests/Unit/Docs/DocsSiteStructureTest.php::testTheUseCasesStubIsADraft (phpunit): UseCases/index.md is a draft and Integrations/index.md exists. Integrations/index.md does not carry `draft: true` as the scenario says, and the build itself is not run here.
 
 - GIVEN `UseCases/index.md` and `Integrations/index.md` exist as `draft: true` stubs
 - WHEN the docs build runs
@@ -58,6 +62,7 @@ The `docs/` directory SHALL follow the canonical product-pages layout:
 All markdown files in `docs/` (excluding `node_modules`, lock files, and code blocks) SHALL contain zero Unicode em-dash characters (U+2014, `—`). Em-dashes MUST be replaced with periods, commas, colons, or parentheses as contextually appropriate.
 
 #### Scenario: Em-dash search returns zero hits
+@e2e exclude not met today: 127 files under docs/ still contain an em-dash, so the git grep in the scenario does not return zero matches. A test would fail until those pages are rewritten.
 
 - GIVEN all markdown files have been updated
 - WHEN `git grep -E '—' docs/ ':(exclude)docs/node_modules' ':(exclude)*.lock'` is run
@@ -82,6 +87,7 @@ The `docs/installation.md` file SHALL exist and document:
 The docs site SHALL expose an API documentation page at `/api` powered by `redocusaurus`, fed by `static/oas/shillinq.json`. The page SHALL render even if the OAS file is absent (build continues with a warning or a placeholder; the OAS file ships separately via issue #80).
 
 #### Scenario: Navbar contains API Documentation link
+@e2e exclude partly covered by tests/Unit/Docs/DocsSiteStructureTest.php::testTheApiDocumentationPluginAndNavbarLinkAreDeclared (phpunit): the navbar item to /api labelled API Documentation, on the right, is declared in docusaurus.config.js. That it renders is not asserted here.
 
 - GIVEN the docs site is built and deployed
 - WHEN a user views the navbar
@@ -92,6 +98,7 @@ The docs site SHALL expose an API documentation page at `/api` powered by `redoc
 `docs/docusaurus.config.js` SHALL declare `locales: ['en', 'nl']`. The `nl` locale MUST be declared even before Dutch markdown ships, so the locale dropdown is available for translators (issue #79). If enabling `nl` breaks the SSR build, it SHALL be reverted with a comment referencing issue #79 and ADR-030; the rest of the change remains valid.
 
 #### Scenario: Locale config includes nl
+@e2e exclude covered by tests/Unit/Docs/DocsSiteStructureTest.php::testTheLocaleListIncludesDutch (phpunit)
 
 - GIVEN `docusaurus.config.js` is read
 - WHEN the `i18n.locales` array is inspected
@@ -102,6 +109,7 @@ The docs site SHALL expose an API documentation page at `/api` powered by `redoc
 `docs/package.json` SHALL list `redocusaurus` (version `^2.0.0`) in `dependencies`, matching the version used by `openregister/docs/package.json`.
 
 #### Scenario: redocusaurus is installable
+@e2e exclude partly covered by tests/Unit/Docs/DocsSiteStructureTest.php::testTheApiDocumentationPluginAndNavbarLinkAreDeclared (phpunit): docs/package.json lists redocusaurus ^2.0.0. That npm install succeeds is not run here.
 
 - GIVEN `docs/package.json` lists `redocusaurus: "^2.0.0"`
 - WHEN `npm install` runs in `docs/`

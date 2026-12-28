@@ -22,14 +22,15 @@ namespace OCA\Shillinq\Tests\Unit\Service;
 
 use OCA\Shillinq\Service\ReconciliationResolutionService;
 use PHPUnit\Framework\TestCase;
-use ReflectionClass;
-use ReflectionMethod;
+use OCA\Shillinq\Util\ObjectRows;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * An array passes through; an object serialising to a non-array is null.
  *
  * @covers \OCA\Shillinq\Service\ReconciliationResolutionService
  */
+#[UsesClass(ObjectRows::class)]
 final class ReconciliationResolutionServiceCoverageTailTest extends TestCase {
 
 	/**
@@ -38,14 +39,15 @@ final class ReconciliationResolutionServiceCoverageTailTest extends TestCase {
 	 * @return void
 	 */
 	public function testArrayAndScalarSerialisedResults(): void {
-		$subject = (new ReflectionClass(ReconciliationResolutionService::class))->newInstanceWithoutConstructor();
-		$method  = new ReflectionMethod($subject, 'toArray');
-		$this->assertSame(['id' => 'x'], $method->invoke($subject, ['id' => 'x']));
+		$this->assertSame(expected: ['id' => 'x'], actual: \OCA\Shillinq\Util\ObjectRows::serialised(record: ['id' => 'x']));
 		$scalar = new class implements \JsonSerializable {
+			/**
+			 * @return string
+			 */
 			public function jsonSerialize(): mixed {
 				return 'scalar';
 			}
 		};
-		$this->assertNull($method->invoke($subject, $scalar));
+		$this->assertNull(actual: \OCA\Shillinq\Util\ObjectRows::serialised(record: $scalar));
 	}
 }

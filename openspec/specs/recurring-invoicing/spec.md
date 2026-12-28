@@ -41,6 +41,7 @@ OpenRegister's generic object surface (ADR-022).
 - **GIVEN** an operator defines "Hosting Acme" for the Acme B.V. contact with one line "Hosting {month} {year}" at EUR 99.00 (VAT 21%), frequency monthly, invoiceDay 1, draft-for-review
 - **WHEN** the profile is saved via OpenRegister's standard object API
 - **THEN** it MUST be persisted in `draft` with `nextRunDate` computed, and no invoice MUST exist yet
+@e2e exclude partly covered by tests/vitest/recurringInvoiceProfile.spec.js::recurringInvoiceProfile — payload builds a draft profile with normalised lines (vitest: the profile is built with status `draft`, a trimmed name and its priced line) and tests/Unit/Service/RecurringInvoiceGeneratorTest.php::testNextRunDateCadences (phpunit: the next run date follows the frequency, interval and invoice day). That the profile is persisted through OpenRegister with its `nextRunDate` set, and that no invoice exists yet, is not asserted.
 
 #### Scenario: Customer is a Nextcloud contact, not an invented schema
 @e2e exclude schema-shape assertion verified by the register fragment + validate-registers, not observable UI behaviour
@@ -91,7 +92,7 @@ delivery logic of its own.
 - **THEN** the invoice MUST enter dunning exactly as a manually created invoice would, with no recurring-specific code path
 
 #### Scenario: Reviewer confirms no app-local scheduler
-@e2e exclude static code-scan assertion (no TimedJob/registerJob), enforced by gate review not e2e
+@e2e exclude a static code-scan rule with no screen; covered by tests/Unit/Docs/RecurringInvoicingIsDeclarativeTest.php::testNoAppLocalSchedulerExists (phpunit), which scans the four recurring classes, the job classes and Application
 
 - **GIVEN** the shillinq codebase after this change
 - **WHEN** scanned for TimedJob/cron registrations or invalid `IRegistrationContext::registerJob` calls introduced by this change
@@ -178,7 +179,7 @@ The lifecycle MUST be declared via `x-openregister-lifecycle`:
   terminal; a new profile is created for re-engagements.
 
 #### Scenario: Pause stops generation
-@e2e exclude lifecycle gating is backend scheduled behaviour, asserted via Newman not UI e2e
+@e2e exclude covered by tests/Unit/Service/RecurringInvoiceGeneratorTest.php::testAPausedProfileGeneratesNothingAndKeepsItsNextRunDate (phpunit)
 
 - **GIVEN** an active profile paused on the 15th with `nextRunDate` on the 1st of next month
 - **WHEN** the scheduled workflow evaluates next month
@@ -244,14 +245,14 @@ No app-local dispatch code, listeners, or reminder background jobs
 (gate-18).
 
 #### Scenario: Review-mode draft notifies the owner
-@e2e exclude notification dispatch is the OR x-openregister-notifications dialect, not app UI
+@e2e exclude the notification engine is OpenRegister's and has no app screen; the declaration is proven by tests/Unit/Docs/RecurringInvoicingIsDeclarativeTest.php::testTheDraftNotificationIsDeclaredInBothLanguages (phpunit): trigger, owner and bookkeeper recipients, and an nl and en subject naming the profile and the period. That alice receives it is the engine's, not asserted here
 
 - **GIVEN** a draft-for-review profile owned by alice generates its July draft
 - **WHEN** the OR notification engine evaluates the rules
 - **THEN** alice MUST receive a notification naming the profile and period, with the subject available in both `nl` and `en`
 
 #### Scenario: No imperative dispatch code exists
-@e2e exclude static code-scan assertion enforced by gate-18, not e2e
+@e2e exclude a static code-scan rule with no screen; covered by tests/Unit/Docs/RecurringInvoicingIsDeclarativeTest.php::testNoImperativeNotificationDispatchExists (phpunit)
 
 - **GIVEN** the shillinq codebase after this change
 - **WHEN** scanned for app-local notification dispatch or reminder jobs introduced by this change
@@ -286,8 +287,10 @@ ENGLISH source keys with Dutch translations in the same change (e.g.
 - **GIVEN** a draft profile with line "Hosting {month} {year}", EUR 99.00, VAT 21%, invoiceDay 1
 - **WHEN** the operator opens the next-invoice preview
 - **THEN** it MUST render the expanded description for the next period, EUR 99.00 + EUR 20.79 VAT = EUR 119.79, and the computed due date — matching what generation would produce byte-for-byte in the document fields
+@e2e exclude partly covered by tests/vitest/RecurringInvoiceProfileModalCoverage.spec.js::RecurringInvoiceProfileModal rendering shows the filled form, the lines and the preview with the tokens expanded (vitest: the profile modal lists each line with its `{month}` and `{year}` tokens expanded and the net amount per period). The VAT amount, the total, the due date and the match with the generated invoice are not asserted.
 
 #### Scenario: Auto-issue requires a rendered preview
+@e2e exclude no test asserts this yet and the rule is not built: the `activate` transition of the recurring profile schema only guards on at least one line and a customer, and no code records that a preview was rendered or acknowledged
 
 - **GIVEN** a draft profile with `issueMode = auto-issue` whose preview has never been rendered
 - **WHEN** activation is attempted
@@ -403,6 +406,7 @@ out.
 - GIVEN a bookkeeper on the recurring profile page of Personal training 10 lessen
 - WHEN they choose End and pick the reason Too expensive
 - THEN the profile shows state ended, reason Too expensive, cancelled by staff and the effective date
+@e2e exclude partly covered by tests/Unit/Lifecycle/CancellationReasonGuardTest.php::testAStaffEndWithACodeProceeds (phpunit: an end by a signed-in staff member with the reason `too-expensive` is allowed). That the profile then shows state ended, the reason, who cancelled and the effective date is not asserted.
 
 #### Scenario: Staff cannot end without a reason
 
@@ -419,6 +423,7 @@ quarter of the effective date, the number of ended subscriptions and the lost
 monthly recurring amount per reason code, for the current administration.
 
 #### Scenario: The owner reviews why members left
+@e2e exclude covered in part by tests/Unit/Settings/CancellationReasonsReportTest.php::testTheAggregationGroupsEndedSubscriptionsByQuarterAndReason and ::testTheReportPageChartsTheSameFields (phpunit): the register aggregates ended subscriptions per quarter and reason code with a count and the summed lost monthly amount, and the Reports page charts and lists exactly those fields. Not asserted: the figures themselves (ten ended, four for switched provider), which OpenRegister computes from the aggregation, and the rendered page
 
 - GIVEN ten subscriptions of Sportschool De Kracht ended in the third quarter of 2026, four for switched provider
 - WHEN the owner opens Cancellation reasons from the Reports page

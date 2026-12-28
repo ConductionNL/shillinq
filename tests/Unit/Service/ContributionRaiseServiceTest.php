@@ -228,6 +228,7 @@ final class ContributionRaiseServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-001)
+	 * @spec openspec/specs/school-contributions/spec.md#scenario-a-guardian-who-has-never-been-billed
 	 */
 	public function testRaisesOneInvoiceAndOneRequestPerRecipient(): void {
 		$result = $this->service($this->customers())->raise(
@@ -300,6 +301,7 @@ final class ContributionRaiseServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/school-contributions/spec.md
+	 * @spec openspec/specs/school-contributions/spec.md#scenario-a-reduction-for-one-guardian
 	 */
 	public function testAReducedRecipientIsInvoicedAndAskedTheReducedAmount(): void {
 		$reduced = $this->recipient(customer: 'cm-1', child: 'child-a') + ['amount' => 30];
@@ -366,6 +368,7 @@ final class ContributionRaiseServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-003)
+	 * @spec openspec/specs/school-contributions/spec.md#scenario-a-retried-chunk-bills-nobody-twice
 	 */
 	public function testARepeatedCallBillsNobodyTwice(): void {
 		$service = $this->service($this->customers());
@@ -415,6 +418,7 @@ final class ContributionRaiseServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-001)
+	 * @spec openspec/specs/school-contributions/spec.md#scenario-one-failing-recipient-does-not-stop-the-batch
 	 */
 	public function testOneFailingRecipientDoesNotStopTheOthers(): void {
 		$result = $this->service($this->customers())->raise(
@@ -440,6 +444,7 @@ final class ContributionRaiseServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-001)
+	 * @spec openspec/specs/school-contributions/spec.md#scenario-a-malformed-call-is-refused-whole
 	 */
 	public function testRefusesAMalformedCall(): void {
 		$service = $this->service($this->customers());
@@ -461,6 +466,7 @@ final class ContributionRaiseServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-002)
+	 * @spec openspec/specs/school-contributions/spec.md#scenario-a-teacher-without-the-action-is-refused
 	 */
 	public function testRefusesACallerWithoutTheAction(): void {
 		$service = $this->service($this->customers(), false);

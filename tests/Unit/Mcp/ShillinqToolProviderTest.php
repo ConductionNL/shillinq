@@ -254,6 +254,32 @@ class ShillinqToolProviderTest extends TestCase {
 	}//end testEveryReadDeclaresUserReach()
 
 	/**
+	 * The writes that leave the instance or change the books are declared with
+	 * the scope and reach hermiq's default-deny grants and approval gate key on,
+	 * so an ungranted agent is refused and a submission can be paused for a human.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/shillinq-mcp-tool-surface/spec.md
+	 */
+	public function testGatedWritesDeclareTheScopeAndReachTheGrantMatrixKeysOn(): void {
+		$byId = array_column($this->provider->getTools(), null, 'id');
+		$expected = [
+			'shillinq.dunning.execute_run' => ['update', 'external'],
+			'shillinq.vat_return.submit'   => ['update', 'external'],
+			'shillinq.vat_return.create'   => ['create', 'user'],
+			'shillinq.receipt.book'        => ['create', 'user'],
+		];
+
+		foreach ($expected as $id => [$scope, $reach]) {
+			$this->assertArrayHasKey(key: $id, array: $byId);
+			$this->assertSame(expected: $scope, actual: $byId[$id]['scope'], message: $id);
+			$this->assertSame(expected: $reach, actual: $byId[$id]['reach'], message: $id);
+			$this->assertFalse($byId[$id]['readOnlyHint'], $id);
+		}
+	}//end testGatedWritesDeclareTheScopeAndReachTheGrantMatrixKeysOn()
+
+	/**
 	 * No tool duplicates a derived CRUD id (`shillinq.{Schema}.{verb}`), and
 	 * no tool deletes from the ledger.
 	 *

@@ -57,6 +57,7 @@ use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use Throwable;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\Shillinq\Util\ObjectRows;
 
 /**
  * Period-end FX revaluation of open FXPosition balances (ADR-031 exception).
@@ -532,39 +533,8 @@ class FxRevaluationService {
 	 * @return array<string,mixed> The object as an array (empty array when unusable).
 	 */
 	private function asArray(mixed $row): array {
-		if (is_array($row) === true) {
-			return $row;
-		}
-
-		if (is_object($row) === true) {
-			return $this->objectAsArray(row: $row);
-		}
-
-		return [];
+		return (ObjectRows::payload($row) ?? []);
 	}//end asArray()
-
-	/**
-	 * An object row as an array, read through jsonSerialize() or getObject().
-	 *
-	 * @param object $row The object row.
-	 *
-	 * @return array<string,mixed> The array (empty when the object offers neither reader).
-	 */
-	private function objectAsArray(object $row): array {
-		foreach (['jsonSerialize', 'getObject'] as $reader) {
-			if (method_exists($row, $reader) === true) {
-				$out = $row->$reader();
-
-				if (is_array($out) === true) {
-					return $out;
-				}
-
-				return [];
-			}
-		}
-
-		return [];
-	}//end objectAsArray()
 
 	/**
 	 * Split a yyyy-mm period id into its calendar-month-end date.

@@ -106,6 +106,8 @@ final class SalesOrderLineMonthValueTest extends TestCase {
 	 *
 	 * @return void
 	 *
+	 * @spec openspec/specs/recurring-revenue-recognition/spec.md#scenario-an-annual-recurring-line-normalizes-to-one-twelfth
+	 *
 	 * @dataProvider frequencies
 	 */
 	public function testARecurringLineIsNormalisedToAMonth(string $frequency, float $amount, float $expected): void {

@@ -27,6 +27,8 @@ use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\Shillinq\Util\ObjectRows;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Pins the row normalisation and fallbacks of InventoryValuationReportService.
@@ -40,6 +42,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Shillinq\Support\Cents
  */
 // phpcs:disable CustomSniffs.Functions.NamedParameters
+#[UsesClass(ObjectRows::class)]
 final class InventoryValuationReportEdgeTest extends TestCase {
 
 	/**
