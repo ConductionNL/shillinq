@@ -128,7 +128,7 @@ class HoursSeedHumaniqCommand extends Command {
 	 * @param object $service The ObjectService.
 	 * @param bool   $apply   Whether to write, or only list.
 	 *
-	 * @return array{written: int, present: int, lines: list<string>}
+	 * @return array{written: int, present: int, unlinked: int, lines: list<string>}
 	 *
 	 * @spec openspec/changes/hours-to-humaniq/tasks.md#2-prove-there-is-nothing-to-migrate
 	 */
@@ -137,22 +137,58 @@ class HoursSeedHumaniqCommand extends Command {
 		$entries = $this->entriesOf(rows: $rows);
 		$seeded = $this->seededRefs(service: $service);
 		$missing = array_filter($entries, static fn (array $entry): bool => isset($seeded[$entry['sourceRef']]) === false);
+		$employees = $this->employeesByUser(service: $service);
 		$lines = [];
+		$unlinked = 0;
 		foreach ($missing as $entry) {
-			$lines[] = sprintf('%s %s %s: %s hours', $this->verb(apply: $apply), $entry['administrationId'], $entry['employeeId'], $entry['hours']);
+			$user = $entry['employeeId'];
+			if (isset($employees[$user]) === false) {
+				$lines[] = sprintf('skip %s %s: no humaniq employee is linked to this user', $entry['administrationId'], $user);
+				$unlinked++;
+				continue;
+			}
+
+			$entry['employeeId'] = $employees[$user];
+			$lines[] = sprintf('%s %s %s: %s hours', $this->verb(apply: $apply), $entry['administrationId'], $user, $entry['hours']);
 			if ($apply === true) {
 				// Unscoped like the reads: occ runs without a user, and a data migration must reach every administration.
 				$service->setRegister($this->humaniq->registerSlug())->setSchema('TimeEntry')->saveObject(object: $entry, _rbac: false, _multitenancy: false);
 			}
 		}
 
-		return ['written' => count($missing), 'present' => (count($entries) - count($missing)), 'lines' => $lines];
+		return ['written' => (count($missing) - $unlinked), 'present' => (count($entries) - count($missing)), 'unlinked' => $unlinked, 'lines' => $lines];
 	}//end seed()
+
+	/**
+	 * The humaniq employee uuid per Nextcloud user id.
+	 *
+	 * UrenRegistratie names the person by their Nextcloud user id; a humaniq
+	 * TimeEntry names the Employee by uuid, linked through `nextcloudUserId`.
+	 *
+	 * @param object $service The ObjectService.
+	 *
+	 * @return array<string, string>
+	 *
+	 * @spec openspec/changes/hours-to-humaniq/tasks.md#2-prove-there-is-nothing-to-migrate
+	 */
+	private function employeesByUser(object $service): array {
+		$map = [];
+		foreach ($this->readAllRows(objectService: $service, registerSlug: $this->humaniq->registerSlug(), schema: 'Employee') as $raw) {
+			$employee = $this->rowPayload(row: $raw);
+			$user = trim((string)($employee['nextcloudUserId'] ?? ''));
+			$uuid = trim((string)($employee['uuid'] ?? ($employee['id'] ?? ($employee['@self']['id'] ?? ''))));
+			if ($user !== '' && $uuid !== '') {
+				$map[$user] = $uuid;
+			}
+		}
+
+		return $map;
+	}//end employeesByUser()
 
 	/**
 	 * The closing line of a run.
 	 *
-	 * @param array{written: int, present: int, lines: list<string>} $result The run's counts.
+	 * @param array{written: int, present: int, unlinked: int, lines: list<string>} $result The run's counts.
 	 * @param bool                                                   $apply  Whether the run wrote.
 	 *
 	 * @return string
@@ -165,7 +201,7 @@ class HoursSeedHumaniqCommand extends Command {
 			$what = 'written';
 		}
 
-		return sprintf('%d %s, %d already in humaniq.', $result['written'], $what, $result['present']);
+		return sprintf('%d %s, %d already in humaniq, %d without a linked employee.', $result['written'], $what, $result['present'], $result['unlinked']);
 	}//end summary()
 
 	/**

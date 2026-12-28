@@ -53,6 +53,11 @@ final class HoursSeedHumaniqCommandTest extends TestCase {
 	public array $scopes = [];
 
 	/**
+	 * The uuid of the humaniq employee linked to consultant-1.
+	 */
+	private const EMPLOYEE = '7a1c2e4b-0d3f-4b8a-9c6e-1f2a3b4c5d6e';
+
+	/**
 	 * A tester over UrenRegistratie rows and the humaniq rows already seeded.
 	 *
 	 * @param list<array<string, mixed>>|null $rows   The UrenRegistratie rows, null when unreadable.
@@ -60,8 +65,9 @@ final class HoursSeedHumaniqCommandTest extends TestCase {
 	 *
 	 * @return CommandTester
 	 */
-	private function tester(?array $rows, array $seeded = []): CommandTester {
-		$objectService = new class($rows, $seeded, $this) {
+	private function tester(?array $rows, array $seeded = [], ?array $employees = null): CommandTester {
+		$employees ??= [['@self' => ['id' => self::EMPLOYEE], 'nextcloudUserId' => 'consultant-1']];
+		$objectService = new class($rows, $seeded, $employees, $this) {
 			/**
 			 * The register the next call reads.
 			 *
@@ -70,11 +76,19 @@ final class HoursSeedHumaniqCommandTest extends TestCase {
 			private string $register = '';
 
 			/**
-			 * @param list<array<string, mixed>>|null $rows   The rows.
-			 * @param list<array<string, mixed>>      $seeded The seeded rows.
-			 * @param HoursSeedHumaniqCommandTest     $test   The test, to record saves.
+			 * The schema the next call reads.
+			 *
+			 * @var string
 			 */
-			public function __construct(private ?array $rows, private array $seeded, private HoursSeedHumaniqCommandTest $test) {
+			private string $schema = '';
+
+			/**
+			 * @param list<array<string, mixed>>|null $rows   The rows.
+			 * @param list<array<string, mixed>>      $seeded    The seeded rows.
+			 * @param list<array<string, mixed>>      $employees The humaniq employees.
+			 * @param HoursSeedHumaniqCommandTest     $test      The test, to record saves.
+			 */
+			public function __construct(private ?array $rows, private array $seeded, private array $employees, private HoursSeedHumaniqCommandTest $test) {
 			}
 
 			/**
@@ -93,6 +107,7 @@ final class HoursSeedHumaniqCommandTest extends TestCase {
 			 * @return self
 			 */
 			public function setSchema(string $schema): self {
+				$this->schema = $schema;
 				return $this;
 			}
 
@@ -108,6 +123,10 @@ final class HoursSeedHumaniqCommandTest extends TestCase {
 					}
 
 					return array_slice($this->rows, (int)$config['offset'], (int)$config['limit']);
+				}
+
+				if ($this->schema === 'Employee') {
+					return array_slice($this->employees, (int)$config['offset'], (int)$config['limit']);
 				}
 
 				$seeded = array_values(
@@ -186,7 +205,7 @@ final class HoursSeedHumaniqCommandTest extends TestCase {
 
 		$this->assertSame(0, $tester->execute(['--apply' => true]));
 		$this->assertCount(2, $this->saved);
-		$this->assertSame('consultant-1', $this->saved[0]['employeeId']);
+		$this->assertSame(self::EMPLOYEE, $this->saved[0]['employeeId'], 'the Nextcloud user becomes the linked employee uuid');
 		$this->assertSame(2.0, $this->saved[0]['hours']);
 		$this->assertSame('approved', $this->saved[0]['approvalState']);
 		$this->assertSame('migration', $this->saved[0]['origin']);
@@ -206,6 +225,20 @@ final class HoursSeedHumaniqCommandTest extends TestCase {
 		$this->assertSame(0, $tester->execute(['--apply' => true]));
 		$this->assertSame([['rbac' => false, 'multitenancy' => false]], $this->scopes);
 	}//end testApplyWritesWithoutUserScope()
+
+	/**
+	 * A row whose user has no linked humaniq employee is listed and not written.
+	 *
+	 * @return void
+	 */
+	public function testRowWithoutLinkedEmployeeIsSkipped(): void {
+		$tester = $this->tester([$this->row('u-1', 2.0)], [], [['@self' => ['id' => self::EMPLOYEE], 'nextcloudUserId' => 'someone-else']]);
+
+		$this->assertSame(0, $tester->execute(['--apply' => true]));
+		$this->assertSame([], $this->saved);
+		$this->assertStringContainsString('skip adm-1 consultant-1: no humaniq employee is linked to this user', $tester->getDisplay());
+		$this->assertStringContainsString('0 written, 0 already in humaniq, 1 without a linked employee', $tester->getDisplay());
+	}//end testRowWithoutLinkedEmployeeIsSkipped()
 
 	/**
 	 * A row an earlier run already copied is not written again.
