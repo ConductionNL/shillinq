@@ -26,7 +26,7 @@ namespace OCA\Shillinq\Controller;
 
 use OCA\Shillinq\Kernel\AppIdentity;
 use OCA\Shillinq\Kernel\Contracts\PortalAssertionVerifierInterface;
-use OCA\Shillinq\Kernel\Contracts\PurchaseOrderAcknowledgementServiceInterface;
+use OCA\Shillinq\Kernel\Contracts\PurchaseOrderAcknowledgerInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
@@ -53,7 +53,7 @@ class PortalPurchaseOrderAcknowledgeController extends Controller {
 	 *
 	 * @param IRequest                                  $request         The request.
 	 * @param PortalAssertionVerifierInterface          $verifier        Verifies the portal assertion.
-	 * @param PurchaseOrderAcknowledgementServiceInterface $acknowledgement Acknowledges the order.
+	 * @param PurchaseOrderAcknowledgerInterface $acknowledgement Acknowledges the order.
 	 * @param LoggerInterface                           $logger          The logger.
 	 *
 	 * @spec openspec/changes/portal-supplier-po-acknowledgement/specs/portal-supplier-po-acknowledgement/spec.md
@@ -61,7 +61,7 @@ class PortalPurchaseOrderAcknowledgeController extends Controller {
 	public function __construct(
 		IRequest $request,
 		private readonly PortalAssertionVerifierInterface $verifier,
-		private readonly PurchaseOrderAcknowledgementServiceInterface $acknowledgement,
+		private readonly PurchaseOrderAcknowledgerInterface $acknowledgement,
 		private readonly LoggerInterface $logger,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
@@ -96,12 +96,12 @@ class PortalPurchaseOrderAcknowledgeController extends Controller {
 		}
 
 		return match ($result) {
-			PurchaseOrderAcknowledgementServiceInterface::ACKNOWLEDGED => new JSONResponse(['status' => 'acknowledged']),
-			PurchaseOrderAcknowledgementServiceInterface::NOT_ACKNOWLEDGEABLE => new JSONResponse(
+			PurchaseOrderAcknowledgerInterface::ACKNOWLEDGED => new JSONResponse(['status' => 'acknowledged']),
+			PurchaseOrderAcknowledgerInterface::NOT_ACKNOWLEDGEABLE => new JSONResponse(
 				['error' => 'not_acknowledgeable', 'message' => 'Only an issued purchase order that has not been acknowledged yet can be acknowledged.'],
 				Http::STATUS_CONFLICT
 			),
-			PurchaseOrderAcknowledgementServiceInterface::DOWNSTREAM_ERROR => new JSONResponse(['error' => 'downstream_error'], Http::STATUS_BAD_GATEWAY),
+			PurchaseOrderAcknowledgerInterface::DOWNSTREAM_ERROR => new JSONResponse(['error' => 'downstream_error'], Http::STATUS_BAD_GATEWAY),
 			default => new JSONResponse(['error' => 'forbidden'], Http::STATUS_FORBIDDEN),
 		};
 	}//end acknowledge()

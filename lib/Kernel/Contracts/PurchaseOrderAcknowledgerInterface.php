@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Contract of PurchaseOrderAcknowledgementService
+ * Contract of PurchaseOrderAcknowledger
  *
  * What a portal controller calls to acknowledge a purchase order for a supplier.
  *
@@ -25,11 +25,11 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Kernel\Contracts;
 
 /**
- * Contract of PurchaseOrderAcknowledgementService.
+ * Contract of PurchaseOrderAcknowledger.
  *
  * @spec openspec/changes/portal-supplier-po-acknowledgement/specs/portal-supplier-po-acknowledgement/spec.md
  */
-interface PurchaseOrderAcknowledgementServiceInterface {
+interface PurchaseOrderAcknowledgerInterface {
 
 	/**
 	 * The order is acknowledged now.

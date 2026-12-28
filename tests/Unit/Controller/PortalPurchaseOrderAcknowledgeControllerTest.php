@@ -24,7 +24,7 @@ namespace OCA\Shillinq\Tests\Unit\Controller;
 
 use OCA\Shillinq\Controller\PortalPurchaseOrderAcknowledgeController;
 use OCA\Shillinq\Kernel\Contracts\PortalAssertionVerifierInterface;
-use OCA\Shillinq\Kernel\Contracts\PurchaseOrderAcknowledgementServiceInterface;
+use OCA\Shillinq\Kernel\Contracts\PurchaseOrderAcknowledgerInterface;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -36,11 +36,11 @@ use Psr\Log\NullLogger;
  */
 final class PortalPurchaseOrderAcknowledgeControllerTest extends TestCase {
 
-	private PurchaseOrderAcknowledgementServiceInterface $service;
+	private PurchaseOrderAcknowledgerInterface $service;
 
 	protected function setUp(): void {
 		parent::setUp();
-		$this->service = $this->createMock(PurchaseOrderAcknowledgementServiceInterface::class);
+		$this->service = $this->createMock(PurchaseOrderAcknowledgerInterface::class);
 	}//end setUp()
 
 	private function controller(?array $claims, array $params = []): PortalPurchaseOrderAcknowledgeController {
@@ -62,7 +62,7 @@ final class PortalPurchaseOrderAcknowledgeControllerTest extends TestCase {
 	public function testAnAcknowledgementIsPassedOnAndAnswered(): void {
 		$claims = ['audience' => 'supplier'];
 		$this->service->expects($this->once())->method('acknowledge')->with($claims, 'o-1')
-			->willReturn(PurchaseOrderAcknowledgementServiceInterface::ACKNOWLEDGED);
+			->willReturn(PurchaseOrderAcknowledgerInterface::ACKNOWLEDGED);
 
 		$response = $this->controller(claims: $claims, params: ['orderId' => 'o-1'])->acknowledge();
 
@@ -71,13 +71,13 @@ final class PortalPurchaseOrderAcknowledgeControllerTest extends TestCase {
 
 	public function testANonStringOrderIdIsPassedOnAsEmpty(): void {
 		$this->service->expects($this->once())->method('acknowledge')->with(['audience' => 'supplier'], '')
-			->willReturn(PurchaseOrderAcknowledgementServiceInterface::FORBIDDEN);
+			->willReturn(PurchaseOrderAcknowledgerInterface::FORBIDDEN);
 
 		$this->assertSame(403, $this->controller(claims: ['audience' => 'supplier'], params: ['orderId' => ['x']])->acknowledge()->getStatus());
 	}//end testANonStringOrderIdIsPassedOnAsEmpty()
 
 	public function testARefusedOrderIsAConflictWithAMessage(): void {
-		$this->service->method('acknowledge')->willReturn(PurchaseOrderAcknowledgementServiceInterface::NOT_ACKNOWLEDGEABLE);
+		$this->service->method('acknowledge')->willReturn(PurchaseOrderAcknowledgerInterface::NOT_ACKNOWLEDGEABLE);
 
 		$response = $this->controller(claims: ['audience' => 'supplier'])->acknowledge();
 
@@ -88,11 +88,11 @@ final class PortalPurchaseOrderAcknowledgeControllerTest extends TestCase {
 
 	public function testOutagesAndUnexpectedFailuresAreBadGateway(): void {
 		$this->service->method('acknowledge')->willReturnOnConsecutiveCalls(
-			PurchaseOrderAcknowledgementServiceInterface::DOWNSTREAM_ERROR
+			PurchaseOrderAcknowledgerInterface::DOWNSTREAM_ERROR
 		);
 		$this->assertSame(502, $this->controller(claims: ['audience' => 'supplier'])->acknowledge()->getStatus());
 
-		$broken = $this->createMock(PurchaseOrderAcknowledgementServiceInterface::class);
+		$broken = $this->createMock(PurchaseOrderAcknowledgerInterface::class);
 		$broken->method('acknowledge')->willThrowException(new \RuntimeException('boom'));
 		$this->service = $broken;
 		$this->assertSame([502, ['error' => 'downstream_error']], (static function (object $r): array {

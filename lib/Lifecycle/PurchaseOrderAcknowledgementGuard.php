@@ -47,6 +47,8 @@ class PurchaseOrderAcknowledgementGuard implements LifecycleGuardInterface {
 	 *
 	 * @return GuardResult The verdict.
 	 *
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The guard interface fixes the signature.
+	 *
 	 * @spec openspec/changes/portal-supplier-po-acknowledgement/specs/portal-supplier-po-acknowledgement/spec.md
 	 */
 	public function check(array $object, string $action, string $userId): GuardResult {

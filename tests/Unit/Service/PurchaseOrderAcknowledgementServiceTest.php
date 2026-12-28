@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Service;
 
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\Shillinq\Kernel\Contracts\PurchaseOrderAcknowledgementServiceInterface as Outcome;
+use OCA\Shillinq\Kernel\Contracts\PurchaseOrderAcknowledgerInterface as Outcome;
 use OCA\Shillinq\Service\PurchaseOrderAcknowledgementService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\TestCase;

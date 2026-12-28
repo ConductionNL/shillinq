@@ -25,7 +25,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Service;
 
 use OCA\Shillinq\Kernel\AppIdentity;
-use OCA\Shillinq\Kernel\Contracts\PurchaseOrderAcknowledgementServiceInterface;
+use OCA\Shillinq\Kernel\Contracts\PurchaseOrderAcknowledgerInterface;
 use OCA\Shillinq\Lifecycle\PurchaseOrderAcknowledgementGuard;
 use OCA\Shillinq\Portal\PortalSubjectResolver;
 use OCA\Shillinq\Util\ObjectIdentifier;
@@ -42,7 +42,7 @@ use Throwable;
  *
  * @spec openspec/changes/portal-supplier-po-acknowledgement/specs/portal-supplier-po-acknowledgement/spec.md
  */
-class PurchaseOrderAcknowledgementService implements PurchaseOrderAcknowledgementServiceInterface {
+class PurchaseOrderAcknowledgementService implements PurchaseOrderAcknowledgerInterface {
 
 	private const OBJECT_SERVICE = 'OCA\\OpenRegister\\Service\\ObjectService';
 
