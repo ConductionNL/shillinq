@@ -413,6 +413,7 @@
 		"CashflowCalibration",
 		"CashflowRecurring",
 		"CashflowScenarios",
+		"CashflowWeeks",
 		"ChartOfAccountsMappings",
 		"CommercialActivities",
 		"CommitmentsRegister",

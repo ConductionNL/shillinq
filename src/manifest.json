@@ -4629,8 +4629,8 @@
         {
             "templateRef": "detail-scaffold-10",
             "params": {
-                "id": "KostenpostDetail",
-                "route": "/bookkeeping/r-d-subsidies/:subsidieId/kostenposten/:id",
+                "id": "CostItemDetail",
+                "route": "/bookkeeping/r-d-subsidies/:subsidieId/cost-items/:id",
                 "title": "Cost item",
                 "note": "Cost item detail — a project/grant cost line (category, period, amount) supporting subsidy accountability. The supporting attachment lives under Files; audit trail evidences approval of the claimed cost.",
                 "schema": "Kostenpost",
@@ -5634,8 +5634,8 @@
         {
             "templateRef": "detail-scaffold-13",
             "params": {
-                "id": "KostenDragerDetail",
-                "route": "/bookkeeping/dimensions/kostendragers/:id",
+                "id": "CostObjectDetail",
+                "route": "/bookkeeping/dimensions/cost-objects/:id",
                 "title": "Cost object",
                 "note": "Analytical cost object detail — a costing dimension (code, budget, hierarchy) used to tag GL lines. GL postings list every movement carrying this cost object; aggregation surfaces budget-vs-actual. Audit trail evidences budget and hierarchy changes.",
                 "schema": "AnalyticalDimension",
@@ -6308,7 +6308,7 @@
                                 "label": "Status"
                             }
                         ],
-                        "rowRoute": "KostenpostDetail"
+                        "rowRoute": "CostItemDetail"
                     }
                 ]
             }

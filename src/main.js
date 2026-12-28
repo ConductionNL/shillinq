@@ -35,6 +35,7 @@ import menuLayout from './menu-layout.json'
 import pinia from './pinia.js'
 import registry from './registry.js'
 import { customRecordGuard } from './utils/customRecordTypes.js'
+import { legacyRedirectRoutes } from './utils/legacyRoutes.js'
 import {
 	buildPageFragmentIndex,
 	mergeFullFragmentIntoManifest,
@@ -238,6 +239,8 @@ function routesFromManifest(manifest) {
 		component: RoutePageRenderer,
 		props: page.route.includes(':'),
 	}))
+	// Renamed pages keep their old paths working.
+	routes.push(...legacyRedirectRoutes())
 	// Catch-all redirect to the dashboard, preserving prior router behaviour.
 	// vue-router 4 REMOVED the bare `*` wildcard — it no longer matches
 	// anything and no longer warns, so an unknown path would render the shell
