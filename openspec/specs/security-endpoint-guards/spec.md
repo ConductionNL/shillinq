@@ -40,6 +40,7 @@ MUST enforce, not merely exist.
 - **THEN** the response is 200 and the submission is deleted
 
 #### Scenario: A guard call that never denies is treated as no guard
+@e2e exclude a review rule for classifying a controller helper, not behaviour a request can reach: whether a helper can deny is judged from its implementation, which the route-auth and semantic-auth gates read statically. No runtime test applies.
 
 - **GIVEN** a controller method body containing a call to a helper named
   `ensure*`/`authorize*`/`require*`
@@ -108,6 +109,7 @@ insufficient — it cannot distinguish "the guard works" from "the guard denies
 everyone."
 
 #### Scenario: A re-guarded method's test suite covers both directions
+@e2e exclude a review-time rule about the shape of the test suite itself, enforced by the diff check and reviewers (a changed controller method needs its 403 and its success test), not behaviour a request can reach.
 
 - **GIVEN** a controller method fixed by this change
 - **WHEN** its `tests/Unit/Controller/*Test.php` coverage is inspected

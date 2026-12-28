@@ -242,6 +242,7 @@ The three schemas MUST declare `x-openregister-relations`:
 The `Resource → AvailabilityRule` inverse cardinality is one-to-many; the `AvailabilityRule → ResourceBreak` and `AvailabilityRule → BookingConstraint` inverse cardinalities are one-to-many. The implementation cycle relies on these declarations to render the rule detail view's breaks/constraints sections without a custom controller.
 
 #### Scenario: Rule detail view resolves children via declared relations
+@e2e exclude covered by tests/Unit/Scenario/AvailabilityRuleDetailScenariosTest.php::testTheRuleDetailResolvesItsChildrenThroughDeclaredRelations (phpunit): both child schemas declare the availabilityRule property and the detail page joins on it with related sections, so no app-side join code exists. Not asserted: OpenRegister's own expansion of the response
 
 - **GIVEN** an `AvailabilityRule` with `availabilityRuleId = "rule-001"` and two `ResourceBreak` plus one `BookingConstraint` referencing it
 - **WHEN** the detail page asks OpenRegister for the rule with expanded relations
@@ -267,6 +268,7 @@ The `src/manifest.d/bookings-availability-rules.json` ADR-037 fragment MUST decl
 - **THEN** the index page lists rules grouped by resource with their status and effective dates
 
 #### Scenario: Operator opens a rule's detail page
+@e2e exclude covered in part by tests/Unit/Scenario/AvailabilityRuleDetailScenariosTest.php::testTheRuleDetailListsTheBreaksThenTheBookingRules (phpunit): the page declares the breaks section and then the booking rules section with their columns. Not asserted: the rendered page in a browser, whose section titles are the English `Breaks` and `Booking rules` in the manifest and are translated at render, not the Dutch words the scenario names
 
 - **GIVEN** an `AvailabilityRule` with one `BookingConstraint` and two `ResourceBreak` records
 - **WHEN** the operator opens its detail view

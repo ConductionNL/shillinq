@@ -225,6 +225,8 @@ worden gecategoriseerd via een lokale classifier (LLM optioneel, MVP: manual con
 - **THEN** moeten "Klantmeeting Acme" → KLANTWERK, "Acquisitiegesprek prospect" → ACQUISITIE, "Cursus PHP" → SCHOLING worden gemarkeerd
 - **AND** moet de gebruiker per item kunnen heroverwegen voordat het definitief in tally landt
 
+@e2e exclude not built: searched lib/ and src/ on 27 Dec 2026 and found no code for it, so the scenario waits for a story that builds it (the seven categories it would classify into are seeded, see testSevenCategoriesSeededWithGrondslag in tests/Unit/Service/ZzpUrencriteriumTrackerFragmentTest.php)
+
 ### Requirement: REQ-URC-010 Audit-vast bewijsdossier
 
 The system SHALL satisfy this requirement: REQ-URC-010 Audit-vast bewijsdossier.
@@ -241,11 +243,15 @@ Belastingdienstcontrole doorstaat, met SHA-256-hash en bewaartermijn 7 jaar
 - **AND** moet de SHA-256-hash worden opgeslagen
 - **AND** moet het document terugvindbaar zijn via bewaartermijn-index
 
+@e2e exclude partly covered by tests/Unit/Service/ZzpUrencriteriumTrackerFragmentTest.php::testAnEvidenceDossierKeepsItsHashFormatAndRetentionTerm (phpunit): the evidence record holds the hash, file, format and retention term; nothing generates the PDF or stores the hash yet (UrenEvidence is only declared in the register)
+
 #### Scenario: Bewijsdossier bij controle Belastingdienst
 
 - **GIVEN** de Belastingdienst vraagt bewijs urencriterium 2024
 - **WHEN** gebruiker zoekt op "evidence 2024"
 - **THEN** moet het systeem het bewijsdossier vinden en de SHA-256-hash valideren tegen de oorspronkelijke export
+
+@e2e exclude partly covered by tests/Unit/Service/ZzpUrencriteriumTrackerFragmentTest.php::testAnEvidenceDossierKeepsItsHashFormatAndRetentionTerm (phpunit): the record keeps the hash a control would validate against; the search and the validation are not built
 
 ### Requirement: REQ-URC-011 Integratie met IB-aangifte
 
@@ -261,6 +267,8 @@ worden doorgestuurd naar `bookkeeping-ib-aangifte-zzp`.
 - **THEN** moet IB-aangifte het criterium-bewijs ophalen via API
 - **AND** moet zelfstandigenaftrek automatisch worden toegekend
 
+@e2e exclude partly covered by tests/Unit/Service/ZzpUrencriteriumTrackerFragmentTest.php::testTheIbAangifteDeductionPointsAtTheTrackerEvidence (phpunit): the deduction record carries the evidence reference, the permitted flag and the 1225 threshold; fetching the tracker's figure through an API and granting the deduction automatically are not asserted
+
 ### Requirement: REQ-URC-012 Meerderejaarsoverzicht voor ZZP-strategie
 
 The system SHALL satisfy this requirement: REQ-URC-012 Meerderejaarsoverzicht voor ZZP-strategie.
@@ -274,6 +282,8 @@ ondernemers patronen herkennen en hun ZZP-strategie kunnen bijsturen.
 - **WHEN** "Trend uren" wordt geopend
 - **THEN** moet een grafiek 2021-2026 verschijnen met gerealiseerde uren per jaar
 - **AND** moeten jaren waarin urencriterium niet werd behaald, gemarkeerd worden met rode flag
+
+@e2e exclude not built: searched lib/ and src/ on 27 Dec 2026 and found no code for it, so the scenario waits for a story that builds it
 
 ### Requirement: REQ-URC-013 Pre-fill bron-suggesties met automatische detectie
 
@@ -291,12 +301,16 @@ ondernemers niet handmatig backfillen.
 - **THEN** moet een suggestie verschijnen "Lijkt op 1-2 uur acquisitietijd 18 mei (14 mails, 6 prospects)"
 - **AND** moet de gebruiker met één klik kunnen accepteren of weigeren
 
+@e2e exclude not built: searched lib/ and src/ on 27 Dec 2026 and found no code for it, so the scenario waits for a story that builds it
+
 #### Scenario: Factuur impliceert klantwerk-uren
 
 - **GIVEN** factuur week 22 toont 12 uur klantwerk voor Acme
 - **AND** time-tracking toont slechts 8 uur op die opdracht
 - **WHEN** reconciliatie-check draait
 - **THEN** moet flag verschijnen "Factuur impliceert 4 uur meer dan geregistreerd — controleren"
+
+@e2e exclude not built: searched lib/ and src/ on 27 Dec 2026 and found no code for it, so the scenario waits for a story that builds it
 
 ### Requirement: REQ-URC-014 Multi-onderneming consolidatie
 
@@ -328,6 +342,8 @@ Het systeem moet via OAuth integratie ondersteunen met populaire tijdregistratie
 - **THEN** moet die binnen 60 seconden via webhook in shillinq UrenRegistratie verschijnen
 - **AND** moet automatisch worden gecategoriseerd als BILLABLE_KLANTWERK
 
+@e2e exclude not built: searched lib/ and src/ on 27 Dec 2026 and found no code for it, so the scenario waits for a story that builds it
+
 ### Requirement: REQ-URC-016 Audit-modus voor Belastingdienst-controleur
 
 The system SHALL satisfy this requirement: REQ-URC-016 Audit-modus voor Belastingdienst-controleur.
@@ -343,12 +359,16 @@ voor een opgegeven periode, met volledige access-log.
 - **THEN** moet de inspecteur via een unieke URL alle 2024 registraties + categorisatie + bron-referenties + bewijsdossiers zien
 - **AND** moet elke pagina-view in access-log worden vastgelegd
 
+@e2e exclude not built: searched lib/ and src/ on 27 Dec 2026 and found no code for it, so the scenario waits for a story that builds it
+
 #### Scenario: Token-revocatie
 
 - **GIVEN** inspecteur-token is verleend, ondernemer wil herroepen
 - **WHEN** "Token revoceren" wordt geklikt
 - **THEN** moet de URL onmiddellijk ongeldig worden
 - **AND** moet de inspecteur via mail een revocatie-bevestiging ontvangen
+
+@e2e exclude not built: searched lib/ and src/ on 27 Dec 2026 and found no code for it, so the scenario waits for a story that builds it
 
 ### Requirement: REQ-URC-017 Backfill met bewijsplafond
 

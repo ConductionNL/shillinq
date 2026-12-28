@@ -351,6 +351,7 @@ was computed from.
 - GIVEN order Keuken Eiland 2026-117 for Familie De Boer with a net total of EUR 15,000 at 21 percent VAT
 - WHEN a bookkeeper chooses New down-payment invoice on the Accounts Receivable page, picks the customer and the order and enters 30 percent
 - THEN a draft invoice of EUR 4,500 plus EUR 945 VAT, total EUR 5,445, exists with type code 386 and the order named on it
+@e2e exclude covered in part by tests/Unit/Service/Sales/DownPaymentServiceTest.php::testThirtyPercentOfTheKitchenOrderIsOneLineAtTwentyOnePercent (phpunit: 30 percent of the EUR 15,000 order is a draft of EUR 4,500 plus EUR 945 VAT, total EUR 5,445, type code 386, with the order named on it). Not asserted: the New down-payment invoice dialog on the Accounts Receivable page
 
 ### Requirement: A down payment is booked as an advance received (REQ-SDP-002)
 
@@ -380,6 +381,7 @@ advances account for the deductions.
 - GIVEN the paid down payment of EUR 5,445 for order Keuken Eiland 2026-117
 - WHEN the bookkeeper drafts the invoice for the kitchen at EUR 15,000 plus EUR 3,150 VAT and chooses Deduct down payments for that order
 - THEN the invoice shows a deduction of minus EUR 4,500 and minus EUR 945 VAT referencing the down-payment invoice, and an amount due of EUR 12,705
+@e2e exclude covered in part by tests/Unit/Service/Sales/DownPaymentServiceTest.php::testTheKitchenInvoiceDeductsTheDownPayment (phpunit: deducting onto the EUR 15,000 kitchen invoice adds a line of minus EUR 4,500 that references the down-payment invoice, records the EUR 945 VAT deducted and leaves EUR 12,705 due). Not asserted: the Deduct down payments action on the invoice page
 
 ### Requirement: A down payment is deducted once, and never beyond the invoice (REQ-SDP-004)
 
@@ -407,6 +409,7 @@ it.
 - GIVEN two down payments on order Keuken Eiland 2026-117, one deducted and one not
 - WHEN the bookkeeper opens either down-payment invoice
 - THEN the page lists both with their state and the invoice that deducted the first
+@e2e exclude covered in part by tests/Unit/Service/Sales/DownPaymentServiceTest.php::testThePositionListsEveryDownPaymentOfTheOrder (phpunit: the position of the order lists both down payments with whether each is paid and the number of the invoice that deducted the first). Not asserted: that the down-payment invoice page renders this list
 
 ### Requirement: The e-invoice carries the down payment and its deduction (REQ-SDP-006)
 
@@ -438,12 +441,14 @@ accepted the message.
 - WHEN they choose Send by email
 - THEN a mail with the attachment Factuur-2026-0412.pdf goes to facturen@dekorenaar.example
 - AND the invoice page shows it was sent by email to that address, with the date and time
+@e2e exclude covered in part by tests/Unit/Service/InvoiceSendingServiceTest.php::testAnIssuedInvoiceIsMailedWithItsPdfToTheInvoiceAddressAndRecorded (phpunit: issued invoice 2026-0412 is mailed with the attachment Factuur-2026-0412.pdf to facturen@dekorenaar.example and the invoice records sentVia email, the address and the time sent). Not asserted: the Send by email action and the sent line on the AR invoice page
 
 #### Scenario: A draft invoice cannot be sent
 
 - GIVEN invoice 2026-0413 in state draft
 - WHEN the bookkeeper opens its AR invoice page
 - THEN the Send by email action is disabled with the reason that only an issued invoice can be sent
+@e2e exclude covered in part by tests/Unit/Service/InvoiceSendingServiceTest.php::testADraftInvoiceIsRefusedAndNothingIsMailedOrSaved (phpunit: sending a draft is refused with Only an issued invoice can be sent. and nothing is mailed or saved). Not asserted: that the action is disabled on the page
 
 #### Scenario: A mail failure is shown, not hidden
 
@@ -451,6 +456,7 @@ accepted the message.
 - WHEN the bookkeeper sends invoice 2026-0412
 - THEN the page shows that the invoice could not be sent and why
 - AND the invoice carries no sentAt
+@e2e exclude covered in part by tests/Unit/Service/InvoiceSendingServiceTest.php::testAMailFailureIsRecordedWithItsReasonAndNoSentAt (phpunit: a refused mail returns the failed status and the reason, stores the reason as lastError and no sentAt). Not asserted: that the page shows the message
 
 ### Requirement: A send follows the customer's delivery method (REQ-SIS-002)
 
@@ -466,6 +472,7 @@ offer to mail the PDF instead of telling the user to leave the app.
 - WHEN the bookkeeper sends issued invoice 2026-0420 from its AR invoice page
 - THEN the page offers Send by email instead
 - AND choosing it mails the PDF and records sentVia email
+@e2e exclude covered in part by tests/Unit/Service/InvoiceSendingServiceTest.php::testAPeppolCustomerWithoutAParticipantIsOfferedTheMailAndEmailSendsIt (phpunit: a Peppol customer without a participant is offered the email fallback, nothing is recorded by the offer, and choosing email mails the PDF and records sentVia email). Not asserted: the page offering the choice
 
 #### Scenario: A post customer is not mailed
 @e2e exclude covered by tests/Unit/Service/InvoiceSendingServiceTest.php::testAPostCustomerIsNotMailedAndThePostIsRecorded (phpunit)
@@ -495,6 +502,7 @@ carries `sending.sentAt` SHALL be skipped unless the user asked to resend.
 - GIVEN a send batch that finished
 - WHEN the bookkeeper selects the same invoices and chooses Send selected without resend
 - THEN every invoice is skipped as already sent
+@e2e exclude covered in part by tests/Unit/Service/InvoiceBatchSendServiceTest.php::testAnAlreadySentInvoiceIsSkippedAndTheRestAreSent (phpunit: an invoice already sent is skipped with the reason The invoice was already sent., the others are sent, and resend sends it again in ::testResendSendsAnAlreadySentInvoice). Not asserted: selecting the invoices on the page, or a batch in which every invoice was sent
 
 ### Requirement: A batch creates one invoice per customer (REQ-SIS-004)
 
@@ -552,18 +560,21 @@ runs the setting at 14 days; tests and fixtures run on the 30-day default.
 - GIVEN a customer that carries no payment term and the setting `default_payment_term_days` unset
 - WHEN a bookkeeper creates a batch invoice for it dated 2026-10-01
 - THEN the invoice is due on 2026-10-31
+@e2e exclude covered in part by tests/Unit/Service/InvoiceBatchServiceTest.php::testACustomerWithoutATermIsDueAfterTheDefaultTerm (phpunit: with the setting unset, a charge dated 2026-10-01 for a customer without a term is due on 2026-10-31). Not asserted: the batch invoice screen
 
 #### Scenario: An environment chooses its own default term
 
 - GIVEN the setting `default_payment_term_days` is 14
 - WHEN a bookkeeper creates a batch invoice dated 2026-10-01 for a customer without a payment term
 - THEN the invoice is due on 2026-10-15
+@e2e exclude covered in part by tests/Unit/Service/InvoiceBatchServiceTest.php::testACustomerWithoutATermIsDueAfterTheDefaultTerm and tests/Unit/Service/PaymentTermTest.php::testTheSettingIsTheDefaultTerm (phpunit: with the setting at 14, a charge dated 2026-10-01 for a customer without a term is due on 2026-10-15). Not asserted: the batch invoice screen
 
 #### Scenario: A customer's own term wins over the setting
 
 - GIVEN the setting `default_payment_term_days` is 14 and a customer with a payment term of 7 days
 - WHEN a bookkeeper creates a batch invoice for it dated 2026-10-01
 - THEN the invoice is due on 2026-10-08
+@e2e exclude covered in part by tests/Unit/Service/InvoiceBatchServiceTest.php::testACustomerWithoutATermIsDueAfterTheDefaultTerm and tests/Unit/Service/PaymentTermTest.php::testACustomersOwnTermWins (phpunit: with the setting at 14, a customer with a 7 day term is due on 2026-10-08). Not asserted: the batch invoice screen
 
 ### Requirement: The customer list shows fields the customer carries (REQ-SIS-006)
 
@@ -660,6 +671,7 @@ status pending SHALL leave its invoice issued and open.
 - GIVEN order 100231 paid by iDEAL with provider payment id tr_example0001
 - WHEN it is invoiced
 - THEN its AR invoice page shows state paid and payment reference tr_example0001
+@e2e exclude covered in part by tests/Unit/Service/Webshop/WebshopOrderInvoicerTest.php::testAPaidOrderIsSettledOnTheClearingAccount (phpunit: a paid order's invoice is moved to paid with the mark-paid transition and keeps the provider payment reference tr_7Qw2 on it). Not asserted: that the AR invoice page shows the state and the reference
 
 ### Requirement: A refunded or cancelled order is credited (REQ-SWO-005)
 
@@ -689,6 +701,7 @@ they differ, and the bookkeeper SHALL be notified.
 - WHEN the order is written
 - THEN no invoice is written
 - AND the Web shop orders page shows order 100233 as refused with both totals in the reason
+@e2e exclude covered in part by tests/Unit/Service/Webshop/WebshopOrderInvoicerTest.php::testAnOrderThatCannotBeInvoicedIsRefused (phpunit: an order whose lines add up to 22.85 against a total of 23.85 writes no invoice, is refused with a reason naming both totals and is stored as refused). Not asserted: the Web shop orders page
 
 ### Requirement: An issued invoice takes the next number of its series (REQ-SIIC-001)
 
@@ -705,6 +718,7 @@ the sequence.
 - GIVEN the sales sequence of Adviesbureau Van Dijk for 2026 at 41
 - WHEN two bookkeepers each press Issue on a different draft on the AR invoice detail page at the same time
 - THEN one invoice is 2026-0042 and the other 2026-0043
+@e2e exclude covered in part by tests/Unit/Service/Sales/InvoiceNumberSequenceServiceTest.php::testTwoIssuesGetTheNextTwoNumbers and ::testASecondCallerWaitsForTheLockAndGetsTheNextNumber (phpunit: a series at 41 hands out 2026-0042 and then 2026-0043, each number taken under the series' own lock that a second caller waits for). Not asserted: two bookkeepers pressing Issue on the AR invoice detail page
 
 #### Scenario: A self-billed invoice keeps the customer's number
 
@@ -765,6 +779,7 @@ invoices per administration.
 - GIVEN issued invoices 2026-0001 to 2026-0043 with 2026-0017 missing
 - WHEN the controller opens the invoice number check for 2026
 - THEN it lists 2026-0017 as missing and no duplicates
+@e2e exclude covered in part by tests/Unit/Service/InvoiceNumberAuditServiceTest.php::testAControllerChecks2026 (phpunit: invoices 2026-0001 to 2026-0043 without 2026-0017 report 2026-0017 as missing and no duplicates). Not asserted: the invoice number check page
 
 ### Requirement: An administration sets its invoice layout (REQ-SID-001)
 
@@ -828,3 +843,4 @@ that link.
 - GIVEN issued invoice 2026-0042 of EUR 24,200 to Gemeente Voorbeeld
 - WHEN its PDF is produced
 - THEN it shows an EPC QR whose payload names amount EUR 24200.00 and reference 2026-0042
+@e2e exclude covered in part by tests/Unit/Service/Sales/InvoiceDocument/EpcQrPayloadTest.php::testThePayloadFollowsTheEpcFieldOrder (phpunit: a transfer of EUR 24,200 with reference 2026-0042 gives a payload with amount EUR24200.00 and that reference in the EPC field order). Not asserted: that the generated PDF prints the QR code

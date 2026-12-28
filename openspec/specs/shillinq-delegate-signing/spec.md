@@ -356,6 +356,7 @@ fields). Data MUST never be silently dropped.
 @e2e exclude covered by tests/Unit/Repair/DelegateSigningMigrationRepairTest.php::testBackfillsLegacyObjects (phpunit)
 
 #### Scenario: Accounting status is never dropped by the migration
+@e2e exclude a backend repair step with no screen; covered by phpunit tests/Unit/Repair/DelegateSigningMigrationRepairTest.php::testBackfillsLegacyObjects (the accounting status stays as it was; only the signing reference fields are added) and ::testSkipsAlreadyMigratedObjects (a second run saves nothing).
 
 - **GIVEN** the set of `ACMReport`, `ActuarialValuation`, and `AnnualReport` objects before migration
 - **WHEN** the migration runs to completion and again (idempotency)

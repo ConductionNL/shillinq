@@ -631,6 +631,7 @@ final class PaymentRequestLeafProviderTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-004)
+	 * @spec openspec/specs/school-contributions/spec.md#scenario-learniq-finds-the-payment-state-of-its-fee-item
 	 */
 	public function testListReadsEveryPageOfRequests(): void {
 		$rows = [];
