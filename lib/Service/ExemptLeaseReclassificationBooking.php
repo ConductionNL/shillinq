@@ -81,9 +81,8 @@ class ExemptLeaseReclassificationBooking {
 			return false;
 		}
 
-		$admin  = (string) ($lease['administrationId'] ?? '');
-		$stored = array_column($this->rows(schema: 'JournalEntry', administrationId: $admin), null, 'journalNumber');
 		$posting = $this->postingFor(lease: $lease, date: $term['from']);
+		$stored  = array_column($this->rows(schema: 'JournalEntry', administrationId: (string) ($lease['administrationId'] ?? '')), null, 'journalNumber');
 
 		// Resolve every recognition account first: a missing one refuses the whole reclassification before anything is posted.
 		$recognition = $this->recognitionEntry(posting: $posting, term: $term);
@@ -219,15 +218,9 @@ class ExemptLeaseReclassificationBooking {
 	private function recognitionLines(array $accounts, array $opening): array {
 		$byType = array_column($accounts, 'accountNumber', 'leaseAccountSubtype');
 
-		foreach ($opening['journalLines'] as $line) {
-			if (isset($byType[$line['leaseAccountSubtype']]) === false || (string) $byType[$line['leaseAccountSubtype']] === '') {
-				throw new ExemptLeaseAccountMissingException(subtype: (string) $line['leaseAccountSubtype']);
-			}
-		}
-
 		return array_map(
-			static fn (array $line): array => [
-				'accountNumber' => (string) $byType[$line['leaseAccountSubtype']],
+			fn (array $line): array => [
+				'accountNumber' => $this->accountFor(byType: $byType, subtype: (string) $line['leaseAccountSubtype']),
 				'side'          => $line['side'],
 				'amount'        => $line['amount'],
 				'description'   => $line['narrative'],
@@ -235,6 +228,27 @@ class ExemptLeaseReclassificationBooking {
 			$opening['journalLines']
 		);
 	}//end recognitionLines()
+
+	/**
+	 * The account number that carries a lease subtype.
+	 *
+	 * @param array<string,mixed> $byType  The administration's account numbers by lease subtype.
+	 * @param string              $subtype The lease subtype.
+	 *
+	 * @return string
+	 *
+	 * @throws ExemptLeaseAccountMissingException When no account carries the subtype.
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-exemptions/spec.md#req-le-007-exempt-leases-do-not-have-fixed-asset-records-or-payment-schedules
+	 */
+	private function accountFor(array $byType, string $subtype): string {
+		$number = (string) ($byType[$subtype] ?? '');
+		if ($number === '') {
+			throw new ExemptLeaseAccountMissingException(subtype: $subtype);
+		}
+
+		return $number;
+	}//end accountFor()
 
 	/**
 	 * Save a journal entry as a draft and post it.
