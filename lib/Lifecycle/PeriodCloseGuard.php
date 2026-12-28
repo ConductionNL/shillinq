@@ -39,7 +39,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-period-close/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-period-close/tasks.md#task-3
  */
 
 declare(strict_types=1);
@@ -61,7 +61,7 @@ use OCA\Shillinq\Util\ObjectRows;
  * Referenced from the bookkeeping-period-close register fragment:
  * GLTransaction.post.preconditions and PeriodClose.{close,reopen}.preconditions.
  *
- * @spec openspec/changes/bookkeeping-period-close/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-period-close/tasks.md#task-3
  */
 class PeriodCloseGuard {
 	/**
@@ -113,7 +113,7 @@ class PeriodCloseGuard {
 	 *
 	 * @return bool True when the posting may proceed.
 	 *
-	 * @spec openspec/changes/bookkeeping-period-close/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-period-close/tasks.md#task-4
 	 */
 	public function periodOpen(array|string $transaction): bool {
 		try {
@@ -165,7 +165,7 @@ class PeriodCloseGuard {
 	 *
 	 * @return bool True when the period's trial balance verifies.
 	 *
-	 * @spec openspec/changes/missing-lifecycle-guards/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-07-13-missing-lifecycle-guards/tasks.md#task-2
 	 */
 	public function trialBalanceVerifies(array|string $period): bool {
 		try {
@@ -283,7 +283,7 @@ class PeriodCloseGuard {
 	 *
 	 * @return bool True when the period may transition to closed.
 	 *
-	 * @spec openspec/changes/bookkeeping-period-close/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-period-close/tasks.md#task-3
 	 */
 	public function mandatoryChecklistResolved(array|string $period): bool {
 		try {
@@ -395,7 +395,7 @@ class PeriodCloseGuard {
 	 *
 	 * @return bool True when the reopen may proceed.
 	 *
-	 * @spec openspec/changes/bookkeeping-period-close/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-period-close/tasks.md#task-3
 	 */
 	public function closeReasonSupplied(array|string $period): bool {
 		try {

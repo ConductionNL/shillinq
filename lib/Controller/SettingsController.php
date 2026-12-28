@@ -67,7 +67,7 @@ class SettingsController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-25-app-administration/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-25-app-administration/tasks.md#task-1
 	 */
 	#[AuthorizedAdminSetting(AppIdentity::APP_ID)]
 	public function index(): JSONResponse {
@@ -99,7 +99,7 @@ class SettingsController extends Controller {
 	 * @return JSONResponse Envelope with `success` and the refreshed `config`.
 	 *
 	 * @spec openspec/specs/app-administration/spec.md
-	 * @spec openspec/changes/portal-pay-row-action-keys/specs/portal-payment-initiation/spec.md (REQ-SPPI-010)
+	 * @spec openspec/specs/portal-payment-initiation/spec.md (REQ-SPPI-010)
 	 */
 	#[AuthorizedAdminSetting(AppIdentity::APP_ID)]
 	public function update(): JSONResponse {
@@ -149,7 +149,7 @@ class SettingsController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-25-app-administration/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-25-app-administration/tasks.md#task-2
 	 */
 	#[AuthorizedAdminSetting(AppIdentity::APP_ID)]
 	public function load(): JSONResponse {

@@ -120,7 +120,7 @@ class PortalPaymentInitiationController extends Controller {
 	 * @return JSONResponse
 	 *
 	 * @spec openspec/specs/portal-payment-initiation/spec.md (REQ-SPPI-002)
-	 * @spec openspec/changes/arinvoice-lines-and-portal-amounts/specs/portal-payment-initiation/spec.md (REQ-SPPI-008)
+	 * @spec openspec/specs/portal-payment-initiation/spec.md (REQ-SPPI-008)
 	 * Rate limit: citizen-facing, and it starts a payment. Tighter than the
 	 * receivers because a human clicks this, and each call creates a payment
 	 * intent at the provider — real work, and real cost, per request.
@@ -223,7 +223,7 @@ class PortalPaymentInitiationController extends Controller {
 	 *
 	 * @return array{0:string,1:string} 'invoice' or 'request', and the id ('' when neither is sent).
 	 *
-	 * @spec openspec/changes/arinvoice-lines-and-portal-amounts/specs/portal-payment-initiation/spec.md (REQ-SPPI-008)
+	 * @spec openspec/specs/portal-payment-initiation/spec.md (REQ-SPPI-008)
 	 */
 	private function target(): array {
 		$invoiceId = $this->request->getParam('invoiceId');
@@ -311,7 +311,7 @@ class PortalPaymentInitiationController extends Controller {
 	 *
 	 * @return PortalPaymentSessionResult
 	 *
-	 * @spec openspec/changes/arinvoice-lines-and-portal-amounts/specs/portal-payment-initiation/spec.md (REQ-SPPI-008)
+	 * @spec openspec/specs/portal-payment-initiation/spec.md (REQ-SPPI-008)
 	 */
 	private function startSession(array $claims, array $target): PortalPaymentSessionResult {
 		if ($target[0] === 'request') {

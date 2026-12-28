@@ -44,8 +44,8 @@
  *
  * Written 24 Nov 2026, runs in the nightly; not run in the build sandbox (no live instance).
  *
- * @spec openspec/changes/iv3-report-takes-case-costs-by-case-type/specs/bookkeeping-iv3-reporting/spec.md
- * @spec openspec/changes/iv3-report-takes-case-costs-by-case-type/tasks.md
+ * @spec openspec/specs/bookkeeping-iv3-reporting/spec.md
+ * @spec openspec/changes/archive/2026-11-24-iv3-report-takes-case-costs-by-case-type/tasks.md
  *
  * @e2e bookkeeping-iv3-reporting::old-and-new-codes-land-in-one-row
  * @e2e bookkeeping-iv3-reporting::dossiq-is-not-installed

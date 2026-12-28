@@ -25,7 +25,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/sales-invoice-sending/tasks.md#task-3.3
+ * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md#task-3.3
  */
 
 declare(strict_types=1);
@@ -49,7 +49,7 @@ use OCA\Shillinq\Support\Cents;
 /**
  * Writes one invoice per customer of a batch, idempotent per batch and customer.
  *
- * @spec openspec/changes/sales-invoice-sending/specs/bookkeeping-accounts-receivable-core/spec.md#requirement-a-batch-creates-one-invoice-per-customer-req-sis-004
+ * @spec openspec/specs/bookkeeping-accounts-receivable-core/spec.md#requirement-a-batch-creates-one-invoice-per-customer-req-sis-004
  *
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) One call validated whole, then written per customer.
  */
@@ -122,7 +122,7 @@ class InvoiceBatchService implements InvoiceBatchServiceInterface {
 	 * @throws OutOfBoundsException     When the user may not act on the administration (shown as not found).
 	 * @throws InvalidArgumentException When the batch cannot be created as a whole.
 	 *
-	 * @spec openspec/changes/sales-invoice-sending/tasks.md#task-3.3
+	 * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md#task-3.3
 	 */
 	public function create(string $administrationId, array $request, string $requestedBy = ''): array {
 		$this->assertAccessible(administrationId: $administrationId);
@@ -159,7 +159,7 @@ class InvoiceBatchService implements InvoiceBatchServiceInterface {
 	 *
 	 * @throws OutOfBoundsException When the caller may not work in it.
 	 *
-	 * @spec openspec/changes/sales-invoice-sending/tasks.md#task-3.3
+	 * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md#task-3.3
 	 */
 	private function assertAccessible(string $administrationId): void {
 		if (preg_match(self::ID_PATTERN, $administrationId) !== 1
@@ -178,7 +178,7 @@ class InvoiceBatchService implements InvoiceBatchServiceInterface {
 	 *
 	 * @throws InvalidArgumentException When it asks to send without issuing.
 	 *
-	 * @spec openspec/changes/sales-invoice-sending/tasks.md#task-3.3
+	 * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md#task-3.3
 	 */
 	private static function issueAndSend(array $request): array {
 		$issue = (($request['issue'] ?? false) === true);
@@ -198,7 +198,7 @@ class InvoiceBatchService implements InvoiceBatchServiceInterface {
 	 *
 	 * @return array<string, mixed> The saved batch.
 	 *
-	 * @spec openspec/changes/sales-invoice-sending/tasks.md#task-3.3
+	 * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md#task-3.3
 	 */
 	private function finish(array $batch, array $outcomes): array {
 		$batch['outcomes'] = $outcomes;
@@ -217,7 +217,7 @@ class InvoiceBatchService implements InvoiceBatchServiceInterface {
 	 *
 	 * @return array<string, mixed> The saved batch.
 	 *
-	 * @spec openspec/changes/sales-invoice-sending/tasks.md#task-3.3
+	 * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md#task-3.3
 	 */
 	private function queueSending(array $batch, string $administrationId, string $requestedBy): array {
 		$sendBatch = $this->sendBatches->queue(
@@ -240,7 +240,7 @@ class InvoiceBatchService implements InvoiceBatchServiceInterface {
 	 *
 	 * @throws InvalidArgumentException When the charge cannot be billed.
 	 *
-	 * @spec openspec/changes/sales-invoice-sending/tasks.md#task-3.3
+	 * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md#task-3.3
 	 */
 	public static function normaliseCharge(mixed $charge): array {
 		if (is_array($charge) === false) {
@@ -261,7 +261,7 @@ class InvoiceBatchService implements InvoiceBatchServiceInterface {
 	 *
 	 * @throws InvalidArgumentException When a date is invalid or the due date is before the invoice date.
 	 *
-	 * @spec openspec/changes/sales-invoice-sending/tasks.md#task-3.3
+	 * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md#task-3.3
 	 */
 	private static function chargeDates(array $charge): array {
 		$invoiceDate = trim((string)($charge['invoiceDate'] ?? ''));
@@ -286,7 +286,7 @@ class InvoiceBatchService implements InvoiceBatchServiceInterface {
 	 *
 	 * @throws InvalidArgumentException When no line can be billed.
 	 *
-	 * @spec openspec/changes/sales-invoice-sending/tasks.md#task-3.3
+	 * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md#task-3.3
 	 */
 	private static function chargeLines(array $charge): array {
 		$lines = [];
@@ -312,7 +312,7 @@ class InvoiceBatchService implements InvoiceBatchServiceInterface {
 	 *
 	 * @return string The due date (Y-m-d).
 	 *
-	 * @spec openspec/changes/sales-invoice-sending/specs/bookkeeping-accounts-receivable-core/spec.md#requirement-a-customer-carries-a-payment-term-and-a-delivery-method-req-sis-005
+	 * @spec openspec/specs/bookkeeping-accounts-receivable-core/spec.md#requirement-a-customer-carries-a-payment-term-and-a-delivery-method-req-sis-005
 	 */
 	public function dueDateFor(array $charge, array $customer): string {
 		if ((string)($charge['dueDate'] ?? '') !== '') {
@@ -335,7 +335,7 @@ class InvoiceBatchService implements InvoiceBatchServiceInterface {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/sales-invoice-sending/tasks.md#task-3.3
+	 * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md#task-3.3
 	 */
 	public static function invoiceNumberFor(string $batchId, string $customerId): string {
 		return $batchId . '-' . strtoupper(substr(hash('sha256', $customerId), 0, 8));
@@ -350,7 +350,7 @@ class InvoiceBatchService implements InvoiceBatchServiceInterface {
 	 *
 	 * @return array<string, mixed> The ARInvoice payload.
 	 *
-	 * @spec openspec/changes/sales-invoice-sending/tasks.md#task-3.3
+	 * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md#task-3.3
 	 */
 	public function buildInvoice(array $batch, array $customer, string $number): array {
 		$charge = (array)$batch['charge'];
@@ -383,7 +383,7 @@ class InvoiceBatchService implements InvoiceBatchServiceInterface {
 	 *
 	 * @return array{netAmount: float, vatAmount: float, grossAmount: float}
 	 *
-	 * @spec openspec/changes/sales-invoice-sending/tasks.md#task-3.3
+	 * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md#task-3.3
 	 */
 	public static function totals(array $lines): array {
 		$netCents = 0;
@@ -466,7 +466,7 @@ class InvoiceBatchService implements InvoiceBatchServiceInterface {
 	 *
 	 * @throws InvalidArgumentException When OpenRegister answers without an id.
 	 *
-	 * @spec openspec/changes/sales-invoice-sending/tasks.md#task-3.3
+	 * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md#task-3.3
 	 */
 	private function writeInvoice(array $batch, array $customer, string $number): string {
 		$saved = $this->scoped(schema: 'ARInvoice')->saveObject(
@@ -641,7 +641,7 @@ class InvoiceBatchService implements InvoiceBatchServiceInterface {
 	 *
 	 * @throws InvalidArgumentException When the line cannot be billed.
 	 *
-	 * @spec openspec/changes/sales-invoice-sending/tasks.md#task-3.3
+	 * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md#task-3.3
 	 */
 	private static function assertLine(string $description, array $figures): void {
 		$quantity = $figures['quantity'];

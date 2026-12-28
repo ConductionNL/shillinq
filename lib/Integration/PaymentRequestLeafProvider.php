@@ -29,7 +29,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-003)
+ * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-003)
  */
 
 declare(strict_types=1);
@@ -64,7 +64,7 @@ use RuntimeException;
 /**
  * Lists and appends payment requests standing on a host object.
  *
- * @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-003)
+ * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-003)
  */
 final class PaymentRequestLeafProvider implements RefIntegrationProvider, PaymentRequestLeafProviderInterface, DeclaresListExtraKeys {
 
@@ -224,7 +224,7 @@ final class PaymentRequestLeafProvider implements RefIntegrationProvider, Paymen
 	 *
 	 * @return array<string, mixed> The `{items, total, nextCursor, fee}` envelope.
 	 *
-	 * @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-003)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-003)
 	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-008)
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $filters is IntegrationProvider's;
@@ -273,7 +273,7 @@ final class PaymentRequestLeafProvider implements RefIntegrationProvider, Paymen
 	 *
 	 * @return array<string, mixed> The `{items, total, nextCursor, fee, onlinePayment}` envelope.
 	 *
-	 * @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-003)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-003)
 	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-012)
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Whose rights a read runs under
@@ -395,8 +395,8 @@ final class PaymentRequestLeafProvider implements RefIntegrationProvider, Paymen
 	 *
 	 * @throws RuntimeException When the caller lacks the payment.request action.
 	 *
-	 * @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-003)
-	 * @spec openspec/changes/arinvoice-lines-and-portal-amounts/specs/portal-payment-initiation/spec.md (REQ-SPPI-008)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-003)
+	 * @spec openspec/specs/portal-payment-initiation/spec.md (REQ-SPPI-008)
 	 */
 	public function create(ObjectRef $ref, array $payload): array {
 		$register = (string) $ref->register;
@@ -437,7 +437,7 @@ final class PaymentRequestLeafProvider implements RefIntegrationProvider, Paymen
 	 *
 	 * @throws RuntimeException When the app is not granted payment.request or is not enabled; nothing is written.
 	 *
-	 * @spec openspec/changes/payment-request-app-caller/specs/object-payment-requests/spec.md (REQ-SOPR-010)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-010)
 	 */
 	public function createAsApp(string $appId, string $register, string $schema, string $objectId, array $payload): array {
 		if ($this->appGrant->allows(appId: $appId, action: self::ACTION_REQUEST) === false) {
@@ -460,7 +460,7 @@ final class PaymentRequestLeafProvider implements RefIntegrationProvider, Paymen
 	 *
 	 * @return array<string, mixed> The created request.
 	 *
-	 * @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-003)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-003)
 	 */
 	private function append(array $host, array $ask): array {
 		$ask['payload'] = $this->withScheduledLeges(host: $host, payload: $ask['payload']);
@@ -791,7 +791,7 @@ final class PaymentRequestLeafProvider implements RefIntegrationProvider, Paymen
 	 *
 	 * @return array<int, array<string, mixed>> The raw requests.
 	 *
-	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-004)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-004)
 	 */
 	private function requestsOn(array $host, bool $asSystem): array {
 		return $this->finder()->onSubject(register: $host['register'], schema: $host['schema'], objectId: $host['objectId'], asSystem: $asSystem);

@@ -33,7 +33,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-market-government-separation/tasks.md#p2-12
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-market-government-separation/tasks.md#p2-12
  */
 
 declare(strict_types=1);
@@ -48,7 +48,7 @@ use InvalidArgumentException;
 /**
  * Side-effect-free cross-subsidy detector for WMO compliance (REQ-WMO-007).
  *
- * @spec openspec/changes/bookkeeping-market-government-separation/tasks.md#p2-12
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-market-government-separation/tasks.md#p2-12
  *
  * @SuppressWarnings(PHPMD.ElseExpression) Pre-existing style debt (issue
  *     #506): early-return refactor deferred pending full behavioral

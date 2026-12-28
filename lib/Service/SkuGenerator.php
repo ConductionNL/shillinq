@@ -32,7 +32,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/inventory-barcode-sku/tasks.md#task-11
+ * @spec openspec/changes/archive/2026-06-14-inventory-barcode-sku/tasks.md#task-11
  */
 
 declare(strict_types=1);
@@ -68,7 +68,7 @@ class SkuGenerator {
 	 *
 	 * @throws \InvalidArgumentException When the template is unknown or malformed.
 	 *
-	 * @spec openspec/changes/inventory-barcode-sku/tasks.md#task-11
+	 * @spec openspec/changes/archive/2026-06-14-inventory-barcode-sku/tasks.md#task-11
 	 */
 	public function generate(array $item, string $templateId): string {
 		$template = $this->findTemplate(templateId: $templateId);

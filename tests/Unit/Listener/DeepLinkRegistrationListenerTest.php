@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/shillinq-ap-push-notifications/tasks.md#task-2
+ * @spec openspec/changes/archive/2026-07-22-shillinq-ap-push-notifications/tasks.md#task-2
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2

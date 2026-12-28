@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/voluntary-contribution-reminder/specs/school-contributions/spec.md (REQ-SCON-013)
+ * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-013)
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -48,7 +48,7 @@ use Throwable;
  * Receives the forwarded `decline` action for a guardian's own voluntary
  * contribution.
  *
- * @spec openspec/changes/voluntary-contribution-reminder/specs/school-contributions/spec.md (REQ-SCON-013)
+ * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-013)
  * @spec openspec/specs/platform-properties/spec.md#REQ-PLAT-001
  */
 class PortalContributionDeclineController extends Controller {
@@ -92,7 +92,7 @@ class PortalContributionDeclineController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/voluntary-contribution-reminder/specs/school-contributions/spec.md (REQ-SCON-013)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-013)
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]

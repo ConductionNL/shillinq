@@ -13,7 +13,7 @@
  * @link https://conduction.nl
  *
  * @spec openspec/changes/archive/2026-11-24-sales-invoice-issue-controls/specs/bookkeeping-accounts-receivable-core/spec.md
- * @spec openspec/changes/zzp-cashflow-13wk/tasks.md#task-5
+ * @spec openspec/changes/archive/2026-06-14-zzp-cashflow-13wk/tasks.md#task-5
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -59,7 +59,7 @@ final class LifecycleStatesAreEnumValuesTest extends TestCase {
 	 *
 	 * @return array<string, array<string, mixed>> The merged schemas by key.
 	 *
-	 * @spec openspec/changes/zzp-cashflow-13wk/tasks.md#task-5
+	 * @spec openspec/changes/archive/2026-06-14-zzp-cashflow-13wk/tasks.md#task-5
 	 */
 	private function mergedSchemas(): array {
 		$merge = new ReflectionMethod(SettingsService::class, 'deepMergeConfig');
@@ -92,7 +92,7 @@ final class LifecycleStatesAreEnumValuesTest extends TestCase {
 	 *
 	 * @return array<int, string> The state names.
 	 *
-	 * @spec openspec/changes/zzp-cashflow-13wk/tasks.md#task-5
+	 * @spec openspec/changes/archive/2026-06-14-zzp-cashflow-13wk/tasks.md#task-5
 	 */
 	private function namedStates(array $lifecycle): array {
 		$states = [];
@@ -128,7 +128,7 @@ final class LifecycleStatesAreEnumValuesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/zzp-cashflow-13wk/tasks.md#task-5
+	 * @spec openspec/changes/archive/2026-06-14-zzp-cashflow-13wk/tasks.md#task-5
 	 */
 	public function testEveryLifecycleStateIsAValueOfItsField(): void {
 		$gaps = [];
@@ -158,7 +158,7 @@ final class LifecycleStatesAreEnumValuesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/zzp-cashflow-13wk/tasks.md#task-5
+	 * @spec openspec/changes/archive/2026-06-14-zzp-cashflow-13wk/tasks.md#task-5
 	 */
 	public function testTheReachableTransitionsLandOnAllowedValues(): void {
 		$schemas = $this->mergedSchemas();
@@ -182,7 +182,7 @@ final class LifecycleStatesAreEnumValuesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/zzp-cashflow-13wk/tasks.md#task-5
+	 * @spec openspec/changes/archive/2026-06-14-zzp-cashflow-13wk/tasks.md#task-5
 	 */
 	public function testARecurringItemIsSuspendedOnItsLifecycleStateNotItsDirection(): void {
 		$schema    = $this->mergedSchemas()['CashflowRecurring'];

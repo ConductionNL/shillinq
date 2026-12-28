@@ -9,7 +9,7 @@
  * exercises live in the unit tests (Jest/PHPUnit); Playwright stays UI-
  * only per the fleet rule.
  *
- * @spec openspec/changes/inventory-mobile-scanner/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-inventory-mobile-scanner/tasks.md
  */
 
 import { expect, test } from '@playwright/test'

@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-4.1
+ * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-4.1
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -41,7 +41,7 @@ use RuntimeException;
 /**
  * Check a broken fiscal year's VAT returns for corrections and total them.
  *
- * @spec openspec/changes/tax-vat-return-from-books/specs/bookkeeping-vat-btw-filing/spec.md#requirement-corrections-are-grouped-by-a-broken-fiscal-year-req-tvrb-002
+ * @spec openspec/specs/bookkeeping-vat-btw-filing/spec.md#requirement-corrections-are-grouped-by-a-broken-fiscal-year-req-tvrb-002
  */
 class VatFiscalYearCorrectionService {
 
@@ -73,7 +73,7 @@ class VatFiscalYearCorrectionService {
 	 *
 	 * @return array<string,mixed>|null
 	 *
-	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-4.1
+	 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-4.1
 	 */
 	public function findFiscalYear(string $fiscalYearId): ?array {
 		return $this->findOne(schema: 'FiscalYear', id: $fiscalYearId);
@@ -88,7 +88,7 @@ class VatFiscalYearCorrectionService {
 	 *
 	 * @throws RuntimeException When the administration's fiscal year is the calendar year, or the year has no dates.
 	 *
-	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-4.1
+	 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-4.1
 	 */
 	public function check(array $fiscalYear): array {
 		$fiscalYearId     = ObjectIdentifier::resolve(saved: $fiscalYear);
@@ -151,7 +151,7 @@ class VatFiscalYearCorrectionService {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-4.1
+	 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-4.1
 	 */
 	public static function label(string $start, string $end): string {
 		$from = substr($start, 0, 4);

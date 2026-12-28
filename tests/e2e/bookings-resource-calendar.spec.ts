@@ -31,8 +31,8 @@
  * than hard-coding a date (the old file hard-coded 2026-05-21, which stopped
  * overlapping anything the moment the seed became date-relative).
  *
- * @spec openspec/changes/bookings-resource-calendar/tasks.md#task-10
- * @spec openspec/changes/bookings-resource-calendar/tasks.md#task-11
+ * @spec openspec/changes/archive/2026-06-14-bookings-resource-calendar/tasks.md#task-10
+ * @spec openspec/changes/archive/2026-06-14-bookings-resource-calendar/tasks.md#task-11
  */
 
 import type { Page } from '@playwright/test'

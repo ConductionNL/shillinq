@@ -4,7 +4,7 @@
   Receive Page wrapper. Bootstraps the inventory scanner store and renders
   the Receive operation component.
 
-  @spec openspec/changes/inventory-mobile-scanner/tasks.md#T3.1
+  @spec openspec/changes/archive/2026-06-14-inventory-mobile-scanner/tasks.md#T3.1
 -->
 <template>
 	<div class="receive-page">

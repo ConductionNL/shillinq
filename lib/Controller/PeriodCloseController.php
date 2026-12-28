@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-period-close/tasks.md#task-19
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-period-close/tasks.md#task-19
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -65,7 +65,7 @@ use LogicException;
  * thing standing between an authenticated user and another administration's
  * close data.
  *
- * @spec openspec/changes/bookkeeping-period-close/tasks.md#task-19
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-period-close/tasks.md#task-19
  */
 class PeriodCloseController extends Controller {
 	/**
@@ -99,7 +99,7 @@ class PeriodCloseController extends Controller {
 	 *
 	 * @return JSONResponse 200 with the period + aiFlags; 400 on bad input; 404 when not found.
 	 *
-	 * @spec openspec/changes/bookkeeping-period-close/tasks.md#task-19
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-period-close/tasks.md#task-19
 	 */
 	#[NoAdminRequired]
 	public function show(string $periodId): JSONResponse {
@@ -123,7 +123,7 @@ class PeriodCloseController extends Controller {
 	 *
 	 * @return JSONResponse 200 with { data: flags[] }; 400/404 on error.
 	 *
-	 * @spec openspec/changes/bookkeeping-period-close/tasks.md#task-19
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-period-close/tasks.md#task-19
 	 */
 	#[NoAdminRequired]
 	public function aiFlags(string $periodId): JSONResponse {
@@ -147,7 +147,7 @@ class PeriodCloseController extends Controller {
 	 *
 	 * @return JSONResponse 200 with the updated record; 403/404/409/422 mapped from the service.
 	 *
-	 * @spec openspec/changes/bookkeeping-period-close/tasks.md#task-19
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-period-close/tasks.md#task-19
 	 */
 	#[NoAdminRequired]
 	public function close(string $periodId): JSONResponse {
@@ -170,7 +170,7 @@ class PeriodCloseController extends Controller {
 	 *
 	 * @return JSONResponse 200 with the updated record; 403/404/409 mapped from the service.
 	 *
-	 * @spec openspec/changes/bookkeeping-period-close/tasks.md#task-19
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-period-close/tasks.md#task-19
 	 */
 	#[NoAdminRequired]
 	public function startClose(string $periodId): JSONResponse {
@@ -193,7 +193,7 @@ class PeriodCloseController extends Controller {
 	 *
 	 * @return JSONResponse 200 with the updated record; 403/404/409/422 mapped from the service.
 	 *
-	 * @spec openspec/changes/bookkeeping-period-close/tasks.md#task-19
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-period-close/tasks.md#task-19
 	 */
 	#[NoAdminRequired]
 	public function reopen(string $periodId): JSONResponse {
@@ -218,7 +218,7 @@ class PeriodCloseController extends Controller {
 	 *
 	 * @return JSONResponse 200 with the updated record; 403/404/409 mapped from the service.
 	 *
-	 * @spec openspec/changes/bookkeeping-period-close/tasks.md#task-19
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-period-close/tasks.md#task-19
 	 */
 	#[NoAdminRequired]
 	public function lockAudit(string $periodId): JSONResponse {
@@ -429,7 +429,7 @@ class PeriodCloseController extends Controller {
 	 *
 	 * @return JSONResponse|null A refusal to return to the client, or null when authorised.
 	 *
-	 * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-12
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-12
 	 */
 	private function requireAccessibleAdministration(string $administrationId): ?JSONResponse {
 		if ($this->context->canAccess(administrationId: $administrationId) === false) {

@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-002)
+ * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-002)
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -166,7 +166,7 @@ final class ContributionControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-002)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-002)
 	 */
 	public function testRefusesACallerWithoutThePaymentRequestAction(): void {
 		$response = $this->controller($this->call(), true, false)->raise();
@@ -181,7 +181,7 @@ final class ContributionControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-001)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-001)
 	 */
 	public function testAMalformedCallAnswers400(): void {
 		$response = $this->controller($this->call(['kind' => 'donation']))->raise();
@@ -197,7 +197,7 @@ final class ContributionControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-001)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-001)
 	 */
 	public function testRaisesAndAnswersWithTheResultPerGuardian(): void {
 		$response = $this->controller($this->call())->raise();

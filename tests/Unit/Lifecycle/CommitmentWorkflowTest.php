@@ -28,8 +28,8 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-verplichtingenadministratie/tasks.md#task-2.3
- * @spec openspec/changes/bookkeeping-verplichtingenadministratie/tasks.md#task-2.4
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-verplichtingenadministratie/tasks.md#task-2.3
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-verplichtingenadministratie/tasks.md#task-2.4
  */
 
 declare(strict_types=1);

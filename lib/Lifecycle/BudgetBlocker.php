@@ -30,7 +30,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-verplichtingenadministratie/tasks.md#task-1.4
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-verplichtingenadministratie/tasks.md#task-1.4
  */
 
 declare(strict_types=1);
@@ -48,7 +48,7 @@ use Psr\Log\LoggerInterface;
  *
  * Fail-closed: any unexpected exception denies the commitment (CWE-863).
  *
- * @spec openspec/changes/bookkeeping-verplichtingenadministratie/tasks.md#task-1.4
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-verplichtingenadministratie/tasks.md#task-1.4
  */
 class BudgetBlocker implements BudgetBlockerInterface {
 	/**
@@ -84,7 +84,7 @@ class BudgetBlocker implements BudgetBlockerInterface {
 	 *
 	 * @return bool True when the commitment may be signed.
 	 *
-	 * @spec openspec/changes/bookkeeping-verplichtingenadministratie/tasks.md#task-1.4
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-verplichtingenadministratie/tasks.md#task-1.4
 	 */
 	public function canCommit(string $commitmentNumber, ?array $object = null): bool {
 		try {
@@ -116,7 +116,7 @@ class BudgetBlocker implements BudgetBlockerInterface {
 	 *
 	 * @return bool True when the commitment may be signed.
 	 *
-	 * @spec openspec/changes/bookkeeping-verplichtingenadministratie/tasks.md#task-1.4
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-verplichtingenadministratie/tasks.md#task-1.4
 	 */
 	private function fitsBudgetOrOverride(string $commitmentNumber, array $commitment): bool {
 		// Override-mandate holders (e.g. CFO) may force-accept a budget-exceeding
@@ -184,7 +184,7 @@ class BudgetBlocker implements BudgetBlockerInterface {
 	 *
 	 * @return int Free room in minor units (may be negative when overcommitted).
 	 *
-	 * @spec openspec/changes/bookkeeping-verplichtingenadministratie/tasks.md#task-1.4
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-verplichtingenadministratie/tasks.md#task-1.4
 	 */
 	public function freeRoom(array $budget): int {
 		$authorised = (int)($budget['authorised_amount'] ?? 0);
@@ -203,7 +203,7 @@ class BudgetBlocker implements BudgetBlockerInterface {
 	 *
 	 * @return bool True when amount <= free room.
 	 *
-	 * @spec openspec/changes/bookkeeping-verplichtingenadministratie/tasks.md#task-1.4
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-verplichtingenadministratie/tasks.md#task-1.4
 	 */
 	public function fits(array $budget, int $amount): bool {
 		return $amount <= $this->freeRoom(budget: $budget);

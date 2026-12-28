@@ -34,7 +34,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-bado-controleprotocol/tasks.md#task-12
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-bado-controleprotocol/tasks.md#task-12
  */
 
 declare(strict_types=1);
@@ -59,7 +59,7 @@ use Psr\Log\LoggerInterface;
  * ObjectService which enforces multitenancy / RBAC so no cross-organisation
  * audit data leaks.
  *
- * @spec openspec/changes/bookkeeping-bado-controleprotocol/tasks.md#task-12
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-bado-controleprotocol/tasks.md#task-12
  *
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity)
  * ADR-031 exception-path host bundling the 5 lifecycle preconditions + the
@@ -94,7 +94,7 @@ class BadoControleprotocolService implements BadoControleprotocolServiceInterfac
 	 *
 	 * @return array<int,string> Field names whose ceiling exceeds the statutory maximum.
 	 *
-	 * @spec openspec/changes/bookkeeping-bado-controleprotocol/tasks.md#task-6
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-bado-controleprotocol/tasks.md#task-6
 	 */
 	public function validateCeilings(array $row): array {
 		return $this->calculator->validateCeilings(row: $row);
@@ -112,7 +112,7 @@ class BadoControleprotocolService implements BadoControleprotocolServiceInterfac
 	 *
 	 * @return string One of: acceptabel, te-corrigeren, materieel.
 	 *
-	 * @spec openspec/changes/bookkeeping-bado-controleprotocol/tasks.md#task-9
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-bado-controleprotocol/tasks.md#task-9
 	 */
 	public function classifySeverity(array $finding, array $toleranceRow, mixed $materialityAmount): string {
 		return $this->calculator->classifySeverity(
@@ -134,7 +134,7 @@ class BadoControleprotocolService implements BadoControleprotocolServiceInterfac
 	 *
 	 * @return string One of: goedkeurend, met-beperking, oordeelonthouding, afkeurend.
 	 *
-	 * @spec openspec/changes/bookkeeping-bado-controleprotocol/tasks.md#task-13
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-bado-controleprotocol/tasks.md#task-13
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) scope-limitation is a first-class BADO decision-tree input, not a behaviour toggle.
 	 */
@@ -155,7 +155,7 @@ class BadoControleprotocolService implements BadoControleprotocolServiceInterfac
 	 *
 	 * @return array{protocolId: string, materialityAmount: float, topics: array<int,array<string,mixed>>, proposedOpinion: string}
 	 *
-	 * @spec openspec/changes/bookkeeping-bado-controleprotocol/tasks.md#task-12
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-bado-controleprotocol/tasks.md#task-12
 	 */
 	public function computeAggregation(string $protocolId): array {
 		$materialityAmount = $this->materialityAmount(protocolId: $protocolId);
@@ -191,7 +191,7 @@ class BadoControleprotocolService implements BadoControleprotocolServiceInterfac
 	 *
 	 * @return bool True when the protocol may be submitted for review.
 	 *
-	 * @spec openspec/changes/bookkeeping-bado-controleprotocol/tasks.md#task-14
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-bado-controleprotocol/tasks.md#task-14
 	 */
 	public function canSubmitForReview(string $protocolId, ?array $object = null): bool {
 		try {
@@ -229,7 +229,7 @@ class BadoControleprotocolService implements BadoControleprotocolServiceInterfac
 	 *
 	 * @return bool True when the protocol may be adopted.
 	 *
-	 * @spec openspec/changes/bookkeeping-bado-controleprotocol/tasks.md#task-14
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-bado-controleprotocol/tasks.md#task-14
 	 */
 	public function canAdopt(string $protocolId, ?array $object = null): bool {
 		try {
@@ -268,7 +268,7 @@ class BadoControleprotocolService implements BadoControleprotocolServiceInterfac
 	 *
 	 * @return bool True when a non-empty controllerResponse is present.
 	 *
-	 * @spec openspec/changes/bookkeeping-bado-controleprotocol/tasks.md#task-18
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-bado-controleprotocol/tasks.md#task-18
 	 */
 	public function hasControllerResponse(string $findingId, ?array $object = null): bool {
 		try {
@@ -300,7 +300,7 @@ class BadoControleprotocolService implements BadoControleprotocolServiceInterfac
 	 *
 	 * @return bool True when the four-eye workflow is complete.
 	 *
-	 * @spec openspec/changes/bookkeeping-bado-controleprotocol/tasks.md#task-18
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-bado-controleprotocol/tasks.md#task-18
 	 */
 	public function isFourEyeComplete(string $findingId, ?array $object = null): bool {
 		try {
@@ -335,7 +335,7 @@ class BadoControleprotocolService implements BadoControleprotocolServiceInterfac
 	 *
 	 * @return bool True when the verklaring may be signed.
 	 *
-	 * @spec openspec/changes/bookkeeping-bado-controleprotocol/tasks.md#task-17
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-bado-controleprotocol/tasks.md#task-17
 	 */
 	public function canSignVerklaring(string $declarationId, ?array $object = null): bool {
 		try {
@@ -559,7 +559,7 @@ class BadoControleprotocolService implements BadoControleprotocolServiceInterfac
 	 *
 	 * @return string|null The organisation id, or null when the protocol does not exist.
 	 *
-	 * @spec openspec/changes/bookkeeping-bado-controleprotocol/tasks.md#task-12
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-bado-controleprotocol/tasks.md#task-12
 	 */
 	public function organisationIdFor(string $protocolId): ?string {
 		if ($protocolId === '') {

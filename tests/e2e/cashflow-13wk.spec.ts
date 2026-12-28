@@ -10,7 +10,7 @@
  * arithmetic lives in OR aggregations; these tests only confirm the UI shell
  * renders, navigation works, and key affordances are present.
  *
- * @spec openspec/changes/zzp-cashflow-13wk/tasks.md#task-30
+ * @spec openspec/changes/archive/2026-06-14-zzp-cashflow-13wk/tasks.md#task-30
  */
 
 import { expect, test } from '@playwright/test'

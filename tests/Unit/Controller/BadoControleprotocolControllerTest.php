@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-bado-controleprotocol/tasks.md#task-12
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-bado-controleprotocol/tasks.md#task-12
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -135,7 +135,7 @@ final class BadoControleprotocolControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookkeeping-bado-controleprotocol/tasks.md#task-12
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-bado-controleprotocol/tasks.md#task-12
 	 */
 	public function testAggregationMasksAForeignProtocolAs404(): void {
 		$this->canAccess = false;
@@ -157,7 +157,7 @@ final class BadoControleprotocolControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookkeeping-bado-controleprotocol/tasks.md#task-12
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-bado-controleprotocol/tasks.md#task-12
 	 */
 	public function testATenantlessProtocolIsRefused(): void {
 		$this->service->method('organisationIdFor')->willReturn(null);
@@ -179,7 +179,7 @@ final class BadoControleprotocolControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookkeeping-bado-controleprotocol/tasks.md#task-12
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-bado-controleprotocol/tasks.md#task-12
 	 */
 	public function testAFailedTenantResolutionRefuses(): void {
 		$this->service->method('organisationIdFor')
@@ -201,7 +201,7 @@ final class BadoControleprotocolControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookkeeping-bado-controleprotocol/tasks.md#task-12
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-bado-controleprotocol/tasks.md#task-12
 	 */
 	public function testAMemberStillGetsTheAggregation(): void {
 		$this->service->method('organisationIdFor')->willReturn('adm-1');
@@ -221,7 +221,7 @@ final class BadoControleprotocolControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookkeeping-bado-controleprotocol/tasks.md#task-16
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-bado-controleprotocol/tasks.md#task-16
 	 */
 	public function testExportMasksAForeignProtocolAs404(): void {
 		$this->canAccess = false;
@@ -240,7 +240,7 @@ final class BadoControleprotocolControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookkeeping-bado-controleprotocol/tasks.md#task-16
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-bado-controleprotocol/tasks.md#task-16
 	 */
 	public function testAMemberStillGetsTheExport(): void {
 		$this->service->method('organisationIdFor')->willReturn('adm-1');

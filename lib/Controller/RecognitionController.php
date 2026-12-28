@@ -36,7 +36,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/order-revenue-recognition-engine/tasks.md#task-2
+ * @spec openspec/changes/archive/2026-07-22-order-revenue-recognition-engine/tasks.md#task-2
  */
 
 declare(strict_types=1);
@@ -57,7 +57,7 @@ use Psr\Log\LoggerInterface;
 /**
  * GET /api/recognition/recurring-revenue — recognized recurring revenue for a period.
  *
- * @spec openspec/changes/order-revenue-recognition-engine/tasks.md#task-2
+ * @spec openspec/changes/archive/2026-07-22-order-revenue-recognition-engine/tasks.md#task-2
  */
 class RecognitionController extends Controller {
 	/**
@@ -96,7 +96,7 @@ class RecognitionController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/order-revenue-recognition-engine/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-07-22-order-revenue-recognition-engine/tasks.md#task-2
 	 */
 	#[NoAdminRequired]
 	public function recurringRevenue(): JSONResponse {
@@ -129,7 +129,7 @@ class RecognitionController extends Controller {
 	 *
 	 * @return JSONResponse|null The refusal, or null.
 	 *
-	 * @spec openspec/changes/order-revenue-recognition-engine/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-07-22-order-revenue-recognition-engine/tasks.md#task-2
 	 */
 	private function administrationRefusal(RevenueWindow $window): ?JSONResponse {
 		if ($window->administrationId === '') {
@@ -191,7 +191,7 @@ class RecognitionController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/order-revenue-recognition-engine/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-07-22-order-revenue-recognition-engine/tasks.md#task-2
 	 */
 	private function projected(RevenueWindow $window): JSONResponse {
 		try {

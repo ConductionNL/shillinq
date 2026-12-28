@@ -46,7 +46,7 @@
  * Mount/render coverage lives in `provincies-bbv-variant.spec.ts`, which
  * drives a real browser.
  *
- * @spec openspec/changes/bookkeeping-provincies-bbv-variant/tasks.md#task-26
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-provincies-bbv-variant/tasks.md#task-26
  */
 
 import type { APIRequestContext } from '@playwright/test'

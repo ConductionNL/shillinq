@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-4.1
+ * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-4.1
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -47,7 +47,7 @@ use RuntimeException;
 /**
  * Check the VAT returns of a broken fiscal year for corrections.
  *
- * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-4.1
+ * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-4.1
  */
 class VatFiscalYearCorrectionController extends Controller {
 
@@ -87,7 +87,7 @@ class VatFiscalYearCorrectionController extends Controller {
 	 *                      malformed id; 401 without a user; 404 for a fiscal year that does not exist
 	 *                      or the caller may not see; 409 for a calendar fiscal year.
 	 *
-	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-4.1
+	 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-4.1
 	 */
 	#[NoAdminRequired]
 	public function check(string $fiscalYearId): JSONResponse {

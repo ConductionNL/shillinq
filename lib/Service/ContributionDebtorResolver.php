@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-005)
+ * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-005)
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -47,7 +47,7 @@ use Throwable;
 /**
  * Resolves a guardian to a CustomerMaster and links their portal account.
  *
- * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-005)
+ * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-005)
  */
 final class ContributionDebtorResolver {
 	/**
@@ -119,7 +119,7 @@ final class ContributionDebtorResolver {
 	 *
 	 * @throws InvalidArgumentException When the debtor cannot be resolved or created.
 	 *
-	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-005)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-005)
 	 */
 	public function resolve(array $debtor, string $administrationId): array {
 		$subjectRef = trim((string)($debtor['portalSubjectRef'] ?? ''));

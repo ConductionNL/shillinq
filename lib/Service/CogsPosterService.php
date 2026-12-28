@@ -47,7 +47,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/inventory-valuation-fifo-avg/tasks.md#task-9
+ * @spec openspec/changes/archive/2026-06-14-inventory-valuation-fifo-avg/tasks.md#task-9
  */
 
 declare(strict_types=1);
@@ -66,7 +66,7 @@ use Psr\Log\LoggerInterface;
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  *
- * @spec openspec/changes/inventory-valuation-fifo-avg/tasks.md#task-9
+ * @spec openspec/changes/archive/2026-06-14-inventory-valuation-fifo-avg/tasks.md#task-9
  */
 class CogsPosterService implements CogsPosterServiceInterface {
 
@@ -106,7 +106,7 @@ class CogsPosterService implements CogsPosterServiceInterface {
 	 *
 	 * @return array<string,mixed> Result envelope with 'posted' bool, 'transaction', 'valuation'.
 	 *
-	 * @spec openspec/changes/inventory-valuation-fifo-avg/tasks.md#task-9
+	 * @spec openspec/changes/archive/2026-06-14-inventory-valuation-fifo-avg/tasks.md#task-9
 	 */
 	public function postCogs(array $move, array $valuation, int $cogsCents): array {
 		if ($cogsCents <= 0) {

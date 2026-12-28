@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/sales-invoice-sending/tasks.md#task-2.1
+ * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md#task-2.1
  */
 
 declare(strict_types=1);
@@ -52,7 +52,7 @@ use Throwable;
  * @SuppressWarnings(PHPMD.BooleanArgumentFlag)    -- a watched and an unwatched send differ only in
  *                                                   whether a Peppol fallback mails without asking.
  *
- * @spec openspec/changes/sales-invoice-sending/tasks.md#task-2.1
+ * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md#task-2.1
  */
 class InvoiceSendingService implements InvoiceSendingServiceInterface {
 
@@ -145,8 +145,8 @@ class InvoiceSendingService implements InvoiceSendingServiceInterface {
 	 * @throws OutOfBoundsException When the invoice is not found in an administration the user may act on.
 	 * @throws DomainException      When the invoice is not issued or overdue.
 	 *
-	 * @spec openspec/changes/sales-invoice-sending/tasks.md#task-2.1
-	 * @spec openspec/changes/sales-invoice-sending/specs/bookkeeping-accounts-receivable-core/spec.md#requirement-an-issued-invoice-is-sent-by-email-with-its-pdf-attached-req-sis-001
+	 * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md#task-2.1
+	 * @spec openspec/specs/bookkeeping-accounts-receivable-core/spec.md#requirement-an-issued-invoice-is-sent-by-email-with-its-pdf-attached-req-sis-001
 	 */
 	public function send(string $administrationId, string $invoiceId, string $via = '', bool $mailOnFallback = false): array {
 		if ($administrationId === '' || $this->administrationContext->canAccess(administrationId: $administrationId) === false) {
@@ -174,7 +174,7 @@ class InvoiceSendingService implements InvoiceSendingServiceInterface {
 	 * @throws OutOfBoundsException When the invoice is not found in that administration.
 	 * @throws DomainException      When the invoice is not issued or overdue.
 	 *
-	 * @spec openspec/changes/sales-invoice-sending/tasks.md#task-4.1
+	 * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md#task-4.1
 	 */
 	public function sendUnattended(string $administrationId, string $invoiceId, string $via = ''): array {
 		if ($administrationId === '') {
@@ -230,7 +230,7 @@ class InvoiceSendingService implements InvoiceSendingServiceInterface {
 	 *
 	 * @return array<string, mixed> The outcome.
 	 *
-	 * @spec openspec/changes/sales-invoice-sending/tasks.md
+	 * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md
 	 */
 	private function mailInstead(array $invoice, ?array $customer): array {
 		$outcome = $this->viaEmail(invoice: $invoice, customer: $customer);
@@ -248,7 +248,7 @@ class InvoiceSendingService implements InvoiceSendingServiceInterface {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/sales-invoice-sending/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md#task-2.2
 	 */
 	public function methodOf(?array $customer): string {
 		$method = ($customer['deliveryMethod'] ?? 'email');
@@ -266,7 +266,7 @@ class InvoiceSendingService implements InvoiceSendingServiceInterface {
 	 *
 	 * @return string The address, or '' when the customer has none.
 	 *
-	 * @spec openspec/changes/sales-invoice-sending/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md#task-2.1
 	 */
 	public function addressOf(?array $customer): string {
 		foreach (['invoiceEmail', 'email'] as $key) {
@@ -360,7 +360,7 @@ class InvoiceSendingService implements InvoiceSendingServiceInterface {
 	 *
 	 * @return array<string, mixed>|string The attachment, or the error.
 	 *
-	 * @spec openspec/changes/sales-invoice-sending/tasks.md
+	 * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md
 	 */
 	private function mailablePdf(array $invoice): array|string {
 		$attachment = $this->pdfOf(invoice: $invoice);
@@ -383,7 +383,7 @@ class InvoiceSendingService implements InvoiceSendingServiceInterface {
 	 *
 	 * @return array{status: string, sending: array<string, mixed>, error: string}
 	 *
-	 * @spec openspec/changes/sales-invoice-sending/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md#task-2.2
 	 */
 	private function viaPeppol(array $invoice): array {
 		try {

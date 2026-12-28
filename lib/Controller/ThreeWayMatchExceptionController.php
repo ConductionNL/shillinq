@@ -197,7 +197,7 @@ class ThreeWayMatchExceptionController extends Controller {
 	 *
 	 * @return JSONResponse|null The 403, or null when the caller may accept.
 	 *
-	 * @spec openspec/changes/enforced-schema-authorization/tasks.md#2-state-guards
+	 * @spec openspec/changes/archive/2026-11-17-enforced-schema-authorization/tasks.md#2-state-guards
 	 */
 	private function approverRefusal(): ?JSONResponse {
 		$user = $this->userSession->getUser();
@@ -228,7 +228,7 @@ class ThreeWayMatchExceptionController extends Controller {
 	 *
 	 * @return MatchResolution|JSONResponse
 	 *
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-001
 	 */
 	private function resolution(string $action): MatchResolution|JSONResponse {
 		if ($this->userSession->getUser() === null) {
@@ -247,7 +247,7 @@ class ThreeWayMatchExceptionController extends Controller {
 	 *
 	 * @return JSONResponse|null The refusal, or null.
 	 *
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-001
 	 */
 	private function administrationRefusal(MatchResolution $resolution): ?JSONResponse {
 		if ($resolution->administrationId === '') {

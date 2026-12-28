@@ -23,7 +23,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/zzp-cashflow-13wk/tasks.md#task-21
+ * @spec openspec/changes/archive/2026-06-14-zzp-cashflow-13wk/tasks.md#task-21
  */
 
 declare(strict_types=1);
@@ -44,7 +44,7 @@ use Throwable;
  *
  * @psalm-api
  *
- * @spec openspec/changes/zzp-cashflow-13wk/tasks.md#task-21
+ * @spec openspec/changes/archive/2026-06-14-zzp-cashflow-13wk/tasks.md#task-21
  */
 class CrisisModeRefreshJob extends TimedJob {
 	use RunsJobAsSystem;
@@ -84,7 +84,7 @@ class CrisisModeRefreshJob extends TimedJob {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/enforced-schema-authorization/specs/schema-authorization/spec.md
+	 * @spec openspec/specs/schema-authorization/spec.md
 	 */
 	protected function run($argument): void {
 		$this->asSystem(work: function () use ($argument): void {
@@ -99,7 +99,7 @@ class CrisisModeRefreshJob extends TimedJob {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/zzp-cashflow-13wk/tasks.md#task-21
+	 * @spec openspec/changes/archive/2026-06-14-zzp-cashflow-13wk/tasks.md#task-21
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $argument is required by
 	 *     TimedJob::run()'s signature; this job takes no argument.

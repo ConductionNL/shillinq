@@ -541,7 +541,7 @@ export default {
 		 *
 		 * @param {string} matchStatus The match status.
 		 * @return {string} The translated label.
-		 * @spec openspec/changes/three-way-match-delivery-date-exception/specs/bookkeeping-three-way-matching-engine/spec.md
+		 * @spec openspec/specs/bookkeeping-three-way-matching-engine/spec.md
 		 */
 		statusLabel(matchStatus) {
 			const labels = {

@@ -21,7 +21,7 @@
  * that the leaf is reachable, that it is scoped to its host object, and that an
  * unauthenticated caller gets nothing.
  *
- * @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md
+ * @spec openspec/specs/object-payment-requests/spec.md
  * @e2e object-payment-requests/requirement-requests-are-a-data-provider-leaf-with-append-req-sopr-003/dossiq-raises-a-dwangsom-request-on-a-case
  */
 

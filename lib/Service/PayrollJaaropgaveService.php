@@ -29,7 +29,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-payroll-engine-nl/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-payroll-engine-nl/tasks.md
  */
 
 declare(strict_types=1);
@@ -44,7 +44,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 /**
  * Aggregates the yearly Jaaropgave per employee from the period loonstroken.
  *
- * @spec openspec/changes/bookkeeping-payroll-engine-nl/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-payroll-engine-nl/tasks.md
  *
  * @SuppressWarnings(PHPMD.ShortVariable) Pre-existing debt (issue #506):
  *     not in the project's curated idiomatic-abbreviation allowlist;
@@ -82,7 +82,7 @@ class PayrollJaaropgaveService {
 	 *
 	 * @return array<string,mixed> The Jaaropgave payload.
 	 *
-	 * @spec openspec/changes/bookkeeping-payroll-engine-nl/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-payroll-engine-nl/tasks.md
 	 */
 	public function bouwJaaropgave(string $administrationId, string $employeeId, int $year): array {
 		$stroken = $this->findPayStrokenForYear(administrationId: $administrationId, employeeId: $employeeId, year: $year);

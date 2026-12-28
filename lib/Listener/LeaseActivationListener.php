@@ -39,7 +39,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/revive-lease-capabilities/specs/revive-lease-capabilities/spec.md
+ * @spec openspec/changes/archive/2026-07-14-revive-lease-capabilities/specs/revive-lease-capabilities/spec.md
  */
 
 declare(strict_types=1);
@@ -60,7 +60,7 @@ use Throwable;
  *
  * @implements IEventListener<Event>
  *
- * @spec openspec/changes/revive-lease-capabilities/specs/revive-lease-capabilities/spec.md
+ * @spec openspec/changes/archive/2026-07-14-revive-lease-capabilities/specs/revive-lease-capabilities/spec.md
  */
 class LeaseActivationListener implements IEventListener {
 
@@ -93,7 +93,7 @@ class LeaseActivationListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/revive-lease-capabilities/specs/revive-lease-capabilities/spec.md
+	 * @spec openspec/changes/archive/2026-07-14-revive-lease-capabilities/specs/revive-lease-capabilities/spec.md
 	 */
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectCreatedEvent) === false

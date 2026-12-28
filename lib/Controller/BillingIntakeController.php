@@ -85,7 +85,7 @@ class BillingIntakeController extends Controller {
 	 * @return JSONResponse
 	 *
 	 * @spec openspec/specs/time-expense-invoice-intake/spec.md
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-003
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-003
 	 * @e2e exclude API-only endpoint, no UI surface (security-endpoint-guards)
 	 */
 	#[NoAdminRequired]

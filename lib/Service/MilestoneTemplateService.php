@@ -29,7 +29,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-tenderned-integratie/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-tenderned-integratie/tasks.md#task-3
  */
 
 declare(strict_types=1);
@@ -48,7 +48,7 @@ use RuntimeException;
  * and performs date/percentage arithmetic only, so it is fully unit-testable
  * without a Nextcloud runtime.
  *
- * @spec openspec/changes/bookkeeping-tenderned-integratie/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-tenderned-integratie/tasks.md#task-3
  */
 class MilestoneTemplateService implements MilestoneTemplateServiceInterface {
 
@@ -83,7 +83,7 @@ class MilestoneTemplateService implements MilestoneTemplateServiceInterface {
 	 *
 	 * @throws \RuntimeException When the templates file is missing or malformed.
 	 *
-	 * @spec openspec/changes/bookkeeping-tenderned-integratie/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-tenderned-integratie/tasks.md#task-3
 	 */
 	public function getTemplate(string $assignmentType): array {
 		$templates = $this->loadTemplates();
@@ -122,7 +122,7 @@ class MilestoneTemplateService implements MilestoneTemplateServiceInterface {
 	 * @throws \InvalidArgumentException When the dates are unparseable or end is not after start.
 	 * @throws \RuntimeException When the templates file is missing or malformed.
 	 *
-	 * @spec openspec/changes/bookkeeping-tenderned-integratie/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-tenderned-integratie/tasks.md#task-3
 	 */
 	public function generatePlan(string $assignmentType, string $termStart, string $termEnd): array {
 		[$start, $end] = self::termBounds(termStart: $termStart, termEnd: $termEnd);
@@ -148,7 +148,7 @@ class MilestoneTemplateService implements MilestoneTemplateServiceInterface {
 	 *
 	 * @throws \InvalidArgumentException When the dates are unparseable or end is not after start.
 	 *
-	 * @spec openspec/changes/bookkeeping-tenderned-integratie/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-tenderned-integratie/tasks.md#task-3
 	 */
 	private static function termBounds(string $termStart, string $termEnd): array {
 		$start = strtotime($termStart);
@@ -173,7 +173,7 @@ class MilestoneTemplateService implements MilestoneTemplateServiceInterface {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/bookkeeping-tenderned-integratie/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-tenderned-integratie/tasks.md#task-3
 	 */
 	private static function plannedMilestone(array $row, int $index, array $term): array {
 		$start = $term['start'];
@@ -208,7 +208,7 @@ class MilestoneTemplateService implements MilestoneTemplateServiceInterface {
 	 *
 	 * @return float The summed percentage.
 	 *
-	 * @spec openspec/changes/bookkeeping-tenderned-integratie/tasks.md#task-8
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-tenderned-integratie/tasks.md#task-8
 	 */
 	public function sumPercentage(array $milestones): float {
 		$sum = 0.0;
@@ -232,7 +232,7 @@ class MilestoneTemplateService implements MilestoneTemplateServiceInterface {
 	 *
 	 * @return array<int, array<string, mixed>> Forecast entries: datum, omschrijving, bedrag.
 	 *
-	 * @spec openspec/changes/bookkeeping-tenderned-integratie/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-tenderned-integratie/tasks.md#task-3
 	 */
 	public function buildCashflowForecast(float $contractValue, array $milestones): array {
 		$forecast = [];

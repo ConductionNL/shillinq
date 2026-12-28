@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/tax-vat-number-check/tasks.md#task-2.1
+ * @spec openspec/changes/archive/2026-11-17-tax-vat-number-check/tasks.md#task-2.1
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -85,7 +85,7 @@ class VatNumberCheck implements VatNumberCheckInterface {
 	 *
 	 * @throws DomainException When the record carries no VAT number.
 	 *
-	 * @spec openspec/changes/tax-vat-number-check/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-17-tax-vat-number-check/tasks.md#task-2.1
 	 */
 	public function checkRecord(string $type, array $record): array {
 		$target = self::RECORDS[$type];
@@ -127,7 +127,7 @@ class VatNumberCheck implements VatNumberCheckInterface {
 	 *
 	 * @return array<string,string|null>|null The fields written, or null when no check applies.
 	 *
-	 * @spec openspec/changes/tax-vat-number-check/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-11-17-tax-vat-number-check/tasks.md#task-2.2
 	 */
 	public function checkSellerOnArrival(array $invoice): ?array {
 		$number = $this->vies->canonicalVatId(vatId: (string)($invoice['sellerVatId'] ?? ''));

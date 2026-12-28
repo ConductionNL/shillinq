@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/missing-lifecycle-guards/tasks.md#task-2
+ * @spec openspec/changes/archive/2026-07-13-missing-lifecycle-guards/tasks.md#task-2
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -43,7 +43,7 @@ use Psr\Log\LoggerInterface;
  *
  * Fail-closed: any lookup failure denies the transition.
  *
- * @spec openspec/changes/missing-lifecycle-guards/tasks.md#task-2
+ * @spec openspec/changes/archive/2026-07-13-missing-lifecycle-guards/tasks.md#task-2
  */
 class FiscalYearGuard {
 	/**
@@ -82,7 +82,7 @@ class FiscalYearGuard {
 	 *
 	 * @return bool True when all periods are closed and year-close may begin.
 	 *
-	 * @spec openspec/changes/missing-lifecycle-guards/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-07-13-missing-lifecycle-guards/tasks.md#task-2
 	 */
 	public function requireAllPeriodsClosedForYear(array $fiscalYear): bool {
 		$yearNumber = ($fiscalYear['yearNumber'] ?? null);

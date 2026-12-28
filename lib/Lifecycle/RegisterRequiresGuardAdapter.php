@@ -49,7 +49,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/missing-lifecycle-guards/tasks.md#task-1
+ * @spec openspec/changes/archive/2026-07-13-missing-lifecycle-guards/tasks.md#task-1
  */
 
 declare(strict_types=1);
@@ -71,7 +71,7 @@ use ReflectionNamedType;
  * A01:2021), matching the fail-closed convention every guard in this app
  * already follows internally.
  *
- * @spec openspec/changes/missing-lifecycle-guards/tasks.md#task-1
+ * @spec openspec/changes/archive/2026-07-13-missing-lifecycle-guards/tasks.md#task-1
  */
 final class RegisterRequiresGuardAdapter implements LifecycleGuardInterface {
 	/**
@@ -100,7 +100,7 @@ final class RegisterRequiresGuardAdapter implements LifecycleGuardInterface {
 	 *
 	 * @return GuardResult Allow or deny + optional message.
 	 *
-	 * @spec openspec/changes/missing-lifecycle-guards/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-07-13-missing-lifecycle-guards/tasks.md#task-1
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $userId is required by
 	 *     LifecycleGuardInterface::check()'s signature; this adapter does

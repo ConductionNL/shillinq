@@ -16,7 +16,7 @@
  * fragment's menu[] from the start must be attributed "no menu entry in any
  * base/fragment menu[]", not "removals".
  *
- * @spec openspec/changes/nav-reachability-gate/specs/nav-reachability/spec.md#req-navr-005
+ * @spec openspec/specs/nav-reachability/spec.md#req-navr-005
  */
 
 import {

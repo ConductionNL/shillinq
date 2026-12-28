@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookings-resource-calendar/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-06-14-bookings-resource-calendar/tasks.md#task-3
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -111,7 +111,7 @@ class CalendarController extends Controller {
 	 *                      403 for an administration the caller is not in;
 	 *                      503 when OpenRegister is unavailable.
 	 *
-	 * @spec openspec/changes/bookings-resource-calendar/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-06-14-bookings-resource-calendar/tasks.md#task-3
 	 */
 	#[NoAdminRequired]
 	public function index(): JSONResponse {
@@ -250,7 +250,7 @@ class CalendarController extends Controller {
 	 * @return JSONResponse 200 with the calendar; 401 when anonymous; 404 when
 	 *                      missing or outside the caller's administrations.
 	 *
-	 * @spec openspec/changes/bookings-resource-calendar/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-06-14-bookings-resource-calendar/tasks.md#task-3
 	 */
 	#[NoAdminRequired]
 	public function show(string $calendarId = ''): JSONResponse {
@@ -286,7 +286,7 @@ class CalendarController extends Controller {
 	 * @return JSONResponse 200 with `{bookings: [...]}`; 404 when the calendar is
 	 *                      missing or outside the caller's administrations.
 	 *
-	 * @spec openspec/changes/bookings-resource-calendar/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-06-14-bookings-resource-calendar/tasks.md#task-3
 	 */
 	#[NoAdminRequired]
 	public function listBookings(string $calendarId = ''): JSONResponse {
@@ -398,8 +398,8 @@ class CalendarController extends Controller {
 	 *                      missing; 409 on conflict; 422 when the calendar
 	 *                      has no administration; 503 when OR unavailable.
 	 *
-	 * @spec openspec/changes/bookings-resource-calendar/tasks.md#task-3
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
+	 * @spec openspec/changes/archive/2026-06-14-bookings-resource-calendar/tasks.md#task-3
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-001
 	 */
 	#[NoAdminRequired]
 	public function createBooking(string $calendarId = ''): JSONResponse {
@@ -586,7 +586,7 @@ class CalendarController extends Controller {
 	 * @return JSONResponse|null 403 response when not authorized to book
 	 *                           this calendar, null when the caller may.
 	 *
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-001
 	 */
 	private function authorizeBookingCreation(array $calendarRow): ?JSONResponse {
 		if ($this->callerMayUseAdministration(administrationId: (string)($calendarRow['administrationId'] ?? '')) === false) {

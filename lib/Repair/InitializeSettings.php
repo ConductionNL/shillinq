@@ -40,8 +40,8 @@ use Psr\Log\LoggerInterface;
 /**
  * Repair step that initializes Shillinq configuration via SettingsService.
  *
- * @spec openspec/changes/add-shillinq-archiefwet-retention/tasks.md#task-11
- * @spec openspec/changes/add-shillinq-consultancy-project-accounting/tasks.md#task-15
+ * @spec openspec/changes/archive/2026-06-14-add-shillinq-archiefwet-retention/tasks.md#task-11
+ * @spec openspec/changes/archive/2026-06-14-add-shillinq-consultancy-project-accounting/tasks.md#task-15
  *
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity)
  * @SuppressWarnings(PHPMD.ExcessiveClassLength)
@@ -82,7 +82,7 @@ class InitializeSettings implements IRepairStep {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/add-shillinq-archiefwet-retention/tasks.md#task-11
+	 * @spec openspec/changes/archive/2026-06-14-add-shillinq-archiefwet-retention/tasks.md#task-11
 	 */
 	public function getName(): string {
 		return 'Initialize Shillinq register and schemas via ConfigurationService';
@@ -123,16 +123,16 @@ class InitializeSettings implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/add-shillinq-archiefwet-retention/tasks.md#task-11
-	 * @spec openspec/changes/add-shillinq-iv3-reporting/tasks.md#task-10
-	 * @spec openspec/changes/add-shillinq-kor-kleine-ondernemersregeling/tasks.md#task-12
-	 * @spec openspec/changes/add-shillinq-cost-centers-dimensions/tasks.md#task-11
-	 * @spec openspec/changes/add-shillinq-consultancy-project-accounting/tasks.md#task-15
-	 * @spec openspec/changes/inventory-product-catalog/tasks.md#task-13
-	 * @spec openspec/changes/bookkeeping-waterschappen-bbv-variant-01-config-schemas-seed/tasks.md#seed-data
-	 * @spec openspec/changes/inventory-cogs-posting/tasks.md#task-11
-	 * @spec openspec/changes/bookkeeping-intercompany-elimination/tasks.md#task-14
-	 * @spec openspec/changes/contracts-single-home/specs/contracts-single-home/spec.md
+	 * @spec openspec/changes/archive/2026-06-14-add-shillinq-archiefwet-retention/tasks.md#task-11
+	 * @spec openspec/changes/archive/2026-06-14-add-shillinq-iv3-reporting/tasks.md#task-10
+	 * @spec openspec/changes/archive/2026-06-14-add-shillinq-kor-kleine-ondernemersregeling/tasks.md#task-12
+	 * @spec openspec/changes/archive/2026-06-14-add-shillinq-cost-centers-dimensions/tasks.md#task-11
+	 * @spec openspec/changes/archive/2026-06-14-add-shillinq-consultancy-project-accounting/tasks.md#task-15
+	 * @spec openspec/changes/archive/2026-06-14-inventory-product-catalog/tasks.md#task-13
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-waterschappen-bbv-variant-01-config-schemas-seed/tasks.md#seed-data
+	 * @spec openspec/changes/archive/2026-06-14-inventory-cogs-posting/tasks.md#task-11
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-intercompany-elimination/tasks.md#task-14
+	 * @spec openspec/specs/contracts-single-home/spec.md
 	 */
 	public function run(IOutput $output): void {
 		$output->info('Initializing Shillinq configuration...');
@@ -343,7 +343,7 @@ class InitializeSettings implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-14
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-14
 	 */
 	private function seedDefaultAdministration(IOutput $output): void {
 		$output->info('Seeding default administration...');
@@ -386,7 +386,7 @@ class InitializeSettings implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/contracts-single-home/specs/contracts-single-home/spec.md
+	 * @spec openspec/specs/contracts-single-home/spec.md
 	 */
 	private function migrateRevenueContractObjects(IOutput $output): void {
 		$context = $this->contractMigrationContext(output: $output);
@@ -597,7 +597,7 @@ class InitializeSettings implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/add-shillinq-consultancy-project-accounting/tasks.md#task-15
+	 * @spec openspec/changes/archive/2026-06-14-add-shillinq-consultancy-project-accounting/tasks.md#task-15
 	 */
 	private function seedProjectData(IOutput $output): void {
 		$output->info('Seeding RJ-270 stages...');
@@ -636,7 +636,7 @@ class InitializeSettings implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/add-shillinq-consultancy-project-accounting/tasks.md#task-15
+	 * @spec openspec/changes/archive/2026-06-14-add-shillinq-consultancy-project-accounting/tasks.md#task-15
 	 */
 	private function reportProjectSeedResult(IOutput $output, array $seeded): void {
 		['label' => $label, 'result' => $result] = $seeded;
@@ -666,7 +666,7 @@ class InitializeSettings implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookkeeping-consultancy-project-accounting/tasks.md#task-16
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-consultancy-project-accounting/tasks.md#task-16
 	 * @spec openspec/specs/bookkeeping-consultancy-project-accounting/spec.md
 	 *       (REQ-CPA-110, REQ-CPA-111, REQ-CPA-112)
 	 */
@@ -714,7 +714,7 @@ class InitializeSettings implements IRepairStep {
 	 * @return void
 	 *
 	 * @spec openspec/specs/bookkeeping-consultancy-project-accounting/spec.md (REQ-CPA-110)
-	 * @spec openspec/changes/retire-cost-project/specs/retire-cost-project/spec.md (REQ-RCP-003)
+	 * @spec openspec/changes/archive/2026-06-14-retire-cost-project/specs/retire-cost-project/spec.md (REQ-RCP-003)
 	 */
 	private function seedConsultancyProjectTemplates(array $target): void {
 		$output = $target['output'];
@@ -953,7 +953,7 @@ class InitializeSettings implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/add-shillinq-archiefwet-retention/tasks.md#task-11
+	 * @spec openspec/changes/archive/2026-06-14-add-shillinq-archiefwet-retention/tasks.md#task-11
 	 */
 	private function seedSelectielijstRules(IOutput $output): void {
 		$output->info('Seeding Archiefwet Selectielijst Gemeenten 2020 retention rules...');
@@ -986,7 +986,7 @@ class InitializeSettings implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/add-shillinq-bookkeeping-operations/tasks.md#task-311
+	 * @spec openspec/changes/archive/2026-06-14-add-shillinq-bookkeeping-operations/tasks.md#task-311
 	 */
 	private function seedComplianceReferenceData(IOutput $output): void {
 		$output->info('Seeding BTW tariffs...');
@@ -1248,7 +1248,7 @@ class InitializeSettings implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/add-shillinq-kor-kleine-ondernemersregeling/tasks.md#task-12
+	 * @spec openspec/changes/archive/2026-06-14-add-shillinq-kor-kleine-ondernemersregeling/tasks.md#task-12
 	 */
 	private function seedKorThresholds(IOutput $output): void {
 		$thresholds = $this->readSeedRows(output: $output, seed: ['file' => 'kor-thresholds-2026.json', 'label' => 'KOR threshold', 'key' => 'thresholds']);
@@ -1283,7 +1283,7 @@ class InitializeSettings implements IRepairStep {
 	 *
 	 * @throws \Throwable When OpenRegister lookups or saves fail.
 	 *
-	 * @spec openspec/changes/add-shillinq-kor-kleine-ondernemersregeling/tasks.md#task-12
+	 * @spec openspec/changes/archive/2026-06-14-add-shillinq-kor-kleine-ondernemersregeling/tasks.md#task-12
 	 */
 	private function writeKorThresholds(IOutput $output, array $thresholds): void {
 		$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
@@ -1332,7 +1332,7 @@ class InitializeSettings implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/inventory-barcode-sku/tasks.md#task-15
+	 * @spec openspec/changes/archive/2026-06-14-inventory-barcode-sku/tasks.md#task-15
 	 */
 	private function seedInventoryBarcodeDemo(IOutput $output): void {
 		$output->info('Seeding demo barcodes...');
@@ -1362,7 +1362,7 @@ class InitializeSettings implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/inventory-lot-batch-expiry/tasks.md#task-14
+	 * @spec openspec/changes/archive/2026-06-14-inventory-lot-batch-expiry/tasks.md#task-14
 	 */
 	private function seedInventoryLotsDemo(IOutput $output): void {
 		$output->info('Seeding demo inventory lots...');
@@ -1392,7 +1392,7 @@ class InitializeSettings implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/inventory-valuation-fifo-avg/tasks.md#task-12
+	 * @spec openspec/changes/archive/2026-06-14-inventory-valuation-fifo-avg/tasks.md#task-12
 	 */
 	private function seedInventoryValuationExamples(IOutput $output): void {
 		$settings = $this->settingsService->getSettings();
@@ -1433,7 +1433,7 @@ class InitializeSettings implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/inventory-stock-tracking/tasks.md#task-12
+	 * @spec openspec/changes/archive/2026-06-14-inventory-stock-tracking/tasks.md#task-12
 	 */
 	private function seedInventoryStockExamples(IOutput $output): void {
 		$settings = $this->settingsService->getSettings();
@@ -1473,7 +1473,7 @@ class InitializeSettings implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/inventory-cogs-posting/tasks.md#task-11
+	 * @spec openspec/changes/archive/2026-06-14-inventory-cogs-posting/tasks.md#task-11
 	 */
 	private function seedInventoryGLConfig(IOutput $output): void {
 		$settings = $this->settingsService->getSettings();
@@ -1513,7 +1513,7 @@ class InitializeSettings implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookkeeping-waterschappen-bbv-variant-01-config-schemas-seed/tasks.md#seed-data
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-waterschappen-bbv-variant-01-config-schemas-seed/tasks.md#seed-data
 	 */
 	private function seedBbvWaterschappenDemo(IOutput $output): void {
 		$settings = $this->settingsService->getSettings();
@@ -1653,7 +1653,7 @@ class InitializeSettings implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/expense-reimbursement-or-passthrough/tasks.md#task-18
+	 * @spec openspec/changes/archive/2026-06-14-expense-reimbursement-or-passthrough/tasks.md#task-18
 	 */
 	private function seedReimbursementPolicies(IOutput $output): void {
 		$policies = $this->readSeedRows(
@@ -1687,7 +1687,7 @@ class InitializeSettings implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/expense-reimbursement-or-passthrough/tasks.md#task-19
+	 * @spec openspec/changes/archive/2026-06-14-expense-reimbursement-or-passthrough/tasks.md#task-19
 	 */
 	private function seedPassThroughMarkupRules(IOutput $output): void {
 		$rules = $this->readSeedRows(
@@ -1717,7 +1717,7 @@ class InitializeSettings implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/expense-reimbursement-or-passthrough/tasks.md#task-18
+	 * @spec openspec/changes/archive/2026-06-14-expense-reimbursement-or-passthrough/tasks.md#task-18
 	 */
 	private function seedAdministrationRecords(IOutput $output, array $records): void {
 		$schema = $records['schema'];
@@ -1744,7 +1744,7 @@ class InitializeSettings implements IRepairStep {
 	 *
 	 * @throws \Throwable When OpenRegister lookups or saves fail.
 	 *
-	 * @spec openspec/changes/expense-reimbursement-or-passthrough/tasks.md#task-18
+	 * @spec openspec/changes/archive/2026-06-14-expense-reimbursement-or-passthrough/tasks.md#task-18
 	 */
 	private function writeAdministrationRecords(IOutput $output, array $records): void {
 		['schema' => $schema, 'keyField' => $keyField, 'rows' => $rows] = $records;
@@ -1829,7 +1829,7 @@ class InitializeSettings implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookkeeping-verplichtingenadministratie/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-verplichtingenadministratie/tasks.md#task-2.2
 	 */
 	private function seedMandateTemplates(IOutput $output): void {
 		$settings = $this->settingsService->getSettings();
@@ -1939,8 +1939,8 @@ class InitializeSettings implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookkeeping-market-government-separation/tasks.md#p1-17
-	 * @spec openspec/changes/bookkeeping-market-government-separation/tasks.md#p1-18
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-market-government-separation/tasks.md#p1-17
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-market-government-separation/tasks.md#p1-18
 	 */
 	private function seedWmoCommercialActivities(IOutput $output): void {
 		$settings = $this->settingsService->getSettings();
@@ -1988,7 +1988,7 @@ class InitializeSettings implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/add-shillinq-sbr-xbrl-reporting/tasks.md#task-8
+	 * @spec openspec/changes/archive/2026-06-14-add-shillinq-sbr-xbrl-reporting/tasks.md#task-8
 	 */
 	private function seedSbrMappings(IOutput $output): void {
 		$files = $this->sbrMappingSeedFiles(output: $output);
@@ -2035,7 +2035,7 @@ class InitializeSettings implements IRepairStep {
 	 *
 	 * @return array<int,string>|null The seed file paths.
 	 *
-	 * @spec openspec/changes/add-shillinq-sbr-xbrl-reporting/tasks.md#task-8
+	 * @spec openspec/changes/archive/2026-06-14-add-shillinq-sbr-xbrl-reporting/tasks.md#task-8
 	 */
 	private function sbrMappingSeedFiles(IOutput $output): array|null {
 		$seedDir = __DIR__ . '/../Settings/seeds/sbr-mappings';
@@ -2061,7 +2061,7 @@ class InitializeSettings implements IRepairStep {
 	 *
 	 * @return array<string,mixed>|null The mapping block.
 	 *
-	 * @spec openspec/changes/add-shillinq-sbr-xbrl-reporting/tasks.md#task-8
+	 * @spec openspec/changes/archive/2026-06-14-add-shillinq-sbr-xbrl-reporting/tasks.md#task-8
 	 */
 	private function readSbrMappingSeed(IOutput $output, string $file): array|null {
 		$content = file_get_contents($file);
@@ -2096,7 +2096,7 @@ class InitializeSettings implements IRepairStep {
 	 *
 	 * @return string One of `seeded`, `skipped` or `failed`.
 	 *
-	 * @spec openspec/changes/add-shillinq-sbr-xbrl-reporting/tasks.md#task-8
+	 * @spec openspec/changes/archive/2026-06-14-add-shillinq-sbr-xbrl-reporting/tasks.md#task-8
 	 */
 	private function importSbrMapping(IOutput $output, array $seed): string {
 		$slug = ($seed['mapping']['slug'] ?? null);
@@ -2154,7 +2154,7 @@ class InitializeSettings implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookkeeping-fixed-assets-depreciation/tasks.md#task-15
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-fixed-assets-depreciation/tasks.md#task-15
 	 */
 	private function seedFixedAssetsDemo(IOutput $output): void {
 		$settings = $this->settingsService->getSettings();

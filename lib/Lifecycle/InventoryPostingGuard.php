@@ -49,9 +49,9 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/inventory-cogs-posting/tasks.md#task-7
- * @spec openspec/changes/inventory-cogs-posting/tasks.md#task-8
- * @spec openspec/changes/inventory-cogs-posting/tasks.md#task-9
+ * @spec openspec/changes/archive/2026-06-14-inventory-cogs-posting/tasks.md#task-7
+ * @spec openspec/changes/archive/2026-06-14-inventory-cogs-posting/tasks.md#task-8
+ * @spec openspec/changes/archive/2026-06-14-inventory-cogs-posting/tasks.md#task-9
  */
 
 declare(strict_types=1);
@@ -117,7 +117,7 @@ class InventoryPostingGuard {
 	 * @return bool True when posting may proceed; false on every skip
 	 *              or unexpected error.
 	 *
-	 * @spec openspec/changes/inventory-cogs-posting/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-14-inventory-cogs-posting/tasks.md#task-7
 	 */
 	public function canPost(array $valuation): bool {
 		try {
@@ -210,7 +210,7 @@ class InventoryPostingGuard {
 	 * @return bool True when posting may proceed; false on zero delta,
 	 *              missing delta, or any {@see self::canPost()} skip.
 	 *
-	 * @spec openspec/changes/inventory-cogs-posting/tasks.md#task-9
+	 * @spec openspec/changes/archive/2026-06-14-inventory-cogs-posting/tasks.md#task-9
 	 */
 	public function canPostVariance(array $valuation): bool {
 		try {
@@ -284,7 +284,7 @@ class InventoryPostingGuard {
 	 *
 	 * @return string `'positive'` when delta > 0; `'negative'` otherwise.
 	 *
-	 * @spec openspec/changes/inventory-cogs-posting/tasks.md#task-9
+	 * @spec openspec/changes/archive/2026-06-14-inventory-cogs-posting/tasks.md#task-9
 	 */
 	public function direction(int $delta): string {
 		if ($delta > 0) {
@@ -313,7 +313,7 @@ class InventoryPostingGuard {
 	 *
 	 * @return bool True when every present FK resolves; false on any dangling FK or error.
 	 *
-	 * @spec openspec/changes/inventory-cogs-posting/tasks.md#task-5
+	 * @spec openspec/changes/archive/2026-06-14-inventory-cogs-posting/tasks.md#task-5
 	 */
 	public function accountExists(array $proposed): bool {
 		try {

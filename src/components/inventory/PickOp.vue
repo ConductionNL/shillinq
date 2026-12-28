@@ -8,7 +8,7 @@
   orderLineId binds the pick to an open order so downstream reporting can
   reconcile pick-to-order.
 
-  @spec openspec/changes/inventory-mobile-scanner/tasks.md#T3.3
+  @spec openspec/changes/archive/2026-06-14-inventory-mobile-scanner/tasks.md#T3.3
 -->
 <template>
 	<InventoryOperationForm

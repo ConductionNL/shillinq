@@ -46,7 +46,7 @@
  * @param {object} payload Raw response from the aggregation endpoint.
  * @return {Array<object>} Rows with programme/cost_centre/financial_year/general_ledger_account + the four amount columns (minor units).
  *
- * @spec openspec/changes/budget-core-schema/specs/budget-core-schema/spec.md#req-bcs-002
+ * @spec openspec/specs/budget-core-schema/spec.md#req-bcs-002
  */
 export function normaliseBudgetLineRows(payload) {
 	return payloadGroups(payload).map((group) => budgetLineRow(group))
