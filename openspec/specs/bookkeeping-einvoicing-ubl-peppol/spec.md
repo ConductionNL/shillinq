@@ -45,6 +45,7 @@ The detailed sub-requirements are REQ-EINV-001 … REQ-EINV-008 below.
 - WHEN the operator triggers Send e-invoice
 - THEN the system MUST generate the NLCIUS UBL, validate the identifiers, and queue
   the document for Peppol transmission, advancing the invoice `deliveryStatus`
+@e2e exclude covered in part by tests/Unit/Service/EInvoice/EInvoiceServiceTest.php::testSendHandsOneOutboundRequestToIntegriqAndQueues and ::testTheQueuedEnvelopeAndTheHandOff (phpunit: an issued invoice with a known participant stores its UBL, hands one outbound request to integriq and is saved with deliveryStatus queued). Not asserted: the Send e-invoice action on the page; the UBL content is covered by ArInvoiceUblMapperTest
 
 The normative requirements below (REQ-EINV-001 … REQ-EINV-008) cover: NLCIUS
 UBL 2.1 generation, hybrid PDF embedding (NL/Peppol UBL — explicitly not
@@ -244,6 +245,7 @@ FK, not inline XML, consistent with the app's document-attachment pattern.
 - WHEN it is transmitted
 - THEN the `ARInvoice` MUST persist `transmissionId` and `payloadFileUri`
   referencing the stored artefact
+@e2e exclude covered in part by tests/Unit/Service/EInvoice/EInvoiceServiceTest.php::testSendRecordsTheStoredPayload (phpunit: the send saves the stored payload file uri on the invoice). Spec drift: the send saves no transmissionId and the test asserts it stays absent until integriq reports one, while the scenario says it persists transmissionId when transmitted. Not asserted: a government debtor's participant
 
 ### Requirement: REQ-EINV-007 — The AR invoice detail surface SHALL expose a Send e-invoice action and delivery-status indicator
 
@@ -365,6 +367,7 @@ and the invoice path MUST NOT call the log-only local transmission port.
 - WHEN they choose Send e-invoice
 - THEN integriq's event register holds one outbound request naming invoice 2026-0420 and its UBL file
 - AND the page shows delivery status queued
+@e2e exclude covered in part by tests/Unit/Service/EInvoice/EInvoiceServiceTest.php::testTheQueuedEnvelopeAndTheHandOff (phpunit: one nl.conduction.peppol.outbound.requested event with the invoice object, the recipient participant and the stored UBL file uri is published and the invoice is saved as queued). Not asserted: the AR invoice page showing queued
 
 #### Scenario: Without integriq nothing pretends to be queued
 
@@ -372,6 +375,7 @@ and the invoice path MUST NOT call the log-only local transmission port.
 - WHEN the bookkeeper chooses Send e-invoice on issued invoice 2026-0420
 - THEN the page says Peppol sending is not available on this instance and offers Send by email
 - AND the invoice stays at delivery status not-sent
+@e2e exclude covered in part by tests/Unit/Service/EInvoice/EInvoiceServiceFailureTest.php::testWithoutIntegriqNothingIsStoredHandedOverOrQueued (phpunit: without integriq nothing is stored, published or saved, the result is not-sent with the fallback flag and the warning Peppol sending is not available on this instance). Not asserted: the page text and the Send by email offer
 
 ### Requirement: The payload named in the hand-off is a stored file (REQ-SEIX-002)
 
