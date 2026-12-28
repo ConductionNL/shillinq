@@ -33,6 +33,8 @@ final class AuditBasis {
 	 *
 	 * @param mixed $baseAmount      The audit base in EUR.
 	 * @param bool  $scopeLimitation True when the auditor could not test the whole population.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) scope limitation is a first-class BADO decision-tree input, not a behaviour toggle.
 	 */
 	public function __construct(
 		public readonly mixed $baseAmount = 0,
