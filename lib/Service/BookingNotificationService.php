@@ -181,18 +181,32 @@ class BookingNotificationService implements BookingNotificationServiceInterface 
 			['bookingId' => (string)($event['booking']['id'] ?? ''), 'triggerType' => $event['eventType']]
 		);
 		$this->recordAuditTrail(
-			notification: [
-				'triggerName' => ($event['trigger']['name'] ?? $event['eventType']),
-				'triggerType' => $event['eventType'],
-				'bookingId' => (string)($event['booking']['id'] ?? ''),
-				'recipient' => $address,
-				'channel' => '',
-				'templateName' => '',
-			],
+			notification: $this->heldRecord(event: $event, address: $address),
 			status: 'queued',
 			reason: 'rate limit reached, queued for admin review'
 		);
 	}//end queueForReview()
+
+	/**
+	 * The audit-trail notification of a rate-limited send: no channel or template was chosen.
+	 *
+	 * @param array{eventType: string, booking: array<mixed>, trigger: array<mixed>} $event   Booking event type, booking payload and the trigger.
+	 * @param string $address The resolved recipient address.
+	 *
+	 * @return array<string,string>
+	 *
+	 * @spec openspec/specs/bookings-notification-triggers/spec.md
+	 */
+	private function heldRecord(array $event, string $address): array {
+		return [
+			'triggerName' => (string)($event['trigger']['name'] ?? $event['eventType']),
+			'triggerType' => $event['eventType'],
+			'bookingId' => (string)($event['booking']['id'] ?? ''),
+			'recipient' => $address,
+			'channel' => '',
+			'templateName' => '',
+		];
+	}//end heldRecord()
 
 	/**
 	 * Whether a notification is rate-limited or a duplicate within the trigger's window; each is logged.
