@@ -26,12 +26,14 @@ use DateTimeImmutable;
 use OCA\Shillinq\Service\FinancialSeriesCalculator;
 use OCA\Shillinq\Service\SupplierInvoicePayables;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Which supplier invoices are open creditors, and in which amount.
  */
 #[CoversClass(SupplierInvoicePayables::class)]
+#[UsesClass(FinancialSeriesCalculator::class)]
 final class SupplierInvoicePayablesTest extends TestCase {
 
 	/**
