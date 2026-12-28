@@ -351,6 +351,7 @@ identical GL lines (no double-posting). Retry-safe via reversal pattern.
 - **WHEN** job is manually re-triggered on same period (e.g., dry-run mode)
 - **THEN**: Reversal + fresh-post cycle yields identical GL lines; no duplicates
   or net-zero lines.
+@e2e exclude covered in part by tests/Unit/Service/RevenueCutoffServiceTest.php::testComputeIsIdempotent (phpunit: computing the cut-off twice for the same administration and period gives identical results). Not asserted: the GL reversal and fresh-post cycle and the absence of duplicate or net-zero lines in the ledger
 
 ### Requirement: REQ-IFRS15-008 — Revenue waterfall MUST be available per contract and aggregated by segment/customer/product, showing transaction price allocated and recognised by period for 60+ months
 
