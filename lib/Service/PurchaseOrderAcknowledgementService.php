@@ -26,7 +26,7 @@ namespace OCA\Shillinq\Service;
 
 use OCA\Shillinq\Kernel\AppIdentity;
 use OCA\Shillinq\Kernel\Contracts\PurchaseOrderAcknowledgerInterface;
-use OCA\Shillinq\Lifecycle\PurchaseOrderAcknowledgementGuard;
+use OCA\Shillinq\Lifecycle\PurchaseOrderAcknowledgementRule;
 use OCA\Shillinq\Portal\PortalSubjectResolver;
 use OCA\Shillinq\Util\ObjectIdentifier;
 use Psr\Container\ContainerInterface;
@@ -60,7 +60,6 @@ class PurchaseOrderAcknowledgementService implements PurchaseOrderAcknowledgerIn
 	 * @param ContainerInterface                  $container The container, for OpenRegister's services.
 	 * @param LoggerInterface                     $logger    The logger.
 	 * @param PortalSubjectResolver               $subjects  The subject resolver.
-	 * @param PurchaseOrderAcknowledgementGuard   $guard     The acknowledge precondition.
 	 *
 	 * @spec openspec/changes/portal-supplier-po-acknowledgement/specs/portal-supplier-po-acknowledgement/spec.md
 	 */
@@ -68,7 +67,6 @@ class PurchaseOrderAcknowledgementService implements PurchaseOrderAcknowledgerIn
 		private readonly ContainerInterface $container,
 		private readonly LoggerInterface $logger,
 		private readonly PortalSubjectResolver $subjects = new PortalSubjectResolver(),
-		private readonly PurchaseOrderAcknowledgementGuard $guard = new PurchaseOrderAcknowledgementGuard(),
 	) {
 	}//end __construct()
 
@@ -113,7 +111,7 @@ class PurchaseOrderAcknowledgementService implements PurchaseOrderAcknowledgerIn
 			return self::FORBIDDEN;
 		}
 
-		if ($this->guard->check(object: $order, action: self::TRANSITION, userId: '')->isAllowed() === false) {
+		if (PurchaseOrderAcknowledgementRule::refusal(order: $order) !== null) {
 			return self::NOT_ACKNOWLEDGEABLE;
 		}
 

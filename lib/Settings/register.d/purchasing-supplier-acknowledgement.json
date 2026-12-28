@@ -27,14 +27,13 @@
 							"from": "sent",
 							"to": "sent",
 							"label": "Acknowledge",
-							"description": "The supplier confirms receipt of an issued order. Refused when it already carries acknowledgedAt.",
+							"description": "The supplier confirms receipt of an issued order. Refused, by the stamping action, when it already carries acknowledgedAt.",
 							"inputs": [
 								{
 									"field": "acknowledgedBySupplierId",
 									"required": true
 								}
 							],
-							"requires": "OCA\\Shillinq\\Lifecycle\\PurchaseOrderAcknowledgementGuard",
 							"actions": [
 								{
 									"trigger": "x-openregister-lifecycle-action",

@@ -27,10 +27,12 @@ namespace OCA\Shillinq\Lifecycle\Action;
 use DateTimeInterface;
 use OCA\OpenRegister\Lifecycle\LifecycleActionContext;
 use OCA\OpenRegister\Lifecycle\LifecycleActionInterface;
+use OCA\Shillinq\Lifecycle\PurchaseOrderAcknowledgementRule;
 use OCP\AppFramework\Utility\ITimeFactory;
+use RuntimeException;
 
 /**
- * Writes acknowledgedAt and keeps the acknowledging supplier on the order.
+ * Writes acknowledgedAt and keeps the acknowledging supplier on the order; refuses an order the rule refuses.
  *
  * @spec openspec/changes/portal-supplier-po-acknowledgement/specs/portal-supplier-po-acknowledgement/spec.md
  */
@@ -59,6 +61,11 @@ class RecordAcknowledgementAction implements LifecycleActionInterface {
 	 */
 	public function execute(LifecycleActionContext $context): array {
 		$objectData = $context->objectData;
+
+		$refusal = PurchaseOrderAcknowledgementRule::refusal(order: $objectData);
+		if ($refusal !== null) {
+			throw new RuntimeException($refusal);
+		}
 
 		$objectData['acknowledgedAt'] = $this->time->getDateTime()->format(DateTimeInterface::ATOM);
 		$objectData['acknowledgedBySupplierId'] = trim((string)($objectData['acknowledgedBySupplierId'] ?? ''));

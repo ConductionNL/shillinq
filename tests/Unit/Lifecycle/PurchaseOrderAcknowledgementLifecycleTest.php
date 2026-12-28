@@ -24,7 +24,7 @@ namespace OCA\Shillinq\Tests\Unit\Lifecycle;
 
 use OCA\OpenRegister\Lifecycle\LifecycleActionContext;
 use OCA\Shillinq\Lifecycle\Action\RecordAcknowledgementAction;
-use OCA\Shillinq\Lifecycle\PurchaseOrderAcknowledgementGuard;
+use OCA\Shillinq\Lifecycle\PurchaseOrderAcknowledgementRule;
 use OCP\AppFramework\Utility\ITimeFactory;
 use PHPUnit\Framework\TestCase;
 
@@ -35,24 +35,36 @@ use PHPUnit\Framework\TestCase;
  */
 final class PurchaseOrderAcknowledgementLifecycleTest extends TestCase {
 
-	public function testTheGuardAllowsAnIssuedOrderOnce(): void {
-		$guard = new PurchaseOrderAcknowledgementGuard();
+	public function testTheRuleAllowsAnIssuedOrderOnce(): void {
+		$this->assertNull(PurchaseOrderAcknowledgementRule::refusal(order: ['statusCode' => 'sent']));
+		$this->assertNull(PurchaseOrderAcknowledgementRule::refusal(order: ['statusCode' => 'sent', 'acknowledgedAt' => ' ']));
+	}//end testTheRuleAllowsAnIssuedOrderOnce()
 
-		$this->assertTrue($guard->check(object: ['statusCode' => 'sent'], action: 'acknowledge', userId: '')->isAllowed());
-		$this->assertTrue($guard->check(object: ['statusCode' => 'sent', 'acknowledgedAt' => ' '], action: 'acknowledge', userId: '')->isAllowed());
-	}//end testTheGuardAllowsAnIssuedOrderOnce()
+	public function testTheRuleRefusesAnAcknowledgedOrderAndOneThatIsNotIssued(): void {
+		$this->assertSame(
+			PurchaseOrderAcknowledgementRule::REFUSAL_ALREADY,
+			PurchaseOrderAcknowledgementRule::refusal(order: ['statusCode' => 'sent', 'acknowledgedAt' => '2026-12-01T10:00:00+00:00'])
+		);
+		$this->assertSame(
+			PurchaseOrderAcknowledgementRule::REFUSAL_NOT_ISSUED,
+			PurchaseOrderAcknowledgementRule::refusal(order: ['statusCode' => 'approved'])
+		);
+	}//end testTheRuleRefusesAnAcknowledgedOrderAndOneThatIsNotIssued()
 
-	public function testTheGuardRefusesAnAcknowledgedOrderAndOneThatIsNotIssued(): void {
-		$guard = new PurchaseOrderAcknowledgementGuard();
+	public function testTheActionRefusesAnOrderTheRuleRefuses(): void {
+		$time = $this->createStub(ITimeFactory::class);
+		$context = new LifecycleActionContext(
+			objectData: ['statusCode' => 'sent', 'acknowledgedAt' => '2026-12-01T10:00:00+00:00', 'acknowledgedBySupplierId' => 'sup-1'],
+			previousData: [],
+			parameters: [],
+			actionName: 'acknowledge'
+		);
 
-		$done = $guard->check(object: ['statusCode' => 'sent', 'acknowledgedAt' => '2026-12-01T10:00:00+00:00'], action: 'acknowledge', userId: '');
-		$this->assertFalse($done->isAllowed());
-		$this->assertSame(PurchaseOrderAcknowledgementGuard::REFUSAL_ALREADY, $done->getMessage());
+		$this->expectException(\RuntimeException::class);
+		$this->expectExceptionMessage(PurchaseOrderAcknowledgementRule::REFUSAL_ALREADY);
 
-		$draft = $guard->check(object: ['statusCode' => 'approved'], action: 'acknowledge', userId: '');
-		$this->assertFalse($draft->isAllowed());
-		$this->assertSame(PurchaseOrderAcknowledgementGuard::REFUSAL_NOT_ISSUED, $draft->getMessage());
-	}//end testTheGuardRefusesAnAcknowledgedOrderAndOneThatIsNotIssued()
+		(new RecordAcknowledgementAction(time: $time))->execute($context);
+	}//end testTheActionRefusesAnOrderTheRuleRefuses()
 
 	public function testTheActionStampsTheMomentAndTheSupplier(): void {
 		$time = $this->createStub(ITimeFactory::class);
