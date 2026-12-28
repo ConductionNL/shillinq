@@ -230,4 +230,63 @@ class ExampleSetFinanceRecordsTest extends TestCase {
 			message: 'a partial delivery bills no more than the order'
 		);
 	}//end testTheSupplierInvoiceMatchesTheOrderAndAddsUp()
+
+	/**
+	 * The ledger behind the revenue, result and cash figures: six full months
+	 * of posted, balanced transactions, dated relative to the install day, on
+	 * accounts the RGS MKB chart seeds (revenue, expenses, bank and debtors).
+	 *
+	 * @spec openspec/changes/zuiddrecht-finance-seed/specs/example-set-finance/spec.md
+	 *
+	 * @return void
+	 */
+	public function testTheLedgerIsPostedBalancedAndOnTheShippedChart(): void {
+		$chart = [];
+		$seed  = json_decode((string)file_get_contents(__DIR__ . '/../../../lib/Settings/seeds/rgs-3.5-mkb.json'), true);
+		foreach ($seed['accounts'] as $account) {
+			$chart[$account['accountNumber']] = $account['accountType'];
+		}
+
+		$headers = [];
+		$sums    = [];
+		$types   = [];
+		foreach (self::objects() as $key => $object) {
+			if ($object['schema'] === 'GLTransaction') {
+				$headers['{{object:' . $key . '.id}}'] = $object['data'];
+			}
+		}
+
+		foreach (self::objects() as $key => $object) {
+			if ($object['schema'] !== 'GLLine') {
+				continue;
+			}
+
+			$line = $object['data'];
+			$this->assertArrayHasKey(key: $line['transactionId'], array: $headers, message: $key);
+			$this->assertSame(expected: $headers[$line['transactionId']]['periodId'], actual: $line['periodId'], message: $key);
+			$this->assertArrayHasKey(key: $line['accountNumber'], array: $chart, message: $key);
+			$types[$chart[$line['accountNumber']]] = true;
+			$signed = $line['amount'];
+			if ($line['side'] === 'credit') {
+				$signed = -$line['amount'];
+			}
+
+			$sums[$line['transactionId']] = ($sums[$line['transactionId']] ?? 0.0) + $signed;
+		}
+
+		$this->assertCount(expectedCount: 24, haystack: $headers);
+		$months = [];
+		foreach ($headers as $ref => $header) {
+			$this->assertSame(expected: 'posted', actual: $header['state'], message: $ref);
+			$this->assertMatchesRegularExpression(pattern: '/^\{\{date:m-[1-6]\+\d{1,2}\}\}$/', string: $header['postingDate'], message: $ref);
+			$this->assertSame(expected: '{{month:' . substr($header['postingDate'], 7, 3) . '}}', actual: $header['periodId'], message: $ref);
+			$this->assertEqualsWithDelta(expected: 0.0, actual: $sums[$ref] ?? null, delta: 0.001, message: $ref . ' balances');
+			$months[$header['periodId']] = true;
+		}
+
+		$this->assertCount(expectedCount: 6, haystack: $months);
+		ksort($types);
+		$this->assertSame(expected: ['assets', 'expenses', 'revenue'], actual: array_keys($types));
+		$this->assertSame(expected: 'assets', actual: $chart['1020']);
+	}//end testTheLedgerIsPostedBalancedAndOnTheShippedChart()
 }//end class
