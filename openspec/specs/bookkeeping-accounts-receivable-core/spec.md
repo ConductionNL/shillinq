@@ -710,6 +710,7 @@ the sequence.
 - GIVEN the sales sequence of Adviesbureau Van Dijk for 2026 at 41
 - WHEN two bookkeepers each press Issue on a different draft on the AR invoice detail page at the same time
 - THEN one invoice is 2026-0042 and the other 2026-0043
+@e2e exclude covered in part by tests/Unit/Service/Sales/InvoiceNumberSequenceServiceTest.php::testTwoIssuesGetTheNextTwoNumbers and ::testASecondCallerWaitsForTheLockAndGetsTheNextNumber (phpunit: a series at 41 hands out 2026-0042 and then 2026-0043, each number taken under the series' own lock that a second caller waits for). Not asserted: two bookkeepers pressing Issue on the AR invoice detail page
 
 #### Scenario: A self-billed invoice keeps the customer's number
 
@@ -770,6 +771,7 @@ invoices per administration.
 - GIVEN issued invoices 2026-0001 to 2026-0043 with 2026-0017 missing
 - WHEN the controller opens the invoice number check for 2026
 - THEN it lists 2026-0017 as missing and no duplicates
+@e2e exclude covered in part by tests/Unit/Service/InvoiceNumberAuditServiceTest.php::testAControllerChecks2026 (phpunit: invoices 2026-0001 to 2026-0043 without 2026-0017 report 2026-0017 as missing and no duplicates). Not asserted: the invoice number check page
 
 ### Requirement: An administration sets its invoice layout (REQ-SID-001)
 
