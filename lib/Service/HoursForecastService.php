@@ -42,7 +42,7 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/changes/zzp-urencriterium-tracker/tasks.md#task-12
  */
-final class UrenPrognoseService {
+final class HoursForecastService {
 
 	/**
 	 * Stamped model version (REQ-URC-002).
@@ -107,7 +107,7 @@ final class UrenPrognoseService {
 	 *
 	 * @spec openspec/changes/zzp-urencriterium-tracker/tasks.md#task-12
 	 */
-	public function bouwPrognose(array $input): array {
+	public function buildForecast(array $input): array {
 		$asOf = (string)($input['asOf'] ?? gmdate('Y-m-d'));
 		$calendarYear = (int)($input['calendarYear'] ?? (int)substr($asOf, 0, 4));
 		$lopende = (float)($input['currentHours'] ?? 0.0);
@@ -135,7 +135,7 @@ final class UrenPrognoseService {
 		);
 
 		$this->logger->info(
-			'UrenPrognoseService: prognose computed',
+			'HoursForecastService: prognose computed',
 			[
 				'asOf' => $asOf,
 				'modelVersion' => self::MODEL_VERSION,
@@ -155,7 +155,7 @@ final class UrenPrognoseService {
 			'prognoseConfidence' => $confidence,
 		];
 
-	}//end bouwPrognose()
+	}//end buildForecast()
 
 	/**
 	 * Build the 12-week (or fewer, when YTD is short) rolling window of weekly

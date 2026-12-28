@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Pins UrenPrognoseService's holiday-month classification: which months a
+ * Pins HoursForecastService's holiday-month classification: which months a
  * vakantie range touches ('partial') and when its start month is fully
  * covered ('full'), over malformed, overlapping and multi-month ranges.
  *
@@ -13,7 +13,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Tests\Unit\Service;
 
-use OCA\Shillinq\Service\UrenPrognoseService;
+use OCA\Shillinq\Service\HoursForecastService;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -22,7 +22,7 @@ use ReflectionMethod;
 /**
  * The holiday-month map before it is split into named steps.
  *
- * @covers \OCA\Shillinq\Service\UrenPrognoseService
+ * @covers \OCA\Shillinq\Service\HoursForecastService
  */
 final class UrenPrognoseHolidayMonthsTest extends TestCase {
 
@@ -58,8 +58,8 @@ final class UrenPrognoseHolidayMonthsTest extends TestCase {
 	 */
 	#[DataProvider('ranges')]
 	public function testHolidayMonths(array $vakanties, array $expected): void {
-		$service = new UrenPrognoseService(logger: $this->createMock(LoggerInterface::class));
-		$method = new ReflectionMethod(UrenPrognoseService::class, 'holidayMonths');
+		$service = new HoursForecastService(logger: $this->createMock(LoggerInterface::class));
+		$method = new ReflectionMethod(HoursForecastService::class, 'holidayMonths');
 
 		self::assertSame($expected, $method->invoke($service, $vakanties));
 
