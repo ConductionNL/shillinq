@@ -231,6 +231,8 @@ async function loadFragment(fragmentStem) {
  *
  * @param {object} manifest The bundled manifest (with `pages[]`).
  * @return {Array<object>} vue-router 4 routes config.
+ *
+ * @spec openspec/specs/nav-clusters/spec.md
  */
 function routesFromManifest(manifest) {
 	const routes = manifest.pages.map((page) => ({

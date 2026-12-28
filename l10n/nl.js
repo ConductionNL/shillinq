@@ -9426,6 +9426,7 @@ OC.L10N.register(
         "Calibration Report": "Kalibratierapport",
         "Cashflow Week": "Kasstroomweek",
         "Forecast Weeks": "Prognoseweken",
+        "Reconciliation report": "Afstemmingsrapport",
         "Net movement": "Nettomutatie",
         "Total inflows": "Totale instroom",
         "Total outflows": "Totale uitstroom",

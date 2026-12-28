@@ -27,6 +27,8 @@ export const LEGACY_PATH_REDIRECTS = [
  * keeping the route parameters, the query and the hash.
  *
  * @return {Array<object>} vue-router 4 routes config.
+ *
+ * @spec openspec/specs/nav-clusters/spec.md
  */
 export function legacyRedirectRoutes() {
 	return LEGACY_PATH_REDIRECTS.map(({ path, name }) => ({
