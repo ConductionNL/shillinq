@@ -90,28 +90,38 @@ class PurchaseOrderAcknowledgementService implements PurchaseOrderAcknowledgerIn
 		}
 
 		try {
-			$order = $this->ownedOrder(orderId: $orderId, supplierId: $supplierId);
-			if ($order === null) {
-				return self::FORBIDDEN;
-			}
-
-			if ($this->guard->check(object: $order, action: self::TRANSITION, userId: '')->isAllowed() === false) {
-				return self::NOT_ACKNOWLEDGEABLE;
-			}
-
-			$this->container->get(self::TRANSITION_ENGINE)->transitionAsSystem(
-				$orderId,
-				self::TRANSITION,
-				AppIdentity::APP_ID,
-				['acknowledgedBySupplierId' => $supplierId]
-			);
+			return $this->acknowledgeOwned(orderId: $orderId, supplierId: $supplierId);
 		} catch (Throwable $e) {
 			$this->logger->error('Shillinq: acknowledging a purchase order from the portal failed', ['exception' => $e->getMessage()]);
 			return self::DOWNSTREAM_ERROR;
-		}//end try
+		}
+	}//end acknowledge()
+
+	/**
+	 * Check the order is the supplier's and open to acknowledgement, then apply the transition.
+	 *
+	 * @param string $orderId    The order id.
+	 * @param string $supplierId The proven supplier.
+	 *
+	 * @return string One of the interface constants.
+	 *
+	 * @spec openspec/changes/portal-supplier-po-acknowledgement/specs/portal-supplier-po-acknowledgement/spec.md
+	 */
+	private function acknowledgeOwned(string $orderId, string $supplierId): string {
+		$order = $this->ownedOrder(orderId: $orderId, supplierId: $supplierId);
+		if ($order === null) {
+			return self::FORBIDDEN;
+		}
+
+		if ($this->guard->check(object: $order, action: self::TRANSITION, userId: '')->isAllowed() === false) {
+			return self::NOT_ACKNOWLEDGEABLE;
+		}
+
+		$engine = $this->container->get(self::TRANSITION_ENGINE);
+		$engine->transitionAsSystem($orderId, self::TRANSITION, AppIdentity::APP_ID, ['acknowledgedBySupplierId' => $supplierId]);
 
 		return self::ACKNOWLEDGED;
-	}//end acknowledge()
+	}//end acknowledgeOwned()
 
 	/**
 	 * The supplier the assertion proves: the shillinq-namespaced claim, else the flat one.
@@ -144,13 +154,9 @@ class PurchaseOrderAcknowledgementService implements PurchaseOrderAcknowledgerIn
 	 * @return array<string, mixed>|null The order, or null when it is missing or another supplier's.
 	 */
 	private function ownedOrder(string $orderId, string $supplierId): ?array {
-		$objectService = $this->container->get(self::OBJECT_SERVICE);
+		$scoped = $this->container->get(self::OBJECT_SERVICE)->setRegister(self::REGISTER)->setSchema(self::SCHEMA);
 		try {
-			$found = ObjectIdentifier::findScoped(
-				scoped: $objectService->setRegister(self::REGISTER)->setSchema(self::SCHEMA),
-				id: $orderId,
-				named: ['_rbac' => false, '_multitenancy' => false]
-			);
+			$found = ObjectIdentifier::findScoped(scoped: $scoped, id: $orderId, named: ['_rbac' => false, '_multitenancy' => false]);
 		} catch (Throwable $notFound) {
 			return null;
 		}

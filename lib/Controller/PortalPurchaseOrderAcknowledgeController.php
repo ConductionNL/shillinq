@@ -48,6 +48,8 @@ use Throwable;
  */
 class PortalPurchaseOrderAcknowledgeController extends Controller {
 
+	private const REFUSED_MESSAGE = 'Only an issued purchase order that has not been acknowledged yet can be acknowledged.';
+
 	/**
 	 * Constructor.
 	 *
@@ -88,6 +90,20 @@ class PortalPurchaseOrderAcknowledgeController extends Controller {
 			$orderId = '';
 		}
 
+		return $this->answer(claims: $claims, orderId: $orderId);
+	}//end acknowledge()
+
+	/**
+	 * Acknowledge and map the outcome to its response.
+	 *
+	 * @param array<string, mixed> $claims  The verified claims.
+	 * @param string               $orderId The order id from the request.
+	 *
+	 * @return JSONResponse The outcome.
+	 *
+	 * @spec openspec/changes/portal-supplier-po-acknowledgement/specs/portal-supplier-po-acknowledgement/spec.md
+	 */
+	private function answer(array $claims, string $orderId): JSONResponse {
 		try {
 			$result = $this->acknowledgement->acknowledge(claims: $claims, orderId: $orderId);
 		} catch (Throwable $e) {
@@ -95,14 +111,24 @@ class PortalPurchaseOrderAcknowledgeController extends Controller {
 			return new JSONResponse(['error' => 'downstream_error'], Http::STATUS_BAD_GATEWAY);
 		}
 
+		return $this->outcome(result: $result);
+	}//end answer()
+
+	/**
+	 * The response for an outcome of the service.
+	 *
+	 * @param string $result One of the service's constants.
+	 *
+	 * @return JSONResponse The response.
+	 *
+	 * @spec openspec/changes/portal-supplier-po-acknowledgement/specs/portal-supplier-po-acknowledgement/spec.md
+	 */
+	private function outcome(string $result): JSONResponse {
 		return match ($result) {
 			PurchaseOrderAcknowledgerInterface::ACKNOWLEDGED => new JSONResponse(['status' => 'acknowledged']),
-			PurchaseOrderAcknowledgerInterface::NOT_ACKNOWLEDGEABLE => new JSONResponse(
-				['error' => 'not_acknowledgeable', 'message' => 'Only an issued purchase order that has not been acknowledged yet can be acknowledged.'],
-				Http::STATUS_CONFLICT
-			),
+			PurchaseOrderAcknowledgerInterface::NOT_ACKNOWLEDGEABLE => new JSONResponse(['error' => 'not_acknowledgeable', 'message' => self::REFUSED_MESSAGE], Http::STATUS_CONFLICT),
 			PurchaseOrderAcknowledgerInterface::DOWNSTREAM_ERROR => new JSONResponse(['error' => 'downstream_error'], Http::STATUS_BAD_GATEWAY),
 			default => new JSONResponse(['error' => 'forbidden'], Http::STATUS_FORBIDDEN),
 		};
-	}//end acknowledge()
+	}//end outcome()
 }//end class
