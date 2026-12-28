@@ -31,6 +31,7 @@ namespace OCA\Shillinq\Tests\Unit\Service;
 
 use DateTimeImmutable;
 use OCA\Shillinq\Service\FinancialSeriesCalculator;
+use OCA\Shillinq\Service\OpenItemsTable;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -371,7 +372,7 @@ final class FinancialSeriesCalculatorTest extends TestCase {
 	 */
 	public function testOpenSupplierInvoiceRowsCountApprovedInvoicesInEurosIncludingVat(): void {
 		$now = new DateTimeImmutable('2026-06-12');
-		$rows = $this->calculator->openSupplierInvoiceRows(
+		$rows = $this->calculator->openApRows(
 			[
 				['id' => 'late', 'invoiceNumber' => 'DL-2', 'supplierId' => 'v1', 'statusCode' => 'approved', 'dueDate' => '2026-07-01', 'totalInclVat' => 2940300],
 				['id' => 'paid', 'supplierId' => 'v1', 'statusCode' => 'paid', 'dueDate' => '2026-05-01', 'totalInclVat' => 5000],
@@ -380,7 +381,8 @@ final class FinancialSeriesCalculatorTest extends TestCase {
 				['id' => 'early', 'invoiceNumber' => 'DL-1', 'supplierId' => 'v1', 'statusCode' => 'approved', 'dueDate' => '2026-06-01', 'totalInclVat' => 12100],
 			],
 			[['vendorNumber' => 'v1', 'name' => 'De Linde']],
-			$now
+			$now,
+			(new OpenItemsTable())->forSupplierInvoices()
 		);
 
 		$this->assertSame(['early', 'late'], array_column($rows, 'id'));

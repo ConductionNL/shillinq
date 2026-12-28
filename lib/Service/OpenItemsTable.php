@@ -81,4 +81,39 @@ final class OpenItemsTable {
 	 * @var DateTimeImmutable
 	 */
 	public DateTimeImmutable $now;
+
+	/**
+	 * Read open APTransaction objects.
+	 *
+	 * @return self
+	 *
+	 * @spec openspec/changes/open-creditors-from-supplier-invoices/specs/financial-dashboard-graphs/spec.md
+	 */
+	public function forApTransactions(): self {
+		$table = $this;
+		$table->stateField   = 'state';
+		$table->openStates   = ['received', 'issued', 'partially-paid', 'overdue'];
+		$table->partyField   = 'vendorId';
+		$table->amountFields = ['totalAmount'];
+
+		return $table;
+	}//end forApTransactions()
+
+	/**
+	 * Read approved, unpaid SupplierInvoice objects; the schema keeps cents.
+	 *
+	 * @return self
+	 *
+	 * @spec openspec/changes/open-creditors-from-supplier-invoices/specs/financial-dashboard-graphs/spec.md
+	 */
+	public function forSupplierInvoices(): self {
+		$table = $this;
+		$table->stateField    = 'statusCode';
+		$table->openStates    = ['approved'];
+		$table->partyField    = 'supplierId';
+		$table->amountFields  = ['totalInclVat'];
+		$table->amountDivisor = 100.0;
+
+		return $table;
+	}//end forSupplierInvoices()
 }//end class

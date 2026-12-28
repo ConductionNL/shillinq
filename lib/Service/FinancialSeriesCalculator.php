@@ -66,13 +66,6 @@ class FinancialSeriesCalculator {
 	public const OPEN_AP_STATES = ['received', 'issued', 'partially-paid', 'overdue'];
 
 	/**
-	 * Supplier invoice states that count as an open creditor: approved and not yet paid.
-	 *
-	 * @var array<int,string>
-	 */
-	public const OPEN_SUPPLIER_INVOICE_STATES = ['approved'];
-
-	/**
 	 * Maximum number of month buckets a from/to range may expand to.
 	 *
 	 * @var int
@@ -521,46 +514,19 @@ class FinancialSeriesCalculator {
 	 * @param array<int,array<string,mixed>> $transactions APTransaction objects.
 	 * @param array<int,array<string,mixed>> $vendors Payee objects (name lookup).
 	 * @param DateTimeImmutable $now Reference date for the overdue flag.
+	 * @param OpenItemsTable|null $table What to read, for SupplierInvoice objects instead (default: APTransaction).
 	 *
 	 * @return array<int,array<string,mixed>> The open AP rows.
 	 *
 	 * @spec openspec/specs/financial-dashboard-graphs/spec.md
 	 */
-	public function openApRows(array $transactions, array $vendors, DateTimeImmutable $now): array {
-		$table = new OpenItemsTable();
-		$table->stateField   = 'state';
-		$table->openStates   = self::OPEN_AP_STATES;
-		$table->partyField   = 'vendorId';
-		$table->amountFields = ['totalAmount'];
+	public function openApRows(array $transactions, array $vendors, DateTimeImmutable $now, ?OpenItemsTable $table = null): array {
+		$table ??= (new OpenItemsTable())->forApTransactions();
 		$table->names        = $this->partyNames(parties: $vendors, fields: ['vendorNumber', 'name', 'tradingName']);
 		$table->now          = $now;
 
 		return $this->openRows(table: $table, records: $transactions);
 	}//end openApRows()
-
-	/**
-	 * Open creditors from SupplierInvoice objects: approved and not yet paid, with the amount including VAT in euros.
-	 *
-	 * @param array<int,array<string,mixed>> $invoices SupplierInvoice objects.
-	 * @param array<int,array<string,mixed>> $vendors Payee objects (name lookup).
-	 * @param DateTimeImmutable $now Reference date for the overdue flag.
-	 *
-	 * @return array<int,array<string,mixed>> The open creditor rows, by due date.
-	 *
-	 * @spec openspec/changes/open-creditors-from-supplier-invoices/specs/financial-dashboard-graphs/spec.md
-	 */
-	public function openSupplierInvoiceRows(array $invoices, array $vendors, DateTimeImmutable $now): array {
-		$table = new OpenItemsTable();
-		$table->stateField    = 'statusCode';
-		$table->openStates    = self::OPEN_SUPPLIER_INVOICE_STATES;
-		$table->partyField    = 'supplierId';
-		$table->amountFields  = ['totalInclVat'];
-		$table->amountDivisor = 100.0;
-		$table->names         = $this->partyNames(parties: $vendors, fields: ['vendorNumber', 'name', 'tradingName']);
-		$table->now           = $now;
-
-		return $this->openRows(table: $table, records: $invoices);
-	}//end openSupplierInvoiceRows()
 
 	/**
 	 * Party id => name: the id field (else the object id), the first name
@@ -665,7 +631,7 @@ class FinancialSeriesCalculator {
 		$openAr = $this->openArRows(invoices: ($data['arInvoices'] ?? []), customers: [], now: $now);
 		$openAp = array_merge(
 			$this->openApRows(transactions: ($data['apTransactions'] ?? []), vendors: [], now: $now),
-			$this->openSupplierInvoiceRows(invoices: ($data['supplierInvoices'] ?? []), vendors: [], now: $now)
+			$this->openApRows(transactions: ($data['supplierInvoices'] ?? []), vendors: [], now: $now, table: (new OpenItemsTable())->forSupplierInvoices())
 		);
 		$billable = $this->billableSeries(entries: ($data['hourEntries'] ?? []), months: [$now->format('Y-m')]);
 
