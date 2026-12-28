@@ -111,7 +111,7 @@ class PurchaseOrderAcknowledgementService implements PurchaseOrderAcknowledgerIn
 			return self::FORBIDDEN;
 		}
 
-		if (PurchaseOrderAcknowledgementRule::refusal(order: $order) !== null) {
+		if ((new PurchaseOrderAcknowledgementRule())->refusal(order: $order) !== null) {
 			return self::NOT_ACKNOWLEDGEABLE;
 		}
 

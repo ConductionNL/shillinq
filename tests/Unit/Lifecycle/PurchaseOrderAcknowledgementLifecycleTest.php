@@ -36,18 +36,18 @@ use PHPUnit\Framework\TestCase;
 final class PurchaseOrderAcknowledgementLifecycleTest extends TestCase {
 
 	public function testTheRuleAllowsAnIssuedOrderOnce(): void {
-		$this->assertNull(PurchaseOrderAcknowledgementRule::refusal(order: ['statusCode' => 'sent']));
-		$this->assertNull(PurchaseOrderAcknowledgementRule::refusal(order: ['statusCode' => 'sent', 'acknowledgedAt' => ' ']));
+		$this->assertNull((new PurchaseOrderAcknowledgementRule())->refusal(order: ['statusCode' => 'sent']));
+		$this->assertNull((new PurchaseOrderAcknowledgementRule())->refusal(order: ['statusCode' => 'sent', 'acknowledgedAt' => ' ']));
 	}//end testTheRuleAllowsAnIssuedOrderOnce()
 
 	public function testTheRuleRefusesAnAcknowledgedOrderAndOneThatIsNotIssued(): void {
 		$this->assertSame(
 			PurchaseOrderAcknowledgementRule::REFUSAL_ALREADY,
-			PurchaseOrderAcknowledgementRule::refusal(order: ['statusCode' => 'sent', 'acknowledgedAt' => '2026-12-01T10:00:00+00:00'])
+			(new PurchaseOrderAcknowledgementRule())->refusal(order: ['statusCode' => 'sent', 'acknowledgedAt' => '2026-12-01T10:00:00+00:00'])
 		);
 		$this->assertSame(
 			PurchaseOrderAcknowledgementRule::REFUSAL_NOT_ISSUED,
-			PurchaseOrderAcknowledgementRule::refusal(order: ['statusCode' => 'approved'])
+			(new PurchaseOrderAcknowledgementRule())->refusal(order: ['statusCode' => 'approved'])
 		);
 	}//end testTheRuleRefusesAnAcknowledgedOrderAndOneThatIsNotIssued()
 

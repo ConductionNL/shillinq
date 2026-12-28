@@ -44,7 +44,7 @@ final class PurchaseOrderAcknowledgementRule {
 	 *
 	 * @spec openspec/changes/portal-supplier-po-acknowledgement/specs/portal-supplier-po-acknowledgement/spec.md
 	 */
-	public static function refusal(array $order): ?string {
+	public function refusal(array $order): ?string {
 		if ((string)($order['statusCode'] ?? '') !== 'sent') {
 			return self::REFUSAL_NOT_ISSUED;
 		}

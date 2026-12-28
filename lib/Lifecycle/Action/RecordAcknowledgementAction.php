@@ -62,7 +62,7 @@ class RecordAcknowledgementAction implements LifecycleActionInterface {
 	public function execute(LifecycleActionContext $context): array {
 		$objectData = $context->objectData;
 
-		$refusal = PurchaseOrderAcknowledgementRule::refusal(order: $objectData);
+		$refusal = (new PurchaseOrderAcknowledgementRule())->refusal(order: $objectData);
 		if ($refusal !== null) {
 			throw new RuntimeException($refusal);
 		}
