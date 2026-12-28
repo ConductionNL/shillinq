@@ -293,6 +293,8 @@ class IntegralCostPriceCalculator {
 	 *                                   unitLabel, appliedRate, omzetEur, status).
 	 *
 	 * @return array<string,mixed> IKP record matching the schema.
+	 *
+	 * @spec openspec/specs/bookkeeping-market-government-separation/spec.md#req-wmo-002
 	 */
 	public function compose(array $input): array {
 		$costs = $this->composeCosts(input: $input);
