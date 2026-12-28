@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/archive/2026-06-14-bookkeeping-trial-balance/tasks.md#task-4-2
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-trial-balance/tasks.md
  * KNOWINGLY DANGLING until shillinq#500 — see TrialBalanceService.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>

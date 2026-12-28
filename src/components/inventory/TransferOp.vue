@@ -8,7 +8,7 @@
   mutations are dispatched in a single pendingOp so the server applies them
   atomically.
 
-  @spec openspec/changes/archive/2026-06-14-inventory-mobile-scanner/tasks.md#T3.2
+  @spec openspec/changes/archive/2026-06-14-inventory-mobile-scanner/tasks.md
 -->
 <template>
 	<InventoryOperationForm

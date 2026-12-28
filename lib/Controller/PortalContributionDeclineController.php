@@ -49,7 +49,7 @@ use Throwable;
  * contribution.
  *
  * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-013)
- * @spec openspec/specs/platform-properties/spec.md#REQ-PLAT-001
+ * @spec openspec/specs/platform-properties/spec.md
  */
 class PortalContributionDeclineController extends Controller {
 	/**

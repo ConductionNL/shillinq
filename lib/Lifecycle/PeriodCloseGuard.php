@@ -165,7 +165,7 @@ class PeriodCloseGuard {
 	 *
 	 * @return bool True when the period's trial balance verifies.
 	 *
-	 * @spec openspec/changes/archive/2026-07-13-missing-lifecycle-guards/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-07-13-missing-lifecycle-guards/tasks.md
 	 */
 	public function trialBalanceVerifies(array|string $period): bool {
 		try {

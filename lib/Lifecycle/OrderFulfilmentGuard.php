@@ -30,7 +30,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/archive/2026-06-14-bookkeeping-tenderned-integratie/tasks.md#task-8
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-tenderned-integratie/tasks.md
  */
 
 declare(strict_types=1);
@@ -45,7 +45,7 @@ use Psr\Log\LoggerInterface;
  *
  * Fail-closed: any unexpected exception denies the completion (CWE-863).
  *
- * @spec openspec/changes/archive/2026-06-14-bookkeeping-tenderned-integratie/tasks.md#task-8
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-tenderned-integratie/tasks.md
  */
 class OrderFulfilmentGuard implements OrderFulfilmentGuardInterface {
 	/**
@@ -72,7 +72,7 @@ class OrderFulfilmentGuard implements OrderFulfilmentGuardInterface {
 	 *
 	 * @return bool True when the delivery may be marked completed.
 	 *
-	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-tenderned-integratie/tasks.md#task-8
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-tenderned-integratie/tasks.md
 	 */
 	public function canVoltooien(array $assignment): bool {
 		try {

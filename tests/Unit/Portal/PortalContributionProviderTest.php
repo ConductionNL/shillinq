@@ -42,7 +42,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/archive/2026-07-22-portal-contribution/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-07-22-portal-contribution/tasks.md
  * @spec openspec/specs/portal-payment-initiation/spec.md (REQ-SPPI-006)
  */
 
@@ -58,7 +58,7 @@ require_once __DIR__ . '/CatalogueFactory.php';
 /**
  * Tests for PortalContributionProvider.
  *
- * @spec openspec/changes/archive/2026-07-22-portal-contribution/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-07-22-portal-contribution/tasks.md
  */
 class PortalContributionProviderTest extends TestCase {
 	use CatalogueFactory;

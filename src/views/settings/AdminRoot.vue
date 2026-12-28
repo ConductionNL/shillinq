@@ -177,7 +177,7 @@ export default {
 		 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-25-app-administration/tasks.md#task-1
 		 * @spec openspec/changes/tax-cbcr-and-pillar2-returns/tasks.md#task-4.1
 		 * @spec openspec/specs/portal-payment-initiation/spec.md (REQ-SPPI-010)
-		 * @spec openspec/changes/archive/2026-11-29-sandbox-payments-switch/tasks.md#task-1
+		 * @spec openspec/changes/archive/2026-11-29-sandbox-payments-switch/tasks.md
 		 */
 		configurationFields() {
 			return [
@@ -262,7 +262,7 @@ export default {
 		 * The switch that hands out sandbox checkouts on test instances.
 		 *
 		 * @return {object}
-		 * @spec openspec/changes/archive/2026-11-29-sandbox-payments-switch/tasks.md#task-1
+		 * @spec openspec/changes/archive/2026-11-29-sandbox-payments-switch/tasks.md
 		 */
 		sandboxPaymentsField() {
 			return {

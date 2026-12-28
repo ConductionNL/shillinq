@@ -28,7 +28,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/archive/2026-07-13-missing-lifecycle-guards/tasks.md#task-2
+ * @spec openspec/changes/archive/2026-07-13-missing-lifecycle-guards/tasks.md
  */
 
 declare(strict_types=1);
@@ -47,7 +47,7 @@ use Psr\Log\LoggerInterface;
  *
  * Fail-closed: any lookup exception denies `receive`.
  *
- * @spec openspec/changes/archive/2026-07-13-missing-lifecycle-guards/tasks.md#task-2
+ * @spec openspec/changes/archive/2026-07-13-missing-lifecycle-guards/tasks.md
  */
 class APGuard {
 	/**
@@ -75,7 +75,7 @@ class APGuard {
 	 * @return bool True when no other APTransaction for the same vendor+administration
 	 *              already carries this invoice number.
 	 *
-	 * @spec openspec/changes/archive/2026-07-13-missing-lifecycle-guards/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-07-13-missing-lifecycle-guards/tasks.md
 	 */
 	public function isInvoiceNumberUnique(array $transaction): bool {
 		$invoiceNumber = trim((string)($transaction['invoiceNumber'] ?? ''));
@@ -168,7 +168,7 @@ class APGuard {
 	 *
 	 * @return bool True when the write-off may proceed.
 	 *
-	 * @spec openspec/changes/archive/2026-07-13-missing-lifecycle-guards/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-07-13-missing-lifecycle-guards/tasks.md
 	 */
 	public function requireWriteOffReason(array $transaction): bool {
 		return trim((string)($transaction['writeOffReason'] ?? '')) !== '';

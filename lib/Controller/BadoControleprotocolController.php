@@ -153,7 +153,7 @@ class BadoControleprotocolController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-bado-controleprotocol/tasks.md#task-16
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-bado-controleprotocol/tasks.md
 	 */
 	#[NoAdminRequired]
 	public function exportAccountantsdossier(): JSONResponse {

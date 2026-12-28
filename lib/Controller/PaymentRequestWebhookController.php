@@ -60,7 +60,7 @@ use Psr\Log\LoggerInterface;
  * Signature-verified shared payment webhook endpoint (REQ-APL-004).
  *
  * @spec openspec/specs/ar-invoice-payment-links/spec.md (REQ-APL-004)
- * @spec openspec/specs/platform-properties/spec.md#REQ-PLAT-001
+ * @spec openspec/specs/platform-properties/spec.md
  */
 class PaymentRequestWebhookController extends PaymentWebhookReceiver {
 	/**

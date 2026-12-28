@@ -31,7 +31,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/archive/2026-07-13-missing-lifecycle-guards/tasks.md#task-2
+ * @spec openspec/changes/archive/2026-07-13-missing-lifecycle-guards/tasks.md
  */
 
 declare(strict_types=1);
@@ -51,7 +51,7 @@ use OCA\Shillinq\Support\Cents;
  *
  * Fail-closed: any lookup exception denies the close.
  *
- * @spec openspec/changes/archive/2026-07-13-missing-lifecycle-guards/tasks.md#task-2
+ * @spec openspec/changes/archive/2026-07-13-missing-lifecycle-guards/tasks.md
  */
 class SubsidieRepaymentGuard {
 	/**
@@ -76,7 +76,7 @@ class SubsidieRepaymentGuard {
 	 *
 	 * @return bool True when the outstanding repayment balance is zero.
 	 *
-	 * @spec openspec/changes/archive/2026-07-13-missing-lifecycle-guards/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-07-13-missing-lifecycle-guards/tasks.md
 	 */
 	public function requireZeroRepaymentBalance(array $subsidy): bool {
 		// No persisted identity to look up installments against.

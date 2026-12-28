@@ -18,7 +18,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/hours-to-humaniq/specs/hours-to-humaniq/spec.md#requirement-req-h2h-003--statutory-hour-counts-are-proven-before-cutover
+ * @spec openspec/changes/hours-to-humaniq/specs/hours-to-humaniq/spec.md
  */
 
 declare(strict_types=1);
@@ -46,7 +46,7 @@ use Symfony\Component\Console\Output\OutputInterface;
  * humaniq did not answer for an administration, so nothing about that one
  * is proven.
  *
- * @spec openspec/changes/hours-to-humaniq/specs/hours-to-humaniq/spec.md#requirement-req-h2h-003--statutory-hour-counts-are-proven-before-cutover
+ * @spec openspec/changes/hours-to-humaniq/specs/hours-to-humaniq/spec.md
  */
 class HoursPeriodCompareCommand extends HoursCutoverCompareCommand {
 
@@ -100,7 +100,7 @@ class HoursPeriodCompareCommand extends HoursCutoverCompareCommand {
 	 *
 	 * @return int 0 when every side is equal, 1 when one differs, 2 when humaniq did not answer.
 	 *
-	 * @spec openspec/changes/hours-to-humaniq/specs/hours-to-humaniq/spec.md#requirement-req-h2h-003--statutory-hour-counts-are-proven-before-cutover
+	 * @spec openspec/changes/hours-to-humaniq/specs/hours-to-humaniq/spec.md
 	 */
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$from = $this->day(value: $input->getOption('from'));
@@ -123,7 +123,7 @@ class HoursPeriodCompareCommand extends HoursCutoverCompareCommand {
 	 *
 	 * @return list<array{0: string, 1: string, 2: bool}>
 	 *
-	 * @spec openspec/changes/hours-to-humaniq/specs/hours-to-humaniq/spec.md#requirement-req-h2h-003--statutory-hour-counts-are-proven-before-cutover
+	 * @spec openspec/changes/hours-to-humaniq/specs/hours-to-humaniq/spec.md
 	 */
 	protected function lines(array $registered, array $entries, string $from, string $until): array {
 		$lines = [];
@@ -151,7 +151,7 @@ class HoursPeriodCompareCommand extends HoursCutoverCompareCommand {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/hours-to-humaniq/specs/hours-to-humaniq/spec.md#requirement-req-h2h-003--statutory-hour-counts-are-proven-before-cutover
+	 * @spec openspec/changes/hours-to-humaniq/specs/hours-to-humaniq/spec.md
 	 */
 	private function day(mixed $value): ?string {
 		if (is_string($value) === false || preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $value, $parts) !== 1) {

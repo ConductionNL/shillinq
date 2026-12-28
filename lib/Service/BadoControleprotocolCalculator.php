@@ -437,7 +437,7 @@ class BadoControleprotocolCalculator {
 	 *
 	 * @return bool True when both four-eye fields and both axes are populated.
 	 *
-	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-bado-controleprotocol/tasks.md#task-18
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-bado-controleprotocol/tasks.md
 	 */
 	public function isFourEyeComplete(array $finding): bool {
 		$hasController = (trim((string)($finding['controllerResponse'] ?? '')) !== '');

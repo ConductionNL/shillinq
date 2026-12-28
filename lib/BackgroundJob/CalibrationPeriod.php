@@ -17,7 +17,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/archive/2026-06-14-zzp-cashflow-13wk/tasks.md#task-22
+ * @spec openspec/changes/archive/2026-06-14-zzp-cashflow-13wk/tasks.md
  */
 
 declare(strict_types=1);
@@ -27,7 +27,7 @@ namespace OCA\Shillinq\BackgroundJob;
 /**
  * Last month as calibration period, and the moment of the run.
  *
- * @spec openspec/changes/archive/2026-06-14-zzp-cashflow-13wk/tasks.md#task-22
+ * @spec openspec/changes/archive/2026-06-14-zzp-cashflow-13wk/tasks.md
  */
 final class CalibrationPeriod {
 	/**
@@ -66,7 +66,7 @@ final class CalibrationPeriod {
 	 *
 	 * @return array<string,mixed>|null
 	 *
-	 * @spec openspec/changes/archive/2026-06-14-zzp-cashflow-13wk/tasks.md#task-22
+	 * @spec openspec/changes/archive/2026-06-14-zzp-cashflow-13wk/tasks.md
 	 */
 	public function report(mixed $horizonId, mixed $administrationId): ?array {
 		if ($horizonId === null || $administrationId === null) {

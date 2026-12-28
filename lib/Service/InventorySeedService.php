@@ -74,7 +74,7 @@ class InventorySeedService {
 	 *
 	 * @return array<string, mixed> Result with success flag, seeded count, skipped count, message.
 	 *
-	 * @spec openspec/changes/archive/2026-06-14-inventory-barcode-sku/tasks.md#task-15
+	 * @spec openspec/changes/archive/2026-06-14-inventory-barcode-sku/tasks.md
 	 */
 	public function seedInventoryBarcodes(): array {
 		if ($this->settings->isOpenRegisterAvailable() === false) {
@@ -121,7 +121,7 @@ class InventorySeedService {
 	 *
 	 * @return array<string, mixed> Result with success flag, seeded count, skipped count, message.
 	 *
-	 * @spec openspec/changes/archive/2026-06-14-inventory-lot-batch-expiry/tasks.md#task-14
+	 * @spec openspec/changes/archive/2026-06-14-inventory-lot-batch-expiry/tasks.md
 	 */
 	public function seedInventoryLots(): array {
 		if ($this->settings->isOpenRegisterAvailable() === false) {
@@ -155,7 +155,7 @@ class InventorySeedService {
 	 *
 	 * @return array<string, mixed> Result with success flag, seeded count, skipped count, message.
 	 *
-	 * @spec openspec/changes/archive/2026-06-14-inventory-lot-batch-expiry/tasks.md#task-14
+	 * @spec openspec/changes/archive/2026-06-14-inventory-lot-batch-expiry/tasks.md
 	 */
 	private function importLots(mixed $lots, string $administrationId): array {
 		// Deduplication key (administrationId, lotNumber): idempotent re-runs per REQ-LOT-002.

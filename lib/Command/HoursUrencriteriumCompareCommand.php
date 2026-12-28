@@ -18,7 +18,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/hours-to-humaniq/specs/hours-to-humaniq/spec.md#requirement-req-h2h-003--statutory-hour-counts-are-proven-before-cutover
+ * @spec openspec/changes/hours-to-humaniq/specs/hours-to-humaniq/spec.md
  */
 
 declare(strict_types=1);
@@ -44,7 +44,7 @@ use Symfony\Component\Console\Output\OutputInterface;
  * differs or UrenRegistratie could not be read; 2 means humaniq did not
  * answer for an administration, so nothing about that one is proven.
  *
- * @spec openspec/changes/hours-to-humaniq/specs/hours-to-humaniq/spec.md#requirement-req-h2h-003--statutory-hour-counts-are-proven-before-cutover
+ * @spec openspec/changes/hours-to-humaniq/specs/hours-to-humaniq/spec.md
  */
 class HoursUrencriteriumCompareCommand extends HoursCutoverCompareCommand {
 
@@ -104,7 +104,7 @@ class HoursUrencriteriumCompareCommand extends HoursCutoverCompareCommand {
 	 *
 	 * @return int 0 when every count is equal, 1 when one differs, 2 when humaniq did not answer.
 	 *
-	 * @spec openspec/changes/hours-to-humaniq/specs/hours-to-humaniq/spec.md#requirement-req-h2h-003--statutory-hour-counts-are-proven-before-cutover
+	 * @spec openspec/changes/hours-to-humaniq/specs/hours-to-humaniq/spec.md
 	 */
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$year = filter_var($input->getOption('year'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1900, 'max_range' => 9999]]);
@@ -126,7 +126,7 @@ class HoursUrencriteriumCompareCommand extends HoursCutoverCompareCommand {
 	 *
 	 * @return list<array{0: string, 1: string, 2: bool}>
 	 *
-	 * @spec openspec/changes/hours-to-humaniq/specs/hours-to-humaniq/spec.md#requirement-req-h2h-003--statutory-hour-counts-are-proven-before-cutover
+	 * @spec openspec/changes/hours-to-humaniq/specs/hours-to-humaniq/spec.md
 	 */
 	protected function lines(array $registered, array $entries, string $from, string $until): array {
 		$lines = [];

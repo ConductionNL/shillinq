@@ -43,7 +43,7 @@ use Psr\Log\LoggerInterface;
  * every case. The register slug comes from {@see HrmqCostRateAdapter}, the one
  * place that knows where humaniq lives.
  *
- * @spec openspec/changes/hours-to-humaniq/specs/hours-to-humaniq/spec.md#requirement-req-h2h-001--hours-on-a-domain-object-live-in-humaniq
+ * @spec openspec/changes/hours-to-humaniq/specs/hours-to-humaniq/spec.md
  */
 class HumaniqHoursReader {
 
@@ -84,7 +84,7 @@ class HumaniqHoursReader {
 	 *     domainObjectRef: string, administrationId: string, description: string}>|null
 	 *     The entries, [] when humaniq holds none, null when humaniq does not answer.
 	 *
-	 * @spec openspec/changes/hours-to-humaniq/specs/hours-to-humaniq/spec.md#requirement-req-h2h-002--an-hours-surface-never-reports-zero-for-a-missing-app
+	 * @spec openspec/changes/hours-to-humaniq/specs/hours-to-humaniq/spec.md
 	 */
 	public function entriesInPeriod(string $administrationId, string $from, string $until): ?array {
 		// An unscoped read would hand one administration's hours to another.

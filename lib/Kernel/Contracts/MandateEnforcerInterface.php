@@ -48,7 +48,7 @@ interface MandateEnforcerInterface {
 	 *
 	 * @return bool True when a valid mandaat covers the commitment amount and soort.
 	 *
-	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-verplichtingenadministratie/tasks.md#task-1.3
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-verplichtingenadministratie/tasks.md
 	 */
 	public function hasSufficientMandate(string $commitmentNumber, ?array $object = null): bool;
 
@@ -68,7 +68,7 @@ interface MandateEnforcerInterface {
 	 *
 	 * @return array<string,mixed>|null The applicable mandaat record, or null.
 	 *
-	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-verplichtingenadministratie/tasks.md#task-1.3
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-verplichtingenadministratie/tasks.md
 	 */
 	public function resolveApplicableMandate(array $commitment): ?array;
 }//end interface

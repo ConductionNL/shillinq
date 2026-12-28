@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/archive/2026-06-14-zzp-cashflow-13wk/tasks.md#task-31
+ * @spec openspec/changes/archive/2026-06-14-zzp-cashflow-13wk/tasks.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2

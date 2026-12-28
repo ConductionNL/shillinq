@@ -19,7 +19,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/hours-to-humaniq/specs/hours-to-humaniq/spec.md#requirement-req-h2h-003--statutory-hour-counts-are-proven-before-cutover
+ * @spec openspec/changes/hours-to-humaniq/specs/hours-to-humaniq/spec.md
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use OCA\Shillinq\Guard\UrencriteriumGuard;
  * number of hours, is marked `excluded`: it does not qualify, and it is not
  * counted as zero hours either.
  *
- * @spec openspec/changes/hours-to-humaniq/specs/hours-to-humaniq/spec.md#requirement-req-h2h-003--statutory-hour-counts-are-proven-before-cutover
+ * @spec openspec/changes/hours-to-humaniq/specs/hours-to-humaniq/spec.md
  */
 class UrencriteriumCutoverComparison {
 
@@ -82,7 +82,7 @@ class UrencriteriumCutoverComparison {
 	 *
 	 * @return list<array{personId: string, registered: float, humaniq: float, equal: bool}>
 	 *
-	 * @spec openspec/changes/hours-to-humaniq/specs/hours-to-humaniq/spec.md#requirement-req-h2h-003--statutory-hour-counts-are-proven-before-cutover
+	 * @spec openspec/changes/hours-to-humaniq/specs/hours-to-humaniq/spec.md
 	 */
 	public function perPerson(array $registered, array $humaniq, int $year): array {
 		$records = $this->asGuardRecords(entries: $humaniq);
@@ -112,7 +112,7 @@ class UrencriteriumCutoverComparison {
 	 *
 	 * @return list<array{personId: string, workDate: string, hours: float, category: string}>
 	 *
-	 * @spec openspec/changes/hours-to-humaniq/specs/hours-to-humaniq/spec.md#requirement-req-h2h-003--statutory-hour-counts-are-proven-before-cutover
+	 * @spec openspec/changes/hours-to-humaniq/specs/hours-to-humaniq/spec.md
 	 */
 	public function asGuardRecords(array $entries): array {
 		$records = [];
@@ -142,7 +142,7 @@ class UrencriteriumCutoverComparison {
 	 *
 	 * @return list<string>
 	 *
-	 * @spec openspec/changes/hours-to-humaniq/specs/hours-to-humaniq/spec.md#requirement-req-h2h-003--statutory-hour-counts-are-proven-before-cutover
+	 * @spec openspec/changes/hours-to-humaniq/specs/hours-to-humaniq/spec.md
 	 */
 	private function peopleOf(array $records): array {
 		$people = [];

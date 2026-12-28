@@ -17,7 +17,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/archive/2026-06-14-zzp-cashflow-13wk/tasks.md#task-21
+ * @spec openspec/changes/archive/2026-06-14-zzp-cashflow-13wk/tasks.md
  */
 
 declare(strict_types=1);
@@ -28,7 +28,7 @@ namespace OCA\Shillinq\BackgroundJob;
  * The object service and register of one run over the active cashflow
  * horizons, and how many horizons the run acted on.
  *
- * @spec openspec/changes/archive/2026-06-14-zzp-cashflow-13wk/tasks.md#task-21
+ * @spec openspec/changes/archive/2026-06-14-zzp-cashflow-13wk/tasks.md
  */
 final class CashflowHorizonRun {
 	/**
@@ -57,7 +57,7 @@ final class CashflowHorizonRun {
 	 *
 	 * @return object
 	 *
-	 * @spec openspec/changes/archive/2026-06-14-zzp-cashflow-13wk/tasks.md#task-21
+	 * @spec openspec/changes/archive/2026-06-14-zzp-cashflow-13wk/tasks.md
 	 */
 	public function scoped(string $schema): object {
 		return $this->objectService
@@ -71,7 +71,7 @@ final class CashflowHorizonRun {
 	 *
 	 * @return iterable<mixed>
 	 *
-	 * @spec openspec/changes/archive/2026-06-14-zzp-cashflow-13wk/tasks.md#task-21
+	 * @spec openspec/changes/archive/2026-06-14-zzp-cashflow-13wk/tasks.md
 	 */
 	public function activeHorizons(): iterable {
 		return $this->scoped(schema: 'CashflowForecastHorizon')
@@ -91,7 +91,7 @@ final class CashflowHorizonRun {
 	 *
 	 * @return mixed The value, null when absent.
 	 *
-	 * @spec openspec/changes/archive/2026-06-14-zzp-cashflow-13wk/tasks.md#task-21
+	 * @spec openspec/changes/archive/2026-06-14-zzp-cashflow-13wk/tasks.md
 	 */
 	public function field(mixed $entity, string $field): mixed {
 		if (is_array($entity) === true) {

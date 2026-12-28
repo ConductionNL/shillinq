@@ -40,7 +40,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/archive/2026-06-14-inventory-mobile-scanner/tasks.md#T1.2
+ * @spec openspec/changes/archive/2026-06-14-inventory-mobile-scanner/tasks.md
  */
 
 declare(strict_types=1);
@@ -58,7 +58,7 @@ use Psr\Log\LoggerInterface;
  *
  * Fail-closed: any unexpected exception denies the save (CWE-863).
  *
- * @spec openspec/changes/archive/2026-06-14-inventory-mobile-scanner/tasks.md#T1.2
+ * @spec openspec/changes/archive/2026-06-14-inventory-mobile-scanner/tasks.md
  */
 class InventoryScanGuard {
 
@@ -96,7 +96,7 @@ class InventoryScanGuard {
 	 *
 	 * @return bool True when the operation may be saved.
 	 *
-	 * @spec openspec/changes/archive/2026-06-14-inventory-mobile-scanner/tasks.md#T1.2
+	 * @spec openspec/changes/archive/2026-06-14-inventory-mobile-scanner/tasks.md
 	 */
 	public function validateOperation(array $operation): bool {
 		try {
