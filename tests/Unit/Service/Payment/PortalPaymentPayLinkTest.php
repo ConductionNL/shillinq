@@ -189,6 +189,7 @@ final class PayLinkObjectServiceStub {
 #[UsesClass(\OCA\Shillinq\Kernel\Model\PortalPaymentSessionResult::class)]
 #[UsesClass(\OCA\Shillinq\Portal\PortalSubjectResolver::class)]
 #[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
+#[UsesClass(\OCA\Shillinq\Service\Payment\PaymentRecords::class)]
 final class PortalPaymentPayLinkTest extends TestCase {
 
 	private const INVOICE_ID = 'inv-2026-0412';
