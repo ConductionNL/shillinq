@@ -189,7 +189,7 @@ identically (no behavioural regression).
 - WHEN a PO is transmitted after the port generalisation
 - THEN it MUST resolve the participant and submit the UBL Order exactly as before,
   with no change to its persisted `peppolMessageId` behaviour
-@e2e exclude covered in part by tests/Unit/Service/Peppol/LogPeppolTransmissionAdapterTest.php::testSubmitOrderStillWorks (phpunit: submitOrder still returns a urn:uuid: id after the port generalisation, and ::testSubmitOrderLogsOnlyTheLength logs only the document length). Not asserted: the purchase-order flow resolving the participant and persisting peppolMessageId
+@e2e exclude covered in part by tests/Unit/Service/Peppol/LogPeppolTransmissionAdapterTest.php::testSubmitOrderStillWorks (phpunit: submitOrder still returns a urn:uuid: id after the port generalisation, and tests/Unit/Service/Peppol/LogPeppolTransmissionAdapterBehaviourTest.php::testSubmitOrderLogsOnlyTheLength logs only the document length). Not asserted: the purchase-order flow resolving the participant and persisting peppolMessageId
 
 ### Requirement: REQ-EINV-005 — Sending SHALL emit and consume the canonical Peppol transport events
 
