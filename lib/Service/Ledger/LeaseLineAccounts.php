@@ -79,9 +79,11 @@ class LeaseLineAccounts {
 	/**
 	 * The account number a lease journal line posts to.
 	 *
+	 * A reassessment writes a generic `rou-asset` line; it posts to the lease's own
+	 * right-of-use account, named by the line's `rouSubtype` (default `rou-other`).
+	 *
 	 * @param array<string, mixed> $line             The journal line, with `leaseAccountSubtype` (or `subtype`).
 	 * @param string               $administrationId The administration that posts; '' for the configured or default account.
-	 * @param string               $rouSubtype       The lease's own right-of-use subtype, used for a generic `rou-asset` line.
 	 *
 	 * @return string
 	 *
@@ -90,18 +92,15 @@ class LeaseLineAccounts {
 	 *
 	 * @spec openspec/specs/bookkeeping-ifrs-rj-dual-gaap/spec.md
 	 */
-	public function accountForLine(array $line, string $administrationId, string $rouSubtype = 'rou-other'): string {
-		$subtype = trim((string) ($line['leaseAccountSubtype'] ?? ($line['subtype'] ?? '')));
-
-		return $this->accountForSubtype(subtype: $subtype, administrationId: $administrationId, rouSubtype: $rouSubtype);
+	public function accountForLine(array $line, string $administrationId): string {
+		return $this->accountForSubtype(subtype: self::roleOf(line: $line), administrationId: $administrationId);
 	}//end accountForLine()
 
 	/**
-	 * The account number of a lease subtype.
+	 * The account number of a lease subtype that is itself a role.
 	 *
-	 * @param string $subtype          The lease account subtype.
+	 * @param string $subtype          The lease account subtype; not the generic `rou-asset`, which accountForLine() resolves.
 	 * @param string $administrationId The administration that posts; '' for the configured or default account.
-	 * @param string $rouSubtype       The lease's own right-of-use subtype, used for `rou-asset`.
 	 *
 	 * @return string
 	 *
@@ -110,20 +109,34 @@ class LeaseLineAccounts {
 	 *
 	 * @spec openspec/specs/bookkeeping-ifrs-rj-dual-gaap/spec.md
 	 */
-	public function accountForSubtype(string $subtype, string $administrationId, string $rouSubtype = 'rou-other'): string {
-		$role = $subtype;
-		if ($subtype === self::GENERIC_ROU_SUBTYPE) {
-			if (str_starts_with($rouSubtype, 'rou-') === false) {
-				throw new InvalidArgumentException(sprintf('"%s" is not a right-of-use subtype.', $rouSubtype));
-			}
-
-			$role = $rouSubtype;
-		}
-
-		if (in_array($role, self::SUBTYPE_ROLES, true) === false) {
+	public function accountForSubtype(string $subtype, string $administrationId): string {
+		if (in_array($subtype, self::SUBTYPE_ROLES, true) === false) {
 			throw new InvalidArgumentException(sprintf('"%s" is not a lease account subtype.', $subtype));
 		}
 
-		return $this->roleAccounts->accountFor(role: $role, administrationId: $administrationId);
+		return $this->roleAccounts->accountFor(role: $subtype, administrationId: $administrationId);
 	}//end accountForSubtype()
+
+	/**
+	 * The role of a lease journal line: its subtype, or for a generic RoU line the lease's own RoU subtype.
+	 *
+	 * @param array<string, mixed> $line The journal line.
+	 *
+	 * @return string
+	 *
+	 * @throws InvalidArgumentException When a generic RoU line names no right-of-use subtype.
+	 */
+	private static function roleOf(array $line): string {
+		$subtype = trim((string) ($line['leaseAccountSubtype'] ?? ($line['subtype'] ?? '')));
+		if ($subtype !== self::GENERIC_ROU_SUBTYPE) {
+			return $subtype;
+		}
+
+		$rouSubtype = trim((string) ($line['rouSubtype'] ?? 'rou-other'));
+		if (str_starts_with($rouSubtype, 'rou-') === false) {
+			throw new InvalidArgumentException(sprintf('"%s" is not a right-of-use subtype.', $rouSubtype));
+		}
+
+		return $rouSubtype;
+	}//end roleOf()
 }//end class

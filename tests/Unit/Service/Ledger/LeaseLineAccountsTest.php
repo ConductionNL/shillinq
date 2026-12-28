@@ -174,7 +174,7 @@ final class LeaseLineAccountsTest extends TestCase {
 		$resolver = $this->resolver(['mkb-1' => self::seeded(seed: 'rgs-3.5-mkb')]);
 		$line     = ['side' => 'debit', 'amount' => '80.00', 'leaseAccountSubtype' => LeaseLineAccounts::GENERIC_ROU_SUBTYPE];
 
-		self::assertSame('1571', $resolver->accountForLine(line: $line, administrationId: 'mkb-1', rouSubtype: 'rou-real-estate'));
+		self::assertSame('1571', $resolver->accountForLine(line: $line + ['rouSubtype' => 'rou-real-estate'], administrationId: 'mkb-1'));
 		self::assertSame('1573', $resolver->accountForLine(line: $line, administrationId: 'mkb-1'));
 	}//end testAGenericRouLinePostsToTheLeasesOwnRouAccount()
 
@@ -215,12 +215,23 @@ final class LeaseLineAccountsTest extends TestCase {
 	}//end testAnUnknownSubtypeIsRefused()
 
 	/**
+	 * The generic RoU subtype is no role of its own: only a line, which names the lease's RoU subtype, resolves it.
+	 *
+	 * @return void
+	 */
+	public function testTheGenericRouSubtypeIsNoRoleOnItsOwn(): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->resolver([])->accountForSubtype(subtype: LeaseLineAccounts::GENERIC_ROU_SUBTYPE, administrationId: '');
+	}//end testTheGenericRouSubtypeIsNoRoleOnItsOwn()
+
+	/**
 	 * A generic RoU line with a lease subtype that is no right-of-use subtype is refused.
 	 *
 	 * @return void
 	 */
 	public function testAGenericRouLineNeedsARouSubtype(): void {
 		$this->expectException(InvalidArgumentException::class);
-		$this->resolver([])->accountForSubtype(subtype: 'rou-asset', administrationId: '', rouSubtype: 'lease-liability-current');
+		$line = ['leaseAccountSubtype' => LeaseLineAccounts::GENERIC_ROU_SUBTYPE, 'rouSubtype' => 'lease-liability-current'];
+		$this->resolver([])->accountForLine(line: $line, administrationId: '');
 	}//end testAGenericRouLineNeedsARouSubtype()
 }//end class
