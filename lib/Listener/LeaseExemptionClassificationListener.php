@@ -86,17 +86,10 @@ class LeaseExemptionClassificationListener implements IEventListener {
 	 * @spec openspec/specs/bookkeeping-lease-exemptions/spec.md
 	 */
 	public function handle(Event $event): void {
-		if (($event instanceof ObjectCreatingEvent) === false) {
+		$lease = $this->leaseOf(event: $event);
+		if ($lease === null) {
 			return;
 		}
-
-		$entity = $event->getObject();
-		if (is_object($entity) === false || $this->schemaResolver->matchesSchema(entity: $entity, expectedSlug: self::SCHEMA_SLUG) === false) {
-			return;
-		}
-
-		// The object's own data, then what an earlier listener changed.
-		$lease = array_merge((array) ($entity->getObject() ?? []), (array) $event->getModifiedData());
 
 		$policies = $this->policies(administrationId: trim((string) ($lease['administrationId'] ?? '')));
 		if ($policies === null) {
@@ -111,6 +104,23 @@ class LeaseExemptionClassificationListener implements IEventListener {
 	}//end handle()
 
 	/**
+	 * The lease a creating event carries, or null when the event is not about a LeaseContract.
+	 *
+	 * @param Event $event The dispatched event.
+	 *
+	 * @return array<string,mixed>|null
+	 */
+	private function leaseOf(Event $event): ?array {
+		$entity = ($event instanceof ObjectCreatingEvent) ? $event->getObject() : null;
+		if (is_object($entity) === false || $this->schemaResolver->matchesSchema(entity: $entity, expectedSlug: self::SCHEMA_SLUG) === false) {
+			return null;
+		}
+
+		// The object's own data, then what an earlier listener changed.
+		return array_merge((array) ($entity->getObject() ?? []), (array) $event->getModifiedData());
+	}//end leaseOf()
+
+	/**
 	 * The administration's exemption policies, or null when they cannot be read.
 	 *
 	 * @param string $administrationId The lease's administration.
@@ -123,12 +133,7 @@ class LeaseExemptionClassificationListener implements IEventListener {
 		}
 
 		try {
-			$rows = ObjectRows::all(
-				rows: $this->objectService
-					->setRegister(RegisterSlug::fromConfig(config: $this->appConfig))
-					->setSchema('LeasePortfolioExemption')
-					->findAll(['filters' => ['administrationId' => $administrationId]])
-			);
+			return array_values(array_filter($this->rows(administrationId: $administrationId), 'is_array'));
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Shillinq: could not read the lease exemption policies; the lease keeps its own classification',
@@ -136,7 +141,21 @@ class LeaseExemptionClassificationListener implements IEventListener {
 			);
 			return null;
 		}
-
-		return array_values(array_filter($rows, 'is_array'));
 	}//end policies()
+
+	/**
+	 * The administration's stored exemption policies.
+	 *
+	 * @param string $administrationId The lease's administration.
+	 *
+	 * @return array<int,mixed>
+	 */
+	private function rows(string $administrationId): array {
+		$found = $this->objectService
+			->setRegister(RegisterSlug::fromConfig(config: $this->appConfig))
+			->setSchema('LeasePortfolioExemption')
+			->findAll(['filters' => ['administrationId' => $administrationId]]);
+
+		return ObjectRows::all(rows: $found);
+	}//end rows()
 }//end class

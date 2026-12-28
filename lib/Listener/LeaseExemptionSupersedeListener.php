@@ -97,23 +97,58 @@ class LeaseExemptionSupersedeListener implements IEventListener {
 	 * @spec openspec/specs/bookkeeping-lease-exemptions/spec.md#req-le-005-policy-changes-and-overrides-are-auditable
 	 */
 	public function handle(Event $event): void {
-		if (($event instanceof ObjectCreatedEvent) === false) {
-			return;
+		$policy = $this->newPolicy(event: $event);
+		if ($policy !== null) {
+			$this->dispatch(policy: $policy);
 		}
+	}//end handle()
 
-		$entity = $event->getObject();
-		if (is_object($entity) === false || $this->schemaResolver->matchesSchema(entity: $entity, expectedSlug: self::SCHEMA_SLUG) === false) {
-			return;
+	/**
+	 * The policy a created event carries, with its id, or null when the event is not about a usable policy.
+	 *
+	 * @param Event $event The dispatched event.
+	 *
+	 * @return array<string,mixed>|null
+	 */
+	private function newPolicy(Event $event): ?array {
+		$entity = $this->createdEntity(event: $event);
+		if ($entity === null) {
+			return null;
 		}
 
 		$policy = (array) ($entity->getObject() ?? []);
-		$newId  = (string) ($entity->getUuid() ?? '');
-		if ($newId === '' || trim((string) ($policy['administrationId'] ?? '')) === '') {
-			return;
+		$id     = (string) ($entity->getUuid() ?? '');
+
+		return $this->hasBoth(id: $id, policy: $policy) ? (['id' => $id] + $policy) : null;
+	}//end newPolicy()
+
+	/**
+	 * The entity of a created event, when it is a lease exemption policy.
+	 *
+	 * @param Event $event The dispatched event.
+	 *
+	 * @return object|null
+	 */
+	private function createdEntity(Event $event): ?object {
+		$entity = ($event instanceof ObjectCreatedEvent) ? $event->getObject() : null;
+		if (is_object($entity) === false) {
+			return null;
 		}
 
-		$this->dispatch(policy: ['id' => $newId] + $policy);
-	}//end handle()
+		return $this->schemaResolver->matchesSchema(entity: $entity, expectedSlug: self::SCHEMA_SLUG) ? $entity : null;
+	}//end createdEntity()
+
+	/**
+	 * Whether a policy has an id and names its administration.
+	 *
+	 * @param string              $id     The policy's uuid.
+	 * @param array<string,mixed> $policy The policy.
+	 *
+	 * @return bool
+	 */
+	private function hasBoth(string $id, array $policy): bool {
+		return $id !== '' && trim((string) ($policy['administrationId'] ?? '')) !== '';
+	}//end hasBoth()
 
 	/**
 	 * Run the stamp that was deferred out of the policy's own write.
@@ -162,10 +197,11 @@ class LeaseExemptionSupersedeListener implements IEventListener {
 	 * @return ListenerDeferralService|null
 	 */
 	private function resolveDeferral(): ?ListenerDeferralService {
+		$deferral = null;
 		try {
 			$deferral = $this->container->get(ListenerDeferralService::class);
 		} catch (Throwable $e) {
-			return null;
+			$this->logger->debug('Shillinq: no deferral service, the supersede link runs inline', ['exception' => $e->getMessage()]);
 		}
 
 		return ($deferral instanceof ListenerDeferralService) ? $deferral : null;
@@ -197,21 +233,36 @@ class LeaseExemptionSupersedeListener implements IEventListener {
 	 * @return void
 	 */
 	private function stamp(array $policy): void {
-		$scoped   = $this->objectService
-			->setRegister(RegisterSlug::fromConfig(config: $this->appConfig))
-			->setSchema(self::SCHEMA_SLUG);
-		$policies = array_values(
-			array_filter(
-				ObjectRows::all(rows: $scoped->findAll(['filters' => ['administrationId' => $policy['administrationId']]])),
-				'is_array'
-			)
-		);
-
-		$earlier = $this->classifier->supersededPolicy(policies: $policies, newPolicy: $policy);
+		$policies = $this->policiesOf(administrationId: (string) $policy['administrationId']);
+		$earlier  = $this->classifier->supersededPolicy(policies: $policies, newPolicy: $policy);
 		if ($earlier === null || trim((string) ($earlier['supersededBy'] ?? '')) !== '') {
 			return;
 		}
 
-		$scoped->saveObject(array_merge($earlier, ['supersededBy' => $policy['id']]));
+		$this->scoped()->saveObject(array_merge($earlier, ['supersededBy' => $policy['id']]));
 	}//end stamp()
+
+	/**
+	 * The administration's stored exemption policies.
+	 *
+	 * @param string $administrationId The administration.
+	 *
+	 * @return list<array<string,mixed>>
+	 */
+	private function policiesOf(string $administrationId): array {
+		$rows = $this->scoped()->findAll(['filters' => ['administrationId' => $administrationId]]);
+
+		return array_values(array_filter(ObjectRows::all(rows: $rows), 'is_array'));
+	}//end policiesOf()
+
+	/**
+	 * The object service scoped to the exemption policy schema.
+	 *
+	 * @return ObjectServiceInterface
+	 */
+	private function scoped(): ObjectServiceInterface {
+		return $this->objectService
+			->setRegister(RegisterSlug::fromConfig(config: $this->appConfig))
+			->setSchema(self::SCHEMA_SLUG);
+	}//end scoped()
 }//end class

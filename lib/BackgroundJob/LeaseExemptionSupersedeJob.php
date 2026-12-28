@@ -62,13 +62,7 @@ class LeaseExemptionSupersedeJob extends ActorForwardedJob {
 		LoggerInterface $logger,
 		private readonly ContainerInterface $container,
 	) {
-		parent::__construct(
-			time: $time,
-			userSession: $userSession,
-			userManager: $userManager,
-			organisation: $organisation,
-			logger: $logger
-		);
+		parent::__construct($time, $userSession, $userManager, $organisation, $logger);
 	}//end __construct()
 
 	/**
@@ -79,6 +73,18 @@ class LeaseExemptionSupersedeJob extends ActorForwardedJob {
 	 * @return void
 	 */
 	protected function runDeferred(DeferredListenerContext $context): void {
+		$listener = $this->listener();
+		foreach ($context->getEntries() as $entry) {
+			$listener?->runDeferredStamp(entry: $entry);
+		}
+	}//end runDeferred()
+
+	/**
+	 * The listener that holds the stamp, or null when the container cannot build it.
+	 *
+	 * @return LeaseExemptionSupersedeListener|null
+	 */
+	private function listener(): ?LeaseExemptionSupersedeListener {
 		try {
 			$listener = $this->container->get(LeaseExemptionSupersedeListener::class);
 		} catch (Throwable $e) {
@@ -86,15 +92,9 @@ class LeaseExemptionSupersedeJob extends ActorForwardedJob {
 				'LeaseExemptionSupersedeJob: listener could not be resolved, dropping batch',
 				['exception' => $e->getMessage()]
 			);
-			return;
+			return null;
 		}
 
-		if (($listener instanceof LeaseExemptionSupersedeListener) === false) {
-			return;
-		}
-
-		foreach ($context->getEntries() as $entry) {
-			$listener->runDeferredStamp(entry: $entry);
-		}
-	}//end runDeferred()
+		return ($listener instanceof LeaseExemptionSupersedeListener) ? $listener : null;
+	}//end listener()
 }//end class
