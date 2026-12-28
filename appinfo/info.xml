@@ -301,6 +301,11 @@ Vrij en open source onder de EUPL-1.2-licentie.
                  marked sent under the undeclared lifecycleState field gets
                  statusCode sent where it is still approved. Idempotent. -->
             <step>OCA\Shillinq\Repair\AlignPurchaseOrderStatusCode</step>
+            <!-- expense-capture-core REQ-EC-004: a per-diem's country became a strict
+                 ISO 3166-1 list. A stored lower-case code is written in upper case; a
+                 value that is no code in any case is left and named in the output.
+                 Idempotent. -->
+            <step>OCA\Shillinq\Repair\NormalisePerDiemCountry</step>
             <step>OCA\Shillinq\Repair\BackfillLinkedObjects</step>
             <!-- reporting-segment-results (REQ-RSR-002, design Migration Plan).
                  Stamps accountClass and countsInResult on the lines of
