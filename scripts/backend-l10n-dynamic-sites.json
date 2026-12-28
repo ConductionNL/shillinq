@@ -118,7 +118,7 @@
 			"source": "tree",
 			"from": "the class constant LABELS"
 		},
-		"lib/Portal/PortalManifestWords.php::translate::$value": {
+		"lib/Portal/PortalManifestWords.php::translateText::$value": {
 			"source": "tree",
 			"from": "the label and group literals of PortalContributionProvider's manifests"
 		},
