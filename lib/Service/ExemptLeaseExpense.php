@@ -106,14 +106,7 @@ class ExemptLeaseExpense {
 			throw new InvalidArgumentException(message: 'A '.$classification.' lease is not exempt and posts no straight-line expense.');
 		}
 
-		$numbers = [];
-		foreach ($accounts as $account) {
-			$number = trim((string) ($account['accountNumber'] ?? ''));
-			if ($number !== '' && ($account['leaseAccountSubtype'] ?? null) === $subtype) {
-				$numbers[] = $number;
-			}
-		}
-
+		$numbers = $this->numbersOf(accounts: $accounts, subtype: $subtype);
 		if ($numbers === []) {
 			throw new ExemptLeaseAccountMissingException(subtype: $subtype);
 		}
@@ -122,12 +115,26 @@ class ExemptLeaseExpense {
 	}//end expenseAccount()
 
 	/**
+	 * The numbers of the accounts that carry a lease account subtype.
+	 *
+	 * @param list<array<string,mixed>> $accounts The administration's accounts.
+	 * @param string                    $subtype  The subtype.
+	 *
+	 * @return list<string>
+	 */
+	private function numbersOf(array $accounts, string $subtype): array {
+		$numbers = array_map(
+			static fn (array $account): string => (($account['leaseAccountSubtype'] ?? null) === $subtype) ? trim((string) ($account['accountNumber'] ?? '')) : '',
+			$accounts
+		);
+
+		return array_values(array_filter($numbers, static fn (string $number): bool => $number !== ''));
+	}//end numbersOf()
+
+	/**
 	 * The journal lines of one exempt-lease payment: debit the expense account, credit the bank.
 	 *
-	 * @param array<string,mixed>       $lease       The exempt LeaseContract.
-	 * @param list<array<string,mixed>> $accounts    The administration's accounts.
-	 * @param string                    $bankAccount The bank account number that pays.
-	 * @param float                     $amount      The payment.
+	 * @param ExemptLeasePosting $posting The lease, accounts, bank account and the payment amount.
 	 *
 	 * @return list<array{side:string,accountNumber:string,amount:float,narrative:string}>
 	 *
@@ -135,15 +142,15 @@ class ExemptLeaseExpense {
 	 *
 	 * @spec openspec/specs/bookkeeping-lease-exemptions/spec.md#req-le-006-exempt-lease-gl-postings-shall-use-dedicated-account-subtypes
 	 */
-	public function paymentLines(array $lease, array $accounts, string $bankAccount, float $amount): array {
-		$classification = (string) ($lease['classification'] ?? '');
-		$expenseAccount = $this->expenseAccount(classification: $classification, accounts: $accounts);
-		$amount         = $this->calculator->fromCents(cents: $this->calculator->toCents(amount: $amount));
-		$narrative      = 'IFRS 16 '.$classification.' lease expense '.(string) ($lease['leaseNumber'] ?? '');
+	public function paymentLines(ExemptLeasePosting $posting): array {
+		$classification = (string) ($posting->lease['classification'] ?? '');
+		$expenseAccount = $this->expenseAccount(classification: $classification, accounts: $posting->accounts);
+		$amount         = $this->calculator->fromCents(cents: $this->calculator->toCents(amount: $posting->amount));
+		$narrative      = 'IFRS 16 '.$classification.' lease expense '.(string) ($posting->lease['leaseNumber'] ?? '');
 
 		return [
 			['side' => 'debit', 'accountNumber' => $expenseAccount, 'amount' => $amount, 'narrative' => $narrative],
-			['side' => 'credit', 'accountNumber' => $bankAccount, 'amount' => $amount, 'narrative' => $narrative],
+			['side' => 'credit', 'accountNumber' => $posting->bankAccount, 'amount' => $amount, 'narrative' => $narrative],
 		];
 	}//end paymentLines()
 	/**
@@ -152,10 +159,7 @@ class ExemptLeaseExpense {
 	 * Its journal number is derived from the administration, the lease and the month, so a
 	 * second run for the same month can find the entry it already booked.
 	 *
-	 * @param array<string,mixed>       $lease       The exempt LeaseContract.
-	 * @param list<array<string,mixed>> $accounts    The administration's accounts.
-	 * @param string                    $bankAccount The bank account number that pays.
-	 * @param string                    $month       The month, as Y-m.
+	 * @param ExemptLeasePosting $posting The lease, accounts, bank account and the month.
 	 *
 	 * @return array<string,mixed>
 	 *
@@ -163,34 +167,55 @@ class ExemptLeaseExpense {
 	 *
 	 * @spec openspec/specs/bookkeeping-lease-exemptions/spec.md#req-le-006-exempt-lease-gl-postings-shall-use-dedicated-account-subtypes
 	 */
-	public function monthJournal(array $lease, array $accounts, string $bankAccount, string $month): array {
-		$lines = $this->paymentLines(
-			lease: $lease,
-			accounts: $accounts,
-			bankAccount: $bankAccount,
-			amount: $this->monthlyExpense(lease: $lease)
-		);
-		$text  = $lines[0]['narrative'].' ('.$month.')';
-		$admin = (string) ($lease['administrationId'] ?? '');
-		$lease = (string) ($lease['id'] ?? ($lease['leaseNumber'] ?? ''));
+	public function monthJournal(ExemptLeasePosting $posting): array {
+		$lease = $posting->lease;
+		$lines = $this->paymentLines(posting: $posting->withAmount(amount: $this->monthlyExpense(lease: $lease)));
+		$text  = $lines[0]['narrative'].' ('.$posting->month.')';
 
 		return [
-			'journalNumber'    => 'LSE-'.substr(hash('sha256', $admin.'|'.$lease.'|'.$month), 0, 10),
-			'entryDate'        => $month.'-01',
+			'journalNumber'    => $this->journalNumber(lease: $lease, month: $posting->month),
+			'entryDate'        => $posting->month.'-01',
 			'description'      => $text,
-			'lines'            => array_map(
-				static fn (array $line): array => [
-					'accountNumber' => $line['accountNumber'],
-					'side'          => $line['side'],
-					'amount'        => $line['amount'],
-					'description'   => $text,
-				],
-				$lines
-			),
+			'lines'            => $this->journalLines(lines: $lines, text: $text),
 			'journalType'      => 'manual',
 			'approvalState'    => 'not-required',
-			'administrationId' => $admin,
+			'administrationId' => (string) ($lease['administrationId'] ?? ''),
 			'state'            => 'draft',
 		];
 	}//end monthJournal()
+
+	/**
+	 * The journal number derived from the administration, the lease and the month.
+	 *
+	 * @param array<string,mixed> $lease The exempt LeaseContract.
+	 * @param string              $month The month, as Y-m.
+	 *
+	 * @return string
+	 */
+	private function journalNumber(array $lease, string $month): string {
+		$admin = (string) ($lease['administrationId'] ?? '');
+		$key   = (string) ($lease['id'] ?? ($lease['leaseNumber'] ?? ''));
+
+		return 'LSE-'.substr(hash('sha256', $admin.'|'.$key.'|'.$month), 0, 10);
+	}//end journalNumber()
+
+	/**
+	 * The payment lines as journal lines that all carry the entry's description.
+	 *
+	 * @param list<array{side:string,accountNumber:string,amount:float,narrative:string}> $lines The payment lines.
+	 * @param string                                                                     $text  The entry's description.
+	 *
+	 * @return list<array{accountNumber:string,side:string,amount:float,description:string}>
+	 */
+	private function journalLines(array $lines, string $text): array {
+		return array_map(
+			static fn (array $line): array => [
+				'accountNumber' => $line['accountNumber'],
+				'side'          => $line['side'],
+				'amount'        => $line['amount'],
+				'description'   => $text,
+			],
+			$lines
+		);
+	}//end journalLines()
 }//end class

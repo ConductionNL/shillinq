@@ -24,6 +24,7 @@ use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\ObjectTransitionRunnerInterface;
 use OCA\Shillinq\Service\ExemptLeaseExpense;
+use OCA\Shillinq\Service\ExemptLeasePosting;
 use OCA\Shillinq\Service\ExemptLeaseExpenseBooking;
 use OCA\Shillinq\Service\Ledger\ChartRoleAccounts;
 use OCA\Shillinq\Service\RegisterLocation;
@@ -39,6 +40,7 @@ use PHPUnit\Framework\TestCase;
  * Covers OCA\Shillinq\Service\ExemptLeaseExpenseBooking.
  */
 #[CoversClass(ExemptLeaseExpenseBooking::class)]
+#[UsesClass(ExemptLeasePosting::class)]
 #[UsesClass(LeaseAmortizationCalculator::class)]
 #[UsesClass(Cents::class)]
 #[UsesClass(ObjectIdentifier::class)]
@@ -168,7 +170,7 @@ final class ExemptLeaseExpenseBookingTest extends TestCase {
 	public function testSkipsAMonthAlreadyBooked(): void {
 		$expense = new ExemptLeaseExpense();
 		$account = [['accountNumber' => '4410', 'leaseAccountSubtype' => 'short-term-lease-expense']];
-		$booked  = $expense->monthJournal(lease: self::lease(), accounts: $account, bankAccount: '1020', month: '2024-02');
+		$booked  = $expense->monthJournal(posting: new ExemptLeasePosting(lease: self::lease(), accounts: $account, bankAccount: '1020', month: '2024-02'));
 		$objects = ['LeaseContract' => [self::lease()], 'Account' => $account, 'JournalEntry' => [$booked]];
 
 		$ids = $this->booking(objects: $objects)->bookMonth(administrationId: 'adm-1', month: '2024-02');

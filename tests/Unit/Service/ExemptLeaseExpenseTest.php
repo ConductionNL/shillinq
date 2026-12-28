@@ -23,6 +23,7 @@ namespace OCA\Shillinq\Tests\Unit\Service;
 use InvalidArgumentException;
 use OCA\Shillinq\Service\ExemptLeaseAccountMissingException;
 use OCA\Shillinq\Service\ExemptLeaseExpense;
+use OCA\Shillinq\Service\ExemptLeasePosting;
 use OCA\Shillinq\Service\LeaseAmortizationCalculator;
 use OCA\Shillinq\Support\Cents;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -34,6 +35,7 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(ExemptLeaseExpense::class)]
 #[CoversClass(ExemptLeaseAccountMissingException::class)]
+#[UsesClass(ExemptLeasePosting::class)]
 #[UsesClass(LeaseAmortizationCalculator::class)]
 #[UsesClass(Cents::class)]
 final class ExemptLeaseExpenseTest extends TestCase {
@@ -74,7 +76,7 @@ final class ExemptLeaseExpenseTest extends TestCase {
 	public function testShortTermPaymentPostsToTheShortTermExpenseAccount(): void {
 		$lease = ['classification' => 'short-term-exempt', 'leaseNumber' => 'VH-1'];
 
-		$lines = (new ExemptLeaseExpense())->paymentLines(lease: $lease, accounts: self::ACCOUNTS, bankAccount: '1020', amount: 500);
+		$lines = (new ExemptLeaseExpense())->paymentLines(posting: new ExemptLeasePosting(lease: $lease, accounts: self::ACCOUNTS, bankAccount: '1020', amount: 500.0));
 
 		self::assertSame(expected: ['debit', '4410', 500.0], actual: [$lines[0]['side'], $lines[0]['accountNumber'], $lines[0]['amount']]);
 		self::assertSame(expected: ['credit', '1020', 500.0], actual: [$lines[1]['side'], $lines[1]['accountNumber'], $lines[1]['amount']]);
@@ -138,9 +140,9 @@ final class ExemptLeaseExpenseTest extends TestCase {
 			'basePaymentAmount'        => 500,
 		];
 
-		$journal = $expense->monthJournal(lease: $lease, accounts: self::ACCOUNTS, bankAccount: '1020', month: '2024-02');
-		$again   = $expense->monthJournal(lease: $lease, accounts: self::ACCOUNTS, bankAccount: '1020', month: '2024-02');
-		$next    = $expense->monthJournal(lease: $lease, accounts: self::ACCOUNTS, bankAccount: '1020', month: '2024-03');
+		$journal = $expense->monthJournal(posting: new ExemptLeasePosting(lease: $lease, accounts: self::ACCOUNTS, bankAccount: '1020', month: '2024-02'));
+		$again   = $expense->monthJournal(posting: new ExemptLeasePosting(lease: $lease, accounts: self::ACCOUNTS, bankAccount: '1020', month: '2024-02'));
+		$next    = $expense->monthJournal(posting: new ExemptLeasePosting(lease: $lease, accounts: self::ACCOUNTS, bankAccount: '1020', month: '2024-03'));
 
 		self::assertSame(expected: '2024-02-01', actual: $journal['entryDate']);
 		self::assertSame(expected: 'adm-1', actual: $journal['administrationId']);
@@ -150,4 +152,18 @@ final class ExemptLeaseExpenseTest extends TestCase {
 		self::assertSame(expected: $journal['journalNumber'], actual: $again['journalNumber']);
 		self::assertNotSame(expected: $journal['journalNumber'], actual: $next['journalNumber']);
 	}//end testMonthJournalBooksTheMonthlyExpenseOnce()
+
+	/**
+	 * A posting copied with another amount keeps everything else.
+	 *
+	 * @return void
+	 */
+	public function testAPostingCopiedWithAnotherAmountKeepsTheRest(): void {
+		$posting = new ExemptLeasePosting(lease: ['leaseNumber' => 'L-1'], accounts: self::ACCOUNTS, bankAccount: '1020', month: '2024-02');
+
+		$copy = $posting->withAmount(amount: 12.5);
+
+		self::assertSame(expected: [12.5, '1020', '2024-02', ['leaseNumber' => 'L-1']], actual: [$copy->amount, $copy->bankAccount, $copy->month, $copy->lease]);
+		self::assertSame(expected: 0.0, actual: $posting->amount);
+	}//end testAPostingCopiedWithAnotherAmountKeepsTheRest()
 }//end class

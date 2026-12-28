@@ -31,7 +31,6 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\ObjectTransitionRunnerInterface;
 use OCA\Shillinq\Service\Ledger\ChartRoleAccounts;
 use OCA\Shillinq\Util\ObjectIdentifier;
-use OCA\Shillinq\Util\ObjectRows;
 
 /**
  * Books the month's expense of an administration's exempt leases.
@@ -39,6 +38,8 @@ use OCA\Shillinq\Util\ObjectRows;
  * @spec openspec/specs/bookkeeping-lease-exemptions/spec.md#req-le-006-exempt-lease-gl-postings-shall-use-dedicated-account-subtypes
  */
 class ExemptLeaseExpenseBooking {
+
+	use ScopedLeaseRows;
 
 	/**
 	 * Construct the service.
@@ -85,18 +86,28 @@ class ExemptLeaseExpenseBooking {
 
 		$ids = [];
 		foreach ($leases as $lease) {
-			$journal = $this->expense->monthJournal(lease: $lease, accounts: $accounts, bankAccount: $bank, month: $month);
-			if (in_array($journal['journalNumber'], $booked, true) === true) {
-				continue;
+			$journal = $this->expense->monthJournal(posting: new ExemptLeasePosting(lease: $lease, accounts: $accounts, bankAccount: $bank, month: $month));
+			if (in_array($journal['journalNumber'], $booked, true) === false) {
+				$ids[] = $this->saveAndPost(journal: $journal);
 			}
-
-			$id = ObjectIdentifier::resolve(saved: $this->scoped(schema: 'JournalEntry')->saveObject($journal));
-			$this->transitions->run(objectId: $id, action: 'postDirect');
-			$ids[] = $id;
 		}
 
 		return $ids;
 	}//end bookMonth()
+
+	/**
+	 * Save a journal entry and post it.
+	 *
+	 * @param array<string,mixed> $journal The journal entry.
+	 *
+	 * @return string The saved entry's id.
+	 */
+	private function saveAndPost(array $journal): string {
+		$id = ObjectIdentifier::resolve(saved: $this->scoped(schema: 'JournalEntry')->saveObject($journal));
+		$this->transitions->run(objectId: $id, action: 'postDirect');
+
+		return $id;
+	}//end saveAndPost()
 
 	/**
 	 * Whether an active exempt lease runs in a month: commenced on or before its end, ending on or after its start.
@@ -108,37 +119,22 @@ class ExemptLeaseExpenseBooking {
 	 */
 	private function runsIn(array $lease, string $month): bool {
 		$exempt = isset(ExemptLeaseExpense::EXPENSE_SUBTYPE[(string) ($lease['classification'] ?? '')]);
-		$start  = substr((string) ($lease['commencementDate'] ?? ''), 0, 7);
-		$end    = substr((string) ($lease['endDate'] ?? ''), 0, 7);
 
-		return $exempt === true
-			&& ($lease['status'] ?? '') === 'active'
-			&& $start !== '' && $start <= $month
-			&& ($end === '' || $end >= $month);
+		return $exempt === true && ($lease['status'] ?? '') === 'active' && $this->spans(lease: $lease, month: $month) === true;
 	}//end runsIn()
 
 	/**
-	 * The administration's objects of a schema.
+	 * Whether a lease commenced on or before a month and does not end before it.
 	 *
-	 * @param string $schema           The schema.
-	 * @param string $administrationId The administration.
+	 * @param array<string,mixed> $lease The LeaseContract.
+	 * @param string              $month The month, as Y-m.
 	 *
-	 * @return list<array<string,mixed>>
+	 * @return bool
 	 */
-	private function rows(string $schema, string $administrationId): array {
-		$rows = ObjectRows::all(rows: $this->scoped(schema: $schema)->findAll(['filters' => ['administrationId' => $administrationId]]));
+	private function spans(array $lease, string $month): bool {
+		$start = substr((string) ($lease['commencementDate'] ?? ''), 0, 7);
+		$end   = substr((string) ($lease['endDate'] ?? ''), 0, 7);
 
-		return array_values(array_filter($rows, 'is_array'));
-	}//end rows()
-
-	/**
-	 * The object service scoped to the register and a schema.
-	 *
-	 * @param string $schema The schema.
-	 *
-	 * @return ObjectServiceInterface
-	 */
-	private function scoped(string $schema): ObjectServiceInterface {
-		return $this->objectService->setRegister($this->settings->getRegisterSlug())->setSchema($schema);
-	}//end scoped()
+		return $start !== '' && $start <= $month && ($end === '' || $end >= $month);
+	}//end spans()
 }//end class

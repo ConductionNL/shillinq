@@ -24,6 +24,7 @@ use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\ObjectTransitionRunnerInterface;
 use OCA\Shillinq\Service\ExemptLeaseExpense;
+use OCA\Shillinq\Service\ExemptLeasePosting;
 use OCA\Shillinq\Service\ExemptLeaseReclassification;
 use OCA\Shillinq\Service\ExemptLeaseReclassificationBooking;
 use OCA\Shillinq\Service\LeaseAmortizationCalculator;
@@ -41,6 +42,7 @@ use PHPUnit\Framework\TestCase;
  * Covers OCA\Shillinq\Service\ExemptLeaseReclassificationBooking.
  */
 #[CoversClass(ExemptLeaseReclassificationBooking::class)]
+#[UsesClass(ExemptLeasePosting::class)]
 #[UsesClass(ExemptLeaseExpense::class)]
 #[UsesClass(ExemptLeaseReclassification::class)]
 #[UsesClass(LeaseAmortizationCalculator::class)]
@@ -166,7 +168,7 @@ final class ExemptLeaseReclassificationBookingTest extends TestCase {
 	 * @return array<string,mixed>
 	 */
 	private static function booked(string $month): array {
-		$entry = (new ExemptLeaseExpense())->monthJournal(lease: self::lease(), accounts: self::accounts(), bankAccount: '1020', month: $month);
+		$entry = (new ExemptLeaseExpense())->monthJournal(posting: new ExemptLeasePosting(lease: self::lease(), accounts: self::accounts(), bankAccount: '1020', month: $month));
 
 		return ['id' => 'stored-'.$month, 'state' => 'posted'] + $entry;
 	}//end booked()

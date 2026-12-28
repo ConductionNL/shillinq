@@ -32,7 +32,6 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\ObjectTransitionRunnerInterface;
 use OCA\Shillinq\Service\Ledger\ChartRoleAccounts;
 use OCA\Shillinq\Util\ObjectIdentifier;
-use OCA\Shillinq\Util\ObjectRows;
 
 /**
  * Reverses the exempt postings of an extended short-term lease and opens its capitalised recognition.
@@ -40,6 +39,8 @@ use OCA\Shillinq\Util\ObjectRows;
  * @spec openspec/specs/bookkeeping-lease-exemptions/spec.md#req-le-007-exempt-leases-do-not-have-fixed-asset-records-or-payment-schedules
  */
 class ExemptLeaseReclassificationBooking {
+
+	use ScopedLeaseRows;
 
 	/**
 	 * Construct the service.
@@ -111,7 +112,7 @@ class ExemptLeaseReclassificationBooking {
 
 		$booked = [];
 		foreach ($this->months(lease: $lease, until: $extensionDate) as $month) {
-			$entry = $this->expense->monthJournal(lease: $lease, accounts: $accounts, bankAccount: $bank, month: $month);
+			$entry = $this->expense->monthJournal(posting: new ExemptLeasePosting(lease: $lease, accounts: $accounts, bankAccount: $bank, month: $month));
 			if (isset($stored[$entry['journalNumber']]) === true) {
 				$booked[] = $stored[$entry['journalNumber']];
 			}
@@ -225,29 +226,4 @@ class ExemptLeaseReclassificationBooking {
 
 		return max(0, (($diff->y * 12) + $diff->m));
 	}//end monthsBetween()
-
-	/**
-	 * The administration's objects of a schema.
-	 *
-	 * @param string $schema           The schema.
-	 * @param string $administrationId The administration.
-	 *
-	 * @return list<array<string,mixed>>
-	 */
-	private function rows(string $schema, string $administrationId): array {
-		$rows = ObjectRows::all(rows: $this->scoped(schema: $schema)->findAll(['filters' => ['administrationId' => $administrationId]]));
-
-		return array_values(array_filter($rows, 'is_array'));
-	}//end rows()
-
-	/**
-	 * The object service scoped to the register and a schema.
-	 *
-	 * @param string $schema The schema.
-	 *
-	 * @return ObjectServiceInterface
-	 */
-	private function scoped(string $schema): ObjectServiceInterface {
-		return $this->objectService->setRegister($this->settings->getRegisterSlug())->setSchema($schema);
-	}//end scoped()
 }//end class

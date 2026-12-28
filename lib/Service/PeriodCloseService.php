@@ -335,21 +335,42 @@ class PeriodCloseService implements PeriodCloseServiceInterface {
 	 * @spec openspec/specs/bookkeeping-lease-exemptions/spec.md#req-le-006-exempt-lease-gl-postings-shall-use-dedicated-account-subtypes
 	 */
 	private function bookExemptLeaseExpense(array $record, string $administrationId): void {
-		$start = substr((string)($record['startDate'] ?? ''), 0, 7);
-		$end   = substr((string)($record['endDate'] ?? ''), 0, 7);
-		if ($this->exemptLeaseExpense === null || $start === '' || $end === '' || $start > $end) {
+		$months = $this->closingMonths(record: $record);
+		if ($this->exemptLeaseExpense === null || $months === []) {
 			return;
 		}
 
 		$administration = (string)($record['administrationId'] ?? $administrationId);
 		try {
-			for ($month = $start; $month <= $end; $month = date('Y-m', strtotime($month.'-01 +1 month'))) {
+			foreach ($months as $month) {
 				$this->exemptLeaseExpense->bookMonth(administrationId: $administration, month: $month);
 			}
 		} catch (ExemptLeaseAccountMissingException $e) {
 			throw new PeriodCloseException(message: 'Cannot close the period: '.$e->getMessage(), status: self::ERR_VALIDATION);
 		}
 	}//end bookExemptLeaseExpense()
+
+	/**
+	 * The months, as Y-m, from the period's start to its end; none when either date is missing or they are reversed.
+	 *
+	 * @param array<string,mixed> $record The PeriodClose record.
+	 *
+	 * @return list<string>
+	 */
+	private function closingMonths(array $record): array {
+		$start = substr((string)($record['startDate'] ?? ''), 0, 7);
+		$end   = substr((string)($record['endDate'] ?? ''), 0, 7);
+		if ($start === '' || $end === '' || $start > $end) {
+			return [];
+		}
+
+		$months = [];
+		for ($month = $start; $month <= $end; $month = date('Y-m', strtotime($month.'-01 +1 month'))) {
+			$months[] = $month;
+		}
+
+		return $months;
+	}//end closingMonths()
 
 	/**
 	 * Reopen a closed period: closed → open (REQ-PC-006, REQ-PC-008).
