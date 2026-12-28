@@ -66,28 +66,26 @@ final class ReceiptValuationLookup {
 
 		$move = $this->find(
 			schema: 'StockMove',
-			key: 'movementNumber',
-			value: (new StockMoveNumber())->forReceiptLine(grnNumber: $grnNumber, grnLineId: $grnLineId)
+			match: ['movementNumber' => (new StockMoveNumber())->forReceiptLine(grnNumber: $grnNumber, grnLineId: $grnLineId)]
 		);
 		$moveUuid = $this->idOf(row: $move);
 		if ($moveUuid === '') {
 			return '';
 		}
 
-		return $this->idOf(row: $this->find(schema: 'InventoryValuation', key: 'lastStockMoveUuid', value: $moveUuid));
+		return $this->idOf(row: $this->find(schema: 'InventoryValuation', match: ['lastStockMoveUuid' => $moveUuid]));
 	}//end valuationIdFor()
 
 	/**
-	 * One record of the administration by a property value.
+	 * One record of the administration matching the given property values.
 	 *
-	 * @param string $schema Schema slug.
-	 * @param string $key    Property name.
-	 * @param string $value  Property value.
+	 * @param string               $schema Schema slug.
+	 * @param array<string,string> $match  Property values to match.
 	 *
 	 * @return array<string,mixed>|null The record, or null.
 	 */
-	private function find(string $schema, string $key, string $value): ?array {
-		return $this->records->findOne(schema: $schema, filters: ['administrationId' => $this->administrationId, $key => $value]);
+	private function find(string $schema, array $match): ?array {
+		return $this->records->findOne(schema: $schema, filters: ['administrationId' => $this->administrationId] + $match);
 	}//end find()
 
 	/**
