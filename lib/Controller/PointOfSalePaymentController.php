@@ -70,7 +70,8 @@ class PointOfSalePaymentController extends Controller {
 		try {
 			$payment = $this->payments->takePayment(invoiceId: $id);
 		} catch (FinancialDocumentActionRefusedException $e) {
-			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: $e->getStatus());
+			// The app's own refusal, worded for the caller, with its stable slug (REQ-003).
+			return new JSONResponse(data: ['message' => $e->getMessage(), 'error' => $e->getSlug()], statusCode: $e->getStatus());
 		}
 
 		return new JSONResponse(

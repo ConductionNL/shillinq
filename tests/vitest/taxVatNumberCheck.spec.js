@@ -113,7 +113,12 @@ describe('tax-vat-number-check', () => {
 		const { checkCustomerVatNumber } =
 			await import('../../src/utils/vatNumberCheck.js')
 		axiosMock.post.mockRejectedValue({
-			response: { data: { error: 'This record has no VAT number to check.' } },
+			response: {
+				data: {
+					message: 'This record has no VAT number to check.',
+					error: 'vat-number-missing',
+				},
+			},
 		})
 
 		expect(await checkCustomerVatNumber({ item: { id: 'c-2' } })).toBeNull()

@@ -27,11 +27,11 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Service\Tax;
 
-use DomainException;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 use OCA\Shillinq\Kernel\Contracts\VatNumberCheckInterface;
+use OCA\Shillinq\Kernel\Exception\VatNumberCheckRefusedException;
 use OCA\Shillinq\Service\RegisterLocation;
 use OCA\Shillinq\Service\ViesService;
 use Psr\Log\LoggerInterface;
@@ -83,7 +83,7 @@ class VatNumberCheck implements VatNumberCheckInterface {
 	 *
 	 * @return array{status:string,vatId:string,checkedAt:string,lastValidAt:?string,name:string,address:string}
 	 *
-	 * @throws DomainException When the record carries no VAT number.
+	 * @throws VatNumberCheckRefusedException When the record carries no VAT number.
 	 *
 	 * @spec openspec/changes/tax-vat-number-check/tasks.md#task-2.1
 	 */
@@ -91,7 +91,7 @@ class VatNumberCheck implements VatNumberCheckInterface {
 		$target = self::RECORDS[$type];
 		$number = trim((string)($record[$target['field']] ?? ''));
 		if ($number === '') {
-			throw new DomainException('This record has no VAT number to check.');
+			throw new VatNumberCheckRefusedException(slug: 'vat-number-missing', message: 'This record has no VAT number to check.');
 		}
 
 		$administrationId = (string)($record['administrationId'] ?? '');

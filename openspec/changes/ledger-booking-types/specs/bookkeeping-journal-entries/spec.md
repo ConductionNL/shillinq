@@ -182,3 +182,40 @@ A captured payment, a paid payment request and a provider payout SHALL book agai
 - GIVEN a clearing account 1100 is configured
 - WHEN each of the three services books
 - THEN its lines name 1100
+
+### Requirement: Every journal entry the app posts itself books through the booking journal (REQ-LBT-011)
+
+@e2e exclude backend-only posting declaration with no UI surface, covered by PHPUnit (JournalEntrySchemaTest, PostDirectDefaultAccountsTest, ChartRoleAccountsTest, JournalPostingsTest)
+
+The JournalEntry `postDirect` declaration SHALL say `booking: journal`, as the approved `post` does, so an entry another service saves and posts (an import, an accrual, a deferral, a reserve or interest posting, a payment match, a capture, a payout, a debtor credit, a refund, a webshop invoice) SHALL book as a type 7 memorial with every line on its own ledger and side. A role account a caller resolves SHALL come from the administration's own chart: every role a shipped chart marks SHALL be carried by exactly one account of that chart, and a role the chart does not mark SHALL be refused naming the role and the administration before anything is posted.
+
+#### Scenario: A system posting books as a memorial
+- GIVEN a service that saves a JournalEntry and runs its `postDirect` transition
+- WHEN the declaration says `booking: journal`
+- THEN the entry books as a type 7 memorial, each line on its own ledger and side
+
+#### Scenario: No caller is refused by the switch
+- GIVEN an administration seeded from a shipped chart
+- WHEN a caller of `postDirect` resolves a role account the chart marks
+- THEN exactly one account of that chart carries the number, so the journal refuses none of its entries
+
+#### Scenario: A caller that names an unknown account is found before the switch
+- GIVEN an administration whose chart marks roles but not the role a caller needs
+- WHEN the caller resolves that role
+- THEN it is refused naming the role and the administration, before the posting, and `occ shillinq:ledger:journal-switch-check` lists any draft line whose account number no account carries
+
+### Requirement: The import mapping screen names the target ledger when a number is shared (REQ-LBT-012)
+
+@e2e exclude the screen's pick needs two ledgers that share an account number, which no shipped chart has, so a browser run cannot reach it; the pick, its storage on the mapping and the refusal are covered by Vitest (importMappingTargetLedger.spec.js) and PHPUnit (AccountLedgersTest)
+
+The import wizard's mapping step SHALL offer a ledger to pick on a mapping whose target account number two or more ledgers of the administration carry, and SHALL store the pick as the mapping's `targetLedgerId`. A mapping line whose `ledgerId` names a ledger that carries another account number, or no ledger, SHALL be refused naming the identity.
+
+#### Scenario: The mapping screen sets the target ledger
+- GIVEN a mapping whose target account number two ledgers carry
+- WHEN the bookkeeper picks one of them
+- THEN the mapping stores its `targetLedgerId`
+
+#### Scenario: A ledger that does not carry the number is refused
+- GIVEN a line whose `ledgerId` names a ledger with another account number, or no ledger
+- WHEN the opening entry posts
+- THEN the post is refused naming the identity

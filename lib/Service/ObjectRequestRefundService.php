@@ -31,7 +31,6 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Service;
 
-use InvalidArgumentException;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
@@ -41,6 +40,7 @@ use OCA\Shillinq\Util\ObjectIdentifier;
 use OCP\IAppConfig;
 use RuntimeException;
 use Throwable;
+use OCA\Shillinq\Kernel\Exception\RefundRefusedException;
 use OCA\Shillinq\Kernel\Exception\RefundStepForbiddenException;
 
 /**
@@ -85,7 +85,7 @@ class ObjectRequestRefundService implements ObjectRequestRefundServiceInterface 
 	 * @return array<string, mixed> The request, its refund now `approved`.
 	 *
 	 * @throws RefundStepForbiddenException When the user is outside the request's administration.
-	 * @throws InvalidArgumentException When there is no requested refund, or an account is missing.
+	 * @throws RefundRefusedException When there is no requested refund, or an account is missing.
 	 * @throws RuntimeException When OpenRegister answers a save without an id.
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-receivables-object-request-refund-and-credit/specs/object-payment-requests/spec.md (REQ-ORC-002)
@@ -101,7 +101,7 @@ class ObjectRequestRefundService implements ObjectRequestRefundServiceInterface 
 		}
 
 		if ($revenue === '') {
-			throw new InvalidArgumentException(
+			throw new RefundRefusedException(slug: 'refund-revenue-account-missing', message:
 				sprintf(
 					'No revenue account is mapped for request type "%s", so the income cannot be reversed.',
 					(string)($request['requestType'] ?? '')
@@ -138,7 +138,7 @@ class ObjectRequestRefundService implements ObjectRequestRefundServiceInterface 
 	 * @return array<string, mixed> The request, now `refunded`.
 	 *
 	 * @throws RefundStepForbiddenException When the user is outside the request's administration, or approved the refund.
-	 * @throws InvalidArgumentException When there is no approved refund, or a value is missing.
+	 * @throws RefundRefusedException When there is no approved refund, or a value is missing.
 	 * @throws RuntimeException When OpenRegister answers a save without an id.
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-receivables-object-request-refund-and-credit/specs/object-payment-requests/spec.md (REQ-ORC-002)
@@ -147,7 +147,7 @@ class ObjectRequestRefundService implements ObjectRequestRefundServiceInterface 
 		$bankReference = trim($bankReference);
 		$bankAccount = trim($bankAccount);
 		if ($bankReference === '' || $bankAccount === '') {
-			throw new InvalidArgumentException('A paid refund needs the bank reference and the bank account it was paid from.');
+			self::deny(slug: 'refund-bank-details-missing', message: 'A paid refund needs the bank reference and the bank account it was paid from.');
 		}
 
 		$request = $this->find(id: $paymentRequestId);
@@ -204,23 +204,23 @@ class ObjectRequestRefundService implements ObjectRequestRefundServiceInterface 
 	 *
 	 * @return int The position in `refunds`.
 	 *
-	 * @throws InvalidArgumentException When the request does not wait for that step.
+	 * @throws RefundRefusedException When the request does not wait for that step.
 	 */
 	private function refundIn(array $request, string $state): int {
 		$refunds = $request['refunds'] ?? [];
 		if (($request['state'] ?? '') !== 'refund_requested' || is_array($refunds) === false || $refunds === []) {
-			throw new InvalidArgumentException('This payment request is not waiting for a refund.');
+			throw new RefundRefusedException(slug: 'refund-not-requested', message: 'This payment request is not waiting for a refund.');
 		}
 
 		$index = (count($refunds) - 1);
 		if (($refunds[$index]['state'] ?? '') !== $state) {
-			throw new InvalidArgumentException(
+			throw new RefundRefusedException(slug: 'refund-wrong-state', message:
 				sprintf('The refund is %s, so it cannot take this step; it must be %s first.', (string)($refunds[$index]['state'] ?? 'unknown'), $state)
 			);
 		}
 
 		if ((float)($refunds[$index]['amount'] ?? 0) <= 0.0) {
-			throw new InvalidArgumentException('The refund carries no amount above zero, so there is nothing to book.');
+			throw new RefundRefusedException(slug: 'refund-amount-missing', message: 'The refund carries no amount above zero, so there is nothing to book.');
 		}
 
 		return $index;
@@ -231,12 +231,15 @@ class ObjectRequestRefundService implements ObjectRequestRefundServiceInterface 
 	 *
 	 * @return string The account number.
 	 *
-	 * @throws InvalidArgumentException When it is not set.
+	 * @throws RefundRefusedException When it is not set.
 	 */
 	private function refundAccount(): string {
 		$account = trim($this->appConfig->getValueString('shillinq', self::CONFIG_KEY, ''));
 		if ($account === '') {
-			throw new InvalidArgumentException('No refunds payable account is set; add it to ' . self::CONFIG_KEY . ' and try again.');
+			throw new RefundRefusedException(
+				slug: 'refund-payable-account-missing',
+				message: 'No refunds payable account is set; add it to ' . self::CONFIG_KEY . ' and try again.'
+			);
 		}
 
 		return $account;
@@ -302,7 +305,7 @@ class ObjectRequestRefundService implements ObjectRequestRefundServiceInterface 
 	 *
 	 * @return array<string, mixed> The request with its id.
 	 *
-	 * @throws InvalidArgumentException When no request has that id.
+	 * @throws RefundRefusedException When no request has that id.
 	 */
 	private function find(string $id): array {
 		$record = null;
@@ -320,7 +323,7 @@ class ObjectRequestRefundService implements ObjectRequestRefundServiceInterface 
 		}
 
 		if ($record === null || (string)($record['id'] ?? '') === '') {
-			throw new InvalidArgumentException('No payment request with that id exists.');
+			throw new RefundRefusedException(slug: 'refund-request-not-found', message: 'No payment request with that id exists.');
 		}
 
 		return $record;
@@ -364,4 +367,19 @@ class ObjectRequestRefundService implements ObjectRequestRefundServiceInterface 
 
 		return $register;
 	}//end registerSlug()
+
+	/**
+	 * Refuse with a fixed slug and a sentence written for the caller.
+	 *
+	 * @param string $slug    The refusal's fixed slug.
+	 * @param string $message The sentence for the caller.
+	 *
+	 * @return never
+	 *
+	 * @throws RefundRefusedException Always.
+	 */
+	private static function deny(string $slug, string $message): never {
+		throw new RefundRefusedException(slug: $slug, message: $message);
+	}//end deny()
+
 }//end class

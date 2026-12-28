@@ -411,7 +411,10 @@ final class ThreeWayMatchExceptionControllerTest extends TestCase {
 		$response = $this->controller->accept();
 
 		self::assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
-		self::assertSame(['error' => 'The person who entered the invoice cannot accept its exception.'], $response->getData());
+		self::assertSame(
+			['message' => 'The person who entered the invoice cannot accept its exception.', 'error' => 'match-action-forbidden'],
+			$response->getData()
+		);
 
 	}//end testAcceptByAnUnauthorisedApproverReturns403()
 
@@ -499,12 +502,12 @@ final class ThreeWayMatchExceptionControllerTest extends TestCase {
 		$this->withParams(['administrationId' => 'adm-1', 'matchId' => 'match-3', 'disputeReason' => 'short']);
 		$this->administrationContext->method('canAccess')->willReturn(true);
 		$this->exceptions->method('fileDispute')
-			->willThrowException(new \RuntimeException('ThreeWayMatch not found'));
+			->willThrowException(new \OCA\Shillinq\Kernel\Exception\MatchResolutionRefusedException(slug: 'match-not-found', message: 'ThreeWayMatch not found'));
 
 		$response = $this->controller->dispute();
 
 		self::assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
-		self::assertSame(['error' => 'ThreeWayMatch not found'], $response->getData());
+		self::assertSame(['message' => 'ThreeWayMatch not found', 'error' => 'match-not-found'], $response->getData());
 
 	}//end testDisputeUnknownMatchReturns404()
 
@@ -517,13 +520,32 @@ final class ThreeWayMatchExceptionControllerTest extends TestCase {
 		$this->withParams(['administrationId' => 'adm-1', 'matchId' => 'match-3', 'disputeReason' => 'short']);
 		$this->administrationContext->method('canAccess')->willReturn(true);
 		$this->exceptions->method('fileDispute')
-			->willThrowException(new \RuntimeException('ThreeWayMatch is not in an exception state'));
+			->willThrowException(new \OCA\Shillinq\Kernel\Exception\MatchResolutionRefusedException(slug: 'match-not-in-exception', message: 'ThreeWayMatch is not in an exception state'));
 
 		$response = $this->controller->dispute();
 
 		self::assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
+		self::assertSame('match-not-in-exception', $response->getData()['error']);
 
 	}//end testDisputeServiceRefusalReturns400()
+
+	/**
+	 * A RuntimeException that is not the service's refusal is a logged 500 without its text.
+	 *
+	 * @return void
+	 */
+	public function testDisputeForeignRuntimeExceptionReturns500WithoutItsText(): void {
+		$this->withParams(['administrationId' => 'adm-1', 'matchId' => 'match-3', 'disputeReason' => 'short']);
+		$this->administrationContext->method('canAccess')->willReturn(true);
+		$this->exceptions->method('fileDispute')
+			->willThrowException(new \RuntimeException('Failed to persist ThreeWayMatch: deadlock on oc_openregister_objects'));
+
+		$response = $this->controller->dispute();
+
+		self::assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $response->getStatus());
+		self::assertStringNotContainsString('deadlock', (string) json_encode($response->getData()));
+
+	}//end testDisputeForeignRuntimeExceptionReturns500WithoutItsText()
 
 	/**
 	 * An anonymous dispute is refused with 401 and never reaches the service.

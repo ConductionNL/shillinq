@@ -27,9 +27,9 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Controller;
 
 use DateTimeImmutable;
-use InvalidArgumentException;
 use OCA\Shillinq\AppInfo\Application;
 use OCA\Shillinq\Kernel\Contracts\ReportScheduleServiceInterface;
+use OCA\Shillinq\Kernel\Exception\ReportScheduleRefusedException;
 use OCA\Shillinq\Service\AdministrationContextService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -152,8 +152,9 @@ class ReportScheduleController extends Controller {
 			return new JSONResponse($write($userId, $input), $status);
 		} catch (OutOfBoundsException) {
 			return new JSONResponse(['error' => 'Not found'], Http::STATUS_NOT_FOUND);
-		} catch (InvalidArgumentException $e) {
-			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_UNPROCESSABLE_ENTITY);
+		} catch (ReportScheduleRefusedException $refusal) {
+			// Only the service's own refusals, worded for the caller, reach the response (REQ-003).
+			return new JSONResponse(['message' => $refusal->getMessage(), 'error' => $refusal->slug], Http::STATUS_UNPROCESSABLE_ENTITY);
 		} catch (Throwable $e) {
 			$this->logger->error('ReportScheduleController: write failed', ['exception' => $e->getMessage()]);
 			return new JSONResponse(['error' => 'The schedule could not be saved'], Http::STATUS_INTERNAL_SERVER_ERROR);

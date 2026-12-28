@@ -24,9 +24,9 @@ namespace OCA\Shillinq\Reporting;
 
 use DateTimeImmutable;
 use DateTimeZone;
-use InvalidArgumentException;
 use JsonSerializable;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\Shillinq\Kernel\Exception\StatementRefusedException;
 use OCA\Shillinq\Service\FiscalYearContextService;
 use OCA\Shillinq\Service\RegisterLocation;
 use OCA\Shillinq\Util\ObjectIdentifier;
@@ -504,7 +504,7 @@ class StatementCalculator {
 	 *
 	 * @return array<string, mixed> administrationId, accountNumber, from, to, periodId, lines and total.
 	 *
-	 * @throws InvalidArgumentException When the key is malformed, its range is, or no such trial balance line exists.
+	 * @throws StatementRefusedException When the key is malformed, its range is, or no such trial balance line exists.
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-reporting-financial-statements/tasks.md#task-2.3
 	 *
@@ -532,7 +532,7 @@ class StatementCalculator {
 		}
 
 		if (preg_match(self::OBJECT_ID_KEY, $key) !== 1) {
-			throw new InvalidArgumentException('key must be account~from~to or a trial balance line id.');
+			throw new StatementRefusedException(slug: 'statement-key-malformed', message: 'key must be account~from~to or a trial balance line id.');
 		}
 
 		return $this->trialBalanceLineLines(administrationId: $administrationId, lineId: $key);
@@ -546,7 +546,7 @@ class StatementCalculator {
 	 *
 	 * @return array<string, mixed> administrationId, accountNumber, from, to, periodId, lines and total.
 	 *
-	 * @throws InvalidArgumentException When the administration has no such trial balance line.
+	 * @throws StatementRefusedException When the administration has no such trial balance line.
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-reporting-financial-statements/tasks.md#task-2.3
 	 */
@@ -573,7 +573,7 @@ class StatementCalculator {
 	 *
 	 * @return array{account: string, period: string} The line's account number and period id.
 	 *
-	 * @throws InvalidArgumentException When the administration has no such trial balance line.
+	 * @throws StatementRefusedException When the administration has no such trial balance line.
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-reporting-financial-statements/tasks.md#task-2.3
 	 */
@@ -589,7 +589,7 @@ class StatementCalculator {
 		}
 
 		if ($account === '' || $period === '') {
-			throw new InvalidArgumentException('No such trial balance line.');
+			throw new StatementRefusedException(slug: 'statement-line-not-found', message: 'No such trial balance line.');
 		}
 
 		return ['account' => $account, 'period' => $period];
