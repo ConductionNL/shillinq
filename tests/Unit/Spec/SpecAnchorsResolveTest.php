@@ -73,7 +73,11 @@ final class SpecAnchorsResolveTest extends TestCase {
 			}//end foreach
 		}//end foreach
 
-		$this->assertSame([], array_slice(array_unique($dangling), 0, 20), 'Dangling @spec anchors (first 20 shown).');
+		$this->assertSame(
+			expected: [],
+			actual: array_slice(array_unique($dangling), 0, 20),
+			message: 'Dangling @spec anchors (first 20 shown).'
+		);
 	}//end testEverySpecAnchorNamesAnExistingFile()
 
 	/**
@@ -110,7 +114,7 @@ final class SpecAnchorsResolveTest extends TestCase {
 						continue;
 					}
 
-					$ids[$match[1]] ??= $this->fragmentIds($root . '/' . $match[1]);
+					$ids[$match[1]] ??= $this->fragmentIds(file: $root . '/' . $match[1]);
 					if (in_array(strtolower($match[2]), $ids[$match[1]], true) === false) {
 						$bad[] = substr($path, (strlen($root) + 1)) . ' -> ' . $match[1] . '#' . $match[2];
 					}
@@ -118,7 +122,11 @@ final class SpecAnchorsResolveTest extends TestCase {
 			}//end foreach
 		}//end foreach
 
-		$this->assertSame([], array_slice(array_unique($bad), 0, 20), 'Anchor fragments that match nothing (first 20 shown).');
+		$this->assertSame(
+			expected: [],
+			actual: array_slice(array_unique($bad), 0, 20),
+			message: 'Anchor fragments that match nothing (first 20 shown).'
+		);
 	}//end testEverySpecAnchorFragmentMatchesAHeadingOrTask()
 
 	/**
@@ -133,10 +141,15 @@ final class SpecAnchorsResolveTest extends TestCase {
 		foreach ((array) file($file, FILE_IGNORE_NEW_LINES) as $line) {
 			if (preg_match('~^#+\s+(.*)~', (string) $line, $heading) === 1) {
 				$text  = (string) preg_replace('~^Requirement:\s*~', '', $heading[1]);
-				$slug  = static fn (string $value): string => (string) preg_replace('~\s+~', '-', trim((string) preg_replace('~[^\w\s-]~u', '', strtolower($value))));
+				$plain = static fn (string $value): string => trim((string) preg_replace('~[^\w\s-]~u', '', strtolower($value)));
+				$slug  = static fn (string $value): string => (string) preg_replace('~\s+~', '-', $plain($value));
 				$ids[] = $slug($heading[1]);
 				$ids[] = $slug($text);
 				$ids[] = 'requirement-' . $slug($text);
+				// GitHub turns every space into a hyphen, so "REQ-1 — Title" also slugs to "req-1--title".
+				$github = static fn (string $value): string => str_replace(' ', '-', $plain($value));
+				$ids[]  = $github($heading[1]);
+				$ids[]  = 'requirement-' . $github($text);
 				if (preg_match('~^([A-Za-z][\w.-]*\d[\w.-]*)\s*(?::|—|-|–|\s)~u', $text, $id) === 1) {
 					$ids[] = strtolower($id[1]);
 				}
