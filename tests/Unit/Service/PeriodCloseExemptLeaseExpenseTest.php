@@ -28,7 +28,9 @@ use OCA\Shillinq\Service\SuspenseAgeingService;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
+use OCA\Shillinq\Support\RegisterSlug;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -36,6 +38,7 @@ use Psr\Log\LoggerInterface;
  * Covers the exempt-lease step of OCA\Shillinq\Service\PeriodCloseService.
  */
 #[CoversClass(PeriodCloseService::class)]
+#[UsesClass(RegisterSlug::class)]
 final class PeriodCloseExemptLeaseExpenseTest extends TestCase {
 
 	/**

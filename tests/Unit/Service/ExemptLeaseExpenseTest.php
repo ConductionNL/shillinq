@@ -23,7 +23,10 @@ namespace OCA\Shillinq\Tests\Unit\Service;
 use InvalidArgumentException;
 use OCA\Shillinq\Service\ExemptLeaseAccountMissingException;
 use OCA\Shillinq\Service\ExemptLeaseExpense;
+use OCA\Shillinq\Service\LeaseAmortizationCalculator;
+use OCA\Shillinq\Support\Cents;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -31,6 +34,8 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(ExemptLeaseExpense::class)]
 #[CoversClass(ExemptLeaseAccountMissingException::class)]
+#[UsesClass(LeaseAmortizationCalculator::class)]
+#[UsesClass(Cents::class)]
 final class ExemptLeaseExpenseTest extends TestCase {
 
 	/**

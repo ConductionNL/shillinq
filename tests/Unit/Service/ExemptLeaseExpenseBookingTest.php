@@ -27,13 +27,22 @@ use OCA\Shillinq\Service\ExemptLeaseExpense;
 use OCA\Shillinq\Service\ExemptLeaseExpenseBooking;
 use OCA\Shillinq\Service\Ledger\ChartRoleAccounts;
 use OCA\Shillinq\Service\RegisterLocation;
+use OCA\Shillinq\Service\LeaseAmortizationCalculator;
+use OCA\Shillinq\Support\Cents;
+use OCA\Shillinq\Util\ObjectIdentifier;
+use OCA\Shillinq\Util\ObjectRows;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Covers OCA\Shillinq\Service\ExemptLeaseExpenseBooking.
  */
 #[CoversClass(ExemptLeaseExpenseBooking::class)]
+#[UsesClass(LeaseAmortizationCalculator::class)]
+#[UsesClass(Cents::class)]
+#[UsesClass(ObjectIdentifier::class)]
+#[UsesClass(ObjectRows::class)]
 final class ExemptLeaseExpenseBookingTest extends TestCase {
 
 	/**

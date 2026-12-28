@@ -30,7 +30,9 @@ use OCA\Shillinq\Service\LeaseDecideskWebhookService;
 use OCA\Shillinq\Service\LeaseReassessmentService;
 use OCA\Shillinq\Tests\Unit\Service\Support\DuckObjectServiceAdapter;
 use OCP\IAppConfig;
+use OCA\Shillinq\Service\LeaseTermsChange;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -47,6 +49,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Shillinq\Support\Cents
  */
 // phpcs:disable CustomSniffs.Functions.NamedParameters
+#[UsesClass(LeaseTermsChange::class)]
 final class LeaseReassessmentEdgeCaseTest extends TestCase {
 
 	/**

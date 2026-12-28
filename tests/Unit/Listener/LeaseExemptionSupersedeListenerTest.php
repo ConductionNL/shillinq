@@ -28,7 +28,10 @@ use OCA\Shillinq\Kernel\Contracts\ListenerSchemaResolverInterface;
 use OCA\Shillinq\Listener\LeaseExemptionSupersedeListener;
 use OCA\Shillinq\Service\LeaseExemptionClassifier;
 use OCP\IAppConfig;
+use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Util\ObjectRows;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -36,6 +39,9 @@ use Psr\Log\LoggerInterface;
  * Covers OCA\Shillinq\Listener\LeaseExemptionSupersedeListener.
  */
 #[CoversClass(LeaseExemptionSupersedeListener::class)]
+#[UsesClass(LeaseExemptionClassifier::class)]
+#[UsesClass(RegisterSlug::class)]
+#[UsesClass(ObjectRows::class)]
 final class LeaseExemptionSupersedeListenerTest extends TestCase {
 
 	/**

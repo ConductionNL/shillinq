@@ -29,6 +29,7 @@ use OCA\Shillinq\Service\SuspenseAgeingService;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
+use OCA\Shillinq\Service\LeaseThresholdReconciliation;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -46,6 +47,7 @@ use RuntimeException;
 #[UsesClass(\OCA\Shillinq\Kernel\Exception\PeriodCloseException::class)]
 #[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Shillinq\Support\Cents::class)]
+#[UsesClass(LeaseThresholdReconciliation::class)]
 class PeriodCloseLeaseDisclosureTest extends TestCase {
 
 	/**
