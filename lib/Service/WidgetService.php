@@ -35,6 +35,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Shillinq\Kernel\Contracts\WidgetServiceInterface;
 use OCA\Shillinq\Support\ReadsRegisterSlug;
+use OCA\Shillinq\Support\RegisterSlug;
 use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
@@ -485,7 +486,7 @@ class WidgetService implements WidgetServiceInterface {
 	private function policySnapshot(object $objectService, string $administrationId): ?array {
 		return (new CancellationPolicySnapshot())->forAdministration(
 			objectService: $objectService,
-			registerSlug: $this->getRegisterSlug(),
+			registerSlug: RegisterSlug::fromConfig(config: $this->appConfig),
 			administrationId: $administrationId
 		);
 	}//end policySnapshot()
