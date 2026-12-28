@@ -21,7 +21,7 @@
       "VatReturn": {
         "slug": "VatReturn",
         "icon": "FileDocumentOutline",
-        "version": "0.2.0",
+        "version": "0.2.1",
         "title": "BTW-aangifte",
         "description": "Periodic VAT return (BTW-aangifte) per administration and period. Tracks the draft → submitted → accepted → corrected lifecycle, aggregates GL postings by VAT rate into rubrieken, and submits via the digipoort-sbr OpenConnector source. ADR-022 audit/approval, ADR-031 declarative lifecycle.",
         "x-schema-org": "schema:GovernmentService",

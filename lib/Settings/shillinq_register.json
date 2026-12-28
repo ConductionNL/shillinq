@@ -16038,7 +16038,7 @@
           },
           "payableOrRefund": {
             "type": "number",
-            "description": "Net payable (positive = afdragen) or refund (negative = teruggave). Equals verschuldigdeOmzetbelasting minus voorbelasting.",
+            "description": "Net payable (positive = afdragen) or refund (negative = teruggave). Equals dueSalesTax minus inputVat.",
             "example": 8000.0,
             "title": "Payable or Refund"
           },
@@ -16133,7 +16133,7 @@
                 }
               },
               "preconditions": {
-                "balanceCheck": "teBetalenOfTeruggave === (verschuldigdeOmzetbelasting - voorbelasting)"
+                "balanceCheck": "payableOrRefund === (dueSalesTax - inputVat)"
               },
               "onTransition": {
                 "dispatchWorkflow": "shillinq-btw-sbr-submission"
@@ -16212,7 +16212,7 @@
             "materialise": true,
             "targetField": "payableOrRefund",
             "type": "number",
-            "description": "Net payable = verschuldigdeOmzetbelasting minus voorbelasting. JSON-AST: verschuldigdeOmzetbelasting - voorbelasting.",
+            "description": "Net payable = dueSalesTax minus inputVat. JSON-AST: dueSalesTax - inputVat.",
             "expression": {
               "-": [
                 {
