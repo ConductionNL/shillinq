@@ -63,25 +63,29 @@ class DepositOrderCancellation {
 	 * @spec openspec/specs/bookings-deposits/spec.md (REQ-DP-004)
 	 */
 	public function cancelFor(string $registerSlug, array $deposit): void {
-		$orderRef = (string)($deposit['orderId'] ?? '');
-		if ($orderRef === '') {
-			return;
+		$uuid = $this->pendingOrderUuid(registerSlug: $registerSlug, deposit: $deposit);
+		if ($uuid !== '') {
+			$this->cancel(uuid: $uuid);
 		}
+	}//end cancelFor()
 
-		$uuid = $this->pendingOrderUuid(registerSlug: $registerSlug, orderRef: $orderRef, deposit: $deposit);
-		if ($uuid === '') {
-			return;
-		}
-
+	/**
+	 * Run the cancel transition on the order; a refusal is logged, never thrown.
+	 *
+	 * @param string $uuid The order's uuid.
+	 *
+	 * @return void
+	 */
+	private function cancel(string $uuid): void {
 		try {
 			$this->transitions->runAsSystem(objectId: $uuid, action: 'cancelUnpaid');
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Shillinq: the order of a failed deposit could not be cancelled',
-				['orderId' => $orderRef, 'exception' => $e->getMessage()]
+				['orderUuid' => $uuid, 'exception' => $e->getMessage()]
 			);
 		}
-	}//end cancelFor()
+	}//end cancel()
 
 	/**
 	 * The uuid of the order still in pending_payment that the deposit secures, or ''.
@@ -90,12 +94,16 @@ class DepositOrderCancellation {
 	 * deposit's administration: RBAC is off here and must not reach another tenant's order.
 	 *
 	 * @param string               $registerSlug The register slug.
-	 * @param string               $orderRef     The deposit's order id.
 	 * @param array<string, mixed> $deposit      The failed deposit.
 	 *
 	 * @return string
 	 */
-	private function pendingOrderUuid(string $registerSlug, string $orderRef, array $deposit): string {
+	private function pendingOrderUuid(string $registerSlug, array $deposit): string {
+		$orderRef = (string)($deposit['orderId'] ?? '');
+		if ($orderRef === '') {
+			return '';
+		}
+
 		$filters        = ['orderId' => $orderRef, 'state' => 'pending_payment'];
 		$administration = (string)($deposit['administrationId'] ?? '');
 		if ($administration !== '') {

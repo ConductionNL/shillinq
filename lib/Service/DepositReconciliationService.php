@@ -162,7 +162,7 @@ class DepositReconciliationService implements DepositReconciliationServiceInterf
 			return $skip;
 		}
 
-		$deposit = $this->applyOutcome(deposit: $deposit, report: $this->report(outcome: $outcome, gateway: $gateway, error: $error));
+		$deposit = $this->applyOutcome(deposit: $deposit, report: $this->report(reported: ['outcome' => $outcome, 'gateway' => $gateway], error: $error));
 		$this->saveDeposit(registerSlug: $registerSlug, deposit: $deposit);
 		$this->cancelOrderOnFailure(registerSlug: $registerSlug, deposit: $deposit);
 
@@ -172,16 +172,15 @@ class DepositReconciliationService implements DepositReconciliationServiceInterf
 	/**
 	 * The reported outcome as applyOutcome() reads it.
 	 *
-	 * @param string                     $outcome One of the OUTCOME_* constants.
-	 * @param string                     $gateway The gateway slug.
-	 * @param array<string, string|null> $error   Optional failure detail: code and message.
+	 * @param array<string, string>      $reported The outcome and the gateway slug.
+	 * @param array<string, string|null> $error    Optional failure detail: code and message.
 	 *
 	 * @return array{outcome: string, gateway: string, code: string|null, message: string|null}
 	 */
-	private function report(string $outcome, string $gateway, array $error): array {
+	private function report(array $reported, array $error): array {
 		return [
-			'outcome' => $outcome,
-			'gateway' => $gateway,
+			'outcome' => $reported['outcome'],
+			'gateway' => $reported['gateway'],
 			'code' => ($error['code'] ?? null),
 			'message' => ($error['message'] ?? null),
 		];
