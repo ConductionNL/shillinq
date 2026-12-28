@@ -1,6 +1,6 @@
 {
 	"set": "zuiddrecht",
-	"$comment": "shillinq's part of the Zuiddrecht example set: the finance records the ShAsset, ShVatReturn, ShBudget, ShPaymentRun and ShPurchaseOrder boards open, in the shipped default administration ADM-001 that the demo employee Pieter is a member of (the fixed asset names it by uuid, the other records by code, as their schemas declare). A fixed asset (the parking enforcement truck), the VAT return for Q3 2026 ready to file, the draft budget 2027, a payment run waiting for its second approval, and a partly received purchase order with the green maintenance supplier, who is also a payee of the run. Install with `occ openregister:example-set:install zuiddrecht`. Three fee rules for dossiq's omgevingsvergunning (bouwen per euro bouwkosten, kappen per boom on the Kappen variant, a refund on withdrawal within four weeks) fill the Legesregels of dossiq's VTH settings. The debtors and sales invoices of the finance dashboard (board shillinq/ShDashboard): three customers of the municipality and five invoices dated relative to the install day, so the open receivables, the overdue figure and the monthly revenue read as current. One invoice is overdue, three are open, one was paid. On the creditor side, De Linde invoiced the first delivery of the purchase order, approved and due in 24 days. The general ledger behind the revenue, result and cash figures: six full months of posted, balanced transactions on the RGS MKB chart.",
+	"$comment": "shillinq's part of the Zuiddrecht example set: the finance records the ShAsset, ShVatReturn, ShBudget, ShPaymentRun and ShPurchaseOrder boards open, in the shipped default administration ADM-001 that the demo employee Pieter is a member of (the fixed asset names it by uuid, the other records by code, as their schemas declare). A fixed asset (the parking enforcement truck), the VAT return for Q3 2026 ready to file, the draft budget 2027, a payment run waiting for its second approval, and a partly received purchase order with the green maintenance supplier, who is also a payee of the run. Install with `occ openregister:example-set:install zuiddrecht`. Three fee rules for dossiq's omgevingsvergunning (bouwen per euro bouwkosten, kappen per boom on the Kappen variant, a refund on withdrawal within four weeks) fill the Legesregels of dossiq's VTH settings. The debtors and sales invoices of the finance dashboard (board shillinq/ShDashboard): three customers of the municipality and five invoices dated relative to the install day, so the open receivables, the overdue figure and the monthly revenue read as current. One invoice is overdue, three are open, one was paid. On the creditor side, De Linde invoiced the first delivery of the purchase order, approved and due in 24 days. The general ledger behind the revenue, result and cash figures: six full months of posted, balanced transactions on six accounts of the RGS MKB chart, which the set declares in ADM-001.",
 	"groups": [
 		{
 			"group": "shillinq_bookkeeper",
@@ -546,6 +546,85 @@
 						"vatRate": 21.0
 					}
 				]
+			}
+		},
+		{
+			"key": "account-1020",
+			"register": "shillinq",
+			"schema": "Account",
+			"data": {
+				"accountNumber": "1020",
+				"name": "Bank",
+				"accountType": "assets",
+				"currency": "EUR",
+				"administrationId": "ADM-001",
+				"lifecycleState": "active"
+			},
+			"$comment": "The six ledger accounts the postings below use, as the RGS MKB chart names them. A fresh install seeds no chart into ADM-001 until an administrator sets administration_id, so the set declares them; the chart seeder deduplicates on account number and administration and skips them later."
+		},
+		{
+			"key": "account-1110",
+			"register": "shillinq",
+			"schema": "Account",
+			"data": {
+				"accountNumber": "1110",
+				"name": "Handelsdebiteuren",
+				"accountType": "assets",
+				"currency": "EUR",
+				"administrationId": "ADM-001",
+				"lifecycleState": "active"
+			}
+		},
+		{
+			"key": "account-4010",
+			"register": "shillinq",
+			"schema": "Account",
+			"data": {
+				"accountNumber": "4010",
+				"name": "Bruto lonen en salarissen",
+				"accountType": "expenses",
+				"currency": "EUR",
+				"administrationId": "ADM-001",
+				"lifecycleState": "active"
+			}
+		},
+		{
+			"key": "account-4110",
+			"register": "shillinq",
+			"schema": "Account",
+			"data": {
+				"accountNumber": "4110",
+				"name": "Huur bedrijfsruimte",
+				"accountType": "expenses",
+				"currency": "EUR",
+				"administrationId": "ADM-001",
+				"lifecycleState": "active"
+			}
+		},
+		{
+			"key": "account-4800",
+			"register": "shillinq",
+			"schema": "Account",
+			"data": {
+				"accountNumber": "4800",
+				"name": "Externe diensten",
+				"accountType": "expenses",
+				"currency": "EUR",
+				"administrationId": "ADM-001",
+				"lifecycleState": "active"
+			}
+		},
+		{
+			"key": "account-8020",
+			"register": "shillinq",
+			"schema": "Account",
+			"data": {
+				"accountNumber": "8020",
+				"name": "Omzet dienstverlening",
+				"accountType": "revenue",
+				"currency": "EUR",
+				"administrationId": "ADM-001",
+				"lifecycleState": "active"
 			}
 		},
 		{

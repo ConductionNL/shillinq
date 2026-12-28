@@ -234,7 +234,8 @@ class ExampleSetFinanceRecordsTest extends TestCase {
 	/**
 	 * The ledger behind the revenue, result and cash figures: six full months
 	 * of posted, balanced transactions, dated relative to the install day, on
-	 * accounts the RGS MKB chart seeds (revenue, expenses, bank and debtors).
+	 * RGS MKB chart accounts the set itself declares in ADM-001 (revenue,
+	 * expenses, bank and debtors), because a fresh install seeds no chart there.
 	 *
 	 * @spec openspec/changes/zuiddrecht-finance-seed/specs/example-set-finance/spec.md
 	 *
@@ -247,12 +248,17 @@ class ExampleSetFinanceRecordsTest extends TestCase {
 			$chart[$account['accountNumber']] = $account['accountType'];
 		}
 
-		$headers = [];
-		$sums    = [];
-		$types   = [];
+		$headers  = [];
+		$sums     = [];
+		$types    = [];
+		$declared = [];
 		foreach (self::objects() as $key => $object) {
 			if ($object['schema'] === 'GLTransaction') {
 				$headers['{{object:' . $key . '.id}}'] = $object['data'];
+			}
+
+			if ($object['schema'] === 'Account') {
+				$declared[$object['data']['accountNumber']] = $object['data']['accountType'];
 			}
 		}
 
@@ -265,6 +271,11 @@ class ExampleSetFinanceRecordsTest extends TestCase {
 			$this->assertArrayHasKey(key: $line['transactionId'], array: $headers, message: $key);
 			$this->assertSame(expected: $headers[$line['transactionId']]['periodId'], actual: $line['periodId'], message: $key);
 			$this->assertArrayHasKey(key: $line['accountNumber'], array: $chart, message: $key);
+			$this->assertSame(
+				expected: $chart[$line['accountNumber']],
+				actual: ($declared[$line['accountNumber']] ?? null),
+				message: $key . ': the set declares the account'
+			);
 			$types[$chart[$line['accountNumber']]] = true;
 			$signed = $line['amount'];
 			if ($line['side'] === 'credit') {
