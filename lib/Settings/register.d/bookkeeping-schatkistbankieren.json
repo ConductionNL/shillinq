@@ -400,7 +400,7 @@
         "icon": "FileChartOutline",
         "version": "0.1.0",
         "title": "Compliance Report",
-        "description": "Periodic compliance snapshot for schatkistbankieren reporting. ComplianceScore + criteriaResults are declarative calculations (x-openregister-calculations): weighted rule-match aggregation against the BankingRule register. Status follows draft → reviewed → approved-for-export → exported. Optional regulatoryExportFormat + regulatoryExportUri capture the docudesk handover. NO ComplianceReportService.php / ComplianceScoringService.php / ReportGeneratorService.php is shipped. Scoring is a calculation, not a service.",
+        "description": "Periodic compliance snapshot for schatkistbankieren reporting. The compliance score and criteriaResults are computed by the report action when the report is generated. Status follows draft → reviewed → approved-for-export → exported. Optional regulatoryExportFormat + regulatoryExportUri capture the docudesk handover. NO ComplianceReportService.php / ComplianceScoringService.php / ReportGeneratorService.php is shipped. Scoring is done by the report action.",
         "x-schema-org": "schema:Report",
         "x-spec": "openspec/changes/bookkeeping-schatkistbankieren/specs/bookkeeping-schatkistbankieren/spec.md",
         "type": "object",
@@ -444,7 +444,7 @@
           },
           "complianceScore": {
             "type": "number",
-            "description": "Automated score (0-100) from weighted BankingRule criteria match: declarative x-openregister-calculations output.",
+            "description": "Automated score (0-100) from weighted BankingRule criteria match: computed by the report action when the report is generated.",
             "minimum": 0,
             "maximum": 100,
             "example": 80,
@@ -452,7 +452,7 @@
           },
           "criteriaResults": {
             "type": "array",
-            "description": "Per-rule evaluation result. Each entry: { ruleNumber, ruleType, severity, status: pass|fail, evaluatedAt }. Declarative x-openregister-calculations output.",
+            "description": "Per-rule evaluation result. Each entry: { ruleNumber, ruleType, severity, status: pass|fail, evaluatedAt }. Computed by the report action when the report is generated.",
             "items": {
               "type": "object"
             },
@@ -520,123 +520,32 @@
             "title": "Administration ID"
           }
         },
-        "x-openregister-calculations": {
-          "complianceScore": {
-            "description": "Weighted rule-match aggregation: sums the per-rule weight contribution of every PASSING BankingRule (where isActive=true AND administrationId=@self.administrationId), scaled to 0-100. With N active rules each rule contributes 100/N points on pass and 0 on fail (uniform weighting baseline). Operator-configurable per-rule weight overrides are out of scope for the T2 baseline.",
-            "target": "complianceScore",
-            "source": "BankingRule",
-            "filter": {
-              "administrationId": "@self.administrationId",
-              "isActive": true
-            },
-            "operation": "weighted_pass_ratio",
-            "expression": "100 * (count(rules where status=pass) / count(rules where isActive=true))"
-          },
-          "criteriaResults": {
-            "description": "Per-rule evaluation status array: one entry per active BankingRule with { ruleNumber, ruleType, severity, status: pass|fail, evaluatedAt }. Evaluator: each ruleType maps to the rule's evaluationCriteria payload applied to the associated TreasuryAccount(s) for the period.",
-            "target": "criteriaResults",
-            "source": "BankingRule",
-            "filter": {
-              "administrationId": "@self.administrationId",
-              "isActive": true
-            },
-            "operation": "evaluate_each",
-            "itemShape": {
-              "ruleNumber": "BankingRule.ruleNumber",
-              "ruleType": "BankingRule.ruleType",
-              "severity": "BankingRule.severity",
-              "status": "<evaluator>",
-              "evaluatedAt": "@self.generatedAt"
-            }
-          }
-        },
         "x-openregister-aggregations": {
-          "complianceByAdministrationAndPeriod": {
-            "description": "Period-based compliance metric. GROUP BY (administrationId, reportPeriod) over ComplianceReport, computing totalAccounts (count distinct treasuryAccountId), compliantCount (count where complianceScore >= 100), nonCompliantCount, averageComplianceScore, and compliancePercentage = 100 * compliantCount / totalAccounts.",
-            "source": "ComplianceReport",
+          "byAdministrationAndPeriod": {
+            "description": "Per-administration per-period compliance summary. GROUP BY (administrationId, reportPeriod) with the report count and the average compliance score.",
             "groupBy": [
               "administrationId",
               "reportPeriod"
             ],
             "metrics": [
               {
-                "metric": "count_distinct",
-                "field": "treasuryAccountId",
-                "as": "totalAccounts"
-              },
-              {
-                "metric": "count_where",
-                "as": "compliantCount"
-              },
-              {
-                "metric": "count_where",
-                "as": "nonCompliantCount"
+                "metric": "count",
+                "as": "totalReports"
               },
               {
                 "metric": "avg",
                 "field": "complianceScore",
-                "as": "averageComplianceScore"
-              },
-              {
-                "metric": "expression",
-                "expression": "100 * compliantCount / max(totalAccounts, 1)",
-                "as": "compliancePercentage"
+                "as": "averageScore"
               }
             ]
           },
-          "complianceByRuleType": {
-            "description": "Per-rule-type pass/fail metric. GROUP BY criteriaResults[].ruleType across ComplianceReport.criteriaResults flattened, counting pass vs fail to identify systematically failing rules that need operator attention.",
-            "source": "ComplianceReport.criteriaResults",
-            "groupBy": [
-              "ruleType"
-            ],
-            "metrics": [
-              {
-                "metric": "count_where",
-                "as": "passCount"
-              },
-              {
-                "metric": "count_where",
-                "as": "failCount"
-              },
-              {
-                "metric": "expression",
-                "expression": "100 * passCount / max(passCount + failCount, 1)",
-                "as": "passPercentage"
-              }
-            ]
-          },
-          "agingByLastCompliantDate": {
-            "description": "Aging-by-compliance metric. GROUP BY TreasuryAccount.lastCompliantDate bucketed into 0-30d / 31-60d / 60+d to surface accounts that need revalidation. NO PHP aggregation service: the engine handles bucketing.",
-            "source": "TreasuryAccount",
-            "bucket": {
-              "field": "lastCompliantDate",
-              "now": "@now",
-              "buckets": [
-                {
-                  "id": "fresh",
-                  "label": "0-30 days",
-                  "maxDays": 30
-                },
-                {
-                  "id": "ageing",
-                  "label": "31-60 days",
-                  "minDays": 31,
-                  "maxDays": 60
-                },
-                {
-                  "id": "stale",
-                  "label": "60+ days",
-                  "minDays": 61
-                }
-              ]
-            },
-            "metrics": [
-              {
-                "metric": "count",
-                "as": "accountCount"
-              }
-            ]
+          "reportsPerMonth": {
+            "description": "How many compliance reports were generated each month, so an account that has not been checked for a while shows as a gap.",
+            "metric": "count",
+            "groupBy": {
+              "field": "generatedAt",
+              "bucket": "month"
+            }
           }
         },
         "x-openregister-audit-trail": {
