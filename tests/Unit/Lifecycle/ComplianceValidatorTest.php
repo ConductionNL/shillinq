@@ -990,4 +990,43 @@ class ComplianceValidatorTest extends TestCase {
 		);
 
 	}//end testTheSegregationArmCallsARealEvaluationMethodAndIsNotALiteralTrue()
+
+	/**
+	 * Scenario "The default arm no longer fabricates a pass": a rule type with no
+	 * check yet fails closed and says so in the log.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/segregation-control-real-check/spec.md#scenario-the-default-arm-fabrication-for-unimplemented-ruletypes-is-filed-not-fixed-here
+	 */
+	public function testARuleTypeWithoutACheckFailsClosedAndIsLogged(): void {
+		$rules = [
+			[
+				'ruleNumber' => 'rule-transaction-limit',
+				'ruleType' => 'transaction-limit',
+				'severity' => 'blocking',
+				'isActive' => true,
+				'evaluationCriteria' => [],
+			],
+		];
+
+		$context = null;
+		$this->logger
+			->method('warning')
+			->willReturnCallback(
+				function (string $message, array $ctx = []) use (&$context): void {
+					if (str_contains(haystack: $message, needle: 'has no check yet') === true) {
+						$context = $ctx;
+					}
+				}
+			);
+
+		$this->validator = $this->buildValidator(store: $this->buildObjectServiceMock(bankingRuleRules: $rules));
+
+		$this->assertFalse(condition: $this->validator->isCompliant(account: $this->buildAccount()));
+		$this->assertNotNull(actual: $context, message: 'the unchecked rule type is logged');
+		$this->assertSame(expected: 'transaction-limit', actual: $context['ruleType']);
+		$this->assertSame(expected: 'rule-transaction-limit', actual: $context['ruleNumber']);
+
+	}//end testARuleTypeWithoutACheckFailsClosedAndIsLogged()
 }//end class

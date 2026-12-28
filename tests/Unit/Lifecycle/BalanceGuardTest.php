@@ -272,6 +272,21 @@ class BalanceGuardTest extends TestCase {
 	}//end testAnInvoiceNeedsLinesWithNumericAmounts()
 
 	/**
+	 * Invoice 2026-0412 (lines 1,500.00 + tax 315.00) may be issued at a total of 1,815.00 and not at 1,850.00.
+	 *
+	 * @return void
+	 */
+	public function testAnInvoiceIsIssuedOnlyWhenLinesAndTaxEqualTheTotal(): void {
+		$invoice = ['invoiceNumber' => '2026-0412', 'lines' => [['amount' => 1500.00]], 'taxAmount' => 315.00];
+
+		// phpcs:disable CustomSniffs.Functions.NamedParameters
+		self::assertTrue($this->guard->isInvoiceBalanced($invoice + ['totalAmount' => 1815.00]), 'lines and tax add up to the total');
+		self::assertFalse($this->guard->isInvoiceBalanced($invoice + ['totalAmount' => 1850.00]), 'a total of 1,850.00 is refused');
+		// phpcs:enable CustomSniffs.Functions.NamedParameters
+
+	}//end testAnInvoiceIsIssuedOnlyWhenLinesAndTaxEqualTheTotal()
+
+	/**
 	 * Build an anonymous ObjectService stub that returns the given lines from findAll().
 	 *
 	 * @param array<mixed> $lines GL line records to return.

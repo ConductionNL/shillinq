@@ -31,6 +31,7 @@ Decision D3). Both registers consume OR's audit-trail-immutable
 abstraction per ADR-022; no app-local audit table.
 
 #### Scenario: Reviewer confirms no audit duplication
+@e2e exclude covered in part by tests/Unit/Scenario/NoParallelStorageScenariosTest.php::testTheAppOwnsNoDatabaseLayerForAnyDomain (phpunit: the app declares no table and no mapper, so no `journal_audit_*` table can exist). Not covered: an app-local events log written to a file.
 
 - **GIVEN** the shillinq codebase
 - **WHEN** scanned for files writing to a `journal_audit_*` table or
@@ -177,6 +178,7 @@ endpoint, or attachment table.
   via the docudesk URI scheme).
 
 #### Scenario: Reviewer confirms no file blob in the register
+@e2e exclude covered by tests/Unit/Scenario/JournalEntryNoBlobScenarioTest.php::testTheJournalEntrySchemaHoldsNoFileContent and ::testNoJournalControllerTakesAnUpload (phpunit: no binary, byte or base64 property in any register file's JournalEntry schema, and no controller that handles journal entries reads an upload)
 
 - **GIVEN** the `JournalEntry` schema
 - **WHEN** inspected for `base64`, `binary`, `byte[]` field types or
@@ -209,8 +211,6 @@ service.
 - **THEN** no `GLTransaction` MUST be created; **AND** the journal
   state MUST remain `draft`; **AND** the operator MUST see a
   "boeking is niet gebalanceerd" error surfaced from REQ-GL-005.
-
-@e2e exclude covered in part by tests/Unit/Lifecycle/JournalEntryGuardTest.php::testUnbalancedJournalCannotPost and tests/Unit/Lifecycle/JournalEntryGuardPostFlowTest.php::testUnbalancedOrMalformedLinesNeverReachTheBookingRules (phpunit: the post guard refuses unbalanced lines and they never reach the booking rules; that no transaction is created, the journal stays draft and the Dutch error is shown are lifecycle outcomes of OpenRegister and no test here asserts them)
 
 ### REQ-JE-008: Journal posting SHALL gate through OR's approval-workflow abstraction; no app-local approval table
 
@@ -309,8 +309,6 @@ abstraction.
 - **THEN** the transition MUST fail with a "storneer eerst de
   grootboektransactie" error.
 
-@e2e exclude covered in part by tests/Unit/Guard/JournalVoidGuardTest.php::testVoidDeniedWhenNoReversalExists and tests/Unit/Lifecycle/JournalEntryGuardTest.php::testCannotVoidWhenGlTransactionNotReversed (phpunit: the void guard refuses while the ledger transaction is still posted or has no reversal; the Dutch error text is logged by the guard and no test asserts it)
-
 #### Scenario: Voided journal stays in audit but drops from default view
 
 - **GIVEN** a voided journal `J1`
@@ -391,12 +389,14 @@ non-deductible. The posted transaction SHALL still balance, and a line at
 100 percent SHALL post as before.
 
 #### Scenario: A fuel bill is split 70 to 30
+@e2e exclude covered by tests/Unit/Lifecycle/Action/MaterialiseGlTransactionDeductibleTest.php::testAFuelBillIsSplitSeventyToThirty (phpunit)
 
 - GIVEN account 4520 Autokosten at 70 percent deductible with private share to 1810 Privé-opnames
 - WHEN the bookkeeper posts a fuel invoice of EUR 100.00 plus EUR 21.00 VAT on 4520
 - THEN the general ledger shows 4520 debit EUR 70.00, input VAT debit EUR 14.70, 1810 debit EUR 36.30 marked non-deductible, and the creditor credit EUR 121.00
 
 #### Scenario: A line override wins over the account
+@e2e exclude covered by tests/Unit/Lifecycle/Action/MaterialiseGlTransactionDeductibleTest.php::testALineOverrideWinsOverTheAccount (phpunit)
 
 - GIVEN the same account at 70 percent
 - WHEN a line on 4520 carries a deductible percentage of 100 for a business-only trip

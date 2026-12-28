@@ -135,4 +135,60 @@ final class GeneralLedgerSchemaScenariosTest extends TestCase {
 		];
 		$this->assertSame(expected: [], actual: RegisterSchema::errors(slug: 'GLTransaction', object: $transaction));
 	}//end testAnAssetRepairPostsOnItsCompletionDateWithAReceivableLink()
+
+	/**
+	 * A draft GLTransaction with the required fields and no lines.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function draftTransaction(): array {
+		return [
+			'transactionNumber' => 'TX-2026-0001',
+			'postingDate'       => '2026-02-01',
+			'periodId'          => '2026-02',
+			'currency'          => 'EUR',
+			'description'       => 'Draft without lines',
+			'state'             => 'draft',
+			'administrationId'  => '11111111-1111-4111-8111-111111111111',
+		];
+	}//end draftTransaction()
+
+	/**
+	 * Scenario: A draft posting can be created without lines.
+	 *
+	 * @spec openspec/specs/bookkeeping-general-ledger/spec.md#scenario-a-draft-posting-can-be-created-without-lines
+	 *
+	 * @return void
+	 */
+	public function testADraftPostingCanBeCreatedWithoutLines(): void {
+		$this->assertSame(expected: [], actual: RegisterSchema::errors(slug: 'GLTransaction', object: $this->draftTransaction()));
+
+		$schema = RegisterSchema::schema(slug: 'GLTransaction');
+		$this->assertNotContains(needle: 'lines', haystack: $schema['required']);
+
+		$withoutPeriod = $this->draftTransaction();
+		unset($withoutPeriod['periodId']);
+		$this->assertNotSame(expected: [], actual: RegisterSchema::errors(slug: 'GLTransaction', object: $withoutPeriod));
+	}//end testADraftPostingCanBeCreatedWithoutLines()
+
+	/**
+	 * Scenario: Reversing requires a compensating posting (drift pinned).
+	 *
+	 * The reverse transition is the only way to reversed and declares no guard
+	 * that looks for the compensating posting; its description says one must exist.
+	 *
+	 * @spec openspec/specs/bookkeeping-general-ledger/spec.md#scenario-reversing-requires-a-compensating-posting
+	 *
+	 * @return void
+	 */
+	public function testTheReverseTransitionDeclaresNoGuardForTheCompensatingPosting(): void {
+		$transitions = RegisterSchema::schema(slug: 'GLTransaction')['x-openregister-lifecycle']['transitions'];
+		$intoReversed = array_keys(array_filter($transitions, static fn (array $transition): bool => $transition['to'] === 'reversed'));
+
+		$this->assertSame(expected: ['reverse'], actual: $intoReversed);
+		$this->assertSame(expected: 'posted', actual: $transitions['reverse']['from']);
+		$this->assertArrayNotHasKey(key: 'requires', array: $transitions['reverse']);
+		$this->assertArrayNotHasKey(key: 'preconditions', array: $transitions['reverse']);
+		$this->assertStringContainsString(needle: 'compensating GLTransaction', haystack: $transitions['reverse']['description']);
+	}//end testTheReverseTransitionDeclaresNoGuardForTheCompensatingPosting()
 }//end class

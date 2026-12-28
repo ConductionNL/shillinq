@@ -71,6 +71,8 @@ The system MUST aggregate GL account balances, apply RGS-to-rubriek mapping (via
   - Logs the adjustment in `IBWinstOpgave.fiscaleAfwijkingenLog` for accountant review
 - **AND** the XBRL instance includes the adjustment line with correct rubriek code
 
+<!-- @e2e exclude partly covered by tests/Unit/Guard/IbFiscalAdjustmentGuardTest.php::testExcessOverCapIsCorrected and ::testCostsWithinCapAreNotCorrected (phpunit) — the scenario's own figures: EUR 4.200 of representation costs on EUR 47.820 profit is capped at EUR 2.391 (5%) and the correction is EUR 1.809; costs within the cap give none. Not asserted: that the aggregation retrieves the costs from account 6100, creates the `REPRESENTATIE_DREMPEL` adjustment record, sets `IBWinstOpgave.representatieCorrectie`, lowers `winstVoorOndernemersaftrek` to EUR 46.011, logs the adjustment in `fiscaleAfwijkingenLog`, or adds the adjustment line to the XBRL instance (the guard is pure arithmetic; the calculation that calls it lives in the register and is checked for its declaration only, in IbAangifteZzpFragmentTest) -->
+
 ### Requirement: REQ-IB-002 Zelfstandigenaftrek validation against urencriterium
 
 The system MUST NOT allow zelfstandigenaftrek (EUR 2.470 in 2026) unless the ondernemer has met the urencriterium (≥1225 hours in the fiscal year), verified via the `zzp-urencriterium-tracker` API. If urencriterium is not met, the system blocks zelfstandigenaftrek with a blokkende waarschuwing and a direct link to the urentracker for repair.

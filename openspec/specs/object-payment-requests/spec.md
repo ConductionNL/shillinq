@@ -119,6 +119,7 @@ to another master SHALL be unreachable, as REQ-SPC-021 requires.
 - GIVEN a `pending` leges request whose debtor is the logged-in portal subject's master
 - WHEN the subject activates pay
 - THEN a checkout URL is returned for exactly the request's amount and the request moves to `authorized` on the provider's callback
+@e2e exclude partly covered by tests/Unit/Service/Payment/PortalPaymentSessionServiceTest.php::testACitizenPaysARequestWithoutAnInvoice and ::testAnApplicantPaysOnlyTheLegesTheirOwnApplicationRaised (phpunit): a citizen's own pending request, with no invoice, gets a checkout URL for exactly the request's amount and its payment intent id is saved on the request; that the request moves to `authorized` on the provider's callback is not asserted here
 
 ### Requirement: REQ-SOPR-009: The requester of a leaf payment request SHALL be kept
 
@@ -324,6 +325,7 @@ the same `Account.taskField` when a ledger line carries none.
 - GIVEN account 8300 with task field 8.3
 - WHEN a fee schedule with revenue account 8300 is saved
 - THEN the schedule's task field reads 8.3 on the fee schedule page
+@e2e exclude partly covered by tests/Unit/Listener/FeeScheduleValidationListenerTest.php::testASavedScheduleCarriesItsRevenueAccountsTaskField (phpunit): saving a schedule copies the revenue account's task field into `revenueTaskField` (8.3 for account 8300) and clears it when the account has none; the fee schedule page lists `revenueTaskField` as a column (src/manifest.d/fee-schedules.json), which is not rendered here
 
 #### Scenario: An account without a task field leaves the column empty
 
@@ -349,6 +351,7 @@ request.
 - GIVEN a schedule of 245.00 EUR with `payAtIntake = required` for `bouwvergunning` and a journey with a `payment` step after the write
 - WHEN the citizen reaches the step
 - THEN one `pending` leges request of 245.00 exists on the new case, the checkout renders, and the journey completes only after the provider reports `authorized`
+@e2e exclude partly covered by tests/Unit/Service/LegesIntakeStepServiceTest.php::testARequiredFeeRaisesARequestAndBlocksTheStep and ::testAnAuthorizedPaymentCompletesARequiredStep (phpunit): a required fee raises one pending request of 245.00 and blocks the step, and the step completes only once the request is authorized; the checkout rendering and the journey's own completion are not run here
 
 #### Scenario: A type without a fee skips the step
 

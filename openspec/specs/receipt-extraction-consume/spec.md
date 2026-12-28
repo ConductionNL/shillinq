@@ -106,6 +106,7 @@ fabricating fields.
   and `glAccount` MUST be flagged for review
 
 #### Scenario: PDF with no extraction keeps the honest deferral
+@e2e exclude covered in part by tests/Unit/Controller/SupplierInvoiceImportControllerTest.php::testPdfImportIsDeferred422 (phpunit): a PDF upload answers 422 with `deferred: pdf-ocr` and its message, and the answer holds no other key, so no extracted field. Not asserted: the modal showing the message
 
 - GIVEN a PDF upload for which no docudesk extraction is available
 - WHEN the operator submits it
@@ -136,7 +137,6 @@ the field was human-corrected (for audit/provenance), never silently discarding 
 original extracted value or its confidence.
 
 #### Scenario: Operator corrects a low-confidence field
-@e2e exclude covered by tests/Unit/Service/Extraction/ExtractionPrefillServiceTest.php::testRecordCorrectionTracksChangedFieldsAndPreservesSnapshot and ::testRecordCorrectionUnionsWithPriorCorrections (phpunit: the operator's glAccount replaces the extracted one, humanCorrected names only the changed field, and the original extracted values and confidence are kept)
 
 - GIVEN a draft where `glAccount` was extracted at confidence 0.55
 - WHEN the operator changes `glAccount` and commits
@@ -167,7 +167,6 @@ review-threshold/one-click-gate MUST only affect how much review the UI demands,
 whether a human confirms.
 
 #### Scenario: Even a fully-confident extraction requires confirmation
-@e2e exclude covered by tests/Unit/Service/Extraction/ExtractionPrefillServiceTest.php::testAFullyConfidentExtractionStillWaitsForConfirmation (phpunit: a 0.99 extraction is still pending-review and not advanced, and only the separate human step confirms it)
 
 - GIVEN a supplier-invoice draft with `overallConfidence: 0.99`
 - WHEN the operator opens it

@@ -117,6 +117,8 @@ REQ-GL-001.
   journal MUST reference the heffing-posting via
   `sourceReference`.
 
+<!-- @e2e exclude no passing test: nothing in lib/ creates a journal entry from a `WaterschapHeffingPosting`, so the scenario describes behaviour the app does not have yet (spec drift). The schema exists in the register; the posting service and its test are open work -->
+
 ### REQ-WSB-005: The system SHALL apply the BBVW-specific EMU-saldo exclusion rules in the EMU computation
 
 The system SHALL satisfy this requirement: The system SHALL apply the BBVW-specific EMU-saldo exclusion rules in the EMU computation.
@@ -140,6 +142,8 @@ MUST match the 2026 BBVW handleiding.
 - **THEN** the excluded postings MUST NOT contribute to the
   computed saldo; **AND** an audit trail entry MUST record the
   exclusion rationale.
+
+<!-- @e2e exclude partly covered by tests/Unit/Guard/EmuCalculatorTest.php::testIncludedLineContributesAndExcludedLineIsOmitted (phpunit) — a ledger line marked as excluded adds nothing to the sector saldo while an included one does. Spec drift: the calculator reads the rule from the ledger line (`emuInclusionRule`: excluded, partial or included), not an `emuExclusionRule` on a `WaterschapHeffingPosting`, and no audit trail entry records the exclusion rationale -->
 
 ### REQ-WSB-006: Waterschappen sector view SHALL be reachable through a feature-flag-controlled manifest navigation entry
 
@@ -195,6 +199,8 @@ required: one record per programme per fiscal year and administration.
 - WHEN 60% is mapped to programme 1.1 and 40% to programme 1.2
 - THEN both mappings are stored for that account and year
 
+<!-- @e2e exclude partly covered by tests/Unit/Security/BbvAllocationValidationListenerTest.php::testOverAllocationIsRefused (phpunit) — with 60% already mapped on an account for the year, a second mapping that fits in the remaining room passes the guard and one that exceeds it is refused. Not asserted: the two mappings being stored for programmes 1.1 and 1.2 (the test calls the guard, not the save), or the scenario's account 4100 -->
+
 ### Requirement: The system SHALL provide demo seed data for BBV programmes and mappings
 
 `BbvAdministrationSeedService` MUST seed an administration's demo
@@ -223,6 +229,8 @@ stored.
 - WHEN its compliance is read
 - THEN `utilization` is 0.90 and `complianceStatus` is `at-risk`
 
+@e2e exclude covered by tests/Unit/Scenario/BbvComplianceStatusScenariosTest.php::testExactlyNinetyPercentIsAtRisk (phpunit): the shipped utilization expression gives 90,000 / 100,000 = 0.90 and the shipped status expression puts 0.90 at at-risk; it fails when the boundary becomes a strict comparison. The aggregation engine evaluating the expression is OpenRegister's and is not driven here
+
 ### Requirement: Compliance status SHALL update as GL transactions are recorded
 
 `ComplianceService` MUST cache a programme's `{utilization, status,
@@ -235,6 +243,8 @@ GL transaction or GL line is created or updated
 - GIVEN a cached on-track programme
 - WHEN a posting on a mapped account pushes it over 75%
 - THEN the next dashboard read shows `at-risk`
+
+@e2e exclude covered in part by tests/Unit/Listener/GLTransactionComplianceCacheListenerTest.php::testAWatchedObjectClearsTheCache (phpunit: a created or updated GL transaction or line clears the compliance cache) and tests/Unit/Service/ComplianceServiceTest.php::testInvalidateAllClearsEveryCachedEnvelope (phpunit: clearing drops every cached envelope). The next read recomputing at-risk from the new posting is the aggregation engine's and is not driven here
 
 ### Requirement: The system SHALL validate BBV programme data at the schema level
 
@@ -263,6 +273,8 @@ mapping's administration.
 - GIVEN account 4100 exists only in administration `ws-2`
 - WHEN a mapping for `ws-1` names account 4100
 - THEN the save is refused
+
+@e2e exclude covered by tests/Unit/Security/BbvAllocationValidationListenerTest.php::testUnknownAccountIsRefused (phpunit): a mapping for administration B that names account 4000, which exists only in administration A, is refused with the unknown account message
 
 ### Requirement: The system SHALL enforce that per-account allocation does not exceed 100%
 
@@ -387,6 +399,8 @@ anonymous caller.
 - WHEN the dashboard loads
 - THEN one request to `/api/bbv-dashboard` returns all widget data
 
+<!-- @e2e exclude partly covered by tests/Unit/Controller/BbvProgrammeBudgetControllerTest.php::testUnfilteredRequestAnswersTheEnvelopeWithNoFilters and ::testAnonymousCallerIsRefused, and tests/Unit/Controller/BBVDashboardControllerTest.php::testServerDerivesAdministrationFromSession and ::testAnonymousIsRejected (phpunit) — one controller call answers with the whole envelope, for the administration the server derives from the session, and an anonymous caller is refused. Not asserted: that the route is `/api/bbv-dashboard` or that every widget reads only this one request -->
+
 ### Requirement: BBV queries and views SHALL be scoped to the active fiscal year
 
 The dashboard MUST use the active fiscal year
@@ -398,6 +412,8 @@ as "FY {year}".
 - GIVEN the active fiscal year 2026
 - WHEN the dashboard is asked for 2025
 - THEN it shows FY 2025 figures
+
+<!-- @e2e exclude partly covered by tests/Unit/Controller/BbvProgrammeBudgetControllerTest.php::testDeclaredFiltersReachTheService and tests/Unit/Service/BbvProgrammeBudgetServiceTest.php::testCommitmentsFromAnotherFiscalYearAreNotCounted (phpunit) — a fiscal year of 2025 reaches the service as 2025, and commitments of another fiscal year stay out of the figures. Not asserted: the 2025 figures themselves on the dashboard -->
 
 ### Requirement: All BBV user-facing strings SHALL be translated in English and Dutch
 
@@ -422,6 +438,8 @@ thresholds and the BBV seeds (`BbvAllocationValidationListener*Test`,
 - GIVEN the compliance status golden test
 - WHEN it runs
 - THEN 0.75 is on-track, 0.90 at-risk and above 0.90 non-compliant
+
+@e2e exclude covered by tests/Unit/Scenario/BbvComplianceStatusScenariosTest.php::testTheBoundariesAreOnTrackAtSeventyFiveAtRiskAtNinetyAndNonCompliantAbove (phpunit): thresholds read from the register give on-track at 75%, at-risk just above it and at exactly 90%, non-compliant above 90%, and unconfigured with no budget. The golden test the scenario names pins the service's envelope handling, not these thresholds
 
 ### Requirement: The BBV UI flows SHALL be covered by browser and smoke tests
 

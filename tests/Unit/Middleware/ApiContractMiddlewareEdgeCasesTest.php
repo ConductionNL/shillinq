@@ -31,6 +31,8 @@ use ReflectionProperty;
  * bodies that cannot take the shape, the app the version is read for, and the
  * successor link when the request URI does not carry the path info.
  *
+ * @spec openspec/specs/api-contract/spec.md
+ *
  * @covers \OCA\Shillinq\Middleware\ApiContractMiddleware
  * @uses   \OCA\Shillinq\Middleware\Support\ApiPathAliases
  * @uses   \OCA\Shillinq\Middleware\Support\StandardProtocolPaths

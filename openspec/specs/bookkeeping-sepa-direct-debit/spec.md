@@ -182,21 +182,21 @@ A "business day" is any day except Saturday, Sunday, and Dutch public
 holidays.
 
 #### Scenario: FRST within window is accepted
-<!-- @e2e exclude covered by tests/Unit/Lifecycle/SubmissionWindowGuardTest.php::testFrstCoreTooLate and ::testFrstCoreWithinWindow (phpunit) — a CORE FRST collection for 2026-07-15 is refused when generated on 2026-07-10 and accepted when generated on 2026-07-03. The scenario's title says accepted while its text describes the refusal; the guard answers false and emits no `sdd.submission.window.late` code -->
+@e2e exclude covered in part by tests/Unit/Lifecycle/SubmissionWindowGuardTest.php::testFrstCoreTooLate (phpunit: a FRST CORE batch generated Friday 2026-07-10 for Wednesday 2026-07-15 is refused, two business days between against five required) and ::testFrstCoreWithinWindow (accepted on Friday 2026-07-03). Spec drift: the scenario is titled "accepted" but its THEN describes the refusal, and it gives 2026-07-09 as the latest valid date where the guard counts business days strictly between. Not covered: the error code `sdd.submission.window.late` and the latest valid date in the message. Needs the spec corrected.
 
 - **GIVEN** a FRST collection in a CORE batch with `requestedCollectionDate: 2026-07-15` (a Wednesday)
 - **WHEN** the bookkeeper attempts batch generation on 2026-07-10 (a Thursday, which is 3 business days before due)
 - **THEN** the system MUST block with error code `sdd.submission.window.late`, indicate the latest valid generation date was 2026-07-09 (D-5 counting back from Wednesday), and refuse the batch.
 
 #### Scenario: RCUR at D-2 boundary is accepted
-<!-- @e2e exclude covered by tests/Unit/Lifecycle/SubmissionWindowGuardTest.php::testRcurCoreAtBoundary (phpunit) — a CORE RCUR collection for 2026-07-15 is accepted at the boundary, generated on 2026-07-10. The guard counts the D-2 window from its own business-day rule, not from the 2026-07-13 the scenario text works out -->
+@e2e exclude covered in part by tests/Unit/Lifecycle/SubmissionWindowGuardTest.php::testRcurCoreAtBoundary (phpunit: an RCUR CORE batch generated Friday 2026-07-10 for Wednesday 2026-07-15 is accepted at the boundary of two business days between). Spec drift: the scenario generates on Monday 2026-07-13, which leaves one business day between; the guard counts the days strictly between, so that date is not the boundary. Needs the spec corrected.
 
 - **GIVEN** a RCUR collection in a CORE batch with `requestedCollectionDate: 2026-07-15` (Wednesday)
 - **WHEN** the bookkeeper generates a batch on 2026-07-13 (Monday, which is 2 business days counting back: Friday 12th, Monday 13th would be 1; recalc: Wed 15 - 2 bus days = Mon 13)
 - **THEN** the system MUST accept the batch (2 business days lead time satisfied).
 
 #### Scenario: B2B collection with D-1 lead time is accepted
-<!-- @e2e exclude covered by tests/Unit/Lifecycle/SubmissionWindowGuardTest.php::testB2bOneBusinessDay (phpunit) — a B2B collection for 2026-07-15 is accepted when generated on 2026-07-13 and refused when generated on 2026-07-14. The guard counts one full business day before the date, so the 2026-07-14 generation the scenario accepts is refused -->
+@e2e exclude covered in part by tests/Unit/Lifecycle/SubmissionWindowGuardTest.php::testB2bOneBusinessDay (phpunit: a B2B batch generated Monday 2026-07-13 for Wednesday 2026-07-15 is accepted, and one generated on Tuesday 2026-07-14 is refused). Spec drift: the scenario says Tuesday 2026-07-14 must be accepted, and the guard refuses it. Needs the spec corrected.
 
 - **GIVEN** a B2B collection with `requestedCollectionDate: 2026-07-15` (Wednesday)
 - **WHEN** the bookkeeper generates a batch on 2026-07-14 (Tuesday, 1 business day lead time)
@@ -380,7 +380,7 @@ every collection against it, every R-transaction, and the underlying
 journal lines.
 
 #### Scenario: Audit bundle export for mandate
-<!-- @e2e exclude partly covered by tests/Unit/Service/SepaAuditServiceTest.php::testHappyPathZipContainsCanonicalFileSet (phpunit) — the dossier ZIP holds the canonical file set for a mandate, and testCrossTenantMandateReturnsNull and testUntaggedMandateIsRefused cover who may read it. The signed mandate PDF and the 10-second limit are not asserted -->
+@e2e exclude covered in part by tests/Unit/Service/SepaAuditServiceTest.php::testHappyPathZipContainsCanonicalFileSet (phpunit: the dossier zip holds the mandate, the collections as CSV and JSON with their reason codes, the R-transactions, the pre-notifications and the pain.008 file of the mandate's collection). Not covered: the signed mandate PDF, the 10-second limit and the scenario's 25 collections.
 
 - **GIVEN** a mandate with 24 successful and 1 refunded collection over 2 years
 - **WHEN** the bookkeeper clicks "Exporteer dossier" on the mandate detail page
@@ -433,6 +433,7 @@ before storing it, and SHALL let the user download it.
 - AND the batch shows state generated
 
 #### Scenario: A file that fails the XSD is not stored
+@e2e exclude covered in part by tests/Unit/Receivables/SepaPain008GeneratorTest.php::testAWrongCheckDigitNamesTheMandate (phpunit: a mandate IBAN with a wrong check digit is refused and the error names the mandate). Not covered: the batch staying draft and showing the error on the screen.
 
 - GIVEN a collection whose mandate carries an IBAN with a wrong check digit
 - WHEN the bookkeeper chooses generate

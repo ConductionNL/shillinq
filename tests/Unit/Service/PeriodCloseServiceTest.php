@@ -385,6 +385,27 @@ final class PeriodCloseServiceTest extends TestCase {
 	}//end testReopenAppendsHistoryAndReason()
 
 	/**
+	 * A user without the period-closer role cannot reopen a closed period (REQ-PC-006).
+	 *
+	 * @return void
+	 */
+	public function testReopenIsForbiddenWithoutTheCloserRoleAndSavesNothing(): void {
+		$service = $this->buildService($this->period('closed'));
+		$this->groupManager->method('isAdmin')->willReturn(false);
+		$this->groupManager->method('isInGroup')->willReturn(false);
+
+		try {
+			$service->reopenPeriod('2026-01', 'adm-1', 'Correct a misclassified invoice', 'bob@org.nl');
+			self::fail('A user without the role reopened the period');
+		} catch (PeriodCloseException $e) {
+			self::assertSame(PeriodCloseService::ERR_FORBIDDEN, $e->getStatus());
+		}
+
+		self::assertNull($this->objectService->saved, 'A refused reopen saves nothing');
+
+	}//end testReopenIsForbiddenWithoutTheCloserRoleAndSavesNothing()
+
+	/**
 	 * Reopen requires a non-empty close reason (REQ-PC-006).
 	 *
 	 * @return void

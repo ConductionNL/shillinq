@@ -80,10 +80,12 @@ The segregation check MUST return one of three honest results for a given `Treas
 This change MUST perform a sweep of `ComplianceValidator.php` and sibling `*Validator.php`/`lib/Standards/`/`lib/Service/*Compliance*` files for other fabricated always-true results and report any finding, without silently bundling an unrelated fix into this change.
 
 #### Scenario: The default-arm fabrication for unimplemented ruleTypes is filed, not fixed here
-- **GIVEN** `evaluateRule()`'s `default => true` arm, which silently passes any `transaction-limit`/`reporting-period` `BankingRule` (declared in the REQ-SCHATKIST-003 enum, not yet implemented, no seed data today)
-- **WHEN** this change ships
-- **THEN** a Codeberg issue MUST exist documenting the finding (shillinq#442)
-- **AND** `evaluateRule()`'s `default` arm MUST remain unchanged by this change
+- **GIVEN** a `BankingRule` whose `ruleType` has no check yet (`transaction-limit` or `reporting-period`, declared in the REQ-SCHATKIST-003 enum)
+- **WHEN** `ComplianceValidator::isCompliant()` evaluates it
+- **THEN** the rule MUST fail closed, not pass: `evaluateRule()`'s `default` arm calls `failUncheckedRuleType()`, which returns `false`
+- **AND** a warning naming the rule number and rule type MUST be logged
+
+@e2e exclude: backend-only compliance-control logic, no UI surface; proven by tests/Unit/Lifecycle/ComplianceValidatorTest.php::testARuleTypeWithoutACheckFailsClosedAndIsLogged (phpunit)
 
 
 ## Notes
