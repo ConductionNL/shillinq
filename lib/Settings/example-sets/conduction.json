@@ -4945,6 +4945,34 @@
 				"status": "active",
 				"description": "Strippenkaart support en consultancy, 40 uur"
 			}
+		},
+		{
+			"key": "cd-per-diem-berlin",
+			"register": "shillinq",
+			"schema": "PerDiem",
+			"data": {
+				"perDiemNumber": "PDM-CD-0001",
+				"travelStartDate": "{{date:m-1+9}}",
+				"travelEndDate": "{{date:m-1+11}}",
+				"nightCount": 2,
+				"country": "DE",
+				"description": "Klantbezoek en workshop in Berlijn",
+				"administrationId": "ADM-001"
+			}
+		},
+		{
+			"key": "cd-per-diem-brussels",
+			"register": "shillinq",
+			"schema": "PerDiem",
+			"data": {
+				"perDiemNumber": "PDM-CD-0002",
+				"travelStartDate": "{{date:m-2+16}}",
+				"travelEndDate": "{{date:m-2+17}}",
+				"nightCount": 1,
+				"country": "BE",
+				"description": "Overleg met de Europese klant in Brussel",
+				"administrationId": "ADM-001"
+			}
 		}
 	]
 }
