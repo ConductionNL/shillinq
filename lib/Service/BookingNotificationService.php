@@ -166,6 +166,31 @@ class BookingNotificationService implements BookingNotificationServiceInterface 
 	}//end notifyRecipient()
 
 	/**
+	 * Hold a rate-limited notification back as a queued delivery for admin review.
+	 *
+	 * @param array{eventType: string, booking: array<mixed>, trigger: array<mixed>} $event   Booking event type, booking payload and the trigger.
+	 * @param string $address The resolved recipient address.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/bookings-notification-triggers/spec.md
+	 */
+	private function queueForReview(array $event, string $address): void {
+		$this->recordAuditTrail(
+			notification: [
+				'triggerName' => ($event['trigger']['name'] ?? $event['eventType']),
+				'triggerType' => $event['eventType'],
+				'bookingId' => (string)($event['booking']['id'] ?? ''),
+				'recipient' => $address,
+				'channel' => '',
+				'templateName' => '',
+			],
+			status: 'queued',
+			reason: 'rate limit reached, queued for admin review'
+		);
+	}//end queueForReview()
+
+	/**
 	 * Whether a notification is rate-limited or a duplicate within the trigger's window; each is logged.
 	 *
 	 * @param array{eventType: string, booking: array<mixed>, trigger: array<mixed>} $event   Booking event type, booking payload and the trigger.
@@ -194,18 +219,7 @@ class BookingNotificationService implements BookingNotificationServiceInterface 
 				'Shillinq: notification rate-limited',
 				['bookingId' => $bookingId, 'triggerType' => $event['eventType']]
 			);
-			$this->recordAuditTrail(
-				notification: [
-					'triggerName' => ($event['trigger']['name'] ?? $event['eventType']),
-					'triggerType' => $event['eventType'],
-					'bookingId' => $bookingId,
-					'recipient' => $address,
-					'channel' => '',
-					'templateName' => '',
-				],
-				status: 'queued',
-				reason: 'rate limit reached, queued for admin review'
-			);
+			$this->queueForReview(event: $event, address: $address);
 			return true;
 		}
 
@@ -270,7 +284,7 @@ class BookingNotificationService implements BookingNotificationServiceInterface 
 			$retryCount++;
 		}
 
-		$this->recordAllChannelsFailed(dispatch: $dispatch, retryCount: $retryCount, reason: (string)$failure);
+		$this->recordAllChannelsFailed(dispatch: $dispatch, outcome: ['retryCount' => $retryCount, 'reason' => (string)$failure]);
 
 	}//end dispatch()
 
@@ -287,16 +301,7 @@ class BookingNotificationService implements BookingNotificationServiceInterface 
 	 */
 	private function deliver(array $message, NotificationDispatch $dispatch): ?string {
 		if ($message['channel'] === 'email' && $this->mailer !== null) {
-			$sent = $this->mailer->send(
-				address: $dispatch->address(),
-				subject: (string)($message['subject'] ?? ''),
-				body: (string)($message['body'] ?? '')
-			);
-			if ($sent === true) {
-				return null;
-			}
-
-			return $this->mailer->failure();
+			return $this->mailFailure(message: $message, dispatch: $dispatch);
 		}
 
 		return $this->openconnectorFailure(
@@ -309,6 +314,29 @@ class BookingNotificationService implements BookingNotificationServiceInterface 
 			)
 		);
 	}//end deliver()
+
+	/**
+	 * Mail one notification through Nextcloud's mailer.
+	 *
+	 * @param array<string,string> $message  The rendered subject and body.
+	 * @param NotificationDispatch $dispatch The notification to one recipient.
+	 *
+	 * @return string|null Null when the mail was accepted, else why it was not.
+	 *
+	 * @spec openspec/changes/archive/2026-11-24-bookings-messages-and-embedding/tasks.md#task-1.2
+	 */
+	private function mailFailure(array $message, NotificationDispatch $dispatch): ?string {
+		$sent = $this->mailer->send(
+			address: $dispatch->address(),
+			subject: (string)($message['subject'] ?? ''),
+			body: (string)($message['body'] ?? '')
+		);
+		if ($sent === true) {
+			return null;
+		}
+
+		return $this->mailer->failure();
+	}//end mailFailure()
 
 	/**
 	 * Record a sent reminder on the booking it was for (REQ-BET-011): when and on which channel.
@@ -354,12 +382,13 @@ class BookingNotificationService implements BookingNotificationServiceInterface 
 	 * All channels failed — record final failure.
 	 *
 	 * @param NotificationDispatch $dispatch The notification to one recipient.
-	 * @param int $retryCount The failed attempts.
-	 * @param string $reason Why the last channel failed; empty when no channel was tried.
+	 * @param array{retryCount: int, reason: string} $outcome The failed attempts and why the last channel failed (empty when none was tried).
 	 *
 	 * @return void
 	 */
-	private function recordAllChannelsFailed(NotificationDispatch $dispatch, int $retryCount, string $reason): void {
+	private function recordAllChannelsFailed(NotificationDispatch $dispatch, array $outcome): void {
+		$retryCount = $outcome['retryCount'];
+		$reason     = $outcome['reason'];
 		if ($reason === '') {
 			$reason = 'all channels exhausted';
 		}

@@ -42,7 +42,7 @@ use Throwable;
  */
 class NotificationMailer {
 	/**
-	 * Why the last send failed; empty after a send that succeeded.
+	 * Why the last failed send failed; only read after a send answered false.
 	 *
 	 * @var string
 	 */
@@ -61,9 +61,21 @@ class NotificationMailer {
 	}//end __construct()
 
 	/**
+	 * Remember why a send failed.
+	 *
+	 * @param string $reason Why it failed.
+	 *
+	 * @return bool Always false, the answer of a failed send.
+	 */
+	private function refused(string $reason): bool {
+		$this->failure = $reason;
+		return false;
+	}//end refused()
+
+	/**
 	 * Why the last send failed, so an audit record can name it.
 	 *
-	 * @return string The reason; empty when the last send succeeded or none was made.
+	 * @return string The reason; only meaningful after a send answered false.
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-bookings-messages-and-embedding/tasks.md#task-1.2
 	 */
@@ -83,11 +95,9 @@ class NotificationMailer {
 	 * @spec openspec/changes/archive/2026-11-24-bookings-messages-and-embedding/tasks.md#task-1.2
 	 */
 	public function send(string $address, string $subject, string $body): bool {
-		$this->failure = '';
 		if ($this->mailer->validateMailAddress($address) === false) {
 			$this->logger->info('Shillinq: notification not mailed, the address is not an email address');
-			$this->failure = 'The address is not an email address';
-			return false;
+			return $this->refused(reason: 'The address is not an email address');
 		}
 
 		try {
@@ -98,14 +108,12 @@ class NotificationMailer {
 			$failed = $this->mailer->send($message);
 		} catch (Throwable $e) {
 			$this->logger->error('Shillinq: notification mail could not be sent', ['exception' => $e->getMessage()]);
-			$this->failure = $e->getMessage();
-			return false;
+			return $this->refused(reason: $e->getMessage());
 		}
 
 		if ($failed !== []) {
 			$this->logger->warning('Shillinq: the mail server refused the notification mail');
-			$this->failure = 'The mail server refused the message';
-			return false;
+			return $this->refused(reason: 'The mail server refused the message');
 		}
 
 		return true;
