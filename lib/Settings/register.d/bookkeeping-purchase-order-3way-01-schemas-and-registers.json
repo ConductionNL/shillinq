@@ -1139,7 +1139,8 @@
             "startMatching": {
               "from": "received",
               "to": "matching",
-              "label": "Match starten"
+              "label": "Match starten",
+              "requires": "OCA\\Shillinq\\Lifecycle\\SupplierInvoiceMatchGuard"
             },
             "matchSuccess": {
               "from": "matching",
@@ -1154,7 +1155,8 @@
             "approveMatched": {
               "from": "matched",
               "to": "approved",
-              "label": "Goedkeuren"
+              "label": "Goedkeuren",
+              "requires": "OCA\\Shillinq\\Lifecycle\\SupplierInvoiceMatchGuard"
             },
             "approveException": {
               "from": "exception",

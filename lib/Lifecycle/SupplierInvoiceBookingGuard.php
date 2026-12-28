@@ -43,10 +43,12 @@ class SupplierInvoiceBookingGuard implements LifecycleGuardInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param SupplierInvoiceChecksInterface $checks The shared supplier invoice checks.
+	 * @param SupplierInvoiceChecksInterface $checks       The shared supplier invoice checks.
+	 * @param BlockedPayeeRefusal            $blockedPayee The blocked-payee message, shared with the match guard.
 	 */
 	public function __construct(
 		private readonly SupplierInvoiceChecksInterface $checks,
+		private readonly BlockedPayeeRefusal $blockedPayee = new BlockedPayeeRefusal(),
 	) {
 
 	}//end __construct()
@@ -117,8 +119,9 @@ class SupplierInvoiceBookingGuard implements LifecycleGuardInterface {
 			return 'The invoice cannot be booked: its supplier is not recognised. Choose the supplier first.';
 		}
 
-		if (($payee['lifecycleState'] ?? '') === 'blocked') {
-			return $this->blockedPayeeRefusal(payee: $payee);
+		$blocked = $this->blockedPayee->forPayee(payee: $payee);
+		if ($blocked !== null) {
+			return $blocked;
 		}
 
 		if (trim((string)($payee['defaultExpenseAccountNumber'] ?? '')) !== '') {
@@ -128,23 +131,6 @@ class SupplierInvoiceBookingGuard implements LifecycleGuardInterface {
 		return $this->missingAccountRefusal(lines: $lines);
 
 	}//end supplierRefusal()
-
-	/**
-	 * The refusal for a supplier that is on hold, naming the block and its reason when one is recorded.
-	 *
-	 * @param array<string, mixed> $payee The blocked payee.
-	 *
-	 * @return string
-	 */
-	private function blockedPayeeRefusal(array $payee): string {
-		$reason = trim((string)($payee['paymentBlockReason'] ?? ''));
-		if ($reason === '') {
-			return 'The invoice cannot be booked: its supplier is blocked. Unblock the supplier first.';
-		}
-
-		return sprintf('The invoice cannot be booked: its supplier is blocked (%s). Unblock the supplier first.', $reason);
-
-	}//end blockedPayeeRefusal()
 
 	/**
 	 * The refusal for the first line linked to a purchase order, or null.
