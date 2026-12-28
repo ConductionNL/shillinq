@@ -161,7 +161,12 @@ final class GRIRClearingInventoryConfigTest extends TestCase {
 	public function testTheValuationIsFoundThroughTheReceiptMove(): void {
 		$this->seedConfigAndLine(active: true);
 		$this->os->seed('StockMove', [['id' => 'sm-1', 'uuid' => 'move-uuid-1', 'administrationId' => 'adm-1', 'movementNumber' => 'SM-0007-GL4']]);
-		$this->os->seed('InventoryValuation', [['id' => 'v-1', 'uuid' => 'iv-uuid-9', 'administrationId' => 'adm-1', 'lastStockMoveUuid' => 'move-uuid-1']]);
+		$this->os->seed('InventoryValuation', [[
+			'id' => 'v-1',
+			'uuid' => 'iv-uuid-9',
+			'administrationId' => 'adm-1',
+			'lastStockMoveUuid' => 'move-uuid-1',
+		]]);
 
 		$this->service->createGRIRPosting(
 			'adm-1',
