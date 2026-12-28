@@ -476,15 +476,28 @@ class GRIRClearingService implements GRIRClearingServiceInterface {
 		}
 
 		$run->inventoryReceipt = true;
-		$run->valuationId = trim((string)($run->grnLine['inventoryValuationId'] ?? ''));
-		if ($run->valuationId === '') {
-			$run->valuationId = (new ReceiptValuationLookup(records: $this->records()))->valuationIdFor(
-				administrationId: $run->administrationId,
-				grnNumber: (string)($run->grn['grnNumber'] ?? ''),
-				grnLineId: (string)($run->grnLine['id'] ?? ($run->grnLine['@self']['id'] ?? ''))
-			);
-		}
+		$run->valuationId = $this->receiptValuationId(run: $run);
 	}//end applyInventoryConfig()
+
+	/**
+	 * The valuation id of the receipt line: the one the line names, else the
+	 * one read back through the receipt's StockMove; '' when there is none yet.
+	 *
+	 * @param GRIRClearingRun $run The clearing run.
+	 *
+	 * @return string The valuation id.
+	 */
+	private function receiptValuationId(GRIRClearingRun $run): string {
+		$named = trim((string)($run->grnLine['inventoryValuationId'] ?? ''));
+		if ($named !== '') {
+			return $named;
+		}
+
+		return (new ReceiptValuationLookup(records: $this->records(), administrationId: $run->administrationId))->valuationIdFor(
+			grnNumber: (string)($run->grn['grnNumber'] ?? ''),
+			grnLineId: (string)($run->grnLine['id'] ?? ($run->grnLine['@self']['id'] ?? ''))
+		);
+	}//end receiptValuationId()
 
 	/**
 	 * Whether the PO line's ToleranceProfile names its own clearing account.

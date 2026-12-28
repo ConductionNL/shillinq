@@ -40,53 +40,64 @@ final class ReceiptValuationLookup {
 	/**
 	 * Create the lookup.
 	 *
-	 * @param SchemaRecordStore $records The record store of the register.
+	 * @param SchemaRecordStore $records          The record store of the register.
+	 * @param string            $administrationId Administration scope.
 	 */
 	public function __construct(
 		private readonly SchemaRecordStore $records,
+		private readonly string $administrationId,
 	) {
 	}//end __construct()
 
 	/**
 	 * The valuation id of a receipt line.
 	 *
-	 * @param string $administrationId Administration scope.
-	 * @param string $grnNumber        The goods receipt note number.
-	 * @param string $grnLineId        The goods receipt line id.
+	 * @param string $grnNumber The goods receipt note number.
+	 * @param string $grnLineId The goods receipt line id.
 	 *
 	 * @return string The valuation id, '' when the line has no posted move or valuation yet.
 	 *
 	 * @spec openspec/specs/inventory-cogs-posting/spec.md
 	 */
-	public function valuationIdFor(string $administrationId, string $grnNumber, string $grnLineId): string {
+	public function valuationIdFor(string $grnNumber, string $grnLineId): string {
 		if ($grnNumber === '' || $grnLineId === '') {
 			return '';
 		}
 
-		$move = $this->records->findOne(
+		$move = $this->find(
 			schema: 'StockMove',
-			filters: [
-				'administrationId' => $administrationId,
-				'movementNumber' => (new StockMoveNumber())->forReceiptLine(grnNumber: $grnNumber, grnLineId: $grnLineId),
-			]
+			key: 'movementNumber',
+			value: (new StockMoveNumber())->forReceiptLine(grnNumber: $grnNumber, grnLineId: $grnLineId)
 		);
-		if ($move === null) {
-			return '';
-		}
-
-		$moveUuid = (string)($move['uuid'] ?? ($move['@self']['uuid'] ?? ($move['id'] ?? '')));
+		$moveUuid = $this->idOf(row: $move);
 		if ($moveUuid === '') {
 			return '';
 		}
 
-		$valuation = $this->records->findOne(
-			schema: 'InventoryValuation',
-			filters: ['administrationId' => $administrationId, 'lastStockMoveUuid' => $moveUuid]
-		);
-		if ($valuation === null) {
-			return '';
-		}
-
-		return (string)($valuation['uuid'] ?? ($valuation['@self']['uuid'] ?? ($valuation['id'] ?? '')));
+		return $this->idOf(row: $this->find(schema: 'InventoryValuation', key: 'lastStockMoveUuid', value: $moveUuid));
 	}//end valuationIdFor()
+
+	/**
+	 * One record of the administration by a property value.
+	 *
+	 * @param string $schema Schema slug.
+	 * @param string $key    Property name.
+	 * @param string $value  Property value.
+	 *
+	 * @return array<string,mixed>|null The record, or null.
+	 */
+	private function find(string $schema, string $key, string $value): ?array {
+		return $this->records->findOne(schema: $schema, filters: ['administrationId' => $this->administrationId, $key => $value]);
+	}//end find()
+
+	/**
+	 * The uuid of a record, falling back to its id; '' when there is no record.
+	 *
+	 * @param array<string,mixed>|null $row The record.
+	 *
+	 * @return string The uuid or id.
+	 */
+	private function idOf(?array $row): string {
+		return (string)($row['uuid'] ?? ($row['@self']['uuid'] ?? ($row['id'] ?? '')));
+	}//end idOf()
 }//end class
