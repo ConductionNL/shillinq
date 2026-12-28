@@ -81,10 +81,13 @@ integration exception path; it owns no signing engine, PKI material, or local tr
 @e2e exclude backend integration: the IEventDispatcher dispatch + SigningConcludedEvent consumption are server-side, asserted via unit, not UI
 
 #### Scenario: A finance document signature is dispatched to docudesk via IEventDispatcher and fails closed when docudesk is absent
+@e2e exclude covered by tests/Unit/Service/Signing/SigningDelegationServiceTest.php::testRequestSignatureWritesStatusRequestedOnHandled and ::testRequestSignatureFailsClosedWhenNotHandled, and tests/Unit/Service/Signing/SigningFailsClosedTest.php::testASignatureRequestWithoutFilinqThrows (phpunit: a handled event sets signingRequestRef and signingStatus requested, an unhandled one or a missing app throws and dispatches nothing)
 
 - **GIVEN** a finance document (`ACMReport` / jaarrekening / management letter) in shillinq that requires a signature
 - **WHEN** an operator requests the signature
 - **THEN** shillinq MUST dispatch `OCA\DocuDesk\Event\DocumentSigningRequestedEvent` via `IEventDispatcher`, and only on `isHandled() === true` with a non-null `getSigningRequestId()` set `signingRequestRef` and `signingStatus = requested`; if docudesk is not installed or did not handle the event it MUST throw and MUST NOT advance, mark signed, or produce any local signature/PKI fingerprint
+
+@e2e exclude covered by tests/Unit/Service/Signing/SigningDelegationServiceTest.php::testRequestSignatureWritesStatusRequestedOnHandled and ::testRequestSignatureFailsClosedWhenNotHandled and tests/Unit/Service/Signing/SigningFailsClosedTest.php::testASignatureRequestWithoutFilinqThrows (phpunit: a handled event sets the request reference and `requested`, an unhandled one throws, and an absent signing app throws without dispatching). The code now delegates to filinq and its `DocumentSigningRequestedEvent`; this scenario still names docudesk.
 
 #### Scenario: The ACMReport `sign` transition is the production trigger that reaches requestSignature()
 
@@ -95,16 +98,21 @@ integration exception path; it owns no signing engine, PKI material, or local tr
 @e2e exclude covered by tests/Unit/Listener/ACMReportSignTransitionListenerTest.php::testSignTransitionCallsRequestSignatureAndPersists, ::testNonSignActionIsIgnored, ::testNonAcmReportSchemaIsIgnored, ::testAlreadyRequestedStatusSkipsDuplicateRequest (phpunit)
 
 #### Scenario: The concluded signing outcome is consumed by a listener and drives the local GL consequence
+@e2e exclude covered by tests/Unit/Service/Signing/SigningDelegationServiceTest.php::testOnSigningCallbackSignedWritesFieldsAndFiresConsequence and ::testOnSigningCallbackIsIdempotent, and tests/Unit/AppInfo/SigningDelegationRegistrationTest.php::testEachListenerIsBoundToItsOwnEvent (phpunit: a signed outcome writes the fields and fires the consequence once, a repeat is a no-op, the listener is registered)
 
 - **GIVEN** a finance object with `signingStatus = requested` and a stored `signingRequestRef`
 - **WHEN** docudesk dispatches `OCA\DocuDesk\Event\SigningConcludedEvent` with `getSourceApp() === 'shillinq'` and `getStatus() === 'signed'`
 - **THEN** the registered shillinq listener MUST project `signingStatus = signed` (with `signedDocumentRef` from the event) onto the matching finance object and fire the existing submission/GL consequence exactly once; a repeated conclusion MUST be a no-op
+
+@e2e exclude covered by tests/Unit/Service/Signing/SigningDelegationServiceTest.php::testOnSigningCallbackSignedWritesFieldsAndFiresConsequence and ::testOnSigningCallbackIsIdempotent and tests/Unit/Listener/ConcludedOutcomeListenersTest.php::testSignedPersistsMirrorAndGate (phpunit: the service writes the status, provider, level and signed document reference and fires the consequence once and not again on a repeat, and the listener projects `signed` with the document reference onto the subject and opens its submission gate).
 
 #### Scenario: No phantom integration-registry call remains and shillinq never signs on local authority
 
 - **GIVEN** the shillinq codebase after this change
 - **WHEN** scanned in `lib/` for `$registry->call('docudesk'`, for `createSigningRequest`, and for hard-coded docudesk transport in `lib/Service/Signing/`
 - **THEN** the docudesk `$registry->call(...)` / `createSigningRequest` path MUST be gone (replaced by the IEventDispatcher dispatch), and no code path MUST mark a document signed without a docudesk-delivered `SigningConcludedEvent`
+
+@e2e exclude covered by tests/Unit/Signing/DelegatedSigningSourceScanTest.php::testNoRegistryCallToDocudeskOrDecidesk, ::testNoLegacyCreateSigningRequest (phpunit)
 
 ### Requirement: REQ-SIGN-002 — Governance sign-off SHALL be modelled as a decidesk Decision (signature-as-method); shillinq consumes only the outcome
 
@@ -122,10 +130,13 @@ authority. The mirror fields are written **only** by the decidesk `DecisionConcl
 listener (REQ-SIGN-005).
 
 #### Scenario: Board adoption of the annual accounts is a decidesk Decision
+@e2e exclude covered by tests/Unit/Service/Signing/SignoffDecisionServiceTest.php::testRequestSignoffWritesOutcomePending (phpunit: requesting sign-off stores the decision reference and sets decisionOutcome pending)
 
 - **GIVEN** an `AnnualReport` in `in-review` (or `opgemaakt`) awaiting adoption by the AV
 - **WHEN** adoption is requested
 - **THEN** shillinq MUST raise a decidesk **adoption** `Decision` via `SignoffDecisionService::requestSignoff()`, set `decisionOutcome = pending`, store `decisionRef`, and MUST NOT advance to `vastgesteld` on any app-local approval transition
+
+@e2e exclude partly covered by tests/Unit/Service/Signing/SignoffDecisionServiceTest.php::testRequestSignoffWritesOutcomePending (phpunit: the request stores the decision reference and sets `decisionOutcome = pending`). That the report does not advance to `vastgesteld` on a local transition is not asserted.
 
 #### Scenario: shillinq owns no approval state machine
 
@@ -150,12 +161,14 @@ A finance object MUST NOT self-advance these transitions while the consumed outc
 `pending` / `requested` / `in-progress`.
 
 #### Scenario: An ACM report cannot advance to ready-for-submission without a completed signature
+@e2e exclude no test asserts this yet and the rule is not built: the `ACMReport.sign` transition declares only from, to and label, so it commits on the request and `ready-for-submission` is reached before any `signed` status or `approved` decision outcome exists; ACMReportSignTransitionListener raises the signature request only after the transition has committed
 
 - **GIVEN** an `ACMReport` in `draft` with `signingStatus = requested` and `decisionOutcome = pending`
 - **WHEN** a transition to `ready-for-submission` is attempted
 - **THEN** it MUST be rejected; only a `signed` signing status and/or an `approved` decision outcome permits the transition
 
 #### Scenario: Adoption is gated on the decidesk outcome
+@e2e exclude no test asserts this yet and the rule is not built: `AnnualReportGuard::canVaststellen`, which both `vaststellen` transitions require, checks the auditor's statement only and never reads `decisionOutcome`, so a report with a pending decision can be determined
 
 - **GIVEN** an `AnnualReport` in `in-review` with `decisionOutcome = pending`
 - **WHEN** `vaststellen` is attempted
@@ -172,10 +185,13 @@ deprecated / `x-delegated-to: docudesk` and retained only for legacy provenance
 (REQ-SIGN-009).
 
 #### Scenario: No local PKI signature is produced
+@e2e exclude covered by tests/Unit/Service/Signing/NoLocalSigningEngineGuardTest.php::testAcmReportGeneratorHasNoSignMethod (phpunit: AcmReportGenerator has no sign method)
 
 - **GIVEN** the shillinq codebase
 - **WHEN** searched for `AcmReportGenerator::sign` and any PKI/certificate signing code path
 - **THEN** no `sign()` handler and no code path producing a local cryptographic signature or fingerprint MUST exist; the `signReport` action instead raises a docudesk signing request (REQ-SIGN-001)
+
+@e2e exclude covered by tests/Unit/Signing/DelegatedSigningSourceScanTest.php::testNoLocalPkiSigning, ::testNoSignHandlerOnTheReportGenerator (phpunit)
 
 ### Requirement: REQ-SIGN-005 — Cross-app sign-off DECISIONS SHALL be delegated to decidesk via IEventDispatcher, request-then-consume-outcome; DOCUMENT e-signature is governed by REQ-SIGN-001
 
@@ -212,10 +228,13 @@ REQ-SIGN-001 (also `IEventDispatcher`-based); it is not restated here.
 @e2e exclude backend integration: the IEventDispatcher dispatch + DecisionConcludedEvent consumption are server-side, asserted via unit, not UI
 
 #### Scenario: Sign-off decisions are dispatched to decidesk via IEventDispatcher and fail closed when decidesk is absent
+@e2e exclude covered by tests/Unit/Service/Signing/SignoffDecisionServiceTest.php::testRequestSignoffFailsClosedWhenNotHandled and tests/Unit/Service/Signing/SigningFailsClosedTest.php::testASignoffRequestWithoutDecidiqThrows (phpunit: an unhandled decision request or a missing app throws and never auto-approves)
 
 - **GIVEN** a finance object (`ACMReport` / `ActuarialValuation` / `AnnualReport`) awaiting governance sign-off
 - **WHEN** an operator requests the sign-off
 - **THEN** shillinq MUST dispatch `OCA\Decidesk\Event\DecisionRequestedEvent` via `IEventDispatcher`, and only on `isHandled() === true` with a non-null `getDecisionId()` set `decisionRef` and `decisionOutcome = pending`; if decidesk is not installed or did not handle the event it MUST throw and MUST NOT advance or auto-approve
+
+@e2e exclude covered by tests/Unit/Service/Signing/SignoffDecisionServiceTest.php::testRequestSignoffFailsClosedWhenNotHandled and tests/Unit/Service/Signing/SigningFailsClosedTest.php::testASignoffRequestWithoutDecidiqThrows (phpunit: an unhandled event throws, and an absent decision app throws without dispatching). The code now delegates to decidiq and its `DecisionRequestedEvent`; this scenario still names decidesk.
 
 #### Scenario: The decision request is wired to a real AnnualReport lifecycle trigger, not left orphaned
 
@@ -226,16 +245,21 @@ REQ-SIGN-001 (also `IEventDispatcher`-based); it is not restated here.
 @e2e exclude covered by tests/Unit/Listener/AnnualReportSignoffRequestListenerTest.php::testOpgemaaktTransitionCallsRequestSignoffAndPersists, ::testExistingDecisionOutcomeSkipsDuplicateRequest (phpunit)
 
 #### Scenario: The concluded decision outcome is consumed by a listener and drives the local GL consequence
+@e2e exclude covered by tests/Unit/Service/Signing/SignoffDecisionServiceTest.php::testOnDecisionCallbackApprovedWritesFieldsAndFiresConsequence and ::testOnDecisionCallbackIsIdempotent (phpunit: an approved outcome writes the fields and fires the consequence once, a repeat is a no-op)
 
 - **GIVEN** a finance object with `decisionOutcome = pending` and a stored `decisionRef`
 - **WHEN** decidesk dispatches `OCA\Decidesk\Event\DecisionConcludedEvent` with `getSourceApp() === 'shillinq'` and `getStatus() === 'approved'`
 - **THEN** the registered shillinq listener MUST project `decisionOutcome = approved` onto the matching finance object and fire the existing GL posting / lifecycle consequence exactly once; a repeated conclusion MUST be a no-op
+
+@e2e exclude covered by tests/Unit/Service/Signing/SignoffDecisionServiceTest.php::testOnDecisionCallbackApprovedWritesFieldsAndFiresConsequence and ::testOnDecisionCallbackIsIdempotent and tests/Unit/Listener/SignoffDecisionConcludedListenerTest.php::testApprovedProjectsOutcomeAndOpensGate (phpunit: the service writes the outcome and the decision reference and fires the consequence once and not again on a repeat, and the listener projects `approved` with the decision reference onto the subject and opens its sign-off gate).
 
 #### Scenario: No phantom integration-registry call remains for either delegation path
 
 - **GIVEN** the shillinq codebase
 - **WHEN** scanned for `$registry->call('decidesk'`, `$registry->call('docudesk'`, and for hard-coded decidesk/docudesk transport in `lib/Service/Signing/`
 - **THEN** neither `$registry->call(...)` path MUST exist; both delegation paths MUST be `IEventDispatcher`-based (decidesk per this requirement, docudesk per REQ-SIGN-001)
+
+@e2e exclude covered by tests/Unit/Signing/DelegatedSigningSourceScanTest.php::testNoRegistryCallToDocudeskOrDecidesk (phpunit)
 
 ### Requirement: REQ-SIGN-006 — The accounting consequence of a completed signature/decision SHALL stay in shillinq and fire on the consumed outcome
 
@@ -251,6 +275,7 @@ the consequence MUST still fire:
 - `ActuarialValuation` `decisionOutcome == approved` → the IAS19 actuarial posting runs.
 
 #### Scenario: The GL posting still fires when adoption completes
+@e2e exclude covered by tests/Unit/Service/Signing/SignoffDecisionServiceTest.php::testOnDecisionCallbackApprovedWritesFieldsAndFiresConsequence (phpunit: the consequence callback runs when the decision is approved and not when it is rejected, see ::testOnDecisionCallbackRejectedDoesNotFireConsequence)
 
 - **GIVEN** an `AnnualReport` whose adoption `decisionOutcome` transitions to `approved` via the decidesk callback
 - **WHEN** shillinq consumes the outcome
@@ -274,12 +299,14 @@ documents — with no write actions and no local event store.
 
 
 #### Scenario: The signing-trail nav leaf is removed but the page stays routable
+@e2e exclude no test asserts this yet and the nav half is not built: `src/manifest.json` still lists `BookkeepingSigningTrail` as a Bookkeeping menu leaf and `src/menu-layout.json` does not remove it; the page stays routable (tests/vitest/signingTrailPage.spec.js)
 
 - **GIVEN** `src/menu-layout.json`
 - **WHEN** the navigation is rendered
 - **THEN** `BookkeepingSigningTrail` MUST NOT appear as a Bookkeeping nav leaf, **and** its page MUST remain reachable by direct route (deep-link), consistent with the existing `removals` pattern
 
 #### Scenario: The surviving page owns no local trail
+@e2e exclude covered by tests/vitest/signingTrailPage.spec.js (vitest): a read-only logs page on the OpenRegister audit-trail endpoint, no write action, and no register schema that stores a trail
 
 - **GIVEN** the (if implemented) `BookkeepingSigningTrail` page
 - **WHEN** inspected
@@ -295,6 +322,7 @@ the object-acl `manage` permission, and subjects in `nl` + `en` (metadata-only).
 imperative notification dispatch (gate-18); no app-local signing engine emits them.
 
 #### Scenario: Finance users are notified when the outcome arrives
+@e2e exclude covered by tests/Unit/Settings/SigningOutcomeNotificationsTest.php::testAnOutcomeNotifiesOwnerAndManagersInBothLanguages and ::testTheSigningClassesDispatchNothing (phpunit): eight rules on ACMReport, AnnualReport and ActuarialValuation fire on the update that sets the mirror field, notify the owner and the manage group with nl and en subjects, and the signing classes send nothing themselves; OpenRegister's engine delivering them is not asserted here
 
 - **GIVEN** an `ACMReport` whose `signingStatus` transitions to `signed` (or an `AnnualReport` whose `decisionOutcome` transitions to `approved`)
 - **WHEN** the relevant `SigningConcludedEvent` / `DecisionConcludedEvent` listener writes the mirror
@@ -328,6 +356,7 @@ fields). Data MUST never be silently dropped.
 @e2e exclude covered by tests/Unit/Repair/DelegateSigningMigrationRepairTest.php::testBackfillsLegacyObjects (phpunit)
 
 #### Scenario: Accounting status is never dropped by the migration
+@e2e exclude a backend repair step with no screen; covered by phpunit tests/Unit/Repair/DelegateSigningMigrationRepairTest.php::testBackfillsLegacyObjects (the accounting status stays as it was; only the signing reference fields are added) and ::testSkipsAlreadyMigratedObjects (a second run saves nothing).
 
 - **GIVEN** the set of `ACMReport`, `ActuarialValuation`, and `AnnualReport` objects before migration
 - **WHEN** the migration runs to completion and again (idempotency)

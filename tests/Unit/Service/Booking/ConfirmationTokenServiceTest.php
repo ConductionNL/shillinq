@@ -39,6 +39,8 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Shillinq\Util\ObjectRows;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Issuing, validating, redeeming, revoking and sending appointment
@@ -52,6 +54,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses   \OCA\Shillinq\Service\Booking\TimezoneResolver
  * @uses   \OCA\Shillinq\Support\FleetAppId
  */
+#[UsesClass(ObjectRows::class)]
 class ConfirmationTokenServiceTest extends TestCase {
 
 	/**

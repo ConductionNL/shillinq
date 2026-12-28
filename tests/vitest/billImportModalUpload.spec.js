@@ -13,6 +13,7 @@
 
 import axios from '@nextcloud/axios'
 import { showError } from '@nextcloud/dialogs'
+import { emit } from '@nextcloud/event-bus'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import BillImportModal from '../../src/modals/BillImportModal.vue'
 import {
@@ -349,5 +350,66 @@ describe('BillImportModal state', () => {
 		vm.busy = false
 		vm.onClose()
 		expect(vm.emitted).toEqual([['close']])
+	})
+})
+
+describe('BillImportModal save', () => {
+	/**
+	 * A modal at the review step of a pending draft with every required field set.
+	 *
+	 * @return {object}
+	 */
+	function reviewing() {
+		const vm = modal()
+		vm.step = 'review'
+		vm.importedRecord = { id: 'si-1', extractionStatus: 'pending-review' }
+		vm.form = {
+			supplier: 'S-9',
+			invoiceNumber: 'U-1',
+			invoiceDate: '2026-02-01',
+			glAccount: '4000',
+			amount: 12.1,
+			vatAmount: 2.1,
+		}
+		return vm
+	}
+
+	it('closes and refreshes the open-creditors widget after a successful save', async () => {
+		emit.mockClear()
+		axios.put.mockResolvedValue({ data: { record: { id: 'si-1' } } })
+		const vm = reviewing()
+
+		await vm.onSave()
+
+		const [url, body] = axios.put.mock.calls[0]
+		expect(url).toContain('/apps/shillinq/api/v1/extraction/drafts/si-1')
+		expect(body).toMatchObject({ invoiceNumber: 'U-1', totalInclVat: 1210, totalVat: 210 })
+		expect(emit).toHaveBeenCalledWith('cn:widget:refresh', { widget: 'widget-open-creditors' })
+		expect(vm.emitted).toEqual([['imported', { id: 'si-1' }], ['close']])
+	})
+
+	it('stays open with the server message when the save is refused', async () => {
+		emit.mockClear()
+		axios.put.mockRejectedValue({
+			response: { status: 409, data: { error: 'This invoice number already exists for this supplier' } },
+		})
+		const vm = reviewing()
+
+		await vm.onSave()
+
+		expect(vm.error).toBe('This invoice number already exists for this supplier')
+		expect(vm.emitted).toEqual([])
+		expect(emit).not.toHaveBeenCalled()
+		expect(vm.busy).toBe(false)
+	})
+
+	it('does not save while a required field is missing', async () => {
+		const vm = reviewing()
+		vm.form.glAccount = ''
+
+		await vm.onSave()
+
+		expect(axios.put).not.toHaveBeenCalled()
+		expect(vm.emitted).toEqual([])
 	})
 })

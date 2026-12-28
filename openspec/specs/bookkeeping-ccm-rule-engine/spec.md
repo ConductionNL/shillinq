@@ -113,6 +113,7 @@ code execution.
 5. No `eval()`, `shell_exec()`, `exec()`, `assert()`, or dynamic class instantiation.
 
 #### Scenario: Rule DSL is validated on registration
+@e2e exclude partly covered by tests/Unit/Service/CcmRuleEngineTest.php::testUnknownOperatorFailsValidation and ::testMultiKeyNodeFailsValidation (phpunit: `validateDsl()` throws on an unknown operator and on a malformed node), and ::testUncompilableRuleFailsClosed (an uncompilable stored rule never fires). Spec drift: nothing calls `validateDsl()` when a `CcmRule` is saved (outside its own recursion its only caller is `compileRule()`, which runs when a rule is evaluated, not when it is saved), so a rule with an unknown operator is still created.
 
 - **GIVEN** a `ccm-rule` with invalid DSL (e.g., unknown operator)
 - **WHEN** the rule is saved
@@ -126,6 +127,7 @@ code execution.
 - **THEN** the RuleEngine MUST reuse the cached AST without recompilation (≤10µs lookup overhead)
 
 #### Scenario: DSL evaluation produces diagnostic metadata
+@e2e exclude covered by tests/Unit/Service/CcmRuleEngineTest.php::testBaselineDeviationWithDiagnostics (phpunit) — an amount of 9,200 against a mean of 5,000 and a standard deviation of 1,200 fires with `z_score` 3.5, `baseline_mean` and `baseline_stddev`, and 6,000 does not fire.
 
 - **GIVEN** a rule evaluating `value-deviates-from-baseline` with z-score=3.5
 - **WHEN** the rule fires (z-score exceeds 3.0 threshold)
@@ -152,6 +154,7 @@ The system SHALL satisfy this requirement: Synchronous rules MUST add ≤100ms l
 - Baseline computation (used by sync + async rules) runs concurrently with the async sweep; baseline recomputation SLA: ≤1 hour.
 
 #### Scenario: Journal posting latency is within SLA
+@e2e exclude a p95 latency target over a day's postings; a unit test cannot hold it, and nothing in the repo measures posting time with rules active
 
 - **GIVEN** a journal entry with 10 active sync rules
 - **WHEN** the entry is posted
@@ -220,6 +223,7 @@ open → under-investigation → {dismissed-with-rationale | confirmed-control-d
 - **THEN** a scheduled job MUST auto-transition the finding to `status=escalated`, set `escalated_to = CFO`, set `escalated_at = now`, and send a notification to the CFO
 
 #### Scenario: Finding evidence is immutable
+@e2e exclude not covered: `CcmFinding.evidence` is described as never updated, and tests/Unit/Service/CcmRuleEngineFragmentTest.php::testEverySchemaDeclaresAuditTrail (phpunit) asserts that the schema keeps an audit trail, but no test changes a finding's status and asserts the evidence stays the same.
 
 - **GIVEN** a finding with `evidence = {journal_entry: {...}, posting_user: "alice@example.com"}`
 - **WHEN** the finding's `status` is later changed to `dismissed-acceptable-risk`
@@ -257,6 +261,7 @@ The **SoD matrix** (`ccm-segregation-matrix`) defines function-code conflicts:
 - **THEN** a `ccm-user-function-assignment` record is created for alice with `conflict_with = [{ "function": "PAYMENT-RELEASE", "severity": "critical" }]`, and the SoD-03 rule triggers a finding
 
 #### Scenario: SoD violation can be overridden with documented compensating control
+@e2e exclude partly covered by tests/Unit/Lifecycle/CcmFindingGuardTest.php::testFindingWithRationaleCanDismiss and ::testFindingWithoutRationaleCannotDismiss (phpunit: a finding is dismissed only with a rationale). Not covered: `compensating_controls_allowed` and a rationale that must refer to one of them; the guard checks that a rationale exists, not what it says.
 
 - **GIVEN** a critical SoD finding (user holds conflicting functions)
 - **WHEN** the rule_owner reviews the finding and sees `compensating_controls_allowed = ["Secondary approval by CFO"]`
@@ -297,12 +302,14 @@ deliverable:
 5. No report is auto-published; human approval is mandatory.
 
 #### Scenario: Monthly report is generated with trend analysis
+@e2e exclude not covered, spec drift: `CcmAuditCommitteeReport` declares a `trendAnalysis` field, but no code generates a report or fills it, so the fire-rate, dismissal-rate and time-to-resolution trends do not exist. Only the approval gate is tested, in tests/Unit/Lifecycle/CcmFindingGuardTest.php::testReportWithApproverAndSummaryCanApprove.
 
 - **GIVEN** a `ccm-audit-committee-report` for period="2026-05"
 - **WHEN** the report is generated
 - **THEN** `trend_analysis` MUST include: SoD-rule fire-rate (this month vs. last month), dismissal-rate trend, average time-to-resolution trend, and a flag if any rule's fire-rate has drifted >10% above baseline
 
 #### Scenario: SOX mode report includes deficiency ratings
+@e2e exclude not covered, spec drift: `CcmAuditCommitteeReport` declares a `soxDeficiencies` field, but no code reads a `sox_mode` setting or fills it, so no finding is turned into a rated deficiency with a remediation plan.
 
 - **GIVEN** `sox_mode=true` and a critical SoD finding escalated to control-deficiency status
 - **WHEN** the period-end report is generated
@@ -384,6 +391,7 @@ Each seed rule ships with DSL logic, parameter defaults, severity, evaluation mo
 - **THEN** `benford_chi_square_threshold` MUST default to 0.05 (p-value), grounded in Nigrini 1996 forensic-accounting research and cited in the rule documentation
 
 #### Scenario: Custom rules can be authored by admin users
+@e2e exclude not covered, spec drift: the `CcmRule` schema defaults `enabled` to true, so a new custom rule is created enabled, not disabled as this scenario says. tests/Unit/Service/CcmRuleEngineFragmentTest.php::testSeedLibraryShipsSixtyRulesAndSodMatrix covers the shipped rules only.
 
 - **GIVEN** a tenant admin user
 - **WHEN** they create a new `ccm-rule` with `control_family="custom"` and valid DSL
@@ -426,6 +434,7 @@ captured in OR's append-only, hash-chained audit log. Shillinq MUST NOT
 ship an `AuditService`, `AuditLogger`, or app-local audit table.
 
 #### Scenario: Rule modification is audit-trailed
+@e2e exclude partly covered by tests/Unit/Service/CcmRuleEngineFragmentTest.php::testEverySchemaDeclaresAuditTrail (phpunit: every schema, `CcmRule` included, has the audit trail switched on). Not covered: the content of the audit event (actor, `beforeState`, `afterState`, hash chain), which OpenRegister writes and this app's tests do not read.
 
 - **GIVEN** a rule with DSL logic modified from v1 to v2
 - **WHEN** the audit trail is queried for that rule

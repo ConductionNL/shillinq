@@ -38,15 +38,18 @@ orphaned capability).
 - **GIVEN** a shillinq inventory item keyed by SKU `SKU-1001` with on-hand quantity 10, and a pipelinq POS sale of 3 units of `SKU-1001`
 - **WHEN** pipelinq commits the sale and emits `PosStockMovedEvent` carrying `{productRef: "SKU-1001", qty: 3, posTxnId: "POS-2026-0001"}`
 - **THEN** shillinq's listener MUST decrement the item's on-hand quantity to 7 and post a COGS journal entry for the 3 units, via `SalesDispatchStockIssueService` / `InventoryGlAdjustmentPoster`
+- @e2e tests/e2e/inventory-pos-decrement.spec.ts; also proved by phpunit tests/Unit/Listener/PosStockDecrementListenerTest.php::testPosSaleProducesIssueMoveThatDrivesCogsPostingAndIsIdempotent and ::testMatchedLineDelegatesToIssueForDelivery
 
 #### Scenario: A redelivered event does not double-decrement
 
 - **GIVEN** `PosStockMovedEvent` for `posTxnId: "POS-2026-0001"` has already been processed
 - **WHEN** the same event is delivered again (at-least-once transport)
 - **THEN** shillinq MUST treat it as a no-op and MUST NOT decrement stock or post COGS a second time
+- @e2e exclude a redelivery cannot be caused from outside pipelinq, which dispatches the event once per settle (the browser test in tests/e2e/inventory-pos-decrement.spec.ts is a fixme for that reason); covered by phpunit tests/Unit/Listener/PosStockDecrementListenerTest.php::testPosSaleProducesIssueMoveThatDrivesCogsPostingAndIsIdempotent, which handles the same event twice and asserts no second StockMove and no second COGS entry
 
 #### Scenario: An unmatched product line is audited, not dropped
 
 - **GIVEN** a `PosStockMovedEvent` line whose `productRef` matches no shillinq inventory item
 - **WHEN** the listener processes the event
 - **THEN** the line MUST be recorded to a reconciliation/audit surface and logged — and MUST NOT silently vanish, so stock drift is always visible
+- @e2e tests/e2e/inventory-pos-decrement.spec.ts; also proved by phpunit tests/Unit/Listener/PosStockDecrementListenerTest.php::testUnmatchedLineIsAuditedNotDropped, ::testEmptyProductRefIsAuditedNotDropped and ::testMixedMatchedAndUnmatchedLinesBothHandled

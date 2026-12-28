@@ -45,6 +45,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Service;
 
+use OCA\Shillinq\Util\ObjectRows;
 use OCA\Shillinq\Support\Cents;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Kernel\AppIdentity;
@@ -460,29 +461,12 @@ class NrvWriteDownService implements NrvWriteDownServiceInterface {
 	 * @return array<string,mixed>
 	 */
 	private function asArray(mixed $row): array {
-		if (is_array($row) === true) {
-			return $row;
+		$payload = ObjectRows::payload($row);
+		if ($payload === null) {
+			throw new RuntimeException('NrvWriteDownService: unsupported row type from ObjectService');
 		}
 
-		if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
-			$out = $row->jsonSerialize();
-			if (is_array($out) === true) {
-				return $out;
-			}
-
-			return [];
-		}
-
-		if (is_object($row) === true && method_exists($row, 'getObject') === true) {
-			$out = $row->getObject();
-			if (is_array($out) === true) {
-				return $out;
-			}
-
-			return [];
-		}
-
-		throw new RuntimeException('NrvWriteDownService: unsupported row type from ObjectService');
+		return $payload;
 	}//end asArray()
 
 	/**

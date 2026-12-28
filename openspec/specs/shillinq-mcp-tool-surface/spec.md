@@ -28,6 +28,7 @@ Exposure stays default-OFF: a schema without the dialect and an action without
 a catalogue entry produce no tool.
 
 #### Scenario: the derived read surface is unchanged
+@e2e exclude covered by tests/Unit/Settings/McpDerivedToolSurfaceTest.php::testDerivedSurfaceIsReadOnlySearchAndGetPerSchema (phpunit: every exposed schema offers search and get, all scope read and readOnlyHint) and tests/Unit/Mcp/ShillinqToolProviderTest.php::testNoToolIsCrudShapedOrDeletesTheLedger (no provider tool is CRUD-shaped)
 
 - **GIVEN** this change is deployed
 - **WHEN** the MCP tool list is enumerated
@@ -35,12 +36,15 @@ a catalogue entry produce no tool.
 - **AND** no CRUD-shaped duplicate of them exists in `ShillinqToolProvider`
 
 #### Scenario: a CRUD-expressible tool is rejected from the provider
+@e2e exclude covered by tests/Unit/Mcp/ShillinqToolProviderTest.php::testNoToolIsCrudShapedOrDeletesTheLedger (phpunit: no provider tool id has the shillinq.Schema.search|get|create|update|delete shape)
 
 - **GIVEN** a proposed provider tool that merely searches or gets one schema's objects
 - **WHEN** the change is reviewed
 - **THEN** it MUST be moved to the `x-openregister-mcp` fragment instead of the provider
 
 #### Scenario: hand-written beats derived on id collision
+@e2e exclude spec drift, no test in this repo: the self-suppression lives in OpenRegister's `SchemaDerivedToolProvider`, and today no fragment declares a verb whose derived id collides with a provider tool id (the scenario is about a future fragment), so shillinq has nothing to assert until one does
+
 
 - **GIVEN** a future fragment declares a verb whose derived id collides with a provider tool id
 - **WHEN** `SchemaDerivedToolProvider` builds shillinq's derived tools
@@ -61,21 +65,26 @@ dialect without an explicit spec change that argues against the categorised excl
 rationale in `design.md`.
 
 #### Scenario: the derived surface is 24 read tools and nothing else
+@e2e exclude covered by tests/Unit/Settings/McpDerivedToolSurfaceTest.php::testDerivedSurfaceIsReadOnlySearchAndGetPerSchema (phpunit: 26 tools in all, the 24 of the 12 curated schemas plus the two HelpArticle reads, every one read-only)
 - **GIVEN** OpenRegister's derived-tool engine is deployed
 - **WHEN** the MCP tool list is enumerated
 - **THEN** exactly 24 shillinq tools exist (12 schemas x `search` + `get`)
 - **AND** every one of them is `readOnlyHint: true` and `scope: "read"`
 
 #### Scenario: an unknown search filter fails the import rather than shipping
+@e2e exclude covered by tests/Unit/Settings/McpDerivedToolSurfaceTest.php::testEverySearchFilterIsADeclaredProperty (phpunit: every declared search filter is a property of its schema, so a bad one turns the test red before the import can)
 - **GIVEN** a `search.filters` entry that is not a property of its schema
 - **WHEN** the register is imported
 - **THEN** `McpAnnotationValidator` rejects the schema and the import fails loudly
 - **AND** no partially-valid tool surface is published
 
 #### Scenario: a non-curated schema produces no tools
+@e2e exclude covered by tests/Unit/Settings/McpDerivedToolSurfaceTest.php::testNonCuratedSchemasExposeNoTool (phpunit: GLLine, XBRLMapping and MatchingRule carry no MCP block)
 - **GIVEN** a schema in the OFF list (e.g. `GLLine`, `Employee`, `XBRLMapping`, `MatchingRule`)
 - **WHEN** the MCP tool list is enumerated
 - **THEN** no `shillinq.{that-schema}.{verb}` tool exists
+
+@e2e exclude covered by tests/Unit/Mcp/McpDerivedReadSurfaceFragmentTest.php::testLedgerCannotBeDeletedFromAndOffSchemasStayOff (phpunit)
 
 ### Requirement: REQ-MCP-003 — Write tools MUST be exposed only under hermiq's default-deny scope×reach grant model; BSN- and credential-bearing schemas stay excluded outright
 
@@ -119,6 +128,7 @@ each tool's declared `scope` (`read`/`create`/`update`/`delete`) and `reach`
 - **WHEN** it invokes the tool
 - **THEN** hermiq's default-deny matrix refuses the invocation
 - **AND** the refusal is recorded in the audit trail attributed to the agent principal
+@e2e exclude the shillinq side is covered by tests/Unit/Mcp/ShillinqToolProviderTest.php::testGatedWritesDeclareTheScopeAndReachTheGrantMatrixKeysOn (phpunit: `shillinq.dunning.execute_run` is a write declared `update`/`external`, so the grant matrix keys on it); the refusal and its audit record are hermiq's and OpenRegister's, asserted in those apps
 
 #### Scenario: an external-reach write requires human approval
 
@@ -127,12 +137,16 @@ each tool's declared `scope` (`read`/`create`/`update`/`delete`) and `reach`
 - **WHEN** it invokes the tool
 - **THEN** the invocation MUST pass hermiq's human-approval gate before `VATReturnController::submit()`'s service path runs
 - **AND** without approval nothing reaches Digipoort
+@e2e exclude the shillinq side is covered by tests/Unit/Mcp/ShillinqToolProviderTest.php::testGatedWritesDeclareTheScopeAndReachTheGrantMatrixKeysOn (phpunit: `shillinq.vat_return.submit` is declared `update`/`external`, the reach the approval gate keys on); the gate itself and the policy that switches it on are hermiq's
 
 #### Scenario: the ledger still cannot be deleted from
+@e2e exclude covered by tests/Unit/Settings/McpDerivedToolSurfaceTest.php::testLedgerHasNoWriteOrDeleteTool and tests/Unit/Mcp/ShillinqToolProviderTest.php::testNoToolIsCrudShapedOrDeletesTheLedger (phpunit: GLTransaction exposes only search and get, and no provider tool targets gl_transaction)
 
 - **WHEN** the MCP tool list is enumerated
 - **THEN** no `shillinq.*` tool with `scope: delete` targets `GLTransaction`
 - **AND** no BSN- or credential-bearing schema is reachable through any tool
+
+@e2e exclude covered by tests/Unit/Mcp/McpDerivedReadSurfaceFragmentTest.php::testLedgerCannotBeDeletedFromAndOffSchemasStayOff, ::testEveryDeclaredToolIsReadOnly for the derived tools, and tests/Unit/Mcp/ShillinqToolProviderTest.php::testNoToolIsCrudShapedOrDeletesTheLedger for the hand-written ones (phpunit); the no-BSN clause is not asserted
 
 ### Requirement: REQ-MCP-004 — The provider SHALL cover every user action, one tool per action, reads separated from writes
 
@@ -176,6 +190,8 @@ namespace entry with a write; a new controller action added later without a
 catalogue entry (or a recorded exclusion rationale) is a spec violation.
 
 #### Scenario: an action tool runs the same guards as its REST twin
+@e2e exclude covered in part by tests/Unit/Mcp/McpRequisitionToolsTest.php::testEveryActionAgreesWithTheController (phpunit: for submit, approve, reject and convert, the tool and the REST controller reach the same outcome for a signed-out caller, an inaccessible administration and a service refusal); the scenario's purchase-order tool `shillinq.purchase_order.decide` has no such parity test, and the audit record on a refusal is not asserted
+
 
 - **GIVEN** a caller lacking approval rights on a purchase order
 - **WHEN** the agent invokes `shillinq.purchase_order.decide` for that PO
@@ -183,12 +199,15 @@ catalogue entry (or a recorded exclusion rationale) is a spec violation.
 - **AND** the refusal produces an audit record, not a silent skip
 
 #### Scenario: every catalogue write carries both grant axes
+@e2e exclude covered by tests/Unit/Mcp/ShillinqToolProviderTest.php::testEveryToolDeclaresItsGrantAxes (phpunit: every tool declares scope and reach, reads are readOnlyHint true and writes false)
 
 - **WHEN** `ShillinqToolProvider::getTools()` is enumerated
 - **THEN** every non-read tool declares both `scope` and `reach`
 - **AND** every read tool declares `readOnlyHint: true`
 
 #### Scenario: a new action cannot ship untooled silently
+@e2e exclude a verification rule for reviewers, not behaviour: no code runs when a controller action is added, and no test lists the public actions against the catalogue, so only the review of a PR can check it
+
 
 - **GIVEN** a PR adding a new public controller action
 - **WHEN** the change is verified against this spec
@@ -209,8 +228,11 @@ OpenRegister MCP surfaces (JSON-RPC + chat `ToolRegistry`/`McpProviderBridge`).
 - **WHEN** the agent routes via tool descriptions
 - **THEN** it answers with the derived `shillinq.ARInvoice.search` read tool (amountDue/dunning live there)
 - **AND** no write grant, approval, or provider tool is involved
+@e2e exclude covered by tests/Unit/Settings/McpDerivedToolSurfaceTest.php::testTheOverdueInvoiceQuestionIsAnsweredByAReadOnlyDerivedSearch (phpunit: ARInvoice exposes a derived search scoped `read` and read-only); the agent's routing by tool description is not asserted
 
 #### Scenario: "book this receipt" is a granted create with a visible trail
+@e2e exclude covered by tests/Unit/Mcp/McpExpenseToolsTest.php::testAReceiptIsBookedOnTheClaimThroughTheConsumeFlow (phpunit: a `Receipt` is committed with `claimId` through the consume flow), tests/Unit/Mcp/ShillinqToolProviderTest.php (the tool is catalogued as a `create` with reach `user`) and tests/Unit/Mcp/McpInvocationAuditTest.php::testTheRecorderIsResolvedThoughTheAppContainerDeniesHavingIt (the call is recorded); that the audit entry is under the agent principal is OpenRegister's, not asserted here
+
 
 - **GIVEN** a user telling an agent "book this receipt against my open expense claim", and the agent holding a `create`/`user` grant for `shillinq.receipt.book`
 - **WHEN** the agent invokes the tool with the receipt image reference
@@ -218,6 +240,8 @@ OpenRegister MCP surfaces (JSON-RPC + chat `ToolRegistry`/`McpProviderBridge`).
 - **AND** the invocation is audit-recorded under the agent principal
 
 #### Scenario: "submit the Q2 BTW return" pauses for a human
+@e2e exclude covered in part by tests/Unit/Mcp/McpVatReturnToolsTest.php::testCreateRunsTheService and ::testSubmitRefusesExactlyWhereTheControllerDoes (phpunit: create runs the service, submit runs it only where the controller would), and tests/Unit/Mcp/ShillinqToolProviderTest.php (`shillinq.vat_return.submit` is declared reach `external`); the pause until a person approves is hermiq's human-approval gate and cannot be asserted from shillinq
+
 
 - **GIVEN** a user instructing an agent to prepare and submit the Q2 VAT return
 - **WHEN** the agent invokes `shillinq.vat_return.create` (granted) and then `shillinq.vat_return.submit`
@@ -231,6 +255,7 @@ app's `docs/` on install and upgrade, with its documentation link and the
 manifest page ids it explains, and SHALL leave unchanged articles untouched.
 
 #### Scenario: An upgrade refreshes a changed article
+@e2e exclude a repair step that runs on upgrade with no screen of its own; covered by phpunit tests/Unit/Repair/SeedHelpArticlesTest.php::testNewChangedAndUnchangedFiles (the changed article is saved by its uuid, the unchanged one is left alone).
 
 - GIVEN the article "Periode afsluiten" and a new app version whose markdown for it changed
 - WHEN the upgrade runs

@@ -28,6 +28,8 @@ use OCA\Shillinq\Lifecycle\PostingRefusedException;
 use OCP\IAppConfig;
 use OCP\IL10N;
 use PHPUnit\Framework\TestCase;
+use OCA\Shillinq\Util\ObjectRows;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A line's cost centre, cost carrier and project must be active dimensions of
@@ -36,6 +38,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Shillinq\Lifecycle\LineDimensionCheck
  * @uses \OCA\Shillinq\Support\RegisterSlug
  */
+#[UsesClass(ObjectRows::class)]
 final class LineDimensionCheckTest extends TestCase {
 
 	/**

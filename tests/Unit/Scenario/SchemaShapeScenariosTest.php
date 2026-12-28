@@ -544,6 +544,53 @@ class SchemaShapeScenariosTest extends TestCase
     }
 
     /**
+     * Scenario: All markers are prefixed CURIEs.
+     *
+     * @return void
+     *
+     * @spec openspec/specs/semantic-schema-markers/spec.md#scenario-all-markers-are-prefixed-curies
+     */
+    public function testEveryXSchemaOrgMarkerIsAPrefixedCurieAndTheQuoteOrderInvoiceOnesAreSchemaTypes(): void
+    {
+        $settings = dirname(__DIR__, 3) . '/lib/Settings';
+        $files = array_merge([$settings . '/shillinq_register.json'], glob($settings . '/register.d/*.json') ?: []);
+        $markers = [];
+        $collect = static function (mixed $node, string $file) use (&$collect, &$markers): void {
+            if (is_array($node) === false) {
+                return;
+            }
+
+            foreach ($node as $key => $value) {
+                if ($key === 'x-schema-org' && is_string($value) === true) {
+                    $markers[] = [$file, $value];
+                }
+
+                $collect($value, $file);
+            }
+        };
+        foreach ($files as $file) {
+            $collect(json_decode((string)file_get_contents($file), true, flags: JSON_THROW_ON_ERROR), basename($file));
+        }
+
+        $this->assertNotEmpty(actual: $markers, message: 'the register declares markers');
+        foreach ($markers as [$file, $marker]) {
+            $this->assertMatchesRegularExpression(
+                pattern: '/^([A-Za-z][A-Za-z0-9_-]*:[A-Za-z][A-Za-z0-9_]*|ns#[A-Za-z][A-Za-z0-9_]*)$/',
+                string: $marker,
+                message: $file . ' carries a bare or malformed marker: ' . $marker
+            );
+        }
+
+        $quote = array_values(array_unique(array_column(
+            array_filter($markers, static fn (array $m): bool => $m[0] === 'bookkeeping-quote-order-invoice.json'),
+            1
+        )));
+        foreach (['schema:Offer', 'schema:Order', 'schema:ParcelDelivery', 'schema:Invoice'] as $expected) {
+            $this->assertContains(needle: $expected, haystack: $quote, message: 'quote-order-invoice carries ' . $expected);
+        }
+    }
+
+    /**
      * Scenario: Aggregation query is declarative in the register file.
      *
      * @return void

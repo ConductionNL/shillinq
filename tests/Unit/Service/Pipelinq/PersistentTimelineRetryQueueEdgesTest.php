@@ -34,6 +34,9 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Shillinq\Support\UtcIso;
+use OCA\Shillinq\Util\SavedObjectId;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * enqueue() runs after the booking commit and so must never raise: an entry
@@ -44,6 +47,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @covers \OCA\Shillinq\Service\Pipelinq\PersistentTimelineRetryQueue
  * @uses \OCA\Shillinq\Kernel\Model\TimelineEventDto
  */
+#[UsesClass(UtcIso::class)]
+#[UsesClass(SavedObjectId::class)]
 final class PersistentTimelineRetryQueueEdgesTest extends TestCase {
 
 	/**

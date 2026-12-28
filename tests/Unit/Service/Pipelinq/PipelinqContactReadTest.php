@@ -411,6 +411,8 @@ final class PipelinqContactReadTest extends TestCase {
 	 * pipelinq inside the TTL.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/bookings-pipelinq-integration/spec.md#scenario-an-unknown-contact
 	 */
 	public function testNotFoundReturnsFallbackAndIsCached(): void {
 		$writes = [];

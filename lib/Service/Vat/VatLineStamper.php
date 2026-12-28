@@ -278,6 +278,25 @@ class VatLineStamper {
 	}//end selfAssessedRate()
 
 	/**
+	 * The VAT, in cents, the buyer self-assesses on a reverse-charged line (design D1).
+	 *
+	 * @param array<string,mixed> $line      The APInvoice line.
+	 * @param int                 $baseCents The line's base in cents.
+	 *
+	 * @return float|null The cents, null when the line is not reverse-charged or no rate is known.
+	 *
+	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-1.2
+	 */
+	public function selfAssessedVatCents(array $line, int $baseCents): ?float {
+		$rate = $this->selfAssessedRate(line: $line);
+		if ($rate === null) {
+			return null;
+		}
+
+		return (float)$this->vatCents(baseCents: $baseCents, rate: $rate);
+	}//end selfAssessedVatCents()
+
+	/**
 	 * The statutory percentage of a tariff, null when there is no record.
 	 *
 	 * @param string $code The tariff code.

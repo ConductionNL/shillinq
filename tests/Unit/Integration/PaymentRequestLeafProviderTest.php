@@ -631,6 +631,7 @@ final class PaymentRequestLeafProviderTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-004)
+	 * @spec openspec/specs/school-contributions/spec.md#scenario-learniq-finds-the-payment-state-of-its-fee-item
 	 */
 	public function testListReadsEveryPageOfRequests(): void {
 		$rows = [];
@@ -1060,6 +1061,7 @@ final class PaymentRequestLeafProviderTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-receivables-object-request-refund-and-credit/specs/object-payment-requests/spec.md (REQ-ORC-004)
+	 * @spec openspec/specs/object-payment-refunds-and-credit/spec.md#scenario-joriss-credit-pays-the-next-event
 	 */
 	public function testCreditCoveringTheWholeAmountSettlesAtOnce(): void {
 		$runs = [];

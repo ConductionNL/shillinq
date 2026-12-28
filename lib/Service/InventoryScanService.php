@@ -148,14 +148,26 @@ class InventoryScanService implements InventoryScanServiceInterface {
 
 		$delta = [];
 		foreach ($records as $record) {
-			$modified = $this->parseTimestamp(value: (string)($record['lastModified'] ?? ''));
-			if ($modified === null || $modified >= $cutoff) {
+			if ($this->modifiedSince(record: $record, cutoff: $cutoff) === true) {
 				$delta[] = $record;
 			}
 		}
 
 		return $delta;
 	}//end getStockDelta()
+
+	/**
+	 * Whether a stock record changed at or after the cut-off (an unreadable timestamp counts as changed).
+	 *
+	 * @param array<string, mixed> $record The stock record.
+	 * @param int                  $cutoff The parsed cut-off.
+	 *
+	 * @return bool True when the record belongs in the delta.
+	 */
+	private function modifiedSince(array $record, int $cutoff): bool {
+		$modified = $this->parseTimestamp(value: (string)($record['lastModified'] ?? ''));
+		return ($modified === null || $modified >= $cutoff);
+	}//end modifiedSince()
 
 	/**
 	 * Apply one validated, already-authorised mobile-scan operation

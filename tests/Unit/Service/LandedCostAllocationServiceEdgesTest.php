@@ -37,6 +37,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\Shillinq\Util\ObjectRows;
 
 /**
  * LandedCostAllocationService edge-case tests.
@@ -46,6 +47,7 @@ use RuntimeException;
 #[UsesClass(GlAdjustmentPosting::class)]
 #[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Shillinq\Support\Cents::class)]
+#[UsesClass(ObjectRows::class)]
 final class LandedCostAllocationServiceEdgesTest extends TestCase {
 
 	/**
