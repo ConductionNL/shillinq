@@ -157,6 +157,7 @@ final class PostDirectDefaultAccountsTest extends TestCase {
 	 * seeded administration. A role the chart does not mark is not booked on a default: it is
 	 * refused naming the role (`ChartRoleAccounts`), before the posting. The BBV chart marks only
 	 * bank, receivables and payables; its other roles are listed here so marking one is visible.
+	 * The IFRS 16 lease roles are among them: the BBV does not apply IFRS 16.
 	 *
 	 * @return void
 	 *
@@ -184,7 +185,23 @@ final class PostDirectDefaultAccountsTest extends TestCase {
 			expected: [
 				'rgs-3.5-mkb.json' => [],
 				'rgs-3.5-zzp.json' => [],
-				'rgs-bbv.json'     => ['advances', 'bank-fees', 'input-vat', 'output-vat', 'reinvestment-reserve', 'revenue'],
+				'rgs-bbv.json'     => [
+					'advances',
+					'bank-fees',
+					'input-vat',
+					'lease-liability-current',
+					'lease-liability-noncurrent',
+					'lease-modification-gain-loss',
+					'lease-restoration-obligation',
+					'opening-retained-earnings',
+					'output-vat',
+					'reinvestment-reserve',
+					'revenue',
+					'rou-IT',
+					'rou-other',
+					'rou-real-estate',
+					'rou-vehicles',
+				],
 			],
 			actual: $unmarked
 		);
