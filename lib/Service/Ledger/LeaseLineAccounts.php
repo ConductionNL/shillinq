@@ -80,7 +80,8 @@ class LeaseLineAccounts {
 	 * The account number a lease journal line posts to.
 	 *
 	 * A reassessment writes a generic `rou-asset` line; it posts to the lease's own
-	 * right-of-use account, named by the line's `rouSubtype` (default `rou-other`).
+	 * right-of-use account, which the line must name in `rouSubtype`. There is no
+	 * default: a vehicle lease's adjustment must not land on the other-assets account.
 	 *
 	 * @param array<string, mixed> $line             The journal line, with `leaseAccountSubtype` (or `subtype`).
 	 * @param string               $administrationId The administration that posts; '' for the configured or default account.
@@ -132,8 +133,8 @@ class LeaseLineAccounts {
 			return $subtype;
 		}
 
-		$rouSubtype = trim((string) ($line['rouSubtype'] ?? 'rou-other'));
-		if (str_starts_with($rouSubtype, 'rou-') === false) {
+		$rouSubtype = trim((string) ($line['rouSubtype'] ?? ''));
+		if (str_starts_with($rouSubtype, 'rou-') === false || $rouSubtype === self::GENERIC_ROU_SUBTYPE) {
 			throw new InvalidArgumentException(sprintf('"%s" is not a right-of-use subtype.', $rouSubtype));
 		}
 

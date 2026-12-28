@@ -175,8 +175,20 @@ final class LeaseLineAccountsTest extends TestCase {
 		$line     = ['side' => 'debit', 'amount' => '80.00', 'leaseAccountSubtype' => LeaseLineAccounts::GENERIC_ROU_SUBTYPE];
 
 		self::assertSame('1571', $resolver->accountForLine(line: $line + ['rouSubtype' => 'rou-real-estate'], administrationId: 'mkb-1'));
-		self::assertSame('1573', $resolver->accountForLine(line: $line, administrationId: 'mkb-1'));
+		self::assertSame('1570', $resolver->accountForLine(line: $line + ['rouSubtype' => 'rou-vehicles'], administrationId: 'mkb-1'));
 	}//end testAGenericRouLinePostsToTheLeasesOwnRouAccount()
+
+	/**
+	 * A generic RoU line that names no right-of-use subtype is refused, not posted to
+	 * the other-assets account: a vehicle lease's adjustment would land beside its asset.
+	 *
+	 * @return void
+	 */
+	public function testAGenericRouLineWithoutItsRouSubtypeIsRefused(): void {
+		$this->expectException(InvalidArgumentException::class);
+		$line = ['side' => 'debit', 'amount' => '80.00', 'leaseAccountSubtype' => LeaseLineAccounts::GENERIC_ROU_SUBTYPE];
+		$this->resolver(['mkb-1' => self::seeded(seed: 'rgs-3.5-mkb')])->accountForLine(line: $line, administrationId: 'mkb-1');
+	}//end testAGenericRouLineWithoutItsRouSubtypeIsRefused()
 
 	/**
 	 * An installation-wide override wins over the chart.
