@@ -118,7 +118,7 @@ class SubjectCostService implements SubjectCostServiceInterface {
 	 *     an absent app is never reported as zero hours.
 	 *
 	 * @spec openspec/specs/subject-cost-aggregation/spec.md#requirement-a-subject-cost-is-reachable-over-http
-	 * @spec openspec/changes/hours-to-humaniq/specs/hours-to-humaniq/spec.md
+	 * @spec openspec/changes/hours-to-humaniq/specs/hours-to-humaniq/spec.md#requirement-req-h2h-002--an-hours-surface-never-reports-zero-for-a-missing-app
 	 */
 	public function costFor(
 		string $subjectApp,
@@ -149,7 +149,7 @@ class SubjectCostService implements SubjectCostServiceInterface {
 	 *
 	 * @return array<string, mixed> The unavailable aggregate.
 	 *
-	 * @spec openspec/changes/hours-to-humaniq/specs/hours-to-humaniq/spec.md
+	 * @spec openspec/changes/hours-to-humaniq/specs/hours-to-humaniq/spec.md#requirement-req-h2h-002--an-hours-surface-never-reports-zero-for-a-missing-app
 	 */
 	private static function hoursUnavailable(string $subjectApp, string $subjectId): array {
 		return [
@@ -307,7 +307,7 @@ class SubjectCostService implements SubjectCostServiceInterface {
 	 * @return array<int, array<string, mixed>>|null The rows; null when humaniq does not answer.
 	 *
 	 * @spec openspec/specs/subject-cost-aggregation/spec.md#requirement-a-subject-cost-is-reachable-over-http
-	 * @spec openspec/changes/hours-to-humaniq/specs/hours-to-humaniq/spec.md
+	 * @spec openspec/changes/hours-to-humaniq/specs/hours-to-humaniq/spec.md#requirement-req-h2h-002--an-hours-surface-never-reports-zero-for-a-missing-app
 	 */
 	private function hourRows(string $subjectApp, string $subjectId): ?array {
 		try {

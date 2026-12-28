@@ -10,7 +10,7 @@
  * must count 3 days above the threshold (not 5) and its table must list the ten
  * newest positions, newest first.
  *
- * @spec openspec/specs/bookkeeping-schatkistbankieren/spec.md
+ * @spec openspec/specs/bookkeeping-schatkistbankieren/spec.md#requirement-req-sbk-010--liquidity-reporting
  *
  * @e2e bookkeeping-schatkistbankieren::the-dashboard-shows-the-last-90-days
  */

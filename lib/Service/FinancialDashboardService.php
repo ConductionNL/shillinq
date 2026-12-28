@@ -310,7 +310,7 @@ class FinancialDashboardService implements FinancialDashboardServiceInterface {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/hours-to-humaniq/specs/hours-to-humaniq/spec.md
+	 * @spec openspec/changes/hours-to-humaniq/specs/hours-to-humaniq/spec.md#requirement-req-h2h-002--an-hours-surface-never-reports-zero-for-a-missing-app
 	 */
 	private function hoursSource(?array $entries): string {
 		if ($entries === null) {
@@ -328,7 +328,7 @@ class FinancialDashboardService implements FinancialDashboardServiceInterface {
 	 *
 	 * @return array<string,mixed>
 	 *
-	 * @spec openspec/changes/hours-to-humaniq/specs/hours-to-humaniq/spec.md
+	 * @spec openspec/changes/hours-to-humaniq/specs/hours-to-humaniq/spec.md#requirement-req-h2h-002--an-hours-surface-never-reports-zero-for-a-missing-app
 	 */
 	private function withoutHours(array $kpis): array {
 		$kpis['billableHours'] = null;
