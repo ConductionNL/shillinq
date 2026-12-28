@@ -1567,7 +1567,6 @@ OC.L10N.register(
         "Leave this field empty": "Laat dit veld leeg",
         "This answer was refused.": "Dit antwoord is geweigerd.",
         "No value ({count})": "Geen waarde ({count})",
-        "{start} to {end}": "{start} tot {end} uur",
         "Breadcrumb": "Kruimelpad",
         "Cannot move: this record has no id, so the move would create a duplicate instead of updating it.": "Verplaatsen kan niet: dit record heeft geen id, dus de verplaatsing zou een kopie maken in plaats van het record bij te werken.",
         "Could not check whether this stage can be reached": "Kon niet controleren of deze fase bereikbaar is",
@@ -13291,7 +13290,22 @@ OC.L10N.register(
         "The size, taken over as it is into the SKU.": "De maat, ongewijzigd overgenomen in de SKU.",
         "Colour": "Kleur",
         "The colour the SKU template maps to a colour code.": "De kleur die het SKU-sjabloon vertaalt naar een kleurcode.",
-        "Manufacturer": "Fabrikant"
+        "Manufacturer": "Fabrikant",
+        "Terms that came with this appointment": "Voorwaarden die bij deze afspraak horen",
+        "No cancellation fee: the whole amount is refunded.": "Geen annuleringskosten: het hele bedrag wordt terugbetaald.",
+        "The terms were recorded when the appointment was made. A later change to the policy does not change them.": "De voorwaarden zijn vastgelegd bij het maken van de afspraak. Een latere wijziging van het beleid verandert ze niet.",
+        "After cancelling, the appointment shows who cancelled it, when and why, and the refund goes to the payment provider. This cannot be undone.": "Na annuleren staat bij de afspraak wie hem annuleerde, wanneer en waarom, en gaat de terugbetaling naar de betaalprovider. Terugdraaien kan niet.",
+        "Cancellation fee": "Annuleringskosten",
+        "Keep appointment": "Afspraak houden",
+        "{start} to {end}": "{start} tot {end}",
+        "The customer asked for it": "Op verzoek van de klant",
+        "Double booked": "Dubbel geboekt",
+        "Schedule conflict": "Botsing in de planning",
+        "Payment problem": "Probleem met de betaling",
+        "No-show": "Niet verschenen",
+        "Less than {days} days before the start: a fee of {amount}": "Minder dan {days} dagen voor het begin: {amount} annuleringskosten",
+        "Less than {days} days before the start: a fee of {percentage} percent": "Minder dan {days} dagen voor het begin: {percentage} procent annuleringskosten",
+        "The appointment could not be cancelled.": "De afspraak kon niet worden geannuleerd."
     },
     "nplurals=2; plural=(n != 1);"
 )
