@@ -340,23 +340,33 @@ class BadoAuditProtocolCalculator {
 		$countKey = ($severityKeys[$severity] ?? 'acceptabelCount');
 		$row[$countKey]++;
 
-		$axisKeys = [
-			'lawfulness' => 'rechtmatigheidCents',
-			'faithfulness' => 'getrouwheidCents',
-		];
-		if ((string)($finding['findingType'] ?? '') === 'uncertainty') {
-			$row['uncertaintyCents'] += $this->toCents(amount: ($finding['amount'] ?? 0));
-
-			return $row;
-		}
-
-		$axis = (string)$this->exceptionAxis(finding: $finding);
-		if (isset($axisKeys[$axis]) === true) {
-			$row[$axisKeys[$axis]] += $this->toCents(amount: ($finding['amount'] ?? 0));
+		$amountKey = $this->amountKey(finding: $finding);
+		if ($amountKey !== null) {
+			$row[$amountKey] += $this->toCents(amount: ($finding['amount'] ?? 0));
 		}
 
 		return $row;
 	}//end accumulateFinding()
+
+	/**
+	 * The topic row total a finding's amount counts towards: uncertainties, else the axis with the exception.
+	 *
+	 * @param array<string,mixed> $finding The classified AuditFinding.
+	 *
+	 * @return string|null The row key, or null when the amount counts nowhere.
+	 */
+	private function amountKey(array $finding): ?string {
+		if ((string)($finding['findingType'] ?? '') === 'uncertainty') {
+			return 'uncertaintyCents';
+		}
+
+		$axisKeys = [
+			'lawfulness' => 'rechtmatigheidCents',
+			'faithfulness' => 'getrouwheidCents',
+		];
+
+		return ($axisKeys[(string)$this->exceptionAxis(finding: $finding)] ?? null);
+	}//end amountKey()
 
 	/**
 	 * Compute the verdict + EUR amounts for a completed topic row.
@@ -441,20 +451,23 @@ class BadoAuditProtocolCalculator {
 	 * @return string One of: goedkeurend, met-beperking, oordeelonthouding, afkeurend.
 	 */
 	private function opinionForTotals(int $errors, int $uncertainties, int $baseCents): string {
-		$ratios = ['errors' => (($errors * 100) / $baseCents), 'uncertainties' => (($uncertainties * 100) / $baseCents)];
-		if ($ratios['uncertainties'] > self::DISCLAIMER_UNCERTAINTY_PERCENT) {
-			return 'oordeelonthouding';
+		$errorPercent = (($errors * 100) / $baseCents);
+		$uncertaintyPercent = (($uncertainties * 100) / $baseCents);
+
+		$opinion = 'goedkeurend';
+		if ($errorPercent > self::STATUTORY_APPROVAL_MAX || $uncertaintyPercent > self::STATUTORY_QUALIFICATION_MAX) {
+			$opinion = 'met-beperking';
 		}
 
-		if ($ratios['errors'] > self::STATUTORY_QUALIFICATION_MAX) {
-			return 'afkeurend';
+		if ($errorPercent > self::STATUTORY_QUALIFICATION_MAX) {
+			$opinion = 'afkeurend';
 		}
 
-		if ($ratios['errors'] > self::STATUTORY_APPROVAL_MAX || $ratios['uncertainties'] > self::STATUTORY_QUALIFICATION_MAX) {
-			return 'met-beperking';
+		if ($uncertaintyPercent > self::DISCLAIMER_UNCERTAINTY_PERCENT) {
+			$opinion = 'oordeelonthouding';
 		}
 
-		return 'goedkeurend';
+		return $opinion;
 	}//end opinionForTotals()
 
 	/**
