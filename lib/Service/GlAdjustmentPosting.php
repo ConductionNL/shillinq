@@ -84,6 +84,13 @@ final class GlAdjustmentPosting {
 	public string $periodId = '';
 
 	/**
+	 * The InventoryValuation id both legs point at as their sub-ledger
+	 * reference ('' when the adjustment has no single valuation).
+	 * @var string
+	 */
+	public string $valuationId = '';
+
+	/**
 	 * Start a posting for an administration and journal.
 	 *
 	 * @param string $administrationId Tenant scope.

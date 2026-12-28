@@ -247,7 +247,7 @@ class InventoryGlAdjustmentPoster {
 	 * @return array<string,mixed> The GLLine body.
 	 */
 	private function legLine(GlAdjustmentPosting $posting, array $leg): array {
-		return [
+		$line = [
 			'transactionId' => $leg['transactionId'],
 			'administrationId' => $posting->administrationId,
 			'lineNumber' => $leg['lineNumber'],
@@ -256,7 +256,13 @@ class InventoryGlAdjustmentPoster {
 			'amount' => $posting->amount(),
 			'currency' => 'EUR',
 			'description' => $posting->description,
+			'subLedgerType' => 'inventory',
 		];
+		if ($posting->valuationId !== '') {
+			$line['subLedgerRef'] = $posting->valuationId;
+		}
+
+		return $line;
 	}//end legLine()
 
 	/**

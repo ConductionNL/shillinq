@@ -186,6 +186,7 @@ class NrvWriteDownService implements NrvWriteDownServiceInterface {
 		);
 		$adjustment->sourceReference = $sourceReference;
 		$adjustment->postingDate     = $effectiveDate;
+		$adjustment->valuationId     = (string)($valuation['id'] ?? ($valuation['@self']['id'] ?? ''));
 
 		return $adjustment;
 
