@@ -110,7 +110,8 @@ class RepairLegacySourceDocumentUris implements IRepairStep {
 	private function repairSchema(IOutput $output, ObjectFindTarget $target): array {
 		$outcomes = [];
 		try {
-			foreach ($this->readAllRows(objectService: $this->objectService, registerSlug: (string) $target->register, schema: (string) $target->schema) as $row) {
+			$rows = $this->readAllRows(objectService: $this->objectService, registerSlug: (string) $target->register, schema: (string) $target->schema);
+			foreach ($rows as $row) {
 				$outcomes[] = $this->repairRow(row: $row, target: $target);
 			}
 		} catch (Throwable $e) {
