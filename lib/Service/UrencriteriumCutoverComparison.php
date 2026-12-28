@@ -86,12 +86,14 @@ class UrencriteriumCutoverComparison {
 	 */
 	public function perPerson(array $registered, array $humaniq, int $year): array {
 		$records = $this->asGuardRecords(entries: $humaniq);
+		// UrenRegistratie names the day `date`; the guard reads `workDate`.
+		$dated = array_map(static fn (array $row): array => $row + ['workDate' => substr((string)($row['date'] ?? ''), 0, 10)], array_values($registered));
 		$people = array_unique(array_merge($this->peopleOf(records: $registered), $this->peopleOf(records: $records)));
 		sort($people, SORT_STRING);
 
 		$rows = [];
 		foreach ($people as $personId) {
-			$old = $this->guard->currentYtdHours(hourRecords: array_values($registered), personId: $personId, year: $year);
+			$old = $this->guard->currentYtdHours(hourRecords: $dated, personId: $personId, year: $year);
 			$new = $this->guard->currentYtdHours(hourRecords: $records, personId: $personId, year: $year);
 			$rows[] = [
 				'personId' => $personId,
