@@ -90,6 +90,7 @@ Schema.org annotation: `schema:Thing`.
 - **GIVEN** a rule with minimumLevel=10
 - **WHEN** attempting to save with reorderPoint=5
 - **THEN** the save MUST fail with a "reorderPoint must be ≥ minimumLevel" validation error.
+@e2e exclude covered in part by tests/Unit/Settings/InventoryReorderRuleValidationTest.php::testAReorderPointBelowTheMinimumLevelIsRefused (phpunit: the merged register declares reorderPointNotBelowMinimum as a refusing validation, and its condition holds for a minimum level of 10 with a reorder point of 5 and not for 10 or 25). Not asserted: OpenRegister applying it on a real save
 
 ### Requirement: REQ-IRA-003: Low-stock alert SHALL fire when inventory falls below or equals minimum level
 
@@ -337,3 +338,4 @@ A daily job SHALL compare each reorder rule with the stock at its location. Stoc
 - **GIVEN** a reorder rule of 10 units with reorder quantity 50 and 8 units in stock
 - **WHEN** the daily job runs
 - **THEN** a low-stock alert shows and a draft purchase order for 50 units waits for the buyer
+@e2e exclude covered in part by tests/Unit/Service/ReorderProposalServiceTest.php::testLowStockRaisesTheAlertAndADraftOrder (phpunit: a rule of 10 units with reorder quantity 50 and 8 on hand raises one open proposal and a draft purchase order for 50 units, and a second run adds none in ::testASecondRunDoesNotDuplicateAnOpenProposal). Not asserted: the daily background job calling it, and the alert on the page
