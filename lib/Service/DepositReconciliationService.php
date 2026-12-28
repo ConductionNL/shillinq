@@ -162,77 +162,51 @@ class DepositReconciliationService implements DepositReconciliationServiceInterf
 			return $skip;
 		}
 
-		$deposit = $this->applyOutcome(
-			deposit: $deposit,
-			report: [
-				'outcome' => $outcome,
-				'gateway' => $gateway,
-				'code' => ($error['code'] ?? null),
-				'message' => ($error['message'] ?? null),
-			]
-		);
-
+		$deposit = $this->applyOutcome(deposit: $deposit, report: $this->report(outcome: $outcome, gateway: $gateway, error: $error));
 		$this->saveDeposit(registerSlug: $registerSlug, deposit: $deposit);
-
-		if ($outcome === self::OUTCOME_FAILED) {
-			$this->cancelUnpaidOrder(registerSlug: $registerSlug, deposit: $deposit);
-		}
+		$this->cancelOrderOnFailure(registerSlug: $registerSlug, deposit: $deposit);
 
 		return self::RESULT_APPLIED;
 	}//end reconcile()
 
 	/**
+	 * The reported outcome as applyOutcome() reads it.
+	 *
+	 * @param string                     $outcome One of the OUTCOME_* constants.
+	 * @param string                     $gateway The gateway slug.
+	 * @param array<string, string|null> $error   Optional failure detail: code and message.
+	 *
+	 * @return array{outcome: string, gateway: string, code: string|null, message: string|null}
+	 */
+	private function report(string $outcome, string $gateway, array $error): array {
+		return [
+			'outcome' => $outcome,
+			'gateway' => $gateway,
+			'code' => ($error['code'] ?? null),
+			'message' => ($error['message'] ?? null),
+		];
+	}//end report()
+
+	/**
 	 * Cancel the booking Order that waits on a deposit that has now failed (REQ-DP-004).
 	 *
-	 * Only an Order still in `pending_payment` moves, through its declared `cancelUnpaid`
-	 * transition, which also sends the cancellation notice. The deposit is already saved,
-	 * so a refused or failing transition is logged and never undoes the reconciliation.
+	 * The deposit is already saved, so a refused transition never undoes the reconciliation.
 	 *
 	 * @param string               $registerSlug The register slug.
-	 * @param array<string, mixed> $deposit      The failed deposit.
+	 * @param array<string, mixed> $deposit      The saved deposit.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/bookings-deposits/spec.md (REQ-DP-004)
 	 */
-	private function cancelUnpaidOrder(string $registerSlug, array $deposit): void {
-		$orderRef = (string)($deposit['orderId'] ?? '');
-		if ($orderRef === '' || $this->transitions === null) {
+	private function cancelOrderOnFailure(string $registerSlug, array $deposit): void {
+		if (($deposit['state'] ?? '') !== self::TARGET_STATE[self::OUTCOME_FAILED] || $this->transitions === null) {
 			return;
 		}
 
-		// An orderId is unique only within its administration, so scope the lookup to the
-		// deposit's administration: RBAC is off here and must not reach another tenant's order.
-		$filters        = ['orderId' => $orderRef, 'state' => 'pending_payment'];
-		$administration = (string)($deposit['administrationId'] ?? '');
-		if ($administration !== '') {
-			$filters['administrationId'] = $administration;
-		}
-
-		$orders = $this->objectService
-			->setRegister($registerSlug)
-			->setSchema('BookingOrder')
-			->findAll(
-				config: [
-					'filters' => $filters,
-					'limit' => 1,
-				],
-				_rbac: false,
-			);
-		$uuid = (string)($orders[0]['id'] ?? ($orders[0]['@self']['id'] ?? ''));
-		if ($uuid === '') {
-			return;
-		}
-
-		try {
-			$this->transitions->runAsSystem(objectId: $uuid, action: 'cancelUnpaid');
-		} catch (\Throwable $e) {
-			$this->logger->warning(
-				'Shillinq: the order of a failed deposit could not be cancelled',
-				['orderId' => $orderRef, 'exception' => $e->getMessage()]
-			);
-		}
-	}//end cancelUnpaidOrder()
+		(new DepositOrderCancellation(objectService: $this->objectService, transitions: $this->transitions, logger: $this->logger))
+			->cancelFor(registerSlug: $registerSlug, deposit: $deposit);
+	}//end cancelOrderOnFailure()
 
 	/**
 	 * The result for an unknown outcome or an empty intent id, or null to go on.

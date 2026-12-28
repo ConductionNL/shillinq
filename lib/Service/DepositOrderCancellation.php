@@ -1,0 +1,112 @@
+<?php
+
+/**
+ * Shillinq DepositOrderCancellation.
+ *
+ * Cancels the booking Order that waits for a deposit that failed.
+ *
+ * @category Service
+ * @package  OCA\Shillinq\Service
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://conduction.nl
+ *
+ * @spec openspec/specs/bookings-deposits/spec.md (REQ-DP-004)
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Shillinq\Service;
+
+use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\Shillinq\Service\Lifecycle\ObjectTransitionRunner;
+use Psr\Log\LoggerInterface;
+use Throwable;
+
+/**
+ * Runs the BookingOrder `cancelUnpaid` transition for the order of a failed deposit.
+ *
+ * @spec openspec/specs/bookings-deposits/spec.md (REQ-DP-004)
+ */
+class DepositOrderCancellation {
+
+	/**
+	 * Constructor.
+	 *
+	 * @param ObjectServiceInterface $objectService OpenRegister's object service.
+	 * @param ObjectTransitionRunner $transitions   Runs the declared transition as the system.
+	 * @param LoggerInterface        $logger        Logger.
+	 */
+	public function __construct(
+		private readonly ObjectServiceInterface $objectService,
+		private readonly ObjectTransitionRunner $transitions,
+		private readonly LoggerInterface $logger,
+	) {
+	}//end __construct()
+
+	/**
+	 * Cancel the deposit's order when it is still waiting for payment.
+	 *
+	 * A refused or failing transition is logged and never thrown.
+	 *
+	 * @param string               $registerSlug The register slug.
+	 * @param array<string, mixed> $deposit      The failed deposit.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/bookings-deposits/spec.md (REQ-DP-004)
+	 */
+	public function cancelFor(string $registerSlug, array $deposit): void {
+		$orderRef = (string)($deposit['orderId'] ?? '');
+		if ($orderRef === '') {
+			return;
+		}
+
+		$uuid = $this->pendingOrderUuid(registerSlug: $registerSlug, orderRef: $orderRef, deposit: $deposit);
+		if ($uuid === '') {
+			return;
+		}
+
+		try {
+			$this->transitions->runAsSystem(objectId: $uuid, action: 'cancelUnpaid');
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				'Shillinq: the order of a failed deposit could not be cancelled',
+				['orderId' => $orderRef, 'exception' => $e->getMessage()]
+			);
+		}
+	}//end cancelFor()
+
+	/**
+	 * The uuid of the order still in pending_payment that the deposit secures, or ''.
+	 *
+	 * An orderId is unique only within its administration, so the lookup is scoped to the
+	 * deposit's administration: RBAC is off here and must not reach another tenant's order.
+	 *
+	 * @param string               $registerSlug The register slug.
+	 * @param string               $orderRef     The deposit's order id.
+	 * @param array<string, mixed> $deposit      The failed deposit.
+	 *
+	 * @return string
+	 */
+	private function pendingOrderUuid(string $registerSlug, string $orderRef, array $deposit): string {
+		$filters        = ['orderId' => $orderRef, 'state' => 'pending_payment'];
+		$administration = (string)($deposit['administrationId'] ?? '');
+		if ($administration !== '') {
+			$filters['administrationId'] = $administration;
+		}
+
+		$orders = $this->objectService
+			->setRegister($registerSlug)
+			->setSchema('BookingOrder')
+			->findAll(config: ['filters' => $filters, 'limit' => 1], _rbac: false);
+
+		return (string)($orders[0]['id'] ?? ($orders[0]['@self']['id'] ?? ''));
+	}//end pendingOrderUuid()
+}//end class
