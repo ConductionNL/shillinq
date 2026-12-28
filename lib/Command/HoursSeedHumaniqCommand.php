@@ -133,7 +133,7 @@ class HoursSeedHumaniqCommand extends Command {
 	 * @spec openspec/changes/hours-to-humaniq/tasks.md#2-prove-there-is-nothing-to-migrate
 	 */
 	private function seed(object $service, bool $apply): array {
-		$entries = $this->entriesOf(rows: $this->readAllRows(objectService: $service, registerSlug: 'shillinq', schema: HoursCutoverCompareCommand::HOUR_SCHEMA));
+		$entries = $this->entriesOf(rows: $this->hourRows(service: $service));
 		$seeded = $this->seededRefs(service: $service);
 		$missing = array_filter($entries, static fn (array $entry): bool => isset($seeded[$entry['sourceRef']]) === false);
 		$employees = $this->employeesByUser(service: $service);
@@ -148,6 +148,19 @@ class HoursSeedHumaniqCommand extends Command {
 
 		return $this->result(counts: [count($linked), count($missing), count($entries)], lines: $lines);
 	}//end seed()
+
+	/**
+	 * Every UrenRegistratie row.
+	 *
+	 * @param object $service The ObjectService.
+	 *
+	 * @return array<int, mixed>
+	 *
+	 * @spec openspec/changes/hours-to-humaniq/tasks.md#2-prove-there-is-nothing-to-migrate
+	 */
+	private function hourRows(object $service): array {
+		return $this->readAllRows(objectService: $service, registerSlug: 'shillinq', schema: HoursCutoverCompareCommand::HOUR_SCHEMA);
+	}//end hourRows()
 
 	/**
 	 * The counts and lines of a run.
