@@ -75,9 +75,13 @@ class LeaseThresholdReconciliation {
 	 */
 	public function noteFrom(ObjectServiceInterface $objectService, string $register, string $administrationId, LoggerInterface $logger): string {
 		try {
-			$rows = $objectService->setRegister($register)->setSchema('LeasePortfolioExemption')->findAll(['filters' => ['administrationId' => $administrationId]]);
+			$scoped = $objectService->setRegister($register)->setSchema('LeasePortfolioExemption');
+			$rows   = $scoped->findAll(['filters' => ['administrationId' => $administrationId]]);
 		} catch (Throwable $e) {
-			$logger->debug('Lease exemption policies could not be read for the disclosure', ['administrationId' => $administrationId, 'exception' => $e->getMessage()]);
+			$logger->debug(
+				'Lease exemption policies could not be read for the disclosure',
+				['administrationId' => $administrationId, 'exception' => $e->getMessage()]
+			);
 			return '';
 		}
 
