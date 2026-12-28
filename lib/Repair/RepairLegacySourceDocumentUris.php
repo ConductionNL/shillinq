@@ -115,7 +115,7 @@ class RepairLegacySourceDocumentUris implements IRepairStep {
 				$outcomes[] = $this->repairRow(row: $row, target: $target);
 			}
 		} catch (Throwable $e) {
-			$this->reportFailure(output: $output, schema: (string) $target->schema, error: $e);
+			$this->reportFailure(output: $output, failure: ['schema' => (string) $target->schema, 'error' => $e]);
 		}
 
 		return array_values(array_filter($outcomes, static fn ($outcome): bool => $outcome !== null));
@@ -124,15 +124,15 @@ class RepairLegacySourceDocumentUris implements IRepairStep {
 	/**
 	 * Say that a schema's links were not repaired.
 	 *
-	 * @param IOutput   $output The upgrade output.
-	 * @param string    $schema The schema.
-	 * @param Throwable $error  What went wrong.
+	 * @param IOutput                                 $output  The upgrade output.
+	 * @param array{schema: string, error: Throwable} $failure The schema and what went wrong.
 	 *
 	 * @return void
 	 */
-	private function reportFailure(IOutput $output, string $schema, Throwable $error): void {
-		$output->warning('Shillinq: the source document links of '.$schema.' were not repaired: '.$error->getMessage());
-		$this->logger->warning('Shillinq: source document link repair failed', ['schema' => $schema, 'exception' => $error->getMessage()]);
+	private function reportFailure(IOutput $output, array $failure): void {
+		$message = $failure['error']->getMessage();
+		$output->warning('Shillinq: the source document links of '.$failure['schema'].' were not repaired: '.$message);
+		$this->logger->warning('Shillinq: source document link repair failed', ['schema' => $failure['schema'], 'exception' => $message]);
 	}//end reportFailure()
 
 	/**
