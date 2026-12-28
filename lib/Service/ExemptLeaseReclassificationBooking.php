@@ -204,7 +204,7 @@ class ExemptLeaseReclassificationBooking {
 
 		$months = [];
 		$cursor = new DateTimeImmutable($start.'-01');
-		while ($cursor->format('Y-m') <= $stop && count($months) < 24) {
+		for ($step = 0; $step < 24 && $cursor->format('Y-m') <= $stop; $step++) {
 			$months[] = $cursor->format('Y-m');
 			$cursor   = $cursor->modify('+1 month');
 		}

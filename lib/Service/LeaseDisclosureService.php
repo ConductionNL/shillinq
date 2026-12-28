@@ -199,7 +199,13 @@ class LeaseDisclosureService implements LeaseDisclosureServiceInterface {
 		$table['fiscalPeriod'] = $fiscalPeriod;
 		$table['administrationId'] = $administrationId;
 		$table['materializedAtPeriodClose'] = true;
-		$table['qualitativeNarrative'] = $this->narrativeSeed(leaseCount: count($leases));
+		$note = (new LeaseThresholdReconciliation())->noteFrom(
+			objectService: $this->objectService,
+			register: $this->register(),
+			administrationId: $administrationId,
+			logger: $this->logger
+		);
+		$table['qualitativeNarrative'] = trim($this->narrativeSeed(leaseCount: count($leases)).' '.$note);
 
 		return $table;
 	}//end generateForPeriod()

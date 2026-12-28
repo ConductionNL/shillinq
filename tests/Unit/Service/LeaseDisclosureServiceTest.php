@@ -641,4 +641,34 @@ final class LeaseDisclosureServiceTest extends TestCase {
 		self::assertSame(0.0, $figures['weightedAverageIbrByClass']['vehicle']);
 
 	}//end testUnknownClassFallsBackToOtherAndUnclassifiedLeasesAreIgnored()
+
+	/**
+	 * Scenario: raising the low-value threshold adds a reconciliation note to the narrative.
+	 *
+	 * @return void
+	 */
+	public function testRaisedThresholdAddsAReconciliationNoteToTheNarrative(): void {
+		$schema = '';
+		$policy = static fn (string $from, int $threshold): array => ['policyEffectiveDate' => $from, 'lowValueThreshold' => $threshold];
+		$rows   = [
+			'LeaseContract'          => [],
+			'LeasePortfolioExemption' => [$policy('2024-01-01', 5000), $policy('2024-07-01', 7000)],
+		];
+		$objectService = $this->createMock(\OCA\OpenRegister\Contract\ObjectServiceInterface::class);
+		$objectService->method('setRegister')->willReturnSelf();
+		$objectService->method('setSchema')->willReturnCallback(
+			function (string $name) use (&$schema, $objectService) {
+				$schema = $name;
+				return $objectService;
+			}
+		);
+		$objectService->method('findAll')->willReturnCallback(static function () use (&$schema, $rows): array {
+			return ($rows[$schema] ?? []);
+		});
+
+		$table = $this->serviceOver($objectService)->generateForPeriod('adm-1', '2024');
+
+		self::assertStringContainsString('Low-value threshold reconciliation: 5,000 from 2024-01-01, then 7,000 from 2024-07-01.', $table['qualitativeNarrative']);
+		self::assertStringStartsWith('The entity leases assets recognised under IFRS 16.', $table['qualitativeNarrative']);
+	}//end testRaisedThresholdAddsAReconciliationNoteToTheNarrative()
 }//end class
