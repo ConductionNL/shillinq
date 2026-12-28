@@ -284,6 +284,105 @@ final class SmsReminderRunnerTest extends TestCase {
 	}//end testADueReminderIsHandedToTheProviderAndRecorded()
 
 	/**
+	 * A provider whose send throws on its first calls and then answers sent.
+	 *
+	 * @param int $failures How many sends throw before one succeeds.
+	 *
+	 * @return SmsProviderAdapterInterface
+	 */
+	private function flakyProvider(int $failures): SmsProviderAdapterInterface {
+		return new class($failures) implements SmsProviderAdapterInterface {
+			/**
+			 * Hold how many sends still throw.
+			 *
+			 * @param int $failures Sends left that throw.
+			 */
+			public function __construct(private int $failures) {
+			}//end __construct()
+
+			/**
+			 * Throw while failures are left, then answer sent.
+			 *
+			 * @param string      $connectorId   The connector.
+			 * @param string      $e164Recipient The number.
+			 * @param string      $body          The body.
+			 * @param string|null $senderId      The sender.
+			 *
+			 * @return SmsSendResult
+			 */
+			public function send(string $connectorId, string $e164Recipient, string $body, ?string $senderId = null): SmsSendResult {
+				if ($this->failures > 0) {
+					$this->failures--;
+					throw new RuntimeException('provider down');
+				}
+
+				return new SmsSendResult(SmsSendResult::STATUS_SENT, 'mb-2', null, 1);
+			}//end send()
+		};
+	}//end flakyProvider()
+
+	/**
+	 * A provider that throws marks both due appointments failed with the reason, and the channel stays active.
+	 *
+	 * @return void
+	 */
+	public function testAProviderThatThrowsFailsEachReminderAndTheRunGoesOn(): void {
+		$runner = $this->runner(adapter: $this->flakyProvider(failures: 2));
+		$this->rows['BookingSmsReminderChannel'] = [$this->channel()];
+		$this->rows['Appointment'] = [$this->appointment(), $this->appointment(['id' => 'ap-2', 'appointmentId' => 'A-0413'])];
+
+		$report = $runner->run(now: new DateTimeImmutable('2026-12-03T09:00:00+00:00'));
+
+		self::assertSame(2, $report['failed']);
+		$saves = $this->savesOn(schema: 'Appointment');
+		self::assertCount(2, $saves);
+		foreach ($saves as $save) {
+			self::assertSame('failed', $save[2]['smsReminderStatus']);
+			self::assertSame('the SMS provider could not take the reminder', $save[2]['smsReminderReason']);
+			self::assertSame(1, $save[2]['smsReminderAttempts']);
+		}
+
+		self::assertSame([], $this->savesOn(schema: 'BookingSmsReminderChannel'), 'the channel is left active and unchanged');
+	}//end testAProviderThatThrowsFailsEachReminderAndTheRunGoesOn()
+
+	/**
+	 * A failed reminder inside its window is tried again and recorded sent when the provider answers.
+	 *
+	 * @return void
+	 */
+	public function testAFailedReminderIsTriedAgainAndRecordedSent(): void {
+		$runner = $this->runner(adapter: $this->flakyProvider(failures: 0));
+		$this->rows['BookingSmsReminderChannel'] = [$this->channel(['retryCount' => 3])];
+		$this->rows['Appointment'] = [
+			$this->appointment(['smsReminderStatus' => 'failed', 'smsReminderAttempts' => 1, 'smsReminderReason' => 'the SMS provider could not take the reminder']),
+		];
+
+		$report = $runner->run(now: new DateTimeImmutable('2026-12-03T09:00:00+00:00'));
+
+		self::assertSame(1, $report['sent']);
+		$saves = $this->savesOn(schema: 'Appointment');
+		self::assertSame('sent', $saves[0][2]['smsReminderStatus']);
+		self::assertSame(2, $saves[0][2]['smsReminderAttempts']);
+		self::assertNull($saves[0][2]['smsReminderReason']);
+	}//end testAFailedReminderIsTriedAgainAndRecordedSent()
+
+	/**
+	 * A failed reminder whose retries are used up is left alone.
+	 *
+	 * @return void
+	 */
+	public function testAFailedReminderWithNoRetriesLeftIsNotTriedAgain(): void {
+		$runner = $this->runner(adapter: $this->flakyProvider(failures: 0));
+		$this->rows['BookingSmsReminderChannel'] = [$this->channel(['retryCount' => 2])];
+		$this->rows['Appointment'] = [$this->appointment(['smsReminderStatus' => 'failed', 'smsReminderAttempts' => 3])];
+
+		$report = $runner->run(now: new DateTimeImmutable('2026-12-03T09:00:00+00:00'));
+
+		self::assertSame(0, $report['sent'] + $report['failed']);
+		self::assertSame([], $this->savesOn(schema: 'Appointment'));
+	}//end testAFailedReminderWithNoRetriesLeftIsNotTriedAgain()
+
+	/**
 	 * With the log adapter bound nothing is sent and every active channel shows not connected.
 	 *
 	 * @return void
