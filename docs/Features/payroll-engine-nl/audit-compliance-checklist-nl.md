@@ -44,10 +44,8 @@ ruwe `LoonStrook`):
       cumulatieven `fiscaalloon_ytd` op de laatste strook van het jaar
 - [ ] Geen "gat" tussen perioden (bv. ontbrekende september-strook door
       handmatig verwijderen)
-- [ ] `PayrollJaaropgaveService::bouwJaaropgave` rapporteert
-      `cumulatievenConsistent=true`; anders blokkeert
-      `persistJaaropgave` de archivering — corrigeer de afwijkende
-      strook eerst
+- [ ] De jaaropgave wordt in Humaniq geproduceerd; controleer daar dat de
+      cumulatieven consistent zijn voordat je de jaaropgave archiveert
 
 ## 4. Tax-table versionering (immutability)
 

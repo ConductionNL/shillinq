@@ -117,6 +117,10 @@ class RenameCommitmentSchemas implements IRepairStep {
 		'Mandate' => 'SpendingMandate',
 		'TenderNedAanbesteding' => 'TenderNedProcurement',
 		'OpdrachtUitvoering' => 'OrderFulfilment',
+		// The budget-line schemas of the programme budget (shillinq#4417). The
+		// stored budget lines are moved by MoveBudgetLines, after the import.
+		'BudgetProgramma' => 'BudgetProgramme',
+		'BudgetTaakveld' => 'BudgetTaskField',
 	];
 
 	/**
