@@ -152,4 +152,44 @@ final class GRIRClearingInventoryConfigTest extends TestCase {
 		self::assertSame([], $this->os->setSchema('GLLine')->findAll());
 
 	}//end testAnInactiveConfigIsNotUsed()
+
+	/**
+	 * A receipt line that names no valuation gets the one its StockMove created.
+	 *
+	 * @return void
+	 */
+	public function testTheValuationIsFoundThroughTheReceiptMove(): void {
+		$this->seedConfigAndLine(active: true);
+		$this->os->seed('StockMove', [['id' => 'sm-1', 'uuid' => 'move-uuid-1', 'administrationId' => 'adm-1', 'movementNumber' => 'SM-0007-GL4']]);
+		$this->os->seed('InventoryValuation', [['id' => 'v-1', 'uuid' => 'iv-uuid-9', 'administrationId' => 'adm-1', 'lastStockMoveUuid' => 'move-uuid-1']]);
+
+		$this->service->createGRIRPosting(
+			'adm-1',
+			['grnNumber' => 'GRN-0007'],
+			['id' => 'gl-4', 'poLineId' => 'pl-1', 'quantityAccepted' => 20]
+		);
+
+		$refs = array_column($this->os->setSchema('GLLine')->findAll(), 'subLedgerRef');
+		self::assertSame(['iv-uuid-9', 'iv-uuid-9'], $refs);
+
+	}//end testTheValuationIsFoundThroughTheReceiptMove()
+
+	/**
+	 * Without a posted move the reference stays empty and the receipt still posts.
+	 *
+	 * @return void
+	 */
+	public function testAReceiptWithoutAMoveStillPosts(): void {
+		$this->seedConfigAndLine(active: true);
+
+		$result = $this->service->createGRIRPosting(
+			'adm-1',
+			['grnNumber' => 'GRN-0008'],
+			['id' => 'gl-5', 'poLineId' => 'pl-1', 'quantityAccepted' => 20]
+		);
+
+		self::assertTrue($result['posted']);
+		self::assertSame([], array_filter(array_column($this->os->setSchema('GLLine')->findAll(), 'subLedgerRef')));
+
+	}//end testAReceiptWithoutAMoveStillPosts()
 }//end class

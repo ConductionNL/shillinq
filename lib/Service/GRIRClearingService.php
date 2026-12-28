@@ -82,6 +82,7 @@ use OCA\Shillinq\Support\Cents;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Kernel\AppIdentity;
 use OCA\Shillinq\Kernel\Contracts\GRIRClearingServiceInterface;
+use OCA\Shillinq\Service\Inventory\ReceiptValuationLookup;
 use OCA\Shillinq\Support\RegisterSlug;
 use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
@@ -476,6 +477,13 @@ class GRIRClearingService implements GRIRClearingServiceInterface {
 
 		$run->inventoryReceipt = true;
 		$run->valuationId = trim((string)($run->grnLine['inventoryValuationId'] ?? ''));
+		if ($run->valuationId === '') {
+			$run->valuationId = (new ReceiptValuationLookup(records: $this->records()))->valuationIdFor(
+				administrationId: $run->administrationId,
+				grnNumber: (string)($run->grn['grnNumber'] ?? ''),
+				grnLineId: (string)($run->grnLine['id'] ?? ($run->grnLine['@self']['id'] ?? ''))
+			);
+		}
 	}//end applyInventoryConfig()
 
 	/**
