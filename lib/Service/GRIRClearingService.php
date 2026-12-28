@@ -408,6 +408,7 @@ class GRIRClearingService implements GRIRClearingServiceInterface {
 
 		$run->debitAccount = $this->resolvePoLineAccount(poLine: $run->poLine);
 		$run->creditAccount = $this->grIrClearingAccount(toleranceProfileId: $this->toleranceProfileId(poLine: $run->poLine));
+		$this->applyInventoryConfig(run: $run);
 		$refusal = $this->clearingAccountRefusal(run: $run);
 		if ($refusal === null) {
 			$this->describeClearing(run: $run);
@@ -415,6 +416,62 @@ class GRIRClearingService implements GRIRClearingServiceInterface {
 
 		return $refusal;
 	}//end prepareClearing()
+
+	/**
+	 * Take the receipt's accounts from the administration's active
+	 * InventoryGLConfig, so the entry hits the accounts the administration
+	 * chose and its lines carry the inventory sub-ledger reference.
+	 *
+	 * A PO line that names its own GL account, and a ToleranceProfile that
+	 * names its own clearing account, keep them; the config fills the rest.
+	 * Without an active config nothing changes.
+	 *
+	 * @param GRIRClearingRun $run The clearing run.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/inventory-cogs-posting/spec.md
+	 */
+	private function applyInventoryConfig(GRIRClearingRun $run): void {
+		$config = (new InventoryGlConfigLookup(
+			objectService: $this->objectService,
+			appConfig: $this->appConfig,
+			logger: $this->logger,
+			source: 'GRIRClearingService'
+		))->active(administrationId: $run->administrationId);
+		if ($config === null) {
+			return;
+		}
+
+		if (trim((string)($run->poLine['glAccount'] ?? '')) === '') {
+			$run->debitAccount = trim((string)($config['inventoryAssetAccountNumber'] ?? ''));
+		}
+
+		if ($this->hasProfileClearingAccount(poLine: $run->poLine) === false) {
+			$run->creditAccount = trim((string)($config['grIrClearingAccountNumber'] ?? ''));
+		}
+
+		$run->inventoryReceipt = true;
+		$run->valuationId = trim((string)($run->grnLine['inventoryValuationId'] ?? ''));
+	}//end applyInventoryConfig()
+
+	/**
+	 * Whether the PO line's ToleranceProfile names its own clearing account.
+	 *
+	 * @param array<string,mixed> $poLine The PO line.
+	 *
+	 * @return bool True when the profile overrides the clearing account.
+	 */
+	private function hasProfileClearingAccount(array $poLine): bool {
+		$profileId = $this->toleranceProfileId(poLine: $poLine);
+		if ($profileId === null || $profileId === '') {
+			return false;
+		}
+
+		$profile = $this->records()->findOne(schema: self::SCHEMA_TOLERANCE_PROFILE, filters: ['id' => $profileId]);
+
+		return $profile !== null && trim((string)($profile['grIrClearingAccount'] ?? '')) !== '';
+	}//end hasProfileClearingAccount()
 
 	/**
 	 * The not-posted result when a clearing account is not configured.
@@ -1175,7 +1232,7 @@ class GRIRClearingService implements GRIRClearingServiceInterface {
 					'projectCode' => $line['projectCode'],
 					'periodId' => ($transaction['periodId'] ?? ''),
 					'administrationId' => $administrationId,
-				]
+				] + $this->subLedgerFields(line: $line)
 			);
 			$lineNumber++;
 		}
@@ -1188,6 +1245,26 @@ class GRIRClearingService implements GRIRClearingServiceInterface {
 			'message' => 'GR/IR posting materialised',
 		];
 	}//end persistPosting()
+
+	/**
+	 * The sub-ledger type and reference a posting line carries, if any.
+	 *
+	 * @param array<string,mixed> $line The posting line.
+	 *
+	 * @return array<string,string> subLedgerType and subLedgerRef, empty when the line has none.
+	 */
+	private function subLedgerFields(array $line): array {
+		$fields = [];
+		if (($line['subLedgerType'] ?? '') !== '') {
+			$fields['subLedgerType'] = (string)$line['subLedgerType'];
+		}
+
+		if (($line['subLedgerRef'] ?? '') !== '') {
+			$fields['subLedgerRef'] = (string)$line['subLedgerRef'];
+		}
+
+		return $fields;
+	}//end subLedgerFields()
 
 	/**
 	 * Resolve the GL account number from the PO line, with a defensive
