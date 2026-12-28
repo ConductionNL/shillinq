@@ -85,9 +85,12 @@ class ExemptLeaseReclassificationBooking {
 		$stored = array_column($this->rows(schema: 'JournalEntry', administrationId: $admin), null, 'journalNumber');
 		$posting = $this->postingFor(lease: $lease, date: $term['from']);
 
+		// Resolve every recognition account first: a missing one refuses the whole reclassification before anything is posted.
+		$recognition = $this->recognitionEntry(posting: $posting, term: $term);
+
 		$this->reverseBooked(posting: $posting, stored: $stored);
-		if (isset($stored[$this->recognitionNumber(lease: $lease, from: $term['from'])]) === false) {
-			$this->openRecognition(posting: $posting, term: $term);
+		if (isset($stored[$recognition['journalNumber']]) === false) {
+			$this->saveAndPost(journal: $recognition);
 		}
 
 		$lease['classification'] = LeaseExemptionClassifier::CAPITALISED;
@@ -144,31 +147,31 @@ class ExemptLeaseReclassificationBooking {
 	}//end reverseBooked()
 
 	/**
-	 * Open the right-of-use asset and lease liability for the rest of the extended term.
+	 * The journal entry that opens the right-of-use asset and lease liability for the rest of the extended term.
 	 *
 	 * @param ExemptLeasePosting            $posting The lease and accounts.
 	 * @param array{months:int,from:string} $term    The total term after the extension and the extension date.
 	 *
-	 * @return void
+	 * @return array<string,mixed>
+	 *
+	 * @throws ExemptLeaseAccountMissingException When a recognition line has no account carrying its lease subtype.
 	 *
 	 * @spec openspec/specs/bookkeeping-lease-exemptions/spec.md#req-le-007-exempt-leases-do-not-have-fixed-asset-records-or-payment-schedules
 	 */
-	private function openRecognition(ExemptLeasePosting $posting, array $term): void {
+	private function recognitionEntry(ExemptLeasePosting $posting, array $term): array {
 		$opening = $this->recognition->recognise(lease: $this->remainingLease(lease: $posting->lease, term: $term));
 
-		$this->saveAndPost(
-			journal: [
-				'journalNumber'    => $this->recognitionNumber(lease: $posting->lease, from: $term['from']),
-				'entryDate'        => $term['from'],
-				'description'      => 'IFRS 16 reclassification of lease '.(string) ($posting->lease['leaseNumber'] ?? '').' after extension',
-				'lines'            => $this->recognitionLines(accounts: $posting->accounts, opening: $opening),
-				'journalType'      => 'manual',
-				'approvalState'    => 'not-required',
-				'administrationId' => (string) ($posting->lease['administrationId'] ?? ''),
-				'state'            => 'draft',
-			]
-		);
-	}//end openRecognition()
+		return [
+			'journalNumber'    => $this->recognitionNumber(lease: $posting->lease, from: $term['from']),
+			'entryDate'        => $term['from'],
+			'description'      => 'IFRS 16 reclassification of lease '.(string) ($posting->lease['leaseNumber'] ?? '').' after extension',
+			'lines'            => $this->recognitionLines(accounts: $posting->accounts, opening: $opening),
+			'journalType'      => 'manual',
+			'approvalState'    => 'not-required',
+			'administrationId' => (string) ($posting->lease['administrationId'] ?? ''),
+			'state'            => 'draft',
+		];
+	}//end recognitionEntry()
 
 	/**
 	 * The lease as it stands from the extension date: its remaining term, commencing then.
@@ -216,9 +219,15 @@ class ExemptLeaseReclassificationBooking {
 	private function recognitionLines(array $accounts, array $opening): array {
 		$byType = array_column($accounts, 'accountNumber', 'leaseAccountSubtype');
 
+		foreach ($opening['journalLines'] as $line) {
+			if (isset($byType[$line['leaseAccountSubtype']]) === false || (string) $byType[$line['leaseAccountSubtype']] === '') {
+				throw new ExemptLeaseAccountMissingException(subtype: (string) $line['leaseAccountSubtype']);
+			}
+		}
+
 		return array_map(
 			static fn (array $line): array => [
-				'accountNumber' => (string) ($byType[$line['leaseAccountSubtype']] ?? ''),
+				'accountNumber' => (string) $byType[$line['leaseAccountSubtype']],
 				'side'          => $line['side'],
 				'amount'        => $line['amount'],
 				'description'   => $line['narrative'],

@@ -23,6 +23,7 @@ namespace OCA\Shillinq\Tests\Unit\Service;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\ObjectTransitionRunnerInterface;
+use OCA\Shillinq\Service\ExemptLeaseAccountMissingException;
 use OCA\Shillinq\Service\ExemptLeaseExpense;
 use OCA\Shillinq\Service\ExemptLeasePosting;
 use OCA\Shillinq\Service\ExemptLeaseReclassification;
@@ -41,6 +42,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * Covers OCA\Shillinq\Service\ExemptLeaseReclassificationBooking.
  */
+#[UsesClass(ExemptLeaseAccountMissingException::class)]
 #[CoversClass(ExemptLeaseReclassificationBooking::class)]
 #[UsesClass(ExemptLeasePosting::class)]
 #[UsesClass(ExemptLeaseExpense::class)]
@@ -253,4 +255,27 @@ final class ExemptLeaseReclassificationBookingTest extends TestCase {
 		$again = array_filter($this->saved, static fn (array $row): bool => $row[0] === 'JournalEntry');
 		self::assertSame([], array_values($again));
 	}//end testAnAlreadyBookedReclassificationIsNotBookedTwice()
+
+	/**
+	 * A recognition line with no account carrying its lease subtype refuses the reclassification before anything is posted.
+	 *
+	 * @return void
+	 */
+	public function testAMissingRecognitionAccountRefusesBeforeAnythingIsPosted(): void {
+		$objects = [
+			'Account'      => [['accountNumber' => '4410', 'leaseAccountSubtype' => 'short-term-lease-expense']],
+			'JournalEntry' => [self::booked(month: '2024-01')],
+		];
+		$booking = $this->booking(objects: $objects);
+
+		try {
+			$booking->reclassify(lease: self::lease(), term: ['months' => 24, 'from' => '2024-03-01']);
+			self::fail('The reclassification should be refused.');
+		} catch (ExemptLeaseAccountMissingException $e) {
+			self::assertSame('rou-vehicles', $e->subtype());
+		}
+
+		self::assertSame([], $this->saved);
+		self::assertSame([], $this->posted);
+	}//end testAMissingRecognitionAccountRefusesBeforeAnythingIsPosted()
 }//end class
