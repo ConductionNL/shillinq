@@ -141,7 +141,8 @@ class HoursSeedHumaniqCommand extends Command {
 		foreach ($missing as $entry) {
 			$lines[] = sprintf('%s %s %s: %s hours', $this->verb(apply: $apply), $entry['administrationId'], $entry['employeeId'], $entry['hours']);
 			if ($apply === true) {
-				$service->setRegister($this->humaniq->registerSlug())->setSchema('TimeEntry')->saveObject(object: $entry);
+				// Unscoped like the reads: occ runs without a user, and a data migration must reach every administration.
+				$service->setRegister($this->humaniq->registerSlug())->setSchema('TimeEntry')->saveObject(object: $entry, _rbac: false, _multitenancy: false);
 			}
 		}
 

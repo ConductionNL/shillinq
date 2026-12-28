@@ -46,6 +46,13 @@ final class HoursSeedHumaniqCommandTest extends TestCase {
 	public array $saved = [];
 
 	/**
+	 * The access scope of each write.
+	 *
+	 * @var list<array{rbac: bool, multitenancy: bool}>
+	 */
+	public array $scopes = [];
+
+	/**
 	 * A tester over UrenRegistratie rows and the humaniq rows already seeded.
 	 *
 	 * @param list<array<string, mixed>>|null $rows   The UrenRegistratie rows, null when unreadable.
@@ -114,12 +121,15 @@ final class HoursSeedHumaniqCommandTest extends TestCase {
 			}
 
 			/**
-			 * @param array<string, mixed> $object The object to save.
+			 * @param array<string, mixed> $object        The object to save.
+			 * @param bool                 $_rbac         Whether the save is scoped to the current user's rights.
+			 * @param bool                 $_multitenancy Whether the save is scoped to the current organisation.
 			 *
 			 * @return array<string, mixed>
 			 */
-			public function saveObject(array $object): array {
+			public function saveObject(array $object, bool $_rbac=true, bool $_multitenancy=true): array {
 				$this->test->saved[] = $object;
+				$this->test->scopes[] = ['rbac' => $_rbac, 'multitenancy' => $_multitenancy];
 				return $object;
 			}
 		};
@@ -184,6 +194,18 @@ final class HoursSeedHumaniqCommandTest extends TestCase {
 		$this->assertTrue($this->saved[0]['wbso']);
 		$this->assertStringContainsString('2 written', $tester->getDisplay());
 	}//end testApplyWritesOneEntryPerRow()
+
+	/**
+	 * The write is unscoped like the reads, because occ runs without a user.
+	 *
+	 * @return void
+	 */
+	public function testApplyWritesWithoutUserScope(): void {
+		$tester = $this->tester([$this->row('u-1', 2.0)]);
+
+		$this->assertSame(0, $tester->execute(['--apply' => true]));
+		$this->assertSame([['rbac' => false, 'multitenancy' => false]], $this->scopes);
+	}//end testApplyWritesWithoutUserScope()
 
 	/**
 	 * A row an earlier run already copied is not written again.
