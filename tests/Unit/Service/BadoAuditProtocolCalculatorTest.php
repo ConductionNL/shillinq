@@ -41,6 +41,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Shillinq\Service\BadoAuditProtocolCalculator
  * @uses   \OCA\Shillinq\Support\Cents
+ * @uses   \OCA\Shillinq\Service\AuditBasis
  */
 final class BadoAuditProtocolCalculatorTest extends TestCase {
 

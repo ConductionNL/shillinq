@@ -40,6 +40,7 @@ use RuntimeException;
  * @uses   \OCA\Shillinq\Util\ObjectRows
  * @uses   \OCA\Shillinq\Util\ObjectIdentifier
  * @uses   \OCA\Shillinq\Support\RegisterSlug
+ * @uses   \OCA\Shillinq\Service\AuditBasis
  */
 final class BadoControleprotocolGuardsTest extends TestCase {
 

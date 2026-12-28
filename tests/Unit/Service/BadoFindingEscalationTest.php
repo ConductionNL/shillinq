@@ -75,6 +75,7 @@ require_once __DIR__ . '/InMemoryObjectService.php';
  * @uses \OCA\Shillinq\Support\RegisterSlug
  * @uses \OCA\Shillinq\Util\ObjectRows
  * @uses   \OCA\Shillinq\Support\Cents
+ * @uses   \OCA\Shillinq\Service\AuditBasis
  */
 final class BadoFindingEscalationTest extends TestCase {
 
