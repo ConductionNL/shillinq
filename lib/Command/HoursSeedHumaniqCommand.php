@@ -138,26 +138,48 @@ class HoursSeedHumaniqCommand extends Command {
 		$seeded = $this->seededRefs(service: $service);
 		$missing = array_filter($entries, static fn (array $entry): bool => isset($seeded[$entry['sourceRef']]) === false);
 		$employees = $this->employeesByUser(service: $service);
-		$lines = [];
-		$unlinked = 0;
-		foreach ($missing as $entry) {
-			$user = $entry['employeeId'];
-			if (isset($employees[$user]) === false) {
-				$lines[] = sprintf('skip %s %s: no humaniq employee is linked to this user', $entry['administrationId'], $user);
-				$unlinked++;
-				continue;
-			}
-
-			$entry['employeeId'] = $employees[$user];
-			$lines[] = sprintf('%s %s %s: %s hours', $this->verb(apply: $apply), $entry['administrationId'], $user, $entry['hours']);
+		$linked = array_filter($missing, static fn (array $entry): bool => isset($employees[$entry['employeeId']]) === true);
+		$lines = array_map($this->skipLine(...), array_diff_key($missing, $linked));
+		foreach ($linked as $entry) {
+			$lines[] = sprintf('%s %s %s: %s hours', $this->verb(apply: $apply), $entry['administrationId'], $entry['employeeId'], $entry['hours']);
 			if ($apply === true) {
-				// Unscoped like the reads: occ runs without a user, and a data migration must reach every administration.
-				$service->setRegister($this->humaniq->registerSlug())->setSchema('TimeEntry')->saveObject(object: $entry, _rbac: false, _multitenancy: false);
+				$this->save(service: $service, entry: ['employeeId' => $employees[$entry['employeeId']]] + $entry);
 			}
 		}
 
-		return ['written' => (count($missing) - $unlinked), 'present' => (count($entries) - count($missing)), 'unlinked' => $unlinked, 'lines' => $lines];
+		$unlinked = (count($missing) - count($linked));
+
+		return ['written' => count($linked), 'present' => (count($entries) - count($missing)), 'unlinked' => $unlinked, 'lines' => array_values($lines)];
 	}//end seed()
+
+	/**
+	 * The line printed for an entry whose user has no humaniq employee.
+	 *
+	 * @param array<string, mixed> $entry The humaniq entry.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/changes/hours-to-humaniq/tasks.md#2-prove-there-is-nothing-to-migrate
+	 */
+	private function skipLine(array $entry): string {
+		return sprintf('skip %s %s: no humaniq employee is linked to this user', $entry['administrationId'], $entry['employeeId']);
+	}//end skipLine()
+
+	/**
+	 * Save one entry to humaniq.
+	 *
+	 * Unscoped like the reads: occ runs without a user, and a data migration must reach every administration.
+	 *
+	 * @param object               $service The ObjectService.
+	 * @param array<string, mixed> $entry   The humaniq entry.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/hours-to-humaniq/tasks.md#2-prove-there-is-nothing-to-migrate
+	 */
+	private function save(object $service, array $entry): void {
+		$service->setRegister($this->humaniq->registerSlug())->setSchema('TimeEntry')->saveObject(object: $entry, _rbac: false, _multitenancy: false);
+	}//end save()
 
 	/**
 	 * The humaniq employee uuid per Nextcloud user id.

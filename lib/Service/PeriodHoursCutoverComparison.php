@@ -73,20 +73,33 @@ class PeriodHoursCutoverComparison {
 		foreach ($people as $personId) {
 			$before = ($old[$personId] ?? ['entries' => 0, 'hours' => 0.0]);
 			$after = ($new[$personId] ?? ['entries' => 0, 'hours' => 0.0]);
-			$rows[] = [
-				'personId' => (string)$personId,
-				'registeredEntries' => $before['entries'],
-				'registeredHours' => $before['hours'],
-				'humaniqEntries' => $after['entries'],
-				'humaniqHours' => $after['hours'],
-				// Compare in hundredths: two sums of the same quarter hours may differ in the last float bit.
-				'equal' => $before['entries'] === $after['entries']
-					&& (int)round($before['hours'] * 100) === (int)round($after['hours'] * 100),
-			];
+			$rows[] = $this->row(personId: (string)$personId, before: $before, after: $after);
 		}
 
 		return $rows;
 	}//end perPerson()
+
+	/**
+	 * One person's two sides and whether they are equal.
+	 *
+	 * @param string                               $personId The person.
+	 * @param array{entries: int, hours: float}    $before   UrenRegistratie's entries and hours.
+	 * @param array{entries: int, hours: float}    $after    Humaniq's entries and hours.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function row(string $personId, array $before, array $after): array {
+		return [
+			'personId' => $personId,
+			'registeredEntries' => $before['entries'],
+			'registeredHours' => $before['hours'],
+			'humaniqEntries' => $after['entries'],
+			'humaniqHours' => $after['hours'],
+			// Compare in hundredths: two sums of the same quarter hours may differ in the last float bit.
+			'equal' => $before['entries'] === $after['entries']
+				&& (int)round($before['hours'] * 100) === (int)round($after['hours'] * 100),
+		];
+	}//end row()
 
 	/**
 	 * The humaniq entry keyed by the person's Nextcloud account, as UrenRegistratie keys it.
