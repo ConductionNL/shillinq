@@ -33,6 +33,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Shillinq\Reporting\StatementCalculator
  * @uses   \OCA\Shillinq\Reporting\StatementPeriods
  * @uses   \OCA\Shillinq\Service\FiscalYearContextService
+ * @uses   \OCA\Shillinq\Kernel\Exception\StatementRefusedException
  */
 class CashFlowCalculatorTest extends TestCase {
 

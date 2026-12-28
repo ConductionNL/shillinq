@@ -1237,7 +1237,7 @@ class PortalContributionProviderTest extends TestCase {
 		self::assertSame(expected: 'pipelinq.clientId', actual: $billing[0]['scopeClaim']);
 		self::assertArrayNotHasKey(key: 'via', array: $billing[0]);
 		self::assertFalse(condition: $billing[0]['listable']);
-		self::assertSame(expected: ['paymentTermDays', 'deliveryMethod', 'invoiceEmail'], actual: $billing[0]['fields']);
+		self::assertSame(expected: ['paymentTermDays', 'deliveryMethod', 'invoiceEmail', 'address'], actual: $billing[0]['fields']);
 		self::assertSame(expected: 'Betaaltermijn', actual: $billing[0]['fieldConfigs']['paymentTermDays']['label']);
 		self::assertSame(expected: '{value} dagen', actual: $billing[0]['fieldConfigs']['paymentTermDays']['template']);
 	}//end testTheClientManifestReadsItsOwnPaymentTerm()
@@ -1262,6 +1262,8 @@ class PortalContributionProviderTest extends TestCase {
 		);
 		self::assertSame(expected: 'Factuur-e-mailadres', actual: $billing['fieldConfigs']['invoiceEmail']['label']);
 		self::assertNotContains(needle: 'iban', haystack: $billing['fields']);
+		self::assertContains(needle: 'address', haystack: $billing['fields']);
+		self::assertSame(expected: 'Adres', actual: $billing['fieldConfigs']['address']['label']);
 		self::assertSame(expected: $billing['fields'], actual: $billing['detail']['fields']);
 	}//end testTheClientManifestReadsHowItsInvoicesReachIt()
 

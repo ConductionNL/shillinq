@@ -1,0 +1,10 @@
+{
+  "change": "sales-invoice-ubl-file",
+  "tracking_issue": 4500,
+  "feature_branch": "feature/4500/sales-invoice-ubl-file",
+  "tasks": [
+    {"id": 1, "title": "Write an outbound UBL 2.1 invoice from a sales invoice and its lines"},
+    {"id": 2, "title": "Store and share it on the invoice when the invoice is sent, and set ublRef"},
+    {"id": 3, "title": "Tests for the writer and for InvoiceDocuments listing it"}
+  ]
+}

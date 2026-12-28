@@ -97,7 +97,7 @@
       "SBRDocumentType": {
         "slug": "SBRDocumentType",
         "icon": "FileDocumentEditOutline",
-        "version": "0.1.0",
+        "version": "0.1.1",
         "title": "SBR Document Type",
         "description": "SBR (Standard Business Reporting) filing type (jaarverslag, belastingaangifte, VAT declaration). Declares applicable entity types, regulatory deadline, mandatory fields, and the Belastingdienst / DNB submission contract (endpoint URL + authentication scheme). Carries the declarative draft -> validated -> submitted -> approved / rejected lifecycle. T3 declares the contract; T4 implements outbound submission via openconnector Digipoort source slug.",
         "x-schema-org": "schema:GovernmentService",
@@ -110,7 +110,8 @@
           "submissionEndpoint",
           "authMethod",
           "status",
-          "administrationId"
+          "administrationId",
+          "filingState"
         ],
         "properties": {
           "name": {
@@ -259,6 +260,20 @@
             "nullable": true,
             "description": "Belastingdienst-supplied filing identifier returned on submission acceptance.",
             "title": "Filing ID"
+          },
+          "filingState": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "validated",
+              "submitted",
+              "approved",
+              "rejected"
+            ],
+            "description": "Lifecycle state of the SBR filing document. Managed by x-openregister-lifecycle.",
+            "default": "draft",
+            "example": "draft",
+            "title": "Filing State"
           }
         },
         "x-openregister-unique": [
@@ -538,6 +553,23 @@
         },
         "x-openregister-audit-trail": {
           "enabled": true
+        },
+        "authorization": {
+          "create": [
+            "shillinq_bookkeeper",
+            "shillinq_finance_manager",
+            "shillinq_accountant"
+          ],
+          "read": [
+            "shillinq_bookkeeper",
+            "shillinq_auditor",
+            "shillinq_finance_manager",
+            "shillinq_accountant"
+          ],
+          "update": [
+            "shillinq_bookkeeper",
+            "shillinq_finance_manager"
+          ]
         }
       },
       "XBRLMapping": {

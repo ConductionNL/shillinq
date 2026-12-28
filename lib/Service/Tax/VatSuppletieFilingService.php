@@ -32,10 +32,10 @@ use DateTimeInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\VatSuppletieFilingServiceInterface;
 use OCA\Shillinq\Service\External\Digipoort\DigipoortSbrAdapterInterface;
+use OCA\Shillinq\Service\VatSuppletieRefusedException;
 use OCA\Shillinq\Support\RegisterSlug;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
-use RuntimeException;
 
 /**
  * Builds, downloads and files the supplementary return of a prepared correction.
@@ -86,13 +86,13 @@ class VatSuppletieFilingService implements VatSuppletieFilingServiceInterface {
 	 * @return array<string,mixed> The return it corrects, its period, the per-box differences,
 	 *                             the net correction and the threshold decision.
 	 *
-	 * @throws RuntimeException When the correction was not prepared.
+	 * @throws VatSuppletieRefusedException When the correction was not prepared.
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-tax-vat-position-and-suppletie/tasks.md#task-2.2
 	 */
 	public function document(array $correction): array {
 		if (($correction['preparedAt'] ?? null) === null || $correction['preparedAt'] === '') {
-			throw new RuntimeException('Prepare the supplementary return before downloading or filing it.');
+			self::deny(slug: 'vat-suppletie-not-prepared', message: 'Prepare the supplementary return before downloading or filing it.');
 		}
 
 		$boxes = [];
@@ -134,13 +134,13 @@ class VatSuppletieFilingService implements VatSuppletieFilingServiceInterface {
 	 * @return array<string,mixed> The correction as saved.
 	 *
 	 * @throws SuppletieFilingUnavailableException When no Digipoort connection is bound.
-	 * @throws RuntimeException When the correction is not a prepared draft, or the delivery failed.
+	 * @throws VatSuppletieRefusedException When the correction is not a prepared draft, or the delivery failed.
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-tax-vat-position-and-suppletie/tasks.md#task-2.2
 	 */
 	public function file(array $correction): array {
 		if ((string)($correction['state'] ?? '') !== 'draft') {
-			throw new RuntimeException('Only a supplementary return still in draft can be filed.');
+			throw new VatSuppletieRefusedException(slug: 'vat-suppletie-not-draft', message: 'Only a supplementary return still in draft can be filed.');
 		}
 
 		$document = $this->document(correction: $correction);
@@ -161,7 +161,7 @@ class VatSuppletieFilingService implements VatSuppletieFilingServiceInterface {
 			]
 		);
 		if (in_array(strtoupper($result->deliveryStatus), ['FAILED', 'REJECTED', 'ERROR'], true) === true) {
-			throw new RuntimeException('Digipoort did not accept the supplementary return (' . $result->deliveryStatus . ').');
+			self::notAccepted(status: $result->deliveryStatus);
 		}
 
 		$correction['state'] = 'submitted';
@@ -189,4 +189,35 @@ class VatSuppletieFilingService implements VatSuppletieFilingServiceInterface {
 	private function register(): string {
 		return RegisterSlug::fromConfig(config: $this->appConfig);
 	}//end register()
+
+	/**
+	 * Refuse with a fixed slug and a sentence written for the caller.
+	 *
+	 * @param string $slug    The refusal's fixed slug.
+	 * @param string $message The sentence for the caller.
+	 *
+	 * @return never
+	 *
+	 * @throws VatSuppletieRefusedException Always.
+	 */
+	private static function deny(string $slug, string $message): never {
+		throw new VatSuppletieRefusedException(slug: $slug, message: $message);
+	}//end deny()
+
+	/**
+	 * Refuse with the vat-suppletie-not-accepted slug.
+	 *
+	 * @param string $status The delivery status Digipoort answered.
+	 *
+	 * @return never
+	 *
+	 * @throws VatSuppletieRefusedException Always.
+	 */
+	private static function notAccepted(string $status): never {
+		throw new VatSuppletieRefusedException(
+			slug: 'vat-suppletie-not-accepted',
+			message: 'Digipoort did not accept the supplementary return (' . $status . ').'
+		);
+	}//end notAccepted()
+
 }//end class

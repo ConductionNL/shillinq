@@ -27,8 +27,8 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Controller;
 
-use InvalidArgumentException;
 use OCA\Shillinq\Kernel\AppIdentity;
+use OCA\Shillinq\Kernel\Exception\SettingsRefusedException;
 use OCA\Shillinq\Service\PaymentRevenueAccountResolver;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -88,8 +88,9 @@ class PaymentRevenueAccountsController extends Controller {
 
 		try {
 			$this->accounts->save(submitted: $submitted);
-		} catch (InvalidArgumentException $e) {
-			return new JSONResponse(['success' => false, 'error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
+		} catch (SettingsRefusedException $refusal) {
+			// Only the service's own refusals, worded for the caller, reach the response (REQ-003).
+			return new JSONResponse(['success' => false, 'message' => $refusal->getMessage(), 'error' => $refusal->slug], Http::STATUS_BAD_REQUEST);
 		}
 
 		return new JSONResponse(array_merge(['success' => true], $this->accounts->form()));

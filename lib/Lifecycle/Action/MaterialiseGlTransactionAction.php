@@ -86,6 +86,7 @@ use OCA\Shillinq\Lifecycle\PostingStamps;
 use OCA\Shillinq\Service\ExpenseAccountResolver;
 use OCA\Shillinq\Service\Ledger\Booking\JournalPostings;
 use OCA\Shillinq\Service\Ledger\ChartRoleAccounts;
+use OCA\Shillinq\Service\Ledger\ChartRoleMissingException;
 use OCA\Shillinq\Service\Ledger\DeductibleShareSplitter;
 use OCA\Shillinq\Service\Ledger\PurchaseCostRows;
 use OCA\Shillinq\Service\Treasury\FxAtBookingResolver;
@@ -602,7 +603,7 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 			function (string $key): string {
 				try {
 					return $this->account(key: $key);
-				} catch (RuntimeException) {
+				} catch (ChartRoleMissingException) {
 					return '';
 				}
 			},
@@ -1262,7 +1263,7 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 	 *
 	 * @return string
 	 *
-	 * @throws RuntimeException When the administration's chart has no account for the role.
+	 * @throws ChartRoleMissingException When the administration's chart has no account for the role.
 	 */
 	private function account(string $key): string {
 		if ($this->roleAccounts === null) {

@@ -59,6 +59,13 @@ class BackfillPostingRoles extends BackfillControlAccountRoles {
 	public const SEEDS = ['rgs-3.5-mkb.json', 'rgs-3.5-zzp.json', 'rgs-bbv.json'];
 
 	/**
+	 * The administrations that had an account marked in this run.
+	 *
+	 * @var array<string, true>
+	 */
+	private array $markedAdministrations = [];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param RegisterLocationInterface $settingsService Where the register lives.
@@ -104,12 +111,81 @@ class BackfillPostingRoles extends BackfillControlAccountRoles {
 			}
 
 			array_map(static fn (string $line) => $output->info($line), $marked);
+			$this->warnUnmarkedRoles(output: $output);
 			$output->info(sprintf('Shillinq: %d posting role account(s) marked.', count($marked)));
 		} catch (Throwable $e) {
 			$output->warning('Shillinq: marking the posting role accounts failed: ' . $e->getMessage());
 			$this->logger->warning('Shillinq: marking the posting role accounts failed', ['exception' => $e->getMessage()]);
 		}//end try
 	}//end run()
+
+	/**
+	 * Warn, per administration marked in this run, about the roles of the shipped seeds it still has no account for.
+	 *
+	 * @param IOutput $output The repair-step output.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/ledger-booking-types/tasks.md#task-8
+	 */
+	private function warnUnmarkedRoles(IOutput $output): void {
+		$seedRoles = $this->seedRoleNames();
+		foreach (array_keys($this->markedAdministrations) as $administrationId) {
+			$left = array_diff($seedRoles, $this->rolesPresent(administrationId: (string)$administrationId));
+			if ($left !== []) {
+				$output->warning(self::unmarkedMessage(administrationId: (string)$administrationId, roles: $left));
+			}
+		}
+
+		$this->markedAdministrations = [];
+	}//end warnUnmarkedRoles()
+
+	/**
+	 * The upgrade-log line naming the roles an administration has no account for.
+	 *
+	 * @param string       $administrationId The administration.
+	 * @param array<mixed> $roles            The roles left unmarked.
+	 *
+	 * @return string
+	 */
+	private static function unmarkedMessage(string $administrationId, array $roles): string {
+		$names = array_values($roles);
+		sort($names);
+
+		return sprintf(
+			'Shillinq: administration %s has no account marked for the role(s) %s; mark one of its accounts before the first posting that needs it.',
+			$administrationId,
+			implode(', ', $names)
+		);
+	}//end unmarkedMessage()
+
+	/**
+	 * The distinct roles the shipped seeds mark.
+	 *
+	 * @return list<string>
+	 */
+	private function seedRoleNames(): array {
+		$roles = [];
+		foreach ($this->seedRoles() as $byName) {
+			$roles = [...$roles, ...array_values($byName)];
+		}
+
+		return array_values(array_unique($roles));
+	}//end seedRoleNames()
+
+	/**
+	 * The roles an administration's accounts are marked with.
+	 *
+	 * @param string $administrationId The administration.
+	 *
+	 * @return list<string>
+	 */
+	private function rolesPresent(string $administrationId): array {
+		$filters = ['administrationId' => $administrationId];
+		$rows    = $this->readAllRows(objectService: $this->objectService, registerSlug: $this->registerSlug, schema: 'Account', filters: $filters);
+
+		return array_map(fn (mixed $row): string => trim((string)($this->rowPayload(row: $row)['postingRole'] ?? '')), $rows);
+	}//end rolesPresent()
 
 	/**
 	 * The role-marked accounts of the shipped seeds: number => [lower-case name => role].
@@ -171,6 +247,7 @@ class BackfillPostingRoles extends BackfillControlAccountRoles {
 		}
 
 		$this->saveAccount(account: ['postingRole' => $role] + $account, uuid: $uuid);
+		$this->markedAdministrations[(string)($account['administrationId'] ?? '')] = true;
 		$what = trim(($account['accountNumber'] ?? '') . ' ' . ($account['name'] ?? ''));
 		return sprintf('Shillinq: account %s in administration %s is now the %s account.', $what, (string)($account['administrationId'] ?? ''), $role);
 	}//end markRow()

@@ -54,6 +54,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(SuppletieFilingUnavailableException::class)]
 #[UsesClass(DigipoortSubmissionResult::class)]
 #[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
+#[UsesClass(\OCA\Shillinq\Service\VatSuppletieRefusedException::class)]
 final class VatSuppletieFilingControllerTest extends TestCase {
 
 	/**
@@ -168,7 +169,10 @@ final class VatSuppletieFilingControllerTest extends TestCase {
 		$response = $this->controller()->download(correctionId: 'corr-detected');
 
 		self::assertSame(Http::STATUS_CONFLICT, $response->getStatus());
-		self::assertSame(['error' => 'Prepare the supplementary return before downloading or filing it.'], $response->getData());
+		self::assertSame(
+			['message' => 'Prepare the supplementary return before downloading or filing it.', 'error' => 'vat-suppletie-not-prepared'],
+			$response->getData()
+		);
 	}//end testAnUnpreparedCorrectionDoesNotDownload()
 
 	/**
@@ -210,6 +214,8 @@ final class VatSuppletieFilingControllerTest extends TestCase {
 
 		self::assertSame(Http::STATUS_CONFLICT, $response->getStatus());
 		self::assertSame('/apps/shillinq/api/vat-corrections/corr-q2/supplementary-return', $response->getData()['download']);
+		self::assertSame('vat-suppletie-filing-unavailable', $response->getData()['error']);
+		self::assertNotSame('', $response->getData()['message']);
 	}//end testWithoutAConnectionFileAnswersTheDownload()
 
 	/**
@@ -243,7 +249,10 @@ final class VatSuppletieFilingControllerTest extends TestCase {
 		$response = $this->controller()->file(correctionId: 'corr-q2');
 
 		self::assertSame(Http::STATUS_CONFLICT, $response->getStatus());
-		self::assertSame(['error' => 'Digipoort did not accept the supplementary return (rejected).'], $response->getData());
+		self::assertSame(
+			['message' => 'Digipoort did not accept the supplementary return (rejected).', 'error' => 'vat-suppletie-not-accepted'],
+			$response->getData()
+		);
 	}//end testARefusedFilingAnswersConflict()
 
 	/**
@@ -256,8 +265,8 @@ final class VatSuppletieFilingControllerTest extends TestCase {
 		$this->digipoort->method('submit')->willThrowException(new \LogicException('socket closed'));
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects(self::once())->method('error')->with(
-			'VatSuppletieFilingController: filing the supplementary return failed',
-			['correctionId' => 'corr-q2', 'exception' => 'socket closed']
+			'VatSuppletieFilingController: failed to file the supplementary return',
+			['exception' => 'socket closed']
 		);
 
 		$response = $this->controller(logger: $logger)->file(correctionId: 'corr-q2');
@@ -265,6 +274,24 @@ final class VatSuppletieFilingControllerTest extends TestCase {
 		self::assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $response->getStatus());
 		self::assertSame(['error' => 'Failed to file the supplementary return'], $response->getData());
 	}//end testAFailingFilingAnswersServerError()
+
+	/**
+	 * A RuntimeException that is not one of the service's refusals, such as a
+	 * storage error, answers the logged 500 and none of its text (REQ-003).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#requirement-req-003-exception-responses-shall-not-leak-raw-exception-text
+	 */
+	public function testAStorageErrorWhileFilingLeaksNoText(): void {
+		$this->digipoort->method('isDormant')->willReturn(false);
+		$this->digipoort->method('submit')->willThrowException(new \RuntimeException('SQLSTATE[HY000] /var/www/data/oc_openregister_objects'));
+
+		$response = $this->controller()->file(correctionId: 'corr-q2');
+
+		self::assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $response->getStatus());
+		self::assertSame(['error' => 'Failed to file the supplementary return'], $response->getData());
+	}//end testAStorageErrorWhileFilingLeaksNoText()
 
 	/**
 	 * A correction that cannot be read is logged and answers 500.

@@ -29,6 +29,7 @@ use PHPUnit\Framework\TestCase;
  * Statement date ranges and comparison columns.
  *
  * @covers \OCA\Shillinq\Reporting\StatementPeriods
+ * @uses   \OCA\Shillinq\Kernel\Exception\StatementRefusedException
  */
 class StatementPeriodsTest extends TestCase {
 

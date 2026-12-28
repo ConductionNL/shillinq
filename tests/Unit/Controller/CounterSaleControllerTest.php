@@ -107,7 +107,7 @@ final class CounterSaleControllerTest extends TestCase {
 		$this->assertSame(400, $missing->getStatus());
 		$this->assertSame(['error' => 'A counter sale needs its lines.'], $missing->getData());
 		$this->assertSame(409, $refused->getStatus());
-		$this->assertSame(['error' => 'No device.'], $refused->getData());
+		$this->assertSame(['message' => 'No device.', 'error' => 'financial-document-action-refused'], $refused->getData());
 	}//end testMissingLinesAndRefusalsAnswerTheirStatus()
 
 	/**

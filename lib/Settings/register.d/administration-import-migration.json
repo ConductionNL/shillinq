@@ -646,6 +646,12 @@
             "example": "1300",
             "title": "Target Account"
           },
+          "targetLedgerId": {
+            "type": "string",
+            "description": "Identity of the target ledger when two ledgers share the target account number. The opening balance and its reversal name the ledger by it. Null when the number is unique.",
+            "nullable": true,
+            "title": "Target Ledger Id"
+          },
           "mappingSource": {
             "type": "string",
             "enum": [

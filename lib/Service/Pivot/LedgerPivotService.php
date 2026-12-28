@@ -34,10 +34,10 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Service\Pivot;
 
 use DateTimeImmutable;
-use InvalidArgumentException;
 use JsonSerializable;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\LedgerPivotServiceInterface;
+use OCA\Shillinq\Kernel\Exception\LedgerPivotRefusedException;
 use OCA\Shillinq\Kernel\Support\ReadsSourceRowsInBatches;
 use OCA\Shillinq\Service\RegisterLocation;
 
@@ -103,7 +103,7 @@ class LedgerPivotService implements LedgerPivotServiceInterface {
 	 *
 	 * @return array<string, mixed> rows, columns, cells, rowTotals, columnTotals, total, capped, truncated.
 	 *
-	 * @throws InvalidArgumentException When an axis, a date or the range is not accepted.
+	 * @throws LedgerPivotRefusedException When an axis, a date or the range is not accepted.
 	 *
 	 * @spec openspec/specs/financial-dashboard-graphs/spec.md
 	 */
@@ -129,17 +129,17 @@ class LedgerPivotService implements LedgerPivotServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @throws InvalidArgumentException When the request is not accepted.
+	 * @throws LedgerPivotRefusedException When the request is not accepted.
 	 */
 	private function assertRequest(LedgerPivotRun $run): void {
 		foreach ([$run->rowAxis, $run->columnAxis] as $axis) {
 			if (in_array($axis, self::AXES, true) === false) {
-				throw new InvalidArgumentException('Unknown pivot axis: ' . $axis);
+				throw new LedgerPivotRefusedException(slug: 'pivot-unknown-axis', message: 'Unknown pivot axis: ' . $axis);
 			}
 		}
 
 		if ($run->rowAxis === $run->columnAxis) {
-			throw new InvalidArgumentException('Rows and columns need two different axes');
+			throw new LedgerPivotRefusedException(slug: 'pivot-same-axis', message: 'Rows and columns need two different axes');
 		}
 
 		$this->assertRange(run: $run);
@@ -153,21 +153,21 @@ class LedgerPivotService implements LedgerPivotServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @throws InvalidArgumentException When the range is not accepted.
+	 * @throws LedgerPivotRefusedException When the range is not accepted.
 	 */
 	private function assertRange(LedgerPivotRun $run): void {
 		$start = DateTimeImmutable::createFromFormat('!Y-m-d', $run->from);
 		$end   = DateTimeImmutable::createFromFormat('!Y-m-d', $run->to);
 		if ($this->readsAs(date: $start, text: $run->from) === false || $this->readsAs(date: $end, text: $run->to) === false) {
-			throw new InvalidArgumentException('Dates must read YYYY-MM-DD');
+			throw new LedgerPivotRefusedException(slug: 'pivot-invalid-date', message: 'Dates must read YYYY-MM-DD');
 		}
 
 		if ($end < $start) {
-			throw new InvalidArgumentException('The range ends before it starts');
+			throw new LedgerPivotRefusedException(slug: 'pivot-range-reversed', message: 'The range ends before it starts');
 		}
 
 		if ($this->monthsSpanned(start: $start, end: $end) > self::MAX_MONTHS) {
-			throw new InvalidArgumentException('The range may span at most ' . self::MAX_MONTHS . ' months');
+			throw new LedgerPivotRefusedException(slug: 'pivot-range-too-long', message: 'The range may span at most ' . self::MAX_MONTHS . ' months');
 		}
 
 	}//end assertRange()
