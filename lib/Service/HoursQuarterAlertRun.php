@@ -27,9 +27,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Service;
 
-use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\Shillinq\Kernel\Contracts\RegisterLocationInterface;
-use OCA\Shillinq\Util\ObjectIdentifier;
+use OCA\Shillinq\Service\PublicSector\PublicSectorRecords;
 
 /**
  * Saves the quarter-end hours alerts of one day.
@@ -45,13 +43,11 @@ class HoursQuarterAlertRun {
 	/**
 	 * Constructor.
 	 *
-	 * @param ObjectServiceInterface    $objectService    OpenRegister object access
-	 * @param RegisterLocationInterface $registerLocation Shillinq's register
-	 * @param HoursAlertService         $alerts           Builds the alerts
+	 * @param PublicSectorRecords $records Reads and saves register objects
+	 * @param HoursAlertService   $alerts  Builds the alerts
 	 */
 	public function __construct(
-		private readonly ObjectServiceInterface $objectService,
-		private readonly RegisterLocationInterface $registerLocation,
+		private readonly PublicSectorRecords $records,
 		private readonly HoursAlertService $alerts,
 	) {
 	}//end __construct()
@@ -71,29 +67,66 @@ class HoursQuarterAlertRun {
 			return $counts;
 		}
 
-		$calendarYear = (int)substr($today, 0, 4);
-		foreach ($this->records(schema: self::YEAR_SCHEMA, filters: ['calendarYear' => $calendarYear]) as $year) {
-			if ((int)($year['calendarYear'] ?? 0) !== $calendarYear || (string)($year['enterpriseId'] ?? '') === '') {
-				continue;
-			}
-
+		foreach ($this->years(today: $today) as $year) {
+			[$saved, $alreadySaved] = $this->saveYear(year: $year, today: $today);
 			$counts['years']++;
-			$saved = $this->savedTypes(enterpriseId: (string)$year['enterpriseId'], triggerDate: $today);
-			foreach ($this->alerts->buildQuarterAlerts(year: $year, date: $today) as $alert) {
-				if (isset($saved[$alert['type']]) === true) {
-					$counts['alreadySaved']++;
-					continue;
-				}
-
-				$this->scoped(schema: self::ALERT_SCHEMA)->saveObject($alert);
-				$saved[$alert['type']] = true;
-				$counts['saved']++;
-			}
+			$counts['saved']        += $saved;
+			$counts['alreadySaved'] += $alreadySaved;
 		}
 
 		return $counts;
 
 	}//end run()
+
+	/**
+	 * The hours-criterion years of the calendar year of a day.
+	 *
+	 * @param string $today The day, as Y-m-d
+	 *
+	 * @return list<array<string, mixed>>
+	 *
+	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md#requirement-req-urc-003-drempel-alerts-op-kritieke-momenten
+	 */
+	private function years(string $today): array {
+		$calendarYear = (int)substr($today, 0, 4);
+		$years        = $this->records->records(schema: self::YEAR_SCHEMA, filters: ['calendarYear' => $calendarYear]);
+
+		return array_values(
+			array_filter(
+				$years,
+				static fn (array $year): bool => (int)($year['calendarYear'] ?? 0) === $calendarYear && (string)($year['enterpriseId'] ?? '') !== ''
+			)
+		);
+
+	}//end years()
+
+	/**
+	 * Saves the alerts of one year that are not saved yet for the day.
+	 *
+	 * @param array<string, mixed> $year  The hours-criterion year
+	 * @param string               $today The day, as Y-m-d
+	 *
+	 * @return array{0: int, 1: int} The alerts saved and the alerts already saved
+	 *
+	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md#requirement-req-urc-003-drempel-alerts-op-kritieke-momenten
+	 */
+	private function saveYear(array $year, string $today): array {
+		$known = $this->savedTypes(enterpriseId: (string)$year['enterpriseId'], triggerDate: $today);
+		$counts = [0, 0];
+		foreach ($this->alerts->buildQuarterAlerts(year: $year, date: $today) as $alert) {
+			if (isset($known[$alert['type']]) === true) {
+				$counts[1]++;
+				continue;
+			}
+
+			$this->records->create(schema: self::ALERT_SCHEMA, object: $alert);
+			$known[$alert['type']] = true;
+			$counts[0]++;
+		}
+
+		return $counts;
+
+	}//end saveYear()
 
 	/**
 	 * The alert types already saved for an enterprise on a trigger date.
@@ -102,11 +135,13 @@ class HoursQuarterAlertRun {
 	 * @param string $triggerDate  The trigger date, as Y-m-d
 	 *
 	 * @return array<string, true>
+	 *
+	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md#requirement-req-urc-003-drempel-alerts-op-kritieke-momenten
 	 */
 	private function savedTypes(string $enterpriseId, string $triggerDate): array {
 		$types   = [];
 		$filters = ['enterpriseId' => $enterpriseId, 'triggerDate' => $triggerDate];
-		foreach ($this->records(schema: self::ALERT_SCHEMA, filters: $filters) as $alert) {
+		foreach ($this->records->records(schema: self::ALERT_SCHEMA, filters: $filters) as $alert) {
 			if ((string)($alert['enterpriseId'] ?? '') === $enterpriseId && (string)($alert['triggerDate'] ?? '') === $triggerDate) {
 				$types[(string)($alert['type'] ?? '')] = true;
 			}
@@ -115,37 +150,4 @@ class HoursQuarterAlertRun {
 		return $types;
 
 	}//end savedTypes()
-
-	/**
-	 * The objects of a schema that match the filters.
-	 *
-	 * @param string               $schema  The schema slug
-	 * @param array<string, mixed> $filters The filters
-	 *
-	 * @return list<array<string, mixed>>
-	 */
-	private function records(string $schema, array $filters): array {
-		$records = [];
-		foreach ($this->scoped(schema: $schema)->findAll(['filters' => $filters, 'limit' => 10000]) as $row) {
-			$record = ObjectIdentifier::recordWithId(candidate: $row);
-			if ($record !== null) {
-				$records[] = $record;
-			}
-		}
-
-		return $records;
-
-	}//end records()
-
-	/**
-	 * The object service scoped to Shillinq's register and a schema.
-	 *
-	 * @param string $schema The schema slug
-	 *
-	 * @return ObjectServiceInterface
-	 */
-	private function scoped(string $schema): ObjectServiceInterface {
-		return $this->objectService->setRegister($this->registerLocation->getRegisterSlug())->setSchema($schema);
-
-	}//end scoped()
 }//end class

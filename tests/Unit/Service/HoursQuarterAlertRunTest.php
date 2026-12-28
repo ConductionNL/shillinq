@@ -23,11 +23,9 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Tests\Unit\Service;
 
-use OCA\OpenRegister\Contract\ObjectEntityInterface;
-use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\Shillinq\Kernel\Contracts\RegisterLocationInterface;
 use OCA\Shillinq\Service\HoursAlertService;
 use OCA\Shillinq\Service\HoursQuarterAlertRun;
+use OCA\Shillinq\Service\PublicSector\PublicSectorRecords;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -35,7 +33,6 @@ use Psr\Log\LoggerInterface;
 
 #[CoversClass(HoursQuarterAlertRun::class)]
 #[UsesClass(HoursAlertService::class)]
-#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
 final class HoursQuarterAlertRunTest extends TestCase {
 
 	/**
@@ -51,18 +48,9 @@ final class HoursQuarterAlertRunTest extends TestCase {
 	 * @return HoursQuarterAlertRun
 	 */
 	private function alertRun(): HoursQuarterAlertRun {
-		$schema  = '';
-		$service = $this->createMock(ObjectServiceInterface::class);
-		$service->method('setRegister')->willReturnSelf();
-		$service->method('setSchema')->willReturnCallback(
-			static function (string|int $slug) use (&$schema, $service): ObjectServiceInterface {
-				$schema = (string)$slug;
-				return $service;
-			}
-		);
-		$service->method('findAll')->willReturnCallback(
-			function (array $config) use (&$schema): array {
-				$filters = ($config['filters'] ?? []);
+		$records = $this->createMock(PublicSectorRecords::class);
+		$records->method('records')->willReturnCallback(
+			function (string $schema, array $filters): array {
 				return array_values(
 					array_filter(
 						($this->store[$schema] ?? []),
@@ -79,19 +67,16 @@ final class HoursQuarterAlertRunTest extends TestCase {
 				);
 			}
 		);
-		$service->method('saveObject')->willReturnCallback(
-			function (array $object) use (&$schema): ObjectEntityInterface {
+		$records->method('create')->willReturnCallback(
+			function (string $schema, array $object): string {
 				$object['id'] = 'alert-' . count($this->store[$schema] ?? []);
 				$this->store[$schema][] = $object;
-				return $this->createMock(ObjectEntityInterface::class);
+				return $object['id'];
 			}
 		);
-		$location = $this->createMock(RegisterLocationInterface::class);
-		$location->method('getRegisterSlug')->willReturn('shillinq');
 
 		return new HoursQuarterAlertRun(
-			objectService: $service,
-			registerLocation: $location,
+			records: $records,
 			alerts: new HoursAlertService(logger: $this->createMock(LoggerInterface::class))
 		);
 

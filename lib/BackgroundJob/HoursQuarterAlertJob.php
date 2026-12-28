@@ -58,6 +58,8 @@ class HoursQuarterAlertJob extends TimedJob {
 	 * @param HoursQuarterAlertRun $alertRun  Saves the alerts of a day.
 	 * @param ContainerInterface   $container For OpenRegister's system context.
 	 * @param LoggerInterface      $logger    The log.
+	 *
+	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md#requirement-req-urc-003-drempel-alerts-op-kritieke-momenten
 	 */
 	public function __construct(
 		ITimeFactory $time,
@@ -81,6 +83,8 @@ class HoursQuarterAlertJob extends TimedJob {
 	 * @return void
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is TimedJob's.
+	 *
+	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md#requirement-req-urc-003-drempel-alerts-op-kritieke-momenten
 	 */
 	protected function run($argument): void {
 		$today = (new DateTimeImmutable('@' . $this->time->getTime()))->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d');
