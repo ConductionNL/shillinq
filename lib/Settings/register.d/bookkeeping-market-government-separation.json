@@ -1433,6 +1433,7 @@
             "type": "string",
             "enum": [
               "draft",
+              "awaiting-signature",
               "ready-for-submission",
               "verzonden",
               "archived"
@@ -1454,6 +1455,10 @@
             "draft": {
               "label": "Draft"
             },
+            "awaiting-signature": {
+              "label": "Awaiting signature",
+              "description": "A signature request is out; the report advances only when it concludes as signed."
+            },
             "ready-for-submission": {
               "label": "Ready for submission",
               "description": "Concerncontroller signed; awaiting ACM submission."
@@ -1466,10 +1471,23 @@
             }
           },
           "transitions": {
-            "sign": {
+            "requestSignature": {
               "from": "draft",
+              "to": "awaiting-signature",
+              "label": "Request signature"
+            },
+            "sign": {
+              "from": "awaiting-signature",
               "to": "ready-for-submission",
-              "label": "Sign report"
+              "label": "Sign report",
+              "description": "Fired when the signing outcome arrives. OUTCOME-DRIVEN: allowed only when signingStatus is signed or decisionOutcome is approved.",
+              "requires": "OCA\\Shillinq\\Lifecycle\\AcmReportSigningGuard::canSign"
+            },
+            "signatureRefused": {
+              "from": "awaiting-signature",
+              "to": "draft",
+              "label": "Signature refused",
+              "description": "The signature was declined or expired; the report returns to draft."
             },
             "submit": {
               "from": "ready-for-submission",
@@ -1487,9 +1505,9 @@
           "signReport": {
             "trigger": "beforeTransition",
             "transitions": [
-              "ready-for-submission"
+              "awaiting-signature"
             ],
-            "description": "On transition draft -> ready-for-submission, raises a docudesk signingRequest via the ADR-019 integration registry. No PKI signing is performed in shillinq. The transition is OUTCOME-DRIVEN: it fires only when signingStatus==signed and/or decisionOutcome==approved.",
+            "description": "On transition draft -> awaiting-signature, raises a docudesk signingRequest via the ADR-019 integration registry. No PKI signing is performed in shillinq. The following sign transition is OUTCOME-DRIVEN: it fires only when signingStatus==signed and/or decisionOutcome==approved.",
             "handler": "OCA\\Shillinq\\Service\\Signing\\SigningDelegationService::requestSignature"
           },
           "submitReport": {

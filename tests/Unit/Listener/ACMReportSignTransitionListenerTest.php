@@ -150,7 +150,7 @@ final class ACMReportSignTransitionListenerTest extends TestCase {
 	 */
 	private function makeEvent(
 		array $payload,
-		string $action = 'sign',
+		string $action = 'requestSignature',
 		string $schemaId = '3001',
 		string $schemaSlug = 'ACMReport',
 		string $id = 'acm-42',

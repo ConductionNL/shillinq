@@ -44,6 +44,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Listener;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\Shillinq\Kernel\Contracts\ObjectTransitionRunnerInterface;
 use OCA\Shillinq\Kernel\Contracts\RegisterLocationInterface;
 use OCA\Shillinq\Kernel\Contracts\SigningDelegationServiceInterface;
 use OCA\Shillinq\Support\FleetAppId;
@@ -94,6 +95,7 @@ final class SigningConcludedListener implements IEventListener {
 	 * @param ObjectServiceInterface $objectService OpenRegister's published object
 	 *                                              surface (ADR-084), aliased in
 	 *                                              Application.php.
+	 * @param ObjectTransitionRunnerInterface|null $transitions Fires the ACMReport transition a concluded signature calls for; without it none fires.
 	 *
 	 * @return void
 	 */
@@ -102,6 +104,7 @@ final class SigningConcludedListener implements IEventListener {
 		private readonly SigningDelegationServiceInterface $signingService,
 		private readonly LoggerInterface $logger,
 		private readonly ObjectServiceInterface $objectService,
+		private readonly ?ObjectTransitionRunnerInterface $transitions = null,
 	) {
 	}//end __construct()
 
@@ -185,8 +188,45 @@ final class SigningConcludedListener implements IEventListener {
 		$this->subjects()->persist(ref: $found->ref, updates: ($updates + $consequence));
 
 		$this->log()->consumed(found: $found, conclusion: $conclusion);
+		$this->advanceReport(schema: $found->ref->schema, id: $found->ref->id, outcome: $conclusion['outcome']);
 
 	}//end recordOutcome()
+
+	/**
+	 * Fires the ACMReport transition the concluded signature calls for.
+	 *
+	 * A signed report moves from awaiting-signature to ready-for-submission (the `sign`
+	 * guard reads the stored signingStatus); a declined or expired one goes back to
+	 * draft. Fail-soft: the outcome is already stored, and a refused transition leaves
+	 * the report where it was.
+	 *
+	 * @param string $schema  The subject's schema.
+	 * @param string $id      The subject's id.
+	 * @param string $outcome The concluded outcome.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/shillinq-delegate-signing/spec.md
+	 */
+	private function advanceReport(string $schema, string $id, string $outcome): void {
+		if ($schema !== 'ACMReport' || $this->transitions === null) {
+			return;
+		}
+
+		$action = 'signatureRefused';
+		if ($outcome === 'signed') {
+			$action = 'sign';
+		}
+
+		try {
+			$this->transitions->runAsSystem(objectId: $id, action: $action);
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				'SigningConcludedListener: ACMReport transition refused (fail-soft)',
+				['action' => $action, 'exception' => $e->getMessage()]
+			);
+		}
+	}//end advanceReport()
 
 	/**
 	 * Hand the outcome to the signing service.

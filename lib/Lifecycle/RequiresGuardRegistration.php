@@ -67,6 +67,7 @@ final class RequiresGuardRegistration {
 		'OCA\Shillinq\Guard\RetentionGuard::requiresReview',
 		'OCA\Shillinq\Guard\StatementVerifyGuard::requireResolvedAndSignedOff',
 		'OCA\Shillinq\Guard\StatementVerifyGuard::verifyStatementBalance',
+		'OCA\Shillinq\Lifecycle\AcmReportSigningGuard::canSign',
 		'OCA\Shillinq\Lifecycle\AnnualReportGuard::canOpmaken',
 		'OCA\Shillinq\Lifecycle\AnnualReportGuard::canVaststellen',
 		'OCA\Shillinq\Lifecycle\AuditorStatementGuard::canApprove',
