@@ -62,6 +62,13 @@ final class OpenItemsTable {
 	public array $amountFields = [];
 
 	/**
+	 * A field that, when set on a record, says another table already counts it (empty: none).
+	 *
+	 * @var string
+	 */
+	public string $countedElsewhereField = '';
+
+	/**
 	 * What the stored amount is divided by to give euros (100 for amounts kept in cents).
 	 *
 	 * @var float
@@ -100,7 +107,7 @@ final class OpenItemsTable {
 	}//end forApTransactions()
 
 	/**
-	 * Read approved, unpaid SupplierInvoice objects; the schema keeps cents.
+	 * Read approved, unpaid SupplierInvoice objects not yet handed to payables; the schema keeps cents.
 	 *
 	 * @return self
 	 *
@@ -113,6 +120,8 @@ final class OpenItemsTable {
 		$table->partyField    = 'supplierId';
 		$table->amountFields  = ['totalInclVat'];
 		$table->amountDivisor = 100.0;
+		// An invoice handed to payables carries its APTransaction, which is counted already.
+		$table->countedElsewhereField = 'apTransactionId';
 
 		return $table;
 	}//end forSupplierInvoices()

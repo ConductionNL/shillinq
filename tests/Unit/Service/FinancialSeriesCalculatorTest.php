@@ -415,6 +415,29 @@ final class FinancialSeriesCalculatorTest extends TestCase {
 	}//end testComputeKpisCountsApprovedSupplierInvoicesAsOpenCreditors()
 
 	/**
+	 * An approved invoice already handed to payables is counted as its APTransaction, not twice.
+	 *
+	 * @return void
+	 */
+	public function testComputeKpisCountsAnInvoiceHandedToPayablesOnce(): void {
+		$kpis = $this->calculator->computeKpis(
+			[
+				'apTransactions' => [
+					['id' => 'ap-1', 'dueDate' => '2026-05-10', 'totalAmount' => 29403, 'state' => 'received'],
+				],
+				'supplierInvoices' => [
+					['id' => 's', 'supplierId' => 'v1', 'statusCode' => 'approved', 'dueDate' => '2026-05-10', 'totalInclVat' => 2940300, 'apTransactionId' => 'ap-1'],
+					['id' => 'r', 'supplierId' => 'v1', 'statusCode' => 'approved', 'dueDate' => '2026-05-12', 'totalInclVat' => 12100, 'apTransactionId' => ''],
+				],
+			],
+			new DateTimeImmutable('2026-04-15')
+		);
+
+		$this->assertSame(29524.0, $kpis['openApAmount']);
+		$this->assertSame(2, $kpis['openApCount']);
+	}//end testComputeKpisCountsAnInvoiceHandedToPayablesOnce()
+
+	/**
 	 * Without supplier invoices the open creditors stay what the AP transactions give.
 	 *
 	 * @return void

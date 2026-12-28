@@ -66,4 +66,34 @@ final class OpenItemsTableTest extends TestCase {
 		self::assertSame(expected: ['c-1' => 'Client'], actual: $table->names);
 		self::assertSame(expected: $now, actual: $table->now);
 	}//end testKeepsAssignedValues()
+	/**
+	 * The APTransaction reading keeps the old open states and counts every record.
+	 *
+	 * @return void
+	 */
+	public function testForApTransactionsReadsOpenTransactions(): void {
+		$table = (new OpenItemsTable())->forApTransactions();
+
+		self::assertSame(expected: 'state', actual: $table->stateField);
+		self::assertSame(expected: ['received', 'issued', 'partially-paid', 'overdue'], actual: $table->openStates);
+		self::assertSame(expected: ['totalAmount'], actual: $table->amountFields);
+		self::assertSame(expected: 1.0, actual: $table->amountDivisor);
+		self::assertSame(expected: '', actual: $table->countedElsewhereField);
+	}//end testForApTransactionsReadsOpenTransactions()
+
+	/**
+	 * The SupplierInvoice reading counts approved invoices in cents, leaving out those handed to payables.
+	 *
+	 * @return void
+	 */
+	public function testForSupplierInvoicesReadsApprovedInvoicesInCents(): void {
+		$table = (new OpenItemsTable())->forSupplierInvoices();
+
+		self::assertSame(expected: 'statusCode', actual: $table->stateField);
+		self::assertSame(expected: ['approved'], actual: $table->openStates);
+		self::assertSame(expected: 'supplierId', actual: $table->partyField);
+		self::assertSame(expected: ['totalInclVat'], actual: $table->amountFields);
+		self::assertSame(expected: 100.0, actual: $table->amountDivisor);
+		self::assertSame(expected: 'apTransactionId', actual: $table->countedElsewhereField);
+	}//end testForSupplierInvoicesReadsApprovedInvoicesInCents()
 }//end class
