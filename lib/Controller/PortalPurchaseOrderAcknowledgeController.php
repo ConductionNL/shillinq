@@ -126,7 +126,10 @@ class PortalPurchaseOrderAcknowledgeController extends Controller {
 	private function outcome(string $result): JSONResponse {
 		return match ($result) {
 			PurchaseOrderAcknowledgerInterface::ACKNOWLEDGED => new JSONResponse(['status' => 'acknowledged']),
-			PurchaseOrderAcknowledgerInterface::NOT_ACKNOWLEDGEABLE => new JSONResponse(['error' => 'not_acknowledgeable', 'message' => self::REFUSED_MESSAGE], Http::STATUS_CONFLICT),
+			PurchaseOrderAcknowledgerInterface::NOT_ACKNOWLEDGEABLE => new JSONResponse(
+				['error' => 'not_acknowledgeable', 'message' => self::REFUSED_MESSAGE],
+				Http::STATUS_CONFLICT
+			),
 			PurchaseOrderAcknowledgerInterface::DOWNSTREAM_ERROR => new JSONResponse(['error' => 'downstream_error'], Http::STATUS_BAD_GATEWAY),
 			default => new JSONResponse(['error' => 'forbidden'], Http::STATUS_FORBIDDEN),
 		};
