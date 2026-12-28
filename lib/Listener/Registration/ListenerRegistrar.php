@@ -581,7 +581,7 @@ final class ListenerRegistrar {
 		// This is deliberately scoped to the 17 guards + PeriodCloseGuard
 		// method shillinq#425 covers. Dozens of pre-existing guards
 		// (PeriodCloseGuard's other three
-		// methods, InventoryPostingGuard, KorThresholdGuard, ...) reference
+		// methods, KorThresholdGuard, ...) reference
 		// tags shaped the same way and are NOT registered — every one of
 		// those transitions also hard-fails today. That fleet-wide gap is
 		// filed separately as shillinq#433 and intentionally not fixed here.
