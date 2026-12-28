@@ -30,7 +30,6 @@ client-supplied administrationId) per ADR-005.
 - **WHEN** the user opens the BillImportModal from the Financial overview and uploads a UBL e-invoice XML
 - **THEN** the modal posts the file to `POST /api/v1/supplier-invoices/import` with `format=ubl`
 - **AND** the server parses the UBL deterministically and the modal advances to the review step pre-filled with the parsed supplier, invoice number, date, amount and VAT
-@e2e exclude covered by tests/vitest/billImportModalUpload.spec.js::BillImportModal upload imports an e-invoice and moves to review with the first record (vitest: the file is posted with `format=ubl` and the modal moves to review with the record's supplier and amount) and tests/Unit/Controller/SupplierInvoiceImportControllerTest.php::testUblImportReturnsRecord (phpunit: the controller ingests the UBL and returns the created record).
 
 #### Scenario: CSV file uploaded from the dashboard
 
@@ -59,7 +58,6 @@ instead" message.
 
 - **WHEN** a UBL e-invoice XML is imported
 - **THEN** the supplier, invoice number, invoice date and VAT/grand totals are extracted deterministically by the UBL parser with no OCR and no confidence scoring
-@e2e exclude covered by tests/Unit/Service/SupplierInvoiceServiceTest.php::testParseUblInvoiceMapsHeaderAndLines (phpunit: the parser returns the number, supplier, dates and totals in integer cents from the XML alone).
 
 #### Scenario: PDF upload reports OCR is unavailable and asks for UBL/CSV
 

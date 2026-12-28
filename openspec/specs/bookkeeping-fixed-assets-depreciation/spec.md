@@ -428,8 +428,6 @@ first.
 - THEN the general ledger shows a posted EUR 750 debit on the depreciation expense account and credit on accumulated depreciation for September
 - AND the schedule line for September shows posted
 
-@e2e exclude covered by tests/Unit/Scenario/FixedAssetsPostingScenariosTest.php::testSeptembersDepreciationIsPostedAndItsLineShowsPosted (phpunit)
-
 ### Requirement: A change of method or life recalculates future depreciation (REQ-AMCR-002)
 
 The fixed asset detail page SHALL offer Revise depreciation on an active

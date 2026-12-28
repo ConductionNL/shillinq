@@ -122,7 +122,6 @@ of expense-capture-core REQ-EC-002) MUST be populated from the extraction, and
 `Receipt.photoUri` / `sourceDocumentUri` MUST reference the docudesk document.
 
 #### Scenario: Photographed receipt is prefilled with confidence
-@e2e exclude covered in part by tests/Unit/Service/Extraction/ExtractionPrefillServiceTest.php::testBuildDraftCreatesReceipt (phpunit): a receipt extraction yields a draft with amount, currency, receiptDate and extractedText and the docudesk document as `photoUri`. Not asserted: the per-field confidence shown on the capture surface and the draft opening there
 
 - GIVEN an extraction event `docType: 'receipt'` with `fields.totalIncl: 45.00`,
   `fields.issueDate: "2026-02-10"`, `fields.currency: "EUR"`
@@ -138,7 +137,6 @@ the field was human-corrected (for audit/provenance), never silently discarding 
 original extracted value or its confidence.
 
 #### Scenario: Operator corrects a low-confidence field
-@e2e exclude covered by tests/Unit/Service/Extraction/ExtractionPrefillServiceTest.php::testRecordCorrectionTracksChangedFieldsAndPreservesSnapshot and ::testRecordCorrectionUnionsWithPriorCorrections (phpunit: the operator's glAccount replaces the extracted one, humanCorrected names only the changed field, and the original extracted values and confidence are kept)
 
 - GIVEN a draft where `glAccount` was extracted at confidence 0.55
 - WHEN the operator changes `glAccount` and commits
@@ -154,7 +152,6 @@ event MUST flow back through REQ-RXC-001. The request is the only outbound coupl
 to docudesk; shillinq MUST NOT call docudesk's internal extraction logic directly.
 
 #### Scenario: Re-request produces a fresh extraction draft
-@e2e exclude covered in part by tests/Unit/Service/Extraction/DocudeskExtractionClientFailureTest.php (phpunit: the request posts `callbackEvent: true` to docudesk's extraction route) and tests/Unit/Service/Extraction/ExtractionPrefillServiceTest.php::testBuildDraftRefreshDoesNotResetCreateOnlyFields (phpunit: a later extraction refreshes the existing draft). Not asserted: the operator-triggered `POST /api/extraction/financial` route end to end
 
 - GIVEN a document whose first extraction was low confidence
 - WHEN the operator triggers re-request (`POST /api/extraction/financial` with
@@ -170,7 +167,6 @@ review-threshold/one-click-gate MUST only affect how much review the UI demands,
 whether a human confirms.
 
 #### Scenario: Even a fully-confident extraction requires confirmation
-@e2e exclude covered by tests/Unit/Service/Extraction/ExtractionPrefillServiceTest.php::testAFullyConfidentExtractionStillWaitsForConfirmation (phpunit: a 0.99 extraction is still pending-review and not advanced, and only the separate human step confirms it)
 
 - GIVEN a supplier-invoice draft with `overallConfidence: 0.99`
 - WHEN the operator opens it
