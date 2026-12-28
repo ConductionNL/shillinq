@@ -581,10 +581,7 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 		return match ($declared['schema']) {
 			'ARInvoice' => ($journal->sales(invoice: $source, sourceId: $sourceId) ?? $this->mapArInvoice(invoice: $source, sourceId: $sourceId)),
 			'JournalEntry' => $journal->journalEntry(mapped: $this->mapJournalEntry(entry: $source, sourceId: $sourceId), administrationId: $administration),
-			'ExpenseClaimEntry' => $journal->expenseClaim(
-				mapped: $this->expenseClaimPosting()->map(claim: $source, sourceId: $sourceId),
-				administrationId: $administration
-			),
+			'ExpenseClaimEntry' => $journal->expenseClaim($this->expenseClaimPosting()->map(claim: $source, sourceId: $sourceId), $administration),
 			'WaterBoardLevyPosting' => (new LevyPosting())->map(posting: $source, sourceId: $sourceId),
 			default => ($journal->purchase(invoice: $source, sourceId: $sourceId) ?? $this->mapApInvoice(invoice: $source, sourceId: $sourceId)),
 		};
