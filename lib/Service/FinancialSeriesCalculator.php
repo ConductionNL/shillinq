@@ -514,14 +514,17 @@ class FinancialSeriesCalculator {
 	 * @param array<int,array<string,mixed>> $transactions APTransaction objects.
 	 * @param array<int,array<string,mixed>> $vendors Payee objects (name lookup).
 	 * @param DateTimeImmutable $now Reference date for the overdue flag.
-	 * @param OpenItemsTable|null $table What to read, for SupplierInvoice objects instead (default: APTransaction).
 	 *
 	 * @return array<int,array<string,mixed>> The open AP rows.
 	 *
 	 * @spec openspec/specs/financial-dashboard-graphs/spec.md
 	 */
-	public function openApRows(array $transactions, array $vendors, DateTimeImmutable $now, ?OpenItemsTable $table = null): array {
-		$table ??= (new OpenItemsTable())->forApTransactions();
+	public function openApRows(array $transactions, array $vendors, DateTimeImmutable $now): array {
+		$table = new OpenItemsTable();
+		$table->stateField   = 'state';
+		$table->openStates   = self::OPEN_AP_STATES;
+		$table->partyField   = 'vendorId';
+		$table->amountFields = ['totalAmount'];
 		$table->names        = $this->partyNames(parties: $vendors, fields: ['vendorNumber', 'name', 'tradingName']);
 		$table->now          = $now;
 
@@ -565,7 +568,7 @@ class FinancialSeriesCalculator {
 		$rows = [];
 		foreach ($records as $record) {
 			$state = $this->toStringValue(value: $record[$table->stateField] ?? null);
-			if (in_array($state, $table->openStates, true) === true && $table->isCountedElsewhere(record: $record) === false) {
+			if (in_array($state, $table->openStates, true) === true) {
 				$rows[] = $this->openRow(table: $table, record: $record);
 			}
 		}
@@ -608,7 +611,7 @@ class FinancialSeriesCalculator {
 			'party' => $party,
 			'invoiceDate' => $this->toStringValue(value: $record['invoiceDate'] ?? null),
 			'dueDate' => $this->toStringValue(value: $record['dueDate'] ?? null),
-			'amount' => ($this->toFloat(value: $amount) / $table->amountDivisor),
+			'amount' => $this->toFloat(value: $amount),
 			'state' => $state,
 			'overdue' => ($state === 'overdue' || $this->isPastDue(dueDate: ($record['dueDate'] ?? null), now: $table->now)),
 		];
@@ -619,7 +622,7 @@ class FinancialSeriesCalculator {
 	 * month's billable share, and the all-time cash position (net of every
 	 * posted liquid movement).
 	 *
-	 * @param array<string,mixed> $data Bag with accounts, transactions, lines, arInvoices, apTransactions, supplierInvoices, hourEntries.
+	 * @param array<string,mixed> $data Bag with accounts, transactions, lines, arInvoices, apTransactions, hourEntries.
 	 * @param DateTimeImmutable $now Reference date (YTD window + current month).
 	 *
 	 * @return array<string,mixed> The KPI bag.
@@ -629,10 +632,7 @@ class FinancialSeriesCalculator {
 	public function computeKpis(array $data, DateTimeImmutable $now): array {
 		$ytd    = $this->turnoverAndMargin(data: $data, months: $this->yearToDate(now: $now));
 		$openAr = $this->openArRows(invoices: ($data['arInvoices'] ?? []), customers: [], now: $now);
-		$openAp = array_merge(
-			$this->openApRows(transactions: ($data['apTransactions'] ?? []), vendors: [], now: $now),
-			$this->openApRows(transactions: ($data['supplierInvoices'] ?? []), vendors: [], now: $now, table: (new OpenItemsTable())->forSupplierInvoices())
-		);
+		$openAp = $this->openApRows(transactions: ($data['apTransactions'] ?? []), vendors: [], now: $now);
 		$billable = $this->billableSeries(entries: ($data['hourEntries'] ?? []), months: [$now->format('Y-m')]);
 
 		return [

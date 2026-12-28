@@ -219,7 +219,7 @@ class FinancialDashboardService implements FinancialDashboardServiceInterface {
 		$now = ($now ?? new DateTimeImmutable());
 		$months = $this->resolveMonths(from: (string)$from, to: (string)$to, now: $now);
 		$previousMonths = $this->previousMonths(months: $months);
-		$data = $this->fetchSchemas(schemas: self::SUMMARY_SCHEMAS);
+		$data = $this->withSupplierInvoices(data: $this->fetchSchemas(schemas: self::SUMMARY_SCHEMAS));
 		$hourEntries = $this->hourEntries(months: array_merge($previousMonths, $months));
 		$data['hourEntries'] = ($hourEntries ?? []);
 		$current = $this->calculator->computeRangeKpis(data: $data, months: $months);
@@ -596,6 +596,22 @@ class FinancialDashboardService implements FinancialDashboardServiceInterface {
 		return $this->calculator->cashPositionByAccount(data: $data, bankAccounts: $data['bankAccounts'], statements: $data['statements']);
 
 	}//end cashPosition()
+
+	/**
+	 * Add the approved, unpaid supplier invoices to the AP transactions the open creditors figure reads.
+	 *
+	 * @param array<string,array<int,array<string,mixed>>> $data The fetched bag.
+	 *
+	 * @return array<string,array<int,array<string,mixed>>> The bag with the open invoices under `apTransactions`.
+	 *
+	 * @spec openspec/changes/open-creditors-from-supplier-invoices/specs/financial-dashboard-graphs/spec.md
+	 */
+	private function withSupplierInvoices(array $data): array {
+		$payables = (new SupplierInvoicePayables())->rows(invoices: ($data['supplierInvoices'] ?? []));
+		$data['apTransactions'] = array_merge(($data['apTransactions'] ?? []), $payables);
+
+		return $data;
+	}//end withSupplierInvoices()
 
 	/**
 	 * Fetch every schema in the map and keep only the records of one

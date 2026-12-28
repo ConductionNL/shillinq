@@ -31,7 +31,6 @@ namespace OCA\Shillinq\Tests\Unit\Service;
 
 use DateTimeImmutable;
 use OCA\Shillinq\Service\FinancialSeriesCalculator;
-use OCA\Shillinq\Service\OpenItemsTable;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -364,93 +363,6 @@ final class FinancialSeriesCalculatorTest extends TestCase {
 		$this->assertSame('Hosting BV', $rows[0]['party']);
 
 	}//end testOpenApRowsFiltersOpenApStatesIncludingPartiallyPaid()
-
-	/**
-	 * openSupplierInvoiceRows keeps only approved invoices, turns the cents including VAT into euros and sorts by due date.
-	 *
-	 * @return void
-	 */
-	public function testOpenSupplierInvoiceRowsCountApprovedInvoicesInEurosIncludingVat(): void {
-		$now = new DateTimeImmutable('2026-06-12');
-		$rows = $this->calculator->openApRows(
-			[
-				['id' => 'late', 'invoiceNumber' => 'DL-2', 'supplierId' => 'v1', 'statusCode' => 'approved', 'dueDate' => '2026-07-01', 'totalInclVat' => 2940300],
-				['id' => 'paid', 'supplierId' => 'v1', 'statusCode' => 'paid', 'dueDate' => '2026-05-01', 'totalInclVat' => 5000],
-				['id' => 'matching', 'supplierId' => 'v1', 'statusCode' => 'matching', 'dueDate' => '2026-05-02', 'totalInclVat' => 6000],
-				['id' => 'rejected', 'supplierId' => 'v1', 'statusCode' => 'rejected', 'dueDate' => '2026-05-03', 'totalInclVat' => 7000],
-				['id' => 'early', 'invoiceNumber' => 'DL-1', 'supplierId' => 'v1', 'statusCode' => 'approved', 'dueDate' => '2026-06-01', 'totalInclVat' => 12100],
-			],
-			[['vendorNumber' => 'v1', 'name' => 'De Linde']],
-			$now,
-			(new OpenItemsTable())->forSupplierInvoices()
-		);
-
-		$this->assertSame(['early', 'late'], array_column($rows, 'id'));
-		$this->assertSame([121.0, 29403.0], array_column($rows, 'amount'));
-		$this->assertSame(['De Linde', 'De Linde'], array_column($rows, 'party'));
-		$this->assertSame([true, false], array_column($rows, 'overdue'));
-	}//end testOpenSupplierInvoiceRowsCountApprovedInvoicesInEurosIncludingVat()
-
-	/**
-	 * computeKpis counts an approved, unpaid supplier invoice under open creditors next to the AP transactions.
-	 *
-	 * @return void
-	 */
-	public function testComputeKpisCountsApprovedSupplierInvoicesAsOpenCreditors(): void {
-		$kpis = $this->calculator->computeKpis(
-			[
-				'apTransactions' => [
-					['id' => 'b', 'dueDate' => '2026-05-01', 'totalAmount' => 484, 'state' => 'received'],
-				],
-				'supplierInvoices' => [
-					['id' => 's', 'supplierId' => 'v1', 'statusCode' => 'approved', 'dueDate' => '2026-05-10', 'totalInclVat' => 2940300],
-					['id' => 'p', 'supplierId' => 'v1', 'statusCode' => 'paid', 'dueDate' => '2026-05-10', 'totalInclVat' => 99900],
-				],
-			],
-			new DateTimeImmutable('2026-04-15')
-		);
-
-		$this->assertSame(29887.0, $kpis['openApAmount']);
-		$this->assertSame(2, $kpis['openApCount']);
-	}//end testComputeKpisCountsApprovedSupplierInvoicesAsOpenCreditors()
-
-	/**
-	 * An approved invoice already handed to payables is counted as its APTransaction, not twice.
-	 *
-	 * @return void
-	 */
-	public function testComputeKpisCountsAnInvoiceHandedToPayablesOnce(): void {
-		$kpis = $this->calculator->computeKpis(
-			[
-				'apTransactions' => [
-					['id' => 'ap-1', 'dueDate' => '2026-05-10', 'totalAmount' => 29403, 'state' => 'received'],
-				],
-				'supplierInvoices' => [
-					['id' => 's', 'supplierId' => 'v1', 'statusCode' => 'approved', 'dueDate' => '2026-05-10', 'totalInclVat' => 2940300, 'apTransactionId' => 'ap-1'],
-					['id' => 'r', 'supplierId' => 'v1', 'statusCode' => 'approved', 'dueDate' => '2026-05-12', 'totalInclVat' => 12100, 'apTransactionId' => ''],
-				],
-			],
-			new DateTimeImmutable('2026-04-15')
-		);
-
-		$this->assertSame(29524.0, $kpis['openApAmount']);
-		$this->assertSame(2, $kpis['openApCount']);
-	}//end testComputeKpisCountsAnInvoiceHandedToPayablesOnce()
-
-	/**
-	 * Without supplier invoices the open creditors stay what the AP transactions give.
-	 *
-	 * @return void
-	 */
-	public function testComputeKpisWithoutSupplierInvoicesKeepsTheApTransactionFigure(): void {
-		$kpis = $this->calculator->computeKpis(
-			['apTransactions' => [['id' => 'b', 'dueDate' => '2026-05-01', 'totalAmount' => 484, 'state' => 'received']]],
-			new DateTimeImmutable('2026-04-15')
-		);
-
-		$this->assertSame(484.0, $kpis['openApAmount']);
-		$this->assertSame(1, $kpis['openApCount']);
-	}//end testComputeKpisWithoutSupplierInvoicesKeepsTheApTransactionFigure()
 
 	/**
 	 * computeKpis aggregates YTD turnover/margin, open AR/AP, billable share
