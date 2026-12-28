@@ -248,6 +248,8 @@ final class SmsReminderRunnerTest extends TestCase {
 	 * A due reminder is handed to the provider and the appointment records the send.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/notification-booking-sms-reminders/spec.md#scenario-a-reminder-sms-is-handed-to-the-provider
 	 */
 	public function testADueReminderIsHandedToTheProviderAndRecorded(): void {
 		$runner = $this->runner();

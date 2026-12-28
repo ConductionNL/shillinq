@@ -112,6 +112,8 @@ integration exception path; it owns no signing engine, PKI material, or local tr
 - **WHEN** scanned in `lib/` for `$registry->call('docudesk'`, for `createSigningRequest`, and for hard-coded docudesk transport in `lib/Service/Signing/`
 - **THEN** the docudesk `$registry->call(...)` / `createSigningRequest` path MUST be gone (replaced by the IEventDispatcher dispatch), and no code path MUST mark a document signed without a docudesk-delivered `SigningConcludedEvent`
 
+@e2e exclude covered by tests/Unit/Signing/DelegatedSigningSourceScanTest.php::testNoRegistryCallToDocudeskOrDecidesk, ::testNoLegacyCreateSigningRequest (phpunit)
+
 ### Requirement: REQ-SIGN-002 — Governance sign-off SHALL be modelled as a decidesk Decision (signature-as-method); shillinq consumes only the outcome
 
 A governance **sign-off** — the concerncontroller approving an `ACMReport`, the actuaris approving an `ActuarialValuation`, the AV/board **adopting** an `AnnualReport` (jaarrekening) — MUST be raised as a **decidesk `Decision`** (signature-as-a-method) via the delegation transport described in REQ-SIGN-005. shillinq does **not** own the approval state machine.
@@ -159,12 +161,14 @@ A finance object MUST NOT self-advance these transitions while the consumed outc
 `pending` / `requested` / `in-progress`.
 
 #### Scenario: An ACM report cannot advance to ready-for-submission without a completed signature
+@e2e exclude no test asserts this yet and the rule is not built: the `ACMReport.sign` transition declares only from, to and label, so it commits on the request and `ready-for-submission` is reached before any `signed` status or `approved` decision outcome exists; ACMReportSignTransitionListener raises the signature request only after the transition has committed
 
 - **GIVEN** an `ACMReport` in `draft` with `signingStatus = requested` and `decisionOutcome = pending`
 - **WHEN** a transition to `ready-for-submission` is attempted
 - **THEN** it MUST be rejected; only a `signed` signing status and/or an `approved` decision outcome permits the transition
 
 #### Scenario: Adoption is gated on the decidesk outcome
+@e2e exclude no test asserts this yet and the rule is not built: `AnnualReportGuard::canVaststellen`, which both `vaststellen` transitions require, checks the auditor's statement only and never reads `decisionOutcome`, so a report with a pending decision can be determined
 
 - **GIVEN** an `AnnualReport` in `in-review` with `decisionOutcome = pending`
 - **WHEN** `vaststellen` is attempted
@@ -186,6 +190,8 @@ deprecated / `x-delegated-to: docudesk` and retained only for legacy provenance
 - **GIVEN** the shillinq codebase
 - **WHEN** searched for `AcmReportGenerator::sign` and any PKI/certificate signing code path
 - **THEN** no `sign()` handler and no code path producing a local cryptographic signature or fingerprint MUST exist; the `signReport` action instead raises a docudesk signing request (REQ-SIGN-001)
+
+@e2e exclude covered by tests/Unit/Signing/DelegatedSigningSourceScanTest.php::testNoLocalPkiSigning, ::testNoSignHandlerOnTheReportGenerator (phpunit)
 
 ### Requirement: REQ-SIGN-005 — Cross-app sign-off DECISIONS SHALL be delegated to decidesk via IEventDispatcher, request-then-consume-outcome; DOCUMENT e-signature is governed by REQ-SIGN-001
 
@@ -253,6 +259,8 @@ REQ-SIGN-001 (also `IEventDispatcher`-based); it is not restated here.
 - **WHEN** scanned for `$registry->call('decidesk'`, `$registry->call('docudesk'`, and for hard-coded decidesk/docudesk transport in `lib/Service/Signing/`
 - **THEN** neither `$registry->call(...)` path MUST exist; both delegation paths MUST be `IEventDispatcher`-based (decidesk per this requirement, docudesk per REQ-SIGN-001)
 
+@e2e exclude covered by tests/Unit/Signing/DelegatedSigningSourceScanTest.php::testNoRegistryCallToDocudeskOrDecidesk (phpunit)
+
 ### Requirement: REQ-SIGN-006 — The accounting consequence of a completed signature/decision SHALL stay in shillinq and fire on the consumed outcome
 
 Delegating the signing/approval **flow** MUST NOT remove the **accounting consequence**.
@@ -291,12 +299,14 @@ documents — with no write actions and no local event store.
 
 
 #### Scenario: The signing-trail nav leaf is removed but the page stays routable
+@e2e exclude no test asserts this yet and the nav half is not built: `src/manifest.json` still lists `BookkeepingSigningTrail` as a Bookkeeping menu leaf and `src/menu-layout.json` does not remove it; the page stays routable (tests/vitest/signingTrailPage.spec.js)
 
 - **GIVEN** `src/menu-layout.json`
 - **WHEN** the navigation is rendered
 - **THEN** `BookkeepingSigningTrail` MUST NOT appear as a Bookkeeping nav leaf, **and** its page MUST remain reachable by direct route (deep-link), consistent with the existing `removals` pattern
 
 #### Scenario: The surviving page owns no local trail
+@e2e exclude covered by tests/vitest/signingTrailPage.spec.js (vitest): a read-only logs page on the OpenRegister audit-trail endpoint, no write action, and no register schema that stores a trail
 
 - **GIVEN** the (if implemented) `BookkeepingSigningTrail` page
 - **WHEN** inspected
@@ -312,6 +322,7 @@ the object-acl `manage` permission, and subjects in `nl` + `en` (metadata-only).
 imperative notification dispatch (gate-18); no app-local signing engine emits them.
 
 #### Scenario: Finance users are notified when the outcome arrives
+@e2e exclude covered by tests/Unit/Settings/SigningOutcomeNotificationsTest.php::testAnOutcomeNotifiesOwnerAndManagersInBothLanguages and ::testTheSigningClassesDispatchNothing (phpunit): eight rules on ACMReport, AnnualReport and ActuarialValuation fire on the update that sets the mirror field, notify the owner and the manage group with nl and en subjects, and the signing classes send nothing themselves; OpenRegister's engine delivering them is not asserted here
 
 - **GIVEN** an `ACMReport` whose `signingStatus` transitions to `signed` (or an `AnnualReport` whose `decisionOutcome` transitions to `approved`)
 - **WHEN** the relevant `SigningConcludedEvent` / `DecisionConcludedEvent` listener writes the mirror
@@ -345,6 +356,7 @@ fields). Data MUST never be silently dropped.
 @e2e exclude covered by tests/Unit/Repair/DelegateSigningMigrationRepairTest.php::testBackfillsLegacyObjects (phpunit)
 
 #### Scenario: Accounting status is never dropped by the migration
+@e2e exclude a backend repair step with no screen; covered by phpunit tests/Unit/Repair/DelegateSigningMigrationRepairTest.php::testBackfillsLegacyObjects (the accounting status stays as it was; only the signing reference fields are added) and ::testSkipsAlreadyMigratedObjects (a second run saves nothing).
 
 - **GIVEN** the set of `ACMReport`, `ActuarialValuation`, and `AnnualReport` objects before migration
 - **WHEN** the migration runs to completion and again (idempotency)

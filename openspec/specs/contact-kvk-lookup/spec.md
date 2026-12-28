@@ -15,12 +15,14 @@ schema published by openregister tells a form that the field is looked up in the
 KvK. The declaration MUST pass openregister's schema validation on import.
 
 #### Scenario: The published schema carries the lookup
+@e2e exclude a declaration in the register and connections files, not browser behaviour; covered by tests/Unit/Scenario/KvkLookupDeclarationScenariosTest.php::testCustomerAndSupplierKvkNumbersNameTheKvkProvider (phpunit)
 
 - GIVEN shillinq's register is imported on an instance with openregister
 - WHEN a client reads the CustomerMaster schema
 - THEN `propertyMetadata` for `kvkNumber` names provider `kvk` and mode `default`
 
 #### Scenario: The same holds for a supplier
+@e2e exclude a declaration in the register and connections files, not browser behaviour; covered by tests/Unit/Scenario/KvkLookupDeclarationScenariosTest.php::testCustomerAndSupplierKvkNumbersNameTheKvkProvider (phpunit)
 
 - GIVEN the same instance
 - WHEN a client reads the Payee schema
@@ -62,6 +64,7 @@ KvK number field MUST stay a plain text field that saves, with a message saying
 why the lookup is not offered.
 
 #### Scenario: An admin sees the connection to set up
+@e2e exclude a declaration in the register and connections files, not browser behaviour; covered by tests/Unit/Scenario/KvkLookupDeclarationScenariosTest.php::testTheKvkConnectionIsListedWithItsSourceTemplateAndASetupMessage (phpunit)
 
 - GIVEN a fresh install with no KvK source
 - WHEN the admin opens the connections overview

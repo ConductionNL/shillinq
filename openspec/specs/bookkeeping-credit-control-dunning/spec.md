@@ -87,6 +87,7 @@ Schema.org annotation: `schema:Event`.
   postageStatus with barcode + deliveredAt.
 
 #### Scenario: Dunning-run is immutable post-execution
+@e2e exclude covered in part by tests/Unit/Lifecycle/DunningGuardTest.php::testExecutedRunIsImmutable (phpunit: the guard refuses to execute a run whose state is executed). Not covered: the "Executed DunningRun cannot be amended (immutable)" message and an amend of renderedSubject or renderedBody.
 
 - **GIVEN** a DunningRun with deliveryStatus=DELIVERED
 - **WHEN** an operator attempts to amend renderedSubject or renderedBody
@@ -269,6 +270,7 @@ not via app-local `*Job` PHP class (per ADR-031).
 - **THEN** APTransaction state MUST transition from `issued` to `overdue` automatically.
 
 #### Scenario: Stage 1 dunning-run fires on day 0 post-overdue
+@e2e exclude covered in part by tests/Unit/Service/DunningRunServiceTest.php::testTickInvoiceEmitsRunForApplicableStage (phpunit: the tick emits a stage 1 run on the EMAIL channel for an overdue invoice). Not covered: the OpenRegister scheduled workflow itself, delivery status DELIVERED or BOUNCED, and the invoice staying overdue.
 
 - **GIVEN** invoice transitioned to `overdue` on 2026-05-21
 - **WHEN** the OR scheduled-workflow ticks on the same day
@@ -285,6 +287,7 @@ For B2C invoices, stage 3 (aanmaning) MUST include wettelijke 14-dagen-brief tex
 (Exact wording per RJ Guidance + Wet Incassokosten art. 6:96 lid 6 BW.)
 
 #### Scenario: B2C stage 3 dunning-run contains 14-dagen-brief
+@e2e exclude covered in part by tests/Unit/Lifecycle/DunningGuardTest.php::testB2cStageThreeRunWithoutFourteenDayLetterBlocked and ::testB2cStageThreeRunWithFourteenDayLetterAllowed and ::testB2bStageThreeRunNeedsNoFourteenDayLetter (phpunit: a B2C stage 3 run needs the 14-dagen letter, a B2B run does not) and tests/Unit/Service/DunningRunServiceTest.php::testSendRegisteredLetterCapturesPostNLTrackingOnRun (phpunit: a registered letter's tracking is kept on the run). Not covered: the verbatim 14-dagen text in renderedBody.
 
 - **GIVEN** invoice partyType=B2C entering stage 3 on day 30
 - **WHEN** DunningRun executes

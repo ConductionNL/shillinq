@@ -127,17 +127,23 @@ Surfacing rules (per ADR-022 / "content types belong in leaves"):
 - **WHEN** the obligation is created
 - **THEN** an NC Tasks VTODO MUST exist with that title, due date, and assignee, and the obligation's `taskUri` MUST reference it with `taskLinkStatus = linked`
 
+@e2e exclude covered in part by tests/Unit/Listener/ContractObligationTaskListenerTest.php::testOutcomes (phpunit: a created obligation is handed to the bridge and the returned taskLinkStatus and taskUri are written back) and tests/Unit/Service/ObligationTaskBridgeTest.php::testCreateTaskAlsoPublishesDeadlineVevent (phpunit: the bridge writes a VTODO and a VEVENT with the obligation's title and due date and reports linked). The assignee on the task is not asserted
+
 #### Scenario: Bridge failure does not block obligation CRUD
 
 - **GIVEN** the Tasks bridge is unavailable
 - **WHEN** an obligation is created
 - **THEN** the obligation record MUST be persisted with `taskLinkStatus = failed`, and the failure MUST be visible on the obligation row
 
+@e2e exclude covered by tests/Unit/Service/ObligationTaskBridgeTest.php::testNoBackendReturnsFailedWithoutThrowing and ::testThrowingContainerDegradesFailClosed (phpunit: an unavailable or throwing backend answers taskLinkStatus failed with no taskUri and no exception) and tests/Unit/Listener/ContractObligationTaskListenerTest.php::testOutcomes (phpunit: a bridge that throws writes nothing back and is logged as a warning, so the obligation is not blocked). Showing the failure on the row is the page's and is not asserted
+
 #### Scenario: Deleting the Nextcloud task does not silence the deadline
 
 - **GIVEN** an obligation whose linked task has been deleted in NC Tasks
 - **WHEN** the obligation deadline notification rule is evaluated (REQ-CLM-004)
 - **THEN** the deadline notification MUST still be delivered, because the rule reads the register row's `dueDate` and `status`, not the task
+
+@e2e exclude covered by tests/Unit/Service/ContractLifecycleFragmentTest.php::testObligationDeadlineRuleReadsTheRegisterRowNotTheTask (phpunit): the obligationDeadline rule filters on status and dueDate of the register row, notifies the responsible field, and names neither taskUri nor taskLinkStatus. The notification engine delivering it is OpenRegister's and is not driven here
 
 ### Requirement: REQ-CLM-004 — Renewal and obligation deadlines SHALL be notified through the x-openregister-notifications dialect — never imperative dispatch
 
@@ -184,11 +190,15 @@ Rules:
 - **WHEN** the scheduled obligation rule is evaluated
 - **THEN** bob MUST receive the deadline notification, regardless of the state of the linked NC task
 
+@e2e exclude covered in part by tests/Unit/Service/ContractLifecycleFragmentTest.php::testObligationDeadlineRuleReadsTheRegisterRowNotTheTask and ::testNotificationRulesUseCanonicalDialect (phpunit): the scheduled rule reads the row and notifies the responsible person with a subject in nl and en. The scenario's lead time is not built: the shipped obligationDeadline filter matches dueDate `before` `now`, so an obligation due 7 days from now does not match and the rule fires only once the due date has passed. Delivery is the notification engine's and is not driven here
+
 #### Scenario: No imperative dispatch code exists
 
 - **GIVEN** the shillinq codebase after this change
 - **WHEN** scanned for app-local notification dispatch (`INotificationManager` dispatch in services/listeners, reminder background jobs, legacy notification dialect in `lib/Settings/*register*.json`)
 - **THEN** no such code or legacy dialect MUST exist; all rules live in the `x-openregister-notifications` declarations (gate-18)
+
+@e2e exclude covered in part by tests/Unit/Service/ContractLifecycleFragmentTest.php::testNoLegacyNotificationDialect and ::testNotificationRulesUseCanonicalDialect (phpunit): the register fragment holds no legacy notification dialect and every rule uses the canonical one. The wider scan of lib/ is not asserted and would not pass today: other, non-contract services still use INotificationManager
 
 ### Requirement: REQ-CLM-005 — Contract documents SHALL live in Nextcloud Files and be referenced from the register (link, don't store)
 
@@ -208,6 +218,8 @@ Per ADR-022 and the `bookkeeping-document-attachment-integration` contract:
 - **GIVEN** a signed contract PDF stored in Nextcloud Files
 - **WHEN** the user attaches it to a contract
 - **THEN** the contract's `documents` array MUST gain a reference to that file, the file MUST remain in NC Files (bytes are never copied into the register), and opening the attachment MUST route to the NC Files viewer
+
+@e2e exclude covered in part by tests/Unit/Scenario/ContractRepositoryScenariosTest.php::testDocumentsAreFileReferencesAndNeverStoredBytes (phpunit): the Contract documents array holds only a fileId and a path per entry, so the file stays in Nextcloud Files. Attaching a file and opening it in the Files viewer is not driven
 
 #### Scenario: Reviewer confirms no file storage in shillinq
 
@@ -277,6 +289,8 @@ honest empty state ("no linked spend data"), never stub figures.
 - **GIVEN** an existing `lease-contract` record and a generic `Contract` with `contractType = lease` and `specializationReference` pointing at it
 - **WHEN** the contract repository is listed
 - **THEN** the lease appears as a contract row, and its detail page MUST deep-link to the lease record rather than re-rendering lease accounting fields
+
+@e2e exclude covered in part by tests/Unit/Scenario/ContractRepositoryScenariosTest.php::testALeaseIsLinkedBySpecializationReference (phpunit): the Contract type list holds lease and an optional specializationReference string links the lease record without copying its fields. The lease row and the deep link on the detail page are not driven
 
 #### Scenario: Lease suite is untouched
 

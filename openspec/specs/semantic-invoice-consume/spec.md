@@ -64,6 +64,7 @@ editing the schemas' owning fragments), merged additively by
 @e2e exclude covered by tests/Unit/Settings/SemanticInvoiceConsumeFragmentTest.php::testExactlyOneSchemaImplementsEachKind (phpunit)
 
 #### Scenario: Absent provider stays null-safe
+@e2e exclude the resolver is OpenRegister's (ADR-048), not shillinq's: no code under lib/ resolves a semantic kind, so the null answer for an absent provider cannot be asserted in this repository. What this change adds is only the schema declarations, which tests/Unit/Settings/SemanticInvoiceConsumeFragmentTest.php asserts (phpunit); null-safe degradation belongs in OpenRegister's resolver tests
 
 - **GIVEN** shillinq is not installed (or disabled)
 - **WHEN** any of the four kinds is resolved

@@ -85,6 +85,8 @@ Schema.org annotation: `schema:Invoice` (the filing object — a periodic statem
 
 #### Scenario: A submitted return without `submittedAt` is rejected
 
+@e2e exclude spec drift, pinned by tests/Unit/Scenario/BookkeepingVatBtwFilingScenariosTest.php::testTheSubmitTransitionGuardsTheBalanceNotSubmittedAt (phpunit): the submit transition has a balance precondition and no submittedAt rule, so a submitted return without submittedAt is not rejected by the schema; the guard also still reads the old field names, which the new story names
+
 - **GIVEN** the schema's lifecycle precondition on the `submit` transition
 - **WHEN** an object claiming `state: "submitted"` is saved without
   `submittedAt`
@@ -213,6 +215,7 @@ MUST NOT author a custom approval table, queue, or notification
 service — this is the ADR-022 anti-pattern.
 
 #### Scenario: Submission without approval fails
+@e2e exclude covered in part by tests/Unit/Guard/VatSubmissionGuardTest.php::testSubmitDeniedAboveThreshold and ::testSubmitDeniedWhenAmountChangedAfterApproval (phpunit: a return over the approval threshold may not submit without an approval for that amount). Not covered: the "approval required" error text, which is OpenRegister's approval engine.
 
 - **GIVEN** a draft return whose administration policy requires
   approval
@@ -222,6 +225,7 @@ service — this is the ADR-022 anti-pattern.
   error surfaced by OR's approval-workflow engine.
 
 #### Scenario: After approval, submission succeeds
+@e2e exclude covered in part by tests/Unit/Guard/VatSubmissionGuardTest.php::testSubmitAllowedAboveThresholdWhenApprovedForThisAmount and ::testAReturnApprovedForTheComputedAmountSubmits (phpunit: an approved return submits). Not covered: the audit trail lines for the approval and the submission.
 
 - **GIVEN** the controller has approved the return via OR's
   approval-workflow UI
@@ -523,6 +527,7 @@ refusal SHALL name the failing check.
 
 #### Scenario: A clean return passes
 <!-- @e2e exclude partly covered by tests/Unit/Lifecycle/VatReturnChecksGuardTest.php::testACleanReturnOrAWarningOnlyMaySubmit (phpunit) — a return with no failing check may submit, and a warning does not block it. The submitted state follows only with a configured SBR connection, which tests/e2e/vat-return-submit-without-connection.spec.ts shows is absent by default -->
+@e2e exclude covered in part by tests/Unit/Lifecycle/VatReturnChecksGuardTest.php::testACleanReturnOrAWarningOnlyMaySubmit (phpunit: a return whose checks pass, or that only has a warning, may submit). Not covered: pressing Submit and the return showing state submitted, which is OpenRegister's lifecycle.
 
 - GIVEN a Q3 2026 return with all checks passed
 - WHEN the controller presses Submit
