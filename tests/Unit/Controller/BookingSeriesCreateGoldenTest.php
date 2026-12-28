@@ -31,12 +31,14 @@ namespace OCA\Shillinq\Tests\Unit\Controller;
 use InvalidArgumentException;
 use OCA\Shillinq\Controller\BookingDepthController;
 use OCA\Shillinq\Service\AdministrationContextService;
+use OCA\Shillinq\Service\CancellationPolicySnapshot;
 use OCA\Shillinq\Service\NoShowFeeCaptureService;
 use OCA\Shillinq\Service\RecurringSeriesService;
 use OCA\Shillinq\Service\RegisterLocation;
 use OCP\IL10N;
 use OCP\IRequest;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\AbstractLogger;
@@ -51,6 +53,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
+#[UsesClass(CancellationPolicySnapshot::class)]
 final class BookingSeriesCreateGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/fixtures/booking-series-create-golden.json';
