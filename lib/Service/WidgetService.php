@@ -407,6 +407,11 @@ class WidgetService implements WidgetServiceInterface {
 	 */
 	private function storeAppointment(object $objectService, array $request): array {
 		$appointment = $this->appointmentRecord(request: $request);
+		$policy      = $this->policySnapshot(objectService: $objectService, administrationId: $request['administrationId']);
+		if ($policy !== null) {
+			$appointment['appliedPolicy'] = $policy;
+		}
+
 		try {
 			$saved = $objectService->saveObject(
 				object: $appointment,
@@ -467,6 +472,45 @@ class WidgetService implements WidgetServiceInterface {
 			'status' => 'pending_confirmation',
 		] + $this->customerFields(request: $request) + ['source' => 'widget'];
 	}//end appointmentRecord()
+
+	/**
+	 * A snapshot of the administration's active global cancellation policy, so a
+	 * later policy change leaves the appointment alone; null when none is defined.
+	 *
+	 * @param object $objectService The OpenRegister object service.
+	 * @param string $administrationId The administration the appointment belongs to.
+	 *
+	 * @return array<string,mixed>|null The snapshot, null without a policy.
+	 */
+	private function policySnapshot(object $objectService, string $administrationId): ?array {
+		try {
+			$records = $objectService
+				->setRegister($this->getRegisterSlug())
+				->setSchema('CancellationPolicy')
+				->findAll(
+					config: [
+						'filters' => ['administrationId' => $administrationId, 'lifecycleState' => 'active'],
+						'limit' => 1,
+					],
+					_rbac: false, _multitenancy: false,
+				);
+		} catch (\Throwable) {
+			return null;
+		}
+
+		foreach ($records as $record) {
+			$policy = ObjectRows::serialised(record: $record);
+			return [
+				'policyId' => ($policy['policyId'] ?? null),
+				'minNoticeDays' => (int)($policy['minNoticeDays'] ?? 0),
+				'lateFeeBrackets' => ($policy['lateFeeBrackets'] ?? []),
+				'noShowFee' => (int)($policy['noShowFee'] ?? 0),
+				'refundPolicy' => ($policy['refundPolicy'] ?? null),
+			];
+		}
+
+		return null;
+	}//end policySnapshot()
 
 	/**
 	 * The write-only customer fields; an empty phone or note is stored as null.

@@ -290,6 +290,10 @@ final class GoldenWidgetObjects {
 	 */
 	public function findAll(array $config = [], bool $_rbac = true, bool $_multitenancy = true): array {
 		$this->reads[] = $this->current + ['config' => $config, 'rbac' => $_rbac];
+		if (($this->current['schema'] ?? '') === 'CancellationPolicy') {
+			return [['policyId' => 'pol-1', 'minNoticeDays' => 2, 'lateFeeBrackets' => [['daysBeforeStart' => 2, 'percentage' => 50]], 'noShowFee' => 100, 'refundPolicy' => 'original_method', 'lifecycleState' => 'active', 'administrationId' => 'adm-1']];
+		}
+
 		$row = ['serviceId' => 'svc-1', 'isPublic' => true, 'status' => 'active', 'administrationId' => 'adm-1'];
 		return match ($this->service) {
 			'throws' => throw new RuntimeException('catalogue down'),
