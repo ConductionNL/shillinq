@@ -155,8 +155,9 @@ final class PostDirectDefaultAccountsTest extends TestCase {
 	 * Every role a shipped chart marks resolves to an account number that chart carries exactly
 	 * once, so `postDirect` on the booking journal (task 8.6c5) never refuses a role account of a
 	 * seeded administration. A role the chart does not mark is not booked on a default: it is
-	 * refused naming the role (`ChartRoleAccounts`), before the posting. The BBV chart marks only
-	 * bank, receivables and payables; its other roles are listed here so marking one is visible.
+	 * refused naming the role (`ChartRoleAccounts`), before the posting. The BBV chart marks bank,
+	 * receivables, payables and input VAT (the BCF claim); its other roles have no clearly fitting account and
+	 * are listed here so marking one is visible, each with its reason in the seed.
 	 *
 	 * @return void
 	 *
@@ -184,11 +185,33 @@ final class PostDirectDefaultAccountsTest extends TestCase {
 			expected: [
 				'rgs-3.5-mkb.json' => [],
 				'rgs-3.5-zzp.json' => [],
-				'rgs-bbv.json'     => ['advances', 'bank-fees', 'input-vat', 'output-vat', 'reinvestment-reserve', 'revenue'],
+				'rgs-bbv.json'     => ['advances', 'bank-fees', 'output-vat', 'reinvestment-reserve', 'revenue'],
 			],
 			actual: $unmarked
 		);
 
 	}//end testEveryMarkedRoleIsCarriedOnceByItsChart()
+
+	/**
+	 * The BBV chart marks the BCF claim as input VAT, and every role it leaves unmarked says why in the seed.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/ledger-booking-types/tasks.md#task-8
+	 */
+	public function testTheBbvChartMarksInputVatAndExplainsEveryUnmarkedRole(): void {
+		$path = dirname(__DIR__, 3).'/lib/Settings/seeds/rgs-bbv.json';
+		$data = json_decode((string) file_get_contents($path), true, 512, JSON_THROW_ON_ERROR);
+		$marks = ChartRoleAccounts::marksOf(accounts: $data['accounts']);
+		$unmarked = array_values(array_diff(array_keys(ChartRoleAccounts::DEFAULTS), array_keys($marks)));
+		$reasons = $data['_meta']['unmarkedPostingRoles'];
+
+		self::assertSame(expected: '1150', actual: $marks['input-vat']);
+		self::assertEqualsCanonicalizing(expected: $unmarked, actual: array_keys($reasons));
+		foreach ($reasons as $role => $reason) {
+			self::assertNotSame(expected: '', actual: trim((string) $reason), message: $role.' has no reason in the seed.');
+		}
+
+	}//end testTheBbvChartMarksInputVatAndExplainsEveryUnmarkedRole()
 
 }//end class
