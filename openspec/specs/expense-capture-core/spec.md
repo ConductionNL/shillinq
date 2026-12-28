@@ -172,6 +172,7 @@ definition in ADR-000.
 - **THEN** validation MUST issue a warning (not an error); operator may override.
 
 #### Scenario: Invalid country code is rejected
+<!-- @e2e exclude covered by tests/Unit/Register/ExpenseCaptureCalculationsTest.php::testAnUnknownCountryCodeIsRejectedAndAValidOneStillPasses (phpunit) — the country is an enum of the ISO 3166-1 alpha-2 codes on the PerDiem schema; the test validates country XX and asserts the error, and asserts NL, DE, US and ZW pass -->
 
 - **GIVEN** the schema
 - **WHEN** a `PerDiem` with `country: "XX"` is saved
@@ -203,6 +204,7 @@ The system SHALL satisfy this requirement: The `ExpenseClaimEntry` schema SHALL 
 Schema.org annotation: `schema:Invoice`.
 
 #### Scenario: Claim auto-sums line totals
+<!-- @e2e exclude covered by tests/Unit/Register/ExpenseCaptureCalculationsTest.php::testAClaimTotalIsTheSumOfItsReceiptsMileageAndPerDiem (phpunit) — the total is the claimTotalAmount aggregation declared on ExpenseClaimEntry; the test applies its sources to a receipt of 50.00, mileage of 31.50 and a per-diem of 250.00 and asserts 331.50, with another claim's receipt left out -->
 
 - **GIVEN** a claim with:
   - Receipt €50.00

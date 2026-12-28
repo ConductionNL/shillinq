@@ -931,12 +931,11 @@
     {
       "templateId": "steekproef-werkpapier",
       "title": "Steekproef-werkpapier",
-      "description": "Working paper over a reproducible sample of posted GL transactions (bookkeeping-rekenkamer-audit-pack REQ-REK-002/REQ-REK-004), named by the steekproef aggregation in register.d/add-shillinq-rekenkamer-audit-pack.json as shillinq/steekproef-werkpapier. NOT yet a live docudesk Template object (see shillinq-balans for the fail-closed/follow-up rationale). The data is the answer of GET /api/audit/sample (TransactionSampleService::sample): the header carries periodId, administrationId, sampleSize, seed and seedHash so a reviewer can redraw the same sample; the body lists results in position order, each with its lines.",
+      "description": "Working paper over a reproducible sample of posted GL transactions (bookkeeping-rekenkamer-audit-pack REQ-REK-002/REQ-REK-004), NOT yet a live docudesk Template object (see shillinq-balans for the fail-closed/follow-up rationale). The data is the answer of GET /api/audit/sample (TransactionSampleService::sample): the header carries periodId, administrationId, sampleSize, seed and seedHash so a reviewer can redraw the same sample; the body lists results in position order, each with its lines.",
       "register": "shillinq",
       "namespace": "shillinq",
       "category": "steekproef-werkpapier",
       "format": "pdf",
-      "aggregation": "steekproef",
       "dataSource": "GET /api/audit/sample",
       "dataRoot": "sample",
       "dataKeys": [
