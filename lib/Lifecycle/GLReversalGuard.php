@@ -43,9 +43,9 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Lifecycle;
 
+use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Support\RegisterSlug;
 use OCP\IAppConfig;
-use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use OCA\Shillinq\Util\ObjectRows;
 
@@ -62,12 +62,12 @@ class GLReversalGuard {
 	/**
 	 * Construct the guard with DI dependencies.
 	 *
-	 * @param ContainerInterface $container DI container for lazy ObjectService resolution.
+	 * @param ObjectServiceInterface $objectService OpenRegister's object service, injected per ADR-083.
 	 * @param IAppConfig $appConfig App config for register slug resolution.
 	 * @param LoggerInterface $logger Logger for fail-closed diagnostics.
 	 */
 	public function __construct(
-		private readonly ContainerInterface $container,
+		private readonly ObjectServiceInterface $objectService,
 		private readonly IAppConfig $appConfig,
 		private readonly LoggerInterface $logger,
 	) {
@@ -147,22 +147,17 @@ class GLReversalGuard {
 	}//end hasCompensatingPosting()
 
 	/**
-	 * The first GLTransaction rows matching the filters; an unreadable answer counts as none.
+	 * The first GLTransaction rows matching the filters.
 	 *
 	 * @param array<string, string> $filters The filters of the lookup.
 	 *
 	 * @return array<int|string, mixed> The rows found, empty when none.
 	 */
 	private function lookup(array $filters): array {
-		$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
-		$found         = $objectService
+		$found = $this->objectService
 			->setRegister($this->register())
 			->setSchema('GLTransaction')
 			->findAll(['filters' => $filters, 'limit' => 1]);
-
-		if (is_array($found) === false) {
-			return [];
-		}
 
 		return $found;
 	}//end lookup()

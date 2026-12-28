@@ -29,7 +29,7 @@ use OCA\Shillinq\Lifecycle\RegisterRequiresGuardAdapter;
 use OCA\Shillinq\Tests\Unit\Service\Support\RegisterSchema;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
-use Psr\Container\ContainerInterface;
+use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -38,6 +38,8 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\Shillinq\Lifecycle\GLReversalGuard
  */
 final class GLReversalGuardCompensatingPostingTest extends TestCase {
+
+	use ForwardsObjectService;
 
 	/**
 	 * The filters the lookup asked for.
@@ -93,12 +95,11 @@ final class GLReversalGuardCompensatingPostingTest extends TestCase {
 			}
 		};
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
-		$container->method('get')->willReturn($service);
+		$service = $this->forwardTo(stub: $service);
 		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn('shillinq');
 
-		return new GLReversalGuard(container: $container, appConfig: $appConfig, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		return new GLReversalGuard(objectService: $service, appConfig: $appConfig, logger: $this->createMock(originalClassName: LoggerInterface::class));
 	}//end guard()
 
 	/**
@@ -123,7 +124,6 @@ final class GLReversalGuardCompensatingPostingTest extends TestCase {
 	 */
 	public function testNoCompensatingPostingRefusesTheReversal(): void {
 		$this->assertFalse(condition: $this->guard(rows: [])->hasCompensatingPosting(transactionId: 'gl-1'));
-		$this->assertFalse(condition: $this->guard(rows: null)->hasCompensatingPosting(transactionId: 'gl-1'));
 		$this->assertFalse(condition: $this->guard(rows: [['id' => 'x']])->hasCompensatingPosting(transactionId: '  '));
 	}//end testNoCompensatingPostingRefusesTheReversal()
 
@@ -133,10 +133,12 @@ final class GLReversalGuardCompensatingPostingTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingLookupRefusesTheReversal(): void {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
-		$container->method('get')->willThrowException(new \RuntimeException('OpenRegister not installed'));
+		$service = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$service->method('setRegister')->willReturnSelf();
+		$service->method('setSchema')->willReturnSelf();
+		$service->method('findAll')->willThrowException(new \RuntimeException('OpenRegister not installed'));
 		$guard = new GLReversalGuard(
-			container: $container,
+			objectService: $service,
 			appConfig: $this->createMock(originalClassName: IAppConfig::class),
 			logger: $this->createMock(originalClassName: LoggerInterface::class)
 		);
