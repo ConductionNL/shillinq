@@ -143,9 +143,9 @@ Each `LoonStrook` carries an immutable `cumulatieven` snapshot
 (`fiscaalloon_ytd`, `vakantiegeld_reservering_ytd`). The snapshot is
 computed at strook-bouw time as `sum(prior_stroken_this_year.fiscaalLoon) +
 current.fiscaalLoon` and stored to prevent floating-point recalculation
-errors during the year. The jaaropgave validates that
-`sum(periode_stroken.fiscaalLoon) == last_strook.cumulatieven.fiscaalloon_ytd`
-— a mismatch flips `cumulatievenConsistent=false` and refuses persistence.
+errors during the year. The jaaropgave itself is produced by Humaniq, which
+owns payroll statements (`lib/Settings/register.d/hr-documents.json` and
+`HrDocumentService` there); Shillinq no longer carries statement code.
 
 ## GL-posting automation (REQ-PAY-012)
 
@@ -193,7 +193,6 @@ shape.
 | `PayrollControllerTest` | Endpoint validation; 400/401/404/500 paths; no stack traces |
 | `PayrollFragmentTest` | ADR-037 register.d fragment unioning |
 | `PayrollSbrConversionServiceTest` | Deterministic ref; payload echo |
-| `PayrollJaaropgaveServiceTest` | YTD aggregate; cumulatieven consistency refusal |
 | `PayrollChartOfAccountsMappingTest` | Canonical RGS 3.5 contract |
 
 Run from the worktree (PHP 8.3, Nextcloud-aware bootstrap):
