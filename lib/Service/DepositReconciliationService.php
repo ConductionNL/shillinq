@@ -203,12 +203,20 @@ class DepositReconciliationService implements DepositReconciliationServiceInterf
 			return;
 		}
 
+		// An orderId is unique only within its administration, so scope the lookup to the
+		// deposit's administration: RBAC is off here and must not reach another tenant's order.
+		$filters        = ['orderId' => $orderRef, 'state' => 'pending_payment'];
+		$administration = (string)($deposit['administrationId'] ?? '');
+		if ($administration !== '') {
+			$filters['administrationId'] = $administration;
+		}
+
 		$orders = $this->objectService
 			->setRegister($registerSlug)
 			->setSchema('BookingOrder')
 			->findAll(
 				config: [
-					'filters' => ['orderId' => $orderRef, 'state' => 'pending_payment'],
+					'filters' => $filters,
 					'limit' => 1,
 				],
 				_rbac: false,

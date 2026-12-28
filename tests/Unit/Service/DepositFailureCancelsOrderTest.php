@@ -150,6 +150,33 @@ final class DepositFailureCancelsOrderTest extends TestCase {
 	}//end testAFailedDepositCancelsItsPendingPaymentOrder()
 
 	/**
+	 * The order lookup stays inside the deposit's administration, because an orderId is unique only there.
+	 *
+	 * @return void
+	 */
+	public function testTheOrderLookupIsScopedToTheDepositsAdministration(): void {
+		$queries = [];
+		$stub = $this->stub(
+			[['paymentIntentId' => 'pi_1', 'state' => 'pending', 'orderId' => 'ord-1001', 'administrationId' => 'adm-1']],
+			[['id' => 'order-uuid-1', 'orderId' => 'ord-1001', 'state' => 'pending_payment']],
+			$queries
+		);
+		$transitions = $this->createMock(ObjectTransitionRunner::class);
+		$transitions->expects($this->once())->method('runAsSystem')->with('order-uuid-1', 'cancelUnpaid');
+
+		$this->service($stub, $transitions)->reconcile(
+			paymentIntentId: 'pi_1',
+			outcome: DepositReconciliationService::OUTCOME_FAILED,
+			gateway: 'mollie',
+		);
+
+		self::assertSame(
+			[['orderId' => 'ord-1001', 'state' => 'pending_payment', 'administrationId' => 'adm-1']],
+			$queries
+		);
+	}//end testTheOrderLookupIsScopedToTheDepositsAdministration()
+
+	/**
 	 * An authorised deposit leaves the order alone.
 	 *
 	 * @return void
