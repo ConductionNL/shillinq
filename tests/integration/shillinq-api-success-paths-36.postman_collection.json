@@ -1,0 +1,3344 @@
+{
+  "info": {
+    "name": "shillinq-api-success-paths-36",
+    "description": "VAT corrections over a non-calendar fiscal year (check, stamping, threshold on the year total) and the VAT declaration and line reads.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "admin_user",
+      "value": "admin"
+    },
+    {
+      "key": "admin_password",
+      "value": "admin"
+    },
+    {
+      "key": "admin_token",
+      "value": ""
+    },
+    {
+      "key": "adm_fy",
+      "value": ""
+    },
+    {
+      "key": "adm_cal",
+      "value": ""
+    },
+    {
+      "key": "adm_foreign",
+      "value": ""
+    },
+    {
+      "key": "mem_fy",
+      "value": ""
+    },
+    {
+      "key": "mem_cal",
+      "value": ""
+    },
+    {
+      "key": "fy_main",
+      "value": ""
+    },
+    {
+      "key": "fy_empty",
+      "value": ""
+    },
+    {
+      "key": "fy_cal",
+      "value": ""
+    },
+    {
+      "key": "fy_foreign",
+      "value": ""
+    },
+    {
+      "key": "r_q2",
+      "value": ""
+    },
+    {
+      "key": "r_q3",
+      "value": ""
+    },
+    {
+      "key": "r_q4",
+      "value": ""
+    },
+    {
+      "key": "r_q1",
+      "value": ""
+    },
+    {
+      "key": "r_late",
+      "value": ""
+    },
+    {
+      "key": "d_q2",
+      "value": ""
+    },
+    {
+      "key": "d_q3a",
+      "value": ""
+    },
+    {
+      "key": "d_q3b",
+      "value": ""
+    },
+    {
+      "key": "d_q4",
+      "value": ""
+    },
+    {
+      "key": "d_q1",
+      "value": ""
+    },
+    {
+      "key": "d_late",
+      "value": ""
+    },
+    {
+      "key": "line_q2",
+      "value": ""
+    },
+    {
+      "key": "cor_q2",
+      "value": ""
+    },
+    {
+      "key": "cor_q3",
+      "value": ""
+    },
+    {
+      "key": "returnId_q2",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Setup",
+      "item": [
+        {
+          "name": "app password for {{admin_user}}",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/ocs/v2.php/core/getapppassword?format=json",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('an app password is issued', function () { pm.response.to.have.status(200); });",
+                  "pm.collectionVariables.set('admin_token', pm.response.json().ocs.data.apppassword);"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.auth.update([{key:'username',value:pm.collectionVariables.get('admin_user')},{key:'password',value:pm.collectionVariables.get('admin_password')}], 'basic');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "seed: administration with a broken fiscal year",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/Administration",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"administrationCode\": \"NVY1\", \"name\": \"Newman administration with a broken fiscal year\", \"legalForm\": \"bv\", \"status\": \"actief\", \"nonCalendarFiscalYear\": true}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Administration stored', function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set('adm_fy', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "seed: calendar year administration",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/Administration",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"administrationCode\": \"NVY2\", \"name\": \"Newman calendar year administration\", \"legalForm\": \"bv\", \"status\": \"actief\", \"nonCalendarFiscalYear\": false}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Administration stored', function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set('adm_cal', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "seed: administration the caller is not a member of",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/Administration",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"administrationCode\": \"NVY3\", \"name\": \"Newman administration the caller is not a member of\", \"legalForm\": \"bv\", \"status\": \"actief\", \"nonCalendarFiscalYear\": true}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Administration stored', function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set('adm_foreign', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "seed: membership in adm_fy",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/AdministrationMembership",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"userId\": \"{{admin_user}}\", \"administrationId\": \"{{adm_fy}}\", \"role\": \"eigenaar\", \"mayPostJournalEntries\": true}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('AdministrationMembership stored', function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set('mem_fy', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "seed: membership in adm_cal",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/AdministrationMembership",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"userId\": \"{{admin_user}}\", \"administrationId\": \"{{adm_cal}}\", \"role\": \"eigenaar\", \"mayPostJournalEntries\": true}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('AdministrationMembership stored', function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set('mem_cal', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "seed: fiscal year 1 April 2026 to 31 March 2027",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/FiscalYear",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"yearNumber\": 2026, \"startDate\": \"2026-04-01\", \"endDate\": \"2027-03-31\", \"state\": \"open\", \"administrationId\": \"{{adm_fy}}\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('FiscalYear stored', function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set('fy_main', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "seed: fiscal year without any returns",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/FiscalYear",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"yearNumber\": 2030, \"startDate\": \"2030-04-01\", \"endDate\": \"2031-03-31\", \"state\": \"open\", \"administrationId\": \"{{adm_fy}}\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('FiscalYear stored', function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set('fy_empty', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "seed: fiscal year of the calendar year administration",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/FiscalYear",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"yearNumber\": 2026, \"startDate\": \"2026-01-01\", \"endDate\": \"2026-12-31\", \"state\": \"open\", \"administrationId\": \"{{adm_cal}}\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('FiscalYear stored', function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set('fy_cal', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "seed: fiscal year of the other administration",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/FiscalYear",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"yearNumber\": 2026, \"startDate\": \"2026-04-01\", \"endDate\": \"2027-03-31\", \"state\": \"open\", \"administrationId\": \"{{adm_foreign}}\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('FiscalYear stored', function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set('fy_foreign', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "seed: return Q2 (submitted)",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/BtwAangifte",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"returnNumber\": \"NVY-Q2\", \"period\": \"quarter\", \"periodYear\": 2026, \"periodNumber\": 2, \"startDate\": \"2026-07-01\", \"endDate\": \"2026-09-30\", \"regime\": \"standard\", \"administrationId\": \"{{adm_fy}}\", \"statusCode\": \"submitted\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('BtwAangifte stored', function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set('r_q2', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "seed: return Q3 (filed)",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/BtwAangifte",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"returnNumber\": \"NVY-Q3\", \"period\": \"quarter\", \"periodYear\": 2026, \"periodNumber\": 3, \"startDate\": \"2026-10-01\", \"endDate\": \"2026-12-31\", \"regime\": \"standard\", \"administrationId\": \"{{adm_fy}}\", \"statusCode\": \"filed\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('BtwAangifte stored', function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set('r_q3', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "seed: return Q4 (draft, not accepted)",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/BtwAangifte",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"returnNumber\": \"NVY-Q4\", \"period\": \"quarter\", \"periodYear\": 2027, \"periodNumber\": 4, \"startDate\": \"2027-01-01\", \"endDate\": \"2027-03-31\", \"regime\": \"standard\", \"administrationId\": \"{{adm_fy}}\", \"statusCode\": \"draft\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('BtwAangifte stored', function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set('r_q4', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "seed: return before the fiscal year starts (submitted)",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/BtwAangifte",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"returnNumber\": \"NVY-Q1\", \"period\": \"quarter\", \"periodYear\": 2026, \"periodNumber\": 1, \"startDate\": \"2026-01-01\", \"endDate\": \"2026-03-31\", \"regime\": \"standard\", \"administrationId\": \"{{adm_fy}}\", \"statusCode\": \"submitted\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('BtwAangifte stored', function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set('r_q1', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "seed: return that ends after the fiscal year (filed)",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/BtwAangifte",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"returnNumber\": \"NVY-LATE\", \"period\": \"quarter\", \"periodYear\": 2027, \"periodNumber\": 2, \"startDate\": \"2027-01-01\", \"endDate\": \"2027-04-30\", \"regime\": \"standard\", \"administrationId\": \"{{adm_fy}}\", \"statusCode\": \"filed\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('BtwAangifte stored', function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set('r_late', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "seed: Q2 box 1a 600 VAT",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/VATDeclaration",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"declarationNumber\": \"NVY-D1\", \"returnId\": \"{{r_q2}}\", \"type\": \"collected\", \"returnBox\": \"1a\", \"taxRate\": 21, \"totalVATAmount\": 600, \"totalTaxableAmount\": 2857, \"administrationId\": \"{{adm_fy}}\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('VATDeclaration stored', function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set('d_q2', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "seed: Q3 box 1a 900 VAT",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/VATDeclaration",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"declarationNumber\": \"NVY-D2\", \"returnId\": \"{{r_q3}}\", \"type\": \"collected\", \"returnBox\": \"1a\", \"taxRate\": 21, \"totalVATAmount\": 900, \"totalTaxableAmount\": 4286, \"administrationId\": \"{{adm_fy}}\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('VATDeclaration stored', function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set('d_q3a', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "seed: Q3 box 5b 100 input VAT",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/VATDeclaration",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"declarationNumber\": \"NVY-D3\", \"returnId\": \"{{r_q3}}\", \"type\": \"paid\", \"returnBox\": \"5b\", \"taxRate\": 21, \"totalVATAmount\": 100, \"totalTaxableAmount\": 476, \"administrationId\": \"{{adm_fy}}\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('VATDeclaration stored', function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set('d_q3b', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "seed: Q4 box 1a",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/VATDeclaration",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"declarationNumber\": \"NVY-D4\", \"returnId\": \"{{r_q4}}\", \"type\": \"collected\", \"returnBox\": \"1a\", \"taxRate\": 21, \"totalVATAmount\": 50, \"totalTaxableAmount\": 238, \"administrationId\": \"{{adm_fy}}\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('VATDeclaration stored', function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set('d_q4', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "seed: before-year box 1a",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/VATDeclaration",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"declarationNumber\": \"NVY-D5\", \"returnId\": \"{{r_q1}}\", \"type\": \"collected\", \"returnBox\": \"1a\", \"taxRate\": 21, \"totalVATAmount\": 77, \"totalTaxableAmount\": 367, \"administrationId\": \"{{adm_fy}}\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('VATDeclaration stored', function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set('d_q1', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "seed: after-year box 1a",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/VATDeclaration",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"declarationNumber\": \"NVY-D6\", \"returnId\": \"{{r_late}}\", \"type\": \"collected\", \"returnBox\": \"1a\", \"taxRate\": 21, \"totalVATAmount\": 88, \"totalTaxableAmount\": 419, \"administrationId\": \"{{adm_fy}}\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('VATDeclaration stored', function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set('d_late', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "seed: line under the Q2 declaration",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/VATLine",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"lineNumber\": 1, \"returnId\": \"{{r_q2}}\", \"declarationId\": \"{{d_q2}}\", \"glAccountNumber\": \"1500\", \"type\": \"collected\", \"returnBox\": \"1a\", \"taxableAmount\": 2857, \"taxRate\": 21, \"vatAmount\": 600, \"administrationId\": \"{{adm_fy}}\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('VATLine stored', function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set('line_q2', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Fiscal year check",
+      "item": [
+        {
+          "name": "check: the accepted returns inside the fiscal year are compared with the books",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/shillinq/api/fiscal-years/{{fy_main}}/vat-corrections/check",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('check answers 200', function () { pm.response.to.have.status(200); });",
+                  "var d = pm.response.json().data;",
+                  "pm.test('the year is labelled 2026/2027 and carries its id', function () { pm.expect(d.fiscalYear).to.eql('2026/2027'); pm.expect(d.fiscalYearId).to.eql(pm.collectionVariables.get('fy_main')); });",
+                  "pm.test('only Q2 and Q3 are checked, oldest first (draft, before and after the year are left out)', function () { pm.expect(d.returns.map(function (r) { return r.returnNumber; })).to.eql(['NVY-Q2', 'NVY-Q3']); });",
+                  "pm.test('every checked return drifted from the empty books', function () { d.returns.forEach(function (r) { pm.expect(r.drift).to.eql(true); pm.expect(r.correctionId).to.be.a('string').and.not.empty; }); });",
+                  "pm.test('Q2 is minus 600; Q3 is minus 900 owed and 100 less input VAT, minus 800', function () { pm.expect(d.returns[0].correctionTotal).to.eql(-600); pm.expect(d.returns[1].correctionTotal).to.eql(-800); });",
+                  "pm.test('the year total is minus 1400 and passes the threshold', function () { pm.expect(d.total).to.eql(-1400); pm.expect(d.thresholdExceeded).to.eql(true); });",
+                  "pm.collectionVariables.set('returnId_q2', d.returns[0].returnId); pm.collectionVariables.set('cor_q2', d.returns[0].correctionId); pm.collectionVariables.set('cor_q3', d.returns[1].correctionId);",
+                  "pm.test('the returns are the seeded ones', function () { pm.expect(d.returns[0].returnId).to.eql(pm.collectionVariables.get('r_q2')); pm.expect(d.returns[1].returnId).to.eql(pm.collectionVariables.get('r_q3')); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "check: the corrections are stamped with the fiscal year and its total",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/VatCorrection/{{cor_q2}}",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('read correction answers 200', function () { pm.response.to.have.status(200); });",
+                  "var d = pm.response.json();",
+                  "pm.test('stamped with the year, its label and total', function () { pm.expect(d.fiscalYearId).to.eql(pm.collectionVariables.get('fy_main')); pm.expect(d.fiscalYearLabel).to.eql('2026/2027'); pm.expect(d.fiscalYearCorrectionTotal).to.eql(-1400); pm.expect(d.originalVatReturnId).to.eql(pm.collectionVariables.get('r_q2')); pm.expect(d.state).to.eql('draft'); });",
+                  "pm.test('snapshots hold the filed figures and an empty books side', function () { pm.expect(d.filedSnapshot.length).to.eql(1); pm.expect(d.filedSnapshot[0].totalVATAmount).to.eql(600); pm.expect((d.currentSnapshot || []).length).to.eql(0); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "prepare: a correction of its own 600 is over the threshold because the fiscal year total is 1400",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/shillinq/api/vat-corrections/{{cor_q2}}/prepare",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('prepare answers 200', function () { pm.response.to.have.status(200); });",
+                  "var d = pm.response.json().data;",
+                  "pm.test('own net is minus 600 yet the year total decides the threshold and sets a deadline', function () { pm.expect(d.correctionAmount).to.eql(-600); pm.expect(d.thresholdExceeded).to.eql(true); pm.expect(d.filingDeadline).to.match(/^\\d{4}-\\d{2}-\\d{2}$/); });",
+                  "pm.test('the posting takes the account of the original return line (1500)', function () { pm.expect(d.categoryDeltas.length).to.eql(1); pm.expect(d.categoryDeltas[0].glAccountNumber).to.eql('1500'); pm.expect(d.glCorrectionTransactionId).to.be.a('string').and.not.empty; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "check: a fiscal year without accepted returns has nothing to correct",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/shillinq/api/fiscal-years/{{fy_empty}}/vat-corrections/check",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('check answers 200', function () { pm.response.to.have.status(200); });",
+                  "var d = pm.response.json().data;",
+                  "pm.test('labelled 2030/2031, no returns, total 0 under the threshold', function () { pm.expect(d.fiscalYear).to.eql('2030/2031'); pm.expect(d.returns).to.eql([]); pm.expect(d.total).to.eql(0); pm.expect(d.thresholdExceeded).to.eql(false); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "check refused: the administration uses the calendar year",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/shillinq/api/fiscal-years/{{fy_cal}}/vat-corrections/check",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('check of a calendar year administration answers 409', function () { pm.response.to.have.status(409); });",
+                  "pm.test('says to check the returns one by one', function () { pm.expect(pm.response.json().error).to.include('calendar year'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "check refused: a fiscal year of an administration the caller is not a member of",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/shillinq/api/fiscal-years/{{fy_foreign}}/vat-corrections/check",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('check of a foreign fiscal year answers 404', function () { pm.response.to.have.status(404); });",
+                  "pm.test('looks the same as a missing one', function () { pm.expect(pm.response.json().error).to.eql('Fiscal year not found'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "check refused: a made-up fiscal year",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/shillinq/api/fiscal-years/does-not-exist/vat-corrections/check",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('check of a made-up fiscal year answers 404', function () { pm.response.to.have.status(404); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "check refused: a malformed id",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/shillinq/api/fiscal-years/bad%20id/vat-corrections/check",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('check with a malformed id answers 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('names the id', function () { pm.expect(pm.response.json().error).to.eql('fiscalYearId is required'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "check: anonymous is refused",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/shillinq/api/fiscal-years/{{fy_main}}/vat-corrections/check",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('anonymous check answers 401', function () { pm.response.to.have.status(401); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Declarations and lines",
+      "item": [
+        {
+          "name": "declarations of Q3: both boxes are listed",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/shillinq/api/vat-returns/{{r_q3}}/declarations",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('declarations answers 200', function () { pm.response.to.have.status(200); });",
+                  "var d = pm.response.json();",
+                  "pm.test('two declarations, both for the return, with their amounts', function () { pm.expect(d.total).to.eql(2); var by = {}; d.data.forEach(function (x) { pm.expect(x.returnId).to.eql(pm.collectionVariables.get('r_q3')); by[x.returnBox] = x; }); pm.expect(by['1a'].totalVATAmount).to.eql(900); pm.expect(by['1a'].type).to.eql('collected'); pm.expect(by['5b'].totalVATAmount).to.eql(100); pm.expect(by['5b'].type).to.eql('paid'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "declarations of Q2: one declaration",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/shillinq/api/vat-returns/{{r_q2}}/declarations",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('declarations answers 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('one declaration of 600', function () { var d = pm.response.json(); pm.expect(d.total).to.eql(1); pm.expect(d.data[0].totalVATAmount).to.eql(600); pm.expect(d.data[0].id).to.eql(pm.collectionVariables.get('d_q2')); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "declarations of a made-up return: an empty list",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/shillinq/api/vat-returns/does-not-exist/declarations",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('declarations answers 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('empty', function () { var d = pm.response.json(); pm.expect(d.data).to.eql([]); pm.expect(d.total).to.eql(0); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "declarations refused: a malformed id",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/shillinq/api/vat-returns/bad%20id/declarations",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('declarations with a malformed id answers 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('names the id', function () { pm.expect(pm.response.json().error).to.eql('returnId is required'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "declarations: anonymous is refused",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/shillinq/api/vat-returns/{{r_q2}}/declarations",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('anonymous declarations answers 401', function () { pm.response.to.have.status(401); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "lines of Q2: the stored line is listed",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/shillinq/api/vat-returns/{{r_q2}}/lines",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('lines of a return answers 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('one line of 600 VAT on 2857', function () { var d = pm.response.json(); pm.expect(d.total).to.eql(1); pm.expect(d.data[0].vatAmount).to.eql(600); pm.expect(d.data[0].taxableAmount).to.eql(2857); pm.expect(d.data[0].returnId).to.eql(pm.collectionVariables.get('r_q2')); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "lines of Q3: none",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/shillinq/api/vat-returns/{{r_q3}}/lines",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('lines of a return answers 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('empty', function () { var d = pm.response.json(); pm.expect(d.data).to.eql([]); pm.expect(d.total).to.eql(0); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "lines of the Q2 declaration: the stored line is listed",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/shillinq/api/vat-declarations/{{d_q2}}/lines",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('lines of a declaration answers 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('one line, under that declaration', function () { var d = pm.response.json(); pm.expect(d.total).to.eql(1); pm.expect(d.data[0].declarationId).to.eql(pm.collectionVariables.get('d_q2')); pm.expect(d.data[0].glAccountNumber).to.eql('1500'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "lines of another declaration: none",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/shillinq/api/vat-declarations/{{d_q3a}}/lines",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('lines of a declaration answers 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('empty', function () { pm.expect(pm.response.json().total).to.eql(0); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "lines refused: a malformed return id",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/shillinq/api/vat-returns/bad%20id/lines",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('lines with a malformed return id answers 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('names the id', function () { pm.expect(pm.response.json().error).to.eql('returnId is required'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "lines refused: a malformed declaration id",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/shillinq/api/vat-declarations/bad%20id/lines",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('lines with a malformed declaration id answers 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('names the id', function () { pm.expect(pm.response.json().error).to.eql('declarationId is required'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "lines: anonymous is refused (return and declaration)",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/shillinq/api/vat-returns/{{r_q2}}/lines",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('anonymous lines of a return answers 401', function () { pm.response.to.have.status(401); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "lines of a declaration: anonymous is refused",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/shillinq/api/vat-declarations/{{d_q2}}/lines",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('anonymous lines of a declaration answers 401', function () { pm.response.to.have.status(401); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Teardown",
+      "item": [
+        {
+          "name": "delete cor_q2",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/VatCorrection/{{cor_q2}}",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('removed', function () { pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "delete cor_q3",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/VatCorrection/{{cor_q3}}",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('removed', function () { pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "delete line_q2",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/VATLine/{{line_q2}}",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('removed', function () { pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "delete d_q2",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/VATDeclaration/{{d_q2}}",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('removed', function () { pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "delete d_q3a",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/VATDeclaration/{{d_q3a}}",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('removed', function () { pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "delete d_q3b",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/VATDeclaration/{{d_q3b}}",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('removed', function () { pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "delete d_q4",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/VATDeclaration/{{d_q4}}",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('removed', function () { pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "delete d_q1",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/VATDeclaration/{{d_q1}}",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('removed', function () { pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "delete d_late",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/VATDeclaration/{{d_late}}",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('removed', function () { pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "delete r_q2",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/BtwAangifte/{{r_q2}}",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('removed', function () { pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "delete r_q3",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/BtwAangifte/{{r_q3}}",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('removed', function () { pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "delete r_q4",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/BtwAangifte/{{r_q4}}",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('removed', function () { pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "delete r_q1",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/BtwAangifte/{{r_q1}}",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('removed', function () { pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "delete r_late",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/BtwAangifte/{{r_late}}",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('removed', function () { pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "delete fy_main",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/FiscalYear/{{fy_main}}",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('removed', function () { pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "delete fy_empty",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/FiscalYear/{{fy_empty}}",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('removed', function () { pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "delete fy_cal",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/FiscalYear/{{fy_cal}}",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('removed', function () { pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "delete fy_foreign",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/FiscalYear/{{fy_foreign}}",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('removed', function () { pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "delete mem_fy",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/AdministrationMembership/{{mem_fy}}",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('removed', function () { pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "delete mem_cal",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/AdministrationMembership/{{mem_cal}}",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('removed', function () { pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "delete adm_fy",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/Administration/{{adm_fy}}",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('removed', function () { pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "delete adm_cal",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/Administration/{{adm_cal}}",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('removed', function () { pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "delete adm_foreign",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/Administration/{{adm_foreign}}",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('removed', function () { pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
