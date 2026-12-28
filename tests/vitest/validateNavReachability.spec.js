@@ -254,7 +254,11 @@ describe('validate-nav-reachability — related collection edges', () => {
 			id: 'ReportDetail',
 			config: {
 				relatedCollections: [
-					{ title: 'Review workflow', schema: 'ReviewWorkflow', rowRoute: 'ReviewDetail' },
+					{
+						title: 'Review workflow',
+						schema: 'ReviewWorkflow',
+						rowRoute: 'ReviewDetail',
+					},
 					{ title: 'Notes', schema: 'Note' },
 					{ title: 'Stray', schema: 'Stray', route: 'NotALink' },
 				],
@@ -269,7 +273,10 @@ describe('validate-nav-reachability — related collection edges', () => {
 	})
 
 	it('reaches the row page of a related collection of a reachable page', () => {
-		const { orphans } = computeReachable({ pages, menu: [{ id: 'report', route: 'ReportDetail' }] })
+		const { orphans } = computeReachable({
+			pages,
+			menu: [{ id: 'report', route: 'ReportDetail' }],
+		})
 
 		expect(orphans).toEqual(['NotALink'])
 	})
@@ -306,5 +313,24 @@ describe('validate-nav-reachability — the reconciliation report page', () => {
 		expect(Object.keys(baseline.exceptions)).not.toContain(
 			'ReconciliationReportDetail',
 		)
+	})
+})
+
+describe('validate-nav-reachability — the baseline reasons', () => {
+	it('names no exception as waiting on nav-six-clusters', async () => {
+		const { readFileSync } = await import('node:fs')
+		const baseline = JSON.parse(
+			readFileSync(
+				new URL('../nav-reachability-baseline.json', import.meta.url),
+				'utf8',
+			),
+		)
+		const waiting = Object.entries(baseline.exceptions)
+			.filter(([, reason]) =>
+				reason.includes('to be resolved by nav-six-clusters'),
+			)
+			.map(([id]) => id)
+
+		expect(waiting).toEqual([])
 	})
 })

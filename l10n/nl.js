@@ -9425,6 +9425,8 @@ OC.L10N.register(
         "Single-dimension spend analysis over the Accounts-Payable sub-ledger, scoped to your administration.": "Bestedingsanalyse op één dimensie over het crediteurensubgrootboek, binnen je eigen administratie.",
         "Calibration Report": "Kalibratierapport",
         "Cashflow Week": "Kasstroomweek",
+        "Forecast Weeks": "Prognoseweken",
+        "Net movement": "Nettomutatie",
         "Total inflows": "Totale instroom",
         "Total outflows": "Totale uitstroom",
         "Net change": "Nettomutatie",
