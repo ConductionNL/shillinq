@@ -7773,6 +7773,116 @@
                 }
             }
         },
+        "/icp/periodicity/status": {
+            "get": {
+                "operationId": "icp-periodicity-status",
+                "summary": "Return the ICP filing periodicity in force on a date (REQ-ICP-002)",
+                "description": "Return the ICP filing periodicity in force on a date, with the active switch and whether going back to quarterly filing is offered (REQ-ICP-002). Query parameters: - administration_id (required) administration scope. - date (optional) Y-m-d, today when absent. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "icp"
+                ],
+                "parameters": [
+                    {
+                        "name": "administration_id",
+                        "in": "query",
+                        "required": false,
+                        "description": "The administration id.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "date",
+                        "in": "query",
+                        "required": false,
+                        "description": "The date (Y-m-d), today when absent.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Problem500"
+                    }
+                }
+            }
+        },
+        "/icp/periodicity/revert": {
+            "post": {
+                "operationId": "icp-revert-periodicity",
+                "summary": "Go back to quarterly ICP filing from 1 January of a year (REQ-ICP-002)",
+                "description": "Go back to quarterly ICP filing from 1 January of a year, after the bookkeeper confirms (REQ-ICP-002). Refused (409) when going back is not offered for that year. Body parameters: - administration_id (required) administration scope. - year (required) the year quarterly filing starts again. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "icp"
+                ],
+                "requestBody": {
+                    "required": false,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "administration_id": {
+                                        "description": "The administration id."
+                                    },
+                                    "year": {
+                                        "description": "The year quarterly filing starts again."
+                                    }
+                                },
+                                "additionalProperties": false
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Problem409"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Problem500"
+                    }
+                }
+            }
+        },
         "/icp/reconcile": {
             "get": {
                 "operationId": "icp-reconcile",

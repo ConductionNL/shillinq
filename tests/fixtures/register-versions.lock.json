@@ -364,13 +364,17 @@
         {
             "appVersion": "0.6.0-beta.18",
             "versionsSha256": "f985129b377a456d2203be92a90231218ffa5b702cafe54ff6e6deccc74af031"
+        },
+        {
+            "appVersion": "0.6.0-beta.19",
+            "versionsSha256": "d08358385795f1a815bc14d7f10eca98e8912a17bb09436e5cc6a78786ff815e"
         }
     ],
     "versions": {
         "info": "0.1.0-zzp-cashflow-13wk",
         "register:shillinq": "0.7.8",
         "schema:ACMReport": "0.1.0",
-        "schema:APInvoice": "0.1.0",
+        "schema:APInvoice": "0.2.0",
         "schema:APTransaction": "0.4.0",
         "schema:ARInvoice": "0.21.0",
         "schema:Aansluiting": "0.1.0",
@@ -412,7 +416,7 @@
         "schema:BankReconciliation": "0.1.0",
         "schema:BankReconciliationGroup": "0.1.0",
         "schema:BankReconciliationMatch": "0.1.0",
-        "schema:BankStatement": "0.2.0",
+        "schema:BankStatement": "0.3.0",
         "schema:BankStatementLine": "0.1.0",
         "schema:BankingRule": "0.1.0",
         "schema:Barcode": "0.1.0",
@@ -737,7 +741,7 @@
         "schema:PensionDisclosureTabel": "0.1.0",
         "schema:PensionMovement": "0.1.0",
         "schema:PensionPlan": "0.1.0",
-        "schema:PerDiem": "0.1.0",
+        "schema:PerDiem": "0.1.1",
         "schema:PerDiemRate": "0.1.0",
         "schema:PerformanceObligation": "0.1.0",
         "schema:PeriodStatus": "0.1.0",
