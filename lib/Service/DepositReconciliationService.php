@@ -39,7 +39,7 @@ use OCA\Shillinq\Kernel\Contracts\DepositReconciliationServiceInterface;
 use OCA\Shillinq\Service\External\DepositPayment\DepositPaymentAdapterInterface;
 use OCA\Shillinq\Service\Lifecycle\ObjectTransitionRunner;
 use OCA\Shillinq\Kernel\Model\DepositPaymentResult;
-use OCA\Shillinq\Support\ReadsRegisterSlug;
+use OCA\Shillinq\Support\RegisterSlug;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 
@@ -49,8 +49,6 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/bookings-deposits/spec.md (REQ-DP-006, REQ-DP-007)
  */
 class DepositReconciliationService implements DepositReconciliationServiceInterface {
-
-	use ReadsRegisterSlug;
 
 	/**
 	 * Result: the outcome was applied (state changed).
@@ -156,7 +154,7 @@ class DepositReconciliationService implements DepositReconciliationServiceInterf
 			return $early;
 		}
 
-		$registerSlug = $this->getRegisterSlug();
+		$registerSlug = RegisterSlug::fromConfig(config: $this->appConfig);
 
 		$deposit = $this->findDepositByIntent(registerSlug: $registerSlug, paymentIntentId: $paymentIntentId);
 		$skip = $this->skipResult(deposit: $deposit, outcome: $outcome, gateway: $gateway);
@@ -396,7 +394,7 @@ class DepositReconciliationService implements DepositReconciliationServiceInterf
 	 * @spec openspec/specs/bookings-deposits/spec.md (REQ-DP-007)
 	 */
 	public function pollPending(callable $statusProvider): array {
-		$registerSlug = $this->getRegisterSlug();
+		$registerSlug = RegisterSlug::fromConfig(config: $this->appConfig);
 
 		$pageSize = 200;
 		$page = 1;
