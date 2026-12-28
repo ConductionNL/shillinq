@@ -135,6 +135,7 @@ Schema.org annotation: `schema:PriceSpecification`.
   constrained to 20K per IFRS 15.56 guidance from Big-4 audit team"`
 - **THEN** the total transaction price recognised MUST use the constrained
   EUR 20K, and the constraint reason MUST be auditable in the disclosure pack.
+@e2e exclude covered in part by tests/Unit/Service/RevenueRecognitionCalculatorTest.php::testVariableConsiderationConstraint (phpunit: an estimate of EUR 50K constrained to EUR 20K enters the price as EUR 20K, an unconstrained estimate in full, and an estimate below the constraint as itself). Not asserted: saving the TransactionPrice and the constraint reason in the disclosure pack
 
 #### Scenario: Significant financing component is calculated when payment >12 months out
 
@@ -250,6 +251,7 @@ or milestone achieved; no calculation needed.
   - Cumulative revenue = 53.3% × 1M = EUR 533K
   - Period revenue = EUR 533K - prior cumulative (delta to post to GL)
   - Revised gross margin = 1M / 900K - 1 = 11% (vs. original 25%) → alert for onerous-contract test
+@e2e exclude covered in part by tests/Unit/Service/RevenueRecognitionCalculatorTest.php::testCostToCostPercentageComplete and ::testRevisedMargin (phpunit: EUR 480K actual against a revised EUR 900K estimate is 53.33 percent complete and about EUR 533K cumulative on EUR 1M). Spec drift: the calculator's revised margin is (price - cost) / price, so 10 percent, not the 11 percent the scenario writes as price / cost - 1. Not asserted: the period delta posted to the GL and the onerous-contract alert
 
 #### Scenario: Output method with units delivered
 
@@ -292,6 +294,7 @@ Classification MUST be overrideable with documented reason (e.g., "Customer insi
   - System proposes: `new-contract` (integration not in original scope, distinct service)
   - Operator confirms; new contract C-2026-001-MOD-1 created with 1 PO
   - Original C-2026-001 remains untouched; both waterfall independently calculated
+@e2e exclude covered in part by tests/Unit/Service/RevenueRecognitionCalculatorTest.php::testModificationClassification (phpunit: a distinct scope added at its stand-alone selling price is classified as a new contract). Not asserted: the proposal shown to the user, the operator confirming it and the new contract being created
 
 #### Scenario: Price adjustment = prospective treatment
 
@@ -301,6 +304,7 @@ Classification MUST be overrideable with documented reason (e.g., "Customer insi
   - System proposes: `prospective` (price change, no scope change)
   - Revenue for 2026 unchanged (already accrued)
   - Revenue for 2027 updated to EUR 110K; prior allocation unchanged
+@e2e exclude covered in part by tests/Unit/Service/RevenueRecognitionCalculatorTest.php::testModificationClassification (phpunit: a price-only change without new scope is classified as prospective). Not asserted: the proposal shown to the user and the 2027 pricing effect
 
 ### Requirement: REQ-IFRS15-007 — Contract asset / contract liability balances MUST be calculated nightly and posted to GL via idempotent reversal + fresh-post job, with full traceability
 
