@@ -213,20 +213,13 @@ class IcpController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function periodicity(): JSONResponse {
-		$authError = $this->requireUser();
-		if ($authError !== null) {
-			return $authError;
+		$administrationId = $this->memberScope();
+		if ($administrationId instanceof JSONResponse) {
+			return $administrationId;
 		}
 
 		$quarter = trim((string)$this->request->getParam('quarter', ''));
-		$administrationId = trim((string)$this->request->getParam('administration_id', ''));
-
 		$error = $this->validateId(value: $quarter, label: 'quarter');
-		if ($error !== null) {
-			return $error;
-		}
-
-		$error = $this->requireMember(administrationId: $administrationId);
 		if ($error !== null) {
 			return $error;
 		}
@@ -255,24 +248,14 @@ class IcpController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function periodicityStatus(): JSONResponse {
-		$authError = $this->requireUser();
-		if ($authError !== null) {
-			return $authError;
+		$administrationId = $this->memberScope();
+		if ($administrationId instanceof JSONResponse) {
+			return $administrationId;
 		}
 
-		$administrationId = trim((string)$this->request->getParam('administration_id', ''));
-		$date = trim((string)$this->request->getParam('date', ''));
-		if ($date === '') {
-			$date = date('Y-m-d');
-		}
-
-		if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) !== 1) {
-			return new JSONResponse(['error' => 'date must be Y-m-d'], Http::STATUS_BAD_REQUEST);
-		}
-
-		$error = $this->requireMember(administrationId: $administrationId);
-		if ($error !== null) {
-			return $error;
+		$date = $this->requestedDate();
+		if ($date instanceof JSONResponse) {
+			return $date;
 		}
 
 		return $this->run(
@@ -296,41 +279,95 @@ class IcpController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function revertPeriodicity(): JSONResponse {
+		$administrationId = $this->memberScope();
+		if ($administrationId instanceof JSONResponse) {
+			return $administrationId;
+		}
+
+		$year = $this->requestedYear();
+		if ($year instanceof JSONResponse) {
+			return $year;
+		}
+
+		return $this->revert(administrationId: $administrationId, year: $year);
+	}//end revertPeriodicity()
+
+	/**
+	 * Revert to quarterly through the service; a revert it does not offer answers 409.
+	 *
+	 * @param string $administrationId The administration.
+	 * @param int    $year             The year quarterly filing starts again.
+	 *
+	 * @return JSONResponse 200 with the new switch, 409 when not offered, 500 on failure.
+	 *
+	 * @spec openspec/specs/bookkeeping-icp-opgaaf/spec.md#REQ-ICP-002
+	 */
+	private function revert(string $administrationId, int $year): JSONResponse {
+		$offered = true;
+		$response = $this->run(action: 'revert ICP periodicity', compute: function () use ($administrationId, $year, &$offered): array {
+			try {
+				return $this->icpService->revertToQuarterly(administrationId: $administrationId, year: $year);
+			} catch (\InvalidArgumentException $e) {
+				$offered = false;
+				return [];
+			}
+		}, context: ['administrationId' => $administrationId, 'year' => (string)$year]);
+
+		if ($offered === false) {
+			return new JSONResponse(['error' => 'Going back to quarterly filing is not offered for this year'], Http::STATUS_CONFLICT);
+		}
+
+		return $response;
+	}//end revert()
+
+	/**
+	 * The `date` parameter (Y-m-d), today when absent, or a 400 response.
+	 *
+	 * @return string|JSONResponse
+	 *
+	 * @spec openspec/specs/bookkeeping-icp-opgaaf/spec.md#REQ-ICP-002
+	 */
+	private function requestedDate(): string|JSONResponse {
+		$date = trim((string)$this->request->getParam('date', date('Y-m-d')));
+		if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) !== 1) {
+			return new JSONResponse(['error' => 'date must be Y-m-d'], Http::STATUS_BAD_REQUEST);
+		}
+
+		return $date;
+	}//end requestedDate()
+
+	/**
+	 * The `year` parameter as a calendar year, or a 400 response.
+	 *
+	 * @return int|JSONResponse
+	 *
+	 * @spec openspec/specs/bookkeeping-icp-opgaaf/spec.md#REQ-ICP-002
+	 */
+	private function requestedYear(): int|JSONResponse {
+		$year = trim((string)$this->request->getParam('year', ''));
+		if (preg_match('/^2\d{3}$/', $year) !== 1) {
+			return new JSONResponse(['error' => 'year must be a calendar year'], Http::STATUS_BAD_REQUEST);
+		}
+
+		return (int)$year;
+	}//end requestedYear()
+
+	/**
+	 * The administration a signed-in member asks about, or the response that refuses the request.
+	 *
+	 * @return string|JSONResponse The administration id, or a 401/400/403 response.
+	 *
+	 * @spec openspec/specs/bookkeeping-icp-opgaaf/spec.md#REQ-ICP-002
+	 */
+	private function memberScope(): string|JSONResponse {
 		$authError = $this->requireUser();
 		if ($authError !== null) {
 			return $authError;
 		}
 
 		$administrationId = trim((string)$this->request->getParam('administration_id', ''));
-		$year = (int)$this->request->getParam('year', 0);
-		if ($year < 2000 || $year > 2100) {
-			return new JSONResponse(['error' => 'year must be a calendar year'], Http::STATUS_BAD_REQUEST);
-		}
-
-		$error = $this->requireMember(administrationId: $administrationId);
-		if ($error !== null) {
-			return $error;
-		}
-
-		$status = $this->run(
-			action: 'read ICP periodicity',
-			compute: fn (): array => $this->icpService->periodicityStatus(administrationId: $administrationId, date: sprintf('%d-01-01', $year)),
-			context: ['administrationId' => $administrationId, 'year' => (string)$year]
-		);
-		if ($status->getStatus() !== Http::STATUS_OK) {
-			return $status;
-		}
-
-		if (($status->getData()['revertOffered'] ?? false) !== true) {
-			return new JSONResponse(['error' => 'Going back to quarterly filing is not offered for this year'], Http::STATUS_CONFLICT);
-		}
-
-		return $this->run(
-			action: 'revert ICP periodicity',
-			compute: fn (): array => $this->icpService->revertToQuarterly(administrationId: $administrationId, year: $year),
-			context: ['administrationId' => $administrationId, 'year' => (string)$year]
-		);
-	}//end revertPeriodicity()
+		return ($this->requireMember(administrationId: $administrationId) ?? $administrationId);
+	}//end memberScope()
 
 	/**
 	 * Validate a buyer VAT-ID against VIES and persist evidence (REQ-ICP-001, REQ-ICP-009).
@@ -346,21 +383,14 @@ class IcpController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function lookupVatId(): JSONResponse {
-		$authError = $this->requireUser();
-		if ($authError !== null) {
-			return $authError;
+		$administrationId = $this->memberScope();
+		if ($administrationId instanceof JSONResponse) {
+			return $administrationId;
 		}
 
 		$vatId = trim((string)$this->request->getParam('vat_id', ''));
-		$administrationId = trim((string)$this->request->getParam('administration_id', ''));
-
 		if ($vatId === '' || strlen($vatId) > 32 || preg_match('/^[A-Za-z0-9 .\\-]{1,32}$/', $vatId) !== 1) {
 			return new JSONResponse(['error' => 'vat_id must be a valid VAT identifier'], Http::STATUS_BAD_REQUEST);
-		}
-
-		$error = $this->requireMember(administrationId: $administrationId);
-		if ($error !== null) {
-			return $error;
 		}
 
 		return $this->run(
@@ -389,20 +419,14 @@ class IcpController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function correction(): JSONResponse {
-		$authError = $this->requireUser();
-		if ($authError !== null) {
-			return $authError;
+		$administrationId = $this->memberScope();
+		if ($administrationId instanceof JSONResponse) {
+			return $administrationId;
 		}
 
-		$administrationId = trim((string)$this->request->getParam('administration_id', ''));
 		$correctsPeriod = trim((string)$this->request->getParam('corrects_period', ''));
 		$reason = trim((string)$this->request->getParam('reason', ''));
 		$lines = $this->request->getParam('lines', []);
-
-		$error = $this->requireMember(administrationId: $administrationId);
-		if ($error !== null) {
-			return $error;
-		}
 
 		$error = $this->correctionInputRefusal(correctsPeriod: $correctsPeriod, lines: $lines);
 		if ($error !== null) {

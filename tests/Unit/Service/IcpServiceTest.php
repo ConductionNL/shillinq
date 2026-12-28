@@ -378,6 +378,22 @@ final class IcpServiceTest extends TestCase {
 	}//end testRevertToQuarterlyIsRefusedWhenNotOffered()
 
 	/**
+	 * After a monthly year below the threshold, going back to quarterly is offered and confirmed (REQ-ICP-002).
+	 *
+	 * @return void
+	 */
+	public function testRevertIsOfferedAfterAQuietMonthlyYearAndStoresQuarterly(): void {
+		$service = $this->buildService([$this->supply('adm-1', '2024-11-10', 'BE0123456789', 'L', 60000.0)], []);
+		$service->periodicityCheck(administrationId: 'adm-1', quarter: '2024-Q4');
+
+		self::assertTrue($service->periodicityStatus(administrationId: 'adm-1', date: '2026-01-05')['revertOffered']);
+		$quarterly = $service->revertToQuarterly(administrationId: 'adm-1', year: 2026);
+
+		self::assertSame('quarterly', $quarterly['switchTo']);
+		self::assertSame('2026-01-01', $quarterly['effectiveDate']);
+	}//end testRevertIsOfferedAfterAQuietMonthlyYearAndStoresQuarterly()
+
+	/**
 	 * Reconciliation matches against a VatReturn's rubriek 3b proxy (REQ-ICP-004).
 	 *
 	 * @return void

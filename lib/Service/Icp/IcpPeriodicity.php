@@ -64,16 +64,8 @@ class IcpPeriodicity {
 	 * @spec openspec/specs/bookkeeping-icp-opgaaf/spec.md#REQ-ICP-002
 	 */
 	public function breachPoint(array $quarterSupplies): ?array {
-		$goods = array_values(
-			array_filter(
-				$quarterSupplies,
-				static fn (array $supply): bool => in_array((string)($supply['supplyType'] ?? ''), ['L', 'T'], true)
-			)
-		);
-		usort($goods, static fn (array $one, array $other): int => strcmp((string)($one['supplyDate'] ?? ''), (string)($other['supplyDate'] ?? '')));
-
 		$cents = 0;
-		foreach ($goods as $supply) {
+		foreach ($this->goodsInDateOrder(supplies: $quarterSupplies) as $supply) {
 			$cents += $this->calculator->toCents(amount: ($supply['amountExclVat'] ?? 0));
 			if ($cents > IcpCalculator::PERIODICITY_THRESHOLD_CENTS) {
 				return ['date' => substr((string)($supply['supplyDate'] ?? ''), 0, 10), 'amount' => $this->calculator->fromCents(cents: $cents)];
@@ -82,6 +74,25 @@ class IcpPeriodicity {
 
 		return null;
 	}//end breachPoint()
+
+	/**
+	 * The goods supplies (L and T) among some supplies, oldest first.
+	 *
+	 * @param array<int,array<string,mixed>> $supplies The supplies.
+	 *
+	 * @return list<array<string,mixed>>
+	 */
+	private function goodsInDateOrder(array $supplies): array {
+		$goods = array_values(
+			array_filter(
+				$supplies,
+				static fn (array $supply): bool => in_array((string)($supply['supplyType'] ?? ''), ['L', 'T'], true)
+			)
+		);
+		usort($goods, static fn (array $one, array $other): int => strcmp((string)($one['supplyDate'] ?? ''), (string)($other['supplyDate'] ?? '')));
+
+		return $goods;
+	}//end goodsInDateOrder()
 
 	/**
 	 * The first day of the month after a date: when monthly filing starts after a breach.
@@ -106,12 +117,24 @@ class IcpPeriodicity {
 	 * @spec openspec/specs/bookkeeping-icp-opgaaf/spec.md#REQ-ICP-002
 	 */
 	public function activeSwitch(string $administrationId): ?array {
-		$switches = ObjectRows::all(
-			rows: $this->objectService
-				->setRegister($this->register)
-				->setSchema('PeriodicitySwitch')
-				->findAll(['filters' => ['administrationId' => $administrationId, 'status' => 'active']])
+		return $this->latest(
+			switches: ObjectRows::all(
+				rows: $this->objectService
+					->setRegister($this->register)
+					->setSchema('PeriodicitySwitch')
+					->findAll(['filters' => ['administrationId' => $administrationId, 'status' => 'active']])
+			)
 		);
+	}//end activeSwitch()
+
+	/**
+	 * The switch with the latest effective date, or null when there is none.
+	 *
+	 * @param array<int,mixed> $switches The switches.
+	 *
+	 * @return array<string,mixed>|null
+	 */
+	private function latest(array $switches): ?array {
 		$latest = null;
 		foreach ($switches as $switch) {
 			$switch = (array)$switch;
@@ -121,7 +144,7 @@ class IcpPeriodicity {
 		}
 
 		return $latest;
-	}//end activeSwitch()
+	}//end latest()
 
 	/**
 	 * The periodicity in force on a date: the active switch's target once it is effective, else quarterly.
@@ -143,17 +166,16 @@ class IcpPeriodicity {
 	}//end periodicityOn()
 
 	/**
-	 * Store a switch to monthly when a quarter breaches, unless monthly filing is already switched on.
+	 * Store a switch to monthly when a quarter's supplies breach, unless monthly filing is already switched on.
 	 *
 	 * @param string                         $administrationId The administration.
-	 * @param string                         $quarter          The quarter (YYYY-Qn).
-	 * @param array<int,array<string,mixed>> $quarterSupplies  Supplies in that quarter.
+	 * @param array<int,array<string,mixed>> $quarterSupplies  Supplies in one calendar quarter.
 	 *
 	 * @return array<string,mixed>|null The switch in force after the check, or null when filing stays quarterly.
 	 *
 	 * @spec openspec/specs/bookkeeping-icp-opgaaf/spec.md#REQ-ICP-002
 	 */
-	public function recordBreach(string $administrationId, string $quarter, array $quarterSupplies): ?array {
+	public function recordBreach(string $administrationId, array $quarterSupplies): ?array {
 		$active = $this->activeSwitch(administrationId: $administrationId);
 		if ($active !== null && ($active['switchTo'] ?? null) === 'monthly') {
 			return $active;
@@ -164,67 +186,60 @@ class IcpPeriodicity {
 			return null;
 		}
 
-		$switch = [
-			'administrationId' => $administrationId,
-			'switchFrom' => 'quarterly',
-			'switchTo' => 'monthly',
-			'triggerDate' => $breach['date'],
-			'triggerAmount' => $breach['amount'],
-			'triggerQuarter' => $quarter,
-			'effectiveDate' => $this->effectiveDate(triggerDate: $breach['date']),
-			'status' => 'active',
-		];
+		$switch = $this->monthlySwitch(administrationId: $administrationId, breach: $breach);
 		$this->save(switch: $switch, uuid: null);
 
 		return $switch;
 	}//end recordBreach()
 
 	/**
-	 * Whether a monthly filer may go back to quarterly from 1 January of a year.
+	 * The switch to monthly filing a breach makes, effective the first of the next month.
 	 *
-	 * True when monthly filing was in force before that year and none of the previous year's four
-	 * quarters breached the threshold.
+	 * @param string                             $administrationId The administration.
+	 * @param array{date: string, amount: float} $breach           The breach date and amount.
 	 *
-	 * @param string            $administrationId The administration.
-	 * @param int               $year             The year the revert would start.
-	 * @param array<int,bool>   $previousBreaches Whether each quarter of the previous year breached.
+	 * @return array<string,mixed>
+	 */
+	private function monthlySwitch(string $administrationId, array $breach): array {
+		return [
+			'administrationId' => $administrationId,
+			'switchFrom' => 'quarterly',
+			'switchTo' => 'monthly',
+			'triggerDate' => $breach['date'],
+			'triggerAmount' => $breach['amount'],
+			'triggerQuarter' => sprintf('%s-Q%d', substr($breach['date'], 0, 4), (intdiv(((int)substr($breach['date'], 5, 2) - 1), 3) + 1)),
+			'effectiveDate' => $this->effectiveDate(triggerDate: $breach['date']),
+			'status' => 'active',
+		];
+	}//end monthlySwitch()
+
+	/**
+	 * Whether a year's four quarters all stayed under the threshold.
+	 *
+	 * @param array<int,bool> $breaches Whether each quarter of the year breached.
 	 *
 	 * @return bool
 	 *
 	 * @spec openspec/specs/bookkeeping-icp-opgaaf/spec.md#REQ-ICP-002
 	 */
-	public function revertOffered(string $administrationId, int $year, array $previousBreaches): bool {
-		if (count($previousBreaches) !== 4 || in_array(true, $previousBreaches, true) === true) {
-			return false;
-		}
+	public function quietYear(array $breaches): bool {
+		return count($breaches) === 4 && in_array(true, $breaches, true) === false;
+	}//end quietYear()
 
-		return $this->periodicityOn(administrationId: $administrationId, date: sprintf('%d-12-31', ($year - 1))) === 'monthly';
-	}//end revertOffered()
 	/**
 	 * Go back to quarterly filing from 1 January of a year: the monthly switch is reversed and a quarterly one stored.
 	 *
 	 * @param string $administrationId The administration.
 	 * @param int    $year             The year quarterly filing starts again.
-	 * @param string $reversedAt       The moment of the confirmation (ISO 8601).
 	 *
 	 * @return array<string,mixed> The new switch back to quarterly.
 	 *
 	 * @spec openspec/specs/bookkeeping-icp-opgaaf/spec.md#REQ-ICP-002
 	 */
-	public function revertToQuarterly(string $administrationId, int $year, string $reversedAt): array {
+	public function revertToQuarterly(string $administrationId, int $year): array {
 		$monthly = $this->activeSwitch(administrationId: $administrationId);
 		if ($monthly !== null) {
-			$this->save(
-				switch: array_merge(
-					$monthly,
-					[
-						'status' => 'reversed',
-						'reversedAt' => $reversedAt,
-						'reversalReason' => sprintf('Four quarters of %d below EUR 50,000 in goods supplies.', ($year - 1)),
-					]
-				),
-				uuid: $this->idOf(switch: $monthly)
-			);
+			$this->reverse(monthly: $monthly, year: $year);
 		}
 
 		$quarterly = [
@@ -238,6 +253,26 @@ class IcpPeriodicity {
 
 		return $quarterly;
 	}//end revertToQuarterly()
+
+	/**
+	 * Mark a monthly switch reversed, with the moment and the reason.
+	 *
+	 * @param array<string,mixed> $monthly The monthly switch.
+	 * @param int                 $year    The year quarterly filing starts again.
+	 *
+	 * @return void
+	 */
+	private function reverse(array $monthly, int $year): void {
+		$reversed = array_merge(
+			$monthly,
+			[
+				'status' => 'reversed',
+				'reversedAt' => (new DateTimeImmutable())->format(DATE_ATOM),
+				'reversalReason' => sprintf('Four quarters of %d below EUR 50,000 in goods supplies.', ($year - 1)),
+			]
+		);
+		$this->save(switch: $reversed, uuid: $this->idOf(switch: $monthly));
+	}//end reverse()
 
 	/**
 	 * Save a switch, as a new object or over an existing one.

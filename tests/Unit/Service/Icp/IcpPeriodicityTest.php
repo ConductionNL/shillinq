@@ -148,7 +148,7 @@ class IcpPeriodicityTest extends TestCase {
 	 * @return void
 	 */
 	public function testABreachStoresAnActiveSwitchToMonthlyFromTheNextMonth(): void {
-		$switch = $this->periodicity()->recordBreach(administrationId: 'adm-1', quarter: '2026-Q1', quarterSupplies: $this->q1Breach());
+		$switch = $this->periodicity()->recordBreach(administrationId: 'adm-1', quarterSupplies: $this->q1Breach());
 
 		self::assertSame(
 			[
@@ -175,7 +175,7 @@ class IcpPeriodicityTest extends TestCase {
 		$periodicity = $this->periodicity();
 
 		self::assertNull($periodicity->breachPoint(quarterSupplies: [$this->supply('2026-01-02', 50000.0), $this->supply('2026-01-03', 80000.0, 'S')]));
-		self::assertNull($periodicity->recordBreach(administrationId: 'adm-1', quarter: '2026-Q1', quarterSupplies: [$this->supply('2026-01-02', 50000.0)]));
+		self::assertNull($periodicity->recordBreach(administrationId: 'adm-1', quarterSupplies: [$this->supply('2026-01-02', 50000.0)]));
 		self::assertSame([], $this->store->saved);
 	}//end testExactlyTheThresholdOrServicesOnlyIsNoBreach()
 
@@ -186,8 +186,8 @@ class IcpPeriodicityTest extends TestCase {
 	 */
 	public function testASecondCheckKeepsTheExistingSwitch(): void {
 		$periodicity = $this->periodicity();
-		$first = $periodicity->recordBreach(administrationId: 'adm-1', quarter: '2026-Q1', quarterSupplies: $this->q1Breach());
-		$again = $periodicity->recordBreach(administrationId: 'adm-1', quarter: '2026-Q2', quarterSupplies: [$this->supply('2026-04-02', 60000.0)]);
+		$first = $periodicity->recordBreach(administrationId: 'adm-1', quarterSupplies: $this->q1Breach());
+		$again = $periodicity->recordBreach(administrationId: 'adm-1', quarterSupplies: [$this->supply('2026-04-02', 60000.0)]);
 
 		self::assertSame($first, $again);
 		self::assertCount(1, $this->store->saved['PeriodicitySwitch']);
@@ -213,7 +213,7 @@ class IcpPeriodicityTest extends TestCase {
 	 */
 	public function testMonthlyIsInForceFromTheEffectiveDate(): void {
 		$periodicity = $this->periodicity();
-		$periodicity->recordBreach(administrationId: 'adm-1', quarter: '2026-Q1', quarterSupplies: $this->q1Breach());
+		$periodicity->recordBreach(administrationId: 'adm-1', quarterSupplies: $this->q1Breach());
 
 		self::assertSame('quarterly', $periodicity->periodicityOn(administrationId: 'adm-1', date: '2026-03-31'));
 		self::assertSame('monthly', $periodicity->periodicityOn(administrationId: 'adm-1', date: '2026-04-01'));
@@ -232,19 +232,17 @@ class IcpPeriodicityTest extends TestCase {
 	}//end testAReversedSwitchIsNotInForce()
 
 	/**
-	 * Scenario: Revert to quarterly is offered after four quarters below the threshold.
+	 * A year is quiet only when all four quarters stayed under the threshold.
 	 *
 	 * @return void
 	 */
-	public function testRevertIsOfferedOnlyAfterFourQuietQuartersOfAMonthlyYear(): void {
-		$monthly = ['administrationId' => 'adm-1', 'switchFrom' => 'quarterly', 'switchTo' => 'monthly', 'effectiveDate' => '2025-04-01', 'status' => 'active'];
-		$periodicity = $this->periodicity(switches: [$monthly]);
+	public function testAYearIsQuietOnlyWithFourQuartersUnderTheThreshold(): void {
+		$periodicity = $this->periodicity();
 
-		self::assertTrue($periodicity->revertOffered(administrationId: 'adm-1', year: 2026, previousBreaches: [false, false, false, false]));
-		self::assertFalse($periodicity->revertOffered(administrationId: 'adm-1', year: 2026, previousBreaches: [false, true, false, false]));
-		self::assertFalse($periodicity->revertOffered(administrationId: 'adm-1', year: 2026, previousBreaches: [false, false, false]));
-		self::assertFalse($this->periodicity()->revertOffered(administrationId: 'adm-1', year: 2026, previousBreaches: [false, false, false, false]));
-	}//end testRevertIsOfferedOnlyAfterFourQuietQuartersOfAMonthlyYear()
+		self::assertTrue($periodicity->quietYear(breaches: [false, false, false, false]));
+		self::assertFalse($periodicity->quietYear(breaches: [false, true, false, false]));
+		self::assertFalse($periodicity->quietYear(breaches: [false, false, false]));
+	}//end testAYearIsQuietOnlyWithFourQuartersUnderTheThreshold()
 	/**
 	 * Confirming the revert reverses the monthly switch and makes quarterly filing in force from 1 January.
 	 *
@@ -254,13 +252,13 @@ class IcpPeriodicityTest extends TestCase {
 		$monthly = ['id' => 'sw-1', 'administrationId' => 'adm-1', 'switchFrom' => 'quarterly', 'switchTo' => 'monthly', 'effectiveDate' => '2025-04-01', 'status' => 'active'];
 		$periodicity = $this->periodicity(switches: [$monthly]);
 
-		$quarterly = $periodicity->revertToQuarterly(administrationId: 'adm-1', year: 2026, reversedAt: '2026-01-02T09:00:00+00:00');
+		$quarterly = $periodicity->revertToQuarterly(administrationId: 'adm-1', year: 2026);
 
 		self::assertSame(['administrationId' => 'adm-1', 'switchFrom' => 'monthly', 'switchTo' => 'quarterly', 'effectiveDate' => '2026-01-01', 'status' => 'active'], $quarterly);
 		$reversed = $this->store->saved['PeriodicitySwitch'][0];
 		self::assertSame('sw-1', $reversed['id']);
 		self::assertSame('reversed', $reversed['status']);
-		self::assertSame('2026-01-02T09:00:00+00:00', $reversed['reversedAt']);
+		self::assertMatchesRegularExpression('/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}[+-]\\d{2}:\\d{2}$/', $reversed['reversedAt']);
 		self::assertSame('Four quarters of 2025 below EUR 50,000 in goods supplies.', $reversed['reversalReason']);
 		self::assertSame('quarterly', $periodicity->periodicityOn(administrationId: 'adm-1', date: '2026-01-01'));
 		self::assertSame($quarterly, $periodicity->activeSwitch(administrationId: 'adm-1'));
@@ -273,7 +271,7 @@ class IcpPeriodicityTest extends TestCase {
 	 */
 	public function testABreachAfterARevertSwitchesToMonthlyAgain(): void {
 		$quarterly = ['administrationId' => 'adm-1', 'switchFrom' => 'monthly', 'switchTo' => 'quarterly', 'effectiveDate' => '2026-01-01', 'status' => 'active'];
-		$switch = $this->periodicity(switches: [$quarterly])->recordBreach(administrationId: 'adm-1', quarter: '2026-Q1', quarterSupplies: $this->q1Breach());
+		$switch = $this->periodicity(switches: [$quarterly])->recordBreach(administrationId: 'adm-1', quarterSupplies: $this->q1Breach());
 
 		self::assertSame('monthly', $switch['switchTo']);
 		self::assertSame('2026-04-01', $switch['effectiveDate']);

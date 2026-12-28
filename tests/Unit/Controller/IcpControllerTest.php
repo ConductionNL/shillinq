@@ -342,7 +342,6 @@ final class IcpControllerTest extends TestCase {
 	 */
 	public function testRevertPeriodicityRevertsWhenOffered(): void {
 		$this->withParams(['administration_id' => 'adm-1', 'year' => '2026']);
-		$this->service->method('periodicityStatus')->with('adm-1', '2026-01-01')->willReturn(['date' => '2026-01-01', 'periodicity' => 'monthly', 'switch' => null, 'revertOffered' => true]);
 		$quarterly = ['switchFrom' => 'monthly', 'switchTo' => 'quarterly', 'effectiveDate' => '2026-01-01', 'status' => 'active'];
 		$this->service->expects($this->once())->method('revertToQuarterly')->with('adm-1', 2026)->willReturn($quarterly);
 
@@ -353,14 +352,14 @@ final class IcpControllerTest extends TestCase {
 	}//end testRevertPeriodicityRevertsWhenOffered()
 
 	/**
-	 * A revert that is not offered is refused with 409 and nothing is stored.
+	 * A revert the service refuses as not offered answers 409.
 	 *
 	 * @return void
 	 */
 	public function testRevertPeriodicityRefusesWhenNotOffered(): void {
 		$this->withParams(['administration_id' => 'adm-1', 'year' => '2026']);
-		$this->service->method('periodicityStatus')->willReturn(['date' => '2026-01-01', 'periodicity' => 'monthly', 'switch' => null, 'revertOffered' => false]);
-		$this->service->expects($this->never())->method('revertToQuarterly');
+		$this->service->expects($this->once())->method('revertToQuarterly')
+			->willThrowException(new \InvalidArgumentException('Going back to quarterly ICP filing is not offered for 2026.'));
 
 		self::assertSame(Http::STATUS_CONFLICT, $this->controller->revertPeriodicity()->getStatus());
 	}//end testRevertPeriodicityRefusesWhenNotOffered()
@@ -376,6 +375,21 @@ final class IcpControllerTest extends TestCase {
 
 		self::assertSame(Http::STATUS_BAD_REQUEST, $this->controller->revertPeriodicity()->getStatus());
 	}//end testRevertPeriodicityRefusesABadYear()
+
+	/**
+	 * Any other failure of the revert answers 500 without a trace.
+	 *
+	 * @return void
+	 */
+	public function testRevertPeriodicityFailureReturns500(): void {
+		$this->withParams(['administration_id' => 'adm-1', 'year' => '2026']);
+		$this->service->method('revertToQuarterly')->willThrowException(new \RuntimeException('store down'));
+
+		$response = $this->controller->revertPeriodicity();
+
+		self::assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $response->getStatus());
+		self::assertSame(['error' => 'Failed to revert ICP periodicity'], $response->getData());
+	}//end testRevertPeriodicityFailureReturns500()
 
 	/**
 	 * A service exception yields HTTP 500 with no stack trace leaked (ADR-005).

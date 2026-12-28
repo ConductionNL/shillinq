@@ -357,3 +357,16 @@ export function icpRevertQuestion(status, year) {
 		{ year, previous: year - 1 },
 	)
 }
+
+/**
+ * The id of the user's active administration, or '' when none is active.
+ *
+ * @return {Promise<string>} The administration id.
+ * @spec openspec/specs/bookkeeping-icp-opgaaf/spec.md#REQ-ICP-002
+ */
+export async function fetchActiveAdministrationId() {
+	const context = await axios.get(
+		generateUrl('/apps/shillinq/api/administrations/context'),
+	)
+	return String(context.data?.activeAdministrationId || '')
+}

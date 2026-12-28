@@ -35,7 +35,6 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Service;
 
-use DateTimeImmutable;
 use InvalidArgumentException;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\IcpServiceInterface;
@@ -127,7 +126,7 @@ class IcpService implements IcpServiceInterface {
 			'quarter' => $quarter,
 			'breached' => $decision['breached'],
 			'goodsCumulative' => $decision['goodsCumulative'],
-			'switch' => $this->periodicity()->recordBreach(administrationId: $administrationId, quarter: $quarter, quarterSupplies: $supplies),
+			'switch' => $this->periodicity()->recordBreach(administrationId: $administrationId, quarterSupplies: $supplies),
 		];
 
 	}//end periodicityCheck()
@@ -146,24 +145,34 @@ class IcpService implements IcpServiceInterface {
 	 * @spec openspec/specs/bookkeeping-icp-opgaaf/spec.md#REQ-ICP-002
 	 */
 	public function periodicityStatus(string $administrationId, string $date): array {
-		$year = (int)substr($date, 0, 4);
-		$quarter = intdiv(((int)substr($date, 5, 2) - 1), 3) + 1;
-		foreach (array_unique([max(1, ($quarter - 1)), $quarter]) as $checked) {
-			$period = sprintf('%d-Q%d', $year, $checked);
-			$this->periodicity()->recordBreach(
-				administrationId: $administrationId,
-				quarter: $period,
-				quarterSupplies: $this->suppliesForPeriod(administrationId: $administrationId, period: $period)
-			);
-		}
+		$this->recordRecentBreaches(administrationId: $administrationId, date: $date);
 
 		return [
 			'date' => $date,
 			'periodicity' => $this->periodicity()->periodicityOn(administrationId: $administrationId, date: $date),
 			'switch' => $this->periodicity()->activeSwitch(administrationId: $administrationId),
-			'revertOffered' => $this->revertOffered(administrationId: $administrationId, year: $year),
+			'revertOffered' => $this->revertOffered(administrationId: $administrationId, year: (int)substr($date, 0, 4)),
 		];
 	}//end periodicityStatus()
+
+	/**
+	 * Store a breach of a date's quarter or the quarter before it, so a screen that reads the status records it.
+	 *
+	 * @param string $administrationId The administration.
+	 * @param string $date             The date (Y-m-d).
+	 *
+	 * @return void
+	 */
+	private function recordRecentBreaches(string $administrationId, string $date): void {
+		$quarter = intdiv(((int)substr($date, 5, 2) - 1), 3) + 1;
+		foreach (array_unique([max(1, ($quarter - 1)), $quarter]) as $checked) {
+			$period = sprintf('%s-Q%d', substr($date, 0, 4), $checked);
+			$this->periodicity()->recordBreach(
+				administrationId: $administrationId,
+				quarterSupplies: $this->suppliesForPeriod(administrationId: $administrationId, period: $period)
+			);
+		}
+	}//end recordRecentBreaches()
 
 	/**
 	 * Go back to quarterly filing from 1 January of a year, once the bookkeeper confirms the offer (REQ-ICP-002).
@@ -182,11 +191,7 @@ class IcpService implements IcpServiceInterface {
 			throw new InvalidArgumentException(sprintf('Going back to quarterly ICP filing is not offered for %d.', $year));
 		}
 
-		return $this->periodicity()->revertToQuarterly(
-			administrationId: $administrationId,
-			year: $year,
-			reversedAt: (new DateTimeImmutable())->format(DATE_ATOM)
-		);
+		return $this->periodicity()->revertToQuarterly(administrationId: $administrationId, year: $year);
 	}//end revertToQuarterly()
 
 	/**
@@ -204,7 +209,8 @@ class IcpService implements IcpServiceInterface {
 			$breaches[] = $this->calculator->periodicityBreach(quarterSupplies: $supplies)['breached'];
 		}
 
-		return $this->periodicity()->revertOffered(administrationId: $administrationId, year: $year, previousBreaches: $breaches);
+		return $this->periodicity()->quietYear(breaches: $breaches)
+			&& $this->periodicity()->periodicityOn(administrationId: $administrationId, date: sprintf('%d-12-31', ($year - 1))) === 'monthly';
 	}//end revertOffered()
 
 	/**

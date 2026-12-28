@@ -158,11 +158,10 @@
 
 <script>
 import { CnDialog } from '@conduction/nextcloud-vue'
-import axios from '@nextcloud/axios'
 import { translatePlural as n, translate as t } from '@nextcloud/l10n'
-import { generateUrl } from '@nextcloud/router'
 import { NcButton, NcSelect, NcTextField } from '@nextcloud/vue'
 import {
+	fetchActiveAdministrationId,
 	fetchIcpPeriodicity,
 	icpErrorText,
 	icpPeriod,
@@ -296,27 +295,33 @@ export default {
 	 * @spec openspec/changes/archive/2026-11-24-tax-icp-and-reverse-charge/tasks.md#task-2.3
 	 */
 	async mounted() {
-		try {
-			const context = await axios.get(
-				generateUrl('/apps/shillinq/api/administrations/context'),
-			)
-			this.administrationId = String(
-				context.data?.activeAdministrationId || '',
-			)
-			if (this.administrationId === '') {
-				this.error = t('shillinq', 'Choose an administration first.')
-				return
-			}
-		} catch {
-			this.error = t('shillinq', 'The administration could not be loaded.')
-			return
+		if (await this.loadAdministration()) {
+			await this.loadPeriodicity()
 		}
-		await this.loadPeriodicity()
 	},
 
 	methods: {
 		t,
 		n,
+
+		/**
+		 * Load the active administration; say why when there is none.
+		 *
+		 * @return {Promise<boolean>} Whether an administration is active.
+		 * @spec openspec/changes/archive/2026-11-24-tax-icp-and-reverse-charge/tasks.md#task-2.3
+		 */
+		async loadAdministration() {
+			try {
+				this.administrationId = await fetchActiveAdministrationId()
+			} catch {
+				this.error = t('shillinq', 'The administration could not be loaded.')
+				return false
+			}
+			if (this.administrationId === '') {
+				this.error = t('shillinq', 'Choose an administration first.')
+			}
+			return this.administrationId !== ''
+		},
 
 		/**
 		 * Read the periodicity in force today; while it is monthly, only months can be picked.
