@@ -99,12 +99,7 @@ final class HoursCriterionAdjustments {
 	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md#requirement-req-urc-008-zwangerschap-fictie-16-weken
 	 */
 	public function zezFictionEntry(array $leave, float $priorYearHours): ?array {
-		$weeks = $this->leaveWeeks(start: $leave['start'], end: $leave['end']);
-		if ($leave['hasBenefit'] === false || $weeks === null) {
-			return null;
-		}
-
-		$hours = ($weeks * ($priorYearHours / self::WEEKS_PER_YEAR));
+		$hours = $this->zezHours(leave: $leave, priorYearHours: $priorYearHours);
 		if ($hours <= 0.0) {
 			return null;
 		}
@@ -116,6 +111,23 @@ final class HoursCriterionAdjustments {
 			'source'   => 'zez-fiction',
 		];
 	}//end zezFictionEntry()
+
+	/**
+	 * Hours of fiction: counted weeks times the prior year's average week; zero without a benefit or a readable range.
+	 *
+	 * @param array{start: string, end: string, hasBenefit: bool} $leave          Leave dates and benefit flag.
+	 * @param float                                               $priorYearHours Counted hours of the year before.
+	 *
+	 * @return float The hours.
+	 */
+	private function zezHours(array $leave, float $priorYearHours): float {
+		$weeks = $this->leaveWeeks(start: $leave['start'], end: $leave['end']);
+		if ($leave['hasBenefit'] === false || $weeks === null) {
+			return 0.0;
+		}
+
+		return ($weeks * ($priorYearHours / self::WEEKS_PER_YEAR));
+	}//end zezHours()
 
 	/**
 	 * Weeks of leave that count, capped at 16; null for an unreadable or reversed range.
