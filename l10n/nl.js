@@ -457,6 +457,10 @@ OC.L10N.register(
         "Invalid": "Ongeldig",
         "Swept": "Opgeschoond",
         "Fetch": "Ophalen",
+        "Decision": "Beslissing",
+        "The period key from the held periods above, for example 2027-01.": "De periodesleutel uit de vastgehouden perioden hierboven, bijvoorbeeld 2027-01.",
+        "The invoice for the held period is created.": "De factuur voor de vastgehouden periode is aangemaakt.",
+        "The held period is skipped.": "De vastgehouden periode is overgeslagen.",
         "Write": "Schrijven",
         "Current enum values ({count})": "Huidige opsommingswaarden ({count})",
         "Custom value": "Aangepaste waarde",
@@ -7580,6 +7584,7 @@ OC.L10N.register(
         "Ownership %": "Belang (%)",
         "Consolidation Method": "Consolidatiemethode",
         "Parent Organization": "Moederorganisatie",
+        "Parent Administration": "Moederadministratie",
         "Member Administrations": "Deelnemende administraties",
         "Report Number": "Rapportagenummer",
         "Eliminations Applied": "Toegepaste eliminaties",
@@ -13294,10 +13299,9 @@ OC.L10N.register(
         "Issue a held period": "Een vastgehouden periode factureren",
         "Skip a held period": "Een vastgehouden periode overslaan",
         "Held period": "Vastgehouden periode",
-        "Decision": "Beslissing",
-        "The period key from the held periods above, for example 2027-01.": "De periodesleutel uit de vastgehouden perioden hierboven, bijvoorbeeld 2027-01.",
-        "The invoice for the held period is created.": "De factuur voor de vastgehouden periode is aangemaakt.",
-        "The held period is skipped.": "De vastgehouden periode is overgeslagen."
+        "Monthly filing is required from {month} because goods supplies exceeded EUR 50,000 in {quarter}.": "Maandelijkse aangifte verplicht vanaf {month} wegens overschrijding EUR 50.000 leveringen goederen in {quarter}.",
+        "Periodicity may revert to quarterly for {year} based on {previous} thresholds. Confirm to proceed or keep monthly.": "Je mag voor {year} terug naar kwartaalaangifte, omdat de leveringen in {previous} onder de drempel bleven. Bevestig om terug te gaan, of blijf maandelijks aangeven.",
+        "Go back to quarterly": "Terug naar kwartaalaangifte"
     },
     "nplurals=2; plural=(n != 1);"
 )

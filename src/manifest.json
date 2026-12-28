@@ -3374,9 +3374,8 @@
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/bookkeeping/balance-sheet",
                 "indexRoute": "BalanceSheet",
                 "include": [
-                    "reportDate",
-                    "fiscalYearId",
-                    "administrationId",
+                    "balanceDate",
+                    "reportId",
                     "currency",
                     "status",
                     "totalAssets",
@@ -3385,40 +3384,36 @@
                     "isBalanced"
                 ],
                 "overrides": {
-                    "reportDate": {
+                    "balanceDate": {
                         "order": 1,
-                        "label": "Report Date"
+                        "label": "Balance Date"
                     },
-                    "fiscalYearId": {
+                    "reportId": {
                         "order": 2,
-                        "label": "Fiscal Year"
-                    },
-                    "administrationId": {
-                        "order": 3,
-                        "label": "Administration"
+                        "label": "Annual Report"
                     },
                     "currency": {
-                        "order": 4,
+                        "order": 3,
                         "label": "Currency"
                     },
                     "status": {
-                        "order": 5,
+                        "order": 4,
                         "label": "Status"
                     },
                     "totalAssets": {
-                        "order": 6,
+                        "order": 5,
                         "label": "Total Assets"
                     },
                     "totalLiabilities": {
-                        "order": 7,
+                        "order": 6,
                         "label": "Total Liabilities"
                     },
                     "totalEquity": {
-                        "order": 8,
+                        "order": 7,
                         "label": "Total Equity"
                     },
                     "isBalanced": {
-                        "order": 9,
+                        "order": 8,
                         "label": "Balanced"
                     }
                 }
@@ -5942,37 +5937,27 @@
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/reporting/xbrl-sbr",
                 "indexRoute": "ConsolidationGroups",
                 "include": [
-                    "name",
-                    "consolidationMethod",
-                    "status",
-                    "parentOrganizationId",
-                    "administrationIds",
-                    "eliminationRules"
+                    "groupName",
+                    "defaultConsolidationMethod",
+                    "state",
+                    "parentAdministrationId"
                 ],
                 "overrides": {
-                    "name": {
+                    "groupName": {
                         "order": 1,
                         "label": "Name"
                     },
-                    "consolidationMethod": {
+                    "defaultConsolidationMethod": {
                         "order": 2,
                         "label": "Consolidation Method"
                     },
-                    "status": {
+                    "state": {
                         "order": 3,
                         "label": "Status"
                     },
-                    "parentOrganizationId": {
+                    "parentAdministrationId": {
                         "order": 4,
-                        "label": "Parent Organization"
-                    },
-                    "administrationIds": {
-                        "order": 5,
-                        "label": "Member Administrations"
-                    },
-                    "eliminationRules": {
-                        "order": 6,
-                        "label": "Elimination Rules"
+                        "label": "Parent Administration"
                     }
                 },
                 "gridHeight": 4,
@@ -11777,18 +11762,13 @@
                 "schema": "BalanceSheet",
                 "columns": [
                     {
-                        "key": "reportDate",
-                        "label": "Report Date",
+                        "key": "balanceDate",
+                        "label": "Balance Date",
                         "sortable": true
                     },
                     {
-                        "key": "administrationId",
-                        "label": "Administration",
-                        "sortable": true
-                    },
-                    {
-                        "key": "fiscalYearId",
-                        "label": "Fiscal Year",
+                        "key": "reportId",
+                        "label": "Annual Report",
                         "sortable": true
                     },
                     {
@@ -11804,7 +11784,7 @@
                 ],
                 "defaultSort": [
                     {
-                        "field": "reportDate",
+                        "field": "balanceDate",
                         "order": "desc"
                     }
                 ],

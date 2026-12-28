@@ -43,7 +43,7 @@ use Psr\Log\LoggerInterface;
  *     #506): early-return refactor deferred pending full behavioral
  *     verification of each branch.
  */
-final class UrenAlertService {
+final class HoursAlertService {
 
 	/**
 	 * Quarter-end dates (MM-DD) at which an informative alert fires.
@@ -124,15 +124,63 @@ final class UrenAlertService {
 	 *
 	 * @spec openspec/changes/zzp-urencriterium-tracker/tasks.md#task-13
 	 */
-	public function bouwKwartaalAlert(array $year, string $date): array {
-		$this->meldGeenKwartaalEinde(date: $date);
+	public function buildQuarterAlert(array $year, string $date): array {
+		$this->logNonQuarterEnd(date: $date);
 		$alert = $this->seedAlert(year: $year, alert: ['type' => 'QUARTER_END', 'urgency' => 'INFO', 'triggerDate' => $date]);
 
 		$alert['actionPerspective'] = $this->handelingsperspectief(year: $year);
-		$this->logKwartaalAlert(alert: $alert, year: $year);
+		$this->logQuarterAlert(alert: $alert, year: $year);
 
 		return $alert;
-	}//end bouwKwartaalAlert()
+	}//end buildQuarterAlert()
+
+	/**
+	 * Build the alerts a quarter-end batch raises: the informative notice, plus a forecast-shortfall alert when the year-end forecast is under the norm.
+	 *
+	 * @param array<string, mixed> $year UrencriteriumYear record.
+	 * @param string $date Quarter-end Y-m-d.
+	 *
+	 * @return list<array<string, mixed>> One or two UrenAlert shapes, the quarter-end notice first.
+	 *
+	 * @spec openspec/changes/forecast-risk-drop-alert/tasks.md
+	 */
+	public function buildQuarterAlerts(array $year, string $date): array {
+		$alerts = [$this->buildQuarterAlert(year: $year, date: $date)];
+		if ($this->isForecastShortfall(year: $year) === true) {
+			$alerts[] = $this->buildForecastRiskAlert(year: $year, date: $date);
+		}
+
+		return $alerts;
+	}//end buildQuarterAlerts()
+
+	/**
+	 * Build the forecast-shortfall alert (FORECAST_RISK_DROP) at warning urgency.
+	 *
+	 * @param array<string, mixed> $year UrencriteriumYear record.
+	 * @param string $date Quarter-end Y-m-d.
+	 *
+	 * @return array<string, mixed> UrenAlert shape with its action perspective.
+	 *
+	 * @spec openspec/changes/forecast-risk-drop-alert/tasks.md
+	 */
+	public function buildForecastRiskAlert(array $year, string $date): array {
+		$alert = $this->seedAlert(year: $year, alert: ['type' => 'FORECAST_RISK_DROP', 'urgency' => 'WARNING', 'triggerDate' => $date]);
+		$alert['actionPerspective'] = $this->handelingsperspectief(year: $year);
+
+		return $alert;
+	}//end buildForecastRiskAlert()
+
+	/**
+	 * Whether the year-end forecast is under the hours norm.
+	 *
+	 * @param array<string, mixed> $year UrencriteriumYear record.
+	 *
+	 * @return bool
+	 */
+	private function isForecastShortfall(array $year): bool {
+		$norm = (int)($year['purposeNorm'] ?? 1225);
+		return (float)($year['forecastYearEnd'] ?? 0) < $norm;
+	}//end isForecastShortfall()
 
 	/**
 	 * Log a quarter-end alert call on a date that is not a quarter end.
@@ -141,15 +189,15 @@ final class UrenAlertService {
 	 *
 	 * @return void
 	 */
-	private function meldGeenKwartaalEinde(string $date): void {
+	private function logNonQuarterEnd(string $date): void {
 		if ($this->isKwartaalEinde(date: $date) === false) {
 			$this->logger->debug(
-				'UrenAlertService: bouwKwartaalAlert called on non-quarter-end date',
+				'HoursAlertService: buildQuarterAlert called on non-quarter-end date',
 				['date' => $date]
 			);
 		}
 
-	}//end meldGeenKwartaalEinde()
+	}//end logNonQuarterEnd()
 
 	/**
 	 * Log a built quarter-end alert.
@@ -159,9 +207,9 @@ final class UrenAlertService {
 	 *
 	 * @return void
 	 */
-	private function logKwartaalAlert(array $alert, array $year): void {
+	private function logQuarterAlert(array $alert, array $year): void {
 		$this->logger->info(
-			'UrenAlertService: quarter-end alert built',
+			'HoursAlertService: quarter-end alert built',
 			[
 				'enterpriseId' => $alert['enterpriseId'],
 				'date' => $alert['triggerDate'],
@@ -169,7 +217,7 @@ final class UrenAlertService {
 			]
 		);
 
-	}//end logKwartaalAlert()
+	}//end logQuarterAlert()
 
 	/**
 	 * Log an omslag alert call for a transition that does not escalate.
@@ -182,7 +230,7 @@ final class UrenAlertService {
 	private function meldNietEscalerend(string $oldStatus, string $newStatus): void {
 		if ($this->isOmslag(oldStatus: $oldStatus, newStatus: $newStatus) === false) {
 			$this->logger->debug(
-				'UrenAlertService: bouwOmslagAlert called for non-escalating transition',
+				'HoursAlertService: bouwOmslagAlert called for non-escalating transition',
 				['oldStatus' => $oldStatus, 'newStatus' => $newStatus]
 			);
 		}
@@ -192,13 +240,16 @@ final class UrenAlertService {
 	/**
 	 * Build an omslag alert (status drop).
 	 *
-	 * @param array<string, mixed> $year UrencriteriumYear record.
-	 * @param string $oldStatus Previous status.
-	 * @param string $newStatus New status.
+	 * When a registered sick period triggered the recalculation, pass the alert
+	 * through {@see withSickPeriod()} so its cause names that period.
+	 *
+	 * @param array<string, mixed> $year      UrencriteriumYear record.
+	 * @param string               $oldStatus Previous status.
+	 * @param string               $newStatus New status.
 	 *
 	 * @return array<string, mixed> UrenAlert shape.
 	 *
-	 * @spec openspec/changes/zzp-urencriterium-tracker/tasks.md#task-13
+	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md#scenario-omslagalert-bij-ziekte
 	 */
 	public function bouwOmslagAlert(array $year, string $oldStatus, string $newStatus): array {
 		$this->meldNietEscalerend(oldStatus: $oldStatus, newStatus: $newStatus);
@@ -213,6 +264,29 @@ final class UrenAlertService {
 
 		return $alert;
 	}//end bouwOmslagAlert()
+
+	/**
+	 * The switch alert with the sick period that caused it named in its cause.
+	 *
+	 * Without a complete period (a start and an end date) the alert is returned unchanged.
+	 *
+	 * @param array<string, mixed>                $alert      A switch alert from {@see bouwOmslagAlert()}.
+	 * @param array{start?: string, end?: string} $sickPeriod The sick period that triggered the recalculation, dates Y-m-d.
+	 *
+	 * @return array<string, mixed> The alert.
+	 *
+	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md#scenario-omslagalert-bij-ziekte
+	 */
+	public function withSickPeriod(array $alert, array $sickPeriod): array {
+		$start = trim((string)($sickPeriod['start'] ?? ''));
+		$end   = trim((string)($sickPeriod['end'] ?? ''));
+		if ($start === '' || $end === '') {
+			return $alert;
+		}
+
+		$alert['cause'] = ($alert['cause'] ?? '').sprintf(' door de ziekteperiode van %s tot en met %s', $start, $end);
+		return $alert;
+	}//end withSickPeriod()
 
 	/**
 	 * Generate handelingsperspectief acties from the year-state. Returns ≥3 acties.
