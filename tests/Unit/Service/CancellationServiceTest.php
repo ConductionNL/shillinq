@@ -406,4 +406,46 @@ final class CancellationServiceTest extends TestCase {
 		);
 
 	}//end testACancellationWithinTheNoticePeriodSnapshotsAFullPendingRefund()
+
+	/**
+	 * A paid refund becomes processed and carries the settle time; the input stays as it was.
+	 *
+	 * @return void
+	 */
+	public function testAPaidRefundBecomesProcessedWithItsTime(): void {
+		$service = new CancellationService($this->createMock(\Psr\Log\LoggerInterface::class));
+		$input   = ['refundStatus' => 'pending', 'refundAmount' => 500];
+
+		$result = $service->settleRefund($input, true, new \DateTimeImmutable('2026-12-28T10:00:00+02:00'));
+
+		self::assertSame('processed', $result['refundStatus']);
+		self::assertSame('2026-12-28T08:00:00Z', $result['refundedAt']);
+		self::assertSame('pending', $input['refundStatus']);
+	}//end testAPaidRefundBecomesProcessedWithItsTime()
+
+	/**
+	 * A refused refund becomes failed without a refundedAt.
+	 *
+	 * @return void
+	 */
+	public function testARefusedRefundBecomesFailed(): void {
+		$service = new CancellationService($this->createMock(\Psr\Log\LoggerInterface::class));
+
+		$result = $service->settleRefund(['refundStatus' => 'pending'], false);
+
+		self::assertSame('failed', $result['refundStatus']);
+		self::assertArrayNotHasKey('refundedAt', $result);
+	}//end testARefusedRefundBecomesFailed()
+
+	/**
+	 * Only a pending refund can be settled.
+	 *
+	 * @return void
+	 */
+	public function testASettledRefundCannotBeSettledAgain(): void {
+		$service = new CancellationService($this->createMock(\Psr\Log\LoggerInterface::class));
+
+		$this->expectException(\InvalidArgumentException::class);
+		$service->settleRefund(['refundStatus' => 'processed'], true);
+	}//end testASettledRefundCannotBeSettledAgain()
 }//end class

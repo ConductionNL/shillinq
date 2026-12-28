@@ -295,6 +295,38 @@ class CancellationService {
 	}//end initiateCancellation()
 
 	/**
+	 * Move a pending refund on: `processed` (with `refundedAt`) when the payment
+	 * adapter paid it, `failed` when it refused it. The input is not mutated.
+	 *
+	 * @param array<string, mixed> $appointment A cancelled appointment with `refundStatus = pending`.
+	 * @param bool $paid Whether the refund was paid (true) or refused (false).
+	 * @param DateTimeImmutable|null $settledAt When the adapter answered; defaults to now (UTC).
+	 *
+	 * @return array<string, mixed> The appointment with its refund status moved.
+	 *
+	 * @throws InvalidArgumentException When the refund is not pending.
+	 *
+	 * @spec openspec/specs/bookings-cancellation-rules/spec.md#requirement-cancellation-service-layer
+	 */
+	public function settleRefund(array $appointment, bool $paid, ?DateTimeImmutable $settledAt = null): array {
+		if (($appointment['refundStatus'] ?? null) !== self::REFUND_STATUS_PENDING) {
+			throw new InvalidArgumentException('Only a pending refund can be settled');
+		}
+
+		$settled = $appointment;
+		if ($paid === false) {
+			$settled['refundStatus'] = self::REFUND_STATUS_FAILED;
+			return $settled;
+		}
+
+		$at = ($settledAt ?? new DateTimeImmutable('now', new DateTimeZone('UTC')));
+		$settled['refundStatus'] = self::REFUND_STATUS_PROCESSED;
+		$settled['refundedAt']   = $at->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d\TH:i:s\Z');
+
+		return $settled;
+	}//end settleRefund()
+
+	/**
 	 * Select the matching late-fee bracket for a given days-until-start distance.
 	 *
 	 * Returns the bracket with the largest `daysBeforeStart` that is `<=` the
