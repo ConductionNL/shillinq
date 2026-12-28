@@ -41,6 +41,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Shillinq\Service\PublicSector\EuDeclarationBuilder
  * @uses   \OCA\Shillinq\Support\RegisterSlug
  * @uses   \OCA\Shillinq\Util\ObjectIdentifier
+ * @uses   \OCA\Shillinq\Util\ObjectRows
  */
 final class EuDeclarationBuilderCoverageTailTest extends TestCase {
 

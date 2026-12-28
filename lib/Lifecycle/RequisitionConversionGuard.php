@@ -32,7 +32,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Lifecycle;
 
 use OCA\Shillinq\Kernel\Contracts\RequisitionConversionGuardInterface;
-use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Support\ReadsRegisterSlug;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -45,6 +45,8 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/purchase-requisition/spec.md
  */
 class RequisitionConversionGuard implements RequisitionConversionGuardInterface {
+
+	use ReadsRegisterSlug;
 	/**
 	 * Construct the guard with DI dependencies.
 	 *
@@ -90,15 +92,6 @@ class RequisitionConversionGuard implements RequisitionConversionGuardInterface 
 		}//end try
 
 	}//end canConvert()
-
-	/**
-	 * Return the configured register slug, falling back to 'shillinq'.
-	 *
-	 * @return string
-	 */
-	private function getRegisterSlug(): string {
-		return RegisterSlug::fromConfig(config: $this->appConfig);
-	}//end getRegisterSlug()
 
 	/**
 	 * Find a single record by exact-match filters in the configured register.

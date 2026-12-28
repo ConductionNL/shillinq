@@ -147,6 +147,8 @@ final class SubjectCostControllerTest extends TestCase {
 	 * An authenticated member gets the aggregate.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/subject-cost-aggregation/spec.md#scenario-the-endpoint-answers-for-a-subject-with-booked-hours
 	 */
 	public function testAMemberGetsTheAggregate(): void {
 		$this->context->method('currentUserId')->willReturn('alice');
@@ -182,6 +184,8 @@ final class SubjectCostControllerTest extends TestCase {
 	 * ledger's entire hour set.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/subject-cost-aggregation/spec.md#scenario-a-request-without-a-subject-is-refused
 	 */
 	public function testAMissingSubjectIsRefused(): void {
 		$this->context->method('currentUserId')->willReturn('alice');
@@ -232,6 +236,8 @@ final class SubjectCostControllerTest extends TestCase {
 	 * caller may not reach must be indistinguishable from one that is absent.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/subject-cost-aggregation/spec.md#scenario-an-administration-the-caller-cannot-reach-is-masked
 	 */
 	public function testAnUnreachableAdministrationIsMaskedNotWidened(): void {
 		$this->context->method('currentUserId')->willReturn('alice');

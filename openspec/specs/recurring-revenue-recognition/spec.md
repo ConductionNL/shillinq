@@ -93,6 +93,7 @@ RBAC consistent with the other shillinq bookkeeping registers.
 @e2e exclude covered by tests/Unit/Scenario/SchemaAcceptanceScenariosTest.php::testAnActiveOrderWithoutTermEndOrContractPasses (phpunit)
 
 #### Scenario: contractId is a reference, not a relation requiring a Contract object
+@e2e exclude schema validation with no screen to drive; covered by phpunit tests/Unit/Register/SalesOrderRecognitionSchemaTest.php::testContractIdIsAReferenceNotARelation (validated against the merged register; mutation checked).
 
 - **WHEN** a `SalesOrder` is saved with `contractId` = `"CONTRACT-2026-0001"` where no
   `Contract` object with that id exists in any register
@@ -128,6 +129,7 @@ non-null `recognitionDate`. A line with null `termStart`/`termEnd` SHALL be eval
 the parent order's term.
 
 #### Scenario: A recurring annual line inherits the order term
+@e2e exclude schema validation with no screen to drive; covered by phpunit tests/Unit/Register/SalesOrderRecognitionSchemaTest.php::testARecurringAnnualLineInheritsTheOrderTerm (validated against the merged register; mutation checked).
 
 - **WHEN** a `SalesOrderLine` is saved with `nature` = `RECURRING`, `frequentie` = `JAARLIJKS`,
   `recognitionMethod` = `OVER_TIME`, `amount` = 12000, and `termStart`/`termEnd` both null
@@ -135,6 +137,7 @@ the parent order's term.
   `[termStart, termEnd]`
 
 #### Scenario: A one-off point-in-time line requires a recognitionDate
+@e2e exclude schema validation with no screen to drive; covered by phpunit tests/Unit/Register/SalesOrderRecognitionSchemaTest.php::testAOneOffPointInTimeLineIsNotRecurring (validated against the merged register; mutation checked).
 
 - **WHEN** a `SalesOrderLine` is saved with `nature` = `ONE_OFF`, `recognitionMethod` =
   `POINT_IN_TIME`, `amount` = 5000, and `recognitionDate` set
@@ -399,12 +402,16 @@ so an authenticated user cannot read another administration's orders (ADR-005 Ru
   `arr` = 30000, `currency` = `EUR`, `lineCount` = 2, and the one-off 5000 MUST NOT be part of
   `recognized`
 
+@e2e exclude a read endpoint with no screen of its own; the response shape is asserted by tests/Unit/Controller/RecognitionControllerTest.php::testValidRequestReturns200WithProjection (phpunit), and the 7500 and 30000 the seed order yields by tests/Unit/Recognition/RevenueRecognitionServiceTest.php::testFullMonthRecurringSeedSample (phpunit); the two tests meet at the service, which the controller test mocks
+
 #### Scenario: Unauthenticated or malformed request is rejected before the data layer
 
 - **WHEN** the endpoint is called without an authenticated user, or with a missing/malformed
   `administrationId` or non-ISO `from`/`to`
 - **THEN** the response MUST be HTTP 401 (unauthenticated) or HTTP 400 (malformed) and MUST NOT read
   any `SalesOrder` data
+
+@e2e exclude covered by tests/Unit/Controller/RecognitionControllerTest.php::testUnauthenticatedReturns401, ::testMissingAdministrationReturns400, ::testMalformedAdministrationReturns400, ::testNonIsoDatesReturn400 and ::testFromAfterToReturns400 (phpunit), which assert the status and that the service is never called
 
 #### Scenario: A user cannot read another administration's recognition (no IDOR)
 @e2e exclude covered by tests/Unit/Controller/RecognitionControllerTest.php::testForeignAdministrationReturns404AndNeverReachesTheService (phpunit)

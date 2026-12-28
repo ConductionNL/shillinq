@@ -28,6 +28,8 @@ the one verified adapter.
 - AND it returns the Mollie `checkoutUrl` + `paymentId`
 - AND when the bound adapter is dormant it returns a deferred outcome with no checkout URL and the endpoint responds `503`/`deferred` rather than a fabricated URL
 
+@e2e exclude covered at the provider port by tests/Unit/Service/Payment/PortalPaymentSessionServiceTest.php::testHappyPathReturnsCheckoutUrl, ::testACitizenPaysARequestWithoutAnInvoice (method ideal, server amount and currency) and ::testDormantProviderYieldsDeferred (no checkout URL); the Mollie adapter's own createPayment call is the adapter's (phpunit)
+
 ### Requirement: A bearer-subject-scoped initiation endpoint returns a checkout URL for an owned invoice (REQ-SPPI-002)
 
 Shillinq MUST ship a `#[PublicPage]` + `#[NoCSRFRequired]` receiver at an
@@ -60,6 +62,8 @@ downstream/OpenRegister failure without leaking internals.
 - WHEN the receiver processes the `pay` action
 - THEN it mints (or reuses a pending) `PaymentRequest` for that invoice, drives the provider port with `method: 'ideal'`, persists the `paymentIntentId`, and relays `{ checkoutUrl }`
 - AND a downstream/PSP/OpenRegister failure is relayed as `502` with no raw exception text
+
+@e2e exclude covered by tests/Unit/Service/Payment/PortalPaymentSessionServiceTest.php::testHappyPathReturnsCheckoutUrl, ::testReusesExistingPendingPaymentRequest, ::testProviderFailureIsDownstreamError (phpunit)
 
 ### Requirement: Ownership is server-derived and a non-owned invoice is unreachable (REQ-SPPI-003)
 
@@ -142,6 +146,7 @@ plain, dependency-free class (no portaliq import, no `implements`, no
 constructor); it only adds pure-data action and rowAction declarations.
 
 #### Scenario: The customer manifest carries the pay action and rowAction
+@e2e exclude partly covered by tests/Unit/Portal/PortalContributionProviderTest.php::testCustomerManifestPayActionAndRowAction and ::testARequestWithoutAnInvoiceIsListedAndPayable (phpunit); the customer manifest now carries seven actions (pay, pay-request, cancel-subscription, withdraw, contactEdit, consentOn, consentOff), so "exactly pay and pay-request" no longer holds
 
 - GIVEN a constructed `PortalContributionProvider` and a subject with `audience: 'customer'`
 - WHEN `getContribution($subject)` is called
@@ -158,6 +163,7 @@ that collection's schema. The customer `salesInvoices` collection SHALL list
 SHALL NOT list `totalAmount`, `taxAmount`, `lines`, `state` or `ublXml`.
 
 #### Scenario: A customer sees the amount and status of an invoice
+@e2e exclude covered by tests/Unit/Portal/PortalContributionProviderTest.php::testEveryListedFieldIsADeclaredProperty (phpunit)
 
 - GIVEN the merged register and the customer manifest
 - WHEN every listed field of every collection is looked up on its schema
@@ -186,6 +192,8 @@ invoice and is `pending`; every other target SHALL get the same 403.
 - WHEN the subject activates pay on it
 - THEN a checkout opens for exactly 125 euro and the provider's intent id is saved on that request
 
+@e2e exclude covered by tests/Unit/Service/Payment/PortalPaymentSessionServiceTest.php::testACitizenPaysARequestWithoutAnInvoice (125 euro, intent id saved on the request) (phpunit)
+
 #### Scenario: Another citizen's request, an invoice-backed one and a paid one are refused
 
 - GIVEN a request for another customer, a request with an `invoiceReference`, and a captured request
@@ -195,6 +203,7 @@ invoice and is `pending`; every other target SHALL get the same 403.
 @e2e exclude covered by tests/Unit/Service/Payment/PortalPaymentSessionServiceTest.php::testOnlyTheSubjectsOwnPendingRequestWithoutAnInvoiceIsPayable (phpunit)
 
 #### Scenario: The request carries its customer from the moment it is raised
+@e2e exclude covered by tests/Unit/Service/PaymentRequestPortalScopeTest.php::testARequestWithoutAnInvoiceGetsItsCustomer and ::testOtherRequestsAreLeftAlone (phpunit)
 
 - GIVEN a leges request raised on a case with `debtor.customerMasterId`, and a contribution request with an invoice
 - WHEN each is stamped
@@ -240,11 +249,15 @@ the instance root.
 - WHEN they save `https://portaal.gemeente.example/betalen`
 - THEN the pay flow's return address is that value
 
+@e2e exclude covered by tests/Unit/Service/SettingsServiceTest.php::testThePortalReturnAddressIsStoredOnlyWhenHttps and tests/Unit/Service/Payment/PortalPaymentSessionServiceTest.php::testAConfiguredReturnUrlIsSentToThePsp (phpunit)
+
 #### Scenario: A non-https address is refused
 
 - GIVEN an administrator
 - WHEN they save `http://portaal.example` or `javascript:alert(1)`
 - THEN the answer is 400 and the stored value is unchanged
+
+@e2e exclude covered by tests/Unit/Service/SettingsServiceTest.php::testThePortalReturnAddressIsStoredOnlyWhenHttps (refused, nothing written) (phpunit); the 400 status is the settings controller's mapping of that refusal
 
 ### Requirement: REQ-SPPI-011: The invoice target SHALL be read by its uuid, then by its slug
 
@@ -256,6 +269,7 @@ same forbidden result. A read failure other than a miss SHALL be a downstream
 error.
 
 #### Scenario: A customer pays an invoice addressed by its uuid
+@e2e exclude covered by tests/Unit/Service/Payment/PortalPaymentSessionServiceTest.php::testHappyPathReturnsCheckoutUrl (phpunit), whose object service matches nothing on an id filter, as OpenRegister does
 
 - GIVEN an issued invoice owned by the customer, addressed by its uuid
 - AND an object service that, like OpenRegister, matches nothing on an `id` filter

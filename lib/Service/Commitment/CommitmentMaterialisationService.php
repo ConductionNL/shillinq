@@ -66,7 +66,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\BudgetBlockerInterface;
 use OCA\Shillinq\Kernel\Contracts\CommitmentMaterialisationInterface;
 use OCA\Shillinq\Kernel\Contracts\MandateEnforcerInterface;
-use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Support\ReadsRegisterSlug;
 use OCP\EventDispatcher\GenericEvent;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
@@ -83,6 +83,8 @@ use OCA\Shillinq\Support\Cents;
  * @spec openspec/specs/bookkeeping-verplichtingenadministratie/spec.md
  */
 class CommitmentMaterialisationService implements CommitmentMaterialisationInterface {
+
+	use ReadsRegisterSlug;
 	/**
 	 * CloudEvent name for the rechtmatigheid commitment-stage trigger (REQ-VPL-012).
 	 *
@@ -765,15 +767,6 @@ class CommitmentMaterialisationService implements CommitmentMaterialisationInter
 	private function findExistingBySourceReference(string $sourceReference): ?array {
 		return $this->findOne(schema: 'Commitment', filters: ['sourceReference' => $sourceReference]);
 	}//end findExistingByBronReferentie()
-
-	/**
-	 * Return the configured register slug, falling back to 'shillinq'.
-	 *
-	 * @return string
-	 */
-	private function getRegisterSlug(): string {
-		return RegisterSlug::fromConfig(config: $this->appConfig);
-	}//end getRegisterSlug()
 
 	/**
 	 * Find a single record by exact-match filters in the configured register.

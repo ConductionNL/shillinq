@@ -36,6 +36,8 @@ use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
+use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Util\ObjectRows;
 
 /**
  * The hand-off tax-digipoort-filing adds (task 3.1), named after its real
@@ -94,6 +96,8 @@ final class IntegriqSbrHandoffAdapter implements DigipoortSbrAdapterInterface {
 #[UsesClass(IcpStatementPreparer::class)]
 #[UsesClass(IcpCalculator::class)]
 #[UsesClass(DigipoortSubmissionResult::class)]
+#[UsesClass(RegisterSlug::class)]
+#[UsesClass(ObjectRows::class)]
 final class IcpStatementFilerTest extends TestCase {
 
 	use IcpObjectStore;

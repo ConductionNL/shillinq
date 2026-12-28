@@ -61,6 +61,7 @@ use ReflectionMethod;
 #[UsesClass(VatCodeTable::class)]
 #[UsesClass(VatLineStamper::class)]
 #[UsesClass(\OCA\Shillinq\Lifecycle\Action\MaterialiseGlTransactionAction::class)]
+#[UsesClass(\OCA\Shillinq\Service\Ledger\ChartRoleAccounts::class)]
 #[UsesClass(\OCA\Shillinq\Service\Ledger\Booking\BookingType::class)]
 #[UsesClass(\OCA\Shillinq\Service\Ledger\Booking\JournalBalance::class)]
 #[UsesClass(\OCA\Shillinq\Support\Cents::class)]

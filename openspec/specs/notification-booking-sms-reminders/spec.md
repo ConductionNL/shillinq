@@ -83,6 +83,7 @@ The system SHALL satisfy this requirement: Channel CRUD operations.
 - Message template: "Hallo {{customerName}}, herinnering: uw boeking op {{bookingDate}} om {{bookingTime}}. Ref: {{bookingRef}}"
 **THEN** the channel is saved with status `active` and shows in the
 channel list. Channel is immediately available for booking dispatch.
+@e2e exclude partly covered by tests/Unit/Service/BookingSmsReminderChannelFragmentTest.php::testANewChannelIsActiveByDefaultAndTakesTheOfferedProviders (phpunit): a channel is active by default, offers the three providers, names its connector, and the scenario's template fits the 160-character limit; the Create New Channel dialog and the channel list are not asserted
 
 ### Requirement: REQ-SMS-002: Channel provider selection via openconnector
 
@@ -95,12 +96,14 @@ The system SHALL satisfy this requirement: Channel provider selection via openco
 dropdown, and switches to "twilio",
 **THEN** the UI requests new Twilio credentials, old credentials
 discarded, and channel applies new provider on next send.
+@e2e exclude partly covered by tests/Unit/Service/BookingSmsReminderChannelFragmentTest.php::testANewChannelIsActiveByDefaultAndTakesTheOfferedProviders (phpunit), which asserts the provider enum offers messagebird and twilio, and ::testProviderCredentialsAreNotStoredInline, which asserts the channel stores a connector reference and never a credential; the prompt for new credentials and discarding the old ones happen in openconnector and are not asserted here
 
 ### Requirement: REQ-SMS-003: Message template validation and character limit
 
 The system SHALL satisfy this requirement: Message template validation and character limit.
 
 #### Scenario: Validate SMS message length
+@e2e exclude partly covered by tests/Unit/Service/Sms/SmsTemplateRendererTest.php::testTheLengthIsCountedWithSampleValuesSubstituted (phpunit), which counts the length after substituting the preview values, and tests/Unit/Service/BookingSmsReminderChannelFragmentTest.php::testMessageTemplateHas160CharLimit (phpunit), which caps the stored template at 160; the on-screen counter and warning are not asserted
 
 **GIVEN** an operator editing the message template,
 **WHEN** the operator enters a template: "Hallo {{customerName}}, uw boeking op {{bookingDate}} om {{bookingTime}} in {{bookingLocation}}. Meer info: {{bookingUrl}}",
@@ -126,6 +129,7 @@ format with error message.
 The system SHALL satisfy this requirement: Delivery scheduling with send time.
 
 #### Scenario: Configure reminder send time
+@e2e exclude partly covered by tests/Unit/Service/Sms/SmsReminderRunnerTest.php::testADayAheadChannelRemindsTheBookingTheDayBefore (phpunit): the run looks exactly sendMinutesBefore ahead and sends the booking then; the reminder goes out on the first run inside that window, so the 15-minute tolerance depends on how often the job runs, which is not asserted
 
 **GIVEN** a channel with `sendMinutesBefore: 1440` (24 hours),
 **WHEN** a booking is created with start time "2026-05-22 14:30",
@@ -145,6 +149,8 @@ The system SHALL satisfy this requirement: Channel lifecycle — active to inact
 are dispatched from this channel. Operator can re-enable by clicking
 "Activate Channel" (status back to `active`).
 
+@e2e exclude covered by tests/Unit/Service/BookingSmsReminderChannelFragmentTest.php::testAChannelCanBeDisabledReenabledAndArchived (phpunit), which asserts the inactive and active transitions; that an inactive channel dispatches nothing is asserted by tests/Unit/Service/Sms/SmsReminderDispatcherTest.php::testInactiveChannelIsSkipped (phpunit)
+
 ### Requirement: REQ-SMS-007: Channel lifecycle — to archived
 
 The system SHALL satisfy this requirement: Channel lifecycle — to archived.
@@ -158,12 +164,14 @@ from active channel list; previous SMS messages remain in history.
 Archived channels cannot be reactivated; operator must create new
 channel.
 
+@e2e exclude covered by tests/Unit/Service/BookingSmsReminderChannelFragmentTest.php::testAChannelCanBeDisabledReenabledAndArchived and ::testLifecycleIsActiveInactiveArchived (phpunit), which assert the archive transitions and none leaving archived; the channel list not showing it is not asserted
+
 ### Requirement: REQ-SMS-008: Retry logic for failed SMS sends
 
 The system SHALL satisfy this requirement: Retry logic for failed SMS sends.
 
 #### Scenario: Retry on SMS delivery failure
-@e2e exclude depends on an external system (tax authority, rate feed, gateway or portal) the browser rig cannot run
+@e2e exclude the retry is OpenRegister's notification engine against an SMS gateway, which the browser rig cannot run; covered in part by tests/Unit/Service/BookingSmsReminderChannelFragmentTest.php::testSchemaDeclaresRequiredProperties (phpunit), which asserts the channel declares `retryCount` and `retryIntervalSeconds`; that the engine retries after the interval and marks the SMS failed after the last try is not tested here
 
 **GIVEN** a channel with `retryCount: 3` and `retryIntervalSeconds: 300`,
 **WHEN** SMS dispatch fails (provider API error, network timeout),
@@ -205,6 +213,7 @@ chars). Final SMS is "Hallo Jan Jansen, uw boeking in Amsterdam Hoofdkantoor, K.
 The system SHALL satisfy this requirement: Sender ID customization per provider.
 
 #### Scenario: Set custom sender ID
+@e2e exclude partly covered by tests/Unit/Service/BookingSmsReminderChannelFragmentTest.php::testMessageTemplateHas160CharLimit (phpunit), which caps the sender ID at 11 characters; the example "Bookings2026" is 12 characters and would be refused, and the sender shown on the phone depends on the provider
 
 **GIVEN** an SMS channel with provider MessageBird,
 **WHEN** the operator sets `senderId: "Bookings2026"`,
@@ -224,11 +233,14 @@ booking with no customer phone number,
 **THEN** SMS is sent to fallback number. If both booking contact and
 fallback missing, SMS dispatch fails with error logged.
 
+@e2e exclude covered by tests/Unit/Service/Sms/SmsReminderDispatcherTest.php::testUsesFallbackNumber and ::testNoNumberAnywhereIsSkipped (phpunit); the second asserts the dispatch is skipped and nothing is sent, not that it fails with a logged error as the scenario says
+
 ### Requirement: REQ-SMS-013: Provider credential storage via openconnector
 
 The system SHALL satisfy this requirement: Provider credential storage via openconnector.
 
 #### Scenario: Securely store provider credentials
+@e2e exclude partly covered by tests/Unit/Service/BookingSmsReminderChannelFragmentTest.php::testProviderCredentialsAreNotStoredInline (phpunit), which asserts only a connector reference is stored and the block is flagged sensitive, and tests/Unit/Service/Sms/LogSmsProviderAdapterTest.php::testSendLogsMaskedAndReturnsPending (phpunit); the masked display in the admin UI is not asserted
 
 **GIVEN** an operator configuring MessageBird API key "live_XXXXX",
 **WHEN** the operator saves channel,
@@ -247,12 +259,14 @@ The system SHALL satisfy this requirement: Test send for channel validation.
 **THEN** the system renders template with mock variables
 (customerName: "Test Customer", bookingRef: "TEST001", etc.) and sends
 test SMS. Operator sees success or failure message.
+@e2e exclude not built: no action or endpoint sends a test SMS from a channel in configuration (found by searching lib/ and src/, 27 Dec 2026), so the scenario waits for a story that builds it
 
 ### Requirement: REQ-SMS-015: Channel manifest entry and admin navigation
 
 The system SHALL satisfy this requirement: Channel manifest entry and admin navigation.
 
 #### Scenario: Navigate to SMS Reminder Channels admin
+@e2e exclude partly covered by tests/Unit/Service/BookingSmsReminderChannelFragmentTest.php::testManifestExposesSmsChannelPagesAndMenu (phpunit), which asserts the index and detail pages and the menu entry; the menu sits in Shillinq, not in Nextcloud Booking settings as the scenario says
 
 **GIVEN** an operator logged in with booking admin permissions,
 **WHEN** the operator navigates to Nextcloud Booking settings,
@@ -270,6 +284,7 @@ The system SHALL satisfy this requirement: Audit trail for channel changes.
 **THEN** a change is recorded in audit trail (timestamp, operator,
 field changed, old value, new value). Audit trail visible in channel
 detail history.
+@e2e exclude not asserted: the channel schema declares no audit trail of its own, and the change history an edit leaves is OpenRegister's generic object audit trail, which a shillinq unit test cannot run
 
 ### Requirement: REQ-SMS-017: Multi-channel support (multiple SMS providers)
 
@@ -283,6 +298,7 @@ fallback provider,
 **THEN** both channels exist independently. Booking dispatch uses
 primary channel; if dispatch fails, future booking-lifecycle
 integration can try fallback channel.
+@e2e exclude partly covered by tests/Unit/Service/BookingSmsReminderChannelFragmentTest.php::testTwoChannelsWithDifferentProvidersAreIndependent (phpunit): the two seed channels differ in provider, connector and slug; that dispatch tries the second channel after the first fails is not built, as the scenario says (future booking-lifecycle integration)
 
 ### Requirement: REQ-SMS-018: Provider API error handling
 
@@ -296,6 +312,7 @@ unreachable,
 **THEN** OR's notification engine catches API error, retries per
 `retryCount` setting, and logs failure. Operator sees error status in
 dispatch history; channel remains active for future sends.
+@e2e exclude partly covered by tests/Unit/Service/Sms/SmsReminderDispatcherTest.php::testAnUnreachableProviderYieldsAFailedResultAndLeavesTheChannelActive (phpunit): an unreachable provider comes back as a failed result with its reason and the channel stays active; the retry per `retryCount` is not exercised (see the retry scenario) and the dispatch history screen is not asserted
 
 ### Requirement: REQ-SMS-019: SMS cost logging for billing integration
 
@@ -316,6 +333,7 @@ provider). Log available for future billing integration (T3).
 The system SHALL satisfy this requirement: Permissions and access control.
 
 #### Scenario: Restrict channel management to authorized operators
+@e2e exclude partly covered by tests/Unit/Service/BookingSmsReminderChannelFragmentTest.php::testDeclarativeCalculationsNotificationsAndRbac (phpunit), which asserts the channel administrator group holds create, read, update and delete; the five booking:sms-channel permission slugs the scenario lists are not declared, and the denied message is not asserted
 
 **GIVEN** an operator accessing SMS Reminder Channels admin,
 **WHEN** the operator attempts channel CRUD operations,
@@ -333,7 +351,7 @@ Unauthorized users see permission denied message.
 A scheduled job SHALL hand each due SMS reminder to the provider configured on the channel. With no provider configured the channel SHALL show that it is not connected instead of reporting a send.
 
 #### Scenario: A reminder SMS is handed to the provider
-@e2e exclude a background job, listener or scheduled run with no screen of its own
+@e2e exclude a background job with no screen of its own; covered by tests/Unit/Service/Sms/SmsReminderRunnerTest.php::testADueReminderIsHandedToTheProviderAndRecorded (phpunit): the job picks the confirmed appointment whose start falls in the channel's window, the provider receives the E.164 number, the rendered body and the sender id, and the appointment records the status, time and provider reference of the send; the dispatch details are in tests/Unit/Service/Sms/SmsReminderDispatcherTest.php::testHappyPathDispatches
 
 - **GIVEN** an SMS channel with a configured provider and an appointment whose reminder is due
 - **WHEN** the job runs

@@ -224,6 +224,8 @@ class PortalContributionProviderTest extends TestCase {
 	 * Non-matching subjects get null — fail-closed audience filtering.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-unknown-audience-still-fails-closed
 	 */
 	public function testGetContributionReturnsNullForNonMatchingSubjects(): void {
 		// `client` is served since portal-client-invoices; `resident` never is.
@@ -274,7 +276,7 @@ class PortalContributionProviderTest extends TestCase {
 			$this->assertSame(array_column($listable, 'id'), array_column($listPages, 'id'), $audience);
 			// A collection that is not listable only stands on the details page,
 			// or, for a client, is a row the site reads (its payment term).
-			$unlisted = ['customer' => ['myCustomerLine', 'myContact', 'myBilling', 'myConsents'], 'client' => ['myBilling', 'myStripCards']];
+			$unlisted = ['customer' => ['myCustomerLine', 'myContact', 'myBilling', 'myConsents'], 'client' => ['myBilling', 'myStripCards', 'subscriptions']];
 			$this->assertSame($unlisted[$audience] ?? [], array_values(array_diff(array_column($manifest['collections'], 'id'), array_column($listable, 'id'))), $audience);
 
 
@@ -502,6 +504,7 @@ class PortalContributionProviderTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-paymentrequest-is-reachable-only-through-the-invoices-customer-scope
 	 */
 	public function testCustomerManifestArInvoiceAndPaymentRequestWiring(): void {
 		$manifest = $this->provider->getContribution(self::CUSTOMER_SUBJECT);
@@ -549,6 +552,7 @@ class PortalContributionProviderTest extends TestCase {
 	 * endpoint-forward action, referenced as a `rowAction` on the open-invoice
 	 * rows of both AR-side collections.
 	 *
+	 * @spec openspec/specs/portal-payment-initiation/spec.md#scenario-the-customer-manifest-carries-the-pay-action-and-rowaction
 	 * @return void
 	 *
 	 * @spec openspec/specs/portal-payment-initiation/spec.md (REQ-SPPI-006)
@@ -607,6 +611,7 @@ class PortalContributionProviderTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-no-customer-collection-is-scoped-by-administration-or-a-client-id
 	 */
 	public function testCustomerInvoiceIdorBoundary(): void {
 		$manifest = $this->provider->getContribution(self::CUSTOMER_SUBJECT);
@@ -646,6 +651,8 @@ class PortalContributionProviderTest extends TestCase {
 	 * The supplier manifest carries exactly the two verified collections.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-supplier-subject-receives-the-supplier-manifest
 	 */
 	public function testSupplierManifestShape(): void {
 		$manifest = $this->provider->getContribution(self::SUPPLIER_SUBJECT);
@@ -735,6 +742,7 @@ class PortalContributionProviderTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-accountant-subject-receives-the-administration-scoped-manifest
 	 */
 	public function testAccountantManifestShape(): void {
 		$manifest = $this->provider->getContribution(self::ACCOUNTANT_SUBJECT);
@@ -776,6 +784,8 @@ class PortalContributionProviderTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-accountant-manifest-exposes-no-write-actions
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-accountant-subject-receives-the-administration-scoped-manifest
 	 */
 	public function testAccountantManifestIsReadOnlyAndAdministrationScoped(): void {
 		$manifest = $this->provider->getContribution(self::ACCOUNTANT_SUBJECT);
@@ -991,6 +1001,7 @@ class PortalContributionProviderTest extends TestCase {
 	 * ARInvoice declares, so a customer saw no amount, no lines and no status
 	 * (REQ-SPPI-007).
 	 *
+	 * @spec openspec/specs/portal-payment-initiation/spec.md#scenario-a-customer-sees-the-amount-and-status-of-an-invoice
 	 * @return void
 	 *
 	 * @spec openspec/changes/arinvoice-lines-and-portal-amounts/specs/portal-payment-initiation/spec.md (REQ-SPPI-007)
@@ -1042,6 +1053,30 @@ class PortalContributionProviderTest extends TestCase {
 
 		$this->assertContains('paidAt', $invoices['fields']);
 	}//end testAClientReadsWhenHerInvoiceWasPaid()
+
+	/**
+	 * A client reads what each invoice is for: the client manifest lists
+	 * `invoiceNote` and shows it as the Description column after the due
+	 * date, while the customer manifest keeps its five columns.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/client-invoice-description/specs/portal-contribution/spec.md
+	 */
+	public function testAClientReadsWhatHerInvoiceIsFor(): void {
+		$invoices = $this->collectionsById($this->provider->getContribution(['audience' => 'client']))['salesInvoices'];
+
+		$this->assertContains('invoiceNote', $invoices['fields']);
+		$this->assertSame(
+			['invoiceNumber', 'invoiceDate', 'dueDate', 'invoiceNote', 'grossAmount', 'lifecycleState'],
+			array_column($invoices['columns'], 'field')
+		);
+		// The label is translated into the reader's language.
+		$this->assertContains($invoices['columns'][3]['label'], ['Description', 'Omschrijving']);
+
+		$customer = $this->collectionsById($this->provider->getContribution(self::CUSTOMER_SUBJECT))['salesInvoices'];
+		$this->assertNotContains('invoiceNote', array_column($customer['columns'], 'field'));
+	}//end testAClientReadsWhatHerInvoiceIsFor()
 
 	/**
 	 * A manifest's collections keyed by id.
@@ -1134,6 +1169,7 @@ class PortalContributionProviderTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-portal-employer-invoices/specs/portal-contribution/spec.md (REQ-SPC-023)
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-nothing-else-of-the-customers-surface
 	 */
 	public function testTheEmployerManifestListsTheInvoicesAndThePayAction(): void {
 		$manifest = $this->provider->getContribution(subject: ['audience' => 'employer']);
@@ -1175,14 +1211,20 @@ class PortalContributionProviderTest extends TestCase {
 
 		self::assertIsArray(actual: $manifest);
 		self::assertSame(expected: 'Facturen', actual: $manifest['label']);
-		self::assertSame(expected: ['salesInvoices', 'paymentRequests', 'myBilling', 'myStripCards'], actual: array_column($manifest['collections'], 'id'));
+		self::assertSame(
+			expected: ['salesInvoices', 'paymentRequests', 'myBilling', 'myStripCards', 'subscriptions'],
+			actual: array_column($manifest['collections'], 'id')
+		);
 		$join = ['register' => 'shillinq', 'schema' => 'CustomerMaster', 'scopeField' => 'externalReference', 'targetField' => 'id', 'match' => 'scopeField'];
 		foreach (array_slice($manifest['collections'], 0, 2) as $collection) {
 			self::assertSame(expected: 'pipelinq.clientId', actual: $collection['scopeClaim']);
 			self::assertSame(expected: $join, actual: $collection['via']);
 		}
 
-		self::assertSame(expected: ['customerId', 'debtor.customerMasterId', 'externalReference', 'clientId'], actual: array_column($manifest['collections'], 'scopeField'));
+		self::assertSame(
+			expected: ['customerId', 'debtor.customerMasterId', 'externalReference', 'clientId', 'customerMasterId'],
+			actual: array_column($manifest['collections'], 'scopeField')
+		);
 		self::assertSame(expected: [], actual: $manifest['actions']);
 		self::assertSame(expected: ['salesInvoices', 'paymentRequests'], actual: array_column($manifest['pages'], 'id'));
 	}//end testTheClientManifestListsTheLinkedClientsInvoicesReadOnly()
@@ -1279,6 +1321,48 @@ class PortalContributionProviderTest extends TestCase {
 	}//end testTheClientManifestReadsItsOwnStripCards()
 
 	/**
+	 * A client reads its own subscriptions for the limits on its environment
+	 * page: the RecurringInvoiceProfile rows of the customer whose
+	 * externalReference is its pipelinq.clientId claim, with the contracted
+	 * seats and storage, read only and not listable. A customer keeps its own
+	 * listable subscriptions, scoped on its customerMasterId claim.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/client-subscription-limits/specs/portal-contribution/spec.md
+	 */
+	public function testTheClientManifestReadsItsOwnSubscriptionLimits(): void {
+		$manifest      = $this->provider->getContribution(subject: ['audience' => 'client']);
+		$subscriptions = array_values(array_filter($manifest['collections'], static fn (array $collection): bool => $collection['id'] === 'subscriptions'));
+
+		self::assertCount(expectedCount: 1, haystack: $subscriptions);
+		self::assertSame(expected: 'RecurringInvoiceProfile', actual: $subscriptions[0]['schema']);
+		self::assertSame(expected: 'customerMasterId', actual: $subscriptions[0]['scopeField']);
+		self::assertSame(expected: 'pipelinq.clientId', actual: $subscriptions[0]['scopeClaim']);
+		$join = [
+			'register'    => 'shillinq',
+			'schema'      => 'CustomerMaster',
+			'scopeField'  => 'externalReference',
+			'targetField' => 'id',
+			'match'       => 'scopeField',
+		];
+		self::assertSame(expected: $join, actual: $subscriptions[0]['via']);
+		self::assertFalse(condition: $subscriptions[0]['listable']);
+		self::assertContains(needle: 'contractedSeats', haystack: $subscriptions[0]['fields']);
+		self::assertContains(needle: 'contractedStorageBytes', haystack: $subscriptions[0]['fields']);
+		self::assertArrayNotHasKey(key: 'rowAction', array: $subscriptions[0]);
+		self::assertSame(expected: 'Mijn abonnementen', actual: $subscriptions[0]['label']);
+		self::assertNotContains(needle: 'cancel-subscription', haystack: array_column($manifest['actions'], 'id'));
+
+		// A customer's own subscriptions stay as they were: listable, on its own claim.
+		$customerManifest = $this->provider->getContribution(subject: ['audience' => 'customer']);
+		$customer         = array_column($customerManifest['collections'], null, 'id')['subscriptions'];
+		self::assertSame(expected: 'customerMasterId', actual: $customer['scopeClaim']);
+		self::assertArrayNotHasKey(key: 'via', array: $customer);
+		self::assertTrue(condition: $customer['listable']);
+	}//end testTheClientManifestReadsItsOwnSubscriptionLimits()
+
+	/**
 	 * A parent can answer the voluntary reminder with "I will not pay": the
 	 * parent manifest declares the decline action next to pay, forwarding only
 	 * the invoice id to an instance-local path; a customer never sees it
@@ -1287,6 +1371,7 @@ class PortalContributionProviderTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/voluntary-contribution-reminder/specs/school-contributions/spec.md (REQ-SCON-013)
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-a-parent-declines-a-voluntary-contribution
 	 */
 	public function testOnlyTheParentManifestCarriesTheDeclineAction(): void {
 		$parent = $this->provider->getContribution(['audience' => 'parent']);
@@ -1364,6 +1449,7 @@ class PortalContributionProviderTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/portal-pay-row-action-keys/specs/portal-payment-initiation/spec.md (REQ-SPPI-009)
+	 * @spec openspec/specs/portal-payment-initiation/spec.md#scenario-a-guardian-gets-a-pay-now-button-on-an-open-contribution-only
 	 */
 	public function testThePayActionNamesItsRowKeyAndItsPayableRows(): void {
 		$payable = (new \ReflectionClassConstant(\OCA\Shillinq\Service\Payment\PaymentRecords::class, 'PAYABLE_STATES'))->getValue();

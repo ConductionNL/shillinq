@@ -1,6 +1,6 @@
 {
 	"set": "conduction",
-	"$comment": "shillinq's part of the Conduction example set: the invoices and payments behind the commercial dashboard (board conduction/LpCommercial). One invoice per contract client per month, dated the first, from 23 months before the install month (or the contract's start) to the install month, so this year and last year can be compared. Amounts are the monthly value of the client's pipelinq salesContract in its conduction set, ex VAT, plus 21%. Every invoice before the install month is paid on day 14 with a Payment and carries paidAt; the install month's invoices are issued; Hoeksche Waard's invoice of two months back is overdue. The dates use the month anchors {{date:m-n+d}} and {{month:m-n}} (openregister REQ-EXS-027/028). The contract link is the string sourceContractReference (shillinq:contract:<number>), not the typed sourceContract, so the set installs without pipelinq. Install with `occ openregister:example-set:install conduction`. Every invoice carries its contract's lines (invoiceLines from the client's pipelinq salesContract lineItems), so a portal's invoice table can name what was billed. Gemeente Zuiddrecht also holds a strip card: one prepaid RetainerPool of 40 hours (SK-2026-B), bought three months before the install month and valid for a year, which the client portal reads through myStripCards; its customer carries the pipelinq client's id in externalReference, found by a lookup on the client's customer number.",
+	"$comment": "shillinq's part of the Conduction example set: the invoices and payments behind the commercial dashboard (board conduction/LpCommercial). One invoice per contract client per month, dated the first, from 23 months before the install month (or the contract's start) to the install month, so this year and last year can be compared. Amounts are the monthly value of the client's pipelinq salesContract in its conduction set, ex VAT, plus 21%. Every invoice before the install month is paid on day 14 with a Payment and carries paidAt; the install month's invoices are issued; Hoeksche Waard's invoice of two months back is overdue. The dates use the month anchors {{date:m-n+d}} and {{month:m-n}} (openregister REQ-EXS-027/028). The contract link is the string sourceContractReference (shillinq:contract:<number>), not the typed sourceContract, so the set installs without pipelinq. Install with `occ openregister:example-set:install conduction`. Every invoice carries its contract's lines (invoiceLines from the client's pipelinq salesContract lineItems), so a portal's invoice table can name what was billed. Gemeente Zuiddrecht also holds a strip card: one prepaid RetainerPool of 40 hours (SK-2026-B), bought three months before the install month and valid for a year, which the client portal reads through myStripCards; its customer carries the pipelinq client's id in externalReference, found by a lookup on the client's customer number. Zuiddrecht's subscription covers 250 seats and 1 TB, the limits the client portal's environment page reads through the client's subscriptions (board conduction/PtEnvironment).",
 	"objects": [
 		{
 			"key": "cd-customer-zuiddrecht",
@@ -4845,6 +4845,38 @@
 				"status": "active",
 				"contractedSeats": 420,
 				"contractedStorageBytes": 2000000000000
+			}
+		},
+		{
+			"key": "cd-subscription-zuiddrecht",
+			"register": "shillinq",
+			"schema": "RecurringInvoiceProfile",
+			"data": {
+				"name": "Hosting, beheer en support zeven apps",
+				"customerReference": "CON-2024-031",
+				"customerMasterId": "{{object:cd-customer-zuiddrecht.id}}",
+				"lines": [
+					{
+						"description": "Hosting, beheer en support van zeven apps op zuiddrecht.conduction.cloud, 250 gebruikers, 1 TB opslag, SLA Plus {month} {year}",
+						"quantity": 1,
+						"unitPrice": 4840,
+						"vatCode": 21
+					}
+				],
+				"frequency": "monthly",
+				"interval": 1,
+				"startDate": "{{date:m-23+0}}",
+				"invoiceDay": 1,
+				"nextRunDate": "{{date:m+1+0}}",
+				"issueMode": "draft-for-review",
+				"deliveryChannel": "email",
+				"paymentTermsDays": 30,
+				"contractReference": "shillinq:contract:CON-2024-031",
+				"currency": "EUR",
+				"administrationId": "ADM-001",
+				"status": "active",
+				"contractedSeats": 250,
+				"contractedStorageBytes": 1000000000000
 			}
 		},
 		{

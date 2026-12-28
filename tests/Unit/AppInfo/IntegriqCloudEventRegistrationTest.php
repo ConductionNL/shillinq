@@ -61,7 +61,7 @@ final class IntegriqCloudEventRegistrationTest extends TestCase {
 		self::assertStringContainsString('use OCA\OpenRegister\Event\ObjectCreatedEvent;', $this->source);
 		self::assertStringContainsString('use OCA\Shillinq\Listener\IntegriqCloudEventListener;', $this->source);
 		self::assertMatchesRegularExpression(
-			'/registerEventListener\(\s*event:\s*ObjectCreatedEvent::class,\s*listener:\s*IntegriqCloudEventListener::class\s*\)/',
+			'/(registerEventListener\(\s*event:\s*ObjectCreatedEvent::class,\s*listener:|\[\s*ObjectCreatedEvent::class,)\s*IntegriqCloudEventListener::class\s*(\)|\])/',
 			$this->source,
 			'IntegriqCloudEventListener must be registered on ObjectCreatedEvent, the only event integriq\'s CloudEvents raise.'
 		);
@@ -75,7 +75,7 @@ final class IntegriqCloudEventRegistrationTest extends TestCase {
 	 */
 	public function testThePeppolDeliveryStatusListenerIsRegisteredOnObjectCreatedEvent(): void {
 		self::assertMatchesRegularExpression(
-			'/registerEventListener\(\s*event:\s*ObjectCreatedEvent::class,\s*listener:\s*PeppolDeliveryStatusListener::class\s*\)/',
+			'/(registerEventListener\(\s*event:\s*ObjectCreatedEvent::class,\s*listener:|\[\s*ObjectCreatedEvent::class,)\s*PeppolDeliveryStatusListener::class\s*(\)|\])/',
 			$this->source
 		);
 		self::assertDoesNotMatchRegularExpression(

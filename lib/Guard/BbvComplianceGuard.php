@@ -34,7 +34,7 @@ use DateTimeImmutable;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Kernel\AppIdentity;
 use OCA\Shillinq\Support\DateComparison;
-use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Support\ReadsRegisterSlug;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 
@@ -50,6 +50,8 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/bookkeeping-bbv-compliance/spec.md
  */
 class BbvComplianceGuard {
+
+	use ReadsRegisterSlug;
 	/**
 	 * BBV-applicable administration types. Only these tenants are subject to the
 	 * BBV preconditions; all other administrations bypass them.
@@ -78,18 +80,6 @@ class BbvComplianceGuard {
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
-
-	/**
-	 * Return the configured register slug, falling back to 'shillinq' if unset.
-	 *
-	 * Mirrors AccountBalanceGuard / SettingsService::getRegisterSlug() so all
-	 * reads use the same register even when the admin reconfigures the slug.
-	 *
-	 * @return string
-	 */
-	private function getRegisterSlug(): string {
-		return RegisterSlug::fromConfig(config: $this->appConfig);
-	}//end getRegisterSlug()
 
 	/**
 	 * Resolve whether the owning administration is a BBV-tenant.

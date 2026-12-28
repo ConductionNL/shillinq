@@ -31,6 +31,7 @@ already read off a `Verplichting` — so those guards run unmodified against a
 `unitPrice` and a computed `lineTotal` (ADR-022).
 
 #### Scenario: Requisition declares the shared budget field contract
+@e2e exclude schema declaration only, no screen to drive; covered by tests/Unit/Settings/PurchaseRequisitionFragmentTest.php::testRequisitionCarriesBudgetBlockerFieldContract (phpunit). The schema names the fields in English (`programme`, `financialYear`, `total_amount_excl_vat`, `kind`, `administrationId`), with `programme`, `financialYear` and `kind` required; the Dutch names in this scenario are the old spelling
 - **GIVEN** `lib/Settings/register.d/purchase-requisition.json`
 - **WHEN** the `Requisition` schema is inspected
 - **THEN** `programma`, `boekjaar`, `totaalbedrag_excl_btw`, `soort`, and `administrationId` are all declared properties, with `programma`/`boekjaar`/`soort` required
@@ -40,7 +41,7 @@ already read off a `Verplichting` — so those guards run unmodified against a
 - **WHEN** filtered to schema `Requisition`
 - **THEN** at least one seeded Requisition exists with `statusCode` `draft`, `submitted`, and `approved`, each with a matching `RequisitionLine` whose `lineTotal` sums to `totaalbedrag_excl_btw`
 
-@e2e exclude: schema/seed-data declaration only, verified by `PurchaseRequisitionFragmentTest`; no dedicated UI to drive for a static fixture check.
+@e2e exclude a static seed-data rule with no screen; covered by tests/Unit/Settings/PurchaseRequisitionFragmentTest.php::testSeedDataCoversLifecycleStates (phpunit), which asserts a seeded draft, submitted and approved Requisition, each with lines whose totals sum to the requisition total
 
 ### Requirement: REQ-REQ-002: Requisition approval MUST reuse BudgetBlocker synchronously and fail closed
 
@@ -123,6 +124,7 @@ When the flag is `true`, `createPurchaseOrder()` MUST refuse a blank
 or `converted`.
 
 #### Scenario: The policy is inert by default
+@e2e exclude covered by tests/Unit/Service/PurchaseOrderServiceEdgesTest.php::testRequisitionPolicyIsInertByDefault (phpunit): with the flag unset or `false` a purchase order with no requisition is created
 - **GIVEN** the `require_approved_requisition_for_po` flag is unset (default `false`)
 - **WHEN** `createPurchaseOrder()` runs with no `requisitionId`
 - **THEN** it succeeds exactly as before this change
@@ -132,7 +134,7 @@ or `converted`.
 - **WHEN** `createPurchaseOrder()` runs with a blank `requisitionId`, or one that resolves to a Requisition that is not `approved`/`converted`
 - **THEN** it throws before persisting the PurchaseOrder
 
-@e2e exclude: backend policy-gate logic; no dedicated UI toggle shipped in this change (app-config only).
+@e2e exclude a backend policy gate with no UI toggle (app-config only); covered by tests/Unit/Service/PurchaseOrderServiceEdgesTest.php::testRequisitionPolicyRefusesBlankRequisition and ::testRequisitionPolicyChecksTheRequisitionStatus (phpunit): a blank, unknown or draft requisition is refused before anything is saved, and a converted one passes
 
 ### Requirement: REQ-REQ-005: Every requisition endpoint MUST be IDOR-safe and server-authoritative
 
@@ -146,6 +148,8 @@ request body.
 - **WHEN** any Requisition endpoint is called with `administrationId=adm-1`
 - **THEN** the response is 404 with a generic "not found" message, not a distinct "forbidden" status
 
+@e2e exclude covered by tests/Unit/Controller/RequisitionControllerTest.php::testApproveForeignAdministrationReturns404, ::testRejectForeignAdministrationReturns404 (phpunit), which assert a 404 with a generic "Requisition not found" and no service call; the scenario says "any" endpoint, but a create for a foreign administration answers forbidden (testCreateForForeignAdministrationIsForbidden), so the scenario holds for approve and reject only
+
 
 ### Requirement: REQ-REQ-006: The convert-to-purchase-order UI action MUST NOT be exposed as a generic lifecycle-transition
 
@@ -157,9 +161,12 @@ OR's generic transition engine, because the generic engine can only flip
 `RequisitionConversionService` creates.
 
 #### Scenario: manifest.json wires convert as a custom action, not a lifecycle transition
+@e2e exclude covered by tests/Unit/AppInfo/RequisitionConvertActionTest.php::testConvertIsAnApiCallToTheDedicatedEndpoint (phpunit)
 - **GIVEN** `src/manifest.json`
 - **WHEN** the `RequisitionDetail` page's `actions` array is inspected
 - **THEN** the `convert-to-purchase-order` action has `type: "api-call"` with `url` pointing at the dedicated controller endpoint, not `type: "lifecycle-transition"`
+
+@e2e exclude manifest declaration with no screen of its own; covered by tests/Unit/Settings/RequisitionConvertActionManifestTest.php::testConvertIsAnApiCallToTheDedicatedEndpointNotALifecycleTransition (phpunit)
 
 
 ### Requirement: REQ-REQ-007: The Requisitions pages MUST be reachable and render as the manifest declares them

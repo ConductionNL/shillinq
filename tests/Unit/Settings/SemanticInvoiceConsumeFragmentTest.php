@@ -68,6 +68,9 @@ final class SemanticInvoiceConsumeFragmentTest extends TestCase {
 	 * One schema answers each kind, so the resolver meets no ambiguity.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/semantic-invoice-consume/spec.md#scenario-ns-invoice-resolves-to-arinvoice
+	 * @spec openspec/specs/semantic-invoice-consume/spec.md#scenario-ns-contract-resolves-to-contract
 	 */
 	public function testExactlyOneSchemaImplementsEachKind(): void {
 		self::assertSame(expected: ['ARInvoice'], actual: $this->implementers(kind: self::KIND . 'Invoice'));
@@ -79,6 +82,8 @@ final class SemanticInvoiceConsumeFragmentTest extends TestCase {
 	 * Handoff rules target kinds and name no concrete schema slug or app id.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/semantic-invoice-consume/spec.md#scenario-handoff-keys-survive-slug-changes
 	 */
 	public function testHandoffRulesAreKeyedToKinds(): void {
 		$schemas = $this->fragment()['components']['schemas'];
@@ -106,6 +111,8 @@ final class SemanticInvoiceConsumeFragmentTest extends TestCase {
 	 * A rule never maps a lifecycle state, so what it creates starts in the schema's initial state.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/semantic-invoice-consume/spec.md#scenario-handed-off-ar-invoice-arrives-as-draft
 	 */
 	public function testHandoffMappingsNeverSetALifecycleState(): void {
 		$schemas = $this->fragment()['components']['schemas'];
@@ -121,6 +128,8 @@ final class SemanticInvoiceConsumeFragmentTest extends TestCase {
 	 * Provenance pointers exist on the targets, are bound to the kind's source field, and are optional.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/semantic-invoice-consume/spec.md#scenario-operator-created-objects-are-unaffected
 	 */
 	public function testProvenancePointersAreBoundAndOptional(): void {
 		$schemas = $this->fragment()['components']['schemas'];
@@ -152,5 +161,43 @@ final class SemanticInvoiceConsumeFragmentTest extends TestCase {
 		$expected = 'shillinq:contract:' . $byType['Contract']['contractNumber'];
 
 		self::assertSame(expected: $expected, actual: $byType['ARInvoice']['sourceContractReference']);
+	}
+
+	/**
+	 * A handed-off Contract or invoice notifies the finance group, and only when its provenance pointer is set.
+	 *
+	 * @return void
+	 */
+	public function testHandoffNotificationsGoToTheFinanceGroupOnlyWithProvenance(): void {
+		$schemas = $this->fragment()['components']['schemas'];
+		$cases   = [
+			['Contract', 'sourceQuoteReference', 'contractNumber'],
+			['ARInvoice', 'sourceContractReference', 'invoiceNumber'],
+		];
+		foreach ($cases as [$schema, $provenance, $number]) {
+			$rule = $schemas[$schema]['x-openregister-notifications']['handoffReceived'];
+
+			self::assertTrue(condition: $rule['enabled'], message: $schema);
+			self::assertSame(expected: 'created', actual: $rule['trigger']['type'], message: $schema);
+			// The rule fires only when the provenance pointer holds a value, so an operator-created object stays silent.
+			$filter = ['field' => $provenance, 'operator' => 'notIn', 'values' => ['']];
+			self::assertSame(expected: $filter, actual: $rule['trigger']['filter'], message: $schema);
+
+			$groups = [];
+			foreach ($rule['recipients'] as $recipient) {
+				if ($recipient['kind'] === 'groups') {
+					$groups = array_merge($groups, $recipient['groups']);
+				}
+			}
+
+			self::assertContains(needle: 'shillinq-finance', haystack: $groups, message: $schema);
+
+			// Metadata only: the subject names the number, in both languages, and carries no amount.
+			foreach (['nl', 'en'] as $language) {
+				$subject = $rule['subject'][$language];
+				self::assertStringContainsString(needle: '{{'.$number.'}}', haystack: $subject, message: $schema.' '.$language);
+				self::assertStringNotContainsStringIgnoringCase(needle: 'amount', haystack: $subject, message: $schema.' '.$language);
+			}
+		}
 	}
 }

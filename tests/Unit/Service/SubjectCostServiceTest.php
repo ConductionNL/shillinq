@@ -284,6 +284,8 @@ class SubjectCostServiceTest extends TestCase {
 	 * and the composition must not paper over it.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/subject-cost-aggregation/spec.md#scenario-one-unpriced-person-withholds-the-whole-total
 	 */
 	public function testAnUnpricedPersonWithholdsTheTotal(): void {
 		$service = $this->service(

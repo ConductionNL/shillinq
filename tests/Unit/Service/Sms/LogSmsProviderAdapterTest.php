@@ -39,6 +39,7 @@ final class LogSmsProviderAdapterTest extends TestCase {
 	 * The adapter logs masked, body-free context and returns pending.
 	 *
 	 * @spec openspec/specs/notification-booking-sms-reminders/spec.md#log-sms-send-cost-for-future-billing
+	 * @spec openspec/specs/notification-booking-sms-reminders/spec.md#scenario-log-sms-send-cost-for-future-billing
 	 *
 	 * @return void
 	 */

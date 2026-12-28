@@ -39,8 +39,8 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Lifecycle;
 
-use OCA\Shillinq\Kernel\AppIdentity;
 use OCA\Shillinq\Kernel\Contracts\StatementParserInterface;
+use OCA\Shillinq\Support\RegisterSlug;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -120,10 +120,7 @@ class StatementParser implements StatementParserInterface {
 	public function allLinesResolved(string $statementId): bool {
 		try {
 			$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
-			$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', 'shillinq');
-			if ($register === '') {
-				$register = 'shillinq';
-			}
+			$register = RegisterSlug::fromConfig(config: $this->appConfig);
 
 			$unmatched = $objectService
 				->setRegister($register)

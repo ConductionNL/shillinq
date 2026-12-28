@@ -25,6 +25,8 @@ use PHPUnit\Framework\TestCase;
  * Every unversioned API route is also served under `/api/v1/`, the old paths
  * keep working, and no alias takes a request meant for another route.
  *
+ * @spec openspec/specs/api-contract/spec.md
+ *
  * @covers \OCA\Shillinq\Middleware\Support\ApiPathAliases
  * @uses   \OCA\Shillinq\Middleware\Support\StandardProtocolPaths
  */

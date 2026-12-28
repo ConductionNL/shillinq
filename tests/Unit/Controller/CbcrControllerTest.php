@@ -48,6 +48,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\Shillinq\Support\RegisterSlug;
 
 /**
  * The controller over mocked services and an in-memory register.
@@ -56,6 +57,7 @@ use RuntimeException;
 #[UsesClass(ObjectIdentifier::class)]
 #[UsesClass(CbcrCheckRunner::class)]
 #[UsesClass(GroupEntityRecords::class)]
+#[UsesClass(RegisterSlug::class)]
 final class CbcrControllerTest extends TestCase {
 	/**
 	 * The scope service.

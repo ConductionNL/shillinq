@@ -580,6 +580,8 @@ final class PaymentReconciliationServiceTest extends TestCase {
 	 * (REQ-SOPR-002).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/object-payment-requests/spec.md#scenario-a-captured-dwangsom-lands-on-the-mapped-revenue-account
 	 */
 	public function testCapturedObjectRequestBooksOnTheMappedRevenueAccount(): void {
 		$saved = [];
@@ -632,6 +634,8 @@ final class PaymentReconciliationServiceTest extends TestCase {
 	 * account is worse than a receipt that waits (REQ-SOPR-002).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/object-payment-requests/spec.md#scenario-an-unmapped-type-does-not-book
 	 */
 	public function testUnmappedRequestTypeDoesNotBook(): void {
 		$saved = [];
@@ -725,6 +729,7 @@ final class PaymentReconciliationServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-006)
+	 * @spec openspec/specs/school-contributions/spec.md#scenario-a-paid-contribution-closes-its-invoice-and-books-nothing-extra
 	 */
 	public function testAnInvoiceBackedObjectRequestSettlesItsInvoiceAndBooksNoReceipt(): void {
 		$saved = [];
@@ -827,6 +832,7 @@ final class PaymentReconciliationServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-009)
+	 * @spec openspec/specs/school-contributions/spec.md#scenario-a-captured-contribution-emits-the-edge-once
 	 */
 	public function testACaptureStampsTheSettledEdgeOnce(): void {
 		$saved = [];

@@ -119,7 +119,7 @@ The system SHALL satisfy this requirement: REQ-EMU-001 Kwartaal-EMU-saldo aangif
 Het systeem MOET per kwartaal automatisch een conceptaangifte EMU-saldo genereren binnen 5 werkdagen na het einde van het kwartaal, op basis van het BBV-grootboek over de betreffende periode.
 
 #### Scenario: Concept-aangifte Q2 verschijnt op 5 juli
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude partly covered by tests/Unit/BackgroundJob/EmuQuarterlyDraftJobTest.php::testDay5AfterQ1EndYieldsQ1 and ::testOctoberWindowMapsToQ3 (phpunit) — the draft job is due on day 5 after a quarter end for the quarter that just closed, and not outside the window. The test uses Q1 on 5 April, the scenario Q2 on 5 July. Not asserted: the created `EMUReport` and the classification of the ledger mutations
 
 - **GIVEN** een gemeente met een bijgewerkt grootboek tot en met 30 juni 2026
 - **WHEN** de scheduler op 5 juli 2026 om 06:00 draait
@@ -143,7 +143,7 @@ The system SHALL satisfy this requirement: REQ-EMU-002 Accrual-naar-kas conversi
 Het systeem MOET het BBV saldo van baten en lasten correct converteren naar EMU-kassaldo door de in artikel 3 Wet Hof en de CBS-instructie EMU-enquête voorgeschreven adjustments toe te passen. Elke adjustment MOET traceerbaar zijn naar de bron-grootboekmutatie of de toegepaste macroregel.
 
 #### Scenario: Afschrijving wordt geëlimineerd, investering wordt toegevoegd
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude partly covered by tests/Unit/Service/EmuReportingServiceTest.php::testNetAdjustmentEffect (phpunit) — EUR 5.2M balance-increasing and EUR 8.7M balance-decreasing net to EUR -3.5M, and a neutral adjustment is ignored. Not asserted: the adjustment type names `eliminatie-afschrijving` and `toevoeging-bruto-investering`, which ::testClassifyAfschrijvingLine and ::testClassifyInvesteringLine cover for the classifier
 
 - **GIVEN** een BBV-jaarrekening met EUR 5,2M afschrijvingslast en EUR 8,7M bruto investeringen MVA
 - **WHEN** het systeem het EMU-saldo berekent
@@ -166,7 +166,7 @@ The system SHALL satisfy this requirement: REQ-EMU-003 EMU-saldo per CBS-templat
 Het berekende EMU-saldo MOET worden gepresenteerd in het exacte format van de CBS-enquête EMU (kwartaalenquête overheidsfinanciën decentrale overheden), inclusief alle verplichte tussenregels.
 
 #### Scenario: Indeling volgt CBS-template kwartaal-EMU 2026
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude partly covered by tests/Unit/Service/EmuReportingServiceTest.php::testRenderCbsTussenregelsTenRows (phpunit) — the ten tussenregels are rendered in order from the BBV saldo to the EMU saldo, with the depreciation and investment amounts on their rows. Not asserted: the export file itself and the link of each line to its `EMUAdjustment` records
 
 - **GIVEN** een berekend EMU-saldo
 - **WHEN** de gebruiker de aangifte exporteert
@@ -180,7 +180,7 @@ The system SHALL satisfy this requirement: REQ-EMU-004 EMU-schuld berekenen volg
 Het systeem MOET de bruto EMU-schuld berekenen conform Eurostat ESA2010 classificatie: alle uitstaande schuld in de categorieën AF.2 (deposito's, alleen indien negatief schatkistbankieren), AF.3 (obligaties en overige effecten) en AF.4 (leningen) tegen nominale waarde, ultimo periode.
 
 #### Scenario: Schatkistbankieren rekening-courant negatief
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude partly covered by tests/Unit/Service/EmuReportingServiceTest.php::testComputeBrutoSchuld (phpunit) — a EUR 2.1M deposit position counts in the gross EMU debt. Not asserted: the `instrument="schatkistbankieren-rekeningcourant"` label on the `DebtPosition` list
 
 - **GIVEN** een gemeente met op 30 juni 2026 een negatief saldo schatkistbankieren van EUR 2,1M (rood staan)
 - **WHEN** EMU-schuld wordt berekend
@@ -188,7 +188,7 @@ Het systeem MOET de bruto EMU-schuld berekenen conform Eurostat ESA2010 classifi
 - **AND** verschijnt het op de `DebtPosition` lijst met `instrument="schatkistbankieren-rekeningcourant"`
 
 #### Scenario: Derivaten tellen niet mee
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude covered by tests/Unit/Service/EmuReportingServiceTest.php::testComputeBrutoSchuld (phpunit) — a EUR 800K derivative position is left out of the gross EMU debt and out of the per-category totals. Not asserted: the separate transparency report of the excluded swap
 
 - **GIVEN** een renteswap met negatieve marktwaarde EUR 800K
 - **WHEN** EMU-schuld wordt berekend
@@ -202,7 +202,7 @@ The system SHALL satisfy this requirement: REQ-EMU-005 Intercompany-eliminatie v
 Bij gemeenschappelijke regelingen (GR) en verbonden partijen die binnen de overheidssector S.1313 (lokale overheid) vallen, MOET het systeem onderlinge transacties en schuldposities elimineren om dubbeltelling in geconsolideerde EMU-rapportage te voorkomen.
 
 #### Scenario: Bijdrage aan Veiligheidsregio wordt geëlimineerd op koepelniveau
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude partly covered by tests/Unit/Service/EmuReportingServiceTest.php::testResolveConsolidatieEmuS1313 (phpunit) — an S.1313 counterparty such as Veiligheidsregio Brabant-Zuid resolves to `intern-S1313`, and ::testResolveConsolidatieEmuWetFidoExemptionWins covers the Wet fido exception. Not asserted: the two opposite `intercompany-eliminatie` postings that net to zero
 
 - **GIVEN** Gemeente Voorbeeldam betaalt EUR 3,4M bijdrage aan Veiligheidsregio Brabant-Zuid (een GR binnen sector S.1313)
 - **WHEN** de geconsolideerde EMU-rapportage van de regio wordt opgesteld
@@ -241,7 +241,7 @@ The system SHALL satisfy this requirement: REQ-EMU-007 Vergelijking met vastgest
 Het systeem MOET het berekende EMU-saldo per kwartaal automatisch vergelijken met de voor dat jaar/kwartaal vastgestelde meerjarenraming (begroting), en zowel absolute als procentuele afwijking weergeven.
 
 #### Scenario: Q2 EMU-saldo wijkt 27,8% af van begroot
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude partly covered by tests/Unit/Service/EmuReportingServiceTest.php::testComputeVariance (phpunit) — a realised EUR -2.3M against a budgeted EUR -1.8M gives `afwijking` -500000 and `afwijkingPercentage` -27.8. Not asserted: the explanation by the top-3 contributing adjustments, which ::testTopContributors covers for the helper
 
 - **GIVEN** een begroot kwartaalsaldo Q2 2026 van EUR −1,8M en een gerealiseerd saldo van EUR −2,3M
 - **WHEN** de vergelijking draait
@@ -255,7 +255,7 @@ The system SHALL satisfy this requirement: REQ-EMU-008 Afwijkingsalert bij overs
 Het systeem MOET een alert genereren wanneer het EMU-saldo over een lopend jaar de individuele referentiewaarde (de "EMU-norm" per decentrale overheid, jaarlijks vastgesteld door het Rijk) dreigt te overschrijden, of wanneer de gezamenlijke ruimte voor de sector dreigt te worden uitgenut.
 
 #### Scenario: Cumulatief EMU-tekort overschrijdt 80% van individuele norm
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude partly covered by tests/Unit/Service/EmuReportingServiceTest.php::testReferentiewaardeAlert (phpunit) — a cumulative EUR -7.1M against a EUR 8.5M norm (83.5%) raises the alert, 50% does not, and no norm raises none. Not asserted: the alert wording and the Q4 prognose
 
 - **GIVEN** een gemeente met individuele EMU-referentiewaarde EUR 8,5M tekort
 - **AND** een cumulatief tekort t/m Q3 van EUR 7,1M (= 83,5%)

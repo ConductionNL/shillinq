@@ -84,6 +84,60 @@ final class AccountsPayableConsolidationScenariosTest extends TestCase {
 	}//end testNoVendorFinancialProfileSourceRemains()
 
 	/**
+	 * Scenario: The payee keeps the financial fields and links its contact by reference.
+	 *
+	 * The vendor spec once named a VendorFinancialProfile keyed by `contactsUid`; the register
+	 * carries the behaviour on Payee, which links the contact through `contactRef`.
+	 *
+	 * @return void
+	 */
+	public function testPayeeKeepsTheFinancialFieldsAndLinksItsContactByReference(): void {
+		$schema     = RegisterSchema::schema(slug: 'Payee');
+		$properties = (array)($schema['properties'] ?? []);
+
+		foreach (['paymentTermDays', 'bankAccount', 'creditLimit', 'apBalance', 'paymentBlocked', 'dunningPolicyRef', 'contactRef'] as $field) {
+			self::assertArrayHasKey($field, $properties, $field);
+		}
+
+		self::assertArrayNotHasKey('contactsUid', $properties);
+		self::assertSame('string', $properties['contactRef']['type'] ?? null);
+		self::assertTrue((bool)($properties['contactRef']['nullable'] ?? false));
+		self::assertSame(['active', 'blocked', 'archived'], array_keys((array)($schema['x-openregister-lifecycle']['states'] ?? [])));
+	}//end testPayeeKeepsTheFinancialFieldsAndLinksItsContactByReference()
+
+	/**
+	 * Scenario: The Payees page is bound to the Payee schema.
+	 *
+	 * @return void
+	 */
+	public function testThePayeesPageIsBoundToThePayeeSchema(): void {
+		$fragment = json_decode((string)file_get_contents(dirname(__DIR__, 3) . '/src/manifest.d/bookkeeping-accounts-payable-core.json'), true);
+		self::assertIsArray($fragment);
+		$pages = array_values(array_filter((array)($fragment['pages'] ?? []), static fn (array $page): bool => ($page['id'] ?? '') === 'Payees'));
+
+		self::assertCount(1, $pages);
+		self::assertSame('Payee', $pages[0]['config']['schema'] ?? null);
+		self::assertSame('/bookkeeping/payees', $pages[0]['route'] ?? null);
+	}//end testThePayeesPageIsBoundToThePayeeSchema()
+
+	/**
+	 * Scenario: The product catalogue page reads pipelinq's products through an endpoint, not a register schema.
+	 *
+	 * @return void
+	 */
+	public function testTheProductCataloguePageReadsProductsThroughAnEndpoint(): void {
+		$fragment = json_decode((string)file_get_contents(dirname(__DIR__, 3) . '/src/manifest.d/inventory-product-catalog.json'), true);
+		self::assertIsArray($fragment);
+		$pages = array_values(array_filter((array)($fragment['pages'] ?? []), static fn (array $page): bool => ($page['id'] ?? '') === 'ProductCatalog'));
+
+		self::assertCount(1, $pages);
+		self::assertSame('/inventory/products', $pages[0]['route'] ?? null);
+		self::assertSame('endpoint', $pages[0]['config']['entitySource'] ?? null);
+		self::assertSame('/apps/shillinq/api/inventory/products', $pages[0]['config']['sourceConfig']['url'] ?? null);
+		self::assertArrayNotHasKey('schema', (array)$pages[0]['config']);
+	}//end testTheProductCataloguePageReadsProductsThroughAnEndpoint()
+
+	/**
 	 * Scenario: PaymentRun carries payment lines referencing payees and AP invoices.
 	 *
 	 * @return void

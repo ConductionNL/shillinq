@@ -117,6 +117,8 @@ final class ProjectBillableHoursTest extends TestCase {
 	 * October is worth EUR 1,510 over 12.5 rated hours, with 1 hour without a rate.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/rate-card-management/spec.md#scenario-a-project-manager-sees-what-october-is-worth
 	 */
 	public function testAProjectManagerSeesWhatOctoberIsWorth(): void {
 		$service = $this->service(['available' => true, 'reason' => '', 'hours' => self::HOURS]);
@@ -142,6 +144,8 @@ final class ProjectBillableHoursTest extends TestCase {
 	 * cancelled invoice bills nothing.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/rate-card-management/spec.md#scenario-billed-hours-show-their-invoice
 	 */
 	public function testBilledHoursShowTheirInvoice(): void {
 		$service = $this->service(
@@ -167,6 +171,8 @@ final class ProjectBillableHoursTest extends TestCase {
 	 * Without an hours source the answer says so instead of showing zero hours.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/rate-card-management/spec.md#scenario-without-an-hours-source-the-card-says-so
 	 */
 	public function testWithoutAnHoursSourceTheAnswerSaysSo(): void {
 		$service = $this->service(['available' => false, 'reason' => 'no-hours-source', 'hours' => []]);

@@ -305,6 +305,8 @@ final class PaymentRequestActionControllerTest extends TestCase {
 	 * out, so a second click is a deliberate resend and not a guess.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/object-payment-requests/spec.md#scenario-a-handler-sends-the-link-from-the-case
 	 */
 	public function testPermittedHandlerSendsTheLinkAndRecordsIt(): void {
 		$controller = $this->makeController(['PaymentRequest' => [$this->storedRequest()]], mayAdminister: true);
@@ -379,6 +381,7 @@ final class PaymentRequestActionControllerTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-009)
+	 * @spec openspec/specs/school-contributions/spec.md#scenario-cash-at-the-school-desk-settles-it-too
 	 */
 	public function testSettleStampsTheSettledEdge(): void {
 		$controller = $this->makeController(['PaymentRequest' => [$this->storedRequest()]], mayAdminister: true);

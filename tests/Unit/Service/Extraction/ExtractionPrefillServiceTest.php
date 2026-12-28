@@ -274,4 +274,31 @@ final class ExtractionPrefillServiceTest extends TestCase {
 		self::assertEqualsCanonicalizing(['invoiceNumber', 'glAccount'], $updated['humanCorrected']);
 
 	}//end testRecordCorrectionUnionsWithPriorCorrections()
+
+	/**
+	 * A fully confident extraction is still only a pending draft: nothing confirms it but a person.
+	 *
+	 * @return void
+	 */
+	public function testAFullyConfidentExtractionStillWaitsForConfirmation(): void {
+		$draft = $this->service->buildDraft(
+			extraction: [
+				'docType' => 'supplier-invoice',
+				'documentUri' => 'docudesk://attachments/x/invoice.pdf',
+				'fields' => ['invoiceNumber' => 'F-2026-99', 'totalIncl' => 121.0],
+				'fieldConfidence' => ['invoiceNumber' => 1.0, 'totalIncl' => 0.99],
+				'overallConfidence' => 0.99,
+			],
+			existingDraft: null,
+			administrationId: 'adm-1'
+		);
+
+		self::assertSame('pending-review', $draft['extractionStatus']);
+		self::assertSame('received', $draft['statusCode'], 'the draft is not advanced past receipt');
+		self::assertSame([], $draft['humanCorrected']);
+
+		$confirmed = $this->service->recordCorrection(existingDraft: $draft, incomingFields: []);
+		self::assertSame('confirmed', $confirmed['extractionStatus'], 'confirming is a separate human step');
+
+	}//end testAFullyConfidentExtractionStillWaitsForConfirmation()
 }//end class

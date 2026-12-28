@@ -28,6 +28,8 @@ remain visible behind the modal so the bookkeeper never loses their place.
 - **Then** the wizard emits `close`, the modal disappears
 - **And** the Financial overview is shown unchanged
 
+@e2e exclude covered by tests/vitest/BankStatementWizardModal.spec.js::BankStatementWizard leaving closing after an import still refreshes the widgets; before one it only closes (vitest: closing before an import emits `close` and refreshes nothing, so the dashboard behind the modal is untouched).
+
 ### Requirement: REQ-BSW-002 — Step 1: file format selection
 
 The wizard SHALL open with a format picker offering **CAMT.053 XML**, **MT940**
@@ -84,6 +86,7 @@ input MUST yield HTTP 422; malformed input MUST yield 400. The summary screen
 displays `transactionCount` and the matched / unmatched breakdown.
 
 #### Scenario: A valid CAMT.053 upload creates a statement and lines
+@e2e exclude an API endpoint with no screen of its own; covered by phpunit tests/Unit/Controller/BankStatementImportControllerTest.php::testValidImportCreatesStatementAndLines (one statement and N lines scoped to the server-resolved administration, with transactionCount N, matchedCount 0 and unmatchedCount N).
 
 - **Given** a well-formed CAMT.053 file with N entries
 - **When** the file is POSTed to `/api/v1/bank-statements/import`
@@ -132,8 +135,7 @@ payables and receivables widgets so they reload.
 - **Then** the payables and receivables widgets are refreshed via
   `cn:widget:refresh`
 
-@e2e exclude Net-new wizard UI in this change; the summary + navigation flow is
-covered by the vitest spec until the deep-e2e slice lands.
+@e2e exclude covered by tests/vitest/BankStatementWizardModal.spec.js::BankStatementWizard leaving review sets the breadcrumb, refreshes both widgets, closes and opens reconciliation and closing after an import still refreshes the widgets; before one it only closes (vitest: both `cn:widget:refresh` events, for the debtors and the creditors widget, are emitted after an import).
 
 ### Requirement: REQ-BSW-006 — IBAN → account memory
 
@@ -149,10 +151,14 @@ helpers MUST never throw when `localStorage` is unavailable.
 - **Then** `localStorage['shillinq:bank-iban-map']` contains
   `{ "NL91ABNA0417164300": "10100" }` with a saved timestamp
 
+@e2e exclude browser storage rule; covered by tests/vitest/bankStatementWizard.spec.js::round-trips a mapping (step 2 skip on repeat imports) and tests/vitest/BankStatementWizardModal.spec.js::imports, remembers the IBAN mapping and reports the result (vitest)
+
 #### Scenario: Mappings older than one year are ignored
 
 - **Given** a stored IBAN mapping whose timestamp is older than one year
 - **When** the wizard reads the map for that IBAN
 - **Then** the stale entry is treated as absent and the operator is asked to map
   again
+
+@e2e exclude browser storage rule; covered by tests/vitest/bankStatementWizard.spec.js::expires mappings older than one year (vitest)
 

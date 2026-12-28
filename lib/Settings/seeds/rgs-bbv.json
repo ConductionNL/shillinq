@@ -261,7 +261,8 @@
       "parentAccountNumber": "1000",
       "administrationId": "template",
       "lifecycleState": "active",
-      "description": "Betaalrekening bij de Bank Nederlandse Gemeenten of NWB Bank."
+      "description": "Betaalrekening bij de Bank Nederlandse Gemeenten of NWB Bank.",
+      "postingRole": "bank"
     },
     {
       "accountNumber": "1030",
@@ -280,7 +281,8 @@
       "currency": "EUR",
       "administrationId": "template",
       "lifecycleState": "active",
-      "description": "Groepsrekening kortlopende vorderingen."
+      "description": "Groepsrekening kortlopende vorderingen.",
+      "postingRole": "receivables"
     },
     {
       "accountNumber": "1110",
@@ -632,7 +634,8 @@
       "currency": "EUR",
       "administrationId": "template",
       "lifecycleState": "active",
-      "description": "Groepsrekening kortlopende crediteuren."
+      "description": "Groepsrekening kortlopende crediteuren.",
+      "postingRole": "payables"
     },
     {
       "accountNumber": "5110",

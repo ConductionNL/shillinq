@@ -199,6 +199,8 @@ final class BudgetChartSeriesServiceTest extends TestCase {
 	 * — 10 total, and this total does NOT grow when the fixture carries
 	 * many more accounts (REQ-BCH-008 scenario 2).
 	 *
+	 * @spec openspec/specs/budget-charts/spec.md#scenario-the-chart-series-endpoints-query-count-is-bounded-independent-of-scope
+	 *
 	 * @return void
 	 */
 	public function testQueryCountStaysFlatRegardlessOfAccountCount(): void {
@@ -306,9 +308,31 @@ final class BudgetChartSeriesServiceTest extends TestCase {
 	}//end testActualAmountMatchesBudgetVsActualsReader()
 
 	/**
+	 * The Actual series is read from the GL transactions and lines, and no trial-balance line is ever read.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/budget-charts/spec.md#scenario-actual-values-come-from-gl-activity-never-trialbalanceline
+	 */
+	public function testTheActualSeriesReadsGlActivityAndNoTrialBalanceLine(): void {
+		[$service, $decorator] = $this->buildService($this->fixture());
+
+		$result  = $service->resolveSeries('adm-1', '2027-01', '2027-08');
+		$account = $this->accountByNumber($result, '1000');
+
+		$this->assertSame(-100000, $account['trend']['2027-01']['amount']);
+		$this->assertArrayHasKey('GLTransaction', $decorator->schemasRead);
+		$this->assertArrayHasKey('GLLine', $decorator->schemasRead);
+		$this->assertArrayNotHasKey('TrialBalanceLine', $decorator->schemasRead);
+
+	}//end testTheActualSeriesReadsGlActivityAndNoTrialBalanceLine()
+
+	/**
 	 * The LedgerGroup's own budgeted series comes from its `BudgetLine`,
 	 * and an explicit `annualBudgetId` override swaps it for a DIFFERENT
 	 * budget's own line (REQ-BCH-003 scenario 3).
+	 *
+	 * @spec openspec/specs/budget-charts/spec.md#scenario-an-explicit-annualbudgetid-overrides-the-default-budget-resolution
 	 *
 	 * @return void
 	 */

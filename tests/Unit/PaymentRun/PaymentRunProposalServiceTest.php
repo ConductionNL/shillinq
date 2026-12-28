@@ -78,6 +78,8 @@ class PaymentRunProposalServiceTest extends TestCase {
 	 * One draft run with a line per payable invoice due, the rest named.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/payment-run-sepa-export/spec.md#scenario-blocked-and-already-batched-invoices-are-named-not-paid
 	 */
 	public function testAProposalPaysWhatIsDueAndNamesWhatItLeftOut(): void {
 		$result = $this->service()->propose(
@@ -180,6 +182,8 @@ class PaymentRunProposalServiceTest extends TestCase {
 	 * Pay on the due date sets each line's date to the later of due date and run date.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/payment-run-sepa-export/spec.md#scenario-the-proposal-fills-the-due-date-when-asked
 	 */
 	public function testPayOnTheDueDateSetsEachLinesDate(): void {
 		$result = $this->service()->propose(

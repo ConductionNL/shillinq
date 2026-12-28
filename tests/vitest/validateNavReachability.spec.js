@@ -247,3 +247,59 @@ describe('validate-nav-reachability — card and open-page edges', () => {
 		])
 	})
 })
+
+describe('validate-nav-reachability — the reachability rules (REQ-NAVR-002)', () => {
+	const pages = [
+		{ id: 'Dashboard', config: {} },
+		{ id: 'Invoices', config: { detailRoute: 'InvoiceDetail' } },
+		{ id: 'InvoiceDetail', config: {} },
+		{ id: 'FooDetail', config: { indexRoute: 'Foo' } },
+		{ id: 'Foo', config: {} },
+		{ id: 'Ghost', config: {} },
+	]
+
+	it('a page named by a menu entry route is reachable', () => {
+		const { reachable } = computeReachable({
+			pages,
+			menu: [{ id: 'dash', route: 'Dashboard' }],
+		})
+
+		expect(reachable.has('Dashboard')).toBe(true)
+		expect(reachable.has('Ghost')).toBe(false)
+	})
+
+	it("a detail page is reachable through its reachable index page's detailRoute", () => {
+		const reached = computeReachable({
+			pages,
+			menu: [{ id: 'inv', route: 'Invoices' }],
+		}).reachable
+		const unreached = computeReachable({ pages, menu: [] }).reachable
+
+		expect(reached.has('InvoiceDetail')).toBe(true)
+		expect(unreached.has('InvoiceDetail')).toBe(false)
+	})
+
+	it("an index page is reachable through its reachable detail page's indexRoute", () => {
+		const reached = computeReachable({
+			pages,
+			menu: [{ id: 'foo', route: 'FooDetail' }],
+		}).reachable
+		const unreached = computeReachable({ pages, menu: [] }).reachable
+
+		expect(reached.has('Foo')).toBe(true)
+		expect(unreached.has('Foo')).toBe(false)
+	})
+
+	it('a page with no menu entry and no inbound link is an orphan', () => {
+		const { orphans } = computeReachable({
+			pages,
+			menu: [
+				{ id: 'dash', route: 'Dashboard' },
+				{ id: 'inv', route: 'Invoices' },
+				{ id: 'foo', route: 'FooDetail' },
+			],
+		})
+
+		expect(orphans).toEqual(['Ghost'])
+	})
+})

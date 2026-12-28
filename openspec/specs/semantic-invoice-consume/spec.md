@@ -64,6 +64,7 @@ editing the schemas' owning fragments), merged additively by
 @e2e exclude covered by tests/Unit/Settings/SemanticInvoiceConsumeFragmentTest.php::testExactlyOneSchemaImplementsEachKind (phpunit)
 
 #### Scenario: Absent provider stays null-safe
+@e2e exclude the resolver is OpenRegister's (ADR-048), not shillinq's: no code under lib/ resolves a semantic kind, so the null answer for an absent provider cannot be asserted in this repository. What this change adds is only the schema declarations, which tests/Unit/Settings/SemanticInvoiceConsumeFragmentTest.php asserts (phpunit); null-safe degradation belongs in OpenRegister's resolver tests
 
 - **GIVEN** shillinq is not installed (or disabled)
 - **WHEN** any of the four kinds is resolved
@@ -235,6 +236,7 @@ lifecycle.
 @e2e exclude covered by tests/Unit/Settings/SemanticInvoiceConsumeFragmentTest.php::testHandoffMappingsNeverSetALifecycleState, ::testDemoHandedOffInvoiceIsADraftLinkedToItsContract (phpunit)
 
 #### Scenario: Handoff cannot inject a non-initial state
+@e2e exclude covered by tests/Unit/Settings/SemanticInvoiceConsumeFragmentTest.php::testHandoffMappingsNeverSetALifecycleState (phpunit: no handoff mapping sets lifecycleState or status, so what a rule creates starts in the schema's initial state)
 
 - **GIVEN** a (malformed or malicious) handoff payload proposing
   `lifecycleState = issued`
@@ -265,6 +267,7 @@ dead a second way.
 @e2e exclude declarative notification rules; delivery is asserted via the OR notification engine's own tests + a manual NC bell check during verification
 
 #### Scenario: Handed-off contract notifies the finance group
+@e2e exclude covered by tests/Unit/Settings/SemanticInvoiceConsumeFragmentTest.php::testHandoffNotificationsGoToTheFinanceGroupOnlyWithProvenance (phpunit: the created-trigger rule sends to the shillinq-finance group with a nl and en subject that names the number and carries no amount)
 
 - **GIVEN** the notification rules are imported
 - **WHEN** H1 creates a `Contract` with `sourceQuoteReference` set
@@ -273,6 +276,7 @@ dead a second way.
   the declared metadata fields
 
 #### Scenario: Operator-created objects do not notify as handoffs
+@e2e exclude covered by tests/Unit/Settings/SemanticInvoiceConsumeFragmentTest.php::testHandoffNotificationsGoToTheFinanceGroupOnlyWithProvenance (phpunit: the rule's filter requires the provenance pointer to hold a value, seen failing when the filter field is changed)
 
 - **GIVEN** an operator creates a `Contract` without provenance
 - **WHEN** the `created` trigger evaluates

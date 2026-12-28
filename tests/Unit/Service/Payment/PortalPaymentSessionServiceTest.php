@@ -395,7 +395,10 @@ final class PortalPaymentSessionServiceTest extends TestCase {
 	 * open invoice; the amount charged is the SERVER invoice amount
 	 * (REQ-SPPI-004), and the paymentIntentId is persisted.
 	 *
+	 * @spec openspec/specs/portal-payment-initiation/spec.md#scenario-a-customer-pays-an-invoice-addressed-by-its-uuid
 	 * @return void
+	 *
+	 * @spec openspec/specs/portal-payment-initiation/spec.md#scenario-a-verified-owning-subject-receives-a-checkout-url
 	 */
 	public function testHappyPathReturnsCheckoutUrl(): void {
 		$this->provider->expects($this->once())
@@ -432,6 +435,8 @@ final class PortalPaymentSessionServiceTest extends TestCase {
 	 * A configured payer return URL is sent to the PSP instead of the instance root.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/portal-payment-initiation/spec.md#scenario-an-operator-points-the-checkout-back-at-the-portal
 	 */
 	public function testAConfiguredReturnUrlIsSentToThePsp(): void {
 		$captured = null;
@@ -456,6 +461,8 @@ final class PortalPaymentSessionServiceTest extends TestCase {
 	 * type level (PaymentSessionRequest can only be built from server data).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/portal-payment-initiation/spec.md#scenario-a-client-supplied-amount-is-ignored
 	 */
 	public function testChargedAmountIsAlwaysServerInvoiceAmount(): void {
 		$captured = null;
@@ -515,6 +522,8 @@ final class PortalPaymentSessionServiceTest extends TestCase {
 	 * uniform forbidden, PSP never called (REQ-SPPI-003).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/portal-payment-initiation/spec.md#scenario-a-debtor-cannot-pay-an-invoice-they-do-not-own
 	 */
 	public function testForeignInvoiceIsForbiddenAndPspNeverCalled(): void {
 		$this->objectService->data['shillinq']['ARInvoice'][0]['customerId'] = self::OTHER_CUSTOMER_ID;
@@ -661,6 +670,8 @@ final class PortalPaymentSessionServiceTest extends TestCase {
 	 * the slug property, owned and payable (REQ-SPPI-009).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/portal-payment-initiation/spec.md#scenario-a-customer-pays-an-invoice-addressed-by-its-slug
 	 */
 	public function testAnInvoiceAddressedBySlugResolves(): void {
 		$this->objectService->data['shillinq']['ARInvoice'][0]['slug'] = 'inv-2026-0001';
@@ -782,6 +793,7 @@ final class PortalPaymentSessionServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-010)
+	 * @spec openspec/specs/school-contributions/spec.md#scenario-a-parent-pays-the-schoolreisje
 	 */
 	public function testAParentPaysAnIssuedContributionInvoice(): void {
 		$this->seedParentContribution();
@@ -913,6 +925,7 @@ final class PortalPaymentSessionServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-010)
+	 * @spec openspec/specs/school-contributions/spec.md#scenario-a-retry-after-a-failed-payment-keeps-the-reference
 	 */
 	public function testAFreshRequestForAContributionKeepsItsReference(): void {
 		$this->seedParentContribution();
@@ -976,6 +989,7 @@ final class PortalPaymentSessionServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/arinvoice-lines-and-portal-amounts/specs/portal-payment-initiation/spec.md (REQ-SPPI-008)
+	 * @spec openspec/specs/portal-payment-initiation/spec.md#scenario-a-citizen-pays-leges-from-the-portal
 	 */
 	public function testACitizenPaysARequestWithoutAnInvoice(): void {
 		$this->seedRequestsWithoutAnInvoice();
@@ -1009,6 +1023,7 @@ final class PortalPaymentSessionServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/arinvoice-lines-and-portal-amounts/specs/portal-payment-initiation/spec.md (REQ-SPPI-008)
+	 * @spec openspec/specs/portal-payment-initiation/spec.md#scenario-another-citizens-request-an-invoice-backed-one-and-a-paid-one-are-refused
 	 */
 	public function testOnlyTheSubjectsOwnPendingRequestWithoutAnInvoiceIsPayable(): void {
 		$this->seedRequestsWithoutAnInvoice();
