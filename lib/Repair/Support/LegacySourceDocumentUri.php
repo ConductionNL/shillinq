@@ -52,15 +52,9 @@ class LegacySourceDocumentUri {
 			return [$record, null];
 		}
 
-		$path     = substr($uri, strlen(self::FILES_PREFIX));
-		$uuid     = null;
-		if ($path !== '') {
-			$uuid = $resolve($path);
-		}
-
-		$fileName = basename($path);
-		if (is_string($uuid) === true && preg_match('/^[a-f0-9-]{36}$/', $uuid) === 1 && $fileName !== '') {
-			$record[self::FIELD] = 'docudesk://attachments/'.$uuid.'/'.$fileName;
+		$rewritten = $this->attachmentUri(path: substr($uri, strlen(self::FILES_PREFIX)), resolve: $resolve);
+		if ($rewritten !== null) {
+			$record[self::FIELD] = $rewritten;
 			return [$record, self::REWRITTEN];
 		}
 
@@ -68,4 +62,26 @@ class LegacySourceDocumentUri {
 		$record[self::FIELD]       = null;
 		return [$record, self::MOVED_ASIDE];
 	}//end repaired()
+
+	/**
+	 * The attachment form of a files path, or null when no attachment is known for it.
+	 *
+	 * @param string   $path    The path after the files prefix.
+	 * @param callable $resolve `fn(string $filesPath): ?string`.
+	 *
+	 * @return string|null The attachment uri, or null.
+	 */
+	private function attachmentUri(string $path, callable $resolve): ?string {
+		$fileName = basename($path);
+		if ($path === '' || $fileName === '') {
+			return null;
+		}
+
+		$uuid = $resolve($path);
+		if (is_string($uuid) === false || preg_match('/^[a-f0-9-]{36}$/', $uuid) !== 1) {
+			return null;
+		}
+
+		return 'docudesk://attachments/'.$uuid.'/'.$fileName;
+	}//end attachmentUri()
 }//end class

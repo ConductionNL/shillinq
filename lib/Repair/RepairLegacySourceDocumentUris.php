@@ -83,21 +83,13 @@ class RepairLegacySourceDocumentUris implements IRepairStep {
 	 * @spec openspec/specs/bookkeeping-document-attachment-integration/spec.md#requirement-req-da-002-the-fk-uri-shall-conform-to-the-docudeskattachmentsuuidfilename-scheme-external-sources-use-a-stable-uri
 	 */
 	public function run(IOutput $output): void {
-		$counts = [LegacySourceDocumentUri::REWRITTEN => 0, LegacySourceDocumentUri::MOVED_ASIDE => 0];
 		$registerSlug = $this->settingsService->getRegisterSlug();
+		$counts       = [LegacySourceDocumentUri::REWRITTEN => 0, LegacySourceDocumentUri::MOVED_ASIDE => 0];
 		foreach (self::SCHEMAS as $schema) {
-			try {
-				foreach ($this->readAllRows(objectService: $this->objectService, registerSlug: $registerSlug, schema: $schema) as $row) {
-					$outcome = $this->repairRow(row: $row, target: new ObjectFindTarget(register: $registerSlug, schema: $schema));
-					if ($outcome !== null) {
-						$counts[$outcome]++;
-					}
-				}
-			} catch (Throwable $e) {
-				$output->warning('Shillinq: the source document links of '.$schema.' were not repaired: '.$e->getMessage());
-				$this->logger->warning('Shillinq: source document link repair failed', ['schema' => $schema, 'exception' => $e->getMessage()]);
-			}//end try
-		}//end foreach
+			foreach ($this->repairSchema(output: $output, registerSlug: $registerSlug, schema: $schema) as $outcome) {
+				$counts[$outcome]++;
+			}
+		}
 
 		$output->info(
 			sprintf(
@@ -107,6 +99,33 @@ class RepairLegacySourceDocumentUris implements IRepairStep {
 			)
 		);
 	}//end run()
+
+	/**
+	 * Repair every record of one schema; a failure is reported and the other schemas go on.
+	 *
+	 * @param IOutput $output       The upgrade output.
+	 * @param string  $registerSlug The register.
+	 * @param string  $schema       The schema.
+	 *
+	 * @return list<string> The outcome of each record that changed.
+	 */
+	private function repairSchema(IOutput $output, string $registerSlug, string $schema): array {
+		$outcomes = [];
+		$target   = new ObjectFindTarget(register: $registerSlug, schema: $schema);
+		try {
+			foreach ($this->readAllRows(objectService: $this->objectService, registerSlug: $registerSlug, schema: $schema) as $row) {
+				$outcome = $this->repairRow(row: $row, target: $target);
+				if ($outcome !== null) {
+					$outcomes[] = $outcome;
+				}
+			}
+		} catch (Throwable $e) {
+			$output->warning('Shillinq: the source document links of '.$schema.' were not repaired: '.$e->getMessage());
+			$this->logger->warning('Shillinq: source document link repair failed', ['schema' => $schema, 'exception' => $e->getMessage()]);
+		}
+
+		return $outcomes;
+	}//end repairSchema()
 
 	/**
 	 * Repair one record and save it when it changed.
@@ -131,11 +150,22 @@ class RepairLegacySourceDocumentUris implements IRepairStep {
 		}
 
 		$this->objectService->saveObject(
-			object: array_filter($record, static fn ($key): bool => $key !== 'id' && str_starts_with((string) $key, '@') === false, ARRAY_FILTER_USE_KEY),
+			object: $this->storable(record: $record),
 			options: new ObjectSaveOptions(target: $target, uuid: $uuid),
 			_rbac: false,
 			_multitenancy: false
 		);
 		return $outcome;
 	}//end repairRow()
+
+	/**
+	 * The record without its id and its `@` metadata keys.
+	 *
+	 * @param array<string, mixed> $record The record.
+	 *
+	 * @return array<string, mixed> What is saved.
+	 */
+	private function storable(array $record): array {
+		return array_filter($record, static fn ($key): bool => $key !== 'id' && str_starts_with((string) $key, '@') === false, ARRAY_FILTER_USE_KEY);
+	}//end storable()
 }//end class
