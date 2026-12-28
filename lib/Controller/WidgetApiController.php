@@ -64,7 +64,7 @@ use Psr\Log\LoggerInterface;
  * Pre-existing debt (issue #506): inherent branch complexity in this
  * domain logic; variable renames deferred pending a dedicated pass.
  *
- * @spec openspec/specs/platform-properties/spec.md#REQ-PLAT-001
+ * @spec openspec/specs/platform-properties/spec.md
  */
 class WidgetApiController extends Controller {
 	/**

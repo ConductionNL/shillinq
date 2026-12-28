@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/archive/2026-06-14-bookings-resource-calendar/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-06-14-bookings-resource-calendar/tasks.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -35,7 +35,7 @@ use OCA\Shillinq\Kernel\Contracts\CalendarRowsInterface;
 /**
  * Range selection, formatting and payload building for Calendar and Booking rows.
  *
- * @spec openspec/changes/archive/2026-06-14-bookings-resource-calendar/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-06-14-bookings-resource-calendar/tasks.md
  */
 final class CalendarRows implements CalendarRowsInterface {
 
@@ -53,7 +53,7 @@ final class CalendarRows implements CalendarRowsInterface {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/archive/2026-06-14-bookings-resource-calendar/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-06-14-bookings-resource-calendar/tasks.md
 	 */
 	public function inRange(array $rows, array $range): array {
 		$bookings = [];
@@ -79,7 +79,7 @@ final class CalendarRows implements CalendarRowsInterface {
 	 *
 	 * @return array<string,mixed>
 	 *
-	 * @spec openspec/changes/archive/2026-06-14-bookings-resource-calendar/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-06-14-bookings-resource-calendar/tasks.md
 	 */
 	public function calendar(array $row): array {
 		return [
@@ -103,7 +103,7 @@ final class CalendarRows implements CalendarRowsInterface {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/archive/2026-06-14-bookings-resource-calendar/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-06-14-bookings-resource-calendar/tasks.md
 	 */
 	public function format(array $row): array {
 		return [
@@ -131,7 +131,7 @@ final class CalendarRows implements CalendarRowsInterface {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/archive/2026-06-14-bookings-resource-calendar/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-06-14-bookings-resource-calendar/tasks.md
 	 */
 	public function payload(array $booking): array {
 		return [
@@ -157,7 +157,7 @@ final class CalendarRows implements CalendarRowsInterface {
 	 *
 	 * @throws InvalidArgumentException When a date is malformed or the range inverted.
 	 *
-	 * @spec openspec/changes/archive/2026-06-14-bookings-resource-calendar/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-06-14-bookings-resource-calendar/tasks.md
 	 */
 	public function range(string $start, string $end): array {
 		$tz = new DateTimeZone('UTC');

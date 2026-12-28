@@ -19,7 +19,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/hours-to-humaniq/specs/hours-to-humaniq/spec.md#requirement-req-h2h-003--statutory-hour-counts-are-proven-before-cutover
+ * @spec openspec/changes/hours-to-humaniq/specs/hours-to-humaniq/spec.md
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ use Symfony\Component\Console\Output\OutputInterface;
  * or UrenRegistratie could not be read; 2 means humaniq did not answer for
  * an administration, so nothing about that one is proven (REQ-H2H-003).
  *
- * @spec openspec/changes/hours-to-humaniq/specs/hours-to-humaniq/spec.md#requirement-req-h2h-003--statutory-hour-counts-are-proven-before-cutover
+ * @spec openspec/changes/hours-to-humaniq/specs/hours-to-humaniq/spec.md
  */
 abstract class HoursCutoverCompareCommand extends Command {
 	use ReadsSourceRowsInBatches;
@@ -100,7 +100,7 @@ abstract class HoursCutoverCompareCommand extends Command {
 	 *
 	 * @return list<array{0: string, 1: string, 2: bool}>
 	 *
-	 * @spec openspec/changes/hours-to-humaniq/specs/hours-to-humaniq/spec.md#requirement-req-h2h-003--statutory-hour-counts-are-proven-before-cutover
+	 * @spec openspec/changes/hours-to-humaniq/specs/hours-to-humaniq/spec.md
 	 */
 	abstract protected function lines(array $registered, array $entries, string $from, string $until): array;
 
@@ -114,7 +114,7 @@ abstract class HoursCutoverCompareCommand extends Command {
 	 *
 	 * @return int 0 when every side is equal, 1 when one differs or the read failed, 2 when humaniq did not answer.
 	 *
-	 * @spec openspec/changes/hours-to-humaniq/specs/hours-to-humaniq/spec.md#requirement-req-h2h-003--statutory-hour-counts-are-proven-before-cutover
+	 * @spec openspec/changes/hours-to-humaniq/specs/hours-to-humaniq/spec.md
 	 */
 	protected function compare(OutputInterface $output, array $filters, string $from, string $until): int {
 		try {
@@ -154,7 +154,7 @@ abstract class HoursCutoverCompareCommand extends Command {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/hours-to-humaniq/specs/hours-to-humaniq/spec.md#requirement-req-h2h-003--statutory-hour-counts-are-proven-before-cutover
+	 * @spec openspec/changes/hours-to-humaniq/specs/hours-to-humaniq/spec.md
 	 */
 	private function label(bool $equal): string {
 		if ($equal === true) {
@@ -171,7 +171,7 @@ abstract class HoursCutoverCompareCommand extends Command {
 	 *
 	 * @return array<string, list<array<string, mixed>>>
 	 *
-	 * @spec openspec/changes/hours-to-humaniq/specs/hours-to-humaniq/spec.md#requirement-req-h2h-003--statutory-hour-counts-are-proven-before-cutover
+	 * @spec openspec/changes/hours-to-humaniq/specs/hours-to-humaniq/spec.md
 	 */
 	private function perAdministration(array $rows): array {
 		$grouped = [];
@@ -195,7 +195,7 @@ abstract class HoursCutoverCompareCommand extends Command {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/hours-to-humaniq/specs/hours-to-humaniq/spec.md#requirement-req-h2h-003--statutory-hour-counts-are-proven-before-cutover
+	 * @spec openspec/changes/hours-to-humaniq/specs/hours-to-humaniq/spec.md
 	 */
 	private function verdict(int $exit): string {
 		if ($exit === self::UNPROVEN) {

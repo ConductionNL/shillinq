@@ -22,7 +22,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/archive/2026-06-14-zzp-cashflow-13wk/tasks.md#task-22
+ * @spec openspec/changes/archive/2026-06-14-zzp-cashflow-13wk/tasks.md
  */
 
 declare(strict_types=1);
@@ -43,7 +43,7 @@ use Throwable;
  *
  * @psalm-api
  *
- * @spec openspec/changes/archive/2026-06-14-zzp-cashflow-13wk/tasks.md#task-22
+ * @spec openspec/changes/archive/2026-06-14-zzp-cashflow-13wk/tasks.md
  */
 class CalibrationBatchJob extends TimedJob {
 	use RunsJobAsSystem;
@@ -98,7 +98,7 @@ class CalibrationBatchJob extends TimedJob {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-06-14-zzp-cashflow-13wk/tasks.md#task-22
+	 * @spec openspec/changes/archive/2026-06-14-zzp-cashflow-13wk/tasks.md
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $argument is required by
 	 *     TimedJob::run()'s signature; this job takes no argument.

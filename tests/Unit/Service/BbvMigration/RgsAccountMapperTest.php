@@ -32,7 +32,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Covers the confidence scoring and threshold filtering of RgsAccountMapper.
  *
- * @spec openspec/changes/archive/2026-06-14-bookkeeping-bbv-compliance/tasks.md#task-39
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-bbv-compliance/tasks.md
  */
 class RgsAccountMapperTest extends TestCase {
 

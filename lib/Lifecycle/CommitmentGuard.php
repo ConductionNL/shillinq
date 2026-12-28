@@ -33,7 +33,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/archive/2026-06-14-bookkeeping-tenderned-integratie/tasks.md#task-8
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-tenderned-integratie/tasks.md
  */
 
 declare(strict_types=1);
@@ -48,7 +48,7 @@ use Psr\Log\LoggerInterface;
  *
  * Fail-closed: any unexpected exception denies the activation (CWE-863).
  *
- * @spec openspec/changes/archive/2026-06-14-bookkeeping-tenderned-integratie/tasks.md#task-8
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-tenderned-integratie/tasks.md
  */
 class CommitmentGuard {
 	/**
@@ -76,7 +76,7 @@ class CommitmentGuard {
 	 *
 	 * @return bool True when the obligation may be activated.
 	 *
-	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-tenderned-integratie/tasks.md#task-8
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-tenderned-integratie/tasks.md
 	 */
 	public function canActiveren(array $commitment): bool {
 		try {

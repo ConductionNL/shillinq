@@ -220,7 +220,7 @@ interface SettingsServiceInterface {
 	 *
 	 * @return array<string, mixed> Result with success flag, seeded count, skipped count, message.
 	 *
-	 * @spec openspec/changes/archive/2026-06-14-inventory-barcode-sku/tasks.md#task-15
+	 * @spec openspec/changes/archive/2026-06-14-inventory-barcode-sku/tasks.md
 	 */
 	public function seedInventoryBarcodes(): array;
 
@@ -240,7 +240,7 @@ interface SettingsServiceInterface {
 	 *
 	 * @return array<string, mixed> Result with success flag, seeded count, skipped count, message.
 	 *
-	 * @spec openspec/changes/archive/2026-06-14-inventory-lot-batch-expiry/tasks.md#task-14
+	 * @spec openspec/changes/archive/2026-06-14-inventory-lot-batch-expiry/tasks.md
 	 */
 	public function seedInventoryLots(): array;
 
@@ -286,7 +286,7 @@ interface SettingsServiceInterface {
 	 *
 	 * @return array<string,mixed> Result with success flag, seeded count, skipped count.
 	 *
-	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-verplichtingenadministratie/tasks.md#task-1.7
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-verplichtingenadministratie/tasks.md
 	 */
 	public function seedMandateTemplates(string $administrationId): array;
 
@@ -403,8 +403,8 @@ interface SettingsServiceInterface {
 	 *
 	 * @return array<string,mixed> Result with success flag and per-schema counts.
 	 *
-	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-market-government-separation/tasks.md#p1-17
-	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-market-government-separation/tasks.md#p1-18
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-market-government-separation/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-market-government-separation/tasks.md
 	 */
 	public function seedWmoCommercialActivities(string $administrationId): array;
 

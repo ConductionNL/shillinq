@@ -615,7 +615,7 @@ final class PaymentRequestLeafProvider implements RefIntegrationProvider, Paymen
 	 *
 	 * @return array<string, mixed> The created request.
 	 *
-	 * @spec openspec/changes/archive/2026-11-29-payer-returns-to-the-raising-app/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-11-29-payer-returns-to-the-raising-app/tasks.md
 	 */
 	private function finaliseRequest(array $request, array $ask): array {
 		['payload' => $payload, 'requestedBy' => $requestedBy, 'asSystem' => $asSystem] = $ask;
@@ -646,7 +646,7 @@ final class PaymentRequestLeafProvider implements RefIntegrationProvider, Paymen
 	 * @return array<string, mixed> The request, with its link fields when it got a link.
 	 *
 	 * @spec openspec/changes/archive/2026-12-26-receivables-payment-links/tasks.md#task-1.3
-	 * @spec openspec/changes/archive/2026-11-29-payer-returns-to-the-raising-app/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-11-29-payer-returns-to-the-raising-app/tasks.md
 	 */
 	private function withPaymentLink(array $created, bool $asSystem, string $returnUrl = ''): array {
 		if ($this->linkCreator === null) {

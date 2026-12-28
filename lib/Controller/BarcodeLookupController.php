@@ -24,7 +24,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/archive/2026-06-14-inventory-barcode-sku/tasks.md#task-12
+ * @spec openspec/changes/archive/2026-06-14-inventory-barcode-sku/tasks.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -59,8 +59,8 @@ use Psr\Log\LoggerInterface;
  * rejects anonymous callers (never an open endpoint). The API key is read
  * from app config and is never returned in any response.
  *
- * @spec openspec/changes/archive/2026-06-14-inventory-barcode-sku/tasks.md#task-12
- * @spec openspec/specs/platform-properties/spec.md#REQ-PLAT-001
+ * @spec openspec/changes/archive/2026-06-14-inventory-barcode-sku/tasks.md
+ * @spec openspec/specs/platform-properties/spec.md
  */
 class BarcodeLookupController extends Controller {
 
@@ -107,7 +107,7 @@ class BarcodeLookupController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/archive/2026-06-14-inventory-barcode-sku/tasks.md#task-12
+	 * @spec openspec/changes/archive/2026-06-14-inventory-barcode-sku/tasks.md
 	 * Rate limit: lookup against published product data — the code is a GTIN,
 	 * not a credential, so this is a volume ceiling and not a brute-force
 	 * counter. Loose, because a scanner in a stockroom fires these in rapid

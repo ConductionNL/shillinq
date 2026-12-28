@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/archive/2026-07-13-missing-lifecycle-guards/tasks.md#task-2
+ * @spec openspec/changes/archive/2026-07-13-missing-lifecycle-guards/tasks.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -41,7 +41,7 @@ namespace OCA\Shillinq\Guard;
  * the artefact being sent. It does not invent an approval-workflow field
  * that isn't declared anywhere.
  *
- * @spec openspec/changes/archive/2026-07-13-missing-lifecycle-guards/tasks.md#task-2
+ * @spec openspec/changes/archive/2026-07-13-missing-lifecycle-guards/tasks.md
  */
 class Iv3SubmissionGuard {
 	/**
@@ -51,7 +51,7 @@ class Iv3SubmissionGuard {
 	 *
 	 * @return bool True when the export may be submitted to CBS.
 	 *
-	 * @spec openspec/changes/archive/2026-07-13-missing-lifecycle-guards/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-07-13-missing-lifecycle-guards/tasks.md
 	 */
 	public function requireApproval(array $export): bool {
 		if (($export['submittedAt'] ?? null) !== null) {

@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/archive/2026-06-14-inventory-mobile-scanner/tasks.md#T1.4
+ * @spec openspec/changes/archive/2026-06-14-inventory-mobile-scanner/tasks.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -30,7 +30,7 @@ namespace OCA\Shillinq\Service;
 /**
  * A mobile-scan operation with its actor, administration and sync time.
  *
- * @spec openspec/changes/archive/2026-06-14-inventory-mobile-scanner/tasks.md#T1.4
+ * @spec openspec/changes/archive/2026-06-14-inventory-mobile-scanner/tasks.md
  */
 final class ScanOperation {
 	/**
@@ -54,7 +54,7 @@ final class ScanOperation {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/archive/2026-06-14-inventory-mobile-scanner/tasks.md#T1.4
+	 * @spec openspec/changes/archive/2026-06-14-inventory-mobile-scanner/tasks.md
 	 */
 	public function type(): string {
 		return (string)($this->payload['type'] ?? '');
@@ -65,7 +65,7 @@ final class ScanOperation {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/archive/2026-06-14-inventory-mobile-scanner/tasks.md#T1.4
+	 * @spec openspec/changes/archive/2026-06-14-inventory-mobile-scanner/tasks.md
 	 */
 	public function transactionId(): string {
 		return trim((string)($this->payload['transactionId'] ?? ''));
@@ -76,7 +76,7 @@ final class ScanOperation {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/archive/2026-06-14-inventory-mobile-scanner/tasks.md#T1.4
+	 * @spec openspec/changes/archive/2026-06-14-inventory-mobile-scanner/tasks.md
 	 */
 	public function sku(): string {
 		return trim((string)($this->payload['sku'] ?? ''));
@@ -87,7 +87,7 @@ final class ScanOperation {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/archive/2026-06-14-inventory-mobile-scanner/tasks.md#T1.4
+	 * @spec openspec/changes/archive/2026-06-14-inventory-mobile-scanner/tasks.md
 	 */
 	public function location(): string {
 		return trim((string)($this->payload['location'] ?? ''));
@@ -98,7 +98,7 @@ final class ScanOperation {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/archive/2026-06-14-inventory-mobile-scanner/tasks.md#T1.4
+	 * @spec openspec/changes/archive/2026-06-14-inventory-mobile-scanner/tasks.md
 	 */
 	public function toLocation(): string {
 		return trim((string)($this->payload['toLocation'] ?? ''));
@@ -109,7 +109,7 @@ final class ScanOperation {
 	 *
 	 * @return float
 	 *
-	 * @spec openspec/changes/archive/2026-06-14-inventory-mobile-scanner/tasks.md#T1.4
+	 * @spec openspec/changes/archive/2026-06-14-inventory-mobile-scanner/tasks.md
 	 */
 	public function quantity(): float {
 		return (float)($this->payload['quantity'] ?? 0);

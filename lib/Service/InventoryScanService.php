@@ -34,7 +34,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/archive/2026-06-14-inventory-mobile-scanner/tasks.md#T1.4
+ * @spec openspec/changes/archive/2026-06-14-inventory-mobile-scanner/tasks.md
  */
 
 declare(strict_types=1);
@@ -52,7 +52,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Server-authoritative inventory operations for the mobile scanner.
  *
- * @spec openspec/changes/archive/2026-06-14-inventory-mobile-scanner/tasks.md#T1.4
+ * @spec openspec/changes/archive/2026-06-14-inventory-mobile-scanner/tasks.md
  *
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity)
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
@@ -96,7 +96,7 @@ class InventoryScanService implements InventoryScanServiceInterface {
 	 *
 	 * @return array<string, mixed>|null The matching InventoryItem, or null when not found.
 	 *
-	 * @spec openspec/changes/archive/2026-06-14-inventory-mobile-scanner/tasks.md#T2.4
+	 * @spec openspec/changes/archive/2026-06-14-inventory-mobile-scanner/tasks.md
 	 */
 	public function resolveBarcode(string $barcode, string $administrationId): ?array {
 		$barcode = trim($barcode);
@@ -129,7 +129,7 @@ class InventoryScanService implements InventoryScanServiceInterface {
 	 *
 	 * @return array<int, array<string, mixed>> Stock records modified since the cut-off.
 	 *
-	 * @spec openspec/changes/archive/2026-06-14-inventory-mobile-scanner/tasks.md#T1.3
+	 * @spec openspec/changes/archive/2026-06-14-inventory-mobile-scanner/tasks.md
 	 */
 	public function getStockDelta(?string $since, string $administrationId): array {
 		$records = $this->findMany(
@@ -185,7 +185,7 @@ class InventoryScanService implements InventoryScanServiceInterface {
 	 *
 	 * @return array{status: string, transactionId: string, resultingQuantity?: float, variance?: float, syncedAt: string, message?: string}
 	 *
-	 * @spec openspec/changes/archive/2026-06-14-inventory-mobile-scanner/tasks.md#T1.4
+	 * @spec openspec/changes/archive/2026-06-14-inventory-mobile-scanner/tasks.md
 	 */
 	public function applyOperation(array $operation, string $userId, string $administrationId): array {
 		$scan = new ScanOperation(

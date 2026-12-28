@@ -270,7 +270,7 @@ class TemplateSeedService {
 	 *
 	 * @return array<string,mixed> Result with success flag, seeded count, skipped count.
 	 *
-	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-verplichtingenadministratie/tasks.md#task-1.7
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-verplichtingenadministratie/tasks.md
 	 */
 	public function seedMandateTemplates(string $administrationId): array {
 		$read = $this->administrationFileRows(seed: 'mandates', administrationId: $administrationId);

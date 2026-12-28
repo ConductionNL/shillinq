@@ -51,7 +51,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
  * Receives signed external-payroll CloudEvents and reflects deductions onto Payroll.
  *
  * @spec openspec/changes/archive/2026-06-14-bookkeeping-detachering-payroll-administratie/specs.md
- * @spec openspec/specs/platform-properties/spec.md#REQ-PLAT-001
+ * @spec openspec/specs/platform-properties/spec.md
  */
 class PayrollWebhookController extends Controller {
 	/**

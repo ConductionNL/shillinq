@@ -221,7 +221,7 @@ final class BadoControleprotocolControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-bado-controleprotocol/tasks.md#task-16
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-bado-controleprotocol/tasks.md
 	 */
 	public function testExportMasksAForeignProtocolAs404(): void {
 		$this->canAccess = false;
@@ -240,7 +240,7 @@ final class BadoControleprotocolControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-bado-controleprotocol/tasks.md#task-16
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-bado-controleprotocol/tasks.md
 	 */
 	public function testAMemberStillGetsTheExport(): void {
 		$this->service->method('organisationIdFor')->willReturn('adm-1');

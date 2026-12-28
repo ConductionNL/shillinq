@@ -60,7 +60,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/archive/2026-06-14-unify-analytical-dimensions/tasks.md#phase-4
+ * @spec openspec/changes/archive/2026-06-14-unify-analytical-dimensions/tasks.md
  */
 
 declare(strict_types=1);
@@ -83,7 +83,7 @@ use Psr\Log\LoggerInterface;
  *
  * Idempotent, fail-soft, never deletes source records.
  *
- * @spec openspec/changes/archive/2026-06-14-unify-analytical-dimensions/tasks.md#phase-4
+ * @spec openspec/changes/archive/2026-06-14-unify-analytical-dimensions/tasks.md
  */
 class UnifyAnalyticalDimensions implements IRepairStep {
 	use ReadsSourceRowsInBatches;
@@ -108,7 +108,7 @@ class UnifyAnalyticalDimensions implements IRepairStep {
 	 *
 	 * @return string The display name.
 	 *
-	 * @spec openspec/changes/archive/2026-06-14-unify-analytical-dimensions/tasks.md#phase-4
+	 * @spec openspec/changes/archive/2026-06-14-unify-analytical-dimensions/tasks.md
 	 */
 	public function getName(): string {
 		return 'Shillinq: fold CostCenter + KostenDrager into unified AnalyticalDimension register (dimensionType discriminator)';
@@ -122,7 +122,7 @@ class UnifyAnalyticalDimensions implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-06-14-unify-analytical-dimensions/tasks.md#phase-4
+	 * @spec openspec/changes/archive/2026-06-14-unify-analytical-dimensions/tasks.md
 	 *
 	 * @SuppressWarnings(PHPMD.CyclomaticComplexity)
 	 */

@@ -1,7 +1,7 @@
 <!-- SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl> -->
 <!-- SPDX-License-Identifier: EUPL-1.2 -->
 <!--
-  Transfer Page wrapper. @spec openspec/changes/archive/2026-06-14-inventory-mobile-scanner/tasks.md#T3.2
+  Transfer Page wrapper. @spec openspec/changes/archive/2026-06-14-inventory-mobile-scanner/tasks.md
 -->
 <template>
 	<div class="transfer-page">

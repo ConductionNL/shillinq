@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/archive/2026-07-13-missing-lifecycle-guards/tasks.md#task-2
+ * @spec openspec/changes/archive/2026-07-13-missing-lifecycle-guards/tasks.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -34,7 +34,7 @@ namespace OCA\Shillinq\Guard;
  * register.d description: "Pause project; closureJustification (reason)
  * field must be set.").
  *
- * @spec openspec/changes/archive/2026-07-13-missing-lifecycle-guards/tasks.md#task-2
+ * @spec openspec/changes/archive/2026-07-13-missing-lifecycle-guards/tasks.md
  */
 class ProjectTransitionGuard {
 	/**
@@ -44,7 +44,7 @@ class ProjectTransitionGuard {
 	 *
 	 * @return bool True when the project may be put on hold.
 	 *
-	 * @spec openspec/changes/archive/2026-07-13-missing-lifecycle-guards/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-07-13-missing-lifecycle-guards/tasks.md
 	 */
 	public function requireReason(array $project): bool {
 		return trim((string)($project['closureJustification'] ?? '')) !== '';

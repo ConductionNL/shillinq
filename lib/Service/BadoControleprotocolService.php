@@ -268,7 +268,7 @@ class BadoControleprotocolService implements BadoControleprotocolServiceInterfac
 	 *
 	 * @return bool True when a non-empty controllerResponse is present.
 	 *
-	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-bado-controleprotocol/tasks.md#task-18
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-bado-controleprotocol/tasks.md
 	 */
 	public function hasControllerResponse(string $findingId, ?array $object = null): bool {
 		try {
@@ -300,7 +300,7 @@ class BadoControleprotocolService implements BadoControleprotocolServiceInterfac
 	 *
 	 * @return bool True when the four-eye workflow is complete.
 	 *
-	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-bado-controleprotocol/tasks.md#task-18
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-bado-controleprotocol/tasks.md
 	 */
 	public function isFourEyeComplete(string $findingId, ?array $object = null): bool {
 		try {
@@ -335,7 +335,7 @@ class BadoControleprotocolService implements BadoControleprotocolServiceInterfac
 	 *
 	 * @return bool True when the verklaring may be signed.
 	 *
-	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-bado-controleprotocol/tasks.md#task-17
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-bado-controleprotocol/tasks.md
 	 */
 	public function canSignVerklaring(string $declarationId, ?array $object = null): bool {
 		try {

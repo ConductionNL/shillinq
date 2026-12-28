@@ -328,7 +328,7 @@ class InitializeSettingsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-06-14-inventory-lot-batch-expiry/tasks.md#task-14
+	 * @spec openspec/changes/archive/2026-06-14-inventory-lot-batch-expiry/tasks.md
 	 */
 	public function testDemoSeedSkippedWhenNotDevelopmentEnv(): void {
 		putenv('APP_ENV=production');

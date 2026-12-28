@@ -14,7 +14,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/archive/2026-07-22-order-revenue-recognition-engine/tasks.md#task-1
+ * @spec openspec/changes/archive/2026-07-22-order-revenue-recognition-engine/tasks.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -27,7 +27,7 @@ namespace OCA\Shillinq\Service;
 /**
  * One date interval.
  *
- * @spec openspec/changes/archive/2026-07-22-order-revenue-recognition-engine/tasks.md#task-1
+ * @spec openspec/changes/archive/2026-07-22-order-revenue-recognition-engine/tasks.md
  */
 class RecognitionTerm {
 

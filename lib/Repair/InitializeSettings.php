@@ -986,7 +986,7 @@ class InitializeSettings implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-06-14-add-shillinq-bookkeeping-operations/tasks.md#task-311
+	 * @spec openspec/changes/archive/2026-06-14-add-shillinq-bookkeeping-operations/tasks.md
 	 */
 	private function seedComplianceReferenceData(IOutput $output): void {
 		$output->info('Seeding BTW tariffs...');
@@ -1332,7 +1332,7 @@ class InitializeSettings implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-06-14-inventory-barcode-sku/tasks.md#task-15
+	 * @spec openspec/changes/archive/2026-06-14-inventory-barcode-sku/tasks.md
 	 */
 	private function seedInventoryBarcodeDemo(IOutput $output): void {
 		$output->info('Seeding demo barcodes...');
@@ -1362,7 +1362,7 @@ class InitializeSettings implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-06-14-inventory-lot-batch-expiry/tasks.md#task-14
+	 * @spec openspec/changes/archive/2026-06-14-inventory-lot-batch-expiry/tasks.md
 	 */
 	private function seedInventoryLotsDemo(IOutput $output): void {
 		$output->info('Seeding demo inventory lots...');
@@ -1829,7 +1829,7 @@ class InitializeSettings implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-verplichtingenadministratie/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-verplichtingenadministratie/tasks.md
 	 */
 	private function seedMandateTemplates(IOutput $output): void {
 		$settings = $this->settingsService->getSettings();
@@ -1939,8 +1939,8 @@ class InitializeSettings implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-market-government-separation/tasks.md#p1-17
-	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-market-government-separation/tasks.md#p1-18
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-market-government-separation/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-market-government-separation/tasks.md
 	 */
 	private function seedWmoCommercialActivities(IOutput $output): void {
 		$settings = $this->settingsService->getSettings();

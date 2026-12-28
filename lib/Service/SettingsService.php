@@ -210,7 +210,7 @@ class SettingsService implements SettingsServiceInterface {
 	 * @throws InvalidArgumentException When the reporting year is not four digits.
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-25-app-administration/tasks.md#task-1
-	 * @spec openspec/changes/archive/2026-11-29-sandbox-payments-switch/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-11-29-sandbox-payments-switch/tasks.md
 	 * @spec openspec/specs/portal-payment-initiation/spec.md (REQ-SPPI-010)
 	 * @spec openspec/changes/tax-cbcr-and-pillar2-returns/tasks.md#task-4.1
 	 */
@@ -329,7 +329,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @throws InvalidArgumentException When the value is not a switch value.
 	 *
-	 * @spec openspec/changes/archive/2026-11-29-sandbox-payments-switch/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-11-29-sandbox-payments-switch/tasks.md
 	 */
 	private static function switchValue(mixed $value): string {
 		$normalized = strtolower(trim(var_export($value, true), "'"));
@@ -1777,7 +1777,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @return array<string, mixed> Result with success flag, seeded count, skipped count, message.
 	 *
-	 * @spec openspec/changes/archive/2026-06-14-inventory-barcode-sku/tasks.md#task-15
+	 * @spec openspec/changes/archive/2026-06-14-inventory-barcode-sku/tasks.md
 	 */
 	public function seedInventoryBarcodes(): array {
 		return $this->inventorySeeds()->seedInventoryBarcodes();
@@ -1788,7 +1788,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @return array<string, mixed> Result with success flag, seeded count, skipped count, message.
 	 *
-	 * @spec openspec/changes/archive/2026-06-14-inventory-lot-batch-expiry/tasks.md#task-14
+	 * @spec openspec/changes/archive/2026-06-14-inventory-lot-batch-expiry/tasks.md
 	 */
 	public function seedInventoryLots(): array {
 		return $this->inventorySeeds()->seedInventoryLots();
@@ -1878,7 +1878,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @return array<string,mixed> Result with success flag, seeded count, skipped count.
 	 *
-	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-verplichtingenadministratie/tasks.md#task-1.7
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-verplichtingenadministratie/tasks.md
 	 */
 	public function seedMandateTemplates(string $administrationId): array {
 		return $this->templateSeeds()->seedMandateTemplates(administrationId: $administrationId);
@@ -2032,8 +2032,8 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @return array<string,mixed> Result with success flag and per-schema counts.
 	 *
-	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-market-government-separation/tasks.md#p1-17
-	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-market-government-separation/tasks.md#p1-18
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-market-government-separation/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-market-government-separation/tasks.md
 	 */
 	public function seedWmoCommercialActivities(string $administrationId): array {
 		if ($this->isOpenRegisterAvailable() === false) {
@@ -2083,7 +2083,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @throws \Throwable When OpenRegister lookups or saves fail.
 	 *
-	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-market-government-separation/tasks.md#p1-17
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-market-government-separation/tasks.md
 	 */
 	private function importWmoSeeds(string $seedDir, string $administrationId): array {
 		$totalSeeded = 0;
@@ -2123,7 +2123,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @return array<string,array{0: string, 1: string, 2: string}>
 	 *
-	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-market-government-separation/tasks.md#p1-17
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-market-government-separation/tasks.md
 	 */
 	private function wmoSeedFiles(): array {
 		return [
@@ -2143,7 +2143,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @return mixed The records, or null when the file is missing, unreadable or invalid JSON.
 	 *
-	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-market-government-separation/tasks.md#p1-17
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-market-government-separation/tasks.md
 	 */
 	private function readWmoSeedRecords(string $seedPath, string $filename, string $arrayKey): mixed {
 		if (file_exists($seedPath) === false) {
@@ -2176,7 +2176,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @return bool True when the record was saved, false when it already existed.
 	 *
-	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-market-government-separation/tasks.md#p1-17
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-market-government-separation/tasks.md
 	 */
 	private function seedWmoRecord(mixed $objectService, array $seed): bool {
 		$registerSlug = (string)$seed['registerSlug'];
@@ -2206,7 +2206,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @return array<string,mixed> The findAll filters.
 	 *
-	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-market-government-separation/tasks.md#p1-17
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-market-government-separation/tasks.md
 	 */
 	private function wmoDedupeFilter(array $record, string $dedupeKey): array {
 		$filter = ['administrationId' => $record['administrationId']];
@@ -2228,7 +2228,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @return array<string,mixed> Result with success flag and the totals.
 	 *
-	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-market-government-separation/tasks.md#p1-17
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-market-government-separation/tasks.md
 	 */
 	private function reportWmoSeeds(int $seeded, int $skipped): array {
 		$this->logger->info(

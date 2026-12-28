@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/archive/2026-06-14-bookings-resource-calendar/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-06-14-bookings-resource-calendar/tasks.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -111,7 +111,7 @@ class CalendarController extends Controller {
 	 *                      403 for an administration the caller is not in;
 	 *                      503 when OpenRegister is unavailable.
 	 *
-	 * @spec openspec/changes/archive/2026-06-14-bookings-resource-calendar/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-06-14-bookings-resource-calendar/tasks.md
 	 */
 	#[NoAdminRequired]
 	public function index(): JSONResponse {
@@ -250,7 +250,7 @@ class CalendarController extends Controller {
 	 * @return JSONResponse 200 with the calendar; 401 when anonymous; 404 when
 	 *                      missing or outside the caller's administrations.
 	 *
-	 * @spec openspec/changes/archive/2026-06-14-bookings-resource-calendar/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-06-14-bookings-resource-calendar/tasks.md
 	 */
 	#[NoAdminRequired]
 	public function show(string $calendarId = ''): JSONResponse {
@@ -286,7 +286,7 @@ class CalendarController extends Controller {
 	 * @return JSONResponse 200 with `{bookings: [...]}`; 404 when the calendar is
 	 *                      missing or outside the caller's administrations.
 	 *
-	 * @spec openspec/changes/archive/2026-06-14-bookings-resource-calendar/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-06-14-bookings-resource-calendar/tasks.md
 	 */
 	#[NoAdminRequired]
 	public function listBookings(string $calendarId = ''): JSONResponse {
@@ -398,7 +398,7 @@ class CalendarController extends Controller {
 	 *                      missing; 409 on conflict; 422 when the calendar
 	 *                      has no administration; 503 when OR unavailable.
 	 *
-	 * @spec openspec/changes/archive/2026-06-14-bookings-resource-calendar/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-06-14-bookings-resource-calendar/tasks.md
 	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-001
 	 */
 	#[NoAdminRequired]

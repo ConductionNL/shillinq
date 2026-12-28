@@ -208,7 +208,7 @@ class MilestoneTemplateService implements MilestoneTemplateServiceInterface {
 	 *
 	 * @return float The summed percentage.
 	 *
-	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-tenderned-integratie/tasks.md#task-8
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-tenderned-integratie/tasks.md
 	 */
 	public function sumPercentage(array $milestones): float {
 		$sum = 0.0;

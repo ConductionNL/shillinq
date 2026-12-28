@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/archive/2026-06-14-retire-cost-project/tasks.md#phase-4
+ * @spec openspec/changes/archive/2026-06-14-retire-cost-project/tasks.md
  * @spec openspec/changes/archive/2026-06-14-retire-cost-project/specs/retire-cost-project/spec.md (REQ-Rcp-005)
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>

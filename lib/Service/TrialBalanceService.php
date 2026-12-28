@@ -27,7 +27,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/archive/2026-06-14-bookkeeping-trial-balance/tasks.md#task-3-1
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-trial-balance/tasks.md
  *
  * KNOWINGLY DANGLING — do not repoint this tag until shillinq#500 is answered.
  * `#task-3-1` cannot resolve (`- [x] Task 3.1:` makes the checker read `Task`
@@ -60,7 +60,7 @@ use OCA\Shillinq\Util\ObjectRows;
  * the opening balance is carried from the prior period's net GL position
  * (REQ-TB-002); the closing balance is opening + (debit - credit) (REQ-TB-003).
  *
- * @spec openspec/changes/archive/2026-06-14-bookkeeping-trial-balance/tasks.md#task-3-1
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-trial-balance/tasks.md
  *
  * KNOWINGLY DANGLING — do not repoint this tag until shillinq#500 is answered.
  * `#task-3-1` cannot resolve (`- [x] Task 3.1:` makes the checker read `Task`
@@ -101,7 +101,7 @@ class TrialBalanceService implements TrialBalanceServiceInterface {
 	 *
 	 * @return array{data: array<int,array<string,mixed>>, total: int, totals: array<string,float>, isBalanced: bool}
 	 *
-	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-trial-balance/tasks.md#task-3-1
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-trial-balance/tasks.md
 	 *
 	 * KNOWINGLY DANGLING — do not repoint this tag until shillinq#500 is answered.
 	 * `#task-3-1` cannot resolve (`- [x] Task 3.1:` makes the checker read `Task`

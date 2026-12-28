@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/archive/2026-06-14-bookkeeping-trial-balance/tasks.md#task-4-1
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-trial-balance/tasks.md
  * KNOWINGLY DANGLING until shillinq#500 — the endpoint's only canonical
  * description would be REQ-TB-009, which was never canonical, and REQ-TB-001
  * forbids the service behind it.
@@ -47,7 +47,7 @@ use Psr\Log\LoggerInterface;
 /**
  * GET /api/trial-balance — period-scoped per-account trial balance.
  *
- * @spec openspec/changes/archive/2026-06-14-bookkeeping-trial-balance/tasks.md#task-4-1
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-trial-balance/tasks.md
  * KNOWINGLY DANGLING until shillinq#500 — the endpoint's only canonical
  * description would be REQ-TB-009, which was never canonical, and REQ-TB-001
  * forbids the service behind it.
@@ -86,7 +86,7 @@ class TrialBalanceController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-trial-balance/tasks.md#task-4-1
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-trial-balance/tasks.md
 	 * KNOWINGLY DANGLING until shillinq#500 — the endpoint's only canonical
 	 * description would be REQ-TB-009, which was never canonical, and REQ-TB-001
 	 * forbids the service behind it.

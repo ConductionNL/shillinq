@@ -24,7 +24,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/archive/2026-07-13-missing-lifecycle-guards/tasks.md#task-2
+ * @spec openspec/changes/archive/2026-07-13-missing-lifecycle-guards/tasks.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -43,7 +43,7 @@ namespace OCA\Shillinq\Guard;
  * `requires:` clauses (via the shared RegisterRequiresGuardAdapter — see
  * lib/Lifecycle/RegisterRequiresGuardAdapter.php).
  *
- * @spec openspec/changes/archive/2026-07-13-missing-lifecycle-guards/tasks.md#task-2
+ * @spec openspec/changes/archive/2026-07-13-missing-lifecycle-guards/tasks.md
  */
 class Iv3XmlValidationGuard {
 	/**
@@ -57,7 +57,7 @@ class Iv3XmlValidationGuard {
 	 *
 	 * @return bool True when the export may be marked validated.
 	 *
-	 * @spec openspec/changes/archive/2026-07-13-missing-lifecycle-guards/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-07-13-missing-lifecycle-guards/tasks.md
 	 */
 	public function requireValidXml(array $export): bool {
 		$xmlUri = trim((string)($export['xmlAttachmentUri'] ?? ''));

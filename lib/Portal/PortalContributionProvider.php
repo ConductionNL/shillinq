@@ -63,7 +63,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/archive/2026-07-22-portal-contribution/tasks.md#task-1
+ * @spec openspec/changes/archive/2026-07-22-portal-contribution/tasks.md
  * @spec openspec/specs/portal-payment-initiation/spec.md (REQ-SPPI-006)
  */
 
@@ -100,7 +100,7 @@ use Throwable;
  * rows of `salesInvoices` / `paymentRequests` (REQ-SPPI-006). `supplier` /
  * `accountant` manifests keep empty `actions` — the write leg is customer-only.
  *
- * @spec openspec/changes/archive/2026-07-22-portal-contribution/tasks.md#task-1
+ * @spec openspec/changes/archive/2026-07-22-portal-contribution/tasks.md
  * @spec openspec/specs/portal-payment-initiation/spec.md (REQ-SPPI-006)
  *
  * @SuppressWarnings(PHPMD.ExcessiveMethodLength) Pre-existing debt (issue
@@ -173,7 +173,7 @@ class PortalContributionProvider {
 	 *
 	 * @return string The audience identifier.
 	 *
-	 * @spec openspec/changes/archive/2026-07-22-portal-contribution/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-07-22-portal-contribution/tasks.md
 	 */
 	public function getAudience(): string {
 		return 'customer';
@@ -193,7 +193,7 @@ class PortalContributionProvider {
 	 *
 	 * @return array<string, mixed>|null The manifest, or null when not contributing.
 	 *
-	 * @spec openspec/changes/archive/2026-07-22-portal-contribution/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-07-22-portal-contribution/tasks.md
 	 */
 	public function getContribution(array $subject): ?array {
 		$audience = $subject['audience'] ?? '';
@@ -834,7 +834,7 @@ class PortalContributionProvider {
 	 *
 	 * @return array<string, mixed> The supplier manifest.
 	 *
-	 * @spec openspec/changes/archive/2026-07-22-portal-contribution/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-07-22-portal-contribution/tasks.md
 	 */
 	private function supplierManifest(): array {
 		return self::SUPPLIER_MANIFEST;
