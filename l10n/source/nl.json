@@ -9297,7 +9297,8 @@
         "No-show": "Niet verschenen",
         "Less than {days} days before the start: a fee of {amount}": "Minder dan {days} dagen voor het begin: {amount} annuleringskosten",
         "Less than {days} days before the start: a fee of {percentage} percent": "Minder dan {days} dagen voor het begin: {percentage} procent annuleringskosten",
-        "The appointment could not be cancelled.": "De afspraak kon niet worden geannuleerd."
+        "The appointment could not be cancelled.": "De afspraak kon niet worden geannuleerd.",
+        "Cancelling now costs {fee} in cancellation fees. The customer gets {refund} back.": "Nu annuleren kost {fee} aan annuleringskosten. De klant krijgt {refund} terug."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

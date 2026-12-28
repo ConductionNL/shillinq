@@ -71,6 +71,21 @@ describe('CancelAppointmentModal', () => {
 		expect(view.html).toContain('EUR 100,00')
 	})
 
+	it('shows the fee and refund a cancellation now would give', async () => {
+		vi.useFakeTimers()
+		vi.setSystemTime(new Date('2026-10-08T03:00:00Z'))
+		const late = {
+			...appointment,
+			appliedPolicy: { lateFeeBrackets: [{ daysBeforeStart: 0, feeType: 'percentage', feeAmount: 20 }, { daysBeforeStart: 2, feeAmount: 0 }] },
+		}
+		const view = await renderWithStandIns(CancelAppointmentModal, { props: { appointment: late } })
+		vi.useRealTimers()
+
+		expect(vnodeText(view.byTestId('cancel-appointment-estimate'))).toBe(
+			'Cancelling now costs EUR 20,00 in cancellation fees. The customer gets EUR 80,00 back.',
+		)
+	})
+
 	it('says a policy without brackets refunds everything', async () => {
 		const view = await renderWithStandIns(CancelAppointmentModal, {
 			props: { appointment: { ...appointment, appliedPolicy: {} } },

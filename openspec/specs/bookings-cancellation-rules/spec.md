@@ -86,6 +86,8 @@ The `Appointment` register (from `bookings-create-appointment`) MUST be extended
 - **AND** the policy is stored in `Appointment.appliedPolicy` as a versioned snapshot (id, brackets, fees at creation time)
 - **AND** the customer receives the policy terms in the confirmation email (phase 3)
 
+@e2e exclude covered by tests/Unit/Service/CancellationPolicySnapshotTest.php::testTheActivePolicyOfTheAdministrationIsRead (phpunit)
+
 #### Scenario: Appointment is Cancelled Within Notice Period
 
 - **GIVEN** an `Appointment` with `appliedPolicy` containing `minNoticeDays: 2` and `startTime: 2026-05-28T14:00:00Z`
@@ -161,6 +163,8 @@ An admin Vue component `src/components/AppointmentCancel.vue` MUST be created wi
 - **AND** the list updates to show the appointment as "Cancelled"
 - **AND** an audit log entry is created
 
+@e2e exclude covered by tests/vitest/CancelAppointmentModal.spec.js and tests/Unit/Controller/AppointmentCancelControllerTest.php::testACancellationIsSavedAndAttributedToTheCaller (vitest, phpunit)
+
 ---
 
 ### Requirement: Customer Self-Service Cancellation
@@ -233,6 +237,8 @@ The `AppointmentApiController.php` MUST be extended with a DELETE handler:
 - **THEN** the appointment is cancelled and a 200 response with full cancellation details is returned
 - **AND** audit trail records the API client and cancellation details
 
+@e2e exclude API-only route, covered by tests/Unit/Controller/AppointmentCancelControllerTest.php::testACancellationIsSavedAndAttributedToTheCaller (phpunit)
+
 ---
 
 ### Requirement: Refund Status Tracking
@@ -252,6 +258,8 @@ The `Appointment` MUST track refund lifecycle via `refundStatus`:
 - **AND** the customer receives a "Refund Processed" email
 - **OR IF** the refund fails (card declined, account closed, etc.)
 - **THEN** `refundStatus = failed` and an email is sent: "Refund Failed — Please contact support"
+
+@e2e exclude covered by tests/Unit/Service/Booking/AppointmentRefundPayerTest.php::testAPaidRefundIsProcessed and ::testARefusedRefundFails (phpunit)
 
 ---
 
@@ -294,6 +302,8 @@ Once `Appointment.cancelledAt` is set, the appointment MUST be considered immuta
 - **WHEN** someone attempts to cancel it again
 - **THEN** the request returns 409 Conflict: "Appointment already cancelled at 2026-05-26T14:00:00Z"
 - **AND** no second cancellation is recorded
+
+@e2e exclude covered by tests/Unit/Controller/AppointmentCancelControllerTest.php::testASecondCancellationAnswers409 (phpunit)
 
 ---
 

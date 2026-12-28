@@ -51,6 +51,9 @@
 			</section>
 
 			<template v-if="!result">
+				<p data-testid="cancel-appointment-estimate">
+					{{ t('shillinq', 'Cancelling now costs {fee} in cancellation fees. The customer gets {refund} back.', { fee: money(estimate.fee), refund: money(estimate.refund) }) }}
+				</p>
 				<NcSelect
 					v-model="reason"
 					:options="reasonOptions"
@@ -104,6 +107,7 @@ import axios from '@nextcloud/axios'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import { NcButton, NcSelect } from '@nextcloud/vue'
+import { estimateRefund } from '../utils/cancellationRefund.js'
 
 /**
  * The reasons an administrator can give, as CancellationService::REASONS has them.
@@ -139,6 +143,10 @@ export default {
 			const start = this.appointment?.startTime || ''
 			const end = this.appointment?.endTime || ''
 			return end ? t('shillinq', '{start} to {end}', { start, end }) : (start || '—')
+		},
+
+		estimate() {
+			return estimateRefund(this.appointment)
 		},
 
 		fee() {
