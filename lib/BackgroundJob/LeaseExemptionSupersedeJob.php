@@ -71,6 +71,8 @@ class LeaseExemptionSupersedeJob extends ActorForwardedJob {
 	 * @param DeferredListenerContext $context The buffered entries.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-exemptions/spec.md
 	 */
 	protected function runDeferred(DeferredListenerContext $context): void {
 		$listener = $this->listener();
@@ -83,6 +85,8 @@ class LeaseExemptionSupersedeJob extends ActorForwardedJob {
 	 * The listener that holds the stamp, or null when the container cannot build it.
 	 *
 	 * @return LeaseExemptionSupersedeListener|null
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-exemptions/spec.md
 	 */
 	private function listener(): ?LeaseExemptionSupersedeListener {
 		try {

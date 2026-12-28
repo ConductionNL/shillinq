@@ -169,14 +169,14 @@ class LeaseDisclosureService implements LeaseDisclosureServiceInterface {
 	 * @spec openspec/specs/bookkeeping-lease-disclosures/spec.md
 	 */
 	public function generateForPeriod(string $administrationId, string $fiscalPeriod): array {
-		$reads  = new LeaseDisclosureReads(objectService: $this->objectService, logger: $this->logger);
-		$leases = $reads->activeLeases(register: $this->register(), administrationId: $administrationId);
+		$reads  = new LeaseDisclosureReads(objectService: $this->objectService, logger: $this->logger, register: $this->register());
+		$leases = $reads->activeLeases(administrationId: $administrationId);
 
 		$table = $this->aggregateFromLeases(leases: $leases);
 		$table['fiscalPeriod'] = $fiscalPeriod;
 		$table['administrationId'] = $administrationId;
 		$table['materializedAtPeriodClose'] = true;
-		$note = $reads->thresholdNote(register: $this->register(), administrationId: $administrationId);
+		$note = $reads->thresholdNote(administrationId: $administrationId);
 		$table['qualitativeNarrative'] = trim($this->narrativeSeed(leaseCount: count($leases)).' '.$note);
 
 		return $table;
@@ -222,6 +222,8 @@ class LeaseDisclosureService implements LeaseDisclosureServiceInterface {
 	 * @param string $fiscalPeriod     The period label.
 	 *
 	 * @return string|null
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-disclosures/spec.md
 	 */
 	private function storedTableId(string $administrationId, string $fiscalPeriod): ?string {
 		$rows = $this->objectService()
@@ -247,6 +249,8 @@ class LeaseDisclosureService implements LeaseDisclosureServiceInterface {
 	 * @param string $fiscalPeriod     The period label.
 	 *
 	 * @return string
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-disclosures/spec.md
 	 */
 	private function matchingRowId(mixed $row, string $administrationId, string $fiscalPeriod): string {
 		if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
@@ -354,6 +358,8 @@ class LeaseDisclosureService implements LeaseDisclosureServiceInterface {
 	 * @param array<string,mixed> $lease One LeaseContract array.
 	 *
 	 * @return string
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-disclosures/spec.md
 	 */
 	private function assetClassOf(array $lease): string {
 		$class = (string)($lease['assetClass'] ?? 'other');
@@ -372,6 +378,8 @@ class LeaseDisclosureService implements LeaseDisclosureServiceInterface {
 	 * @param array<string,mixed> $lease One exempt LeaseContract array.
 	 *
 	 * @return array<string,mixed> The updated aggregate.
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-disclosures/spec.md
 	 */
 	private function accumulateExempt(array $acc, array $lease): array {
 		$periods = $this->calculator->scheduleLength(lease: $lease);
@@ -442,6 +450,8 @@ class LeaseDisclosureService implements LeaseDisclosureServiceInterface {
 	 * @return int Sum in cents.
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) Called via named args from accumulateCapitalised().
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-disclosures/spec.md
 	 */
 	private function sumColumnCents(array $rows, string $column): int {
 		$total = 0;
@@ -460,6 +470,8 @@ class LeaseDisclosureService implements LeaseDisclosureServiceInterface {
 	 * @return string Bucket key.
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) Called via named args from accumulateCapitalised().
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-disclosures/spec.md
 	 */
 	private function maturityBucket(int $yearIndex): string {
 		return match (true) {
@@ -479,6 +491,8 @@ class LeaseDisclosureService implements LeaseDisclosureServiceInterface {
 	 * @param array<string,int> $map Cents map.
 	 *
 	 * @return array<string,float> Float map.
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-disclosures/spec.md
 	 */
 	private function centsMapToFloat(array $map): array {
 		$out = [];
@@ -496,6 +510,8 @@ class LeaseDisclosureService implements LeaseDisclosureServiceInterface {
 	 * @param array<string,int> $base Sum of opening-liability per class, in cents.
 	 *
 	 * @return array<string,float> Weighted-average IBR per class (percent, two decimals).
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-disclosures/spec.md
 	 */
 	private function weightedAverages(array $weighted, array $base): array {
 		$out = [];
@@ -551,6 +567,8 @@ class LeaseDisclosureService implements LeaseDisclosureServiceInterface {
 	 * @param array<string,mixed> $disclosure The disclosure payload.
 	 *
 	 * @return array<int,array<int,string>>
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-disclosures/spec.md
 	 */
 	private function csvHeaderRows(array $disclosure): array {
 		$materialized = 'false';
@@ -572,6 +590,8 @@ class LeaseDisclosureService implements LeaseDisclosureServiceInterface {
 	 * @param array<string,mixed> $values  Key → value.
 	 *
 	 * @return array<int,array<int,string>>
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-disclosures/spec.md
 	 */
 	private function keyedRows(string $section, array $values): array {
 		$rows = [];
@@ -589,6 +609,8 @@ class LeaseDisclosureService implements LeaseDisclosureServiceInterface {
 	 * @param array<int,string>   $keys       Total keys, in output order.
 	 *
 	 * @return array<string,mixed>
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-disclosures/spec.md
 	 */
 	private function presentTotals(array $disclosure, array $keys): array {
 		$totals = [];
@@ -607,6 +629,8 @@ class LeaseDisclosureService implements LeaseDisclosureServiceInterface {
 	 * @param array<string,mixed> $disclosure The disclosure payload.
 	 *
 	 * @return array<int,array<int,string>>
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-disclosures/spec.md
 	 */
 	private function csvNarrativeRows(array $disclosure): array {
 		if (isset($disclosure['qualitativeNarrative']) === false) {
@@ -656,6 +680,8 @@ class LeaseDisclosureService implements LeaseDisclosureServiceInterface {
 	 * @param string $language Requested ISO 639-1 code.
 	 *
 	 * @return string 'nl' or 'en'.
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-disclosures/spec.md
 	 */
 	private function noteLanguage(string $language): string {
 		if ($language === 'nl') {
@@ -672,6 +698,8 @@ class LeaseDisclosureService implements LeaseDisclosureServiceInterface {
 	 * @param array<string,string> $labels     Localised labels.
 	 *
 	 * @return string
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-disclosures/spec.md
 	 */
 	private function htmlSections(array $disclosure, array $labels): string {
 		return $this->htmlSection(heading: $labels['rouByClass'], rows: (array)($disclosure['closingRouByClass'] ?? []))
@@ -687,6 +715,8 @@ class LeaseDisclosureService implements LeaseDisclosureServiceInterface {
 	 * @param array<string,string> $labels     Localised labels.
 	 *
 	 * @return string
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-disclosures/spec.md
 	 */
 	private function htmlNarrative(array $disclosure, array $labels): string {
 		$narrative = (string)($disclosure['qualitativeNarrative'] ?? '');
@@ -703,6 +733,8 @@ class LeaseDisclosureService implements LeaseDisclosureServiceInterface {
 	 * @param string $text Raw text.
 	 *
 	 * @return string
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-disclosures/spec.md
 	 */
 	private function escape(string $text): string {
 		return htmlspecialchars(string: $text, flags: (ENT_QUOTES | ENT_HTML5), encoding: 'UTF-8');
@@ -783,6 +815,8 @@ class LeaseDisclosureService implements LeaseDisclosureServiceInterface {
 	 * @param string $language 'en' or 'nl'.
 	 *
 	 * @return array<string,string>
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-disclosures/spec.md
 	 */
 	private function disclosureLabels(string $language): array {
 		return (self::NOTE_LABELS[$language] ?? self::NOTE_LABELS['en']);
@@ -797,6 +831,8 @@ class LeaseDisclosureService implements LeaseDisclosureServiceInterface {
 	 *                                  rows.
 	 *
 	 * @return string The HTML fragment.
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-disclosures/spec.md
 	 */
 	private function htmlSection(string $heading, array $rows): string {
 		if ($rows === []) {
@@ -818,6 +854,8 @@ class LeaseDisclosureService implements LeaseDisclosureServiceInterface {
 	 * @param mixed $value Numeric value (float|int|string).
 	 *
 	 * @return string Two-decimal string.
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-disclosures/spec.md
 	 */
 	private function csvNumber(mixed $value): string {
 		return number_format((float)($value ?? 0), 2, '.', '');
@@ -829,6 +867,8 @@ class LeaseDisclosureService implements LeaseDisclosureServiceInterface {
 	 * @param array<int,array<int,string>> $rows CSV rows.
 	 *
 	 * @return string CSV body.
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-disclosures/spec.md
 	 */
 	private function joinCsv(array $rows): string {
 		$lines = [];
@@ -845,6 +885,8 @@ class LeaseDisclosureService implements LeaseDisclosureServiceInterface {
 	 * @param string $cell Raw cell.
 	 *
 	 * @return string
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-disclosures/spec.md
 	 */
 	private function csvCell(string $cell): string {
 		if (str_contains($cell, ',') === true || str_contains($cell, '"') === true || str_contains($cell, "\n") === true) {
@@ -860,6 +902,8 @@ class LeaseDisclosureService implements LeaseDisclosureServiceInterface {
 	 * @param int $leaseCount Number of leases in the period.
 	 *
 	 * @return string Seed text for the operator to refine.
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-disclosures/spec.md
 	 */
 	private function narrativeSeed(int $leaseCount): string {
 		return 'The entity leases assets recognised under IFRS 16. ' . $leaseCount
@@ -873,6 +917,8 @@ class LeaseDisclosureService implements LeaseDisclosureServiceInterface {
 	 * Resolve OpenRegister's ObjectService lazily.
 	 *
 	 * @return object The ObjectService instance.
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-disclosures/spec.md
 	 */
 	private function objectService(): object {
 		return $this->objectService;
@@ -882,6 +928,8 @@ class LeaseDisclosureService implements LeaseDisclosureServiceInterface {
 	 * Resolve the configured OpenRegister register slug, defaulting to 'shillinq'.
 	 *
 	 * @return string The register slug.
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-disclosures/spec.md
 	 */
 	private function register(): string {
 		return RegisterSlug::fromConfig(config: $this->appConfig);

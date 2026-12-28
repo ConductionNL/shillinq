@@ -78,6 +78,8 @@ class ExemptLeaseReclassification {
 	 * @param string              $date    The reversal date.
 	 *
 	 * @return array<string,mixed>
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-exemptions/spec.md#req-le-007-exempt-leases-do-not-have-fixed-asset-records-or-payment-schedules
 	 */
 	private function reversal(array $journal, string $date): array {
 		$text = 'Reversal: '.(string) ($journal['description'] ?? '');
@@ -97,6 +99,8 @@ class ExemptLeaseReclassification {
 	 * @param string              $text The reversal's description.
 	 *
 	 * @return array<string,mixed>
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-exemptions/spec.md#req-le-007-exempt-leases-do-not-have-fixed-asset-records-or-payment-schedules
 	 */
 	private function reversedLine(array $line, string $text): array {
 		$side = 'debit';

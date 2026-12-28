@@ -86,35 +86,53 @@ class LeaseExemptionClassificationListener implements IEventListener {
 	 * @spec openspec/specs/bookkeeping-lease-exemptions/spec.md
 	 */
 	public function handle(Event $event): void {
-		if (($event instanceof ObjectCreatingEvent) === false) {
-			return;
+		$result = $this->classification(event: $event);
+		if ($result !== null && ($event instanceof ObjectCreatingEvent) === true) {
+			// Merge, never replace: another listener may already have modified the data.
+			$event->setModifiedData(array_merge((array) $event->getModifiedData(), $result));
+		}
+	}//end handle()
+
+	/**
+	 * The classification fields a creating LeaseContract gets from its administration's policies.
+	 *
+	 * @param Event $event The dispatched event.
+	 *
+	 * @return array<string,mixed>|null Null when the event is not a new lease or its policies cannot be read.
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-exemptions/spec.md
+	 */
+	private function classification(Event $event): ?array {
+		$lease    = $this->leaseOf(event: $event);
+		$policies = null;
+		if ($lease !== null) {
+			$policies = $this->policies(administrationId: trim((string) ($lease['administrationId'] ?? '')));
 		}
 
-		$lease = $this->leaseOf(event: $event);
-		if ($lease === null) {
-			return;
-		}
-
-		$policies = $this->policies(administrationId: trim((string) ($lease['administrationId'] ?? '')));
-		if ($policies === null) {
-			return;
+		if ($lease === null || $policies === null) {
+			return null;
 		}
 
 		$result = $this->classifier->classify(lease: $lease, policies: $policies);
 		unset($result['overridden']);
 
-		// Merge, never replace: another listener may already have modified the data.
-		$event->setModifiedData(array_merge((array) $event->getModifiedData(), $result));
-	}//end handle()
+		return $result;
+	}//end classification()
 
 	/**
 	 * The lease a creating event carries, or null when the event is not about a LeaseContract.
 	 *
-	 * @param ObjectCreatingEvent $event The creating event.
+	 * @param Event $event The dispatched event.
 	 *
 	 * @return array<string,mixed>|null
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-exemptions/spec.md
 	 */
-	private function leaseOf(ObjectCreatingEvent $event): ?array {
+	private function leaseOf(Event $event): ?array {
+		if (($event instanceof ObjectCreatingEvent) === false) {
+			return null;
+		}
+
 		$entity = $event->getObject();
 		if (is_object($entity) === false || $this->schemaResolver->matchesSchema(entity: $entity, expectedSlug: self::SCHEMA_SLUG) === false) {
 			return null;
@@ -130,6 +148,8 @@ class LeaseExemptionClassificationListener implements IEventListener {
 	 * @param string $administrationId The lease's administration.
 	 *
 	 * @return array<int,array<string,mixed>>|null
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-exemptions/spec.md
 	 */
 	private function policies(string $administrationId): ?array {
 		if ($administrationId === '') {
@@ -153,6 +173,8 @@ class LeaseExemptionClassificationListener implements IEventListener {
 	 * @param string $administrationId The lease's administration.
 	 *
 	 * @return array<int,mixed>
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-exemptions/spec.md
 	 */
 	private function rows(string $administrationId): array {
 		$found = $this->objectService

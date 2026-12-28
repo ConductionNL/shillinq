@@ -42,25 +42,26 @@ class LeaseDisclosureReads {
 	 *
 	 * @param ObjectServiceInterface $objectService OpenRegister's object service.
 	 * @param LoggerInterface        $logger        Logs a failed read.
+	 * @param string                 $register      The register slug.
 	 */
 	public function __construct(
 		private readonly ObjectServiceInterface $objectService,
 		private readonly LoggerInterface $logger,
+		private readonly string $register,
 	) {
 	}//end __construct()
 
 	/**
 	 * The administration's active and modified leases, as payloads.
 	 *
-	 * @param string $register         The register slug.
 	 * @param string $administrationId Administration scope.
 	 *
 	 * @return list<array<string,mixed>>
 	 *
 	 * @spec openspec/specs/bookkeeping-lease-disclosures/spec.md
 	 */
-	public function activeLeases(string $register, string $administrationId): array {
-		$rows = $this->rows(schema: 'LeaseContract', register: $register, administrationId: $administrationId);
+	public function activeLeases(string $administrationId): array {
+		$rows = $this->rows(schema: 'LeaseContract', administrationId: $administrationId);
 
 		return array_values(
 			array_filter(
@@ -74,15 +75,14 @@ class LeaseDisclosureReads {
 	/**
 	 * The low-value threshold note of the administration's exemption policies; empty when there is none.
 	 *
-	 * @param string $register         The register slug.
 	 * @param string $administrationId Administration scope.
 	 *
 	 * @return string
 	 *
 	 * @spec openspec/specs/bookkeeping-lease-exemptions/spec.md#req-le-005-policy-changes-and-overrides-are-auditable
 	 */
-	public function thresholdNote(string $register, string $administrationId): string {
-		$rows = $this->rows(schema: 'LeasePortfolioExemption', register: $register, administrationId: $administrationId);
+	public function thresholdNote(string $administrationId): string {
+		$rows = $this->rows(schema: 'LeasePortfolioExemption', administrationId: $administrationId);
 
 		return (new LeaseThresholdReconciliation())->noteFrom(rows: $rows);
 	}//end thresholdNote()
@@ -93,33 +93,44 @@ class LeaseDisclosureReads {
 	 * ObjectService::findAll() hands back ObjectEntity rows, which payload() turns into arrays.
 	 *
 	 * @param string $schema           The schema.
-	 * @param string $register         The register slug.
 	 * @param string $administrationId Administration scope.
 	 *
 	 * @return array<mixed>
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-disclosures/spec.md
 	 */
-	private function rows(string $schema, string $register, string $administrationId): array {
+	private function rows(string $schema, string $administrationId): array {
 		try {
 			return $this->objectService
-				->setRegister($register)
+				->setRegister($this->register)
 				->setSchema($schema)
 				->findAll(['filters' => ['administrationId' => $administrationId]]);
 		} catch (Throwable $e) {
-			// Fail soft: an OpenRegister read failure yields an empty result rather than a
-			// stack trace to the client (ADR-005). Only the administration id is logged.
-			// The leases are what the disclosure is built from, so their failure is a warning;
-			// the policies only add a note, so theirs is debug.
-			$context = ['administrationId' => $administrationId, 'exception' => $e->getMessage()];
-			if ($schema === 'LeaseContract') {
-				$this->logger->warning('LeaseDisclosureService: failed to read leases for disclosure', $context);
-				return [];
-			}
-
-			$this->logger->debug('LeaseDisclosureService: failed to read exemption policies for disclosure', $context);
-
+			$this->report(schema: $schema, context: ['administrationId' => $administrationId, 'exception' => $e->getMessage()]);
 			return [];
 		}
 	}//end rows()
+
+	/**
+	 * Log a failed read. The leases are what the disclosure is built from, so their failure is a
+	 * warning; the policies only add a note, so theirs is debug. Only the administration id is
+	 * logged, never a stack trace (ADR-005).
+	 *
+	 * @param string              $schema  The schema that could not be read.
+	 * @param array<string,mixed> $context The administration and the exception message.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-disclosures/spec.md
+	 */
+	private function report(string $schema, array $context): void {
+		if ($schema === 'LeaseContract') {
+			$this->logger->warning('LeaseDisclosureService: failed to read leases for disclosure', $context);
+			return;
+		}
+
+		$this->logger->debug('LeaseDisclosureService: failed to read exemption policies for disclosure', $context);
+	}//end report()
 
 	/**
 	 * A findAll() row as its payload, or null for anything that is not a row.
@@ -127,6 +138,8 @@ class LeaseDisclosureReads {
 	 * @param mixed $row An array row or an ObjectEntity.
 	 *
 	 * @return array<string,mixed>|null
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-disclosures/spec.md
 	 */
 	private static function payload(mixed $row): ?array {
 		if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {

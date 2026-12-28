@@ -43,6 +43,8 @@ trait ScopedLeaseRows {
 	 * @param string $administrationId The administration.
 	 *
 	 * @return list<array<string,mixed>>
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-exemptions/spec.md#req-le-006-exempt-lease-gl-postings-shall-use-dedicated-account-subtypes
 	 */
 	private function rows(string $schema, string $administrationId): array {
 		$rows = ObjectRows::all(rows: $this->scoped(schema: $schema)->findAll(['filters' => ['administrationId' => $administrationId]]));
@@ -56,6 +58,8 @@ trait ScopedLeaseRows {
 	 * @param string $schema The schema.
 	 *
 	 * @return ObjectServiceInterface
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-exemptions/spec.md#req-le-006-exempt-lease-gl-postings-shall-use-dedicated-account-subtypes
 	 */
 	private function scoped(string $schema): ObjectServiceInterface {
 		return $this->objectService->setRegister($this->settings->getRegisterSlug())->setSchema($schema);

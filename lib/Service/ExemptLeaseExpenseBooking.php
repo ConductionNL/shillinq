@@ -94,6 +94,8 @@ class ExemptLeaseExpenseBooking {
 	 * @param string $month            The month, as Y-m.
 	 *
 	 * @return ExemptLeasePosting A posting without a lease.
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-exemptions/spec.md#req-le-006-exempt-lease-gl-postings-shall-use-dedicated-account-subtypes
 	 */
 	private function postingFor(string $administrationId, string $month): ExemptLeasePosting {
 		return new ExemptLeasePosting(
@@ -111,6 +113,8 @@ class ExemptLeaseExpenseBooking {
 	 * @param array<int,mixed>   $booked  The journal numbers already booked.
 	 *
 	 * @return string|null The id of the entry booked, or null when it already existed.
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-exemptions/spec.md#req-le-006-exempt-lease-gl-postings-shall-use-dedicated-account-subtypes
 	 */
 	private function bookNew(ExemptLeasePosting $posting, array $booked): ?string {
 		$journal = $this->expense->monthJournal(posting: $posting);
@@ -128,6 +132,8 @@ class ExemptLeaseExpenseBooking {
 	 * @param array<string,mixed> $journal The journal entry.
 	 *
 	 * @return string The saved entry's id.
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-exemptions/spec.md#req-le-006-exempt-lease-gl-postings-shall-use-dedicated-account-subtypes
 	 */
 	private function saveAndPost(array $journal): string {
 		$id = ObjectIdentifier::resolve(saved: $this->scoped(schema: 'JournalEntry')->saveObject($journal));
@@ -143,6 +149,8 @@ class ExemptLeaseExpenseBooking {
 	 * @param string              $month The month, as Y-m.
 	 *
 	 * @return bool
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-exemptions/spec.md#req-le-006-exempt-lease-gl-postings-shall-use-dedicated-account-subtypes
 	 */
 	private function runsIn(array $lease, string $month): bool {
 		$exempt = isset(ExemptLeaseExpense::EXPENSE_SUBTYPE[(string) ($lease['classification'] ?? '')]);
@@ -157,6 +165,8 @@ class ExemptLeaseExpenseBooking {
 	 * @param string              $month The month, as Y-m.
 	 *
 	 * @return bool
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-exemptions/spec.md#req-le-006-exempt-lease-gl-postings-shall-use-dedicated-account-subtypes
 	 */
 	private function spans(array $lease, string $month): bool {
 		$start = substr((string) ($lease['commencementDate'] ?? ''), 0, 7);

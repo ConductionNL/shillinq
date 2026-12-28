@@ -109,6 +109,8 @@ class LeaseExemptionSupersedeListener implements IEventListener {
 	 * @param Event $event The dispatched event.
 	 *
 	 * @return array<string,mixed>|null
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-exemptions/spec.md#req-le-005-policy-changes-and-overrides-are-auditable
 	 */
 	private function newPolicy(Event $event): ?array {
 		$entity = $this->createdEntity(event: $event);
@@ -132,6 +134,8 @@ class LeaseExemptionSupersedeListener implements IEventListener {
 	 * @param Event $event The dispatched event.
 	 *
 	 * @return object|null
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-exemptions/spec.md#req-le-005-policy-changes-and-overrides-are-auditable
 	 */
 	private function createdEntity(Event $event): ?object {
 		if ($event instanceof ObjectCreatedEvent) {
@@ -151,6 +155,8 @@ class LeaseExemptionSupersedeListener implements IEventListener {
 	 * @param array<string,mixed> $policy The policy.
 	 *
 	 * @return bool
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-exemptions/spec.md#req-le-005-policy-changes-and-overrides-are-auditable
 	 */
 	private function hasBoth(string $id, array $policy): bool {
 		return $id !== '' && trim((string) ($policy['administrationId'] ?? '')) !== '';
@@ -182,6 +188,8 @@ class LeaseExemptionSupersedeListener implements IEventListener {
 	 * @param array<string,mixed> $policy The new policy, with its id.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-exemptions/spec.md#req-le-005-policy-changes-and-overrides-are-auditable
 	 */
 	private function dispatch(array $policy): void {
 		$deferral = $this->resolveDeferral();
@@ -201,6 +209,8 @@ class LeaseExemptionSupersedeListener implements IEventListener {
 	 * The deferral service, or null when this instance cannot build it.
 	 *
 	 * @return ListenerDeferralService|null
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-exemptions/spec.md#req-le-005-policy-changes-and-overrides-are-auditable
 	 */
 	private function resolveDeferral(): ?ListenerDeferralService {
 		$deferral = null;
@@ -223,6 +233,8 @@ class LeaseExemptionSupersedeListener implements IEventListener {
 	 * @param array<string,mixed> $policy The new policy, with its id.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-exemptions/spec.md#req-le-005-policy-changes-and-overrides-are-auditable
 	 */
 	private function stampSafely(array $policy): void {
 		try {
@@ -241,6 +253,8 @@ class LeaseExemptionSupersedeListener implements IEventListener {
 	 * @param array<string,mixed> $policy The new policy, with its id.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-exemptions/spec.md#req-le-005-policy-changes-and-overrides-are-auditable
 	 */
 	private function stamp(array $policy): void {
 		$policies = $this->policiesOf(administrationId: (string) $policy['administrationId']);
@@ -258,6 +272,8 @@ class LeaseExemptionSupersedeListener implements IEventListener {
 	 * @param string $administrationId The administration.
 	 *
 	 * @return list<array<string,mixed>>
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-exemptions/spec.md#req-le-005-policy-changes-and-overrides-are-auditable
 	 */
 	private function policiesOf(string $administrationId): array {
 		$rows = $this->scoped()->findAll(['filters' => ['administrationId' => $administrationId]]);
@@ -269,6 +285,8 @@ class LeaseExemptionSupersedeListener implements IEventListener {
 	 * The object service scoped to the exemption policy schema.
 	 *
 	 * @return ObjectServiceInterface
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-exemptions/spec.md#req-le-005-policy-changes-and-overrides-are-auditable
 	 */
 	private function scoped(): ObjectServiceInterface {
 		return $this->objectService

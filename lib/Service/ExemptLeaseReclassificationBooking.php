@@ -103,6 +103,8 @@ class ExemptLeaseReclassificationBooking {
 	 * @param string              $date  The extension date.
 	 *
 	 * @return ExemptLeasePosting
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-exemptions/spec.md#req-le-007-exempt-leases-do-not-have-fixed-asset-records-or-payment-schedules
 	 */
 	private function postingFor(array $lease, string $date): ExemptLeasePosting {
 		$admin = (string) ($lease['administrationId'] ?? '');
@@ -122,6 +124,8 @@ class ExemptLeaseReclassificationBooking {
 	 * @param array<string,array<mixed>>  $stored  The administration's journal entries by number.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-exemptions/spec.md#req-le-007-exempt-leases-do-not-have-fixed-asset-records-or-payment-schedules
 	 */
 	private function reverseBooked(ExemptLeasePosting $posting, array $stored): void {
 		$booked = [];
@@ -146,6 +150,8 @@ class ExemptLeaseReclassificationBooking {
 	 * @param array{months:int,from:string} $term    The total term after the extension and the extension date.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-exemptions/spec.md#req-le-007-exempt-leases-do-not-have-fixed-asset-records-or-payment-schedules
 	 */
 	private function openRecognition(ExemptLeasePosting $posting, array $term): void {
 		$opening = $this->recognition->recognise(lease: $this->remainingLease(lease: $posting->lease, term: $term));
@@ -171,6 +177,8 @@ class ExemptLeaseReclassificationBooking {
 	 * @param array{months:int,from:string} $term  The total term after the extension and the extension date.
 	 *
 	 * @return array<string,mixed>
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-exemptions/spec.md#req-le-007-exempt-leases-do-not-have-fixed-asset-records-or-payment-schedules
 	 */
 	private function remainingLease(array $lease, array $term): array {
 		$elapsed = $this->monthsBetween(from: (string) ($lease['commencementDate'] ?? $term['from']), to: $term['from']);
@@ -185,6 +193,8 @@ class ExemptLeaseReclassificationBooking {
 	 * @param string              $from  The extension date.
 	 *
 	 * @return string
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-exemptions/spec.md#req-le-007-exempt-leases-do-not-have-fixed-asset-records-or-payment-schedules
 	 */
 	private function recognitionNumber(array $lease, string $from): string {
 		$admin = (string) ($lease['administrationId'] ?? '');
@@ -200,6 +210,8 @@ class ExemptLeaseReclassificationBooking {
 	 * @param array<string,mixed>       $opening  The recognition result.
 	 *
 	 * @return list<array<string,mixed>>
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-exemptions/spec.md#req-le-007-exempt-leases-do-not-have-fixed-asset-records-or-payment-schedules
 	 */
 	private function recognitionLines(array $accounts, array $opening): array {
 		$byType = array_column($accounts, 'accountNumber', 'leaseAccountSubtype');
@@ -221,6 +233,8 @@ class ExemptLeaseReclassificationBooking {
 	 * @param array<string,mixed> $journal The journal entry.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-exemptions/spec.md#req-le-007-exempt-leases-do-not-have-fixed-asset-records-or-payment-schedules
 	 */
 	private function saveAndPost(array $journal): void {
 		unset($journal['id'], $journal['uuid'], $journal['@self']);
@@ -237,6 +251,8 @@ class ExemptLeaseReclassificationBooking {
 	 * @param string              $until The date the months run to.
 	 *
 	 * @return list<string>
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-exemptions/spec.md#req-le-007-exempt-leases-do-not-have-fixed-asset-records-or-payment-schedules
 	 */
 	private function months(array $lease, string $until): array {
 		$start = substr((string) ($lease['commencementDate'] ?? ''), 0, 7);
@@ -262,6 +278,8 @@ class ExemptLeaseReclassificationBooking {
 	 * @param string $stop  The last month.
 	 *
 	 * @return bool
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-exemptions/spec.md#req-le-007-exempt-leases-do-not-have-fixed-asset-records-or-payment-schedules
 	 */
 	private function isRange(string $start, string $stop): bool {
 		return $start !== '' && $stop !== '' && $start <= $stop;
@@ -274,6 +292,8 @@ class ExemptLeaseReclassificationBooking {
 	 * @param string $to   The later date.
 	 *
 	 * @return int
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-exemptions/spec.md#req-le-007-exempt-leases-do-not-have-fixed-asset-records-or-payment-schedules
 	 */
 	private function monthsBetween(string $from, string $to): int {
 		$diff = (new DateTimeImmutable($from))->diff(new DateTimeImmutable($to));

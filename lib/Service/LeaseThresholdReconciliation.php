@@ -89,6 +89,8 @@ class LeaseThresholdReconciliation {
 	 * @param list<array<string,mixed>> $policies The policy records.
 	 *
 	 * @return list<array{from:string,threshold:float}>
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-exemptions/spec.md#req-le-005-policy-changes-and-overrides-are-auditable
 	 */
 	private function steps(array $policies): array {
 		$dated = $this->datedThresholds(policies: $policies);
@@ -112,6 +114,8 @@ class LeaseThresholdReconciliation {
 	 * @param list<array<string,mixed>> $policies The policy records.
 	 *
 	 * @return array<string,float>
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-exemptions/spec.md#req-le-005-policy-changes-and-overrides-are-auditable
 	 */
 	private function datedThresholds(array $policies): array {
 		$dated = [];

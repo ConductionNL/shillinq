@@ -111,6 +111,8 @@ class LeaseExemptionClassifier {
 	 * @param string           $day      The day, as Y-m-d.
 	 *
 	 * @return list<array<string,mixed>>
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-exemptions/spec.md#req-le-005-policy-changes-and-overrides-are-auditable
 	 */
 	private function eligible(array $policies, string $day): array {
 		return array_values(
@@ -181,6 +183,8 @@ class LeaseExemptionClassifier {
 	 * The classification when no policy is in effect at commencement.
 	 *
 	 * @return array{classification: string, rationale: string}
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-exemptions/spec.md#req-le-005-policy-changes-and-overrides-are-auditable
 	 */
 	private function unpoliced(): array {
 		return [
@@ -196,6 +200,8 @@ class LeaseExemptionClassifier {
 	 * @param array<string,mixed> $policy The policy in effect.
 	 *
 	 * @return array{classification: string, rationale: string}
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-exemptions/spec.md#req-le-005-policy-changes-and-overrides-are-auditable
 	 */
 	private function verdict(array $lease, array $policy): array {
 		if ($this->qualifiesShortTerm(lease: $lease, policy: $policy) === true) {
@@ -216,6 +222,8 @@ class LeaseExemptionClassifier {
 	 * @param array<string,mixed> $policy The policy in effect.
 	 *
 	 * @return string
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-exemptions/spec.md#req-le-005-policy-changes-and-overrides-are-auditable
 	 */
 	private function shortTermRationale(array $lease, array $policy): string {
 		return $this->prefix(policy: $policy).'IFRS 16.5 short-term exemption elected for '.(string) ($lease['assetClass'] ?? '')
@@ -229,6 +237,8 @@ class LeaseExemptionClassifier {
 	 * @param array<string,mixed> $policy The policy in effect.
 	 *
 	 * @return string
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-exemptions/spec.md#req-le-005-policy-changes-and-overrides-are-auditable
 	 */
 	private function lowValueRationale(array $lease, array $policy): string {
 		return $this->prefix(policy: $policy).'IFRS 16.6 low-value exemption elected for '.(string) ($lease['assetClass'] ?? '')
@@ -243,6 +253,8 @@ class LeaseExemptionClassifier {
 	 * @param array<string,mixed> $policy The policy in effect.
 	 *
 	 * @return string
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-exemptions/spec.md#req-le-005-policy-changes-and-overrides-are-auditable
 	 */
 	private function capitalisedRationale(array $lease, array $policy): string {
 		return $this->prefix(policy: $policy).'no exemption applies to this '.(string) ($lease['assetClass'] ?? '').' lease; it is capitalised.';
@@ -254,6 +266,8 @@ class LeaseExemptionClassifier {
 	 * @param array<string,mixed> $policy The policy in effect.
 	 *
 	 * @return string
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-exemptions/spec.md#req-le-005-policy-changes-and-overrides-are-auditable
 	 */
 	private function prefix(array $policy): string {
 		return 'Policy '.($this->policyId(policy: $policy) ?? '(unnamed)').' effective '.$this->effectiveDay(policy: $policy).': ';
@@ -265,6 +279,8 @@ class LeaseExemptionClassifier {
 	 * @param array<string,mixed> $lease The lease.
 	 *
 	 * @return int
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-exemptions/spec.md#req-le-005-policy-changes-and-overrides-are-auditable
 	 */
 	private function term(array $lease): int {
 		return (int) ($lease['nonCancellableTermMonths'] ?? 0);
@@ -276,6 +292,8 @@ class LeaseExemptionClassifier {
 	 * @param array<string,mixed> $policy The policy.
 	 *
 	 * @return string
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-exemptions/spec.md#req-le-005-policy-changes-and-overrides-are-auditable
 	 */
 	private function effectiveDay(array $policy): string {
 		return substr(trim((string) ($policy['policyEffectiveDate'] ?? '')), 0, 10);
@@ -288,6 +306,8 @@ class LeaseExemptionClassifier {
 	 * @param string              $day    The day, as Y-m-d.
 	 *
 	 * @return bool
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-exemptions/spec.md#req-le-005-policy-changes-and-overrides-are-auditable
 	 */
 	private function effectiveOn(array $policy, string $day): bool {
 		$effective = $this->effectiveDay(policy: $policy);
@@ -302,6 +322,8 @@ class LeaseExemptionClassifier {
 	 * @param string|null         $policyId The policy in effect, for the audit trail.
 	 *
 	 * @return array{classification:string,classificationRationale:string,exemptionPolicy:?string,overridden:bool}|null
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-exemptions/spec.md#req-le-005-policy-changes-and-overrides-are-auditable
 	 */
 	private function override(array $lease, ?string $policyId): ?array {
 		$classification = (string) ($lease['classification'] ?? '');
@@ -326,6 +348,8 @@ class LeaseExemptionClassifier {
 	 * @param array<string,mixed> $policy The policy in effect.
 	 *
 	 * @return bool
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-exemptions/spec.md#req-le-005-policy-changes-and-overrides-are-auditable
 	 */
 	private function qualifiesShortTerm(array $lease, array $policy): bool {
 		$term = $this->term(lease: $lease);
@@ -344,6 +368,8 @@ class LeaseExemptionClassifier {
 	 * @param array<string,mixed> $policy The policy in effect.
 	 *
 	 * @return bool
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-exemptions/spec.md#req-le-005-policy-changes-and-overrides-are-auditable
 	 */
 	private function qualifiesLowValue(array $lease, array $policy): bool {
 		$value     = $lease['assetFairValueWhenNew'] ?? null;
@@ -367,6 +393,8 @@ class LeaseExemptionClassifier {
 	 * @param string $assetClass The lease's asset class.
 	 *
 	 * @return bool
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-exemptions/spec.md#req-le-005-policy-changes-and-overrides-are-auditable
 	 */
 	private function elected(mixed $byClass, string $assetClass): bool {
 		if (is_array($byClass) === false || $assetClass === '') {
@@ -388,6 +416,8 @@ class LeaseExemptionClassifier {
 	 * @param array<string,mixed>|null $policy The policy, or null.
 	 *
 	 * @return string|null
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-exemptions/spec.md#req-le-005-policy-changes-and-overrides-are-auditable
 	 */
 	private function policyId(?array $policy): ?string {
 		if ($policy === null) {
@@ -411,6 +441,8 @@ class LeaseExemptionClassifier {
 	 * @param mixed $value The amount.
 	 *
 	 * @return string
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-exemptions/spec.md#req-le-005-policy-changes-and-overrides-are-auditable
 	 */
 	private function amount(mixed $value): string {
 		return number_format((float) $value, 2, '.', '');
@@ -424,6 +456,8 @@ class LeaseExemptionClassifier {
 	 * @param string|null                                      $policyId The policy applied.
 	 *
 	 * @return array{classification:string,classificationRationale:string,exemptionPolicy:?string,overridden:bool}
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-exemptions/spec.md#req-le-005-policy-changes-and-overrides-are-auditable
 	 */
 	private function result(array $verdict, ?string $policyId): array {
 		return [

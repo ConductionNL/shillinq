@@ -121,6 +121,8 @@ class ExemptLeaseExpense {
 	 * @param string                    $subtype  The subtype.
 	 *
 	 * @return list<string>
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-exemptions/spec.md#req-le-002-short-term-exemption-ifrs-165-applies-to-leases-with-non-cancellable-term-12-months
 	 */
 	private function numbersOf(array $accounts, string $subtype): array {
 		$carrying = array_filter($accounts, static fn (array $account): bool => ($account['leaseAccountSubtype'] ?? null) === $subtype);
@@ -189,6 +191,8 @@ class ExemptLeaseExpense {
 	 * @param string              $month The month, as Y-m.
 	 *
 	 * @return string
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-exemptions/spec.md#req-le-002-short-term-exemption-ifrs-165-applies-to-leases-with-non-cancellable-term-12-months
 	 */
 	private function journalNumber(array $lease, string $month): string {
 		$admin = (string) ($lease['administrationId'] ?? '');
@@ -204,6 +208,8 @@ class ExemptLeaseExpense {
 	 * @param string                                                                     $text  The entry's description.
 	 *
 	 * @return list<array{accountNumber:string,side:string,amount:float,description:string}>
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-exemptions/spec.md#req-le-002-short-term-exemption-ifrs-165-applies-to-leases-with-non-cancellable-term-12-months
 	 */
 	private function journalLines(array $lines, string $text): array {
 		return array_map(
