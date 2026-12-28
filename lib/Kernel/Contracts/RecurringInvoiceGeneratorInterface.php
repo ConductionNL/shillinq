@@ -24,6 +24,8 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Kernel\Contracts;
 
+use OCA\Shillinq\Service\HeldPeriodDecision;
+
 /**
  * Contract of RecurringInvoiceGenerator.
  *
@@ -62,9 +64,8 @@ interface RecurringInvoiceGeneratorInterface {
 	/**
 	 * Issue or skip one missed period a scheduled run held on a profile.
 	 *
-	 * @param array<string,mixed> $profile       The RecurringInvoiceProfile object.
-	 * @param string              $billingPeriod The held period key (YYYY-MM).
-	 * @param bool                $issue         True to create the period's invoice, false to skip it.
+	 * @param array<string,mixed> $profile  The RecurringInvoiceProfile object.
+	 * @param HeldPeriodDecision  $decision The held period and whether to issue or skip it.
 	 *
 	 * @return array<string,mixed> Result: ['invoice' => array|null, 'profile' => array, 'billingPeriod' => string].
 	 *
@@ -72,5 +73,5 @@ interface RecurringInvoiceGeneratorInterface {
 	 *
 	 * @spec openspec/changes/bounded-catch-up-holds-older-periods/proposal.md
 	 */
-	public function decideHeldPeriod(array $profile, string $billingPeriod, bool $issue): array;
+	public function decideHeldPeriod(array $profile, HeldPeriodDecision $decision): array;
 }//end interface

@@ -54,27 +54,22 @@ final class MissedPeriodHold {
 	 * @spec openspec/specs/recurring-invoicing/spec.md
 	 */
 	public static function apply(array $profile, string $today): array {
-		if (($profile['issueMode'] ?? '') !== 'auto-issue') {
-			return $profile;
-		}
-
 		$missed = self::missed(profile: $profile, today: $today);
 		if (count($missed) < 2) {
 			return $profile;
 		}
 
-		$held = (array)($profile['heldPeriods'] ?? []);
-		foreach (array_slice($missed, 0, -1) as $period) {
-			$held[] = self::entry(profile: $profile, billingPeriod: $period, today: $today);
-		}
-
-		$profile['heldPeriods'] = $held;
+		$entries = array_map(
+			static fn (string $period): array => (self::entry(profile: $profile, billingPeriod: $period) + ['heldAt' => $today]),
+			array_slice($missed, 0, -1)
+		);
+		$profile['heldPeriods'] = array_merge((array)($profile['heldPeriods'] ?? []), $entries);
 		$profile['lastBillingPeriod'] = $missed[(count($missed) - 2)];
 		return $profile;
 	}//end apply()
 
 	/**
-	 * The billing periods whose run date has passed, oldest first.
+	 * The billing periods whose run date has passed, oldest first; none unless the profile auto-issues.
 	 *
 	 * @param array<string,mixed> $profile The profile.
 	 * @param string              $today   Today (Y-m-d).
@@ -82,6 +77,10 @@ final class MissedPeriodHold {
 	 * @return list<string> The period keys (Y-m).
 	 */
 	private static function missed(array $profile, string $today): array {
+		if (($profile['issueMode'] ?? '') !== 'auto-issue') {
+			return [];
+		}
+
 		$missed = [RecurringInvoiceGenerator::dueBillingPeriod(profile: $profile)];
 		for ($found = 1; $found < self::LOOK_AHEAD; $found++) {
 			$profile['lastBillingPeriod'] = $missed[($found - 1)];
@@ -116,15 +115,14 @@ final class MissedPeriodHold {
 	}//end runDateAfter()
 
 	/**
-	 * One held period: which period, where it starts and ends, and when it was held.
+	 * One held period: which period, and where it starts and ends.
 	 *
 	 * @param array<string,mixed> $profile       The profile.
 	 * @param string              $billingPeriod The held period key (Y-m).
-	 * @param string              $today         The day it was held (Y-m-d).
 	 *
 	 * @return array<string,string> The entry.
 	 */
-	private static function entry(array $profile, string $billingPeriod, string $today): array {
+	private static function entry(array $profile, string $billingPeriod): array {
 		$profile['lastBillingPeriod'] = $billingPeriod;
 		$nextStart = RecurringInvoiceGenerator::periodStartDate(
 			billingPeriod: RecurringInvoiceGenerator::dueBillingPeriod(profile: $profile)
@@ -134,7 +132,6 @@ final class MissedPeriodHold {
 			'billingPeriod' => $billingPeriod,
 			'periodStart'   => RecurringInvoiceGenerator::periodStartDate(billingPeriod: $billingPeriod),
 			'periodEnd'     => (new DateTimeImmutable($nextStart))->modify('-1 day')->format('Y-m-d'),
-			'heldAt'        => $today,
 		];
 	}//end entry()
 }//end class

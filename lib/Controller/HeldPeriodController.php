@@ -28,6 +28,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Kernel\AppIdentity;
 use OCA\Shillinq\Kernel\Contracts\AdministrationContextServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\RecurringInvoiceGeneratorInterface;
+use OCA\Shillinq\Service\HeldPeriodDecision;
 use OCA\Shillinq\Util\ObjectIdentifier;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -61,16 +62,16 @@ class HeldPeriodController extends Controller {
 	 * @param RecurringInvoiceGeneratorInterface    $generator      Issues or skips the period.
 	 * @param ObjectServiceInterface                $objectService  Loads the profile.
 	 * @param AdministrationContextServiceInterface $administration Says which administrations the caller may use.
-	 * @param IUserSession                          $userSession    The user session.
 	 * @param LoggerInterface                       $logger         Logger; no stack traces reach the client.
+	 * @param IUserSession                          $userSession    The user session.
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly RecurringInvoiceGeneratorInterface $generator,
 		private readonly ObjectServiceInterface $objectService,
 		private readonly AdministrationContextServiceInterface $administration,
-		private readonly IUserSession $userSession,
 		private readonly LoggerInterface $logger,
+		private readonly IUserSession $userSession,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -106,33 +107,76 @@ class HeldPeriodController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function decide(string $profileId, string $billingPeriod): JSONResponse {
-		if ($this->userSession->getUser() === null) {
-			return new JSONResponse(['error' => 'Not logged in'], Http::STATUS_UNAUTHORIZED);
-		}
-
 		$decision = (string)$this->request->getParam('decision', '');
-		if (in_array($decision, ['issue', 'skip'], true) === false || preg_match(self::PERIOD_PATTERN, $billingPeriod) !== 1) {
-			return new JSONResponse(['error' => 'Invalid decision or billing period'], Http::STATUS_BAD_REQUEST);
+		$refusal = $this->requestRefusal(decision: $decision, billingPeriod: $billingPeriod);
+		if ($refusal !== null) {
+			return $refusal;
 		}
 
+		return $this->settle(profileId: $profileId, decision: new HeldPeriodDecision($billingPeriod, $decision === 'issue'));
+	}//end decide()
+
+	/**
+	 * Issue or skip the period on the profile, answering the refusal or the result.
+	 *
+	 * @param string             $profileId The profile id.
+	 * @param HeldPeriodDecision $decision  The period and the outcome.
+	 *
+	 * @return JSONResponse The result, a 400 or 404, or a 500 without the failure's message.
+	 */
+	private function settle(string $profileId, HeldPeriodDecision $decision): JSONResponse {
 		try {
-			$scoped = $this->objectService->setRegister('shillinq')->setSchema('RecurringInvoiceProfile');
-			$profile = ObjectIdentifier::findOne(scoped: $scoped, id: $profileId);
-			if ($profile === null || $this->administration->canAccess(administrationId: (string)($profile['administrationId'] ?? '')) === false) {
-				return new JSONResponse(['error' => 'Not found'], Http::STATUS_NOT_FOUND);
+			$profile = $this->heldProfile(profileId: $profileId, billingPeriod: $decision->billingPeriod);
+			if ($profile instanceof JSONResponse) {
+				return $profile;
 			}
 
-			$heldKeys = array_column((array)($profile['heldPeriods'] ?? []), 'billingPeriod');
-			if (in_array($billingPeriod, $heldKeys, true) === false) {
-				return new JSONResponse(['error' => 'Period ' . $billingPeriod . ' is not held on this profile'], Http::STATUS_BAD_REQUEST);
-			}
-
-			$result = $this->generator->decideHeldPeriod(profile: $profile, billingPeriod: $billingPeriod, issue: $decision === 'issue');
+			return new JSONResponse($this->generator->decideHeldPeriod(profile: $profile, decision: $decision), Http::STATUS_OK);
 		} catch (Throwable $e) {
 			$this->logger->error('HeldPeriodController: decide failed', ['profileId' => $profileId, 'exception' => $e->getMessage()]);
 			return new JSONResponse(['error' => 'Could not decide the held period'], Http::STATUS_INTERNAL_SERVER_ERROR);
 		}
+	}//end settle()
 
-		return new JSONResponse($result, Http::STATUS_OK);
-	}//end decide()
+	/**
+	 * The answer for a caller who is not signed in or sent a bad decision or period key, or null.
+	 *
+	 * @param string $decision      The decision from the request.
+	 * @param string $billingPeriod The period key from the path.
+	 *
+	 * @return JSONResponse|null The refusal.
+	 */
+	private function requestRefusal(string $decision, string $billingPeriod): ?JSONResponse {
+		if ($this->userSession->getUser() === null) {
+			return new JSONResponse(['error' => 'Not logged in'], Http::STATUS_UNAUTHORIZED);
+		}
+
+		if (in_array($decision, ['issue', 'skip'], true) === false || preg_match(self::PERIOD_PATTERN, $billingPeriod) !== 1) {
+			return new JSONResponse(['error' => 'Invalid decision or billing period'], Http::STATUS_BAD_REQUEST);
+		}
+
+		return null;
+	}//end requestRefusal()
+
+	/**
+	 * The profile when the caller may use it and it holds the period, else the refusal to answer.
+	 *
+	 * @param string $profileId     The profile id.
+	 * @param string $billingPeriod The held period key.
+	 *
+	 * @return array<string,mixed>|JSONResponse The profile, or a 404 or 400.
+	 */
+	private function heldProfile(string $profileId, string $billingPeriod): array|JSONResponse {
+		$scoped = $this->objectService->setRegister('shillinq')->setSchema('RecurringInvoiceProfile');
+		$profile = ObjectIdentifier::findOne(scoped: $scoped, id: $profileId);
+		if ($profile === null || $this->administration->canAccess(administrationId: (string)($profile['administrationId'] ?? '')) === false) {
+			return new JSONResponse(['error' => 'Not found'], Http::STATUS_NOT_FOUND);
+		}
+
+		if (in_array($billingPeriod, array_column((array)($profile['heldPeriods'] ?? []), 'billingPeriod'), true) === false) {
+			return new JSONResponse(['error' => 'Period ' . $billingPeriod . ' is not held on this profile'], Http::STATUS_BAD_REQUEST);
+		}
+
+		return $profile;
+	}//end heldProfile()
 }//end class

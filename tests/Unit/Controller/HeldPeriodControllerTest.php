@@ -25,6 +25,7 @@ namespace OCA\Shillinq\Tests\Unit\Controller;
 use OCA\Shillinq\Controller\HeldPeriodController;
 use OCA\Shillinq\Kernel\Contracts\AdministrationContextServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\RecurringInvoiceGeneratorInterface;
+use OCA\Shillinq\Service\HeldPeriodDecision;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
@@ -163,8 +164,8 @@ final class HeldPeriodControllerTest extends TestCase {
 		$generator = $this->createMock(RecurringInvoiceGeneratorInterface::class);
 		$flags = [];
 		$generator->method('decideHeldPeriod')->willReturnCallback(
-			static function (array $profile, string $billingPeriod, bool $issue) use (&$flags, $result): array {
-				$flags[] = [$billingPeriod, $issue];
+			static function (array $profile, HeldPeriodDecision $decision) use (&$flags, $result): array {
+				$flags[] = [$decision->billingPeriod, $decision->issue];
 				return $result;
 			}
 		);
@@ -185,7 +186,8 @@ final class HeldPeriodControllerTest extends TestCase {
 	 */
 	public function testThePeriodMayComeFromTheBody(): void {
 		$generator = $this->createMock(RecurringInvoiceGeneratorInterface::class);
-		$generator->expects(self::once())->method('decideHeldPeriod')->with(self::anything(), '2027-01', false)->willReturn(['invoice' => null]);
+		$isSkipOf2027 = static fn (HeldPeriodDecision $decision): bool => ($decision->billingPeriod === '2027-01' && $decision->issue === false);
+		$generator->expects(self::once())->method('decideHeldPeriod')->with(self::anything(), self::callback($isSkipOf2027))->willReturn(['invoice' => null]);
 
 		$named = $this->controller(['decision' => 'skip', 'billingPeriod' => '2027-01'], $generator);
 		$response = $named->decideNamed('prof-1');

@@ -194,8 +194,7 @@ class RecurringInvoiceGenerator implements RecurringInvoiceGeneratorInterface {
 	 * where the run left it.
 	 *
 	 * @param array<string,mixed> $profile       The RecurringInvoiceProfile.
-	 * @param string              $billingPeriod The held period key (Y-m).
-	 * @param bool                $issue         True to create the period's invoice, false to skip it.
+	 * @param HeldPeriodDecision  $decision      The held period and whether to issue or skip it.
 	 *
 	 * @return array<string,mixed> Result: ['invoice' => array|null, 'profile' => array, 'billingPeriod' => string].
 	 *
@@ -203,7 +202,8 @@ class RecurringInvoiceGenerator implements RecurringInvoiceGeneratorInterface {
 	 *
 	 * @spec openspec/changes/bounded-catch-up-holds-older-periods/proposal.md
 	 */
-	public function decideHeldPeriod(array $profile, string $billingPeriod, bool $issue): array {
+	public function decideHeldPeriod(array $profile, HeldPeriodDecision $decision): array {
+		$billingPeriod = $decision->billingPeriod;
 		$held = array_values((array)($profile['heldPeriods'] ?? []));
 		$rest = array_values(array_filter($held, static fn (array $entry): bool => ($entry['billingPeriod'] ?? '') !== $billingPeriod));
 		if (count($rest) === count($held)) {
@@ -211,7 +211,7 @@ class RecurringInvoiceGenerator implements RecurringInvoiceGeneratorInterface {
 		}
 
 		$invoice = null;
-		if ($issue === true) {
+		if ($decision->issue === true) {
 			$invoice = $this->issueHeldInvoice(profile: $profile, billingPeriod: $billingPeriod);
 		}
 

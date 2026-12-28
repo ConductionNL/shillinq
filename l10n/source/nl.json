@@ -9278,7 +9278,14 @@
         "The size, taken over as it is into the SKU.": "De maat, ongewijzigd overgenomen in de SKU.",
         "Colour": "Kleur",
         "The colour the SKU template maps to a colour code.": "De kleur die het SKU-sjabloon vertaalt naar een kleurcode.",
-        "Manufacturer": "Fabrikant"
+        "Manufacturer": "Fabrikant",
+        "Issue a held period": "Een vastgehouden periode factureren",
+        "Skip a held period": "Een vastgehouden periode overslaan",
+        "Held period": "Vastgehouden periode",
+        "Decision": "Beslissing",
+        "The period key from the held periods above, for example 2027-01.": "De periodesleutel uit de vastgehouden perioden hierboven, bijvoorbeeld 2027-01.",
+        "The invoice for the held period is created.": "De factuur voor de vastgehouden periode is aangemaakt.",
+        "The held period is skipped.": "De vastgehouden periode is overgeslagen."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

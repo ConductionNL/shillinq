@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Tests\Unit\Service;
 
+use OCA\Shillinq\Service\HeldPeriodDecision;
 use OCA\Shillinq\Service\MissedPeriodHold;
 use OCA\Shillinq\Service\RecurringInvoiceGenerator;
 use OCP\IAppConfig;
@@ -170,7 +171,7 @@ final class MissedPeriodHoldTest extends TestCase {
 		$generator->runScheduled('2027-03-15');
 		$profile = $os->dump('RecurringInvoiceProfile')[0];
 
-		$result = $generator->decideHeldPeriod($profile, '2027-01', true);
+		$result = $generator->decideHeldPeriod($profile, new HeldPeriodDecision('2027-01', true));
 
 		self::assertSame('2027-01', $result['invoice']['billingPeriod'] ?? $result['invoice']['periodId']);
 		self::assertCount(2, $os->dump('ARInvoice'));
@@ -191,7 +192,7 @@ final class MissedPeriodHoldTest extends TestCase {
 		$generator = $this->generator($os);
 		$generator->runScheduled('2027-03-15');
 
-		$result = $generator->decideHeldPeriod($os->dump('RecurringInvoiceProfile')[0], '2027-02', false);
+		$result = $generator->decideHeldPeriod($os->dump('RecurringInvoiceProfile')[0], new HeldPeriodDecision('2027-02', false));
 
 		self::assertNull($result['invoice']);
 		self::assertCount(1, $os->dump('ARInvoice'));
@@ -208,7 +209,7 @@ final class MissedPeriodHoldTest extends TestCase {
 		$generator = $this->generator(new InMemoryObjectService());
 
 		$this->expectException(\RuntimeException::class);
-		$generator->decideHeldPeriod($this->profile(), '2027-01', true);
+		$generator->decideHeldPeriod($this->profile(), new HeldPeriodDecision('2027-01', true));
 
 	}//end testAPeriodThatIsNotHeldIsRefused()
 }

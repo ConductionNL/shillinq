@@ -402,10 +402,10 @@ class McpInvoiceToolsTest extends TestCase {
 		$tools = $this->tools(canAccess: true, accessible: ['adm-1', 'adm-2']);
 		$profile = ['id' => 'p-1', 'administrationId' => 'adm-1', 'status' => 'active'];
 		$this->recurring->expects($this->exactly(2))->method('decideHeldPeriod')->willReturnCallback(
-			function (array $given, string $period, bool $issue) use ($profile): array {
+			function (array $given, \OCA\Shillinq\Service\HeldPeriodDecision $decision) use ($profile): array {
 				$this->assertSame($profile, $given);
-				$this->assertSame('2026-09', $period);
-				return ['invoice' => ($issue === true ? ['id' => 'inv-1'] : null), 'profile' => $given, 'billingPeriod' => $period];
+				$this->assertSame('2026-09', $decision->billingPeriod);
+				return ['invoice' => ($decision->issue === true ? ['id' => 'inv-1'] : null), 'profile' => $given, 'billingPeriod' => $decision->billingPeriod];
 			}
 		);
 		$args = ['administrationId' => 'adm-1', 'profileId' => 'p-1', 'billingPeriod' => '2026-09', 'outcome' => 'issue'];

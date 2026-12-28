@@ -166,10 +166,8 @@ class ShillinqToolProvider implements IMcpToolProvider {
 	private function run(string $toolId, array $arguments): array {
 		$descriptor = $this->descriptor(toolId: $toolId);
 		if ($descriptor === null) {
-			return McpResult::error(
-				code: 'unknown_tool',
-				message: "Unknown tool id '{$toolId}'. Available tools: " . implode(', ', array_column(self::tools(), 'id')) . '.'
-			);
+			$known = implode(', ', array_column(self::tools(), 'id'));
+			return McpResult::error(code: 'unknown_tool', message: "Unknown tool id '{$toolId}'. Available tools: {$known}.");
 		}
 
 		$problems = $this->validator->problems(schema: $descriptor['inputSchema'], arguments: $arguments);
