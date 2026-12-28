@@ -164,9 +164,15 @@ class IcpService implements IcpServiceInterface {
 	 * @return void
 	 */
 	private function recordRecentBreaches(string $administrationId, string $date): void {
-		$quarter = intdiv(((int)substr($date, 5, 2) - 1), 3) + 1;
-		foreach (array_unique([max(1, ($quarter - 1)), $quarter]) as $checked) {
-			$period = sprintf('%s-Q%d', substr($date, 0, 4), $checked);
+		$year = (int)substr($date, 0, 4);
+		$quarter = (intdiv(((int)substr($date, 5, 2) - 1), 3) + 1);
+		// In the first quarter the previous quarter is Q4 of last year.
+		$previous = sprintf('%d-Q%d', $year, ($quarter - 1));
+		if ($quarter === 1) {
+			$previous = sprintf('%d-Q4', ($year - 1));
+		}
+
+		foreach ([$previous, sprintf('%d-Q%d', $year, $quarter)] as $period) {
 			$this->periodicity()->recordBreach(
 				administrationId: $administrationId,
 				quarterSupplies: $this->suppliesForPeriod(administrationId: $administrationId, period: $period)

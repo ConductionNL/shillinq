@@ -366,6 +366,27 @@ final class IcpServiceTest extends TestCase {
 	}//end testPeriodicityStatusRecordsTheBreachOfThePreviousQuarter()
 
 	/**
+	 * Reading the status in January records a breach of Q4 of the year before (REQ-ICP-002).
+	 *
+	 * @return void
+	 */
+	public function testPeriodicityStatusInJanuaryRecordsTheBreachOfLastYearsFourthQuarter(): void {
+		$service = $this->buildService(
+			[
+				$this->supply('adm-1', '2025-11-03', 'BE0123456789', 'L', 49800.0),
+				$this->supply('adm-1', '2025-12-18', 'BE0123456789', 'L', 300.0),
+			],
+			[]
+		);
+
+		$status = $service->periodicityStatus(administrationId: 'adm-1', date: '2026-01-05');
+
+		self::assertSame('2025-Q4', $status['switch']['triggerQuarter']);
+		self::assertSame('2026-01-01', $status['switch']['effectiveDate']);
+		self::assertSame('monthly', $status['periodicity']);
+	}//end testPeriodicityStatusInJanuaryRecordsTheBreachOfLastYearsFourthQuarter()
+
+	/**
 	 * A revert that is not offered is refused and stores nothing.
 	 *
 	 * @return void
