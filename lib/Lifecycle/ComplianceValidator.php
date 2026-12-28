@@ -161,31 +161,41 @@ class ComplianceValidator {
 	 * @return array{ruleNumber: string, ruleName: string, ruleType: string, passed: bool, severity: string, reason: string|null}
 	 */
 	private function ruleResult(array $rule, array $account): array {
-		$ruleType = (string)($rule['ruleType'] ?? '');
-		try {
-			$passed = $this->evaluateRule(rule: $rule, account: $account);
-			$reason = null;
-			if ($passed === false) {
-				$reason = $this->failureReason(ruleType: $ruleType);
-			}
-		} catch (\Throwable $e) {
-			$passed = false;
-			$reason = 'The rule could not be evaluated.';
-			$this->logger->error(
-				'ComplianceValidator: rule evaluation failed while building report results',
-				['accountId' => $this->accountRef(account: $account), 'exception' => $e->getMessage()]
-			);
-		}
+		$outcome = $this->outcome(rule: $rule, account: $account);
 
 		return [
 			'ruleNumber' => (string)($rule['ruleNumber'] ?? ''),
 			'ruleName' => (string)($rule['name'] ?? ''),
-			'ruleType' => $ruleType,
-			'passed' => $passed,
+			'ruleType' => (string)($rule['ruleType'] ?? ''),
+			'passed' => $outcome['passed'],
 			'severity' => (string)($rule['severity'] ?? 'blocking'),
-			'reason' => $reason,
+			'reason' => $outcome['reason'],
 		];
 	}//end ruleResult()
+
+	/**
+	 * Whether a rule passed for an account, and why not; a rule that cannot be evaluated fails.
+	 *
+	 * @param array<string,mixed> $rule    The BankingRule.
+	 * @param array<string,mixed> $account The treasury account.
+	 *
+	 * @return array{passed: bool, reason: string|null}
+	 */
+	private function outcome(array $rule, array $account): array {
+		try {
+			if ($this->evaluateRule(rule: $rule, account: $account) === true) {
+				return ['passed' => true, 'reason' => null];
+			}
+		} catch (\Throwable $e) {
+			$this->logger->error(
+				'ComplianceValidator: rule evaluation failed while building report results',
+				['accountId' => $this->accountRef(account: $account), 'exception' => $e->getMessage()]
+			);
+			return ['passed' => false, 'reason' => 'The rule could not be evaluated.'];
+		}
+
+		return ['passed' => false, 'reason' => $this->failureReason(ruleType: (string)($rule['ruleType'] ?? ''))];
+	}//end outcome()
 
 	/**
 	 * Why a rule of this type failed, in words a treasurer reads on the report.
