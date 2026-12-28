@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Tests\Unit\Controller;
 
+use OCA\Shillinq\Tests\Support\DataSets;
 use OCA\Shillinq\Controller\InventoryAdjustmentController;
 use OCA\Shillinq\Service\AdministrationContextService;
 use OCA\Shillinq\Service\LandedCostAllocationService;
@@ -166,6 +167,15 @@ final class InventoryAdjustmentGoldenTest extends TestCase {
 	}//end validCalls()
 
 	/**
+	 * The first 2 columns of validCalls().
+	 *
+	 * @return array<int|string, array<int, mixed>>
+	 */
+	public static function validCallsLeading2(): array {
+		return DataSets::leading(sets: self::validCalls(), count: 2);
+	}//end validCallsLeading2()
+
+	/**
 	 * Anonymous callers are refused first; foreign administrations with a 404.
 	 *
 	 * @param string $action The action.
@@ -173,7 +183,7 @@ final class InventoryAdjustmentGoldenTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	#[DataProvider('validCalls')]
+	#[DataProvider('validCallsLeading2')]
 	public function testCallerAndAdministrationAreChecked(string $action, array $params): void {
 		$this->context->method('currentUserId')->willReturnOnConsecutiveCalls(null, 'alice');
 		$this->context->expects(self::once())->method('canAccess')->with('adm-1')->willReturn(false);

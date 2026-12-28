@@ -42,11 +42,11 @@ final class ConnectionReportJobTest extends TestCase {
 	 * @return void
 	 */
 	public function testARunReportsEveryCalledFamilyOnce(): void {
-		$reporter = $this->createMock(originalClassName: ConnectionReportService::class);
+		$reporter = $this->createMock(type: ConnectionReportService::class);
 		$reporter->expects($this->once())->method('reportAdapterBindings')->willReturn(['mollie' => 'simulated']);
 
 		$job = new ConnectionReportJob(
-			time: $this->createMock(originalClassName: ITimeFactory::class),
+			time: $this->createMock(type: ITimeFactory::class),
 			reporter: $reporter,
 		);
 
@@ -64,8 +64,8 @@ final class ConnectionReportJobTest extends TestCase {
 	 */
 	public function testTheJobRunsOnceADay(): void {
 		$job = new ConnectionReportJob(
-			time: $this->createMock(originalClassName: ITimeFactory::class),
-			reporter: $this->createMock(originalClassName: ConnectionReportService::class),
+			time: $this->createMock(type: ITimeFactory::class),
+			reporter: $this->createMock(type: ConnectionReportService::class),
 		);
 
 		$interval = new ReflectionProperty($job, 'interval');

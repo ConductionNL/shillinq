@@ -222,9 +222,9 @@ final class ConfirmationApiGoldenTest extends TestCase {
 
 		// Every token here was issued for the user `scheduler`; a token without
 		// an issuer is covered by ConfirmationApiControllerTest.
-		$users = $this->createMock(originalClassName: \OCP\IUserManager::class);
-		$users->method('get')->willReturn($this->createMock(originalClassName: \OCP\IUser::class));
-		$jobs = $this->createMock(originalClassName: \OCP\BackgroundJob\IJobList::class);
+		$users = $this->createMock(type: \OCP\IUserManager::class);
+		$users->method('get')->willReturn($this->createMock(type: \OCP\IUser::class));
+		$jobs = $this->createMock(type: \OCP\BackgroundJob\IJobList::class);
 
 		$confirmations = new \OCA\Shillinq\Service\Booking\TokenConfirmationRunner(transitions: $transitions, users: $users, jobs: $jobs);
 

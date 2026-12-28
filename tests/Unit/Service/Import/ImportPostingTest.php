@@ -65,8 +65,6 @@ use OCA\OpenRegister\Contract\ObjectSaveOptions as PublishedObjectSaveOptions;
 #[UsesClass(\OCA\Shillinq\Service\Ledger\Booking\StagedBookings::class)]
 #[UsesClass(\OCA\Shillinq\Service\Ledger\Booking\VatCodeTable::class)]
 #[UsesClass(\OCA\Shillinq\Service\Ledger\Booking\VatSplit::class)]
-#[UsesClass(\OCA\Shillinq\Service\Import\ImportBookingEntries::class)]
-#[UsesClass(\OCA\Shillinq\Service\Import\LedgerAccountIndex::class)]
 #[UsesClass(\OCA\Shillinq\Service\Ledger\Booking\BookingConfiguration::class)]
 final class ImportPostingTest extends TestCase {
 

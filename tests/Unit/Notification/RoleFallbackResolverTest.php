@@ -45,7 +45,7 @@ class RoleFallbackResolverTest extends TestCase {
 	 * @return IUser
 	 */
 	private function makeUser(string $uid): IUser {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		return $user;
 	}//end makeUser()
@@ -58,7 +58,7 @@ class RoleFallbackResolverTest extends TestCase {
 	 * @return IGroup
 	 */
 	private function makeGroup(array $uids): IGroup {
-		$group = $this->createMock(originalClassName: IGroup::class);
+		$group = $this->createMock(type: IGroup::class);
 		$group->method('getUsers')->willReturn(
 			array_map(fn (string $uid) => $this->makeUser(uid: $uid), $uids)
 		);

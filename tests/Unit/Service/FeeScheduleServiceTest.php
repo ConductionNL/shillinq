@@ -595,12 +595,12 @@ final class FeeScheduleServiceTest extends TestCase {
 			}
 		};
 
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn('shillinq');
 		$service = new FeeScheduleService(
 			objectService: new DuckObjectServiceAdapter(inner: $double),
 			appConfig: $appConfig,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 		);
 
 		$resolved = $service->resolveForObject(

@@ -57,10 +57,10 @@ class OpenBalanceGuardTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->container = $this->createMock(originalClassName: ContainerInterface::class);
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$this->container = $this->createMock(type: ContainerInterface::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn('shillinq');
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 
 		$this->guard = new OpenBalanceGuard(
 			container: $this->container,

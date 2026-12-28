@@ -83,9 +83,9 @@ class ComplianceValidatorTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->container = $this->createMock(originalClassName: ContainerInterface::class);
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->container = $this->createMock(type: ContainerInterface::class);
+		$this->appConfig = $this->createMock(type: IAppConfig::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 
 		$this->appConfig
 			->method('getValueString')
@@ -515,7 +515,7 @@ class ComplianceValidatorTest extends TestCase {
 	public function testABlockingRuleTypeWithoutACheckBlocksActivation(): void {
 		foreach (['transaction-limit', 'reporting-period'] as $ruleType) {
 			$named  = false;
-			$logger = $this->createMock(originalClassName: LoggerInterface::class);
+			$logger = $this->createMock(type: LoggerInterface::class);
 			$logger->method('warning')
 				->willReturnCallback(
 					static function (string $message, array $context = []) use (&$named, $ruleType): void {
@@ -560,7 +560,7 @@ class ComplianceValidatorTest extends TestCase {
 	 * @return void
 	 */
 	public function testAWarningRuleTypeWithoutACheckDoesNotBlock(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())
 			->method('info')
 			->with(

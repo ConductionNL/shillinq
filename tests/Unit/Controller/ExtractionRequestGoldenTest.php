@@ -177,11 +177,11 @@ final class ExtractionRequestGoldenTest extends TestCase {
 
 		$user = null;
 		if ($loggedIn === true) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(type: IUser::class);
 			$user->method('getUID')->willReturn('bookkeeper');
 		}
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		$params = $this->params;

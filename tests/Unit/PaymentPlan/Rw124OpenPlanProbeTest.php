@@ -12,7 +12,6 @@ namespace OCA\Shillinq\Tests\Unit\PaymentPlan;
 use OCA\Shillinq\Kernel\Exception\PaymentPlanRefusedException;
 use OCA\Shillinq\PaymentPlan\PaymentPlanService;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -21,7 +20,6 @@ use OCA\OpenRegister\Contract\ObjectFindOptions as PublishedObjectFindOptions;
 /**
  * RW124 probe: assertNotInOpenPlan over the magic-accessor, OR-faithful store.
  */
-#[CoversNothing]
 /**
  * An invoice already on an open payment plan is refused, over the shared
  * stub's OpenRegister-like scope.

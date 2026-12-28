@@ -70,7 +70,7 @@ final class CommercialActivityCostScanJobTest extends TestCase {
 	 * The job runs daily, not in parallel, for today's UTC date, as the system.
 	 */
 	public function testTheJobScansForTodayAsTheSystem(): void {
-		$scan = $this->createMock(originalClassName: CommercialActivityCostScanInterface::class);
+		$scan = $this->createMock(type: CommercialActivityCostScanInterface::class);
 		$scan->expects($this->once())->method('run')->with('2026-11-14')->willReturn(['activities' => 3, 'alerts' => 1, 'alreadyOpen' => 2]);
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('info')
@@ -92,7 +92,7 @@ final class CommercialActivityCostScanJobTest extends TestCase {
 	 * A failing scan is one error.
 	 */
 	public function testAFailingScanIsOneError(): void {
-		$scan = $this->createMock(originalClassName: CommercialActivityCostScanInterface::class);
+		$scan = $this->createMock(type: CommercialActivityCostScanInterface::class);
 		$scan->method('run')->willThrowException(new RuntimeException('store down'));
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('error')->with('CommercialActivityCostScanJob: scan failed', ['exception' => 'store down']);

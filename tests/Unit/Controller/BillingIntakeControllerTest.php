@@ -145,7 +145,7 @@ final class BillingIntakeControllerTest extends TestCase {
 	public function testValidBatchDelegatesAndReturns200(): void {
 		$this->service->expects(self::once())
 			->method('ingest')
-			->with('adm-1', 'alice', self::isType('array'))
+			->with('adm-1', 'alice', self::isArray())
 			->willReturn(['invoiceId' => 'inv-1', 'invoiceNumber' => 'BIL-2026-0001', 'status' => 'draft', 'lines' => 2, 'duplicated' => false]);
 
 		$body = json_encode(['batchId' => 'B1', 'administrationId' => 'adm-999', 'entries' => []]);

@@ -24,6 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Tests\Unit\Service;
 
+use OCA\Shillinq\Tests\Support\NewClientService;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Shillinq\Service\BookingNotificationService;
@@ -344,8 +345,7 @@ final class BookingNotificationMailTest extends TestCase {
 				};
 			}//end post()
 		};
-		$clientService = $this->getMockBuilder(className: \stdClass::class)->addMethods(['newClient'])->getMock();
-		$clientService->method('newClient')->willReturn($client);
+		$clientService = new NewClientService(static fn (): object => $client);
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->with('OCP\Http\Client\IClientService')->willReturn($clientService);
 

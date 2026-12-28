@@ -196,7 +196,7 @@ class SourceInvariantScenariosTest extends TestCase
             }
         }
 
-        $this->assertGreaterThan(expected: 1000, actual: $scanned, message: 'the scan reads lib');
+        $this->assertGreaterThan(minimum: 1000, actual: $scanned, message: 'the scan reads lib');
         $this->assertSame(expected: [], actual: array_values(array_unique($found)));
     }
 

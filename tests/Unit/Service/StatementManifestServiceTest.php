@@ -55,8 +55,8 @@ class StatementManifestServiceTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->appConfig = $this->createMock(type: IAppConfig::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 
 		$this->service = new StatementManifestService(
 			appConfig: $this->appConfig,
@@ -129,7 +129,7 @@ class StatementManifestServiceTest extends TestCase {
 				return true;
 			}
 		);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('info')->with('Shillinq: statement manifests imported', ['imported' => 2, 'skipped' => 1]);
 		$service = new StatementManifestService(appConfig: $this->appConfig, logger: $logger);
 

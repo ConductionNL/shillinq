@@ -138,7 +138,7 @@ class DirectDebitFileServiceTest extends TestCase {
 			],
 			findAllRendersEntities: true
 		);
-		$location = $this->createConfiguredMock(originalClassName: RegisterLocation::class, configuration: ['getRegisterSlug' => 'shillinq']);
+		$location = $this->createConfiguredMock(type: RegisterLocation::class, configuration: ['getRegisterSlug' => 'shillinq']);
 
 		return new DirectDebitFileService(
 			objectService: $store,

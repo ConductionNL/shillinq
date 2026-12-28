@@ -21,6 +21,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Tests\Unit\Controller;
 
+use OCA\Shillinq\Tests\Support\DataSets;
 use OCA\Shillinq\Controller\GoodsReceiptNoteController;
 use OCA\Shillinq\Controller\ServiceReceiptController;
 use OCA\Shillinq\Service\AdministrationContextService;
@@ -75,6 +76,15 @@ final class ReceiptControllersGoldenTest extends TestCase {
 		];
 
 	}//end actions()
+
+	/**
+	 * The first 6 columns of actions().
+	 *
+	 * @return array<int|string, array<int, mixed>>
+	 */
+	public static function actionsLeading6(): array {
+		return DataSets::leading(sets: self::actions(), count: 6);
+	}//end actionsLeading6()
 
 	/**
 	 * Call an action.
@@ -134,7 +144,7 @@ final class ReceiptControllersGoldenTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	#[DataProvider('actions')]
+	#[DataProvider('actionsLeading6')]
 	public function testRefusals(string $kind, string $method, bool $hasId, string $serviceMethod, string $notFound, string $invalidId): void {
 		$this->service($kind);
 		$this->service->expects(self::never())->method(self::anything());

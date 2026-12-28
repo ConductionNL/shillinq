@@ -40,7 +40,7 @@ final class ReceiptFailureAnswerTest extends TestCase {
 	 * @return void
 	 */
 	public function testNotFoundRefusalIsA404(): void {
-		$answer = new ReceiptFailureAnswer(logger: $this->createMock(originalClassName: LoggerInterface::class), conflictMarkers: ['already']);
+		$answer = new ReceiptFailureAnswer(logger: $this->createMock(type: LoggerInterface::class), conflictMarkers: ['already']);
 
 		$response = $answer->answer(
 			messages: ['log', 'error'],
@@ -58,7 +58,7 @@ final class ReceiptFailureAnswerTest extends TestCase {
 	 */
 	public function testConflictMarkerRefusalIsA409(): void {
 		$answer = new ReceiptFailureAnswer(
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 			conflictMarkers: ['locked', 'already booked']
 		);
 
@@ -74,7 +74,7 @@ final class ReceiptFailureAnswerTest extends TestCase {
 	 * @return void
 	 */
 	public function testOtherRefusalIsA400(): void {
-		$answer = new ReceiptFailureAnswer(logger: $this->createMock(originalClassName: LoggerInterface::class), conflictMarkers: ['locked']);
+		$answer = new ReceiptFailureAnswer(logger: $this->createMock(type: LoggerInterface::class), conflictMarkers: ['locked']);
 
 		$response = $answer->answer(messages: ['log', 'error'], context: ['exception' => new RuntimeException('Amount is invalid')]);
 
@@ -88,7 +88,7 @@ final class ReceiptFailureAnswerTest extends TestCase {
 	 * @return void
 	 */
 	public function testUnexpectedFailureIsLoggedAndAnswered500(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())
 			->method('error')
 			->with('Receipt failed', ['receiptId' => 'r-1', 'exception' => 'db down']);

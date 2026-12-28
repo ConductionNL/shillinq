@@ -224,7 +224,7 @@ class RechtmatigheidFragmentTest extends TestCase {
 			}
 		}
 
-		self::assertGreaterThanOrEqual(expected: 3, actual: $found, message: 'Expected at least three guarded transitions.');
+		self::assertGreaterThanOrEqual(minimum: 3, actual: $found, message: 'Expected at least three guarded transitions.');
 
 	}//end testLifecycleGuardReferencesResolve()
 

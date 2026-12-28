@@ -48,7 +48,7 @@ class TokenConfirmationRunnerTest extends TestCase {
 	 */
 	private function confirmed(array $token, ?IUser $issuer): array {
 		$seen = ['transitions' => [], 'jobs' => [], 'lookups' => []];
-		$transitions = $this->createMock(originalClassName: ObjectTransitionRunnerInterface::class);
+		$transitions = $this->createMock(type: ObjectTransitionRunnerInterface::class);
 		$transitions->expects($this->never())->method('runAsSystem');
 		$transitions->method('runOnBehalfOf')->willReturnCallback(
 			function (IUser $actor, string $objectId, string $action, array $data) use (&$seen): array {
@@ -56,14 +56,14 @@ class TokenConfirmationRunnerTest extends TestCase {
 				return ['status' => 'confirmed'];
 			}
 		);
-		$users = $this->createMock(originalClassName: IUserManager::class);
+		$users = $this->createMock(type: IUserManager::class);
 		$users->method('get')->willReturnCallback(
 			function (string $uid) use (&$seen, $issuer): ?IUser {
 				$seen['lookups'][] = $uid;
 				return $issuer;
 			}
 		);
-		$jobs = $this->createMock(originalClassName: IJobList::class);
+		$jobs = $this->createMock(type: IJobList::class);
 		$jobs->method('add')->willReturnCallback(
 			function (string $job, mixed $argument) use (&$seen): void {
 				$seen['jobs'][] = [$job, $argument];
@@ -82,7 +82,7 @@ class TokenConfirmationRunnerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheIssuerConfirms(): void {
-		$issuer = $this->createMock(originalClassName: IUser::class);
+		$issuer = $this->createMock(type: IUser::class);
 
 		$seen = $this->confirmed(token: ['tokenId' => 'tok-1', 'createdBy' => 'scheduler'], issuer: $issuer);
 
@@ -106,7 +106,7 @@ class TokenConfirmationRunnerTest extends TestCase {
 		];
 
 		foreach ([['tokenId' => 'tok-1', 'createdBy' => 'system'], ['tokenId' => 'tok-1', 'createdBy' => ' '], ['tokenId' => 'tok-1']] as $token) {
-			$seen = $this->confirmed(token: $token, issuer: $this->createMock(originalClassName: IUser::class));
+			$seen = $this->confirmed(token: $token, issuer: $this->createMock(type: IUser::class));
 			self::assertSame(expected: ['queued' => true, 'saved' => null], actual: $seen['outcome']);
 			self::assertSame(expected: [$job], actual: $seen['jobs']);
 			self::assertSame(expected: [], actual: $seen['lookups'], message: 'no user is looked up for a token without issuer');

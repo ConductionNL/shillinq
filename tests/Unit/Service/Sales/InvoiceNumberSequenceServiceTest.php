@@ -134,7 +134,7 @@ class InvoiceNumberSequenceServiceTest extends TestCase {
 		$uuid = '18401c1b-ef51-489a-af0f-dfcccd27ff13';
 		foreach (['sales', 'billable', 'credit'] as $kind) {
 			$key = InvoiceNumberSequenceService::lockKey(administrationId: $uuid, kind: $kind);
-			$this->assertLessThanOrEqual(expected: 64, actual: strlen(string: $key));
+			$this->assertLessThanOrEqual(maximum: 64, actual: strlen(string: $key));
 		}
 
 		$this->assertNotSame(

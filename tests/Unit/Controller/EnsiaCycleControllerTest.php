@@ -90,7 +90,7 @@ class EnsiaCycleControllerTest extends TestCase {
 	 */
 	private function controller(bool $user=true): EnsiaCycleController {
 		$store = new InMemoryObjectServiceStub(data: self::records(), findAllRendersEntities: true);
-		$location = $this->createConfiguredMock(originalClassName: RegisterLocation::class, configuration: ['getRegisterSlug' => 'shillinq']);
+		$location = $this->createConfiguredMock(type: RegisterLocation::class, configuration: ['getRegisterSlug' => 'shillinq']);
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user === true ? $this->createMock(IUser::class) : null);
 		$context = $this->createMock(AdministrationContextServiceInterface::class);
@@ -219,7 +219,7 @@ class EnsiaCycleControllerTest extends TestCase {
 			),
 			administrations: $context,
 			objectService: $store,
-			registerLocation: $this->createConfiguredMock(originalClassName: RegisterLocation::class, configuration: ['getRegisterSlug' => 'shillinq']),
+			registerLocation: $this->createConfiguredMock(type: RegisterLocation::class, configuration: ['getRegisterSlug' => 'shillinq']),
 			session: $session,
 			logger: $logger
 		);

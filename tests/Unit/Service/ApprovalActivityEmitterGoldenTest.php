@@ -93,7 +93,7 @@ final class ApprovalActivityEmitterGoldenTest extends TestCase {
 	 * @return ApprovalActivityEmitter
 	 */
 	private function emitter(?string $sessionUid, bool $failPublish): ApprovalActivityEmitter {
-		$event = $this->createMock(originalClassName: IEvent::class);
+		$event = $this->createMock(type: IEvent::class);
 		$setters = ['setApp', 'setType', 'setAuthor', 'setAffectedUser', 'setTimestamp', 'setSubject', 'setObject', 'setMessage'];
 		foreach ($setters as $setter) {
 			$event->method($setter)->willReturnCallback(
@@ -108,7 +108,7 @@ final class ApprovalActivityEmitterGoldenTest extends TestCase {
 			);
 		}
 
-		$manager = $this->createMock(originalClassName: IActivityManager::class);
+		$manager = $this->createMock(type: IActivityManager::class);
 		$manager->method('generateEvent')->willReturnCallback(
 			function () use ($event) {
 				$this->calls[] = ['generateEvent'];
@@ -140,10 +140,10 @@ final class ApprovalActivityEmitterGoldenTest extends TestCase {
 	 * @return IUserSession
 	 */
 	private function session(?string $uid): IUserSession {
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(type: IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 

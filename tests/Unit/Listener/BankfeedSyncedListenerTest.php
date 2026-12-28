@@ -74,9 +74,9 @@ final class BankfeedSyncedListenerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->resolver = $this->createMock(originalClassName: ListenerSchemaResolver::class);
-		$this->intake = $this->createMock(originalClassName: BankfeedIntakeService::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->resolver = $this->createMock(type: ListenerSchemaResolver::class);
+		$this->intake = $this->createMock(type: BankfeedIntakeService::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 		$this->listener = new BankfeedSyncedListener(
 			schemaResolver: $this->resolver,
 			intake: $this->intake,

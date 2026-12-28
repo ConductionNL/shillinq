@@ -85,8 +85,8 @@ class ConnectionReportServiceTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->dispatcher = $this->createMock(type: IEventDispatcher::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 		$this->sent = [];
 		$this->dispatcher->method('dispatchTyped')->willReturnCallback(
 			function (Event $event): void {
@@ -103,7 +103,7 @@ class ConnectionReportServiceTest extends TestCase {
 	 * @return ContainerInterface
 	 */
 	private function container(array $bindings): ContainerInterface {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($bindings): object {
 				if (isset($bindings[$id]) === false) {
@@ -123,7 +123,7 @@ class ConnectionReportServiceTest extends TestCase {
 	 * @return array<string, object>
 	 */
 	private function shippedBindings(): array {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 
 		return [
 			DigipoortSbrAdapterInterface::class => new LogDigipoortSbrAdapter(logger: $logger),
@@ -196,7 +196,7 @@ class ConnectionReportServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testARealAdapterIsReportedConfiguredWithoutClaimingATest(): void {
-		$real = $this->createMock(originalClassName: TreasuryRateAdapterInterface::class);
+		$real = $this->createMock(type: TreasuryRateAdapterInterface::class);
 		$real->method('isDormant')->willReturn(false);
 
 		$bindings = $this->shippedBindings();
@@ -243,7 +243,7 @@ class ConnectionReportServiceTest extends TestCase {
 		$this->logger->expects($this->never())->method('warning');
 		$this->logger->expects($this->never())->method('error');
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->expects($this->never())->method('get');
 
 		$service = new class($container, $this->dispatcher, $this->logger) extends ConnectionReportService {
@@ -364,7 +364,7 @@ class ConnectionReportServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAThrowingListenerNeverEscapes(): void {
-		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$dispatcher = $this->createMock(type: IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willThrowException(new RuntimeException('registry down'));
 		$this->logger->expects($this->exactly(count: 3))->method('warning')
 			->with($this->stringContains(string: 'could not send'), $this->arrayHasKey(key: 'key'));

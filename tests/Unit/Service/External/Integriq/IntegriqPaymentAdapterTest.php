@@ -66,8 +66,8 @@ final class IntegriqPaymentAdapterTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->dispatcher = $this->createMock(type: IEventDispatcher::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -246,7 +246,7 @@ final class IntegriqPaymentAdapterTest extends TestCase {
 		);
 
 		$switch = 'false';
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static function (string $app, string $key, string $default = '') use (&$switch): string {
 				if ($app === 'shillinq' && $key === SettingsService::SANDBOX_PAYMENTS_KEY) {

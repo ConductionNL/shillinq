@@ -184,7 +184,7 @@ class FinancialStatementControllerTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-11-24-reporting-financial-statements/tasks.md#task-2.3
 	 */
 	public function testAccountLinesRefusals(): void {
-		$untouched = $this->createMock(originalClassName: StatementCalculator::class);
+		$untouched = $this->createMock(type: StatementCalculator::class);
 		$untouched->expects(self::never())->method(constraint: 'accountLines');
 		$key = '4100~2026-01-01~2026-09-30';
 
