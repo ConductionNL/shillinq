@@ -53,7 +53,11 @@ class LegacySourceDocumentUri {
 		}
 
 		$path     = substr($uri, strlen(self::FILES_PREFIX));
-		$uuid     = ($path === '') ? null : $resolve($path);
+		$uuid     = null;
+		if ($path !== '') {
+			$uuid = $resolve($path);
+		}
+
 		$fileName = basename($path);
 		if (is_string($uuid) === true && preg_match('/^[a-f0-9-]{36}$/', $uuid) === 1 && $fileName !== '') {
 			$record[self::FIELD] = 'docudesk://attachments/'.$uuid.'/'.$fileName;
