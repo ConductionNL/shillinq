@@ -393,44 +393,69 @@ class BadoAuditProtocolCalculator {
 	 * be compared and refuses the opinion by answering oordeelonthouding.
 	 *
 	 * @param array<int,array<string,mixed>> $topicVerdicts aggregateFindings() output.
-	 * @param bool $scopeLimitation True when the auditor could not test the whole population.
-	 * @param mixed $baseAmount The audit base in EUR the ceilings are percentages of.
+	 * @param AuditBasis $basis The audit base the ceilings are percentages of, and the scope limitation flag.
 	 *
 	 * @return string One of: goedkeurend, met-beperking, oordeelonthouding, afkeurend.
 	 *
 	 * @spec openspec/specs/bookkeeping-bado-controleprotocol/spec.md
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) scope-limitation is a first-class BADO decision-tree input, not a behaviour toggle.
 	 */
-	public function deriveOpinion(array $topicVerdicts, bool $scopeLimitation = false, mixed $baseAmount = 0): string {
-		$baseCents = $this->toCents(amount: $baseAmount);
-		if ($scopeLimitation === true || $baseCents <= 0) {
+	public function deriveOpinion(array $topicVerdicts, AuditBasis $basis): string {
+		$baseCents = $this->toCents(amount: $basis->baseAmount);
+		if ($basis->scopeLimitation === true || $baseCents <= 0) {
 			return 'oordeelonthouding';
 		}
 
-		$errors = 0;
-		$uncertainties = 0;
-		foreach ($topicVerdicts as $verdict) {
-			$errors += ((int)($verdict['rechtmatigheidCents'] ?? 0) + (int)($verdict['getrouwheidCents'] ?? 0));
-			$uncertainties += (int)($verdict['uncertaintyCents'] ?? 0);
+		return $this->opinionForTotals(
+			errors: $this->totalOf(verdicts: $topicVerdicts, keys: ['rechtmatigheidCents', 'getrouwheidCents']),
+			uncertainties: $this->totalOf(verdicts: $topicVerdicts, keys: ['uncertaintyCents']),
+			baseCents: $baseCents
+		);
+	}//end deriveOpinion()
+
+	/**
+	 * The sum of the named cent fields over all topic verdicts.
+	 *
+	 * @param array<int,array<string,mixed>> $verdicts The topic rows.
+	 * @param array<int,string>              $keys     The cent fields to add up.
+	 *
+	 * @return int The total in cents.
+	 */
+	private function totalOf(array $verdicts, array $keys): int {
+		$total = 0;
+		foreach ($verdicts as $verdict) {
+			foreach ($keys as $key) {
+				$total += (int)($verdict[$key] ?? 0);
+			}
 		}
 
-		if (($uncertainties * 100) > ($baseCents * self::DISCLAIMER_UNCERTAINTY_PERCENT)) {
+		return $total;
+	}//end totalOf()
+
+	/**
+	 * The opinion for the totals of errors and uncertainties against the base, in cents.
+	 *
+	 * @param int $errors        Total errors.
+	 * @param int $uncertainties Total uncertainties.
+	 * @param int $baseCents     The audit base, positive.
+	 *
+	 * @return string One of: goedkeurend, met-beperking, oordeelonthouding, afkeurend.
+	 */
+	private function opinionForTotals(int $errors, int $uncertainties, int $baseCents): string {
+		$ratios = ['errors' => (($errors * 100) / $baseCents), 'uncertainties' => (($uncertainties * 100) / $baseCents)];
+		if ($ratios['uncertainties'] > self::DISCLAIMER_UNCERTAINTY_PERCENT) {
 			return 'oordeelonthouding';
 		}
 
-		if (($errors * 100) > ($baseCents * self::STATUTORY_QUALIFICATION_MAX)) {
+		if ($ratios['errors'] > self::STATUTORY_QUALIFICATION_MAX) {
 			return 'afkeurend';
 		}
 
-		if (($errors * 100) > ($baseCents * self::STATUTORY_APPROVAL_MAX)
-			|| ($uncertainties * 100) > ($baseCents * self::STATUTORY_QUALIFICATION_MAX)
-		) {
+		if ($ratios['errors'] > self::STATUTORY_APPROVAL_MAX || $ratios['uncertainties'] > self::STATUTORY_QUALIFICATION_MAX) {
 			return 'met-beperking';
 		}
 
 		return 'goedkeurend';
-	}//end deriveOpinion()
+	}//end opinionForTotals()
 
 	/**
 	 * Whether a finding's four-eye workflow is complete (REQ-006).

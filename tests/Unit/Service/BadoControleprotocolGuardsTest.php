@@ -163,16 +163,17 @@ final class BadoControleprotocolGuardsTest extends TestCase {
 	 */
 	public function testDelegatorsForwardToCalculator(): void {
 		$row = ['topic' => 'rechtmatigheid'];
+		$basis = new \OCA\Shillinq\Service\AuditBasis(100.0, true);
 		$this->calculator->expects($this->once())->method('validateCeilings')->with($row)->willReturn(['ceilingPct']);
 		$this->calculator->expects($this->once())->method('classifySeverity')
 			->with(['amount' => 5], $row, 100.0)->willReturn('materieel');
 		$this->calculator->expects($this->once())->method('deriveOpinion')
-			->with([['topic' => 'x']], true)->willReturn('afkeurend');
+			->with([['topic' => 'x']], $basis)->willReturn('afkeurend');
 
 		$service = $this->service();
 		self::assertSame(['ceilingPct'], $service->validateCeilings($row));
 		self::assertSame('materieel', $service->classifySeverity(['amount' => 5], $row, 100.0));
-		self::assertSame('afkeurend', $service->deriveOpinion([['topic' => 'x']], true));
+		self::assertSame('afkeurend', $service->deriveOpinion([['topic' => 'x']], $basis));
 
 	}//end testDelegatorsForwardToCalculator()
 

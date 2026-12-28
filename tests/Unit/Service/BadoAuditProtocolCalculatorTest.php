@@ -27,6 +27,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Tests\Unit\Service;
 
+use OCA\Shillinq\Service\AuditBasis;
 use OCA\Shillinq\Service\BadoAuditProtocolCalculator;
 use PHPUnit\Framework\TestCase;
 
@@ -288,7 +289,7 @@ final class BadoAuditProtocolCalculatorTest extends TestCase {
 		$verdicts = [
 			['topic' => 'A', 'rechtmatigheidCents' => $errorCents, 'getrouwheidCents' => 0, 'uncertaintyCents' => $uncertaintyCents, 'materieelCount' => 9],
 		];
-		self::assertSame($expected, $this->calc->deriveOpinion($verdicts, false, 100000000.0));
+		self::assertSame($expected, $this->calc->deriveOpinion($verdicts, new AuditBasis(100000000.0)));
 
 	}//end testDeriveOpinionFollowsTheTolerances()
 
@@ -323,8 +324,8 @@ final class BadoAuditProtocolCalculatorTest extends TestCase {
 			['topic' => 'B', 'rechtmatigheidCents' => 0, 'getrouwheidCents' => 60000000, 'materieelCount' => 1],
 			['topic' => 'C', 'rechtmatigheidCents' => 0, 'getrouwheidCents' => 0, 'materieelCount' => 0],
 		];
-		self::assertSame('met-beperking', $this->calc->deriveOpinion($verdicts, false, 100000000.0));
-		self::assertSame('goedkeurend', $this->calc->deriveOpinion([['topic' => 'A', 'materieelCount' => 5]], false, 100000000.0));
+		self::assertSame('met-beperking', $this->calc->deriveOpinion($verdicts, new AuditBasis(100000000.0)));
+		self::assertSame('goedkeurend', $this->calc->deriveOpinion([['topic' => 'A', 'materieelCount' => 5]], new AuditBasis(100000000.0)));
 
 	}//end testDeriveOpinionAddsTheTopicsUp()
 
@@ -337,13 +338,13 @@ final class BadoAuditProtocolCalculatorTest extends TestCase {
 		$base = 120000000.0;
 		$errors = static fn (int $cents): array => [['topic' => 'A', 'rechtmatigheidCents' => $cents, 'getrouwheidCents' => 0, 'uncertaintyCents' => 0]];
 
-		self::assertSame('met-beperking', $this->calc->deriveOpinion($errors(180000000), false, $base));
-		self::assertSame('afkeurend', $this->calc->deriveOpinion($errors(370000000), false, $base));
+		self::assertSame('met-beperking', $this->calc->deriveOpinion($errors(180000000), new AuditBasis($base)));
+		self::assertSame('afkeurend', $this->calc->deriveOpinion($errors(370000000), new AuditBasis($base)));
 		self::assertSame(
 			'oordeelonthouding',
-			$this->calc->deriveOpinion([['topic' => 'A', 'uncertaintyCents' => 1200000001]], false, $base)
+			$this->calc->deriveOpinion([['topic' => 'A', 'uncertaintyCents' => 1200000001]], new AuditBasis($base))
 		);
-		self::assertSame('oordeelonthouding', $this->calc->deriveOpinion($errors(0), true, $base));
+		self::assertSame('oordeelonthouding', $this->calc->deriveOpinion($errors(0), new AuditBasis($base, true)));
 	}//end testOpinionScenarioNumbers()
 
 	/**
@@ -355,7 +356,7 @@ final class BadoAuditProtocolCalculatorTest extends TestCase {
 		$verdicts = [
 			['topic' => 'A', 'verdict' => 'adverse', 'materieelCount' => 5],
 		];
-		self::assertSame('oordeelonthouding', $this->calc->deriveOpinion($verdicts, true, 100000000.0));
+		self::assertSame('oordeelonthouding', $this->calc->deriveOpinion($verdicts, new AuditBasis(100000000.0, true)));
 
 	}//end testDeriveOpinionOordeelonthoudingOnScopeLimitation()
 
@@ -365,8 +366,8 @@ final class BadoAuditProtocolCalculatorTest extends TestCase {
 	 * @return void
 	 */
 	public function testDeriveOpinionEmptyIsGoedkeurend(): void {
-		self::assertSame('goedkeurend', $this->calc->deriveOpinion([], false, 100000000.0));
-		self::assertSame('oordeelonthouding', $this->calc->deriveOpinion([], false, 0));
+		self::assertSame('goedkeurend', $this->calc->deriveOpinion([], new AuditBasis(100000000.0)));
+		self::assertSame('oordeelonthouding', $this->calc->deriveOpinion([], new AuditBasis(0)));
 
 	}//end testDeriveOpinionEmptyIsGoedkeurend()
 
