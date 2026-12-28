@@ -127,6 +127,7 @@ transition with actor, before/after, hash chain.
 - **WHEN** the operator attempts to transition to `closed`
 - **THEN** the transition MUST be rejected with a "trial balance
   is not balanced" error reporting the delta per REQ-TB-003.
+@e2e exclude covered in part by tests/Unit/Lifecycle/PeriodCloseGuardTrialBalanceTest.php::testBeginCloseDeniedWhenTrialBalanceDoesNotBalance (phpunit: debits of 20,000.00 against credits of 18,500.40 make the guard deny the close). Not asserted: the error text or the reported delta, and the transition itself
 
 #### Scenario: Audit-locked period is irreversible
 
@@ -202,6 +203,7 @@ on the resolved period.
 - **THEN** the engine MUST resolve `periodId` to `2026-Q1`, **AND**
   the post MUST fail with a "backdated posting into closed period"
   error referencing both the resolved period and the close date.
+@e2e exclude covered in part by tests/Unit/Lifecycle/PeriodCloseGuardTest.php::testPostingRejectedAgainstClosedPeriod (phpunit: a posting whose period is closed is rejected, and the same for an audit-locked period). Not asserted: resolving the period from postingDate when periodId is not set
 
 #### Scenario: Same posting in current open period succeeds
 
@@ -210,6 +212,7 @@ on the resolved period.
   (within Q2)
 - **THEN** `periodId` resolves to `2026-Q2`, the period is `open`,
   and the post MUST succeed.
+@e2e exclude covered in part by tests/Unit/Lifecycle/PeriodCloseGuardTest.php::testPostingAllowedAgainstOpenPeriod (phpunit: a posting whose period is open is allowed). Not asserted: resolving periodId from the posting date
 
 ### REQ-PC-006: Reopening a closed period SHALL require elevated role + audit-trailed reason
 
