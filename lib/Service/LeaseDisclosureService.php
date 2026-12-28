@@ -169,112 +169,18 @@ class LeaseDisclosureService implements LeaseDisclosureServiceInterface {
 	 * @spec openspec/specs/bookkeeping-lease-disclosures/spec.md
 	 */
 	public function generateForPeriod(string $administrationId, string $fiscalPeriod): array {
-		$leases = $this->activeLeases(administrationId: $administrationId);
+		$reads  = new LeaseDisclosureReads(objectService: $this->objectService, logger: $this->logger);
+		$leases = $reads->activeLeases(register: $this->register(), administrationId: $administrationId);
 
 		$table = $this->aggregateFromLeases(leases: $leases);
 		$table['fiscalPeriod'] = $fiscalPeriod;
 		$table['administrationId'] = $administrationId;
 		$table['materializedAtPeriodClose'] = true;
-		$note = $this->thresholdNote(administrationId: $administrationId);
+		$note = $reads->thresholdNote(register: $this->register(), administrationId: $administrationId);
 		$table['qualitativeNarrative'] = trim($this->narrativeSeed(leaseCount: count($leases)).' '.$note);
 
 		return $table;
 	}//end generateForPeriod()
-
-	/**
-	 * The administration's active and modified leases; a failed read gives none.
-	 *
-	 * @param string $administrationId Administration scope.
-	 *
-	 * @return list<array<string,mixed>>
-	 *
-	 * @spec openspec/specs/bookkeeping-lease-disclosures/spec.md
-	 */
-	private function activeLeases(string $administrationId): array {
-		return array_values(
-			array_filter(
-				array_map(static fn ($row): ?array => self::leaseOf(row: $row), $this->readLeases(administrationId: $administrationId)),
-				static fn ($lease): bool => is_array($lease) === true
-					&& in_array(($lease['status'] ?? ''), ['active', 'modified'], true) === true
-			)
-		);
-	}//end activeLeases()
-
-	/**
-	 * The administration's lease rows; a failed read gives none.
-	 *
-	 * @param string $administrationId Administration scope.
-	 *
-	 * @return array<mixed>
-	 */
-	private function readLeases(string $administrationId): array {
-		try {
-			return $this->objectService()
-				->setRegister($this->register())
-				->setSchema('LeaseContract')
-				->findAll(['filters' => ['administrationId' => $administrationId]]);
-		} catch (\Throwable $e) {
-			// Fail soft: an OpenRegister read failure yields an empty disclosure
-			// rather than a stack trace to the client (ADR-005). The administration
-			// id is logged for diagnostics but never special-category data.
-			$this->logger->warning(
-				'LeaseDisclosureService: failed to read leases for disclosure',
-				['administrationId' => $administrationId, 'exception' => $e->getMessage()]
-			);
-			return [];
-		}
-	}//end readLeases()
-
-	/**
-	 * The low-value threshold note of the administration's exemption policies; a failed read gives no note.
-	 *
-	 * @param string $administrationId Administration scope.
-	 *
-	 * @return string
-	 *
-	 * @spec openspec/specs/bookkeeping-lease-exemptions/spec.md#req-le-005-policy-changes-and-overrides-are-auditable
-	 */
-	private function thresholdNote(string $administrationId): string {
-		try {
-			$rows = $this->objectService()
-				->setRegister($this->register())
-				->setSchema('LeasePortfolioExemption')
-				->findAll(['filters' => ['administrationId' => $administrationId]]);
-		} catch (\Throwable $e) {
-			$this->logger->debug(
-				'Lease exemption policies could not be read for the disclosure',
-				['administrationId' => $administrationId, 'exception' => $e->getMessage()]
-			);
-			return '';
-		}
-
-		return (new LeaseThresholdReconciliation())->noteFrom(rows: $rows);
-	}//end thresholdNote()
-
-	/**
-	 * A findAll() row as its payload.
-	 *
-	 * ObjectService::findAll() hands back ObjectEntity rows; the active-lease
-	 * filter kept arrays only, so every lease was dropped and a closed period's
-	 * disclosure table came out empty (all maturity buckets 0).
-	 *
-	 * @param mixed $row An array row or an ObjectEntity.
-	 *
-	 * @return array<string,mixed>|null The lease payload, or null for anything else.
-	 *
-	 * @spec openspec/specs/bookkeeping-lease-disclosures/spec.md
-	 */
-	private static function leaseOf(mixed $row): ?array {
-		if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
-			return (array)$row->jsonSerialize();
-		}
-
-		if (is_array($row) === true) {
-			return $row;
-		}
-
-		return null;
-	}//end leaseOf()
 
 	/**
 	 * Generate the disclosure table for a closed period and store it as the

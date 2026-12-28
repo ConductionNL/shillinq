@@ -86,6 +86,10 @@ class LeaseExemptionClassificationListener implements IEventListener {
 	 * @spec openspec/specs/bookkeeping-lease-exemptions/spec.md
 	 */
 	public function handle(Event $event): void {
+		if (($event instanceof ObjectCreatingEvent) === false) {
+			return;
+		}
+
 		$lease = $this->leaseOf(event: $event);
 		if ($lease === null) {
 			return;
@@ -106,15 +110,11 @@ class LeaseExemptionClassificationListener implements IEventListener {
 	/**
 	 * The lease a creating event carries, or null when the event is not about a LeaseContract.
 	 *
-	 * @param Event $event The dispatched event.
+	 * @param ObjectCreatingEvent $event The creating event.
 	 *
 	 * @return array<string,mixed>|null
 	 */
-	private function leaseOf(Event $event): ?array {
-		if (($event instanceof ObjectCreatingEvent) === false) {
-			return null;
-		}
-
+	private function leaseOf(ObjectCreatingEvent $event): ?array {
 		$entity = $event->getObject();
 		if (is_object($entity) === false || $this->schemaResolver->matchesSchema(entity: $entity, expectedSlug: self::SCHEMA_SLUG) === false) {
 			return null;
