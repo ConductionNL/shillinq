@@ -66,6 +66,9 @@ use RuntimeException;
  * Generates ordinary ARInvoice records from due RecurringInvoiceProfile
  * records and advances their schedule.
  *
+ * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) Issuing, scheduling and the held periods of one profile share the period arithmetic.
+ * @SuppressWarnings(PHPMD.StaticAccess) The schedule helpers are pure static functions, shared with MissedPeriodHold.
+ *
  * @spec openspec/specs/recurring-invoicing/spec.md
  */
 class RecurringInvoiceGenerator implements RecurringInvoiceGeneratorInterface {

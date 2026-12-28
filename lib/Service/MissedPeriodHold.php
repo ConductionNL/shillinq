@@ -31,6 +31,8 @@ use DateTimeImmutable;
 /**
  * Splits the periods a profile missed into the one to issue and the ones to hold.
  *
+ * @SuppressWarnings(PHPMD.StaticAccess) The schedule helpers are pure static functions of RecurringInvoiceGenerator.
+ *
  * @spec openspec/specs/recurring-invoicing/spec.md
  */
 final class MissedPeriodHold {
@@ -81,8 +83,8 @@ final class MissedPeriodHold {
 	 */
 	private static function missed(array $profile, string $today): array {
 		$missed = [RecurringInvoiceGenerator::dueBillingPeriod(profile: $profile)];
-		while (count($missed) < self::LOOK_AHEAD) {
-			$profile['lastBillingPeriod'] = $missed[(count($missed) - 1)];
+		for ($found = 1; $found < self::LOOK_AHEAD; $found++) {
+			$profile['lastBillingPeriod'] = $missed[($found - 1)];
 			$runDate = self::runDateAfter(profile: $profile);
 			if ($runDate === '' || $runDate > $today) {
 				break;
