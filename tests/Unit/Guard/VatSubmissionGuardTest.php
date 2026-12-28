@@ -100,4 +100,17 @@ final class VatSubmissionGuardTest extends TestCase {
 		$guard = new VatSubmissionGuard(returns: $returns, logger: $this->createMock(LoggerInterface::class));
 		self::assertFalse($guard->requireApproval(['state' => 'draft', 'amount' => 100, 'approvalThreshold' => 5000]));
 	}//end testALedgerFailureRefusesTheSubmission()
+
+	public function testNoThresholdAllowsWhenTheAmountCannotBeComputed(): void {
+		$guard = $this->guardFor(payable: null);
+		self::assertTrue($guard->requireApproval(['state' => 'draft', 'amount' => 100, 'approvalThreshold' => null]));
+		self::assertTrue($guard->requireApproval(['state' => 'draft', 'amount' => 100]));
+	}//end testNoThresholdAllowsWhenTheAmountCannotBeComputed()
+
+	public function testNoThresholdNeverAsksTheLedger(): void {
+		$returns = $this->createMock(VatPositionServiceInterface::class);
+		$returns->expects($this->never())->method('payableOf');
+		$guard = new VatSubmissionGuard(returns: $returns, logger: $this->createMock(LoggerInterface::class));
+		self::assertTrue($guard->requireApproval(['state' => 'draft', 'amount' => 100, 'approvalThreshold' => null]));
+	}//end testNoThresholdNeverAsksTheLedger()
 }//end class
