@@ -6875,6 +6875,8 @@ OC.L10N.register(
         "Target Dimension": "Doel-dimensie",
         "Target GL Account": "Doel-grootboekrekening",
         "Target account": "Doelrekening",
+        "Target ledger": "Doelgrootboek",
+        "Ledger for account {number}": "Grootboek voor rekening {number}",
         "Targets": "Doelen",
         "Tarief %": "Tarief %",
         "Task Field": "Taakveld",

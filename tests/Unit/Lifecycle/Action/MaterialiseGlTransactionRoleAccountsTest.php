@@ -163,12 +163,29 @@ final class MaterialiseGlTransactionRoleAccountsTest extends TestCase {
 	}//end testTheAppConfigurationOverridesTheChart()
 
 	/**
-	 * A BBV administration has no input VAT account, so its purchase is refused by role and administration.
+	 * A BBV administration books its input VAT on the BCF claim (1150), which its chart marks.
+	 *
+	 * @return void
+	 */
+	public function testABbvPurchaseBooksInputVatOnTheBcfClaim(): void {
+		$lines = $this->postPurchase(action: $this->action(charts: ['gem-1' => self::seeded(seed: 'rgs-bbv')]), administration: 'gem-1');
+
+		self::assertSame(['1150', 'debit', 21.0], $lines[1]);
+	}//end testABbvPurchaseBooksInputVatOnTheBcfClaim()
+
+	/**
+	 * A chart that marks roles but none for input VAT refuses the purchase by role and administration.
 	 *
 	 * @return void
 	 */
 	public function testAChartWithoutTheRoleRefusesThePosting(): void {
-		$action = $this->action(charts: ['gem-1' => self::seeded(seed: 'rgs-bbv')]);
+		$chart  = array_values(
+			array_filter(
+				self::seeded(seed: 'rgs-bbv'),
+				static fn (array $account): bool => ($account['postingRole'] ?? '') !== 'input-vat'
+			)
+		);
+		$action = $this->action(charts: ['gem-1' => $chart]);
 
 		$this->expectException(RuntimeException::class);
 		$this->expectExceptionMessageMatches('/gem-1.*"input-vat"/');

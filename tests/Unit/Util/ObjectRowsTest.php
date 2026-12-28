@@ -112,7 +112,7 @@ final class ObjectRowsTest extends TestCase {
 	 */
 	public function testBudgetOverrunCountsEntityPostings(): void {
 		$rows = [
-			'BudgetTaakveld' => [new ObjectEntityStub(['taskFieldCode' => '1.2', 'revenue' => 0.0, 'expenses' => 500.0])],
+			'BudgetTaskField' => [new ObjectEntityStub(['taskFieldCode' => '1.2', 'revenue' => 0.0, 'expenses' => 500.0])],
 			'Begrotingswijziging' => [],
 			'GLLine' => [new ObjectEntityStub(['taskFieldCode' => '1.2', 'side' => 'debit', 'amount' => 450.0])],
 		];
