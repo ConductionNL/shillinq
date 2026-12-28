@@ -62,6 +62,7 @@ class HoursQuarterAlertJob extends TimedJob {
 	public function __construct(
 		ITimeFactory $time,
 		private readonly HoursQuarterAlertRun $alertRun,
+		// @phpstan-ignore property.onlyWritten (read by the RunsJobAsSystem trait, which a diff-scoped run does not analyse)
 		private readonly ContainerInterface $container,
 		private readonly LoggerInterface $logger,
 	) {
@@ -78,6 +79,8 @@ class HoursQuarterAlertJob extends TimedJob {
 	 * @param mixed $argument Unused.
 	 *
 	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is TimedJob's.
 	 */
 	protected function run($argument): void {
 		$today = (new DateTimeImmutable('@' . $this->time->getTime()))->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d');
