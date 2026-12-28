@@ -26,9 +26,6 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Service;
 
-use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use Psr\Log\LoggerInterface;
-use Throwable;
 
 /**
  * Builds the reconciliation note of the low-value threshold over the exemption policies.
@@ -62,29 +59,15 @@ class LeaseThresholdReconciliation {
 	}//end note()
 
 	/**
-	 * The note of an administration's stored exemption policies; a failed read gives no note, so a disclosure still generates.
+	 * The note of the stored exemption policy rows, which may be objects or arrays.
 	 *
-	 * @param ObjectServiceInterface $objectService    OpenRegister's object service.
-	 * @param string                 $register         The register slug.
-	 * @param string                 $administrationId The administration.
-	 * @param LoggerInterface        $logger           Logs a failed read.
+	 * @param iterable<mixed> $rows The rows a findAll() returned.
 	 *
 	 * @return string
 	 *
 	 * @spec openspec/specs/bookkeeping-lease-exemptions/spec.md#req-le-005-policy-changes-and-overrides-are-auditable
 	 */
-	public function noteFrom(ObjectServiceInterface $objectService, string $register, string $administrationId, LoggerInterface $logger): string {
-		try {
-			$scoped = $objectService->setRegister($register)->setSchema('LeasePortfolioExemption');
-			$rows   = $scoped->findAll(['filters' => ['administrationId' => $administrationId]]);
-		} catch (Throwable $e) {
-			$logger->debug(
-				'Lease exemption policies could not be read for the disclosure',
-				['administrationId' => $administrationId, 'exception' => $e->getMessage()]
-			);
-			return '';
-		}
-
+	public function noteFrom(iterable $rows): string {
 		$policies = [];
 		foreach ($rows as $row) {
 			$policy = $row;
@@ -108,20 +91,12 @@ class LeaseThresholdReconciliation {
 	 * @return list<array{from:string,threshold:float}>
 	 */
 	private function steps(array $policies): array {
-		$dated = [];
-		foreach ($policies as $policy) {
-			$from = substr((string) ($policy['policyEffectiveDate'] ?? ''), 0, 10);
-			if ($from !== '' && isset($policy['lowValueThreshold']) === true) {
-				$dated[$from] = (float) $policy['lowValueThreshold'];
-			}
-		}
-
+		$dated = $this->datedThresholds(policies: $policies);
 		ksort($dated);
 
 		$steps = [];
 		foreach ($dated as $from => $threshold) {
-			$last = end($steps);
-			if ($last !== false && $last['threshold'] === $threshold) {
+			if ($steps !== [] && end($steps)['threshold'] === $threshold) {
 				continue;
 			}
 
@@ -130,4 +105,23 @@ class LeaseThresholdReconciliation {
 
 		return $steps;
 	}//end steps()
+
+	/**
+	 * The threshold each policy sets, keyed by the day it takes effect.
+	 *
+	 * @param list<array<string,mixed>> $policies The policy records.
+	 *
+	 * @return array<string,float>
+	 */
+	private function datedThresholds(array $policies): array {
+		$dated = [];
+		foreach ($policies as $policy) {
+			$from = substr((string) ($policy['policyEffectiveDate'] ?? ''), 0, 10);
+			if ($from !== '' && isset($policy['lowValueThreshold']) === true) {
+				$dated[$from] = (float) $policy['lowValueThreshold'];
+			}
+		}
+
+		return $dated;
+	}//end datedThresholds()
 }//end class

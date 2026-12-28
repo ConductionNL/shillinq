@@ -84,4 +84,29 @@ final class LeaseThresholdReconciliationTest extends TestCase {
 
 		self::assertSame(expected: '', actual: $note);
 	}//end testPoliciesWithoutADateOrAThresholdAreIgnored()
+
+	/**
+	 * Stored rows may be objects or arrays; anything else is skipped.
+	 *
+	 * @return void
+	 */
+	public function testStoredRowsOfEitherShapeGiveTheNote(): void {
+		$object = new class () implements \JsonSerializable {
+
+			/**
+			 * The row as an array.
+			 *
+			 * @return array<string,mixed>
+			 */
+			public function jsonSerialize(): array {
+				return ['policyEffectiveDate' => '2024-07-01', 'lowValueThreshold' => 7000];
+			}
+		};
+
+		$note = (new LeaseThresholdReconciliation())->noteFrom(
+			rows: [$object, ['policyEffectiveDate' => '2024-01-01', 'lowValueThreshold' => 5000], 'not a row']
+		);
+
+		self::assertStringContainsString(needle: '5,000 from 2024-01-01, then 7,000 from 2024-07-01', haystack: $note);
+	}//end testStoredRowsOfEitherShapeGiveTheNote()
 }//end class

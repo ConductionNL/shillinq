@@ -169,8 +169,47 @@ class LeaseDisclosureService implements LeaseDisclosureServiceInterface {
 	 * @spec openspec/specs/bookkeeping-lease-disclosures/spec.md
 	 */
 	public function generateForPeriod(string $administrationId, string $fiscalPeriod): array {
+		$leases = $this->activeLeases(administrationId: $administrationId);
+
+		$table = $this->aggregateFromLeases(leases: $leases);
+		$table['fiscalPeriod'] = $fiscalPeriod;
+		$table['administrationId'] = $administrationId;
+		$table['materializedAtPeriodClose'] = true;
+		$note = $this->thresholdNote(administrationId: $administrationId);
+		$table['qualitativeNarrative'] = trim($this->narrativeSeed(leaseCount: count($leases)).' '.$note);
+
+		return $table;
+	}//end generateForPeriod()
+
+	/**
+	 * The administration's active and modified leases; a failed read gives none.
+	 *
+	 * @param string $administrationId Administration scope.
+	 *
+	 * @return list<array<string,mixed>>
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-disclosures/spec.md
+	 */
+	private function activeLeases(string $administrationId): array {
+		return array_values(
+			array_filter(
+				array_map(static fn ($row): ?array => self::leaseOf(row: $row), $this->readLeases(administrationId: $administrationId)),
+				static fn ($lease): bool => is_array($lease) === true
+					&& in_array(($lease['status'] ?? ''), ['active', 'modified'], true) === true
+			)
+		);
+	}//end activeLeases()
+
+	/**
+	 * The administration's lease rows; a failed read gives none.
+	 *
+	 * @param string $administrationId Administration scope.
+	 *
+	 * @return array<mixed>
+	 */
+	private function readLeases(string $administrationId): array {
 		try {
-			$leases = $this->objectService()
+			return $this->objectService()
 				->setRegister($this->register())
 				->setSchema('LeaseContract')
 				->findAll(['filters' => ['administrationId' => $administrationId]]);
@@ -182,33 +221,35 @@ class LeaseDisclosureService implements LeaseDisclosureServiceInterface {
 				'LeaseDisclosureService: failed to read leases for disclosure',
 				['administrationId' => $administrationId, 'exception' => $e->getMessage()]
 			);
-			$leases = [];
+			return [];
+		}
+	}//end readLeases()
+
+	/**
+	 * The low-value threshold note of the administration's exemption policies; a failed read gives no note.
+	 *
+	 * @param string $administrationId Administration scope.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-exemptions/spec.md#req-le-005-policy-changes-and-overrides-are-auditable
+	 */
+	private function thresholdNote(string $administrationId): string {
+		try {
+			$rows = $this->objectService()
+				->setRegister($this->register())
+				->setSchema('LeasePortfolioExemption')
+				->findAll(['filters' => ['administrationId' => $administrationId]]);
+		} catch (\Throwable $e) {
+			$this->logger->debug(
+				'Lease exemption policies could not be read for the disclosure',
+				['administrationId' => $administrationId, 'exception' => $e->getMessage()]
+			);
+			return '';
 		}
 
-		$leases = array_values(
-			array_filter(
-				array_map(static fn ($row): ?array => self::leaseOf(row: $row), $leases),
-				static function ($lease): bool {
-					return is_array($lease) === true
-						&& in_array(($lease['status'] ?? ''), ['active', 'modified'], true) === true;
-				}
-			)
-		);
-
-		$table = $this->aggregateFromLeases(leases: $leases);
-		$table['fiscalPeriod'] = $fiscalPeriod;
-		$table['administrationId'] = $administrationId;
-		$table['materializedAtPeriodClose'] = true;
-		$note = (new LeaseThresholdReconciliation())->noteFrom(
-			objectService: $this->objectService,
-			register: $this->register(),
-			administrationId: $administrationId,
-			logger: $this->logger
-		);
-		$table['qualitativeNarrative'] = trim($this->narrativeSeed(leaseCount: count($leases)).' '.$note);
-
-		return $table;
-	}//end generateForPeriod()
+		return (new LeaseThresholdReconciliation())->noteFrom(rows: $rows);
+	}//end thresholdNote()
 
 	/**
 	 * A findAll() row as its payload.
