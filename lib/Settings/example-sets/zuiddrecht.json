@@ -1,6 +1,6 @@
 {
 	"set": "zuiddrecht",
-	"$comment": "shillinq's part of the Zuiddrecht example set: the finance records the ShAsset, ShVatReturn, ShBudget, ShPaymentRun and ShPurchaseOrder boards open, in the shipped default administration ADM-001 that the demo employee Pieter is a member of (the fixed asset names it by uuid, the other records by code, as their schemas declare). A fixed asset (the parking enforcement truck), the VAT return for Q3 2026 ready to file, the draft budget 2027, a payment run waiting for its second approval, and a partly received purchase order with the green maintenance supplier, who is also a payee of the run. Install with `occ openregister:example-set:install zuiddrecht`. Three fee rules for dossiq's omgevingsvergunning (bouwen per euro bouwkosten, kappen per boom on the Kappen variant, a refund on withdrawal within four weeks) fill the Legesregels of dossiq's VTH settings. The debtors and sales invoices of the finance dashboard (board shillinq/ShDashboard): three customers of the municipality and five invoices dated relative to the install day, so the open receivables, the overdue figure and the monthly revenue read as current. One invoice is overdue, three are open, one was paid.",
+	"$comment": "shillinq's part of the Zuiddrecht example set: the finance records the ShAsset, ShVatReturn, ShBudget, ShPaymentRun and ShPurchaseOrder boards open, in the shipped default administration ADM-001 that the demo employee Pieter is a member of (the fixed asset names it by uuid, the other records by code, as their schemas declare). A fixed asset (the parking enforcement truck), the VAT return for Q3 2026 ready to file, the draft budget 2027, a payment run waiting for its second approval, and a partly received purchase order with the green maintenance supplier, who is also a payee of the run. Install with `occ openregister:example-set:install zuiddrecht`. Three fee rules for dossiq's omgevingsvergunning (bouwen per euro bouwkosten, kappen per boom on the Kappen variant, a refund on withdrawal within four weeks) fill the Legesregels of dossiq's VTH settings. The debtors and sales invoices of the finance dashboard (board shillinq/ShDashboard): three customers of the municipality and five invoices dated relative to the install day, so the open receivables, the overdue figure and the monthly revenue read as current. One invoice is overdue, three are open, one was paid. On the creditor side, De Linde invoiced the first delivery of the purchase order, approved and due in 24 days.",
 	"groups": [
 		{
 			"group": "shillinq_bookkeeper",
@@ -513,6 +513,39 @@
 				],
 				"sellerName": "Gemeente Zuiddrecht",
 				"sellerCountryCode": "NL"
+			}
+		},
+		{
+			"key": "inkoopfactuur-de-linde-2026-0412",
+			"register": "shillinq",
+			"schema": "SupplierInvoice",
+			"data": {
+				"invoiceNumber": "DL-2026-0412",
+				"supplierId": "{{object:payee-de-linde.id}}",
+				"invoiceDate": "{{date:-6}}",
+				"dueDate": "{{date:24}}",
+				"totalExclVat": 2430000,
+				"totalVat": 510300,
+				"totalInclVat": 2940300,
+				"currency": "EUR",
+				"costCenter": "KP 310",
+				"statusCode": "approved",
+				"administrationId": "ADM-001",
+				"payeeIban": "NL00DEMO0000000412",
+				"matchedPoIds": [
+					"{{object:purchase-order-io-2026-0087.id}}"
+				],
+				"lines": [
+					{
+						"lineNumber": 1,
+						"productCode": "GV-ONDH",
+						"description": "Groenonderhoud wijk Oost, eerste deellevering",
+						"quantity": 1,
+						"unitPrice": 2430000,
+						"lineExtension": 2430000,
+						"vatRate": 21.0
+					}
+				]
 			}
 		}
 	]

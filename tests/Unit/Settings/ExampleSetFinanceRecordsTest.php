@@ -198,4 +198,32 @@ class ExampleSetFinanceRecordsTest extends TestCase {
 		$this->assertSame(expected: 1, actual: $overdue, message: 'one open invoice is past its due date');
 		$this->assertSame(expected: ['issued', 'paid'], actual: array_values(array_unique(array_merge(['issued'], array_column($invoices, 'lifecycleState')))));
 	}//end testTheDashboardInvoicesAreCurrentAndBillTheSetsDebtors()
+
+	/**
+	 * The creditor side: De Linde invoiced the first delivery of the purchase
+	 * order, approved and due relative to the install day, its amounts adding up.
+	 *
+	 * @spec openspec/changes/zuiddrecht-finance-seed/specs/example-set-finance/spec.md
+	 *
+	 * @return void
+	 */
+	public function testTheSupplierInvoiceMatchesTheOrderAndAddsUp(): void {
+		$invoice = self::objects()['inkoopfactuur-de-linde-2026-0412'] ?? null;
+
+		$this->assertNotNull(actual: $invoice);
+		$this->assertSame(expected: 'SupplierInvoice', actual: $invoice['schema']);
+		$data = $invoice['data'];
+		$this->assertSame(expected: '{{object:payee-de-linde.id}}', actual: $data['supplierId']);
+		$this->assertSame(expected: ['{{object:purchase-order-io-2026-0087.id}}'], actual: $data['matchedPoIds']);
+		$this->assertSame(expected: 'approved', actual: $data['statusCode']);
+		$this->assertMatchesRegularExpression(pattern: '/^\{\{date:\d+\}\}$/', string: $data['dueDate']);
+		$this->assertSame(expected: $data['totalInclVat'], actual: $data['totalExclVat'] + $data['totalVat']);
+		$this->assertSame(expected: $data['totalExclVat'], actual: array_sum(array_column($data['lines'], 'lineExtension')));
+		$order = self::objects()['purchase-order-io-2026-0087']['data'];
+		$this->assertLessThanOrEqual(
+			expected: $order['totalExclVat'],
+			actual: $data['totalExclVat'],
+			message: 'a partial delivery bills no more than the order'
+		);
+	}//end testTheSupplierInvoiceMatchesTheOrderAndAddsUp()
 }//end class
