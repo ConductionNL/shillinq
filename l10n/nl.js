@@ -7581,6 +7581,7 @@ OC.L10N.register(
         "Ownership %": "Belang (%)",
         "Consolidation Method": "Consolidatiemethode",
         "Parent Organization": "Moederorganisatie",
+        "Parent Administration": "Moederadministratie",
         "Member Administrations": "Deelnemende administraties",
         "Report Number": "Rapportagenummer",
         "Eliminations Applied": "Toegepaste eliminaties",
