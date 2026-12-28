@@ -99,15 +99,9 @@ class DepositOrderCancellation {
 	 * @return string
 	 */
 	private function pendingOrderUuid(string $registerSlug, array $deposit): string {
-		$orderRef = (string)($deposit['orderId'] ?? '');
-		if ($orderRef === '') {
+		$filters = $this->orderFilters(deposit: $deposit);
+		if ($filters === []) {
 			return '';
-		}
-
-		$filters        = ['orderId' => $orderRef, 'state' => 'pending_payment'];
-		$administration = (string)($deposit['administrationId'] ?? '');
-		if ($administration !== '') {
-			$filters['administrationId'] = $administration;
 		}
 
 		$orders = $this->objectService
@@ -117,4 +111,26 @@ class DepositOrderCancellation {
 
 		return (string)($orders[0]['id'] ?? ($orders[0]['@self']['id'] ?? ''));
 	}//end pendingOrderUuid()
+
+	/**
+	 * The filters that find the deposit's pending order inside its administration; none without an order id.
+	 *
+	 * @param array<string, mixed> $deposit The failed deposit.
+	 *
+	 * @return array<string, string>
+	 */
+	private function orderFilters(array $deposit): array {
+		$orderRef = (string)($deposit['orderId'] ?? '');
+		if ($orderRef === '') {
+			return [];
+		}
+
+		$filters        = ['orderId' => $orderRef, 'state' => 'pending_payment'];
+		$administration = (string)($deposit['administrationId'] ?? '');
+		if ($administration !== '') {
+			$filters['administrationId'] = $administration;
+		}
+
+		return $filters;
+	}//end orderFilters()
 }//end class
