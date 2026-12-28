@@ -215,10 +215,22 @@ class SchemaShapeScenariosTest extends TestCase
             true,
             flags: JSON_THROW_ON_ERROR
         );
+        $fragment = json_decode(
+            (string)file_get_contents(dirname(__DIR__, 3) . '/lib/Settings/register.d/bookkeeping-sbr-xbrl-reporting.json'),
+            true,
+            flags: JSON_THROW_ON_ERROR
+        );
 
-        foreach (['XBRLTaxonomy', 'SBRDocumentType', 'XBRLMapping'] as $slug) {
+        foreach (['XBRLTaxonomy', 'XBRLMapping'] as $slug) {
             $this->assertArrayHasKey(key: $slug, array: $base['components']['schemas'], message: "$slug is declared");
         }
+
+        $this->assertArrayHasKey(
+            key: 'SBRDocumentType',
+            array: $fragment['components']['schemas'],
+            message: 'SBRDocumentType is declared in its register.d fragment only'
+        );
+        $this->assertArrayNotHasKey(key: 'SBRDocumentType', array: $base['components']['schemas']);
     }
 
     /**
