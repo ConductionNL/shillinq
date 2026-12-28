@@ -181,6 +181,8 @@ every transition with actor, before/after, hash chain.
 
 #### Scenario: Reversing requires a compensating posting
 
+@e2e exclude spec drift, pinned by tests/Unit/Scenario/GeneralLedgerSchemaScenariosTest.php::testTheReverseTransitionDeclaresNoGuardForTheCompensatingPosting (phpunit): reverse is the only transition into reversed, but it declares no guard or precondition that looks for the compensating posting, so a direct reversal is not rejected by the lifecycle; the rule is only in the transition's description
+
 - **GIVEN** a posted transaction `T1`
 - **WHEN** the operator attempts to transition `T1` directly to
   `reversed` without a compensating posting
@@ -204,33 +206,24 @@ unbalanced postings differing by €0.01 MUST fail.
 
 #### Scenario: A balanced 2-line transaction posts
 
-@e2e exclude A server-side posting guard, not a browser journey. `BalanceGuardTest::testBalancedTwoLineTransactionReturnsTrue` (phpunit) asks the guard whether a debit of 100 and a credit of 100 balance, and it says yes. The post transition itself is the lifecycle engine's part and is not driven there.
-
 - **GIVEN** a draft transaction with lines `{accountNumber:"1000", side:"debit", amount:100}` and `{accountNumber:"4100", side:"credit", amount:100}`
 - **WHEN** the operator transitions to `posted`
 - **THEN** the transition MUST succeed.
-@e2e exclude covered in part by tests/Unit/Lifecycle/BalanceGuardTest.php::testBalancedTwoLineTransactionReturnsTrue (phpunit: debit 100 against credit 100 is balanced) and tests/Unit/Lifecycle/Action/MaterialiseGlTransactionActionTest.php::testABalancedJournalEntryPostsOneTransaction (phpunit: a balanced journal entry posts one transaction). Not asserted: the lifecycle engine running the draft to posted transition on a GLTransaction with these two lines.
 
 #### Scenario: An unbalanced 2-line transaction is rejected
-
-@e2e exclude A server-side posting guard, not a browser journey. `BalanceGuardTest::testUnbalancedTransactionReturnsFalse` (phpunit) asks the guard about a debit of 100 against a credit of 99.99, and it says no. The status staying `draft` is the lifecycle engine's part and is not asserted there.
 
 - **GIVEN** a draft transaction with lines summing to debit `100`,
   credit `99.99`
 - **WHEN** the operator transitions to `posted`
 - **THEN** the transition MUST fail with a "transaction is not
   balanced" error.
-@e2e exclude covered in part by tests/Unit/Lifecycle/BalanceGuardTest.php::testUnbalancedTransactionReturnsFalse (phpunit: debit 100 against credit 99.99 is not balanced) and tests/Unit/Lifecycle/Action/MaterialiseGlTransactionActionTest.php::testAnUnbalancedJournalEntryIsRefusedAndWritesNothing (phpunit: an unbalanced journal entry is refused, writes nothing and the message says "not balanced" with both totals). The wording differs from the scenario's: the action's message names the entry and its totals; no test asserts the lifecycle error on a GLTransaction transition.
 
 #### Scenario: A balanced N-line transaction posts
-
-@e2e exclude A server-side posting guard, not a browser journey. `BalanceGuardTest::testABalancedTransactionOfSeveralLinesReturnsTrue` (phpunit) balances a debit of 100 against credits of 60 and 40, and `testAThreeLineTransactionOneCentShortDoesNotBalance` refuses the same lines with 39.99 as the last credit.
 
 - **GIVEN** a draft transaction with N ≥ 3 lines whose `side=debit`
   amounts sum equal to the `side=credit` amounts sum
 - **WHEN** the operator transitions to `posted`
 - **THEN** the transition MUST succeed.
-@e2e exclude covered in part by tests/Unit/Lifecycle/BalanceGuardTest.php::testFloatRoundingHandledByIntegerCents (phpunit: three lines, two debits of 0.10 and 0.20 against one credit of 0.30, are balanced in whole cents). Not asserted: a longer transaction, or the transition itself.
 
 #### Scenario: Posting against a blocked account fails
 

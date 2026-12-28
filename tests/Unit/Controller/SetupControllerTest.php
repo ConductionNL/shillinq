@@ -316,6 +316,25 @@ final class SetupControllerTest extends TestCase {
 	}//end testStatusReportsCompletedWhenAllRequiredStepsSet()
 
 	/**
+	 * A saved region closes the organisation step and nothing else.
+	 *
+	 * @spec openspec/specs/first-time-setup/spec.md
+	 *
+	 * @return void
+	 */
+	public function testAChosenRegionClosesTheOrganisationStepAlone(): void {
+		$this->stubConfig(['legal_region' => 'zzp']);
+
+		$data = $this->controller->status()->getData();
+
+		self::assertTrue($data['steps']['organisation']['done']);
+		self::assertFalse($data['steps']['country']['done']);
+		self::assertFalse($data['steps']['administration']['done']);
+		self::assertFalse($data['completed']);
+
+	}//end testAChosenRegionClosesTheOrganisationStepAlone()
+
+	/**
 	 * status() does not report completed while only some required steps are set.
 	 *
 	 * @return void

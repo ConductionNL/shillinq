@@ -40,6 +40,7 @@ MUST enforce, not merely exist.
 - **THEN** the response is 200 and the submission is deleted
 
 #### Scenario: A guard call that never denies is treated as no guard
+@e2e exclude a review rule for classifying a controller helper, not behaviour a request can reach: whether a helper can deny is judged from its implementation, which the route-auth and semantic-auth gates read statically. No runtime test applies.
 
 - **GIVEN** a controller method body containing a call to a helper named
   `ensure*`/`authorize*`/`require*`
@@ -57,6 +58,7 @@ positional `#[AuthorizedAdminSetting(Application::APP_ID)]` form), never
 `#[NoAdminRequired]`.
 
 #### Scenario: An admin-only monitoring endpoint rejects a non-admin caller
+@e2e exclude covered in part by tests/Unit/Controller/AdminSettingEndpointsAreClosedToUsersTest.php::testNoAdminSettingMethodIsOpenedToUsersOrThePublic (phpunit): every method of the app's controllers that carries `#[AuthorizedAdminSetting]` is neither `#[NoAdminRequired]` nor `#[PublicPage]`, so Nextcloud's middleware has nothing that lets a non-admin through. Not run here: the middleware turning a real non-admin request away, which is the framework's behaviour
 
 - **GIVEN** an authenticated user who is not a Nextcloud admin
 - **WHEN** they call an endpoint annotated `#[AuthorizedAdminSetting]`
@@ -107,6 +109,7 @@ insufficient — it cannot distinguish "the guard works" from "the guard denies
 everyone."
 
 #### Scenario: A re-guarded method's test suite covers both directions
+@e2e exclude a review-time rule about the shape of the test suite itself, enforced by the diff check and reviewers (a changed controller method needs its 403 and its success test), not behaviour a request can reach.
 
 - **GIVEN** a controller method fixed by this change
 - **WHEN** its `tests/Unit/Controller/*Test.php` coverage is inspected

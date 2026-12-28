@@ -30,6 +30,8 @@ use ReflectionProperty;
  * Pins the `API-Version` header, the deprecation of unversioned paths and the
  * problem details shape of API errors.
  *
+ * @spec openspec/specs/api-contract/spec.md
+ *
  * @covers \OCA\Shillinq\Middleware\ApiContractMiddleware
  * @uses   \OCA\Shillinq\Middleware\Support\ApiPathAliases
  * @uses   \OCA\Shillinq\Middleware\Support\StandardProtocolPaths

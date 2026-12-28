@@ -43,11 +43,13 @@ rationale, or recorded as already-covered by an existing `shillinq` capability.
 The disposition MUST be recorded in `design.md` and mirrored to `purchaseq#5`.
 
 #### Scenario: Decision table dispositions all ten slugs
+@e2e exclude covered by tests/Unit/Docs/ProcurementGovernanceScopeTest.php::testTheDecisionTableDispositionsAllTenSlugs and ::testOnlySupplierOnboardingAndTheFrameworkAgreementAreBuilt (phpunit): the archived design lists ten slugs, each with a disposition, and only the two build rows are marked build
 - **GIVEN** `openspec/changes/archive/2026-07-15-procurement-governance/design.md`
 - **WHEN** its decision table is read
 - **THEN** all ten slugs appear, each marked build / drop / already-covered / already-shipped, and only `supplier-onboarding` and `raamovereenkomst` are marked build
 
 #### Scenario: No jurisdiction-locked policy feature is built
+@e2e exclude covered by tests/Unit/Docs/ProcurementGovernanceScopeTest.php::testNoJurisdictionLockedScreeningCapabilityIsBuilt (phpunit): no file under lib/ or src/ and no schema in lib/Settings/register.d/ is named after a BIBOB, MVI-SROI or WNRA screening
 - **GIVEN** the change's `lib/` additions
 - **WHEN** the shipped schemas and services are inspected
 - **THEN** there is no BIBOB, MVI-SROI, or inhuur-derden/WNRA/WNT screening capability

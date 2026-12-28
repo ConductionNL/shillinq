@@ -79,11 +79,13 @@ add the matching `en.json` identity entry; if the key is dead (no reference
 anywhere in `src/`, `manifest.json`, or `manifest.d/`), remove it from
 `nl.json` rather than inventing an unused `en.json` counterpart.
 
-#### Scenario: Zero keys exist in only one locale file
+#### Scenario: Every English key has a Dutch value
 
-- GIVEN `l10n/en.json` and `l10n/nl.json` at the end of this change
-- WHEN their key sets are diffed in both directions
-- THEN the symmetric difference is empty
+- GIVEN the English and Dutch source catalogues `l10n/source/en.json` and `l10n/source/nl.json`
+- WHEN each English key is looked up in the Dutch catalogue
+- THEN every English key has a non-empty Dutch value; the Dutch catalogue may hold more keys than the English one, because the generated browser catalogue for English leaves out the entries whose value equals their key
+
+@e2e exclude catalogue content, not a browser flow; proven by tests/vitest/localeCatalogueParity.spec.js (every English source key has a non-empty Dutch value) (vitest)
 
 ### Requirement: The parity and Dutch-key gates run in CI and fail on any gap (REQ-SWE-004)
 
@@ -99,6 +101,7 @@ match, so this defect class — Dutch shipped as the SOURCE string — cannot
 silently recur.
 
 #### Scenario: CI fails when a Dutch-only key gap is introduced
+@e2e exclude covered in part by the gate `tests/l10n/check-l10n-parity.js`, run as a required step by `.github/workflows/l10n.yml` (npm run test:l10n-parity): with a key removed from `l10n/source/nl.json` it exits 1 and names the locale and the missing key, checked by hand on a mutation; no automated test feeds it a gap
 
 - GIVEN a PR that adds a key to `l10n/en.json` without a matching `l10n/nl.json` translation
 - WHEN the `l10n` CI job runs

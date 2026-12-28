@@ -29,6 +29,8 @@ use ReflectionProperty;
 /**
  * Pins what GET /api/openapi.json serves.
  *
+ * @spec openspec/specs/api-contract/spec.md
+ *
  * @covers \OCA\Shillinq\Controller\OpenApiController
  */
 class OpenApiControllerTest extends TestCase {

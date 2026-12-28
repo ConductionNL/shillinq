@@ -43,12 +43,16 @@ The `AvailabilityRule` register MUST be declared in `lib/Settings/register.d/boo
 - **AND** the rule appears in the Availability Rules index for that resource
 - **AND** the audit trail records the creation with actor and timestamp
 
+@e2e exclude covered in part by tests/Unit/Scenario/AvailabilityRuleScenariosTest.php::testANewRuleIsValidAndStartsInDraft (phpunit): a new rule is valid and starts in draft. Not asserted: the rule appearing in the index for its resource, and the audit entry with actor and timestamp
+
 #### Scenario: Activate a draft rule
 
 - **GIVEN** an `AvailabilityRule` with `status = draft` and `effectiveFrom = 2026-07-01`
 - **WHEN** the operator transitions it to `active`
 - **THEN** the rule is updated to `status = active`
 - **AND** when the system date reaches `effectiveFrom` the rule applies to availability lookups; before that date the rule is queryable but does not constrain bookings
+
+@e2e exclude covered in part by tests/Unit/Scenario/AvailabilityRuleScenariosTest.php::testARuleActivatesFromDraftAndArchivesFromActive (phpunit): the lifecycle moves draft to active. Not asserted: that the rule constrains availability lookups only from `effectiveFrom`
 
 #### Scenario: Archive a rule with future effective end date
 
@@ -57,6 +61,8 @@ The `AvailabilityRule` register MUST be declared in `lib/Settings/register.d/boo
 - **THEN** the rule is updated to `status = archived`
 - **AND** the rule no longer appears in the default index view
 - **AND** historical bookings retain their `availabilityRuleId` link for audit
+
+@e2e exclude covered in part by tests/Unit/Scenario/AvailabilityRuleScenariosTest.php::testARuleActivatesFromDraftAndArchivesFromActive (phpunit): the lifecycle moves active to archived. Not asserted: the archived rule leaving the default index view, and historical bookings keeping their `availabilityRuleId`
 
 ---
 
@@ -90,12 +96,16 @@ The `ResourceBreak` register MUST be declared in `lib/Settings/register.d/bookin
 - **THEN** the break is persisted with `status = active` and `isRecurring = true`
 - **AND** the detail view of `rule-001` lists this break in its breaks table
 
+@e2e exclude covered in part by tests/Unit/Scenario/AvailabilityRuleScenariosTest.php::testAMondayLunchBreakIsRecurringAndActiveByDefault (phpunit): the break is valid, active and recurring by default. Not asserted: the rule's detail view listing it in its breaks table
+
 #### Scenario: Reject break with end time before start time
 
 - **GIVEN** an attempt to create a `ResourceBreak` with `startTime = "13:00"` and `endTime = "12:00"`
 - **WHEN** the create request is submitted
 - **THEN** OpenRegister rejects the request with a `400 Bad Request` carrying a validation error referencing the `endTime > startTime` constraint
 - **AND** no record is persisted
+
+@e2e exclude covered in part by tests/Unit/Scenario/AvailabilityRuleScenariosTest.php::testABreakEndingBeforeItStartsIsRefusedByTheDeclaredValidator (phpunit): the declared validator requires endTime greater than startTime. Not asserted: OpenRegister answering 400 and persisting nothing
 
 #### Scenario: Reject break with invalid time string
 
@@ -147,6 +157,8 @@ The `BookingConstraint` register MUST be declared in `lib/Settings/register.d/bo
 - **THEN** the constraint is persisted with `status = active`
 - **AND** the detail view of `rule-001` shows the constraint in its constraints section
 
+@e2e exclude covered by tests/Unit/Scenario/BookingConstraintScenariosTest.php::testAStandardConstraintIsValidAndActiveByDefault (phpunit)
+
 #### Scenario: Reject constraint with negative buffer
 
 - **GIVEN** an attempt to create a `BookingConstraint` with `preBufferMinutes = -5`
@@ -161,12 +173,16 @@ The `BookingConstraint` register MUST be declared in `lib/Settings/register.d/bo
 - **WHEN** the create request is submitted
 - **THEN** OpenRegister rejects the request with a `400 Bad Request` referencing the `maxAdvanceNoticeDays >= minAdvanceNoticeDays` cross-field constraint
 
+@e2e exclude covered by tests/Unit/Scenario/BookingConstraintScenariosTest.php::testAMaximumBelowTheMinimumIsRefusedByTheDeclaredValidator (phpunit)
+
 #### Scenario: Operator schedules a vacation blackout
 
 - **GIVEN** an existing `BookingConstraint` for `rule-001`
 - **WHEN** the operator updates `blackoutDates` to include `{startDate: "2026-07-15", endDate: "2026-07-29", reason: "Zomervakantie"}`
 - **THEN** the constraint is updated and the detail view lists the blackout span
 - **AND** the audit trail records the change
+
+@e2e exclude covered by tests/Unit/Scenario/BookingConstraintScenariosTest.php::testAVacationBlackoutIsAcceptedOnAConstraint (phpunit)
 
 ---
 
@@ -209,6 +225,8 @@ The `ResourceBreak.status` and `BookingConstraint.status` fields MUST each decla
 - **THEN** the rule is returned in the index listing
 - **AND** the rule's breaks and constraints are NOT applied to today's booking checks
 
+@e2e exclude covered in part by tests/Unit/Service/SlotServiceAvailabilityRulesTest.php::testAnActiveRuleOnlyShapesTheDaysOfItsEffectiveWindow (phpunit): through the slot service, an active rule before its `effectiveFrom` or after its `effectiveUntil` leaves the day's hours alone, and inside its window it applies. Not asserted: the rule being returned in the index listing, and the future rule's own breaks and constraints being left out of today's checks (the test rule has none)
+
 ---
 
 ### Requirement: REQ-BAR-006 Relations and Foreign-Key Wiring
@@ -224,6 +242,7 @@ The three schemas MUST declare `x-openregister-relations`:
 The `Resource → AvailabilityRule` inverse cardinality is one-to-many; the `AvailabilityRule → ResourceBreak` and `AvailabilityRule → BookingConstraint` inverse cardinalities are one-to-many. The implementation cycle relies on these declarations to render the rule detail view's breaks/constraints sections without a custom controller.
 
 #### Scenario: Rule detail view resolves children via declared relations
+@e2e exclude covered by tests/Unit/Scenario/AvailabilityRuleDetailScenariosTest.php::testTheRuleDetailResolvesItsChildrenThroughDeclaredRelations (phpunit): both child schemas declare the availabilityRule property and the detail page joins on it with related sections, so no app-side join code exists. Not asserted: OpenRegister's own expansion of the response
 
 - **GIVEN** an `AvailabilityRule` with `availabilityRuleId = "rule-001"` and two `ResourceBreak` plus one `BookingConstraint` referencing it
 - **WHEN** the detail page asks OpenRegister for the rule with expanded relations
@@ -249,6 +268,7 @@ The `src/manifest.d/bookings-availability-rules.json` ADR-037 fragment MUST decl
 - **THEN** the index page lists rules grouped by resource with their status and effective dates
 
 #### Scenario: Operator opens a rule's detail page
+@e2e exclude covered in part by tests/Unit/Scenario/AvailabilityRuleDetailScenariosTest.php::testTheRuleDetailListsTheBreaksThenTheBookingRules (phpunit): the page declares the breaks section and then the booking rules section with their columns. Not asserted: the rendered page in a browser, whose section titles are the English `Breaks` and `Booking rules` in the manifest and are translated at render, not the Dutch words the scenario names
 
 - **GIVEN** an `AvailabilityRule` with one `BookingConstraint` and two `ResourceBreak` records
 - **WHEN** the operator opens its detail view
@@ -272,6 +292,8 @@ Seeds MUST resolve real `resource` FKs already present in the `bookings-resource
 - **WHEN** the `InitializeRegister` repair step runs
 - **THEN** the three seeded `AvailabilityRule` records, their breaks, and their constraints are visible in the index page
 - **AND** each rule's `resource` FK points at an existing `Resource` record
+
+@e2e exclude covered in part by tests/Unit/Scenario/AvailabilityRuleSeedScenarioTest.php::testTheSeededRulesBreaksAndConstraintsAreValidAndPointAtSeededResources (phpunit): every seeded rule, break and constraint validates, belongs to a seeded rule, and each rule's `resource` is a seeded Resource. Not asserted: the seeds being visible in the index page after the repair step. Spec drift: the fragment seeds four rules, not three (the requirement allows three to five)
 
 ---
 
