@@ -625,7 +625,7 @@ final class LeaseReassessmentServiceTest extends TestCase {
 
 		$golden = json_encode($rows, JSON_THROW_ON_ERROR);
 		self::assertSame(
-			'cedc5ba9',
+			'4a6d6184',
 			substr(hash('sha256', $golden), 0, 8),
 			'Saved event rows changed: ' . $golden
 		);

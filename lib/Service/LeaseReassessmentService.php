@@ -390,24 +390,32 @@ class LeaseReassessmentService implements LeaseReassessmentServiceInterface {
 
 		$run->rouDeltaCents = $this->rouDeltaFor(approach: $run->approach, liabilityDeltaCents: $liabilityDeltaCents);
 		$run->plImpact = 0.0;
-		$run->glLines = $this->buildGlLines(
-			liabilityDeltaCents: $liabilityDeltaCents,
-			rouDeltaCents: $run->rouDeltaCents,
-			rouSubtype: $this->rouSubtypeOf(lease: $run->lease)
+		$run->glLines = $this->withRouSubtype(
+			lines: $this->buildGlLines(liabilityDeltaCents: $liabilityDeltaCents, rouDeltaCents: $run->rouDeltaCents),
+			lease: $run->lease
 		);
 	}//end measureRemeasurement()
 
 	/**
-	 * The right-of-use account subtype of the lease's asset class, as recognition gave it.
+	 * Name the lease's own right-of-use subtype on every generic rou-asset line.
 	 *
-	 * @param array<string,mixed> $lease The LeaseContract array.
+	 * @param array<int,array<string,mixed>> $lines The GL lines.
+	 * @param array<string,mixed>            $lease The LeaseContract array.
 	 *
-	 * @return string
+	 * @return array<int,array<string,mixed>>
 	 */
-	private function rouSubtypeOf(array $lease): string {
-		return LeaseRouSubtype::forAssetClass(assetClass: (string)($lease['assetClass'] ?? 'other'));
-	}//end rouSubtypeOf()
+	private function withRouSubtype(array $lines, array $lease): array {
+		$rouSubtype = LeaseRouSubtype::forAssetClass(assetClass: (string)($lease['assetClass'] ?? 'other'));
 
+		foreach ($lines as $index => $line) {
+			if (($line['leaseAccountSubtype'] ?? '') === 'rou-asset') {
+				$lines[$index]['rouSubtype'] = $rouSubtype;
+			}
+		}
+
+		return $lines;
+
+	}//end withRouSubtype()
 	/**
 	 * The RoU adjustment of a remeasurement.
 	 *
@@ -449,7 +457,7 @@ class LeaseReassessmentService implements LeaseReassessmentServiceInterface {
 		$run->rouDeltaCents = ($this->calculator->toCents(amount: $recoverableValue) - $preEventRouCents);
 
 		$run->plImpact = $this->calculator->fromCents(cents: -$run->rouDeltaCents);
-		$run->glLines = $this->buildImpairmentGlLines(rouDeltaCents: $run->rouDeltaCents, rouSubtype: $this->rouSubtypeOf(lease: $run->lease));
+		$run->glLines = $this->withRouSubtype(lines: $this->buildImpairmentGlLines(rouDeltaCents: $run->rouDeltaCents), lease: $run->lease);
 	}//end measureImpairment()
 
 	/**
@@ -643,12 +651,11 @@ class LeaseReassessmentService implements LeaseReassessmentServiceInterface {
 	 * Prospective: no lines (the future schedule absorbs the change).
 	 *
 	 * @param int $liabilityDeltaCents Post − pre liability, in cents.
-	 * @param int    $rouDeltaCents      Post − pre RoU asset, in cents.
-	 * @param string $rouSubtype         The lease's own right-of-use account subtype.
+	 * @param int $rouDeltaCents Post − pre RoU asset, in cents.
 	 *
 	 * @return array<int,array<string,mixed>> Balanced GL lines (may be empty).
 	 */
-	private function buildGlLines(int $liabilityDeltaCents, int $rouDeltaCents, string $rouSubtype): array {
+	private function buildGlLines(int $liabilityDeltaCents, int $rouDeltaCents): array {
 		if ($rouDeltaCents === 0) {
 			return [];
 		}
@@ -662,7 +669,6 @@ class LeaseReassessmentService implements LeaseReassessmentServiceInterface {
 					'side' => 'debit',
 					'amount' => $rouAmount,
 					'leaseAccountSubtype' => 'rou-asset',
-					'rouSubtype' => $rouSubtype,
 					'narrative' => 'IFRS 16 RoU adjustment on reassessment',
 				],
 				[
@@ -685,7 +691,6 @@ class LeaseReassessmentService implements LeaseReassessmentServiceInterface {
 				'side' => 'credit',
 				'amount' => $rouAmount,
 				'leaseAccountSubtype' => 'rou-asset',
-				'rouSubtype' => $rouSubtype,
 				'narrative' => 'IFRS 16 RoU reduction on reassessment',
 			],
 		];
@@ -699,12 +704,11 @@ class LeaseReassessmentService implements LeaseReassessmentServiceInterface {
 	 * credits the RoU asset by the same magnitude. A recovery (positive delta)
 	 * reverses the entry.
 	 *
-	 * @param int    $rouDeltaCents Post − pre RoU asset, in cents (negative for impairment).
-	 * @param string $rouSubtype    The lease's own right-of-use account subtype.
+	 * @param int $rouDeltaCents Post − pre RoU asset, in cents (negative for impairment).
 	 *
 	 * @return array<int,array<string,mixed>> Balanced GL lines (empty when delta is zero).
 	 */
-	private function buildImpairmentGlLines(int $rouDeltaCents, string $rouSubtype): array {
+	private function buildImpairmentGlLines(int $rouDeltaCents): array {
 		if ($rouDeltaCents === 0) {
 			return [];
 		}
@@ -723,7 +727,6 @@ class LeaseReassessmentService implements LeaseReassessmentServiceInterface {
 					'side' => 'credit',
 					'amount' => $amount,
 					'leaseAccountSubtype' => 'rou-asset',
-					'rouSubtype' => $rouSubtype,
 					'narrative' => 'IFRS 16 RoU write-down for impairment',
 				],
 			];
@@ -734,7 +737,6 @@ class LeaseReassessmentService implements LeaseReassessmentServiceInterface {
 				'side' => 'debit',
 				'amount' => $amount,
 				'leaseAccountSubtype' => 'rou-asset',
-				'rouSubtype' => $rouSubtype,
 				'narrative' => 'IFRS 16 RoU write-up on impairment reversal',
 			],
 			[
