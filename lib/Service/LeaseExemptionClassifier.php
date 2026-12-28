@@ -93,24 +93,16 @@ class LeaseExemptionClassifier {
 			return null;
 		}
 
-		$found     = null;
-		$foundDate = '';
-		foreach ($policies as $policy) {
-			if (is_array($policy) === false) {
-				continue;
-			}
+		$eligible = array_values(
+			array_filter(
+				$policies,
+				fn (mixed $policy): bool => is_array($policy) === true && $this->effectiveOn(policy: $policy, day: $day) === true
+			)
+		);
+		// The sort is stable, so of two policies with the same date the later one wins.
+		usort($eligible, fn (array $one, array $two): int => strcmp($this->effectiveDay(policy: $one), $this->effectiveDay(policy: $two)));
 
-			$effective = substr(trim((string) ($policy['policyEffectiveDate'] ?? '')), 0, 10);
-			if ($effective === '' || $effective > $day || $effective < $foundDate) {
-				continue;
-			}
-
-			$found     = $policy;
-			$foundDate = $effective;
-		}
-
-		return $found;
-
+		return ($eligible === []) ? null : $eligible[(count($eligible) - 1)];
 	}//end policyInEffect()
 
 	/**
@@ -155,49 +147,133 @@ class LeaseExemptionClassifier {
 	public function classify(array $lease, array $policies): array {
 		$policy   = $this->policyInEffect(policies: $policies, date: (string) ($lease['commencementDate'] ?? ''));
 		$policyId = $this->policyId(policy: $policy);
-
 		$override = $this->override(lease: $lease, policyId: $policyId);
 		if ($override !== null) {
 			return $override;
 		}
 
-		if ($policy === null) {
-			return $this->result(
-				classification: self::CAPITALISED,
-				rationale: 'No lease exemption policy is in effect at commencement; the lease is capitalised.',
-				policyId: null
-			);
-		}
+		$verdict = ($policy === null) ? $this->unpoliced() : $this->verdict(lease: $lease, policy: $policy);
 
-		$assetClass = (string) ($lease['assetClass'] ?? '');
-		$term       = (int) ($lease['nonCancellableTermMonths'] ?? 0);
-		$prefix     = 'Policy '.($policyId ?? '(unnamed)').' effective '.substr((string) $policy['policyEffectiveDate'], 0, 10).': ';
-
-		if ($this->qualifiesShortTerm(lease: $lease, policy: $policy, term: $term) === true) {
-			return $this->result(
-				classification: self::SHORT_TERM_EXEMPT,
-				rationale: $prefix.'IFRS 16.5 short-term exemption elected for '.$assetClass.'; non-cancellable term '.$term.' months, no purchase option.',
-				policyId: $policyId
-			);
-		}
-
-		if ($this->qualifiesLowValue(lease: $lease, policy: $policy, term: $term) === true) {
-			return $this->result(
-				classification: self::LOW_VALUE_EXEMPT,
-				rationale: $prefix.'IFRS 16.6 low-value exemption elected for '.$assetClass.'; fair value when new '
-					.$this->amount(value: $lease['assetFairValueWhenNew']).' within the threshold of '
-					.$this->amount(value: $policy['lowValueThreshold']).'.',
-				policyId: $policyId
-			);
-		}
-
-		return $this->result(
-			classification: self::CAPITALISED,
-			rationale: $prefix.'no exemption applies to this '.$assetClass.' lease; it is capitalised.',
-			policyId: $policyId
-		);
-
+		return $this->result(verdict: $verdict, policyId: $policyId);
 	}//end classify()
+
+	/**
+	 * The classification when no policy is in effect at commencement.
+	 *
+	 * @return array{classification: string, rationale: string}
+	 */
+	private function unpoliced(): array {
+		return [
+			'classification' => self::CAPITALISED,
+			'rationale'      => 'No lease exemption policy is in effect at commencement; the lease is capitalised.',
+		];
+	}//end unpoliced()
+
+	/**
+	 * The classification and rationale the policy in effect gives the lease.
+	 *
+	 * @param array<string,mixed> $lease  The lease.
+	 * @param array<string,mixed> $policy The policy in effect.
+	 *
+	 * @return array{classification: string, rationale: string}
+	 */
+	private function verdict(array $lease, array $policy): array {
+		if ($this->qualifiesShortTerm(lease: $lease, policy: $policy) === true) {
+			return ['classification' => self::SHORT_TERM_EXEMPT, 'rationale' => $this->shortTermRationale(lease: $lease, policy: $policy)];
+		}
+
+		if ($this->qualifiesLowValue(lease: $lease, policy: $policy) === true) {
+			return ['classification' => self::LOW_VALUE_EXEMPT, 'rationale' => $this->lowValueRationale(lease: $lease, policy: $policy)];
+		}
+
+		return ['classification' => self::CAPITALISED, 'rationale' => $this->capitalisedRationale(lease: $lease, policy: $policy)];
+	}//end verdict()
+
+	/**
+	 * Why the short-term exemption applies.
+	 *
+	 * @param array<string,mixed> $lease  The lease.
+	 * @param array<string,mixed> $policy The policy in effect.
+	 *
+	 * @return string
+	 */
+	private function shortTermRationale(array $lease, array $policy): string {
+		return $this->prefix(policy: $policy).'IFRS 16.5 short-term exemption elected for '.(string) ($lease['assetClass'] ?? '')
+			.'; non-cancellable term '.$this->term(lease: $lease).' months, no purchase option.';
+	}//end shortTermRationale()
+
+	/**
+	 * Why the low-value exemption applies.
+	 *
+	 * @param array<string,mixed> $lease  The lease.
+	 * @param array<string,mixed> $policy The policy in effect.
+	 *
+	 * @return string
+	 */
+	private function lowValueRationale(array $lease, array $policy): string {
+		return $this->prefix(policy: $policy).'IFRS 16.6 low-value exemption elected for '.(string) ($lease['assetClass'] ?? '')
+			.'; fair value when new '.$this->amount(value: $lease['assetFairValueWhenNew'])
+			.' within the threshold of '.$this->amount(value: $policy['lowValueThreshold']).'.';
+	}//end lowValueRationale()
+
+	/**
+	 * Why no exemption applies.
+	 *
+	 * @param array<string,mixed> $lease  The lease.
+	 * @param array<string,mixed> $policy The policy in effect.
+	 *
+	 * @return string
+	 */
+	private function capitalisedRationale(array $lease, array $policy): string {
+		return $this->prefix(policy: $policy).'no exemption applies to this '.(string) ($lease['assetClass'] ?? '').' lease; it is capitalised.';
+	}//end capitalisedRationale()
+
+	/**
+	 * The opening of every rationale: which policy, effective when.
+	 *
+	 * @param array<string,mixed> $policy The policy in effect.
+	 *
+	 * @return string
+	 */
+	private function prefix(array $policy): string {
+		return 'Policy '.($this->policyId(policy: $policy) ?? '(unnamed)').' effective '.$this->effectiveDay(policy: $policy).': ';
+	}//end prefix()
+
+	/**
+	 * The lease's non-cancellable term in months.
+	 *
+	 * @param array<string,mixed> $lease The lease.
+	 *
+	 * @return int
+	 */
+	private function term(array $lease): int {
+		return (int) ($lease['nonCancellableTermMonths'] ?? 0);
+	}//end term()
+
+	/**
+	 * The day a policy takes effect, as Y-m-d, or an empty string.
+	 *
+	 * @param array<string,mixed> $policy The policy.
+	 *
+	 * @return string
+	 */
+	private function effectiveDay(array $policy): string {
+		return substr(trim((string) ($policy['policyEffectiveDate'] ?? '')), 0, 10);
+	}//end effectiveDay()
+
+	/**
+	 * Whether a policy has a date and has taken effect on the given day.
+	 *
+	 * @param array<string,mixed> $policy The policy.
+	 * @param string              $day    The day, as Y-m-d.
+	 *
+	 * @return bool
+	 */
+	private function effectiveOn(array $policy, string $day): bool {
+		$effective = $this->effectiveDay(policy: $policy);
+
+		return $effective !== '' && $effective <= $day;
+	}//end effectiveOn()
 
 	/**
 	 * The operator's own classification, kept when the lease is marked as an override with a rationale.
@@ -232,7 +308,9 @@ class LeaseExemptionClassifier {
 	 *
 	 * @return bool
 	 */
-	private function qualifiesShortTerm(array $lease, array $policy, int $term): bool {
+	private function qualifiesShortTerm(array $lease, array $policy): bool {
+		$term = $this->term(lease: $lease);
+
 		return $term > 0
 			&& $term <= self::SHORT_TERM_MAX_MONTHS
 			&& ($lease['purchaseOption'] ?? false) !== true
@@ -249,14 +327,14 @@ class LeaseExemptionClassifier {
 	 *
 	 * @return bool
 	 */
-	private function qualifiesLowValue(array $lease, array $policy, int $term): bool {
+	private function qualifiesLowValue(array $lease, array $policy): bool {
 		$value     = $lease['assetFairValueWhenNew'] ?? null;
 		$threshold = $policy['lowValueThreshold'] ?? null;
 		if (is_numeric($value) === false || is_numeric($threshold) === false) {
 			return false;
 		}
 
-		return $term <= self::LOW_VALUE_MAX_MONTHS
+		return $this->term(lease: $lease) <= self::LOW_VALUE_MAX_MONTHS
 			&& (int) round((float) $value * 100) <= (int) round((float) $threshold * 100)
 			&& $this->elected(byClass: $policy['lowValueByClass'] ?? null, assetClass: (string) ($lease['assetClass'] ?? '')) === true;
 
@@ -324,19 +402,17 @@ class LeaseExemptionClassifier {
 	/**
 	 * A classification result that was derived from the policy.
 	 *
-	 * @param string      $classification The classification.
-	 * @param string      $rationale      The audit rationale.
-	 * @param string|null $policyId       The policy applied.
+	 * @param array{classification: string, rationale: string} $verdict  The classification and its audit rationale.
+	 * @param string|null                                      $policyId The policy applied.
 	 *
 	 * @return array{classification:string,classificationRationale:string,exemptionPolicy:?string,overridden:bool}
 	 */
-	private function result(string $classification, string $rationale, ?string $policyId): array {
+	private function result(array $verdict, ?string $policyId): array {
 		return [
-			'classification'          => $classification,
-			'classificationRationale' => $rationale,
+			'classification'          => $verdict['classification'],
+			'classificationRationale' => $verdict['rationale'],
 			'exemptionPolicy'         => $policyId,
 			'overridden'              => false,
 		];
-
 	}//end result()
 }//end class
