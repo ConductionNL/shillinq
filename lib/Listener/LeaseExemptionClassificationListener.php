@@ -111,7 +111,11 @@ class LeaseExemptionClassificationListener implements IEventListener {
 	 * @return array<string,mixed>|null
 	 */
 	private function leaseOf(Event $event): ?array {
-		$entity = ($event instanceof ObjectCreatingEvent) ? $event->getObject() : null;
+		if (($event instanceof ObjectCreatingEvent) === false) {
+			return null;
+		}
+
+		$entity = $event->getObject();
 		if (is_object($entity) === false || $this->schemaResolver->matchesSchema(entity: $entity, expectedSlug: self::SCHEMA_SLUG) === false) {
 			return null;
 		}

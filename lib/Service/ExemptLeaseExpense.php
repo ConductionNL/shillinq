@@ -123,10 +123,8 @@ class ExemptLeaseExpense {
 	 * @return list<string>
 	 */
 	private function numbersOf(array $accounts, string $subtype): array {
-		$numbers = array_map(
-			static fn (array $account): string => (($account['leaseAccountSubtype'] ?? null) === $subtype) ? trim((string) ($account['accountNumber'] ?? '')) : '',
-			$accounts
-		);
+		$carrying = array_filter($accounts, static fn (array $account): bool => ($account['leaseAccountSubtype'] ?? null) === $subtype);
+		$numbers  = array_map(static fn (array $account): string => trim((string) ($account['accountNumber'] ?? '')), $carrying);
 
 		return array_values(array_filter($numbers, static fn (string $number): bool => $number !== ''));
 	}//end numbersOf()

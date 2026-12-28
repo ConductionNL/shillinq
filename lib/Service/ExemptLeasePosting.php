@@ -51,11 +51,39 @@ final class ExemptLeasePosting {
 	}//end __construct()
 
 	/**
+	 * The same posting for another lease.
+	 *
+	 * @param array<string,mixed> $lease The exempt LeaseContract.
+	 *
+	 * @return self
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-exemptions/spec.md#req-le-006-exempt-lease-gl-postings-shall-use-dedicated-account-subtypes
+	 */
+	public function withLease(array $lease): self {
+		return new self(lease: $lease, accounts: $this->accounts, bankAccount: $this->bankAccount, month: $this->month, amount: $this->amount);
+	}//end withLease()
+
+	/**
+	 * The same posting for another month.
+	 *
+	 * @param string $month The month, as Y-m.
+	 *
+	 * @return self
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-exemptions/spec.md#req-le-006-exempt-lease-gl-postings-shall-use-dedicated-account-subtypes
+	 */
+	public function withMonth(string $month): self {
+		return new self(lease: $this->lease, accounts: $this->accounts, bankAccount: $this->bankAccount, month: $month, amount: $this->amount);
+	}//end withMonth()
+
+	/**
 	 * The same posting for another amount.
 	 *
 	 * @param float $amount The payment.
 	 *
 	 * @return self
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-exemptions/spec.md#req-le-006-exempt-lease-gl-postings-shall-use-dedicated-account-subtypes
 	 */
 	public function withAmount(float $amount): self {
 		return new self(lease: $this->lease, accounts: $this->accounts, bankAccount: $this->bankAccount, month: $this->month, amount: $amount);

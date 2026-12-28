@@ -47,22 +47,22 @@ class LeaseExemptionSupersedeJob extends ActorForwardedJob {
 	/**
 	 * Construct the job with DI dependencies.
 	 *
-	 * @param ITimeFactory        $time         Job clock.
-	 * @param IUserSession        $userSession  Restores the acting user.
-	 * @param IUserManager        $userManager  Finds the acting user.
-	 * @param OrganisationService $organisation Restores the acting organisation.
-	 * @param LoggerInterface     $logger       Logs a failure.
 	 * @param ContainerInterface  $container    Resolves the listener.
+	 * @param LoggerInterface     $logger       Logs a failure.
+	 * @param OrganisationService $organisation Restores the acting organisation.
+	 * @param IUserManager        $userManager  Finds the acting user.
+	 * @param IUserSession        $userSession  Restores the acting user.
+	 * @param ITimeFactory        $time         Job clock.
 	 */
 	public function __construct(
-		ITimeFactory $time,
-		IUserSession $userSession,
-		IUserManager $userManager,
-		OrganisationService $organisation,
-		LoggerInterface $logger,
 		private readonly ContainerInterface $container,
+		LoggerInterface $logger,
+		OrganisationService $organisation,
+		IUserManager $userManager,
+		IUserSession $userSession,
+		ITimeFactory $time,
 	) {
-		parent::__construct($time, $userSession, $userManager, $organisation, $logger);
+		parent::__construct(time: $time, userSession: $userSession, userManager: $userManager, organisation: $organisation, logger: $logger);
 	}//end __construct()
 
 	/**
@@ -95,6 +95,10 @@ class LeaseExemptionSupersedeJob extends ActorForwardedJob {
 			return null;
 		}
 
-		return ($listener instanceof LeaseExemptionSupersedeListener) ? $listener : null;
+		if (($listener instanceof LeaseExemptionSupersedeListener) === false) {
+			return null;
+		}
+
+		return $listener;
 	}//end listener()
 }//end class

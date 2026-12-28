@@ -184,7 +184,7 @@ final class ExemptLeaseReclassificationBookingTest extends TestCase {
 			'JournalEntry' => [self::booked(month: '2024-01'), self::booked(month: '2024-02')],
 		];
 
-		$done = $this->booking(objects: $objects)->reclassify(lease: self::lease(), newTermMonths: 24, extensionDate: '2024-03-01');
+		$done = $this->booking(objects: $objects)->reclassify(lease: self::lease(), term: ['months' => 24, 'from' => '2024-03-01']);
 
 		self::assertTrue($done);
 		$journals = array_values(array_filter($this->saved, static fn (array $row): bool => $row[0] === 'JournalEntry'));
@@ -217,7 +217,7 @@ final class ExemptLeaseReclassificationBookingTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnExtensionWithinTwelveMonthsChangesNothing(): void {
-		$done = $this->booking(objects: ['Account' => self::accounts()])->reclassify(lease: self::lease(), newTermMonths: 12, extensionDate: '2024-03-01');
+		$done = $this->booking(objects: ['Account' => self::accounts()])->reclassify(lease: self::lease(), term: ['months' => 12, 'from' => '2024-03-01']);
 
 		self::assertFalse($done);
 		self::assertSame([], $this->saved);
@@ -231,7 +231,7 @@ final class ExemptLeaseReclassificationBookingTest extends TestCase {
 	public function testACapitalisedLeaseIsLeftAlone(): void {
 		$lease = self::lease(fields: ['classification' => 'IFRS16-capitalised']);
 
-		self::assertFalse($this->booking(objects: [])->reclassify(lease: $lease, newTermMonths: 36, extensionDate: '2024-03-01'));
+		self::assertFalse($this->booking(objects: [])->reclassify(lease: $lease, term: ['months' => 36, 'from' => '2024-03-01']));
 		self::assertSame([], $this->saved);
 	}//end testACapitalisedLeaseIsLeftAlone()
 
@@ -243,12 +243,12 @@ final class ExemptLeaseReclassificationBookingTest extends TestCase {
 	public function testAnAlreadyBookedReclassificationIsNotBookedTwice(): void {
 		$objects = ['Account' => self::accounts(), 'JournalEntry' => [self::booked(month: '2024-01')]];
 		$first   = $this->booking(objects: $objects);
-		$first->reclassify(lease: self::lease(), newTermMonths: 24, extensionDate: '2024-03-01');
+		$first->reclassify(lease: self::lease(), term: ['months' => 24, 'from' => '2024-03-01']);
 		$numbers = array_map(static fn (array $row): string => (string) ($row[1]['journalNumber'] ?? ''), array_filter($this->saved, static fn (array $row): bool => $row[0] === 'JournalEntry'));
 
 		$this->saved = [];
 		$objects['JournalEntry'] = array_merge($objects['JournalEntry'], array_map(static fn (string $number): array => ['journalNumber' => $number], $numbers));
-		$this->booking(objects: $objects)->reclassify(lease: self::lease(), newTermMonths: 24, extensionDate: '2024-03-01');
+		$this->booking(objects: $objects)->reclassify(lease: self::lease(), term: ['months' => 24, 'from' => '2024-03-01']);
 
 		$again = array_filter($this->saved, static fn (array $row): bool => $row[0] === 'JournalEntry');
 		self::assertSame([], array_values($again));

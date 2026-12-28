@@ -45,31 +45,30 @@ class ExemptLeaseReclassificationBooking {
 	/**
 	 * Construct the service.
 	 *
+	 * @param ExemptLeaseExpense              $expense        Rebuilds the booked month entries.
+	 * @param ExemptLeaseReclassification     $reclassifier   Decides the reclassification and builds the reversals.
+	 * @param LeaseRecognitionService         $recognition    Builds the opening balances of the capitalised lease.
 	 * @param ObjectServiceInterface          $objectService  OpenRegister's object service.
 	 * @param ObjectTransitionRunnerInterface $transitions    Posts a saved journal entry.
 	 * @param RegisterLocation                $settings       The register slug.
 	 * @param ChartRoleAccounts               $roles          Resolves the bank account.
-	 * @param ExemptLeaseExpense              $expense        Rebuilds the booked month entries.
-	 * @param ExemptLeaseReclassification     $reclassifier   Decides the reclassification and builds the reversals.
-	 * @param LeaseRecognitionService         $recognition    Builds the opening balances of the capitalised lease.
 	 */
 	public function __construct(
+		private readonly ExemptLeaseExpense $expense,
+		private readonly ExemptLeaseReclassification $reclassifier,
+		private readonly LeaseRecognitionService $recognition,
 		private readonly ObjectServiceInterface $objectService,
 		private readonly ObjectTransitionRunnerInterface $transitions,
 		private readonly RegisterLocation $settings,
 		private readonly ChartRoleAccounts $roles,
-		private readonly ExemptLeaseExpense $expense,
-		private readonly ExemptLeaseReclassification $reclassifier,
-		private readonly LeaseRecognitionService $recognition,
 	) {
 	}//end __construct()
 
 	/**
 	 * Reclassify a lease when extending it to a new total term ends its short-term exemption.
 	 *
-	 * @param array<string,mixed> $lease          The LeaseContract before the extension.
-	 * @param int                 $newTermMonths  The total term after the extension, in months.
-	 * @param string              $extensionDate  The date the extension is agreed, as Y-m-d.
+	 * @param array<string,mixed>      $lease The LeaseContract before the extension.
+	 * @param array{months:int,from:string} $term  The total term after the extension, in months, and the date the extension is agreed, as Y-m-d.
 	 *
 	 * @return bool Whether the lease was reclassified.
 	 *
@@ -77,17 +76,19 @@ class ExemptLeaseReclassificationBooking {
 	 *
 	 * @spec openspec/specs/bookkeeping-lease-exemptions/spec.md#req-le-007-exempt-leases-do-not-have-fixed-asset-records-or-payment-schedules
 	 */
-	public function reclassify(array $lease, int $newTermMonths, string $extensionDate): bool {
-		if ($this->reclassifier->endsExemption(lease: $lease, newTermMonths: $newTermMonths) === false) {
+	public function reclassify(array $lease, array $term): bool {
+		if ($this->reclassifier->endsExemption(lease: $lease, newTermMonths: $term['months']) === false) {
 			return false;
 		}
 
-		$admin    = (string) ($lease['administrationId'] ?? '');
-		$accounts = $this->rows(schema: 'Account', administrationId: $admin);
-		$journals = $this->rows(schema: 'JournalEntry', administrationId: $admin);
+		$admin  = (string) ($lease['administrationId'] ?? '');
+		$stored = array_column($this->rows(schema: 'JournalEntry', administrationId: $admin), null, 'journalNumber');
+		$posting = $this->postingFor(lease: $lease, date: $term['from']);
 
-		$this->reverseBooked(lease: $lease, accounts: $accounts, journals: $journals, extensionDate: $extensionDate);
-		$this->openRecognition(lease: $lease, accounts: $accounts, journals: $journals, term: ['months' => $newTermMonths, 'from' => $extensionDate]);
+		$this->reverseBooked(posting: $posting, stored: $stored);
+		if (isset($stored[$this->recognitionNumber(lease: $lease, from: $term['from'])]) === false) {
+			$this->openRecognition(posting: $posting, term: $term);
+		}
 
 		$lease['classification'] = LeaseExemptionClassifier::CAPITALISED;
 		$this->scoped(schema: 'LeaseContract')->saveObject($lease);
@@ -96,61 +97,114 @@ class ExemptLeaseReclassificationBooking {
 	}//end reclassify()
 
 	/**
-	 * Post the reversal of every month of the lease already booked, once each.
+	 * The lease with its administration's accounts and bank account; the month is the extension date.
 	 *
-	 * @param array<string,mixed>       $lease         The exempt lease.
-	 * @param list<array<string,mixed>> $accounts      The administration's accounts.
-	 * @param list<array<string,mixed>> $journals      The administration's journal entries.
-	 * @param string                    $extensionDate The reversal date, as Y-m-d.
+	 * @param array<string,mixed> $lease The LeaseContract.
+	 * @param string              $date  The extension date.
+	 *
+	 * @return ExemptLeasePosting
+	 */
+	private function postingFor(array $lease, string $date): ExemptLeasePosting {
+		$admin = (string) ($lease['administrationId'] ?? '');
+
+		return new ExemptLeasePosting(
+			lease: $lease,
+			accounts: $this->rows(schema: 'Account', administrationId: $admin),
+			bankAccount: $this->roles->accountFor(role: 'bank', administrationId: $admin),
+			month: $date
+		);
+	}//end postingFor()
+
+	/**
+	 * Reverse the exempt expense booked for the months before the extension, once each.
+	 *
+	 * @param ExemptLeasePosting          $posting The lease and accounts; its month is the extension date.
+	 * @param array<string,array<mixed>>  $stored  The administration's journal entries by number.
 	 *
 	 * @return void
 	 */
-	private function reverseBooked(array $lease, array $accounts, array $journals, string $extensionDate): void {
-		$admin  = (string) ($lease['administrationId'] ?? '');
-		$bank   = $this->roles->accountFor(role: 'bank', administrationId: $admin);
-		$stored = array_column($journals, null, 'journalNumber');
-
+	private function reverseBooked(ExemptLeasePosting $posting, array $stored): void {
 		$booked = [];
-		foreach ($this->months(lease: $lease, until: $extensionDate) as $month) {
-			$entry = $this->expense->monthJournal(posting: new ExemptLeasePosting(lease: $lease, accounts: $accounts, bankAccount: $bank, month: $month));
+		foreach ($this->months(lease: $posting->lease, until: $posting->month) as $month) {
+			$entry = $this->expense->monthJournal(posting: $posting->withMonth(month: $month));
 			if (isset($stored[$entry['journalNumber']]) === true) {
 				$booked[] = $stored[$entry['journalNumber']];
 			}
 		}
 
-		foreach ($this->reclassifier->reversals(journals: $booked, date: $extensionDate) as $reversal) {
-			if (isset($stored[$reversal['journalNumber']]) === true) {
-				continue;
+		foreach ($this->reclassifier->reversals(journals: $booked, date: $posting->month) as $reversal) {
+			if (isset($stored[$reversal['journalNumber']]) === false) {
+				$this->saveAndPost(journal: $reversal);
 			}
-
-			$this->saveAndPost(journal: $reversal);
 		}
 	}//end reverseBooked()
 
 	/**
-	 * Book the right-of-use asset and the lease liability from the extension date over the remaining term.
+	 * Open the right-of-use asset and lease liability for the rest of the extended term.
 	 *
-	 * @param array<string,mixed>       $lease    The exempt lease.
-	 * @param list<array<string,mixed>> $accounts The administration's accounts.
-	 * @param list<array<string,mixed>> $journals The administration's journal entries.
-	 * @param array{months:int,from:string} $term The new total term and the extension date.
+	 * @param ExemptLeasePosting            $posting The lease and accounts.
+	 * @param array{months:int,from:string} $term    The total term after the extension and the extension date.
 	 *
 	 * @return void
 	 */
-	private function openRecognition(array $lease, array $accounts, array $journals, array $term): void {
-		$admin  = (string) ($lease['administrationId'] ?? '');
-		$key    = (string) ($lease['id'] ?? ($lease['leaseNumber'] ?? ''));
-		$number = 'LRC-'.substr(hash('sha256', $admin.'|'.$key.'|'.$term['from']), 0, 10);
-		if (in_array($number, array_column($journals, 'journalNumber'), true) === true) {
-			return;
-		}
+	private function openRecognition(ExemptLeasePosting $posting, array $term): void {
+		$opening = $this->recognition->recognise(lease: $this->remainingLease(lease: $posting->lease, term: $term));
 
-		$elapsed   = $this->monthsBetween(from: (string) ($lease['commencementDate'] ?? $term['from']), to: $term['from']);
-		$remaining = array_merge($lease, ['nonCancellableTermMonths' => max(1, ($term['months'] - $elapsed)), 'commencementDate' => $term['from']]);
-		$opening   = $this->recognition->recognise(lease: $remaining);
-		$byType    = array_column($accounts, 'accountNumber', 'leaseAccountSubtype');
+		$this->saveAndPost(
+			journal: [
+				'journalNumber'    => $this->recognitionNumber(lease: $posting->lease, from: $term['from']),
+				'entryDate'        => $term['from'],
+				'description'      => 'IFRS 16 reclassification of lease '.(string) ($posting->lease['leaseNumber'] ?? '').' after extension',
+				'lines'            => $this->recognitionLines(accounts: $posting->accounts, opening: $opening),
+				'journalType'      => 'manual',
+				'approvalState'    => 'not-required',
+				'administrationId' => (string) ($posting->lease['administrationId'] ?? ''),
+				'state'            => 'draft',
+			]
+		);
+	}//end openRecognition()
 
-		$lines = array_map(
+	/**
+	 * The lease as it stands from the extension date: its remaining term, commencing then.
+	 *
+	 * @param array<string,mixed>           $lease The LeaseContract.
+	 * @param array{months:int,from:string} $term  The total term after the extension and the extension date.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function remainingLease(array $lease, array $term): array {
+		$elapsed = $this->monthsBetween(from: (string) ($lease['commencementDate'] ?? $term['from']), to: $term['from']);
+
+		return array_merge($lease, ['nonCancellableTermMonths' => max(1, ($term['months'] - $elapsed)), 'commencementDate' => $term['from']]);
+	}//end remainingLease()
+
+	/**
+	 * The journal number of the recognition entry, derived from the administration, the lease and the extension date.
+	 *
+	 * @param array<string,mixed> $lease The LeaseContract.
+	 * @param string              $from  The extension date.
+	 *
+	 * @return string
+	 */
+	private function recognitionNumber(array $lease, string $from): string {
+		$admin = (string) ($lease['administrationId'] ?? '');
+		$key   = (string) ($lease['id'] ?? ($lease['leaseNumber'] ?? ''));
+
+		return 'LRC-'.substr(hash('sha256', $admin.'|'.$key.'|'.$from), 0, 10);
+	}//end recognitionNumber()
+
+	/**
+	 * The recognition's journal lines, each posted to the account that carries its lease subtype.
+	 *
+	 * @param list<array<string,mixed>> $accounts The administration's accounts.
+	 * @param array<string,mixed>       $opening  The recognition result.
+	 *
+	 * @return list<array<string,mixed>>
+	 */
+	private function recognitionLines(array $accounts, array $opening): array {
+		$byType = array_column($accounts, 'accountNumber', 'leaseAccountSubtype');
+
+		return array_map(
 			static fn (array $line): array => [
 				'accountNumber' => (string) ($byType[$line['leaseAccountSubtype']] ?? ''),
 				'side'          => $line['side'],
@@ -159,23 +213,10 @@ class ExemptLeaseReclassificationBooking {
 			],
 			$opening['journalLines']
 		);
-
-		$this->saveAndPost(
-			journal: [
-				'journalNumber'    => $number,
-				'entryDate'        => $term['from'],
-				'description'      => 'IFRS 16 reclassification of lease '.(string) ($lease['leaseNumber'] ?? '').' after extension',
-				'lines'            => $lines,
-				'journalType'      => 'manual',
-				'approvalState'    => 'not-required',
-				'administrationId' => (string) ($lease['administrationId'] ?? ''),
-				'state'            => 'draft',
-			]
-		);
-	}//end openRecognition()
+	}//end recognitionLines()
 
 	/**
-	 * Save a journal entry and post it.
+	 * Save a journal entry as a draft and post it.
 	 *
 	 * @param array<string,mixed> $journal The journal entry.
 	 *
@@ -184,27 +225,28 @@ class ExemptLeaseReclassificationBooking {
 	private function saveAndPost(array $journal): void {
 		unset($journal['id'], $journal['uuid'], $journal['@self']);
 		$journal['state'] = 'draft';
+
 		$id = ObjectIdentifier::resolve(saved: $this->scoped(schema: 'JournalEntry')->saveObject($journal));
 		$this->transitions->run(objectId: $id, action: 'postDirect');
 	}//end saveAndPost()
 
 	/**
-	 * The months, as Y-m, from the lease's commencement up to the month of a date.
+	 * The months, as Y-m, from the lease's commencement through the month of a date, at most 24.
 	 *
-	 * @param array<string,mixed> $lease The lease.
-	 * @param string              $until The date, as Y-m-d.
+	 * @param array<string,mixed> $lease The LeaseContract.
+	 * @param string              $until The date the months run to.
 	 *
 	 * @return list<string>
 	 */
 	private function months(array $lease, string $until): array {
 		$start = substr((string) ($lease['commencementDate'] ?? ''), 0, 7);
 		$stop  = substr($until, 0, 7);
-		if ($start === '' || $stop === '' || $start > $stop) {
+		if ($this->isRange(start: $start, stop: $stop) === false) {
 			return [];
 		}
 
-		$months = [];
 		$cursor = new DateTimeImmutable($start.'-01');
+		$months = [];
 		for ($step = 0; $step < 24 && $cursor->format('Y-m') <= $stop; $step++) {
 			$months[] = $cursor->format('Y-m');
 			$cursor   = $cursor->modify('+1 month');
@@ -214,10 +256,22 @@ class ExemptLeaseReclassificationBooking {
 	}//end months()
 
 	/**
-	 * The whole months from one date to another, at least 0.
+	 * Whether two months, as Y-m, are both given and in order.
 	 *
-	 * @param string $from The earlier date, as Y-m-d.
-	 * @param string $to   The later date, as Y-m-d.
+	 * @param string $start The first month.
+	 * @param string $stop  The last month.
+	 *
+	 * @return bool
+	 */
+	private function isRange(string $start, string $stop): bool {
+		return $start !== '' && $stop !== '' && $start <= $stop;
+	}//end isRange()
+
+	/**
+	 * Whole months from one date to another, never negative.
+	 *
+	 * @param string $from The earlier date.
+	 * @param string $to   The later date.
 	 *
 	 * @return int
 	 */

@@ -58,12 +58,12 @@ final class LeaseExemptionSupersedeJobTest extends TestCase {
 		}
 
 		return new LeaseExemptionSupersedeJob(
-			$this->createMock(originalClassName: ITimeFactory::class),
-			$this->createMock(originalClassName: IUserSession::class),
-			$this->createMock(originalClassName: IUserManager::class),
-			$this->createMock(originalClassName: OrganisationService::class),
-			new NullLogger(),
-			$container
+			container: $container,
+			logger: new NullLogger(),
+			organisation: $this->createMock(originalClassName: OrganisationService::class),
+			userManager: $this->createMock(originalClassName: IUserManager::class),
+			userSession: $this->createMock(originalClassName: IUserSession::class),
+			time: $this->createMock(originalClassName: ITimeFactory::class)
 		);
 	}//end job()
 

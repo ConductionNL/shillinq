@@ -70,20 +70,20 @@ class LeaseExemptionSupersedeListener implements IEventListener {
 	/**
 	 * Construct the listener with DI dependencies.
 	 *
-	 * @param ListenerSchemaResolverInterface $schemaResolver Matches the entity's schema.
-	 * @param LeaseExemptionClassifier        $classifier     Finds the superseded policy.
-	 * @param ObjectServiceInterface          $objectService  Reads and saves the policies.
-	 * @param IAppConfig                      $appConfig      Holds the register slug.
-	 * @param LoggerInterface                 $logger         Logs a failure.
 	 * @param ContainerInterface              $container      Resolves the deferral service when it is there.
+	 * @param LoggerInterface                 $logger         Logs a failure.
+	 * @param IAppConfig                      $appConfig      Holds the register slug.
+	 * @param ObjectServiceInterface          $objectService  Reads and saves the policies.
+	 * @param LeaseExemptionClassifier        $classifier     Finds the superseded policy.
+	 * @param ListenerSchemaResolverInterface $schemaResolver Matches the entity's schema.
 	 */
 	public function __construct(
-		private readonly ListenerSchemaResolverInterface $schemaResolver,
-		private readonly LeaseExemptionClassifier $classifier,
-		private readonly ObjectServiceInterface $objectService,
-		private readonly IAppConfig $appConfig,
-		private readonly LoggerInterface $logger,
 		private readonly ContainerInterface $container,
+		private readonly LoggerInterface $logger,
+		private readonly IAppConfig $appConfig,
+		private readonly ObjectServiceInterface $objectService,
+		private readonly LeaseExemptionClassifier $classifier,
+		private readonly ListenerSchemaResolverInterface $schemaResolver,
 	) {
 	}//end __construct()
 
@@ -119,7 +119,11 @@ class LeaseExemptionSupersedeListener implements IEventListener {
 		$policy = (array) ($entity->getObject() ?? []);
 		$id     = (string) ($entity->getUuid() ?? '');
 
-		return $this->hasBoth(id: $id, policy: $policy) ? (['id' => $id] + $policy) : null;
+		if ($this->hasBoth(id: $id, policy: $policy) === false) {
+			return null;
+		}
+
+		return (['id' => $id] + $policy);
 	}//end newPolicy()
 
 	/**
@@ -130,12 +134,14 @@ class LeaseExemptionSupersedeListener implements IEventListener {
 	 * @return object|null
 	 */
 	private function createdEntity(Event $event): ?object {
-		$entity = ($event instanceof ObjectCreatedEvent) ? $event->getObject() : null;
-		if (is_object($entity) === false) {
-			return null;
+		if ($event instanceof ObjectCreatedEvent) {
+			$entity = $event->getObject();
+			if (is_object($entity) === true && $this->schemaResolver->matchesSchema(entity: $entity, expectedSlug: self::SCHEMA_SLUG) === true) {
+				return $entity;
+			}
 		}
 
-		return $this->schemaResolver->matchesSchema(entity: $entity, expectedSlug: self::SCHEMA_SLUG) ? $entity : null;
+		return null;
 	}//end createdEntity()
 
 	/**
@@ -156,14 +162,14 @@ class LeaseExemptionSupersedeListener implements IEventListener {
 	 * @param array<string,mixed> $entry The buffered entry: the new policy, with its id.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-exemptions/spec.md#req-le-005-policy-changes-and-overrides-are-auditable
 	 */
 	public function runDeferredStamp(array $entry): void {
 		$policy = (array) ($entry['policy'] ?? []);
-		if (trim((string) ($policy['id'] ?? '')) === '' || trim((string) ($policy['administrationId'] ?? '')) === '') {
-			return;
+		if ($this->hasBoth(id: (string) ($policy['id'] ?? ''), policy: $policy) === true) {
+			$this->stampSafely(policy: $policy);
 		}
-
-		$this->stampSafely(policy: $policy);
 	}//end runDeferredStamp()
 
 	/**
@@ -204,7 +210,11 @@ class LeaseExemptionSupersedeListener implements IEventListener {
 			$this->logger->debug('Shillinq: no deferral service, the supersede link runs inline', ['exception' => $e->getMessage()]);
 		}
 
-		return ($deferral instanceof ListenerDeferralService) ? $deferral : null;
+		if (($deferral instanceof ListenerDeferralService) === false) {
+			return null;
+		}
+
+		return $deferral;
 	}//end resolveDeferral()
 
 	/**

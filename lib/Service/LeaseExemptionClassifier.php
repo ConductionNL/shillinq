@@ -93,17 +93,33 @@ class LeaseExemptionClassifier {
 			return null;
 		}
 
-		$eligible = array_values(
+		$eligible = $this->eligible(policies: $policies, day: $day);
+		// The sort is stable, so of two policies with the same date the later one wins.
+		usort($eligible, fn (array $one, array $two): int => strcmp($this->effectiveDay(policy: $one), $this->effectiveDay(policy: $two)));
+
+		if ($eligible === []) {
+			return null;
+		}
+
+		return $eligible[(count($eligible) - 1)];
+	}//end policyInEffect()
+
+	/**
+	 * The policies that have a date and have taken effect on a day.
+	 *
+	 * @param array<int,mixed> $policies The administration's policies.
+	 * @param string           $day      The day, as Y-m-d.
+	 *
+	 * @return list<array<string,mixed>>
+	 */
+	private function eligible(array $policies, string $day): array {
+		return array_values(
 			array_filter(
 				$policies,
 				fn (mixed $policy): bool => is_array($policy) === true && $this->effectiveOn(policy: $policy, day: $day) === true
 			)
 		);
-		// The sort is stable, so of two policies with the same date the later one wins.
-		usort($eligible, fn (array $one, array $two): int => strcmp($this->effectiveDay(policy: $one), $this->effectiveDay(policy: $two)));
-
-		return ($eligible === []) ? null : $eligible[(count($eligible) - 1)];
-	}//end policyInEffect()
+	}//end eligible()
 
 	/**
 	 * The policy a new policy supersedes: the one with the latest effective date before it.
@@ -152,7 +168,11 @@ class LeaseExemptionClassifier {
 			return $override;
 		}
 
-		$verdict = ($policy === null) ? $this->unpoliced() : $this->verdict(lease: $lease, policy: $policy);
+		$verdict = $this->unpoliced();
+		if ($policy !== null) {
+			$verdict = $this->verdict(lease: $lease, policy: $policy);
+		}
+
 
 		return $this->result(verdict: $verdict, policyId: $policyId);
 	}//end classify()
@@ -304,7 +324,6 @@ class LeaseExemptionClassifier {
 	 *
 	 * @param array<string,mixed> $lease  The LeaseContract.
 	 * @param array<string,mixed> $policy The policy in effect.
-	 * @param int                 $term   The non-cancellable term in months.
 	 *
 	 * @return bool
 	 */
@@ -323,7 +342,6 @@ class LeaseExemptionClassifier {
 	 *
 	 * @param array<string,mixed> $lease  The LeaseContract.
 	 * @param array<string,mixed> $policy The policy in effect.
-	 * @param int                 $term   The non-cancellable term in months.
 	 *
 	 * @return bool
 	 */

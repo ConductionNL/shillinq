@@ -68,27 +68,43 @@ class ExemptLeaseReclassification {
 	 * @spec openspec/specs/bookkeeping-lease-exemptions/spec.md#req-le-007-exempt-leases-do-not-have-fixed-asset-records-or-payment-schedules
 	 */
 	public function reversals(array $journals, string $date): array {
-		$reversed = [];
-		foreach ($journals as $journal) {
-			$text  = 'Reversal: '.(string) ($journal['description'] ?? '');
-			$lines = [];
-			foreach ((array) ($journal['lines'] ?? []) as $line) {
-				$side    = 'debit';
-				if (($line['side'] ?? '') === 'debit') {
-					$side = 'credit';
-				}
+		return array_map(fn (array $journal): array => $this->reversal(journal: $journal, date: $date), $journals);
+	}//end reversals()
 
-				$lines[] = ['side' => $side, 'description' => $text] + (array) $line;
-			}
+	/**
+	 * The reversal of one journal entry: every line on the opposite side.
+	 *
+	 * @param array<string,mixed> $journal The booked entry.
+	 * @param string              $date    The reversal date.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function reversal(array $journal, string $date): array {
+		$text = 'Reversal: '.(string) ($journal['description'] ?? '');
 
-			$reversed[] = [
-				'journalNumber'  => 'REV-'.(string) ($journal['journalNumber'] ?? ''),
-				'entryDate'      => $date,
-				'description'    => $text,
-				'lines'          => $lines,
-			] + $journal;
+		return [
+			'journalNumber' => 'REV-'.(string) ($journal['journalNumber'] ?? ''),
+			'entryDate'     => $date,
+			'description'   => $text,
+			'lines'         => array_map(fn (mixed $line): array => $this->reversedLine(line: (array) $line, text: $text), (array) ($journal['lines'] ?? [])),
+		] + $journal;
+	}//end reversal()
+
+	/**
+	 * A journal line on the opposite side, with the reversal's description.
+	 *
+	 * @param array<string,mixed> $line The booked line.
+	 * @param string              $text The reversal's description.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function reversedLine(array $line, string $text): array {
+		$side = 'debit';
+		if (($line['side'] ?? '') === 'debit') {
+			$side = 'credit';
 		}
 
-		return $reversed;
-	}//end reversals()
+
+		return ['side' => $side, 'description' => $text] + $line;
+	}//end reversedLine()
 }//end class

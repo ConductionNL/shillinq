@@ -165,5 +165,9 @@ final class ExemptLeaseExpenseTest extends TestCase {
 
 		self::assertSame(expected: [12.5, '1020', '2024-02', ['leaseNumber' => 'L-1']], actual: [$copy->amount, $copy->bankAccount, $copy->month, $copy->lease]);
 		self::assertSame(expected: 0.0, actual: $posting->amount);
+
+		$other = $posting->withLease(lease: ['leaseNumber' => 'L-2']);
+
+		self::assertSame(expected: [['leaseNumber' => 'L-2'], '1020', '2024-02'], actual: [$other->lease, $other->bankAccount, $other->month]);
 	}//end testAPostingCopiedWithAnotherAmountKeepsTheRest()
 }//end class

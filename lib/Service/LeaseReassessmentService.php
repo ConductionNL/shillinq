@@ -318,15 +318,26 @@ class LeaseReassessmentService implements LeaseReassessmentServiceInterface {
 			];
 		}
 
-		$run = new LeaseRemeasurementRun(
+		return $this->persistEvent(request: $request, run: $this->modificationRun(lease: $lease, change: $change));
+	}//end remeasureModification()
+
+	/**
+	 * The remeasurement run of a modification: the new terms merged over the lease.
+	 *
+	 * @param array<string,mixed> $lease  The lease before the change.
+	 * @param LeaseTermsChange    $change The new terms and the selected approach.
+	 *
+	 * @return LeaseRemeasurementRun
+	 */
+	private function modificationRun(array $lease, LeaseTermsChange $change): LeaseRemeasurementRun {
+		return new LeaseRemeasurementRun(
 			eventType: $this->resolveModificationEventType(newTerms: $change->newTerms),
 			approach: $change->validApproach(),
 			defaultTrigger: 'Lease terms modified',
 			lease: $lease,
 			newLease: array_merge($lease, $change->newTerms)
 		);
-		return $this->persistEvent(request: $request, run: $run);
-	}//end remeasureModification()
+	}//end modificationRun()
 
 	/**
 	 * Reclassify a short-term-exempt lease whose term the change extends past 12 months (REQ-LE-007).
@@ -346,8 +357,7 @@ class LeaseReassessmentService implements LeaseReassessmentServiceInterface {
 
 		return $this->exemptReclassification->reclassify(
 			lease: $lease,
-			newTermMonths: $term,
-			extensionDate: (string) ($change->newTerms['effectiveDate'] ?? date('Y-m-d'))
+			term: ['months' => $term, 'from' => (string) ($change->newTerms['effectiveDate'] ?? date('Y-m-d'))]
 		);
 	}//end reclassifiesExemptLease()
 

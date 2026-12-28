@@ -80,20 +80,47 @@ class ExemptLeaseExpenseBooking {
 			return [];
 		}
 
-		$accounts = $this->rows(schema: 'Account', administrationId: $administrationId);
-		$bank     = $this->roles->accountFor(role: 'bank', administrationId: $administrationId);
-		$booked   = array_column($this->rows(schema: 'JournalEntry', administrationId: $administrationId), 'journalNumber');
+		$base   = $this->postingFor(administrationId: $administrationId, month: $month);
+		$booked = array_column($this->rows(schema: 'JournalEntry', administrationId: $administrationId), 'journalNumber');
+		$ids    = array_map(fn (array $lease): ?string => $this->bookNew(posting: $base->withLease(lease: $lease), booked: $booked), array_values($leases));
 
-		$ids = [];
-		foreach ($leases as $lease) {
-			$journal = $this->expense->monthJournal(posting: new ExemptLeasePosting(lease: $lease, accounts: $accounts, bankAccount: $bank, month: $month));
-			if (in_array($journal['journalNumber'], $booked, true) === false) {
-				$ids[] = $this->saveAndPost(journal: $journal);
-			}
+		return array_values(array_filter($ids, 'is_string'));
+	}//end bookMonth()
+
+	/**
+	 * The posting inputs shared by every lease of the administration in a month.
+	 *
+	 * @param string $administrationId The administration.
+	 * @param string $month            The month, as Y-m.
+	 *
+	 * @return ExemptLeasePosting A posting without a lease.
+	 */
+	private function postingFor(string $administrationId, string $month): ExemptLeasePosting {
+		return new ExemptLeasePosting(
+			lease: [],
+			accounts: $this->rows(schema: 'Account', administrationId: $administrationId),
+			bankAccount: $this->roles->accountFor(role: 'bank', administrationId: $administrationId),
+			month: $month
+		);
+	}//end postingFor()
+
+	/**
+	 * Book a lease's month unless its journal entry was booked before.
+	 *
+	 * @param ExemptLeasePosting $posting The lease, accounts, bank account and month.
+	 * @param array<int,mixed>   $booked  The journal numbers already booked.
+	 *
+	 * @return string|null The id of the entry booked, or null when it already existed.
+	 */
+	private function bookNew(ExemptLeasePosting $posting, array $booked): ?string {
+		$journal = $this->expense->monthJournal(posting: $posting);
+
+		if (in_array($journal['journalNumber'], $booked, true) === true) {
+			return null;
 		}
 
-		return $ids;
-	}//end bookMonth()
+		return $this->saveAndPost(journal: $journal);
+	}//end bookNew()
 
 	/**
 	 * Save a journal entry and post it.

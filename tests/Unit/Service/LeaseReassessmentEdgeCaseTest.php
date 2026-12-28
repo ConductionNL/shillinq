@@ -347,7 +347,7 @@ final class LeaseReassessmentEdgeCaseTest extends TestCase {
 		$lease = $this->lease(['classification' => 'short-term-exempt', 'nonCancellableTermMonths' => 12]);
 		$booking = $this->createMock(ExemptLeaseReclassificationBooking::class);
 		$booking->expects(self::once())->method('reclassify')
-			->with($lease, 24, '2024-03-01')
+			->with($lease, ['months' => 24, 'from' => '2024-03-01'])
 			->willReturn(true);
 		[$service, $stub] = $this->buildService(leases: [$lease], reclassification: $booking);
 
