@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Service;
 
 require_once __DIR__ . '/Support/ServiceFunctionShadow.php';
+require_once __DIR__ . '/SepaAuditServiceTest.php';
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Service\AccountantsdossierExportService;

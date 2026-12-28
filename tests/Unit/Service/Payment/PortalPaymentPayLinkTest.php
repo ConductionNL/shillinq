@@ -51,16 +51,6 @@ use Psr\Log\LoggerInterface;
  *
  * @SuppressWarnings(PHPMD.CamelCaseParameterName) -- _rbac/_multitenancy mirror OR's API.
  */
-#[CoversClass(\OCA\Shillinq\Service\Payment\PortalPaymentSessionService::class)]
-#[UsesClass(\OCA\Shillinq\Service\Payment\PayLinkService::class)]
-#[UsesClass(\OCA\Shillinq\Service\Payment\PaymentLinkCreator::class)]
-#[UsesClass(\OCA\Shillinq\Service\Payment\PaymentSessionRequest::class)]
-#[UsesClass(\OCA\Shillinq\Service\Payment\PaymentSessionResult::class)]
-#[UsesClass(\OCA\Shillinq\Service\Payment\PaymentTargetLookup::class)]
-#[UsesClass(\OCA\Shillinq\Service\Payment\PortalPaymentTarget::class)]
-#[UsesClass(\OCA\Shillinq\Kernel\Model\PortalPaymentSessionResult::class)]
-#[UsesClass(\OCA\Shillinq\Portal\PortalSubjectResolver::class)]
-#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
 final class PayLinkObjectServiceStub {
 
 	/**
@@ -189,6 +179,16 @@ final class PayLinkObjectServiceStub {
 /**
  * Tests for the pay link path and the stored checkout link.
  */
+#[CoversClass(\OCA\Shillinq\Service\Payment\PortalPaymentSessionService::class)]
+#[UsesClass(\OCA\Shillinq\Service\Payment\PayLinkService::class)]
+#[UsesClass(\OCA\Shillinq\Service\Payment\PaymentLinkCreator::class)]
+#[UsesClass(\OCA\Shillinq\Service\Payment\PaymentSessionRequest::class)]
+#[UsesClass(\OCA\Shillinq\Service\Payment\PaymentSessionResult::class)]
+#[UsesClass(\OCA\Shillinq\Service\Payment\PaymentTargetLookup::class)]
+#[UsesClass(\OCA\Shillinq\Service\Payment\PortalPaymentTarget::class)]
+#[UsesClass(\OCA\Shillinq\Kernel\Model\PortalPaymentSessionResult::class)]
+#[UsesClass(\OCA\Shillinq\Portal\PortalSubjectResolver::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
 final class PortalPaymentPayLinkTest extends TestCase {
 
 	private const INVOICE_ID = 'inv-2026-0412';
