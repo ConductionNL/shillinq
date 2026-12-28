@@ -59,12 +59,12 @@ conform Wet Vpb art. 29b en Wet Minimumbelasting 2024.
 - **GIVEN** een groep met geconsolideerde groepsopbrengsten EUR 720M in FY2024
   en EUR 805M in FY2025
 - **WHEN** de drempel-detectie per 1-1-2026 draait
-- **THEN** detecteert het systeem dat voor FY2026 zowel CbCR (eerste rapportagejaar)
-  als Pillar 2 (drempel overschreden) van toepassing zijn
-- **AND** waarschuwt de controller dat eerste CbCR ingediend moet worden vóór
-  31-12-2027 (12 maanden na FYE 2026)
-- **AND** waarschuwt dat eerste GIR ingediend moet worden binnen 18 maanden na
-  FYE (eerste jaar transition window)
+- **THEN** detecteert het systeem dat voor FY2026 CbCR van toepassing is
+  (eerste rapportagejaar) en Pillar 2 nog niet (daarvoor moet de drempel in twee
+  van de vier voorgaande jaren zijn overschreden)
+- **AND** is de eerste CbCR uiterlijk 31-12-2027 verschuldigd (12 maanden na FYE 2026)
+- **AND** is er nog geen GIR-termijn en geen bijheffingstermijn; die ontstaan pas
+  zodra Pillar 2 van toepassing is (eerste jaar: 18 en 20 maanden na FYE)
 
 ### Requirement: REQ-CBC-002 CbCR-aggregatie per jurisdictie
 

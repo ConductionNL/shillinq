@@ -42,6 +42,7 @@ use InvalidArgumentException;
 use LogicException;
 use OCA\Shillinq\Kernel\Contracts\ConflictDetectionServiceInterface;
 use OCA\Shillinq\Service\Booking\TransactionalGuard;
+use OCA\Shillinq\Util\ObjectRows;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -180,7 +181,7 @@ class ConflictDetectionService implements ConflictDetectionServiceInterface {
 	private function conflictsIn(mixed $records, array $window): array {
 		$conflicts = [];
 		foreach ($records as $record) {
-			$conflict = $this->conflictFor(row: $this->toArray(object: $record), window: $window);
+			$conflict = $this->conflictFor(row: ObjectRows::flat(object: $record), window: $window);
 			if ($conflict !== null) {
 				$conflicts[] = $conflict;
 			}
@@ -367,37 +368,4 @@ class ConflictDetectionService implements ConflictDetectionServiceInterface {
 
 		return $dt->setTimezone(new DateTimeZone('UTC'));
 	}//end parseTime()
-
-	/**
-	 * Normalise an OR record (Entity, array, or JSON-serialisable) into a flat array.
-	 *
-	 * @param mixed $object OR ObjectService payload.
-	 *
-	 * @return array<string,mixed>
-	 */
-	private function toArray(mixed $object): array {
-		if (is_array($object) === true) {
-			return $object;
-		}
-
-		if (is_object($object) === true) {
-			if (method_exists($object, 'jsonSerialize') === true) {
-				$serialised = $object->jsonSerialize();
-				if (is_array($serialised) === true) {
-					return $serialised;
-				}
-			}
-
-			if (method_exists($object, 'getObject') === true) {
-				$inner = $object->getObject();
-				if (is_array($inner) === true) {
-					return $inner;
-				}
-			}
-
-			return (array)$object;
-		}
-
-		return [];
-	}//end toArray()
 }//end class

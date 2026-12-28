@@ -158,6 +158,7 @@ class CBSSubmissionControllerTest extends TestCase {
 	 * @param IUserSession $userSession The session to inject.
 	 * @param AdministrationContextService $administrationContext The membership seam to inject.
 	 * @param bool $isAdmin Whether the acting user is a Nextcloud admin (bypasses the guard).
+	 * @param LoggerInterface|null $logger The logger; a mock when null.
 	 *
 	 * @return CBSSubmissionController
 	 */
@@ -165,6 +166,7 @@ class CBSSubmissionControllerTest extends TestCase {
 		IUserSession $userSession,
 		AdministrationContextService $administrationContext,
 		bool $isAdmin = false,
+		?LoggerInterface $logger = null,
 	): CBSSubmissionController {
 		$groupManager = $this->createMock(IGroupManager::class);
 		$groupManager->method('isAdmin')->willReturn($isAdmin);
@@ -174,7 +176,7 @@ class CBSSubmissionControllerTest extends TestCase {
 			$this->exportService,
 			$this->appConfig,
 			$userSession,
-			$this->createMock(LoggerInterface::class),
+			($logger ?? $this->createMock(LoggerInterface::class)),
 			new DuckObjectServiceAdapter($this->fakeObjectService),
 			$administrationContext,
 			$groupManager,
@@ -211,6 +213,13 @@ class CBSSubmissionControllerTest extends TestCase {
 			];
 
 			public array $deleted = [];
+
+			/**
+			 * The exception deleteObject() throws, when set.
+			 *
+			 * @var \Throwable|null
+			 */
+			public ?\Throwable $deleteFails = null;
 
 			public array $saved = [];
 
@@ -267,6 +276,10 @@ class CBSSubmissionControllerTest extends TestCase {
 			}
 
 			public function deleteObject(ObjectDeletion $deletion, bool $_rbac = true, bool $_multitenancy = true, bool $_retentionSweep = false): bool {
+				if ($this->deleteFails !== null) {
+					throw $this->deleteFails;
+				}
+
 				$id = $deletion->uuid;
 				$this->deleted[] = $id;
 				return true;
@@ -316,6 +329,45 @@ class CBSSubmissionControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
 		$this->assertSame([], $this->fakeObjectService->deleted, 'The submission must NOT be deleted');
 	}//end testDestroyByNonMemberIsForbidden()
+
+	/**
+	 * A deletion that fails inside the object store answers 500 without any
+	 * fragment of the exception's message, and logs the real exception.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#scenario-a-failed-cbs-submission-deletion-returns-a-slug-not-exception-text
+	 */
+	public function testAFailedDeletionHidesTheExceptionTextAndLogsIt(): void {
+		// phpcs:disable CustomSniffs.Functions.NamedParameters
+		$secret = 'SQLSTATE[23000] /var/www/data/oc_openregister_objects row 4711';
+		$this->fakeObjectService->deleteFails = new \RuntimeException($secret);
+
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())
+			->method('error')
+			->with(
+				$this->stringContains('delete CBS submission'),
+				$this->callback(static fn (array $context): bool => ($context['exception'] ?? null) === $secret)
+			);
+
+		$controller = $this->buildController(
+			$this->buildUserSession('alice'),
+			$this->buildAdministrationContext(['adm-1']),
+			false,
+			$logger,
+		);
+
+		$response = $controller->destroy('cbs-001');
+		$body     = (string) json_encode($response->getData());
+
+		$this->assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $response->getStatus());
+		$this->assertStringNotContainsString('SQLSTATE', $body);
+		$this->assertStringNotContainsString('4711', $body);
+		$this->assertSame('internal', $response->getData()['error']);
+		$this->assertSame([], $this->fakeObjectService->deleted);
+		// phpcs:enable CustomSniffs.Functions.NamedParameters
+	}//end testAFailedDeletionHidesTheExceptionTextAndLogsIt()
 
 	/**
 	 * An anonymous caller is rejected with 401 before the administration

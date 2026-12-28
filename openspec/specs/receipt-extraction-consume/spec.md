@@ -31,6 +31,7 @@ never running OCR itself (ADR-022). Detailed sub-requirements (REQ-RXC-001 …
 REQ-RXC-006) are authored in the in-progress change delta and synced here on archive.
 
 #### Scenario: An extraction event prefills a draft that a human confirms
+@e2e exclude covered by tests/Unit/Service/Extraction/ExtractionPrefillServiceTest.php::testBuildDraftCreatesSupplierInvoice and ::testRecordCorrectionTracksChangedFieldsAndPreservesSnapshot (phpunit: an extraction builds an uncommitted draft with the extracted values and per-field confidence in pending-review, and a human correction is what moves it to confirmed)
 
 - GIVEN a `nl.conduction.docudesk.extraction.completed` event for an uploaded PDF
 - WHEN shillinq processes it
@@ -105,6 +106,7 @@ fabricating fields.
   and `glAccount` MUST be flagged for review
 
 #### Scenario: PDF with no extraction keeps the honest deferral
+@e2e exclude covered in part by tests/Unit/Controller/SupplierInvoiceImportControllerTest.php::testPdfImportIsDeferred422 (phpunit): a PDF upload answers 422 with `deferred: pdf-ocr` and its message, and the answer holds no other key, so no extracted field. Not asserted: the modal showing the message
 
 - GIVEN a PDF upload for which no docudesk extraction is available
 - WHEN the operator submits it

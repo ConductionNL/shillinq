@@ -33,10 +33,10 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Lifecycle;
 
-use OCA\Shillinq\Kernel\AppIdentity;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\Shillinq\Support\RegisterSlug;
 
 /**
  * Lifecycle precondition guard for DunningRun.execute.
@@ -78,10 +78,7 @@ class DunningRunExecuteGuard {
 	 */
 	public function canExecute(string $runId): bool {
 		try {
-			$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', 'shillinq');
-			if ($register === '') {
-				$register = 'shillinq';
-			}
+			$register = RegisterSlug::fromConfig(config: $this->appConfig);
 
 			$check = new DunningRunCheck(runId: $runId, register: $register);
 			$runs = $this->objectService

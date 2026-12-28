@@ -36,12 +36,14 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
+use OCA\Shillinq\Support\RegisterSlug;
 
 /**
  * The service over an in-memory register.
  */
 #[CoversClass(CbcrEnteredFiguresService::class)]
 #[UsesClass(ObjectIdentifier::class)]
+#[UsesClass(RegisterSlug::class)]
 final class CbcrEnteredFiguresServiceTest extends TestCase {
 
 	/**

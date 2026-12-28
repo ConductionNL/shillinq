@@ -39,7 +39,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Guard;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Support\ReadsRegisterSlug;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 
@@ -61,6 +61,8 @@ use Psr\Log\LoggerInterface;
  */
 class AppointmentGuard {
 
+	use ReadsRegisterSlug;
+
 	/**
 	 * Tolerance, in minutes, allowed between the requested appointment duration
 	 * and the related Service.duration per REQ-BCA-003.
@@ -80,15 +82,6 @@ class AppointmentGuard {
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
-
-	/**
-	 * Return the configured register slug, falling back to 'shillinq'.
-	 *
-	 * @return string
-	 */
-	private function getRegisterSlug(): string {
-		return RegisterSlug::fromConfig(config: $this->appConfig);
-	}//end getRegisterSlug()
 
 	/**
 	 * Save precondition for the Appointment schema.

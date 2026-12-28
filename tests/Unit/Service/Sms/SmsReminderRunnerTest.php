@@ -248,6 +248,8 @@ final class SmsReminderRunnerTest extends TestCase {
 	 * A due reminder is handed to the provider and the appointment records the send.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/notification-booking-sms-reminders/spec.md#scenario-a-reminder-sms-is-handed-to-the-provider
 	 */
 	public function testADueReminderIsHandedToTheProviderAndRecorded(): void {
 		$runner = $this->runner();
@@ -282,6 +284,30 @@ final class SmsReminderRunnerTest extends TestCase {
 		self::assertSame('mb-1', $saves[0][2]['smsReminderReference']);
 		self::assertSame([], $this->savesOn(schema: 'BookingSmsReminderChannel'), 'a channel already showing connected is not rewritten');
 	}//end testADueReminderIsHandedToTheProviderAndRecorded()
+
+	/**
+	 * A channel that sends 24 hours ahead reminds a booking at 14:30 when the
+	 * run lands on 14:30 the day before: the run looks exactly 1440 minutes
+	 * ahead, so the booking falls in its window and is sent once.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/notification-booking-sms-reminders/spec.md#scenario-configure-reminder-send-time
+	 */
+	public function testADayAheadChannelRemindsTheBookingTheDayBefore(): void {
+		$runner = $this->runner();
+		$this->rows['BookingSmsReminderChannel'] = [$this->channel(overrides: ['sendMinutesBefore' => 1440])];
+		$this->rows['Appointment'] = [$this->appointment(overrides: ['startTime' => '2026-05-22T14:30:00+00:00'])];
+
+		$report = $runner->run(now: new DateTimeImmutable('2026-05-21T14:30:00+00:00'));
+
+		self::assertSame(expected: 1, actual: $report['sent']);
+		self::assertCount(expectedCount: 1, haystack: $this->sends);
+		$appointmentQuery = array_values(array_filter(array: $this->queries, callback: static fn (array $q): bool => $q[1] === 'Appointment'))[0][2];
+		self::assertSame(expected: '2026-05-21T14:30:00+00:00', actual: $appointmentQuery['filters']['startTime[gt]']);
+		self::assertSame(expected: '2026-05-22T14:30:00+00:00', actual: $appointmentQuery['filters']['startTime[lte]']);
+		self::assertSame(expected: 'sent', actual: $this->savesOn(schema: 'Appointment')[0][2]['smsReminderStatus']);
+	}//end testADayAheadChannelRemindsTheBookingTheDayBefore()
 
 	/**
 	 * With the log adapter bound nothing is sent and every active channel shows not connected.

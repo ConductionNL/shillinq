@@ -17,13 +17,9 @@
         "x-schema-org": "schema:Invoice",
         "type": "object",
         "required": [
-          "name",
           "bankAccountId",
-          "statementStartDate",
-          "statementEndDate",
           "openingBalance",
-          "closingBalance",
-          "status"
+          "closingBalance"
         ],
         "properties": {
           "name": {

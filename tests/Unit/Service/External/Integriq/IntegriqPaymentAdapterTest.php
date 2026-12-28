@@ -199,6 +199,8 @@ final class IntegriqPaymentAdapterTest extends TestCase {
 	 * A log-provider source is dormant even when it hands back a URL.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/ar-invoice-payment-links/spec.md#scenario-off-by-default-no-link
 	 */
 	public function testALogProviderSourceIsDormantWithoutALink(): void {
 		$this->integriqAnswers(
@@ -229,6 +231,8 @@ final class IntegriqPaymentAdapterTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-sandbox-payments-switch/tasks.md#task-2
+	 *
+	 * @spec openspec/specs/ar-invoice-payment-links/spec.md#scenario-on-the-sandbox-checkout-is-handed-out
 	 */
 	public function testSandboxPaymentsHandsOutTheLogProviderCheckout(): void {
 		$this->dispatcher->expects($this->exactly(2))->method('dispatchTyped')->willReturnCallback(

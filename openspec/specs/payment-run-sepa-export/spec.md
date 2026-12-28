@@ -137,6 +137,7 @@ authorised for the `PaymentRun`'s administration). Uses
 `OCP\AppFramework\Controller` + `IInitialState`-driven frontend per ADR-004.
 
 #### Scenario: Operator exports from the detail page
+@e2e exclude the page action is manifest configuration, so the export call and its route are asserted without a browser; covered by vitest tests/vitest/paymentRunExportToBank.spec.js (posts to the run's export route the server declares, offered only while approved, shows the exported state and file reference).
 
 - **GIVEN** an operator viewing an approved `PaymentRun` detail page
 - **WHEN** they click "Export to bank"
@@ -235,6 +236,7 @@ draft, approved or exported.
 @e2e exclude covered by tests/Unit/PaymentRun/PaymentRunProposalServiceTest.php::testAProposalPaysWhatIsDueAndNamesWhatItLeftOut (phpunit), which asserts both skipped with the reasons `payee-blocked` and `already-on-run`
 
 #### Scenario: A proposed run can be trimmed before approval
+@e2e exclude no test asserts this yet and the recalculation is not built: the PaymentRun schema stores `totalAmount` as a plain number and no code under lib/ recomputes it when a payment line is removed; the second-person approval after a change is covered by openspec/specs/payment-run-four-eyes/spec.md
 
 - GIVEN a proposed run in draft with three lines
 - WHEN the bookkeeper removes one line and saves
