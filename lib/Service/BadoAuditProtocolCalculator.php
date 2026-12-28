@@ -415,10 +415,12 @@ class BadoAuditProtocolCalculator {
 			return 'oordeelonthouding';
 		}
 
-		return $this->opinionForTotals(
-			errors: $this->totalOf(verdicts: $topicVerdicts, keys: ['rechtmatigheidCents', 'getrouwheidCents']),
-			uncertainties: $this->totalOf(verdicts: $topicVerdicts, keys: ['uncertaintyCents']),
-			baseCents: $baseCents
+		$errors = $this->totalOf(verdicts: $topicVerdicts, keys: ['rechtmatigheidCents', 'getrouwheidCents']);
+		$uncertainties = $this->totalOf(verdicts: $topicVerdicts, keys: ['uncertaintyCents']);
+
+		return $this->opinionForPercentages(
+			errorPercent: (($errors * 100) / $baseCents),
+			uncertaintyPercent: (($uncertainties * 100) / $baseCents)
 		);
 	}//end deriveOpinion()
 
@@ -442,18 +444,14 @@ class BadoAuditProtocolCalculator {
 	}//end totalOf()
 
 	/**
-	 * The opinion for the totals of errors and uncertainties against the base, in cents.
+	 * The opinion for the errors and uncertainties as percentages of the audit base.
 	 *
-	 * @param int $errors        Total errors.
-	 * @param int $uncertainties Total uncertainties.
-	 * @param int $baseCents     The audit base, positive.
+	 * @param float $errorPercent       Total errors, in percent of the base.
+	 * @param float $uncertaintyPercent Total uncertainties, in percent of the base.
 	 *
 	 * @return string One of: goedkeurend, met-beperking, oordeelonthouding, afkeurend.
 	 */
-	private function opinionForTotals(int $errors, int $uncertainties, int $baseCents): string {
-		$errorPercent = (($errors * 100) / $baseCents);
-		$uncertaintyPercent = (($uncertainties * 100) / $baseCents);
-
+	private function opinionForPercentages(float $errorPercent, float $uncertaintyPercent): string {
 		$opinion = 'goedkeurend';
 		if ($errorPercent > self::STATUTORY_APPROVAL_MAX || $uncertaintyPercent > self::STATUTORY_QUALIFICATION_MAX) {
 			$opinion = 'met-beperking';
@@ -468,7 +466,7 @@ class BadoAuditProtocolCalculator {
 		}
 
 		return $opinion;
-	}//end opinionForTotals()
+	}//end opinionForPercentages()
 
 	/**
 	 * Whether a finding's four-eye workflow is complete (REQ-006).
