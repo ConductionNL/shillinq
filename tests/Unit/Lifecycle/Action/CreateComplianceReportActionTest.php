@@ -88,7 +88,8 @@ class CreateComplianceReportActionTest extends TestCase {
 	 */
 	public function testTheReportCarriesTheResultsAndTheScore(): void {
 		$results = [['ruleNumber' => 'R1', 'status' => 'pass'], ['ruleNumber' => 'R2', 'status' => 'fail']];
-		$report  = CreateComplianceReportAction::reportFor(account: ['id' => 'a'], now: new DateTimeImmutable('2026-01-02T03:04:05+00:00'), criteriaResults: $results);
+		$base    = CreateComplianceReportAction::reportFor(account: ['id' => 'a'], now: new DateTimeImmutable('2026-01-02T03:04:05+00:00'));
+		$report  = CreateComplianceReportAction::withResults(report: $base, criteriaResults: $results);
 
 		$this->assertSame($results, $report['criteriaResults']);
 		$this->assertSame(50.0, $report['complianceScore']);

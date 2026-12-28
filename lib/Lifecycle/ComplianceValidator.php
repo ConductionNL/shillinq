@@ -120,20 +120,41 @@ class ComplianceValidator {
 		$results = [];
 		foreach ($this->activeRules(administrationId: ($account['administrationId'] ?? '')) as $rule) {
 			$passed    = $this->evaluateRule(rule: $rule, account: $account);
-			$results[] = [
-				'ruleNumber' => ($rule['ruleNumber'] ?? 'unknown'),
-				'ruleType' => ($rule['ruleType'] ?? 'unknown'),
-				'severity' => ($rule['severity'] ?? 'blocking'),
-				'status' => match ($passed) {
-					true => 'pass',
-					default => 'fail',
-				},
-				'evaluatedAt' => $evaluatedAt,
-			];
+			$outcome   = ['status' => self::statusOf(passed: $passed), 'evaluatedAt' => $evaluatedAt];
+			$results[] = (self::summaryOf(rule: $rule) + $outcome);
 		}
 
 		return $results;
 	}//end criteriaResults()
+
+	/**
+	 * The identity of a rule as the report lists it.
+	 *
+	 * @param array<string, mixed> $rule The BankingRule.
+	 *
+	 * @return array<string, mixed> Its ruleNumber, ruleType and severity (blocking when undeclared).
+	 */
+	private static function summaryOf(array $rule): array {
+		return [
+			'ruleNumber' => ($rule['ruleNumber'] ?? 'unknown'),
+			'ruleType' => ($rule['ruleType'] ?? 'unknown'),
+			'severity' => ($rule['severity'] ?? 'blocking'),
+		];
+	}//end summaryOf()
+
+	/**
+	 * The report word for a rule outcome.
+	 *
+	 * @param bool $passed Whether the rule passed.
+	 *
+	 * @return string pass or fail.
+	 */
+	private static function statusOf(bool $passed): string {
+		return match ($passed) {
+			true => 'pass',
+			default => 'fail',
+		};
+	}//end statusOf()
 
 	/**
 	 * The active BankingRule records of the administration.
@@ -145,19 +166,25 @@ class ComplianceValidator {
 	private function activeRules(mixed $administrationId): array {
 		return array_map(
 			callback: static fn (mixed $rule): mixed => self::rowOf(row: $rule),
-			array: $this->objectService
-				->setRegister(RegisterSlug::fromConfig(config: $this->appConfig))
-				->setSchema('BankingRule')
-				->findAll(
-					[
-						'filters' => [
-							'isActive' => true,
-							'administrationId' => $administrationId,
-						],
-					]
-				)
+			array: $this->findActiveRules(administrationId: $administrationId)
 		);
 	}//end activeRules()
+
+	/**
+	 * The active BankingRule rows of the administration, as OpenRegister answers them.
+	 *
+	 * @param mixed $administrationId The administration id.
+	 *
+	 * @return array<int, mixed> The rows (entities).
+	 */
+	private function findActiveRules(mixed $administrationId): array {
+		$filters = ['isActive' => true, 'administrationId' => $administrationId];
+
+		return $this->objectService
+			->setRegister(RegisterSlug::fromConfig(config: $this->appConfig))
+			->setSchema('BankingRule')
+			->findAll(['filters' => $filters]);
+	}//end findActiveRules()
 
 	/**
 	 * A found object as its payload array: OpenRegister answers entities, the rules read arrays.

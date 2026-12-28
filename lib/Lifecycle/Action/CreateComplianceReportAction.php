@@ -64,11 +64,8 @@ class CreateComplianceReportAction implements LifecycleActionInterface {
 		$now        = new DateTimeImmutable();
 
 		// Evaluate first: the validator scopes the shared object service to BankingRule.
-		$report = self::reportFor(
-			account: $objectData,
-			now: $now,
-			criteriaResults: $this->validator->criteriaResults(account: $objectData, evaluatedAt: $now->format('c'))
-		);
+		$results = $this->validator->criteriaResults(account: $objectData, evaluatedAt: $now->format('c'));
+		$report  = self::withResults(report: self::reportFor(account: $objectData, now: $now), criteriaResults: $results);
 
 		$this->objectService
 			->setRegister($this->settings->getRegisterSlug())
@@ -83,11 +80,10 @@ class CreateComplianceReportAction implements LifecycleActionInterface {
 	 *
 	 * @param array<string, mixed> $account The TreasuryAccount.
 	 * @param DateTimeImmutable    $now     When the report is generated.
-	 * @param list<array<string, mixed>> $criteriaResults The per-rule outcomes (status pass or fail).
 	 *
-	 * @return array<string, mixed> The ComplianceReport payload.
+	 * @return array<string, mixed> The ComplianceReport payload, without its results.
 	 */
-	public static function reportFor(array $account, DateTimeImmutable $now, array $criteriaResults=[]): array {
+	public static function reportFor(array $account, DateTimeImmutable $now): array {
 		$accountNumber = (string)($account['accountNumber'] ?? $account['id'] ?? 'unknown');
 
 		return [
@@ -97,10 +93,22 @@ class CreateComplianceReportAction implements LifecycleActionInterface {
 			'status'            => 'draft',
 			'administrationId'  => (string)($account['administrationId'] ?? ''),
 			'treasuryAccountId' => (string)($account['id'] ?? ''),
-			'criteriaResults'   => $criteriaResults,
-			'complianceScore'   => self::scoreOf(criteriaResults: $criteriaResults),
 		];
 	}//end reportFor()
+
+	/**
+	 * A report with the per-rule results and the score computed from them.
+	 *
+	 * @param array<string, mixed>       $report          The report from reportFor().
+	 * @param list<array<string, mixed>> $criteriaResults The per-rule outcomes (status pass or fail).
+	 *
+	 * @return array<string, mixed> The report with criteriaResults and complianceScore.
+	 */
+	public static function withResults(array $report, array $criteriaResults): array {
+		$scored = ['criteriaResults' => $criteriaResults, 'complianceScore' => self::scoreOf(criteriaResults: $criteriaResults)];
+
+		return ($report + $scored);
+	}//end withResults()
 
 	/**
 	 * The share of passing rules, 0 to 100; no rules at all is fully compliant.
