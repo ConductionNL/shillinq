@@ -684,4 +684,48 @@ final class RenameDutchValuesTest extends TestCase
         self::assertSame(['oc_openregister_table_7'], array_values(array_unique(array_column($log, 'table'))));
 
     }//end testATableWithoutColumnsIsSkipped()
+
+    /**
+     * The levy type values are renamed to exactly what the schema now declares.
+     *
+     * The migration writes the new value into the shard column, so the register
+     * enum must list it and no longer list the Dutch word; the mock register
+     * must hold only declared values.
+     *
+     * @return void
+     *
+     * @spec exclude Contract between the vocabulary migration and the schema.
+     */
+    public function testLevyTypeValuesMatchTheSchemaEnum(): void
+    {
+        $map = RenameDutchValueDecisions::VALUE_MAP['levyType'];
+        self::assertSame(
+            [
+                'watersysteemheffing'     => 'waterSystemLevy',
+                'zuiveringsheffing'       => 'purificationLevy',
+                'verontreinigingsheffing' => 'pollutionLevy',
+            ],
+            $map
+        );
+
+        $settings = __DIR__.'/../../../lib/Settings/';
+        $register = json_decode((string) file_get_contents($settings.'shillinq_register.json'), true);
+        $enum     = $register['components']['schemas']['WaterschapHeffingPosting']['properties']['levyType']['enum'];
+        self::assertEqualsCanonicalizing(array_values($map), $enum);
+
+        $mock = (string) file_get_contents($settings.'shillinq_mock_register.json');
+        preg_match_all('/"levyType": "([^"]+)"/', $mock, $found);
+        self::assertNotSame([], $found[1]);
+        foreach ($found[1] as $value) {
+            self::assertContains($value, $enum);
+        }
+
+        $planned = $this->decisions->plannedRewrites(
+            valueMap: ['levyType' => $map],
+            columns: ['id', 'levy_type']
+        );
+        self::assertCount(3, $planned);
+        self::assertSame('levy_type', $planned[0]['column']);
+
+    }//end testLevyTypeValuesMatchTheSchemaEnum()
 }//end class

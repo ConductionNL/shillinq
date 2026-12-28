@@ -97,7 +97,9 @@ Waterschapsbelastingen consist of three distinct heffingen:
 `watersysteemheffing`, `zuiveringsheffing`, and
 `verontreinigingsheffing`. Each MUST be expressible as a posting
 type via a `WaterschapHeffingPosting` register with fields:
-`heffingType` (enum), `aanslagJaar` (integer),
+`levyType` (enum: `waterSystemLevy`, `purificationLevy`,
+`pollutionLevy`; stored values are English, the Dutch names above
+are their labels), `aanslagJaar` (integer),
 `tariefGrondslag` (string — the canonical grondslag e.g.
 "vervuilingseenheden"), `tarief` (number ≥ 0), `aanslagBedrag`
 (number ≥ 0), `journalEntryId` (FK to the materialised journal).

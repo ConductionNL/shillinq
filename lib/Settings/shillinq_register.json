@@ -2980,7 +2980,7 @@
         "icon": "WaterOutline",
         "version": "0.1.0",
         "title": "Water Authority Levy Posting",
-        "description": "Sector-specific belasting posting for the three waterschapsbelastingen: watersysteemheffing, zuiveringsheffing, and verontreinigingsheffing. On transition to 'posted', materialises a balanced 2-line GLTransaction per T1 with sourceReference back to this posting. Does NOT carry its own ledger lines per design D3.",
+        "description": "Sector-specific belasting posting for the three waterschapsbelastingen: water system levy (watersysteemheffing), purification levy (zuiveringsheffing) and pollution levy (verontreinigingsheffing). On transition to 'posted', materialises a balanced 2-line GLTransaction per T1 with sourceReference back to this posting. Does NOT carry its own ledger lines per design D3.",
         "x-schema-org": "schema:Invoice",
         "type": "object",
         "required": [
@@ -2996,12 +2996,12 @@
           "levyType": {
             "type": "string",
             "enum": [
-              "watersysteemheffing",
-              "zuiveringsheffing",
-              "verontreinigingsheffing"
+              "waterSystemLevy",
+              "purificationLevy",
+              "pollutionLevy"
             ],
             "description": "Type of waterschap belasting.",
-            "example": "zuiveringsheffing",
+            "example": "purificationLevy",
             "title": "Levy Type"
           },
           "assessmentYear": {
