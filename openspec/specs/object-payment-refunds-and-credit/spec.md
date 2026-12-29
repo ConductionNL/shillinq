@@ -15,12 +15,14 @@ Shillinq SHALL publish `OCA\Shillinq\Event\PaymentRefundRequestedEvent` and `Pay
 - GIVEN Mila's request of 85.00 on a larpinq registration, settled by the provider
 - WHEN larpinq dispatches `PaymentRefundRequestedEvent` with that request id and `sourceApp: larpinq`
 - THEN the event comes back handled with state `refund_requested`
+- @e2e tests/e2e/object-request-refund.spec.ts; also proved by phpunit tests/Unit/Listener/PaymentRefundRequestedListenerTest.php::testARefundIsAcceptedForItsOwnSubject
 
 #### Scenario: Another app cannot refund larpinq's request
 
 - GIVEN the same request
 - WHEN an app with `sourceApp: learniq` dispatches the refund event for it
 - THEN the event comes back with an error and the request is unchanged
+- @e2e exclude the browser test for this is a fixme in tests/e2e/object-request-refund.spec.ts (an app cannot be made to dispatch for another app from outside); covered by phpunit tests/Unit/Listener/PaymentRefundRequestedListenerTest.php::testRefusedForAnotherAppBeforeSettlementAndTwice
 
 ### Requirement: A refund is approved and paid by finance (REQ-ORC-002)
 
@@ -32,6 +34,7 @@ A request in `refund_requested` SHALL appear on the "Refunds to pay" page. A use
 - WHEN a treasurer approves it, pays 85.00 by bank and marks it paid with reference "RF-2026-0007"
 - THEN the request reads `refunded`
 - AND larpinq's listener sets Mila's registration to refunded
+- @e2e tests/e2e/object-request-refund.spec.ts; also proved by phpunit tests/Unit/Service/ObjectRequestRefundServiceTest.php::testApproveBooksTheReversal and ::testMarkPaidMovesToRefunded
 
 ### Requirement: Credit is held per debtor (REQ-ORC-003)
 
@@ -43,6 +46,7 @@ On a valid credit request shillinq SHALL book the settled amount to the customer
 - WHEN larpinq dispatches `PaymentCreditRequestedEvent` for that request
 - THEN the request reads `credited`
 - AND an open credit of 85.00 exists for Joris's email address
+- @e2e tests/e2e/object-request-refund.spec.ts; also proved by phpunit tests/Unit/Listener/PaymentRefundRequestedListenerTest.php::testCreditIsKeyedByCustomerMasterOrEmail
 
 ### Requirement: Open credit pays the next request first (REQ-ORC-004)
 
@@ -54,3 +58,4 @@ When a request is created for a debtor with open credit, shillinq SHALL settle i
 - WHEN larpinq creates a request of 60.00 for Joris for the spring event
 - THEN the request is settled by `credit` at once
 - AND Joris's credit has 25.00 remaining
+- @e2e tests/e2e/object-request-refund.spec.ts
