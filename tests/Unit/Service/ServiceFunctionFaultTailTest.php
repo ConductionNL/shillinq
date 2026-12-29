@@ -57,6 +57,7 @@ use RuntimeException;
  * @covers \OCA\Shillinq\Service\FinancialDashboardService
  * @uses   \OCA\Shillinq\Service\Booking\TimezoneResolver
  * @uses   \OCA\Shillinq\Service\FinancialSeriesCalculator
+ * @uses   \OCA\Shillinq\Service\SupplierInvoicePayables
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
