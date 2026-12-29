@@ -25,14 +25,19 @@ namespace OCA\Shillinq\Tests\Unit\Service;
 use OCA\Shillinq\Guard\UrencriteriumGuard;
 use OCA\Shillinq\Service\HoursRecordSource;
 use OCA\Shillinq\Service\HoursSourceSetting;
+use OCA\Shillinq\Service\HumaniqGuardRecords;
 use OCA\Shillinq\Service\HumaniqHoursReader;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
 #[CoversClass(HoursRecordSource::class)]
+#[UsesClass(HoursSourceSetting::class)]
+#[UsesClass(HumaniqGuardRecords::class)]
+#[UsesClass(UrencriteriumGuard::class)]
 class HoursRecordSourceTest extends TestCase {
 
 	/**

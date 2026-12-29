@@ -41,6 +41,7 @@ use Symfony\Component\Console\Tester\CommandTester;
  * @uses   \OCA\Shillinq\Command\HoursCutoverCompareCommand
  * @uses   \OCA\Shillinq\Service\UrencriteriumCutoverComparison
  * @uses   \OCA\Shillinq\Guard\UrencriteriumGuard
+ * @uses   \OCA\Shillinq\Service\HumaniqGuardRecords
  */
 final class HoursUrencriteriumCompareCommandTest extends TestCase {
 

@@ -34,6 +34,7 @@ use Psr\Log\NullLogger;
  *
  * @covers \OCA\Shillinq\Service\UrencriteriumCutoverComparison
  * @uses   \OCA\Shillinq\Guard\UrencriteriumGuard
+ * @uses   \OCA\Shillinq\Service\HumaniqGuardRecords
  */
 final class UrencriteriumCutoverComparisonTest extends TestCase {
 
