@@ -6,7 +6,7 @@
  * hands CnAppRoot, the per-object sidebar it draws once a page publishes an
  * object, the page's own sidebar component, and the stores it brings up.
  *
- * @spec openspec/changes/shillinq-manifest-tier4/tasks.md#2.2
+ * @spec openspec/changes/archive/2026-06-14-shillinq-manifest-tier4/tasks.md
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'

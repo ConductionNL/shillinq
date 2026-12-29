@@ -24,6 +24,7 @@ namespace OCA\Shillinq\Tests\Unit\Controller;
 
 use OCA\Shillinq\Controller\SelfBilledInvoiceController;
 use OCA\Shillinq\Service\EInvoice\SelfBilledInvoiceReview;
+use OCA\Shillinq\Service\EInvoice\SelfBilledRejectRefusedException;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
@@ -96,25 +97,39 @@ final class SelfBilledInvoiceControllerTest extends TestCase {
 	}//end testAnonymousAndMalformedCallsAreRefused()
 
 	/**
-	 * The review's refusals and failures, as status codes.
+	 * The review's refusals answer their own message and slug; any other
+	 * exception, a RuntimeException from storage included, answers a fixed
+	 * message and leaks none of its text (REQ-003).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#requirement-req-003-exception-responses-shall-not-leak-raw-exception-text
 	 */
 	public function testRefusalsAndFailuresMapToStatusCodes(): void {
-		$cases = [
-			[new RuntimeException('ARInvoice not found'), Http::STATUS_NOT_FOUND, 'ARInvoice not found'],
-			[new RuntimeException('Only a draft self-billed invoice can be rejected'), Http::STATUS_BAD_REQUEST, 'Only a draft self-billed invoice can be rejected'],
-			[new \LogicException('database is down'), Http::STATUS_INTERNAL_SERVER_ERROR, 'Could not reject the invoice'],
+		$generic = ['error' => 'Could not reject the invoice'];
+		$cases   = [
+			[
+				new SelfBilledRejectRefusedException(slug: SelfBilledRejectRefusedException::NOT_FOUND, message: 'ARInvoice not found'),
+				Http::STATUS_NOT_FOUND,
+				['message' => 'ARInvoice not found', 'error' => 'self-billed-invoice-not-found'],
+			],
+			[
+				new SelfBilledRejectRefusedException(slug: 'self-billed-invoice-not-draft', message: 'Only a draft self-billed invoice can be rejected'),
+				Http::STATUS_BAD_REQUEST,
+				['message' => 'Only a draft self-billed invoice can be rejected', 'error' => 'self-billed-invoice-not-draft'],
+			],
+			[new RuntimeException(message: 'SQLSTATE[HY000] /var/www/data/oc_openregister_objects'), Http::STATUS_INTERNAL_SERVER_ERROR, $generic],
+			[new \LogicException(message: 'database is down'), Http::STATUS_INTERNAL_SERVER_ERROR, $generic],
 		];
 
-		foreach ($cases as [$thrown, $status, $error]) {
-			$review = $this->createStub(SelfBilledInvoiceReview::class);
-			$review->method('reject')->willThrowException($thrown);
+		foreach ($cases as [$thrown, $status, $body]) {
+			$review = $this->createStub(originalClassName: SelfBilledInvoiceReview::class);
+			$review->method('reject')->willThrowException(exception: $thrown);
 
 			$response = $this->controller(params: ['administrationId' => 'adm-jansen', 'reason' => 'x'], review: $review)->reject(invoiceNumber: 'SB-2026-00042');
 
-			self::assertSame($status, $response->getStatus(), $error);
-			self::assertSame(['error' => $error], $response->getData());
+			self::assertSame(expected: $status, actual: $response->getStatus(), message: $thrown->getMessage());
+			self::assertSame(expected: $body, actual: $response->getData());
 		}
 	}//end testRefusalsAndFailuresMapToStatusCodes()
 }//end class

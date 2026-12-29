@@ -34,6 +34,7 @@ store (`pipelinq_api_token`), never in app config. `GET
 never the token itself.
 
 #### Scenario: The token never comes back
+@e2e exclude covered by tests/Unit/Controller/PipelinqSettingsControllerTest.php::testIndexReturnsEndpointAndHasTokenFlagOnly (phpunit), which reads the settings and asserts the endpoint and `hasToken` with no `token` key and no call to read the token
 
 - GIVEN an admin saved an endpoint and a token
 - WHEN the settings are read
@@ -63,6 +64,7 @@ without it is not linked and nothing is read from or published to
 pipelinq for it.
 
 #### Scenario: An unlinked booking stays local
+@e2e exclude covered for the create step by tests/Unit/Listener/BookingCreatedTimelinePublishListenerTest.php::testMissingPipelinqContactIdSkipsPublish (phpunit), which asserts no publish and nothing queued; the confirm step has no test for an unlinked booking
 
 - GIVEN an appointment without `pipelinqContactId`
 - WHEN it is created and confirmed
@@ -218,6 +220,7 @@ object-created event for `Appointment` and, when the booking has a
 handed to the retry queue and MUST NOT block or fail the booking.
 
 #### Scenario: Pipelinq is down at booking time
+@e2e exclude covered by tests/Unit/Listener/BookingCreatedTimelinePublishListenerTest.php::testFailureHandsOffToRetryQueue (phpunit), which fails the publish for a linked booking and asserts the event is queued for retry; that the booking itself is saved is OpenRegister's write, not asserted here
 
 - GIVEN pipelinq is unreachable
 - WHEN a linked booking is created

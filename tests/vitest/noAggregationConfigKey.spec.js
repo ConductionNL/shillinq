@@ -10,14 +10,10 @@
  * src/manifest.d only; this covers the base manifest.
  */
 
-import fs from 'fs'
-import path from 'path'
 import { describe, expect, it } from 'vitest'
+import { expandedBaseManifest } from './helpers/expandedManifest.js'
 
-const ROOT = path.resolve(__dirname, '../..')
-const pages = JSON.parse(
-	fs.readFileSync(path.join(ROOT, 'src/manifest.json'), 'utf8'),
-).pages
+const pages = expandedBaseManifest.pages
 
 const DEAD = ['aggregation', 'aggregations']
 

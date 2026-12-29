@@ -8769,15 +8769,33 @@
         },
         "/leases/audit-pack": {
             "get": {
-                "operationId": "lease-audit-pack",
-                "summary": "Export the audit pack of one lease",
-                "description": "Export the audit pack of one lease as a JSON download. Query parameters: lease_id (required) and administration_id (required). An administration the caller is not a member of, and a lease outside it, are both answered not found. The export is recorded on the audit trail before it is handed over. Needs a signed-in Nextcloud user.",
+                "operationId": "lease-audit-pack-export",
+                "summary": "Export the audit pack of a lease",
+                "description": "Export the audit pack of a lease as a JSON download. Query parameters: lease_id and administration_id, both required. An administration the caller is not a member of, and a lease outside it, are both answered \"not found\" (ADR-005). The export is recorded on the audit trail before it is handed over; when it cannot be recorded nothing is exported. Needs a signed-in Nextcloud user.",
                 "tags": [
                     "lease"
                 ],
+                "parameters": [
+                    {
+                        "name": "lease_id",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "administration_id",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
                 "responses": {
                     "200": {
-                        "description": "The pack index as a JSON download.",
+                        "description": "The audit pack index as a JSON download.",
                         "headers": {
                             "API-Version": {
                                 "$ref": "#/components/headers/API-Version"
@@ -8789,11 +8807,11 @@
                             }
                         }
                     },
-                    "401": {
-                        "$ref": "#/components/responses/Problem401"
-                    },
                     "400": {
                         "$ref": "#/components/responses/Problem400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
                     },
                     "404": {
                         "$ref": "#/components/responses/Problem404"

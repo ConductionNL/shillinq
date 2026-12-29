@@ -220,6 +220,7 @@ safe-harbour-toepassingen, top-up-tax-toewijzingen (IIR/UTPR/QDMTT-credit),
 en deze indienen volgens het OESO GIR XML/XBRL-schema.
 
 #### Scenario: GIR FY2026 voor groep van 23 jurisdicties
+@e2e exclude partly covered by tests/Unit/Service/Cbcr/GirXmlDocumentTest.php::testASafeHarbourFileRendersAndValidates and ::testAComputedDutchJurisdictionCarriesTheQdmtt (phpunit): the GIR file carries the filing info, the corporate structure, the per-jurisdiction summary and, for a computed jurisdiction, its ETR computation and QDMTT amount, and passes the GloBE schema before it is returned. Not asserted: a group of 23 jurisdictions with 5 under safe harbour in one file, the IIR/UTPR allocation per entity, and filing in another jurisdiction
 
 - **GIVEN** een complete set `pillar2-jurisdiction-computation` records voor
   23 jurisdicties, waarvan 5 onder safe harbour

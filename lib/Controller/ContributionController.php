@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-001)
+ * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-001)
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -28,9 +28,9 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Controller;
 
-use InvalidArgumentException;
 use OCA\Shillinq\Kernel\Contracts\ContributionRaiseServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\PaymentActionAuthorizerInterface;
+use OCA\Shillinq\Kernel\Exception\ContributionRefusedException;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -44,7 +44,7 @@ use Throwable;
 /**
  * Raises school contributions in bulk.
  *
- * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-001)
+ * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-001)
  */
 class ContributionController extends Controller {
 	/**
@@ -77,8 +77,8 @@ class ContributionController extends Controller {
 	 *                      cannot be raised; 401 without a session; 403 without
 	 *                      the payment.request action.
 	 *
-	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-001)
-	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-002)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-001)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-002)
 	 *
 	 * @e2e exclude API-only endpoint, no screen in this change
 	 */
@@ -103,7 +103,7 @@ class ContributionController extends Controller {
 	 *
 	 * @return array<string,mixed> The payload.
 	 *
-	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-001)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-001)
 	 */
 	private function requestPayload(): array {
 		$payload = [];
@@ -124,16 +124,18 @@ class ContributionController extends Controller {
 	 *
 	 * @return JSONResponse 200 with a result per recipient, 400, 403 or 500.
 	 *
-	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-001)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-001)
 	 */
 	private function raiseResponse(array $payload): JSONResponse {
 		try {
 			$result = $this->raiser->raise(payload: $payload);
-		} catch (InvalidArgumentException $e) {
-			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
+		} catch (ContributionRefusedException $refusal) {
+			// Only the services' own refusals, worded for the caller, reach the response (REQ-003).
+			return new JSONResponse(['message' => $refusal->getMessage(), 'error' => $refusal->slug], Http::STATUS_BAD_REQUEST);
 		} catch (RuntimeException $e) {
 			if (str_starts_with($e->getMessage(), '403') === true) {
-				return new JSONResponse(['error' => trim(substr($e->getMessage(), 3))], Http::STATUS_FORBIDDEN);
+				// A fixed body: the service's text is never passed on.
+				return new JSONResponse(['error' => 'Raising school contributions needs the payment.request action.'], Http::STATUS_FORBIDDEN);
 			}
 
 			$this->logger->error('Shillinq: the contribution raise failed', ['exception' => $e->getMessage()]);

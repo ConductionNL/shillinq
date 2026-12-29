@@ -116,6 +116,7 @@ final class FixtureStatementGenerator extends AbstractStatementReportGenerator {
  * @uses   \OCA\Shillinq\Reporting\Generator\StatementRun
  * @uses   \OCA\Shillinq\Reporting\ReportSection
  * @uses   \OCA\Shillinq\Reporting\StatementPeriods
+ * @uses   \OCA\Shillinq\Kernel\Exception\StatementRefusedException
  */
 class StatementGeneratorBaseTest extends TestCase {
 

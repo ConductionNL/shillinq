@@ -35,7 +35,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-gr-consolidation/specs/bookkeeping-intercompany-posting.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-gr-consolidation/specs/bookkeeping-intercompany-posting.md
  */
 
 declare(strict_types=1);
@@ -55,7 +55,7 @@ use Psr\Log\LoggerInterface;
  * x-openregister-lifecycle transitions.{eliminate,exclude,restore,reinstate}.requires
  * as OCA\Shillinq\Lifecycle\EliminationGuard::canChangeEliminationStatus.
  *
- * @spec openspec/changes/bookkeeping-gr-consolidation/specs/bookkeeping-intercompany-posting.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-gr-consolidation/specs/bookkeeping-intercompany-posting.md
  */
 class EliminationGuard {
 	/**
@@ -102,7 +102,7 @@ class EliminationGuard {
 	 *
 	 * @return bool True when the elimination status may change.
 	 *
-	 * @spec openspec/changes/bookkeeping-gr-consolidation/specs/bookkeeping-intercompany-posting.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-gr-consolidation/specs/bookkeeping-intercompany-posting.md
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter)
 	 */

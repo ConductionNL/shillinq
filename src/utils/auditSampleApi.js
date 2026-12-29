@@ -10,6 +10,7 @@ import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import { spawnDialog } from '@nextcloud/vue/functions/dialog'
 import AuditSampleDrawModal from '../modals/AuditSampleDrawModal.vue'
+import { refusalText } from './refusalText.js'
 
 /**
  * The size, seed and prefix of a draw, or null when the size or seed is not
@@ -61,7 +62,7 @@ export async function drawAuditSample(protocolId, fields) {
  */
 export function sampleError(error) {
 	const status = error?.response?.status
-	const reason = error?.response?.data?.error
+	const reason = refusalText(error, '')
 	if (status === 422 && typeof reason === 'string' && reason !== '') {
 		return reason
 	}

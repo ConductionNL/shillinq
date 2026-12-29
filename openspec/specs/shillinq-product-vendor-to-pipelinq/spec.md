@@ -26,6 +26,8 @@ pipelinq and explicitly non-authoritative.
   from pipelinq over the integration registry
 
 #### Scenario: shillinq cannot create a product definition
+@e2e exclude covered in part by tests/Unit/Scenario/SchemaShapeScenariosTest.php::testTheMergedRegisterDeclaresNoProductSchemas (phpunit: the merged register has no Product or ProductAttribute schema to author into); that a user is directed to the pipelinq product master is not asserted
+
 
 - **GIVEN** the `Product` and `ProductAttribute` registers have been removed
   from shillinq per REQ-SPVP-004
@@ -81,6 +83,8 @@ posting and the movement ledger logic are otherwise UNCHANGED.
   to the pipelinq product definition — not to a local shillinq `Product` row
 
 #### Scenario: COGS posting unaffected by the reference change
+@e2e exclude covered in part by tests/Unit/Service/CogsPostingFlowTest.php::testPostedPayloadsAndPendingCleared (phpunit: a stock issue posts its COGS entry and clears the pending flag); the 3 x 1899.00 figure and the key by `productId` are not asserted
+
 
 - **GIVEN** a stock issue of 3 units at `unitCost = 1899.00`
 - **WHEN** the COGS GL entry is posted
@@ -189,6 +193,8 @@ flag it stale, and MUST NOT block stock-keeping or GL posting (which use the
 local `productId` + `unitCost`).
 
 #### Scenario: Registry unavailable does not halt stock posting
+@e2e exclude no test: nothing simulates an unreachable pipelinq registry during a stock movement, and no stale-cache indicator on the product name is asserted
+
 
 - **GIVEN** pipelinq is unreachable through the integration registry
 - **WHEN** a stock movement and its COGS GL entry are posted
@@ -210,6 +216,8 @@ and rewrite the local record as `VendorFinancialProfile` keyed by the resulting
 leaving shillinq state untouched on any mismatch (no partial move).
 
 #### Scenario: Products and vendors migrate without loss
+@e2e exclude covered in part by tests/Unit/Repair/MigrateProductVendorMasterToPipelinqExportTest.php::testProductsAreExportedWithTheirSkuMap (phpunit: the step exports every product, attribute and vendor with the sku to product id map and marks itself completed); the counts in pipelinq and the resolved `productId` on every stock record happen in pipelinq's ingest and are not asserted here
+
 
 - **GIVEN** shillinq holds N `Product` objects and M `VendorMaster` objects
 - **WHEN** the migration step runs against a live `pipelinq-product-vendor-master`
@@ -219,6 +227,8 @@ leaving shillinq state untouched on any mismatch (no partial move).
   object MUST be deleted before its pipelinq counterpart is confirmed
 
 #### Scenario: Mismatch aborts the migration
+@e2e exclude covered in part by tests/Unit/Repair/MigrateProductVendorMasterToPipelinqExportTest.php::testAnUnencodableExportAborts (phpunit: an export that cannot be written aborts and is not marked completed); the comparison of exported and ingested counts is pipelinq's side and is not asserted here
+
 
 - **GIVEN** the pipelinq ingest returns fewer products than were exported
 - **WHEN** the migration step compares counts

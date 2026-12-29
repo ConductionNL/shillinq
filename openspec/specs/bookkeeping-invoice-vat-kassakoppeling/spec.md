@@ -99,6 +99,7 @@ totals), `invoiceCount` (distinct `invoiceNumber`) and `recordCount`. No app-loc
 service computes these totals.
 
 #### Scenario: May 2026 totals
+@e2e exclude covered by tests/Unit/Scenario/BookkeepingInvoiceVatKassakoppelingScenariosTest.php::testMay2026Totals (phpunit): evaluates the declared vatByPeriod aggregation over the scenario's records; it does not run the aggregation inside OpenRegister
 
 - GIVEN administration `adm-1` with three `issued` records in `2026-05`: 100.00 at 21% (VAT 21.00), 200.00 at 9% (VAT 18.00) and 300.00 at 0% (VAT 0.00), each on its own invoice
 - AND one `paid` record in `2026-05` for the first invoice
@@ -119,6 +120,7 @@ Filing" and "Audit Trail". "VAT by Period" SHALL be a menu entry under the Taxes
 not a top-level item, and a card in the Reports overview (category `tax`).
 
 #### Scenario: A bookkeeper opens one period
+@e2e exclude covered by tests/Unit/Scenario/BookkeepingInvoiceVatKassakoppelingScenariosTest.php::testABookkeeperOpensOnePeriod (phpunit): asserts the manifest declares the pages, columns, tabs and menu entry; it does not open the screen
 
 - GIVEN `VATAuditRecord` rows in the settlement periods `2026-05` and `2026-06`
 - WHEN the bookkeeper opens Taxes > VAT by Period

@@ -45,7 +45,7 @@ interface PaymentActionAppGrantInterface {
 	 *
 	 * @return bool True when the app carries it.
 	 *
-	 * @spec openspec/changes/payment-request-app-caller/specs/object-payment-requests/spec.md (REQ-SOPR-010)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-010)
 	 */
 	public function allows(string $appId, string $action): bool;
 }//end interface

@@ -16,7 +16,7 @@ Defines the booking-term data model (`SalesOrder` + `SalesOrderLine`) and the
 **recognized recurring revenue per period** metric (IFRS 15 / ASC 606 over-time recognition),
 replacing the retired run-rate MRR approach. The order is the actual booking term; recognition
 is prorated to the overlap of each recurring line's term with the reporting period, with line
-`amount` normalized to a monthly rate by `frequentie`. One-off lines (implementation/setup) are
+`amount` normalized to a monthly rate by `frequency`. One-off lines (implementation/setup) are
 recognized separately and never counted as recurring revenue. An optional `contractId` string
 references the legal agreement without modeling a Contract entity.
 
@@ -55,7 +55,7 @@ here at archive time.
 
 - GIVEN a SalesOrder whose lines include `RECURRING` and `ONE_OFF` natures
 - WHEN recognized recurring revenue is computed for a reporting period
-- THEN only `RECURRING` lines contribute, prorated to the overlap of each line's term with the period and normalized to a monthly rate by `frequentie`
+- THEN only `RECURRING` lines contribute, prorated to the overlap of each line's term with the period and normalized to a monthly rate by `frequency`
 - @e2e exclude pure backend recognition arithmetic with no browser surface; normative scenarios live in the in-flight change deltas (order-revenue-recognition / order-revenue-recognition-engine) and their PHPUnit coverage
 
 ### Requirement: SalesOrder SHALL model the booking term as a first-class declarative schema
@@ -104,8 +104,7 @@ RBAC consistent with the other shillinq bookkeeping registers.
 
 A new `SalesOrderLine` schema SHALL be declared in `lib/Settings/shillinq_register.json`,
 keyed to its parent order by `orderId`. Each line declares whether it is recurring or one-off
-and how it is recognized. Dutch field names + English schema name per the in-register
-convention (cf. `CashflowRecurring`).
+and how it is recognized.
 
 `SalesOrderLine` SHALL declare:
 
@@ -117,21 +116,21 @@ convention (cf. `CashflowRecurring`).
 | `nature` | enum | Yes | `RECURRING` \| `ONE_OFF` |
 | `label` | string | Yes | Human-readable line label |
 | `amount` | number | Yes | Per-interval amount for `RECURRING`; total amount for `ONE_OFF` (EUR, `multipleOf` 0.01) |
-| `frequentie` | enum (nullable) | No | `MAANDELIJKS` \| `KWARTAALS` \| `JAARLIJKS` \| `WEKELIJKS` \| `TWEEWEKELIJKS` — required for `RECURRING`, null for `ONE_OFF` |
+| `frequency` | enum (nullable) | No | `MONTHLY` \| `QUARTERLY` \| `ANNUALLY` \| `WEEKLY` \| `FORTNIGHTLY` — required for `RECURRING`, null for `ONE_OFF` |
 | `recognitionMethod` | enum | Yes | `OVER_TIME` \| `POINT_IN_TIME` |
 | `termStart` | date (nullable) | No | Line term start; inherits the order's `termStart` when null |
 | `termEnd` | date (nullable) | No | Line term end; inherits the order's `termEnd` when null |
 | `recognitionDate` | date (nullable) | No | Required for `POINT_IN_TIME` lines; the date the obligation is satisfied |
 | `accountNumber` | string | No | GL account code (FK to `Account.accountNumber`) |
 
-A `RECURRING` line SHALL carry a non-null `frequentie`. A `POINT_IN_TIME` line SHALL carry a
+A `RECURRING` line SHALL carry a non-null `frequency`. A `POINT_IN_TIME` line SHALL carry a
 non-null `recognitionDate`. A line with null `termStart`/`termEnd` SHALL be evaluated against
 the parent order's term.
 
 #### Scenario: A recurring annual line inherits the order term
 @e2e exclude schema validation with no screen to drive; covered by phpunit tests/Unit/Register/SalesOrderRecognitionSchemaTest.php::testARecurringAnnualLineInheritsTheOrderTerm (validated against the merged register; mutation checked).
 
-- **WHEN** a `SalesOrderLine` is saved with `nature` = `RECURRING`, `frequentie` = `JAARLIJKS`,
+- **WHEN** a `SalesOrderLine` is saved with `nature` = `RECURRING`, `frequency` = `ANNUALLY`,
   `recognitionMethod` = `OVER_TIME`, `amount` = 12000, and `termStart`/`termEnd` both null
 - **THEN** validation MUST pass and the line's effective term is the parent `SalesOrder`'s
   `[termStart, termEnd]`
@@ -141,34 +140,34 @@ the parent order's term.
 
 - **WHEN** a `SalesOrderLine` is saved with `nature` = `ONE_OFF`, `recognitionMethod` =
   `POINT_IN_TIME`, `amount` = 5000, and `recognitionDate` set
-- **THEN** validation MUST pass, `frequentie` MUST be null, and the line MUST NOT be counted
+- **THEN** validation MUST pass, `frequency` MUST be null, and the line MUST NOT be counted
   as recurring revenue in any period
 
-### Requirement: SalesOrderLine SHALL declare a derived monthly-normalized `maandWaarde` for run-rate aggregation
+### Requirement: SalesOrderLine SHALL declare a derived monthly-normalized `monthValue` for run-rate aggregation
 
-`SalesOrderLine` SHALL declare a derived `maandWaarde` number property populated by an
-`x-openregister-calculations.maandWaarde` calculation (declarative; ADR-031 — no service): the
-monthly-normalized recurring amount `amount × frequencyFactor(frequentie)` using the same
-frequency factors as the recognition metric (`MAANDELIJKS`=1, `KWARTAALS`=1/3, `JAARLIJKS`=1/12,
-`WEKELIJKS`=52/12, `TWEEWEKELIJKS`=26/12), and **0 when `nature == 'ONE_OFF'`** (one-off lines
-contribute nothing to a recurring run-rate). `maandWaarde` is derived and MUST NOT be set
+`SalesOrderLine` SHALL declare a derived `monthValue` number property populated by an
+`x-openregister-calculations.monthValue` calculation (declarative; ADR-031 — no service): the
+monthly-normalized recurring amount `amount × frequencyFactor(frequency)` using the same
+frequency factors as the recognition metric (`MONTHLY`=1, `QUARTERLY`=1/3, `ANNUALLY`=1/12,
+`WEEKLY`=52/12, `FORTNIGHTLY`=26/12), and **0 when `nature == 'ONE_OFF'`** (one-off lines
+contribute nothing to a recurring run-rate). `monthValue` is derived and MUST NOT be set
 directly. It exists so a downstream consumer (the pipelinq CRM run-rate tile) can `SUM`
-`maandWaarde` filtered to `nature == 'RECURRING'` as a plain OpenRegister aggregation, without
+`monthValue` filtered to `nature == 'RECURRING'` as a plain OpenRegister aggregation, without
 the runtime-period overlap arithmetic the recognized-revenue metric requires.
 
 #### Scenario: A monthly line normalizes to its own amount; a one-off normalizes to zero
 
-- **GIVEN** a `RECURRING MAANDELIJKS` line with `amount` = 1500 and an `ONE_OFF POINT_IN_TIME`
+- **GIVEN** a `RECURRING MONTHLY` line with `amount` = 1500 and an `ONE_OFF POINT_IN_TIME`
   line with `amount` = 5000
-- **THEN** the recurring line's `maandWaarde` MUST be 1500 and the one-off line's `maandWaarde`
+- **THEN** the recurring line's `monthValue` MUST be 1500 and the one-off line's `monthValue`
   MUST be 0
 @e2e exclude a register calculation with no screen; proven by tests/Unit/Register/SalesOrderLineMonthValueTest.php (testARecurringLineIsNormalisedToAMonth monthly row: a monthly line's month value is its own amount; testAOneOffLineIsZero: a one-off line is 0) (phpunit)
 
 #### Scenario: An annual recurring line normalizes to one-twelfth
 @e2e exclude covered by tests/Unit/Register/SalesOrderLineMonthValueTest.php::testARecurringLineIsNormalisedToAMonth (phpunit)
 
-- **GIVEN** a `RECURRING JAARLIJKS` line with `amount` = 12000
-- **THEN** its `maandWaarde` MUST be 1000 (12000 × 1/12)
+- **GIVEN** a `RECURRING ANNUALLY` line with `amount` = 12000
+- **THEN** its `monthValue` MUST be 1000 (12000 × 1/12)
 
 ### Requirement: Recognized recurring revenue for a period SHALL be the term-overlap-prorated sum of RECURRING lines
 
@@ -189,16 +188,16 @@ where:
 - `overlapMonths(a, b)` = the length, in months, of the intersection of intervals `a` and `b`
   (zero when they do not overlap); period granularity (whole-month vs daily proration) is a
   documented decision in `design.md` and the engine change.
-- `monthlyRate(L)` = `amount(L) × frequencyFactor(frequentie(L))`, normalizing each line to a
+- `monthlyRate(L)` = `amount(L) × frequencyFactor(frequency(L))`, normalizing each line to a
   monthly rate:
 
-  | `frequentie` | frequencyFactor (per month) |
+  | `frequency` | frequencyFactor (per month) |
   |---|---|
-  | `MAANDELIJKS` | 1 |
-  | `KWARTAALS` | 1/3 |
-  | `JAARLIJKS` | 1/12 |
-  | `WEKELIJKS` | 52/12 |
-  | `TWEEWEKELIJKS` | 26/12 |
+  | `MONTHLY` | 1 |
+  | `QUARTERLY` | 1/3 |
+  | `ANNUALLY` | 1/12 |
+  | `WEEKLY` | 52/12 |
+  | `FORTNIGHTLY` | 26/12 |
 
 `ONE_OFF` lines SHALL be EXCLUDED from this sum. They are recognized separately — point-in-time
 at `recognitionDate`, or over-time across the line's delivery window — and surfaced as a
@@ -213,7 +212,7 @@ This requirement is realized by the chained `order-revenue-recognition-engine` c
 
 #### Scenario: Annual subscription recognized over a partial period
 
-- **GIVEN** a `RECURRING` `JAARLIJKS` line with `amount` = 12000 (EUR/year → monthlyRate 1000)
+- **GIVEN** a `RECURRING` `ANNUALLY` line with `amount` = 12000 (EUR/year → monthlyRate 1000)
   and term `[2026-01-01, 2026-12-31]`
 - **WHEN** recognized recurring revenue is computed for the period `[2026-01-01, 2026-03-31]`
   (3 months overlap)
@@ -223,7 +222,7 @@ This requirement is realized by the chained `order-revenue-recognition-engine` c
 
 #### Scenario: One-off implementation fee is excluded from recurring revenue
 
-- **GIVEN** an order with one `RECURRING MAANDELIJKS` line (`amount` = 1500) and one `ONE_OFF
+- **GIVEN** an order with one `RECURRING MONTHLY` line (`amount` = 1500) and one `ONE_OFF
   POINT_IN_TIME` implementation line (`amount` = 5000, `recognitionDate` = 2026-01-15)
 - **WHEN** recognized recurring revenue is computed for `[2026-01-01, 2026-01-31]`
 - **THEN** the recurring figure MUST be 1500 (the monthly line only); the 5000 implementation
@@ -233,7 +232,7 @@ This requirement is realized by the chained `order-revenue-recognition-engine` c
 
 #### Scenario: A line whose term does not overlap the period contributes zero
 
-- **GIVEN** a `RECURRING MAANDELIJKS` line with term `[2026-06-01, 2026-12-31]`
+- **GIVEN** a `RECURRING MONTHLY` line with term `[2026-06-01, 2026-12-31]`
 - **WHEN** recognized recurring revenue is computed for `[2026-01-01, 2026-03-31]`
 - **THEN** this line's contribution MUST be 0 (no term/period overlap)
 
@@ -258,6 +257,10 @@ same register. The service and its read endpoint SHALL be delivered by the chain
 `order-revenue-recognition-engine` change (kind: code), NOT by this head change.
 
 #### Scenario: Schema-stored, code-recognized
+@e2e exclude a statement about the state of the head change when it merged, not a behaviour a test can drive today: the engine it waited for has since shipped as lib/Service/RevenueRecognitionService.php, so its second half no longer holds. What stays true, that SalesOrder and SalesOrderLine objects validate against the declared schemas the way OpenRegister validates a save, is asserted by tests/Unit/Register/SalesOrderRecognitionSchemaTest.php (phpunit).
+
+
+@e2e exclude a statement about the order the head change and the engine change shipped in, not behaviour a test can drive: the engine has shipped since, so "the figure is unavailable" no longer holds; the schema half (`SalesOrder` and `SalesOrderLine` stored through OpenRegister with no shillinq PHP) is checked by tests/Unit/Register/SalesOrderRecognitionSchemaTest.php (phpunit), the figure by tests/Unit/Recognition/RevenueRecognitionServiceTest.php (phpunit)
 
 - **WHEN** the head change is merged
 - **THEN** `SalesOrder` and `SalesOrderLine` objects can be created, read, and audit-trailed
@@ -275,28 +278,28 @@ recognizedRecurringRevenue([from, to]) =
   Σ over RECURRING lines L of ( monthlyRate(L) × overlapMonths(termOf(L), [from, to]) )
 ```
 
-where `monthlyRate(L) = amount(L) × frequencyFactor(frequentie(L))` normalizes the per-interval
+where `monthlyRate(L) = amount(L) × frequencyFactor(frequency(L))` normalizes the per-interval
 amount to a per-month rate:
 
-| `frequentie`    | frequencyFactor (per month) |
-|-----------------|-----------------------------|
-| `MAANDELIJKS`   | 1                           |
-| `KWARTAALS`     | 1/3                         |
-| `JAARLIJKS`     | 1/12                        |
-| `WEKELIJKS`     | 52/12                       |
-| `TWEEWEKELIJKS` | 26/12                       |
+| `frequency`   | frequencyFactor (per month) |
+|---------------|-----------------------------|
+| `MONTHLY`     | 1                           |
+| `QUARTERLY`   | 1/3                         |
+| `ANNUALLY`    | 1/12                        |
+| `WEEKLY`      | 52/12                       |
+| `FORTNIGHTLY` | 26/12                       |
 
 `termOf(L)` SHALL inherit the parent `SalesOrder`'s `[termStart, termEnd]` for any null line bound;
 an open-ended `termEnd` (null) SHALL extend to `to` for the overlap computation. `overlapMonths`
 SHALL count **whole calendar months** of intersection (D5 — whole-month proration) and SHALL return
 0 when the term and period do not overlap. Monetary arithmetic SHALL be performed in integer
 euro-cents internally and rounded once at the boundary to avoid IEEE-754 drift. A `RECURRING` line
-with a null `frequentie` SHALL contribute 0 and be logged (fail-closed); the service SHALL NOT throw
+with a null `frequency` SHALL contribute 0 and be logged (fail-closed); the service SHALL NOT throw
 to the caller.
 
 #### Scenario: Annual subscription recognized over a partial period (full whole months)
 
-- **GIVEN** a `RECURRING JAARLIJKS` line with `amount` 12000 (monthlyRate 1000) and term
+- **GIVEN** a `RECURRING ANNUALLY` line with `amount` 12000 (monthlyRate 1000) and term
   `[2026-01-01, 2026-12-31]`
 - **WHEN** recognized recurring revenue is computed for `[2026-01-01, 2026-03-31]`
 - **THEN** this line's contribution MUST be 3000 (monthlyRate 1000 × 3 whole months)
@@ -305,7 +308,7 @@ to the caller.
 
 #### Scenario: Mid-month start still counts the whole month (whole-month rounding)
 
-- **GIVEN** a `RECURRING MAANDELIJKS` line with monthlyRate 1000 and term `[2026-01-15, 2026-12-31]`
+- **GIVEN** a `RECURRING MONTHLY` line with monthlyRate 1000 and term `[2026-01-15, 2026-12-31]`
 - **WHEN** recognized recurring revenue is computed for `[2026-01-01, 2026-03-31]`
 - **THEN** the contribution MUST be 3000 (January, February, March all count in full — the mid-month
   start does NOT reduce the month count, per the whole-month decision)
@@ -314,7 +317,7 @@ to the caller.
 
 #### Scenario: Frequency normalization to a monthly rate
 
-- **GIVEN** a `RECURRING KWARTAALS` line with `amount` 3000 and a `RECURRING JAARLIJKS` line with
+- **GIVEN** a `RECURRING QUARTERLY` line with `amount` 3000 and a `RECURRING ANNUALLY` line with
   `amount` 12000, both with term covering the period
 - **WHEN** their monthly rates are computed
 - **THEN** each MUST normalize to monthlyRate 1000 (3000 × 1/3, 12000 × 1/12)
@@ -323,7 +326,7 @@ to the caller.
 
 #### Scenario: A line whose term does not overlap the period contributes zero (revenueRecognitionService SHALL compute recognized recurring revenue for a runtime)
 
-- **GIVEN** a `RECURRING MAANDELIJKS` line with term `[2026-06-01, 2026-12-31]`
+- **GIVEN** a `RECURRING MONTHLY` line with term `[2026-06-01, 2026-12-31]`
 - **WHEN** recognized recurring revenue is computed for `[2026-01-01, 2026-03-31]`
 - **THEN** this line's contribution MUST be 0 (no term/period overlap)
 
@@ -350,7 +353,7 @@ returned as a distinct value but SHALL be reported separately from recurring rev
 #### Scenario: One-off point-in-time fee inside the period is recognized in full, not as recurring
 
 - **GIVEN** a `ONE_OFF POINT_IN_TIME` line with `amount` 5000 and `recognitionDate` 2026-01-15, and
-  a `RECURRING MAANDELIJKS` line with monthlyRate 1500
+  a `RECURRING MONTHLY` line with monthlyRate 1500
 - **WHEN** recognition is computed for `[2026-01-01, 2026-01-31]`
 - **THEN** the recurring figure MUST be 1500 (the monthly line only) AND the one-off figure MUST be
   5000, reported separately — the 5000 MUST NOT be added to the recurring figure
@@ -431,6 +434,10 @@ usable in date-diff arithmetic and an `overlap_days × rate` reducer). This boun
 existing `EmuCalculator` guard precedent in the same register.
 
 #### Scenario: Schemas stay declarative; only recognition is code
+@e2e exclude an architecture constraint on the merged change (ADR-031), not user-visible behaviour. The recognition arithmetic and its endpoint are asserted by tests/Unit/Service/RevenueRecognitionCalculatorTest.php and tests/Unit/Controller/RecognitionControllerTest.php (phpunit); that no reducer was added to OpenRegister's aggregation core is a review matter in openregister, not a shillinq test. The spec names the service as OCA\Shillinq\Recognition\RevenueRecognitionService; it lives at OCA\Shillinq\Service\RevenueRecognitionService.
+
+
+@e2e exclude an architecture boundary (ADR-031 exception path) judged in review of the change, with no screen or request to drive; the schemas' declarative shape is read by tests/Unit/Register/SalesOrderRecognitionSchemaTest.php and the arithmetic by tests/Unit/Recognition/RevenueRecognitionServiceTest.php (phpunit); that OpenRegister's aggregation core gains no overlap reducer lives in the openregister repository and is not asserted here
 
 - **WHEN** this engine change is merged
 - **THEN** `SalesOrder` / `SalesOrderLine` storage, enums, lifecycle, audit and RBAC MUST remain

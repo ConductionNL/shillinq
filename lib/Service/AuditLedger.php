@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-purchase-order-3way-11-audit-trail-export/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-purchase-order-3way-11-audit-trail-export/tasks.md
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Builds the audit package's event ledger from a collected lifecycle bundle.
  *
- * @spec openspec/changes/bookkeeping-purchase-order-3way-11-audit-trail-export/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-purchase-order-3way-11-audit-trail-export/tasks.md
  */
 class AuditLedger {
 	/**
@@ -93,7 +93,7 @@ class AuditLedger {
 	 *
 	 * @return array<string,mixed> The ledger payload (events list + summary).
 	 *
-	 * @spec openspec/changes/bookkeeping-purchase-order-3way-11-audit-trail-export/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-purchase-order-3way-11-audit-trail-export/tasks.md
 	 */
 	public function build(array $bundle): array {
 		$events = $this->bundleEvents(bundle: $bundle);

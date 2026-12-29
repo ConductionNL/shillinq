@@ -193,6 +193,7 @@
               "from": "configured",
               "to": "active",
               "label": "Activate",
+              "requires": "OCA\\Shillinq\\Lifecycle\\ComplianceValidator::isCompliant",
               "description": "Multi-criteria compliance check evaluates all active BankingRule criteria scoped to the account's administration. All rules must pass; any failure blocks the transition and is recorded as a compliance audit event.",
               "preconditions": [
                 {
@@ -215,11 +216,11 @@
                   "fallback": "If the engine cannot evaluate multi-criteria preconditions declaratively, ADR-031 exception path applies: OCA\\Shillinq\\Lifecycle\\ComplianceValidator::isCompliant($accountId, $rules) is called by the lifecycle engine."
                 }
               ],
-              "sideEffects": [
+              "actions": [
                 {
-                  "action": "create",
-                  "target": "ComplianceReport",
-                  "description": "On successful activation a ComplianceReport with status=draft is generated capturing per-rule pass/fail and the weighted complianceScore."
+                  "trigger": "x-openregister-lifecycle-action",
+                  "action": "OCA\\Shillinq\\Lifecycle\\Action\\CreateComplianceReportAction",
+                  "description": "On successful activation a ComplianceReport with status=draft is generated; its complianceScore and criteriaResults are the schema's declared calculations (weighted rule-match against the BankingRule register)."
                 }
               ]
             },
@@ -227,6 +228,7 @@
               "from": "active",
               "to": "monitored",
               "label": "Begin Monitoring",
+              "requires": "OCA\\Shillinq\\Lifecycle\\ComplianceValidator::isCompliant",
               "description": "Scheduled monitoring job or operator trigger; all active BankingRule criteria must continue to pass.",
               "preconditions": [
                 {
@@ -257,6 +259,7 @@
               "from": "suspended",
               "to": "active",
               "label": "Re-activate",
+              "requires": "OCA\\Shillinq\\Lifecycle\\ComplianceValidator::isCompliant",
               "description": "Operator remediated the failure; all active BankingRule criteria must pass again.",
               "preconditions": [
                 {
@@ -549,7 +552,7 @@
         },
         "x-openregister-aggregations": {
           "complianceByAdministrationAndPeriod": {
-            "description": "Period-based compliance metric. GROUP BY (administrationId, reportPeriod) over ComplianceReport, computing totalAccounts (count distinct treasuryAccountId), compliantCount (count where complianceScore >= 100), nonCompliantCount, averageComplianceScore, and compliancePercentage = 100 * compliantCount / totalAccounts.",
+            "description": "Period-based compliance metric. GROUP BY (administrationId, reportPeriod) over ComplianceReport, computing totalAccounts (count distinct treasuryAccountId), compliantCount (count where complianceScore >= 100), nonCompliantCount, averageComplianceScore, and compliancePercentage = 100 * compliantCount / totalAccounts. BLOCKED (engine): OpenRegister's aggregation engine honours only a single-field groupBy ({field: <name>}) today. This declaration asks for more (a multi-field groupBy or an aggregate, buckets or return projection), so it is INERT engine-side and must not be read as a working capability. Tracked by openregister#432.",
             "source": "ComplianceReport",
             "groupBy": [
               "administrationId",

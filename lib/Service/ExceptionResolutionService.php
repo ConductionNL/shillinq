@@ -62,6 +62,7 @@ namespace OCA\Shillinq\Service;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\ExceptionResolutionServiceInterface;
+use OCA\Shillinq\Kernel\Exception\MatchResolutionRefusedException;
 use OCA\Shillinq\Lifecycle\SupplierInvoiceExceptionApprovalGuard;
 use OCA\Shillinq\Service\PurchaseOrder\CreditNoteRequestAdapterInterface;
 use OCA\Shillinq\Service\PurchaseOrder\LogCreditNoteRequestAdapter;
@@ -366,7 +367,7 @@ class ExceptionResolutionService implements ExceptionResolutionServiceInterface 
 		$filing->match = $this->exceptionMatch(administrationId: $filing->administrationId, matchId: $filing->matchId);
 		$filing->invoiceId = (string)($filing->match['invoiceId'] ?? '');
 		if ($filing->invoiceId === '') {
-			throw new RuntimeException('Match has no linked invoice');
+			throw new MatchResolutionRefusedException(slug: 'match-invoice-not-found', message: 'Match has no linked invoice');
 		}
 
 		$invoice = $this->findOne(
@@ -374,7 +375,7 @@ class ExceptionResolutionService implements ExceptionResolutionServiceInterface 
 			filters: ['id' => $filing->invoiceId, 'administrationId' => $filing->administrationId]
 		);
 		if ($invoice === null) {
-			throw new RuntimeException('Supplier invoice not found');
+			throw new MatchResolutionRefusedException(slug: 'match-invoice-not-found', message: 'Supplier invoice not found');
 		}
 
 		$filing->invoice = $invoice;
@@ -493,7 +494,7 @@ class ExceptionResolutionService implements ExceptionResolutionServiceInterface 
 	private function assertMatchRequest(string $administrationId, string $matchId): void {
 		$this->assertAccess(administrationId: $administrationId);
 		if ($matchId === '') {
-			throw new RuntimeException('ThreeWayMatch not found');
+			throw new MatchResolutionRefusedException(slug: 'match-not-found', message: 'ThreeWayMatch not found');
 		}
 
 	}//end assertMatchRequest()
@@ -511,7 +512,7 @@ class ExceptionResolutionService implements ExceptionResolutionServiceInterface 
 	private function requiredText(string $value, string $field): string {
 		$text = trim($value);
 		if ($text === '') {
-			throw new RuntimeException($field . ' is required');
+			throw new MatchResolutionRefusedException(slug: 'match-field-required', message: $field . ' is required');
 		}
 
 		return $text;
@@ -830,7 +831,7 @@ class ExceptionResolutionService implements ExceptionResolutionServiceInterface 
 			]
 		);
 		if ($match === null) {
-			throw new RuntimeException('ThreeWayMatch not found');
+			throw new MatchResolutionRefusedException(slug: 'match-not-found', message: 'ThreeWayMatch not found');
 		}
 
 		return $match;
@@ -850,7 +851,7 @@ class ExceptionResolutionService implements ExceptionResolutionServiceInterface 
 	private function assertExceptionStatus(array $match): void {
 		$status = (string)($match['matchStatus'] ?? '');
 		if (in_array($status, self::EXCEPTION_STATUSES, true) === false) {
-			throw new RuntimeException('Match is not in an exception state');
+			throw new MatchResolutionRefusedException(slug: 'match-not-in-exception', message: 'Match is not in an exception state');
 		}
 
 	}//end assertExceptionStatus()
@@ -940,11 +941,11 @@ class ExceptionResolutionService implements ExceptionResolutionServiceInterface 
 	 */
 	private function assertAccess(string $administrationId): void {
 		if ($administrationId === '') {
-			throw new RuntimeException('administrationId is required');
+			throw new MatchResolutionRefusedException(slug: 'match-administration-required', message: 'administrationId is required');
 		}
 
 		if ($this->administrationContext->canAccess(administrationId: $administrationId) === false) {
-			throw new RuntimeException('Administration not found');
+			throw new MatchResolutionRefusedException(slug: 'match-not-found', message: 'Administration not found');
 		}
 
 	}//end assertAccess()

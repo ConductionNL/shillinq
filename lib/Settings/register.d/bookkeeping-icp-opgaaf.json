@@ -211,7 +211,7 @@
         },
         "x-openregister-aggregations": {
           "icpLedgerByBuyerSupplyType": {
-            "description": "The ICP ledger: group all qualifying IcpSupply records for a period+administration by (buyerVatId, supplyType), SUM amountExclVat with sign preserved (credit notes are negative), sort by buyerVatId ascending. Triangulation (T) lines are never merged with L or S even when the buyerVatId matches. When the OpenRegister aggregation engine cannot express the period-window selection, IcpService computes the same result in PHP via the real ObjectService API.",
+            "description": "The ICP ledger: group all qualifying IcpSupply records for a period+administration by (buyerVatId, supplyType), SUM amountExclVat with sign preserved (credit notes are negative), sort by buyerVatId ascending. Triangulation (T) lines are never merged with L or S even when the buyerVatId matches. When the OpenRegister aggregation engine cannot express the period-window selection, IcpService computes the same result in PHP via the real ObjectService API. BLOCKED (engine): OpenRegister's aggregation engine honours only a single-field groupBy ({field: <name>}) today. This declaration asks for more (a multi-field groupBy or an aggregate, buckets or return projection), so it is INERT engine-side and must not be read as a working capability. Tracked by openregister#432.",
             "source": "IcpSupply",
             "filter": {},
             "groupBy": [

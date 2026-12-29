@@ -151,7 +151,7 @@ class RecurringInvoiceGenerator implements RecurringInvoiceGeneratorInterface {
 	 * @throws \RuntimeException When the profile is malformed.
 	 *
 	 * @spec openspec/specs/recurring-invoicing/spec.md
-	 * @spec openspec/changes/billing-inherited-defects/specs/recurring-invoicing/spec.md (REQ-RIN-010)
+	 * @spec openspec/specs/recurring-invoicing/spec.md (REQ-RIN-010)
 	 */
 	public function generateForProfile(array $profile): array {
 		$profileId = (string)($profile['id'] ?? $profile['uuid'] ?? '');
@@ -196,7 +196,7 @@ class RecurringInvoiceGenerator implements RecurringInvoiceGeneratorInterface {
 	 *
 	 * @return string The send's status (sent, recorded or failed), or '' when nothing was sent.
 	 *
-	 * @spec openspec/changes/sales-invoice-sending/tasks.md#task-4.1
+	 * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md#task-4.1
 	 */
 	private function sendIssued(array $profile, array $invoice): string {
 		if ($this->sending === null || self::mailsOnIssue(profile: $profile, invoice: $invoice) === false) {
@@ -228,7 +228,7 @@ class RecurringInvoiceGenerator implements RecurringInvoiceGeneratorInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/sales-invoice-sending/tasks.md
+	 * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md
 	 */
 	private static function mailsOnIssue(array $profile, array $invoice): bool {
 		return ($profile['issueMode'] ?? '') === 'auto-issue'
@@ -243,7 +243,7 @@ class RecurringInvoiceGenerator implements RecurringInvoiceGeneratorInterface {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/sales-invoice-sending/tasks.md
+	 * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md
 	 */
 	private static function referenceOf(array $invoice): string {
 		$reference = (string)($invoice['id'] ?? ($invoice['uuid'] ?? ''));
@@ -401,8 +401,8 @@ class RecurringInvoiceGenerator implements RecurringInvoiceGeneratorInterface {
 	 * @return array<string,mixed> The ARInvoice payload.
 	 *
 	 * @spec openspec/specs/recurring-invoicing/spec.md
-	 * @spec openspec/changes/arinvoice-lines-and-portal-amounts/specs/recurring-invoicing/spec.md#requirement-req-rin-009-a-generated-invoice-shall-carry-its-lines-as-invoicelines
-	 * @spec openspec/changes/billing-inherited-defects/specs/recurring-invoicing/spec.md (REQ-RIN-010)
+	 * @spec openspec/specs/recurring-invoicing/spec.md#requirement-req-rin-009-a-generated-invoice-shall-carry-its-lines-as-invoicelines
+	 * @spec openspec/specs/recurring-invoicing/spec.md (REQ-RIN-010)
 	 */
 	public static function buildArInvoicePayload(
 		array $profile,
@@ -563,7 +563,7 @@ class RecurringInvoiceGenerator implements RecurringInvoiceGeneratorInterface {
 	 *
 	 * @return string The category code.
 	 *
-	 * @spec openspec/changes/arinvoice-lines-and-portal-amounts/specs/recurring-invoicing/spec.md#requirement-req-rin-009-a-generated-invoice-shall-carry-its-lines-as-invoicelines
+	 * @spec openspec/specs/recurring-invoicing/spec.md#requirement-req-rin-009-a-generated-invoice-shall-carry-its-lines-as-invoicelines
 	 */
 	private static function vatCategory(int $vatRate): string {
 		if ($vatRate > 0) {
@@ -888,7 +888,7 @@ class RecurringInvoiceGenerator implements RecurringInvoiceGeneratorInterface {
 	 *
 	 * @return array<int,array<string,mixed>> The invoices for the key.
 	 *
-	 * @spec openspec/changes/billing-inherited-defects/specs/recurring-invoicing/spec.md (REQ-RIN-010)
+	 * @spec openspec/specs/recurring-invoicing/spec.md (REQ-RIN-010)
 	 */
 	private function findGeneratedInvoices(string $profileId, string $billingPeriod): array {
 		return $this->findAll(

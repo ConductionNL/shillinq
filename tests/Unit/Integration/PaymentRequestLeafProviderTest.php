@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-003)
+ * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-003)
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -375,7 +375,7 @@ final class PaymentRequestLeafProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-11-29-payer-returns-to-the-raising-app/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-11-29-payer-returns-to-the-raising-app/tasks.md
 	 */
 	public function testTheRaisingAppsReturnAddressReachesTheCheckout(): void {
 		$seen     = [];
@@ -491,7 +491,7 @@ final class PaymentRequestLeafProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/billing-inherited-defects/specs/object-payment-requests/spec.md (REQ-SOPR-009)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-009)
 	 * @spec openspec/specs/object-payment-requests/spec.md#scenario-the-leaf-payload-writes-only-declared-fields
 	 */
 	public function testEveryWrittenKeyIsADeclaredPaymentRequestProperty(): void {
@@ -550,7 +550,7 @@ final class PaymentRequestLeafProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/arinvoice-lines-and-portal-amounts/specs/portal-payment-initiation/spec.md (REQ-SPPI-008)
+	 * @spec openspec/specs/portal-payment-initiation/spec.md (REQ-SPPI-008)
 	 */
 	public function testARequestForACustomerCarriesItsPortalScope(): void {
 		$provider = $this->makeProvider(actionGroups: ['payment.request' => ['finance']], groups: ['finance']);
@@ -630,7 +630,7 @@ final class PaymentRequestLeafProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-004)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-004)
 	 * @spec openspec/specs/school-contributions/spec.md#scenario-learniq-finds-the-payment-state-of-its-fee-item
 	 */
 	public function testListReadsEveryPageOfRequests(): void {
@@ -727,7 +727,7 @@ final class PaymentRequestLeafProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/payment-request-app-caller/specs/object-payment-requests/spec.md (REQ-SOPR-010)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-010)
 	 */
 	public function testAGrantedAppRaisesARequestWithNobodySignedIn(): void {
 		$provider = $this->makeAppProvider(appGrants: ['payment.request' => ['larpinq']], enabledApps: ['larpinq']);
@@ -784,7 +784,7 @@ final class PaymentRequestLeafProviderTest extends TestCase {
 	 *
 	 * @dataProvider refusedAppCallers
 	 *
-	 * @spec openspec/changes/payment-request-app-caller/specs/object-payment-requests/spec.md (REQ-SOPR-010)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-010)
 	 * @spec openspec/specs/object-payment-requests/spec.md#scenario-an-app-without-the-grant-is-refused
 	 */
 	#[\PHPUnit\Framework\Attributes\DataProvider('refusedAppCallers')]
@@ -861,7 +861,7 @@ final class PaymentRequestLeafProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/payment-request-app-caller/specs/object-payment-requests/spec.md (REQ-SOPR-010)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-010)
 	 */
 	public function testASignedInAdministratorDoesNotGrantTheApp(): void {
 		$provider = $this->makeAppProvider(appGrants: [], enabledApps: ['larpinq'], signedIn: true, isAdmin: true);
@@ -879,7 +879,7 @@ final class PaymentRequestLeafProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/payment-request-app-caller/specs/object-payment-requests/spec.md (REQ-SOPR-010)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-010)
 	 * @spec openspec/specs/object-payment-requests/spec.md#scenario-a-request-cannot-claim-an-app
 	 */
 	public function testAPayloadCannotClaimAnApp(): void {
@@ -913,7 +913,7 @@ final class PaymentRequestLeafProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/payment-request-app-caller/specs/object-payment-requests/spec.md (REQ-SOPR-010)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-010)
 	 */
 	public function testAGrantedAppIsHeldToOneOpenRequestPerType(): void {
 		$existing = [
@@ -1060,7 +1060,7 @@ final class PaymentRequestLeafProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-11-24-receivables-object-request-refund-and-credit/specs/object-payment-requests/spec.md (REQ-ORC-004)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-ORC-004)
 	 * @spec openspec/specs/object-payment-refunds-and-credit/spec.md#scenario-joriss-credit-pays-the-next-event
 	 */
 	public function testCreditCoveringTheWholeAmountSettlesAtOnce(): void {
@@ -1097,7 +1097,7 @@ final class PaymentRequestLeafProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-11-24-receivables-object-request-refund-and-credit/specs/object-payment-requests/spec.md (REQ-ORC-004)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-ORC-004)
 	 */
 	public function testCreditPaysTheNextRequestFirst(): void {
 		$runs = [];
@@ -1130,7 +1130,7 @@ final class PaymentRequestLeafProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-11-24-receivables-object-request-refund-and-credit/specs/object-payment-requests/spec.md (REQ-ORC-004)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-ORC-004)
 	 */
 	public function testOnlyTheSameDebtorsCreditInTheSameAdministrationIsUsed(): void {
 		$runs = [];
@@ -1151,7 +1151,7 @@ final class PaymentRequestLeafProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-11-24-receivables-object-request-refund-and-credit/specs/object-payment-requests/spec.md (REQ-ORC-004)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-ORC-004)
 	 */
 	public function testCreditStaysOpenWhenItCannotBeBooked(): void {
 		$runs = [];

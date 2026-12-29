@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-intercompany-elimination/tasks.md#task-12
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-intercompany-elimination/tasks.md#task-12
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -36,7 +36,7 @@ use OCA\Shillinq\Support\Cents;
 /**
  * Pure arithmetic + classification helper for intercompany matching.
  *
- * @spec openspec/changes/bookkeeping-intercompany-elimination/tasks.md#task-12
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-intercompany-elimination/tasks.md#task-12
  */
 class IntercompanyMatchingCalculator {
 	/**
@@ -46,7 +46,7 @@ class IntercompanyMatchingCalculator {
 	 *
 	 * @return int The amount in integer cents.
 	 *
-	 * @spec openspec/changes/bookkeeping-intercompany-elimination/tasks.md#task-12
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-intercompany-elimination/tasks.md#task-12
 	 */
 	public function toCents(float $amount): int {
 		return Cents::fromEuros(amount: $amount);
@@ -59,7 +59,7 @@ class IntercompanyMatchingCalculator {
 	 *
 	 * @return float The amount in major units, rounded to 2 decimals.
 	 *
-	 * @spec openspec/changes/bookkeeping-intercompany-elimination/tasks.md#task-12
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-intercompany-elimination/tasks.md#task-12
 	 */
 	public function fromCents(int $cents): float {
 		return round(($cents / 100), 2);
@@ -77,7 +77,7 @@ class IntercompanyMatchingCalculator {
 	 *
 	 * @return int The net side amount in integer cents (reporting currency).
 	 *
-	 * @spec openspec/changes/bookkeeping-intercompany-elimination/tasks.md#task-12
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-intercompany-elimination/tasks.md#task-12
 	 */
 	public function sumSideCents(array $transactions, array $rates = []): int {
 		$cents = 0;
@@ -100,7 +100,7 @@ class IntercompanyMatchingCalculator {
 	 *
 	 * @return int The mismatch (A - B) in cents.
 	 *
-	 * @spec openspec/changes/bookkeeping-intercompany-elimination/tasks.md#task-12
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-intercompany-elimination/tasks.md#task-12
 	 */
 	public function mismatchCents(int $totalACents, int $totalBCents): int {
 		return ($totalACents - $totalBCents);
@@ -114,7 +114,7 @@ class IntercompanyMatchingCalculator {
 	 *
 	 * @return float The relative mismatch in percent (0 when both sides are zero).
 	 *
-	 * @spec openspec/changes/bookkeeping-intercompany-elimination/tasks.md#task-12
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-intercompany-elimination/tasks.md#task-12
 	 */
 	public function mismatchPercentage(int $totalACents, int $totalBCents): float {
 		$larger = max(abs($totalACents), abs($totalBCents));
@@ -135,7 +135,7 @@ class IntercompanyMatchingCalculator {
 	 *
 	 * @return bool True when the mismatch is within tolerance.
 	 *
-	 * @spec openspec/changes/bookkeeping-intercompany-elimination/tasks.md#task-13
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-intercompany-elimination/tasks.md#task-13
 	 */
 	public function isWithinTolerance(
 		array $mismatch,
@@ -172,7 +172,7 @@ class IntercompanyMatchingCalculator {
 	 *
 	 * @return string The match status.
 	 *
-	 * @spec openspec/changes/bookkeeping-intercompany-elimination/tasks.md#task-12
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-intercompany-elimination/tasks.md#task-12
 	 */
 	public function matchStatus(int $totalACents, int $totalBCents, bool $withinTolerance): string {
 		if ($totalACents !== 0 && $totalBCents === 0) {
@@ -202,7 +202,7 @@ class IntercompanyMatchingCalculator {
 	 *
 	 * @return float The converted amount in major units, rounded to 2 decimals.
 	 *
-	 * @spec openspec/changes/bookkeeping-intercompany-elimination/tasks.md#task-20
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-intercompany-elimination/tasks.md#task-20
 	 */
 	public function convert(float $amount, float $rate): float {
 		return round(($amount * $rate), 2);
@@ -223,7 +223,7 @@ class IntercompanyMatchingCalculator {
 	 *
 	 * @return array{lines: array<int,array<string,mixed>>, totalDebit: float, totalCredit: float}
 	 *
-	 * @spec openspec/changes/bookkeeping-intercompany-elimination/tasks.md#task-16
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-intercompany-elimination/tasks.md#task-16
 	 */
 	public function buildEliminationLines(
 		int $totalACents,
@@ -271,7 +271,7 @@ class IntercompanyMatchingCalculator {
 	 *
 	 * @return string The cause classification enum value.
 	 *
-	 * @spec openspec/changes/bookkeeping-intercompany-elimination/tasks.md#task-17
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-intercompany-elimination/tasks.md#task-17
 	 */
 	public function defaultCauseClassification(bool $currencyDiff): string {
 		if ($currencyDiff === true) {

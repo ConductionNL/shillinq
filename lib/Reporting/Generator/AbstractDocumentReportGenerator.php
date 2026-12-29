@@ -46,11 +46,11 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/reports-via-docudesk/specs/reports-via-docudesk/spec.md#req-rvd-001
- * @spec openspec/changes/reports-via-docudesk/specs/reports-via-docudesk/spec.md#req-rvd-002
- * @spec openspec/changes/reports-via-docudesk/specs/reports-via-docudesk/spec.md#req-rvd-003
- * @spec openspec/changes/reports-via-docudesk/specs/reports-via-docudesk/spec.md#req-rvd-004
- * @spec openspec/changes/reports-via-docudesk/specs/reports-via-docudesk/spec.md#req-rvd-005
+ * @spec openspec/specs/reports-via-docudesk/spec.md#req-rvd-001
+ * @spec openspec/specs/reports-via-docudesk/spec.md#req-rvd-002
+ * @spec openspec/specs/reports-via-docudesk/spec.md#req-rvd-003
+ * @spec openspec/specs/reports-via-docudesk/spec.md#req-rvd-004
+ * @spec openspec/specs/reports-via-docudesk/spec.md#req-rvd-005
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters, Squiz.Commenting.InlineComment, Squiz.PHP.DisallowInlineIf
  */

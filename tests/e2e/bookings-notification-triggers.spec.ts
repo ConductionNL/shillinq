@@ -14,7 +14,7 @@
  * own the gate semantics; Playwright stays UI-only per the fleet rule
  * (Playwright = UI; Newman = API).
  *
- * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-17
+ * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-17
  */
 
 import { expect, test } from '@playwright/test'

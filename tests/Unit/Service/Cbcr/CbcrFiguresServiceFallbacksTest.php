@@ -45,6 +45,7 @@ use OCA\Shillinq\Support\RegisterSlug;
 #[CoversClass(CbcrFiguresService::class)]
 #[UsesClass(ObjectIdentifier::class)]
 #[UsesClass(RegisterSlug::class)]
+#[UsesClass(\OCA\Shillinq\Kernel\Exception\CbcrFiguresRefusedException::class)]
 final class CbcrFiguresServiceFallbacksTest extends TestCase {
 	/**
 	 * The in-memory register.

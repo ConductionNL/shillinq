@@ -11,7 +11,7 @@
   under src/modals/ and is imported by BookingForm.vue. It must never be
   inlined into the parent component.
 
-  @spec openspec/changes/bookings-resource-calendar/tasks.md#task-6
+  @spec openspec/changes/archive/2026-06-14-bookings-resource-calendar/tasks.md
 -->
 
 <template>
@@ -173,7 +173,7 @@ export default {
 }
 
 .bk-conflict-dialog__warn {
-	color: var(--color-error, #c62828);
+	color: var(--color-error-text, #c62828);
 }
 
 .bk-conflict-dialog__btn {

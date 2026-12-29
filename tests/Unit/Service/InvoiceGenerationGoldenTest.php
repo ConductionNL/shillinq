@@ -421,7 +421,7 @@ final class InvoiceGenerationGoldenTest extends TestCase {
 	 *
 	 * @dataProvider customerTerms
 	 *
-	 * @spec openspec/changes/sales-invoice-sending/specs/bookkeeping-accounts-receivable-core/spec.md#requirement-a-customer-carries-a-payment-term-and-a-delivery-method-req-sis-005
+	 * @spec openspec/specs/bookkeeping-accounts-receivable-core/spec.md#requirement-a-customer-carries-a-payment-term-and-a-delivery-method-req-sis-005
 	 */
 	public function testTheDraftIsDueTheCustomersPaymentTermAfterThePeriodEnd(?array $customer, string $dueDate, string $terms): void {
 		if ($customer !== null) {

@@ -90,7 +90,7 @@ december-dip), bekende vakantieperioden, en ingeplande opdrachten.
 - **WHEN** prognose wordt berekend
 - **THEN** moet die periode op 0 uren staan
 - **AND** moet kansBehaaldNorm dienovereenkomstig dalen
-@e2e exclude partly covered by tests/Unit/Service/UrenPrognoseServiceTest.php::testFullMonthVakantieZeroes (phpunit: a vacation over all of August puts August on 0 hours) and tests/Unit/Service/UrenPrognoseHolidayMonthsTest.php::testHolidayMonths (phpunit: a range that starts or ends inside a month is read as a partial month). That a partial month, such as 15 July to 9 August, is cut down to the days that remain, and that kansBehaaldNorm drops with it, is not asserted.
+@e2e exclude partly covered by tests/Unit/Service/UrenPrognoseServiceTest.php::testFullMonthVakantieZeroes (phpunit: a vacation over all of August puts August on 0 hours) and tests/Unit/Service/UrenPrognoseHolidayMonthsTest.php::testHolidayMonths (phpunit: a range that starts or ends inside a month is read as a partial month). tests/Unit/Service/UrenPrognosePlannedHolidayTest.php::testPlannedHolidayLowersForecastAndChanceOfNorm (phpunit) runs this scenario's own range, 15 July to 9 August: July and August are halved, September is untouched, the year falls under 1225 hours and kansBehaaldNorm drops with it. That a partial month is cut down to the exact days that remain, rather than halved, is not built, so it is not asserted.
 
 #### Scenario: Prognose past seizoenscorrectie toe
 
@@ -112,9 +112,11 @@ handelingsperspectieven.
 
 - **GIVEN** per 30 september lopende uren 916, prognose 1180
 - **WHEN** Q3-end-batch draait
-- **THEN** moet een alert "PROGNOSE_RISICO_DROP" worden gegenereerd
+- **THEN** moet een alert van het type `FORECAST_RISK_DROP` worden gegenereerd, naast de informatieve `QUARTER_END`-alert
 - **AND** moet handelingsperspectief minimaal 3 concrete acties bevatten
 @e2e exclude partly covered by tests/Unit/Service/UrenAlertServiceTest.php::testQ3EndWithForecastShortfallRaisesAlertWithActions (phpunit: 30 September is a quarter end, and 916 hours with a 1180 forecast build a `QUARTER_END` alert with its deficit and at least three actions). The alert type is `QUARTER_END`, not the `PROGNOSE_RISICO_DROP` of this scenario, and the batch that runs at quarter end is not driven.
+
+@e2e exclude a quarter-end batch rule with no screen of its own; proven by tests/Unit/Service/HoursAlertServiceTest.php (testQuarterBatchRaisesForecastRiskDropWhenUnderNorm) (phpunit)
 
 #### Scenario: Omslagalert bij ziekte
 
@@ -123,6 +125,8 @@ handelingsperspectieven.
 - **THEN** moet bij omslag naar RISICO direct een alert worden gegenereerd
 - **AND** moet de alert verwijzen naar de ziekteperiode als oorzaak
 @e2e exclude partly covered by tests/Unit/Service/UrenAlertServiceTest.php::testOmslagToKritiek (phpunit: a switch to a higher severity builds an alert of urgency `CRITICAL` whose cause names the old and the new status and which carries at least three actions). That the cause names the sick period, and the switch to RISICO that the scenario describes, are not asserted.
+
+@e2e exclude an alert rule with no screen of its own; proven by tests/Unit/Service/HoursAlertServiceTest.php (testSwitchAlertNamesTheSickPeriod) (phpunit)
 
 ### Requirement: REQ-URC-004 Categorisatie en wegingsregels
 

@@ -28,13 +28,13 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Reporting\Schedule;
 
 use DateTimeImmutable;
-use InvalidArgumentException;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Shillinq\Kernel\Contracts\RegisterLocationInterface;
 use OCA\Shillinq\Kernel\Contracts\ReportScheduleServiceInterface;
+use OCA\Shillinq\Kernel\Exception\ReportScheduleRefusedException;
 use OCA\Shillinq\Reporting\ReportCatalogue;
 use OCA\Shillinq\Service\AdministrationContextService;
 use OCA\Shillinq\Util\ObjectIdentifier;
@@ -94,7 +94,7 @@ class ReportScheduleService implements ReportScheduleServiceInterface {
 	 * @return array<string, mixed> The saved schedule.
 	 *
 	 * @throws OutOfBoundsException     When the caller has no access to the administration.
-	 * @throws InvalidArgumentException When a field is refused.
+	 * @throws ReportScheduleRefusedException When a field is refused.
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-reporting-data-delivery/specs/report-delivery/spec.md
 	 */
@@ -107,7 +107,7 @@ class ReportScheduleService implements ReportScheduleServiceInterface {
 		$reportType = (string)($input['reportType'] ?? '');
 		$report     = ReportCatalogue::byId($reportType);
 		if ($report === null) {
-			throw new InvalidArgumentException($this->l10n->t('Unknown report type'));
+			throw new ReportScheduleRefusedException(slug: 'report-schedule-unknown-type', message: $this->l10n->t('Unknown report type'));
 		}
 
 		$schedule = $this->validated(
@@ -151,7 +151,7 @@ class ReportScheduleService implements ReportScheduleServiceInterface {
 	 * @return array<string, mixed> The saved schedule.
 	 *
 	 * @throws OutOfBoundsException     When the schedule does not exist or the caller does not own it.
-	 * @throws InvalidArgumentException When a field is refused.
+	 * @throws ReportScheduleRefusedException When a field is refused.
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-reporting-data-delivery/specs/report-delivery/spec.md
 	 */
@@ -160,7 +160,7 @@ class ReportScheduleService implements ReportScheduleServiceInterface {
 		$administrationId = (string)($current['administrationId'] ?? '');
 		$report = ReportCatalogue::byId((string)($current['reportType'] ?? ''));
 		if ($report === null) {
-			throw new InvalidArgumentException($this->l10n->t('Unknown report type'));
+			throw new ReportScheduleRefusedException(slug: 'report-schedule-unknown-type', message: $this->l10n->t('Unknown report type'));
 		}
 
 		$fields = self::mergedFields(current: $current, input: $input);
@@ -256,7 +256,7 @@ class ReportScheduleService implements ReportScheduleServiceInterface {
 	 *
 	 * @return array<string, mixed> The normalised fields.
 	 *
-	 * @throws InvalidArgumentException When a field is refused.
+	 * @throws ReportScheduleRefusedException When a field is refused.
 	 */
 	private function validated(string $ownerId, string $administrationId, array $report, array $fields): array {
 		$format = $this->choice(
@@ -284,12 +284,12 @@ class ReportScheduleService implements ReportScheduleServiceInterface {
 		$recipients = array_values(array_unique(array_map('strval', (array)$fields['recipients'])));
 		$refused    = $this->recipients->refused(ownerId: $ownerId, administrationId: $administrationId, recipients: $recipients);
 		if ($refused !== []) {
-			throw new InvalidArgumentException($this->l10n->t('These recipients cannot receive this report: %s', [implode(', ', $refused)]));
+			$this->refuseRecipients(refused: $refused);
 		}
 
 		$folderPath = trim((string)$fields['folderPath']);
 		if ($folderPath === '' || str_contains($folderPath, '..') === true) {
-			throw new InvalidArgumentException($this->l10n->t('Choose a folder'));
+			throw new ReportScheduleRefusedException(slug: 'report-schedule-folder-missing', message: $this->l10n->t('Choose a folder'));
 		}
 
 		return [
@@ -315,11 +315,11 @@ class ReportScheduleService implements ReportScheduleServiceInterface {
 	 *
 	 * @return string The value.
 	 *
-	 * @throws InvalidArgumentException When the value is not allowed.
+	 * @throws ReportScheduleRefusedException When the value is not allowed.
 	 */
 	private function choice(string $value, array $allowed, string $refusal): string {
 		if (in_array($value, $allowed, true) === false) {
-			throw new InvalidArgumentException($refusal);
+			throw new ReportScheduleRefusedException(slug: 'report-schedule-invalid-choice', message: $refusal);
 		}
 
 		return $value;
@@ -333,7 +333,7 @@ class ReportScheduleService implements ReportScheduleServiceInterface {
 	 *
 	 * @return int The run day.
 	 *
-	 * @throws InvalidArgumentException When the run day is out of range.
+	 * @throws ReportScheduleRefusedException When the run day is out of range.
 	 */
 	private function runDay(string $frequency, int $runDay): int {
 		$lastDay = 28;
@@ -342,7 +342,7 @@ class ReportScheduleService implements ReportScheduleServiceInterface {
 		}
 
 		if ($runDay < 1 || $runDay > $lastDay) {
-			throw new InvalidArgumentException($this->l10n->t('The run day is out of range'));
+			throw new ReportScheduleRefusedException(slug: 'report-schedule-run-day-out-of-range', message: $this->l10n->t('The run day is out of range'));
 		}
 
 		return $runDay;
@@ -364,4 +364,21 @@ class ReportScheduleService implements ReportScheduleServiceInterface {
 		)->format(DATE_ATOM);
 
 	}//end nextRun()
+
+	/**
+	 * Refuse with the report-schedule-recipients-refused slug.
+	 *
+	 * @param array $refused The recipients that may not receive it.
+	 *
+	 * @return never
+	 *
+	 * @throws ReportScheduleRefusedException Always.
+	 */
+	private function refuseRecipients(array $refused): never {
+		throw new ReportScheduleRefusedException(
+			slug: 'report-schedule-recipients-refused',
+			message: $this->l10n->t('These recipients cannot receive this report: %s', [implode(', ', $refused)])
+		);
+	}//end refuseRecipients()
+
 }//end class

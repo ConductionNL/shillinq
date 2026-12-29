@@ -121,6 +121,7 @@ The artefact MUST NOT claim conformance it does not meet:
 @e2e exclude covered by tests/Unit/Service/InvoicePdfGeneratorTest.php::testHybridExportEmbedsXmlAsAlternativeAssociatedFile (phpunit)
 
 #### Scenario: Plain PDF path is unaffected
+@e2e exclude partly covered by tests/Unit/Service/InvoicePdfGeneratorTest.php::testTheHtmlPathKeepsItsShape (phpunit): `generateHtml` returns the `{filename, html, mimeType}` shape. Spec drift: the scenario names `generatePdf`, which now renders through docudesk (sales-invoice-document task 2.2), so the shape moved to `generateHtml` and the scenario's own call is not asserted
 
 - GIVEN the existing `generatePdf(invoice, lines, creditor, recipient)` call
 - WHEN invoked without requesting the hybrid path
@@ -320,6 +321,7 @@ description, quantity x price = amount with the currency code, VAT rate), up to
 - AND the HTML row for the same line shows 1, Consulting, 2, € 100,00, € 200,00 and 21%
 
 #### Scenario: A time-and-expense PDF is unchanged
+@e2e exclude covered by tests/Unit/Service/InvoicePdfGeneratorTest.php::testTheHtmlRowReadsEitherLineShape (phpunit): a BillableInvoiceLine with `description`, `billableUnits` and `costAmount` prints its row with the quantity, the rate, the cost amount and the VAT rate. It asserts the HTML the PDF is made from, not the PDF file
 
 - GIVEN a BillableInvoiceLine with `description`, `billableUnits` and `costAmount`
 - WHEN the PDF is generated

@@ -11,11 +11,16 @@
       "CcmRule": {
         "slug": "CcmRule",
         "icon": "ShieldSearch",
-        "version": "0.1.0",
+        "version": "0.2.0",
         "title": "CCM Rule",
         "description": "A Continuous Controls Monitoring rule definition. Carries the control family, objective, COSO assertion, severity, evaluation mode, trigger events, and the constrained JSON DSL logic (ruleLogic) evaluated by CcmRuleEngine. Parameters are tenant-configurable thresholds; ruleLogic is never arbitrary code. rule owner/reviewer are Nextcloud user ids (FK to the NC user directory). Immutable audit trail.",
         "x-schema-org": "schema:GovernmentService",
         "x-spec": "openspec/changes/bookkeeping-ccm-rule-engine/specs/bookkeeping-ccm-rule-engine/index.md",
+        "x-openregister-preconditions": {
+          "persist": [
+            "OCA\\Shillinq\\Lifecycle\\CcmRuleSaveGuard::ruleLogicIsValid"
+          ]
+        },
         "x-openregister-audit-trail": {
           "enabled": true,
           "description": "Every create, update and delete of a CCM Rule is written to OpenRegister's immutable audit trail with actor and timestamp."
@@ -157,8 +162,8 @@
           },
           "enabled": {
             "type": "boolean",
-            "description": "Whether the rule is active for this tenant.",
-            "default": true,
+            "description": "Whether the rule is active for this tenant. A new rule starts disabled until an admin enables it; the shipped seed rules set it explicitly.",
+            "default": false,
             "title": "Enabled"
           },
           "effectiveFrom": {

@@ -42,6 +42,7 @@ use OCA\Shillinq\Support\RegisterSlug;
 #[CoversClass(CbcrCorrectionService::class)]
 #[UsesClass(ObjectIdentifier::class)]
 #[UsesClass(RegisterSlug::class)]
+#[UsesClass(\OCA\Shillinq\Kernel\Exception\CbcrFiguresRefusedException::class)]
 final class CbcrCorrectionServiceTest extends TestCase {
 
 	/**
