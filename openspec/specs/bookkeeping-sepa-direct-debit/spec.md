@@ -66,6 +66,8 @@ Schema.org annotation: `schema:FinancialProduct` or `schema:BankAccount`.
 
 #### Scenario: Duplicate mandate reference is rejected
 
+@e2e exclude not built: nothing in lib/ or src/ checks a second mandate for the same creditor against an existing `mandateReference` (the register schema only says in its description that the reference is unique per creditor; searched 29 Dec 2026), and no `sdd.mandate.reference.duplicate` code exists, so the scenario waits for a story that builds the check
+
 - **GIVEN** a mandate with `mandateReference: MAND-2026-0042` already active for the same creditor identifier
 - **WHEN** a bookkeeper attempts to register a second mandate with the same reference
 - **THEN** the save MUST fail with error code `sdd.mandate.reference.duplicate`.
@@ -246,6 +248,8 @@ The `DirectDebitBatch` schema SHALL declare:
 
 #### Scenario: Mandate signed after collection date fails generation
 
+@e2e exclude not built: neither the batch proposal nor the pain.008 generator compares a mandate's `signedAt` with the collection's `requestedCollectionDate` (the generator only writes `DtOfSgntr`), and no `sdd.mandate.signed.after.collection` code exists (searched lib/ 29 Dec 2026), so the scenario waits for a story that builds the check
+
 - **GIVEN** any collection in a batch references a mandate where `signedAt: 2026-07-20`
 - **WHEN** the collection's `requestedCollectionDate: 2026-07-15` (before signing)
 - **WHEN** generation is attempted
@@ -321,6 +325,8 @@ automatically mark mandates as `expired` after 36 months of inactivity
 per the rulebook.
 
 #### Scenario: Mandate cancellation blocks future collections
+
+@e2e exclude covered in part by tests/Unit/Lifecycle/MandateGuardTest.php::testCancelRequiresReason (phpunit): cancelling needs a non-blank cancellationReason and is refused without one, and tests/Unit/Lifecycle/SequenceTypeGuardTest.php::testBlockingMandateStatesRefuseCollection shows a cancelled mandate refuses a new collection. Not built: nothing cancels the already scheduled future collections of a mandate when it is cancelled (searched lib/ 29 Dec 2026)
 
 - **GIVEN** an active recurring mandate
 - **WHEN** the bookkeeper cancels it with reason "Klant heeft opgezegd op 2026-05-21"
