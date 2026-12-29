@@ -132,6 +132,7 @@ resolved and/or an ADR-041 intake listener lands.
 @e2e exclude cross-app backend handoff; asserted via OR-side integration tests of the semantic-object-handoff engine, no shillinq UI surface in this change
 
 #### Scenario: Accepted pipelinq quote lands as a shillinq contract
+@e2e exclude partly covered by tests/Unit/Settings/SemanticInvoiceConsumeFragmentTest.php::testHandoffRulesAreKeyedToKinds and ::testHandoffMappingsNeverSetALifecycleState (phpunit: the rule is declared on the quote kind and sets no lifecycle state); the handoff engine is OpenRegister's and runs only on a live pipelinq and shillinq pair, so the created Contract and its validation are not asserted in this repository
 
 - **GIVEN** pipelinq and shillinq are installed and the OR handoff engine is
   live
@@ -144,6 +145,7 @@ resolved and/or an ADR-041 intake listener lands.
   `required` list demanding IFRS-15 fields)
 
 #### Scenario: Activated handed-off contract yields exactly one draft AR invoice
+@e2e exclude partly covered by tests/Unit/Settings/SemanticInvoiceConsumeFragmentTest.php::testHandoffMappingsNeverSetALifecycleState (phpunit: the invoice rule maps no lifecycle state, so what it creates starts as draft); the manual trigger and the one-invoice boundary belong to OpenRegister's handoff engine and are not asserted in this repository
 
 - **GIVEN** a shillinq `Contract` created by H1 (provenance present) with
   `direction = outbound` that has been activated
@@ -195,6 +197,7 @@ chain MUST degrade null-safe when the providing app is uninstalled later.
 @e2e exclude additive schema properties + stored provenance; asserted via schema import + object round-trip checks, no UI change in this change
 
 #### Scenario: Handed-off invoice links to its contract
+@e2e exclude partly covered by tests/Unit/Settings/SemanticInvoiceConsumeFragmentTest.php::testDemoHandedOffInvoiceIsADraftLinkedToItsContract (phpunit: sourceContractReference holds the contract's pointer on the demo invoice); the engine-written relation entry and the audit trail's sourceApp and correlationId are written by OpenRegister and are not asserted in this repository
 
 - **GIVEN** an `ARInvoice` created by H2
 - **WHEN** the object is read
