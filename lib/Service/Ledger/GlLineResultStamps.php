@@ -213,17 +213,19 @@ class GlLineResultStamps implements GlLineResultStampsInterface {
 			return false;
 		}
 
-		$stamp = [
-			'accountClass'   => $this->accountClass(
-				accountType: $this->accountType(
-					administrationId: (string)($transaction['administrationId'] ?? ($data['administrationId'] ?? '')),
-					accountNumber: (string)($data['accountNumber'] ?? '')
-				)
-			),
+		$accountType = $this->accountType(
+			administrationId: (string)($transaction['administrationId'] ?? ($data['administrationId'] ?? '')),
+			accountNumber: (string)($data['accountNumber'] ?? '')
+		);
+		$stamp       = [
+			'accountClass'   => $this->accountClass(accountType: $accountType),
+			'accountType'    => $accountType,
 			'countsInResult' => $counts,
 			'postingDate'    => self::postingDate(transaction: $transaction),
 		];
+
 		if (($data['accountClass'] ?? null) === $stamp['accountClass']
+			&& ($data['accountType'] ?? null) === $accountType
 			&& ($data['countsInResult'] ?? null) === $counts
 			&& ($data['postingDate'] ?? null) === $stamp['postingDate']
 		) {

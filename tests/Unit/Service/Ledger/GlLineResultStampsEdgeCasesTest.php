@@ -208,7 +208,7 @@ class GlLineResultStampsEdgeCasesTest extends TestCase {
 		// The store merges a patch into the stored line, so the line comes back
 		// whole with the three stamps added and nothing else changed.
 		$this->assertEquals(
-			[['id' => 'l1', 'transactionId' => self::TX, 'accountNumber' => '8000', 'amount' => 10.0, 'accountClass' => 'pnl', 'countsInResult' => true, 'postingDate' => '2026-03-31']],
+			[['id' => 'l1', 'transactionId' => self::TX, 'accountNumber' => '8000', 'amount' => 10.0, 'accountClass' => 'pnl', 'accountType' => 'revenue', 'countsInResult' => true, 'postingDate' => '2026-03-31']],
 			$this->savedTo('GLLine')
 		);
 		$this->assertFalse($this->stamps()->stampLine(['transactionId' => self::TX, 'accountNumber' => '8000']));
@@ -226,7 +226,7 @@ class GlLineResultStampsEdgeCasesTest extends TestCase {
 				'Account'       => [['id' => 'a', 'accountNumber' => '1000', 'accountType' => 'assets', 'administrationId' => self::ADMIN]],
 				'GLTransaction' => [self::tx(self::TX)],
 				'GLLine'        => [
-					['id' => 'ok', 'transactionId' => self::TX, 'accountNumber' => '1000', 'accountClass' => 'balance', 'countsInResult' => true],
+					['id' => 'ok', 'transactionId' => self::TX, 'accountNumber' => '1000', 'accountClass' => 'balance', 'accountType' => 'assets', 'countsInResult' => true],
 					['id' => 'stale', 'transactionId' => self::TX, 'accountNumber' => '1000', 'accountClass' => 'balance', 'countsInResult' => false],
 				],
 			]
@@ -384,14 +384,14 @@ class GlLineResultStampsEdgeCasesTest extends TestCase {
 				'GLTransaction' => [self::tx(self::TX, ['postingDate' => '2026-05-02'])],
 				'GLLine'        => [
 					['id' => 'old', 'transactionId' => self::TX, 'accountNumber' => '1000', 'accountClass' => 'balance', 'countsInResult' => true],
-					['id' => 'new', 'transactionId' => self::TX, 'accountNumber' => '1000', 'accountClass' => 'balance', 'countsInResult' => true, 'postingDate' => '2026-05-02'],
+					['id' => 'new', 'transactionId' => self::TX, 'accountNumber' => '1000', 'accountClass' => 'balance', 'accountType' => 'assets', 'countsInResult' => true, 'postingDate' => '2026-05-02'],
 				],
 			]
 		);
 
 		$this->assertSame(1, $this->stamps()->stampTransaction(self::TX));
 		$this->assertEquals(
-			[['id' => 'old', 'transactionId' => self::TX, 'accountNumber' => '1000', 'accountClass' => 'balance', 'countsInResult' => true, 'postingDate' => '2026-05-02']],
+			[['id' => 'old', 'transactionId' => self::TX, 'accountNumber' => '1000', 'accountClass' => 'balance', 'accountType' => 'assets', 'countsInResult' => true, 'postingDate' => '2026-05-02']],
 			$this->savedTo('GLLine')
 		);
 

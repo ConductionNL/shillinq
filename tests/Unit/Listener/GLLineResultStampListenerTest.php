@@ -351,7 +351,7 @@ class GLLineResultStampListenerTest extends TestCase {
 		$logger->expects($this->once())->method('warning')->with('Shillinq: stamping the ledger lines failed', ['exception' => 'no register']);
 		$step = new StampGlLineResults($this->stamps(), $this->store, $settings, $logger);
 
-		$this->assertSame('Shillinq: stamp the account class and result inclusion on posted ledger lines', $step->getName());
+		$this->assertSame('Shillinq: stamp the account class, result inclusion and posting date on posted ledger lines', $step->getName());
 		$step->run($output);
 
 	}//end testTheRepairStepReportsAFailure()

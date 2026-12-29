@@ -29,7 +29,7 @@
             "example": "pnl",
             "title": "Account class"
           },
-          "postingDate": {
+          "accountType": {"type": "string", "description": "The type of the line's account (assets, liabilities, equity, revenue, expenses and so on) as the chart of accounts said when the transaction was posted, so a report can place a line in a section without reading the chart.", "nullable": true, "example": "assets", "title": "Account type"}, "postingDate": {
               "type": "string",
               "format": "date",
               "description": "The posting date of the line's transaction, copied when the line is stamped, so a report can count the lines up to a date without reading the transactions.",
