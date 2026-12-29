@@ -123,25 +123,29 @@ semantics in the meantime per that section.
 - **THEN** every route resolves to an existing page, and every page is
   reachable from some `menu[]` node
 
-### Requirement: REQ-ICO-005 — The manifest MUST declare the 15 dormant adapter families as unimplemented optional integrations, satisfying ADR-067 rule 2
+### Requirement: REQ-ICO-005 — The app MUST declare its adapter families in connections.json, satisfying ADR-067 rule 2
 
-`src/manifest.json` (or an equivalent machine-readable manifest-level
-declaration) MUST record, for each of the 15 families, that its integration
-is declared unimplemented pending a real binding — the condition ADR-067
-rule 2 requires for a `Log*Adapter` stub to be a legitimate posture rather
-than an orphaned-capability defect. The exact declaration mechanism (a
-top-level `optionalIntegrations` array per ADR-022's existing pattern, or a
-narrower app-local shape) is left to the implementer per `design.md` §6.2's
-open question; either satisfies this requirement provided the declaration is
-machine-readable and enumerates all 15 families by their `sourceSlug`.
+`lib/Settings/connections.json` MUST declare, for each adapter family of the
+roster (the 15 originally dormant families and the families added since, 16
+rows today), one connection row keyed by the family's key, in roster order. A
+family whose port no screen or service calls is declared `available: false`
+with an unavailable message, which is the condition ADR-067 rule 2 requires
+for a `Log*Adapter` stub to be a legitimate posture rather than an
+orphaned-capability defect. A family that shillinq reports on once a day is
+marked `reportedOnly`, because only shillinq can see which adapter the
+container bound. A family that is available through an integriq source (for
+example the KvK lookup) is neither unavailable nor `reportedOnly`.
 
+#### Scenario: Every adapter family is declared once in connections.json
 
-#### Scenario: Every dormant family has a manifest-level unimplemented-integration declaration
+- **GIVEN** `lib/Settings/connections.json`
+- **WHEN** it is parsed
+- **THEN** every family of the roster appears once, in roster order, and
+  every family that shillinq reports on is marked `reportedOnly`, while a
+  family that is not available carries its unavailable message and no
+  `reportedOnly`
 
-- **GIVEN** the manifest after this change
-- **WHEN** the chosen declaration structure is parsed
-- **THEN** all 15 `sourceSlug` values from `ExternalAdaptersAdminController::ADAPTERS`
-  appear, each marked as an unimplemented/roadmap integration
+@e2e exclude covered by tests/Unit/Settings/ConnectionsDeclarationTest.php::testTheFifteenRosterKeysAreDeclaredOnceInOrder and ::testTheReportedFamiliesAreTheAvailableOnes (phpunit)
 
 ### Requirement: REQ-ICO-006 — Non-goals: what stays in shillinq unchanged
 
