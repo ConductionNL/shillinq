@@ -363,6 +363,7 @@ final class ExtractionRequestControllerTest extends TestCase {
 	 * REQ-RXC-005: a valid re-request proxies to docudesk and returns 202.
 	 *
 	 * @return void
+	 * @spec openspec/specs/receipt-extraction-consume/spec.md#scenario-re-request-produces-a-fresh-extraction-draft
 	 */
 	public function testRequestProxiesToDocudesk(): void {
 		$this->request->method('getParam')->willReturnCallback(
