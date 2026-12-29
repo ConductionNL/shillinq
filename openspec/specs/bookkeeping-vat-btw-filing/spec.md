@@ -34,6 +34,7 @@ Statutory basis: Wet OB 1968 (Wet op de omzetbelasting) art. 14 +
 14a + 17 (periodieke aangifte; ICP; suppletie).
 
 #### Scenario: Reviewer confirms no parallel storage
+<!-- @e2e exclude covered by tests/Unit/Scenario/NoParallelStorageScenariosTest.php::testTheAppOwnsNoDatabaseLayerForAnyDomain (phpunit) — lib/Db holds no PHP class, no class extends a mapper or entity, and the app declares no table or migration, so no `vat_` table or mapper can exist -->
 
 - **GIVEN** the shillinq codebase
 - **WHEN** scanned for `lib/Db/` Mapper classes naming `vat_`,
@@ -41,9 +42,8 @@ Statutory basis: Wet OB 1968 (Wet op de omzetbelasting) art. 14 +
 - **THEN** no such classes SHALL exist; all VAT data flows through
   the OR object API.
 
-@e2e exclude covered by tests/Unit/Scenario/NoParallelStorageScenariosTest.php::testTheAppOwnsNoDatabaseLayerForAnyDomain (phpunit)
-
 #### Scenario: A BTW return is created via OR's generic API
+<!-- @e2e exclude partly covered by tests/Unit/Service/VatBtwFilingFragmentTest.php::testFragmentDeclaresVatRegisters and ::testVatReturnDeclaresLifecycle (phpunit) — the register fragment declares the return schema (`BtwAangifte`) and its lifecycle, and tests/e2e/vat-return-create-draft.spec.ts saves a draft through the app's form. No test names the `vat-administrator` role on the save -->
 
 - **GIVEN** shillinq is installed and the `VatReturn` schema is loaded
 - **WHEN** an authenticated `vat-administrator` POSTs a draft return
@@ -111,6 +111,7 @@ with statute (the 9% category was 6% before 2019; a future
 doesn't include (e.g. new EU-imposed rates).
 
 #### Scenario: The seed file parses and validates
+<!-- @e2e exclude partly covered by tests/Unit/Service/VatBtwFilingFragmentTest.php::testSeedObjectsResolveToFragmentSchemas and ::testSeedVatLinesAreInternallyConsistent, and by tests/Unit/Service/VatReturnBoxRegisterTest.php::testTheTariffSeederSeedsEveryTariffWithItsBoxOnce (phpunit) — the seed objects resolve to declared schemas and the tariff seeder writes every tariff with its box once. Neither validates the tariff seed file itself against the VatTariff schema -->
 
 - **GIVEN** `btw-tariffs-2026.json`
 - **WHEN** parsed as JSON
@@ -152,12 +153,11 @@ The mapping from tariff to box is the tariff's `section` in the
 @e2e exclude covered by tests/Unit/Reporting/VatReturnReportGeneratorTest.php::testTheFileShowsThePreparedReturnPerBox (phpunit)
 
 #### Scenario: A correction return references the prior period
+<!-- @e2e exclude covered by tests/Unit/Service/VatSuppletieDetectionServiceTest.php::testALateSaleShowsItsDeltaInItsBox (phpunit) — a EUR 500 sale at the high tariff posted into Q1 after filing gives a correction pointing at the filed return, with the filed VAT 3150 and the current VAT 3255 in its snapshots, a delta of EUR 105 VAT in box 1a, and the filed declaration rows left unchanged -->
 
 - GIVEN a Q1 return was filed and a EUR 500 sale at the high tariff was posted into Q1 afterwards
 - WHEN the controller creates a correction that points at the filed Q1 return
 - THEN the correction reads the ledger as it stands now and shows a delta of EUR 500 base and EUR 105 VAT in box 1a against the stored snapshot
-
-@e2e exclude covered by tests/Unit/Service/VatSuppletieDetectionServiceTest.php::testALateSaleShowsItsDeltaInItsBox (phpunit)
 
 ### Requirement: REQ-VBTW-005 — The `VatReturn` lifecycle SHALL be declarative per ADR-031
 
@@ -187,6 +187,7 @@ Per ADR-031 anti-pattern list, shillinq MUST NOT author a
 state machine.
 
 #### Scenario: A draft transitions to submitted on operator action
+<!-- @e2e exclude partly covered by tests/Unit/Service/VATReturnServiceTest.php::testSubmitReturnRunsTheSubmitTransition and ::testSubmitReturnRejectsNonDraft (phpunit) — the service runs the lifecycle `submit` transition on a draft and refuses any other state. The assertions do not read `submittedAt` or a matching total -->
 
 - **GIVEN** a draft return whose `teBetalenOfTeruggave` matches the
   rubriek arithmetic and the approval gate has passed
@@ -196,6 +197,7 @@ state machine.
   SBR submission workflow MUST be dispatched.
 
 #### Scenario: A direct write to `state: "accepted"` is rejected
+<!-- @e2e exclude partly covered by tests/e2e/vat-return-lifecycle-guards.spec.ts (Playwright, API level) — its header says a draft return cannot be written straight into `submitted`, `verified` or `filed`. Spec drift: the lifecycle has no `accepted` state, so the scenario names a state that does not exist; its text should say `filed` -->
 
 - **GIVEN** any actor (operator, integration, API client)
 - **WHEN** they attempt to save a return with `state: "accepted"`
@@ -279,6 +281,7 @@ or 4a/4b (buitenland EU/non-EU) of the BTW return automatically via
 the standard aggregation. No separate `ReverseChargeService`.
 
 #### Scenario: A reverse-charge invoice posts to the right rubriek
+<!-- @e2e exclude partly covered by tests/Unit/Service/VATReturnServiceTest.php::testAReverseChargedPurchaseDeclaresItsBaseInTheBoxOfItsTariff (phpunit) — a reverse-charged purchase declares its base in the box of its tariff. The test does not name rubriek 4b or a non-EU subcontractor -->
 
 - **GIVEN** an AP invoice from a non-EU subcontractor with
   `vatTariff: "verlegd-nietEU"` (a seeded variant)
@@ -357,14 +360,13 @@ for the implementing cycle's first end-to-end test.
   `digipoort.nl` or `belastingdienst.nl`.
 
 #### Scenario: Reviewer scans for forbidden HTTP
+<!-- @e2e exclude covered by tests/Unit/Scenario/SourceInvariantScenariosTest.php::testLibHasNoDirectHttpToTheTaxAuthorities (phpunit) — no code in lib/ calls `curl_init`, `Http::request` or `GuzzleHttp\Client`, and no string literal holds a digipoort.nl, logius.nl or belastingdienst.nl URL -->
 
 - **GIVEN** the shillinq codebase post-implementation
 - **WHEN** scanned for `curl_init`, `Http::request`, `GuzzleHttp\Client`,
   or hardcoded `digipoort.nl` / `logius.nl` / `belastingdienst.nl`
   URLs in `lib/`
 - **THEN** no matches SHALL exist (the workflow is the only path).
-
-@e2e exclude covered by tests/Unit/Scenario/SourceInvariantScenariosTest.php::testLibHasNoDirectHttpToTheTaxAuthorities (phpunit)
 
 ### Requirement: REQ-VBTW-011 — BTW filing SHALL be reachable through the shillinq manifest navigation
 
@@ -432,6 +434,7 @@ When the two snapshots are identical (no drift), `detect()` MUST return
 without creating a `VatCorrection`.
 
 #### Scenario: Drift is detected after a late-posted GL transaction
+<!-- @e2e exclude covered by tests/Unit/Service/VatSuppletieDetectionServiceTest.php::testALateSaleShowsItsDeltaInItsBox and ::testDetectedCorrectionRecordGolden (phpunit) — a sale posted after filing makes `detect()` return a draft correction naming the filed return, with the drift in its snapshots; the record is checked field by field -->
 
 - **GIVEN** a `VATReturn` submitted for Q1-2026 with a persisted
   `VATDeclaration` of `21% collected: €3.150,00`
@@ -446,15 +449,12 @@ without creating a `VatCorrection`.
 - **AND** the original `VATReturn`'s `VATDeclaration` rows MUST remain
   unchanged.
 
-@e2e exclude covered by tests/Unit/Service/VatSuppletieDetectionServiceTest.php::testALateSaleShowsItsDeltaInItsBox (phpunit)
-
 #### Scenario: No drift produces no correction
+<!-- @e2e exclude covered by tests/Unit/Service/VatSuppletieDetectionServiceTest.php::testDetectReturnsNullWhenNoDrift (phpunit) — a filed return whose ledger has not changed gives no correction and writes no VatCorrection record -->
 
 - **GIVEN** a filed `VATReturn` whose GL data has not changed since filing
 - **WHEN** `detect()` runs
 - **THEN** no `VatCorrection` MUST be created.
-
-@e2e exclude pure backend/data: GL diff computation is not browser-testable
 
 ### Requirement: REQ-VBTW-014 — The system SHALL compile per-rubriek deltas, decide suppletie-eligibility against the €1.000 grens, and stage a GL correction posting
 
@@ -473,6 +473,7 @@ auto-transition the `VatCorrection` past `draft` — the operator decides
 whether and when to file, per REQ-VBTW-009's existing non-auto-decide rule.
 
 #### Scenario: Above-grens correction is flagged threshold-exceeded with an 8-week deadline
+<!-- @e2e exclude covered by tests/Unit/Service/VatSuppletieDetectionServiceTest.php::testScenarioAboveGrensCorrectionOfOneThousandFourHundredFifty and ::testPrepareFlagsAboveGrensWithDeadlineAndPosting (phpunit) — a delta of EUR 1,450 is flagged `thresholdExceeded`, gets a deadline 56 days after `preparedAt`, and a draft GL posting whose lines sum to EUR 1,450 a side -->
 
 - **GIVEN** a `detected` `VatCorrection` whose recomputed delta nets to
   €1.450,00 additional payable
@@ -482,9 +483,8 @@ whether and when to file, per REQ-VBTW-009's existing non-auto-decide rule.
 - **AND** a `draft` `GLTransaction` MUST exist with balanced `GLLine`s
   summing to €1.450,00.
 
-@e2e exclude covered by tests/Unit/Service/VatSuppletieDetectionServiceTest.php::testScenarioAboveGrensCorrectionOfOneThousandFourHundredFifty (phpunit)
-
 #### Scenario: Below-grens correction is flagged as next-return-eligible
+<!-- @e2e exclude covered by tests/Unit/Service/VatSuppletieDetectionServiceTest.php::testScenarioBelowGrensCorrectionOfThreeHundredTwenty and ::testPrepareFlagsBelowGrensWithoutDeadline (phpunit) — a delta of EUR 320 is not flagged `thresholdExceeded` and gets no filing deadline, while the correction is still compiled -->
 
 - **GIVEN** a `detected` `VatCorrection` whose recomputed delta nets to
   €320,00
@@ -494,9 +494,8 @@ whether and when to file, per REQ-VBTW-009's existing non-auto-decide rule.
   posting) so the operator can choose to file anyway or fold it into the
   next return.
 
-@e2e exclude covered by tests/Unit/Service/VatSuppletieDetectionServiceTest.php::testScenarioBelowGrensCorrectionOfThreeHundredTwenty (phpunit)
-
 #### Scenario: The audit trail preserves the original filed figures
+<!-- @e2e exclude partly covered by tests/Unit/Service/VatSuppletieDetectionServiceTest.php::testALateSaleShowsItsDeltaInItsBox (phpunit) — the correction's `filedSnapshot` keeps the filed VAT (3150) while its `currentSnapshot` holds the recomputed one (3255), and the filed declaration rows stay unchanged. The scenario's auditor view is not tested -->
 
 - **GIVEN** a `VatCorrection` compiled from a `VATReturn` originally filed
   with `totalVATCollected: €3.150,00`
@@ -507,8 +506,6 @@ whether and when to file, per REQ-VBTW-009's existing non-auto-decide rule.
   immutable audit-trail (already satisfied by
   `add-shillinq-audit-trail.json`'s `x-openregister-audit-trail.enabled`
   flag per REQ-VBTW-012 — confirmed, not modified, by this change).
-
-@e2e exclude pure backend/data: threshold decision + GL posting compilation is not browser-testable
 
 ### Requirement: Checks run on the VAT return and block filing when they fail (REQ-TVRB-001)
 
@@ -529,7 +526,7 @@ refusal SHALL name the failing check.
 - AND pressing Submit is refused with that check's name
 
 #### Scenario: A clean return passes
-@e2e exclude covered in part by tests/Unit/Lifecycle/VatReturnChecksGuardTest.php::testACleanReturnOrAWarningOnlyMaySubmit (phpunit: a return whose checks pass, or that only has a warning, may submit). Not covered: pressing Submit and the return showing state submitted, which is OpenRegister's lifecycle.
+<!-- @e2e exclude partly covered by tests/Unit/Lifecycle/VatReturnChecksGuardTest.php::testACleanReturnOrAWarningOnlyMaySubmit (phpunit) — a return with no failing check may submit, and a warning does not block it. The submitted state follows only with a configured SBR connection, which tests/e2e/vat-return-submit-without-connection.spec.ts shows is absent by default -->
 
 - GIVEN a Q3 2026 return with all checks passed
 - WHEN the controller presses Submit
@@ -545,6 +542,7 @@ for correcting in a regular return instead of a separate correction SHALL
 apply to that fiscal-year total.
 
 #### Scenario: A foundation checks its 2025/2026 fiscal year
+<!-- @e2e exclude partly covered by tests/Unit/Service/VatSuppletieDetectionServiceTest.php::testCheckingABrokenFiscalYearTotalsTheCorrectionsOfItsReturns, ::testInABrokenFiscalYearTheGrensAppliesToTheYearsTotal and ::testACalendarFiscalYearIsRefused (phpunit) — a broken fiscal year totals the corrections of its returns, the threshold applies to that total, and a calendar year is refused. The corrections page is not tested -->
 
 - GIVEN Stichting Voorbeeld with a fiscal year from 1 July 2025 to 30 June 2026 and accepted returns for Q3 2025 to Q2 2026
 - WHEN the controller runs Check fiscal year 2025/2026 on the corrections page
@@ -562,13 +560,12 @@ return for a member administration in such a period MUST be refused and
 name the unity.
 
 #### Scenario: A holding files for two subsidiaries
+<!-- @e2e exclude partly covered by tests/Unit/Service/VATReturnServiceTest.php::testTheRepresentativesReturnIncludesEveryMemberWithASubtotalEach and ::testAMemberCannotPrepareItsOwnReturnWhileTheUnityRuns (phpunit) — the representative's return includes every member with a subtotal each and one total, and a member cannot prepare its own return while the unity runs. The return page is not tested -->
 
 - GIVEN a VAT fiscal unity of Holding Voorbeeld B.V. with Voorbeeld Bouw B.V. and Voorbeeld Installatie B.V. from 2026-01-01
 - WHEN the bookkeeper of the holding prepares the Q3 2026 return
 - THEN the return shows subtotals for the holding and both members and one total
 - AND preparing a Q3 2026 return in Voorbeeld Bouw B.V. is refused naming the unity
-
-@e2e exclude covered by tests/Unit/Service/VATReturnServiceTest.php::testTheRepresentativesReturnIncludesEveryMemberWithASubtotalEach and ::testAMemberCannotPrepareItsOwnReturnWhileTheUnityRuns (phpunit)
 
 ### Requirement: The VAT position of the open period is shown per box (REQ-VPS-001)
 
@@ -817,20 +814,18 @@ legacy line codes BTW21, BTW9, BTW0 and VERLEGD SHALL resolve to the seeded
 high, low, zero and reverse-charge tariffs.
 
 #### Scenario: A time and expense invoice mixes two rates
+<!-- @e2e exclude covered by tests/Unit/Service/BillableInvoiceVatTariffTest.php::testAMixedRateInvoiceIsTaxedPerTariff (phpunit) — hours at the high tariff and a book at the low tariff give EUR 210.00 and EUR 4.50 VAT -->
 
 - GIVEN approved hours of EUR 1,000.00 at tariff high and a book of EUR 50.00 at tariff low, invoiced on 2026-10-05
 - WHEN the bookkeeper generates the invoice
 - THEN the invoice shows VAT EUR 210.00 on the hours and EUR 4.50 on the book
 
-@e2e exclude covered by tests/Unit/Service/BillableInvoiceVatTariffTest.php::testAMixedRateInvoiceIsTaxedPerTariff (phpunit)
-
 #### Scenario: A retired rate is refused
+<!-- @e2e exclude covered by tests/Unit/Service/BillableInvoiceVatTariffTest.php::testARetiredTariffIsRefused (phpunit) — a tariff whose effective period has ended is refused on a 2026 invoice, with a message naming the tariff and the date -->
 
 - GIVEN a line with a tariff whose effective period ended on 2018-12-31
 - WHEN an invoice dated 2026-10-05 is generated with it
 - THEN generation is refused with a message naming the tariff and the date
-
-@e2e exclude covered by tests/Unit/Service/BillableInvoiceVatTariffTest.php::testARetiredTariffIsRefused (phpunit)
 
 ### Requirement: A VAT return is filed through its XBRL instance (REQ-TDF-001)
 
