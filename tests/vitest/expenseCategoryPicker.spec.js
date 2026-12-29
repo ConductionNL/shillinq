@@ -5,7 +5,7 @@
  * The receipt's category picker offers only the active categories of the
  * receipt's administration (expenses-category-mapping REQ-ECM-002).
  *
- * @spec openspec/changes/expenses-category-mapping/tasks.md#task-2.1
+ * @spec openspec/changes/archive/2026-11-20-expenses-category-mapping/tasks.md#task-2.1
  */
 
 import { beforeEach, describe, expect, it, vi } from 'vitest'

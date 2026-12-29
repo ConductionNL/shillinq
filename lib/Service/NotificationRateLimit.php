@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-9
+ * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-9
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -29,7 +29,7 @@ namespace OCA\Shillinq\Service;
 /**
  * A booking and organizer with their send limits.
  *
- * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-9
+ * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-9
  */
 final class NotificationRateLimit {
 	/**
@@ -55,7 +55,7 @@ final class NotificationRateLimit {
 	 *
 	 * @return array<string,mixed>
 	 *
-	 * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-9
+	 * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-9
 	 */
 	public function bookingQuery(string $since): array {
 		return [
@@ -74,7 +74,7 @@ final class NotificationRateLimit {
 	 *
 	 * @return array<string,mixed>
 	 *
-	 * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-9
+	 * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-9
 	 */
 	public function organizerQuery(string $since): array {
 		return [

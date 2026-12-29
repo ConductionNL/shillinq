@@ -41,7 +41,7 @@ totals,totalInterestExpense,4350.00
 narrative,qualitativeNarrative,"The entity leases assets …"
 ```
 
-## PDF / XBRL — Phase 2
+## PDF / XBRL: Phase 2
 
 - **PDF export** uses the docudesk PDF pipeline once it's merged.
 - **XBRL / ESEF skeleton** lands with the `bookkeeping-sbr-xbrl-reporting` change; the disclosure payload is the input.
@@ -50,14 +50,14 @@ Until both ship, the CSV export covers the auditor's working paper need; the on-
 
 ## Audit pack
 
-`LeaseAuditPackGenerator::generate(leaseId, administrationId, operatorId)` builds the audit-pack **index** for a single lease — the artefacts an auditor needs to walk the contract end-to-end:
+`LeaseAuditPackGenerator::generate(leaseId, administrationId, operatorId)` builds the audit-pack **index** for a single lease. The artefacts an auditor needs to walk the contract end-to-end:
 
-- `index.md` — pack index and walkthrough.
-- `lease-contract.pdf` — placeholder for the docudesk PDF render (Phase 2).
-- `schedule/<lease>-schedule.csv` — full `LeasePaymentSchedule` rows.
-- `disclosure/disclosure.csv` — the disclosure CSV scoped to the lease's classes.
-- `ibr-evidence/` — every docudesk FK from `ibrEvidenceDocuments`.
-- `reassessments/` — every `LeaseReassessmentEvent` with before/after snapshots.
+- `index.md`: pack index and walkthrough.
+- `lease-contract.pdf`: placeholder for the docudesk PDF render (Phase 2).
+- `schedule/<lease>-schedule.csv`: full `LeasePaymentSchedule` rows.
+- `disclosure/disclosure.csv`: the disclosure CSV scoped to the lease's classes.
+- `ibr-evidence/`: every docudesk FK from `ibrEvidenceDocuments`.
+- `reassessments/`: every `LeaseReassessmentEvent` with before/after snapshots.
 
 The deterministic download path is `/shillinq/audit-packs/YYYY-MM-DD/<lease>.zip`. Re-export on the same day overwrites the same path; a next-day export lands at a new path. Status starts as `pending-pdf-pipeline` and flips to `ready` once the docudesk renderer fills the placeholder.
 

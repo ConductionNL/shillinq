@@ -55,7 +55,7 @@ interface FifoValuationServiceInterface {
 	 *
 	 * @return array<string,mixed> Result envelope.
 	 *
-	 * @spec openspec/changes/inventory-valuation-fifo-avg/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-14-inventory-valuation-fifo-avg/tasks.md#task-7
 	 */
 	public function processStockMove(array $move): array;
 }//end interface

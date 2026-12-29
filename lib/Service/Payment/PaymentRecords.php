@@ -269,7 +269,7 @@ class PaymentRecords {
 	 * @return array<string, mixed>|null
 	 *
 	 * @spec openspec/specs/portal-payment-initiation/spec.md (REQ-SPPI-003)
-	 * @spec openspec/changes/billing-inherited-defects/specs/portal-payment-initiation/spec.md (REQ-SPPI-011)
+	 * @spec openspec/specs/portal-payment-initiation/spec.md (REQ-SPPI-011)
 	 */
 	public function findOwnedPayableInvoice(PaymentTargetLookup $lookup, string $customerMasterId): ?array {
 		$invoice = $this->invoiceById(lookup: $lookup) ?? $this->invoiceBySlug(lookup: $lookup, customerMasterId: $customerMasterId);
@@ -399,7 +399,7 @@ class PaymentRecords {
 	 * @return array<string, mixed> The (possibly newly persisted) PaymentRequest row.
 	 *
 	 * @spec openspec/specs/portal-payment-initiation/spec.md (REQ-SPPI-002, REQ-SPPI-004)
-	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-010)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-010)
 	 */
 	public function mintOrReusePaymentRequest(object $objectService, array $invoice, string $gateway): array {
 		$pending = $this->pendingPaymentRequest(objectService: $objectService, invoiceKey: (string)($invoice['id'] ?? ''));

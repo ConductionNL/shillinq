@@ -30,7 +30,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookings-pipelinq-customer-bridge-03-contact-read/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-03-contact-read/tasks.md
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ namespace OCA\Shillinq\Kernel\Model;
 /**
  * Immutable Contact value carried over the customer-bridge.
  *
- * @spec openspec/changes/bookings-pipelinq-customer-bridge-03-contact-read/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-03-contact-read/tasks.md
  *
  * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Pre-existing debt (issue
  *     #506): changing this constructor signature would ripple to callers;
@@ -82,7 +82,7 @@ final class PipelinqContact {
 	 *
 	 * @return self
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-03-contact-read/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-03-contact-read/tasks.md
 	 */
 	public static function fromApiPayload(string $externalId, array $payload): self {
 		return new self(
@@ -104,7 +104,7 @@ final class PipelinqContact {
 	 *
 	 * @return self
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-03-contact-read/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-03-contact-read/tasks.md
 	 */
 	public static function notFound(string $externalId): self {
 		return new self(externalId: $externalId, found: false);
@@ -115,7 +115,7 @@ final class PipelinqContact {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-03-contact-read/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-03-contact-read/tasks.md
 	 */
 	public function isFound(): bool {
 		return $this->found;
@@ -126,7 +126,7 @@ final class PipelinqContact {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-03-contact-read/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-03-contact-read/tasks.md
 	 */
 	public function toArray(): array {
 		return [
@@ -148,7 +148,7 @@ final class PipelinqContact {
 	 *
 	 * @return self
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-03-contact-read/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-03-contact-read/tasks.md
 	 */
 	public static function fromArray(array $data): self {
 		return new self(

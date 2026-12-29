@@ -63,11 +63,11 @@ interface DunningRunServiceInterface {
 	 *
 	 * @return array<string,mixed> The executed DunningRun record.
 	 *
-	 * @spec openspec/changes/bookkeeping-credit-control-dunning/tasks.md#task-16
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-credit-control-dunning/tasks.md#task-16
 	 * @spec openspec/changes/archive/2026-11-24-receivables-automatic-dunning/tasks.md#task-2.3
-	 * @spec openspec/changes/voluntary-contribution-reminder/specs/school-contributions/spec.md (REQ-SCON-012)
-	 * @spec openspec/changes/voluntary-contribution-reminder/specs/school-contributions/spec.md (REQ-SCON-014)
-	 * @spec openspec/changes/arinvoice-field-backfill-and-bt10/specs/bookkeeping-credit-control-dunning/spec.md (REQ-CCD-017)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-012)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-014)
+	 * @spec openspec/specs/bookkeeping-credit-control-dunning/spec.md (REQ-CCD-017)
 	 */
 	public function executeStage(string $administrationId, array $params): array;
 
@@ -88,7 +88,7 @@ interface DunningRunServiceInterface {
 	 *
 	 * @return array<string,mixed> The created pause record.
 	 *
-	 * @spec openspec/changes/bookkeeping-credit-control-dunning/tasks.md#task-17
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-credit-control-dunning/tasks.md#task-17
 	 * @spec openspec/changes/archive/2026-09-29-receivables-payment-plans/tasks.md#task-2.1
 	 */
 	public function pause(string $administrationId, string $invoiceId, array $dispute): array;
@@ -108,7 +108,7 @@ interface DunningRunServiceInterface {
 	 *
 	 * @return array<string,mixed> The updated pause record.
 	 *
-	 * @spec openspec/changes/bookkeeping-credit-control-dunning/tasks.md#task-17
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-credit-control-dunning/tasks.md#task-17
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $administrationId is not
 	 *     read in this method body. Flagged during issue #506 as worth
@@ -169,7 +169,7 @@ interface DunningRunServiceInterface {
 	 *
 	 * @return DunningChannelSendResult The dispatch outcome.
 	 *
-	 * @spec openspec/changes/bookkeeping-credit-control-dunning/tasks.md#task-20
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-credit-control-dunning/tasks.md#task-20
 	 */
 	public function transferToIncasso(
 		string $administrationId,
@@ -203,9 +203,9 @@ interface DunningRunServiceInterface {
 	 *
 	 * @return array<string,mixed> The created write-off record.
 	 *
-	 * @spec openspec/changes/bookkeeping-credit-control-dunning/tasks.md#task-22
-	 * @spec openspec/changes/bookkeeping-credit-control-dunning/tasks.md#task-26
-	 * @spec openspec/changes/bookkeeping-credit-control-dunning/tasks.md#task-27
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-credit-control-dunning/tasks.md#task-22
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-credit-control-dunning/tasks.md#task-26
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-credit-control-dunning/tasks.md#task-27
 	 */
 	public function writeOff(string $administrationId, array $params): array;
 }//end interface

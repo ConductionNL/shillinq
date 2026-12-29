@@ -47,7 +47,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookings-pipelinq-customer-bridge-10-integration-e2e-tests/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-10-integration-e2e-tests/tasks.md
  */
 
 declare(strict_types=1);
@@ -76,7 +76,7 @@ use Psr\Log\AbstractLogger;
 /**
  * End-to-end integration tests over the customer-bridge chain.
  *
- * @spec openspec/changes/bookings-pipelinq-customer-bridge-10-integration-e2e-tests/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-10-integration-e2e-tests/tasks.md
  */
 final class CustomerBridgeIntegrationTest extends TestCase {
 

@@ -40,8 +40,8 @@
  *
  * Written 24 Nov 2026, runs in the nightly; not run in the build sandbox (no live instance).
  *
- * @spec openspec/changes/sales-einvoice-exchange/specs/bookkeeping-einvoicing-ubl-peppol/spec.md
- * @spec openspec/changes/sales-einvoice-exchange/tasks.md
+ * @spec openspec/specs/bookkeeping-einvoicing-ubl-peppol/spec.md
+ * @spec openspec/changes/archive/2026-11-24-sales-einvoice-exchange/tasks.md
  *
  * @e2e bookkeeping-einvoicing-ubl-peppol::a-bookkeeper-sends-an-e-invoice-to-a-municipality
  * @e2e bookkeeping-einvoicing-ubl-peppol::the-e-invoice-file-can-be-opened-afterwards

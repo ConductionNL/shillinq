@@ -34,7 +34,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-soft-close-flux/tasks.md#task-20
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-soft-close-flux/tasks.md#task-20
  */
 
 declare(strict_types=1);
@@ -67,7 +67,7 @@ use Psr\Log\LoggerInterface;
  * arithmetic the executor evaluates directly — those are pure declarative
  * rules deserving an integer-cent computation, not policy logic.
  *
- * @spec openspec/changes/bookkeeping-soft-close-flux/tasks.md#task-20
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-soft-close-flux/tasks.md#task-20
  *
  * @SuppressWarnings(PHPMD.CyclomaticComplexity)
  * @SuppressWarnings(PHPMD.ElseExpression)
@@ -154,7 +154,7 @@ class SoftCloseExecutor implements SoftCloseExecutorInterface {
 	 *   skippedSteps: array<int,array{step:string,reason:string}>
 	 * } The structured run report.
 	 *
-	 * @spec openspec/changes/bookkeeping-soft-close-flux/tasks.md#task-20
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-soft-close-flux/tasks.md#task-20
 	 */
 	public function execute(string $administrationId, string $periodId, DateTimeImmutable $asOf): array {
 		$run = new SoftCloseRun(administrationId: $administrationId, periodId: $periodId, asOf: $asOf);
@@ -395,7 +395,7 @@ class SoftCloseExecutor implements SoftCloseExecutorInterface {
 	 *
 	 * @return int The accrual amount in integer cents (>= 0).
 	 *
-	 * @spec openspec/changes/bookkeeping-soft-close-flux/tasks.md#task-20
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-soft-close-flux/tasks.md#task-20
 	 */
 	public function computeAccrualCents(array $rule, array $context): int {
 		$method = (string)($rule['calculationMethod'] ?? '');
@@ -421,7 +421,7 @@ class SoftCloseExecutor implements SoftCloseExecutorInterface {
 	 *
 	 * @return int Cents (>= 0).
 	 *
-	 * @spec openspec/changes/bookkeeping-soft-close-flux/tasks.md#task-20
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-soft-close-flux/tasks.md#task-20
 	 */
 	private function revenueAccrualCents(array $parameters, array $context): int {
 		$rate = (float)($parameters['rate'] ?? 0.0);
@@ -441,7 +441,7 @@ class SoftCloseExecutor implements SoftCloseExecutorInterface {
 	 *
 	 * @return int Cents (>= 0).
 	 *
-	 * @spec openspec/changes/bookkeeping-soft-close-flux/tasks.md#task-20
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-soft-close-flux/tasks.md#task-20
 	 */
 	private function contractAccrualCents(array $parameters, array $context): int {
 		// PrincipalCents × annualRate × dayCount / dayCountConvention.
@@ -464,7 +464,7 @@ class SoftCloseExecutor implements SoftCloseExecutorInterface {
 	 *
 	 * @return int Cents (>= 0).
 	 *
-	 * @spec openspec/changes/bookkeeping-soft-close-flux/tasks.md#task-20
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-soft-close-flux/tasks.md#task-20
 	 */
 	private function periodAccrualCents(array $parameters, array $context): int {
 		$monthly = (int)($parameters['monthlyAmountCents'] ?? 0);

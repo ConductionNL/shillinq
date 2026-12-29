@@ -1,9 +1,9 @@
 ---
-title: Trial balance — design
+title: Trial balance. Design
 description: How the Tier-2 trial balance is computed from the general ledger, the declarative aggregation shape, the PHP fallback, and the data flow.
 ---
 
-# Trial balance — architecture
+# Trial balance: architecture
 
 The Tier-2 trial balance (`bookkeeping-trial-balance`, REQ-TB-001..REQ-TB-021)
 produces a per-account, per-period view of opening balance, debit/credit
@@ -13,7 +13,7 @@ movements, and closing balance, computed live from the general ledger.
 
 The capability adds one read-only schema, `TrialBalanceLine`, as an
 ADR-037 register fragment at
-`lib/Settings/register.d/bookkeeping-trial-balance.json` — the monolith
+`lib/Settings/register.d/bookkeeping-trial-balance.json`. The monolith
 `shillinq_register.json` is never edited. The fragment is deep-merged at load by
 `SettingsService::deepMergeConfig()`, which unions `components.schemas` by key
 and concatenates `components.objects[]`, so concurrent change fragments never
@@ -22,7 +22,7 @@ collide.
 `TrialBalanceLine` carries: `periodId`, `accountNumber`, `accountName`,
 `accountType`, `openingBalance`, `debitMovement`, `creditMovement`,
 `closingBalance`, `currency`, `parentAccountNumber`, `administrationId`. It is
-marked `readonly: true` (and `x-openregister.readonly: true`) — operators never
+marked `readonly: true` (and `x-openregister.readonly: true`). Operators never
 author rows; the rows are materialised on demand.
 
 The monolith already ships a complementary **snapshot** `TrialBalance` schema
@@ -88,5 +88,5 @@ returns HTTP 200 with `{ data: [...], total, totals, isBalanced }`, HTTP 400 on 
 missing or malformed identifier (REQ-TB-015), and HTTP 500 (no stack trace) on a
 GL fetch failure. The endpoint is `#[NoAdminRequired]`; administration scoping
 plus OpenRegister multitenancy prevent cross-administration leakage
-(REQ-TB-016/017). There is no write route — trial balance is read-only
+(REQ-TB-016/017). There is no write route. Trial balance is read-only
 (REQ-TB-007).

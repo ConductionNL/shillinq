@@ -13,7 +13,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
+ * @spec openspec/specs/security-endpoint-guards/spec.md#req-001
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -50,7 +50,7 @@ use OCA\Shillinq\Tests\Support\LegacyObjectArgs;
  * @covers \OCA\Shillinq\Controller\CBSSubmissionController
  * @uses   \OCA\Shillinq\Util\ObjectIdentifier
  *
- * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
+ * @spec openspec/specs/security-endpoint-guards/spec.md#req-001
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */

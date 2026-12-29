@@ -1,7 +1,7 @@
 ---
 sidebar_position: 20
 title: Configuring SMS Reminder Channels
-description: Operator guide for configuring SMS reminder channels for bookings — provider selection (MessageBird, Twilio), credentials, message templates, send timing, sender ID, testing and troubleshooting.
+description: Operator guide for configuring SMS reminder channels for bookings. Provider selection (MessageBird, Twilio), credentials, message templates, send timing, sender ID, testing and troubleshooting.
 ---
 
 # Configuring SMS Reminder Channels
@@ -11,7 +11,7 @@ Each channel selects an SMS provider, carries a short message template with
 booking variables, and schedules a reminder a configurable number of
 minutes before the booking starts. Channels are declarative: dispatch and
 retries are handled by OpenRegister's notification engine and the
-[openconnector](./Integrations) SMS connector — there is no separate SMS
+[openconnector](./Integrations) SMS connector. There is no separate SMS
 service to operate.
 
 ## Outcomes
@@ -87,7 +87,7 @@ on by default: a recipient who has opted out of SMS reminders (the contact's
 sent. Only disable this for a strictly transactional channel where opt-out
 does not apply, and document why. Skipped sends are recorded in the
 notification history with a PII-free reason (e.g. *recipient opted out of SMS
-reminders*); the number itself is never logged in full — logs show a masked
+reminders*); the number itself is never logged in full. Logs show a masked
 form such as `+31******78`.
 
 The gating, phone-number validation/normalisation (E.164/NL), template
@@ -111,7 +111,7 @@ the detail page, and confirm the connector independently in openconnector.
 |-------|---------|
 | **active** | Reminders are dispatched from this channel. |
 | **inactive** | Dispatch paused (e.g. maintenance). Re-activate to resume. |
-| **archived** | Retired. Removed from the active list; history kept for audit. Cannot be reactivated — create a new channel instead. |
+| **archived** | Retired. Removed from the active list; history kept for audit. Cannot be reactivated. Create a new channel instead. |
 
 Editing an active channel applies to **future** sends only. Disabling a
 channel stops new sends; previously sent messages are unaffected. Archiving
@@ -121,21 +121,21 @@ preserves history.
 
 For integrators wiring booking events to channels:
 
-- **Input** — a channel id plus a booking variables map (the keys listed
+- **Input**: a channel id plus a booking variables map (the keys listed
   under *Message variables*).
-- **Output** — a dispatch status: `success`, `pending` (queued/retrying) or
+- **Output**: a dispatch status: `success`, `pending` (queued/retrying) or
   `failed`.
-- **Errors** — invalid/unknown channel, missing required variables, or a
+- **Errors**: invalid/unknown channel, missing required variables, or a
   provider error are logged (phone numbers masked) and surface in the
   notification history; the channel stays active for future sends.
 
 ## Provider quirks
 
-- **MessageBird** — alphanumeric sender IDs are capped at 11 characters.
+- **MessageBird**: alphanumeric sender IDs are capped at 11 characters.
   Delivery reports (DLR) are a roadmap (T3) item.
-- **Twilio** — alphanumeric sender IDs are capped at 11 characters; cost
+- **Twilio**: alphanumeric sender IDs are capped at 11 characters; cost
   varies by region. Per-message cost can be logged when `Log SMS cost` is on.
-- **Character limits** — keep templates at or under 160 characters. Longer
+- **Character limits**: keep templates at or under 160 characters. Longer
   messages would split into multiple SMS (extra cost); the editor warns you
   via the preview length.
 
@@ -149,11 +149,11 @@ channels.
 
 ## Troubleshooting
 
-- **Reminders not sent** — confirm the channel is `active` and the connector
+- **Reminders not sent**: confirm the channel is `active` and the connector
   credentials are valid in openconnector.
-- **Message looks truncated** — a variable exceeded its limit (location > 30,
+- **Message looks truncated**: a variable exceeded its limit (location > 30,
   organization > 20 chars) or the template is over 160 characters. Check the
   preview length on the detail page.
-- **Wrong recipient / no number** — when a booking has no contact number the
+- **Wrong recipient / no number**: when a booking has no contact number the
   `fallbackPhoneNumber` is used; if both are missing the send fails and is
   logged.

@@ -106,7 +106,7 @@ export function extractSendErrorMessage(error, t) {
  * @param {object|null|undefined} object The resolved ARInvoice record.
  * @return {boolean}
  *
- * @spec openspec/changes/sales-invoice-sending/tasks.md#task-2.3
+ * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md#task-2.3
  */
 export function canSendInvoice(object) {
 	return ['issued', 'overdue'].includes(object?.lifecycleState)
@@ -118,7 +118,7 @@ export function canSendInvoice(object) {
  * @param {object|null|undefined} object The resolved ARInvoice record.
  * @return {string}
  *
- * @spec openspec/changes/sales-invoice-sending/tasks.md#task-2.3
+ * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md#task-2.3
  */
 export function invoiceIdOf(object) {
 	return String(object?.id || object?.uuid || object?.['@self']?.id || '')
@@ -130,7 +130,7 @@ export function invoiceIdOf(object) {
  * @param {string} id The ARInvoice id.
  * @return {string}
  *
- * @spec openspec/changes/sales-invoice-sending/tasks.md#task-2.3
+ * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md#task-2.3
  */
 export function sendInvoiceEndpoint(id) {
 	return `/apps/shillinq/api/ar-invoices/${encodeURIComponent(id)}/send`
@@ -163,7 +163,7 @@ const SENDING_LINES = {
  * @param {(app: string, text: string, vars?: object) => string} t The translate function.
  * @return {string} The line, or '' when the invoice was never sent.
  *
- * @spec openspec/changes/sales-invoice-sending/tasks.md#task-2.3
+ * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md#task-2.3
  */
 export function sendingLine(sending, t) {
 	if (!sending || typeof sending !== 'object') {
@@ -194,7 +194,7 @@ export function sendingLine(sending, t) {
  * @param {object} result The response body `{status, sending, error}`.
  * @return {{sending: object|null, offerEmail: boolean, error: string}}
  *
- * @spec openspec/changes/sales-invoice-sending/tasks.md#task-2.3
+ * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md#task-2.3
  */
 export function mapInvoiceSendResult(result) {
 	const status = result?.status || ''

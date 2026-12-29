@@ -41,7 +41,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * Exercises the WidgetAccessKey lifecycle against an in-memory ObjectService.
  *
- * @spec openspec/changes/bookings-self-service-widget/tasks.md#task-13
+ * @spec openspec/changes/archive/2026-06-14-bookings-self-service-widget/tasks.md#task-13
  */
 #[CoversClass(WidgetAuthService::class)]
 #[UsesClass(RegisterLocation::class)]
@@ -163,7 +163,7 @@ final class WidgetAuthServiceKeysTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookings-confirm-flow/tasks.md#task-10
+	 * @spec openspec/changes/archive/2026-06-14-bookings-confirm-flow/tasks.md#task-10
 	 */
 	public function testTheActiveKeyOwnerIsThePublisher(): void {
 		$this->store(

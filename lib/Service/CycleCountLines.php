@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/inventory-cycle-count/tasks.md#task-10
+ * @spec openspec/changes/archive/2026-06-14-inventory-cycle-count/tasks.md#task-10
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -31,7 +31,7 @@ use OCA\Shillinq\Support\Cents;
 /**
  * Stateless snapshot-line and cent helpers for CycleCountService.
  *
- * @spec openspec/changes/inventory-cycle-count/tasks.md#task-10
+ * @spec openspec/changes/archive/2026-06-14-inventory-cycle-count/tasks.md#task-10
  */
 final class CycleCountLines {
 	/**
@@ -57,7 +57,7 @@ final class CycleCountLines {
 	 *
 	 * @return list<array<string,mixed>>
 	 *
-	 * @spec openspec/changes/inventory-cycle-count/tasks.md#task-10
+	 * @spec openspec/changes/archive/2026-06-14-inventory-cycle-count/tasks.md#task-10
 	 */
 	public function countable(array $stockRows): array {
 		$countable = [];
@@ -79,7 +79,7 @@ final class CycleCountLines {
 	 *
 	 * @return array<string,mixed>
 	 *
-	 * @spec openspec/changes/inventory-cycle-count/tasks.md#task-10
+	 * @spec openspec/changes/archive/2026-06-14-inventory-cycle-count/tasks.md#task-10
 	 */
 	public function forStock(array $stock, CycleCountScope $scope): array {
 		$unitCost = $this->numericOrZero(value: $stock['unitCost'] ?? null);
@@ -103,7 +103,7 @@ final class CycleCountLines {
 	 *
 	 * @return int
 	 *
-	 * @spec openspec/changes/inventory-cycle-count/tasks.md#task-10
+	 * @spec openspec/changes/archive/2026-06-14-inventory-cycle-count/tasks.md#task-10
 	 */
 	public function cents(mixed $value): int {
 		if (is_int($value) === true) {
@@ -120,7 +120,7 @@ final class CycleCountLines {
 	 *
 	 * @return float
 	 *
-	 * @spec openspec/changes/inventory-cycle-count/tasks.md#task-10
+	 * @spec openspec/changes/archive/2026-06-14-inventory-cycle-count/tasks.md#task-10
 	 */
 	public function fromCents(int $cents): float {
 		return ((float)$cents / 100.0);
@@ -133,7 +133,7 @@ final class CycleCountLines {
 	 *
 	 * @return float|null
 	 *
-	 * @spec openspec/changes/inventory-cycle-count/tasks.md#task-10
+	 * @spec openspec/changes/archive/2026-06-14-inventory-cycle-count/tasks.md#task-10
 	 */
 	public function numericOrNull(mixed $value): ?float {
 		// Ints, floats and numeric strings are exactly what is_numeric() accepts.
@@ -151,7 +151,7 @@ final class CycleCountLines {
 	 *
 	 * @return float
 	 *
-	 * @spec openspec/changes/inventory-cycle-count/tasks.md#task-10
+	 * @spec openspec/changes/archive/2026-06-14-inventory-cycle-count/tasks.md#task-10
 	 */
 	public function numericOrZero(mixed $value): float {
 		$coerced = $this->numericOrNull(value: $value);

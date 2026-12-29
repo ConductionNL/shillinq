@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-programmabegroting/tasks.md#task-28
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-programmabegroting/tasks.md#task-28
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -34,7 +34,7 @@ use OCA\Shillinq\Support\Cents;
 /**
  * Pure calculator producing iv3, EMU-saldo and JSON export shapes.
  *
- * @spec openspec/changes/bookkeeping-programmabegroting/tasks.md#task-28
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-programmabegroting/tasks.md#task-28
  */
 class ProgrammabegrotingExporter {
 	/**
@@ -49,7 +49,7 @@ class ProgrammabegrotingExporter {
 	 *
 	 * @return array<int,array{taskFieldCode:string,revenue:float,expenses:float}> Sorted iv3 rows.
 	 *
-	 * @spec openspec/changes/bookkeeping-programmabegroting/tasks.md#task-28
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-programmabegroting/tasks.md#task-28
 	 */
 	public function iv3Rows(array $taskFields): array {
 		$byCode = [];
@@ -95,7 +95,7 @@ class ProgrammabegrotingExporter {
 	 *
 	 * @return float The EMU-saldo in euro (positive = overschot).
 	 *
-	 * @spec openspec/changes/bookkeeping-programmabegroting/tasks.md#task-29
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-programmabegroting/tasks.md#task-29
 	 */
 	public function emuSaldo(array $taskFields, array $investeringen = [], float $reserveMovements = 0.0): float {
 		$revenueCents = 0;
@@ -134,7 +134,7 @@ class ProgrammabegrotingExporter {
 	 *
 	 * @return array<string,mixed> The JSON-serialisable export shape.
 	 *
-	 * @spec openspec/changes/bookkeeping-programmabegroting/tasks.md#task-30
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-programmabegroting/tasks.md#task-30
 	 */
 	public function jsonExport(array $budget, array $programmas, array $taskFields, array $paragrafen): array {
 		return [

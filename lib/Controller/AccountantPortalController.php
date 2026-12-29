@@ -120,7 +120,7 @@ class AccountantPortalController extends Controller {
 	 * @return JSONResponse 200 with the dashboard; 401 when no user is authenticated.
 	 *
 	 * @spec openspec/specs/accountant-portal/spec.md
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-001
 	 * @e2e exclude API-only endpoint, no UI surface (security-endpoint-guards)
 	 */
 	#[NoAdminRequired]

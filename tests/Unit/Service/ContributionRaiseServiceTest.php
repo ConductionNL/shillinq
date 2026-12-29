@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-001)
+ * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-001)
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -227,7 +227,7 @@ final class ContributionRaiseServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-001)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-001)
 	 */
 	public function testRaisesOneInvoiceAndOneRequestPerRecipient(): void {
 		$result = $this->service($this->customers())->raise(
@@ -323,7 +323,7 @@ final class ContributionRaiseServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-003)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-003)
 	 */
 	public function testSkipsARecipientWhoseChildIsAlreadyBilled(): void {
 		$standing = static fn (string $id, string $child, string $state): array => [
@@ -365,7 +365,7 @@ final class ContributionRaiseServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-003)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-003)
 	 */
 	public function testARepeatedCallBillsNobodyTwice(): void {
 		$service = $this->service($this->customers());
@@ -388,7 +388,7 @@ final class ContributionRaiseServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-003)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-003)
 	 */
 	public function testAHouseholdIsBilledOnceWithoutAChild(): void {
 		$result = $this->service($this->customers())->raise(
@@ -414,7 +414,7 @@ final class ContributionRaiseServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-001)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-001)
 	 */
 	public function testOneFailingRecipientDoesNotStopTheOthers(): void {
 		$result = $this->service($this->customers())->raise(
@@ -439,7 +439,7 @@ final class ContributionRaiseServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-001)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-001)
 	 */
 	public function testRefusesAMalformedCall(): void {
 		$service = $this->service($this->customers());
@@ -460,7 +460,7 @@ final class ContributionRaiseServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-002)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-002)
 	 */
 	public function testRefusesACallerWithoutTheAction(): void {
 		$service = $this->service($this->customers(), false);
