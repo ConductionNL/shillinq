@@ -382,6 +382,141 @@ class ComplianceValidatorTest extends TestCase {
 	}//end testAllRulesPassReturnsTrue()
 
 	/**
+	 * OpenRegister's findAll() answers entities, not arrays: rules that arrive as
+	 * entities are read by their payload, and a passing set still permits activation.
+	 *
+	 * @return void
+	 */
+	public function testRulesAnsweredAsEntitiesAreEvaluated(): void {
+		$rules = [
+			$this->asEntity(payload: [
+				'ruleNumber' => 'rule-iban-format',
+				'ruleType' => 'iban-format',
+				'severity' => 'blocking',
+				'isActive' => true,
+				'evaluationCriteria' => ['pattern' => '^NL[0-9]{2}[A-Z]{4}[0-9]{10}$'],
+			]),
+		];
+
+		$this->validator = $this->buildValidator(
+			store: $this->buildObjectServiceMock(bankingRuleRules: $rules));
+
+		$this->assertTrue(condition: $this->validator->isCompliant(account: $this->buildAccount()));
+
+	}//end testRulesAnsweredAsEntitiesAreEvaluated()
+
+	/**
+	 * A blocking rule that arrives as an entity still blocks activation when it fails.
+	 *
+	 * @return void
+	 */
+	public function testAFailingRuleAnsweredAsAnEntityStillBlocks(): void {
+		$rules = [
+			$this->asEntity(payload: [
+				'ruleNumber' => 'rule-iban-format',
+				'ruleType' => 'iban-format',
+				'severity' => 'blocking',
+				'isActive' => true,
+				'evaluationCriteria' => ['pattern' => '^DE[0-9]{20}$'],
+			]),
+		];
+
+		$this->validator = $this->buildValidator(
+			store: $this->buildObjectServiceMock(bankingRuleRules: $rules));
+
+		$this->assertFalse(condition: $this->validator->isCompliant(account: $this->buildAccount()));
+
+	}//end testAFailingRuleAnsweredAsAnEntityStillBlocks()
+
+	/**
+	 * The compliance report lists every active rule with its own pass or fail, whether the
+	 * rules arrive as entities or arrays, and a missing severity reads as blocking.
+	 *
+	 * @return void
+	 */
+	public function testCriteriaResultsNameEveryActiveRuleWithItsOutcome(): void {
+		$rules = [
+			$this->asEntity(payload: [
+				'ruleNumber' => 'rule-iban-format',
+				'ruleType' => 'iban-format',
+				'severity' => 'advisory',
+				'isActive' => true,
+				'evaluationCriteria' => ['pattern' => '^NL[0-9]{2}[A-Z]{4}[0-9]{10}$'],
+			]),
+			[
+				'ruleNumber' => 'rule-foreign-iban',
+				'ruleType' => 'iban-format',
+				'isActive' => true,
+				'evaluationCriteria' => ['pattern' => '^DE[0-9]{20}$'],
+			],
+		];
+
+		$this->validator = $this->buildValidator(
+			store: $this->buildObjectServiceMock(bankingRuleRules: $rules));
+
+		$results = $this->validator->criteriaResults(account: $this->buildAccount(), evaluatedAt: '2026-12-28T10:00:00+00:00');
+
+		$this->assertSame(
+			expected: [
+				[
+					'ruleNumber' => 'rule-iban-format',
+					'ruleType' => 'iban-format',
+					'severity' => 'advisory',
+					'status' => 'pass',
+					'evaluatedAt' => '2026-12-28T10:00:00+00:00',
+				],
+				[
+					'ruleNumber' => 'rule-foreign-iban',
+					'ruleType' => 'iban-format',
+					'severity' => 'blocking',
+					'status' => 'fail',
+					'evaluatedAt' => '2026-12-28T10:00:00+00:00',
+				],
+			],
+			actual: $results
+		);
+
+	}//end testCriteriaResultsNameEveryActiveRuleWithItsOutcome()
+
+	/**
+	 * An administration without active rules has nothing to report.
+	 *
+	 * @return void
+	 */
+	public function testCriteriaResultsAreEmptyWithoutRules(): void {
+		$this->assertSame(
+			expected: [],
+			actual: $this->validator->criteriaResults(account: $this->buildAccount(), evaluatedAt: '2026-12-28T10:00:00+00:00')
+		);
+
+	}//end testCriteriaResultsAreEmptyWithoutRules()
+
+	/**
+	 * Wrap a payload the way an OpenRegister entity answers it: through jsonSerialize().
+	 *
+	 * @param array<string, mixed> $payload The object's data.
+	 *
+	 * @return \JsonSerializable The entity stand-in.
+	 */
+	private function asEntity(array $payload): \JsonSerializable {
+		return new class($payload) implements \JsonSerializable {
+
+			/**
+			 * @param array<string, mixed> $payload The object's data.
+			 */
+			public function __construct(private readonly array $payload) {
+			}//end __construct()
+
+			/**
+			 * @return array<string, mixed> The payload.
+			 */
+			public function jsonSerialize(): array {
+				return $this->payload;
+			}//end jsonSerialize()
+		};
+	}//end asEntity()
+
+	/**
 	 * IBAN format rule fails with blocking severity → isCompliant returns false.
 	 *
 	 * @return void
