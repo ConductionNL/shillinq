@@ -10,7 +10,7 @@
  *
  * SHILLINQ_GOLDEN_RECORD=1 rewrites the record.
  *
- * @spec openspec/changes/invoice-from-time-and-expense/tasks.md#task-15
+ * @spec openspec/changes/archive/2026-06-14-invoice-from-time-and-expense/tasks.md#task-15
  */
 
 import fs from 'fs'

@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-credit-control-dunning/tasks.md#task-28
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-credit-control-dunning/tasks.md#task-28
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -39,9 +39,9 @@ use OCP\IAppConfig;
  * Its caller is DunningRunService::executeStage(), which falls back to it when
  * neither the caller, the ladder stage nor the voluntary letter named a template.
  *
- * @spec openspec/changes/billing-inherited-defects/specs/bookkeeping-credit-control-dunning/spec.md (REQ-CCD-016)
+ * @spec openspec/specs/bookkeeping-credit-control-dunning/spec.md (REQ-CCD-016)
  *
- * @spec openspec/changes/bookkeeping-credit-control-dunning/tasks.md#task-28
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-credit-control-dunning/tasks.md#task-28
  */
 final class DunningTemplateRegistry {
 	/**
@@ -105,7 +105,7 @@ final class DunningTemplateRegistry {
 	 *
 	 * @return string The templateId.
 	 *
-	 * @spec openspec/changes/bookkeeping-credit-control-dunning/tasks.md#task-28
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-credit-control-dunning/tasks.md#task-28
 	 */
 	public function templateIdForStage(int $stageNr): string {
 		$default = (self::DEFAULT_TEMPLATE_IDS[$stageNr] ?? '');
@@ -126,7 +126,7 @@ final class DunningTemplateRegistry {
 	 *
 	 * @return string The templateId.
 	 *
-	 * @spec openspec/changes/billing-inherited-defects/specs/bookkeeping-credit-control-dunning/spec.md (REQ-CCD-016)
+	 * @spec openspec/specs/bookkeeping-credit-control-dunning/spec.md (REQ-CCD-016)
 	 */
 	public function resolve(array $params): string {
 		$named = (string)($params['templateId'] ?? '');
@@ -144,7 +144,7 @@ final class DunningTemplateRegistry {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/bookkeeping-credit-control-dunning/tasks.md#task-28
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-credit-control-dunning/tasks.md#task-28
 	 */
 	public function toneForStage(int $stageNr): string {
 		return (self::TONE_GRADIENT[$stageNr] ?? 'formeel');
@@ -155,7 +155,7 @@ final class DunningTemplateRegistry {
 	 *
 	 * @return array<int,string>
 	 *
-	 * @spec openspec/changes/bookkeeping-credit-control-dunning/tasks.md#task-28
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-credit-control-dunning/tasks.md#task-28
 	 */
 	public function mergeFields(): array {
 		return self::MERGE_FIELDS;
@@ -167,7 +167,7 @@ final class DunningTemplateRegistry {
 	 *
 	 * @return array<int,array{stageNr:int,templateId:string,tone:string}>
 	 *
-	 * @spec openspec/changes/bookkeeping-credit-control-dunning/tasks.md#task-28
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-credit-control-dunning/tasks.md#task-28
 	 */
 	public function listAll(): array {
 		$rows = [];

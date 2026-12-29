@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-payroll-engine-nl/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-payroll-engine-nl/tasks.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -49,7 +49,7 @@ use OCA\Shillinq\Support\Cents;
  * independently unit-testable against its REQ-PAY acceptance criteria; the count
  * reflects the breadth of the Dutch payroll domain rather than low cohesion.
  *
- * @spec openspec/changes/bookkeeping-payroll-engine-nl/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-payroll-engine-nl/tasks.md
  *
  * @SuppressWarnings(PHPMD.TooManyPublicMethods)
  */
@@ -136,7 +136,7 @@ class PayrollCalculator {
 	 *
 	 * @return int Whole cents.
 	 *
-	 * @spec openspec/changes/bookkeeping-payroll-engine-nl/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-payroll-engine-nl/tasks.md
 	 */
 	public function toCents(mixed $amount): int {
 		return Cents::fromEuros(amount: ($amount ?? 0));
@@ -149,7 +149,7 @@ class PayrollCalculator {
 	 *
 	 * @return float Money amount.
 	 *
-	 * @spec openspec/changes/bookkeeping-payroll-engine-nl/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-payroll-engine-nl/tasks.md
 	 */
 	public function fromCents(int $cents): float {
 		return round(($cents / 100), 2);
@@ -165,7 +165,7 @@ class PayrollCalculator {
 	 *
 	 * @return float Total gross.
 	 *
-	 * @spec openspec/changes/bookkeeping-payroll-engine-nl/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-payroll-engine-nl/tasks.md
 	 */
 	public function totaalBruto(array $componenten): float {
 		$cents = 0;
@@ -191,7 +191,7 @@ class PayrollCalculator {
 	 *
 	 * @return float Tax-free reimbursement amount.
 	 *
-	 * @spec openspec/changes/bookkeeping-payroll-engine-nl/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-payroll-engine-nl/tasks.md
 	 */
 	public function belastingvrijeKilometervergoeding(float $kilometers, float $ratePerKm): float {
 		$rate = min($ratePerKm, self::KILOMETERVERGOEDING_MAX_2026);
@@ -209,7 +209,7 @@ class PayrollCalculator {
 	 *
 	 * @return float Tax-free home-office allowance.
 	 *
-	 * @spec openspec/changes/bookkeeping-payroll-engine-nl/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-payroll-engine-nl/tasks.md
 	 */
 	public function thuiswerkvergoeding(float $thuiswerkdagen): float {
 		if ($thuiswerkdagen <= 0.0) {
@@ -227,7 +227,7 @@ class PayrollCalculator {
 	 *
 	 * @return float Tax-free portion (0 when the ruling does not apply).
 	 *
-	 * @spec openspec/changes/bookkeeping-payroll-engine-nl/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-payroll-engine-nl/tasks.md
 	 */
 	public function expat30PctVrijstelling(float $grossPay, bool $applies): float {
 		if ($applies === false || $grossPay <= 0.0) {
@@ -245,7 +245,7 @@ class PayrollCalculator {
 	 *
 	 * @return float Taxable wage, floored at zero.
 	 *
-	 * @spec openspec/changes/bookkeeping-payroll-engine-nl/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-payroll-engine-nl/tasks.md
 	 */
 	public function fiscaalLoon(float $totalGross, float $belastingvrijTotaal): float {
 		$cents = ($this->toCents(amount: $totalGross) - $this->toCents(amount: $belastingvrijTotaal));
@@ -266,7 +266,7 @@ class PayrollCalculator {
 	 *
 	 * @return float Wage tax for the period.
 	 *
-	 * @spec openspec/changes/bookkeeping-payroll-engine-nl/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-payroll-engine-nl/tasks.md
 	 */
 	public function loonheffingUitTabel(float $fiscalPay, array $tableRules): float {
 		if ($fiscalPay <= 0.0 || $tableRules === []) {
@@ -321,7 +321,7 @@ class PayrollCalculator {
 	 *
 	 * @return float Per-period cap.
 	 *
-	 * @spec openspec/changes/bookkeeping-payroll-engine-nl/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-payroll-engine-nl/tasks.md
 	 */
 	public function periodeMaximum(float $yearAmount, string $periodType): float {
 		$delers = self::PERIODES_PER_JAAR[$periodType] ?? 12;
@@ -342,7 +342,7 @@ class PayrollCalculator {
 	 *
 	 * @return array{premieloon_gemaximeerd:float,awf:float,aof_basis:float,whk:float,wko:float,totaal_werkgever:float}
 	 *
-	 * @spec openspec/changes/bookkeeping-payroll-engine-nl/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-payroll-engine-nl/tasks.md
 	 */
 	public function employerSocialInsurancePremiums(
 		float $contributionPaySV,
@@ -395,7 +395,7 @@ class PayrollCalculator {
 	 *
 	 * @return array{basis:float,rate:float,afgedragen_wg:float}
 	 *
-	 * @spec openspec/changes/bookkeeping-payroll-engine-nl/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-payroll-engine-nl/tasks.md
 	 */
 	public function zvwWerkgever(float $contributionPaySV, string $periodType, string $zvwRate): array {
 		$maxPeriod = $this->periodeMaximum(yearAmount: self::MAX_ZVW_PREMIELOON_JAAR_2026, periodType: $periodType);
@@ -422,7 +422,7 @@ class PayrollCalculator {
 	 *
 	 * @return array{premie_wg_aandeel:float,premie_wn_aandeel:float}
 	 *
-	 * @spec openspec/changes/bookkeeping-payroll-engine-nl/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-payroll-engine-nl/tasks.md
 	 */
 	public function pensioen(float $basis, float $pctWerkgever, float $pctEmployee): array {
 		$base = max(0.0, $basis);
@@ -445,7 +445,7 @@ class PayrollCalculator {
 	 *
 	 * @return float Period accrual.
 	 *
-	 * @spec openspec/changes/bookkeeping-payroll-engine-nl/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-payroll-engine-nl/tasks.md
 	 */
 	public function vakantiegeldOpbouw(float $totalGross, float $pct): float {
 		$effectief = max($pct, self::VAKANTIEGELD_MIN_PCT);
@@ -465,7 +465,7 @@ class PayrollCalculator {
 	 *
 	 * @return float Pro-rated gross.
 	 *
-	 * @spec openspec/changes/bookkeeping-payroll-engine-nl/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-payroll-engine-nl/tasks.md
 	 */
 	public function proRataBruto(float $volledigGross, int $gewerkteDays, int $periodDays): float {
 		if ($periodDays <= 0 || $gewerkteDays >= $periodDays) {
@@ -493,7 +493,7 @@ class PayrollCalculator {
 	 *
 	 * @return float Net paid.
 	 *
-	 * @spec openspec/changes/bookkeeping-payroll-engine-nl/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-payroll-engine-nl/tasks.md
 	 */
 	public function nettoBetaald(
 		float $fiscalPay,
@@ -521,7 +521,7 @@ class PayrollCalculator {
 	 *
 	 * @return array{onderNorm:bool,norm:float,waarschuwing:string|null}
 	 *
-	 * @spec openspec/changes/bookkeeping-payroll-engine-nl/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-payroll-engine-nl/tasks.md
 	 */
 	public function dgaGebruikelijkLoonCheck(bool $isDga, float $annualPayGross, ?string $exception): array {
 		$norm = self::DGA_GEBRUIKELIJK_LOON_NORM_2026;

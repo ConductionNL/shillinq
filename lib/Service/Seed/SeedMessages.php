@@ -25,7 +25,7 @@ namespace OCA\Shillinq\Service\Seed;
 /**
  * What SeedImporter::import() logs and returns for one seed.
  *
- * @spec openspec/changes/inventory-stock-tracking/tasks.md#task-12
+ * @spec openspec/changes/archive/2026-06-14-inventory-stock-tracking/tasks.md#task-12
  */
 final class SeedMessages {
 

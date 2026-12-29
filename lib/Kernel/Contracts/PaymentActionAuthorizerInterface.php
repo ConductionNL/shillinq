@@ -67,7 +67,7 @@ interface PaymentActionAuthorizerInterface {
 	 *
 	 * @return bool True when the caller carries it.
 	 *
-	 * @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-003)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-003)
 	 */
 	public function may(string $action): bool;
 }//end interface

@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-credit-control-dunning/tasks.md#task-19
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-credit-control-dunning/tasks.md#task-19
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -33,7 +33,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Default log-backed fetch adapter.
  *
- * @spec openspec/changes/bookkeeping-credit-control-dunning/tasks.md#task-19
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-credit-control-dunning/tasks.md#task-19
  */
 class LogCreditScoreFetchAdapter implements CreditScoreFetchAdapterInterface {
 	/**
@@ -55,7 +55,7 @@ class LogCreditScoreFetchAdapter implements CreditScoreFetchAdapterInterface {
 	 *
 	 * @return array<string,mixed>|null Always null on the log binding (caller falls back to cache).
 	 *
-	 * @spec openspec/changes/bookkeeping-credit-control-dunning/tasks.md#task-19
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-credit-control-dunning/tasks.md#task-19
 	 */
 	public function fetch(string $administrationId, string $customerId, string $provider): ?array {
 		$this->logger->info(

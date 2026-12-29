@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-vpb-corporate-tax/tasks.md#task-37
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-vpb-corporate-tax/tasks.md#task-37
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -52,7 +52,7 @@ use Psr\Log\LoggerInterface;
  * not yet filed/archived) are eligible. The notification object id is the
  * deadline slug/id so the client can deep-link to the deadline detail page.
  *
- * @spec openspec/changes/bookkeeping-vpb-corporate-tax/tasks.md#task-37
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-vpb-corporate-tax/tasks.md#task-37
  */
 class TaxNotificationService implements TaxNotificationServiceInterface {
 	/**
@@ -78,7 +78,7 @@ class TaxNotificationService implements TaxNotificationServiceInterface {
 	 *
 	 * @return int The number of reminders actually sent (unaddressable or failed ones are not counted).
 	 *
-	 * @spec openspec/changes/bookkeeping-vpb-corporate-tax/tasks.md#task-37
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-vpb-corporate-tax/tasks.md#task-37
 	 */
 	public function dispatchDueReminders(?DateTimeInterface $now = null): int {
 		$today = ($now ?? new DateTimeImmutable('today'));
@@ -107,7 +107,7 @@ class TaxNotificationService implements TaxNotificationServiceInterface {
 	 *
 	 * @return int|null The matching window in days, or null when no window matches.
 	 *
-	 * @spec openspec/changes/bookkeeping-vpb-corporate-tax/tasks.md#task-37
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-vpb-corporate-tax/tasks.md#task-37
 	 */
 	public function reminderWindow(array $deadline, DateTimeInterface $today): ?int {
 		$deadlineDate = (string)($deadline['deadlineDate'] ?? '');

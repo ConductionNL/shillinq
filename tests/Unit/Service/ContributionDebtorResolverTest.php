@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-005)
+ * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-005)
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -295,7 +295,7 @@ final class ContributionDebtorResolverTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-005)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-005)
 	 */
 	public function testCreatesACustomerAndLinksThePortalAccount(): void {
 		$store = null;
@@ -331,7 +331,7 @@ final class ContributionDebtorResolverTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-005)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-005)
 	 */
 	public function testFindsTheCustomerByEmailBeforeCreatingOne(): void {
 		$store = null;
@@ -356,7 +356,7 @@ final class ContributionDebtorResolverTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-005)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-005)
 	 */
 	public function testTheClaimedCustomerWinsAndIsNotClaimedAgain(): void {
 		$resolver = $this->resolver(

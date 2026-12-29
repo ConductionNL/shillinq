@@ -36,7 +36,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/order-revenue-recognition/tasks.md#5-verification
+ * @spec openspec/changes/archive/2026-07-22-order-revenue-recognition/tasks.md#5-verification
  */
 
 declare(strict_types=1);

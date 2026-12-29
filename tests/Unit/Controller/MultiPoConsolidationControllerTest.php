@@ -553,7 +553,7 @@ final class MultiPoConsolidationControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-001
 	 */
 	public function testCandidatesCrossTenantReturns404(): void {
 		$this->administrationContext = $this->createMock(AdministrationContextService::class);
@@ -667,7 +667,7 @@ final class MultiPoConsolidationControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-001
 	 */
 	public function testDisambiguateCrossTenantReturns404(): void {
 		$this->administrationContext = $this->createMock(AdministrationContextService::class);
