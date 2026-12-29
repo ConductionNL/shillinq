@@ -240,6 +240,7 @@ crossref` (gate 30). This gate is additive and app-local; it complements gate
 30's narrower removals-only invariant rather than replacing it.
 
 #### Scenario: The change ships with zero manifest content edits
+@e2e exclude a statement about the diff of the change that introduced this spec (no manifest content edited), not about running behaviour; there is no screen or request to test
 
 - **WHEN** this change's diff is inspected
 - **THEN** `src/manifest.json`, `src/manifest.d/*.json`, and

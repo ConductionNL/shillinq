@@ -66,6 +66,8 @@ Schema.org annotation: `schema:FinancialProduct` or `schema:BankAccount`.
 
 #### Scenario: Duplicate mandate reference is rejected
 
+@e2e exclude not built: nothing in lib/ or src/ checks a second mandate for the same creditor against an existing `mandateReference` (the register schema only says in its description that the reference is unique per creditor; searched 29 Dec 2026), and no `sdd.mandate.reference.duplicate` code exists, so the scenario waits for a story that builds the check
+
 - **GIVEN** a mandate with `mandateReference: MAND-2026-0042` already active for the same creditor identifier
 - **WHEN** a bookkeeper attempts to register a second mandate with the same reference
 - **THEN** the save MUST fail with error code `sdd.mandate.reference.duplicate`.
@@ -160,11 +162,15 @@ The `PreNotification` schema SHALL declare:
 
 #### Scenario: Invoice line annotation counts as pre-notification
 
+@e2e exclude covered in part by tests/Unit/Lifecycle/PreNotificationGuardTest.php::testInvoiceLineCarrierAccepted (phpunit): a pre-notification whose channel is invoice_line counts as proof without a sentAt and the collection may enter a batch, while ::testUnsentNonInvoiceBlocks shows an unsent email record does not. Not covered: marking the invoice through `Invoice.directDebitPreNotificationInvoiceId` and the link to the collection's PreNotification, which the guard does not read.
+
 - **GIVEN** an invoice issued on 2026-06-25 with `paymentMethod: direct_debit` and a line reading "Wij incasseren EUR 89 op of rond 2026-07-15 onder mandaatkenmerk MAND-2026-0042"
 - **WHEN** the bookkeeper marks the invoice as the pre-notification carrier (via `Invoice.directDebitPreNotificationInvoiceId`)
 - **THEN** the system MUST link the invoice to the collection's `PreNotification` (no separate email needed), and the batch-generation block MUST be lifted.
 
 #### Scenario: Insufficient pre-notification lead time blocks batch generation
+
+@e2e exclude covered in part by tests/Unit/Lifecycle/PreNotificationGuardTest.php::testTooShortLeadBlocks (phpunit): a pre-notification sent 2026-07-09 for a collection on 2026-07-15 is refused, and ::testFourteenDayLeadAccepted shows 2026-07-01 passes. The guard answers false and emits no error code, so `sdd.prenotification.too_short`, the list of violating collections and the offer to push the date forward are not asserted.
 
 - **GIVEN** a collection scheduled for 2026-07-15 where pre-notification was sent only 6 days before
 - **WHEN** the bookkeeper attempts to generate a batch including it
@@ -242,6 +248,8 @@ The `DirectDebitBatch` schema SHALL declare:
 
 #### Scenario: Mandate signed after collection date fails generation
 
+@e2e exclude not built: neither the batch proposal nor the pain.008 generator compares a mandate's `signedAt` with the collection's `requestedCollectionDate` (the generator only writes `DtOfSgntr`), and no `sdd.mandate.signed.after.collection` code exists (searched lib/ 29 Dec 2026), so the scenario waits for a story that builds the check
+
 - **GIVEN** any collection in a batch references a mandate where `signedAt: 2026-07-20`
 - **WHEN** the collection's `requestedCollectionDate: 2026-07-15` (before signing)
 - **WHEN** generation is attempted
@@ -317,6 +325,8 @@ automatically mark mandates as `expired` after 36 months of inactivity
 per the rulebook.
 
 #### Scenario: Mandate cancellation blocks future collections
+
+@e2e exclude covered in part by tests/Unit/Lifecycle/MandateGuardTest.php::testCancelRequiresReason (phpunit): cancelling needs a non-blank cancellationReason and is refused without one, and tests/Unit/Lifecycle/SequenceTypeGuardTest.php::testBlockingMandateStatesRefuseCollection shows a cancelled mandate refuses a new collection. Not built: nothing cancels the already scheduled future collections of a mandate when it is cancelled (searched lib/ 29 Dec 2026)
 
 - **GIVEN** an active recurring mandate
 - **WHEN** the bookkeeper cancels it with reason "Klant heeft opgezegd op 2026-05-21"
