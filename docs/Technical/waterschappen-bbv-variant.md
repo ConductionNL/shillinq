@@ -1,5 +1,5 @@
 ---
-title: Waterschappen BBV variant — design and operations
+title: Waterschappen BBV variant. Design and operations
 description: How the waterschappen BBV variant maps the chart of accounts to BBV programmes, computes compliance, and renders the dashboard / mapping UI. Architecture, admin guide, and audit-export usage.
 ---
 
@@ -22,7 +22,7 @@ authoritative requirement source.
 
 Water boards (*waterschappen*) report against the BBV programme
 structure: every euro of expenditure has to be allocated to a numbered
-programme (e.g. `2.3.2` — *Watersysteem — Onderhoud waterkeringen*) and
+programme (e.g. `2.3.2`, *Watersysteem, Onderhoud waterkeringen*) and
 the cumulative spend per programme has to stay within the budgeted
 envelope. The variant adds, on top of Shillinq's general ledger:
 
@@ -43,7 +43,7 @@ envelope. The variant adds, on top of Shillinq's general ledger:
   OpenRegister audit-trail plugin.
 
 The maths (the threshold buckets, the YTD aggregation, the allocation
-sum) is **declarative on the schemas** — the imperative PHP/Vue layer
+sum) is **declarative on the schemas**. The imperative PHP/Vue layer
 never reimplements the formulas (ADR-031 / giant D3).
 
 ## 2. Component layout
@@ -57,15 +57,15 @@ All sources live in `lib/Service/`, `lib/Listener/`, `lib/Controller/`,
 | `BBVProgramme` schema | 01 | Programme code, name, fiscal-year, budget; UI ordering and form layout. |
 | `BudgetBBVMapping` schema | 01 | GL-account ↔ BBV-programme link with allocation %, effective range, status. |
 | Demo seed `bbv-waterschappen-programmes-2026-demo.json` | 01 | Five active programmes for the 2026 fiscal year. |
-| `x-openregister-aggregations` on `BBVProgramme` | 02 | Declarative `totalBudget`, `ytdSpend`, `utilization`, `utilizationPercentage`, `complianceStatus` — runs server-side, materialised on every GET. |
+| `x-openregister-aggregations` on `BBVProgramme` | 02 | Declarative `totalBudget`, `ytdSpend`, `utilization`, `utilizationPercentage`, `complianceStatus`. Runs server-side, materialised on every GET. |
 | Validation rules on `BudgetBBVMapping` | 03 | Declarative `allocationPercentage ≤ 100 - sum(other mappings)`, `effectiveTo ≥ effectiveFrom`, programme/account existence checks (±0.1% rounding tolerance). |
 | `BBVDashboardController` (`/bbv-dashboard`) | 04, 08 | Thin page controller returning the widget envelope; delegates to `BBVComplianceWidget`. |
 | `BudgetBBVMappingController` (`/budget-mappings`, `/budget-mappings/{id}`) | 04 | Thin page controller; OR object endpoints carry the CRUD. |
-| `BBVKPICards.vue`, `BBVComplianceChart.vue`, `BBVTrendChart.vue`, `BBVProgrammeTable.vue` | 05 | Dashboard widgets — render only, no client-side maths. |
+| `BBVKPICards.vue`, `BBVComplianceChart.vue`, `BBVTrendChart.vue`, `BBVProgrammeTable.vue` | 05 | Dashboard widgets. Render only, no client-side maths. |
 | `BBVComplianceDashboard.vue` | 05 | Page composition + data fetch. |
 | `BudgetBBVMappingIndex.vue` | 06 | `CnIndexPage` with search / fiscal-year / allocation / date facets. |
 | `BudgetBBVMappingDetail.vue` | 07 | `CnDetailPage` form; allocation projection + >100% guard. |
-| `GlAccountPicker.vue`, `BBVProgrammePicker.vue` | 07 | `NcSelect` pickers (`input-label`, no manual `<label>` — keeps NcSelect's a11y wiring intact). |
+| `GlAccountPicker.vue`, `BBVProgrammePicker.vue` | 07 | `NcSelect` pickers (`input-label`, no manual `<label>`. Keeps NcSelect's a11y wiring intact). |
 | `DeleteBudgetMappingDialog.vue` | 07 | Confirm-gated delete modal (in `src/modals/` per modal-isolation gate). |
 | `ComplianceService` | 08 | Reads materialised aggregation, caches per-programme envelope for 1h, hands the dashboard widget its JSON. |
 | `BBVComplianceWidget` (envelope builder) | 08 | Wraps `ComplianceService` for the dashboard route. |
@@ -78,7 +78,7 @@ All sources live in `lib/Service/`, `lib/Listener/`, `lib/Controller/`,
 
 ```
 ┌──────────────────┐                       ┌────────────────────┐
-│  GL transaction  │ — ObjectCreated/      │ GLTransaction…     │
+│  GL transaction  │ - ObjectCreated/      │ GLTransaction…     │
 │  write (slice)   │   Updated event ────▶ │ ComplianceCache    │
 └──────────────────┘                       │ Listener (slice 8) │
                                            └─────────┬──────────┘
@@ -110,10 +110,10 @@ All sources live in `lib/Service/`, `lib/Listener/`, `lib/Controller/`,
 
 Key invariants:
 
-- **The aggregation runs on the server**, on every BBVProgramme GET — the
+- **The aggregation runs on the server**, on every BBVProgramme GET. The
   cache is purely a re-fetch dampener (ADR-031).
 - **The cache is dropped, not surgically invalidated**, because a single
-  posted line can touch any number of mapped programmes — the cheapest
+  posted line can touch any number of mapped programmes. The cheapest
   correct response is to clear the whole namespace and let the next
   dashboard render repopulate from the engine.
 - **`unconfigured` is the only client-safe fallback status**; the
@@ -124,7 +124,7 @@ Key invariants:
 
 ### Enabling the variant
 
-The variant is part of the Shillinq app — no separate install. Once the
+The variant is part of the Shillinq app. No separate install. Once the
 app is enabled:
 
 1. The registers + schemas are imported via the
@@ -154,23 +154,23 @@ app is enabled:
    ≤ 100% within ±0.1% rounding).
 3. Set `Effective From`. Leave `Effective To` empty for an open-ended
    mapping; backfill it when the link sunsets.
-4. The detail page shows a live allocation-sum readout — Save is blocked
+4. The detail page shows a live allocation-sum readout: Save is blocked
    while the projected total exceeds 100% (client guard); the
    declarative validation on the schema rejects the same write
-   server-side (defence in depth — ADR-022).
+   server-side (defence in depth. ADR-022).
 
 ### Reading the dashboard
 
 The dashboard at `/bbv-dashboard` renders four widgets:
 
-- **KPI cards** — total active programmes, on-track count, at-risk
+- **KPI cards**: total active programmes, on-track count, at-risk
   count, non-compliant count.
-- **Compliance pie chart** — share of programmes per status bucket
+- **Compliance pie chart**: share of programmes per status bucket
   (`on-track` 🟢 / `at-risk` 🟡 / `non-compliant` 🔴 /
   `unconfigured` ⚪).
-- **YTD trend chart** — cumulative spend per programme across the 12
+- **YTD trend chart**: cumulative spend per programme across the 12
   fiscal months.
-- **Programme table** — sortable per-programme table (code, name,
+- **Programme table**: sortable per-programme table (code, name,
   budget, YTD, utilization %, status badge). Row click navigates to the
   budget-mapping detail page so the officer can drill into the GL ↔
   programme split.
@@ -198,7 +198,7 @@ UI strings live in `l10n/en.json` and `l10n/nl.json` under the
 `shillinq` translation domain. The slice-10 translation pass added the
 dashboard, mapping, and validation strings. When adding a new BBV
 string, prefer reusing an existing key (e.g. `"Allocation %"`) before
-creating a new one — `npm run lint` enforces JSON validity and the
+creating a new one. `npm run lint` enforces JSON validity and the
 review checklist verifies key consistency.
 
 ## 6. Extension recipes
@@ -207,12 +207,12 @@ review checklist verifies key consistency.
   `bookkeeping-waterschappen-bbv-variant-03-validation-rules.json` (the
   validation block on `BudgetBBVMapping`). Add a Vue side-by-side guard
   in `BudgetBBVMappingDetail.vue` only if the rule needs interactive
-  feedback before save — the declarative rule remains the
+  feedback before save. The declarative rule remains the
   authoritative gate (ADR-022).
 - **Add a new dashboard widget.** Drop a Vue file under
   `src/components/Dashboard/`, register it in
   `BBVComplianceDashboard.vue`, and have it consume the materialised
-  fields on `BBVProgramme` — do **not** introduce a new aggregation
+  fields on `BBVProgramme`. Do **not** introduce a new aggregation
   formula in PHP/Vue (ADR-031).
 - **Add a new compliance bucket.** Extend the `complianceStatus`
   computed field on the slice-02 aggregation block. Update the badge
@@ -227,14 +227,14 @@ review checklist verifies key consistency.
 
 ## 7. Related ADRs and specs
 
-- **ADR-031** — declarative-over-imperative for derived data.
-- **ADR-032** — chain decomposition; this capability is the canonical
+- **ADR-031**: declarative-over-imperative for derived data.
+- **ADR-032**: chain decomposition; this capability is the canonical
   12-slice example.
-- **ADR-022** — declarative-first validation; the >100% allocation
+- **ADR-022**: declarative-first validation; the >100% allocation
   guard is enforced on the schema, not the controller.
-- **ADR-007** — i18n via `IL10N::t()` and `t('shillinq', …)`.
-- **ADR-036** — manifest dispatch + custom-component registry; the
+- **ADR-007**: i18n via `IL10N::t()` and `t('shillinq', …)`.
+- **ADR-036**: manifest dispatch + custom-component registry; the
   dashboard + mapping pages are wired through the manifest.
-- **REQ-BBVW-001..009** — capability requirements; see the spec deltas
+- **REQ-BBVW-001..009**: capability requirements; see the spec deltas
   under each `bookkeeping-waterschappen-bbv-variant-NN-…/specs/` for
   the per-slice authoritative source.

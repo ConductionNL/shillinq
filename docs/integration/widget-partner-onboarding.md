@@ -1,5 +1,5 @@
 ---
-title: Booking Self-service Widget — partner onboarding guide
+title: Booking Self-service Widget. Partner onboarding guide
 ---
 
 This guide walks an operator and a partner through a complete onboarding
@@ -31,11 +31,11 @@ progress without round-tripping the partner.
   REST access to the Shillinq admin API.
 - Partner business already represented as a `business` record in
   Shillinq (this is the `administrationId` foreign key on the access
-  key — set up during the standard Shillinq business onboarding).
+  key. Set up during the standard Shillinq business onboarding).
 - Partner has confirmed they need bookings (one or more `Service` and
   `Resource` records already configured for that business).
 
-## Step 1 — confirm services and resources
+## Step 1: confirm services and resources
 
 Before issuing a key, verify the partner has at least one active
 `Service` and one `Resource` so the widget has slots to render. From the
@@ -52,7 +52,7 @@ Expected output: at least one row. If empty, ask the partner to create
 their service catalogue first; the widget has nothing useful to show
 otherwise.
 
-## Step 2 — mint the partner access key
+## Step 2: mint the partner access key
 
 Use the OCC bridge that wraps `WidgetAuthService::createApiKey()`. The
 operator supplies the `administrationId` (the partner's business record
@@ -96,7 +96,7 @@ curl -X POST \
   -d '{"administrationId":"<admin-id>","businessId":"salon-001"}'
 ```
 
-## Step 3 — confirm the audit trail
+## Step 3: confirm the audit trail
 
 Every key lifecycle event writes a `WidgetAccessKeyAuditEntry`
 (REQ-WSW-009). Verify the `created` entry is present before handing the
@@ -111,23 +111,23 @@ docker exec nextcloud bash -c \
 
 Expected: at least one entry with `action: created`, `actor: admin`,
 `createdAt: <recent timestamp>`. If the entry is missing, do NOT hand
-the key to the partner — investigate first.
+the key to the partner. Investigate first.
 
-## Step 4 — hand the key to the partner
+## Step 4: hand the key to the partner
 
 Send the partner an out-of-band message (Signal, encrypted email, or
 password manager share) containing:
 
-- `businessId` — the public identifier shown in widget config
-- `apiKey` — the plaintext key from Step 2
-- `apiBase` — `https://shillinq.example.com/index.php/apps/shillinq`
+- `businessId`: the public identifier shown in widget config
+- `apiKey`: the plaintext key from Step 2
+- `apiBase`: `https://shillinq.example.com/index.php/apps/shillinq`
 - A pointer to [Widget Embed methods](./widget-embed.md) and the
   [Widget API reference](./widget-api-reference.md).
 
 Recommend the partner store the key in their secrets manager and never
 commit it to source control.
 
-## Step 5 — partner installs the widget
+## Step 5: partner installs the widget
 
 The partner picks one of the four embed methods (REQ-WSW-004). The
 quickest end-to-end smoke test is the script-tag method, which works on
@@ -160,7 +160,7 @@ service → date+time → details → review and create an appointment.
 For the iframe, npm, and web-component methods, see
 [Widget Embed methods](./widget-embed.md).
 
-## Step 6 — verify a live booking end-to-end
+## Step 6: verify a live booking end-to-end
 
 Operator confirms the widget round-trips through the backend:
 
@@ -174,10 +174,10 @@ docker exec nextcloud bash -c \
 
 Expected: one row whose `customerEmail` matches the value the partner
 typed into the widget. If empty, check the Nextcloud log for entries
-prefixed `[WidgetApi]` — every server-side error path logs the businessId
+prefixed `[WidgetApi]`. Every server-side error path logs the businessId
 and exception message (REQ-WSW-007).
 
-## Step 7 — set the rotation reminder
+## Step 7: set the rotation reminder
 
 API keys rotate every 30 days; the predecessor remains valid for a
 7-day grace window (REQ-WSW-009). Schedule a calendar reminder for
@@ -201,10 +201,10 @@ grace window closes.
 | -------------------------------------- | -------------------------------------------------- | ------------------------------------------------------------------- |
 | Widget shows "Configuration error"     | API key was revoked or the businessId is wrong    | Re-issue the key via Step 2 and update the partner's embed config. |
 | Widget shows "Too many requests"       | Per-business rate limit (default 100/min) hit     | Investigate partner traffic or raise `rateLimit` on the key record. |
-| Widget shows "This slot was just booked"| Real race — slot collision detected (409)         | Slots auto-refresh; user picks another slot. Expected behaviour.   |
+| Widget shows "This slot was just booked"| Real race. Slot collision detected (409)         | Slots auto-refresh; user picks another slot. Expected behaviour.   |
 | Slots panel is empty                   | Resource opening/closing window excludes the date | Verify Resource.openingTimes for the partner's business.            |
-| No `Appointment` rows after a booking  | OR write rejected — check NC logs                 | `docker exec nextcloud tail -n 200 data/nextcloud.log`.            |
-| Audit trail entry missing              | OR persistence error — fail closed                | Re-run Step 2; investigate `oc_openregister_*` table state.        |
+| No `Appointment` rows after a booking  | OR write rejected. Check NC logs                 | `docker exec nextcloud tail -n 200 data/nextcloud.log`.            |
+| Audit trail entry missing              | OR persistence error. Fail closed                | Re-run Step 2; investigate `oc_openregister_*` table state.        |
 
 ## Revocation
 
@@ -223,10 +223,10 @@ entry with `action: revoked` and the actor.
 
 ## References
 
-- [Widget embed methods](./widget-embed.md) — the four supported
+- [Widget embed methods](./widget-embed.md): the four supported
   integration methods (iframe, script, npm, web component) and CSS
   customisation surface.
-- [Widget API reference](./widget-api-reference.md) — REST contract for
+- [Widget API reference](./widget-api-reference.md): REST contract for
   `GET /services`, `GET /slots`, `POST /appointments`, error tables.
 - `openspec/changes/bookings-self-service-widget/specs/bookings-self-service-widget/spec.md`
-  — authoritative requirements (REQ-WSW-*) and scenarios.
+  authoritative requirements (REQ-WSW-*) and scenarios.
