@@ -9,7 +9,7 @@
  * The seeded sales and purchase VAT codes carry no ledger, so an invoice booked
  * through the journal cannot place its VAT (ledger-booking-types D7). This
  * step gives every administration its own copy of each seeded sales and purchase code,
- * linked to the VAT ledger its ledger hint names, where exactly one VAT
+ * linked to the VAT ledger its ledger hint names (2110 for sales, 1230 for purchases), where exactly one VAT
  * control account carries that number (D7a). A code the administration
  * already has its own copy of is left alone, so a link a bookkeeper made is
  * never overwritten and the step can run on every upgrade. Codes it cannot
@@ -45,7 +45,7 @@ use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
- * Links each administration's sales and purchase VAT codes to its VAT ledger, once.
+ * Links each administration's sales and purchase VAT codes to its VAT ledgers, once.
  *
  * @spec openspec/changes/ledger-booking-types/specs/bookkeeping-journal-entries/spec.md
  */
@@ -60,7 +60,7 @@ class LinkSeededVatCodes implements IRepairStep {
 	 * @spec openspec/changes/ledger-booking-types/tasks.md#task-8
 	 */
 	public function getName(): string {
-		return 'Shillinq: link the VAT codes to each administration\'s VAT ledger';
+		return 'Shillinq: link the VAT codes to each administration\'s VAT ledgers';
 	}//end getName()
 
 	/**

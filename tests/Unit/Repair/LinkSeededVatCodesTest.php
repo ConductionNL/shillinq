@@ -30,7 +30,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * Each administration gets its own linked copy of the seeded sales codes once; codes it
+ * Each administration gets its own linked copy of the seeded sales and purchase codes once; codes it
  * cannot link are listed, and a second run adds nothing.
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
