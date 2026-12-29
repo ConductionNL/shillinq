@@ -118,6 +118,23 @@ final class PeriodHoursCutoverComparisonTest extends TestCase {
 	}//end testAPersonOnOneSideOnlyIsListed()
 
 	/**
+	 * A humaniq entry is matched on the employee's account, not on the employee uuid.
+	 *
+	 * @return void
+	 */
+	public function testAHumaniqEntryIsMatchedOnItsAccount(): void {
+		$rows = (new PeriodHoursCutoverComparison())->perPerson(
+			[['personId' => 'user-anna', 'date' => '2026-03-01', 'hours' => 2]],
+			[['userId' => 'user-anna'] + self::entry('6bdb9099-a06e-428c-8bd6-2e689ef2c76a', '2026-03-01', 2.0)],
+			'2026-03-01',
+			'2026-03-31'
+		);
+
+		self::assertSame(['user-anna'], array_column($rows, 'personId'));
+		self::assertTrue($rows[0]['equal']);
+	}//end testAHumaniqEntryIsMatchedOnItsAccount()
+
+	/**
 	 * Rejected humaniq entries, entries without hours, entries outside the period
 	 * and records without a person do not count.
 	 *

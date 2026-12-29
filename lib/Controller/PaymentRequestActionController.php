@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-004)
+ * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-004)
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -38,6 +38,7 @@ use OCA\Shillinq\Kernel\Contracts\FeeScheduleServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\PaymentActionAuthorizerInterface;
 use OCA\Shillinq\Kernel\Contracts\PaymentRequestLeafProviderInterface;
 use OCA\Shillinq\Kernel\Contracts\PaymentSettlementServiceInterface;
+use OCA\Shillinq\Kernel\Exception\PaymentSettlementRefusedException;
 use OCA\Shillinq\Util\ObjectIdentifier;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -52,7 +53,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 /**
  * Sends a payment link and records a settlement by other means.
  *
- * @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-004)
+ * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-004)
  */
 class PaymentRequestActionController extends Controller {
 	/**
@@ -100,7 +101,7 @@ class PaymentRequestActionController extends Controller {
 	 *
 	 * @return JSONResponse The outcome.
 	 *
-	 * @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-004)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-004)
 	 */
 	#[NoAdminRequired]
 	public function send(string $id): JSONResponse {
@@ -218,9 +219,9 @@ class PaymentRequestActionController extends Controller {
 	 *
 	 * @return JSONResponse The derived report, or the refusal.
 	 *
-	 * @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-004)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-004)
 	 * @spec openspec/specs/fees-payments-and-the-contract-register/spec.md (REQ-FPCR-003)
-	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-009)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-009)
 	 */
 	#[NoAdminRequired]
 	public function settle(
@@ -303,7 +304,7 @@ class PaymentRequestActionController extends Controller {
 	}//end settlementAmount()
 
 	/**
-	 * Build the settlement record, or the refusal when its input is invalid.
+	 * Build the settlement record, the refusal when its input is invalid, or a logged 500.
 	 *
 	 * @param array<string, mixed> $input The settlement's method, amount, reference and reason.
 	 *
@@ -315,8 +316,12 @@ class PaymentRequestActionController extends Controller {
 				input: $input,
 				actor: $this->authorizer->callerId(),
 			);
-		} catch (\InvalidArgumentException $e) {
-			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
+		} catch (PaymentSettlementRefusedException $refusal) {
+			// Only the service's own refusals, worded for the caller, reach the response (REQ-003).
+			return new JSONResponse(['message' => $refusal->getMessage(), 'error' => $refusal->slug], Http::STATUS_BAD_REQUEST);
+		} catch (\Throwable $e) {
+			$this->logger->error('PaymentRequestActionController: building the settlement failed', ['exception' => $e->getMessage()]);
+			return new JSONResponse(['error' => 'The settlement could not be recorded.'], Http::STATUS_INTERNAL_SERVER_ERROR);
 		}
 
 		return $settlement;
@@ -360,7 +365,7 @@ class PaymentRequestActionController extends Controller {
 	 *
 	 * @return array<string, mixed>|null The request, or null when there is none.
 	 *
-	 * @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-004)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-004)
 	 */
 	private function loadRequest(string $id): ?array {
 		$scoped = $this->objectService
@@ -493,11 +498,28 @@ class PaymentRequestActionController extends Controller {
 					'legalBasis' => ($fee['legalBasis'] ?? null),
 				]);
 		} catch (\Throwable $e) {
-			return new JSONResponse(['error' => $e->getMessage()], $this->createFailureStatus(e: $e));
+			return $this->legesFailure(failure: $e);
 		}
 
 		return new JSONResponse(['request' => $created, 'fee' => $fee]);
 	}//end createLeges()
+
+	/**
+	 * The answer to a leges request that could not be created: logged, with a fixed sentence and slug.
+	 *
+	 * The exception text can name storage internals, so it is logged and never answered (REQ-003).
+	 *
+	 * @param \Throwable $failure The failure.
+	 *
+	 * @return JSONResponse The fixed answer, with the status createFailureStatus() picks.
+	 */
+	private function legesFailure(\Throwable $failure): JSONResponse {
+		$this->logger->error('PaymentRequestActionController: creating the leges request failed', ['exception' => $failure]);
+		return new JSONResponse(
+			['message' => 'The leges request could not be created.', 'error' => 'leges-create-failed'],
+			$this->createFailureStatus(e: $failure)
+		);
+	}//end legesFailure()
 
 	/**
 	 * The status for a failed create: 403 when the leaf refused it, else 409.
@@ -528,7 +550,7 @@ class PaymentRequestActionController extends Controller {
 	 *
 	 * @return array<string, mixed>|null The object, or null.
 	 *
-	 * @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-004)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-004)
 	 * @spec openspec/changes/archive/2026-12-07-leges-at-intake/tasks.md#task-4.2
 	 */
 	private function loadObject(string $register, string $schema, string $objectId): ?array {

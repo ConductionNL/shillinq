@@ -59,7 +59,7 @@ interface InvoiceGenerationServiceInterface {
 	 * @return array<string,mixed> Persisted BillableInvoice (with id).
 	 *
 	 * @spec openspec/specs/usage-metered-billing/spec.md
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-001
 	 * @spec openspec/changes/hours-to-humaniq/tasks.md#4-repoint-each-consumer-statutory-ones-last
 	 */
 	public function draftInvoice(InvoiceGenerationRequest $request, array $humaniqHours = []): array;

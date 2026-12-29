@@ -135,10 +135,10 @@ export default {
 }
 
 .budget-grid-cell__deviation--favorable {
-	color: var(--color-success, #2d7d46);
+	color: var(--color-success-text, #2d7d46);
 }
 
 .budget-grid-cell__deviation--unfavorable {
-	color: var(--color-error, #d40000);
+	color: var(--color-error-text, #d40000);
 }
 </style>

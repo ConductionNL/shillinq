@@ -103,8 +103,8 @@ class BookingAccessGuard {
 	 *
 	 * @throws OCSForbiddenException When not authorised.
 	 *
-	 * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-11
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
+	 * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-11
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-001
 	 *
 	 * RE-VERIFIED for security-endpoint-guards (Open Question / Risk 3):
 	 * re-read against HEAD before any change. This guard is genuine and

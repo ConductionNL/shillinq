@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/ar-invoice-payment-links/specs/ar-invoice-payment-links/spec.md
+ * @spec openspec/specs/ar-invoice-payment-links/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -289,7 +289,7 @@ final class ArPaymentLinksFragmentTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/arinvoice-lines-and-portal-amounts/specs/portal-payment-initiation/spec.md (REQ-SPPI-008)
+	 * @spec openspec/specs/portal-payment-initiation/spec.md (REQ-SPPI-008)
 	 */
 	public function testARequestWithoutAnInvoiceDeclaresItsCustomer(): void {
 		$fragment = $this->fragment();

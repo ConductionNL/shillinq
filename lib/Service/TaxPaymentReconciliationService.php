@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-vpb-corporate-tax/tasks.md#task-18
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-vpb-corporate-tax/tasks.md#task-18
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -44,7 +44,7 @@ use OCP\IAppConfig;
  * derived from the payment date; the variance is GL minus payment. All money
  * arithmetic is in integer cents.
  *
- * @spec openspec/changes/bookkeeping-vpb-corporate-tax/tasks.md#task-18
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-vpb-corporate-tax/tasks.md#task-18
  */
 class TaxPaymentReconciliationService implements TaxPaymentReconciliationServiceInterface {
 	/**
@@ -82,7 +82,7 @@ class TaxPaymentReconciliationService implements TaxPaymentReconciliationService
 	 *
 	 * @return array{matched: bool, paymentAmount: float, glAmount: float, variance: float, glLineCount: int}
 	 *
-	 * @spec openspec/changes/bookkeeping-vpb-corporate-tax/tasks.md#task-18
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-vpb-corporate-tax/tasks.md#task-18
 	 */
 	public function reconcile(string $administrationId, string $paymentId): array {
 		$payment = $this->findPayment(administrationId: $administrationId, paymentId: $paymentId);

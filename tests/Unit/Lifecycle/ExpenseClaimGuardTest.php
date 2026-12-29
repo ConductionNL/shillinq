@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/expense-capture-core/tasks.md#task-9
+ * @spec openspec/changes/archive/2026-06-14-expense-capture-core/tasks.md#task-9
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -306,7 +306,7 @@ class ExpenseClaimGuardTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/expense-capture-core/tasks.md#task-9
+	 * @spec openspec/changes/archive/2026-06-14-expense-capture-core/tasks.md#task-9
 	 */
 	public function testRequireCostCentresAndItemsDiscriminatesBetweenClaims(): void {
 		$objectService = $this->buildObjectServiceStub(

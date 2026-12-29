@@ -175,7 +175,10 @@
 						{"key": "title", "label": "Title"},
 						{"key": "statutoryBasis", "label": "Legal basis"},
 						{"key": "verplicht", "label": "Mandatory"}
-					]}
+					]},
+					{"title": "Review workflow", "register": "shillinq", "schema": "ReviewWorkflow", "filter": {"reportId": "@objectId"}, "columns": [
+						{"key": "currentStap", "label": "Current step"}
+					], "rowRoute": "ReviewWorkflowDetail"}
 				],
 				"auditTrail": true,
 				"sidebarProps": {

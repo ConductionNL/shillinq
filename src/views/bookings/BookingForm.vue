@@ -356,7 +356,7 @@ export default {
 }
 
 .booking-form__error {
-	color: var(--color-error);
+	color: var(--color-error-text);
 }
 
 .booking-form__actions {

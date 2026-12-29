@@ -10,7 +10,7 @@
  *
  * SHILLINQ_GOLDEN_RECORD=1 rewrites the record.
  *
- * @spec openspec/changes/nav-six-clusters/specs/nav-clusters/spec.md#req-navc-002
+ * @spec openspec/specs/nav-clusters/spec.md#req-navc-002
  */
 
 import fs from 'fs'

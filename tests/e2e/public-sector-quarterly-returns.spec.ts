@@ -38,9 +38,9 @@
  *
  * Written 24 Nov 2026. Live 30 Nov 2026 (NC 34.0.6, PostgreSQL 16, OpenRegister main): 3/3.
  *
- * @spec openspec/changes/public-sector-quarterly-returns/specs/bookkeeping-bcf-vat-compensation/spec.md
- * @spec openspec/changes/public-sector-quarterly-returns/specs/bookkeeping-wet-fido-treasury/spec.md
- * @spec openspec/changes/public-sector-quarterly-returns/tasks.md
+ * @spec openspec/specs/bookkeeping-bcf-vat-compensation/spec.md
+ * @spec openspec/specs/bookkeeping-wet-fido-treasury/spec.md
+ * @spec openspec/changes/archive/2026-11-24-public-sector-quarterly-returns/tasks.md
  *
  * @e2e bookkeeping-bcf-vat-compensation::a-controller-computes-the-third-quarter-claim
  * @e2e bookkeeping-wet-fido-treasury::a-treasurer-computes-the-third-quarter

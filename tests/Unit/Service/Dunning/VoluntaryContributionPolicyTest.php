@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-008)
+ * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-008)
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -80,7 +80,7 @@ final class VoluntaryContributionPolicyTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/voluntary-contribution-reminder/specs/school-contributions/spec.md (REQ-SCON-014)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-014)
 	 */
 	public function testADeclinedInvoiceIsRecognised(): void {
 		$policy = new VoluntaryContributionPolicy();
@@ -97,7 +97,7 @@ final class VoluntaryContributionPolicyTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/voluntary-contribution-reminder/specs/school-contributions/spec.md (REQ-SCON-012)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-012)
 	 */
 	public function testPrepareRunGivesTheOneRunItsOwnLetter(): void {
 		$policy = new VoluntaryContributionPolicy();

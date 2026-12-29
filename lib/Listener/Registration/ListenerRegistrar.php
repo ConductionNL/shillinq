@@ -61,6 +61,7 @@ use OCA\Shillinq\Listener\InvestmentAssetListener;
 use OCA\Shillinq\Listener\InvoiceCommitmentListener;
 use OCA\Shillinq\Listener\ChartTemplateVersionListener;
 use OCA\Shillinq\Listener\InvoiceNumberLockListener;
+use OCA\Shillinq\Listener\InventoryItemSkuListener;
 use OCA\Shillinq\Listener\InvoiceSourceReferenceListener;
 use OCA\Shillinq\Listener\LeaseActivationListener;
 use OCA\Shillinq\Listener\WebshopOrderListener;
@@ -579,7 +580,7 @@ final class ListenerRegistrar {
 		// This is deliberately scoped to the 17 guards + PeriodCloseGuard
 		// method shillinq#425 covers. Dozens of pre-existing guards
 		// (PeriodCloseGuard's other three
-		// methods, InventoryPostingGuard, KorThresholdGuard, ...) reference
+		// methods, KorThresholdGuard, ...) reference
 		// tags shaped the same way and are NOT registered — every one of
 		// those transitions also hard-fails today. That fleet-wide gap is
 		// filed separately as shillinq#433 and intentionally not fixed here.
@@ -654,6 +655,8 @@ final class ListenerRegistrar {
 		self::registerPreSave(context: $context, listener: SubmissionApprovalListener::class);
 		// Not a veto: every sales invoice gets its EU VAT route (domestic, ICP or OSS) written in before it is stored.
 		self::registerPreSave(context: $context, listener: InvoiceVatRouteListener::class);
+		// A new inventory item that names a SKU template and has no SKU gets its SKU generated, on create only (REQ-SKU-002).
+		$context->registerEventListener(event: ObjectCreatingEvent::class, listener: InventoryItemSkuListener::class);
 
 	}//end registerPreSaveVetoes()
 

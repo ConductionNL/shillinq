@@ -43,10 +43,10 @@
  * Written 24 Nov 2026, runs in the nightly; not run in the build sandbox (no
  * live instance).
  *
- * @spec openspec/changes/public-sector-task-field-allocation/specs/bookkeeping-bbv-compliance/spec.md
- * @spec openspec/changes/public-sector-task-field-allocation/specs/bookkeeping-gr-consolidation/spec.md
- * @spec openspec/changes/public-sector-task-field-allocation/specs/bookkeeping-market-government-separation/spec.md
- * @spec openspec/changes/public-sector-task-field-allocation/tasks.md
+ * @spec openspec/specs/bookkeeping-bbv-compliance/spec.md
+ * @spec openspec/specs/bookkeeping-gr-consolidation/spec.md
+ * @spec openspec/specs/bookkeeping-market-government-separation/spec.md
+ * @spec openspec/changes/archive/2026-11-24-public-sector-task-field-allocation/tasks.md
  *
  * @e2e bookkeeping-bbv-compliance::a-controller-reads-the-year-per-task-field
  * @e2e bookkeeping-gr-consolidation::a-controller-splits-the-shared-service-costs

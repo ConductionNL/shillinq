@@ -114,7 +114,7 @@ final class GLReversalGuardLookupTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-07-13-missing-lifecycle-guards/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-07-13-missing-lifecycle-guards/tasks.md
 	 */
 	public function testAReversedTransactionReadAsAnEntityRowAllowsTheVoid(): void {
 		$row = new ObjectEntity();

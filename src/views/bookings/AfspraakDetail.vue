@@ -22,7 +22,7 @@
   (manifest.d/10-bookings-create-appointment.json switches the
   AfspraakDetail page to `type: "custom"`, `component: "AfspraakDetail"`).
 
-  @spec openspec/changes/bookings-pipelinq-customer-bridge-06-profile-card-ui/tasks.md
+  @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-06-profile-card-ui/tasks.md
 -->
 <template>
 	<div class="afspraak-detail">
@@ -419,7 +419,7 @@ export default {
 }
 
 .afspraak-detail__error {
-	color: var(--color-error, #b00);
+	color: var(--color-error-text, #b00);
 }
 
 .afspraak-detail__retry {

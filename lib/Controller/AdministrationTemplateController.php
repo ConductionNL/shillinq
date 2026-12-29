@@ -27,10 +27,10 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Controller;
 
-use InvalidArgumentException;
 use OCA\Shillinq\Kernel\AppIdentity;
 use OCA\Shillinq\Kernel\Contracts\AdministrationContextServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\ChartTemplateServiceInterface;
+use OCA\Shillinq\Kernel\Exception\ChartTemplateRefusedException;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -103,8 +103,9 @@ class AdministrationTemplateController extends Controller {
 
 		try {
 			$template = $this->templates->saveAsTemplate(administrationId: trim($id), name: (string)$this->request->getParam('name', ''));
-		} catch (InvalidArgumentException $invalid) {
-			return new JSONResponse(['error' => $invalid->getMessage()], Http::STATUS_BAD_REQUEST);
+		} catch (ChartTemplateRefusedException $invalid) {
+			// Only the service's own refusals, worded for the caller, reach the response (REQ-003).
+			return new JSONResponse(['message' => $invalid->getMessage(), 'error' => $invalid->slug], Http::STATUS_BAD_REQUEST);
 		} catch (Throwable $e) {
 			$this->logger->error('AdministrationTemplateController: failed to save template', ['exception' => $e->getMessage()]);
 			return new JSONResponse(['error' => 'Failed to save the template'], Http::STATUS_INTERNAL_SERVER_ERROR);
@@ -131,8 +132,9 @@ class AdministrationTemplateController extends Controller {
 
 		try {
 			$report = $this->templates->seedFromTemplate(templateId: trim((string)$this->request->getParam('templateId', '')), administrationId: trim($id));
-		} catch (InvalidArgumentException $invalid) {
-			return new JSONResponse(['error' => $invalid->getMessage()], Http::STATUS_NOT_FOUND);
+		} catch (ChartTemplateRefusedException $invalid) {
+			// Only the service's own refusals, worded for the caller, reach the response (REQ-003).
+			return new JSONResponse(['message' => $invalid->getMessage(), 'error' => $invalid->slug], Http::STATUS_NOT_FOUND);
 		} catch (Throwable $e) {
 			$this->logger->error('AdministrationTemplateController: failed to seed from template', ['exception' => $e->getMessage()]);
 			return new JSONResponse(['error' => 'Failed to seed from the template'], Http::STATUS_INTERNAL_SERVER_ERROR);

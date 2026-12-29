@@ -14,7 +14,7 @@
   - The portal is wired through the public confirmationApi client so it
     works for an anonymous customer (the token is the auth factor).
 
-  @spec openspec/changes/bookings-confirm-flow/tasks.md#task-13
+  @spec openspec/changes/archive/2026-06-14-bookings-confirm-flow/tasks.md#task-13
 -->
 
 <template>
@@ -337,10 +337,10 @@ export default {
 }
 
 .bookings-confirmation-portal__error h2 {
-	color: var(--color-error, #c00);
+	color: var(--color-error-text, #c00);
 }
 
 .bookings-confirmation-portal__success h2 {
-	color: var(--color-success, #0a0);
+	color: var(--color-success-text, #0a0);
 }
 </style>

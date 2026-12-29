@@ -31,8 +31,8 @@ namespace OCA\Shillinq\Service\Relation;
 
 use DateTimeImmutable;
 use DateTimeInterface;
-use DomainException;
 use OCA\Shillinq\Kernel\Contracts\RelationLinkServiceInterface;
+use OCA\Shillinq\Kernel\Exception\RelationRefusedException;
 
 /**
  * Suggests, confirms, dismisses and removes customer-supplier links.
@@ -134,7 +134,7 @@ class RelationLinkService implements RelationLinkServiceInterface {
 	 *
 	 * @return array<string, mixed> The link as written.
 	 *
-	 * @throws DomainException When a record is not found or a side is linked already.
+	 * @throws RelationRefusedException When a record is not found or a side is linked already.
 	 *
  * @spec openspec/specs/bookkeeping-reconciliation-reports/spec.md
 	 */
@@ -145,11 +145,11 @@ class RelationLinkService implements RelationLinkServiceInterface {
 		$customer = $this->records->one(schema: 'CustomerMaster', administrationId: $administrationId, id: $customerId);
 		$payee    = $this->records->one(schema: 'Payee', administrationId: $administrationId, id: $payeeId);
 		if ($customer === null || $payee === null) {
-			throw new DomainException('Not found');
+			throw new RelationRefusedException(slug: 'relation-not-found', message: 'Not found');
 		}
 
 		if (in_array($matchedOn, ['kvk', 'vat', 'manual'], true) === false) {
-			throw new DomainException('A link is matched on kvk, vat or manual');
+			throw new RelationRefusedException(slug: 'relation-invalid-match', message: 'A link is matched on kvk, vat or manual');
 		}
 
 		self::requireCustomerFree(customer: $customer, payeeId: $payeeId);
@@ -181,14 +181,14 @@ class RelationLinkService implements RelationLinkServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @throws DomainException When the customer has another supplier.
+	 * @throws RelationRefusedException When the customer has another supplier.
 	 *
 	 * @spec openspec/specs/bookkeeping-reconciliation-reports/spec.md
 	 */
 	private static function requireCustomerFree(array $customer, string $payeeId): void {
 		$current = (string)($customer['payeeId'] ?? '');
 		if ($current !== '' && $current !== $payeeId) {
-			throw new DomainException('This customer is already linked to another supplier');
+			throw new RelationRefusedException(slug: 'relation-customer-already-linked', message: 'This customer is already linked to another supplier');
 		}
 	}//end requireCustomerFree()
 
@@ -201,14 +201,14 @@ class RelationLinkService implements RelationLinkServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @throws DomainException When another customer has the supplier.
+	 * @throws RelationRefusedException When another customer has the supplier.
 	 *
 	 * @spec openspec/specs/bookkeeping-reconciliation-reports/spec.md
 	 */
 	private function requirePayeeFree(string $administrationId, string $payeeId, string $customerId): void {
 		foreach ($this->records->rows(schema: 'CustomerMaster', administrationId: $administrationId, filters: ['payeeId' => $payeeId]) as $other) {
 			if ($other['id'] !== $customerId) {
-				throw new DomainException('This supplier is already linked to another customer');
+				throw new RelationRefusedException(slug: 'relation-supplier-already-linked', message: 'This supplier is already linked to another customer');
 			}
 		}
 	}//end requirePayeeFree()
@@ -244,14 +244,14 @@ class RelationLinkService implements RelationLinkServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @throws DomainException When the customer is not found.
+	 * @throws RelationRefusedException When the customer is not found.
 	 *
  * @spec openspec/specs/bookkeeping-reconciliation-reports/spec.md
 	 */
 	public function dismiss(string $administrationId, string $customerId, string $payeeId): void {
 		$customer = $this->records->one(schema: 'CustomerMaster', administrationId: $administrationId, id: $customerId);
 		if ($customer === null || $payeeId === '') {
-			throw new DomainException('Not found');
+			throw new RelationRefusedException(slug: 'relation-not-found', message: 'Not found');
 		}
 
 		$dismissed = array_values(array_unique(array_merge((array)($customer['dismissedPayeeSuggestions'] ?? []), [$payeeId])));
@@ -267,13 +267,13 @@ class RelationLinkService implements RelationLinkServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @throws DomainException When the customer is not found.
+	 * @throws RelationRefusedException When the customer is not found.
 	 *
  * @spec openspec/specs/bookkeeping-reconciliation-reports/spec.md
 	 */
 	public function unlink(string $administrationId, string $customerId): void {
 		if ($this->records->one(schema: 'CustomerMaster', administrationId: $administrationId, id: $customerId) === null) {
-			throw new DomainException('Not found');
+			throw new RelationRefusedException(slug: 'relation-not-found', message: 'Not found');
 		}
 
 		$this->records->patch(schema: 'CustomerMaster', id: $customerId, fields: ['payeeId' => null, 'payeeLink' => null]);

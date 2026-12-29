@@ -113,7 +113,7 @@ interface PaymentSettlementServiceInterface {
 	 *
 	 * @return array<string, mixed> The request, stamped when it has just settled.
 	 *
-	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-009)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-009)
 	 */
 	public function stampSettled(array $request, string $settledAt, string $via): array;
 }//end interface

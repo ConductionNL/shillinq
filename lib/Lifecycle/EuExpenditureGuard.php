@@ -38,7 +38,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-single-audit-eu-fondsen/specs/bookkeeping-single-audit-eu-fondsen/spec.md
+ * @spec openspec/specs/bookkeeping-single-audit-eu-fondsen/spec.md
  */
 
 declare(strict_types=1);
@@ -60,7 +60,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
  * transitions.submit.requires as
  * OCA\Shillinq\Lifecycle\EuExpenditureGuard::canSubmit.
  *
- * @spec openspec/changes/bookkeeping-single-audit-eu-fondsen/specs/bookkeeping-single-audit-eu-fondsen/spec.md
+ * @spec openspec/specs/bookkeeping-single-audit-eu-fondsen/spec.md
  */
 class EuExpenditureGuard {
 
@@ -119,7 +119,7 @@ class EuExpenditureGuard {
 	 *
 	 * @return bool True when the expenditure may be declared.
 	 *
-	 * @spec openspec/changes/bookkeeping-single-audit-eu-fondsen/specs/bookkeeping-single-audit-eu-fondsen/spec.md
+	 * @spec openspec/specs/bookkeeping-single-audit-eu-fondsen/spec.md
 	 */
 	public function canDeclare(string $euExpenditureId, ?array $object = null): bool {
 		try {
@@ -147,7 +147,7 @@ class EuExpenditureGuard {
 	 *
 	 * @throws \Throwable When the project's fund cannot be read.
 	 *
-	 * @spec openspec/changes/bookkeeping-single-audit-eu-fondsen/specs/bookkeeping-single-audit-eu-fondsen/spec.md
+	 * @spec openspec/specs/bookkeeping-single-audit-eu-fondsen/spec.md
 	 */
 	private function isDeclarable(array $expenditure): bool {
 		$costCategory = (string)($expenditure['costCategory'] ?? '');
@@ -186,7 +186,7 @@ class EuExpenditureGuard {
 	 *
 	 * @return bool True when the declaration may be submitted.
 	 *
-	 * @spec openspec/changes/bookkeeping-single-audit-eu-fondsen/specs/bookkeeping-single-audit-eu-fondsen/spec.md
+	 * @spec openspec/specs/bookkeeping-single-audit-eu-fondsen/spec.md
 	 */
 	public function canSubmit(string $euExpenditureId, ?array $object = null): bool {
 		try {

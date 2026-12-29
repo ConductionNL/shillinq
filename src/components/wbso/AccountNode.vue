@@ -6,7 +6,7 @@
  Each node displays the account number, name, type, and status, plus an
  expand/collapse toggle when it has children.
 
- @spec openspec/changes/bookkeeping-wbso-sno-administratie/tasks.md#task-20
+ @spec openspec/changes/archive/2026-06-14-bookkeeping-wbso-sno-administratie/tasks.md#task-20
 -->
 <template>
 	<li
@@ -155,7 +155,7 @@ export default {
 
 .wbso-account-node__status[data-status='blocked'],
 .wbso-account-node__status[data-status='archived'] {
-	color: var(--color-error);
+	color: var(--color-error-text);
 }
 
 .wbso-account-node__children {

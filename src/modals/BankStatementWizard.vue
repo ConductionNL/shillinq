@@ -511,7 +511,7 @@ export default {
 }
 
 .bsw__error {
-	color: var(--color-error);
+	color: var(--color-error-text);
 	margin: 0;
 }
 </style>

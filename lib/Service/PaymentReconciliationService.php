@@ -49,7 +49,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/ar-invoice-payment-links/specs/ar-invoice-payment-links/spec.md (REQ-APL-004, REQ-APL-005, REQ-APL-006)
+ * @spec openspec/specs/ar-invoice-payment-links/spec.md (REQ-APL-004, REQ-APL-005, REQ-APL-006)
  * @spec openspec/specs/portal-payment-initiation/spec.md (REQ-SPPI-005)
  */
 
@@ -57,6 +57,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Service;
 
+use InvalidArgumentException;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
@@ -75,7 +76,7 @@ use Psr\Log\LoggerInterface;
  * Idempotent reconciliation of PaymentRequest AND DepositPayment records against
  * gateway outcomes through one shared code path.
  *
- * @spec openspec/changes/ar-invoice-payment-links/specs/ar-invoice-payment-links/spec.md (REQ-APL-004, REQ-APL-005)
+ * @spec openspec/specs/ar-invoice-payment-links/spec.md (REQ-APL-004, REQ-APL-005)
  *
  * @SuppressWarnings(PHPMD.CyclomaticComplexity) Pre-existing debt (issue
  *     #506): inherent branch complexity in this domain logic; deferred
@@ -281,7 +282,7 @@ class PaymentReconciliationService implements PaymentReconciliationServiceInterf
 	 *
 	 * @return array{result: string, schema: ?string} Result constant + which schema matched (or null).
 	 *
-	 * @spec openspec/changes/ar-invoice-payment-links/specs/ar-invoice-payment-links/spec.md (REQ-APL-004, REQ-APL-005, REQ-APL-006)
+	 * @spec openspec/specs/ar-invoice-payment-links/spec.md (REQ-APL-004, REQ-APL-005, REQ-APL-006)
 	 * @spec openspec/specs/portal-payment-initiation/spec.md (REQ-SPPI-005)
 	 */
 	public function reconcile(string $gateway, array $event): array {
@@ -342,7 +343,7 @@ class PaymentReconciliationService implements PaymentReconciliationServiceInterf
 	 *
 	 * @return string|null RESULT_NOOP for an unknown outcome, RESULT_NOT_FOUND without an intent id, else null.
 	 *
-	 * @spec openspec/changes/ar-invoice-payment-links/specs/ar-invoice-payment-links/spec.md (REQ-APL-005)
+	 * @spec openspec/specs/ar-invoice-payment-links/spec.md (REQ-APL-005)
 	 */
 	private function eventEarlyResult(string $outcome, string $paymentIntentId): string|null {
 		if (isset(self::TARGET_STATE[$outcome]) === false) {
@@ -365,7 +366,7 @@ class PaymentReconciliationService implements PaymentReconciliationServiceInterf
 	 *
 	 * @return array{0: array<string, mixed>, 1: string} The record and the result constant.
 	 *
-	 * @spec openspec/changes/ar-invoice-payment-links/specs/ar-invoice-payment-links/spec.md (REQ-APL-005)
+	 * @spec openspec/specs/ar-invoice-payment-links/spec.md (REQ-APL-005)
 	 */
 	private function settleWhenCapturedRequest(array $record, array $matched): array {
 		$result = self::RESULT_APPLIED;
@@ -419,7 +420,7 @@ class PaymentReconciliationService implements PaymentReconciliationServiceInterf
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/archive/2026-11-29-sandbox-payments-switch/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-11-29-sandbox-payments-switch/tasks.md
 	 */
 	private static function recordData(mixed $row): array {
 		if ($row instanceof JsonSerializable) {
@@ -531,7 +532,7 @@ class PaymentReconciliationService implements PaymentReconciliationServiceInterf
 	 *
 	 * @return array<string, mixed>|null The settled ARInvoice, or null to route to captured_unapplied.
 	 *
-	 * @spec openspec/changes/ar-invoice-payment-links/specs/ar-invoice-payment-links/spec.md (REQ-APL-005)
+	 * @spec openspec/specs/ar-invoice-payment-links/spec.md (REQ-APL-005)
 	 */
 	private function settleLinkedInvoice(string $registerSlug, array $request): ?array {
 		$invoiceRef = (string)($request['invoiceReference'] ?? '');
@@ -596,7 +597,7 @@ class PaymentReconciliationService implements PaymentReconciliationServiceInterf
 	 *
 	 * @return mixed The matching invoices (empty when none).
 	 *
-	 * @spec openspec/changes/ar-invoice-payment-links/specs/ar-invoice-payment-links/spec.md (REQ-APL-005)
+	 * @spec openspec/specs/ar-invoice-payment-links/spec.md (REQ-APL-005)
 	 */
 	private function findLinkedInvoices(string $registerSlug, string $invoiceRef): mixed {
 		// The by-id arm was findAll(['filters' => ['id' => …]]), which
@@ -640,7 +641,7 @@ class PaymentReconciliationService implements PaymentReconciliationServiceInterf
 	 *
 	 * @return array<string, mixed>|null The settleable invoice, or null.
 	 *
-	 * @spec openspec/changes/ar-invoice-payment-links/specs/ar-invoice-payment-links/spec.md (REQ-APL-005)
+	 * @spec openspec/specs/ar-invoice-payment-links/spec.md (REQ-APL-005)
 	 */
 	private function settleableInvoice(mixed $invoices, string $invoiceRef): array|null {
 		if (empty($invoices) === true) {
@@ -682,7 +683,7 @@ class PaymentReconciliationService implements PaymentReconciliationServiceInterf
 	 *
 	 * @return array<string, mixed> The invoice marked paid.
 	 *
-	 * @spec openspec/changes/ar-invoice-payment-links/specs/ar-invoice-payment-links/spec.md (REQ-APL-005)
+	 * @spec openspec/specs/ar-invoice-payment-links/spec.md (REQ-APL-005)
 	 */
 	private function markInvoicePaid(array $invoice, array $request): array {
 		$invoice['lifecycleState'] = 'paid';
@@ -746,7 +747,7 @@ class PaymentReconciliationService implements PaymentReconciliationServiceInterf
 	 *
 	 * @return string|null Null on success, or the refusal reason.
 	 *
-	 * @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-002)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-002)
 	 */
 	private function bookObjectReceipt(string $registerSlug, array &$request): ?string {
 		$requestType = (string)($request['requestType'] ?? '');
@@ -769,21 +770,45 @@ class PaymentReconciliationService implements PaymentReconciliationServiceInterf
 
 		$request['revenueAccount'] = $account;
 
-		$journal = $this->buildReceiptJournal(request: $request);
-
-		return $this->postReceiptJournal(registerSlug: $registerSlug, journal: $journal, requestType: $requestType);
+		return $this->bookMappedReceipt(registerSlug: $registerSlug, request: $request);
 	}//end bookObjectReceipt()
+
+	/**
+	 * Book a receipt whose request carries its revenue account, refusing when no clearing account is configured.
+	 *
+	 * A refused request is left without the revenue account stamp.
+	 *
+	 * @param string               $registerSlug The register slug.
+	 * @param array<string, mixed> $request      The captured PaymentRequest, stamped with its revenueAccount.
+	 *
+	 * @return string|null Null on success, or the refusal reason.
+	 *
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-002)
+	 */
+	private function bookMappedReceipt(string $registerSlug, array &$request): ?string {
+		try {
+			$clearing = $this->revenueAccounts()->requireClearing();
+		} catch (InvalidArgumentException $e) {
+			unset($request['revenueAccount']);
+			return $e->getMessage();
+		}
+
+		$journal = $this->buildReceiptJournal(request: $request, clearing: $clearing);
+
+		return $this->postReceiptJournal(registerSlug: $registerSlug, journal: $journal, requestType: (string)($request['requestType'] ?? ''));
+	}//end bookMappedReceipt()
 
 	/**
 	 * Build the two-line receipt JournalEntry for a captured object request.
 	 *
-	 * @param array<string, mixed> $request The captured PaymentRequest, stamped with the revenueAccount mapped to its requestType.
+	 * @param array<string, mixed> $request  The captured PaymentRequest, stamped with the revenueAccount mapped to its requestType.
+	 * @param string               $clearing The configured clearing account the receipt is debited to.
 	 *
 	 * @return array<string, mixed> The draft JournalEntry.
 	 *
-	 * @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-002)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-002)
 	 */
-	private function buildReceiptJournal(array $request): array {
+	private function buildReceiptJournal(array $request, string $clearing): array {
 		$subject = [];
 		if (is_array($request['subject'] ?? null) === true) {
 			$subject = (array)$request['subject'];
@@ -792,7 +817,6 @@ class PaymentReconciliationService implements PaymentReconciliationServiceInterf
 		$memo = $this->describeSubject(subject: $subject, requestType: (string)($request['requestType'] ?? ''));
 		$capturedAt = (string)($request['capturedAt'] ?? gmdate('Y-m-d\TH:i:s\Z'));
 		$postingDate = substr($capturedAt, 0, 10);
-		$clearing = $this->revenueAccounts()->resolve(requestType: 'clearing');
 
 		$journal = [
 			'journalNumber' => sprintf('PR-%s', (string)($request['paymentIntentId'] ?? $postingDate)),
@@ -804,7 +828,7 @@ class PaymentReconciliationService implements PaymentReconciliationServiceInterf
 			'state' => 'draft',
 			'lines' => [
 				[
-					'accountNumber' => ($clearing ?? 'clearing'),
+					'accountNumber' => $clearing,
 					'side' => 'debit',
 					'amount' => (float)($request['amount'] ?? 0),
 					'description' => $memo,
@@ -830,7 +854,7 @@ class PaymentReconciliationService implements PaymentReconciliationServiceInterf
 	 *
 	 * @return string|null Null on success, or the refusal reason.
 	 *
-	 * @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-002)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-002)
 	 */
 	private function postReceiptJournal(string $registerSlug, array $journal, string $requestType): string|null {
 		try {
@@ -863,7 +887,7 @@ class PaymentReconciliationService implements PaymentReconciliationServiceInterf
 	 *
 	 * @return string The confirmation summary.
 	 *
-	 * @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-002)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-002)
 	 */
 	private function buildObjectConfirmationSummary(array $request): string {
 		$capturedAt = (string)($request['capturedAt'] ?? '');
@@ -965,7 +989,7 @@ class PaymentReconciliationService implements PaymentReconciliationServiceInterf
 	 *
 	 * @return array{scanned: int, reconciled: int} Counters for observability.
 	 *
-	 * @spec openspec/changes/ar-invoice-payment-links/specs/ar-invoice-payment-links/spec.md (REQ-APL-004)
+	 * @spec openspec/specs/ar-invoice-payment-links/spec.md (REQ-APL-004)
 	 */
 	public function pollPending(callable $statusProvider): array {
 		$scanned = 0;

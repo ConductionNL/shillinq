@@ -88,6 +88,7 @@ import { showSuccess } from '@nextcloud/dialogs'
 import { generateUrl } from '@nextcloud/router'
 import { NcButton } from '@nextcloud/vue'
 import DeliveryStatusChip from '../DeliveryStatusChip.vue'
+import { refusalText } from '../../utils/refusalText.js'
 import {
 	canSendEInvoice,
 	canSendInvoice,
@@ -155,12 +156,12 @@ export default {
 			return this.object?.invoiceNumber || ''
 		},
 
-		/** @spec openspec/changes/sales-invoice-sending/tasks.md#task-2.3 */
+		/** @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md#task-2.3 */
 		canMail() {
 			return canSendInvoice(this.object)
 		},
 
-		/** @spec openspec/changes/sales-invoice-sending/tasks.md#task-2.3 */
+		/** @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md#task-2.3 */
 		sentLine() {
 			return sendingLine(this.localSending || this.object?.sending, this.t)
 		},
@@ -200,7 +201,7 @@ export default {
 		 *
 		 * @param {string} via '' for the customer's method, 'email' for the mail.
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/sales-invoice-sending/tasks.md#task-2.3
+		 * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md#task-2.3
 		 */
 		async onMail(via) {
 			this.mailError = ''
@@ -222,8 +223,7 @@ export default {
 				}
 			} catch (e) {
 				this.mailError =
-					e?.response?.data?.error
-					|| this.t('shillinq', 'The invoice could not be sent.')
+					refusalText(e, this.t('shillinq', 'The invoice could not be sent.'))
 			} finally {
 				this.mailing = false
 			}
@@ -241,7 +241,7 @@ export default {
 }
 
 .ar-einvoice-actions__error {
-	color: var(--color-error, #c33);
+	color: var(--color-error-text, #c33);
 	font-size: 0.85em;
 	margin: 0;
 }

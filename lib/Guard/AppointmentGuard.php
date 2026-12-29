@@ -31,7 +31,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookings-create-appointment/tasks.md#task-12
+ * @spec openspec/changes/archive/2026-06-14-bookings-create-appointment/tasks.md#task-12
  */
 
 declare(strict_types=1);
@@ -57,7 +57,7 @@ use Psr\Log\LoggerInterface;
  *
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity)
  *
- * @spec openspec/changes/bookings-create-appointment/tasks.md#task-12
+ * @spec openspec/changes/archive/2026-06-14-bookings-create-appointment/tasks.md#task-12
  */
 class AppointmentGuard {
 
@@ -96,7 +96,7 @@ class AppointmentGuard {
 	 *
 	 * @return bool True when the appointment may be saved.
 	 *
-	 * @spec openspec/changes/bookings-create-appointment/tasks.md#task-12
+	 * @spec openspec/changes/archive/2026-06-14-bookings-create-appointment/tasks.md#task-12
 	 */
 	public function validateOnSave(array $appointment): bool {
 		try {

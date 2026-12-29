@@ -454,7 +454,7 @@ export default {
 		 * The account this receipt posts to as the form stands now.
 		 *
 		 * @return {{code: string|null, source: string|null, category: string}} The account.
-		 * @spec openspec/changes/expenses-category-mapping/tasks.md#task-3.3
+		 * @spec openspec/changes/archive/2026-11-20-expenses-category-mapping/tasks.md#task-3.3
 		 */
 		resolvedAccount() {
 			return resolvedReceiptAccount(
@@ -469,7 +469,7 @@ export default {
 
 		/**
 		 * @return {string} The line naming the account and where it comes from.
-		 * @spec openspec/changes/expenses-category-mapping/tasks.md#task-3.3
+		 * @spec openspec/changes/archive/2026-11-20-expenses-category-mapping/tasks.md#task-3.3
 		 */
 		resolvedAccountText() {
 			const account = this.resolvedAccount
@@ -493,7 +493,7 @@ export default {
 
 		/**
 		 * @return {boolean} Whether the suggestion names another account.
-		 * @spec openspec/changes/expenses-category-mapping/tasks.md#task-3.3
+		 * @spec openspec/changes/archive/2026-11-20-expenses-category-mapping/tasks.md#task-3.3
 		 */
 		suggestionDiffers() {
 			return (
@@ -561,7 +561,7 @@ export default {
 		 *
 		 * @param {string|undefined} administrationId The receipt's administration.
 		 * @return {Promise<void>} Resolves when loaded.
-		 * @spec openspec/changes/expenses-category-mapping/tasks.md#task-3.3
+		 * @spec openspec/changes/archive/2026-11-20-expenses-category-mapping/tasks.md#task-3.3
 		 */
 		async fetchCategories(administrationId) {
 			const params = { _limit: 500 }
@@ -703,7 +703,7 @@ export default {
    later `margin: 0` silently won and the first block was dead weight
    (stylelint no-duplicate-selectors). */
 .receipt-capture__error {
-	color: var(--color-error);
+	color: var(--color-error-text);
 	margin: 0;
 }
 

@@ -27,6 +27,7 @@ use OCA\OpenRegister\Lifecycle\LifecycleActionContext;
 use OCA\Shillinq\Lifecycle\SelfBillingAgreementGuard;
 use OCA\Shillinq\Service\AdministrationContextService;
 use OCA\Shillinq\Service\EInvoice\SelfBilledInvoiceReview;
+use OCA\Shillinq\Service\EInvoice\SelfBilledRejectRefusedException;
 use OCA\Shillinq\Tests\Unit\Service\Support\DuckObjectServiceAdapter;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -350,18 +351,21 @@ final class SelfBilledInvoiceReviewTest extends TestCase {
 		$before = $this->rows['ARInvoice'];
 
 		$cases = [
-			['adm-other', 'SB-2026-00042', 'x', 'ARInvoice not found'],
-			['adm-jansen', 'SB-2026-99999', 'x', 'ARInvoice not found'],
-			['adm-jansen', '2026-0420', 'x', 'Only a draft self-billed invoice can be rejected'],
-			['adm-jansen', 'SB-2026-00042', '   ', 'A reason is required to reject a self-billed invoice'],
-			['adm-jansen', 'SB-2026-00042', str_repeat('a', 501), 'The reason is longer than 500 characters'],
+			['adm-other', 'SB-2026-00042', 'x', 'ARInvoice not found', 'self-billed-invoice-not-found'],
+			['adm-jansen', 'SB-2026-99999', 'x', 'ARInvoice not found', 'self-billed-invoice-not-found'],
+			['adm-jansen', '2026-0420', 'x', 'Only a draft self-billed invoice can be rejected', 'self-billed-invoice-not-draft'],
+			['adm-jansen', 'SB-2026-00042', '   ', 'A reason is required to reject a self-billed invoice', 'self-billed-reject-reason-missing'],
+			['adm-jansen', 'SB-2026-00042', str_repeat('a', 501), 'The reason is longer than 500 characters', 'self-billed-reject-reason-too-long'],
 		];
-		foreach ($cases as [$administrationId, $number, $reason, $message]) {
+		foreach ($cases as [$administrationId, $number, $reason, $message, $slug]) {
 			try {
 				$this->review()->reject(administrationId: $administrationId, invoiceNumber: $number, reason: $reason);
 				self::fail($message . ': no refusal');
-			} catch (RuntimeException $e) {
+			} catch (SelfBilledRejectRefusedException $e) {
+				// The controller answers only this type's message and slug (REQ-003).
 				self::assertSame($message, $e->getMessage());
+				self::assertSame($slug, $e->slug);
+				self::assertSame($slug === SelfBilledRejectRefusedException::NOT_FOUND, $e->isNotFound());
 			}
 		}
 

@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookings-sms-reminder-channel/tasks.md#task-22
+ * @spec openspec/changes/archive/2026-06-14-bookings-sms-reminder-channel/tasks.md#task-22
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -32,7 +32,7 @@ namespace OCA\Shillinq\Service\Sms;
 /**
  * PII-free outcome value object for one SMS dispatch attempt.
  *
- * @spec openspec/changes/bookings-sms-reminder-channel/tasks.md#task-22
+ * @spec openspec/changes/archive/2026-06-14-bookings-sms-reminder-channel/tasks.md#task-22
  */
 final class SmsSendResult {
 
@@ -78,7 +78,7 @@ final class SmsSendResult {
 	 *
 	 * @return bool True for sent or pending.
 	 *
-	 * @spec openspec/changes/bookings-sms-reminder-channel/tasks.md#task-22
+	 * @spec openspec/changes/archive/2026-06-14-bookings-sms-reminder-channel/tasks.md#task-22
 	 */
 	public function isDelivered(): bool {
 		return in_array($this->status, [self::STATUS_SENT, self::STATUS_PENDING], true);
@@ -89,7 +89,7 @@ final class SmsSendResult {
 	 *
 	 * @return array{status: string, providerReference: ?string, reason: ?string, segments: ?int}
 	 *
-	 * @spec openspec/changes/bookings-sms-reminder-channel/tasks.md#task-34
+	 * @spec openspec/changes/archive/2026-06-14-bookings-sms-reminder-channel/tasks.md#task-34
 	 */
 	public function toArray(): array {
 		return [

@@ -92,7 +92,7 @@ class PaymentLinkCreator {
 	 * @return array<string, string> paymentIntentId, providerPaymentId, paymentLink and checkoutExpiresAt, or [].
 	 *
 	 * @spec openspec/changes/archive/2026-12-26-receivables-payment-links/specs/ar-invoice-payment-links/spec.md#requirement-a-payment-request-gets-a-live-link-from-the-provider-through-integriq-req-rpl-001
-	 * @spec openspec/changes/archive/2026-11-29-payer-returns-to-the-raising-app/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-11-29-payer-returns-to-the-raising-app/tasks.md
 	 */
 	public function linkFieldsFor(array $request, string $returnUrl = ''): array {
 		$amount = ($request['amount'] ?? null);
@@ -144,7 +144,7 @@ class PaymentLinkCreator {
 	 *
 	 * @return PaymentSessionRequest
 	 *
-	 * @spec openspec/changes/archive/2026-11-29-payer-returns-to-the-raising-app/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-11-29-payer-returns-to-the-raising-app/tasks.md
 	 */
 	private function sessionFor(array $request, float $amount, string $returnUrl = ''): PaymentSessionRequest {
 		$description = trim((string)($request['description'] ?? ''));
@@ -183,7 +183,7 @@ class PaymentLinkCreator {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/archive/2026-11-29-payer-returns-to-the-raising-app/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-11-29-payer-returns-to-the-raising-app/tasks.md
 	 */
 	private function redirectUrl(string $returnUrl = ''): string {
 		if ($returnUrl !== '' && $this->isOwnOrigin(url: $returnUrl) === true) {
@@ -205,7 +205,7 @@ class PaymentLinkCreator {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/archive/2026-11-29-payer-returns-to-the-raising-app/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-11-29-payer-returns-to-the-raising-app/tasks.md
 	 */
 	private function isOwnOrigin(string $url): bool {
 		if (filter_var($url, FILTER_VALIDATE_URL) === false) {
@@ -229,7 +229,7 @@ class PaymentLinkCreator {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/archive/2026-11-29-payer-returns-to-the-raising-app/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-11-29-payer-returns-to-the-raising-app/tasks.md
 	 */
 	private function sameHttpOrigin(array $asked, array $own): bool {
 		$scheme = strtolower((string)($asked['scheme'] ?? ''));
@@ -249,7 +249,7 @@ class PaymentLinkCreator {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/archive/2026-11-29-payer-returns-to-the-raising-app/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-11-29-payer-returns-to-the-raising-app/tasks.md
 	 */
 	private function sameHostAndPort(array $asked, array $own): bool {
 		return strtolower((string)($asked['host'] ?? '')) === strtolower((string)($own['host'] ?? ''))

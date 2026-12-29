@@ -376,4 +376,15 @@ describe('GenerateReportDialog schedule', () => {
 		expect(vm.error).toBe('The schedule could not be saved')
 		expect(vm.scheduledMessage).toBe('')
 	})
+
+	it('shows a refused schedule by its message, not its slug', async () => {
+		axios.post.mockRejectedValueOnce({
+			response: {
+				data: { message: 'Choose a folder', error: 'report-schedule-folder-missing' },
+			},
+		})
+		const vm = dialog({}, { form: { administrationId: 'a-1' } })
+		await vm.onSchedule()
+		expect(vm.error).toBe('Choose a folder')
+	})
 })
