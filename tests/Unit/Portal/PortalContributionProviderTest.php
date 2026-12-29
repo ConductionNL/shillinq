@@ -682,6 +682,26 @@ class PortalContributionProviderTest extends TestCase {
 	}//end testSupplierManifestShape()
 
 	/**
+	 * A supplier's menu lists purchase orders and invoices under one Dutch heading.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-a-suppliers-menu
+	 */
+	public function testASuppliersMenuHoldsInkooporderAndMijnFacturenUnderOneGroup(): void {
+		$manifest = $this->provider->getContribution(self::SUPPLIER_SUBJECT);
+
+		$this->assertIsArray($manifest);
+		$this->assertSame('Opdrachten en facturen', $manifest['label']);
+		$labels = array_column($manifest['pages'], 'label');
+		$this->assertContains('Inkooporders', $labels);
+		$this->assertContains('Mijn facturen', $labels);
+		foreach ($manifest['pages'] as $page) {
+			$this->assertSame('Opdrachten en facturen', $page['group'], $page['id']);
+		}
+	}//end testASuppliersMenuHoldsInkooporderAndMijnFacturenUnderOneGroup()
+
+	/**
 	 * Excluded schemas never surface and audiences never cross-leak.
 	 *
 	 * Dunning-run (AP-side / recipient PII) and goods receipts (no scalar
