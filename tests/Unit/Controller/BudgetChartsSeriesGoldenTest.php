@@ -159,10 +159,16 @@ final class BudgetChartsSeriesGoldenTest extends TestCase {
 
 		$this->canAccess = true;
 		$this->logged = [];
-		$this->failure = new \InvalidArgumentException('range too wide');
+		$this->failure = new \OCA\Shillinq\Kernel\Exception\BudgetChartRangeRefusedException(slug: 'chart-range-too-long', message: 'range too wide');
 		$response = $this->controller()->series();
-		$this->assertSame([400, ['error' => 'range too wide']], [$response->getStatus(), $response->getData()]);
+		$this->assertSame([400, ['message' => 'range too wide', 'error' => 'chart-range-too-long']], [$response->getStatus(), $response->getData()]);
 		$this->assertSame([], $this->logged);
+
+		// An InvalidArgumentException that is not the service's refusal is a logged 500 without its text.
+		$this->failure = new \InvalidArgumentException('SQLSTATE[HY000] secret detail');
+		$response = $this->controller()->series();
+		$this->assertSame([500, ['error' => 'Failed to compute chart series']], [$response->getStatus(), $response->getData()]);
+		$this->logged = [];
 
 		$this->failure = new \LogicException('boom');
 		$response = $this->controller()->series();

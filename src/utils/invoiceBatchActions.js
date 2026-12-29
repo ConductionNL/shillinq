@@ -13,6 +13,7 @@ import { generateUrl } from '@nextcloud/router'
 import { spawnDialog } from '@nextcloud/vue/functions/dialog'
 import InvoiceBatchCreateModal from '../modals/InvoiceBatchCreateModal.vue'
 import { fetchAdministrationContext } from '../api/administrationApi.js'
+import { refusalText } from './refusalText.js'
 
 /**
  * The most invoices one batch sends (InvoiceBatchSendService::MAX_INVOICES).
@@ -23,7 +24,7 @@ export const MAX_BATCH_INVOICES = 200
  * The send-batch endpoint.
  *
  * @return {string} The app-relative path.
- * @spec openspec/changes/sales-invoice-sending/tasks.md#task-3.2
+ * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md#task-3.2
  */
 export function sendBatchEndpoint() {
 	return '/apps/shillinq/api/ar-invoices/send-batch'
@@ -34,7 +35,7 @@ export function sendBatchEndpoint() {
  *
  * @param {{selectedIds: Array<string>}} scope The selection scope.
  * @return {Promise<object|undefined>} The queued batch, or undefined when nothing was queued.
- * @spec openspec/changes/sales-invoice-sending/tasks.md#task-3.2
+ * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md#task-3.2
  */
 export async function sendSelectedInvoices(scope) {
 	const ids = selectedInvoiceIds(scope)
@@ -86,8 +87,7 @@ async function queueSendBatch(ids) {
 		return response.data
 	} catch (error) {
 		showError(
-			error?.response?.data?.error
-				|| t('shillinq', 'The invoices could not be queued for sending.'),
+			refusalText(error, t('shillinq', 'The invoices could not be queued for sending.')),
 		)
 		return undefined
 	}
@@ -98,7 +98,7 @@ async function queueSendBatch(ids) {
  * one set of lines billed to every selected customer (REQ-SIS-004).
  *
  * @return {Promise<unknown>} The dialog's close payload: the created batch, or null.
- * @spec openspec/changes/sales-invoice-sending/tasks.md#task-3.3
+ * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md#task-3.3
  */
 export function openInvoiceBatchCreate() {
 	return spawnDialog(InvoiceBatchCreateModal, {})

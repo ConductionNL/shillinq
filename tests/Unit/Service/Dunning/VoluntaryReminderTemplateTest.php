@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/voluntary-contribution-reminder/specs/school-contributions/spec.md (REQ-SCON-011)
+ * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-011)
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -92,7 +92,7 @@ final class VoluntaryReminderTemplateTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/voluntary-contribution-reminder/specs/school-contributions/spec.md (REQ-SCON-011)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-011)
 	 */
 	public function testTheDutchReminderIsVoluntaryAndNamesNoTermsCostsOrInterest(): void {
 		$rendered = (new VoluntaryReminderTemplate())->render(invoice: $this->invoice(language: 'nl'));
@@ -117,7 +117,7 @@ final class VoluntaryReminderTemplateTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/voluntary-contribution-reminder/specs/school-contributions/spec.md (REQ-SCON-011)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-011)
 	 */
 	public function testTheLanguagePicksTheTemplateAndFallsBackToDutch(): void {
 		$template = new VoluntaryReminderTemplate();
@@ -143,7 +143,7 @@ final class VoluntaryReminderTemplateTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/voluntary-contribution-reminder/specs/school-contributions/spec.md (REQ-SCON-011)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-011)
 	 */
 	public function testAnInvoiceWithoutLinesStillRendersEveryField(): void {
 		$invoice = $this->invoice(language: 'nl');
@@ -161,7 +161,7 @@ final class VoluntaryReminderTemplateTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/voluntary-contribution-reminder/specs/school-contributions/spec.md (REQ-SCON-011)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-011)
 	 */
 	public function testAMissingTemplateIsReportedNotSentEmpty(): void {
 		$file = tempnam(sys_get_temp_dir(), 'tpl');

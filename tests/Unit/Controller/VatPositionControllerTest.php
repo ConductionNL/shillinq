@@ -24,6 +24,7 @@ namespace OCA\Shillinq\Tests\Unit\Controller;
 
 use InvalidArgumentException;
 use OCA\Shillinq\Controller\VatPositionController;
+use OCA\Shillinq\Kernel\Exception\VatPositionRefusedException;
 use OCA\Shillinq\Service\AdministrationContextService;
 use OCA\Shillinq\Service\Tax\VatPositionService;
 use OCP\AppFramework\Http;
@@ -216,14 +217,29 @@ final class VatPositionControllerTest extends TestCase {
 	 */
 	public function testAMalformedPeriodIsABadRequest(): void {
 		$this->params = ['administrationId' => 'adm-1', 'period' => '2026-Q9'];
-		$refusal = 'The period must read YYYY-Qn, YYYY-MM or YYYY; got "2026-Q9".';
-		$this->position->method('positionFor')->willThrowException(new InvalidArgumentException($refusal));
+		$refusal = 'The period must read YYYY-Qn, YYYY-MM or YYYY.';
+		$this->position->method('positionFor')->willThrowException(new VatPositionRefusedException(slug: 'vat-period-invalid', message: $refusal));
 
 		$response = $this->controller()->show();
 
 		self::assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
-		self::assertSame(['error' => $refusal], $response->getData());
+		self::assertSame(['message' => $refusal, 'error' => 'vat-period-invalid'], $response->getData());
 	}//end testAMalformedPeriodIsABadRequest()
+
+	/**
+	 * An InvalidArgumentException that is not the service's refusal answers 500 without its text.
+	 *
+	 * @return void
+	 */
+	public function testAForeignInvalidArgumentIsAServerError(): void {
+		$this->params = ['administrationId' => 'adm-1', 'period' => '2026-Q1'];
+		$this->position->method('positionFor')->willThrowException(new InvalidArgumentException('Unknown column gl_line.secret'));
+
+		$response = $this->controller()->show();
+
+		self::assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $response->getStatus());
+		self::assertSame(['error' => 'Failed to read the VAT position'], $response->getData());
+	}//end testAForeignInvalidArgumentIsAServerError()
 
 	/**
 	 * A failure reading the books answers 500 without its details, and is logged.

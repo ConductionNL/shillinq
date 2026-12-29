@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/administration-import-migration/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-06-15-administration-import-migration/tasks.md#task-3
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -35,7 +35,7 @@ use OCA\Shillinq\Kernel\Contracts\ImportBatchGuardInterface;
 /**
  * Fail-closed guards for the ImportBatch lifecycle (REQ-AIM-002/009).
  *
- * @spec openspec/changes/administration-import-migration/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-06-15-administration-import-migration/tasks.md#task-3
  */
 class ImportBatchGuard implements ImportBatchGuardInterface {
 	/**
@@ -48,7 +48,7 @@ class ImportBatchGuard implements ImportBatchGuardInterface {
 	 *
 	 * @return bool True only when every parse precondition is satisfied.
 	 *
-	 * @spec openspec/changes/administration-import-migration/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-06-15-administration-import-migration/tasks.md#task-3
 	 */
 	public function canParse(array $batch): bool {
 		$sourceFiles = ($batch['sourceFiles'] ?? []);
@@ -102,7 +102,7 @@ class ImportBatchGuard implements ImportBatchGuardInterface {
 	 *
 	 * @return bool True only for a posted batch in an open period.
 	 *
-	 * @spec openspec/changes/administration-import-migration/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-06-15-administration-import-migration/tasks.md#task-3
 	 */
 	public function canReverse(array $batch, bool $periodOpen): bool {
 		if (($batch['status'] ?? '') !== 'posted') {

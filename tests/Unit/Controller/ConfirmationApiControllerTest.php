@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookings-confirm-flow/tasks.md#task-10
+ * @spec openspec/changes/archive/2026-06-14-bookings-confirm-flow/tasks.md#task-10
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -370,7 +370,7 @@ final class ConfirmationApiControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookings-confirm-flow/tasks.md#task-10
+	 * @spec openspec/changes/archive/2026-06-14-bookings-confirm-flow/tasks.md#task-10
 	 */
 	public function testATokenWithoutIssuerIsConfirmedByAQueuedJob(): void {
 		$this->request->method('getParam')->willReturn('rawtoken');
@@ -412,7 +412,7 @@ final class ConfirmationApiControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookings-confirm-flow/tasks.md#task-10
+	 * @spec openspec/changes/archive/2026-06-14-bookings-confirm-flow/tasks.md#task-10
 	 */
 	public function testAnIssuerThatIsGoneQueuesTheConfirmation(): void {
 		$this->request->method('getParam')->willReturn('rawtoken');

@@ -25,9 +25,9 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Tests\Unit\Controller;
 
-use InvalidArgumentException;
 use OCA\Shillinq\Controller\CbcrController;
 use OCA\Shillinq\Kernel\Contracts\AdministrationContextServiceInterface;
+use OCA\Shillinq\Kernel\Exception\CbcrFiguresRefusedException;
 use OCA\Shillinq\Service\Cbcr\CbcrCheckRunner;
 use OCA\Shillinq\Service\Cbcr\CbcrCorrectionService;
 use OCA\Shillinq\Service\Cbcr\CbcrFiguresService;
@@ -58,6 +58,7 @@ use OCA\Shillinq\Support\RegisterSlug;
 #[UsesClass(CbcrCheckRunner::class)]
 #[UsesClass(GroupEntityRecords::class)]
 #[UsesClass(RegisterSlug::class)]
+#[UsesClass(\OCA\Shillinq\Kernel\Exception\CbcrFiguresRefusedException::class)]
 final class CbcrControllerTest extends TestCase {
 	/**
 	 * The scope service.
@@ -228,11 +229,11 @@ final class CbcrControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $this->controller(['fiscalYear' => 99])->readFigures('ge-productie')->getStatus());
 
 		$refusal = 'Enter the average and closing USD to EUR rate for the year on the scope assessment first.';
-		$this->figures->method('readFromBooks')->willThrowException(new RuntimeException($refusal));
+		$this->figures->method('readFromBooks')->willThrowException(new CbcrFiguresRefusedException(slug: 'cbcr-exchange-rate-missing', message: $refusal));
 		$response = $this->controller(['fiscalYear' => 2026])->readFigures('ge-productie');
 
 		$this->assertSame(Http::STATUS_UNPROCESSABLE_ENTITY, $response->getStatus());
-		$this->assertSame(['error' => $refusal], $response->getData());
+		$this->assertSame(['message' => $refusal, 'error' => 'cbcr-exchange-rate-missing'], $response->getData());
 	}//end testTheYearIsRequiredAndARefusalSaysWhy()
 
 	/**
@@ -247,7 +248,7 @@ final class CbcrControllerTest extends TestCase {
 			static function (string $entityId, int $fiscalYear) use (&$read): array {
 				$read[] = [$entityId, $fiscalYear];
 				if ($entityId === 'ge-holding') {
-					throw new InvalidArgumentException('No rate.');
+					throw new CbcrFiguresRefusedException(slug: 'cbcr-exchange-rate-missing', message: 'No rate.');
 				}
 
 				return [];
@@ -365,7 +366,7 @@ final class CbcrControllerTest extends TestCase {
 	 */
 	public function testCreateCorrectionIsRefusedOutsideTheGroupOrBeforeSubmission(): void {
 		$refusal = 'Only a submitted country-by-country report can be corrected.';
-		$this->corrections->expects($this->once())->method('createCorrection')->willThrowException(new InvalidArgumentException($refusal));
+		$this->corrections->expects($this->once())->method('createCorrection')->willThrowException(new CbcrFiguresRefusedException(slug: 'cbcr-correction-not-submitted', message: $refusal));
 		$controller = $this->controller();
 
 		$this->assertSame(Http::STATUS_NOT_FOUND, $controller->createCorrection('cbc-other')->getStatus());
@@ -373,7 +374,7 @@ final class CbcrControllerTest extends TestCase {
 
 		$response = $controller->createCorrection('cbc-2026');
 		$this->assertSame(Http::STATUS_UNPROCESSABLE_ENTITY, $response->getStatus());
-		$this->assertSame(['error' => $refusal], $response->getData());
+		$this->assertSame(['message' => $refusal, 'error' => 'cbcr-correction-not-submitted'], $response->getData());
 	}//end testCreateCorrectionIsRefusedOutsideTheGroupOrBeforeSubmission()
 	/**
 	 * Every entity- and report-keyed action answers 404 for another group, and runs nothing.
@@ -418,7 +419,7 @@ final class CbcrControllerTest extends TestCase {
 	 */
 	public function testQdmttRefusalIs422AndAnUnexpectedErrorIsALogged500(): void {
 		$this->safeHarbour->method('applyQdmtt')->willReturnOnConsecutiveCalls(
-			$this->throwException(new InvalidArgumentException('No ETR.')),
+			$this->throwException(new CbcrFiguresRefusedException(slug: 'cbcr-unknown-computation', message: 'No ETR.')),
 			$this->throwException(new \LogicException('boom'))
 		);
 		$this->logger->expects($this->once())->method('error')->with('CbcrController: action failed', ['exception' => 'boom']);
@@ -426,7 +427,7 @@ final class CbcrControllerTest extends TestCase {
 
 		$refused = $controller->qdmtt('comp-nl');
 		$this->assertSame(Http::STATUS_UNPROCESSABLE_ENTITY, $refused->getStatus());
-		$this->assertSame(['error' => 'No ETR.'], $refused->getData());
+		$this->assertSame(['message' => 'No ETR.', 'error' => 'cbcr-unknown-computation'], $refused->getData());
 
 		$failed = $controller->qdmtt('comp-nl');
 		$this->assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $failed->getStatus());

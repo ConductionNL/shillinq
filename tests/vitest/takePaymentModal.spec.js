@@ -147,7 +147,10 @@ describe('TakePaymentModal', () => {
 	it('shows the refusal and keeps the start button when the server refuses', async () => {
 		http.post.mockRejectedValue({
 			response: {
-				data: { error: 'Register your phone as a payment device first.' },
+				data: {
+					message: 'Register your phone as a payment device first.',
+					error: 'financial-document-action-refused',
+				},
 			},
 		})
 		const view = await renderWithStandIns(TakePaymentModal, {

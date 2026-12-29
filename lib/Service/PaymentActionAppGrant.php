@@ -34,7 +34,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/payment-request-app-caller/specs/object-payment-requests/spec.md (REQ-SOPR-010)
+ * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-010)
  */
 
 declare(strict_types=1);
@@ -48,7 +48,7 @@ use OCP\IAppConfig;
 /**
  * Answers whether a named app carries a payment action.
  *
- * @spec openspec/changes/payment-request-app-caller/specs/object-payment-requests/spec.md (REQ-SOPR-010)
+ * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-010)
  */
 final class PaymentActionAppGrant implements PaymentActionAppGrantInterface {
 	/**
@@ -87,7 +87,7 @@ final class PaymentActionAppGrant implements PaymentActionAppGrantInterface {
 	 *
 	 * @return bool True when the app carries it.
 	 *
-	 * @spec openspec/changes/payment-request-app-caller/specs/object-payment-requests/spec.md (REQ-SOPR-010)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-010)
 	 */
 	public function allows(string $appId, string $action): bool {
 		if (preg_match(self::APP_ID, $appId) !== 1) {

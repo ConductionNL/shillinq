@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-005)
+ * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-005)
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -242,6 +242,7 @@ final class FailingDebtorObjectServiceStub extends InMemoryObjectServiceStub {
  */
 #[CoversClass(ContributionDebtorResolver::class)]
 #[UsesClass(ObjectIdentifier::class)]
+#[UsesClass(\OCA\Shillinq\Kernel\Exception\ContributionRefusedException::class)]
 final class ContributionDebtorResolverTest extends TestCase {
 	/**
 	 * Claim events the dispatcher received.
@@ -294,7 +295,7 @@ final class ContributionDebtorResolverTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-005)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-005)
 	 */
 	public function testCreatesACustomerAndLinksThePortalAccount(): void {
 		$store = null;
@@ -330,7 +331,7 @@ final class ContributionDebtorResolverTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-005)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-005)
 	 */
 	public function testFindsTheCustomerByEmailBeforeCreatingOne(): void {
 		$store = null;
@@ -355,7 +356,7 @@ final class ContributionDebtorResolverTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-005)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-005)
 	 */
 	public function testTheClaimedCustomerWinsAndIsNotClaimedAgain(): void {
 		$resolver = $this->resolver(
@@ -596,7 +597,8 @@ final class ContributionDebtorResolverTest extends TestCase {
 		$store = new FailingDebtorObjectServiceStub(data: [], findAllRendersEntities: true);
 		$store->saveWithoutId = true;
 
-		$this->expectException(InvalidArgumentException::class);
+		// An internal failure, not a refusal: the caller gets the generic answer.
+		$this->expectException(\RuntimeException::class);
 		$this->expectExceptionMessage('The customer was saved but OpenRegister answered without an id.');
 
 		$this->failingResolver(store: $store)->resolve(['name' => 'Ouder', 'email' => 'ouder@example.nl'], 'adm-school-1');

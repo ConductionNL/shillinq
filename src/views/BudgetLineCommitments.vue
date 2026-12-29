@@ -337,7 +337,7 @@ export default {
 }
 
 .budget-line-commitments__amount-cell--negative {
-	color: var(--color-error, #d40000);
+	color: var(--color-error-text, #d40000);
 }
 
 .budget-line-commitments__drilldown-row td {
@@ -366,6 +366,6 @@ export default {
 
 .budget-line-commitments__error {
 	margin-top: calc(var(--default-grid-baseline, 4px) * 2);
-	color: var(--color-error, #d40000);
+	color: var(--color-error-text, #d40000);
 }
 </style>

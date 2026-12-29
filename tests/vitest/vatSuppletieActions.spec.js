@@ -118,6 +118,18 @@ describe('tax-vat-position-and-suppletie', () => {
 		expect(dialogs.showError).toHaveBeenCalledWith(
 			'VATReturn q3 is draft; only a filed (submitted or later) return can be checked for drift.',
 		)
+
+		// A refusal now carries its words in `message` and a slug in `error`: the words are shown.
+		axiosMock.post.mockRejectedValueOnce(
+			failure(409, {
+				message: 'VATReturn q4 is draft; only a filed (submitted or later) return can be checked for drift.',
+				error: 'vat-return-not-filed',
+			}),
+		)
+		expect(await checkVatReturnForCorrections({ item: { id: 'q4' } })).toBeNull()
+		expect(dialogs.showError).toHaveBeenCalledWith(
+			'VATReturn q4 is draft; only a filed (submitted or later) return can be checked for drift.',
+		)
 	})
 
 	it('checks a broken fiscal year and says what its corrections total', async () => {

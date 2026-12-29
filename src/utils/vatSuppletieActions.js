@@ -39,7 +39,7 @@ export function recordId(scope) {
  * @return {string}
  */
 function refusal(error, fallback) {
-	return error?.response?.data?.error || fallback
+	return error?.response?.data?.message || error?.response?.data?.error || fallback
 }
 
 /**
@@ -125,7 +125,7 @@ export async function checkVatReturnForCorrections(scope) {
  *
  * @param {{fiscalYear: string, total: number, thresholdExceeded: boolean, returns: Array}} result The check's answer.
  * @return {{kind: string, text: string}}
- * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-4.1
+ * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-4.1
  */
 export function fiscalYearMessage(result) {
 	const year = String(result?.fiscalYear || '')
@@ -169,7 +169,7 @@ export function fiscalYearMessage(result) {
  *
  * @param {{item: object}} scope The page scope.
  * @return {Promise<object|null>} The check's answer, or null when it failed.
- * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-4.1
+ * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-4.1
  */
 export async function checkVatFiscalYearCorrections(scope) {
 	const id = recordId(scope)

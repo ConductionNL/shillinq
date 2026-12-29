@@ -65,8 +65,8 @@ interface PaymentRequestLeafProviderInterface {
 	 *
 	 * @throws RuntimeException When the caller lacks the payment.request action.
 	 *
-	 * @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-003)
-	 * @spec openspec/changes/arinvoice-lines-and-portal-amounts/specs/portal-payment-initiation/spec.md (REQ-SPPI-008)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-003)
+	 * @spec openspec/specs/portal-payment-initiation/spec.md (REQ-SPPI-008)
 	 */
 	public function create(ObjectRef $ref, array $payload): array;
 

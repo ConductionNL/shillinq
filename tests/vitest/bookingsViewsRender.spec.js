@@ -5,7 +5,7 @@
  * The public confirmation portal and the calendar page: what each renders
  * (server-side, so no DOM is needed) in each state, and their actions.
  *
- * @spec openspec/changes/bookings-confirm-flow/tasks.md#task-14
+ * @spec openspec/changes/archive/2026-06-14-bookings-confirm-flow/tasks.md#task-14
  */
 
 import axios from '@nextcloud/axios'

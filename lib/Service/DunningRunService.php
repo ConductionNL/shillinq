@@ -160,8 +160,8 @@ class DunningRunService implements DunningRunServiceInterface {
 	 *
 	 * @return array<string,mixed>|null The materialised `DunningRun`, or null when the tick was a no-op.
 	 *
-	 * @spec openspec/changes/bookkeeping-credit-control-dunning/tasks.md#task-12
-	 * @spec openspec/changes/voluntary-contribution-reminder/specs/school-contributions/spec.md (REQ-SCON-014)
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-credit-control-dunning/tasks.md#task-12
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-014)
 	 * @spec openspec/changes/archive/2026-11-24-receivables-automatic-dunning/tasks.md#task-1.1
 	 * @spec openspec/changes/archive/2026-11-24-receivables-automatic-dunning/tasks.md#task-1.2
 	 * @spec openspec/changes/archive/2026-11-24-receivables-automatic-dunning/tasks.md#task-1.3
@@ -364,7 +364,7 @@ class DunningRunService implements DunningRunServiceInterface {
 	 *
 	 * @return array{ladderId:string,stages:array<int,array<string,mixed>>,source:string,override:?array<string,mixed>}
 	 *
-	 * @spec openspec/changes/bookkeeping-credit-control-dunning/tasks.md#task-18
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-credit-control-dunning/tasks.md#task-18
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $administrationId is not
 	 *     read in this method body — fetchOne()/findAll() resolve by id/slug
@@ -437,11 +437,11 @@ class DunningRunService implements DunningRunServiceInterface {
 	 *
 	 * @return array<string,mixed> The executed DunningRun record.
 	 *
-	 * @spec openspec/changes/bookkeeping-credit-control-dunning/tasks.md#task-16
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-credit-control-dunning/tasks.md#task-16
 	 * @spec openspec/changes/archive/2026-11-24-receivables-automatic-dunning/tasks.md#task-2.3
-	 * @spec openspec/changes/voluntary-contribution-reminder/specs/school-contributions/spec.md (REQ-SCON-012)
-	 * @spec openspec/changes/voluntary-contribution-reminder/specs/school-contributions/spec.md (REQ-SCON-014)
-	 * @spec openspec/changes/arinvoice-field-backfill-and-bt10/specs/bookkeeping-credit-control-dunning/spec.md (REQ-CCD-017)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-012)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-014)
+	 * @spec openspec/specs/bookkeeping-credit-control-dunning/spec.md (REQ-CCD-017)
 	 */
 	public function executeStage(string $administrationId, array $params): array {
 		$invoiceId = (string)($params['invoiceId'] ?? '');
@@ -487,7 +487,7 @@ class DunningRunService implements DunningRunServiceInterface {
 	 *
 	 * @return array<string,mixed> The created pause record.
 	 *
-	 * @spec openspec/changes/bookkeeping-credit-control-dunning/tasks.md#task-17
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-credit-control-dunning/tasks.md#task-17
 	 * @spec openspec/changes/archive/2026-09-29-receivables-payment-plans/tasks.md#task-2.1
 	 */
 	public function pause(string $administrationId, string $invoiceId, array $dispute): array {
@@ -536,7 +536,7 @@ class DunningRunService implements DunningRunServiceInterface {
 	 *
 	 * @return array<string,mixed> The updated pause record.
 	 *
-	 * @spec openspec/changes/bookkeeping-credit-control-dunning/tasks.md#task-17
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-credit-control-dunning/tasks.md#task-17
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $administrationId is not
 	 *     read in this method body. Flagged during issue #506 as worth
@@ -619,9 +619,9 @@ class DunningRunService implements DunningRunServiceInterface {
 	 *
 	 * @return array<string,mixed> The created write-off record.
 	 *
-	 * @spec openspec/changes/bookkeeping-credit-control-dunning/tasks.md#task-22
-	 * @spec openspec/changes/bookkeeping-credit-control-dunning/tasks.md#task-26
-	 * @spec openspec/changes/bookkeeping-credit-control-dunning/tasks.md#task-27
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-credit-control-dunning/tasks.md#task-22
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-credit-control-dunning/tasks.md#task-26
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-credit-control-dunning/tasks.md#task-27
 	 */
 	public function writeOff(string $administrationId, array $params): array {
 		$invoiceId = (string)($params['invoiceId'] ?? '');
@@ -686,8 +686,8 @@ class DunningRunService implements DunningRunServiceInterface {
 	 *
 	 * @return string The created GLTransaction id, or `''` when persistence failed.
 	 *
-	 * @spec openspec/changes/bookkeeping-credit-control-dunning/tasks.md#task-22
-	 * @spec openspec/changes/bookkeeping-credit-control-dunning/tasks.md#task-26
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-credit-control-dunning/tasks.md#task-22
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-credit-control-dunning/tasks.md#task-26
 	 */
 	private function materialiseWriteOffGl(array $writeOff): string {
 		['administrationId' => $administrationId, 'invoiceId' => $invoiceId, 'vatAmount' => $vatAmount, 'period' => $period] = $writeOff;
@@ -761,7 +761,7 @@ class DunningRunService implements DunningRunServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookkeeping-credit-control-dunning/tasks.md#task-27
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-credit-control-dunning/tasks.md#task-27
 	 */
 	private function queueVatRefund(array $writeOff, array $links): void {
 		['administrationId' => $administrationId, 'invoiceId' => $invoiceId, 'period' => $period] = $writeOff;
@@ -810,7 +810,7 @@ class DunningRunService implements DunningRunServiceInterface {
 	 *
 	 * @return string The target period, e.g. `2026-Q2`.
 	 *
-	 * @spec openspec/changes/bookkeeping-credit-control-dunning/tasks.md#task-27
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-credit-control-dunning/tasks.md#task-27
 	 */
 	private function nextVATPeriod(): string {
 		$override = $this->appConfig->getValueString(
@@ -843,7 +843,7 @@ class DunningRunService implements DunningRunServiceInterface {
 	 *
 	 * @return bool True when a soft-pause is recommended.
 	 *
-	 * @spec openspec/changes/bookkeeping-credit-control-dunning/tasks.md#task-23
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-credit-control-dunning/tasks.md#task-23
 	 */
 	public function detectAdminError(string $administrationId, string $customerId, array $triggerContext): bool {
 		if ($this->hasAdminErrorSignal(triggerContext: $triggerContext) === false) {
@@ -946,7 +946,7 @@ class DunningRunService implements DunningRunServiceInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/bookkeeping-credit-control-dunning/tasks.md#task-23
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-credit-control-dunning/tasks.md#task-23
 	 */
 	private function customerPaidInvoiceWithin(array $customer, DateTimeImmutable $cutoff): bool {
 		$candidates = $this->records->findAll(
@@ -1027,7 +1027,7 @@ class DunningRunService implements DunningRunServiceInterface {
 	 *
 	 * @return DunningChannelSendResult The dispatch outcome.
 	 *
-	 * @spec openspec/changes/bookkeeping-credit-control-dunning/tasks.md#task-20
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-credit-control-dunning/tasks.md#task-20
 	 */
 	public function transferToIncasso(
 		string $administrationId,
@@ -1231,7 +1231,7 @@ class DunningRunService implements DunningRunServiceInterface {
 	 *
 	 * @return DunningChannelSendResult The dispatch outcome.
 	 *
-	 * @spec openspec/changes/bookkeeping-credit-control-dunning/tasks.md#task-21
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-credit-control-dunning/tasks.md#task-21
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $administrationId is not
 	 *     read in this method body. Flagged during issue #506 as worth
@@ -1289,7 +1289,7 @@ class DunningRunService implements DunningRunServiceInterface {
 	 *
 	 * @return bool True when at least one active pause exists.
 	 *
-	 * @spec openspec/changes/bookkeeping-credit-control-dunning/tasks.md#task-17
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-credit-control-dunning/tasks.md#task-17
 	 */
 	public function hasActivePause(string $administrationId, string $invoiceId): bool {
 		$pauses = $this->records->findAll(

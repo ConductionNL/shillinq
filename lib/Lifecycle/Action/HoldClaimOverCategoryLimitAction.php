@@ -29,7 +29,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/expenses-category-mapping/tasks.md#task-3.4
+ * @spec openspec/changes/archive/2026-11-20-expenses-category-mapping/tasks.md#task-3.4
  */
 
 declare(strict_types=1);
@@ -48,7 +48,7 @@ use Psr\Log\LoggerInterface;
  * Holds a submitted expense claim for approval when a line passes its
  * category's limit.
  *
- * @spec openspec/changes/expenses-category-mapping/tasks.md#task-3.4
+ * @spec openspec/changes/archive/2026-11-20-expenses-category-mapping/tasks.md#task-3.4
  */
 final class HoldClaimOverCategoryLimitAction implements LifecycleActionInterface {
 	/**
@@ -88,7 +88,7 @@ final class HoldClaimOverCategoryLimitAction implements LifecycleActionInterface
 	 *
 	 * @return array<string,mixed> The claim, held when a line is over its limit.
 	 *
-	 * @spec openspec/changes/expenses-category-mapping/tasks.md#task-3.4
+	 * @spec openspec/changes/archive/2026-11-20-expenses-category-mapping/tasks.md#task-3.4
 	 */
 	public function execute(LifecycleActionContext $context): array {
 		$objectData = $context->objectData;
@@ -119,7 +119,7 @@ final class HoldClaimOverCategoryLimitAction implements LifecycleActionInterface
 	 *
 	 * @return list<array{receiptId: string, line: string, category: string, amount: float, limit: float, per: string}>
 	 *
-	 * @spec openspec/changes/expenses-category-mapping/tasks.md#task-3.4
+	 * @spec openspec/changes/archive/2026-11-20-expenses-category-mapping/tasks.md#task-3.4
 	 */
 	public function exceedances(array $claim): array {
 		$limits = $this->limits(policy: $this->policy(claim: $claim));
@@ -174,7 +174,7 @@ final class HoldClaimOverCategoryLimitAction implements LifecycleActionInterface
 	 *
 	 * @return array<string, array{limit: float, per: string}>
 	 *
-	 * @spec openspec/changes/expenses-category-mapping/tasks.md#task-3.4
+	 * @spec openspec/changes/archive/2026-11-20-expenses-category-mapping/tasks.md#task-3.4
 	 */
 	private function limits(?array $policy): array {
 		$limits = [];
@@ -206,7 +206,7 @@ final class HoldClaimOverCategoryLimitAction implements LifecycleActionInterface
 	 *
 	 * @return array<string,mixed>|null
 	 *
-	 * @spec openspec/changes/expenses-category-mapping/tasks.md#task-3.4
+	 * @spec openspec/changes/archive/2026-11-20-expenses-category-mapping/tasks.md#task-3.4
 	 */
 	private function policy(array $claim): ?array {
 		$named = trim((string)($claim['reimbursementPolicyId'] ?? ''));
@@ -237,7 +237,7 @@ final class HoldClaimOverCategoryLimitAction implements LifecycleActionInterface
 	 *
 	 * @return ObjectServiceInterface
 	 *
-	 * @spec openspec/changes/expenses-category-mapping/tasks.md#task-3.4
+	 * @spec openspec/changes/archive/2026-11-20-expenses-category-mapping/tasks.md#task-3.4
 	 */
 	private function scoped(string $schema): ObjectServiceInterface {
 		return $this->objectService->setRegister($this->registerLocation->getRegisterSlug())->setSchema($schema);

@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/sales-invoice-sending/tasks.md#task-3.3
+ * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md#task-3.3
  */
 
 declare(strict_types=1);
@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Controller;
 
 use InvalidArgumentException;
+use OCA\Shillinq\Kernel\Exception\InvoiceBatchRefusedException;
 use OCA\Shillinq\Controller\InvoiceBatchController;
 use OCA\Shillinq\Service\AdministrationContextService;
 use OCA\Shillinq\Service\InvoiceBatchService;
@@ -32,6 +33,7 @@ use OCP\IUser;
 use OCP\IUserSession;
 use OutOfBoundsException;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -40,9 +42,10 @@ use RuntimeException;
 /**
  * The administration is checked first; the service's refusals become 400 and 404.
  *
- * @spec openspec/changes/sales-invoice-sending/specs/bookkeeping-accounts-receivable-core/spec.md#requirement-a-batch-creates-one-invoice-per-customer-req-sis-004
+ * @spec openspec/specs/bookkeeping-accounts-receivable-core/spec.md#requirement-a-batch-creates-one-invoice-per-customer-req-sis-004
  */
 #[CoversClass(InvoiceBatchController::class)]
+#[UsesClass(\OCA\Shillinq\Kernel\Exception\InvoiceBatchRefusedException::class)]
 class InvoiceBatchControllerTest extends TestCase {
 
 	private InvoiceBatchService&MockObject $batches;
@@ -93,12 +96,26 @@ class InvoiceBatchControllerTest extends TestCase {
 	}//end testAnotherAdministrationIsNotFoundAndNothingIsWritten()
 
 	public function testARefusedBatchIsABadRequestWithTheReason(): void {
-		$this->batches->method('create')->willThrowException(new InvalidArgumentException('Select at least one customer.'));
+		$this->batches->method('create')->willThrowException(
+			new InvoiceBatchRefusedException(slug: 'invoice-batch-no-customer', message: 'Select at least one customer.')
+		);
 
 		$response = $this->controller->create(administrationId: 'adm-1');
 
-		$this->assertSame([Http::STATUS_BAD_REQUEST, ['error' => 'Select at least one customer.']], [$response->getStatus(), $response->getData()]);
+		$this->assertSame(
+			[Http::STATUS_BAD_REQUEST, ['message' => 'Select at least one customer.', 'error' => 'invoice-batch-no-customer']],
+			[$response->getStatus(), $response->getData()]
+		);
 	}//end testARefusedBatchIsABadRequestWithTheReason()
+
+	public function testAnOtherInvalidArgumentIsAServerErrorWithoutItsText(): void {
+		$this->batches->method('create')->willThrowException(new InvalidArgumentException('OpenRegister answered without an id.'));
+
+		$response = $this->controller->create(administrationId: 'adm-1');
+
+		$this->assertSame([Http::STATUS_INTERNAL_SERVER_ERROR, ['error' => 'The batch could not be created.']], [$response->getStatus(), $response->getData()]);
+		$this->assertStringNotContainsString('OpenRegister', (string)json_encode($response->getData()));
+	}//end testAnOtherInvalidArgumentIsAServerErrorWithoutItsText()
 
 	public function testAServiceRefusalOfTheAdministrationIsNotFound(): void {
 		$this->batches->method('create')->willThrowException(new OutOfBoundsException('Administration not found'));

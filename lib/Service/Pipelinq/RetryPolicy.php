@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookings-pipelinq-customer-bridge-02-http-adapter-core/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-02-http-adapter-core/tasks.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -36,7 +36,7 @@ namespace OCA\Shillinq\Service\Pipelinq;
 /**
  * Pure-logic retry policy: exponential backoff 1s/2s/4s, max 3 attempts.
  *
- * @spec openspec/changes/bookings-pipelinq-customer-bridge-02-http-adapter-core/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-02-http-adapter-core/tasks.md
  */
 final class RetryPolicy {
 	/**
@@ -65,7 +65,7 @@ final class RetryPolicy {
 	 *
 	 * @return bool TRUE when the caller MUST schedule another attempt; FALSE when the loop should exit.
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-02-http-adapter-core/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-02-http-adapter-core/tasks.md
 	 */
 	public function shouldRetry(int $attempt, bool $isTransient): bool {
 		if ($isTransient === false) {
@@ -84,7 +84,7 @@ final class RetryPolicy {
 	 *
 	 * @return int Seconds to wait before the next attempt (1, 2, or 4); 0 when the schedule is exhausted.
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-02-http-adapter-core/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-02-http-adapter-core/tasks.md
 	 */
 	public function backoffSeconds(int $attempt): int {
 		return (self::BACKOFF_SCHEDULE[$attempt] ?? 0);
@@ -102,7 +102,7 @@ final class RetryPolicy {
 	 *
 	 * @return bool TRUE when the status code is a transient failure.
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-02-http-adapter-core/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-02-http-adapter-core/tasks.md
 	 */
 	public function isTransientStatus(int $statusCode): bool {
 		if ($statusCode === 408 || $statusCode === 429) {

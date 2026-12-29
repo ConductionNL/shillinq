@@ -80,7 +80,7 @@ final class ArInvoiceUblMapper {
 	 *                          lifecycle state — no XML is produced (REQ-EINV-001).
 	 *
 	 * @spec openspec/specs/bookkeeping-einvoicing-ubl-peppol/spec.md
-	 * @spec openspec/changes/arinvoice-field-backfill-and-bt10/specs/bookkeeping-einvoicing-ubl-peppol/spec.md (REQ-EINV-010)
+	 * @spec openspec/specs/bookkeeping-einvoicing-ubl-peppol/spec.md (REQ-EINV-010)
 	 */
 	public function toNlciusXml(array $arInvoice): string {
 		$lifecycleState = (string)($arInvoice['lifecycleState'] ?? '');

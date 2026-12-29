@@ -32,10 +32,10 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/expense-reimbursement-or-passthrough/tasks.md#task-11
- * @spec openspec/changes/expense-reimbursement-or-passthrough/tasks.md#task-16
- * @spec openspec/changes/expense-reimbursement-or-passthrough/tasks.md#task-17
- * @spec openspec/changes/expense-reimbursement-or-passthrough/tasks.md#task-22
+ * @spec openspec/changes/archive/2026-06-14-expense-reimbursement-or-passthrough/tasks.md#task-11
+ * @spec openspec/changes/archive/2026-06-14-expense-reimbursement-or-passthrough/tasks.md#task-16
+ * @spec openspec/changes/archive/2026-06-14-expense-reimbursement-or-passthrough/tasks.md#task-17
+ * @spec openspec/changes/archive/2026-06-14-expense-reimbursement-or-passthrough/tasks.md#task-22
  */
 
 declare(strict_types=1);
@@ -115,7 +115,7 @@ class ExpenseReimbursementGuard {
 	 *
 	 * @return bool True when the claim may be submitted.
 	 *
-	 * @spec openspec/changes/expense-reimbursement-or-passthrough/tasks.md#task-11
+	 * @spec openspec/changes/archive/2026-06-14-expense-reimbursement-or-passthrough/tasks.md#task-11
 	 */
 	public function requireSettlementModeConsistency(array $claim): bool {
 		try {
@@ -198,7 +198,7 @@ class ExpenseReimbursementGuard {
 	 *
 	 * @return bool True when the claim may be approved via the standard gate.
 	 *
-	 * @spec openspec/changes/expense-reimbursement-or-passthrough/tasks.md#task-17
+	 * @spec openspec/changes/archive/2026-06-14-expense-reimbursement-or-passthrough/tasks.md#task-17
 	 */
 	public function requireMarkupApprovalIfThreshold(array $claim): bool {
 		try {
@@ -279,7 +279,7 @@ class ExpenseReimbursementGuard {
 	 *
 	 * @return bool True when the pass-through claim may transition to invoiced.
 	 *
-	 * @spec openspec/changes/expense-reimbursement-or-passthrough/tasks.md#task-11
+	 * @spec openspec/changes/archive/2026-06-14-expense-reimbursement-or-passthrough/tasks.md#task-11
 	 */
 	public function requirePassThroughMode(array $claim): bool {
 		try {
@@ -330,7 +330,7 @@ class ExpenseReimbursementGuard {
 	 *
 	 * @return bool True when the GL transaction is reversed and the mode-change is permitted.
 	 *
-	 * @spec openspec/changes/expense-reimbursement-or-passthrough/tasks.md#task-16
+	 * @spec openspec/changes/archive/2026-06-14-expense-reimbursement-or-passthrough/tasks.md#task-16
 	 */
 	public function requireGlReversalForModeChange(array $claim): bool {
 		try {
