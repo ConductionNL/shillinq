@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookings-pipelinq-customer-bridge-09-async-retry/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-09-async-retry/tasks.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -47,7 +47,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * Verifies the dead-letter dashboard endpoints.
  *
- * @spec openspec/changes/bookings-pipelinq-customer-bridge-09-async-retry/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-09-async-retry/tasks.md
  */
 final class TimelineDeadLetterControllerTest extends TestCase {
 

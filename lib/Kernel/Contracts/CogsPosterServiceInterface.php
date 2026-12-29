@@ -46,7 +46,7 @@ interface CogsPosterServiceInterface {
 	 *
 	 * @return array<string,mixed> Result envelope with 'posted' bool, 'transaction', 'valuation'.
 	 *
-	 * @spec openspec/changes/inventory-valuation-fifo-avg/tasks.md#task-9
+	 * @spec openspec/changes/archive/2026-06-14-inventory-valuation-fifo-avg/tasks.md#task-9
 	 */
 	public function postCogs(array $move, array $valuation, int $cogsCents): array;
 }//end interface

@@ -44,7 +44,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-vpb-mkb/specs/bookkeeping-vpb-mkb/spec.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-vpb-mkb/specs/bookkeeping-vpb-mkb/spec.md
  */
 
 declare(strict_types=1);
@@ -64,7 +64,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
  * transitions as OCA\Shillinq\Lifecycle\VpbAangifteGuard::<method>. Every guard
  * fails closed: any exception or malformed input denies the transition (CWE-863).
  *
- * @spec openspec/changes/bookkeeping-vpb-mkb/specs/bookkeeping-vpb-mkb/spec.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-vpb-mkb/specs/bookkeeping-vpb-mkb/spec.md
  */
 class VpbAangifteGuard {
 	/**
@@ -110,7 +110,7 @@ class VpbAangifteGuard {
 	 *
 	 * @return bool True when the aangifte may be ingediend.
 	 *
-	 * @spec openspec/changes/bookkeeping-vpb-mkb/specs/bookkeeping-vpb-mkb/spec.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-vpb-mkb/specs/bookkeeping-vpb-mkb/spec.md
 	 */
 	public function canIndienen(string $taxReturnId, ?array $object = null): bool {
 		try {
@@ -152,7 +152,7 @@ class VpbAangifteGuard {
 	 *
 	 * @return bool True when the aanslag may be marked ontvangen.
 	 *
-	 * @spec openspec/changes/bookkeeping-vpb-mkb/specs/bookkeeping-vpb-mkb/spec.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-vpb-mkb/specs/bookkeeping-vpb-mkb/spec.md
 	 */
 	public function canAanslagOntvangen(string $assessmentId, ?array $object = null): bool {
 		try {
@@ -193,7 +193,7 @@ class VpbAangifteGuard {
 	 *
 	 * @return bool True when the voeging is permitted.
 	 *
-	 * @spec openspec/changes/bookkeeping-vpb-mkb/specs/bookkeeping-vpb-mkb/spec.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-vpb-mkb/specs/bookkeeping-vpb-mkb/spec.md
 	 */
 	public function canVoegen(string $unitId, ?array $object = null): bool {
 		try {

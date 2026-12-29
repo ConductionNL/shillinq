@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-001)
+ * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-001)
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -296,7 +296,7 @@ final class ObjectPaymentRequestValidatorTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-003)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-003)
 	 */
 	public function testTheBeneficiaryJoinsTheUniquenessKey(): void {
 		$existing = [$this->contributionFor('child-a', ['id' => 'pr-a'])];
@@ -317,7 +317,7 @@ final class ObjectPaymentRequestValidatorTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-003)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-003)
 	 */
 	public function testAMissingBeneficiaryOnlyCollidesWithAnotherMissingOne(): void {
 		$existing = [$this->contributionFor('child-a', ['id' => 'pr-a'])];

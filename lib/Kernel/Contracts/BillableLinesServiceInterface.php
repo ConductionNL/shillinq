@@ -49,7 +49,7 @@ interface BillableLinesServiceInterface {
 	 *
 	 * @return array{timeEntries: list<array<string,mixed>>, expenses: list<array<string,mixed>>}
 	 *
-	 * @spec openspec/changes/invoice-from-time-and-expense/tasks.md#task-15
+	 * @spec openspec/changes/archive/2026-06-14-invoice-from-time-and-expense/tasks.md#task-15
 	 */
 	public function forCustomer(string $administrationId, string $customerId, array $filter): array;
 
@@ -65,7 +65,7 @@ interface BillableLinesServiceInterface {
 	 *
 	 * @return list<string> The foreign ids, time entries first.
 	 *
-	 * @spec openspec/changes/invoice-from-time-and-expense/tasks.md#task-15
+	 * @spec openspec/changes/archive/2026-06-14-invoice-from-time-and-expense/tasks.md#task-15
 	 */
 	public function foreignLineIds(string $administrationId, string $customerId, array $timeEntryIds, array $expenseIds): array;
 

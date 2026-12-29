@@ -8,7 +8,7 @@
  *
  * SHILLINQ_GOLDEN_RECORD=1 rewrites the record.
  *
- * @spec openspec/changes/shillinq-invoice-quick-draft/proposal.md
+ * @spec openspec/changes/archive/2026-06-14-shillinq-invoice-quick-draft/proposal.md
  */
 
 import { afterEach, describe, it, vi } from 'vitest'

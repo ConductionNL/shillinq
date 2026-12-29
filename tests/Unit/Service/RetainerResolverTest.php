@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/invoice-from-time-and-expense/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-invoice-from-time-and-expense/tasks.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -37,8 +37,8 @@ use Psr\Log\LoggerInterface;
  * money inputs — plus the REQ-001 administration scope (ADR-005 Rule 3) that
  * keeps another tenant's retainer unreachable.
  *
- * @spec openspec/changes/invoice-from-time-and-expense/tasks.md
- * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
+ * @spec openspec/changes/archive/2026-06-14-invoice-from-time-and-expense/tasks.md
+ * @spec openspec/specs/security-endpoint-guards/spec.md#req-001
  */
 final class RetainerResolverTest extends TestCase {
 	use BacksObjectService;
@@ -328,7 +328,7 @@ final class RetainerResolverTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-001
 	 */
 	public function testCrossTenantScheduleIsNotResolved(): void {
 		$rows = [
@@ -373,7 +373,7 @@ final class RetainerResolverTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-001
 	 */
 	public function testEmptyAdministrationScopeFailsClosed(): void {
 		$rows = [

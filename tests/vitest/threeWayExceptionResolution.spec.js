@@ -6,7 +6,7 @@
  * the resolution call (its guard, request, the two response shapes and the
  * error message).
  *
- * @spec openspec/changes/three-way-match-delivery-date-exception/specs/bookkeeping-three-way-matching-engine/spec.md
+ * @spec openspec/specs/bookkeeping-three-way-matching-engine/spec.md
  */
 
 import axios from '@nextcloud/axios'

@@ -26,7 +26,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/platform-properties/specs/platform-properties/spec.md
+ * @spec openspec/specs/platform-properties/spec.md
  */
 
 declare(strict_types=1);
@@ -172,7 +172,7 @@ class PlatformPropertiesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/platform-properties/tasks.md#2-a-test-that-keeps-the-properties-true
+	 * @spec openspec/changes/archive/2026-11-17-platform-properties/tasks.md#2-a-test-that-keeps-the-properties-true
 	 */
 	public function testTheAppIsEuplAndNeedsOnlyOpenRegister(): void {
 		$info = simplexml_load_string(self::read(path: 'appinfo/info.xml'));
@@ -192,7 +192,7 @@ class PlatformPropertiesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/platform-properties/tasks.md#2-a-test-that-keeps-the-properties-true
+	 * @spec openspec/changes/archive/2026-11-17-platform-properties/tasks.md#2-a-test-that-keeps-the-properties-true
 	 */
 	public function testEveryRoutedMethodCarriesAnAccessAttribute(): void {
 		$routed = self::routedMethods();
@@ -216,7 +216,7 @@ class PlatformPropertiesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/platform-properties/tasks.md#2-a-test-that-keeps-the-properties-true
+	 * @spec openspec/changes/archive/2026-11-17-platform-properties/tasks.md#2-a-test-that-keeps-the-properties-true
 	 */
 	public function testEveryPublicMethodIsAllowListedWithItsCheck(): void {
 		$public = [];
@@ -244,7 +244,7 @@ class PlatformPropertiesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/platform-properties/tasks.md#2-a-test-that-keeps-the-properties-true
+	 * @spec openspec/changes/archive/2026-11-17-platform-properties/tasks.md#2-a-test-that-keeps-the-properties-true
 	 */
 	public function testSignInStaysNextclouds(): void {
 		$sessions = [];
@@ -268,7 +268,7 @@ class PlatformPropertiesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/platform-properties/tasks.md#2-a-test-that-keeps-the-properties-true
+	 * @spec openspec/changes/archive/2026-11-17-platform-properties/tasks.md#2-a-test-that-keeps-the-properties-true
 	 */
 	public function testTheDutchAndEnglishCataloguesParse(): void {
 		foreach (['nl', 'en'] as $locale) {

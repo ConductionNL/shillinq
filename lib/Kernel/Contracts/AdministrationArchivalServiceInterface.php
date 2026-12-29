@@ -53,7 +53,7 @@ interface AdministrationArchivalServiceInterface {
 	 *
 	 * @throws RuntimeException When the administration is missing or read-only.
 	 *
-	 * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-17
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-17
 	 */
 	public function assertWritableById(string $administrationId): void;
 }//end interface

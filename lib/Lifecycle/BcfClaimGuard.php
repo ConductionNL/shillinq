@@ -35,7 +35,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-bcf-vat-compensation/specs.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-bcf-vat-compensation/specs.md
  */
 
 declare(strict_types=1);
@@ -58,7 +58,7 @@ use Psr\Log\LoggerInterface;
  * x-openregister-lifecycle transitions.submit.requires as
  * OCA\Shillinq\Lifecycle\BcfClaimGuard::canSubmit.
  *
- * @spec openspec/changes/bookkeeping-bcf-vat-compensation/specs.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-bcf-vat-compensation/specs.md
  */
 class BcfClaimGuard {
 	/**
@@ -95,7 +95,7 @@ class BcfClaimGuard {
 	 *
 	 * @return bool True when the claim may transition to submitted.
 	 *
-	 * @spec openspec/changes/bookkeeping-bcf-vat-compensation/specs.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-bcf-vat-compensation/specs.md
 	 */
 	public function canSubmit(string $bcfClaimId, ?array $object = null): bool {
 		try {
