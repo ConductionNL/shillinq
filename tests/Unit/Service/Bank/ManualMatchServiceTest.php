@@ -85,7 +85,7 @@ final class ManualMatchServiceTest extends TestCase {
 		$line = static fn (string $id, float $amount, string $remittance): array => [
 			'id' => $id, 'lineId' => 'L-' . $id, 'statementId' => 'stmt-1', 'lineNumber' => 1, 'valueDate' => '2026-09-15',
 			'amount' => $amount, 'currency' => 'EUR', 'remittanceInfo' => $remittance, 'counterpartyName' => 'Tegenpartij',
-			'status' => 'unmatched', 'matchState' => 'unmatched', 'administrationId' => 'adm-gv',
+			'status' => 'unmatched', 'administrationId' => 'adm-gv',
 		];
 		$this->store = new InMemoryObjectServiceStub(
 			[
@@ -246,7 +246,7 @@ final class ManualMatchServiceTest extends TestCase {
 
 		$line = $this->stored(schema: 'BankStatementLine', id: 'line-devries');
 		self::assertSame("amount: -2420\nremittanceInfo: factuur sept", $line['rawPayload']);
-		self::assertSame('confirmed', $line['matchState']);
+		self::assertNotSame('', (string)($line['reconciliationMatchId'] ?? ''), 'the line points at its confirmed match');
 		self::assertIsString($line['rawPayload'], 'rawPayload is the string the schema declares');
 
 	}//end testALineSourceReadAsAnArrayIsStoredAsTextAgain()
@@ -265,7 +265,7 @@ final class ManualMatchServiceTest extends TestCase {
 
 		$line = $this->stored(schema: 'BankStatementLine', id: 'line-devries');
 		self::assertSame('amount: -2420', $line['rawPayload']);
-		self::assertSame('confirmed', $line['matchState']);
+		self::assertNotSame('', (string)($line['reconciliationMatchId'] ?? ''), 'the line points at its confirmed match');
 
 	}//end testALineSourceThatIsTextIsLeftAlone()
 
