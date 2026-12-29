@@ -92,7 +92,7 @@ final class LinkSeededVatCodesTest extends TestCase {
 	public function testTheStepIsNamed(): void {
 		$step = new LinkSeededVatCodes($this->settings(), $this->createMock(LoggerInterface::class), (new InMemoryObjectStore())->mock($this));
 
-		self::assertSame('Shillinq: link the VAT codes to each administration\'s VAT ledger', $step->getName());
+		self::assertSame('Shillinq: link the VAT codes to each administration\'s VAT ledgers', $step->getName());
 	}//end testTheStepIsNamed()
 
 	/**
