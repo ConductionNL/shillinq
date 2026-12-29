@@ -228,6 +228,7 @@ final class LookupWarnings extends AbstractLogger {
  * @covers \OCA\Shillinq\Reporting\ReportGenerationService
  * @uses   \OCA\Shillinq\Kernel\Model\GeneratedFile
  * @uses   \OCA\Shillinq\Reporting\ReportCatalogue
+ * @uses   \OCA\Shillinq\Reporting\EngineTemplateReport
  * @uses   \OCA\Shillinq\Reporting\SystemTagAssigner
  * @uses   \OCA\Shillinq\Reporting\TaggedFileStore
  * @uses   \OCA\Shillinq\Reporting\TaggedFileStoreLog

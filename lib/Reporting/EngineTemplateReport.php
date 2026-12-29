@@ -46,6 +46,11 @@ final class EngineTemplateReport implements ReportGeneratorInterface {
 	public const RENDERER = 'OCA\OpenRegister\Kernel\Contracts\ScheduledTemplateReportInterface';
 
 	/**
+	 * OpenRegister's object service, through which the template is found.
+	 */
+	public const OBJECTS = 'OCA\OpenRegister\Service\ObjectService';
+
+	/**
 	 * The register and schema the templates live in.
 	 */
 	public const TEMPLATE_REGISTER = 'report-templates';
@@ -118,22 +123,11 @@ final class EngineTemplateReport implements ReportGeneratorInterface {
 	 * @spec openspec/changes/trial-balance-report-template/specs/bookkeeping-trial-balance/spec.md
 	 */
 	public function generate(array $context, string $format): GeneratedFile {
-		if ($this->container->has(self::RENDERER) === false) {
+		if ($this->isOpenRegisterAvailable() === false) {
 			throw new RuntimeException('This OpenRegister cannot render report templates.');
 		}
 
-		$rendered = $this->container->get(self::RENDERER)->run(
-			[
-				'templateId' => $this->templateId(),
-				'period' => 'previous-month',
-				'format' => $format,
-				'parameters' => [
-					'administrationId' => (string)($context['administrationId'] ?? ''),
-					'periodId' => (string)($context['period'] ?? ''),
-				],
-			],
-			new DateTimeImmutable()
-		);
+		$rendered = $this->container->get(self::RENDERER)->run($this->runOptions(context: $context, format: $format), new DateTimeImmutable());
 
 		return new GeneratedFile(
 			fileName: $this->fileName(context: $context, format: $format),
@@ -145,6 +139,40 @@ final class EngineTemplateReport implements ReportGeneratorInterface {
 	}//end generate()
 
 	/**
+	 * Whether OpenRegister offers the template renderer and the object
+	 * service this report reads its template through.
+	 *
+	 * @return bool
+	 */
+	private function isOpenRegisterAvailable(): bool {
+		return $this->container->has(self::RENDERER) === true && $this->container->has(self::OBJECTS) === true;
+
+	}//end isOpenRegisterAvailable()
+
+	/**
+	 * The renderer's options: the template, the format, and the administration
+	 * and period as parameters. The template has no date window, so the
+	 * relative period narrows nothing.
+	 *
+	 * @param array<string, mixed> $context The request.
+	 * @param string               $format  The format.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function runOptions(array $context, string $format): array {
+		return [
+			'templateId' => $this->templateId(),
+			'period' => 'previous-month',
+			'format' => $format,
+			'parameters' => [
+				'administrationId' => (string)($context['administrationId'] ?? ''),
+				'periodId' => (string)($context['period'] ?? ''),
+			],
+		];
+
+	}//end runOptions()
+
+	/**
 	 * The installed template's id.
 	 *
 	 * @return string
@@ -152,21 +180,13 @@ final class EngineTemplateReport implements ReportGeneratorInterface {
 	 * @throws RuntimeException When the template is not installed.
 	 */
 	private function templateId(): string {
-		$rows = $this->container->get('OCA\OpenRegister\Service\ObjectService')
+		$rows = $this->container->get(self::OBJECTS)
 			->setRegister(self::TEMPLATE_REGISTER)
 			->setSchema(self::TEMPLATE_REGISTER)
 			->findAll(['limit' => 1, 'filters' => ['slug' => $this->template]]);
 
-		if (is_array($rows) === false) {
-			$rows = [];
-		}
-
-		foreach ($rows as $row) {
-			if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
-				$row = (array)$row->jsonSerialize();
-			}
-
-			$id = (string)(((array)$row)['id'] ?? ((array)$row)['@self']['id'] ?? '');
+		foreach ((array)$rows as $row) {
+			$id = self::rowId(row: $row);
 			if ($id !== '') {
 				return $id;
 			}
@@ -175,6 +195,24 @@ final class EngineTemplateReport implements ReportGeneratorInterface {
 		throw new RuntimeException(sprintf('The report template %s is not installed.', $this->template));
 
 	}//end templateId()
+
+	/**
+	 * A found object's id, whether it came back as an array or an entity.
+	 *
+	 * @param mixed $row The found object.
+	 *
+	 * @return string '' when it has none
+	 */
+	private static function rowId(mixed $row): string {
+		if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
+			$row = (array)$row->jsonSerialize();
+		}
+
+		$row = (array)$row;
+
+		return (string)($row['id'] ?? $row['@self']['id'] ?? '');
+
+	}//end rowId()
 
 	/**
 	 * The file name as the shillinq generators wrote it: catalogue id and period.

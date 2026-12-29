@@ -635,10 +635,8 @@ class ReportGenerationService implements ReportGenerationServiceInterface {
 		}//end foreach
 
 		// A catalogue entry that names an engine template renders through OpenRegister's report engine.
-		$found = array_merge($found, ReportCatalogue::engineReports(container: $this->container));
-
-		$this->generators = $found;
-		return $found;
+		$this->generators = array_merge($found, ReportCatalogue::engineReports(container: $this->container));
+		return $this->generators;
 	}//end generators()
 
 	/**
