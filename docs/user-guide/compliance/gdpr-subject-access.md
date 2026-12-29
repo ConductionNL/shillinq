@@ -125,8 +125,8 @@ captures the snapshot but the export pipeline strips PII at render
 time).
 
 The export operation itself is recorded in the OR audit-trail with
-`action: export_request`, `actor: eve`, `scope: subject`,
-`actorFilter: frank.de.boer`, so an auditor can later prove who
+`action: compliance.export_requested`, `actor: eve`, and the scope
+(`subject`) and format in its details, so an auditor can later prove who
 exported what and when.
 
 ## Worked example 2 — vendor requests GDPR article 17 destruction proof
