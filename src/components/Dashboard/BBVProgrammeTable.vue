@@ -16,7 +16,7 @@
    unconfigured   ⚪
 
  Row clicks navigate to the slice-07 mapping detail page
- (BudgetMappingDetail) so the officer can drill into the GL ↔ programme
+ (BudgetBBVMappingDetail) so the officer can drill into the GL ↔ programme
  split. The router name is the manifest id slice 04 will register; if
  the route is not yet present the router will simply no-op (safe
  fallback) — the click handler also $emits 'row-click' so embedders
@@ -203,7 +203,7 @@ export default {
 			if (this.$router && row.programmeCode) {
 				try {
 					this.$router.push({
-						name: 'BudgetMappingDetail',
+						name: 'BudgetBBVMappingDetail',
 						params: { id: row.programmeCode },
 					})
 				} catch (_e) {
