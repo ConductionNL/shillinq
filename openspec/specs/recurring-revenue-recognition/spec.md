@@ -257,6 +257,8 @@ same register. The service and its read endpoint SHALL be delivered by the chain
 `order-revenue-recognition-engine` change (kind: code), NOT by this head change.
 
 #### Scenario: Schema-stored, code-recognized
+@e2e exclude a statement about the state of the head change when it merged, not a behaviour a test can drive today: the engine it waited for has since shipped as lib/Service/RevenueRecognitionService.php, so its second half no longer holds. What stays true, that SalesOrder and SalesOrderLine objects validate against the declared schemas the way OpenRegister validates a save, is asserted by tests/Unit/Register/SalesOrderRecognitionSchemaTest.php (phpunit).
+
 
 - **WHEN** the head change is merged
 - **THEN** `SalesOrder` and `SalesOrderLine` objects can be created, read, and audit-trailed
@@ -430,6 +432,8 @@ usable in date-diff arithmetic and an `overlap_days × rate` reducer). This boun
 existing `EmuCalculator` guard precedent in the same register.
 
 #### Scenario: Schemas stay declarative; only recognition is code
+@e2e exclude an architecture constraint on the merged change (ADR-031), not user-visible behaviour. The recognition arithmetic and its endpoint are asserted by tests/Unit/Service/RevenueRecognitionCalculatorTest.php and tests/Unit/Controller/RecognitionControllerTest.php (phpunit); that no reducer was added to OpenRegister's aggregation core is a review matter in openregister, not a shillinq test. The spec names the service as OCA\Shillinq\Recognition\RevenueRecognitionService; it lives at OCA\Shillinq\Service\RevenueRecognitionService.
+
 
 - **WHEN** this engine change is merged
 - **THEN** `SalesOrder` / `SalesOrderLine` storage, enums, lifecycle, audit and RBAC MUST remain
