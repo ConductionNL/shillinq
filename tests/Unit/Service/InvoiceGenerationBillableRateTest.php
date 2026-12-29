@@ -240,6 +240,38 @@ final class InvoiceGenerationBillableRateTest extends TestCase {
 	}//end testTwoPeopleOnOneInvoiceKeepTheirOwnRates()
 
 	/**
+	 * Alice's rate rises to EUR 140 after the draft exists: the stored draft lines
+	 * still carry EUR 130 and the draft total does not move.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/rate-card-management/spec.md#scenario-a-later-rate-change-leaves-a-drafted-line-alone
+	 */
+	public function testALaterRateChangeLeavesADraftedLineAlone(): void {
+		$invoice = $this->service()->draftInvoice(self::request(['te-alice', 'te-bram']));
+		self::assertSame(1320.0, $invoice['netAmount']);
+
+		// Alice's user rate changes to EUR 140 from 1 October 2026.
+		$data = new \ReflectionProperty($this->store, 'data');
+		$rows = $data->getValue($this->store);
+		foreach ($rows['RateSchedule'] as $index => $row) {
+			if ($row['id'] === 'rs-alice') {
+				$rows['RateSchedule'][$index]['rate'] = 140.0;
+				$rows['RateSchedule'][$index]['effectiveDate'] = '2026-10-01';
+			}
+		}
+
+		$data->setValue($this->store, $rows);
+		$changed = array_values(array_filter($rows['RateSchedule'], static fn (array $row): bool => $row['id'] === 'rs-alice'));
+		self::assertSame(140.0, $changed[0]['rate']);
+
+		$stored = $this->store->setSchema('BillableInvoiceLine')->findAllRows();
+		$cents = array_map(static fn (array $line): int => $line['rateApplied']['rateCents'], $stored);
+		self::assertSame([13000, 12000], $cents);
+		self::assertSame(1320.0, $invoice['netAmount']);
+	}//end testALaterRateChangeLeavesADraftedLineAlone()
+
+	/**
 	 * An hour of a person without an assignment refuses the draft, naming her
 	 * and the date, and nothing is written.
 	 *
