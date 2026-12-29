@@ -27,6 +27,7 @@ for (const file of fs.readdirSync(fragmentDir).filter((f) => f.endsWith('.json')
 const flattenMenu = (items) => items.flatMap((item) => [item, ...flattenMenu(item.children ?? [])])
 const menu = flattenMenu(base.menu)
 const pagesWithId = (id) => pages.filter((p) => p.id === id)
+const landing = fs.readFileSync(path.join(root, 'src/components/bookkeeping/BookkeepingOverview.vue'), 'utf8')
 
 describe('shillinq-nav-ia-cleanup', () => {
 	it('labels the JournalEntry entry Manual Journals, beside General Ledger', () => {
@@ -51,13 +52,26 @@ describe('shillinq-nav-ia-cleanup', () => {
 		expect(page[0].title).toBe('Manual Journals')
 	})
 
+	/**
+	 * @spec openspec/specs/shillinq-nav-ia-cleanup/spec.md#scenario-only-one-project-nav-entry-remains
+	 */
 	it('has no ProjectenOverzicht page and no menu entry that opens one', () => {
 		expect(pagesWithId('ProjectenOverzicht')).toHaveLength(0)
 		expect(menu.filter((m) => m.route === 'ProjectenOverzicht' || m.id === 'ProjectenOverzicht')).toHaveLength(0)
+		// The Project schema keeps its one home, the Projects page, and the Bookkeeping landing page cards it.
+		const projects = pagesWithId('Projects')
+		expect(projects).toHaveLength(1)
+		const sameSchema = pages.filter((p) => p.type === 'index' && p.config?.schema === projects[0].config.schema)
+		expect(sameSchema.map((p) => p.id)).toEqual(['Projects'])
+		expect(landing).toContain("id: 'Projects'")
 	})
 
+	/**
+	 * @spec openspec/specs/shillinq-nav-ia-cleanup/spec.md#scenario-utilisatie-is-relocated-not-merged
+	 */
 	it('keeps Utilisatie as its own page and leaves CostProjects retired', () => {
 		expect(pagesWithId('Utilisatie')).toHaveLength(1)
+		expect(landing).toContain("route: 'Utilisatie'")
 		expect(pagesWithId('CostProjects')).toHaveLength(0)
 		expect(menu.filter((m) => m.id === 'CostProjects')).toHaveLength(0)
 	})
