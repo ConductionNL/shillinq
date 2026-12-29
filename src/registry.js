@@ -853,6 +853,7 @@ export default {
 
 	// shillinq-delegate-signing (REQ-SIGN-007): the Audit Trail header links to
 	// the signing trail page, which no longer has a menu entry.
+	// @custom-widget-ratchet exclude a logs page has no link option in the manifest schema and Ruben decided (28 Dec, story #4581) that the Audit Trail links to the signing trail page; no built-in widget renders a header link.
 	SigningTrailLink: {
 		kind: 'widget',
 		component: SigningTrailLink,
