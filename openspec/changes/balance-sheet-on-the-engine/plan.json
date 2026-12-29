@@ -1,0 +1,18 @@
+{
+  "change": "balance-sheet-on-the-engine",
+  "project": "shillinq",
+  "repo": "ConductionNL/shillinq",
+  "base_branch": "main",
+  "tracking_issue": 4283,
+  "feature_branch": "feature/4283/balance-sheet-on-the-engine",
+  "created": "2026-12-29",
+  "tasks": [
+    { "id": 1, "title": "1. Write the OpenSpec change for this report", "status": "done" },
+    { "id": 2, "title": "2. A ledger line carries its transaction's posting date", "status": "done" },
+    { "id": 3, "title": "3. A repair step that stamps the posting date on existing books", "status": "done" },
+    { "id": 4, "title": "4. Define the template statement-balance-sheet", "status": "todo" },
+    { "id": 5, "title": "5. Parity test: old code against the template on a fixture", "status": "todo" },
+    { "id": 6, "title": "6. Point the screen, route, exports and schedules at the engine", "status": "todo" },
+    { "id": 7, "title": "7. Remove the old classes, routes and tests", "status": "todo" }
+  ]
+}

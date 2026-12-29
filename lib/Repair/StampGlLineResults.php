@@ -3,10 +3,11 @@
 /**
  * Stamp GL Line Results (repair step)
  *
- * Stamps accountClass and countsInResult on the lines of every transaction
- * that was posted or reversed before GLLineResultStampListener existed, so the
- * segment results include the history (reporting-segment-results, design
- * Migration Plan). Idempotent: a line whose stamp is already right is not
+ * Stamps accountClass, countsInResult and postingDate on the lines of every
+ * transaction that was posted or reversed before GLLineResultStampListener
+ * existed, or before lines carried their posting date, so the segment results
+ * and the balance sheet template include the history (reporting-segment-results,
+ * design Migration Plan; balance-sheet-on-the-engine). Idempotent: a line whose stamp is already right is not
  * written again. A failure is reported and never blocks the upgrade.
  *
  * @category Repair
@@ -67,7 +68,7 @@ class StampGlLineResults implements IRepairStep {
 	 * @return string The name.
 	 */
 	public function getName(): string {
-		return 'Shillinq: stamp the account class and result inclusion on posted ledger lines';
+		return 'Shillinq: stamp the account class, result inclusion and posting date on posted ledger lines';
 
 	}//end getName()
 

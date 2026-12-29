@@ -42,7 +42,7 @@ use OCA\Shillinq\Service\RegisterLocation;
 use OCA\Shillinq\Util\ObjectIdentifier;
 
 /**
- * Stamps accountClass and countsInResult on the lines of a transaction.
+ * Stamps accountClass, countsInResult and postingDate on the lines of a transaction.
  */
 class GlLineResultStamps implements GlLineResultStampsInterface {
 	use ReadsSourceRowsInBatches;
@@ -221,8 +221,12 @@ class GlLineResultStamps implements GlLineResultStampsInterface {
 				)
 			),
 			'countsInResult' => $counts,
+			'postingDate'    => self::postingDate(transaction: $transaction),
 		];
-		if (($data['accountClass'] ?? null) === $stamp['accountClass'] && ($data['countsInResult'] ?? null) === $counts) {
+		if (($data['accountClass'] ?? null) === $stamp['accountClass']
+			&& ($data['countsInResult'] ?? null) === $counts
+			&& ($data['postingDate'] ?? null) === $stamp['postingDate']
+		) {
 			return false;
 		}
 
@@ -239,6 +243,26 @@ class GlLineResultStamps implements GlLineResultStampsInterface {
 		return true;
 
 	}//end stamp()
+
+	/**
+	 * The transaction's posting date as a line carries it, so a report can
+	 * count a line up to a date without reading its transaction.
+	 *
+	 * @param array<string, mixed> $transaction The GLTransaction.
+	 *
+	 * @return string|null YYYY-MM-DD, or null when the transaction has none.
+	 *
+	 * @spec openspec/changes/balance-sheet-on-the-engine/specs/bookkeeping-financial-statements/spec.md#scenario-a-ledger-line-carries-its-posting-date
+	 */
+	public static function postingDate(array $transaction): ?string {
+		$date = substr((string)($transaction['postingDate'] ?? ''), 0, 10);
+		if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) !== 1) {
+			return null;
+		}
+
+		return $date;
+
+	}//end postingDate()
 
 	/**
 	 * The account type of an account number in an administration, '' when unknown.

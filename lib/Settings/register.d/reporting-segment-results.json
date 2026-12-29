@@ -29,6 +29,14 @@
             "example": "pnl",
             "title": "Account class"
           },
+          "postingDate": {
+              "type": "string",
+              "format": "date",
+              "description": "The posting date of the line's transaction, copied when the line is stamped, so a report can count the lines up to a date without reading the transactions.",
+              "nullable": true,
+              "example": "2026-03-31",
+              "title": "Posting date"
+          },
           "countsInResult": {
             "type": "boolean",
             "description": "True while the line's transaction is posted and not reversed. A draft line, and the lines of a reversed transaction and of its reversal, do not count.",

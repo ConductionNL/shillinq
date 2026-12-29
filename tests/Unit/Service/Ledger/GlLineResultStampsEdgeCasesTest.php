@@ -188,7 +188,7 @@ class GlLineResultStampsEdgeCasesTest extends TestCase {
 	}//end testAnUnknownOrEmptyTransactionStampsNothing()
 
 	/**
-	 * The patch adds the two stamps to the line's id and changes nothing else; a line without an id is skipped.
+	 * The patch adds the three stamps to the line's id and changes nothing else; a line without an id is skipped.
 	 *
 	 * @return void
 	 */
@@ -196,7 +196,7 @@ class GlLineResultStampsEdgeCasesTest extends TestCase {
 		$this->seed(
 			[
 				'Account'       => [['id' => 'a', 'accountNumber' => '8000', 'accountType' => 'revenue', 'administrationId' => self::ADMIN]],
-				'GLTransaction' => [self::tx(self::TX)],
+				'GLTransaction' => [self::tx(self::TX, ['postingDate' => '2026-03-31T10:00:00+00:00'])],
 				'GLLine'        => [
 					['id' => 'l1', 'transactionId' => self::TX, 'accountNumber' => '8000', 'amount' => 10.0],
 					['transactionId' => self::TX, 'accountNumber' => '8000'],
@@ -206,9 +206,9 @@ class GlLineResultStampsEdgeCasesTest extends TestCase {
 
 		$this->assertSame(1, $this->stamps()->stampTransaction(self::TX));
 		// The store merges a patch into the stored line, so the line comes back
-		// whole with the two stamps added and nothing else changed.
+		// whole with the three stamps added and nothing else changed.
 		$this->assertEquals(
-			[['id' => 'l1', 'transactionId' => self::TX, 'accountNumber' => '8000', 'amount' => 10.0, 'accountClass' => 'pnl', 'countsInResult' => true]],
+			[['id' => 'l1', 'transactionId' => self::TX, 'accountNumber' => '8000', 'amount' => 10.0, 'accountClass' => 'pnl', 'countsInResult' => true, 'postingDate' => '2026-03-31']],
 			$this->savedTo('GLLine')
 		);
 		$this->assertFalse($this->stamps()->stampLine(['transactionId' => self::TX, 'accountNumber' => '8000']));
@@ -358,4 +358,42 @@ class GlLineResultStampsEdgeCasesTest extends TestCase {
 		$this->assertSame([], $this->saved);
 
 	}//end testAReversalAlsoRestampsTheTransactionItReverses()
+	/**
+	 * A line carries the date part of its transaction's posting date, and no date when the transaction has none.
+	 *
+	 * @return void
+	 */
+	public function testThePostingDateIsTheDatePartOfTheTransactionsDate(): void {
+		$this->assertSame('2026-03-31', GlLineResultStamps::postingDate(['postingDate' => '2026-03-31T23:59:00+02:00']));
+		$this->assertSame('2026-01-01', GlLineResultStamps::postingDate(['postingDate' => '2026-01-01']));
+		$this->assertNull(GlLineResultStamps::postingDate([]));
+		$this->assertNull(GlLineResultStamps::postingDate(['postingDate' => 'soon']));
+		$this->assertNull(GlLineResultStamps::postingDate(['postingDate' => null]));
+
+	}//end testThePostingDateIsTheDatePartOfTheTransactionsDate()
+
+	/**
+	 * A line stamped before lines carried a date gets its date on the next stamp; a dated line is left alone.
+	 *
+	 * @return void
+	 */
+	public function testALineWithoutItsPostingDateIsStampedAgain(): void {
+		$this->seed(
+			[
+				'Account'       => [['id' => 'a', 'accountNumber' => '1000', 'accountType' => 'assets', 'administrationId' => self::ADMIN]],
+				'GLTransaction' => [self::tx(self::TX, ['postingDate' => '2026-05-02'])],
+				'GLLine'        => [
+					['id' => 'old', 'transactionId' => self::TX, 'accountNumber' => '1000', 'accountClass' => 'balance', 'countsInResult' => true],
+					['id' => 'new', 'transactionId' => self::TX, 'accountNumber' => '1000', 'accountClass' => 'balance', 'countsInResult' => true, 'postingDate' => '2026-05-02'],
+				],
+			]
+		);
+
+		$this->assertSame(1, $this->stamps()->stampTransaction(self::TX));
+		$this->assertEquals(
+			[['id' => 'old', 'transactionId' => self::TX, 'accountNumber' => '1000', 'accountClass' => 'balance', 'countsInResult' => true, 'postingDate' => '2026-05-02']],
+			$this->savedTo('GLLine')
+		);
+
+	}//end testALineWithoutItsPostingDateIsStampedAgain()
 }//end class
