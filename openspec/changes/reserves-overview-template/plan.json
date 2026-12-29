@@ -1,0 +1,16 @@
+{
+  "change": "reserves-overview-template",
+  "project": "shillinq",
+  "repo": "ConductionNL/shillinq",
+  "base_branch": "main",
+  "tracking_issue": 4302,
+  "feature_branch": "feature/4302/reserves-overview-template",
+  "created": "2026-12-29",
+  "tasks": [
+    {"id": 1, "title": "Write the OpenSpec change for this report", "status": "done"},
+    {"id": 2, "title": "Define the template reserves-overview in the register configuration", "status": "todo"},
+    {"id": 3, "title": "Parity test: old overview code against the template on a fixture", "status": "todo"},
+    {"id": 4, "title": "Point the screen, route, exports and schedules at the engine", "status": "todo"},
+    {"id": 5, "title": "Remove the old classes, routes and tests", "status": "todo"}
+  ]
+}
