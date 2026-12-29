@@ -55,7 +55,7 @@ class HumaniqGuardRecords {
 	 *
 	 * @spec openspec/changes/hours-to-humaniq/tasks.md#4-repoint-each-consumer-statutory-ones-last
 	 */
-	public static function fromEntries(array $entries): array {
+	public function fromEntries(array $entries): array {
 		$records = [];
 		foreach ($entries as $entry) {
 			$hours = ($entry['hours'] ?? null);
@@ -66,7 +66,7 @@ class HumaniqGuardRecords {
 			}
 
 			$records[] = [
-				'personId' => self::accountOf(entry: $entry),
+				'personId' => $this->accountOf(entry: $entry),
 				'workDate' => substr((string)($entry['date'] ?? ''), 0, 10),
 				'hours' => (float)$hours,
 				'category' => $category,
@@ -87,7 +87,7 @@ class HumaniqGuardRecords {
 	 *
 	 * @spec openspec/changes/hours-to-humaniq/tasks.md#4-repoint-each-consumer-statutory-ones-last
 	 */
-	private static function accountOf(array $entry): string {
+	private function accountOf(array $entry): string {
 		$account = trim((string)($entry['userId'] ?? ''));
 		if ($account !== '') {
 			return $account;

@@ -45,7 +45,8 @@ class UrencriteriumCutoverComparison {
 	/**
 	 * Wire collaborators.
 	 *
-	 * @param UrencriteriumGuard $guard The guard both counts go through.
+	 * @param UrencriteriumGuard  $guard   The guard both counts go through.
+	 * @param HumaniqGuardRecords $mapping Maps humaniq entries to the records the guard reads.
 	 *
 	 * @return void
 	 *
@@ -53,6 +54,7 @@ class UrencriteriumCutoverComparison {
 	 */
 	public function __construct(
 		private readonly UrencriteriumGuard $guard,
+		private readonly HumaniqGuardRecords $mapping = new HumaniqGuardRecords(),
 	) {
 	}//end __construct()
 
@@ -117,7 +119,7 @@ class UrencriteriumCutoverComparison {
 	 * @spec openspec/changes/hours-to-humaniq/specs/hours-to-humaniq/spec.md#requirement-req-h2h-003--statutory-hour-counts-are-proven-before-cutover
 	 */
 	public function asGuardRecords(array $entries): array {
-		return HumaniqGuardRecords::fromEntries(entries: $entries);
+		return $this->mapping->fromEntries(entries: $entries);
 	}//end asGuardRecords()
 
 	/**

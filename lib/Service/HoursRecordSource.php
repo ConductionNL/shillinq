@@ -41,12 +41,14 @@ class HoursRecordSource {
 	 *
 	 * @param HoursSourceSetting $setting Which source an administration reads.
 	 * @param HumaniqHoursReader $reader  Humaniq's hours.
+	 * @param HumaniqGuardRecords $mapping Maps humaniq entries to the records the guard reads.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private readonly HoursSourceSetting $setting,
 		private readonly HumaniqHoursReader $reader,
+		private readonly HumaniqGuardRecords $mapping = new HumaniqGuardRecords(),
 	) {
 	}//end __construct()
 
@@ -77,6 +79,6 @@ class HoursRecordSource {
 			throw new RuntimeException('Humaniq does not answer, so the hours of administration ' . $administrationId . ' cannot be counted.');
 		}
 
-		return HumaniqGuardRecords::fromEntries(entries: $entries);
+		return $this->mapping->fromEntries(entries: $entries);
 	}//end recordsFor()
 }//end class
