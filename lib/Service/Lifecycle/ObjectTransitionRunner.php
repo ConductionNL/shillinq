@@ -98,7 +98,7 @@ class ObjectTransitionRunner implements ObjectTransitionRunnerInterface {
 	 * @throws RuntimeException When the engine is not available.
 	 * @throws \Throwable Whatever the engine throws: a refused guard, a state it cannot leave.
 	 *
-	 * @spec openspec/changes/bookings-confirm-flow/tasks.md#task-10
+	 * @spec openspec/changes/archive/2026-06-14-bookings-confirm-flow/tasks.md#task-10
 	 */
 	public function runAsSystem(string $objectId, string $action, array $data = []): mixed {
 		if ($this->container->has(self::ENGINE_CLASS) === false) {
@@ -131,7 +131,7 @@ class ObjectTransitionRunner implements ObjectTransitionRunnerInterface {
 	 * @throws RuntimeException When the engine is not available.
 	 * @throws \Throwable Whatever the engine throws: a refused check or guard, a state it cannot leave.
 	 *
-	 * @spec openspec/changes/bookings-confirm-flow/tasks.md#task-10
+	 * @spec openspec/changes/archive/2026-06-14-bookings-confirm-flow/tasks.md#task-10
 	 */
 	public function runOnBehalfOf(IUser $actor, string $objectId, string $action, array $data = []): mixed {
 		if ($this->container->has(self::ENGINE_CLASS) === false) {

@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/sales-invoice-sending/tasks.md#task-3.1
+ * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md#task-3.1
  */
 
 declare(strict_types=1);

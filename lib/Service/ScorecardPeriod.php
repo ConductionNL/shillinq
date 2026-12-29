@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-purchase-order-3way-10-vendor-performance/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-purchase-order-3way-10-vendor-performance/tasks.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -31,7 +31,7 @@ use RuntimeException;
 /**
  * Period arithmetic for vendor scorecards.
  *
- * @spec openspec/changes/bookkeeping-purchase-order-3way-10-vendor-performance/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-purchase-order-3way-10-vendor-performance/tasks.md
  */
 final class ScorecardPeriod {
 
@@ -50,7 +50,7 @@ final class ScorecardPeriod {
 	 *
 	 * @param string $period Period code.
 	 *
-	 * @spec openspec/changes/bookkeeping-purchase-order-3way-10-vendor-performance/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-purchase-order-3way-10-vendor-performance/tasks.md
 	 */
 	public function __construct(private readonly string $period) {
 	}//end __construct()
@@ -62,7 +62,7 @@ final class ScorecardPeriod {
 	 *
 	 * @throws RuntimeException When the period is malformed.
 	 *
-	 * @spec openspec/changes/bookkeeping-purchase-order-3way-10-vendor-performance/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-purchase-order-3way-10-vendor-performance/tasks.md
 	 */
 	public function window(): array {
 		if (preg_match(self::MONTH, $this->period, $matches) === 1) {
@@ -88,7 +88,7 @@ final class ScorecardPeriod {
 	 *
 	 * @return string Prior period code, or '' when the code is not a month or quarter.
 	 *
-	 * @spec openspec/changes/bookkeeping-purchase-order-3way-10-vendor-performance/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-purchase-order-3way-10-vendor-performance/tasks.md
 	 */
 	public function prior(): string {
 		if (preg_match(self::MONTH, $this->period, $matches) === 1) {
@@ -111,7 +111,7 @@ final class ScorecardPeriod {
 	 *
 	 * @throws RuntimeException When the period is malformed.
 	 *
-	 * @spec openspec/changes/bookkeeping-purchase-order-3way-10-vendor-performance/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-purchase-order-3way-10-vendor-performance/tasks.md
 	 */
 	public function firstDay(): DateTimeImmutable {
 		return new DateTimeImmutable($this->window()['from']);

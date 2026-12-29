@@ -227,7 +227,7 @@ final class LegesIntakeStepServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/arinvoice-lines-and-portal-amounts/specs/portal-payment-initiation/spec.md (REQ-SPPI-008)
+	 * @spec openspec/specs/portal-payment-initiation/spec.md (REQ-SPPI-008)
 	 */
 	public function testALegesRequestForACustomerCarriesItsPortalScope(): void {
 		$service = $this->service(['FeeSchedule' => [$this->schedule()]]);

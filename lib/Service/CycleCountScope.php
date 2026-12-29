@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/inventory-cycle-count/tasks.md#task-10
+ * @spec openspec/changes/archive/2026-06-14-inventory-cycle-count/tasks.md#task-10
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -29,7 +29,7 @@ namespace OCA\Shillinq\Service;
 /**
  * Which InventoryStock rows one cycle count snapshots.
  *
- * @spec openspec/changes/inventory-cycle-count/tasks.md#task-10
+ * @spec openspec/changes/archive/2026-06-14-inventory-cycle-count/tasks.md#task-10
  */
 final class CycleCountScope {
 	/**
@@ -85,7 +85,7 @@ final class CycleCountScope {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/inventory-cycle-count/tasks.md#task-10
+	 * @spec openspec/changes/archive/2026-06-14-inventory-cycle-count/tasks.md#task-10
 	 */
 	public function isComplete(): bool {
 		return $this->countId !== '' && $this->administrationId !== '' && $this->countType !== '';
@@ -97,7 +97,7 @@ final class CycleCountScope {
 	 *
 	 * @return array<string,string>
 	 *
-	 * @spec openspec/changes/inventory-cycle-count/tasks.md#task-10
+	 * @spec openspec/changes/archive/2026-06-14-inventory-cycle-count/tasks.md#task-10
 	 */
 	public function stockFilters(): array {
 		$filters = ['administrationId' => $this->administrationId];
@@ -114,7 +114,7 @@ final class CycleCountScope {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/inventory-cycle-count/tasks.md#task-10
+	 * @spec openspec/changes/archive/2026-06-14-inventory-cycle-count/tasks.md#task-10
 	 */
 	public function filtersByCategoryOnly(): bool {
 		return $this->countType === 'partial' && $this->categoryFilter !== '' && $this->locationFilter === '';

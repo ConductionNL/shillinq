@@ -37,8 +37,8 @@
  *
  * Written 24 Nov 2026, runs in the nightly; not run in the build sandbox (no live instance).
  *
- * @spec openspec/changes/tax-vat-rates-and-deductibility/specs/bookkeeping-journal-entries/spec.md
- * @spec openspec/changes/tax-vat-rates-and-deductibility/tasks.md
+ * @spec openspec/specs/bookkeeping-journal-entries/spec.md
+ * @spec openspec/changes/archive/2026-11-24-tax-vat-rates-and-deductibility/tasks.md
  *
  * @e2e bookkeeping-journal-entries::a-fuel-bill-is-split-70-to-30
  * @e2e bookkeeping-journal-entries::a-line-override-wins-over-the-account

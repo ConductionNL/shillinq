@@ -36,7 +36,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-3.1
+ * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-3.1
  */
 
 declare(strict_types=1);
@@ -48,7 +48,7 @@ use OCA\Shillinq\Support\Cents;
 /**
  * Executable checks on a BtwAangifte, over the facts of its period.
  *
- * @spec openspec/changes/tax-vat-return-from-books/specs/bookkeeping-vat-btw-filing/spec.md#requirement-checks-run-on-the-vat-return-and-block-filing-when-they-fail-req-tvrb-001
+ * @spec openspec/specs/bookkeeping-vat-btw-filing/spec.md#requirement-checks-run-on-the-vat-return-and-block-filing-when-they-fail-req-tvrb-001
  */
 final class VatReturnChecks implements CheckProvider {
 
@@ -86,7 +86,7 @@ final class VatReturnChecks implements CheckProvider {
 	 *
 	 * @return array<string, array<string, callable>>
 	 *
-	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-3.1
+	 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-3.1
 	 */
 	public static function checks(): array {
 		$checks = [];
@@ -109,7 +109,7 @@ final class VatReturnChecks implements CheckProvider {
 	 *
 	 * @return array<string, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-3.1
+	 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-3.1
 	 */
 	public static function seedSpec(): array {
 		return [];
@@ -124,7 +124,7 @@ final class VatReturnChecks implements CheckProvider {
 	 *
 	 * @return list<string>
 	 *
-	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-3.1
+	 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-3.1
 	 */
 	public static function offenders(string $ruleId, array $facts): array {
 		return match ($ruleId) {

@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Unit tests for UrenAlertService.
+ * Unit tests for HoursAlertService.
  *
  * @category Test
  * @package  OCA\Shillinq\Tests\Unit\Service
@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/zzp-urencriterium-tracker/tasks.md#task-13
+ * @spec openspec/changes/archive/2026-06-14-zzp-urencriterium-tracker/tasks.md#task-13
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -22,22 +22,22 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Tests\Unit\Service;
 
-use OCA\Shillinq\Service\UrenAlertService;
+use OCA\Shillinq\Service\HoursAlertService;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Covers REQ-URC-003: alert-trigger quarterly + drempel-omslag with handelingsperspectief.
  */
-final class UrenAlertServiceTest extends TestCase {
+final class HoursAlertServiceTest extends TestCase {
 
 	/**
 	 * Build a service.
 	 *
-	 * @return UrenAlertService
+	 * @return HoursAlertService
 	 */
-	private function build(): UrenAlertService {
-		return new UrenAlertService(logger: $this->createMock(LoggerInterface::class));
+	private function build(): HoursAlertService {
+		return new HoursAlertService(logger: $this->createMock(LoggerInterface::class));
 	}//end build()
 
 	/**
@@ -82,7 +82,7 @@ final class UrenAlertServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testKwartaalAlertShape(): void {
-		$alert = $this->build()->bouwKwartaalAlert(
+		$alert = $this->build()->buildQuarterAlert(
 			year: [
 				'administrationId' => 'adm-1',
 				'enterpriseId' => 'ond-1',
@@ -101,6 +101,37 @@ final class UrenAlertServiceTest extends TestCase {
 		self::assertGreaterThanOrEqual(3, count($alert['actionPerspective']));
 
 	}//end testKwartaalAlertShape()
+
+	/**
+	 * Q3 batch with forecast 1180 under norm 1225 adds FORECAST_RISK_DROP with at least three actions.
+	 *
+	 * @return void
+	 */
+	public function testQuarterBatchRaisesForecastRiskDropWhenUnderNorm(): void {
+		$alerts = $this->build()->buildQuarterAlerts(
+			year: ['enterpriseId' => 'ond-1', 'purposeNorm' => 1225, 'currentHours' => 916.0, 'forecastYearEnd' => 1180.0],
+			date: '2026-09-30'
+		);
+
+		self::assertSame(['QUARTER_END', 'FORECAST_RISK_DROP'], array_column($alerts, 'type'));
+		self::assertSame('WARNING', $alerts[1]['urgency']);
+		self::assertSame(45.0, $alerts[1]['deficit']);
+		self::assertGreaterThanOrEqual(3, count($alerts[1]['actionPerspective']));
+	}//end testQuarterBatchRaisesForecastRiskDropWhenUnderNorm()
+
+	/**
+	 * A forecast at or over the norm raises only the quarter-end notice.
+	 *
+	 * @return void
+	 */
+	public function testQuarterBatchRaisesNoShortfallAlertAtNorm(): void {
+		$alerts = $this->build()->buildQuarterAlerts(
+			year: ['enterpriseId' => 'ond-1', 'purposeNorm' => 1225, 'currentHours' => 916.0, 'forecastYearEnd' => 1225.0],
+			date: '2026-09-30'
+		);
+
+		self::assertSame(['QUARTER_END'], array_column($alerts, 'type'));
+	}//end testQuarterBatchRaisesNoShortfallAlertAtNorm()
 
 	/**
 	 * Omslag to KRITIEK builds an OMSLAG_KRITIEK alert with urgentie KRITIEK.
@@ -128,6 +159,58 @@ final class UrenAlertServiceTest extends TestCase {
 		self::assertGreaterThanOrEqual(3, count($alert['actionPerspective']));
 
 	}//end testOmslagToKritiek()
+
+	/**
+	 * Scenario "Omslagalert bij ziekte": two weeks of sickness tip ON_RATE into
+	 * RISK, and the alert's cause names that sick period by its dates.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md#scenario-omslagalert-bij-ziekte
+	 */
+	public function testSwitchAlertNamesTheSickPeriod(): void {
+		$service = $this->build();
+		$alert   = $service->withSickPeriod(
+			alert: $service->bouwOmslagAlert(
+				year: [
+					'administrationId' => 'adm-1',
+					'enterpriseId' => 'ond-1',
+					'purposeNorm' => 1225,
+					'currentHours' => 700.0,
+					'forecastYearEnd' => 1150.0,
+					'thresholdStatus' => 'RISK',
+				],
+				oldStatus: 'ON_RATE',
+				newStatus: 'RISK'
+			),
+			sickPeriod: ['start' => '2026-09-01', 'end' => '2026-09-14']
+		);
+
+		self::assertSame('APPORTIONMENT_RISK', $alert['type']);
+		self::assertSame(gmdate('Y-m-d'), $alert['triggerDate'], 'the alert is raised at once');
+		self::assertStringContainsString('ON_RATE', $alert['cause']);
+		self::assertStringContainsString('RISK', $alert['cause']);
+		self::assertStringContainsString('ziekteperiode van 2026-09-01 tot en met 2026-09-14', $alert['cause']);
+
+	}//end testSwitchAlertNamesTheSickPeriod()
+
+	/**
+	 * A switch without a sick period, or with half a period, names only the statuses.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md#scenario-omslagalert-bij-ziekte
+	 */
+	public function testSwitchAlertWithoutACompleteSickPeriodNamesOnlyTheStatuses(): void {
+		$year = ['administrationId' => 'adm-1', 'forecastYearEnd' => 1150.0];
+
+		$plain = $this->build()->bouwOmslagAlert(year: $year, oldStatus: 'ON_RATE', newStatus: 'RISK');
+		$half  = $this->build()->withSickPeriod(alert: $plain, sickPeriod: ['start' => '2026-09-01']);
+
+		self::assertSame('Prognose-omslag van ON_RATE naar RISK', $plain['cause']);
+		self::assertSame('Prognose-omslag van ON_RATE naar RISK', $half['cause']);
+
+	}//end testSwitchAlertWithoutACompleteSickPeriodNamesOnlyTheStatuses()
 
 	/**
 	 * Handelingsperspectief always returns ≥3 acties even when BEHAALD.

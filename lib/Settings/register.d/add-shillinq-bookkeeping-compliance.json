@@ -383,7 +383,7 @@
             "ARInvoice": {
                 "slug": "ARInvoice",
                 "icon": "FileDocumentOutline",
-                "version": "0.1.0",
+                "version": "0.2.0",
                 "title": "AR Invoice",
                 "description": "A customer (accounts-receivable) invoice sub-ledger record. On issue it materialises a balanced GLTransaction (T1 pattern) and is subject to a credit-limit check. Dunning is consumed from OR's dunning-workflow (DunningGuard fallback per ADR-031). Payment matching links to a BankStatementLine from bank-reconciliation.",
                 "x-schema-org": "schema:Invoice",
@@ -492,9 +492,18 @@
                     },
                     "sourceDocumentUri": {
                         "type": "string",
+                        "format": "uri",
+                        "pattern": "^(docudesk://attachments/[a-f0-9-]{36}/.+|(?!docudesk:)[A-Za-z][A-Za-z0-9+.-]*:.+)$",
                         "nullable": true,
                         "description": "Docudesk FK URI (PDF invoice) per bookkeeping-document-attachment-integration.",
                         "title": "Source Document URI"
+                    },
+                    "sourceDocumentApp": {
+                        "type": "string",
+                        "enum": ["docudesk", "external"],
+                        "nullable": true,
+                        "description": "Origin app of the source document URI: docudesk for an attachment in docudesk, external for a stable URI elsewhere that the bookkeeping flow does not resolve.",
+                        "title": "Source Document App"
                     },
                     "matchedBankLineId": {
                         "type": "string",
@@ -928,9 +937,18 @@
                     },
                     "sourceDocumentUri": {
                         "type": "string",
+                        "format": "uri",
+                        "pattern": "^(docudesk://attachments/[a-f0-9-]{36}/.+|(?!docudesk:)[A-Za-z][A-Za-z0-9+.-]*:.+)$",
                         "nullable": true,
                         "description": "Docudesk FK URI for the original bank-statement file (consume bookkeeping-document-attachment-integration).",
                         "title": "Source Document URI"
+                    },
+                    "sourceDocumentApp": {
+                        "type": "string",
+                        "enum": ["docudesk", "external"],
+                        "nullable": true,
+                        "description": "Origin app of the source document URI: docudesk for an attachment in docudesk, external for a stable URI elsewhere that the bookkeeping flow does not resolve.",
+                        "title": "Source Document App"
                     },
                     "statementSource": {
                         "type": "string",
@@ -1025,7 +1043,7 @@
                         }
                     }
                 },
-                "version": "0.2.0"
+                "version": "0.3.0"
             },
             "BankStatementLine": {
                 "slug": "BankStatementLine",
@@ -1581,7 +1599,10 @@
                                 {
                                     "trigger": "x-openregister-lifecycle-action",
                                     "action": "OCA\\Shillinq\\Lifecycle\\Action\\PostMatchPaymentAction",
-                                    "description": "Post the payment of an invoice match as booking type 3 or 4: the bank's ledger account against the receivables or payables control account, one line per invoice (ledger-booking-types D8d). Posts nothing until the parameters say booking: journal."
+                                    "description": "Post the payment of an invoice match as booking type 3 or 4: the bank's ledger account against the receivables or payables control account, one line per invoice (ledger-booking-types D8d). A match that already names its paymentJournalEntryId posts nothing again.",
+                                    "actionParameters": {
+                                        "booking": "journal"
+                                    }
                                 }
                             ]
                         },

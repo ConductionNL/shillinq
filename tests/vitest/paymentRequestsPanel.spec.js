@@ -8,7 +8,7 @@
  * way the server does. Methods and computed run against a fake instance, as
  * the other panel specs do; only HTTP is replaced.
  *
- * @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-004)
+ * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-004)
  */
 
 import axios from '@nextcloud/axios'

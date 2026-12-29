@@ -51,7 +51,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-purchase-order-3way-11-audit-trail-export/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-purchase-order-3way-11-audit-trail-export/tasks.md
  */
 
 declare(strict_types=1);
@@ -83,7 +83,7 @@ use ZipArchive;
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity)
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  *
- * @spec openspec/changes/bookkeeping-purchase-order-3way-11-audit-trail-export/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-purchase-order-3way-11-audit-trail-export/tasks.md
  */
 class AuditExportService implements AuditExportServiceInterface {
 
@@ -234,7 +234,7 @@ HTML;
 	 * @throws \RuntimeException On cross-tenant access, missing invoice,
 	 *                           or ZIP write failure.
 	 *
-	 * @spec openspec/changes/bookkeeping-purchase-order-3way-11-audit-trail-export/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-purchase-order-3way-11-audit-trail-export/tasks.md
 	 */
 	public function generateAuditPackage(string $administrationId, string $invoiceId): array {
 		$this->assertAccess(administrationId: $administrationId);
@@ -371,7 +371,7 @@ HTML;
 	 *
 	 * @return array<string,mixed> The ledger payload (events list + summary).
 	 *
-	 * @spec openspec/changes/bookkeeping-purchase-order-3way-11-audit-trail-export/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-purchase-order-3way-11-audit-trail-export/tasks.md
 	 */
 	public function buildLedger(array $bundle): array {
 		return $this->ledger()->build(bundle: $bundle);
