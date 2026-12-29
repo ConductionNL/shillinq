@@ -199,7 +199,7 @@ final class BadoFindingEscalationTest extends TestCase {
 					'transaction' => 'sub-tx-001',
 					'findingType' => 'lawfulness',
 					'topic' => 'Subsidies & Bijdragen',
-					'amount' => 25000.0,
+					'amount' => 2500000.0,
 					'narrative' => 'Mogelijk onbevoegd toegekend',
 					'status' => 'open',
 				],

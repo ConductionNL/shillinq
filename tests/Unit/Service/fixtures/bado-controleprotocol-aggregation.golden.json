@@ -30,6 +30,14 @@
                 }
             ],
             [
+                "Materialiteit",
+                {
+                    "filters": {
+                        "protocol": "cp-1"
+                    }
+                }
+            ],
+            [
                 "ToleranceMatrix",
                 {
                     "filters": {
@@ -59,6 +67,14 @@
             "proposedOpinion": "goedkeurend"
         },
         "calls": [
+            [
+                "Materialiteit",
+                {
+                    "filters": {
+                        "protocol": "cp-1"
+                    }
+                }
+            ],
             [
                 "Materialiteit",
                 {
@@ -118,6 +134,14 @@
             [
                 "Controleprotocol",
                 "find:cp-1"
+            ],
+            [
+                "Materialiteit",
+                {
+                    "filters": {
+                        "protocol": "cp-1"
+                    }
+                }
             ],
             [
                 "ToleranceMatrix",

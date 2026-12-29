@@ -159,15 +159,16 @@ class BadoControleprotocolService implements BadoControleprotocolServiceInterfac
 	 */
 	public function computeAggregation(string $protocolId): array {
 		$materialityAmount = $this->materialityAmount(protocolId: $protocolId);
+		$auditBase = $this->auditBase(protocolId: $protocolId, fallback: $materialityAmount);
 		$toleranceByTopic = $this->toleranceRowsByTopic(protocolId: $protocolId);
 		$findings = $this->classifiedFindings(
 			protocolId: $protocolId,
 			toleranceByTopic: $toleranceByTopic,
-			materialityAmount: $materialityAmount
+			materialityAmount: $auditBase
 		);
 
 		$topics = $this->calculator->aggregateFindings(findings: $findings);
-		$opinion = $this->calculator->deriveOpinion(topicVerdicts: $topics, basis: new AuditBasis(baseAmount: $materialityAmount));
+		$opinion = $this->calculator->deriveOpinion(topicVerdicts: $topics, basis: new AuditBasis(baseAmount: $auditBase));
 
 		return [
 			'protocolId' => $protocolId,
@@ -396,6 +397,35 @@ class BadoControleprotocolService implements BadoControleprotocolServiceInterfac
 		$protocol = $this->resolveProtocol(protocolId: $protocolId, object: null);
 		return (float)($protocol['materialityAmount'] ?? 0);
 	}//end materialityAmount()
+
+	/**
+	 * The audit base the ceilings and the opinion tolerances are percentages of (REQ-006, REQ-007).
+	 *
+	 * That is the `base` of the overall Materialiteit row, not its calculated amount (base x percentage);
+	 * a protocol whose rows carry no base keeps measuring against the fallback.
+	 *
+	 * @param string $protocolId The Controleprotocol.id.
+	 * @param float  $fallback   The figure to use when no row carries a base.
+	 *
+	 * @return float The audit base in EUR.
+	 *
+	 * @spec openspec/specs/bookkeeping-bado-controleprotocol/spec.md
+	 */
+	private function auditBase(string $protocolId, float $fallback): float {
+		$rows = ObjectRows::all(rows: $this->objects()
+			->setRegister($this->register())
+			->setSchema('Materialiteit')
+			->findAll(['filters' => ['protocol' => $protocolId]]));
+
+		foreach ($rows as $row) {
+			$base = (float)($row['base'] ?? 0);
+			if ((string)($row['scope'] ?? '') === 'overall' && $base > 0) {
+				return $base;
+			}
+		}
+
+		return $fallback;
+	}//end auditBase()
 
 	/**
 	 * Load the ToleranceMatrix rows for a protocol, keyed by topic (REQ-006).

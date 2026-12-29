@@ -267,7 +267,7 @@ final class BadoControleprotocolEndToEndTest extends TestCase {
 					'transaction' => 'tx-001',
 					'findingType' => 'lawfulness',
 					'lawfulness' => 'exception',
-					'amount' => 1000.0,
+					'amount' => 100000.0,
 					'topic' => 'Sociaal Domein',
 					'narrative' => 'Te-late machtiging',
 					'controllerResponse' => 'Akkoord — proces aangepast.',
@@ -280,7 +280,7 @@ final class BadoControleprotocolEndToEndTest extends TestCase {
 					'transaction' => 'tx-002',
 					'findingType' => 'lawfulness',
 					'lawfulness' => 'exception',
-					'amount' => 15000.0,
+					'amount' => 1500000.0,
 					'topic' => 'Sociaal Domein',
 					'narrative' => 'Te-corrigeren post',
 					'controllerResponse' => 'Akkoord — gecorrigeerd in B25.',
@@ -293,7 +293,7 @@ final class BadoControleprotocolEndToEndTest extends TestCase {
 					'transaction' => 'tx-003',
 					'findingType' => 'faithfulness',
 					'faithfulness' => 'misstated',
-					'amount' => 35000.0,
+					'amount' => 3500000.0,
 					'topic' => 'Operations',
 					'narrative' => 'Materiële afwijking jaarafsluiting',
 					'controllerResponse' => 'Akkoord — opgenomen in jaarrekening-aanpassing.',
@@ -322,11 +322,9 @@ final class BadoControleprotocolEndToEndTest extends TestCase {
 		self::assertArrayHasKey('Operations', $bytopic);
 		self::assertSame('adverse', $bytopic['Operations']['verdict']);
 
-		// 11. Mechanically derived opinion is one of the four BADO outcomes.
-		self::assertContains(
-			$aggregation['proposedOpinion'],
-			['goedkeurend', 'met-beperking', 'oordeelonthouding', 'afkeurend']
-		);
+		// 11. The opinion is measured against the EUR 100M audit base, not the EUR 1M calculated materiality:
+		// errors of 0.1M + 1.5M + 3.5M are 5.1% of the base, above the 3% ceiling.
+		self::assertSame('afkeurend', $aggregation['proposedOpinion']);
 
 		// 12. VerklaringDraft cannot be signed without SiSa coverage check.
 		$this->os->seed(
