@@ -159,12 +159,14 @@ The `PreNotification` schema SHALL declare:
 - **THEN** a `PreNotification` MUST be generated with `noticeDays: 14`, and the earliest valid send date MUST be 2026-07-01.
 
 #### Scenario: Invoice line annotation counts as pre-notification
+<!-- @e2e exclude partly covered by tests/Unit/Lifecycle/PreNotificationGuardTest.php::testInvoiceLineCarrierAccepted (phpunit): a pre-notification record with channel `invoice_line` counts as proof without a `sentAt` and the guard lets the collection into a batch. Not asserted: linking the invoice through `Invoice.directDebitPreNotificationInvoiceId` and the invoice date -->
 
 - **GIVEN** an invoice issued on 2026-06-25 with `paymentMethod: direct_debit` and a line reading "Wij incasseren EUR 89 op of rond 2026-07-15 onder mandaatkenmerk MAND-2026-0042"
 - **WHEN** the bookkeeper marks the invoice as the pre-notification carrier (via `Invoice.directDebitPreNotificationInvoiceId`)
 - **THEN** the system MUST link the invoice to the collection's `PreNotification` (no separate email needed), and the batch-generation block MUST be lifted.
 
 #### Scenario: Insufficient pre-notification lead time blocks batch generation
+<!-- @e2e exclude partly covered by tests/Unit/Lifecycle/PreNotificationGuardTest.php::testTooShortLeadBlocks (phpunit): a collection due 2026-07-15 with a notice sent 2026-07-09 (6 days) is refused for a batch. Not asserted: the error code `sdd.prenotification.too_short`, the list of violating collections and the offer to push the collection date forward -->
 
 - **GIVEN** a collection scheduled for 2026-07-15 where pre-notification was sent only 6 days before
 - **WHEN** the bookkeeper attempts to generate a batch including it
