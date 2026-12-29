@@ -259,6 +259,8 @@ same register. The service and its read endpoint SHALL be delivered by the chain
 
 #### Scenario: Schema-stored, code-recognized
 
+@e2e exclude a statement about the order the head change and the engine change shipped in, not behaviour a test can drive: the engine has shipped since, so "the figure is unavailable" no longer holds; the schema half (`SalesOrder` and `SalesOrderLine` stored through OpenRegister with no shillinq PHP) is checked by tests/Unit/Register/SalesOrderRecognitionSchemaTest.php (phpunit), the figure by tests/Unit/Recognition/RevenueRecognitionServiceTest.php (phpunit)
+
 - **WHEN** the head change is merged
 - **THEN** `SalesOrder` and `SalesOrderLine` objects can be created, read, and audit-trailed
   through OpenRegister with zero shillinq PHP, AND the recognized-recurring-revenue figure is
@@ -431,6 +433,8 @@ usable in date-diff arithmetic and an `overlap_days × rate` reducer). This boun
 existing `EmuCalculator` guard precedent in the same register.
 
 #### Scenario: Schemas stay declarative; only recognition is code
+
+@e2e exclude an architecture boundary (ADR-031 exception path) judged in review of the change, with no screen or request to drive; the schemas' declarative shape is read by tests/Unit/Register/SalesOrderRecognitionSchemaTest.php and the arithmetic by tests/Unit/Recognition/RevenueRecognitionServiceTest.php (phpunit); that OpenRegister's aggregation core gains no overlap reducer lives in the openregister repository and is not asserted here
 
 - **WHEN** this engine change is merged
 - **THEN** `SalesOrder` / `SalesOrderLine` storage, enums, lifecycle, audit and RBAC MUST remain
