@@ -196,7 +196,7 @@
         },
         "x-openregister-aggregations": {
           "realisedByYear": {
-            "description": "Realised additions and withdrawals per reserve and year. The balances follow from these sums: the multi-year overview (GET /api/v1/public-sector/reserves/overview) chains each year's opening from the previous closing.",
+            "description": "Realised additions and withdrawals per reserve and year. The balances follow from these sums: the multi-year overview (GET /api/v1/public-sector/reserves/overview) chains each year's opening from the previous closing. BLOCKED (engine): OpenRegister's aggregation engine honours only a single-field groupBy ({field: <name>}) today. This declaration asks for more (a multi-field groupBy or an aggregate, buckets or return projection), so it is INERT engine-side and must not be read as a working capability. Tracked by openregister#432.",
             "metric": "sum",
             "field": "amount",
             "groupBy": [

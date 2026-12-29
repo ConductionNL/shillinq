@@ -113,7 +113,7 @@
         },
         "x-openregister-aggregations": {
           "trialBalanceByAccountPeriod": {
-            "description": "Declarative shape of the per-account period roll-up TrialBalanceService computes. Groups GLLine by (periodId, accountNumber) within an administration, sums debit and credit movements, joins Account for name/type/parent, and derives closingBalance = openingBalance + (debitMovement - creditMovement). openingBalance is carried from the prior period's closingBalance. When the OpenRegister aggregation engine cannot express the prior-period carry + cross-schema join, TrialBalanceService computes the same result in PHP from the real ObjectService API.",
+            "description": "Declarative shape of the per-account period roll-up TrialBalanceService computes. Groups GLLine by (periodId, accountNumber) within an administration, sums debit and credit movements, joins Account for name/type/parent, and derives closingBalance = openingBalance + (debitMovement - creditMovement). openingBalance is carried from the prior period's closingBalance. When the OpenRegister aggregation engine cannot express the prior-period carry + cross-schema join, TrialBalanceService computes the same result in PHP from the real ObjectService API. BLOCKED (engine): OpenRegister's aggregation engine honours only a single-field groupBy ({field: <name>}) today. This declaration asks for more (a multi-field groupBy or an aggregate, buckets or return projection), so it is INERT engine-side and must not be read as a working capability. Tracked by openregister#432.",
             "join": {
               "from": "GLLine.accountNumber",
               "through": "Account",
