@@ -301,6 +301,9 @@ describe('validate-nav-reachability — the reachability rules (REQ-NAVR-002)', 
 		})
 
 		expect(orphans).toEqual(['Ghost'])
+	})
+})
+
 describe('validate-nav-reachability — related collection edges', () => {
 	const pages = [
 		{

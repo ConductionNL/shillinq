@@ -25,7 +25,7 @@ const pages = [...base.pages, ...fragments.flatMap((f) => f.pages ?? [])]
 const page = (id) => pages.filter((p) => p.id === id)
 
 const menuEntries = []
-const collect = (nodes) => {
+function collect(nodes) {
 	for (const node of nodes ?? []) {
 		menuEntries.push(node)
 		collect(node.children)
